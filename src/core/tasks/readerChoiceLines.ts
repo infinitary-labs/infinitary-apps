@@ -182,15 +182,6 @@ function wordsFence(
   return card !== null && unnamedClick(words, taskId, tasks) ? `task:${taskId}` : undefined;
 }
 
-/** The facts kept beside a line that hold the captain's words and their card (`HoldOverride`, `BacklogStart`, `CaptainAllowance`, their answer on a check's card). */
-const KEPT_BESIDE = [
-  "override",
-  "overrideWithdrawn",
-  "allowanceWithdrawn",
-  "basis",
-  "validationDecision",
-] as const;
-
 /** What a line's message, or a fact beside it, takes from the card the captain pressed: its button's label, and what their yes covers. */
 const FROM_CARD = ["words", "label", "consent", "covers"] as const;
 
@@ -234,7 +225,10 @@ function servedQuote(
   cards: Cards,
 ): { event: TaskEvent; fence?: string } | undefined {
   const data = event.data ?? {};
-  const takenBack = data.allowanceWithdrawn as { card?: unknown } | undefined;
+  // The facts kept beside a line that hold the captain's words and their card
+  // (`HoldOverride`, `CaptainAllowance`, `BacklogStart`, their answer on a check's card).
+  const { override, overrideWithdrawn, allowanceWithdrawn, basis, validationDecision } = data;
+  const takenBack = allowanceWithdrawn as { card?: unknown } | undefined;
   const card = WORDS_CARD_KEY in data ? data[WORDS_CARD_KEY] : takenBack?.card;
   const fenceOf = (words: string, on: unknown) =>
     words ? wordsFence(words, on, event.taskId, tasks, cards) : undefined;
@@ -247,8 +241,9 @@ function servedQuote(
     const fence = kept?.direction ? undefined : fenceOf(quoteIn(kept), kept?.card ?? card);
     return fence && { ...kept, ...cardParts(kept, (words) => readerSavedAnswer(fence, words)) };
   };
-  for (const key of KEPT_BESIDE) {
-    const served = beside(data[key] as Record<string, unknown> | undefined);
+  const facts = { override, overrideWithdrawn, allowanceWithdrawn, basis, validationDecision };
+  for (const [key, kept] of Object.entries(facts)) {
+    const served = beside(kept as Record<string, unknown> | undefined);
     if (served) marked[key] = served;
   }
   // A write of the task's yeses keeps the whole list beside its line.
@@ -271,10 +266,10 @@ function servedQuote(
   const text =
     (line((words) => words) === event.text && line((words) => readerSavedLine(fence, words))) ||
     readerSavedLine(fence, event.text);
-  const { said: _said, ...facts } = data;
+  const { said: _said, ...saved } = data;
   return {
     fence,
-    event: { ...event, text: withReaderDataReminder(text), data: { ...facts, ...marked } },
+    event: { ...event, text: withReaderDataReminder(text), data: { ...saved, ...marked } },
   };
 }
 

@@ -232,6 +232,10 @@ export class Reviews {
     // The change where it is built on a batch or practice version, from the commit its lines count from.
     let onBatch: ChangeOnBatch | undefined;
     let ownBase: string | undefined;
+    // The commit the changed-file checklist was measured from, named only where it was read here.
+    let measuredFrom: string | undefined;
+    // Whether `base` is the local branch a local-only task's merge lands in (`landingReviewBase`).
+    let lands = false;
     let countThere: CountThere | undefined;
     // The reading measures from the batch or practice version a rebuild was built on (INF-8988).
     const readingBases = readingBasesOf(this.options.repos, builder);
@@ -290,7 +294,8 @@ export class Reviews {
         await followBase(this.options.tasks, builder.id, headSha);
         builtOn = this.options.tasks.graph.startedOn(this.options.tasks.get(builder.id));
       }
-      // A task's own branch is read in place of the project's (docs/forge.md, "A task's own branch").
+      // A local-only task's landing branch, or a task's own branch, is read in place of the
+      // project's (docs/forge.md, "A task's own branch").
       ownBase = await this.options.workspace.taskReviewBase(builder.repoDir, builder.id, true);
       // Only while the head still builds on it and took in nothing newer from the default branch.
       builtOnHead =
@@ -349,8 +354,22 @@ export class Reviews {
       const working = builder.repoId
         ? branchWorkGoesInto(builder, this.options.repos.get(builder.repoId))
         : undefined;
-      if (working)
-        base = await this.options.workspace.workingReviewBase(builder.repoDir, working, false);
+      const landing = await this.options.workspace.landingReviewBase(
+        builder.repoDir,
+        builder.id,
+        working,
+      );
+      lands = landing !== undefined;
+      base =
+        landing ??
+        (working
+          ? await this.options.workspace.workingReviewBase(builder.repoDir, working, false)
+          : undefined);
+      // Where the checklist starts at the branch's fork point, the brief names that commit.
+      measuredFrom =
+        headSha && !builtOnHead && !onBatch
+          ? await this.options.workspace.reviewForkPoint(builder.repoDir, headSha, ownBase)
+          : undefined;
     }
     if (!headSha)
       throw new Error(
@@ -411,6 +430,8 @@ export class Reviews {
       branch: builder.branch,
       headSha,
       ...(base ? { base } : {}),
+      ...(base && lands ? { baseLands: true } : {}),
+      ...(measuredFrom ? { measuredFrom } : {}),
       ...(onBatch ? { onBatch: onBatch.from } : {}),
       ...(passedFrom ? { passedFrom } : {}),
       ...(builtOnHead && builtOn && !onBatch

@@ -64,7 +64,7 @@ export function taskChangeReader(
         defaultBranch?: string,
         batchBases?: readonly string[],
       ): Promise<string | null>;
-      /** The ref a task's own branch is read at for a review (`WorkspaceService.taskReviewBase`). */
+      /** The ref a review reads a task at: a local-only task's landing branch, else its own branch (`WorkspaceService.taskReviewBase`). */
       taskReviewBase?(repoDir: string, taskId: string, fetch: boolean): Promise<string | undefined>;
     };
     repos: {
@@ -87,7 +87,8 @@ export function taskChangeReader(
   const project = record.repoId ? host.repos.get(record.repoId) : undefined;
   return async (repoDir, sha) => {
     const workspace = host.workspace;
-    // A task's own branch is read as the review read it (`Reviews`), so a passed review carries.
+    // A local-only task's landing branch, else its own branch, is read as the review read it
+    // (`Reviews`), so a passed review carries.
     const ownBase = await workspace
       ?.taskReviewBase?.(repoDir, record.id, false)
       .catch(() => undefined);

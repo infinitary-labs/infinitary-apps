@@ -1,5 +1,6 @@
 import { join, resolve } from "node:path";
 import type { KnownForgeHost } from "@shared/forge";
+import { deliveryForRecord } from "@shared/repos";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { homeCopyKeeper } from "./computers/computers";
 import { type GitRouteHandle, isRepository, openGitRoute } from "./forge/gitEndpoint/openGitRoute";
@@ -10,6 +11,7 @@ import { ownedBranches } from "./tasks/ownedBranches";
 import type { TaskService } from "./tasks/taskService";
 import { keepAwayCopies, samePlace } from "./workspace/awayCopies";
 import type { RepoRegistry } from "./workspace/repoRegistry";
+import type { WorkspaceServiceOptions } from "./workspace/workspaceService";
 
 export function homeProjectWorkspace(
   paths: AppPaths,
@@ -26,16 +28,36 @@ export function homeProjectWorkspace(
   return homeCopyKeeper(
     paths,
     knownHosts,
-    (repoDir, taskId) =>
-      branchWorkGoesInto(
-        taskId ? tasks().get(taskId) : undefined,
-        repos()
-          .list()
-          .find((repo) => resolve(repo.path) === resolve(repoDir)),
-      ),
+    homeProjectReadings(tasks, repos),
     // Settled before the start makes its copy (`TaskPlacement.settleRunsIn`).
     (taskId) => Boolean(tasks().get(taskId)?.runsIn),
   );
+}
+
+/**
+ * What the home's readings of a project take from its record: the branch a
+ * task's work goes into, and whether the task's merges stay on this computer,
+ * so its reviews and counts measure from the local branch. The task's own
+ * delivery decides that over its project's, as it decides where the task ships.
+ */
+export function homeProjectReadings(
+  tasks: () => Pick<TaskService, "get">,
+  repos: () => Pick<RepoRegistry, "list">,
+): Pick<WorkspaceServiceOptions, "workingBranch" | "landsLocally"> {
+  const projectAt = (repoDir: string) =>
+    repos()
+      .list()
+      .find((repo) => resolve(repo.path) === resolve(repoDir));
+  return {
+    workingBranch: (repoDir, taskId) =>
+      branchWorkGoesInto(taskId ? tasks().get(taskId) : undefined, projectAt(repoDir)),
+    landsLocally: (repoDir, taskId) => {
+      const project = projectAt(repoDir);
+      return (
+        deliveryForRecord(tasks().get(taskId) ?? {}, project?.delivery, project) === "local-only"
+      );
+    },
+  };
 }
 
 export function openHomeProjectGit(app: HostAppInfo, paths: AppPaths, forgeSignIns: ForgeSignIns) {

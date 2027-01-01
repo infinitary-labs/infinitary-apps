@@ -222,6 +222,8 @@ export function setup(
     forgeAccounts?: ChangeDeliveryOptions["forgeAccounts"];
     /** Keeps the story someone else's description holds. */
     theirStories?: ChangeDeliveryOptions["theirStories"];
+    /** The home's git readings of a project, where a case reads them for real. */
+    workspace?: ChangeDeliveryOptions["workspace"];
   } = {},
 ): PrCiHarness {
   const db = freshDatabase();
@@ -256,6 +258,7 @@ export function setup(
     ...(options.batches ? { batches: options.batches } : {}),
     ...(options.forgeAccounts ? { forgeAccounts: options.forgeAccounts } : {}),
     ...(options.theirStories ? { theirStories: options.theirStories } : {}),
+    ...(options.workspace ? { workspace: options.workspace } : {}),
     proofDir: (taskId) => join(paths, "proof", taskId),
   });
   return { db, tasks, repos, service, forge, paths, presentations, readHead };

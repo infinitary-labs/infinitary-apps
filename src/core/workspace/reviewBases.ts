@@ -1,6 +1,7 @@
-import { resolveCommit, reviewDiffBase } from "./changeReading";
+import { isAncestor, resolveCommit, reviewDiffBase } from "./changeReading";
 import { forgeAuthRequired } from "./forgeAuth";
 import { git, gitFailure, REMOTE_TIMEOUT_MS } from "./git";
+import { landingBranch } from "./localLand";
 import type { WorkspaceServiceOptions } from "./workspaceService";
 
 /**
@@ -12,7 +13,7 @@ export class ReviewBases {
   constructor(
     private readonly options: Pick<
       WorkspaceServiceOptions,
-      "workingBranch" | "fetchTimeoutMs" | "knownHosts"
+      "workingBranch" | "fetchTimeoutMs" | "knownHosts" | "landsLocally"
     >,
     private readonly fetchDefaultBranch: (
       repoDir: string,
@@ -32,9 +33,39 @@ export class ReviewBases {
   }
 
   /**
-   * The ref a task's change is measured from when its work goes into a branch
-   * other than its project's (docs/forge.md, "A task's own branch"), passed as
-   * the readers' `defaultBranch`; undefined when it follows its project.
+   * The local branch a task's merge lands in (`landingBranch`), as a full
+   * ref, where its own delivery keeps its merges on this computer
+   * (`landsLocally`) and that branch is where a
+   * start takes it from: `origin`'s copy missing or behind it, as
+   * `StartBases.dispatchBase` reads it. `origin`'s copy of a local task's
+   * branch falls behind with each local merge, so measuring from it counts
+   * merged work as the change's own (#1577); where `origin` is ahead or has
+   * moved apart, a start takes `origin`'s, and the local branch would count
+   * `origin`'s newer commits instead. Undefined for a task that opens a pull
+   * request, whose merge publishes from `origin`'s copy whatever its project
+   * is set to, and where the branch cannot be read, so the reader keeps
+   * `reviewDiffBase`.
+   */
+  async landingReviewBase(
+    repoDir: string,
+    taskId: string,
+    workingBranch?: string | null,
+  ): Promise<string | undefined> {
+    if (!this.options.landsLocally?.(repoDir, taskId)) return undefined;
+    const into = await landingBranch(repoDir, workingBranch).catch(() => "");
+    if (!into) return undefined;
+    const local = `refs/heads/${into}`;
+    const hosted = await resolveCommit(repoDir, `refs/remotes/origin/${into}`);
+    if (hosted && !(await isAncestor(repoDir, hosted, local))) return undefined;
+    return local;
+  }
+
+  /**
+   * The ref a task's change is measured from in place of its project's,
+   * passed as the readers' `defaultBranch`: the local branch a local-only
+   * task's merge lands in (`landingReviewBase`), else the branch its work
+   * goes into when that is other than its project's (docs/forge.md, "A
+   * task's own branch"); undefined when it follows its project.
    */
   async taskReviewBase(
     repoDir: string,
@@ -42,6 +73,8 @@ export class ReviewBases {
     fetch: boolean,
   ): Promise<string | undefined> {
     const own = this.options.workingBranch?.(repoDir, taskId)?.trim();
+    const landing = await this.landingReviewBase(repoDir, taskId, own);
+    if (landing) return landing;
     if (!own || own === this.options.workingBranch?.(repoDir)?.trim()) return undefined;
     return this.workingReviewBase(repoDir, own, fetch);
   }

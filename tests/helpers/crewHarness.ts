@@ -6,8 +6,9 @@
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { homeProjectReadings } from "@core/homeProjectGit";
 import type { KnowledgeService } from "@core/knowledge/knowledgeService";
 import { CardDrafts } from "@core/orchestrator/cardDrafts";
 import { type CrewmateSpec, crewmateSessionSpec } from "@core/orchestrator/crewSession";
@@ -66,7 +67,6 @@ import type { RiskDeclaration } from "@shared/risk";
 import type { WorkShape } from "@shared/routingPolicy";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import { signInPlace } from "@shared/signIns";
-import { branchWorkGoesInto } from "@shared/workingBranch";
 import { afterEach, beforeEach, type Mock, onTestFinished, vi } from "vitest";
 import { completionCardBody } from "./completionCard";
 import { freshDatabase as openInMemoryDatabase } from "./database";
@@ -737,6 +737,10 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     reviewChangeReading: vi.fn(async () => "a".repeat(64)),
     // A task that follows its project's branch has no own base to measure from.
     taskReviewBase: vi.fn(async () => undefined as string | undefined),
+    // A project that merges through its host reads origin's branch, as a review names no other.
+    landingReviewBase: vi.fn(async () => undefined as string | undefined),
+    // No commit is read here, so the brief names none the checklist was measured from.
+    reviewForkPoint: vi.fn(async () => undefined as string | undefined),
     filesTree: vi.fn(async () => null as string | null),
     // No commit past the default branch, so none is another task's approved version.
     commitsUnder: vi.fn(async () => [] as string[]),
@@ -746,15 +750,15 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     // Reads no commits: a handoff then names the git commands that list them.
     sinceRead: vi.fn(async () => null as import("@shared/work").SinceRead | null),
   } as unknown as WorkspaceService;
-  // Wired as the app wires its home workspace (src/core/services.ts): the branch a task's work goes into.
+  // Wired as the app wires its home workspace (`homeProjectReadings`).
   const realWorkspace = extras.realWorkspace
-    ? new RealWorkspaceService(paths, {
-        workingBranch: (repoDir, taskId) =>
-          branchWorkGoesInto(
-            taskId ? tasks.get(taskId) : undefined,
-            repos.list().find((repo) => resolve(repo.path) === resolve(repoDir)),
-          ),
-      })
+    ? new RealWorkspaceService(
+        paths,
+        homeProjectReadings(
+          () => tasks,
+          () => repos,
+        ),
+      )
     : undefined;
   const specs: CrewmateSpec[] = [];
   const sessionSpecs: SessionSpec[] = [];

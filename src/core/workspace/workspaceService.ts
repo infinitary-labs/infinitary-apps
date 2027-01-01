@@ -216,6 +216,13 @@ export type WorkspaceServiceOptions = {
    * refuses the start.
    */
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined;
+  /**
+   * Whether a task's merges stay on this computer: its own delivery is
+   * local-only, whatever its project's is (`deliveryForRecord`). Its reviews
+   * and change counts then measure from the local branch a merge lands in
+   * (`ReviewBases.landingReviewBase`), never `origin`'s copy of it.
+   */
+  landsLocally?: (repoDir: string, taskId: string) => boolean;
   /** Whether the task's commands run in a container, so its working copy is a clone of its own (`makeTaskClone`). */
   ownClone?: (taskId: string) => boolean;
   /**
@@ -625,12 +632,51 @@ export class WorkspaceService {
     }
   }
 
+  /**
+   * The local branch a local-only task's reviews measure from
+   * (`ReviewBases.landingReviewBase`): where `workingBranch` lands when it is
+   * named, else where the task's work goes.
+   */
+  landingReviewBase(
+    repoDir: string,
+    taskId: string,
+    workingBranch?: string,
+  ): Promise<string | undefined> {
+    return this.reviewBases.landingReviewBase(
+      repoDir,
+      taskId,
+      workingBranch ?? this.options.workingBranch?.(repoDir, taskId),
+    );
+  }
+
+  /**
+   * The commit a review's changed-file checklist is measured from: where
+   * the head meets the branch `reviewChangedFiles` reads, with the same
+   * `defaultBranch`; undefined when the two share no commit.
+   */
+  async reviewForkPoint(
+    repoDir: string,
+    headSha: string,
+    defaultBranch?: string,
+  ): Promise<string | undefined> {
+    const from = await reviewDiffBase(
+      repoDir,
+      defaultBranch,
+      this.options.workingBranch?.(repoDir),
+    ).catch(() => undefined);
+    if (!from) return undefined;
+    return (await git(repoDir, ["merge-base", from, headSha]).catch(() => "")) || undefined;
+  }
+
   /** The ref a review measures from with a working branch set (`ReviewBases.workingReviewBase`). */
   workingReviewBase(repoDir: string, workingBranch: string, fetch: boolean): Promise<string> {
     return this.reviewBases.workingReviewBase(repoDir, workingBranch, fetch);
   }
 
-  /** The ref a task's change is measured from on a branch of its own (`ReviewBases.taskReviewBase`). */
+  /**
+   * The ref a task's change is measured from in place of its project's: a
+   * local-only task's landing branch, else its own branch (`ReviewBases.taskReviewBase`).
+   */
   taskReviewBase(repoDir: string, taskId: string, fetch: boolean): Promise<string | undefined> {
     return this.reviewBases.taskReviewBase(repoDir, taskId, fetch);
   }

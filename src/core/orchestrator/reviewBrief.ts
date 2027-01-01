@@ -77,9 +77,18 @@ export type ReviewBriefFacts = {
    * The branch the change was read against, as a full ref, when it is not
    * the default branch the clone's `origin` names: the project's working
    * branch when set, or for a builder that followed its project to a new
-   * address, that address's default branch.
+   * address, that address's default branch, or for a project whose merges
+   * stay on the computer, the local branch they land in (`baseLands`).
    */
   base?: string;
+  /** `base` is the local branch a local-only task's merge lands in (`landingReviewBase`). */
+  baseLands?: boolean;
+  /**
+   * The commit the changed-file checklist was measured from: where the head
+   * meets the branch it is read against. Absent where the checklist starts
+   * at a batch or an approved version, or was read on another computer.
+   */
+  measuredFrom?: string;
   /**
    * The approved version of an earlier part the builder started on
    * (`shape.built_on`): the change under review is its own difference
@@ -543,17 +552,21 @@ export function reviewBriefParts(
     : facts.builtOn
       ? `${facts.builtOn.head}, the version it started on`
       : facts.base
-        ? `${facts.base}, ${sent ? "the default branch as last sent to this computer" : "the branch work goes into where the project lives now"}`
+        ? `${facts.base}, ${sent ? "the default branch as last sent to this computer" : facts.baseLands ? "the local branch this change's merge lands in" : "the branch work goes into where the project lives now"}`
         : "the default branch";
   const range = changeRange(facts.headSha, facts.builtOn?.head ?? from, facts.onBatch);
   // No ref may name the commit a range starts at, so a reviewer's own clone can lack it where it holds the head.
   const whole = changeRange(facts.headSha, from);
+  const measured = facts.measuredFrom
+    ? // i18n-exempt: served to the reviewer crewmate in its brief, stays English
+      `; the changed-file checklist below was measured from commit ${facts.measuredFrom}, where the head meets that branch, so git diff ${facts.measuredFrom} ${facts.headSha} reads the same change`
+    : "";
   const assigned = facts.onBatch
     ? // i18n-exempt: served to the reviewer crewmate in its brief, stays English
       `Review branch ${facts.branch} at head ${facts.headSha} - this repository's worktrees share refs, so read the diff of the assigned commit yourself. It is built on a batch or practice version, which also carries other changes that are reviewed on their own, so the change under review is only its difference from ${facts.onBatch}, which holds those other changes and not this one (git diff ${range.diff}); a path only those other changes touched is out of scope; if ${facts.onBatch} is not in this working copy, say so and read each listed path with git diff ${whole.diff} -- <path> instead, where another change's edits to it show too`
     : facts.builtOn
       ? `Review branch ${facts.branch} at head ${facts.headSha} - this repository's worktrees share refs, so read the diff of the assigned commit yourself. It started on ${facts.builtOn.head}, the version of ${facts.builtOn.task} whose merge the captain approved on its own, so the change under review is only its difference against that version (git diff ${range.diff}); a path only ${facts.builtOn.task} changed is out of scope`
-      : `Review branch ${facts.branch} at head ${facts.headSha} - this repository's worktrees share refs, so read the diff of the assigned commit against ${against} yourself (git diff ${range.diff})`;
+      : `Review branch ${facts.branch} at head ${facts.headSha} - this repository's worktrees share refs, so read the diff of the assigned commit against ${against} yourself (git diff ${range.diff})${measured}`;
   const target = facts.prUrl
     ? `${assigned}. A pull request is already open at ${facts.prUrl}; review the assigned commit, not that pull request's recorded head.`
     : assigned;

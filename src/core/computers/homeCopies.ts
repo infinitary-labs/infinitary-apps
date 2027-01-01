@@ -41,6 +41,7 @@ export type HomeCopiesWorkspace = Pick<
   | "removeTaskWorktree"
   | "routedReviewBase"
   | "workingReviewBase"
+  | "landingReviewBase"
 >;
 
 /**
@@ -94,6 +95,7 @@ export function homeCopies(
       const found = await copy(taskId);
       const base =
         (await workspace.routedReviewBase(found.repoDir, found.branch, branch)) ??
+        (await workspace.landingReviewBase(found.repoDir, taskId, branch)) ??
         (branch ? await workspace.workingReviewBase(found.repoDir, branch, false) : undefined);
       return changeFileStats(found.repoDir, base, head, batchBases);
     },

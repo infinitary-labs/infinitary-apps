@@ -33,7 +33,11 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { copyKeeper } from "../workspace/copyKeeper";
 import { REMOTE_TIMEOUT_MS } from "../workspace/git";
-import type { WorkspacePaths, WorkspaceService } from "../workspace/workspaceService";
+import type {
+  WorkspacePaths,
+  WorkspaceService,
+  WorkspaceServiceOptions,
+} from "../workspace/workspaceService";
 import type { ComputerCopiesSide } from "./copies";
 import { type DeviceComputerOptions, deviceComputer } from "./deviceComputer";
 import type { ComputerFoldersSide } from "./folders";
@@ -297,20 +301,20 @@ export class ComputerPort {
 
 /**
  * The home's copy keeper: the hosts the person
- * signs in to, the pool's own limits, the dispatch fetch's bound and each
- * project's working branch.
+ * signs in to, the pool's own limits, the dispatch fetch's bound, each
+ * project's working branch and whether its merges stay on this computer.
  */
 export function homeCopyKeeper(
   paths: WorkspacePaths,
   knownHosts: () => readonly KnownForgeHost[],
-  workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined,
+  readings: Pick<WorkspaceServiceOptions, "workingBranch" | "landsLocally"> = {},
   ownClone?: (taskId: string) => boolean,
 ): WorkspaceService {
   return copyKeeper(paths, {
     knownHosts,
     pool: {},
     fetchTimeoutMs: REMOTE_TIMEOUT_MS,
-    ...(workingBranch ? { workingBranch } : {}),
+    ...readings,
     ...(ownClone ? { ownClone } : {}),
   });
 }

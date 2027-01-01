@@ -1081,7 +1081,7 @@ export class SettleFacts {
         ...(there
           ? { there }
           : {
-              // A task's own branch is counted from, as its review reads it.
+              // A local-only task's landing branch, else its own, is counted from as reviewed.
               defaultBranch: await workspace.taskReviewBase(record.repoDir, record.id, false),
             }),
       });

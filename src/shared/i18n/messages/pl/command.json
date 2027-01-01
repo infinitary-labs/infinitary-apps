@@ -109,6 +109,8 @@
   "commandCardsThreadNewWords": "skocz, w dół, najnowsze, koniec, nieprzeczytane, odpowiedzi",
   "commandCardsThreadWords": "zwiń, rozwiń, czat, odpowiedzi, wiadomości",
   "commandCardsUnansweredQuestion": "Przejdź do następnego pytania bez odpowiedzi",
+  "commandCardsUndo": "Cofnij swój ostatni wybór na karcie",
+  "commandCardsUndoWords": "cofnij, wycofaj, pomyłka, wybór, karta",
   "commandCardsView": "Przełącz między stosem kart a listą kart",
   "commandCardsViewWords": "lista, skrzynka, stos, widok, wiersze",
   "commandCommandsSearch": "Szukaj poleceń",

@@ -131,6 +131,7 @@ import { followInstall, startInstalledCopy } from "./installedCopy";
 import { broadcast, registerIpc } from "./ipc";
 import { KeyReminderStore } from "./keyReminders";
 import { launchMarks } from "./launchMarks";
+import { leavingWindows } from "./leavingWindows";
 import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
 import { WorkLocalYes } from "./localYesWork";
@@ -195,6 +196,7 @@ import {
   lentConfirmationWindow,
   mainWindowOpen,
   startWindowsOver,
+  windowsHolding,
 } from "./windows";
 import { ensureWindowsGit, GIT_SETUP_WORDS, windowsGitDeps } from "./windowsGitSetup";
 import { windowsAppUserModelId } from "./windowsStartup";
@@ -1416,6 +1418,7 @@ export async function startApp(
         appVersion:
           (!app.isPackaged && settingFrom(process.env, "UPDATE_CURRENT_VERSION")?.trim()) ||
           app.getVersion(),
+        windowsLeave: () => leavingWindows.ask(windowsHolding((id) => shell.windowHoldsWords(id))),
         restartWindows: startWindowsOver,
         relaunch: (how) => {
           // Start it here is asked for one start: no later one carries it on.

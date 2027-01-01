@@ -1602,7 +1602,11 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   // has 26 test importers, one over TWO_HOP_IMPORTER_CAP, so the command table's own tests are
   // linked by name (INF-14512, INF-15064).
   {
-    owns: (path) => path === "src/shared/keyboardCommands.ts" || path === "src/shared/keyboardMessageCommands.ts",
+    owns: (path) => [
+        "src/shared/keyboardCommands.ts",
+        "src/shared/keyboardMessageCommands.ts",
+        "src/shared/keyboardTakeBackCommands.ts",
+      ].includes(path),
     readers: [
       "src/renderer/src/app/commandRows.test.ts",
       "src/renderer/src/settings/keyboardLayers.test.ts",

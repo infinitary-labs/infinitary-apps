@@ -482,6 +482,8 @@ describe("ipc contract", () => {
       "inf:window:fence",
       // How long this computer went untouched, for a card's seen report (src/main/presence.ts).
       "inf:window:idle",
+      // INF-19811's approved plan: the window sent the choice waiting for Undo as the app quits.
+      "inf:window:left",
       // INF-21934's approved plan: whether the window is parked past a display's edge.
       "inf:window:parked",
       // Whether someone is at this computer, for the ambient music (src/main/presence.ts).
@@ -525,6 +527,8 @@ describe("ipc contract", () => {
       // INF-17658's approved plan: a card's capture ended by the computer locking, sleeping or another window.
       "inf:capture:ended",
       "inf:window:fence",
+      // INF-19811's approved plan: the window told the app is quitting.
+      "inf:window:leaving",
       // INF-10846's approved plan: the yes a work computer's own helper keeps, told to its window.
       "inf:local-yes:work",
     ]);

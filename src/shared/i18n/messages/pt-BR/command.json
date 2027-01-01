@@ -109,6 +109,8 @@
   "commandCardsThreadNewWords": "pular, descer, recentes, fim, não lidas, respostas",
   "commandCardsThreadWords": "recolher, expandir, conversa, respostas, mensagens",
   "commandCardsUnansweredQuestion": "Ir para a próxima pergunta sem resposta",
+  "commandCardsUndo": "Desfazer sua última escolha em um cartão",
+  "commandCardsUndoWords": "desfazer, reverter, engano, escolha, cartão",
   "commandCardsView": "Alternar entre a pilha de cartões e a lista de cartões",
   "commandCardsViewWords": "lista, caixa de entrada, pilha, visualização, linhas",
   "commandCommandsSearch": "Buscar comandos",

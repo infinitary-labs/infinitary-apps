@@ -200,6 +200,11 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
             resolve();
           });
         }),
+      onLeaving: (leave) =>
+        subscribe("inf:window:leaving", () => {
+          const left = () => void invoke("inf:window:left").catch(() => {});
+          leave().then(left, left);
+        }),
     },
     conversation: {
       send: (text) => invoke("inf:converse", text),

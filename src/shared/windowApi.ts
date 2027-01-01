@@ -361,6 +361,11 @@ export type FirstmateApi = SignInsApi & {
      * an answer applied after the fence is applied in push order.
      */
     fence: () => Promise<void>;
+    /**
+     * The app quits or shows another first mate: `leave` sends what the
+     * window still holds, and the app waits for it a moment.
+     */
+    onLeaving: (leave: () => Promise<void>) => () => void;
   };
   conversation: {
     /** Send one user turn to the Firstmate agent (the orchestrator). Accepts string for backward compat or {text?, images?, visibleCardId?, taskId?} for attachments, the on-screen card, and the task it points at. */

@@ -941,6 +941,27 @@ describe("WorkspaceService", () => {
     expect(await git(second.cwd, ["rev-parse", "--abbrev-ref", "HEAD"])).toBe("fm/task-eeee5555");
   });
 
+  // The plan after outside report #3591, point c: the start deleted the folder and its files.
+  it("refuses a start over a plain folder with a file, or its own copy whose .git is gone, and keeps the files", async () => {
+    const { paths, workspace } = await service();
+    const plain = join(paths.worktreesDir, "5e6f7a8b");
+    mkdirSync(plain, { recursive: true });
+    writeFileSync(join(plain, "plan.txt"), "typed by hand\n");
+    const own = await workspace.createTaskWorktree("1a2b3c4d");
+    writeFileSync(join(own.cwd, "unsaved.txt"), "the task's own work\n");
+    rmSync(join(own.cwd, ".git"));
+
+    for (const [task, dir, file, text] of [
+      ["5e6f7a8b", plain, "plan.txt", "typed by hand\n"],
+      ["1a2b3c4d", own.cwd, "unsaved.txt", "the task's own work\n"],
+    ] as const) {
+      await expect(workspace.createTaskWorktree(task)).rejects.toThrow(
+        `cannot read the work history in ${dir}.`,
+      );
+      expect(readFileSync(join(dir, file), "utf8")).toBe(text);
+    }
+  });
+
   it("replaces a stale empty worktree path left by a failed add", async () => {
     const { paths, workspace } = await service();
     mkdirSync(join(paths.worktreesDir, "ffff6666"), { recursive: true });

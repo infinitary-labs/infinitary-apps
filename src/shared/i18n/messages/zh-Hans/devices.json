@@ -529,6 +529,8 @@
   "devicesTerminalInstalledStartFailed": "这台电脑上安装的 Infinitary 无法启动。",
   "devicesTerminalJoinNotSaved": "{here} 无法保存该命令提供的内容，且该命令已被使用。请在 {home} 上生成一个新的。",
   "devicesTerminalJoinedControlOnly": "已加入。{here} 不为 {home} 接工作。",
+  "devicesTerminalLeftInPlace": "Infinitary 保留了无法确认由自己创建的内容：{places}。",
+  "devicesTerminalLeftNeeded": "Infinitary 保留了 {places} 中的项目副本，因为留在这里的一个文件夹需要它们。",
   "devicesTerminalStartHeld": "Windows 还没有启动它。要现在使用 Infinitary，请打开它的窗口。",
   "devicesTerminalWorkHeld": "Windows 还没有启动它为 {home} 做的工作。只要你保持登录，Infinitary 就会继续尝试。",
   "devicesTerminalWorkHeldNext": "如果一直这样，请重启这台电脑并重新登录。",

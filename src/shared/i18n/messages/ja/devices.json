@@ -529,6 +529,8 @@
   "devicesTerminalInstalledStartFailed": "このコンピューターにインストールされている Infinitary を起動できませんでした。",
   "devicesTerminalJoinNotSaved": "{here} はそのコマンドで受け取った内容を保存できませんでした。コマンドはもう使われています。{home} で新しく作成してください。",
   "devicesTerminalJoinedControlOnly": "参加しました。{here} は {home} の作業を引き受けません。",
+  "devicesTerminalLeftInPlace": "Infinitary は、自分が作成したと確認できないものを残しました：{places}。",
+  "devicesTerminalLeftNeeded": "Infinitary は、ここに残したフォルダが必要とするため、プロジェクトのコピーを残しました：{places}。",
   "devicesTerminalStartHeld": "Windows はまだ開始していません。今すぐ Infinitary を使うには、ウィンドウを開いてください。",
   "devicesTerminalWorkHeld": "Windows はまだ {home} の作業を開始していません。サインインしている間、Infinitary は試行を続けます。",
   "devicesTerminalWorkHeldNext": "変わらない場合は、このコンピューターを再起動してもう一度サインインしてください。",

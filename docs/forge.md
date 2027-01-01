@@ -1692,10 +1692,12 @@ An outside action that waits on work, such as closing a work item, is its own ta
 - **Its paths** are the part after the server's address and start with `/rest/`, as each of its REST APIs does: `/rest/api/latest/...`, `/rest/build-status/latest/...`, `/rest/branch-utils/latest/...`.
   A repository is `/rest/<api>/<version>/projects/<KEY>/repos/<slug>/...`, or `/users/<user slug>/repos/<slug>/...` for a person's own project, which is the project `~<user slug>`; a user's slug differs from their name for a name such as `jane@example.com`.
   A page's size is `limit`, from 1 to 100, and its place `start`; the answer's `nextPageStart` becomes `nextPath`.
+  A path holding `;`, escaped or not, is refused, since the server reads a parameter after it.
 - **Reads** reach whatever the token may read: there is no read list.
 - **Writes** go at once only under the task's own repository, the project key and slug compared without case, in any of the server's REST APIs; any other repository, project or the account asks like any other write.
   Deleting the repository itself is refused.
   A raw merge (`pull-requests/<N>/merge`), auto-merge (`pull-requests/<N>/auto-merge`, which merges later at whatever version is there), rebase (`/rest/git/.../pull-requests/<N>/rebase`) or ref sync (`/rest/sync/.../synchronize`, which brings a fork's branch up to date as GitHub's merge-upstream does), a default branch change (`defaultBranch` in the repository's own write, `default-branch`), a write to the main branch through `branch-utils` or `branches`, and a commit through `browse` on the main branch are refused with the same pointer to the merge card.
+  A merge, a default branch change and a branch write read the same with an ending such as `.json`, which the server takes for the answer's type.
   The task's own pull request is opened, and its saved description replaced, only through `open_change`.
 - **Its comments**: a comment a crewmate sends (`POST .../pull-requests/<N>/comments`) is kept on the task by its id, as on Bitbucket.
 - **No runs or release files**: the server runs no checks of its own, so nothing is a rerun or a run start, and a release file is refused in words saying so.

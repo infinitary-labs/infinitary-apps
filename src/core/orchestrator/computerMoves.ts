@@ -65,7 +65,6 @@ import { pathExists } from "../workspace/worktreeLink";
 import {
   ANSWER_BOUND,
   ComputerMoveEligibility,
-  type DestinationRefusal,
   heldHere,
   type ReadRefusal,
 } from "./computerMoveEligibility";

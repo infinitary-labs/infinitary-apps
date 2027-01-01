@@ -1,6 +1,7 @@
 import { resolveCommit, reviewDiffBase } from "./changeReading";
 import { forgeAuthRequired } from "./forgeAuth";
 import { git, gitFailure, REMOTE_TIMEOUT_MS } from "./git";
+import { landingBranch } from "./localLand";
 import type { WorkspaceServiceOptions } from "./workspaceService";
 
 /**
@@ -12,7 +13,7 @@ export class ReviewBases {
   constructor(
     private readonly options: Pick<
       WorkspaceServiceOptions,
-      "workingBranch" | "fetchTimeoutMs" | "knownHosts"
+      "workingBranch" | "fetchTimeoutMs" | "knownHosts" | "landsLocally"
     >,
     private readonly fetchDefaultBranch: (
       repoDir: string,
@@ -27,8 +28,26 @@ export class ReviewBases {
    * reading is compared with another. A failed fetch reads it as last fetched.
    */
   async workingReviewBase(repoDir: string, workingBranch: string, fetch: boolean): Promise<string> {
+    const local = await this.landingReviewBase(repoDir, workingBranch);
+    if (local) return local;
     if (fetch) await this.fetchDefaultBranch(repoDir, workingBranch).catch(() => undefined);
     return reviewDiffBase(repoDir, undefined, workingBranch);
+  }
+
+  /**
+   * The local branch a project's merges land in (`landingBranch`), as a full
+   * ref, where its merges stay on this computer; undefined for every other
+   * project, and where that branch cannot be read. `origin`'s copy of a
+   * local project's branch falls behind with each local merge, so measuring
+   * from it counts merged work as the change's own (#1577).
+   */
+  async landingReviewBase(
+    repoDir: string,
+    workingBranch?: string | null,
+  ): Promise<string | undefined> {
+    if (!this.options.landsLocally?.(repoDir)) return undefined;
+    const into = await landingBranch(repoDir, workingBranch).catch(() => "");
+    return into ? `refs/heads/${into}` : undefined;
   }
 
   /**

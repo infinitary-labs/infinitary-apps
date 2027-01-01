@@ -232,6 +232,8 @@ export class Reviews {
     // The change where it is built on a batch or practice version, from the commit its lines count from.
     let onBatch: ChangeOnBatch | undefined;
     let ownBase: string | undefined;
+    // The commit the changed-file checklist was measured from, named only where it was read here.
+    let measuredFrom: string | undefined;
     let countThere: CountThere | undefined;
     // The reading measures from the batch or practice version a rebuild was built on (INF-8988).
     const readingBases = readingBasesOf(this.options.repos, builder);
@@ -351,6 +353,12 @@ export class Reviews {
         : undefined;
       if (working)
         base = await this.options.workspace.workingReviewBase(builder.repoDir, working, false);
+      else base = await this.options.workspace.landingReviewBase(builder.repoDir);
+      // Where the checklist starts at the branch's fork point, the brief names that commit.
+      measuredFrom =
+        headSha && !builtOnHead && !onBatch
+          ? await this.options.workspace.reviewForkPoint(builder.repoDir, headSha, ownBase)
+          : undefined;
     }
     if (!headSha)
       throw new Error(
@@ -411,6 +419,7 @@ export class Reviews {
       branch: builder.branch,
       headSha,
       ...(base ? { base } : {}),
+      ...(measuredFrom ? { measuredFrom } : {}),
       ...(onBatch ? { onBatch: onBatch.from } : {}),
       ...(passedFrom ? { passedFrom } : {}),
       ...(builtOnHead && builtOn && !onBatch

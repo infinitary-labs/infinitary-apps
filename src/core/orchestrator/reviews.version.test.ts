@@ -377,6 +377,83 @@ describe("the reviewed tier: the version a review reads (delivery rigor phase 2)
       repo.dispose();
     }
   });
+  // Issue #1577, the makers' reply: a project whose merges stay on the computer is reviewed
+  // against the local branch a merge lands in, and the brief names the commit its checklist
+  // was measured from, so the reviewer's own diff starts where the list did.
+  it("names the local landing branch and the measured commit for a local-only project", async () => {
+    const repo = gitRepo();
+    try {
+      const commit = (name: string) => {
+        writeFileSync(join(repo.dir, name), `${name}\n`);
+        execFileSync("git", ["-C", repo.dir, "add", name]);
+        execFileSync("git", [
+          "-C",
+          repo.dir,
+          "-c",
+          "user.name=Test",
+          "-c",
+          "user.email=test@localhost",
+          "commit",
+          "-m",
+          `merge ${name}`,
+        ]);
+      };
+      // The hosted copy as last fetched, before two local merges it never received.
+      execFileSync("git", ["-C", repo.dir, "update-ref", "refs/remotes/origin/main", "main"]);
+      commit("totals.csv");
+      commit("exports.csv");
+      const main = execFileSync("git", ["-C", repo.dir, "rev-parse", "main"], {
+        encoding: "utf8",
+      }).trim();
+      const [builder, reviewer] = [fakeCrewmate(), fakeCrewmate()];
+      const { supervisor, tasks, repos } = setup(builder, {
+        realWorkspace: true,
+        crewmates: [reviewer],
+      });
+      const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
+      repos.configure(view.id, { delivery: "local-only" });
+      const { taskId, started } = await supervisor.intake.commission({
+        title: "Fix the meter test",
+        intent: intentOf("fix it"),
+        repoId: view.id,
+        shape: { rigor_ask: "reviewed" },
+      });
+      await started;
+      await tick();
+      await reportTurn(builder, taskId, BUILDER_REPORT);
+      const worktree = tasks.get(taskId)?.worktreeDir;
+      if (!worktree) throw new Error(`${taskId} has no working copy yet.`);
+      const run = (...args: string[]) =>
+        execFileSync(
+          "git",
+          ["-C", worktree, "-c", "user.name=Test", "-c", "user.email=test@localhost", ...args],
+          { encoding: "utf8" },
+        ).trim();
+      writeFileSync(join(worktree, "meter.test.ts"), "await queue.flush();\n");
+      run("add", "meter.test.ts");
+      run("commit", "-m", "fix: await the queue flush");
+      const built = run("rev-parse", "HEAD");
+
+      await supervisor.intake.commission({
+        title: "Review",
+        intent: intentOf("fix it"),
+        shape: { review_of: taskId },
+      });
+      await vi.waitFor(() => expect(reviewer.promptCalls).toHaveLength(1));
+      const brief = reviewer.promptCalls[0] ?? "";
+      expect(brief).toContain(`git diff refs/heads/main...${built}`);
+      expect(brief).toContain(
+        `the changed-file checklist below was measured from commit ${main}, where the head meets that branch, so git diff ${main} ${built} reads the same change`,
+      );
+      expect(brief).toContain(
+        `Changed-file checklist at ${built} (committed paths against refs/heads/main, the local branch this project's merges land in):`,
+      );
+      expect(brief).toContain('- "meter.test.ts"');
+      expect(brief).not.toContain('- "totals.csv"');
+    } finally {
+      repo.dispose();
+    }
+  });
 });
 
 // INF-3141 (the captain's direction 1, "Show the version everywhere and fix

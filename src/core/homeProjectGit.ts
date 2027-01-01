@@ -10,6 +10,7 @@ import { ownedBranches } from "./tasks/ownedBranches";
 import type { TaskService } from "./tasks/taskService";
 import { keepAwayCopies, samePlace } from "./workspace/awayCopies";
 import type { RepoRegistry } from "./workspace/repoRegistry";
+import type { WorkspaceServiceOptions } from "./workspace/workspaceService";
 
 export function homeProjectWorkspace(
   paths: AppPaths,
@@ -26,16 +27,30 @@ export function homeProjectWorkspace(
   return homeCopyKeeper(
     paths,
     knownHosts,
-    (repoDir, taskId) =>
-      branchWorkGoesInto(
-        taskId ? tasks().get(taskId) : undefined,
-        repos()
-          .list()
-          .find((repo) => resolve(repo.path) === resolve(repoDir)),
-      ),
+    homeProjectReadings(tasks, repos),
     // Settled before the start makes its copy (`TaskPlacement.settleRunsIn`).
     (taskId) => Boolean(tasks().get(taskId)?.runsIn),
   );
+}
+
+/**
+ * What the home's readings of a project take from its record: the branch a
+ * task's work goes into, and whether the project's merges stay on this
+ * computer, so its reviews and counts measure from the local branch.
+ */
+export function homeProjectReadings(
+  tasks: () => Pick<TaskService, "get">,
+  repos: () => Pick<RepoRegistry, "list">,
+): Pick<WorkspaceServiceOptions, "workingBranch" | "landsLocally"> {
+  const projectAt = (repoDir: string) =>
+    repos()
+      .list()
+      .find((repo) => resolve(repo.path) === resolve(repoDir));
+  return {
+    workingBranch: (repoDir, taskId) =>
+      branchWorkGoesInto(taskId ? tasks().get(taskId) : undefined, projectAt(repoDir)),
+    landsLocally: (repoDir) => projectAt(repoDir)?.delivery === "local-only",
+  };
 }
 
 export function openHomeProjectGit(app: HostAppInfo, paths: AppPaths, forgeSignIns: ForgeSignIns) {

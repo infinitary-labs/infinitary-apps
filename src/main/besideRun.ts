@@ -139,16 +139,23 @@ export function entryRestarts(entry: StartEntry, end: CommandEnd): boolean {
  * What the window shows over itself now, or null while a command runs.
  * `goneFor` is how long the window has seen no command running, and
  * `waitMs` how long an entry gets: its own restart wait plus the time a
- * window allows to join.
+ * window allows to join. `installing` is given where an installer replaces
+ * the app, on a Windows PC: whether one is at work now. While it is, and for
+ * the same wait after a command ended for its update, before its hand-over
+ * may have begun, the window waits and never offers Start it here, which
+ * would start a first mate the installer ends.
  */
 export function commandNotice(input: {
   end: CommandEnd | null;
   entry: StartEntry;
   goneFor: number;
   waitMs: number;
+  installing?: boolean;
 }): CommandNotice | null {
-  const { end } = input;
+  const { end, installing } = input;
   if (!end) return null;
+  const updating = installing === false && end.ending === "updated" && input.goneFor < input.waitMs;
+  if (installing || updating) return { state: "waiting", ending: "updated", installing: true };
   const waits = entryRestarts(input.entry, end) && input.goneFor < input.waitMs;
   return {
     state: waits ? "waiting" : "stopped",

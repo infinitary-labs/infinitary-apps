@@ -111,6 +111,14 @@ export type BesideOptions = OwnProgram & {
    * never one the person started by hand.
    */
   ownedRun?: (status: Pick<RunStatus, "running" | "run" | "lastStop">) => OwnedRun | null;
+  /**
+   * Whether an update is being installed over this program now, read from the
+   * files its installer and hand-over hold (`heldOpen`); absent where no
+   * installer replaces the app.
+   */
+  updateInstalling?: () => Promise<boolean>;
+  /** The first mate welcomed this window: a start that got through. */
+  welcomed?: () => void;
   /** The entry's own wait before it starts the command again; a test stands in a shorter one. */
   restartWaitMs?: number;
   /**
@@ -225,6 +233,8 @@ export class BesideWindow {
   /** The notice asked for last, which `shown` stands in for while Restart it's starter has not answered. */
   private wanted: CommandNotice | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
+  /** Whether a reading waits to hear if an update is being installed; the next waits for it. */
+  private askingInstalling = false;
   /** What the window takes from its first mate on a welcome, while it is being read; true once answered. */
   private reading: Promise<boolean> | null = null;
   /**
@@ -1183,6 +1193,7 @@ export class BesideWindow {
   private back(): void {
     if (this.closed) return;
     launchMarks.mark("firstMateConnected");
+    this.options.beside.welcomed?.();
     this.stopReading();
     // A run that welcomed the window: its next end gets a direct start of its own.
     this.kick = null;
@@ -1390,8 +1401,24 @@ export class BesideWindow {
     this.timer = null;
   }
 
-  /** One reading of the command's records: the notice, or none while a command runs. */
+  /** One reading, once it is known whether an update is being installed where that can be. */
   private read(): void {
+    const asked = this.options.beside.updateInstalling;
+    if (!asked) {
+      this.readRecords();
+      return;
+    }
+    if (this.askingInstalling) return;
+    this.askingInstalling = true;
+    void asked().then((installing) => {
+      this.askingInstalling = false;
+      // The command may have welcomed the window meanwhile.
+      if (this.timer && !this.closed) this.readRecords(installing);
+    });
+  }
+
+  /** The command's records read: the notice, or none while a command runs. */
+  private readRecords(installing?: boolean): void {
     const { beside, now } = this.options;
     const waitMs = entryWaitMs(beside.restartWaitMs, this.options.localWindow?.readyMs);
     const status = beside.status();
@@ -1407,6 +1434,12 @@ export class BesideWindow {
       return;
     }
     this.endedStarts.read(status, beside.ownedRun?.(status) ?? null, now());
+    // Before anything below offers Start it here, whatever ended the command.
+    if (installing && status.running === false) {
+      this.unansweredSince = null;
+      this.show({ state: "waiting", ending: "updated", installing: true });
+      return;
+    }
     // Up through the starts still to come, each of which would otherwise take it down: only a
     // welcome does.
     if (beside.starter && this.endedStarts.keepsEnding && !this.window.connection()) {
@@ -1468,6 +1501,7 @@ export class BesideWindow {
       // Counted from the command's own record of its stop, where it left one.
       goneFor: now() - (end.at ?? this.stoppedAt),
       waitMs,
+      ...(installing === undefined ? {} : { installing }),
     });
     // A run that ended without a clean stop, or a start, that nothing started in its wait: launchd
     // may hold the start it owes the job, as in its on-demand-only mode, so the window asks it once

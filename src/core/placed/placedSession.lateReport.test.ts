@@ -6,8 +6,10 @@
  * no turn stays open on the home; and a report never ends one by itself.
  */
 
+import type { PlacedState } from "@shared/work";
 import { expect, it } from "vitest";
 import { CLAUDE_CONTROL_PROFILE } from "../claude/claudeQueryCore";
+import type { SessionEvent } from "../session/session";
 import { replayReport } from "./placedCallbacks";
 import { PlacedSession, type PlacedSessionLink } from "./placedSession";
 
@@ -143,4 +145,58 @@ it("follows a replayed report only when its turn is still left open", async () =
     expect(session.isStreaming()).toBe(leftOpen);
     expect(replayed).toEqual([3]);
   }
+});
+
+// A `found` continuation (`docs/helper/which-turn-runs-there.md`: the roster says the conversation
+// works with no turn named yet) and a late report both live in `continuing`. Our report hooks
+// must read only report boundaries, and an idle answer must not tell a found continuation that
+// an end was lost. Driven through the public interface so a shared field read wrongly shows here.
+it("keeps a found continuation apart from a late report though both share one field", async () => {
+  const state: PlacedState = {
+    sessionId: "6f1b9c4d-2a3e-4f5b-8c7d-9e0f1a2b3c4d",
+    backend: "claude",
+    controlProfile: CLAUDE_CONTROL_PROFILE,
+    streaming: true,
+  };
+  const watched = () => {
+    const session = new PlacedSession(link, CLAUDE_CONTROL_PROFILE, {
+      sessionId: "6f1b9c4d-2a3e-4f5b-8c7d-9e0f1a2b3c4d",
+      backend: "claude",
+      controlProfile: CLAUDE_CONTROL_PROFILE,
+      streaming: false,
+    });
+    const ended: SessionEvent[] = [];
+    session.subscribe((event) => {
+      if (event.type === "continuation_ended") ended.push(event);
+    });
+    return { session, ended };
+  };
+
+  const found = watched();
+  found.session.adopt({ state }, true);
+  expect(found.session.isStreaming()).toBe(true);
+  // Not a report boundary: stopping a report leaves it streaming and an immediate report end
+  // leaves it to its own end.
+  expect(found.session.followingOnlyReport()).toBe(false);
+  found.session.stopFollowingReport();
+  expect(found.session.isStreaming()).toBe(true);
+  // A late report arriving while it is found work does not turn it into a report.
+  found.session.followLateReport();
+  expect(found.session.followingOnlyReport()).toBe(false);
+  found.session.stopFollowingReport();
+  await found.session.endedThere();
+  expect(found.session.isStreaming()).toBe(false);
+  expect(found.ended).toEqual([{ type: "continuation_ended", unheard: true }]);
+
+  const late = watched();
+  late.session.followLateReport();
+  expect(late.session.followingOnlyReport()).toBe(true);
+  // The roster saying the conversation streams does not add a found continuation to a report.
+  late.session.adopt({ state }, true);
+  expect(late.session.followingOnlyReport()).toBe(true);
+  expect(late.session.isStreaming()).toBe(true);
+  await late.session.endedThere();
+  expect(late.session.isStreaming()).toBe(false);
+  // The turn the late report came from lost no end: its idle answer says none was lost.
+  expect(late.ended).toEqual([{ type: "continuation_ended" }]);
 });

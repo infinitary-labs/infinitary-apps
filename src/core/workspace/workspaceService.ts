@@ -16,6 +16,7 @@ import { COMMITS_UNDER_READ, type SinceRead } from "@shared/work";
 import type { ChangeOnBatch, OwnEarlierAt } from "@shared/workCopies";
 import { retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
+import { kindAt } from "../files/noFollow";
 import { refuseMounts } from "../folderMounts";
 import { hostEnv } from "../hostEnv";
 import type { AppPaths } from "../paths";
@@ -719,8 +720,7 @@ export class WorkspaceService {
     await mkdir(this.paths.worktreesDir, { recursive: true });
     const claim = { taskId, cwd, branch, repoDir: repo };
     if (own) await reconnectAtStart(claim);
-    if (taskCloneAt(cwd) && (await belongsAtStart(claim, "check-at-start")))
-      await syncTaskClone(cwd);
+    if (taskCloneAt(cwd) && (await belongsAtStart(claim, () => true))) await syncTaskClone(cwd);
     if (at && (await resolveCommit(repo, at.headSha)) !== at.headSha)
       throw new Error(`The assigned commit ${at.headSha} is not in this repository.`);
     // A started task's landing (`moving`) is refused there instead, as its rehearsal reads it.
@@ -735,7 +735,9 @@ export class WorkspaceService {
       throw new Error(
         m.projectsFolderCopyStranded({ copy: cwd, folder: dirname(place.repository) }),
       );
-    if (place.refused === "other") refuseUnconfirmedCopy(cwd);
+    if (place.refused === "foreign") refuseUnconfirmedCopy(cwd);
+    if (place.refused === "other")
+      throw new Error(`Worktree path ${cwd} exists but is not on ${branch}; refuse to reuse it.`);
     await letGoIfAway(cwd);
     await git(repo, ["worktree", "prune"]);
     // A start cut short before its project was set to containers left a worktree, which no container can hold.
@@ -769,8 +771,6 @@ export class WorkspaceService {
       await git(repo, ["worktree", "prune"]);
       leftover = null;
     }
-    // An out-of-app removal leaves the previous checkout's note; it cannot describe a fresh copy.
-    if (own && !leftover && !standing && !(await pathExists(cwd))) await forgetCopy(cwd);
     await forgetTaskClone(cwd);
     const existing = await branchExists(repo, branch);
     if (existing && !mayExist)
@@ -785,6 +785,10 @@ export class WorkspaceService {
         ? await pushedTipOf(repo, branch)
         : undefined;
     if (remote) await inheritWorktreeRemotes(repo, repo, remote, branch);
+    const forgetAbsentNote = async () => {
+      // A copy that was moved aside may still need its note if startup fails before acquiring one.
+      if (own && (await kindAt(cwd)) === undefined) await forgetCopy(cwd);
+    };
     await letGoOf(cwd);
     try {
       const base: DispatchBase = at
@@ -803,6 +807,7 @@ export class WorkspaceService {
         if (unindexed) await clearCutMarks(cwd);
         if (leftover || standing) await this.discardDir(cwd);
         await git(repo, ["worktree", "prune"]);
+        await forgetAbsentNote();
         await makeTaskClone({ cwd, taskId, repoDir: repo, branch });
         await markCopy(cwd, taskId);
         await bindCloneRemote(cwd, remote, branch);
@@ -812,11 +817,11 @@ export class WorkspaceService {
       const checkout = existing ? [branch] : ["-b", branch, base.sha];
       const add = existing ? [cwd, branch] : ["-b", branch, cwd, base.sha];
       let source: WorktreeAcquisition["source"] = "new";
+      await forgetAbsentNote();
       const arrived =
         leftover ?? (this.pool && (await this.pool.acquire(repo, cwd)) ? "pool" : null);
       let switched = false;
       if (arrived) {
-        if (!(await belongsAtStart(claim, "check-at-start"))) refuseUnconfirmedCopy(cwd);
         try {
           if (unindexed) await finishIndex(cwd);
           await git(cwd, ["checkout", "--quiet", ...checkout]);
@@ -834,7 +839,6 @@ export class WorkspaceService {
       // A cloned copy is still a new one, as computers that run work report it (`workCopyOrders.ts`).
       let cloned = false;
       if (!switched && base.sha && (await this.seeds?.addDetached(repo, cwd, base.sha))) {
-        if (!(await belongsAtStart(claim, "check-at-start"))) refuseUnconfirmedCopy(cwd);
         try {
           await git(cwd, ["checkout", "--quiet", ...checkout]);
           cloned = true;

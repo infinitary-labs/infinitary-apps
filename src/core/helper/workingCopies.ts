@@ -61,16 +61,16 @@ import {
 import { mayBeInside } from "../workspace/insideCopy";
 import { diskFreeBytes, spaceSaid } from "../workspace/landingRehearsal";
 import { clearOtherFormat, initRepository } from "../workspace/objectFormat";
-import {
-  copyToCleanUp,
-  type FolderLeft,
-  folderAtCopy,
-  removeLeftBranch,
-} from "../workspace/ownCopy";
+import { copyToCleanUp, type FolderLeft, markCopy, removeLeftBranch } from "../workspace/ownCopy";
 import { sameProject } from "../workspace/repoFolders";
 import type { ApprovedVersion } from "../workspace/stackedBase";
 import { belongsAtStart, refuseUnconfirmedCopy } from "../workspace/startCopy";
-import { branchOfTask, defaultTaskBranch, taskBranches } from "../workspace/taskBranches";
+import {
+  branchOfTask,
+  defaultTaskBranch,
+  markedTaskOf,
+  taskBranches,
+} from "../workspace/taskBranches";
 import {
   bindCloneRemote,
   bringTaskBranch,
@@ -561,12 +561,16 @@ export class WorkingCopies {
           if (
             !repos ||
             dirname(repo) !== repos ||
-            !(await belongsAtStart(existing)) ||
-            (repo !== join(repos, cloneKey(from)) &&
-              (await folderAtCopy({ ...existing, repoDir: join(repos, cloneKey(from)) })) !== "own")
+            !(await belongsAtStart(
+              existing,
+              async () =>
+                repo === join(repos, cloneKey(from)) ||
+                (await markedTaskOf(repo, existing.branch)) === task,
+            ))
           )
             refuseUnconfirmedCopy(existing.cwd);
           await syncTaskClone(existing.cwd);
+          await markCopy(existing.cwd, task);
           const read = (key: string) => git(existing.cwd, ["config", "--get", key]).catch(() => "");
           const routed = async () => {
             const fetch = (await read(`branch.${existing.branch}.remote`)) || "origin";
@@ -1595,7 +1599,7 @@ export class WorkingCopies {
     if (!this.has(task)) return null;
     const workspace = await this.workspace.workspaceAt(checked(task), { syncClone: !use });
     // The selected project's startup can put the links back before it tries to read work.
-    if (!workspace && use === "start" && (await noteAt(this.dir(task), task)) === "own")
+    if (!workspace && use === "start" && (await noteAt(this.dir(task), task)) !== "none")
       return null;
     // The empty folder a failed `worktree add` can leave holds nothing: it
     // goes, as the home's own does. A mount that hides the checkout is

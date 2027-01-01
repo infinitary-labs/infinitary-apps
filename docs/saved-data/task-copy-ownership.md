@@ -7,5 +7,6 @@ If the folder holds another checkout, the app names it and stops instead of open
 
 When app data moves with the task's copy and the old location is gone,
 a retry of an unfinished start can reconnect the Git links to the same index and branch.
-The note must still identify the copy's `.git` file, and the original Git entry must still identify the task and its branch.
+The original Git entry must still carry the task's mark, name its branch and point to its old copy.
+A restore that changes the copy's file identity can still reconnect through that entry.
 This does not change where working copies go or rewrite the saved path of an already-started task.

@@ -1,15 +1,14 @@
 import { lstat, readFile, realpath } from "node:fs/promises";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { saidPart } from "@shared/i18n/said";
 import { SaidError } from "@shared/i18n/saidError";
 import { kindAt } from "../files/noFollow";
-import { noteAt } from "./copyNote";
 import { git, gitFolderOf, withWorktreeFiles } from "./git";
 import { gitPath, writeOver } from "./linkFiles";
-import { folderAtCopy, holds } from "./ownCopy";
+import { folderAtCopy } from "./ownCopy";
 import { taskCloneAt } from "./taskCloneFile";
 import { COPY_MARK_PREFIX, copyMarkFor } from "./workspaceRefs";
-import { worktreeAdmin } from "./worktreeLink";
+import { beforeDataMove, worktreeAdmin } from "./worktreeLink";
 
 export function refuseUnconfirmedCopy(cwd: string): never {
   throw new SaidError(saidPart("projectsCopyUnconfirmed", { copy: cwd }));
@@ -20,7 +19,7 @@ type StartCopy = Parameters<typeof folderAtCopy>[0];
 /** A task's mark need not name its current project, and Git follows a forward link without its backlink. */
 export async function belongsAtStart(
   copy: StartCopy,
-  unmarked?: "check-at-start",
+  unmarked?: Parameters<typeof folderAtCopy>[1],
 ): Promise<boolean> {
   const { cwd, repoDir, taskId } = copy;
   try {
@@ -48,10 +47,10 @@ export async function belongsAtStart(
   }
 }
 
-/** Only the noted copy's reciprocal Git links can be repaired, before a prune forgets its index. */
+/** Repair only this task's marked Git entry, before prune can forget its index. */
 export async function reconnectAtStart({ cwd, repoDir, taskId, branch }: StartCopy): Promise<void> {
   if (basename(cwd) !== taskId || basename(dirname(cwd)) !== "worktrees") return;
-  if ((await noteAt(cwd, taskId)) !== "own") return;
+  if ((await kindAt(cwd)) !== "folder" || (await kindAt(join(cwd, ".git"))) !== "file") return;
   await withWorktreeFiles(repoDir, "worktree-reconnect", async (common) => {
     const path = await realpath(cwd);
     const data = dirname(dirname(path));
@@ -71,7 +70,7 @@ export async function reconnectAtStart({ cwd, repoDir, taskId, branch }: StartCo
     const formerData = dirname(dirname(dirname(former)));
     if (former !== join(formerData, "worktrees", taskId, ".git") || (await kindAt(formerData)))
       return;
-    const oldEntry = holds(data, entry) ? join(formerData, relative(data, entry)) : entry;
+    const oldEntry = beforeDataMove(entry, data, formerData);
     if (admin !== entry && admin !== oldEntry) return;
     const shared = (await readFile(join(entry, "commondir"), "utf8")).trim();
     if (!shared || resolve(entry, shared) !== common) return;
@@ -84,8 +83,8 @@ export async function reconnectAtStart({ cwd, repoDir, taskId, branch }: StartCo
       "--format=%(refname)",
       COPY_MARK_PREFIX,
     ]);
-    if (marks !== copyMarkFor(taskId) || (await noteAt(path, taskId)) !== "own") return;
-    // The note names the pointer's inode. Keep it, and leave the old backlink until the pointer is ready.
+    if (marks !== copyMarkFor(taskId)) return;
+    // Leave the old backlink as the recovery hint until the forward link is ready.
     if (admin !== entry) writeOver(pointer, Buffer.from(`gitdir: ${gitPath(entry)}\n`));
     writeOver(back, Buffer.from(`${gitPath(pointer)}\n`));
   });

@@ -82,7 +82,7 @@ export async function markCheckout(cwd: string, taskId: string): Promise<void> {
  */
 export async function folderAtCopy(
   copy: RecordedCopy,
-  unmarked?: "check-at-start",
+  unmarkedAtStart?: () => boolean | Promise<boolean>,
 ): Promise<FolderAtCopy> {
   const { taskId, cwd, branch, repoDir } = copy;
   if (!cwd || !(await pathExists(cwd))) return "none";
@@ -103,7 +103,7 @@ export async function folderAtCopy(
     if (marks.length) return "foreign";
     if (noted !== "none") return noted === "own" ? "own" : "foreign";
     // Startup still checks the branch, or whether it can take back a cut-short checkout.
-    if (unmarked === "check-at-start") return "own";
+    if (unmarkedAtStart) return (await unmarkedAtStart()) ? "own" : "foreign";
     const head = await git(cwd, ["rev-parse", "--symbolic-full-name", "HEAD"]);
     if (!head.startsWith("refs/heads/")) return "foreign";
     const project = await repositoryAt(cwd);

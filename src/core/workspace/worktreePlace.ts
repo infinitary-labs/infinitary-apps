@@ -34,12 +34,12 @@ export async function worktreePlace(
   | { place: "free" | "clear"; refused?: undefined }
   | { place: "reuse"; attach?: boolean; moveTo?: string; refused?: undefined }
   | { place: "take"; source: "pool" | "new"; unindexed: boolean; refused?: undefined }
-  | { refused: "edits" | "commits" | "other"; place?: undefined }
+  | { refused: "edits" | "commits" | "other" | "foreign"; place?: undefined }
   | { refused: "stranded"; repository: string; place?: undefined }
 > {
   const kind = await kindAt(cwd);
   if (!kind) return { place: "free" };
-  if (kind !== "folder") return { refused: "other" };
+  if (kind !== "folder") return { refused: "foreign" };
   if (!(await kindAt(join(cwd, ".git")))) {
     if (at || (await isGitRepo(cwd))) return { refused: "other" };
     return { place: "clear" };
@@ -47,8 +47,8 @@ export async function worktreePlace(
   const admin = await worktreeAdmin(cwd);
   if (admin && !(await pathExists(repositoryOf(admin))))
     return { refused: "stranded", repository: repositoryOf(admin) };
-  if (!(await belongsAtStart({ repoDir: repo, cwd, taskId, branch }, "check-at-start")))
-    return { refused: "other" };
+  if (!(await belongsAtStart({ repoDir: repo, cwd, taskId, branch }, () => true)))
+    return { refused: "foreign" };
   const attach = !(await isMatchingWorktree(cwd, branch));
   // git reads such a copy's every file as untracked and its commit's as deleted, so reusing it would hand over a broken copy.
   if (!attach && (await indexMissing(cwd))) {
@@ -67,7 +67,7 @@ export async function worktreePlace(
   return taken ? { place: "take", ...taken } : { refused: "other" };
 }
 
-export async function isMatchingWorktree(cwd: string, branch: string): Promise<boolean> {
+async function isMatchingWorktree(cwd: string, branch: string): Promise<boolean> {
   if (!(await pathExists(cwd))) return false;
   try {
     return (await git(cwd, ["rev-parse", "--abbrev-ref", "HEAD"])) === branch;

@@ -1131,6 +1131,7 @@
         "!tests/phone-failure-logs.test.ts",
         "!tests/wait-window.test.ts",
         "!tests/load-clock.test.ts",
+        "!tests/load-run-release.test.ts",
         "!tests/control-connection.test.ts",
         "!tests/starve-check.test.ts",
         "!tests/merge-precision.test.ts",

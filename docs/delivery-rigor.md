@@ -546,6 +546,8 @@ A card that declares parts is ready whether or not it also asks a question and w
 since its default approves those parts and answers the question in one press;
 it keeps both Critique and the settings menu ("Settings picked at approval" in `docs/task-graph.md`).
 A card with no parts whose planner declared it `asking` only asks, so it carries neither.
+A Save and defer that puts the plan back in the backlog (`savesToBacklog` in `src/shared/putOff.ts`) is part of a ready plan;
+a card whose default is that save, or with any other put-off, is no ready plan.
 The host adds the button as the card goes up (`withPlanCritique` in `planCritiques.ts`) as an action with `critique: true` and no effect, after the plan's own choices; no agent declares it, a body's script cannot press it, and the card lint does not count it among the author's two or three choices.
 The button shows while no critique runs on the version shown and none finished at it, and reads Critique again once a finished critique read an earlier version.
 A plan card's version is a digest of what its planner wrote on it (`planCardVersion`), recorded on the planner as `delivery.planCritique.shown` when the card goes up, so the host's own redraws are the same version and a planner's revision is a new one.

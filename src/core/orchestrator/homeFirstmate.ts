@@ -57,6 +57,7 @@ import type { Flagship } from "./flagship";
 import { HoldsBehind } from "./holdsBehind";
 import { reportHoldOf } from "./routineWakes";
 import type { Scheduler } from "./scheduler";
+import { seatReaches } from "./seatReach";
 import type { SettingPressCards } from "./settingPressCards";
 import type { Ticker } from "./ticker";
 
@@ -144,11 +145,11 @@ export function startHomeFirstmate({
   /** This computer as every place names it: the name the person chose, or its own. */
   homeComputerName: () => string;
   host: HostCapabilities;
-  standIns: Pick<StandIns, "reportHoldMs">;
+  standIns: Pick<StandIns, "reportHoldMs" | "claudeApiUrl" | "bedrockUrl">;
   runbooks: Runbooks;
   paths: AppPaths;
   inbox: InboxStore;
-  ticker: Pick<Ticker, "now" | "register">;
+  ticker: Pick<Ticker, "now" | "register" | "sleptMs">;
   settings: SettingsStore;
   /** Late-bound: the first launch is built after the first mate. */
   onCaptainTurnAccepted: () => void;
@@ -238,6 +239,8 @@ export function startHomeFirstmate({
     ...(host.installedKeys ? { installedKeys: host.installedKeys } : {}),
     inbox,
     now: ticker.now,
+    sleptMs: () => ticker.sleptMs(),
+    providerReaches: (ask) => seatReaches(ask, standIns),
     ...(standIns.reportHoldMs !== undefined
       ? { reportHold: reportHoldOf(standIns.reportHoldMs) }
       : {}),

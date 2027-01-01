@@ -2,6 +2,9 @@ import type { ReasoningCapabilities } from "@shared/modelSlots";
 import type { AccountBackend } from "../accounts/accountBackend";
 import type { PiAccountBackend } from "./piAccountBackend";
 
+/** Lets the first mate's seat back onto an account; `signedIn` once a new sign-in is there. */
+export type SeatRelease = (signedIn?: boolean) => void;
+
 export type AccountVaultOptions = {
   /** The Pi backend, named because in-process Pi has extra reach (runtimes). */
   pi?: PiAccountBackend;
@@ -34,7 +37,7 @@ export type AccountVaultOptions = {
    * Firstmate's seat stays off that account, and lets go of a client that
    * holds its store, until the returned release (W1 S9).
    */
-  holdSeat?: (accountId: string) => Promise<() => void>;
+  holdSeat?: (accountId: string) => Promise<SeatRelease>;
   /**
    * Signs the Codex CLI out of an account's Codex home before the account
    * is removed (docs/codex-client.md); best effort, since removing the

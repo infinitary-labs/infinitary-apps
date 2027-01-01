@@ -5,6 +5,7 @@ import type { TurnFailureReason } from "@shared/diagnostics";
 import { said, saidLine } from "@shared/i18n/said";
 import { commandWaitedOn, isRunawayProviderError, type TypedFailure } from "@shared/plainProblem";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
+import type { CutFacts } from "../session/session";
 import type { AskSource, TurnOrigin } from "./askCapture";
 import type { InterruptedRun } from "./firstmateInterrupt";
 import type { ReplyFacts } from "./replyLine";
@@ -72,6 +73,10 @@ export type FirstmateTurn = {
    * the app's own of the conversation, which says nothing of its account.
    */
   refusal?: { words: string; inARow: number; stopsAt: number; ofConversation: boolean };
+  /** What the time limit that cut this turn said of the request it cut. */
+  cut?: CutFacts;
+  /** The model began this turn's answer and did not finish it (`unfinishedAnswer`). */
+  unfinished?: boolean;
   /** That cut-off paused the seat: the ladder's card speaks for it. */
   pausing: boolean;
   /** The captain's live words the running turn carries on no inbox row. */
@@ -100,6 +105,8 @@ export function beginTurn(turn: FirstmateTurn): void {
     tools: [],
     cutOff: undefined,
     refusal: undefined,
+    cut: undefined,
+    unfinished: false,
     pausing: false,
     interrupted: undefined,
   } satisfies Partial<FirstmateTurn>);

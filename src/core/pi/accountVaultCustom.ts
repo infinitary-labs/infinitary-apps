@@ -9,6 +9,7 @@ import type {
 } from "@shared/customApiFile";
 import type { AccountRef, AccountStatus } from "../accounts/accountBackend";
 import type { AccountRecord } from "./accountRecord";
+import type { SeatRelease } from "./accountVaultOptions";
 import type { PiAccountBackend } from "./piAccountBackend";
 
 /**
@@ -29,7 +30,7 @@ export type AccountVaultCustomHost = {
   status(accountId: string, options?: { refresh?: boolean }): Promise<AccountStatus>;
   runtimeFor(accountId: string): Promise<unknown>;
   removeStoreDir(providerId: string, accountId: string): void;
-  holdSeat(accountId: string): Promise<() => void> | undefined;
+  holdSeat(accountId: string): Promise<SeatRelease> | undefined;
 };
 
 /**
@@ -155,9 +156,11 @@ export class AccountVaultCustom {
       const account = this.host.requireAccount(replacementId);
       const release = await this.host.holdSeat(account.id);
       const label = this.custom.draftLabel(draftId);
+      let signedIn = false;
       try {
         const reader = this.custom.allowanceReader(account.id);
         await this.custom.save(draftId, this.host.refFor(account), paused);
+        signedIn = true;
         account.label = label;
         this.host.saveRegistry();
         if (this.custom.allowanceReader(account.id) !== reader)
@@ -169,7 +172,7 @@ export class AccountVaultCustom {
         if (account.enabled && !paused) await this.host.runtimeFor(account.id);
         return { ...account };
       } finally {
-        release?.();
+        release?.(signedIn);
       }
     }
     const id = `acct_${randomBytes(8).toString("hex")}`;

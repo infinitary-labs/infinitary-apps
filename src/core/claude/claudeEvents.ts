@@ -153,6 +153,8 @@ export type ClaudeNormalizeResult = {
   failure?: ClaudeTurnFailure;
   /** The client moved off the model it was asked for. */
   fallback?: ClaudeModelFallback;
+  /** The client's request failed and it waits to send it again (`api_retry`). */
+  retrying?: true;
 };
 
 const EMPTY: ClaudeNormalizeResult = { events: [] };
@@ -239,6 +241,7 @@ export function fmEventsFromClaudeMessage(
           },
         };
       }
+      if (message.subtype === "api_retry") return { events: [], retrying: true };
       return EMPTY;
     case "stream_event":
       return { events: deltaEvents(message.event, taskId) };

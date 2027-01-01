@@ -246,9 +246,13 @@ function world(opening?: Opening, reading?: (read: Read) => Promise<void>) {
         live.emit(idle);
         continue;
       }
-      // A row held back for a retry waits for `waitOut`; a due one is owed to a client now.
-      const owed = () =>
-        f.agent.isBusy() || lane.pending(FIRSTMATE_RECIPIENT, Date.now() + later).length > 0;
+      // A lane held back for a retry waits for `waitOut`, a report that joined it included;
+      // a due row is owed to a client now.
+      const owed = () => {
+        const now = Date.now() + later;
+        const waits = (lane.holds.waitsUntil(FIRSTMATE_RECIPIENT) ?? 0) > now;
+        return f.agent.isBusy() || (!waits && lane.pending(FIRSTMATE_RECIPIENT, now).length > 0);
+      };
       if (!owed()) return;
       const before = handed.length;
       // A client that exited or was purged is attached again over real files,

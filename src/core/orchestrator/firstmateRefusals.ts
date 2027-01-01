@@ -99,13 +99,14 @@ export class FirstmateRefusals {
   }
 
   /**
-   * The captain chose another model or account, so a lane stuck at its
-   * provider goes on there with a count of its own, and its card's question
-   * is gone.
+   * The captain chose another model or account, or signed in again: what the
+   * lane waited out or was stuck on is the one before it's, so its rows are due
+   * now with a count of their own, and a stuck lane's card asks nothing more.
    */
   leave(): void {
-    if (!this.inbox.holds.stuck(FIRSTMATE_RECIPIENT)) return;
+    const stuck = this.inbox.holds.stuck(FIRSTMATE_RECIPIENT);
     this.inbox.holds.endOutage(FIRSTMATE_RECIPIENT);
+    if (!stuck) return;
     this.options.supervisor.cards.hostCards.withdrawHostCard(FIRSTMATE_FAILURE_CARD_ID, "moved");
   }
 

@@ -3170,7 +3170,7 @@
     {
       "from": "orchestrator",
       "to": "claude",
-      "why": "names Claude models and reads how long an answer its first mate takes whole"
+      "why": "names Claude models, reads how long an answer its first mate takes whole and where its requests go"
     },
     {
       "from": "orchestrator",
@@ -3693,6 +3693,11 @@
       "why": "opens a task's container or cloud machine, refuses a start without one, and takes a started task off its cloud machine"
     },
     {
+      "from": "orchestrator",
+      "to": "model providers",
+      "why": "checks, while the first mate waits out an outage, whether its model's address can be reached"
+    },
+    {
       "from": "placed",
       "to": "environments",
       "why": "asks a computer which container runtimes are ready, and whether a cloud sandbox could take a task that is about to start"
@@ -4142,6 +4147,44 @@
           "from": "put off",
           "to": "resolved",
           "why": "its own task closes",
+          "by": "orchestrator"
+        }
+      ]
+    },
+    {
+      "name": "the first mate's lane at its provider",
+      "in": "orchestrator",
+      "about": "Whether the first mate's messages and wakes go to its model now",
+      "states": ["going", "waiting out an outage", "stuck"],
+      "moves": [
+        {
+          "from": "going",
+          "to": "waiting out an outage",
+          "why": "a turn fails, its first unfinished answer included",
+          "by": "orchestrator"
+        },
+        {
+          "from": "waiting out an outage",
+          "to": "going",
+          "why": "a try is answered",
+          "by": "orchestrator"
+        },
+        {
+          "from": "waiting out an outage",
+          "to": "waiting out an outage",
+          "why": "a try fails, at its time, for a captain's message, or 90 seconds after the last once the provider is reached again",
+          "by": "orchestrator"
+        },
+        {
+          "from": "waiting out an outage",
+          "to": "stuck",
+          "why": "the model leaves a second answer in a row unfinished, or keeps refusing the request",
+          "by": "orchestrator"
+        },
+        {
+          "from": "stuck",
+          "to": "going",
+          "why": "Retry, a captain's message, a new sign-in, or another account or model",
           "by": "orchestrator"
         }
       ]

@@ -1376,6 +1376,7 @@ function isBroadcastEvent(event: SessionEvent): event is FmEvent {
     event.type !== "background_work_changed" &&
     event.type !== "turn_closed" &&
     event.type !== "request_started" &&
+    event.type !== "request_unanswered" &&
     event.type !== "continuation_started" &&
     event.type !== "continuation_ended" &&
     event.type !== "input_read" &&

@@ -5,6 +5,7 @@ import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { signOutCodexHome } from "./codex/savedResets";
 import type { HostCapabilities } from "./host";
 import type { AppPaths } from "./paths";
+import type { SeatRelease } from "./pi/accountVaultOptions";
 import { appPiAccountBackend } from "./pi/appPiAccountBackend";
 import { readClientAllowance, usesClientMeter } from "./quota/providers/claudeClient";
 import type { ModelSlots } from "./routing/modelSlots";
@@ -29,7 +30,7 @@ export function startHomeAccounts({
   loginPath: Promise<unknown>;
   settings: OwnAccountsOptions["servedStarters"]["store"];
   protectedIds: ModelSlots["protectedIds"];
-  holdSeat: (accountId: string) => Promise<() => void> | undefined;
+  holdSeat: (accountId: string) => Promise<SeatRelease> | undefined;
   onCatalogSettled: () => void;
   newModels: NonNullable<OwnAccountsOptions["store"]["newModels"]>;
 }) {

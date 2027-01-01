@@ -49,6 +49,8 @@ export type StandIns = {
     copilotUsageUrl?: string;
     openCodeGoUsageUrl?: string;
   };
+  /** The address a Claude seat's connection check asks, in place of Anthropic's (`seatReaches`). */
+  claudeApiUrl?: string;
   /** Local Bedrock endpoint owned by the hermetic launcher. */
   bedrockUrl?: string;
   /** Absolute path of the disposable AWS CLI used by recovery journeys. */
@@ -200,6 +202,7 @@ export function readStandIns(
     ...(Number.isFinite(reportHoldMs) && reportHoldMs > 0 ? { reportHoldMs } : {}),
     ...(Number.isFinite(homeMoveOfferMs) && homeMoveOfferMs > 0 ? { homeMoveOfferMs } : {}),
     quotaFixtureDir: text(env, "QUOTA_FIXTURE_DIR"),
+    claudeApiUrl: text(env, "CLAUDE_API_URL"),
     quotaEndpoints: {
       claudeUsageUrl: text(env, "CLAUDE_USAGE_URL"),
       grokUsageUrl: text(env, "GROK_USAGE_URL"),

@@ -1,7 +1,7 @@
 # First mate flagship runaway hardening
 
 The first mate flagship is the captain's persisted model (`SettingsStore.getFirstmateModel`), or the subscription-derived default `resolveModel` picks once and stores.
-A runaway refusal does not change that choice.
+A lane stopped by unfinished answers does not change that choice.
 Bound the model's reasoning around the close; an interrupt is the person's own step, never the answer to a runaway ("The person's stop").
 
 Pi bounds the seat's reasoning with `thinkingLevel` (`FIRSTMATE_OPERATIONAL_THINKING_LEVEL`, sent as `reasoning.effort`).
@@ -36,9 +36,10 @@ A busy multi-tool turn of short requests is allowed.
    A turn the host cut reuses this path via `rewriteTimedOutTurn`.
 4. Feed/card name the provider and full error (`Grok grok-4.6: Response incomplete: max_time_limit`).
    Auth classification still runs on the raw error.
-5. After two consecutive `max_time_limit` / token-generation / request-or-turn-timeout failures, idle turns refuse until Retry.
+5. After two consecutive answers that the model began and did not finish (cut by the request or turn limit, max_time_limit, a token-generation failure or the output cap), the first mate's lane is stuck until Retry, a message, a new sign-in or another model.
    The captain's chosen flagship is not changed.
-   A turn cut while it waited on an app command says nothing about the model, so it neither counts nor clears the count ("A command that does not answer").
+   A request cut before its answer began, while its client was reconnecting, while the provider could not be reached or across the computer's sleep is an outage ("The honest retry" in docs/inbox.md).
+   An outage, or a turn cut while it waited on an app command ("A command that does not answer"), neither counts nor clears the count.
 
 ## A command that does not answer
 
@@ -136,6 +137,8 @@ A command, or a saved ask as it is carried out, that takes more than five second
 
 The seat keeps the same bounds whichever backend serves it (decision D5, one-session step 7).
 The time bounds are the host's: one watcher (`src/core/session/bounds.ts`) wraps both session factories in the composition root, rides one `session-bounds` registration on the host's ticker while any watched session lives, and cuts a turn with the contract's `abort(failure)`, so both fire at the first tick after they are due (the 300-second bound between 300 and 360 s).
+Both count the time the computer is awake (`Ticker.sleptMs`).
+A request open across a sleep has one awake minute to show life, and is then cut as a lost connection (`LOST_IN_SLEEP_ERROR`).
 A turn the Claude client starts by itself runs under the same two clocks as a prompt's.
 The request bounds are each backend's own, set from the spec's `bounds.request`.
 Crewmates and the decision models' questions carry no time bound and none of the seat's request bounds.
@@ -151,7 +154,12 @@ Crewmates and the decision models' questions carry no time bound and none of the
 | Failed-turn thinking | `stripFailedThinking` on resume and on a failed `turn_end` | the client's own hygiene (`resumed_from_incomplete_thinking`); nothing to strip host-side |
 | Quiet watchdog | seat events at every delta, tool edge and turn end | the same events; a client silent from the first byte still yields `turn_failed` at worst 420 s in (the bound's tick, then a tick for a client that does not answer its interrupt), inside the 10-minute quiet line |
 
-The repeated-runaway refusal (point 5 above) reads the error text the seat reports, so both backends' timeout sentences feed it unchanged.
+The stop (point 5 above) reads typed facts, the same from both backends, never the words of a time limit.
+Each cut says whether the open request's answer had begun, whether the computer slept while it ran and whether the provider could be reached then (`CutFacts`, `SessionBounds.watched.onCut`), and `unfinishedAnswer` (`src/core/orchestrator/firstmateTries.ts`) judges them.
+An answer begins at its request's `request_started`, hidden thinking included.
+A client's own retry (Claude's `api_retry`, Pi's `auto_retry_start`) takes that back until the next one begins.
+The provider's reach is asked only when a cut would otherwise count, with the connection check of "The honest retry" in docs/inbox.md.
+`FirstmateTries` keeps the count across a restart, for the account and model that left the answers unfinished, and stops the lane as a lane stuck at its provider (`LaneHolds.holdStuck`).
 
 A turn a time bound cut leaves stopped calls in the conversation in the client's own words, such as `[Request interrupted by user]`, which read as the captain's act.
 So the next turn the seat is served opens with the app's own line (`turn-resumed`, `stopped: "time-limit"`, `firstmateTimeLimitCut` in `seat.ts`): which bound cut the turn, that the captain did not stop it, and to check what took effect before repeating a step.
@@ -174,7 +182,7 @@ and its click still interrupts.
 2. After `END_TURN_WAIT_MS` (5 seconds) a session that has not ended its turn is let go of (`letGoNow`) and its prompt is settled for it,
    so a hung request,
    a hung command and a session that closed with its turn open all end the same way.
-3. The turn closes as interrupted (`docs/inbox.md`, "A turn the captain interrupted"): no failure, outage or runaway is counted, and no failure card goes up.
+3. The turn closes as interrupted (`docs/inbox.md`, "A turn the captain interrupted"): no failure, outage or unfinished answer is counted, and no failure card goes up.
 4. The next turn opens the same conversation from its saved id, once the old session is gone (`FirstmateSeat.leaveInterrupted`), so two clients never write one transcript.
 5. That turn opens with a `turn-resumed` line: the captain interrupted by hand, likely because the turn was stuck, what it was on and for how long, and to avoid getting stuck again.
    What ran is kept in the settings (`firstmate-interrupted`) until that turn, so a restart in between still says it.
@@ -202,7 +210,7 @@ The turn ends on the model's natural stop; the host does not wait for a magic wo
 Wording lives in `FIRSTMATE_PROMPT_CORE`.
 
 Do not revert to "write nothing": the host cannot tell a completed empty turn from a live thinking stream until the provider stops.
-`thinkingLevel: "low"` plus the 300-second per-request abort plus strip-plus-refuse caps a hang at two bounded inferences.
+`thinkingLevel: "low"` plus the 300-second per-request abort plus the stop after two unfinished answers caps a hang at two bounded inferences.
 
 ## Notes moved from AGENTS.md
 
@@ -226,7 +234,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   "The person's stop";
   `FIRSTMATE_TURN_TIMEOUT_MS` is only a loose last-resort backstop).
   Error-turn thinking is stripped from live session state so it cannot poison the next prompt.
-  Repeated `max_time_limit` / token-generation failures refuse the next idle turn until Retry; they do not change the captain's chosen flagship.
+  Two unfinished answers in a row make the first mate's lane stuck (point 5 above); they do not change the captain's chosen flagship.
   The supervisor's shared tick still watchdogs through `checkQuiet` (feed line at 10 quiet minutes, informational card at 20).
   Pi gaps, abort granularity, and the reasoning bound: `docs/firstmate-runaway-hardening.md`.
 

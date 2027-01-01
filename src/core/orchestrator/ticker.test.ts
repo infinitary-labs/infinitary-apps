@@ -32,6 +32,26 @@ function setup() {
 }
 
 describe("Ticker (one clock, P5)", () => {
+  it("reads as sleep what its own interval missed, and nothing while it is stopped or late", () => {
+    const { ticker, interval, advance } = setup();
+    advance(60 * TICK_PERIOD_MS);
+    ticker.start();
+    for (let n = 0; n < 3; n += 1) {
+      advance(TICK_PERIOD_MS + 20_000);
+      interval.elapse();
+    }
+    expect(ticker.sleptMs()).toBe(0);
+    advance(61 * TICK_PERIOD_MS);
+    // Read before the interval's first pass after the wake, and not twice.
+    expect(ticker.sleptMs()).toBe(60 * TICK_PERIOD_MS);
+    interval.elapse();
+    expect(ticker.sleptMs()).toBe(60 * TICK_PERIOD_MS);
+    ticker.stop();
+    advance(60 * TICK_PERIOD_MS);
+    ticker.start();
+    expect(ticker.sleptMs()).toBe(60 * TICK_PERIOD_MS);
+  });
+
   it("runs every registration on one interval, in the order registered, with one reading of the clock", () => {
     const { ticker, interval, advance } = setup();
     const runs: [string, number][] = [];

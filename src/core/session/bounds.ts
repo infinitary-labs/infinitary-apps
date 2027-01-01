@@ -1,9 +1,10 @@
-import { isProgressTool } from "@shared/events";
+import { isProgressTool, PROGRESS_TOOL_NAMES } from "@shared/events";
 import type { Reasoning } from "@shared/reasoning";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
 import type {
   ControlProfile,
+  CutFacts,
   ModelSession,
   SessionBounds,
   SessionEvent,
@@ -32,8 +33,13 @@ import type {
  *   tool the model called, so it does not stop the clock;
  * - the whole-turn backstop runs from the prompt's start, tools or not.
  *
+ * Both count the time the computer was awake (`SessionClock.sleptMs`), and a
+ * request open across a sleep has one awake minute to show life
+ * (`AWAKE_GRACE_MS`) before it is cut: its connection most often died with it.
+ *
  * Both are checked on the ticker, so a bound fires at the first tick after
- * it is due (a 300-second bound between 300 and 360 seconds in). Once a
+ * it is due (a 300-second bound between 300 and 360 seconds in), or once
+ * `reachable` has answered, when the cut turns on it (`CutFacts`). Once a
  * bound has cut a turn, nothing more is checked until that turn closes,
  * unless the request bound ended only a summary written before the prompt
  * was sent (`cutSummary`): the reply then runs under a fresh request clock
@@ -49,8 +55,15 @@ import type {
 /** How long a turn a person stopped has to end by itself before it is ended for it. */
 export const END_TURN_WAIT_MS = 5_000;
 
+/** How long a request open across the computer's sleep has, awake, to show life. */
+export const AWAKE_GRACE_MS = 60_000;
+
 /** The host's one clock, as the watcher and a backend's own upkeep ride it (the ticker, or a test's). */
-export type SessionClock = Pick<Ticker, "now" | "register">;
+export type SessionClock = Pick<Ticker, "now" | "register"> & Partial<Pick<Ticker, "sleptMs">>;
+
+/** The failure line a turn reports when its request showed no life after the computer's sleep. */
+// i18n-exempt: a failure code `plainProblem` puts in the person's words
+export const LOST_IN_SLEEP_ERROR = "Connection error: no answer after the computer's sleep";
 
 /** The failure line a turn reports when the per-inference bound cut it. */
 export function requestTimeoutErrorMessage(timeoutMs: number): string {
@@ -90,7 +103,14 @@ export function outputCapErrorMessage(maxOutputTokens: number): string {
   return `Answer kept running past the ${maxOutputTokens}-token limit`;
 }
 
+/** Whether a failure is that line, whatever the limit was. */
+export function isOutputCapError(error: string): boolean {
+  return /\bAnswer kept running past the \d+-token limit$/.test(error);
+}
+
 type WatchedBounds = NonNullable<SessionBounds["watched"]>;
+
+const [COMPACTION_TOOL, RETRY_TOOL] = PROGRESS_TOOL_NAMES;
 
 /** What one watched session's two clocks read, over a prompt's turn and one the client starts by itself. */
 class Watch {
@@ -102,6 +122,19 @@ class Watch {
   private toolsInFlight = 0;
   /** A bound cut the running turn; nothing is checked until it closes. */
   private cut = false;
+  /** The open request's answer has begun: `request_started` came, and nothing since sent another. */
+  private began = false;
+  /** The computer slept while the open request ran. */
+  private slept = false;
+  /** When, awake, the request a sleep left open must have shown life by. */
+  private lifeBy: number | undefined;
+  /** The clock's sleep as last read. */
+  private sleptMs = 0;
+  /** What `reachable` answered for the cut that is due now. */
+  private reached: boolean | undefined;
+  private asking = false;
+  /** Counts prompts, so an answer about a past one cuts nothing. */
+  private prompts = 0;
   /** Called once no turn is open. */
   private idle: (() => void)[] = [];
 
@@ -139,12 +172,37 @@ class Watch {
   }
 
   promptStarted(): void {
-    const now = this.clock.now();
+    this.sleptMs = this.clock.sleptMs?.() ?? 0;
+    const now = this.awake();
     this.promptOpen = true;
+    this.prompts += 1;
     this.cut = false;
     this.toolsInFlight = 0;
     this.promptStartedAt = now;
     this.requestStartedAt = now;
+    this.requestSent();
+  }
+
+  /** The time as the clocks count it: what the computer slept is left out. */
+  private awake(now = this.clock.now()): number {
+    return now - this.sleptMs;
+  }
+
+  /** A request of its own went out: no answer to it has begun, and no sleep has crossed it. */
+  private requestSent(): void {
+    this.began = false;
+    this.slept = false;
+    this.lifeBy = undefined;
+  }
+
+  /** Reads the clock's sleep, and starts the grace of a request it crossed. */
+  private noteSleep(now = this.clock.now()): void {
+    const sleptMs = this.clock.sleptMs?.() ?? 0;
+    if (sleptMs <= this.sleptMs) return;
+    this.sleptMs = sleptMs;
+    if (!this.promptOpen || this.toolsInFlight > 0) return;
+    this.slept = true;
+    this.lifeBy = this.awake(now) + AWAKE_GRACE_MS;
   }
 
   promptEnded(): void {
@@ -163,17 +221,33 @@ class Watch {
       return;
     }
     if (!this.promptOpen) return;
+    this.noteSleep();
+    // Anything the session says after a sleep is the life its request had to show.
+    this.lifeBy = undefined;
     switch (event.type) {
       case "request_started":
-        this.requestStartedAt = this.clock.now();
+        this.requestStartedAt = this.awake();
+        this.began = true;
+        return;
+      case "request_unanswered":
+        this.began = false;
         return;
       case "tool_start":
         if (!isProgressTool(event.toolName)) this.toolsInFlight += 1;
+        // A retry waits to send the request again, and a shortening's request starts with its tool.
+        else if (event.toolName === RETRY_TOOL || event.toolName === COMPACTION_TOOL)
+          this.began = false;
         return;
       case "tool_end":
         if (isProgressTool(event.toolName)) return;
         this.toolsInFlight = Math.max(0, this.toolsInFlight - 1);
-        if (this.toolsInFlight === 0) this.requestStartedAt = this.clock.now();
+        if (this.toolsInFlight > 0) return;
+        this.requestStartedAt = this.awake();
+        this.requestSent();
+        return;
+      case "turn_end":
+        // That request is over; a next one without a tool between them has not begun.
+        if (this.toolsInFlight === 0) this.requestSent();
         return;
       case "turn_closed":
         // The cut turn closed and the prompt goes on: its next turn runs
@@ -186,25 +260,74 @@ class Watch {
   }
 
   check(now: number): void {
+    this.noteSleep(now);
     if (!this.promptOpen || this.cut) return;
+    const awake = this.awake(now);
     const { requestTimeoutMs = 0, turnTimeoutMs = 0 } = this.bounds;
-    if (turnTimeoutMs > 0 && now - this.promptStartedAt >= turnTimeoutMs) {
-      this.cutWith(turnTimeoutErrorMessage(turnTimeoutMs, this.bounds.waitingOn?.()));
+    const inRequest = this.toolsInFlight === 0;
+    if (turnTimeoutMs > 0 && awake - this.promptStartedAt >= turnTimeoutMs) {
+      this.cutDue(now, () =>
+        this.cutWith(turnTimeoutErrorMessage(turnTimeoutMs, this.bounds.waitingOn?.())),
+      );
     } else if (
       requestTimeoutMs > 0 &&
-      this.toolsInFlight === 0 &&
-      now - this.requestStartedAt >= requestTimeoutMs
+      inRequest &&
+      awake - this.requestStartedAt >= requestTimeoutMs
     ) {
-      const failure = requestTimeoutErrorMessage(requestTimeoutMs);
-      // Only a summary before the prompt was cut and the turn goes on: its reply runs under a
-      // fresh request clock, and the whole-turn backstop keeps counting from the prompt's start.
-      if (this.session.cutSummary?.(failure)) this.requestStartedAt = now;
-      else this.cutWith(failure);
+      this.cutDue(now, () => {
+        const failure = requestTimeoutErrorMessage(requestTimeoutMs);
+        // Only a summary before the prompt was cut and the turn goes on: its reply runs under a
+        // fresh request clock, and the whole-turn backstop keeps counting from the prompt's start.
+        if (this.session.cutSummary?.(failure)) {
+          this.requestStartedAt = awake;
+          this.requestSent();
+        } else this.cutWith(failure);
+      });
+    } else if (inRequest && this.lifeBy !== undefined && awake >= this.lifeBy) {
+      this.cutWith(LOST_IN_SLEEP_ERROR);
     }
+  }
+
+  /**
+   * Cuts at once, unless the cut would say the model began an answer and did
+   * not finish it: whether the provider can be reached decides that, so it is
+   * asked first and the bound is read again with the answer.
+   */
+  private cutDue(now: number, cut: () => void): void {
+    const { reachable } = this.bounds;
+    const facts = this.facts();
+    if (!reachable || !facts.began || facts.slept || this.reached !== undefined) {
+      cut();
+      return;
+    }
+    if (this.asking) return;
+    this.asking = true;
+    const prompt = this.prompts;
+    void reachable()
+      .catch(() => true)
+      .then((reached) => {
+        this.asking = false;
+        if (this.prompts !== prompt || !this.promptOpen) return;
+        this.reached = reached;
+        try {
+          this.check(Math.max(now, this.clock.now()));
+        } finally {
+          this.reached = undefined;
+        }
+      });
+  }
+
+  private facts(): CutFacts {
+    return {
+      began: this.began && this.toolsInFlight === 0,
+      slept: this.slept,
+      reached: this.reached ?? true,
+    };
   }
 
   private cutWith(failure: string): void {
     this.cut = true;
+    this.bounds.onCut?.(this.facts());
     void this.session.abort(failure);
   }
 }

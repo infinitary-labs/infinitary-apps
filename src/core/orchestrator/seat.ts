@@ -383,6 +383,8 @@ export function firstmateContractStamp(
   };
 }
 
+type WatchedBounds = NonNullable<NonNullable<SessionSpec["bounds"]>["watched"]>;
+
 export type SeatSessionInput = {
   paths: Pick<AppPaths, "firstmateHomeDir" | "firstmateSessionsDir" | "firstmateClaudeDir">;
   /** Which backend serves the seat, and on what (`Flagship.resolveBinding`, or the dev local seat). */
@@ -411,6 +413,9 @@ export type SeatSessionInput = {
   onRequestTokens?: SessionSpec["onRequestTokens"];
   /** The app command the turn waits on now, which the turn's time limit names when it cuts it. */
   waitingOn?: () => string | undefined;
+  /** What a time limit's cut says of the request it cut, and whether the model can be reached then. */
+  onCut?: WatchedBounds["onCut"];
+  reachable?: WatchedBounds["reachable"];
   /** A summary rule in place of the point's, for a harness that sets its own. */
   compaction?: SessionSpec["compaction"];
 };
@@ -474,6 +479,8 @@ export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
         requestTimeoutMs: FIRSTMATE_REQUEST_TIMEOUT_MS,
         turnTimeoutMs: FIRSTMATE_TURN_TIMEOUT_MS,
         ...(input.waitingOn ? { waitingOn: input.waitingOn } : {}),
+        ...(input.onCut ? { onCut: input.onCut } : {}),
+        ...(input.reachable ? { reachable: input.reachable } : {}),
       },
       request: {
         maxOutputTokens: FIRSTMATE_MAX_OUTPUT_TOKENS,

@@ -156,6 +156,50 @@ describe("a lane no turn can serve", () => {
     db.close();
   });
 
+  it("waits as one lane for the try after its most failures, or for the wait a failed message left alone", () => {
+    const { db, clock, inbox } = setup();
+    expect(inbox.holds.waitsUntil(FIRSTMATE_RECIPIENT)).toBeUndefined();
+    put(db, inbox, FIRSTMATE_RECIPIENT, { failures: 1, next_attempt_at: NOW });
+    put(db, inbox, FIRSTMATE_RECIPIENT, { failures: 3, next_attempt_at: NOW });
+    put(db, inbox, FIRSTMATE_RECIPIENT);
+    inbox.holds.waitTogether(FIRSTMATE_RECIPIENT);
+    const due = () =>
+      db
+        .prepare("SELECT next_attempt_at FROM inbox WHERE recipient = ? ORDER BY id")
+        .pluck()
+        .all(FIRSTMATE_RECIPIENT);
+    expect(due()).toEqual([NOW + 300_000, NOW + 300_000, null]);
+    clock.now += 60_000;
+    inbox.holds.waitTogether(FIRSTMATE_RECIPIENT, { standing: NOW + 300_000 });
+    expect(inbox.holds.waitsUntil(FIRSTMATE_RECIPIENT)).toBe(NOW + 300_000);
+    clock.now += 180_000;
+    inbox.holds.waitTogether(FIRSTMATE_RECIPIENT, { standing: NOW + 300_000 });
+    expect(inbox.holds.waitsUntil(FIRSTMATE_RECIPIENT)).toBe(NOW + 330_000);
+    db.close();
+  });
+
+  it("moves a try by a sleep or a passed check, and never one that waits for an allowance's reset", () => {
+    const { db, clock, inbox } = setup();
+    const next = () => inbox.holds.waitsUntil(FIRSTMATE_RECIPIENT);
+    put(db, inbox, FIRSTMATE_RECIPIENT, { failures: 3, next_attempt_at: NOW + 200_000 });
+    clock.now += 3_600_000;
+    inbox.holds.sleptThrough(FIRSTMATE_RECIPIENT, 3_500_000);
+    expect(next()).toBe(clock.now + 100_000);
+    inbox.holds.bringForward(FIRSTMATE_RECIPIENT, clock.now + 10_000);
+    expect(next()).toBe(clock.now + 10_000);
+    inbox.holds.bringForward(FIRSTMATE_RECIPIENT, clock.now + 50_000);
+    expect(next()).toBe(clock.now + 10_000);
+    inbox.holds.sleptThrough(FIRSTMATE_RECIPIENT, 1);
+    expect(next()).toBe(clock.now + 60_000);
+
+    const reset = clock.now + 7_200_000;
+    db.prepare("UPDATE inbox SET next_attempt_at = ?").run(reset);
+    inbox.holds.sleptThrough(FIRSTMATE_RECIPIENT, 600_000);
+    inbox.holds.bringForward(FIRSTMATE_RECIPIENT, clock.now);
+    expect(next()).toBe(reset);
+    db.close();
+  });
+
   it("counts a refusal in a row only while the provider's words stay the same", () => {
     const { db, inbox } = setup();
     const id = inbox.enqueue("task-1", "guidance");

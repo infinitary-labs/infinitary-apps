@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   fakeClockEachTest,
   notifyProse,
@@ -23,9 +23,15 @@ describe("the first mate's turn after the app's time limit cut it", () => {
     await tick();
     notifyProse(db, agent, "[fm-op] crewmate 1 reported on task ab12: done", "crewmate-report");
     await tick();
+    // The wake joins the lane's wait, and both go with its next try.
+    expect(session.prompts).toHaveLength(1);
+    vi.setSystemTime(Date.now() + 90_000);
+    agent.pokeInbox();
+    await tick();
 
     expect(session.prompts).toHaveLength(2);
     const served = session.prompts[1] ?? "";
+    expect(served).toContain("check on the batch repair");
     expect(served).toContain(
       `[fm-op] The app stopped your last turn when it ran past its limit of 20 minutes for one turn; ${NOT_THE_CAPTAIN}.`,
     );
@@ -34,9 +40,9 @@ describe("the first mate's turn after the app's time limit cut it", () => {
     session.emitTurnEnd("The app's time limit stopped it.");
     session.resolveNextPrompt();
     await tick();
-    // The clean turn ends the outage, so the cut turn's words are served again, without the line.
+    await agent.converse("and now?");
+    await tick();
     expect(session.prompts).toHaveLength(3);
-    expect(session.prompts[2]).toContain("check on the batch repair");
     expect(session.prompts[2]).not.toContain(NOT_THE_CAPTAIN);
     agent.dispose();
   });

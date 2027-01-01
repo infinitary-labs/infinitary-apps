@@ -37,6 +37,8 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   then every 15 min,
   forever (`INBOX_BACKOFF_MS`).
   Nothing is ever parked for a provider failure; the row is delivered on the first attempt after the provider answers.
+  An answer the model began and did not finish is the model's failure, not the provider's: two in a row make the first mate's lane stuck (docs/firstmate-runaway-hardening.md, point 5).
+  While the first mate's lane waits out an outage, a new wake joins the wait and starts no try of its own.
   A crewmate's client the system had no room to start (`ClientStartShortage`, `docs/claude-client.md`, "The client's process") takes the same retry: no model read its rows, and the task stays open.
   So does a turn that failed while the task's folder is missing (`docs/task-record.md`, "A folder that is away").
   The captain's guidance marks are read in the order of their marks, whatever wraps them - pictures, a tracked answer's request or its cancellation (`guidanceMarkOf`) - and whatever their row order: a marked row waits behind a lower mark the conversation has not taken - one waiting out its backoff, spent, stuck at its provider, or carried by a native steer the session has not read yet, one still being sent (`CrewSteer.steering`) or one a computer that runs work answered undelivered, whose rows go back only at the turn's end (`CrewTurn.carriesUnread`) - both in the sweep (`CrewFacts.deliverableRows`) and as a new steer is recorded (`CrewFacts.markedBehind`), so a crewmate never declares a newer mark first; unmarked rows go on as before.
@@ -194,6 +196,20 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   A typed cut-off pauses the seat instead of retrying (`docs/architecture.md` §16.8): the captain's live words are parked on the lane as theirs, nothing is attempted while it is paused, and the rows are due at once when it serves again or the captain chooses "Try again".
   Any other failed seat turn puts the captain's live and steered words on the lane through the same backoff, so the row is their one copy: the failure card's Retry makes the lane due now instead of re-sending them.
   A model its account keeps refusing stops that retry too ("The first mate stuck on a refused model" below).
+- The first mate's lane waits as one (`FirstmateTries`, `src/core/orchestrator/firstmateTries.ts`; `LaneHolds.waitTogether`): every row whose turn failed is due at the same next try.
+  A captain's message gets one try at once.
+  When that try fails too, the lane keeps the wait it had, and the next try comes 90 seconds later at the soonest.
+  - **The wait counts time awake.**
+    The next try moves on by what the computer slept (`LaneHolds.sleptThrough`), and comes a minute after the computer woke at the soonest.
+    A spent allowance's reset is a time of day, which sleep does not move.
+  - **The connection check ends it early.**
+    Once a minute, and only while the lane waits, the app makes a secure connection to the address the seat's requests go to, by the proxy they take, and closes it (`seatReaches`, `reachesModel`).
+    It sends no request and no sign-in.
+    Only its change from failing to passing brings the next try forward, to 90 seconds after the last one at the soonest.
+    While it fails, a captain's message waits with the lane and goes first once the address can be reached.
+    A certificate this computer does not trust still counts as reached, and one made out to another name does not, as on a network that answers every address with its own sign-in page.
+  - **No try passes anything.**
+    A try is an ordinary turn of the lane: a paused seat, a sign-in being replaced, an open approval and the merge rules hold it as they hold any other.
 
 ## Stuck at its provider
 
@@ -257,7 +273,7 @@ A plan can leave out a model its account lists, so the first mate's own model, t
 
 - The first mate's lane counts refusals as a whole rather than by row (`LaneRefusals`, `src/core/storage/laneRefusals.ts`),
   once for each turn (`FirstmateRefusals.turnEnded`),
-  since every wake that arrives between two tries starts a turn of its own.
+  since a captain's message between two tries starts a turn of its own.
   A failure in other words starts the count again, and a turn that goes through ends it.
 - At the third refusal in a row in the same words,
   or the first that no later try can pass (`refusalsToStop`),

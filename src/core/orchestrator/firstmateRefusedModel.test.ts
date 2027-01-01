@@ -37,8 +37,11 @@ describe("the first mate on a model its account refuses", () => {
     expect(t.card()?.actions.map((action) => action.id)).toEqual(["retry-firstmate"]);
     await t.later();
     await t.refuse();
-    // A wake of its own turn, between two tries of the captain's message.
+    // A wake between two tries joins the kept message's wait.
     await t.wake("check the build");
+    expect(t.prompts()).toHaveLength(2);
+    await t.later();
+    expect(t.prompts().at(-1)).toContain("check the build");
     await t.refuse();
     expect(t.prompts()).toHaveLength(3);
 

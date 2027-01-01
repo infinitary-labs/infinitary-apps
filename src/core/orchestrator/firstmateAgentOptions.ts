@@ -33,6 +33,7 @@ import type { Flagship } from "./flagship";
 import type { LetWait } from "./heartbeatHandoffs";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
 import type { ReportHold } from "./routineWakes";
+import type { SeatReachAsk } from "./seatReach";
 
 export type FirstmateAgentOptions = {
   /** The default branch the project's host names now (`branchProjectMergesInto`); the folder's own reading without it. */
@@ -75,6 +76,10 @@ export type FirstmateAgentOptions = {
    * `Date.now()`.
    */
   now?: () => number;
+  /** How long the computer has slept, on that clock (`Ticker.sleptMs`); absent never sleeps. */
+  sleptMs?: () => number;
+  /** Whether the seat's model can be reached now (`seatReaches`); absent is never asked. */
+  providerReaches?: (ask: SeatReachAsk) => Promise<boolean | undefined>;
   settings: SettingsStore;
   /**
    * The level a captain turn runs at, from the home's settings file

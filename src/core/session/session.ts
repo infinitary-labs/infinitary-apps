@@ -217,6 +217,16 @@ export type SessionShape =
     }
   | { turns: "one" };
 
+/** What a watched bound's cut says of the request it cut (`BoundsWatcher`). */
+export type CutFacts = {
+  /** The model had begun its answer, and its client was not sending the request again. */
+  began: boolean;
+  /** The computer slept while the request was open. */
+  slept: boolean;
+  /** The provider could be reached at the cut, as far as the app could tell. */
+  reached: boolean;
+};
+
 /**
  * Time bounds (`watched`) are enforced by one neutral watcher on the host's
  * ticker over the session's own events, both backends identically; request
@@ -230,6 +240,10 @@ export type SessionBounds = {
     turnTimeoutMs?: number;
     /** The app command the turn waits on now, by name, which its cut then names. */
     waitingOn?: () => string | undefined;
+    /** What was true of the request a bound cut, told before the turn's failure. */
+    onCut?: (facts: CutFacts) => void;
+    /** Whether the model's provider can be reached now, asked only where a cut turns on it. */
+    reachable?: () => Promise<boolean>;
   };
   request?: {
     maxOutputTokens?: number;
@@ -551,6 +565,12 @@ export type SessionEvent =
   | { type: "turn_closed"; text?: string }
   /** A model request began: the watched request clock starts over. */
   | { type: "request_started" }
+  /**
+   * The open request has no answer yet, though one may have begun before: its
+   * client sends it again after a failure, or it was told as started when it
+   * was sent. Only a session with watched bounds says so.
+   */
+  | { type: "request_unanswered" }
   /**
    * A prompt or steer entered the model context, not merely the send queue. Owner-only. `entry`
    * names the session record's entry that holds it, where the backend knows it: `id:<uuid>` for

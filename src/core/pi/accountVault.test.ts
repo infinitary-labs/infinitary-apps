@@ -301,7 +301,7 @@ describe("AccountVault", () => {
     const vault = AccountVault.create(paths, {
       holdSeat: async (accountId) => {
         log.push(`hold ${accountId}`);
-        return () => log.push(`release ${accountId}`);
+        return (signedIn) => log.push(`release ${accountId}${signedIn ? " signed in" : ""}`);
       },
     });
     const account = await vault.add("openai-codex", "oauth", bridge());
@@ -313,7 +313,7 @@ describe("AccountVault", () => {
       log.push("login");
     });
     await vault.signIn(account.id, bridge());
-    expect(log).toEqual([`hold ${account.id}`, "login", `release ${account.id}`]);
+    expect(log).toEqual([`hold ${account.id}`, "login", `release ${account.id} signed in`]);
 
     // A cancelled sign-in releases the seat all the same.
     log.length = 0;

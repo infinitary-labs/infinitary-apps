@@ -361,6 +361,9 @@ export function setup(
     reportHold?: ReportHold;
     /** The host's one clock (the ticker's); absent reads `Date.now()`. */
     now?: () => number;
+    /** How long that clock slept (`Ticker.sleptMs`), and whether the model can be reached. */
+    sleptMs?: ConstructorParameters<typeof FirstmateAgent>[0]["sleptMs"];
+    providerReaches?: ConstructorParameters<typeof FirstmateAgent>[0]["providerReaches"];
     /** The personal panels the core serves (Step 2's snapshot), for "your surfaces". */
     personal?: PersonalSnapshot;
     /** What the window said it did with each panel, for "your surfaces" (INF-607). */
@@ -555,6 +558,8 @@ export function setup(
       coalesceMs: options.coalesceMs ?? 0,
       reportHold: options.reportHold ?? null,
       ...(options.now ? { now: options.now } : {}),
+      ...(options.sleptMs ? { sleptMs: options.sleptMs } : {}),
+      ...(options.providerReaches ? { providerReaches: options.providerReaches } : {}),
       ...(options.flagship ? { flagship: options.flagship(settings) } : {}),
       seats: {
         pi: seatFactory("pi", async (spec) => {

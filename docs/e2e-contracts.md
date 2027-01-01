@@ -530,6 +530,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `INFINITARY_DISK_FREE_GIB=200` stands in every disk's free space, in the launched app and, through `tests/e2e/globalSetup.ts`, in a work computer's helper a spec runs in its own process, so a nearly full computer running the suite never puts a Disk low line among the Activity lines a journey counts, nor wakes its first mate about the disk; a spec names another amount in `env`.
   `INFINITARY_COMPUTER_SIZE=16gb/8` stands in the computer's memory and processors, so every runner runs the four task browsers a 16 GB computer does, where a small runner's own size would allow one or two (`docs/task-browser.md`, "What a crewmate has"); a spec names another size in `env`.
   Quota fixtures ride `INFINITARY_QUOTA_FIXTURE_DIR`.
+  The first mate's connection check on a Claude seat asks `INFINITARY_CLAUDE_API_URL` (`tests/e2e/launch.ts`: the run's mock provider, or a local port nothing listens on), never Anthropic's address.
   A seeded Grok API key's allowance read goes to a local port nothing listens on (`INFINITARY_GROK_KEY_URL`), never to xAI; a spec that serves that read names its own stub in `env` (`quota-live-sensor.spec.ts`, `docs/quota.md`).
   So does a seeded Kimi Code or Grok subscription sign-in's (`INFINITARY_GROK_USAGE_URL`,
   `INFINITARY_KIMI_USAGE_URL`),

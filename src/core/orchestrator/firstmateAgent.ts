@@ -41,6 +41,7 @@ import { FirstmateSessionEvents } from "./firstmateSessionEvents";
 import { FirstmateSteers } from "./firstmateSteers";
 import { FirstmateStop } from "./firstmateStop";
 import { buildFirstmateTools, type FirstmateToolHost } from "./firstmateTools";
+import { FirstmateTries, unfinishedAnswer } from "./firstmateTries";
 import {
   type AcceptedSteer,
   beginTurn,
@@ -184,6 +185,7 @@ export class FirstmateAgent {
   private contextRecoveryAttempted = false;
   private appDispatch?: CoreDispatch;
   /** Which account and model answer, and how the seat pauses, moves and comes back. */
+  private readonly tries: FirstmateTries;
   private readonly seat: FirstmateSeat;
   /** What each turn's context block carries, and what this model context has read of it. */
   private readonly context: FirstmateContext;
@@ -342,11 +344,24 @@ export class FirstmateAgent {
       openingMoved: () => this.stop.offer.look(),
       tools: (writingModel, over) => buildFirstmateTools(this.toolHost(over), writingModel),
       waitingOn: () => this.commandWaits.waitingOn(),
+      onCut: (facts) => {
+        this.turn.cut = facts;
+      },
+      startOver: () => this.tries.startOver(),
       sequences: () => this.context.servedSequences(),
       ...this.context.conversationHost(() => this.disposed || this.running),
       onSessionEvent: (event) => this.sessionEvent(event),
       sessionReleased: () => this.ownTurns.released(),
       drain: () => this.drainInbox(),
+    });
+    this.tries = new FirstmateTries(options, {
+      now: () => this.now(),
+      busy: () => this.disposed || this.engaged(),
+      paused: () => this.seat.paused !== undefined,
+      choiceWaits: () => this.seat.choiceWaits(),
+      seatName: () => this.seat.name(),
+      reaches: () => this.seat.reaches(),
+      drain: () => void this.drainInbox(),
     });
     this.decisions = new DecisionCapture(options.tasks);
     this.quiet = new FirstmateQuiet(options.supervisor.cards.hostCards, options.broadcastEvent);
@@ -433,6 +448,7 @@ export class FirstmateAgent {
       delivery: this.delivery,
       takeBacks: this.takeBacks,
       pictures: this.pictures,
+      waits: (rows) => this.tries.waits(rows),
       announceLimitCut: () => this.events.announceLimitCut(),
       openingStopped: (rows) => this.stop.openingStopped(rows),
       sourceFacts: (forCaptain) =>
@@ -449,6 +465,7 @@ export class FirstmateAgent {
       decisions: this.decisions,
       quiet: this.quiet,
       running: () => this.running,
+      stopsNext: () => this.tries.stopsNext(),
       contextRecoveryAttempted: () => this.contextRecoveryAttempted,
       servedSources: () => this.lane.servedSources,
       appSteer: (input, first) => this.steers.appSteer(input, first),
@@ -498,8 +515,7 @@ export class FirstmateAgent {
       premiumCanServe: () => premiumCanServe(this.options),
       askAgain: (askId) => this.askAgain(askId),
       retryConverse: () => {
-        this.seat.runawayRefused = false;
-        this.seat.runawayStreak = 0;
+        this.tries.startOver();
         this.seat.reopenForRetry();
         // The failed turn's words wait on the lane: Retry makes them due now.
         this.seat.refusals.retry();
@@ -762,6 +778,11 @@ export class FirstmateAgent {
       await this.steers.steerRecorded(session, captainOnly(contextNow()), accepted, riding);
       return;
     }
+    if (this.tries.holdsWords()) {
+      // The model's address cannot be reached: a try now fails too, so the words go first once it can.
+      this.steers.park(accepted);
+      return;
+    }
     // The pre-turn admission check: the flagship binding is re-decided only
     // here, at the idle boundary - never mid-turn.
     const admitted = await this.seat.admitTurn(session);
@@ -916,6 +937,7 @@ export class FirstmateAgent {
   pokeInbox(): void {
     this.seat.checkSeat();
     void this.drainInbox();
+    this.tries.check();
   }
 
   /**
@@ -1109,7 +1131,7 @@ export class FirstmateAgent {
   }
 
   /** A sign-in or sign-out is about to rewrite an account's store (`FirstmateSeat.holdSeatFor`). */
-  holdSeatFor(accountId: string): Promise<() => void> {
+  holdSeatFor(accountId: string): Promise<(signedIn?: boolean) => void> {
     return this.seat.holdSeatFor(accountId);
   }
 
@@ -1428,8 +1450,8 @@ export class FirstmateAgent {
     if (this.turn.interrupted) return;
     this.turn.error = message;
     this.turn.failureKind ??= turnFailureReason(message, false);
-    this.seat.noteRunaway(message);
-    this.seat.raiseSessionFailureCard(message);
+    this.turn.unfinished = unfinishedAnswer(message, this.turn.cut ? { cut: this.turn.cut } : {});
+    this.seat.raiseSessionFailureCard(message, {}, this.turn.unfinished && this.tries.stopsNext());
   }
 
   private endTurn(
@@ -1497,6 +1519,7 @@ export class FirstmateAgent {
     const failed = end.failure !== undefined;
     const cutOff = end.failure?.cutOff;
     const pausing = end.failure?.pausing ?? false;
+    const standing = failed ? this.tries.standing() : undefined;
     if (inboxRows && inboxRows.length > 0) {
       const ids = inboxRows.map((row) => row.id);
       if (end.kind === "failed") {
@@ -1549,6 +1572,7 @@ export class FirstmateAgent {
           ids,
           cutOff?.resetsAt !== undefined ? { notBefore: cutOff.resetsAt } : {},
         );
+        this.tries.wait(standing, cutOff?.resetsAt);
       }
     } else {
       this.options.supervisor.cards.hostCards.withdrawHostCard(
@@ -1649,6 +1673,7 @@ export class FirstmateAgent {
     this.running = false;
     this.lane.turnEnded();
     this.seat.refusals.turnEnded(session, end);
+    this.tries.turnEnded(end, this.turn.unfinished === true && !recoverContext);
     const tookIn = this.steers.redeliverUndeliveredSteers(session);
     if (recoverContext) this.seat.detach();
     this.quiet.clear();

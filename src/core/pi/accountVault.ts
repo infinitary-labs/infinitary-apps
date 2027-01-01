@@ -61,7 +61,7 @@ import type {
 import { AccountVaultCustom } from "./accountVaultCustom";
 import { AccountVaultCutOffs } from "./accountVaultCutOffs";
 import { AccountVaultModelPool, type PooledAccount } from "./accountVaultModelPool";
-import type { AccountVaultOptions } from "./accountVaultOptions";
+import type { AccountVaultOptions, SeatRelease } from "./accountVaultOptions";
 import { AccountVaultSettings } from "./accountVaultSettings";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { OPENAI_VOICE_MISSES, type OpenAiVoiceMiss } from "./customApiAccounts";
@@ -544,7 +544,8 @@ export class AccountVault {
     const type = account.kind === "api_key" ? "api_key" : "oauth";
     // A second press while this login is open would start a second login.
     const releaseLogin = this.machineLogins.claim(account.providerId);
-    let release: (() => void) | undefined;
+    let release: SeatRelease | undefined;
+    let signedIn = false;
     try {
       // The seat is released once the fresh read is in, so its next turn
       // reads the account as the sign-in left it.
@@ -574,6 +575,7 @@ export class AccountVault {
             }
           : {}),
       });
+      signedIn = true;
       account.lastConnectedAt = Date.now();
       this.registry.accounts = this.registry.accounts.map((entry) =>
         entry.id === accountId ? { ...entry, lastConnectedAt: account.lastConnectedAt } : entry,
@@ -586,7 +588,7 @@ export class AccountVault {
       // The next read must see the fresh credential, not the cached rejection.
       await this.status(accountId, { refresh: true });
     } finally {
-      release?.();
+      release?.(signedIn);
       releaseLogin?.();
     }
   }

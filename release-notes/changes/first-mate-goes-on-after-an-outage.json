@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "first-mate-goes-on-after-an-outage",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Your first mate goes on by itself after an outage",
+      "body": "A lost connection, a busy provider or a computer that slept could stop your first mate until you pressed Retry. It now tries again by itself: after 90 seconds, then less and less often, up to every 15 minutes, and sooner once your model's provider can be reached again. Time asleep does not count. It stops only when its model starts an answer and does not finish it twice in a row, and then Retry, a message, a new sign-in or another model starts it again.",
+      "noPicture": "The change is when your first mate tries again; its card looks the same.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

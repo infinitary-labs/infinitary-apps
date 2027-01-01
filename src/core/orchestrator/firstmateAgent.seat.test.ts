@@ -639,6 +639,29 @@ describe("the paused seat: each cut-off class through the ladder (W1 S9)", () =>
     expect(seat.prompts[1]).toContain("while signing in");
   });
 
+  it("a new sign-in ends the stop its model's unfinished answers left, and a cancelled one does not", async () => {
+    const t = await claudeLoginSeat();
+    await t.agent.converse("first");
+    const seat = t.sessions[0] as FakeSession;
+    const fail = async () => {
+      seat.emitTurnFailed("Response incomplete: max_time_limit");
+      seat.resolveNextPrompt();
+      await tick();
+    };
+    await fail();
+    await t.agent.converse("second");
+    await fail();
+    expect(t.inbox.holds.stuck(FIRSTMATE_RECIPIENT)).toBeDefined();
+
+    (await t.agent.holdSeatFor(CLAUDE_ACCOUNT))();
+    await tick();
+    expect(seat.prompts).toHaveLength(2);
+    (await t.agent.holdSeatFor(CLAUDE_ACCOUNT))(true);
+    await tick();
+    expect(seat.prompts).toHaveLength(3);
+    expect(seat.prompts[2]).toContain("first");
+  });
+
   for (const cutOff of [
     { class: "signed_out" },
     { class: "no_headroom", resetsAt: Date.parse("2026-09-27T12:00:00Z") },

@@ -40,6 +40,9 @@ export type TickerTimers = {
 /** The design's period: every cadence is a whole number of these. */
 export const TICK_PERIOD_MS = 60_000;
 
+/** The shortest gap read as sleep: a shorter period's ticks also wait behind a busy thread. */
+const SLEEP_GAP_MS = 15_000;
+
 /**
  * The period a run of the app ticks at: `TICK_PERIOD_MS`, or a shorter one
  * a development or end-to-end run names in `INFINITARY_TICK_PERIOD_MS`. A
@@ -116,6 +119,9 @@ export class Ticker {
   private readonly sweep: TickerOptions["sweep"];
   private readonly steps: TickerOptions["steps"];
   private running = false;
+  private slept = 0;
+  /** When the started interval was last seen running; undefined while it is stopped. */
+  private seenAt: number | undefined;
   private generation = 0;
   private handle: unknown;
 
@@ -174,9 +180,32 @@ export class Ticker {
     };
   }
 
+  /**
+   * How long the computer has slept since the interval started. The interval
+   * passes every period while the computer is awake, so a longer gap is time it
+   * was not (`SLEEP_GAP_MS`), less the one period it may have been awake for.
+   */
+  sleptMs(): number {
+    if (this.seenAt === undefined) return this.slept;
+    const now = this.now();
+    const gap = now - this.seenAt;
+    if (gap > Math.max(2 * this.periodMs, SLEEP_GAP_MS)) {
+      this.slept += gap - this.periodMs;
+      this.seenAt = now;
+    }
+    return this.slept;
+  }
+
+  private seen(): void {
+    this.sleptMs();
+    this.seenAt = this.now();
+  }
+
   start(): void {
     if (this.handle !== undefined) return;
+    this.seenAt = this.now();
     this.handle = this.timers.repeat(() => {
+      this.seen();
       if (!this.betweenPasses) this.tick();
       else
         void this.tickInTurns().catch((error: unknown) => {
@@ -193,6 +222,8 @@ export class Ticker {
     if (this.handle === undefined) return;
     this.timers.cancel(this.handle);
     this.handle = undefined;
+    this.sleptMs();
+    this.seenAt = undefined;
   }
 
   /** One manual tick: same clock, cadence, timing and failure rules as the interval. */

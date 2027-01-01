@@ -175,6 +175,14 @@ const firstmatePausedSchema = z.object({
 });
 export type FirstmatePaused = z.infer<typeof firstmatePausedSchema>;
 
+const firstmateTriesSchema = z.object({
+  unfinished: z.number().int().nonnegative(),
+  /** The account and model that left them unfinished: another one starts its own count. */
+  of: z.string().optional(),
+  triedAt: z.number().optional(),
+});
+export type FirstmateTriesRecord = z.infer<typeof firstmateTriesSchema>;
+
 const preferredSwitchesSchema = z.record(
   z.string(),
   z.object({ accountId: z.string(), model: z.string() }),
@@ -1675,6 +1683,21 @@ export class SettingsStore {
 
   setFirstmatePaused(paused: FirstmatePaused | null): void {
     this.set("firstmate-paused", paused);
+  }
+
+  /**
+   * The first mate's answers in a row that its model began and did not finish,
+   * on the seat `of` names, and when its last failed turn ended
+   * (`FirstmateTries`, its one writer). Durable, so a restart between two
+   * such answers does not start the count again.
+   */
+  getFirstmateTries(): FirstmateTriesRecord {
+    const parsed = firstmateTriesSchema.safeParse(this.get("firstmate-tries"));
+    return parsed.success ? parsed.data : { unfinished: 0 };
+  }
+
+  setFirstmateTries(tries: FirstmateTriesRecord): void {
+    this.set("firstmate-tries", tries);
   }
 
   /**

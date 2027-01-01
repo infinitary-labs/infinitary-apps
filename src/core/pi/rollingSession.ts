@@ -699,6 +699,7 @@ export class PiRollingSession implements ModelSession {
     const asking = new AbortController();
     this.asking = asking;
     this.tell({ type: "request_started" });
+    if (this.options.stripFailed) this.tell({ type: "request_unanswered" });
     let reply: AssistantMessage;
     try {
       const { systemPrompt, text } = SMALL_QUESTION;

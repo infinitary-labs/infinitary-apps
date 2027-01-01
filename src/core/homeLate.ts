@@ -1,6 +1,7 @@
 import type { Card } from "@shared/cards";
 import type { Computer, ComputerPort } from "./computers/computers";
 import type { SavedOutsideData } from "./integrations";
+import type { SeatRelease } from "./pi/accountVaultOptions";
 import type { LowDiskTasks } from "./placed/lowDiskTasks";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
 import type { CardResolution } from "./storage/cardStore";
@@ -17,7 +18,7 @@ export type HomeLate = {
   onCatalogSettled: () => void;
   modelNews: () => Promise<void>;
   /** A sign-in or sign-out first holds the Firstmate's seat off the account it rewrites (W1 S9). */
-  holdSeat: ((accountId: string) => Promise<() => void>) | undefined;
+  holdSeat: ((accountId: string) => Promise<SeatRelease>) | undefined;
   atHome: () => boolean;
   /** Until the windows can say, someone may be at one. */
   someoneAnywhere: () => boolean;

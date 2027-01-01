@@ -12,6 +12,7 @@ import type { FirstmateContext } from "./firstmateContext";
 import { servedTurn } from "./firstmateLane";
 import type { FirstmateQuiet } from "./firstmateQuiet";
 import { type FirstmateSeat, formatFlagshipError } from "./firstmateSeat";
+import { unfinishedAnswer } from "./firstmateTries";
 import { conversationSpent, type FirstmateTurn, turnFailureReason } from "./firstmateTurn";
 import { firstmateTimeLimitCut } from "./seat";
 import type { HeldRead } from "./turnSources";
@@ -42,6 +43,8 @@ export type FirstmateSessionEventsHost = {
   quiet: FirstmateQuiet;
   running(): boolean;
   contextRecoveryAttempted(): boolean;
+  /** One more answer left unfinished stops the lane (`FirstmateTries.stopsNext`). */
+  stopsNext(): boolean;
   servedSources(): ReadonlyMap<number, HeldRead>;
   appSteer(input: ServedInput, first?: boolean): void;
   /** The session read this text; the running turn holds it, or none runs. */
@@ -166,6 +169,7 @@ export class FirstmateSessionEvents {
     if (
       event.type === "background_work_changed" ||
       event.type === "request_started" ||
+      event.type === "request_unanswered" ||
       // The boundaries of the client's own turns are the agent's (`FirstmateOwnTurns`).
       event.type === "continuation_started" ||
       event.type === "continuation_ended" ||
@@ -248,20 +252,23 @@ export class FirstmateSessionEvents {
       // so its card's own words are the way out, never another model.
       const words = event.bypassWithheld ? undefined : turnRefusalWords(event.error, event);
       this.host.turn.refusal = words ? this.host.seat.refusals.met(words, event) : undefined;
-      this.host.seat.noteRunaway(event.error);
+      this.host.turn.unfinished = unfinishedAnswer(event.error, {
+        ...(this.host.turn.cut ? { cut: this.host.turn.cut } : {}),
+        ...(event.cutOff ? { cutOff: event.cutOff } : {}),
+      });
       if (event.cutOff) this.host.turn.cutOff = event.cutOff;
       if (event.cutOff && this.host.seat.pausesOnCutOff()) {
         this.host.turn.pausing = pausing;
         if (this.host.turn.pausing) return;
       }
       if (!conversationSpent(this.host.turn) || this.host.contextRecoveryAttempted()) {
-        this.host.seat.raiseSessionFailureCard(event.error, event);
+        this.host.seat.raiseSessionFailureCard(
+          event.error,
+          event,
+          this.host.turn.unfinished && this.host.stopsNext(),
+        );
       }
     } else if (event.type === "turn_end" || event.type === "tool_end") {
-      if (event.type === "turn_end" && !this.host.turn.failed && !this.host.turn.interrupted) {
-        this.host.seat.runawayStreak = 0;
-        this.host.seat.runawayRefused = false;
-      }
       // `observed` is a request no accounting reader had a record for, kept for Observe.
       const usage = event.usage ?? event.observed;
       if (usage) {

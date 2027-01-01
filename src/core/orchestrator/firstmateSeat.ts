@@ -10,7 +10,7 @@ import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import { gatewayWayText } from "@shared/gatewayRefusal";
 import * as m from "@shared/i18n/messages.generated";
 import { saidLine } from "@shared/i18n/said";
-import { commandWaitedOn, isRunawayProviderError } from "@shared/plainProblem";
+import { commandWaitedOn } from "@shared/plainProblem";
 import { backendForProvider, catalogEntry } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { type SeatToolHeard, seatServing } from "../axi/seatCommands";
@@ -72,13 +72,6 @@ import { digestFor, seatBackendOf, seatIdentity } from "./seatDigest";
 import { type Opening, SeatOpening } from "./seatOpening";
 import { SeatSummaryPoint } from "./seatSummaryPoint";
 
-/**
- * Consecutive flagship runaways (max_time_limit / token-generation /
- * turn-timeout) after which Firstmate refuses a new turn until Retry.
- * Does not change the captain's chosen flagship model.
- */
-const RUNAWAY_REFUSE_AFTER = 2;
-
 /** The inbox ref the moved seat's wake rides (W1 S9). */
 const SEAT_MOVED_REF = "seat-moved";
 
@@ -133,12 +126,10 @@ export class FirstmateSeat {
   private unsubscribe: (() => void) | undefined;
   /** Set by the quit: no attach goes on after it (`dispose`). */
   private disposed = false;
+  /** What the newest attachment answers with, whose address a check asks for. */
+  private bound: { model: { provider: string; id: string }; binding: SeatBinding } | undefined;
   boundAccountId: string | undefined;
   boundLocal = false;
-  /** Consecutive thinking-runaway failures; Reset on a clean turn or Retry. */
-  runawayStreak = 0;
-  /** After RUNAWAY_REFUSE_AFTER, idle turns wait for Retry rather than hang. */
-  runawayRefused = false;
   private readonly seats: SessionFactories;
   /** Where this conversation summarizes. */
   readonly summaryPoint: SeatSummaryPoint;
@@ -356,8 +347,7 @@ export class FirstmateSeat {
   private async removeConversation(): Promise<unknown[]> {
     const session = this.session;
     this.detach();
-    this.runawayStreak = 0;
-    this.runawayRefused = false;
+    this.host.startOver();
     // Every backend keeps its own rolling session; the purge forgets them all.
     this.options.settings.setFirstmateSessionFile(null);
     this.options.settings.setFirstmateClaudeSession(null);
@@ -391,6 +381,23 @@ export class FirstmateSeat {
   /** Peek for Observe: the model this rolling session is on. */
   modelRef(): { provider: string; id: string } | null {
     return this.session?.modelRef() ?? this.options.settings.getFirstmateModel();
+  }
+
+  /** The account and model that answer, by name, for what is counted of them (`FirstmateTries`). */
+  name(): string {
+    const model = this.modelRef();
+    return `${this.seatAccount() ?? ""}/${model?.provider ?? ""}/${model?.id ?? ""}`;
+  }
+
+  /** Whether the seat's model can be reached now; undefined when the app cannot ask. */
+  async reaches(): Promise<boolean | undefined> {
+    if (!this.bound) return undefined;
+    const { model, binding } = this.bound;
+    return this.options.providerReaches?.({
+      model,
+      backend: binding.backend,
+      ...(binding.backend === "pi" ? { runtime: binding.runtime } : {}),
+    });
   }
 
   /** Who decides in a turn this seat serves, and the contract it is served under. */
@@ -507,6 +514,7 @@ export class FirstmateSeat {
           `${(accountId ? flagship?.labelOf(accountId) : undefined) ?? "That account"} cannot run your first mate.`,
       );
     }
+    this.bound = { model, binding };
     this.boundAccountId = binding.accountId;
     this.attaching = binding.accountId;
     this.boundLocal = Boolean(local);
@@ -555,6 +563,10 @@ export class FirstmateSeat {
             this.summaryPoint.requestHeld(tokens);
         },
         waitingOn: () => this.host.waitingOn(),
+        onCut: (facts) => this.host.onCut(facts),
+        ...(this.options.providerReaches
+          ? { reachable: async () => (await this.reaches()) !== false }
+          : {}),
       }),
     );
     if (over()) {
@@ -961,7 +973,6 @@ export class FirstmateSeat {
   }
 
   private async admitSession(initial: ModelSession): Promise<ModelSession | undefined> {
-    if (this.runawayRefused) return undefined;
     let session = initial;
     // The client starts again on the same conversation at the coming prompt.
     if (this.summaryPoint.moved()) void session.detach();
@@ -1520,20 +1531,26 @@ export class FirstmateSeat {
 
   /**
    * A sign-in or sign-out is about to rewrite an account's store (W1 S9):
-   * the seat stays off that account until the returned release, and a
+   * the seat stays off that account until the returned release, which says
+   * whether a new sign-in is there, and a
    * client holding its store lets go first - at an idle boundary, never
    * mid-turn, so this waits out a running turn. The release drains.
    */
-  async holdSeatFor(accountId: string): Promise<() => void> {
+  async holdSeatFor(accountId: string): Promise<(signedIn?: boolean) => void> {
     this.storeHolds.set(accountId, (this.storeHolds.get(accountId) ?? 0) + 1);
     if (this.boundAccountId === accountId) await this.session?.detach();
     let released = false;
-    return () => {
+    return (signedIn = false) => {
       if (released) return;
       released = true;
       const left = (this.storeHolds.get(accountId) ?? 1) - 1;
       if (left > 0) this.storeHolds.set(accountId, left);
       else this.storeHolds.delete(accountId);
+      // What waited out failures on the sign-in before this one is due on the new one.
+      if (signedIn && this.seatAccount() === accountId) {
+        this.host.startOver();
+        this.refusals.leave();
+      }
       void this.host.drain();
     };
   }
@@ -1648,6 +1665,7 @@ export class FirstmateSeat {
   raiseSessionFailureCard(
     message: string,
     typed: Pick<TurnFailed, "summaryRefused" | "cutOff" | "serverReason"> = {},
+    stops = false,
   ): void {
     const { summaryRefused, cutOff, serverReason } = typed;
     // The lane serves the words again by itself (`releaseAfterProviderFailure`),
@@ -1665,7 +1683,10 @@ export class FirstmateSeat {
       );
       return;
     }
-    this.raiseTurnFailureCard(formatFlagshipError(this.session?.modelRef(), message), serverReason);
+    this.raiseTurnFailureCard(formatFlagshipError(this.session?.modelRef(), message), {
+      serverReason,
+      stops,
+    });
   }
 
   /**
@@ -1759,33 +1780,17 @@ export class FirstmateSeat {
     this.options.supervisor.cards.hostCards.withdrawHostCard(FIRSTMATE_PICTURES_CARD_ID, reason);
   }
 
-  raiseTurnFailureCard(message: string, serverReason?: string): void {
+  raiseTurnFailureCard(
+    message: string,
+    { serverReason, stops = false }: { serverReason?: string | undefined; stops?: boolean } = {},
+  ): void {
     // The agent-down set (ruling D6): a host card under a stable id, so
     // repeated failures (a provider outage across several turns) revise
     // one card in place instead of stacking copies.
-    const body = this.runawayRefused
+    const body = stops
       ? `${message}\n\nFirstmate will not try again until you press Retry.`
       : message;
     this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body, serverReason);
-  }
-
-  /**
-   * Last-resort safety net for a pinned reasoning flagship: after repeated
-   * max_time_limit / token-generation failures, refuse the next idle turn
-   * instead of hanging again. Retry (or a clean turn) clears it. Never
-   * changes the captain's chosen default flagship.
-   */
-  noteRunaway(error: string): void {
-    // A turn cut while it waited on the app says nothing about the model.
-    if (commandWaitedOn(error) !== undefined) return;
-    if (!isRunawayProviderError(error)) {
-      this.runawayStreak = 0;
-      return;
-    }
-    this.runawayStreak += 1;
-    if (this.runawayStreak >= RUNAWAY_REFUSE_AFTER) {
-      this.runawayRefused = true;
-    }
   }
 
   /** A custom connection is removed without changing the saved seat choice. */

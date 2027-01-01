@@ -410,6 +410,8 @@
         "!src/core/claude/claudeIdleReattach.live.test.ts",
         "!src/core/claude/claudeTimedWait.live.test.ts",
         "!src/core/claude/interruptWedge.integration.test.ts",
+        "!src/core/orchestrator/firstmateUnfinished.integration.test.ts",
+        "!src/core/orchestrator/providerReach.integration.test.ts",
         "!src/core/claude/claudeClientExit.integration.test.ts",
         "!src/core/claude/claudeClientProcess.integration.test.ts",
         "!src/core/claude/claudeCli.test.ts",

@@ -71,6 +71,8 @@ export type FirstmateLaneHost = {
   context: FirstmateContext;
   delivery: AnswerDeliveryCheck;
   takeBacks: TakeBacks;
+  /** The lane waits out an outage, which these rows join (`FirstmateTries.waits`). */
+  waits(rows: readonly InboxRow[]): boolean;
   pictures: FirstmatePictures;
   announceLimitCut(): void;
   /** The captain stopped the conversation opening for these rows: its messages wait for Try again. */
@@ -204,6 +206,7 @@ export class FirstmateLane {
       }
       this.host.options.inbox.holds.unstick(FIRSTMATE_RECIPIENT);
     }
+    if (!stuck && this.host.waits(rows)) return;
     const due = laneDue(
       rows.map((row) => ({ row, standing: this.standing(row) })),
       {

@@ -762,6 +762,8 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
                   }
                 : {},
             ),
+            // And whether its address can be reached is asked of the same stand-in, never of Anthropic.
+            INFINITARY_CLAUDE_API_URL: `http://127.0.0.1:${mockProvider?.port ?? 9}`,
           }
         : {}),
       // Codex's CLI is the one the person installed too (docs/codex-client.md),

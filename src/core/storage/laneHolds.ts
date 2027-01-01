@@ -19,6 +19,11 @@ const INBOX_BACKOFF_CEILING_MS = 15 * 60_000;
 export function inboxBackoffMs(failures: number): number {
   return INBOX_BACKOFF_MS[Math.max(failures, 1) - 1] ?? INBOX_BACKOFF_CEILING_MS;
 }
+/** How long the computer has been awake before a try that waited through its sleep. */
+export const AWAKE_BEFORE_TRY_MS = 60_000;
+/** A row whose turn failed and which waits for its next try. */
+// i18n-exempt: SQL, never shown
+const WAITS = "failures > 0 AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL";
 /**
  * How many unexpected ends of the app in a row, with no turn answering
  * between, hold a task lane whose turn ran through them (INF-9988 part 6,
@@ -98,6 +103,82 @@ export class LaneHolds {
       }
       return { failures: highest, refusals: same };
     })();
+  }
+
+  /**
+   * When a lane that waits as one next tries (the first mate's,
+   * docs/inbox.md, "The honest retry"): the earliest try of its rows whose
+   * turn failed. Undefined when none waits; 0 when one was made due at once.
+   */
+  waitsUntil(recipient: string): number | undefined {
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown
+      `SELECT MIN(COALESCE(next_attempt_at, 0)) AS next FROM inbox WHERE recipient = ? AND ${WAITS}`,
+    ).get(recipient) as { next: number | null };
+    return row.next ?? undefined;
+  }
+
+  /**
+   * Every row of the lane whose turn failed waits for one try together: the
+   * backoff after the most failures any of them met, or, when `standing` is
+   * the lane's own wait and the failed turn did not take it, that wait, never
+   * sooner than the shortest backoff from now. Neither comes before `notBefore`.
+   */
+  waitTogether(recipient: string, options: { standing?: number; notBefore?: number } = {}): void {
+    const now = this.now();
+    const { failures } = this.outage(recipient);
+    if (failures === 0) return;
+    const standing = options.standing !== undefined && options.standing > now;
+    const next = Math.max(
+      standing
+        ? Math.max(options.standing ?? 0, now + inboxBackoffMs(1))
+        : now + inboxBackoffMs(failures),
+      options.notBefore ?? 0,
+    );
+    this.changed();
+    this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown
+        `UPDATE inbox SET failures = ?, next_attempt_at = ? WHERE recipient = ? AND ${WAITS}`,
+      )
+      .run(failures, next, recipient);
+  }
+
+  /**
+   * The computer slept through `ms` of the lane's wait, which counts time
+   * awake only: each waiting try moves on by it, to a minute from now at the
+   * soonest and a whole backoff at the latest. A try later than its backoff
+   * waits for an allowance's reset, a time of day sleep does not move.
+   */
+  sleptThrough(recipient: string, ms: number): void {
+    const now = this.now();
+    this.moveWaits(recipient, (next, longest) =>
+      next > longest ? next : Math.min(Math.max(next + ms, now + AWAKE_BEFORE_TRY_MS), longest),
+    );
+  }
+
+  /** The provider can be reached again: the lane's tries come at `at`, but none before an allowance's reset. */
+  bringForward(recipient: string, at: number): void {
+    this.moveWaits(recipient, (next, longest) => (next > longest ? next : Math.min(next, at)));
+  }
+
+  private moveWaits(recipient: string, move: (next: number, longest: number) => number): void {
+    const now = this.now();
+    const rows = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown
+        `SELECT id, failures, next_attempt_at AS next FROM inbox
+         WHERE recipient = ? AND next_attempt_at IS NOT NULL AND ${WAITS}`,
+      )
+      .all(recipient) as { id: number; failures: number; next: number }[];
+    const update = this.db.prepare("UPDATE inbox SET next_attempt_at = ? WHERE id = ?");
+    for (const row of rows) {
+      const next = move(row.next, now + inboxBackoffMs(row.failures));
+      if (next === row.next) continue;
+      this.changed();
+      update.run(next, row.id);
+    }
   }
 
   /**

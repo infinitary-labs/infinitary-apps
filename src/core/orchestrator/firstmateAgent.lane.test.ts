@@ -640,8 +640,8 @@ describe("FirstmateAgent", () => {
     expect(card.body).toBe(FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS);
   });
 
-  it("refuses a third consecutive max_time_limit instead of hanging the orchestrator again", async () => {
-    const { agent, session, cards, supervisor } = setup();
+  it("stops after a second consecutive max_time_limit, until Retry or a message asks for one more try", async () => {
+    const { agent, session, cards, supervisor, db } = setup();
     await agent.converse("one");
     session.emitTurnFailed("Response incomplete: max_time_limit");
     session.resolveNextPrompt();
@@ -654,13 +654,25 @@ describe("FirstmateAgent", () => {
     const card = cards().find((entry) => entry.title === "Your first mate hit a problem") as Card;
     expect(card.body).toContain("will not try again until you press Retry");
 
-    await agent.converse("three");
+    notifyProse(db, agent, "[fm-op] crewmate 1 reported on task ab12: done", "crewmate-report");
     await tick();
     expect(session.prompts).toHaveLength(2);
 
     supervisor.cardActions.act(card.id, "retry-firstmate");
     await tick();
     expect(session.prompts).toHaveLength(3);
+    for (const words of ["three", "four"]) {
+      session.emitTurnFailed("Response incomplete: max_time_limit");
+      session.resolveNextPrompt();
+      await tick();
+      await agent.converse(words);
+    }
+    session.emitTurnFailed("Response incomplete: max_time_limit");
+    session.resolveNextPrompt();
+    await tick();
+    await agent.converse("five");
+    await tick();
+    expect(session.prompts.at(-1)).toContain("five");
   });
 
   it("watches its own turn: feed line at 10 quiet minutes, card at 20, retired on activity", async () => {

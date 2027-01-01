@@ -14,7 +14,8 @@ fakeClockEachTest();
  * first: one press, and the model never changes unseen"): once its account
  * refused the first mate three times in a row in the same words, nothing but
  * the captain starts another try, each act of theirs starts one, and its
- * model changes only on their press.
+ * model changes only on their press. Before that, a wake joins the wait for
+ * the next try and starts none of its own (docs/inbox.md, "The honest retry").
  *
  * A bounded check on the real agent, its lane and its database: after a
  * message its account refused once, every order of four steps out of the seven
@@ -67,7 +68,7 @@ function acts(order: readonly Step[]): Act[] {
   let inARow = 1;
   let chosen = SOL;
   return order.map(({ name, event, end, moves }) => {
-    const asked = event === "message" || event === "retry" || inARow < 3;
+    const asked = event === "message" || event === "retry" || (event !== "wake" && inARow < 3);
     const moved = moves === true && inARow >= 3 && chosen === SOL;
     if (asked) inARow = end === "refused" ? inARow + 1 : 0;
     if (moved) {

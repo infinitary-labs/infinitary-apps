@@ -1,5 +1,5 @@
 import type { ServedSequences } from "../personal/sequencesSkill";
-import type { SessionEvent, WritingModel } from "../session/session";
+import type { CutFacts, SessionEvent, WritingModel } from "../session/session";
 import type { buildFirstmateTools } from "./firstmateTools";
 
 /** What the first mate's seat borrows from the agent, which runs its turns. */
@@ -18,6 +18,10 @@ export type FirstmateSeatHost = {
   sequences(): ServedSequences;
   /** The app command the running turn waits on, for the line its time limit cuts it with. */
   waitingOn(): string | undefined;
+  /** A time limit is about to cut the running turn: what it knows of the request it cuts. */
+  onCut(facts: CutFacts): void;
+  /** Another conversation, account or sign-in answers from here: nothing counted before is its own. */
+  startOver(): void;
   /** What the conversation read is no longer vouched for: the next input is complete. */
   contextChanged(): void;
   /**

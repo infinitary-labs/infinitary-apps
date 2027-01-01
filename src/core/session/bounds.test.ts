@@ -9,12 +9,13 @@ import { manualClock } from "../../../tests/helpers/manualClock";
 import { TICK_PERIOD_MS } from "../orchestrator/ticker";
 import {
   BoundsWatcher,
+  LOST_IN_SLEEP_ERROR,
   modelTurnsErrorMessage,
   outputCapErrorMessage,
   requestTimeoutErrorMessage,
   turnTimeoutErrorMessage,
 } from "./bounds";
-import { LOCAL_MACHINE_ID, type ModelSession, type SessionSpec } from "./session";
+import { type CutFacts, LOCAL_MACHINE_ID, type ModelSession, type SessionSpec } from "./session";
 
 /**
  * The one watcher of the watched bounds, on a clock the test moves: every
@@ -301,6 +302,124 @@ describe("the watched bounds on the host's one clock", () => {
 // The captain's ask of 2026-12-27 (INF-19806's approved piece "end-turn"): an
 // interrupt always ends the turn within about 5 seconds, and nothing but an
 // interrupt ends one that ignores its stop.
+describe("what a cut says of the request it cut", () => {
+  async function told(reachable?: () => Promise<boolean>) {
+    const cuts: CutFacts[] = [];
+    const t = await watched({
+      requestTimeoutMs: REQUEST_MS,
+      turnTimeoutMs: TURN_MS,
+      onCut: (facts) => cuts.push(facts),
+      ...(reachable ? { reachable } : {}),
+    });
+    void t.session.prompt("hello");
+    return { ...t, cuts };
+  }
+  const started = { type: "request_started" } as const;
+  const tool = (type: "tool_start" | "tool_end", toolName = "tasks") =>
+    ({ type, taskId: "firstmate", callId: "c1", toolName, ok: true }) as never;
+
+  it("says the answer had begun only once the open request's response did", async () => {
+    const silent = await told();
+    silent.ticks(5);
+    expect(silent.cuts).toEqual([{ began: false, slept: false, reached: true }]);
+
+    const begun = await told();
+    begun.fake.emit(started);
+    begun.ticks(5);
+    expect(begun.cuts).toEqual([{ began: true, slept: false, reached: true }]);
+
+    // The request after a tool is one of its own, which has not begun.
+    const second = await told();
+    second.fake.emit(started);
+    second.fake.emit(tool("tool_start"));
+    second.fake.emit(tool("tool_end"));
+    second.ticks(5);
+    expect(second.cuts).toEqual([{ began: false, slept: false, reached: true }]);
+  });
+
+  it("takes the beginning back once the client retries the request", async () => {
+    for (const retry of [
+      { type: "request_unanswered" } as const,
+      ...PROGRESS_TOOL_NAMES.map((name) => tool("tool_start", name)),
+    ]) {
+      const t = await told();
+      t.fake.emit(started);
+      t.fake.emit(retry);
+      t.ticks(5);
+      expect(t.cuts.map((cut) => cut.began)).toEqual([false]);
+    }
+  });
+
+  it("judges the turn limit by the request open at that moment, and none while a tool runs", async () => {
+    const t = await told();
+    for (let n = 0; n < 19; n += 1) {
+      t.fake.emit(started);
+      t.ticks(1);
+    }
+    t.fake.emit(tool("tool_start"));
+    t.ticks(1);
+    expect(t.fake.aborts).toEqual([turnTimeoutErrorMessage(TURN_MS)]);
+    expect(t.cuts.map((cut) => cut.began)).toEqual([false]);
+  });
+
+  it("asks whether the provider can be reached only when the cut would blame the model", async () => {
+    const reachable = vi.fn(async () => false);
+    const silent = await told(reachable);
+    silent.ticks(5);
+    expect(silent.fake.aborts).toHaveLength(1);
+    expect(reachable).not.toHaveBeenCalled();
+
+    const begun = await told(reachable);
+    begun.fake.emit(started);
+    begun.ticks(5);
+    await vi.waitFor(() => expect(begun.fake.aborts).toHaveLength(1));
+    expect(reachable).toHaveBeenCalledTimes(1);
+    expect(begun.cuts).toEqual([{ began: true, slept: false, reached: false }]);
+  });
+
+  it("cuts nothing for an answer about a request that ended, or moved on, meanwhile", async () => {
+    let answer: (reached: boolean) => void = () => {};
+    const t = await told(
+      () =>
+        new Promise<boolean>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    t.fake.emit(started);
+    t.ticks(5);
+    t.fake.emit(started);
+    answer(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(t.fake.aborts).toEqual([]);
+  });
+
+  it("counts no time asleep, and gives the request it crossed one awake minute", async () => {
+    const t = await told();
+    t.fake.emit(started);
+    t.ticks(2);
+    t.clock.sleep(8 * 60 * TICK_PERIOD_MS);
+    expect(t.fake.aborts).toEqual([]);
+    t.ticks(1);
+    expect(t.fake.aborts).toEqual([LOST_IN_SLEEP_ERROR]);
+    expect(t.cuts).toEqual([{ began: true, slept: true, reached: true }]);
+  });
+
+  it("lets a request that shows life after a sleep go on to its own bound", async () => {
+    const t = await told();
+    t.fake.emit(started);
+    t.ticks(2);
+    t.clock.sleep(60 * TICK_PERIOD_MS);
+    t.fake.emit({ type: "assistant_delta", taskId: "firstmate", text: "Still" } as never);
+    t.ticks(2);
+    expect(t.fake.aborts).toEqual([]);
+    t.ticks(1);
+    expect(t.fake.aborts).toEqual([requestTimeoutErrorMessage(REQUEST_MS)]);
+    expect(t.cuts.map((cut) => cut.slept)).toEqual([true]);
+  });
+});
+
 describe("a person's stop", () => {
   afterEach(() => {
     vi.useRealTimers();

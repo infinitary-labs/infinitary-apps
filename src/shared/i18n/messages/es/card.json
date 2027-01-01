@@ -87,6 +87,8 @@
     "many": "Empieza cuando {keys} también se fusionen",
     "other": "Empieza cuando {keys} también se fusionen"
   },
+  "cardAllowsStripHeading": "Elegir {label} da tu permiso para esto",
+  "cardAllowsStripNote": "No se permite nada antes de tu clic. Tu permiso vale para el resto de esta tarea, su revisión, un reintento con un modelo más potente y cualquier tarea que retome su trabajo. Pide a tu primer oficial que lo retire.",
   "cardAnnotationKeys": "Enter pone en cola\u2003{sendKey} pone en cola y envía\u2003Esc cierra si está vacío",
   "cardAnswerDone": "Hecho",
   "cardAnswerDoneRest": "Hecho\u2003cierra {key} como respondida; la respuesta queda en su registro",

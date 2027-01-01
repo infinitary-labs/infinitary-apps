@@ -26,6 +26,7 @@ Tests:
 `reportSort.test.ts` (the table),
 `carefulReview.test.ts` ("Careful work committed with no review open"),
 `crewTurns.whoseTurn.test.ts` ("the whose-turn rule at the report's call site"),
+`consentStanding.test.ts` (a consent card its crewmate closed),
 `reportIntake.waitReceipt.test.ts` and `crewTurns.unheardReports.test.ts`,
 `idleLadder.test.ts`,
 `idleLadder.waits.test.ts`,
@@ -77,6 +78,7 @@ In order; the order IS the rule.
 | 2a | The task waits on work nobody has started: a task its standing baseline wait names, or a blocker holding its close, that only a start begins (FI3-671) | the first mate's, which starts it, folds the fix in or asks | wake, naming that work | `rule:waits-unstarted` |
 | 2b | The task is a running program's part and the report carries the answer its program waits for: its checked result, or, with no result shape, a report that hands the turn to nobody; a report that names a check-back carries no answer (INF-799, INF-2037, `docs/programs.md`) | the program's, which reads the answer and closes the part, on replay after a quit too | no wake | `rule:program-part` |
 | 2c | This report declares a wait on the captain and no card is up (INF-11), and neither guidance its lane will still deliver that a turn would serve nor a captured settle will start its crewmate again | the first mate's, which owes the card | wake, whatever else of row 3 moves (#2004) | `rule:captain-gate` |
+| 2d | The turn closed a consent card of its own that nobody had answered, and a row that wakes nobody would answer ("A consent card closed unanswered", below) | the first mate's, which hears that the work goes on with no yes, or stops for want of one | wake at once, naming the card, past every quiet row above and below | `rule:consent-closed` |
 | 3 | A job running inside its bound, guidance its lane will still deliver that a turn would serve, inside its bound, a captured settle, a timed wait on its gate, the host watching its change's checks or a named run (`docs/forge.md`), the captain's kept merge approval waiting in the batch line, the host's merge queue, the review its host requires, its checks still running with none failed or the host working out the merge while its version is the task's current one (`mergeInLine`), or a wait on work underway (FI3-250) | the crewmate's | no wake | `rule:still-moving` |
 | 4 | The gate holds it for the captain with no card up, and this report declares no wait itself, as while its reviewer's question card is still being written | the first mate's, which owes the card | wake | `rule:captain-gate` |
 | 4a | Its account holds its work (a typed cut-off, a pause or a used-up allowance; `docs/quota.md`, "An account that takes no turn"), or the computer that runs work it runs on is out of reach or not yet caught up (`docs/helper.md`, "The home's side") | the crewmate's, when the account serves again or that computer is back | no wake | `rule:still-moving` |
@@ -546,13 +548,13 @@ which may be half done,
 unless the look opens a new conversation (`conversation-restart`),
 which has read no assignment.
 A reviewer that answers a look with a plain report settles nothing and wakes nobody,
-while a verdict it types, a `needs_firstmate` it declares or a high follow-up it files counts as in any turn.
+while a verdict it types, a `needs_firstmate` it declares, a high follow-up it files or a consent card of its own it closes unanswered counts as in any turn.
 The builder's idle ladder reads a reviewer in a quiet turn as idle (`IdleLadder.reviewOpen`),
 so a look never holds back the builder's own nudge.
 A look its provider failed,
 or that an update or a stop cut,
 is dropped rather than sent again past the hour,
-and wakes nobody,
+and wakes nobody unless it closed a consent card of its own unanswered ("A consent card closed unanswered", below),
 while what rode beside it,
 such as the reason its conversation is new,
 stays on the lane for the next turn:
@@ -975,13 +977,34 @@ those rows say whose turn this task is,
 not the one it filed.
 The result names the row it woke past (`outranked`), and a program's part held there stays open.
 A report the app takes itself never reaches the sort - a review's,
-a plan critique's, a repair assessment's or a finding's advice - so the filing wakes them once the app is done with it (`ReportSorting.wakeForFilings`),
+a plan critique's, a repair assessment's or a finding's advice - so the filing wakes them once the app is done with it (`ReportSorting.wakeUnsorted`),
 in a wake that names the task the report was for and says only what it filed needs them (`filedOnly`);
 a review's report that already wakes them lists its filings in that wake instead.
 Ongoing work in the personal workspace, whose reports are quiet, is sorted when its turn filed one.
 A normal filing alone never wakes the first mate: the report is sorted as if it filed nothing, a relay already made sends no second wake, and a fix returned to its reviewer sends none.
 Any wake the report makes lists every filing of the turn with its priority and whether it blocks the task (`filedText`).
-A turn that ends with no report, or whose provider failed it, sends no wake; the check below brings such a filing back.
+A turn that ends with no report, or whose provider failed it, sends no wake for what it filed; the check below brings such a filing back.
+A consent card it closed unanswered still wakes them then (the next section).
+
+### A consent card closed unanswered
+
+A consent card asks the captain for a yes the app keeps (`docs/delivery-rigor.md`, "Where a consent card stands").
+When its own crewmate closes it before they answered,
+the work goes on with no yes or stops for want of one,
+so the first mate is told as that turn ends,
+whatever still runs (the captain's choice on outside #2906: "Tell the first mate at once, whatever still runs").
+The report's sort wakes past every quiet row (`consentClosed`, row 2d) and names the row it woke past (`outranked`):
+a program still reads its part's answer,
+and that wake outlives the part's close.
+A turn whose report never reaches the sort tells it on its own (`ReportSorting.wakeUnsorted`):
+one that ended with no report, a quiet look included,
+was interrupted, cut by an update or failed,
+one whose report the app takes itself,
+and one whose commit to the personal workspace failed.
+A relay of the same turn that already named the card is not repeated.
+Ongoing work in the personal workspace is sorted when its turn closed one.
+The wake names each card as the crewmate's own withdrawal, and never waits with routine reports (`docs/inbox.md`, "Routine reports ride along").
+Any other decision a crewmate closes itself is only named in the wake its report makes.
 
 ### A crew filing nobody judged
 

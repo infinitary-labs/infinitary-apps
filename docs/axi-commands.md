@@ -454,6 +454,7 @@ an answer that fully answers its call ends without one.
 `tasks` key overviews keep every field the by-key read keeps (`docs/task-record.md`:
 each field of 1,000 characters or fewer,
 and `resolution`,
+`consents`,
 `plan_parts` and a closing offer's `card_words` at any length,
 a closing body in `resolution` as its words),
 since each field read costs a crewmate a request,

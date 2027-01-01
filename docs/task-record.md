@@ -602,6 +602,10 @@ The captain's verbatim words, constraints, delivery and escalation context are n
 Queued intent tasks render from saved intent at dispatch (escalations retain their host-authored context).
 
 A by-key `tasks` read carries the latest `outcome`, `card` and its words `card_words`, complete chronological `reports` with event ids, saved timeline `decisions`, the explicit `basis`, and the most recent pinned `brief`.
+Each card that asked a yes of the captain is listed in `consents` with where it stands now,
+who answered it and what that allows,
+and `card` and `card_words` say the same (`docs/delivery-rigor.md`,
+"Where a consent card stands").
 Each of `decisions` names who ended its card (`by`): the captain for their choice, its author for a withdrawal, which holds no action the captain chose (INF-2828, `docs/card-authoring.md` "A decision its author withdrew").
 It names `computer`, the computer the task's crewmate ran on, and `evidence_folder`, its evidence folder there, so a crewmate reports a file on another computer as a gap instead of searching for it (INF-1217, `docs/macos-privacy.md`).
 A crewmate's `tasks` also takes `projects`: true answers every project's key, name and folder instead of tasks; the first mate's has no such parameter, which keeps it out of the first mate's fixed context.
@@ -1579,7 +1583,7 @@ The query view omits a closing card or offer body only when it is identical to t
 Its action, submitted answers and other closing metadata remain in `resolution`; a differing historical body stays there too.
 The stored resolution is unchanged, and `taskResolutionBody` reads a closing body from its own field or the identical newest body.
 A by-key read is an overview (INF-8684 fix 3): it keeps every field of 1,000 characters or fewer (`TASK_OVERVIEW_FIELD_CHARACTERS`) and names each longer one, whether that field is its own text or JSON, and that field's length, under a note that each is one field read away.
-It keeps `resolution`, the captain's closing choice and answers, and `plan_parts` at any length while the read fits, so a non-default answer is never hidden behind a name (INF-439).
+It keeps `resolution`, the captain's closing choice and answers, `consents` and `plan_parts` at any length while the read fits, so a non-default answer is never hidden behind a name (INF-439).
 A closing body that `resolution` holds itself reads there as its words (`closingWords`, `src/core/pi/taskClosingWords.ts`), since its markup was most of what a closed task's read cost (INF-17284); the choice, the answers and every other part stay as saved.
 The index then also names `resolution` with its whole size and says that field read gives the markup.
 A card body identical to the offer's is not repeated there, and the index says so; a body of drawings alone, whose words are empty, stays markup.

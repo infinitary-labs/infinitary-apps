@@ -1194,10 +1194,11 @@ export const TASKS_QUERY_TOOL_DESCRIPTION = [
 export const TASK_OVERVIEW_FIELD_CHARACTERS = 1_000;
 /**
  * Kept at any length while the read fits: the captain's closing choice and
- * answers (INF-439: a hidden answer was missed) and a plan's declared parts,
- * which a builder's goal is written from.
+ * answers (INF-439: a hidden answer was missed), where each consent card
+ * stands (#2906: an unanswered one read as a yes) and a plan's declared
+ * parts, which a builder's goal is written from.
  */
-const OVERVIEW_KEEPS = new Set(["resolution", "plan_parts"]);
+const OVERVIEW_KEEPS = new Set(["resolution", "consents", "plan_parts"]);
 
 /** What a named field holds, said beside its length when its name alone does not. */
 type FieldRoles = Readonly<Record<string, string>>;

@@ -60,7 +60,7 @@ import { closingWords } from "./readerData";
 import { refusalsToStop } from "./refusalsToStop";
 import { implausibleReport } from "./reportPlausibility";
 import type { ReportSortResult } from "./reportSort";
-import { filedFacts, ReportSorting } from "./reportSorting";
+import { consentsClosed, filedFacts, ReportSorting } from "./reportSorting";
 import { readTurnCommits } from "./turnCommits";
 import { refusedUnread, type ToldPrompt, tellAgain } from "./unreadPrompt";
 import { approvalLeftOut, boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
@@ -734,8 +734,9 @@ export class CrewTurns {
    * that ends silently (a job result it only noted, a card click, a provider
    * hiccup) wakes nobody - even when it filed follow-ups: the rows stand on
    * the record and the task index shows them (P0, WI-4); the quiet watchdog
-   * still covers a stuck turn. A report that is not plausible prose is a
-   * failed turn, never an outcome.
+   * still covers a stuck turn. Only a consent card it closed unanswered wakes
+   * the first mate then. A report that is not plausible prose is a failed
+   * turn, never an outcome.
    */
   private turnComplete(
     task: TaskRuntime,
@@ -760,7 +761,7 @@ export class CrewTurns {
       );
     // A turn the app stopped for its computer's update ends as a pause
     // (`pauseForUpdate`): whatever cut it there is the update, never the
-    // provider, so it fails nothing and wakes nobody.
+    // provider, so it fails nothing and the cut itself wakes nobody.
     const paused = task.turn.takePause();
     // Another computer's update cut the turn there, or this one's own
     // stopped it before its model took it: its words go again. A turn this
@@ -890,6 +891,10 @@ export class CrewTurns {
       : (providerError ??
         (implausible ? `its report was set aside because ${implausible}` : undefined));
     const report = turnError ? undefined : candidate;
+    // The report's sort tells of a consent card the turn closed; an end that sorts none tells it here.
+    // A relay of this turn already told of those closed before it.
+    const untold = { filed: [], withdrawn: withdrawn.slice(relayed?.withdrawn ?? 0) };
+    if (!report || options.interrupted) this.sorting.wakeUnsorted(task, undefined, untold);
     // Ack after handling: the rows this turn consumed are deleted when it
     // ended clean - an interrupt counts, it is a deliberate captain act and
     // the content already reached the transcript, and so does a turn whose
@@ -1190,8 +1195,8 @@ export class CrewTurns {
       return reportEventId;
     };
     // Ongoing work commits every personal turn without waking the first mate
-    // for routine progress. Coordination, completion and a filing they read
-    // route normally.
+    // for routine progress. Coordination, completion, a filing they read and a
+    // consent card it closed route normally.
     const personal = this.core.options.personal;
     const ongoing =
       personal &&
@@ -1200,7 +1205,7 @@ export class CrewTurns {
       !declared?.needsFirstmate &&
       !declared?.wait &&
       declared?.finished !== true &&
-      !(report && filedFacts(filed).filedToRead)
+      !(report && (filedFacts(filed).filedToRead || consentsClosed(withdrawn).length > 0))
         ? personal
         : undefined;
     // One commit for all a turn's end writes: each commit runs every listener
@@ -1407,6 +1412,7 @@ export class CrewTurns {
         result: declared?.result,
         review: turnReview,
         filed,
+        withdrawn,
         answersLook: lookOnly && !declared?.needsFirstmate,
       })
     ) {
@@ -1416,6 +1422,7 @@ export class CrewTurns {
         const record = this.core.options.tasks.get(task.id);
         if (committed && record && !TaskService.isClosed(record))
           this.sorting.sortReport(task, report, acts, declared);
+        else this.sorting.wakeUnsorted(task, undefined, untold);
       });
     } else if (report) {
       this.sorting.sortReport(task, report, acts, declared);

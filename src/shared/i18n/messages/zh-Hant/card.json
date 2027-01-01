@@ -85,6 +85,8 @@
     "plural": "count",
     "other": "等 {keys} 也合併後開始"
   },
+  "cardAllowsStripHeading": "選擇「{label}」即表示你同意以下內容",
+  "cardAllowsStripNote": "點擊之前不會允許任何內容。你的同意對此任務的剩餘部分、它的審查、以更強的模型重試，以及接續其工作的任何任務都有效。要收回，請告訴你的大副。",
   "cardAnnotationKeys": "Enter 加入佇列\u2003{sendKey} 加入並送出\u2003空白時按 Esc 關閉",
   "cardAnswerDone": "完成",
   "cardAnswerDoneRest": "完成\u2003將 {key} 以已回答關閉；回答會留在它的紀錄中",

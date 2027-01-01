@@ -85,6 +85,8 @@
     "plural": "count",
     "other": "{keys} もマージされたら開始します"
   },
+  "cardAllowsStripHeading": "{label} を選ぶと、次の内容を許可します",
+  "cardAllowsStripNote": "クリックするまで何も許可されません。許可は、このタスクの残り、そのレビュー、より強力なモデルでの再試行、作業を引き継ぐタスクに有効です。取り消すには一等航海士に伝えてください。",
   "cardAnnotationKeys": "Enter で追加\u2003{sendKey} で追加して送信\u2003空のとき Esc で閉じる",
   "cardAnswerDone": "完了",
   "cardAnswerDoneRest": "完了\u2003{key} を回答済みとして閉じます。回答は記録に残ります",

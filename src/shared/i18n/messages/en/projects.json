@@ -6,9 +6,9 @@
     "one": "{count} task in {project} now builds locally, without a pull request.",
     "other": "{count} tasks in {project} now build locally, without a pull request."
   },
+  "projectsCopyUnconfirmed": "Infinitary could not confirm that {copy} is this task’s working copy and left the folder alone. Move it aside, then try starting the task again.",
   "projectsFirstCommitNotSigned": "Added {name}, but your git signs commits and could not sign the project's first commit, so the app wrote it unsigned under the name Infinitary. Unlock or fix your signing key before the next commit.",
   "projectsFirstCommitSigningUnanswered": "Added {name}, but your git signs commits and your signing program did not answer within {seconds} seconds, so the app wrote the project's first commit unsigned under the name Infinitary. Unlock it before the next commit.",
-  "projectsCopyUnconfirmed": "Infinitary could not confirm that {copy} is this task’s working copy and left the folder alone. Move it aside, then try starting the task again.",
   "projectsFolderCopyStranded": "The working copy at {copy} belongs to a project folder that is no longer at {folder}, so it was left as it is. If the folder moved, enter its new location in Settings → Projects.",
   "projectsFolderFollowed": {
     "plural": "count",

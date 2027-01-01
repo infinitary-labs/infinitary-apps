@@ -769,6 +769,8 @@ export class WorkspaceService {
       await git(repo, ["worktree", "prune"]);
       leftover = null;
     }
+    // An out-of-app removal leaves the previous checkout's note; it cannot describe a fresh copy.
+    if (own && !leftover && !standing && !(await pathExists(cwd))) await forgetCopy(cwd);
     await forgetTaskClone(cwd);
     const existing = await branchExists(repo, branch);
     if (existing && !mayExist)

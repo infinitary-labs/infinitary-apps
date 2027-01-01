@@ -37,7 +37,7 @@ import {
 import { wayToSend } from "../forge/mergeWays";
 import { failureWithBlock } from "../forge/projectBlocks";
 import { type MergeSend, sendMerge } from "../forge/sendMerge";
-import { currentChange, sentStoryNumberOf } from "../storage/changeProjection";
+import { branchStories, currentChange, sentStoryNumberOf } from "../storage/changeProjection";
 import { mergeResult } from "../storage/mergeReceipt";
 import type { QueueApprovalRemoval, TaskRecord } from "../storage/taskRecords";
 import type { SettleRefusal } from "../tasks/taskGraph";
@@ -1717,18 +1717,22 @@ export class ChangeMerge {
     if ("said" in located) return { ok: true, text: "" };
     const { forge, branch } = located;
     try {
-      const stories = this.options.tasks.delivery.presentationsOn(record.id, branch);
-      const primary = this.context.namedRequest(record, branch);
+      const authorStories = branchStories(delivery, record.branch, branch, undefined);
+      const selectedReview = delivery?.checkTarget;
       const numbers = new Set<number>();
-      if (primary) numbers.add(primary.number);
-      else if (delivery?.prNumber !== undefined) numbers.add(delivery.prNumber);
-      for (const story of stories) {
+      if (selectedReview) {
+        const ownHandle = this.options.tasks.changeHandleFor(record.id)?.number;
+        if (ownHandle !== undefined) numbers.add(ownHandle);
+      } else {
+        const primary = this.context.namedRequest(record, branch);
+        if (primary) numbers.add(primary.number);
+        else if (delivery?.prNumber !== undefined) numbers.add(delivery.prNumber);
+      }
+      for (const story of authorStories) {
         const number = sentStoryNumberOf(story);
         if (number !== undefined) numbers.add(number);
       }
-      const strict =
-        stories.length > 0 ||
-        (delivery?.checkTarget !== undefined && isForkReview(delivery.checkTarget));
+      const strict = authorStories.length > 0 || selectedReview !== undefined;
       const closedChanges: ForgeChange[] = [];
       if (numbers.size > 0) {
         let first = true;
@@ -1741,7 +1745,10 @@ export class ChangeMerge {
           await forge.close(found);
           closedChanges.push(found);
         }
-      } else if (!hasChangeRequests(forge.kind) || delivery?.prNumber === undefined) {
+      } else if (
+        !selectedReview &&
+        (!hasChangeRequests(forge.kind) || delivery?.prNumber === undefined)
+      ) {
         const found = await forge.changeFor(branch);
         if (found) {
           await forge.close(found);

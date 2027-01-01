@@ -1475,6 +1475,207 @@ describe("follow-up task publishing onto an existing PR opened by a closed task"
     expect(skipped).toEqual({ ok: true, text: "" });
     expect(alreadyClosed24.host.held(23).state).toBe("open");
     expect(alreadyClosed24.host.calls.filter((call) => call.startsWith("close "))).toEqual([]);
+
+    // Real numbered check -> prepare only -> discard without any owned #24 must close nothing,
+    // even though ChangeChecks recorded #23 in delivery.prNumber.
+    const checkedOnlyHost = new RequestsHost(repaired, destination);
+    const oldStory = v2Story(storyFixture(), {
+      taskId: "c105ed01",
+      head: original,
+      title,
+      validationRows: undefined,
+    });
+    const oldRegion = presentationMarkdown(oldStory, new Map(), "passed");
+    checkedOnlyHost.hold({
+      number: 23,
+      branch,
+      base: "main",
+      title,
+      body: oldRegion,
+      state: "open",
+    });
+    Object.assign(checkedOnlyHost, {
+      checksReadRecord: async () => false,
+      pull: async (number: number): Promise<ForgePull> => ({
+        ...(await RequestsHost.prototype.pull.call(checkedOnlyHost, number)),
+        headRepo: "contributor/y",
+        headRepoId: 99,
+      }),
+    });
+    const checkedOnly = setup({
+      forge: checkedOnlyHost,
+      checkedOut: async () => ({ branch, head: repaired }),
+      bringBranchHome: vi.fn(async () => ""),
+    });
+    const { repo: checkRepo } = await checkedOnly.repos.setup({
+      kind: "init",
+      name: "check-only-discard",
+    });
+    checkedOnly.repos.configure(checkRepo.id, {
+      origin: "https://github.com/x/y.git",
+      delivery: "direct-pr",
+    });
+    for (const id of ["c105ed01", "ab12cd34"]) {
+      insertTask(checkedOnly.tasks, {
+        id,
+        branch,
+        repoId: checkRepo.id,
+        repoDir: checkRepo.path,
+        worktreeDir: checkRepo.path,
+        deviceId: "sleeping-work-computer",
+      });
+    }
+    checkedOnly.readHead.mockResolvedValue(repaired);
+    publishClosedLedger(checkedOnly.tasks, "c105ed01", branch, oldStory, 23, oldRegion);
+    seedDelivery(checkedOnly.tasks, "ab12cd34", { contribution: UPSTREAM_ROUTE });
+
+    await checkedOnly.service.checkTool.checkForCrew("ab12cd34", { pull: 23 });
+    expect(checkedOnly.tasks.get("ab12cd34")?.delivery?.prNumber).toBe(23);
+    expect(checkedOnly.tasks.get("ab12cd34")?.delivery?.checkTarget?.number).toBe(23);
+    expect(
+      await checkedOnly.service.publication.preparePresentation(
+        "ab12cd34",
+        v2Story(storyFixture(), {
+          taskId: "ab12cd34",
+          head: repaired,
+          title,
+          why: ["Checked and prepared only without opening or publishing."],
+          validationRows: undefined,
+        }),
+      ),
+    ).toContain("Prepared presentation 1 ");
+    expect(await checkedOnly.service.merges.close("ab12cd34")).toEqual({ ok: true, text: "" });
+    expect(checkedOnlyHost.held(23).state).toBe("open");
+    expect(checkedOnlyHost.calls.filter((call) => call.startsWith("close "))).toEqual([]);
+  });
+
+  it("blocks a second live follow-up when another live task holds a prepared binding for the same request", async () => {
+    const branch = "fm/task-ab12cd34";
+    const title = "feat: share the story";
+    const destination = storyFixture().destination as HostedPresentationDestination;
+    const ownFork23 = reviewOf({
+      id: "mr-own-fork-23",
+      number: 23,
+      branch,
+      base: "main",
+      headRepo: "contributor/y",
+      headRepoId: 99,
+      title,
+    });
+    const host = new RequestsHost(repaired, destination);
+    Object.assign(host, { checksReadRecord: async () => false });
+    const checkout = { branch, head: repaired };
+    const at = setup({
+      forge: host,
+      checkedOut: async () => ({ ...checkout }),
+      bringBranchHome: vi.fn(async () => ""),
+    });
+    const { repo } = await at.repos.setup({ kind: "init", name: "bound-active-owner" });
+    at.repos.configure(repo.id, { origin: "https://github.com/x/y.git", delivery: "direct-pr" });
+    for (const id of ["ab12cd34", "ff7f9938", "ee7e8827", "dd7d7716"]) {
+      insertTask(at.tasks, {
+        id,
+        branch: `fm/task-${id}`,
+        repoId: repo.id,
+        repoDir: repo.path,
+        worktreeDir: repo.path,
+        deviceId: "sleeping-work-computer",
+      });
+    }
+    at.readHead.mockResolvedValue(repaired);
+
+    const oldStory = v2Story(storyFixture(), {
+      taskId: "ab12cd34",
+      head: original,
+      title,
+      validationRows: undefined,
+    });
+    const oldRegion = presentationMarkdown(oldStory, new Map(), "passed");
+    publishClosedLedger(at.tasks, "ab12cd34", branch, oldStory, 23, oldRegion);
+    host.hold({ number: 23, branch, base: "main", title, body: oldRegion, state: "open" });
+
+    // An unbound draft and a prepared binding for sibling #24 do not block #23.
+    const unboundDraft = v2Story(storyFixture(), {
+      taskId: "ff7f9938",
+      head: repaired,
+      title,
+      validationRows: undefined,
+    });
+    at.tasks.delivery.updateChangePresentation("ff7f9938", () => ({
+      branch,
+      revisions: [unboundDraft],
+      receipts: [],
+    }));
+    at.tasks.delivery.updateChangePresentation(
+      "ff7f9938",
+      () => ({
+        branch,
+        requestNumber: 24,
+        revisions: [{ ...unboundDraft, revision: 2 }],
+        receipts: [],
+      }),
+      branch,
+      { number: 24, exact: true },
+    );
+
+    seedDelivery(at.tasks, "ee7e8827", {
+      contribution: UPSTREAM_ROUTE,
+      mergeReviews: [ownFork23],
+      checkTarget: ownFork23,
+    });
+    expect(
+      await at.service.publication.preparePresentation(
+        "ee7e8827",
+        v2Story(storyFixture(), {
+          taskId: "ee7e8827",
+          head: repaired,
+          title,
+          why: ["First live follow-up claims #23 by prepared binding."],
+          validationRows: undefined,
+        }),
+      ),
+    ).toContain("Prepared presentation 1 ");
+
+    // A second live follow-up cannot prepare or publish a competing story for #23 while ee7e8827 is open.
+    seedDelivery(at.tasks, "dd7d7716", {
+      contribution: UPSTREAM_ROUTE,
+      mergeReviews: [ownFork23],
+      checkTarget: ownFork23,
+    });
+    const ownerKey = at.tasks.get("ee7e8827")?.key ?? "ee7e8827";
+    const blocked = await at.service.publication.preparePresentation(
+      "dd7d7716",
+      v2Story(storyFixture(), {
+        taskId: "dd7d7716",
+        head: repaired,
+        title,
+        why: ["Competing live follow-up must be blocked."],
+        validationRows: undefined,
+      }),
+    );
+    expect(blocked).toContain("already has an active saved story");
+    expect(blocked).toContain(ownerKey);
+
+    // Closing ee7e8827 without publishing releases #23 and does not make ee7e8827 a closed publisher.
+    at.tasks.close("ee7e8827", { status: "dropped", reason: "superseded", actor: "firstmate" });
+    expect(
+      await at.service.publication.preparePresentation(
+        "dd7d7716",
+        v2Story(storyFixture(), {
+          taskId: "dd7d7716",
+          head: repaired,
+          title,
+          why: ["Adopts closed ab12cd34 after ee7e8827 dropped without publishing."],
+          validationRows: undefined,
+        }),
+      ),
+    ).toContain("Prepared presentation 1 ");
+    expect(await at.service.publication.open("dd7d7716", { title, presentation: 1 })).toContain(
+      "A pull request for fm/task-ab12cd34 is already open",
+    );
+    expect(host.held(23).body).toContain(
+      "Adopts closed ab12cd34 after ee7e8827 dropped without publishing",
+    );
   });
 
   it("refuses replacement preparation before reconciling an uncertain opening selected by fork number", async () => {

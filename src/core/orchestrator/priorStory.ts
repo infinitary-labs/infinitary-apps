@@ -106,7 +106,7 @@ export function priorPublishedStory({
         continue;
 
       if (!closed) {
-        if (published || publication || reconciled) {
+        if (published || publication || reconciled || ledger.requestNumber === number) {
           active.push({
             owner: task.key ?? task.id,
             updatedAt: task.updatedAt,

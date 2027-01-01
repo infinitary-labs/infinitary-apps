@@ -201,7 +201,7 @@ Each requested run the app watches for the version on offer, such as a phone che
 The batch check gets no verdict row, and no Merge anyway stands beside a failed batch check, since no checks override passes a batch.
 Its states carry the same state dot and words as the task's own fact strip on its record and its crew summary (`../now/NowPanel.prompt.md`, Shared task facts), and its pull request link is every pull request link's: `--accent`, underlined only while the pointer rests on it (`TaskRecord.prompt.md`, "Pull request links").
 A batched change has no pull request of its own; its branch's name links its compare page where the project lives the same way (INF-4196).
-The strip draws in a frame of its own in the card's foot, so it stays in view however long the body is; its hairline shows only where it follows a body, on a past card.
+The strip draws in a frame of its own in the card's foot, so on the desktop it stays in view however long the body is; its hairline shows only where it follows a body, on a past card.
 What the merge does to the task is said with the buttons: "Merging closes this task", the usual end, is the merge button's words on rest and its accessible description, and "The task continues after this merge" stands in the open before the buttons, in `--text-sm` `--fg-2`, on a line above them when the row is too narrow.
 On a past card and the phone either line is the strip's last line.
 The merge card's merge says what a click does and follows its actual check hold (captain INF-1555 F12).
@@ -251,7 +251,7 @@ On the phone each file is the same row with `Open` in place of `Save`, folding t
 A past card draws the same rows from the card's latest version, on the desktop and the phone.
 
 **A refused press.**
-When the app refuses a button's press, its reason reads in `--danger` at `--text-sm` with `role="alert"` at the top of the strip of host chrome between the body and the action row (below), so it stays in view beside the buttons however far the body is scrolled.
+When the app refuses a button's press, its reason reads in `--danger` at `--text-sm` with `role="alert"` at the top of the strip of host chrome between the body and the action row (below), so it reads beside the buttons: on the desktop it stays in view however far the body is scrolled, and a phone's page scrolls to it.
 The card keeps its buttons; a card with no body (`bare`) reads it in place of the body.
 
 **A live attachment.**
@@ -353,7 +353,7 @@ Only the presentation shell height interpolates on replacement after initialized
 Height: a card is at most the stage's room for it, and only its reading space gives way to a short window.
 While the camera and microphone row shows, that space keeps 36 px, the row's words and buttons whole, and the field gives way for it.
 Before the body scrolls, the chrome takes its compact form: two or more files fold to one named row, and the count and Decline sit beside the field when the buttons would need two rows (#627).
-A card has one scroller: the title, the revised line, the You asked line and the unsafe-reader line open it, and the body's words follow, so reading on gives their room to the words while the head with close, the attachment, the action row and the reply row stay.
+A card has one scroller: the title, the revised line, the You asked line and the unsafe-reader line open it, and the body's words follow, so reading on gives their room to the words while, on the desktop, the head with close, the attachment, the action row and the reply row stay.
 On the desktop, once the whole title is out of sight, the head's line shows its words in the meta line's place, in the title's own face at `--text-sm`, cut with an ellipsis, and pressing them scrolls back to the whole title (rest: Back to the title); the meta line returns with the title.
 On a phone's screen (`phone`), in the apps and in a paired browser, that scroller holds the whole card: its top line, the words, the footer (checks, reply row, buttons) and the replies.
 The footer comes after the words while it and the top line take more than a quarter of the stage's room, and otherwise stays at the card's foot under a hairline (`../devices/PhoneView.prompt.md`, "A card in a phone's browser").
@@ -504,7 +504,7 @@ The author writes the link - `<a class="inf-mono" href="its page">PR #N</a>` - w
   A click or Enter opens the pull request in the browser, through the same safe opener as every link in a body.
 
 **The card's one field (INF-680, INF-924).**
-Every card whose author can read a reply - a crewmate's card about its task and the first mate's, merge cards, previews and notes included - carries the app's own field, pinned between the body (and any live attachment) and the action row, so it stays in view however long the body is.
+Every card whose author can read a reply - a crewmate's card about its task and the first mate's, merge cards, previews and notes included - carries the app's own field, between the body (and any live attachment) and the action row, so on the desktop it stays in view however long the body is.
 It is host chrome, never the author's: a `--line-1` hairline above it, `--space-3` above, 16 px at its sides like the action row; it is the reply pill (`CardThread.prompt.md`) reading `anything to add?`, with the clip beside it, no send arrow and nothing else on its row: Point at sits in the head ("Point at").
 The action row ends with **Chat** at its right edge, after the default: the design rule is that the default is the right-most closing choice, and Chat, which closes nothing, sits after the choices.
 In a card too short for the body and the field, the field gives way first: the middle keeps `--space-4` of room, so the body stays in sight, and the field's row shrinks and scrolls.

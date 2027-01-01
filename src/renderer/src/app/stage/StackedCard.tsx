@@ -384,8 +384,8 @@ export function StackedCard({
       onDrawn?.();
     }
   }, [bodyPending, showThread, noteBodyDrawn, onDrawn]);
-  // A settle card's fact strip stands above its buttons, in view however
-  // long the body is, and the body shows the rest (`factStripOf`); so
+  // A settle card's fact strip stands with its buttons in the card's foot,
+  // and the body shows the rest (`factStripOf`); so
   // does the strip on the note of a task that merges on its own. The stage's
   // draw key names the same body (`drawnBody`).
   const split = useMemo(() => factStripOf(card), [card]);
@@ -1403,9 +1403,9 @@ async function draftPickedFirstmateFolder(cardId: string): Promise<void> {
 }
 
 /**
- * Why the card's press was refused, in the strip above the action row: it
- * stays in view however far the body is scrolled, where the top of the body
- * may not be (#1135).
+ * Why the card's press was refused, in the strip above the action row,
+ * beside the buttons the person is at, where the top of the body may be out
+ * of view (#1135). A phone's page scrolls to it.
  */
 function ActionError({ text }: { text: string }) {
   return (

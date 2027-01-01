@@ -95,9 +95,9 @@ export type ResponseCardProps = {
    */
   attachment?: React.ReactNode;
   /**
-   * Host chrome pinned between the body (and its attachment) and the action
-   * row, under a hairline: the card's one field (INF-924), whose words go as
-   * a reply or with the choice clicked, in view however long the body is.
+   * Host chrome between the body (and its attachment) and the action row,
+   * under a hairline: the card's one field (INF-924), whose words go as a
+   * reply or with the choice clicked.
    */
   comment?: React.ReactNode;
   /**
@@ -107,9 +107,9 @@ export type ResponseCardProps = {
    */
   commentEnd?: React.ReactNode;
   /**
-   * Host chrome with the actions: a settle card's fact strip, in view
-   * however long the body is. It starts the buttons' row when all of it fits
-   * there, and otherwise takes the card's full width above them.
+   * Host chrome with the actions: a settle card's fact strip. It
+   * starts the buttons' row when all of it fits there, and otherwise takes
+   * the card's full width above them.
    */
   facts?: React.ReactNode;
   /**

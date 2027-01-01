@@ -953,7 +953,7 @@ export function cardPresentation(card: Pick<Card, "author" | "actions">): CardPr
  * one host line) or with a prose message in the thread.
  *
  * A reply never closes a card and never resolves a decision: the buttons
- * stay pinned, and a card still leaves the stage on a button, a settle, the
+ * stay on it, and a card still leaves the stage on a button, a settle, the
  * captain's close or the author's withdrawal - all
  * host code.
  */

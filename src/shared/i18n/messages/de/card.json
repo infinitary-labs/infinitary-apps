@@ -86,6 +86,8 @@
     "one": "Startet, sobald auch {keys} zusammengeführt wird",
     "other": "Startet, sobald auch {keys} zusammengeführt werden"
   },
+  "cardAllowsStripHeading": "Mit {label} stimmst du dem zu",
+  "cardAllowsStripNote": "Vor deinem Klick ist nichts erlaubt. Deine Zustimmung gilt für den Rest dieser Aufgabe, ihr Review, einen neuen Versuch mit einem stärkeren Modell und jede Aufgabe, die ihre Arbeit übernimmt. Bitte deinen ersten Offizier, sie zurückzunehmen.",
   "cardAnnotationKeys": "Enter merkt vor\u2003{sendKey} merkt vor und sendet\u2003Esc schließt, wenn leer",
   "cardAnswerDone": "Fertig",
   "cardAnswerDoneRest": "Fertig\u2003schließt {key} als beantwortet; die Antwort bleibt im Protokoll",

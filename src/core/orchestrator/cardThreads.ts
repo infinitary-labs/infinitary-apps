@@ -58,6 +58,7 @@ import {
 } from "./cardSignOff";
 import type { CardAuthorRef, CardServiceHost, CardStack } from "./cardStackTypes";
 import { type ServedChoiceNotes, servedChoiceNotes } from "./choiceNotes";
+import { ConsentCards, type ConsentStanding } from "./consentStanding";
 import { authorOnlyRefusal, taskOwnedRefusal } from "./contributionFields";
 import { FIRSTMATE_DOWN_CARD_IDS } from "./hostCards";
 import { waitingCardWords } from "./idleWakes";
@@ -185,11 +186,21 @@ type ReplyInput = {
 };
 
 export class CardThreads {
+  /** Where each consent card stands, for every read that serves one. */
+  readonly consents: ConsentCards;
+
   constructor(
     private readonly host: CardServiceHost,
     private readonly stack: CardStack,
     private readonly putOffs: Pick<PutOffs, "check" | "keep">,
-  ) {}
+  ) {
+    this.consents = new ConsentCards({
+      tasks: host.tasks,
+      cardStore: host.cardStore,
+      openCard: (cardId) => stack.cards.get(cardId),
+      mark: (card, words) => this.servedCardLine(card, words),
+    });
+  }
 
   /**
    * A card's thread as it stands (cards-as-threads phase 1), oldest first.
@@ -438,7 +449,7 @@ export class CardThreads {
   }
 
   /** Whether the card's task keeps a consent on it outside its actions (`cardConsents`). */
-  private consentOn(card: Card): boolean {
+  consentOn(card: Card): boolean {
     const record = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
     const { allowance, validationDecision } = cardConsents(record?.delivery, card.id);
     return allowance || validationDecision;
@@ -826,6 +837,14 @@ export class CardThreads {
     return this.readerCard(card) ? readerSavedAnswer(`card:${card.id}`, words) : words;
   }
 
+  /** A card's body, or its `words`, as an agent reads it: a consent card's says where it stands now. */
+  servedCardBody(
+    card: Pick<Card, "id" | "author" | "taskId" | "body">,
+    words: (body: string) => string = (body) => body,
+  ): string {
+    return this.servedCardWords(card, words(this.consents.body(card)));
+  }
+
   /**
    * A reader's card's title or label inside a line of a list, marked the
    * same on every read; the list ends with the reader-data reminder
@@ -965,6 +984,7 @@ export class CardThreads {
     // that read only "open": false raised the captain's answered question again.
     const past = open ? undefined : this.host.cardStore.past(id);
     const choiceNotes = this.choiceNotes(card);
+    const consent = this.consents.of(card);
     return {
       id: card.id,
       title: this.servedCardWords(card, card.title),
@@ -996,6 +1016,7 @@ export class CardThreads {
             },
           }
         : {}),
+      ...(consent ? { consent } : {}),
       ...(card.lifecycleId ? { lifecycle: card.lifecycleId } : {}),
       ...(card.offerId ? { revision: card.offerId } : {}),
       ...(question
@@ -1006,7 +1027,7 @@ export class CardThreads {
         label: this.servedCardWords(card, action.label),
         ...(action.effect ? { effect: action.effect.kind } : {}),
       })),
-      body: this.servedCardWords(card, card.body),
+      body: this.servedCardBody(card),
       thread: this.host.cardStore.messages(id).map((message) => ({
         id: message.id,
         who: message.who,
@@ -1743,6 +1764,8 @@ export type CardRead = {
   };
   /** Where the card stands for the captain, open or ended (`cardPlaceWords`). */
   place?: string;
+  /** Whether the yes a consent card asks for stands, and who said so (`ConsentCards`). */
+  consent?: ConsentStanding;
   lifecycle?: string;
   revision?: string;
   waitingOn?: { messageId: number; text: string };

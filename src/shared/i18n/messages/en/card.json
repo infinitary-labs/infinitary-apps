@@ -86,6 +86,8 @@
     "one": "Starts once {keys} merges too",
     "other": "Starts once {keys} merge too"
   },
+  "cardAllowsStripHeading": "Choosing {label} gives your yes to this",
+  "cardAllowsStripNote": "Nothing is allowed before your click. Your yes holds for the rest of this task, its review, a retry on a stronger model and any task that takes over its work. Ask your first mate to take it back.",
   "cardAnnotationKeys": "Enter queues\u2003{sendKey} queues and sends\u2003Esc closes when empty",
   "cardAnswerDone": "Done",
   "cardAnswerDoneRest": "Done\u2003closes {key} as answered; the answer stays on its record",

@@ -1255,6 +1255,7 @@ export class CrewToolHooks {
       ahead: this.core.options.taskAhead,
       pendingResponses: (taskId) => this.core.options.inbox.pendingResponses(taskId),
       cardWords: (taskId) => servedNewestWords(this.core.cards, taskId),
+      consents: (taskId) => this.core.cards.threads.consents.forTask(taskId),
       projectFolder: (repoId) => this.core.options.repos.get(repoId)?.path,
       tags: this.core.inPlaceWork.tagWaits.reader,
       sessionFolderOf: (record) => ({

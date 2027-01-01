@@ -87,6 +87,8 @@
     "many": "Démarre dès que {keys} seront aussi fusionnées",
     "other": "Démarre dès que {keys} seront aussi fusionnées"
   },
+  "cardAllowsStripHeading": "Choisir {label} donne votre accord pour ceci",
+  "cardAllowsStripNote": "Rien n’est autorisé avant votre clic. Votre accord vaut pour le reste de cette tâche, sa revue, un nouvel essai sur un modèle plus puissant et toute tâche qui reprend son travail. Demandez à votre second de le retirer.",
   "cardAnnotationKeys": "Enter met en file\u2003{sendKey} met en file et envoie\u2003Esc ferme si vide",
   "cardAnswerDone": "Terminé",
   "cardAnswerDoneRest": "Terminé\u2003clôt {key} comme traitée ; la réponse reste dans sa fiche",

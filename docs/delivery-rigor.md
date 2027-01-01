@@ -1668,7 +1668,7 @@ each `{question, values}`,
 and the host refuses a mark without it (`allowsRefusal`).
 It also refuses a `when` naming a question or value the body does not offer, a value two options share, or an option that arrives picked.
 When the click itself is the yes whatever is picked, the crewmate names every option of one required question, or asks on a card of its own with no question.
-The host draws a strip under the card's body saying what the click is kept as and, on one line, the answers it waits on as alternatives,
+The host draws a strip under the card's body saying what the click would allow, that nothing is allowed before it and, on one line, the answers it waits on as alternatives,
 and keeps the offer on the task beside the card's offer (`delivery.allowanceOffers`);
 a revision without a mark offers none.
 Only the captain's own click on that action,
@@ -1724,6 +1724,42 @@ Two cards that carry a yes are still the answer:
 one its crewmate marked `answering`,
 and the plan card whose parts or steps the task's offer names (`planCardOf`; an empty list names nothing),
 so approving a plan whose Build button also carries a yes closes the plan as before.
+
+### Where a consent card stands
+
+A by-key `tasks` read, its `card` and `card_words` fields and a card read (`tasks card`) say where a card that asks a yes stands now and who answered it,
+from one owner (`ConsentCards` and `consentStanding`,
+`src/core/orchestrator/consentStanding.ts`;
+outside #2906).
+It is worked out at each of these reads from typed facts:
+the yes the card offers (`delivery.allowanceOffers`),
+the yes the app keeps (`delivery.captainAllowances`),
+the row a yes taken back leaves,
+and how the card ended;
+never from the card's words or the pressed button alone,
+so there a card saved before the owner existed reads the same as one shown today.
+
+| State | When | Who answered |
+| --- | --- | --- |
+| `waiting` | The card is open or set aside | nobody yet |
+| `yes` | The captain chose the yes on this version and the app keeps it | captain |
+| `declined` | They chose another action, or the yes's button with no answer the `when` names | captain |
+| `not-kept` | They chose the yes and the app keeps none from that click | captain |
+| `put-off` | They chose an action with `until`, or put it off in words | captain |
+| `withdrawn` | It closed with no choice of the captain's: its author withdrew it, its own script pressed a button, or the app closed it | crewmate or app, else whom the record names |
+| `taken-back` | They gave the yes and took it back since | captain |
+
+The by-key read lists each in `consents`, the card read carries its own in `consent`,
+and the same words stand in `card`, `card_words` and the card read's body where the strip the captain sees is drawn (`bodyWithStanding`);
+a stopped call's strip, which shows the exact call, stays beside them.
+The words name the state, what the card asked for, and any earlier yes on the same card, which stands for what it covered then.
+The answer to the emit that put the card up says it waits,
+and a conversation that replaces the task's earlier one reads the same line for each card still waiting (`restartStanding.ts`), unless the task is a review.
+Any other read that quotes a card gives its words as they were saved,
+such as the task read's `timeline` field, the words a text search matched and the first mate's digest of its open cards (`openCardDigest`).
+A card saved before the owner existed can still say there that its yes "is kept", so only the reads named above say whether it was given.
+The captain's own card keeps the strip, since it says what their click would do.
+A crewmate that closes its own unanswered consent card wakes the first mate as that turn ends, whatever still runs (`docs/report-sort.md`, "A consent card closed unanswered").
 
 ### Who reads a kept yes
 

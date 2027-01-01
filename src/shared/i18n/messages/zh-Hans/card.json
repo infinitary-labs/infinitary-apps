@@ -85,6 +85,8 @@
     "plural": "count",
     "other": "等 {keys} 也合并后开始"
   },
+  "cardAllowsStripHeading": "选择“{label}”即表示你许可以下内容",
+  "cardAllowsStripNote": "点击之前不会许可任何内容。你的许可对此任务的剩余部分、它的审查、在更强的模型上重试，以及接续其工作的任何任务都有效。要收回，请告诉你的大副。",
   "cardAnnotationKeys": "Enter 加入队列\u2003{sendKey} 加入队列并发送\u2003为空时按 Esc 关闭",
   "cardAnswerDone": "完成",
   "cardAnswerDoneRest": "完成\u2003将 {key} 关闭为已回答；回答会保留在它的记录中",

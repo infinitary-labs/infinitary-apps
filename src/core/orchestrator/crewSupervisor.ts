@@ -1332,12 +1332,15 @@ export class CrewSupervisor {
     const author = actor.kind === "crewmate" ? actor.taskId : undefined;
     const id = cardId.trim();
     const card = author ? this.cards.get(id) : undefined;
+    // Read before the close, which expires a check's own request on it.
+    const consent = card !== undefined && this.cards.threads.consentOn(card);
     const close = (within: () => void) => this.cards.close(cardId, actor, reason, within);
     const result = this.integrationAsks.closeUnchosen(author, id, "crewmate", close);
     if (author && card && card.actions.length > 0)
       this.tasks.get(author)?.withdrawnThisTurn.push({
         id: card.id,
         title: this.cards.threads.servedCardLine(card, card.title),
+        ...(consent ? { consent } : {}),
       });
     // Withdrawal can leave a message without its answering offer. Re-read
     // coverage through the existing sweep, never a captain acknowledgement.

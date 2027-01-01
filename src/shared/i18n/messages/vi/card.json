@@ -85,6 +85,8 @@
     "plural": "count",
     "other": "Bắt đầu sau khi {keys} cũng được gộp"
   },
+  "cardAllowsStripHeading": "Chọn {label} là bạn đồng ý với điều này",
+  "cardAllowsStripNote": "Không có gì được phép trước khi bạn nhấp. Sự đồng ý của bạn áp dụng cho phần còn lại của tác vụ này, lượt rà soát, lần thử lại trên mô hình mạnh hơn và mọi tác vụ tiếp nối công việc đó. Hãy bảo thuyền phó nếu bạn muốn rút lại.",
   "cardAnnotationKeys": "Enter để xếp hàng\u2003{sendKey} để xếp hàng và gửi\u2003Esc để đóng khi trống",
   "cardAnswerDone": "Xong",
   "cardAnswerDoneRest": "Xong\u2003đóng {key} với trạng thái đã trả lời; câu trả lời được giữ lại trong hồ sơ tác vụ",

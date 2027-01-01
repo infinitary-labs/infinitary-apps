@@ -88,6 +88,8 @@
     "many": "Ruszy, gdy scalone zostaną też zadania {keys}",
     "other": "Ruszy, gdy scalone zostaną też zadania {keys}"
   },
+  "cardAllowsStripHeading": "Wybór „{label}” daje twoją zgodę na to",
+  "cardAllowsStripNote": "Przed twoim kliknięciem nic nie jest dozwolone. Zgoda obowiązuje do końca tego zadania, podczas jego recenzji, ponownej próby na mocniejszym modelu i w każdym zadaniu, które przejmie jego pracę. Aby ją cofnąć, poproś pierwszego oficera.",
   "cardAnnotationKeys": "Enter dodaje do kolejki\u2003{sendKey} dodaje do kolejki i wysyła\u2003Esc zamyka, gdy pole jest puste",
   "cardAnswerDone": "Gotowe",
   "cardAnswerDoneRest": "Gotowe\u2003zamyka zadanie {key} jako zakończone odpowiedzią; odpowiedź zostaje w jego dzienniku",

@@ -85,6 +85,8 @@
     "plural": "count",
     "other": "{keys}도 병합되면 시작해요"
   },
+  "cardAllowsStripHeading": "{label}을(를) 선택하면 다음을 허용해요",
+  "cardAllowsStripNote": "클릭하기 전에는 아무것도 허용되지 않아요. 허용은 이 작업의 나머지, 그 검토, 더 강력한 모델로 하는 재시도, 이 일을 이어받는 작업에 적용돼요. 되돌리려면 일등항해사에게 말하세요.",
   "cardAnnotationKeys": "Enter 대기열에 추가\u2003{sendKey} 추가하고 보내기\u2003비어 있으면 Esc로 닫기",
   "cardAnswerDone": "완료",
   "cardAnswerDoneRest": "완료\u2003{key}을(를) 답변됨으로 닫아요. 답변은 기록에 남아요",

@@ -88,6 +88,8 @@
     "many": "Spustí se, až se sloučí i {keys}",
     "other": "Spustí se, až se sloučí i {keys}"
   },
+  "cardAllowsStripHeading": "Volbou „{label}“ dáváte souhlas s tímto",
+  "cardAllowsStripNote": "Před vaším kliknutím není povoleno nic. Váš souhlas platí po zbytek tohoto úkolu, pro jeho posouzení, opakování na silnějším modelu a každý úkol, který převezme jeho práci. Chcete-li ho vzít zpět, požádejte o to svého prvního důstojníka.",
   "cardAnnotationKeys": "Enter zařadí\u2003{sendKey} zařadí a odešle\u2003Esc zavře prázdné pole",
   "cardAnswerDone": "Hotovo",
   "cardAnswerDoneRest": "Hotovo\u2003uzavře úkol {key} jako zodpovězený; odpověď zůstane v jeho záznamu",

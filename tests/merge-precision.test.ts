@@ -75,7 +75,7 @@ it("accepts only unanimous merge authority strictly above the floor in all three
       row.input.directions.length > 1 &&
       Object.values(readings).every((v) => v === "none"),
   );
-  if (!example) throw Error("No eligible public case with multiple authorities");
+  if (!example) throw new Error("No eligible public case with multiple authorities");
   const keys = Object.keys(render(example).criteria).filter((k) => k.startsWith("merge:"));
   expect(keys.length).toBeGreaterThanOrEqual(2);
   const floor = 0.75;

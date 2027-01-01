@@ -34,9 +34,9 @@ const sequences = (length: number): Answer[][] =>
     ? [[]]
     : sequences(length - 1).flatMap((each) => ANSWERS.map((answer) => [...each, answer]));
 
-type Script = { answers: Answer[]; then: "yes" | "silent" };
+type Script = { answers: Answer[]; fallback: "yes" | "silent" };
 
-async function run({ answers, then }: Script, old: ReturnType<typeof oldHome>) {
+async function run({ answers, fallback }: Script, old: ReturnType<typeof oldHome>) {
   const script = [...answers];
   let silences = 0;
   let asked = false;
@@ -45,7 +45,7 @@ async function run({ answers, then }: Script, old: ReturnType<typeof oldHome>) {
   let unheard = 0;
   const heard: Answer[] = [];
   const next = (): Answer => {
-    const answer = script.shift() ?? then;
+    const answer = script.shift() ?? fallback;
     heard.push(answer);
     if (answer === "silent") {
       silences++;
@@ -113,9 +113,9 @@ it("never tells a silence as a refusal, asks again after each, and gives up only
   let tried = 0;
   for (const length of [0, 1, 2, 3, 4])
     for (const answers of sequences(length))
-      for (const then of ["yes", "silent"] as const) {
-        const { heard, unheard, ended, progress } = await run({ answers, then }, old);
-        const label = `${answers.join(", ") || "nothing"}, then ${then}: heard ${heard.join(", ")}, ended "${ended}"`;
+      for (const fallback of ["yes", "silent"] as const) {
+        const { heard, unheard, ended, progress } = await run({ answers, fallback }, old);
+        const label = `${answers.join(", ") || "nothing"}, then ${fallback}: heard ${heard.join(", ")}, ended "${ended}"`;
         const last = heard.at(-1);
         if (last === "refuses") expect(ended, label).toMatch(/refused/);
         else if (last === "silent") {

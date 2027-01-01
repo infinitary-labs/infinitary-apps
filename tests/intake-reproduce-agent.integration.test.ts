@@ -54,7 +54,8 @@ describe("a finished run", () => {
       { mode: 0o755 },
     );
     const at = (name: string) => join(dir, name);
-    // biome-ignore format: one flag beside its value
+    // One flag beside its value.
+    // oxfmt-ignore
     const args = ["--task", at("task.json"), "--app", at("app"), "--folder", at("repro"), "--home", at("home"), "--temp", at("temp"), "--out", at("out"), "--claude", claude, "--planted", "unchecked"];
     execFileSync(process.execPath, ["scripts/intake/reproduce/agent.mjs", ...args]);
     const read = (name: string) => JSON.parse(readFileSync(join(dir, "out", name), "utf8"));
@@ -71,7 +72,8 @@ describe("a finished run", () => {
       const reason = "a file or folder in it cannot be read (EACCES)";
       expect(result).toMatchObject({ ended: "answered", notKept: reason });
       const out = join(dir, "rerun.json");
-      // biome-ignore format: one flag beside its value
+      // One flag beside its value.
+      // oxfmt-ignore
       execFileSync(process.execPath, ["scripts/intake/reproduce/rerun.mjs", "--result", join(dir, "out", "result.json"), "--folder", join(dir, "out", "repro"), "--app", dir, "--out", out]);
       expect(JSON.parse(readFileSync(out, "utf8"))).toMatchObject({ ran: false, problem: reason });
     },

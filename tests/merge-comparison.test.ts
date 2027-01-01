@@ -161,7 +161,7 @@ it("counts a paired merge only under the same authority without abstention", () 
       row.expected.startsWith("merge:") &&
       Object.values(readings).every((reading) => reading === "none"),
   );
-  if (!example) throw Error("Missing multi-direction control");
+  if (!example) throw new Error("Missing multi-direction control");
   const votes = example.row.input.directions.map((d) =>
     result(example, `merge:d:${d.id}`, "answered", 0),
   );

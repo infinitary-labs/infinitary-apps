@@ -54,7 +54,7 @@ import { findLostSaves, nameSavedWorkAgain } from "./workspace/savedWorkRefs";
  *
  * One function starts everything the product does, and hands back the two
  * seams a client needs: `dispatch` for requests and `events` for pushes.
- * `src/core/` imports no Electron - the fence in biome.json is what keeps
+ * `src/core/` imports no Electron - the Oxc import fence is what keeps
  * that true - so this whole tree runs, and is testable, in plain Node. The
  * Electron app is simply its first client (src/main/app.ts).
  */

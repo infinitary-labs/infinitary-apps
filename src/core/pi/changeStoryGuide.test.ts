@@ -88,7 +88,7 @@ it.each(["standard", "reviewed"] as const)(
       const takes = (count: number) =>
         changePresentationDraftSchema.safeParse({
           ...story,
-          [field]: Array(count).fill(story[field][0]),
+          [field]: new Array(count).fill(story[field][0]),
         }).success;
       const taken = Array.from({ length: 30 }, (_, count) => count).filter(takes);
       expect([taken[0], taken.at(-1)], field).toEqual([Number(least), Number(most)]);

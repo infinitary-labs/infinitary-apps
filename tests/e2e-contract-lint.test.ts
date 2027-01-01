@@ -377,8 +377,14 @@ describe("the e2e assertion contract's lint", () => {
         'import { watchFolder } from "./folderWatch";',
       ].join("\n"),
     );
-    const processImports =
-      'import type { ChildProcess } from "node:child_process";\nimport { spawn } from "node:child_process";\n';
+    const processImports = [
+      'import type { ChildProcess } from "node:child_process";',
+      'import { spawn } from "node:child_process";',
+      'import { batchBase } from "../../scripts/affected-phone";',
+      'import { recordedBatchVersions as read } from "../../scripts/affected-phone.ts";',
+      'import { recordedDeletedPractice } from "../../scripts/affected-phone";',
+      'import type { recordedDeletedPractice as Reader } from "../../scripts/affected-phone";',
+    ].join("\n");
     writeFileSync(join(root, unit), processImports);
     writeFileSync(join(root, integration), processImports);
     const reports = lint(root, [core, unit, integration], "project/");
@@ -388,6 +394,8 @@ describe("the e2e assertion contract's lint", () => {
     expect(findings).toEqual(
       [
         `${unit}:2:error`,
+        `${unit}:4:error`,
+        `${unit}:5:error`,
         `${core}:1:error`,
         `${core}:2:error`,
         `${core}:3:error`,

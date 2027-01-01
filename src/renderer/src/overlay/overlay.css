@@ -90,7 +90,7 @@ html[data-card-overlay] [data-card-pager-lane]:not([data-card-pager]) > div:has(
   background: transparent;
 }
 html[data-card-overlay] [data-card-pager] [data-card-undo]:not(:focus-visible) {
-  /* biome-ignore lint/complexity/noImportantStyles: the pill's hairline is inline (UndoPill) */
+  /* The pill's hairline is inline (UndoPill). */
   border-color: transparent !important;
 }
 html[data-card-overlay] [data-card-pager-lane] [data-unread-dot] {

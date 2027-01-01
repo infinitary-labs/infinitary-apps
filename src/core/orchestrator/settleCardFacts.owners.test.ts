@@ -513,7 +513,7 @@ describe("the filed work's rows on a merge card", () => {
         `${key("backlog-2")}Task &lt;backlog-2&gt;backlog`,
       ],
     ]);
-    expect(rows.map(([row]) => row.includes("<svg"))).toEqual([true, ...Array(6).fill(false)]);
+    expect(rows.map(([row]) => row.includes("<svg"))).toEqual([true, ...new Array(6).fill(false)]);
   });
 
   it("draws no rows for a task with nothing open filed under it", () => {

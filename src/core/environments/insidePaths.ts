@@ -11,7 +11,7 @@ import { hostPlatform } from "../platform";
  * `10:30.png`, `nul` or `notes.`. Each such letter stands here as the one
  * 0xF000 above it, as WSL and Cygwin write them on a Windows drive.
  */
-// biome-ignore lint/suspicious/noControlCharactersInRegex: Windows refuses them in a name, and Linux does not.
+// oxlint-disable-next-line no-control-regex -- Windows refuses them in a name, and Linux does not.
 const REFUSED = /[\u0001-\u001f"*:<>?|\\]|[. ]$/g;
 const DEVICE = /^(?:con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|conout\$)(?=\.| |:|$)/i;
 const SHIFTED = /[\uf001-\uf07f]/g;

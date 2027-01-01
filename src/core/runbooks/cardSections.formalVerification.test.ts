@@ -582,7 +582,7 @@ Ran the meter's unit tests three times\\.`);
       );
       return [counts[0], counts.at(-1)];
     };
-    const list = (field: string) => taken((count) => ({ [field]: Array(count).fill("x") }));
+    const list = (field: string) => taken((count) => ({ [field]: new Array(count).fill("x") }));
     const [bound] = stated(/bounded or spec with bound \(at most (\d+) characters\)/);
     for (const method of ["bounded", "spec"])
       expect(

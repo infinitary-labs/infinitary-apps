@@ -64,9 +64,9 @@ function computer() {
 
   const place = (text: string) =>
     text
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: electron-builder's own placeholder, matched literally.
+      // oxlint-disable-next-line no-template-curly-in-string -- electron-builder's own placeholder, matched literally.
       .replaceAll("${executable}", "infinitary")
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: electron-builder's own placeholder, matched literally.
+      // oxlint-disable-next-line no-template-curly-in-string -- electron-builder's own placeholder, matched literally.
       .replaceAll("${sanitizedProductName}", "infinitary")
       .replace(/(?<=[\s'"=])\/(?=(?:etc|opt|usr)\/)/g, `${root}/`);
   const packaged = (name: string) =>

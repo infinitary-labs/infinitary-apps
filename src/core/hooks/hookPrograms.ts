@@ -399,10 +399,10 @@ function interpreterReader(name: string, label: string): ArgumentReader {
 /** Reads a program with whatever reader its own arguments then have. */
 function chained(first: (text: string, word: string) => Reading | ArgumentReader): {
   reader: ArgumentReader;
-  then: (reader: ArgumentReader) => void;
+  continueWith: (reader: ArgumentReader) => void;
 } {
   let inner: ArgumentReader | undefined;
-  const then = (reader: ArgumentReader) => {
+  const continueWith = (reader: ArgumentReader) => {
     inner = reader;
   };
   const reader: ArgumentReader = {
@@ -416,7 +416,7 @@ function chained(first: (text: string, word: string) => Reading | ArgumentReader
     waits: () => inner?.waits() ?? false,
     starts: () => inner?.starts() ?? true,
   };
-  return { reader, then };
+  return { reader, continueWith };
 }
 
 /** What cmd.exe makes of the code after `/c`: it takes off the first and last quote of a line that starts with one. */
@@ -502,12 +502,12 @@ function lineReader(
 
 /** cmd.exe's arguments: everything after `/c`, `/k` or `/r` is its line, in the same word too. */
 function cmdReader(label: string): ArgumentReader {
-  const { reader, then } = chained((text, word) => {
+  const { reader, continueWith } = chained((text, word) => {
     const line = /^(?:\/[a-z](?::\w+)?)*?\/[ckr](.*)$/is.exec(text)?.[1];
     if (line === undefined) return {};
     // Without the lead, a quote that starts the line goes, and the last one with it (`cmdLine`).
     const own = lineReader("windows", label, { lead: "@ " });
-    then(own);
+    continueWith(own);
     return line ? { text: line, ...own.read(line, word.slice(text.length - line.length)) } : {};
   });
   return { ...reader, starts: () => false };
@@ -538,7 +538,7 @@ const POWERSHELL_VALUE: readonly (readonly string[])[] = [
 function powershellReader(name: string, label: string): ArgumentReader {
   let next: "script" | "code" = name === "pwsh" ? "script" : "code";
   let value = false;
-  const { reader, then } = chained((text) => {
+  const { reader, continueWith } = chained((text) => {
     if (value) {
       value = false;
       return {};
@@ -548,7 +548,7 @@ function powershellReader(name: string, label: string): ArgumentReader {
     const option = /^(?:[-\u2013-\u2015]{1,2}|\/[-\u2013-\u2015]?)([a-z]+)$/i.exec(text)?.[1];
     if (option === undefined) {
       if (next === "code" && text !== "-") return lineReader("windows", label, { reread: true });
-      then(NOTHING);
+      continueWith(NOTHING);
       return text === "-" ? {} : { role: "script" };
     }
     const given = option.toLowerCase();
@@ -557,7 +557,7 @@ function powershellReader(name: string, label: string): ArgumentReader {
     if (is("file", "f")) next = "script";
     else if (is("command", "c") || is("commandwithargs", "cwa")) next = "code";
     else if (is("encodedcommand", "e", "ec")) {
-      then(NOTHING);
+      continueWith(NOTHING);
       return { mayRun: label };
     } else value = POWERSHELL_VALUE.some(([full = "", ...short]) => is(full, ...short));
     return {};
@@ -595,7 +595,7 @@ function launcherReader(name: string, label: string): ArgumentReader {
     for (const each of text.trim().split(/\s+/)) reader.read(each);
     return { role: "shell", text, by: label };
   };
-  const { reader, then } = chained((text, word) => {
+  const { reader, continueWith } = chained((text, word) => {
     if (value) {
       const was = value;
       value = "";
@@ -611,7 +611,7 @@ function launcherReader(name: string, label: string): ArgumentReader {
     }
     if (text.startsWith("-") || (name === "start" && /^\/[a-z]/i.test(text))) {
       if (uv && text === "-") {
-        then(NOTHING);
+        continueWith(NOTHING);
         return {};
       }
       if (uv && (text === "--module" || /^-[nqsUv]*m$/.test(text))) uv = "module";
@@ -632,16 +632,16 @@ function launcherReader(name: string, label: string): ArgumentReader {
     // `env` takes any name before `=`, and `$(cat .env)` and `$VARS` hold settings for it.
     if (SHELL_WORD.test(text) || (name === "env" && /^\$|=/.test(text))) return {};
     if (uv === "module") {
-      then(NOTHING);
+      continueWith(NOTHING);
       return moduleReading(text, uvRun);
     }
     if (uv === "script" || (uv && /\.pyw?$/i.test(text))) {
-      then(NOTHING);
+      continueWith(NOTHING);
       return { role: "script" };
     }
     if (name !== "start") {
       const own = argumentReader(text);
-      then(sign ? signReader(own, sign, label) : own);
+      continueWith(sign ? signReader(own, sign, label) : own);
       if (sign && text.startsWith(sign)) return { mayRun: label };
       if (name === "xargs")
         return {
@@ -658,7 +658,7 @@ function launcherReader(name: string, label: string): ArgumentReader {
       return {};
     }
     const own = argumentReader(text);
-    then({ ...own, read: (...each) => ({ ...own.read(...each), reread: true }) });
+    continueWith({ ...own, read: (...each) => ({ ...own.read(...each), reread: true }) });
     // Windows looks for it in the folder it runs in first, so a script's name is a file there.
     return { role: SCRIPT_NAME.test(text) ? "script" : "program", reread: true };
   });

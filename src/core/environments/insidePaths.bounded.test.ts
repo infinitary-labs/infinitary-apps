@@ -27,7 +27,7 @@ const PIECES = [
   ...[":", "*", "?", '"', "<", ">", "|", "\\", "\n", "\u0001"],
   ...["con", "NUL", "com1", "lpt¹", ".git", ".txt"],
 ];
-// biome-ignore lint/suspicious/noControlCharactersInRegex: Windows refuses control characters in a name.
+// oxlint-disable-next-line no-control-regex -- Windows refuses control characters in a name.
 const REFUSED = /[\u0001-\u001f"*:<>?|/\\]|[. ]$/;
 const DEVICE = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(\.| |$)/i;
 

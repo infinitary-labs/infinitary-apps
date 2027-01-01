@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
+import { createRequire } from "node:module";
 import { posix } from "node:path";
-import koffi from "koffi";
 import { hostEnv } from "../../core/hostEnv";
 import { hostPlatform } from "../../core/platform";
 import type { FrontReading } from "../overlayKeys";
@@ -122,7 +122,12 @@ type AppKit = {
 /** One binding per process: koffi declares each signature once. */
 let binding: AppKit | undefined;
 
+/**
+ * koffi is required here rather than imported, so the task browser, which
+ * every system loads, loads no native code for a reading only a Mac makes.
+ */
 function bindAppKit(): AppKit {
+  const koffi = createRequire(import.meta.url)("koffi") as typeof import("koffi");
   const objc = koffi.load("/usr/lib/libobjc.A.dylib");
   koffi.load("/System/Library/Frameworks/AppKit.framework/AppKit");
   const getClass = objc.func("objc_getClass", "void *", ["str"]);

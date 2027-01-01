@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Build-time self-source bundle: the git-tracked tree at HEAD, without
-// test data, draft data terms, the App Store listing or the pictures of the
-// README, past release notes and the docs site, plus self-map.json, the
-// behavior→source index. Packaged via extraResources as
-// Contents/Resources/self-source/ and Contents/Resources/self-map.json.
-// Nothing executes from this tree.
+// test data, draft data terms, the App Store listing, the pictures of the
+// README, past release notes and the docs site, or the published contract
+// generated from this tree, plus self-map.json, the behavior→source index.
+// Packaged via extraResources as Contents/Resources/self-source/ and
+// Contents/Resources/self-map.json. Nothing executes from this tree.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -28,6 +28,8 @@ const excludedFromSelfSource = [
   ),
   // The docs site's public folder also holds the policy samples and schemas, which stay.
   ...["jpg", "png", "webp"].map((type) => `:(top,exclude,glob)docs-site/public/**/*.${type}`),
+  // scripts/generate-contract.ts writes it from source the tree keeps.
+  ":(top,exclude,literal)docs/contract.json",
 ];
 
 // The agents' tool sets come from the tool spec (primitives P7), the same

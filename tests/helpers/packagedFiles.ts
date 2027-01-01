@@ -5,8 +5,8 @@ import { join } from "node:path";
 const root = join(__dirname, "..", "..");
 const require = createRequire(import.meta.url);
 
-type Stat = { isDirectory(): boolean };
-type Matcher = { patterns: string[] };
+type Stat = { isDirectory(): boolean; moduleFullFilePath?: string };
+type Matcher = { patterns: string[]; createFilter(): (file: string, stat: Stat) => boolean };
 type BuilderConfig = Record<string, unknown> & {
   directories: { output: string; buildResources: string };
 };
@@ -35,6 +35,16 @@ function appBuilderLib() {
   }
   return {
     getConfig: config.getConfig,
+    expandMacro: (
+      require(join(lib, "out/util/macroExpander.js")) as {
+        expandMacro(
+          pattern: string,
+          arch: string,
+          appInfo: { productName: string },
+          extra: Record<string, string>,
+        ): string;
+      }
+    ).expandMacro,
     // The walker that copies each main matcher's files: it widens an
     // ignore-only matcher to everything, which createFilter alone does not.
     AppFileWalker: (
@@ -55,6 +65,13 @@ function appBuilderLib() {
         outDir: string,
         isElectronCompile: boolean,
       ): Matcher[];
+      getNodeModuleFileMatcher(
+        appDir: string,
+        destination: string,
+        macroExpander: (pattern: string) => string,
+        platformOptions: Record<string, unknown>,
+        packager: unknown,
+      ): Matcher;
     }),
   };
 }
@@ -99,5 +116,43 @@ export async function packagedFiles(
       stat = { isDirectory: () => false };
     }
     return filters.some((filter) => filter(absolute, stat));
+  };
+}
+
+/**
+ * Whether electron-builder copies a node_modules path (`node_modules/<package>/...`)
+ * into app.asar for `platform` on `arch` under `configFile`, by the `files` rules:
+ * the matcher its module copier builds from the shared and the system's `!`
+ * patterns. The copier asks it about each folder below a package before
+ * opening it, so a file under a left-out folder is left out too. The copier's
+ * own extension list (such as `.d.ts`) is not asked.
+ */
+export async function packagedModuleFiles(
+  configFile: string,
+  platform: string,
+  arch: string,
+): Promise<(path: string) => boolean> {
+  const { getConfig, getNodeModuleFileMatcher, expandMacro } = appBuilderLib();
+  const config = await getConfig(root, join(root, configFile), null);
+  const platformOptions = (config[platform] ?? {}) as Record<string, unknown>;
+  // The packager's own expansion of `${arch}`, `${os}` and `${/*}`.
+  const expand = (pattern: string) =>
+    expandMacro(pattern, arch, { productName: "Infinitary" }, { os: platform, "/*": "{,/**/*}" });
+  const filter = getNodeModuleFileMatcher(root, "/app", expand, platformOptions, {
+    config,
+    debugLogger: { isEnabled: false },
+  }).createFilter();
+  return (path) => {
+    const parts = path.split("/");
+    // The package's own folder is where the copier starts, not something it asks about.
+    const packageDepth = parts[1]?.startsWith("@") ? 3 : 2;
+    return parts.slice(packageDepth).every((_, index) => {
+      const depth = packageDepth + index + 1;
+      const moduleFullFilePath = parts.slice(0, depth).join("/");
+      return filter(join(root, moduleFullFilePath), {
+        isDirectory: () => depth < parts.length,
+        moduleFullFilePath,
+      });
+    });
   };
 }

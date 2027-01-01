@@ -1,5 +1,5 @@
 import { appTool } from "../axi/appToolWords";
-import { approvalOwner, type MergeIssuer } from "./mergeIssuerWords";
+import { approvalOwner, type MergeIssuer, NEW_MERGE_OFFER } from "./mergeIssuerWords";
 
 /** The words a sent-back change's crewmate reads that a spec or another owner names. */
 export const BATCH_SENT_BACK_WORDS = {
@@ -26,3 +26,21 @@ export const BATCH_SENT_BACK_WORDS = {
     return `This change is a pull request on a branch of the captain's or a teammate's in this project: never rebase or force-push it. Read the failed checks and name what in its code fails, then ask on a card who fixes it, you on that branch or its owner, saying what fails and what the fix would be. Push a fix to that branch only on the captain's choice, as an ordinary commit. Its next version needs a new review with ${appTool("check_change")} pull and a new merge card.`;
   },
 } as const;
+
+/**
+ * What a review's crewmate hears when the kept merge of a pull request on a branch of the
+ * project stops on a clash or a newer push (`kept-merge-stopped`): that branch is its owner's.
+ */
+export function projectBranchStopped(facts: {
+  exactOffer?: true;
+  issuer?: MergeIssuer;
+  head: string;
+  text: string;
+}): string {
+  const declare =
+    facts.exactOffer || facts.issuer === "direction"
+      ? `push. ${NEW_MERGE_OFFER}`
+      : `push and declare that update with ${appTool("check_change")} conflictRepair from ${facts.head}, impact none, which keeps ${approvalOwner(facts.issuer)} approval.`;
+  // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
+  return `[fm-op] ${approvalOwner(facts.issuer, true)} kept merge of the pull request you review stopped at ${facts.head}. Its branch is the captain's or a teammate's in this project: never rebase or force-push it. Where it conflicts with, or is behind, the branch work goes into, merge that branch into it with an ordinary merge commit that only brings it up to date, ${declare} Where its owner pushed past the approved version, that newer version needs a new review with ${appTool("check_change")} pull and a new merge card. The host's words: ${facts.text}`;
+}

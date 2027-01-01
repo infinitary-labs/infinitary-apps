@@ -27,7 +27,7 @@ import type { SecretAnswerFacts } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import type { SettleRefusal } from "../tasks/taskGraph";
-import { BATCH_SENT_BACK_WORDS } from "./batchSentBackWords";
+import { BATCH_SENT_BACK_WORDS, projectBranchStopped } from "./batchSentBackWords";
 import { bringAnsweredWords } from "./bringWakes";
 import {
   approvalOwner,
@@ -50,6 +50,8 @@ export type DeliveryFacts =
       kind: "kept-merge-stopped";
       exactOffer?: true;
       issuer?: MergeIssuer;
+      /** The approval covers a reviewed pull request on a branch of the project, which the crew never rewrites. */
+      projectBranch?: true;
       wait: "conflict" | "repair" | "host-removed";
       /** The version the approval covers. */
       head: string;
@@ -614,6 +616,7 @@ const REBUILD_CHECKS =
   "run what your project's rules ask of a change rebuilt or brought up to date like this, which can be nothing before the push, or your validation again if no rule covers it";
 
 function renderKeptMergeStopped(facts: Extract<WakeFacts, { kind: "kept-merge-stopped" }>): string {
+  if (facts.projectBranch && facts.wait !== "host-removed") return projectBranchStopped(facts);
   const declare =
     facts.exactOffer || facts.issuer === "direction"
       ? NEW_MERGE_OFFER

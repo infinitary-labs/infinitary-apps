@@ -6,6 +6,7 @@ import type { ChangePresentation } from "@shared/changePresentation";
 import { softHoldWords } from "@shared/holds";
 import { servedNumber } from "@shared/i18n/format";
 import { englishOf } from "@shared/i18n/said";
+import type { MergeReview } from "@shared/mergeReview";
 import type { HostedPresentationDestination } from "@shared/presentationDestination";
 import type { CheckedOut as CheckedOutReading } from "@shared/workCopies";
 import { describe, expect, it, type MockInstance, vi } from "vitest";
@@ -44,7 +45,7 @@ import { BATCH_OPEN_WORDS } from "./changePublication";
 import { PROJECT_ABSENCE_WORDS } from "./checkChangeTool";
 import { CheckWatcher } from "./checkWatch";
 import { MERGE_CARD_WORDS } from "./mergeCardSteps";
-import type { TypedWake } from "./wakes";
+import type { TypedWake, WakeFacts } from "./wakes";
 
 // Intent: the captain's approved plan for batches of their own, piece 1: "each change is a
 // pushed branch with its saved story and no pull request of its own. The merge click, or
@@ -621,6 +622,62 @@ describe("the merge of a change that joins a batch", () => {
       await kept.runMergeAuthorization(TASK);
       expect(await carried(at)).toEqual([[TASK, head]]);
     });
+
+    // Intent: the approved plan for outside request #3698: the crew never rewrites the branch of a
+    // reviewed pull request that is the project's own. An outside pull request reads as before.
+    it.each([
+      ["a branch of the project", "acme/meter", true],
+      ["a contributor's fork", "contributor/meter", undefined],
+    ])(
+      "says whose branch it is when the kept merge of a reviewed pull request on %s stops",
+      async (_where, headRepo, projectBranch) => {
+        const at = home();
+        const review = {
+          id: "review-111",
+          kind: "github",
+          host: "github.com",
+          owner: "acme",
+          name: "meter",
+          number: 111,
+          headSha: HEAD,
+          headRepo,
+          base: "main",
+          branch: "date-parsing",
+          method: "merge",
+          title: STORY.title,
+          at: 1,
+          batch: true,
+        } satisfies MergeReview;
+        insertTask(at.tasks, { id: "review01", repoId: REPO, branch: "fm/task-review01" });
+        seedDelivery(at.tasks, "review01", {
+          mergeReviews: [review],
+          mergeAuthorization: standingApproval({
+            target: {
+              repoId: REPO,
+              host: "github.com",
+              owner: "acme",
+              name: "meter",
+              branch: "date-parsing",
+              prNumber: 111,
+              delivery: "direct-pr",
+              method: "merge",
+            },
+            approvedHead: HEAD,
+            review,
+          }),
+        });
+        const stopped: TypedWake[] = [];
+        const kept = keptMerge(at, {
+          mergeReview: async () => ({ ok: false, text: "It clashes with main.", stop: "conflict" }),
+          keptStopped: (_taskId, wake) => stopped.push(wake),
+        });
+        await kept.runMergeAuthorization("review01");
+        expect(stopped).toHaveLength(1);
+        const facts = stopped[0]?.facts as Extract<WakeFacts, { kind: "kept-merge-stopped" }>;
+        expect(facts).toMatchObject({ kind: "kept-merge-stopped", wait: "conflict", head: HEAD });
+        expect(facts.projectBranch).toBe(projectBranch);
+      },
+    );
 
     it.each<[string, Hold, string, MergeWait]>([
       [

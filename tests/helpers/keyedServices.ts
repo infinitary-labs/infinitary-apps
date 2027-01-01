@@ -72,6 +72,12 @@ const KINDS = {
     takes: () => ({}),
     refuses: { status: 401, body: {} },
   },
+  boat: {
+    header: "authorization",
+    lead: "Bearer ",
+    takes: () => ({ sandboxes: [], pageInfo: { hasMore: false } }),
+    refuses: { status: 401, body: { error: "unauthorized" } },
+  },
   e2b: {
     header: "x-api-key",
     takes: () => [],

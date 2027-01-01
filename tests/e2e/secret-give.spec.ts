@@ -199,7 +199,7 @@ test("a connection that cannot start without its key is added by the same Allow"
   h.leaksNothing();
 });
 
-test("Replace updates the connection and names it, and Forget names where a copy stays", async () => {
+test("Replace updates the connection and names it, and Forget names the connection and ends its use too", async () => {
   const h = await home({ connected: true });
   h.serveNotes(SECRET.value);
   await h.give("notes");
@@ -230,8 +230,8 @@ test("Replace updates the connection and names it, and Forget names where a copy
     "Enter",
   );
   await expect(section.getByRole("status")).toHaveText(SECRET_QUESTION_WORDS.forgotten);
-  // The connection keeps its own copy, as the question said.
-  expect((await h.row())?.health).toBe("ok");
+  // Its program started again with no key, as the question said, and the saved line stays for another.
+  await expect.poll(async () => (await h.row())?.health).not.toBe("ok");
   h.leaksNothing();
 });
 

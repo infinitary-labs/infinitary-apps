@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { SECRET_GIVE_COMMAND_WORDS } from "../../src/core/secrets/commandWords";
+import type { CustodySlot } from "../../src/core/secrets/custody";
 import type { SecretGiveRequest } from "../../src/core/secrets/give";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { mcpOwnAppReturn, NOTICE_ACCEPTED } from "../../src/shared/integrations";
@@ -43,7 +44,8 @@ import {
 // over the disposable custody and confirmation of `launchSecrets`; each
 // service is a local stand-in that takes one key and refuses any other.
 // Completion: the stand-in took the key in the service's next request, and
-// the command's status reads how the give ended. Prerequisites: Electron and
+// the command's status reads how the give ended; once the secret is forgotten,
+// no service is sent its key again. Prerequisites: Electron and
 // the built renderer; no account, native store or network. Shared resources:
 // the MCP sign-in's fixed return port, for that sign-in's few seconds.
 const TASK = { id: "secret-give-places-task", title: "Connect the services" };
@@ -128,14 +130,15 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
   );
   const gateway = stopping(await startCustomApiFixture(0));
 
-  const h = await home({
+  const env = {
     INFINITARY_BRAVE_SEARCH_URL: `${brave.url}/search`,
     INFINITARY_JEV_URL: jev.url,
     INFINITARY_LIVE_VOICE_GEMINI_URL: voice.url,
     INFINITARY_GITLAB_API_URL: gitlab.url,
     INFINITARY_DISCORD_URL: discord.url,
     INFINITARY_GOOGLE_URL: google.base,
-  });
+  };
+  const h = await home(env);
   // The browser a sign-in opens, answered by the test as the person would.
   await h.app.evaluate(({ shell }) => {
     const opened: string[] = [];
@@ -407,35 +410,24 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
     });
   h.leaksNothing([SECRET.value]);
 
-  await test.step("Replace reaches every place, and Forget names every place that keeps a copy", async () => {
+  // The server given to by its address has its own name since it was added.
+  const names = [
+    ...new Set(places.map(({ name }) => (name === new URL(notes.url).host ? NOTES_NAME : name))),
+  ];
+  await test.step("Replace reaches every place", async () => {
     for (const stand of [brave, jev, voice, collector, gitlab]) stand.takes(RENEWED);
     discord.resetToken(RENEWED);
     googleTakes(RENEWED);
-    // The server given to by its address has its own name since it was added.
-    const names = [
-      ...new Set(places.map(({ name }) => (name === new URL(notes.url).host ? NOTES_NAME : name))),
-    ];
-    const { section, row } = await replaceByKeys(h, RENEWED);
+    const { section } = await replaceByKeys(h, RENEWED);
     for (const name of names) await expect(section.getByRole("status")).toContainText(name);
     await search(RENEWED);
     await decides(RENEWED);
     await checksHost(RENEWED);
     await checkRow("discord");
     await asksGateway(RENEWED, RENEWED);
-    await expect(row.locator("summary")).toBeVisible();
-    const forget = row.getByRole("button", { name: SECRETS_WORDS.forget, exact: true });
-    if (!(await forget.isVisible())) await pressKey(row.locator("summary"), "Enter");
-    await pressKey(forget, "Enter");
-    for (const name of names) await expect(row).toContainText(name);
-    await pressKey(
-      row.getByRole("button", { name: SECRET_QUESTION_WORDS.forget, exact: true }),
-      "Enter",
-    );
-    await expect(section.getByRole("status")).toHaveText(SECRET_QUESTION_WORDS.forgotten);
-    // Each keeps its own copy, as the question said.
-    await search(RENEWED);
   });
 
+  let slots: (readonly [CustodySlot, string])[] = [];
   await test.step("quitting sends the crew's usage with the header given from Secrets", async () => {
     await leaveSettings(h.page);
     const input = promptInput(h.page);
@@ -443,10 +435,49 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
     await input.press("Enter");
     await waitForFirstmateIdle(h.page);
     const before = collector.asked.length;
+    slots = await h.app.evaluate(() =>
+      [...(globalThis as SecretsJourneyGlobal).secretsJourney.custody.slots].map(
+        ([slot, bytes]) => [slot, bytes.toString("base64")] as const,
+      ),
+    );
     for (const app of launched.splice(0)) await app.close();
     const sent = collector.asked.slice(before);
     expect(sent.length).toBeGreaterThan(0);
     for (const one of sent) expect(one).toMatchObject({ key: RENEWED, status: 200 });
+  });
+
+  await test.step("Forget names every place that uses it, and none is sent the key again", async () => {
+    const again = await launchSecrets({
+      userDataDir: h.userDataDir,
+      homeDir: h.homeDir,
+      env,
+      leftCustody: new Map(slots.map(([slot, bytes]) => [slot, Buffer.from(bytes, "base64")])),
+    });
+    launched.push(again);
+    await runFromSearch(again.app, again.page, "settings.secrets");
+    const section = settingsSection(again.page, "secrets");
+    const row = section.getByRole("listitem").filter({ hasText: SECRET.label });
+    await pressKey(row.locator("summary"), "Enter");
+    await pressKey(row.getByRole("button", { name: SECRETS_WORDS.forget, exact: true }), "Enter");
+    for (const name of names) await expect(row).toContainText(name);
+    await pressKey(
+      row.getByRole("button", { name: SECRET_QUESTION_WORDS.forget, exact: true }),
+      "Enter",
+    );
+    await expect(section.getByRole("status")).toHaveText(SECRET_QUESTION_WORDS.forgotten);
+    await expect.poll(h.copies).toBe(0);
+    const keyed = [brave, jev, voice, collector, gitlab];
+    const before = keyed.map((stand) => stand.asked.filter(({ key }) => key).length);
+    await again.app.evaluate(
+      (_electron, host) =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
+          await services.webSearchKeys.search("brave", "otters").catch(() => undefined);
+          await services.forges.checkNow(host).catch(() => undefined);
+        }),
+      GITLAB_HOST,
+    );
+    for (const app of launched.splice(0)) await app.close();
+    expect(keyed.map((stand) => stand.asked.filter(({ key }) => key).length)).toEqual(before);
   });
   h.leaksNothing([SECRET.value, RENEWED]);
 });

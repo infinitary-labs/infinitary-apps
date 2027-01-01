@@ -1,4 +1,5 @@
 import { type ElectronApplication, expect, type Locator, type Page } from "@playwright/test";
+import { CLOUD_NAMES, type CloudProvider } from "../../src/shared/cloudSandboxes";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { settingsSection } from "./settings";
 import { focusOn, pressKey, runFromSearch, typeInto } from "./windowKeys";
@@ -7,15 +8,22 @@ import { focusOn, pressKey, runFromSearch, typeInto } from "./windowKeys";
 export const cloudRow = (page: Page, id: string): Locator =>
   settingsSection(page, "integrations").locator(`[data-integration-row="${id}"]`);
 
-/** Settings → Integrations with E2B's form open, by its chip and keys alone. */
-export async function openE2bForm(app: ElectronApplication, page: Page): Promise<Locator> {
+/** Settings → Integrations with a provider's form open, by its chip and keys alone. */
+export async function openCloudForm(
+  app: ElectronApplication,
+  page: Page,
+  provider: CloudProvider,
+): Promise<Locator> {
   await runFromSearch(app, page, "settings.integrations");
   const tab = settingsSection(page, "integrations");
-  await pressKey(tab.locator('[data-integration-cloud-chip="e2b"]'), "Enter");
-  const form = tab.locator('[data-integration-cloud-setup="e2b"]');
+  await pressKey(tab.locator(`[data-integration-cloud-chip="${provider}"]`), "Enter");
+  const form = tab.locator(`[data-integration-cloud-setup="${provider}"]`);
   await expect(form).toBeVisible();
   return form;
 }
+
+export const openE2bForm = (app: ElectronApplication, page: Page) =>
+  openCloudForm(app, page, "e2b");
 
 /** Presses one item of an account's own menu. */
 export async function fromCloudMenu(page: Page, account: string, item: string): Promise<void> {
@@ -45,10 +53,16 @@ export const cloudNewKey = (page: Page, id: string): Locator =>
   settingsSection(page, "integrations").locator(`[data-integration-cloud-new-key="${id}"]`);
 
 /** Types a key into the open form and connects with Enter. */
-export async function typeE2bKey(form: Locator, key: string): Promise<void> {
-  const field = form.getByLabel(m.integrationsCloudKeyField({ provider: "E2B" }));
+export async function typeCloudKey(
+  form: Locator,
+  provider: CloudProvider,
+  key: string,
+): Promise<void> {
+  const field = form.getByLabel(m.integrationsCloudKeyField({ provider: CLOUD_NAMES[provider] }));
   await focusOn(field);
   await field.fill("");
   await typeInto(field, key);
   await pressKey(field, "Enter");
 }
+
+export const typeE2bKey = (form: Locator, key: string) => typeCloudKey(form, "e2b", key);

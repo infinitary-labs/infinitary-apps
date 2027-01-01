@@ -271,14 +271,13 @@ export async function combine(input: CombineInput): Promise<Combined> {
     noteRef(refs, ref, commit);
     return commit;
   };
-  const { defaultBranch } = input;
   const base =
     input.onto === undefined
-      ? await fetchDefault({
+      ? await fetchInto({
           repoDir,
-          defaultBranch,
-          ref: BASE_REF,
           remote: origin,
+          ref: `refs/heads/${input.defaultBranch}`,
+          into: BASE_REF,
           timeoutMs,
           belowUi,
         })

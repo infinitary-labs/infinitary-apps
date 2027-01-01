@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "crew-directions-changes-only",
+      "reason": "After a standing direction changes, a running crewmate is told only what changed instead of the whole set again. Nothing on screen differs and crewmates follow the same directions."
+    }
+  ]
+}

@@ -1926,7 +1926,9 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   and on arm64 Linux the kernel writes nothing over them,
   only the 16 unused bytes after them.
 - Standing directions belong to Knowledge (`docs/knowledge.md`), with host-stamped origin and a write-boundary scan (`src/core/knowledge/threatScan.ts`).
-  Every first mate conversation carries all current directions independently of search; a crewmate's conversation carries the everywhere directions and its own project's once and again on change, never the First mate only ones.
+  Every first mate conversation carries all current directions independently of search;
+  a crewmate's conversation carries the everywhere directions and its own project's whole once and then only what changed,
+  never the First mate only ones.
   The first mate adds, revises and retires a direction on its own judgment through the app action catalog's `direction` line, never `record_knowledge` (`docs/knowledge.md`, "Directions are the first mate's to keep").
   The old note store and tools are gone; startup carries active directions and deletes the old tables, without an archive.
   The captain-approved cleanup also removes old project-owned concepts and findings, not captain-owned knowledge.

@@ -73,6 +73,12 @@ export type ControlProfile = {
    */
   failureSignals: "typed" | "text";
   /**
+   * Set where the program may shorten a conversation's history without a
+   * `context_compacted`, so a change to its standing directions is served as
+   * the whole set.
+   */
+  foldsUnreported?: true;
+  /**
    * The longest first mate tool answer this client hands its model whole,
    * in characters and in UTF-8 bytes; absent when it hands over any answer
    * whole. The first mate's tools page a longer answer inside it

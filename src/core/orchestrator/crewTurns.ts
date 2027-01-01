@@ -281,14 +281,9 @@ export class CrewTurns {
       });
     let needsFolder = true;
     try {
-      // The one place a crewmate is told its directions: the
-      // brief holds none, so a first turn carries them once, and a brief
-      // served again to a new conversation carries no stale copy. A later
-      // turn carries them only when its conversation does not hold the
-      // current set (`crewDirections.ts`).
-      const directions = directionsFor(this.core, task.id, task);
-      // The captain's computers and time zone and the task's folders ride a turn
-      // the same way (`computersNoteFor`, `timeZoneNoteFor`, `foldersNoteFor`).
+      // The captain's computers and time zone and the task's folders ride a turn only when
+      // its conversation does not hold the current ones (`computersNoteFor`, `timeZoneNoteFor`,
+      // `foldersNoteFor`).
       const computers = computersNoteFor(this.core, task.id, task);
       const timeZone = timeZoneNoteFor(this.core, task.id, task);
       const folders = foldersNoteFor(this.core, task.id, task);
@@ -317,7 +312,19 @@ export class CrewTurns {
       // A limit saved while the review refreshed counts too: nothing is handed over yet.
       if (boundLeftOut(this.core, task.id, task.accountId)) throw new UseOnRefusal(task.id);
       task.servedAssignment = assignment;
-      let { served, lane, pending } = compose(directions, computers, timeZone, folders, assignment);
+      // The one place a crewmate is told its directions: the brief holds
+      // none, so a brief served again to a new conversation carries no stale
+      // copy. Composed after the last await: a copy of only the changes, made
+      // before a fold or reopen dropped what the conversation held, would be
+      // recorded as the whole set (`crewDirections.ts`).
+      const directions = directionsFor(this.core, task.id, task);
+      let { served, lane, pending } = compose(
+        directions?.block,
+        computers,
+        timeZone,
+        folders,
+        assignment,
+      );
       // The rows it delivers name the turn, so a conversation on another
       // computer starts it once however often it is asked.
       let order = laneOrder(ids);
@@ -337,7 +344,13 @@ export class CrewTurns {
         laneIds = laneIds.filter((id) => id !== left.id);
         ids = ids.filter((id) => id !== left.id);
         ({ text: laneText, images: laneImages } = laneOf(rows));
-        ({ served, lane, pending } = compose(directions, computers, timeZone, folders, assignment));
+        ({ served, lane, pending } = compose(
+          directions?.block,
+          computers,
+          timeZone,
+          folders,
+          assignment,
+        ));
         order = laneOrder(ids);
       }
       // This computer is being updated: the turn never reaches its model,

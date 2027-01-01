@@ -863,22 +863,74 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
   });
 
   // Outside issue #2837: a crewmate whose hand-off card waits hears at once that its browser is gone.
-  it("wakes the crewmate once when the browser behind its waiting card is gone", async () => {
-    const h = await crewmateWithBrowser();
-    const prompts = h.crewmate.promptCalls.length;
-    const gone = { once: "browser-gone:run-1:t2:1", closed: true };
-    const wake = renderWake({ facts: { kind: "browser-gone", closed: true } });
-    const told = () => [
-      ...h.crewmate.promptCalls.slice(prompts),
-      ...h.crewmate.steer.mock.calls.map(([text]) => text),
-    ];
-    h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, gone);
-    await tick();
-    expect(told()).toEqual([wake]);
-    await h.endTurn();
-    h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, gone);
-    await tick();
-    expect(told()).toEqual([wake]);
+  describe("the browser behind a waiting hand-off card goes", () => {
+    const GONE = { once: "browser-gone:run-1:t2:2", closed: true, session: "run-1", generation: 2 };
+    const WAKE = renderWake({ facts: { kind: "browser-gone", closed: true } });
+
+    async function withCard() {
+      const h = await crewmateWithBrowser();
+      await h.emitCard.run(REQUEST);
+      const card = h.saved();
+      await h.endTurn();
+      const prompts = h.crewmate.promptCalls.length;
+      const told = () => [
+        ...h.crewmate.promptCalls.slice(prompts),
+        ...h.crewmate.steer.mock.calls.map(([text]) => text),
+      ];
+      return { ...h, card, told };
+    }
+
+    it("wakes the crewmate once for the card that names that browser", async () => {
+      const h = await withCard();
+      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, GONE);
+      await tick();
+      expect(h.told()).toEqual([WAKE]);
+      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, GONE);
+      await tick();
+      expect(h.told()).toEqual([WAKE]);
+    });
+
+    it("wakes nobody when no hand-off card is up", async () => {
+      const h = await crewmateWithBrowser();
+      const prompts = h.crewmate.promptCalls.length;
+      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, GONE);
+      await tick();
+      expect(h.crewmate.promptCalls.length).toBe(prompts);
+      expect(h.crewmate.steer).not.toHaveBeenCalled();
+    });
+
+    it("wakes nobody when the card names another browser of the task", async () => {
+      const h = await withCard();
+      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, { ...GONE, generation: 1 });
+      await tick();
+      expect(h.told()).toEqual([]);
+    });
+
+    it("gives a later click on the old card no second instruction to open the page again", async () => {
+      const h = await withCard();
+      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, GONE);
+      await tick();
+      await h.endTurn();
+      h.shown.fact = undefined;
+      h.browsers.takeControl.mockResolvedValueOnce({
+        ok: false,
+        text: "This browser is no longer running, so there is nothing to take.",
+      });
+      h.supervisor.cardActions.act(h.card?.id ?? "", "sign-in");
+      await tick();
+      await tick();
+      expect(h.crewmate.promptCalls.at(-1)).toBe(
+        renderWake({
+          facts: {
+            kind: "card-choice",
+            to: "crewmate",
+            source: "chrome",
+            card: { title: REQUEST.title },
+            choice: { id: "sign-in", label: BROWSER_SIGN_IN_STEP },
+          },
+        }),
+      );
+    });
   });
 
   // The captain's words on INF-155's sign-in card: "i clicked "open browser",

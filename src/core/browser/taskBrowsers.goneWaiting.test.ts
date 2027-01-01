@@ -50,7 +50,10 @@ describe("a task browser that ends while its hand-off card waits", () => {
       const { pages, waitingGone } = await openedWithCardWaiting();
       pages[0]?.opened.onGone(reason);
       expect(waitingGone).toEqual([
-        { taskId: "t1", gone: { once: "browser-gone:run-1:t1:1", closed } },
+        {
+          taskId: "t1",
+          gone: { once: "browser-gone:run-1:t1:1", closed, session: "run-1", generation: 1 },
+        },
       ]);
     });
   }

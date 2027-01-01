@@ -376,7 +376,15 @@ describe('a work computer\'s browser that goes while its card waits (docs/task-b
     pages[0]?.opened.onGone("closed");
     for (let i = 0; i < 20 && woken.length === 0; i += 1) await flush();
     expect(woken).toEqual([
-      { task: "t1", gone: { once: expect.stringMatching(/^browser-gone:.+:t1:1$/), closed: true } },
+      {
+        task: "t1",
+        gone: {
+          once: expect.stringMatching(/^browser-gone:.+:t1:1$/),
+          closed: true,
+          session: expect.any(String),
+          generation: 1,
+        },
+      },
     ]);
   });
 

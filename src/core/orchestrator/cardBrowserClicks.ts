@@ -27,7 +27,7 @@ export type CardBrowserClicksHost = {
     card: Card,
     source: "chrome",
     choice: WakeChoice,
-    browserGone: "stopped" | "quit",
+    browserGone?: "stopped" | "quit",
   ): void;
 };
 
@@ -41,6 +41,8 @@ export type CardBrowserClicksHost = {
 export class CardBrowserClicks {
   /** Words for a return's one wake, by task (`holdReturnWords`). */
   private readonly returnWords = new Map<string, string>();
+  /** Browsers whose crewmate the `browser-gone` wake already told to open the page again, as `task:session:generation`. */
+  private readonly toldGone = new Set<string>();
 
   constructor(
     private readonly core: CrewCore,
@@ -88,13 +90,16 @@ export class CardBrowserClicks {
     taskId: string,
     told: WakeChoice,
     gone: "stopped" | "quit",
+    handle: TaskBrowserHandle,
   ): void {
+    // The crewmate already has the one instruction to open the page again: the click's own choice still reaches it.
+    const toldAlready = this.toldGone.has(goneKey(taskId, handle));
     this.core.options.broadcastEvent({
       type: "firstmate_note",
       text: `The card's browser for "${this.host.taskTitle(taskId)}" had stopped${gone === "quit" ? " when Infinitary quit" : ""}, so its crewmate is told to open the site again and ask you anew.`,
       taskId,
     });
-    this.host.steerChoice(taskId, card, "chrome", told, gone);
+    this.host.steerChoice(taskId, card, "chrome", told, toldAlready ? undefined : gone);
   }
 
   /**
@@ -120,7 +125,7 @@ export class CardBrowserClicks {
       .then((result) => {
         if (result?.ok || !told) return;
         const gone = this.cardBrowserGone(taskId, handle);
-        if (gone) this.cardBrowserWasGone(card, taskId, told, gone);
+        if (gone) this.cardBrowserWasGone(card, taskId, told, gone, handle);
       });
     return {
       effect: {
@@ -154,7 +159,7 @@ export class CardBrowserClicks {
         const gone = this.cardBrowserGone(taskId, handle);
         if (!gone || !this.core.cards.get(card.id)) return;
         this.core.cards.takeDown(card.id, "browser-gone");
-        this.cardBrowserWasGone(card, taskId, told, gone);
+        this.cardBrowserWasGone(card, taskId, told, gone, handle);
       });
     return {
       effect: {
@@ -187,7 +192,7 @@ export class CardBrowserClicks {
     const refused = (text: string) => {
       const gone = this.cardBrowserGone(taskId, handle);
       if (gone) {
-        if (told) this.cardBrowserWasGone(card, taskId, told, gone);
+        if (told) this.cardBrowserWasGone(card, taskId, told, gone, handle);
         return;
       }
       this.core.options.broadcastEvent({
@@ -311,6 +316,22 @@ export class CardBrowserClicks {
     });
   }
 
+  /** Whether a hand-off card for exactly this browser is still up, unanswered. */
+  private handoffCardWaits(taskId: string, gone: WaitingBrowserGone): boolean {
+    for (const open of this.core.cards.values()) {
+      const attachment = this.core.cards.shown(open.id)?.attachment;
+      if (
+        this.core.cards.shown(open.id)?.taskId === taskId &&
+        attachment?.kind === "browser" &&
+        attachment.handoff &&
+        attachment.session === gone.session &&
+        attachment.generation === gone.generation
+      )
+        return true;
+    }
+    return false;
+  }
+
   /**
    * A task's browser went while its hand-off card still waited
    * (docs/task-browser.md, "Asking for help"): its crewmate's one steer for
@@ -320,6 +341,8 @@ export class CardBrowserClicks {
     const tasks = this.core.options.tasks;
     const record = tasks.get(taskId);
     if (!record || record.status === "done" || record.status === "dropped") return;
+    if (!this.handoffCardWaits(taskId, gone)) return;
+    this.toldGone.add(goneKey(taskId, gone));
     if (this.core.options.inbox.woken(taskId, gone.once)) return;
     tasks.turns.endIdle(taskId);
     const wake: TypedWake = {
@@ -366,4 +389,9 @@ export class CardBrowserClicks {
       this.core.cards.takeDown(card.id, cancelled ? "browser-gone" : "browser-returned");
     }
   }
+}
+
+/** The name a browser is told about once: its task, run and generation. */
+function goneKey(taskId: string, handle: { session: string; generation: number }): string {
+  return `${taskId}:${handle.session}:${handle.generation}`;
 }

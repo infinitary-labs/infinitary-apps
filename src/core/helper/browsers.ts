@@ -277,7 +277,13 @@ export class ComputerBrowsers {
       // wake, from a home that hears it; an older one hears nothing.
       onWaitingGone: (task, gone) => {
         if (!listsChange(options.homeChanges?.() ?? null, BROWSER_GONE)) return;
-        this.event(task, { kind: "gone-waiting", once: gone.once, closed: gone.closed });
+        this.event(task, {
+          kind: "gone-waiting",
+          once: gone.once,
+          closed: gone.closed,
+          session: gone.session,
+          generation: gone.generation,
+        });
       },
       // A stopped page is kept in its task's folder here, beside its stops.
       // A page's saved start beside it, run here when nothing answers there.
@@ -800,7 +806,7 @@ type BrowserOrderEvent =
       start?: { command: string; exit?: number | null; ranOut?: true; log: string };
     }
   | { kind: "slot-free"; once: string }
-  | { kind: "gone-waiting"; once: string; closed: boolean }
+  | { kind: "gone-waiting"; once: string; closed: boolean; session: string; generation: number }
   | {
       kind: "audit";
       event: AuditEvent;

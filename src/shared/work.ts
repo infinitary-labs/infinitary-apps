@@ -1028,6 +1028,8 @@ export const workRequests = {
           kind: z.literal("gone-waiting"),
           once: z.string().min(1).max(512),
           closed: z.boolean(),
+          session: z.string().min(1),
+          generation: z.number().int().min(0),
         }),
         z.object({
           kind: z.literal("sign-in"),

@@ -716,7 +716,12 @@ export class PlacedBrowsers implements PlacedBrowserSink {
       case "gone-waiting":
         // Only a task that still runs there: its crewmate and card wait on that browser.
         if (this.options.deviceOf(task) !== deviceId) return;
-        this.options.onWaitingGone?.(task, { once: event.once, closed: event.closed });
+        this.options.onWaitingGone?.(task, {
+          once: event.once,
+          closed: event.closed,
+          session: event.session,
+          generation: event.generation,
+        });
         return;
       case "sign-in":
         // A retired copy from an older computer: nothing on this Mac keeps one.

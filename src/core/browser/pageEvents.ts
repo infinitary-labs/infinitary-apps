@@ -147,7 +147,7 @@ export class PageEvents {
       onGone: (reason) => {
         if (!live()) return;
         if (entry === browser.pages[0]) {
-          // Chrome's `closed` is a window a person closed; `crashed` and a lost process are faults.
+          // Chrome's `closed` says the window was closed, not who closed it; `crashed` and a lost process are faults.
           const closed = reason === "closed";
           const waiting = browser.control === "waiting";
           this.core.stop(taskId, "gone");
@@ -164,6 +164,8 @@ export class PageEvents {
             this.core.options.onWaitingGone?.(taskId, {
               once: `browser-gone:${this.core.session}:${taskId}:${browser.generation}`,
               closed,
+              session: this.core.session,
+              generation: browser.generation,
             });
           }
           return;

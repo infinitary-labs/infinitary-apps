@@ -182,6 +182,9 @@ export type WaitingBrowserGone = {
   once: string;
   /** Its window was closed in Chrome, as against the page crashing or the process ending. */
   closed: boolean;
+  /** The browser a hand-off card names (`attachment.session` and `generation`), so only that card's crewmate is woken. */
+  session: string;
+  generation: number;
 };
 
 /**

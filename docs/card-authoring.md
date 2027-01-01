@@ -1782,6 +1782,7 @@ unless another card or a newer message still waits for an answer (`docs/task-cap
 "How a message ends");
 the saved note supplies the same operation after a restart or after it was put away.
 No timer completes a put-away answer, and its task remains Waiting on you with the answer's recorded age.
+An answer its crewmate withdrew, or one closed as a duplicate, asks nothing: the task stops waiting on it, and an older answer still up waits in its place (`CardStore.newestHeadForTask`).
 So the card carries the answer itself rather than a pointer to it: a builder spawned with `basis` naming that task receives this body verbatim, saved whole in a file its brief names, and any agent can read it back with the `tasks` query by key.
 
 ## Replying to a card

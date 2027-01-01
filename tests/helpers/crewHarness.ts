@@ -737,6 +737,10 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     reviewChangeReading: vi.fn(async () => "a".repeat(64)),
     // A task that follows its project's branch has no own base to measure from.
     taskReviewBase: vi.fn(async () => undefined as string | undefined),
+    // A project that merges through its host reads origin's branch, as a review names no other.
+    landingReviewBase: vi.fn(async () => undefined as string | undefined),
+    // No commit is read here, so the brief names none the checklist was measured from.
+    reviewForkPoint: vi.fn(async () => undefined as string | undefined),
     filesTree: vi.fn(async () => null as string | null),
     // No commit past the default branch, so none is another task's approved version.
     commitsUnder: vi.fn(async () => [] as string[]),

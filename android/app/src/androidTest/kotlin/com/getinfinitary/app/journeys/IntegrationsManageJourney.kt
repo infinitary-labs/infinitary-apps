@@ -49,7 +49,7 @@ class IntegrationsManageJourney : ConnectionStepsJourney() {
     }
 
     private fun slackAndX() {
-        val values = state()
+        val values = connectionsState()
         val slack = values.getJSONObject("slack")
         add("slack")
         says("sign-in-how-0-value", "\"display_information\"")
@@ -79,13 +79,13 @@ class IntegrationsManageJourney : ConnectionStepsJourney() {
         confirm()
         says("sign-in-problem", "Discord refused that token.", 30_000)
         press("retry")
-        fill("token", state().getString("discord"))
+        fill("token", connectionsState().getString("discord"))
         picture("integrations-discord")
         press("send")
         confirm()
         says("sign-in-title", "Discord is connected on Test Mac mini.", 40_000)
         press("done")
-        for (typed in listOf(state().getJSONObject("slack").getString("secret"), state().getString("discord"))) {
+        for (typed in listOf(connectionsState().getJSONObject("slack").getString("secret"), connectionsState().getString("discord"))) {
             assertEquals("The phone saves no key typed into a sign-in", "", device.executeShellCommand("run-as $PACKAGE grep -rlF $typed .").trim())
         }
         assertTrue("The app's own files were read", device.executeShellCommand("run-as $PACKAGE ls").contains("files"))
@@ -96,7 +96,7 @@ class IntegrationsManageJourney : ConnectionStepsJourney() {
         pressByKeyboard("connection-Discord")
         scrolledTo(By.res("sign-in-remove"), "what this phone may do with Discord", 20_000)
         pressByKeyboard("sign-in-rule-reads")
-        scrolledTo(By.res("sign-in-rule-reads").hasDescendant(By.text("Always allowed")), "that reads ask nobody")
+        scrolledTo(By.res("sign-in-rule-reads").hasDescendant(By.text("Asks you")), "that reads ask first")
         scrolledTo(By.text("List the bot's servers"), "the group's actions, once opened")
         says("sign-in-rules-note", "Change these in Settings → Integrations, in Infinitary on a computer.")
         looks("integrations-rules", "sign-in-rule-reads")
@@ -104,7 +104,7 @@ class IntegrationsManageJourney : ConnectionStepsJourney() {
         if (!waitForGone(By.res("sign-in-title"), 10_000)) fail("The steps stayed after Escape\n${dump()}")
         home("integrations-rule")
         open("Discord")
-        scrolledTo(By.res("sign-in-rule-reads").hasDescendant(By.text("Asks you")), "the computer's new rule", 20_000)
+        scrolledTo(By.res("sign-in-rule-reads").hasDescendant(By.text("Always allowed")), "the computer's new rule", 20_000)
         closeSteps()
     }
 
@@ -115,7 +115,7 @@ class IntegrationsManageJourney : ConnectionStepsJourney() {
         open("Slack")
         signIn("again")
         finish("Slack")
-        val slack = state().getJSONArray("rows").objects().first { it.getString("name") == "Slack" }
+        val slack = connectionsState().getJSONArray("rows").objects().first { it.getString("name") == "Slack" }
         assertEquals("ok", slack.getString("health"))
     }
 
@@ -132,7 +132,7 @@ class IntegrationsManageJourney : ConnectionStepsJourney() {
         says("sign-in-line-0", "X keeps your app's access until you remove it in X's settings.", 30_000)
         press("done")
         if (!waitForGone(By.res("connection-X"), 20_000)) fail("X's row stayed after disconnecting\n${dump()}")
-        assertEquals(listOf("Slack", "Discord"), rows())
+        assertEquals(listOf("Discord", "Slack"), rows())
     }
 
     private fun copied(): String? {

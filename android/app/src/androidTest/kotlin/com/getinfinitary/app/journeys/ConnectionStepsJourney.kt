@@ -13,12 +13,12 @@ import java.net.URI
  * anything real. The emulator has its own loopback address, so the phone catches a browser's return there itself.
  */
 abstract class ConnectionStepsJourney : SubscriptionStepsJourney() {
-    protected fun state(): JSONObject = home("integrations-state", method = "GET")
+    protected fun connectionsState(): JSONObject = home("integrations-state", method = "GET")
 
-    override fun asked(): List<String> = state().getJSONArray("asked").strings()
+    override fun asked(): List<String> = connectionsState().getJSONArray("asked").strings()
 
     /** The computer's own integrations, the phone's Google section aside. */
-    protected fun rows(): List<String> = state().getJSONArray("rows").objects().map { it.getString("name") }
+    protected fun rows(): List<String> = connectionsState().getJSONArray("rows").objects().map { it.getString("name") }
 
     protected fun openIntegrations() {
         tap(By.res("settings-button"))
@@ -51,10 +51,10 @@ abstract class ConnectionStepsJourney : SubscriptionStepsJourney() {
 
     /** Sends the form with its owner's yes; the computer then opens the sign-in's page, which the phone shows. */
     protected fun signIn(how: String = "send") {
-        val pages = state().getInt("pages")
+        val pages = connectionsState().getInt("pages")
         press(how)
         confirm()
-        eventually("The computer never opened the sign-in's page", 20_000) { state().getInt("pages") > pages }
+        eventually("The computer never opened the sign-in's page", 20_000) { connectionsState().getInt("pages") > pages }
         returnToApp()
         scrolledTo(By.res("sign-in-waiting"), "that the sign-in waits for the browser", 20_000)
     }

@@ -208,7 +208,7 @@ extension PhoneJourney {
             bringConnection(reads)
             tapOnPhone(reads, repeatDiscarded: false)
         }
-        XCTAssertTrue(reads.label.contains("Always allowed"), reads.label)
+        XCTAssertTrue(reads.label.contains("Asks you"), reads.label)
         let action = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "List the bot's servers")).firstMatch
         XCTAssertTrue(action.waitForPresence(timeout: 10), "The group opens its actions\n\(app.debugDescription)")
         settingsShows(signInPart("sign-in-rules-note"), "Change these in Settings → Integrations, in Infinitary on a computer.")
@@ -217,7 +217,7 @@ extension PhoneJourney {
         closeSteps()
         _ = try await home("integrations-rule")
         openConnection("Discord")
-        settingsShows(reads, "Asks you")
+        settingsShows(reads, "Always allowed")
         closeSteps()
     }
 
@@ -247,7 +247,7 @@ extension PhoneJourney {
         pressStep("done")
         XCTAssertTrue(app.buttons["connection-X"].waitForAbsence(timeout: 20), app.debugDescription)
         let left = try await connectionsState()
-        XCTAssertEqual(connectedNames(left), ["Slack", "Discord"])
+        XCTAssertEqual(connectedNames(left), ["Discord", "Slack"])
     }
 
     // MARK: Reading and pressing the page

@@ -33,6 +33,8 @@ describe("the phone files every part owns", () => {
       "google",
       "google-rows",
       "homes",
+      "integrations",
+      "integrations-manage",
       "join-activity",
       "join-away",
       "join-read",

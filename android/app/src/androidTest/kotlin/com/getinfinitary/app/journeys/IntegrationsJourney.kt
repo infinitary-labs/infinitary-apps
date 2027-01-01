@@ -70,7 +70,7 @@ class IntegrationsJourney : ConnectionStepsJourney() {
     }
 
     private fun cancels() {
-        val own = state().getString("own")
+        val own = connectionsState().getString("own")
         add("mcp")
         fill("name", "Notes")
         fill("runs", own)
@@ -78,7 +78,7 @@ class IntegrationsJourney : ConnectionStepsJourney() {
         val (address, _) = approve()
         press("cancel")
         assertEquals("The form keeps what was typed", own, scrolledTo(By.res("sign-in-field-runs"), "the form again", 20_000).text)
-        eventually("The computer still waits for a cancelled sign-in", 20_000) { state().isNull("waiting") }
+        eventually("The computer still waits for a cancelled sign-in", 20_000) { connectionsState().isNull("waiting") }
         assertNotEquals("The phone takes no return of a cancelled sign-in", 200, browse(address))
         assertNotEquals("Nor does the computer", 200, home("integrations-bring-back").getInt("status"))
         assertEquals(listOf("Notion"), rows())

@@ -131,10 +131,10 @@ export async function startPhoneIntegrations(custody: DisposableCustody) {
       await core.dispatch("inf:integrations:check", [id]);
       return { health: (await rowNamed(core, "Slack")).health };
     },
-    // In a window on the computer, the person has Discord's reads ask them first.
+    // In a window on the computer, the person lets Discord's reads run without asking them.
     "POST integrations-rule": async (core) => {
       const { id } = await rowNamed(core, "Discord");
-      await core.dispatch("inf:integrations:group-rule", [id, "reads", false]);
+      await core.dispatch("inf:integrations:group-rule", [id, "reads", true]);
       return { ok: true };
     },
   };

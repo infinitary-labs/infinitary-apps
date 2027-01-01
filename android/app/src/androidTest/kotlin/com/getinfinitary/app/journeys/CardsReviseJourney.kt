@@ -1,5 +1,7 @@
 package com.getinfinitary.app.journeys
 
+import android.graphics.Rect
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -117,7 +119,10 @@ class CardsReviseJourney : Journey() {
         picture("6-typed-through-the-revision")
         assertTrue("The revision closed the keyboard\n${dump()}", imeUp())
         assertFalse("The revision showed while the person typed\n${dump()}", exists(revised))
-        requireVisible(choice, "the choice over the keyboard").tapWhenStill()
+        val press = revealOverKeyboard(choice, "the choice over the keyboard")
+        assertTrue("Scrolling to the choice closed the keyboard\n${dump()}", imeUp())
+        assertTrue("The card stopped waiting before the press\n${dump()}", exists(updated))
+        press.tapWhenStill()
         reveal(revised, "the revision after the refused press", REVISION_MS)
         assertFalse("The card still says it waits to be updated\n${dump()}", exists(updated))
         eventually("The revision lost the words typed on the earlier version") { words() == "Bring the tide chart" }
@@ -158,6 +163,31 @@ class CardsReviseJourney : Journey() {
             }
         }
         return requireVisible(selector, why, 2_000)
+    }
+
+    /**
+     * Finds what matches below the shown card's fold with the keyboard left up. A small phone's keyboard covers the
+     * choices, and a finger's drag to them puts the keyboard down, which ends the typing (`dragPutsKeyboardDown`); the
+     * scroller's accessibility action, a screen reader's scroll, moves the card alone.
+     */
+    private fun revealOverKeyboard(selector: BySelector, why: String): UiObject2 {
+        for (step in 0 until 12) {
+            waitFor(selector, 500)?.let { return it }
+            if (shownScroller()?.let { CardNodes.scroll(it, forward = true) } != true) break
+        }
+        return requireVisible(selector, why, 2_000)
+    }
+
+    /** The shown card's scroller as a screen reader acts on it: the widest, since the neighbours' edges peek in beside it. */
+    private fun shownScroller(): AccessibilityNodeInfo? {
+        val found = mutableListOf<AccessibilityNodeInfo>()
+        fun collect(node: AccessibilityNodeInfo?) {
+            node ?: return
+            if (node.viewIdResourceName == "card-scroll") found += node
+            else for (index in 0 until node.childCount) collect(node.getChild(index))
+        }
+        collect(instrumentation.uiAutomation.rootInActiveWindow)
+        return found.maxByOrNull { node -> Rect().also(node::getBoundsInScreen).width() }
     }
 
     /**

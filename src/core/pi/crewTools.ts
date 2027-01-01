@@ -304,7 +304,13 @@ export type CrewDelegate = NamedWords & {
     mode: "interrupt" | "cancel",
     closingSentence?: string,
   ): Promise<
-    | { approvalEnded?: true; stillRunningOn?: string; refused?: string; wrote?: string[]; lost?: string }
+    | {
+        approvalEnded?: true;
+        stillRunningOn?: string;
+        refused?: string;
+        wrote?: string[];
+        lost?: string;
+      }
     | undefined
   >;
   crewStatus(taskId?: string): CrewStatusEntry[];

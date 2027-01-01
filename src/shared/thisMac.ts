@@ -245,6 +245,8 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     forgetClient: z.literal(true).optional(),
     homeUsageTaskSort: z.literal(true).optional(),
     cloudRunsOn: z.literal(true).optional(),
+    /** The first mate there says how many heavy runs wait where a plan's builds may run (`build-waits`). */
+    buildWaits: z.literal(true).optional(),
     /**
      * What this Mac's cards ask of the first mate there, read from its latest
      * welcome so showing, seeing or answering a card asks nothing more

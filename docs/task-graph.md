@@ -298,6 +298,7 @@ Usual settings comes first, checked while nothing is picked, then up to five row
   and Cloud sandbox last once an account at a provider is connected (`BuildMenus.read`,
   `src/core/orchestrator/buildMenus.ts`);
   the row is left out when there is only one.
+  Each names how many heavy runs wait in its line now, below its name, or Wait unknown.
 - **Start**: as soon as it can, or a clock time, read as the next moment the clock shows it where the person is.
 - **Model**: each model placed at a level, once, at its strongest level; one that cannot take the work now on the picked computer is dim with why.
 - **Priority**: Normal, Urgent, High or Low.
@@ -320,6 +321,20 @@ the one reader of every menu whose rows the first mate's computer lists):
 - The models are kept for each picked computer apart, so Model says it is reading rather than offer another computer's; picking a computer reads its models at once, before the menu opens again.
 
 [`menuReads.bounded.test.ts`](../src/renderer/src/app/menuReads.bounded.test.ts) runs every order of up to seven openings, picks, answers and failures against these rules.
+
+**The waits are read apart from the rows**, so the menu never waits for a count (`BuildMenus.waits`, `useBuildWaits` in `src/renderer/src/cards/useBuildWaits.ts`):
+
+- The home answers from the readings it already holds and asks each line again behind the answer, unless a round read it within two seconds;
+  the shown card reads every four seconds while its window is seen,
+  and once more a second after a first answer that leaves one unknown.
+  With nothing to show, such as one computer, it asks again only when its window is seen again or the menu opens, as a computer may have joined, and a home without the read is never asked.
+- After a failed read, or ten seconds with no answer, the places stay and their waits read as unknown, so the line never goes and comes back.
+- A computer with no current reading, a silent one or one out of reach reads as unknown, never as none; a cloud sandbox has no line, so nothing waits there.
+- When the builds would run on another computer than the plan did, by the pick or, with none, by their projects' Runs on, a line above the buttons names both computers with both waits.
+  Where Runs on is Automatic and nothing is picked, no line shows, since the computer is chosen only as each build starts.
+- Nothing moves or starts by itself.
+
+[`buildWaits.bounded.test.ts`](../src/core/placed/buildWaits.bounded.test.ts) checks the unknown rule over every line of up to four runs and every way a reading can stand.
 
 The press sends the picks as `buildSettings` on the action's value.
 `CardActions.act` keeps them on the card's answer only for the person's own press of the marked action, in a window or by voice; a card's script, an agent and an automatic decision carry none.

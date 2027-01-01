@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Card } from "@shared/cards";
@@ -17,12 +18,15 @@ import {
 import { deferred } from "../../../tests/helpers/deferred";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { placesDueOn } from "../placed/movedPlaces";
 import type { TaskRecord } from "../storage/taskRecords";
+import { keptLoadRunOf } from "../tasks/keptLoadRuns";
 import { git } from "../workspace/git";
 import type {
   DependencyInstall,
   WorkspaceService as RealWorkspaceService,
 } from "../workspace/workspaceService";
+import { ANSWER_BOUND } from "./computerMoveEligibility";
 import { QUIT_SETTLE_MS } from "./crewRuntime";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -586,8 +590,18 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     );
     await h.supervisor.watch.sweepGates(Date.now());
     expect(reviewer.promptCalls).toHaveLength(1);
-    // Once the Mac mini takes it, it goes there, and the message reaches it there.
+    // The first mate hears once that the app tries it again, however many sweeps ran.
+    const told = h.opWakes.filter(
+      ({ wake }) =>
+        wake.facts.kind === "computer-move-unfinished" && wake.facts.task.id === reviewId,
+    );
+    expect(told).toHaveLength(1);
+    expect(told[0]?.wake.facts).toMatchObject({ follows: true });
+    // Once the Mac mini takes it, its next try, a while after the last, goes there, and the message reaches it there.
     refuse = false;
+    await h.supervisor.watch.sweepGates(Date.now());
+    expect(h.tasks.get(reviewId)?.deviceId).toBeNull();
+    vi.setSystemTime(Date.now() + ANSWER_BOUND);
     await h.supervisor.watch.sweepGates(Date.now());
     await vi.waitFor(() => {
       expect(h.tasks.get(reviewId)?.deviceId).toBe(MINI);
@@ -598,6 +612,123 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     expect(there.promptCalls[0]).toContain("Read the proof run.");
     expect(reviewer.promptCalls).toHaveLength(1);
     expect(h.tasks.get(reviewId)?.status).toBe("active");
+    await h.supervisor.disposeAll();
+  });
+
+  it("tries a review's failed crossing again only after a while, and tells its feed and the first mate only a new reason", async () => {
+    // docs/helper/review-goes-along.md: a failed follow move waits, tries again and is told once per reason.
+    const { h, reviewId, asked } = await passedReviewWaiting();
+    expect(asked.ok, asked.text).toBe(true);
+    let fails = 2;
+    const real = h.moveIn.getMockImplementation();
+    if (!real) throw new Error("The harness's moveIn has no implementation.");
+    h.moveIn.mockImplementation(async (machine, taskId, attempt, input) => {
+      if (taskId === reviewId && fails-- > 0) throw new Error("the Mac mini's disk is full");
+      return real(machine, taskId, attempt, input);
+    });
+    const tries = () => h.moveIn.mock.calls.filter(([, taskId]) => taskId === reviewId).length;
+    const told = () =>
+      h.opWakes.filter(
+        ({ wake }) =>
+          wake.facts.kind === "computer-move-unfinished" && wake.facts.task.id === reviewId,
+      );
+    const lines = () =>
+      h.tasks
+        .timeline(reviewId)
+        .filter((event) => event.text.includes("the Mac mini's disk is full"));
+    h.crewmate.emit({ type: "turn_end", taskId: h.taskId });
+    h.crewmate.finishPrompt();
+    await h.supervisor.watch.sweepGates(Date.now());
+    await vi.waitFor(() => {
+      expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
+      expect(tries()).toBe(1);
+      expect(h.tasks.get(reviewId)?.shape?.computer_move).toMatchObject({
+        phase: "waiting",
+        follows: h.taskId,
+      });
+    }, REAL_GIT_WAIT);
+    expect(told()).toHaveLength(1);
+    expect(told()[0]?.wake.facts).toMatchObject({ follows: true });
+    expect(lines()).toHaveLength(1);
+    // The next sweeps within the bound try nothing, minutes apart as the gate sweep runs.
+    for (let sweep = 0; sweep < 3; sweep++) {
+      vi.setSystemTime(Date.now() + 2 * 60_000);
+      await h.supervisor.watch.sweepGates(Date.now());
+    }
+    // A try started there would reach the Mac mini within its packing's time.
+    await vi
+      .waitFor(() => expect(tries()).toBeGreaterThan(1), { timeout: 3_000 })
+      .catch(() => undefined);
+    expect(tries()).toBe(1);
+    // Past it, the same failure again says nothing new.
+    vi.setSystemTime(Date.now() + ANSWER_BOUND);
+    await h.supervisor.watch.sweepGates(Date.now());
+    await vi.waitFor(() => {
+      expect(tries()).toBe(2);
+      expect(h.tasks.get(reviewId)?.shape?.computer_move?.phase).toBe("waiting");
+    }, REAL_GIT_WAIT);
+    expect(told()).toHaveLength(1);
+    expect(lines()).toHaveLength(1);
+    // The third try lands it there.
+    vi.setSystemTime(Date.now() + ANSWER_BOUND);
+    await h.supervisor.watch.sweepGates(Date.now());
+    await vi.waitFor(() => {
+      expect(h.tasks.get(reviewId)?.deviceId).toBe(MINI);
+      expect(h.tasks.get(reviewId)?.shape?.computer_move).toBeUndefined();
+    }, REAL_GIT_WAIT);
+    expect(h.tasks.get(reviewId)?.status).toBe("active");
+    await h.supervisor.disposeAll();
+  });
+
+  it("gives its runs that left the line back to it when its review is found unable to go at the safe pause, and tells its crewmate once", async () => {
+    // docs/helper/review-goes-along.md: the move then waits for the review, so the task no longer leaves its line.
+    const { h, reviewId, asked } = await passedReviewWaiting();
+    expect(asked.ok, asked.text).toBe(true);
+    const served = h.machines.served;
+    h.machines.served = (async (id: string, fresh?: boolean, taskId?: string) => ({
+      ...(await served(id, fresh)),
+      // Read fresh at the pause, the Mac mini no longer binds an account for the review's model.
+      modelAccounts: { has: () => !(fresh && taskId === reviewId) },
+    })) as unknown as typeof served;
+    const id = randomUUID();
+    h.tasks.keepLoadRuns([
+      {
+        taskId: h.taskId,
+        run: keptLoadRunOf(
+          {
+            id,
+            taskId: h.taskId,
+            how: "left",
+            demand: { cpu: 2, memoryBytes: 1024 ** 3 },
+            readings: 0,
+            endedAgoMs: 0,
+            waitedMs: 60_000,
+            place: {},
+          },
+          null,
+          Date.now(),
+        ),
+      },
+    ]);
+    expect(placesDueOn(h.tasks, null, Date.now())).toEqual([]);
+    h.crewmate.emit({ type: "turn_end", taskId: h.taskId });
+    h.crewmate.finishPrompt();
+    await h.supervisor.watch.sweepGates(Date.now());
+    await vi.waitFor(
+      () => expect(h.tasks.get(h.taskId)?.shape?.computer_move?.reviewStays).toBe(true),
+      REAL_GIT_WAIT,
+    );
+    expect(h.tasks.get(h.taskId)).toMatchObject({ deviceId: null });
+    expect(placesDueOn(h.tasks, null, Date.now()).map((place) => place.id)).toEqual([id]);
+    const woken = h.inbox
+      .allFor(h.taskId)
+      .filter((row) => row.facts?.kind === "computer-move-ended");
+    expect(woken).toHaveLength(1);
+    expect(woken[0]?.facts).toMatchObject({ stayed: { to: "Kun's Mac mini", waits: true } });
+    await h.supervisor.watch.sweepGates(Date.now());
+    expect(
+      h.inbox.allFor(h.taskId).filter((row) => row.facts?.kind === "computer-move-ended"),
+    ).toHaveLength(1);
     await h.supervisor.disposeAll();
   });
 

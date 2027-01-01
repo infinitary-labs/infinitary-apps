@@ -124,6 +124,10 @@ export class ComputerMoves {
   appMoveCheck: AppMoveCheck | undefined;
   /** Where heavy runs that left a line for a move go when it ends, and the crewmate's word of it. */
   private readonly movedPlaces: MovedPlaces;
+  /** When a review's move after its builder last tried and did not go, so the next try waits (`ANSWER_BOUND`). */
+  private readonly followTried = new Map<string, number>();
+  /** The reason the first mate last heard that a review's move after its builder did not go, said once each. */
+  private readonly followSaid = new Map<string, string>();
 
   constructor(
     private readonly options: CrewSupervisorOptions,
@@ -593,12 +597,7 @@ export class ComputerMoves {
     problem?: ReaderLine,
   ): void {
     const from = this.eligibility.placeOf(review);
-    if (TaskService.isClosed(review)) return;
-    if (from === move.to) {
-      if (review.shape?.computer_move)
-        this.options.tasks.placement.setComputerMove(review.id, null);
-      return;
-    }
+    if (from === move.to || TaskService.isClosed(review)) return;
     const at = this.host.now();
     const answers = Boolean(this.options.moveChangedLine) && from !== CLOUD;
     this.options.tasks.placement.setComputerMove(
@@ -773,6 +772,9 @@ export class ComputerMoves {
     const record = this.options.tasks.get(taskId);
     let move = record?.shape?.computer_move;
     if (!record || move?.phase !== "waiting") return false;
+    // A review's move after its builder that did not go waits a while before the next try.
+    const tried = this.followTried.get(taskId);
+    if (move.follows && tried !== undefined && this.host.now() - tried < ANSWER_BOUND) return false;
     if (move.away && !this.eligibility.isAway(move.from, taskId)) {
       // Back in reach, it no longer leaves that computer as it is, so its line confirms it first.
       const { away: _back, listed: _was, ...whole } = move;
@@ -856,6 +858,8 @@ export class ComputerMoves {
         reviewStays: true,
       });
       this.giveBackTaken(taskId);
+      // Its runs that left the line for this move go back to it, as a move that stayed gives them.
+      this.movedPlaces.moveHeld(taskId, move.at, reviewStays.text);
       return true;
     }
     refusal ??= reviewStays ?? stands;
@@ -863,7 +867,15 @@ export class ComputerMoves {
       this.computerMoving.delete(taskId);
       // A review's move to where its builder went waits and tries again: its builder already moved.
       if (move.follows) {
-        this.options.tasks.placement.setComputerMove(taskId, withProblem(move, lineOf(refusal)));
+        this.followTried.set(taskId, this.host.now());
+        const line = lineOf(refusal);
+        // Written and told once for each new reason, never at each try.
+        if (move.problem !== line.text)
+          this.options.tasks.placement.setComputerMove(taskId, withProblem(move, line));
+        if (this.followSaid.get(taskId) !== line.text) {
+          this.followSaid.set(taskId, line.text);
+          this.tellFollowStuck(taskId, move, line.text);
+        }
         this.giveBackTaken(taskId);
       } else this.refuseMove(taskId, move, refusal);
       return true;
@@ -1375,7 +1387,7 @@ export class ComputerMoves {
    * first mate arriving here took over (`TaskPlacement.takeOverHere`) -
    * writes it now from the move on record, so it is told all the same.
    */
-  private tellEnding(taskId: string, expected: MoveEnding["outcome"]): void {
+  private tellEnding(taskId: string, expected: MoveEnding["outcome"], quiet = false): void {
     const record = this.options.tasks.get(taskId);
     let ending = this.options.tasks.placement.moveEnding(taskId);
     const move = record?.shape?.computer_move;
@@ -1384,7 +1396,12 @@ export class ComputerMoves {
       this.options.tasks.placement.writeMoveEnding(taskId, ending);
     }
     if (!record || ending?.outcome !== expected) return;
-    if (ending.outcome === "stayed" && ending.reason !== undefined && ending.by !== undefined)
+    if (
+      !quiet &&
+      ending.outcome === "stayed" &&
+      ending.reason !== undefined &&
+      ending.by !== undefined
+    )
       this.host.tellFirstmate(taskId, {
         facts: {
           kind: "computer-move-unfinished",
@@ -1404,6 +1421,24 @@ export class ComputerMoves {
     this.movedPlaces.moveEnded(taskId, ending);
   }
 
+  /** The first mate hears once that a review's move after its builder did not go, and that the app tries again. */
+  private tellFollowStuck(taskId: string, move: ComputerMove, reason: string): void {
+    const record = this.options.tasks.get(taskId);
+    if (!record) return;
+    this.host.tellFirstmate(taskId, {
+      facts: {
+        kind: "computer-move-unfinished",
+        task: { id: record.id, key: record.key || record.id, title: record.title },
+        from: this.computerName(move.from),
+        to: this.computerName(move.to),
+        reason,
+        by: move.by,
+        follows: true,
+        at: move.at,
+      },
+    });
+  }
+
   /**
    * A move that did not finish before its commit: the task stays where it
    * was, with its work and conversation there untouched, and its timeline
@@ -1419,27 +1454,38 @@ export class ComputerMoves {
     const to = this.computerName(move.to);
     const problem = typeof why === "string" ? verbatim(why) : saidLine(why);
     const reason = problem.text;
+    // A review's move after its builder is tried again: a try that ends as the last did says nothing new.
+    const repeat = move.follows !== undefined && this.followSaid.get(taskId) === reason;
+    if (move.follows) {
+      this.followTried.set(taskId, this.host.now());
+      this.followSaid.set(taskId, reason);
+    }
     // One write: the move turns to undoing, the stay it took opens again and
     // its one ending is written, so a quit from here on finds it ended.
     const wrote = this.options.tasks.placement.endMoveStaying(taskId, {
       next: withProblem({ ...move, phase: "undoing" }, problem),
       ending: endingOf(move, "stayed", reason),
-      line: {
-        ...saidLine(
-          move.from === CLOUD
-            ? said("crewmateMoveSandboxNotFinished", { to: movePlace(move.to, to), reason: why })
-            : said("crewmateMoveNotFinished", {
-                to: movePlace(move.to, to),
-                reason: why,
-                from: movePlace(move.from, from),
-              }),
-        ),
-        actor: "host",
-        feed: true,
-      },
+      line: repeat
+        ? undefined
+        : {
+            ...saidLine(
+              move.from === CLOUD
+                ? said("crewmateMoveSandboxNotFinished", {
+                    to: movePlace(move.to, to),
+                    reason: why,
+                  })
+                : said("crewmateMoveNotFinished", {
+                    to: movePlace(move.to, to),
+                    reason: why,
+                    from: movePlace(move.from, from),
+                  }),
+            ),
+            actor: "host",
+            feed: true,
+          },
     });
     // Told before the undo: a quit during it leaves phase undoing, whose boot path tells nothing.
-    if (wrote) this.tellEnding(taskId, "stayed");
+    if (wrote) this.tellEnding(taskId, "stayed", repeat);
     this.host.broadcastCrewCounts();
     await this.undoMovedDestination(taskId);
     this.host.deliverLane(taskId);

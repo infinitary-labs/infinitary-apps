@@ -559,6 +559,25 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
   // INF-15034: every end of a task's move, naming what left the line for it and where the task runs now.
   "computer-move-ended": [
     {
+      name: "a move that now waits for the task's review, with one run given back to its line",
+      wake: {
+        facts: {
+          kind: "computer-move-ended",
+          computer: "this computer",
+          stayed: {
+            to: "Mac mini",
+            reason:
+              "Its independent review goes with it and cannot run there: no account there serves its model.",
+            waits: true,
+          },
+          runs: [{ processors: 4, memoryMib: 8192 }],
+          goesOn: true,
+        },
+      },
+      words:
+        "Your task's move to Mac mini waits: Its independent review goes with it and cannot run there: no account there serves its model. Until it goes, it stays on this computer, with its work and conversation. A heavy run that waited in line when the move began kept its place: 4 processors and 8192 MiB. Run the same command again with the same processors and memory, and it rejoins this computer's line at its place, its wait counted from when it first joined; a run with other processors or memory joins at the back. Carry on with your task from where its record shows it stands.",
+    },
+    {
       name: "landed with one run that left the line",
       wake: {
         facts: {

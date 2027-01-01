@@ -44,7 +44,7 @@ export function reviewFollows(
 /**
  * Whether the task's move, asked now or waiting, waits for an open review of
  * it: one that does not go along (`reviewFollows`), one still on a move of
- * its own (`followsBuilder`, so the two never part), or any while the move
+ * its own (`ownMoveStands`, so the two never part), or any while the move
  * was read to leave its reviews behind (`ComputerMove.reviewStays`) or
  * leaves a cloud sandbox, where its review stays with it. The move's safe
  * pause and the heavy-run lines' moving list both read this, so a move
@@ -57,7 +57,7 @@ export function reviewHoldsMove(tasks: ReviewTasks, taskId: string): boolean {
   const record = tasks.get(taskId);
   const move = record?.shape?.computer_move;
   const fromCloud = move ? move.from === CLOUD : record?.runsIn === CLOUD && !record.deviceId;
-  if (move?.reviewStays || fromCloud || reviews.some(followsBuilder)) return true;
+  if (move?.reviewStays || fromCloud || reviews.some(ownMoveStands)) return true;
   return reviews.some((review) => !reviewFollows(tasks, record, review));
 }
 
@@ -68,4 +68,14 @@ export function reviewHoldsMove(tasks: ReviewTasks, taskId: string): boolean {
  */
 export function followsBuilder(record: Pick<TaskRecord, "shape"> | undefined): boolean {
   return record?.shape?.computer_move?.follows !== undefined;
+}
+
+/**
+ * Whether a review still has a move of its own standing: one to where its
+ * builder went (`followsBuilder`), or one the first mate's move home handed
+ * over, still reopening or removing its old copy. Its builder's next move
+ * waits for it, so no second move replaces what that one still owes.
+ */
+export function ownMoveStands(record: Pick<TaskRecord, "shape"> | undefined): boolean {
+  return record?.shape?.computer_move !== undefined;
 }

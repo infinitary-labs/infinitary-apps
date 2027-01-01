@@ -28,7 +28,7 @@ import { spentWhereServed } from "../routing/spentAllowance";
 import type { TaskRecord } from "../storage/taskRecords";
 import { reviewOpen } from "../tasks/movingOffLine";
 import { readsBuilder } from "../tasks/readsBuilder";
-import { followsBuilder, reviewFollows, reviewHoldsMove } from "../tasks/reviewFollows";
+import { ownMoveStands, reviewFollows, reviewHoldsMove } from "../tasks/reviewFollows";
 import { runsInOf } from "../tasks/taskRunsIn";
 import { TaskService } from "../tasks/taskService";
 import { waitingOn } from "../waitedOn";
@@ -583,7 +583,7 @@ export class ComputerMoveEligibility {
    * A review that goes along with the move (`reviewFollows`) waits only for
    * a turn of it under way, unless the move holds for its reviews
    * (`reviewHoldsMove`), as the line's moving list reads it too; one still
-   * on its own move to where the builder went waits for that move to end.
+   * with a move of its own standing waits for that move to end.
    */
   private reviewWaits(taskId: string): Said[] {
     const record = this.options.tasks.get(taskId);
@@ -603,7 +603,7 @@ export class ComputerMoveEligibility {
         const busy =
           runtime !== undefined && (runtime.turn.busy || runtime.session?.isStreaming() === true);
         if (busy) return [REVIEW_FINISHES];
-        if (followsBuilder(review)) return ["crewmateMoveReviewStillMoving"];
+        if (ownMoveStands(review)) return ["crewmateMoveReviewStillMoving"];
         if (!held && reviewFollows(this.options.tasks, record, review)) return [];
         return [this.heldReviewWait(review, hasFindings)];
       });

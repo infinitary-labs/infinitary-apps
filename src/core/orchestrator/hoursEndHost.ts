@@ -35,7 +35,7 @@ export function hoursEndOf(
           false,
         )
         .catch(() => ({ kind: "reach" as const, text: "" }))) &&
-      // Its open reviews that go along must run there too, or the move waits for them there.
+      // Its open reviews that go along must run there too, or the app's ask of a move there is refused.
       !(await crew.moves.eligibility
         .reviewRefusal(record, computerId ?? RUNS_ON_THIS_MAC, false)
         .catch(() => ({ kind: "reach" as const, text: "" }))),

@@ -51,36 +51,71 @@ export class MovedPlaces {
    */
   moveEnded(taskId: string, end: MoveEnding): void {
     const record = this.options.tasks.get(taskId);
-    if (!record || (record.status !== "open" && record.status !== "active")) return;
-    const here = record.deviceId ?? RUNS_ON_THIS_MAC;
-    const place = record.runsIn === CLOUD && !record.deviceId ? CLOUD : here;
+    if (!record) return;
     const places = record.shape?.line_places ?? [];
     // A review on its way to where its builder went waits for the builder's
     // next report there: with no runs to name, the restart words that ride
     // that turn tell it that it moved, and a try that did not land asks again
     // (docs/helper/review-goes-along.md).
     if (followsBuilder(record) && places.length === 0) return;
+    this.give(
+      taskId,
+      end.outcome !== "landed"
+        ? {
+            stayed: {
+              to: this.options.computerName(end.to),
+              ...(end.reason ? { reason: end.reason } : {}),
+            },
+          }
+        : end.from === CLOUD
+          ? { offCloud: { runsIn: runtimeOf(record.runsIn) } }
+          : {},
+      `computer-move-ended:${end.move}`,
+    );
+  }
+
+  /**
+   * The task's waiting move now waits for its independent review, found
+   * unable to go at its safe pause (`ComputerMove.reviewStays`): the task no
+   * longer leaves its line, so the places of runs that left it go back there,
+   * and its crewmate hears it once, as at a move's end.
+   */
+  moveHeld(taskId: string, at: number, reason: string): void {
+    const record = this.options.tasks.get(taskId);
+    const move = record?.shape?.computer_move;
+    if (!move || !(record?.shape?.line_places ?? []).length) return;
+    this.give(
+      taskId,
+      { stayed: { to: this.options.computerName(move.to), reason, waits: true } },
+      `computer-move-held:${at}`,
+    );
+  }
+
+  private give(
+    taskId: string,
+    how: {
+      stayed?: { to: string; reason?: string; waits?: true };
+      offCloud?: { runsIn: ContainerRuntime | null };
+    },
+    once: string,
+  ): void {
+    const record = this.options.tasks.get(taskId);
+    if (!record || (record.status !== "open" && record.status !== "active")) return;
+    const here = record.deviceId ?? RUNS_ON_THIS_MAC;
+    const place = record.runsIn === CLOUD && !record.deviceId ? CLOUD : here;
+    const places = record.shape?.line_places ?? [];
     const woken = this.options.inbox.enqueueOnce(taskId, {
       facts: {
         kind: "computer-move-ended",
         computer: this.options.computerName(place),
-        ...(end.outcome !== "landed"
-          ? {
-              stayed: {
-                to: this.options.computerName(end.to),
-                ...(end.reason ? { reason: end.reason } : {}),
-              },
-            }
-          : end.from === CLOUD
-            ? { offCloud: { runsIn: runtimeOf(record.runsIn) } }
-            : {}),
+        ...how,
         runs: places.map((place) => ({
           processors: place.demand.cpu,
           memoryMib: Math.round(place.demand.memoryBytes / 1024 ** 2),
         })),
         ...(this.options.goesOn?.(taskId) ? { goesOn: true as const } : {}),
       },
-      once: `computer-move-ended:${end.move}`,
+      once,
     });
     // Told already: a later telling of the same end moves nothing again.
     if (woken === null || places.length === 0) return;
@@ -112,7 +147,8 @@ export function placesDueOn(
   const there = computerId ?? RUNS_ON_THIS_MAC;
   return tasks.listActiveWithLinePlaces().flatMap((record) => {
     const move = record.shape?.computer_move;
-    if (move?.phase === "waiting" || move?.phase === "moving") return [];
+    // One that waits for its review no longer leaves its line (`reviewHoldsMove`).
+    if ((move?.phase === "waiting" && !move.reviewStays) || move?.phase === "moving") return [];
     return (record.shape?.line_places ?? []).flatMap((place) =>
       place.due === there
         ? [

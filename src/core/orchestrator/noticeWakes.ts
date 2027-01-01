@@ -514,8 +514,12 @@ export type NoticeFacts =
       kind: "computer-move-ended";
       /** Where the task runs now, as Devices names it. */
       computer: string;
-      /** Present when it did not move: where it was to go, and why it stayed when it did not finish. */
-      stayed?: { to: string; reason?: string };
+      /**
+       * Present when it did not move: where it was to go, and why it stayed
+       * when it did not finish; `waits` when the move still waits, for its
+       * independent review, and the task no longer leaves its line for it.
+       */
+      stayed?: { to: string; reason?: string; waits?: true };
       /** Each run whose place waits, by its declared processors and memory in MiB. */
       runs: { processors: number; memoryMib: number }[];
       /** It left its cloud sandbox: what its commands run in now, null for the working copy itself. */
@@ -1348,11 +1352,13 @@ function offCloudWords(computer: string, runsIn: ContainerRuntime | null): strin
 /** What a crewmate is told once its task's move ended, whichever way. */
 function moveEndedWords(facts: Extract<NoticeFacts, { kind: "computer-move-ended" }>): string {
   // i18n-exempt: a wake served to the crewmate, never shown to a person
-  const where = facts.stayed
-    ? `Your task's move to ${facts.stayed.to} ${facts.stayed.reason ? `did not finish: ${facts.stayed.reason.replace(/[.\s]+$/, "")}` : "was called off"}. It stays ${stayingAt(facts.computer)}, with its work and conversation.`
-    : facts.offCloud
-      ? offCloudWords(facts.computer, facts.offCloud.runsIn)
-      : `Your task moved to ${facts.computer} and runs there now.`;
+  const where = facts.stayed?.waits
+    ? `Your task's move to ${facts.stayed.to} waits: ${(facts.stayed.reason ?? "").replace(/[.\s]+$/, "")}. Until it goes, it stays ${stayingAt(facts.computer)}, with its work and conversation.`
+    : facts.stayed
+      ? `Your task's move to ${facts.stayed.to} ${facts.stayed.reason ? `did not finish: ${facts.stayed.reason.replace(/[.\s]+$/, "")}` : "was called off"}. It stays ${stayingAt(facts.computer)}, with its work and conversation.`
+      : facts.offCloud
+        ? offCloudWords(facts.computer, facts.offCloud.runsIn)
+        : `Your task moved to ${facts.computer} and runs there now.`;
   const runs = facts.runs.map(
     ({ processors, memoryMib }) =>
       // i18n-exempt: a wake served to the crewmate, never shown to a person

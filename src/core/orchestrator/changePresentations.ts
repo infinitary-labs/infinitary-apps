@@ -329,14 +329,13 @@ export class ChangePresentations {
             )
               throw new Error(`Keep the original Before evidence for ${view.id}.`);
           }
-          if (
-            patchBaseStillCurrent &&
-            ((await this.options.head(taskId)) !== story.head ||
-              (await this.options.branch?.(taskId)) !== branch)
-          )
-            throw new Error(
-              "The checked-out branch or its commit changed. Prepare the story again.",
-            );
+          if (patchBaseStillCurrent) {
+            const checkout = await this.baseReads.checkout?.(taskId);
+            if (checkout?.head !== story.head || checkout.branch !== branch)
+              throw new Error(
+                "The committed checkout changed or its branch and commit could not be read together. Prepare the story again once both can be read.",
+              );
+          }
           await this.save(taskId, branch, (saved) => {
             if (patchBaseStillCurrent && !patchBaseStillCurrent())
               throw new Error(

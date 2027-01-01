@@ -31,7 +31,7 @@ import { currentChange, storyNeverSent } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { earlyPublication, unresolvedPublication } from "../tasks/liveValidation";
 import { TaskGraph } from "../tasks/taskGraph";
-import { git, gitFailure, renamedFrom } from "../workspace/git";
+import { checkoutOf, git, gitFailure, renamedFrom } from "../workspace/git";
 import { requireNamed, requireNamedRange } from "../workspace/naming";
 import { checkedOutRefFor } from "../workspace/workspaceService";
 import { newestBase } from "./baseFollow";
@@ -271,6 +271,21 @@ export class ChangePublication {
     // checked out: the task's own branch, or an existing branch or another
     // change the crewmate checked out to deliver (INF-2184, INF-2490).
     return git(dir, ["rev-parse", `${record.deviceId ? record.branch : "HEAD"}^{commit}`]);
+  }
+
+  async presentationCheckout(taskId: string) {
+    const task = this.options.tasks.get(taskId);
+    if (task?.deviceId) {
+      const checkedOut = await this.options.checkedOut?.(taskId);
+      // Older work computers read the branch and head apart and leave dirty unset.
+      return checkedOut?.dirty === undefined ? undefined : checkedOut;
+    }
+    const checkedOut = task?.worktreeDir ? await checkoutOf(task.worktreeDir, "no") : null;
+    if (checkedOut?.dirty)
+      throw new Error(
+        "Commit the task's changes before preparing or publishing its demonstrated version.",
+      );
+    return checkedOut ?? undefined;
   }
 
   /**

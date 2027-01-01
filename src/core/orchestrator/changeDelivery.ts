@@ -41,6 +41,7 @@ export function createChangeDelivery(options: ChangeDeliveryOptions): ChangeDeli
   const publication = new ChangePublication(context, checks, readiness);
   options.presentations?.startingCommitsFrom({
     startsFrom: (taskId, base, head) => publication.startingCommit(taskId, base, head),
+    checkout: (taskId) => publication.presentationCheckout(taskId),
     patchBaseGuard: (taskId, branch, base, head) =>
       publication.patchBaseGuard(taskId, branch, base, head),
   });

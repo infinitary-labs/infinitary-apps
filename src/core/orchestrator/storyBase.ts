@@ -1,4 +1,5 @@
 import type { StagedChangePresentation } from "@shared/changePresentation";
+import type { CheckedOut } from "@shared/workCopies";
 
 /** What the project says of a story's Before base, read beside its version. */
 export type StartingCommit = "descends" | "missing" | "unrelated" | "unread";
@@ -13,6 +14,7 @@ type ReadPatchBaseGuard = (
 export type StoryBaseReads = {
   startsFrom?: ReadStartingCommit;
   patchBaseGuard?: ReadPatchBaseGuard;
+  checkout?: (taskId: string) => Promise<Pick<CheckedOut, "branch" | "head"> | undefined>;
 };
 
 /** The original Before evidence and the live patch range have different boundaries. */

@@ -12,11 +12,14 @@ import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { Batches } from "../batches/batches";
 import { stageChangePresentation } from "../pi/changePresentation";
+import * as workGit from "../workspace/git";
 import { seedProject } from "../workspace/seedProject";
 import { followBase } from "./baseFollow";
 
 vi.mock("node:fs/promises", { spy: true });
+vi.mock("../workspace/git", { spy: true });
 const actual = await vi.importActual<typeof fsp>("node:fs/promises");
+const actualGit = await vi.importActual<typeof workGit>("../workspace/git");
 
 // Integration cohort (docs/test-cohorts.md): the full stack exercises real Git,
 // evidence reads and queueing, so that case carries its own budget.
@@ -297,6 +300,46 @@ it("keeps historical evidence and admits only the unchanged patch on its repaire
     expect(await prepare(head, patchBase, undefined, moved)).not.toHaveProperty("revision");
     expect(moved).toHaveBeenCalled();
     expect(latest()).toEqual(first);
+    seedDelivery(at.tasks, parent, repairedApproval);
+  }
+  // Replay a tip change just before the final branch observation, after a split read would have taken HEAD.
+  const advance = vi.fn(() => run("switch", "-C", branch, oldHead));
+  const readBranch = at.service.publication.presentationBranch.bind(at.service.publication);
+  let branchReads = 0;
+  const splitRead = vi
+    .spyOn(at.service.publication, "presentationBranch")
+    .mockImplementation(async (...args) => {
+      if (++branchReads === 3) advance();
+      return readBranch(...args);
+    });
+  const snapshot = vi.spyOn(workGit, "checkoutOf").mockImplementation(async (...args) => {
+    advance();
+    return actualGit.checkoutOf(...args);
+  });
+  try {
+    expect(await prepare(head, patchBase)).not.toHaveProperty("revision");
+    expect(advance).toHaveBeenCalledOnce();
+    expect(latest()).toEqual(first);
+  } finally {
+    snapshot.mockRestore();
+    splitRead.mockRestore();
+  }
+
+  // Replay approval moving after the final checkout observation, at the ledger update.
+  const delivery = at.tasks.delivery;
+  const write = delivery.updateChangePresentation.bind(delivery);
+  const beforeWrite = vi
+    .spyOn(delivery, "updateChangePresentation")
+    .mockImplementation((...args) => {
+      seedDelivery(at.tasks, parent, { mergeAuthorization: approval(before, parentBranch) });
+      write(...args);
+    });
+  try {
+    expect(await prepare(head, patchBase)).not.toHaveProperty("revision");
+    expect(beforeWrite).toHaveBeenCalledOnce();
+    expect(latest()).toEqual(first);
+  } finally {
+    beforeWrite.mockRestore();
     seedDelivery(at.tasks, parent, repairedApproval);
   }
   await expect(prepare(head, patchBase, "upstream.txt")).rejects.toThrow(

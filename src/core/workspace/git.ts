@@ -405,17 +405,18 @@ export function gitFailure(caught: unknown): string {
 /**
  * What a working copy has checked out, read in one answer so its facts agree: the branch,
  * null when detached, the commit it points at, and whether work is left to commit there.
- * Untracked files are asked for, so a repository whose settings hide them cannot read as
- * committed. Null when the folder cannot say, or has no commit yet.
+ * By default untracked files count as work, even when a repository's settings hide them.
+ * Null when the folder cannot say, or has no commit yet.
  */
 export async function checkoutOf(
   cwd: string,
+  untracked: "normal" | "no" = "normal",
 ): Promise<{ branch: string | null; head: string; dirty: boolean } | null> {
   const status = await git(cwd, [
     "status",
     "--porcelain=v2",
     "--branch",
-    "--untracked-files=normal",
+    `--untracked-files=${untracked}`,
   ]).catch(() => "");
   const lines = status.split("\n").filter(Boolean);
   const fact = (name: string) =>

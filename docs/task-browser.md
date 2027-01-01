@@ -817,10 +817,11 @@ A page another page opened is its own hidden window, made the same way as the fi
 
 A page that opens a window goes on only once that window has its page guard ("A site's asks").
 Chrome's engine holds each new window until its guard is in (`waitForDebuggerOnStart`).
-The built-in engine has no such hold for a window Electron makes, so there the two sides meet:
+The built-in engine has no such hold for a window Electron makes, so there the host makes both sides wait, the new window's own page and the page that opened it:
 
-- the host sends the new window its guard while the engine is still making that window, before anything runs in it (`guardDocument`, `src/main/host/pageDocument.ts`);
-- the page stops at a `debugger` statement in its own guard as soon as it has opened a window (`openWindow`,
+- the host sends the new window its guard while the engine is still making that window, before its own load begins (`guardDocument`, `src/main/host/pageDocument.ts`);
+- the new window's first document waits until that guard is in, so no script of it, or of a frame in it, runs without the guard, but for one kind of `blob:` page ("The new window's first document");
+- the page that opened it stops at a `debugger` statement in its own guard as soon as it has opened a window (`openWindow`,
   `src/main/host/pageGuard.ts`),
   and once every window that browser is opening has its guard or is gone (`OpeningWindows`,
   `src/main/host/openingWindows.ts`),
@@ -835,6 +836,31 @@ A `debugger` statement of the page's own takes the same way through the host and
 Opening a window needs 256 KB of the page's stack free for the stop; with less, the page gets the RangeError any call gives it there, and no window.
 Chrome and Edge never take the stop, which hangs a page there.
 In the built-in engine the guard also leaves a page no picture-in-picture window (`documentPictureInPicture`), which Electron closes as it opens.
+
+### The new window's first document
+
+Chromium answers a command sent while a document loads only once that document is in, beside its first script.
+So in the built-in engine the host holds the new window's own request in its session's request hook until the guard is answered, then lets it go on (`src/main/host/firstDocument.ts`).
+The request stays the site's own, with its opener, its referrer and a form's body, and a window that is gone first never sends it.
+There is no time limit: a slow computer makes the page later, never unguarded.
+
+- A window without an opener has no renderer until a document is in, so nothing would answer the guard while that document waits.
+  The host gives it one by beginning an empty load, which it ends at once (`startRenderer`).
+  The engine connects a protocol client attached before the renderer was there, such as Playwright in the journeys, only as a load ends, and the guard waits with it.
+  Nothing may start the renderer before that load.
+  The engine may ask a page that has one whether it can be left, as it does under Playwright's switches, and a load ended before that answer ends unheard.
+- The request the host holds is the one to the site itself, so the new window's load goes past the site's service worker until the guard is in.
+  That includes a page on its opener's own site: an answer's `Cross-Origin-Opener-Policy` may part the page from its opener, in a process that has no guard yet.
+  Where a worker covers the address, the host then starts the same load over with its worker, before the site has had any request.
+  The address policy already judged that one address, so it is not asked about it again.
+  Only that address skips the question: a request for any other is judged as usual.
+  The page sees the new start as a reload (`performance`'s navigation type), and one that kept its opener, on the same site or another, sees no referrer.
+  A form is never sent twice, so a form that opens a window always goes to the site itself, and a page a redirect leads to loads without its worker.
+- A `blob:` page opened without an opener is not held:
+  no hook hears of its load,
+  and starting it over would lose its opener page's content security policy,
+  or the page itself once the site revokes its address.
+  On a busy computer its first script can still run before the guard is in.
 
 The captain's view watches the current page, and the card's tab strip names each page Browser and its title ("The view").
 While the captain holds the browser, the captain's pick of a page's tab makes that page current for the captain's input, and for the crewmate's fresh look once the captain hands it back.
@@ -1720,7 +1746,11 @@ The browser's review rule and both browser wakes that meet an unknown outcome ca
 **Never sent twice.**
 The browser never sends a form twice.
 The host page knows whether its document is the answer to a form that was sent - the browser's own request for it was a `POST`, read when it commits (`src/main/host/taskBrowser.ts`) - and refuses to reload it (`FORM_RESEND`, `src/core/host.ts`), whoever asks.
-Tracking starts in the session's first document-request callback, before the request continues: a second page without an opener can commit its document before its window reaches `drivePage`.
+Tracking starts in the session's first document-request callback,
+before the request continues,
+for a second page without an opener too:
+its window reaches `drivePage` first,
+then its load begins ("The new window's first document").
 The same refusal reaches every caller:
 
 - the crewmate's `infinitary-browser-axi reload` answers in words that it did not reload, and its line in the view reads `did not resend a form`;
@@ -1821,11 +1851,7 @@ The host makes each page (`src/main/host/taskBrowser.ts`, behind `HostTaskBrowse
 - Every page uses an ordinary Chrome user agent, without Infinitary's name and version or Electron's token; reloading and navigating keep it.
   The host sets it on each page through Electron, and makes it Electron's fallback (`app.userAgentFallback`) when the task browser is made, before any page opens.
   A page a website opens loads its first document with the identity its renderer and session start from, since native popup navigation ignores Electron's per-page override (`electron/electron#45897`), so the fallback is what that page shows.
-  The page's protocol does not carry the identity:
-  once its window is made,
-  a command to a page opened without an opener reaches its renderer only after the first document commits,
-  when its first script may already have run.
-  Holding that document until the command answers stalls the page whenever another protocol client, such as Playwright in the journeys, attached to it first.
+  The page's protocol does not carry the identity, so it needs no command answered before the first document ("The new window's first document").
   The app's own windows show only its own files, so the fallback changes nothing a person sees there.
   A website-opened second page keeps its native navigation, opener and form body, with the ordinary identity in its first request, its first script's `navigator.userAgent` and its first fetch.
   The host never reloads such a page to change its identity, since that could repeat a form submission.
@@ -2174,14 +2200,32 @@ and the page telling of its window and then stopping at any points among them,
 or two windows with a frame of the page stopping too,
 a stopped page is answered and goes on exactly when each window being opened as it stopped is guarded or gone;
 and a page of an engine that holds each new window itself is never stopped.
+`firstDocument.test.ts` holds the new window's own wait the same way,
+in every order of its load starting,
+its request,
+the session telling its service workers and the window being guarded,
+closed or its process gone,
+for a page and a sent form,
+at an address a worker covers and one it does not,
+sent on to another address by the site or by its worker:
+the request goes on exactly when the guard is in,
+the site hears it once,
+and the policy hears each requested address once.
 `tests/e2e/task-browser-opened-window.spec.ts` drives the real core and host in an Electron of its own (`tests/fixtures/opened-window/entry.ts`),
 since Playwright holds each window of an app it started:
 a window a page's script opens,
 and one opened by a link,
 a form or a script at an address on the site or another one,
+with and without an opener,
+by a page that stays busy after it,
+or at an address the site's service worker answers,
+parts from its opener or sends to another site,
 has its guard,
 and so has a frame inside it,
 by the time any page's script reads them,
+with the main process held still as each of those documents commits,
+the way a busy computer holds it;
+the address policy is asked once about each address a new window requests;
 a page gets no window it did not stop for,
 and the page goes on when the window closes or cannot be prepared,
 and past a `debugger` statement of its own.

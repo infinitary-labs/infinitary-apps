@@ -160,8 +160,9 @@ Tus otros primeros oficiales se quedan, y un primer oficial guardado en la compu
 En un primer inicio en el que aún no se configuró nada, unirse reemplaza en cambio al primer oficial de la computadora que estás usando, y la pregunta antes de unirse dice cuál de las dos cosas hace.
 Una computadora que tiene su propio primer oficial, o ejecuta trabajo para uno, solo controla los primeros oficiales que añade, y su trabajo no se ejecuta allí.
 
-Con más de uno, la esquina superior izquierda de la ventana nombra al primer oficial que se muestra.
-Púlsala, o pulsa ⌘I (Ctrl+I en Linux y Windows), para cambiar: el menú lista cada primer oficial y si responde desde aquí, y luego **Añadir otro primer oficial** y **Gestionar primeros oficiales**.
+La esquina superior izquierda de la ventana nombra al primer oficial que se muestra.
+Púlsala, o pulsa ⌘I (Ctrl+I en Linux y Windows), para abrir un menú: lista cada primer oficial y si responde desde aquí, para que puedas cambiar, y luego **Conectar con un primer oficial existente**, que abre **Unirse por su dirección**, y **Gestionar primeros oficiales**.
+Donde unirse reemplazaría al primer oficial de la computadora que estás usando, esa esquina queda vacía.
 Cada primer oficial que conservas y no se muestra envía sus tarjetas aquí como notificaciones, cada una con su nombre; haz clic en una para mostrar ese primer oficial y su tarjeta.
 
 La fila de cada primer oficial en Configuración → **Dispositivos** ofrece **Salir**, se muestre o no.

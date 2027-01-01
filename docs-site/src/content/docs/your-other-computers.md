@@ -160,8 +160,9 @@ Your other first mates stay, and a first mate kept on the computer you are using
 At a first launch where nothing was set up yet, joining replaces the first mate of the computer you are using instead, and the question before the join says which it does.
 A computer that has its own first mate, or runs work for one, only controls the first mates it adds, and their work does not run there.
 
-With more than one, the top left of the window names the first mate shown.
-Press it, or ⌘I (Ctrl+I on Linux and Windows), to switch: the menu lists each first mate and whether it answers from here, then **Add another first mate** and **Manage first mates**.
+The top left of the window names the first mate shown.
+Press it, or ⌘I (Ctrl+I on Linux and Windows), for a menu: it lists each first mate and whether it answers from here, so you can switch, then **Connect to an existing first mate**, which opens **Join by its address**, and **Manage first mates**.
+Where joining would replace the first mate of the computer you are using, the top left stays empty.
 Every first mate you keep that is not shown sends its cards here as notifications, each named for its first mate; click one to show that first mate and its card.
 
 Each first mate's row in Settings → **Devices** offers **Leave**, whether it is shown or not.

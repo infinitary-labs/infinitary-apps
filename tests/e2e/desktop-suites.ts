@@ -114,6 +114,7 @@ export const DESKTOP_SUITES = [
   "computer-work-hours-end.spec.ts",
   "computer-work-hours-move.spec.ts",
   "computer-work-hours.spec.ts",
+  "connect-first-mate.spec.ts",
   "connection-language.spec.ts",
   "contributor-disclosure.spec.ts",
   "correction-retention.spec.ts",

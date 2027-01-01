@@ -1012,7 +1012,17 @@ Infinitary at its first launch joins the first mate on another computer by the a
 It signs in there with the person's own SSH, as adding a computer does, and runs one fixed command, `COMPUTER_LINK_COMMAND` in `src/shared/phoneLink.ts`, one line for any login shell under the same rule as the phone's.
 That command asks the same door for `/link?for=computer`, as `infinitary link` does, and prints `infinitary-computer-link 1 answer <json> <status>`, or `infinitary-computer-link 1 none <why>` (`readComputerLinkAnswer`).
 Its reasons are the phone's - no app open, one too old to have a door, or a Linux computer with no curl - and `controls`, a running app that controls another computer: it opens no door, and keeps that computer's grant in `joined/home.json`.
-A door that answers 404 is an Infinitary from before `/link`, read as too old; one that made no link answers its 503, read as refused.
+With no door, two more facts are read first.
+An open Infinitary whose organization closes every network kind leaves its process number in `phone-door-closed`,
+beside the door's folder (`sayDoorClosed`),
+read as `organization` while that process runs.
+An account with no first mate of its own that runs work for one elsewhere (`work/home.json`,
+in an older data folder too while it has not moved) answers `works-for` and that home's public pin,
+and nothing else of the grant.
+A door that answers 404 is an Infinitary from before `/link`,
+read as too old;
+one that made no link answers its 503,
+read as `organization` when the managed policy refused it and as refused otherwise.
 `RemoteLogin.linkAt` runs it with no feed line, and refuses a link that carries this app's own pin.
 The link stays in the main process (`ShellJoins.joinAt`, `src/main/shellJoin.ts`, `inf:devices:join-at`): the window reads only the paste path's question, and `inf:devices:join-held` joins with the held link as a pasted one joins, dialing first the host SSH reached (`linkDialingFirst`).
 Beside a command the window started, the command's first mate runs `RemoteLogin.linkAt` and answers the link over the local door with `inf:devices:link-at`, which only the window's program asks: the window's page is served no such request, and `infinitary-axi` reaches none (`PROGRAM_ONLY_CHANNELS`, `src/shared/ipc.ts`; `docs/run.md`, "Joining another computer").
@@ -1025,7 +1035,10 @@ The welcome screen's Another computer sets the first mate up on a computer by it
 The copy goes into that account's `~/Applications` (`homeReceive`, `src/core/devices/farHome.ts`), then `HOME_START` runs its `start-at-boot` and says whether that computer has a private-network address, the firewall `firewallKeepsOut` would name there, whether a Mac account is logged in and whether a Linux account lingers.
 `MAKE_ACCOUNT` makes the ordinary account, keeps an existing one, adds root's authorized keys to it as that account (`su`), so a link the account placed in its `.ssh` never leads root to another file, stops when the account has no home folder, and turns linger on; the key line said yes to is remembered under the new address too, the look's checks run again as that account, and the Ubuntu package is installed over root's sign-in, since the new account has no `sudo`.
 A look whose account already runs work for a first mate, or whose closed window joined one (`joined`, `windowHome`), stops it as `already-joined`, before an account is made and again as that account.
-The link request that finds Infinitary already running there lets the setup go on only when it answers that none is open; one that controls another computer, an answer with no link or one it cannot read stops it.
+The link request that finds Infinitary already running there lets the setup go on only when it answers that none is open;
+one that works for another first mate stops it as `already-joined`,
+and one that controls another computer,
+an answer with no link or one it cannot read stops it.
 An SSH failure while making the account, sending the copy or starting it names its step and port as adding a computer's does (`refusedOver`), and a stop after an account was made or the package went in says so (`changed`), so the window does not say nothing changed there.
 `inf:devices:home-at-cancel` asks it to stop at the next step, deleting the copy it sent when nothing started yet; the window sends it too when the screen goes away mid-setup, and only the run under way clears it.
 It adds no computer here: the window then joins by its address (above), and the feed carries the same setup lines adding a computer does.

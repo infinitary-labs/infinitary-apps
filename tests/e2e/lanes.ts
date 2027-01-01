@@ -320,6 +320,7 @@ export const APPLICATION_SUITES = [
  * (docs/testing.md, "Each Linux job's kind").
  */
 export const FAR_LINUX_JOURNEYS = [
+  "connect-first-mate.spec.ts",
   "devices-address.spec.ts",
   "devices-reach-after-drop.spec.ts",
   "devices-ssh.spec.ts",

@@ -28,7 +28,7 @@ import {
 import type { JoinAtAnswer, JoinAtOptions } from "@shared/joinByAddress";
 import { REMOTE_ACCESS_DISABLED, remoteRefusal } from "@shared/managedPolicy";
 import type { PanelFiles, PanelFilesRequest, PanelLibrary } from "@shared/personal/panelFiles";
-import { remoteAllowed } from "@shared/remoteAccess";
+import { allowedRemoteKinds, remoteAllowed } from "@shared/remoteAccess";
 import { VIEW_PUSHES } from "@shared/viewPushes";
 import type { WorkSetupReport } from "@shared/workSetup";
 import { Attendance } from "./attendance";
@@ -173,6 +173,7 @@ export class Shell {
       tailscale: this.tailscale,
       dispatch: (channel, rawArgs) => this.dispatch(channel, rawArgs),
       showsAnother: () => this.showsAnother(),
+      nameOfHome: (pin, own) => this.nameOfHome(pin, own),
       switchToView: (owned) => this.switchToView(owned),
       showNow: (id) => this.showNow(id),
     });
@@ -230,6 +231,7 @@ export class Shell {
         void this.tailscale.stopView(true).catch((error: unknown) => console.warn(String(error)));
         this.stopRemoteView();
       } else this.openLinks();
+      this.tellFirstMates();
     });
     if (!this.options.headless) {
       const attendance = new Attendance({
@@ -857,6 +859,7 @@ export class Shell {
         takeOver: id === shown ? undefined : this.rowTakeOver(id),
       });
     }
+    const effective = this.options.policy?.current().effective;
     return {
       shown,
       rows,
@@ -865,7 +868,17 @@ export class Shell {
       joinsByAddress:
         this.joins.joinable() || (this.mode?.kind === "view" && this.options.signIn !== undefined),
       keeps: this.keepsNow,
+      ...(effective && !remoteAllowed(effective, "computer-windows")
+        ? { organizationAllows: allowedRemoteKinds(effective) }
+        : {}),
     };
+  }
+
+  /** The kept first mate whose home has this public pin, or this computer's own, by its computer's name. */
+  private nameOfHome(pin: string, own: boolean): string | null {
+    if (own) return this.ownName ?? HERE.this;
+    const kept = this.firstMates.kept().find(({ record }) => record.grant.homeKey === pin);
+    return kept ? (this.keptName(kept.id) ?? kept.record.grant.at) : null;
   }
 
   /** The list as `firstMatesView` says it, with whether a join keeps the others read again now. */

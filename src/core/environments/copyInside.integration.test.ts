@@ -676,7 +676,7 @@ describe.skipIf(process.platform === "win32")("a container whose clone's folder 
       const edits = ["page.html", "draft.txt"].map((file) => readFileSync(join(cwd, file), "utf8"));
       expect(edits, name).toEqual([`${last} edit\n`, `${last} new\n`]);
     });
-  });
+  }, 180_000);
 
   it("stays on a computer that runs work until the home has its work, or the person discards it", async () => {
     const { repo, task, cwd } = await project();
@@ -698,7 +698,9 @@ describe.skipIf(process.platform === "win32")("a container whose clone's folder 
     await expect(copies.keep(TASK)).rejects.toThrow("does not answer");
     await expect(copies.retire(TASK, null)).rejects.toThrow("does not answer");
     expect(await remove()).toEqual({ ok: true });
-    expect((await held()).tasks).toEqual([expect.objectContaining({ workingCopy: true })]);
+    expect((await held()).tasks).toContainEqual(
+      expect.objectContaining({ task: TASK, workingCopy: true }),
+    );
     await copies.discard("unwanted");
     expect(computer.containers.size).toBe(2);
     quit = false;

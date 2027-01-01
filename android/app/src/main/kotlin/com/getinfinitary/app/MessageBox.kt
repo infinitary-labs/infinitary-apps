@@ -217,20 +217,22 @@ fun MessageBox(
     LaunchedEffect(lastTurn) { if (sending != null && TurnMark.of(lastTurn) != sentFrom) sending = null }
     LaunchedEffect(intents, lost) { if (lost && intents.none { it.kind is PhoneIntent.Kind.Send }) { lost = false; sending = null } }
 
+    /** Reads the photos into the box. */
+    suspend fun readPhotos(picked: List<Uri>) {
+        adding++
+        try {
+            problem = addPickedPhotos(context.contentResolver, picked, { photos }, { photos.add(it) }, sets, PhoneMessages.`phoneComposerPhotoFailed`())
+        } finally {
+            adding--
+        }
+    }
+
     /**
-     * Reads the photos into the box. A picture a keyboard hands over can be read only until the InputContentInfo inside
-     * `grant` is collected, so the read holds `grant` until it ends.
+     * Reads picked or pasted photos into the box. A picture a keyboard hands over can be read only until the
+     * InputContentInfo inside `grant` is collected, so the read holds `grant` until it ends.
      */
     fun addPhotos(picked: List<Uri>, grant: Any? = null) {
-        scope.launch {
-            adding++
-            try {
-                problem = addPickedPhotos(context.contentResolver, picked, { photos }, { photos.add(it) }, sets, PhoneMessages.`phoneComposerPhotoFailed`())
-            } finally {
-                adding--
-                Reference.reachabilityFence(grant)
-            }
-        }
+        scope.launch { try { readPhotos(picked) } finally { Reference.reachabilityFence(grant) } }
     }
 
     val picker = rememberLauncherForActivityResult(
@@ -240,7 +242,7 @@ fun MessageBox(
     ) { picked ->
         if (picked.isNotEmpty()) addPhotos(picked)
     }
-
+    val takePhoto = rememberTakePhoto(refused = { problem = PhoneMessages.`phoneCardsCameraNotAllowed`() }) { taken -> readPhotos(listOf(taken)) }
 
     val canChange = changesOff == null
     // The turn the box offers to interrupt; a phone that may change nothing offers none.
@@ -415,12 +417,12 @@ fun MessageBox(
                 // 8 dp still keeps the words off its edge.
                 val restsEmpty = besideRest && text.isBlank() && photos.isEmpty() && !loading
                 if (canChange && !besideRest) {
-                    IconButton(
-                        onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    PhotosButton(
+                        "photos-button", PhoneMessages.`phoneComposerPhotos`(), icon = 20.dp,
                         enabled = !loading && PhonePictureBudget.hasRoom(photos.map { it.data.size }, sets),
-                        modifier = middle.size(44.dp).testTag("photos-button")
-                            .semantics { contentDescription = PhoneMessages.`phoneComposerPhotos`() },
-                    ) { Icon(PhoneIcons.image, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(20.dp)) }
+                        choose = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        take = takePhoto, modifier = middle,
+                    )
                 }
                 Box(
                     Modifier.weight(1f).then(if (onTop) Modifier.alignBy { firstLine / 2 } else Modifier)

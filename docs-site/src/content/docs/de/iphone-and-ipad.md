@@ -154,6 +154,7 @@ Sie kehrt auch zurück, wenn das Fenster breit genug wird.
 
 Das Nachrichtenfeld sitzt am Fuß von **Übersicht**.
 Tipp, oder nutz das Diktieren deiner Tastatur, und hänge Fotos an: Die Fototaste bietet **Fotos auswählen** und, wenn dein Gerät eine Kamera hat, **Foto aufnehmen**.
+Die Fototaste der Android-App bietet dasselbe.
 Eine Nachricht nimmt Fotos bis zu 25 MB zusammen; von einem Computer mit einer älteren Version von Infinitary nimmt sie vier.
 Im Protokoll einer Aufgabe nimmt auch das Feld am Fuß ihres Tabs **Crewmitglied** Fotos und sendet sie auch ohne Text.
 Tipp auf ein Foto, das aufs Senden wartet, um es im Vollbild zu sehen und dort durch die übrigen zu blättern.

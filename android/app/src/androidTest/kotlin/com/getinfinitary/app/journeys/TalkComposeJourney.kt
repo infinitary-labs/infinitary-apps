@@ -2,6 +2,7 @@ package com.getinfinitary.app.journeys
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.pm.PackageManager
 import android.graphics.Rect
 import android.os.PersistableBundle
 import android.view.KeyEvent
@@ -15,7 +16,8 @@ import org.junit.runner.RunWith
 import java.util.regex.Pattern
 
 /**
- * The `talk-compose` part (scripts/android-test-plan.ts), what the iPhone's `testComposeAndSend` checks: a library photo
+ * The `talk-compose` part (scripts/android-test-plan.ts), what the iPhone's `testComposeAndSend` checks: the photo button
+ * offers Take photo where the device has a camera; a library photo
  * and typed words stay in Home's message box across the tabs, a turn on its side and the computer's sheet, where
  * Ctrl+Enter sends nothing; a tap on the waiting photo opens it full screen and only its cross removes it; a copied picture pastes in as one more photo; the ask goes to the Mac with both photos and
  * the card in view; the reply line opens the Conversation at that round, which keeps the saved words and sends nothing;
@@ -38,6 +40,7 @@ class TalkComposeJourney : TalkJourney() {
         val words = fixture.getString("text")
         // Beside a card the box at rest draws no Photos button; focus draws it.
         focusMessageBox()
+        photoMenu()
         choosePhoto(By.res("photos-button"), "photo-chip")
         type(By.res("message-input"), words)
         picture("message-and-photo")
@@ -80,6 +83,20 @@ class TalkComposeJourney : TalkJourney() {
         takeBack(fixture.getString("takeBackWords"))
         interrupts(fixture.getString("hangWords"), fixture.getString("hangAnswer"))
         requireEveryFact()
+    }
+
+    /** #1293: where Android reports a camera, the photo button's menu offers Take photo beside the library. */
+    private fun photoMenu() {
+        if (!instrumentation.targetContext.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) return
+        tap(By.res("photos-button"))
+        fact("With a camera the photo button offers Choose photos and Take photo") {
+            requireWords(By.res("choose-photos"), "Choose photos", "The menu's library choice")
+            requireWords(By.res("take-photo"), "Take photo", "The menu's camera choice")
+            picture("photo-menu")
+        }
+        if (!exists(By.res("choose-photos"))) return
+        back()
+        requireThat(waitForGone(By.res("choose-photos")), "The photo menu stayed open after Back")
     }
 
     private fun talkState() = home("talk-state", method = "GET")

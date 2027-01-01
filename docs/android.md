@@ -236,7 +236,12 @@ and it comes back when the computer returns it once the critique or advice is in
 a refusal brings it back with the change notice.
 Replies keep their drafts per card, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
 A card's field takes photos from the library through Android's Photo Picker, its Add photos button inside the field's leading end, within the pictures the computer takes; they wait as chips above the field, kept per card while the app runs, and open as the message box's do ("The message box and the Conversation").
-On a phone with a camera, Add photos opens a menu of Choose photos and Take photo, which asks for the camera once and adds the photo it takes (`rememberTakePhoto`); a picture pasted into a card's reply or a task's steer joins its photos as one pasted into the message box does.
+On a phone with a camera,
+Add photos opens a menu of Choose photos and Take photo,
+which asks for the camera once and adds the photo it takes (`PhotosButton`,
+`rememberTakePhoto`),
+and the message box's photo button opens the same menu;
+a picture pasted into a card's reply or a task's steer joins its photos as one pasted into the message box does.
 A reply longer than the computer takes (`PhoneLimits.reply`) says so under the field, and its Send waits.
 A reply sends its words, photos and queued notes together, and a photo or note alone is a reply.
 A footer choice or a note's button carries the field's photos and queued notes in its value beside its answers (`choice-attachments`), and a line over the buttons names what goes in the Mac's words, such as "1 picture and 1 note go with your choice"; the field lets them go once the computer accepts.
@@ -485,7 +490,13 @@ On a phone on its side the message box draws no rounds, as an iPhone on its side
 While a stylus is in use, the message box moves to the top of Home's column with room for four lines, as the iPad's does for Apple Pencil (`docs/ios.md`, "Native shell and component ownership"; `PhoneStylus.kt`): a stylus touching or held over the window moves it, and a finger on a field, or a hardware key that focuses one, puts it back at the foot.
 A field a stylus took for writing keeps the box where it is until the writing ends, and the box moves in one column and beside a tablet's sidebar, never while the layout heeds a fold or a card is maximized (`PhonePages.composerOnTop`).
 On Android 14 and later every text field takes handwriting, the message box, a card's reply and fields, the steer box and the Tasks search among them; a stylus stroke over Home's stage no longer puts the keyboard down, so a stroke that starts writing keeps its field (`KeyboardDown.kt`).
-It sends the words and up to the picture budget's photos, from the system Photo Picker or pasted, as JPEG of at most 2,048 px with 12 MB a set (`PhonePictureBudget.SET_BYTES`) rather than the iPhone's 25 MB: a message goes as one frame, and OkHttp closes the socket rather than send more than 16 MiB (`PhoneSocket.MOST_BYTES`), so a longer message is refused before it is sent and stays in the box.
+It sends the words and up to the picture budget's photos,
+from the system Photo Picker,
+the camera or pasted,
+as JPEG of at most 2,048 px with 12 MB a set (`PhonePictureBudget.SET_BYTES`) rather than the iPhone's 25 MB:
+a message goes as one frame,
+and OkHttp closes the socket rather than send more than 16 MiB (`PhoneSocket.MOST_BYTES`),
+so a longer message is refused before it is sent and stays in the box.
 The app asks for Android's large heap, since encoding such a frame holds several copies of it at once; dictation is the keyboard's own.
 While the box is empty,
 Send's place holds Call for a computer whose build offers calls,

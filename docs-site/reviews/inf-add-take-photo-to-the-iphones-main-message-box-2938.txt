@@ -20,3 +20,14 @@ reviewed ru/iphone-and-ipad.md #talk-to-your-first-mate read=bbe74265e67d140b li
 reviewed vi/iphone-and-ipad.md #talk-to-your-first-mate read=bbe74265e67d140b lines=14c4e89f,22495dc8,74b4249e
 reviewed zh-hans/iphone-and-ipad.md #talk-to-your-first-mate read=bbe74265e67d140b lines=14c4e89f,22495dc8,74b4249e
 reviewed zh-hant/iphone-and-ipad.md #talk-to-your-first-mate read=bbe74265e67d140b lines=14c4e89f,22495dc8,74b4249e
+reviewed ar/iphone-and-ipad.md #talk-to-your-first-mate read=0fdb26ca21592154 lines=14c4e89f,e10ac2f7,22495dc8,74b4249e
+reviewed de/iphone-and-ipad.md #talk-to-your-first-mate read=0fdb26ca21592154 lines=14c4e89f,e10ac2f7,22495dc8,74b4249e
+reviewed es/iphone-and-ipad.md #talk-to-your-first-mate read=0fdb26ca21592154 lines=14c4e89f,e10ac2f7,22495dc8,74b4249e
+reviewed fr/iphone-and-ipad.md #talk-to-your-first-mate read=0fdb26ca21592154 lines=14c4e89f,e10ac2f7,22495dc8,74b4249e
+reviewed ja/iphone-and-ipad.md #talk-to-your-first-mate read=0fdb26ca21592154 lines=14c4e89f,e10ac2f7,22495dc8,74b4249e
+reviewed ko/iphone-and-ipad.md #talk-to-your-first-mate read=0fdb26ca21592154 lines=14c4e89f,e10ac2f7,22495dc8,74b4249e
+reviewed pt-br/iphone-and-ipad.md #talk-to-your-first-mate read=0fdb26ca21592154 lines=14c4e89f,e10ac2f7,22495dc8,74b4249e
+reviewed ru/iphone-and-ipad.md #talk-to-your-first-mate read=0fdb26ca21592154 lines=14c4e89f,e10ac2f7,22495dc8,74b4249e
+reviewed vi/iphone-and-ipad.md #talk-to-your-first-mate read=0fdb26ca21592154 lines=14c4e89f,e10ac2f7,22495dc8,74b4249e
+reviewed zh-hans/iphone-and-ipad.md #talk-to-your-first-mate read=0fdb26ca21592154 lines=14c4e89f,e10ac2f7,22495dc8,74b4249e
+reviewed zh-hant/iphone-and-ipad.md #talk-to-your-first-mate read=0fdb26ca21592154 lines=14c4e89f,e10ac2f7,22495dc8,74b4249e

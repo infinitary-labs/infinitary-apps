@@ -154,6 +154,7 @@ Thanh bên cũng quay lại khi cửa sổ đủ rộng.
 
 Ô tin nhắn nằm ở cuối **Trang chủ**.
 Hãy nhập, hoặc dùng tính năng đọc chính tả của bàn phím, và đính kèm ảnh: nút ảnh có **Chọn ảnh** và, nếu thiết bị của bạn có camera, **Chụp ảnh**.
+Nút ảnh trong ứng dụng Android cũng có các lựa chọn này.
 Một tin nhắn nhận ảnh với tổng dung lượng tối đa 25 MB; từ máy tính chạy phiên bản Infinitary cũ hơn, tin nhắn nhận bốn ảnh.
 Trong hồ sơ của một tác vụ, ô ở cuối thẻ mục **Thủy thủ** cũng nhận ảnh, và gửi chúng đi ngay cả khi chưa nhập gì.
 Chạm vào một ảnh đang chờ gửi để xem ảnh toàn màn hình và lướt qua các ảnh khác tại đó.

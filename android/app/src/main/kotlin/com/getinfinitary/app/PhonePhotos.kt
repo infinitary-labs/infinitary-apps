@@ -48,7 +48,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +62,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneLimits
 import com.getinfinitary.kit.PhoneMessages
@@ -263,6 +269,32 @@ private fun WaitingPhotoViewer(photos: List<PhonePhoto>, at: Int, show: (PhonePh
         presentation, assets, at, onPage = { show(photos[it]) }, onClose = close,
         title = PhoneMessages.`composerPicturesNotSent`(), onRemove = remove,
     )
+}
+
+/**
+ * The photo button of the message box and a card's field. Where the phone has a camera (`take`, from `rememberTakePhoto`) it
+ * opens the iPhone's menu of Choose photos and Take photo; elsewhere it opens the library itself.
+ */
+@Composable
+internal fun PhotosButton(tag: String, name: String, icon: Dp, enabled: Boolean, choose: () -> Unit, take: (() -> Unit)?, modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    var menu by remember { mutableStateOf(false) }
+    Box(modifier) {
+        IconButton(
+            onClick = { if (take != null) menu = true else choose() }, enabled = enabled,
+            modifier = Modifier.size(44.dp).testTag(tag).semantics { contentDescription = name },
+        ) { Icon(PhoneIcons.image, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(icon)) }
+        if (take != null) DropdownMenu(menu, onDismissRequest = { menu = false }, containerColor = palette.panel, modifier = Modifier.semantics { testTagsAsResourceId = true }) {
+            DropdownMenuItem(
+                text = { Text(PhoneMessages.`phoneCardsChoosePhotos`(), style = PhoneFonts.callout, color = palette.text) },
+                onClick = { menu = false; choose() }, modifier = Modifier.testTag("choose-photos"),
+            )
+            DropdownMenuItem(
+                text = { Text(PhoneMessages.`phoneCardsTakePhoto`(), style = PhoneFonts.callout, color = palette.text) },
+                onClick = { menu = false; take() }, modifier = Modifier.testTag("take-photo"),
+            )
+        }
+    }
 }
 
 /**

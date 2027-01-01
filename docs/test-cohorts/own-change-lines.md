@@ -13,7 +13,8 @@ what an older computer is asked,
 and a pushed version counted once as its checks are first read.
 Its budget is 10 s (Mac slowest case 1.2 s).
 `src/core/workspace/ancestry.bounded.test.ts` is the bounded check of which recorded version a change is measured from (`nearestAncestor`).
-It writes every history of four commits into one folder and asks 840 times, eight at a time.
-Its budget is 60 s (Mac 5.2 s for its one case).
+It writes every history of four commits into one folder and asks 840 times, eight at a time,
+and 336 times more, in every order of all three versions, beside one whose own history lacks a commit.
+Its budget is 60 s (Mac 17 s for its one case, on a loaded host).
 `src/core/workspace/changeLines.test.ts` also counts the git processes a count among 40 recorded batch versions starts.
 Its budget for that case is 15 s.

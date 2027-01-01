@@ -233,6 +233,8 @@ A round is one thing the captain did and what came back: a message and the reply
   A message sent becomes the newest round at once (`user_turn`, which carries its `askId` and `sentAt`, so a message sent from a card, the command or the phone can be taken back too), the round it follows becomes the older one, and the round before that leaves; one sent while the first mate is busy keeps the spinning mark.
   After a spoken message the window reads the last turn again, since a call's request may have replaced the round it follows (`docs/live-voice.md`, "The bridge").
   A new card round does the same once the strip reads it.
+  When a line of the first mate's arrives while such a read is out, the window asks again instead of drawing that read (`loadLastTurn`, `store.ts`),
+  since the home may have read it before the line: a message put back with Try again keeps its answer however late the read lands.
   The older round comes back as the older round on a new round even after it dissolved.
   Becoming the second-to-last round starts 15 seconds of visible reading time, then only that older round dissolves in place over `--dur-slow` (700 ms), with no movement; the newest round stays until the next round.
   The clock belongs to the older round’s arrival, not the newest reply’s completion or eligibility: work, a queued receipt, an unanswered newest message or a newest problem neither delays nor restarts it.
@@ -643,7 +645,10 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   an operational wake leaves it alone),
   `settingsMigrations.test.ts` (migration 68),
   `store.test.ts` ("the last turn above the input",
-  an undo line beside the message it names),
+  an undo line beside the message it names,
+  the answer to a message tried again kept when the press's read lands after it),
+  `lastTurnReads.bounded.test.ts` (every order of up to seven steps of Try again, an answer, an interrupt and the reads out:
+  the window ends on the answer its home keeps and never goes back behind a line it heard),
   `LastTurn.test.tsx` (what each bubble says,
   the revert icon with no words,
   a taken-back message's marks),

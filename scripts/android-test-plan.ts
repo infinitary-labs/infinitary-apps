@@ -138,6 +138,7 @@ export const ANDROID_PARTS = [
   { name: "cards-run", test: "com.getinfinitary.app.journeys.CardsRunJourney", iphone: "cards-run" },
   // A card's live reads: it reads the shown card's body through `CardBodyJourney`.
   { name: "cards-reads", test: "com.getinfinitary.app.journeys.CardsReadsJourney", iphone: "cards-reads", owns: [CARD_BODY] },
+  { name: "cards-directions", test: "com.getinfinitary.app.journeys.CardsDirectionsJourney", iphone: "cards-directions", devices: ["tablet"], why: "the words open beside a link in the wide layout's card column, and Knowledge fills the taller stage", owns: [CARD_BODY, "android/app/src/main/kotlin/com/getinfinitary/app/CardDirection.kt"] },
   // A card shared from its menu, a vote and a note from its link, and End link: it reads the body's counts through `CardBodyJourney`.
   { name: "cards-share", test: "com.getinfinitary.app.journeys.CardsShareJourney", iphone: "cards-share", devices: ["tablet"], why: "the Share sheet and From the link open beside the sidebar in the wide layout, and Android's share sheet comes up over it", owns: [CARD_BODY] },
   // A tap on Copy puts a card's whole block of text to take out on the device's clipboard, read in the app's process.

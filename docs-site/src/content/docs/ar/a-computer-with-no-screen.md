@@ -38,7 +38,7 @@ description: شغّل Infinitary بأمر على خادم Linux أو حاسوب 
 
 ## 1. تثبيت Infinitary {#1-install-infinitary}
 
-في [صفحة التنزيلات](https://getinfinitary.com/downloads/#linux)، انسخ رابط الحزمة المناسبة لنظام ذلك الحاسوب.
+في [صفحة التنزيلات](https://getinfinitary.com/ar/downloads/#linux)، انسخ رابط الحزمة المناسبة لنظام ذلك الحاسوب.
 ثم نزّلها على الحاسوب الذي بلا شاشة وثبّتها.
 على Ubuntu:
 

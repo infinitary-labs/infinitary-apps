@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { GITHUB_STARTS, readStarts, SETTING_FILE } from "../scripts/intake/sending.mjs";
-import { passMark, readPass } from "../scripts/intake-labels.mjs";
+import { passMark, readPass, readPlace } from "../scripts/intake-labels.mjs";
 import {
   type Commits,
   KEPT_BASE,
@@ -16,11 +16,13 @@ import {
   addPull,
   addRun,
   addVersion,
+  bringMainIn,
   bringUpToDate,
   emptyWorld,
   HOUR,
   iso,
   MINUTE,
+  mainMoves,
   NOW,
   outsideGitHub,
   type Pull,
@@ -690,6 +692,89 @@ describe("starting a reviewed outside version", () => {
     expect(await reads(30)).toBe(await reads(3));
   });
 
+  // The ask: "it should pass over such a version and say so, keeping its place", after a review of
+  // #2160 found that its turn would have spent one of the day's starts on a version that cannot merge.
+  describe("a passed version that conflicts with main", () => {
+    /** #2160, then one behind it, with one start left in the day. */
+    const conflicted = () => {
+      const world = emptyWorld();
+      startEarlier(world, 59);
+      const pull = addPull(world, 2160, "ann");
+      say(world, 2160, passMark(pull.head.sha));
+      world.now += MINUTE;
+      const behind = addPull(world, 2881, "bob");
+      say(world, 2881, passMark(behind.head.sha));
+      mainMoves(pull, false);
+      return { world, pull, behind };
+    };
+    const SAYS =
+      "#2160: passed over: it conflicts with main, and keeps its place until main is brought in";
+
+    it("is passed over with the reason, and the day's last start goes to the next in line", async () => {
+      const { world, pull, behind } = conflicted();
+      const { said } = await run(world);
+      expect(said.split("\n")).toContain(SAYS);
+      expect(namesWaiting(world, pull.head.sha)).toHaveLength(3);
+      expect(namesWaiting(world, behind.head.sha)).toEqual(["contributors-mac"]);
+    });
+
+    it("starts ahead of the version passed after it once the crew brought main in", async () => {
+      const { world, pull, behind } = conflicted();
+      behind.draft = true;
+      await run(world);
+      bringUpToDate(world, pull, "e".repeat(40));
+      behind.draft = false;
+      await run(world);
+      expect(namesWaiting(world, pull.head.sha)).toEqual(["contributors-mac"]);
+      expect(namesWaiting(world, behind.head.sha)).toHaveLength(3);
+    });
+
+    it("takes no Mac when main came to conflict after its Linux checks passed", async () => {
+      const { world, pull } = passed();
+      await run(world);
+      end(world, pull.head.sha, "success");
+      mainMoves(pull, false);
+      const { writes, looksAgain } = await run(world);
+      expect(writes).toEqual([]);
+      // Only a new version ends the conflict, and its pass or main's next run starts the job again.
+      expect(looksAgain).toBe(false);
+      expect(namesWaiting(world, pull.head.sha)).toEqual(["contributors-mac"]);
+    });
+
+    it("costs no read of its own once GitHub's list says so", async () => {
+      const reads = async (count: number) => {
+        const world = emptyWorld();
+        for (let number = 1; number <= count; number++) {
+          const pull = addPull(world, number, `author${number}`);
+          say(world, number, passMark(pull.head.sha));
+          Object.assign(pull, { mergeable: false, merges: false });
+        }
+        return (await run(world)).reads;
+      };
+      expect(await reads(30)).toBe(await reads(3));
+    });
+
+    // GitHub: "if the value is null, then GitHub has started a background job to compute the mergeability."
+    it("is looked at again when GitHub does not say whether it merges", async () => {
+      const { world, pull } = passed();
+      mainMoves(pull, null);
+      const { writes, said, looksAgain } = await run(world);
+      expect(writes).toEqual([]);
+      expect(said).toContain("#1897: passed over: GitHub has not worked out whether it merges");
+      expect(looksAgain).toBe(true);
+      mainMoves(pull, true);
+      expect((await run(world)).writes).toHaveLength(2);
+    });
+
+    it("says so in a run started by hand", async () => {
+      const { world } = conflicted();
+      const { said } = await run(world, { event: "workflow_dispatch", pull: "2160" });
+      expect(said.split("\n")[0]).toBe(
+        "#2160: would not start: it conflicts with main, and keeps its place until main is brought in",
+      );
+    });
+  });
+
   // On Dec 29, in 40 seconds soon after batch run 52487622707 ended, crewmates started eight versions
   // by hand, each on its own reading, against the limit approved then, two at once.
   // The ask: "Let one owner hold the limits on outside checks for crew updates too".
@@ -829,6 +914,116 @@ describe("starting a reviewed outside version", () => {
         ]);
       },
     );
+
+    // The ask for a place that survives main: "Decide [...] when an author's push that changes none of
+    // their own lines may keep the place, without letting an unreviewed change start checks."
+    describe("when an author brought main in themself", () => {
+      const [BEFORE, AFTER] = [2500, 2600];
+      /** `number`, passed at `at`, with one passed an hour before it and one an hour after. */
+      const inLine = (number: number, sha: string, at: string) => {
+        const world = emptyWorld();
+        const pull = addPull(world, number, `author${number}`, { sha });
+        const [before, after] = [BEFORE, AFTER].map((each) =>
+          addPull(world, each, `author${each}`),
+        ) as [Pull, Pull];
+        for (const [index, each] of [before, pull, after].entries()) {
+          world.now = Date.parse(at) + (index - 1) * HOUR;
+          say(world, each.number, passMark(each.head.sha));
+        }
+        world.now += HOUR;
+        return { world, pull };
+      };
+      /** The author pushes `sha`, which only brings main in, and a review passes it `mark`. */
+      const authorBrings = (world: World, pull: Pull, sha: string, mark = passMark(sha)) => {
+        bringMainIn(world, pull, sha);
+        world.now += HOUR;
+        say(world, pull.number, mark);
+      };
+      const orderOf = async (world: World) =>
+        [...new Set(turnsOf(world, (await run(world)).writes))].map((turn) =>
+          Number(turn.split("#")[1]),
+        );
+
+      it.each([
+        [
+          "#2160, whose author brought main in at 9f1fbc3 as the script asked",
+          2160,
+          "9f1fbc3",
+          "2026-12-30T05:24:00Z",
+        ],
+        [
+          "#2881, whose author brought main in unasked at 56ef36e",
+          2881,
+          "56ef36e",
+          "2026-12-29T10:06:00Z",
+        ],
+        [
+          "#2868, whose author brought main in at f04e904 as the script asked",
+          2868,
+          "f04e904",
+          "2026-12-30T12:00:00Z",
+        ],
+      ])(
+        "keeps the place of %s, once the review names the version passed first",
+        async (_name, number, short, at) => {
+          const sha = short.padEnd(40, "0");
+          const { world, pull } = inLine(number, "1".repeat(40), at);
+          // The script's own request came between the two, and takes nothing back.
+          say(world, number, TURN_BACK, "github-actions[bot]", "Bot");
+          authorBrings(world, pull, sha, passMark(sha, "1".repeat(40)));
+          expect(await orderOf(world)).toEqual([BEFORE, number, AFTER]);
+        },
+      );
+
+      // #3411 lost its place three times in two days, each time to a rebase that kept its own lines.
+      it("keeps it through three such versions, and through the crew's updates between them", async () => {
+        const { world, pull } = inLine(3411, "1".repeat(40), "2026-12-29T20:05:00Z");
+        authorBrings(world, pull, "2".repeat(40), passMark("2".repeat(40), "1".repeat(40)));
+        bringUpToDate(world, pull, "3".repeat(40));
+        authorBrings(world, pull, "4".repeat(40), passMark("4".repeat(40), "3".repeat(40)));
+        authorBrings(world, pull, "5".repeat(40), passMark("5".repeat(40), "4".repeat(40)));
+        expect(await orderOf(world)).toEqual([BEFORE, 3411, AFTER]);
+      });
+
+      it.each<[string, (world: World, pull: Pull) => void]>([
+        [
+          "its pass names no earlier version",
+          (world, pull) => authorBrings(world, pull, "2".repeat(40)),
+        ],
+        [
+          "the version its pass names was never passed",
+          (world, pull) =>
+            authorBrings(world, pull, "2".repeat(40), passMark("2".repeat(40), "9".repeat(40))),
+        ],
+        [
+          "a review asked for changes in between",
+          (world, pull) => {
+            say(world, pull.number, TURN_BACK);
+            authorBrings(world, pull, "2".repeat(40), passMark("2".repeat(40), "1".repeat(40)));
+          },
+        ],
+        [
+          "its author typed the pass that names it",
+          (world, pull) => {
+            authorBrings(world, pull, "2".repeat(40));
+            const typed = passMark("2".repeat(40), "1".repeat(40));
+            say(world, pull.number, typed, pull.user.login);
+          },
+        ],
+      ])("goes to the end when %s", async (_name, bring) => {
+        const { world, pull } = inLine(2160, "1".repeat(40), "2026-12-30T05:24:00Z");
+        bring(world, pull);
+        expect(await orderOf(world)).toEqual([BEFORE, AFTER, 2160]);
+      });
+
+      it("starts nothing on it before its own review, whatever the earlier version's pass", async () => {
+        const { world, pull } = inLine(2160, "1".repeat(40), "2026-12-30T05:24:00Z");
+        addVersion(world, pull, "2".repeat(40));
+        // A pass that only names the newest version's place is a pass of another version.
+        say(world, 2160, passMark("1".repeat(40), "2".repeat(40)));
+        expect(await orderOf(world)).toEqual([BEFORE, AFTER]);
+      });
+    });
 
     // On Dec 28 #766's run lost three Mac jobs to a network fault. Each time room opened, new versions
     // took it, #2036 and #2500 first, and 29 more waited ahead of the rerun, whenever they were passed.
@@ -1269,11 +1464,17 @@ describe("the pass mark and the setting", () => {
     const mark = `<!-- infinitary-review-pass v1 sha=${sha} -->`;
     expect(passMark(sha)).toBe(mark);
     expect(readPass(`Reviewed.\n\n${mark}\n`)).toBe(sha);
+    expect(readPlace(mark)).toBeNull();
+    const earlier = "9f1fbc3b0e8898f21b68f566e2a5958fb6e01ee0";
+    const placed = `<!-- infinitary-review-pass v1 sha=${sha} place=${earlier} -->`;
+    expect(passMark(sha, earlier)).toBe(placed);
+    expect([readPass(placed), readPlace(placed)]).toEqual([sha, earlier]);
     for (const body of [
       `> ${mark}`,
       `${mark}\nmore words`,
       `\`${mark}\``,
       mark.replace(sha, "e357ae4"),
+      placed.replace(earlier, "9f1fbc3"),
       "",
       null,
     ])

@@ -24,11 +24,22 @@ const MAIN = "claude-opus-5-5";
 /**
  * `host`: the host's turn begins; `session`: the client takes it; `own` and
  * `sub`: a request of the turn or of a background subagent completes;
+ * `bare`: one of the turn completes and leaves no usage anywhere;
  * `first` and `last`: the oldest or newest cost report still out arrives;
  * `result`: the client's result; `over`: the turn is over, cut when its
  * requests had no result yet.
  */
-const EVENTS = ["host", "session", "own", "sub", "first", "last", "result", "over"] as const;
+const EVENTS = [
+  "host",
+  "session",
+  "own",
+  "bare",
+  "sub",
+  "first",
+  "last",
+  "result",
+  "over",
+] as const;
 type Event = (typeof EVENTS)[number];
 type Request = { id: string; bit: number; model: string; turn?: number };
 
@@ -69,6 +80,9 @@ class World {
       case "own":
       case "over":
         return this.stage === "running";
+      case "bare":
+        // A result cannot tell a subagent's share on the turn's own model from the turn's.
+        return this.stage === "running" && this.subModel !== MAIN;
       case "first":
         return this.unreported.length > 0;
       case "last":
@@ -103,6 +117,9 @@ class World {
       case "own":
         this.request({ model: MAIN, turn: this.turn });
         return;
+      case "bare":
+        this.send({ id: "req-bare", model: MAIN, turn: this.turn });
+        return;
       case "sub":
         this.request({ model: this.subModel });
         return;
@@ -130,7 +147,14 @@ class World {
   private request(made: Pick<Request, "model" | "turn">): void {
     const request = { ...made, id: `req-${this.bits}`, bit: this.bits };
     this.bits *= 2;
-    const scope = made.turn === undefined ? { parent_tool_use_id: "toolu_sub" } : {};
+    this.send(request);
+    this.unsettled.push(request);
+    this.unreported.push(request);
+  }
+
+  /** One request's frames, as the client streams them. */
+  private send(request: Pick<Request, "id" | "model" | "turn">): void {
+    const scope = request.turn === undefined ? { parent_tool_use_id: "toolu_sub" } : {};
     const message = { id: request.id, model: request.model };
     this.calls.observe(
       { type: "stream_event", event: { type: "message_start", message }, ...scope },
@@ -138,8 +162,6 @@ class World {
     );
     this.calls.observe({ type: "assistant", request_id: request.id, message, ...scope }, MAIN);
     this.calls.observe({ type: "stream_event", event: { type: "message_stop" }, ...scope }, MAIN);
-    this.unsettled.push(request);
-    this.unreported.push(request);
   }
 
   private report(request: Request | undefined): void {
@@ -223,9 +245,13 @@ function run(subModel: string): { orders: number; opened: number } {
 it.each([
   ["a model of its own", "claude-haiku-4-5"],
   ["the turn's own model", MAIN],
-])("records a turn's cause once, on its own first record, with subagents on %s", (_, model) => {
-  const { orders, opened } = run(model);
-  expect(orders).toBeGreaterThan(10_000);
-  // The walk reached orders in which two turns each had a record of their own.
-  expect(opened).toBeGreaterThan(0);
-});
+])(
+  "records a turn's cause once, on its own first record, with subagents on %s",
+  (_, model) => {
+    const { orders, opened } = run(model);
+    expect(orders).toBeGreaterThan(10_000);
+    // The walk reached orders in which two turns each had a record of their own.
+    expect(opened).toBeGreaterThan(0);
+  },
+  30_000,
+);

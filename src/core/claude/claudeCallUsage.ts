@@ -227,13 +227,15 @@ export class ClaudeCallUsage {
   /**
    * A turn none of whose own requests was priced on its own is opened by its
    * result, whose record of the turn's own model goes first, since a
-   * record's first row keeps the mark (`UsageStore.record`).
+   * record's first row keeps the mark (`UsageStore.record`). A result that
+   * names only other models holds a subagent's share alone and opens nothing.
    */
   private opened(usage: FmUsage): FmUsage {
     const model = this.opening?.asked?.model;
+    const main = usage.models?.find((part) => this.modelId(part.model) === model);
+    if (model !== undefined && usage.models && !main) return usage;
     const mark = this.opens();
     if (!mark.opensTurn) return usage;
-    const main = usage.models?.find((part) => this.modelId(part.model) === model);
     return {
       ...usage,
       ...(main && usage.models

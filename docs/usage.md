@@ -138,7 +138,8 @@ A custom connection's own usage, price and context size come from its earlier pr
   a background subagent's record never takes the wake,
   wherever it arrives,
   and the late record of a turn already over takes none.
-  A turn whose own requests were not priced separately is opened by what its result adds.
+  A turn whose own requests were not priced separately is opened by what its result adds, unless the result names only other models: that is a subagent's share, and the turn keeps no wake.
+  A result cannot tell a subagent's share on the turn's own model from the turn's, so there the share takes the wake when the turn's own requests left no usage.
   When that record splits into one row per model, only the first row, the turn's own model's, names the wake.
   A turn the client begins by itself because a background job ended has no inbox row, so the client's typed `task_notification` names it: `job-exit`, the kind a Pi crewmate's job end carries.
   A turn the client begins for any other reason, such as a monitor's event, keeps null, and so does one from a computer whose app sends no mark.

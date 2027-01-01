@@ -15,7 +15,7 @@ import { TaskService } from "../tasks/taskService";
 import { seedProject } from "../workspace/seedProject";
 import { CostLimitStore } from "./costLimitStore";
 import { openInMemoryDatabase } from "./db";
-import { localDate, type UsageNames, UsageStore } from "./usageStore";
+import { localDate, RECORDED_USAGE_NAMES, type UsageNames, UsageStore } from "./usageStore";
 
 describe("UsageStore", () => {
   // INF-3451 (Bedrock's month) and INF-9941's plan, part 1: a pay-per-use
@@ -1226,6 +1226,10 @@ it("keeps a Claude turn's cause on one row and moves no figure", () => {
       figures: {
         byTask: store.byTask("claude-task"),
         requests: store.requestsOf("claude-task", 2),
+        settings: store.summary(
+          { period: "all", scope: "all" },
+          { now: at, names: RECORDED_USAGE_NAMES },
+        ),
       },
     };
   };
@@ -1234,6 +1238,7 @@ it("keeps a Claude turn's cause on one row and moves no figure", () => {
   expect(named.causes).toEqual(["checks-finished", null]);
   expect(unnamed.causes).toEqual([null, null]);
   expect(named.figures).toEqual(unnamed.figures);
+  expect(named.figures.settings.total).toMatchObject({ input: 42, output: 9, cost: 0.5 });
   // No kind is still "not recorded" in Observe.
   expect(named.figures.requests?.kinds.map(({ kind }) => kind)).toEqual(["unmarked"]);
 });

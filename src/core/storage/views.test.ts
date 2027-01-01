@@ -219,7 +219,7 @@ function migratedFixture(): AppDatabase {
     )
     .run(T0 + 4 * MIN);
   const usage = before.prepare(
-    "INSERT INTO usage_events (task_id, account_id, provider, model, input, output, cache_read, cache_write, cost, at, woken_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    "INSERT INTO usage_events (task_id, account_id, provider, model, input, output, cache_read, cache_write, cost, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
   );
   usage.run(
     "t-build",
@@ -232,7 +232,6 @@ function migratedFixture(): AppDatabase {
     0,
     0.12,
     T0 + 5 * MIN,
-    "checks-finished",
   );
   usage.run(
     "firstmate",
@@ -245,7 +244,6 @@ function migratedFixture(): AppDatabase {
     null,
     null,
     T0 + 6 * MIN,
-    null,
   );
   before
     .prepare("INSERT INTO quota_snapshots (generated_at, fetched_at, json) VALUES (?, ?, ?)")
@@ -294,7 +292,12 @@ function migratedFixture(): AppDatabase {
     .prepare("INSERT INTO activity_events (kind, text, at) VALUES (?, ?, ?)")
     .run("you", "you · ship it", T0 + 8 * MIN);
   before.close();
-  return openDatabase(dir);
+  const db = openDatabase(dir);
+  // A column newer than the schema above, so only the upgraded record can hold it.
+  db.prepare(
+    "UPDATE usage_events SET woken_by = 'checks-finished' WHERE task_id = 't-build'",
+  ).run();
+  return db;
 }
 
 describe("the published views", () => {

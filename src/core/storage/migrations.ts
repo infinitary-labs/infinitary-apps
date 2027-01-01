@@ -1293,11 +1293,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // again, whether that was judged against an assumed cache lifetime, the
   // inbox message that woke the run, which counts the provider's reply
   // itself reported, and each request's own counts when one record holds
-  // several. Null on every existing row and on Claude's. Requests that never
-  // had an accounting record (one with no counts, or a summary's calls Pi
-  // gave no result for) go in their own table, which no Settings reader sees.
-  // `UsageStore.record` is the only writer; no published view reads them.
-  // Dropping the seven columns and the table reverses it.
+  // several. Null on every existing row and, all but the wake, on Claude's.
+  // Requests that never had an accounting record (one with no counts, or a
+  // summary's calls Pi gave no result for) go in their own table, which no
+  // Settings reader sees.
+  // `UsageStore.record` is the only writer; of these, `v_usage_v1` publishes
+  // only the wake. Dropping that view, the seven columns and the table
+  // reverses it.
   (db) => {
     addColumn(db, "usage_events", "request_kind", "TEXT");
     addColumn(db, "usage_events", "pause_ms", "INTEGER");

@@ -1476,6 +1476,7 @@
   "settingsHooksKeptNote": "Tego hooka nie można włączyć w obecnym zapisie. Zatwierdzona przez ciebie kopia, widoczna poniżej, działa dalej, dopóki go nie wyłączysz.",
   "settingsHooksKeptProgramNote": "Tego hooka nie można włączyć w obecnym zapisie, a uruchamiany przez niego program zmienił się lub zniknął. Hook zatrzymuje każde wywołanie, które obejmuje, dopóki go nie wyłączysz.",
   "settingsHooksManagedOnly": "Twoja organizacja uruchamia tylko własne hooki, więc twoje hooki i hooki twoich projektów są wyłączone.",
+  "settingsHooksMayRun": "{program} może uruchamiać pliki z kopii roboczej członka załogi. Infinitary nie wie które i nie zachowuje ich kopii.",
   "settingsHooksNone": "Nie znaleziono hooków w twoich ustawieniach użytkownika Claude Code ani w ustawieniach .claude twoich projektów.",
   "settingsHooksNotRunArgs": "Jego pole args nie jest listą wartości tekstowych, więc Infinitary nie może ich przekazać tak, jak je zapisano.",
   "settingsHooksNotRunEvent": "Infinitary uruchamia tylko hooki przed wywołaniem i po nim.",

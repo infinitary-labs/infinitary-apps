@@ -1476,6 +1476,7 @@
   "settingsHooksKeptNote": "Tento hook nejde zapnout tak, jak je teď zapsaný. Schválená kopie níže se spouští dál, dokud ho nevypnete.",
   "settingsHooksKeptProgramNote": "Tento hook nejde zapnout tak, jak je teď zapsaný, a program, který spouští, se změnil nebo zmizel. Zastaví každé volání, na které se vztahuje, dokud ho nevypnete.",
   "settingsHooksManagedOnly": "Vaše organizace spouští jen své vlastní hooky, takže vaše hooky a hooky vašich projektů jsou vypnuté.",
+  "settingsHooksMayRun": "{program} může spouštět soubory z pracovní kopie člena posádky. Aplikace Infinitary nepozná které a jejich kopii si neuchovává.",
   "settingsHooksNone": "Ve vašich uživatelských nastaveních Claude Code ani v nastaveních .claude vašich projektů nebyly nalezeny žádné hooky.",
   "settingsHooksNotRunArgs": "Jeho pole args není seznam textových hodnot, takže je Infinitary nemůže předat tak, jak jsou napsané.",
   "settingsHooksNotRunEvent": "Infinitary spouští jen hooky před voláním a po něm.",

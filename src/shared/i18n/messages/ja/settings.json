@@ -1377,6 +1377,7 @@
   "settingsHooksKeptNote": "このフックは、今の書き方のままではオンにできません。オフにするまでは、下に示す承認済みのコピーが引き続き実行されます。",
   "settingsHooksKeptProgramNote": "このフックは今の書き方のままではオンにできず、実行するプログラムも変更されたか、なくなりました。オフにするまで、フックは対象のすべての呼び出しを止めます。",
   "settingsHooksManagedOnly": "組織は自身のフックだけを実行するため、自分のフックとプロジェクトのフックはオフです。",
+  "settingsHooksMayRun": "{program} はクルーの作業コピーにあるファイルを実行することがあります。Infinitary にはどのファイルか判別できず、そのコピーも保持しません。",
   "settingsHooksNone": "Claude Code のユーザー設定にも、プロジェクトの .claude の設定にもフックが見つかりません。",
   "settingsHooksNotRunArgs": "args フィールドがテキスト値のリストではないため、Infinitary は書かれたとおりに渡せません。",
   "settingsHooksNotRunEvent": "Infinitary が実行するのは、呼び出しの前後のフックだけです。",

@@ -1377,6 +1377,7 @@
   "settingsHooksKeptNote": "Không thể bật hook này như cách nó đang được viết. Bản sao bạn đã duyệt, ở bên dưới, vẫn tiếp tục chạy cho đến khi bạn tắt nó.",
   "settingsHooksKeptProgramNote": "Không thể bật hook này như cách nó đang được viết, và một chương trình mà nó chạy đã thay đổi hoặc không còn nữa. Hook dừng mọi lệnh gọi thuộc phạm vi của nó cho đến khi bạn tắt nó.",
   "settingsHooksManagedOnly": "Tổ chức của bạn chỉ chạy hook của chính họ, nên hook của bạn và của các dự án đều tắt.",
+  "settingsHooksMayRun": "{program} có thể chạy các tệp từ bản sao làm việc của thuyền viên. Infinitary không thể biết đó là tệp nào và không giữ bản sao của chúng.",
   "settingsHooksNone": "Không tìm thấy hook nào trong cài đặt người dùng Claude Code của bạn hoặc trong cài đặt .claude của các dự án.",
   "settingsHooksNotRunArgs": "Trường args của nó không phải là danh sách giá trị văn bản, nên Infinitary không thể truyền chúng đúng như đã viết.",
   "settingsHooksNotRunEvent": "Infinitary chỉ chạy hook trước và sau lệnh gọi.",

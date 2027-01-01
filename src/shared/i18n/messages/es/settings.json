@@ -1443,6 +1443,7 @@
   "settingsHooksKeptNote": "Este hook no se puede activar tal como está escrito ahora. La copia que aprobaste, abajo, se sigue ejecutando hasta que lo desactives.",
   "settingsHooksKeptProgramNote": "Este hook no se puede activar tal como está escrito ahora, y un programa que ejecuta cambió o ya no está. Detiene todas las llamadas que cubre hasta que lo desactives.",
   "settingsHooksManagedOnly": "Tu organización solo ejecuta sus propios hooks, así que los tuyos y los de tus proyectos están desactivados.",
+  "settingsHooksMayRun": "{program} puede ejecutar archivos de la copia de trabajo del tripulante. Infinitary no puede saber cuáles y no guarda copia de ellos.",
   "settingsHooksNone": "No se encontraron hooks en tu configuración de usuario de Claude Code ni en la configuración .claude de tus proyectos.",
   "settingsHooksNotRunArgs": "Su campo args no es una lista de valores de texto, así que Infinitary no puede pasarlos tal como están escritos.",
   "settingsHooksNotRunEvent": "Infinitary solo ejecuta hooks antes y después de una llamada.",

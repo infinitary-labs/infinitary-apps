@@ -66,7 +66,7 @@ export function attachComputerNotices(
     cards?: Pick<CardService, "offerCardId">;
     here: Pick<LeftBehindHere, "list">;
     moves: Pick<TaskMoves, "readMoveOptions"> & {
-      eligibility: Pick<ComputerMoveEligibility, "moveWouldWaitFor">;
+      eligibility: Pick<ComputerMoveEligibility, "moveWouldWaitFor" | "reviewRefusal">;
     };
     work: Pick<WorkDevices, "ask" | "inReach" | "takesCurrentWork">;
     /** Queues a first mate wake; answers null when nothing new was queued. */
@@ -200,9 +200,18 @@ export function attachComputerNotices(
         new Set(computers.map(({ computerId }) => idOf(computerId))),
       );
       if (!move.ok) return [];
-      const eligible = new Set(
-        move.destinations.filter(({ unavailable }) => !unavailable).map(({ id }) => id),
-      );
+      const record = tasks.get(taskId);
+      const eligible = new Set<string>();
+      for (const { id, unavailable } of move.destinations) {
+        if (unavailable) continue;
+        // An open review that goes along must run there too, or the move would wait for it there.
+        if (
+          record &&
+          (await options.moves.eligibility.reviewRefusal(record, id, false).catch(() => true))
+        )
+          continue;
+        eligible.add(id);
+      }
       return computers.flatMap(({ computerId, label }) =>
         eligible.has(idOf(computerId)) ? [{ computerId, label }] : [],
       );

@@ -33,7 +33,7 @@ function pauseAt(slot: number): DiskPause {
 const nothingLeftBehind = async () => ({ stops: [], programs: [], runs: [], kept: [] });
 const noMoveRead = {
   readMoveOptions: async () => ({ ok: false as const, text: "" }),
-  eligibility: { moveWouldWaitFor: () => [] },
+  eligibility: { moveWouldWaitFor: () => [], reviewRefusal: async () => undefined },
 };
 
 function home() {

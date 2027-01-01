@@ -178,6 +178,7 @@
   "crewmateMoveReviewCannotFollow": "Её независимое ревью переходит вместе с ней и не может работать там: {reason}",
   "crewmateMoveReviewFinishes": "завершится её независимое ревью",
   "crewmateMoveReviewReadsValidation": "независимое ревью прочтёт проверку вживую",
+  "crewmateMoveReviewStillMoving": "независимое ревью завершит собственный перенос",
   "crewmateMoveSandboxCancelled": "Перенос задачи на {to} отменён; она остаётся в своей облачной песочнице",
   "crewmateMoveSandboxDeleted": "Её облачная песочница удалена после того, как её работа прибыла",
   "crewmateMoveSandboxNotFinished": "перенос задачи на {to} не завершился: {reason}. Она остаётся в своей облачной песочнице",

@@ -169,6 +169,7 @@
   "crewmateMoveReviewCannotFollow": "Đợt rà soát độc lập của nó đi cùng và không thể chạy ở đó: {reason}",
   "crewmateMoveReviewFinishes": "đợt rà soát độc lập của nó hoàn tất",
   "crewmateMoveReviewReadsValidation": "đợt rà soát độc lập của nó đọc xong phần kiểm chứng trực tiếp",
+  "crewmateMoveReviewStillMoving": "đợt rà soát độc lập của nó chuyển xong",
   "crewmateMoveSandboxCancelled": "Việc chuyển sang {to} đã bị hủy; tác vụ ở lại trong sandbox đám mây của nó",
   "crewmateMoveSandboxDeleted": "Sandbox đám mây của nó đã bị xóa sau khi công việc đến nơi",
   "crewmateMoveSandboxNotFinished": "việc chuyển sang {to} chưa hoàn tất: {reason}. Tác vụ ở lại trong sandbox đám mây của nó",

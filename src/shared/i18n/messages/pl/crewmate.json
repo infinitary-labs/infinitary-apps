@@ -178,6 +178,7 @@
   "crewmateMoveReviewCannotFollow": "Jego niezależna recenzja przenosi się razem z nim i nie może tam działać: {reason}",
   "crewmateMoveReviewFinishes": "zakończy się jego niezależna recenzja",
   "crewmateMoveReviewReadsValidation": "jego niezależna recenzja przeczyta jego walidację na żywo",
+  "crewmateMoveReviewStillMoving": "jego niezależna recenzja zakończy własne przeniesienie",
   "crewmateMoveSandboxCancelled": "Jego przeniesienie na {to} zostało anulowane; zostaje w swojej piaskownicy w chmurze",
   "crewmateMoveSandboxDeleted": "Jego piaskownica w chmurze została usunięta po dotarciu jego pracy",
   "crewmateMoveSandboxNotFinished": "jego przeniesienie na {to} nie zostało ukończone: {reason}. Zostaje w swojej piaskownicy w chmurze",

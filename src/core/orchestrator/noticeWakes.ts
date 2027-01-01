@@ -264,6 +264,8 @@ export type NoticeFacts =
       lacks?: string;
       /** The card whose captain choice asked the move (`ComputerMove.card`). */
       card?: string;
+      /** The task is an independent review going where its builder already went (`ComputerMove.follows`). */
+      follows?: true;
       /** When the move was asked: one move's wake from the next. */
       at: number;
     }
@@ -930,6 +932,9 @@ function renderMoveUnfinished(
 ): string {
   // i18n-exempt: a wake served to the first mate, never shown to a person
   const what = `[fm-op] task ${facts.task.key} "${facts.task.title}" did not move from ${facts.from} to ${facts.to}: ${facts.reason.replace(/[.\s]+$/, "")}. It stays ${stayingAt(facts.from)} with its work and conversation, and nothing of it moved.`;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
+  if (facts.follows)
+    return `${what} It is an independent review going along with the task it reviews, which already moved to ${facts.to}: the app asks its move again by itself, and messages to it wait until it lands, so nothing is owed to the captain unless they ask about it.`;
   // i18n-exempt: a wake served to the first mate, never shown to a person
   if (facts.hours)
     return `${what} The app asked for it itself, because the hours ${facts.from} takes work the app places have ended; at the next quarter hour it asks again, moving or pausing the task, so nothing is owed to the captain unless they ask about it.`;

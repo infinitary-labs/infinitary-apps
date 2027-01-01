@@ -175,6 +175,7 @@
   "crewmateMoveReviewCannotFollow": "Su revisión independiente va con ella y no puede ejecutarse allí: {reason}",
   "crewmateMoveReviewFinishes": "termine su revisión independiente",
   "crewmateMoveReviewReadsValidation": "su revisión independiente lea la validación en vivo",
+  "crewmateMoveReviewStillMoving": "su revisión independiente termine su propio traslado",
   "crewmateMoveSandboxCancelled": "Su mudanza a {to} se canceló; se queda en su sandbox en la nube",
   "crewmateMoveSandboxDeleted": "Su sandbox en la nube se eliminó después de que llegó su trabajo",
   "crewmateMoveSandboxNotFinished": "su mudanza a {to} no terminó: {reason}. Se queda en su sandbox en la nube",

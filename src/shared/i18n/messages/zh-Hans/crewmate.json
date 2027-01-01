@@ -169,6 +169,7 @@
   "crewmateMoveReviewCannotFollow": "它的独立审查会随它一起移动，但无法在那里运行：{reason}",
   "crewmateMoveReviewFinishes": "它的独立审查完成",
   "crewmateMoveReviewReadsValidation": "独立审查读完实测验证",
+  "crewmateMoveReviewStillMoving": "它的独立审查完成自身的迁移",
   "crewmateMoveSandboxCancelled": "它到 {to} 的移动已取消；它留在云沙盒中",
   "crewmateMoveSandboxDeleted": "它的工作到达后，云沙盒已删除",
   "crewmateMoveSandboxNotFinished": "它到 {to} 的移动没有完成：{reason}。它留在云沙盒中",

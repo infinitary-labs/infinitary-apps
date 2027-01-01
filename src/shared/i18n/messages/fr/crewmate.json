@@ -175,6 +175,7 @@
   "crewmateMoveReviewCannotFollow": "Sa revue indépendante la suit et ne peut pas s’exécuter là-bas : {reason}",
   "crewmateMoveReviewFinishes": "sa revue indépendante est terminée",
   "crewmateMoveReviewReadsValidation": "sa revue indépendante a lu la validation en direct",
+  "crewmateMoveReviewStillMoving": "sa revue indépendante a terminé son propre déplacement",
   "crewmateMoveSandboxCancelled": "Son déplacement vers {to} a été annulé ; elle reste dans sa sandbox cloud",
   "crewmateMoveSandboxDeleted": "Sa sandbox cloud a été supprimée après l’arrivée de son travail",
   "crewmateMoveSandboxNotFinished": "son déplacement vers {to} ne s’est pas terminé : {reason}. Elle reste dans sa sandbox cloud",

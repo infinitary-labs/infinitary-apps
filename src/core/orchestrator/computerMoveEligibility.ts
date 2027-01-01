@@ -28,7 +28,7 @@ import { spentWhereServed } from "../routing/spentAllowance";
 import type { TaskRecord } from "../storage/taskRecords";
 import { reviewOpen } from "../tasks/movingOffLine";
 import { readsBuilder } from "../tasks/readsBuilder";
-import { reviewFollows, reviewHoldsMove } from "../tasks/reviewFollows";
+import { followsBuilder, reviewFollows, reviewHoldsMove } from "../tasks/reviewFollows";
 import { runsInOf } from "../tasks/taskRunsIn";
 import { TaskService } from "../tasks/taskService";
 import { waitingOn } from "../waitedOn";
@@ -65,11 +65,19 @@ export const ANSWER_BOUND = 15 * 60 * 1000;
  * dependencies installed (`restartFrom`, `preparing`, `reopenMovedTask`). A
  * move still waiting for a safe pause holds nothing: what it waits for,
  * such as the task's own review, may need the crewmate's next turn
- * (INF-7437). Read by `CrewFacts.laneHold` and by the record's footer, so
+ * (INF-7437), except a review's that follows its builder, which already
+ * moved (`ComputerMove.follows`): a turn of it before it lands would read
+ * its builder on another computer, so it holds the lane from when it is
+ * asked (docs/helper/review-goes-along.md). Read by `CrewFacts.laneHold` and by the record's footer, so
  * both say one span.
  */
 export function moveHoldsLane(move: ComputerMove | undefined, taken: boolean): boolean {
-  return taken || move?.restartFrom !== undefined || move?.preparing === true;
+  return (
+    taken ||
+    move?.restartFrom !== undefined ||
+    move?.preparing === true ||
+    (move?.follows !== undefined && move.phase !== "retiring")
+  );
 }
 
 type EligibilityHost = {
@@ -574,7 +582,8 @@ export class ComputerMoveEligibility {
    * directly to the builder"), which the builder runs while its move waits.
    * A review that goes along with the move (`reviewFollows`) waits only for
    * a turn of it under way, unless the move holds for its reviews
-   * (`reviewHoldsMove`), as the line's moving list reads it too.
+   * (`reviewHoldsMove`), as the line's moving list reads it too; one still
+   * on its own move to where the builder went waits for that move to end.
    */
   private reviewWaits(taskId: string): Said[] {
     const record = this.options.tasks.get(taskId);
@@ -594,6 +603,7 @@ export class ComputerMoveEligibility {
         const busy =
           runtime !== undefined && (runtime.turn.busy || runtime.session?.isStreaming() === true);
         if (busy) return [REVIEW_FINISHES];
+        if (followsBuilder(review)) return ["crewmateMoveReviewStillMoving"];
         if (!held && reviewFollows(this.options.tasks, record, review)) return [];
         return [this.heldReviewWait(review, hasFindings)];
       });
@@ -640,20 +650,21 @@ export class ComputerMoveEligibility {
 
   /**
    * Why an open review of the task, which would go along with it, cannot
-   * run on `to`: as `destinationRefusal` reads it for the review, whose
-   * model is its own. A move asked while one cannot waits for its reviews
-   * (`ComputerMove.reviewStays`); one that finds it so at its safe pause
-   * does not start.
+   * land on `to`: its own move's rehearsal (`landingRefusal`), read for the
+   * review, whose model and working copy are its own. A move asked while
+   * one cannot waits for its reviews (`ComputerMove.reviewStays`), as one
+   * that finds it so at its safe pause does; the app asks or makes no move
+   * of its own there.
    */
   async reviewRefusal(
     record: TaskRecord,
     to: string,
     fresh = false,
-  ): Promise<DestinationRefusal | undefined> {
+  ): Promise<LandingRefusal | undefined> {
     if (this.placeOf(record) === CLOUD) return undefined;
     for (const review of this.options.tasks.graph.openChildren(record.id)) {
       if (!readsBuilder(review)) continue;
-      const refused = await this.destinationRefusal(review, to, fresh);
+      const refused = await this.landingRefusal(review, to, this.placeOf(review), undefined, fresh);
       if (!refused) continue;
       // A refusal is one message its callers fill their own blank with, so the review's reason goes in as its words.
       return {
@@ -729,7 +740,8 @@ const REVIEW_FINISHES = "crewmateMoveReviewFinishes";
 type ReviewWait =
   | typeof REVIEW_FINISHES
   | "crewmateMoveReviewAsksFirstmate"
-  | "crewmateMoveReviewReadsValidation";
+  | "crewmateMoveReviewReadsValidation"
+  | "crewmateMoveReviewStillMoving";
 
 /** `dir`, or its nearest folder that exists, whose disk a working copy there goes on. */
 function existingParent(dir: string): string {

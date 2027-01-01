@@ -169,6 +169,7 @@
   "crewmateMoveReviewCannotFollow": "독립 검토도 함께 옮겨 가는데 그곳에서는 실행할 수 없어요: {reason}",
   "crewmateMoveReviewFinishes": "독립 검토 완료",
   "crewmateMoveReviewReadsValidation": "독립 검토의 실제 검증 확인",
+  "crewmateMoveReviewStillMoving": "독립 검토 자체의 이동 완료",
   "crewmateMoveSandboxCancelled": "{to}(으)로의 이동이 취소됐어요. 클라우드 샌드박스에 남아요",
   "crewmateMoveSandboxDeleted": "작업물이 도착한 뒤 클라우드 샌드박스를 삭제했어요",
   "crewmateMoveSandboxNotFinished": "{to}(으)로의 이동이 끝나지 않았어요: {reason}. 클라우드 샌드박스에 남아요",

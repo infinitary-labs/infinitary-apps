@@ -16,15 +16,16 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 //    of it under way, exactly when every open review of it passed the code at the
 //    version it was assigned and waits for the live validation, with no question to the
 //    first mate left unless it returned findings, no advice on its findings open, the
-//    move not told its reviews cannot run where it goes, and the move not leaving a
-//    cloud sandbox; any other open review holds the move as before.
+//    move not told its reviews cannot run where it goes, the move not leaving a
+//    cloud sandbox, and no review of it still on its own move to where the task went
+//    last; any other open review holds the move as before.
 // 2. The move and the heavy-run line read that the same way: a move off a computer
 //    lists the task as moving off its line exactly when it waits for none of its
 //    reviews while they are idle, so a move never waits on its review while the
 //    task's waiting runs leave the line, and never leaves them in while it does not.
 //
 // A bounded check: every combination of the dimensions below (2 * 2 * 3 * 2 * 2 * 2 *
-// 2 * 5 * 2 = 1,920 cases), each read through the real `ComputerMoveEligibility` and
+// 2 * 5 * 2 * 2 = 3,840 cases), each read through the real `ComputerMoveEligibility` and
 // `movingOffLine` over a task store standing in for the record. What should go along
 // is worked out by hand from the rule's words, never read from `reviewFollows`.
 
@@ -49,6 +50,8 @@ type Case = {
   move: "none" | "home" | "computer" | "review-stays" | "cloud";
   /** A second review of the builder, still reading. */
   secondReading: boolean;
+  /** The review still on its own move to where the builder went last (`ComputerMove.follows`). */
+  stillFollowing: boolean;
 };
 
 function* cases(): Generator<Case> {
@@ -61,17 +64,19 @@ function* cases(): Generator<Case> {
               for (const busy of [false, true])
                 for (const move of ["none", "home", "computer", "review-stays", "cloud"] as const)
                   for (const secondReading of [false, true])
-                    yield {
-                      kind,
-                      assigned,
-                      passed,
-                      asksFirstmate,
-                      builderFindings,
-                      adviceOpen,
-                      busy,
-                      move,
-                      secondReading,
-                    };
+                    for (const stillFollowing of [false, true])
+                      yield {
+                        kind,
+                        assigned,
+                        passed,
+                        asksFirstmate,
+                        builderFindings,
+                        adviceOpen,
+                        busy,
+                        move,
+                        secondReading,
+                        stillFollowing,
+                      };
 }
 
 /** The rule's words, by hand: whether the case's reviews go along with its move. */
@@ -84,7 +89,8 @@ function goesAlong(c: Case): boolean {
     !c.adviceOpen &&
     c.move !== "review-stays" &&
     c.move !== "cloud" &&
-    !c.secondReading
+    !c.secondReading &&
+    !c.stillFollowing
   );
 }
 
@@ -113,12 +119,22 @@ function world(c: Case) {
     shape: move ? { computer_move: move } : {},
     delivery: c.builderFindings ? { reviewVerdict: "findings" } : {},
   } as Partial<TaskRecord>);
+  const following: ComputerMove = {
+    from: RUNS_ON_THIS_MAC,
+    to: MINI,
+    by: "captain",
+    at: 1,
+    phase: "waiting",
+    follows: BUILDER,
+  };
   const review = record(REVIEW, {
     parentId: BUILDER,
-    shape:
-      c.kind === "reads"
+    shape: {
+      ...(c.kind === "reads"
         ? { kind: "review" }
-        : { kind: "review", kind_source: REVIEW_ADVICE_SOURCE },
+        : { kind: "review", kind_source: REVIEW_ADVICE_SOURCE }),
+      ...(c.stillFollowing ? { computer_move: following } : {}),
+    },
     delivery: {
       ...(c.assigned ? { headSha: ASSIGNED } : {}),
       ...(c.passed === "assigned" ? { passedHead: ASSIGNED } : {}),
@@ -196,5 +212,5 @@ it("lets an idle review that passed the code go along with its move, and the lin
     );
     expect(listed.includes(BUILDER), label).toBe(idleWaits.length === 0);
   }
-  expect(count).toBe(1920);
+  expect(count).toBe(3840);
 });

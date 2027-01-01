@@ -169,6 +169,7 @@
   "crewmateMoveReviewCannotFollow": "它的獨立審查會隨它一起移動，但無法在那裡執行：{reason}",
   "crewmateMoveReviewFinishes": "它的獨立審查完成",
   "crewmateMoveReviewReadsValidation": "獨立審查讀完實際驗證",
+  "crewmateMoveReviewStillMoving": "它的獨立審查完成自身的遷移",
   "crewmateMoveSandboxCancelled": "它到 {to} 的移動已取消；它留在雲端沙盒中",
   "crewmateMoveSandboxDeleted": "它的工作抵達後，雲端沙盒已刪除",
   "crewmateMoveSandboxNotFinished": "它到 {to} 的移動沒有完成：{reason}。它留在雲端沙盒中",

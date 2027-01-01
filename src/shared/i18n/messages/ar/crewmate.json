@@ -184,6 +184,7 @@
   "crewmateMoveReviewCannotFollow": "تنتقل معها مراجعتها المستقلة ولا يمكن أن تعمل هناك: {reason}",
   "crewmateMoveReviewFinishes": "تنتهي مراجعتها المستقلة",
   "crewmateMoveReviewReadsValidation": "تقرأ المراجعة المستقلة التحقق المباشر",
+  "crewmateMoveReviewStillMoving": "تنتهي نقلة مراجعتها المستقلة",
   "crewmateMoveSandboxCancelled": "أُلغي نقلها إلى {to}؛ وتبقى في بيئتها السحابية المعزولة",
   "crewmateMoveSandboxDeleted": "حُذفت بيئتها السحابية المعزولة بعد وصول عملها",
   "crewmateMoveSandboxNotFinished": "لم يكتمل نقلها إلى {to}: {reason}. وتبقى في بيئتها السحابية المعزولة",

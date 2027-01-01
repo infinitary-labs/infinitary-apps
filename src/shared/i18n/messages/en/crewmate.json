@@ -172,6 +172,7 @@
   "crewmateMoveReviewCannotFollow": "Its independent review goes with it and cannot run there: {reason}",
   "crewmateMoveReviewFinishes": "its independent review finishes",
   "crewmateMoveReviewReadsValidation": "its independent review reads its live validation",
+  "crewmateMoveReviewStillMoving": "its independent review ends its own move",
   "crewmateMoveSandboxCancelled": "Its move to {to} was cancelled; it stays in its cloud sandbox",
   "crewmateMoveSandboxDeleted": "Its cloud sandbox was deleted after its work arrived",
   "crewmateMoveSandboxNotFinished": "its move to {to} did not finish: {reason}. It stays in its cloud sandbox",

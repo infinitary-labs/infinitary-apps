@@ -34,6 +34,10 @@ export function hoursEndOf(
           undefined,
           false,
         )
+        .catch(() => ({ kind: "reach" as const, text: "" }))) &&
+      // Its open reviews that go along must run there too, or the move waits for them there.
+      !(await crew.moves.eligibility
+        .reviewRefusal(record, computerId ?? RUNS_ON_THIS_MAC, false)
         .catch(() => ({ kind: "reach" as const, text: "" }))),
     move: (record, to) =>
       crew.moves.requestComputerMove(

@@ -178,6 +178,7 @@
   "crewmateMoveReviewCannotFollow": "Jeho nezávislé posouzení jde s ním a nemůže tam běžet: {reason}",
   "crewmateMoveReviewFinishes": "skončí jeho nezávislé posouzení",
   "crewmateMoveReviewReadsValidation": "jeho nezávislé posouzení přečte jeho ověření naživo",
+  "crewmateMoveReviewStillMoving": "jeho nezávislé posouzení dokončí vlastní přesun",
   "crewmateMoveSandboxCancelled": "Jeho přesun na {to} byl zrušen; zůstává ve svém cloudovém sandboxu",
   "crewmateMoveSandboxDeleted": "Jeho cloudový sandbox byl smazán, až když jeho práce dorazila",
   "crewmateMoveSandboxNotFinished": "jeho přesun na {to} se nedokončil: {reason}. Zůstává ve svém cloudovém sandboxu",

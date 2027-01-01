@@ -12,8 +12,8 @@ import { TaskService } from "./taskService";
 
 // docs/heavy-runs.md, "A task that moves": a task's heavy runs leave a computer's
 // line exactly while its move off that computer waits for a safe pause, unless it was
-// asked while the computer was out of reach or the task's own independent review is
-// open. The list is kept between task writes (INF-17248), so the rule is checked
+// asked while the computer was out of reach or an open review of it holds the move
+// (`reviewHoldsMove`). The list is kept between task writes (INF-17248), so the rule is checked
 // against every order of the writes that move a task on or off it.
 //
 // A bounded check: every sequence of BOUND steps, on the real task record in a file two

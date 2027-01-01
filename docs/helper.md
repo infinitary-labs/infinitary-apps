@@ -1816,7 +1816,7 @@ This placement applies in every build, without a development gate.
   Mid-turn guidance waits for the next turn so no checkout changes under a running review; the computer also refuses a base change while its conversation is running.
   The review task records its assigned commit in `delivery.headSha`; a verdict uses that assignment, never a newer builder head that arrived while it was reading.
   A review from an older version with no assigned commit cannot pass until a new turn records one.
-  An already-running home review of a placed builder is not moved live: end that review and commission a new one on the builder's computer.
+  An already-running home review of a placed builder moves only with its builder's next move, as [A review that goes along](helper/review-goes-along.md) says; otherwise end that review and commission a new one on the builder's computer.
   Missing evidence is still a finding, not permission to run the builder's tests (`docs/delivery-rigor.md`, "The reviewed sequence").
 - **A return that loses the builder's computer.**
   A builder's report goes back to its open review once the host has read the builder's version there (`Reviews.returnToReview`).

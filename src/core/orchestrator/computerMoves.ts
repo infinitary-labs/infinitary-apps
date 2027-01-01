@@ -52,6 +52,7 @@ import { LOCAL_MACHINE_ID } from "../session/session";
 import { conversationOf } from "../session/tokenFile";
 import type { TaskRecord } from "../storage/taskRecords";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
+import { followsBuilder } from "../tasks/reviewFollows";
 import { TaskService } from "../tasks/taskService";
 import { provisionTaskTemp } from "../tasks/taskTemp";
 import type { LandingRefusal } from "../workspace/landingRehearsal";
@@ -265,7 +266,13 @@ export class ComputerMoves {
    * project's folder are asked: why it refuses, or what it goes on with. It
    * waits on nothing, so a saved move's first step asks it too (`savedAsks.ts`).
    */
-  moveOnRecord(taskId: string, ask: string, keep: readonly string[] = [], leaveBehind = false) {
+  moveOnRecord(
+    taskId: string,
+    ask: string,
+    keep: readonly string[] = [],
+    leaveBehind = false,
+    by: "captain" | "firstmate" = "captain",
+  ) {
     const no = (refused: MoveAnswer) => ({ refused });
     const record = this.options.tasks.get(taskId) ?? this.options.tasks.resolve(taskId);
     if (!record) return no({ ok: false, text: `Unknown task "${taskId}".` });
@@ -273,7 +280,8 @@ export class ComputerMoves {
     // A move waiting on a computer that went out of reach may go without it.
     const replacing = leaveBehind && this.waitsOnAwaySource(record);
     const refused = this.moveRefusal(record, replacing);
-    if (refused) return no(refusalOf(this.withWaits(record, refused)));
+    if (refused)
+      return no(refusalOf(by === "firstmate" ? this.withWaits(record, refused) : refused));
     let to: string;
     try {
       to = this.host.placement.resolveRunsOn(ask);
@@ -338,7 +346,7 @@ export class ComputerMoves {
      */
     own?: AppMoveCause,
   ): Promise<ReadMoveAnswer> {
-    const asked = this.moveOnRecord(taskId, ask, keep, leaveBehind);
+    const asked = this.moveOnRecord(taskId, ask, keep, leaveBehind, by);
     if ("refused" in asked) return asked.refused;
     const { record, handle, replacing, from, to, kept } = asked;
     const unavailable = await this.eligibility.destinationRefusal(record, to);
@@ -388,7 +396,7 @@ export class ComputerMoves {
     if (refusal) return cannotMove(handle, refusal);
     // Its reviews go along with it: one that cannot run there keeps the move
     // waiting for it to close, and the app asks no move of its own for that.
-    let reviewStays: DestinationRefusal | undefined;
+    let reviewStays: LandingRefusal | undefined;
     try {
       reviewStays = away ? undefined : await this.eligibility.reviewRefusal(record, to, false);
     } catch (caught) {
@@ -556,15 +564,19 @@ export class ComputerMoves {
 
   /**
    * A refusal of a task whose move already waits, with what that move still
-   * waits for, in the words the first mate reads; a window offers no Move
-   * for it, so its fact stays as it was.
+   * waits for, in the words the first mate reads; only its asks get them,
+   * and a window's keeps its fact as it was.
    */
   private withWaits(record: TaskRecord, line: ReaderLine): ReaderLine {
-    if (record.shape?.computer_move?.phase !== "waiting") return line;
+    const move = record.shape?.computer_move;
+    if (move?.phase !== "waiting") return line;
     const waits = this.eligibility.pauseBlockers(record.id);
-    if (!waits.length) return line;
     // i18n-exempt: served only to the first mate, whose text stays English
-    return { ...line, text: `${line.text} It moves once ${waits.join(" and ")}.` };
+    const moves = waits.length ? ` It moves once ${waits.join(" and ")}.` : "";
+    // Why its last try did not go, such as a pack that failed or a destination that did not answer.
+    // i18n-exempt: served only to the first mate, whose text stays English
+    const last = move.problem ? ` Its last try: ${move.problem.replace(/[.\s]+$/, "")}.` : "";
+    return moves || last ? { ...line, text: `${line.text}${moves}${last}` } : line;
   }
 
   /**
@@ -574,20 +586,36 @@ export class ComputerMoves {
    * moves at its own safe pause as any move does and reopens its
    * conversation there told it moved (docs/helper/review-goes-along.md).
    */
-  private followBuilder(review: TaskRecord, builderId: string, move: ComputerMove): void {
+  private followBuilder(
+    review: TaskRecord,
+    builderId: string,
+    move: ComputerMove,
+    problem?: ReaderLine,
+  ): void {
     const from = this.eligibility.placeOf(review);
-    if (from === move.to || TaskService.isClosed(review)) return;
+    if (TaskService.isClosed(review)) return;
+    if (from === move.to) {
+      if (review.shape?.computer_move)
+        this.options.tasks.placement.setComputerMove(review.id, null);
+      return;
+    }
     const at = this.host.now();
     const answers = Boolean(this.options.moveChangedLine) && from !== CLOUD;
-    this.options.tasks.placement.setComputerMove(review.id, {
-      from,
-      to: move.to,
-      by: move.by,
-      at,
-      phase: "waiting",
-      follows: builderId,
-      ...(answers ? { unconfirmed: true as const } : {}),
-    });
+    this.options.tasks.placement.setComputerMove(
+      review.id,
+      withProblem(
+        {
+          from,
+          to: move.to,
+          by: move.by,
+          at,
+          phase: "waiting",
+          follows: builderId,
+          ...(answers ? { unconfirmed: true as const } : {}),
+        },
+        problem,
+      ),
+    );
     void this.confirmations.move(review.id, from, at).catch(warnMove);
   }
 
@@ -777,12 +805,13 @@ export class ComputerMoves {
     // Its rehearsal, before anything is let go: a refusal ends the move with nothing changed.
     let refusal: ReadRefusal | undefined;
     let stands: LandingRefusal | "unread" | undefined;
-    // Its reviews that go along, read at the pause: each must run there too.
+    let reviewStays: LandingRefusal | undefined;
+    // Its reviews that go along, read at the pause: each must land there too.
     const following = move.from === CLOUD ? [] : this.eligibility.followingReviews(record);
     try {
       refusal = await this.eligibility.landingRefusal(record, move.to, move.from, away);
       if (!refusal && following.length)
-        refusal = await this.eligibility.reviewRefusal(record, move.to, true);
+        reviewStays = await this.eligibility.reviewRefusal(record, move.to, true);
       // Read last: hours may have closed, or a keep been recorded, since it was asked.
       if (!refusal) stands = await this.appMoveStands(taskId, move);
     } catch (caught) {
@@ -817,10 +846,26 @@ export class ComputerMoves {
       );
       return false;
     }
-    refusal ??= stands;
+    // A review that cannot land there ends only a move the app asked itself;
+    // one the captain or the first mate asked waits for that review, as one
+    // asked while it could not would (`ComputerMove.reviewStays`).
+    if (reviewStays && !appAsked(move)) {
+      this.computerMoving.delete(taskId);
+      this.options.tasks.placement.setComputerMove(taskId, {
+        ...withProblem(move, lineOf(reviewStays)),
+        reviewStays: true,
+      });
+      this.giveBackTaken(taskId);
+      return true;
+    }
+    refusal ??= reviewStays ?? stands;
     if (refusal) {
       this.computerMoving.delete(taskId);
-      this.refuseMove(taskId, move, refusal);
+      // A review's move to where its builder went waits and tries again: its builder already moved.
+      if (move.follows) {
+        this.options.tasks.placement.setComputerMove(taskId, withProblem(move, lineOf(refusal)));
+        this.giveBackTaken(taskId);
+      } else this.refuseMove(taskId, move, refusal);
       return true;
     }
     if (move.from === CLOUD) return this.leaveSandbox(taskId, record, move);
@@ -1144,8 +1189,8 @@ export class ComputerMoves {
     const runtime = this.host.runtime(taskId);
     if (runtime) this.tellEnding(taskId, "landed");
     // A review that went along waits for its builder's next report, as it did before it moved.
-    const review = this.options.tasks.get(taskId)?.shape?.kind === "review";
-    if (runtime && !review && this.goesOn(taskId)) this.host.carryOn(runtime);
+    const followed = followsBuilder(this.options.tasks.get(taskId));
+    if (runtime && !followed && this.goesOn(taskId)) this.host.carryOn(runtime);
     else this.host.deliverLane(taskId);
   }
 
@@ -1352,6 +1397,7 @@ export class ComputerMoves {
           ...(ending.waited ? { waited: true as const } : {}),
           ...(ending.lacks !== undefined ? { lacks: ending.lacks } : {}),
           ...(ending.card ? { card: ending.card } : {}),
+          ...(move?.follows ? { follows: true as const } : {}),
           at: ending.move,
         },
       });
@@ -1431,11 +1477,24 @@ export class ComputerMoves {
         end = await this.options.machines?.retireMoved?.(move.to, taskId, move.at);
         if (end?.stands) this.noteNotInPlace(taskId, end, { name: this.computerName(move.to) });
       }
-      if (this.sameMove(taskId, move))
-        this.options.tasks.placement.setComputerMove(
-          taskId,
-          null,
-          end?.ref && !end.stands ? this.removedWithSave(move.to, end.ref) : undefined,
+      if (!this.sameMove(taskId, move)) return;
+      this.options.tasks.placement.setComputerMove(
+        taskId,
+        null,
+        end?.ref && !end.stands ? this.removedWithSave(move.to, end.ref) : undefined,
+      );
+      // A review on its way to where its builder went asks again, its last try's words kept.
+      const now = this.options.tasks.get(taskId);
+      if (move.follows && now)
+        this.followBuilder(
+          now,
+          move.follows,
+          move,
+          move.problem === undefined
+            ? undefined
+            : move.problemSaid
+              ? { text: move.problem, said: move.problemSaid }
+              : verbatim(move.problem),
         );
     } catch (caught) {
       // Kept, and tried again on the next tick.
@@ -1635,6 +1694,16 @@ function nameUnlessHome(id: string, name: string): string | null {
 /** This computer fills a saved fact's blank as its catalog part, so every language words it. */
 function computerSaid(id: string, name: string): ComputerSaid {
   return nameUnlessHome(id, name) ?? PLACE_SAID.this;
+}
+
+/** A move the app asked itself, for the hours of the computer it leaves or a heavy run's wait there. */
+function appAsked(move: ComputerMove): boolean {
+  return move.hours !== undefined || move.waited !== undefined;
+}
+
+/** A refusal as the line a move's problem keeps. */
+function lineOf(refusal: LandingRefusal): ReaderLine {
+  return refusal.said ? saidLine(refusal.said) : verbatim(refusal.text);
 }
 
 /** `move` with why its last try did not finish, its fact beside its English, or with no such reason. */

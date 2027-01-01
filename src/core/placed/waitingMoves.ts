@@ -52,8 +52,8 @@ export type WaitMoveFacts = {
   movable: boolean;
   /**
    * Nothing would hold its move past its turn: no run of it going in the line,
-   * and no merge, open page or open review. Its waiting run would otherwise
-   * leave the line for a move that cannot start.
+   * and no merge, open page or open review that holds it (`reviewHoldsMove`).
+   * Its waiting run would otherwise leave the line for a move that cannot start.
    */
   clear: boolean;
   /** Time since the app last asked to move it for a wait; undefined when it never did. */

@@ -172,6 +172,7 @@
   "crewmateMoveReviewCannotFollow": "Ihr unabhängiges Review zieht mit und kann dort nicht laufen: {reason}",
   "crewmateMoveReviewFinishes": "ihr unabhängiges Review abgeschlossen ist",
   "crewmateMoveReviewReadsValidation": "ihr unabhängiges Review die Live-Prüfung gelesen hat",
+  "crewmateMoveReviewStillMoving": "ihr unabhängiges Review seinen eigenen Umzug abgeschlossen hat",
   "crewmateMoveSandboxCancelled": "Ihr Umzug auf {to} wurde abgebrochen; sie bleibt in ihrer Cloud-Sandbox",
   "crewmateMoveSandboxDeleted": "Ihre Cloud-Sandbox wurde gelöscht, nachdem ihre Arbeit angekommen war",
   "crewmateMoveSandboxNotFinished": "ihr Umzug zu {to} wurde nicht fertig: {reason}. Sie bleibt in ihrer Cloud-Sandbox",

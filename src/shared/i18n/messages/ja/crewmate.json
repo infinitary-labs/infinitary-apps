@@ -169,6 +169,7 @@
   "crewmateMoveReviewCannotFollow": "独立レビューも一緒に移りますが、そこでは実行できません: {reason}",
   "crewmateMoveReviewFinishes": "独立レビューの完了",
   "crewmateMoveReviewReadsValidation": "独立レビューによる実地検証の確認",
+  "crewmateMoveReviewStillMoving": "独立レビュー自身の移動の完了",
   "crewmateMoveSandboxCancelled": "{to} への移動は取り消されました。クラウドサンドボックスに残ります",
   "crewmateMoveSandboxDeleted": "作業が届いたあと、クラウドサンドボックスは削除されました",
   "crewmateMoveSandboxNotFinished": "{to} への移動は完了しませんでした: {reason}。クラウドサンドボックスに残ります",

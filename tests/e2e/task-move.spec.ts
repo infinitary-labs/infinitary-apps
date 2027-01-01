@@ -14,7 +14,9 @@ import { joinHome } from "../../src/core/helper/join";
 import { cancelWhyRefusal } from "../../src/core/orchestrator/cancelledOnCard";
 import { CONTEXT_CONTINUE_TEXT } from "../../src/core/orchestrator/crewRenewals";
 import { crewmateRestartText } from "../../src/core/orchestrator/crewSession";
+import { REVIEW_BRIEF_OPENING } from "../../src/core/orchestrator/intentBrief";
 import { NOTICE_WORDS } from "../../src/core/orchestrator/noticeWakes";
+import { REVIEW_HANDOFF_NEXT } from "../../src/core/orchestrator/reportWakes";
 import { SAVED_ANSWER } from "../../src/core/orchestrator/savedAsks";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
 import { catalogRefreshesSettled } from "../../src/core/pi/modelRuntime";
@@ -57,6 +59,12 @@ import {
   MOVED_RUN_WOKEN,
   movedLoadRun,
 } from "./scenarios/movedLoadRun";
+import {
+  MOVED_REPORT,
+  PROOF_WAITS,
+  REVIEW_ALONG_TITLE,
+  reviewGoesAlong,
+} from "./scenarios/reviewGoesAlong";
 import { cardSurface, cardThread, closeOpenCards, showCard, shownCard } from "./stack";
 import { starterFor } from "./starters";
 import { pressKey, pressWindowKey, runFromSearch, typeInto } from "./windowKeys";
@@ -150,7 +158,7 @@ async function homeAndComputer(options: { heavyRuns?: boolean; elsewhere?: boole
   const app = await launchApp({
     userDataDir,
     withMockProvider: true,
-    scenarios: [heldMoveTurn, movedLoadRun],
+    scenarios: [heldMoveTurn, movedLoadRun, reviewGoesAlong],
     modelsJson: grokModels,
     env: {
       INFINITARY_QUOTA_FIXTURE_DIR: quota,
@@ -398,6 +406,117 @@ test("a started task moves to another computer and back from its record, by keys
       .poll(() => carriedOn(app, HERE.this, { on: MINI }), { timeout: 60_000 })
       .toBe(true);
     expect(await moveFeedLines(page, key)).toEqual([]);
+  });
+});
+
+// INF-17750, the captain: "Carry the review across: keeps its conversation"
+// (docs/helper/review-goes-along.md). Stand-ins: the models, scripted in
+// `scenarios/reviewGoesAlong.ts`, and the Mac mini, a joined work service
+// in this test's own process.
+test("a task whose review passed the code moves at once, and the review goes along with its conversation and reads the task's next report there", async () => {
+  test.setTimeout(300_000);
+  const { app, page, deviceId } = await homeAndComputer();
+  const { repo } = await page.evaluate(async (path) => {
+    const result = await window.infinitary.repos.setup({
+      kind: "adopt",
+      path,
+      name: "website",
+    });
+    await window.infinitary.devices.runsOn(result.repo.id, null);
+    return result;
+  }, projectWithOrigin());
+  const bodies = () => app.mockProvider?.requestBodies() ?? [];
+
+  // e2e-typed-words: the captain asks for a Careful task in the project
+  await ask(app, "Fix the meter in website, reviewed.", [
+    {
+      name: "spawn_crewmate",
+      args: {
+        title: REVIEW_ALONG_TITLE,
+        goal: "The meter reads on time.",
+        user_words: "Fix the meter in website, reviewed.",
+        repo_id: repo.id,
+        shape: {
+          skipped_plan_because: "A one-line fix",
+          rigor_ask: "reviewed",
+        },
+      },
+    },
+  ]);
+  const { key, id } = await started(page, REVIEW_ALONG_TITLE);
+  let reviewId = "";
+
+  await test.step("its review passes the code, and both wait, idle, for the live proof", async () => {
+    const reviewOf = async () =>
+      (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
+        (task) => task.reviewOf === id,
+      )?.id;
+    await expect.poll(reviewOf, { timeout: 90_000 }).toBeDefined();
+    reviewId = (await reviewOf()) ?? "";
+    await expect
+      .poll(() => bodies().some((body) => body.includes(PROOF_WAITS)), {
+        timeout: 90_000,
+      })
+      .toBe(true);
+    expect(bodies().some((body) => body.includes(REVIEW_HANDOFF_NEXT.proof))).toBe(true);
+    await expect
+      .poll(async () => (await view(page, reviewId))?.activity, {
+        timeout: 60_000,
+      })
+      .toBe("idle");
+    await expect
+      .poll(async () => (await view(page, id))?.activity, { timeout: 60_000 })
+      .toBe("idle");
+    await expect.poll(async () => (await view(page, id))?.movable).toBe(true);
+    expect((await view(page, reviewId))?.executionDeviceId ?? null).toBeNull();
+  });
+
+  await test.step("from its record, by keys, the captain moves it to the Mac mini", async () => {
+    await expandDock(page, "now");
+    await pressKey(nowRow(page, key), "Enter");
+    await expect(recordCard(page)).toBeVisible();
+    await runFromSearch(app.app, page, "task.move-computer");
+    const mini = page.locator(`[data-record-move-to="${deviceId}"]`);
+    await expect(mini).toBeFocused();
+    await pressKey(mini, "Space");
+    await page.keyboard.press("Tab");
+    await expect(page.locator("[data-record-move-confirm]")).toBeFocused();
+    await page.keyboard.press("Enter");
+  });
+
+  await test.step("it moves without waiting for the proof, and its review goes with it", async () => {
+    for (const taskId of [id, reviewId]) {
+      await expect
+        .poll(async () => (await view(page, taskId))?.executionDeviceId, {
+          timeout: 90_000,
+        })
+        .toBe(deviceId);
+      await expect
+        .poll(async () => (await view(page, taskId))?.computerMove, {
+          timeout: 30_000,
+        })
+        .toBeUndefined();
+    }
+    expect(await view(page, reviewId)).toMatchObject({ status: "active" });
+    const detail = await page.evaluate(
+      (taskId) => window.infinitary.tasks.detail(taskId),
+      reviewId,
+    );
+    expect(detail.events.map((event) => event.text)).toContain(
+      `Moved from ${HERE.this} to ${MINI} with the task it reviews, keeping its conversation, working copy and files.`,
+    );
+  });
+
+  await test.step("the task's report on the Mac mini reaches its review there, told it moved, and the review took no turn before it", async () => {
+    const reviewerMoved = () =>
+      bodies().filter(
+        (body) => body.includes(REVIEW_BRIEF_OPENING) && body.includes("your task moved to"),
+      );
+    await expect.poll(() => reviewerMoved().length, { timeout: 90_000 }).toBeGreaterThan(0);
+    for (const body of reviewerMoved()) {
+      expect(body).toContain(`your task moved to ${MINI}`);
+      expect(body).toContain(MOVED_REPORT);
+    }
   });
 });
 

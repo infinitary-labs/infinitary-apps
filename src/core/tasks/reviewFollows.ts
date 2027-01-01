@@ -18,8 +18,8 @@ export function openReviewsOf(
 
 /**
  * Whether an open review goes along when its builder moves to another
- * computer, rather than holding the move (docs/helper.md, "A review that
- * goes along"; the captain: "Carry the review across"): an independent
+ * computer, rather than holding the move (docs/helper/review-goes-along.md;
+ * the captain: "Carry the review across"): an independent
  * review that passed the code at the version it was assigned and waits for
  * the builder's live validation, with no question to the first mate left
  * and no advice on its findings open. A turn of it under way still holds
@@ -43,7 +43,8 @@ export function reviewFollows(
 
 /**
  * Whether the task's move, asked now or waiting, waits for an open review of
- * it: one that does not go along (`reviewFollows`), or any while the move
+ * it: one that does not go along (`reviewFollows`), one still on a move of
+ * its own (`followsBuilder`, so the two never part), or any while the move
  * was read to leave its reviews behind (`ComputerMove.reviewStays`) or
  * leaves a cloud sandbox, where its review stays with it. The move's safe
  * pause and the heavy-run lines' moving list both read this, so a move
@@ -56,6 +57,15 @@ export function reviewHoldsMove(tasks: ReviewTasks, taskId: string): boolean {
   const record = tasks.get(taskId);
   const move = record?.shape?.computer_move;
   const fromCloud = move ? move.from === CLOUD : record?.runsIn === CLOUD && !record.deviceId;
-  if (move?.reviewStays || fromCloud) return true;
+  if (move?.reviewStays || fromCloud || reviews.some(followsBuilder)) return true;
   return reviews.some((review) => !reviewFollows(tasks, record, review));
+}
+
+/**
+ * Whether the task is a review on its way to where its builder went
+ * (`ComputerMove.follows`), its move not yet ended: the one reading of a
+ * review that went along, for its lane, its move's end and its next turn.
+ */
+export function followsBuilder(record: Pick<TaskRecord, "shape"> | undefined): boolean {
+  return record?.shape?.computer_move?.follows !== undefined;
 }

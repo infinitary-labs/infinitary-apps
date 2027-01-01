@@ -61,7 +61,7 @@ function attach(h: ReturnType<typeof home>) {
       here: { list: async () => ({ stops: [], programs: [], runs: [], kept: [] }) },
       moves: {
         readMoveOptions: async () => ({ ok: false as const, text: "" }),
-        eligibility: { moveWouldWaitFor: () => [] },
+        eligibility: { moveWouldWaitFor: () => [], reviewRefusal: async () => undefined },
       },
       work: { ask: async () => undefined, inReach: () => false, takesCurrentWork: () => false },
       notify: () => null,

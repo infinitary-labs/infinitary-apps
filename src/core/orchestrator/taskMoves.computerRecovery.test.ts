@@ -551,6 +551,82 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     await h.supervisor.disposeAll();
   });
 
+  it("keeps a review's move to where its builder went waiting when that computer refuses it, holds its messages meanwhile, and tries it again", async () => {
+    // docs/helper/review-goes-along.md: its builder already moved, so its own move waits and tries again.
+    const { h, reviewer, reviewId, asked } = await passedReviewWaiting();
+    expect(asked.ok, asked.text).toBe(true);
+    let refuse = true;
+    const served = h.machines.served;
+    h.machines.served = (async (id: string, fresh?: boolean, taskId?: string) => ({
+      ...(await served(id, fresh)),
+      // Once the builder moved, the Mac mini binds no account for the review's model, until it does.
+      modelAccounts: {
+        has: () => !(refuse && taskId === reviewId && h.tasks.get(h.taskId)?.deviceId === MINI),
+      },
+    })) as unknown as typeof served;
+    h.crewmate.emit({ type: "turn_end", taskId: h.taskId });
+    h.crewmate.finishPrompt();
+    await h.supervisor.watch.sweepGates(Date.now());
+    await vi.waitFor(() => {
+      expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
+      expect(h.tasks.get(reviewId)?.shape?.computer_move).toMatchObject({
+        phase: "waiting",
+        follows: h.taskId,
+      });
+      expect(h.tasks.get(reviewId)?.shape?.computer_move?.problem).toBeDefined();
+    }, REAL_GIT_WAIT);
+    await h.supervisor.watch.sweepGates(Date.now());
+    expect(h.tasks.get(reviewId)).toMatchObject({
+      deviceId: null,
+      status: "active",
+    });
+    // A message while it waits starts no turn here, away from its builder.
+    expect(await h.supervisor.steer.steerCrewmate(reviewId, "Read the proof run.")).toBe(
+      "recorded-held",
+    );
+    await h.supervisor.watch.sweepGates(Date.now());
+    expect(reviewer.promptCalls).toHaveLength(1);
+    // Once the Mac mini takes it, it goes there, and the message reaches it there.
+    refuse = false;
+    await h.supervisor.watch.sweepGates(Date.now());
+    await vi.waitFor(() => {
+      expect(h.tasks.get(reviewId)?.deviceId).toBe(MINI);
+      expect(h.tasks.get(reviewId)?.shape?.computer_move).toBeUndefined();
+    }, REAL_GIT_WAIT);
+    const there = h.boots[h.opened.findIndex((spec) => spec.owner === reviewId)] as FakeCrewmate;
+    await vi.waitFor(() => expect(there.promptCalls).toHaveLength(1), REAL_GIT_WAIT);
+    expect(there.promptCalls[0]).toContain("Read the proof run.");
+    expect(reviewer.promptCalls).toHaveLength(1);
+    expect(h.tasks.get(reviewId)?.status).toBe("active");
+    await h.supervisor.disposeAll();
+  });
+
+  it("tells the first mate why a waiting move's last try did not go when it asks the move again", async () => {
+    const h = await startedHere();
+    expect((await h.supervisor.moves.requestComputerMove(h.taskId, MINI, "captain")).ok).toBe(true);
+    const served = h.machines.served;
+    h.machines.served = (async () => {
+      throw new Error("the Mac mini did not answer");
+    }) as unknown as typeof served;
+    h.crewmate.emit({ type: "turn_end", taskId: h.taskId });
+    h.crewmate.finishPrompt();
+    await h.supervisor.watch.sweepGates(Date.now());
+    await vi.waitFor(
+      () => expect(h.tasks.get(h.taskId)?.shape?.computer_move?.problem).toBeDefined(),
+      REAL_GIT_WAIT,
+    );
+    const problem = h.tasks.get(h.taskId)?.shape?.computer_move?.problem ?? "";
+    const again = await h.supervisor.moves.requestComputerMove(h.taskId, MINI, "firstmate");
+    expect(again.ok).toBe(false);
+    expect(again.text).toContain(
+      `is already moving to Kun's Mac mini. Its last try: ${problem.replace(/[.\s]+$/, "")}.`,
+    );
+    // The captain's window words its own answer from the fact, which stays as it was.
+    const pressed = await h.supervisor.moves.requestComputerMove(h.taskId, MINI, "captain");
+    expect(pressed.text).not.toContain("Its last try");
+    await h.supervisor.disposeAll();
+  });
+
   it("waits while its browser is open or in the captain's hands, and moves once it is closed", async () => {
     // R5: a live page, or one in the captain's hands, never moves or closes under the captain.
     const browser = {

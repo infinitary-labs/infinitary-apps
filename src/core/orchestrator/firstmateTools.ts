@@ -575,7 +575,13 @@ export function buildFirstmateTools(
             ? read
             : computer === null
               ? supervisor.moves.cancelOnRecord(taskId)
-              : supervisor.moves.moveOnRecord(taskId, computer, keep, leaveBehind === true);
+              : supervisor.moves.moveOnRecord(
+                  taskId,
+                  computer,
+                  keep,
+                  leaveBehind === true,
+                  "firstmate",
+                );
         const on = { task: host.options.tasks.resolve(taskId)?.id ?? taskId };
         const save = { on, kind: computer === null ? "move-cancel" : "move" } as const;
         return "refused" in moves && moves.refused

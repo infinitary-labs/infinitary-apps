@@ -832,6 +832,23 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
   // again only once what stopped the move changed.
   "computer-move-unfinished": [
     {
+      name: "a review's move to where its builder went, which the app asks again",
+      wake: {
+        facts: {
+          kind: "computer-move-unfinished",
+          task: { ...TASK, key: "INF-205" },
+          from: "Kun's MacBook Pro",
+          to: "Kun's Mac mini",
+          reason: "the Mac mini's disk is full",
+          by: "firstmate",
+          follows: true,
+          at: 1797224457494,
+        },
+      },
+      words:
+        "[fm-op] task INF-205 \"Restructure the wakes file\" did not move from Kun's MacBook Pro to Kun's Mac mini: the Mac mini's disk is full. It stays on Kun's MacBook Pro with its work and conversation, and nothing of it moved. It is an independent review going along with the task it reviews, which already moved to Kun's Mac mini: the app asks its move again by itself, and messages to it wait until it lands, so nothing is owed to the captain unless they ask about it.",
+    },
+    {
       name: "a move the captain chose on a card, which the destination could not take",
       wake: {
         facts: {

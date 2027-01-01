@@ -205,6 +205,10 @@ A gap in numbering drops the cursor and reconnects rather than silently losing u
 Successful frames and pongs update the last-heard time.
 A connection is cut for silence, never because an answer is slow (INF-2668): quiet for `ReadOnlySession.patience` (the captain's 20 s, two missed pings) while nothing is awaited, or for `ReadOnlySession.answerWait` while the welcome or a read is out, since a pong waits behind an answer on its way.
 URLSession's WebSocket reports no bytes before a whole message arrives, so silence is measured in frames, parts of a frame and pongs; a read the computer leaves unanswered that long while it sends neither a frame nor a part, though it answers every ping, and a Leave unanswered for 15 s, cut it too.
+The list of approvals is outside that last rule,
+as an ask the person finishes elsewhere is (`request`'s `waits`),
+since a busy home may take minutes over it (`docs/secrets.md`,
+"A list that comes late").
 The phone works out its preferred address order once a connection first reaches its address, not on every frame (INF-2773).
 Each round dials every saved and nearby address together (INF-2157): private IPv4 candidates first and the rest a quarter second later (`ReadOnlySession.privateLead`, RFC 8305's attempt delay), so the private network wins when both answer.
 The first attempt whose WebSocket opens (`PinnedTransport.opened`, after the pinned TLS, the phone's key and the upgrade) is kept and greeted; the others are closed before any hello, so each round makes one welcomed connection.
@@ -865,6 +869,8 @@ and Allow for this task when the home's `formats` lists the task kind and every 
 a card that gives a secret to a connection or a key field shows its one Allow instead of both;
 the phone signs each allow with Face ID and sends Not now itself (`docs/secrets.md`,
 "Remote decisions").
+Until the computer's list names the use, the card says the phone is still reading and only Not now takes a press (`docs/secrets.md`,
+"A list that comes late").
 An ask to keep a secret draws one masked field per secret above its buttons (`PhoneSecretAsk`,
 `PhoneCardActions.swift`),
 each under its name with its place and,
@@ -1285,7 +1291,14 @@ While Appearance is open the control holds focus and the left and right arrow ke
 It sits on the system's glass and opens at full height, since its sections do not fit half a screen.
 Leave, or Forget while out of reach, is a small button in the hairline outline at the trailing edge of the computer's own row on Your computer; its alert says what leaving costs.
 While the computer's Secrets are set up and open, This phone's side shows Secrets approvals: the Approves secret uses switch, the code to compare with the computer's card, or that this device can allow uses, and Set up approvals again in place of the switch for a damaged record.
-The phone reads its approvals again at each Secrets change the computer announces and each time it reaches the computer, from the connection itself rather than a view's restart, which SwiftUI skips when several changes arrive in one frame: each change starts a read of its own, and only the newest read's answer is shown.
+The phone reads its approvals again at each Secrets change the computer announces and each time it reaches the computer,
+from the connection itself rather than a view's restart,
+which SwiftUI skips when several changes arrive in one frame:
+each change starts a read of its own,
+up to four at once,
+and an answer is shown unless one asked for later already came;
+a failed read keeps the last answer and is read again (`docs/secrets.md`,
+"A list that comes late").
 While the keyboard is open, Done takes Settings' place in the leading slot and the Hide keyboard command (Shift-Command-K) dismisses it without sending or clearing the draft.
 A keyboard-will-show or did-show notice brings a keyboard only when its keyboard frame has height and the view holding the keyboard's focus takes text, so neither Done nor the message box's keyboard flag follow any other, and a will-hide takes it away (`onPhoneKeyboard`, `phoneKeyboardArrives`, `phoneFocusTakesText`).
 When an iPhone Duo turns or its window moves between its displays, iOS posts one with no height, or, once a keyboard has shown in the other pose, with that keyboard's frame while nothing takes text, and no will-hide follows it.
@@ -3483,6 +3496,7 @@ Native package tests exercise the Mac-produced link and certificate fixture and 
 They check the Secrets approval key's storage through a stand-in that answers with the Keychain's own statuses.
 With a stand-in home that answers as `SecretsSettings` does, they check that turning on Approves secret uses keeps a kept key the phone could not read before and replaces only a record it refuses.
 They check that several Secrets changes that arrive together end at the home's last answer, even when the earlier reads answer after it.
+They run every order of up to six changes, answers, failures and waits through the approvals list, and every press on a card of up to three rows against every list of them.
 They check that a damaged record is refused by loading, by turning on Approves secret uses and by a new key, that a locked phone never offers to set up again, and that only Set up approvals again replaces it, leaving it on a failed read, an unsupported device, a changed record or a failed write.
 App-hosted tests repair a missing certificate in the disposable simulator's own Keychain and inject protected-data read failures to check retry and the joining explanation.
 An app-hosted test replaces the approval key in that Keychain and reads the new key under the same device name.

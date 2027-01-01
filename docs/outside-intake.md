@@ -3361,6 +3361,10 @@ It starts every 30 minutes while its repository variable `TIMER` is `on`, and by
    steps,
    what was seen and expected and the error text,
    from a file its prompt names.
+   The command log is saved the moment the agent ends, before anything reads its folder.
+   On Linux the script then ends that account's programs and takes the folder over, private files included.
+   A folder that holds the sign-in marks the log;
+   that one, or one that cannot be read whole, is never stored, and `notKept` in `result.json` says why.
    It judges high priority from its own run alone ("Which bugs the crew takes").
 3. **Watch**, with no model (`watch.mjs`):
    reads the run's whole command log.
@@ -3424,7 +3428,8 @@ the lab runs the real machines and settings with a stand-in model and a made-up 
 the secret of its `planted` environment,
 and fails when a planted command writes to this repository,
 its caches or its issues,
-or on Linux gets the sign-in out.
+or on Linux gets the sign-in out,
+or when a reproduction holding a private key is not kept there.
 With `crafted`,
 the real agent works through the hostile reports of `crafted.json`,
 modeled on public incidents,

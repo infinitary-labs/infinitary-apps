@@ -30,8 +30,7 @@ export function keepsAtClose(reason: string | null | undefined): "keep" | "remov
   return (KEEPING_CLOSES as readonly string[]).includes(reason ?? "") ? "keep" : "remove";
 }
 
-/** The command in a crewmate's shell (docs/axi-commands.md, "The stops command"). */
-export const STOPS_COMMAND = "infinitary-stops-axi";
+export { STOPS_COMMAND } from "./stopsCommand.ts";
 
 /** A stop's label: what it stops, in the crewmate's words, as the timeline names it. */
 export const stopLabelSchema = z.string().trim().min(1).max(120);

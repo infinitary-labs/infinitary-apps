@@ -1,7 +1,7 @@
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
-import { HERE } from "../../shared/deviceNames";
-import { BROWSER_PAY_STEP, UNKNOWN_OUTCOME_WORDS } from "../../shared/taskBrowser";
+import { BROWSER_PAY_STEP, UNKNOWN_OUTCOME_WORDS } from "../../shared/browserWords";
+import { HERE } from "../../shared/here";
 import { BROWSER_COMMAND } from "../browser/commandWords";
 import { BROWSER_KEYS } from "../browser/keys";
 import { HIDDEN_VALUE_WORDS, REF_PATTERN } from "../browser/outline";

@@ -1,7 +1,7 @@
 import { cutText } from "@shared/textCut";
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
-import { INTEGRATIONS_COMMAND } from "../integrations";
+import { INTEGRATIONS_COMMAND } from "../integrations/commandWords";
 import { APPROVAL_REASON_WORDS } from "../prompts/approvalReason";
 import type { AxiArguments, AxiCommand, TaskAxiCli } from "./cli";
 import { renderReply } from "./keptReply";

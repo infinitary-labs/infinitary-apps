@@ -1,5 +1,7 @@
-import { LOAD_COMMAND, type LoadRun, type LoadSnapshot, loadDemandSchema } from "@shared/load";
-import { RESOURCE_REFRESH_MS } from "@shared/resources";
+import type { LoadRun, LoadSnapshot } from "@shared/load";
+import { LOAD_COMMAND } from "@shared/loadCommand";
+import { loadDemandSchema } from "@shared/loadDemand";
+import { RESOURCE_REFRESH_MS } from "@shared/resourceRefresh";
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
 import type { JobStop } from "../jobs/jobManager";

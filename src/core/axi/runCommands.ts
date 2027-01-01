@@ -5,7 +5,6 @@ import { INBOX_COMMAND, INFINITARY_COMMAND } from "../integrations/commandWords"
 import { type AppToolOp, appToolAxi } from "./appToolCommands";
 import { isAppToolCommand } from "./appToolRegistry";
 import { browserAxi } from "./browserCommands";
-import { captainAxi, withRenamedNotice } from "./captainCommands";
 import { runTaskAxiCli, type TaskAxiCli } from "./cli";
 import { computerAxi } from "./computerCommands";
 import { type FeedbackOp, feedbackAxi } from "./feedbackCommands";
@@ -22,7 +21,7 @@ import type {
   InboxOp,
   IntegrationOp,
 } from "./protocol";
-import { type SecretsOp, secretsAxi } from "./secretsCommands";
+import type { SecretsOp } from "./secretsCommands";
 import { type ShareOp, shareAxi } from "./shareCommands";
 import { type StopsOp, stopsAxi } from "./stopCommands";
 
@@ -58,22 +57,32 @@ type Connection = {
   ) => Promise<never>;
 };
 
-const TOOLS: Record<
-  string,
-  (version: string, connect: () => Promise<Connection>, cwd: string) => TaskAxiCli<Connection>
-> = {
+type Make = (
+  version: string,
+  connect: () => Promise<Connection>,
+  cwd: string,
+) => TaskAxiCli<Connection>;
+
+/** The commands every thread loads. None reaches the message catalog, which the main build holds (docs/axi-commands/kept-process.md, "What a thread loads"). */
+const TOOLS: Record<string, Make> = {
   "infinitary-browser-axi": browserAxi as never,
   "infinitary-integrations-axi": integrationsAxi as never,
-  "infinitary-secrets-axi": secretsAxi as never,
-  [INFINITARY_COMMAND]: captainAxi as never,
-  // The old name, until the captain retires it: the same command, with a notice.
-  [INBOX_COMMAND]: captainAxi as never,
   "infinitary-load-axi": loadAxi as never,
   "infinitary-files-axi": filesAxi as never,
   "infinitary-stops-axi": stopsAxi as never,
   [COMPUTER_COMMAND]: computerAxi as never,
   [FEEDBACK_COMMAND]: feedbackAxi as never,
   [SHARE_COMMAND]: shareAxi as never,
+};
+
+const loadCaptain = () => import("./captainCommands");
+const captainTool = async () => (await loadCaptain()).captainAxi as never;
+/** The commands that word what they print from the message catalog, each loaded by the first thread that runs it. */
+const WORDED_TOOLS: Record<string, () => Promise<Make>> = {
+  "infinitary-secrets-axi": async () => (await import("./secretsCommands")).secretsAxi as never,
+  [INFINITARY_COMMAND]: captainTool,
+  // The old name, until the captain retires it: the same command, with a notice.
+  [INBOX_COMMAND]: captainTool,
 };
 
 /** One command to its end: `call` asks the app for it, and what it prints and its exit code come back. */
@@ -91,7 +100,11 @@ async function answer(
   // The SDK names the command by the path the shell ran it from.
   process.argv[1] = message.bin;
   process.exitCode = 0;
-  const make = Object.hasOwn(TOOLS, message.tool) ? TOOLS[message.tool] : undefined;
+  const make = Object.hasOwn(TOOLS, message.tool)
+    ? TOOLS[message.tool]
+    : Object.hasOwn(WORDED_TOOLS, message.tool)
+      ? await WORDED_TOOLS[message.tool]?.()
+      : undefined;
   const isBridged = !make && isAppToolCommand(message.tool);
   if (!make && !isBridged)
     return {
@@ -114,7 +127,8 @@ async function answer(
     stdout += `error: ${error instanceof Error ? error.message : String(error)}\ncode: UNKNOWN\n`;
     process.exitCode = 1;
   }
-  if (message.tool === INBOX_COMMAND) stdout = withRenamedNotice(stdout, message.argv);
+  if (message.tool === INBOX_COMMAND)
+    stdout = (await loadCaptain()).withRenamedNotice(stdout, message.argv);
   const code = Number(process.exitCode ?? 0);
   return { stdout, exitCode: Number.isInteger(code) ? code : 1 };
 }

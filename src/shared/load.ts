@@ -3,14 +3,10 @@ import { HERE } from "./deviceNames.ts";
 import { FACT_GAP } from "./factGap.ts";
 import { formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
+import { loadDemandSchema } from "./loadDemand.ts";
 import { staySchema } from "./workStay.ts";
 
-/** INF-1621: the caller declares a hold, never an estimate made by the app. */
-export const loadDemandSchema = z.object({
-  cpu: z.number().finite().positive(),
-  memoryBytes: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
-});
-export type LoadDemand = z.infer<typeof loadDemandSchema>;
+export { type LoadDemand, loadDemandSchema } from "./loadDemand.ts";
 
 /**
  * A task's priority as its record keeps it: 0 urgent, 1 high, 2 normal, 3 low.

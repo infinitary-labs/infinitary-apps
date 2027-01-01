@@ -14,3 +14,8 @@ so one import that reaches a message loads every message, even when the guard ca
 The main build fails when a file the guard's entry loads holds the table,
 naming the imports that lead there.
 What the guard needs from a file that words messages moves to a small file of its own, such as `src/core/devices/powerShellWord.ts`.
+
+The command process is held to the same rule (`docs/axi-commands/kept-process.md`, "What a thread loads"),
+but for the worded commands `electron.vite.config.ts` names for it:
+a thread loads those apart, as it runs one,
+and the build still fails when the entry imports one at its start.

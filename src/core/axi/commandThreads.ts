@@ -17,7 +17,7 @@ export type CommandThread = {
 };
 
 /**
- * Threads kept for the next commands, about 45 MB each. For a busy crew, two
+ * Threads kept for the next commands, about 13 MB each. For a busy crew, two
  * leave a quarter of its commands to start one, and four still a fifth.
  */
 const IDLE_THREADS = 2;

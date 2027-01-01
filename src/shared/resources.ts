@@ -306,8 +306,7 @@ export const computerResourcesSchema = z.object({
 }) satisfies z.ZodType<PanelComputerResources>;
 export type ComputerResourcesView = z.infer<typeof computerResourcesSchema>;
 
-// Subscribers renew demand, not sampling: only the core owns the shared loop.
-export const RESOURCE_REFRESH_MS = 2_000;
+export { RESOURCE_REFRESH_MS } from "./resourceRefresh.ts";
 export const RESOURCE_DEMAND_LEASE_MS = 15_000;
 /**
  * The round's wait while a task record's Use cell is all that asks and no

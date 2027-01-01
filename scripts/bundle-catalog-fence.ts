@@ -30,21 +30,29 @@ type Statement = {
  * `only` names one entry of a build whose other entries may hold the table.
  * Those share the catalog's file, so a single import that reaches the catalog
  * loads all of it, whatever it calls there: that refusal names the imports
- * alone.
+ * alone. `apart` names the files that entry loads only when it runs them,
+ * which may hold the table.
  */
-export function bundleCatalogFencePlugin(root: string, only?: string): Plugin {
+export function bundleCatalogFencePlugin(
+  root: string,
+  only?: string,
+  apart: readonly string[] = [],
+): Plugin {
+  const isApart = (id: string | null | undefined) => !!id && apart.includes(show(root, id));
   return {
-    name: "bundle-catalog-fence",
+    name: only === undefined ? "bundle-catalog-fence" : `bundle-catalog-fence-${only}`,
     apply: "build",
     generateBundle(_options, bundle) {
-      const chunks = only === undefined ? chunksOf(bundle) : chunksLoadedBy(this, bundle, only);
+      const chunks = only === undefined ? chunksOf(bundle) : chunksLoadedBy(this, bundle, only, isApart);
       const catalog = chunks
         .flatMap((chunk) => Object.entries(chunk.modules))
         .find(
           ([id, module]) => show(root, id) === COMPILED_PATH && module.renderedExports.includes(TABLE),
         );
       if (!catalog) return;
-      const kept = new Set(chunks.flatMap((chunk) => Object.keys(chunk.modules)));
+      const kept = new Set(
+        chunks.flatMap((chunk) => Object.keys(chunk.modules)).filter((id) => !isApart(id)),
+      );
       if (only !== undefined) {
         const imports = importsTo(this, catalog[0], kept, entryOf(bundle, only)?.facadeModuleId);
         this.error(
@@ -75,11 +83,12 @@ function entryOf(bundle: Rollup.OutputBundle, name: string): Rollup.OutputChunk 
   return chunksOf(bundle).find((chunk) => chunk.isEntry && chunk.name === name);
 }
 
-/** The entry's own chunk and every chunk it may load, at its start or later. */
+/** The entry's own chunk and every chunk it may load, at its start or later, but through a file kept apart. */
 function chunksLoadedBy(
   context: Rollup.PluginContext,
   bundle: Rollup.OutputBundle,
   name: string,
+  isApart: (id: string | null) => boolean,
 ): Rollup.OutputChunk[] {
   const entry = entryOf(bundle, name);
   if (!entry) context.error(`This build has no entry named ${name} to keep the catalog out of.`);
@@ -87,7 +96,7 @@ function chunksLoadedBy(
   for (const chunk of loaded)
     for (const file of [...chunk.imports, ...chunk.dynamicImports]) {
       const next = bundle[file];
-      if (next?.type === "chunk") loaded.add(next);
+      if (next?.type === "chunk" && !isApart(next.facadeModuleId)) loaded.add(next);
     }
   return [...loaded];
 }

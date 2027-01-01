@@ -8,7 +8,7 @@ import {
   wordSaid,
 } from "@shared/i18n/said";
 import type { TaskView } from "@shared/tasks";
-import { refusalRead } from "../axi/appToolWords";
+import { refusalRead } from "../axi/refusalRead";
 import type { SavedAskKind } from "../session/tools";
 import { sinceWords } from "./queueWait";
 

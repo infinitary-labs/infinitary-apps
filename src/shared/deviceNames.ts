@@ -1,4 +1,5 @@
 import type { DeviceChip, DeviceSystem } from "./devices";
+import { HERE } from "./here.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { type Said, saidPart } from "./i18n/said.ts";
 
@@ -18,11 +19,7 @@ import { type Said, saidPart } from "./i18n/said.ts";
  * device names and stay where the sentence points at macOS.
  */
 
-/** This computer, as it names itself: mid-sentence and leading one. */
-export const HERE = {
-  this: "this computer",
-  This: "This computer",
-} as const;
+export { HERE } from "./here.ts";
 
 /**
  * This computer in the language the process speaks, for a catalog message's

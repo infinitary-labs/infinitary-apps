@@ -151,6 +151,11 @@ export default defineConfig({
       bundledPackagesPlugin(__dirname),
       frameLibPlugin(__dirname, resolve(__dirname, "out/frame-lib")),
       bundleCatalogFencePlugin(__dirname, "silenceGuardProcess"),
+      // The commands that word what they print, each loaded when it runs (src/core/axi/runCommands.ts).
+      bundleCatalogFencePlugin(__dirname, "axiProcess", [
+        "src/core/axi/captainCommands.ts",
+        "src/core/axi/secretsCommands.ts",
+      ]),
       asciiSourcePlugin(),
       minifyMainPlugin(),
     ],

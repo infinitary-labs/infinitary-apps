@@ -1,4 +1,4 @@
-import { type ForgeCheckState, isRedCheckState } from "@shared/checkSnapshot";
+import { type ForgeCheckState, isRedCheckState } from "@shared/checkState";
 import { WINDOW_SEARCH_ORDER } from "@shared/reviewWindow";
 import { TASK_LIST_ROW_KEYS } from "@shared/taskListRow";
 import { decode, encode } from "@toon-format/toon";

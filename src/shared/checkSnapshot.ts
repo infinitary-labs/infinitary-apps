@@ -1,39 +1,13 @@
 import { z } from "zod";
 import { BATCH_CHECK } from "./batches";
+import { checkStateSchema, type ForgeCheckState, isRedCheckState } from "./checkState.ts";
 import type { FactDotState } from "./factDot";
 import { FACT_GAP } from "./factGap.ts";
 import { formatList } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { englishOf, type SaidPart, saidPart, saidTally } from "./i18n/said.ts";
 
-/** Reported check states, shared by the forge reader and every displayed fact. */
-export const checkStateSchema = z.enum([
-  "success",
-  "failure",
-  "error",
-  "cancelled",
-  "timed_out",
-  "action_required",
-  "startup_failure",
-  "stale",
-  "skipped",
-  "neutral",
-  "pending",
-]);
-export type ForgeCheckState = z.infer<typeof checkStateSchema>;
-
-const RED_STATES = new Set<ForgeCheckState>([
-  "failure",
-  "error",
-  "cancelled",
-  "timed_out",
-  "action_required",
-  "startup_failure",
-  "stale",
-]);
-export function isRedCheckState(state: ForgeCheckState): boolean {
-  return RED_STATES.has(state);
-}
+export { checkStateSchema, type ForgeCheckState, isRedCheckState } from "./checkState.ts";
 
 /**
  * One check in a reading. `neutral` is a finished check that neither passed

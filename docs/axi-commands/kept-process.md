@@ -32,8 +32,17 @@ One that ends on its own answers each of its commands as stopped.
 
 `commandThreads` (`src/core/axi/commandThreads.ts`) is the process's own side.
 It passes messages between the app and the threads and loads no command, so a command that never yields holds up only its own thread.
-A thread runs one command at a time, and at most two stay for the next ones (`IDLE_THREADS`), since loading the commands into a new one takes about 0.2 seconds of a processor and 45 MB.
+A thread runs one command at a time, and at most two stay for the next ones (`IDLE_THREADS`), since loading the commands into a new one takes about a tenth of a second and 13 MB.
 The commands themselves are in `src/core/axi/runCommands.ts`, which only a thread loads.
+
+## What a thread loads
+
+What a thread loads is what the process holds while it waits: about 29 MB with one thread kept and 42 MB with two, where Electron's bare process takes 14 MB.
+So a thread loads the commands every crewmate uses, and nothing else of the app.
+The commands that word messages for the captain (`captainCommands.ts`, `secretsCommands.ts`) reach the message catalog, 2.9 MB of code and far more once loaded;
+a thread loads them only to run one.
+What a command needs from a file that reaches the catalog, the model clients or the database moves to a small file of its own, such as `src/shared/stopsCommand.ts`.
+The main build fails when a file the process loads at its start holds the catalog's table (`docs/i18n/bundles-without-the-table.md`).
 
 `commandProcess.bounded.test.ts` runs both sides' real code through every order of two commands' events with up to two faults:
 a thread or a process that ends, a command given up, or five quiet minutes;

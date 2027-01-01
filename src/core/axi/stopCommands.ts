@@ -1,4 +1,5 @@
-import { type LeftBehind, STOPS_COMMAND } from "@shared/leftoverPrograms";
+import type { LeftBehind } from "@shared/leftoverPrograms";
+import { STOPS_COMMAND } from "@shared/stopsCommand";
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
 import { BROWSER_COMMAND } from "../browser/commandWords";

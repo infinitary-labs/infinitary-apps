@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { citationsIn, holdProblems } from "../scripts/holds";
-import { inSeatCommands, refusalRead } from "../src/core/axi/appToolWords";
+import { inSeatCommands } from "../src/core/axi/appToolWords";
+import { refusalRead } from "../src/core/axi/refusalRead";
 import {
   fixedHoldWords,
   HOLDS,

@@ -11,15 +11,15 @@ import type {
 /**
  * How long a process with nothing to run is kept. Ending one stops the app's
  * main thread until the system has collected it, so it outlasts a crew's
- * pauses; what it holds, a few hundred MB, goes once the crew is quiet.
+ * pauses; what it holds, 30 to 80 MB, goes once the crew is quiet.
  */
 const IDLE_END_MS = 5 * 60_000;
 
 /**
  * The most commands one process runs at once; the next one starts another
  * process, and the full one ends with its last command. A process keeps over
- * half of what its threads held at their most, about 45 MB each, so a rush of
- * commands would otherwise leave over a gigabyte with it.
+ * half of what its threads held at their most, about 13 MB each, so a rush of
+ * commands would otherwise leave hundreds of MB with it.
  */
 const COMMANDS_AT_ONCE = 16;
 

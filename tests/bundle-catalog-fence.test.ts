@@ -12,7 +12,8 @@ import { scratchDir } from "./helpers/scratchDirs.ts";
  * fixture is a bundle in their shape: an entry, a catalog as the compiler
  * writes it, and the reader that words a saved fact by its message's name.
  * The main build's entries share one catalog, and it refuses only a silence
- * guard that loads it (the same plan, part "guard-light").
+ * guard or a command process that loads it (the same plan, part
+ * "guard-light"), but where the process loads a worded command as it runs.
  */
 
 function bundle(files: Record<string, string>): string {
@@ -50,12 +51,13 @@ function buildBundle(
   dir: string,
   input: string | Record<string, string> = join(dir, "entry.ts"),
   only?: string,
+  apart?: readonly string[],
 ) {
   return build({
     configFile: false,
     logLevel: "silent",
     root: dir,
-    plugins: [bundleCatalogFencePlugin(dir, only)],
+    plugins: [bundleCatalogFencePlugin(dir, only, apart)],
     build: {
       write: false,
       rollupOptions: { input, preserveEntrySignatures: "strict" },
@@ -153,4 +155,43 @@ test("a guard that takes one function from a file that words messages is refused
 
 test("a guard that reaches no message builds beside a window that holds them all", async () => {
   await expect(buildMain("powerShellWord")).resolves.toBeDefined();
+});
+
+/** A command process in small: one command loaded as it runs, and one every start loads, from `file`. */
+function buildCommands(file: "load" | "loadCommand") {
+  const dir = bundle({
+    "window.ts": [
+      'import { englishOf } from "./src/shared/i18n/said.ts";',
+      "console.log(englishOf({ m: document.title }));",
+      "",
+    ].join("\n"),
+    "commands.ts": [
+      `import { LOAD_COMMAND } from "./${file}.ts";`,
+      'if (document.title === LOAD_COMMAND) void import("./worded.ts");',
+      "",
+    ].join("\n"),
+    "worded.ts":
+      'import { recordDropTask } from "./src/shared/i18n/messages.generated.ts";\nconsole.log(recordDropTask());\n',
+    "loadCommand.ts": 'export const LOAD_COMMAND = "load";\n',
+    "load.ts": [
+      'import { uiChecksFailed } from "./src/shared/i18n/messages.generated.ts";',
+      'export const LOAD_COMMAND = "load";',
+      "export const loadLine = () => uiChecksFailed({ check: LOAD_COMMAND });",
+      "console.log(loadLine());",
+      "",
+    ].join("\n"),
+  });
+  return buildBundle(
+    dir,
+    { window: join(dir, "window.ts"), commands: join(dir, "commands.ts") },
+    "commands",
+    ["worded.ts"],
+  );
+}
+
+test("an entry may load a file that words messages apart, as it runs it, and no other way", async () => {
+  await expect(buildCommands("loadCommand")).resolves.toBeDefined();
+  await expect(buildCommands("load")).rejects.toThrow(
+    "it came in through commands.ts -> load.ts -> src/shared/i18n/messages.generated.ts.",
+  );
 });

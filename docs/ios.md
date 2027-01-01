@@ -3171,7 +3171,8 @@ In that mode `INFINITARY_TEST_NEARBY_SSH` (`name|host|port`) names the one stand
 because a simulator has no camera and hears the microphone of the computer it runs on;
 the cards-capture part sets it.
 A simulator still plays a capturing card's sound through a device that has the Mac's own input, so macOS asks for the microphone on behalf of its `SimulatorTrampoline`;
-in the check's throwaway virtual Mac, where nobody answers, the part's test home grants it first (`tests/helpers/simulatorMicrophone.ts`), and on a Mac someone uses that person answers.
+it asks at the first sound any part makes, a notification's included, and while the question waits every later sound in a simulator waits too, so a card that starts sound then stops responding.
+In the check's throwaway virtual Mac, where nobody answers, the gate grants it before it starts a simulator (`tests/helpers/simulatorMicrophone.ts`), and on a Mac someone uses that person answers.
 `INFINITARY_TEST_RETRIED_CARD_LAG` (seconds) holds a retried card body's drawn height that long before its web view takes it, standing in for a loaded computer; every cards part sets it, so the stalled-answer check taps a body that has drawn but not yet grown.
 `INFINITARY_TEST_MENU_TAP_REDRAW` (`1`) has the app redraw its workspace 10 ms into each touch on a menu item, clearing a reply notice when one shows, and count each menu the card pager sets between that redraw and the pick under `menu-tap-probe`; the pick part's `testMenuPickSurvivesAWorkspaceRedraw` sets it (INF-2095, INF-4536).
 It first verifies the independent published-contract client can join and read the sample card.

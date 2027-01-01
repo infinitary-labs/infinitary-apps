@@ -340,6 +340,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/CardCaptureViews.swift",
     "tests/helpers/phoneCapture.ts",
     "tests/helpers/simulatorMicrophone.ts",
+    "tests/e2e/virtualMac.ts",
     "tests/e2e/scenarios/capture-page.html",
   ] },
   { parts: ["cards-capture", "call"], files: ["ios/Infinitary/InfinitaryApp/CardCapture.swift"] },

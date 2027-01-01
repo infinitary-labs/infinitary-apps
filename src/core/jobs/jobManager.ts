@@ -7,7 +7,14 @@ import { hostEnv, SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV, withTaskShell 
 import type { TypedWake, WakeLane } from "../orchestrator/wakes";
 import { appendOverflow, capWithOverflow, JOB_OUTPUT_TAG, overflowFilePath } from "../overflow";
 import { windowsBash } from "../pi/windowsBash";
-import { descendsFrom, type ProcessReading, readProcesses } from "../placed/processResources";
+import {
+  descendsFrom,
+  type ProcessReading,
+  readProcesses,
+  readStopGroup,
+  readStopMembers,
+  type StopProcess,
+} from "../placed/processResources";
 import { processRoots } from "../placed/processRoots";
 import type { ShellGroups } from "../placed/shellGroups";
 import { windowsJobs } from "../placed/windowsProcesses";
@@ -147,6 +154,7 @@ export const SYNC_CAP_MS = 3000;
 /** Keep the tail; a command that prints megabytes keeps its last words. */
 const OUTPUT_CAP = 32_768;
 const EXIT_OUTPUT_DRAIN_MS = 50;
+const EXIT_OUTPUT_DEADLINE_MS = 2_000;
 const COMMAND_EXCERPT = 80;
 
 type RunningJob = {
@@ -216,6 +224,7 @@ export type JobManagerOptions = {
   shellGroups?: Pick<ShellGroups, "add">;
   /** This computer's process table (tests); absent reads it (`readProcesses`). */
   processes?: () => Promise<ProcessReading[] | null>;
+  stopGroup?: typeof readStopGroup;
 };
 
 /**
@@ -417,10 +426,12 @@ export class JobManager {
       marked = job.output.text.slice(at + lead.length, end);
       job.output.text = job.output.text.slice(0, at) + job.output.text.slice(end + 1);
     };
+    let outputRead = 0;
     const append = (chunk: Buffer) => {
       // Nobody hears an ended owner's command, and a purge has removed the
       // overflow files: its last output would write one again.
       if (job.stoppedBy === "owner") return;
+      outputRead += 1;
       job.output.text += chunk.toString("utf8");
       if (input.mark) takeMarked();
       if (job.output.text.length > OUTPUT_CAP) {
@@ -447,6 +458,7 @@ export class JobManager {
       let exited = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
       let drainTimer: ReturnType<typeof setTimeout> | undefined;
+      let drainRead: ReturnType<typeof setImmediate> | undefined;
       const file = () =>
         job.output.overflowFile === undefined ? {} : { file: job.output.overflowFile };
       const abandon = () => {
@@ -470,6 +482,7 @@ export class JobManager {
       const finish = (code: number | null, signal: NodeJS.Signals | null) => {
         if (exited) return;
         if (drainTimer) clearTimeout(drainTimer);
+        if (drainRead) clearImmediate(drainRead);
         child.off("close", finish);
         child.off("error", onError);
         for (const stream of [child.stdout, child.stderr]) {
@@ -529,7 +542,20 @@ export class JobManager {
       child.once("exit", (code, signal) => {
         input.signal?.removeEventListener("abort", abandon);
         if (timer) clearTimeout(timer);
-        drainTimer = setTimeout(finish, EXIT_OUTPUT_DRAIN_MS, code, signal);
+        const deadline = performance.now() + EXIT_OUTPUT_DEADLINE_MS;
+        const drain = () => {
+          const read = outputRead;
+          drainTimer = setTimeout(
+            () => {
+              drainRead = setImmediate(() => {
+                if (read === outputRead || performance.now() >= deadline) finish(code, signal);
+                else drain();
+              });
+            },
+            Math.min(EXIT_OUTPUT_DRAIN_MS, Math.max(0, deadline - performance.now())),
+          );
+        };
+        drain();
       });
 
       if (input.background) {
@@ -631,32 +657,59 @@ export class JobManager {
     if (!job || job.ownerId !== ownerId) return undefined;
     if (job.stoppedBy) return { jobId, already: true, groups: 0 };
     const reading = await this.readJob(job);
+    const root = job.child.pid;
+    const fallback =
+      !reading && !job.windows && root && !ended(job)
+        ? await (this.options.stopGroup ?? readStopGroup)(root)
+        : null;
     // While the table was read another stop may have begun, which this one
     // reports as already stopped, or the job may have exited by itself.
     if (job.stoppedBy) return { jobId, already: true, groups: 0 };
-    if (this.jobs.get(jobId) !== job) return undefined;
+    if (this.jobs.get(jobId) !== job || (!job.windows && ended(job))) return undefined;
     job.stoppedBy = "asked";
     const groups = reading?.below ?? [];
-    const found = reading?.found;
+    const found =
+      reading?.found ?? (fallback?.some((row) => row.pid === root) ? fallback : undefined);
     killGroup(job, "SIGTERM");
     for (const group of groups) signalGroup(group.id, "SIGTERM");
-    // Windows takes no gentler stop: its job ended by force at once.
     let signal: "TERM" | "KILL" = job.windows ? "KILL" : "TERM";
-    let waited = await this.waitEnded(
-      job,
-      found,
-      job.windows ? JOB_STOP_KILL_MS : JOB_STOP_GRACE_MS,
-    );
-    if (!job.windows && !waited.done) {
-      signal = "KILL";
-      const root = job.child.pid;
-      const shellEnded = ended(job);
-      if (!shellEnded) killGroup(job, "SIGKILL");
-      await this.killLeft(
-        groups,
-        shellEnded && root && found ? { id: root, members: found } : undefined,
-      );
-      waited = await this.waitEnded(job, found, JOB_STOP_KILL_MS);
+    let left: number[] | undefined;
+    if (job.windows || !root) {
+      left = (await this.waitEnded(job, reading?.found, JOB_STOP_KILL_MS)).left;
+    } else {
+      const watching = new Set([root, ...groups.map((group) => group.id)]);
+      const read = async () => {
+        const active = found?.filter((row) => watching.has(row.group));
+        if (!active?.length) return null;
+        return (
+          (reading && (await (this.options.processes ?? readProcesses)())) ||
+          readStopMembers(active)
+        );
+      };
+      const wait = async (ms: number) => {
+        const until = performance.now() + ms;
+        for (;;) {
+          for (const group of watching) if (groupMissing(group)) watching.delete(group);
+          if (!watching.size) return [];
+          const rows = await read();
+          const living = rows && found ? matchingStopMembers(found, rows, watching) : undefined;
+          if (rows && found && !living?.length) return [];
+          if (performance.now() >= until) return living;
+          await new Promise((resolve) => setTimeout(resolve, JOB_STOP_POLL_MS).unref?.());
+        }
+      };
+      let remaining = await wait(JOB_STOP_GRACE_MS);
+      if (remaining?.length) {
+        for (const group of new Set(remaining.map((member) => member.group))) {
+          if (groupMissing(group)) watching.delete(group);
+          else {
+            signalGroup(group, "SIGKILL");
+            signal = "KILL";
+          }
+        }
+        remaining = await wait(JOB_STOP_KILL_MS);
+      }
+      left = remaining?.map((member) => member.pid);
     }
     return {
       jobId,
@@ -666,7 +719,7 @@ export class JobManager {
       ...(job.windows ? { windows: true as const } : {}),
       ...(reading || job.windows ? {} : { unread: true as const }),
       ...(found ? { found: found.length } : {}),
-      ...(waited.left ? { left: waited.left } : {}),
+      ...(left === undefined ? {} : { left }),
     };
   }
 
@@ -754,18 +807,10 @@ export class JobManager {
    * leader's number now carries another birth stamp is another program's,
    * reused, and is left alone.
    */
-  private async killLeft(
-    groups: readonly { id: number; started: string }[],
-    root?: { id: number; members: readonly ProcessReading[] },
-  ): Promise<void> {
-    if (groups.length === 0 && !root) return;
+  private async killLeft(groups: readonly { id: number; started: string }[]): Promise<void> {
+    if (groups.length === 0) return;
     const rows = await (this.options.processes ?? readProcesses)();
     if (!rows) return;
-    if (root) {
-      const members = (row: ProcessReading) => row.group === root.id;
-      if (stillRunning(root.members.filter(members), rows.filter(members)).length > 0)
-        signalGroup(root.id, "SIGKILL");
-    }
     for (const group of groups) {
       const leader = rows.find((row) => row.pid === group.id);
       if (leader && leader.started !== group.started) continue;
@@ -845,6 +890,27 @@ export class JobManager {
 
 function ended(job: RunningJob): boolean {
   return job.child.exitCode !== null || job.child.signalCode !== null;
+}
+
+function groupMissing(group: number): boolean {
+  try {
+    process.kill(-group, 0);
+    return false;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "ESRCH";
+  }
+}
+
+function matchingStopMembers(
+  found: readonly StopProcess[],
+  rows: readonly StopProcess[],
+  watching: ReadonlySet<number>,
+): StopProcess[] {
+  const live = new Map(rows.filter((row) => !row.exited).map((row) => [row.pid, row]));
+  return found.filter((prior) => {
+    const row = live.get(prior.pid);
+    return watching.has(prior.group) && row?.group === prior.group && row.started === prior.started;
+  });
 }
 
 function signalGroup(group: number, signal: NodeJS.Signals): void {

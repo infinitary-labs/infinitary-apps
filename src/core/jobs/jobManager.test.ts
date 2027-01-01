@@ -19,7 +19,7 @@ import { plantProgram, writeLoginShellStub } from "../loginShellStub";
 import { renderWake } from "../orchestrator/wakes";
 import { initOverflowDir, removeOverflowFiles } from "../overflow";
 import { windowsBash } from "../pi/windowsBash";
-import { processesFromPs } from "../placed/processResources";
+import { processesFromPs, readProcesses } from "../placed/processResources";
 import { JobEnds } from "../session/conversationRules";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { JobStore } from "../storage/jobStore";
@@ -64,10 +64,18 @@ beforeAll(() => initOverflowDir(scratchDir("infinitary-job-overflow-")));
 /** One event-loop turn: I/O callbacks run, and a fake clock does not move. */
 const turn = () => new Promise((resolve) => setImmediate(resolve));
 
-function manager(now?: () => number) {
+function manager(
+  now?: () => number,
+  options?: Pick<ConstructorParameters<typeof JobManager>[0], "processes" | "stopGroup">,
+) {
   const exits: JobExit[] = [];
   const db = openInMemoryDatabase();
-  const jobs = new JobManager({ db, onExit: (exit) => exits.push(exit), ...(now ? { now } : {}) });
+  const jobs = new JobManager({
+    db,
+    onExit: (exit) => exits.push(exit),
+    ...(now ? { now } : {}),
+    ...options,
+  });
   return { jobs, exits, db };
 }
 
@@ -130,6 +138,50 @@ describe("JobManager (R2: the exit is the wake)", () => {
     expect(files).toHaveLength(1);
   });
 
+  it("keeps the final pipe output when the app is busy past its quiet window", async () => {
+    const { jobs, exits } = manager();
+    const cwd = scratchDir("busy-job-output-");
+    const running = jobs.run({
+      ownerId: "t1",
+      cwd,
+      background: true,
+      command: `
+        (
+          for ((i=0; i<500; i++)); do
+            [[ -e write ]] && break
+            sleep 0.02
+          done
+          echo final
+          : > written
+          for ((i=0; i<500; i++)); do
+            [[ -e release ]] && exit
+            sleep 0.02
+          done
+        ) &
+        exit 17`,
+    });
+    const child = vi.mocked(spawn).mock.results.at(-1)?.value;
+    if (!child) throw new Error("The shell did not start");
+    const closed = once(child, "close");
+    const pause = new Int32Array(new SharedArrayBuffer(4));
+    const written = join(cwd, "written");
+    child.once("exit", () => {
+      writeFileSync(join(cwd, "write"), "");
+      for (let tries = 0; !existsSync(written) && tries < 100; tries += 1)
+        Atomics.wait(pause, 0, 0, 10);
+      Atomics.wait(pause, 0, 0, 100);
+    });
+    await running;
+    try {
+      await vi.waitFor(() => expect(exits).toHaveLength(1), 3000);
+      expect(existsSync(written)).toBe(true);
+      expect(exits[0]).toMatchObject({ exitCode: 17, tail: "final" });
+    } finally {
+      writeFileSync(join(cwd, "release"), "");
+      await closed;
+    }
+  });
+
   it("keeps a delayed read after shell exit but discards output after completion", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const { jobs, exits } = manager();
@@ -146,6 +198,30 @@ describe("JobManager (R2: the exit is the wake)", () => {
     child.emit("close", 17, null);
     expect(exits).toHaveLength(1);
     expect(exits[0]).toMatchObject({ exitCode: 17, tail: "before\npending" });
+  });
+
+  it("bounds completion when a writer keeps the pipe active", async () => {
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout", "setImmediate", "clearImmediate", "performance"],
+    });
+    const { jobs, exits } = manager();
+    const stdout = new PassThrough();
+    const child = Object.assign(new ChildProcess(), { stdout });
+    vi.mocked(spawn).mockReturnValueOnce(child);
+    await jobs.run({ ownerId: "t1", command: "test", cwd: "/tmp", background: true });
+    child.emit("exit", 0, null);
+    for (let elapsed = 0; elapsed < 1950; elapsed += 25) {
+      stdout.write("more\n");
+      await vi.advanceTimersByTimeAsync(25);
+    }
+    expect(jobs.runningJobCount("t1")).toBe(1);
+    stdout.write("final\n");
+    await vi.advanceTimersByTimeAsync(75);
+    expect(jobs.runningJobCount("t1")).toBe(0);
+    expect(exits).toHaveLength(1);
+    stdout.end("late\n");
+    child.emit("close", 0, null);
+    expect(exits).toHaveLength(1);
   });
 
   // INF-18981: the client's call of a command that runs inside an environment is a run here, and
@@ -1104,50 +1180,67 @@ describe.skipIf(process.platform === "win32")(
       expect(await jobs.stopOwned("t1", jobId)).toBeUndefined();
     });
 
-    it("finishes stopping the original group after its shell exits", async () => {
-      const { jobs, exits } = manager();
-      const cwd = scratchDir("infinitary-job-stop-");
-      const spawned = vi.mocked(spawn);
-      spawned.mockClear();
-      const running = jobs.run({
-        ownerId: "t1",
-        cwd,
-        command: `
+    it.each(["readable", "unreadable", "later unreadable", "unverifiable"])(
+      "handles stop of the original group after shell exit when the process table is %s",
+      async (table) => {
+        let reads = 0;
+        const { jobs, exits } = manager(undefined, {
+          ...(table === "unverifiable" ? { stopGroup: async () => null } : {}),
+          processes: () =>
+            table === "readable" || (table === "later unreadable" && ++reads === 1)
+              ? readProcesses()
+              : Promise.resolve(null),
+        });
+        const cwd = scratchDir("infinitary-job-stop-");
+        const spawned = vi.mocked(spawn);
+        spawned.mockClear();
+        const running = jobs.run({
+          ownerId: "t1",
+          cwd,
+          command: `
           (
             trap '' TERM
             : > ready
             for ((i=0; i<200; i++)); do
-              [[ -e release ]] && exit
+              if [[ -e release ]]; then : > released; exit; fi
               sleep 0.1
             done
           ) &
           printf '%s\\n' "$!" > writer
           wait`,
-        background: true,
-      });
-      const child = spawned.mock.results.at(-1)?.value;
-      if (!child) throw new Error("The shell did not start");
-      const closed = once(child, "close");
-      const outcome = await running;
-      if (outcome.kind !== "job") throw new Error("The shell did not become a job");
-      try {
-        const writer = await vi.waitFor(() => {
-          expect(existsSync(join(cwd, "ready"))).toBe(true);
-          const pid = Number(readFileSync(join(cwd, "writer"), "utf8"));
-          expect(pid).toBeGreaterThan(0);
-          return pid;
-        }, 3000);
-        const stopped = jobs.stopOwned("t1", outcome.jobId);
-        await vi.waitFor(() => expect(jobs.runningJobCount("t1")).toBe(0), 3000);
-        expect(exits).toHaveLength(1);
-        const result = await stopped;
-        expect(result?.left).not.toContain(writer);
-        expect(result).toMatchObject({ signal: "KILL", left: [] });
-      } finally {
-        writeFileSync(join(cwd, "release"), "");
-        await closed;
-      }
-    }, 12_000);
+          background: true,
+        });
+        const child = spawned.mock.results.at(-1)?.value;
+        if (!child) throw new Error("The shell did not start");
+        const closed = once(child, "close");
+        const outcome = await running;
+        if (outcome.kind !== "job") throw new Error("The shell did not become a job");
+        try {
+          const writer = await vi.waitFor(() => {
+            expect(existsSync(join(cwd, "ready"))).toBe(true);
+            const pid = Number(readFileSync(join(cwd, "writer"), "utf8"));
+            expect(pid).toBeGreaterThan(0);
+            return pid;
+          }, 3000);
+          const stopped = jobs.stopOwned("t1", outcome.jobId);
+          await vi.waitFor(() => expect(jobs.runningJobCount("t1")).toBe(0), 3000);
+          expect(exits).toHaveLength(1);
+          const result = await stopped;
+          if (table === "unverifiable") {
+            expect(result).toMatchObject({ signal: "TERM", unread: true });
+            expect(result?.left).toBeUndefined();
+          } else {
+            expect(result).toMatchObject({ signal: "KILL", left: [] });
+            expect(result?.left).not.toContain(writer);
+          }
+        } finally {
+          writeFileSync(join(cwd, "release"), "");
+          await closed;
+        }
+        expect(existsSync(join(cwd, "released"))).toBe(table === "unverifiable");
+      },
+      12_000,
+    );
 
     // #2088: a stop names the processes it found that the table still lists after it, and only those.
     it("counts a found process as still running only by its number and birth, and never once it has exited", () => {

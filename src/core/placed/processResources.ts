@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import type { ProcessResources } from "@shared/resources";
@@ -364,6 +365,58 @@ async function psPass(): Promise<{ rows: ProcessReading[] | null; failed?: strin
       failed: `ps ${execFailure(caught, RESOURCE_READ_TIMEOUT_MS, performance.now() - began)}`,
     };
   }
+}
+
+export type StopProcess = Pick<ProcessReading, "pid" | "group" | "started" | "exited">;
+
+async function readStopPs(selection: readonly string[]): Promise<StopProcess[] | null> {
+  try {
+    const { stdout } = await exec(
+      "/bin/ps",
+      [...selection, "-o", "pid=,ppid=,pgid=,time=,rss=,lstart=,stat="],
+      {
+        env: hostEnv({ LC_ALL: "C" }),
+        maxBuffer: 16 * 1024 * 1024,
+        timeout: RESOURCE_READ_TIMEOUT_MS,
+      },
+    );
+    return stdout.trim() ? processesFromPs(stdout) : [];
+  } catch (caught) {
+    const error = caught as { code?: unknown; stdout?: string; stderr?: string };
+    return error.code === 1 && !error.stdout?.trim() && !error.stderr?.trim() ? [] : null;
+  }
+}
+
+export async function readStopGroup(group: number): Promise<StopProcess[] | null> {
+  const rows = await readStopPs(hostPlatform() === "linux" ? ["-s", String(group)] : ["-ax"]);
+  return rows?.filter((row) => row.group === group && !row.exited) ?? null;
+}
+
+export async function readStopMembers(
+  found: readonly StopProcess[],
+): Promise<StopProcess[] | null> {
+  if (found.length === 0) return [];
+  if (!found.every((row) => row.started.startsWith("linux:")))
+    return readStopPs(["-p", found.map((row) => row.pid).join(",")]);
+  const rows: StopProcess[] = [];
+  for (const { pid } of found) {
+    let stat: string;
+    try {
+      stat = await readFile(`/proc/${pid}/stat`, "utf8");
+    } catch (caught) {
+      const error = caught as NodeJS.ErrnoException;
+      if (error.code === "ENOENT" || error.code === "ESRCH") continue;
+      return null;
+    }
+    const end = stat.lastIndexOf(")");
+    const fields = stat.slice(end + 2).split(" ", 20);
+    const state = fields[0] ?? "";
+    const group = Number(fields[2]);
+    const birth = fields[19] ?? "";
+    if (end < 0 || !Number.isSafeInteger(group) || !/^\d+$/.test(birth)) return null;
+    rows.push({ pid, group, started: `linux:${birth}`, exited: state === "Z" || state === "X" });
+  }
+  return rows;
 }
 
 async function onePass(): Promise<ProcessPass> {

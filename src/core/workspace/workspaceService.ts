@@ -661,7 +661,10 @@ export class WorkspaceService {
     return this.reviewBases.workingReviewBase(repoDir, workingBranch, fetch);
   }
 
-  /** The ref a task's change is measured from on a branch of its own (`ReviewBases.taskReviewBase`). */
+  /**
+   * The ref a task's change is measured from in place of its project's: a
+   * local-only task's landing branch, else its own branch (`ReviewBases.taskReviewBase`).
+   */
   taskReviewBase(repoDir: string, taskId: string, fetch: boolean): Promise<string | undefined> {
     return this.reviewBases.taskReviewBase(repoDir, taskId, fetch);
   }

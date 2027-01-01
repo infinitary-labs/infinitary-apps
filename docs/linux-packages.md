@@ -341,6 +341,12 @@ Each zypper, dnf and pacman call in the install checks, including Fedora's store
 The check retries once after a failed or timed-out call and fails if the retry fails; it does not treat a failed Fedora query as a missing store.
 The download hosts of openSUSE, `download.opensuse.org` and `cdn.opensuse.org`, send each file on to a mirror they list for it, and a listed mirror can answer 404 for a file the repository's own index names while the hosts keep sending the same country to it for five minutes.
 So before a zypper retry the check points every openSUSE repository at `downloadcontent.opensuse.org`, which serves the same files itself, in the repositories' own files and in the index of Leap's openSUSE service, which rewrites them on every zypper call (`scripts/package-check-attempts.sh`); the first try reads the repositories the image ships, as a person's would.
+That retry also turns off openSUSE's H.264 codec repository,
+which `codecs.opensuse.org` alone serves:
+`zypper refresh` fails when one repository cannot be read,
+so an outage of that host would fail every fill,
+while the package takes nothing from it,
+and a requirement only it could meet still fails the install.
 A pacman call the limit ends leaves its database lock, `/var/lib/pacman/db.lck`, behind, since pacman catches only SIGINT and SIGHUP, and a retry would stop at once on that lock.
 So before a pacman retry after the limit ended the call, the check removes that lock; the limit signals the call's whole process group, so nothing of the ended call still holds it.
 A slow mirror is what runs a pacman call past the limit, and pacman moves to the next mirror only when one fails: Arch Linux ARM's `mirror.archlinuxarm.org` sends most requests from GitHub's hosted runners to one mirror, which has served a few hundred kB/s while the others it lists served 10 MB/s.

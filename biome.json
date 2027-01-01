@@ -1267,7 +1267,8 @@
         "!tests/helpers/removeFolder.test.ts",
         "!src/core/environments/taskEnvironments.integration.test.ts",
         "!src/core/homeMove/joinedContainers.integration.test.ts",
-        "!src/core/orchestrator/crewBrief.contained.integration.test.ts"
+        "!src/core/orchestrator/crewBrief.contained.integration.test.ts",
+        "!tests/phone-chooser-earlier-batch.test.ts"
       ],
       "plugins": ["./tests/lint/unit-cohort.grit"]
     }

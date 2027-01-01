@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { git } from "../workspace/git";
+import { git, NO_LAZY_FETCH } from "../workspace/git";
 import { lacking } from "../workspace/localFetch";
 
 /**

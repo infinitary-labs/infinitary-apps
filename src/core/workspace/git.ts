@@ -49,6 +49,9 @@ export const APP_GIT_IDENTITY = [
  */
 export const REMOTE_TIMEOUT_MS = 30 * 1000;
 
+/** Reads what a repository holds itself: a partial clone asks its remote for nothing. */
+export const NO_LAZY_FETCH = { GIT_NO_LAZY_FETCH: "1" };
+
 const usualPriority = new AsyncLocalStorage<boolean>();
 
 /**
@@ -836,11 +839,11 @@ export async function unpushedPast(
   head: string,
 ): Promise<Unpushed | undefined> {
   if (head === pushed) return undefined;
-  const listed = await git(cwd, [
-    "rev-list",
-    `--max-count=${UNPUSHED_LIMIT}`,
-    `${pushed}..${head}`,
-  ]).catch(() => "");
+  const listed = await git(
+    cwd,
+    ["rev-list", `--max-count=${UNPUSHED_LIMIT}`, `${pushed}..${head}`],
+    { env: NO_LAZY_FETCH },
+  ).catch(() => "");
   const commits = listed.split("\n").filter(Boolean);
   return commits.length > 0 ? { head, commits } : undefined;
 }
@@ -875,16 +878,6 @@ export async function isGitRepo(dir: string): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-/**
- * The git tree id of a commit (INF-7520): the same id for two commits means
- * the same files, whatever their messages or history. Null when the commit
- * is not here. Spawned through `git()`, which uses hostEnv.
- */
-export async function readFilesTree(repoDir: string, headSha: string): Promise<string | null> {
-  const tree = await git(repoDir, ["rev-parse", "--verify", `${headSha}^{tree}`]).catch(() => "");
-  return tree || null;
 }
 
 /**

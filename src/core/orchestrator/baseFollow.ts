@@ -8,7 +8,12 @@ import { builtOnVersions, versionsCarrying } from "../batches/line";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
-import { defaultBranchName, reviewDiffBase } from "../workspace/changeReading";
+import {
+  defaultBranchName,
+  isAncestor,
+  resolveCommit,
+  reviewDiffBase,
+} from "../workspace/changeReading";
 import { git } from "../workspace/git";
 
 /**
@@ -137,15 +142,7 @@ export async function answerHoldsNoPart(question: {
  * builds on, so an `ancestor` missing here is one `head` does not build on.
  */
 async function holds(repoDir: string, head: string, ancestor: string): Promise<boolean | null> {
-  const here = await git(repoDir, ["cat-file", "-e", `${head}^{commit}`]).then(
-    () => true,
-    () => false,
-  );
-  if (!here) return null;
-  return git(repoDir, ["merge-base", "--is-ancestor", ancestor, head]).then(
-    () => true,
-    () => false,
-  );
+  return (await resolveCommit(repoDir, head)) ? isAncestor(repoDir, ancestor, head) : null;
 }
 
 /**

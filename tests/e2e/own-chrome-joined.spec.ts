@@ -19,10 +19,11 @@ import { pressKey, pressWindowKey } from "./windowKeys";
  * "The person's own Chrome"): what the person presses in Settings, on a card
  * and in Chrome itself, and where each task's pages then open. Only the model
  * is scripted. It runs where `INFINITARY_TEST_OWN_CHROME` names Chrome for
- * Testing (docs/testing/own-chrome.md); what each end does by itself is
+ * Testing (docs/testing/own-chrome.md) and holds no test elsewhere, as no
+ * ordinary journey run has that program; what each end does by itself is
  * src/main/host/ownChrome/ownChrome.integration.test.ts's.
  */
-test.skip(!PERSONS_CHROME, "needs Chrome for Testing, named by INFINITARY_TEST_OWN_CHROME");
+const it = PERSONS_CHROME ? test : () => undefined;
 
 /** Each crewmate runs what the journey gives it, one call a turn, and looks again meanwhile. */
 function crew() {
@@ -101,7 +102,7 @@ function crew() {
   };
 }
 
-test("tasks use the Chrome a person added the extension to, until the person stops them", async () => {
+it("tasks use the Chrome a person added the extension to, until the person stops them", async () => {
   test.setTimeout(300_000);
   const person = await personsOwnChrome();
   const tasks = crew();

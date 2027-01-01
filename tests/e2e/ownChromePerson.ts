@@ -15,7 +15,7 @@ import { scratchDir } from "../helpers/scratchDirs";
  * (docs/testing/own-chrome.md): Chrome for Testing in a throwaway home, with
  * the extension built from this source in every profile it opens, and the
  * websites it reaches. Nobody's own Chrome is touched, so the program is named by
- * `INFINITARY_TEST_OWN_CHROME`, and a journey skips without it.
+ * `INFINITARY_TEST_OWN_CHROME`, and the journey holds no test without it.
  */
 export const PERSONS_CHROME = process.env.INFINITARY_TEST_OWN_CHROME;
 

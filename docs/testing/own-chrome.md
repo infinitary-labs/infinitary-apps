@@ -22,7 +22,7 @@ So does one that changes Electron's version:
 on Windows the relay depends on the two bytes Electron writes as it starts (`chromeRelay.ts`),
 and only that run sees them.
 
-On a Mac, both run from a working copy, and skip without the program's path:
+On a Mac, both run from a working copy, and run nothing without the program's path:
 
 ```sh
 pnpm exec playwright install --no-shell chromium

@@ -79,6 +79,11 @@ export function knownOf(data: Buffer): Known {
   return { size: data.length, sha256: createHash("sha256").update(data).digest("hex") };
 }
 
+/** Throws unless the file at `abs` opens for reading, before what is remembered of it is trusted. */
+export async function opensToRead(abs: string): Promise<void> {
+  await (await open(abs, "r")).close();
+}
+
 export async function knownFile(abs: string): Promise<Known> {
   const handle = await open(abs, "r");
   try {
@@ -119,7 +124,8 @@ export class Endings {
    * must still be there. With no ending kept for `before`, the file's start
    * is read and hashed once more and must be `before` whole, so a file the
    * home has not read since a full copy is still told by what it added. A
-   * file that cannot be read answers null too, and crosses whole or gone.
+   * file that cannot be read answers null too; the whole read after it
+   * leaves the copy's version as it is and the file is named.
    */
   async grown(
     abs: string,

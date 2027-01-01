@@ -29,7 +29,7 @@ import { StandbyStream } from "./stream";
  * nothing else, and it reads in sync only while it names nothing.
  */
 
-vi.setConfig({ testTimeout: 120_000 });
+vi.setConfig({ testTimeout: 240_000 });
 
 const opened: (() => void)[] = [];
 afterEach(() => {
@@ -158,8 +158,16 @@ const refuses = process.platform !== "win32" && process.getuid?.() !== 0;
 
 describe.skipIf(!refuses)("a file the home cannot read", () => {
   it(`keeps its last good version and is named, over every order of ${STEPS} steps for every kind of file`, async () => {
-    const cases = orders(STEPS);
-    const run = async (order: Op[]): Promise<void> => {
+    // A full copy is taken as the home starts anew, and while it runs and remembers each file.
+    const cases = orders(STEPS).flatMap((order) =>
+      order.includes("full copy")
+        ? [
+            { order, anew: true },
+            { order, anew: false },
+          ]
+        : [{ order, anew: true }],
+    );
+    const run = async ({ order, anew }: { order: Op[]; anew: boolean }): Promise<void> => {
       const at = home();
       const copy = copyOn("one");
       const now = KINDS.map((each) => ({
@@ -189,10 +197,10 @@ describe.skipIf(!refuses)("a file the home cannot read", () => {
         for (const each of now) {
           const there = read(join(copy.at, ...each.file.split("/")));
           const isNamed = named.includes(each.refused) || named.includes(each.file);
-          const held =
-            there === each.home
-              ? !isNamed || each.refusedNow
-              : each.refusedNow && isNamed && there === each.copied;
+          // One the home cannot read is named even where the copy's version is the same.
+          const held = each.refusedNow
+            ? isNamed && (there === each.home || there === each.copied)
+            : !isNamed && there === each.home;
           if (!held) missing.push(each.kind);
         }
         if (named.length !== (view?.unread?.count ?? 0)) missing.push("the count");
@@ -200,7 +208,7 @@ describe.skipIf(!refuses)("a file the home cannot read", () => {
         if (JSON.stringify(readStandbyState(copy.workDir).unread) !== JSON.stringify(view?.unread))
           missing.push("what the copy itself names");
         return missing.length
-          ? `${order.join(", ")}; at ${step}: ${missing.join(", ")} ${JSON.stringify(view)}`
+          ? `${order.join(", ")}${anew ? "" : ", while it runs"}; at ${step}: ${missing.join(", ")} ${JSON.stringify(view)}`
           : null;
       };
       const check = async (step: string) => {
@@ -214,8 +222,10 @@ describe.skipIf(!refuses)("a file the home cannot read", () => {
         for (const [index, op] of order.entries()) {
           if (op === "write") write();
           if (op === "full copy") {
-            stream.dispose();
-            stream = at.start([copy]);
+            if (anew) {
+              stream.dispose();
+              stream = at.start([copy]);
+            } else (stream as unknown as { restartStream: () => void }).restartStream();
           }
           for (const each of now) {
             if (op === "refuse" && each.home !== null) {

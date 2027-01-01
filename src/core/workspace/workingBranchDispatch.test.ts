@@ -86,6 +86,17 @@ describe("dispatchBase working branch", () => {
     writeFileSync(join(held, "read.md"), "the person's own\n");
     expect((await workspace.dispatchBase(held)).sha).toBe(trunk);
     expect(readFileSync(join(held, "read.md"), "utf8")).toBe("the person's own\n");
+
+    // The app gives one branch's fetch a short limit; a whole project's takes longer.
+    const slow = empty();
+    const asked = join(isolated(), "asked");
+    git(slow, [
+      "config",
+      "remote.origin.uploadpack",
+      `sh -c 'test -e "$0" && sleep 4; : > "$0"; exec git upload-pack "$1"' "${asked.replaceAll("\\", "/")}"`,
+    ]);
+    const stated = new WorkspaceService({} as never, { pool: false, fetchTimeoutMs: 3_000 });
+    expect((await stated.dispatchBase(slow)).sha).toBe(trunk);
   });
 
   // A repository's own .infinitary files are read from its default branch

@@ -120,9 +120,10 @@ export function readHomeReach(workDir: string): boolean | null {
 
 /**
  * What a phone hears Take over is based on here (docs/devices.md, "Taking
- * over from a phone"), as this computer's own window shows it: its copy,
+ * over from a phone"): its copy,
  * the home as this computer hears it, every other copy as the home last
- * said it, and its answer to the last ask.
+ * said it, and its answer to the last ask. This computer's own window also
+ * names the files its copy lacks; a phone hears them only in that answer.
  */
 export function phoneOffer(options: {
   workDir: string;

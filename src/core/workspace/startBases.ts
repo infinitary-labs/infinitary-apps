@@ -36,7 +36,7 @@ export type DispatchBaseOptions = {
 /** A fetch overtaken by another fetch of the same ref runs again, this many times in all. */
 const FETCH_ATTEMPTS = 3;
 
-/** A whole project's fetch takes as long as its clone may. */
+/** A whole project's fetch takes as long as its clone may, whatever limit one branch's fetch has. */
 const CLONE_TIMEOUT_MS = 30 * 60_000;
 
 /** Whether the repository holds no commit to start from: no branch of its own or a remote's, and no checked-out one. */
@@ -249,7 +249,7 @@ export class StartBases {
         if (branch) await git(repo, ["symbolic-ref", `${tracking}/HEAD`, `${tracking}/${branch}`]);
         await git(repo, ["fetch", "--quiet", remoteName, `+refs/heads/*:${tracking}/*`], {
           ...asked,
-          timeoutMs: this.options.fetchTimeoutMs ?? CLONE_TIMEOUT_MS,
+          timeoutMs: CLONE_TIMEOUT_MS,
         });
       });
     } catch (caught) {

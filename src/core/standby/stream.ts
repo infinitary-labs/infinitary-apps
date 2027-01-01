@@ -57,7 +57,7 @@ import { ChangeFiles } from "./changeFiles";
 import { type CopyFile, CopySender, CopyStopped, fullParts } from "./copyPacks";
 import { databaseContent, looksLikeDatabase } from "./databaseFile";
 import { packPages, unpackPages } from "./keeper";
-import { Endings, type Known, knownFile } from "./known";
+import { Endings, type Known, knownFile, opensToRead } from "./known";
 import { type PagesChange, type PagesDatabase, StandbyLogs } from "./logs";
 import { LookThread, recordPlaces, type SeenFile } from "./lookThread";
 import { STANDBYS_FILE, type Standbys, standbysSchema } from "./named";
@@ -1489,7 +1489,13 @@ export class StandbyStream {
     // macOS tells the watch of the file each time it is cloned, so one still as it was when it was
     // last compared is not cloned again, or the copy would never catch up.
     const facts = await factsNow(abs);
-    if (before?.facts && before.facts === facts) return null;
+    if (before?.facts && before.facts === facts)
+      try {
+        await opensToRead(abs);
+        return null;
+      } catch {
+        return failed();
+      }
     const own = join(this.host.stagingDir, "now", randomUUID());
     mkdirSync(dirname(own), { recursive: true, mode: 0o700 });
     try {
@@ -1615,8 +1621,10 @@ export class StandbyStream {
         try {
           const facts = statSync(entry.abs);
           const kept = this.known.get(entry.path);
-          if (kept && kept.size === facts.size && kept.mtimeMs === facts.mtimeMs) known = kept;
-          else {
+          if (kept && kept.size === facts.size && kept.mtimeMs === facts.mtimeMs) {
+            await opensToRead(entry.abs);
+            known = kept;
+          } else {
             const read = { ...(await knownFile(entry.abs)), mtimeMs: facts.mtimeMs };
             this.known.set(entry.path, read);
             known = read;

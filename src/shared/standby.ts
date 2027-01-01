@@ -51,13 +51,6 @@ export const STANDBY_COPY_PACKS_CHANGE = "standby-copy-packs";
  */
 export const STANDBY_KEPT_JOBS_CHANGE = "standby-kept-jobs";
 
-/**
- * What a copy lacks since the home could not read it
- * (`src/shared/contract-changes/standby-unread.md`): only added fields, so
- * both sides send them whatever the other lists.
- */
-export const STANDBY_UNREAD_CHANGE = "standby-unread";
-
 /** Where a first mate on one computer would answer: its own addresses, at most as many as a link names. */
 export const standbyAddressesSchema = z.array(dialAddressSchema).max(PAIRING_LINK_ALSO_MAX + 1);
 

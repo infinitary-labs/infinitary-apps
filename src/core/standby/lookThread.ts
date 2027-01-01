@@ -50,8 +50,8 @@ export type RecordLooks = {
   list(pages: readonly string[]): number;
   /**
    * Walks the record again: every file that appeared, changed size or time,
-   * or went, since it was last known. `closed` takes each place it could not
-   * read; what it last knew there stays as it was, since nothing says it went.
+   * or went, since it was last known. `closed` takes each folder it could not
+   * list and each file it may not read; what it last knew there stays as it was, since nothing says it went.
    */
   look(pages: readonly string[], closed?: string[]): string[];
   /** Files the home sent as it read them: what a copy holds of each now, or null for one gone. */
@@ -97,6 +97,13 @@ function recordLooks(fs, path, places) {
         const base = at.slice(0, at.lastIndexOf("-"));
         if (fs.existsSync(path.join(path.dirname(abs), base.slice(base.lastIndexOf("/") + 1)))) return;
       }
+      // Losing read access changes neither size nor time, and the watch may miss it.
+      if (closed)
+        try {
+          fs.accessSync(abs, fs.constants.R_OK);
+        } catch (error) {
+          unread(at, error);
+        }
       each(at, facts.size, facts.mtimeMs);
     }
     function walk(dir, at) {

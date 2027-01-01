@@ -2016,6 +2016,7 @@ and a file read for a full copy as much as one read for a change.
   A computer from before the contract change `standby-unread` hears neither: it drops its version at a full copy, and the home still names the file.
 - **It is tried again.**
   The home tries each file again after two seconds, then twice as long each time up to the minute between looks, and at each look, whatever its size and time say.
+  Each look also finds a file that lost its read access with its size and time the same, which the watch may miss.
   A folder is tried at each look; one that no look ever listed, since it could not be read when the copy was taken whole, sends that copy a full copy once it can be.
 - **A long file is compared once.**
   Comparing a file longer than half a piece clones it first, and macOS tells the watch of that clone as a change to the file.
@@ -2333,7 +2334,7 @@ What was never pushed is only on the computer that made it, which is the old hom
   each project that could not be cloned again with how to get it,
   and each file the copy lacked since the old home could not read it (`withLeft`,
   `src/core/standby/takeOver.ts`).
-  The offer names those files before the click.
+  The offer in that computer's own window names those files before the click; on a phone only the answer after the takeover does.
 
 That reading is taken once a turn has ended and, for a working copy inside a virtual machine or a cloud sandbox, once its commits came out of it,
 so a commit made later, as in a turn the old home never saw end, is not counted.
@@ -3467,7 +3468,7 @@ A link that expires with nothing paired stops the listener.
 - `src/core/standby/unread.bounded.test.ts`:
   a bounded check over a real stream, keeper and files that a copy holds each file as the home does, or keeps the last version it read and names it,
   and reads in sync only while it names nothing,
-  for every order of three steps among writing, refusing, opening, removing and a full copy,
+  for every order of three steps among writing, refusing, opening, removing and a full copy, each full copy taken both as the home starts anew and while it runs,
   for a small file, a large one, one named as a database that is none and a folder;
   a first full copy naming what it lacks and getting it once it opens with its size and time the same;
   a file that opens again reaching the copy with no look over the record;

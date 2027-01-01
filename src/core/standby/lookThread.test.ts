@@ -144,6 +144,12 @@ describe("the record's thread", () => {
         chmodSync(shut, 0o700);
         expect(await looks.look(PAGES, (paths) => found.push(...paths))).toEqual([]);
         expect(found).toEqual(["devices/devices.json"]);
+        // A file it may not read is named too, its size and time as they were.
+        chmodSync(join(userData, "fleet", "personal", "notes.md"), 0o000);
+        expect(await looks.look(PAGES, (paths) => found.push(...paths))).toEqual([
+          "fleet/personal/notes.md",
+        ]);
+        expect(found).toEqual(["devices/devices.json"]);
       } finally {
         chmodSync(shut, 0o700);
         looks.close();

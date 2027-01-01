@@ -240,6 +240,7 @@
     "many": "Ya hay {number} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a pulsar el botón.",
     "other": "Ya hay {number} navegadores de tarea abiertos en la computadora que ejecuta esta tarea. Detén uno y vuelve a pulsar el botón."
   },
+  "cardBrowserGoneToldAlready": "El navegador de la tarjeta de \"{title}\" ya había terminado y su tripulante ya recibió la indicación de abrir el sitio de nuevo, así que ahora solo oye tu elección.",
   "cardBrowserGoogleRefused": "Google rechaza el inicio de sesión en navegadores integrados en apps. Con Google Chrome en la computadora del navegador, los navegadores de tareas lo usan.",
   "cardBrowserGoogleRefusedHeld": "Google rechaza el inicio de sesión en navegadores integrados en apps. Instala Google Chrome en la computadora del navegador y devuelve el control.",
   "cardBrowserHandFailed": "{place} no pudo ceder el navegador en este momento.",
@@ -290,7 +291,6 @@
   "cardBrowserRuleLegend": "Tu inicio de sesión en {site} se queda en {place}. Tareas posteriores:",
   "cardBrowserShowChrome": "Mostrar la ventana de Chrome",
   "cardBrowserSignInChanged": "El inicio de sesión que ofrecía esta tarjeta ya no corresponde a la página. Toma el control para iniciar sesión tú mismo o pide al tripulante que vuelva a preguntar.",
-  "cardBrowserGoneToldAlready": "El navegador de la tarjeta de \"{title}\" ya había terminado y su tripulante ya recibió la indicación de abrir el sitio de nuevo, así que ahora solo oye tu elección.",
   "cardBrowserStaleReplaced": "El navegador de esta tarjeta se detuvo, así que este es el más nuevo de la tarea, que no conservó nada de él.",
   "cardBrowserStaleRestarted": "El navegador de esta tarjeta se detuvo al cerrarse Infinitary; solo se conserva lo que iniciaste para una solicitud de inicio de sesión.",
   "cardBrowserStop": "Detener el navegador",

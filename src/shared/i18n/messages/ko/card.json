@@ -222,6 +222,7 @@
     "plural": "count",
     "other": "이 작업을 실행하는 컴퓨터에 작업 브라우저가 이미 {number}개 열려 있어요. 하나를 중지한 뒤 버튼을 다시 눌러 주세요."
   },
+  "cardBrowserGoneToldAlready": "\"{title}\" 카드의 브라우저는 이미 끝났고, 담당 크루에게는 사이트를 다시 열라고 이미 알렸어요. 이번에는 당신의 선택만 전달돼요.",
   "cardBrowserGoogleRefused": "Google은 앱에 내장된 브라우저에서의 로그인을 거부해요. 브라우저 컴퓨터에 Google Chrome이 있으면 작업 브라우저가 Chrome을 써요.",
   "cardBrowserGoogleRefusedHeld": "Google은 앱에 내장된 브라우저에서의 로그인을 거부해요. 브라우저 컴퓨터에 Google Chrome을 설치한 뒤 제어를 돌려주세요.",
   "cardBrowserHandFailed": "{place}에서 지금 브라우저를 넘겨줄 수 없었어요.",
@@ -272,7 +273,6 @@
   "cardBrowserRuleLegend": "{site} 로그인은 {place}에 남아요. 이후 작업:",
   "cardBrowserShowChrome": "Chrome 창 보기",
   "cardBrowserSignInChanged": "이 카드가 제안한 로그인이 더 이상 페이지와 맞지 않아요. 제어를 넘겨받아 직접 로그인하거나 선원에게 다시 요청하게 하세요.",
-  "cardBrowserGoneToldAlready": "\"{title}\" 카드의 브라우저는 이미 끝났고, 담당 크루에게는 사이트를 다시 열라고 이미 알렸어요. 이번에는 당신의 선택만 전달돼요.",
   "cardBrowserStaleReplaced": "이 카드의 브라우저는 중지됐어요. 이것은 작업의 새 브라우저이고, 이전 것은 아무것도 남아 있지 않아요.",
   "cardBrowserStaleRestarted": "이 카드의 브라우저는 Infinitary가 종료될 때 중지됐어요. 로그인 요청으로 로그인한 것만 남아요.",
   "cardBrowserStop": "브라우저 중지",

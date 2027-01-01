@@ -222,6 +222,7 @@
     "plural": "count",
     "other": "Đã có {number} trình duyệt tác vụ đang mở trên máy tính chạy tác vụ này. Hãy dừng một trình duyệt rồi bấm nút lại."
   },
+  "cardBrowserGoneToldAlready": "Trình duyệt của thẻ cho \"{title}\" đã kết thúc từ trước, và thành viên phi hành đoàn của nó đã được bảo mở lại trang, nên giờ nó chỉ nghe lựa chọn của bạn.",
   "cardBrowserGoogleRefused": "Google từ chối đăng nhập trong trình duyệt tích hợp vào ứng dụng. Khi máy tính chạy trình duyệt có Google Chrome, trình duyệt tác vụ sẽ dùng Chrome.",
   "cardBrowserGoogleRefusedHeld": "Google từ chối đăng nhập trong trình duyệt tích hợp vào ứng dụng. Hãy cài Google Chrome trên máy tính chạy trình duyệt, rồi trả lại quyền điều khiển.",
   "cardBrowserHandFailed": "{place} không thể bàn giao trình duyệt ngay lúc này.",
@@ -272,7 +273,6 @@
   "cardBrowserRuleLegend": "Đăng nhập {site} của bạn được giữ trên {place}. Các tác vụ sau:",
   "cardBrowserShowChrome": "Hiện cửa sổ Chrome",
   "cardBrowserSignInChanged": "Đăng nhập mà thẻ này đề nghị không còn khớp với trang. Hãy tiếp quản để tự đăng nhập, hoặc bảo thủy thủ hỏi lại.",
-  "cardBrowserGoneToldAlready": "Trình duyệt của thẻ cho \"{title}\" đã kết thúc từ trước, và thành viên phi hành đoàn của nó đã được bảo mở lại trang, nên giờ nó chỉ nghe lựa chọn của bạn.",
   "cardBrowserStaleReplaced": "Trình duyệt của thẻ này đã dừng, nên đây là trình duyệt mới hơn của tác vụ và không giữ lại gì từ trình duyệt cũ.",
   "cardBrowserStaleRestarted": "Trình duyệt của thẻ này đã dừng khi Infinitary thoát; chỉ những trang bạn đã đăng nhập theo yêu cầu đăng nhập được giữ lại.",
   "cardBrowserStop": "Dừng trình duyệt",

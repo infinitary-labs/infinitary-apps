@@ -1687,7 +1687,9 @@ A browser in the captain's hands - paused for the captain's help, being taken, o
 However it stops while the captain holds it,
 its page's address is kept without its query and fragment,
 so a sign-in's code there is neither saved with the task nor given to the crewmate by Open again ("After a restart").
-A page whose window is closed in Chrome reads `had its window closed` and the timeline says its window was closed; any other end of the first page reads `stopped working` with its reason, as a crash does.
+A page whose window is closed in Chrome reads `had its window closed` and the timeline says its window was closed;
+any other end of the first page reads `stopped working` with its reason,
+as a crash does.
 A page that crashes while the captain holds it stops as any crashed page does (`its page stopped working`), and its crewmate hears it on its next command; nothing is returned and its own crewmate is not woken, though a crewmate waiting for room under the limit is ("What a crewmate has").
 When the app quits while the captain holds it,
 that address is all of the captain's time that is kept,
@@ -1762,7 +1764,28 @@ The open-browser action is the captain's own click on the card's chrome, or thei
 Once that page is the captain's and the view has come forward, the page takes the window's focus, so the captain's first keys reach the field the page itself focused, such as a sign-in's first box, with no click first (`browserPageFocus`, read by `useHandedOverFocus` in `TaskBrowserView.tsx`).
 A press begun since the click keeps focus where it put it, and every other way into the view, such as the record's Open, a card's door or Take control, leaves focus where it is.
 It is the one action that does not answer its card: the request stays with the page (`CardBrowserClicks.openBrowserBesideCard`), and its crewmate is told nothing until the captain returns control.
-Until the captain holds the page, including while their take has not yet passed it, if the browser the card names ends, whether its window was closed, its page crashed or its process went, its crewmate is woken once (`browser-gone`, `docs/inbox.md`) to open the page again and raise a fresh card; the wake carries the browser's run and generation and is sent only while a hand-off card for exactly that browser is still up, so a withdrawn or closed card, another browser's card and a browser the captain holds wake nobody. It repeats the unknown-outcome words (`UNKNOWN_OUTCOME_WORDS`), so a submission the page never confirmed is checked before anything is asked again. A later click on the old card, or on its saved sign-in, gives the crewmate the captain's choice without a second instruction to open the page again. A computer that runs work sends the same wake to a home that lists `browser-gone` (`gone-waiting` in `inf:work:browser-event`, with that run and generation); an older home hears nothing and its crewmate hears at its next command or the captain's press, as before. The timeline line for a closed window crosses the same route as its catalog fact (`said` on the `note` event, `browser-note-said`), so the home words it in its own language; an older home reads the English line, as does a home whose catalog cannot word the fact. No other line carries one.
+Until the captain holds the page,
+including while their take has not yet passed it,
+if the browser the card names ends,
+whether its window was closed,
+its page crashed or its process went,
+its crewmate is woken once (`browser-gone`,
+`docs/inbox.md`) to open the page again and raise a fresh card;
+the wake carries the browser's run and generation and is sent only while a hand-off card for exactly that browser is still up,
+so a withdrawn or closed card,
+another browser's card and a browser the captain holds wake nobody.
+It repeats the unknown-outcome words (`UNKNOWN_OUTCOME_WORDS`), so a submission the page never confirmed is checked before anything is asked again.
+A later click on the old card, or on its saved sign-in, gives the crewmate the captain's choice without a second instruction to open the page again.
+A computer that runs work sends the same wake to a home that lists `browser-gone` (`gone-waiting` in `inf:work:browser-event`,
+with that run and generation);
+an older home hears nothing and its crewmate hears at its next command or the captain's press,
+as before.
+The timeline line for a closed window crosses the same route as its catalog fact (`said` on the `note` event,
+`browser-note-said`),
+so the home words it in its own language;
+an older home reads the English line,
+as does a home whose catalog cannot word the fact.
+No other line carries one.
 An app controlling the first mate from another computer sends that click as a window there does,
 and takes control the same way;
 only one whose first mate is too old for it refuses the click and says so (`docs/view.md`,
@@ -1770,7 +1793,11 @@ only one whose first mate is too old for it refuses the click and says so (`docs
 When the browser the card names is gone - it stopped, a newer one followed it, or it ended when the app quit - the click answers the card and opens the view, whose line says so over whatever the task's browser is now ("From a card").
 `CrewSupervisor` reads that off the task's browser fact (`attachmentStanding`) at the click, and again once the take or the signed-in site's grant is refused, never off the refusal's words; a request the click left up leaves then.
 Its crewmate is then steered at once through its task's durable lane with the captain's choice and that its browser was gone (`card-choice` with `browserGone`, `docs/inbox.md`), so it can open the site again and ask anew on a new card, and the feed says so.
-When the `browser-gone` wake for that browser is already recorded in the inbox (its once-name comes from the browser's task, run and generation, `browserGoneOnce`), the steer still carries `browserGone` and the captain's choice but says the crewmate was already told to open the page again (`recoveryTold`), so the recovery instruction is given once per browser and survives a restart.
+When the `browser-gone` wake for that browser is already recorded in the inbox (its once-name comes from the browser's task,
+run and generation,
+`browserGoneOnce`),
+the steer still carries `browserGone` and the captain's choice but says the crewmate was already told to open the page again (`recoveryTold`),
+so the recovery instruction is given once per browser and survives a restart.
 The steer never names the action, so a signed-in site the host offered stays unnamed.
 Leave waiting is an ordinary reply to the crewmate; it, a close and Hide leave the browser paused.
 
@@ -1987,7 +2014,8 @@ The captain's Return control wakes the crewmate once, and the wake (`browser-ret
 Whether the captain paid or not, the card details the captain typed stay the captain's: a payment page handed back reads its card fields as filled, with their values hidden, and is not photographed ("A signed-in page").
 If the page does not confirm it - an error, a page still processing, no answer, or a browser that is gone - the outcome is unknown: the crewmate never submits, reloads or resends it, checks where the site lists it, such as its bookings, and asks the captain on a card to check in the browser.
 Until the seller or its payment service shows what happened, the crewmate says plainly that it does not know whether it went through: a missing booking or charge proves nothing, so it never guesses either way and never suggests trying again.
-The browser's review rule and every browser wake that meets an unknown outcome (the return and both ends of a gone browser) carry these words from one constant, `UNKNOWN_OUTCOME_WORDS` (`src/shared/taskBrowser.ts`).
+The browser's review rule and every browser wake that meets an unknown outcome (the return and both ends of a gone browser) carry these words from one constant,
+`UNKNOWN_OUTCOME_WORDS` (`src/shared/taskBrowser.ts`).
 
 **Never sent twice.**
 The browser never sends a form twice.
@@ -2402,7 +2430,11 @@ An older computer that runs work never asks, so its browsers keep the built-in e
 
 ## The record and the evidence
 
-The task's timeline gets one line when its browser opens, with the origin, and one when it stops on its own (half an hour unused, or the page stopped working). A first page closed in Chrome is its own line, `its browser's window was closed`, which says nothing of who closed it; a page that crashed or a process that went reads `its browser stopped working and was closed`.
+The task's timeline gets one line when its browser opens, with the origin, and one when it stops on its own (half an hour unused, or the page stopped working).
+A first page closed in Chrome is its own line,
+`its browser's window was closed`,
+which says nothing of who closed it;
+a page that crashed or a process that went reads `its browser stopped working and was closed`.
 A picture goes to the task's evidence folder under the name the crewmate gave it, or the first free `page-N.png`, and a card may show it by that path (`docs/card-authoring.md`).
 A download goes to its `downloads/` folder and adds one line to the timeline ("A download").
 

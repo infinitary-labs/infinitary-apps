@@ -690,7 +690,10 @@ export class PlacedBrowsers implements PlacedBrowserSink {
     switch (event.kind) {
       case "note":
         // A fact this catalog cannot word (a newer computer's message) stands as the English beside it.
-        this.options.note(task, event.said && wordSaid(event.said) !== undefined ? event.said : event.text);
+        this.options.note(
+          task,
+          event.said && wordSaid(event.said) !== undefined ? event.said : event.text,
+        );
         return;
       case "returned":
         this.options.onReturned(task, {

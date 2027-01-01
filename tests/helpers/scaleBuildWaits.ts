@@ -27,17 +27,23 @@ const LINE: LoadSnapshot = {
   ],
 };
 
+let orders = 0;
+
 /** The home's reader of one work computer's line, over the record as `homeDevices.ts` composes it. */
 export const scaleLine = (tasks: TaskService) =>
   new ComputerLoads({
     local: { snapshot: () => ({ runs: [] }), taskIds: () => [], reconsider: () => {} },
     work: {
-      ask: async () => LINE,
+      ask: async () => {
+        orders++;
+        return LINE;
+      },
       inReach: () => true,
       takesCurrentWork: () => true,
       onWorkDevice: () => () => {},
     },
     changed: () => tasks.invalidatePresentation("computer-loads"),
+    now: () => Date.now(),
     overrides: (id) => tasks.passingOverridesForComputer(id, "load-line"),
     moving: (id) => movingOffLine(tasks, id),
     priority: (id) => tasks.get(id)?.priority,
@@ -106,10 +112,11 @@ export async function measureBuildWaits(
   cardStore.upsert(plan);
   cards.set(cardId, plan);
   const read = () => supervisor.cardActions.buildMenus.waits(cardId, "build", HOME);
-  // The line's first answer is news, which the task list tells; the reads after it find the same line.
+  // The line's first answer is news, which the task list tells and then the stack; the reads after it find the same line.
   read();
-  await settled();
+  for (let told = 0; told < 3; told++) await settled();
   vi.setSystemTime(Date.now() + 2 * RESOURCE_REFRESH_MS);
+  const before = orders;
   await measure("build menu's waits", async () => {
     const said = read();
     payload(said);
@@ -117,5 +124,6 @@ export async function measureBuildWaits(
     if (!said.ok) throw new Error("The seeded plan's approval opens no menu");
     return said.computers.length;
   });
+  expect(orders, "the read asked the line once").toBe(before + 1);
   expect(line.waitingNow(computerId), "the order behind the read was answered").toBe(1);
 }

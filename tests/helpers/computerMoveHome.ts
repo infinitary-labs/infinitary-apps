@@ -3,7 +3,7 @@
  * (docs/helper.md, “Moving a started task”). Each suite keeps its own teardown
  * queue so a stopped supervisor drains its move and workspace before cleanup.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
@@ -126,6 +126,9 @@ export function computerMoveHome() {
     const boot = boots[0] as FakeCrewmate;
     const root = scratchDir("infinitary-move-there-");
     const thereOf = (machine: string) => join(root, machine);
+    /** A task's working copy there; a review that goes along with the task gets a copy of its own. */
+    const workOf = (machine: string, taskId: string) =>
+      join(thereOf(machine), taskId === h.taskId ? "work" : `work-${taskId}`);
     const there = thereOf(MINI);
     const opened: SessionSpec[] = [];
     let bootFails = options.bootFails === true;
@@ -156,7 +159,7 @@ export function computerMoveHome() {
         // The computer's own side: a copy of the project at the moved
         // commit, with the pack unpacked into it and its task folders; a
         // review that goes along with the task gets a copy of its own.
-        const work = join(thereOf(machine), taskId === h.taskId ? "work" : `work-${taskId}`);
+        const work = workOf(machine, taskId);
         await git(root, ["clone", "--quiet", h.repo.path, work]);
         await git(work, ["checkout", "--quiet", "-B", input.branch, input.head]);
         await unpackWork(work, input.pack, {
@@ -173,10 +176,12 @@ export function computerMoveHome() {
     );
     // A computer's own side of packing: its copy and folders, as it holds them.
     const moveOut = vi.fn(
-      async (machine: string, _taskId: string, _attempt: string, pack: string) => {
+      async (machine: string, taskId: string, _attempt: string, pack: string) => {
+        const work = workOf(machine, taskId);
+        const branch = taskId === h.taskId ? h.branch : h.tasks.get(taskId)?.branch || h.branch;
         const { manifest } = await packWork(
-          join(thereOf(machine), "work"),
-          h.branch,
+          work,
+          branch,
           { evidence: join(thereOf(machine), "evidence") },
           pack,
         );
@@ -184,8 +189,9 @@ export function computerMoveHome() {
         await git(h.repo.path, [
           "fetch",
           "--quiet",
-          join(thereOf(machine), "work"),
-          `refs/heads/${h.branch}:refs/heads/${h.branch}`,
+          "--update-head-ok",
+          work,
+          `refs/heads/${branch}:refs/heads/${branch}`,
         ]);
         return { head: manifest.head, branch: manifest.branch, repoDir: h.repo.path };
       },
@@ -193,10 +199,17 @@ export function computerMoveHome() {
     // That computer's side of letting a copy go: its working copy and the
     // task's folders there are removed for good (the real owners' removal is
     // placedWorkingCopies.test.ts's move journey).
-    const retireMoved = vi.fn(async (machine: string): Promise<MovedCopyEnd> => {
+    const retireMoved = vi.fn(async (machine: string, taskId?: string): Promise<MovedCopyEnd> => {
       await options.retire?.();
       if (options.notInPlace) return { stands: true };
-      await rm(thereOf(machine), { recursive: true, force: true });
+      // A review that went along keeps its own copy there until it leaves too.
+      await rm(workOf(machine, taskId ?? h.taskId), { recursive: true, force: true });
+      const others = existsSync(thereOf(machine))
+        ? readdirSync(thereOf(machine)).filter(
+            (name) => name === "work" || name.startsWith("work-"),
+          )
+        : [];
+      if (others.length === 0) await rm(thereOf(machine), { recursive: true, force: true });
       return {};
     });
     const install = vi.fn(
@@ -244,7 +257,7 @@ export function computerMoveHome() {
       checkedOut: async (taskId: string) => {
         const machine = h.tasks.get(taskId)?.deviceId;
         if (!machine) return null;
-        const work = join(thereOf(machine), taskId === h.taskId ? "work" : `work-${taskId}`);
+        const work = workOf(machine, taskId);
         const head = await git(work, ["rev-parse", "HEAD"]).catch(() => "");
         if (!head) return null;
         const branch = await git(work, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(
@@ -254,7 +267,7 @@ export function computerMoveHome() {
       },
       // A committed version of a task's change, read in its copy there, as a review of it reads it.
       revision: async (machine: string, taskId: string, headSha?: string) => {
-        const work = join(thereOf(machine), taskId === h.taskId ? "work" : `work-${taskId}`);
+        const work = workOf(machine, taskId);
         const head = headSha ?? (await git(work, ["rev-parse", "HEAD"]));
         const changed = await git(work, ["diff", "--name-only", `origin/HEAD...${head}`]);
         return { headSha: head, changedFiles: changed.split("\n").filter(Boolean) };

@@ -744,9 +744,10 @@ export class TaskPlacement {
   }
 
   /**
-   * The task's move ended with it on `to`: every place its runs kept that no
-   * line holds yet goes to `to`'s line (`WorkShape.line_places`), a later
-   * move's end sending one not yet given to where the task runs then.
+   * The task's move ended with it on `to`, or began to wait for its review
+   * there: every place its runs kept that no line holds yet goes to `to`'s
+   * line (`WorkShape.line_places`), a later move's end sending one not yet
+   * given to where the task runs then.
    * Answers the places as they stand. Quiet: no timeline row.
    */
   linePlacesDue(id: string, to: string): LinePlace[] {

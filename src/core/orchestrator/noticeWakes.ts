@@ -246,7 +246,8 @@ export type NoticeFacts =
        * A started task's move to another computer did not finish before its
        * commit (docs/helper.md, "A move that does not finish"): the task stays
        * where it was with its work and conversation. Told once per move, so
-       * the first mate answers where the move was asked.
+       * the first mate answers where the move was asked; a review's move
+       * after its builder (`follows`) is told once for each new reason.
        */
       kind: "computer-move-unfinished";
       task: WakeKeyedTask;
@@ -508,8 +509,9 @@ export type NoticeFacts =
        * The task's move to another computer ended (docs/heavy-runs.md, "A
        * task that moves"): where it runs now, and each heavy run that left
        * its line for the move, whose place waits there for the same command.
-       * Told once per move, whichever way it ended; it starts a turn unless
-       * the task is in the backlog, stopped or held.
+       * Told once per move, whichever way it ended, and once more when a move
+       * begins to wait for its review (`stayed.waits`); it starts a turn
+       * unless the task is in the backlog, stopped or held.
        */
       kind: "computer-move-ended";
       /** Where the task runs now, as Devices names it. */

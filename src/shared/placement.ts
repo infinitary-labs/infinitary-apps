@@ -1054,8 +1054,8 @@ export function placementCandidateLines(snapshot: PlacementSnapshot): string[] {
  * its builder rather than holding the builder's move
  * (docs/helper/review-goes-along.md); `by` is the builder move's.
  * `reviewStays`: the task's open review cannot run where it moves, as read
- * when the move was asked, so the move waits for that review to close, as
- * a move did before reviews went along.
+ * when the move was asked or at its safe pause, so the move waits for that
+ * review to close, as a move did before reviews went along.
  */
 export const computerMoveSchema = z.object({
   from: z.string().min(1),

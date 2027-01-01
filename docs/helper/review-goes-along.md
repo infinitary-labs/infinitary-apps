@@ -25,7 +25,7 @@ its words naming the review (`crewmateMoveReviewCannotFollow`),
 and only a move the app asked for itself ends there.
 A move that waits so no longer takes the task off its line:
 runs that left it for the move go back to their places there,
-and the crewmate hears it once (`MovedPlaces.moveHeld`).
+and the crewmate hears it once, with or without runs, since a run asked while the move waited was told to wait for that word (`MovedPlaces.moveHeld`).
 Where the app picks a computer for its own move,
 for a computer's hours or for waiting work,
 it passes over one where a review that goes along cannot run.
@@ -42,12 +42,12 @@ its working copy,
 branch and folders cross,
 its record says it moved with the task it reviews (`placeReviewFollowed`),
 and its conversation reopens there told it moved.
-One that is refused, fails while crossing or is cut off by a quit keeps waiting and is tried again,
+One that is refused, cannot pack its working copy or remove its older copy there, fails while crossing or is cut off by a quit keeps waiting and is tried again,
 no sooner than 15 minutes after its last try,
 its last try's words kept (`ComputerMove.problem`).
 The first mate hears that the app tries it again by itself,
 and the review's record says why,
-once for each new reason.
+once for each new reason of that move; a later move of the review is told afresh.
 Until it lands, and while a review has any move of its own standing,
 the builder's next move waits for it (`reviewHoldsMove`).
 It takes no turn of its own there:

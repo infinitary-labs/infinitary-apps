@@ -20,7 +20,8 @@ export function takesPlaces(changes: readonly string[] | undefined): boolean {
  * move's end until the line where the task continues holds them
  * (docs/heavy-runs.md, "A task that moves"). The task record keeps each place
  * (`WorkShape.line_places`) from when the home hears the run left; at the
- * move's end every one goes to the computer the task continues on, and the
+ * move's end, or once the move begins to wait for the task's review at its
+ * safe pause, every one goes to the computer the task runs on, and the
  * crewmate is woken once with what left and where it runs. The home's own
  * line takes its places on each pass, another computer's in the next
  * `inf:computer:load` order, sent at once.
@@ -78,12 +79,12 @@ export class MovedPlaces {
    * The task's waiting move now waits for its independent review, found
    * unable to go at its safe pause (`ComputerMove.reviewStays`): the task no
    * longer leaves its line, so the places of runs that left it go back there,
-   * and its crewmate hears it once, as at a move's end.
+   * and its crewmate hears it once, as at a move's end, with or without runs:
+   * a run refused while the move waited was told to wait for this wake.
    */
   moveHeld(taskId: string, at: number, reason: string): void {
-    const record = this.options.tasks.get(taskId);
-    const move = record?.shape?.computer_move;
-    if (!move || !(record?.shape?.line_places ?? []).length) return;
+    const move = this.options.tasks.get(taskId)?.shape?.computer_move;
+    if (!move) return;
     this.give(
       taskId,
       { stayed: { to: this.options.computerName(move.to), reason, waits: true } },
@@ -137,7 +138,8 @@ type PlaceTasks = Pick<TaskService, "listActiveWithLinePlaces" | "placement">;
 /**
  * The places due on that computer's line, null for the home's own, as lengths
  * read at `now` on the home's wall clock. A task moving again keeps its places
- * until that move ends, which sends them where it continues.
+ * until that move ends, which sends them where it continues, or waits for
+ * its review, which gives them back where it runs.
  */
 export function placesDueOn(
   tasks: PlaceTasks,

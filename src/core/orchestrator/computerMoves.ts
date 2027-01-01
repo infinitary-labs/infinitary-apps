@@ -858,8 +858,10 @@ export class ComputerMoves {
         reviewStays: true,
       });
       this.giveBackTaken(taskId);
-      // Its runs that left the line for this move go back to it, as a move that stayed gives them.
+      // Its runs that left the line for this move go back to it, as a move that stayed gives them,
+      // and what waited on its lane reaches it now rather than at the next sweep.
       this.movedPlaces.moveHeld(taskId, move.at, reviewStays.text);
+      this.host.deliverLane(taskId);
       return true;
     }
     refusal ??= reviewStays ?? stands;
@@ -867,15 +869,11 @@ export class ComputerMoves {
       this.computerMoving.delete(taskId);
       // A review's move to where its builder went waits and tries again: its builder already moved.
       if (move.follows) {
-        this.followTried.set(taskId, this.host.now());
         const line = lineOf(refusal);
         // Written and told once for each new reason, never at each try.
         if (move.problem !== line.text)
           this.options.tasks.placement.setComputerMove(taskId, withProblem(move, line));
-        if (this.followSaid.get(taskId) !== line.text) {
-          this.followSaid.set(taskId, line.text);
-          this.tellFollowStuck(taskId, move, line.text);
-        }
+        this.followStuck(taskId, move, line.text);
         this.giveBackTaken(taskId);
       } else this.refuseMove(taskId, move, refusal);
       return true;
@@ -902,18 +900,14 @@ export class ComputerMoves {
           if (!machines?.removeAwayCopy) throw new Error(`${HERE.this} cannot remove it`);
           await machines.removeAwayCopy(move.to, taskId);
         } catch (caught) {
-          this.options.tasks.placement.setComputerMove(
-            taskId,
-            withProblem(
-              move,
-              saidLine(
-                said("crewmateMoveLeftCopyFirst", {
-                  computer: this.computerName(move.to),
-                  error: failureSaid(caught),
-                }),
-              ),
-            ),
+          const line = saidLine(
+            said("crewmateMoveLeftCopyFirst", {
+              computer: this.computerName(move.to),
+              error: failureSaid(caught),
+            }),
           );
+          this.options.tasks.placement.setComputerMove(taskId, withProblem(move, line));
+          if (move.follows) this.followStuck(taskId, move, line.text);
           this.giveBackTaken(taskId);
           return true;
         }
@@ -960,13 +954,9 @@ export class ComputerMoves {
         }
       } catch (caught) {
         // Nothing has changed anywhere yet: the move waits, and says why.
-        this.options.tasks.placement.setComputerMove(
-          taskId,
-          withProblem(
-            move,
-            saidLine(said("crewmateMoveNotPacked", { error: failureSaid(caught) })),
-          ),
-        );
+        const line = saidLine(said("crewmateMoveNotPacked", { error: failureSaid(caught) }));
+        this.options.tasks.placement.setComputerMove(taskId, withProblem(move, line));
+        if (move.follows) this.followStuck(taskId, move, line.text);
         this.packFailedThere.add(taskId);
         this.giveBackTaken(taskId);
         return true;
@@ -1196,6 +1186,9 @@ export class ComputerMoves {
    * both out.
    */
   private goOnAfterMove(taskId: string): void {
+    // A later move of the review is tried and told afresh.
+    this.followTried.delete(taskId);
+    this.followSaid.delete(taskId);
     // Its one word that the move ended rides this turn, its runs' places sent ahead, once
     // its conversation is open: a waiting reopen tells it then, so a place's keep starts claimable.
     const runtime = this.host.runtime(taskId);
@@ -1419,6 +1412,18 @@ export class ComputerMoves {
         },
       });
     this.movedPlaces.moveEnded(taskId, ending);
+  }
+
+  /**
+   * A review's move after its builder did not go and waits: it is tried
+   * again no sooner than `ANSWER_BOUND` from now, and the first mate hears
+   * it once for each new reason.
+   */
+  private followStuck(taskId: string, move: ComputerMove, reason: string): void {
+    this.followTried.set(taskId, this.host.now());
+    if (this.followSaid.get(taskId) === reason) return;
+    this.followSaid.set(taskId, reason);
+    this.tellFollowStuck(taskId, move, reason);
   }
 
   /** The first mate hears once that a review's move after its builder did not go, and that the app tries again. */

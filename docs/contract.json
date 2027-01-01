@@ -4997,10 +4997,6 @@
                       "fork": {
                         "type": "string"
                       },
-                      "projectBranch": {
-                        "type": "boolean",
-                        "const": true
-                      },
                       "base": {
                         "type": "string"
                       },
@@ -5181,10 +5177,6 @@
                           },
                           "fork": {
                             "type": "string"
-                          },
-                          "projectBranch": {
-                            "type": "boolean",
-                            "const": true
                           },
                           "base": {
                             "type": "string"
@@ -5498,10 +5490,6 @@
                                   "fork": {
                                     "type": "string"
                                   },
-                                  "projectBranch": {
-                                    "type": "boolean",
-                                    "const": true
-                                  },
                                   "base": {
                                     "type": "string"
                                   },
@@ -5776,10 +5764,6 @@
                               },
                               "fork": {
                                 "type": "string"
-                              },
-                              "projectBranch": {
-                                "type": "boolean",
-                                "const": true
                               },
                               "base": {
                                 "type": "string"
@@ -6406,10 +6390,6 @@
                           "fork": {
                             "type": "string"
                           },
-                          "projectBranch": {
-                            "type": "boolean",
-                            "const": true
-                          },
                           "base": {
                             "type": "string"
                           },
@@ -6687,10 +6667,6 @@
                                     },
                                     "fork": {
                                       "type": "string"
-                                    },
-                                    "projectBranch": {
-                                      "type": "boolean",
-                                      "const": true
                                     },
                                     "base": {
                                       "type": "string"
@@ -7508,10 +7484,6 @@
                           "fork": {
                             "type": "string"
                           },
-                          "projectBranch": {
-                            "type": "boolean",
-                            "const": true
-                          },
                           "base": {
                             "type": "string"
                           },
@@ -7714,10 +7686,6 @@
                               "fork": {
                                 "type": "string"
                               },
-                              "projectBranch": {
-                                "type": "boolean",
-                                "const": true
-                              },
                               "base": {
                                 "type": "string"
                               },
@@ -7911,10 +7879,6 @@
                           },
                           "fork": {
                             "type": "string"
-                          },
-                          "projectBranch": {
-                            "type": "boolean",
-                            "const": true
                           },
                           "base": {
                             "type": "string"
@@ -9053,10 +9017,6 @@
                         "fork": {
                           "type": "string"
                         },
-                        "projectBranch": {
-                          "type": "boolean",
-                          "const": true
-                        },
                         "base": {
                           "type": "string"
                         },
@@ -9237,10 +9197,6 @@
                             },
                             "fork": {
                               "type": "string"
-                            },
-                            "projectBranch": {
-                              "type": "boolean",
-                              "const": true
                             },
                             "base": {
                               "type": "string"
@@ -9554,10 +9510,6 @@
                                     "fork": {
                                       "type": "string"
                                     },
-                                    "projectBranch": {
-                                      "type": "boolean",
-                                      "const": true
-                                    },
                                     "base": {
                                       "type": "string"
                                     },
@@ -9832,10 +9784,6 @@
                                 },
                                 "fork": {
                                   "type": "string"
-                                },
-                                "projectBranch": {
-                                  "type": "boolean",
-                                  "const": true
                                 },
                                 "base": {
                                   "type": "string"
@@ -10462,10 +10410,6 @@
                             "fork": {
                               "type": "string"
                             },
-                            "projectBranch": {
-                              "type": "boolean",
-                              "const": true
-                            },
                             "base": {
                               "type": "string"
                             },
@@ -10743,10 +10687,6 @@
                                       },
                                       "fork": {
                                         "type": "string"
-                                      },
-                                      "projectBranch": {
-                                        "type": "boolean",
-                                        "const": true
                                       },
                                       "base": {
                                         "type": "string"
@@ -11564,10 +11504,6 @@
                             "fork": {
                               "type": "string"
                             },
-                            "projectBranch": {
-                              "type": "boolean",
-                              "const": true
-                            },
                             "base": {
                               "type": "string"
                             },
@@ -11770,10 +11706,6 @@
                                 "fork": {
                                   "type": "string"
                                 },
-                                "projectBranch": {
-                                  "type": "boolean",
-                                  "const": true
-                                },
                                 "base": {
                                   "type": "string"
                                 },
@@ -11967,10 +11899,6 @@
                             },
                             "fork": {
                               "type": "string"
-                            },
-                            "projectBranch": {
-                              "type": "boolean",
-                              "const": true
                             },
                             "base": {
                               "type": "string"
@@ -13539,10 +13467,6 @@
                     "fork": {
                       "type": "string"
                     },
-                    "projectBranch": {
-                      "type": "boolean",
-                      "const": true
-                    },
                     "base": {
                       "type": "string"
                     },
@@ -13723,10 +13647,6 @@
                         },
                         "fork": {
                           "type": "string"
-                        },
-                        "projectBranch": {
-                          "type": "boolean",
-                          "const": true
                         },
                         "base": {
                           "type": "string"
@@ -14040,10 +13960,6 @@
                                 "fork": {
                                   "type": "string"
                                 },
-                                "projectBranch": {
-                                  "type": "boolean",
-                                  "const": true
-                                },
                                 "base": {
                                   "type": "string"
                                 },
@@ -14318,10 +14234,6 @@
                             },
                             "fork": {
                               "type": "string"
-                            },
-                            "projectBranch": {
-                              "type": "boolean",
-                              "const": true
                             },
                             "base": {
                               "type": "string"
@@ -14948,10 +14860,6 @@
                         "fork": {
                           "type": "string"
                         },
-                        "projectBranch": {
-                          "type": "boolean",
-                          "const": true
-                        },
                         "base": {
                           "type": "string"
                         },
@@ -15229,10 +15137,6 @@
                                   },
                                   "fork": {
                                     "type": "string"
-                                  },
-                                  "projectBranch": {
-                                    "type": "boolean",
-                                    "const": true
                                   },
                                   "base": {
                                     "type": "string"
@@ -16050,10 +15954,6 @@
                         "fork": {
                           "type": "string"
                         },
-                        "projectBranch": {
-                          "type": "boolean",
-                          "const": true
-                        },
                         "base": {
                           "type": "string"
                         },
@@ -16256,10 +16156,6 @@
                             "fork": {
                               "type": "string"
                             },
-                            "projectBranch": {
-                              "type": "boolean",
-                              "const": true
-                            },
                             "base": {
                               "type": "string"
                             },
@@ -16453,10 +16349,6 @@
                         },
                         "fork": {
                           "type": "string"
-                        },
-                        "projectBranch": {
-                          "type": "boolean",
-                          "const": true
                         },
                         "base": {
                           "type": "string"
@@ -17549,10 +17441,6 @@
                     "fork": {
                       "type": "string"
                     },
-                    "projectBranch": {
-                      "type": "boolean",
-                      "const": true
-                    },
                     "base": {
                       "type": "string"
                     },
@@ -17733,10 +17621,6 @@
                         },
                         "fork": {
                           "type": "string"
-                        },
-                        "projectBranch": {
-                          "type": "boolean",
-                          "const": true
                         },
                         "base": {
                           "type": "string"
@@ -18050,10 +17934,6 @@
                                 "fork": {
                                   "type": "string"
                                 },
-                                "projectBranch": {
-                                  "type": "boolean",
-                                  "const": true
-                                },
                                 "base": {
                                   "type": "string"
                                 },
@@ -18328,10 +18208,6 @@
                             },
                             "fork": {
                               "type": "string"
-                            },
-                            "projectBranch": {
-                              "type": "boolean",
-                              "const": true
                             },
                             "base": {
                               "type": "string"
@@ -18958,10 +18834,6 @@
                         "fork": {
                           "type": "string"
                         },
-                        "projectBranch": {
-                          "type": "boolean",
-                          "const": true
-                        },
                         "base": {
                           "type": "string"
                         },
@@ -19239,10 +19111,6 @@
                                   },
                                   "fork": {
                                     "type": "string"
-                                  },
-                                  "projectBranch": {
-                                    "type": "boolean",
-                                    "const": true
                                   },
                                   "base": {
                                     "type": "string"
@@ -20060,10 +19928,6 @@
                         "fork": {
                           "type": "string"
                         },
-                        "projectBranch": {
-                          "type": "boolean",
-                          "const": true
-                        },
                         "base": {
                           "type": "string"
                         },
@@ -20266,10 +20130,6 @@
                             "fork": {
                               "type": "string"
                             },
-                            "projectBranch": {
-                              "type": "boolean",
-                              "const": true
-                            },
                             "base": {
                               "type": "string"
                             },
@@ -20463,10 +20323,6 @@
                         },
                         "fork": {
                           "type": "string"
-                        },
-                        "projectBranch": {
-                          "type": "boolean",
-                          "const": true
                         },
                         "base": {
                           "type": "string"
@@ -34825,10 +34681,6 @@
                     "fork": {
                       "type": "string"
                     },
-                    "projectBranch": {
-                      "type": "boolean",
-                      "const": true
-                    },
                     "base": {
                       "type": "string"
                     },
@@ -35009,10 +34861,6 @@
                         },
                         "fork": {
                           "type": "string"
-                        },
-                        "projectBranch": {
-                          "type": "boolean",
-                          "const": true
                         },
                         "base": {
                           "type": "string"
@@ -35326,10 +35174,6 @@
                                 "fork": {
                                   "type": "string"
                                 },
-                                "projectBranch": {
-                                  "type": "boolean",
-                                  "const": true
-                                },
                                 "base": {
                                   "type": "string"
                                 },
@@ -35604,10 +35448,6 @@
                             },
                             "fork": {
                               "type": "string"
-                            },
-                            "projectBranch": {
-                              "type": "boolean",
-                              "const": true
                             },
                             "base": {
                               "type": "string"
@@ -36234,10 +36074,6 @@
                         "fork": {
                           "type": "string"
                         },
-                        "projectBranch": {
-                          "type": "boolean",
-                          "const": true
-                        },
                         "base": {
                           "type": "string"
                         },
@@ -36515,10 +36351,6 @@
                                   },
                                   "fork": {
                                     "type": "string"
-                                  },
-                                  "projectBranch": {
-                                    "type": "boolean",
-                                    "const": true
                                   },
                                   "base": {
                                     "type": "string"
@@ -37336,10 +37168,6 @@
                         "fork": {
                           "type": "string"
                         },
-                        "projectBranch": {
-                          "type": "boolean",
-                          "const": true
-                        },
                         "base": {
                           "type": "string"
                         },
@@ -37542,10 +37370,6 @@
                             "fork": {
                               "type": "string"
                             },
-                            "projectBranch": {
-                              "type": "boolean",
-                              "const": true
-                            },
                             "base": {
                               "type": "string"
                             },
@@ -37739,10 +37563,6 @@
                         },
                         "fork": {
                           "type": "string"
-                        },
-                        "projectBranch": {
-                          "type": "boolean",
-                          "const": true
                         },
                         "base": {
                           "type": "string"

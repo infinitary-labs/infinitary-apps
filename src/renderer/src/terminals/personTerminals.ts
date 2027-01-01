@@ -100,13 +100,20 @@ export function terminalTabs(
   });
 }
 
+/** How long the view waits on a slow link for a newer list than the one it has. */
+const LIST_WAIT_MS = 1500;
+
 let reads = 0;
+let newest: Promise<void> = Promise.resolve();
 /** Reads what is open anywhere again; a failed read leaves the tabs as they were. */
-export async function readTerminals(): Promise<void> {
+export function readTerminals(): Promise<void> {
   const read = ++reads;
-  const answer = await window.infinitary.terminal.list().catch(() => undefined);
-  if (!answer || read !== reads) return;
-  settle(answer.terminals);
+  newest = window.infinitary.terminal.list().then(
+    // One asked for since has the newer list.
+    ({ terminals }) => (read === reads ? settle(terminals) : newest),
+    () => undefined,
+  );
+  return newest;
 }
 
 /** Takes a newer list; a terminal shown here that ended gives way to the one before it. */
@@ -168,7 +175,11 @@ async function bring(): Promise<void> {
   const shell = useShellStore.getState();
   if (shell.view !== "home") shell.setView("home");
   useShellStore.getState().showTerminals();
-  if (!get().terminals) await readTerminals();
+  const known = get().terminals !== null;
+  const read = readTerminals();
+  await (known
+    ? Promise.race([read, new Promise((late) => setTimeout(late, LIST_WAIT_MS))])
+    : read);
 }
 
 /** Open terminal: the last one comes back; with none, the places. */

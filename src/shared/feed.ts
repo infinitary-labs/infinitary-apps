@@ -71,6 +71,8 @@ function terminalEndedSaid(event: Extract<FmEvent, { type: "terminal_ended" }>):
       return said("feedTerminalExited", { ...facts, exit: String(event.end.exit) });
     case "closed":
       return said("feedTerminalClosed", facts);
+    case "policy":
+      return said("feedTerminalPolicy", facts);
     case "lost":
       return said("feedTerminalLost", facts);
   }

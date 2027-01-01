@@ -430,6 +430,7 @@
   "feedTerminalFrom": " من {name}.",
   "feedTerminalLost": "انتهت الطرفية على {name} في {folder}، المفتوحة منذ {since}، عندما توقّف Infinitary هناك.",
   "feedTerminalOpened": "فُتحت طرفية على {name} في {folder}.{where}",
+  "feedTerminalPolicy": "أنهت مؤسستك الطرفية على {name} في {folder}، المفتوحة منذ {since}.",
   "feedUndelivered": "لم تُسلَّم الرسالة: {why}",
   "feedUnrecordedTaskJobs": "تستمر العمليات المحفوظة للمهمة {task}، التي لا يملك نائب القبطان سجلًا لها، في العمل على {name}، وتظهر في «يستمر في العمل»: {jobs}.",
   "feedUnrecordedTaskStops": "نفّذ {name} أوامر الإيقاف للمهمة {task}، التي لا يملك نائب القبطان سجلًا لها: {stops}.",

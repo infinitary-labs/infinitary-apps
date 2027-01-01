@@ -366,6 +366,7 @@
   "feedTerminalFrom": " From {name}.",
   "feedTerminalLost": "The terminal on {name} in {folder}, open since {since}, ended when Infinitary stopped there.",
   "feedTerminalOpened": "Opened a terminal on {name} in {folder}.{where}",
+  "feedTerminalPolicy": "Your organization ended the terminal on {name} in {folder}, open since {since}.",
   "feedUndelivered": "Message undelivered: {why}",
   "feedUnrecordedTaskJobs": "The kept jobs of task {task}, which your first mate has no record of, keep running on {name} and are listed in Kept running: {jobs}.",
   "feedUnrecordedTaskStops": "{name} ran the stops of task {task}, which your first mate has no record of: {stops}.",

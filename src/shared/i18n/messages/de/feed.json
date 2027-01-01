@@ -366,6 +366,7 @@
   "feedTerminalFrom": " Von {name} aus.",
   "feedTerminalLost": "Das Terminal auf {name} in {folder}, geöffnet seit {since}, endete, als Infinitary dort beendet wurde.",
   "feedTerminalOpened": "Terminal auf {name} in {folder} geöffnet.{where}",
+  "feedTerminalPolicy": "Deine Organisation hat das Terminal auf {name} in {folder} beendet, geöffnet seit {since}.",
   "feedUndelivered": "Nachricht nicht zugestellt: {why}",
   "feedUnrecordedTaskJobs": "Die behaltenen Jobs der Aufgabe {task}, über die dein erster Offizier keinen Eintrag hat, laufen auf {name} weiter und stehen unter Läuft weiter: {jobs}.",
   "feedUnrecordedTaskStops": "{name} hat die Stoppbefehle der Aufgabe {task} ausgeführt, über die dein erster Offizier keinen Eintrag hat: {stops}.",

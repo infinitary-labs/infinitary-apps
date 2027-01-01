@@ -60,7 +60,7 @@ No Windows, definir essa política como **Desabilitado**, ou habilitá-la sem ne
 Mais um interruptor, `requireLocalApproval`, mantém o acesso remoto ativado, mas pergunta antes.
 Em um computador cuja própria política o define como `true`, nenhum outro dispositivo controla o Infinitary ali até a pessoa diante desse computador permitir:
 
-- o imediato de outro computador abrindo ali uma conversa da tripulação, enviando mensagens a ela, copiando um arquivo dele ou atualizando o Infinitary ali;
+- o imediato de outro computador abrindo ali uma conversa da tripulação, enviando mensagens a ela, copiando um arquivo dele, abrindo ou usando um terminal ali ou atualizando o Infinitary ali;
 - uma janela em outro computador, ou um celular ou tablet, controlando o imediato que vive ali.
 
 A pessoa responde na janela do Infinitary nesse computador, em uma notificação do sistema com **Permitir** e **Agora não**, ou, em um computador sem tela, com `work allow` e `work end` em um terminal.

@@ -45,6 +45,11 @@ export class TerminalRoutes {
       this.places.delete(this.places.keys().next().value as string);
   }
 
+  /** The computer holding `run`, a step's or the person's, while it is remembered. */
+  placeOf(run: string): string | undefined {
+    return this.places.get(run);
+  }
+
   private order(computerId: string, channel: TerminalOrderChannel, asked: unknown) {
     // Framed only as it is sent, so nothing typed waits written out.
     return this.devices.ask(computerId, channel, [asked], { secret: true });

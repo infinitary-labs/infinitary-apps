@@ -60,7 +60,7 @@ Trên Windows, đặt chính sách đó thành **Disabled**, hoặc bật nó m�
 Thêm một công tắc nữa, `requireLocalApproval`, giữ quyền truy cập từ xa bật nhưng hỏi trước.
 Trên máy tính mà chính sách của chính nó đặt công tắc này thành `true`, không thiết bị nào khác điều khiển Infinitary ở đó cho đến khi người ngồi trước máy tính đó đồng ý:
 
-- thuyền phó trên máy tính khác mở một cuộc trò chuyện của thủy thủ đoàn ở đó, gửi tin nhắn cho nó, sao chép tệp từ đó, hoặc cập nhật Infinitary ở đó;
+- thuyền phó trên máy tính khác mở một cuộc trò chuyện của thủy thủ đoàn ở đó, gửi tin nhắn cho nó, sao chép tệp từ đó, mở hoặc dùng terminal ở đó, hoặc cập nhật Infinitary ở đó;
 - một cửa sổ trên máy tính khác, hoặc điện thoại hay máy tính bảng, điều khiển thuyền phó sống ở đó.
 
 Người đó trả lời trong cửa sổ Infinitary trên máy tính đó, trong thông báo hệ thống có **Cho phép** và **Để sau**, hoặc, trên máy tính không có màn hình, bằng `work allow` và `work end` trong cửa sổ dòng lệnh.

@@ -398,6 +398,7 @@
   "feedTerminalFrom": " Z urządzenia {name}.",
   "feedTerminalLost": "Terminal na komputerze {name} w {folder}, otwarty od {since}, zakończył się, gdy Infinitary przestało tam działać.",
   "feedTerminalOpened": "Otwarto terminal na komputerze {name} w {folder}.{where}",
+  "feedTerminalPolicy": "Twoja organizacja zakończyła terminal na komputerze {name} w {folder}, otwarty od {since}.",
   "feedUndelivered": "Wiadomość niedostarczona: {why}",
   "feedUnrecordedTaskJobs": "Zachowane procesy zadania {task}, o którym twój pierwszy oficer nie ma zapisu, nadal działają na komputerze {name} i są widoczne w Nadal działają: {jobs}.",
   "feedUnrecordedTaskStops": "Komputer {name} wykonał polecenia zatrzymania zadania {task}, o którym twój pierwszy oficer nie ma zapisu: {stops}.",

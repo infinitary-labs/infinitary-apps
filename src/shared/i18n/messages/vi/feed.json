@@ -350,6 +350,7 @@
   "feedTerminalFrom": " Từ {name}.",
   "feedTerminalLost": "Terminal trên {name} trong {folder}, mở từ {since}, đã kết thúc khi Infinitary dừng ở đó.",
   "feedTerminalOpened": "Đã mở terminal trên {name} trong {folder}.{where}",
+  "feedTerminalPolicy": "Tổ chức của bạn đã kết thúc terminal trên {name} trong {folder}, mở từ {since}.",
   "feedUndelivered": "Không gửi được tin nhắn: {why}",
   "feedUnrecordedTaskJobs": "Các công việc nền được giữ của tác vụ {task}, tác vụ mà thuyền phó không có bản ghi, vẫn chạy trên {name} và được liệt kê trong Vẫn đang chạy: {jobs}.",
   "feedUnrecordedTaskStops": "{name} đã chạy các lệnh dừng của tác vụ {task}, tác vụ mà thuyền phó không có bản ghi: {stops}.",

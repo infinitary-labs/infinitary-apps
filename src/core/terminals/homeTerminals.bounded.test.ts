@@ -33,6 +33,8 @@ const WINDOWS = [
 const USES = ["read", "type", "resize", "open", "end"] as const;
 const OFF = ["nothing", "switch", "policy", "both"] as const;
 const WHEN = ["before", "during"] as const;
+/** A step's run, which the other computer holds. */
+const STEP = "a step";
 const SECRET = "what the shell showed";
 
 const device = (id: string, more: Partial<DeviceView> = {}): DeviceView =>
@@ -44,6 +46,7 @@ async function gate() {
   const shell = { folder: "/srv", home: false, shell: "zsh", startedAt: 1 };
   file.opened({ ...shell, run: BOX, computer: BOX, name: BOX });
   let policy = false;
+  const placed = new Map([[STEP, BOX]]);
   let reached = 0;
   let inside: () => void = () => {};
   let answer: () => void = () => {};
@@ -72,7 +75,8 @@ async function gate() {
       read: () => exchange({ text: SECRET }),
       type: () => exchange({ ok: true }),
       resize: () => exchange({ ok: true }),
-      place: () => {},
+      place: (run: string, computer: string) => placed.set(run, computer),
+      placeOf: (run: string) => placed.get(run),
       dispose: () => {},
     } as unknown as HomeTerminalsOptions["routes"],
     file,
@@ -161,4 +165,26 @@ it("shows, types and opens nothing for a window the switch or a policy closes, i
             expect(answer.includes(SECRET), said).toBe(use === "read" && !closed);
           }
   expect(tried).toBe(COMPUTERS.length * WINDOWS.length * USES.length * OFF.length * WHEN.length);
+});
+
+// A window names the run it opens. One another computer already holds would
+// take that run's reads and keys past the gate of the computer it is on.
+it("opens nothing under a run another computer holds, which stays closed to the window", async () => {
+  for (const [run, on] of [
+    [TERMINAL_HOME_ID, TERMINAL_HOME_ID],
+    [BOX, BOX],
+    [STEP, BOX],
+  ] as const)
+    for (const { says, view } of WINDOWS) {
+      const elsewhere = COMPUTERS.find((computer) => computer !== on) as string;
+      const { terminals, reached, turnOff } = await gate();
+      const from = <T>(does: () => T): T => (view === undefined ? does() : asAView(does, { view }));
+      const opened = from(() => terminals.open({ run, computer: elsewhere, cols: 20, rows: 4 }));
+      await expect(opened, `${says} opens ${run} on ${elsewhere}`).rejects.toThrow();
+      expect(reached()).toBe(0);
+      if (run === STEP || WINDOWS.find((each) => each.says === says)?.at === on) continue;
+      turnOff(on, "switch");
+      await expect(from(() => terminals.read({ run, from: 0 } as never))).rejects.toThrow();
+      expect(reached()).toBe(0);
+    }
 });

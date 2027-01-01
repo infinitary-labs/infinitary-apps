@@ -3,6 +3,7 @@ import { realpath, stat } from "node:fs/promises";
 import { homedir, userInfo } from "node:os";
 import { basename, join } from "node:path";
 import { promisify } from "node:util";
+import { withoutSignIn } from "@shared/forge";
 import {
   type HeldPersonTerminal,
   PERSON_TERMINAL_CLOSED_ORDER,
@@ -35,7 +36,7 @@ const LEAVE_MS = 3000;
 /** How many runs' answers and ends are remembered for a window or a home that asks again. */
 const KEPT = 50;
 
-type Held = { terminal: HeldPersonTerminal; process: PtyProcess; closing?: true };
+type Held = { terminal: HeldPersonTerminal; process: PtyProcess; closing?: "closed" | "policy" };
 
 export type PersonTerminalsOptions = {
   /** Whether this computer's administrator policy turns the terminal off now. */
@@ -116,7 +117,7 @@ export class PersonTerminals {
     void this.terminals.ended(ask.run).then((end) => this.gone(ask.run, end));
     // A policy or a stop that came while the shell started.
     if (this.disposed || this.options.off()) {
-      this.close(ask.run);
+      this.close(ask.run, this.options.off() ? "policy" : "closed");
       return { opened: false, why: "off" };
     }
     this.options.changed?.();
@@ -128,7 +129,7 @@ export class PersonTerminals {
     if (!held) return;
     this.held.delete(run);
     const how: PersonTerminalEnd = held.closing
-      ? { how: "closed" }
+      ? { how: held.closing }
       : end.status === "ran"
         ? { how: "exited", exit: end.exit ?? 0 }
         : { how: "lost" };
@@ -158,14 +159,14 @@ export class PersonTerminals {
       const running = await (this.options.inFront ?? inFrontOf)(held.process, held.terminal.shell);
       if (running !== "" && this.held.has(run)) return { ended: false, running };
     }
-    this.close(run);
+    this.close(run, "closed");
     return { ended: true };
   }
 
-  private close(run: string): void {
+  private close(run: string, why: "closed" | "policy"): void {
     const held = this.held.get(run);
     if (!held || held.closing) return;
-    held.closing = true;
+    held.closing = why;
     this.terminals.kill(run);
     if (hostPlatform() !== "win32")
       setTimeout(() => {
@@ -186,7 +187,7 @@ export class PersonTerminals {
 
   /** A policy that turns the terminal off ends each one open. */
   policyChanged(): void {
-    if (this.options.off()) for (const run of [...this.held.keys()]) this.close(run);
+    if (this.options.off()) for (const run of [...this.held.keys()]) this.close(run, "policy");
   }
 
   async places(projects: readonly TerminalProjectAsk[]): Promise<TerminalPlaceFacts> {
@@ -300,7 +301,8 @@ async function projectFolder(
       env: hostEnv(),
       windowsHide: true,
     }).catch(() => undefined);
-    if (there?.stdout.trim() === origin) return path;
+    // The home keeps an address without the sign-in a checkout's own may hold.
+    if (there && withoutSignIn(there.stdout.trim()) === origin) return path;
   }
   return undefined;
 }

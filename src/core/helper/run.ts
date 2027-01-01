@@ -888,6 +888,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const stepRuns = new StepRuns(openStep);
   const ownTerminals = new PersonTerminals(terminals, {
     off: () => heldPolicy.effective.disableTerminal === true,
+    ...(options.spawnTerminal ? { spawn: options.spawnTerminal } : {}),
   });
   const maintenance = new Set<Promise<unknown>>();
   const maintain = <T>(action: () => Promise<T>): Promise<T> => {

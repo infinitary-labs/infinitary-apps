@@ -264,6 +264,7 @@ export class Terminals {
     spawn: (size: TerminalSize) => PtyProcess | Promise<PtyProcess>,
     own?: (process: PtyProcess) => OwnShell,
   ): Promise<void> {
+    if (this.held.has(run)) throw new Error("That run already has a shell.");
     const screen = await keptScreen(size);
     const process = await spawn(size);
     if (this.disposed) {

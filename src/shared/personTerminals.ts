@@ -19,10 +19,11 @@ const computerId = z.string().min(1).max(128);
 const folder = z.string().min(1).max(4096);
 const sizeFields = terminalSizeSchema.shape;
 
-/** How a terminal ended; `lost` when the service holding it went away first. */
+/** How a terminal ended: by itself, by the person, by a policy, or `lost` with the service holding it. */
 export const personTerminalEndSchema = z.discriminatedUnion("how", [
   z.object({ how: z.literal("exited"), exit: z.number().int() }),
   z.object({ how: z.literal("closed") }),
+  z.object({ how: z.literal("policy") }),
   z.object({ how: z.literal("lost") }),
 ]);
 export type PersonTerminalEnd = z.infer<typeof personTerminalEndSchema>;
@@ -153,8 +154,8 @@ export const personTerminalSchema = heldPersonTerminalSchema.extend({
   name: z.string().min(1),
   /** The project whose folder it started in. */
   project: z.string().min(1).optional(),
-  /** This window may not show it: the computer's switch or a policy is off for it. */
-  closed: z.literal(true).optional(),
+  /** Why this window may not show it. */
+  closed: terminalPlaceClosedSchema.exclude(["older"]).optional(),
 });
 export type PersonTerminal = z.infer<typeof personTerminalSchema>;
 export const personTerminalsSchema = z.object({ terminals: z.array(personTerminalSchema) });

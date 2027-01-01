@@ -382,6 +382,7 @@
   "feedTerminalFrom": " Desde {name}.",
   "feedTerminalLost": "El terminal en {name} en {folder}, abierto desde {since}, terminó cuando Infinitary se detuvo ahí.",
   "feedTerminalOpened": "Se abrió un terminal en {name} en {folder}.{where}",
+  "feedTerminalPolicy": "Tu organización terminó el terminal en {name} en {folder}, abierto desde {since}.",
   "feedUndelivered": "Mensaje no entregado: {why}",
   "feedUnrecordedTaskJobs": "Los trabajos conservados de la tarea {task}, de la que tu primer oficial no tiene registro, siguen en marcha en {name} y aparecen en Sigue en marcha: {jobs}.",
   "feedUnrecordedTaskStops": "{name} ejecutó las detenciones de la tarea {task}, de la que tu primer oficial no tiene registro: {stops}.",

@@ -60,7 +60,7 @@ En Windows, poner esa directiva en **Deshabilitada**, o habilitarla sin ninguna 
 Un interruptor más, `requireLocalApproval`, mantiene el acceso remoto activado, pero pregunta antes.
 En una computadora cuya propia directiva lo pone en `true`, ningún otro dispositivo controla Infinitary allí hasta que la persona frente a esa computadora lo permita:
 
-- el primer oficial de otra computadora que abre allí una conversación de la tripulación, le envía mensajes, copia un archivo desde ella o actualiza Infinitary allí;
+- el primer oficial de otra computadora que abre allí una conversación de la tripulación, le envía mensajes, copia un archivo desde ella, abre o usa un terminal allí o actualiza Infinitary allí;
 - una ventana en otra computadora, o un teléfono o una tableta, que controla al primer oficial que vive allí.
 
 La persona responde en la ventana de Infinitary en esa computadora, en una notificación del sistema con **Permitir** y **Ahora no**, o, en una computadora sin pantalla, con `work allow` y `work end` en una terminal.

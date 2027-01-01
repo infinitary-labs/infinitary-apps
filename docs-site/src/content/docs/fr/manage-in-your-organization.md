@@ -60,7 +60,7 @@ Sous Windows, régler cette stratégie sur **Désactivé**, ou l’activer sans 
 Un interrupteur de plus, `requireLocalApproval`, laisse l’accès à distance actif mais demande d’abord.
 Sur un ordinateur dont la propre stratégie le met à `true`, aucun autre appareil ne pilote Infinitary sur place tant que la personne devant cet ordinateur n’a pas donné son accord :
 
-- le second d’un autre ordinateur qui y ouvre une conversation de l’équipage, lui envoie des messages, en copie un fichier ou y met à jour Infinitary ;
+- le second d’un autre ordinateur qui y ouvre une conversation de l’équipage, lui envoie des messages, en copie un fichier, y ouvre ou y utilise un terminal ou y met à jour Infinitary ;
 - une fenêtre sur un autre ordinateur, ou un téléphone ou une tablette, qui pilote le second qui y vit.
 
 La personne répond dans la fenêtre d’Infinitary sur cet ordinateur, dans une notification du système avec **Autoriser** et **Pas maintenant**, ou, sur un ordinateur sans écran, avec `work allow` et `work end` dans un terminal.

@@ -1,17 +1,24 @@
 import { mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { chromium, expect, type Locator, type Page, test } from "@playwright/test";
 import * as m from "@shared/i18n/messages.generated";
 import { TERMINAL_OWN_ID, TERMINALS_PER_COMPUTER } from "@shared/personTerminals";
 import { TERMINAL_HOME_ID } from "@shared/terminalStep";
+import { computerName } from "../../src/core/devices/computerName";
 import { LIST_FILE } from "../../src/core/devices/pairingRecords";
 import { joinHome } from "../../src/core/helper/join";
+import { readLocalYes } from "../../src/core/policy/localYes";
+import { askDoor } from "../../src/core/policy/localYesDoor";
+import { createManagedPolicy } from "../../src/core/policy/managedPolicy";
 import { MAXIMIZE_LABEL, RESTORE_LABEL } from "../../src/renderer/src/design/cards/cardSizeWords";
+import { chromiumLaunchOptions } from "../helpers/browserChromiumTemp";
+import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
 import { ask, BUILDER, openDevices, selectDevice } from "./deviceFixtures";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { startHelper } from "./helperRun";
 import { type LaunchedApp, launchApp } from "./launch";
+import { pairTab } from "./pairedBrowser";
 import { promptInput } from "./prompt";
 import { feedLine } from "./rails";
 import { shownEntry } from "./stack";
@@ -99,6 +106,46 @@ function asAnotherComputer(userDataDir: string) {
   expect(list).toMatch(/"onThisMac":\s*true/);
   // e2e-fixture: input -- one Mac plays two computers, which only this journey needs told apart
   writeFileSync(file, list.replaceAll(/"onThisMac":\s*true/g, '"onThisMac":false'));
+}
+
+/** Joins a second computer that runs work, whose service this test's own process holds. */
+async function joinComputer(page: Page, dataDir: string): Promise<string> {
+  const invite = await page.evaluate(() => window.infinitary.devices.invite({ kind: "work" }));
+  const joined = await joinHome({
+    text: invite.link,
+    dataDir,
+    io: { say: () => {}, ask: async () => "yes" },
+    device: { name: HOME_NAME, user: BUILDER },
+    timeoutMs: 5_000,
+  });
+  if (!joined.ok) throw new Error(joined.reason);
+  return joined.grant.deviceId;
+}
+
+/** Starts that computer's service, and answers how to stop it. */
+async function startComputer(
+  options: Pick<Parameters<typeof startHelper>[0], "dataDir" | "managedPolicy">,
+): Promise<() => Promise<void>> {
+  const started = startHelper({ ...options, say: () => {}, retryMs: [50], log: () => {} });
+  if (!started.ok) throw new Error(started.reason);
+  await expect
+    .poll(() => started.run.state().contact, { timeout: FIRST_CONTACT_TIMEOUT_MS })
+    .toBe("in-reach");
+  return async () => started.run.stop();
+}
+
+/** That service runs in this process, so its shells would start in the account's real home. */
+function scratchHome() {
+  const home = realpathSync(scratchDir("infinitary-open-terminal-home-"));
+  const scratch = { HOME: home, ZDOTDIR: home };
+  const real = Object.keys(scratch).map((name) => [name, process.env[name]] as const);
+  Object.assign(process.env, scratch);
+  const giveBack = () => {
+    for (const [name, was] of real)
+      if (was === undefined) delete process.env[name];
+      else process.env[name] = was;
+  };
+  return { home, giveBack };
 }
 
 /** The line of the screen holding `words`, selected as a person's three clicks do. */
@@ -381,22 +428,10 @@ test("a computer that runs work opens one from its row and from the first mate, 
     env: { INFINITARY_MANAGED_POLICY_DIR: policyDir },
   });
   const { page } = launched;
-  // That computer's service runs in this process, so its shell would start in the account's real home.
-  const home = realpathSync(scratchDir("infinitary-open-terminal-home-"));
-  const real = { HOME: process.env.HOME, ZDOTDIR: process.env.ZDOTDIR };
-  Object.assign(process.env, { HOME: home, ZDOTDIR: home });
+  const { home, giveBack } = scratchHome();
   let stop = async () => {};
   try {
-    const invite = await page.evaluate(() => window.infinitary.devices.invite({ kind: "work" }));
-    const joined = await joinHome({
-      text: invite.link,
-      dataDir,
-      io: { say: () => {}, ask: async () => "yes" },
-      device: { name: HOME_NAME, user: BUILDER },
-      timeoutMs: 5_000,
-    });
-    if (!joined.ok) throw new Error(joined.reason);
-    const box = joined.grant.deviceId;
+    const box = await joinComputer(page, dataDir);
 
     await test.step("out of reach, it is no place", async () => {
       await open(launched);
@@ -404,12 +439,7 @@ test("a computer that runs work opens one from its row and from the first mate, 
       await expect(places(page).locator(`[data-terminal-place="${box}"]`)).toHaveCount(0);
       await open(launched);
     });
-    const started = startHelper({ dataDir, say: () => {}, retryMs: [50], log: () => {} });
-    if (!started.ok) throw new Error(started.reason);
-    stop = () => started.run.stop();
-    await expect
-      .poll(() => started.run.state().contact, { timeout: FIRST_CONTACT_TIMEOUT_MS })
-      .toBe("in-reach");
+    stop = await startComputer({ dataDir });
 
     await test.step("the first mate shows its place and starts nothing", async () => {
       await ask(page, "show-terminal", { computer: box });
@@ -443,9 +473,94 @@ test("a computer that runs work opens one from its row and from the first mate, 
     });
   } finally {
     await stop();
-    for (const [name, was] of Object.entries(real))
-      if (was === undefined) delete process.env[name];
-      else process.env[name] = was;
+    giveBack();
+    await launched.close();
+  }
+});
+
+test("a computer whose policy asks for a yes opens none without it, and shows no more once it ends", async () => {
+  test.setTimeout(120_000);
+  const dataDir = realpathSync(scratchDir("infinitary-open-terminal-computer-"));
+  const policyDir = scratchDir("infinitary-open-terminal-policy-");
+  // e2e-fixture: input -- the administrator's own policy on the other computer
+  writeFileSync(join(policyDir, "managed-policy.json"), '{"requireLocalApproval":true}');
+  const managedPolicy = await createManagedPolicy({ standIns: { policyDir } });
+  const launched = await launchApp({ withMockProvider: true });
+  const { page } = launched;
+  const { giveBack } = scratchHome();
+  let stop = async () => {};
+  try {
+    const box = await joinComputer(page, dataDir);
+    stop = await startComputer({ dataDir, managedPolicy });
+    await test.step("the place says whose yes it waits for, and nothing opens", async () => {
+      await open(launched);
+      await light(page, box);
+      await page.keyboard.press("Enter");
+      await expect(places(page).locator("[data-terminal-refusal]")).toHaveText(
+        // That computer says the yes is its own, by the name it has itself.
+        m.localYesWaitingOn({ computer: await computerName() }),
+      );
+      expect(await listed(page)).toEqual([]);
+    });
+
+    await test.step("the person there says yes, and it opens", async () => {
+      const ask = readLocalYes(dataDir)?.asks.find(({ kind }) => kind === "terminal");
+      await askDoor(dataDir, { verb: "answer", ask: ask?.id, answer: "allow" });
+      await page.keyboard.press("Enter");
+      await expect(shown(page)).toHaveAttribute("data-terminal-state", "open");
+      await untilFocused(keyboard(page));
+      await run(page, "echo with-a-$((1))-yes");
+      await expect(screen(page)).toContainText("with-a-1-yes");
+    });
+
+    await test.step("they end the yes, and the open terminal takes and shows nothing more", async () => {
+      await askDoor(dataDir, { verb: "end" });
+      // The first key that computer refuses tells the window.
+      await typeInto(keyboard(page), "echo past-a-$((1))-yes");
+      await page.keyboard.press("Enter");
+      await expect(shown(page)).toHaveAttribute("data-terminal-state", "lost");
+      const [terminal] = await listed(page);
+      const reads = await page.evaluate(
+        (run) =>
+          window.infinitary.terminal.read({ run, after: 0, waitMs: 0, cols: 80, rows: 16 }).then(
+            () => "read",
+            () => "refused",
+          ),
+        terminal?.run ?? "",
+      );
+      expect(reads).toBe("refused");
+      await expect(screen(page)).not.toContainText("past-a");
+    });
+  } finally {
+    await stop();
+    managedPolicy.stop();
+    giveBack();
+    await launched.close();
+  }
+});
+
+test("a paired browser page opens the first mate's computer by key, and no computer of its own", async () => {
+  test.setTimeout(120_000);
+  const port = await claimedPort();
+  const launched = await launchApp({
+    withMockProvider: true,
+    env: { INFINITARY_BROWSER_DOOR_PORT: String(port) },
+  });
+  const browser = await chromium.launch(chromiumLaunchOptions({}));
+  try {
+    const tab = await browser.newPage();
+    await pairTab(launched.app, launched.page, tab);
+    await tab.keyboard.press(`Control+${TERMINAL_KEY}`);
+    await expect(litPlace(tab)).toHaveAttribute("data-terminal-place", TERMINAL_HOME_ID);
+    await expect(placeOn(tab, TERMINAL_OWN_ID)).toHaveCount(0);
+    await openLit(tab);
+    await run(tab, 'echo "there $PPID"');
+    await expect(screen(tab)).toContainText(
+      `there ${await launched.app.evaluate(() => process.pid)}`,
+    );
+    expect(await listed(launched.page)).toMatchObject([{ computer: TERMINAL_HOME_ID }]);
+  } finally {
+    await browser.close();
     await launched.close();
   }
 });

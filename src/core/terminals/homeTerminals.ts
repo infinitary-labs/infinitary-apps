@@ -44,7 +44,7 @@ type Project = { id: string; name: string; path: string; origin: string | null }
 
 export type HomeTerminalsOptions = {
   own: PersonTerminals;
-  routes: Pick<TerminalRoutes, "read" | "type" | "resize" | "place" | "dispose">;
+  routes: Pick<TerminalRoutes, "read" | "type" | "resize" | "place" | "placeOf" | "dispose">;
   file: TerminalFile;
   devices: () => readonly DeviceView[];
   work: Pick<WorkDevices, "ask" | "version" | "inReach" | "onWorkDevice">;
@@ -158,11 +158,14 @@ export class HomeTerminals {
 
   list(): { terminals: PersonTerminal[] } {
     return {
-      terminals: this.options.file.open().map(({ device: _device, ...terminal }) => ({
-        ...terminal,
-        name: this.nameOf(terminal.computer) ?? terminal.name,
-        ...(this.closedFor(terminal.computer) ? { closed: true as const } : {}),
-      })),
+      terminals: this.options.file.open().map(({ device: _device, ...terminal }) => {
+        const closed = this.closedFor(terminal.computer);
+        return {
+          ...terminal,
+          name: this.nameOf(terminal.computer) ?? terminal.name,
+          ...(closed ? { closed } : {}),
+        };
+      }),
     };
   }
 
@@ -181,6 +184,10 @@ export class HomeTerminals {
         ? undefined
         : "older");
     if (closed) return { opened: false, words: closedWords(closed, name) };
+    // The window names the run: one another computer holds would carry its reads past that one's gate.
+    const held = this.runs.get(ask.run) ?? this.options.routes.placeOf(ask.run);
+    if (held !== undefined && held !== computer)
+      throw new Error("Another computer already holds that terminal.");
     const view = askingView();
     const device = view
       ? this.options.devices().find((each) => each.id === view)?.name
@@ -199,9 +206,9 @@ export class HomeTerminals {
       return { opened: false, words: words({ computer: yes.refusal.computer }) };
     }
     if (!answer.opened) return { opened: false, words: refusalWords(answer.why, name) };
-    const project = this.options
-      .projects()
-      .find((each) => !answer.terminal.home && sameFolder(each, answer.terminal.folder))?.name;
+    const project = answer.terminal.home
+      ? undefined
+      : projectAt(this.options.projects(), answer.terminal.folder, computer === TERMINAL_HOME_ID);
     const terminal: OpenTerminal = {
       ...answer.terminal,
       computer,
@@ -267,7 +274,9 @@ export class HomeTerminals {
     this.know(run, computer);
     void this.ended(computer, run).then((end) => {
       this.following.delete(run);
-      if (!this.stopped) this.finish(terminal, end);
+      // Another computer hears only End from this home's policy, and calls it closed.
+      const policy = end.how === "closed" && this.options.off();
+      if (!this.stopped) this.finish(terminal, policy ? { how: "policy" } : end);
     });
   }
 
@@ -422,11 +431,23 @@ function projectAsk({ id, path, origin }: Project): TerminalProjectAsk {
   };
 }
 
-/** Whether a folder a computer named is the project's, which it may keep under another home folder. */
-function sameFolder({ path }: Project, folder: string): boolean {
-  const ask = projectAsk({ id: "", name: "", path, origin: null });
+/**
+ * The project whose folder a computer named: the one at that very path, or on
+ * another computer, whose home folder may differ, the one whose path from the
+ * home folder matches the most of it.
+ */
+function projectAt(
+  projects: readonly Project[],
+  folder: string,
+  onHome: boolean,
+): string | undefined {
+  const exact = projects.find(({ path }) => path === folder);
+  if (exact || onHome) return exact?.name;
   const there = folder.replaceAll("\\", "/");
-  return folder === path || (!!ask.underHome && there.endsWith(`/${ask.underHome}`));
+  return projects
+    .map((project) => ({ name: project.name, under: projectAsk(project).underHome ?? "" }))
+    .filter(({ under }) => under && there.endsWith(`/${under}`))
+    .sort((a, b) => b.under.length - a.under.length)[0]?.name;
 }
 
 async function within<T>(ms: number, work: Promise<T>): Promise<T | undefined> {

@@ -177,7 +177,7 @@ function ShownTerminal({ terminal, theme }: { terminal: PersonTerminal; theme: T
   const [facts, setFacts] = useState<SessionFacts>({});
   const leave = useCommandKeys("regions.next").keys;
   const covered = !details && !uncovered;
-  const closed = terminal.closed === true;
+  const { closed } = terminal;
 
   const follow = (next: SessionState) => {
     setState(next);
@@ -221,16 +221,23 @@ function ShownTerminal({ terminal, theme }: { terminal: PersonTerminal; theme: T
   }, []);
 
   const lost = state.kind === "lost";
-  const words = closed
-    ? m.terminalClosedSwitch({ computer: name })
-    : gone
-      ? m.cardTerminalGone({ computer: name })
-      : lost
-        ? m.cardTerminalLost({
-            computer: name,
-            time: formatTime(state.at, { hour: "numeric", minute: "2-digit", second: "2-digit" }),
-          })
-        : refusal;
+  const words =
+    closed === "policy"
+      ? m.terminalClosedPolicy({ computer: name })
+      : closed
+        ? m.terminalClosedSwitch({ computer: name })
+        : gone
+          ? m.cardTerminalGone({ computer: name })
+          : lost
+            ? m.cardTerminalLost({
+                computer: name,
+                time: formatTime(state.at, {
+                  hour: "numeric",
+                  minute: "2-digit",
+                  second: "2-digit",
+                }),
+              })
+            : refusal;
   const slow = facts.delayMs !== undefined && facts.delayMs >= SLOW_KEYS_MS ? facts.delayMs : null;
 
   return (

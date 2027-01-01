@@ -61,7 +61,7 @@ Unter Windows schränkt **Deaktiviert** für diese Richtlinie nichts ein, ebenso
 Ein weiterer Schalter, `requireLocalApproval`, lässt den Fernzugriff an, fragt aber vorher.
 Auf einem Computer, dessen eigene Richtlinie ihn auf `true` setzt, steuert kein anderes Gerät Infinitary dort, bis die Person an diesem Computer zustimmt:
 
-- der erste Offizier auf einem anderen Computer, der dort eine Unterhaltung der Crew öffnet, ihr Nachrichten schickt, eine Datei von dort kopiert oder Infinitary dort aktualisiert;
+- der erste Offizier auf einem anderen Computer, der dort eine Unterhaltung der Crew öffnet, ihr Nachrichten schickt, eine Datei von dort kopiert, dort ein Terminal öffnet oder benutzt oder Infinitary dort aktualisiert;
 - ein Fenster auf einem anderen Computer oder ein Telefon oder Tablet, das den ersten Offizier steuert, der dort lebt.
 
 Die Person antwortet im Fenster von Infinitary auf diesem Computer, in einer Mitteilung des Systems mit **Erlauben** und **Nicht jetzt** oder, auf einem Computer ohne Bildschirm, mit `work allow` und `work end` in einem Terminal.

@@ -350,6 +350,7 @@
   "feedTerminalFrom": "{name} から。",
   "feedTerminalLost": "{name} の {folder} のターミナル（{since} から）は、そこで Infinitary が停止したときに終了しました。",
   "feedTerminalOpened": "{name} の {folder} でターミナルを開きました。{where}",
+  "feedTerminalPolicy": "組織が {name} の {folder} のターミナル（{since} から）を終了しました。",
   "feedUndelivered": "メッセージ未送達：{why}",
   "feedUnrecordedTaskJobs": "一等航海士に記録のないタスク {task} の残したジョブは {name} で実行が続き、継続中のジョブに表示されます: {jobs}。",
   "feedUnrecordedTaskStops": "{name} がタスク {task} の停止処理を実行しました。一等航海士にはこのタスクの記録がありません: {stops}。",

@@ -60,7 +60,7 @@ On Windows, setting that policy to **Disabled**, or enabling it with no line, li
 One more switch, `requireLocalApproval`, keeps remote access on but asks first.
 On a computer whose own policy sets it to `true`, no other device drives Infinitary there until the person at that computer says yes:
 
-- the first mate on another computer opening a crew conversation there, giving one words, copying a file from it, or updating Infinitary there;
+- the first mate on another computer opening a crew conversation there, giving one words, copying a file from it, opening or using a terminal there, or updating Infinitary there;
 - a window on another computer, or a phone or tablet, controlling the first mate that lives there.
 
 The person answers in Infinitary's window on that computer, in a system notification with **Allow** and **Not now**, or, on a computer with no screen, with `work allow` and `work end` in a terminal.

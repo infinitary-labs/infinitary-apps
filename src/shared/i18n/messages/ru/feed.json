@@ -398,6 +398,7 @@
   "feedTerminalFrom": " С устройства {name}.",
   "feedTerminalLost": "Терминал на компьютере {name} в папке {folder}, открытый с {since}, завершился, когда Infinitary там остановился.",
   "feedTerminalOpened": "Открыт терминал на компьютере {name} в папке {folder}.{where}",
+  "feedTerminalPolicy": "Ваша организация завершила терминал на компьютере {name} в папке {folder}, открытый с {since}.",
   "feedUndelivered": "Сообщение не доставлено: {why}",
   "feedUnrecordedTaskJobs": "Оставленные задания задачи {task}, о которой у старпома нет записи, продолжают работать на компьютере {name} и видны в разделе «Продолжают работать»: {jobs}.",
   "feedUnrecordedTaskStops": "Компьютер {name} выполнил команды остановки задачи {task}, о которой у старпома нет записи: {stops}.",

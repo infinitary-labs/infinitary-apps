@@ -350,6 +350,7 @@
   "feedTerminalFrom": "来自 {name}。",
   "feedTerminalLost": "{name} 上 {folder} 中的终端（自 {since} 起打开）在那里的 Infinitary 停止时结束。",
   "feedTerminalOpened": "已在 {name} 上的 {folder} 中打开终端。{where}",
+  "feedTerminalPolicy": "你的组织结束了 {name} 上 {folder} 中的终端，它自 {since} 起打开。",
   "feedUndelivered": "消息未送达：{why}",
   "feedUnrecordedTaskJobs": "你的大副没有记录的任务 {task} 留下的作业仍在 {name} 上运行，列在“持续运行”中：{jobs}。",
   "feedUnrecordedTaskStops": "{name} 运行了任务 {task} 的停止命令，你的大副没有这个任务的记录：{stops}。",

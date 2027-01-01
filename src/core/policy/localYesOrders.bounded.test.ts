@@ -2,6 +2,7 @@ import { FILE_ORDER_CHANNELS } from "@shared/files";
 import { LEFT_BEHIND_ORDER } from "@shared/leftoverPrograms";
 import { LOAD_ORDER, STOP_WAITING_ORDER } from "@shared/load";
 import { LOCAL_NOT_NOW_MS, LOCAL_YES_MS, type LocalYesVersions } from "@shared/localYes";
+import { personTerminalOrders } from "@shared/personTerminals";
 import { WORK_ORDER_CHANNELS } from "@shared/work";
 import {
   WORK_DOWNLOAD_ORDER,
@@ -20,8 +21,8 @@ import { gateHomeOrder } from "./localYesOrders";
  * The rule (INF-10846's approved plan; docs/managed-policy.md, "A yes on
  * this computer"): on a computer whose own policy sets
  * `requireLocalApproval`, no order from its home that opens a crew
- * conversation or gives one words, reaches a file, or replaces Infinitary
- * there runs until the person at that computer said yes to that home; an
+ * conversation or gives one words, reaches a file, opens a terminal, or
+ * replaces Infinitary there runs until the person at that computer said yes to that home; an
  * update runs only on a yes to that very update, naming its two versions,
  * and that yes is spent by it; while the policy does not ask, and for every
  * other order, nothing waits.
@@ -54,11 +55,15 @@ const UPDATES = [
   "inf:package:install",
 ];
 
+/** A terminal there is a shell of that computer's account; listing or ending one reaches nothing in it. */
+const TERMINALS = ["inf:computer-terminal:open"];
+
 /** Every order a home sends a computer that runs work. */
 const EVERY_ORDER = [
   ...new Set([
     ...WORK_ORDER_CHANNELS,
     ...FILE_ORDER_CHANNELS,
+    ...Object.keys(personTerminalOrders),
     WORK_UPDATE_ORDER,
     WORK_RESTART_ORDER,
     WORK_DOWNLOAD_ORDER,
@@ -171,7 +176,7 @@ function reach(state: YesState, required: boolean): LocalYes {
 function expected(channel: string, state: YesState, required: boolean): boolean {
   if (!required) return true;
   if (UPDATES.includes(channel)) return state === "update-yes";
-  if (SESSION.includes(channel) || FILES.includes(channel)) return state === "yes";
+  if ([...SESSION, ...FILES, ...TERMINALS].includes(channel)) return state === "yes";
   return true;
 }
 

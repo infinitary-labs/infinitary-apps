@@ -66,6 +66,7 @@ The view is the stage's own entry, as wide as a card, with the card's Maximize a
 - **The shell** is the account's login shell, or Windows PowerShell, started in the folder picked with `hostEnv()`'s environment.
   It asks for no administrator rights; an administrator prompt a program opens on Windows shows on that PC.
 - **Every window** paired with the first mate shows the same tabs, and a window that comes back catches up as "Nothing lost, nothing twice" says.
+  The view reads which are open each time it comes back, and shows the tabs it knew when a slow link keeps that answer.
 - **At most 8** run on one computer at once, the ones still starting among them (`TERMINALS_PER_COMPUTER`); a ninth is refused in words.
   A press whose answer a drop lost is asked again under the same name and opens one shell.
 - **Ending one.**
@@ -93,10 +94,16 @@ What closes one:
   The first mate's computer keeps it ("What is kept"), and Activity names each change and the device it was made on.
 - **`disableTerminal`** in an administrator's policy (`docs/managed-policy.md`).
   The first mate's computer's policy closes every terminal reached through it and ends the ones open; another computer's own policy closes and ends that computer's.
-- **The policy's other gates hold as for every order**: `disableRemoteAccess`, and `requireLocalApproval`, under which the computer's person says yes there first.
+  Activity says the organization ended it, not the person.
+- **The policy's other gates hold as for every order**:
+  `disableRemoteAccess`,
+  and `requireLocalApproval`,
+  under which the computer's person says yes there before one opens,
+  and a yes that ends stops every use of one left open.
 - **A computer that only controls** opens no terminal for another device.
 - **The first mate and its crew** have no command, tool or channel that opens, reads or types in one.
 
+A window names the run it opens, so the home refuses one another computer already holds: its reads and keys would otherwise pass that computer's gate.
 `HomeTerminals` asks again when a read answers, so a switch or a policy turned off while the read waited shows nothing more.
 A window closed out still sees that the terminal is open and may end it, told that something may run and never what.
 `src/core/terminals/homeTerminals.bounded.test.ts` checks this over every computer, window, use and way of closing it.
@@ -178,7 +185,11 @@ A computer whose link drops mid-run is asked again until it answers, also after 
 ## The installed app
 
 An installed app starts the shell from native files and a helper program its archive cannot hold, which a build from source never shows.
-`tests/installed/stepInCard.ts` runs a step there as a person does: one command ends with a failing status, and quitting the app ends another.
+`tests/installed/stepInCard.ts` opens a terminal of the person's own there from the computer's row in Devices,
+runs a line in it and ends it,
+then runs a step as a person does:
+one command ends with a failing status,
+and quitting the app ends another.
 Each Linux package's check and the packaged Mac app's run it (`tests/installed/installed-terminal.spec.ts`),
 and so does the Windows installer's journey.
 

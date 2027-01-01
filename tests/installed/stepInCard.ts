@@ -1,8 +1,9 @@
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { openDevices } from "../e2e/deviceFixtures";
 import { keyboard, openHere, openStep, pane, screen, seed, thread } from "../e2e/terminalStepCard";
-import { typeInto } from "../e2e/windowKeys";
+import { pressKey, typeInto } from "../e2e/windowKeys";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type InstalledApp, launchInstalled } from "./installedApp";
 
@@ -15,8 +16,32 @@ const COMMAND =
     ? `$name = Read-Host 'Name'; Add-Content receipt "$PID $name"; if ($name -eq 'stay') { Start-Sleep 600 }; exit 3`
     : `printf 'Name: '; read -r name; echo "$$ $name $PPID" >> receipt; [ "$name" = stay ] && sleep 600; exit 3`;
 
+/** The person's own shell says which it is, and that its keys reach it. */
+const OWN =
+  process.platform === "win32"
+    ? { line: "'own-' + $PSVersionTable.PSVersion.Major", says: "own-5" }
+    : { line: "echo own-$((40+2))-$0", says: /own-42-\S/ };
+
 /**
- * Runs a step's command inside its card in an installed app, whose archive,
+ * A terminal of the person's own (docs/terminals.md, "Your own terminals"), opened from this
+ * computer's row in Devices: a window key never reaches the app through the debugging port.
+ */
+async function openOwnTerminal(page: Page): Promise<void> {
+  await openDevices(page);
+  const opens = page.locator('[data-device-terminal="this"] [data-device-terminal-open]');
+  await pressKey(opens, "Enter");
+  const shown = page.locator('[data-terminal-shown][data-terminal-state="open"]');
+  await expect(shown).toBeVisible({ timeout: 30_000 });
+  await typeInto(shown.getByRole("textbox"), OWN.line);
+  await page.keyboard.press("Enter");
+  await expect(shown.locator("[data-terminal-rows]")).toContainText(OWN.says, { timeout: 30_000 });
+  await typeInto(shown.getByRole("textbox"), "exit");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-terminal-shown]")).toHaveCount(0);
+}
+
+/**
+ * Opens a terminal of the person's own, then runs a step's command inside its card in an installed app, whose archive,
  * file list and fuses a source checkout does not have (docs/terminals.md,
  * "The installed app"): a run that ends gives its exit status to the step,
  * and `quit` ends the app during a second, whose shell then ends too. The
@@ -37,6 +62,7 @@ export async function runStepInInstalledApp(
   if (!row) throw new Error("The step filed no row");
   try {
     const { page } = launched;
+    await openOwnTerminal(page);
     await openStep(page, row);
     const answer = async (name: string) => {
       await openHere(page);

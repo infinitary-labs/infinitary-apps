@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -7,6 +8,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { readyNodePty } from "../../../scripts/ready-node-pty";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
+import { PersonTerminals } from "./personTerminals";
 import { startStepTerminal } from "./stepTerminal";
 import { Terminals } from "./terminals";
 
@@ -62,6 +64,19 @@ function alive(pid: number): boolean {
     return false;
   }
 }
+
+it("finds a project's checkout whose saved address holds a sign-in", async () => {
+  const folder = scratchDir("infinitary-terminal-project-");
+  const git = (...args: string[]) =>
+    execFileSync("git", args, { cwd: folder, env: hostEnv(), stdio: "pipe" });
+  git("init", "-q");
+  git("remote", "add", "origin", "https://someone:not-a-real-key@example.com/shop.git");
+  const person = new PersonTerminals(new Terminals(), { off: () => false });
+  const ask = (origin: string) => person.places([{ id: "shop", folder, origin }]);
+  // The home keeps the address without the sign-in.
+  expect((await ask("https://example.com/shop.git")).projects).toEqual([{ id: "shop", folder }]);
+  expect((await ask("https://example.com/other.git")).projects).toEqual([]);
+});
 
 describe("a step's command in a terminal of the app's own", () => {
   it("answers a hidden prompt, and returns the exit status and output without what was typed", async () => {

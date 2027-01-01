@@ -1,0 +1,60 @@
+import * as m from "@shared/i18n/messages.generated";
+import type { PersonTerminal } from "@shared/personTerminals";
+import { expect, test } from "vitest";
+import { useShellStore } from "../../src/renderer/src/app/store";
+import { openTerminals } from "../../src/renderer/src/terminals/personTerminals";
+import { fakeBridge } from "./bridge";
+import { freshHome } from "./freshHome";
+import { openSize, openWindow } from "./window";
+
+/**
+ * The person's own terminals as the view comes back (docs/terminals.md, "Your
+ * own terminals"): the tabs are what is open now, whatever a link did
+ * meanwhile, and one this window may not show says what closed it.
+ */
+
+const onBox = (run: string, closed: PersonTerminal["closed"]): PersonTerminal => ({
+  run,
+  computer: "box",
+  name: "Build box",
+  folder: "/srv/shop",
+  home: false,
+  shell: "zsh",
+  startedAt: 1_800_000_000_000,
+  closed,
+});
+
+test("the view reads what is open each time it comes back, waits on no hung link for it, and says whether a policy or the switch closed one", async () => {
+  const bridge = fakeBridge(freshHome());
+  bridge.answer("inf:terminal:places", { places: [] });
+  bridge.answer("inf:terminal:resize", { ok: true });
+  let listed = [onBox("first", "policy")];
+  let hangs = false;
+  bridge.answer("inf:terminal:list", () =>
+    hangs ? new Promise<never>(() => {}) : { terminals: listed },
+  );
+  await openSize();
+  await openWindow(bridge);
+  const shownRun = () =>
+    document.querySelector<HTMLElement>("[data-terminal-shown]")?.dataset.terminalShown;
+  const away = async () => {
+    useShellStore.getState().closeTerminals();
+    await expect.poll(shownRun).toBeUndefined();
+  };
+  await openTerminals();
+  await expect.poll(shownRun).toBe("first");
+  const words = () => document.querySelector("[data-terminal-shown]")?.textContent;
+  expect(words()).toContain(m.terminalClosedPolicy({ computer: "Build box" }));
+  await away();
+
+  // Another window ended it and opened one, and the word of that never came.
+  listed = [onBox("second", "switch")];
+  await openTerminals();
+  await expect.poll(shownRun).toBe("second");
+  expect(words()).toContain(m.terminalClosedSwitch({ computer: "Build box" }));
+  await away();
+
+  hangs = true;
+  await openTerminals();
+  await expect.poll(shownRun).toBe("second");
+});

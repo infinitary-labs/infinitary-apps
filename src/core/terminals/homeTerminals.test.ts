@@ -1,4 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import type { DeviceView } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
@@ -26,9 +27,13 @@ const device = (id: string, more: Partial<DeviceView> = {}): DeviceView =>
   ({ id, name: `the ${id}`, kind: "work", pairedAt: 1, inReach: true, runs: [], ...more }) as never;
 const HELD = { folder: "/srv/shop", home: false, shell: "zsh", startedAt: 1 };
 const SIZE = { cols: 20, rows: 4 };
+const PROJECTS = [{ id: "p", name: "Shop", path: "/srv/shop", origin: null }];
 
 /** The home, with one computer that runs work whose answers a test gives. */
-async function home(at = join(scratchDir("infinitary-terminals-"), "terminals.json")) {
+async function home(
+  at = join(scratchDir("infinitary-terminals-"), "terminals.json"),
+  projects = PROJECTS,
+) {
   const file = await TerminalFile.open(at);
   const events: FmEvent[] = [];
   const asked: [string, unknown][] = [];
@@ -43,7 +48,7 @@ async function home(at = join(scratchDir("infinitary-terminals-"), "terminals.js
   let contact: (event: { deviceId: string; contact: string }) => void = () => {};
   const terminals = new HomeTerminals({
     own: { closed: () => new Promise(() => {}), policyChanged: () => {} } as never,
-    routes: { place: () => {} } as never,
+    routes: { place: () => {}, placeOf: () => undefined } as never,
     file,
     devices: () => [device("box"), device("laptop", { kind: "view" })],
     work: {
@@ -65,7 +70,7 @@ async function home(at = join(scratchDir("infinitary-terminals-"), "terminals.js
       },
     } as unknown as HomeTerminalsOptions["work"],
     homeName: () => "the home",
-    projects: () => [{ id: "p", name: "Shop", path: "/srv/shop", origin: null }],
+    projects: () => projects,
     off: () => box.policyOff,
     emit: (event) => events.push(event),
     changed: () => {},
@@ -147,6 +152,30 @@ it("lists a terminal it never heard open once its computer is back, and its poli
   await expect
     .poll(() => h.asked(PERSON_TERMINAL_END_ORDER))
     .toEqual([{ run: "before-the-move", sure: true }]);
+  expect(h.terminals.list().terminals).toMatchObject([{ closed: "policy" }]);
+  await expect.poll(() => h.ends.length).toBe(1);
+  // That computer heard only End, and Activity says whose it was.
+  h.ends[0]?.({ how: "closed" });
+  await expect.poll(() => h.events.at(-1)).toMatchObject({ end: { how: "policy" } });
+});
+
+it("names a terminal by the project whose folder matches the most of its path", async () => {
+  const project = (name: string, ...under: string[]) => ({
+    id: name,
+    name,
+    path: join(homedir(), ...under),
+    origin: null,
+  });
+  const h = await home(undefined, [project("Shop", "shop"), project("Work", "work", "shop")]);
+  const named = async (folder: string) => {
+    h.box.opens = async (run) => ({ opened: true, terminal: { ...HELD, folder, run } });
+    const answer = await h.open(folder);
+    return answer.opened && answer.terminal.project;
+  };
+  expect(await named("/home/me/work/shop")).toBe("Work");
+  expect(await named("C:\\Users\\me\\shop")).toBe("Shop");
+  expect(await named(join(homedir(), "work", "shop"))).toBe("Work");
+  expect(await named("/home/me/other")).toBeUndefined();
 });
 
 it("ends a terminal whose shell was still starting when the home's policy turned it off", async () => {

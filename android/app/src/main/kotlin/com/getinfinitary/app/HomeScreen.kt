@@ -71,7 +71,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Modifier
@@ -98,10 +97,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
@@ -1809,54 +1805,4 @@ private class CardSidesFocus {
     }
     val face = Side()
     val back = Side()
-}
-
-/**
- * Waits until buttons at the card's foot can scroll into view after something above them grew. While reading holds the
- * chrome aside, the card's drawn edge stands above its scroller's own bottom, where the buttons would come into view
- * behind the bottom row, so the chrome comes back first and its room settles.
- */
-private suspend fun HomeChrome?.standsForReveal() {
-    this?.showAll()
-    if (this != null) snapshotFlow { hidden || fold == 0f }.first { it }
-    // The first frame lays out that room and the new height, which the scroller reads in the second.
-    repeat(2) { withFrameNanos {} }
-}
-
-@Composable
-private fun DiscardQuestion(enabled: Boolean, face: CardFacePlace?, answer: (Boolean) -> Unit) =
-    ConfirmQuestion(PhoneMessages.`cardMergeDiscardConfirm`(), PhoneMessages.`cardMergeDiscard`(), danger = true,
-        tag = "card-discard", enabled = enabled, face = face, answer = answer)
-
-/**
- * A choice that asks first, in place of the foot's choices: its question, then Cancel, focused, and the choice itself.
- * It stands taller than the choices it replaces, so it scrolls into view as it opens, its buttons last: they win a card
- * too short for both. On the card's face (`face`) they then stay in view as the card loses room or its status line changes height (`keepsInView`).
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ConfirmQuestion(words: String, yes: String, danger: Boolean, tag: String, enabled: Boolean, face: CardFacePlace?, answer: (Boolean) -> Unit) {
-    val cancel = remember { FocusRequester() }
-    val whole = remember { BringIntoViewRequester() }
-    val buttons = remember { BringIntoViewRequester() }
-    var buttonsAt by remember { mutableStateOf<Rect?>(null) }
-    val chrome = LocalHomeChrome.current
-    Column(Modifier.fillMaxWidth().bringIntoViewRequester(whole).padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2)) {
-        Text(words, color = LocalPalette.current.secondary)
-        FlowRow(Modifier.fillMaxWidth().bringIntoViewRequester(buttons).onGloballyPositioned { placed -> face?.of(placed)?.let { buttonsAt = it } }, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End)) {
-            Box(Modifier.focusRequester(cancel)) {
-                PhoneButton(PhoneMessages.`recordDropCancel`(), tag = "$tag-cancel") { answer(false) }
-            }
-            Box(Modifier.onPreviewKeyEvent { it.key == Key.Enter || it.key == Key.NumPadEnter }) {
-                PhoneButton(yes, primary = !danger, danger = danger, enabled = enabled, tag = "$tag-confirm") { answer(true) }
-            }
-        }
-    }
-    LaunchedEffect(cancel) {
-        cancel.requestFocus()
-        chrome.standsForReveal()
-        whole.bringIntoView()
-        buttons.bringIntoView()
-        face?.keepsInView { buttonsAt }
-    }
 }

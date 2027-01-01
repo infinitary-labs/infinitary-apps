@@ -8,8 +8,8 @@
 export const TASK_COMMAND_NAME = /^(infinitary|fm)-[a-z][a-z0-9-]*-axi$/;
 
 /**
- * The program Claude's client and the Windows `.cmd` task command launchers
- * run through (`resources/axi-bin/infinitary-crew-shell`, docs/axi-commands.md,
+ * The program Claude's client on macOS and Linux and the Windows `.cmd` task
+ * command launchers run through (`resources/axi-bin/infinitary-crew-shell`, docs/axi-commands.md,
  * "Never the crew's"), and the name its message on the task channel carries.
  * It is no command of a crewmate's: it only names its shell's process group.
  */

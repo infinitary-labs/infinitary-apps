@@ -39,7 +39,7 @@ import { errorText } from "../personal/errorText";
 import { windowsBash } from "../pi/windowsBash";
 import type { LoadClaim, LoadReceipt, TaskLoad } from "../placed/loadLine";
 import { loadDiskWords, loadLargeWords, loadWaitWords } from "../placed/loadWords";
-import { claimShellGroup, type ShellGroups } from "../placed/shellGroups";
+import { claimShellGroup, leadShellGroup, type ShellGroups } from "../placed/shellGroups";
 import { hostPlatform } from "../platform";
 import type { SecretAskInput } from "../secrets/asks";
 import type { SecretBringRequest } from "../secrets/bring";
@@ -63,6 +63,7 @@ import {
   type SecretsCommand,
   type UseCheckInput,
 } from "../secrets/requests";
+import type { TaskShell } from "../session/session";
 import type { BoundTool } from "../session/tools";
 import type { TaskStopsAnswer, TaskStopsCommand } from "../tasks/taskStops";
 import { answerAppToolOp } from "./appToolCalls";
@@ -151,7 +152,7 @@ const NO_LEFT_BEHIND: TaskStopsAnswer = {
  * the shell then waits for the answer rather than turning it into a job.
  */
 
-export type { TaskShell } from "../session/session";
+export type { TaskShell };
 
 /**
  * The tools a task was granted: its browser, the integrations its crewmate
@@ -498,7 +499,7 @@ export class AxiChannel {
    * carries. A task granted again keeps its key, so a shell already given
    * it still answers, and takes the tools it is granted now.
    */
-  grant(taskId: string, tools: TaskTools): { env: Record<string, string>; path: string[] } {
+  grant(taskId: string, tools: TaskTools): TaskShell {
     if (this.closed) throw new Error("The task channel is closed.");
     let grant = this.grants.get(taskId);
     if (!grant) {
@@ -518,12 +519,15 @@ export class AxiChannel {
       grant.tools = tools;
     }
     const platform = this.options.platform ?? hostPlatform();
-    const bash = platform === "win32" ? (this.options.windowsBash ?? windowsBash)() : undefined;
+    const windows = platform === "win32";
+    const bash = windows ? (this.options.windowsBash ?? windowsBash)() : undefined;
+    const groups = this.options.shellGroups;
     const noPage =
       platform === "linux" && (this.options.ownDisplay ?? (() => getWorkDisplay() !== undefined))()
         ? join(this.options.binDir, NO_PAGE_DIR)
         : undefined;
     return {
+      ...(windows && groups ? { lead: (pid: number) => leadShellGroup(groups, taskId, pid) } : {}),
       env: {
         [AXI_ADDRESS_ENV]: this.address,
         [AXI_KEY_ENV]: grant.keyFile,
@@ -546,7 +550,7 @@ export class AxiChannel {
     taskId: string,
     appTools: readonly BoundTool[],
     appHome?: TaskTools["appHome"],
-  ): { env: Record<string, string>; path: string[] } {
+  ): TaskShell {
     const existing = this.grants.get(taskId)?.tools ?? {};
     return this.grant(taskId, {
       ...existing,

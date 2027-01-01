@@ -1,0 +1,10 @@
+# A Claude crewmate's long command, heredoc empty-input, and gateway-key check on Windows
+# (docs/claude-client.md, "A crewmate's shell"): runs a >12,000-character Bash
+# command (on client 2.1.337+, short fallback on older clients such as the
+# SDK's bundled 2.1.234) and a heredoc command reading stdin through the real
+# client against a local stub API, verifies the leftover process stays in the
+# task's Windows job, and verifies Bash (and Monitor on 2.1.337+) commands drop
+# gateway keys while chaining any existing user CLAUDE_ENV_FILE. Writes only
+# throwaway folders under the runner account's temp folder.
+name: Run a Claude crewmate's long command and heredoc input on Windows
+test: src/core/claude/claudeCrewLongCommand.integration.test.ts

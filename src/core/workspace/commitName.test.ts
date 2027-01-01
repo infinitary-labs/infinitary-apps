@@ -219,4 +219,16 @@ describe("a crewmate session's commit name", () => {
       "Infinitary <infinitary@localhost> | Infinitary <infinitary@localhost>",
     );
   });
+
+  // Issue 2715: wrapping a TaskShell with its commit name must keep `lead`
+  // intact so Windows Claude sessions still lead their task's job.
+  it("keeps TaskShell.lead across withCommitName", () => {
+    const lead = vi.fn();
+    const wrapped = withCommitName(
+      { env: { A: "1" }, path: ["/bin"], lead },
+      { name: "Ada Lovelace", email: "ada@example.com" },
+    );
+    expect(wrapped.lead).toBe(lead);
+    expect(wrapped.env.GIT_AUTHOR_NAME).toBe("Ada Lovelace");
+  });
 });

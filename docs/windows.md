@@ -88,7 +88,11 @@ Every start of `agy.exe` passes `windowsHide: true` (`acpConnection.ts`, `antigr
 
 Windows has no out-of-memory killer: a program that commits memory up to the commit limit, installed memory plus the page file, makes every other program's next allocation fail, and the app's window, which cannot allocate, crashes and stays blank (#480).
 So each shell command the app leads a job for ("On Windows" in [heavy-runs.md](heavy-runs.md)) first joins one crew job, which makes its own job a child of the crew job, and the crew job limits the private memory of every program in it together (`JOB_OBJECT_LIMIT_JOB_MEMORY`; `WindowsJobs.openCrew` and `lead`, `src/core/placed/windowsProcesses.ts`).
-Those are a Pi crewmate's and the first mate's shell commands from their start, and a Claude crewmate's command from when its shell names itself to the app (`claimShellGroup`, `src/core/placed/shellGroups.ts`); every program such a command starts is in its job too.
+Those are a Pi crewmate's and the first mate's shell commands from their start,
+and a coding Claude crewmate's client from when the app has started it (`leadShellGroup`,
+`src/core/placed/shellGroups.ts`),
+with every command it runs;
+every program such a command or client starts is in its job too.
 
 - **The ceiling.**
   Part 2's rule on Linux, unchanged ([helper.md](helper.md), "Task programs in groups of their own"): installed memory less a reserve of the largest of 1.5 GiB, a fifth of memory, and the most private memory the app's own programs have held with 1 GiB beside it, that last never past half of memory (`crewCeiling`).
@@ -120,7 +124,9 @@ Those are a Pi crewmate's and the first mate's shell commands from their start, 
   `committed-memory.md`),
   by Windows' own count of the innermost job the app listed the program in:
   its heavy run's,
-  else its command's.
+  else a single command's;
+  absent when the innermost job is a Claude client's shared job,
+  whose peak spans the client and every command it ran.
   Windows keeps that count for every job,
   and only the crew job has a memory limit:
   .NET takes a limit on a program's own job, however high, for a container's and caps its heap at 75% of the PC's memory;
@@ -129,6 +135,7 @@ Those are a Pi crewmate's and the first mate's shell commands from their start, 
   naming a Pi shell's command,
   its task's programs' private memory together,
   the ceiling,
+  and, where the event carries one,
   the most the refused run had committed, the refused request included, and,
   where the line is on,
   to declare more than that,
@@ -144,7 +151,7 @@ Those are a Pi crewmate's and the first mate's shell commands from their start, 
   A program whose every handle-holding program ended while the app was not running keeps the earlier run's job and its limit, which nothing reads.
   Where a found crew job will not take this run's port or limit, the app leaves it and makes a new crew job without the name, so this run keeps a limit: programs from before then keep the earlier limit, which nothing reads, beside a second full ceiling for the new task programs.
 - **Where it does not apply.**
-  A coding Claude crewmate's client itself, an Antigravity crewmate's program and a hook lead no job on Windows, so they stay outside the crew job.
+  An Antigravity crewmate's program and a hook lead no job on Windows, so they stay outside the crew job.
   A task page's start leads a job of its own outside the crew job, so stopping its browser ends exactly the programs it started, even after the shell that started them exited.
   The app's own reads, such as Antigravity's allowance, lead a job outside it.
   Where Windows refuses to make or limit any crew job, every command leads its own job alone, as before.

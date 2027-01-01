@@ -92,10 +92,34 @@ export function shellGroupsOf(tasks: Pick<TaskService, "get" | "onChange">): She
 }
 
 /**
+ * Windows: a Claude crewmate's client, which the app just spawned, leads a
+ * job the app makes, kept as `owner`'s shell group. The job lets nothing
+ * leave it, so it holds every command shell, hook and server the client
+ * starts and whatever they leave running, and no command has to name its own
+ * shell: the client refuses a long command on Windows while
+ * `CLAUDE_CODE_SHELL_PREFIX` is set. Call it before the client can start a
+ * program.
+ */
+export function leadShellGroup(
+  groups: Pick<ShellGroups, "add">,
+  owner: string,
+  pid: number,
+  jobs: Pick<WindowsJobs, "lead" | "endWithApp"> = windowsJobs,
+): (() => void) | undefined {
+  // Inside the crew job, under the crew's memory ceiling (./windowsCrew.ts).
+  const started = jobs.lead(pid, undefined, { owner, client: true });
+  if (started) groups.add(pid, owner, started);
+  else console.warn(`[task-commands] kept no shell group for ${owner}'s client ${pid}`);
+  const release = jobs.endWithApp(pid);
+  if (!release) console.warn(`[task-commands] kept no app-exit job for ${owner}'s client ${pid}`);
+  return release;
+}
+
+/**
  * A crewmate's shell told the task channel its process number
- * (`resources/axi-bin/infinitary-crew-shell`, which Claude's client and the
- * Windows `.cmd` task command launchers run through): keep its shell's group
- * for `owner`. The client starts
+ * (`resources/axi-bin/infinitary-crew-shell`, which Claude's client on macOS
+ * and Linux and the Windows `.cmd` task command launchers run through): keep
+ * its shell's group for `owner`. The client starts
  * each command's shell leading a process group of its own, and the shell
  * runs the program as itself, or, when it does not replace itself, as its
  * child; so the group kept is the one the program or its parent leads.

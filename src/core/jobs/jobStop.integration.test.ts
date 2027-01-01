@@ -10,7 +10,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { AxiChannel, type TaskShell } from "../axi/channel";
-import { withCrewShell } from "../claude/claudeCrewShell";
 import { ComputerBrowsers } from "../helper/browsers";
 import { hostEnv } from "../hostEnv";
 import { createEventBashTool } from "../pi/bashTool";
@@ -418,7 +417,8 @@ describe.runIf(process.platform === "win32")(
     }, 180_000);
 
     // The ask on the line's false hold, as above. Git Bash leaves no parents to go up through, so
-    // a Claude crewmate's run is its task's here only by the job its shell claimed.
+    // a Claude crewmate's run is its task's here only by the jobs its client and its launcher's shell
+    // lead (Infinitary issue 2715: no prefix names a command's shell).
     it("takes a Claude crewmate's run as its task's, and makes no job for a program the task did not start", async () => {
       const dir = scratchDir("infinitary-job-owner-windows-");
       const { line, shellGroups } = crewShell(dir);
@@ -431,20 +431,26 @@ describe.runIf(process.platform === "win32")(
       });
       channels.push(channel);
       const owner = channel.grant("owner", { load: line.forTask("owner") });
-      const env = withCrewShell(hostEnv(owner.env), { path: [bin] });
+      const env = hostEnv(owner.env);
       const slashed = (path: string) => path.replace(/\\/g, "/");
       const program = join(dir, "payload.js");
       writeFileSync(program, "process.stdin.resume().on('end', () => process.exit(0));");
       const run = `"${slashed(launcher)}" run --processors 1 --memory-mib 64 -- "${slashed(process.execPath)}" "${slashed(program)}"`;
-      const shell = spawn(
-        windowsBash() ?? "bash",
-        ["-c", `'${env.CLAUDE_CODE_SHELL_PREFIX ?? ""}' '${run}'`],
-        { cwd: dir, env, stdio: ["pipe", "ignore", "pipe"], windowsHide: true },
-      );
+      // Stands in for the client, detached as the app spawns it: once led, it runs
+      // the command in Git Bash, which reads the client's own input.
+      const client = `process.once("message",()=>{process.disconnect();require("node:child_process").spawn(${JSON.stringify(windowsBash())},["-c",${JSON.stringify(run)}],{stdio:"inherit",windowsHide:true}).once("exit",(code)=>process.exit(code??1))})`;
+      const shell = spawn(process.execPath, ["-e", client], {
+        cwd: dir,
+        env,
+        detached: true,
+        stdio: ["pipe", "ignore", "pipe", "ipc"],
+      });
       let errors = "";
-      shell.stderr.on("data", (chunk) => {
+      shell.stderr?.on("data", (chunk) => {
         errors += chunk.toString();
       });
+      owner.lead?.(shell.pid ?? 0);
+      shell.send("go");
       const ended = once(shell, "exit");
       const foreign = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
         stdio: "ignore",
@@ -468,7 +474,7 @@ describe.runIf(process.platform === "win32")(
         expect(windowsJobs.exists(pid)).toBe(false);
         expect(foreign.exitCode ?? foreign.signalCode).toBeNull();
 
-        shell.stdin.end();
+        shell.stdin?.end();
         expect((await ended)[0], errors).toBe(0);
         await expect
           .poll(
@@ -480,7 +486,7 @@ describe.runIf(process.platform === "win32")(
           )
           .toEqual([]);
       } finally {
-        shell.stdin.end();
+        shell.stdin?.end();
         foreign.kill();
         await Promise.all([ended, foreignEnded]);
       }

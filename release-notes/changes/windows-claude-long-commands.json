@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "windows-claude-long-commands",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Claude crewmates on Windows run long commands",
+      "body": "On Windows, Claude Code refused a Claude crewmate's long command, such as one that writes a whole file, and the crewmate had to work around it. Those commands now run. A program a command leaves running still cannot use Infinitary's commands, and the Claude Code process now counts toward the memory limit that all crew programs share.",
+      "noPicture": "Nothing on screen changes; a command that was refused in the crewmate's session now runs.",
+      "noDocsSite": "The docs site names no command length or how the app tracks a crewmate's programs, and its sentence about the Windows memory limit stays true.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

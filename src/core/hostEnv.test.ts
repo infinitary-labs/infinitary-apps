@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import {
   captureLoginPath,
+  configureGitRoute,
   configureSettingsPath,
   hostEnv,
   loginPathCapture,
@@ -15,6 +16,7 @@ import {
   SHELL_CAP_ENV,
   SHELL_ID_ENV,
   SHELL_STARTED_ENV,
+  withTaskGitKey,
   withTaskShell,
 } from "./hostEnv";
 import { plantProgram, writeLoginShellStub } from "./loginShellStub";
@@ -52,6 +54,34 @@ describe("withTaskShell (a session's own shell over the host's)", () => {
       INFINITARY_AXI_KEY: "/channel/t1.key",
     });
     expect(withTaskShell({ PATH: "/usr/bin" }, undefined)).toEqual({ PATH: "/usr/bin" });
+  });
+
+  // Issue 2715: on Windows, a Claude crewmate's TaskShell carries `lead` so the
+  // spawned client leads its task's job; wrapping the shell with the git key must
+  // keep `lead` intact on every platform.
+  it("keeps TaskShell.lead across withTaskGitKey", () => {
+    const lead = vi.fn();
+    configureGitRoute({
+      endpoint: "http://127.0.0.1:1",
+      hosts: () => [],
+      resetHosts: () => [],
+      taskKey: (taskId) => `/keys/${taskId}.key`,
+      fetchKey: () => "/keys/fetch.key",
+      operationKey: () => ({ file: "/keys/operation.key", done: () => {} }),
+      helper: "/bin/helper",
+    });
+    try {
+      const wrapped = withTaskGitKey({ env: { A: "1" }, path: ["/bin"], lead }, "task-1");
+      expect(wrapped?.lead).toBe(lead);
+      expect(wrapped?.env.INFINITARY_GIT_KEY).toBe("/keys/task-1.key");
+      const contained = withTaskGitKey(
+        { env: { A: "1" }, path: ["/bin"], enter: "/enter", lead },
+        "task-1",
+      );
+      expect(contained?.lead).toBe(lead);
+    } finally {
+      configureGitRoute(undefined);
+    }
   });
 });
 

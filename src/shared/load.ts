@@ -164,7 +164,8 @@ export const crewMemoryEventSchema = z.object({
   memoryBytes: crewBytesSchema,
   /**
    * On a refused event, the most memory the refused run had committed: of the
-   * heavy run the program was in, else of the command the app started. Absent when
+   * heavy run the program was in, else of a single command the app started.
+   * Absent when the innermost job is a Claude client's shared job, when
    * Windows gave no count, and from an older computer (`committed-memory.md`).
    */
   committedPeakBytes: crewBytesSchema.optional(),

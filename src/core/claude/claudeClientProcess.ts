@@ -1,6 +1,12 @@
-import { type ChildProcess, spawn } from "node:child_process";
-import type { Options } from "@anthropic-ai/claude-agent-sdk";
+import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
+import type { Options, SpawnedProcess } from "@anthropic-ai/claude-agent-sdk";
 import { processRoots } from "../placed/processRoots";
+import {
+  spawnWindowsHidden,
+  type WindowsHiddenProcess,
+  type WindowsHiddenSpawnOptions,
+} from "../placed/windowsHiddenSpawn";
+import { hostPlatform } from "../platform";
 import { asTaskProgram } from "../taskPrograms";
 
 /**
@@ -27,7 +33,7 @@ export class ClaudeClientExit {
   private refused: string | undefined;
 
   /** Watches a client the hook spawned until it exits. */
-  watch(child: ChildProcess): void {
+  watch(child: Pick<SpawnedProcess, "once"> & { readonly pid?: number }): void {
     const exited = new Promise<void>((resolve) => {
       child.once("exit", () => resolve());
       // A client that never started has nothing to wait for.
@@ -73,6 +79,11 @@ export function claudeClientSpawn(input: {
   stderr?: (data: string) => void;
   owner?: string;
   exit?: ClaudeClientExit;
+  /** Called with the client's process number as soon as it is spawned (`TaskShell.lead`). */
+  lead?: (pid: number) => (() => void) | undefined;
+  /** Tests only: override the platform check and native Windows hidden spawner. */
+  platform?: NodeJS.Platform;
+  windowsSpawn?: (options: WindowsHiddenSpawnOptions) => WindowsHiddenProcess;
 }): NonNullable<Options["spawnClaudeCodeProcess"]> {
   return (options) => {
     const command =
@@ -82,21 +93,46 @@ export function claudeClientSpawn(input: {
             label: CLAUDE_CLIENT_LABEL,
           })
         : { file: options.command, args: options.args };
-    const child = spawn(command.file, command.args, {
-      cwd: options.cwd,
-      // The SDK received the session’s already-filtered hostEnv; do not re-add ambient switches or credentials.
-      env: options.env,
-      signal: options.signal,
-      windowsHide: true,
-      stdio: ["pipe", "pipe", "pipe"],
-    });
+    const platform = input.platform ?? hostPlatform();
+    const useWindowsHidden = input.lead !== undefined && platform === "win32";
+    let releaseLead: (() => void) | undefined;
+    const child: ChildProcessWithoutNullStreams | WindowsHiddenProcess = useWindowsHidden
+      ? (input.windowsSpawn ?? spawnWindowsHidden)({
+          command: command.file,
+          args: command.args,
+          cwd: options.cwd,
+          // The SDK received the session’s already-filtered hostEnv; do not re-add ambient switches or credentials.
+          env: options.env,
+          signal: options.signal,
+          // Called synchronously while the new Windows process is suspended,
+          // before its first instruction runs, so it joins the crew, task, and
+          // endWithApp jobs immediately with a hidden console (`CREATE_NO_WINDOW`).
+          onSpawn: (pid) => {
+            releaseLead = input.lead?.(pid);
+          },
+        })
+      : spawn(command.file, command.args, {
+          cwd: options.cwd,
+          // The SDK received the session’s already-filtered hostEnv; do not re-add ambient switches or credentials.
+          env: options.env,
+          signal: options.signal,
+          windowsHide: true,
+          detached: input.lead !== undefined,
+          stdio: ["pipe", "pipe", "pipe"],
+        });
     input.exit?.watch(child);
+    if (!useWindowsHidden && child.pid) {
+      // In the same turn as the spawn, before the client has run far enough to
+      // start a program of its own.
+      releaseLead = input.lead?.(child.pid);
+    }
+    if (releaseLead) child.once("exit", releaseLead);
     if (input.owner !== undefined && child.pid) {
       const release = processRoots.add(child.pid, input.owner, "session");
       child.once("exit", release);
     }
-    child.stderr.setEncoding("utf8");
-    child.stderr.on("data", (data: string) => input.stderr?.(data));
+    child.stderr?.setEncoding("utf8");
+    child.stderr?.on("data", (data: string) => input.stderr?.(data));
     return child;
   };
 }

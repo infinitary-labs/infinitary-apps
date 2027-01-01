@@ -201,6 +201,39 @@ describe.skipIf(!windows)("task programs under the crew job's memory limit", () 
     expect(refusal?.peakBytes).toBeLessThanOrEqual((512 - 96 + 17) * MIB);
   });
 
+  // Issue 2715: a Claude client's job holds the client and every command it runs, so a refusal
+  // of an ordinary command in that job must omit peakBytes while a nested heavy run still reports its own.
+  it("omits peakBytes for a refusal directly in a Claude client job while keeping it for a nested heavy run", async () => {
+    const jobs = new WindowsJobs();
+    expect(jobs.openCrew(256 * MIB)).toBe(true);
+    const client = holder(320);
+    const pid = client.child.pid as number;
+    expect(jobs.lead(pid, undefined, { owner: "task-claude", client: true })).toBeTruthy();
+
+    expect((await client.hold()).refused).toBe(true);
+    const directRefusal = jobs.crewRefusals().find((each) => each.pid === pid);
+    expect(directRefusal?.task).toEqual({ owner: "task-claude", client: true });
+    expect(directRefusal?.peakBytes).toBeUndefined();
+
+    const nestedJobs = new WindowsJobs();
+    expect(nestedJobs.openCrew(512 * MIB)).toBe(true);
+    const shell = runner({ ownMib: 96, runMib: 1024 });
+    expect(
+      nestedJobs.lead(shell.child.pid as number, undefined, { owner: "task-claude", client: true }),
+    ).toBeTruthy();
+    const run = Number(await shell.say("start"));
+    expect(nestedJobs.lead(run)).toBeTruthy();
+    nestedJobs.members();
+
+    const { heldMib, refused } = JSON.parse(await shell.say("hold"));
+    expect(refused).toBe(true);
+    await expect.poll(() => nestedJobs.members()?.has(run)).toBe(false);
+
+    const heavyRefusal = nestedJobs.crewRefusals().find((each) => each.pid === run);
+    expect(heavyRefusal?.task).toEqual({ owner: "task-claude", client: true });
+    expect(heavyRefusal?.peakBytes).toBeGreaterThan(heldMib * MIB);
+  });
+
   it("leads a program for no task outside the crew job, as the app's own reads run", async () => {
     const jobs = new WindowsJobs();
     expect(jobs.openCrew(256 * MIB)).toBe(true);

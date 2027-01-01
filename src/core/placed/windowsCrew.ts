@@ -274,6 +274,7 @@ const savedSchema = z.array(
     started: z.string().min(1),
     owner: z.string().min(1),
     label: z.string().optional(),
+    client: z.literal(true).optional(),
   }),
 );
 

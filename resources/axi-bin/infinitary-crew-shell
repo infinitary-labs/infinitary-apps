@@ -1,6 +1,7 @@
 #!/bin/sh
-# What a Claude crewmate's client runs each of its shell commands through
-# (CLAUDE_CODE_SHELL_PREFIX; docs/axi-commands.md, "Never the crew's").
+# What a Claude crewmate's client on macOS and Linux runs each of its shell
+# commands through (CLAUDE_CODE_SHELL_PREFIX), and what the Windows `.cmd` task
+# command launchers start (--exec; docs/axi-commands.md, "Never the crew's").
 #
 # The client starts each command's shell in a process group of its own and
 # hands this program the whole command as its last argument. This program
@@ -9,8 +10,8 @@
 # stays in it after the shell ends, and the app refuses it the captain's
 # command until the task closes. Then it runs the command in the shell the
 # client was told to use (CLAUDE_CODE_SHELL). On Windows, where no group is
-# started, the app makes this program lead a job instead, which the command
-# and everything it starts are in. If the app cannot be told, the command
+# started, the app makes this program lead a job instead, which what a launcher
+# runs and everything it starts are in. If the app cannot be told, the command
 # still runs. Only shell builtins and the system's curl run here; the
 # key travels as a header read from its file, never on a command line.
 
@@ -33,7 +34,8 @@ if [ -z "$exec_mode" ]; then
 fi
 
 # Git Bash numbers its programs itself; the app reads Windows' own number.
-# There the client sets no shell for this program, so it runs Git Bash's bash.
+# On Windows, only `--exec` from the `.cmd` task command launchers reaches this
+# script, so it runs Git Bash's bash.
 pid=$$
 shell=${CLAUDE_CODE_SHELL:-/bin/sh}
 windows=

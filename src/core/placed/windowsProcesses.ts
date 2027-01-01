@@ -91,6 +91,9 @@ const JOB_PEAK_MEMORY_AT = 136;
 const JOB_MEMORY_FLAG = 0x200;
 /** The most ended jobs whose peak is kept, oldest dropped first: a run's wrapper and the crew's watch read one within seconds. */
 const ENDED_PEAKS_MAX = 256;
+/** `JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK` and `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`. */
+const JOB_SILENT_BREAKAWAY_FLAG = 0x1000;
+const JOB_KILL_ON_CLOSE_FLAG = 0x2000;
 /** The job messages the crew reads: a program joined, ended, or was refused memory past the crew's limit. */
 const JOB_OBJECT_MSG_NEW_PROCESS = 6;
 const JOB_OBJECT_MSG_EXIT_PROCESS = 7;
@@ -405,7 +408,7 @@ type Native = {
   cycleTime: (process: Handle, cycles: Buffer) => number;
   debuggerPresent: (process: Handle, present: number[]) => number;
   exitCode: (process: Handle, code: number[]) => number;
-  createJob: (attributes: null, name: string) => Handle;
+  createJob: (attributes: null, name: string | null) => Handle;
   openJob: (access: number, inherit: number, name: string) => Handle;
   assign: (job: Handle, process: Handle) => number;
   queryJob: (job: Handle, kind: number, info: Buffer, size: number, returned: number[]) => number;
@@ -821,13 +824,18 @@ function joinStarted(job: Handle, leader: number): void {
   }
 }
 
-/** The task a task program's job runs for, and the words that name the program where the app has them. */
-export type CrewTask = { owner: string; label?: string };
+/**
+ * The task a task program's job runs for, and the words that name the program where the app has them.
+ * `client` marks a Claude client's shared job, which holds the client and every command it runs,
+ * so its lifetime peak is never one command's.
+ */
+export type CrewTask = { owner: string; label?: string; client?: true };
 
 /**
  * A program Windows refused memory past the crew's limit, and the most memory
  * its run had committed, the refused request included (`jobPeakMemory`): of the heavy run
- * it was in, else of the task program it ran for; absent when unreadable.
+ * it was in, else of the task program it ran for; absent when unreadable or for a
+ * refusal directly in a Claude client's shared job.
  */
 export type CrewRefusal = { pid: number; task: CrewTask; peakBytes?: number };
 
@@ -885,7 +893,7 @@ function jobMembers(job: Handle): number[] | null {
 
 /**
  * The Windows job objects the app makes in place of process groups: one for
- * each crewmate shell, each Claude crewmate's command, each task page's
+ * each crewmate shell, each Claude crewmate's client, each task page's
  * start, each heavy run and each run of the Antigravity allowance read, led
  * by the program the app put in it first. Every program a program in a job
  * starts is in the job too, after the program that started it ends; no
@@ -994,6 +1002,7 @@ export class WindowsJobs {
     this.tasks.set(saved.pid, {
       owner: saved.owner,
       ...(saved.label === undefined ? {} : { label: saved.label }),
+      ...(saved.client ? { client: true as const } : {}),
     });
     for (const pid of jobMembers(held.handle) ?? [])
       if (!this.leaders.has(pid)) this.leaders.set(pid, saved.pid);
@@ -1049,7 +1058,12 @@ export class WindowsJobs {
           const task = this.tasks.get(led);
           if (!task) continue;
           const inner = this.innermost.get(pid) ?? { leader: led, started: this.started(led) };
-          const peakBytes = inner.started && this.peakBytes(inner.leader, inner.started);
+          // A Claude client's job spans the client and every command it has run, so its
+          // lifetime peak would misstate one refused command; a nested heavy run keeps its own.
+          const peakBytes =
+            !(inner.leader === led && task.client) &&
+            inner.started &&
+            this.peakBytes(inner.leader, inner.started);
           refused.push({ pid, task, ...(peakBytes ? { peakBytes } : {}) });
         }
       }
@@ -1161,6 +1175,37 @@ export class WindowsJobs {
           return birth;
         },
       );
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * Keeps a detached program (such as a coding Claude client that already
+   * joined the crew and task jobs) ending when this app exits or crashes,
+   * while letting programs it starts silently break away from this kill job
+   * so they remain in the outer task and crew jobs. Returns a release callback
+   * that closes the job handle once the program exits normally.
+   */
+  endWithApp(pid: number): (() => void) | undefined {
+    try {
+      const { createJob, setJob, assign, closeHandle } = system();
+      return withProcess(pid, PROCESS_SET_QUOTA | PROCESS_TERMINATE, (process) => {
+        const job = createJob(null, null);
+        if (!job) return undefined;
+        const info = Buffer.alloc(JOB_EXTENDED_INFO_BYTES);
+        info.writeUInt32LE(JOB_KILL_ON_CLOSE_FLAG | JOB_SILENT_BREAKAWAY_FLAG, JOB_FLAGS_AT);
+        if (!setJob(job, JOB_EXTENDED_INFO, info, info.length) || !assign(job, process)) {
+          closeHandle(job);
+          return undefined;
+        }
+        let closed = false;
+        return () => {
+          if (closed) return;
+          closed = true;
+          closeHandle(job);
+        };
+      });
     } catch {
       return undefined;
     }

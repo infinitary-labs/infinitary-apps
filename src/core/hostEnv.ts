@@ -432,7 +432,7 @@ export function withTaskGitKey(
   // Its container's git reaches the endpoint through a relay that holds the key outside.
   if (!gitRoute || shell?.enter) return shell;
   const file = gitRoute.taskKey(taskId);
-  return { env: { ...shell?.env, [GIT_KEY_ENV]: file }, path: shell?.path ?? [] };
+  return { ...shell, env: { ...shell?.env, [GIT_KEY_ENV]: file }, path: shell?.path ?? [] };
 }
 
 /**

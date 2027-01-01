@@ -473,6 +473,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       spawnClaudeCodeProcess: claudeClientSpawn({
         stderr: input.stderr,
         ...(coding && hostPlatform() !== "win32" ? { owner: spec.owner } : {}),
+        ...(coding && spec.shell?.lead ? { lead: spec.shell.lead } : {}),
         ...(input.exit ? { exit: input.exit } : {}),
       }),
       // The account's own login and nothing ambient, the person's own token

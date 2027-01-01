@@ -4,6 +4,7 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer, type Server, type Socket } from "node:net";
 import { basename, join, resolve } from "node:path";
+import { PassThrough } from "node:stream";
 import { pathToFileURL } from "node:url";
 import type { ResourceObservation } from "@shared/resources";
 import { build } from "vite";
@@ -13,7 +14,7 @@ import { readLoadJournal } from "../../../tests/helpers/loadJournal";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { verifyPowerShellTaskCommands } from "../../../tests/windows/powershellAxiCheck";
 import { AxiChannel } from "../axi/channel";
-import { withCrewShell } from "../claude/claudeCrewShell";
+import { ClaudeClientExit, claudeClientSpawn } from "../claude/claudeClientProcess";
 import { hostEnv } from "../hostEnv";
 import { JobManager } from "../jobs/jobManager";
 import { windowsBash } from "../pi/windowsBash";
@@ -22,7 +23,8 @@ import { endHolder, findFolderHolders } from "./folderHolders";
 import { LoadLine } from "./loadLine";
 import { loopbackCaller } from "./loopbackCaller";
 import { descendsFrom, readProcesses } from "./processResources";
-import { ShellGroups } from "./shellGroups";
+import { leadShellGroup, ShellGroups } from "./shellGroups";
+import { spawnWindowsHidden } from "./windowsHiddenSpawn";
 import {
   readWindowsImages,
   readWindowsLoopbackOwners,
@@ -131,25 +133,25 @@ setInterval(()=>{},1000);
 
 /**
  * A stand-in for the app, built the way the app builds its code (one file,
- * its imports inlined, the native koffi left to Node): it runs the command
- * its first argument names in the folder its second names through the real
- * JobManager, writes the outcome to the file its third names and exits. The
- * outcome goes to a file because the app's own modules log to its output,
- * such as the `[host-env]` line the search path's reading leaves.
+ * its imports inlined, the native koffi left to Node). Without `source`, it
+ * runs the command its first argument names in the folder its second names
+ * through the real JobManager, writes the outcome to the file its third names
+ * and exits (the outcome goes to a file because the app's own modules log to
+ * its output, such as the `[host-env]` line the search path's reading leaves).
  */
-async function bundleStandInApp(dir: string): Promise<string> {
-  const root = resolve(__dirname, "../../..");
-  const entry = join(dir, "standInApp.ts");
-  writeFileSync(
-    entry,
-    `import { writeFileSync } from "node:fs";
+async function bundleStandInApp(
+  dir: string,
+  source = `import { writeFileSync } from "node:fs";
 import { JobManager } from ${JSON.stringify(resolve(__dirname, "../jobs/jobManager.ts"))};
 const jobs = new JobManager({ onExit: () => {} });
 const outcome = await jobs.run({ ownerId: "task", command: process.argv[2] ?? "", cwd: process.argv[3] ?? "." });
 writeFileSync(process.argv[4] ?? "", JSON.stringify(outcome));
 process.exit(0);
 `,
-  );
+): Promise<string> {
+  const root = resolve(__dirname, "../../..");
+  const entry = join(dir, "standInApp.ts");
+  writeFileSync(entry, source);
   const outDir = join(dir, "app");
   await build({
     configFile: false,
@@ -361,10 +363,10 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     }
   });
 
-  it("refuses the crew a program a Claude crewmate's command left running through the crew shell", async () => {
-    // The client runs each command as Git Bash's bash with the app's prefix
-    // and the command, each quoted, after -c; the prefix tells the channel
-    // its Windows number and the app makes it lead a job before the command runs.
+  it("refuses the crew a program a Claude crewmate's command left running after its client ended", async () => {
+    // Infinitary issue 2715: no prefix names a command's shell, so the
+    // client itself leads the job. A stand-in client, detached as the app
+    // spawns it, runs one command in Git Bash once it is led, then ends.
     const bash = windowsBash();
     expect(bash).toBeDefined();
     const dir = scratchDir("infinitary-windows-claude-");
@@ -379,27 +381,23 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     const server = await listen();
     const program = join(dir, "left.js");
     writeFileSync(program, `${connect(server.port)}setInterval(()=>{},1000);`);
-    const grant = channel.grant("task", {});
-    const env = withCrewShell(hostEnv(grant.env), { path: [AXI_BIN] });
-    const prefix = env.CLAUDE_CODE_SHELL_PREFIX ?? "";
-    expect(prefix).toMatch(/infinitary-crew-shell$/);
     const node = process.execPath.replace(/\\/g, "/");
-    const command = `"${node}" "${program.replace(/\\/g, "/")}" > /dev/null 2>&1 & echo started`;
-    const child = spawn(bash ?? "bash", ["-c", `'${prefix}' '${command}'`], {
-      cwd: dir,
-      env,
-      stdio: ["ignore", "pipe", "pipe"],
-      windowsHide: true,
-    });
-    children.push(child);
-    let output = "";
-    child.stdout?.on("data", (chunk) => {
-      output += chunk.toString();
-    });
+    const command = `"${node}" "${program.replace(/\\/g, "/")}" > /dev/null 2>&1 &`;
+    const client = spawn(
+      process.execPath,
+      [
+        "-e",
+        `process.stdin.once("data",()=>{require("node:child_process").spawn(${JSON.stringify(bash)},["-c",${JSON.stringify(command)}],{stdio:"ignore",windowsHide:true}).once("exit",()=>process.exit(0))})`,
+      ],
+      { cwd: dir, env: hostEnv(), detached: true, stdio: ["pipe", "ignore", "ignore"] },
+    );
+    children.push(client);
     let left: number | undefined;
     try {
-      const [code] = await once(child, "exit");
-      expect({ code, output: output.trim() }).toEqual({ code: 0, output: "started" });
+      const ended = once(client, "exit");
+      channel.grant("task", {}).lead?.(client.pid ?? 0);
+      client.stdin?.write("go\n");
+      await ended;
       const socket = await server.next();
       const ends = { clientPort: socket.remotePort ?? 0, serverPort: socket.localPort ?? 0 };
       [left] = readWindowsLoopbackOwners(ends) ?? [];
@@ -414,6 +412,219 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     } finally {
       if (left) process.kill(left);
       channel.close();
+    }
+  });
+
+  it("ends a detached Claude crewmate's client when the app is killed while keeping its command in the client's group", async () => {
+    // Issue 2715: a Windows Claude client starts detached so it can join the
+    // crew job, then joins an app-owned kill-on-close job with silent breakaway
+    // (`endWithApp`) via `leadShellGroup`. Killing the app must end the client
+    // while leaving a program the client started alive in the client's job.
+    const dir = scratchDir("infinitary-windows-end-with-app-");
+    const clientScript = join(dir, "client.js");
+    const childScript = join(dir, "child.js");
+    const readyFile = join(dir, "ready.json");
+    const childFile = join(dir, "child.pid");
+    writeFileSync(
+      childScript,
+      `require("node:fs").writeFileSync(${JSON.stringify(childFile)}, String(process.pid));setInterval(() => {}, 1000);`,
+    );
+    // Start the stand-in client's child detached: Node on Windows ends an
+    // ordinary child with its parent, whereas a real Claude client's Bash
+    // command survives when the client is killed.
+    writeFileSync(
+      clientScript,
+      `process.stdin.once("data", () => { require("node:child_process").spawn(process.execPath, [${JSON.stringify(childScript)}], { detached: true, stdio: "ignore", windowsHide: true }); setInterval(() => {}, 1000); });`,
+    );
+    const appPath = await bundleStandInApp(
+      dir,
+      `import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { claudeClientSpawn } from ${JSON.stringify(resolve(__dirname, "../claude/claudeClientProcess.ts"))};
+import { leadShellGroup, ShellGroups } from ${JSON.stringify(resolve(__dirname, "./shellGroups.ts"))};
+import { windowsJobs } from ${JSON.stringify(resolve(__dirname, "./windowsProcesses.ts"))};
+const readyFile = process.argv[2] ?? "";
+const childFile = process.argv[3] ?? "";
+const clientScript = process.argv[4] ?? "";
+const shells = new ShellGroups();
+const spawnClient = claudeClientSpawn({
+  lead: (pid) => leadShellGroup(shells, "task", pid),
+});
+const controller = new AbortController();
+const client = spawnClient({
+  command: process.execPath,
+  args: [clientScript],
+  cwd: process.cwd(),
+  env: process.env,
+  signal: controller.signal,
+});
+const clientPid = client.pid ?? 0;
+const birth = shells.of(clientPid)?.started ?? "";
+client.stdin?.write("go\\n");
+const poll = setInterval(() => {
+  if (!existsSync(childFile)) return;
+  clearInterval(poll);
+  const childPid = Number(readFileSync(childFile, "utf8").trim());
+  windowsJobs.adopt(clientPid, birth);
+  writeFileSync(readyFile, JSON.stringify({ clientPid, childPid, birth }));
+}, 50);
+setInterval(() => {}, 1000);
+`,
+    );
+    const app = spawn(process.execPath, [appPath, readyFile, childFile, clientScript], {
+      cwd: dir,
+      env: hostEnv(),
+      stdio: "ignore",
+      windowsHide: true,
+    });
+    children.push(app);
+    let clientPid = 0;
+    let childPid = 0;
+    try {
+      await expect.poll(() => existsSync(readyFile), { timeout: 15_000 }).toBe(true);
+      const ready = JSON.parse(readFileSync(readyFile, "utf8")) as {
+        clientPid: number;
+        childPid: number;
+        birth: string;
+      };
+      clientPid = ready.clientPid;
+      childPid = ready.childPid;
+      expect(clientPid).toBeGreaterThan(0);
+      expect(childPid).toBeGreaterThan(0);
+      expect(alive(clientPid)).toBe(true);
+      expect(alive(childPid)).toBe(true);
+
+      const appExited = once(app, "exit");
+      app.kill();
+      await appExited;
+
+      // The app-owned kill-on-close job ends the client promptly.
+      await expect.poll(() => alive(clientPid), { timeout: 5_000 }).toBe(false);
+      // Silent breakaway kept the client's child out of the kill job and in the task job.
+      expect(alive(childPid)).toBe(true);
+      const reopened = new WindowsJobs();
+      expect(reopened.adopt(clientPid, ready.birth)).toBe(true);
+      expect(reopened.members()?.get(clientPid)).toContain(childPid);
+    } finally {
+      if (childPid && alive(childPid)) process.kill(childPid);
+      if (clientPid && alive(clientPid)) process.kill(clientPid);
+    }
+  });
+
+  it("keeps a led Claude client's console programs hidden while keeping them in the task job", async () => {
+    const dir = scratchDir("infinitary-windows-claude-hidden-");
+    writeProbe(dir);
+    const probeOut = join(dir, "probe.json");
+    const clientScript = join(dir, "client.js");
+    // Start the console probe without `windowsHide`, as an older Claude Code
+    // binary does for helper commands: it must inherit a hidden console from
+    // `CreateProcessW` (`CREATE_NO_WINDOW`) instead of flashing a visible
+    // terminal window.
+    writeFileSync(
+      clientScript,
+      `require("node:child_process").spawn(process.execPath, [${JSON.stringify(join(dir, "probe.js"))}, ${JSON.stringify(probeOut)}], { stdio: "ignore" });
+setInterval(() => {}, 1000);
+`,
+    );
+    const shells = new ShellGroups();
+    const spawnClient = claudeClientSpawn({
+      lead: (pid) => leadShellGroup(shells, "task", pid),
+    });
+    const controller = new AbortController();
+    const child = spawnClient({
+      command: process.execPath,
+      args: [clientScript],
+      cwd: dir,
+      env: hostEnv(),
+      signal: controller.signal,
+    }) as ChildProcess;
+    children.push(child);
+    let probePid = 0;
+    try {
+      await expect.poll(() => existsSync(probeOut), { timeout: 15_000 }).toBe(true);
+      const probe = JSON.parse(readFileSync(probeOut, "utf8")) as {
+        pid: number;
+        visible: boolean;
+      };
+      probePid = probe.pid;
+      expect(probe.visible).toBe(false);
+      expect(child.pid).toBeGreaterThan(0);
+      expect(windowsJobs.members()?.get(child.pid ?? 0)).toContain(probePid);
+
+      // A missing executable must still report ENOENT with no pid.
+      const missing = spawnClient({
+        command: join(dir, "no-such-client.exe"),
+        args: [],
+        cwd: dir,
+        env: hostEnv(),
+        signal: new AbortController().signal,
+      }) as ChildProcess;
+      const missingErr = await new Promise<NodeJS.ErrnoException>((resolve) =>
+        missing.once("error", (err) => resolve(err as NodeJS.ErrnoException)),
+      );
+      expect(missing.pid).toBeUndefined();
+      expect(missingErr.code).toBe("ENOENT");
+
+      // Live exit state: normal exit updates exitCode (0), killed (false), signalCode (null).
+      const quick = spawnClient({
+        command: process.execPath,
+        args: ["-e", "process.exit(0)"],
+        cwd: dir,
+        env: hostEnv(),
+        signal: new AbortController().signal,
+      }) as ChildProcess;
+      await once(quick, "exit");
+      expect(quick.exitCode).toBe(0);
+      expect(quick.killed).toBe(false);
+      expect(quick.signalCode).toBeNull();
+
+      // Live exit state: kill() updates killed (true), exitCode (null), signalCode ("SIGTERM").
+      const killedExit = once(child, "exit");
+      child.kill();
+      await killedExit;
+      expect(child.killed).toBe(true);
+      expect(child.exitCode).toBeNull();
+      expect(child.signalCode).toBe("SIGTERM");
+
+      // A throwing onSpawn and a failed pipe connection must both emit error
+      // and exit so ClaudeClientExit.running() settles instead of waiting forever.
+      const throwExit = new ClaudeClientExit();
+      const throwProc = spawnWindowsHidden({
+        command: process.execPath,
+        args: ["-e", "setInterval(() => {}, 1000)"],
+        cwd: dir,
+        env: hostEnv(),
+        onSpawn: () => {
+          throw new Error("job step failed");
+        },
+      });
+      throwExit.watch(throwProc);
+      const throwErr = await new Promise<Error>((resolve) =>
+        throwProc.once("error", (err) => resolve(err as Error)),
+      );
+      await throwExit.running();
+      expect(throwErr.message).toContain("job step failed");
+
+      const pipeExit = new ClaudeClientExit();
+      const pipeProc = spawnWindowsHidden({
+        command: process.execPath,
+        args: ["-e", "setInterval(() => {}, 1000)"],
+        cwd: dir,
+        env: hostEnv(),
+        connectPipe: () => {
+          const broken = new PassThrough() as unknown as import("node:net").Socket;
+          process.nextTick(() => broken.emit("error", new Error("pipe connect refused")));
+          return broken;
+        },
+      });
+      pipeExit.watch(pipeProc);
+      const pipeErr = await new Promise<Error>((resolve) =>
+        pipeProc.once("error", (err) => resolve(err as Error)),
+      );
+      await pipeExit.running();
+      expect(pipeErr.message).toContain("pipe connect refused");
+    } finally {
+      child.kill();
+      if (probePid && alive(probePid)) process.kill(probePid);
     }
   });
 

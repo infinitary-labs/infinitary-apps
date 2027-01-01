@@ -56,7 +56,7 @@ export async function subscribeCostReports(start: {
   }
 }
 
-/** The options the client is started with, but for its settings file (`handedSettings`). */
+/** The options the client is started with, but for its settings file (`handedSettings`) and Windows `CLAUDE_ENV_FILE` script (`handedWindowsShellEnv`). */
 export function clientStartOptions(start: {
   spec: SessionSpec;
   env: NodeJS.ProcessEnv;

@@ -6,11 +6,11 @@ import type { TaskShell } from "../session/session";
 import type { ClaudeModePolicy } from "./claudePermissionMode";
 
 /**
- * A Claude crewmate's shell commands run through the app's crew shell
- * program (docs/axi-commands.md, "Never the crew's"; docs/claude-client.md,
- * "A crewmate's shell"). The client starts each command's shell in a
- * process group of its own, which the app would never learn; with
- * `CLAUDE_CODE_SHELL_PREFIX` naming the program, the client runs
+ * On macOS and Linux, a Claude crewmate's shell commands run through the
+ * app's crew shell program (docs/axi-commands.md, "Never the crew's";
+ * docs/claude-client.md, "A crewmate's shell"). The client starts each
+ * command's shell in a process group of its own, which the app would never
+ * learn; with `CLAUDE_CODE_SHELL_PREFIX` naming the program, the client runs
  * `'<program>' '<command>'` in that shell, and the program tells the task
  * channel its process number before it runs the command, so the command
  * door refuses what the command leaves running until its task closes.
@@ -20,12 +20,10 @@ import type { ClaudeModePolicy } from "./claudePermissionMode";
  * names a bash or zsh that runs, then the person's login shell when it is
  * one, then the system's zsh or bash, in the client's order, and where the
  * system's folders hold neither, NixOS's system profile or the search path's
- * (INF-10275). On Windows the client runs every command in Git Bash, so the variable is left alone and
- * the program runs the command in Git Bash's own bash. A prefix the person
- * set for their own client is theirs, and stays; a program path the client
- * would split at ` -` gets no prefix.
+ * (INF-10275). A prefix the person set for their own client is theirs, and
+ * stays; a program path the client would split at ` -` gets no prefix.
  *
- * Elsewhere the program also puts the client's search path back ahead of
+ * The program also puts the client's search path back ahead of
  * the command (`CREW_SHELL_PATH_ENV`): the command's shell runs the person's
  * start-up files first, which may set another, and the client's shell
  * snapshot that sets it again can lack that line, since the client stops
@@ -41,11 +39,15 @@ export function withCrewShell(
   shell: Pick<TaskShell, "path" | "enter"> | undefined,
   runs: (path: string) => boolean = isProgram,
 ): NodeJS.ProcessEnv {
-  if (!shell || (env.CLAUDE_CODE_SHELL_PREFIX && !shell.enter)) return env;
+  // On Windows the client refuses a long command while a prefix is set, so
+  // the app puts the client itself in the task's job instead
+  // (`TaskShell.lead`), unless the task runs in a container (`TaskShell.enter`).
+  if (!shell || (!shell.enter && (env.CLAUDE_CODE_SHELL_PREFIX || hostPlatform() === "win32"))) {
+    return env;
+  }
   const program = shell.path
     .map((dir) => join(dir, CREW_SHELL_PROGRAM))
     .find((path) => !path.includes(" -") && runs(path));
-  if (program && hostPlatform() === "win32") return { ...env, CLAUDE_CODE_SHELL_PREFIX: program };
   const clientShell = program ? crewClientShell(env, runs) : undefined;
   if (!program || !clientShell) {
     if (shell.enter) throw new Error(NO_WAY_IN);

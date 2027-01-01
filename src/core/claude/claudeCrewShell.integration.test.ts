@@ -4,10 +4,12 @@ import { accessSync, constants, writeFileSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { CREW_SHELL_PROGRAM } from "../axi/names";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import { windowsBash } from "../pi/windowsBash";
 import { carriedAccess } from "./claudeAccess";
 import { withCrewShell } from "./claudeCrewShell";
+import { handedWindowsShellEnv } from "./claudeSettingsFile";
 
 /**
  * INF-16408: after the app ended unexpectedly, and again after it restarted
@@ -170,6 +172,42 @@ describe("a Claude crewmate's command on a computer with a token command or a ga
       expect(stdout).not.toContain("made-up-fixed-key");
     });
   }
+
+  it.skipIf(process.platform !== "win32")(
+    "runs in Git Bash on Windows without a gateway's own key and still sources a person's CLAUDE_ENV_FILE",
+    async () => {
+      const dir = scratchDir("infinitary-crew-shell-win-env-");
+      const userEnv = join(dir, "user-env.sh");
+      writeFileSync(userEnv, "export USER_ENV_RAN=from-user-file\n", "utf8");
+      const { env } = carriedAccess({
+        env: {
+          ANTHROPIC_BASE_URL: "https://llm-gateway.example.com",
+          ANTHROPIC_AUTH_TOKEN: "made-up-fixed-key",
+          ANTHROPIC_API_KEY: "made-up-fixed-key",
+        },
+      });
+      const envFile = await handedWindowsShellEnv({
+        unsetGatewayKeys: true,
+        existingEnvFile: userEnv,
+      });
+      try {
+        const envPosix = envFile.file.replaceAll("\\", "/");
+        const { ended } = withOpenInput(() => ["-c", `. ${quoted(envPosix)}; env`], {
+          ...env,
+          KEPT: "kept",
+        });
+        const { code, stdout } = await ended;
+        expect(code).toBe(0);
+        expect(stdout).toContain("KEPT=kept");
+        expect(stdout).toContain("USER_ENV_RAN=from-user-file");
+        expect(stdout).not.toContain("made-up-fixed-key");
+        expect(stdout).not.toMatch(/^ANTHROPIC_AUTH_TOKEN=/m);
+        expect(stdout).not.toMatch(/^ANTHROPIC_API_KEY=/m);
+      } finally {
+        await envFile.remove();
+      }
+    },
+  );
 });
 
 /**
@@ -201,9 +239,20 @@ function withOpenInput(
 ) {
   const dir = scratchDir("infinitary-crew-shell-input-");
   // No task channel: the program would tell the app that runs these tests.
-  const outside = { INFINITARY_AXI_ADDRESS: "", INFINITARY_AXI_KEY: "" };
+  // Clear any ambient CLAUDE_CODE_SHELL_PREFIX so the Windows check reads only
+  // what withCrewShell sets.
+  const outside: NodeJS.ProcessEnv = {
+    INFINITARY_AXI_ADDRESS: "",
+    INFINITARY_AXI_KEY: "",
+    CLAUDE_CODE_SHELL_PREFIX: undefined,
+  };
   const env = withCrewShell(hostEnv({ HOME: dir, ...outside, ...extra }), { path: [BIN_DIR] });
-  const { CLAUDE_CODE_SHELL_PREFIX: prefix } = env;
+  // On Windows `withCrewShell` sets no prefix (Claude crewmates use `CLAUDE_ENV_FILE`
+  // via `handedWindowsShellEnv` for shell commands and run hooks/servers directly in Git Bash;
+  // only `.cmd` task command launchers call `infinitary-crew-shell --exec`).
+  if (process.platform === "win32") expect(env.CLAUDE_CODE_SHELL_PREFIX).toBeUndefined();
+  const prefix =
+    process.platform === "win32" ? join(BIN_DIR, CREW_SHELL_PROGRAM) : env.CLAUDE_CODE_SHELL_PREFIX;
   const shell = process.platform === "win32" ? windowsBash() : env.CLAUDE_CODE_SHELL;
   if (!shell || !prefix) throw new Error("the session gave its client no crew shell");
   const child = spawn(shell, arguments_(prefix), {
@@ -226,41 +275,60 @@ const asOneArgument = (line: string) => (prefix: string) => [
 ];
 
 /**
- * Starts Git Bash and the programs these cases run once, without the crew
- * shell. Their first start on a hosted Windows machine reads them from its
- * system disk in about 330 small reads, one after another: 1.2 to 2.4 s on
- * a quiet disk and up to 54 s beside other programs' writes, against 0.2 to
- * 1.2 s once they were read (INF-20949). Each case's limit then times the
- * crew shell, not the machine's disk.
+ * Starts Git Bash and the programs this file's Windows cases run once, without
+ * the crew shell. Their first start on a hosted Windows machine reads them
+ * from its system disk in about 330 small reads, one after another: 1.2 to
+ * 2.4 s on a quiet disk and up to 54 s beside other programs' writes, against
+ * 0.2 to 1.2 s once they were read (INF-20949). Each case's limit then times
+ * its command (and `infinitary-crew-shell --exec` in the launcher case), not
+ * the machine's disk.
  */
 async function startGitBashOnce(): Promise<void> {
   const bash = windowsBash();
   if (!bash) throw new Error("this Windows has no Git Bash");
-  const programs = "sh -c 'cat < /dev/null'; bash -c 'cat < /dev/null'";
+  const programs = "sh -c 'cat < /dev/null'; bash -c 'cat < /dev/null'; env > /dev/null";
   const env = hostEnv({ HOME: scratchDir("infinitary-crew-shell-first-start-") });
   const child = spawn(bash, ["-c", programs], { env, stdio: "ignore", windowsHide: true });
   const [code] = await once(child, "close");
   if (code !== 0) throw new Error(`Git Bash's first start ended with ${code}`);
 }
 
-describe("the input of what a Claude crewmate's client starts through the crew shell", () => {
-  if (process.platform === "win32") beforeAll(startGitBashOnce, 120_000);
+if (process.platform === "win32") beforeAll(startGitBashOnce, 120_000);
 
+describe("the input of what a Claude crewmate's client starts through the crew shell", () => {
   it("is empty for a shell command, whose heredoc still feeds its own program", async () => {
     const command = "cat > /dev/null; cat <<'EOF'\nfrom the heredoc\nEOF\necho after it";
-    const { ended } = withOpenInput(asOneArgument(`eval ${quoted(command)}`));
-    expect(await ended).toEqual({ code: 0, stdout: "from the heredoc\nafter it\n" });
+    const envFile =
+      process.platform === "win32"
+        ? await handedWindowsShellEnv({ unsetGatewayKeys: false })
+        : undefined;
+    try {
+      const envPosix = envFile?.file.replaceAll("\\", "/");
+      const { ended } =
+        envPosix !== undefined
+          ? withOpenInput(() => ["-c", `. ${quoted(envPosix)}; ${command}`])
+          : withOpenInput(asOneArgument(`eval ${quoted(command)}`));
+      expect(await ended).toEqual({ code: 0, stdout: "from the heredoc\nafter it\n" });
+    } finally {
+      await envFile?.remove();
+    }
   });
 
   it("reaches a command hook", async () => {
-    const { child, ended } = withOpenInput(asOneArgument("cat"), HOOK_OR_SERVER);
+    const { child, ended } =
+      process.platform === "win32"
+        ? withOpenInput(() => ["-c", "cat"], HOOK_OR_SERVER)
+        : withOpenInput(asOneArgument("cat"), HOOK_OR_SERVER);
     child.stdin.end('{"hook_event_name":"PreToolUse"}');
     expect(await ended).toEqual({ code: 0, stdout: '{"hook_event_name":"PreToolUse"}' });
   });
 
   it("reaches a stdio tool server, which answers while it stays open", async () => {
     const server = 'while read -r line; do echo "answered $line"; done';
-    const { child, ended } = withOpenInput(asOneArgument(server), HOOK_OR_SERVER);
+    const { child, ended } =
+      process.platform === "win32"
+        ? withOpenInput(() => ["-c", server], HOOK_OR_SERVER)
+        : withOpenInput(asOneArgument(server), HOOK_OR_SERVER);
     child.stdin.write("initialize\n");
     const [answer] = await once(child.stdout, "data");
     expect(String(answer)).toBe("answered initialize\n");

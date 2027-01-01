@@ -1,10 +1,10 @@
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { inCrewShell } from "./loopbackCaller";
 import { type ProcessReading, processesFromPs } from "./processResources";
-import { claimShellGroup, ShellGroups } from "./shellGroups";
-import { setGroupsFromJobs } from "./windowsProcesses";
+import { claimShellGroup, leadShellGroup, ShellGroups } from "./shellGroups";
+import { type CrewTask, setGroupsFromJobs } from "./windowsProcesses";
 
 // The captain's choice on the command door's review (INF-3901): a program in a
 // crewmate shell's process group is the crew's until its task closes, so a
@@ -228,11 +228,13 @@ describe("a Claude crewmate's shell that names itself", () => {
   });
 });
 
-// Windows has no process groups: a Claude crewmate's command runs through the
-// crew shell program, which Git Bash starts as a Windows program the app's
-// client started, and the app makes it lead a job (INF-4253). Rows are shaped
-// like the Windows live proof's table: the app 9412 started the client 11208,
-// which started the crew shell program 15884; births are Windows' own stamps.
+// Windows has no process groups: a `.cmd` task command launcher runs through
+// `infinitary-crew-shell --exec` in Git Bash as a Windows program the app's
+// client started, and the app makes it lead a job (INF-4253; Claude crewmate
+// clients themselves lead a job directly on spawn via `leadShellGroup`). Rows
+// are shaped like the Windows live proof's table: the app 9412 started the
+// client 11208, which started the crew shell program 15884; births are Windows'
+// own stamps.
 const WIN_APP = 9412;
 const WIN_SHELL = 15884;
 const WIN_SHELL_BIRTH = "win:134077411306182311";
@@ -378,5 +380,49 @@ describe("a Claude crewmate's shell on Windows", () => {
       }),
     ).toBe(false);
     expect(groups.of(WIN_SHELL)).toBeUndefined();
+  });
+
+  // Issue 2715: leadShellGroup marks a Claude client's shared job with client: true so
+  // crewRefusals omits the client's lifetime peak for direct command refusals.
+  it("leads a Claude client job with client: true and registers it in endWithApp", () => {
+    const led: Array<[number, string | undefined, CrewTask | undefined]> = [];
+    const endedWith: number[] = [];
+    const release = () => {};
+    const groups = new ShellGroups();
+    const stop = leadShellGroup(groups, "task-w", 11208, {
+      lead: (pid, started, task) => {
+        led.push([pid, started, task]);
+        return WIN_SHELL_BIRTH;
+      },
+      endWithApp: (pid) => {
+        endedWith.push(pid);
+        return release;
+      },
+    });
+    expect(led).toEqual([[11208, undefined, { owner: "task-w", client: true }]]);
+    expect(endedWith).toEqual([11208]);
+    expect(stop).toBe(release);
+    expect(groups.of(11208)).toEqual({
+      owner: "task-w",
+      shellEnded: false,
+      started: WIN_SHELL_BIRTH,
+    });
+  });
+
+  it("warns when endWithApp cannot keep an app-exit job for the client", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const groups = new ShellGroups();
+      const stop = leadShellGroup(groups, "task-w", 11208, {
+        lead: () => WIN_SHELL_BIRTH,
+        endWithApp: () => undefined,
+      });
+      expect(stop).toBeUndefined();
+      expect(warn).toHaveBeenCalledWith(
+        "[task-commands] kept no app-exit job for task-w's client 11208",
+      );
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

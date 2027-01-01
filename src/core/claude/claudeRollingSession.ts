@@ -3,6 +3,7 @@ import { type Query, query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
 import { FULL_ACCESS } from "@shared/approvalMode";
 import { isProviderRefusal } from "@shared/plainProblem";
 import type { Reasoning } from "@shared/reasoning";
+import { setVariable } from "../loopbackDirect";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { TICK_PERIOD_MS } from "../orchestrator/ticker";
 import { fseventsdGeneration } from "../placed/fseventsdReading";
@@ -62,7 +63,13 @@ import { ClaudeServedModel } from "./claudeServedModel";
 import { ClaudeSessionMode } from "./claudeSessionMode";
 import { CLAUDE_STEER_PRIORITY, claudeFreesTurn } from "./claudeSessionOptions";
 import { ClaudeSessionRecord, type Pushed, sha256 } from "./claudeSessionRecord";
-import { type HandedSettings, handedSettings } from "./claudeSettingsFile";
+import {
+  type HandedSettings,
+  type HandedWindowsShellEnv,
+  handedSettings,
+  handedWindowsShellEnv,
+  windowsEnvValue,
+} from "./claudeSettingsFile";
 import { folderToRestore, lastRecordedFolder, shellFolderRestore } from "./claudeShellFolder";
 import { acquireSessionLease } from "./claudeStoreLease";
 import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
@@ -109,7 +116,7 @@ type Connection = {
   closedAt?: number;
   /** Resolves once the stream is over, the client has exited and the lease is back. */
   done: Promise<void>;
-  /** Hands this client's lease on the account's store back, and removes its settings file. */
+  /** Hands this client's lease on the account's store back, and removes its settings and Windows CLAUDE_ENV_FILE scripts. */
   release: () => void;
   costReports?: ClaudeCostSubscription;
   /** Watches the clients this attachment spawned, and whether the system refused to start one. */
@@ -849,10 +856,12 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       this.record.refreshMirror(this.connection?.sessionId ?? this.id),
     );
     let flags: HandedSettings | undefined;
+    let shellEnvFile: HandedWindowsShellEnv | undefined;
     // Every exit before the connection holds the lease hands it back: a
     // resume reads its transcript copy here, and that read can fail.
     const release = () => {
       void flags?.remove();
+      void shellEnvFile?.remove();
       lease();
     };
     const input = new MessageQueue();
@@ -924,6 +933,23 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       });
       flags = await handedSettings(options.settings);
       options.settings = flags.settings;
+      if (
+        this.spec.builtins === "coding" &&
+        hostPlatform() === "win32" &&
+        !this.spec.shell?.enter
+      ) {
+        shellEnvFile = await handedWindowsShellEnv({
+          unsetGatewayKeys: Boolean(
+            windowsEnvValue(options.env, "ANTHROPIC_AUTH_TOKEN") ||
+              windowsEnvValue(options.env, "ANTHROPIC_API_KEY") ||
+              access?.organizationKeys?.length,
+          ),
+          existingEnvFile: windowsEnvValue(options.env, "CLAUDE_ENV_FILE"),
+        });
+        const nextEnv = { ...options.env };
+        setVariable(nextEnv, "CLAUDE_ENV_FILE", shellEnvFile.file, "win32");
+        options.env = nextEnv;
+      }
       this.stillServing(mine);
       this.clientStarts(env, access);
       query = (this.deps.query ?? sdkQuery)({ prompt: input, options });

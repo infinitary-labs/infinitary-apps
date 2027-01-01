@@ -168,7 +168,7 @@ and the refusal says to start it from the task's own shell.
 A run left behind with `&` or nohup is refused the same way once its shell has ended when the app never kept that shell:
 
 - an Antigravity crewmate's on a Mac or Linux, since its program starts its shells itself and names none to the app;
-- a Claude crewmate's whose shell did not tell the app its number,
+- on a Mac or Linux, a Claude crewmate's whose shell did not tell the app its number,
   because it could not in time or because the person's own Claude setup names a `CLAUDE_CODE_SHELL_PREFIX` ([AXI commands](axi-commands.md),
   "Never the crew's").
 
@@ -176,8 +176,7 @@ While such a shell lives, its run is still found through the crewmate's program 
 On Windows,
 where Git Bash leaves no parents to go up through,
 a run needs its shell's job,
-so a Claude crewmate's run from such a shell is refused while the shell lives too,
-and so is any run whose shell got a number whose earlier job still holds a program ("On Windows").
+so a run from a shell or a Claude crewmate's client that got a number whose earlier job still holds a program ("On Windows") is refused while that program lives too.
 There the check comes before the app makes the claiming program lead a job.
 The line saves on the hold that its group was shown to be its task's (`owned`), since after a restart nothing the app keeps leads to a group that lived through it.
 
@@ -1103,7 +1102,11 @@ The launcher runs under Git Bash, which numbers its programs itself, so it reads
 At the first claim the app makes the waiting wrapper lead a job of its own, named after the wrapper's number and birth stamp, and puts in it the programs the wrapper already started.
 No program in the job may leave it, because Git Bash's programs leave every job that allows it, so a program the payload starts stays in it after its parent ends.
 A program's group in the process table is the leader of the smallest job the app keeps that lists it, and 0 when none does.
-A run started from a crewmate's shell leads a job made inside the shell's job, so the larger jobs that list a program are kept beside its group, and the command door's caller check counts a program in a crewmate shell's job as the crew's through any job made inside it (`docs/axi-commands.md`, "Never the crew's").
+A Claude crewmate's client leads a job from its start (`docs/claude-client.md`, "A crewmate's shell"), so its commands and everything they leave running are in it.
+A run started from a crewmate's shell or client leads a job made inside that job,
+so the larger jobs that list a program are kept beside its group,
+and the command door's caller check counts a program in a crewmate shell's job as the crew's through any job made inside it (`docs/axi-commands.md`,
+"Never the crew's").
 A job is alive while it lists a living program; after a restart the app reopens a saved hold's job by its name, and one it cannot open has ended.
 Windows drops a job's name once no program holds a handle to the job, even while programs are still in it, so the app hands each program in a heavy run's job a handle to it that lets its holder only read the job, when the run joins the line, at each reading of the process table and when it reopens the job after a restart.
 The handle can be inherited, so a program a holder starts while the app is not running takes one along unless the program starting it passes on only the handles it names; a run whose every holder ended while the app was not running, leaving only programs started without one, reads as ended after the restart while those programs run.

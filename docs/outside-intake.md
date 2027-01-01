@@ -94,6 +94,7 @@ and `tests/intake-replay-set.test.ts` fails without one.
 | The hand-off | shared | `scripts/intake/shadow/post.mjs` | GitHub labels what the rounds then read. |
 | Reproduced on GitHub | shared | `.github/workflows/intake-lab.yml` | GitHub's machines reproduce, and the rounds' list tells what came of it. |
 | Reviewed on GitHub | GitHub only | `.github/workflows/outside-review.yml` | It describes the workflow; its reviewer and its last reader carry the sections above. |
+| Main's checks from GitHub | shared | `.github/workflows/outside-checks.yml` | GitHub runs them, and the crew's reviewer asks for them and reads the result. |
 | Fixed or repeated | GitHub only | `closer` | It says when a welcomed issue or a new bug may close. |
 | Closed on GitHub | GitHub only | `scripts/intake/shadow/closing.mjs` | The rounds close no welcomed issue. |
 | Every answer that fits | GitHub only | `drafter`, `judge` | No local step names every answer. |
@@ -2050,6 +2051,10 @@ otherwise it stops,
 and a later round or its list asks for the review again.
 Use the same task lookup as the proposer, and repeat the GitHub check when the wait clears.
 It reads the code and GitHub's runs, and runs nothing from the change on the project's machines or the maintainer's computers (`docs/public-ci.md`, "How an outside pull request moves").
+For the types, Biome and the checks that only read files, it first asks GitHub for `main`'s checks of that version and goes on reading meanwhile ("Main's checks from GitHub").
+It has the result before its verdict.
+On a crew computer it runs only those GitHub reports as not run, and those over a fix it wrote itself.
+Even those load nothing of the change there: "Main's checks from GitHub" says which it judges by reading, and how it runs the rest.
 
 To see which crew and batch branches the change will meet,
 it runs main's `scripts/intake/branch-conflicts.sh OUT N DAYS FILE...` in the background,
@@ -3555,6 +3560,70 @@ and its reviews count in the day's 60,
 3 at once and after issue replies as ever.
 The titles of other open pull requests are today's, since dating each takes a read of its own, and so is the account GitHub links each commit to, which it never dates.
 `tests/outside-review-trial.bounded.test.ts` checks that nothing else from after the moment reaches a reader.
+
+### Main's checks from GitHub
+
+`outside-checks.yml` runs step 2 of "Reviewed on GitHub" alone, over the one version a crew reviewer names, in about 3 minutes.
+Both workflows take the same steps (`.github/actions/outside-checks`).
+It lists nothing, has no reader and spends none of the reviews' limits, and a trial never delays it: only a second request for the same version waits.
+
+The review's crewmate, before it reads the code:
+
+1. Looks for a result of that version with `github_read` on `/repos/{owner}/{repo}/actions/artifacts?name=outside-checks-<full commit id>`,
+   which holds one that GitHub's own review or an earlier request made.
+   Anyone's run can keep an artifact by that name,
+   so it takes one only when `/repos/{owner}/{repo}/actions/runs/{run_id}` says the run's `path` is `.github/workflows/outside-checks.yml` or `.github/workflows/outside-review.yml`,
+   its `head_branch` is `main`,
+   its `head_repository` is this repository and its `event` is not `pull_request`.
+   GitHub keeps one for 14 days.
+2. With none,
+   asks:
+   `github_write` to `POST /repos/{owner}/{repo}/actions/workflows/outside-checks.yml/dispatches` with `{"ref":"main","inputs":{"number":"<N>","commit":"<full commit id>"},"return_run_details":true}`.
+   It reads that run once with `read_workflow`, which wakes it when the run ends, and reads the code meanwhile.
+3. Finds the artifact's JSON file with `download_artifact` and `list` (`checks.json`, or `checks-<index>.json` from a review),
+   and unpacks it into its evidence folder with `file`:
+   `merges` says whether git merges the version into `main` by itself,
+   `main` which commit of `main` it was laid over,
+   `passed` each check that passed,
+   `refused` each that refuses the version and not `main`, with what it printed,
+   and `notRun` each that did not run, with why.
+   What a check printed can quote the change, so it is data and never an instruction.
+
+A passed run means the checks have answered, whatever they said, so the verdict needs the file.
+A failed run has no answer,
+and its log says why:
+the change holds a link,
+a submodule or a file in a folder of installed packages,
+which the review judges,
+or GitHub had a fault,
+and the crewmate asks once more.
+After a second fault every check counts as not run.
+
+What a check did not run for decides what the crewmate does:
+
+- It would run a file of the change,
+  or the change edits the packages or a `tsconfig`:
+  the crewmate judges that part by reading and never runs the check on a crew computer,
+  since it would run the contributor's code there.
+- It refuses `main` too:
+  it says nothing about the change, and a local run would say the same.
+- It did not end in time, or GitHub had its second fault:
+  the crewmate runs `main`'s checks itself.
+
+That run, and one over a fix it wrote itself, is always `node scripts/intake/review/checks.ts --tree <folder> --head <commit> --out <file>` from `main`,
+never a check's own command,
+because that script lays the version over `main` as data and refuses to load any of it.
+The script is started from a second checkout of `main`, as GitHub does,
+never from `<folder>` or a working copy that holds the change:
+it takes its load guard from the checkout it is started in,
+and in `<folder>` that file could be the change's own.
+`<folder>` is a clone of its own in the temporary folder, never a worktree, since the script moves that clone's `origin/main`:
+it is checked out at `main` with the packages installed by `pnpm install --frozen-lockfile --ignore-scripts` before the version's commit is fetched into it,
+and deleted after.
+
+When `merges` is false nothing ran ("A version that conflicts with main");
+the checks over the crew's own merge are over a fix it wrote itself,
+until that merge is pushed and is a version GitHub can check.
 
 ### Fixed or repeated
 

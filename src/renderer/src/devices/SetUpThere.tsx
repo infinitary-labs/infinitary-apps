@@ -19,7 +19,7 @@ import {
   remoteLoginWords,
 } from "@shared/remoteLogin";
 import type { SetUpAsk, SetUpRun } from "@shared/setUpRun";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button, StatusDot } from "../design";
 import { showFirstMate } from "./FirstMateSwitcher";
@@ -273,8 +273,22 @@ function fields({ onCancel: _steps, ...props }: SetUpThereViewProps) {
 export function SetUpThereView(props: SetUpThereViewProps) {
   const { phase, settings } = props;
   const mustBeOn = sshMustBeOn();
+  const frame = useRef<HTMLDivElement>(null);
+  // A phase arrives minutes later by itself, while the person may type elsewhere: it takes
+  // the focus the last one's control left behind, never one that is somewhere else.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each phase draws its own controls.
+  useLayoutEffect(() => {
+    if (document.activeElement && document.activeElement !== document.body) return;
+    frame.current
+      ?.querySelector<HTMLElement>("[data-takes-focus], [data-join-password] input")
+      ?.focus();
+  }, [phase.at]);
   return (
-    <div className="fm-connect-aside-frame fm-join-aside fm-home" data-home-at={phase.at}>
+    <div
+      ref={frame}
+      className="fm-connect-aside-frame fm-join-aside fm-home"
+      data-home-at={phase.at}
+    >
       {phase.at === "address" && (
         <>
           <AddressForm
@@ -327,7 +341,7 @@ export function SetUpThereView(props: SetUpThereViewProps) {
             <Button variant="primary" size="sm" onClick={() => props.onKeyYes(phase.line)}>
               {m.devicesJoinKeyYes()}
             </Button>
-            <Button variant="ghost" size="sm" autoFocus onClick={props.onBack}>
+            <Button variant="ghost" size="sm" data-takes-focus="" onClick={props.onBack}>
               {m.devicesJoinCancel()}
             </Button>
           </div>
@@ -338,6 +352,7 @@ export function SetUpThereView(props: SetUpThereViewProps) {
           question={phase.question}
           onPassword={props.onPassword}
           onKeyCancel={props.onBack}
+          autoFocus={false}
         />
       )}
       {phase.at === "account" && (
@@ -345,7 +360,7 @@ export function SetUpThereView(props: SetUpThereViewProps) {
           <p className="fm-join-head">{m.devicesHomeRoot({ computer: phase.name })}</p>
           <p className="fm-join-sub">{m.devicesHomeAccountAsk()}</p>
           <div className="fm-join-buttons">
-            <Button variant="primary" size="sm" autoFocus onClick={props.onAccountYes}>
+            <Button variant="primary" size="sm" data-takes-focus="" onClick={props.onAccountYes}>
               {m.devicesHomeAccountMake()}
             </Button>
             <Button variant="ghost" size="sm" onClick={props.onBack}>
@@ -359,7 +374,7 @@ export function SetUpThereView(props: SetUpThereViewProps) {
           <p className="fm-join-head">{m.devicesHomeRuns({ computer: phase.name })}</p>
           <p className="fm-join-sub">{m.devicesHomeRunsAsk()}</p>
           <div className="fm-join-buttons">
-            <Button variant="primary" size="sm" autoFocus onClick={props.onConnect}>
+            <Button variant="primary" size="sm" data-takes-focus="" onClick={props.onConnect}>
               {m.devicesHomeRunsConnect()}
             </Button>
             <Button variant="ghost" size="sm" onClick={props.onBack}>
@@ -374,7 +389,13 @@ export function SetUpThereView(props: SetUpThereViewProps) {
           <p className="fm-join-head">{m.devicesHomeReady({ computer: phase.name })}</p>
           <p className="fm-join-sub">{m.devicesHomeReadySay()}</p>
           <div className="fm-join-buttons">
-            <Button variant="primary" size="sm" autoFocus data-home-show="" onClick={props.onShow}>
+            <Button
+              variant="primary"
+              size="sm"
+              data-takes-focus=""
+              data-home-show=""
+              onClick={props.onShow}
+            >
               {m.devicesHomeShow()}
             </Button>
             <Button
@@ -501,7 +522,7 @@ function Steps(
           <Button
             variant="ghost"
             size="sm"
-            autoFocus
+            data-takes-focus=""
             disabled={phase.cancelling}
             data-home-cancel=""
             onClick={props.onCancel}
@@ -522,7 +543,7 @@ function Steps(
             <Button
               variant="primary"
               size="sm"
-              autoFocus
+              data-takes-focus=""
               data-home-ask-again=""
               onClick={props.onAskAgain}
             >

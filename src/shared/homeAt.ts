@@ -12,15 +12,15 @@ import {
 } from "./remoteLogin";
 
 /**
- * Setting the first mate up on another computer over SSH, from the welcome
- * screen's Another computer (docs/first-launch.md, "Setting it up from
- * here"). Seven steps: read its SSH key, sign in, check its system, send
+ * Setting a first mate up on another computer over SSH, from the welcome
+ * screen's Another computer or any window's Set up a new first mate
+ * (docs/first-launch.md, "Setting it up from here"). Seven steps: read its SSH key, sign in, check its system, send
  * Infinitary, start the first mate there with the copy's own
  * `start-at-boot`, connect from here as Join by its address does, and
- * connect a subscription for it, which is the view's own first launch. The
- * first five are one request of the first mate here (`inf:devices:home-at`),
- * asked again with each answer as Join by its address asks; the window then
- * joins with `inf:devices:join-at` and `inf:devices:join-held`.
+ * connect a subscription for it, which is that first mate's own first
+ * launch. The shell's one run (`src/main/setUpRun.ts`) takes them: the first
+ * five are one request (`homeAt`), asked again with each answer as Join by
+ * its address asks; it then asks that computer for its link and joins.
  */
 
 /** What the person agreed to on the way. */
@@ -176,7 +176,7 @@ const SAYS_NOTHING_CHANGED: ReadonlySet<HomeAtRefusal> = new Set<HomeAtRefusal>(
  * Remote Login's own words for adding a computer, with this screen's ending
  * where they send the person to add it with a command, or this setup's own.
  * `address` is the address as typed; `changed`, that something there
- * changed on the way, which the window keeps for that address; `worksFor`,
+ * changed on the way, which the run keeps for that address; `worksFor`,
  * the kept first mate `already-joined` found the account runs work for.
  */
 export function homeAtRefusalLines(

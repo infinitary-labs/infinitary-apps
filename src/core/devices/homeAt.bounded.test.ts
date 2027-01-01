@@ -16,8 +16,8 @@ import { type HomeReach, homeAt } from "./homeAt";
  * yes to make one), what that account is as first looked at and again once
  * the copy is there (free, works for another first mate, its closed window
  * joined one), what Infinitary there answers, whether another first mate
- * holds the port, how the copy arrives (sent, or the Ubuntu package), and
- * what its start answers.
+ * holds the port, how the copy arrives (sent, or the Ubuntu package), what
+ * its start answers, and the step during which the person cancels, if any.
  */
 
 const ACCOUNTS = ["ordinary", "root", "root-agreed"] as const;
@@ -34,6 +34,7 @@ const LINKS = [
 const PORTS = ["free", "busy"] as const;
 const COPIES = ["sent", "package"] as const;
 const BOOTS = [0, 1, BOOT_CLOSED_EXIT] as const;
+const CANCELS = ["never", "first-look", "link", "port", "copy", "second-look"] as const;
 const HOME = "a-first-mate-elsewhere";
 
 type Case = {
@@ -44,6 +45,7 @@ type Case = {
   port: (typeof PORTS)[number];
   copy: (typeof COPIES)[number];
   boot: (typeof BOOTS)[number];
+  cancel: (typeof CANCELS)[number];
 };
 
 function cases(): Case[] {
@@ -54,13 +56,21 @@ function cases(): Case[] {
         for (const link of LINKS)
           for (const port of PORTS)
             for (const copy of COPIES)
-              for (const boot of BOOTS) all.push({ account, first, again, link, port, copy, boot });
+              for (const boot of BOOTS)
+                for (const cancel of CANCELS)
+                  all.push({ account, first, again, link, port, copy, boot, cancel });
   return all;
 }
 
 /** One setup at a stand-in computer: its answer, whether a first mate was started, and whether a copy is left. */
 async function setUp(at: Case): Promise<{ answer: HomeAtAnswer; started: boolean; copy: boolean }> {
   const there = { started: false, copy: false, looks: 0 };
+  const typed = at.account === "ordinary" ? "sam@vps" : "root@vps";
+  const cancels = new Set<string>();
+  /** The person's Cancel, heard while this step runs there. */
+  const during = (step: Case["cancel"]) => {
+    if (at.cancel === step) cancels.add(typed);
+  };
   const works = (now: Case["first"]): Partial<Look> =>
     now === "joined"
       ? { joined: true, home: HOME }
@@ -70,6 +80,7 @@ async function setUp(at: Case): Promise<{ answer: HomeAtAnswer; started: boolean
   const look = (address: string): Look => {
     const root = address.startsWith("root@");
     if (!root) there.looks++;
+    during(there.looks > 1 ? "second-look" : "first-look");
     return {
       os: "Linux",
       arch: "x86_64",
@@ -103,7 +114,7 @@ async function setUp(at: Case): Promise<{ answer: HomeAtAnswer; started: boolean
       fetches: () => false,
       for: async () => ({ form: "appimage", sha256: "0".repeat(64) }),
     },
-    cancels: new Set<string>(),
+    cancels,
     confirmHost: async () => ({ ok: true }),
     look: async (address: string) => look(address),
     withPassword: async (
@@ -119,13 +130,16 @@ async function setUp(at: Case): Promise<{ answer: HomeAtAnswer; started: boolean
       _look: Look,
       how: { beforeInstall: () => Promise<void> },
     ): Promise<string> => {
+      during("copy");
       await how.beforeInstall();
       return "ready";
     },
-    askLink: async () =>
-      at.link === "link"
+    askLink: async () => {
+      during("link");
+      return at.link === "link"
         ? { link: "infinitary://join?x", host: null }
-        : { none: at.link, ...(at.link === "works-for" ? { home: HOME } : {}) },
+        : { none: at.link, ...(at.link === "works-for" ? { home: HOME } : {}) };
+    },
     sshFor: (address: string) => ({ ssh: { program: "none", args: [] }, address }),
     run: async ({ command }: { command: string[] }) => {
       const said = command.join(" ");
@@ -138,22 +152,25 @@ async function setUp(at: Case): Promise<{ answer: HomeAtAnswer; started: boolean
         if (at.boot === 0) there.started = true;
         return ran(`infinitary:boot=${at.boot}\n`);
       }
-      if (said.includes("infinitary:port="))
+      if (said.includes("infinitary:port=")) {
+        during("port");
         return ran(at.port === "busy" ? "infinitary:port=busy\n" : "");
+      }
+      during("copy");
       there.copy = true;
       return ran("infinitary:kept=/home/sam/Applications/infinitary.AppImage\n");
     },
     stepper: () => ({ say: () => {}, refuse: () => {}, warn: () => {} }),
     once: (_key: string, run: () => Promise<unknown>) => run(),
   } as unknown as HomeReach;
-  const answer = await homeAt(reach, at.account === "ordinary" ? "sam@vps" : "root@vps", {
+  const answer = await homeAt(reach, typed, {
     finds: true,
     ...(at.account === "root-agreed" ? { account: true } : {}),
   });
   return { answer, started: there.started, copy: there.copy };
 }
 
-it("starts a first mate only on a free account of a computer that lets this one in, and leaves no copy after a stop", async () => {
+it("starts a first mate only on a free account of a computer that lets this one in, never after a cancel, and leaves no copy after a stop", async () => {
   const broken: string[] = [];
   let started = 0;
   for (const at of cases()) {
@@ -165,7 +182,8 @@ it("starts a first mate only on a free account of a computer that lets this one 
       at.again === "free" &&
       at.link === "not-open" &&
       at.port === "free" &&
-      at.boot === 0;
+      at.boot === 0 &&
+      at.cancel === "never";
     if (went.started !== allowed || "started" in went.answer !== allowed)
       broken.push(`${JSON.stringify(at)}: ${JSON.stringify(went.answer)}`);
     if (went.started) started++;

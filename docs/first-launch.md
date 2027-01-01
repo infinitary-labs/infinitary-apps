@@ -161,6 +161,7 @@ Cancel stops at the next step: before step 5 the copy sent is deleted and nothin
 Once an account was made or the package went in at that address, no later stop there says nothing changed until Continue asks a new address.
 Leaving the welcome screen's setup while a step runs cancels the same way.
 Every control is a button or field in tab order; the key line's question puts focus on Cancel, so Enter never says yes to a key unread, and each other question and stop puts it on its first button.
+One that arrives while focus is elsewhere in the window, as in another field of Settings, leaves it there.
 
 ### From a window that shows a first mate
 

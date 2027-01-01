@@ -221,6 +221,9 @@ test("from a window that controls another first mate, a new one is set up while 
       await page.keyboard.press("Enter");
       await shows(page, "MacBook Pro");
       await expect(shownCard(page, "Chart the harbour")).toBeVisible({ timeout: 30_000 });
+      const signedIn = await menuItem(app, page, /^Studio/);
+      await expect(signedIn).toContainText(m.devicesFirstMatesAnswers(), { timeout: 60_000 });
+      await expect(signedIn).not.toContainText(m.devicesFirstMatesNeedsSubscription());
     });
   } finally {
     for (const app of open) await app.close();

@@ -25,8 +25,8 @@ const STARTED = {
 };
 
 /** A window on its own first mate, whose own SSH sets one up and is given that one's link. */
-async function ownWindow(untouched: boolean) {
-  const studio = await otherMac();
+async function ownWindow(untouched: boolean, there?: Awaited<ReturnType<typeof otherMac>>) {
+  const studio = there ?? (await otherMac());
   const link = await studio.link("mac");
   const air = shell();
   air.own.dispatch.mockImplementation(async (channel) =>
@@ -60,6 +60,32 @@ describe("a first mate set up on another computer from this window", () => {
     expect(air.shell.firstMatesView()).toMatchObject({ shown: OWN_FIRST_MATE });
     expect(air.shell.firstMatesView().rows).toHaveLength(2);
     expect(air.shell.thisMac().role).toBe("home");
+  });
+
+  it("reads again whether it waits for a subscription once it was shown and left", async () => {
+    const studio = await otherMac();
+    studio.stage.firstRun = { gateOpen: true, firstTurnAt: null, untouched: true };
+    const air = await ownWindow(false, studio);
+    await expect.poll(() => air.shell.setUps.current()?.at).toBe("ready");
+    const row = () => air.shell.firstMatesView().rows.find(({ own }) => !own);
+    await expect.poll(() => row()?.needsSubscription).toBe(true);
+    await air.shell.show(row()?.id ?? "");
+    await air.until(() => air.shell.firstMatesView().shown === row()?.id);
+    await air.shell.show(OWN_FIRST_MATE);
+    await air.until(() => air.shell.firstMatesView().shown === OWN_FIRST_MATE);
+    // Shown and not signed in, it still waits.
+    await air.shell.readFirstMates();
+    await expect.poll(() => row()?.needsSubscription).toBe(true);
+    await air.shell.show(row()?.id ?? "");
+    await air.until(() => air.shell.firstMatesView().shown === row()?.id);
+    studio.stage.firstRun = { gateOpen: false, firstTurnAt: 1, untouched: false };
+    await air.shell.show(OWN_FIRST_MATE);
+    await air.until(() => air.shell.firstMatesView().shown === OWN_FIRST_MATE);
+    expect(row()?.needsSubscription).toBeUndefined();
+    await air.shell.readFirstMates();
+    await new Promise((done) => setTimeout(done, 50));
+    expect(row()).toMatchObject({ reach: "answers" });
+    expect(row()?.needsSubscription).toBeUndefined();
   });
 
   it("asks the command's first mate for it beside a command, which keeps running", async () => {

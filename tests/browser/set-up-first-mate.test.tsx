@@ -1,4 +1,3 @@
-import type { FirstMatesView } from "@shared/firstMates";
 import type { HomeAtAnswer } from "@shared/homeAt";
 import * as m from "@shared/i18n/messages.generated";
 import type { JoinAtAnswer } from "@shared/joinByAddress";
@@ -7,7 +6,7 @@ import { userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { ADDRESSES, button, gone, openDevices, shown, unansweredOf } from "./devicesTab";
 import { freshHome, subscribed } from "./freshHome";
-import { setUpRunStandIn } from "./setUpRunStandIn";
+import { ONE_FIRST_MATE, setUpItem, setUpRunStandIn } from "./setUpRunStandIn";
 import { openSize, openWindow } from "./window";
 
 /**
@@ -20,29 +19,6 @@ import { openSize, openWindow } from "./window";
  */
 
 const LINE = "ED25519 SHA256:Zm9yIGEgdGVzdCBvbmx5LCBub3QgYSByZWFsIGtleQ";
-
-const FIRST_MATES: FirstMatesView = {
-  shown: "own",
-  rows: [
-    {
-      id: "own",
-      name: "Mac mini",
-      own: true,
-      reach: "shown",
-      runsWork: false,
-      listedAsWork: false,
-    },
-  ],
-  joinsByAddress: true,
-  setsUp: true,
-  keeps: true,
-};
-
-/** Opens the menu at the top; its line for a setup, with what it says of one under way. */
-async function setUpItem(): Promise<HTMLElement> {
-  await userEvent.click(await shown("[data-first-mate-switcher]"));
-  return shown('[role="menu"] [data-menu-item="first-mate-set-up"]');
-}
 
 async function closeSettings(): Promise<void> {
   await userEvent.keyboard("{Escape}");
@@ -63,7 +39,7 @@ test("a new first mate is set up from the menu while this one stays shown until 
   const bridge = fakeBridge({
     ...subscribed(freshHome()),
     ...setUp.answers,
-    "inf:devices:first-mates": FIRST_MATES,
+    "inf:devices:first-mates": ONE_FIRST_MATE,
     "inf:devices:show-first-mate": { shown: true },
     "inf:devices:list": [],
     "inf:devices:addresses": ADDRESSES,

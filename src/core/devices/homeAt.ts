@@ -48,7 +48,7 @@ import { UBUNTU_PACKAGE_BIN, ubuntuPackageRelease } from "./ubuntuPackage";
  * `work join`, the copy kept in that account's Applications folder runs its
  * own `start-at-boot`, which starts a first mate there with the record that
  * account already has, or a fresh one. Nothing there joins this computer's
- * first mate; the window joins the one there after (`inf:devices:join-at`).
+ * first mate; the shell's run joins the one there after (`src/main/setUpRun.ts`).
  *
  * A root sign-in on Linux makes an ordinary account named `infinitary` once
  * the person agreed, carrying the keys root's SSH lets in, and goes on as
@@ -347,6 +347,10 @@ export async function homeAt(
       if (stopped) {
         await unsend();
         return stopped;
+      }
+      if (cancelled()) {
+        await unsend();
+        return stop("cancelled");
       }
     }
     // 5. Its own start-at-boot starts a first mate there, with that account's record or a fresh one.

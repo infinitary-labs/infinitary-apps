@@ -46,10 +46,10 @@ Then a small primary "Ask again", a small secondary "Set it up with commands" an
 Cancel's stop says "Stopped.
 Nothing was started on studio." or, once connecting, "Stopped.
 Your first mate keeps running on studio."
-Three stops come before anything is sent, each with what to do in a `--fg-2` line:
-- the account works for a first mate: "The account at kun@studio runs work for your first mate on Mac mini, so no first mate can live in it.", or "for a first mate on another computer" where this computer does not keep it, then "Set it up under another account there, or on another computer.
-  Nothing changed there."
-- port 47623 answers there: "Something on studio already answers on port 47623, which a first mate there needs: most likely a first mate under another account.", then "Connect to that one instead, or stop it there and ask again.
-  Nothing changed there."
+Three stops come before anything is sent, each with what to do in a `--fg-2` line; where only the copy sent can read the organization's rule, the last one comes at step 5 instead, with nothing started and the copy deleted:
+- the account works for a first mate: "The account at kun@studio runs work for your first mate on Mac mini, so no first mate can live in it.", or "for a first mate on another computer" where this computer does not keep it, then "Set it up under another account there, or on another computer."
+- port 47623 answers there: "Something on studio already answers on port 47623, which a first mate there needs: most likely a first mate under another account.", then "Connect to that one instead, or stop it there and ask again."
 - that computer's organization lets no other computer control a first mate there: what the organization allows, as Join by its address says it.
-  Every control is reached with Tab and draws the focus ring; no spinner.
+
+A phase that arrives by itself takes focus only where focus was in the setup or nowhere; a field the person types in elsewhere keeps it.
+Every control is reached with Tab and draws the focus ring; no spinner.

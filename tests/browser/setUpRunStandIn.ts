@@ -1,8 +1,11 @@
+import type { FirstMatesView } from "@shared/firstMates";
 import type { HomeAtAnswer, HomeAtOptions } from "@shared/homeAt";
 import type { JoinAtAnswer } from "@shared/joinByAddress";
 import type { SetUpRun } from "@shared/setUpRun";
+import { userEvent } from "vitest/browser";
 import { type SetUpEngine, SetUpRuns } from "../../src/main/setUpRun";
 import type { Answers, FakeBridge } from "./bridge";
+import { shown } from "./devicesTab";
 
 /**
  * The setup of a first mate on another computer as the shell runs it
@@ -63,4 +66,28 @@ export function setUpRunStandIn(engine: {
       bridge = drawn;
     },
   };
+}
+
+/** A window on this computer's own first mate, the only one kept, which sets others up. */
+export const ONE_FIRST_MATE: FirstMatesView = {
+  shown: "own",
+  rows: [
+    {
+      id: "own",
+      name: "Mac mini",
+      own: true,
+      reach: "shown",
+      runsWork: false,
+      listedAsWork: false,
+    },
+  ],
+  joinsByAddress: true,
+  setsUp: true,
+  keeps: true,
+};
+
+/** Opens the menu at the top; its line for a setup, with what it says of one under way. */
+export async function setUpItem(): Promise<HTMLElement> {
+  await userEvent.click(await shown("[data-first-mate-switcher]"));
+  return shown('[role="menu"] [data-menu-item="first-mate-set-up"]');
 }

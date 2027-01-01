@@ -1062,8 +1062,10 @@ export function PasswordStep(props: {
   question: RemoteLoginPasswordQuestion;
   onPassword: (password: string) => void;
   onKeyCancel: () => void;
+  /** False where the caller decides whether its field takes focus. */
+  autoFocus?: boolean;
 }) {
-  const { question } = props;
+  const { question, autoFocus = true } = props;
   const [typed, setTyped] = useState("");
   // The welcome's setup asks it for sudo to install there too, as Settings' add does.
   const [found, say] =
@@ -1092,7 +1094,7 @@ export function PasswordStep(props: {
             placeholder={field}
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
-            autoFocus
+            autoFocus={autoFocus}
             spellCheck={false}
             autoComplete="off"
           />

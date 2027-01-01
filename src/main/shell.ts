@@ -145,7 +145,7 @@ export class Shell {
   private readonly settingUp: ShellSetUp;
   /** The one such setup under way, which the windows read and press. */
   readonly setUps: SetUpRuns;
-  /** Whether each kept first mate never shown here waits for a subscription, as its own link last said. */
+  /** Whether each kept first mate waits for a subscription, as its own link last said while not shown. */
   private readonly unsubscribed = new Map<string, boolean>();
   /** This computer's own first mate's start, stop and move. */
   private readonly home: ShellHome;
@@ -779,6 +779,8 @@ export class Shell {
         open.front(this.inFront);
         // Shown, its reach is no row's mark; the next time it is in the background, any is news.
         this.reachTold.delete(id);
+        // Its subscription may be connected while it is shown.
+        this.unsubscribed.delete(id);
       }
       return open;
     }
@@ -912,19 +914,18 @@ export class Shell {
   /** The list as `firstMatesView` says it, with whether a join keeps the others read again now. */
   async readFirstMates(): Promise<FirstMatesView> {
     this.keepsNow = await this.joins.keepsOthers();
-    for (const { id, shownAt } of this.firstMates.read().entries)
-      if (shownAt === 0) this.readSubscribed(id);
+    for (const id of this.links.keys()) this.readSubscribed(id);
     return this.firstMatesView();
   }
 
   /**
-   * Whether a kept first mate this window never showed waits for a
+   * Whether a kept first mate this window does not show waits for a
    * subscription (`FirstMateRow.needsSubscription`), as its welcome would
    * say, asked over its own link once it answers.
    */
   private readSubscribed(id: string): void {
     const link = this.links.get(id);
-    if (!link || this.reachOf(id) !== "answers") return;
+    if (!link || this.shownView()?.id === id || this.reachOf(id) !== "answers") return;
     void link
       .dispatch("inf:app:first-run", [])
       .then(({ gateOpen }) => {
@@ -1356,8 +1357,7 @@ export class Shell {
     ]);
     if (this.reachTold.get(id) === reach) return;
     this.reachTold.set(id, reach);
-    if (this.firstMates.read().entries.some((entry) => entry.id === id && entry.shownAt === 0))
-      this.readSubscribed(id);
+    this.readSubscribed(id);
     this.tellFirstMates();
   }
 

@@ -76,9 +76,9 @@ export const firstMateRowSchema: z.ZodType<FirstMateRow> = z.strictObject({
    */
   takeOver: takeOverOfferSchema.optional(),
   /**
-   * A first mate set up from here and not shown yet, which no subscription
-   * answers for: its own welcome, where one is connected, waits for the
-   * window to show it (docs/first-launch.md, "Setting it up from here").
+   * A first mate the window does not show, which no subscription answers
+   * for: its own welcome, where one is connected, waits for the window to
+   * show it (docs/first-launch.md, "Setting it up from here").
    */
   needsSubscription: z.literal(true).optional(),
 });

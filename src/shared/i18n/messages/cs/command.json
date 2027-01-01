@@ -109,6 +109,8 @@
   "commandCardsThreadNewWords": "skočit, dolů, nejnovější, konec, nepřečtené, odpovědi",
   "commandCardsThreadWords": "sbalit, rozbalit, chat, odpovědi, zprávy",
   "commandCardsUnansweredQuestion": "Přejít na další nezodpovězenou otázku",
+  "commandCardsUndo": "Vrátit zpět poslední volbu na kartě",
+  "commandCardsUndoWords": "vrátit, zpět, omyl, volba, karta",
   "commandCardsView": "Přepnout mezi stohem karet a seznamem karet",
   "commandCardsViewWords": "seznam, doručená pošta, stoh, zobrazení, řádky",
   "commandCommandsSearch": "Hledat příkazy",

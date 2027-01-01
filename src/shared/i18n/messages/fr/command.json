@@ -109,6 +109,8 @@
   "commandCardsThreadNewWords": "sauter, bas, dernier, fin, non lus, réponses",
   "commandCardsThreadWords": "replier, déplier, discussion, réponses, messages",
   "commandCardsUnansweredQuestion": "Aller à la prochaine question sans réponse",
+  "commandCardsUndo": "Annuler votre dernier choix sur une carte",
+  "commandCardsUndoWords": "annuler, défaire, erreur, choix, carte",
   "commandCardsView": "Basculer entre la pile de cartes et la liste de cartes",
   "commandCardsViewWords": "liste, boîte de réception, pile, vue, lignes",
   "commandCommandsSearch": "Rechercher des commandes",

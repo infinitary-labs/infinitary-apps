@@ -638,6 +638,7 @@ export class Shell {
     if (!leaving || !this.firstMates.kept().some((entry) => entry.id === leaving)) return false;
     const link = shown?.id === leaving ? shown.view : this.links.get(leaving);
     const said = link?.thisMac() ?? null;
+    if (shown?.id === leaving) await this.options.windowsLeave?.();
     await link?.leave();
     await this.forget(leaving, "left", said);
     return true;
@@ -716,6 +717,7 @@ export class Shell {
     const mode = this.mode;
     if (mode?.kind === "home" || mode?.kind === "beside")
       return this.switchTo(async () => {
+        await this.options.windowsLeave?.();
         // Answer the window first; the switch starts it over.
         await new Promise<void>((resolve) => setImmediate(resolve));
         if (id !== OWN && this.remoteOff()) return;
@@ -727,6 +729,7 @@ export class Shell {
       });
     if (mode?.kind === "view")
       return this.switchTo(async () => {
+        await this.options.windowsLeave?.();
         await new Promise<void>((resolve) => setImmediate(resolve));
         const before = mode.view;
         await this.becomeView(id);
@@ -1013,6 +1016,10 @@ export class Shell {
     if (!holds) this.shownView()?.view.noticed();
   }
 
+  windowHoldsWords(windowId: number): boolean {
+    return this.unsent.holds(windowId);
+  }
+
   /** The Mac woke. */
   resumed(): void {
     const core = this.core();
@@ -1077,6 +1084,7 @@ export class Shell {
     // A start still going on finishes first, so its first mate is stopped too.
     await this.home.homing;
     await this.switching;
+    if (this.mode) await this.options.windowsLeave?.();
     const mode = this.mode;
     this.mode = null;
     this.attendance?.stop();
@@ -1449,6 +1457,7 @@ export class Shell {
    */
   private switchToView(owned?: OwnedRun | null): Promise<void> {
     return this.switchTo(async () => {
+      await this.options.windowsLeave?.();
       // Answer the window first; the switch starts it over.
       await new Promise<void>((resolve) => setImmediate(resolve));
       if (this.remoteOff()) return;

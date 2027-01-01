@@ -84,6 +84,7 @@ export const DESKTOP_SUITES = [
   "card-stack-task-priority.spec.ts",
   "card-thread-place.spec.ts",
   "card-too-large.spec.ts",
+  "card-undo.spec.ts",
   "card-unread-dismissal.spec.ts",
   "careful-check-back.spec.ts",
   "carried-picks.spec.ts",

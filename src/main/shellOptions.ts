@@ -155,6 +155,13 @@ export type ShellOptions = {
    * tells the computer it controls (docs/devices.md, "Each copy's version").
    */
   appVersion?: string;
+  /**
+   * Has each window send a choice on a card that still waits for Undo
+   * (primitives/predicted-changes.md, "The wait before a send"), and answers
+   * once it is sent: before the window shows another first mate, and before
+   * this one stops, since neither takes the choice afterwards.
+   */
+  windowsLeave?: () => Promise<void>;
   /** What every window shows changed whole: each starts over. */
   restartWindows: () => void;
   /**

@@ -109,6 +109,8 @@
   "commandCardsThreadNewWords": "перейти, вниз, последние, конец, непрочитанные, ответы",
   "commandCardsThreadWords": "свернуть, развернуть, чат, ответы, сообщения",
   "commandCardsUnansweredQuestion": "Перейти к следующему вопросу без ответа",
+  "commandCardsUndo": "Отменить последний выбор на карточке",
+  "commandCardsUndoWords": "отменить, вернуть, ошибка, выбор, карточка",
   "commandCardsView": "Переключиться между стопкой и списком карточек",
   "commandCardsViewWords": "список, входящие, стопка, вид, строки",
   "commandCommandsSearch": "Найти команду",

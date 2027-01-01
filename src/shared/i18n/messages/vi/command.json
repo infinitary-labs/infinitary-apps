@@ -109,6 +109,8 @@
   "commandCardsThreadNewWords": "nhảy tới, xuống, mới nhất, dưới cùng, chưa đọc, phản hồi",
   "commandCardsThreadWords": "thu gọn, mở rộng, trò chuyện, phản hồi, tin nhắn",
   "commandCardsUnansweredQuestion": "Đi tới câu hỏi chưa trả lời tiếp theo",
+  "commandCardsUndo": "Hoàn tác lựa chọn gần nhất của bạn trên thẻ",
+  "commandCardsUndoWords": "hoàn tác, rút lại, nhầm, lựa chọn, thẻ",
   "commandCardsView": "Chuyển đổi giữa chồng thẻ và danh sách thẻ",
   "commandCardsViewWords": "danh sách, hộp thư, chồng thẻ, chế độ xem, hàng",
   "commandCommandsSearch": "Tìm kiếm lệnh",

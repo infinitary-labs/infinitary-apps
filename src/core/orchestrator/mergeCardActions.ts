@@ -26,6 +26,7 @@ import { opensPullRequest, type RepoView, reviewGateOn } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import { MERGE_WORDS, mergeWordsFor, REVIEW_CAREFULLY_WORDS } from "@shared/vocabulary";
 import { currentChange } from "../storage/changeProjection";
+import { wordsCardFact } from "../storage/choiceLine";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
@@ -674,6 +675,7 @@ export class MergeCardActions {
       holds: ["checks"],
       until: "version",
       ...target,
+      card: card.id,
       at: this.core.now(),
     };
     this.core.options.tasks.delivery.recordPermissionRecords(
@@ -684,7 +686,7 @@ export class MergeCardActions {
         actor: "captain",
         feed: true,
         text: overrideWords(override),
-        data: { news: true, said: overrideRestSaid(override) },
+        data: { news: true, said: overrideRestSaid(override), ...wordsCardFact(card.id) },
       },
     );
     this.core.overrides.overrideNoticed(taskId, override);

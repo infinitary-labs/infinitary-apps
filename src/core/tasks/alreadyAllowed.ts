@@ -5,6 +5,7 @@ import type { ValidationAllowance } from "@shared/liveValidation";
 import type { IntegrationAllowance } from "@shared/writeAsk";
 import type { StandingDirections } from "../knowledge/directions";
 import type { TaskRecord } from "../storage/taskRecords";
+import { overrideCard } from "./readerChoiceLines";
 import { TaskService } from "./taskService";
 
 type AllowedReaderTasks = Pick<TaskService, "get" | "byKey"> & {
@@ -142,7 +143,7 @@ export function inheritedOverride(
  * confirmed it was made.
  */
 export function keptYeses(
-  tasks: AllowedReaderTasks,
+  tasks: AllowedReaderTasks & { graph: Pick<TaskService["graph"], "ancestors"> },
   record: TaskRecord,
   head = record.delivery?.headSha,
   directions?: Pick<StandingDirections, "standing">,
@@ -155,6 +156,7 @@ export function keptYeses(
   const restsOn = cited
     ? crewDirections.find((row) => row.id === cited.id && row.revision === cited.revision)
     : undefined;
+  const wordsCard = override && overrideCard(override, record.id, tasks);
   return [
     ...crewDirections.filter(standsAsYes).map((row) => ({
       card: `d:${row.id}`,
@@ -171,6 +173,7 @@ export function keptYeses(
             words: override.words,
             at: override.at,
             ...(cited ? { heardAt: restsOn?.confirmed?.at ?? override.at } : {}),
+            ...(wordsCard === undefined ? {} : { wordsCard }),
           },
         ]
       : []),

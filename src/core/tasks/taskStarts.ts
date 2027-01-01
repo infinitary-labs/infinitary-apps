@@ -32,6 +32,7 @@ import {
 } from "@shared/taskQueue";
 import { CAPTAIN_PART_REF, type CaptainPart, type CrewStop, crewStopSchema } from "@shared/tasks";
 import { NO_COMPUTER_YET } from "@shared/workStay";
+import { wordsCardFact } from "../storage/choiceLine";
 import { START_GO_REF, type TaskEventActor } from "../storage/taskEventStore";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import {
@@ -415,6 +416,7 @@ export class TaskStarts {
           backlog: "left",
           waited: at - record.backlogSince,
           ...(basis ? { basis } : {}),
+          ...(basis && "words" in basis ? wordsCardFact(basis.card) : {}),
           ...(input.via ? { via: input.via } : {}),
           ...(input.panel ? { panel: input.panel } : {}),
           news: true,

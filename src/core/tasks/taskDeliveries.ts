@@ -13,6 +13,7 @@ import { englishOf, type Said, type SaidPart, said, saidLine, saidPart } from "@
 import {
   type KeptValidationInput,
   type LiveValidation,
+  validationConsentCard,
   validationConsentWords,
   yesesAfterChecks,
 } from "@shared/liveValidation";
@@ -44,6 +45,7 @@ import {
   withWriteAskOutcome,
 } from "@shared/writeAsk";
 import { zodRefusal } from "@shared/zodRefusal";
+import { CardStore } from "../storage/cardStore";
 import {
   branchStories,
   currentChange,
@@ -53,6 +55,7 @@ import {
   storyLedgers,
   storyNeverSent,
 } from "../storage/changeProjection";
+import { wordsCardFact } from "../storage/choiceLine";
 import type { RowScrub } from "../storage/outsideDataScrub";
 import {
   HISTORY_FIELDS,
@@ -72,6 +75,7 @@ import { decideValidation, recordValidation } from "./liveValidation";
 import { captainMergeCard, clickedShownRevision } from "./mergeClick";
 import { moveOwnBranch, type OwnBranchMove } from "./ownBranchMove";
 import { ownRunsWith } from "./ownRuns";
+import { quotedCard } from "./readerChoiceLines";
 import { isWorkWait } from "./sideEffectMoment";
 import { keptStepTag, stepWaits, stepWayBack } from "./stepWaits";
 import { deliveryRetiredAtOrigin } from "./taskDeliveryRetire";
@@ -200,6 +204,11 @@ export class TaskDeliveries {
         ...new Set(permissions.flatMap((permission) => (permission.yes ? [permission.yes] : []))),
       ];
       const words = [...new Set(permissions.map(validationConsentWords).filter(Boolean))];
+      const wordsCard = quotedCard(
+        permissions.map(validationConsentCard),
+        this.tasks,
+        new CardStore(this.writer.db),
+      );
       const kind = VALIDATION_KIND[input.kind];
       const line = saidLine(
         words.length
@@ -215,6 +224,7 @@ export class TaskDeliveries {
           feed: false,
           data: {
             said: line.said,
+            ...(words.length ? wordsCardFact(wordsCard) : {}),
             validation: {
               kind: input.kind,
               scenarioRevision: liveValidation.scenarioRevision,
@@ -817,7 +827,7 @@ export class TaskDeliveries {
           actor: "captain",
           feed: true,
           text: line.text,
-          data: { news: true, said: line.said },
+          data: { news: true, said: line.said, ...wordsCardFact(entry.card) },
         },
       );
     })();
@@ -841,7 +851,12 @@ export class TaskDeliveries {
           actor: "firstmate",
           feed: true,
           text: line.text,
-          data: { news: true, allowanceWithdrawn: taken, said: line.said },
+          data: {
+            news: true,
+            allowanceWithdrawn: taken,
+            said: line.said,
+            ...wordsCardFact(taken.card),
+          },
         },
       );
     })();

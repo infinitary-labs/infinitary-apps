@@ -6,8 +6,7 @@ such as "skip this one",
 are no answer to it,
 even when a button's words sound close (`PRESS_INSTRUCTIONS`,
 `src/core/prompts/liveVoiceCall.ts`).
-The voice presses and picks nothing for them.
-It puts the card aside or shows the next one, never both, since putting a card aside already brings up the next.
+The voice presses no button of the card for them: it puts the card aside, which already brings up the next, and makes no second move.
 Choices the person only reads aloud press and pick nothing either: the voice asks which they want.
 
 The result of putting a card aside names the card that went as well as the one in front now, so the voice says the right one.

@@ -1149,6 +1149,8 @@ describe("the window beside a command's first mate", () => {
     await at.start();
     expect(at.shell.followsAdded()).toMatchObject({ joins: true });
     expect(at.shell.firstMatesView().joinsByAddress).toBe(true);
+    // A join replaces the command's first mate, so the window's top left stays empty.
+    await expect(at.shell.readFirstMates()).resolves.toMatchObject({ keeps: false });
   });
 
   // The review of INF-5409: joining reads the owned run once, so a command that ends between the

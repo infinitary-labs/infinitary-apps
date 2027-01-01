@@ -26,8 +26,10 @@ The shown row's dot is the only one that glows, and its name stays `--fg-1`.
 Every other row's name is `--fg-3` and its dot `idle`, except a first mate not answering from here, whose dot stays `warn`; its line under the name still says how it answers.
 The shown row keeps its look while its Leave question is open.
 Every row the window does not show has a small secondary "Switch" (named "Switch to MacBook Pro"); the shown row, when it is another computer's, has a small secondary "Leave", which asks in place as the Controlling row's Leave does.
-Under the box, "Add another first mate" as a micro label beside "+ Paste its link" and "+ Join by its address" (`JoinAnotherMac.prompt.md`), with no "+ Set up from your first mate's computer", which stays at a first launch with no work and no first mate.
-The label and chips sit in one row aligned to the box's left edge, with no hairline above them: the box's edge already separates them, and the first launch's centered group under a hairline belongs to the stage.
+Under the box, `--space-5` below it, the micro label `Add another first mate`, then one row: "Connect to an existing first mate" beside "+ Join by its address" and "+ Paste its link" (`JoinAnotherMac.prompt.md`), with no "+ Set up from your first mate's computer", which stays at a first launch with no work and no first mate.
+The row and the form it opens align to the box's left edge, with no hairline above them: the heading already separates them, and the first launch's centered group under a hairline belongs to the stage.
+A landing marks this section with the accent bar alone, `--space-2` out from its words, with no tint (`SettingsTabs.prompt.md`, "A landed row").
+Where this computer's organization lets no other first mate be shown, the label stays over `--text-sm --fg-2` lines in place of the row: what the organization allows, as Devices says it, then "This computer cannot show another first mate."
 Its question ends "Your other first mates stay.
 Switch between them at the top of the window." and never says it runs work.
 On a computer that keeps only one other computer's first mate, the `Controlling` section stays as it is (`RemoteControl.prompt.md`) and this section holds only Add another first mate, under it.

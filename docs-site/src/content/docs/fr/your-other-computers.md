@@ -160,8 +160,9 @@ Vos autres seconds restent, et un second gardé sur l’ordinateur que vous util
 Au premier lancement, quand rien n'a encore été configuré, rejoindre remplace plutôt le second de l’ordinateur que vous utilisez, et la question avant de rejoindre dit ce qui se passe.
 Un ordinateur qui a son propre second, ou qui exécute le travail d'un second, ne fait que piloter les seconds qu'il ajoute, et leur travail n'y tourne pas.
 
-Avec plus d'un, le coin supérieur gauche de la fenêtre nomme le second montré.
-Cliquez dessus, ou appuyez sur ⌘I (Ctrl+I sous Linux et Windows), pour changer : le menu liste chaque second et s'il répond d'ici, puis **Ajouter un autre second** et **Gérer les seconds**.
+Le coin supérieur gauche de la fenêtre nomme le second montré.
+Cliquez dessus, ou appuyez sur ⌘I (Ctrl+I sous Linux et Windows), pour ouvrir un menu : il liste chaque second et s'il répond d'ici, pour que vous puissiez changer, puis **Se connecter à un second existant**, qui ouvre **Rejoindre par son adresse**, et **Gérer les seconds**.
+Là où rejoindre remplacerait le second de l’ordinateur que vous utilisez, ce coin reste vide.
 Chaque second que vous gardez et qui n'est pas montré envoie ses cartes ici en notifications, chacune à son nom ; cliquez sur l'une d'elles pour montrer ce second et sa carte.
 
 La ligne de chaque second dans Réglages → **Appareils** propose **Quitter**, qu’il soit montré ou non.

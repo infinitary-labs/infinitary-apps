@@ -160,8 +160,9 @@ Deine anderen ersten Offiziere bleiben, und ein erster Offizier auf dem Computer
 Beim ersten Start, bevor etwas eingerichtet wurde, ersetzt der Beitritt stattdessen den ersten Offizier des Computers, den du gerade nutzt, und die Frage vor dem Beitritt sagt, was passiert.
 Ein Computer, der einen eigenen ersten Offizier hat oder Arbeit für einen ausführt, steuert die ersten Offiziere, die er hinzufügt, nur, und ihre Arbeit läuft dort nicht.
 
-Bei mehr als einem nennt die obere linke Ecke des Fensters den gezeigten ersten Offizier.
-Drück darauf oder auf ⌘I (Strg+I unter Linux und Windows), um zu wechseln: Das Menü listet jeden ersten Offizier und ob er von hier antwortet, dann **Weiteren ersten Offizier hinzufügen** und **Erste Offiziere verwalten**.
+Die obere linke Ecke des Fensters nennt den gezeigten ersten Offizier.
+Drück darauf oder auf ⌘I (Strg+I unter Linux und Windows), für ein Menü: Es listet jeden ersten Offizier und ob er von hier antwortet, damit du wechseln kannst, dann **Mit einem vorhandenen ersten Offizier verbinden**, das **Über die Adresse beitreten** öffnet, und **Erste Offiziere verwalten**.
+Wo ein Beitritt den ersten Offizier des Computers ersetzen würde, den du gerade nutzt, bleibt die Ecke leer.
 Jeder erste Offizier, den du behältst und der gerade nicht gezeigt wird, schickt seine Karten hierher als Mitteilungen, jede mit seinem Namen; klick auf eine, um diesen ersten Offizier und seine Karte zu zeigen.
 
 Die Zeile jedes ersten Offiziers in Einstellungen → **Geräte** bietet **Verlassen**, ob er gezeigt wird oder nicht.

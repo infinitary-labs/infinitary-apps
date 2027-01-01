@@ -9,7 +9,7 @@ import {
   withCredit,
 } from "@shared/batches";
 import { OUTSIDE_PULL_REQUEST_TRAILER } from "../releaseNotes/catalog";
-import { heldIn, nearestAncestor } from "../workspace/ancestry";
+import { nearestAncestor, readablyHeldIn } from "../workspace/ancestry";
 import { resolveCommitName } from "../workspace/commitName";
 import { generatedPaths, git, REMOTE_TIMEOUT_MS } from "../workspace/git";
 import { matchRewritten } from "../workspace/landedRange";
@@ -22,7 +22,9 @@ import { LEFT_OUT_WORDS } from "./leftOutWords";
 import { type OwnWork, ownWork } from "./ownEarlier";
 import { ownLanding } from "./ownLanding";
 import {
+  fetchDefault,
   fetchedCommit,
+  fetchInto,
   holdingBase,
   mergedTree,
   noteRef,
@@ -177,6 +179,8 @@ export type CombineInput = {
    * once and would read each other's branch from a shared one.
    */
   scratch?: string;
+  /** Its reads of the project's place run below the UI (`readRemote`): no batch waits on it. */
+  belowUi?: boolean;
   /**
    * Asked before each change with how many fit so far: true leaves it and every later one untried,
    * so each waits in line.
@@ -253,6 +257,17 @@ export type Combined = {
 };
 
 /**
+ * Whether the default branch at `main` already holds the version a kept mark names. Such a mark is
+ * disregarded, so its change is read as one with none: a try and the tip it joins must agree on
+ * that, or the change joins and leaves without end.
+ */
+export const markLanded = (
+  repoDir: string,
+  main: string,
+  mark: NonNullable<BatchChange["onBatch"]>,
+): Promise<boolean> => contains(repoDir, main, mark.head);
+
+/**
  * Fetch the default branch, or take `onto`, and each change's pushed
  * branch, then write one commit per change on top: the change's title as
  * its subject and its story's words as its body. A change that does not
@@ -260,24 +275,24 @@ export type Combined = {
  */
 export async function combine(input: CombineInput): Promise<Combined> {
   const origin = input.remote ?? "origin";
-  const { repoDir, timeoutMs } = input;
+  const { repoDir, timeoutMs, belowUi } = input;
   const refs = new Map<string, string | null>();
   const commitAt = async (ref: string, into: string) => {
-    const commit = await fetchedCommit({ repoDir, remote: origin, ref, into, timeoutMs });
+    const commit = await fetchedCommit({ repoDir, remote: origin, ref, into, timeoutMs, belowUi });
     noteRef(refs, ref, commit);
     return commit;
   };
-  if (input.onto === undefined)
-    await readRemote(
-      repoDir,
-      ["fetch", "--quiet", "--no-tags", origin, `+refs/heads/${input.defaultBranch}:${BASE_REF}`],
-      timeoutMs,
-    );
-  const base = await git(input.repoDir, [
-    "rev-parse",
-    "--verify",
-    `${input.onto ?? BASE_REF}^{commit}`,
-  ]);
+  const base =
+    input.onto === undefined
+      ? await fetchInto({
+          repoDir,
+          remote: origin,
+          ref: `refs/heads/${input.defaultBranch}`,
+          into: BASE_REF,
+          timeoutMs,
+          belowUi,
+        })
+      : await git(repoDir, ["rev-parse", "--verify", `${input.onto}^{commit}`]);
   if (input.onto === undefined) noteRef(refs, `refs/heads/${input.defaultBranch}`, base);
   const changeRef = `${input.scratch ?? BATCH_REFS}change`;
   let head = input.probe?.head ?? input.tip?.at(-1)?.commit ?? base;
@@ -301,7 +316,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
     if (
       change.onBatch &&
       defaultTip &&
-      (await contains(input.repoDir, defaultTip, change.onBatch.head))
+      (await markLanded(input.repoDir, defaultTip, change.onBatch))
     ) {
       const { onBatch: _landed, ...ordinary } = change;
       change = ordinary;
@@ -379,7 +394,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
         replay.original.head === change.admission?.base &&
         replay.steps.at(-1)?.head === ahead.head &&
         (await verifiedStackReplay(input.repoDir, change.head, replay, tip)) &&
-        (await stackRefsStand(input.repoDir, origin, [...preceding(), change], input.timeoutMs)) &&
+        (await stackRefsStand(repoDir, origin, [...preceding(), change], timeoutMs, belowUi)) &&
         JSON.stringify(input.stackReplay?.(change, ahead)) === JSON.stringify(replay)
       ) {
         stackFrom = replay.original.head;
@@ -798,18 +813,13 @@ export async function readRebuildBatch(input: {
 }): Promise<boolean> {
   if ((await readable(input.repoDir, input.head)) && (await readable(input.repoDir, input.base)))
     return true;
-  const ref = "refs/infinitary/batch/rebuild-probe";
-  await readRemote(input.repoDir, [
-    "fetch",
-    "--quiet",
-    "--no-tags",
-    input.remote ?? "origin",
-    `+refs/heads/${input.branch}:${ref}`,
-  ]);
-  return (
-    (await git(input.repoDir, ["rev-parse", `${ref}^{commit}`])) === input.head &&
-    (await readable(input.repoDir, input.base))
-  );
+  const fetched = await fetchInto({
+    repoDir: input.repoDir,
+    remote: input.remote,
+    ref: `refs/heads/${input.branch}`,
+    into: "refs/infinitary/batch/rebuild-probe",
+  });
+  return fetched === input.head && (await readable(input.repoDir, input.base));
 }
 
 /** An old target can still be fetched through the branch when a rewrite kept it in history. */
@@ -853,19 +863,13 @@ export async function clashesWithBatch(input: {
   timeoutMs?: number;
 }): Promise<boolean | undefined> {
   if (!(await readable(input.repoDir, input.batch))) return undefined;
-  const fetched = await readRemote(
-    input.repoDir,
-    [
-      "fetch",
-      "--quiet",
-      "--no-tags",
-      input.remote ?? "origin",
-      `+refs/heads/${input.branch}:${CHANGE_REF}`,
-    ],
-    input.timeoutMs,
-  )
-    .then(() => git(input.repoDir, ["rev-parse", "--verify", `${CHANGE_REF}^{commit}`]))
-    .catch(unread);
+  const fetched = await fetchInto({
+    repoDir: input.repoDir,
+    remote: input.remote,
+    ref: `refs/heads/${input.branch}`,
+    into: CHANGE_REF,
+    timeoutMs: input.timeoutMs,
+  }).catch(unread);
   if (fetched !== input.head || !(await sharesHistory(input.repoDir, input.batch, input.head)))
     return undefined;
   let { onBatch: version, own } = input;
@@ -935,36 +939,15 @@ export async function versionsClash(
   return ownClash(repoDir, ours, theirs, from, regenerates);
 }
 
-/** The default branch's version where the project lives, fetched into `ref`. */
-export async function fetchDefault(input: {
-  repoDir: string;
-  defaultBranch: string;
-  ref: string;
-  remote?: string;
-  timeoutMs?: number;
-}): Promise<string> {
-  await readRemote(
-    input.repoDir,
-    [
-      "fetch",
-      "--quiet",
-      "--no-tags",
-      input.remote ?? "origin",
-      `+refs/heads/${input.defaultBranch}:${input.ref}`,
-    ],
-    input.timeoutMs,
-  );
-  return git(input.repoDir, ["rev-parse", "--verify", `${input.ref}^{commit}`]);
-}
-
 /**
  * The nearest of `versions`, batch or practice versions, that a change's
  * branch at `head` builds on and the default branch does not already hold
  * (docs/forge.md, "A change rebuilt on an open batch"). Undefined for no
  * match; null when the change's branch is no longer at `head` or the default
  * branch cannot be read, so a later pass reads again. Throws as `headHere` does,
- * and when git cannot read the versions' history: undefined there would settle
- * that the change stands on no batch.
+ * and when a git is stopped or does not start: undefined there would settle
+ * that the change stands on no batch. A version whose history this clone cannot
+ * read is one the change does not build on, and the others answer as ever.
  */
 export async function batchVersionIn(input: {
   repoDir: string;
@@ -978,7 +961,7 @@ export async function batchVersionIn(input: {
   if (!(await headHere(input))) return null;
   const defaultTip = await fetchDefault({ ...input, ref: BUILT_DEFAULT_REF }).catch(unread);
   if (!defaultTip) return null;
-  const merged = await heldIn(input.repoDir, input.versions, defaultTip);
+  const merged = await readablyHeldIn(input.repoDir, input.versions, defaultTip);
   return nearestAncestor(
     input.repoDir,
     input.head,
@@ -1472,18 +1455,7 @@ export async function missingCredit(input: {
   try {
     const all = await Promise.all(shas.map((sha) => readable(input.repoDir, sha)));
     // Readable alone does not establish that the fallback endpoint reached the target branch.
-    if (squash || !all.every(Boolean))
-      await readRemote(
-        input.repoDir,
-        [
-          "fetch",
-          "--quiet",
-          "--no-tags",
-          input.remote ?? "origin",
-          `+refs/heads/${input.defaultBranch}:${BASE_REF}`,
-        ],
-        input.timeoutMs,
-      );
+    if (squash || !all.every(Boolean)) await fetchDefault({ ...input, ref: BASE_REF });
     if (squash) await git(input.repoDir, ["merge-base", "--is-ancestor", squash, BASE_REF]);
     // A merge commit has a second parent, and a rebase's last commit keeps its change's title,
     // even when the merged commits could not be read to match it.
@@ -1527,7 +1499,8 @@ export async function missingCredit(input: {
  * Push the combined version to the batch branch the app owns. `expected`
  * is the version the branch is at where the project lives, as the app last
  * pushed it or just read it, or null for a new branch: a branch that moved
- * since then is refused, and the next pass reads it again.
+ * since then is refused, and the next pass reads it again. It runs at a
+ * program's usual priority, as the pass's reads do (`readRemote`).
  */
 export async function pushBatch(input: {
   repoDir: string;
@@ -1551,7 +1524,7 @@ export async function pushBatch(input: {
       `${input.head}:refs/heads/${input.branch}`,
       ...(beside ? [`+${beside.commit}:${beside.ref}`] : []),
     ],
-    network(input.timeoutMs),
+    { ...network(input.timeoutMs), belowUi: false },
   );
 }
 
@@ -1622,6 +1595,7 @@ export async function deleteRef(input: {
       input.repoDir,
       ["ls-remote", remote, input.ref],
       input.timeoutMs,
+      true,
     );
     if (listed.trim() !== "") throw caught;
   }
@@ -1732,19 +1706,8 @@ export async function landedCommits(input: {
 }): Promise<Map<string, string | undefined>> {
   const landed = new Map<string, string | undefined>();
   for (const member of input.members) landed.set(member.taskId, undefined);
-  await readRemote(
-    input.repoDir,
-    [
-      "fetch",
-      "--quiet",
-      "--no-tags",
-      input.remote ?? "origin",
-      `+refs/heads/${input.defaultBranch}:${BASE_REF}`,
-    ],
-    input.timeoutMs,
-  );
+  const tip = await fetchDefault({ ...input, ref: BASE_REF });
   try {
-    const tip = await git(input.repoDir, ["rev-parse", "--verify", `${BASE_REF}^{commit}`]);
     const end = input.merged ?? tip;
     if (input.merged) await git(input.repoDir, ["merge-base", "--is-ancestor", end, tip]);
     const kept = await Promise.all(

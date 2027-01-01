@@ -232,6 +232,12 @@ Not now folds it into a quiet ghost line at the top bar's left, after the line t
 A window that cannot control has no input, so the strip stands at its foot instead (`RemoteControl.prompt.md`, "A computer that cannot control").
 It stays folded while the window runs and the reason stays the same; a new reason, or a stop after the work ran, shows it whole again.
 
+**A record left behind** (outside issue #2774).
+A computer its first mate moved off, whose old record could not be set aside, says so in the same quiet strip, under the input or at the foot of a window that cannot control: "Your first mate now runs on another computer, but Infinitary could not set aside the files it left here: it cannot move C:\Users\sam\AppData\Roaming\Infinitary\firstmate.db, which another program may have open.
+Close that program or restart this computer, then try again.", with one small secondary "Try again", which reads "Trying again" while it runs.
+It has no Not now: the window tries by itself as it opens and as it comes back to the front, and the strip goes once the files are set aside.
+The path wraps anywhere and is never cut short, since it names what to close.
+
 **Reached over your SSH.**
 A computer added by its address is reached over this computer's own SSH connection while Infinitary runs here, and while it is out of reach its status says where that connection stands: "connecting using SSH…" before its work said hello through it, "reconnecting using SSH…" while this computer tries again by itself after a connection it had before, "connecting using SSH…" for every try of a computer never seen, whether a first attempt failed or it dropped before its first hello, "starts the next time sam logs in there" while nobody is logged in there as that user, and "could not start" when that user's session holds no background work, which no login mends.
 In reach through it, its status is its tasks or "idle", like any computer's; its dot is `ok` while connected and `idle` while connecting or reconnecting.

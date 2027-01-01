@@ -138,6 +138,7 @@
   "taskFilesNone": "Aucune carte de cette tâche ne contient encore de fichier, d'image, d'enregistrement ou d'extrait sonore.",
   "taskFilesOpenPicture": "Ouvrir l'image : {alt}",
   "taskFilesPlayRecording": "Lire l'enregistrement : {caption}",
+  "taskFolderGone": "{task} ne peut pas continuer : son dossier manque sur l’ordinateur où vit votre second. Rien n’a été envoyé ni démarré. Pour refaire le travail, écartez la tâche et appuyez sur « Redémarrer ».",
   "taskGroupBacklog": "Réserve",
   "taskGroupLanded": "Terminées, 7 j",
   "taskGroupPutOffByYou": "Reporté par vous",

@@ -326,7 +326,18 @@ A crewmate's merge card for its task's own change, answered under a captain's re
 - `job`: a background job of the crewmate's runs;
 - `turn`: the crewmate's turn is running;
 - `read`: the change has not been read since the crewmate's turn and background jobs ended, so a push from its shell, or on a local-only change a commit in its working copy, is not known yet; the hold starts that read at once (`CheckWatcher.readAfterTurn`), which starts no second read while one is out;
-- `tip`: the working copy's checked-out tip holds commits past the version where the project lives that were never pushed (`TaskDelivery.unpushed`), and that tip is not the version the card shows (INF-8206); on a local-only change, which is never pushed, the working copy's committed tip read since the card offered its version (`TaskDelivery.localTip`, #483) is neither the version the card shows nor the one its newest write offers, so the card waits until its crewmate shows the revised card at that commit; the reading comes from the working copy on this computer or from the computer the task runs on, and a read that computer cannot answer keeps the last reading;
+- `tip`:
+  the working copy's checked-out tip holds commits past the version where the project lives that were never pushed (`TaskDelivery.unpushed`),
+  and that tip is not the version the card shows (INF-8206);
+  on a local-only change,
+  which is never pushed,
+  the working copy's committed tip read since the card offered its version (`TaskDelivery.localTip`,
+  #483) is neither the version the card shows nor the one its newest write offers,
+  so the card waits until its crewmate shows the revised card at that commit;
+  the reading comes from the working copy on this computer or from the computer the task runs on,
+  and a read that computer cannot answer,
+  or a missing folder,
+  keeps the last reading;
 - `checks`: a check watch or a run watch stands on the task;
 - `wake`: a wake waits for the crewmate on a lane that can deliver it;
 - `blocker`: the card's Merge closes the task, and another task holds that close (`TaskGraph.holdingClose`, the reading that refuses the crewmate's merge card), so the captain could not merge it yet;
@@ -1051,6 +1062,8 @@ The typed result's `leftOut` names the title,
 body or choices the write sent that differ from the card's,
 and `answering` true on a line that ends no captain question,
 and the receipt says each was left out.
+A revision that drops a field holding words the captain typed and has not sent carries `droppedWords`,
+which names the field and never the words (`docs/card-authoring.md`, "Words a revision has no field for").
 `firstmateLine.bounded.test.ts` checks the first mate's on five cards of someone else's and each state of seven fields (832 cases), and `sharedCards.test.ts` a crewmate's (32 cases).
 
 The record keeps who really wrote (migration `addCardContributions`).

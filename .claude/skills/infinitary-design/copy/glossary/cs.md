@@ -72,7 +72,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | built in place | sestaveno přímo ve složce | Says where the work happened without "in place" jargon. |
 | cache | mezipaměť | |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | značka mezipaměti | |
-| Calendar, Drive, Docs, Sheets (Google's products) | Kalendář, Disk, Dokumenty, Tabulky | Google's own Czech names; Gmail stays Gmail. |
+| Calendar, Drive, Docs, Sheets (Google's products) | Kalendář, Disk, Dokumenty, Tabulky | Google's own Czech names; Gmail and Google Chat stay as they are. |
 | call (a voice call with the first mate) | hovor | Masculine; kept apart from "volání", one request an integration sends. |
 | call (one request an integration action sends) | volání | Neuter; "{place} volání zastavil". |
 | camera (a computer's own, which a card may ask for) | kamera | Feminine. |

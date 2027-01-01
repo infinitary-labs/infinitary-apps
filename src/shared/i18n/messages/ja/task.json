@@ -108,6 +108,7 @@
   "taskFilesNone": "このタスクのカードには、まだファイル、画像、録画、サウンドクリップがありません。",
   "taskFilesOpenPicture": "画像を開く: {alt}",
   "taskFilesPlayRecording": "録画を再生: {caption}",
+  "taskFolderGone": "{task} は続けられません。一等航海士がいるコンピューターに、このタスクのフォルダがありません。何も送信も開始もしていません。作業をやり直すには、このタスクを取りやめてから「もう一度開始」を押してください。",
   "taskGroupBacklog": "バックログ",
   "taskGroupLanded": "完了、7日",
   "taskGroupPutOffByYou": "あなたが後回し",

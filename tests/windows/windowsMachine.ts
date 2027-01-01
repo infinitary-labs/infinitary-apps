@@ -1,7 +1,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { type ProcessRow, topApps } from "./windowsProcesses";
+import { type ProcessRow, stillThere, topApps } from "./windowsProcesses";
 
 /**
  * What the Windows installer check reads of the PC it installed on, through
@@ -92,6 +92,10 @@ export function startMenuEntry(): { readonly link: string; readonly appId: strin
     }`);
 }
 
+/** A `Win32_Process`'s `ProcessRow.started`. */
+const STARTED =
+  "if ($_.CreationDate) { [long](($_.CreationDate.ToUniversalTime().Ticks - 621355968000000000) / 10) } else { 0 }";
+
 /**
  * Every running Infinitary.exe and each process its parent id names, as
  * Windows lists them, with when each started (`./windowsProcesses.ts`).
@@ -106,7 +110,7 @@ function appRows(): ProcessRow[] {
         parentPid = [int]$_.ParentProcessId
         name = [string]$_.Name
         commandLine = [string]$_.CommandLine
-        started = if ($_.CreationDate) { [long](($_.CreationDate.ToUniversalTime().Ticks - 621355968000000000) / 10) } else { 0 }
+        started = ${STARTED}
       }
     }`);
 }
@@ -165,11 +169,17 @@ export function runTask(name: string): RunTask | null {
   );
 }
 
-export function stillRunning(pids: readonly number[]): number[] {
-  return psList<number>(
-    `$env:CHECK_PIDS -split ' ' | Where-Object { Get-Process -Id ([int]$_) -ErrorAction SilentlyContinue } | ForEach-Object { [int]$_ }`,
+/** Which of `pids`, each read as running by `seen` (`Date.now()` after that read), still run (`stillThere`). */
+export function stillRunning(pids: readonly number[], seen: number): number[] {
+  const rows = psList<Pick<ProcessRow, "pid" | "started">>(
+    `
+    $asked = $env:CHECK_PIDS -split ' '
+    Get-CimInstance Win32_Process | Where-Object { $asked -contains [string]$_.ProcessId } | ForEach-Object {
+      [pscustomobject]@{ pid = [int]$_.ProcessId; started = ${STARTED} }
+    }`,
     { CHECK_PIDS: pids.join(" ") },
   );
+  return stillThere(pids, seen, rows);
 }
 
 /** A dump takes seconds, but a program held in the system can hold the one reading it too. */

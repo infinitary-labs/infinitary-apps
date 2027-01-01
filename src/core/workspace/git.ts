@@ -74,11 +74,20 @@ export async function git(
     signal?: AbortSignal;
     /** Hears git's process number as it starts (`gitProcess.ts`). */
     onStart?: (pid: number) => void;
+    /**
+     * False runs git at a program's usual priority on a Mac, for a call under a time limit that
+     * the person's own work waits on: below the UI, a busy Mac can hold git back past any limit
+     * (`utilityQos.ts`). Never with `onStart`, whose git starts on the app's main thread and
+     * would take the drawing's priority there.
+     */
+    belowUi?: false;
     /** Leaves the project's own `commit.gpgsign` standing, for the one read of it (`signedMerge.ts`). */
     ownSigning?: boolean;
     /**
      * Reads a task's clone by its own settings and not the app's
-     * (`cloneSettings.ts`). Only for one no container has had yet.
+     * (`cloneSettings.ts`). Only for one no container has had yet, or once
+     * the task's commands run on this computer, for a read that starts no
+     * program those settings name (`copyHooks.ts`).
      */
     cloneOwnSettings?: true;
   } = {},
@@ -485,8 +494,13 @@ async function unsetConfig(repo: string, args: string[]): Promise<void> {
   });
 }
 
-export async function configValues(repo: string, scope: string[], key: string): Promise<string[]> {
-  const data = await readConfig(repo, [...scope, "--null", "--get-all", key]);
+export async function configValues(
+  repo: string,
+  scope: string[],
+  key: string,
+  options: { cloneOwnSettings?: true } = {},
+): Promise<string[]> {
+  const data = await readConfig(repo, [...scope, "--null", "--get-all", key], options);
   return data ? data.split("\0").slice(0, -1) : [];
 }
 
@@ -518,7 +532,9 @@ export async function configMatching(
   limitMs?: number,
 ): Promise<ReadonlyMap<string, readonly string[]>> {
   const found = new Map<string, string[]>();
-  const data = await readConfig(repo, ["--null", "--get-regexp", pattern], limitMs);
+  const data = await readConfig(repo, ["--null", "--get-regexp", pattern], {
+    ...(limitMs ? { limitMs } : {}),
+  });
   for (const entry of data.split("\0").slice(0, -1)) {
     // A setting written with no value has no line of its own for one.
     const end = entry.indexOf("\n");
@@ -531,11 +547,12 @@ export async function configMatching(
 }
 
 /** What `git config` prints, or nothing where it ends 1: no such setting. */
-async function readConfig(repo: string, args: string[], limitMs?: number): Promise<string> {
-  return git(repo, ["config", ...args], {
-    trim: false,
-    ...(limitMs ? { limitMs } : {}),
-  }).catch((error: unknown) => {
+async function readConfig(
+  repo: string,
+  args: string[],
+  options: { limitMs?: number; cloneOwnSettings?: true },
+): Promise<string> {
+  return git(repo, ["config", ...args], { trim: false, ...options }).catch((error: unknown) => {
     if ((error as { code?: unknown }).code === 1) return "";
     throw error;
   });
@@ -637,6 +654,7 @@ async function startGit(
     noCleanup?: boolean;
     ownGroup?: boolean;
     onStart?: (pid: number) => void;
+    belowUi?: false;
     ownSigning?: boolean;
     cloneOwnSettings?: true;
   },
@@ -648,7 +666,7 @@ async function startGit(
   if (clone && !READS.has(commandOf(args) ?? "")) await refuseLinksWithin(clone);
   const cloneEnv = clone ? await cloneGitEnvironment(repoDir) : undefined;
   // Checkouts and removals can touch tens of thousands of files: below the UI wherever one is drawn.
-  const command = atWorkPriority(app?.binary ?? "git", ["-C", repoDir, ...args]);
+  const command = atWorkPriority(app?.binary ?? "git", ["-C", repoDir, ...args], options.belowUi);
   // A push carries a key for itself alone; any other command fetches with the key every child carries.
   const key = gitOperationKey(operationRefs(args), args.join(" ").slice(0, 120));
   // Worktree/commit plumbing must not stall on user hooks or signing (a local

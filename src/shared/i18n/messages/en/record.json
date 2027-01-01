@@ -588,6 +588,7 @@
   },
   "recordNoteCrewGuidanceDropped": "The first mate dropped guidance waiting for its crewmate: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "guidance never delivered - {why}: {guidance}",
+  "recordNoteCrewHooksMissing": "Git hooks of the project are missing from this working copy, so a commit or push here skips their checks; the crewmate is told to set them up",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "one": "lint at commit: {count} finding - {summary}",
@@ -819,6 +820,7 @@
   "recordNoteMergeWhyFirstMateInterrupted": "the first mate interrupted the crewmate",
   "recordNoteMergeWhyGuidanceChangedWork": "its crewmate declared that the captain's newer guidance changes the approved work",
   "recordNoteMergeWhyMergedOther": "the pull request merged at a different version",
+  "recordNoteMergeWhyNoLiveProof": "the version it would merge has no accepted live validation",
   "recordNoteMergeWhyNoPullDelivery": "the project no longer delivers as a pull request",
   "recordNoteMergeWhyNotApprovedPull": "the branch's pull request is not the one approved",
   "recordNoteMergeWhyNotOwnMerge": "this task no longer merges on its own",
@@ -1083,6 +1085,25 @@
   "recordTagsEdit": "Edit tags",
   "recordTagsFailed": "Your change to the tags could not be saved.",
   "recordTagsNone": "No tags",
+  "recordTakeoverBack": "Working copy made again from what was pushed ({head}) after the takeover from {computer}.",
+  "recordTakeoverCommits": {
+    "plural": "count",
+    "one": "{count} unpushed commit",
+    "other": "{count} unpushed commits"
+  },
+  "recordTakeoverCommitsMore": {
+    "plural": "count",
+    "one": "{count} or more unpushed commits",
+    "other": "{count} or more unpushed commits"
+  },
+  "recordTakeoverKept": "Working copy found in its own folder, with every commit on record, after the takeover from {computer}.",
+  "recordTakeoverLeft": "No working copy came over for this task, so it cannot go on: {why}. Its work is on {computer}, in {folder}.",
+  "recordTakeoverLeftCommits": "No working copy came over for this task, so it cannot go on: {why}. Its work is on {computer}, in {folder}, with {commits}.",
+  "recordTakeoverPartly": "Working copy made again from what was pushed ({head}). Only on {computer}, in {folder}: {commits}.",
+  "recordTakeoverWhyFailed": "its working copy could not be made",
+  "recordTakeoverWhyNotCloned": "{project} could not be cloned",
+  "recordTakeoverWhyNotFound": "no pushed branch of it was found",
+  "recordTakeoverWhyNotRead": "the place it was pushed to could not be reached",
   "recordToldCrewmate": "You told the crewmate: {words}",
   "recordToldCrewmateSomething": "You told the crewmate something.",
   "recordTryAgain": "Try again",

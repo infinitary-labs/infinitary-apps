@@ -2,6 +2,7 @@ import type { Card } from "@shared/cards";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { takeCharacterNotice } from "../character/emoteSignal";
 import {
+  listRests,
   NO_NEW_PASS,
   newCardIndex,
   newPassAfter,
@@ -183,6 +184,60 @@ describe('"N new" on the stack (INF-4541)', () => {
     expect(shownId()).toBe("e");
     press();
     expect(shownId()).toBe("e");
+  });
+});
+
+// Issue #3035: the resting list shows no card, so "N new" opens the first new row, lit or not,
+// in front of the list as a row press does.
+describe('"N new" on the resting list', () => {
+  const state = () => useShellStore.getState();
+  const restingList = (cards: Card[], lit: number) => {
+    state().applyCards(cards);
+    useShellStore.setState({ cardView: "list", listOpen: false });
+    state().lightListRow(lit);
+    expect(listRests(state())).toBe(true);
+  };
+  const opened = () => (listRests(state()) ? undefined : shownEntry(state())?.id);
+  beforeEach(resetShell);
+  afterEach(resetShell);
+
+  it("opens the lit row when it is the only new card", () => {
+    restingList(
+      [
+        card({ id: "outline", status: "ready", actions: DECIDE, seen: true, createdAt: 1 }),
+        card({ id: "status", status: "ready", seen: false, createdAt: 2 }),
+      ],
+      1,
+    );
+    expect(state().unreadCardIds).toEqual(["status"]);
+    state().openNewListRow();
+    expect(opened()).toBe("status");
+    expect(state().unreadCardIds).toEqual([]);
+  });
+
+  // Each card stays unread until its owner confirms the sighting, so only the pass moves on.
+  it("opens each new row once while a read row is lit, then rests, with no sightings", () => {
+    const shared = (id: string, createdAt: number, currentUpdateSeen: boolean) =>
+      card({
+        id,
+        status: "ready",
+        actions: DECIDE,
+        createdAt,
+        lifecycleId: `${id}-life`,
+        currentUpdateId: `${id}-1`,
+        currentUpdateSeen,
+      });
+    restingList([shared("a", 1, true), shared("b", 2, false), shared("c", 3, false)], 0);
+    const pressed: (string | undefined)[] = [];
+    for (let i = 0; i < 3; i++) {
+      state().openNewListRow();
+      pressed.push(opened());
+      const entry = listRests(state()) ? undefined : shownEntry(state());
+      if (entry) state().noteNewDrawn(entry);
+      state().showList();
+    }
+    expect(pressed).toEqual(["b", "c", undefined]);
+    expect(state().unreadCardIds).toEqual(["b", "c"]);
   });
 });
 

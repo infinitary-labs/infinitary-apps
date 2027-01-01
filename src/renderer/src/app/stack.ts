@@ -437,9 +437,12 @@ export type NewPass = { passed: string[]; drawn: string[]; returned: string[] };
 
 export const NO_NEW_PASS: NewPass = { passed: [], drawn: [], returned: [] };
 
-/** A single-column conversation covers the stack, so no card is excluded as already showing. */
-export function newCardOrigin(conversationOn: boolean, visibleIndex: number): number {
-  return conversationOn ? -1 : visibleIndex;
+/**
+ * A single-column conversation and the resting list show no card of the stack,
+ * so none is excluded as already showing, the list's lit row included.
+ */
+export function newCardOrigin(noCardShown: boolean, visibleIndex: number): number {
+  return noCardShown ? -1 : visibleIndex;
 }
 
 /**

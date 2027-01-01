@@ -378,10 +378,11 @@ export function CardStack({
                   whiteSpace: "nowrap",
                 }}
               >
-                {/* A new card besides the shown one: a press shows it. The shown
-                    card alone, its sighting not yet confirmed, is marked read by
-                    a press; the resting list's count is only counted. */}
-                {unreadBefore + unreadAfter > 0 && pagerView !== "list" ? (
+                {/* A new card besides the shown one, or any new card while the
+                    list or the conversation shows none: a press shows it. The
+                    shown card alone, its sighting not yet confirmed, is marked
+                    read by a press. */}
+                {unreadBefore + unreadAfter > 0 ? (
                   <NewBadgeButton
                     count={unread}
                     onPress={onNew}

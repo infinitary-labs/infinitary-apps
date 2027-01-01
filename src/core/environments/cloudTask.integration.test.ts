@@ -317,7 +317,6 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
 
     // The edit is on no commit, so with the folder gone again only the sandbox has it.
     rmSync(cwd, { recursive: true });
-    rmSync(`${cwd}.clone.json`);
     mkdirSync(cwd);
     await expect(app.close(TASK)).rejects.toThrow("it is not marked as a task's own working copy");
     expect(standIn.machines.size).toBe(1);

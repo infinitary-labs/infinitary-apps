@@ -11,11 +11,11 @@ import {
   utimesSync,
   writeFileSync,
 } from "node:fs";
-import { createServer } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { text } from "node:stream/consumers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apartExec } from "../../../tests/helpers/apartExec";
+import { freePort, gitRouteHere } from "../../../tests/helpers/containersHere";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { MemoryComputer } from "../../../tests/worker-environments/memoryRuntime";
 import { ContainerDriver } from "../../../worker-environments/drivers/container/driver.ts";
@@ -81,19 +81,7 @@ beforeEach(async () => {
   symlinkSync(resolve("worker-environments/helpers"), join(root, "scripts/helpers"));
   insideOf = apartExec(join(root, "scripts/drivers/container/exec.sh"), home);
   writeFileSync(join(root, "key"), "the-tasks-key\n");
-  const server = createServer();
-  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  const { port } = server.address() as { port: number };
-  await new Promise((done) => server.close(done));
-  configureGitRoute({
-    endpoint: `http://127.0.0.1:${port}`,
-    helper: "/unused",
-    hosts: () => ["github.com"],
-    resetHosts: () => ["github.com"],
-    taskKey: () => join(root, "key"),
-    fetchKey: () => join(root, "key"),
-    operationKey: () => ({ file: "", done: () => {} }),
-  });
+  await nextGitPort();
 });
 
 afterEach(async () => {
@@ -104,6 +92,20 @@ afterEach(async () => {
   configureInsideCopies(undefined);
   configureGitRoute(undefined);
 });
+
+const gitPorts = new Set<number>();
+
+/**
+ * A port no task here had, for git's relay of the task that opens next: real
+ * containers each have a loopback of their own, and these share this computer's.
+ */
+async function nextGitPort(): Promise<void> {
+  let port: number;
+  do port = await freePort();
+  while (gitPorts.has(port));
+  gitPorts.add(port);
+  gitRouteHere(port, join(root, "key"));
+}
 
 function environments({ copyInside = true } = {}): TaskEnvironments {
   const stateDir = join(root, "state");
@@ -605,6 +607,7 @@ describe.skipIf(process.platform === "win32")("a container whose clone's folder 
     const begun = await inLanes(cases, async (one, at) => {
       const made = await project(`t${at}`);
       const { repo, task, cwd } = made;
+      await nextGitPort();
       const { enter } = await here.open(task);
       const work = (name: string) =>
         run(
@@ -633,6 +636,14 @@ describe.skipIf(process.platform === "win32")("a container whose clone's folder 
     const closed = begun.filter(({ ends }) => ends === "a close");
     const workspace = new WorkspaceService(appPathsFor(join(root, "app")), { pool: false });
 
+    // A folder of the person's there takes no work of the task's.
+    await inLanes(closed, async ({ task, cwd }) => {
+      mkdirSync(cwd);
+      await expect(here.close(task.taskId)).rejects.toThrow(
+        "it is not marked as a task's own working copy",
+      );
+      rmSync(cwd, { recursive: true });
+    });
     // While the runtime does not answer, nobody can say what a container holds.
     quit = true;
     for (const { task, repo, cwd } of closed) {
@@ -674,6 +685,7 @@ describe.skipIf(process.platform === "win32")("a container whose clone's folder 
     await run(enter, "git commit -q --allow-empty -m last; echo edit >draft.txt", cwd);
     rmSync(cwd, { recursive: true });
     const unwanted = await project("unwanted");
+    await nextGitPort();
     await here.open(unwanted.task);
     rmSync(unwanted.cwd, { recursive: true });
     const { copies, host } = service();

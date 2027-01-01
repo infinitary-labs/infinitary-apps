@@ -401,6 +401,9 @@ export class Shell {
       ...(this.homeLinkBack ? { linkBack: this.homeLinkBack } : {}),
       ...(command ? { command } : {}),
       ...(beside ? { byCommand: true as const } : {}),
+      ...(this.mode?.kind === "beside" && this.mode.beside.offersRestartHere()
+        ? { keptCopy: true as const }
+        : {}),
     };
   }
 
@@ -429,6 +432,16 @@ export class Shell {
    */
   stopCommand(): boolean {
     return this.mode?.kind === "beside" ? this.mode.beside.stop() : false;
+  }
+
+  /**
+   * Restart from this copy, beside a first mate that runs from the work's
+   * kept copy (`ThisMac.keptCopy`; docs/run.md, "A first mate on the work's
+   * kept copy"). False where nothing offers it.
+   */
+  restartHere(): boolean {
+    if (this.switching) return false;
+    return this.mode?.kind === "beside" ? this.mode.beside.restartHere() : false;
   }
 
   /**

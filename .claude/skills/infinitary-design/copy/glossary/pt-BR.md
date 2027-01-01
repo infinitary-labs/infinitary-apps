@@ -130,6 +130,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Graphics chip | chip gráfico | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | Política de Grupo | Windows' own Brazilian word. |
 | guest (an anonymous viewer of a shared card) | convidado | "Convidado 3"; masculine default. |
+| guidance (a direction you have not confirmed) | orientação | "como orientação"; approves nothing. |
 | guidance (words held for a crewmate) | orientação |  |
 | hand-over folder | pasta de repasse |  |
 | harness (what the first mate and crew run in) | harness | Kept in English, as Brazilian developer writing about agents keeps it; masculine ("o harness"). |

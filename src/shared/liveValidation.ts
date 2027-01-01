@@ -646,7 +646,7 @@ export type ValidationAllowance = {
   card: string;
   at: number;
   /**
-   * When the captain gave the words of the standing direction this yes is, or
+   * When the captain's click confirmed the standing direction this yes is, or
    * rests on; absent on any other yes. `at` is when the yes was saved, which
    * can be long after.
    */

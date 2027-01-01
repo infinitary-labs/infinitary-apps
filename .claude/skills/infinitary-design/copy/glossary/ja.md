@@ -138,6 +138,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Graphics chip | グラフィックチップ | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | グループ ポリシー | Windows's own Japanese name. |
 | guest (an anonymous viewer of a shared card) | ゲスト | 「ゲスト 3」. |
+| guidance (a direction you have not confirmed) | 参考 | Approves nothing. |
 | guidance (words held for a crewmate) | メッセージ |  |
 | hand-over folder | 受け渡し用フォルダ |  |
 | harness (what the first mate and crew run in) | ハーネス | The administrator guide's word, as Claude Code and Codex docs say it in Japanese. |

@@ -176,7 +176,7 @@ export const HOLDS = {
     level: "soft",
     restsOn: "consent",
     name: "the kept write",
-    way: `the captain clicks the button that sends it, or ${WRITE_SLOT} names as its allowance a yes that still stands and covers it: a direction the task's crew is served, heard from the captain, by its d: id, a card on the task's Already allowed list, or standing for the captain's standing override`,
+    way: `the captain clicks the button that sends it, or ${WRITE_SLOT} names as its allowance a yes that still stands and covers it: a direction the task's crew is served, confirmed by the captain, by its d: id, a card on the task's Already allowed list, or standing for the captain's standing override`,
   },
   // i18n-exempt: the merge refusal is served to agents in English
   "draft-review-only": {

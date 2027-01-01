@@ -498,6 +498,7 @@
   "cardDirectionRest": "其余内容在知识中",
   "cardDirectionRevised": "此卡片之后已修订",
   "cardDirectionRevision": "修订 {revision}",
+  "cardDirectionStrip": "选“{choice}”会让这段话作为长期指引成为你的同意。适用于：{reach}",
   "cardEndedAsideRest": "放到一边\u2003保留你还没发送的内容",
   "cardEndedClose": "关闭",
   "cardEndedCloseCard": "关闭卡片",

@@ -652,6 +652,7 @@ describe("the pull request's direct-reader round", () => {
       "unit",
       "unit-isolated",
       "integration",
+      "integration-alone",
       "probe",
       "browser",
     ]);
@@ -700,7 +701,7 @@ describe("the pull request's direct-reader round", () => {
     const report = vi.fn();
     expect(runLinuxReach(files, run, report, root)).toBe(1);
     expect(report).toHaveBeenCalledExactlyOnceWith([
-      "These selected test files did not run in pure, unit, unit-isolated, integration, probe, browser:",
+      "These selected test files did not run in pure, unit, unit-isolated, integration, integration-alone, probe, browser:",
       "- `tests/release-workflows-pr-checks.test.ts`",
     ]);
   });
@@ -709,7 +710,7 @@ describe("the pull request's direct-reader round", () => {
     const report = vi.fn();
     expect(runLinuxReach(["src/shared/actions.test.ts"], () => 0, report, root)).toBe(1);
     expect(report).toHaveBeenCalledExactlyOnceWith([
-      "These selected test files did not run in pure, unit, unit-isolated, integration, probe, browser:",
+      "These selected test files did not run in pure, unit, unit-isolated, integration, integration-alone, probe, browser:",
       "- `src/shared/actions.test.ts`",
     ]);
   });
@@ -768,7 +769,7 @@ describe("the pull request's direct-reader round", () => {
       const report = vi.fn();
       expect(runLinuxReach(files, run, report, root)).toBe(1);
       expect(report).toHaveBeenLastCalledWith([
-        "These selected test files did not run in pure, unit, unit-isolated, integration, probe, browser:",
+        "These selected test files did not run in pure, unit, unit-isolated, integration, integration-alone, probe, browser:",
         `- \`${missed}\``,
       ]);
     });

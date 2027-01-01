@@ -2272,9 +2272,17 @@ A work request not yet answered is asked once of the home that welcomes it, as a
 
 ### Before an act that cannot be undone
 
-Before a merge, a push, a secret use, or telling a computer that runs work what was kept, the home waits until each copy in reach holds every change so far (`SettledBeforeAct`, `src/core/standby/settled.ts`; `StandbyStream.settled`).
-A copy out of reach, or one whose version cannot keep a copy, holds nothing up, and the wait has no timer: it ends when the copies answer or leave reach.
-A computer that takes over then finds the act recorded, and checks it rather than repeating it.
+Before a merge,
+a push,
+a secret use,
+or telling a computer that runs work what was kept,
+the home waits until its own disk and each copy in reach hold every change so far (`SettledBeforeAct`,
+`src/core/standby/settled.ts`;
+`OnDisk.saved`;
+`StandbyStream.settled`).
+A copy out of reach, or one whose version cannot keep a copy, holds nothing up, and the wait has no timer: it ends when the disk and the copies answer or leave reach.
+A disk that refuses is logged and the act goes on, so a failing disk stops no merge or push, though a power cut right then can still forget one.
+The home after a power cut, or a computer that takes over, then finds the act recorded, and checks it rather than repeating it.
 
 ### The goodbye
 

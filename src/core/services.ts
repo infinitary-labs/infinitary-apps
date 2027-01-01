@@ -146,6 +146,7 @@ async function buildServices(
     now: ticker.now,
   });
   const { saved: onDisk } = new OnDisk(() => [db, knowledge.openConnection()]);
+  record.services.settledBeforeAct.keptOnDisk(onDisk);
   const inbox = openHomeInbox({ db, now: ticker.now, standIns });
   // This run's note, and what reads how the run before it ended.
   const work = startHomeWork({

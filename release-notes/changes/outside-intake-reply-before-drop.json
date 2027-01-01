@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "outside-intake-reply-before-drop",
+      "reason": "This changes only the repository's outside intake rules, not the app."
+    }
+  ]
+}

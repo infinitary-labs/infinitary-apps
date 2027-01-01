@@ -521,6 +521,7 @@
   "cardDirectionRest": "The rest is in Knowledge",
   "cardDirectionRevised": "Revised since this card",
   "cardDirectionRevision": "Revision {revision}",
+  "cardDirectionStrip": "“{choice}” makes these words your yes as a standing direction. Applies to: {reach}",
   "cardEndedAsideRest": "Put aside\u2003keeps what you have not sent",
   "cardEndedClose": "Close",
   "cardEndedCloseCard": "Close card",

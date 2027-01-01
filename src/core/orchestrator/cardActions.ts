@@ -431,7 +431,7 @@ export class CardActions {
       throw new Error(m.viewFromHomeOnlyThere());
     if (chosen.effect?.kind === "host") {
       this.core.hostOps.checkFseventsdPress(card, chosen.effect, source);
-      this.core.hostOps.checkSettingPress(card, chosen.effect, source);
+      this.core.hostOps.checkSettingPress(card, chosen.effect, source, chromeValue(value)?.answers);
     }
     this.core.hostOps.checkTerminalStep(chosen, source, card.taskId);
     // A frame value belongs only to a frame reply, never a host effect; a
@@ -1374,9 +1374,8 @@ export class CardActions {
    * Yes, and make it standing beside a crewmate's kept write (docs/forge.md,
    * "A yes that still stands"): the click sent the write, and the first mate
    * hears on a turn of the captain's choice the words to keep as the
-   * project's direction, heard from this card. The host keeps nothing of its
-   * own: the direction is the first mate's to save, and the captain's to
-   * retire where directions are kept.
+   * project's direction, which this click confirms. The host keeps nothing of
+   * its own: the direction is the first mate's to save.
    */
   private standingYes(
     card: Card,

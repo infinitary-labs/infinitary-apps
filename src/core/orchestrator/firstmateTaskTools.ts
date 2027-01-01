@@ -286,7 +286,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             !!input.direction?.trim() &&
             !!supervisor.mergeDirections?.enabled();
           if (startSet && input.policies && input.direction) {
-            // INF-15301: a direction heard from the captain may set merging by
+            // INF-15301: a direction the captain confirmed may set merging by
             // itself as the task starts; its merge card is still read to hold.
             if (record.status !== "open") throw new TaskGraphRefusal(START_DIRECTION_STARTED);
             if (pressAsksFirst(tasks, record)) throw new TaskGraphRefusal(PRESS_ASKS_FIRST);
@@ -323,7 +323,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
                 : input.policies.autonomy !== false || input.from)
             )
               throw new TaskGraphRefusal(
-                "Not updated: the merge decision model applies standing directions at the merge offer. Enable autonomy only on the captain's explicit words for this task, from this turn or a cited task message, or before it starts from a heard direction naming its kind with autonomy on.",
+                "Not updated: the merge decision model applies standing directions at the merge offer. Enable autonomy only on the captain's explicit words for this task, from this turn or a cited task message, or before it starts from a confirmed direction naming its kind with autonomy on.",
               );
           }
           // A task that combines others also waits for each listed task still
@@ -922,7 +922,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         // report (INF-1582 finding 2). A scheduled check carries none.
         // A click on a merge is his approval of it, never words that pass
         // the checks (INF-1966): the host says which, from the card's action.
-        // A heard direction of the task's project or everywhere is his words too, kept on
+        // A confirmed direction of the task's project or everywhere is his words too, kept on
         // the record, so a scheduled check may cite it (INF-7021).
         const from = input.from?.trim();
         const cited = from?.startsWith("d:")

@@ -229,7 +229,7 @@ export type TaskToolsDelegate = NamedWords & {
    * his words from this turn, or from the message `from` cites - his reply
    * under a card of the task, or his line in its Crewmate tab - which the
    * host keeps; refused without them, and in a scheduled check. `from` may
-   * instead cite a heard direction of the task's project or everywhere by its `d:` id,
+   * instead cite a confirmed direction of the task's project or everywhere by its `d:` id,
    * on any turn, a scheduled check included (INF-7021).
    */
   override(input: {

@@ -10,7 +10,7 @@ import { rigorFor, rigorSchema } from "./rigor";
  * Every accepted edit advances revision, even a repeated ask-first request.
  */
 /**
- * The captain's heard standing direction, and its numbered item when it lists
+ * The standing direction the captain confirmed, and its numbered item when it lists
  * several, that the first mate cited to set a task to merge by itself as it
  * starts (INF-15301): its merge card is still held when that direction's risk
  * rule or the merge question says to ask (`startHold`). Kept at the revision

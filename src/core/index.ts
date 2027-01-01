@@ -386,6 +386,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   else if (!ownWindow) recordStartAtLogin(services.paths.userData, host.presence.getStartAtLogin());
   services.projectSetups.bindDispatch(pressed);
   services.projectChanges.bindDispatch(pressed);
+  services.directionCards.bindDispatch(pressed);
   services.settingPress.bindDispatch(pressed, () => standbys !== undefined && !remoteOff());
   // Each project's address is read against git in the background, so a
   // folder or a git that does not answer never keeps the door shut: a run

@@ -567,6 +567,7 @@
   "cardDirectionRest": "Zbytek je ve Znalostech",
   "cardDirectionRevised": "Od této karty upraveno",
   "cardDirectionRevision": "Revize {revision}",
+  "cardDirectionStrip": "„{choice}“ udělá z těchto slov vaše ano jako trvalou zásadu. Platí pro: {reach}",
   "cardEndedAsideRest": "Dát stranou\u2003uchová, co jste neodeslali",
   "cardEndedClose": "Zavřít",
   "cardEndedCloseCard": "Zavřít kartu",

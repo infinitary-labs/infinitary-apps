@@ -567,6 +567,7 @@
   "cardDirectionRest": "Reszta jest w Wiedzy",
   "cardDirectionRevised": "Zmieniona po tej karcie",
   "cardDirectionRevision": "Rewizja {revision}",
+  "cardDirectionStrip": "„{choice}” robi z tych słów twoją zgodę jako stałą wytyczną. Obowiązuje: {reach}",
   "cardEndedAsideRest": "Odłóż na bok\u2003zachowuje to, czego nie wysłano",
   "cardEndedClose": "Zamknij",
   "cardEndedCloseCard": "Zamknij kartę",

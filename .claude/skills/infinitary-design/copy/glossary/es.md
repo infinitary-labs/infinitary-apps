@@ -133,6 +133,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Graphics chip | chip gráfico | The part of a computer that draws and runs local models, apart from its processors; the word a task's Use line shows its share by. |
 | Group Policy (Windows) | directiva de grupo | Windows' own Spanish word. |
 | guest (an anonymous viewer of a shared card) | invitado | "Invitado 3"; masculine default. |
+| guidance (a direction you have not confirmed) | orientación | "como orientación"; approves nothing. |
 | guidance (words held for a crewmate) | orientación |  |
 | hand-over folder | carpeta de entrega |  |
 | harness (the program the crew runs in, which enforces its rules) | entorno de ejecución | "Infinitary es su propio entorno de ejecución". |

@@ -521,6 +521,7 @@
   "cardDirectionRest": "Der Rest steht in Wissen",
   "cardDirectionRevised": "Seit dieser Karte überarbeitet",
   "cardDirectionRevision": "Revision {revision}",
+  "cardDirectionStrip": "„{choice}“ macht diesen Wortlaut als dauerhafte Vorgabe zu deinem Ja. Gilt für: {reach}",
   "cardEndedAsideRest": "Beiseitelegen\u2003behält, was du nicht gesendet hast",
   "cardEndedClose": "Schließen",
   "cardEndedCloseCard": "Karte schließen",

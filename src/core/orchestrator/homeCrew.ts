@@ -16,6 +16,7 @@ import { selectorsAttachment } from "../computers/accountChoice";
 import { quotaGateWhere } from "../computers/quotaGateWhere";
 import type { DecisionModels } from "../decisions/decisionModel";
 import { cardReader } from "../decisions/homeDecisions";
+import { mergeDirectionOf } from "../decisions/mergeQuestion";
 import type { CaptainPlaces } from "../devices/captainPlaces";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
@@ -404,7 +405,7 @@ export function startHomeCrew({
         ),
       ...(host.recordProcess ? { rowsAhead: (input) => recordReader.mergeQuestion(input) } : {}),
       wordsAhead: (record) => crewRecords.crewTranscripts.readAhead(record.id),
-      directions: (repo) => knowledge.directions.applying(repo),
+      directions: (repo) => knowledge.directions.applying(repo).map(mergeDirectionOf),
       mergingLogin: (project) => {
         const key =
           project.host?.name &&
@@ -421,7 +422,9 @@ export function startHomeCrew({
       // create its file again, so a collection with nothing held reads none.
       everyDirection: () =>
         knowledge.held()
-          ? knowledge.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false })
+          ? knowledge.directions
+              .standing({ kind: "firstmate", origin: "agent", canCreate: false })
+              .map(mergeDirectionOf)
           : [],
       onUsesChanged: (listener) => settings.onDecisionsChanged(listener),
     },

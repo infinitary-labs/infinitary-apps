@@ -71,6 +71,7 @@ import type { ObserveService } from "./observe/observeService";
 import type { AskBoard } from "./orchestrator/askBoard";
 import type { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
+import type { DirectionCards } from "./orchestrator/directionCards";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import type { Flagship } from "./orchestrator/flagship";
 import type { LocalOrchestratorService } from "./orchestrator/localOrchestrator";
@@ -323,6 +324,8 @@ export type CoreServices = {
   projectChanges: ProjectChanges;
   /** The cards whose press changes a setting (primitives/app-actions.md). */
   settingPress: SettingPressCards;
+  /** The cards that ask the person to confirm or change a standing direction (docs/knowledge.md). */
+  directionCards: DirectionCards;
   /** The one look, per project, for files of the team queue the app once shipped. */
   teamQueueLeft: TeamQueueLeft;
   /** The captain's own batches of approved changes, one line and one open batch per project. */

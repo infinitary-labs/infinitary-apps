@@ -544,6 +544,7 @@
   "cardDirectionRest": "La suite est dans Connaissances",
   "cardDirectionRevised": "Révisée depuis cette carte",
   "cardDirectionRevision": "Révision {revision}",
+  "cardDirectionStrip": "« {choice} » fait de ce texte votre oui, comme consigne permanente. S’applique à : {reach}",
   "cardEndedAsideRest": "Mettre de côté\u2003garde ce que vous n’avez pas envoyé",
   "cardEndedClose": "Fermer",
   "cardEndedCloseCard": "Fermer la carte",

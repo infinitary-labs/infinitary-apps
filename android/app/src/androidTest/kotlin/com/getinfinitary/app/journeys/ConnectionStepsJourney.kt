@@ -1,6 +1,7 @@
 package com.getinfinitary.app.journeys
 
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Until
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
@@ -13,6 +14,10 @@ import java.net.URI
  * anything real. The emulator has its own loopback address, so the phone catches a browser's return there itself.
  */
 abstract class ConnectionStepsJourney : SubscriptionStepsJourney() {
+    private val browserInstalled by lazy {
+        "No activity found" !in device.executeShellCommand("cmd package resolve-activity --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d http://127.0.0.1/")
+    }
+
     protected fun connectionsState(): JSONObject = home("integrations-state", method = "GET")
 
     override fun asked(): List<String> = connectionsState().getJSONArray("asked").strings()
@@ -55,6 +60,8 @@ abstract class ConnectionStepsJourney : SubscriptionStepsJourney() {
         press(how)
         confirm()
         eventually("The computer never opened the sign-in's page", 20_000) { connectionsState().getInt("pages") > pages }
+        // A browser's first start can take longer than returnToApp waits, and would then cover the app later.
+        if (browserInstalled && !device.wait(Until.gone(By.pkg(PACKAGE).depth(0)), 30_000)) fail("The sign-in's page never opened over the app\n${dump()}")
         returnToApp()
         scrolledTo(By.res("sign-in-waiting"), "that the sign-in waits for the browser", 20_000)
     }

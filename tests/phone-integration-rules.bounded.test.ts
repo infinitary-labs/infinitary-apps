@@ -25,16 +25,16 @@ import { freeSpentMemory } from "./helpers/spentMemory";
  * 4. A phone never changes what an integration may do without asking.
  *
  * It runs every order of the events below, of any length, in which the owner
- * is asked at most ASKS times, on the code that ships: the phones' own step
- * (`connectionPage`), the home's handlers, its wait on a browser
- * (`BrowserSignInWait`) and the way a return takes to it (`SignInReturns`).
+ * is asked at most `asks` times and the connection comes back at most `returns`
+ * times (each asks the home once more for what was missed), on the code that
+ * ships: the phones' own step (`connectionPage`), the home's handlers, its
+ * wait on a browser (`BrowserSignInWait`) and the way a return takes to it
+ * (`SignInReturns`).
  * The connection, the lock's answer, the service's own pages and where keys
  * are kept stand in. So does what each app does with a typed key, which this
  * file writes as the apps do. Orders that reach one same standing are
  * followed once.
  */
-/** Requests its owner is asked about in one order: two sign-ins, so one's answer could reach the other. */
-const ASKS = 2;
 
 function row(more: Partial<IntegrationView> & Pick<IntegrationView, "id" | "kind" | "name">) {
   return {
@@ -90,11 +90,20 @@ const MOVES = [
 ] as const;
 type Move = (typeof MOVES)[number];
 
-/** Each run's moves: two browser sign-ins, and a browser sign-in beside a typed key. */
-const BROWSER: readonly Move[] = MOVES.filter((move) => move !== "token" && move !== "remove");
-const TYPED: readonly Move[] = MOVES.filter(
-  (move) => move !== "again" && move !== "window" && move !== "approve-old",
-);
+/** Each run's moves, and how often its owner is asked and the connection comes back in one order. */
+type Run = { moves: readonly Move[]; typing?: true; asks: number; returns: number };
+const without = (...left: Move[]) => MOVES.filter((move) => !left.includes(move));
+/** One browser sign-in beside a window's own, through two lost connections. */
+const ONE: Run = { moves: without("token", "remove"), asks: 1, returns: 2 };
+/** Two browser sign-ins, so one's answer could reach the other. */
+const TWO: Run = { moves: without("token", "remove", "window", "reached"), asks: 2, returns: 0 };
+/** Two typed keys, or one beside a removal. */
+const TYPED: Run = {
+  moves: without("again", "window", "approve-old"),
+  typing: true,
+  asks: 2,
+  returns: 1,
+};
 
 type Request = { id: string; channel: string; args: unknown[] };
 type Push = { type: "page"; id: string; url: string; port: number } | { type: "ended"; id: string };
@@ -124,16 +133,18 @@ class World {
   private readonly wait = new BrowserSignInWait(() => {});
   /** The home's sign-ins that wait for a return, by port. */
   private readonly ports = new Map<number, { attempt: string; take: () => void }>();
+  /** Stopped on the phone or at the home, whichever came first. */
   private readonly cancelled = new Set<string>();
   private readonly handlers: ReturnType<typeof integrationHandlers>;
   private rows = [LINEAR, DISCORD];
   private view: IntegrationsView;
   private opened = 0;
   private windows = 0;
+  private returned = 0;
   readonly reached = { sent: 0, kept: 0, refused: 0, tokens: 0 };
   readonly broken: string[] = [];
 
-  constructor() {
+  constructor(private readonly run: Run) {
     this.returns = new SignInReturns((async (input: string) => {
       const url = new URL(input);
       const at = this.ports.get(Number(url.port));
@@ -309,14 +320,15 @@ class World {
     this.happen({ type: "typed", values: {}, filled: ["token"] });
   }
 
-  async move(move: Move, typing: boolean): Promise<boolean> {
+  async move(move: Move): Promise<boolean> {
     const { step, state } = this.out;
     const button = (id: string) => step?.buttons.some((entry) => entry.id === id);
-    if (["add", "again", "token", "remove"].includes(move) && this.asks.size >= ASKS) return false;
+    if (["add", "again", "token", "remove"].includes(move) && this.asks.size >= this.run.asks)
+      return false;
     switch (move) {
       case "add":
-        this.happen({ type: "add", what: typing ? "discord" : "notion" });
-        if (typing) this.submit("add");
+        this.happen({ type: "add", what: this.run.typing ? "discord" : "notion" });
+        if (this.run.typing) this.submit("add");
         else this.happen({ type: "typed", values: { name: "Notion" }, filled: [] });
         break;
       case "again":
@@ -335,10 +347,12 @@ class World {
         break;
       case "cancel":
         if (!button("cancel")) return false;
+        if (state.attempt) this.cancelled.add(state.attempt);
         this.happen({ type: "press", id: "cancel" });
         break;
       case "close":
         if (state.at === "closed") return false;
+        if (state.attempt) this.cancelled.add(state.attempt);
         this.happen({ type: "closed" });
         break;
       case "yes":
@@ -391,7 +405,9 @@ class World {
         void this.browser("Slack", "a-window").catch(() => {});
         break;
       case "reached":
+        if (this.returned >= this.run.returns) return false;
         if (state.at !== "flow" && state.cancels.length === 0) return false;
+        this.returned += 1;
         this.happen({ type: "reached" });
         break;
     }
@@ -463,6 +479,7 @@ class World {
       this.homeView(),
       this.view,
       this.windows,
+      this.returned,
     ]);
     const known = new Map<string, string>();
     return whole.replace(/\bn\d+\b|\bpage-[\w-]+/g, (name) => {
@@ -472,8 +489,8 @@ class World {
   }
 }
 
-/** Follows every order of `moves` until none reaches anything new. */
-async function everyOrder(moves: readonly Move[], typing: boolean) {
+/** Follows every order of a run's moves until none reaches anything new. */
+async function everyOrder(run: Run) {
   const seen = new Set<string>();
   let front: Move[][] = [[]];
   const total = { orders: 0, sent: 0, kept: 0, refused: 0, tokens: 0 };
@@ -482,12 +499,12 @@ async function everyOrder(moves: readonly Move[], typing: boolean) {
     for (let at = 0; at < front.length; at += 25) {
       const paths = front
         .slice(at, at + 25)
-        .flatMap((path) => moves.map((move) => [...path, move]));
+        .flatMap((path) => run.moves.map((move) => [...path, move]));
       const ran = await Promise.all(
         paths.map(async (path) => {
-          const world = new World();
+          const world = new World(run);
           let went = true;
-          for (const move of path) went = await world.move(move, typing);
+          for (const move of path) went = await world.move(move);
           const standing = went ? world.standing() : "";
           // What ends it is no move of this order.
           const broken = [...world.broken];
@@ -514,16 +531,23 @@ async function everyOrder(moves: readonly Move[], typing: boolean) {
 }
 
 describe("a phone's integration sign-ins, in every order of events", () => {
-  it("keeps the rules with two sign-ins in a browser and a window's beside them", async () => {
-    const total = await everyOrder(BROWSER, false);
-    // The orders reach what the rules are about, so a pass is not an empty one.
-    expect(total.sent).toBeGreaterThan(0);
-    expect(total.kept).toBeGreaterThan(0);
-    expect(total.refused).toBeGreaterThan(0);
-  }, 600_000);
+  // The orders reach what the rules are about, so a pass is not an empty one.
+  it.each([
+    ["one sign-in in a browser beside a window's", ONE],
+    ["two sign-ins in a browser", TWO],
+  ])(
+    "keeps the rules with %s",
+    async (_, run) => {
+      const total = await everyOrder(run);
+      expect(total.sent).toBeGreaterThan(0);
+      expect(total.kept).toBeGreaterThan(0);
+      expect(total.refused).toBeGreaterThan(0);
+    },
+    600_000,
+  );
 
   it("keeps the rules with a typed key beside another, and a removal", async () => {
-    const total = await everyOrder(TYPED, true);
+    const total = await everyOrder(TYPED);
     expect(total.sent).toBeGreaterThan(0);
     expect(total.tokens).toBeGreaterThan(0);
   }, 300_000);

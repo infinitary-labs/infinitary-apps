@@ -53,6 +53,10 @@ export function recurringLimitUse(batches: readonly Batch[]) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const batches = new Map<string, Report[]>();
   const [runs, ...paths] = process.argv.slice(2);
+  if (!runs) {
+    console.error("usage: node scripts/batch-limit-use.ts <run-id,...> [<run-id>=<vitest-report.json>...]");
+    process.exit(2);
+  }
   for (const run of runs.split(",")) batches.set(run, []);
   for (const input of paths) {
     const split = input.indexOf("=");

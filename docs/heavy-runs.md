@@ -22,6 +22,7 @@ A cloud sandbox takes none of the computer's processors, so it has no place in t
 
 The task's `infinitary-load-axi` command uses the existing task command channel ([AXI commands](axi-commands.md)).
 A bare invocation reads only that task's declared runs, with each run's command and folder ("Cancelling a run").
+A large download is started with `run --download`, which gives way on the network and, alone, takes no place in the line ([paced-downloads.md](paced-downloads.md)).
 `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]` declares positive processor equivalents and memory in MiB, then waits for admission.
 The launcher runs `resources/axi-bin/infinitary-load-run` in `/bin/bash` where there is one and otherwise in the bash on the search path, as on NixOS, and answers `NO_BASH` without starting anything when there is none.
 The bare listing reads commands and folders through that wrapper in the same bash, and with no bash it answers with the app's listing alone, without commands and folders.
@@ -958,6 +959,8 @@ by the hard memory limit ([run.md](run.md#the-hard-memory-limit),
 "The hard memory limit"):
 the line itself never kills,
 pauses or slows running work.
+A run started with `--download` slows its own network reads while someone uses the computer,
+through a relay of its own and not the line ([paced-downloads.md](paced-downloads.md)).
 
 The same `cancel` takes one of the task's own background jobs, by the eight-character id its shell answered when the command became a job; a run's id is a whole UUID, so the two never meet (`JOB_ID`, `src/core/jobs/jobManager.ts`).
 A Pi crewmate's job receipt names the command when its shell has the load command, and a timed wait's steer about a still-running job names the job's id and the cancel; a Claude client's background work, which the job manager never runs, is named by neither.

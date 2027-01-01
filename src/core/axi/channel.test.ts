@@ -684,6 +684,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
         receipt: async (input) => {
           receipts.push(input);
         },
+        pace: async () => ({ folder: "/downloads" }),
         read: () => ({ runs: [] }),
         groups: () => [],
         cancel: async (hold) => {

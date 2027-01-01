@@ -1,7 +1,7 @@
 import { decode } from "@toon-format/toon";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { CREWMATE_LOAD_LINE, CREWMATE_STOPS_LINE } from "../pi/piResources";
+import { ANTIGRAVITY_LOAD_LINE, CREWMATE_LOAD_LINE, CREWMATE_STOPS_LINE } from "../pi/piResources";
 import { CREWMATE_SECRETS_LINE } from "../secrets/commandWords";
 import { taskStopsCommand } from "../tasks/taskStops";
 import { parseAxiArguments, runTaskAxiCli, type TaskAxiCli } from "./cli";
@@ -321,6 +321,15 @@ describe("the isolated task AXI runtime", () => {
       "`infinitary-load-axi --help` says how a run waits and what stays reserved.",
     );
     expect(CREWMATE_LOAD_LINE).not.toContain("measured processor load");
+    // A large download gives way while someone uses the computer; Antigravity's words stay as they were
+    // (docs/paced-downloads.md).
+    expect(run).toContain(
+      "With --download alone the program starts at once, takes no place in the line",
+    );
+    expect(CREWMATE_LOAD_LINE).toContain(
+      "`infinitary-load-axi run --download -- <program> [arguments]`",
+    );
+    expect(ANTIGRAVITY_LOAD_LINE).not.toContain("--download");
     // #2120's approved plan: a restart ends a waiting run's wrapper, and its place waits for it.
     expect(CREWMATE_LOAD_LINE).toContain(
       "An app restart ends a waiting run but keeps its place: run the same command with the same processors and memory again, and it rejoins where it was.",

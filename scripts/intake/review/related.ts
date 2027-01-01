@@ -9,7 +9,7 @@
 import { eachOf, type Objects } from "../basics.ts";
 import { mayWrite, loginOf, WRITES } from "../outside.mjs";
 import type { GitHubReader } from "../shadow/github.mjs";
-import { isCode, readChange, shown } from "./change.ts";
+import { isCode, readBeside, shown } from "./change.ts";
 import { type Comment, readThread, type Reply } from "./thread.mjs";
 
 /** The most one reading gets, and the most of them picked for the code they change alone. */
@@ -158,7 +158,7 @@ export async function relatedTo({ gh, objects, main, project, number, named, iss
       const comments = (await reader.readAll(`/{repo}/issues/${other}/comments?per_page=100`)) as Comment[];
       const { replies } = readThread({ pull, comments, canWrite: await writersOf(reader, comments), crewmateLine });
       const state = pull.merged_at ? "merged" : pull.state === "open" ? "open" : "closed";
-      found.push({ number: other, state, why, title: pull.title, description: cut(pull.body ?? "", MOST_WORDS), replies, ...(await changeOf(objects, main, pull.head?.sha ?? null, state)) });
+      found.push({ number: other, state, why, title: pull.title, description: cut(pull.body ?? "", MOST_WORDS), replies, ...(await changeOf(objects, { main, head: pull.head?.sha ?? null, state, paths })) });
     } catch (error) {
       // One GitHub no longer shows, or that was not there yet, is no reason to stop the reading.
       if (!isGone(error)) throw error;
@@ -167,14 +167,14 @@ export async function relatedTo({ gh, objects, main, project, number, named, iss
   return found;
 }
 
-/** One's change against `main`, or why it is not shown. */
-async function changeOf(objects: Objects, main: string, head: string | null, state: Related["state"]): Promise<Pick<Related, "change" | "unshown">> {
+/** One's change against `main`, the files in `paths` first, or why it is not shown. */
+async function changeOf(objects: Objects, { main, head, state, paths }: { main: string; head: string | null; state: Related["state"]; paths: readonly string[] }): Promise<Pick<Related, "change" | "unshown">> {
   if (state === "merged") return { change: null, unshown: "it is merged, so main holds it" };
   if (!head) return { change: null, unshown: "git holds no version of it" };
   try {
     await fetchVersions(objects, [head]);
-    const { text, blocked } = await readChange(objects, { main, head });
-    return text ? { change: cut(text, MOST_CHANGE), unshown: "" } : { change: null, unshown: blocked.map((each) => each.why).join("; ") || "it changes nothing" };
+    const text = await readBeside(objects, { main, head, first: paths, most: MOST_CHANGE });
+    return text ? { change: cut(text, MOST_CHANGE), unshown: "" } : { change: null, unshown: "it changes nothing" };
   } catch {
     return { change: null, unshown: "git could not read it" };
   }

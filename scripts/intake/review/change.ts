@@ -5,7 +5,7 @@
  * run. What it cannot show whole as text it names in `blocked`, and no model then reads the change.
  */
 
-import { Objects } from "../basics.ts";
+import { type Change, Objects } from "../basics.ts";
 
 /** The most one review's change may hold as text, about 115,000 tokens, so a reading never ends partway. */
 export const MOST_TEXT = 400_000;
@@ -121,6 +121,48 @@ async function changedSince(objects: Objects, previous: string, head: string, pa
   }
 }
 
+/** One changed file under its name and what became of it, its lines numbered, and the lines a finding may name there. */
+async function fileShown(objects: Objects, base: string, head: string, { path, status, mode }: Change): Promise<{ text: string; lines: Range[] }> {
+  const { text, now, was } = numberedDiff(await diffOf(objects, base, head, path, AROUND));
+  return { text: `${fileNamed({ path, status, mode })}\n${text}`, lines: status === "D" ? was : now };
+}
+const fileNamed = ({ path, status, mode }: Pick<Change, "path" | "status" | "mode">) =>
+  `File ${JSON.stringify(shown(path))}, ${{ A: "added", D: "deleted" }[status] ?? "changed"}${mode === "100755" ? ", executable" : ""}`;
+
+/** The bytes of each file before and after the change; undefined for a side too large to read. */
+async function sidesOf(objects: Objects, base: string, changed: readonly Change[]): Promise<(Buffer | undefined)[][]> {
+  const old = new Map((await objects.files(base, changed.map((file) => file.path))).map((file) => [file.path, file.oid]));
+  const oids = changed.map(({ path, oid, status }) => [...(status === "D" ? [] : [oid]), ...(old.has(path) ? [old.get(path) as string] : [])]);
+  await objects.fetch(oids.flat());
+  const bytes = await objects.blobs(oids.flat());
+  return oids.map((each) => each.map((oid) => bytes.get(oid)));
+}
+
+const isRegular = ({ mode, status }: Change) => status === "D" || mode.startsWith("100");
+
+/**
+ * Another version's change for a reader who weighs it beside the one they judge, up to about `most` characters:
+ * the files `first` names lead, and one that is not text is only named. Empty when it changes nothing.
+ */
+export async function readBeside(objects: Objects, { main, head, first, most }: { main: string; head: string; first: readonly string[]; most: number }): Promise<string> {
+  const base = (await objects.read("merge-base", main, head)).trim();
+  const changed = await objects.changes(base, head);
+  const leads = new Set(first);
+  const files = changed.toSorted((a, b) => Number(leads.has(b.path)) - Number(leads.has(a.path))).slice(0, MOST_FILES);
+  const readable = files.filter((file) => isRegular(file) && !PICTURE.test(file.path));
+  const sides = await sidesOf(objects, base, readable);
+  const asText = new Set(readable.filter((_, index) => sides[index]?.every((each) => each && isText(each))));
+  const parts: string[] = [];
+  let size = 0;
+  for (const file of files) {
+    if (size > most) break;
+    parts.push(asText.has(file) ? (await fileShown(objects, base, head, file)).text : `${fileNamed(file)}: not shown, since it is not text or is too large`);
+    size += (parts.at(-1) as string).length;
+  }
+  if (changed.length > files.length) parts.push(`(${changed.length - files.length} more files are left out)`);
+  return parts.join("\n\n");
+}
+
 /** Reads version `head` against `main`; `previous` is the version last read whole. */
 export async function readChange(objects: Objects, { main, head, previous = null }: { main: string; head: string; previous?: string | null }): Promise<ReadChange> {
   const base = (await objects.read("merge-base", main, head)).trim();
@@ -150,26 +192,22 @@ export async function readChange(objects: Objects, { main, head, previous = null
   const pictures = paths.filter((path) => PICTURE.test(path));
   if (pictures.length > 0) name("pictures", `it changes ${pictures.length} pictures or documents`);
   if (paths.some((path) => LICENSE.test(path))) name("licensing", "it changes a license or a notice");
-  if (changed.some(({ mode, status }) => status !== "D" && !mode.startsWith("100"))) name("unreadable", "it holds a link or a submodule");
+  if (!changed.every(isRegular)) name("unreadable", "it holds a link or a submodule");
   if (blocked.length > 0) return found;
 
-  const old = new Map((await objects.files(base, paths)).map((file) => [file.path, file.oid]));
-  const oids = changed.flatMap(({ path, oid, status }) => [...(status === "D" ? [] : [oid]), ...(old.has(path) ? [old.get(path) as string] : [])]);
-  await objects.fetch(oids);
-  const bytes = await objects.blobs(oids);
-  if (oids.some((oid) => !bytes.has(oid))) name("size", "a file is too large to read");
-  if ([...bytes.values()].some((each) => !isText(each))) name("unreadable", "a file is not text");
+  const sides = (await sidesOf(objects, base, changed)).flat();
+  if (sides.some((each) => !each)) name("size", "a file is too large to read");
+  if (sides.some((each) => each && !isText(each))) name("unreadable", "a file is not text");
   if (blocked.length > 0) return found;
 
   const lines: Record<string, readonly Range[]> = Object.create(null);
   const parts: string[] = [];
   let size = 0;
-  for (const { path, status, mode } of changed) {
-    const { text, now, was } = numberedDiff(await diffOf(objects, base, head, path, AROUND));
-    lines[path] = status === "D" ? was : now;
-    const what = { A: "added", D: "deleted" }[status] ?? "changed";
-    parts.push(`File ${JSON.stringify(shown(path))}, ${what}${mode === "100755" ? ", executable" : ""}\n${text}`);
-    size += (parts.at(-1) as string).length;
+  for (const file of changed) {
+    const { text, lines: named } = await fileShown(objects, base, head, file);
+    lines[file.path] = named;
+    parts.push(text);
+    size += text.length;
     if (size > MOST_TEXT) {
       name("size", `it holds more than ${MOST_TEXT.toLocaleString("en-US")} characters`);
       return found;

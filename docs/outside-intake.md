@@ -3800,6 +3800,7 @@ Its steps are jobs on GitHub's hosted Ubuntu.
    and a file for each related pull request, six at most (`scripts/intake/review/related.ts`).
    Related is one named in its words or in those replies, one that names the same issue, or an open one that changes the same code.
    Its file holds its words, the project's replies there and its change, and a reader opens it when it needs it.
+   That change starts with the files both change, holds 60,000 characters at most, and only names a picture or another file that is not text.
 2. **Main's checks**, with no key and no model (`scripts/intake/review/checks.ts`).
    It installs `main`'s own packages with no install script, merges the version into `main` and lays its files over that copy.
    There it runs Biome, the typecheck, the release-note and file-size checks, and each script of `pnpm check` that only reads files.

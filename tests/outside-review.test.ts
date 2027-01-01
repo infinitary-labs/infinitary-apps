@@ -628,6 +628,7 @@ const github = (
   comments: Comment[],
   body = "Closes #12, after #13 and #14.",
   by = commitBy(AUTHOR.login),
+  others = head,
 ) =>
   ({
     calls: 0,
@@ -640,7 +641,7 @@ const github = (
           user: PASSER,
           title: `other ${other}`,
           body: "Same wait.",
-          head: { sha: head },
+          head: { sha: others },
         };
       if (path === "/{repo}/pulls/50")
         return { user: AUTHOR, title: "fix(reader): close sooner", body, head: { sha: head } };
@@ -685,7 +686,7 @@ describe("one reading's material", () => {
       project: "infinitary-labs/infinitary-apps",
       item: { ...item(), head },
       owed: owed(head),
-      others: asTheyAre(github(now, comments, body), [
+      others: asTheyAre(github(now, comments, body, undefined, others), [
         { number: 50, title: "itself", head },
         { number: 51, title: "docs: a page", head: others },
       ]),
@@ -729,6 +730,33 @@ describe("one reading's material", () => {
       "- #51, open: it changes 1 of the same code files; the project answered it 0 times.",
     );
     expect(found.added).toEqual(["export const wait40 = 2;"]);
+    // One with a picture, a file of bytes and more text than a reading holds still shows the code both change.
+    const long = "a line of a page that comes first by its name\n".repeat(3_000);
+    const mixed = commit(base, {
+      [FILE]: withLine(60, "export const wait60 = 9;"),
+      "a-page.md": long,
+      "a.bin": "one\0two",
+      "a.png": "no text",
+    });
+    const beside = await prepared(head, [], head, undefined, mixed);
+    const text = (beside && "related" in beside && beside.related[0]?.text) || "";
+    expect(text).toContain("+60| export const wait60 = 9;");
+    expect(text.length).toBeLessThan(62_000);
+    expect(text).toContain("(the rest is left out)");
+    const names = await prepared(
+      head,
+      [],
+      head,
+      undefined,
+      commit(base, {
+        [FILE]: withLine(60, "export const wait60 = 9;"),
+        "a.bin": "one\0two",
+        "a.png": "no text",
+      }),
+    );
+    const named = (names && "related" in names && names.related[0]?.text) || "";
+    for (const file of ["a.bin", "a.png"])
+      expect(named).toContain(`File "${file}", added: not shown`);
     // One that shares only a test or a page is no nearer than any other.
     const page = commit(base, { "docs/reader.md": "One page.\n" });
     const none = await prepared(

@@ -100,7 +100,7 @@ export function taskChangeReader(
     if (here || !record.deviceId || !host.machines) return here;
     const there = await host.machines
       .revision(record.deviceId, record.id, sha, undefined, bases, true)
-      .catch(() => undefined);
+      .catch(unreadable);
     return there?.headSha === sha ? (there.changeReading ?? null) : null;
   };
 }

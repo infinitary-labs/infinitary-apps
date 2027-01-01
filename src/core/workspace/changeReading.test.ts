@@ -2,10 +2,13 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
 import { commitWithoutParent } from "../../../tests/helpers/commitWithoutParent";
+import { insertTask, setup } from "../../../tests/helpers/prCiHarness";
+import { storyFixture } from "../../../tests/helpers/savedStory";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { contains, landedUnder } from "../batches/combine";
 import { ownLanding } from "../batches/ownLanding";
 import { verifiedStackReplay } from "../batches/stackReplay";
+import { approvedChangeBase, stackedOnVersions } from "../orchestrator/baseFollow";
 import { appPathsFor } from "../paths";
 import { commitsLanded } from "../projectFiles/readFolder";
 import { underSignal } from "../session/requestLimit";
@@ -207,9 +210,10 @@ it.each([
  * A project cloned with git's `filter`, as the home keeps one, beside a clone
  * on another computer: `pushed` is a change the folder fetched, `unpushed`
  * one only the other computer holds. Every ask the folder makes of origin
- * adds a line to `asked`, then runs `first`.
+ * adds a line to `asked`, then runs `first`. `attributes` is the project's
+ * own `.gitattributes`.
  */
-async function partialClone(filter: string, first = "") {
+async function partialClone(filter: string, first = "", attributes?: string) {
   const root = scratchDir("change-reading-partial-");
   const [origin, there, folder, asked] = ["origin", "there", "folder", "asked"].map((name) =>
     join(root, name),
@@ -227,6 +231,7 @@ async function partialClone(filter: string, first = "") {
     ]);
     return git(there, ["rev-parse", "HEAD"]);
   };
+  if (attributes) writeFileSync(join(there, ".gitattributes"), attributes);
   const main = await commit("November,47\n");
   await git(there, ["push", "-q", "origin", "HEAD:main"]);
   const pushed = await commit("November,47\nDecember,51\n");
@@ -255,6 +260,16 @@ it("answers from disk for a version a partial clone lacks", async () => {
   const { there, folder, asked, main, pushed, unpushed } = await partialClone("blob:none");
   const workspace = new WorkspaceService(appPathsFor(scratchDir("infinitary-change-reading-")));
   await git(folder, ["update-ref", SEEDED_REF, main]);
+  // The task runs on another computer: its story is measured before its branch is brought here.
+  const { forge, repos, service, tasks } = setup();
+  forge.change = null;
+  const { repo } = await repos.setup({ kind: "adopt", path: folder });
+  insertTask(tasks, {
+    ...{ repoId: repo.id, repoDir: folder, deviceId: "laptop" },
+    shape: { kind: "fix", into: "main" },
+  });
+  const record = tasks.list()[0];
+  if (!record) throw new Error("the task is seeded");
 
   expect({
     tree: await readFilesTree(folder, unpushed),
@@ -283,6 +298,15 @@ it("answers from disk for a version a partial clone lacks", async () => {
       { original: { head: unpushed, base: main }, steps: [{ head: pushed, base: main }] },
       main,
     ),
+    story: await service.publication.prepareStory(record.id, {
+      ...storyFixture(),
+      baseMeasured: true,
+      base: main,
+      head: unpushed,
+    }),
+    // A repair is measured from the version it was approved at, which may be elsewhere.
+    stackedOn: await stackedOnVersions(tasks, record, folder, unpushed, main),
+    approvedBase: await approvedChangeBase(folder, unpushed, main).catch(() => undefined),
     landed: [
       await commitsLanded(folder, unpushed),
       await commitsLanded(folder, unpushed, main),
@@ -304,6 +328,9 @@ it("answers from disk for a version a partial clone lacks", async () => {
     landedUnder: false,
     onReviewBase: false,
     replayed: false,
+    story: { said: expect.stringContaining("The code changed.") },
+    stackedOn: [],
+    approvedBase: undefined,
     landed: [undefined, undefined, [pushed]],
   });
   expect(existsSync(asked)).toBe(false);
@@ -321,22 +348,29 @@ it("reads a held version's files id from a clone that leaves out folders too", a
   expect(existsSync(asked)).toBe(false);
 });
 
-it("stops a version's read once the home gives up on the request it is for", async () => {
-  const { folder, asked, pushed } = await partialClone("blob:none", "exec sleep 60");
-  const request = new AbortController();
-  const read = underSignal(request.signal, () => readChangeReading(folder, pushed));
-  const gaveUp = expect(read).rejects.toThrow("the home gave up");
-  const remote = await vi.waitFor(
-    () => {
-      const line = readFileSync(asked, "utf8");
-      expect(line).toMatch(/^\d+\n$/);
-      return Number(line);
-    },
-    { timeout: 10_000 },
-  );
-  request.abort(new Error("the home gave up"));
-  await gaveUp;
-  await vi.waitFor(() => expect(() => process.kill(remote, 0)).toThrow("ESRCH"), {
-    timeout: 5_000,
-  });
-});
+it.each([
+  { fetching: "its files" },
+  // Which files to leave out is read first, from the project's own attributes.
+  { fetching: "its project's attributes", attributes: "*.lock linguist-generated\n" },
+])(
+  "stops a version's read while it fetches $fetching, once the home gives up on the request",
+  async ({ attributes }) => {
+    const { folder, asked, pushed } = await partialClone("blob:none", "exec sleep 60", attributes);
+    const request = new AbortController();
+    const read = underSignal(request.signal, () => readChangeReading(folder, pushed));
+    const gaveUp = expect(read).rejects.toThrow("the home gave up");
+    const remote = await vi.waitFor(
+      () => {
+        const line = readFileSync(asked, "utf8");
+        expect(line).toMatch(/^\d+\n$/);
+        return Number(line);
+      },
+      { timeout: 10_000 },
+    );
+    request.abort(new Error("the home gave up"));
+    await gaveUp;
+    await vi.waitFor(() => expect(() => process.kill(remote, 0)).toThrow("ESRCH"), {
+      timeout: 5_000,
+    });
+  },
+);

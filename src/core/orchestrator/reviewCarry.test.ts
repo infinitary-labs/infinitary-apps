@@ -226,7 +226,8 @@ describe("a version offered after a passed review and accepted proof", () => {
     const unpushed = "b".repeat(40);
     const asked: string[] = [];
     const reading = tasks.get(TASK)?.delivery?.reviewChange;
-    const carry = () => {
+    const gaveUp = new Error("the home gave up");
+    const carry = (whileAsked?: () => never) => {
       const record = tasks.get(TASK);
       if (!record) throw new Error("the task is seeded");
       const placed = { ...record, deviceId: "laptop" };
@@ -236,6 +237,7 @@ describe("a version offered after a passed review and accepted proof", () => {
           machines: {
             revision: async (_machine, _task, headSha = "") => {
               asked.push(headSha);
+              whileAsked?.();
               return { headSha, changeReading: reading };
             },
           },
@@ -248,11 +250,19 @@ describe("a version offered after a passed review and accepted proof", () => {
       });
     };
 
-    const gaveUp = new Error("the home gave up");
-    await expect(underSignal(AbortSignal.abort(gaveUp), carry)).rejects.toThrow(gaveUp);
+    await expect(underSignal(AbortSignal.abort(gaveUp), () => carry())).rejects.toThrow(gaveUp);
     expect(asked).toEqual([]);
 
+    // That computer stops answering, and the home gives up while it is asked once more.
+    const request = new AbortController();
+    const cutOff = () =>
+      carry(() => {
+        if (asked.length === 2) request.abort(gaveUp);
+        throw new Error("the other computer did not answer");
+      });
+    await expect(underSignal(request.signal, cutOff)).rejects.toThrow(gaveUp);
+
     expect(await carry()).toBe(true);
-    expect(asked).toEqual([unpushed]);
+    expect(asked).toEqual([unpushed, unpushed, unpushed]);
   });
 });

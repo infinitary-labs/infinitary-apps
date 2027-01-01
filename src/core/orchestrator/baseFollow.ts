@@ -14,7 +14,7 @@ import {
   resolveCommit,
   reviewDiffBase,
 } from "../workspace/changeReading";
-import { git } from "../workspace/git";
+import { git, NO_LAZY_FETCH } from "../workspace/git";
 
 /**
  * The part a task was built on (`shape.built_on`) and that part's newest
@@ -232,7 +232,11 @@ export async function otherVersionsUnder(
   } = {},
 ): Promise<TaskVersion[]> {
   const past = async (...held: string[]) =>
-    (await git(repoDir, ["rev-list", `${head}^@`, ...held.map((commit) => `^${commit}`)]))
+    (
+      await git(repoDir, ["rev-list", `${head}^@`, ...held.map((commit) => `^${commit}`)], {
+        env: NO_LAZY_FETCH,
+      })
+    )
       .split("\n")
       .filter(Boolean);
   let commits = await past(beyond);
@@ -523,7 +527,7 @@ export async function approvedChangeBase(
   /** The ref this folder has the branch work goes into at; absent or unread, it is no base. */
   workBranch?: string,
 ): Promise<string> {
-  const meet = await git(repoDir, ["merge-base", approvedHead, newBase]);
+  const meet = await git(repoDir, ["merge-base", approvedHead, newBase], { env: NO_LAZY_FETCH });
   const recorded = await nearestHeld(repoDir, approvedHead, meet, candidates);
   const base = await nearestHeld(repoDir, approvedHead, recorded, stackedOn);
   if (!workBranch) return base;

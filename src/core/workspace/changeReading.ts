@@ -112,7 +112,7 @@ export async function readChangeReading(
     )
       .split("\0")
       .filter(Boolean);
-    generated = await generatedPaths(repoDir, base, files);
+    generated = await generatedPaths(repoDir, base, files, stop);
     diff = await git(
       repoDir,
       [

@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "idle-reminder-names-waiting-run",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A crewmate's reminder names the heavy run it is waiting for",
+      "body": "When a crewmate's heavy run had waited in line for two hours, the app reminded the crewmate that it had stopped with nothing running. The reminder now names the waiting run, how long it has waited and how many runs are ahead, and says how to stop the reminders until a later look or stop the run.",
+      "noPicture": "Only the words the app sends a crewmate changed; no screen looks different.",
+      "noDocsSite": "No page quotes the reminders the app sends a crewmate.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

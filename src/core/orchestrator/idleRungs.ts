@@ -10,7 +10,7 @@ import type { UnstartedReview } from "./carefulReview";
 import { crewHoldWays, idleStallWays } from "./holds";
 import { newestCard } from "./idleCardFacts";
 import type { IdleLadderHost } from "./idleLadder";
-import { idleNudge, type WakeNote } from "./idleWakes";
+import { idleNudge, inLineRun, type WakeNote } from "./idleWakes";
 import { stoppedKeptMerge } from "./keptMergeStop";
 import type { IdleTurn } from "./reportSort";
 import { wakeBuiltOn } from "./reportWakes";
@@ -70,6 +70,7 @@ export type RungsHost = Pick<
   | "openCards"
   | "threadsAwaitingAuthor"
   | "ownMergeCard"
+  | "lineRun"
   | "heldMerge"
   | "premiumCanServe"
   | "notifyOp"
@@ -208,6 +209,7 @@ export class IdleRungs {
       deliversAnswer(record),
       false,
       stoppedKeptMerge(record?.delivery),
+      inLineRun(this.host.lineRun?.(taskId)),
     );
   }
 
@@ -364,6 +366,7 @@ export class IdleRungs {
   private nudge(record: TaskRecord, now: number, threadUnanswered: boolean): void {
     const note = threadUnanswered ? undefined : this.noteFor(record.id);
     const waiting = threadUnanswered ? this.host.threadsAwaitingAuthor(record.id) : [];
+    const inLine = inLineRun(this.host.lineRun?.(record.id));
     const nudge = idleNudge(
       threadUnanswered,
       note,
@@ -372,6 +375,7 @@ export class IdleRungs {
       deliversAnswer(record),
       waiting.some((card) => this.host.ownMergeCard?.(card.id) !== undefined),
       stoppedKeptMerge(record.delivery),
+      inLine,
     );
     this.host.tasks.turns.recordRecovery(record.id, { rung: 1, count: 0, at: now });
     this.host.recordSort(
@@ -381,7 +385,8 @@ export class IdleRungs {
       "routine",
       threadUnanswered
         ? "the captain wrote under its card and nothing will deliver an answer; nudged the crewmate."
-        : `idle with nothing running, nothing queued and ${note ? "only a note" : "no card"} up; nudged the crewmate.`,
+        : // i18n-exempt: a decision ledger summary, never shown to a person
+          `idle with ${inLine ? "only a heavy run waiting in line" : "nothing running"}, nothing queued and ${note ? "only a note" : "no card"} up; nudged the crewmate.`,
       "idle-nudge",
       () => {
         void this.host.steer(record.id, nudge).catch((caught: unknown) => {

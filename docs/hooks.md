@@ -400,7 +400,7 @@ On Windows `cmd.exe` runs a hook's line, so Infinitary reads a path in it as `cm
 - After `cmd /c`, quotes around one path, as in `cmd /c "my hooks\guard.cmd"` and `cmd /c "python" guard.py`, are read as that path, spaces included.
   The line that runs has `@` before them, since `cmd.exe` takes the first and the last quote off a line that starts with one and holds more than two.
   `cmd.exe` reads a full path with a space as a line where no such file is,
-  so Infinitary looks the file up on the computer that lists or runs the hook (`pathThere`,
+  so Infinitary looks the file up on the computer that lists or runs the hook (`cmdFindsPath`,
   `src/core/hooks/windowsProgram.ts`);
   one on a network share counts as not there.
   Where that line starts a project file, as in `cmd /c "C:\Windows\System32\cmd /c hooks\guard.cmd"`, the hook is Not run, and one already on stops the call (`fileRunThere`).

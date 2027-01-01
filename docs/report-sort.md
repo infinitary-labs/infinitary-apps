@@ -895,9 +895,12 @@ The host does not parse a free-text "I am waiting on X until Y".
 INF-3846, the captain's ask to find why a workstream paused half way and broke continuity, and to avoid it by design.
 The ladder's rungs read started crewmates; a part of begun work that waits for a start had no reader, so a workstream whose next part was filed on request, or whose started part was parked, stopped with nobody told.
 The check (`NextMove`, `src/core/orchestrator/nextMove.ts`) is the same pass widened to those parts, with no queue, timer or scheduler of its own.
-It runs at the end of the ladder's pass, a page of parts between rests (`NextMove.parts`).
+It runs at the end of the ladder's pass, a page of live tasks between rests (`NextMove.parts`).
 Any write clears what the pass read ahead, even one that changes nothing, and the check would then read every open part again row by row (INF-16413).
-So each page reads its own parts ahead, and the last stretch reads again the parts whose card is up before it takes a card down.
+So each page reads its own tasks ahead,
+then a step at a time the live work on other pages that its parts wait on,
+or that waits on them (`NextMove.readAhead`),
+and the last stretch reads again the parts whose card is up before it takes a card down.
 Each task's start go is read through an index whose rows are the go lines alone (`task_events_start_go`), never by testing every note and status line of the task.
 
 It reads live work that waits for a start: open work on request, and started work in the backlog.

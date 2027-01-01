@@ -15,7 +15,7 @@ import {
   type RunsAs,
   SHELL_WORD,
 } from "./hookPrograms";
-import { fileThere, pathThere } from "./windowsProgram";
+import { cmdFindsPath, fileThere } from "./windowsProgram";
 
 /**
  * The files a hook's command line names, and the line with each replaced by
@@ -506,7 +506,7 @@ function codeRuns(
  */
 async function lookedUp<Word extends Reading & { text: string }>(each: Word): Promise<Word> {
   if (!each.orLine) return each;
-  if (await pathThere(each.text)) return { ...each, maybe: undefined };
+  if (await cmdFindsPath(each.text)) return { ...each, maybe: undefined };
   return each.maybe ? each : { ...each, role: each.orLine };
 }
 

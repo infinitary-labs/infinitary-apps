@@ -3,11 +3,14 @@ import { RESOURCE_MAX_AGE_MS } from "@shared/resources";
 /**
  * When a task counts as filling the link of a computer someone uses (the
  * approved plan of INF-24956): for a whole minute answers come at least 100 ms
- * slower than their quiet time, and the task takes at least half of what arrives.
+ * slower than their quiet time, and the task takes at least half of what arrives,
+ * in every ten seconds of it: a few seconds' burst can outweigh the whole minute
+ * before it, in which answers came late for another reason.
  */
 export const LATE_MS = 100;
 export const FILLS_LINK_MS = 60_000;
 export const TASK_PART = 0.5;
+export const PIECE_MS = 10_000;
 /**
  * The least a task takes to count, in bytes a second: the speed a download that
  * gives way never goes under (tailscale-helper/pace/control.go), so below it
@@ -78,6 +81,28 @@ export function fullSpeed(stretch: LinkStretch | undefined): number | undefined 
   return stretch.steps.reduce((sum, step) => sum + step.received, 0) / (over / 1000);
 }
 
+/** Whether `taskId` took its part, and enough, over the minute and over every `PIECE_MS` of it. */
+function takesThroughout(taskId: string, steps: readonly Step[]): boolean {
+  const took = steps.map(({ downloads }) =>
+    [...downloads.values()].reduce(
+      (sum, one) => sum + (one.taskId === taskId ? one.received : 0),
+      0,
+    ),
+  );
+  const enough = (from: number, leastMs: number) => {
+    let [overMs, arrived, taken] = [0, 0, 0];
+    for (let at = from; at < steps.length && overMs < leastMs; at++) {
+      overMs += steps[at]?.overMs ?? 0;
+      arrived += steps[at]?.received ?? 0;
+      taken += took[at] ?? 0;
+    }
+    // The last steps are under a piece, which the piece that ends with them covers.
+    if (overMs < leastMs) return true;
+    return taken >= arrived * TASK_PART && taken >= LEAST_SPEED * (overMs / 1000);
+  };
+  return enough(0, overOf(steps)) && steps.every((_, from) => enough(from, PIECE_MS));
+}
+
 /** The task that fills the link, over the last `FILLS_LINK_MS`. */
 export type LinkFilled = {
   taskId: string;
@@ -109,7 +134,7 @@ export function fillsLink(
   if (!most) return undefined;
   const [taskId, { received, downloads }] = most;
   const seconds = overMs / 1000;
-  if (received < speed * seconds * TASK_PART || received < LEAST_SPEED * seconds) return undefined;
+  if (!takesThroughout(taskId, stretch.steps)) return undefined;
   const kept = last?.taskId === taskId && (downloads.get(last.download) ?? 0) > 0;
   const [largest] = [...downloads].toSorted(([, a], [, b]) => b - a);
   return {

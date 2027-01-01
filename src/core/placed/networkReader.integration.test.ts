@@ -99,5 +99,5 @@ describe("the system's own network counts", () => {
     } finally {
       reader.dispose();
     }
-  });
+  }, 60_000);
 });

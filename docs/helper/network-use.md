@@ -8,7 +8,7 @@ Absent is unknown, never 0, and costs the rest of the reading nothing.
 
 No system tells how fast the link to the internet is, only how fast the port is, which is mostly far faster.
 So `network.link` says what a share of the link is measured against:
-what the computer received while answers came late for a whole minute and one task or other program there took at least half of it and at least 256 KB a second, when the link was full.
+what the computer received while answers came late for a whole minute and one task or other program there took at least half of it and at least 256 KB a second throughout, when the link was full.
 Late answers alone show nothing of it, since another device on the same network may fill the link.
 A higher speed once seen stays.
 Until that was seen there is no `link`, and the share is unknown.
@@ -59,9 +59,11 @@ A task fills the link of a computer when three things hold for a whole minute (`
   which cannot tell,
   counts as in use.
 - Answers come at least 100 ms slower than their quiet time (`LATE_MS`), or get lost.
-- The task takes at least half of what arrives (`TASK_PART`).
+- The task takes at least half of what arrives (`TASK_PART`),
+  over the minute and in every ten seconds of it (`PIECE_MS`).
+  Over the minute alone, a few seconds' burst outweighs a minute in which answers came late and almost nothing arrived.
 
-More must arrive than leave, since an upload fills the other way, and the task must take at least 256 KB a second (`LEAST_SPEED`), which a paced download never goes under.
+More must arrive than leave, since an upload fills the other way, and the task must take at least 256 KB a second (`LEAST_SPEED`) in the same way, which a paced download never goes under.
 The minute adds up as the graphics chip's does ([../heavy-runs.md](../heavy-runs.md), "A run that fills the graphics chip"): a reading that misses a fact neither adds nor starts again.
 Once ten seconds pass without a whole one, though, the minute starts over and nobody is named, since the download may have ended meanwhile.
 

@@ -12,7 +12,8 @@ import {
 
 // The approved plan of INF-24956, part 2. Rule: a crewmate is told of its download exactly when,
 // over a whole minute of readings, answers came at least 100 ms late, the computer never said that
-// nobody is there, more arrived than left, and its task took at least half of what arrived; once
+// nobody is there, more arrived than left, and its task took at least half of what arrived, in
+// every ten seconds of it as over all of it; once
 // for the download, across restarts; and never where one of the facts is unknown: a reading that
 // misses one adds nothing, and more than ten seconds without a whole one starts the minute over
 // (docs/helper/network-use.md).
@@ -72,6 +73,8 @@ function ruled(order: readonly Stretch[]): string[] {
     }
     reading += 1;
     const took = { first: 0, second: 0 };
+    /** What its task took at each reading that adds to the minute, the newest first. */
+    const parts: number[] = [];
     let over = 0;
     let earliest: "first" | "second" = "first";
     let later: Step | undefined;
@@ -90,6 +93,7 @@ function ruled(order: readonly Stretch[]): string[] {
       }
       if (one !== "missing" && later !== undefined && later !== "missing" && later !== "restart") {
         over += STEP;
+        parts.push(KINDS[later].first + KINDS[later].second);
         took.first += KINDS[later].first;
         took.second += KINDS[later].second;
         if (KINDS[later].second && !KINDS[later].first) earliest = "second";
@@ -97,7 +101,9 @@ function ruled(order: readonly Stretch[]): string[] {
       }
       later = one;
     }
-    if (over < 60_000 || (took.first + took.second) * 2 < (over / STEP) * 100) {
+    // Two readings five seconds apart are ten seconds.
+    const under = parts.some((part, i) => part + (parts[i + 1] ?? 100) < 100);
+    if (over < 60_000 || under || (took.first + took.second) * 2 < (over / STEP) * 100) {
       named = undefined;
       continue;
     }

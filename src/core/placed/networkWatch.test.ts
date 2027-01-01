@@ -254,6 +254,19 @@ describe("a computer's network use", () => {
     });
   });
 
+  it("takes no burst at the end of a minute of late answers for a full link", async () => {
+    const mac = computer();
+    await mac.read([0.02, 0.001, 0, 20]);
+    for (let over = 0; over < 60; over += 2) await mac.read([0.02, 0.001, 0, 300]);
+    for (const into of [1.55, 6.52, 3.19, 6.52]) {
+      const last = await mac.read([into, 0.01, into * 0.97, 300]);
+      expect(last).toEqual({
+        receivedBytesPerSecond: expect.any(Number),
+        sentBytesPerSecond: expect.any(Number),
+      });
+    }
+  });
+
   it("names nobody on a computer that says nobody is there", async () => {
     const mac = computer({ away: () => true });
     await mac.read([3, 1, 0, 20]);

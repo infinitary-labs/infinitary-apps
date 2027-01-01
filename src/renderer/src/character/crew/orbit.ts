@@ -159,6 +159,7 @@ export type {
   Cue,
   DependencyLink,
   LeaveMode,
+  MoveFrame,
   OrbitFrame,
   OrbitProjection,
   PacketDirection,
@@ -430,6 +431,32 @@ export class CrewOrbit {
       this.respacePlanes();
     }
     this.bump();
+  }
+
+  /**
+   * A crewmate's body goes on under another id, in its own seat: the seat a
+   * move holds in the group its crewmate is not recorded in, and back
+   * (./computers.ts).
+   */
+  rename(id: string, as: string): void {
+    const c = this.crew.get(id);
+    if (!c || id === as) return;
+    this.removeCrew(id);
+    c.id = as;
+    this.crew.set(as, c);
+    if (this.offMain.delete(id)) this.offMain.add(as);
+    this.bump();
+  }
+
+  /** How a crewmate's solid is turned, and how fast it turns. */
+  turnOf(id: string): { spin: number; spinVel: number } | undefined {
+    const c = this.crew.get(id);
+    return c && { spin: c.spin, spinVel: c.spinVel };
+  }
+
+  setTurn(id: string, turn: { spin: number; spinVel: number }): void {
+    const c = this.crew.get(id);
+    if (c) Object.assign(c, turn);
   }
 
   /**

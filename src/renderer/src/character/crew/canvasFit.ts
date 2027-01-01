@@ -1,4 +1,5 @@
 import type { CanvasBox } from "./crewCanvas";
+import { moveReach } from "./crewMoveWires";
 import type { OrbitFrame } from "./orbit";
 
 // How large the two crew canvases are: as large as what they draw, never the
@@ -52,6 +53,11 @@ export function drawnBox(frame: OrbitFrame, stage: CanvasBox, effect: boolean): 
     const line = c.size * 0.1 + LINE_PX;
     for (const at of c.trail) reach(at, line);
     for (const at of c.streak ?? []) reach(at, line);
+  }
+  for (const move of frame.moves ?? []) {
+    const glyph = Math.max(GLYPH_REACH * Math.max(move.src.size, move.dst.size), GLYPH_LEAST_PX);
+    for (const at of [move.src, move.dst, ...moveReach(move.draw, move.src, move.dst)])
+      reach(at, glyph);
   }
   for (const p of frame.packets) reach(p, PACKET_PX);
   for (const program of frame.programs) {

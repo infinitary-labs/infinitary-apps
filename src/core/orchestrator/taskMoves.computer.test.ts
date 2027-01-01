@@ -80,6 +80,11 @@ describe("a started task moves to another computer (INF-1713, real git)", {
         messages: "reach",
       },
     });
+    expect(h.supervisor.placement.crewMove(h.tasks.get(h.taskId) as TaskRecord)).toEqual({
+      from: RUNS_ON_THIS_MAC,
+      to: MINI,
+      state: "waiting",
+    });
     h.reach.mini = true;
     await h.supervisor.watch.sweepGates(Date.now());
     expect(h.moveIn).not.toHaveBeenCalled();

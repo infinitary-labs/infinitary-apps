@@ -62,7 +62,7 @@ Olvidar lo quita de la computadora donde vive tu primer oficial, pero no desacti
 ### Cuando un tripulante necesita uno que no has guardado {#when-a-crewmate-needs-one-you-have-not-kept}
 
 Un tripulante que necesita un secreto que no has guardado lo pide por su nombre, nunca por su valor.
-Infinitary pone entonces su propia tarjeta, como «¿Añadir Despliegue del sitio web a Secretos?», con el motivo del tripulante en sus propias palabras.
+Infinitary pone entonces su propia tarjeta, como «¿Agregar Despliegue del sitio web a Secretos?», con el motivo del tripulante en sus propias palabras.
 Cuando tienes que crear o encontrar el secreto tú mismo, la tarjeta también muestra **Cómo conseguirlo**: los pasos, nombres o lugares que el tripulante preparó para este caso, y una línea que dice quién los escribió.
 Revisa cada dirección que muestra antes de iniciar sesión ahí.
 
@@ -110,13 +110,13 @@ Luego elige:
 
 - **Solo esta vez** da el secreto solo a esta ejecución.
 - **Permitir para esta tarea** lo da a esta ejecución, y deja que cualquier programa de esa tarea vuelva a usar los mismos secretos hasta que la tarea se cierre, con cualquier argumento o script.
-  Se mantiene aunque Infinitary se reinicie, hasta que la tarea se cierra, reemplazas el secreto o pulsas **Terminar acceso** en la fila del secreto en Configuración → Secretos.
+  Se mantiene aunque Infinitary se reinicie, hasta que la tarea se cierra, reemplazas el secreto o presionas **Terminar acceso** en la fila del secreto en Configuración → Secretos.
   Solo se ofrece para la tarea de un tripulante, y nunca para un secreto configurado para preguntar cada vez.
   También puedes elegirlo en un teléfono, Mac o PC con Windows que aprueba usos de secretos, para que una serie de ejecuciones de una tarea te pregunte una sola vez.
   Cuando el programa se ejecuta en otra computadora que ejecuta trabajo, cubre solo las ejecuciones de esa tarea en esa computadora, y la línea junto al botón nombra la computadora.
 - **Permitir para este proyecto** lo da a esta ejecución, y deja que cualquier programa de cualquier tarea de ese proyecto vuelva a usar los mismos secretos, en cualquiera de tus computadoras.
   Sirve para un secreto que pide cada tarea nueva de un proyecto, y dura hasta que tú lo termines ([Permitido para un proyecto](#allowed-for-a-project)).
-  Se ofrece para una tarea de un proyecto, en Infinitary en la computadora donde vive tu primer oficial o en un Mac o PC con Windows que aprueba usos de secretos.
+  Se ofrece para una tarea de un proyecto, en Infinitary en la computadora donde vive tu primer oficial o en una Mac o PC con Windows que aprueba usos de secretos.
 - **Permitir siempre** lo da a esta ejecución y pone cada secreto de la tarjeta en [Siempre permitida](#always-allowed): cualquier tarea de cualquier proyecto, hasta que lo desactives en Configuración.
   Solo se ofrece en Infinitary en la computadora donde vive tu primer oficial.
 - **Ahora no** lo rechaza, y la próxima ejecución vuelve a preguntar.
@@ -132,7 +132,7 @@ Permitir nunca aprueba nada más, como desplegar o enviar algo.
 El tripulante se entera de cuándo empieza su programa, para seguir trabajando, y de si la ejecución terminó, nunca de lo que imprimió.
 Una petición te espera mientras su tarea siga abierta, así que puedes responderla horas después.
 Si mientras tanto cambió algo que usaría, como el programa o el secreto, Infinitary no ejecuta nada y el tripulante vuelve a preguntar.
-Un tripulante que vuelve a pedir el mismo programa con los mismos secretos actualiza su ejecución en espera en lugar de añadir otra.
+Un tripulante que vuelve a pedir el mismo programa con los mismos secretos actualiza su ejecución en espera en lugar de agregar otra.
 Si Infinitary se cierra mientras una petición espera o su programa se ejecuta, el tripulante se entera de cómo terminó cuando Infinitary vuelve a abrirse.
 
 Mientras una petición espera, Configuración → Secretos la muestra arriba, con **Revisar la petición** para abrir su tarjeta.
@@ -144,10 +144,10 @@ Cada fila viene marcada, y el número encima de los botones dice cuántas estás
 Una sola confirmación permite cada ejecución marcada, cada una exactamente como la muestra su fila, y una ejecución desmarcada se rechaza, y su tripulante se entera.
 **Permitir para cada tarea**, **Permitir para cada proyecto** y **Permitir siempre** aparecen solo cuando todas las ejecuciones de la tarjeta podrían tenerlos.
 **Permitir siempre** pone en Siempre permitida cada secreto que nombran las ejecuciones marcadas.
-Una ejecución que pide mientras la tarjeta está a la vista se suma a ella, y pulsar la tarjeta tal como estaba antes no hace nada, así que vuelve a leerla y elige.
+Una ejecución que pide mientras la tarjeta está a la vista se suma a ella, y presionar la tarjeta tal como estaba antes no hace nada, así que vuelve a leerla y elige.
 Una petición que Infinitary hace para sí mismo, no para un tripulante, conserva una tarjeta propia.
-Un teléfono, una Mac o una PC con Windows que aprueba por la computadora donde vive tu primer oficial permite todas las ejecuciones marcadas con una pulsación y una confirmación en ella, como Face ID, Touch ID o Windows Hello, para esta vez o para cada tarea.
-Uno con una versión anterior de Infinitary permite una ejecución marcada por cada pulsación.
+Un teléfono, una Mac o una PC con Windows que aprueba por la computadora donde vive tu primer oficial permite todas las ejecuciones marcadas al presionar una sola vez y confirmar en ella, como Face ID, Touch ID o Windows Hello, para esta vez o para cada tarea.
+Uno con una versión anterior de Infinitary permite una ejecución marcada cada vez que se presiona.
 
 ### Cuando una conexión necesita uno {#when-a-connection-needs-one}
 
@@ -190,7 +190,7 @@ Lo que la recibe puede guardarla o enviarla, así que elige esto solo para una c
 Abre la fila del secreto en Configuración → **Secretos** y pulsa **Siempre permitida** junto a **Uso por la tripulación**: la fila dice qué riesgo supone, y cuando eliges **Permitir siempre** tu computadora te pide confirmar.
 Su fila muestra entonces «Siempre permitida» antes de su último uso y mantiene esa advertencia bajo la opción.
 Pulsa **Te pregunta** para volver atrás: la fila pregunta «¿Preguntar antes de usarlo?», y luego tu computadora te pide confirmar.
-En un Mac o PC con Windows vinculado que aprueba usos de secretos también puedes activar o desactivar esta opción, quitar una decisión guardada o detener las aprobaciones.
+En una Mac o PC con Windows vinculada que aprueba usos de secretos también puedes activar o desactivar esta opción, quitar una decisión guardada o detener las aprobaciones.
 
 Un uso con varios secretos se ejecuta sin tarjeta solo cuando todos están en Siempre permitida.
 Siempre permitida es tu sí a que la tripulación use el secreto y a lo que gaste; cualquier otra cosa que haga la ejecución, como enviar, desplegar o publicar, sigue preguntando.
@@ -226,7 +226,7 @@ Puedes permitir un uso desde tu iPhone o iPad mientras estás lejos de tu comput
 
 A partir de entonces, la tarjeta de una petición en el teléfono ofrece **Solo esta vez** y **Ahora no**, y **Permitir para esta tarea** cuando la tarjeta lo ofrece.
 Cada permiso pide Face ID, Touch ID o el código del teléfono.
-En un Mac o PC con Windows que aprueba los usos, elige **Permitir para este proyecto**, **Permitir siempre** o **Permitir durante 10 minutos** y confirma ahí, aunque la computadora de tu primer oficial no tenga pantalla.
+En una Mac o PC con Windows que aprueba los usos, elige **Permitir para este proyecto**, **Permitir siempre** o **Permitir durante 10 minutos** y confirma ahí, aunque la computadora de tu primer oficial no tenga pantalla.
 Una Mac que controla a tu primer oficial desde otro lugar también puede aprobar usos, configurada de la misma forma desde su fila.
 También puede hacerlo una PC con Windows, con Windows Hello en cada permiso.
 Si Windows Hello no está configurado en esa PC, su fila indica que primero lo configures allí; tu contraseña de Windows nunca aprueba en su lugar.
@@ -246,7 +246,7 @@ Infinitary ejecuta el comando o lee el archivo por sí mismo, y solo guarda lo q
 Para un archivo como un .env, **Leerlo** enumera primero los nombres que contiene.
 El tripulante recibe nombres, nunca un valor, y la copia de la otra herramienta se queda como está.
 Puedes elegirlos en la ventana de Infinitary de la computadora donde vive tu primer oficial, o en la tarjeta de tu iPhone o iPad.
-Cuando el comando necesita una clave que guarda Secretos, como la clave de desbloqueo de tu bóveda, **Traer a Secretos** te pide confirmar donde lo eliges, como lo hace un permiso: un teléfono, un Mac o una PC con Windows necesita tener activado **Aprueba usos de secretos** primero.
+Cuando el comando necesita una clave que guarda Secretos, como la clave de desbloqueo de tu bóveda, **Traer a Secretos** te pide confirmar donde lo eliges, como lo hace un permiso: un teléfono, una Mac o una PC con Windows necesita tener activado **Aprueba usos de secretos** primero.
 
 Si la herramienta está en otra de tus computadoras que hacen trabajo, nombra esa computadora en tu petición, y un tripulante que trabaja allí trae los secretos desde ella.
 La tarjeta sigue apareciendo en la computadora donde vive tu primer oficial, con una línea **En la computadora** que nombra la computadora donde se ejecuta el comando.
@@ -336,9 +336,9 @@ Las peticiones siguen esperando hasta que se abra.
 Si Secretos no pudo confirmar si un guardado se conservó, se detiene hasta que reinicies Infinitary: Ajustes te pide reiniciar y no ofrece **Desbloquear o volver a revisar**, porque desbloquear no lo recupera.
 Tras el reinicio, Secretos conserva el guardado solo si tu almacén de secretos lo aceptó.
 
-En Linux, si el almacén de secretos aún no tiene llavero, Secretos muestra **Sin llavero**, con **Configurar llavero**: tu sistema te pide, en el propio ordenador Linux, la contraseña del nuevo llavero; elige tu contraseña de inicio de sesión para que el llavero se abra cada vez que inicies sesión.
-Si no hay un almacén de secretos ni se puede usar el TPM, Secretos muestra **Sin almacén de secretos**: instala GNOME Keyring, o activa el almacén de secretos en KWallet o KeePassXC, y pulsa **Comprobar de nuevo**.
-Una tarjeta que te pide añadir un secreto muestra el mismo paso en lugar de **Guardar secreto**.
+En Linux, si el almacén de secretos aún no tiene llavero, Secretos muestra **Sin llavero**, con **Configurar llavero**: tu sistema te pide, en la propia computadora Linux, la contraseña del nuevo llavero; elige tu contraseña de inicio de sesión para que el llavero se abra cada vez que inicies sesión.
+Si no hay un almacén de secretos ni se puede usar el TPM, Secretos muestra **Sin almacén de secretos**: instala GNOME Keyring, o activa el almacén de secretos en KWallet o KeePassXC, y presiona **Comprobar de nuevo**.
+Una tarjeta que te pide agregar un secreto muestra el mismo paso en lugar de **Guardar secreto**.
 
 Si tu primer oficial vive en una computadora Linux sin pantalla, el aviso del propio almacén de secretos no tiene dónde mostrarse.
 Si ese almacén es GNOME Keyring, abre **Configuración** y luego **Secretos** en la computadora desde la que controlas a tu primer oficial: **Configurar llavero** pide dos veces una contraseña de llavero nueva, y **Desbloquear** pide la contraseña del llavero.
@@ -360,11 +360,11 @@ Consulta [El navegador de la tripulación](/es/the-crews-browser/#signed-in-site
 
 ## Cuando tu primer oficial se muda {#when-your-first-mate-moves}
 
-Antes de la mudanza, revisa si tus Secretos se van con él. Al pulsar **Mudar ahora**, confirma una vez en la computadora que usas.
+Antes de la mudanza, revisa si tus Secretos se van con él. Al presionar **Mudar ahora**, confirma una vez en la computadora que usas.
 Puede ser la computadora que deja tu primer oficial o una Mac o PC con Windows configurada para aprobar el uso de secretos. Usa Touch ID o tu contraseña en Mac, Windows Hello en Windows o tu contraseña en la computadora con Linux que deja tu primer oficial.
 También puedes mudar a tu primer oficial desde otra ventana sin permiso para aprobar. Tus Secretos se quedan donde están, salvo que la nueva computadora ya los guarde con su copia.
 Cuando confirmas, los secretos pasan sellados para que solo la nueva computadora pueda abrirlos.
-Si el llavero de esa computadora está bloqueado cuando tu primer oficial arranca ahí, una tarjeta ahí te pide desbloquearlo y pulsar **Volver a intentar**.
+Si el llavero de esa computadora está bloqueado cuando tu primer oficial arranca ahí, una tarjeta ahí te pide desbloquearlo y presionar **Volver a intentar**.
 Tus dispositivos que aprueban se mudan también, y una Mac que deja tu primer oficial pasa a ser uno de ellos.
 Las decisiones guardadas empiezan vacías en la nueva computadora, y cada secreto vuelve a preguntar hasta que ahí lo permitas para un proyecto o lo pongas en Siempre permitida.
 Si no confirmas, tu primer oficial se queda donde está.

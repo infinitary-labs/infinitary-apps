@@ -147,7 +147,7 @@ Consulta [Primer inicio](/es/first-launch/#connect-a-subscription).
 ## Si tu otra computadora ya tiene un primer oficial {#if-your-other-computer-already-has-a-first-mate}
 
 Cuando una suscripción responde en una computadora, esta ya no muestra su primer inicio.
-Para conservar ese primer oficial y controlar también el de la computadora sin pantalla, abre Configuración → **Dispositivos** y, en **Añadir otro primer oficial**, elige **Pegar su enlace** o **Unirse por su dirección**.
+Para conservar ese primer oficial y controlar también el de la computadora sin pantalla, abre Configuración → **Dispositivos** y, en **Agregar otro primer oficial**, elige **Pegar su enlace** o **Unirse por su dirección**.
 Consulta [Mantener varios primeros oficiales](/es/your-other-computers/#keep-several-first-mates).
 
 Para tener un solo primer oficial, muda en su lugar el que tienes a la computadora sin pantalla:

@@ -67,7 +67,7 @@ Otras palabras en una tarea dicen qué la retiene:
 - «Reintentando en su proveedor»: el proveedor falló, y la app vuelve a intentarlo por su cuenta.
 - «Atascada en su proveedor»: el proveedor rechazó la misma petición tres veces, y tu primer oficial está eligiendo qué hacer.
 - «Bloqueada por otra tarea»: empieza cuando esa tarea termine.
-- «Esperando mientras otra tarea trabaja»: ese Mac tiene poca memoria y empieza una tarea a la vez, así que esta empieza por su cuenta cuando la tarea que trabaja allí haga una pausa o termine.
+- «Esperando mientras otra tarea trabaja»: esa Mac tiene poca memoria y empieza una tarea a la vez, así que esta empieza por su cuenta cuando la tarea que trabaja allí haga una pausa o termine.
 - «Esperando» y algo fuera de la app, como la versión de otro proyecto: una parte de un plan aprobado empieza cuando eso llegue.
 
 Una tarea en cola que espera solo porque ninguna computadora tiene suficiente memoria o procesadores libres ofrece **Iniciar ahora** en su menú y en su registro.
@@ -125,7 +125,7 @@ La pantalla dice «Se detuvo dos veces antes de terminar de iniciarse. Tu trabaj
 - **Reintentar** inicia Infinitary una vez más.
 - **Restablecer Infinitary** empieza de nuevo como recién instalado.
   Pregunta primero, con **Conservar todo** para volver, y después tu computadora confirma que eres tú.
-  Elimina todo lo que Infinitary guarda en la computadora que estás usando, mientras que los proyectos en tus propias carpetas conservan todos sus archivos y commits.
+  Elimina todo lo que Infinitary guarda en la computadora que estás usando, mientras que los proyectos en tus propias carpetas conservan todos sus archivos y confirmaciones.
 - **Salir** cierra la pantalla, que vuelve a aparecer la próxima vez que se inicia Infinitary.
 
 Las pantallas que Infinitary muestra cuando no puede abrir tu trabajo guardado también ofrecen **Restablecer Infinitary**.

@@ -239,7 +239,7 @@
   "taskQueueWaitDecision": "Esperando tu decisión",
   "taskQueueWaitEvent": "Esperando {event}",
   "taskQueueWaitFilingUnread": "Tu primer oficial aún no la ha revisado",
-  "taskQueueWaitFilingYours": "Espera a que pulses Iniciar",
+  "taskQueueWaitFilingYours": "Espera a que presiones Iniciar",
   "taskQueueWaitFirstmateGo": "Esperando la señal del primer oficial para empezar",
   "taskQueueWaitLevelHigh": "Esperando un modelo para tareas difíciles",
   "taskQueueWaitLevelHighAllowance": "Esperando un modelo para tareas difíciles con asignación disponible",
@@ -303,7 +303,7 @@
   "taskStatusComputerUpdating": "Se está actualizando: {computer}",
   "taskStatusCouldNotStart": "No se pudo iniciar",
   "taskStatusDecisionReady": "Hay una tarjeta de decisión lista",
-  "taskStatusFirstmateOnStart": "Tu primer oficial la hace cuando pulsas Iniciar",
+  "taskStatusFirstmateOnStart": "Tu primer oficial la hace cuando presionas Iniciar",
   "taskStatusHeld": "Retenida",
   "taskStatusPartsDoWork": {
     "plural": "count",

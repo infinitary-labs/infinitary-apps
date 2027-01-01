@@ -43,7 +43,7 @@ Déjala vacía, e Infinitary crea una clave a partir del nombre del proyecto.
 
 Para un proyecto alojado en otro sitio, pídeselo a tu primer oficial.
 
-Si hay cuentas limitadas a proyectos seleccionados, **Añadir proyecto** las muestra con casillas sin marcar. Marca solo las cuentas que puede usar el proyecto nuevo. Las configuradas para **Todos los proyectos** ya lo incluyen.
+Si hay cuentas limitadas a proyectos seleccionados, **Agregar proyecto** las muestra con casillas sin marcar. Marca solo las cuentas que puede usar el proyecto nuevo. Las configuradas para **Todos los proyectos** ya lo incluyen.
 
 ## Tu inicio de sesión de GitHub, GitLab o Bitbucket {#your-github-gitlab-or-bitbucket-sign-in}
 
@@ -95,7 +95,7 @@ En **Ajustes → Integraciones**, pulsa **Cambiar** en **Confirma como**, debajo
 Elige **Usar la configuración de Git** para mantener los valores predeterminados.
 Si ninguno indica un nombre, las nuevas confirmaciones llevan la dirección privada de commits que GitHub o GitLab da a tu cuenta, que las vincula contigo sin mostrar tu correo; **Confirma como** la muestra.
 En un GitHub Enterprise Server, esa dirección puede no vincularse con tu cuenta.
-Esto no cambia tu inicio de sesión ni los commits anteriores.
+Esto no cambia tu inicio de sesión ni las confirmaciones anteriores.
 
 ## Varios repositorios en un proyecto {#several-repositories-in-one-project}
 
@@ -151,7 +151,7 @@ Las etiquetas te ayudan a encontrar y agrupar tareas, y nada más en Infinitary 
 La página de un proyecto enumera sus etiquetas en **Etiquetas**, cada una con el número de tareas que la llevan.
 
 - **Sugerir etiquetas**, que aparece mientras un proyecto no tiene etiquetas, pide a tu primer oficial que lea las tareas del proyecto y responda con una tarjeta de etiquetas sugeridas que puedes cambiar respondiendo.
-- **Añadir una etiqueta** pide el nombre de la etiqueta y qué tareas entran.
+- **Agregar una etiqueta** pide el nombre de la etiqueta y qué tareas entran.
 - **Editar** cambia el nombre o la descripción de una etiqueta.
   Una etiqueta a la que le cambias el nombre sigue en las tareas que la llevan.
 - **Quitar** saca la etiqueta de todas las tareas que la llevan, después de una pregunta que dice cuántas son.
@@ -238,7 +238,7 @@ Abre un proyecto en **Configuración → Proyectos** para elegir cómo se fusion
 
 **Rama de trabajo** nombra la rama de la que empieza el trabajo nuevo, con la que se pone al día y hacia la que se ofrece.
 La carpeta del proyecto se pone al día en esa rama después de una fusión.
-Se pide a un ordenador emparejado que se actualice antes de que el trabajo nuevo de ese proyecto empiece allí.
+Se pide a una computadora emparejada que se actualice antes de que el trabajo nuevo de ese proyecto empiece allí.
 Déjala vacía para usar la rama predeterminada del proyecto.
 Un nombre que no es una rama donde vive el proyecto se rechaza, y el trabajo no empieza desde otra rama.
 Una solicitud de incorporación que apuntes a otra rama sigue apuntando allí.
@@ -261,7 +261,7 @@ En GitHub, para una solicitud de incorporación de cambios cuentan las ejecucion
 
 En un proyecto con solicitudes de incorporación de cambios por lotes, el panel **Lotes** te deja llevar sus lotes a mano, y tu primer oficial hace lo mismo cuando se lo pides.
 **Empezar ahora** empieza el lote en espera antes de que termine la espera entre lotes.
-**Pausar** retiene los lotes nuevos, incluso pasada esa espera y tras un reinicio, hasta que pulses **Reanudar**.
+**Pausar** retiene los lotes nuevos, incluso pasada esa espera y tras un reinicio, hasta que presiones **Reanudar**.
 Estos botones funcionan igual en la ventana de Infinitary en otra computadora que controla a tu primer oficial.
 **Detener** cierra el lote que se está comprobando después de preguntarte: sus cambios vuelven al principio de la fila, conservan su aprobación y esperan en pausa hasta que los empieces.
 Sus comprobaciones que siguen en marcha donde vive el proyecto se cancelan, salvo en Bitbucket Data Center, cuyas comprobaciones ejecuta otro servicio.
@@ -326,7 +326,7 @@ En GitHub, un cambio **Cuidadoso** la termina con un registro de revisión, ocul
 
 **Indicar la ayuda de IA** está activado en un proyecto cuyos cambios pasan por solicitudes de incorporación de cambios.
 Cuando un tripulante revisa la solicitud de incorporación de cambios de otra persona, el comentario que publica empieza con una línea que dice que lo escribió un tripulante de Infinitary.
-Cambia la línea y pulsa **Guardar**, o desactiva el interruptor para no incluirla.
+Cambia la línea y presiona **Guardar**, o desactiva el interruptor para no incluirla.
 
 ## Ajustes desde los archivos de un proyecto {#settings-from-a-projects-files}
 

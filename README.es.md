@@ -68,7 +68,7 @@ Funciona con la IA que ya pagas: Claude, Codex (ChatGPT), Grok, Copilot, Kimi Co
 
 ## Sin ataduras a un proveedor.
 
-**Tus equipos. Tus suscripciones de IA.** Los modelos de IA se ejecutan en tu proveedor con las suscripciones, claves o endpoints personalizados que ya tienes. Tu trabajo llega allí directamente desde tu equipo. Inicia sesión con Claude, Codex (ChatGPT), Grok, Copilot, Kimi Code, OpenRouter, Amazon Bedrock o una API personalizada. Añade una sola vez tus otros Mac, equipos Linux y PC con Windows: se conectan a través de tu propia red privada.
+**Tus equipos. Tus suscripciones de IA.** Los modelos de IA se ejecutan en tu proveedor con las suscripciones, claves o endpoints personalizados que ya tienes. Tu trabajo llega allí directamente desde tu equipo. Inicia sesión con Claude, Codex (ChatGPT), Grok, Copilot, Kimi Code, OpenRouter, Amazon Bedrock o una API personalizada. Añade una sola vez tus otras Mac, equipos Linux y PC con Windows: se conectan a través de tu propia red privada.
 
 ## Y más
 
@@ -89,7 +89,7 @@ Descarga Infinitary desde la página de descargas:
 
 El instalador de Windows aún no está firmado con un certificado que Microsoft verifique, así que Windows muestra dos avisos antes de instalarlo. La página de descargas indica qué elegir en cada aviso.
 
-Homebrew es una alternativa para instalarlo en un Mac si prefieres no usar la descarga. La copia instalada con Homebrew se actualiza a través de Homebrew, no desde la aplicación.
+Homebrew es una alternativa para instalarlo en una Mac si prefieres no usar la descarga. La copia instalada con Homebrew se actualiza a través de Homebrew, no desde la aplicación.
 
 ```sh
 brew install --cask infinitary-labs/tap/infinitary
@@ -97,7 +97,7 @@ brew install --cask infinitary-labs/tap/infinitary
 
 Qué necesitas:
 
-- Un Mac con chip de Apple o Intel, un equipo Linux con chip x64 o ARM64, o un PC con Windows 11 y chip x64 (experimental).
+- Una Mac con chip de Apple o Intel, un equipo Linux con chip x64 o ARM64, o una PC con Windows 11 y chip x64 (experimental).
 - Al menos una suscripción de IA o una clave de API. Para usar Claude, instala primero Claude Code; Infinitary utiliza tu copia.
 - Lo ideal es un equipo que permanezca encendido. El primer oficial trabaja mientras ese equipo está activo, y tus otros dispositivos se conectan a él allí.
 

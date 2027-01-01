@@ -105,7 +105,7 @@ Cuando es anterior, obtiene esa versión por sí sola y se reinicia con ella cua
 Su fila en Configuración → **Dispositivos** dice cuánto lleva, y **Actualizar app** obtiene la versión de inmediato.
 Las palabras escritas ahí y aún no enviadas detienen el reinicio hasta que se envían o se borran.
 Una copia de Homebrew ejecuta su actualización de Homebrew en cuanto Homebrew ofrece esa versión, y un AppImage reemplaza su archivo.
-En un PC con Windows, el trabajo guarda su propia copia de Infinitary, aparte de la app instalada, desde su primera actualización; después, la app de ese PC ejecuta su instalador y ese trabajo sigue en marcha.
+En una PC con Windows, el trabajo guarda su propia copia de Infinitary, aparte de la app instalada, desde su primera actualización; después, la app de esa PC ejecuta su instalador y ese trabajo sigue en marcha.
 Cuando esa app no puede actualizarse por sí sola, como una copia de un paquete .deb o .rpm, que pide una contraseña, su fila y una tarjeta dicen qué hacer ahí.
 
 En una computadora que controla a tu primer oficial, las actualizaciones empiezan en la computadora donde vive tu primer oficial, ya que todas las demás computadoras siguen luego su versión.
@@ -151,7 +151,7 @@ Consulta [Una computadora aparece dos veces](/es/troubleshooting/#a-computer-is-
 
 **Restablecer Infinitary**, una fila de Configuración → **General**, devuelve Infinitary en la computadora que estás usando al estado en que quedó al instalarlo, y conserva la app.
 Elimina todo lo que Infinitary guarda en esa computadora, incluidas las tareas, los inicios de sesión, los Secretos, la configuración y los dispositivos vinculados.
-Los proyectos en tus propias carpetas conservan todos sus archivos y commits.
+Los proyectos en tus propias carpetas conservan todos sus archivos y confirmaciones.
 Para borrar solo las tareas, usa **Eliminar los datos de las tareas**, la fila de arriba.
 
 1. Presiona **Restablecer**.

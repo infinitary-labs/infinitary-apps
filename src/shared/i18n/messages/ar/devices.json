@@ -574,6 +574,8 @@
   "devicesTerminalInstalledStartFailed": "تعذّر بدء Infinitary المثبّت على هذا الحاسوب.",
   "devicesTerminalJoinNotSaved": "تعذّر على {here} حفظ ما قدّمه ذلك الأمر، وقد استُخدم الأمر الآن. أنشئ أمرًا جديدًا على {home}.",
   "devicesTerminalJoinedControlOnly": "تم الانضمام. لا يأخذ {here} أي عمل لـ {home}.",
+  "devicesTerminalLeftInPlace": "ترك Infinitary ما لا يمكنه التأكد من أنه أنشأه: {places}.",
+  "devicesTerminalLeftNeeded": "احتفظ Infinitary بنسخه من المشاريع في {places}، لأن مجلدًا تركه هنا يحتاج إليها.",
   "devicesTerminalStartHeld": "لم يبدأه Windows بعد. لاستخدام Infinitary الآن، افتح نافذته.",
   "devicesTerminalWorkHeld": "لم يبدأ Windows عمله لـ {home} بعد. يواصل Infinitary المحاولة ما دمت مسجّل الدخول.",
   "devicesTerminalWorkHeldNext": "إذا بقي الأمر كذلك، فأعد تشغيل هذا الحاسوب وسجّل الدخول مجددًا.",

@@ -556,6 +556,8 @@
   "devicesTerminalInstalledStartFailed": "Nie udało się uruchomić Infinitary zainstalowanego na tym komputerze.",
   "devicesTerminalJoinNotSaved": "{here} nie mógł zapisać tego, co dało mu to polecenie, a polecenie zostało już użyte. Utwórz nowe na komputerze {home}.",
   "devicesTerminalJoinedControlOnly": "Połączono. {here} nie przyjmuje pracy dla komputera {home}.",
+  "devicesTerminalLeftInPlace": "Infinitary pozostawiło to, czego nie rozpoznaje jako utworzone przez siebie: {places}.",
+  "devicesTerminalLeftNeeded": "Infinitary zachowało swoje kopie projektów w {places}, ponieważ potrzebuje ich pozostawiony tu folder.",
   "devicesTerminalStartHeld": "Windows jeszcze tego nie uruchomił. Aby użyć Infinitary teraz, otwórz jego okno.",
   "devicesTerminalWorkHeld": "Windows nie uruchomił jeszcze jego pracy dla komputera {home}. Infinitary próbuje dalej, dopóki trwa twoja sesja.",
   "devicesTerminalWorkHeldNext": "Jeśli tak zostanie, uruchom ten komputer ponownie i zaloguj się jeszcze raz.",

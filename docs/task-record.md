@@ -1141,7 +1141,15 @@ There a failed save and a copy in use are told: any other removal that fails is 
 
 A person can move or remove a task's copy and put a folder of their own at its path, so the path alone never says whose a folder is.
 Every cleanup asks one rule, `folderAtCopy` (`src/core/workspace/ownCopy.ts`), before it saves from, moves or deletes the folder at a task's place:
-a close, a discard, a purge, the start's retries, the removal after a move between computers, the start's pass over folders no record explains, and a joined computer's keep, retire and discard.
+a close,
+a discard,
+a purge,
+the start's retries,
+the removal after a move between computers,
+the start's pass over folders no record explains,
+a joined computer's keep,
+retire and discard,
+and the removal of that computer.
 
 - **The mark.**
   Each copy is marked as its task's when it is made or taken back (`markCopy`): a private ref, `refs/worktree/infinitary/copy-of/<task>`, in the copy's own git data.
@@ -1152,6 +1160,7 @@ a close, a discard, a purge, the start's retries, the removal after a move betwe
 - **A copy with neither mark nor note** was made before copies had them.
   A copy that a computer's own service handed over has a mark and no note.
   It is the task's while it has the task's own branch checked out in the task's repository; on any other branch, or detached, it is left.
+  Only a joined computer's own removal also takes it then, while the task is recorded as open there (`docs/helper/what-a-removal-leaves.md`).
   In the place of either copy, a person's worktree on the task's own branch still counts as the task's.
 - **A folder that is not the task's** stays exactly as it was.
   The task closes as with its copy missing: what its branch holds is saved, and the branch goes unless a working copy still has it checked out, as one the person moved does.
@@ -1167,6 +1176,8 @@ a close, a discard, a purge, the start's retries, the removal after a move betwe
   A discard keeps it at the home and lets it go on a computer that runs work.
   On either computer it also goes at the first start that finds nothing in the clone's place.
   Until then a computer that runs work keeps the task's data, which names the container, when the home asks to remove it.
+- **A start** that finds a folder with files and no `.git` at its task's place refuses and leaves it (`createTaskWorktree`): it can be a person's, or the task's own copy whose `.git` is gone.
+  A folder with no files in it is replaced.
 - **A move** to another computer or repository writes that line in place of the one that says the copy was removed.
   When the task's copy had stayed through an earlier try, the note's data also names the ref that holds its work (`helper/working-copy-in-use.md`).
 - **A folder no record explains** stays with one feed line at each start that says why: it is not marked as a task's own copy, or its project's folder is not where it was.

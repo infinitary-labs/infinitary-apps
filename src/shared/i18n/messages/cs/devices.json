@@ -556,6 +556,8 @@
   "devicesTerminalInstalledStartFailed": "Infinitary nainstalovaný na tomto počítači se nepodařilo spustit.",
   "devicesTerminalJoinNotSaved": "{here} nemohl uložit to, co mu ten příkaz předal, a příkaz je už použitý. Vytvořte nový na počítači {home}.",
   "devicesTerminalJoinedControlOnly": "Připojeno. {here} nepřijímá práci pro počítač {home}.",
+  "devicesTerminalLeftInPlace": "Infinitary ponechal to, u čeho nedokáže poznat, že to sám vytvořil: {places}.",
+  "devicesTerminalLeftNeeded": "Infinitary si ponechal své kopie projektů v {places}, protože je potřebuje složka, kterou tu nechal.",
   "devicesTerminalStartHeld": "Windows to zatím nespustil. Pokud chcete Infinitary použít hned, otevřete jeho okno.",
   "devicesTerminalWorkHeld": "Windows zatím nespustil jeho práci pro počítač {home}. Infinitary to zkouší dál, dokud jste přihlášeni.",
   "devicesTerminalWorkHeldNext": "Pokud to tak zůstane, restartujte tento počítač a znovu se přihlaste.",

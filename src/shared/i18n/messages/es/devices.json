@@ -547,6 +547,8 @@
   "devicesTerminalInstalledStartFailed": "El Infinitary instalado en esta computadora no pudo iniciarse.",
   "devicesTerminalJoinNotSaved": "{here} no pudo guardar lo que le dio ese comando, y el comando ya está usado. Crea uno nuevo en {home}.",
   "devicesTerminalJoinedControlOnly": "Se unió. {here} no acepta trabajo para {home}.",
+  "devicesTerminalLeftInPlace": "Infinitary dejó como estaba lo que no puede saber si creó: {places}.",
+  "devicesTerminalLeftNeeded": "Infinitary conservó sus copias de proyectos en {places}, porque una carpeta que dejó aquí las necesita.",
   "devicesTerminalStartHeld": "Windows aún no lo ha iniciado. Para usar Infinitary ahora, abre su ventana.",
   "devicesTerminalWorkHeld": "Windows aún no ha iniciado su trabajo para {home}. Infinitary lo sigue intentando mientras tengas la sesión iniciada.",
   "devicesTerminalWorkHeldNext": "Si sigue así, reinicia esta computadora y vuelve a iniciar sesión.",

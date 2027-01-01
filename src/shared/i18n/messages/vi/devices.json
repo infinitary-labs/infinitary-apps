@@ -529,6 +529,8 @@
   "devicesTerminalInstalledStartFailed": "Infinitary đã cài trên máy tính này không khởi chạy được.",
   "devicesTerminalJoinNotSaved": "{here} không thể lưu những gì lệnh đó cung cấp, và lệnh đã được dùng. Hãy tạo một lệnh mới trên {home}.",
   "devicesTerminalJoinedControlOnly": "Đã tham gia. {here} không nhận công việc cho {home}.",
+  "devicesTerminalLeftInPlace": "Infinitary giữ nguyên những gì không thể xác định là do mình tạo: {places}.",
+  "devicesTerminalLeftNeeded": "Infinitary giữ lại các bản sao dự án của mình trong {places}, vì một thư mục được giữ lại ở đây cần đến chúng.",
   "devicesTerminalStartHeld": "Windows chưa khởi chạy. Để dùng Infinitary ngay, hãy mở cửa sổ của nó.",
   "devicesTerminalWorkHeld": "Windows chưa khởi chạy công việc của máy này cho {home}. Infinitary tiếp tục thử khi bạn còn đăng nhập.",
   "devicesTerminalWorkHeldNext": "Nếu vẫn như vậy, hãy khởi động lại máy tính này rồi đăng nhập lại.",

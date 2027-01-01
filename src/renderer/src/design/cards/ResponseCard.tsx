@@ -37,7 +37,7 @@ export type ResponseCardProps = {
    * that says its own title is given drawn, and the body then opens with its
    * words. One given as a function leaves the title and the chrome beside it
    * to open the body's scroller as any card's do, and draws the title's name
-   * it is handed while the title is out of sight.
+   * it is handed, on the desktop, while the title is out of sight.
    */
   chrome?: React.ReactNode | ((backToTitle: React.ReactNode) => React.ReactNode);
   recordTaskId?: string;
@@ -782,8 +782,8 @@ export function ResponseCard({
             </div>
           )}
           {lead && (
-            // The rows that open the body scroll away with it, and the title
-            // then stands in the head's line (./cardLead).
+            // The rows that open the body scroll away with it, and on the
+            // desktop the title then stands in the head's line (./cardLead).
             <div ref={leadRef} data-card-lead="" style={{ paddingBlock: `${CARD_LEAD_AIR} 12px` }}>
               {phone &&
                 (reviewFinding || quick || theirs || headExtra || meta || place || model) && (

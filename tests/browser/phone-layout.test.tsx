@@ -86,6 +86,31 @@ async function scrolledTo(top: number): Promise<void> {
   await afterNextFrame();
 }
 
+/** A reply of five lines, as Shift+Return types it. */
+const FIVE_LINES =
+  "One{Shift>}{Enter}{/Shift}Two{Shift>}{Enter}{/Shift}Three{Shift>}{Enter}{/Shift}Four{Shift>}{Enter}{/Shift}Five";
+
+/**
+ * A keyboard takes so much of the page that the reply being typed fills all
+ * the room under the top line. Its newest line stays in sight, also as a
+ * finger lifts, which looks at the field again with no size changed.
+ */
+async function tallReplyStaysOverKeyboard(field: HTMLElement): Promise<void> {
+  const room = rect("[data-card-body]").bottom - rect("[data-card-head]").bottom;
+  await page.viewport(PHONE.width, Math.round(PHONE.height - room + field.offsetHeight));
+  await stageAtRest();
+  const newestLineShown = () =>
+    field.getBoundingClientRect().bottom <= rect("[data-card-body]").bottom;
+  await expect.poll(newestLineShown).toBe(true);
+  for (let lift = 0; lift < 3; lift++) {
+    window.dispatchEvent(new PointerEvent("pointerup"));
+    await afterNextFrame();
+    await afterNextFrame();
+    expect(newestLineShown()).toBe(true);
+  }
+  expect(document.activeElement).toBe(field);
+}
+
 /**
  * A finger across the shown card's title for `took` ms, in the touches a phone
  * sends. The touches carry their own times: sent at once they would all be a
@@ -234,7 +259,10 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
 
   // Section: the merge card arrives at a phone's size, its checks, risk, three buttons and two replies drawn.
   await page.viewport(PHONE.width, PHONE.height);
-  const cards = home["inf:cards:list"] as Card[];
+  // A note with words to read on, over a footer short enough to stay.
+  const cards = (home["inf:cards:list"] as Card[]).map((card) =>
+    card.title === TITLES[0] ? { ...card, body: WORDS } : card,
+  );
   const threads = home["inf:cards:thread"];
   if (!threads) throw new Error("The seeded home read no thread");
   bridge.answer("inf:cards:thread", threads);
@@ -297,31 +325,47 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   await expect.poll(fieldInSight).toBe(true);
   expect(document.activeElement).toBe(field);
   expect(shownEntry()?.querySelector("[data-card-foot-follows]")).not.toBeNull();
+  await page.viewport(PHONE.width, PHONE.height);
+  await stageAtRest();
+  await userEvent.fill(field, "");
+  await userEvent.keyboard(FIVE_LINES);
+  await tallReplyStaysOverKeyboard(field);
+  await userEvent.fill(field, "");
   field.blur();
   await page.viewport(PHONE.width, PHONE.height);
   await stageAtRest();
 
-  // Section: a revision leaves the captain where they read.
+  // Section: a revision that adds a line under the title leaves the words being read where they stood.
+  // Safari has no scroll anchoring of its own, so the card's own place is what holds them.
+  const unanchored = document.createElement("style");
+  unanchored.textContent = "[data-card-body] { overflow-anchor: none; }";
+  document.head.append(unanchored);
+  const sixth = async () =>
+    rect("[data-card-body] iframe").top +
+    (await inCardBody(
+      MERGE,
+      () => document.querySelectorAll("p")[5]?.getBoundingClientRect().top ?? 0,
+    ));
   await scrolledTo(900);
+  const lead = rect("[data-card-lead]").height;
+  const read = await sixth();
   const longer = cards.map((card) =>
     card.title === MERGE
-      ? { ...card, body: card.body.replace("Paragraph 10.", "Paragraph 10, revised.") }
+      ? {
+          ...card,
+          body: card.body.replace("Paragraph 10.", "Paragraph 10, revised."),
+          changes: { at: Date.now(), added: 1, removed: 0, rewritten: false, marks: [] },
+        }
       : card,
   );
   bridge.push("inf:cards", longer);
   await expect
     .poll(() => inCardBody(MERGE, () => document.body.innerText))
     .toContain("Paragraph 10, revised.");
-  await afterNextFrame();
-  expect(scroller().scrollTop).toBe(900);
-
-  // Section: Space reads on by the room the top line leaves, so no line is passed unseen.
-  scroller().focus();
-  const room = rect("[data-card-body]").bottom - rect("[data-card-head]").bottom;
-  await userEvent.keyboard(" ");
-  await expect.poll(() => scroller().scrollTop).toBeGreaterThan(900);
+  await expect.poll(() => rect("[data-card-lead]").height).toBeGreaterThan(lead);
   await stageAtRest();
-  expect(scroller().scrollTop).toBeLessThanOrEqual(900 + room);
+  await expect.poll(async () => Math.abs((await sixth()) - read)).toBeLessThan(1);
+  unanchored.remove();
 
   // Section: Find brings its match clear of the top line.
   await scrolledTo(scroller().scrollHeight);
@@ -351,5 +395,22 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   await stageAtRest();
   expect(shownEntry()?.querySelector("[data-card-foot-follows]")).toBeNull();
   expect(rect("[data-card-foot]").bottom).toBeCloseTo(rect("[data-card-body]").bottom, 0);
+
+  // Section: Space reads on by the room the top line and that footer leave, so no line is passed unseen.
+  const room = rect("[data-card-foot]").top - rect("[data-card-head]").bottom;
+  await scrolledTo(0);
+  scroller().focus();
+  await userEvent.keyboard(" ");
+  await expect.poll(() => scroller().scrollTop).toBeGreaterThan(room / 2);
+  await stageAtRest();
+  expect(scroller().scrollTop).toBeLessThanOrEqual(room);
+
+  // Section: under a footer that stays, a tall reply over the keyboard leaves the words where they were read.
+  await scrolledTo(300);
+  const noteField = inShown("[data-card-comment-row] textarea");
+  await userEvent.click(noteField);
+  await userEvent.keyboard(FIVE_LINES);
+  await tallReplyStaysOverKeyboard(noteField);
+  expect(scroller().scrollTop).toBe(300);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

@@ -354,7 +354,7 @@ Height: a card is at most the stage's room for it, and only its reading space gi
 While the camera and microphone row shows, that space keeps 36 px, the row's words and buttons whole, and the field gives way for it.
 Before the body scrolls, the chrome takes its compact form: two or more files fold to one named row, and the count and Decline sit beside the field when the buttons would need two rows (#627).
 A card has one scroller: the title, the revised line, the You asked line and the unsafe-reader line open it, and the body's words follow, so reading on gives their room to the words while the head with close, the attachment, the action row and the reply row stay.
-Once the whole title is out of sight, the head's line shows its words in the meta line's place, in the title's own face at `--text-sm`, cut with an ellipsis, and pressing them scrolls back to the whole title (rest: Back to the title); the meta line returns with the title.
+On the desktop, once the whole title is out of sight, the head's line shows its words in the meta line's place, in the title's own face at `--text-sm`, cut with an ellipsis, and pressing them scrolls back to the whole title (rest: Back to the title); the meta line returns with the title.
 On a phone's screen (`phone`), in the apps and in a paired browser, that scroller holds the whole card: its top line, the words, the footer (checks, reply row, buttons) and the replies.
 The footer comes after the words while it and the top line take more than a quarter of the stage's room, and otherwise stays at the card's foot under a hairline (`../devices/PhoneView.prompt.md`, "A card in a phone's browser").
 A card too short for its title and any words starts with the title scrolled up, and gets it back when it has the room.
@@ -521,7 +521,7 @@ Hide only hides; the saved card, its thread and its record keep everything.
 - **PAST strip.**
   The first row, `--text-sm` `--fg-3`: a `Past` mark in `--accent`, the task key where the card has a task, then how it ended and when: `You chose Approve and build`, `Closed without choosing`, `Withdrawn by its author`, `Taken down when the task ended`, `Taken down by the app`, `Closed as a duplicate`; the time reads absolute (`2 Oct, 18:14`).
   `You chose` is only the captain's own click on a footer button; a choice the body's own script made reads in its card author's name, `Your first mate chose Keep this chart` or `Its crewmate chose Keep this chart`.
-  While the title is scrolled out of sight its name takes the ending's place in the strip, and a press scrolls back to it; the strip carries no other button but Hide.
+  On the desktop, while the title is scrolled out of sight its name takes the ending's place in the strip, and a press scrolls back to it; the strip carries no other button but Hide.
   A first mate card with a recorded writer shows its saved model chip below this strip, above its title; the strip itself does not change.
   Words: past card, never version, lifecycle or resolution.
 - **The body is the version the captain last saw**, in the normal card frame, with its figures and pictures.

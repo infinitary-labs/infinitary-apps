@@ -125,15 +125,19 @@ export function usePhoneCard(enabled: boolean): PhoneCard {
       body.style.setProperty(COVERED.below, `${below}px`);
       return { above, below };
     };
-    /** How far the field stands out of sight, by the least scroll that brings it back; 0 while it is seen. */
+    /**
+     * How far the field stands out of sight, by the least scroll that brings it
+     * back; 0 while it is seen. Its foot comes first, where the newest line is:
+     * a reply taller than its room is never scrolled back under the keyboard.
+     */
     const lost = (at: HTMLElement) => {
-      const box = body.getBoundingClientRect();
-      const { above, below } = coveredEdges(body);
+      // No scroll moves a field in a footer that stays: `cover` keeps its foot in sight.
+      if (!follows) return 0;
+      const edge = body.getBoundingClientRect().top;
       const { top: start, bottom: end } = at.getBoundingClientRect();
-      // The pinned footer's own field is covered by nothing below it.
-      const past = end + FIELD_AIR - (box.top + body.clientHeight - (follows ? below : 0));
+      const past = end + FIELD_AIR - (edge + body.clientHeight);
       if (past > 0) return past;
-      return Math.min(0, start - FIELD_AIR - (box.top + above));
+      return Math.min(0, Math.max(past, start - FIELD_AIR - (edge + coveredEdges(body).above)));
     };
     const settle = () => {
       decide();

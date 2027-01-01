@@ -707,11 +707,12 @@ the revised line,
 the You asked line and the unsafe-reader line stand in `data-card-lead`,
 the scroller's first child,
 so reading on gives their room to the words.
-Once the whole title is out of sight the head's line shows its words in the meta line's place,
+On the desktop,
+once the whole title is out of sight the head's line shows its words in the meta line's place,
 cut with an ellipsis,
 and pressing them scrolls back to the whole title (`useTitleAway`,
 `design/cards/cardLead.ts`).
-A past card's title and risk chart open its scroller the same way, and its PAST strip shows the title's words in the ending's place.
+A past card's title and risk chart open its scroller the same way, and on the desktop its PAST strip shows the title's words in the ending's place.
 A place in the body is kept beside the lead's height it was read with (`cards/cardReadingPlace.ts`),
 so a revised line or a longer title above the words leaves the line being read where it stood;
 Find,
@@ -723,7 +724,8 @@ Chromium does not render a sandboxed frame that is out of sight,
 so a body scrolled out of view never reports its drawing,
 and the stage would hold the previous card for the full hold limit before showing this one undrawn.
 A card too short even for its head and the rows under it scrolls as a whole rather than cutting them off: at 150% in the smallest window, while a notice takes room or under several rows of chrome.
-`cardPresentation` counts the head, the camera and microphone row and the rows under the middle as chrome.
+On the desktop `cardPresentation` counts the head, the camera and microphone row and the rows under the middle as chrome.
+On a phone's page the body holds those rows too, and no line repeats the title (`docs/browser-door.md`, "On a phone's screen").
 The lead is part of the body's own height, watched there with the body's other children, and the middle itself is never observed.
 `window-size.spec.ts` ("a card in a short window keeps its reading room and every control") checks that a card first shown at 150% in the smallest window draws with its controls whole,
 that at 1280 × 650 and at 150% in a 1200 × 800 window the card gives way only as much as the page with its title and controls whole,

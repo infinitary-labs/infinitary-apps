@@ -84,8 +84,11 @@ export function followReading(): () => void {
   let resting: number | undefined;
   /** Where the words stood at the last scroll heard. */
   let stood = 0;
-  /** They stay there as focus reaches a hidden footer that stays, which a browser scrolls to before or after it says so. */
-  let keeps = false;
+  /**
+   * What the scroll a browser makes for focus in the card comes to, which it makes before or after it says so:
+   * the words go back where they stood for a hidden footer that stays, or the move counts as the page's own.
+   */
+  let focusing: "back" | "counted" | null = null;
 
   const changed = () => {
     words = null;
@@ -123,12 +126,10 @@ export function followReading(): () => void {
       changed();
       words = at;
     }
-    if (keeps) {
-      keeps = false;
-      at.scrollTop = stood;
-      chrome.rebase();
-    }
-    if (pageMoved(at)) {
+    const forFocus = focusing !== null;
+    if (focusing === "back") at.scrollTop = stood;
+    focusing = null;
+    if (pageMoved(at) || forFocus) {
       samples = [];
       chrome.rebase();
     }
@@ -148,12 +149,12 @@ export function followReading(): () => void {
   const focused = (event: FocusEvent) => {
     const at = event.target;
     if (isControl(at)) {
-      if (chrome.hidden && words && at.closest(STAYING_FOOTER)) {
-        keeps = true;
-        words.scrollTop = stood;
+      if (words?.contains(at)) {
+        focusing = chrome.hidden && at.closest(STAYING_FOOTER) ? "back" : "counted";
+        if (focusing === "back") words.scrollTop = stood;
         // A browser that did not scroll for the focus owes no scroll event.
         requestAnimationFrame(() => {
-          keeps = keeps && words !== null && Math.abs(words.scrollTop - stood) >= 1;
+          if (words === null || Math.abs(words.scrollTop - stood) < 1) focusing = null;
         });
       }
       showBars();

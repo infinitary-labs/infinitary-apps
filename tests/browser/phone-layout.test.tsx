@@ -469,22 +469,43 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
 
   // Section: focus in a footer that follows the words, hidden bars or not, brings what it reached into sight.
   await stageAtRest();
-  const inFooter = ["[data-card-actions] button", "[data-card-comment-row] textarea"];
-  for (const part of inFooter) {
+  /** Focuses a part of the footer out of sight below, with the words at `from`. */
+  const focusBelow = async (part: string, from: number) => {
     await scrolledTo(0);
     await scrolledTo(4);
-    await scrolledTo(200);
+    await scrolledTo(from);
     await barsStill();
-    expect(reading()).toBe(true);
+    expect(reading()).toBe(from > 40);
     const control = inShown(part);
     expect(rect(part).top).toBeGreaterThan(cardEdges().bottom);
     control.focus();
-    await barsStill();
     await afterNextFrame();
+    await barsStill();
     expect(reading()).toBe(false);
     expect(rect(part).top).toBeGreaterThanOrEqual(rect("[data-card-head]").bottom);
     expect(rect(part).bottom).toBeLessThanOrEqual(cardEdges().bottom);
     control.blur();
+  };
+  const footerButton = "[data-card-actions] button";
+  await focusBelow(footerButton, 200);
+  await focusBelow("[data-card-comment-row] textarea", 200);
+
+  // Section: so it does short of the card's end, over a long thread: the scroll to a button is no reading on.
+  const cardId = cards.find((card) => card.title === MERGE)?.id ?? "";
+  bridge.push("inf:cards:thread", {
+    cardId,
+    messages: useShellStore.getState().threads[cardId]?.map((message) => ({
+      ...message,
+      text: `${message.text} `.repeat(60),
+    })),
+  });
+  await expect
+    .poll(() => rect("[data-card-thread-below]").height)
+    .toBeGreaterThan(1.5 * PHONE.height);
+  await stageAtRest();
+  for (const from of [200, 4]) {
+    await focusBelow(footerButton, from);
+    expect(rect("[data-card-thread-below]").bottom).toBeGreaterThan(cardEdges().bottom + 200);
   }
 
   // Section: a note's short footer stays at the card's foot, wherever its words stand.

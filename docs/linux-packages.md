@@ -121,7 +121,12 @@ An AppImage cannot require it: its work draws on an X session's display while th
 
 ## A font
 
-The window draws its words with the system's fonts, so each package makes sure the computer has one.
+The window's own fonts ship inside the app,
+yet with no font on the system Chromium draws no words at all:
+every word measures 0 wide,
+and opening Settings ends the whole app (Skia's `SkFontMgr_FontConfigInterface.cpp`,
+"Not implemented").
+So each package makes sure the computer has a font.
 On Ubuntu,
 Fedora,
 Arch and NixOS the font library the app needs brings one with it:
@@ -140,6 +145,11 @@ which Fedora's own `fontconfig` requires,
 because hundreds of openSUSE packages provide that,
 symbol fonts among them,
 and zypper may choose any of them.
+
+An AppImage cannot require a font, and the app does not look for one.
+On openSUSE Leap 16.0 and Tumbleweed with none, it starts and draws its buttons and icons without a word, then closes when Settings opens; once `dejavu-fonts` is installed, both are right.
+Asking at start, as it does for git ("What the app checks at start"), would not help: the system draws that box with the same fonts, so its words are empty boxes or missing.
+The person installs any font package, such as `dejavu-fonts` on openSUSE, and opens the app again.
 
 ## Secrets confirmation
 
@@ -250,6 +260,7 @@ Electron's program is linked against GTK 3 and the libraries GTK is built on, NS
 A computer added by its address gets the AppImage with nobody there to install them, so the look reads the dynamic linker's list (`ldconfig -p`) for each and refuses before anything is sent, naming the packages for that system (`docs/devices.md`, "Adding, step by step").
 The list is `APPIMAGE_LIBRARIES` in `src/core/devices/farSystems.ts`, read from Electron's program (`readelf -d`); read it again when Electron changes.
 A system whose list cannot be read, such as NixOS, which keeps none, is not refused for it.
+The look does not ask for a font ("A font").
 
 ## What the app checks at start
 

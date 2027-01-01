@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "far-home-record-opens-at-press",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A task opens at once when your first mate's computer is far away",
+      "body": "In a window that controls a first mate on another computer, opening a task that has no card waited for that computer to answer, a second or more over a slow connection. Its record now opens as you press, with the title and status the Tasks list already has, and fills in as its details arrive. If the connection drops first, it keeps its title and offers Try again.",
+      "picture": {
+        "dark": "far-home-record-opens-at-press-dark.webp",
+        "light": "far-home-record-opens-at-press-light.webp",
+        "alt": "A task just opened from the Tasks list, showing its title, status and key, with plain bars where its details will be"
+      },
+      "noDocsSite": "No page says how soon a task opens after a press.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

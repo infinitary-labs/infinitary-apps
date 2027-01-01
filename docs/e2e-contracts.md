@@ -170,6 +170,7 @@ A card a row, a task key or a record's Show the card brings forward appears only
 Until then the stage keeps the drawing it replaces in front of it, behind a shield that takes the pointer (`docs/renderer.md`), so a wheel turn aimed at the new card scrolls nothing.
 Its body can already scroll by then: the frame's height applies at once, while its drawing counts only once the frame is at the width it drew at, which on Linux its first scrollbar can delay (`cards/drawnAtWidth.ts`, `tests/e2e/card-reading-place.spec.ts`).
 A task record opened on an empty stage is unseen and takes no pointer until it is ready: its body frame has drawn, or its facts are drawn with that frame below the card's view, where it does not draw until scrolled to (docs/renderer.md).
+In a window that controls another computer it is in sight at the press, over a skeleton, so a journey there waits for its body (`expectRecordBody`).
 A journey opens its words or presses its controls only once the shown entry's opacity reads 1.
 A record that replaces a card is unseen the same way but already takes the keyboard's focus, and if the card it replaced leaves the stack first, as a dismissed question does, it turns inert under that focus, so a journey waits for its opacity of 1 there too (`tests/e2e/card-leave.spec.ts`).
 `tests/e2e/record-tall-open.spec.ts` opens records whose facts push that frame out of view at 1280 × 800 and requires the stage's own `stage:drawn` mark before `stage:visible`, never a millisecond budget.

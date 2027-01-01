@@ -195,6 +195,10 @@ export function searchedTask(taskId: string): TaskView | undefined {
 export function searchedTaskByKey(key: string): TaskView | undefined {
   return [...searched.values()].find((task) => task.key === key);
 }
+/** The task as this window already holds it, asking the first mate nothing. */
+export function taskInHand(taskId: string): TaskView | undefined {
+  return presentedBoard?.tasks.find((task) => task.id === taskId) ?? searchedTask(taskId);
+}
 function rememberFound(tasks: readonly TaskView[]): void {
   for (const task of tasks) {
     searched.delete(task.id);

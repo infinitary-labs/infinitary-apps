@@ -443,6 +443,7 @@ export function TaskFactStrip({
   onOpenChange,
   focusable = false,
   why = false,
+  growsInside = false,
   more,
   modelValue,
   tierValue,
@@ -453,6 +454,8 @@ export function TaskFactStrip({
    * only, never a summary someone points at.
    */
   why?: boolean;
+  /** Cells that come late scroll inside the card and leave its height alone (docs/renderer.md, `useCardPresentation`). */
+  growsInside?: boolean;
   /** Where a click on the change goes; without it the change is plain text. */
   onOpenChange?: (url: string) => void;
   /**
@@ -478,7 +481,11 @@ export function TaskFactStrip({
   const watching = facts.waits?.some(checksWait) ?? false;
   return (
     <div className="strip">
-      <div className="cells" data-task-fact-strip="">
+      <div
+        className="cells"
+        data-task-fact-strip=""
+        data-grows-inside={growsInside ? "" : undefined}
+      >
         {facts.model && (
           <div className="cell model">
             <div className="label" data-task-fact-label="">

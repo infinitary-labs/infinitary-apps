@@ -9,8 +9,7 @@ import { openBuildsOn, openTask, openTaskFromKey, openTaskOn } from "./openTask"
 
 const navigation = vi.hoisted(() => ({ board: undefined as TaskBoard | undefined }));
 vi.mock("../reads/appExecutor", () => ({
-  boardOnScreen: () => navigation.board,
-  searchedTask: () => undefined,
+  taskInHand: (id: string) => navigation.board?.tasks.find((task) => task.id === id),
 }));
 
 const target = () => ({

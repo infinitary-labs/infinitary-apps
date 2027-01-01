@@ -118,6 +118,13 @@ function intrinsicInputs(shell: HTMLElement): Element[] {
   return inputs;
 }
 
+/**
+ * A part of the shown entry whose growth stays inside the card, which scrolls
+ * to it: what comes late, such as a task's use read on another computer, moves
+ * no card that already took its height.
+ */
+const GROWS_INSIDE = "[data-grows-inside]";
+
 /** Inside an entry that is leaving or prepared: never the card the captain acts on. */
 function inRetiredEntry(shell: HTMLElement, element: Element): boolean {
   const entry = element.closest("[data-stage-entry]");
@@ -165,6 +172,8 @@ export function useCardPresentation(
   const reconcile = useRef<() => void>(() => {});
   const watch = useRef<() => void>(() => {});
   const watched = useRef<Element[]>([]);
+  /** Each `GROWS_INSIDE` part's height as the card took its own around it. */
+  const settledAt = useRef(new Map<Element, number>());
 
   reconcile.current = () => {
     const shell = ref.current;
@@ -213,6 +222,15 @@ export function useCardPresentation(
     }
     held.safety = current.safety;
 
+    const inside = Array.from(shown?.querySelectorAll(GROWS_INSIDE) ?? []);
+    // Another width lays a part out anew, and one gone meanwhile comes back whole: the card takes it as it is.
+    for (const part of settledAt.current.keys())
+      if (unsafe || !inside.includes(part)) settledAt.current.delete(part);
+    const gained = inside.reduce((sum, part) => {
+      const height = laidOutHeight(part);
+      return sum + height - (settledAt.current.get(part) ?? height);
+    }, 0);
+
     const scrollers = Array.from(shown?.querySelectorAll<HTMLElement>("[data-card-body]") ?? []);
     const positions = scrollers.map((el) => el.scrollTop);
     // A body that overflows needs no release to measure: what the shown
@@ -228,7 +246,18 @@ export function useCardPresentation(
     // Release only the presentation constraint, once before paint. The
     // intrinsic iframe viewport NEVER follows the shell's animated height.
     if (!scrolls) shell.dataset.cardGeometry = "natural";
-    const natural = Math.min(cap, shown ? heldHeight(shown) + (scrolls ? overflow : 0) : 0);
+    const whole = shown ? heldHeight(shown) + (scrolls ? overflow : 0) : 0;
+    let natural = whole;
+    if (gained !== 0) {
+      // A short card has room to spare, which a part that gains takes up first: the card stays
+      // where it is while that lies between its height with the gain and without. The overflow is
+      // whole pixels, so either can be most of one off. `target` is no height after a press.
+      const rounding = scrolls ? 1 : 0;
+      const least = Math.min(whole, whole - gained) - rounding;
+      const most = Math.max(whole, whole - gained) + rounding;
+      natural = Math.min(most, Math.max(least, Number.parseFloat(shell.style.height)));
+    }
+    natural = Math.min(cap, natural);
     const card = shown?.querySelector<HTMLElement>("[data-response-card]");
     // A lone card's one field is its own chrome, above its choices (INF-924).
     const chrome = card ? chromeParts(card).reduce((sum, part) => sum + laidOutHeight(part), 2) : 0;
@@ -238,6 +267,10 @@ export function useCardPresentation(
         el.scrollTop = positions[i] ?? 0;
       });
     const target = boundedShell(natural, chrome, cap);
+    const settleInside = () => {
+      for (const part of inside)
+        if (!settledAt.current.has(part)) settledAt.current.set(part, laidOutHeight(part));
+    };
     if (held.waiting && !current.ready) {
       // Shown before its body drew, the card is never shorter than it lays
       // out: a maximized card's floor is the whole room it has.
@@ -257,6 +290,7 @@ export function useCardPresentation(
     // 1/64 px the browser itself rounds to counts as no move there.
     const still = active ? 0.5 : 0.02;
     if (Math.abs(held.target - target) < still && !wasWaiting && !changed && !unsafe) {
+      settleInside();
       if (active) shell.dataset.cardGeometry = "animating";
       else if (current.entry) onSettledRef.current?.(current.entry);
       return;
@@ -294,6 +328,7 @@ export function useCardPresentation(
       held.deadline = 0;
       held.replacement = false;
       shell.dataset.cardGeometry = "held";
+      settleInside();
       if (current.entry) onSettledRef.current?.(current.entry);
     }
   };

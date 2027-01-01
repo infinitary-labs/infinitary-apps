@@ -3,10 +3,17 @@ Its top row is the status pill, the reason beside it, and the task key, then the
 The pill uses the shared eight-state task mark and word (`components/now/NowPanel`, Shared task status).
 The whole pill tints for Waiting on you (`accent`) or Interrupted/failed Dropped (`danger`); its mark never changes because of tint.
 The key gives way (ellipsis).
-While the record is first read the pill reads Loading alone.
-When that read fails, the pill reads Not loaded, untinted, since the failure is the read's and not the task's; beside it "This record could not be read." and `Try again` (secondary, small, a Tab stop), which is pending while it reads, and nothing is drawn below.
-The record also comes by itself once the link to the first mate's computer is back.
-A record already shown keeps its facts when a later read of it fails.
+While its details arrive, the pill, the key and the title already say what the Tasks list says of the task, and the body is a skeleton of four bars.
+Each bar is 0.7em high in `--line-2` with `--radius-s`, on one line of the text it waits for, `--space-2` apart, and holds still however long the wait.
+The card changes its height once, when the body takes the skeleton's place: on Info as the details arrive, with the closed More row's place kept for it, and on Cards, Activity or an open More once that has drawn too.
+A body that takes longer than the stage waits never moves the card a second time: Cards and Activity stay at the card's least height until it draws, and Info scrolls to it.
+A use or run that comes after the card has its height wraps inside it, and the card scrolls to it.
+While a press is held on the card, neither the skeleton nor a failed read's line gives way until the release.
+A task the window's list does not hold reads Loading in the pill, with one bar for its title.
+A window that controls another computer shows this from the press; on the first mate's own computer the record appears once, whole, so it shows only when the details take longer than the stage waits.
+When that read fails, the pill reads Not loaded, untinted, since the failure is the read's and not the task's; beside it "This record could not be read." and `Try again` (secondary, small, a Tab stop), which is pending while it reads; the key and the title stay where the window's list holds the task, and nothing else is drawn.
+The record also comes by itself once the link to the first mate's computer is back; the words stay until its details take their place, and no skeleton comes between.
+A record already shown keeps its facts when a later read of it fails, and in a window that controls another computer its page keeps its rows too.
 The model is not in the top row: it is a cell of the Info tab's row of facts, read the way the crew summary reads it (FI3-565 piece 2).
 
 **Spend.**

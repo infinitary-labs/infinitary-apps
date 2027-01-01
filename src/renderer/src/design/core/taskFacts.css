@@ -124,6 +124,19 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+/* The wider words Use may yet say, laid under the ones it says now. Generated
+   content is never in the cell's text, and visibility keeps it from a reader. */
+.fm-task-facts [data-task-resource-room] {
+  display: grid;
+}
+.fm-task-facts [data-task-resource-room]::after {
+  content: attr(data-task-resource-room);
+  visibility: hidden;
+}
+.fm-task-facts [data-task-resource-room] > *,
+.fm-task-facts [data-task-resource-room]::after {
+  grid-area: 1 / 1;
+}
 /* A value too long for its cell (a model's name) ends in an ellipsis; its title has it whole. */
 .fm-task-facts .cell [data-task-fact="model"],
 .fm-task-facts .cell [data-task-fact="change"] {

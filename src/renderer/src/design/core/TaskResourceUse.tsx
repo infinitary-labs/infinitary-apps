@@ -16,8 +16,15 @@ import { RecordCell } from "./TaskFacts";
  * line, as cells of the task record's row of facts. Live facts, not a claim
  * that a quiet model session has stopped its work.
  */
-export function TaskResourceUse({ taskId }: { taskId: string }) {
-  const [view, setView] = useState<ComputerResourcesView>();
+export function TaskResourceUse({
+  taskId,
+  first,
+}: {
+  taskId: string;
+  /** The readings as they were asked for ahead of these cells, which draw them at once. */
+  first?: ComputerResourcesView | undefined;
+}) {
+  const [view, setView] = useState(first);
   // The first mate's own computer, named from one that controls it.
   const here = useHereAs();
   useEffect(() => {
@@ -78,11 +85,17 @@ export function TaskResourceUse({ taskId }: { taskId: string }) {
       computer.reading.status === "fresh" &&
       computer.reading.observation.processes?.status === "sampled",
   );
-  const use = shares.length
-    ? shares.flatMap((share, index) => (index ? ["; ", share] : [share]))
-    : sampled
-      ? m.uiTaskResourceUseEmpty()
-      : m.uiTaskResourceUseUnavailable();
+  const use = shares.length ? (
+    shares.flatMap((share, index) => (index ? ["; ", share] : [share]))
+  ) : sampled ? (
+    m.uiTaskResourceUseEmpty()
+  ) : (
+    // A computer is read after its task's record shows, and wider words would then wrap the
+    // record's row of facts and grow its card, so those words have their room already.
+    <span data-task-resource-room={m.uiTaskResourceUseEmpty()}>
+      <span>{m.uiTaskResourceUseUnavailable()}</span>
+    </span>
+  );
   // Cells in the record's row of facts, beside Runs on (INF-2261, the
   // captain's pick: "A Use cell beside Runs on, dim mono"), and the run the
   // load line holds for the task beside it.

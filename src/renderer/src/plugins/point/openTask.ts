@@ -8,7 +8,7 @@ import { pressesSoFar } from "../../app/presses";
 import { heldEntryId, isHeldEntry, shownEntry, sideBySide } from "../../app/stack";
 import { focusedColumn } from "../../app/stage/columnFocus";
 import { useShellStore } from "../../app/store";
-import { boardOnScreen, searchedTask } from "../reads/appExecutor";
+import { taskInHand } from "../reads/appExecutor";
 
 /** A pointing gesture at a task: it opens its waiting decision, or its record. */
 export const openTaskValueSchema = z.strictObject({
@@ -69,10 +69,7 @@ export async function openTask(value: OpenTaskValue, since = pressesSoFar()): Pr
     shell.focusCard(standalone.id, since);
     return;
   }
-  let detail =
-    boardOnScreen()?.tasks.find((task) => task.id === value.taskId) ??
-    searchedTask(value.taskId) ??
-    (await window.infinitary.tasks.detail(value.taskId));
+  let detail = taskInHand(value.taskId) ?? (await window.infinitary.tasks.detail(value.taskId));
   const cards = useShellStore.getState().cards;
   const minimized = cards.filter(
     (card) => card.minimized && (card.taskId === detail.id || card.id === detail.waitingCardId),

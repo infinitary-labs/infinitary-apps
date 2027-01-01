@@ -258,6 +258,33 @@ The stylesheet narrows a lone card at once when a panel docks or the window shri
 Its drawing counts once the stage's layout names the same document and the shown entry is laid out as wide as when the body drew.
 A task record is ready once its own record has loaded and its body frame has drawn once, or it could not be read (`RecordCard`, INF-510).
 Opened on an empty stage it stays unseen until then (`selectSlots`' `waits`), so it appears once at the height it keeps.
+In a window that controls another computer the record's details are a round trip away, so a record whose details the window does not hold yet is ready at the press instead (`ahead`).
+It shows the key, title and status the Tasks list has (`taskInHand`) over a skeleton (`RecordSkeleton`), and its card changes its height once, when the details take the skeleton's place.
+On Info that is as soon as they arrive, with the place of the frame's closed More row kept, so the frame draws into a space already there.
+On Cards and Activity, and where More was left open, the frame is most of the body, so the skeleton stays until it has drawn, but no longer than the stage waits for a record (`HOLD_LIMIT_MS`).
+Past that,
+Cards and Activity show an empty body until the frame draws, at the card's least height, which the skeleton does not fill either,
+and Info shows its facts at their height and scrolls to a frame that draws later (`data-grows-inside`).
+Until it has drawn,
+the frame of a record in sight has no more than its kept place,
+since the sizes its page reports before then can differ from the one it draws at.
+Until then it is inert and hidden from assistive technology too,
+so Tab passes over rows that are not in sight,
+except on Info with the frame below the card's edge,
+where the focus is what brings it into sight to draw.
+On Info in such a window the row of facts is marked so too: a use or run read after the card took its height wraps inside, and the card scrolls to it.
+A press on the card keeps the skeleton, or the failed read's line, until its release (`useHeldUnderPress`): both stand before the key, which would slide from under the pointer.
+When the link goes first, the read fails, and the record keeps its key and title and says it could not be read, with Try again, in the skeleton's place.
+Once the record is read again,
+that line stands until the details can take its place,
+on Cards and Activity until the frame has drawn, however long that takes,
+and a fresh frame draws behind it,
+since the one before may have drawn that it could not be read.
+Details once in sight stay there when the record turns to another view before its frame has drawn,
+and when a later read of it fails.
+Its frame keeps its rows then too, as the record's state asks of it (`keepsRead`);
+on the first mate's own computer such a failure is no lost link,
+and the frame says the record could not be read.
 While waiting for readiness, the unseen incoming entry lays out at its natural height, both on an empty stage and when replacing a card.
 The shell still holds the previous drawing’s rectangle, but does not constrain the incoming entry to that height: a body frame below the held scroller’s visible edge would get no drawing frames and could not report readiness.
 When Info's facts push the body frame below the card's scroller, the record is ready once those facts are drawn (`useBodyOutOfSight`, INF-8653).
@@ -300,6 +327,11 @@ A part that mounts after its entry is watched from then on:
 a card's body,
 which takes its placeholder's place once its thread is read,
 grows the card when a fold opens in it (`tests/browser/card-late-body-fold.test.tsx`).
+A part marked `data-grows-inside` counts at the height it had as the card settled around it:
+what it gains later stays inside the card,
+which scrolls to it,
+until the card's width changes or the part goes,
+as when the record turns to another view.
 It measures a card as laid out, never as drawn:
 the last frames of an arrival draw it under half a pixel short,
 and a card sized by them would rest with a scrollbar and nothing to scroll (`tests/browser/card-settles-whole.test.tsx`).

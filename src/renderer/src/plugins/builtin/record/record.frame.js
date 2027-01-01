@@ -1522,6 +1522,13 @@
     noteEl.hidden = false;
   }
 
+  /**
+   * Whether what the page shows stays through a later read that fails, as the host's state asks where
+   * the first mate works on another computer: there the link can fail a read with nothing wrong at home.
+   */
+  const keepsRead = () =>
+    /** @type {{ keepsRead?: unknown } | null} */ (bridge.state)?.keepsRead === true;
+
   // Refresh only the age text, not disclosures or timeline DOM.
   window.setInterval(paintAges, 60_000);
 
@@ -1533,7 +1540,9 @@
       readable = true;
       paint();
     },
-    () => note(word("recordUnreadable")),
+    () => {
+      if (!detail || !keepsRead()) note(word("recordUnreadable"));
+    },
   );
   if (knowledge) {
     bridge.subscribe(
@@ -1544,6 +1553,7 @@
         paint();
       },
       () => {
+        if (keepsRead()) return;
         uses = null;
         paint();
       },

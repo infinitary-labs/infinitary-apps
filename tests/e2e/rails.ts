@@ -524,12 +524,14 @@ export function recordFrame(page: Page): FrameLocator {
 
 /**
  * The shown record's body has drawn. The stage keeps a record unseen until
- * its own facts are loaded and this frame has drawn (INF-510); a frame that
- * has not drawn when the stage's hold ends appears without it (FI3-948), and
- * the frame then grows the card. The card holds still only once a press is
- * down, so a press aimed at the record's controls in that gap can go down
- * beside the control. A journey waits here inside the open, not at the
- * press. A record that could not be read never draws this body.
+ * its own facts are loaded and this frame has drawn (INF-510), but shows it
+ * over a skeleton at the press in a window that controls another computer
+ * (docs/renderer.md); a frame that has not drawn when the stage's hold ends
+ * appears without it (FI3-948), and the frame then grows the card. The card
+ * holds still only once a press is down, so a press aimed at the record's
+ * controls in that gap can go down beside the control. A journey waits here
+ * inside the open, not at the press. A record that could not be read never
+ * draws this body.
  */
 export async function expectRecordBody(page: Page): Promise<void> {
   const element = frameElement(page, RECORD_FRAME_SELECTOR);

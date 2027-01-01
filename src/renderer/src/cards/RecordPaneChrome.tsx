@@ -104,14 +104,14 @@ export function RecordPaneChrome({
 }: {
   pillTone: RecordPillTone;
   reading: TaskStatusReading | null;
-  /** How many times the record's read failed since it last answered; said only while `reading` is null. */
+  /** How many of the record's reads failed; said only while `reading` is null. */
   failures?: number;
   /** The reason is a start in flight's (`recordStartOf`), drawn plain rather than quiet. */
   startInFlight?: boolean;
   taskKey: string | null;
   /** The key drawn as its record's own key (`RecordTaskKey`), in place of `taskKey`'s words. */
   keyLink?: React.ReactNode;
-  title: string;
+  title: React.ReactNode;
   /**
    * The record's Pin or Unpin (INF-3127): a pin icon beside the card's
    * corner, filled while the task is pinned to the top of Tasks.

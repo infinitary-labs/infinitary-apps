@@ -139,8 +139,9 @@
   @keyframes record-label-in { from { opacity: 0; transform: translateY(-2px); } }
 </style>
 <div data-record data-task-id="__TASK_ID__" data-knowledge="__KNOWLEDGE__" data-record-words="__RECORD_WORDS__" data-view="info">
-  <!-- Stay zero-height until the first detail read; the host reveals the
-       pane only once the populated body has been measured. -->
+  <!-- Stay zero-height until the first detail read. The host reveals the
+       record only once this body has drawn, but over a skeleton first in a
+       window that controls another computer (docs/renderer.md). -->
   <p data-record-note hidden></p>
   <span class="mono" data-record-age-ruler aria-hidden="true"></span>
   <div data-record-content hidden>

@@ -88,7 +88,9 @@ export function emptySlots<V>(): StageSlots<V> {
  * nothing on screen to hold, the new entry appears at once, unless it
  * `waits`: an entry whose first drawing is not its final one (a task record,
  * whose facts and body arrive in turn) stays unseen until it is ready, or
- * its hold ends, so it appears once at the size it keeps.
+ * its hold ends, so it appears once at the size it keeps. A record whose
+ * facts another computer has yet to send is ready at the press, over a
+ * skeleton, and grows (docs/renderer.md).
  */
 export function selectSlots<V>(
   state: StageSlots<V>,

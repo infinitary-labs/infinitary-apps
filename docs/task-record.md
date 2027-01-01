@@ -1371,6 +1371,10 @@ on a Mac with an Apple chip it also names the share of the graphics chip the tas
 and a share the computer did not read adds nothing;
 RSS can count shared pages more than once and is not unique physical memory.
 An unavailable, stale or older reading stays explicit as Use unavailable; no matching processes in sampled computers says No processes running for this task.
+Use unavailable has the room of those longer words, so a first reading that finds no processes moves no cell.
+A share or a Run cell can still wrap the row;
+in a window that controls another computer the card then keeps its height and scrolls to it ([The renderer](renderer.md),
+"Replacement presentation and the prepared successor").
 The window words each figure and state in its own language (`taskResourceWords`,
 `uiTaskResourceUse*`),
 while the memory pressure line,

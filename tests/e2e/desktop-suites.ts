@@ -142,6 +142,7 @@ export const DESKTOP_SUITES = [
   "ended-with-task.spec.ts",
   "event-screen-offer.spec.ts",
   "external-merge.spec.ts",
+  "far-home.spec.ts",
   "feedback.spec.ts",
   "finished-folder.spec.ts",
   "first-crewmate-note.spec.ts",

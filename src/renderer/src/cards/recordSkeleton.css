@@ -1,0 +1,14 @@
+/* A record's words before they arrive (the design skill's TaskRecord,
+   "While its details arrive"): each bar stands on one line of the text it
+   waits for, and holds still. */
+.fm-record-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.fm-record-skeleton > span {
+  height: 0.7em;
+  margin-block: calc((1lh - 0.7em) / 2);
+  border-radius: var(--radius-s);
+  background: var(--line-2);
+}

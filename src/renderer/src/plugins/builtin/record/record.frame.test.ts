@@ -123,7 +123,8 @@ function mount(options: { knowledge?: boolean; state?: unknown; home?: string } 
   const listeners = new Map<string, (value: unknown) => void>();
   /** Reads of other tasks' records (a parent the board does not list), by id. */
   const others = new Map<string, { callback: (value: unknown) => void; stopped: boolean }>();
-  let fail = () => {};
+  /** What each read's failure runs, by read. */
+  const failures = new Map<string, () => void>();
   let tick = () => {};
   let state = (_value: unknown) => {};
   const action = vi.fn((_id: string) => Promise.resolve());
@@ -157,7 +158,7 @@ function mount(options: { knowledge?: boolean; state?: unknown; home?: string } 
             };
           }
           listeners.set(read, callback);
-          if (read === "tasks.detail") fail = onError;
+          failures.set(read, onError);
           return { unsubscribe: () => Promise.resolve() };
         },
       },
@@ -186,7 +187,8 @@ function mount(options: { knowledge?: boolean; state?: unknown; home?: string } 
       return read;
     },
     asked: () => [...others.keys()],
-    fail: () => fail(),
+    fail: () => failures.get("tasks.detail")?.(),
+    failUses: () => failures.get("knowledge.uses")?.(),
     /** The host's state pushed after birth, as a tab change pushes it. */
     state: (value: unknown) => state(value),
     /** The tab the document shows, as its root names it. */
@@ -781,6 +783,46 @@ describe("compact task record frame", () => {
     frame.push(task());
     expect(frame.node("content").hidden).toBe(false);
     expect(frame.node("note").hidden).toBe(true);
+  });
+
+  // Intent: TaskRecord.prompt.md, "A record already shown keeps its facts when a later read of it fails": a
+  // window whose home is a link away can lose any later read with the link, so it has the page keep its rows.
+  it("keeps the lines and the knowledge it shows through later failed reads, where the home is a link away", () => {
+    const frame = mount({ knowledge: true, state: { view: "activity", keepsRead: true } });
+    frame.push(task({ activityLog: [row("report", "Sanded the door and primed it.")] }));
+    frame.uses({
+      state: "ready",
+      total: 1,
+      uses: [
+        {
+          id: "c-def456",
+          kind: "concept",
+          scope: "repo-harbor",
+          revision: 3,
+          title: "Retry policy",
+          current: 3,
+          currentTitle: "Retry policy",
+          retired: false,
+          standing: null,
+          purpose: "",
+          at: now - 120_000,
+        },
+      ],
+    });
+    frame.fail();
+    frame.failUses();
+    expect(frame.node("content").hidden).toBe(false);
+    expect(frame.node("note").hidden).toBe(true);
+    expect(frame.node("timeline").flat()).toContain("Sanded the door and primed it.");
+    expect(frame.section("knowledge").hidden).toBe(false);
+    expect(frame.node("knowledge").flat()).toContain("Retry policy");
+  });
+
+  it("says it could not be read where its first read failed, though the home is a link away", () => {
+    const frame = mount({ state: { view: "activity", keepsRead: true } });
+    frame.fail();
+    expect(frame.node("content").hidden).toBe(true);
+    expect(frame.node("note").text()).toBe("This record could not be read.");
   });
 
   it("paints stable fact identities independently of their displayed labels", () => {

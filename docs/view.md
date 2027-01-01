@@ -930,6 +930,30 @@ On macOS it dials through macOS's own nc, as every device does (`docs/devices.md
   When the newer one is there, the window asks for this Mac to be updated, and this Mac's own update notice is how.
   A development run may stand in another contract version for the Mac where the first mate lives with `INFINITARY_CONTRACT_VERSION`, and its view floor with `INFINITARY_VIEW_FLOOR`, so a view on the same build reads as too far apart, and leave contract changes out of its welcome with `INFINITARY_CONTRACT_CHANGES_WITHOUT` (names separated by commas), so a view on the same build meets a first mate without them; a packaged app ignores all three.
 
+### A task's record opens at the press
+
+A row whose task has no card lights and opens its record at the press, however far away the first mate's computer is.
+The record shows the key,
+title and status from the Tasks list over a skeleton until its details arrive,
+and its card changes its height once,
+when they take the skeleton's place (`docs/renderer.md`,
+"Replacement presentation and the prepared successor").
+A window that can be seen asks what the computers use as it asks for the details,
+so a running task's use and run are usually there with them;
+read later,
+they leave the card's height alone and the card scrolls to them.
+If the connection drops first,
+the record keeps its key and title,
+says it could not be read and offers Try again,
+and it is read by itself once the connection is back;
+those words stay until its details can take their place.
+Resting the pointer on the row until its summary opens reads the details ahead of the click; once they are in the window, the record opens whole, with no skeleton.
+A row that stands for a put-aside card with no task brings that card to the front at the press (`primitives/predicted-changes.md`).
+A task's row still waits for the first mate's computer before a card that has to come back first takes the front:
+one put aside,
+a question put off with Not now,
+and a card away for its critique or advice.
+
 ### When the first mate moves
 
 With `move-from-a-view` on both ends, a controlling window shows Can run your first mate and Runs your first mate in Devices, including on the computer in use.
@@ -1169,6 +1193,27 @@ The first-launch gate stays derived (`docs/first-launch.md`); the line only says
 - `tests/e2e/update-channels.spec.ts`, "a Mac controlling a newer Firstmate on another Mac says it cannot catch up by itself": the other Mac's newer contract named in the top bar, this Mac's notice saying why it cannot follow, and the other Mac offered nothing; "a window controlling another computer chooses that computer's channel": Stable pressed there saves on the first mate's computer and leaves this copy's own channel alone.
 - `src/main/shell.test.ts`, "a Mac that controls another and runs its work": joining with a link for a Mac keeps the grant for its work and sets it up in the background, a refused background named on the window and told to the home and set up again on the home's Fix it, an older home told nothing while the window still names it, a lost grant written again at the first connection after a launch, nothing set up again for a Mac its home removed while its app was closed, a Mac a command added opens as a view with its work's grant and never again as the device it left, and a grant that only runs work stays the work's; `src/core/helper/fromWindow.test.ts` and `src/core/helper/workSetup.test.ts` the work folder's side, each reason on real folders.
 - `tests/e2e/devices-work-setup.spec.ts`: a Mac joins by a link while a stand-in service manager refuses its first start; the window's notice and the home's Devices row name the reason, with Fix it on the row, and Try again on the window, pressed from the keyboard, brings its work into reach.
+- `tests/e2e/far-home.spec.ts`:
+  over a link that stops carrying the other computer's answers,
+  a row whose task has no card opens its record at the press,
+  over a skeleton its details replace once the answers are carried again,
+  a press on the record as they arrive holds it still until the release, which reaches the key and Hide,
+  on an empty stage the record has two heights, the skeleton's and the one it keeps,
+  and its Activity lines stay in sight while a later read of it fails.
+- `tests/browser/record-read-again.test.tsx`:
+  a record opened before its details arrive shows what the Tasks list says of the task,
+  one whose link goes first says it could not be read and keeps its key and title,
+  a press on that key keeps it under the pointer while the record is read again,
+  one opened on Activity keeps the skeleton until its body draws or its time is up, and its height until the body draws, though a later read fails,
+  Tab passes over that body until it has drawn, and reaches one that lies below the card's edge,
+  one with More left open scrolls to a body drawn past its time,
+  one that comes back after a failed read says so until its details take the words' place, even past that time,
+  and keeps them in sight when it turns to Cards before its body draws,
+  a running task's use and run are there with its details,
+  one opened while its window is hidden asks for no use until the window is seen,
+  one read later leaves the card's height alone and is there to scroll to,
+  and one whose details the window holds waits for its body,
+  unseen.
 - `tests/e2e/view-home-moved.spec.ts`: the other Mac starts again at another address, which no address the window keeps names; the window refuses another computer announcing Infinitary with a key of its own, comes back by the other Mac's announcement, keeps its new address, and that Mac pairs nothing new.
 - `tests/e2e/view.spec.ts`, "a Mac joined at its first launch also runs that Mac's work": the home standing in another Mac for each app, a link pasted at first launch joins a Mac that controls and, its work started, is in reach to run work; a Mac a command added opens Infinitary there and controls with no first launch and no new link, and its Leave says it stops its work too.
 - `src/core/devices/firstMates.test.ts`: the list saved whole, `home.json` kept for an older version and none on a computer with its own first mate, an older version's join and leave followed, and the fallback after losing the shown one; its bounded check runs every sequence of up to four steps, each cut short at every write or delete, and holds that a cut-short save leaves the list as before or after, that leaving one never changes another's grant, that work runs for at most one, and that the shown one is always kept.

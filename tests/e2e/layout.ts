@@ -333,9 +333,11 @@ export async function slidePointer(
 /**
  * Scrolls `list` by `px`, a pixel a frame, under a hand resting on the mouse
  * at `at`: the pointer stirs by a pixel every tenth of a second, as a page in
- * the list hears where the pointer is only then. A faster scroll loses some of
- * those moves on their way to the page. Answers what `seen` reads as the
- * scroll ends, and how often a busy computer held the list still for `pause` ms.
+ * the list hears where the pointer is only then. Chromium can hand a move made
+ * as the list scrolls to the window's own page instead, and then each one after
+ * it, until a move finds the list still: the stir after a stray one holds the
+ * list for one frame. Answers what `seen` reads as the scroll ends, and how
+ * often a busy computer, not that hold, kept the list still for `pause` ms.
  */
 export async function scrollUnderPointer<T>(
   list: Locator,
@@ -351,6 +353,11 @@ export async function scrollUnderPointer<T>(
           chrome: { gpuBenchmarking: { pointerActionSequence: (actions: unknown) => boolean } };
         }
       ).chrome.gpuBenchmarking;
+      let astray = false;
+      const stray = () => {
+        astray = true;
+      };
+      window.addEventListener("pointermove", stray, true);
       let pauses = 0;
       let last = performance.now();
       let stirred = last;
@@ -364,7 +371,14 @@ export async function scrollUnderPointer<T>(
         stirred = now;
         const move = { name: "pointerMove", x: x + (gone % 2), y };
         bench.pointerActionSequence([{ source: "mouse", actions: [move] }]);
+        if (!astray) continue;
+        astray = false;
+        await new Promise(requestAnimationFrame);
+        const held = performance.now();
+        if (held - last >= pause) pauses++;
+        last = held;
       }
+      window.removeEventListener("pointermove", stray, true);
       return { pauses, seen: seen.read() };
     },
     { x: Math.round(at.x), y: Math.round(at.y), px, pause, seen },

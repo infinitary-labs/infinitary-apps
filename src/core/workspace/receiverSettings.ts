@@ -19,14 +19,16 @@ export function configureReceiverSettings(path: string | undefined): void {
   file = path;
 }
 
-/** The file's path, once it holds `system`'s settings too, or undefined where it cannot be had. */
+/** The file's path, once it holds the system's settings too, or undefined where it cannot be had; `system` finds that file, asked from a folder that is there. */
 export async function receiverSettings(
-  system: () => Promise<string | undefined>,
+  system: (from: string) => Promise<string | undefined>,
 ): Promise<string | undefined> {
   const to = file;
   if (!to) return undefined;
   try {
-    const own = await system();
+    const folder = dirname(to);
+    await mkdir(folder, { recursive: true });
+    const own = await system(folder);
     // i18n-exempt: a git settings file
     const text = [
       "# Written by Infinitary: what its crew's pushes into a folder are received with.",
@@ -36,7 +38,6 @@ export async function receiverSettings(
       "",
     ].join("\n");
     if ((await readFile(to, "utf8").catch(() => "")) === text) return to;
-    await mkdir(dirname(to), { recursive: true });
     const draft = `${to}.${randomUUID().slice(0, 8)}`;
     await writeFile(draft, text, { mode: 0o600 });
     await rename(draft, to).finally(() => rm(draft, { force: true }));

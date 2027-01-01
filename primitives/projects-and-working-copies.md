@@ -99,8 +99,9 @@ whose git may refuse a named end (`src/core/workspace/receiverSettings.ts`).
 A push into a container's copy does as well (`src/core/workspace/insideCopy.ts`).
 The app cleans such a folder up itself after its own push, and after it saves a task's unlanded commits, unless `receive.autogc` or `maintenance.auto` is off there.
 A push into a folder still starts git's own where a person makes it,
+where a crewmate makes it from inside its container to a folder there, whatever names that folder,
 and, where only that file covers it, in a folder whose settings or whose person's turn `receive.autogc` on,
-with a git from before 2.32,
+with a git from before 2.32 or one told to ignore the system's settings (`GIT_CONFIG_NOSYSTEM`),
 and on a Mac with a git a crewmate runs by its path instead of the app's.
 A folder a crewmate pushed to by its address alone is packed by nothing of the app's.
 A container's copy, and a clone a container works in, are packed by nothing: they go with their task.

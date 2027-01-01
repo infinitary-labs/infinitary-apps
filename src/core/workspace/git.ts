@@ -212,7 +212,7 @@ export async function shellForFolderRemotes(
   const limit = { limitMs: 10_000 };
   const [remotes, settings] = await Promise.all([
     remotesOf(cwd, limit),
-    receiverSettings(() => systemSettings(cwd, limit)),
+    receiverSettings((from) => systemSettings(from, limit)),
   ]);
   const named = withFolderRemotes(shell, remotes, cwd);
   if (!settings) return named;
@@ -225,15 +225,20 @@ export async function shellForFolderRemotes(
   return { ...named, env, path: named?.path ?? [] };
 }
 
-/** The system's settings file of the git that runs in `repoDir`; undefined where it has none. */
+/**
+ * The system's settings file of the git that runs here; undefined where it has
+ * none. Asked in `from`, which is there and no repository, and in none above
+ * it: git ends the same way for a repository or a folder it cannot read.
+ */
 async function systemSettings(
-  repoDir: string,
+  from: string,
   options: NonNullable<Parameters<typeof git>[2]>,
 ): Promise<string | undefined> {
   const own = bundledGit()?.env.GIT_CONFIG_SYSTEM;
   if (own) return own;
   const list = ["config", "--system", "--list", "--show-origin", "-z"];
-  const said = await runGit(repoDir, list, options).catch((error: unknown) => {
+  const env = { ...options.env, GIT_CEILING_DIRECTORIES: dirname(from) };
+  const said = await runGit(from, list, { ...options, env }).catch((error: unknown) => {
     // Git's own way to end where there is no such file.
     if ((error as { code?: unknown }).code === 128) return "";
     throw error;
@@ -261,7 +266,7 @@ async function push(
       ? await runGit(repoDir, args.toSpliced(at, 0, RECEIVE_PACK), options)
       : await runGit(repoDir, args, {
           ...options,
-          systemSettings: await receiverSettings(() => systemSettings(repoDir, reading)),
+          systemSettings: await receiverSettings((from) => systemSettings(from, reading)),
         });
   for (const folder of folders) inBackground(() => cleanReceiver(folder));
   return said;

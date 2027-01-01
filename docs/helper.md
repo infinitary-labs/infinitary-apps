@@ -2727,7 +2727,7 @@ A slice that stands names one of the seven reasons for a difference between comp
   nor one that opened before this Mac quit while its move waited to commit,
   and an order whose reopened conversation's check could not finish goes back with no attempt spent.
 - `src/core/placed/placedCallbacks.test.ts` and `placedCallbacks.keptAnswers.test.ts`,
-  `placedReach.test.ts`,
+  `placedReach.test.ts` and `placedReach.lateReport.test.ts`,
   `placedJobs.test.ts`,
   `placedWorkingCopies.test.ts` and `placedSignIns.test.ts`,
   over `tests/helpers/placedWorld.ts`:

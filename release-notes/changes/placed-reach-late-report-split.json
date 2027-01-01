@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "placed-reach-late-report-split",
+      "reason": "Internal: the late-report cases split out of placedReach.test.ts into a file of their own; every case is kept and nothing a person sees changes."
+    }
+  ]
+}

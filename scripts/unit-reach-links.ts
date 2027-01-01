@@ -205,6 +205,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/crewSteer.test.ts",
       "src/core/orchestrator/crewTurns.failures.test.ts",
       "src/core/orchestrator/crewWatch.quiet.test.ts",
+      "src/core/placed/placedReach.lateReport.test.ts",
       "src/core/placed/placedReach.test.ts",
     ],
   },
@@ -216,6 +217,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/crewTurns.failures.test.ts",
       "src/core/orchestrator/crewWatch.quiet.test.ts",
       "src/core/orchestrator/idleLadder.served.test.ts",
+      "src/core/placed/placedReach.lateReport.test.ts",
       "src/core/placed/placedReach.test.ts",
     ],
   },
@@ -424,7 +426,10 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       path === "src/core/claude/claudeProjectResources.ts" ||
       path === "src/core/session/projectResources.ts" ||
       path === "src/core/session/stagingFolders.ts",
-    readers: ["src/core/placed/placedReach.test.ts"],
+    readers: [
+      "src/core/placed/placedReach.lateReport.test.ts",
+      "src/core/placed/placedReach.test.ts",
+    ],
   },
   // Failed-turn events reach these tests through the Pi session entry point,
   // a hub over TWO_HOP_IMPORTER_CAP.
@@ -659,6 +664,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/placed/placedLostStarts.test.ts",
       "src/core/placed/placedModelLabel.test.ts",
       "src/core/placed/placedPi.contract.test.ts",
+      "src/core/placed/placedReach.lateReport.test.ts",
       "src/core/placed/placedReach.test.ts",
       "src/core/placed/placedOutside.reopen.test.ts",
       "src/core/placed/placedRestartRecovery.test.ts",
@@ -807,6 +813,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/placed/placedOutside.test.ts",
       "src/core/placed/placedPersonal.test.ts",
       "src/core/placed/placedPi.contract.test.ts",
+      "src/core/placed/placedReach.lateReport.test.ts",
       "src/core/placed/placedReach.test.ts",
       "src/core/placed/placedOutside.reopen.test.ts",
       "src/core/placed/placedRestartRecovery.test.ts",

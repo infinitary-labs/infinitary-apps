@@ -189,6 +189,7 @@ describe("local direct unit reach", () => {
       "src/core/placed/placedLostStarts.test.ts",
       "src/core/placed/placedModelLabel.test.ts",
       "src/core/placed/placedPi.contract.test.ts",
+      "src/core/placed/placedReach.lateReport.test.ts",
       "src/core/placed/placedReach.test.ts",
       "src/core/placed/placedRestartRecovery.test.ts",
       "src/core/placed/placedRunsOn.test.ts",
@@ -482,6 +483,7 @@ describe("local direct unit reach", () => {
       "src/core/orchestrator/crewSteer.test.ts",
       "src/core/orchestrator/crewTurns.failures.test.ts",
       "src/core/orchestrator/crewWatch.quiet.test.ts",
+      "src/core/placed/placedReach.lateReport.test.ts",
       "src/core/placed/placedReach.test.ts",
     ];
     const commits = [
@@ -490,6 +492,7 @@ describe("local direct unit reach", () => {
       "src/core/orchestrator/crewTurns.failures.test.ts",
       "src/core/orchestrator/crewWatch.quiet.test.ts",
       "src/core/orchestrator/idleLadder.served.test.ts",
+      "src/core/placed/placedReach.lateReport.test.ts",
       "src/core/placed/placedReach.test.ts",
     ];
     for (const [imported, readers] of [
@@ -714,6 +717,30 @@ describe("local direct unit reach", () => {
       "src/core/placed/placedWork.ts",
       "src/core/storage/appendLog.ts",
       "src/core/tasks/taskService.ts",
+      "tests/helpers/placedWorld.ts",
+    ]) {
+      expect(directUnitReach([owner], readers, root)).toEqual(readers);
+      expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
+    }
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
+  // docs/testing.md, "The split tasks": the size warning's split of placedReach.test.ts moved its
+  // late-report cases into a file of their own, and loses no test a change to the code both run
+  // ran in the one file.
+  it("keeps both files of the placed reach tests selected for the code they run", () => {
+    const readers = [
+      "src/core/placed/placedReach.lateReport.test.ts",
+      "src/core/placed/placedReach.test.ts",
+    ];
+    for (const owner of [
+      "src/core/axi/crewCommandTool.ts",
+      "src/core/connection/deviceRequest.ts",
+      "src/core/devices/pairingSystems.ts",
+      "src/core/orchestrator/crewSupervisorOptions.ts",
+      "src/core/orchestrator/crewTurns.ts",
+      "src/core/orchestrator/crewWatch.ts",
+      "src/core/workspace/git.ts",
       "tests/helpers/placedWorld.ts",
     ]) {
       expect(directUnitReach([owner], readers, root)).toEqual(readers);

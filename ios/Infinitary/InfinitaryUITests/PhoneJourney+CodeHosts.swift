@@ -153,7 +153,7 @@ extension PhoneJourney {
         pressStep("send")
         XCTAssertTrue(hostChoice("use-code").waitForPresence(timeout: 20), app.debugDescription)
         tapOnPhone(hostChoice("use-code"), repeatDiscarded: false)
-        XCTAssertTrue(signInPart("sign-in-command").waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(signInPart("sign-in-field").waitForPresence(timeout: 20), app.debugDescription)
         try await appearances("code-hosts-gitlab-application", showing: signInPart("sign-in-title"))
         enterStep(String(repeating: "a1b2c3d4", count: 8), secret: false)
         try await confirmHost()

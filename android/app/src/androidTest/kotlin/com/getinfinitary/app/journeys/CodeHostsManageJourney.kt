@@ -90,7 +90,7 @@ class CodeHostsManageJourney : CodeHostStepsJourney() {
         addHost("server:gitlab")
         press("send")
         pick("use-code")
-        scrolledTo(By.res("sign-in-command"), "the Redirect URI to register", 20_000)
+        scrolledTo(By.res("sign-in-field"), "the field the Application ID goes in", 20_000)
         looks("code-hosts-gitlab-application", "sign-in-title")
         enter("a1b2c3d4".repeat(8))
         confirm()

@@ -7,6 +7,7 @@ import {
   openPopup,
 } from "../../../tests/helpers/taskBrowserStandIn";
 import { type HostOwnChromeGap, HostOwnChromeRefused } from "../host";
+import { TASK_BROWSER_COMMAND_MS } from "./browserRecord";
 import type { OwnChromeChoice } from "./ownChrome";
 import { WebSignIns } from "./webSignIns";
 
@@ -267,6 +268,22 @@ describe("a task's page, where the person lets tasks use their own Chrome", () =
     const answer = await browsers.forTask("t1").navigate({ go: "back" });
     expect(answer.refused).toBe("refused");
     expect(answer.text).toContain("what it did is unknown");
+  });
+
+  it("names a sleeping display as a reason when Chrome holds a click past its bound", async () => {
+    const { browsers, pages, fire } = harness({ ownChrome: person().ownChrome });
+    const crew = browsers.forTask("t1");
+    await crew.navigate({ url: NEWS });
+    const page = pages[0] as FakePage;
+    page.click = () => new Promise(() => undefined);
+    const ref = /g\d+:e\d+/.exec((await crew.inspect({ full: true })).text)?.[0];
+    const held = crew.act({ action: "click", ref });
+    await settle();
+    fire(TASK_BROWSER_COMMAND_MS);
+    const answer = await held;
+    expect(answer.refused).toBe("refused");
+    expect(answer.text).toContain("did not click on the page within 30 seconds");
+    expect(answer.text).toContain("its display is asleep");
   });
 
   it("offers no sign-in there and reads no storage of it", async () => {

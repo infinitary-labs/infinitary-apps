@@ -2505,6 +2505,9 @@ repeated or left out ends the connection.
   and what a page does only as it draws,
   such as a list that fills as it scrolls,
   waits for the display.
+  A busy computer can hold any command to Chrome for some seconds;
+  one held past the command's 30 seconds is refused,
+  and the answer names a busy computer and a sleeping display as possible reasons (`guarded`, `src/core/browser/crewmateCommands.ts`).
 - A listed page Chrome still holds a copy of, such as by Back once a yes is taken away, may show in the tab for a moment before it leaves: the site is not asked, and the crewmate reads none of it.
 
 Only a task whose browser runs on the computer that Chrome is on can use it,

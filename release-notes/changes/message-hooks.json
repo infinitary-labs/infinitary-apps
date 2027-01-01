@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "message-hooks",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Your Claude Code message hooks now add their words to what a crewmate reads",
+      "body": "Hooks in Settings, General now runs your UserPromptSubmit hooks for crewmates on the computer where your first mate lives, on every model: at each message a crewmate gets, its first task message included. What such a hook prints reaches the crewmate with that message. These hooks only add words: if one blocks, fails or runs too long, the task's timeline says so and the message still goes. As with your other hooks, none runs until you turn it on.",
+      "picture": {
+        "dark": "message-hooks-dark.webp",
+        "light": "message-hooks-light.webp",
+        "alt": "Settings, General: the Hooks row turned on, listing a hook that runs when a crewmate gets a message, with its exact command, a Turn on button and a line saying it runs only for crewmates on the computer where your first mate lives"
+      },
+      "docsSite": ["settings"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -195,6 +195,23 @@ export function hookInput(input: {
   };
 }
 
+/** What a `UserPromptSubmit` hook reads on its standard input: the message's own words as `prompt`. */
+export function promptInput(input: {
+  cwd: string;
+  sessionId: string;
+  transcriptPath?: string;
+  prompt: string;
+}): Json {
+  return {
+    session_id: input.sessionId,
+    ...(input.transcriptPath ? { transcript_path: input.transcriptPath } : {}),
+    cwd: input.cwd,
+    // i18n-exempt: Claude Code's own event name
+    hook_event_name: "UserPromptSubmit",
+    prompt: input.prompt,
+  };
+}
+
 /** How one hook ended: its exit code and what it printed, or why it did not finish. */
 export type HookEnd =
   | { ran: true; code: number; stdout: string; stderr: string }
@@ -216,6 +233,20 @@ export type PostAnswer =
   | { kind: "context"; words: string }
   | { kind: "block" | "failed"; words: string; context?: string }
   | { kind: "note"; words: string };
+
+/**
+ * A message hook's answer (docs/hooks.md, "At a message"): words it adds,
+ * or an answer Infinitary records on the task's timeline while the message
+ * goes on as it was - a block, any other non-zero exit, or a hook that did
+ * not finish.
+ */
+export type MessageAnswer =
+  | { kind: "none" }
+  | { kind: "context"; words: string }
+  | { kind: "recorded"; how: "block" | "exit" | "unfinished"; words: string };
+
+/** The most characters of one hook's added words a crewmate reads, as Claude Code caps them. */
+export const HOOK_CONTEXT_MAX = 10_000;
 
 function parsed(stdout: string): Json | undefined {
   const text = stdout.trim();
@@ -275,4 +306,35 @@ export function postAnswer(end: HookEnd): PostAnswer {
       ...(context ? { context } : {}),
     };
   return context ? { kind: "context", words: context } : { kind: "none" };
+}
+
+/**
+ * A `UserPromptSubmit` hook's answer, as Claude Code reads one: on exit 0,
+ * plain output, or `additionalContext` in JSON output, is added words, cut
+ * at `HOOK_CONTEXT_MAX`; exit 2, `decision: "block"` and `continue: false`
+ * block, which Infinitary records and the message goes on.
+ */
+export function messageAnswer(end: HookEnd): MessageAnswer {
+  if (!end.ran) return { kind: "recorded", how: "unfinished", words: unfinished(end) };
+  if (end.code === 2)
+    return { kind: "recorded", how: "block", words: said({ stdout: "", stderr: end.stderr }) };
+  if (end.code !== 0) return { kind: "recorded", how: "exit", words: said(end) };
+  const text = end.stdout.trim();
+  const out = parsed(text);
+  if (out === undefined) return text ? { kind: "context", words: capped(text) } : { kind: "none" };
+  if (out.continue === false || out.decision === "block")
+    return {
+      kind: "recorded",
+      how: "block",
+      words: str(out.reason) ?? str(out.stopReason) ?? NO_REASON,
+    };
+  const context = str(record(out.hookSpecificOutput).additionalContext);
+  return context ? { kind: "context", words: capped(context) } : { kind: "none" };
+}
+
+function capped(words: string): string {
+  if (words.length <= HOOK_CONTEXT_MAX) return words;
+  // i18n-exempt: served to the crewmate's model, never shown
+  const note = ` [cut: ${words.length} characters]`;
+  return `${words.slice(0, HOOK_CONTEXT_MAX - note.length)}${note}`;
 }

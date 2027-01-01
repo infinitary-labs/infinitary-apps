@@ -56,9 +56,11 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
   ⌥⌘S (Ctrl+Alt+S no Linux e no Windows) liga ou desliga a chave.
   As imagens ficam como foram desenhadas, e nada do que seu imediato e sua tripulação leem muda.
   As notificações e os pedidos de Touch ID, senha ou Windows Hello dizem [e-mail oculto] e afins no lugar deles.
-- **Hooks** executa seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante, da mesma forma em modelos Claude, Pi e Antigravity.
+- **Hooks** executa seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante, e quando um tripulante recebe uma mensagem, da mesma forma em modelos Claude, Pi e Antigravity.
   Ele começa desativado; ativado, lista cada hook das suas configurações de usuário do Claude Code, das configurações `.claude` dos seus projetos e os que você adiciona ali, com o comando exato e os arquivos que ele executa.
   Nenhum é executado até você pressionar o **Ativar** dele, e um hook pode parar uma chamada ou marcar o resultado dela como falha.
+  Um hook em uma mensagem só acrescenta palavras: o que ele imprime chega ao tripulante com essa mensagem, e um que bloqueia, falha ou passa do tempo limite fica registrado na linha do tempo da tarefa, enquanto a mensagem segue mesmo assim.
+  Ele só é executado para tripulantes no computador onde seu imediato mora; um tripulante em outro computador recebe as mensagens sem ele.
   Se o comando ou os arquivos de um hook mudarem depois, ele mostra **Alterado**, e a versão que você ativou continua sendo executada até você pressionar **Ativar de novo**.
   Um programa na sua pasta pessoal ou na do projeto, como o Python, é executado onde está instalado, e não a partir de uma cópia; se ele mudar, o hook para todas as chamadas que cobre até você pressionar **Ativar de novo**.
   Nos seus outros computadores, a mesma versão precisa estar instalada no mesmo lugar; caso contrário, o hook para lá todas as chamadas que cobre.

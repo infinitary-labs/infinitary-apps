@@ -56,9 +56,11 @@ See [Your other computers](/your-other-computers/).
   ⌥⌘S (Ctrl+Alt+S on Linux and Windows) turns the switch on or off.
   Pictures stay as drawn, and nothing your first mate and crew read changes.
   Notifications, and the Touch ID, password or Windows Hello prompts, say [hidden email address] and the like in their place.
-- **Hooks** runs your own Claude Code hooks before and after each crewmate call, on Claude, Pi and Antigravity models alike.
+- **Hooks** runs your own Claude Code hooks before and after each crewmate call, and when a crewmate gets a message, on Claude, Pi and Antigravity models alike.
   It is off at first; turned on, it lists each hook from your Claude Code user settings, your projects' `.claude` settings and the ones you add there, with its exact command and the files it runs.
   None runs until you press its **Turn on**, and a hook can stop a call or fail its result.
+  A hook at a message only adds words: what it prints reaches the crewmate with that message, and one that blocks, fails or runs past its time limit is noted on the task's timeline while the message still goes.
+  It runs only for crewmates on the computer where your first mate lives; a crewmate on another computer gets its messages without it.
   If a hook's command or files change later, it shows **Changed**, and the version you turned on keeps running until you press **Turn on again**.
   A program in your home or project folder, such as Python, runs where it is installed rather than from a copy; if it changes, the hook stops every call it covers until you press **Turn on again**.
   On your other computers the same version has to be installed at the same place, or the hook stops every call it covers there.

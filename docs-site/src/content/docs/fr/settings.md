@@ -56,9 +56,11 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
   ⌥⌘S (Ctrl+Alt+S sous Linux et Windows) active ou désactive l’interrupteur.
   Les images restent telles qu’elles sont dessinées, et rien de ce que lisent ton second et ton équipage ne change.
   Les notifications et les demandes de Touch ID, de mot de passe ou de Windows Hello disent [adresse e-mail masquée] et autres à leur place.
-- **Hooks** exécute vos propres hooks Claude Code avant et après chaque appel d’un équipier, sur les modèles Claude, Pi et Antigravity sans distinction.
+- **Hooks** exécute vos propres hooks Claude Code avant et après chaque appel d’un équipier, et quand un équipier reçoit un message, sur les modèles Claude, Pi et Antigravity sans distinction.
   Il est désactivé au départ ; une fois activé, il liste chaque hook de vos réglages utilisateur Claude Code, des réglages `.claude` de vos projets et ceux que vous y ajoutez, avec sa commande exacte et les fichiers qu’il exécute.
   Aucun ne s’exécute tant que vous n’appuyez pas sur son **Activer**, et un hook peut arrêter un appel ou faire échouer son résultat.
+  Un hook à un message ne fait qu’ajouter des mots : ce qu’il affiche parvient à l’équipier avec ce message, et celui qui bloque, échoue ou dépasse son délai est noté dans la chronologie de la tâche tandis que le message part quand même.
+  Il ne s’exécute que pour les équipiers de l’ordinateur où vit votre second ; un équipier sur un autre ordinateur reçoit ses messages sans lui.
   Si la commande ou les fichiers d’un hook changent ensuite, il affiche **Modifié**, et la version que vous avez activée continue de s’exécuter jusqu’à ce que vous appuyiez sur **Réactiver**.
   Un programme de votre dossier personnel ou de celui du projet, comme Python, s’exécute là où il est installé et non depuis une copie ; s’il change, le hook arrête chaque appel qu’il couvre jusqu’à ce que vous appuyiez sur **Réactiver**.
   Sur vos autres ordinateurs, la même version doit être installée au même endroit, sinon le hook y arrête chaque appel qu’il couvre.

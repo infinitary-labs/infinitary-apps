@@ -524,6 +524,8 @@
         "!src/core/hooks/hookLaunchers.bounded.test.ts",
         "!src/core/hooks/hookLaunchersWindows.bounded.test.ts",
         "!src/core/hooks/hookRunner.integration.test.ts",
+        "!src/core/hooks/messageHooks.test.ts",
+        "!src/core/hooks/messageHooks.bounded.test.ts",
         "!src/core/placed/fseventsdAutoRestart.integration.test.ts",
         "!src/core/folderWatch.integration.test.ts",
         "!src/core/placed/fseventsdRestart.integration.test.ts",

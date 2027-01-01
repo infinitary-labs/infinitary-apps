@@ -56,9 +56,11 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
   ⌥⌘S (Ctrl+Alt+S trên Linux và Windows) bật hoặc tắt công tắc.
   Hình ảnh giữ nguyên như đã vẽ, và những gì thuyền phó và thủy thủ đoàn của bạn đọc không thay đổi.
   Thông báo và các yêu cầu Touch ID, mật khẩu hay Windows Hello ghi [email đã ẩn] và những chữ tương tự thay vào đó.
-- **Hook** chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, như nhau trên các mô hình Claude, Pi và Antigravity.
+- **Hook** chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, và khi thủy thủ nhận một tin nhắn, như nhau trên các mô hình Claude, Pi và Antigravity.
   Ban đầu mục này tắt; khi bật, nó liệt kê từng hook trong cài đặt người dùng Claude Code của bạn, trong cài đặt `.claude` của các dự án và những hook bạn thêm ở đó, kèm lệnh chính xác và các tệp mà hook chạy.
   Không hook nào chạy cho đến khi bạn nhấn **Bật** của nó, và một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại.
+  Hook chạy khi có tin nhắn chỉ thêm lời: những gì nó in ra đến với thủy thủ cùng tin nhắn đó, còn hook chặn, gặp lỗi hoặc chạy quá thời gian giới hạn được ghi vào dòng thời gian của tác vụ trong khi tin nhắn vẫn được gửi.
+  Hook này chỉ chạy cho thủy thủ trên máy tính nơi thuyền phó của bạn đang chạy; thủy thủ trên máy tính khác nhận tin nhắn mà không có nó.
   Nếu sau đó lệnh hoặc các tệp của một hook thay đổi, nó hiện **Đã thay đổi**, và phiên bản bạn đã bật vẫn tiếp tục chạy cho đến khi bạn nhấn **Bật lại**.
   Chương trình trong thư mục chính hoặc thư mục dự án của bạn, chẳng hạn Python, chạy tại nơi nó được cài đặt thay vì từ bản sao; nếu chương trình thay đổi, hook dừng mọi lệnh gọi thuộc phạm vi của nó cho đến khi bạn nhấn **Bật lại**.
   Trên các máy tính khác của bạn, cùng phiên bản đó phải được cài đặt ở cùng vị trí, nếu không hook sẽ dừng mọi lệnh gọi thuộc phạm vi của nó ở đó.

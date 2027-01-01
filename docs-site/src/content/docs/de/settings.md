@@ -56,9 +56,11 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
   ⌥⌘S (Ctrl+Alt+S unter Linux und Windows) schaltet den Schalter ein oder aus.
   Bilder bleiben, wie sie gezeichnet sind, und nichts, was dein erster Offizier und deine Crew lesen, ändert sich.
   Mitteilungen und die Abfragen von Touch ID, Passwort oder Windows Hello schreiben an ihrer Stelle [verborgene E-Mail-Adresse] und Ähnliches.
-- **Hooks** führt deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus, auf Claude-, Pi- und Antigravity-Modellen gleichermaßen.
+- **Hooks** führt deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus, und wenn ein Crewmitglied eine Nachricht bekommt, auf Claude-, Pi- und Antigravity-Modellen gleichermaßen.
   Anfangs ist es aus; eingeschaltet listet es jeden Hook aus deinen Claude-Code-Benutzereinstellungen, den `.claude`-Einstellungen deiner Projekte und denen, die du dort hinzufügst, mit seinem genauen Befehl und den Dateien, die er ausführt.
   Keiner läuft, bevor du sein **Einschalten** drückst, und ein Hook kann einen Aufruf stoppen oder sein Ergebnis als fehlgeschlagen werten.
+  Ein Hook bei einer Nachricht fügt nur Worte hinzu: Was er ausgibt, erreicht das Crewmitglied mit dieser Nachricht, und einer, der blockiert, fehlschlägt oder länger als sein Zeitlimit läuft, wird in der Zeitleiste der Aufgabe vermerkt, während die Nachricht trotzdem zugestellt wird.
+  Er läuft nur für Crewmitglieder auf dem Computer, auf dem dein erster Offizier lebt; ein Crewmitglied auf einem anderen Computer bekommt seine Nachrichten ohne ihn.
   Ändern sich später Befehl oder Dateien eines Hooks, zeigt er **Geändert**, und die Version, die du eingeschaltet hast, läuft weiter, bis du **Wieder einschalten** drückst.
   Ein Programm in deinem Benutzer- oder Projektordner, etwa Python, läuft dort, wo es installiert ist, statt aus einer Kopie; ändert es sich, stoppt der Hook jeden Aufruf, für den er gilt, bis du **Wieder einschalten** drückst.
   Auf deinen anderen Computern muss dieselbe Version am selben Ort installiert sein, sonst stoppt der Hook dort jeden Aufruf, für den er gilt.

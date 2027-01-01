@@ -32,7 +32,7 @@ export async function gateCall(
 ): Promise<GateVerdict> {
   const key = actionKey(action);
   const hook =
-    action.hook && action.hook.answer !== "fail-result"
+    action.hook && (action.hook.answer === "deny" || action.hook.answer === "ask")
       ? { answer: action.hook.answer, words: action.hook.words }
       : undefined;
   if (!hook && action.pass && !action.held) return { run: true, step: "pass", key };

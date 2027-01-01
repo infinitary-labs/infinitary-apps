@@ -171,6 +171,7 @@ export const DESKTOP_SUITES = [
   "home-move.spec.ts",
   "home-update.spec.ts",
   "hooks-gate.spec.ts",
+  "hooks-message.spec.ts",
   "image-generation-list.spec.ts",
   "inherited-git-dir.spec.ts",
   "install-sources-policy.spec.ts",

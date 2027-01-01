@@ -63,6 +63,7 @@ import {
   guidanceOf,
   mapGuidance,
   markRefused,
+  ownWords,
   remarkGuidance,
   renderWake,
   replyCrossingOf,
@@ -1171,7 +1172,14 @@ export class CrewSteer {
         this.core.options.inbox.markDelivered([id]);
         this.announceReach(taskId);
         // Handled when the turn it landed in ends: ack rides turnComplete.
-        const steered = this.steerIntoTurn(task, task.session, message + notice, [id], liveImages)
+        const steered = this.steerIntoTurn(
+          task,
+          task.session,
+          message + notice,
+          [id],
+          liveImages,
+          ownWords(body),
+        )
           .then((): SteerDelivery => {
             this.recordSteer(taskId, message, source, "mid-turn", id);
             this.noteRead(task, [id]);
@@ -1417,7 +1425,9 @@ export class CrewSteer {
    * rows are the turn's before the session is asked, so a steer that lands
    * in the turn's own tail is known to the turn's end, which takes it back
    * (`undeliveredSteerRows`); a steer the session refuses takes its rows
-   * back out and throws.
+   * back out and throws. `hookPrompt` is the steer's own words, which its
+   * `UserPromptSubmit` hooks read; a steer of the app's own words names
+   * none and runs no such hook (docs/hooks.md).
    */
   async steerIntoTurn(
     task: TaskRuntime,
@@ -1425,6 +1435,7 @@ export class CrewSteer {
     text: string,
     ids: number[],
     images?: TurnImage[],
+    hookPrompt?: string,
   ): Promise<void> {
     const order = laneOrder(ids);
     const input = handedInput(text, ids, task.handedTurns ?? 0, order);
@@ -1437,7 +1448,10 @@ export class CrewSteer {
     task.handedInputs = [...(task.handedInputs ?? []), input];
     for (const id of ids) this.steeringRows.add(id);
     try {
-      if (images) await session.steer(text, images, order);
+      // A home that runs hooks hands each steer's own words to its message hooks.
+      if (this.core.options.hooks && hookPrompt !== undefined)
+        await session.steer(text, images, order, hookPrompt);
+      else if (images) await session.steer(text, images, order);
       else if (order) await session.steer(text, undefined, order);
       else await session.steer(text);
     } catch (caught) {

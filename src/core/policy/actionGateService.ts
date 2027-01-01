@@ -85,7 +85,9 @@ export function verdictLine(record: GateRecord): string {
         ? `the hook ${record.hook.name} holds it for the captain's yes`
         : record.hook?.answer === "fail-result"
           ? `the hook ${record.hook.name} failed its result after it ran`
-          : `the hook ${record.hook?.name ?? "of the captain's"} refuses it`,
+          : record.hook?.answer === "note"
+            ? `the hook ${record.hook.name} blocked it or did not finish, and the message went on without its words`
+            : `the hook ${record.hook?.name ?? "of the captain's"} refuses it`,
     full: "Full access",
     "runtime-review": "the model's own reviewer decides",
     reviewer: record.cut
@@ -158,8 +160,9 @@ export class ActionGate {
     if (!task) return verdictOf({ run: false, step: "ask", usesGrant: false }, key);
     const approval = stricterApproval(this.options.approval(machineId), there);
     const hook = action.hook;
-    // An after-call hook that failed a result is recorded; the call already ran.
-    if (hook?.answer === "fail-result") {
+    // An after-call hook that failed a result is recorded; the call already ran. So is a
+    // message hook's block or failure: the message goes on (docs/hooks.md).
+    if (hook?.answer === "fail-result" || hook?.answer === "note") {
       const record: GateRecord = {
         runtime: action.runtime,
         tool: action.tool,

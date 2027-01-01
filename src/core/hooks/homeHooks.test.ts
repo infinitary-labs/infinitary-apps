@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { ResolveClaudeSettings } from "../claude/claudeAccess";
 import { HomeHooks, HooksRefused } from "./homeHooks";
 import { afterCall, beforeCall, type CrewHooks } from "./hookStep";
+import { beforeMessage } from "./messageHooks";
 
 /**
  * INF-11292's approved plan, part personal-hooks: "Only a kept copy of the
@@ -381,5 +382,34 @@ describe("a person's hook", () => {
     expect(existsSync(join(hooks.copies(), sha, "guard.sh"))).toBe(true);
     await hooks.change({ kind: "off", id: saved.approved[0]?.id ?? "" });
     expect(existsSync(join(hooks.copies(), sha))).toBe(false);
+  });
+});
+
+/**
+ * Issue #3579's approved plan, with the captain's answer "Add words only: a
+ * block is recorded, and the message still reaches the crewmate", in the
+ * first part the maintainers asked for: the hook readers accept
+ * `UserPromptSubmit`, whose matcher is ignored as Claude Code ignores it.
+ */
+describe("a person's hook at a message", () => {
+  const conversation = { sessionId: "conv-1", recordPath: () => undefined };
+  const at = (hooks: HomeHooks) => ({ hooks: crewHooks(hooks), cwd: work, runtime: "pi" as const });
+
+  it("neither refuses nor reads a UserPromptSubmit hook's matcher", async () => {
+    const recall = script("recall.sh", 'cat >/dev/null; echo "The captain prefers pnpm."');
+    const hooks = store({
+      UserPromptSubmit: [{ matcher: "(", hooks: [{ type: "command", command: recall }] }],
+    });
+    await hooks.change({ kind: "enabled", enabled: true });
+    const { rows } = await hooks.view();
+    expect(rows.map((row) => [row.hook.event, row.hook.notRun])).toEqual([
+      ["UserPromptSubmit", undefined],
+    ]);
+    const [prompt] = rows;
+    if (!prompt) throw new Error("no hook listed");
+    await hooks.change({ kind: "on", id: prompt.hook.id, fingerprint: prompt.hook.fingerprint });
+    expect(await beforeMessage(at(hooks), conversation, "Fix the login bug")).toEqual([
+      "The captain prefers pnpm.",
+    ]);
   });
 });

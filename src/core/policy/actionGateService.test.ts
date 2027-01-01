@@ -323,3 +323,27 @@ describe("a person's hook", () => {
     );
   });
 });
+
+/**
+ * Issue #3579's approved plan, with the captain's answer "Add words only: a
+ * block is recorded, and the message still reaches the crewmate": a hook at
+ * a message that blocked or did not finish is a line on the task's
+ * timeline, as a failed result is, and stops nothing.
+ */
+describe("a person's hook at a message", () => {
+  const RECALL = "Claude Code user settings: /home/sam/.claude/hooks/recall.sh";
+
+  it("records a note on the task's timeline and lets the message go on", async () => {
+    const { gate, records } = harness("ask");
+    const message = gateAction("pi", "UserPromptSubmit", {}, undefined);
+    const noted = {
+      ...message,
+      hook: { answer: "note" as const, name: RECALL, words: `${RECALL}: exit 1` },
+    };
+    expect(await gate.decide(TASK.id, "local", noted)).toMatchObject({ run: true, step: "hook" });
+    expect(records[0]?.record).toMatchObject({ run: true, hook: { name: RECALL, answer: "note" } });
+    expect(records[0]?.text).toBe(
+      `Action gate: Ran UserPromptSubmit (${actionKey(message)}): the hook ${RECALL} blocked it or did not finish, and the message went on without its words.`,
+    );
+  });
+});

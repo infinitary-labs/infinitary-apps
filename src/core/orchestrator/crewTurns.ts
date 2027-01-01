@@ -41,7 +41,7 @@ import { isSignInFailure } from "./crewTurnSignIn";
 import { updatePauseLine } from "./crewUpdates";
 import { HeldWords } from "./heldWords";
 import { recordInstall } from "./installRecord";
-import { type BriefPart, briefText } from "./intentBrief";
+import { type BriefPart, briefHookPrompt, briefText } from "./intentBrief";
 import { checkBackAskOnce } from "./jobWakes";
 import { noteQuestionsRead } from "./keepsOpen";
 import { leavesFirst } from "./laneSelection";
@@ -62,6 +62,7 @@ import { implausibleReport } from "./reportPlausibility";
 import type { ReportSortResult } from "./reportSort";
 import { consentsClosed, filedFacts, ReportSorting } from "./reportSorting";
 import { readTurnCommits } from "./turnCommits";
+import { promptTurn, rowsHookPrompt } from "./turnPrompt";
 import { refusedUnread, type ToldPrompt, tellAgain } from "./unreadPrompt";
 import { approvalLeftOut, boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
 import {
@@ -176,7 +177,9 @@ export class CrewTurns {
       this.afterTurn(task);
       return;
     }
-    await this.runTurn(task, briefText(brief), inboxIds, images);
+    await this.runTurn(task, briefText(brief), inboxIds, images, {
+      hookPrompt: briefHookPrompt(this.core.options.tasks.get(task.id), brief),
+    });
   }
 
   /**
@@ -201,7 +204,13 @@ export class CrewTurns {
     text: string,
     inboxIds: number[] = [],
     images?: TurnImage[],
-    options: { announce?: boolean; rows?: readonly InboxRow[]; lead?: string } = {},
+    options: {
+      announce?: boolean;
+      rows?: readonly InboxRow[];
+      lead?: string;
+      /** The brief's own words, which its `UserPromptSubmit` hooks read; a turn of `rows` reads theirs. */
+      hookPrompt?: string;
+    } = {},
   ): Promise<void> {
     // Deliveries that waited for one reopened conversation each come here once it opens, and a
     // client can go on by itself as it opens. A session refuses a second prompt, which would close
@@ -251,6 +260,13 @@ export class CrewTurns {
     let laneImages = images;
     if (options.rows?.some((row) => held.has(row.id)))
       ({ text: laneText, images: laneImages } = laneOf(options.rows));
+    // The app's own turn hands its message hooks nothing.
+    const hears = this.core.options.hooks !== undefined;
+    let hookPrompt = options.rows
+      ? rowsHookPrompt(hears, options.rows, held)
+      : hears
+        ? options.hookPrompt
+        : undefined;
     const foldsHeard = this.core.facts.foldsHeard(task.id);
     // Every Persistent turn says the time now, so it is never a held fact.
     const timeBudget = timeBudgetNoteFor(this.core, task.id, task);
@@ -337,6 +353,7 @@ export class CrewTurns {
         laneIds = laneIds.filter((id) => id !== left.id);
         ids = ids.filter((id) => id !== left.id);
         ({ text: laneText, images: laneImages } = laneOf(rows));
+        hookPrompt = rowsHookPrompt(hears, rows, held);
         ({ served, lane, pending } = compose(directions, computers, timeZone, folders, assignment));
         order = laneOrder(ids);
       }
@@ -378,12 +395,7 @@ export class CrewTurns {
         order,
         readsLater ? taken : undefined,
       );
-      let promptUnread = false;
-      if (task.session?.promptOrJoin)
-        promptUnread = (await task.session.promptOrJoin(served, laneImages, order)) === "unread";
-      else if (laneImages?.length) await task.session?.prompt(served, laneImages, order);
-      else if (order) await task.session?.prompt(served, undefined, order);
-      else await task.session?.prompt(served);
+      const promptUnread = await promptTurn(task.session, served, laneImages, order, hookPrompt);
       needsFolder = false;
       this.core.facts.yesWaitEnded(task.id);
       if (this.core.disposed()) return;

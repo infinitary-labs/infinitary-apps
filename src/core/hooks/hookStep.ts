@@ -184,7 +184,7 @@ export async function afterCall(
  * because of what this computer holds (`fileRunThere`), which the crewmate may
  * have written since ("Programs that start another").
  */
-async function endOf(
+export async function endOf(
   hook: HookRun,
   input: Record<string, unknown>,
   context: HookRunContext,
@@ -263,7 +263,7 @@ function cut(text: string, max: number): string {
  * unrecorded and an ask that no yes could lift.
  */
 export function hookAction(
-  answer: "deny" | "ask" | "fail-result",
+  answer: NonNullable<GateAction["hook"]>["answer"],
   from: { hook: string; words: string },
 ): NonNullable<GateAction["hook"]> {
   return {

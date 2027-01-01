@@ -56,9 +56,11 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
   ⌥⌘S (Ctrl+Alt+S en Linux y Windows) activa o desactiva el interruptor.
   Las imágenes se quedan como están, y nada de lo que leen tu primer oficial y tu tripulación cambia.
   Las notificaciones y las peticiones de Touch ID, contraseña o Windows Hello dicen [correo oculto] y similares en su lugar.
-- **Hooks** ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, igual con modelos de Claude, Pi y Antigravity.
+- **Hooks** ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, y cuando un tripulante recibe un mensaje, igual con modelos de Claude, Pi y Antigravity.
   Al principio está desactivado; activado, muestra cada hook de tu configuración de usuario de Claude Code, de la configuración `.claude` de tus proyectos y los que agregas allí, con su comando exacto y los archivos que ejecuta.
   Ninguno se ejecuta hasta que presionas su **Activar**, y un hook puede detener una llamada o dar su resultado por fallido.
+  Un hook con un mensaje solo agrega palabras: lo que imprime llega al tripulante con ese mensaje, y uno que bloquea, falla o se ejecuta más allá de su límite de tiempo queda anotado en la cronología de la tarea mientras el mensaje se envía igual.
+  Solo se ejecuta para los tripulantes de la computadora donde vive tu primer oficial; un tripulante en otra computadora recibe sus mensajes sin él.
   Si el comando o los archivos de un hook cambian después, muestra **Cambiado**, y la versión que activaste se sigue ejecutando hasta que presionas **Volver a activar**.
   Un programa de tu carpeta personal o de la del proyecto, como Python, se ejecuta donde está instalado y no desde una copia; si cambia, el hook detiene todas las llamadas que cubre hasta que presionas **Volver a activar**.
   En tus otras computadoras, la misma versión tiene que estar instalada en el mismo lugar; si no, el hook detiene allí todas las llamadas que cubre.

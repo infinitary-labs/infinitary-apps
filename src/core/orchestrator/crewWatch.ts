@@ -49,6 +49,7 @@ import type { Ticker } from "./ticker";
 import { afterAttempts, type OpenCallFact } from "./turnWakes";
 import {
   guidanceOf,
+  laneOwnWords,
   laneText,
   laneTurnText,
   markRefused,
@@ -734,6 +735,8 @@ export class CrewWatch {
           laneTurnText(this.core.sessions.withStandingNow(taskId, steered)),
           ids,
           pictures.images,
+          // Its message hooks read the rows' own words, never the standing facts a restart adds.
+          laneOwnWords(steered),
         );
         this.core.turns.noteKeptGuidance(taskId, ids);
       } catch (caught) {

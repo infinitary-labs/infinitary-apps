@@ -4,6 +4,7 @@ import {
   HOOK_TIMEOUT_DEFAULT_SECONDS,
   HOOK_TIMEOUT_MAX_SECONDS,
   type HookRun,
+  isMessageHookEvent,
   type OrganizationHookProblem,
   type OrganizationHookRow,
 } from "@shared/hooks";
@@ -103,6 +104,15 @@ function nameOf(command: string): string {
 }
 
 /**
+ * Whether Infinitary runs an organization's hook at `event`: at a call. Its
+ * hooks at a message are listed as not run (docs/hooks.md, "An
+ * organization's hooks").
+ */
+function runsAt(event: string): boolean {
+  return (HOOK_EVENTS as readonly string[]).includes(event) && !isMessageHookEvent(event);
+}
+
+/**
  * The organization's hooks that run at the gate, from what a task's policy
  * comes to: each `command` hook at an event Infinitary runs. A matcher that
  * is not a regular expression covers every call, so its refusal stops them.
@@ -111,7 +121,7 @@ export function organizationRuns(hooks: PolicyHooks | undefined): HookRun[] {
   if (!hooks) return [];
   const runs: HookRun[] = [];
   for (const each of flat(hooks)) {
-    if (!(HOOK_EVENTS as readonly string[]).includes(each.event)) continue;
+    if (!runsAt(each.event)) continue;
     if (each.hook.type !== "command") continue;
     const limit = timeoutOf(each.hook.timeout);
     const problem = problemOf(each, limit.bad);
@@ -150,7 +160,7 @@ export function organizationRows(policy: ManagedPolicy): OrganizationHookRow[] {
   const hooks = flat(policy.effective.hooks ?? {}).sort((a, b) => rank(a.event) - rank(b.event));
   return hooks.map((each) => {
     const limit = timeoutOf(each.hook.timeout);
-    const event = (HOOK_EVENTS as readonly string[]).includes(each.event);
+    const event = runsAt(each.event);
     const command = each.hook.type === "command";
     const problem = event && command ? problemOf(each, limit.bad) : undefined;
     return {

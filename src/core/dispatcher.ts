@@ -1123,6 +1123,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     actor?: CoreActor,
     viewer?: BrowserViewer,
   ): Promise<InvokeResponse<C>> => {
+    if (viewer?.phone) services.someoneHere.phone(viewer);
     if (isWorkInvokeChannel(channel)) return answerWork(channel, rawArgs, actor);
     if (viewer && VIEWER_CHANNELS.has(channel) && (actor ?? { kind: "captain" }).kind === "captain")
       return answerViewer(channel, rawArgs, viewer) as Promise<InvokeResponse<C>>;
@@ -1139,8 +1140,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       const [id, answer] = parseInvokeRequest("inf:view:answer", rawArgs);
       return Promise.resolve(viewWindows.answered(id, answer, actor) as InvokeResponse<C>);
     }
-    // An address a paired window reached this home at with its key
-    // (docs/devices.md, "An address a window gave"): kept as that window's.
+    // A paired window's way to this home, kept as that window's (docs/devices.md, "An address a window gave").
     if (channel === "inf:devices:added-address:add") {
       const [address] = parseInvokeRequest("inf:devices:added-address:add", rawArgs);
       if (actor?.kind !== "captain" || !actor.view)
@@ -1172,7 +1172,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         })
       : answer();
   }) as CoreDispatch;
-  return services.someoneHere.hearingPhones(outer);
+  return outer;
 
   function route<C extends Exclude<CoreInvokeChannel, WorkInvokeChannel>>(
     channel: C,

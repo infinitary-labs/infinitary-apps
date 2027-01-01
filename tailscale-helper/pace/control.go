@@ -27,9 +27,10 @@ type bestOf struct {
 // computer, from how long timing connections take. It keeps no clock and
 // touches no network: every fact comes in with its call.
 type control struct {
-	speed  float64
-	server string
-	spans  []bestOf
+	speed float64
+	// spans holds each server's own times: a download that takes parts from
+	// several would otherwise be measured against an already full link.
+	spans map[string][]bestOf
 	// slow counts late timing connections in a row.
 	slow int
 	// tight counts, in a row, slightly late ones while the speed is not reached.
@@ -42,33 +43,36 @@ type control struct {
 }
 
 func newControl() control {
-	return control{speed: firstSpeed}
+	return control{speed: firstSpeed, spans: map[string][]bestOf{}}
 }
 
-// quiet is the time a timing connection takes with nothing in its way, as far
-// as the last two minutes show.
-func (c *control) quiet() (time.Duration, bool) {
+// quiet is the time a timing connection to a server takes with nothing in its
+// way, as far as the last two minutes show.
+func (c *control) quiet(server string) (time.Duration, bool) {
 	var best time.Duration
-	for i, span := range c.spans {
+	for i, span := range c.spans[server] {
 		if i == 0 || span.best < best {
 			best = span.best
 		}
 	}
-	return best, len(c.spans) > 0
+	return best, len(c.spans[server]) > 0
 }
 
 func (c *control) learn(now time.Time, server string, took time.Duration) {
-	if server != c.server {
-		c.server, c.spans = server, nil
+	for each, spans := range c.spans {
+		for len(spans) > 0 && now.Sub(spans[0].since) >= quietSpan*quietSpans {
+			spans = spans[1:]
+		}
+		if c.spans[each] = spans; len(spans) == 0 {
+			delete(c.spans, each)
+		}
 	}
-	for len(c.spans) > 0 && now.Sub(c.spans[0].since) >= quietSpan*quietSpans {
-		c.spans = c.spans[1:]
-	}
-	last := len(c.spans) - 1
-	if last < 0 || now.Sub(c.spans[last].since) >= quietSpan {
-		c.spans = append(c.spans, bestOf{now, took})
-	} else if took < c.spans[last].best {
-		c.spans[last].best = took
+	spans := c.spans[server]
+	last := len(spans) - 1
+	if last < 0 || now.Sub(spans[last].since) >= quietSpan {
+		c.spans[server] = append(spans, bestOf{now, took})
+	} else if took < spans[last].best {
+		spans[last].best = took
 	}
 }
 
@@ -76,7 +80,7 @@ func (c *control) learn(now time.Time, server string, took time.Duration) {
 // download got flow bytes a second.
 func (c *control) heard(now time.Time, server string, took time.Duration, flow float64) {
 	c.learn(now, server, took)
-	quiet, _ := c.quiet()
+	quiet, _ := c.quiet(server)
 	over := took - quiet
 	if over > allowance {
 		c.slow++
@@ -130,7 +134,8 @@ func (c *control) giveWay(now time.Time, flow float64) {
 func (c *control) returned(now time.Time, flow float64) {
 	c.slow, c.tight = 0, 0
 	if flow > 0 {
-		c.looking = true
+		// It ran at no speed of this control's, so what it got is what counts.
+		c.speed, c.looking = flow, true
 		c.giveWay(now, flow)
 	}
 }

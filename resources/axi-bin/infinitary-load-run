@@ -98,10 +98,11 @@ if [ "${1:-}" = _paced ]; then
     case ${OSTYPE:-} in
       msys* | cygwin*)
         # Only Git Bash can start its own programs, so the relay serves beside
-        # this one's and ends when its input, held here, closes.
+        # this one's and ends when its input, held here alone, closes: a copy
+        # left open would keep it, and the wait below, for ever.
         coproc "$(cygpath -u "$relay")" pace "$folder"
         serving=$COPROC_PID
-        exec 8<&"${COPROC[0]}" 9>&"${COPROC[1]}"
+        exec 8<&"${COPROC[0]}"- 9>&"${COPROC[1]}"-
         while IFS= read -r line <&8; do
           [ -n "$line" ] || break
           export "$line"

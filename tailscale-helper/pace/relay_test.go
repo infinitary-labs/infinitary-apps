@@ -185,6 +185,14 @@ func TestAProgramRunsAsItself(t *testing.T) {
 	if err := command.Run(); err == nil || err.Error() != "signal: killed" {
 		t.Errorf("ended %v", err)
 	}
+	// A crash is the program's alone to report: the relay adds nothing and gives the shell's number for it.
+	for name, sig := range map[string]syscall.Signal{"ABRT": syscall.SIGABRT, "SEGV": syscall.SIGSEGV, "QUIT": syscall.SIGQUIT, "TRAP": syscall.SIGTRAP} {
+		command = paceCommand(t, folder, "--", "/bin/sh", "-c", "ulimit -c 0; kill -"+name+" $$")
+		out, _ := command.CombinedOutput()
+		if len(out) != 0 || command.ProcessState.ExitCode() != 128+int(sig) {
+			t.Errorf("a program ended by %s printed %q and ended %v", name, out, command.ProcessState)
+		}
+	}
 	command = paceCommand(t, folder, "--", "/bin/sh", "-c", "trap 'echo caught; exit 7' TERM; echo up; while :; do sleep 0.05; done")
 	out, err := command.StdoutPipe()
 	if err != nil || command.Start() != nil {

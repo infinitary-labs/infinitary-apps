@@ -959,6 +959,8 @@ by the hard memory limit ([run.md](run.md#the-hard-memory-limit),
 "The hard memory limit"):
 the line itself never kills,
 pauses or slows running work.
+A run started with `--download` slows its own network reads while someone uses the computer,
+through a relay of its own and not the line ([paced-downloads.md](paced-downloads.md)).
 
 The same `cancel` takes one of the task's own background jobs, by the eight-character id its shell answered when the command became a job; a run's id is a whole UUID, so the two never meet (`JOB_ID`, `src/core/jobs/jobManager.ts`).
 A Pi crewmate's job receipt names the command when its shell has the load command, and a timed wait's steer about a still-running job names the job's id and the cancel; a Claude client's background work, which the job manager never runs, is named by neither.

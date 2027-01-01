@@ -93,7 +93,7 @@ const SAYS = [
 
 /** Every order of every choice of the three flags, each named once. */
 function flagOrders(): string[][][] {
-  const flags = [["--download"], ["--processors", "1"], ["--memory-mib", "64"]];
+  const flags = [["--download"], ["--processors", "9"], ["--memory-mib", "20000"]];
   const orders: string[][][] = [[]];
   const add = (order: string[][]) => {
     for (const flag of flags) {
@@ -134,7 +134,6 @@ describe("a download that gives way", () => {
         const has = (flag: string) => order.some(([name]) => name === flag);
         const needs = Number(has("--processors")) + Number(has("--memory-mib"));
         const alone = has("--download") && needs === 0;
-        // A run that would wait is told by the line's own test below; here it is refused or starts.
         if (needs === 2) return;
         const run = f.start(["run", ...order.flat(), "--", ...SAYS]);
         const code = await run.ended;
@@ -150,20 +149,16 @@ describe("a download that gives way", () => {
     expect(runs()).toEqual(before);
     expect(new Set((await f.journal()).map(({ hold }) => hold)).size).toBe(2);
 
-    // With its needs declared it waits as any run does, and starts through the relay in its turn.
-    const waits = f.start([
-      "run",
-      "--download",
-      "--processors",
-      "9",
-      "--memory-mib",
-      "20000",
-      "--",
-      ...SAYS,
-    ]);
-    await vi.waitFor(() => expect(waits.errors()).toContain("state: waiting"), { timeout: 30_000 });
-    expect(waits.output()).toBe("");
-    expect(runs()).toHaveLength(3);
+    // With its needs declared it waits as any run does, download or not.
+    const declared = orders.filter(
+      (order) => order.flat().includes("9") && order.flat().includes("20000"),
+    );
+    expect(declared).toHaveLength(8);
+    const waiting = declared.map((order) => f.start(["run", ...order.flat(), "--", ...SAYS]));
+    for (const run of waiting)
+      await vi.waitFor(() => expect(run.errors()).toContain("state: waiting"), { timeout: 30_000 });
+    expect(waiting.map((run) => run.output())).toEqual(declared.map(() => ""));
+    expect(runs()).toHaveLength(2 + declared.length);
   });
 
   it("starts through the relay once its declared needs have room, under its hold", async () => {

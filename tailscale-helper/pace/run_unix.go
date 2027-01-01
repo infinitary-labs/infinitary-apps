@@ -61,13 +61,15 @@ func run(program, env []string, ended func()) int {
 		return status.ExitStatus()
 	}
 	sig := status.Signal()
-	signal.Reset(sig)
-	// The program's own crash already left its report; a second would name this one.
-	_ = syscall.Setrlimit(syscall.RLIMIT_CORE, &syscall.Rlimit{})
-	if syscall.Kill(syscall.Getpid(), sig) == nil {
-		// The signal ends this process; the status below is for one that does not.
-		time.Sleep(time.Second)
+	switch sig {
+	case syscall.SIGHUP, syscall.SIGINT, syscall.SIGKILL, syscall.SIGTERM:
+		signal.Reset(sig)
+		if syscall.Kill(syscall.Getpid(), sig) == nil {
+			// The signal ends this process; the status below is for one that does not.
+			time.Sleep(time.Second)
+		}
 	}
+	// Any other, such as a crash's, would make Go print a report of its own.
 	return 128 + int(sig)
 }
 

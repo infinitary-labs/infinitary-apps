@@ -10,8 +10,8 @@ const ASKING = "asking";
 const PRESENCE = "presence";
 /** How often the word is written; the relay reads one over six seconds old as in use. */
 const SAY_MS = 2_000;
-/** How long after a relay last asked its download counts as over. */
-const ASKED_MS = 10_000;
+/** How many passes in a row find no new ask before the downloads count as over: ten seconds the computer was awake. */
+const UNASKED_PASSES = 5;
 
 /** What `infinitary-load-run` starts a download with: the relay's program, none where this computer has none, and the folder it hears presence in. */
 export type DownloadRelay = { relay?: string; folder: string };
@@ -35,6 +35,9 @@ export function nobodyHere(using: boolean | undefined, elsewhere = false): boole
 export class DownloadPresence {
   private timer: ReturnType<typeof setInterval> | undefined;
   private saying: Promise<void> | undefined;
+  /** When `asking` was last touched, as the last pass read it. */
+  private asked: number | undefined;
+  private unasked = 0;
   private stopped = false;
 
   constructor(
@@ -60,6 +63,8 @@ export class DownloadPresence {
     await writeFile(asking, "", { mode: 0o600 });
     const now = new Date(this.now());
     await utimes(asking, now, now);
+    // A pass under way may have read the folder before this run asked.
+    await this.saying;
     await this.tick();
     return { relay, folder };
   }
@@ -85,11 +90,15 @@ export class DownloadPresence {
   private async say(): Promise<void> {
     const presence = join(this.options.folder, PRESENCE);
     const asked = await stat(join(this.options.folder, ASKING)).then(
-      (file) => Math.abs(this.now() - file.mtimeMs) <= ASKED_MS,
-      () => false,
+      (file) => file.mtimeMs,
+      () => undefined,
     );
     if (this.stopped) return;
-    if (!asked) {
+    // Counted in passes, never by the clock: a computer that slept, or whose
+    // clock was set, runs this before its relay can ask again.
+    this.unasked = asked === this.asked ? this.unasked + 1 : 0;
+    this.asked = asked;
+    if (asked === undefined || this.unasked >= UNASKED_PASSES) {
       clearInterval(this.timer);
       this.timer = undefined;
       await rm(presence, { force: true }).catch(() => {});

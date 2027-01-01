@@ -285,8 +285,10 @@ func (p *paced) Close() error {
 	return p.Conn.Close()
 }
 
-// busiest is the server that sent the most since this was last asked.
-func (r *relay) busiest() string {
+// busiest is the server to time: the one that sent the most since this was last
+// asked, or the one timed last while it still sends half as much, since only
+// times to one server compare.
+func (r *relay) busiest(last string) string {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	sums := map[string]int64{}
@@ -299,6 +301,9 @@ func (r *relay) busiest() string {
 		if sums[conn.asked] > 0 && (best == "" || sums[conn.asked] > sums[best]) {
 			best = conn.asked
 		}
+	}
+	if sums[last] > 0 && sums[last]*2 >= sums[best] {
+		return last
 	}
 	return best
 }
@@ -324,6 +329,7 @@ func (r *relay) watch() {
 	away := r.away()
 	at, got := time.Now(), r.meter.total()
 	var asked time.Time
+	server := ""
 	tick := time.NewTicker(timingEvery)
 	defer tick.Stop()
 	for {
@@ -332,7 +338,7 @@ func (r *relay) watch() {
 			asked = now
 			ask(r.folder, now)
 		}
-		server := r.busiest()
+		server = r.busiest(server)
 		total := r.meter.total()
 		flow := 0.0
 		if passed := now.Sub(at).Seconds(); passed > 0 {
@@ -346,7 +352,7 @@ func (r *relay) watch() {
 			r.meter.set(now, speed.speed, false)
 		} else if !away && server != "" {
 			limit := timingLimit
-			if quiet, known := speed.quiet(); known && server == speed.server {
+			if quiet, known := speed.quiet(server); known {
 				limit = min(limit, quiet+time.Second)
 			}
 			if took, back := r.time(server, limit); back {

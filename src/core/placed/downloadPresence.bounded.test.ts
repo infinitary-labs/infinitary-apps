@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
+import { readFileSync, utimesSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -44,16 +44,11 @@ it("says away only when this computer is known unused and nobody is at any windo
           else if (w !== "none") someone.here(at, w !== "not here");
           if (w === "here, then not") someone.here(at, false);
           if (w === "gone") at.leave();
-          const held = { ...viewer(), phone: true };
+          const held = viewer();
           if (p !== "none") {
-            const ask = someone.hearingPhones(
-              (channel: string, _args: unknown, _actor: unknown, _viewer?: BrowserViewer) =>
-                channel,
-            );
-            // Its asks reach the dispatcher as they came; a window's count for nothing here.
-            expect(ask("inf:tasks:list", [], undefined, held)).toBe("inf:tasks:list");
-            ask("inf:tasks:list", [], undefined, held);
-            ask("inf:tasks:list", [], undefined, viewer());
+            // Every ask it makes says so again.
+            someone.phone(held);
+            someone.phone(held);
           }
           if (p === "gone") held.leave();
           const there = o === true || w === "front" || w === "here" || p === "connected";
@@ -109,10 +104,21 @@ it("keeps saying while a relay asks, follows a change, takes a running download 
   await pass(4_000, true);
   expect(said()).toBe(last);
   // The app is back while the download still asks.
-  open();
+  const presence = open();
   await vi.waitFor(() => expect(said()).toBe(`away ${now}\n`));
   await pass(14_000, false);
   expect(said).toThrow();
+  // The next one starts the telling again, whatever the passes before it found.
+  expect(await presence.forRun()).toEqual({ relay: "/relay", folder });
+  await pass(2_000, true);
+  expect(said()).toBe(`away ${now}\n`);
+  // The computer sleeps, or its clock is set, and the app's passes run before the relay asks.
+  for (const jump of [3_600_000, -7_200_000]) {
+    now += jump;
+    await pass(6_000, false);
+    await pass(2_000, true);
+    expect(said()).toBe(`away ${now}\n`);
+  }
 });
 
 it("offers no relay where the app ships none", async () => {
@@ -120,6 +126,4 @@ it("offers no relay where the app ships none", async () => {
   const presence = new DownloadPresence({ folder, relay: () => null, away: () => true });
   stops.push(() => presence.dispose());
   expect(await presence.forRun()).toEqual({ folder });
-  mkdirSync(folder);
-  writeFileSync(join(folder, "asking"), "");
 });

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"math/rand/v2"
 	"net"
 	"net/http"
@@ -247,8 +248,10 @@ func TestTheControlNeverGoesUnderTheFloor(t *testing.T) {
 		over time.Duration
 		lost bool
 		back bool
+		// other is a second server, farther away.
+		other bool
 	}
-	events := []event{{}, {over: 20 * time.Millisecond}, {over: 50 * time.Millisecond}, {over: time.Second}, {lost: true}, {back: true}}
+	events := []event{{}, {other: true}, {over: 20 * time.Millisecond}, {over: 50 * time.Millisecond}, {over: time.Second}, {lost: true}, {back: true}}
 	shares := []float64{0, 0.5, 1}
 	const long = 5
 	tried := 0
@@ -264,7 +267,10 @@ func TestTheControlNeverGoesUnderTheFloor(t *testing.T) {
 		for _, e := range events {
 			for _, share := range shares {
 				next := c
-				next.spans = append([]bestOf(nil), c.spans...)
+				next.spans = maps.Clone(c.spans)
+				for server, spans := range next.spans {
+					next.spans[server] = slices.Clone(spans)
+				}
 				at := now.Add(time.Second)
 				if left%3 == 0 {
 					at = now.Add(lookAgain + time.Second)
@@ -275,6 +281,8 @@ func TestTheControlNeverGoesUnderTheFloor(t *testing.T) {
 					next.lost(at, flow)
 				case e.back:
 					next.returned(at, flow)
+				case e.other:
+					next.heard(at, "b", 130*time.Millisecond, flow)
 				default:
 					next.heard(at, "a", 70*time.Millisecond+e.over, flow)
 				}
@@ -418,6 +426,8 @@ func TestWithoutThePasswordNothingIsCarried(t *testing.T) {
 type link struct {
 	holds float64 // bytes a second
 	trip  time.Duration
+	// servers take turns as the one timed, each 15 ms farther than the last.
+	servers int
 }
 
 func (l link) run(paced bool) (quiet, list time.Duration, share float64) {
@@ -434,6 +444,7 @@ func (l link) run(paced bool) (quiet, list time.Duration, share float64) {
 	var window float64 = 14_600 // the list's
 	left, wait := 0.0, 8*time.Second
 	listQueue, second, got, total, measured := 0.0, 0, 0.0, 0.0, 0.0
+	turn := 0
 	began := now
 	for tick := range int(4 * time.Minute / step) {
 		now = now.Add(step)
@@ -472,7 +483,8 @@ func (l link) run(paced bool) (quiet, list time.Duration, share float64) {
 		}
 		if second++; second == int(time.Second/step) {
 			if paced {
-				c.heard(now, "a", delay, got)
+				c.heard(now, fmt.Sprint(turn), delay+time.Duration(turn)*15*time.Millisecond, got)
+				turn = (turn + 1) % l.servers
 			}
 			second, got = 0, 0
 		}
@@ -500,16 +512,18 @@ func (l link) list() time.Duration {
 // at most twice its quiet time, and the download keeps at least half the link.
 func TestACardListStaysQuickBesideADownload(t *testing.T) {
 	for l, keeps := range map[link]float64{
-		{11.6e6, 68 * time.Millisecond}: 0.5,
-		{11.6e6, 20 * time.Millisecond}: 0.5,
-		{40e6, 30 * time.Millisecond}:   0.5,
+		{11.6e6, 68 * time.Millisecond, 1}: 0.5,
+		{11.6e6, 20 * time.Millisecond, 1}: 0.5,
+		{40e6, 30 * time.Millisecond, 1}:   0.5,
+		{11.6e6, 68 * time.Millisecond, 2}: 0.5,
+		{11.6e6, 68 * time.Millisecond, 8}: 0.5,
 		// Lists this close together take more of a slow link themselves.
-		{5e6, 100 * time.Millisecond}: 0.4,
+		{5e6, 100 * time.Millisecond, 1}: 0.4,
 	} {
 		quiet, list, share := l.run(true)
 		_, before, _ := l.run(false)
-		t.Logf("%.1f MB/s, %v: %v quiet, %v beside a paced download that keeps %.1f%%, %v beside an unpaced one",
-			l.holds/1e6, l.trip, quiet, list, share*100, before)
+		t.Logf("%.1f MB/s, %v, %d servers: %v quiet, %v beside a paced download that keeps %.1f%%, %v beside an unpaced one",
+			l.holds/1e6, l.trip, l.servers, quiet, list, share*100, before)
 		if list > 2*quiet || share < keeps {
 			t.Errorf("missed the bar")
 		}
@@ -544,11 +558,48 @@ func TestALongerPathIsLearnedAgain(t *testing.T) {
 	}
 	hear(60, 20*time.Millisecond)
 	hear(150, 120*time.Millisecond)
-	if quiet, _ := c.quiet(); quiet != 120*time.Millisecond {
+	if quiet, _ := c.quiet("a"); quiet != 120*time.Millisecond {
 		t.Errorf("the quiet time stayed %v", quiet)
 	}
 	hear(150, 120*time.Millisecond)
 	if c.speed < 3e6 {
 		t.Errorf("the download stayed at %.0f", c.speed)
 	}
+}
+
+// Someone who comes back to a download at full speed leaves it two thirds of
+// what it got, whatever its speed was when they left.
+func TestComingBackCutsToTwoThirds(t *testing.T) {
+	for _, before := range []float64{Floor, firstSpeed, 5e6, 5e7} {
+		for _, flow := range []float64{0, 1000, Floor, 2e6, 11.6e6, 1e8} {
+			c := newControl()
+			c.speed = before
+			c.returned(time.UnixMilli(0), flow)
+			want := max(Floor, flow*2/3)
+			if flow == 0 {
+				want = before
+			}
+			if c.speed != want {
+				t.Errorf("a download at %.0f, held to %.0f before, got %.0f", flow, before, c.speed)
+			}
+		}
+	}
+}
+
+// One server is timed for as long as it sends about as much as any other.
+func TestTheServerTimedStaysWhileItSends(t *testing.T) {
+	r := testRelay(t, nil)
+	a, b := &paced{relay: r, asked: "a"}, &paced{relay: r, asked: "b"}
+	r.conns[a], r.conns[b] = struct{}{}, struct{}{}
+	last := ""
+	for at, step := range []struct {
+		a, b int64
+		want string
+	}{{0, 0, ""}, {10, 5, "a"}, {10, 20, "a"}, {10, 21, "b"}, {19, 10, "b"}, {5, 0, "a"}, {0, 0, ""}} {
+		a.got, b.got = a.got+step.a, b.got+step.b
+		if last = r.busiest(last); last != step.want {
+			t.Errorf("step %d timed %q, not %q", at, last, step.want)
+		}
+	}
+	clear(r.conns)
 }

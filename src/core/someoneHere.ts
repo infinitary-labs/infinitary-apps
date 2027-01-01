@@ -59,17 +59,6 @@ export class SomeoneHere {
     phone.onGone(() => this.phones.delete(phone));
   }
 
-  /** The dispatcher with every phone that asks it anything counted here (`phone`). */
-  hearingPhones<Ask extends (...asked: never[]) => unknown>(ask: Ask): Ask {
-    const answer = ask as unknown as (...asked: unknown[]) => unknown;
-    const heard = (...asked: unknown[]) => {
-      const viewer = asked[3] as BrowserViewer | undefined;
-      if (viewer?.phone) this.phone(viewer);
-      return answer(...asked);
-    };
-    return heard as unknown as Ask;
-  }
-
   /** Whether someone is at any connected window or phone. */
   anywhere(): boolean {
     return this.phones.size > 0 || this.any();

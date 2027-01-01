@@ -16,7 +16,8 @@ An Antigravity crewmate's words do not name it.
 
 The wrapper (`_paced` in `resources/axi-bin/infinitary-load-run`) asks the app for this computer's relay as the program starts (`infinitary-load-axi pace`), however long the run waited.
 The relay is `infinitary-tailscale pace` (`tailscale-helper/pace/`), a mode of the Go helper the app already ships for each system, since an installed app has no Node a shell can run.
-On macOS and Linux the relay runs in the run's own process group, starts the program there, hands it the caller's streams and exits as it did.
+On macOS and Linux the relay runs in the run's own process group, starts the program there, hands it the caller's streams and ends with its status.
+A program ended by a signal gives the shell's number for it, 128 plus the signal, and its crash stays its own to report.
 On Windows only Git Bash can start its own programs, so the relay runs beside the program, prints the variables it needs and ends when the wrapper closes its input.
 When the relay is missing or cannot start, the program starts as it would have without the flag, and one line on standard error says it runs at full speed.
 A download inside a paced one goes through the relay it already has.
@@ -39,11 +40,13 @@ The run gets `http_proxy`, `https_proxy` and `all_proxy` in both spellings and `
 
 ## How it decides the speed
 
-The relay times one connection to the download's own server, or to the proxy it goes through, at most once a second, and compares it with the quickest of the last two minutes (`control.go`).
+The relay times one connection to the download's own server, or to the proxy it goes through, at most once a second, and compares it with that server's quickest of the last two minutes (`control.go`).
+A download that takes parts from several servers is timed by one of them for as long as that one sends about as much as any other.
 
 - Two answers in a row more than 40 ms over that quiet time, one more than 80 ms over, or a lost one, mean the link is full: the download drops to two thirds of what it really got.
 - A link that queues little answers only slightly late; three such answers in a row while the download cannot reach its speed count the same.
 - It then stays at two thirds of what the link held when it was last full, and looks for more every 30 seconds.
+- When someone comes back, it drops at once to two thirds of what it was getting.
 - It is never held below 256 KB a second.
 - A server slower than the link is not cut: its download keeps its own speed.
 
@@ -51,7 +54,9 @@ It slows its reads, and the sender's own flow control does the rest.
 
 ## Whether someone is there
 
-The app writes `away` or `in-use` with the time into `<load folder>/downloads/presence` every two seconds, only while a relay asks (`src/core/placed/downloadPresence.ts`).
+The app writes `away` or `in-use` with the time into `<load folder>/downloads/presence` every two seconds,
+and stops after five passes in a row with no relay asking (`src/core/placed/downloadPresence.ts`).
+It counts passes and not the clock, so a download goes on being told after the computer slept.
 A relay runs at full speed only on a whole, fresh `away`.
 A word that is missing,
 over six seconds old,

@@ -181455,6 +181455,9 @@
               "concealed"
             ]
           },
+          "appDownload": {
+            "type": "string"
+          },
           "message": {
             "anyOf": [
               {
@@ -182545,6 +182548,9 @@
               "clears",
               "concealed"
             ]
+          },
+          "appDownload": {
+            "type": "string"
           },
           "message": {
             "anyOf": [
@@ -184155,6 +184161,9 @@
               "clears",
               "concealed"
             ]
+          },
+          "appDownload": {
+            "type": "string"
           },
           "message": {
             "anyOf": [

@@ -1410,6 +1410,7 @@
   "settingsHooksKeptNote": "Dieser Hook lässt sich so, wie er jetzt geschrieben ist, nicht einschalten. Die Fassung, die du freigegeben hast, unten, läuft weiter, bis du ihn ausschaltest.",
   "settingsHooksKeptProgramNote": "Dieser Hook lässt sich so, wie er jetzt geschrieben ist, nicht einschalten, und ein Programm, das er ausführt, hat sich geändert oder fehlt. Er stoppt jeden Aufruf, für den er gilt, bis du ihn ausschaltest.",
   "settingsHooksManagedOnly": "Deine Organisation führt nur ihre eigenen Hooks aus, deshalb sind deine Hooks und die deiner Projekte aus.",
+  "settingsHooksMayRun": "{program} führt möglicherweise Dateien aus der Arbeitskopie des Crewmitglieds aus. Infinitary kann nicht erkennen, welche, und behält keine Kopie davon.",
   "settingsHooksNone": "Keine Hooks in deinen Claude-Code-Benutzereinstellungen oder den .claude-Einstellungen deiner Projekte gefunden.",
   "settingsHooksNotRunArgs": "Sein Feld args ist keine Liste von Textwerten, deshalb kann Infinitary sie nicht wie geschrieben übergeben.",
   "settingsHooksNotRunEvent": "Infinitary führt nur Hooks vor und nach einem Aufruf aus.",

@@ -1377,6 +1377,7 @@
   "settingsHooksKeptNote": "이 훅은 지금 쓰인 대로는 켤 수 없어요. 끄기 전까지는 아래에 있는 승인한 사본이 계속 실행돼요.",
   "settingsHooksKeptProgramNote": "이 훅은 지금 쓰인 대로는 켤 수 없고, 훅이 실행하는 프로그램도 변경되었거나 없어졌어요. 끄기 전까지는 훅이 적용되는 모든 호출을 멈춰요.",
   "settingsHooksManagedOnly": "조직이 자체 훅만 실행해서 내 훅과 프로젝트의 훅은 꺼져 있어요.",
+  "settingsHooksMayRun": "{program}: 크루원의 작업 사본에 있는 파일을 실행할 수 있어요. Infinitary는 어떤 파일인지 알 수 없고, 그 사본도 보관하지 않아요.",
   "settingsHooksNone": "Claude Code 사용자 설정이나 프로젝트의 .claude 설정에서 훅을 찾지 못했어요.",
   "settingsHooksNotRunArgs": "args 필드가 텍스트 값 목록이 아니라서 Infinitary가 적힌 그대로 전달할 수 없어요.",
   "settingsHooksNotRunEvent": "Infinitary는 호출 전후의 훅만 실행해요.",

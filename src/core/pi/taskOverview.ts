@@ -48,12 +48,14 @@ function renderOversizedRow(
   const short = form === "short" ? shortOverview(worded, offerInCard) : undefined;
   const kept = short?.row ?? worded;
   const render = (): string => {
+    // i18n-exempt: served to the first mate and crew in English
     const lines = omitted.map(
       (item) =>
         `${item.field} as ${item.as}, ${item.length} characters${roles[item.field] ? `, ${roles[item.field]}` : ""}`,
     );
     if (closing && Object.hasOwn(kept, "resolution")) {
       const { as, text } = taskFieldBody(row.resolution);
+      // i18n-exempt: served to the first mate and crew in English
       lines.push(`resolution as ${as}, ${text.length} characters, ${closing.role}`);
     }
     if (!short)
@@ -100,6 +102,7 @@ export function renderTaskOverview(
   form: OverviewForm = "full",
 ): string {
   const row = result.rows[0];
+  // i18n-exempt: served to the first mate and crew in English
   if (!row) return "No tasks match.";
   const head = resultHeading(1, result.total);
   const offerInCard = closingOfferInCard(row);
@@ -136,6 +139,7 @@ function closingOfferInCard(row: TaskQueryRow): boolean {
   return offer !== undefined && !Object.hasOwn(offer, "body") && row.card !== undefined;
 }
 
+// i18n-exempt: served to the first mate and crew in English
 const OFFER_IN_CARD: FieldRoles = {
   card: "the closing offer's body as markup",
   card_words: "the closing offer's body as words",

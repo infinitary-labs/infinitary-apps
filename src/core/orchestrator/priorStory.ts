@@ -316,7 +316,7 @@ export async function guardOpenBeforePrepare(params: {
   return undefined;
 }
 
-/** Publishes a maintainer review story in a comment on a contributor's fork without editing its description. */
+/** Publishes a maintainer review story as a comment on the upstream pull request so the contributor keeps control of its description. */
 export async function publishContributorReview(params: {
   taskId: string;
   input: OpenChangeInput;

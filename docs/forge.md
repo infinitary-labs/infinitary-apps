@@ -1241,7 +1241,7 @@ whatever lasting yes is saved (below).
   A path that names its repository by id, GitHub's `/repositories/{id}/...` or GitLab's `/projects/{id}/...` with the project ID, takes the same limits on every path that sends a write,
   whichever project the id is:
   the default and working branches are those of the repository the host answers for that id (`ForgeApi.repositoryById`,
-  `GithubGatewayService.guardProtected`).
+  `guardProtected`, `src/core/orchestrator/protectedBranches.ts`).
   A GitLab write with no project of its own, such as the GitLab integration's or the first mate's, reads them the same way for a project named by its path.
   So does a Bitbucket Cloud write with no project of its own, and it finds the working branches by the name Bitbucket answers.
   Bitbucket also answers a repository by a UUID in braces, `{}` for the workspace or a `.git` ending, so a task's write into a path spelled one of those ways is read the same way.

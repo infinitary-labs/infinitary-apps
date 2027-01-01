@@ -1,4 +1,11 @@
-import { forgeOf } from "@shared/forge";
+import { forgeOf, isRepository } from "@shared/forge";
+import type { ForgeWriteAsk } from "@shared/writeAsk";
+import { type ApiProject, type ApiRoute, apiDialectAt, type ForgeApi } from "../forge/api";
+import { guardApiWrite } from "../forge/apiWriteGuard";
+import { type Forge, ForgeError } from "../forge/forge";
+import type { TaskService } from "../tasks/taskService";
+import type { RepoRegistry } from "../workspace/repoRegistry";
+import { GITHUB_HOST } from "./githubAskAccount";
 
 type NamedRepo = {
   id?: string;
@@ -83,4 +90,78 @@ function decodePart(part: string): string {
   } catch {
     return part;
   }
+}
+
+/**
+ * The merge and protected-branch limits, for every path that sends a write.
+ * A repository named by its id is guarded whichever project it is, since its
+ * id does not say; its default and working branches are read from the
+ * repository itself, only when the write names a branch, and an unreadable
+ * one refuses.
+ */
+export async function guardProtected(
+  {
+    forge,
+    api,
+    via,
+    forgeAt,
+  }: {
+    forge: Forge;
+    api: ForgeApi;
+    via: ForgeWriteAsk["via"];
+    forgeAt?: (repository: ApiProject) => Forge;
+  },
+  route: ApiRoute,
+  body: unknown,
+  { repos, tasks }: { repos: RepoRegistry; tasks: TaskService },
+  taskId?: string,
+): Promise<void> {
+  const kind = apiDialectAt(forge.kind, forge.host);
+  const { repositoryId } = route;
+  if (!kind || !(route.own || via === "account" || repositoryId !== undefined)) return;
+  const repoId = taskId ? tasks.get(taskId)?.repoId : undefined;
+  const origin = repoId ? repos.get(repoId)?.origin : undefined;
+  // A task's own empty project keeps the refusal, however the write names it: a write there can go
+  // with no yes, and a commit made on the host shares no history with its clone's (docs/fleet.md).
+  const own = (named: { owner: string; name: string } | undefined) =>
+    route.own ||
+    (!!named &&
+      isRepository(origin ?? undefined, forge.host ?? GITHUB_HOST, `${named.owner}/${named.name}`));
+  if (repositoryId === undefined) {
+    const working = routeWorkingBranches(repos, route.path, tasks);
+    const named = repositoryInPath(route.path);
+    const written = (named && forgeAt?.(named)) || forge;
+    return guardApiWrite(
+      kind,
+      route,
+      body,
+      () => written.defaultBranch(),
+      working,
+      own(named) ? undefined : api.holdsNoCommit,
+    );
+  }
+  let read: ReturnType<NonNullable<ForgeApi["repositoryById"]>> | undefined;
+  const named = () => {
+    if (!api.repositoryById)
+      throw new ForgeError("unsupported", "This host names no repository by id.");
+    read ??= api.repositoryById(repositoryId);
+    return read;
+  };
+  await guardApiWrite(
+    kind,
+    route,
+    body,
+    async () => {
+      const { defaultBranch } = await named();
+      if (!defaultBranch) throw new ForgeError("not-found", `${api.place} named no default branch`);
+      return defaultBranch;
+    },
+    async () => {
+      const { owner, name } = await named();
+      // Encoded, since a GitLab project's groups hold slashes of their own.
+      const path = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
+      return routeWorkingBranches(repos, path, tasks)();
+    },
+    async (asked) => !own(await named()) && (await api.holdsNoCommit?.(asked)) === true,
+  );
 }

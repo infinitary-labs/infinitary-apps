@@ -102,49 +102,53 @@ it(`leaves no turn open after an idle answer, in every order of up to ${LONGEST}
   expect(failures).toEqual([]);
 });
 
-// The replay's question settled by a test: a report replayed after a home
-// restart follows its boundary only when the turn it opened is still open
-// (Claude with background work). One ended at once stays ended, so neither a
-// terminal event nor an idle answer is waited for and isStreaming() is false.
-it("follows a replayed report only when its turn is still left open", async () => {
-  for (const leftOpen of [false, true]) {
-    let busy = false;
-    const session = new PlacedSession(
-      {
-        ...link,
-        callbacks: {
-          onReport: () => {
-            busy = leftOpen;
-            return "Reported.";
-          },
+// A kept report is replayed while its turn's end has not been heard here, so
+// the boundary is followed before the report is given again, as `main` does:
+// following after the callback would let the report open a turn that ends at
+// once and let the real end that comes next open a second one, whose closing
+// words replace the report (`placedLostPlace.test.ts`, "keeps the report of a
+// turn that ended").
+it("follows a replayed report before giving it again", async () => {
+  let streamingWhileGiven = false;
+  const session: PlacedSession = new PlacedSession(
+    {
+      ...link,
+      callbacks: {
+        onReport: () => {
+          streamingWhileGiven = session.isStreaming();
+          return "Reported.";
         },
       },
-      CLAUDE_CONTROL_PROFILE,
-      {
-        sessionId: "0f3a2c1e-5b6d-4e7f-8a9b-0c1d2e3f4a5b",
-        backend: "pi",
-        controlProfile: CLAUDE_CONTROL_PROFILE,
-        streaming: false,
-      },
-    );
-    await session.take({ type: "turn_started", turn: 1, orderId: "order:1" });
-    await session.take({ type: "turn_ended", turn: 1, outcome: "done", undelivered: [] });
-    expect(session.isStreaming()).toBe(false);
-    const replayed: (number | undefined)[] = [];
-    await replayReport(
-      session,
-      {
-        callId: "report-1",
-        channel: "inf:work:report",
-        after: 2,
-        report: { text: "Finished.", heard: 3 },
-      },
-      "t-1",
-      { reportLeftOpen: () => busy, reportReplayed: (_task, heard) => replayed.push(heard) },
-    );
-    expect(session.isStreaming()).toBe(leftOpen);
-    expect(replayed).toEqual([3]);
-  }
+    },
+    CLAUDE_CONTROL_PROFILE,
+    {
+      sessionId: "0f3a2c1e-5b6d-4e7f-8a9b-0c1d2e3f4a5b",
+      backend: "pi",
+      controlProfile: CLAUDE_CONTROL_PROFILE,
+      streaming: false,
+    },
+  );
+  await session.take({ type: "turn_started", turn: 1, orderId: "order:1" });
+  await session.take({ type: "turn_ended", turn: 1, outcome: "done", undelivered: [] });
+  expect(session.isStreaming()).toBe(false);
+  const replayed: (number | undefined)[] = [];
+  await replayReport(
+    session,
+    {
+      callId: "report-1",
+      channel: "inf:work:report",
+      after: 2,
+      report: { text: "Finished.", heard: 3 },
+    },
+    "t-1",
+    { reportReplayed: (_task, heard) => replayed.push(heard) },
+  );
+  expect(streamingWhileGiven).toBe(true);
+  expect(session.isStreaming()).toBe(true);
+  expect(replayed).toEqual([3]);
+  // The end of the turn the report came from takes that boundary with it.
+  await session.take({ type: "turn_ended", turn: 2, outcome: "done", undelivered: [] });
+  expect(session.isStreaming()).toBe(false);
 });
 
 // A `found` continuation (`docs/helper/which-turn-runs-there.md`: the roster says the conversation

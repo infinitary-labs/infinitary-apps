@@ -4,7 +4,6 @@ import {
   gate,
   model,
   placedWorldHooks,
-  said,
   stops,
   world,
 } from "../../../tests/helpers/placedWorld";
@@ -150,60 +149,86 @@ describe("a task that runs on a computer that runs work, its late report", () =>
   });
 
   it("ends the turn a late report opened when it is interrupted, and sends the words waiting on it", async () => {
-    const at = await world();
-    model([
-      { tools: [{ name: "report", args: { text: "Merge request open." } }] },
-      { text: "Done." },
-      { text: "Read your follow-up." },
-    ]);
-    await at.start("t-late");
+    // Claude with a background task is the one turn that stays open, so the
+    // interrupt is what ends it; a Pi turn ends at once and needs none.
+    const claude = await scriptedClaudeWorld();
+    stops.push(scriptedClaudeCleanup);
+    const at = await world(undefined, { claude });
     const home = at.home();
-    await expect.poll(() => home.tasks.get("t-late")?.outcome).toBe("Merge request open.");
-    await expect.poll(() => home.tasks.get("t-late")?.activity).toBe("idle");
+    const taskId = "t-late";
+    const posture = () => {
+      const record = home.tasks.get(taskId);
+      if (!record) throw new Error(`No task ${taskId}.`);
+      return home.supervisor.postures.workPosture(record);
+    };
+    try {
+      claude.answer({ text: "Merge request open." });
+      await at.start(taskId);
+      await expect.poll(() => home.tasks.get(taskId)?.outcome).toBe("Merge request open.");
+      await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+      claude.listBackgroundTasks([{ id: "bybac1mss", description: "Run the long suite" }]);
+      await expect.poll(posture).toEqual({ state: "active", reason: "job" });
 
-    await home.placed.answer(at.deviceId, "inf:work:report", {
-      task: "t-late",
-      callId: "report-late",
-      text: "The check finished too.",
-    });
-    const requests = api.requests.length;
-    await home.supervisor.steer.steerCrewmate("t-late", "Now check the header.");
-    await home.supervisor.sessions.interruptCrewmate("t-late", "interrupt");
+      await home.placed.answer(at.deviceId, "inf:work:report", {
+        task: taskId,
+        callId: "report-late",
+        text: "The check finished too.",
+      });
+      expect(home.tasks.get(taskId)?.activity).toBe("running");
+      claude.answer({ text: "Read your follow-up." });
+      await home.supervisor.steer.steerCrewmate(taskId, "Now check the header.");
+      await home.supervisor.sessions.interruptCrewmate(taskId, "interrupt");
 
-    await expect.poll(() => said(api.requests[requests])).toContain("Now check the header.");
-    await expect.poll(() => home.tasks.get("t-late")?.outcome).toBe("Read your follow-up.");
-    await expect.poll(() => home.tasks.get("t-late")?.activity).toBe("idle");
-    expect(home.tasks.timeline("t-late").map((event) => event.text)).not.toContain(
-      UNHEARD_END_NOTE,
-    );
+      await expect.poll(() => home.tasks.get(taskId)?.outcome).toBe("Read your follow-up.");
+      await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+      expect(claude.served().at(-1)?.said).toContain("Now check the header.");
+      expect(home.tasks.timeline(taskId).map((event) => event.text)).not.toContain(
+        UNHEARD_END_NOTE,
+      );
+    } finally {
+      claude.endClient();
+    }
   });
 
   it("ends the turn a late report opened at the twenty-minute check, counting the report once (#1852)", async () => {
-    const at = await world();
-    model([
-      { tools: [{ name: "report", args: { text: "Merge request open." } }] },
-      { text: "Done." },
-    ]);
-    await at.start("t-quiet");
+    // Claude with a background task, the only turn still open at the check.
+    const claude = await scriptedClaudeWorld();
+    stops.push(scriptedClaudeCleanup);
+    const at = await world(undefined, { claude });
     const home = at.home();
-    await expect.poll(() => home.tasks.get("t-quiet")?.outcome).toBe("Merge request open.");
-    await expect.poll(() => home.tasks.get("t-quiet")?.activity).toBe("idle");
-    await home.placed.answer(at.deviceId, "inf:work:report", {
-      task: "t-quiet",
-      callId: "report-quiet",
-      text: "The check finished too.",
-    });
+    const taskId = "t-quiet";
+    const posture = () => {
+      const record = home.tasks.get(taskId);
+      if (!record) throw new Error(`No task ${taskId}.`);
+      return home.supervisor.postures.workPosture(record);
+    };
+    try {
+      claude.answer({ text: "Merge request open." });
+      await at.start(taskId);
+      await expect.poll(() => home.tasks.get(taskId)?.outcome).toBe("Merge request open.");
+      await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+      claude.listBackgroundTasks([{ id: "bybac1mss", description: "Run the long suite" }]);
+      await expect.poll(posture).toEqual({ state: "active", reason: "job" });
+      await home.placed.answer(at.deviceId, "inf:work:report", {
+        task: taskId,
+        callId: "report-quiet",
+        text: "The check finished too.",
+      });
+      expect(home.tasks.get(taskId)?.activity).toBe("running");
 
-    home.supervisor.watch.checkQuietTasks(now() + QUIET_CARD_MS);
+      home.supervisor.watch.checkQuietTasks(now() + QUIET_CARD_MS);
 
-    await expect.poll(() => home.tasks.get("t-quiet")?.activity).toBe("idle");
-    const reports = home.tasks
-      .timeline("t-quiet")
-      .filter((event) => event.kind === "report" && event.text === "The check finished too.");
-    expect(reports).toHaveLength(1);
+      await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+      const reports = home.tasks
+        .timeline(taskId)
+        .filter((event) => event.kind === "report" && event.text === "The check finished too.");
+      expect(reports).toHaveLength(1);
+    } finally {
+      claude.endClient();
+    }
   });
 
-  it("ends the turn a refused late report opened when it is interrupted (#1852)", async () => {
+  it("ends the turn a refused late report opens at once, on another computer (#1852)", async () => {
     const at = await world();
     model([
       { tools: [{ name: "report", args: { text: "Merge request open." } }] },
@@ -220,8 +245,6 @@ describe("a task that runs on a computer that runs work, its late report", () =>
         text: "Halfway.",
       }),
     ).rejects.toThrow("Report refused");
-
-    await home.supervisor.sessions.interruptCrewmate("t-refused", "interrupt");
 
     await expect.poll(() => home.tasks.get("t-refused")?.activity, { timeout: 2000 }).toBe("idle");
   });

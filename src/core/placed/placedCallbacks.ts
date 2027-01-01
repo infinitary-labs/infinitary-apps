@@ -302,9 +302,14 @@ export async function replayReport(
   session: PlacedSession,
   line: CallLine,
   task: string,
-  host: Pick<PlacedHost, "reportReplayed" | "reportLeftOpen"> | undefined,
+  host: Pick<PlacedHost, "reportReplayed"> | undefined,
 ): Promise<void> {
   if (!line.report) return;
+  // Follow first, as `main` does: a kept report whose turn the home has not yet
+  // heard the end of belongs to that turn. Following after the callback lets the
+  // replayed report open a turn that ends at once, and the real end that comes
+  // next then opens a second one whose closing words replace the report.
+  session.followReport();
   const { text, summary, declared, heard } = line.report;
   try {
     await session.callbacks?.onReport?.(
@@ -316,11 +321,6 @@ export async function replayReport(
     // Refused again now: it was refused or answered then, and the crewmate read that.
     return;
   }
-  // A replayed report whose turn the record ended at once stays ended, as a
-  // fresh late report's does; only a turn left open is followed, so its
-  // terminal event or the computer's idle answer ends it. A host that does
-  // not answer the question keeps following, as it did before.
-  if (host?.reportLeftOpen?.(task) !== false) session.followReport();
   // Taken again, the report read the verdict known now, which may be one written after it.
   host?.reportReplayed?.(task, heard ?? undefined);
 }

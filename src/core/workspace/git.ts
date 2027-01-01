@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
@@ -46,6 +47,17 @@ export const APP_GIT_IDENTITY = [
  * falls back to the last fetched commit, and a batch's pass reads again.
  */
 export const REMOTE_TIMEOUT_MS = 30 * 1000;
+
+const usualPriority = new AsyncLocalStorage<boolean>();
+
+/**
+ * Runs `work` with every git it starts at a program's usual priority on a Mac, as `belowUi: false`
+ * does one: for reads a person waits on that take many gits, such as a new approval's first try
+ * (`BatchPractice`, src/core/batches/practice.ts). A cleanup one of them asks for stays below.
+ */
+export function gitAtUsualPriority<T>(work: () => Promise<T>): Promise<T> {
+  return usualPriority.run(true, work);
+}
 
 /**
  * Thin git runner for the work substrate. Always explicit about the repo via
@@ -148,7 +160,7 @@ export async function git(
     return fetch();
   });
   if (!args.includes("--no-auto-maintenance")) {
-    const cleanup = cleanAfterFetch(repoDir);
+    const cleanup = usualPriority.run(false, () => cleanAfterFetch(repoDir));
     cleaning.add(cleanup);
     const settle = () => cleaning.delete(cleanup);
     cleanup.then(settle, settle);
@@ -615,8 +627,11 @@ const worktreeCommands = new Map<string, Promise<unknown>>();
 function runGit(
   repoDir: string,
   args: string[],
-  options: Parameters<typeof startGit>[2],
+  asked: Parameters<typeof startGit>[2],
 ): Promise<string> {
+  // Read here, since a start that waits its turn below may run in another call's context.
+  const options =
+    usualPriority.getStore() && !asked.onStart ? { belowUi: false as const, ...asked } : asked;
   // The whole start waits its turn, the environment it builds included: that is half its cost.
   const start = (hooksOff: readonly string[]) =>
     gitStarts.start(() => startGit(repoDir, args, options, hooksOff));

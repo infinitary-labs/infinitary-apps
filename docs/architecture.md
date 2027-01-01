@@ -1786,7 +1786,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   crewmate bash jobs,
   tree deletes) go through `atUtilityQos` (`src/core/utilityQos.ts`),
   all but a batch pass's fetches and pushes,
-  which have a time limit (`docs/forge.md`,
+  which have a time limit,
+  and the git of an approved change's first try on the waiting batch,
+  whose answer the person waits for (`gitAtUsualPriority`;
+  `docs/forge.md`,
   "A push that is cut") - a separate Mac that only runs work draws no character and runs its crewmates' bash jobs and the app's own git at its own priority (`atWorkPriority`,
   `src/core/workPriority.ts`),
   while another user's work on the home's own Mac keeps them below (`docs/helper.md`,

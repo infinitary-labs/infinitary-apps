@@ -36,6 +36,7 @@ import { shownCardSections } from "./sectionSearchRows";
 import {
   cardFindable,
   conversationShown,
+  filteredOut,
   isHeldEntry,
   newCardIndex,
   newCardOrigin,
@@ -89,6 +90,7 @@ export type RefusalState = Pick<
       | "newPass"
       | "conversation"
       | "viewBand"
+      | "listFilterLit"
       | "firstMates"
     >
   >;
@@ -106,6 +108,10 @@ export type WindowFacts = {
   viewerOpen?: boolean;
   /** The selection is not the stage entry that finished appearing. */
   cardArriving?: boolean;
+  /** Find goes to the card list's filter: the list rests, or the keyboard is in its column. */
+  listFilter?: boolean;
+  /** Words narrow the card list, so no command may act on every card in it. */
+  listNarrowed?: boolean;
   /** The shown Browser tab offers Point at over its page. */
   browserPointAt?: boolean;
   browserControl?: boolean;
@@ -687,6 +693,28 @@ const REFUSALS: Readonly<
   "devices.try-again": (s) => (s.devicesShown ? null : m.refuseDevicesOn({ home: HOME.the })),
 };
 
+/** The commands that go to the card list's filter where it is in reach. */
+const FINDS_IN_LIST = new Set<ShellCommandId>(["cards.find", "cards.find-or-task"]);
+
+/**
+ * The commands named for a card, a task or its browser that act on no shown
+ * card. Any other such command waits while the list's filter hides the
+ * selected card, one added later included.
+ */
+const NEEDS_NO_SHOWN_CARD = new Set<ShellCommandId>([
+  ...FINDS_IN_LIST,
+  "cards.go-to",
+  "cards.previous",
+  "cards.next",
+  "cards.next-new",
+  "cards.view",
+  "cards.minimize-all",
+  "cards.capture-stop",
+]);
+
+const actsOnShownCard = (id: ShellCommandId): boolean =>
+  /^(cards|task|browser)\.|^focus\.card-/.test(id) && !NEEDS_NO_SHOWN_CARD.has(id);
+
 /**
  * Why a window command cannot run now, or null. What holds every key comes
  * first: the dictation key's pick, a key Keyboard settings records, command
@@ -711,7 +739,11 @@ export function commandRefusal(
   if (!s.commandSearchOpen && facts.dialogOpen && !viewerOwn)
     return m.refuseCloseTheOpenDialogFirst();
   if (isPanelCommandId(id)) return facts.panelCommand?.(id, s.recording) ?? null;
-  if (s.view === "home" && facts.cardArriving && WAITS_FOR_CARD.has(id))
-    return m.refuseCardIsComingUp();
+  if (s.view === "home") {
+    if (facts.listFilter && FINDS_IN_LIST.has(id)) return null;
+    if (facts.listNarrowed && id === "cards.minimize-all") return m.refuseClearTheFilterFirst();
+    if (filteredOut(s) && actsOnShownCard(id)) return m.refuseNoCardIsShown();
+    if (facts.cardArriving && WAITS_FOR_CARD.has(id)) return m.refuseCardIsComingUp();
+  }
   return REFUSALS[id](s, facts);
 }

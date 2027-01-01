@@ -21,6 +21,9 @@ import { fileHooksOff, HOOKS_OFF, searchPathHooksOff } from "./gitHooksOff";
 import { removeLeftOverLocks } from "./gitLeftOverLocks";
 import { runGitProcess } from "./gitProcess";
 import { gitStarts } from "./gitStarts";
+import { taskRemoteName } from "./taskRemoteName";
+
+export { taskRemoteName };
 
 /**
  * The one identity the app commits under for itself (a new project's first
@@ -297,9 +300,6 @@ export async function withWorktreeFiles<T>(
     if (worktreeCommands.get(common) === command) worktreeCommands.delete(common);
   }
 }
-
-/** Only app-owned task branches get a saved native remote; no repository format changes. */
-export const taskRemoteName = (branch: string): string => `infinitary-${branch}`;
 
 /**
  * Pin each live working copy to its own task remote. A copy given `remote` is

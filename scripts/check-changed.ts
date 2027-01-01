@@ -2,6 +2,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { matchesGlob, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { taskRemoteName } from "../src/core/workspace/taskRemoteName.ts";
 import { batchBase } from "./affected-phone.ts";
 import { checkCommands } from "./check.ts";
 import { writeCompiledMessages } from "./generate-messages.ts";
@@ -37,35 +38,65 @@ import { rebaseRecheck, recordProof, workingTree } from "./rebase-recheck.ts";
  * gated by CI mode, so it runs on a CI-mode computer too.
  */
 // Its stderr rides a failure's message, so a probe that misses prints nothing.
-const git = (args: string[], cwd?: string) =>
+const git = (args: string[], cwd?: string, options?: { timeout: number; env: NodeJS.ProcessEnv }) =>
   execFileSync("git", args, {
     cwd,
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
     stdio: ["ignore", "pipe", "pipe"],
+    ...options,
   }).trim();
 
-/**
- * The commit the branch grew from: its merge base with main, or HEAD's own
- * commit in a checkout with no main to compare with, such as the main
- * check's one-commit checkout of a push, where nothing is committed since.
- */
-export function baseRef(cwd?: string): string {
+// An unavailable remote must not hold a local check.
+const REMOTE_READ_TIMEOUT_MS = 10_000;
+
+function taskDefaultRef(cwd?: string): string | undefined {
+  const read = (...args: string[]) => {
+    try {
+      return git(args, cwd, {
+        env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+        timeout: REMOTE_READ_TIMEOUT_MS,
+      });
+    } catch {
+      return "";
+    }
+  };
+  const branch = read("branch", "--show-current");
+  const remote = branch && read("config", "--get", `branch.${branch}.remote`);
+  if (!branch || remote !== taskRemoteName(branch)) return undefined;
+
+  const prefix = `refs/remotes/${remote}/`;
+  const trackedHead = read("symbolic-ref", "--quiet", `${prefix}HEAD`);
+  // Older Git fetches the branch without recording the remote's HEAD. Ask without fetching or writing it.
+  const declared = trackedHead ? undefined : /^ref: refs\/heads\/(\S+)\s+HEAD$/m.exec(
+    read("ls-remote", "--symref", "--", remote, "HEAD"),
+  )?.[1];
+  const ref = trackedHead || (declared && `${prefix}${declared}`);
+  if (!ref?.startsWith(prefix) || !read("rev-parse", "--verify", `${ref}^{commit}`)) {
+    throw new Error(`Cannot read the default-branch tracking ref for ${remote}. Run git fetch for this branch and try again.`);
+  }
+  return ref;
+}
+
+function readBase(cwd?: string): { base: string; mainRef?: string } {
+  const mainRef = taskDefaultRef(cwd);
+  if (mainRef) return { base: git(["merge-base", "HEAD", mainRef], cwd), mainRef };
   for (const ref of ["origin/main", "main"]) {
     try {
-      return git(["merge-base", "HEAD", ref], cwd);
+      return { base: git(["merge-base", "HEAD", ref], cwd) };
     } catch {
     }
   }
-  return git(["rev-parse", "HEAD"], cwd);
+  return { base: git(["rev-parse", "HEAD"], cwd) };
 }
 
 /**
- * How long the listing of origin's batch and practice versions may take. It
- * answers in about a second; a network that never answers must not hold the
- * check.
+ * The merge base with the task's tracked default or the project's main.
+ * A checkout with neither, such as the one-commit main check, uses HEAD.
  */
-const LIST_TIMEOUT_MS = 10_000;
+export function baseRef(cwd?: string): string {
+  return readBase(cwd).base;
+}
 
 /**
  * The batch branches' and practice versions' commits origin lists, or why it
@@ -84,7 +115,7 @@ export function listedVersions(cwd?: string): { versions: string[] } | { unread:
         encoding: "utf8",
         env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
         stdio: ["ignore", "pipe", "pipe"],
-        timeout: LIST_TIMEOUT_MS,
+        timeout: REMOTE_READ_TIMEOUT_MS,
       },
     );
     return { versions: listed.split("\n").map((line) => line.split("\t")[0] ?? "").filter(Boolean) };
@@ -105,13 +136,13 @@ export function listedVersions(cwd?: string): { versions: string[] } | { unread:
  * base the very version checked. GitHub's record of earlier batch versions
  * needs a run's token, so it is not read here.
  */
-export function changeBase(cwd?: string): { base: string; batch?: string; unread?: string } {
-  const left = baseRef(cwd);
-  // No version can sit between a branch with no commit of its own and main.
-  if (left === git(["rev-parse", "HEAD"], cwd)) return { base: left };
+export function changeBase(cwd?: string): { base: string; mainRef?: string; batch?: string; unread?: string } {
+  const start = readBase(cwd);
+  // No version can sit between a branch with no commit of its own and its default branch.
+  if (start.base === git(["rev-parse", "HEAD"], cwd)) return start;
   const listed = listedVersions(cwd);
-  const found = batchBase(left, "HEAD", (args) => git(args, cwd), undefined, "versions" in listed ? listed.versions : []);
-  return "unread" in listed ? { ...found, unread: listed.unread } : found;
+  const found = batchBase(start.base, "HEAD", (args) => git(args, cwd), undefined, "versions" in listed ? listed.versions : []);
+  return { ...start, ...found, ...("unread" in listed ? { unread: listed.unread } : {}) };
 }
 
 /** Files that exist now and differ from the branch's base, committed or not. */

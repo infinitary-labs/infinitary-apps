@@ -1112,6 +1112,7 @@
         "!tests/rebase-recheck.test.ts",
         "!tests/unit-repeats-pass.test.ts",
         "!tests/check-changed-base.test.ts",
+        "!tests/check-quick-base.test.ts",
         "!tests/push-proof.test.ts",
         "!tests/main-thread-waits-base.test.ts",
         "!tests/migration-order.test.ts",

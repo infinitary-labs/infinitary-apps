@@ -76,11 +76,13 @@ export function checkSteps({
   touched,
   generators,
   base,
+  mainRef = "origin/main",
   committed,
 }: {
   touched: readonly string[];
   generators: readonly string[];
   base: string;
+  mainRef?: string;
   committed: boolean;
 }): Step[][] {
   const node = (label: string, ...args: string[]): Step => ({ label, command: "node", args });
@@ -106,7 +108,7 @@ export function checkSteps({
     [node("size headroom", "scripts/file-sizes.ts", "--headroom", "--base", base)],
     // It reads commits, so it has nothing to read before the branch's first one.
     ...(committed
-      ? [[{ label: "release note", command: "bash", args: ["scripts/release-notes-change.sh", "origin/main", base] }]]
+      ? [[{ label: "release note", command: "bash", args: ["scripts/release-notes-change.sh", mainRef, base] }]]
       : []),
   ];
 }
@@ -117,7 +119,7 @@ const paths = (...args: string[]) => git(...args, "-z").split("\0").filter(Boole
 
 async function main(): Promise<number> {
   const started = Date.now();
-  const { base, unread } = changeBase();
+  const { base, mainRef, unread } = changeBase();
   if (unread) console.log(`check:quick: could not list origin's batch and practice versions (${unread})`);
   // A deleted file or a rename's old path changes what a generator reads too.
   const touched = [...new Set([
@@ -134,7 +136,7 @@ async function main(): Promise<number> {
   const committed = base !== git("rev-parse", "HEAD").trim();
   if (!committed) console.log("check:quick: no commit since the base yet, so the release note check waits");
   const lanes = quickCheckLanes({ cores: jobCores(), memoryBytes: jobMemory() });
-  const checked = await sideBySide(checkSteps({ touched, generators, base, committed }), lanes, async (group) => {
+  const checked = await sideBySide(checkSteps({ touched, generators, base, mainRef, committed }), lanes, async (group) => {
     const checked = [];
     for (const step of group) checked.push(await runStep(step, env));
     return checked;

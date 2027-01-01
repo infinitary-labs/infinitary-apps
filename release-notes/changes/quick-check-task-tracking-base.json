@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "quick-check-task-tracking-base",
+      "reason": "The contributor pre-push gate uses the task's tracking ref. This changes repository tooling only."
+    }
+  ]
+}

@@ -11,7 +11,11 @@ yet `.infinitary/settings.json` lists it in `ownPlaceCommands`,
 so that a run someone wraps anyway starts at once with no hold instead of waiting in the line for a check that is light.
 The wrapper reads only the leading words of its command, so a chain such as `bash -c "... && pnpm check:quick"` still waits (`docs/heavy-runs.md`, "A listed command").
 
-It measures from the change's base, as `pnpm check:changed` does (`changeBase`).
+The quick check and `pnpm check:changed` choose the same base with `changeBase`, which also accounts for batch and practice versions.
+When the current branch uses Infinitary's saved task remote, both commands start from that remote's default-branch tracking ref instead of `origin/main`.
+The shared reader uses the remote's tracked `HEAD`, or asks which branch the remote declares when Git has not recorded it locally.
+It does not fetch or rewrite refs, and stops if the task's tracking ref is missing rather than checking against a stale base.
+The quick check also uses the task's tracked default in its release note check.
 First it fixes what a tool can,
 one step at a time:
 the catalog layout and the message files (`generate-messages.ts`),

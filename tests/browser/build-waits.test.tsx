@@ -53,7 +53,7 @@ const elsewhere = () => document.querySelector("[data-builds-elsewhere]")?.textC
 const runs = (count: number) => m.buildMenuHeavyRunsWaiting({ count });
 
 test("the menu opens with every row before any wait is answered, and each wait fills in where it stands", {
-  timeout: 60_000,
+  timeout: 90_000,
 }, async () => {
   const home = subscribed(await seededHome({ title: TITLE }));
   const [card] = home["inf:cards:list"] as Card[];
@@ -83,6 +83,12 @@ test("the menu opens with every row before any wait is answered, and each wait f
     );
   const before = tops();
 
+  /** Until the window has asked `more` times again, so the newest request is one no test answered. */
+  const askedAgain = async (more = 1) => {
+    const from = waits.count();
+    await expect.poll(() => waits.count(), { timeout: 15_000 }).toBeGreaterThanOrEqual(from + more);
+  };
+
   // Section: the counts fill in on the open menu, one with no reading stays unknown, and no row moves.
   const first = waitsOf(67, ["this-mac"]);
   waits.answer(first);
@@ -93,9 +99,14 @@ test("the menu opens with every row before any wait is answered, and each wait f
   expect(elsewhere()).toContain(m.buildMenuWaitUnknownInLine());
 
   // Section: an unknown wait is read again by itself.
-  await expect.poll(() => waits.count(), { timeout: 3_000 }).toBe(2);
+  await askedAgain();
   waits.answer(waitsOf(67, ["this-mac"], 0));
   await expect.poll(() => wait("dev-mini")).toBe(runs(0));
+
+  // Section: on a connection slower than the window asks, an answer still counts once a later request is out.
+  await askedAgain(2);
+  waits.answer(waitsOf(67, ["this-mac"], 3), -2);
+  await expect.poll(() => wait("dev-mini")).toBe(runs(3));
 
   // Section: picking the plan's own computer takes the line away, and nothing was pressed.
   await userEvent.click(await shown("computer:dev-mini"));
@@ -103,7 +114,7 @@ test("the menu opens with every row before any wait is answered, and each wait f
   expect(bridge.requests("inf:cards:act")).toEqual([]);
 
   // Section: a read that fails leaves no old count standing for the wait now.
-  await expect.poll(() => waits.count(), { timeout: 8_000 }).toBeGreaterThan(2);
+  await askedAgain();
   waits.fail("The connection went.");
   await drawnAgain();
   await userEvent.click(inShown("[data-build-menu]"));

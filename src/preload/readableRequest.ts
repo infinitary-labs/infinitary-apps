@@ -20,7 +20,7 @@ const SAVE_FILES = {
   prefix: "",
 } as const;
 
-const CARD_PRESS = { fallback: m.projectFilesApplyFailed(), prefix: "" } as const;
+const PRESS = { fallback: m.projectFilesApplyFailed(), prefix: "" } as const;
 
 const PROJECT_CHANGE = {
   fallback: "Could not save this project change. Please try again.",
@@ -113,11 +113,22 @@ export const REQUEST_COPY = {
   },
   "inf:cards:act": { fallback: "Could not use this choice. Please try again.", prefix: "" },
   // A refused press shows the first mate's computer's own words on the card it returns.
-  "inf:cards:minimize": CARD_PRESS,
-  "inf:cards:close": CARD_PRESS,
-  "inf:cards:note-done": CARD_PRESS,
+  "inf:cards:minimize": PRESS,
+  "inf:cards:close": PRESS,
+  "inf:cards:note-done": PRESS,
   "inf:cards:reply": { fallback: "Could not send this reply. Please try again.", prefix: "" },
-  // The Crewmate tab words a failure with no reason itself, in the window's language.
+  // As a card's press does, on the row, the record or the board it is made from.
+  "inf:task:run": PRESS,
+  "inf:task:close-done": PRESS,
+  "inf:task:pin": PRESS,
+  "inf:task:interrupt": PRESS,
+  "inf:task:switch-model": PRESS,
+  "inf:task:switch-effort": PRESS,
+  "inf:conversation:take-back": PRESS,
+  "inf:firstmate:interrupt": PRESS,
+  "inf:firstmate:try-again": PRESS,
+  // The record's tags row and the Crewmate tab word a failure with no reason themselves.
+  "inf:task:tags": { fallback: "", prefix: "" },
   "inf:task:steer": { fallback: "", prefix: "" },
   // The task browser's address field words a failure with no reason itself.
   "inf:browser:input": { fallback: "", prefix: "" },

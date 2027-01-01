@@ -4,10 +4,17 @@ import { createApi } from "./api";
 import { readableRequest } from "./readableRequest";
 
 // A card's Save shows its refusal in the file's row, as act and reply show theirs (INF-3757).
-const channels = ["inf:cards:act", "inf:cards:reply", "inf:cards:save-file"] as const;
+// A task's press shows its refusal on the row or record it was made from, in the home's words.
+const channels = [
+  "inf:cards:act",
+  "inf:cards:reply",
+  "inf:cards:save-file",
+  "inf:task:pin",
+] as const;
 const FALLBACKS = {
   "inf:cards:act": /^Could not use this choice\. Please try again\.$/,
   "inf:cards:reply": /^Could not send this reply\. Please try again\.$/,
+  "inf:task:pin": /^Could not apply this change\. Please try again\.$/,
   "inf:cards:save-file": /^Could not save this file\. Please try again\.$/,
 } as const;
 

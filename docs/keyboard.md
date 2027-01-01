@@ -875,7 +875,16 @@ Once the bridge has linked the new keys, the control in that place takes focus a
 
 A frame's own script can say anything, so these focus requests move focus only inside itself or out to its card; a separate witnessed key offer is described below.
 A frame's gesture that opens something over the window or in the browser, or moves the captain's focus, counts only while that frame holds the window's focus, which the captain's own click or key gives it (`whenFrameHeld`): opening a picture, opening a task, opening a link, leaving the body.
-The gate reads the window's page first and, when the page never names the frame, asks where Chromium itself keeps focus (`frameHoldsFocus`, `inf:frames:focused`), for a card's frame as for a panel's: after the shell put focus on a panel's frame itself, such as a press on a panel's header button or command search closing back into the panel, the page goes on naming that panel when the captain's click moves focus straight into a card.
+The gate reads the window's page and,
+while the page does not name the frame,
+asks at once,
+and again six frames later,
+where Chromium itself keeps focus (`frameHoldsFocus`,
+`inf:frames:focused`),
+for a card's frame as for a panel's:
+after the shell put focus on a panel's frame itself,
+such as a press on a panel's header button or command search closing back into the panel,
+the page goes on naming that panel when the captain's click moves focus straight into a card.
 In the app a frame's own script cannot take that focus itself:
 only the captain's click or key,
 or the shell's own move,

@@ -125,7 +125,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   arrivals keep local selection,
   project focus holds other projects back,
   and every snapshot applies the card owner's exact released-update seen marks,
-  with this window's own presses and sightings drawn over them until the owner shows them (`primitives/predicted-changes.md`).
+  with this window's own presses and sightings drawn over them until the owner shows them (`primitives/predicted-changes.md`), as the last turn, the tasks and a crewmate's transcript take theirs.
   Reading, elapsed time and paging never hide notes; only ordinary lifecycle actions remove them.
   The card layer (`CardLayer`) reports a sighting after its shown document draws in a foreground window, and reconnect waits for fresh state before reporting again.
   A sighting the owner does not take goes again, after 2, 5 and 15 seconds and then every 30, for as long as the same update stays drawn in front with someone there (`sendUntilTaken`, `useSeenReport.ts`).

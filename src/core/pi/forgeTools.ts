@@ -737,9 +737,9 @@ export const GITHUB_REVIEW_THREADS_TOOL = crewmateTool({
     "List review thread node IDs, resolution, permissions and first comment links on your own GitHub pull request. Follow nextCursor for more results.",
   parameters: Type.Object({
     pullNumber: zodParameter<number>(listReviewThreadsInput.shape.pullNumber, {
-      description: "Your task's pull request number",
+      description: "Pull request number of this task",
     }),
-    after: Type.Optional(Type.String({ description: "The previous page's nextCursor" })),
+    after: Type.Optional(Type.String({ description: "nextCursor from the previous page" })),
   }),
   bind: ({ onListReviewThreads }) =>
     onListReviewThreads &&
@@ -758,7 +758,7 @@ export const GITHUB_SET_REVIEW_THREAD_TOOL = crewmateTool({
   description: `Resolve or unresolve one review thread on your task's own open GitHub pull request. Resolve only when your task's instructions call for it, after you fix the concern and reply. Requires the app's write consent and GitHub's permission for that thread. Does not reply or merge. If the result is uncertain, read the thread with ${appTool("github_review_threads")} before trying again.`,
   parameters: Type.Object({
     pullNumber: zodParameter<number>(setReviewThreadInput.shape.pullNumber, {
-      description: "Your task's pull request number",
+      description: "Pull request number of this task",
     }),
     threadId: Type.String({
       description: "A review thread node ID from the list, not a comment ID",

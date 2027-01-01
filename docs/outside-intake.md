@@ -10,7 +10,11 @@ it gives a bug its first reply when that reply leaves the issue open, once its r
 and hands every other issue to these rounds by a label,
 with its digest and its draft of the reply ("The hand-off"),
 so a round checks that draft against the task record and writes no second one ("A draft from GitHub").
-Only an issue labeled `pr-welcome` the rounds list by themselves ("On GitHub").
+So a new issue's first read and draft are GitHub's alone:
+of issues without that label,
+the rounds list by themselves only one labeled `pr-welcome` and one owed a later reply for 6 hours,
+and they name each new one GitHub left for that long,
+so its cause is fixed ("What a round lists", "On GitHub").
 None of them sends a reply itself, and no step has a cap on how many items it takes: a large wave runs in a few batches at a time instead ("A large wave").
 A plain reply with nothing odd about it ("What is odd") goes into the proposer's follow-up for a send task, which checks each claim and sends what the intake direction covers with no click ("The send task").
 Other replies and offers go into the proposer's asks follow-up.
@@ -222,10 +226,11 @@ and after it merges the first mate saves the text the script prints as the promp
 > - Never start as filed a follow-up titled "Outside intake drafts to send", "Outside intake asks" or "Review outside pull request #N" that a round files. Every follow-up not named here waits in the backlog for the captain.
 > - When a report says the saved rule differs from main's, go on, and tell the maintainer once, on one card, that this rule's saved prompt, by the rule's name, differs from the text node scripts/intake/rule-text.mjs prints.
 > - When a list reports a direction mismatch, go on, and that same day file one task to bring docs/outside-intake.md up to each direction it names, unless an open task already does.
+> - When a list says GitHub's intake left issues with no reply or label, start no read of them: that same day start one task to find out why and fix it, its goal naming their numbers and docs/outside-intake.md, "What a round lists", unless an open task already does.
 > - When a list says reproduction on GitHub is paused, tell the maintainer once for each pause, on one card, why the lab's newest run says it paused, that the stop is to log out that Claude Code token at claude.ai, Settings, Account, or to cancel the account, and that runs start again only once the workflow is turned on again, as docs/outside-intake.md, "Reproduced on GitHub", says. When it says it is off, start one task to turn it on again, unless an open task already does.
 > - When a list gives the week's count of bugs reproduced on GitHub, keep it in this rule's notes; when the plan's limit stopped any run in it, also show the maintainer that count on one card and ask before any larger plan.
 > - Leave a review that reports a pass or waits_on for its reply, or that has a card up, open without a card of your own. Close every other of those tasks that reports as answered once you followed its lines.
-> Rule text be231b7ff427
+> Rule text 52008c6b0138
 
 Outside intake thank-yous has a prompt and notes of its own, and its wake lists each release GitHub told in `{{events}}`:
 
@@ -292,6 +297,7 @@ QUESTION is in the crew's own words and holds no stranger's words, link, quote o
 The lines go in `needs_firstmate` because it wakes the first mate even while the task has a card up or a wait, which plain report text does not.
 The app joins `needs_firstmate` onto one line,
 so the first mate reads each ask from one `For the first mate:` to the next,
+or to where one of the plain sentences below starts,
 and past 4,000 characters,
 about 28 lines of 20-item batches,
 it delivers the head with a mark naming the report where the whole is kept,
@@ -311,9 +317,11 @@ is the only part of it the first mate reads ("The read").
 The send task and the picks task need no line: the first mate files each, on any wake or report, for every drafts or asks follow-up open then ("The send task", "The picks").
 A saved rule that differs from `main`'s,
 a direction the page lacks,
+the issues GitHub left with no reply or label,
 what the list says of reproduction on GitHub,
 and the accepted items the day's first list found no open task for reach the first mate in `needs_firstmate` in plain words instead ("The rule",
 "The list",
+"What a round lists",
 "Reproduced on GitHub").
 
 ### A large wave
@@ -440,7 +448,7 @@ It reads GitHub only through `infinitary-forge-axi read` in its shell, each read
 | `turns-run`, `turns-artifact`, `turns-index` | the finished timed runs of `whose-turn.yml` on `main` (a failed one included, since a run that passed over an item GitHub refused fails with the rest of its index saved), the artifacts by its name, and the `turns.json` of the newest one those runs made, which holds numbers, turns, versions and times alone ("Whose turn it is") | the same |
 
 SINCE is the brief's "Previous round started:" time; on "none today", the day's first round, it is the oldest open item's `created_at` for comments, so that round sees every open item's comments, and the hour a day before the round for pushes.
-While GitHub's side hands over, SINCE is 6 hours earlier than the previous round's start, since a round then takes up what GitHub left for that long ("What a round lists").
+While GitHub's side hands over, SINCE is 6 hours earlier than the previous round's start, since a round then takes up a later reply GitHub left for that long ("What a round lists").
 `reads` works SINCE out from the saved open pages, so the list step never needs a saved file's contents to write a read, and it names a read whose saved answer GitHub refused, or that holds no list, again.
 `check-file-flag.yml` runs once on each push to a pull request, so its runs date each version.
 `batches` refuses while any of these reads is missing, so every round decides from every page, and whether an account can write is always GitHub's collaborator permission ("What a round lists").
@@ -491,7 +499,8 @@ goes in a digest batch instead,
 which needs no read.
 A hand-off the script cannot read leaves its issues in ordinary batches.
 It prints one `For the first mate: review` line for the pull requests it leaves out that still wait for a review.
-It also prints when reproduction on GitHub is paused or off,
+It also prints one line naming each issue GitHub's side left with no reply or label for over 6 hours ("What a round lists"),
+when reproduction on GitHub is paused or off,
 and on Mondays' first round how many bugs it reproduced in 7 days against the runs the plan's limit stopped ("Reproduced on GitHub").
 On the day's first round it prints `Accepted items no open task holds` and their numbers, when there are any.
 It prints `Accepted pull requests the waiting-on-author timer closed` and their numbers in every round that lists one ("What a round lists").
@@ -505,6 +514,8 @@ and repeats each `For the first mate:` line it then prints in its `needs_firstma
 It also runs `node scripts/intake/rule-text.mjs --check --directions "DIRECTIONS"` with the brief's "Intake directions:" line,
 and its report's `needs_firstmate` repeats each mismatch line,
 a direction the page lacks or holds at an older revision ("The maintainer's directions"),
+the line of issues GitHub left,
+which it asks no read of,
 each line on reproduction on GitHub,
 and the line of accepted items no open task holds,
 and the review line,
@@ -959,11 +970,21 @@ An item is listed when the metadata shows one of these:
 - it is an open issue with a hand-off label whose bug GitHub's machines reproduced, whenever the crew last replied ("The hand-off").
 
 While GitHub's side hands over,
-an issue with neither label belongs to it at first:
-a round lists the issue only once it was owed a reply for 6 hours,
-whether since it was filed or since someone wrote on it,
-so an issue GitHub could not answer never waits on it longer.
-Until then the issue is on GitHub's list and on no round's, and from then on the reverse (`onGitHubsList` in `scripts/intake/sending.mjs`).
+an issue with neither label that the crew never answered is on GitHub's list at any age and in no round's batches,
+so one side alone writes its first reply.
+GitHub answers or labels it within 6 hours.
+When it did neither,
+the list names the issue on one line and asks for no read of it,
+and the first mate starts one task that finds out why and fixes it ("The rule").
+That task starts GitHub on the named issues by number ("On GitHub"),
+or, while GitHub's side cannot run,
+turns `GITHUB_HANDS_OVER` off,
+so the rounds list every owed issue again.
+An issue with neither label that is owed a later reply is on GitHub's list until it was owed that reply for 6 hours,
+and on a round's from then on,
+so words GitHub could not hand over never wait on it longer.
+Both lists ask the one function which side has an issue (`onGitHubsList` in `scripts/intake/sending.mjs`).
+So a round's reader meets a new issue only when it is labeled `pr-welcome` or GitHub handed it over with no digest.
 One case differs, since each side reads comments from a moment of its own:
 an issue whose oldest unanswered words are older than the comments one side read.
 That side counts from any newer words,
@@ -3079,10 +3100,11 @@ GitHub also reviews pull requests, and says nothing of what it finds while `GITH
 A bug's reproduction runs on GitHub too, and its reply and fix stay the local rounds' ("Reproduced on GitHub").
 
 It starts on a new issue, a new comment, every 30 minutes and on a manual start with item numbers, one run at a time, and its steps are jobs on GitHub's hosted Ubuntu.
-A manual start is how GitHub reads and drafts older issues no crew reply answered,
-such as those filed before it took new ones:
-they are past the time it posts in,
-so it hands each over with its draft and posts nothing.
+A manual start is how to have GitHub read named issues again at once,
+such as those a round's list says it left ("What a round lists").
+An issue past the time GitHub posts in is handed over with its draft,
+and GitHub posts nothing on it,
+however its run started.
 
 1. **List**,
    with no model:
@@ -3094,7 +3116,7 @@ so it hands each over with its draft and posts nothing.
    While GitHub hands over, that window starts 6 hours earlier, as a local round's does, so an issue still waiting for its first reply is seen whole when someone writes on it.
    While GitHub hands over,
    it takes only open issues with no crew reply, no hand-off label and no `pr-welcome`,
-   filed less than 6 hours ago;
+   however old;
    an issue owed a later reply for less than 6 hours it hands over with no agent,
    at most 50 in a run,
    but never one labeled `pr-welcome`,
@@ -3102,6 +3124,14 @@ so it hands each over with its draft and posts nothing.
    a local round lists that one by itself.
    The run's token cannot see a private organization membership, so a crew account that has committed reads as `CONTRIBUTOR` there; the list reads a contributor's collaborator permission too, so its replies still count as the crew's.
    An item GitHub left unanswered stays owed: it is read once a Pacific day for each outside act, and again only after a new one, or once more when its batch did not finish or the digest left it out.
+   While GitHub hands over,
+   such an issue that its agents read with no decision,
+   and that was owed its first reply for 6 hours,
+   is handed over with no agent instead,
+   within the same 50 in a run,
+   since no round lists it before it has a label (`githubList` in `list.mjs`).
+   An issue read that day counts as having no crew reply until a later list sees one,
+   so this holds for one whose older comments the window no longer shows.
    It starts at most 25 batches in one run, and in a day no more than what 60 full batches of 20 use of the plan; the rest wait for a later run.
    A run starts on each new issue,
    so most batches hold one or two:
@@ -3117,10 +3147,11 @@ so it hands each over with its draft and posts nothing.
    When a step of a batch fails, gives no usable answer or is stopped at its time limit, the batch's items are read once more by a later run the same day, and no other batch is read again with them.
    An item the digest left out of a finished batch is read once more in the same way, without the rest of its batch.
    A post job that failed or was stopped counts as every batch of the run not finishing, and an issue it already answered or labeled is owed nothing more.
-   After a second failure at the same outside act such an item is left unread until a new one or the next Pacific day,
+   After a second failure at the same outside act such an item is not read again before a new one or the next Pacific day,
    so a batch that always fails,
    or an answer that is always refused,
-   cannot use up the day's batches.
+   cannot use up the day's batches;
+   an issue among them is handed over unread as step 1 says.
    The window stays where it was after a manual start and after a run that left batches waiting or items to read once more, or whose post job failed, since a later window would not list them.
 2. **Read**,
    one job per batch:
@@ -3137,7 +3168,8 @@ so it hands each over with its draft and posts nothing.
    so no length costs an issue its place,
    and leaves out an item whose other fields hold a link, even past a cut,
    or have a wrong type or an unknown choice;
-   a later run the same Pacific day reads such an item once more (step 1).
+   a later run the same Pacific day reads such an item once more,
+   or it is handed over unread as step 1 says.
    The scripts, never the reader, store with each digest when the author or another outside account last acted on the item as it was read; every later step decides about that act.
 3. **Draft**: a drafter sees the digest, the project's files on `main` and its published releases, never an item's words, and drafts only replies whose claims rest on the item, a file or a release; a reply resting on the crew's tasks is left to the local round.
    Beside each issue's draft it names every answer that fits the issue ("Every answer that fits").
@@ -3280,7 +3312,7 @@ Two labels hand an issue to the local rounds:
 | Label | The issue |
 | --- | --- |
 | `needs reproduce` | a high priority bug with steps, with its first reply from GitHub only when GitHub's replies are on and its readers agreed on the priority; a round sends any first reply it lacks and files its reproduce step ("Reproduce first") |
-| `needs maintainer` | any other issue GitHub did not answer, every idea and question among them, one whose reply landed without its mark, or one an outside account wrote on after the last reply, which is owed a reply to that |
+| `needs maintainer` | any other issue GitHub did not answer, such as every idea and question and each issue its agents could not read, one whose reply landed without its mark, or one an outside account wrote on after the last reply, which is owed a reply to that |
 
 An issue carries at most one of them, GitHub's side skips an issue with either, and every disposition of the triage mark takes both off.
 The registry labels a listing report `needs maintainer` too (`docs/public-ci.md`, "The registry"): GitHub's side neither answers nor hands over an issue labeled `listing report`.

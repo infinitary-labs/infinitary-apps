@@ -9,6 +9,7 @@
  * (tests/helpers/crewHarnessGit.ts) is a real project folder.
  */
 
+import type { MergeReview } from "@shared/mergeReview";
 import { MERGE_WORDS } from "@shared/vocabulary";
 import { workPostureLabel } from "@shared/workPostureWords";
 import { describe, expect, it, vi } from "vitest";
@@ -157,13 +158,14 @@ describe("a kept merge held by a review the host requires (INF-8759)", () => {
 
 // Both readers can discover the conflict while an approval waits.
 it.each([
-  ["check refresh", "task branch"],
-  ["kept merge", "task branch"],
-  ["check refresh", "reviewed project branch"],
-  ["kept merge", "reviewed project branch"],
+  ["check refresh", "task branch", "story card"],
+  ["kept merge", "task branch", "story card"],
+  ["check refresh", "reviewed project branch", "story card"],
+  ["kept merge", "reviewed project branch", "story card"],
+  ["check refresh", "reviewed project branch", "review card"],
 ] as const)(
-  "tells a conflict once and a later failure separately when %s sees the conflict first on a %s",
-  async (first, branchKind) => {
+  "tells a conflict once and a later failure separately when %s sees the conflict first on a %s approved by a %s",
+  async (first, branchKind, approvalKind) => {
     const h = await approved({ checkWatch: true });
     let stopReading: (() => void) | undefined;
     try {
@@ -182,23 +184,28 @@ it.each([
         if (!approval || approval.target.prNumber === undefined)
           throw new Error("No pull approval");
         const { host, owner, name, branch, prNumber } = approval.target;
+        const review: MergeReview = {
+          id: `review-${prNumber}`,
+          kind: "github",
+          host,
+          owner,
+          name,
+          number: prNumber,
+          headSha: APPROVED,
+          headRepo: `${owner}/${name}`,
+          base: "main",
+          branch,
+          method: "squash",
+          title: "feat(report): add a total row",
+          at: Date.now(),
+          batch: true,
+        };
+        if (approvalKind === "review card") h.forge.referencedBranch = branch;
         seedDelivery(h.tasks, h.taskId, {
-          checkTarget: {
-            id: `review-${prNumber}`,
-            kind: "github",
-            host,
-            owner,
-            name,
-            number: prNumber,
-            headSha: APPROVED,
-            headRepo: `${owner}/${name}`,
-            base: "main",
-            branch,
-            method: "squash",
-            title: "feat(report): add a total row",
-            at: Date.now(),
-            batch: true,
-          },
+          checkTarget: review,
+          ...(approvalKind === "review card"
+            ? { mergeReviews: [review], mergeAuthorization: { ...approval, review } }
+            : {}),
         });
       }
 

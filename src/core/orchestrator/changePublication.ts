@@ -44,11 +44,11 @@ import {
   numberLabel,
   reviewOf,
 } from "./changeContext";
-import type { StartingCommit } from "./changePresentations";
 import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { publicationRepo } from "./publicationRepo";
 import { carryPassedReview, sameFilesOf, taskChangeReader } from "./reviewCarry";
+import type { StartingCommit } from "./storyBase";
 
 /**
  * The branch the task's working copy has checked out, read where the task

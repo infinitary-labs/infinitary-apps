@@ -73,6 +73,7 @@ import type { TaskService } from "../tasks/taskService";
 import { requireNamed } from "../workspace/naming";
 import { releaseClosedStoryPull } from "./closedStoryPull";
 import type { PublicationOpening } from "./publicationOpening";
+import { checkStoryBases, type StoryBaseReads } from "./storyBase";
 import { sameStoryWords, shownRevision } from "./storyRevisions";
 import { filledSections, type RankedCardSection, unansweredAsk } from "./storySections";
 import { StoryValidation, withKeptEvidence } from "./storyValidation";
@@ -134,16 +135,6 @@ async function storyDestination(target: PresentationTarget): Promise<Presentatio
 const STORY_SHRINK =
   "Make the story's largest parts smaller - its words, its own What changed part or its map views - then prepare the story again and show the merge card from the new revision.";
 
-/** What the project says of a story's Before base, read beside its version. */
-export type StartingCommit = "descends" | "missing" | "unrelated" | "unread";
-type ReadStartingCommit = (taskId: string, base: string, head: string) => Promise<StartingCommit>;
-type ReadPatchBaseGuard = (
-  taskId: string,
-  branch: string | undefined,
-  base: string,
-  head: string,
-) => Promise<(() => boolean) | undefined>;
-
 /** Serialization, retained receipts and the all-files-first barrier; never merge authority. */
 // i18n-exempt: refusal served only to the crewmate
 export const parseStory = (input: unknown): ChangePresentation =>
@@ -194,18 +185,10 @@ export class ChangePresentations {
     this.proof = new StoryValidation((id) => options.tasks.get(id), options.mediaDir);
   }
 
-  /**
-   * Whether a story's Before base is a commit in the project that its
-   * version descends from, bound by the delivery that reads the version
-   * (`ChangePublication.startingCommit`); unbound, nothing is looked up.
-   */
-  private startsFrom?: ReadStartingCommit;
+  private baseReads: StoryBaseReads = {};
 
-  private patchBaseGuard?: ReadPatchBaseGuard;
-
-  startingCommitsFrom(read: ReadStartingCommit, patchBaseGuard: ReadPatchBaseGuard): void {
-    this.startsFrom = read;
-    this.patchBaseGuard = patchBaseGuard;
+  startingCommitsFrom(reads: StoryBaseReads): void {
+    this.baseReads = reads;
   }
 
   async prepare(
@@ -263,42 +246,13 @@ export class ChangePresentations {
             throw new Error(
               "Keep the story's original project; reconcile a changed project identity before publishing.",
             );
-          let patchBaseStillCurrent: (() => boolean) | undefined;
-          if (staged.patchBase !== undefined) {
-            if (!prior || prior.base !== staged.base)
-              throw new Error(
-                "Use patchBase only on a replacement that keeps the original Before base.",
-              );
-            patchBaseStillCurrent = await this.patchBaseGuard?.(
-              taskId,
-              branch,
-              staged.patchBase,
-              staged.head,
-            );
-            if (!patchBaseStillCurrent)
-              throw new Error(
-                "The committed version must descend from patchBase, the current approved commit of this branch’s prerequisite. Rebase on that commit and prepare the story again.",
-              );
-          }
-          if (!prior || prior.base !== staged.base) {
-            // A later revision keeps the first base; the one exception is a
-            // first base that names no commit in the project, which nothing
-            // could ever be compared against.
-            const startsFrom = this.startsFrom;
-            if (prior && (await startsFrom?.(taskId, prior.base, staged.head)) !== "missing")
-              throw new Error(
-                `Keep the original Before base ${prior.base}: every story revision names the starting commit the first one named.`,
-              );
-            const found = await startsFrom?.(taskId, staged.base, staged.head);
-            if (found === "missing")
-              throw new Error(
-                `The Before base ${staged.base} is not a commit in this project. Give the full id git rev-parse prints for the commit the change started from, then prepare the story again.`,
-              );
-            if (found === "unrelated")
-              throw new Error(
-                `The committed version ${staged.head} does not descend from the Before base ${staged.base}. Give the full id of the commit the change started from, such as git merge-base prints against the branch work goes into, then prepare the story again.`,
-              );
-          }
+          const patchBaseStillCurrent = await checkStoryBases(
+            taskId,
+            branch,
+            staged,
+            prior?.base,
+            this.baseReads,
+          );
           const revision = (prior?.revision ?? 0) + 1;
           if (staged.version === 2)
             requireNamed(staged.title, "story title", this.options.namingRule?.() ?? null);

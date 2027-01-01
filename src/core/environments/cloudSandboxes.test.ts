@@ -3,6 +3,7 @@ import { integrationKeys } from "../../../tests/helpers/integrationKeys";
 import { type KeyedService, keyedService } from "../../../tests/helpers/keyedServices";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PROVIDERS } from "../../../worker-environments/drivers/cloud/providers.ts";
+import { crewmateContainerNeedsGitHere } from "../../shared/i18n/messages.generated";
 import { wordSaid } from "../../shared/i18n/said";
 import { CloudConnectionStore } from "../storage/cloudConnectionStore";
 import { CloudSpendingStore } from "../storage/cloudSpendingStore";
@@ -362,8 +363,7 @@ describe("a task that no cloud provider can take", () => {
 
   // Found in review: a boat.dev task was refused only once its paid machine was made, and in English.
   it("asks a Windows computer for the program of Git an account needs before it takes a task", async () => {
-    const needs = (runtime: string) =>
-      `${runtime} needs Git for Windows with its own OpenSSH, and this task's commands run in it. Run the installer from git-scm.com, choose “Use bundled OpenSSH”, then start the task again.`;
+    const needs = (runtime: string) => crewmateContainerNeedsGitHere({ runtime });
     const store = new CloudConnectionStore(db);
     for (const provider of ["boat", "agent37"] as const) {
       store.add({ id: provider, provider, name: undefined, ref: provider });

@@ -26,6 +26,7 @@ import {
   listedChanges,
   PAIR_PATH,
   REPLACED_PUSH_CHANNEL,
+  TAILSCALE_COMMAND_PATH,
 } from "@shared/connection";
 import { contractAccess, readsSharedCards, takesWork } from "@shared/contractFeatures";
 import {
@@ -1232,12 +1233,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       );
     };
 
-    // The captain's own command on the door's listener: by the door's key
+    // The person's own commands on the door's listener: by the door's key
     // alone, as an upgrade is, and never from a web page.
     const command = (
       request: IncomingMessage,
       response: ServerResponse,
       door: { open: OpenLocalDoor | null },
+      serve: NonNullable<ConnectionOptions["command"]>,
     ) => {
       const refuse = (status: number, words: string) => {
         request.resume();
@@ -1253,7 +1255,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           401,
           "This key opens nothing now: Infinitary started again since it was read.",
         );
-      options.command?.(request, response);
+      serve(request, response);
     };
 
     const bind = (
@@ -1271,7 +1273,10 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         ...(door ? {} : { remoteServers, remoteSockets }),
         request: (request, response) => {
           const path = new URL(request.url ?? "/", "https://home").pathname;
-          if (door && path === COMMAND_PATH && options.command) command(request, response, door);
+          if (door && path === COMMAND_PATH && options.command)
+            command(request, response, door, options.command);
+          else if (door && path === TAILSCALE_COMMAND_PATH && options.tailscale)
+            command(request, response, door, options.tailscale);
           else if (!door && path === PAIR_PATH) void pair(request, response);
           else if (!door && path === FETCH_APP_PATH) void fetchApp(request, response);
           else if (!door && path === FETCH_SOURCE_PATH) void fetchSource(request, response);

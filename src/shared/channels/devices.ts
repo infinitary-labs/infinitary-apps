@@ -454,8 +454,9 @@ export const deviceChannels = {
     response: ownComputerNamesSchema,
   },
   // Built-in Tailscale device (INF-9620 part 1): off by default, toggled from
-  // Settings -> Devices (for the home or any connected computer) or via the
-  // first mate's consent card.
+  // Settings -> Devices (for the home or any connected computer), by
+  // `infinitary tailscale on` in its terminal (docs/run.md, "Tailscale by
+  // command") or via the first mate's consent card.
   "inf:devices:tailscale:get": {
     effect: "read",
     surface: "core",

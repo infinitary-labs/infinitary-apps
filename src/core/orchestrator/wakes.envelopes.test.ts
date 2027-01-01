@@ -494,7 +494,7 @@ describe("a crewmate lane's rows as one turn", () => {
 /**
  * Issue #3579's approved plan: a crewmate's `UserPromptSubmit` hooks read a
  * message's own words, and the app's own words never reach them
- * (docs/hooks.md, "At a message and when a conversation opens").
+ * (docs/hooks.md, "At a message").
  */
 describe("a message's own words, as its message hooks read them", () => {
   it("are what the app's carriers wrap, without the response request or the picture line", () => {

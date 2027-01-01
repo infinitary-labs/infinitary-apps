@@ -1,7 +1,7 @@
 import { type HooksView, isMessageHookEvent } from "@shared/hooks";
 import { contractChange, listsChange } from "./contractChanges";
 
-/** The hooks at each message and each opening of a crewmate's conversation (`message-hooks.md`). */
+/** The hooks at each message a crewmate gets (`message-hooks.md`). */
 const MESSAGE_HOOKS = contractChange("message-hooks");
 
 const HOOKS_VIEWS = new Set(["inf:settings:hooks:get", "inf:settings:hooks:change"]);

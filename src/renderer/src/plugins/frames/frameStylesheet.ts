@@ -807,11 +807,13 @@ export const FRAME_BASE_STYLE = `
   [data-inf-tradeoff-axis="across"]::after { content: "\\00a0\\2192"; }
   [data-inf-tradeoff-plane] {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: var(--space-1) 0;
+    /* The rows hold the least height: with a min-height on the cells, WebKit keeps a row's old height as the page widens. */
+    grid-auto-rows: minmax(calc(2lh + var(--space-3)), auto);
     border-inline-start: 1.5px solid var(--fg-3); border-block-end: 1.5px solid var(--fg-3);
   }
   [data-inf-tradeoff-cell] {
     display: flex; flex-direction: column; justify-content: center; gap: var(--space-1);
-    min-height: calc(2lh + var(--space-3)); padding: var(--space-1);
+    padding: var(--space-1);
     border-inline-end: 1px dashed var(--line-1); border-block-start: 1px dashed var(--line-1);
   }
   [data-inf-tradeoff-cell] > [data-inf-tradeoff-pick] {
@@ -821,15 +823,16 @@ export const FRAME_BASE_STYLE = `
     white-space: normal; max-width: 100%;
   }
   /* A narrow plane's cells are too slim for a pill or a ring: a tag becomes
-     small words beside the option's, broken only between words, and a pick
-     shows by its accent border alone. */
+     small words on a line of its own, the option's words take the smallest
+     size so that fewer outgrow a cell, and a pick shows by its accent border
+     alone. */
   [data-inf-tradeoff-plane] { container-type: inline-size; }
   @container (max-width: 480px) {
-    [data-inf-tradeoff-cell] > [data-inf-tradeoff-pick] { padding: var(--space-1); }
+    [data-inf-tradeoff-cell] > [data-inf-tradeoff-pick] { padding: var(--space-1); font-size: var(--text-xs); }
     [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before, [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after, [data-inf-tradeoff-cell] [data-inf-advice-tag]::before {
       padding: 0; border: 0; background: none; font-size: 10px;
     }
-    [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before { display: inline; white-space: nowrap; }
+    [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before { display: block; margin: 0; }
     [data-inf-tradeoff-cell] [data-inf-tradeoff-ring] { display: none; }
     [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after, [data-inf-tradeoff-cell] [data-inf-advice-tag]:not([data-inf-advice-tag="recommended"])::before,
     [data-inf-tradeoff-cell] :is([data-inf-tradeoff-recommended], [data-inf-tradeoff-default]) [data-inf-advice-tag="recommended"]::before { display: block; margin: 0; background: none; }

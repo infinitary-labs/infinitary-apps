@@ -93,9 +93,10 @@ const FIVE_LINES =
 /**
  * A keyboard takes so much of the page that the reply being typed fills all
  * the room under the top line. Its newest line stays in sight, also as a
- * finger lifts, which looks at the field again with no size changed.
+ * finger that moved the words by `dragged` px lifts, which looks at the field
+ * again with no size changed.
  */
-async function tallReplyStaysOverKeyboard(field: HTMLElement): Promise<void> {
+async function tallReplyStaysOverKeyboard(field: HTMLElement, dragged: number): Promise<void> {
   const room = rect("[data-card-body]").bottom - rect("[data-card-head]").bottom;
   await page.viewport(PHONE.width, Math.round(PHONE.height - room + field.offsetHeight));
   await stageAtRest();
@@ -103,6 +104,8 @@ async function tallReplyStaysOverKeyboard(field: HTMLElement): Promise<void> {
     field.getBoundingClientRect().bottom <= rect("[data-card-body]").bottom;
   await expect.poll(newestLineShown).toBe(true);
   for (let lift = 0; lift < 3; lift++) {
+    scroller().scrollTop += dragged;
+    await afterNextFrame();
     window.dispatchEvent(new PointerEvent("pointerup"));
     await afterNextFrame();
     await afterNextFrame();
@@ -329,7 +332,7 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   await stageAtRest();
   await userEvent.fill(field, "");
   await userEvent.keyboard(FIVE_LINES);
-  await tallReplyStaysOverKeyboard(field);
+  await tallReplyStaysOverKeyboard(field, 4);
   await userEvent.fill(field, "");
   field.blur();
   await page.viewport(PHONE.width, PHONE.height);
@@ -410,7 +413,7 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   const noteField = inShown("[data-card-comment-row] textarea");
   await userEvent.click(noteField);
   await userEvent.keyboard(FIVE_LINES);
-  await tallReplyStaysOverKeyboard(noteField);
+  await tallReplyStaysOverKeyboard(noteField, 0);
   expect(scroller().scrollTop).toBe(300);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

@@ -151,12 +151,17 @@ it("gives a trial's readers main and the change as they were, though main holds 
   const before = commit(filed, 60);
   // Another author's version of the same file, which the crew answers only after the moment.
   git(filed, "switch", "-qc", "other");
-  const otherHead = commit(filed, 30);
+  commit(filed, 30);
   git(filed, "switch", "-q", "main");
   git(pushed, "switch", "-qc", "change");
   const head = commit(pushed, 15);
   git(answered, "switch", "-q", "main");
   git(answered, "merge", "-q", "--no-ff", "-m", "merge", "change");
+  // The other author then takes main in, with a commit made before the moment and newer than theirs.
+  git(answered, "switch", "-q", "other");
+  git(answered, "merge", "-q", "-X", "ours", "-m", "merge main", "main");
+  const otherHead = git(answered, "rev-parse", "HEAD");
+  git(answered, "switch", "-q", "main");
 
   const comment = (id: number, user: object, created_at: string, body: string) => ({
     id,
@@ -212,6 +217,7 @@ it("gives a trial's readers main and the change as they were, though main holds 
     listTrial({
       gh: { calls: 0, read, readAll: read } as GitHubReader,
       edits: async () => [],
+      replaced: async () => new Map(),
       objects: new Objects(repo),
       project: "infinitary-labs/infinitary-apps",
       versions,

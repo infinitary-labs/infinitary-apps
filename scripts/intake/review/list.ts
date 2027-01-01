@@ -28,7 +28,7 @@ import { agreedIssues, type Facts, fits, heldBack, type NamedIssue, namedNumbers
 import { AT_ONCE, type Left, leftOut, type Owed, owedReviews, type Read, REVIEWS_PER_DAY, roomFor } from "./queue.ts";
 import { askingOnce, asTheyAre, fetchVersions, type Others, relatedText, relatedTo, writersOf } from "./related.ts";
 import { type Comment, type InlineComment, type PullReview, readThread, stateOf } from "./thread.mjs";
-import { asItStood, type Edits, editsReader, mainAt, openAt, othersAt, owedThen, readVersions, TRIAL_AT_ONCE } from "./trial.ts";
+import { asItStood, beforeReplaced, type Edits, editsReader, mainAt, openAt, othersAt, owedThen, readVersions, type Replaced, replacedReader, TRIAL_AT_ONCE } from "./trial.ts";
 
 export const WORKFLOW = "outside-review.yml";
 /** The names of the jobs `rerunBatches` counts by, as the workflow ends them. */
@@ -151,7 +151,7 @@ export const outputsOf = (picks: readonly { index: number; number: number; head:
   `picks=${JSON.stringify(picks.map(({ index, number, head, main }) => ({ index, number, head, main })))}\nany=${picks.length + decided.length > 0}\n`;
 
 /** Prepares the past versions a run was started with; `room` is how many may start, and `waits` why the rest do not. */
-export async function listTrial({ gh, edits, objects, project, versions, room, waits, out }: { gh: GitHubReader; edits: Edits; objects: Objects; project: string; versions: string; room: number; waits: string; out: string }) {
+export async function listTrial({ gh, edits, replaced, objects, project, versions, room, waits, out }: { gh: GitHubReader; edits: Edits; replaced: Replaced; objects: Objects; project: string; versions: string; room: number; waits: string; out: string }) {
   const picks: { index: number; number: number; head: string; key: string; main: string }[] = [];
   const decided: Decision[] = [];
   const waiting: Left[] = [];
@@ -164,10 +164,10 @@ export async function listTrial({ gh, edits, objects, project, versions, room, w
     }
     try {
       const main = await mainAt(objects, at);
-      const open = openAt(pulls, at);
+      const open = await beforeReplaced(replaced, openAt(pulls, at), at);
       await fetchVersions(objects, [head]);
       await fetchVersions(objects, open.map((each) => each.head));
-      const found = await prepare({ gh: asItStood(gh, edits, version), objects, main, project, ...(await owedThen(gh, version)), others: othersAt({ gh, edits, objects, open, at }) });
+      const found = await prepare({ gh: asItStood(gh, edits, version), objects, main, project, ...(await owedThen(gh, version)), others: othersAt({ gh, edits, replaced, objects, open, at }) });
       if (found === null) throw new Error("its version is not the one asked for");
       if ("held" in found) decided.push(found.held);
       else {
@@ -205,7 +205,7 @@ async function main(): Promise<void> {
   const room = yields ? 0 : roomFor(ledger.batches, trial ? TRIAL_AT_ONCE : AT_ONCE);
   const waits = yields ? "issues are being read first" : room === 0 ? `the day's ${REVIEWS_PER_DAY} reviews are used` : "this run is full";
   if (trial) {
-    const { picks, decided, waiting } = await listTrial({ gh, edits: editsReader(process.env.GITHUB_TOKEN), objects, project, versions: values.versions, room, waits, out: values.out });
+    const { picks, decided, waiting } = await listTrial({ gh, edits: editsReader(process.env.GITHUB_TOKEN), replaced: replacedReader(process.env.GITHUB_TOKEN, project), objects, project, versions: values.versions, room, waits, out: values.out });
     ledger.batches += picks.length;
     writeFileSync(join(values.out, "ledger.json"), JSON.stringify(ledger));
     writeFileSync(join(values.out, "list.json"), JSON.stringify({ trial, picks, held: decided, waiting, left: [], open: [], read: {} }));

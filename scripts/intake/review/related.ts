@@ -77,8 +77,9 @@ export function askingOnce(gh: GitHubReader): GitHubReader {
   };
 }
 
-/** Brings versions into git's store without their files; one GitHub no longer holds is left out, whichever it is. */
-export async function fetchVersions(objects: Objects, heads: readonly string[]): Promise<void> {
+/** Brings versions into git's store without their files; one GitHub no longer holds or names is left out, whichever it is. */
+export async function fetchVersions(objects: Objects, named: readonly string[]): Promise<void> {
+  const heads = named.filter(Boolean);
   if (heads.length === 0) return;
   try {
     await objects.read("fetch", "origin", "--no-tags", "--no-write-fetch-head", "--filter=blob:none", ...heads);

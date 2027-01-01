@@ -4,7 +4,7 @@
  * was said, labeled, closed or merged after the moment would show the reader the answer, so
  * every read here leaves it out or refuses the version. Two things are today's: the titles in the list of the
  * other open pull requests (`openAt`), and the account GitHub links each commit to. Another pull request's
- * code is its newest commit dated by then, and its author chose that date. It decides nothing and writes nothing.
+ * code is its own newest commit dated by then, and its author chose that date. It decides nothing and writes nothing.
  */
 
 import { ACCEPTED } from "../../intake-labels.mjs";
@@ -61,15 +61,57 @@ export type Edits = (id: string) => Promise<{ at: number; text: string | null }[
 
 const EDITS = `query($id: ID!) { node(id: $id) { ... on Comment { userContentEdits(first: 100) { pageInfo { hasNextPage } nodes { editedAt diff } } } } }`;
 
+/** One question to GitHub's GraphQL API, and the status it came with. */
+async function graphql(token: string | undefined, query: string, variables: object): Promise<{ data: any; status: number }> {
+  const response = await fetch("https://api.github.com/graphql", { method: "POST", headers: apiHeaders(token), body: JSON.stringify({ query, variables }) });
+  return { data: response.ok ? (await response.json()).data : null, status: response.status };
+}
+
 /** Reads those versions from GitHub's GraphQL API, the one place that keeps them: each edit's `diff` is the whole text after it. */
 export function editsReader(token: string | undefined): Edits {
   return async (id) => {
-    const response = await fetch("https://api.github.com/graphql", { method: "POST", headers: apiHeaders(token), body: JSON.stringify({ query: EDITS, variables: { id } }) });
-    const edits = response.ok ? (await response.json()).data?.node?.userContentEdits : null;
-    if (!edits) throw new Error(`GitHub did not say how a text was edited (${response.status})`);
+    const { data, status } = await graphql(token, EDITS, { id });
+    const edits = data?.node?.userContentEdits;
+    if (!edits) throw new Error(`GitHub did not say how a text was edited (${status})`);
     if (edits.pageInfo.hasNextPage) throw new Error("a text was edited more than 100 times");
     return edits.nodes.map((each: { editedAt: string; diff: string | null }) => ({ at: Date.parse(each.editedAt), text: each.diff }));
   };
+}
+
+/** The pushes that replaced commits of each of these pull requests, such as a rebase, each with the version it took away. */
+export type Replaced = (numbers: readonly number[]) => Promise<Map<number, { at: number; before: string | null }[]>>;
+
+const PUSHES = "timelineItems(first: 100, itemTypes: [HEAD_REF_FORCE_PUSHED_EVENT]) { pageInfo { hasNextPage } nodes { ... on HeadRefForcePushedEvent { createdAt beforeCommit { oid } } } }";
+/** Pull requests one question names, well inside what GitHub answers in time. */
+const AT_A_TIME = 50;
+
+/** Reads those pushes from GitHub's GraphQL API, the one place that names the version before. */
+export function replacedReader(token: string | undefined, project: string): Replaced {
+  const [owner, name] = project.split("/");
+  return async (numbers) => {
+    const found: Awaited<ReturnType<Replaced>> = new Map();
+    for (let from = 0; from < numbers.length; from += AT_A_TIME) {
+      const some = numbers.slice(from, from + AT_A_TIME);
+      const asked = some.map((each) => `p${each}: pullRequest(number: ${each}) { ${PUSHES} }`).join(" ");
+      const { data, status } = await graphql(token, `query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { ${asked} } }`, { owner, name });
+      for (const number of some) {
+        const pushes = data?.repository?.[`p${number}`]?.timelineItems;
+        if (!pushes) throw new Error(`GitHub did not say how #${number} was pushed (${status})`);
+        if (pushes.pageInfo.hasNextPage) throw new Error(`#${number} had its commits replaced more than 100 times`);
+        found.set(number, pushes.nodes.map((each: { createdAt: string; beforeCommit: { oid: string } | null }) => ({ at: Date.parse(each.createdAt), before: each.beforeCommit?.oid ?? null })));
+      }
+    }
+    return found;
+  };
+}
+
+/** Each pull request at the newest version that still holds its commits of `at`: the one the next such push took away, or today's. */
+export async function beforeReplaced<Pull extends { number: number; head: string }>(replaced: Replaced, pulls: readonly Pull[], at: number): Promise<Pull[]> {
+  const pushes = await replaced(pulls.map((each) => each.number));
+  return pulls.map((each) => {
+    const next = (pushes.get(each.number) ?? []).filter((push) => push.at > at).toSorted((a, b) => a.at - b.at)[0];
+    return next ? { ...each, head: next.before ?? "" } : each;
+  });
 }
 
 /** A text's words at `at` and when they were last changed; one whose words then GitHub no longer keeps is refused. */
@@ -153,11 +195,16 @@ export async function mainAt(objects: Objects, at: number): Promise<string> {
 export const openAt = (pulls: readonly { number: number; title: string; created_at: string; closed_at: string | null; head: { sha: string } }[], at: number): OpenPull[] =>
   pulls.filter((each) => Date.parse(each.created_at) <= at && (each.closed_at === null || Date.parse(each.closed_at) > at)).map(({ number, title, head }) => ({ number, title, head: head.sha }));
 
-/** The other pull requests as they stood at `at`: their words by GitHub's dates, their code by git's. */
-export function othersAt({ gh, edits, objects, open, at }: { gh: GitHubReader; edits: Edits; objects: Objects; open: readonly OpenPull[]; at: number }): Others {
+/** The other pull requests as they stood at `at`: their words by GitHub's dates, their code by git's. `open` comes from `beforeReplaced`. */
+export function othersAt({ gh, edits, replaced, objects, open, at }: { gh: GitHubReader; edits: Edits; replaced: Replaced; objects: Objects; open: readonly OpenPull[]; at: number }): Others {
+  /**
+   * Its own newest commit by then. One that took main in since also holds commits of main made before then,
+   * so what main holds now is left out; one merged since has all its own there too, so its own line is followed.
+   */
   const version = async (head: string) => {
+    const newest = async (...of: string[]) => (await objects.read("rev-list", "-1", `--before=${new Date(at).toISOString()}`, ...of)).trim();
     try {
-      return (await objects.read("rev-list", "-1", `--before=${new Date(at).toISOString()}`, head)).trim() || null;
+      return (await newest(head, "^HEAD")) || (await newest("--first-parent", head)) || null;
     } catch {
       return null;
     }
@@ -167,9 +214,9 @@ export function othersAt({ gh, edits, objects, open, at }: { gh: GitHubReader; e
     version,
     async pull(number) {
       const path = `/{repo}/pulls/${number}`;
-      const { head } = await gh.read(path);
-      await fetchVersions(objects, [head.sha]);
-      const then = asItStood(gh, edits, { number, head: (await version(head.sha)) ?? "", kind: "first", at });
+      const [{ head }] = (await beforeReplaced(replaced, [{ number, head: (await gh.read(path)).head.sha }], at)) as [{ head: string }];
+      await fetchVersions(objects, [head]);
+      const then = asItStood(gh, edits, { number, head: (await version(head)) ?? "", kind: "first", at });
       return { pull: await then.read(path), gh: then };
     },
   };

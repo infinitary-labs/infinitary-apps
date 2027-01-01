@@ -189,6 +189,7 @@ const HOST_CARD_PATHS = [
   "src/core/orchestrator/cardThreads.ts",
   "src/core/orchestrator/hostCards.ts",
   "src/core/orchestrator/settleCardFacts.ts",
+  "src/core/orchestrator/approvalCardFact.ts",
   "src/core/orchestrator/settleBatchCheck.ts",
   "src/core/orchestrator/settleFollowups.ts",
   "src/core/orchestrator/settleProjectFiles.ts",
@@ -337,6 +338,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     // These journeys reach a merge card's facts through what imports them, and their owners only
     // one import further than rule 14 reads (docs/testing/settle-facts-owners.md).
     paths: [
+      "src/core/orchestrator/approvalCardFact.ts",
       "src/core/orchestrator/settleBatchCheck.ts",
       "src/core/orchestrator/settleFollowups.ts",
       "src/core/orchestrator/settleProjectFiles.ts",

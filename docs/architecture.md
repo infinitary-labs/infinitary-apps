@@ -1665,6 +1665,7 @@ Whatever answers a change as saved therefore waits, off the main thread, until t
   before the app says it is made;
 - each tool of the first mate and of a crewmate on this computer (`src/core/session/onceOnDisk.ts`), and each task command (`AxiChannel`);
 - a callback from a computer that runs work, before its answer is kept, and the home's place in that computer's events, before it says they are kept (`docs/helper/place-the-home-lost.md`).
+- a merge, a push or a secret use, before it begins, where a disk that refuses is logged and the act goes on (`SettledBeforeAct`, `docs/devices.md`, "Before an act that cannot be undone").
 
 One sync of a log runs at a time, and every answer waiting when it begins shares it, so an answer waits for two at most.
 A read, a refusal and a running turn's events wait for none,

@@ -62,6 +62,7 @@ import {
 import {
   MOVED_REPORT,
   PROOF_WAITS,
+  REVIEW_ALONG_MARKER,
   REVIEW_ALONG_TITLE,
   reviewGoesAlong,
 } from "./scenarios/reviewGoesAlong";
@@ -428,13 +429,14 @@ test("a task whose review passed the code moves at once, and the review goes alo
   const bodies = () => app.mockProvider?.requestBodies() ?? [];
 
   // e2e-typed-words: the captain asks for a Careful task in the project
-  await ask(app, "Fix the meter in website, reviewed.", [
+  const words = `Fix the meter in website, reviewed; its ${REVIEW_ALONG_MARKER}.`;
+  await ask(app, words, [
     {
       name: "spawn_crewmate",
       args: {
         title: REVIEW_ALONG_TITLE,
-        goal: "The meter reads on time.",
-        user_words: "Fix the meter in website, reviewed.",
+        goal: `The meter reads on time, and its ${REVIEW_ALONG_MARKER}.`,
+        user_words: words,
         repo_id: repo.id,
         shape: {
           skipped_plan_because: "A one-line fix",

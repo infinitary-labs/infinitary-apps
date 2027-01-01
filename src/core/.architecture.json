@@ -2274,7 +2274,7 @@
     {
       "from": "claude",
       "to": "jobs",
-      "why": "runs a Claude crewmate's commands inside its environment"
+      "why": "runs a Claude crewmate's commands inside its environment, and a reporting setup's header command"
     },
     {
       "from": "claude",

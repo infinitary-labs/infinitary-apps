@@ -11,7 +11,7 @@ const original = control.examples;
 
 // The control must keep the 900 prompts whose first order reproduced all 300 saved answers.
 it("replays the frozen merge14 control export even when the app asks another question", () => {
-  expect(sha(JSON.stringify(e4bExport(control)) + "\n")).toBe(
+  expect(sha(`${JSON.stringify(e4bExport(control))}\n`)).toBe(
     "e7c703d70567bbefc69619773fe0b66ea7f8eb7b4b7ced29926cb140a2847281",
   );
 });

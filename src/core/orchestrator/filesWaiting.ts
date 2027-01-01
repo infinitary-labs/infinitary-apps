@@ -216,15 +216,16 @@ export class FilesWaitingAtHome {
     );
   }
 
+  /** One card's rows come by the table's key: every read of a draft asks for them. */
   private rows(cardId?: string): Row[] {
     return this.db
-      .prepare<{ part: string; card: string | null }, Row>(
+      .prepare<string[], Row>(
         // i18n-exempt: SQL, never shown
         `SELECT card_id, part, value_json FROM card_drafts
-         WHERE substr(part, 1, length(@part)) = @part AND (@card IS NULL OR card_id = @card)
+         WHERE ${cardId === undefined ? "" : "card_id = ? AND "}part LIKE '${WAITING}%'
          ORDER BY card_id, part`,
       )
-      .all({ part: WAITING, card: cardId ?? null });
+      .all(...(cardId === undefined ? [] : [cardId]));
   }
 
   private rowsOf(device: string): Row[] {

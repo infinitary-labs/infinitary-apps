@@ -973,6 +973,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "A window telling its own app whether it holds words not yet sent, which holds that app's restart onto a newer version; nothing is set",
   ],
+  "inf:cards:waiting-here": [
+    "window",
+    "A page telling its own program what waits in its cards' reply fields; nothing is set",
+  ],
   "inf:cards:save-file": [
     "window",
     "Saves a card's file into Downloads on the computer whose window asked",

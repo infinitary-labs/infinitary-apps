@@ -4,12 +4,14 @@ import {
   addPull,
   addRun,
   addVersion,
+  bringMainIn,
   bringUpToDate,
   emptyWorld,
   HOUR,
   iso,
   MAINTAINER,
   MINUTE,
+  mainMoves,
   outsideGitHub,
   PROJECT,
   type Pull,
@@ -38,6 +40,8 @@ import { freeSpentMemory } from "./helpers/spentMemory";
  * the new versions that wait for room, by when its review passed it", the later asks for that order.
  * A crew update starts "when its `from` version was passed", "under the same limits and order as passed
  * versions", and keeps the place of the pass it rests on (docs/outside-intake.md, "Check starts").
+ * A passed version that conflicts with main is passed over, "keeping its place", and an author's push
+ * that only brings main in "may keep the place, without letting an unreviewed change start checks".
  *
  * Two bounded checks on the real script. The first asks its verdict for every combination of the
  * rule's facts. The second runs the whole script over every order of events up to six long, on
@@ -94,32 +98,35 @@ describe("the start rule in every combination of its facts", () => {
           for (const linux of ["waiting", "running", "failed", "passed"] as const)
             for (const [whole, wholeRunning] of FORMS)
               for (const othersRunning of [0, 1, 2, 3])
-                for (const startedToday of [0, 59, 60, 61]) {
-                  const facts: StartFacts = {
-                    ...set,
-                    pass,
-                    waiting,
-                    linux,
-                    whole,
-                    wholeRunning,
-                    othersRunning,
-                    startedToday,
-                  };
-                  const may =
-                    flagsHold &&
-                    pass === "passed" &&
-                    waiting > 0 &&
-                    (linux === "waiting" || linux === "passed") &&
-                    othersRunning < (whole || wholeRunning ? 2 : 3) &&
-                    startedToday < 60;
-                  cases++;
-                  if (may) starts++;
-                  if ((startVerdict(facts) === null) !== may && wrong.length < 5)
-                    wrong.push(JSON.stringify(facts));
-                }
+                for (const startedToday of [0, 59, 60, 61])
+                  for (const merges of [true, false, null]) {
+                    const facts: StartFacts = {
+                      ...set,
+                      pass,
+                      waiting,
+                      linux,
+                      merges,
+                      whole,
+                      wholeRunning,
+                      othersRunning,
+                      startedToday,
+                    };
+                    const may =
+                      flagsHold &&
+                      pass === "passed" &&
+                      waiting > 0 &&
+                      (linux === "waiting" || linux === "passed") &&
+                      merges === true &&
+                      othersRunning < (whole || wholeRunning ? 2 : 3) &&
+                      startedToday < 60;
+                    cases++;
+                    if (may) starts++;
+                    if ((startVerdict(facts) === null) !== may && wrong.length < 5)
+                      wrong.push(JSON.stringify(facts));
+                  }
     }
     expect(wrong).toEqual([]);
-    expect(cases).toBe(2048 * 3 * 2 * 4 * 4 * 4 * 4);
+    expect(cases).toBe(2048 * 3 * 2 * 4 * 4 * 4 * 4 * 3);
     // Two steps and two day counts, each with three places for the new form and two in the other three pairs of forms.
     expect(starts).toBe(2 * 2 * (3 + 2 * 3));
   });
@@ -177,29 +184,39 @@ const dueOf = (runs: Run[]) => {
     ? runs.filter((run) => run.macs && isHeld(run))
     : [];
 };
-const passOf = (sha: string) => `<!-- infinitary-review-pass v1 sha=${sha} -->`;
+const passOf = (sha: string, place?: string) =>
+  `<!-- infinitary-review-pass v1 sha=${sha}${place ? ` place=${place}` : ""} -->`;
+/** The version a pass is of, and the one whose place it keeps. */
+const passIn = (body: string) => /review-pass v1 sha=(\w+)(?: place=(\w+))? -->$/.exec(body) ?? [];
 const byMaintainer = (world: World, pull: Pull) =>
   (world.comments[pull.number] ?? []).filter((each) => each.user.login === MAINTAINER);
-/** The newest version and each one the crew's updates lead to it from. Every update here follows the one before it. */
-const reviewedAs = (world: World, pull: Pull) => {
-  const versions = [pull.head.sha];
+/** A version and each one the crew's updates lead to it from. Every update here follows the one before it. */
+const reviewedAs = (world: World, pull: Pull, version = pull.head.sha) => {
+  const versions = [version];
   for (const { body } of byMaintainer(world, pull).toReversed()) {
     const [, from, to] = /crew-update v1 from=(\w+) to=(\w+)/.exec(body) ?? [];
     if (from && to === versions.at(-1)) versions.push(from);
   }
   return versions;
 };
-/** What a maintainer said of the newest version since they last turned the pull request back: each pass of it. */
-const passesOf = (world: World, pull: Pull) => {
+/** What a maintainer said of a version, the newest unless named, since they last turned the pull request back: each pass of it. */
+const passesOf = (world: World, pull: Pull, version = pull.head.sha) => {
   const said = byMaintainer(world, pull);
-  const passes = reviewedAs(world, pull).map(passOf);
+  const versions = reviewedAs(world, pull, version);
   return said
     .slice(said.findLastIndex((each) => each.body === TURN_BACK) + 1)
-    .filter((each) => passes.includes(each.body));
+    .filter((each) => versions.includes(passIn(each.body)[1] ?? ""));
 };
 const passed = (world: World, pull: Pull) => passesOf(world, pull).length > 0;
-/** When a passed version was first passed. */
-const passedAt = (world: World, pull: Pull) => passesOf(world, pull)[0]?.created_at ?? "";
+/** When a passed version was first passed, or the one before it whose place its pass keeps. */
+const passedAt = (world: World, pull: Pull, version = pull.head.sha): string => {
+  const passes = passesOf(world, pull, version);
+  const kept = passes.flatMap((each) => {
+    const [, , place] = passIn(each.body);
+    return place ? [passedAt(world, pull, place)] : [];
+  });
+  return [...passes.map((each) => each.created_at), ...kept].filter(Boolean).toSorted()[0] ?? "";
+};
 /** Whether a maintainer turned a pull request back after `run`'s version came, and passed it no more. */
 const turnedAfter = (world: World, pull: Pull, run: Run) =>
   !passed(world, pull) &&
@@ -234,6 +251,7 @@ const place = (world: World, pull: Pull) =>
 const isReady = (pull: Pull) => pull.state === "open" && !pull.draft && pull.labels.length === 1;
 const mayButForPlace = (world: World, pull: Pull) =>
   isReady(pull) &&
+  pull.merges === true &&
   passed(world, pull) &&
   authorIdle(world, pull) &&
   startedToday(world, nameOf(pull)) < 60;
@@ -242,6 +260,7 @@ const waits = (world: World, pull: Pull) => dueOf(runsAt(world, pull)).length > 
 /** Whether a crew update passed its Linux checks and a version it leads from passed everything, Macs too, so its Mac run goes. */
 const needsNoMacs = (world: World, pull: Pull) =>
   isReady(pull) &&
+  pull.merges === true &&
   passed(world, pull) &&
   dueOf(runsAt(world, pull)).some((run) => run.name === "contributors-mac") &&
   reviewedAs(world, pull)
@@ -290,6 +309,28 @@ const nextOf = (world: World, pull: Pull) => {
 };
 
 type Event = readonly [name: string, act: (world: World) => boolean];
+/** The passed version the newest only brings main in since, whose place a review's pass then keeps for it. */
+const earlierOf = (world: World, pull: Pull) => {
+  let version = world.broughtIn[pull.head.sha];
+  while (version && passesOf(world, pull, version).length === 0) version = world.broughtIn[version];
+  return version;
+};
+const conflicting = (number: number): Event => [
+  `main moves, and #${number} conflicts with it or no longer does`,
+  (world) => {
+    const pull = pullAt(world, number);
+    mainMoves(pull, !pull.merges);
+    return true;
+  },
+];
+const merging = (number: number): Event => [
+  `#${number}'s author pushes a version that only brings main in`,
+  (world) => {
+    const pull = pullAt(world, number);
+    bringMainIn(world, pull, nextOf(world, pull));
+    return true;
+  },
+];
 const bringing = (number: number): Event => [
   `the crew brings #${number} up to date`,
   (world) => {
@@ -305,9 +346,9 @@ const EVENTS: Event[] = [
       `a review passes #${number}`,
       (world) => {
         const pull = pullAt(world, number);
-        const pass = passOf(pull.head.sha);
-        if (passesOf(world, pull).some((each) => each.body === pass)) return false;
-        say(world, number, pass);
+        const { sha } = pull.head;
+        if (passesOf(world, pull).some((each) => passIn(each.body)[1] === sha)) return false;
+        say(world, number, passOf(sha, earlierOf(world, pull)));
         return true;
       },
     ],
@@ -333,9 +374,10 @@ const EVENTS: Event[] = [
     },
   ],
   [
-    `#${FIRST}'s author types the pass`,
+    `#${FIRST}'s author types the pass a review would write`,
     (world) => {
-      const mark = passOf(pullAt(world, FIRST).head.sha);
+      const pull = pullAt(world, FIRST);
+      const mark = passOf(pull.head.sha, earlierOf(world, pull));
       if (world.comments[FIRST]?.some((each) => each.body === mark)) return false;
       say(world, FIRST, mark, "ann");
       return true;
@@ -394,6 +436,16 @@ const EVENTS: Event[] = [
   ],
 ];
 
+/** What moves a version in line or holds it back while main moves: the first pull request's events, and what else they are judged against. */
+const WHILE_MAIN_MOVES: Event[] = [
+  ...EVENTS.filter(([name]) =>
+    [`#${FIRST}`, `passes #${OTHER}`, "a day passes"].some((words) => name.includes(words)),
+  ),
+  conflicting(FIRST),
+  conflicting(OTHER),
+  merging(FIRST),
+];
+
 type Start = { earlier?: number; beside?: boolean; whole?: boolean };
 /**
  * Four pull requests, two of one author, with `earlier` other versions started an hour ago. `beside`
@@ -440,7 +492,8 @@ function worldWith({ earlier = 0, beside = false, whole = false }: Start): World
 /**
  * GitHub's rows with each time cut to what the rule reads of it: whether it is in the last day, for a
  * batch whether it passed in the last 10 minutes, for a comment whether it came after its pull request's
- * newest version did, and for the passes of the versions that wait, run or failed which came first.
+ * newest version did, and for the passes of the versions that wait, run or failed, or the ones whose
+ * place their next pass would keep, which came first.
  */
 const shapeOf = (world: World) => {
   const recent = (time?: string) => time !== undefined && Date.parse(time) >= world.now - 24 * HOUR;
@@ -464,12 +517,14 @@ const shapeOf = (world: World) => {
       ]),
     ),
     world.pulls
-      .filter(
-        (pull) =>
-          passed(world, pull) && runsAt(world, pull).some((run) => run.conclusion !== "success"),
-      )
-      .toSorted((a, b) => (passedAt(world, a) < passedAt(world, b) ? -1 : 1))
-      .map((pull) => pull.number),
+      .filter((pull) => runsAt(world, pull).some((run) => run.conclusion !== "success"))
+      .map((pull) => ({
+        ...{ number: pull.number, earlier: earlierOf(world, pull) },
+        at: passedAt(world, pull) || passedAt(world, pull, earlierOf(world, pull) ?? ""),
+      }))
+      .filter(({ at }) => at)
+      .toSorted((a, b) => (a.at < b.at ? -1 : 1))
+      .map(({ number, earlier }) => [number, earlier]),
   ]);
 };
 
@@ -482,6 +537,7 @@ const copyOf = (world: World): World => ({
     Object.entries(world.comments).map(([number, said]) => [number, [...said]]),
   ),
   states: { ...world.states },
+  broughtIn: { ...world.broughtIn },
 });
 
 /** Ends the script where it would wait ten minutes before it looks again. */
@@ -539,15 +595,18 @@ describe("the whole script over every order of events", () => {
   // Fifty-nine earlier versions leave the day one start; one that runs leaves two places of three. An
   // update of a version that passed on Macs comes up only beside one, in one event fewer, so that each
   // of the four ends within its limit.
-  it.each<[string, number, Start]>([
-    ["none started before", 6, {}],
-    ["59 started before", 6, { earlier: 59 }],
-    ["another running", 5, { beside: true }],
-    ["another running and two made before the split", 5, { beside: true, whole: true }],
+  // With sixty, the line forms until a day passes, so each order main moves in shows in the starts.
+  const BESIDE = [...EVENTS, bringing(OTHER), bringing(THIRD)];
+  it.each<[string, number, Start, Event[]]>([
+    ["none started before", 6, {}, EVENTS],
+    ["59 started before", 6, { earlier: 59 }, EVENTS],
+    ["another running", 5, { beside: true }, BESIDE],
+    ["another running and two made before the split", 5, { beside: true, whole: true }, BESIDE],
+    ["main moving and 60 started before", 6, { earlier: 60 }, WHILE_MAIN_MOVES],
+    ["main moving and none started before", 6, {}, WHILE_MAIN_MOVES],
   ])(
     "never breaks the rule and never leaves a version it may start, %s, %i events",
-    async (_name, depths, start) => {
-      const events = start.beside ? [...EVENTS, bringing(OTHER), bringing(THIRD)] : EVENTS;
+    async (_name, depths, start, events) => {
       const wrong: string[] = [];
       let orders = 0;
       let started = 0;
@@ -571,6 +630,8 @@ describe("the whole script over every order of events", () => {
             const order = [...told, name];
             if (broken.length > 0 && wrong.length < 5)
               wrong.push(`${order.join(", ")}: ${broken.join(", ")}`);
+            // Nothing follows the last round, and its worlds would take the file past its share of memory.
+            if (depth === depths - 1) continue;
             // Two orders that leave GitHub the same go on the same way, so only one is followed.
             const state = shapeOf(after);
             if (seen.has(state)) continue;

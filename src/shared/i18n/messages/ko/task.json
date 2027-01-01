@@ -108,6 +108,7 @@
   "taskFilesNone": "이 작업의 카드에는 아직 파일, 사진, 녹화 또는 소리 클립이 없습니다.",
   "taskFilesOpenPicture": "사진 열기: {alt}",
   "taskFilesPlayRecording": "녹화 재생: {caption}",
+  "taskFolderGone": "{task} 작업을 계속할 수 없어요. 일등항해사가 있는 컴퓨터에 이 작업의 폴더가 없어요. 아무것도 보내거나 시작하지 않았어요. 일을 다시 하려면 작업을 중단한 뒤 ‘다시 시작’을 누르세요.",
   "taskGroupBacklog": "백로그",
   "taskGroupLanded": "완료, 7일",
   "taskGroupPutOffByYou": "선장님이 미룸",

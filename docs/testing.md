@@ -213,7 +213,7 @@ The Linux Secrets workflow (`linux-secrets.yml`) runs on pushes to work branches
 Three GitHub-hosted Ubuntu runners start fresh QEMU guests from the distribution’s checked cloud image: Ubuntu 24.04 (noble), Debian 13 (trixie) and Ubuntu 26.04 (resolute).
 `scripts/linux-secrets/vm.sh` gives only the disposable Ubuntu 24.04 guest account access through `tss`.
 The guest program bundles the Linux adapters, protected owner and Settings controller, using the guest’s own systemd, GNOME Keyring and a fresh session bus.
-The first boot has no chip; a later boot adds `swtpm`, checks a computer without a store and an unlocked desktop, then migrates without a screen.
+The first boot has no chip; a later boot adds `swtpm`, checks a computer without a store, one whose GNOME Keyring never made a keyring and an unlocked desktop, then migrates without a screen.
 The next boot must open Secrets with the keyring still locked.
 After `tpm2_clear` inside the guest, another restart must offer the password card, refuse a wrong password and reseal the intact values with no saved permissions or approving devices.
 After the clear, a declined lock request and passive standby reads must leave the keys unavailable until a confirmed lock request and a new work sign-in renew them.
@@ -826,7 +826,12 @@ So each action that keeps a download in the Actions cache names it to the cache 
 - `.github/actions/linux-check-image` keeps the filled image's archive under `.actions-cache/linux-check-image` and loads it from there.
 
 Each action removes `.actions-cache` before it ends, so no later step finds it in the checkout and git needs no rule for it.
-`tests/pnpm-action.test.ts`, `tests/electron-builder-tools.test.ts`, `tests/demo-encoder-action.test.ts` and `tests/linux-check-image-action.test.ts` save through each action on one kind of runner's folders and restore on another kind's, through a stand-in for the Actions cache (`tests/helpers/actionsCacheStandIn.ts`) that ties an entry to its paths as `actions/cache` does.
+`tests/pnpm-action.test.ts`,
+`tests/electron-builder-tools.test.ts`,
+`tests/demo-encoder-action.test.ts`,
+`tests/window-recorder-action.test.ts` (for `.github/actions/window-recorder`,
+`docs/testing/playwright-window-recorder.md`) and `tests/linux-check-image-action.test.ts` save through each action on one kind of runner's folders and restore on another kind's,
+through a stand-in for the Actions cache (`tests/helpers/actionsCacheStandIn.ts`) that ties an entry to its paths as `actions/cache` does.
 
 ## A checkout GitHub refuses or leaves hanging
 
@@ -1166,7 +1171,7 @@ Local repo checks ask for at most 4 processors (INF-9271 part 1, the captain's `
   and passes its hold to each Vitest round.
   On a computer whose line gives one run less, such as an 8 GiB one, a run asks that most instead, and both commands say so (`oneRunMostMib`):
   installed memory less the line's margin,
-  and on Linux no more than the lowest `memory.max` on the control groups above it, where the crew's memory ceiling holds every task program;
+  and on Linux no more than 90% of the lowest `memory.max` on the control groups above it, so a temporary rise in the crew’s `memory.high` never raises the ask;
   the line refuses a larger declaration as one that could never start.
 - In CI, with `BORROWED_PLACE`, or in a shell with no line, lane and worker counts are unchanged.
   The run prints the line's facts while it waits and says when it is admitted.
@@ -2502,10 +2507,10 @@ A wait-clock or tool request, which runs one job, and a scene evidence export pa
 
 ### A check's place in line
 
-Phone and Windows requests use their task's `priority` except [iPhone checks for approved rebuilds](testing/approved-rebuild-phone-priority.md), which use `urgent`.
+Phone requests use their task's `priority` except [iPhone checks for approved rebuilds](testing/approved-rebuild-phone-priority.md), which use `urgent`.
 Read the task's priority from its record each time it applies: 0 is `urgent`, 1 `high`, 2 `normal` (the default) and 3 `low`.
 A request for no task leaves the input out and waits in the ordinary queue.
-GitHub refuses an input the branch's own workflow file lacks, so a request on a branch whose `phone.yml` or `windows.yml` has no `priority` leaves it out too.
+GitHub refuses an input the branch's own workflow file lacks, so a request on a branch whose `phone.yml` has no `priority` leaves it out too.
 
 Urgent, high and low each have queues of their own beside the ordinary ones, since the placement service orders queues while GitHub picks the job inside one ("Each Mac job's kind and size").
 Waiting requests start urgent first, then high, normal and low, and inside one priority a phone check of one or two jobs starts before a bigger one.
@@ -2515,17 +2520,16 @@ main repairs,
 `main`'s own checks and Mac journeys;
 a low check has no longest wait,
 and no running job is ever stopped for a more urgent one.
-Of a Windows request only the update check takes a place in this line ([Windows](windows.md), "The update check"); the installer's check runs on hosted Windows.
-The phone release's call and a batch's or release's Windows check pass no priority and keep their own queues.
+The phone release's call passes no priority and keeps its own queue.
 A queue `MAC_QUEUES` does not name falls back to the ordinary one, so removing the priority kinds from the variable turns the order off.
 
 A waiting job cannot change queues.
 So a crewmate told that its task's priority changed sends its waiting request again with the same inputs and the new `priority`,
 on the same version,
-when none of that request's phone or Windows update jobs has started;
+when none of that request's phone jobs has started;
 the new request replaces the older one.
 Once one of them has started, the request stays as it is and the next one names the new priority.
-Android, journey and Linux checks take no priority.
+Android, journey, Linux and Windows checks take no priority.
 
 ### A change sent back from its batch
 
@@ -3080,7 +3084,13 @@ In CI every job that prepares the window recorder restores that folder from the 
 A miss fetches the build in that same step, before any journey runs, and saves it to the cache at once, so one fetch fills the key whether or not the job's journeys pass; a fetch that fails there leaves the demo journeys to fetch it on first use, as on a developer's machine.
 The pull request's critical path is the one exception: its journey records no demo, so it restores none (`tests/workflow-hygiene.test.ts`).
 It is a development tool: the app ships no FFmpeg, and installing the project's dependencies downloads none.
-Playwright's screencast still runs through Playwright's own FFmpeg build, which installing the dependencies does not fetch either, so `startDemo` installs it on first use with the project's Playwright (`playwright install ffmpeg`, into Playwright's cache; `needWindowRecorder` in `tests/e2e/demoEncoder.ts`).
+Playwright's screencast still runs through Playwright's own FFmpeg build,
+which installing the dependencies does not fetch either,
+so `startDemo` installs it on first use with the project's Playwright (`playwright install ffmpeg`,
+into Playwright's cache;
+`needWindowRecorder` in `tests/e2e/demoEncoder.ts`);
+in CI each journey job has already installed it from the Actions cache (`.github/actions/window-recorder`,
+"One cache path on every runner").
 A machine that cannot install it gets `DemoEncoderUnavailable` before launch, rather than opening an app that cannot record.
 
 For a keyboard demo, wrap each press and its result assertion in `await demo.step(async () => { ... })`.
@@ -3247,7 +3257,6 @@ Other jobs read `fromJSON(vars.MAC_QUEUES || '{}').<kind>` before their old labe
 | `phone` | `phone.yml`'s `native-phone` | on any compute Mac's phone place |
 | `phone_small` | `phone.yml`'s `native-phone` when the request job dealt one or two jobs | as `phone`, ahead of a bigger check's `phone` jobs |
 | `phone_urgent`, `phone_high`, `phone_low`, `phone_small_urgent`, `phone_small_high`, `phone_small_low` | the same jobs as `phone` and `phone_small`, for a request that names that priority | as `phone`, in the order of "A check's place in line" |
-| `windows_11_urgent`, `windows_11_high`, `windows_11_low` | `windows.yml`'s `update`, for a request that names that priority | on the PC's Windows 11 places, not a Mac; a missing kind keeps `shell-pc-win11` |
 | `testflight` | `ios-release.yml`'s `testflight`, which signs after the separate unsigned phone job succeeds | on the real Mac |
 | `build` | `mac-installer.yml`'s `build`, which also checks the copies it signed, and an alpha's second try of it | in a virtual Mac only |
 | `sign` | `release.yml`'s signing job | on the real Mac |

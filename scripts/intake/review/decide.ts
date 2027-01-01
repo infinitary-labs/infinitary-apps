@@ -176,7 +176,7 @@ function words({ facts, kind, findings, still, withdrawn, answer, yes }: Said, c
   if (kind === "request" || kind === "answer") paragraphs.push("Please push a new version, or reply here if a request is wrong or unclear. The review reads either.");
   if (kind === "accept") paragraphs.push("A maintainer's review reads its code next, so nothing waits on you.");
   // The page's own words for a pass ("The review").
-  if (kind === "pass") paragraphs.push(`A review of version ${version} found nothing to change before its checks run. GitHub starts them by itself once it has room, so nothing waits on you.`);
+  if (kind === "pass") paragraphs.push(`A review of version ${version} found nothing to change before its checks run. GitHub starts them by itself once it has room, and a maintainer brings \`main\` in if it conflicts, so nothing waits on you.`);
   return { text: paragraphs.join("\n\n"), disposition: kind === "request" || kind === "answer" ? "changes-requested" : yes ? "accepted" : null };
 }
 

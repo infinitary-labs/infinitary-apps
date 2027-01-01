@@ -34,7 +34,11 @@ every link the app makes to a folder of its own accord is a junction,
 which a standard account may make,
 where any other link would need Developer Mode (`folderLinkType` in `src/core/platform.ts`).
 A task moved to the PC may bring links a crewmate or the project made, and what such an account may not make arrives as a small file instead (`docs/helper/moved-links.md`).
-The projects folder links an adopted project that way (`src/core/workspace/repoRegistry.ts`), and so does a Claude crewmate's staged skills: its working copy's, its personal ones and the runbooks' (`src/core/claude/claudeProjectResources.ts`).
+The projects folder links an adopted project that way (`linkFolder`,
+`src/core/workspace/repoSetup.ts`),
+and so does a Claude crewmate's staged skills:
+its working copy's,
+its personal ones and the runbooks' (`src/core/claude/claudeProjectResources.ts`).
 The inbox's one-click link for `infinitary-axi` goes into `/usr/local/bin`, a folder Windows does not have, so Settings offers no link there and shows the command's full path.
 
 ## Git for Windows
@@ -246,10 +250,12 @@ every one though another failed.
 It runs `src/core/policy/readPolicy.registry.integration.test.ts`,
 which reads a policy from the machine's real registry (`docs/managed-policy.md`),
 `src/core/hooks/hookRunner.integration.test.ts`,
-which runs hooks whose program is missing under the real `cmd.exe` ([hooks](hooks.md),
+which runs hooks whose program is missing under the real `cmd.exe`,
+and hooks with `args` under none ([hooks](hooks.md),
 "Where it runs"),
 `src/core/hooks/hookProgram.bounded.test.ts`,
-which runs a hook's program where it is installed with the DLL it loads ([hooks](hooks.md),
+which runs a hook's program where it is installed with the DLL it loads,
+its folder named in any letter case too ([hooks](hooks.md),
 "Kept copies"),
 and `src/core/integrations/providers/mcp/windowsRuns.integration.test.ts`,
 which starts MCP servers from Runs lines written as a person on Windows writes them ([integrations](integrations.md),
@@ -332,7 +338,7 @@ The job makes each fresh machine over into a PC a person has, so it must only ev
 - `.github/windows-person/read-machine.ps1`, run as that person before anything installs, fails the job when they are an administrator, have no Explorer, or can reach a Git or a runtime file.
 
 The machine is Windows Server 2025, not Windows 11: GitHub's hosted Windows 11 is Arm only, where the x64 app would run emulated.
-So no check runs the installer on Windows 11 itself except the update check a request asks for ("The update check"), and a fault only Windows 11 has can pass a batch and a release.
+So no check runs the app on Windows 11 itself, the update check a request asks for ("The update check") included, and a fault only Windows 11 has can pass them all.
 A contributor's call skips the check, as `hosted` says.
 The portable Git sits in the job's temporary folder and on its own steps' search path only, so the app, opened through Explorer, never sees it.
 Its PowerShell steps run in Windows PowerShell 5.1, the one every Windows ships.
@@ -477,18 +483,10 @@ It runs only on request: nothing a batch or an alpha runs asks for it.
 `build` first points the checkout's release source at the machine's own feed, `https://localhost:8443/` (`scripts/windows-update-source.ts`, `tests/windows/updateVersions.ts`), builds once, and packages two unsigned test versions per channel from that one build, each as its installer and its zip, telling them apart only by their version: `0.0.1-alpha.1` and `0.0.1-alpha.2` for alpha, `0.0.1` and `0.0.2` for stable.
 Their release source names no published place, so nothing they find or download comes from a real release, and they stay on the run as the installer does.
 `update` is a matrix of one fresh machine per channel and round (`rounds`,
-as for `check`) on the project's own Windows PC:
-a fresh Windows 11 virtual machine with a standard person signed in at its desktop with Explorer running,
-no Git installed and a runner that runs as that person,
-removed when the job ends.
-It waits in the `shell-pc-win11` queue,
-or in the queue of the urgent,
-high or low `priority` the request names,
-such as `shell-pc-win11-urgent` (`docs/testing.md`,
-"A check's place in line");
-`vars.WINDOWS_CLEAN_RUNNER`,
-when set,
-names the one label every request asks for instead.
+as for `check`) on GitHub's hosted `windows-2025`,
+whatever a variable says.
+The job makes each machine over into a PC a person has as `check` does ("The checks"),
+and that standard person's shell runs every step that runs the project's code or the app.
 It installs the channel's older version as a double-click does and runs `tests/windows/windows-update.spec.ts`.
 Every round takes the same test installers, which the run built once or took from an earlier run ("Reusing the test versions" below).
 With more than one round the jobs run one at a time, in order, and a failed round cancels every round after it, none of which has started; one round runs both channels side by side, each to its end.
@@ -548,7 +546,7 @@ Its pictures and readings go to the `windows-update-evidence-<channel>` artifact
 
 A request naming its journeys reuses the check's installer the same way ("Named journeys" above).
 
-A loop of update checks that changes only the journey or the update job would otherwise build the same four installers again each run, which is most of the run's time on the PC's Windows.
+A loop of update checks that changes only the journey or the update job would otherwise build the same four installers again each run.
 So `build` first reads the key of everything the installers are made from (`scripts/windows-update-builds.ts`): each file on the desktop app's build list (`scripts/desktop-build.ts`), `electron-builder.win.yml`, the test versions' release source (`scripts/windows-update-source.ts`, `tests/windows/updateVersions.ts`), the composite actions the build job uses, and the build job's own text in `windows.yml`.
 It keeps the installers in an artifact named `windows-update-installers-<key>` for three days.
 When an earlier run kept installers under the same key, `build` installs and builds nothing, and each `update` job downloads that run's artifact.

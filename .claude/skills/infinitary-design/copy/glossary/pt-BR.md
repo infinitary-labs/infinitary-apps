@@ -31,6 +31,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | any device (who the web address's switch lets in to the page) | qualquer dispositivo | Devices outside the person's own Tailscale network too; never Funnel. |
 | app | app | Short and common in Brazil; "o app". |
 | Appearance | Aparência | |
+| Approve and build / Save and defer (a plan card's buttons) | Aprovar e construir / Salvar e adiar | |
 | Approves secret uses (switch) | Aprova usos de segredos | The computer's Settings → Devices should show the same words. |
 | Ask first | Perguntar antes | a Crew actions mode |
 | Asks you (the other choice of that setting) | “Pergunta a você” | |

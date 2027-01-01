@@ -39,6 +39,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | any device (who the web address's switch lets in to the page) | любое устройство | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | Оформление | As macOS Russian names it. |
 | approval mode (`allowedApprovalModes`) | режим одобрения | One of the Crew actions modes an organization's policy allows. |
+| Approve and build / Save and defer (a plan card's buttons) | Одобрить и выполнить / Сохранить и отложить | |
 | Approves secret uses (switch) | Одобряет использование секретов | The computer's Settings → Devices should show the same words. |
 | Ask first | Сначала спрашивать | a Crew actions mode |
 | Asks first | Сначала спрашивает | |

@@ -34,6 +34,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | any device (who the web address's switch lets in to the page) | 任何设备 | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | 外观 | |
 | approval mode (`allowedApprovalModes`, what Crew actions picks) | 审批模式 | The administrator guide's word for Full access, Automatic review and Ask first together. |
+| Approve and build / Save and defer (a plan card's buttons) | 批准并构建 / 保存并推迟 | |
 | Approves secret uses (switch) | 批准机密使用 | The computer's Settings → Devices should show the same words. |
 | Ask first | 先询问 | a Crew actions mode |
 | Asks you (the other choice of that setting) | “询问你” | |

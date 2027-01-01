@@ -34,6 +34,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Appearance | Apariencia | |
 | approval mode (`allowedApprovalModes`) | modo de aprobación | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | pantalla de aprobación | |
+| Approve and build / Save and defer (a plan card's buttons) | Aprobar y construir / Guardar y posponer | |
 | Approves secret uses (switch) | Aprueba usos de secretos | The computer's Settings → Devices should show the same words. |
 | Ask first | Preguntar antes | a Crew actions mode |
 | Asks you (the other choice of that setting) | «Te pregunta» | |

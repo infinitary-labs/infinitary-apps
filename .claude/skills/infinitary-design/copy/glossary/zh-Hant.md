@@ -34,6 +34,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | any device (who the web address's switch lets in to the page) | 任何裝置 | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | 外觀 | Standard. |
 | approval mode (`allowedApprovalModes`, what Crew actions picks) | 核准模式 | The administrator guide's word for Full access, Automatic review and Ask first together. |
+| Approve and build / Save and defer (a plan card's buttons) | 核准並建置 / 儲存並延後 | |
 | Approves secret uses (switch) | 核准使用機密 | The computer's Settings → Devices should show the same words. |
 | Ask first | 先問過你 | a Crew actions mode |
 | Asks first | 先問過你 | Warmer than 先詢問 and still short. |

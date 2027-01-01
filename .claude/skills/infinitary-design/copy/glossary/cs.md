@@ -44,6 +44,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Appearance | Vzhled | As macOS Czech names it. |
 | approval mode (`allowedApprovalModes`) | režim schvalování | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | obrazovka se souhlasem | |
+| Approve and build / Save and defer (a plan card's buttons) | Schválit a postavit / Uložit a odložit | |
 | approve, approval | schválit, schválení | |
 | Approves secret uses (switch) | Schvaluje použití tajných údajů | The computer's Settings → Devices should show the same words. |
 | Ask first (a Crew actions mode) | Nejdřív se zeptat | The mode's name; a task's "Asks first" stays "Nejdřív se zeptá". |

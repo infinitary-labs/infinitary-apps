@@ -34,6 +34,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Appearance | Apparence | |
 | approval mode (`allowedApprovalModes`) | mode d’approbation | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | écran d’approbation | |
+| Approve and build / Save and defer (a plan card's buttons) | Approuver et réaliser / Enregistrer et différer | |
 | Approves secret uses (switch) | Approuve l’utilisation des secrets | The computer's Settings → Devices should show the same words. |
 | Ask before merging | Demander avant de fusionner | |
 | Ask first | Demander d’abord | a Crew actions mode |

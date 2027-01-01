@@ -32,6 +32,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Always use | 常に使う | The setting that sends all crew work to one model; quoted as 「常に使う」 in sentences. |
 | any device (who the web address's switch lets in to the page) | どのデバイスからでも | Devices outside the person's own Tailscale network too; never Funnel. |
 | Appearance | 外観 | macOS Japanese. |
+| Approve and build / Save and defer (a plan card's buttons) | 承認して実装 / 保存して後回し | |
 | Approves secret uses (switch) | シークレットの使用を承認 | The computer's Settings → Devices should show the same words. |
 | Ask first | 先に確認 | a Crew actions mode |
 | Asks first | 先に確認 | Merge setting. |

@@ -794,9 +794,9 @@ function refuseActionFields(
 /**
  * Refuses a card with a button that does not say what follows its press. The
  * app words the line of an action whose effect or put-off it carries out
- * (`appFollowsOf`), so only an action that returns to its author owes one.
- * It asks here and not at the home, so a computer that runs work on an older
- * version still gets its cards up.
+ * (`appFollowsOf`), and every button of a card with parts (`planCards.ts`), so
+ * only an action that returns to its author owes one. It asks here, not at the
+ * home, so a computer running work on an older version still gets its cards up.
  */
 function refuseMissingFollows(actions: NonNullable<EmitCardParams["actions"]>): void {
   const silent = actions.filter(
@@ -937,7 +937,7 @@ async function emitCard(
   if (options.firstmate && params.body_file !== undefined) {
     throw new Error("Card refused: the first mate's cards use inline body, not body_file.");
   }
-  refuseMissingFollows(params.actions ?? []);
+  if (options.firstmate || !params.parts?.length) refuseMissingFollows(params.actions ?? []);
   const sourceBody =
     params.body_file !== undefined
       ? await readCardBodyFile(params.body_file, options.cardBodiesDir)

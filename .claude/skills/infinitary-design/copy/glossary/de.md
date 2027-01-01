@@ -35,6 +35,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Appearance | Erscheinungsbild | As macOS German names it. |
 | approval mode (`allowedApprovalModes`) | Genehmigungsmodus | One of the Crew actions modes an organization's policy allows. |
 | approval screen (a provider's, before its model is turned on) | Bestätigungsbildschirm | |
+| Approve and build / Save and defer (a plan card's buttons) | Genehmigen und umsetzen / Sichern und zurückstellen | |
 | Approves secret uses (switch) | Gibt Geheimnisse frei | The computer's Settings → Devices should show the same words. |
 | Ask first | Vorher fragen | a Crew actions mode |
 | Asks first | Fragt vorher | |

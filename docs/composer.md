@@ -127,6 +127,7 @@ The Edit menu's Redo item reaches the page only when the platform has something 
   The notices hang in their own container under the input's pinned bottom, keeping it in place while they fit below it.
   `usePromptFoot` (`promptFoot.ts`) writes their height as `--prompt-notices`, and the input's foot stays high enough for the whole notice even when a refused save needs more room.
   The first-launch gate's scrolling band ends above that foot and keeps a minimum band of room, so setup remains reachable while a notice is open.
+  The stage greeting's band ends there too, but lifts its top and the first mate by what it lacks instead of scrolling (`docs/first-launch.md`, "The stage greeting").
 - Motion: per-line growth is instant; the lift eases over `--stage-lift-duration` (`--dur-fast`, `0ms` under the shared reduced-motion rule in `design/tokens/effects.css`; alias in `design/styles.css`).
 
 ## The last turn

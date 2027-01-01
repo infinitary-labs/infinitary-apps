@@ -24,15 +24,20 @@ const onBox = (run: string, closed: PersonTerminal["closed"]): PersonTerminal =>
   closed,
 });
 
-test("the view reads what is open each time it comes back, waits on no hung link for it, and says whether a policy or the switch closed one", async () => {
+test("the view reads what is open each time it comes back, waits on no hung link for it, gives what comes the keyboard, and says whether a policy or the switch closed one", async () => {
   const bridge = fakeBridge(freshHome());
   bridge.answer("inf:terminal:places", { places: [] });
   bridge.answer("inf:terminal:resize", { ok: true });
   let listed: PersonTerminal[] = [];
   let hangs = false;
-  bridge.answer("inf:terminal:list", () =>
-    hangs ? new Promise<never>(() => {}) : { terminals: listed },
-  );
+  let slow = false;
+  bridge.answer("inf:terminal:read", () => new Promise<never>(() => {}));
+  bridge.answer("inf:terminal:list", async () => {
+    if (hangs) return new Promise<never>(() => {});
+    // Long enough for the view to draw the list it had.
+    if (slow) await new Promise((later) => setTimeout(later, 200));
+    return { terminals: listed };
+  });
   await openSize();
   await openWindow(bridge);
   const shownRun = () =>
@@ -71,6 +76,38 @@ test("the view reads what is open each time it comes back, waits on no hung link
   await expect.poll(shownRun).toBe("second");
   await away();
 
+  // The list the view comes back with is older than the one on its way: what that one brings has the keyboard.
+  useShellStore.setState({ privateDetailsShown: true });
+  const keyboardIn = (place: string) => () => document.activeElement?.closest(place) != null;
+  slow = true;
+  listed = [onBox("second", undefined)];
+  await openTerminals();
+  await expect.poll(keyboardIn('[data-terminal-shown="second"]')).toBe(true);
+
+  const closeSecond = async () => {
+    listed = [onBox("second", "switch")];
+    bridge.push("inf:terminals", {});
+    await expect.poll(words).toContain(m.terminalClosedSwitch({ computer: "Build box" }));
+    await away();
+  };
+  await closeSecond();
+  listed = [onBox("third", undefined)];
+  await openTerminals();
+  await expect.poll(keyboardIn('[data-terminal-shown="third"]')).toBe(true);
+
+  listed = [onBox("second", undefined)];
+  bridge.push("inf:terminals", {});
+  await expect.poll(shownRun).toBe("second");
+  await closeSecond();
+  listed = [];
+  await openTerminals();
+  await expect.poll(keyboardIn("[data-terminal-places]")).toBe(true);
+  await away();
+
+  slow = false;
+  listed = [onBox("second", "switch")];
+  await openTerminals();
+  await away();
   hangs = true;
   await openTerminals();
   await expect.poll(shownRun).toBe("second");

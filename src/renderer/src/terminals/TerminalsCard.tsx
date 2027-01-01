@@ -184,9 +184,10 @@ function ShownTerminal({ terminal, theme }: { terminal: PersonTerminal; theme: T
   const { closed } = terminal;
   // No shell is drawn to type in, or End's question stands over it.
   const takesNoKeys = covered || closed !== undefined || ending !== null;
+  const reading = usePersonTerminals((s) => s.reading);
   useEffect(() => {
-    if (asked && takesNoKeys) askDone();
-  }, [asked, takesNoKeys]);
+    if (asked && takesNoKeys && !reading) askDone();
+  }, [asked, takesNoKeys, reading]);
 
   const follow = (next: SessionState) => {
     setState(next);

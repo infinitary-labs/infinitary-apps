@@ -18,6 +18,8 @@ import { changesOff, changesOffWords, isView } from "../devices/viewWords";
 export type PersonTerminalsState = {
   /** Every open terminal, oldest first; null until the first answer. */
   terminals: PersonTerminal[] | null;
+  /** A newer list is on its way, so what the view shows may still change. */
+  reading: boolean;
   places: TerminalPlace[] | null;
   /** The terminal the view shows, and the one a later press brings back. */
   chosen: string | null;
@@ -41,6 +43,7 @@ export type PersonTerminalsState = {
 
 export const usePersonTerminals = create<PersonTerminalsState>(() => ({
   terminals: null,
+  reading: false,
   places: null,
   chosen: null,
   picking: false,
@@ -157,11 +160,16 @@ let newest: Promise<void> = Promise.resolve();
 /** Reads what is open anywhere again; a failed read leaves the tabs as they were. */
 export function readTerminals(): Promise<void> {
   const read = ++reads;
-  newest = window.infinitary.terminal.list().then(
+  set({ reading: true });
+  const done = () => {
+    if (read === reads) set({ reading: false });
+  };
+  newest = window.infinitary.terminal.list().then(({ terminals }) => {
     // One asked for since has the newer list.
-    ({ terminals }) => (read === reads ? settle(terminals) : newest),
-    () => undefined,
-  );
+    if (read !== reads) return newest;
+    settle(terminals);
+    done();
+  }, done);
   return newest;
 }
 

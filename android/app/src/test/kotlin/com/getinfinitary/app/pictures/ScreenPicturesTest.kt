@@ -9,11 +9,13 @@ import com.github.takahirom.roborazzi.locale
 import com.github.takahirom.roborazzi.size
 import com.github.takahirom.roborazzi.uiMode
 import android.content.res.Configuration
+import android.provider.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.ParameterizedRobolectricTestRunner.Parameters
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import javax.imageio.ImageIO
@@ -30,6 +32,7 @@ class ScreenPicturesTest(private val screen: PicturedScreen, private val variant
     @Test
     fun picture() {
         val file = File(PICTURES, "${screen.name}-${variant.label}.png")
+        if (screen.still) Settings.Global.putFloat(RuntimeEnvironment.getApplication().contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
         val options = RoborazziComposeOptions {
             size(widthDp = variant.widthDp, heightDp = variant.heightDp)
             uiMode(if (variant.dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO)

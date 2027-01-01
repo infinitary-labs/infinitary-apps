@@ -2,8 +2,11 @@ package com.getinfinitary.app.pictures
 
 import androidx.compose.runtime.Composable
 
-/** A screen the pictures take, by the name its files carry. */
-class PicturedScreen(val name: String, val content: @Composable () -> Unit) {
+/**
+ * A screen the pictures take, by the name its files carry. [still] draws it with the phone's animations off, for one
+ * that shows a spinner: the picture otherwise follows the turning frame by frame, near two minutes for each look.
+ */
+class PicturedScreen(val name: String, val still: Boolean = false, val content: @Composable () -> Unit) {
     override fun toString() = name
 }
 
@@ -46,7 +49,7 @@ val PICTURED_SCREENS: List<PicturedScreen> = listOf(
     PicturedScreen("shortcut-check-answer") { ShortcutCheckAnswerPicture() },
     PicturedScreen("tab-strip") { TabStripPicture() },
     PicturedScreen("subscription-choices") { SubscriptionChoicesPicture() },
-    PicturedScreen("subscription-code") { SubscriptionCodePicture() },
+    PicturedScreen("subscription-code", still = true) { SubscriptionCodePicture() },
     PicturedScreen("subscription-paste") { SubscriptionPastePicture() },
     PicturedScreen("integrations-blocked") { IntegrationsBlockedPicture() },
     PicturedScreen("integration-app-steps") { IntegrationAppStepsPicture() },

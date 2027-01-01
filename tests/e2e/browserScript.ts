@@ -4,7 +4,7 @@ import { REF_PATTERN } from "../../src/core/browser/outline";
 import { renderWake } from "../../src/core/orchestrator/wakes";
 import { backgroundJobReceipt } from "../../src/core/pi/bashWords";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
-import { providerMessages, sinceLastAsked } from "./providerRequest";
+import { type ProviderMessage, providerMessages, sinceLastAsked } from "./providerRequest";
 
 /**
  * A scripted crewmate's browser commands and how it reads their answers
@@ -76,6 +76,9 @@ function stillRunning(text: string): boolean {
   return /^running: /m.test(printed) || /^code: BUSY$/m.test(printed);
 }
 
+/** What a script reads of one message; `broughtEnd` marks words that came with a command's end. */
+type Reading = ProviderMessage & { broughtEnd?: true };
+
 /**
  * INF-634: the shell may legitimately become a job before the launcher
  * reaches the app, or after its bounded grace. Its receipt is not browser
@@ -83,27 +86,49 @@ function stillRunning(text: string): boolean {
  * stopped it, never by sending the action again. Exits that share a message
  * all end there and read as one answer. Keep message positions so handoff
  * scripts can still slice at their wake.
+ *
+ * A lane's rows due together ride one message (`laneTurnText`), so an exit
+ * can follow a steer, a notice or the host's question about the command. Such
+ * a message is both: the answer, which stands in the receipt's place, and the
+ * words before it, which stay the message. The command ran before those words
+ * were read, so its answer is never counted among the answers to them, as a
+ * client puts a message's tool results ahead of its text. Words after an exit
+ * stay in its answer: its output may hold blank lines, so nothing tells them
+ * apart.
  */
 export function browserShellMessages(messages: ReturnType<typeof providerMessages>) {
-  const pending = new Set<string>();
-  const readings = messages.map((message) => {
+  /** Where the receipt of each job still running stands. */
+  const pending = new Map<string, number>();
+  const readings: Reading[] = [];
+  for (const [at, message] of messages.entries()) {
     const job =
       message.role === "tool" ? /^Still running as background job (\S+);/.exec(message.text) : null;
     if (job) {
-      pending.add(job[1] as string);
-      return { role: "assistant" as const, text: "" };
+      pending.set(job[1] as string, at);
+      readings.push({ role: "assistant", text: "" });
+      continue;
     }
-    if (message.role !== "user") return message;
-    const ends = servedWakes(message.text).filter((wake) => pending.has(endedJob(wake) ?? ""));
-    if (ends.length === 0) return message;
-    for (const id of pending) if (ends.some((wake) => jobEnd(wake, id))) pending.delete(id);
-    const told = ends.join("\n\n");
+    const said = message.role === "user" ? servedWakes(message.text).join("\n\n") : "";
+    const ends = [...pending].flatMap(([id, receipt]) => {
+      const end = jobEnd(said, id);
+      return end ? [{ id, receipt, from: end.from }] : [];
+    });
+    if (ends.length === 0) {
+      readings.push(message);
+      continue;
+    }
+    for (const { id } of ends) pending.delete(id);
+    const from = Math.min(...ends.map((end) => end.from));
+    const told = said.slice(from);
     const output = told.indexOf(OUTPUT_LEAD);
-    return {
-      role: "tool" as const,
+    const answer: Reading = {
+      role: "tool",
       text: output < 0 ? told : told.slice(output + OUTPUT_LEAD.length),
     };
-  });
+    const words = said.slice(0, from).trim();
+    if (words) readings[Math.max(...ends.map((end) => end.receipt))] = answer;
+    readings.push(words ? { role: "user", text: words, broughtEnd: true } : answer);
+  }
   return { readings, pending: pending.size > 0 };
 }
 
@@ -214,8 +239,9 @@ export function shellJobsRunning(body: string): boolean {
  * The newest thing asked of a crewmate, and the answers of the commands its
  * script writes itself since, oldest first. A command that became a background
  * job is answered by what it printed, `undefined` until its exit wake comes.
- * That wake is a message of its own and asks nothing, unless one of `asks`
- * rides it: a lane's rows due together share one message (`laneTurnText`).
+ * A message that brings a job's end asks nothing, whatever words the end
+ * follows in it, unless they are one of `asks`: a lane's rows due together
+ * share one message (`laneTurnText`).
  */
 export function shellAnswers(
   body: string,
@@ -223,7 +249,9 @@ export function shellAnswers(
 ): { asked: string; answers: (string | undefined)[] } {
   const { user, results } = sinceLastAsked(
     body,
-    (words) => servedWakes(words).some((wake) => endedJob(wake)) && !asks(words),
+    (words) =>
+      servedWakes(words).some((wake) => wake.split("\n\n").some((told) => endedJob(told))) &&
+      !asks(words),
   );
   const wakes = providerMessages(body).flatMap(({ role, text }) =>
     role === "user" ? servedWakes(text) : [],
@@ -334,7 +362,10 @@ export function lookingAgain(
 ): ScriptedCall[] | undefined {
   const { readings, pending } = browserShellMessages(providerMessages(body));
   if (pending) return undefined;
-  const last = readings.at(-1);
+  // Words that came with a command's end stand after its answer.
+  const last = readings.at(-1)?.broughtEnd
+    ? readings.findLast(({ role }) => role === "tool")
+    : readings.at(-1);
   if (last?.role === "tool" && isBrowserAnswer(last.text) && stillRunning(last.text)) {
     return [browser()];
   }

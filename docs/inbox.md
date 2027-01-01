@@ -559,7 +559,10 @@ A crewmate reports through a shell command, and a command that outlasts its shel
 - **No other backend does**, here or on another computer, so that turn is the report alone: it ends once the report is recorded, and the report counts.
   A refused report ends it too and leaves the task's outcome as it was.
   The job's exit, and anything else on the lane, then goes as the next turn.
-  On a computer that runs work, the home's stand-in follows only a turn left open (`PlacedSession.followLateReport`); one ended at once stops following, and the immediate end spends the report's words (`PlacedLedger.spendReports`) so a home restart gives them to no later turn (`docs/helper/late-report-turns.md`).
+  On a computer that runs work,
+  the home's stand-in follows only a turn left open (`PlacedSession.followLateReport`);
+  one ended at once stops following,
+  and the immediate end spends the report's words (`PlacedLedger.spendReports`) so a home restart gives them to no later turn (`docs/helper/late-report-turns.md`).
 
 ## Routine reports ride along
 

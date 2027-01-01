@@ -1338,7 +1338,9 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   The twenty-minute pass asks first and alerts after: its "may be stuck" note and the first mate's quiet wake wait for the computer's answer, and go unless that answer ended the turn here; an answer that the turn still works, one that ends nothing yet because the home is still behind its events, and no answer at all each raise them.
   When the home has exactly that many events and the answer is not working, it ends what its session still follows as begun there: a carried-on turn ends as `continuation_ended` with `unheard`, and a prompt turn it saw start ends as `interrupted` with its rows going again.
   An answer behind the events the home already has is dropped, and one ahead of them waits for them; a prompt not yet seen starting there is never ended this way, unless that answer found the place an earlier conversation's ("A place of one conversation") and was asked after the prompt's answer came, since its turn's events were let go and never arrive.
-  A report replayed after the home restarts also restores a followed boundary in `PlacedSession` when the turn it opens is still left open, even when the saved model-message checkpoint passed its prompt's start and the computer has already quit; a turn the record ended at once stays ended (`replayReport`).
+  A report replayed after the home restarts also restores a followed boundary in `PlacedSession` when the turn it opens is still left open,
+  even when the saved model-message checkpoint passed its prompt's start and the computer has already quit;
+  a turn the record ended at once stays ended (`replayReport`).
   The `joined-crew-prompt` contract change lets a numbered Claude prompt join a client continuation and includes the order, unread disposition and any typed failure in its numbered end, independently of the model-message checkpoint and ordinary steers.
   An interruption keeps the known order and typed failure on disk even before welcome.
   Older homes ignore the added fields, and a queued event keeps them when the home updates before accepting it.

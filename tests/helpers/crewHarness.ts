@@ -595,6 +595,9 @@ export type SetupExtras = {
   savedCards?: Card[];
   /** The computers that run work for this one, as the crew reads them. */
   machines?: CrewMachines;
+  /** What the home holds of each computer's heavy-run line, and its asking that line again; absent, unknown. */
+  lineWait?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["lineWait"];
+  askLine?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["askLine"];
   prepareReturnedFiles?: CrewSupervisorOptions["prepareReturnedFiles"];
   /** The crew's approval where a task runs (docs/managed-policy.md, "Approval modes"). */
   crewApproval?: CrewSupervisorOptions["crewApproval"];
@@ -925,6 +928,8 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.accountlessServes ? { accountlessServes: extras.accountlessServes } : {}),
     ...(extras.accountlessModels ? { accountlessModels: extras.accountlessModels } : {}),
     ...(extras.machines ? { machines: extras.machines } : {}),
+    ...(extras.lineWait ? { lineWait: extras.lineWait } : {}),
+    ...(extras.askLine ? { askLine: extras.askLine } : {}),
     ...(extras.prepareReturnedFiles ? { prepareReturnedFiles: extras.prepareReturnedFiles } : {}),
     ...(extras.personal
       ? {

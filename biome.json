@@ -441,6 +441,7 @@
         "!src/core/batches/nameFiles.git.test.ts",
         "!src/core/batches/batches.resume.git.test.ts",
         "!src/core/batches/passPriority.git.test.ts",
+        "!src/core/batches/fetchInto.bounded.test.ts",
         "!src/core/workspace/batchBranchCheck.test.ts",
         "!src/core/batches/practice.test.ts",
         "!src/core/batches/practice.waits.test.ts",

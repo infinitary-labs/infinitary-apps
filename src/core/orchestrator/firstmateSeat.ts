@@ -1683,10 +1683,11 @@ export class FirstmateSeat {
       );
       return;
     }
-    this.raiseTurnFailureCard(formatFlagshipError(this.session?.modelRef(), message), {
+    const said = formatFlagshipError(this.session?.modelRef(), message);
+    this.raiseTurnFailureCard(
+      stops ? `${said}\n\nFirstmate will not try again until you press Retry.` : said,
       serverReason,
-      stops,
-    });
+    );
   }
 
   /**
@@ -1780,17 +1781,11 @@ export class FirstmateSeat {
     this.options.supervisor.cards.hostCards.withdrawHostCard(FIRSTMATE_PICTURES_CARD_ID, reason);
   }
 
-  raiseTurnFailureCard(
-    message: string,
-    { serverReason, stops = false }: { serverReason?: string | undefined; stops?: boolean } = {},
-  ): void {
+  raiseTurnFailureCard(message: string, serverReason?: string): void {
     // The agent-down set (ruling D6): a host card under a stable id, so
     // repeated failures (a provider outage across several turns) revise
     // one card in place instead of stacking copies.
-    const body = stops
-      ? `${message}\n\nFirstmate will not try again until you press Retry.`
-      : message;
-    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body, serverReason);
+    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(message, serverReason);
   }
 
   /** A custom connection is removed without changing the saved seat choice. */

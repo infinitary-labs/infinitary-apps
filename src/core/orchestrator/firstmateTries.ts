@@ -5,6 +5,7 @@ import type { CutFacts } from "../session/session";
 import { FIRSTMATE_RECIPIENT, type InboxRow } from "../storage/inboxStore";
 import { AWAKE_BEFORE_TRY_MS, inboxBackoffMs } from "../storage/laneHolds";
 import type { FirstmateAgentOptions } from "./firstmateAgentOptions";
+import type { FirstmateSeat } from "./firstmateSeat";
 import type { TurnEnd } from "./firstmateTurn";
 
 /** Answers in a row the model began and did not finish after which the lane is stuck. */
@@ -15,14 +16,8 @@ export type FirstmateTriesHost = {
   now(): number;
   /** A turn runs, or none ever will again. */
   busy(): boolean;
-  /** The seat's account is paused: its card and its way back decide, never this wait. */
-  paused(): boolean;
-  /** The captain chose another model or account while the turn ran. */
-  choiceWaits(): boolean;
-  /** The account and model that answer, by name. */
-  seatName(): string;
-  /** Whether the model's address can be reached now; undefined when that cannot be asked. */
-  reaches(): Promise<boolean | undefined>;
+  /** A paused seat's card and its way back decide, never this wait. */
+  seat: Pick<FirstmateSeat, "paused" | "choiceWaits" | "name" | "reaches">;
   drain(): void;
 };
 
@@ -73,12 +68,12 @@ export class FirstmateTries {
 
   private unfinished(): number {
     const { of, unfinished } = this.options.settings.getFirstmateTries();
-    return of === this.host.seatName() ? unfinished : 0;
+    return of === this.host.seat.name() ? unfinished : 0;
   }
 
   /** Whether one more unfinished answer stops the lane, for the card its failure raises. */
   stopsNext(): boolean {
-    return this.unfinished() + 1 >= UNFINISHED_TO_STOP && !this.host.choiceWaits();
+    return this.unfinished() + 1 >= UNFINISHED_TO_STOP && !this.host.seat.choiceWaits();
   }
 
   /** Read before a failed turn's rows go back: the wait of the rows it did not take. */
@@ -86,8 +81,13 @@ export class FirstmateTries {
     return this.holds.waitsUntil(FIRSTMATE_RECIPIENT);
   }
 
-  /** The failed turn's rows are back on the lane, which waits for its next try as one. */
-  wait(standing: number | undefined, notBefore: number | undefined): void {
+  /**
+   * The failed turn's rows are back on the lane, and so are its words, just
+   * parked as `words`: the lane waits for its next try as one.
+   */
+  wait(words: number[], standing: number | undefined, notBefore: number | undefined): void {
+    this.options.inbox.markDelivered(words);
+    this.holds.releaseAfterProviderFailure(words, notBefore !== undefined ? { notBefore } : {});
     this.holds.waitTogether(FIRSTMATE_RECIPIENT, {
       ...(standing !== undefined ? { standing } : {}),
       ...(notBefore !== undefined ? { notBefore } : {}),
@@ -104,7 +104,7 @@ export class FirstmateTries {
     const keep = (count: number) =>
       this.options.settings.setFirstmateTries({
         unfinished: count,
-        of: this.host.seatName(),
+        of: this.host.seat.name(),
         triedAt: this.host.now(),
       });
     if (!unfinished) {
@@ -112,7 +112,7 @@ export class FirstmateTries {
       return;
     }
     // The next turn asks the model or account just chosen, which left nothing unfinished.
-    if (this.host.choiceWaits()) {
+    if (this.host.seat.choiceWaits()) {
       this.holds.endOutage(FIRSTMATE_RECIPIENT);
       keep(0);
       return;
@@ -154,7 +154,7 @@ export class FirstmateTries {
   private waiting(): boolean {
     this.noteSleep();
     const until = this.holds.waitsUntil(FIRSTMATE_RECIPIENT);
-    return until !== undefined && until > this.host.now() && !this.host.paused();
+    return until !== undefined && until > this.host.now() && this.host.seat.paused === undefined;
   }
 
   private noteSleep(): void {
@@ -175,7 +175,7 @@ export class FirstmateTries {
     }
     if (this.checking) return;
     this.checking = true;
-    void this.host
+    void this.host.seat
       .reaches()
       .catch(() => undefined)
       .then((reached) => {

@@ -357,10 +357,7 @@ export class FirstmateAgent {
     this.tries = new FirstmateTries(options, {
       now: () => this.now(),
       busy: () => this.disposed || this.engaged(),
-      paused: () => this.seat.paused !== undefined,
-      choiceWaits: () => this.seat.choiceWaits(),
-      seatName: () => this.seat.name(),
-      reaches: () => this.seat.reaches(),
+      seat: this.seat,
       drain: () => void this.drainInbox(),
     });
     this.decisions = new DecisionCapture(options.tasks);
@@ -1552,28 +1549,9 @@ export class FirstmateAgent {
     const live = this.turn.liveCaptain;
     this.turn.liveCaptain = undefined;
     if (failed) {
-      // Retry drains the original words, never re-sends them. A thrown
-      // turn's unread tail still uses redeliverUndeliveredSteers below.
-      const words = [
-        ...(live ? [live] : []),
-        ...this.steers.accepted.filter(
-          (entry) =>
-            end.kind !== "broke" || pausing || (entry.askId && this.turn.read.has(entry.askId)),
-        ),
-      ];
-      this.steers.accepted =
-        end.kind === "broke" && !pausing
-          ? this.steers.accepted.filter((entry) => !entry.askId || !this.turn.read.has(entry.askId))
-          : [];
-      const ids = words.map((entry) => this.steers.park(entry));
-      if (!pausing) {
-        this.options.inbox.markDelivered(ids);
-        this.options.inbox.holds.releaseAfterProviderFailure(
-          ids,
-          cutOff?.resetsAt !== undefined ? { notBefore: cutOff.resetsAt } : {},
-        );
-        this.tries.wait(standing, cutOff?.resetsAt);
-      }
+      const readOnly = end.kind === "broke" && !pausing;
+      const ids = this.steers.parkFailed(live, readOnly ? this.turn.read : undefined);
+      if (!pausing) this.tries.wait(ids, standing, cutOff?.resetsAt);
     } else {
       this.options.supervisor.cards.hostCards.withdrawHostCard(
         FIRSTMATE_FAILURE_CARD_ID,

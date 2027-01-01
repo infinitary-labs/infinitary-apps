@@ -82,6 +82,19 @@ export class FirstmateSteers {
   }
 
   /**
+   * A failed turn's words go back to the lane as they were sent, so Retry
+   * drains the originals and never sends them anew: the message it ran on and
+   * the steers it accepted, or, when it threw, those it `read`, whose unread
+   * tail `redeliverUndeliveredSteers` hands back. Answers the rows' ids.
+   */
+  parkFailed(live: AcceptedSteer | undefined, read?: ReadonlySet<string>): number[] {
+    const goesBack = ({ askId }: AcceptedSteer) => !read || Boolean(askId && read.has(askId));
+    const words = [...(live ? [live] : []), ...this.accepted.filter(goesBack)];
+    this.accepted = this.accepted.filter((entry) => !goesBack(entry));
+    return words.map((entry) => this.park(entry));
+  }
+
+  /**
    * Record-first steering (the durable-inbox contract): the row is written
    * before the steer, acknowledged when the session accepts it, and left
    * pending - to be drained as an ordinary turn - when the steer fails.

@@ -2208,6 +2208,7 @@
   "settingsPhoneConnectionRulesNote": "Это меняется в Настройки → Интеграции, в Infinitary на компьютере.",
   "settingsPhoneConnectionSlackManifest": "Манифест, если страница Slack откроется пустой",
   "settingsPhoneConnectionStays": "Входы хранятся на компьютере {computer}. Добавить или удалить интеграцию можно там.",
+  "settingsPhoneConnectionStoreChecking": "Проверяется, может ли компьютер {computer} сохранить вход…",
   "settingsPhoneConnectionStoreClosed": "Секреты не открываются на компьютере {computer}, поэтому он не может сохранить вход. Чтобы узнать причину, откройте Настройки → Секреты в Infinitary на компьютере.",
   "settingsPhoneConnectionStoreLocked": "Секреты заблокированы на компьютере {computer}, поэтому он не может сохранить вход. Разблокируйте их в Настройки → Секреты, в Infinitary на компьютере.",
   "settingsPhoneConnectionStoreNoKeyring": "В хранилище секретов на компьютере {computer} ещё нет связки ключей, поэтому он не может сохранить вход. Выберите «Настроить связку ключей» в Настройки → Секреты, в Infinitary на компьютере.",

@@ -3,7 +3,6 @@ package com.getinfinitary.kit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -83,6 +82,8 @@ data class PhoneConnectionsPage(
     val blocked: String? = null,
     /** The same in a few words, for Google's row, which draws itself. */
     val notYet: String? = null,
+    /** Both only say that the computer has not answered yet whether it can keep one. */
+    val checking: Boolean = false,
     val addTitle: String,
     val adds: List<Add>,
     /** Why this phone changes nothing here. */
@@ -105,8 +106,8 @@ interface ConnectionsHome {
     val canChange: Boolean
     /** The computer takes the other integrations' sign-ins from a phone (`integrations-from-a-phone`). */
     val connectsFromPhones: Boolean
-    /** The connection is kept while the browser covers the app. */
-    var holdsWhileAway: Boolean
+    /** The connection is kept while the browser covers the app, until each owner that held it lets go. */
+    fun holdWhileAway(owner: Any, holds: Boolean)
     /** Answers whether the page was this one's, so Google's row leaves it alone. */
     var onPage: ((PhoneSignInPage) -> Boolean)?
     var onEnded: ((String) -> Unit)?
@@ -120,7 +121,7 @@ val PhoneSession.connectionsHome: ConnectionsHome
         override val inReach get() = this@connectionsHome.inReach
         override val canChange get() = this@connectionsHome.canChange
         override val connectsFromPhones get() = signIns.connectsFromPhones
-        override var holdsWhileAway by this@connectionsHome::holdsWhileAway
+        override fun holdWhileAway(owner: Any, holds: Boolean) = this@connectionsHome.holdWhileAway(owner, holds)
         override var onPage by signIns::onConnectionPage
         override var onEnded by signIns::onConnectionEnded
         override var onView by signIns::onIntegrations
@@ -210,14 +211,22 @@ class PhoneConnections(
 
     // What the computer says
 
-    /** Reads the connections and whether a sign-in can be kept there. One out of reach keeps the last reading. */
-    suspend fun read() {
-        coroutineScope {
-            val view = async { ask(PhoneRequest.`integrations`) }
-            val store = async { if (home.connectsFromPhones) ask(PhoneRequest.`signInStore`) else null }
-            store.await()?.let { this@PhoneConnections.store = it["store"] ?: JsonNull }
-            view.await()?.let { this@PhoneConnections.view = it }
-        }
+    /**
+     * Reads the connections and whether a sign-in can be kept there, each drawn as it answers, since a server's store
+     * can take half a minute. One out of reach keeps the last reading.
+     */
+    suspend fun read() = coroutineScope {
+        launch { readStore() }
+        ask(PhoneRequest.`integrations`)?.let { view = it }
+        look()
+    }
+
+    private suspend fun readStore() {
+        if (!home.connectsFromPhones) return
+        val said = ask(PhoneRequest.`signInStore`, waits = false)
+        if (said != null) store = said["store"] ?: JsonNull
+        // A computer that could not say is not still being asked.
+        else if (store is JsonNull && home.inReach) store = JsonPrimitive("unavailable")
         look()
     }
 
@@ -278,8 +287,8 @@ class PhoneConnections(
         if (waiting == waits) return
         waits = waiting
         waitLimit?.cancel(); waitLimit = null
-        home.holdsWhileAway = waiting
-        if (waiting) waitLimit = scope.launch { delay(PhoneGoogleWords.signInWaitMs); home.holdsWhileAway = false }
+        home.holdWhileAway(this, waiting)
+        if (waiting) waitLimit = scope.launch { delay(PhoneGoogleWords.signInWaitMs); home.holdWhileAway(this@PhoneConnections, false) }
     }
 
     private suspend fun <T> page(name: String, vararg input: Pair<String, JsonElement>, read: (String) -> T): T? {
@@ -329,8 +338,8 @@ class PhoneConnections(
         happen("sent", *back.toTypedArray())
     }
 
-    private suspend fun ask(request: PhoneRequest): JsonElement? = try {
-        home.ask(request, emptyList(), true)
+    private suspend fun ask(request: PhoneRequest, waits: Boolean = true): JsonElement? = try {
+        home.ask(request, emptyList(), waits)
     } catch (_: Exception) {
         currentCoroutineContext().ensureActive()
         null

@@ -78,6 +78,8 @@ public struct PhoneConnectionsPage: Decodable, Sendable, Equatable {
     public let blocked: String?
     /// The same in a few words, for Google's row, which draws itself.
     public let notYet: String?
+    /// Both only say that the computer has not answered yet whether it can keep one.
+    public let checking: Bool?
     public let addTitle: String
     public let adds: [Add]
     /// Why this phone changes nothing here.
@@ -124,9 +126,9 @@ public struct PhoneConnectionsPage: Decodable, Sendable, Equatable {
         let effects: [Effect]
     }
 
-    public init(session: ReadOnlySession, script: String?, gate: @escaping PhoneSubscriptions.Gate) {
+    public init(session: ReadOnlySession, words: PhoneSettingsWords?, gate: @escaping PhoneSubscriptions.Gate) {
         self.session = session
-        words = script.flatMap { PhoneSettingsWords(script: $0) }
+        self.words = words
         self.gate = gate
         session.onConnectionPage = { [weak self] page in self?.heard(page) ?? false }
         session.onConnectionEnded = { [weak self] id in self?.happen("ended", ["id": .string(id)]) }
@@ -165,14 +167,22 @@ public struct PhoneConnectionsPage: Decodable, Sendable, Equatable {
 
     // MARK: What the computer says
 
-    /// Reads the connections and whether a sign-in can be kept there. One out of reach keeps the last reading.
+    /// Reads the connections and whether a sign-in can be kept there, each drawn as it answers, since a server's store
+    /// can take half a minute. One out of reach keeps the last reading.
     public func read() async {
-        async let view = ask(.integrations)
-        async let store = session.homeConnectsFromPhones ? ask(.signInStore) : nil
-        let read = (await view, await store)
+        async let store: Void = readStore()
+        if let view = await ask(.integrations), !Task.isCancelled { self.view = view }
+        look()
+        await store
+    }
+
+    private func readStore() async {
+        guard session.homeConnectsFromPhones else { return }
+        let said = await ask(.signInStore, waits: false)
         guard !Task.isCancelled else { return }
-        if let store = read.1 { self.store = store["store"] }
-        if let view = read.0 { self.view = view }
+        if let said { store = said["store"] }
+        // A computer that could not say is not still being asked.
+        else if store == .null, session.contact == "in-reach" { store = .string("unavailable") }
         look()
     }
 
@@ -259,8 +269,8 @@ public struct PhoneConnectionsPage: Decodable, Sendable, Equatable {
         }
     }
 
-    private func ask(_ request: PhoneRequest) async -> PhoneJSON? {
-        try? await session.request(request, as: PhoneJSON.self)
+    private func ask(_ request: PhoneRequest, waits: Bool = true) async -> PhoneJSON? {
+        try? await session.request(request, as: PhoneJSON.self, waits: waits)
     }
 
     // MARK: The browser's return

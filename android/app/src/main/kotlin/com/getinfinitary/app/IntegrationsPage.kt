@@ -80,7 +80,7 @@ internal fun ConnectionsList(page: PhoneConnectionsPage, onOpen: (String) -> Uni
                 }
             }
         }
-        page.blocked?.let { NoteLine(it, palette.warning, tag = "connections-blocked") }
+        page.blocked?.let { NoteLine(it, if (page.checking) palette.secondary else palette.warning, tag = "connections-blocked") }
         page.unable?.let { NoteLine(it, tag = "connections-unable") }
         if (page.adds.isNotEmpty()) {
             SectionLabel(page.addTitle)

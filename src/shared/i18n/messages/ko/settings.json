@@ -2088,6 +2088,7 @@
   "settingsPhoneConnectionRulesNote": "컴퓨터의 Infinitary에서 설정 → 연동으로 가서 바꾸세요.",
   "settingsPhoneConnectionSlackManifest": "매니페스트(Slack 페이지가 비어 있을 때)",
   "settingsPhoneConnectionStays": "로그인은 {computer}에 보관돼요. 연동 추가와 제거는 그곳에서 하세요.",
+  "settingsPhoneConnectionStoreChecking": "{computer}에서 로그인을 보관할 수 있는지 확인하는 중…",
   "settingsPhoneConnectionStoreClosed": "{computer}에서 비밀 정보를 열 수 없어 로그인을 보관할 수 없어요. 이유를 보려면 컴퓨터의 Infinitary에서 설정 → 비밀 정보를 여세요.",
   "settingsPhoneConnectionStoreLocked": "{computer}에서 비밀 정보가 잠겨 있어 로그인을 보관할 수 없어요. 컴퓨터의 Infinitary에서 설정 → 비밀 정보로 가서 잠금을 해제하세요.",
   "settingsPhoneConnectionStoreNoKeyring": "{computer}의 비밀 저장소에 아직 키링이 없어 로그인을 보관할 수 없어요. 컴퓨터의 Infinitary에서 설정 → 비밀 정보로 가서 키링 설정을 선택하세요.",

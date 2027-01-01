@@ -2208,6 +2208,7 @@
   "settingsPhoneConnectionRulesNote": "Změníte to v Nastavení → Integrace, v Infinitary na počítači.",
   "settingsPhoneConnectionSlackManifest": "Manifest, pokud se stránka Slacku otevře prázdná",
   "settingsPhoneConnectionStays": "Přihlášení zůstávají na počítači {computer}. Integraci tam můžete přidat nebo odebrat.",
+  "settingsPhoneConnectionStoreChecking": "Zjišťuje se, jestli počítač {computer} může uchovat přihlášení…",
   "settingsPhoneConnectionStoreClosed": "Tajné údaje na počítači {computer} nejdou otevřít, takže nemůže uchovat přihlášení. Důvod zjistíte v Nastavení → Tajné údaje, v Infinitary na počítači.",
   "settingsPhoneConnectionStoreLocked": "Tajné údaje na počítači {computer} jsou zamčené, takže nemůže uchovat přihlášení. Odemkněte je v Nastavení → Tajné údaje, v Infinitary na počítači.",
   "settingsPhoneConnectionStoreNoKeyring": "Úložiště tajných údajů na počítači {computer} zatím nemá klíčenku, takže nemůže uchovat přihlášení. V Nastavení → Tajné údaje, v Infinitary na počítači, zvolte „Nastavit klíčenku“.",

@@ -13,6 +13,7 @@ import Testing
         private let home = PhoneSampleHome(), socket: PhoneSampleSocket
         private let lock = NSLock()
         private var said: [(channel: String, args: PhoneJSON)] = []
+        private var stores: [Any] = []
         init() { socket = home.connect() }
 
         func asked(_ request: PhoneRequest) -> [PhoneJSON] {
@@ -21,16 +22,27 @@ import Testing
         func send(_ message: URLSessionWebSocketTask.Message) async throws {
             guard case .string(let text) = message,
                   let frame = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else { return }
-            let own: [String: Any] = [PhoneRequest.integrationDiscord.rawValue: ["view": ["integrations": []]],
+            let own: [String: Any] = [PhoneRequest.integrations.rawValue: ["integrations": []],
+                                      PhoneRequest.integrationDiscord.rawValue: ["view": ["integrations": []]],
                                       PhoneRequest.signInReturn.rawValue: ["status": 400, "page": ""]]
             if frame["t"] as? String == "hello" {
                 say(["t": "welcome", "epoch": "sign-ins", "seq": 0, "catchUp": "reload", "access": "full",
                      "protocolVersion": PhoneContract.version, "changes": [PhoneContract.phoneIntegrations]])
+            } else if frame["channel"] as? String == PhoneRequest.signInStore.rawValue {
+                lock.withLock { stores.append(frame["id"] ?? 0) }
             } else if let channel = frame["channel"] as? String, let value = own[channel] {
                 let args = try PhoneJSON.read(frame["args"] ?? [])
                 lock.withLock { said.append((channel, args)) }
                 say(["t": "result", "id": frame["id"] ?? 0, "ok": true, "value": value])
             } else { try await socket.send(message) }
+        }
+        /// What the computer can keep, answered only now; nil is a computer that could not say.
+        func answerStore(_ store: String?) {
+            let asks = lock.withLock { defer { stores = [] }; return stores }
+            for id in asks {
+                if let store { say(["t": "result", "id": id, "ok": true, "value": ["store": store]]) }
+                else { say(["t": "result", "id": id, "ok": false, "error": ["code": "ERROR", "message": "No answer"]]) }
+            }
         }
         func say(_ frame: [String: Any]) {
             socket.deliver(String(decoding: (try? JSONSerialization.data(withJSONObject: frame)) ?? Data(), as: UTF8.self))
@@ -60,7 +72,10 @@ import Testing
             var PhoneSettingsWords = {
               language: function () {},
               page: function (name, input) {
-                if (name !== "connection") return JSON.stringify({ title: "Connections", rows: [], addTitle: "Add", adds: [] });
+                if (name !== "connection") {
+                  var facts = JSON.parse(input).facts;
+                  return JSON.stringify({ title: JSON.stringify([!!facts.view, facts.store]), rows: [], addTitle: "Add", adds: [] });
+                }
                 var event = JSON.parse(input).event;
                 if (event.type === "look") { event = { type: "look" }; } else { heard.push(event); }
                 if (event.type === "typed" && !first) first = event.fresh;
@@ -72,7 +87,7 @@ import Testing
             };
             """
             session.onSignInPage = { [weak self] page in self?.googles.append(page.id) }
-            connections = PhoneConnections(session: session, script: script, gate: { [weak self] reason in
+            connections = PhoneConnections(session: session, words: PhoneSettingsWords(script: script), gate: { [weak self] reason in
                 guard let self else { return .no }
                 reasons.append(reason)
                 return answers[reasons.count - 1]
@@ -158,5 +173,22 @@ import Testing
         try await t.until("The page never reached the script") { !t.events("page").isEmpty }
         #expect(t.events("page").first?["id"].text == "linear")
         #expect(t.googles == ["google"])
+    }
+
+    /// A server's secret store can take half a minute to answer, which holds up nothing else the page shows.
+    @Test func theConnectionsAreDrawnWhileTheStoreIsStillRead() async throws {
+        let t = try await Harness([:])
+        defer { t.session.stop() }
+        Task { await t.connections.read() }
+        try await t.until("The connections waited for the store") { t.connections.listed?.title == "[true,null]" }
+        try await t.until("A computer that could not say is still being asked") {
+            t.computer.answerStore(nil)
+            return t.connections.listed?.title == #"[true,"unavailable"]"#
+        }
+        Task { await t.connections.read() }
+        try await t.until("The late answer was never taken") {
+            t.computer.answerStore("ready")
+            return t.connections.listed?.title == #"[true,"ready"]"#
+        }
     }
 }

@@ -52,6 +52,7 @@ val PICTURED_SCREENS: List<PicturedScreen> = listOf(
     PicturedScreen("subscription-code", still = true) { SubscriptionCodePicture() },
     PicturedScreen("subscription-paste") { SubscriptionPastePicture() },
     PicturedScreen("integrations-blocked") { IntegrationsBlockedPicture() },
+    PicturedScreen("integrations-checking") { IntegrationsCheckingPicture() },
     PicturedScreen("integration-app-steps") { IntegrationAppStepsPicture() },
     PicturedScreen("integration-rules") { IntegrationRulesPicture() },
 )

@@ -2128,6 +2128,7 @@
   "settingsPhoneConnectionRulesNote": "Change these in Settings → Integrations, in Infinitary on a computer.",
   "settingsPhoneConnectionSlackManifest": "Manifest, if Slack's page arrives empty",
   "settingsPhoneConnectionStays": "Sign-ins stay on {computer}. Add or remove an integration there.",
+  "settingsPhoneConnectionStoreChecking": "Checking whether {computer} can keep a sign-in…",
   "settingsPhoneConnectionStoreClosed": "Secrets cannot open on {computer}, so it cannot keep a sign-in. To see why, open Settings → Secrets in Infinitary on a computer.",
   "settingsPhoneConnectionStoreLocked": "Secrets is locked on {computer}, so it cannot keep a sign-in. Unlock it in Settings → Secrets, in Infinitary on a computer.",
   "settingsPhoneConnectionStoreNoKeyring": "The secret store on {computer} has no keyring yet, so it cannot keep a sign-in. Choose Set up keyring in Settings → Secrets, in Infinitary on a computer.",

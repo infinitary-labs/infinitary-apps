@@ -262,6 +262,8 @@ export type PhoneConnectionsPage = {
   blocked?: string;
   /** The same in a few words, for each row that waits for it, Google's included, which the phones draw themselves. */
   notYet?: string;
+  /** Both only say that the home has not answered yet whether it can keep one. */
+  checking?: boolean;
   addTitle: string;
   adds: { what: string; label: string; note?: string; off?: boolean }[];
   /** Why this phone changes nothing here. */
@@ -284,19 +286,21 @@ export function connectionsPage({ facts }: { facts: PhoneConnectionFacts }): Pho
   const page = { title: m.settingsIntegrationsConnectionsTitle(), rows };
   const addTitle = m.settingsPhoneConnectionAdd();
   if (!canStart(facts)) return { ...page, addTitle, adds: [], unable: unable(facts) };
-  // Nothing is offered until the home said whether it can keep a sign-in.
-  if (facts.store === null || !facts.view) return { ...page, addTitle, adds: [] };
+  const unread = facts.store === null;
   const blocked = blockedBy(facts);
   const notYet = blocked && m.settingsPhoneConnectionNotYet({ computer: facts.home });
+  // Every way to start a sign-in waits until the home said whether it can keep one.
+  const adds = ADDS.map(({ what, name, signsIn }) => ({
+    what,
+    label: name || m.settingsIntegrationsMcpAdd(),
+    ...(unread ? { off: true } : notYet && signsIn ? { off: true, note: notYet } : {}),
+  }));
   return {
     ...page,
-    ...(blocked ? { blocked, notYet } : {}),
+    ...(blocked ? { blocked, notYet: unread ? blocked : notYet } : {}),
+    ...(blocked && unread ? { checking: true } : {}),
     addTitle,
-    adds: ADDS.map(({ what, name, signsIn }) => ({
-      what,
-      label: name || m.settingsIntegrationsMcpAdd(),
-      ...(notYet && signsIn ? { off: true, note: notYet } : {}),
-    })),
+    adds: facts.view && (facts.reached || !unread) ? adds : [],
   };
 }
 
@@ -322,11 +326,12 @@ function standingOf(row: IntegrationView): {
   return { words: null, tone: row.paused || row.health !== "ok" ? "idle" : "ok" };
 }
 
-/** What keeps the home from keeping a sign-in, and what fixes it; undefined while nothing does. */
+/** What keeps the home from keeping a sign-in, and what fixes it, or that it has not said yet; undefined while nothing does. */
 function blockedBy(facts: PhoneConnectionFacts): string | undefined {
   const computer = facts.home;
   switch (facts.store) {
     case null:
+      return facts.reached ? m.settingsPhoneConnectionStoreChecking({ computer }) : undefined;
     case "ready":
       return undefined;
     case "off":

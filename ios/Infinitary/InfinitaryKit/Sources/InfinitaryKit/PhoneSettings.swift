@@ -49,9 +49,9 @@ import Observation
     private enum Answer { case value(PhoneJSON), away, refused }
 
     /// The period and unit Usage opens on are the computer's own defaults, which the script names on its first page.
-    public init(session: ReadOnlySession, script: String?, period: String = "30d", unit: String = "tokens") {
+    public init(session: ReadOnlySession, words: PhoneSettingsWords?, period: String = "30d", unit: String = "tokens") {
         self.session = session
-        words = script.flatMap { PhoneSettingsWords(script: $0) }
+        self.words = words
         community = PhoneCommunity(session: session, script: words)
         usagePeriod = period
         usageUnit = unit

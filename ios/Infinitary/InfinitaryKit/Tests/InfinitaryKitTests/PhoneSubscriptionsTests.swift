@@ -70,7 +70,7 @@ import Testing
               },
             };
             """
-            subscriptions = PhoneSubscriptions(session: session, script: script, gate: { [weak self] reason in
+            subscriptions = PhoneSubscriptions(session: session, words: PhoneSettingsWords(script: script), gate: { [weak self] reason in
                 guard let self else { return .no }
                 reasons.append(reason)
                 return answers[reasons.count - 1]

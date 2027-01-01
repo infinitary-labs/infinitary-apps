@@ -2208,6 +2208,7 @@
   "settingsPhoneConnectionRulesNote": "Zmienisz to w Ustawienia → Integracje, w Infinitary na komputerze.",
   "settingsPhoneConnectionSlackManifest": "Manifest, jeśli strona Slacka otworzy się pusta",
   "settingsPhoneConnectionStays": "Logowania pozostają na komputerze {computer}. Tam dodasz lub usuniesz integrację.",
+  "settingsPhoneConnectionStoreChecking": "Sprawdzanie, czy komputer {computer} może przechować logowanie…",
   "settingsPhoneConnectionStoreClosed": "Nie można otworzyć Sekretów na komputerze {computer}, więc nie może on przechować logowania. Aby poznać przyczynę, otwórz Ustawienia → Sekrety w Infinitary na komputerze.",
   "settingsPhoneConnectionStoreLocked": "Sekrety są zablokowane na komputerze {computer}, więc nie może on przechować logowania. Odblokuj je w Ustawienia → Sekrety, w Infinitary na komputerze.",
   "settingsPhoneConnectionStoreNoKeyring": "Magazyn sekretów na komputerze {computer} nie ma jeszcze bazy kluczy, więc nie może on przechować logowania. Wybierz „Skonfiguruj bazę kluczy” w Ustawienia → Sekrety, w Infinitary na komputerze.",

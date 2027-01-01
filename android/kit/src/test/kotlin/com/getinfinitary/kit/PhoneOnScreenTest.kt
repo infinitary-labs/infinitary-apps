@@ -123,14 +123,14 @@ class PhoneOnScreenTest {
         val phone = Phone(this)
         phone.screen.started()
         phone.greet()
-        phone.session.holdsWhileAway = true
+        phone.session.holdWhileAway(this, true)
         phone.screen.stopped()
         phone.pass(PhoneSession.AWAY_KEEP_MS * 4)
         val first = phone.computers.single()
         assertNull("Kept for two minutes while the sign-in waits", first.cancelled)
         assertEquals(PhoneReach.InReach, phone.session.reach.value)
 
-        phone.session.holdsWhileAway = false
+        phone.session.holdWhileAway(this, false)
         phone.pass(PhoneSession.AWAY_KEEP_MS - 1_000)
         assertNull("The keep starts when the sign-in ends", first.cancelled)
         phone.pass(1_000)
@@ -162,6 +162,31 @@ class PhoneOnScreenTest {
         phone.pass(PhoneSession.AWAY_KEEP_MS)
         assertEquals(1001, first.cancelled)
         google.close()
+    }
+
+    /** Google's sign-in and another integration's wait on the browser at once, so neither's end lets go for the other. */
+    @Test fun eachWaitingSignInHoldsTheConnectionWhicheverEndsFirst() {
+        for (googleFirst in listOf(true, false)) runTest {
+            val phone = Phone(this)
+            phone.screen.started()
+            phone.greet()
+            val google = PhoneGoogle(phone.session, backgroundScope, wall = { testScheduler.currentTime })
+            val waiting = PhoneSettingsScript { _, _ -> """{"state":{"at":"flow"},"waits":true,"effects":[]}""" }
+            val slack = PhoneConnections(phone.session.connectionsHome, waiting, backgroundScope, { PhoneBrowserGate.Answer.Yes })
+            google.begin()
+            google.accept()
+            slack.add("slack")
+            runCurrent()
+            phone.screen.stopped()
+            val ends = listOf(google::close, slack::stop).let { if (googleFirst) it else it.reversed() }
+            ends.first()()
+            phone.pass(PhoneSession.AWAY_KEEP_MS * 4)
+            val first = phone.computers.single()
+            assertNull("The sign-in that still waits lost its connection, Google's ended first: $googleFirst", first.cancelled)
+            ends.last()()
+            phone.pass(PhoneSession.AWAY_KEEP_MS)
+            assertEquals(1001, first.cancelled)
+        }
     }
 
     private enum class Step { Start, Stop, FewSeconds, Keep }

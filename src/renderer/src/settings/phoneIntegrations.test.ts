@@ -167,8 +167,38 @@ describe("the rows", () => {
     expect(step.form).toBeUndefined();
   });
 
-  it("offers nothing until the home said whether it can keep a sign-in", () => {
-    expect(connectionsPage({ facts: new Phone({ store: null }).facts }).adds).toEqual([]);
+  it("draws the connections and holds every sign-in until the home said whether it can keep one", () => {
+    const { facts } = new Phone({ view: view([LINEAR]), store: null });
+    const page = connectionsPage({ facts });
+    expect(page.rows.map(({ name }) => name)).toEqual(["Linear"]);
+    expect(page.blocked).toBe("Checking whether harbor can keep a sign-in…");
+    // Google's own row waits on the same words.
+    expect(page).toMatchObject({ notYet: page.blocked, checking: true });
+    expect(page.adds.map(({ off, note }) => [off, note])).toEqual(Array(7).fill([true, undefined]));
+    // The steps wait with it, and go on once its answer comes.
+    const phone = managing(LINEAR, { store: null });
+    expect(phone.step.lines).toContain(page.blocked);
+    expect(phone.buttons()).toEqual(["check", "remove"]);
+    phone.facts.store = "ready";
+    expect(phone.happen({ type: "look" }).buttons()).toEqual(["again", "check", "remove"]);
+    const after = connectionsPage({ facts: phone.facts });
+    expect(after.adds.some((add) => add.off)).toBe(false);
+    expect(after).not.toHaveProperty("blocked");
+    expect(after).not.toHaveProperty("checking");
+  });
+
+  it("says what stands in the way though the connections are still read", () => {
+    const page = connectionsPage({
+      facts: new Phone({ view: null, store: "no-store" }).facts,
+    });
+    expect(page.blocked).toBeDefined();
+    expect(page.adds).toEqual([]);
+  });
+
+  it("claims no check while the home is out of reach", () => {
+    const page = connectionsPage({ facts: new Phone({ reached: false, store: null }).facts });
+    expect(page.adds).toEqual([]);
+    expect(page.blocked).toBeUndefined();
   });
 
   it("names the update an older home needs, and the place where a phone that may not change looks", () => {
@@ -250,6 +280,33 @@ describe("a sign-in in a browser", () => {
       value: { id: "linear", view: view([LINEAR]) },
     });
     expect(phone.step.title).toBe("Add Linear");
+  });
+
+  it("says why the home ended a sign-in, takes nothing for it afterwards, and starts again from what was typed", () => {
+    const phone = adding("linear")
+      .type({ name: "Team issues" })
+      .owner()
+      .page()
+      .happen({ type: "listening", id: "page-1", ok: false });
+    const { attempt } = phone.out.state;
+    phone.happen({ type: "ended", id: "page-1" });
+    expect(phone.did()).toContain("unlisten");
+    phone.happen({
+      type: "sent",
+      id: attempt as string,
+      ok: false,
+      error: "The sign-in was cancelled.",
+    });
+    expect(phone.step.problem).toBe("The sign-in was cancelled.");
+    expect(phone.step.form).toBeUndefined();
+    expect(phone.buttons()).toEqual(["retry", "close"]);
+    expect(phone.out.waits).toBe(false);
+    // Its page's late return changes nothing.
+    phone.happen({ type: "returned", id: "page-1", pasted: true, status: 200 });
+    expect(phone.step.problem).toBe("The sign-in was cancelled.");
+    phone.press("retry");
+    expect(phone.step.form?.fields[0]?.value).toBe("Team issues");
+    expect(phone.sent()).toEqual([]);
   });
 
   it("reads how a sign-in ended when its answer was lost", () => {

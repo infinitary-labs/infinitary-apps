@@ -2718,9 +2718,11 @@ A value to copy on a service's page has its own Copy button.
 From a keyboard the arrows and Tab walk a step's pages, values, fields and buttons, Return presses or starts typing, and Escape closes the steps.
 
 `PhoneConnectionsTests` holds what the app adds to the script: one request per yes, a secret handed only to its own request, and a page shown only for its own sign-in.
-The `integrations` part of the phone check connects Notion and a person's own server,
+The `integrations` part of the phone check waits for a slow secret store,
+connects Notion and a person's own server,
 is refused another sign-in's return,
-cancels one and finishes one whose answer came while the computer was out of reach;
+cancels one,
+has one ended at the computer and finishes one whose answer came while the computer was out of reach;
 `integrations-manage` takes Slack's and X's app steps and Discord's token,
 signs in again,
 reads the rules and disconnects.

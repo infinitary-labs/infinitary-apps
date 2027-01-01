@@ -2128,6 +2128,7 @@
   "settingsPhoneConnectionRulesNote": "Das änderst du unter Einstellungen → Integrationen, in Infinitary auf einem Computer.",
   "settingsPhoneConnectionSlackManifest": "Manifest, falls die Seite von Slack leer ankommt",
   "settingsPhoneConnectionStays": "Anmeldungen bleiben auf {computer}. Dort kannst du eine Integration hinzufügen oder entfernen.",
+  "settingsPhoneConnectionStoreChecking": "Es wird geprüft, ob {computer} eine Anmeldung behalten kann …",
   "settingsPhoneConnectionStoreClosed": "Geheimnisse lässt sich auf {computer} nicht öffnen, daher kann dort keine Anmeldung bleiben. Den Grund zeigt Einstellungen → Geheimnisse, in Infinitary auf einem Computer.",
   "settingsPhoneConnectionStoreLocked": "Geheimnisse ist auf {computer} gesperrt, daher kann dort keine Anmeldung bleiben. Entsperre es unter Einstellungen → Geheimnisse, in Infinitary auf einem Computer.",
   "settingsPhoneConnectionStoreNoKeyring": "Der Geheimnisspeicher auf {computer} hat noch keinen Schlüsselbund, daher kann dort keine Anmeldung bleiben. Wähle Schlüsselbund einrichten unter Einstellungen → Geheimnisse, in Infinitary auf einem Computer.",

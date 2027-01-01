@@ -21,7 +21,7 @@ struct PhoneIntegrationsView: View {
         // The steps' sheet, and Google's own field, keep the keys while they are up.
         PhoneStopsPage(stops: stops, active: connections?.step == nil && google?.stage ?? .idle == .idle, back: back) { ring in
             // INF-3454's phone part: Google's row, under Integrations as on the computer.
-            if let google { PhoneGoogleSection(session: session, google: google, notYet: page?.notYet) }
+            if let google { PhoneGoogleSection(session: session, google: google, notYet: page?.notYet, checking: page?.checking == true) }
             if let page { listed(page, ring) }
         }
     }
@@ -56,7 +56,7 @@ struct PhoneIntegrationsView: View {
         }
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             if let blocked = page.blocked {
-                PhoneNoteLine(blocked, color: PhoneTheme.warning).accessibilityIdentifier("connections-blocked")
+                PhoneNoteLine(blocked, color: page.checking == true ? PhoneTheme.secondary : PhoneTheme.warning).accessibilityIdentifier("connections-blocked")
             }
             if let unable = page.unable { PhoneNoteLine(unable).accessibilityIdentifier("connections-unable") }
             if !page.adds.isEmpty {

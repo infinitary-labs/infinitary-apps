@@ -54,9 +54,10 @@ struct AddressJoin: Equatable {
     /// Tells the computer shown whether this phone is on Tailscale, for its Settings → Devices (`phone-tailscale`).
     @ObservationIgnored private let tailscaleReport = PhoneTailscaleReporter()
     var canOfferTailscaleForJoin: Bool { failedTailscaleJoinLink != nil && !tailscale.state.isRunning }
-    /// The computer's row rules and words for those pages, built from its own code and carried in the app.
-    private static let settingsScript = Bundle.main.url(forResource: "SettingsWords.generated", withExtension: "js")
-        .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+    /// The computer's row rules and words for those pages, built from its own code and carried in the app. It is large
+    /// and keeps nothing between pages, so every page shares one, loaded once.
+    private static let settingsWords = Bundle.main.url(forResource: "SettingsWords.generated", withExtension: "js")
+        .flatMap { try? String(contentsOf: $0, encoding: .utf8) }.flatMap { PhoneSettingsWords(script: $0) }
     var proposal: JoinLink?
     var problem: String?
     var busy = false
@@ -710,11 +711,11 @@ struct AddressJoin: Equatable {
         connection = session
         secrets = PhoneSecrets(session: session, label: UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone")
         google = PhoneGoogle(session: session)
-        subscriptions = PhoneSubscriptions(session: session, script: Self.settingsScript, gate: PhoneBrowserGate.ask) {
+        subscriptions = PhoneSubscriptions(session: session, words: Self.settingsWords, gate: PhoneBrowserGate.ask) {
             UIPasteboard.general.string = $0
         }
-        connections = PhoneConnections(session: session, script: Self.settingsScript, gate: PhoneBrowserGate.owner)
-        settings = PhoneSettings(session: session, script: Self.settingsScript)
+        connections = PhoneConnections(session: session, words: Self.settingsWords, gate: PhoneBrowserGate.ask)
+        settings = PhoneSettings(session: session, words: Self.settingsWords)
         session.found(addresses: nearby.macs.map(\.address))
         if foreground { session.start() }
     }

@@ -2088,6 +2088,7 @@
   "settingsPhoneConnectionRulesNote": "変更は、コンピュータの Infinitary の設定 → 連携で行います。",
   "settingsPhoneConnectionSlackManifest": "マニフェスト（Slack のページが空で開いた場合）",
   "settingsPhoneConnectionStays": "サインインは {computer} に保管されます。連携の追加と削除はそちらで行ってください。",
+  "settingsPhoneConnectionStoreChecking": "{computer} がサインインを保管できるか確認しています…",
   "settingsPhoneConnectionStoreClosed": "{computer} でシークレットを開けないため、サインインを保管できません。理由は、コンピュータの Infinitary の設定 → シークレットで確認できます。",
   "settingsPhoneConnectionStoreLocked": "{computer} でシークレットがロックされているため、サインインを保管できません。コンピュータの Infinitary の設定 → シークレットでロックを解除してください。",
   "settingsPhoneConnectionStoreNoKeyring": "{computer} のシークレット保管場所にまだキーリングがないため、サインインを保管できません。コンピュータの Infinitary の設定 → シークレットで「キーリングを設定」を選んでください。",

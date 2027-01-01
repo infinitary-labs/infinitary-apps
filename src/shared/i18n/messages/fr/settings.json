@@ -2168,6 +2168,7 @@
   "settingsPhoneConnectionRulesNote": "Changez cela dans Réglages → Intégrations, dans Infinitary sur un ordinateur.",
   "settingsPhoneConnectionSlackManifest": "Manifeste, si la page de Slack arrive vide",
   "settingsPhoneConnectionStays": "Les connexions restent sur {computer}. C’est là que vous ajoutez ou retirez une intégration.",
+  "settingsPhoneConnectionStoreChecking": "Vérification de la capacité de {computer} à garder une connexion…",
   "settingsPhoneConnectionStoreClosed": "Secrets ne peut pas s’ouvrir sur {computer}, qui ne peut donc pas garder de connexion. Pour savoir pourquoi, ouvrez Réglages → Secrets dans Infinitary sur un ordinateur.",
   "settingsPhoneConnectionStoreLocked": "Secrets est verrouillé sur {computer}, qui ne peut donc pas garder de connexion. Déverrouillez-le dans Réglages → Secrets, dans Infinitary sur un ordinateur.",
   "settingsPhoneConnectionStoreNoKeyring": "Le stockage des secrets de {computer} n’a pas encore de trousseau, il ne peut donc pas garder de connexion. Choisissez Configurer le trousseau dans Réglages → Secrets, dans Infinitary sur un ordinateur.",

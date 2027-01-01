@@ -12,10 +12,11 @@ import org.junit.runner.RunWith
  * The `integrations` part (scripts/android-test-plan.ts), what the iPhone's `testIntegrationsFromThePhone` checks: with no
  * computer window open, a person connects Notion and a server of their own in the phone's browser.
  *
- * Data: a test home whose secret store has no keyring yet, and stand-in services. Completion: the page says the computer
- * cannot keep a sign-in before one starts, and nothing is asked of it; a question backed out of asks nothing; another
- * sign-in's return is refused and the sign-in still waits; a cancelled sign-in takes nothing, its own return included; a
- * return that reaches the computer while the phone is away still connects, and the phone says so once it is back.
+ * Data: a test home whose secret store has no keyring yet, and stand-in services. Completion: the page holds every sign-in
+ * while the computer still reads whether it can keep one, then says it cannot before one starts, and nothing is asked of
+ * it; a question backed out of asks nothing; another sign-in's return is refused and the sign-in still waits; a cancelled
+ * sign-in takes nothing, its own return included, and neither does one the computer ended, which says why; a return that
+ * reaches the computer while the phone is away still connects, and the phone says so once it is back.
  */
 @RunWith(AndroidJUnit4::class)
 class IntegrationsJourney : ConnectionStepsJourney() {
@@ -27,14 +28,24 @@ class IntegrationsJourney : ConnectionStepsJourney() {
         setScreenLock()
         connectsNotion()
         cancels()
+        endsThere()
         answersLate()
         assertEquals(listOf("Notion", "Notes"), rows())
-        assertEquals("Each sign-in had its own yes", List(3) { "inf:integrations:add" }, asked())
+        assertEquals("Each sign-in had its own yes", List(4) { "inf:integrations:add" }, asked())
     }
 
     private fun nowhereToKeep() {
         home("integrations-no-keyring")
+        home("integrations-store-slow")
         openIntegrations()
+        val checking = "Checking whether Test Mac mini can keep a sign-in…"
+        settingsReveal(By.res("google-not-yet").text(checking), "that Google waits for the computer's answer", 20_000)
+        assertFalse("Google waits for the computer's answer", settingsReveal(By.res("google-set-up"), "Google's setup").isEnabled)
+        settingsReveal(By.res("connections-blocked").text(checking), "that the computer is still asked", 20_000)
+        for (what in listOf("notion", "mcp"))
+            assertFalse("$what waits for the computer's answer", settingsReveal(By.res("connection-add-$what"), what, 20_000).isEnabled)
+        picture("integrations-store-checking")
+        home("integrations-store-answers")
         settingsReveal(By.res("google-not-yet").text("Test Mac mini cannot keep a sign-in yet"), "that Google waits for that", 20_000)
         assertFalse("Google is not offered yet", settingsReveal(By.res("google-set-up"), "Google's setup").isEnabled)
         settingsReveal(By.res("connections-blocked").textContains("The secret store on Test Mac mini has no keyring yet, so it cannot keep a sign-in. Choose Set up keyring"), "why no sign-in can be kept", 20_000)
@@ -84,6 +95,21 @@ class IntegrationsJourney : ConnectionStepsJourney() {
         assertNotEquals("The phone takes no return of a cancelled sign-in", 200, browse(address))
         assertNotEquals("Nor does the computer", 200, home("integrations-bring-back").getInt("status"))
         assertEquals(listOf("Notion"), rows())
+    }
+
+    /** A window on the computer ends the sign-in while its page is still open in the phone's browser. */
+    private fun endsThere() {
+        val own = connectionsState().getString("own")
+        signIn()
+        val (address, _) = approve()
+        home("integrations-stop")
+        says("sign-in-problem", "The sign-in was cancelled.")
+        picture("integrations-ended")
+        assertNotEquals("The phone takes no return of a sign-in that ended", 200, browse(address))
+        assertNotEquals("Nor does the computer", 200, home("integrations-bring-back").getInt("status"))
+        assertEquals(listOf("Notion"), rows())
+        press("retry")
+        assertEquals("Trying again starts from what was typed", own, scrolledTo(By.res("sign-in-field-runs"), "the form again", 20_000).text)
     }
 
     private fun answersLate() {

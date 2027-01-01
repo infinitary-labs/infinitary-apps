@@ -1,6 +1,8 @@
 package com.getinfinitary.kit
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -23,13 +25,18 @@ class PhoneConnectionsTest {
         val asked = mutableListOf<Pair<PhoneRequest, List<JsonElement>>>()
         override suspend fun ask(channel: PhoneRequest, args: List<JsonElement>, waits: Boolean): JsonElement {
             asked += channel to args
+            if (channel == PhoneRequest.`signInStore`) return store.await()
+            if (channel == PhoneRequest.`integrations`) return StandInComputer.json(mapOf("integrations" to emptyList<String>()))
             return if (channel == PhoneRequest.`signInReturn`) StandInComputer.json(mapOf("status" to 400, "page" to "")) else JsonNull
         }
         override val name = "harbor"
         override var inReach = true
         override val canChange = true
         override val connectsFromPhones = true
-        override var holdsWhileAway = false
+        /** What the computer can keep, answered once the test says so. */
+        var store = CompletableDeferred<JsonElement>()
+        var holdsWhileAway = false
+        override fun holdWhileAway(owner: Any, holds: Boolean) { holdsWhileAway = holds }
         override var onPage: ((PhoneSignInPage) -> Boolean)? = null
         override var onEnded: ((String) -> Unit)? = null
         override var onView: ((JsonElement) -> Unit)? = null
@@ -43,8 +50,9 @@ class PhoneConnectionsTest {
         /** What the script answers by the event's type, given the first submit's own name; anything else keeps the step and waits for nothing. */
         val says = mutableMapOf<String, (first: String) -> JsonElement>()
         private val script = PhoneSettingsScript { name, input ->
+            val facts = PhoneJson.format.parseToJsonElement(input)["facts"]
             if (name != "connection") return@PhoneSettingsScript PhoneJson.write(StandInComputer.json(mapOf(
-                "title" to "Connections", "rows" to emptyList<String>(), "addTitle" to "Add", "adds" to emptyList<String>())))
+                "title" to "${facts["view"] !is JsonNull} ${facts["store"].text}", "rows" to emptyList<String>(), "addTitle" to "Add", "adds" to emptyList<String>())))
             val event = PhoneJson.format.parseToJsonElement(input)["event"] ?: error("no event")
             events += event
             val first = events.firstOrNull { it["type"].text == "typed" }["fresh"].text.orEmpty()
@@ -136,5 +144,20 @@ class PhoneConnectionsTest {
         runCurrent()
         assertFalse(t.home.holdsWhileAway)
         assertFalse(t.home.onPage!!(page))
+    }
+
+    /** A server's secret store can take half a minute to answer, which holds up nothing else the page shows. */
+    @Test fun theConnectionsAreDrawnWhileTheStoreIsStillRead() = runTest {
+        val t = Harness(this)
+        backgroundScope.launch { t.connections.read() }
+        runCurrent()
+        assertEquals("true null", t.connections.state.value.listed?.title)
+        t.home.store.completeExceptionally(IllegalStateException("No answer"))
+        runCurrent()
+        assertEquals("A computer that could not say is not still being asked", "true unavailable", t.connections.state.value.listed?.title)
+        t.home.store = CompletableDeferred(StandInComputer.json(mapOf("store" to "ready")))
+        backgroundScope.launch { t.connections.read() }
+        runCurrent()
+        assertEquals("true ready", t.connections.state.value.listed?.title)
     }
 }

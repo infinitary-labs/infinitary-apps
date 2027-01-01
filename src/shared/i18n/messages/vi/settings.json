@@ -2088,6 +2088,7 @@
   "settingsPhoneConnectionRulesNote": "Thay đổi những mục này trong Cài đặt → Tích hợp, trong Infinitary trên máy tính.",
   "settingsPhoneConnectionSlackManifest": "Tệp khai báo, nếu trang của Slack mở ra trống",
   "settingsPhoneConnectionStays": "Thông tin đăng nhập được giữ trên {computer}. Hãy thêm hoặc gỡ tích hợp tại đó.",
+  "settingsPhoneConnectionStoreChecking": "Đang kiểm tra xem {computer} có thể giữ thông tin đăng nhập không…",
   "settingsPhoneConnectionStoreClosed": "Không mở được Bí mật trên {computer}, nên máy không thể giữ thông tin đăng nhập. Để biết lý do, hãy mở Cài đặt → Bí mật trong Infinitary trên máy tính.",
   "settingsPhoneConnectionStoreLocked": "Bí mật đang bị khóa trên {computer}, nên máy không thể giữ thông tin đăng nhập. Hãy mở khóa trong Cài đặt → Bí mật, trong Infinitary trên máy tính.",
   "settingsPhoneConnectionStoreNoKeyring": "Kho bí mật trên {computer} chưa có chuỗi khóa, nên máy không thể giữ thông tin đăng nhập. Hãy chọn Thiết lập chuỗi khóa trong Cài đặt → Bí mật, trong Infinitary trên máy tính.",

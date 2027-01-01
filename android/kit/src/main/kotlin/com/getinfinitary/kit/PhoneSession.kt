@@ -371,11 +371,12 @@ class PhoneSession(
      * A sign-in waits on the browser, which opens over the app and so sends it away: the connection stays while it
      * waits, so the browser's return reaches the computer, and the away wait starts once it ends (docs/android.md, "Google in Settings").
      */
-    var holdsWhileAway = false
-        set(value) {
-            field = value
-            if (!value && awayHeld) { awayHeld = false; away() }
-        }
+    fun holdWhileAway(owner: Any, holds: Boolean) {
+        if (holds) awayHolders += owner else awayHolders -= owner
+        if (awayHolders.isEmpty() && awayHeld) { awayHeld = false; away() }
+    }
+    /** Google's sign-in and another integration's can wait at once, so each holds and lets go for itself alone. */
+    private val awayHolders = mutableSetOf<Any>()
     private var awayHeld = false
 
     private val update = PhoneSessionHomeUpdate(scope, { contact }, { _access.value }, { _mac.value.name }, { ask(it) })
@@ -558,7 +559,7 @@ class PhoneSession(
      * A `start` before then keeps it and checks that it still answers.
      */
     fun away() {
-        if (holdsWhileAway) { awayHeld = true; return }
+        if (awayHolders.isNotEmpty()) { awayHeld = true; return }
         if (awayEnd != null) return
         awayEnd = scope.launch {
             delay(AWAY_KEEP_MS)

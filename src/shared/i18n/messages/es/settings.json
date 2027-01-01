@@ -2168,6 +2168,7 @@
   "settingsPhoneConnectionRulesNote": "Cambia esto en Configuración → Integraciones, en Infinitary en una computadora.",
   "settingsPhoneConnectionSlackManifest": "Manifiesto, por si la página de Slack llega vacía",
   "settingsPhoneConnectionStays": "Los inicios de sesión se quedan en {computer}. Agrega o quita una integración allí.",
+  "settingsPhoneConnectionStoreChecking": "Comprobando si {computer} puede guardar un inicio de sesión…",
   "settingsPhoneConnectionStoreClosed": "Secretos no se puede abrir en {computer}, así que no puede guardar un inicio de sesión. Para ver por qué, abre Configuración → Secretos en Infinitary en una computadora.",
   "settingsPhoneConnectionStoreLocked": "Secretos está bloqueado en {computer}, así que no puede guardar un inicio de sesión. Desbloquéalo en Configuración → Secretos, en Infinitary en una computadora.",
   "settingsPhoneConnectionStoreNoKeyring": "El almacén de secretos de {computer} todavía no tiene llavero, así que no puede guardar un inicio de sesión. Elige Configurar llavero en Configuración → Secretos, en Infinitary en una computadora.",

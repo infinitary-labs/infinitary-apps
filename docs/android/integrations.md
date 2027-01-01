@@ -9,7 +9,7 @@ and the phone's own listener catches its return (`PhoneSignInReturnListener`),
 as Google's does;
 where it cannot listen,
 the step asks for the address the browser ended on.
-The connection is kept while a sign-in waits, since the browser sends the app away (`holdsWhileAway`).
+The connection is kept while a sign-in waits, since the browser sends the app away (`holdWhileAway`), and Google's sign-in and another's each hold it for themselves.
 A typed secret is never saved with the screen's state, so a rotation keeps the step and drops it.
 `PhoneConnectionsTest` holds what the app adds to the script,
 and the `integrations` and `integrations-manage` journeys drive it against stand-in services (`tests/helpers/phoneIntegrations.ts`),

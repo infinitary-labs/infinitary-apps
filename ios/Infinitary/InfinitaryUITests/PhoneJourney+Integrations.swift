@@ -7,10 +7,11 @@ extension PhoneJourney {
     /// nobody signs in to anything real. The simulator shares the test home's loopback address, where the sign-in itself
     /// listens, so the phone asks for the address the browser ended on; the caught way is the Android journey's and
     /// PhoneSignInReturnTests'.
-    /// Completion: the page says the computer cannot keep a sign-in before one starts, and nothing is asked of it; a
-    /// question backed out of asks nothing; another sign-in's return is refused and the sign-in still waits; a cancelled
-    /// sign-in takes nothing, its own return included; a return that reaches the computer while the phone is away still
-    /// connects, and the phone says so once it is back.
+    /// Completion: the page holds every sign-in while the computer still reads whether it can keep one, then says it
+    /// cannot before one starts, and nothing is asked of it; a question backed out of asks nothing; another sign-in's
+    /// return is refused and the sign-in still waits; a cancelled sign-in takes nothing, its own return included, and
+    /// neither does one the computer ended, which says why; a return that reaches the computer while the phone is away
+    /// still connects, and the phone says so once it is back.
     func testIntegrationsFromThePhone() async throws {
         try await launchFresh()
         try await join()
@@ -20,10 +21,11 @@ extension PhoneJourney {
         let joined = try await connectionsState()
         let own = try XCTUnwrap(joined["own"] as? String)
         try await cancelsASignIn(own)
+        try await endsThere(own)
         try await answersLate()
         let end = try await connectionsState()
         XCTAssertEqual(connectedNames(end), ["Notion", "Notes"])
-        XCTAssertEqual(end["asked"] as? [String], Array(repeating: "inf:integrations:add", count: 3), "Each sign-in had its own yes")
+        XCTAssertEqual(end["asked"] as? [String], Array(repeating: "inf:integrations:add", count: 4), "Each sign-in had its own yes")
     }
 
     /// INF-24987: the same person connects Slack and X through apps of their own and Discord with its bot's token, then
@@ -59,10 +61,21 @@ extension PhoneJourney {
 
     private func nowhereToKeep() async throws {
         _ = try await home("integrations-no-keyring")
+        _ = try await home("integrations-store-slow")
         openConnections()
         let blocked = settingsPart("connections-blocked")
+        let checking = "Checking whether Test Mac mini can keep a sign-in…"
         XCTAssertTrue(blocked.waitForPresence(timeout: 20), app.debugDescription)
-        bringConnection(blocked)
+        settingsShows(blocked, checking)
+        settingsShows(settingsPart("google-not-yet"), checking)
+        XCTAssertFalse(app.buttons["google-set-up"].isEnabled, "Google waits for the computer's answer")
+        for what in ["notion", "mcp"] {
+            let add = app.buttons["connection-add-\(what)"]
+            XCTAssertTrue(add.waitForPresence(timeout: 20), app.debugDescription)
+            XCTAssertFalse(add.isEnabled, "\(what) waits for the computer's answer")
+        }
+        picture("integrations-store-checking")
+        _ = try await home("integrations-store-answers")
         settingsShows(blocked, "The secret store on Test Mac mini has no keyring yet, so it cannot keep a sign-in. Choose Set up keyring")
         settingsShows(settingsPart("google-not-yet"), "Test Mac mini cannot keep a sign-in yet")
         XCTAssertFalse(app.buttons["google-set-up"].isEnabled, "Google is not offered yet")
@@ -126,6 +139,24 @@ extension PhoneJourney {
         XCTAssertNotEqual(late["status"] as? Int, 200, "The computer takes no return of a cancelled sign-in")
         let after = try await connectionsState()
         XCTAssertEqual(connectedNames(after), ["Notion"])
+    }
+
+    /// A window on the computer ends the sign-in while its page is still open in the phone's browser.
+    private func endsThere(_ own: String) async throws {
+        try await signsInThrough()
+        _ = try await approveConnection()
+        _ = try await home("integrations-stop")
+        signInSays("problem", "The sign-in was cancelled.")
+        XCTAssertFalse(app.textFields["sign-in-field-address"].exists, "An ended sign-in asks for no address")
+        picture("integrations-ended")
+        let late = try await home("integrations-bring-back")
+        XCTAssertNotEqual(late["status"] as? Int, 200, "The computer takes no return of a sign-in that ended")
+        let after = try await connectionsState()
+        XCTAssertEqual(connectedNames(after), ["Notion"])
+        pressStep("retry")
+        let runs = app.textFields["sign-in-field-runs"]
+        XCTAssertTrue(runs.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertEqual(runs.value as? String, own, "Trying again starts from what was typed")
     }
 
     private func answersLate() async throws {

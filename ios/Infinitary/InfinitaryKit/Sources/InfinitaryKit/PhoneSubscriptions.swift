@@ -96,9 +96,9 @@ public struct PhoneSignInHome: Decodable, Sendable, Equatable {
         let effects: [Effect]
     }
 
-    public init(session: ReadOnlySession, script: String?, gate: @escaping Gate, copy: @escaping @MainActor (String) -> Void) {
+    public init(session: ReadOnlySession, words: PhoneSettingsWords?, gate: @escaping Gate, copy: @escaping @MainActor (String) -> Void) {
         self.session = session
-        words = script.flatMap { PhoneSettingsWords(script: $0) }
+        self.words = words
         self.gate = gate
         self.copy = copy
         session.onSignInFlow = { [weak self] flow in self?.happen("flow", ["flow": flow]) }

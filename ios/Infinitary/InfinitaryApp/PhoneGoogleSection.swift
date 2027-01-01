@@ -14,6 +14,8 @@ struct PhoneGoogleSection: View {
     @Bindable var google: PhoneGoogle
     /// Why the computer can keep no sign-in now, which each way to start one waits for.
     var notYet: String?
+    /// That only says the computer has not answered yet whether it can keep one.
+    var checking = false
     @State private var address = ""
     /// The account whose sign-out waits for its confirm.
     @State private var signingOut: PhoneIntegrations.Row?
@@ -89,7 +91,8 @@ struct PhoneGoogleSection: View {
         ForEach(google.rows, id: \.id) { row in account(row) }
         if google.homeTakesReturn {
             if let notYet {
-                Text(notYet).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("google-not-yet")
+                Text(notYet).font(PhoneFont.callout).foregroundStyle(checking ? PhoneTheme.secondary : PhoneTheme.warning)
+                    .accessibilityIdentifier("google-not-yet")
             }
             PhoneChoiceRow {
                 if google.rows.isEmpty, google.addNeedsSetup {

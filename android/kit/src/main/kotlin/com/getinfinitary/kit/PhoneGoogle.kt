@@ -517,7 +517,7 @@ class PhoneGoogle(private val session: PhoneSession, private val scope: Coroutin
         if (current.stage != Stage.Notice) return
         cancelling = false
         current = current.copy(problem = null, refused = null, stage = Stage.Waiting(null, false))
-        session.holdsWhileAway = true
+        session.holdWhileAway(this, true)
         asking += 1
         val mine = asking
         waitLimit?.cancel()
@@ -627,7 +627,7 @@ class PhoneGoogle(private val session: PhoneSession, private val scope: Coroutin
         following?.cancel()
         waitLimit?.cancel(); waitLimit = null
         listener?.stop(); listener = null
-        session.holdsWhileAway = false
+        session.holdWhileAway(this, false)
         if (session.signIns.onPage != null) { session.signIns.onPage = null; session.signIns.onEnded = null }
     }
 
@@ -674,7 +674,7 @@ class PhoneGoogle(private val session: PhoneSession, private val scope: Coroutin
     private fun finish() {
         waitLimit?.cancel(); waitLimit = null
         listener?.stop(); listener = null
-        session.holdsWhileAway = false
+        session.holdWhileAway(this, false)
         current = current.copy(stage = Stage.Idle, showing = null)
     }
 

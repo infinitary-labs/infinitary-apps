@@ -57,6 +57,8 @@ export async function startPhoneIntegrations(custody: DisposableCustody) {
   const asked: string[] = [];
   const pages: { url: string; id: string; port: number }[] = [];
   let stop = () => {};
+  let storeSaid = Promise.resolve();
+  let sayStore = () => {};
 
   const state = async (core: Core) => {
     const view = await core.dispatch("inf:integrations:list", []);
@@ -115,6 +117,22 @@ export async function startPhoneIntegrations(custody: DisposableCustody) {
       custody.lacks = undefined;
       return { ok: true };
     },
+    // A server's secret store can take half a minute to say what it can keep, and then says it.
+    "POST integrations-store-slow": async () => {
+      storeSaid = new Promise((resolve) => {
+        sayStore = resolve;
+      });
+      return { ok: true };
+    },
+    "POST integrations-store-answers": async () => {
+      sayStore();
+      return { ok: true };
+    },
+    // In a window on the computer, the person ends whatever sign-in waits there.
+    "POST integrations-stop": async (core) => {
+      await core.dispatch("inf:integrations:sign-in-cancel", []);
+      return { ok: true };
+    },
     // An app of the person's own returns to one fixed port, which another run on this computer may hold for a moment.
     "POST integrations-own-app-port": async () => {
       const given = Date.now() + 60_000;
@@ -147,7 +165,9 @@ export async function startPhoneIntegrations(custody: DisposableCustody) {
       stop = core.events.subscribe((channel, payload) => {
         if (channel === "inf:app:sign-in-page") pages.push(payload as (typeof pages)[number]);
       });
-      const { integrations } = core.services;
+      const { integrations, secrets } = core.services;
+      const view = secrets.view.bind(secrets);
+      secrets.view = () => storeSaid.then(view);
       const add = integrations.add.bind(integrations);
       integrations.add = (kind, what, ...rest) =>
         add(

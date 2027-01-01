@@ -60,7 +60,7 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun GoogleSection(session: PhoneSession, google: PhoneGoogle, notYet: String? = null) {
+fun GoogleSection(session: PhoneSession, google: PhoneGoogle, notYet: String? = null, checking: Boolean = false) {
     val palette = LocalPalette.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -84,7 +84,7 @@ fun GoogleSection(session: PhoneSession, google: PhoneGoogle, notYet: String? = 
         Text(PhoneGoogleWords.name, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.semantics { heading() })
         when (val stage = state.stage) {
             is PhoneGoogle.Stage.Waiting -> Waiting(google, stage.page, stage.caught, mac.name, state.busy, state.refused)
-            else -> Standing(session, google, state, mac.name, notYet) { openSignInPage(context, it) }
+            else -> Standing(session, google, state, mac.name, notYet, checking) { openSignInPage(context, it) }
         }
         state.problem?.let {
             Text(it, style = PhoneFonts.callout, color = palette.warning, modifier = Modifier.testTag("google-problem"))
@@ -100,7 +100,7 @@ fun GoogleSection(session: PhoneSession, google: PhoneGoogle, notYet: String? = 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Standing(session: PhoneSession, google: PhoneGoogle, state: PhoneGoogle.State, mac: String, notYet: String?, browse: (String) -> Unit) {
+private fun Standing(session: PhoneSession, google: PhoneGoogle, state: PhoneGoogle.State, mac: String, notYet: String?, checking: Boolean, browse: (String) -> Unit) {
     val palette = LocalPalette.current
     val scope = rememberCoroutineScope()
     /** The account whose sign-out waits for its confirm. */
@@ -113,7 +113,7 @@ private fun Standing(session: PhoneSession, google: PhoneGoogle, state: PhoneGoo
         Account(session, google, state, row, mac, notYet, browse) { signingOut = row }
     }
     if (google.homeTakesReturn) {
-        notYet?.let { Text(it, style = PhoneFonts.callout, color = palette.warning, modifier = Modifier.testTag("google-not-yet")) }
+        notYet?.let { Text(it, style = PhoneFonts.callout, color = if (checking) palette.secondary else palette.warning, modifier = Modifier.testTag("google-not-yet")) }
         if (state.rows.isEmpty() && google.addNeedsSetup) {
             PhoneButton(
                 PhoneMessages.`integrationsGoogleSetUp`(), primary = true, enabled = notYet == null && !state.busy && session.canChange,

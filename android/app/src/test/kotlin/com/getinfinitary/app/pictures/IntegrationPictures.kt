@@ -50,6 +50,23 @@ fun IntegrationsBlockedPicture() = PhoneLook {
     }
 }
 
+/** A computer that has not said yet whether it can keep a sign-in: its connections stand, and every new one waits. */
+@Composable
+fun IntegrationsCheckingPicture() = PhoneLook {
+    Box(Modifier.fillMaxSize().background(LocalPalette.current.panel).padding(PhoneTheme.space4)) {
+        ConnectionsList(
+            PhoneConnectionsPage(
+                title = "Connections",
+                rows = listOf(PhoneConnectionsPage.Row("mcp-linear", "Linear", "mcp.linear.app · 3 actions", PhoneDotTone.Ok, "ok")),
+                blocked = "Checking whether harbor can keep a sign-in…", checking = true,
+                addTitle = "Add an integration",
+                adds = listOf("Notion", "Slack", "X", "Discord", "MCP server").map { Add(it.lowercase(), it, off = true) },
+            ),
+            onOpen = {}, onAdd = {},
+        )
+    }
+}
+
 /** An app to make on the service's own page: each step with its page or the value to copy, then what comes back. */
 @Composable
 fun IntegrationAppStepsPicture() = Step(

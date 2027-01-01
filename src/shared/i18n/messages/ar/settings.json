@@ -2288,6 +2288,7 @@
   "settingsPhoneConnectionRulesNote": "غيّر هذه من الإعدادات ← التكاملات، في Infinitary على حاسوب.",
   "settingsPhoneConnectionSlackManifest": "البيان، إذا فُتحت صفحة Slack فارغة",
   "settingsPhoneConnectionStays": "تبقى عمليات تسجيل الدخول على {computer}. أضف تكاملًا أو أزله هناك.",
+  "settingsPhoneConnectionStoreChecking": "جارٍ التحقق مما إذا كان {computer} يستطيع الاحتفاظ بتسجيل دخول…",
   "settingsPhoneConnectionStoreClosed": "يتعذر فتح الأسرار على {computer}، لذا لا يستطيع الاحتفاظ بتسجيل دخول. لمعرفة السبب، افتح الإعدادات ← الأسرار في Infinitary على حاسوب.",
   "settingsPhoneConnectionStoreLocked": "الأسرار مقفلة على {computer}، لذا لا يستطيع الاحتفاظ بتسجيل دخول. افتح قفلها من الإعدادات ← الأسرار، في Infinitary على حاسوب.",
   "settingsPhoneConnectionStoreNoKeyring": "لا توجد سلسلة مفاتيح بعد في مخزن الأسرار على {computer}، لذا لا يستطيع الاحتفاظ بتسجيل دخول. اختر «إعداد سلسلة المفاتيح» من الإعدادات ← الأسرار، في Infinitary على حاسوب.",

@@ -2088,6 +2088,7 @@
   "settingsPhoneConnectionRulesNote": "请在电脑上的 Infinitary 中，前往设置 → 集成更改这些规则。",
   "settingsPhoneConnectionSlackManifest": "应用清单（Slack 的页面打开为空时用）",
   "settingsPhoneConnectionStays": "登录保留在 {computer} 上。请在那里添加或移除集成。",
+  "settingsPhoneConnectionStoreChecking": "正在检查 {computer} 能否保存登录…",
   "settingsPhoneConnectionStoreClosed": "{computer} 上的机密无法打开，因此不能保存登录。要查看原因，请在电脑上的 Infinitary 中打开设置 → 机密。",
   "settingsPhoneConnectionStoreLocked": "{computer} 上的机密已锁定，因此不能保存登录。请在电脑上的 Infinitary 中，前往设置 → 机密解锁。",
   "settingsPhoneConnectionStoreNoKeyring": "{computer} 上的机密存储还没有密钥环，因此不能保存登录。请在电脑上的 Infinitary 中，前往设置 → 机密，选择“设置密钥环”。",

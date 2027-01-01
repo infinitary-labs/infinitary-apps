@@ -4,6 +4,7 @@ import { cardNoteParts } from "@shared/cardParts";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import type { FrameAnnotationTarget, FramePicture } from "@shared/plugins/bridge";
 import { useLayoutEffect, useMemo, useRef } from "react";
+import { showCardFace } from "../app/cardFace";
 import { useShellStore } from "../app/store";
 import type { FrameController } from "../plugins/frames/frameController";
 import { whenFrameHeld } from "../plugins/frames/frameFocus";
@@ -176,6 +177,7 @@ export function revealNote(
   edit = false,
   mark?: number,
 ): Promise<NoteReveal> {
+  showCardFace(cardId);
   return bridges.get(cardId)?.reveal(note, edit, mark) ?? Promise.resolve("unavailable");
 }
 

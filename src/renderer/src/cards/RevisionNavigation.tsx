@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { useShellStore } from "../app/store";
 import { coveredEdges, moveWords } from "../design/cards/phoneCard";
 import { focusWithRing } from "../design/focus";
@@ -106,17 +107,24 @@ export function RevisionNavigation({
   offerId,
   active,
   onOpen,
+  onFace,
   children,
 }: {
   cardId: string;
   offerId?: string;
   active: boolean;
   onOpen?: () => void;
+  /** The thread is on the card's other side: shows the one the changed part is on, at once. */
+  onFace?: (() => void) | undefined;
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const body = useRef<RevealBody | null>(null);
   const origin = useRef<HTMLElement | null>(null);
+  /** The link that led here, by name: the side it stood on is gone while the other shows. */
+  const originLink = useRef<string | null>(null);
+  const turns = useRef({ onOpen, onFace });
+  turns.current = { onOpen, onFace };
   const request = useRef(0);
   const selected = useRef<{ message: number; target: number } | null>(null);
   const latest = useRef({ offerId, active });
@@ -127,9 +135,19 @@ export function RevisionNavigation({
       offerId,
       body,
       returnFocus: () => {
-        const link = origin.current;
+        let link = origin.current;
+        const name = originLink.current;
         origin.current = null;
-        if (!link?.isConnected || !latest.current.active) return false;
+        originLink.current = null;
+        if (!latest.current.active || !link) return false;
+        if (turns.current.onFace && name) {
+          flushSync(() => turns.current.onOpen?.());
+          link =
+            root.current?.querySelector<HTMLElement>(
+              `[data-revision-link="${CSS.escape(name)}"]`,
+            ) ?? null;
+        }
+        if (!link?.isConnected) return false;
         focusWithRing(link, { preventScroll: true });
         return true;
       },
@@ -150,6 +168,8 @@ export function RevisionNavigation({
         // here, and an Escape from there returns to this link, never an
         // earlier one.
         origin.current = keyboard ? opener : null;
+        originLink.current = `${message.id}:${target.id}`;
+        turns.current.onFace?.();
         let found = false;
         if (current.region === "body" && current.start !== undefined) {
           found =
@@ -161,7 +181,9 @@ export function RevisionNavigation({
               : current.region === "title"
                 ? "[data-card-title]"
                 : "[data-card-body]";
-          const place = root.current?.querySelector<HTMLElement>(selector);
+          const place = [...(root.current?.querySelectorAll<HTMLElement>(selector) ?? [])].find(
+            (part) => !part.closest("[inert]"),
+          );
           if (place) {
             if (current.region === "whole" || current.region === "preview") {
               scrollRevision(
@@ -189,8 +211,8 @@ export function RevisionNavigation({
         if (attempt !== request.current || latest.current.offerId !== message.revisionShown.offerId)
           return undefined;
         if (!found && keyboard) {
-          origin.current = null;
-          focusWithRing(opener, { preventScroll: true });
+          origin.current = opener;
+          value.returnFocus();
         }
         return found;
       },
@@ -218,6 +240,12 @@ export function RevisionNavigation({
           ? targets.findIndex((t) => t.id === selected.current?.target)
           : -1;
       const target = targets[(previous + 1) % targets.length]!;
+      if (onFace) {
+        // The thread is on the other side, and the part it names on this one.
+        const from = document.activeElement;
+        void value.go(row, target, from instanceof HTMLElement ? from : host, true);
+        return;
+      }
       onOpen?.();
       const reach = (tries: number) => {
         const link = host.querySelector<HTMLButtonElement>(
@@ -235,7 +263,7 @@ export function RevisionNavigation({
     };
     host.addEventListener("fm-next-revision", next);
     return () => host.removeEventListener("fm-next-revision", next);
-  }, [active, messages, onOpen]);
+  }, [active, messages, onOpen, onFace, value]);
   return (
     <Context.Provider value={value}>
       <div

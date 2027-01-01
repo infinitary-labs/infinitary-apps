@@ -858,6 +858,14 @@ One sharp edge paid for there: `--rail-docked-left|right` are REGISTERED (`@prop
 An unregistered custom property computes to its own token stream, so `--rail-docked-left: var(--rail-width)` reads back through `getComputedStyle` as the literal `max(300px, 20vw)` and parses as `NaN`; the ladder then placed the pair as if nothing were docked and it sat under the rail.
 `useShellLayout` also observes the STAGE's size, because a rail docking or undocking is not a render of the card layer.
 
+### The thread on a phone's screen
+
+A paired browser narrower than the desktop layout has no room beside a card, so there the thread is on the card's back (`docs/browser-door.md`, "On a phone's screen").
+`entryView` answers `home: "back"` while the back shows, and `turns` for a card that has one.
+The shell's `cardSides` keeps each card's side and how many of the others' messages its back has shown, by the rules in `cards/cardSide.ts`.
+The thread's key, ⌘\, turns the card over and back, and no arriving line does, unlike the desktop's collapse.
+`src/renderer/src/cards/cardSide.test.ts` tries every order of up to six events against those rules, and `tests/browser/phone-layout.test.tsx` drives both sides.
+
 ### Keeping your place
 
 The captain asked for a thread that stops pulling them down while they reread a longer reply (INF-3124, direction B).

@@ -123,6 +123,8 @@ export type WindowFacts = {
   cardBodyShown?: boolean;
   /** The shown card's thread shows its jump down: the captain reads above its foot. */
   threadJump?: boolean;
+  /** On a phone's screen: the shown card has its thread on its back. */
+  cardTurns?: boolean;
   /** The shown card draws its sound strip: the captain pressed one of its clips' Listen. */
   soundStrip?: boolean;
   /** The shown card's row offers Allow, or Turn on microphone. */
@@ -561,6 +563,8 @@ const REFUSALS: Readonly<
     if (refused) return refused;
     if (s.recording) return m.refuseARecordingIsRunning();
     const entry = shownEntry(s);
+    // A phone's card turns over, a past or ended one's too.
+    if (facts.cardTurns) return null;
     // A browser view's docked request opens beside its page or folds under it.
     if (entry?.browserTaskId !== undefined && facts.browserReply) return null;
     if (!entry || isHeldEntry(entry) || !cardTakesReplies(entry))

@@ -117,7 +117,7 @@ export function drawStageSlots({
   closeRecord: () => void;
   onCardAction: StackedCardProps["onAction"];
   openPictures: StackedCardProps["onPicture"];
-  showThread: (open: boolean, byKey: boolean) => void;
+  showThread: (open: boolean, byKey: boolean, toField?: boolean) => void;
   working: (entry: StackEntry) => boolean;
 }) {
   return slotRoles(stage).map(({ id, key, role }) => {

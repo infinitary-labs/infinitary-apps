@@ -32,6 +32,29 @@ export const PHONE_PLATE: CSSProperties = {
   overflow: "visible",
 };
 
+/** The phone's head and footer span the scroller, whose words keep their padding. */
+export const PHONE_EDGE_TO_EDGE: CSSProperties = {
+  flexShrink: 0,
+  marginInline: "-20px calc(var(--bar-room) - 20px)",
+};
+
+/** The one scroller of a phone card's side, which reaches past the card under both bars. */
+export const PHONE_WHOLE: CSSProperties = {
+  position: "relative",
+  flex: 1,
+  minHeight: 0,
+  display: "flex",
+  flexDirection: "column",
+  marginBlock: "calc(-1 * var(--bars-room-top, 0px)) calc(-1 * var(--bars-room-foot, 0px))",
+  overflowY: "auto",
+  scrollbarGutter: "stable",
+  paddingBlock: 0,
+  paddingInline: "20px calc(20px - var(--bar-room))",
+  fontSize: "var(--text-base)",
+  color: "var(--fg-2)",
+  lineHeight: "var(--leading-body)",
+};
+
 /** What the page's two bars cover of the scroller, which stands under both: its first and last rows are as tall. */
 export function barRooms(scroller: HTMLElement): { top: number; foot: number } {
   const height = (end: string) =>
@@ -99,7 +122,8 @@ export type PhoneCard = {
   headStays: boolean;
 };
 
-export function usePhoneCard(enabled: boolean): PhoneCard {
+/** `holds`: its footer stays at the card's foot whatever it takes, as the reply box under a thread does. */
+export function usePhoneCard(enabled: boolean, holds = false): PhoneCard {
   const head = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLDivElement>(null);
   const side = useOnItsSide(enabled);
@@ -112,7 +136,7 @@ export function usePhoneCard(enabled: boolean): PhoneCard {
    * that moved then would take the button from under it.
    */
   const pressed = useRef(false);
-  const headStays = !(side && follows);
+  const headStays = !(side && (follows || holds));
   // Every render: the footer comes with a prepared card's chrome, and its rows come and go.
   useLayoutEffect(() => {
     const top = head.current;
@@ -128,6 +152,7 @@ export function usePhoneCard(enabled: boolean): PhoneCard {
       // A reply grows its field as it is typed, and the message box the page's foot: neither moves the footer.
       if (stage === 0 || (decided.current && (pressed.current || writtenIn()))) return;
       decided.current = true;
+      if (holds) return;
       setFollows(
         footerFollows(top.offsetHeight, footer?.offsetHeight ?? 0, stage + keyboardHeight()),
       );
@@ -248,9 +273,13 @@ export function coveredEdges(scroller: HTMLElement): { above: number; below: num
   const at = scroller.scrollTop;
   const left = scroller.scrollHeight - scroller.clientHeight - at;
   const lifts = root.hasAttribute("data-phone-bar-stays") ? 0 : at;
+  const holds = scroller.querySelector(":scope > [data-card-foot-holds]") !== null;
   return {
     above: rest.above - Math.min(room, Math.max(0, lifts)),
-    below: Math.min(rest.below, Math.max(0, rest.below - left)),
+    below: Math.max(
+      holds ? ownEdge(scroller, COVERED.below) : 0,
+      Math.min(rest.below, Math.max(0, rest.below - left)),
+    ),
   };
 }
 

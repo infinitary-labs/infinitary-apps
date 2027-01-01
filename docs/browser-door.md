@@ -480,13 +480,11 @@ A window command for a part no phone page has does nothing there, and one for a 
 No key cap is drawn beside a control.
 
 A card reads as in the iPhone app (`docs/ios.md`, "Cards on the phone"; `src/renderer/src/design/cards/phoneCard.ts`).
-Its body is the one scroller of the whole card, its top line, footer and replies included, so a finger that starts anywhere on the card moves the words.
+Its body is the one scroller of the whole card, its top line and footer included, so a finger that starts anywhere on the card moves the words.
 The footer holds the checks, the reply box and the buttons, in that order.
 It comes after the words while it and the top line take more than a quarter of the stage's room (`footerFollows`,
 the iPhone's `PhoneCardPane.pinShare`),
-and otherwise stays at the card's foot;
-the replies stand after a footer that follows,
-and before one that stays.
+and otherwise stays at the card's foot.
 Only heights that moving the footer does not change decide its place, and typing a reply or the keyboard it raises never moves it.
 One top line stays while the words are read:
 the kind,
@@ -499,14 +497,31 @@ A reply being typed stays in view over the keyboard.
 What the top line and a footer that stays cover is said on the scroller itself (`coveredEdges`), and find, the reading keys, revision links and the reading place all measure from there.
 The desktop layout keeps its head and footer outside the scroller.
 
-Reading a card on steps the top bar,
-the bottom bar and a footer that stays aside,
+A card's replies are on its back, as in the iPhone app (`docs/ios.md`, "A card's thread is on its back"; `src/renderer/src/cards/CardBack.tsx`).
+Once a card has a message, one line above its reply box names who wrote last and their newest words (`TurnLine`, `src/renderer/src/cards/CardThread.tsx`),
+then that the author is working, how many messages came since the back last showed, or how many there are.
+That line, Chat with nothing typed, or the thread's key turns the card over in `--dur-med`, a cut with reduced motion (`useCardTurn`, `src/renderer/src/app/stage/cardTurn.ts`).
+The back's top line holds Card, which turns it back, the thread's count and the card's corner buttons, over the card's title in one quiet line;
+the messages follow,
+and its foot holds the same reply box and buttons and always stays.
+Only the person turns a card (`src/renderer/src/cards/cardSide.ts`, the page's `cardSides`):
+a reply that lands while the face shows marks the line,
+a revision that lands while the back shows marks Card `updated`,
+and a reply they send from either side shows the back, where it stands.
+Both sides share one draft, each keeps its own reading place, and the caret moves with the card.
+The side that faces away is `inert`, so it takes no tap, no focus and no screen reader, and its body runs on there.
+A card with masked fields leaves the button that sends them off its back.
+What works on the body, such as a revision link, a question's step or Point at a part, turns the card to its face first.
+A past card's line and back are the same, with no reply box.
+
+Reading a card on, on either side, steps the top bar,
+the bottom bar and a face's footer that stays aside,
 by the phone apps' one rule (`docs/ios.md`,
 "Reading a card nearly full screen";
 `src/renderer/src/phone/phoneChrome.ts`).
 40 px of unbroken scroll down hides them.
 24 px up, an upward flick of 600 px a second, the card's top, rest at its end, a tap on its top line, another card, focus on a control, a new window size and the page coming forward bring them back.
-Near the end the bottom bar and a footer that stays ride in with the scroll, and the top bar waits until the words rest.
+Near the end the bottom bar and that footer ride in with the scroll, and the top bar waits until the words rest.
 Nothing hides on a card that overflows its room by less than 120 px, during a live call on any device, while a choice can be taken back, or while a field is typed in;
 while the reach line shows, the top bar stays and only the rest goes.
 While the bars are away the card's top line shows the pager's count, and a task key or kind that does not fit whole beside it gives way.

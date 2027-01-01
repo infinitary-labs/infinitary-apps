@@ -1,4 +1,5 @@
 import { type Browser, chromium, expect, type Locator, type Page, test } from "@playwright/test";
+import { CARD_CHAT_LABEL } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
@@ -6,12 +7,23 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
+import { FM_THREAD_CARD_TITLE } from "./crewCards";
+import { THREAD_PROSE_REPLY, THREAD_REVISE_REPLY } from "./crewScripts";
 import { cardBody, panelBody } from "./frames";
 import { launchApp } from "./launch";
 import { type Point, settled, within } from "./layout";
 import { pairTab } from "./pairedBrowser";
+import { promptInput } from "./prompt";
+import { nowFrame, pressRow, recordFrame, showRecordTab } from "./rails";
 import { readSavedData } from "./savedData";
-import { shownCard, shownEntry } from "./stack";
+import {
+  FM_THREAD_CARD_REVISED_TITLE,
+  FM_THREAD_PROMPT_MARKER,
+  FM_THREAD_PROSE_ANSWER,
+  FM_THREAD_REVISE_ANSWER,
+  firstmateThread,
+} from "./scenarios/firstmateThread";
+import { cardReply, shownCard, shownEntry } from "./stack";
 
 /**
  * The phone layout in a real paired tab (docs/browser-door.md, "On a phone's
@@ -25,7 +37,9 @@ import { shownCard, shownEntry } from "./stack";
  * part of a long card moves its words, up to its last button (INF-24186's
  * approved plan, part "footer-follows-words"), and one that reads on steps the
  * page's bars aside until it turns back or the words end (the same plan's part
- * "bars-step-aside"). The layout itself is tests/browser/phone-layout.test.tsx's.
+ * "bars-step-aside"). A card's replies are on its back: the line over the reply
+ * box, Chat and Card turn it, and a reply from the first mate's computer never
+ * does (the same plan's part "replies-on-the-back"). The layout itself is tests/browser/phone-layout.test.tsx's.
  */
 
 const FIRST = "Choose the harbour for Friday";
@@ -38,6 +52,7 @@ const LONG_BODY = Array.from(
   (_, n) =>
     `<p>Rule ${n + 1}. A boat over nine metres takes the outer wall from October to March, and its owner tells the harbour office the day before it leaves.</p>`,
 ).join("");
+const QUAY_ANSWER = "The east one.";
 const STAYS = "Log the winter storms";
 /** Long enough together, in the reply box's column, that the footer comes after the words. */
 const LONG_CHOICES = ["Agree every rule", "Ask the boat owners", "Leave them for spring"];
@@ -338,6 +353,213 @@ test("a finger that starts anywhere on a long card moves its words, down to its 
     expect(held.foot).toBeGreaterThan(shown.foot);
     expect(held.foot).toBeLessThan(852);
     expect(await barsAndWords(tab, STAYS)).toEqual({ ...shown, words: held.words });
+  } finally {
+    await browser?.close();
+    await launched.close();
+  }
+});
+
+/** Every control and field of the page a screen reader is told of, as Chromium's accessibility tree holds them. */
+async function spoken(tab: Page, role: string, name: string): Promise<number> {
+  const reader = await tab.context().newCDPSession(tab);
+  const { nodes } = await reader.send("Accessibility.getFullAXTree");
+  await reader.detach();
+  return nodes.filter(
+    (node) => !node.ignored && node.role?.value === role && node.name?.value === name,
+  ).length;
+}
+
+test("a card's replies are on its back, and only the person's own tap or reply turns it", async () => {
+  test.setTimeout(180_000);
+  const userDataDir = scratchDir("infinitary-browser-phone-back-");
+  const db = openDatabase(userDataDir);
+  const cards = new CardStore(db);
+  const tasks = new TaskService({ db, strict: true });
+  cards.upsert({
+    id: "harbour-rules",
+    title: LONG,
+    author: "firstmate",
+    meta: "firstmate",
+    priority: 10,
+    body: LONG_BODY,
+    status: "ready",
+    createdAt: Date.now(),
+    actions: [{ id: "agree", label: "Agree every rule", default: true }],
+  });
+  for (let line = 1; line <= 16; line++)
+    cards.appendMessage({
+      cardId: "harbour-rules",
+      who: line % 2 ? "captain" : "firstmate",
+      text: `Note ${line}. The outer wall takes the long boats, and the harbour office hears of each the day before it leaves.`,
+    });
+  const answered = seedTask(tasks, { id: "harbour-lamps", title: TASK, status: "completed" });
+  cards.upsert({
+    id: "harbour-lamps-card",
+    taskId: answered.id,
+    title: THIRD,
+    author: "firstmate",
+    meta: "firstmate",
+    priority: 5,
+    body: "<p>The boat takes fuel at the east quay.</p>",
+    status: "ready",
+    createdAt: Date.now(),
+    actions: [],
+  });
+  cards.appendMessage({ cardId: "harbour-lamps-card", who: "captain", text: "Which quay?" });
+  cards.appendMessage({ cardId: "harbour-lamps-card", who: "firstmate", text: QUAY_ANSWER });
+  cards.resolve("harbour-lamps-card", "close");
+  tasks.close(answered.id, {
+    status: "done",
+    reason: "answered",
+    actor: "captain",
+    text: "answered",
+  });
+  db.close();
+  const launched = await launchApp({
+    userDataDir,
+    withMockProvider: true,
+    scenarios: [firstmateThread],
+    env: { INFINITARY_BROWSER_DOOR_PORT: String(await claimedPort()) },
+  });
+  let browser: Browser | undefined;
+  try {
+    browser = await chromium.launch();
+    const tab = await browser.newPage({
+      viewport: { width: 393, height: 852 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    await pairTab(launched.app, launched.page, tab);
+    const card = shownEntry(tab);
+    const line = card.locator("[data-thread-cue-turns]");
+    const back = card.locator("[data-card-back]");
+    const face = card.locator("[data-response-card]");
+    const turnBack = back.locator("[data-card-turn-back]");
+    const said = back.locator("[data-thread-message]");
+    const onBack = async () => {
+      await expect(face).toHaveAttribute("inert", "");
+      await expect(back).toBeVisible();
+      await expect(back).not.toHaveAttribute("inert", "");
+    };
+    const onFace = async () => {
+      await expect(back).toHaveCount(0);
+      await expect(face).not.toHaveAttribute("inert", "");
+    };
+
+    // The line says who wrote last and how many there are; a tap shows the thread, and Card the words.
+    await expect(shownCard(tab, LONG)).toBeVisible();
+    await expect(line).toContainText("Note 16.");
+    await expect(line).toContainText(m.cardThreadMessageCount({ count: 16 }));
+    await line.tap();
+    await onBack();
+    await expect(said).toHaveCount(16);
+    await expect(said.last()).toBeInViewport();
+    // Only the side that shows is there for a screen reader: one reply box and one of each button.
+    expect(await spoken(tab, "textbox", m.cardThreadReplyField())).toBe(1);
+    expect(await spoken(tab, "button", "Agree every rule")).toBe(1);
+
+    // A finger reads the thread on: the bars step aside, and the reply box stays in sight.
+    const top = () => tab.locator("button[data-phone-settings]").boundingBox();
+    const scroller = card.locator("[data-card-body]");
+    for (let turn = 0; turn < 12 && (await scrolled(tab)) > 0; turn++)
+      await drag(tab, { x: 196, y: 300 }, 0, 260);
+    expect(await scrolled(tab)).toBe(0);
+    await drag(tab, { x: 196, y: 420 }, 0, -130);
+    await scrolled(tab);
+    const settings = await settled(tab, top);
+    expect((settings?.y ?? 0) + (settings?.height ?? 0)).toBeLessThanOrEqual(0);
+    expect(await inSight(tab, back.getByRole("textbox"))).toBe(true);
+    await drag(tab, { x: 196, y: 300 }, 0, 60);
+    await scrolled(tab);
+    expect((await settled(tab, top))?.y).toBeGreaterThanOrEqual(0);
+
+    // One draft serves both sides, and each keeps its place.
+    await back.getByRole("textbox").fill("Half a thought");
+    const readTo = await scrolled(tab);
+    await turnBack.tap();
+    await onFace();
+    await expect(face.getByRole("textbox")).toHaveValue("Half a thought");
+    await expect(cardBody(tab, LONG).getByText("Rule 1.")).toBeVisible();
+    await face.getByRole("textbox").fill("");
+    await line.tap();
+    await onBack();
+    expect(await scrolled(tab)).toBe(readTo);
+    expect(await scroller.evaluate((element) => element.hasAttribute("data-card-whole"))).toBe(
+      true,
+    );
+    await turnBack.tap();
+    await onFace();
+
+    // A reply sent from the face turns the card to show it, and the first mate has it.
+    await promptInput(launched.page).fill(FM_THREAD_PROMPT_MARKER);
+    await promptInput(launched.page).press("Enter");
+    await expect(shownCard(launched.page, FM_THREAD_CARD_TITLE)).toBeVisible({ timeout: 30_000 });
+    const cardId = (await cardReply(launched.page).row.getAttribute("data-card-reply")) ?? "";
+    for (let step = 0; step < 3 && !(await shownCard(tab, FM_THREAD_CARD_TITLE).count()); step++) {
+      await tab.locator("[data-phone-page=previous]").first().tap();
+      await settled(tab, () => card.boundingBox());
+    }
+    await expect(shownCard(tab, FM_THREAD_CARD_TITLE)).toBeVisible();
+    await expect(line).toHaveCount(0);
+    await face.getByRole("textbox").fill(THREAD_PROSE_REPLY);
+    await face.getByRole("button", { name: CARD_CHAT_LABEL, exact: true }).tap();
+    await onBack();
+    await expect(back.getByText(THREAD_PROSE_REPLY)).toBeInViewport();
+    await expect(back.getByText(FM_THREAD_PROSE_ANSWER)).toBeVisible({ timeout: 30_000 });
+    const kept = () =>
+      launched.page.evaluate(async (id) => {
+        const { messages } = await window.infinitary.cards.thread(id);
+        return messages.map(({ who, text }) => `${who}: ${text}`);
+      }, cardId);
+    expect(await kept()).toEqual([
+      `captain: ${THREAD_PROSE_REPLY}`,
+      `firstmate: ${FM_THREAD_PROSE_ANSWER}`,
+    ]);
+
+    // The first mate's next answer lands while the face shows: the line marks it, and the card stays.
+    await turnBack.tap();
+    await onFace();
+    const home = cardReply(launched.page);
+    await home.field.fill(THREAD_PROSE_REPLY);
+    await home.send.click();
+    await expect.poll(async () => (await kept()).length, { timeout: 30_000 }).toBe(4);
+    await expect(line).toContainText(m.cardThreadNewCount({ count: "1" }));
+    await onFace();
+
+    // A revision that lands while the back shows marks Card, and the back stays.
+    await line.tap();
+    await onBack();
+    await expect(turnBack).not.toContainText(m.cardThreadCardUpdated());
+    await home.field.fill(THREAD_REVISE_REPLY);
+    await home.send.click();
+    await expect(back.getByText(FM_THREAD_REVISE_ANSWER)).toBeVisible({ timeout: 30_000 });
+    await expect(turnBack).toContainText(m.cardThreadCardUpdated());
+    await onBack();
+    await turnBack.tap();
+    await onFace();
+    await expect(shownCard(tab, FM_THREAD_CARD_REVISED_TITLE)).toBeVisible();
+    await expect(line).toContainText(FM_THREAD_REVISE_ANSWER);
+
+    // An answered card, opened from its task's record, has the same line and back, with no reply box.
+    await tab.getByRole("tab", { name: m.phoneTabTasks(), exact: true }).tap();
+    await nowFrame(tab)
+      .locator('[data-now-group-header="landed"]')
+      .evaluate((el) => (el as HTMLElement).click());
+    await pressRow(tab, answered.key);
+    await showRecordTab(tab, "cards");
+    await recordFrame(tab)
+      .locator("[data-record-card] button")
+      .first()
+      .evaluate((el) => (el as HTMLElement).click());
+    await expect(tab.locator('[data-past-card="harbour-lamps-card"]')).toBeVisible();
+    await expect(line).toContainText(QUAY_ANSWER);
+    await line.tap();
+    await expect(back).toBeVisible();
+    await expect(said).toHaveCount(2);
+    await expect(back.getByRole("textbox")).toHaveCount(0);
+    await turnBack.tap();
+    await expect(back).toHaveCount(0);
+    await expect(tab.locator('[data-past-card="harbour-lamps-card"]')).toBeVisible();
   } finally {
     await browser?.close();
     await launched.close();

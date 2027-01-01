@@ -124,7 +124,9 @@ export function PastCardColumn({
   size,
   maximized = false,
   surface = true,
-  threadBelow = false,
+  lead,
+  away = false,
+  style,
   onDrawn,
   onInteraction,
   onPicture,
@@ -137,8 +139,11 @@ export function PastCardColumn({
   /** The card is maximized, told to its body's document with its size. */
   maximized?: boolean;
   surface?: boolean;
-  /** The phone layout: its thread follows its body in the one scrolling column. */
-  threadBelow?: boolean;
+  /** On a phone's screen, its thread's latest line, which turns the card over (`TurnLine`). */
+  lead?: React.ReactNode;
+  /** Its back shows: this side takes nothing. */
+  away?: boolean;
+  style?: React.CSSProperties;
   onDrawn?: () => void;
   onInteraction?: () => void;
   onPicture?: React.ComponentProps<typeof HtmlCardBody>["onPicture"];
@@ -244,13 +249,9 @@ export function PastCardColumn({
           )}
         </>
       )}
-      thread={
-        threadBelow ? (
-          <div data-card-thread-below="" data-past-thread="">
-            <MessageList messages={past.messages} />
-          </div>
-        ) : undefined
-      }
+      comment={lead}
+      away={away}
+      style={style}
       attachment={
         refusedLink !== null || past.files?.length ? (
           <>

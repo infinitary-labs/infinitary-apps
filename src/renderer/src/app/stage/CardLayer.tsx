@@ -246,6 +246,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const threads = useShellStore((s) => s.threads);
   const closedThreadIds = useShellStore((s) => s.closedThreadIds);
   const openedThreadIds = useShellStore((s) => s.openedThreadIds);
+  const cardSides = useShellStore((s) => s.cardSides);
+  const turnCard = useShellStore((s) => s.turnCard);
   const crewActivity = useShellStore((s) => s.crewActivity);
   const firstmateBusy = useShellStore((s) => s.firstmateBusy);
   const loadThread = useShellStore((s) => s.loadThread);
@@ -405,6 +407,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     replyNotes,
     closedThreadIds,
     openedThreadIds,
+    cardSides,
     cardDrags,
     defaultCardSize,
     cards,
@@ -1258,7 +1261,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // The thread collapses into the card's foot or opens beside it again. A
   // reply field that has focus keeps it; otherwise focus goes to what
   // undoes the move: the latest line, or the thread's collapse.
-  const showThread = (open: boolean, byKey: boolean) => {
+  const showThread = (open: boolean, byKey: boolean, toField = false) => {
     if (!cardId) return;
     // A browser view's docked request opens beside its page or folds to its
     // latest line under it (docs/task-browser.md, "The request beside the
@@ -1283,8 +1286,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     // A Chat-first card's thread opens to take a reply: its field takes the caret instead.
     const replying = open && view?.chatFirst === true;
     threadFocus.current =
-      typing || replying ? null : { cardId, to: open ? "collapse" : "cue", byKey };
-    if (browserColumn) setRequestColumn(request?.cardId ?? cardId, open ? "open" : "folded");
+      typing || replying || toField ? null : { cardId, to: open ? "collapse" : "cue", byKey };
+    if (phone) turnCard(cardId, open);
+    else if (browserColumn) setRequestColumn(request?.cardId ?? cardId, open ? "open" : "folded");
     else if (open) openThread(cardId);
     else closeThread(cardId);
   };
@@ -1321,13 +1325,17 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             if (!listing && !phone) toggleSize(true);
           },
           minimize: putAside,
-          // On a phone only a thread a masked card still holds shut opens.
-          ...(foldsThread && !listing && (!phone || view.chatFirst)
-            ? {
-                thread: () =>
-                  showThread(view.collapsed || (view.chatFirst === true && !view.threadOpen), true),
-              }
-            : {}),
+          ...(view?.turns
+            ? { thread: () => showThread(view.home !== "back", true) }
+            : foldsThread && !listing && !phone
+              ? {
+                  thread: () =>
+                    showThread(
+                      view.collapsed || (view.chatFirst === true && !view.threadOpen),
+                      true,
+                    ),
+                }
+              : {}),
         }
       : null;
   const working = (entry: StackEntry) => entryWorking(entry, firstmateBusy, crewActivity);

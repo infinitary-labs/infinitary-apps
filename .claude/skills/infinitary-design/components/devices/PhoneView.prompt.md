@@ -251,16 +251,22 @@ Tasks uses the desktop's five groups, search, status/key/title/project rows and 
 
 ## A card in a phone's browser
 
-A paired browser on a phone draws a card as the native app does: one scroller holds the top line, the words, the footer and the replies, so a finger that starts anywhere on the card moves the words, and a sideways one still turns to the next card.
+A paired browser on a phone draws a card as the native app does: one scroller holds the top line, the words and the footer, so a finger that starts anywhere on the card moves the words, and a sideways one still turns to the next card.
 The footer holds the checks, the reply row and the buttons, in that order.
-While it and the top line take more than a quarter of the stage's room it comes after the words with no line over it, and the replies follow it; otherwise it stays at the card's foot under a hairline, and the replies end the words.
+While it and the top line take more than a quarter of the stage's room it comes after the words with no line over it; otherwise it stays at the card's foot under a hairline.
+The replies are on the card's back.
+Once there is one, a line at least 44 px tall stands above the reply box: who wrote last in their color, their newest words cut with an ellipsis, then `working` with a spinner, `1 new` in `--fg-1` with an accent dot, or "N messages" in mono `--text-xs`, and a chevron.
+A tap turns the whole card about its upright axis in `--dur-med`, half to edge-on and half to rest, a cut with reduced motion; tapping again on the way turns it back from where it is.
+The back's top line holds Card with a chevron the other way, the count and the corner's buttons, with the card's title under it in one muted line; the messages scroll under it, and its foot, the reply box and the buttons, always stays.
+Card reads `updated` with an accent dot when the card was revised meanwhile.
+A past card's back has no foot.
 One line stays at the top while the words are read: the kind dot and label, the task key and the corner's buttons; the key shortens before the buttons do.
 The model chip, the risk dots and every other mark share one wrapping row over the title and scroll away with it.
 With the phone on its side and the footer after the words, that line scrolls away too.
 The words fade over 12 px under the line once they are scrolled.
 A reply being typed keeps 16 px clear of the keyboard, and neither typing nor the keyboard moves the footer to its other place.
 
-Reading on steps the top bar, the bottom bar and a footer that stays aside by the apps' own rule (`docs/browser-door.md`, "On a phone's screen"), and the card's edges move out to 8 px from the page's.
+Reading on, on either side, steps the top bar, the bottom bar and the face's footer that stays aside by the apps' own rule (`docs/browser-door.md`, "On a phone's screen"), and the card's edges move out to 8 px from the page's.
 Leaving takes `--dur-med` and returning `--dur-quick`, both on `--ease-out`; near the card's end the bottom bar and that footer follow the finger instead; reduced motion fades them where they stand.
 The words never move with them.
 While the bars are away the pager's count stands before the corner's buttons in the top line, in mono at `--text-xs` and `--fg-3`, always whole: a task key that does not fit whole beside it goes first, then the kind.

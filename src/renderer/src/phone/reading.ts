@@ -1,5 +1,6 @@
 import { subscribeCardStage } from "../app/cardStage";
-import { useShellStore } from "../app/store";
+import { shownEntry } from "../app/stack";
+import { type ShellState, useShellStore } from "../app/store";
 import { barRooms, pageMoved } from "../design/cards/phoneCard";
 import { PhoneChrome, type Pin } from "./phoneChrome";
 import { usePhoneStore } from "./phoneStore";
@@ -50,7 +51,14 @@ export function showBars(): void {
   tell();
 }
 
-const STAYING_FOOTER = "[data-card-foot]:not([data-card-foot-follows])";
+/** The footer that steps aside with the bars: neither one that follows the words nor the reply box under a thread. */
+const STAYING_FOOTER = "[data-card-foot]:not([data-card-foot-follows], [data-card-foot-holds])";
+
+/** Whether the shown card shows its back (../cards/cardSide.ts). */
+function backShows(s: ShellState): boolean {
+  const entry = shownEntry(s);
+  return entry !== undefined && s.cardSides[entry.id]?.back === true;
+}
 
 /** The footer that stays at the card's foot, px; 0 while it follows the words or the card has none. */
 function stayingFooter(words: HTMLElement): number {
@@ -198,6 +206,8 @@ export function followReading(): () => void {
   const pages = usePhoneStore.subscribe(showBars);
   const view = useShellStore.subscribe((now, before) => {
     if (now.view !== before.view) showBars();
+    // The other side has a scroller of its own, and starts with every bar shown.
+    if (now.cardSides !== before.cardSides && backShows(now) !== backShows(before)) changed();
   });
   tell();
   return () => {

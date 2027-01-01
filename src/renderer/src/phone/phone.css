@@ -237,29 +237,88 @@ html[data-phone] body {
 }
 
 /* The card */
-.phone-shell [data-card-thread-below] [data-thread-messages] {
-  overflow: visible !important;
-  padding-inline: 0 !important;
-}
-.phone-shell [data-card-thread-below] [data-thread-jump] {
-  display: none;
-}
-.phone-shell [data-card-thread-below] {
-  margin-top: var(--space-3);
-  border-top: 1px solid var(--line-2);
-}
 /* The body holds the whole card (design/cards/phoneCard.ts). Its rows keep their heights, or a card
    longer than its room would squeeze them instead of scrolling. */
 .phone-shell [data-card-whole] > * {
   flex-shrink: 0;
 }
-.phone-shell [data-card-foot-follows] + [data-card-thread-below] {
-  margin-top: 0;
-  padding-bottom: var(--space-3);
+/* The card's back (cards/CardBack.tsx): its messages stand in its one scroller. */
+.phone-shell [data-card-back] [data-thread-messages] {
+  overflow: visible !important;
+  padding-inline: 0 !important;
+}
+.phone-shell [data-card-back] [data-thread-jump] {
+  position: sticky;
+  inset-inline: auto;
+  bottom: calc(var(--card-covered-below, 0px) + var(--bars-room-foot) + var(--space-2));
+  z-index: 1;
+  align-self: center;
+  box-sizing: border-box;
+  /* It stands over the last message and takes no room, so its coming and going moves no words. */
+  height: 28px;
+  margin-top: -28px;
+  transform: none;
+}
+.phone-shell [data-card-back] [data-thread-jump]::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+[data-card-turn-back] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  margin: -8px 0;
+  padding: 0;
+  padding-inline-end: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+[data-card-turn-back]:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+[data-card-back-updated] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+}
+[data-card-back-updated] > i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+[data-card-back-count] {
+  color: var(--fg-3);
+}
+/* The count of the cards takes the thread's place while the bars stand aside. */
+html[data-phone-reading]
+  [data-stage-entry="shown"]
+  [data-card-back-count]:has(+ [data-card-count]) {
+  display: none;
+}
+[data-card-back-title] {
+  overflow: hidden;
+  padding: var(--space-1) 20px var(--space-2);
+  border-bottom: 1px solid var(--line-1);
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* A control the keyboard reaches among the words stops clear of the top line and the footer over them. */
-.phone-shell [data-card-whole] > :is([data-card-lead], [data-card-thread-below]),
-.phone-shell [data-card-whole] > :is([data-card-lead], [data-card-thread-below]) *,
+.phone-shell [data-card-whole] > :is([data-card-lead], [data-card-back-thread]),
+.phone-shell [data-card-whole] > :is([data-card-lead], [data-card-back-thread]) *,
 .phone-shell [data-card-foot-follows] * {
   scroll-margin-block: calc(var(--card-covered-above, 0px) + var(--bars-room-top))
     calc(var(--card-covered-below, 0px) + var(--bars-room-foot));
@@ -392,7 +451,11 @@ html[data-phone-reading][data-phone-bar-stays]
     calc(-1 * var(--edge-top)) 0 calc(-1 * var(--edge-foot)) round calc(var(--radius-l) - 1px)
   );
 }
-.phone-shell [data-card-foot]:not([data-card-foot-follows]) {
+/* The reply box under a thread stays at the card's edge, wherever that reaches. */
+.phone-shell [data-card-foot-holds] {
+  bottom: calc(var(--bars-room-foot) - var(--edge-foot) - var(--foot-sinks, 0px));
+}
+.phone-shell [data-card-foot]:not([data-card-foot-follows], [data-card-foot-holds]) {
   bottom: calc(
     (1 - var(--foot-away)) *
     (var(--bars-room-foot) - var(--foot-sinks, 0px)) -
@@ -456,7 +519,7 @@ html[data-phone-reading] [data-stage-entry="shown"] [data-card-head-words] > [da
   }
   html[data-phone-reading]:not([data-phone-riding])
     [data-stage-entry="shown"]
-    [data-card-foot]:not([data-card-foot-follows]) {
+    [data-card-foot]:not([data-card-foot-follows], [data-card-foot-holds]) {
     --foot-away: 0;
     opacity: 0;
     pointer-events: none;

@@ -1,24 +1,49 @@
-import { cardPresentation } from "@shared/cards";
+import { type CardMessage, cardPresentation } from "@shared/cards";
 import type { Theme } from "@shared/preferences";
-import { type CSSProperties, lazy, Suspense, useCallback, useRef, useState } from "react";
+import { wordedTitle } from "@shared/welcome";
+import {
+  type CSSProperties,
+  lazy,
+  type RefObject,
+  Suspense,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { dockedCardOf } from "../../cards/browserRequest";
-import { CardThread, ReplyRow, ThreadCue } from "../../cards/CardThread";
+import { CardBack } from "../../cards/CardBack";
+import {
+  CardThread,
+  LiveMessageList,
+  MessageList,
+  ReplyRow,
+  ThreadCue,
+  TurnLine,
+} from "../../cards/CardThread";
+import { closeCardFind } from "../../cards/cardFind";
 import { shownCardSize } from "../../cards/cardGeometry";
+import { pastReadingPlaceId } from "../../cards/cardReadingPlace";
+import { changedBehind } from "../../cards/cardSide";
 import { PastCardColumn, PastCardUnreadable, PastThreadColumn } from "../../cards/PastCard";
 import type { CollectAnswers } from "../../cards/PrototypeBody";
 import { RevisionNavigation } from "../../cards/RevisionNavigation";
 import type { StageRole } from "../../cards/SurfaceReveal";
 import { WorkingBeforeThread } from "../../cards/WorkingBeforeThread";
+import { CardFindContext } from "../../design/cards/CardFind";
 import { PHONE_PLATE } from "../../design/cards/phoneCard";
 import { CARD_MAX_HEIGHT, cardFloor } from "../../design/cards/ResponseCard";
 import { usePhoneLayout } from "../../phone/phoneLayout";
 import { useCardKind } from "../../plugins/host";
 import { ConversationCard } from "../ConversationCard";
+import { showCardFace } from "../cardFace";
 import { scrollShownCard } from "../cardStage";
 import { mainMessageRefusal } from "../composer";
 import type { StackEntry } from "../stack";
 import { useShellStore } from "../store";
 import { BrowserRequestColumn, BrowserRequestLine } from "./BrowserRequestColumn";
+import { useCardTurn } from "./cardTurn";
 import type { EntryView } from "./entryView";
 import { cardWorkingSign } from "./entryWorking";
 import { StackedCard, type StackedCardProps } from "./StackedCard";
@@ -41,6 +66,8 @@ const CrewmateView = lazy(() =>
 const TaskBrowserView = lazy(() =>
   import("../../cards/TaskBrowserView").then((module) => ({ default: module.TaskBrowserView })),
 );
+
+const NO_MESSAGES: readonly CardMessage[] = [];
 
 /** The one surface a live card and its thread share (`CardSurface`). */
 const PAIR_SURFACE: CSSProperties = {
@@ -67,15 +94,19 @@ const PAIR_SURFACE: CSSProperties = {
 function CardSurface({
   beside,
   thread,
+  surface,
   children,
 }: {
   beside: boolean;
   thread: number;
+  /** The one box a phone's card turns over (`useCardTurn`). */
+  surface?: RefObject<HTMLDivElement | null>;
   children: React.ReactNode;
 }) {
   const phone = usePhoneLayout();
   return (
     <div
+      ref={surface}
       data-card-surface=""
       data-card-plate={phone ? "" : undefined}
       data-card-pair={beside ? "" : undefined}
@@ -92,6 +123,15 @@ function CardSurface({
     </div>
   );
 }
+
+/** The one cell both sides of a phone's card stand in, so neither's height moves the other's words. */
+const SIDE: CSSProperties = { gridColumn: 1, gridRow: 1 };
+/**
+ * The side not drawn: unseen and under the other. iOS Safari scrolls whatever
+ * frame lies on top, seen or not, and a page hidden by `visibility` may stop
+ * drawing, which a part shown in it waits for.
+ */
+const UNDRAWN: CSSProperties = { ...SIDE, opacity: 0, zIndex: -1, pointerEvents: "none" };
 
 /**
  * A past card's starter puts its words at the head of the main message box,
@@ -144,7 +184,7 @@ export function EntrySurface({
   onAction: StackedCardProps["onAction"];
   onPicture: StackedCardProps["onPicture"];
   /** The thread collapses (false) or opens (true); `byKey` when a key pressed it. Shown entry only. */
-  onThread?: ((open: boolean, byKey: boolean) => void) | undefined;
+  onThread?: ((open: boolean, byKey: boolean, toField?: boolean) => void) | undefined;
   working: boolean;
 }) {
   const kind = useCardKind(
@@ -171,6 +211,7 @@ export function EntrySurface({
   // The card's one collect handle: its footer and its reply row read the
   // body's form through it, wherever the reply row sits.
   const collectRef = useRef<CollectAnswers | null>(null);
+  const phone = usePhoneLayout();
   const beside = view.home === "beside";
   // Where the card's choices go while its thread is open: under the field at
   // the thread's foot, so a choice plainly carries the field's words.
@@ -182,7 +223,24 @@ export function EntrySurface({
     card: useShellStore((s) => dockedCardOf(s.cards, entry)?.card),
     request: useShellStore((s) => dockedCardOf(s.cards, entry)?.request ?? false),
   };
-  const messageCount = useShellStore((s) => s.threads[entry.id]?.length ?? 0);
+  const messages = useShellStore((s) => s.threads[entry.id]) ?? NO_MESSAGES;
+  const messageCount = messages.length;
+  // On a phone's screen the thread is on the card's back, and one box turns over.
+  const onBack = view.home === "back";
+  const surface = useRef<HTMLDivElement>(null);
+  const backDrawn = useCardTurn(entry.id, onBack, surface);
+  const updated = useShellStore((s) => changedBehind(s.cardSides[entry.id], entry.offerId));
+  const [backChoices, setBackChoices] = useState<HTMLDivElement | null>(null);
+  const find = useContext(CardFindContext);
+  const faced = useRef(onBack);
+  useLayoutEffect(() => {
+    if (faced.current === onBack) return;
+    faced.current = onBack;
+    if (active) closeCardFind(false);
+  }, [onBack, active]);
+  const front = backDrawn ? UNDRAWN : SIDE;
+  // Until the card stands edge-on the back takes no part in its height.
+  const back: CSSProperties = backDrawn ? SIDE : { ...UNDRAWN, position: "absolute", inset: 0 };
 
   if (entry.pastCardId) {
     const past = view.past?.state === "ready" ? view.past.card : undefined;
@@ -193,6 +251,56 @@ export function EntrySurface({
           loading={view.past?.state !== "unreadable"}
           onDrawn={drew}
         />
+      );
+    }
+    if (view.turns) {
+      const turned = past.messages;
+      return (
+        <CardSurface beside={false} thread={0} surface={surface}>
+          {(onBack || backDrawn) && (
+            <CardBack
+              cardId={id}
+              title={wordedTitle(past.title, past.body)}
+              count={turned.length}
+              away={!onBack}
+              onCard={(byKey) => onThread?.(false, byKey)}
+              style={back}
+            >
+              {(scroller) => (
+                <div data-past-thread="">
+                  <MessageList
+                    messages={turned}
+                    scroller={scroller}
+                    placeId={pastReadingPlaceId(past.id)}
+                  />
+                </div>
+              )}
+            </CardBack>
+          )}
+          <CardFindContext.Provider value={onBack ? null : find}>
+            <PastCardColumn
+              past={past}
+              theme={theme}
+              width="100%"
+              size={shownCardSize(view.card)}
+              maximized={view.maximized === true}
+              surface={false}
+              lead={
+                <TurnLine
+                  cardId={id}
+                  messages={turned}
+                  onOpen={(byKey) => onThread?.(true, byKey)}
+                />
+              }
+              away={onBack}
+              style={front}
+              onDrawn={drew}
+              onInteraction={onInteraction}
+              onPicture={onPicture}
+              onDraft={draftFromPastCard}
+            />
+          </CardFindContext.Provider>
+        </CardSurface>
       );
     }
     return beside ? (
@@ -233,7 +341,6 @@ export function EntrySurface({
         onInteraction={onInteraction}
         onPicture={onPicture}
         onDraft={draftFromPastCard}
-        threadBelow={view.home === "below"}
       />
     );
   }
@@ -339,7 +446,6 @@ export function EntrySurface({
   // control. It needs a stage under 720px: never in the window, whose minimum
   // is 960px, and always in the card overlay's narrow panel.
   const inPlace = view.home === "in-place";
-  const below = view.home === "below";
   // The card's one field (INF-924): above its choices, under one hairline,
   // while no thread is open beside it, and the foot of the thread column
   // once one is. The same draft either way; the focus follows the field.
@@ -351,7 +457,12 @@ export function EntrySurface({
   // line, or the row a crewmate's card has before its first message.
   const sign = cardWorkingSign(
     entry,
-    { replyable, home: view.home, collapsed: view.collapsed, messages: messageCount },
+    {
+      replyable,
+      home: view.home,
+      collapsed: view.collapsed || view.turns === true,
+      messages: messageCount,
+    },
     working,
   );
   // Mounted while the card could show it, so its held height outlives the turn.
@@ -359,15 +470,25 @@ export function EntrySurface({
     replyable && !beside && messageCount === 0 && sign !== "thread" ? (
       <WorkingBeforeThread card={entry} working={sign === "before-thread"} />
     ) : undefined;
-  const cue =
-    view.collapsed && !inPlace ? (
-      <ThreadCue
-        cardId={id}
-        card={entry}
-        working={sign === "latest-line"}
-        onOpen={(byKey) => onThread?.(true, byKey)}
-      />
-    ) : undefined;
+  const says = view.turns === true && (messageCount > 0 || entry.ended !== undefined);
+  const turnOver = () => onThread?.(true, false, true);
+  const cue = says ? (
+    <ThreadCue
+      cardId={id}
+      card={entry}
+      turns
+      // Said on both sides, so the line never changes as the card turns.
+      working={sign === "latest-line" || (onBack && sign === "thread")}
+      onOpen={(byKey) => onThread?.(true, byKey)}
+    />
+  ) : view.collapsed && !inPlace ? (
+    <ThreadCue
+      cardId={id}
+      card={entry}
+      working={sign === "latest-line"}
+      onOpen={(byKey) => onThread?.(true, byKey)}
+    />
+  ) : undefined;
   const lead =
     cue && beforeThread ? (
       <>
@@ -383,50 +504,93 @@ export function EntrySurface({
       offerId={entry.offerId}
       active={active}
       onOpen={() => onThread?.(true, true)}
+      onFace={view.turns ? () => showCardFace(id) : undefined}
     >
-      <CardSurface beside={beside} thread={view.thread}>
-        <StackedCard
-          card={entry}
-          chrome={kind.chrome}
-          theme={theme}
-          bare={prepared}
-          active={active}
-          reply={
-            replyable && !beside && view.chatFirst ? (
-              // No field under masked ones: the collapsed thread's latest
-              // line or the working row alone, above the choices, and Chat
-              // opens the thread beside the card. With no field to hold its
-              // room, the row comes and goes with the turn.
-              cue || sign === "before-thread" ? (
-                lead
+      <CardSurface beside={beside} thread={view.thread} surface={surface}>
+        {(onBack || backDrawn) && view.turns && !prepared && (
+          <CardBack
+            cardId={id}
+            title={wordedTitle(entry.title, entry.body)}
+            count={messageCount}
+            updated={updated}
+            away={!onBack}
+            onCard={(byKey) => onThread?.(false, byKey)}
+            foot={
+              <>
+                <ReplyRow
+                  cardId={id}
+                  inThread
+                  away={!onBack}
+                  collect={collect}
+                  onScrollCard={scrollShownCard}
+                />
+                <div ref={setBackChoices} />
+              </>
+            }
+            style={back}
+          >
+            {(scroller) => (
+              <LiveMessageList
+                card={entry}
+                messages={messages}
+                working={sign === "thread"}
+                scroller={scroller}
+              />
+            )}
+          </CardBack>
+        )}
+        <CardFindContext.Provider value={onBack ? null : find}>
+          <StackedCard
+            card={entry}
+            chrome={kind.chrome}
+            theme={theme}
+            bare={prepared}
+            active={active}
+            reply={
+              replyable && !beside && view.chatFirst ? (
+                // No field under masked ones: the collapsed thread's latest
+                // line or the working row alone, above the choices, and Chat
+                // opens the thread beside the card. With no field to hold its
+                // room, the row comes and goes with the turn.
+                cue || sign === "before-thread" ? (
+                  lead
+                ) : undefined
+              ) : replyable && !beside ? (
+                <ReplyRow
+                  cardId={id}
+                  away={onBack}
+                  onScrollCard={scrollShownCard}
+                  lead={lead}
+                  collect={collect}
+                />
               ) : undefined
-            ) : replyable && !beside ? (
-              <ReplyRow cardId={id} onScrollCard={scrollShownCard} lead={lead} collect={collect} />
-            ) : undefined
-          }
-          {...(replyable && !beside && view.chatFirst
-            ? { chatOpens: () => onThread?.(true, false) }
-            : {})}
-          collectRef={collectRef}
-          collect={collect}
-          size={shownCardSize(view.card)}
-          maximized={view.maximized === true}
-          onAction={onAction}
-          onPicture={onPicture}
-          onDrawn={drew}
-          onHeld={drewHeld}
-          onBorn={born}
-          onInteraction={onInteraction}
-          inPlaceThread={inPlace}
-          threadBelow={below}
-          // Wherever its field is drawn: under it, or at the thread's foot.
-          pointAt={replyable && (beside || !view.chatFirst)}
-          threadWorking={sign === "thread"}
-          // A card with masked fields keeps its choices under them, the
-          // fields its Save sends.
-          choicesIn={replyable && beside && !view.chatFirst ? choicesSlot : null}
-          style={{ gridColumn: 1, gridRow: beside ? "1 / span 2" : 1 }}
-        />
+            }
+            {...(replyable && !beside && !onBack && view.chatFirst
+              ? { chatOpens: () => onThread?.(true, false) }
+              : {})}
+            onTurn={says ? turnOver : undefined}
+            away={onBack}
+            backChoices={onBack ? backChoices : null}
+            collectRef={collectRef}
+            collect={collect}
+            size={shownCardSize(view.card)}
+            maximized={view.maximized === true}
+            onAction={onAction}
+            onPicture={onPicture}
+            onDrawn={drew}
+            onHeld={drewHeld}
+            onBorn={born}
+            onInteraction={onInteraction}
+            inPlaceThread={inPlace}
+            // Wherever its field is drawn: under it, or at the thread's foot.
+            pointAt={replyable && (beside || !view.chatFirst)}
+            threadWorking={sign === "thread"}
+            // A card with masked fields keeps its choices under them, the
+            // fields its Save sends.
+            choicesIn={replyable && beside && !view.chatFirst ? choicesSlot : null}
+            style={phone ? front : { gridColumn: 1, gridRow: beside ? "1 / span 2" : 1 }}
+          />
+        </CardFindContext.Provider>
         {beside && !prepared && (
           <CardThread
             cardId={id}

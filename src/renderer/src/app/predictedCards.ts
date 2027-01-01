@@ -21,6 +21,7 @@ import {
   turnHolds,
 } from "@shared/turnIntents";
 import { retainCardReadingPlaces } from "../cards/cardReadingPlace";
+import { othersIn, threadHeard, turned } from "../cards/cardSide";
 import { noteMessageDrawn } from "../cards/drawnMessages";
 import { requestCharacterNotice } from "../character/emoteSignal";
 import { changesOffWords, firstMatePlace, isView } from "../devices/viewWords";
@@ -422,6 +423,7 @@ function keptFor(s: ShellState, homeCards: readonly Card[]): Partial<ShellState>
     menuReads: keyedBy(s.menuReads, hasEntry),
     closedThreadIds: s.closedThreadIds.filter(has),
     openedThreadIds: s.openedThreadIds.filter(has),
+    cardSides: keyedBy(s.cardSides, hasEntry),
     requestColumns: keyedBy(s.requestColumns, hasEntry),
   };
 }
@@ -513,6 +515,9 @@ export function predictionSlice(
     const threads = { ...s.threads };
     const homeThreads: Record<string, ThreadLine[]> = {};
     const grown = new Set<string>();
+    const sides = { ...s.cardSides };
+    const drawn = new Set(s.presses.map((press) => press.id));
+    const pressed = new Set(replyCards(presses.filter((press) => !drawn.has(press.id))));
     for (const cardId of moved) {
       const own = home.threads[cardId] as ThreadLine[] | undefined;
       if (!own) continue;
@@ -520,9 +525,21 @@ export function predictionSlice(
       if (lines.length > (s.threads[cardId]?.length ?? 0)) grown.add(cardId);
       threads[cardId] = lines;
       if (waiting.has(cardId)) homeThreads[cardId] = own;
+      const others = othersIn(lines);
+      const before = s.threadsLoaded[cardId] ? othersIn(s.threads[cardId]) : undefined;
+      sides[cardId] = threadHeard(sides[cardId], before, others);
+      // The captain's own reply shows the back, where its line is.
+      if (pressed.has(cardId))
+        sides[cardId] = turned(
+          sides[cardId],
+          true,
+          others,
+          home.cards.find((card) => card.id === cardId)?.offerId,
+        );
     }
     return {
       threads,
+      cardSides: sides,
       homeThreads,
       ...(heard.thread
         ? { threadsLoaded: { ...s.threadsLoaded, [heard.thread.cardId]: true as const } }

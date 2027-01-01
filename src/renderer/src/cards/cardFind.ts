@@ -135,6 +135,8 @@ function* regionsOf(entry: HTMLElement): Generator<HTMLElement> {
   for (const region of entry.querySelectorAll<HTMLElement>(REGIONS)) {
     if (region.parentElement?.closest(REGIONS)) continue;
     if (region.closest("[data-card-head]")) continue;
+    // A phone card's side that faces away.
+    if (region.closest("[data-response-card][inert], [data-card-back][inert]")) continue;
     yield region;
   }
 }
@@ -540,12 +542,13 @@ export function closeCardFindFrom(frame: Element | null): boolean {
   return true;
 }
 
-/** Closes the field, clears every match, and gives focus back. */
-export function closeCardFind(): void {
+/** Closes the field, clears every match, and gives focus back, unless the card's turn to its other side gives it a place. */
+export function closeCardFind(giveBack = true): void {
   if (!useCardFind.getState().open) return;
   useCardFind.setState({ open: false });
   const back = returnTo;
   returnTo = null;
+  if (!giveBack) return;
   requestAnimationFrame(() => {
     const menu = shownStageEntry()?.querySelector<HTMLElement>(CARD_MENU_TRIGGER);
     if (back !== "menu" && giveFocusBack(back)) return;

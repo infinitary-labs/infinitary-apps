@@ -27,6 +27,7 @@ import {
   type CSSProperties,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
   useCallback,
   useContext,
   useEffect,
@@ -49,6 +50,7 @@ import { useFileIntake } from "../attachments/useFileIntake";
 import { prefersReducedMotion } from "../character/reducedMotion";
 import { Button, focusWithRing, IconButton, type ImageAttachment, MicroLabel } from "../design";
 import { CardSizeContext } from "../design/cards/CardSize";
+import { moveWords, restingEdges } from "../design/cards/phoneCard";
 import { ComposerCount, ComposerCountAnnouncer, ComposerField } from "../design/core/ComposerField";
 import { isComposing } from "../design/core/composing";
 import { thisDesktop } from "../design/core/desktop";
@@ -64,6 +66,8 @@ import { AttachedFileChip, DictationMark, PastedTextChip } from "../design/voice
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import { AnnotationPopovers, NO_NOTES, NoteAnchor, QueuedNotes } from "./AnnotationControls";
 import { FOLLOW_SLACK_PX } from "./CrewmateView";
+import { keepThreadPlace, threadPlace } from "./cardReadingPlace";
+import { newReplies, othersIn } from "./cardSide";
 import { FilesElsewhere } from "./FilesElsewhere";
 import { LinkedText } from "./LinkedText";
 import type { CollectAnswers } from "./PrototypeBody";
@@ -74,6 +78,7 @@ import { useMessageEntrance, useWorkingEntrance } from "./SurfaceReveal";
 import {
   contributorWords,
   messageCountWords,
+  newCountWords,
   settingsCountWords,
   THREAD_WHO_LABELS,
   threadCountWords,
@@ -220,7 +225,7 @@ const focusOpened = new Set<string>();
 /** The card's one field, found from anywhere inside the card or its thread. */
 const fieldIn = (from: Element, cardId: string) =>
   from
-    .closest("[data-card-surface], section")
+    .closest("[data-card-back], [data-card-surface], section")
     ?.querySelector<HTMLTextAreaElement>(`[data-card-reply="${CSS.escape(cardId)}"] textarea`) ??
   null;
 
@@ -239,6 +244,7 @@ export function ChatButton({
   collect,
   focusField,
   onOpen,
+  onTurn,
 }: {
   cardId: string;
   collect?: CollectAnswers | undefined;
@@ -249,6 +255,8 @@ export function ChatButton({
    * Chat opens the thread beside the card, whose field takes the caret.
    */
   onOpen?: () => void;
+  /** On a phone card's face with messages on its back, Chat with nothing to send turns the card over to them. */
+  onTurn?: (() => void) | undefined;
 }) {
   const draft = useShellStore((s) => s.replyDrafts[cardId] ?? "");
   const images = useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES);
@@ -298,6 +306,11 @@ export function ChatButton({
       off={over}
       style={lit && !naming ? { background: "var(--accent-dim)", color: "var(--fg-1)" } : undefined}
       onClick={(event) => {
+        if (onTurn && !something) {
+          focusOpened.add(cardId);
+          onTurn();
+          return;
+        }
         // The caret goes to the field either way, as a send by Enter leaves it.
         if (focusField) focusField();
         else fieldIn(event.currentTarget, cardId)?.focus();
@@ -351,8 +364,26 @@ export const openIcon = (
   </svg>
 );
 
+/** Toward a phone card's other side: the line's points on to the thread, and its back's points back (cardThread.css). */
+export const turnIcon = (
+  <svg
+    data-turn-mark=""
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.5}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="m9 18 6-6-6-6" />
+  </svg>
+);
+
 /** A press made by a key: a button's click from Enter or Space counts no clicks. */
-const byKey = (event: MouseEvent) => event.detail === 0;
+export const byKey = (event: MouseEvent) => event.detail === 0;
 
 /** The reply field stops growing here inside the card, then scrolls. */
 const REPLY_LINE_CAP = 5;
@@ -369,6 +400,7 @@ export function ReplyRow({
   cardId,
   placeholder = m.cardReplyHint(),
   inThread,
+  away = false,
   chat,
   lead,
   collect,
@@ -378,6 +410,8 @@ export function ReplyRow({
   placeholder?: string;
   /** Inside the thread column, at its foot. */
   inThread?: boolean;
+  /** On the side of a phone's card that faces away: the one that faces has the focus and the caret. */
+  away?: boolean;
   /**
    * No choices come under the field, as in a thread beside masked fields or
    * a request docked beside a page: Chat sits alone at the right edge of a
@@ -452,6 +486,7 @@ export function ReplyRow({
     return () => observer.disconnect();
   }, []);
   useLayoutEffect(() => {
+    if (away) return;
     const caret = focusCarried.get(cardId);
     focusCarried.delete(cardId);
     if (focusOpened.delete(cardId) || caret) field.current?.focus();
@@ -473,7 +508,7 @@ export function ReplyRow({
       });
       queueMicrotask(() => focusCarried.delete(cardId));
     };
-  }, [cardId]);
+  }, [cardId, away]);
   // What would leave on send, as the task prompt counts it: whitespace
   // alone is nothing, and past the limit nothing leaves.
   const length = composeTurnText(draft, []).length;
@@ -687,7 +722,7 @@ export function ReplyRow({
           <ChatButton cardId={cardId} collect={collect} focusField={() => field.current?.focus()} />
         </div>
       )}
-      <AnnotationPopovers cardId={cardId} collect={collect} />
+      {!away && <AnnotationPopovers cardId={cardId} collect={collect} />}
     </div>
   );
 }
@@ -771,19 +806,36 @@ export function ThreadCue({
   cardId,
   card,
   working,
+  turns = false,
   onOpen,
 }: {
   cardId: string;
-  card: ThreadWaitCard;
+  card: ThreadCard;
   working?: boolean;
+  /** On a phone card's face: it turns the card over to the thread, and says what came since. */
+  turns?: boolean;
   /** Opens the thread; `byKey` when a key pressed the row. */
   onOpen: (byKey: boolean) => void;
 }) {
+  const fresh = useShellStore((s) =>
+    turns ? newReplies(s.cardSides[cardId], othersIn(s.threads[cardId])) : 0,
+  );
   const messages = useShellStore((s) => s.threads[cardId]) ?? [];
   const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
   const waiting = useThreadWait(card);
   const doing = useReplyDoing(card, messages, working === true);
   const keys = useCommandKeys("cards.thread");
+  if (turns)
+    return (
+      <TurnLine
+        cardId={cardId}
+        messages={withEnded(messages, card)}
+        working={working}
+        fresh={fresh}
+        keyShortcuts={keys["aria-keyshortcuts"]}
+        onOpen={onOpen}
+      />
+    );
   if (!messages.length && notes.length)
     return (
       <Button
@@ -865,6 +917,71 @@ export function LatestLine({
   );
 }
 
+type CueLine = Pick<ThreadLine, "who" | "text" | "at"> & Partial<ThreadLine>;
+
+/** The messages with an ended card's app line among them in time, as its thread draws it. */
+function withEnded(messages: readonly ThreadLine[], card: ThreadCard): readonly CueLine[] {
+  const { ended } = card;
+  if (!ended) return messages;
+  return [...messages, { who: "host" as const, text: endedLineWords(ended), at: ended.at }].sort(
+    (a, b) => a.at - b.at,
+  );
+}
+
+/**
+ * A phone card's latest line on its face, which turns the card over to its
+ * thread (docs/browser-door.md, "On a phone's screen"): who wrote last, their
+ * newest words, and `working`, how many came since the back last showed, or
+ * how many messages there are.
+ */
+export function TurnLine({
+  cardId,
+  messages,
+  working = false,
+  fresh = 0,
+  keyShortcuts,
+  onOpen,
+}: {
+  cardId: string;
+  messages: readonly CueLine[];
+  working?: boolean | undefined;
+  /** The others' messages that came while the face showed. */
+  fresh?: number;
+  keyShortcuts?: string | undefined;
+  onOpen: (byKey: boolean) => void;
+}) {
+  const last = messages.at(-1);
+  if (!last) return null;
+  const who = WHO[last.who];
+  const count = messageCountWords(messages.length);
+  const isNew = !working && fresh > 0;
+  const state = isNew ? newCountWords(fresh) : count;
+  return (
+    <button
+      type="button"
+      data-thread-cue={cardId}
+      data-thread-cue-turns=""
+      data-fresh={isNew ? "" : undefined}
+      aria-label={threadCueLabel(state, working)}
+      aria-keyshortcuts={keyShortcuts}
+      onClick={(event) => onOpen(byKey(event))}
+    >
+      <span data-thread-cue-who="" style={{ color: who.color }}>
+        {who.label}
+      </span>
+      <span data-thread-cue-said="" data-quiet={last.who === "host" ? "" : undefined}>
+        {"cardId" in last
+          ? shownText(last as ThreadLine) || carriedOnly(last as ThreadLine)
+          : last.text}
+      </span>
+      <span data-thread-cue-state="">{working ? m.cardThreadWorking() : state}</span>
+      {working && <i data-thread-cue-spinner="" aria-hidden="true" />}
+      {isNew && <i data-thread-cue-dot="" aria-hidden="true" />}
+      {turnIcon}
+    </button>
+  );
+}
+
 /**
  * The messages with their live tail: `working` while the author's turn
  * runs, else the waiting line read off the board (`useThreadWait`).
@@ -873,10 +990,12 @@ export function LiveMessageList({
   card,
   messages,
   working,
+  scroller,
 }: {
   card: ThreadCard;
   messages: readonly ThreadLine[];
   working?: boolean;
+  scroller?: RefObject<HTMLElement | null> | undefined;
 }) {
   const waiting = useThreadWait(card);
   const notes = useShellStore((s) => (card.id ? (s.replyNotes[card.id] ?? NO_NOTES) : NO_NOTES));
@@ -892,12 +1011,15 @@ export function LiveMessageList({
       ended={card.ended && card.id ? <EndedLine card={{ ...card, id: card.id }} /> : undefined}
       endedAt={card.ended?.at}
       status={card.offerId ?? card.id ?? ""}
+      scroller={scroller}
+      placeId={scroller && card.id}
     />
   );
 }
 
 /** What a thread reads of its card; an ended card's line needs its id and offer too. */
-type ThreadCard = ThreadWaitCard & Partial<Pick<Card, "id" | "ended" | "lifecycleId" | "offerId">>;
+export type ThreadCard = ThreadWaitCard &
+  Partial<Pick<Card, "id" | "ended" | "lifecycleId" | "offerId">>;
 
 /**
  * An ended card's app line (INF-3071): who ended it, its reason and that
@@ -977,6 +1099,8 @@ export function MessageList({
   ended,
   endedAt,
   status,
+  scroller,
+  placeId,
 }: {
   messages: readonly ThreadLine[];
   pending?: ReactNode;
@@ -999,8 +1123,13 @@ export function MessageList({
    * its height for (`StatusLine`); a past card's thread keeps none.
    */
   status?: string | undefined;
+  /** What scrolls the messages when they stand among other rows, as on a phone card's back; absent, the list does. */
+  scroller?: RefObject<HTMLElement | null> | undefined;
+  /** The entry whose reading place in that scroller is kept while its back is away (`cardReadingPlace`). */
+  placeId?: string | undefined;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
+  const scrolls = useCallback(() => (scroller ?? listRef).current, [scroller]);
   const count = messages.length;
   const workingEntrance = useWorkingEntrance();
   const tailRow = working ? (
@@ -1027,14 +1156,15 @@ export function MessageList({
   // How many messages the list has placed; it opens at its foot.
   const placed = useRef(count);
   const measure = useCallback(() => {
-    const node = listRef.current;
+    const node = scrolls();
     if (!node) return;
     const foot = node.scrollHeight - node.scrollTop - node.clientHeight <= FOLLOW_SLACK_PX;
     atFoot.current = foot;
     measuredTop.current = node.scrollTop;
     setAbove(!foot);
     if (foot) setUnread(null);
-  }, []);
+    if (placeId) keepThreadPlace(placeId, foot ? undefined : node.scrollTop);
+  }, [scrolls, placeId]);
   // A scroll that did not move the list up never ends following. The list's
   // own follow fires one, which can arrive after the column settled around
   // the list - the card's choices moving under the reply field as a first
@@ -1043,16 +1173,26 @@ export function MessageList({
   // foot. A following list goes back to its foot instead; a pixel of
   // rounding is not a scroll.
   const scrolled = useCallback(() => {
-    const node = listRef.current;
+    const node = scrolls();
     if (!node) return;
     if (atFoot.current && node.scrollTop >= measuredTop.current - 1) toFoot(node);
     measure();
-  }, [measure]);
+  }, [measure, scrolls]);
+  const opened = useRef(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a message or the tail is the trigger; `messages` is read as it stands then.
   useLayoutEffect(() => {
-    const node = listRef.current;
+    const node = scrolls();
     const from = placed.current;
     placed.current = count;
+    const first = !opened.current;
+    opened.current = true;
+    const kept = first && placeId ? threadPlace(placeId) : undefined;
+    // A reply just sent from the face is what the card turned over to show.
+    if (node && kept !== undefined && !messages.at(-1)?.sending) {
+      moveWords(node, kept);
+      measure();
+      return;
+    }
     if (!node || (count === 0 && tail === undefined && pendingCount === 0)) return;
     const arrived = messages.slice(from);
     if (arrived.some((message) => message.who === "captain")) {
@@ -1073,32 +1213,39 @@ export function MessageList({
       // at their first line, so they read down from their start.
       const start = arrived[0] ? topOf(node, arrived[0].id) : undefined;
       if (start !== undefined && node.scrollHeight - start > node.clientHeight)
-        node.scrollTop = start;
+        moveWords(node, start);
       else toFoot(node);
     }
     measure();
-  }, [count, tail, pendingCount, measure]);
+  }, [count, tail, pendingCount, measure, scrolls, placeId]);
   // The list changing size, as the card or the reply field grows, keeps a
   // following foot in view and measures again, so a jump down leaves once
   // the whole thread fits.
   useEffect(() => {
-    const node = listRef.current;
+    const node = scrolls();
     if (!node) return;
     const observer = new ResizeObserver(() => {
       if (atFoot.current) toFoot(node);
       measure();
     });
     observer.observe(node);
-    return () => observer.disconnect();
-  }, [measure]);
+    if (!scroller) return () => observer.disconnect();
+    for (const row of node.children) observer.observe(row);
+    node.addEventListener("scroll", scrolled, { passive: true });
+    return () => {
+      observer.disconnect();
+      node.removeEventListener("scroll", scrolled);
+    };
+  }, [measure, scrolled, scrolls, scroller]);
   // The jump down: to the first message that came while the reader read
   // above, or to the foot.
   const jump = (event: MouseEvent<HTMLButtonElement>) => {
-    const node = listRef.current;
+    const node = scrolls();
     if (!node) return;
     const top = (unread && topOf(node, unread.from)) ?? node.scrollHeight;
     setUnread(null);
-    node.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    if (scroller) moveWords(node, top);
+    else node.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
     // A key that pressed it leaves the keyboard in the list it moved, where
     // the reading keys scroll on, never on a control about to leave; a
     // pointer press draws no ring.
@@ -1120,7 +1267,7 @@ export function MessageList({
         ref={listRef}
         data-thread-messages=""
         tabIndex={-1}
-        onScroll={scrolled}
+        onScroll={scroller ? undefined : scrolled}
         style={{
           // The messages' offsets are measured from the list (`topOf`).
           position: "relative",
@@ -1176,7 +1323,7 @@ export function MessageList({
  */
 function toFoot(list: HTMLElement) {
   if (list.scrollHeight - list.clientHeight - list.scrollTop >= 1)
-    list.scrollTop = list.scrollHeight;
+    moveWords(list, list.scrollHeight);
 }
 
 /**
@@ -1187,7 +1334,14 @@ function toFoot(list: HTMLElement) {
 function topOf(list: HTMLElement, id: number): number | undefined {
   const line = list.querySelector<HTMLElement>(`[data-thread-message-id="${id}"]`);
   if (!line) return undefined;
-  return Math.max(0, line.offsetTop - LIST_PAD_TOP);
+  let top = 0;
+  for (
+    let at: Element | null = line;
+    at instanceof HTMLElement && at !== list;
+    at = at.offsetParent
+  )
+    top += at.offsetTop;
+  return Math.max(0, top - restingEdges(list).above - LIST_PAD_TOP);
 }
 
 /** One line of the thread's small type: the working row's own height. */

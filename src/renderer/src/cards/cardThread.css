@@ -146,6 +146,59 @@
   flex: none;
 }
 
+/* The same line on a phone card's face, which turns the card over to its thread
+   (docs/browser-door.md, "On a phone's screen"). */
+[data-thread-cue-turns] {
+  width: calc(100% + 8px);
+  min-height: 44px;
+  margin-block: calc(-1 * var(--space-2)) 0;
+}
+[data-thread-cue-turns]:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+[data-thread-cue-turns] > [data-thread-cue-who] {
+  flex-basis: auto;
+}
+[data-thread-cue-turns][data-fresh] > [data-thread-cue-state] {
+  color: var(--accent);
+}
+[data-thread-cue-dot] {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+[data-thread-cue-spinner] {
+  flex: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--line-2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: thread-cue-spin 900ms linear infinite;
+}
+@keyframes thread-cue-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-thread-cue-spinner] {
+    animation: none;
+  }
+}
+/* It points on to the thread, and back to the card on its back. */
+[data-turn-mark]:dir(rtl),
+[data-card-turn-back] > [data-turn-mark] {
+  transform: scaleX(-1);
+}
+[data-card-turn-back] > [data-turn-mark]:dir(rtl) {
+  transform: none;
+}
+
 /* The working row on a card with no thread yet (docs/card-threads.md,
    "Working before a thread"): the latest line's place and shape, with the
    list's still ember dot, `working` and the crewmate's doing in this turn. */

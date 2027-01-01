@@ -13,6 +13,7 @@ import {
   requestedCardWidth,
   requestPlacement,
 } from "../../cards/cardGeometry";
+import type { CardSide } from "../../cards/cardSide";
 import type { PastRead } from "../../cards/PastCard";
 import type { Unprepared } from "../../cards/stageMarks";
 import { THREAD_CARD_MAX, threadPlacement } from "../../cards/threadGeometry";
@@ -49,8 +50,10 @@ export type EntryView = {
    * opens the thread").
    */
   chatFirst?: true;
-  /** The thread's home while it is open; `none` with no thread. `below` is the phone layout's, after the body. */
-  home: "beside" | "in-place" | "below" | "none";
+  /** The thread's home while it is open; `none` with no thread. `back` is the phone layout's: the card's back shows. */
+  home: "beside" | "in-place" | "back" | "none";
+  /** The phone layout: the card has a back, its thread's, whichever side shows. */
+  turns?: true;
   folded: boolean;
   /** The card column's width. */
   card: number;
@@ -74,8 +77,10 @@ export type EntryView = {
 
 export type ViewFacts = {
   layout: ShellLayout;
-  /** The phone layout: every entry as wide as its column, its thread under its body. */
+  /** The phone layout: every entry as wide as its column, its thread on its back. */
   phone?: boolean;
+  /** The side each card shows there. */
+  cardSides?: Readonly<Record<string, CardSide>>;
   threads: Record<string, CardMessage[]>;
   replyNotes?: Record<string, CardNote[]>;
   closedThreadIds: string[];
@@ -106,10 +111,8 @@ export function entryView(
   // An ended card's thread opens on its app line (INF-3071), which the
   // thread draws after its messages, whether or not it was collapsed.
   const ended = !isHeldEntry(entry) && entry.ended !== undefined;
-  const count =
-    (facts.threads[entry.id] ?? []).length +
-    (facts.replyNotes?.[entry.id]?.length ?? 0) +
-    (ended ? 1 : 0);
+  const said = (facts.threads[entry.id] ?? []).length;
+  const count = said + (facts.replyNotes?.[entry.id]?.length ?? 0) + (ended ? 1 : 0);
   const chatFirst = replyable && !pastCard && secretKeepFields(entry) !== undefined;
   // A thread is there once it has a message, or on a Chat-first card once
   // the captain opened it.
@@ -123,14 +126,18 @@ export function entryView(
     const card = phoneCardWidth(facts.layout.windowWidth);
     const request = facts.cards ? dockedCardOf(facts.cards, entry)?.card : undefined;
     const browser = request !== undefined || entry.browserTaskId !== undefined;
-    // Nothing collapses a thread that takes no room beside the card.
-    const open = pastCard ? pastCard.messages.length > 0 : replyable && there;
+    // Queued notes stand over the reply box; a back holds messages. A card
+    // with masked fields keeps its reply box there from the start.
+    const lines = pastCard ? pastCard.messages.length : said + (ended ? 1 : 0);
+    const turns = (pastCard || replyable) && (lines > 0 || chatFirst);
+    const back = turns && facts.cardSides?.[entry.id]?.back === true;
     return {
       replyable,
-      threadOpen: open,
+      threadOpen: back,
       collapsed: browser,
-      ...(chatFirst && !open ? { chatFirst } : {}),
-      home: open ? "below" : "none",
+      ...(chatFirst ? { chatFirst } : {}),
+      ...(turns ? { turns } : {}),
+      home: back ? "back" : "none",
       folded: false,
       card,
       thread: 0,

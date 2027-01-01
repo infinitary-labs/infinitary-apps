@@ -113,6 +113,9 @@ function intrinsicInputs(shell: HTMLElement): Element[] {
     for (const body of card.querySelectorAll(":scope > [data-card-middle] > [data-card-body]"))
       inputs.push(...body.children);
   }
+  // A phone card's back (`CardBack`): its rows besides the messages counted below.
+  for (const row of shown.querySelectorAll("[data-card-back] > [data-card-whole] > *"))
+    inputs.push(row);
   inputs.push(
     ...shown.querySelectorAll(
       "[data-thread-message], [data-thread-working], [data-thread-status], [data-card-reply]",

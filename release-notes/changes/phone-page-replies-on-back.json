@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "phone-page-replies-on-back",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "A card's replies are on its back in a phone's browser",
+      "body": "With Infinitary open in a phone's browser, one line above a card's reply box says who wrote last, their newest words and how many are new. Tap it, or press Chat, and the card turns over to its replies, as in the iPhone app. Card turns it back. A reply that arrives never turns the card, and what you were typing stays on both sides.",
+      "picture": {
+        "dark": "phone-page-replies-on-back-dark.webp",
+        "light": "phone-page-replies-on-back-light.webp",
+        "alt": "The back of a card in a phone's browser: Card and the message count at the top, the card's title, its replies, and the reply box over the same buttons"
+      },
+      "noDocsSite": "No docs site page describes how a card is laid out in a phone's browser.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

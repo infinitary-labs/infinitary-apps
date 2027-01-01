@@ -142,13 +142,26 @@ export const pastReadingPlaceId = (cardId: string) => `past:${cardId}`;
 /** The record sections the captain left open, per task, for this session only. */
 export const recordOpenSections = new Map<string, string[]>();
 
+/** Where the thread on a card's back is read above its foot, for this session only; absent, the back opens at its foot. */
+const threadPlaces = new Map<string, number>();
+
+export const threadPlace = (id: string): number | undefined => threadPlaces.get(id);
+
+export function keepThreadPlace(id: string, top: number | undefined): void {
+  if (top === undefined) threadPlaces.delete(id);
+  else threadPlaces.set(id, top);
+}
+
 /** Closing a record or past card ends its visit: reopening starts at the top and compact. */
 export function forgetReadingPlace(id: string): void {
   places.delete(id);
+  threadPlaces.delete(id);
   if (id.startsWith("record:")) recordOpenSections.delete(id.slice("record:".length));
 }
 
 /** Retire reading places only when their open cards leave the saved stack. */
 export function retainCardReadingPlaces(ids: ReadonlySet<string>): void {
   for (const id of places.keys()) if (!OWN_PLACE.test(id) && !ids.has(id)) places.delete(id);
+  for (const id of threadPlaces.keys())
+    if (!OWN_PLACE.test(id) && !ids.has(id)) threadPlaces.delete(id);
 }

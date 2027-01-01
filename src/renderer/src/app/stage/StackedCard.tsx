@@ -188,8 +188,12 @@ export type StackedCardProps = {
   chatOpens?: () => void;
   /** The in-place rung: the body becomes the thread behind a segmented control. */
   inPlaceThread?: boolean;
-  /** The phone layout: the thread follows the body in the one scrolling column. */
-  threadBelow?: boolean;
+  /** On a phone's screen, a card with messages on its back: Chat with nothing to send turns it over. */
+  onTurn?: (() => void) | undefined;
+  /** Its back shows: this side takes nothing. */
+  away?: boolean;
+  /** The place under the back's reply box where the same choices go while the back shows. */
+  backChoices?: HTMLElement | null;
   /**
    * Whether its head draws Point at: wherever the card's field is drawn, under
    * it or at its thread's foot (the captain's ask, INF-9039).
@@ -234,7 +238,9 @@ export function StackedCard({
   reply,
   chatOpens,
   inPlaceThread = false,
-  threadBelow = false,
+  onTurn,
+  away = false,
+  backChoices = null,
   pointAt = false,
   corner = true,
   threadWorking = false,
@@ -370,19 +376,6 @@ export function StackedCard({
     readCount.current = messages.length;
     if (inPlaceThread && before !== null && messages.length > before) setShowing("thread");
   }, [threadLoaded, messages.length, inPlaceThread]);
-  // Under the body the arriving line comes into view in the card's own scroll.
-  const belowRef = useRef<HTMLDivElement>(null);
-  const belowCount = useRef<number | null>(null);
-  useEffect(() => {
-    if (!threadLoaded) return;
-    const before = belowCount.current;
-    belowCount.current = messages.length;
-    if (!threadBelow || before === null || messages.length <= before) return;
-    // An answer never takes away the reply being typed.
-    const at = document.activeElement;
-    if (at instanceof HTMLTextAreaElement && at.value && at.closest("[data-card-foot]")) return;
-    belowRef.current?.scrollIntoView({ block: "end" });
-  }, [threadLoaded, messages.length, threadBelow]);
   useLayoutEffect(() => {
     if (!bodyPending && showThread) {
       noteBodyDrawn();
@@ -527,6 +520,12 @@ export function StackedCard({
     if (!careful && carefulOffer !== null) askCareful(null);
   }, [careful, carefulOffer]);
   const confirming = discard ?? careful;
+  // A question asked on one side is not carried to the other.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the turn is the trigger.
+  useLayoutEffect(() => {
+    askDiscard(null);
+    askCareful(null);
+  }, [away]);
   // Beside the card's own field, never under an open thread's (`useFooterLift`).
   const lift = useFooterLift(
     bodyElement,
@@ -584,8 +583,13 @@ export function StackedCard({
   const chat =
     chatOpens !== undefined ? (
       <ChatButton key="chat" cardId={card.id} onOpen={chatOpens} />
-    ) : reply !== undefined || choicesIn ? (
-      <ChatButton key="chat" cardId={card.id} collect={collect} />
+    ) : reply !== undefined || choicesIn || backChoices ? (
+      <ChatButton
+        key="chat"
+        cardId={card.id}
+        collect={collect}
+        onTurn={away ? undefined : onTurn}
+      />
     ) : null;
   // Under the thread's narrow field or in a group wider than the card's own
   // row, the default keeps Chat beside it on the last line, except that Chat
@@ -1002,7 +1006,11 @@ export function StackedCard({
       </div>
     </>
   ) : undefined;
-  const footer =
+  // Its back keeps a secret's Save, and a bring's, with their fields on the face.
+  const backGroups = footerGroups(
+    footerActions.filter(({ id }) => id !== secretAsk?.pass && id !== secretBring?.pass),
+  );
+  const footerOf = (onBack: boolean) =>
     card.actions.length > 0 || chat || noteDone || notesFirst ? (
       <>
         {allow && !confirming && (
@@ -1077,7 +1085,7 @@ export function StackedCard({
             {queuedNotesWords(noteCount)}
           </span>
         )}
-        {!confirming && !lift && queueNode}
+        {!confirming && (onBack || !lift) && queueNode}
         {broughtLine && (
           <BroughtOver cardId={card.id} picks={broughtOver} disabled={Boolean(pending)} />
         )}
@@ -1124,13 +1132,42 @@ export function StackedCard({
           </span>
         )}
         {question ??
-          (groups.length > 0 ? groups : [{ key: "choices", actions: [] }])
-            .filter((group) => !(lift && group.key === "quiet"))
+          ((onBack ? backGroups : groups).length > 0
+            ? onBack
+              ? backGroups
+              : groups
+            : [{ key: "choices", actions: [] }]
+          )
+            .filter((group) => !(lift && !onBack && group.key === "quiet"))
             .map(drawGroup)}
       </>
     ) : undefined;
+  const footer = footerOf(false);
   return (
     <>
+      {backChoices &&
+        createPortal(
+          <>
+            {error && (
+              <div style={{ padding: "0 16px var(--space-2)" }}>
+                <ActionError text={error} />
+              </div>
+            )}
+            <div
+              data-card-actions=""
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "flex-end",
+                gap: "var(--space-2)",
+                padding: "0 16px 16px",
+              }}
+            >
+              {footerOf(true)}
+            </div>
+          </>,
+          backChoices,
+        )}
       {choicesIn &&
         footer &&
         createPortal(
@@ -1186,13 +1223,7 @@ export function StackedCard({
         unsafeData={card.unsafeData}
         phone={phone}
         count={phone ? <CardCount /> : undefined}
-        thread={
-          threadBelow && !bodyPending && !bare ? (
-            <div ref={belowRef} data-card-thread-below="">
-              <LiveMessageList card={card} messages={messages} working={threadWorking} />
-            </div>
-          ) : undefined
-        }
+        away={away}
         width="100%"
         // One column of the pair's single container (`CardSurface`), which
         // holds the surface and the floor.

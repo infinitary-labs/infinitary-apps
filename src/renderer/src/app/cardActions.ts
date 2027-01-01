@@ -45,6 +45,7 @@ import {
 import type { FrameAnswers, FrameBox } from "@shared/plugins/bridge";
 import { TERMINAL_HERE_OP } from "@shared/terminalStep";
 import { isPreparing } from "../attachments/intake";
+import { type CardSide, othersIn, turned } from "../cards/cardSide";
 import { fillShownBodies } from "../cards/draftFill";
 import { forgetMarked, markedPictureCount, markedPictures } from "../cards/markedPictures";
 import { clearSecretValues, readSecretValues } from "../cards/SecretAskFields";
@@ -182,6 +183,8 @@ export type CardSlice = {
    * only, gone with the card.
    */
   openedThreadIds: string[];
+  /** The side each card shows on a phone's screen, and what came since its back last did (../cards/cardSide). */
+  cardSides: Record<string, CardSide>;
   /**
    * The captain's choice for a request docked beside its browser's page
    * (docs/task-browser.md, "The request beside the page"): open beside the
@@ -231,6 +234,8 @@ export type CardSlice = {
   /** Collapse the thread beside a card into its foot; the messages stay on the record. */
   closeThread: (cardId: string) => void;
   openThread: (cardId: string) => void;
+  /** Turns an entry's card to its back, or to its face, by the person's own act. */
+  turnCard: (entryId: string, back: boolean) => void;
   setRequestColumn: (cardId: string, choice: "open" | "folded") => void;
   minimizeCard: (cardId: string) => Promise<void>;
 };
@@ -609,6 +614,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     replyImages: {},
     closedThreadIds: [],
     openedThreadIds: [],
+    cardSides: {},
     requestColumns: {},
     actOnCard: async (cardId, actionId, source = "chrome", value, collect, mounted, input) => {
       const offered = get().cards.find((card) => card.id === cardId);
@@ -1306,6 +1312,18 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         openedThreadIds: s.openedThreadIds.includes(cardId)
           ? s.openedThreadIds
           : [...s.openedThreadIds, cardId],
+      })),
+    turnCard: (entryId, back) =>
+      set((s) => ({
+        cardSides: {
+          ...s.cardSides,
+          [entryId]: turned(
+            s.cardSides[entryId],
+            back,
+            othersIn(s.threads[entryId]),
+            s.cards.find((card) => card.id === entryId)?.offerId,
+          ),
+        },
       })),
     setRequestColumn: (cardId, choice) =>
       set((s) =>

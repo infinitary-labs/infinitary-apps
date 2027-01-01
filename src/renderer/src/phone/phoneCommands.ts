@@ -23,6 +23,7 @@ const ON_HOME: ReadonlySet<string> = new Set<ShellCommandId>([
   "cards.next-question",
   "cards.previous-question",
   "cards.unanswered-question",
+  "cards.thread",
   "cards.thread-new",
   "cards.sound",
   "cards.next-tab",

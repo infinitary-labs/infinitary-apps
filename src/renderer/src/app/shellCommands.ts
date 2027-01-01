@@ -59,6 +59,7 @@ import { checkModels, computerModelCheck, offersModelCheck } from "../settings/m
 import { startSecretsMove } from "../settings/secretsMove";
 import { sayInWindow } from "../settings/useSettingSave";
 import { askWrapped } from "../settings/wrappedAsk";
+import { showCardFace } from "./cardFace";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
 import { callRefusal, mainMessageRefusal } from "./composer";
@@ -180,10 +181,18 @@ function whenReady(ready: () => boolean, then: () => void, frames = 30): void {
 }
 
 function shownPart(entryId: string, selector: string): HTMLElement | null {
-  const part = document.querySelector<HTMLElement>(
+  // A phone's card has parts of both its sides drawn while it turns over, one side's for the person.
+  for (const part of document.querySelectorAll<HTMLElement>(
     `[data-card-layer] [data-stage-entry="shown"][data-stage-entry-id="${CSS.escape(entryId)}"] ${selector}`,
-  );
-  return part && available(part) ? part : null;
+  ))
+    if (available(part)) return part;
+  return null;
+}
+
+/** Runs what reads or marks the shown card's body, which a phone's card whose thread shows turns back to first. */
+function onFace(run: () => void): void {
+  showCardFace(shownEntry(useShellStore.getState())?.id);
+  run();
 }
 
 /** The open picture viewer's Point at, where its picture takes a mark (docs/card-threads.md, "Pointing at a place"). */
@@ -560,28 +569,33 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     if (windowCommandRefusal("cards.find") === null) openCardFind(false);
     else runWindowCommand(FIND_A_TASK, via);
   },
-  "cards.cursor": () => startCardCursor(),
-  "cards.select-words": () => selectCardWords(),
+  "cards.cursor": () => onFace(startCardCursor),
+  "cards.select-words": () => onFace(selectCardWords),
+  // From the face too: its thread, on the other side, names the changed parts.
   "cards.next-revision": () =>
     toShownPart(cardBody, (body) =>
       body.dispatchEvent(new Event("fm-next-revision", { bubbles: true })),
     ),
-  "cards.next-question": () => {
-    if (!stepCardCursorQuestion(1)) toShownPart(cardBody, (body) => askQuestionStep(body, 1));
-  },
-  "cards.previous-question": () => {
-    if (!stepCardCursorQuestion(-1)) toShownPart(cardBody, (body) => askQuestionStep(body, -1));
-  },
+  "cards.next-question": () =>
+    onFace(() => {
+      if (!stepCardCursorQuestion(1)) toShownPart(cardBody, (body) => askQuestionStep(body, 1));
+    }),
+  "cards.previous-question": () =>
+    onFace(() => {
+      if (!stepCardCursorQuestion(-1)) toShownPart(cardBody, (body) => askQuestionStep(body, -1));
+    }),
   "cards.unanswered-question": () =>
-    toShownPart(cardBody, (body) => askQuestionStep(body, 1, true)),
+    onFace(() => toShownPart(cardBody, (body) => askQuestionStep(body, 1, true))),
   // The picture viewer's own Point at while it is open, a Browser tab's over its page, else the card's.
   "cards.point-at": () => {
     const viewer = viewerPointAt();
     if (viewer) viewer.click();
     else
-      toShownPart(
-        (id) => browserPointAt(id) ?? shownPart(id, `[data-card-point-at="${CSS.escape(id)}"]`),
-        (button) => button.click(),
+      onFace(() =>
+        toShownPart(
+          (id) => browserPointAt(id) ?? shownPart(id, `[data-card-point-at="${CSS.escape(id)}"]`),
+          (button) => button.click(),
+        ),
       );
   },
   "viewer.save-picture": () => {
@@ -963,6 +977,10 @@ function windowFacts(s: ShellState): WindowFacts {
     browserCard: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && browserCardBack(id) !== null;
+    })(),
+    cardTurns: (() => {
+      const id = shownEntry(useShellStore.getState())?.id;
+      return !!id && shownPart(id, "[data-thread-cue-turns], [data-card-turn-back]") !== null;
     })(),
     threadJump: (() => {
       const id = shownEntry(useShellStore.getState())?.id;

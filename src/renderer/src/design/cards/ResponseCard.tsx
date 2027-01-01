@@ -9,7 +9,7 @@ import { focusWithRing } from "../focus";
 import { useCardFindField } from "./CardFind";
 import { CardCorner } from "./CardSize";
 import { useTitleAway } from "./cardLead";
-import { PHONE_PLATE, usePhoneCard } from "./phoneCard";
+import { PHONE_EDGE_TO_EDGE, PHONE_PLATE, usePhoneCard } from "./phoneCard";
 
 /**
  * The chrome a card wears, derived from what it is and never declared on
@@ -201,11 +201,8 @@ export type ResponseCardProps = {
    * bars stand aside: whole, since the key and the kind give way to it.
    */
   count?: React.ReactNode;
-  /**
-   * The card's thread where it follows the words. On a phone it comes after
-   * a footer that follows them too, so the buttons are the next thing read.
-   */
-  thread?: React.ReactNode;
+  /** The card's other side faces the person: nothing on this one takes focus, a tap or a screen reader. */
+  away?: boolean;
   style?: React.CSSProperties;
   /**
    * Over the body's own padding and scrolling: a body that fills the card
@@ -298,12 +295,6 @@ const COMMENT_BODY_FLOOR = "var(--space-4)";
  */
 const CAPTURE_FLOOR = "36px";
 
-/** The phone's head and footer span the body's scroller, whose words keep their padding. */
-const PHONE_EDGE_TO_EDGE: React.CSSProperties = {
-  flexShrink: 0,
-  marginInline: "-20px calc(var(--bar-room) - 20px)",
-};
-
 /** The room between the head's parts: its chips, its meta line, its corner. */
 const HEAD_GAP = 10;
 /**
@@ -350,7 +341,7 @@ export function ResponseCard({
   bare = false,
   phone = false,
   count,
-  thread,
+  away = false,
   style,
   bodyStyle,
   bodyRef,
@@ -513,6 +504,7 @@ export function ResponseCard({
   return (
     <section
       data-response-card=""
+      inert={away}
       data-card-plate={phone && surface ? "" : undefined}
       data-task-record={recordTaskId}
       aria-label={recordTaskId ? m.uiCardTaskRecord() : title}
@@ -920,7 +912,6 @@ export function ResponseCard({
             </div>
           )}
           {children}
-          {!(phone && pane.follows) && thread}
           {phone && !bare && (
             // The air under the words, and what a card shorter than its room has left over.
             <div aria-hidden="true" style={{ flex: "1 0 12px" }} />
@@ -942,7 +933,6 @@ export function ResponseCard({
               {footerRows}
             </div>
           )}
-          {phone && pane.follows && thread}
           {phone && !bare && (
             <div
               aria-hidden="true"

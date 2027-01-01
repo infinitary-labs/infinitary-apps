@@ -49,6 +49,9 @@ A paired browser narrower than the desktop layout draws the phone's screens (`do
 The tab strip is one Tab stop, and the arrows, mirrored right to left, Home and End move along it.
 Settings and Filter are sheets that hold Tab; Escape goes back a page, then closes the sheet, and focus returns to the control that opened it.
 `phoneCommand` (`src/renderer/src/phone/phoneCommands.ts`) names the window commands that work there; the rest are for parts these screens leave out.
+The thread's key, ⌘\, turns a card over to its replies and back.
+The line above the reply box and Card are Tab stops that do the same, and a focused reply box keeps the focus through the turn.
+The side that faces away holds no Tab stop.
 
 ## A new feature
 

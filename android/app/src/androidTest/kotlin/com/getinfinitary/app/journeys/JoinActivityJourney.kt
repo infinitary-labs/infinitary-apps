@@ -78,8 +78,13 @@ class JoinActivityJourney : Journey() {
         assertEquals(newest.getString("text"), requireVisible(By.res("activity-summary-text")).text)
         back()
         assertTrue(waitForGone(By.res("activity-summary-text")))
-        // The key opens the task's record, and Back returns to Activity.
+        // Its task waits with the card put aside above, so the key brings that card back.
         device.findObjects(By.res("activity-key")).last().tapWhenStill()
+        cardTitle("Review the phone connection finding")
+        // The key of a task that waits for nothing opens its record, and Back returns to Activity.
+        tab("activity")
+        val discarded = home("discarded-chart").getString("key")
+        requireVisible(By.res("activity-key").text(discarded), "The discarded change's key").tapWhenStill()
         requireVisible(By.res("task-record-title"), "The record opens")
         back()
         requireVisible(By.res("activity-pane"), "By.res(\"activity-pane\")")

@@ -340,9 +340,22 @@ extension PhoneJourney {
         tab("Tasks")
         let row = app.buttons.matching(identifier: "task-\(taskID)").firstMatch
         XCTAssertTrue(row.waitForPresence(timeout: 10), app.debugDescription)
-        // INF-2928 piece 1, the captain's pick: a first mate question's card shows no task key, so its row opens the
-        // record rather than showing the card on Home.
+        // What waits on the captain comes up at the row's tap, a first mate question's card included. Its record, where
+        // Decline is, opens from the row's long press.
+        let title = try XCTUnwrap(fixture["title"] as? String)
         tapOnPhone(row)
+        XCTAssertTrue(cardHeading(title).waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(app.staticTexts["task-record-title"].exists, "The row brings its card forward, not its record")
+        let openRecord = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Open record")).firstMatch
+        func showRecord() {
+            tab("Tasks")
+            XCTAssertTrue(row.waitForPresence(timeout: 10), app.debugDescription)
+            waitForSteadyTarget(row)
+            row.press(forDuration: 3)
+            XCTAssertTrue(openRecord.waitForPresence(timeout: 10), app.debugDescription)
+            tapOnPhone(openRecord)
+        }
+        showRecord()
         let dismiss = app.buttons["dismiss-question"]
         XCTAssertTrue(dismiss.waitForPresence(timeout: 10), app.debugDescription)
         let hide = app.buttons["close-record"]
@@ -354,7 +367,7 @@ extension PhoneJourney {
         XCTAssertNil(hidden["reason"] as? String)
         XCTAssertEqual(hidden["cardOnStack"] as? Bool, true)
         XCTAssertEqual((hidden["runs"] as? [Any])?.count, 0)
-        tapOnPhone(row)
+        showRecord()
         XCTAssertTrue(dismiss.waitForPresence(timeout: 10), app.debugDescription)
         _ = try await home("hold-card-action", body: #"{"channel":"inf:task:run"}"#)
         tapOnPhone(dismiss)

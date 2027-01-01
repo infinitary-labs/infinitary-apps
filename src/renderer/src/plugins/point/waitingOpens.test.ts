@@ -102,7 +102,8 @@ it("a panel's key of a done task brings up its put-aside note, and its Open reco
 });
 
 it("a rest on a long id's row is taken as its press is, and an id no row has is not", () => {
-  const rested = (taskId: string) => panelRestSchema.safeParse({ taskId }).success;
+  const rested = (taskId: string) =>
+    panelRestSchema.safeParse({ taskId, by: "pointer", byHand: true }).success;
   expect(rested(minimizedRowId("c".repeat(128)))).toBe(true);
   expect(rested(minimizedRowId("c".repeat(129)))).toBe(false);
   expect(rested("t".repeat(65))).toBe(false);

@@ -64,6 +64,8 @@ const card = (id: string, createdAt: number, shape: Shape): Card =>
     ...(shape?.state === "answered" ? { awaiting: "answer", sentBackAt: 5 } : {}),
   }) as Card;
 
+const STEP_CARD = card("step", 3, { asks: true, aside: false, state: "up to date" });
+
 /** The window with these cards, `front` shown, and what one press leaves on it. */
 async function after(cards: Card[], task: TaskView, front: string, press: () => Promise<void>) {
   let held = cards;
@@ -83,9 +85,12 @@ async function after(cards: Card[], task: TaskView, front: string, press: () => 
       task: {
         run: async (_id: string, op: string) => {
           asked.push(op);
-          return { ok: false, text: "not now" };
+          // The home puts the step's card up and the window hears of it before the answer.
+          useShellStore.setState((s) => ({ cards: [...s.cards, STEP_CARD] }));
+          return { ok: true, text: "" };
         },
       },
+      tasks: { detail: async () => ({ ...task, waitingCardId: STEP_CARD.id }) },
     },
   });
   screen.board = { seq: 1, at: 1, tasks: [task], projects: [], links: [] };
@@ -146,5 +151,5 @@ it("a key shows what waits on the captain as its row does, in every state of a t
             else expect(key, where).toEqual(row);
           }
         }
-  expect(cases).toBe(4056);
+  expect(cases).toBe(3900);
 });

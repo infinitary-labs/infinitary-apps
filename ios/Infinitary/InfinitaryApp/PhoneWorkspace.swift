@@ -130,7 +130,9 @@ extension EnvironmentValues {
     /// A press on a task's key, anywhere but a card's own head, or on its crewmate's Open task: while the task waits on the
     /// captain, what waits, unless that is the card the key was pressed `on`; otherwise `record` opens its record.
     func press(_ task: PhoneTask, on card: String? = nil, in session: ReadOnlySession, record: @escaping @MainActor () -> Void) {
-        show(task, as: PhoneBoard.openingFromKey(task, in: session.cards, on: card, canChange: session.canChange), in: session, record: record)
+        let opening = PhoneBoard.openingFromKey(task, in: session.cards, on: card, canChange: session.canChange)
+        // A record alone leaves the task's put-aside cards where they are.
+        if opening == .record { record() } else { show(task, as: opening, in: session, record: record) }
     }
 
     /// The same press by the key alone, as a card's body and an Activity line name it.

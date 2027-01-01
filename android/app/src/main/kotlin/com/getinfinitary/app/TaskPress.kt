@@ -31,10 +31,12 @@ internal class TaskPress(private val session: PhoneSession, private val focus: P
 
     /**
      * A task's key anywhere but in a card's bar, its crewmate's Open task, or its line under Your asks: what its row shows
-     * while the task waits on the captain, otherwise its record.
+     * while the task waits on the captain, otherwise its record, which leaves its put-aside cards where they are.
      */
-    fun key(task: PhoneTask, record: () -> Unit) =
-        show(task, PhoneBoard.openingFromKey(task, session.cards.value, canChange = session.canChange), record)
+    fun key(task: PhoneTask, record: () -> Unit) {
+        val opening = PhoneBoard.openingFromKey(task, session.cards.value, canChange = session.canChange)
+        if (opening == PhoneRowOpening.record) record() else show(task, opening, record)
+    }
 
     private fun show(task: PhoneTask, opening: PhoneRowOpening, record: () -> Unit) {
         if (session.canChange) for (card in PhoneBoard.minimized(task, session.cards.value)) session.launch { attempt { bringBack(card.id) } }

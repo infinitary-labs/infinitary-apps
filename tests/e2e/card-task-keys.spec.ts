@@ -402,18 +402,18 @@ test("a task key in a card body opens its task's summary on a rest and the task 
       await expect(recordCard(page)).toHaveCount(0);
     });
 
-    await test.step("a key opens the record even when its task has a waiting decision", async () => {
+    await test.step("the key of a task that waits on the captain shows the card it waits with, put aside or not", async () => {
+      for (const aside of [false, true]) {
+        await showCard(page, SUMMARY_CARD);
+        if (aside)
+          await page.evaluate(() => window.infinitary.cards.minimize("card-keys-format-1", true));
+        // The record leaving the stage may cover the card for a moment.
+        await expect.poll(() => onTop(page, numberOf(seeded.format))).toBe(true);
+        await clickInBody(numberOf(seeded.format));
+        await expect(shownCard(page, DECISION_CARD)).toBeVisible();
+        await expect(recordCard(page)).toHaveCount(0);
+      }
       await showCard(page, SUMMARY_CARD);
-      // The record leaving the stage may cover the card for a moment.
-      await expect.poll(() => onTop(page, numberOf(seeded.format))).toBe(true);
-      await clickInBody(numberOf(seeded.format));
-      await expect(recordCard(page)).toHaveAttribute(
-        "data-task-record",
-        seeded.ids[seeded.format] ?? "",
-      );
-      await expectRecordBody(page);
-      await hideRecord(page).click();
-      await expect(shownCard(page, SUMMARY_CARD)).toBeVisible();
     });
 
     await test.step("the card's own task's key opens that task's record in front of the card, and Hide returns to the card", async () => {

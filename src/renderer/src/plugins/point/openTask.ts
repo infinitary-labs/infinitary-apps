@@ -1,3 +1,4 @@
+import { isReadyDecision } from "@shared/cardStanding";
 import { type Card, onStage } from "@shared/cards";
 import { boardRowIdSchema, minimizedRowId } from "@shared/rowIds";
 import { waitsOnCaptain } from "@shared/stepWaits";
@@ -136,7 +137,10 @@ export async function openTask(
     const shown = await window.infinitary.task.run(value.taskId, "show-card");
     if (shown.ok) {
       detail = await window.infinitary.tasks.detail(value.taskId);
-      waitingCardId = presentTask(detail, useShellStore.getState().cards).waitingCardId;
+      // The step's own card, before any other the task has up.
+      const cards = useShellStore.getState().cards;
+      const step = cards.find((card) => card.id === detail.waitingCardId && isReadyDecision(card));
+      waitingCardId = step?.id ?? presentTask(detail, cards).waitingCardId;
     }
   }
   // A card away for its critique or advice comes forward early from its task's row

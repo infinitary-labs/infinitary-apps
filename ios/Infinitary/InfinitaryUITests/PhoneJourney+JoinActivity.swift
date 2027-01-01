@@ -88,8 +88,9 @@ extension PhoneJourney {
         let key = try XCTUnwrap(app.buttons.matching(identifier: "activity-key").allElementsBoundByIndex.last)
         XCTAssertEqual(key.label, taskKey)
         tapOnPhone(key)
-        XCTAssertTrue(app.staticTexts["task-record-title"].waitForPresence(timeout: 10), app.debugDescription)
-        tapOnPhone(app.buttons["close-record"])
+        // Its task waits with the card put aside above, so the key brings that card back.
+        XCTAssertTrue(cardHeading("Review the phone connection finding").waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(app.staticTexts["task-record-title"].exists, "The key brings what waits forward, not the record")
         tab("Activity")
         // Outside request #1316: the discarded change's Activity key opens a record that offers recovery.
         let discarded = try await home("discarded-chart")

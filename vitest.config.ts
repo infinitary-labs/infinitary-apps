@@ -374,6 +374,8 @@ const isolatedUnit = [
   "src/renderer/src/plugins/Rail.test.tsx",
   "src/renderer/src/plugins/point/openTask.test.ts",
   "src/renderer/src/plugins/point/linePeek.test.ts",
+  "src/renderer/src/plugins/point/waitingOpens.bounded.test.ts",
+  "src/renderer/src/plugins/point/waitingOpens.test.ts",
   "src/renderer/src/plugins/railStore.test.ts",
   "src/renderer/src/plugins/reads/appExecutor.test.ts",
   // Its useUpdateState mock must reach UpdateChannelRow, which other files load unmocked.

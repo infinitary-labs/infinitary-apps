@@ -1521,11 +1521,13 @@ class PhoneScreensTest : PhoneScreenFixture() {
      */
 
     /** The several-projects board with Tasks open in the sidebar and the record of a task that is part of another. */
-    private fun recordBesideHome(): Triple<StandInComputer, JsonElement, JsonElement> {
-        val board = reading("several projects")["board"]!!
+    private fun recordBesideHome(
+        board: JsonElement = reading("several projects")["board"]!!,
+        cards: JsonElement = StandInComputer.home,
+    ): Triple<StandInComputer, JsonElement, JsonElement> {
         val task = board["tasks"].list.first { it["parentId"].text != null && it["waitingCardId"].text == null }
         val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board))
-        inReach(computer)
+        inReach(computer, cards = cards)
         openSide("tab-tasks")
         compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-${task["id"].text}"))
         compose.onNodeWithTag("task-${task["id"].text}").performClick()
@@ -1555,6 +1557,40 @@ class PhoneScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("task-record-key-${parent["key"].text}").performClick()
         compose.onNodeWithTag("task-record-title").assertTextEquals(parent["title"].text!!)
         assertEquals(mapOf("taskId" to parent["id"].text), hintSent(computer, "How far along is the whole of it?"))
+    }
+
+    /** Presses, in a record, the key of its parent in `state`, which has a card put aside. Answers the computer and the parent. */
+    private fun pressKeyOfTaskWithCardAside(state: Map<String, JsonElement>): Pair<StandInComputer, JsonElement> {
+        val read = reading("several projects")["board"]!!
+        val child = read["tasks"].list.first { it["parentId"].text != null && it["waitingCardId"].text == null }
+        val tasks = read["tasks"].list.map { task ->
+            if (task["id"].text == child["parentId"].text) JsonObject(task.jsonObject - "workPosture" + state) else task
+        }
+        val parent = tasks.single { it["id"].text == child["parentId"].text }
+        val chart = StandInComputer.home.list.first { it["id"].text == "c-chart" }.jsonObject
+        val aside = JsonObject(chart - setOf("lifecycleId", "offerId", "currentUpdateId") +
+            mapOf("id" to JsonPrimitive("c-aside"), "taskId" to parent["id"]!!, "minimized" to JsonPrimitive(true)))
+        val (computer) = recordBesideHome(
+            JsonObject(read.jsonObject + ("tasks" to JsonArray(tasks))), JsonArray(StandInComputer.home.list + aside),
+        )
+        compose.onNodeWithTag("task-record-key-${parent["key"].text}").performClick()
+        compose.waitForIdle()
+        return computer to parent
+    }
+
+    private fun broughtBack(computer: StandInComputer) =
+        computer.invokes.filter { it["channel"].text == PhoneCardRequest.`minimize`.raw }.map { it["args"].list[0].text }
+
+    /** The captain's "anything waiting on me, when clicked, should bring up what's waiting on me". */
+    @Test @Config(qualifiers = WIDE) fun aRelatedKeyBringsBackTheCardItsTaskWaitsWith() {
+        val (computer) = pressKeyOfTaskWithCardAside(mapOf("status" to JsonPrimitive("done"), "activity" to JsonNull))
+        until { broughtBack(computer) == listOf("c-aside") }
+    }
+
+    @Test @Config(qualifiers = WIDE) fun aRelatedKeyOfWorkingTaskOpensItsRecordAndLeavesItsCardAside() {
+        val (computer, parent) = pressKeyOfTaskWithCardAside(mapOf("status" to JsonPrimitive("active"), "activity" to JsonPrimitive("running")))
+        compose.onNodeWithTag("task-record-title").assertTextEquals(parent["title"].text!!)
+        assertEquals(emptyList<String?>(), broughtBack(computer))
     }
 
     @Test @Config(qualifiers = WIDE) fun aMessageAfterTheRecordClosesNamesTheCardOnHome() {

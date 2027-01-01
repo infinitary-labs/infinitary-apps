@@ -138,6 +138,7 @@ On openSUSE nothing the app needs requires a font; only recommended packages bri
 So the Fedora package requires `(dejavu-fonts or default-fonts-core-sans or dejavu-sans-fonts)`:
 `dejavu-fonts` is openSUSE's package,
 about 3 MB to download and 11 MB installed,
+which comes even where another font is installed,
 and the others are what `fontconfig` already brings on Fedora and on older Red Hat systems,
 where the requirement installs nothing more.
 It names packages rather than the capability `font(:lang=en)`,
@@ -339,6 +340,7 @@ The release's fuses turn off the Node inspector Playwright's Electron launcher n
 It checks that no process of the app runs with `--no-sandbox`,
 that the app reports the package's version,
 that a crewmate takes a task on a project in a worktree the system's git made and reports,
+that the window's words have a width,
 and that Settings then opens and shows its Appearance tab with the app still running.
 `tests/installed/installed-terminal.spec.ts` then runs a step in a terminal inside its card (`docs/terminals.md`, "The installed app").
 Before them,

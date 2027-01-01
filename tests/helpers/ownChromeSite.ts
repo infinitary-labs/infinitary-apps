@@ -46,6 +46,7 @@ const PAGES: Record<string, string> = {
 <select aria-label="Size"><option>Small</option><option>Large</option></select>
 <button onclick="document.getElementById('said').textContent='Answered '+confirm('Send it?')">Ask</button>
 <input type="file" aria-label="Papers" onchange="this.files[0].text().then((t)=>document.getElementById('said').textContent='Got '+this.files[0].name+' '+t)">
+<div style="cursor:pointer" onclick="document.getElementById('said').textContent='Opened the row'">Tonight</div>
 <a href="/next">Next</a><p id="said">nothing yet</p><div style="height:3000px"></div><p>the end</p>`,
   ),
   "/pay": page("Order", '<form action="/never-answers" method="post"><button>Send</button></form>'),

@@ -47,6 +47,82 @@ export const FIELD_FACTS = `function () {
 /** The element with the focus in a document or a shadow root. */
 export const ACTIVE_ELEMENT = "function () { return this.activeElement; }"; // i18n-exempt: a script the page runs
 
+/** Whether a field hides what it holds (`./pageTyping.ts`). */
+// i18n-exempt: a script the page runs
+export const IS_PASSWORD = `function () { return this.type === "password"; }`;
+
+/**
+ * Two frames, by when a page that selects the field's text once it has the
+ * focus has done so. They are the frames of the field's own document, which
+ * may be a frame inside the one `pageDrawn` (`./pageProtocol.ts`) asks.
+ */
+// i18n-exempt: a script the page runs
+export const FIELD_DRAWN = `function () {
+  const view = this.ownerDocument.defaultView;
+  return new Promise((done) =>
+    view.requestAnimationFrame(() => view.requestAnimationFrame(() => done(true))));
+}`;
+
+/**
+ * Typing at a field's cursor (`./pageTyping.ts`): puts the cursor after what the page selected, so the first key adds to the
+ * field rather than replacing it, then guards the document's keys until
+ * `end`: each of the browser's key events there that is not the field's own is
+ * cancelled before the control it was meant for hears it. `next` says why the
+ * next key must wait, if it must, and whether a character has reached the field
+ * since it was last asked: by its key press, which the field does not get when
+ * the page moves the focus as it hears the key down, or by a key down the page
+ * answers itself, which it cancels and no key press follows.
+ * At the window an event names the outermost element that holds the field's
+ * shadow root, so the field's own root says which of its elements has the
+ * focus.
+ */
+// i18n-exempt: a script the page runs
+export const GUARD_TYPING = `function () {
+  const field = this;
+  const page = field.ownerDocument;
+  const view = page.defaultView;
+  const root = field.getRootNode();
+  let outer = field;
+  // A document's own 'host' is the page's form, image or frame of that name.
+  for (let up = root; up instanceof ShadowRoot; up = outer.getRootNode()) outer = up.host;
+  const stops = () => {
+    if (field.type === "password") return "password";
+    if (root.activeElement !== field || !page.hasFocus()) return "focus";
+  };
+  const selection = view.getSelection();
+  if (!stops() && selection.type === "Range") selection.modify("move", "forward", "character");
+  let down;
+  let pressed = false;
+  const guard = (event) => {
+    if (!event.isTrusted) return;
+    const lands = event.target === outer && !stops();
+    if (event.type === "keydown") down = lands ? event : undefined;
+    if (event.type === "keypress") pressed = lands;
+    if (lands) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+  const kinds = ["keydown", "keypress", "keyup"];
+  for (const kind of kinds) view.addEventListener(kind, guard, true);
+  return {
+    next: () => {
+      const landed = pressed || down?.defaultPrevented === true;
+      down = undefined;
+      pressed = false;
+      return { landed, stops: stops() };
+    },
+    end: () => {
+      for (const kind of kinds) view.removeEventListener(kind, guard, true);
+    },
+  };
+}`;
+
+/** What `GUARD_TYPING`'s own object says of the next key. */
+export const TYPING_STANDS = "function () { return this.next(); }"; // i18n-exempt: a script the page runs
+
+/** Take `GUARD_TYPING`'s guard out of the document. */
+export const END_TYPING = "function () { this.end(); }"; // i18n-exempt: a script the page runs
+
 /** Lay out an element's document as it is now (`PageFrames.layOut`). */
 export const LAY_OUT =
   "function () { this.ownerDocument.documentElement.getBoundingClientRect(); }"; // i18n-exempt: a script the page runs

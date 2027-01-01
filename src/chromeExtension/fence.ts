@@ -134,7 +134,14 @@ const METHODS: Readonly<Record<string, Check>> = {
   "Runtime.addBinding": both(only("name"), ({ name }) => /^b[0-9a-f]{32}$/.test(String(name))),
   "Runtime.awaitPromise": only("promiseObjectId", "returnByValue"),
   "Runtime.callFunctionOn": both(
-    only("objectId", "functionDeclaration", "arguments", "returnByValue", "objectGroup"),
+    only(
+      "objectId",
+      "functionDeclaration",
+      "arguments",
+      "returnByValue",
+      "awaitPromise",
+      "objectGroup",
+    ),
     names("functionDeclaration"),
     plainArguments,
   ),

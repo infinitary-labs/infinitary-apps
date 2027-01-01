@@ -151,6 +151,11 @@ describe.skipIf(!ownChromeProgram)("a task's pages in the person's own Chrome", 
       expect(shown.refused, shown.text).toBeUndefined();
     };
     await drive("Sam");
+    await act("textbox", "Name", { action: "type", at: "cursor", text: " Jr" });
+    await act("button", "Save", { action: "click" });
+    await reads("Saved Sam Jr");
+    await act("clickable", "Tonight", { action: "click" });
+    await reads("Opened the row");
     await act("combobox", "Size", { action: "select", option: "Large" });
     await act("button", "Ask", { action: "click" });
     await reads("Answered false");

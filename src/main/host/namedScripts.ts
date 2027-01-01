@@ -4,11 +4,15 @@ import {
   ACTIVE_ELEMENT,
   answerScript,
   canStillScrollExpression,
+  END_TYPING,
+  FIELD_DRAWN,
   FIELD_FACTS,
   GIVE_FILES,
+  GUARD_TYPING,
   heardAt,
   holdScript,
   IN_PAGE_LISTS,
+  IS_PASSWORD,
   LAY_OUT,
   POINTER_IS_OVER,
   ROUND_TRIP,
@@ -18,6 +22,7 @@ import {
   THE_DOCUMENT,
   THE_TITLE,
   TWO_FRAMES,
+  TYPING_STANDS,
 } from "./pageScripts";
 
 /**
@@ -95,6 +100,11 @@ const SCRIPTS = {
   giveFiles: script(["functionDeclaration"], [], () => GIVE_FILES),
   fieldFacts: script(["functionDeclaration"], [], () => FIELD_FACTS),
   activeElement: script(["functionDeclaration"], [], () => ACTIVE_ELEMENT),
+  isPassword: script(["functionDeclaration"], [], () => IS_PASSWORD),
+  fieldDrawn: script(["functionDeclaration"], [], () => FIELD_DRAWN),
+  guardTyping: script(["functionDeclaration"], [], () => GUARD_TYPING),
+  typingStands: script(["functionDeclaration"], [], () => TYPING_STANDS),
+  endTyping: script(["functionDeclaration"], [], () => END_TYPING),
   layOut: script(["functionDeclaration"], [], () => LAY_OUT),
 };
 type Scripts = typeof SCRIPTS;

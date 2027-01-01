@@ -209,6 +209,23 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/placed/placedReach.test.ts",
     ],
   },
+  // The report owner's imports were two hops from these CrewTurns readers before the split.
+  {
+    owns: (path) =>
+      path === "src/shared/attachments.ts" ||
+      path === "src/shared/work.ts" ||
+      path === "src/core/axi/appToolWords.ts" ||
+      path === "src/core/paths.ts" ||
+      path === "src/core/tasks/handoverFiles.ts",
+    readers: [
+      "src/core/orchestrator/crewSteer.test.ts",
+      "src/core/orchestrator/crewToolHooks.test.ts",
+      "src/core/orchestrator/crewTurns.failures.test.ts",
+      "src/core/orchestrator/crewWatch.quiet.test.ts",
+      "src/core/orchestrator/idleLadder.served.test.ts",
+      "src/core/placed/placedReach.test.ts",
+    ],
+  },
   // The tests that reach the completion card's checks gate through CrewmateCards, a hub over
   // TWO_HOP_IMPORTER_CAP, keep reaching it from its own file.
   {

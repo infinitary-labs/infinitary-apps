@@ -1148,6 +1148,44 @@ describe("the infinitary-files-axi command", () => {
     expect(look.stdout).toContain("copied: /handover/0123456789abcdef-clips.csv");
     expect(files.calls).toEqual([["copy", "home:~/Documents/clips.csv"]]);
   });
+
+  // Intent: INF-24539's words, "its crewmate can read how it ended": in a shell with no limit,
+  // such as the Claude client's, a command that waited its whole minute behind a kept answer
+  // printed FAILED, and the wait it left behind then read that answer back to nobody.
+  it("leaves a kept answer for the next command when one waits behind it for its whole minute", async () => {
+    const channel = await openChannel();
+    const [copying, held] = [deferred<void>(), deferred<void>()];
+    const files = filesStandIn(() => {
+      copying.resolve();
+      return held.promise;
+    });
+    const granted = channel.grant("task-a", { files });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+
+    const copy = run(granted, ["get", "home:~/Documents/clips.csv"]);
+    await copying.promise;
+    vi.advanceTimersToNextTimer();
+    expect(decode((await copy).stdout)).toMatchObject({ running: "get" });
+
+    // Two timers once it waits: its process's minute, and its wait, which must end first.
+    // A wait with no end of its own leaves the minute alone to run out.
+    const waiting = run(granted, []);
+    await expect
+      .poll(() => vi.getTimerCount(), { timeout: 10_000 })
+      .toBe(2)
+      .catch(() => {});
+    vi.advanceTimersToNextTimer();
+    const waited = await waiting;
+    vi.useRealTimers();
+
+    held.resolve();
+    const look = await run(granted, []);
+    expect({ waited: decode(waited.stdout), look: look.stdout }).toMatchObject({
+      waited: { code: "BUSY" },
+      look: expect.stringContaining("copied: /handover/0123456789abcdef-clips.csv"),
+    });
+    expect(files.calls).toEqual([["copy", "home:~/Documents/clips.csv"]]);
+  });
 });
 
 // Intent: INF-1085 piece 1 and INF-1093's accepted exact-operation boundary.

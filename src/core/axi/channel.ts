@@ -881,12 +881,14 @@ export class AxiChannel {
         message.op === "load.own")
         ? `${tool}:${message.command}`
         : tool;
+    const processEnds = stopsAt - CAP_MARGIN_MS;
     for (;;) {
       const parked = stopsBrowser(message)
         ? await this.owedBeforeStop(grant, parkedKey)
         : grant.parked.get(parkedKey)?.[0];
       if (!parked) break;
-      const settled = await within(parked.work, deadline);
+      // Never past this command's own process: a wait it left behind would read the answer back to nobody.
+      const settled = await within(parked.work, Math.min(deadline ?? processEnds, processEnds));
       if (settled === TIMEOUT) {
         return {
           kind: "busy",
@@ -911,7 +913,7 @@ export class AxiChannel {
     this.begun += 1;
     const place = this.begun;
     // Aborts just before this command's process is stopped.
-    const stops = () => AbortSignal.timeout(Math.max(0, stopsAt - CAP_MARGIN_MS - Date.now()));
+    const stops = () => AbortSignal.timeout(Math.max(0, processEnds - Date.now()));
     const work: Promise<OpAnswer> = (
       tool === LOAD_COMMAND
         ? this.load(grant, message, command.cwd, signal)
@@ -956,7 +958,7 @@ export class AxiChannel {
     const settled = await within(
       work,
       tool === FILES_COMMAND || isAppToolCommand(tool)
-        ? Math.min(putBy ?? Number.POSITIVE_INFINITY, stopsAt - CAP_MARGIN_MS)
+        ? Math.min(putBy ?? processEnds, processEnds)
         : putBy,
     );
     if (settled === TIMEOUT) {

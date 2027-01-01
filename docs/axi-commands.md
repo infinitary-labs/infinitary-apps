@@ -109,6 +109,7 @@ A shell with no limit,
 such as the Claude client's,
 waits for every answer except file copies and bridged app-tool verbs,
 which still park before the command's one-minute bound so a slow effect never loses its answer.
+A command waiting behind a kept answer there answers `BUSY` before its own minute ends, so that answer stays for the next one.
 Every answer comes back through the shell that ran the command, and on a loaded Mac that way back, or the app's own process, can be held up past the limit, which no margin covers.
 So a request tells the shell whose id it carries that its command reached the app (`JobManager.answering`), and that shell waits for the answer to come back instead of turning it into a background job.
 It waits at most one limit more, so a shell that goes on with other work after the command still becomes a job.

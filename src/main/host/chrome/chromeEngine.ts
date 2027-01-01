@@ -272,6 +272,11 @@ export type ChromeEngineOptions = {
    */
   kept?: true;
   /**
+   * Chrome's pixels per point, forced whatever the screen is; a test sets it
+   * to run the same page on a 1x and a 2x screen (issue 2623).
+   */
+  scaleFactor?: number;
+  /**
    * With `kept`, one browser's own Chrome under the managed key
    * (docs/task-browser.md, "Installed browser engines"): `profileDir` is a
    * fresh folder its one browser opens in, the default context of a profile
@@ -499,7 +504,10 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     try {
       child = spawn(
         executable,
-        chromeArguments(options.profileDir, options.platform, proxy, browser),
+        [
+          ...chromeArguments(options.profileDir, options.platform, proxy, browser),
+          ...(options.scaleFactor ? [`--force-device-scale-factor=${options.scaleFactor}`] : []),
+        ],
         {
           // Chrome starts in its own folder, so nothing it starts that outlives
           // it keeps the app's folder as its own.

@@ -30,12 +30,14 @@ import {
   type HostPageStorage,
 } from "@core/host";
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
+import { captureClip } from "./captureClip";
 import { furnishDocument, guardDocument, prepareDocument } from "./pageDocument";
 import { focusedField } from "./pageField";
 import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
 import { inputsBesideStill, takeStill, WATCH_QUALITY } from "./pageStill";
 import { cropPng } from "./pngCrop";
 import { POINTER_BUTTONS } from "./pointerArrival";
+import { boxesInPoints, type LayoutMetrics, pixelsPerPointOnce } from "./screenScale";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
 import { type ProtocolSend, wheelScroll } from "./wheelScroll";
 
@@ -347,6 +349,8 @@ export type ProtocolState = {
   strayUntil?: number;
   /** Set while a still keeps the page's stream stopped: one asked for meanwhile starts at its end. */
   streamHeld?: boolean;
+  /** Whether the page is laid out at the screen's own scale (`layOut`). */
+  screenScale?: boolean;
   /** Called at the first picture of the stream asked for after a still. */
   shown?: () => void;
   /** The crewmate's pictures and the inputs not yet answered, which a still waits for. */
@@ -789,12 +793,17 @@ export async function prepareProtocolPage(
   await layOut(send, state);
 }
 
-/** The page is laid out at its own size whatever shows it, at one pixel per point. */
+/**
+ * The page is laid out at its own size whatever shows it, at one pixel per
+ * point or, with `state.screenScale`, at the screen's scale (0 keeps it): at 1 on
+ * a 2x screen Chrome sends a click aimed at a nested cross-site frame to the
+ * outer one (issue 2623). A picture is then taken at the reciprocal of `pixelsPerPoint`.
+ */
 export function layOut(send: ProtocolSend, state: ProtocolState): Promise<unknown> {
   return send("Emulation.setDeviceMetricsOverride", {
     width: state.size.width,
     height: state.size.height,
-    deviceScaleFactor: 1,
+    deviceScaleFactor: state.screenScale ? 0 : 1,
     mobile: false,
   });
 }
@@ -1258,16 +1267,20 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
   return {
     nodes: async () => {
       if (!page.alive()) return [];
+      // The screen's scale, read once per outline and only for a frame from another site.
+      const scale = pixelsPerPointOnce(() => send<LayoutMetrics>("Page.getLayoutMetrics"));
       // The page's own document and each frame's, beneath its frame's node;
       // only the page's own elements are placed on its window, and a
       // frame's read as where their frame is.
       return frames.nodes(async (nodes, sessionId, placed) => {
         try {
-          const snapshot = await sendTo<PageSnapshot>(
+          const taken = await sendTo<PageSnapshot>(
             "DOMSnapshot.captureSnapshot",
             { computedStyles: [...SNAPSHOT_STYLES], includeDOMRects: false },
             sessionId,
           );
+          const snapshot =
+            sessionId && state.screenScale ? boxesInPoints(taken, await scale()) : taken;
           const drawn = applyDrawn(applyTyped(nodes, snapshot), {
             drawnTyped: unreadTyped(snapshot, placed ? nodes : []),
             drawnText: drawnText(snapshot, placed ? nodes : []),
@@ -1416,33 +1429,21 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       return value ?? { kind: "not-a-list" };
     },
     capture: async ({ fullPage, target }) => {
-      const size = state.size;
-      // A clip is in document coordinates, so the visible page starts where
-      // the page is scrolled to, never at the document's top: a clip at
-      // 0,0 of a scrolled page photographs the rows above the view as blank
-      // (INF-2375). A whole page starts at the top.
-      let clip = { x: 0, y: 0, width: size.width, height: size.height, scale: 1 };
-      if (target !== undefined || !fullPage) {
-        const box = target === undefined ? { x: 0, y: 0, ...size } : await boxOf(target);
-        if (!box) return null;
-        const { cssVisualViewport } = await send<{
-          cssVisualViewport: { pageX: number; pageY: number };
-        }>("Page.getLayoutMetrics");
-        clip = {
-          ...box,
-          x: box.x + cssVisualViewport.pageX,
-          y: box.y + cssVisualViewport.pageY,
-          scale: 1,
-        };
-      }
-      if (fullPage) {
-        const metrics = await send<{ cssContentSize?: { width: number; height: number } }>(
-          "Page.getLayoutMetrics",
-        );
-        const content = metrics.cssContentSize ?? size;
-        const fitted = fullPageClip(size, content, FULL_PAGE_MAX_HEIGHT);
-        clip = { ...clip, width: fitted.width, height: fitted.height };
-      }
+      const wholeFrom = target === undefined && fullPage;
+      const box = wholeFrom
+        ? undefined
+        : target === undefined
+          ? { x: 0, y: 0, ...state.size }
+          : await boxOf(target);
+      if (!wholeFrom && !box) return null;
+      const clip = captureClip({
+        box,
+        size: state.size,
+        fullPage,
+        maxHeight: FULL_PAGE_MAX_HEIGHT,
+        screenScale: state.screenScale === true,
+        metrics: await send("Page.getLayoutMetrics"),
+      });
       const shot = await send<{ data: string }>("Page.captureScreenshot", {
         format: "png",
         clip,

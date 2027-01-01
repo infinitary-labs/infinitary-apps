@@ -244,6 +244,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   // A frame Chrome could not prepare stays held: its preparation is what
   // holds its own frames and workers for the core.
   const state = protocolState(shared, input.viewport, true);
+  state.screenScale = true;
   let closed = false;
   let url = "";
   let title = "";

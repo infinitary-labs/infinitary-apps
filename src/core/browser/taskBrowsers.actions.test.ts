@@ -18,6 +18,7 @@ import {
   PICTURE,
 } from "../../../tests/helpers/taskBrowserStandIn";
 import type { HostLoadOutcome } from "../host";
+import { TASK_BROWSER_COMMAND_MS } from "./browserRecord";
 import type { BrowserNode } from "./outline";
 
 /**
@@ -161,6 +162,197 @@ describe("piece 4 browser actions", () => {
     expect(page.effects.filter((effect) => effect.startsWith("capture"))).toEqual([
       "capture target 30",
     ]);
+  });
+});
+
+/**
+ * GitHub issue 2575: a fill that could not be confirmed must say so. How the
+ * page's editor is replaced and read back is the host's, driven end to end in
+ * tests/e2e/task-browser-code-editor.spec.ts.
+ */
+describe('a code editor (docs/task-browser.md, "A code editor")', () => {
+  const NAME = 12;
+  const onEditor = async (ends: "replaced" | "unverified") => {
+    const { browsers, pages, fire } = harness();
+    const browser = browsers.forTask("t1");
+    await browser.navigate({ url: "http://localhost:5173" });
+    const page = pages[0] as FakePage;
+    page.editors.set(NAME, ends);
+    const did = () => {
+      const fact = browsers.fact("t1");
+      return fact?.state === "open" ? fact.did : undefined;
+    };
+    return { browser, page, did, fire };
+  };
+  /** Fills Subject, the editor, then Reply to, on a page that holds the three. */
+  const fillThree = async ({ browser, page }: Awaited<ReturnType<typeof onEditor>>) => {
+    page.nodeList = [
+      ...formNodes().map((node) =>
+        node.id === "1" ? { ...node, childIds: ["6", ...node.childIds, "7"] } : node,
+      ),
+      ...[
+        { id: "6", name: "Subject", target: 40 },
+        { id: "7", name: "Reply to", target: 41 },
+      ].map((field) => ({
+        ...field,
+        role: "textbox",
+        ignored: false,
+        childIds: [],
+        properties: {},
+      })),
+    ];
+    for (const target of [40, 41]) page.boxes.set(target, { x: 0, y: 0, width: 200, height: 20 });
+    const outline = (await browser.inspect({})).text;
+    const ref = (name: string) =>
+      outline.match(new RegExp(`"${name}" \\[(g\\d+:e\\d+)\\]`))?.[1] as string;
+    return browser.act({
+      action: "fill",
+      fields: [
+        { ref: ref("Subject"), text: "first" },
+        { ref: ref("Name"), text: "second" },
+        { ref: ref("Reply to"), text: "third" },
+      ],
+    });
+  };
+
+  it("is replaced through the editor, with nothing typed beside it, then takes Enter", async () => {
+    const { browser, page } = await onEditor("replaced");
+    const typed = await browser.act({ action: "set", ref: "g1:e1", text: "Ada", submit: true });
+    expect(typed.refused).toBeUndefined();
+    expect(typed.text).toContain('Typed into textbox "Name"');
+    expect(page.effects).toContain("replace 12 Ada");
+    expect(page.effects).toContain("press Enter");
+    expect(page.effects.filter((effect) => /^(insert|focus)/.test(effect))).toEqual([]);
+  });
+
+  it("fails and presses no Enter when it could not be confirmed, and keeps the text off the record", async () => {
+    const { browser, page, did } = await onEditor("unverified");
+    const failed = await browser.act({ action: "set", ref: "g1:e1", text: "Ada", submit: true });
+    expect(failed.refused).toBe("refused");
+    expect(failed.text).toContain('Could not confirm the text in textbox "Name"');
+    expect(failed.text).toContain("Enter was not pressed");
+    // The host's own stand-in for an empty or one-line text, which may be left behind.
+    expect(failed.text).toContain("0 on two lines");
+    expect(page.effects).not.toContain("press Enter");
+    expect(did()).toBe('could not confirm the text in "Name"');
+  });
+
+  it("stops a multi-field fill at the editor, saying how many fields were filled", async () => {
+    const on = await onEditor("unverified");
+    const { page } = on;
+    const stopped = await fillThree(on);
+    expect(stopped.refused).toBe("refused");
+    expect(stopped.text).toContain("Stopped after filling 1 of 3 fields");
+    expect(page.effects).toContain("insert first");
+    expect(page.effects).not.toContain("insert third");
+  });
+
+  // docs/task-browser.md, "Taking control": the running command fails within
+  // its 30-second bound, and then the page is the captain's or the next command's.
+  it("fills nothing more once its command's bound is over, and says how many fields it had filled", async () => {
+    const on = await onEditor("replaced");
+    const { page, fire, did } = on;
+    let settle = () => {};
+    page.pendingEditor = new Promise<void>((resolve) => {
+      settle = resolve;
+    });
+    const filling = fillThree(on);
+    await vi.waitFor(() => expect(page.effects).toContain("replace 12 second"));
+    fire(TASK_BROWSER_COMMAND_MS);
+    const ended = await filling;
+    expect(ended.refused).toBe("refused");
+    expect(ended.text).toContain(
+      "did not finish filling the fields within 30 seconds. Filled 1 of 3 fields",
+    );
+    expect(ended.text).toMatch(/fields; textbox "Name" \S+ was next, and it may hold the old text/);
+    expect(did()).toBe('could not confirm the text in "Name"');
+    const effects = [...page.effects];
+    settle();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(page.effects).toEqual(effects);
+    expect(did()).toBe('could not confirm the text in "Name"');
+  });
+
+  it("looks for no other field once its command's bound is over, so the page stays where it was scrolled", async () => {
+    const on = await onEditor("replaced");
+    const { page, fire, did } = on;
+    let settle = () => {};
+    page.pendingBox = new Promise<void>((resolve) => {
+      settle = resolve;
+    });
+    const filling = fillThree(on);
+    await vi.waitFor(() => expect(page.soughtBoxes).toEqual([40]));
+    fire(TASK_BROWSER_COMMAND_MS);
+    const ended = await filling;
+    expect(ended.refused).toBe("refused");
+    // No field was filled yet, and the answer says so rather than leave it out.
+    expect(ended.text).toContain("within 30 seconds. Filled 0 of 3 fields. ");
+    settle();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(page.soughtBoxes).toEqual([40]);
+    expect(did()).not.toContain("filled");
+  });
+
+  it("says how many fields it had filled when the page fails it partway", async () => {
+    const on = await onEditor("replaced");
+    let fail = (_why: Error) => {};
+    on.page.pendingEditor = new Promise<void>((_, reject) => {
+      fail = reject;
+    });
+    const filling = fillThree(on);
+    await vi.waitFor(() => expect(on.page.effects).toContain("replace 12 second"));
+    fail(new Error("the page went away"));
+    const failed = await filling;
+    expect(failed.refused).toBe("refused");
+    expect(failed.text).toMatch(
+      /the page went away\. Filled 1 of 3 fields; textbox "Name" \S+ was next/,
+    );
+  });
+
+  it("says it filled every field only once each was", async () => {
+    const on = await onEditor("replaced");
+    let settle = () => {};
+    on.page.pendingEditor = new Promise<void>((resolve) => {
+      settle = resolve;
+    });
+    const filling = fillThree(on);
+    await vi.waitFor(() => expect(on.page.effects).toContain("replace 12 second"));
+    expect(on.did()).toBe("filled 1 of 3 fields");
+    settle();
+    expect((await filling).refused).toBeUndefined();
+    expect(on.did()).toBe("filled 3 fields");
+  });
+
+  it("presses no Enter once its command's bound is over", async () => {
+    const { browser, page, fire, did } = await onEditor("replaced");
+    let settle = () => {};
+    page.pendingEditor = new Promise<void>((resolve) => {
+      settle = resolve;
+    });
+    const typing = browser.act({ action: "set", ref: "g1:e1", text: "Ada", submit: true });
+    await vi.waitFor(() => expect(page.effects).toContain("replace 12 Ada"));
+    fire(TASK_BROWSER_COMMAND_MS);
+    expect((await typing).text).toContain("Enter was not pressed. Could not confirm the text");
+    settle();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(page.effects).not.toContain("press Enter");
+    expect(did()).toBe('could not confirm the text in "Name"');
+  });
+
+  it("never says it pressed Enter when the page had not answered it at the bound", async () => {
+    const { browser, page, fire, did } = await onEditor("replaced");
+    let settle = () => {};
+    page.pendingPress = new Promise<void>((resolve) => {
+      settle = resolve;
+    });
+    const typing = browser.act({ action: "set", ref: "g1:e1", text: "Ada", submit: true });
+    await vi.waitFor(() => expect(page.effects).toContain("press Enter"));
+    fire(TASK_BROWSER_COMMAND_MS);
+    expect((await typing).text).toContain("Enter may have been pressed");
+    expect(did()).toBe('typed into "Name", and may have pressed Enter');
+    settle();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(did()).toBe('typed into "Name", and may have pressed Enter');
   });
 });
 

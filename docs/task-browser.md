@@ -692,8 +692,10 @@ This is pointer input, not an uploaded file or synthetic page script.
 Empty text clears a field.
 Every ref and every field's editability and visibility is checked before input; a stale ref or absent field in that check changes no values.
 Filling is not a transaction: if the page moves or a later field disappears after input starts, the answer says how many fields were filled and stops without retrying.
+So does the answer when its 30 seconds end or the page fails partway, zero included: `Filled 0 of 12 fields`.
 A field's new text is marked as the crewmate's own in its current ref book, as ordinary typing is; values never appear in the captain's action line.
 `fill` puts text in one field, replacing what it holds, or chooses the option of that label when the element is a list (`action: "set"`): the host tries the list first, which does nothing to anything that is not one.
+Both replace the whole body of a code editor, and fail when that cannot be confirmed ("A code editor" below).
 
 ### A list's option
 
@@ -735,6 +737,54 @@ It scrolls that element into view and crops the photograph to its visible box; a
 All photograph guards apply to the whole page even for a crop: a reason is needed after a handback, and hidden typed text or a hidden key anywhere on the page refuses the picture.
 All new actions use the existing serial queue and captain-control refusal, connection policy and ref books.
 The command exposes no script execution, dialog acceptance (a page's dialog is Cancel for the crewmate, "A page's dialog"), free tabs or emulation, and attaches a file only as "A page that asks for a file" says.
+
+## A code editor
+
+Monaco, CodeMirror 5 and Ace keep their text in a model of their own, draw only part of it, and take input through a small hidden element that holds little or none of it.
+Selecting what that element holds selects nothing of the model, so ordinary filling would put the new text beside the old body.
+So `fill` and `fillform` ask the host to replace the editor's body (`replaceEditor`,
+`src/main/host/codeEditor.ts`),
+which does nothing to any other element;
+CodeMirror 6 is an editable region of the page,
+which ordinary filling replaces.
+
+The host presses the editor's own select-all key,
+hands the editor the text as a paste,
+waits for the next two frames of the document that holds it,
+then selects all again and asks the editor for its copy.
+The replacement counts only when that copy is exactly the text asked for, line ends aside.
+The wait for those frames lasts up to ten seconds (`EDITOR_DRAWN_MS`),
+since a hidden page on Linux X11 and Windows draws about once a second,
+and a window just made on Linux X11 draws nothing for several seconds;
+a page that has not drawn them by then is not read, and the replacement does not count.
+Typing would not do: Monaco takes typed text a character at a time, closing brackets and indenting lines of its own.
+The paste and the copy are events made for that element alone, which the browser runs no clipboard command for, so the person's clipboard is never read or written and no page gains a clipboard grant.
+With nothing selected these editors copy the caret's own line,
+so a body of one line,
+or none,
+is first replaced by a two-line stand-in,
+`0` on each line:
+once that reads back,
+the whole body is what is selected.
+
+A replacement that does not read back is a refused command, never a success.
+The answer says the editor may hold the old text, the new text or a mix, and that the stand-in's two lines may be left in it too.
+An action that was to press Enter after it does not, and `fillform` stops there and says how many fields it had filled.
+Those waits share the command's 30 seconds:
+once they are over the command is answered for with how many fields it had filled,
+and it sends the page no more keys, text or focus and scrolls it to no other field,
+since the page may be the next command's or the captain's by then.
+The host checks this as each input leaves for the page (`HostBrowserPage.until`),
+since an input may wait there behind a still,
+the page's first frame or the frame under it;
+only the release of a key or button already pressed still goes, with no pointer move ahead of it,
+and a press held back counts as no button down for the input after it.
+The captain's line then names what was done and what could not be confirmed,
+never a field or an Enter that was not.
+That covers a read-only editor, a page that keeps the select-all key or the focus for itself, a page that changes the text as it arrives, and a page that does not draw in time.
+A page that changes the text later than those two frames is not seen, so a crewmate still reads the page before it saves or sends anything.
+No key is sent while the page holds the focus somewhere else, since it would land there.
+An editor's input can be no wider than its caret, so an input with no size of its own is clicked by the editor around it.
 
 ## A page that asks for a file
 
@@ -2200,6 +2250,15 @@ element captures and whole-page privacy and captain-control guards.
 `taskBrowsers.appLinks.test.ts` holds a page's move to another app: refused, as a move and as a new window, with the captain's line naming the page's site and no line for a file address, the line giving way to the next ask and going at Return control, the crewmate's first look after it naming only the site, nothing named after a later hold with no such move, and the crewmate told of it as not a web address while it drives.
 `taskBrowsers.asks.test.ts` holds a site's asks: every ask no while the crewmate drives, a permission waiting for Allow once or Not now one at a time, going when its call ends and taken back at Return control, and a passkey told no on the built-in engine, told no in Chrome away from its computer or once the captain moves away, and run behind Show Chrome window at it.
 `taskBrowsers.copy.test.ts` holds a site's copy: writes allowed from Take control until Return control, on a page a site opens while the captain holds the browser too, the page's copy carried back only for a window on another computer, and a right click left to the browser answered as `menu`; `placedBrowsers.test.ts` holds both coming back from that computer.
+`pageProtocol.editor.test.ts` holds that a code editor in a frame from another site is read back only after that frame's own next frames,
+before the ten-second deadline,
+and is refused when they never come,
+and that an editor that leaves the copy to the browser is read from its input,
+against a stand-in frame that runs the host's page scripts.
+`pageStill.test.ts`, `offscreenInput.test.ts` and `chromePage.test.ts` hold that an input still waiting when its command ended is never sent,
+that the inputs after it are,
+and that what was pressed is released.
+`pageBox.test.ts` holds that an element's box is cut to the window as it is once the element was measured.
 `pageProtocol.copy.test.ts` holds the page's computer's side of a carried copy against a stand-in engine: a press reaches the page before anything reads the clipboard, a click that copies nothing never reads it, and a write or a copy that put words comes back even when the clipboard already held them.
 `ownClipboard.bounded.test.ts` checks the carrying for a Chrome with its own clipboard ("Installed browser engines") over every order of up to five events:
 a copy landing in Chrome,
@@ -2288,6 +2347,12 @@ refuses a label held only by a list that another list controls,
 leaves a picked option of a list that takes several picked,
 stops a pick when the press that opens its list moves the page,
 and checks each refusal leaves the page unchanged.
+`tests/e2e/task-browser-code-editor.spec.ts` does the same for a code editor that takes input as Monaco does,
+through a hidden textarea and through an EditContext:
+`fill` and `fillform` replace and clear the whole body with the field beside it untouched and no clipboard command run,
+and a read-only editor,
+a page that keeps the select-all key and a page that rewrites the text in its next frame each answer as refused,
+with no Enter pressed and no later field filled.
 `offscreenInput.test.ts` holds the input on a page drawn offscreen, through the host's own routing against a stand-in protocol.
 Every list of up to three inputs reaches the page in the order given, each in the document under it and a drag in the one it began in, whatever order the browser answers in.
 A click in a frame lands at the same place inside it across 1,000 generated moved, turned, slanted, scaled and flipped frames.

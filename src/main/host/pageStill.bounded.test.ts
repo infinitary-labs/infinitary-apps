@@ -1,6 +1,7 @@
 import { PageFeed } from "@core/browser/pagePictures";
 import type { HostPageEvents } from "@core/host";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { inputAtOnce } from "./offscreenInput";
 import {
   AskGrants,
   type ProtocolPage,
@@ -174,7 +175,7 @@ function watchedPage(
     shared.sendTo<T>(method, params);
   const got: string[] = [];
   const at: number[] = [];
-  const input = inputsBesideStill(shared.sendTo, state);
+  const input = inputsBesideStill(inputAtOnce(shared.sendTo), state);
   const feed = new PageFeed(
     {
       watch: (onFrame) => {

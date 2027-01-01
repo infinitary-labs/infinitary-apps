@@ -1,7 +1,7 @@
 import { realpath, stat } from "node:fs/promises";
 import { basename, resolve, sep } from "node:path";
 import { appTool } from "../axi/appToolWords";
-import type { HostBrowserPage, HostFileChooser } from "../host";
+import type { HostBrowserEntry, HostBrowserPage, HostFileChooser } from "../host";
 import { type Browser, type BrowsersCore, pageWords, quoted } from "./browserRecord";
 import { browserCommand } from "./commandWords";
 import {
@@ -23,6 +23,25 @@ import { clip } from "./pageNotices";
 
 function optionsOf(browser: Browser, options: readonly string[]): string {
   return options.map((option) => quoted(pageWords(browser, option))).join(", ") || "none";
+}
+
+// i18n-exempt: a command answer served to the crewmate, not shown to a person
+const MAY_HOLD =
+  "it may hold the old text, the new text or a mix. Clearing a code editor or entering a single line first enters 0 on two lines as a test, and those may be left in it too. Check what the page shows, and save or send nothing from it until it is right.";
+
+// i18n-exempt: the last action's line, which every action words in English for the crewmate's answers
+const unconfirmedIn = (entry: RefEntry) => `could not confirm the text in ${nameOf(entry)}`;
+
+/**
+ * Refuse an action whose code editor did not read back as the text entered
+ * (docs/task-browser.md, "A code editor"). `stopped` says what was not done after it.
+ */
+function unconfirmed(browser: Browser, entry: RefEntry, stopped = ""): BrowserAnswer {
+  browser.did = unconfirmedIn(entry);
+  // i18n-exempt: a command answer served to the crewmate, not shown to a person
+  return refused(
+    `${stopped}Could not confirm the text in ${labelOf(entry)}: this code editor could not be read back as exactly what was asked, so ${MAY_HOLD}`,
+  );
 }
 
 /**
@@ -57,7 +76,6 @@ export class PageActions {
     // Nothing is pressed or typed on a page the crewmate cannot see.
     if (browser.current.hidden) return refused(HIDDEN_PAGE_WORDS);
     const actedPage = browser.current;
-    const page = actedPage.page;
     const needsRef = ["click", "type", "select", "set", "hover", "drag"].includes(input.action);
     if (needsRef && !input.ref)
       return invalid(`${input.action} needs the ref of what to ${input.action}.`);
@@ -115,7 +133,12 @@ export class PageActions {
         `${labelOf(checked)} is in a human check from ${checked.check}, which only the captain answers. On a search engine's page, ask no one: find pages with your web search tool instead, or, with none, with another search engine or from addresses you know. On a page your task needs, ask the captain on a card with ${appTool("emit_card")} browser_handoff.`,
       );
     }
-    return commands.guarded(taskId, browser, `${input.action} on the page`, async () => {
+    // A fill may end with some of its fields filled, so its answer never says it did not fill.
+    // i18n-exempt: a command answer served to the crewmate, not shown to a person
+    const what =
+      input.action === "fill" ? "finish filling the fields" : `${input.action} on the page`;
+    return commands.guarded(taskId, browser, what, async (command) => {
+      const { page } = actedPage;
       const gone = (): BrowserAnswer =>
         refused(
           `${entry ? labelOf(entry) : "That element"} is not on the page now (hidden or removed); run ${browserCommand("snapshot")} to see the page as it is.`,
@@ -146,6 +169,8 @@ export class PageActions {
           break;
         }
         case "fill": {
+          // i18n-exempt: a command answer served to the crewmate, not shown to a person
+          command.reached = `Filled 0 of ${fields.length} fields. `;
           const nodes = await page.nodes();
           for (const field of fields) {
             const node = nodes.find((node) => node.target === field.entry.target);
@@ -160,13 +185,19 @@ export class PageActions {
                 `${labelOf(field.entry)} is not an editable text field; no fields were filled.`,
               );
           }
+          const typing = page.until(command.ends);
+          // Finding a field's place scrolls the page to it, so both looks at a field end with the command.
+          const isPlaced = async (target: number): Promise<boolean> => {
+            const box = await typing.box(target);
+            command.ends.throwIfAborted();
+            return box !== null;
+          };
           for (const field of fields) {
-            if (!(await page.box(field.entry.target)))
+            if (!(await isPlaced(field.entry.target)))
               return refused(
                 `${labelOf(field.entry)} is not on the page now; no fields were filled.`,
               );
           }
-          browser.did = `filled ${fields.length} fields`;
           let filled = 0;
           for (const field of fields) {
             if (moved())
@@ -174,17 +205,30 @@ export class PageActions {
                 browser,
                 `Stopped after filling ${filled} fields: the page moved. Read it before filling more.`,
               );
-            if (!(await page.box(field.entry.target)))
+            if (!(await isPlaced(field.entry.target)))
               return answer(
                 browser,
                 `Stopped after filling ${filled} fields: ${labelOf(field.entry)} is no longer visible.`,
               );
-            await page.focus(field.entry.target, { selectAll: true });
-            if (field.text) await page.insertText(field.text);
-            else await page.press("Backspace");
+            // i18n-exempt: a command answer served to the crewmate, not shown to a person
+            command.reached = `Filled ${filled} of ${fields.length} fields; ${labelOf(field.entry)} was next, and ${MAY_HOLD} `;
+            command.did = unconfirmedIn(field.entry);
+            const entered = await this.enter(typing, field.entry.target, field.text);
+            command.ends.throwIfAborted();
+            if (!entered) {
+              // i18n-exempt: a command answer served to the crewmate, not shown to a person
+              const stopped = `Stopped after filling ${filled} of ${fields.length} fields. `;
+              return unconfirmed(browser, field.entry, stopped);
+            }
             refs.noteTyped(field.entry.target, field.text);
             filled++;
+            // i18n-exempt: a command answer served to the crewmate, not shown to a person
+            command.reached = `Filled ${filled} of ${fields.length} fields. `;
+            // i18n-exempt: the last action's line, worded in English as every action's is
+            command.did = `filled ${filled} of ${fields.length} fields`;
+            browser.did = command.did;
           }
+          browser.did = `filled ${filled} fields`;
           lead = `Filled ${filled} fields without submitting a form.`;
           break;
         }
@@ -214,13 +258,23 @@ export class PageActions {
           if (input.text === undefined)
             return invalid(`${input.action} needs text: what to enter.`);
           const text = input.text;
+          const typing = page.until(command.ends);
           // Clearing a field presses at its middle, which in a list picks whatever is there.
           if (input.action === "set" && !text && target.role === "listbox")
             // i18n-exempt: served to a crewmate model, not shown to a person
             return refused(`${labelOf(target)} is a list of options, which cannot be cleared.`);
           // A list takes the option of that label; anything else is typed into.
           if (input.action === "set" && text) {
-            const picked = await this.pick(browser, page, target, text, moved, { orType: true });
+            const picked = await this.pick(
+              browser,
+              typing,
+              target,
+              text,
+              moved,
+              { orType: true },
+              command.ends,
+            );
+            command.ends.throwIfAborted();
             if (picked.kind === "refused") return refused(picked.words);
             if (picked.kind === "chosen") {
               lead = `Chose ${quoted(text)} in ${labelOf(target)}.`;
@@ -233,16 +287,33 @@ export class PageActions {
             return refused(
               `${labelOf(target)} is a list whose options could not be read, so nothing was picked. Move in it with press on its ref (ArrowDown, then Enter), then run ${browserCommand("snapshot")}.`,
             );
-          const clicked = await this.clickAt(browser, page, target.target, () => {
-            // What was typed never reaches the captain's line, only where.
-            browser.did = `${text ? "typed into" : "cleared"} ${nameOf(target)}${input.submit ? " and pressed Enter" : ""}`;
+          const clicked = await this.clickAt(browser, typing, target.target, () => {
+            // i18n-exempt: a command answer served to the crewmate, not shown to a person
+            command.reached = `${input.submit ? "Enter was not pressed. " : ""}Could not confirm the text in ${labelOf(target)}: ${MAY_HOLD} `;
+            command.did = unconfirmedIn(target);
             refs.noteTyped(target.target, text);
           });
           if (!clicked) return gone();
-          await page.focus(target.target, { selectAll: true });
-          if (text) await page.insertText(text);
-          else await page.press("Backspace");
-          if (input.submit) await page.press("Enter");
+          const entered = await this.enter(typing, target.target, text);
+          command.ends.throwIfAborted();
+          if (!entered)
+            // i18n-exempt: a command answer served to the crewmate, not shown to a person
+            return unconfirmed(browser, target, input.submit ? "Enter was not pressed. " : "");
+          // i18n-exempt: a command answer served to the crewmate, not shown to a person
+          command.reached = `Entered the text in ${labelOf(target)}${input.submit ? ", and Enter may have been pressed" : ""}. `;
+          // What was typed never reaches the captain's line, only where.
+          const did = `${text ? "typed into" : "cleared"} ${nameOf(target)}`;
+          command.did = did;
+          if (input.submit) {
+            // i18n-exempt: the last action's line, worded in English as every action's is
+            command.did = `${did}, and may have pressed Enter`;
+            await typing.press("Enter");
+            command.ends.throwIfAborted();
+            // i18n-exempt: a command answer served to the crewmate, not shown to a person
+            command.reached = `Entered the text in ${labelOf(target)} and pressed Enter. `;
+            command.did = `${did} and pressed Enter`;
+          }
+          browser.did = command.did;
           lead = text
             ? `Typed into ${labelOf(target)}${input.submit ? " and pressed Enter" : ""}.`
             : `Cleared ${labelOf(target)}${input.submit ? " and pressed Enter" : ""}.`;
@@ -305,29 +376,36 @@ export class PageActions {
 
   /**
    * Choose the option of that label in the list `target` names, opening a
-   * closed one first. `not-a-list` leaves the element to the caller.
+   * closed one first. `not-a-list` leaves the element to the caller. A command
+   * that stops with its bound passes its `ends` and a page that ends with it.
    */
   private async pick(
     browser: Browser,
-    page: HostBrowserPage,
+    page: HostBrowserEntry,
     target: RefEntry,
     option: string,
     moved: () => boolean,
     options?: { orType?: boolean },
+    ends?: AbortSignal,
   ): Promise<{ kind: "chosen" | "not-a-list" } | { kind: "refused"; words: string }> {
     const refuse = (words: string) => ({ kind: "refused" as const, words });
     const gone = () =>
       refuse(
         `${labelOf(target)} is not on the page now (hidden or removed); run ${browserCommand("snapshot")} to see the page as it is.`,
       );
+    const did = (words: string) => {
+      // The line is the next command's once this one was answered for.
+      ends?.throwIfAborted();
+      browser.did = words;
+    };
     const chose = () => {
-      browser.did = `chose ${quoted(clip(option, DID_NAME_MAX))} in ${nameOf(target)}`;
+      did(`chose ${quoted(clip(option, DID_NAME_MAX))} in ${nameOf(target)}`);
     };
     let chosen = await page.choose(target.target, option, options);
     const opened = chosen.kind === "closed";
     if (opened) {
       const clicked = await this.clickAt(browser, page, target.target, () => {
-        browser.did = `opened ${nameOf(target)}`;
+        did(`opened ${nameOf(target)}`);
       });
       if (!clicked) return gone();
       // The press may have moved the page, and the element number belongs to the old one.
@@ -426,7 +504,7 @@ export class PageActions {
    */
   private clickAt(
     browser: Browser,
-    page: HostBrowserPage,
+    page: HostBrowserEntry,
     target: number,
     found: () => void,
   ): Promise<boolean> {
@@ -437,6 +515,20 @@ export class PageActions {
       await page.click({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
       return true;
     });
+  }
+
+  /**
+   * Replace what a field holds with `text`, or clear it with none. False when
+   * a code editor did not read back as exactly that; an ordinary field shows
+   * what it holds in the outline the answer reads next.
+   */
+  private async enter(page: HostBrowserEntry, target: number, text: string): Promise<boolean> {
+    const editor = await page.replaceEditor(target, text);
+    if (editor !== "not-an-editor") return editor === "replaced";
+    await page.focus(target, { selectAll: true });
+    if (text) await page.insertText(text);
+    else await page.press("Backspace");
+    return true;
   }
 
   /**

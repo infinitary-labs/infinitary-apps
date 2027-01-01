@@ -17,6 +17,7 @@ import type { WebSignIns } from "../../src/core/browser/webSignIns";
 import type {
   HostBrowserCookies,
   HostBrowserEngine,
+  HostBrowserEntry,
   HostBrowserFrame,
   HostBrowserInput,
   HostBrowserInputAnswer,
@@ -259,7 +260,10 @@ export class FakePage implements HostBrowserPage {
     await this.pendingSettle;
   };
   nodes = async () => this.nodeList;
+  /** Each control whose place was asked for, which scrolls the real page to it. */
+  soughtBoxes: number[] = [];
   box = async (target: number) => {
+    this.soughtBoxes.push(target);
     await this.pendingBox;
     return this.boxes.get(target) ?? null;
   };
@@ -281,6 +285,40 @@ export class FakePage implements HostBrowserPage {
   };
   insertText = async (text: string) => {
     this.effects.push(`insert ${text}`);
+  };
+  /** The code editors it holds, by target, each with how a replacement ends there; any other field is not one. */
+  editors = new Map<number, "replaced" | "unverified">();
+  /** Holds each code editor's replacement until it settles. */
+  pendingEditor?: Promise<void>;
+  replaceEditor = async (target: number, text: string) => {
+    const ends = this.editors.get(target);
+    if (!ends) return "not-an-editor" as const;
+    this.effects.push(`replace ${target} ${text}`);
+    await this.pendingEditor;
+    return ends;
+  };
+  /** Holds each key pressed for a command with a bound until it settles, as a busy page answers late. */
+  pendingPress?: Promise<void>;
+  /** As the real host's: nothing more is asked of the page once `ends` aborts. */
+  until = (ends: AbortSignal): HostBrowserEntry => {
+    const inTime =
+      <Asked extends unknown[], T>(ask: (...asked: Asked) => Promise<T>) =>
+      async (...asked: Asked): Promise<T> => {
+        ends.throwIfAborted();
+        return ask(...asked);
+      };
+    return {
+      box: inTime(this.box),
+      choose: inTime(this.choose),
+      click: inTime(this.click),
+      focus: inTime(this.focus),
+      insertText: inTime(this.insertText),
+      replaceEditor: inTime(this.replaceEditor),
+      press: inTime(async (key) => {
+        await this.press(key);
+        await this.pendingPress;
+      }),
+    };
   };
   press = async (key: string) => {
     this.effects.push(`press ${key}`);

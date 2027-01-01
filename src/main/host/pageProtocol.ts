@@ -30,10 +30,14 @@ import {
   type HostPageStorage,
 } from "@core/host";
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
+import { EDITOR_DRAWN_MS, editorAround, type PageElement, replaceInEditor } from "./codeEditor";
+import { type InputSend, inputAtOnce } from "./offscreenInput";
+import { quadOf, shownPart } from "./pageBox";
 import { CHOOSE_OPTION, chosenWords } from "./pageChoose";
 import { furnishDocument, guardDocument, prepareDocument } from "./pageDocument";
 import { focusedField } from "./pageField";
 import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
+import { KEYS } from "./pageKeys";
 import { leaveAsked } from "./pageLeaving";
 import { inputsBesideStill, takeStill, WATCH_QUALITY } from "./pageStill";
 import { cropPng } from "./pngCrop";
@@ -51,24 +55,6 @@ import { type ProtocolSend, wheelScroll } from "./wheelScroll";
 
 /** The tallest whole-page picture, so one long page cannot make an unreadable one. */
 const FULL_PAGE_MAX_HEIGHT = 8_000;
-type KeyDef = { key: string; code: string; keyCode: number; text?: string };
-
-const KEYS: Record<BrowserKey, KeyDef> = {
-  Enter: { key: "Enter", code: "Enter", keyCode: 13, text: "\r" },
-  Tab: { key: "Tab", code: "Tab", keyCode: 9 },
-  Escape: { key: "Escape", code: "Escape", keyCode: 27 },
-  Backspace: { key: "Backspace", code: "Backspace", keyCode: 8 },
-  Delete: { key: "Delete", code: "Delete", keyCode: 46 },
-  Space: { key: " ", code: "Space", keyCode: 32, text: " " },
-  ArrowUp: { key: "ArrowUp", code: "ArrowUp", keyCode: 38 },
-  ArrowDown: { key: "ArrowDown", code: "ArrowDown", keyCode: 40 },
-  ArrowLeft: { key: "ArrowLeft", code: "ArrowLeft", keyCode: 37 },
-  ArrowRight: { key: "ArrowRight", code: "ArrowRight", keyCode: 39 },
-  PageUp: { key: "PageUp", code: "PageUp", keyCode: 33 },
-  PageDown: { key: "PageDown", code: "PageDown", keyCode: 34 },
-  Home: { key: "Home", code: "Home", keyCode: 36 },
-  End: { key: "End", code: "End", keyCode: 35 },
-};
 
 /** Select what a field holds, so the text typed next replaces it. */
 const SELECT_ALL = `function () {
@@ -236,6 +222,8 @@ export function pngSize(png: Uint8Array): { width: number; height: number } {
  */
 export type ProtocolPage = {
   sendTo: SessionSend;
+  /** How its input goes out where the browser does not find the frame under it (`inputThroughFrames`); `sendTo` when absent. */
+  sendInput?: InputSend;
   events: HostPageEvents;
   /** The browser's refusals: a certificate that did not verify is one. */
   onRefused: HostBrowserOpen["onRefused"];
@@ -861,16 +849,22 @@ const DRAG_STEP_MS = 16;
 /** How long the pointer is aimed again at a frame the browser does not send it to yet. */
 const AIM_WAIT_MS = 1_000;
 
-/** Two frames: the one in flight, then one drawn with the document as it is now. */
-export function pageDrawn(send: ProtocolSend, bound = FRAME_WAIT_MS): Promise<unknown> {
+/**
+ * Two frames: the one in flight, then one drawn with the document as it is
+ * now. False when `bound` ran out first or the document could not be asked.
+ */
+export function pageDrawn(send: ProtocolSend, bound = FRAME_WAIT_MS): Promise<boolean> {
   return Promise.race([
-    send("Runtime.evaluate", {
+    send<{ result?: { value?: unknown } }>("Runtime.evaluate", {
       // i18n-exempt: a script the page runs
       expression:
         "new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))",
       awaitPromise: true,
-    }).catch(() => undefined),
-    new Promise((resolve) => setTimeout(resolve, bound)),
+    }).then(
+      ({ result }) => result?.value === true,
+      () => false,
+    ),
+    new Promise<boolean>((resolve) => setTimeout(resolve, bound, false)),
   ]);
 }
 
@@ -1079,6 +1073,7 @@ export type ProtocolCommands = Pick<
   | "drag"
   | "focus"
   | "insertText"
+  | "replaceEditor"
   | "press"
   | "scroll"
   | "choose"
@@ -1088,10 +1083,14 @@ export type ProtocolCommands = Pick<
   | "field"
   | "allowCopies"
   | "revokeAsks"
+  | "until"
 >;
 
-export function protocolCommands(page: ProtocolPage, state: ProtocolState): ProtocolCommands {
-  const sendTo = inputsBesideStill(page.sendTo, state);
+export function protocolCommands(
+  page: ProtocolPage,
+  state: ProtocolState,
+  sendTo = inputsBesideStill(page.sendInput ?? inputAtOnce(page.sendTo), state),
+): ProtocolCommands {
   const send = pageSend({ ...page, sendTo });
   const { frames } = state;
 
@@ -1112,39 +1111,32 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     return resolved.object?.objectId;
   };
 
+  const elementOf = async (target: number): Promise<PageElement | undefined> => {
+    const objectId = await objectOf(target);
+    return objectId ? { objectId, sessionId: placed(target).sessionId } : undefined;
+  };
+
   const boxOf = async (target: number, scroll = true): Promise<HostBrowserBox | null> => {
     try {
       const at = frames.placeOf(target);
       if (!at) return null;
       // A frame from another site measures in its own viewport: moved by
       // where it sits on the page, and cut to the part of it the page shows.
-      const frame = at.chain.length > 0 ? await frames.offset(at.chain, scroll) : undefined;
+      const frame = at.chain.length > 0 ? await frames.offset(at.chain, scroll, sendTo) : undefined;
       if (frame === null) return null;
       if (scroll) {
         await sendTo("DOM.scrollIntoViewIfNeeded", { backendNodeId: at.node }, at.sessionId);
       } else {
         await frames.layOut(at.node, at.sessionId);
       }
-      const { quads } = await sendTo<{ quads?: number[][] }>(
-        "DOM.getContentQuads",
-        { backendNodeId: at.node },
-        at.sessionId,
-      );
-      const quad = quads?.[0];
-      if (!quad || quad.length < 8) return null;
-      const dx = frame?.x ?? 0;
-      const dy = frame?.y ?? 0;
-      const xs = [quad[0], quad[2], quad[4], quad[6]].map((x) => (x ?? 0) + dx);
-      const ys = [quad[1], quad[3], quad[5], quad[7]].map((y) => (y ?? 0) + dy);
-      const { size } = state;
-      const clip = frame?.clip ?? { x: 0, y: 0, width: size.width, height: size.height };
-      // The part of it the window shows: a click lands there, never off the page.
-      const left = Math.max(0, clip.x, Math.min(...xs));
-      const top = Math.max(0, clip.y, Math.min(...ys));
-      const right = Math.min(size.width, clip.x + clip.width, Math.max(...xs));
-      const bottom = Math.min(size.height, clip.y + clip.height, Math.max(...ys));
-      if (right - left < 1 || bottom - top < 1) return null;
-      return { x: left, y: top, width: right - left, height: bottom - top };
+      const shown = async (node: Record<string, unknown>) =>
+        shownPart(await quadOf(sendTo, node, at.sessionId), frame, state.size);
+      const own = await shown({ backendNodeId: at.node });
+      if (own) return own;
+      // A code editor's input may be no wider than its caret, with the editor in plain view.
+      const element = await elementOf(target);
+      const editor = element && (await editorAround(sendTo, element));
+      return editor ? await shown({ objectId: editor.objectId }) : null;
     } catch {
       return null;
     }
@@ -1241,7 +1233,24 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     }
   };
 
+  const press = async (key: BrowserKey): Promise<void> => {
+    const def = KEYS[key];
+    const base = { key: def.key, code: def.code, windowsVirtualKeyCode: def.keyCode };
+    await act("Input.dispatchKeyEvent", [
+      {
+        ...base,
+        type: def.text ? "keyDown" : "rawKeyDown",
+        ...(def.text ? { text: def.text } : {}),
+      },
+      { ...base, type: "keyUp" },
+    ]);
+  };
+
   return {
+    until: (ends) =>
+      protocolCommands(page, state, (method, params, sessionId) =>
+        sendTo(method, params, sessionId, ends),
+      ),
     nodes: async () => {
       if (!page.alive()) return [];
       // The page's own document and each frame's, beneath its frame's node;
@@ -1343,18 +1352,15 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     insertText: async (text) => {
       await act("Input.insertText", [{ text }]);
     },
-    press: async (key) => {
-      const def = KEYS[key];
-      const base = { key: def.key, code: def.code, windowsVirtualKeyCode: def.keyCode };
-      await act("Input.dispatchKeyEvent", [
-        {
-          ...base,
-          type: def.text ? "keyDown" : "rawKeyDown",
-          ...(def.text ? { text: def.text } : {}),
-        },
-        { ...base, type: "keyUp" },
-      ]);
+    replaceEditor: async (target, text) => {
+      const element = await elementOf(target);
+      if (!element) return "not-an-editor";
+      const inDocument: ProtocolSend = (method, params) =>
+        sendTo(method, params, element.sessionId);
+      const drawn = () => pageDrawn(inDocument, EDITOR_DRAWN_MS);
+      return replaceInEditor({ send, sendTo, press, drawn }, element, text);
     },
+    press,
     scroll: async (direction) => {
       if (direction === "top" || direction === "bottom") {
         const { root } = await send<{

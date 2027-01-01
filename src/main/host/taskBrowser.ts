@@ -824,7 +824,8 @@ async function drivePage(
     ): Promise<T> => (await protocol.sendCommand(method, params, sessionId)) as T,
   );
   const shared: ProtocolPage = {
-    sendTo: contents.isOffscreen() ? inputThroughFrames(reach, () => state.frames) : reach,
+    sendTo: reach,
+    ...(contents.isOffscreen() ? { sendInput: inputThroughFrames(reach, () => state.frames) } : {}),
     events,
     onRefused: open.onRefused,
     allow: open.allow,
@@ -893,6 +894,12 @@ async function drivePage(
   });
 
   const commands = protocolCommands(shared, state);
+  const clickOnceDrawn =
+    (click: HostBrowserPage["click"]): HostBrowserPage["click"] =>
+    async (point) => {
+      await drawn.wait();
+      await click(point);
+    };
   return {
     cookies: cookieJar(contents.session),
     storage: pageStorage(send, true, (origin) =>
@@ -937,9 +944,10 @@ async function drivePage(
       await commands.revokeAsks();
       await unfollowed?.();
     },
-    click: async (point) => {
-      await drawn.wait();
-      await commands.click(point);
+    click: clickOnceDrawn(commands.click),
+    until: (ends) => {
+      const inTime = commands.until(ends);
+      return { ...inTime, click: clickOnceDrawn(inTime.click) };
     },
     hover: async (point) => {
       await drawn.wait();

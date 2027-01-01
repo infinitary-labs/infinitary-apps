@@ -186,6 +186,8 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     linksCopies: z.literal(true).optional(),
     /** A new version made there starts from GitHub's copy, so it may be asked for while both copies changed. */
     versionsKeepGitHub: z.literal(true).optional(),
+    /** The first mate there brings what changed on GitHub into the person's own (`inf:settings:share`, ask `bring`). */
+    bringsShared: z.literal(true).optional(),
     /** The home checks the steps this computer can run over its own SSH. */
     adminSteps: z.literal(true).optional(),
     /**
@@ -357,6 +359,12 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      * the first mate's list does not come.
      */
     workSetup: deviceWorkSetupSchema.optional(),
+    /**
+     * The record of a first mate that moved off this computer is still in
+     * place, since `path` could not move (docs/devices.md, "The computer it
+     * leaves"): the window says so with Try again. Absent otherwise.
+     */
+    recordLeft: z.strictObject({ path: z.string().min(1).max(4_096) }).optional(),
     /**
      * A second first mate answered with the same home number but another
      * takeover (docs/devices.md, "Two homes with one number"): this Mac

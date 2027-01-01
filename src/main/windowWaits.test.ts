@@ -120,8 +120,9 @@ it("writes that the main process is held while it still is, and keeps only the n
   // The watcher has the record read once it runs; the hold below lets nothing else run here.
   const from = performance.now();
   while (lines(path).at(-1)?.wait !== "main" && performance.now() - from < 15_000);
-  request?.ended("answered");
+  // Read first: once the request ends, the watcher may write the hold as ended.
   const during = lines(path).at(-1);
+  request?.ended("answered");
   expect(during).toMatchObject({ wait: "main" });
   expect(during).not.toHaveProperty("ended");
 

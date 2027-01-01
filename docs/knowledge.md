@@ -21,6 +21,11 @@ A task held on another computer (`docs/helper.md`) receives its everywhere and p
 The owners beside it borrow that one store and never open their own: who may read and write and how much one call carries (`access.ts`), the full-text words (`search.ts`), an entry as both read sides show it (`entries.ts`), kept evidence (`sources.ts`), each write's checks (`writes.ts`), the standing directions (`StandingDirections` in `directions.ts`) and the captain's window (`KnowledgeWindow` in `windowReads.ts`).
 The store has its own schema history and inspects a private snapshot before any writable connection touches it (`readDatabaseSnapshot`, `src/core/storage/db.ts`).
 An unreadable or newer collection stays unchanged; new agent work pauses because its standing directions cannot be read.
+A collection that could not be checked,
+because the snapshot could not be made,
+stays unchanged too,
+says the folder or file and the system's reason,
+and is tried again at its next use with no restart (`KnowledgeUnavailableError`'s `unchecked`).
 Startup carries the remaining active directions before agents start, as described below; otherwise the collection stays lazy.
 The main database's compatibility boundary refuses earlier builds that could still write notes.
 Rows keep entries, revisions, sources, assessments, relations, uses and answered requests; edges and full-text search are projections rebuilt when an entry changes.
@@ -382,7 +387,7 @@ A standing direction's id in a card body is a link to it, on a past card too, so
 The window finds each `d:` and a direction's whole id,
 or a start of it of eight characters or more,
 where a body writes one as text (`directionAsksIn`,
-`src/shared/knowledge.ts`),
+`src/shared/knowledgeReadArgs.ts`),
 under the skip rules a finding's id has.
 It asks `knowledge.refs` for them in its `directions` list, apart from the findings (`useKnowledgeLinks`), so a first mate too old to answer leaves the ids as text and keeps the findings' links.
 `StandingDirections.refs` matches each id as `resolveId` does, among only the directions its reader may see; an id that names none, or more than one, stays text.
@@ -414,6 +419,20 @@ and nothing is recorded or changed.
 A card's page is told a direction's id and never its words: the card's author scripts that page, and a crewmate may not read a First mate only direction.
 So the link's accessible name is the id alone, and the window says the whole summary to assistive technology itself, in a live line (`PeekSummary`).
 The window acts only on an id, and a revision, it told that page.
+
+On an iPhone, an iPad and Android the same ids link in the card body, past cards included, and one tap shows the words, since a finger cannot rest.
+The card's page asks the computer for them itself with the panels' own read (`CardDirections`,
+`ios/Infinitary/CardRuntime/cardDirections.ts`,
+the page both apps load),
+whatever the card declares,
+and stops when the card closes.
+A tap opens a native popover by the link with the summary's head, the whole words, which scroll inside it when long, and Open in Knowledge.
+That button puts the Knowledge browser up on Home at the direction, and is there only while the computer serves the Knowledge panel.
+With a keyboard, Tab reaches the link, Return or Enter shows the popover, a second one presses Open in Knowledge, and Escape closes it.
+The words reach native code only right after the captain's own press in the card, on a link or elsewhere in it, and only for an id the computer answered; the body never holds them.
+An id the computer does not answer stays text, and so does every id on a computer too old to answer.
+Findings and concepts stay text on the phones, and so do the ids in Activity and on a card's fact strip.
+A card opened over a task's browser shows the words without the button, since Home is behind it.
 
 ### Knowledge used on a task
 
@@ -454,8 +473,12 @@ Proactive correction notices, cross-project reads, binary evidence, automatic ex
 - Directions a card names:
   `src/core/knowledge/directionRefs.bounded.test.ts` which direction an id names for each reader and the revision it shows,
   `src/renderer/src/plugins/frames/frameEntryPoint.bounded.test.ts` that a card's page reaches only what it was told,
+  `src/renderer/src/plugins/reads/cardDirections.bounded.test.ts` that a phone shows only what the computer answered for that card, on a press,
   `src/core/orchestrator/settleWords.directions.test.ts` the merge lines' words,
   `tests/browser/card-direction-links.test.ts` the bridge's links and gestures,
+  `tests/browser/phone-card-directions.test.ts` the phones' card page from its read to the tap,
+  each kit's `PhoneCardDirection` tests the message native code takes and refuses,
+  the phones' `cards-directions` part the popover, its keys and Open in Knowledge,
   `tests/browser/direction-summary.test.tsx` the summary's words and room,
   and `tests/e2e/knowledge-direction-links.spec.ts` a card's link to the inspector,
   by pointer and by keys.

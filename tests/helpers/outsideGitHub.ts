@@ -51,6 +51,10 @@ export type Pull = {
   base: { ref: string; sha: string };
   head: { sha: string; ref: string; repo: { full_name: string } | null };
   changed_files: number;
+  /** Whether it merges into main without a conflict, as GitHub last said; null until GitHub worked that out. */
+  mergeable: boolean | null;
+  /** What GitHub says of that once a read asked for it; null when it never does. */
+  merges: boolean | null;
 };
 export type Comment = { user: { login: string; type: string }; body: string; created_at: string };
 export type World = {
@@ -69,6 +73,8 @@ export type World = {
   /** The failed jobs of each run, by name. */
   jobs: Record<number, string[]>;
   permissions: Record<string, string>;
+  /** Each version that only brings main in, whoever pushed it, and the version it came from. */
+  broughtIn: Record<string, string>;
   setting: string;
   nextId: number;
 };
@@ -105,6 +111,7 @@ export const emptyWorld = (): World => ({
   states: {},
   jobs: {},
   permissions: { [MAINTAINER]: "admin" },
+  broughtIn: {},
   setting: readFileSync(new URL(`../../${SETTING_FILE}`, import.meta.url), "utf8"),
   nextId: 52_000_000_000,
 });
@@ -163,6 +170,8 @@ export function addPull(
     base: { ref: "main", sha: MAIN },
     head: { sha, ref, repo: { full_name: `${login}/infinitary-apps` } },
     changed_files: 1,
+    mergeable: true,
+    merges: true,
   };
   world.pulls.push(pull);
   world.files[number] = [{ filename: "src/core/tasks/board.ts" }];
@@ -178,10 +187,21 @@ export const say = (world: World, number: number, body: string, user = MAINTAINE
 export const updateMark = (from: string, to: string) =>
   `<!-- infinitary-crew-update v1 from=${from} to=${to} -->`;
 
+/** Main moves, and a pull request's newest version now conflicts with it, or no longer does. */
+export const mainMoves = (pull: Pull, merges: boolean | null) =>
+  Object.assign(pull, { mergeable: null, merges });
+
+/** A version that only brings main in, as its author pushes it: with no mark, so nothing but its own review passes it. */
+export function bringMainIn(world: World, pull: Pull, sha: string) {
+  world.broughtIn[sha] = pull.head.sha;
+  addVersion(world, pull, sha);
+  mainMoves(pull, true);
+}
+
 /** The crew brings a pull request up to date with main, as docs/outside-intake.md, "Carrying it to the merge", says. */
 export function bringUpToDate(world: World, pull: Pull, sha: string) {
   say(world, pull.number, `Brought up to date with main.\n\n${updateMark(pull.head.sha, sha)}`);
-  addVersion(world, pull, sha);
+  bringMainIn(world, pull, sha);
 }
 
 /** The commits GitHub knows, one version among them. */
@@ -283,6 +303,12 @@ export function outsideGitHub(
     if (!pull) throw Object.assign(new Error("Not Found"), { status: 404 });
     return pull;
   };
+  /** Answers a read of a pull request, which is what has GitHub work out whether it merges. */
+  const asRead = <Answer>(pull: Pull, answer: (pull: Pull) => Answer) => {
+    const given = answer(pull);
+    pull.mergeable = pull.merges;
+    return given;
+  };
   const github = {
     rest: {
       actions: {
@@ -339,7 +365,9 @@ export function outsideGitHub(
       },
       pulls: {
         list: async () => ({ data: world.pulls.filter((pull) => pull.state === "open") }),
-        get: async ({ pull_number }: Asked) => ({ data: structuredClone(pullOf(pull_number)) }),
+        get: async ({ pull_number }: Asked) => ({
+          data: asRead(pullOf(pull_number), ({ merges: _, ...pull }) => structuredClone(pull)),
+        }),
         listFiles: async ({ pull_number }: Asked) => {
           mustRead("list", String(pull_number));
           return { data: world.files[pull_number as number] ?? [] };
@@ -379,12 +407,15 @@ export function outsideGitHub(
             .filter(
               (pull) => pull.state === "open" && pull.labels.some((each) => each.name === label),
             )
-            .map((pull) => ({
-              number: pull.number,
-              headRefOid: pull.head.sha,
-              headRepository: pull.head.repo && { nameWithOwner: pull.head.repo.full_name },
-              comments: { nodes: (world.comments[pull.number] ?? []).map(answerTo(query)) },
-            })),
+            .map((pull) =>
+              asRead(pull, ({ number, head, mergeable }) => ({
+                number,
+                headRefOid: head.sha,
+                mergeable: mergeable === null ? "UNKNOWN" : mergeable ? "MERGEABLE" : "CONFLICTING",
+                headRepository: head.repo && { nameWithOwner: head.repo.full_name },
+                comments: { nodes: (world.comments[number] ?? []).map(answerTo(query)) },
+              })),
+            ),
           pageInfo: { hasNextPage: false, endCursor: null },
         },
       },

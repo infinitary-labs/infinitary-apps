@@ -235,7 +235,6 @@ Infinitary schickt diesem Computer den Verlauf des Projekts, und die Arbeit jede
 
 Wenn die App den Computer für eine Aufgabe auswählt, können deine Vorgaben sagen, welcher Arbeit übernimmt, etwa „erledige Abrechnungsarbeit auf dem iMac“ oder „nicht, während ich ihn benutze“.
 Sie liest sie, wenn die Aufgabe startet, und die Aufgabe wartet, solange eine Vorgabe neue Arbeit vorerst von einem Computer fernhält.
-Einer Vorgabe dazu, ob jemand einen Computer benutzt, folgt sie nur, wenn eines deiner eigenen Modelle auswählt, nicht **Jev** oder ein anderes Entscheidungsmodell.
 Ein Linux-Computer kann nicht erkennen, ob ihn gerade jemand benutzt.
 Eine Aufgabe, die du mit **Jetzt starten** startest, startet trotzdem.
 Einstellungen → **Geräte** zitiert die Vorgabe in der Zeile jedes Computers, und die **Aktivität** der Aufgabe sagt, welcher Vorgabe sie gefolgt ist.
@@ -345,10 +344,14 @@ Was dieser Computer schon für dich ausgeführt hat, gehört dann deinem ersten 
 Ist dein erster Offizier mit einer früheren Version dorthin umgezogen, tut er dasselbe beim ersten Start nach einem Update, und Aktivität sagt es einmal; gelingt es nicht, sagt es die Zeile dieses Computers unter Einstellungen → **Geräte**, seine Arbeit läuft weiter wie bisher, und dein erster Offizier versucht es nach seinem nächsten Update erneut.
 Fehlt einem Computer der Speicherplatz, den der Umzug braucht, bittet **Platz zum Freigeben suchen** unter dieser Zeile deinen ersten Offizier, dort nachzusehen; seine Karte listet, was weg kann, und nichts wird gelöscht, solange du es nicht auswählst.
 
+Antwortet der neue Computer nicht mehr, während deine gestarteten Aufgaben umziehen, sagt der Umzug das und fragt eine Minute lang erneut nach, bevor er aufgibt.
 Solange der Umzug dort abgeschlossen wird, öffnet Infinitary auf dem neuen Computer nur ein Fenster, das sagt, dass dein erster Offizier einzieht; öffne es in ein paar Minuten erneut.
 Kann der Umzug nicht abgeschlossen werden, macht der neue Computer rückgängig, was der Umzug geändert hat, und dein erster Offizier startet wieder dort, wo er war.
 Hat dort ein Programm eine Datei geöffnet, die dafür gebraucht wird, nennen beide Computer die Datei: Schließe dieses Programm, dann macht der neue Computer von selbst weiter.
 Was dein erster Offizier dort vorher geschrieben hat, bleibt erhalten und wird nie gelöscht, und der Computer, den er verlassen hat, nennt den Ordner.
+
+Nach dem Umzug legt der Computer, den dein erster Offizier verlassen hat, dessen alte Dateien beiseite und löscht dabei nichts.
+Hat ein anderes Programm dort eine davon geöffnet, nennt Infinitary die Datei: Schließe dieses Programm und wähle **Erneut versuchen**, oder starte diesen Computer neu.
 
 ## Eine Kopie auf einem anderen Computer behalten {#keep-a-copy-on-another-computer}
 

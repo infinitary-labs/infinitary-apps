@@ -25,6 +25,8 @@ export type StartFacts = SharedFacts & {
   waiting: number;
   /** How its runs that take no Mac stand: some still wait for their start, run, did not all pass, or passed. */
   linux: "waiting" | "running" | "failed" | "passed";
+  /** Whether it merges into main without a conflict, or null while GitHub has not said. */
+  merges: boolean | null;
   /** Other outside versions whose checks started in the last 24 hours. */
   startedToday: number;
 };

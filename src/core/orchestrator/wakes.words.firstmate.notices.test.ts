@@ -1284,7 +1284,7 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         facts: { kind: "directions-to-confirm", directions: ["d:release-review", "d:quiet-hours"] },
       },
       words:
-        "[fm-op] These standing directions were saved before Infinitary recorded where it heard the captain's own words for each: d:release-review, d:quiet-hours. Until the captain is heard, each stays an instruction, and no check approval or visible validation effect rests on it. Raise one card now listing each with its exact wording and project as a checkbox whose value is its d: id, none ticked, asking which are the captain's own. When they answer, revise each ticked direction with its exact current text and expectedRevision, citing from that card's id; leave the rest as they are. This is asked once: if they decline or put the card away, do not ask again.",
+        "[fm-op] These standing directions were saved before Infinitary recorded where it heard the captain's own words for each: d:release-review, d:quiet-hours. Until the captain is heard, each stays an instruction, and no check approval or visible validation effect rests on it. Raise one card now listing each by its whole d: id, with its exact wording and project, as a checkbox whose value is that id, none ticked, asking which are the captain's own. This card is an exception to the card rule against quoting a direction: its words are what the captain confirms. When they answer, revise each ticked direction with its exact current text and expectedRevision, citing from that card's id; leave the rest as they are. This is asked once: if they decline or put the card away, do not ask again.",
     },
   ],
   "closed-copy-stays": [

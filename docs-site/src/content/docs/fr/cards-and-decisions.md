@@ -96,6 +96,20 @@ Pour envoyer vos réponses sans choisir, appuyez sur ⌘Enter (Ctrl+Enter sous L
 - Chaque question à options se termine par **Autre chose**.
   Choisissez-la et écrivez votre propre réponse dans le champ qui s’ouvre.
 
+## Annuler un choix {#taking-back-a-choice}
+
+Un choix qui ferme sa carte attend 4 secondes avant d’être envoyé.
+La carte disparaît aussitôt, et **Annuler** prend la place des numéros de cartes, avec le nom de votre choix et un anneau qui se vide à mesure que le temps passe.
+
+- Appuyez sur **Annuler**, ou sur ⌘Z (Ctrl+Z sous Linux et Windows), et la même carte revient avec vos réponses, votre texte et vos fichiers, sans que rien ait été envoyé.
+  Dans un champ où vous avez tapé depuis, ⌘Z annule plutôt votre saisie.
+- Tant que le pointeur est sur **Annuler**, le temps s’arrête.
+- Votre choix suivant, sur une autre carte, envoie aussitôt celui qui attend, tout comme fermer la fenêtre ou quitter l’app.
+
+Les fusions, les autorisations, **Compris** et **Refuser** attendent aussi.
+Partent aussitôt : **Mettre de côté**, un choix qui ouvre quelque chose, un choix qui vous demande d’abord de confirmer, et tous les choix d’une carte Secrets.
+Si la carte change, ou si l’ordinateur de votre second devient hors de portée, pendant qu’un choix attend, le choix n’est pas envoyé ; la carte revient et dit pourquoi.
+
 ## Ancienne et nouvelle formulation {#old-and-new-wording}
 
 Quand une carte vous demande de confirmer une nouvelle formulation pour quelque chose déjà en vigueur, comme une consigne, la consigne d'une automatisation, une procédure ou le fichier d'instructions d'un projet, elle montre la formulation actuelle à côté de la formulation proposée.
@@ -449,6 +463,7 @@ Quand un équipier a besoin d’une telle étape avant toute approbation, comme 
 
 Une carte à laquelle vous avez répondu est gardée.
 Ouvrez sa tâche et choisissez l’onglet **Cartes** pour la relire, avec ce que vous avez choisi.
+Une tâche qui s’appuie sur un plan auquel vous avez répondu ouvre la carte de ce plan depuis **S’appuie sur**, dans son onglet **Infos**, et masquer la carte vous ramène à la tâche.
 Si la carte contenait des fichiers, ils réapparaissent dessous avec **Enregistrer** (ou **Ouvrir** une fois enregistrés) et **Tout enregistrer** quand ils se replient, depuis la dernière version de la carte ; rien n’est copié tant que vous n’appuyez pas dessus.
 Un PDF, un enregistrement, une image ou un son y a aussi **Voir**.
 [Toute la conversation](/fr/the-first-mate/#the-whole-conversation) liste aussi les cartes auxquelles vous avez répondu, dans sa vue **Cartes**.

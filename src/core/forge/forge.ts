@@ -224,6 +224,13 @@ export type ForgeChecks = {
   overall?: ForgeOverall;
   items: ForgeCheck[];
   /**
+   * The names of passes outside services alone gave, left out of `items`: the
+   * project runs its own pipeline and has run none at this version, so a
+   * reading with nothing else is one where no check ran, with the same ways
+   * out (docs/forge.md, "GitLab merge requests").
+   */
+  outsideOnly?: string[];
+  /**
    * The host added its own "checks have not started yet" marker, not a real
    * check: the list was empty, or a pull request's own workflow runs are
    * not on the version yet. A head-bound absence declaration may waive only
@@ -245,8 +252,9 @@ export type ForgeReadiness = "clean" | "conflict" | "behind" | "blocked" | "comp
 /**
  * One comment on a pull request as the host lists it (docs/forge.md,
  * "Comments on a pull request"): who wrote it and where, never its words.
- * `story` marks the app's own story comment and `empty` a review with no
- * words of its own, such as a bare approval; neither wakes anyone.
+ * `story` marks a comment the app wrote to carry a story (`isAppStoryComment`)
+ * and `empty` a review with no words of its own, such as a bare approval;
+ * neither wakes anyone.
  */
 export type ForgePullComment = import("@shared/pullComments").PullCommentFact & {
   /** The review a line comment was sent in, when it was. */

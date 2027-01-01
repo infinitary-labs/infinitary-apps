@@ -96,6 +96,20 @@ Nhấp vào bên trong thẻ không bao giờ tự gửi đi điều gì.
 - Mỗi câu hỏi có lựa chọn đều kết thúc bằng **Điều khác**.
   Chọn nó và viết câu trả lời của riêng bạn vào ô vừa mở ra.
 
+## Hoàn tác một lựa chọn {#taking-back-a-choice}
+
+Một lựa chọn đóng thẻ sẽ chờ 4 giây trước khi được gửi.
+Thẻ biến mất ngay, và **Hoàn tác** hiện ở chỗ số thẻ, kèm tên lựa chọn của bạn và một vòng tròn vơi dần theo thời gian.
+
+- Nhấn **Hoàn tác**, hoặc ⌘Z (Ctrl+Z trên Linux và Windows), và chính thẻ đó trở lại với các câu trả lời, nội dung đã gõ và tệp của bạn, và chưa có gì được gửi.
+  Trong ô mà bạn đã gõ thêm từ lúc đó, ⌘Z hoàn tác phần bạn gõ.
+- Khi con trỏ nằm trên **Hoàn tác**, thời gian dừng lại.
+- Lựa chọn tiếp theo của bạn trên thẻ khác gửi ngay lựa chọn đang chờ, và đóng cửa sổ hoặc thoát ứng dụng cũng vậy.
+
+Việc gộp, cấp quyền, **Đã hiểu** và **Từ chối** cũng chờ.
+Những thứ sau được gửi ngay: **Đặt sang một bên**, lựa chọn mở một thứ gì đó, lựa chọn hỏi bạn xác nhận trước, và mọi lựa chọn trên thẻ Secrets.
+Nếu thẻ thay đổi, hoặc máy tính của thuyền phó nằm ngoài tầm với, trong khi một lựa chọn đang chờ, lựa chọn đó không được gửi; thẻ trở lại và nói lý do.
+
 ## Cách viết cũ và mới {#old-and-new-wording}
 
 Khi một thẻ đề nghị bạn xác nhận cách viết mới cho một thứ đang có hiệu lực, chẳng hạn một chỉ dẫn, yêu cầu của một tự động hóa, một runbook hay tệp hướng dẫn của một dự án, thẻ sẽ hiển thị cách viết hiện tại bên cạnh cách viết đề xuất.
@@ -449,6 +463,7 @@ Khi một thủy thủ cần một bước như vậy trước khi có gì đư�
 
 Một thẻ bạn đã trả lời được giữ lại.
 Mở tác vụ của nó và chọn thẻ mục **Thẻ** để đọc lại, kèm lựa chọn của bạn.
+Một tác vụ dựa trên kế hoạch bạn đã trả lời sẽ mở thẻ của kế hoạch đó từ **Dựa trên**, trong thẻ mục **Thông tin**, và khi bạn ẩn thẻ, bạn trở lại tác vụ.
 Nếu thẻ mang theo tệp, chúng lại xuất hiện bên dưới với **Lưu** (hoặc **Mở** khi đã lưu) và **Lưu tất cả** khi chúng được gấp lại, lấy từ phiên bản mới nhất của thẻ; không gì được sao chép cho đến khi bạn nhấn chúng.
 Một tệp PDF, bản ghi, ảnh hoặc âm thanh ở đó cũng có **Xem**.
 [Toàn bộ cuộc trò chuyện](/vi/the-first-mate/#the-whole-conversation) cũng liệt kê các thẻ bạn đã trả lời, trong chế độ xem **Thẻ** của nó.

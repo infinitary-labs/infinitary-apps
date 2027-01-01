@@ -1,5 +1,6 @@
 import { type Dirent, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { FINDER_METADATA } from "@shared/finderMetadata";
 
 /**
  * Whether deleting the folder `dir` could lose nothing: it holds no file at
@@ -25,5 +26,5 @@ export function folderEntries(dir: string): Dirent[] | null {
 }
 
 export function isFindersNote(name: string): boolean {
-  return name === ".DS_Store";
+  return name === FINDER_METADATA;
 }

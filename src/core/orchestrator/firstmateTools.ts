@@ -82,7 +82,7 @@ import { refuseStepDone } from "./doneClose";
 import { withoutEmoteMarks } from "./emoteMarks";
 import { lineNamesRefusal, linkLineRelated, linkRelated } from "./firstmateLine";
 import { premiumCanServe } from "./firstmateModelPick";
-import { type FirstmateTaskToolsHost, firstmateTaskTools } from "./firstmateTaskTools";
+import { type FirstmateTaskToolsHost, firstmateTaskTools, nameableAsk } from "./firstmateTaskTools";
 import { keepInLine, type LineKeepDirection } from "./lineKeep";
 import { lostQuestionsText, questionsAtRisk, questionsLostBy } from "./lostQuestions";
 import { openWorkHost, readOpenWork } from "./openWork";
@@ -92,6 +92,7 @@ import { writeStartedLine } from "./startedFromCard";
 import { takenBackOf, takenBackRefusalText } from "./takeBack";
 import { intoChecker } from "./taskInto";
 import { unheardDirectionNotice } from "./unheardDirection";
+import { intentWords, unsentFilesRefusal } from "./unsentFiles";
 
 /**
  * The first mate's tools (docs/orchestrator-contract.md): cards, crew,
@@ -104,13 +105,6 @@ import { unheardDirectionNotice } from "./unheardDirection";
 export type FirstmateToolHost = FirstmateTaskToolsHost & {
   readonly decisions: Pick<DecisionCapture, "noteCard" | "current">;
   readonly delivery: AnswerDeliveryCheck;
-  /**
-   * Whether the running turn holds this message's words: its session read
-   * them, or accepted them as a steer into this turn. A session that tells
-   * a steer's read only at the turn's end (Antigravity's) still delivered
-   * the words the model acts on now, so its tools may name the message.
-   */
-  holdsWords(askId: string): boolean;
   /** Captain messages accepted as mid-turn steers in the running turn that are not yet marked read. */
   unreadSteers(): readonly string[];
   /** Why an action naming no source is refused: a message of the captain's held beside another source. */
@@ -315,6 +309,14 @@ export function buildFirstmateTools(
         ...(origin ? { origin } : {}),
         messageFiles: host.asks.current()?.messageFiles ?? [],
         ...(attachments.length > 0 ? { attachments } : {}),
+        fileRefusal: (intent, carried) =>
+          unsentFilesRefusal(host.options.tasks, {
+            words: intentWords(intent),
+            files: host.asks.actionFiles(),
+            carried,
+            nameable: (id) => nameableAsk(host, id),
+            basisParam: "shape.basis",
+          }),
       });
       // Attach first (P1): the ask that caused the spawn is about the new task.
       host.asks.attach(handle.taskId, "spawn_crewmate", true);

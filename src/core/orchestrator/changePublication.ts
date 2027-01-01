@@ -11,6 +11,7 @@ import {
 } from "@shared/presentationDestination";
 import { deliveryForRecord, opensPullRequest, type RepoView, reviewGateOn } from "@shared/repos";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
+import type { CheckedOut } from "@shared/workCopies";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
 import {
@@ -251,41 +252,46 @@ export class ChangePublication {
       : undefined;
   }
 
-  async presentationHead(taskId: string): Promise<string> {
+  presentationHead(taskId: string): Promise<string> {
+    return this.readPresentationVersion(taskId, "head");
+  }
+
+  presentationCheckout(taskId: string): Promise<CheckedOut | undefined> {
+    return this.readPresentationVersion(taskId, "checkout");
+  }
+
+  private readPresentationVersion(taskId: string, read: "head"): Promise<string>;
+  private readPresentationVersion(
+    taskId: string,
+    read: "checkout",
+  ): Promise<CheckedOut | undefined>;
+  private async readPresentationVersion(taskId: string, read: "head" | "checkout") {
     const record = this.options.tasks.get(taskId);
     if (!record?.branch) throw new Error("The task has no committed branch.");
     let dir = record.worktreeDir;
-    if (record.deviceId) {
-      // A working copy there reads its own checkout (INF-2490): another
-      // branch the crewmate checked out answers its commit there.
-      const there = await this.options.checkedOut?.(taskId);
-      if (there && there.branch !== record.branch) return there.head;
-      dir = (await this.options.bringBranchHome?.(taskId, true)) ?? "";
-    } else if (dir && (await git(dir, ["status", "--porcelain", "--untracked-files=no"])).trim()) {
-      throw new Error(
+    const notCommitted = () =>
+      new Error(
         "Commit the task's changes before preparing or publishing its demonstrated version.",
       );
+    if (record.deviceId) {
+      const there = await this.options.checkedOut?.(taskId);
+      // Older work computers read the branch and head apart and leave dirty unset.
+      if (read === "checkout") return there?.dirty === undefined ? undefined : there;
+      // Another branch the crewmate checked out answers its commit there (INF-2490).
+      if (there && there.branch !== record.branch) return there.head;
+      dir = (await this.options.bringBranchHome?.(taskId, true)) ?? "";
+    } else if (read === "checkout") {
+      const at = dir ? await checkoutOf(dir, "no") : null;
+      if (at?.dirty) throw notCommitted();
+      return at ?? undefined;
+    } else if (dir && (await git(dir, ["status", "--porcelain", "--untracked-files=no"])).trim()) {
+      throw notCommitted();
     }
     if (!dir) throw new Error("The current code version is unavailable.");
     // Here the demonstrated version is the commit the working copy has
     // checked out: the task's own branch, or an existing branch or another
     // change the crewmate checked out to deliver (INF-2184, INF-2490).
     return git(dir, ["rev-parse", `${record.deviceId ? record.branch : "HEAD"}^{commit}`]);
-  }
-
-  async presentationCheckout(taskId: string) {
-    const task = this.options.tasks.get(taskId);
-    if (task?.deviceId) {
-      const checkedOut = await this.options.checkedOut?.(taskId);
-      // Older work computers read the branch and head apart and leave dirty unset.
-      return checkedOut?.dirty === undefined ? undefined : checkedOut;
-    }
-    const checkedOut = task?.worktreeDir ? await checkoutOf(task.worktreeDir, "no") : null;
-    if (checkedOut?.dirty)
-      throw new Error(
-        "Commit the task's changes before preparing or publishing its demonstrated version.",
-      );
-    return checkedOut ?? undefined;
   }
 
   /**

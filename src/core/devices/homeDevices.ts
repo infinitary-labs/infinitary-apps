@@ -57,6 +57,7 @@ import { guardsCrewPrograms } from "../placed/crewPrograms";
 import { startCrewWatch } from "../placed/crewWatch";
 import { diskPausesAt } from "../placed/diskPauses";
 import type { DiskComputerSample } from "../placed/diskWarning";
+import { nobodyHere } from "../placed/downloadPresence";
 import {
   fseventsdHelperPath,
   readAutoRestart,
@@ -84,6 +85,7 @@ import { restClock } from "../restClock";
 import { namedToKeepCopy } from "../standby/named";
 import type { StandIns } from "../standIns";
 import type { TaskRecord } from "../storage/taskRecords";
+import { resolveTailscaleBinary } from "../tailscale/binary";
 import { keptLoadRunOf } from "../tasks/keptLoadRuns";
 import type { KeptRunning } from "../tasks/keptRunning";
 import { homeLineLeaves, movingOffLine } from "../tasks/movingOffLine";
@@ -287,6 +289,8 @@ export async function startHomeDevices(options: {
   laid?: DeviceSignInsOptions["laid"];
   /** The board's presentation refresh, set up with the crew. */
   scheduleWorkPresentation: () => void;
+  /** Whether someone is at any connected window or phone (`SomeoneHere.anywhere`), which a download here gives way to. */
+  someoneAnywhere: () => boolean;
   /** Times the heavy-run line's and resource feed's timers for the freeze recorder (`PassSteps.run`). */
   step?: StepRunner;
   /** This run's build when `pnpm dev`'s starter started it (`starterBuild`); absent otherwise. */
@@ -362,6 +366,10 @@ export async function startHomeDevices(options: {
     ...(captureWatch ? { captureStops: captureWatch.reading } : {}),
     ...(questionWatch ? { privacyWaits: questionWatch.reading } : {}),
     overridden: loadOverridden,
+    downloads: {
+      relay: () => resolveTailscaleBinary(host.app),
+      away: () => nobodyHere(host.someoneUsing?.(), options.someoneAnywhere()),
+    },
     ...homeLineLeaves(tasks),
     // Waiting runs start by their task's priority, an owed rebuild after urgent (docs/heavy-runs.md).
     priority: (taskId) => tasks.get(taskId)?.priority,

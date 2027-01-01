@@ -95,6 +95,7 @@ import { containerAppsHere } from "../placed/containerApps";
 import { guardsCrewPrograms } from "../placed/crewPrograms";
 import { startCrewWatch } from "../placed/crewWatch";
 import { diskPausesAt } from "../placed/diskPauses";
+import { nobodyHere } from "../placed/downloadPresence";
 import { readAutoRestart, withAutomatic } from "../placed/fseventsdAutoRestart";
 import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fseventsdReading";
 import {
@@ -426,6 +427,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ...(captureWatch ? { captureStops: captureWatch.reading } : {}),
     ...(questionWatch ? { privacyWaits: questionWatch.reading } : {}),
     owners: { shells: (group) => shellGroups.of(group) },
+    downloads: {
+      relay: () => options.downloadRelay?.() ?? null,
+      away: () => nobodyHere(options.someoneUsing?.()),
+    },
   });
   const unguardCrew = guardsCrewPrograms({ shellGroups, loadLine });
   // The one PlacedTasks of this run, which the conversations write through,

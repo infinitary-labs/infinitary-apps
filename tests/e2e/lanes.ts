@@ -48,6 +48,7 @@ export const APPLICATION_SUITES = [
   "waiting-crewmate.spec.ts",
 
   // Recent journeys with isolated fixtures and no dependency on a quiet host.
+  "address-key-note.spec.ts",
   "batch-panel-controls.spec.ts",
   "batch-panel-left-out.spec.ts",
   "batch-panel-restart.spec.ts",

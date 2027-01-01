@@ -733,9 +733,9 @@ export const cardSchema = z.strictObject({
   replies: z.literal(false).optional(),
   /**
    * True on a note Infinitary wrote from its own copy rather than about the
-   * person's work (`cards.app_note`): the startup note and the first
-   * crewmate's note, which `CardService.addRecordedFirstmateNote` alone
-   * marks. Its arrival makes no notification on any surface, though an answer
+   * person's work (`cards.app_note`; docs/saved-data/card-app-note.md lists
+   * those notes), which `CardService.addRecordedFirstmateNote` alone marks.
+   * Its arrival makes no notification on any surface, though an answer
    * to a reply under it does (`CardNotifier`, #656). A note put off until
    * later comes back without the mark, so its return notifies
    * (`CardService.putOffs`).

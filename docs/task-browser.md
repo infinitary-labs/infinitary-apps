@@ -643,7 +643,14 @@ A click, hover or drag therefore moves the pointer first and asks the frame unde
 The captain's own press waits the same way before it is sent (`aimPress`), and never longer than that second, even on a page stopped on a dialog.
 Any other action waits a moment, and waits further when the address or title has already changed.
 
-What the page did is reported once each: dialogs (each dismissed, a page leaving is let go; the captain answers its own, "A page's dialog"), errors it logged or threw, windows it tried to open (refused), and requests the browser refused.
+What the page did is reported once each:
+dialogs (each dismissed;
+a page that asks before it is left is let go and told of,
+"A page's dialog";
+the captain answers its own),
+errors it logged or threw,
+windows it tried to open (refused),
+and requests the browser refused.
 A signed-out site's own request for `/_global-navigation/payloads.json` that answers 404 is left out of those errors, since it says nothing about the page.
 A load that found nothing listening says to start the project's server first, and a server's error status is named.
 
@@ -687,6 +694,32 @@ Every ref and every field's editability and visibility is checked before input; 
 Filling is not a transaction: if the page moves or a later field disappears after input starts, the answer says how many fields were filled and stops without retrying.
 A field's new text is marked as the crewmate's own in its current ref book, as ordinary typing is; values never appear in the captain's action line.
 `fill` puts text in one field, replacing what it holds, or chooses the option of that label when the element is a list (`action: "set"`): the host tries the list first, which does nothing to anything that is not one.
+
+### A list's option
+
+A native `<select>` takes the option in the page, with the `input` and `change` events a person's pick sends.
+A list the page draws itself,
+a `listbox` or `combobox` with `option` roles,
+is picked with real input,
+since it may listen for nothing but the pointer (`CHOOSE_OPTION`,
+`src/main/host/pageChoose.ts`):
+
+- The options are the element's own and those of each list it reaches: what it, or an element inside it or inside a list already reached, names in `aria-owns`.
+  A combobox, or the field inside it, also names its popup in `aria-controls`; a listbox or an option does not, since its `aria-controls` names what its choice changes, which can be a second list.
+  A list drawn elsewhere in the page is found this way, and only the options the page shows count.
+- An option answers to its accessible name, which the outline shows, and to the words drawn on it, such as "Hours 17" or "17".
+- A closed combobox is clicked open first.
+  If that press moved the page,
+  nothing is picked,
+  and the answer says the list was opened and the page moved;
+  the page is checked again before each new look at the list and before the press on the option.
+- The option is scrolled into view, in its list and on the page, and clicked at its middle.
+  In a list with `aria-multiselectable="true"`, an option already marked `aria-selected="true"` or `aria-checked="true"` is not pressed, which would take it away, and the answer says it is chosen.
+- A field that takes typed words, such as a combobox that completes as one types, is typed into by `fill`.
+  A hidden input, a checkbox or a button inside a list takes none.
+- A `listbox` whose options cannot be read, because they lack the `option` role, sit in a shadow root or are not drawn yet, is refused rather than pressed at its middle.
+- A pick that would not be the one asked is refused in words: no such option, two with that label, a turned-off option, one the page covers, or clearing a list with `fill @ref ""`.
+- The script runs in the page's own world, so its words only name an outcome, and the element pressed is only ever the one it returns (`chosenWords`).
 
 A scroll without a ref accepts `top` or `bottom` as well as `up` and `down`.
 Top and bottom scroll the document to its edge, and answer with the lines on screen, as other scrolls do.
@@ -1464,7 +1497,30 @@ Every other dialog is Cancel at once, the page's call answered no:
 - a second dialog while one waits;
 - one for a window that cannot draw it: the core holds a dialog only once the captain's latest take, input or answer came from a window that lists the `browser-page-dialogs` change, so a dialog still waiting when the captain turns to an older window is Cancel too.
 
-A page leaving (`beforeunload`) is let go.
+A page leaving (`beforeunload`) is let go, whoever holds the browser, so its question is never drawn:
+Chrome on a Mac raises a page's window to draw one, over whatever the person is typing in (outside issue #1925).
+The page guard stops the browser's own event at a listener ahead of the page's and gives the page's handlers one of its own, which nothing waits on (`leaveGuard`, `src/main/host/pageLeaving.ts`).
+So the page's own leave code still runs,
+once and in its order,
+however it was added:
+a listener,
+the window's or the body's property,
+a handler in the body's tag,
+or a call borrowed from another frame or window of the page, one gone since included.
+When those handlers asked,
+and a person's or the crewmate's input had reached the page,
+the guard tells the host and the crewmate reads `beforeunload` among the dialogs,
+as if the browser had asked;
+each frame that asks is told once.
+A frame sandboxed without `allow-modals`,
+whose question the browser would never draw,
+is told too,
+since a page cannot read that flag.
+A page can tell the event is not the browser's own (`isTrusted`), and that gives it no way to raise the question.
+The guard adds its listener only with the page's first one,
+since a browser waits for the answer of any page that has one:
+a page that never asks and whose script hangs can still be left for another site.
+A body element that is never put in the page and is given the handler as an attribute is not covered; the check on the Dock stands behind it on a Mac ("The person's own browser on a Mac").
 Return control, Stop browser, the page closing or going, and the dialog closing on its own all end a waiting dialog as Cancel.
 What the dialog said is kept for nobody, as the rest of the captain's time is.
 
@@ -2029,6 +2085,12 @@ On a Mac, the installed engine's Chrome or Edge is the person's own app run from
   which Chrome refuses for a window in the Dock and takes as no change for one on the screen (`isOut`),
   so a zoomed window in the Dock never opens the person's own copy.
   So a task's window a person brings out of the Dock themselves goes back too; the page stays in the task's Browser tab.
+- A window that comes out within 1.5 s of a page's leave question (`LEAVE_QUESTION_MS`) is that question's,
+  and goes back to the Dock with nothing opened,
+  since Chrome tells the engine of the question before it raises a window to draw it (outside issue #1925).
+  The question is never drawn ("A page's dialog"), so this is only for one that gets past that.
+  A Dock click in that time puts the window back and opens nothing either.
+  No other dialog of a page brings its window out, so a Dock click just after one still opens the person's own browser.
 - With Stage Manager on,
   macOS answers a minimize and leaves a window that came out in its side strip,
   reading `normal`,
@@ -2122,7 +2184,15 @@ over a page recorded from the engine (`tests/fixtures/drawn-keys/reading.json`),
 and that other words there refuse nothing.
 `outline.test.ts` also holds every line of a long page with its words and whether the window shows it, a line the host could not place read as where its parent is.
 `changes.test.ts` holds unchanged outlines, additions and removals with old and current numbers, repeated lines, and bounded work and output for a wholesale replacement.
-`taskBrowsers.actions.test.ts` holds hover, drag, multi-field fill without submitting, edge scrolls, a stale destination or later field refusing before input, stopping a fill on a page move, element captures and whole-page privacy and captain-control guards.
+`taskBrowsers.actions.test.ts` holds hover,
+drag,
+multi-field fill without submitting,
+edge scrolls,
+a stale destination or later field refusing before input,
+stopping a fill,
+or a pick after the press that opens its list,
+on a page move,
+element captures and whole-page privacy and captain-control guards.
 `outline.test.ts` also holds a frame's document read under its site's line with refs to its controls, a frame it could not read, a human check's frame named with its controls' refs carrying its site, and a value the captain typed inside a frame hidden.
 `taskBrowsers.actions.test.ts` also holds every action on a human check's control refused before anything reaches the page, while the rest of the page stays the crewmate's.
 `taskBrowsers.handoff.test.ts` holds `withdraw` keeping the browser and its pages and handing the commands back, refused with nothing waiting and once the captain holds the browser.
@@ -2144,6 +2214,21 @@ and a wait.
 It walks one order of each pair of the engine's moves that commute, a run and a delivery or runs in two documents (a sleep set), which reaches every order of what the host hears.
 `tests/browser/page-guard-copy.test.ts` runs the page guard in a real Chromium page, a browser of its own, across every combination of copy or cut, what is selected, what the page's copy handler does and whether the page then removes what it selected, and checks that a copy comes back exactly when Chromium put new words on the clipboard; a copy event the page's own script dispatches is never told.
 `tests/browser/page-guard-hold.test.ts` runs the same guard, never held, held, held and released, or told to hold by the page itself, across every combination of copy or cut command, its spelling, what is selected, what the page's copy handler does, and a write, through the page's own function, one from a window it opened, one from a window that window opened, or the browser's own command kept from before the guard ran, on a site holding the write grant; the clipboard changes only while the host holds the page, to exactly what Chromium's copy or write puts, and the page's call otherwise answers a refusal.
+`tests/browser/page-guard-leave.test.ts` runs the same guard beside the same page without it,
+across every way a page asks before it is left,
+alone and,
+but for a few that borrow a call from a frame removed later or a window the page opened,
+or ask in a frame the page reads before it loads,
+with every other in both orders,
+in a page written once,
+opened again or written over itself,
+touched by a person or not:
+Chromium never raises the question,
+the page's own handlers run as they do with no guard,
+the host is told exactly when Chromium would have asked,
+a page that finds the guard's own calls gets no handler past them,
+and a page that never asks gets no listener.
+Each window's guard there is the one the app sends it, on one browser's grants.
 `tests/browser/page-guard-read.test.ts` runs the same guard with the host's own answers, no as while the crewmate drives and yes as after Allow once, across `read` and `readText` through the page's own function, one from a window it opened (on the page's clipboard or that window's own), one from a window that window opened, or one from a frame, after the page forged the host's answer, replaced the `Promise`, `Map`, `Object` or array built-ins the guard calls, or shadowed `globalThis` to catch the host's answer, on a site holding the read grant; a no always ends the read as `NotAllowedError`, a yes gets the clipboard's words, and the host hears one ask per read.
 `tests/browser/page-guard-media.test.ts` runs the same guard with the host's own answers on a site holding the camera and microphone grants, with Chromium's stand-in devices, across the camera, the microphone or both, written plainly, as track constraints, as `null` or `document.all`, inherited, or through a getter or proxy that reads differently the second time, and through the page's own `getUserMedia`, one from a frame, or the older callback calls on the page's `Navigator`; the page gets a track only after a yes to an ask naming it, and a request that reads the same each time asks once, for what it wants.
 `tests/browser/page-guard-passkeys.test.ts` runs the same guard with the host's own answers on a page whose tab holds Chromium's virtual authenticator with a passkey for the site,
@@ -2195,6 +2280,14 @@ and the protocol attached to the frame alone.
 On Linux it also waits until the browser has slowed the hidden page.
 It then drags in a list on the page and in one inside a frame from another site.
 Each item lands, and the drag waits for no frame at each move.
+Its second journey picks options from scrolled,
+closed,
+framed and native lists,
+keeps typing into a field that completes,
+refuses a label held only by a list that another list controls,
+leaves a picked option of a list that takes several picked,
+stops a pick when the press that opens its list moves the page,
+and checks each refusal leaves the page unchanged.
 `offscreenInput.test.ts` holds the input on a page drawn offscreen, through the host's own routing against a stand-in protocol.
 Every list of up to three inputs reaches the page in the order given, each in the document under it and a drag in the one it began in, whatever order the browser answers in.
 A click in a frame lands at the same place inside it across 1,000 generated moved, turned, slanted, scaled and flipped frames.

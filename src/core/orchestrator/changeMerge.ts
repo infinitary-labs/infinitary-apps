@@ -50,7 +50,7 @@ import {
   numberLabel,
   projectOf,
 } from "./changeContext";
-import { UNPUSHED_COMMITS_KEPT, unpushedCommits } from "./checkedOutHead";
+import { lastUnpushed, UNPUSHED_COMMITS_KEPT, unpushedCommits } from "./checkedOutHead";
 import { draftMergeHoldWords, mergeHandoff } from "./draftHandoff";
 import { candidateHead, standingAuthorization } from "./mergeAuthorization";
 import { type MergedStory, mergedStoryOf } from "./mergedStory";
@@ -711,10 +711,11 @@ export class ChangeMerge {
     guard: MergeGuard | undefined,
   ): Promise<MergeAttempt | undefined> {
     const record = this.options.tasks.get(taskId);
-    const unpushed = record
+    const read = record
       ? await unpushedCommits(record, head, { unpushed: this.options.unpushed })
       : undefined;
-    // A computer that cannot say (null) holds no merge, as a missing reading never has.
+    // Where nothing can say (null), the last reading of this version stands; without one, nothing holds.
+    const unpushed = read === null && record ? lastUnpushed(record, head) : read;
     if (!unpushed) return undefined;
     const count = unpushed.commits.length;
     const commits =

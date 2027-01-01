@@ -123,6 +123,7 @@
   "taskFilesNone": "Noch keine Karte dieser Aufgabe enthält eine Datei, ein Bild, eine Aufnahme oder einen Tonclip.",
   "taskFilesOpenPicture": "Bild öffnen: {alt}",
   "taskFilesPlayRecording": "Aufnahme abspielen: {caption}",
+  "taskFolderGone": "{task} kann nicht weitergehen: Der Ordner fehlt auf dem Computer, auf dem dein erster Offizier lebt. Nichts wurde gesendet oder gestartet. Um die Arbeit neu zu machen, gib die Aufgabe auf und drücke „Erneut starten“.",
   "taskGroupBacklog": "Backlog",
   "taskGroupLanded": "Erledigt, 7 T.",
   "taskGroupPutOffByYou": "Von dir verschoben",

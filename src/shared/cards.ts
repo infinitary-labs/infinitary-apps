@@ -743,6 +743,13 @@ export const cardSchema = z.strictObject({
    */
   appNote: z.literal(true).optional(),
   /**
+   * Whether the card's thread held a line when this stack was composed, told
+   * only in the stack the views draw (`EndedCards.stack`) and never kept. A
+   * window draws a card with none before it has read its thread
+   * (docs/renderer.md); absent, as from an older home, says nothing.
+   */
+  hasThread: z.boolean().optional(),
+  /**
    * Who answers a reply under a card whose author cannot (`cards.answered_by`,
    * read through `cardAnswerer`): "crewmate" on the app's own card for a
    * crewmate's ask (a secret to keep or use, secrets to move in, an

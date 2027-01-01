@@ -38,7 +38,7 @@ description: 誰も前に座らない Linux サーバーなどのコンピュー
 
 ## 1. Infinitary をインストールする {#1-install-infinitary}
 
-[ダウンロードページ](https://getinfinitary.com/downloads/#linux)で、そのコンピューターのシステム用パッケージのリンクをコピーします。
+[ダウンロードページ](https://getinfinitary.com/ja/downloads/#linux)で、そのコンピューターのシステム用パッケージのリンクをコピーします。
 次に、画面のないコンピューターでそれをダウンロードしてインストールします。
 Ubuntu の場合：
 

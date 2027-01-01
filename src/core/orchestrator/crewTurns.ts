@@ -5,6 +5,7 @@ import type { TurnImage } from "@shared/cards";
 import { reportSummary } from "@shared/feed";
 import { englishOf, said, saidLine } from "@shared/i18n/said";
 import {
+  folderMissingSaid,
   isConnectionFailure,
   isProviderRefusal,
   isSpentAllowance,
@@ -20,13 +21,13 @@ import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir } from "../paths";
 import { NotOpenThere, UseOnRefusal } from "../placed/crewMachines";
 import { localYesRefusalOf } from "../policy/localYes";
+import { missingFolder } from "../session/missingFolder";
 import { ClientStartShortage, LOCAL_MACHINE_ID, StoppedBeforeStartError } from "../session/session";
 import type { InboxRow } from "../storage/inboxStore";
 import { verifyHandoverFiles } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
 import type { ReportDeclaration } from "../tasks/taskTurns";
 import { installSaid } from "../workspace/installText";
-import { syncTaskClone } from "../workspace/taskClone";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import { AccountRefusals } from "./accountRefusals";
 import { AccountTurnStops } from "./accountTurnStops";
@@ -38,7 +39,7 @@ import { leavesTaskAsItWas } from "./crewFacts";
 import { handedFold } from "./crewFolds";
 import { CrewLane } from "./crewLane";
 import { CrewRenewals } from "./crewRenewals";
-import { isQuietTurn, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
+import { clearLastFailure, isQuietTurn, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
 import { handServedFacts } from "./crewServedFacts";
 import { CrewServing } from "./crewServing";
 import { isSignInFailure } from "./crewTurnSignIn";
@@ -64,6 +65,7 @@ import { refusalsToStop } from "./refusalsToStop";
 import { implausibleReport } from "./reportPlausibility";
 import type { ReportSortResult } from "./reportSort";
 import { filedFacts, ReportSorting } from "./reportSorting";
+import { readTurnCommits } from "./turnCommits";
 import { refusedUnread, type ToldPrompt, tellAgain } from "./unreadPrompt";
 import { approvalLeftOut, boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
 import {
@@ -294,6 +296,7 @@ export class CrewTurns {
         holdsPending: (snapshot) =>
           !servesDirections(task.heldPending, task.session?.sessionId, snapshot, foldsHeard),
       });
+    let needsFolder = true;
     try {
       // The one place a crewmate is told its directions: the
       // brief holds none, so a first turn carries them once, and a brief
@@ -318,9 +321,11 @@ export class CrewTurns {
       const keepsAssignment =
         isQuietTurn(task) &&
         !ids.some((id) => this.core.options.inbox.get(id)?.facts?.kind === "conversation-restart");
+      needsFolder = keepsAssignment;
       const current = keepsAssignment
         ? undefined
         : await this.core.refreshReview(task, ids, heldReview);
+      needsFolder = true;
       const assignment =
         current?.text &&
         servesDirections(task.heldAssignment, task.session?.sessionId, current.text, foldsHeard)
@@ -396,6 +401,7 @@ export class CrewTurns {
       else if (laneImages?.length) await task.session?.prompt(served, laneImages, order);
       else if (order) await task.session?.prompt(served, undefined, order);
       else await task.session?.prompt(served);
+      needsFolder = false;
       this.core.facts.yesWaitEnded(task.id);
       if (this.core.disposed()) return;
       if (promptUnread) tellAgain(this.core, task, told);
@@ -491,6 +497,19 @@ export class CrewTurns {
         // as one reported mid-turn. Neither closes the task or its working copy.
         task.lastTurnError ??= message;
         this.turnComplete(task);
+      } else if (
+        needsFolder &&
+        (task.lastTurnFolderMissing ?? missingFolder(task.workspace?.cwd))
+      ) {
+        // No client starts in a folder that is away. Its words wait for the
+        // folder as an outage's do; a close would remove the task's branch.
+        // A review's copy that could not move to its builder's newer version
+        // ends with that refusal instead, which waiting does not lift, and a
+        // turn that is over never sends its words again for a fault in its end.
+        tellAgain(this.core, task, told);
+        task.lastTurnError ??= message;
+        task.lastTurnFolderMissing ??= task.workspace?.cwd;
+        this.turnComplete(task);
       } else {
         this.core.sessions.finish(task, "failed", message);
       }
@@ -506,16 +525,7 @@ export class CrewTurns {
     task.explicitSummary = undefined;
     task.explicitDeclared = undefined;
     task.relayWoken = undefined;
-    task.lastTurnError = undefined;
-    task.lastTurnCutOff = undefined;
-    task.lastTurnContextOverflow = undefined;
-    task.lastTurnWindowTooSmall = undefined;
-    task.lastTurnSummaryRefused = undefined;
-    task.lastTurnTooLong = undefined;
-    task.lastTurnStartShortage = undefined;
-    task.lastTurnRefused = undefined;
-    task.lastTurnServerReason = undefined;
-    task.lastTurnReplyRefused = undefined;
+    clearLastFailure(task);
     task.retryFoldSteered = undefined;
     task.heardRows = undefined;
     task.lastEventAt = this.core.now();
@@ -959,8 +969,9 @@ export class CrewTurns {
     const serverReason = providerError !== undefined ? task.lastTurnServerReason : undefined;
     const startShortage = providerError !== undefined ? task.lastTurnStartShortage : undefined;
     const replyRefused = providerError !== undefined ? task.lastTurnReplyRefused : undefined;
+    const folderMissing = providerError !== undefined ? task.lastTurnFolderMissing : undefined;
     const refusal =
-      providerError === undefined || disconnecting || startShortage
+      providerError === undefined || disconnecting || startShortage || folderMissing
         ? undefined
         : turnRefusalWords(providerError, {
             refused: modelRefused,
@@ -968,16 +979,7 @@ export class CrewTurns {
             serverReason,
             replyRefused,
           });
-    task.lastTurnError = undefined;
-    task.lastTurnCutOff = undefined;
-    task.lastTurnContextOverflow = undefined;
-    task.lastTurnWindowTooSmall = undefined;
-    task.lastTurnSummaryRefused = undefined;
-    task.lastTurnTooLong = undefined;
-    task.lastTurnStartShortage = undefined;
-    task.lastTurnRefused = undefined;
-    task.lastTurnServerReason = undefined;
-    task.lastTurnReplyRefused = undefined;
+    clearLastFailure(task);
     task.lastTurnBypassWithheld = undefined;
     const recoverContext = overflowed && !windowTooSmall && !task.contextRecovered;
     if (!providerError && !paused && !cut) task.contextRecovered = undefined;
@@ -1045,9 +1047,11 @@ export class CrewTurns {
     task.relayWoken = undefined;
     const implausible =
       candidate && !options.interrupted ? implausibleReport(candidate) : undefined;
-    const turnError =
-      providerError ??
-      (implausible ? `its report was set aside because ${implausible}` : undefined);
+    // A client that cannot start names only its own program, and the first mate's wake reads these words.
+    const turnError = folderMissing
+      ? englishOf(folderMissingSaid(folderMissing))
+      : (providerError ??
+        (implausible ? `its report was set aside because ${implausible}` : undefined));
     const report = turnError ? undefined : candidate;
     // Ack after handling: the rows this turn consumed are deleted when it
     // ended clean - an interrupt counts, it is a deliberate captain act and
@@ -1322,6 +1326,7 @@ export class CrewTurns {
         if (summaryRefused) typed = { ...typed, summaryRefused: true };
         // So is a client the system had no room to start, whatever words the client library used.
         if (startShortage) typed = { ...typed, startShortage: true };
+        if (folderMissing) typed = { ...typed, folderMissing };
         tasks.turns.recordTurnFailure(
           task.id,
           turnError,
@@ -1479,6 +1484,7 @@ export class CrewTurns {
             spentAllowance:
               recorded !== undefined && isSpentAllowance(recorded.error, recorded.typed),
             ...(sameComputer ? { sameComputer } : {}),
+            folderMissing,
           })
         : {
             facts: {
@@ -1591,21 +1597,7 @@ export class CrewTurns {
     const task = this.core.tasks.get(taskId);
     if (task) task.turnEndedAt = this.core.now();
     this.core.options.browsers?.turn?.(taskId, false);
-    // A clone's commits are read in the project's repository once its crewmate rests.
-    void syncTaskClone(this.core.options.tasks.get(taskId)?.worktreeDir ?? "")
-      .then((apart) => {
-        if (task && apart && task.branchApartAt !== apart.tip) {
-          this.core.options.tasks.note(
-            taskId,
-            said("crewmateCloneBranchApart", { branch: apart.branch }),
-            { news: true },
-          );
-        }
-        if (task) task.branchApartAt = apart?.tip;
-      })
-      .catch((caught) =>
-        console.warn(`[crew] the commits of ${taskId}'s clone did not come home:`, caught),
-      );
+    readTurnCommits(this.core, taskId);
   }
 
   /** Every idle boundary hands off its deferred work through this one exit. */

@@ -1,6 +1,6 @@
 import type { AccountBudget } from "./budget";
 import type { GatewayRefusal } from "./claudeAccess";
-import { BEDROCK_SIGN_IN, OPENCODE_GO_PROVIDER_ID } from "./providers";
+import { BEDROCK_SIGN_IN, CODEX_PROVIDER_ID, OPENCODE_GO_PROVIDER_ID } from "./providers";
 
 /**
  * Classifies an error as a provider auth failure (needs sign-in) from real
@@ -103,6 +103,19 @@ function objectOf(value: unknown): Record<string, unknown> | undefined {
 }
 
 /**
+ * What Pi's Codex client leaves of a ChatGPT plan at its usage limit: the
+ * service's own words, or its error code when it sent none. The client drops
+ * the code and the reset time otherwise. Its friendlier "You have hit your
+ * ChatGPT usage limit" is left out: it writes that for a rate limit, a plan
+ * without the feature and any 429 too, and holding a healthy account on a
+ * rate limit would stop its work for hours.
+ */
+const CODEX_SPENT_PATTERNS: readonly RegExp[] = [
+  /\bCodex error: The usage limit has been reached\b/,
+  /\busage_limit_reached\b/,
+];
+
+/**
  * A Pi provider failure that says the account's allowance is spent, as a
  * typed cut-off, or undefined for every other failure:
  *
@@ -111,12 +124,19 @@ function objectOf(value: unknown): Record<string, unknown> | undefined {
  *   request (OpenRouter's), so it stays an ordinary failed turn.
  * - OpenCode Go's own error types (`OPENCODE_GO_REFUSALS`), which also say
  *   whether its credits are off or spent, never its words or status alone.
+ * - A Codex account's usage limit, in the only shape Pi's client keeps that
+ *   means nothing else (`CODEX_SPENT_PATTERNS`).
  *
- * Neither names a reset the host can use: Pi drops OpenCode's headers.
+ * None names a reset the host can use: Pi drops OpenCode's headers and the
+ * reset time in Codex's error.
  */
 export function spentRefusalOf(provider: string | undefined, message: string): CutOff | undefined {
   if (provider === "xai")
     return PAYMENT_STATUS_PATTERNS.some((pattern) => pattern.test(message))
+      ? { class: "no_headroom" }
+      : undefined;
+  if (provider === CODEX_PROVIDER_ID)
+    return CODEX_SPENT_PATTERNS.some((pattern) => pattern.test(message))
       ? { class: "no_headroom" }
       : undefined;
   if (provider !== OPENCODE_GO_PROVIDER_ID) return undefined;

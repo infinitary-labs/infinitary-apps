@@ -390,15 +390,26 @@ When one turn carries several signals the sign-in wins, then a refusal, then a s
 A backend declares which kind of failure it reports (`ControlProfile.failureSignals`: `typed` for Claude, `text` for Pi); a typed backend's failure without a class is never read as a sign-in.
 The record keeps the class: `TaskService.turns.recordTurnFailure` stores `failureSignals: "typed"` and the `cutOff` beside the words (a typed backend's fatal close, `TaskClosing.closeRecord`, stores `failureSignals: "typed"` too, with no class: a session that exits is a session failure), and the feed line and the stall card read it back through `typedFailureOf`, so `plainProblem` picks the line by class (`signed_out` the sign-in line, `no_headroom` the allowance line, `refused` the plain fallback until it has its own) and never runs its sign-in, allowance or slow-down word rules over a typed failure.
 A typed `signed_out` takes the crewmate's sign-in path (`CrewTurns.turnComplete`); `no_headroom` and `refused` take the provider-failure path, and the account's fact - or, for a hold on one model, that model's - then holds the lane (`docs/inbox.md`, "A lane on a withheld account").
-A Pi failure is prose, with two typed exceptions.
-OpenRouter's `402` and `403` are named from its documented fields ("A limit set at OpenRouter" below),
-and xAI's `402` (credits spent) is read from where Pi's error puts the status,
+A Pi failure is prose,
+and `spentRefusalOf` (`src/shared/authFailure.ts`,
+with the session's provider) reads the few that mean a spent allowance alone.
+OpenRouter's `402` and `403` are named from its documented fields instead ("A limit set at OpenRouter" below),
+and every other one stays an ordinary failed turn.
+For xAI a `402` (credits spent) is read from where Pi's error puts the status,
 `xai API error (402): ...` or `402: ...`,
-never from its words,
-and only for xAI (`isOutOfCreditsRefusal`,
-with the session's provider;
-another provider's 402 can be about one oversized request).
+never from its words;
+another provider's 402 can be about one oversized request.
+A Codex account's usage limit is read from the service's own words,
+`Codex error: The usage limit has been reached`,
+or its bare `usage_limit_reached` code,
+since Pi's Codex client drops the code and the reset time.
+Pi's friendlier `You have hit your ChatGPT usage limit` stays an ordinary retry: the client writes it for a rate limit and any other 429 too.
+OpenCode Go's refusals are read by their machine error type ("OpenCode Go's balance" below).
 `piEvents` types it as `no_headroom` with no reset, and the protocol's `refusal` stop, which the Antigravity program does not send, would report the same shape; the host fills the reset where the hold is recorded (`recordCutOff` in `src/core/quota/spentAllowance.ts`, through `recordOwnCutOff` in `src/core/accounts/ownAccounts.ts` on every computer), from the limiting window of that sign-in's latest reading on the computer where the refusal happened (for Antigravity, the lowest of its groups' weekly windows).
+For Codex,
+whose limit can mean both its windows are spent,
+`heldAgainst` takes the account-wide window at 0% left that resets last (`latestSpentWindow`),
+and the limiting window (`spentAllowanceOf`) only while the reading shows none at 0% yet.
 A refusal with no reset to hold against stays an ordinary failed turn, retried as before.
 On this Mac the hold also lays a `rejected` reading over that window, the way Claude's refusal is laid over its meter, so the sign-in reads 0% left until the reset and routing skips it; `servesThere` already skips a held sign-in on a computer.
 The hold keeps the lowest percent left the reading showed (`AccountCutOff.leftPercent`), and a later allowance reading that shows more ends it early (`AccountVault.noteReading`, from the sensor's `onAccepted` or, for Antigravity, `AntigravityAllowance`'s `onReading`, which counts every limit of every group the report names), as after a top-up; a lower reading is the sensor catching up with the refusal, so the hold keeps that lower one.
@@ -684,7 +695,7 @@ Without it the provider keeps answering on the person's paid credits, since no r
   and one feed line says that its crew work waits (`sayAccountHeld`,
   `src/core/orchestrator/accountHeldNews.ts`).
   Keep waiting takes the card down and leaves the hold.
-  A task whose account is used up may move to another Claude account by itself,
+  A task whose Claude or Codex account is used up may move to another account of that provider by itself,
   as after a refusal (`docs/claude-client.md`,
   "Moving work between Claude accounts");
   a paused account's tasks wait for the pause to end.

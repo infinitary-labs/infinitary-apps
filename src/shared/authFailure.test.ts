@@ -416,6 +416,28 @@ describe("spentRefusalOf", () => {
     ])
       expect(spentRefusalOf("opencode-go", other), other).toBeUndefined();
   });
+
+  // Issue #448: Pi's Codex client keeps the service's words and drops the rest.
+  it("reads a Codex usage limit, by its words or its code, and only for Codex", () => {
+    const limit = "Codex error: The usage limit has been reached";
+    expect(spentRefusalOf("openai-codex", limit)).toEqual({ class: "no_headroom" });
+    expect(spentRefusalOf("openai-codex", "Codex error: usage_limit_reached")).toEqual({
+      class: "no_headroom",
+    });
+    expect(spentRefusalOf("openrouter", limit)).toBeUndefined();
+    expect(spentRefusalOf(undefined, limit)).toBeUndefined();
+  });
+
+  it("leaves every other Codex failure an ordinary one", () => {
+    for (const other of [
+      // Pi writes this line for a rate limit and any other 429 as well.
+      "You have hit your ChatGPT usage limit (plus plan). Try again in ~12 min.",
+      "Codex error: rate_limit_exceeded",
+      "Codex error: The server is overloaded",
+      "Codex SSE response headers timed out after 60000ms",
+    ])
+      expect(spentRefusalOf("openai-codex", other), other).toBeUndefined();
+  });
 });
 
 // INF-560: an old Kimi Code account's row says sign in again once its

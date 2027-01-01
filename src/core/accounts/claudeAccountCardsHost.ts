@@ -1,6 +1,6 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { Said } from "@shared/i18n/said";
-import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
 import { wordedPlace } from "@shared/signIns";
 import type { AccountSelectors } from "../computers/accountChoice";
 import type { Computer, SignInsNow } from "../computers/computers";
@@ -38,19 +38,27 @@ function cardAccountsAt(computers: ClaudeComputers, computer: string | null) {
 }
 
 /**
- * A computer's Claude accounts as the run-out rules read them, each by
+ * The providers whose work moves by itself once a spent allowance cut its
+ * account off: Claude, and Codex, whose usage limit is the same typed
+ * cut-off. The switch cards stay Claude's and the one-active providers'.
+ */
+const RUN_OUT_PROVIDERS: ReadonlySet<string> = new Set([CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID]);
+
+/**
+ * A computer's accounts as the run-out rules read them, each by
  * `accountKeyOn`; null while it has said nothing. It takes each field by
  * name: the home reads an account's `onTerminalLogin` from its folder record
  * on disk, and copying the whole row would open one per account on every
  * change to the task record.
  */
-function claudeAccountsAt(computers: ClaudeComputers, computer: string | null) {
+function runOutAccountsAt(computers: ClaudeComputers, computer: string | null) {
   const now = computers.at(computer).signIns.now();
   if (!now) return null;
   return now.accounts
-    .filter((account) => account.providerId === CLAUDE_PROVIDER_ID)
-    .map(({ id, label, enabled, spent }) => ({
+    .filter((account) => RUN_OUT_PROVIDERS.has(account.providerId))
+    .map(({ id, providerId, label, enabled, spent }) => ({
       id: accountKeyOn(computer, id),
+      providerId,
       label,
       enabled,
       spent,
@@ -58,10 +66,11 @@ function claudeAccountsAt(computers: ClaudeComputers, computer: string | null) {
 }
 
 /**
- * The Claude account a task moves to by itself, by `accountKeyOn`, or
- * undefined while it stays: only off a disconnected or spent account,
- * only for a task served a Claude model, and only to another Claude
- * account of the same computer that the one run-out rule picks there
+ * The account a task moves to by itself, by `accountKeyOn`, or
+ * undefined while it stays: only off a disconnected account or one a spent
+ * allowance cut off, only for a task served a Claude or Codex model, and only
+ * to another account of that provider on the same computer that the one
+ * run-out rule picks there
  * (`AccountSelector.runOutTarget` on that computer's selector): one whose
  * Use on allows the task's project, with the most room, serving its model.
  * The run-out moves and the first mate's cut-off wake read this one rule,
@@ -74,13 +83,13 @@ export function claudeRunOutTarget(deps: {
 }): (taskId: string, fromKey: string, cause?: "disconnect") => string | undefined {
   return (taskId, fromKey, cause) => {
     const { deviceId: computer, accountId } = accountOnKey(fromKey);
-    const account = claudeAccountsAt(deps.computers(), computer)?.find((row) => row.id === fromKey);
+    const account = runOutAccountsAt(deps.computers(), computer)?.find((row) => row.id === fromKey);
     if (!account || (!account.spent && cause !== "disconnect")) return undefined;
     const model = deps.servedModel(taskId);
-    if (model?.provider !== CLAUDE_PROVIDER_ID) return undefined;
+    if (!model || model.provider !== account.providerId) return undefined;
     const selector = deps.selectors().at(computer);
     const to = selector.runOutTarget(
-      CLAUDE_PROVIDER_ID,
+      account.providerId,
       accountId,
       model.id,
       selector.projectOf(taskId),
@@ -106,9 +115,10 @@ export type ClaudeDisconnect = { label: string; moving: string[]; remaining: str
  * (docs/claude-client.md), one `ClaudeAccountCards` and one
  * `ClaudeRunoutMoves` for the home and for each computer that runs work,
  * each read through the computer port and synced each tick and when a
- * task changes: work on a spent Claude account moves by itself between
- * turns to another account of the same computer its project may use, and
- * only work that cannot is offered on the switch card. A computer that has said nothing
+ * task changes: work on a spent Claude or Codex account moves by itself
+ * between turns to another account of that provider on the same computer its
+ * project may use. The switch card is Claude's and the one-active
+ * providers' (Antigravity): it offers work that cannot move by itself. A computer that has said nothing
  * of its sign-ins yet keeps what it had; one the home let go takes its
  * cards with it. A failed sync is logged, never thrown, so a card that
  * cannot be raised never stops the tick or the sign-in that asked for it.
@@ -180,7 +190,10 @@ export function startClaudeAccountCards(deps: {
   const target = claudeRunOutTarget({ ...deps, computers });
   const kept = new Map<string | null, ClaudeAccountsAt>();
   const open = (computer: string | null): ClaudeAccountsAt => {
-    const claudeAccounts = () => claudeAccountsAt(computers(), computer) ?? [];
+    const runOutAccounts = () => runOutAccountsAt(computers(), computer) ?? [];
+    // A disconnect is a Claude login's removal alone.
+    const claudeAccounts = () =>
+      runOutAccounts().filter((account) => account.providerId === CLAUDE_PROVIDER_ID);
     const cardAccounts = () => cardAccountsAt(computers(), computer) ?? [];
     const account = (key: string) => cardAccounts().find((row) => row.id === key);
     const startedOn = (key: string) =>
@@ -190,7 +203,7 @@ export function startClaudeAccountCards(deps: {
           (record) => (record.deviceId ?? null) === computer && deps.boundAccount(record) === key,
         );
     const moves = new ClaudeRunoutMoves({
-      accounts: claudeAccounts,
+      accounts: runOutAccounts,
       tasksOn: startedOn,
       target,
       move: deps.switchAccount,

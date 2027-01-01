@@ -1,5 +1,6 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
+import { CODEX_PROVIDER_ID } from "@shared/providers";
 import { learnsCredits, type QuotaSnapshotView, type QuotaWindowView } from "@shared/quota";
 import { boundsNothing, classifyProviderWindows, currentWindows } from "@shared/quotaSignals";
 import type { HoldSeen } from "../pi/accountVault";
@@ -115,9 +116,12 @@ export function roomOf(windows: readonly QuotaWindowView[]): SensedRoom {
 
 /**
  * The reading a provider's spent-allowance refusal is held against, for a
- * cut-off that names no reset. xAI's 402, OpenCode Go's refusals and the
- * protocol's `refusal` stop, which the Antigravity program does not send,
- * report that shape; Claude's refusal without a reset stays unheld, as it is.
+ * cut-off that names no reset. xAI's 402, OpenCode Go's refusals, a Codex
+ * usage limit and the protocol's `refusal` stop, which the Antigravity program
+ * does not send, report that shape; Claude's refusal without a reset stays
+ * unheld, as it is. A Codex limit never says which window is spent, so of the
+ * windows that bound the whole account the spent one that resets last is
+ * taken: a model's own window at 0% says nothing of the account.
  */
 export function heldAgainst(
   cutOff: CutOff,
@@ -128,6 +132,11 @@ export function heldAgainst(
 ): SpentAllowance | undefined {
   if (cutOff.class !== "no_headroom" || cutOff.resetsAt !== undefined) return undefined;
   if (providerId && learnsCredits(providerId)) return latestSpentOf(snapshot, accountId, now);
+  if (providerId === CODEX_PROVIDER_ID) {
+    const view = snapshot?.providers.find((entry) => entry.accountId === accountId);
+    const { bounding } = classifyProviderWindows("codex", [...(view?.windows ?? [])]);
+    return latestSpentWindow(bounding, now) ?? spentAllowanceOf(snapshot, accountId, now);
+  }
   if (providerId !== "xai" && providerId !== ANTIGRAVITY_PROVIDER_ID) return undefined;
   return spentAllowanceOf(snapshot, accountId, now);
 }
@@ -198,12 +207,13 @@ export type SpentAllowanceSeams = {
 
 /**
  * Record a typed cut-off a session observed. A spent allowance that names no
- * reset (xAI's 402, an OpenCode Go refusal or an Antigravity `refusal` stop) is held
- * until the reset the account's latest reading names (`heldAgainst`), and that window reads 0%
- * left until then, the way a Claude refusal is laid over its meter - otherwise
- * the hold alone would not keep this Mac's routing away. With no reset to hold
- * against the vault keeps it an ordinary failed turn. Either hold keeps what
- * the reading showed (`spentAllowanceHold`).
+ * reset (xAI's 402, an OpenCode Go refusal, a Codex usage limit or an
+ * Antigravity `refusal` stop) is held until the reset the account's latest
+ * reading names (`heldAgainst`), and that window reads 0% left until then, the
+ * way a Claude refusal is laid over its meter - otherwise the hold alone would
+ * not keep this Mac's routing away. With no reset to hold against the vault
+ * keeps it an ordinary failed turn. Either hold keeps what the reading showed
+ * (`spentAllowanceHold`).
  */
 export function recordCutOff(
   seams: SpentAllowanceSeams,

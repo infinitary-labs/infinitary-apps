@@ -1,12 +1,12 @@
 import type { Said } from "@shared/i18n/said";
 
 /**
- * Crew work on a Claude account that ran out moves by itself
+ * Crew work on a Claude or Codex account that ran out moves by itself
  * (docs/claude-client.md, "Moving work between Claude accounts"): once
  * its allowance is spent, each started task still bound to it moves between
  * turns to the account with the most room whose Use on allows its project
  * (docs/subscriptions-tab.md, "Use on"), with its conversation - the move
- * the switch card's click makes. A task of this
+ * the switch card's click makes for Claude. A task of this
  * Mac's moves among this Mac's accounts; a task on a computer that runs
  * work, among that computer's own. Only a spent allowance starts a
  * move, a provider's refusal or a reading while Keep going on credits is off
@@ -16,14 +16,15 @@ import type { Said } from "@shared/i18n/said";
  *
  * A task mid-turn, mid-move, or whose client runs commands with nothing
  * waiting for it (`CrewSessions.moveWaits`), is tried again at the next
- * sync, so it moves once its turn or its commands end. A task with no allowed account to go to waits,
- * and the switch card (`ClaudeAccountCards`) offers only an account its
- * project allows.
+ * sync, so it moves once its turn or its commands end. A task with no
+ * allowed account to go to waits for the reset: Claude work is offered on
+ * the switch card (`ClaudeAccountCards`), only an account its project
+ * allows; Codex work has no card.
  */
 export type ClaudeRunoutMovesOptions = {
   /**
-   * The Claude accounts of one place: this Mac's, or each computer's that
-   * runs work by its key. `spent` is whether the account's spent allowance
+   * The Claude and Codex accounts of one place: this Mac's, or each computer's
+   * that runs work by its key. `spent` is whether the account's spent allowance
    * takes no crew turn (`AccountNow.spent`).
    */
   accounts: () => { id: string; label: string; enabled: boolean; spent: boolean }[];

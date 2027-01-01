@@ -1851,7 +1851,11 @@ The send carries `replaces`, so the computer takes the old message back as it ke
 A message taken back reads Reverted before its faint bubble, its words struck, on the strip and in the Conversation, and a replacement folds the words it replaced under Edited in the Conversation; a reply withdrawn before any turn read the message reads Reverted before your first mate read it.
 While the first mate works, the box offers Interrupt (`PhoneInterrupt.swift`; `docs/composer.md`, "Interrupting your first mate"), as the computer says in `inf:firstmate:turn`.
 A computer too old to say so shows none, and neither does a phone that may change nothing.
-The button is a neutral circle with a filled rounded square (`interrupt-first-mate`), just before Call or Send, and before the button that puts the keyboard down while it is up.
+The small box beside a card's pager shows none either, since there is too little room there to tap the words without pressing it; a tap opens the box, and the button comes with the whole row.
+The button is a neutral circle with a filled rounded square (`interrupt-first-mate`),
+the first of the buttons after the words:
+before the one that puts the keyboard down while it is up,
+and before Call or Send.
 In an empty box it takes the field's end, so the hint stays where it was, or takes a shorter form that fits whole.
 A press names the turn the phone shows (`ReadOnlySession.interruptFirstmate`) and keeps the draft, its photos and its Replaces your last message mark.
 The button then rests and the first mate's line reads Interrupting… until the turn ends; a call goes on.

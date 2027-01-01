@@ -249,7 +249,6 @@ describe("what keeps an item a round owed nothing off the list", () => {
     return owedItems({
       since: null,
       open: [],
-      pulls: [],
       comments: [comment(item.number, 12, "maintainer-1"), comment(item.number, 10, "reporter-1")],
       permissions: { "maintainer-1": "admin" },
       local: { now: LISTED, sends: true, waiting: [] },

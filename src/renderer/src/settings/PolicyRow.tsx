@@ -9,6 +9,7 @@ export function PolicyRow({
   line,
   error,
   control,
+  below,
   wrapsBesideControl,
 }: {
   title: string;
@@ -19,6 +20,8 @@ export function PolicyRow({
   /** Why the last press on its control was not made. */
   error?: string | undefined;
   control: ReactNode;
+  /** What the chosen value asks of the person, across the row under both. */
+  below?: ReactNode;
   /**
    * Words that can run long wrap beside the control, which keeps its place at
    * the row's end until the words would be narrower than the Keyboard tab's
@@ -48,6 +51,7 @@ export function PolicyRow({
         {line && <div style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>{line}</div>}
       </div>
       {control}
+      {below && <div style={{ flexBasis: "100%", minWidth: 0 }}>{below}</div>}
       {error && (
         <div style={{ flexBasis: "100%" }}>
           <SettingError error={error} />

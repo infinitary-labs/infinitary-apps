@@ -71,9 +71,19 @@ shift
 exec /usr/bin/env -i "$@"
 `;
 
+/** The same for Lima's, whose words come after the machine's name. */
+const LIMA = `#!/bin/sh
+printf '%s\\n' "$@" >>"$0.arguments"
+while [ "$1" != a-machine ]; do shift; done
+shift
+exec /usr/bin/env -i "$@"
+`;
+
 const DRIVERS = [
-  { driver: "container", program: CONTAINER },
-  { driver: "tart", program: MACHINE },
+  { driver: "container", program: CONTAINER, seen: "/usr/bin/env" },
+  { driver: "tart", program: MACHINE, seen: "/usr/bin/env" },
+  // The command's own words go in on the input there, beside the values.
+  { driver: "lima", program: LIMA, seen: "a-machine" },
 ];
 
 function exec({ driver, program }: (typeof DRIVERS)[number], names: readonly string[]) {
@@ -81,7 +91,7 @@ function exec({ driver, program }: (typeof DRIVERS)[number], names: readonly str
   const runtime = join(root, "runtime");
   writeFileSync(runtime, program, { mode: 0o755 });
   const state = join(root, "state");
-  // What the Tart driver keeps of a machine.
+  // What the drivers of machines keep of a machine.
   const kept = join(state, nameOf("an-environment"));
   mkdirSync(kept, { recursive: true });
   writeFileSync(join(kept, "machine"), "a-machine");
@@ -125,7 +135,7 @@ describe.skipIf(process.platform === "win32").each(DRIVERS)(
       const { status, given, received, said } = exec(driver, names);
       expect(received).toEqual(given);
       expect(status).toBe(0);
-      expect(said).toContain("/usr/bin/env");
+      expect(said).toContain(driver.seen);
       expect(said).not.toContain("given-");
     });
 

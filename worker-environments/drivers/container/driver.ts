@@ -108,7 +108,8 @@ type Facts = Omit<Environment, "state" | "leaseEndsAt" | "failure"> & { leaseSec
 // Apple's runtime takes few characters in a label, and base64url is within them.
 export const encoded = (text: string) => Buffer.from(text).toString("base64url");
 
-function factsOf(found: Found): Facts | undefined {
+/** What its labels say was settled at create. */
+export function factsOf(found: Pick<Found, "labels">): Facts | undefined {
   try {
     return JSON.parse(Buffer.from(found.labels[FACTS] ?? "", "base64url").toString());
   } catch {

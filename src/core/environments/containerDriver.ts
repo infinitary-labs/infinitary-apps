@@ -6,6 +6,7 @@ import {
   DEFAULT_CPUS,
   DEFAULT_MEMORY_MIB,
   encoded,
+  factsOf,
   OWNER,
 } from "../../../worker-environments/drivers/container/driver.ts";
 import {
@@ -19,6 +20,11 @@ import {
   type Runtime,
   type Size,
 } from "../../../worker-environments/drivers/container/runtimes.ts";
+import {
+  SIZES as LIMA_SIZES,
+  Lima,
+  machineOf as limaMachineOf,
+} from "../../../worker-environments/drivers/lima/lima.ts";
 import { machineOf, SIZES, Tart } from "../../../worker-environments/drivers/tart/tart.ts";
 import { WindowsExec } from "../../../worker-environments/drivers/windows/exec.ts";
 import { KeptFolders } from "../../../worker-environments/drivers/windows/kept.ts";
@@ -26,6 +32,7 @@ import { WINDOWS_RUNTIMES } from "../../../worker-environments/drivers/windows/r
 import type { Platform } from "../../../worker-environments/lib/protocol.ts";
 import type { Handlers } from "../../../worker-environments/lib/serve.ts";
 import { hostEnv } from "../hostEnv";
+import { asTaskProgram } from "../taskPrograms";
 import { type Connection, DriverHost, type DriverHostOptions } from "./driverHost";
 import { enterScript, windowsEnterScript } from "./enterScript";
 
@@ -60,6 +67,32 @@ const inGuests = (os: "linux" | "macos"): Program => ({
   runtime: (records, questions) => new Tart(records, OWNER, () => hostEnv(), questions),
 });
 
+/**
+ * A machine's programs outlive the command that starts them, so they are
+ * started as the task's own: in its group, under the crew's memory ceiling, and
+ * apart from the app, whose end or restart leaves them running.
+ */
+const lima: Program = {
+  command: "limactl",
+  driver: "lima",
+  os: "linux",
+  size: LIMA_SIZES,
+  listedAs: (id, owner) => limaMachineOf(nameOf(id), encoded(owner)),
+  runtime: (records, questions) =>
+    new Lima(
+      records,
+      OWNER,
+      () => hostEnv(),
+      questions,
+      (labels, file, args) => {
+        const taskId = factsOf({ labels })?.labels.task;
+        // i18n-exempt: what the system's memory watch calls it
+        const task = taskId ? { owner: taskId, label: "its virtual machine" } : undefined;
+        return asTaskProgram(file, args, undefined, task);
+      },
+    ),
+};
+
 const onWindows = (command: WindowsRuntime): Program => ({
   command,
   driver: "windows",
@@ -78,6 +111,7 @@ export const PROGRAMS: Readonly<Record<ContainerRuntime, Program>> = {
   "tart-macos": inGuests("macos"),
   wsl: onWindows("wsl"),
   hyperv: onWindows("hyperv"),
+  lima,
 };
 
 export type ContainerHostOptions = {
@@ -154,7 +188,7 @@ export function execFace(
 }
 
 /**
- * The container, Tart and Windows drivers behind the same host as any other.
+ * The container, Tart, Lima and Windows drivers behind the same host as any other.
  * Their serve face runs in this process, since the packaged app can start no
  * Node program. Their exec face is the shell script each driver itself uses,
  * or for WSL and Hyper-V the face that is called.

@@ -350,7 +350,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | user (another user account on this computer) | مستخدم | "as {user}" is "باسم {user}", as in "التشغيل باسم مستخدم آخر". |
 | version | نسخة | Said in place of SHA or head. |
 | video generation, video (Settings > Intelligence list) | إنشاء الفيديو، مقطع فيديو | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
-| virtual machine (Runs in) | جهاز افتراضي | Tart and its systems keep their own names. |
+| virtual machine (Runs in) | جهاز افتراضي | Tart, its systems and Lima keep their own names. |
 | vote (on a shared card's options) | صوت، التصويت | A vote is "صوت" (plural أصوات); voting is "التصويت". |
 | waiting on others (sub-line under Working) | بانتظار الآخرين | |
 | Waiting on you (board lane) | بانتظارك | |

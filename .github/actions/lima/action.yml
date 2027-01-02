@@ -1,0 +1,28 @@
+name: Lima and QEMU
+description: >-
+  Install what Lima's virtual machines need on a disposable Linux runner that
+  offers KVM, as the app asks a person to (src/core/environments/limaFacts.ts),
+  and download the disk they start from (docs/worker-environments.md)
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VERSION: 2.3.2
+        SHA256: 3abeb717581deae347d8ef0ae3e27483ece12b21416000774f6865008dafe399
+        DISK: https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img
+      run: |
+        bash scripts/apt-install.sh qemu-system-x86 qemu-utils ipxe-qemu
+        # The runner's account is in no group that may use it until it signs in again.
+        sudo chmod 666 /dev/kvm
+        archive="$RUNNER_TEMP/lima.tar.gz"
+        curl --fail --silent --show-error --location --retry 3 --output "$archive" \
+          "https://github.com/lima-vm/lima/releases/download/v$VERSION/lima-$VERSION-Linux-x86_64.tar.gz"
+        echo "$SHA256  $archive" | sha256sum --check
+        mkdir -p "$HOME/.local"
+        tar -xzf "$archive" -C "$HOME/.local"
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        # Lima keeps the disk it downloads, so no later step waits for it.
+        printf '{"vmType": "qemu", "plain": true, "images": [{"location": "%s", "arch": "x86_64"}]}' "$DISK" > "$RUNNER_TEMP/disk.yaml"
+        "$HOME/.local/bin/limactl" --tty=false create --name disk "$RUNNER_TEMP/disk.yaml"
+        "$HOME/.local/bin/limactl" delete disk

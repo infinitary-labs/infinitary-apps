@@ -599,6 +599,21 @@ select.fm-runs-on {
   max-width: 100%;
 }
 
+/* What the chosen Runs in still needs, under its row. */
+.fm-runs-in-needs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--fg-2);
+}
+
+/* The whole step shows, since it is one a person reads before running it. */
+.fm-runs-in-needs .fm-devices-link {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* A scanner needs a quiet white margin in either theme. The code is never cached. */
 .inf-phone-code {
   display: block;

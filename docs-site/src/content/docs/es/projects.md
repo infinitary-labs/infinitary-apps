@@ -172,6 +172,7 @@ Instala tú la app de contenedores y mantenla en marcha en cada computadora que 
 Antigravity ejecuta sus comandos en la propia computadora, así que no toma tareas en un proyecto así.
 En una Mac con Apple silicon, la lista también ofrece una máquina virtual con Linux o macOS en **Tart**, que instalas tú. La de macOS incluye Xcode.
 La primera máquina virtual de cada computadora descarga su sistema, a menudo decenas de gigabytes, y macOS permite como máximo dos máquinas virtuales con macOS a la vez en una Mac.
+En una computadora con Linux y KVM, ofrece una máquina virtual con Linux en **Lima**. Si falta algo que necesita, **Se ejecuta dentro de** dice qué es y el comando que debes ejecutar.
 En una PC con Windows, **WSL** y **Hyper-V** le dan en cambio a cada tarea un Linux propio, con la copia de la tarea dentro.
 Si Windows todavía no tiene activado uno de ellos, o no permite que tu cuenta use Hyper-V, la tarea no empieza e indica el comando que debes ejecutar en PowerShell.
 Claude tampoco toma tareas ahí, porque sus propias herramientas trabajan con los archivos de la computadora.

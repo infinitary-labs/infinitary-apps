@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "runs-in-lima",
+      "kind": "feature",
+      "title": "Run a project's crew commands in a virtual machine on Linux",
+      "body": "On a Linux computer with KVM, Runs in also offers a Linux virtual machine on Lima, a free app you install yourself. Each task gets its own machine, with its own copy of the project inside, and both go when the task closes. When the computer lacks KVM, QEMU or Lima, or your account may not use KVM, Runs in says so and shows the exact command to run. Antigravity runs its commands on the computer itself, so it takes no tasks there.",
+      "area": "projects",
+      "picture": {
+        "dark": "runs-in-lima-dark.webp",
+        "light": "runs-in-lima-light.webp",
+        "alt": "A project's page in Settings with Runs in set to Lima, under Runs on in the Tasks group"
+      },
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

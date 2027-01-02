@@ -66,11 +66,13 @@ export const FENCED_READER = contractChange("fenced-reader");
 /** A computer that opens a task's container for its commands (`project-runs-in.md`). */
 const PROJECT_RUNS_IN = contractChange("project-runs-in");
 const TART_GUESTS = contractChange("tart-guests");
+const LIMA_GUESTS = contractChange("lima-guests");
 /** A computer that knows the runtimes of a Windows PC (`windows-linux.md`). */
 export const WINDOWS_LINUX = contractChange("windows-linux");
 /** What a computer must know to hold a task's commands in this. */
 export function runsInChange(runtime: ContainerRuntime) {
   if (isWindowsRuntime(runtime)) return WINDOWS_LINUX;
+  if (runtime === "lima") return LIMA_GUESTS;
   return isGuest(runtime) ? TART_GUESTS : PROJECT_RUNS_IN;
 }
 /** A computer that serves a crewmate the app's commands in its shell (`app-tool-commands.md`). */

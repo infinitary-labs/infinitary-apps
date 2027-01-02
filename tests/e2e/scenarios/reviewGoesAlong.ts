@@ -78,7 +78,7 @@ function firstmateMove({
 }
 
 function crewmateMove({ body }: ScenarioRequest): ScenarioAnswer | undefined {
-  // A brief carries the captain's words, and a reviewer's the builder's too, so the reviewer is read first.
+  // Its brief carries the builder's title too, so the reviewer is read first.
   if (body.includes(REVIEW_BRIEF_OPENING)) return reviewerMove(body);
   return body.includes(REVIEW_ALONG_MARKER) ? builderMove(body) : undefined;
 }

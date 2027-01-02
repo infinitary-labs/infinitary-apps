@@ -63,10 +63,13 @@ async function turnedTo(side: "back" | "face"): Promise<void> {
     .toBe(side === "back" ? "0" : "1");
   await stageAtRest();
 }
-const replyFields = () =>
+/** The controls of that name a person can reach. A role query also finds those on an inert side. */
+const reachable = (role: "button" | "textbox", name: string) =>
   page
-    .getByRole("textbox", { name: m.cardThreadReplyField(), exact: true })
-    .elements() as HTMLTextAreaElement[];
+    .getByRole(role, { name, exact: true })
+    .elements()
+    .filter((each) => !each.closest("[inert]"));
+const replyFields = () => reachable("textbox", m.cardThreadReplyField()) as HTMLTextAreaElement[];
 const message = (
   cardId: string,
   id: number,
@@ -165,8 +168,8 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   expect(names(back() as HTMLElement)).toEqual(names(face()));
   const foot = () => rect("[data-card-foot-holds]");
   expect(foot().bottom).toBeCloseTo(cardEdges().bottom - 1, 0);
-  for (const each of page.getByRole("button", { name: "Discard", exact: true }).elements())
-    expect(back()?.contains(each)).toBe(true);
+  const discards = reachable("button", "Discard");
+  expect(discards.map((each) => back()?.contains(each))).toEqual([true]);
   const middle = rect("[data-card-back] [data-thread-messages]");
   for (let y = cardEdges().top + 6; y < cardEdges().bottom; y += 40)
     expect(

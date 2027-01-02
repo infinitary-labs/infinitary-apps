@@ -7,8 +7,8 @@ private struct PhoneOffReason: ViewModifier {
     @Binding var shown: Bool
 
     func body(content: Content) -> some View {
-        // Above the button: beside an arrow alone, it would cover the words that still press.
-        content.popover(isPresented: Binding { shown && words != nil } set: { if !$0 { shown = false } }, arrowEdge: .top) {
+        // Above the button, its arrow pointing down: below, Critique's would cover the approval, and beside an arrow alone the words that still press.
+        content.popover(isPresented: Binding { shown && words != nil } set: { if !$0 { shown = false } }, arrowEdge: .bottom) {
             if let words {
                 Text(words).font(PhoneFont.callout).foregroundStyle(PhoneTheme.text)
                     .fixedSize(horizontal: false, vertical: true)

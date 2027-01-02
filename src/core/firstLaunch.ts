@@ -18,8 +18,8 @@ import type { AccountVault } from "./pi/accountVault";
 import { keepPictureFile } from "./pi/cardImages";
 import type { PiAuthService } from "./pi/piAuth";
 import { releaseNotesView } from "./releaseNotes/shown";
-import { loadCatalog, ReleaseNotesService } from "./releaseNotes/startup";
-import { bundledSource, recordLaunch } from "./releaseTracking";
+import { ReleaseNotesService, readStartupCatalog } from "./releaseNotes/startup";
+import { recordLaunch } from "./releaseTracking";
 import type { HomeRouting } from "./routing/homeRouting";
 import type { SharingService } from "./sharing/sharingService";
 import type { StandIns } from "./standIns";
@@ -169,7 +169,7 @@ export function startFirstLaunch(options: {
         {
           settings,
           isOpen: (cardId) => supervisor.cards.has(cardId),
-          catalog: () => loadCatalog(notesDir, host.app.version),
+          catalog: () => readStartupCatalog(notesDir, host.app.version),
           createNote: (note, record) => {
             supervisor.cards.addRecordedFirstmateNote(note, record, { onTop: true });
             // What's new can open it now: the window and the Help menu look again.
@@ -191,7 +191,7 @@ export function startFirstLaunch(options: {
           githubSignedIn: () => new ForgeSignInStore(paths.forgesDir).present(GITHUB_COM),
           now,
         },
-        { version: host.app.version, source: bundledSource(notesDir, host.app.version) },
+        host.app.version,
       )
     : null;
   const reconcileReleaseNotes = () => {

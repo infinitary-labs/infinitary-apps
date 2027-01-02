@@ -241,7 +241,11 @@ Migration 61 writes it once and records the profile as `fresh` (created after tr
 The baseline starts unknown.
 
 At startup, after the saved-data check, migrations and first-run eligibility, the running logical version from `host.app.version` (and, for a build that carries a catalog, its source commit) is reconciled against the record: by the startup note below, or, in a build with no catalog to read, by `recordLaunch` (`src/core/releaseTracking.ts`) alone.
-The first known baseline is seeded silently; a different version replaces the baseline and keeps the old one as `previous`; the same version writes nothing; a downgrade records the lower version; an unreadable version records nothing.
+The first known baseline is seeded silently;
+a different version replaces the baseline and keeps the old one as `previous`;
+the same version reads no catalog and writes nothing;
+a downgrade records the lower version;
+an unreadable version records nothing.
 The baseline is the previous successfully reconciled launch: a version installed but never opened is not recoverable.
 The record also keeps each delivered version's note (its boundary, the entry ids it listed, its coverage and card) and the ranges a catalog could not cover.
 A saved-data refusal still happens before any of this writes, and a profile opened by an older build is refused by the existing migration-history check.
@@ -250,7 +254,7 @@ A saved-data refusal still happens before any of this writes, and a profile open
 
 The captain's FI3-608 choices, as revised on FI3-706 and FI3-1164: the **Briefing** design; an existing profile that came from a version with no recorded history gets every change the catalog records for people, once; a first installation gets no note, so its welcome is its only card.
 `ReleaseNotesService` (`src/core/releaseNotes/startup.ts`) runs where `recordLaunch` used to, before the window's first card snapshot, with no network, sign-in or model.
-A packaged build reads its own `release-notes.json`; a dev or end-to-end run reads one only from `INFINITARY_RELEASE_NOTES_DIR` (a folder holding `release-notes.json`, ignored by a packaged build) and otherwise just records its version.
+A launch that needs a baseline or note parses the catalog once, using the packaged `release-notes.json` or, in dev and end-to-end runs, the one in `INFINITARY_RELEASE_NOTES_DIR` if set.
 A run from source on the person's own data records nothing, since its package.json version names no release (`HostAppInfo.sourceOnOwnData`, `docs/saved-data-compatibility.md`, "A run from source").
 
 - **What it lists** (`select.ts`).

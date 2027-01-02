@@ -43,7 +43,21 @@ it("builds a Store upload without the unpacked key and checks the identity used 
   const listings = "packaging/chrome-web-store/listing";
   expect(readdirSync(listings).sort()).toEqual(languages.map((language) => `${language}.md`));
   for (const language of languages) {
-    expect(readFileSync(join(listings, `${language}.md`), "utf8")).toMatch(/^Infinitary\n\n\S/);
+    const locale = join("src/shared/i18n/messages", language);
+    const words = (area: string) => JSON.parse(readFileSync(join(locale, `${area}.json`), "utf8"));
+    const settings = words("settings");
+    const browser = words("card");
+    const listing = readFileSync(join(listings, `${language}.md`), "utf8");
+    expect(listing, language).toMatch(/^Infinitary\n\n\S/);
+    for (const label of [
+      words("shell").shellTopBarSettings,
+      settings.settingsIntegrationsTitle,
+      settings.settingsOwnChromeUse,
+      browser.cardBrowserStop,
+      browser.cardBrowserTakeControl,
+    ]) {
+      expect(listing, `${language} listing`).toContain(label);
+    }
   }
   const files = unzip(["-Z1", archive]).split("\n");
   expect(files).toEqual(
@@ -84,38 +98,12 @@ if (ownChromeProgram) {
     const rig = await ownChromeRig();
     await rig.startChrome({ extension, gap: "no-extension" });
     const person = await rig.person();
-    const worker = async () => {
-      const { targetInfos } = await person.send<{
-        targetInfos: { targetId: string; type: string; url: string }[];
-      }>("Target.getTargets");
-      return targetInfos.find(
-        ({ type, url }) =>
-          type === "service_worker" &&
-          url.startsWith("chrome-extension://") &&
-          url.endsWith("/worker.js"),
-      );
-    };
-    await expect.poll(worker).toBeDefined();
-    const targetId = (await worker())?.targetId;
-    if (!targetId) throw new Error("Chrome stopped the unpacked Store worker before it answered");
-    const { sessionId } = await person.send<{ sessionId: string }>("Target.attachToTarget", {
-      targetId,
-      flatten: true,
-    });
-    try {
-      const { result } = await person.send<{ result: { value: unknown } }>(
-        "Runtime.evaluate",
-        {
-          expression:
-            '(async () => [chrome.runtime.getManifest().version, (await chrome.alarms.get("connect"))?.name])()',
-          awaitPromise: true,
-          returnByValue: true,
-        },
-        sessionId,
-      );
-      expect(result.value).toEqual([manifest.version, "connect"]);
-    } finally {
-      await person.send("Target.detachFromTarget", { sessionId });
-    }
+    await expect
+      .poll(() =>
+        person.inExtension(
+          '(async () => [chrome.runtime.getManifest().version, (await chrome.alarms.get("connect"))?.name])()',
+        ),
+      )
+      .toEqual([manifest.version, "connect"]);
   }, 15_000);
 }

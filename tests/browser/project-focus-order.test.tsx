@@ -1,0 +1,87 @@
+import { expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
+import { projectFocus } from "../../src/renderer/src/app/projectFocus";
+import {
+  centre,
+  drawn,
+  heard,
+  openBoard,
+  openRow,
+  order,
+  part,
+  pressAt,
+  rowOpen,
+  waiting,
+} from "./projectOrder";
+import { openSize } from "./window";
+
+// Issue #889 asks for the busy projects first, and its maintainer that a pill
+// does not move while someone is about to press it.
+
+test("an open row keeps every pill still while the board changes, and the next opening shows the new order", async () => {
+  await openSize();
+  const { bridge, push } = await openBoard();
+
+  push(["WEB"]);
+  await expect.poll(waiting).toBe(1);
+  await openRow();
+  expect(order().slice(0, 4)).toEqual(["all", "WEB", "HAR", "TID"]);
+  const before = drawn();
+  const harbour = centre('[data-project-focus-option="HAR"]');
+  await userEvent.hover(part('[data-project-focus-option="HAR"]'));
+
+  // One of the two is in the row and one behind +N.
+  push(["TID", "DOC"]);
+  await expect.poll(waiting).toBe(2);
+  expect(drawn()).toEqual(before);
+
+  await pressAt(harbour);
+  await expect
+    .poll(() => document.querySelector("[data-project-focus-pill]")?.textContent)
+    .toContain("harbour-map");
+
+  await openRow();
+  expect(order().slice(0, 5)).toEqual(["all", "TID", "DOC", "HAR", "LIG"]);
+
+  const chosen = document.querySelector<HTMLElement>('[data-project-focus-option="HAR"]')!;
+  expect(chosen.getAttribute("aria-checked")).toBe("true");
+  const fill = getComputedStyle(chosen).backgroundColor;
+  await userEvent.hover(part('[data-project-focus-option="HAR"]'));
+  // Reading the style applies the hover rules, which starts the transitions
+  // getAnimations then lists; without it the list can still be empty.
+  getComputedStyle(chosen).backgroundColor;
+  await Promise.all(chosen.getAnimations().map((animation) => animation.finished));
+  expect(getComputedStyle(chosen).backgroundColor).toBe(fill);
+
+  const inRow = () =>
+    [...document.querySelectorAll("[data-project-focus-row] [data-project-focus-option]")]
+      .map((pill) => pill.ariaLabel)
+      .join("\n");
+  const opened = inRow();
+  const folding = new Set<string>();
+  projectFocus.setOpen(false);
+  push(["WEB"]);
+  while (document.querySelector("[data-project-focus-row]")) {
+    if (waiting() === 1) folding.add(inRow());
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  }
+  expect([...folding]).toEqual([opened]);
+
+  projectFocus.pick(null);
+  const pill = () => document.querySelector("[data-project-focus-pill]")?.textContent;
+  await expect.poll(pill).not.toContain("harbour-map");
+  await openRow();
+  expect(order()[1]).toBe("WEB");
+
+  projectFocus.setOpen(false);
+  await expect.poll(() => document.querySelector('[data-project-focus="closing"]')).not.toBeNull();
+  push(["DOC"]);
+  await expect.poll(() => heard()?.projects[0]?.key).toBe("DOC");
+  // Still folding: the row never left the bar before it opened again.
+  expect(document.querySelector("[data-project-focus-row]")).not.toBeNull();
+  projectFocus.setOpen(true);
+  await rowOpen();
+  expect(order().slice(0, 3)).toEqual(["all", "DOC", "HAR"]);
+
+  expect([...new Set(bridge.unanswered)]).toEqual([]);
+});

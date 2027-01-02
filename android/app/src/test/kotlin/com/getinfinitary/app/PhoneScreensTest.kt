@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -39,12 +40,14 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.input.key.Key
+import com.getinfinitary.kit.PhoneBoard
 import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneConversation
 import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneCardRequest
 import com.getinfinitary.kit.PhoneIntent
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneProjectFocus
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.StandInComputer
@@ -64,6 +67,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import com.getinfinitary.app.scene.CrewSceneHost
 import com.getinfinitary.app.scene.CrewStage
@@ -835,6 +839,106 @@ class PhoneScreensTest : PhoneScreenFixture() {
         until { host.frosting == setOf("settings", "tabs", "project-filter", "message-box") }
         compose.runOnIdle { host.kept.value = SceneLevel.LEAN }
         until { host.frosting.isEmpty() }
+    }
+
+    /**
+     * Issue #889, whose maintainer asks that a project does not move while someone is about to press it: Harbour guide,
+     * quiet as Filter opens, starts to work while Filter is open, and comes forward only the next time Filter opens.
+     */
+    @Test fun anOpenFilterKeepsItsRowsWhileTheBoardChanges() {
+        val board = projectFocus["board"]!!
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board))
+        val session = inReach(computer)
+        fun top(project: String) = compose.onNodeWithTag("filter-$project").fetchSemanticsNode().positionInRoot.y
+        fun counts() = compose.onNodeWithTag("filter-p-gui").fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
+        compose.onNodeWithTag("project-filter").performClick()
+        val opened = listOf(top("p-web"), top("p-gui"))
+        val said = counts()
+        assertTrue("Harbour guide waits only for its checks, so it opens below Website", opened[0] < opened[1])
+
+        val running = board["tasks"].list.first { it["activity"].text == "running" && it["waitingCardId"].text == null }
+        val started = JsonObject(running.jsonObject + mapOf("id" to JsonPrimitive("t-guide"), "key" to JsonPrimitive("GUI-21"),
+            "projectId" to JsonPrimitive("p-gui"), "parentId" to JsonNull))
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:tasks",
+            "payload" to JsonObject(board.jsonObject + ("tasks" to JsonArray(board["tasks"].list + started))))
+        until { session.taskBoard.value?.tasks?.any { it.id == "t-guide" } == true }
+        compose.waitForIdle()
+        assertEquals(opened, listOf(top("p-web"), top("p-gui")))
+        assertEquals(said, counts())
+
+        compose.onNodeWithTag("filter-all").performClick()
+        until { compose.onAllNodesWithTag("filter-sheet").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithTag("project-filter").performClick()
+        assertTrue("Harbour guide works now, so it comes before Website", top("p-gui") < top("p-web"))
+        picture("filter-busy-first")
+    }
+
+    /**
+     * Issue #889, whose maintainer asks that a project does not move while someone is about to press it: a project archived
+     * while Filter is open keeps its row and cannot be picked, and neither can the last project left.
+     */
+    @Test fun aProjectArchivedWhileFilterIsOpenKeepsItsRowOff() {
+        val board = projectFocus["board"]!!
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board))
+        val session = inReach(computer)
+        compose.onNodeWithTag("project-filter").performClick()
+        val opened = compose.onNodeWithTag("filter-p-web").fetchSemanticsNode().positionInRoot.y
+        fun push(seq: Int, archived: (String?) -> Boolean) {
+            val projects = board["projects"].list.map { if (archived(it["id"].text)) JsonObject(it.jsonObject + ("archived" to JsonPrimitive(true))) else it }
+            computer.frame("t" to "push", "seq" to seq, "channel" to "inf:tasks", "payload" to JsonObject(board.jsonObject + ("projects" to JsonArray(projects))))
+        }
+        push(1) { it != "p-web" }
+        until { session.taskBoard.value?.projects?.none { it.id != "p-web" && it.archived != true } == true }
+        compose.onNodeWithTag("filter-p-web").assertIsNotEnabled().performTouchInput { click() }
+        compose.onNodeWithTag("filter-sheet").assertIsDisplayed()
+        assertEquals(opened, compose.onNodeWithTag("filter-p-web").fetchSemanticsNode().positionInRoot.y)
+
+        push(2) { it == "p-har" }
+        until { session.taskBoard.value?.projects?.let { projects -> projects.single { it.id == "p-har" }.archived == true && projects.single { it.id == "p-web" }.archived != true } == true }
+        compose.onNodeWithTag("filter-p-har").assertIsNotEnabled().performTouchInput { click() }
+        compose.onNodeWithTag("filter-sheet").assertIsDisplayed()
+        assertEquals(opened, compose.onNodeWithTag("filter-p-web").fetchSemanticsNode().positionInRoot.y)
+        picture("filter-archived-while-open")
+        compose.onNodeWithTag("filter-p-web").performClick()
+        until { compose.onAllNodesWithTag("focus-row").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("focus-row").assert(hasAnyDescendant(hasText("Website")))
+    }
+
+    /** Issue #889: a press that comes before the screen has collected the board that archives its project saves nothing. */
+    @Test fun aPressIsCheckedAgainstTheSessionsBoardNotTheScreens() {
+        val recorded = projectFocus["board"]!!
+        val gone = recorded["projects"].list.map { if (it["id"].text == "p-har") JsonObject(it.jsonObject + ("archived" to JsonPrimitive(true))) else it }
+        val drawn = PhoneBoard.read(recorded)
+        val newest = PhoneBoard.read(JsonObject(recorded.jsonObject + ("projects" to JsonArray(gone))))
+        val saved = mutableListOf<String?>()
+        val focus = ProjectFocus(mutableStateOf<PhoneBoard?>(drawn), mutableStateOf<String?>(null), mutableStateOf(PhoneProjectFocus.LetThrough()),
+            newest = { newest }, pick = { saved += it }, point = {})
+        assertTrue("The screen still draws Harbour as one to pick", focus.pills.offers("p-har"))
+        assertFalse(focus.choose("p-har"))
+        assertTrue(focus.choose("p-web"))
+        assertEquals(listOf<String?>("p-web"), saved)
+    }
+
+    /**
+     * Filter brought back before the board is read offers no row: All projects would read zero counts, and a press on it
+     * would silently clear the saved focus.
+     */
+    @Test fun filterOffersNoRowBeforeTheBoardIsRead() {
+        val board = mutableStateOf<PhoneBoard?>(null)
+        val saved = mutableListOf<String?>()
+        val focus = ProjectFocus(board, mutableStateOf<String?>("p-web"), mutableStateOf(PhoneProjectFocus.LetThrough()),
+            newest = { board.value }, pick = { saved += it }, point = {})
+        val session = PhoneSession(mac, { StandInComputer() }, scope, "1.0.0")
+        compose.setContent { PhoneLook(dark = false) { FilterSheet(session, focus, frosted = false, fromKeys = false) {} } }
+        compose.onNodeWithTag("filter-sheet").assertIsDisplayed()
+        compose.onNodeWithTag("filter-reading").assertIsDisplayed()
+        compose.onNodeWithTag("filter-all").assertDoesNotExist()
+
+        compose.runOnIdle { board.value = PhoneBoard.read(projectFocus["board"]!!) }
+        compose.onNodeWithTag("filter-reading").assertDoesNotExist()
+        compose.onNodeWithTag("filter-all").assertIsDisplayed()
+        compose.onNodeWithTag("filter-p-web").assertIsDisplayed()
+        assertEquals(listOf<String?>(), saved)
     }
 
     /**

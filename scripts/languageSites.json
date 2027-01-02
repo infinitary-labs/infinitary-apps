@@ -973,10 +973,19 @@
       },
       {
         "on": [
+          "ar-XB home/phone-filter-order",
+          "ar-XB home/project-focus-gone",
+          "ar-XB home/project-focus-order",
           "ar-XB home/project-focus-still-click",
           "ar-XB home/project-focus-tail-language",
+          "en-XA home/phone-filter-order",
+          "en-XA home/project-focus-gone",
+          "en-XA home/project-focus-order",
           "en-XA home/project-focus-still-click",
           "en-XA home/project-focus-tail-language",
+          "pl home/phone-filter-order",
+          "pl home/project-focus-gone",
+          "pl home/project-focus-order",
           "pl home/project-focus-still-click",
           "pl home/project-focus-tail-language"
         ],

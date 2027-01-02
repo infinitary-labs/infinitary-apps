@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -28,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -36,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,6 +61,7 @@ class ProjectFocus internal constructor(
     held: State<PhoneBoard?>,
     private val picked: State<String?>,
     private val through: State<PhoneProjectFocus.LetThrough>,
+    private val newest: () -> PhoneBoard?,
     private val pick: (String?) -> Unit,
     private val point: (String) -> Unit,
 ) {
@@ -77,7 +81,15 @@ class ProjectFocus internal constructor(
     val key: String? by derivedStateOf { PhoneProjectFocus.key(focus, board) }
     val waitingElsewhere: Int by derivedStateOf { PhoneProjectFocus.waitingElsewhere(pills, focus) }
 
-    fun choose(project: String?) = pick(project)
+    /**
+     * Focuses on a project, or on All projects with null. False, with nothing saved, when the session's own board no
+     * longer offers the project: `board` follows it only once the screen has collected it, and a press can come first.
+     */
+    fun choose(project: String?): Boolean {
+        if (project != null && newest()?.let(PhoneProjectFocus::pills)?.offers(project) != true) return false
+        pick(project)
+        return true
+    }
 
     /** A card the person pointed at from Tasks or Activity comes forward on Home without moving the focus. */
     fun letThrough(card: String) = point(card)
@@ -97,7 +109,7 @@ fun rememberProjectFocus(session: PhoneSession): ProjectFocus {
         val through = mutableStateOf(PhoneProjectFocus.LetThrough())
         lateinit var focus: ProjectFocus
         focus = ProjectFocus(
-            board, picked, through,
+            board, picked, through, newest = { session.taskBoard.value },
             pick = { project ->
                 // As on the iPhone, a card pointed at stays only until the focus changes, so All projects and back holds it again.
                 if (project != picked.value) through.value = PhoneProjectFocus.LetThrough()
@@ -147,11 +159,16 @@ fun FocusRow(session: PhoneSession, focus: ProjectFocus, openFilter: () -> Unit)
  * Filter: All projects, then each project with what waits on you, works and stands idle in it. A pick applies at once.
  * Opened from the keys, it starts on the checked row, so the arrows move from it and Enter picks: the arrows search only
  * among the focused node's neighbours, so from the sheet itself, which holds focus otherwise, they reach no row.
+ * The rows stay as they were when the sheet opened: tasks start and stop at any moment, and a project that moved forward
+ * then would slide another row under the finger. A project archived or removed meanwhile keeps its row, off.
  */
 @Composable
 fun FilterSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boolean, fromKeys: Boolean, onClose: () -> Unit) {
     val palette = LocalPalette.current
     val checked = remember { FocusRequester() }
+    // Android can bring an open sheet back before the board is read, so the rows are held from the first board on.
+    val known by remember(focus) { derivedStateOf { focus.board != null } }
+    val pills = remember(focus, known) { focus.pills }
     PhoneSheet(frosted, onClose) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = PhoneTheme.space4)
@@ -160,17 +177,21 @@ fun FilterSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boolean, fr
         ) {
             Text(PhoneMessages.`phoneFilterTitle`(), style = PhoneFonts.title, color = palette.text)
             Text(PhoneMessages.`phoneFilterProject`(), style = PhoneFonts.callout, color = palette.secondary)
-            val pills = focus.pills
-            FilterChoice(PhoneMessages.`shellProjectAll`(), counts(pills.waiting, pills.working, pills.idle), focus.focus == null, "filter-all", checked) {
-                focus.choose(null); onClose()
-            }
-            for (pill in pills.projects) {
-                FilterChoice(pill.name, counts(pill.waiting, pill.working, pill.idle), focus.focus == pill.id, "filter-${pill.id}", checked) {
-                    focus.choose(pill.id); onClose()
+            // Before the first board no row is offered: All projects would read zero and a press would clear the saved focus.
+            if (!known) {
+                CircularProgressIndicator(color = palette.accent, modifier = Modifier.size(24.dp).testTag("filter-reading"), strokeWidth = 2.dp)
+            } else {
+                FilterChoice(PhoneMessages.`shellProjectAll`(), counts(pills.waiting, pills.working, pills.idle), focus.focus == null, "filter-all", checked) {
+                    focus.choose(null); onClose()
+                }
+                for (pill in pills.projects) {
+                    FilterChoice(pill.name, counts(pill.waiting, pill.working, pill.idle), focus.focus == pill.id, "filter-${pill.id}", checked, enabled = focus.pills.offers(pill.id)) {
+                        if (focus.choose(pill.id)) onClose()
+                    }
                 }
             }
         }
-        if (fromKeys) LaunchedEffect(checked) { runCatching { checked.requestFocus() } }
+        if (fromKeys) LaunchedEffect(checked, known) { if (known) runCatching { checked.requestFocus() } }
     }
 }
 
@@ -179,17 +200,19 @@ private fun counts(waiting: Int, working: Int, idle: Int): String =
 
 /** One row of Filter; the chosen row carries `checked`, the requester the sheet opens on. */
 @Composable
-private fun FilterChoice(name: String, counts: String, chosen: Boolean, tag: String, checked: FocusRequester, pick: () -> Unit) {
+private fun FilterChoice(name: String, counts: String, chosen: Boolean, tag: String, checked: FocusRequester, enabled: Boolean = true, pick: () -> Unit) {
     val palette = LocalPalette.current
     val shape = RoundedCornerShape(PhoneTheme.controlRadius)
     Row(
-        Modifier.fillMaxWidth().clip(shape).background(if (chosen) palette.accentDim else palette.raised)
+        Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.4f).clip(shape).background(if (chosen) palette.accentDim else palette.raised)
             .border(1.dp, if (chosen) palette.accent else palette.line, shape)
             .then(if (chosen) Modifier.focusRequester(checked) else Modifier)
             // A row keeps focus under touch: a swipe on a sheet the keys opened would otherwise take it from the row and
             // leave nothing in the sheet focused, and Escape would reach no one.
             .focusProperties { canFocus = true }
-            .clickable(role = Role.RadioButton, onClick = pick).semantics { selected = chosen }
+            // A row that is off stays clickable for the same reason: a disabled one drops its focus.
+            .clickable(role = Role.RadioButton, onClick = pick)
+            .semantics { selected = chosen; if (!enabled) disabled() }
             .padding(PhoneTheme.space3).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {

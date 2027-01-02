@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "project-row-busy-first",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Projects that need you or are working come first",
+      "body": "When you open the project pills in the top bar, projects with a task waiting on you or working now come right after All projects, and the quiet ones follow in the order you added them. The Filter on the phones lists them the same way. The order never changes while the list is open, so nothing moves as you reach for it.",
+      "picture": {
+        "dark": "project-row-busy-first-dark.webp",
+        "light": "project-row-busy-first-light.webp",
+        "alt": "The open row of project pills: All projects, then signal-flags with one task waiting and website with one working, then the quiet projects"
+      },
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

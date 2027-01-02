@@ -14,6 +14,8 @@ public enum PhoneProjectFocus {
         public let waiting: Int
         public let working: Int
         public let idle: Int
+        /// The Mac's `isBusy`: idle work alone, such as a checks wait, leaves a project among the quiet ones.
+        var busy: Bool { waiting > 0 || working > 0 }
     }
 
     /// The projects offered, and the totals All projects shows.
@@ -24,6 +26,9 @@ public enum PhoneProjectFocus {
         public let idle: Int
         /// The Mac's `pillShown`: the Filter button shows only while there is a choice, two projects or more.
         public var shown: Bool { projects.count >= 2 }
+        /// The Mac's `offersProject`: whether the focus can be on a project, by the pills as they are now. The one rule for
+        /// what an open Filter lets be picked and what a saved focus holds.
+        public func offers(_ project: String) -> Bool { shown && projects.contains { $0.id == project } }
         /// Before the board is read: no project, and nothing waiting, working or idle.
         public static let none = Pills(projects: [], waiting: 0, working: 0, idle: 0)
     }
@@ -31,9 +36,10 @@ public enum PhoneProjectFocus {
     /// The Mac's `WorkingLight`: how a task that counts as working reads in the counts, by its row mark's color.
     public enum Light: Equatable, Sendable { case now, idle }
 
-    /// The Mac's `projectPillsOf`: every project that is not archived, in the board's order, except Scratch (no
-    /// repository) and the app's own workspace (a repository of kind `personal`), which get one only while each has a
-    /// task Tasks lists, counting the Done rows a board read without its closed rows left out. Each task counts once, by
+    /// The Mac's `projectPillsOf`: every project that is not archived, those with a task waiting or working now first and
+    /// each part in the board's order, except Scratch (no repository) and the app's own workspace (a repository of kind
+    /// `personal`), which get one only while each has a task Tasks lists, counting the Done rows a board read without its
+    /// closed rows left out. Each task counts once, by
     /// its own state (`PhoneTask.group`, the Mac's `nowGroupOf`), not the Working tree Tasks draws it in, a task
     /// resting at Working's end (`PhoneTaskList.rest`) counts in none, as the Mac's `countsAsWorking` reads it, and the
     /// rest of Working splits into working now and idle by its row's mark (`light`, the Mac's `workingLightOf`).
@@ -71,7 +77,8 @@ public enum PhoneProjectFocus {
                  waiting: counts[project.id]?.waiting ?? 0, working: counts[project.id]?.working ?? 0,
                  idle: counts[project.id]?.idle ?? 0)
         }
-        return Tally(pills: Pills(projects: projects, waiting: waiting, working: working, idle: idle), workingNow: workingNow)
+        let busy = projects.filter(\.busy), quiet = projects.filter { !$0.busy }
+        return Tally(pills: Pills(projects: busy + quiet, waiting: waiting, working: working, idle: idle), workingNow: workingNow)
     }
 
     /// The Mac's `countsAsWorking`: in the Working group and not resting at its end.
@@ -112,7 +119,7 @@ public enum PhoneProjectFocus {
     static func held(_ saved: String?, pills: Pills?) -> String? {
         guard let saved else { return nil }
         guard let pills else { return saved }
-        return pills.shown && pills.projects.contains { $0.id == saved } ? saved : nil
+        return pills.offers(saved) ? saved : nil
     }
 
     /// The Mac's `waitingElsewhere`: tasks waiting on the captain in projects other than the focused one.

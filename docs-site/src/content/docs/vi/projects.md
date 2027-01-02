@@ -217,6 +217,8 @@ Các mô hình Antigravity không thể làm việc ở đó, và từ máy tín
 Khi có từ hai dự án trở lên, thanh trên cùng hiển thị một nút dự án.
 Nhấn vào nút đó, hoặc nhấn ⇧⌘P (Ctrl+Shift+P trên Linux và Windows), để mở một hàng gồm các dự án của bạn.
 Mỗi nút đếm số tác vụ đang chờ bạn, số thủy thủ đang làm việc và số tác vụ đang nghỉ dưới Đang làm, chẳng hạn một tác vụ đang chờ các kiểm tra của nó.
+Các dự án có tác vụ đang chờ bạn hoặc có thủy thủ đang làm việc đứng trước, rồi đến các dự án còn lại theo thứ tự bạn đã thêm.
+Thứ tự chỉ thay đổi khi bạn mở lại hàng, nên không nút nào di chuyển khi bạn sắp nhấn.
 Chọn một dự án để tập trung cửa sổ vào dự án đó.
 
 Trong khi một dự án đang được tập trung:

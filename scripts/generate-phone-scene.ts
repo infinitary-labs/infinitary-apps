@@ -759,13 +759,16 @@ try {
    * (`heldFocus`), the tail (`waitingElsewhere`) and the Activity lines a focus keeps (`linesInFocus`). Scratch and the
    * app's own workspace get a pill only while each lists a task, an archived project none.
    * INF-2820 piece 3: which cards each focus holds off Home (`holdsBack`), the board read and before it is.
+   * Harbour guide's one task only waits for its checks, so it stays among the quiet projects, after Website, which was
+   * added later (issue #889).
    * INF-9261: how each task that counts as working reads, working now or idle by its row's mark (`workingLightOf`).
    */
   function projectFocusReadings() {
     const { now, min, project, row, started, idle, running, done } = boardRows();
     const keyed = (n: number, key: string, projectId: string, title: string, patch: Record<string, unknown> = {}) =>
       row(n, title, { key: `${key}-${n}`, projectId, ...patch });
-    const projects = [project("p-inf", "INF", "Infinitary", "infinitary"), project("p-har", "HAR", "Harbour", "harbour"),
+    const projects = [project("p-inf", "INF", "Infinitary", "infinitary"),
+      project("p-gui", "GUI", "Harbour guide", "harbour-guide"), project("p-har", "HAR", "Harbour", "harbour"),
       project("p-web", "WEB", "Website", "website"), { ...project("p-old", "OLD", "Old site", "old-site"), archived: true },
       project("p-scr", "SCR", "Scratch", null), project("p-ws", "WS", "Workspace", "workspace", "personal"),
       project("p-own", "OWN", "Your notes", "notes", "personal")];
@@ -801,6 +804,8 @@ try {
       keyed(18, "HAR", "p-har", "Answer the guidance", { ...started(6), activity: "idle",
         workPosture: { state: "active", reason: "guidance" } }),
       keyed(19, "INF", "p-inf", "Plan the next pier", { status: "open", firstmate: "handed" }),
+      keyed(20, "GUI", "p-gui", "Wait for the guide's checks", { ...started(5), activity: "idle",
+        workPosture: { state: "active", reason: "checks" } }),
     ];
     const board = { seq: 1, tasks, projects, closedLeftOut: { done: { "p-scr": ["t-99"] } } };
     const pills = projectPillsOf(board);

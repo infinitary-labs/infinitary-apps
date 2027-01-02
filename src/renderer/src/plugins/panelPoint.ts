@@ -241,8 +241,7 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       if (id !== null && !boardOnScreen()?.projects.some((project) => project.id === id))
         return false;
       if (!(await page.gate())) return false;
-      projectFocus.pick(id);
-      return true;
+      return projectFocus.pick(id);
     },
     openSettings: async (section, item) => {
       const parsed = settingsShowSchema.safeParse({

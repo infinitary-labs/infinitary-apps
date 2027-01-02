@@ -217,6 +217,8 @@ Antigravity models cannot work there, and from a Windows computer Claude models 
 With two projects or more, the top bar shows a project pill.
 Press it, or press ⇧⌘P (Ctrl+Shift+P on Linux and Windows), to open a row of your projects.
 Each pill counts the tasks that wait on you, the crew working now and the tasks that sit idle under Working, such as one waiting for its checks.
+Projects with tasks that wait on you or crew working now come first, then the rest in the order you added them.
+The order changes only when you open the row again, so a pill never moves while you reach for it.
 Pick a project to focus the window on it.
 
 While a project is in focus:

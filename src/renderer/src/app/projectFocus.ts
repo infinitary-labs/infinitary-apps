@@ -1,13 +1,14 @@
 import {
   heldFocus,
   holdsBack,
+  offersProject,
   type ProjectPills,
   pillShown,
   projectPillsOf,
   waitingElsewhere,
 } from "@shared/projectFocus";
 import type { TaskBoard } from "@shared/tasks";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { railStore } from "../plugins/railStore";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { namesOf } from "../settings/projectGroups";
@@ -116,21 +117,29 @@ export const projectFocus = {
   state(): ProjectFocusState {
     return snapshot;
   },
-  /** Focus on one project, or on All projects with null; closes the row. */
-  pick(projectId: string | null): void {
+  /**
+   * Focus on one project, or on All projects with null; closes the row. False,
+   * with nothing saved or closed, when the board as last read does not offer the
+   * project: it can change after a list drew the choice and before it is
+   * pressed, and a panel can draw its board before this one is read.
+   */
+  pick(projectId: string | null): boolean {
+    if (projectId !== null && !offersProject(pills, projectId)) return false;
     open = false;
     rest = null;
     railStore.focusProject(projectId);
     notify();
+    return true;
   },
   setOpen(next: boolean): void {
-    if (open === next) return;
+    if (open === next || (next && !snapshot.shown)) return;
     open = next;
     if (!next) rest = null;
     notify();
   },
   /** Focus on a project (the command): open the row with focus on its pills. */
   askOpen(): void {
+    if (!snapshot.shown) return;
     open = true;
     openAsk += 1;
     notify();
@@ -144,6 +153,26 @@ export const projectFocus = {
 
 export function useProjectFocus(): ProjectFocusState {
   return useSyncExternalStore(projectFocus.subscribe, projectFocus.state, projectFocus.state);
+}
+
+/**
+ * The pills an open list draws: the ones it opened with until it has closed, so
+ * no pill moves or resizes under a pointer about to press it (issue #889). The
+ * counts are held with the order: a count that comes or goes changes a pill's
+ * width and shifts every pill after it. `closing` keeps them while the list
+ * plays its way shut; opening it again then takes the pills as they are now.
+ */
+export function usePillsWhileOpen(
+  live: ProjectPills | null,
+  open: boolean,
+  closing = false,
+): ProjectPills | null {
+  const [held, setHeld] = useState<ProjectPills | null>(null);
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open !== wasOpen) setWasOpen(open);
+  if (open && (!wasOpen || held === null) && held !== live) setHeld(live);
+  if (!open && !closing && held !== null) setHeld(null);
+  return held ?? live;
 }
 
 /** The focus that holds now, read as it changes; null is All projects. */

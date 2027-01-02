@@ -31,10 +31,13 @@ struct PhoneFilterButton: View {
 /// the sheet. It opens just tall enough for its rows, never past half height, as the computer sheet did (INF-6131).
 /// Sections stack in one scroller, so a Tags section can join under Project.
 /// On a keyboard it opens with focus on the checked row: the arrows move, Return or Space picks and Escape closes.
+/// The rows stay as they were when the sheet opened: tasks start and stop at any moment, and a project that moved forward
+/// then would slide another row under the finger. A project archived or removed meanwhile keeps its row, off.
 struct PhoneFilterSheet: View {
     let session: ReadOnlySession
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focusedRow: String?
+    @State private var opened: PhoneProjectFocus.Pills?
     /// The rows' own height, the height the scroll view shows them in, and the whole sheet's height: the sheet less the
     /// scroll view is its bar and edges, so the fitted sheet is the rows plus those.
     @State private var rows: CGFloat = 0
@@ -49,12 +52,20 @@ struct PhoneFilterSheet: View {
                 VStack(alignment: .leading, spacing: PhoneTheme.space5) {
                     projects
                 }.padding(PhoneTheme.space5).frame(maxWidth: .infinity, alignment: .leading)
+                    .onAppear(perform: hold)
+                    .onChange(of: session.boardRead) {
+                        hold()
+                        // The rows arrive after the sheet took focus, which found none to give.
+                        if focusedRow == nil { focusedRow = session.projectFocus ?? Self.allRow }
+                    }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rows = $0 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shown = $0 }
             .phoneTitle(PhoneMessages.phoneFilterTitle())
             .toolbar { ToolbarItem(placement: .confirmationAction) {
-                Button(PhoneMessages.phoneCommonDone()) { dismiss() }.accessibilityIdentifier("close-project-filter")
+                // Escape also reaches Done while the sheet waits for the board and has no row to hold focus.
+                Button(PhoneMessages.phoneCommonDone()) { dismiss() }.keyboardShortcut(.cancelAction)
+                    .accessibilityIdentifier("close-project-filter")
             } }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { sheet = $0 }
@@ -70,15 +81,20 @@ struct PhoneFilterSheet: View {
     }
 
     private var projects: some View {
-        let pills = session.projectPills
+        let pills = opened ?? session.projectPills
         let order = [Self.allRow] + pills.projects.map(\.id)
         return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             PhoneSectionLabel(PhoneMessages.phoneFilterProject())
-            PhoneList {
-                row(Self.allRow, title: PhoneMessages.shellProjectAll(), waiting: pills.waiting, working: pills.working,
-                    idle: pills.idle, order: order)
-                ForEach(pills.projects) { pill in
-                    row(pill.id, title: pill.name, waiting: pill.waiting, working: pill.working, idle: pill.idle, order: order)
+            // Before the first board no row is offered: All projects would read zero and a tap would clear the saved focus.
+            if opened == nil && !session.boardRead {
+                ProgressView().tint(PhoneTheme.secondary).frame(maxWidth: .infinity).accessibilityIdentifier("project-filter-reading")
+            } else {
+                PhoneList {
+                    row(Self.allRow, title: PhoneMessages.shellProjectAll(), waiting: pills.waiting, working: pills.working,
+                        idle: pills.idle, order: order)
+                    ForEach(pills.projects) { pill in
+                        row(pill.id, title: pill.name, waiting: pill.waiting, working: pill.working, idle: pill.idle, order: order)
+                    }
                 }
             }
         }
@@ -98,6 +114,8 @@ struct PhoneFilterSheet: View {
             }
         }
         .buttonStyle(PhoneRowStyle())
+        // Inside focusable, so a row that turns off keeps its focus: without it the arrows and Escape would reach nothing.
+        .disabled(!offered(id))
         .accessibilityLabel(title).accessibilityValue(line)
         .accessibilityAddTraits(checked ? .isSelected : [])
         .accessibilityIdentifier("project-filter-\(id)")
@@ -108,7 +126,14 @@ struct PhoneFilterSheet: View {
         .onPlainKey(.upArrow) { focusedRow = step(order, from: id, by: -1) }
     }
 
+    /// A sheet started again for another computer can open before that computer's board arrives, so the rows are held
+    /// from the first board on, as on Android.
+    private func hold() { if opened == nil, session.boardRead { opened = session.projectPills } }
+
+    private func offered(_ id: String) -> Bool { id == Self.allRow || session.projectPills.offers(id) }
+
     private func pick(_ id: String) {
+        guard offered(id) else { return }
         session.savedProjectFocus = id == Self.allRow ? nil : id
         dismiss()
     }

@@ -12,6 +12,8 @@ import Observation
     private(set) var projectFocus: String?
     /// The projects the Filter sheet offers; none before the board is read.
     private(set) var projectPills = PhoneProjectFocus.Pills.none
+    /// Whether the board has been read: the Filter sheet holds its rows from the first board on.
+    private(set) var boardRead = false
     /// Whether the bar offers Filter (`PhoneProjectFocus.Pills.shown`), apart from the counts, which change far more often.
     private(set) var projectFilterShown = false
     /// The open cards the project focus holds off Home now, by id.
@@ -29,6 +31,7 @@ import Observation
         let tally = board.map(PhoneProjectFocus.tally)
         let pills = tally?.pills ?? .none
         projectPills = pills
+        boardRead = board != nil
         projectFilterShown = pills.shown
         let focus = PhoneProjectFocus.held(saved, pills: board == nil ? nil : pills)
         projectFocus = focus

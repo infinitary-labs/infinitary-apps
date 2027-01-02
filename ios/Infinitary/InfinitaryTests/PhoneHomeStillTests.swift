@@ -53,6 +53,7 @@ import XCTest
             _ = session.projectFocus
             _ = session.projectFilterShown
             _ = session.projectPills
+            _ = session.boardRead
             _ = session.cardTask(task)
         } onChange: { changed() }
     }
@@ -560,6 +561,7 @@ import XCTest
         let board = try XCTUnwrap(session.board)
         XCTAssertEqual(session.cardTask(task), board.tasks.first { $0.id == task }.map(PhoneCardTask.init))
         XCTAssertEqual(session.projectPills, PhoneProjectFocus.pills(board))
+        XCTAssertTrue(session.boardRead)
         XCTAssertEqual(session.projectFocus, PhoneProjectFocus.held(session.savedProjectFocus, board: board))
         XCTAssertEqual(PhoneGlanceWatch.facts(session, colors: nil),
                        PhoneGlance.of(computer: .init(pin: session.mac.pin, name: session.mac.name), board: board,

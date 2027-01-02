@@ -9,12 +9,21 @@ package com.getinfinitary.kit
  */
 object PhoneProjectFocus {
     /** One project the Filter sheet offers, and how many of its tasks wait on the captain, work now and stand idle. */
-    data class Pill(val id: String, val key: String, val name: String, val waiting: Int, val working: Int, val idle: Int)
+    data class Pill(val id: String, val key: String, val name: String, val waiting: Int, val working: Int, val idle: Int) {
+        /** The Mac's `isBusy`: idle work alone, such as a checks wait, leaves a project among the quiet ones. */
+        internal val busy: Boolean get() = waiting > 0 || working > 0
+    }
 
     /** The projects offered, and the totals All projects shows. */
     data class Pills(val projects: List<Pill>, val waiting: Int, val working: Int, val idle: Int) {
         /** The Mac's `pillShown`: the Filter button shows only while there is a choice, two projects or more. */
         val shown: Boolean get() = projects.size >= 2
+
+        /**
+         * The Mac's `offersProject`: whether the focus can be on a project, by the pills as they are now. The one rule for
+         * what an open Filter lets be picked and what a saved focus holds.
+         */
+        fun offers(project: String): Boolean = shown && projects.any { it.id == project }
 
         companion object {
             /** Before the board is read: no project, and nothing waiting, working or idle. */
@@ -28,9 +37,10 @@ object PhoneProjectFocus {
     private class Count { var waiting = 0; var working = 0; var idle = 0; var listed = 0 }
 
     /**
-     * The Mac's `projectPillsOf`: every project that is not archived, in the board's order, except Scratch (no
-     * repository) and the app's own workspace (a repository of kind `personal`), which get one only while each has a
-     * task Tasks lists, counting the Done rows a board read without its closed rows left out. Each task counts once, by
+     * The Mac's `projectPillsOf`: every project that is not archived, those with a task waiting or working now first and
+     * each part in the board's order, except Scratch (no repository) and the app's own workspace (a repository of kind
+     * `personal`), which get one only while each has a task Tasks lists, counting the Done rows a board read without its
+     * closed rows left out. Each task counts once, by
      * its own state (`PhoneTask.group`, the Mac's `nowGroupOf`), not the Working tree Tasks draws it in, a task resting
      * at Working's end (`PhoneTaskList.rest`) counts in none, as the Mac's `countsAsWorking` reads it, and the rest of
      * Working splits into working now and idle by its row's mark (`light`, the Mac's `workingLightOf`).
@@ -55,7 +65,8 @@ object PhoneProjectFocus {
             val count = counts[project.id]
             Pill(project.id, project.key ?: "", project.name, count?.waiting ?: 0, count?.working ?: 0, count?.idle ?: 0)
         }
-        return Pills(projects, waiting, working, idle)
+        val (busy, quiet) = projects.partition { it.busy }
+        return Pills(busy + quiet, waiting, working, idle)
     }
 
     /** The Mac's `countsAsWorking`: in the Working group and not resting at its end. */
@@ -89,7 +100,7 @@ object PhoneProjectFocus {
     fun held(saved: String?, pills: Pills?): String? {
         if (saved == null) return null
         if (pills == null) return saved
-        return if (pills.shown && pills.projects.any { it.id == saved }) saved else null
+        return if (pills.offers(saved)) saved else null
     }
 
     /** The Mac's `waitingElsewhere`: tasks waiting on the captain in projects other than the focused one. */

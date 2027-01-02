@@ -67,6 +67,12 @@
       "launches": 1
     }
   },
+  "dictation": {
+    "iphone": {
+      "reads": 603,
+      "launches": 1
+    }
+  },
   "cards-form": {
     "iphone": {
       "reads": 614,

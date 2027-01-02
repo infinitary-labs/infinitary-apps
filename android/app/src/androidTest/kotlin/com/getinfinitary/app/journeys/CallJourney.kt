@@ -457,27 +457,6 @@ class CallJourney : TalkJourney() {
         requireThat(holds(state), "$what: $state")
     }
 
-    /** The captain's speech as one steady tone, and a loudspeaker that plays to nobody; the microphone's question is Android's own. */
-    private class Tone(private val ask: suspend () -> Boolean) : PhoneCallAudio {
-        private val main = Handler(Looper.getMainLooper())
-        private val playback = PhoneCallPlayback()
-
-        override suspend fun allowed() = ask()
-        override suspend fun start(hear: (FloatArray) -> Unit, lost: () -> Unit, played: (PhoneCallOutput) -> Unit) {
-            val rate = PhoneContract.callAudioInRate
-            val piece = FloatArray(rate / 10) { (0.2 * sin(it * 2 * PI * 220 / rate)).toFloat() }
-            main.post(object : Runnable {
-                override fun run() { main.postDelayed(this, 100); hear(piece) }
-            })
-        }
-        override fun play(pcm: ByteArray, reply: String?) = playback.play(pcm, reply, SystemClock.elapsedRealtime())
-        override fun played(reply: String) = playback.played(reply, SystemClock.elapsedRealtime())
-        override fun cut() = playback.cut(SystemClock.elapsedRealtime())
-        override fun stop() { main.removeCallbacksAndMessages(null); playback.clear() }
-        override val speaking get() = playback.speaking(SystemClock.elapsedRealtime())
-        override val level get() = if (speaking) 0.5 else 0.0
-    }
-
     private companion object {
         const val CTRL_ALT = KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON or KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON
         const val ALLOW = "com.android.permissioncontroller:id/permission_allow_foreground_only_button"
@@ -499,3 +478,24 @@ class CallJourney : TalkJourney() {
  * list, which names every open card, so a title alone in the instructions no longer says which card is in front.
  */
 private fun cardInFront(title: String) = "Title: \"$title\""
+
+/** The captain's speech as one steady tone, and a loudspeaker that plays to nobody; the microphone's question is Android's own. */
+internal class Tone(private val ask: suspend () -> Boolean) : PhoneCallAudio {
+    private val main = Handler(Looper.getMainLooper())
+    private val playback = PhoneCallPlayback()
+
+    override suspend fun allowed() = ask()
+    override suspend fun start(hear: (FloatArray) -> Unit, lost: () -> Unit, played: (PhoneCallOutput) -> Unit) {
+        val rate = PhoneContract.callAudioInRate
+        val piece = FloatArray(rate / 10) { (0.2 * sin(it * 2 * PI * 220 / rate)).toFloat() }
+        main.post(object : Runnable {
+            override fun run() { main.postDelayed(this, 100); hear(piece) }
+        })
+    }
+    override fun play(pcm: ByteArray, reply: String?) = playback.play(pcm, reply, SystemClock.elapsedRealtime())
+    override fun played(reply: String) = playback.played(reply, SystemClock.elapsedRealtime())
+    override fun cut() = playback.cut(SystemClock.elapsedRealtime())
+    override fun stop() { main.removeCallbacksAndMessages(null); playback.clear() }
+    override val speaking get() = playback.speaking(SystemClock.elapsedRealtime())
+    override val level get() = if (speaking) 0.5 else 0.0
+}

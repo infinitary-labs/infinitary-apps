@@ -74,6 +74,7 @@ import {
   controlListener,
 } from "./phoneControlBody";
 import { clearPhoneCards, phoneCrewCardCommand, raiseGoogleQuestionCard } from "./phoneCrewCards";
+import { phoneDictationStandIn } from "./phoneDictation";
 import {
   draftCardPlace,
   draftCardReplies,
@@ -185,6 +186,7 @@ export async function startPhoneHome(
   );
   const settingsSeed = options.settings ? await seedPhoneSettings(root, userData) : undefined;
   const call = options.call ? await startPhoneCall(userData, provider) : undefined;
+  const dictation = options.call ? phoneDictationStandIn() : undefined;
   let secretConfirms = 0;
   /** INF-5265: the cards `homes-card` made on this home. */
   let homesCards = 0;
@@ -222,6 +224,7 @@ export async function startPhoneHome(
       resourcesDir: join(root, "resources"),
     },
     ...phoneHomeStandIns,
+    ...(dictation && { voice: dictation.voice }),
     // INF-1109's phone approvals: real Secrets over disposable custody; this computer's confirmation counts each ask.
     secrets: {
       ...(keyring?.secrets ?? { custody: disposableCustody() }),
@@ -3054,6 +3057,9 @@ export async function startPhoneHome(
           );
           result ??= await sentRows.command(request, command, controlBody);
           result ??= await call?.command(core, `${request.method} ${command}`, () =>
+            controlBody(request),
+          );
+          result ??= await dictation?.command(core, `${request.method} ${command}`, () =>
             controlBody(request),
           );
           result ??= await signIns?.command(core, `${request.method} ${command}`);

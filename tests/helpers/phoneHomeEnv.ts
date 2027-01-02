@@ -9,7 +9,7 @@ export type PhoneHomeStarts = {
   /** INF-5265: the name a second computer beside it gives itself (tests/helpers/phoneSecondHome.ts). */
   name?: string;
   launch?: boolean;
-  /** A live voice model picked (tests/helpers/phoneCall.ts). */
+  /** A live voice model picked (tests/helpers/phoneCall.ts), and a speech helper the dictation part brings in (tests/helpers/phoneDictation.ts). */
   call?: boolean;
   /** The real command process, without which no crewmate is given a browser (tests/helpers/phoneBrowser.ts). */
   browser?: boolean;

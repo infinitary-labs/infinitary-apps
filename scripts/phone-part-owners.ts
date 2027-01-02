@@ -587,9 +587,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   // A call with the first mate: its sound, its controls, the stand-in voice the test home opens for it, and the
   // voice's moves through Home's cards and the record's tabs (PhoneCards.swift), which run only in a call.
+  { parts: ["call", "dictation"], files: ["ios/Infinitary/InfinitaryApp/PhoneCallSound.swift"] },
   { parts: ["call"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneVoiceMoves.swift",
-    "ios/Infinitary/InfinitaryApp/PhoneCallSound.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCallViews.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCall.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+Call.swift",
@@ -599,6 +599,14 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "tests/helpers/liveVoiceHome.ts",
     "src/core/call/voiceStandIn.ts",
     "tests/e2e/scenarios/callFinished.ts",
+  ] },
+  // The microphone in a field: its button, listening row and lines, the recording's pieces and the stand-in that writes them.
+  { parts: ["dictation"], files: [
+    "ios/Infinitary/InfinitaryApp/PhoneDictationViews.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneDictation.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneRecordingPieces.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+Dictation.swift",
+    "tests/helpers/phoneDictation.ts",
   ] },
   { parts: family("settings"), files: ["scripts/generate-phone-settings.ts"] },
   // The test home's appearance commands sit with its settings seeds: the panels part turns the music on, and the
@@ -616,8 +624,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // call's voice moves the card under it.
   { parts: ["task-files", "talk-compose"], files: ["ios/Infinitary/InfinitaryApp/CardMediaView.swift"] },
   { parts: ["move-reach"], files: ["ios/Infinitary/InfinitaryApp/PhoneAddressSheet.swift"] },
-  { parts: ["join-read", "talk-drafts", "cards-media", "cards-capture", "talk-compose"], files: ["ios/Infinitary/InfinitaryApp/PhoneCallViews.swift"] },
-  { parts: ["keyboard-pinned", "keyboard-scrolling"], files: ["ios/Infinitary/InfinitaryApp/PhoneCardNotes.swift"] },
+  { parts: ["join-read", "talk-drafts", "cards-media", "cards-capture", "talk-compose", "dictation"], files: ["ios/Infinitary/InfinitaryApp/PhoneCallViews.swift"] },
+  { parts: ["keyboard-pinned", "keyboard-scrolling", "dictation"], files: ["ios/Infinitary/InfinitaryApp/PhoneCardNotes.swift"] },
   { parts: ["join-activity", "cards-stack", "scene-drift", "call", "talk-compose"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneCharacter.swift",
     "ios/Infinitary/InfinitaryApp/PhoneCrewScene.swift",
@@ -626,7 +634,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["join-read"], files: ["ios/Infinitary/InfinitaryApp/PhoneGoogleSection.swift"] },
   { parts: ["homes"], files: ["ios/Infinitary/InfinitaryApp/PhonePushSection.swift"] },
   { parts: ["join-read", "sample"], files: ["ios/Infinitary/InfinitaryApp/PhoneTailscaleSection.swift"] },
-  { parts: ["join-activity", "cards-merge", "panels", "rest", "big-home", "settings-community"], files: ["ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift"] },
+  { parts: ["join-activity", "cards-merge", "panels", "rest", "big-home", "settings-community", "dictation"], files: ["ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift"] },
   { parts: ["join-read", "join-activity", "cards-merge", "cards-media", "project-filter", "sample", "panels", "fold", "sent-rows", "rest",
     "big-home", "call"], files: ["ios/Infinitary/InfinitaryApp/PhoneTasks.swift"] },
   // The rest part's crew summary checks each fact row against the desktop's words: PhoneTaskFacts words the rows, and

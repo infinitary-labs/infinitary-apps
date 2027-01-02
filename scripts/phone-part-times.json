@@ -124,6 +124,9 @@
   "cards-capture": {
     "iphone": 180000
   },
+  "dictation": {
+    "iphone": 174000
+  },
   "sent-rows": {
     "iphone": 240000
   },

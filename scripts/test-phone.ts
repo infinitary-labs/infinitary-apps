@@ -826,7 +826,7 @@ const onePart = async () => {
   // INF-3563: only the parts that read the phone's Settings pages, and the one whose card offers a new version of a
   // shared runbook, start their computer with accounts, projects, recorded usage, automations and Community's list;
   // every other part's computer stays as it was.
-  fixture = await startPhoneHome(root, recording, { settings: values.part![0]!.startsWith("settings-") || values.part![0] === "cards-new-version", call: ["call", "cards-capture"].includes(values.part![0]!),
+  fixture = await startPhoneHome(root, recording, { settings: values.part![0]!.startsWith("settings-") || values.part![0] === "cards-new-version", call: ["call", "cards-capture", "dictation"].includes(values.part![0]!),
     browser: values.part![0] === "browser", keyring: values.part![0] === "cards-keyring",
     subscriptions: values.part![0]!.startsWith("subscriptions"),
     launch: values.test?.includes(PHONE_STORE_TEST) });

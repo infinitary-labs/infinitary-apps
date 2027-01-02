@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "claude-sign-in-link-whole",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Claude sign-in links open whole",
+      "body": "When Infinitary was started from a terminal that turns on hyperlink codes, the Claude sign-in link could reach claude.ai doubled and the page said the link was not valid (missing client_id). The link now arrives whole.",
+      "noPicture": "This repairs the address the existing sign-in opens, not a view.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

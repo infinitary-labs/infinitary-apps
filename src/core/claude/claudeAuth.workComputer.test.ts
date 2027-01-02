@@ -35,12 +35,15 @@ describe("ClaudeAuthBackend on a computer that runs work: a code pasted back", (
   function pasteClient(
     status: { elsewhere?: boolean; silent?: boolean; unreachable?: boolean } = {},
   ) {
-    const seen: { browser?: string; pasted?: string; logins: number } = { logins: 0 };
+    const seen: { browser?: string; hyperlinks?: string; pasted?: string; logins: number } = {
+      logins: 0,
+    };
     const run: RunClaude = async (args, configDir, options) => {
       const marker = join(configDir, "credential");
       if (args[0] === "auth" && args[1] === "login") {
         seen.logins += 1;
         seen.browser = options?.env?.BROWSER;
+        seen.hyperlinks = options?.env?.FORCE_HYPERLINK;
         options?.onStdout?.("Opening browser to sign in…\nIf the browser didn't open, visit: ");
         options?.onStdout?.(`${CODE_PAGE}\nPaste code here if prompted > `);
         if (!options?.paste) return { code: 1, stdout: "", stderr: "stdin closed" };
@@ -164,6 +167,8 @@ describe("ClaudeAuthBackend on a computer that runs work: a code pasted back", (
     await login(computer(store, client.run), relay);
 
     expect(client.seen.browser).toBe(NO_BROWSER);
+    // Plain links: a wrapped print holds the address twice.
+    expect(client.seen.hyperlinks).toBe("0");
     expect(notices).toContainEqual(
       expect.objectContaining({ kind: "auth_url", url: CODE_PAGE, accountId: "acct_p" }),
     );
@@ -200,6 +205,7 @@ describe("ClaudeAuthBackend on a computer that runs work: a code pasted back", (
     };
     await login(computer(accountDir("window"), client.run, false), relay);
     expect(client.seen.browser).toBeUndefined();
+    expect(client.seen.hyperlinks).toBe("0");
     expect(opened).toEqual([]);
   });
 

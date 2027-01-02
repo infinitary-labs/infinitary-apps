@@ -1039,8 +1039,10 @@ test("two tall header stacks leave the right rail's headers on the rail", async 
 test("a rail with no room for headers above the main message keeps them, without a loop", async () => {
   // The header-only fallback (docs/renderer.md): a rail with no room above the
   // message keeps its full height, shows every panel's header and settles there.
+  // The left rail's stack, Activity's header with it, fits its rail: one taller
+  // scrolls above the message instead of raising it (outside request #2822).
   const userDataDir = scratchDir("infinitary-headers-only-");
-  seedHeaderStack(userDataDir, "left", 8);
+  seedHeaderStack(userDataDir, "left", 7);
   seedHeaderStack(userDataDir, "right", 4);
   const db = openDatabase(userDataDir);
   const tasks = new TaskService({ db, strict: true });
@@ -1061,7 +1063,7 @@ test("a rail with no room for headers above the main message keeps them, without
     await resizeWindow(app, page, { width: 1350, height: 750 });
     await page.evaluate(() => {
       const collapsed: Record<string, boolean> = { now: false, activity: true };
-      for (let i = 1; i <= 8; i += 1) collapsed[`left${i}`] = true;
+      for (let i = 1; i <= 7; i += 1) collapsed[`left${i}`] = true;
       for (let i = 1; i <= 4; i += 1) collapsed[`right${i}`] = true;
       return window.infinitary.settings.setLayout({
         collapsedPanels: collapsed,
@@ -1093,9 +1095,9 @@ test("a rail with no room for headers above the main message keeps them, without
     await promptInput(page).fill("line\n".repeat(6));
     await expectEveryHeader();
     await promptInput(page).fill("");
-    for (const height of [1380, 1440, 1380, 750]) {
+    for (const height of [1340, 1400, 1340, 750]) {
       await resizeWindow(app, page, { width: 1350, height });
-      if (height === 1440) await expect(rail).toHaveAttribute("data-rail-lifted", "");
+      if (height === 1400) await expect(rail).toHaveAttribute("data-rail-lifted", "");
       else await expect(rail).toHaveAttribute("data-rail-headers-only", "");
       await expectEveryHeader();
     }
@@ -1106,35 +1108,38 @@ test("a rail with no room for headers above the main message keeps them, without
 
 test("a header-only rail stacks its top headers clear of the main message", async () => {
   // The header-only fallback (docs/renderer.md) stacks a rail's top group at
-  // its foot with the rest, so no header sits under the main message.
+  // its foot with the rest, so no header sits under the main message. The
+  // right rail keeps the fallback; the left one scrolls (outside request #2822).
   const userDataDir = scratchDir("infinitary-mixed-placements-");
-  seedHeaderStack(userDataDir, "left", 5, "top");
-  seedHeaderStack(userDataDir, "right", 7);
+  seedHeaderStack(userDataDir, "right", 5, "top");
+  seedHeaderStack(userDataDir, "left", 7);
   const launched = await launchApp({ userDataDir, withMockProvider: true });
   try {
     const { page, app } = launched;
-    await expect(page.locator('[data-side-panel="right7"]')).toBeAttached({ timeout: 30_000 });
+    await expect(page.locator('[data-side-panel="left7"]')).toBeAttached({ timeout: 30_000 });
     await chooseSize(page, 150);
     await resizeWindow(app, page, { width: 1350, height: 750 });
     await page.evaluate(() => {
-      const collapsed: Record<string, boolean> = { activity: true, lefttop1: false };
-      for (let i = 2; i <= 5; i += 1) collapsed[`lefttop${i}`] = true;
-      for (let i = 1; i <= 7; i += 1) collapsed[`right${i}`] = true;
+      const collapsed: Record<string, boolean> = { activity: true, righttop1: false };
+      for (let i = 2; i <= 5; i += 1) collapsed[`righttop${i}`] = true;
+      for (let i = 1; i <= 7; i += 1) collapsed[`left${i}`] = true;
       return window.infinitary.settings.setLayout({
         collapsedPanels: collapsed,
         hiddenPanels: { activity: true },
         placements: {},
       });
     });
-    const rail = page.locator('[data-rail="left"]');
+    const rail = page.locator('[data-rail="right"]');
     await expect(rail).toHaveAttribute("data-rail-headers-only", "");
     await expect.poll(() => layoutChanges(page)).toBe(0);
     const dock = await page.locator("[data-prompt-dock]").boundingBox();
     if (!dock) throw new Error("no main message");
     for (let i = 1; i <= 5; i += 1) {
-      const header = page.locator(`[data-side-panel="lefttop${i}"] > header`);
+      const header = page.locator(`[data-side-panel="righttop${i}"] > header`);
       const box = await header.boundingBox();
-      expect(box && !intersects(box, dock), `lefttop${i}'s header clear of the message`).toBe(true);
+      expect(box && !intersects(box, dock), `righttop${i}'s header clear of the message`).toBe(
+        true,
+      );
     }
     await capture(launched, "headers-only-top.png");
   } finally {
@@ -1144,46 +1149,49 @@ test("a header-only rail stacks its top headers clear of the main message", asyn
 
 test("a rail keeps its body open when the other rail's headers partly gather into More", async () => {
   // Stopping the side panels' fold-and-reopen loop must not take away a body
-  // that still fits above the main message.
+  // that still fits above the main message. Only the right rail gathers into
+  // More; the left one scrolls (outside request #2822).
   const userDataDir = scratchDir("infinitary-gathered-foot-");
   // These seeds stay well under the window's panel mount limit, so the
   // panel reopening here shows its body instead of a mount refusal.
-  seedHeaderStack(userDataDir, "left", 5, "top");
-  seedHeaderStack(userDataDir, "left", 7);
-  seedHeaderStack(userDataDir, "right", 1);
+  seedHeaderStack(userDataDir, "right", 5, "top");
+  seedHeaderStack(userDataDir, "right", 7);
+  seedHeaderStack(userDataDir, "left", 1);
   const launched = await launchApp({ userDataDir, withMockProvider: true });
   try {
     const { page, app } = launched;
-    await expect(page.locator('[data-side-panel="right1"]')).toBeAttached({ timeout: 30_000 });
+    await expect(page.locator('[data-side-panel="left1"]')).toBeAttached({ timeout: 30_000 });
     await chooseSize(page, 150);
     await resizeWindow(app, page, { width: 1350, height: 1035 });
     await page.evaluate(() => {
-      const collapsed: Record<string, boolean> = { activity: true, right1: false };
-      for (let i = 1; i <= 7; i += 1) collapsed[`left${i}`] = true;
-      for (let i = 1; i <= 5; i += 1) collapsed[`lefttop${i}`] = true;
+      const collapsed: Record<string, boolean> = { left1: false };
+      for (let i = 1; i <= 7; i += 1) collapsed[`right${i}`] = true;
+      for (let i = 1; i <= 5; i += 1) collapsed[`righttop${i}`] = true;
       return window.infinitary.settings.setLayout({
         collapsedPanels: collapsed,
-        hiddenPanels: {},
+        hiddenPanels: { activity: true },
         placements: {},
       });
     });
-    await expect(page.locator('[data-rail="left"] [data-rail-more]')).toBeVisible();
-    await expect(page.locator('[data-rail="right"]')).toHaveAttribute("data-rail-lifted", "");
+    await expect(page.locator('[data-rail="right"] [data-rail-more]')).toBeVisible();
+    await expect(page.locator('[data-rail="left"]')).toHaveAttribute("data-rail-lifted", "");
     await expect.poll(() => layoutChanges(page)).toBe(0);
     // The panel's own words, in its frame: the body also holds a frame's refusal.
-    const frame = panelBody(page, "right1");
-    await expect(frame.getByText("right1")).toBeVisible();
+    const frame = panelBody(page, "left1");
+    await expect(frame.getByText("left1")).toBeVisible();
     await capture(launched, "gathered-foot.png");
   } finally {
     await launched.close();
   }
 });
 
-test("a rail counts the other rail's lone More row under the main message", async () => {
+test("a rail counts no header under the main message from a left rail that scrolls above it", async () => {
   // The header-only fallback (docs/renderer.md) judges its room against what
-  // the other rail leaves under the main message, a lone More row included.
-  const userDataDir = scratchDir("infinitary-lone-more-");
-  seedHeaderStack(userDataDir, "left", 12, "top");
+  // the other rail leaves under the main message. A left rail whose headers
+  // outgrow it scrolls above the message (outside request #2822) and leaves
+  // none there, though they sit at its foot.
+  const userDataDir = scratchDir("infinitary-scrolled-foot-");
+  seedHeaderStack(userDataDir, "left", 12);
   seedHeaderStack(userDataDir, "right", 5);
   const launched = await launchApp({ userDataDir, withMockProvider: true });
   try {
@@ -1193,7 +1201,7 @@ test("a rail counts the other rail's lone More row under the main message", asyn
     await resizeWindow(app, page, { width: 1350, height: 795 });
     await page.evaluate(() => {
       const collapsed: Record<string, boolean> = { right1: false };
-      for (let i = 1; i <= 12; i += 1) collapsed[`lefttop${i}`] = true;
+      for (let i = 1; i <= 12; i += 1) collapsed[`left${i}`] = true;
       for (let i = 2; i <= 5; i += 1) collapsed[`right${i}`] = true;
       return window.infinitary.settings.setLayout({
         collapsedPanels: collapsed,
@@ -1201,16 +1209,240 @@ test("a rail counts the other rail's lone More row under the main message", asyn
         placements: {},
       });
     });
+    const left = page.locator('[data-rail="left"]');
     const rail = page.locator('[data-rail="right"]');
-    await expect(page.locator('[data-rail="left"] [data-rail-more]')).toBeVisible();
-    await expect(rail).toHaveAttribute("data-rail-headers-only", "");
+    for (const mark of ["data-rail-overflows", "data-rail-lifted", "data-rail-scrolls"])
+      await expect(left).toHaveAttribute(mark, "");
+    await expect(rail).toHaveAttribute("data-rail-lifted", "");
+    await expect(rail).not.toHaveAttribute("data-rail-headers-only", "");
     await expect(rail.locator("[data-rail-more]")).toHaveCount(0);
     await expect.poll(() => layoutChanges(page)).toBe(0);
     for (let i = 1; i <= 5; i += 1) {
       await expect(page.locator(`[data-side-panel="right${i}"] > header`)).toBeVisible();
     }
     await expect.poll(() => headersUnderInput(page)).toEqual([]);
-    await capture(launched, "lone-more.png");
+    await capture(launched, "scrolled-foot.png");
+  } finally {
+    await launched.close();
+  }
+});
+
+/** The left rail's room, and what one open panel's header and the four-row minimum need, in px. */
+function leftRailRoom(page: Page): Promise<{ room: number; need: number }> {
+  return page.locator('[data-rail="left"]').evaluate((node) => {
+    const probe = document.createElement("div");
+    probe.style.cssText =
+      "position:absolute;height:calc(var(--rail-header-height) + var(--rail-body-min-height))";
+    document.body.append(probe);
+    const need = probe.getBoundingClientRect().height;
+    probe.remove();
+    return { room: node.clientHeight, need };
+  });
+}
+
+test("the main message narrows to leave a left rail beside it room over the other rail's tall foot", async () => {
+  // Outside request #2822: the left rail scrolls in the room above the main
+  // message. Standing on the right rail's tall stack of collapsed headers
+  // would lift the message until that room was gone, so the centred message
+  // narrows to clear them instead, and at a larger Size, where even its
+  // narrowest width would stand on them, it stands aside over the left rail.
+  const userDataDir = scratchDir("infinitary-narrowed-message-");
+  seedHeaderStack(userDataDir, "left", 6);
+  seedHeaderStack(userDataDir, "right", 8);
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page, app } = launched;
+    await expect(page.locator('[data-side-panel="right8"]')).toBeAttached({ timeout: 30_000 });
+    await resizeWindow(app, page, { width: 1100, height: 640 });
+    // The lowest `shown` of the right rail's eight collapsed panels, at its foot.
+    const showRightStack = (shown: number) =>
+      page.evaluate((shown) => {
+        const collapsed: Record<string, boolean> = {};
+        const hidden: Record<string, boolean> = { activity: true, now: true };
+        for (let i = 1; i <= 8; i += 1) {
+          collapsed[`right${i}`] = true;
+          if (i <= 8 - shown) hidden[`right${i}`] = true;
+        }
+        for (let i = 1; i <= 6; i += 1) collapsed[`left${i}`] = false;
+        return window.infinitary.settings.setLayout({
+          collapsedPanels: collapsed,
+          hiddenPanels: hidden,
+          placements: {},
+        });
+      }, shown);
+    const dock = page.locator("[data-prompt-dock]");
+    const message = () =>
+      dock.evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        return { width: box.width, middle: (box.left + box.right) / 2, window: innerWidth / 2 };
+      });
+    const left = page.locator('[data-rail="left"]');
+    // With nothing on the right rail, the message keeps its usual width.
+    await showRightStack(0);
+    await expect(page.locator('[data-side-panel="right8"]')).toBeHidden();
+    await expect(left).toHaveAttribute("data-rail-lifted", "");
+    await expect.poll(() => layoutChanges(page)).toBe(0);
+    const usual = await message();
+    await showRightStack(8);
+    await expect(page.locator('[data-side-panel="right8"] > header')).toBeVisible();
+    for (const mark of ["data-rail-lifted", "data-rail-scrolls"])
+      await expect(left).toHaveAttribute(mark, "");
+    await expect.poll(() => layoutChanges(page)).toBe(0);
+    await expect.poll(() => headersUnderInput(page)).toEqual([]);
+    // Narrower than its usual width, in the same middle, the window's.
+    const narrowed = await message();
+    expect(narrowed.width).toBeLessThan(usual.width);
+    expect(narrowed.middle).toBeCloseTo(usual.middle, 0);
+    expect(narrowed.middle).toBeCloseTo(narrowed.window, 0);
+    // One open panel's header and four rows fit in the room the rail keeps,
+    // and a wheel over the rail scrolls it to its lowest panel.
+    const expectLeftRailReached = async () => {
+      const { room, need } = await leftRailRoom(page);
+      expect(room).toBeGreaterThanOrEqual(need);
+      const box = await left.boundingBox();
+      if (!box) throw new Error("The left rail is not drawn");
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.wheel(0, 2_000);
+      const lowest = page.locator('[data-side-panel="left6"] > header');
+      await expect
+        .poll(async () => {
+          const header = await lowest.boundingBox();
+          return header ? within(header, box) : ["not drawn"];
+        })
+        .toEqual([]);
+    };
+    await expectLeftRailReached();
+    await capture(launched, "narrowed-message.png");
+    // The stack gone, the message takes its usual width back.
+    await showRightStack(0);
+    await expect.poll(async () => (await message()).width).toBe(usual.width);
+    // At 150%, the narrowest centred message would still stand on the right
+    // rail's headers, so it stands aside, inside the window.
+    await chooseSize(page, 150);
+    await expect.poll(() => zoomFactor(app)).toBe(1.5);
+    await showRightStack(8);
+    await expect(page.locator('[data-side-panel="right8"] > header')).toBeVisible();
+    for (const mark of ["data-rail-lifted", "data-rail-scrolls"])
+      await expect(left).toHaveAttribute(mark, "");
+    await expect.poll(() => layoutChanges(page)).toBe(0);
+    await expect.poll(() => headersUnderInput(page)).toEqual([]);
+    const aside = await message();
+    expect(aside.middle).toBeLessThan(aside.window);
+    const shown = await dock.boundingBox();
+    if (!shown) throw new Error("The main message is not drawn");
+    const viewport = await page.evaluate(() => ({
+      x: 0,
+      y: 0,
+      width: innerWidth,
+      height: innerHeight,
+    }));
+    expect(within(shown, viewport)).toEqual([]);
+    await expectLeftRailReached();
+    await capture(launched, "narrowed-message-150.png");
+    // A notice under the message takes its width, so where it wraps taller at
+    // the narrowest width it can take back the room standing aside frees. In
+    // German, over two headers on the right rail, the picture notice does:
+    // the message keeps its usual width while the notice shows, and stands
+    // aside once it goes.
+    await showRightStack(0);
+    await expect(page.locator('[data-side-panel="right8"]')).toBeHidden();
+    await expect.poll(() => layoutChanges(page)).toBe(0);
+    const usual150 = await message();
+    await page.evaluate(async () =>
+      window.infinitary.settings.setAppearance({
+        ...(await window.infinitary.settings.getAppearance()),
+        language: "de",
+      }),
+    );
+    await showRightStack(2);
+    await expect(page.locator('[data-side-panel="right8"] > header')).toBeVisible();
+    await pastePictures(promptInput(page), [{ name: "huge.png", bytes: TURN_IMAGE_MAX_BYTES + 1 }]);
+    const notice = page.locator('[data-composer-notice="picture-too-big"]');
+    await expect(notice).toBeVisible();
+    await expect.poll(() => layoutChanges(page)).toBe(0);
+    const noticed = await message();
+    expect(noticed.width).toBe(usual150.width);
+    expect(noticed.middle).toBeCloseTo(noticed.window, 0);
+    await capture(launched, "notice-keeps-message-150.png");
+    await notice.getByRole("button").click();
+    await expect(notice).toHaveCount(0);
+    await expect
+      .poll(async () => {
+        const gone = await message();
+        return gone.middle < gone.window;
+      })
+      .toBe(true);
+  } finally {
+    await launched.close();
+  }
+});
+
+test("in the smallest window at 150% the main message stands aside to where the right rail draws its headers", async () => {
+  // Outside request #2822: the left rail scrolls in the room above the main
+  // message. In the smallest window at 150% Size, the narrowest message fits
+  // beside the right rail's foot only up to where that rail draws its
+  // headers, inside its padding; standing aside to there leaves the left
+  // rail, all its panels collapsed by hand, room to scroll them into view.
+  const userDataDir = scratchDir("infinitary-smallest-aside-");
+  seedHeaderStack(userDataDir, "left", 8);
+  seedHeaderStack(userDataDir, "right", 8);
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page, app } = launched;
+    await expect(page.locator('[data-side-panel="right8"]')).toBeAttached({ timeout: 30_000 });
+    await chooseSize(page, 150);
+    await expect.poll(() => zoomFactor(app)).toBe(1.5);
+    await resizeWindow(app, page, await minimumWindowSize(app));
+    await page.evaluate(() => {
+      const collapsed: Record<string, boolean> = {};
+      const hidden: Record<string, boolean> = { activity: true, now: true };
+      for (let i = 1; i <= 8; i += 1) {
+        collapsed[`left${i}`] = true;
+        collapsed[`right${i}`] = true;
+        if (i <= 3) hidden[`right${i}`] = true;
+      }
+      return window.infinitary.settings.setLayout({
+        collapsedPanels: collapsed,
+        hiddenPanels: hidden,
+        placements: {},
+      });
+    });
+    const left = page.locator('[data-rail="left"]');
+    await expect(page.locator('[data-side-panel="right4"] > header')).toBeVisible();
+    for (const mark of ["data-rail-lifted", "data-rail-scrolls"])
+      await expect(left).toHaveAttribute(mark, "");
+    await expect.poll(() => layoutChanges(page)).toBe(0);
+    await expect.poll(() => headersUnderInput(page)).toEqual([]);
+    const dock = page.locator("[data-prompt-dock]");
+    const placed = await dock.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      return {
+        box: { x: box.x, y: box.y, width: box.width, height: box.height },
+        window: { x: 0, y: 0, width: innerWidth, height: innerHeight },
+        middle: (box.left + box.right) / 2,
+      };
+    });
+    // Inside the window, aside from its middle.
+    expect(within(placed.box, placed.window)).toEqual([]);
+    expect(placed.middle).toBeLessThan(placed.window.width / 2);
+    const { room, need } = await leftRailRoom(page);
+    expect(room).toBeGreaterThanOrEqual(need);
+    // The lowest header starts out of the rail's view, and the wheel brings it in.
+    const box = await left.boundingBox();
+    if (!box) throw new Error("The left rail is not drawn");
+    const lowest = page.locator('[data-side-panel="left8"] > header');
+    const before = await lowest.boundingBox();
+    if (!before) throw new Error("The lowest left header is not drawn");
+    expect(within(before, box)).not.toEqual([]);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, 2_000);
+    await expect
+      .poll(async () => {
+        const header = await lowest.boundingBox();
+        return header ? within(header, box) : ["not drawn"];
+      })
+      .toEqual([]);
+    await capture(launched, "smallest-aside-150.png");
   } finally {
     await launched.close();
   }
@@ -1248,9 +1480,10 @@ test("headers only beside the main message leave the other rail's body open", as
   }
 });
 
-test("a header-only rail keeps the create-panel invitation at its top, in reach", async () => {
-  // The header-only fallback (docs/renderer.md) keeps the create-panel
-  // invitation above the rail's headers, clear of the main message.
+test("a left rail short of room keeps the create-panel invitation at its top, in reach", async () => {
+  // A left rail with too little room above the main message scrolls there
+  // (outside request #2822) with the create-panel invitation above its
+  // panels, clear of the main message.
   const userDataDir = scratchDir("infinitary-invitation-");
   const db = openDatabase(userDataDir);
   const tasks = new TaskService({ db, strict: true });
@@ -1286,7 +1519,9 @@ test("a header-only rail keeps the create-panel invitation at its top, in reach"
       }),
     );
     const rail = page.locator('[data-rail="left"]');
-    await expect(rail).toHaveAttribute("data-rail-headers-only", "");
+    await expect(rail).toHaveAttribute("data-rail-lifted", "");
+    await expect(rail).toHaveAttribute("data-rail-scrolls", "");
+    await expect(rail).not.toHaveAttribute("data-rail-headers-only", "");
     await expect.poll(() => layoutChanges(page)).toBe(0);
     await capture(launched, "invitation.png");
     // A trial click fails on a control drawn under the message.

@@ -1,5 +1,6 @@
 import type React from "react";
 import { type Ref, useEffect, useLayoutEffect, useState } from "react";
+import { PROMPT_NARROWED, promptAside } from "./promptFoot";
 import { useShellStore } from "./store";
 
 /** The least room under the message box a hint stands in: its own height, and air to the box and the window's edge. */
@@ -105,13 +106,22 @@ export function KeyHintBox({
                 left: "50%",
                 transform: "translateX(-50%)",
                 maxWidth: "calc(100% - 2 * var(--space-4))",
+                // Each part keeps to its line, the parts wrapping between them: from
+                // the window's middle, a part could otherwise wrap to fit half the window.
+                whiteSpace: "nowrap",
               }),
         }
       : {
-          // Centred on the message box, which follows the card's column, and never past the window.
-          left: `calc(var(--space-4) + ${2 * Math.max(0, cardShift)}px)`,
-          right: `calc(var(--space-4) + ${2 * Math.max(0, -cardShift)}px)`,
+          // Centred on the message box, which follows the card's column and
+          // stands aside of it where a rail asks (./promptFoot), and never past the window.
+          left: `calc(var(--space-4) + 2 * max(0px, ${promptAside(cardShift)}))`,
+          right: `calc(var(--space-4) + 2 * max(0px, -1 * ${promptAside(cardShift)}))`,
           width: "fit-content",
+          // While the box is narrowed to clear a rail's headers, no wider than it, so
+          // the hint clears them too; its words wrap inside it wherever they can break,
+          // and a word with nowhere to break runs past it. Otherwise the insets alone
+          // bound it: 100% of the window is never the tighter bound.
+          maxWidth: `var(${PROMPT_NARROWED}, 100%)`,
           marginInline: "auto",
           bottom: `calc(var(--prompt-floor) + var(--prompt-height) + var(--prompt-growth) + ${ABOVE_BOX_PX[place]}px)`,
           boxSizing: "border-box",

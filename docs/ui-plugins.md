@@ -58,17 +58,24 @@ Six rules, each with its test:
 | One rail width token, not resizable | `--rail-width` (skill and app `tokens/spacing.css`); `resize: none`; no resize affordance exists | `side-rails.spec.ts` |
 | A rail is a vertical stack of panels; the host owns title, attribution, and collapse; the plugin styles only the body | `SidePanelChrome` renders title/attribution from manifest data and the collapse control; the body sits in `[data-side-panel-body]`; collapse state is host-owned (`railStore.ts`) and kept by the CORE, in the `layout` preference (`src/shared/preferences.ts`), so it survives a relaunch; the host's own panels carry no attribution (the app never names itself) | `Rail.test.tsx`; `railStore.test.ts`; `side-rails.spec.ts` collapses a real panel and finds no attribution on the built-in ones, and `preferences.spec.ts` relaunches with a fresh window profile |
 | Home view only in v1 | `App.tsx` renders rails only when `view === "home"` | `side-rails.spec.ts` |
-| A rail holds every panel placed on it; expanded panels share its height evenly and scroll their bodies | the side-panel registry admits any number of panels, and the first mate's move check counts none; the stylesheet shares the rail's height (design/styles.css) | `personalPlugins.test.ts` docks the app's panels and the tests' five personal panels, four on the right rail, in placement order |
+| A rail holds every panel placed on it; on the right rail expanded panels share its height evenly and scroll their bodies, and the left rail scrolls past them at their full height | the side-panel registry admits any number of panels, and the first mate's move check counts none; the stylesheet shares the right rail's height and sizes the left rail's panels (design/styles.css, "When a rail runs out of room") | `personalPlugins.test.ts` docks the app's panels and the tests' five personal panels, four on the right rail, in placement order |
 
 **Visibility is data, not a verb.**
 A side panel binds a `PanelSource<T>` (`subscribe` + `get`, framework-free); `null` means nothing to show, and the host renders no chrome for it.
 There is no `show_panel` / `hide_panel` anywhere, and none is planned.
 Placement: a contribution declares a `preferredPlacement` (`x`: left/right rail, `y`: top/bottom of that rail's stack), an order, and a `size` (`content` hugs what it shows; `fill` takes the rail height its siblings leave); `placeSidePanels` stacks each rail's top group above its bottom group, in the order the captain's one saved arrangement lists them ("Preferences by talking"), and puts a panel the arrangement does not list yet in the slot its `preferredPlacement` asks for.
-A collapsed panel keeps its whole header height when a sibling overflows; expanded panels share the remaining space evenly, each capped at its own content, so a short panel shows all of it and a long one scrolls its body.
+A collapsed panel keeps its whole header height when a sibling overflows.
+On the right rail, expanded panels share the remaining space evenly, each capped at its own content, so a short panel shows all of it and a long one scrolls its body.
+On the left rail,
+a content panel keeps all of its page,
+a fill panel takes what the others leave,
+at least the four-row minimum,
+and a newest-last panel gives up height first;
+past the rail's height the rail scrolls ("When a rail runs out of room").
 The bottom group docks together: only its first shown panel consumes spare height above it, and later panels keep only the rail's normal gap.
 Hidden bottom panels do not consume the group's leading margin.
 The focused browser stylesheet contracts are `tests/renderer/railDocking.spec.ts` for docking and `tests/renderer/collapsedRailPanel.spec.ts` for collapsed headers beside overflowing content, and `tests/renderer/railExpandedPanels.spec.ts` for two expanded panels sharing an overflowing rail.
-A rail may also be drawn as headers only, whatever each panel's own state (`docs/renderer.md`, "The header-only fallback").
+The right rail may also be drawn as headers only, whatever each panel's own state (`docs/renderer.md`, "The header-only fallback"); the left rail never is.
 A personal or added panel that names no placement lands at the top of the left rail (`DEFAULT_PERSONAL_PLACEMENT`).
 Above the left rail's top group, `Rail` draws the create-your-own-panel slot while it shows (`docs/first-launch.md`): it docks the rail as a panel does and counts toward no cap.
 
@@ -1331,20 +1338,67 @@ Settings' tabs run down a column on its left (the design skill's `components/cor
 ## When a rail runs out of room
 
 `Rail.tsx` measures the rail’s available height, excluding padding and the create-panel invitation, and reads the minimum from the design skill’s `--rail-body-min-height` token.
-`railRoom.ts` folds panels nearest the middle first, keeping an explicit expand (the existing false collapse record) until unpinned panels fold.
+Bodies with less than four rows of content need only their full content height.
+
+The left rail (`SCROLLING_RAIL`, `railRoom.ts`) folds nothing (outside request #2822):
+when its panels need more than its height, it scrolls, marked `data-rail-scrolls`,
+and each open panel keeps its full height (`design/styles.css`):
+a content panel all of its page,
+and a fill panel what the others leave,
+at least the four-row minimum,
+its page scrolling inside.
+A panel that reads newest last (`newestLast`, Activity) gives up height first instead,
+down to that minimum or the rail's whole room,
+so its body shows its newest line before the rail scrolls (`docs/renderer.md`).
+Its bands under the window's controls and at its foot are margins, not padding,
+so its box is the room it scrolls in:
+its bar runs between the bands,
+and focus scrolls a panel into that room, never under a band.
+F6 into a panel whose page runs in a frame scrolls the panel into view,
+never the frame inside its body,
+so the body keeps its place (`focusPanelFrame`);
+a panel taller than the room comes into view from its header,
+where focus enters it.
+The rail takes the pointer itself while it scrolls, so its bar can be dragged and a wheel over the gaps between panels scrolls it.
+Its bar then stands at its inner edge in either language,
+beside the panels' own bars at the window's edge,
+and the rail's inner padding gives up the bar's room where bars take room (`tokens/scrollbars.css`).
+A panel held for a move drops only where the rail shows (`columnTargets`,
+`panelDrag.ts`):
+the places scrolled out of its room come into reach as it scrolls,
+a wheel under a still pointer moves the drop line with them,
+and the line of a place in a band at the room's end is drawn at the room's edge.
+A panel scrolled out of view is still drawn: its page keeps running, and the window's answer about its panels calls it drawn.
+Where the message box reaches into its columns,
+it ends above the box and its last-turn lane while it has an expanded panel or its panels need more than its whole height (`data-rail-overflows`),
+and scrolls in that room (`docs/renderer.md`, "Expanded panels beside the input"),
+where the message box narrows, and stands aside where centred it cannot, rather than leave it less than one header and four rows.
+Settings takes the message box away and with it that lift, so its room grows behind Settings;
+the rail keeps the place it was scrolled to and takes it again once,
+when the message box is back and has marked it (`FOOT_PUBLISHED`,
+`promptFoot.ts`),
+as far down as the room it has then allows,
+unless it was scrolled since.
+
+On the right rail, `railRoom.ts` folds panels nearest the middle first, keeping an explicit expand (the existing false collapse record) until unpinned panels fold.
 The rail's newest explicit expand folds after every other panel,
 older expands included,
 so the panel just expanded opens and another folds in its place;
 `collapsedPanels` keeps its keys in the order they were last pressed,
 which is how a relaunch still knows the newest (`railStore.ts`).
 Top and bottom groups keep their anchored ends; equal distances fold the top panel first.
-Bodies with less than four rows of content need only their full content height.
 A fold never writes collapse or visibility settings, and room returning restores the panel.
 When headers alone cannot fit, the ladder reserves one header for More and hides as many middle panels as needed, leaving their pages mounted.
 More uses the existing keyboard RowMenu, shows the hidden titles and their last summaries, and moves a picked panel to its slot's edge in the saved arrangement (`pickToEdge`), where Settings → Panels shows it first in a top group and last in a bottom group (INF-2344, captain: "Yes, to the end of its slot, saved in the layout where you can see it").
 The layout also keeps that panel as `morePick`, and a reset of the panel forgets it.
 The More row participates in F6 as a panel region, and its menu takes arrows and Escape.
 The narrow-window fold and each panel’s own presence remain independent.
-The ladder's folds are kept in one window store (`railFolds.ts`), written by the rail's measure and cleared when the rail is not drawn; the rail draws from it, and the window's answer about its panels reads it to name a panel `folded` or `gathered` (`docs/personal-panels.md`, "Placed on the rail").
+The ladder's folds,
+and whether the rail scrolls,
+are kept in one window store (`railFolds.ts`),
+written by the rail's measure and cleared when the rail is not drawn;
+the rail draws from it,
+and the window's answer about its panels reads it to name a panel `folded` or `gathered` (`docs/personal-panels.md`,
+"Placed on the rail").
 
 The `morePick` panel keeps a remaining header ahead of earlier pins, so choosing it really returns it to the rail.

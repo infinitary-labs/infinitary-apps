@@ -26,6 +26,7 @@ export function seedPersonalWorkspace(
 export function seedClockPanels(
   userDataDir: string,
   cities: readonly { title: string; zone: string }[],
+  side: "left" | "right" = "left",
 ): void {
   const workspace = appPathsFor(userDataDir).personalWorkspaceDir;
   for (const [index, city] of cities.entries()) {
@@ -40,7 +41,7 @@ export function seedClockPanels(
       join(dir, "manifest.json"),
       JSON.stringify({
         title: city.title,
-        placement: { x: "left", y: index === 4 ? "bottom" : "top" },
+        placement: { x: side, y: index === 4 ? "bottom" : "top" },
         order: index,
         presence: { always: true },
       }),
@@ -71,6 +72,54 @@ export function seedRightRailPanels(userDataDir: string): void {
       `export default function Panel() {\n  return <p style={{ margin: 0 }}>${title}</p>;\n}\n`,
     );
   }
+}
+
+/** The books on the "Reading list" panel `seedReadingListPanel` writes, one row each. */
+export const READING_LIST = [
+  "Middlemarch",
+  "The Leopard",
+  "Beloved",
+  "Pale Fire",
+  "Kristin Lavransdatter",
+  "The Master and Margarita",
+  "Things Fall Apart",
+  "Bleak House",
+  "The Remains of the Day",
+  "Gilead",
+  "A Fine Balance",
+  "The Magic Mountain",
+] as const;
+
+/**
+ * A person's own reading list on the left rail, after their clocks: a
+ * content panel whose page runs to a dozen rows, taller than the four a
+ * crowded right rail leaves a panel (outside request #2822).
+ */
+export function seedReadingListPanel(userDataDir: string): void {
+  const dir = join(appPathsFor(userDataDir).personalWorkspaceDir, "reading");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, "manifest.json"),
+    JSON.stringify({
+      title: "Reading list",
+      placement: { x: "left", y: "top" },
+      order: 5,
+      presence: { always: true },
+    }),
+  );
+  writeFileSync(
+    join(dir, "panel.tsx"),
+    [
+      "export default function Panel() {",
+      "  return (",
+      '    <ol style={{ margin: 0, paddingInlineStart: "var(--space-5)" }}>',
+      ...READING_LIST.map((title) => `      <li>${title}</li>`),
+      "    </ol>",
+      "  );",
+      "}",
+      "",
+    ].join("\n"),
+  );
 }
 
 /** The folded "Plan usage" panel at the left rail's foot, as issue #420 describes the window. */

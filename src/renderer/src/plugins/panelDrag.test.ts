@@ -63,6 +63,71 @@ describe("columnTargets", () => {
   });
 });
 
+describe("columnTargets on a rail that scrolls", () => {
+  // Outside request #2822: the left rail scrolls instead of folding. Here it
+  // is scrolled 100px down a window 600 tall, its room between the band
+  // under the window's controls (64) and the window's foot, with Tokyo
+  // partly above that room and New York partly below it.
+  const LEFT: DropGroup[] = [
+    {
+      slot: { x: "left", y: "top" },
+      items: [
+        { id: "tokyo-clock", top: -36, bottom: 60 },
+        { id: "london-clock", top: 72, bottom: 168 },
+        { id: "paris-clock", top: 180, bottom: 276 },
+        { id: "sydney-clock", top: 288, bottom: 384 },
+      ],
+      empty: { y: 64 },
+    },
+    {
+      slot: { x: "left", y: "bottom" },
+      items: [{ id: "new-york-clock", top: 560, bottom: 656 }],
+      empty: { y: 600 },
+    },
+  ];
+
+  it("offers only the places in the room it shows", () => {
+    const targets = columnTargets("knowledge", LEFT, {
+      area: { left: 0, top: 64, right: 300, bottom: 600 },
+      left: 12,
+      width: 276,
+      gap: 12,
+      view: { top: 64, bottom: 600 },
+    });
+    expect(targets.map((target) => [target.y, target.move])).toEqual([
+      [66, { slot: { x: "left", y: "top" }, above: "london-clock" }],
+      [174, { slot: { x: "left", y: "top" }, above: "paris-clock" }],
+      [282, { slot: { x: "left", y: "top" }, above: "sydney-clock" }],
+      [390, { slot: { x: "left", y: "top" }, below: "sydney-clock" }],
+      [554, { slot: { x: "left", y: "bottom" }, above: "new-york-clock" }],
+    ]);
+  });
+
+  it("draws the line of a place half a gap past the room at the room's edge", () => {
+    // Scrolled to its top: Tokyo starts at the room's top, so the place above
+    // it lies in the band over the room.
+    const targets = columnTargets(
+      "knowledge",
+      [
+        {
+          slot: { x: "left", y: "top" },
+          items: [{ id: "tokyo-clock", top: 64, bottom: 160 }],
+          empty: { y: 64 },
+        },
+      ],
+      {
+        area: { left: 0, top: 64, right: 300, bottom: 600 },
+        left: 12,
+        width: 276,
+        gap: 12,
+        view: { top: 64, bottom: 600 },
+      },
+    );
+    expect(targets[0]?.y).toBe(58);
+    expect(targets[0]?.line).toEqual({ left: 12, top: 64, width: 276 });
+  });
+});
+
 describe("nearestTarget", () => {
   const targets = columnTargets("knowledge", RIGHT, COLUMN);
 

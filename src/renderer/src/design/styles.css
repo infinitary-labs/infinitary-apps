@@ -42,8 +42,9 @@
   --prompt-panels: 0px;
   /* The input's foot above the floor: --space-9 less its share, but never
      less than the notices hanging under it need. */
+  --prompt-floor-window: calc(var(--space-9) - var(--stage-squeeze) * 84 / 144);
   --prompt-floor-base: max(
-    calc(var(--space-9) - var(--stage-squeeze) * 84 / 144),
+    var(--prompt-floor-window),
     calc(var(--prompt-notices) + var(--space-2))
   );
   /* With no card up, the foot stands on those headers instead of being
@@ -261,6 +262,8 @@ html[data-rails-folded]:not([data-rails-folded-for-settings])
   ) {
   width: 0;
   padding: 0;
+  /* A scrolling rail's bar would hold it open by its own width. */
+  overflow-y: hidden;
   /* Its panels are out of sight, so out of reach of F6 and Tab as well:
      hidden once the rail has slid shut, and shown again at once when it
      opens (the rail's own transition leaves visibility out). */
@@ -280,8 +283,12 @@ html[data-rails-folded]:not([data-rails-folded-for-settings])
   width: var(--rail-width);
   pointer-events: none;
   min-width: 0;
-  padding: var(--space-8) calc(var(--space-3) - var(--rail-bar-right))
-    max(var(--space-4), env(safe-area-inset-bottom)) calc(var(--space-3) - var(--rail-bar-left));
+  /* The bands under the window's controls and at its foot: padding here,
+     margins on the rail that scrolls (below). */
+  --rail-pad-top: var(--space-8);
+  --rail-pad-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  padding: var(--rail-pad-top) calc(var(--space-3) - var(--rail-bar-right)) var(--rail-pad-bottom)
+    calc(var(--space-3) - var(--rail-bar-left));
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -335,6 +342,8 @@ html[data-rails-folded]:not([data-rails-folded-for-settings])
 ) {
   width: 0;
   padding: 0;
+  margin-top: 0;
+  margin-bottom: 0;
 }
 /* Settings folds the rails another way (app/App.tsx, outside request
    #2080): out of the row, so Settings keeps its own centred composition,
@@ -408,6 +417,44 @@ html[data-card-maximized] [data-prompt-notices] {
 [data-side-panel-placement-y="bottom"]:not([hidden]) ~ [data-side-panel-placement-y="bottom"] {
   margin-top: 0;
 }
+/* The left rail scrolls when its panels need more room than it has,
+   instead of folding them or gathering them into More (outside request
+   #2822, plugins/railRoom.ts `SCROLLING_RAIL`). Each open panel keeps its
+   full height: a content panel all of its page, and a fill panel what the
+   others leave, at least its four-row minimum, its page scrolling inside.
+   Its bands are margins, not padding, which would scroll with its panels:
+   its box is the room it scrolls in, so its bar runs between the bands,
+   and focus scrolls a panel into that room. Beside the input it ends above
+   the input and the last turn's lane, as a lifted rail does, at once with
+   the composer's growth: a margin does not ease. It takes the pointer only
+   while it scrolls, so its bar can be dragged and a wheel over the gaps
+   between its panels scrolls it. Its bar then stands at its inner edge,
+   in either language, beside the panels' own bars at the window's edge. */
+[data-rail="left"] {
+  overflow-y: auto;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: var(--rail-pad-top);
+  margin-bottom: var(--rail-pad-bottom);
+}
+[data-rail="left"][data-rail-lifted] {
+  padding-bottom: 0;
+  margin-bottom: calc(
+    var(--prompt-floor) +
+    var(--prompt-height) +
+    108px +
+    var(--space-4) +
+    var(--prompt-growth)
+  );
+}
+[data-rail="left"][data-rail-scrolls] {
+  pointer-events: auto;
+  direction: ltr;
+  padding-right: calc(var(--space-3) - var(--bar-room)); /* physical: its own bar's edge */
+}
+[dir="rtl"] [data-rail="left"][data-rail-scrolls] > * {
+  direction: rtl;
+}
 
 /* A rail with no room for its headers above the input stacks them all at its
    foot, top group included, where the input stands on them
@@ -417,10 +464,6 @@ html[data-card-maximized] [data-prompt-notices] {
 }
 [data-rail][data-rail-headers-only] > [data-side-panel] {
   margin-top: 0;
-}
-/* The create-your-own-panel slot is no header: it stays at the top. */
-[data-rail][data-rail-headers-only] > [data-create-panel-slot] {
-  margin-bottom: auto;
 }
 
 /* A panel a crewmate is building (docs/personal-panels.md, "Built apart"):
@@ -479,6 +522,12 @@ html[data-card-maximized] [data-prompt-notices] {
   background: var(--bg-2);
   border-style: solid;
 }
+/* The left rail clips at the slot's top edge, its bands being margins, so
+   the slot draws its ring inside its own edge (docs/keyboard.md, "Seeing
+   where focus is"). */
+[data-create-panel-slot-ask]:focus-visible {
+  box-shadow: var(--focus-ring-inset);
+}
 [data-create-panel-slot-hide] {
   position: absolute;
   top: var(--space-1);
@@ -497,6 +546,27 @@ html[data-card-maximized] [data-prompt-notices] {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+/* On the left rail, which scrolls instead of folding, each open panel keeps
+   its full height (`[data-rail="left"]` above). */
+[data-rail="left"] > [data-side-panel]:not([data-side-panel-collapsed]) {
+  flex: 0 0 auto;
+}
+[data-rail="left"]
+  > [data-side-panel][data-side-panel-size="fill"]:not([data-side-panel-collapsed]) {
+  flex: 1 0 calc(var(--rail-header-height) + var(--rail-body-min-height) + var(--space-4));
+}
+/* Except a panel that reads newest last (Activity), which keeps its end in
+   sight (docs/renderer.md): short of room it gives up height before the
+   rail scrolls, down to its four-row minimum or the rail's whole room, and
+   its body shows its page's end. */
+[data-rail="left"]
+> [data-side-panel][data-side-panel-newest-last]:not([data-side-panel-collapsed]) {
+  flex: 0 1 auto;
+  min-height: min(
+    calc(var(--rail-header-height) + var(--rail-body-min-height) + var(--space-4)),
+    100%
+  );
 }
 
 [data-word-hint]::placeholder {

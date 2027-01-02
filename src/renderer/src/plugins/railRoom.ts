@@ -1,3 +1,5 @@
+import type { RailSide } from "@shared/plugins/manifest";
+
 /** Visible direct rail children that occupy space, including the rail's own controls. */
 export const RAIL_CONTENTS_SELECTOR =
   "[data-rail] > :is([data-side-panel], [data-create-panel-slot], [data-rail-more]):not([hidden])";
@@ -14,8 +16,25 @@ export type RailRoomPanel = {
   newest?: boolean;
 };
 
-/** The panels a rail folds to their headers, and the ones it hides into its More row. */
-export type RailRoom = { folded: ReadonlySet<string>; hidden: ReadonlySet<string> };
+/**
+ * The rail that scrolls when its panels need more room than it has, instead
+ * of folding them to their headers or gathering them into More (outside
+ * request #2822): each open panel stays at its full height. Where the input
+ * reaches into its columns it ends above the input and the last turn's lane
+ * (app/promptFoot.ts), so nothing it scrolls passes under them. The other
+ * rail keeps the fold ladder below.
+ */
+export const SCROLLING_RAIL: RailSide = "left";
+
+/**
+ * The panels a rail folds to their headers, the ones it hides into its More
+ * row, and whether it scrolls instead (`data-rail-scrolls`, design/styles.css).
+ */
+export type RailRoom = {
+  folded: ReadonlySet<string>;
+  hidden: ReadonlySet<string>;
+  scrolls?: boolean;
+};
 
 /**
  * The panels folded only for the input, by the lift or the header-only

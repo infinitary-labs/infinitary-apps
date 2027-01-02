@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "id": "rail-scrolls-instead-of-folding",
+      "kind": "fix",
+      "area": "other",
+      "title": "The left rail scrolls instead of folding its panels",
+      "body": "When the open panels on the left rail need more room than the window gives them, the rail now scrolls instead of folding them to their headers. Before, you could only read them one after another. In a narrow window, the rail ends above the message box and still scrolls, and the message box gets narrower, or moves aside at a larger Size, where it would otherwise leave the rail no room. The right rail folds its panels as before.",
+      "picture": {
+        "dark": "rail-scrolls-instead-of-folding-dark.webp",
+        "light": "rail-scrolls-instead-of-folding-light.webp",
+        "alt": "The left rail with the Tokyo, London, Paris, Sydney and Berlin clocks all open and a scroll bar beside them, more of the rail below, and the message box at the window's foot."
+      },
+      "docsSite": [
+        "panels"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

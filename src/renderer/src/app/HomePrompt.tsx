@@ -6,7 +6,6 @@ import { memo, type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useS
 import { mainDestination } from "../attachments/destinations";
 import { useFileIntake } from "../attachments/useFileIntake";
 import { useAnyCallOn, useCallTurns } from "../call/callController";
-import { CARD_SIZES } from "../cards/cardGeometry";
 import { VoiceInput } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
@@ -25,7 +24,7 @@ import { interruptFromField, useMessageBoxInterrupt } from "./interrupt";
 import { KeptCopyNotice } from "./KeptCopyNotice";
 import { useCommandKeys } from "./keyHints";
 import { LastTurn, useCardUp } from "./LastTurn";
-import { usePromptFoot } from "./promptFoot";
+import { PROMPT_NARROWED, PROMPT_USUAL_WIDTH, promptAside, usePromptFoot } from "./promptFoot";
 import { lastTurnLane, lastTurnRise, promptFoldsRails, promptShellMax } from "./promptGeometry";
 import { QuietNotice } from "./QuietNotice";
 import { RecordLeftNotice } from "./RecordLeftNotice";
@@ -39,8 +38,13 @@ import { VoiceNotice } from "./VoiceNotice";
 import { WorkSetupNotice } from "./WorkSetupNotice";
 
 /** Prompt lives on the window overlay, so its cap is the window minus
- *  occupied rails, not the stage's `cqw`. */
-export const PROMPT_WIDTH = `min(${CARD_SIZES.regular}px, calc(100vw - var(--occupied-rail-left, 0px) - var(--occupied-rail-right, 0px) - 2 * var(--space-4)))`;
+ *  occupied rails, not the stage's `cqw`, and narrower still where it would
+ *  otherwise leave the left rail no room (./promptFoot). */
+export const PROMPT_WIDTH = `min(${PROMPT_USUAL_WIDTH}, var(${PROMPT_NARROWED}, 100vw))`;
+
+/** Where the input and its notices are centred: under the card's column, and
+ *  aside where the narrowed input must stand clear of a rail (./promptFoot). */
+const promptLeft = (cardShift: number) => `calc(50% + ${promptAside(cardShift)})`;
 
 /**
  * A key hint as a sentence writes it: a letter pressed with no modifier, the
@@ -402,7 +406,7 @@ export const HomePrompt = memo(function HomePrompt({
             : {
                 position: "absolute",
                 // Under the card's column side by side (docs/renderer.md, "Side-by-side views").
-                left: `calc(50% + ${cardShift}px)`,
+                left: promptLeft(cardShift),
                 // Pinned by its bottom: the input grows upward, and the notices
                 // below hang in their own container, so neither moves its foot.
                 // It is `--space-9` above the floor, less in a short window, and
@@ -485,7 +489,7 @@ export const HomePrompt = memo(function HomePrompt({
             ? undefined
             : {
                 position: "absolute",
-                left: `calc(50% + ${cardShift}px)`,
+                left: promptLeft(cardShift),
                 top: "calc(100% - var(--prompt-floor))",
                 paddingTop: 10,
                 transform: "translateX(-50%)",

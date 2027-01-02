@@ -5,13 +5,13 @@ It is host chrome, never inside a card or a panel, and it shows on home and in S
 **The strip.**
 Pinned to the window's bottom edge, `--space-4` in from each side and `--space-3` up from the bottom, over the rails, the cards and the main message, under command search.
 `--bg-1` with a `--line-1` hairline, `--radius-m`, `--shadow-2`, and `--space-2` by `--space-3` of padding.
-Where under 64 px are free below the message box it stands above the box instead, as wide as its keys, in the row the key reminder takes there (`KeyReminder.prompt.md`); keys that do not fit one row take two and may cover the pager's count.
+Where under 64 px are free below the message box it stands above the box instead, as wide as its keys, in the row the key reminder takes there (`KeyReminder.prompt.md`); keys that do not fit one row take more and may cover the pager's count, and over a box narrowed to clear a rail's headers, the rail lifted over it, reaching past the window's top in the smallest window at a larger Size, until the second key.
 It takes no pointer: a click passes through it to what is underneath.
 `role="status"`, named "Next keys", so a screen reader hears it once as it appears.
 
 **What it reads.**
 First the pressed key in one lit `KeyCap` (an `--accent-dim` fill and an `--accent` border, the strip's only accent), then "then" at `--text-sm` / `--fg-3`.
-Then one entry per next key, in the catalog's order and then the panels': its key in a `KeyCap` and the command's words at `--text-sm` / `--fg-2`, wrapping onto more lines when they do not fit, `--space-2` by `--space-4` apart.
+Then one entry per next key, in the catalog's order and then the panels': its key in a `KeyCap` and the command's words at `--text-sm` / `--fg-2`, `--space-2` by `--space-4` apart, wrapping onto more lines when they do not fit; a word with nowhere to break runs past the strip.
 A two-key shortcut whose first key holds ⌘ reads that way (`⌘K` then `S`); a plain first key reads as itself (`G` then `T`), and an arrow as its glyph.
 Last, at the strip's end, one hint at `--text-xs` / `--fg-3`: "Esc cancels another key acts as usual".
 

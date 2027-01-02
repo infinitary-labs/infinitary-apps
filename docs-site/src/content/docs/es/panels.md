@@ -46,7 +46,8 @@ Puedes mover cualquier panel a otro lugar de cualquiera de las dos barras.
   Dile a tu primer oficial dónde quieres un panel, como «mueve Tareas a la barra izquierda».
 
 Un panel que ocultas se queda en la lista de **Configuración**, para que puedas volver a mostrarlo.
-Cuando una barra se queda sin espacio, los paneles más cercanos a su centro se pliegan primero.
+Cuando los paneles abiertos de la barra izquierda necesitan más espacio del que tiene, la barra se desplaza en lugar de plegarlos.
+Cuando la barra derecha se queda sin espacio, los paneles más cercanos a su centro se pliegan primero.
 Si ni siquiera caben sus encabezados, una fila como **2 más** enumera el resto.
 Elige uno ahí para devolverlo a la barra.
 

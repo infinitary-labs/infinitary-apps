@@ -756,7 +756,12 @@ A list is one Tab stop, and the arrows move through it, as lists do on a Mac.
 Every control the keyboard reaches draws the design system's `--focus-ring` on `:focus-visible`, never the browser's outline: the window's stylesheet (`design/styles.css`) and the panel stylesheet (`panelStylesheet`) carry the same rule, as the card frames' stylesheet already did.
 An input keeps its own focus style; a message textarea turns off its own shadow because its surrounding shell draws the ring.
 A pill draws its unseen radio's ring, and the Reduced motion badge, which unsets its own styles, draws the ring itself.
-What an edge would cut, a card's body, the Activity list, a Tasks row or group header and the Models heading, draws the hairline and its glow inside its own edge (`--focus-ring-inset`).
+What an edge would cut,
+a card's body,
+the Activity list,
+a Tasks row or group header,
+the Models heading and the create-your-own-panel slot at the top of the left rail,
+draws the hairline and its glow inside its own edge (`--focus-ring-inset`).
 Focus is the ring, never the open task's tint: a Tasks row whose record is open keeps its accent tint, and the ring is drawn over it.
 An icon button the keyboard rests on shows its words and key as the pointer's rest does (`useRestLabel`, `restLabel.ts`).
 
@@ -1351,15 +1356,23 @@ Every hint reads the installed map, the same keys the window resolves.
 
 The key reminder, the next-keys hint and the cursor's keys draw in one box (`KeyHintBox`, `src/renderer/src/app/KeyHintBox.tsx`), which never covers the message box.
 It stands at the bottom of the window where 64 px or more are free under the message box and its notices, in Settings, and over a maximized card, which has no message box.
-With less room, as in a laptop's window (`docs/renderer.md`, "Short windows"), it stands above the box in one 28 px row as wide as its words, centred on the box.
+With less room, as in a laptop's window (`docs/renderer.md`, "Short windows"), it stands above the box in one 28 px row as wide as its words, centred on the box,
+which follows the card's column and stands aside of it where the left rail needs the room (`promptAside` in `src/renderer/src/app/promptFoot.ts`,
+`docs/renderer.md`,
+"Expanded panels beside the input"),
+and while the box is narrowed to clear a rail's headers it is no wider than the box, its words wrapping inside it onto more rows wherever they can break;
+a word with nowhere to break, such as a long compound name, runs past the box.
 There it takes the line of the last choice,
 which fades out while the hint shows;
 where the first mate's reply shows on that line,
 the hint takes the line of the captain's own words over it,
 so the reply stays in sight.
-A list of keys too long for one row takes two and may cover the pager's count.
+A list of keys too long for one row takes more rows and may cover the pager's count;
+over a narrowed box it covers the rail lifted over the box until the second key,
+and in the smallest window at a larger Size it reaches past the window's top.
 The box moves nothing: the message box, the counter and the card keep their places while it shows.
-`tests/e2e/laptop-card-height.spec.ts` checks both places.
+`tests/e2e/laptop-card-height.spec.ts` checks both places,
+and `tests/browser/key-hint-beside-aside-box.test.tsx` checks the hint centred on a box that stands aside, and the key reminder and the next keys no wider than a narrowed box, their words inside it.
 
 ### The key reminder
 
@@ -1533,6 +1546,7 @@ and its rules are in `docs/live-voice/mute-key.md`.
   `tests/e2e/keyboard-regions.spec.ts`: F6 and ⇧F6 round the window's parts from the main message, words and caret kept, and from a field inside a card's frame; the arrows, the keyboard's rest and Enter in the Tasks list, and focus, the Tab stop and the summary staying with a row whose task moves to another group; `tests/e2e/now-row-start.spec.ts`: a backlog row's Start reached by →, left by ←, pressed by Enter, with focus following the started task; Settings' tabs on the arrows, and F6 between the tabs and the section; a key of a person's own for the parts.
   `tests/e2e/card-threads.spec.ts` ("the thread collapses into its card…"): ⌘\ both ways with the reply's words and focus kept, Enter on Collapse thread and on the latest line, the collapse's key in its label and gone with it, Show or hide the card's thread from command search, and a new line opening the thread again.
   `tests/e2e/create-panel-slot.spec.ts`: F6 from the main message to the create-your-own-panel slot and Enter on it, which starts the ask in the main message with focus there and the words typed before kept.
+  `tests/browser/create-panel-slot-focus-ring.test.tsx`: the create-your-own-panel slot, reached by ⇧Tab from its Hide, drawing its whole focus ring inside the left rail's top edge.
   `tests/e2e/card-keyboard.spec.ts`: a card read with the reading keys, its body and buttons by name, a default pressed with a question unanswered going to the question, the answer sent by Enter and recorded against the offer shown, a held Enter sending no message after it; ⌘1 on the recommended choice, with the keys counting leftward from it; command search and the picture viewer giving focus back to the field and the picture inside the frame, caret and all, pictures opened by Enter and Space, a task key's summary on the keyboard's rest, Escape out of the body, and the edge's Enter; and a card script's gestures refused while focus is elsewhere, against the captain's own press on the same picture, with F6 and ⌘L leaving a script that keeps every key.
   `tests/e2e/card-questions.spec.ts` ("a card's questions are stepped through and answered by keys alone"): the footer's arrow bringing a question into view with the main message's focus kept, ⇧⌘J and ⌘J from there, Enter, a number key and Shift+Enter on the questions, the count following, Enter past the last question on the default button, and ⌘1 sending the three answers.
   `tests/browser/card-question-end-focus.test.tsx`: Enter past a card's last question in its body puts focus on the default button, and the same `questioned` end posted by the body's script leaves focus in the main message, the card's reply field or the card at rest.

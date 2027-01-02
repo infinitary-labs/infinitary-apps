@@ -1,7 +1,7 @@
 import type { PanelMove } from "@shared/panelArrangement";
 import type { RailSide, RailY, SidePanelPlacement } from "@shared/plugins/manifest";
 import { TRASH_PATHS } from "./RemoveQuestion";
-import { RAIL_CONTENTS_SELECTOR } from "./railRoom";
+import { RAIL_CONTENTS_SELECTOR, SCROLLING_RAIL } from "./railRoom";
 
 /**
  * Moving a panel by hand (INF-2344; design skill
@@ -45,17 +45,25 @@ export type DropGroup = {
 
 /**
  * The places a column offers the held panel: above each panel it shows,
- * below the last of each group, and an empty group whole. The two around
+ * below the last of each group, and an empty group whole, only within the
+ * room it shows when it scrolls, where each line is drawn. The two around
  * the held panel itself are where it already is.
  */
 export function columnTargets(
   panelId: string,
   groups: readonly DropGroup[],
-  column: { area: Box; left: number; width: number; gap: number },
+  column: {
+    area: Box;
+    left: number;
+    width: number;
+    gap: number;
+    /** The room a column that scrolls shows, top to bottom. */
+    view?: { top: number; bottom: number };
+  },
 ): PanelDropTarget[] {
-  const { area, left, width, gap } = column;
+  const { area, left, width, gap, view } = column;
   const line = (top: number) => ({ left, top, width });
-  return groups.flatMap((group): PanelDropTarget[] => {
+  const targets = groups.flatMap((group): PanelDropTarget[] => {
     const { items, slot } = group;
     const last = items[items.length - 1];
     if (!last) {
@@ -69,6 +77,17 @@ export function columnTargets(
       const move: PanelMove = item ? { slot, above: item.id } : { slot, below: last.id };
       return { move, y, area, line: line(y) };
     });
+  });
+  // A place scrolled out of the room would take a drop the person cannot
+  // see land; the rest come into reach as the column scrolls. The places at
+  // the room's very ends sit half a gap past them, in the bands the room
+  // leaves clear, so their lines are drawn at its edge.
+  if (!view) return targets;
+  return targets.flatMap((target) => {
+    if (target.y < view.top - gap || target.y > view.bottom + gap) return [];
+    if (!target.line) return [target];
+    const top = Math.min(Math.max(target.line.top, view.top), view.bottom);
+    return [{ ...target, line: { ...target.line, top } }];
   });
 }
 
@@ -188,6 +207,8 @@ export function pressPanel(event: PointerEvent, drag: PanelDrag): void {
   }
   function onUp(up: PointerEvent) {
     if (up.pointerId !== pointerId) return;
+    // Read where it lands now: a rail may have scrolled since the last move.
+    held?.follow(up.clientX, up.clientY);
     const put = putDown();
     if (put?.overRemove) drag.remove?.ask();
     else if (put?.target?.move) drag.drop(put.target.move);
@@ -267,7 +288,9 @@ function pickUp(drag: PanelDrag, start: { x: number; y: number }, pointerId: num
   document.body.append(...zones, lit, line, ...(removeZone ? [removeZone.element] : []), ghost);
   let target: PanelDropTarget | undefined;
   let overRemove = false;
+  let pointer = start;
   const follow = (x: number, y: number) => {
+    pointer = { x, y };
     ghost.style.transform = `translate(${x - offset.x}px, ${y - offset.y}px)`;
     overRemove = removeBox !== null && inside(removeBox, x, y);
     removeZone?.light(overRemove);
@@ -284,12 +307,17 @@ function pickUp(drag: PanelDrag, start: { x: number; y: number }, pointerId: num
     if (target?.zone) place(lit, target.zone);
   };
   follow(start.x, start.y);
+  // A rail scrolled under a still pointer moves the places it offers, so
+  // the line and the drop are read again where they now are.
+  const scrolled = () => follow(pointer.x, pointer.y);
+  window.addEventListener("scroll", scrolled, true);
   return {
     follow,
     target: () => target,
     overRemove: () => overRemove,
     remove: () => {
       holding = false;
+      window.removeEventListener("scroll", scrolled, true);
       for (const element of [...zones, lit, line, ghost]) element.remove();
       removeZone?.element.remove();
       root.removeAttribute("data-panel-dragging");
@@ -437,6 +465,7 @@ export function railTargets(panelId: string): PanelDropTarget[] {
       left: across.left,
       width: across.right - across.left,
       gap,
+      ...(side === SCROLLING_RAIL ? { view: { top: box.top, bottom: box.bottom } } : {}),
     });
   });
 }

@@ -8,11 +8,12 @@ export type RailFold = RailRoom & { held?: ReadonlySet<string> };
 /**
  * What each rail's room ladder did with its panels (docs/ui-plugins.md,
  * "When a rail runs out of room"), as `Rail.tsx` last measured it: the
- * panels it folded to their headers and the ones it gathered into its More
- * row. The one place that measurement is kept, so the rail draws from it
- * and the window's answer about its panels (./panelMounts.ts) says where a
- * panel went without measuring the rail a second time. Window state, never
- * a record: a rail that is not drawn holds nothing.
+ * panels it folded to their headers, the ones it gathered into its More
+ * row, and whether it scrolls. The one place that measurement is kept, so
+ * the rail draws from it and the window's answer about its panels
+ * (./panelMounts.ts) says where a panel went without measuring the rail a
+ * second time. Window state, never a record: a rail that is not drawn holds
+ * nothing.
  */
 
 const EMPTY: RailFold = { folded: new Set(), hidden: new Set() };
@@ -43,7 +44,8 @@ export const railFolds = {
     if (
       same(before.folded, room.folded) &&
       same(before.hidden, room.hidden) &&
-      same(before.held, room.held)
+      same(before.held, room.held) &&
+      (before.scrolls === true) === (room.scrolls === true)
     )
       return;
     rooms = { ...rooms, [side]: room };

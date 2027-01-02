@@ -11,7 +11,7 @@ import type { Card } from "../../src/shared/cards";
 import { scratchDir } from "../helpers/scratchDirs";
 import { bodyIn, cardBodyElement, panelBody, panelElement } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
-import { resizeWindow } from "./layout";
+import { resizeWindow, within } from "./layout";
 import { windowShot } from "./pictures";
 import { activityFrame, expandDock, newestFeedLine } from "./rails";
 import { cardScroller, showCard } from "./stack";
@@ -60,6 +60,8 @@ const LINES = `Array.from({ length: 24 }, (_, i) => <p key={i} style={{ margin: 
 
 const READING: OwnPanel[] = [
   { id: "news", x: "right", body: `<div>{${LINES}}</div>` },
+  // On the left rail a panel keeps its full height and the rail scrolls past
+  // it, with Activity under it (#2822).
   { id: "notes", x: "left", body: `<div>{${LINES}}</div>` },
   {
     id: "songs",
@@ -79,6 +81,10 @@ const OWN: OwnPanel[] = [
   },
   { id: "log", x: "left", body: `<div>{${LINES}}</div>`, newestLast: true },
 ];
+
+/** Scrolls the left rail to Activity, under any panel it scrolls past. */
+const toActivity = (page: Page) =>
+  page.locator('[data-side-panel="activity"]').scrollIntoViewIfNeeded();
 
 async function launchHarbor({
   bars,
@@ -128,12 +134,25 @@ async function launchHarbor({
   for (const { id } of panels)
     await expect(panelBody(page, id).locator("p").last()).toBeAttached({ timeout: 30_000 });
   await expandDock(page, "activity");
+  // Chromium draws no frame scrolled out of the rail's room, and Activity's
+  // page reads as drawn only once it has.
+  await toActivity(page);
   await expect(newestFeedLine(page)).toBeVisible();
   return launched;
 }
 
 const railBody = (page: Page, id: string) =>
   page.locator(`[data-side-panel="${id}"] [data-side-panel-body]`);
+
+/** The left rail, scrolled back to its top, as a scroller whose bar is read. */
+async function leftRailAtTop(page: Page): Promise<Locator> {
+  const rail = page.locator('[data-rail="left"]');
+  await expect(rail).toHaveAttribute("data-rail-scrolls", "");
+  await rail.evaluate((el) => {
+    el.scrollTop = 0;
+  });
+  return rail;
+}
 
 /** The width each scrolling place gives its bar, in the window and every page in it. */
 async function barsDrawn(page: Page): Promise<{ place: string; bar: number }[]> {
@@ -249,12 +268,13 @@ test("every scrolling place draws the one bar, and each is dragged from inside i
   try {
     const { app, page } = launched;
     const news = railBody(page, "news");
-    const notes = railBody(page, "notes");
+    const rail = await leftRailAtTop(page);
     await page.mouse.move(720, 20);
     const home = await barsDrawn(page);
     expect(home.map(({ place }) => place).sort()).toEqual([
       "data-card-body",
       "data-feed-scroller",
+      "data-rail",
       "data-side-panel-body",
       "data-side-panel-body",
       "data-songs",
@@ -262,9 +282,10 @@ test("every scrolling place draws the one bar, and each is dragged from inside i
     expect(home.filter(({ bar }) => bar !== STRIP)).toEqual([]);
     // The bar at rest, with clear ground beside it and no arrow button at the strip's foot.
     for (const [scroller, side] of [
-      // A side panel's bar stands on the window's own edge.
+      // A side panel's bar stands on the window's own edge, and the left
+      // rail's own at its inner edge, starting under the band at its top.
       [news, "window right"],
-      [notes, "window left"],
+      [rail, "right"],
       [cardScroller(page), "right"],
     ] as const) {
       expect(await strip(page, scroller, side, 20)).toEqual({ drawn: AT_REST, clear: true });
@@ -285,25 +306,47 @@ test("every scrolling place draws the one bar, and each is dragged from inside i
     await windowShot(page, test.info().outputPath("evidence", "pointer.png"));
 
     expect(await dragScrolls(page, news, "window right")).toBe(true);
-    expect(await dragScrolls(page, notes, "window left")).toBe(true);
+    expect(await dragScrolls(page, rail, "right")).toBe(true);
     await cardBarScrollsFromItsEdge(page, "right");
     const songs = panelBody(page, "songs").locator("[data-songs]");
     expect(await dragScrolls(page, songs, "right")).toBe(true);
-    // Activity rests on its newest line, its bar on the rail at the lines' start.
-    const feed = activityFrame(page).locator("[data-feed-scroller]");
-    expect(await dragScrolls(page, feed, "left", "bottom")).toBe(true);
 
     // Given less room than its list, Activity's body scrolls too, and still shows one bar (#807).
+    // Below the notes, which keep their full height, the left rail scrolls to
+    // it, and the feed, left at its end, shows its newest line there
+    // (docs/renderer.md, newest last).
     await resizeWindow(app, page, { width: 1440, height: 640 });
+    await toActivity(page);
     const activity = railBody(page, "activity");
     await expect
       .poll(() => activity.evaluate((el) => el.scrollHeight - el.clientHeight))
       .toBeGreaterThan(0);
     await expect
+      .poll(
+        async () => {
+          const [line, body, room] = await Promise.all([
+            newestFeedLine(page).boundingBox(),
+            activity.boundingBox(),
+            rail.boundingBox(),
+          ]);
+          return line && body && room
+            ? [...within(line, body), ...within(line, room)]
+            : ["not laid out"];
+        },
+        { message: "Activity's newest line is out of view" },
+      )
+      .toEqual([]);
+    await expect
       .poll(() => strip(page, activity, "window left", -20))
       .toEqual({ drawn: 0, clear: true });
     expect((await barsDrawn(page)).map(({ place }) => place)).toContain("data-feed-scroller");
     await windowShot(page, test.info().outputPath("evidence", "short-window.png"));
+
+    // Activity rests on its newest line, its bar on the rail at the lines' start.
+    await resizeWindow(app, page, { width: 1440, height: 900 });
+    await toActivity(page);
+    const feed = activityFrame(page).locator("[data-feed-scroller]");
+    expect(await dragScrolls(page, feed, "left", "bottom")).toBe(true);
 
     // A window short enough that the Board has more than it can show at once.
     await resizeWindow(app, page, { width: 1440, height: 720 });
@@ -394,7 +437,7 @@ test("a person's own bar stays as they made it, and a panel whose page scrolls n
   }
 });
 
-test("a right-to-left language mirrors a card's bar and keeps each rail's on its window edge", async () => {
+test("a right-to-left language mirrors a card's bar and leaves each rail's where it stands", async () => {
   const launched = await launchHarbor({ bars: "Always" });
   try {
     const { page } = launched;
@@ -408,7 +451,9 @@ test("a right-to-left language mirrors a card's bar and keeps each rail's on its
     for (const [scroller, side] of [
       [cardScroller(page), "left"],
       [railBody(page, "news"), "window right"],
-      [railBody(page, "notes"), "window left"],
+      // The left rail's own bar keeps its inner edge, clear of its panels' bars
+      // on the window's edge.
+      [await leftRailAtTop(page), "right"],
     ] as const) {
       await expect
         .poll(() => strip(page, scroller, side, 20))

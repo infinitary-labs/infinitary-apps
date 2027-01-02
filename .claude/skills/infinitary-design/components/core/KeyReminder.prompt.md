@@ -6,6 +6,7 @@ A click on a control inside a panel's own page, such as the task board's Backlog
 Centred on the window's bottom edge, `--space-3` up from the bottom, sized to its words and never closer than `--space-4` to either side.
 `--bg-1` with a `--line-1` hairline, `--radius-m`, `--shadow-2`, and `--space-2` by `--space-3` of padding, the next-keys hint's surface.
 Where under 64 px are free below the message box, as in a laptop's window, it stands above the box instead: one 28 px row, as wide as its words and centred on the box, with 2 px of padding above and below.
+While the box is narrowed to clear a side rail's headers it is no wider than the box, and its words wrap inside it onto more rows wherever they can break; a word with nowhere to break runs past the box.
 It takes the line of the last choice there, which fades out over `--dur-fast` while the hint shows; where the first mate's reply shows on that line, it takes the line of the captain's own words over it and the reply stays in sight.
 Settings and a maximized card have no message box, so the line keeps the window's bottom there, and it never covers a notice.
 It takes no pointer and no focus: a click passes through it to what is underneath, and nothing on screen moves when it shows or goes.

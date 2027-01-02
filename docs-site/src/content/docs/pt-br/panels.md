@@ -46,7 +46,8 @@ Você pode mover qualquer painel para outro lugar em qualquer uma das barras lat
   Diga ao seu imediato onde você quer um painel, como “mova Tarefas para a barra lateral esquerda”.
 
 Um painel que você oculta continua na lista em **Ajustes**, então você pode mostrá-lo de novo.
-Quando falta espaço em uma barra lateral, os painéis mais perto do meio dela se recolhem primeiro.
+Quando os painéis abertos da barra lateral esquerda precisam de mais espaço do que ela tem, a barra lateral rola em vez de recolhê-los.
+Quando falta espaço na barra lateral direita, os painéis mais perto do meio dela se recolhem primeiro.
 Se nem os cabeçalhos deles couberem, uma linha como **mais 2** lista o resto.
 Escolha um ali para trazê-lo de volta à barra lateral.
 

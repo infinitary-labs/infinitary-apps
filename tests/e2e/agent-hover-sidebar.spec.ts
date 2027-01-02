@@ -460,18 +460,28 @@ const CLOCKS = [
   { title: "Auckland", zone: "Pacific/Auckland" },
 ];
 
+// More gathers panels on the right rail only; the left one scrolls instead
+// (outside request #2822). Tasks moves across so it opens beside the clocks
+// rather than among them.
 for (const kind of ["create-slot", "more"] as const) {
   test(`crewmate summaries stay readable beside the real ${kind} rail control`, async () => {
     const fixture = agentHoverFixture(TITLE, { createSlot: kind === "create-slot" });
-    if (kind === "more") seedClockPanels(fixture.userDataDir, CLOCKS);
+    const side = kind === "more" ? "right" : "left";
+    if (kind === "more") seedClockPanels(fixture.userDataDir, CLOCKS, side);
     const launched = await launchApp({ ...fixture, withMockProvider: true });
     try {
+      if (kind === "more") {
+        await movePanelTo(launched.page, "now", { x: "left", y: "top" });
+        await expect(
+          launched.page.locator('[data-rail="left"] > [data-side-panel="now"]'),
+        ).toBeVisible();
+      }
       await prepare(launched, kind !== "more");
       await resizeWindow(launched.app, launched.page, SMALLEST_WINDOW);
       await expect(
         launched.page.locator(kind === "more" ? "[data-rail-more]" : "[data-create-panel-slot]"),
       ).toBeVisible();
-      await hoverNearRail(launched, "left", SMALLEST_WINDOW, {
+      await hoverNearRail(launched, side, SMALLEST_WINDOW, {
         allowOverlay: true,
         capture: `review-after-${kind}`,
       });

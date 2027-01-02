@@ -46,7 +46,8 @@ Vous pouvez déplacer n’importe quel panneau à un autre endroit de l’une ou
   Dites à votre second où vous voulez un panneau, par exemple « déplace Tâches dans la colonne de gauche ».
 
 Un panneau que vous masquez reste dans la liste des **Réglages**, pour que vous puissiez l’afficher de nouveau.
-Quand une colonne manque de place, les panneaux les plus proches de son milieu se replient d’abord.
+Quand les panneaux ouverts de la colonne de gauche ont besoin de plus de place qu’elle n’en a, la colonne défile au lieu de les replier.
+Quand la colonne de droite manque de place, les panneaux les plus proches de son milieu se replient d’abord.
 Si même leurs en-têtes ne tiennent pas, une ligne comme **2 de plus** liste les autres.
 Choisissez-en un là pour le ramener sur la colonne.
 

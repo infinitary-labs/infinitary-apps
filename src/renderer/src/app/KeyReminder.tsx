@@ -105,14 +105,7 @@ export function KeyReminder() {
       data-key-reminder={shown}
       data-in-place-reveal="fade"
     >
-      <span
-        style={{
-          display: "inline-flex",
-          alignItems: "baseline",
-          gap: "var(--space-2)",
-          whiteSpace: "nowrap",
-        }}
-      >
+      <span style={{ display: "inline-flex", alignItems: "baseline", gap: "var(--space-2)" }}>
         <KeyCap>{key}</KeyCap>
         <span data-key-reminder-label="" style={{ color: "var(--fg-1)" }}>
           {label}
@@ -123,7 +116,7 @@ export function KeyReminder() {
           </span>
         )}
       </span>
-      <span style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)", whiteSpace: "nowrap" }}>
+      <span style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
         {m.shellKeyReminderHint()}
       </span>
     </KeyHintBox>

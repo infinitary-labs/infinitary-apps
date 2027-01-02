@@ -64,7 +64,7 @@ Where scroll bars take room, the panel reaches the window's own edge and its bod
 **Header buttons.**
 A panel may name up to three buttons for its header; the host draws them beside the chevron.
 A button that names one of the panel's cards is drawn in the same place whether the panel is expanded or collapsed; one that names none is drawn only while the panel is expanded, so a collapsed header keeps its room for what the panel says.
-A rail with no room for its headers above the message box draws every panel as its header, stacked at its foot (`docs/renderer.md`, "The header-only fallback").
+A right rail with no room for its headers above the message box draws every panel as its header, stacked at its foot (`docs/renderer.md`, "The header-only fallback"); the left rail scrolls instead.
 Each is a 24 px `IconButton` at `--fg-3` wearing one of the app's own 14 px Lucide icons, never the panel's: `open` (maximize-2), `search`, `add` (plus), `list`, `note` (file-text), `filter`, `clock`, `chart` (bar-chart).
 Its words and the key of the panel's command that does the same show on rest, as on every icon button.
 A button that names one of the panel's cards puts it up at the front of the stack (`components/cards/PanelCard.prompt.md`) and leaves the panel as it was, collapsed or not; one that names none opens the panel and is pressed into it, which then puts focus where the button points.
@@ -150,7 +150,11 @@ A drag of a row in Settings → Panels shows no zone: that row has its own Remov
 
 **When a rail runs out of room.**
 Expanded bodies keep four list rows (`--rail-body-min-height`, 124 px, owned by `tokens/rails.css`); a body whose complete content is shorter needs only its content height.
-When their shares would fall below that minimum, panels farthest from their anchored end fold to headers first: the lowest top panel or highest bottom panel, with top winning equal distances.
+The left rail never folds: when its panels need more room than it has, it scrolls, and each open panel keeps its full height, a content panel all of its page and a fill panel what the others leave, at least that minimum.
+A panel that reads newest last, such as Activity, gives up height first, down to that minimum or the rail's whole room, so its newest line stays in sight.
+Its bands under the window controls and at its foot stay clear, so nothing scrolls under them, its bar runs between them, and focus brings a panel into view between them; where the message box reaches into its columns, it ends above the box and its last-turn lane.
+Its scroll bar is the shared one (`tokens/scrollbars.css`), at the rail's inner edge in either language.
+On the right rail, when the expanded panels' shares would fall below that minimum, panels farthest from their anchored end fold to headers first: the lowest top panel or highest bottom panel, with top winning equal distances.
 An explicit expand pins that panel after unpinned panels, using the existing false collapse record, not a new setting.
 Folds are window state only and disappear when room returns.
 A folded chevron reads “Expand [title] folded for room”.

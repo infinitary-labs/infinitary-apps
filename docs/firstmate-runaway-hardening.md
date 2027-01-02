@@ -317,6 +317,15 @@ A custom connection raises the same limit itself (`readCustomApiWithPi`).
 The first mate's and a crewmate's Pi prompt is measured whole, the new prompt included, against its model's window, less the smaller of Pi's 16,384 and the session's compaction reserve, which is smaller on a custom connection's small window, before it is sent, and one that cannot fit even after a summary ends as the context limit with no request built (`docs/inbox.md`, "The honest retry").
 The same measure summarizes before sending while a summary still fits: Pi's clamp counts its summary request at 3.5 characters a token, above the conversation's own count, so near a full window the summary stops fitting before the conversation does (issue #984).
 When the request Pi's compactor would send now, as that clamp counts it, would leave the summary less than the session's compaction reserve above the clamp's 4,096-token margin, the conversation is summarized before the prompt goes (`summaryCrowded`); a summary that fails there fails nothing, since the prompt fits without it; one that fails at the limit (`summaryAtLimit`), or that the watched request bound cuts, refuses every later summary at once, the prompt is still sent and answered, and the conversation ends as the context limit at the next prompt, with nothing sent (`SummaryGuard.early`).
+The same early summary runs if the current reported count plus the estimated incoming message leaves less than 16 tokens for the reply above Pi's safety margin,
+and like any other it waits while a refused summary stands ("A refused summary" below).
+A count from before the latest summary does not trigger it,
+nor does one from before a context edit unless a custom connection would refuse the request by it (`docs/custom-api.md`,
+"Protocol and storage profile").
+On a custom Chat Completions or Anthropic Messages connection,
+which refuses a prompt with no reply room itself,
+a summary the provider fails there ends the turn as the provider's failure (`docs/inbox.md`,
+"The honest retry").
 Automatic and a number below the window summarize at their own point first, since a summary there still fits; on a large-window model, 500,000 and "Each model's limit" summarize where the summary still fits instead of at Pi's trigger.
 
 ### A refused summary
@@ -340,9 +349,14 @@ The next ordinary request tells the two apart, never the ones before it, since a
 
 No summary is sent meanwhile, before a prompt or by Pi on its own (`compaction.enabled`), so a refused one is never repeated.
 A prompt that still fits goes without one.
-A prompt that does not fit cannot be that next request, so one small ordinary question goes first on the same model and effort (`askSmallQuestion`, `src/core/pi/rollingSession.ts`):
+A prompt that does not fit cannot be that next request,
+nor can one a custom connection refuses itself for its reply room (`docs/custom-api.md`,
+"Protocol and storage profile"),
+which no server answered.
+One small ordinary question goes first instead, on the same model and effort (`askSmallQuestion`, `src/core/pi/rollingSession.ts`):
 answered, the turn fails with `contextOverflow` and `summaryRefused` and its owner opens a fresh conversation;
 failed, its own failure ends the turn as any other request's would.
+A message steered into a turn that leaves its next request no reply room is settled the same way once Pi's run is over.
 The state is the open session's, so a conversation reopened after a restart of the app may try its refused summary once more.
 A session on the Claude client leaves its summaries to that client, and a local model's keeps its own path.
 

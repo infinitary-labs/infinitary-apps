@@ -9,6 +9,8 @@ import {
   sessionEntryToContextMessages,
 } from "@earendil-works/pi-coding-agent";
 
+export const MIN_UNTRIMMED_REPLY_ROOM = 16;
+
 /**
  * Whether Pi's next summary would be left fewer than `reserve` tokens to be
  * written in (issue #984). Pi's compactor summarizes the turns its last

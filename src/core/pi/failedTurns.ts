@@ -174,25 +174,31 @@ export function eventType(event: unknown): string | undefined {
  * or the retry is cancelled, and delivered if the prompt settles while it
  * is still held. A later attempt supersedes the one being held.
  * Dropping keeps the attempt's measured usage and suppresses only its
- * failure and closing text.
+ * failure and closing text. An overflow Pi moved on from is dropped too when
+ * its owner takes it (`takes`), to end the turn itself.
  */
 export function holdingRecoverableAttempt(
   deliver: (event: unknown) => void,
+  takes: (event: unknown) => boolean = () => false,
 ): (event: unknown) => void {
   let heldOverflow: unknown;
   let heldRetry: unknown;
+  const giveUp = (event: unknown) => {
+    if (takes(event)) preserveMeasuredUsage(deliver, event);
+    else deliver(event);
+  };
   return (event) => {
     const type = eventType(event);
     if (heldOverflow !== undefined && type === "compaction_end") {
       const end = event as { willRetry?: unknown; errorMessage?: unknown };
-      if (end.willRetry !== true || end.errorMessage) deliver(heldOverflow);
+      if (end.willRetry !== true || end.errorMessage) giveUp(heldOverflow);
       else preserveMeasuredUsage(deliver, heldOverflow);
       heldOverflow = undefined;
     } else if (
       heldOverflow !== undefined &&
       (type === "message_start" || type === "turn_end" || type === "agent_settled")
     ) {
-      deliver(heldOverflow);
+      giveUp(heldOverflow);
       heldOverflow = undefined;
     }
     if (heldRetry !== undefined && type === "agent_end") {

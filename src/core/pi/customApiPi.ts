@@ -19,6 +19,7 @@ import { CUSTOM_PI_BASE, CUSTOM_PI_MESSAGES_BASE, customPiModel } from "./custom
 import { CustomApiError } from "./customApiPolicy";
 import { type CustomGeneration, callRule, customPictures, usedCallIds } from "./customApiProtocol";
 import { CustomReplyRefusedError } from "./customApiReplyRefused";
+import { CustomReplyRoomError, refusesForReplyRoom } from "./customApiReplyRoom";
 import type { CustomApiTransport } from "./customApiTransport";
 import { assertUnofferedToolBound } from "./customApiUnofferedTool";
 import { rememberCustomEffort, type WireEffort, wireEffort } from "./piCardWriter";
@@ -83,6 +84,22 @@ export async function readCustomApiWithPi(
     env: {},
     onPayload: (payload) => {
       const body = enforcePolicy(input, payload);
+      const field = ["max_tokens", "max_completion_tokens", "max_output_tokens"].find(
+        (key) => typeof body[key] === "number",
+      );
+      if (field) sentMax = body[field] as number;
+      // Steers skip the prompt's preflight. Refuse before fetch so a gateway's
+      // generic 400 cannot hide the overflow from Pi's compactor.
+      if (
+        refusesForReplyRoom({
+          protocol: input.protocol,
+          asked: output,
+          sent: sentMax,
+          messages: input.context.messages,
+          readsPictures: input.readsPictures === true,
+        })
+      )
+        throw remember(new CustomReplyRoomError());
       // A gateway that takes the level in its own field gets it from the model's
       // per-level fields (docs/custom-api.md, "Request fields"). Pi merges the
       // chosen level's fields only when it sends that level (`options.reasoning`),
@@ -97,10 +114,6 @@ export async function readCustomApiWithPi(
           ? input.reasoning
           : undefined);
       onSent?.({ reasoning: sendsReasoning(body, model) });
-      const field = ["max_tokens", "max_completion_tokens", "max_output_tokens"].find(
-        (key) => typeof body[key] === "number",
-      );
-      if (field) sentMax = body[field] as number;
       return body;
     },
     onProviderStreamEvent: (event) => {

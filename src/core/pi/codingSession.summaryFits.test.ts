@@ -251,6 +251,38 @@ it("ends the conversation at the next message, with nothing sent, once the summa
   expect(closings(next.events)).toEqual([]);
 });
 
+it.each(["answers", "refuses"] as const)(
+  "tries a summary before the Codex reply would be cut, when the server %s the summary (#3135)",
+  async (summary) => {
+    const fm = await open(
+      (request) =>
+        request.summary && summary === "refuses"
+          ? { refused: { status: 400, message: "The summary was rejected." } }
+          : honest(request),
+      "seat",
+      "automatic",
+      SMALL,
+    );
+    // The JSON log is longer on the wire than in the transcript, so reported
+    // usage and the incoming message reach the reply floor before the text check.
+    const log =
+      '{"level":"info","worker":"lease-renewal","state":"retrying","detail":"Upstream request timed out"}\n';
+    const target = 249_000;
+    const wireChars = JSON.stringify(log).length - 2;
+    for (let turn = 0; turn < 30 && filledTokens(service) < target; turn++) {
+      const tokens = Math.min(40_000, target - filledTokens(service));
+      await promptOnce(fm, log.repeat(Math.ceil((tokens * 4) / wireChars)));
+    }
+    expect(filledTokens(service)).toBeGreaterThanOrEqual(target);
+    const { requests, events } = await promptOnce(fm, rows(18_000));
+    expect(requests.slice(0, 2).map((request) => request.summary)).toEqual([true, false]);
+    if (summary === "answers") {
+      expect(requests[1]?.maxOutputTokens).toBe(FIRSTMATE_MAX_OUTPUT_TOKENS);
+      expect(closings(events)).toEqual(["Aye."]);
+    }
+  },
+);
+
 /** A provider that will not take a summary of this conversation, in outside issue #2815's words. */
 const REFUSED = { status: 400, message: "Not enough free memory to read this prompt." };
 const refusesSummaries = (request: CodexRequest): CodexAnswer =>

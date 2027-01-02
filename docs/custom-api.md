@@ -80,7 +80,7 @@ This is a transport lifetime, not the account Pause policy.
 - A generation request may carry 1 MiB plus six bytes per token of its model's documented context (FI3-563), plus the encoded pictures it sends, so a large-context model is never cut off at a fixed size first.
   That bound is a connection size limit, not a token estimate: a tool call's arguments travel as JSON text inside JSON, which at most doubles them, and the 1 MiB covers the model name and fixed fields.
   A larger request is refused as the context overflow before anything is sent, so a rolling session can shorten the chat and retry.
-  Whether the request fits the model's context window is left to the server and to compaction, not decided before anything is sent.
+  This bound does not tell whether the request fits the model's context window; the rolling session checks its estimate, and the server has the final count.
   Listing is bounded by 15 seconds and a 1 MiB reply, and each connection-check request by 60 seconds, including DNS and streaming, and a 1 MiB reply.
   A real turn's request (FI3-490) runs as long as the server keeps sending.
   It is cut off after five minutes without a reply byte (`stalled`; Pi's own HTTP idle default, which also covers the wait for headers), after one hour in all (`timeout`) or past a 64 MiB reply (`oversized`).
@@ -554,6 +554,14 @@ The first mate holds every event until a clean finish and output validation, che
 A reply that uses its full output allowance and stops there is kept as a shortened answer, the same way other subscriptions keep one.
 A finished reply needs words, a tool call or reasoning: a reasoning model that ends its turn with reasoning alone, sent as words or as replay details, is kept, and a finished reply with none of the three is refused as an incompatible protocol.
 The one exception is the reply right after the turn's tool results: a model with nothing to add may end its turn there with no words, as a LiteLLM proxy in front of Vertex AI does now and then, and that reply is kept.
+If Pi trims a Chat Completions or Anthropic Messages reply allowance from at least 16 tokens to less than 16,
+the connection raises a context refusal without sending the request when there is earlier conversation to summarize.
+A first request, an allowance already below 16, and a picture request without measured usage do not get this refusal from the trim alone (`refusesForReplyRoom`, `src/core/pi/customApiReplyRoom.ts`).
+The server never saw that request,
+so the refusal says nothing about the server:
+when the server fails the summary that would make room,
+the turn ends as the server's failure and the conversation stays (`docs/inbox.md`,
+"The honest retry").
 A reply cut off because the reply allowance was trimmed to fit the window is not kept: it becomes the same context refusal, so a retry that cannot recover shows the refusal instead of the cut text.
 A reply refused by one of these text and tool rules fails the turn by the rule's name (`CUSTOM_REPLY_RULES` in `src/shared/customReplyRules.ts`),
 which `turn_failed` carries as `replyRefused` beside words that say the rule or limit and quote nothing from the reply (`CustomReplyRefusedError`).
@@ -582,8 +590,8 @@ Disconnect or an applied replacement meanwhile ends it.
 A crewmate or the first mate that cannot reach its custom connection raises the usual sign-in card, which names the connection and says to press Edit and then Save in Settings → Intelligence to check it again (`CrewServing.signInCardBody`, `FirstmateSeat.signInCardBody`).
 Like every sign-in card, it never quotes the failure: Pi's own text names its terminal sign-in and paths into the app's files, so the raw text stays on the task's timeline or the first mate turn's records.
 Every consumer (turns, compaction and decision/background sessions) uses this same guarded stream; custom sessions disable automatic provider retries.
-Infinitary does not estimate each request's tokens or refuse it for the documented window before it is sent.
-A first mate's or crewmate's prompt is the exception: it is measured with Pi's character estimate before it is sent, shortened first, and never sent past the window less the smaller of Pi's 16,384 and the session's compaction reserve (`docs/inbox.md`, "The honest retry").
+The server decides whether a request fits.
+A reply allowance trimmed too far can be handled locally when summarizing earlier turns may recover it.
 When the model's instructions,
 tool schemas and output limit already fill its window,
 no history room is left:
@@ -628,8 +636,18 @@ by default the app's own limit (300,000 tokens,
 or the first mate's own point) or below the first price step of the catalog entry whose prices it takes;
 price steps written in the file are not read (`docs/firstmate-runaway-hardening.md`,
 "Conversation length").
-The refusal is worded as a context overflow Pi recognizes, so a rolling session compacts and retries the refused turn once instead of failing it, and the refused attempt never reaches the captain as a failed turn.
-Only a request the server still refuses after that compaction, or a trimmed reply whose retry fails the same way, is shown.
+The rolling Pi session uses a character estimate to check whether the prompt fits (`docs/inbox.md`, "The honest retry").
+When the latest reported count and the estimated incoming message leave less than 16 tokens above Pi's safety margin, a prompt that otherwise fits can also prompt a summary first.
+Usage reported before the latest summary does not count.
+Usage from before a context edit counts only where Pi would still trim the request by it,
+since the connection would then refuse that request.
+The character estimate is not a provider tokenizer and can undercount text the server has not yet measured.
+If that estimate puts a first message past the available room, there are no earlier turns to summarize, so the turn fails as a context limit without sending a request.
+The connection reports the trimmed reply allowance as a context overflow Pi recognizes,
+so a rolling session compacts and retries the refused turn once instead of failing it,
+and the refused attempt never reaches the captain as a failed turn.
+A request the server still refuses after that compaction, or a trimmed reply whose retry fails the same way, is shown.
+A server that is down or refuses the account leaves no summary to retry with, so the turn shows the server's own failure, never the context limit.
 Pictures stay in every request until Pi's normal compaction removes their messages; a new read does not change earlier picture or text content.
 Pi sends them through its own Chat, Responses and Messages builders, and writes its capability omission note only for a text-only model.
 When compaction omits picture-bearing entries, the custom rolling session annotates the active compaction summary with an accurate loss notice: a text summary does not retain visual detail, and needed pictures must be reopened.

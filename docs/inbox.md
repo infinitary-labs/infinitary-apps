@@ -98,9 +98,12 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
 - Before a first mate's or crewmate's Pi prompt is sent,
   its conversation and the prompt are measured against the model's context window,
   less the smaller of Pi's 16,384 and the session's compaction reserve,
-  with Pi's own estimate (`PiRollingSession.fitsWindow`,
-  `src/core/pi/rollingSession.ts`),
-  as a local model's always were (`localInputFits`).
+  using the character estimate (`PiRollingSession.fitsWindow`, `src/core/pi/rollingSession.ts`).
+  The current reported size plus the incoming message estimate can prompt an early summary when Pi would trim the reply below 16 tokens, but does not turn a fitting message into a refusal.
+  A reported count from before the latest summary does not describe the new context,
+  nor does one from before a context edit unless a custom connection would refuse the request by it (`docs/custom-api.md`,
+  "Protocol and storage profile").
+  A local model continues to use its own estimate (`localInputFits`).
   One that cannot fit is shortened by Pi's compactor first; one that still cannot fit, or whose conversation alone already passes the window, ends the turn as the context limit with no request built (`contextOverflow`), since a summary request would carry the whole conversation.
   When the provider fails the summary request itself,
   such as in an outage,
@@ -130,6 +133,12 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   and one failing at the limit,
   refused by the provider or cut by the first mate's watched request bound lets that prompt be answered and ends the conversation as the context limit at the next one (`SummaryGuard.early`,
   `src/core/pi/summaryLimit.ts`).
+  A custom Chat Completions or Anthropic Messages connection refuses a request with no reply room itself (`refusesForReplyRoom`,
+  `src/core/pi/customApiReplyRoom.ts`),
+  so there such a prompt waits on its summary,
+  as does a message steered into a running turn,
+  which skips this check:
+  a summary the provider fails or refuses ends the turn by the same two rules as a prompt that does not fit (`PiRollingSession.providerFailure`).
   A model with no known window is not measured.
 - A turn that failed on the model's context limit,
   or on a summary its provider refuses (`contextOverflow`,

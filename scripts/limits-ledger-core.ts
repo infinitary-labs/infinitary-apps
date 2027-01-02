@@ -971,6 +971,11 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     CUSTOM_API_CHECK_LIMITS: physical("the check fails in words; Save paused without checking saves anyway"),
     CUSTOM_API_TURN_LIMITS: physical("the turn fails in words: stalled, timeout or oversized; no auto retry"),
   },
+  "src/core/pi/summaryRoom.ts": {
+    MIN_UNTRIMMED_REPLY_ROOM: outside(
+      "uses the pinned Pi Responses writer's 16-token floor to try a summary before a near-full reply; Chat and Messages also raise a context refusal when the trim leaves less and earlier conversation can be summarized. First requests, unmeasured picture requests and explicitly smaller allowances still pass the trim guard",
+    ),
+  },
   "src/core/pi/ollamaProfile.ts": {
     OLLAMA_MIN_CONTEXT: physical("refused in words; choose a model with a larger context window"),
   },

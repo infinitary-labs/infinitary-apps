@@ -9,6 +9,7 @@ import { type ReplyRefused, replyRefusedOf } from "@shared/customReplyRules";
 import { CustomApiError } from "./customApiPolicy";
 import { type CustomGeneration, generateCustomApi } from "./customApiProtocol";
 import { CustomReplyRefusedError } from "./customApiReplyRefused";
+import { CUSTOM_REPLY_ROOM_DIAGNOSTIC, CustomReplyRoomError } from "./customApiReplyRoom";
 import type { CustomApiTransport } from "./customApiTransport";
 import { OpenRouterRefusedError, openRouterFailure } from "./openRouterRefusal";
 
@@ -176,6 +177,7 @@ function turnFacts(error: CustomApiError): Pick<AssistantMessage, "diagnostics">
       rule: error.rule,
       ...(error.conversation ? { conversation: true } : {}),
     });
+  if (error instanceof CustomReplyRoomError) return carried(CUSTOM_REPLY_ROOM_DIAGNOSTIC, {});
   return refusedRequest(error) && (error.reason || error.boundThinking)
     ? carried(CUSTOM_REFUSAL_DIAGNOSTIC, {
         ...(error.reason ? { reason: error.reason } : {}),

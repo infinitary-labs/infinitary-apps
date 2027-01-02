@@ -33,6 +33,11 @@ export class SummaryRefusals {
     return this.current !== "clear";
   }
 
+  /** Whether the refusal's cause is still open: no ordinary request was answered since. */
+  get unsettled(): boolean {
+    return this.current === "refused" || this.current === "held";
+  }
+
   /** The provider refused a summary. */
   refused(): void {
     if (this.current !== "ends") this.move("refused");

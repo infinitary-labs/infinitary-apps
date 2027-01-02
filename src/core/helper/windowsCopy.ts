@@ -185,7 +185,8 @@ export async function copyForTerminals(
   const root = windowsCopiesRoot(copies, flavor);
   const into = join(root, `${terminalsCopyMark(dataDir)}${version}`);
   const copy = join(into, basename(program));
-  const made = async () => (await readdir(into).catch(() => [])).includes(basename(program));
+  const made = async () =>
+    (await readdir(into).catch((): string[] => [])).includes(basename(program));
   if (await made()) return copy;
   const { kept } = await keepOwnerOnly([root], copies.access);
   if (kept[0]?.kind !== "owner-only")

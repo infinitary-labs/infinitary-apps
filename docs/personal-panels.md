@@ -251,6 +251,9 @@ On Linux and Windows the hidden copy draws offscreen (`webPreferences.offscreen`
 A Wayland session and Windows give a hidden window no frames, so the screenshot command would never answer (outside issues #1111 and #1507).
 X11 takes the same path so the Linux journeys check it, and a Windows-only test photographs a docked panel in both themes (`src/main/host/panelCapture.windows.integration.test.ts`).
 The Mac draws the hidden copy as a hidden capturer.
+The hidden copy is placed at the origin of the display `screen.getDisplayMatching(anchor.getBounds())` picks for the live window,
+so its scale is that display's even when the window straddles two displays or sits past a display's edge;
+`src/main/host/panelCapture.test.ts` pins that placement and `tests/e2e/panel-capture-secondary-display.spec.ts` compares the docked picture's pixels with the display under the window.
 The offscreen copy waits for its framed panels' fonts and two animation frames before the screenshot, since a picture taken as soon as its own fonts were ready could miss a framed panel's content.
 A picture's steps - the reads of the live window, the copy's load, its fonts and the screenshot - share one 20-second bound (`CaptureDeadline`, `src/main/host/panelCaptureWait.ts`), and a step that outlasts it ends the capture with words naming the step that never finished.
 A Pi crewmate's stop waits for its running tool, so the home's stop order ends a capture at once (`CrewTurn.stopOf`).

@@ -236,10 +236,16 @@ async function renderSnapshot(
   const width = Math.max(1, Math.round(snapshot.width));
   const height = Math.max(1, Math.round(snapshot.height));
   const file = join(await captureDocumentDir(), `${randomUUID()}.html`);
+  // The display the picture is scaled for. A window straddling two displays or
+  // lying past a display's edge has its top-left on another display than the
+  // one `getDisplayMatching` picks, and the Mac takes the hidden capturer's
+  // scale from the display it is placed on, so place the copy at the chosen
+  // display's origin rather than at the live window's top-left.
+  const display = screen.getDisplayMatching(anchor.getBounds());
   const shot = new BrowserWindow({
     show: false,
-    x: anchor.getPosition()[0],
-    y: anchor.getPosition()[1],
+    x: display.bounds.x,
+    y: display.bounds.y,
     width,
     height,
     useContentSize: true,
@@ -258,7 +264,7 @@ async function renderSnapshot(
       ...(DRAW_OFFSCREEN
         ? {
             offscreen: {
-              deviceScaleFactor: screen.getDisplayMatching(anchor.getBounds()).scaleFactor,
+              deviceScaleFactor: display.scaleFactor,
             },
           }
         : {}),

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "panel-capture-display-under-window",
+      "kind": "fix",
+      "title": "A panel's picture is taken at the scale of the display its window is on",
+      "body": "When Infinitary's window straddles two displays or sits past a display's edge, a crewmate photographing your panel could get a picture drawn at another display's scale. The hidden copy the picture is taken of now sits on the display the window belongs to, so the crewmate checks the panel at the right size on every display.",
+      "area": "crewmates",
+      "noPicture": "Your window looks the same: the fix changes the scale of the pictures a crewmate receives while it builds a panel.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

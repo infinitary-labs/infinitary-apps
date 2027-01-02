@@ -5,6 +5,7 @@ import androidx.test.uiautomator.By
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -14,7 +15,7 @@ import org.junit.runner.RunWith
  *
  * Data: a test home whose secret store has no keyring yet, and stand-in services. Completion: the page holds every sign-in
  * while the computer still reads whether it can keep one, then says it cannot before one starts, and nothing is asked of
- * it; a question backed out of asks nothing; another sign-in's return is refused and the sign-in still waits; a cancelled
+ * it; a keyring set up where the page says readies every sign-in with Settings left open; a question backed out of asks nothing; another sign-in's return is refused and the sign-in still waits; a cancelled
  * sign-in takes nothing, its own return included, and neither does one the computer ended, which says why; a return that
  * reaches the computer while the phone is away still connects, and the phone says so once it is back.
  */
@@ -24,8 +25,9 @@ class IntegrationsJourney : ConnectionStepsJourney() {
         launchFresh()
         join()
         home("empty-cards")
-        nowhereToKeep()
         setScreenLock()
+        nowhereToKeep()
+        setsUpKeyring()
         connectsNotion()
         cancels()
         endsThere()
@@ -53,9 +55,29 @@ class IntegrationsJourney : ConnectionStepsJourney() {
         assertFalse("Notion is not offered yet", notion.isEnabled)
         picture("integrations-no-keyring")
         assertEquals(emptyList<String>(), asked())
-        closeIntegrations()
-        home("integrations-keyring")
-        openIntegrations()
+    }
+
+    /** Where the page sends the person: Secrets approvals, then back, with Settings open all along. */
+    private fun setsUpKeyring() {
+        back()
+        requireVisible(By.res("settings-integrations"), "Settings' list, back from Integrations")
+        showThisPhoneSide()
+        settingsReveal(By.res("settings-approvals"), "Secrets approvals").tapWhenStill()
+        for (field in listOf("keyring-password", "keyring-again")) {
+            requireVisible(By.res(field), field, 20_000)
+            put(field, "invented-phone-keyring")
+        }
+        eventually("Set up keyring never took a press", 20_000) { device.findObject(By.res("keyring-send"))?.isEnabled == true }
+        settingsReveal(By.res("keyring-send"), "Set up keyring").tapWhenStill()
+        answerScreenLock()
+        if (!waitForGone(By.res("keyring-password"), 20_000)) fail("The keyring was never set up\n${dump()}")
+        back()
+        settingsReveal(By.res("settings-side-computer"), "the switch's First mate side").tapWhenStill()
+        tapSettingsRow("settings-integrations")
+        settingsReveal(By.res("connection-add-notion").enabled(true), "Notion, ready to add with Settings left open", 20_000)
+        if (!waitForGone(By.res("connections-blocked"), 5_000)) fail("The page still says no sign-in can be kept\n${dump()}")
+        assertFalse("Google waits no more", exists(By.res("google-not-yet")))
+        picture("integrations-keyring-set-up")
     }
 
     private fun connectsNotion() {

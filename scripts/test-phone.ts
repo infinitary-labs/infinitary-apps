@@ -483,11 +483,11 @@ const recording = {
   // INF-1109's phone approvals: the owned simulator's Face ID, through its own enrollment and match signals.
   // A face stays in view while the system's prompt looks for it, so the match signal repeats until the
   // journey looks away; one signal sent before the prompt opens would be a face the prompt never saw.
-  biometry: async (step: "enroll" | "face-in-view" | "face-unknown" | "face-away") => {
+  biometry: async (step: "enroll" | "unenroll" | "face-in-view" | "face-unknown" | "face-away") => {
     if (!simulator) throw new Error("No owned simulator exists");
     const owned = simulator;
-    if (step === "enroll") {
-      await faceEnrolled(owned, true);
+    if (step === "enroll" || step === "unenroll") {
+      await faceEnrolled(owned, step === "enroll");
     } else if (step === "face-unknown") {
       await run("xcrun", ["simctl", "spawn", owned, "notifyutil", "-p", "com.apple.BiometricKit_Sim.pearl.nomatch"]);
     } else if (step === "face-in-view") {

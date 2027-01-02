@@ -38,7 +38,9 @@ export interface PhoneHomeControls {
   // INF-5265: the phone's own network going (false) or coming back (true), through the app's stand-in path monitor.
   phonePath?(usable: boolean): Promise<void>;
   // One look by a face the simulator does not know, or a known face that stays until it looks away.
-  biometry?(step: "enroll" | "face-in-view" | "face-unknown" | "face-away"): Promise<void>;
+  biometry?(
+    step: "enroll" | "unenroll" | "face-in-view" | "face-unknown" | "face-away",
+  ): Promise<void>;
   // INF-4241 piece 8: the Duo's hinge, read or moved once (scripts/phone-hinge.ts); absent on a device with none.
   hinge?(to?: "open" | "closed"): Promise<{ hinge: "open" | "closed" | null }>;
   // INF-4539: the open Duo turned once, like a book or on its side (scripts/phone-hinge.ts); absent with no hinge.
@@ -52,6 +54,7 @@ export interface PhoneHomeControls {
 
 const FACES = {
   "POST biometry-enroll": "enroll",
+  "POST biometry-unenroll": "unenroll",
   "POST face-in-view": "face-in-view",
   "POST face-unknown": "face-unknown",
   "POST face-away": "face-away",

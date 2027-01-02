@@ -37,13 +37,19 @@ import Testing
             } else { try await socket.send(message) }
         }
         /// What the computer can keep, answered only now; nil is a computer that could not say.
-        func answerStore(_ store: String?) {
-            let asks = lock.withLock { defer { stores = [] }; return stores }
+        func answerStore(_ store: String?, newest: Bool = false) {
+            let asks = lock.withLock { () -> [Any] in
+                if newest { return stores.popLast().map { [$0] } ?? [] }
+                defer { stores = [] }
+                return stores
+            }
             for id in asks {
                 if let store { say(["t": "result", "id": id, "ok": true, "value": ["store": store]]) }
                 else { say(["t": "result", "id": id, "ok": false, "error": ["code": "ERROR", "message": "No answer"]]) }
             }
         }
+        /// How many times the store was asked for and is not yet answered.
+        var storesWaiting: Int { lock.withLock { stores.count } }
         func say(_ frame: [String: Any]) {
             socket.deliver(String(decoding: (try? JSONSerialization.data(withJSONObject: frame)) ?? Data(), as: UTF8.self))
         }
@@ -190,5 +196,21 @@ import Testing
             t.computer.answerStore("ready")
             return t.connections.listed?.title == #"[true,"ready"]"#
         }
+    }
+
+    /// A keyring opened from this phone's Secrets approvals, with Settings left open behind it.
+    @Test func theStoreIsReadAgainOnceTheComputersSecretsChanged() async throws {
+        let t = try await Harness([:])
+        defer { t.session.stop() }
+        Task { await t.connections.read() }
+        try await t.until("The store was never asked for") { t.computer.storesWaiting == 1 }
+        t.computer.say(["t": "push", "seq": 1, "channel": "inf:secrets:changed", "payload": [String: Any]()])
+        try await t.until("The change never led to another reading") { t.computer.storesWaiting == 2 }
+        t.computer.answerStore("ready", newest: true)
+        try await t.until("The new answer was never taken") { t.connections.listed?.title == #"[true,"ready"]"# }
+        t.computer.answerStore("no-keyring-typed")
+        let _: PhoneJSON = try await t.session.request(.integrations, as: PhoneJSON.self)
+        for _ in 0..<20 { await Task.yield() }
+        #expect(t.connections.listed?.title == #"[true,"ready"]"#, "An older answer that comes late changes nothing")
     }
 }

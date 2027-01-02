@@ -109,13 +109,9 @@ export async function startPhoneIntegrations() {
     "GET integrations-state": state,
     "POST integrations-approve": approve,
     "POST integrations-bring-back": bringBack,
-    // The computer runs a secret store that has no keyring yet, or has made one.
+    // The computer runs a secret store that has no keyring yet, which the phone then makes.
     "POST integrations-no-keyring": async () => {
       custody.lacks = "no-keyring";
-      return { ok: true };
-    },
-    "POST integrations-keyring": async () => {
-      custody.lacks = undefined;
       return { ok: true };
     },
     // A server's secret store can take half a minute to say what it can keep, and then says it.

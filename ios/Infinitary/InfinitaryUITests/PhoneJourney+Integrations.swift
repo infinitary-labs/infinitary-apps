@@ -8,7 +8,8 @@ extension PhoneJourney {
     /// listens, so the phone asks for the address the browser ended on; the caught way is the Android journey's and
     /// PhoneSignInReturnTests'.
     /// Completion: the page holds every sign-in while the computer still reads whether it can keep one, then says it
-    /// cannot before one starts, and nothing is asked of it; a question backed out of asks nothing; another sign-in's
+    /// cannot before one starts, and nothing is asked of it; a keyring set up where the page says readies every sign-in with
+    /// Settings left open; a question backed out of asks nothing; another sign-in's
     /// return is refused and the sign-in still waits; a cancelled sign-in takes nothing, its own return included, and
     /// neither does one the computer ended, which says why; a return that reaches the computer while the phone is away
     /// still connects, and the phone says so once it is back.
@@ -17,6 +18,7 @@ extension PhoneJourney {
         try await join()
         _ = try await home("empty-cards")
         try await nowhereToKeep()
+        try await setsUpKeyring()
         try await connectsNotion()
         let joined = try await connectionsState()
         let own = try XCTUnwrap(joined["own"] as? String)
@@ -87,9 +89,43 @@ extension PhoneJourney {
         picture("integrations-no-keyring")
         let asked = try await connectionsState()["asked"] as? [String]
         XCTAssertEqual(asked, [])
-        closeConnections()
-        _ = try await home("integrations-keyring")
-        openConnections()
+    }
+
+    /// Where the page sends the person: Secrets approvals, then back, with Settings open all along. Face ID is off again
+    /// after it, so the next question has the passcode sheet's Cancel.
+    private func setsUpKeyring() async throws {
+        _ = try await home("biometry-enroll")
+        let back = app.buttons["phone-settings-back"]
+        tapOnPhone(back, repeatDiscarded: false)
+        showThisPhoneSide()
+        tapOnPhone(app.buttons["phone-settings-approvals"], repeatDiscarded: false)
+        let password = app.secureTextFields["keyring-password"]
+        XCTAssertTrue(password.waitForPresence(timeout: 20), app.debugDescription)
+        waitUntilHittable(password)
+        tapOnPhone(password)
+        password.typeText("invented-phone-keyring\n")
+        app.secureTextFields["keyring-again"].typeText("invented-phone-keyring\n")
+        // The system's own question the first time Face ID is used here.
+        let permitted = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["OK"]
+        if permitted.waitForPresence(timeout: 5) { tapOnPhone(permitted, repeatDiscarded: false) }
+        _ = try await home("face-in-view")
+        XCTAssertTrue(password.waitForAbsence(timeout: 20), app.debugDescription)
+        _ = try await home("face-away")
+        _ = try await home("biometry-unenroll")
+
+        tapOnPhone(back, repeatDiscarded: false)
+        XCTAssertTrue(phoneSettingsSides.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(phoneSettingsSides.buttons.matching(NSPredicate(format: "selected == false")).firstMatch)
+        let row = app.buttons["phone-settings-integrations"]
+        XCTAssertTrue(row.waitForPresence(timeout: 20), app.debugDescription)
+        waitForSteadyTarget(row)
+        tapOnPhone(row, repeatDiscarded: false)
+        XCTAssertTrue(settingsPart("connections-blocked").waitForAbsence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(settingsPart("google-not-yet").waitForAbsence(timeout: 10), app.debugDescription)
+        let notion = app.buttons["connection-add-notion"]
+        XCTAssertTrue(notion.waitForPresence(timeout: 20), app.debugDescription)
+        waitUntilEnabled(notion)
+        picture("integrations-keyring-set-up")
     }
 
     private func connectsNotion() async throws {

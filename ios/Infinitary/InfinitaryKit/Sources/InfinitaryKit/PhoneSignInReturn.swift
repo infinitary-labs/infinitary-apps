@@ -29,6 +29,8 @@ extension ReadOnlySession {
         }
         if channel == "inf:app:sign-in-ended", let id = (push["payload"] as? [String: Any])?["id"] as? String { onSignInEnded?(id); onConnectionEnded?(id) }
         if channel == "inf:integrations", let view = push["payload"].flatMap({ try? PhoneJSON.read($0) }) { onIntegrations?(view) }
+        // A replay ends in reach, where an open Settings reads the store anyway.
+        if channel == "inf:secrets:changed", !replayed { onSignInStoreChanged?() }
         if channel == PhoneRequest.authFlow.rawValue, let flow = push["payload"].flatMap({ try? PhoneJSON.read($0) }) { onSignInFlow?(flow) }
     }
 }

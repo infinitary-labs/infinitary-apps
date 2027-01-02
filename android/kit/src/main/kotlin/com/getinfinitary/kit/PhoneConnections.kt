@@ -112,6 +112,7 @@ interface ConnectionsHome {
     var onPage: ((PhoneSignInPage) -> Boolean)?
     var onEnded: ((String) -> Unit)?
     var onView: ((JsonElement) -> Unit)?
+    var onStoreChanged: (() -> Unit)?
 }
 
 val PhoneSession.connectionsHome: ConnectionsHome
@@ -125,6 +126,7 @@ val PhoneSession.connectionsHome: ConnectionsHome
         override var onPage by signIns::onConnectionPage
         override var onEnded by signIns::onConnectionEnded
         override var onView by signIns::onIntegrations
+        override var onStoreChanged by signIns::onStoreChanged
     }
 
 /**
@@ -159,6 +161,11 @@ class PhoneConnections(
     private var held: JsonElement = JsonNull
     private var view: JsonElement = JsonNull
     private var store: JsonElement = JsonNull
+    /** The store's readings by the order they were asked, so an older one that answers late never replaces a newer one. */
+    private var storeAsked = 0
+    private var storeTold = 0
+    private var storeChanged = false
+    private var storeAgain: Job? = null
     /** Typed keys by the submit that gave them, each let go as its request leaves or is not to be sent. */
     private val typed = mutableMapOf<String, Map<String, String>>()
     private var waits = false
@@ -185,6 +192,7 @@ class PhoneConnections(
         home.onPage = { heard(it) }
         home.onEnded = { happen("ended", "id" to JsonPrimitive(it)) }
         home.onView = { view = it; look() }
+        home.onStoreChanged = { readStoreAgain() }
     }
 
     // What the person does
@@ -223,11 +231,25 @@ class PhoneConnections(
 
     private suspend fun readStore() {
         if (!home.connectsFromPhones) return
+        storeAsked += 1
+        val asked = storeAsked
         val said = ask(PhoneRequest.`signInStore`, waits = false)
-        if (said != null) store = said["store"] ?: JsonNull
+        if (asked < storeTold) return
+        if (said != null) { store = said["store"] ?: JsonNull; storeTold = asked }
         // A computer that could not say is not still being asked.
         else if (store is JsonNull && home.inReach) store = JsonPrimitive("unavailable")
         look()
+    }
+
+    /**
+     * The computer's Secrets changed, as when its keyring is opened from this phone with Settings left open. One reading is
+     * out at a time, and changes heard meanwhile lead to one more.
+     */
+    private fun readStoreAgain() {
+        if (storeAsked == 0) return
+        storeChanged = true
+        if (storeAgain?.isActive == true) return
+        storeAgain = scope.launch { while (storeChanged) { storeChanged = false; readStore() } }
     }
 
     private fun look() {
@@ -243,7 +265,8 @@ class PhoneConnections(
 
     /** Lets go of the browser's return and of anything typed, as the computer leaves for good. */
     fun stop() {
-        home.onPage = null; home.onEnded = null; home.onView = null
+        home.onPage = null; home.onEnded = null; home.onView = null; home.onStoreChanged = null
+        storeAgain?.cancel()
         typed.clear()
         unlisten()
         hold(false)

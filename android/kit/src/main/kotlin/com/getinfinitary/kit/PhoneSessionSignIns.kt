@@ -20,6 +20,8 @@ internal class PhoneSessionSignIns {
     var onConnectionEnded: ((String) -> Unit)? = null
     /** The computer's integrations, whole, as each change there is heard. */
     var onIntegrations: ((JsonElement) -> Unit)? = null
+    /** The computer's Secrets changed, so whether it can keep a sign-in may have too; a replay ends in reach, which reads it anyway. */
+    var onStoreChanged: (() -> Unit)? = null
     /** Whether the computer takes the other integrations' sign-ins from a phone (`integrations-from-a-phone`). */
     var connectsFromPhones = false; private set
 

@@ -104,6 +104,11 @@ public struct PhoneConnectionsPage: Decodable, Sendable, Equatable {
     @ObservationIgnored private var state: PhoneJSON = .null
     @ObservationIgnored private var view: PhoneJSON = .null
     @ObservationIgnored private var store: PhoneJSON = .null
+    /// The store's readings by the order they were asked, so an older one that answers late never replaces a newer one.
+    @ObservationIgnored private var storeAsked = 0
+    @ObservationIgnored private var storeTold = 0
+    @ObservationIgnored private var storeChanged = false
+    @ObservationIgnored private var storeAgain: Task<Void, Never>?
     /// Typed keys by the submit that gave them, each let go as its request leaves or is not to be sent.
     @ObservationIgnored private var typed: [String: [String: String]] = [:]
     @ObservationIgnored private var waits = false
@@ -133,6 +138,7 @@ public struct PhoneConnectionsPage: Decodable, Sendable, Equatable {
         session.onConnectionPage = { [weak self] page in self?.heard(page) ?? false }
         session.onConnectionEnded = { [weak self] id in self?.happen("ended", ["id": .string(id)]) }
         session.onIntegrations = { [weak self] view in self?.take(view: view) }
+        session.onSignInStoreChanged = { [weak self] in self?.readStoreAgain() }
     }
 
     /// The names of what is connected, for the Settings list's own line.
@@ -178,12 +184,26 @@ public struct PhoneConnectionsPage: Decodable, Sendable, Equatable {
 
     private func readStore() async {
         guard session.homeConnectsFromPhones else { return }
+        storeAsked += 1
+        let asked = storeAsked
         let said = await ask(.signInStore, waits: false)
-        guard !Task.isCancelled else { return }
-        if let said { store = said["store"] }
+        guard !Task.isCancelled, asked >= storeTold else { return }
+        if let said { store = said["store"]; storeTold = asked }
         // A computer that could not say is not still being asked.
         else if store == .null, session.contact == "in-reach" { store = .string("unavailable") }
         look()
+    }
+
+    /// The computer's Secrets changed, as when its keyring is opened from this phone with Settings left open. One reading
+    /// is out at a time, and changes heard meanwhile lead to one more.
+    private func readStoreAgain() {
+        guard storeAsked > 0 else { return }
+        storeChanged = true
+        guard storeAgain == nil else { return }
+        storeAgain = Task { [weak self] in
+            while let self, self.storeChanged { self.storeChanged = false; await self.readStore() }
+            self?.storeAgain = nil
+        }
     }
 
     private func take(view: PhoneJSON) { self.view = view; look() }

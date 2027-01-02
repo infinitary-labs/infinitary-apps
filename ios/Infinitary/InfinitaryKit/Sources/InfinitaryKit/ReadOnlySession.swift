@@ -353,6 +353,8 @@ import Observation
     public var onConnectionEnded: ((String) -> Void)?
     /// The computer's integrations, whole, as each change there is heard.
     public var onIntegrations: ((PhoneJSON) -> Void)?
+    /// The computer's Secrets changed, so whether it can keep a sign-in may have too.
+    public var onSignInStoreChanged: (() -> Void)?
     /// A sign-in some phone or window named, whole after one of its steps (docs/ios.md, "Subscriptions from the phone").
     public var onSignInFlow: ((PhoneJSON) -> Void)?
     /// The computer takes a sign-in's return from this phone (`sign-in-return`), said in its welcome or folded into major 16.

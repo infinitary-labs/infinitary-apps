@@ -1107,7 +1107,7 @@ class PhoneSession(
                 // The last usable subscription came or went, which opens or closes Home's way to a first one.
                 channel == "inf:models:changed" && !replayed -> refresh(PhoneRequest.`firstRun`.raw, socket)
                 channel == "inf:save:unconfirmed" -> say(PhoneMessages.`recordNotOnDisk`())
-                channel == "inf:secrets:changed" -> onSecretsChanged?.invoke()
+                channel == "inf:secrets:changed" -> { onSecretsChanged?.invoke(); if (!replayed) signIns.onStoreChanged?.invoke() }
                 channel == "inf:card-links" && homeSharesCards -> PhoneCardLinks.View.read(payload)?.let { _cardLinks.value = it }
                 channel == "inf:browser:private-sites" && payload != null -> sites.heard(payload)
                 channel == "inf:card-link-input" && homeCountsLinkInput -> PhoneCardLinks.counts(payload)?.let { _cardLinkCounts.value = it }

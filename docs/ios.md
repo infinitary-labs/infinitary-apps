@@ -2713,12 +2713,14 @@ and listens for the browser's return (`PhoneSignInReturnListener`);
 in the sheet the subscriptions' steps use.
 A phone with no passcode is refused and told to set one.
 A page opens in the system's browser view inside the app, as Google's does, and only when the computer's connections name it as this phone's sign-in.
+Whether the computer can keep a sign-in is read as Settings opens and again on each change to its Secrets, so a keyring set up in Secrets approvals readies the rows with Settings left open.
 What a secret field holds stays in the app until the one request it was sent for leaves, and goes with the sheet.
 A value to copy on a service's page has its own Copy button.
 From a keyboard the arrows and Tab walk a step's pages, values, fields and buttons, Return presses or starts typing, and Escape closes the steps.
 
 `PhoneConnectionsTests` holds what the app adds to the script: one request per yes, a secret handed only to its own request, and a page shown only for its own sign-in.
 The `integrations` part of the phone check waits for a slow secret store,
+sets up its keyring from Secrets approvals,
 connects Notion and a person's own server,
 is refused another sign-in's return,
 cancels one,

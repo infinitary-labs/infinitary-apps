@@ -40,6 +40,7 @@ class PhoneConnectionsTest {
         override var onPage: ((PhoneSignInPage) -> Boolean)? = null
         override var onEnded: ((String) -> Unit)? = null
         override var onView: ((JsonElement) -> Unit)? = null
+        override var onStoreChanged: (() -> Unit)? = null
         fun sent(channel: PhoneRequest) = asked.filter { it.first == channel }.map { PhoneJson.write(it.second.single()) }
     }
 
@@ -159,5 +160,31 @@ class PhoneConnectionsTest {
         backgroundScope.launch { t.connections.read() }
         runCurrent()
         assertEquals("true ready", t.connections.state.value.listed?.title)
+    }
+
+    /** A keyring opened from this phone's Secrets approvals, with Settings left open behind it. */
+    @Test fun theStoreIsReadAgainOnceTheComputersSecretsChanged() = runTest {
+        val t = Harness(this)
+        fun store(said: String) = StandInComputer.json(mapOf("store" to said))
+        fun asks() = t.home.asked.count { it.first == PhoneRequest.`signInStore` }
+        t.home.onStoreChanged!!()
+        runCurrent()
+        assertEquals("Nothing is read before Settings asks", 0, asks())
+        val first = t.home.store
+        backgroundScope.launch { t.connections.read() }
+        runCurrent()
+        val second = CompletableDeferred<JsonElement>()
+        t.home.store = second
+        repeat(3) { t.home.onStoreChanged!!() }
+        runCurrent()
+        assertEquals("One reading is out for all three changes", 2, asks())
+        t.home.store = CompletableDeferred(store("ready"))
+        second.complete(store("locked-typed"))
+        runCurrent()
+        assertEquals("The changes heard meanwhile lead to one more", 3, asks())
+        assertEquals("true ready", t.connections.state.value.listed?.title)
+        first.complete(store("no-keyring-typed"))
+        runCurrent()
+        assertEquals("An older answer that comes late changes nothing", "true ready", t.connections.state.value.listed?.title)
     }
 }

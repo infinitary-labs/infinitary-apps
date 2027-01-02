@@ -194,7 +194,7 @@ describe("the parts a long text goes in", () => {
           for (const part of parts) {
             expect(part.length).toBeGreaterThan(0);
             expect(part.length).toBeLessThanOrEqual(most);
-            expect(part.isWellFormed()).toBe(true);
+            expect(part).not.toMatch(/\p{Surrogate}/u);
           }
         }
       texts = texts.flatMap((text) => ["a", "\n", "🧭"].map((piece) => text + piece));

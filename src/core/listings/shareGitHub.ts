@@ -1,5 +1,7 @@
 import { SHARE_AGREEMENT_SENTENCE } from "@shared/listingShare";
+import { answerFailureOf } from "../forge";
 import type { ApiReadMethod, ApiWriteMethod, ForgeApiResponse } from "../forge/api";
+import { ForgeAllowanceSpent, type ForgeFailure } from "../forge/forge";
 
 /**
  * GitHub as a share reads and writes it, through the app's own github.com
@@ -18,6 +20,10 @@ export class ShareGitHubError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    /** How the forge reads the answer (`answerFailureOf`); absent for a failure that is no answer. */
+    readonly failure?: ForgeFailure,
+    /** True when GitHub refused for its rate limit, a wait that passes by itself. */
+    readonly limited = false,
   ) {
     super(message);
     this.name = "ShareGitHubError";
@@ -322,9 +328,12 @@ function parsed<T = Json>(answer: ForgeApiResponse, method: string, path: string
       // The status alone says what happened.
     }
     const where = path.split("?")[0];
+    const read = answerFailureOf(answer, method, path, "GitHub");
     throw new ShareGitHubError(
       `GitHub answered ${answer.status} to ${method} ${where}${said ? `: ${said}` : ""}`,
       answer.status,
+      read.failure,
+      read instanceof ForgeAllowanceSpent,
     );
   }
   return JSON.parse(answer.body) as T;

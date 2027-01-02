@@ -28,14 +28,6 @@ export function requestFailure(caught: unknown): string {
   }).text;
 }
 
-/** GitHub's answer when the sign-in's allowance is spent, a wait that passes by itself. */
-function isRateLimit(caught: ShareGitHubError): boolean {
-  return (
-    caught.status === 429 ||
-    (caught.status === 403 && /rate limit|abuse detection|retry later/i.test(caught.message))
-  );
-}
-
 function classified(
   caught: unknown,
   retry: { failed: string; timedOut: string },
@@ -44,11 +36,13 @@ function classified(
   if (caught instanceof BackupRefusal) return { text: caught.message, stops: true };
   if (caught instanceof GitTookTooLong) return { text: retry.timedOut, stops: false };
   if (caught instanceof ShareGitHubError) {
-    if (isRateLimit(caught) || caught.status >= 500 || caught.status === 0)
+    // A spent allowance and the host's own failures pass by themselves; a
+    // revoked sign-in waits for the next one, as being signed out does.
+    if (caught.limited || caught.failure === undefined || caught.failure === "transient")
       return { text: retry.failed, stops: false };
-    if (caught.status === 403 || caught.status === 401)
-      return { text: m.backupNoRights(), stops: true };
-    if (caught.status === 404) return { text: m.backupMissing(), stops: true };
+    if (caught.failure === "sign-in") return { text: m.backupSignInFirst(), stops: false };
+    if (caught.failure === "permission") return { text: m.backupNoRights(), stops: true };
+    if (caught.failure === "not-found") return { text: m.backupMissing(), stops: true };
     return { text: retry.failed, stops: false };
   }
   const failure = caught as { stderr?: string; message?: string; cmd?: string };
@@ -67,14 +61,10 @@ function classified(
   )
     return { text: m.backupMissing(), stops: true };
   if (
-    /403|permission denied|denied to|authentication failed|could not read username|publickey|protected branch|remote rejected/i.test(
+    /returned error: 403|HTTP 403|403 forbidden|permission denied|denied to|authentication failed|could not read username|publickey|protected branch|remote rejected/i.test(
       text,
     )
   )
     return { text: m.backupNoRights(), stops: true };
   return { text: retry.failed, stops: false };
-}
-
-export function backupFailure(caught: unknown): string {
-  return classifyFailure(caught).text;
 }

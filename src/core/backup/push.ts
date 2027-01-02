@@ -28,6 +28,8 @@ export async function pushCommit(
   commit: string,
   branch: string,
   signal?: AbortSignal,
+  limitMs = PUSH_LIMIT_MS,
 ): Promise<void> {
-  await git(dir, ["push", address, `${commit}:${branch}`], { timeoutMs: PUSH_LIMIT_MS, signal });
+  // `limitMs`, not `timeoutMs`: only it ends git with GitTookTooLong, which reads as a time-out.
+  await git(dir, ["push", address, `${commit}:${branch}`], { limitMs, signal });
 }

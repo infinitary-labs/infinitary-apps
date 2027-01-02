@@ -85,7 +85,7 @@ async function fetchInstalls(
           ? `+refs/heads/${branch}:refs/heads/${branch}`
           : `+${INSTALLS_PREFIX}*:${INSTALLS_PREFIX}*`,
       ],
-      { timeoutMs: PUSH_LIMIT_MS },
+      { limitMs: PUSH_LIMIT_MS },
     );
   } catch (caught) {
     throw new BackupRefusal(requestFailure(caught));

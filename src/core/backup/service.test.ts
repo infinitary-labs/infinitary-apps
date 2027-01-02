@@ -4,12 +4,13 @@ import { backupAnswerSchema } from "@shared/backup";
 import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { type ShareGitHub, ShareGitHubError } from "../listings/shareGitHub";
+import { ShareGitHub, ShareGitHubError } from "../listings/shareGitHub";
 import { seedPersonalWorkspace } from "../personal/workspace";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { GitTookTooLong } from "../workspace/gitProcess";
 import { machineSegment, nameSlug } from "./branch";
-import { backupFailure, classifyFailure } from "./failure";
+import { classifyFailure } from "./failure";
+import { pushCommit } from "./push";
 import { BackupRecordFile } from "./record";
 import { PanelsBackup } from "./service";
 
@@ -93,8 +94,8 @@ describe("branch names", () => {
   });
 });
 
-// Its slowest case, the stalled push, runs in about 3 s; docs/test-cohorts/panels-backup.md records five times that, 20 s.
-vi.setConfig({ testTimeout: 20_000 });
+// Its slowest cases, the stops of a push held by a 6 s hook, take about 7 s; docs/test-cohorts/panels-backup.md records five times that, 35 s.
+vi.setConfig({ testTimeout: 35_000 });
 
 describe("PanelsBackup", () => {
   it("pushes nothing and changes nothing in the workspace before a repository is attached", async () => {
@@ -427,24 +428,87 @@ describe("what a stopped backup says", () => {
       cmd: "git push /tmp/x",
       stderr: " ! [rejected]        abc -> refs/heads/installs/m/live-1 (non-fast-forward)",
     });
-    const said = backupFailure(failure);
+    const said = classifyFailure(failure).text;
     expect(said).toBe(
       "This install's branch changed somewhere else, so the backup stopped instead of overwriting it.",
     );
   });
 
-  // The maintainer's review of the first part: a spent allowance passes by itself.
-  it("keeps going after GitHub's rate limit, but stops for a 403 that refuses the sign-in", () => {
-    const limited = new ShareGitHubError(
-      "GitHub answered 403 to GET /repos/acme/panels: API rate limit exceeded for user ID 7.",
-      403,
-    );
+  // A spent allowance passes by itself.
+  it("keeps going after GitHub's rate limit, told by its headers, but stops for a 403 that refuses the sign-in", async () => {
+    const answer = (rateLimit: { remaining: number; resetAt: string | null } | null) =>
+      new ShareGitHub({
+        call: async () => ({
+          status: 403,
+          requestId: null,
+          rateLimit,
+          retryAfterSeconds: null,
+          link: null,
+          body: JSON.stringify({ message: "Forbidden" }),
+        }),
+      });
+    // GitHub's primary limit names no words, only that no calls are left.
+    const limited = await answer({ remaining: 0, resetAt: "2027-01-02T12:00:00Z" })
+      .repository("acme/panels")
+      .catch((caught: unknown) => caught);
     expect(classifyFailure(limited)).toEqual({ text: m.backupFailed(), stops: false });
-    const refused = new ShareGitHubError(
-      "GitHub answered 403 to GET /repos/acme/panels: Resource not accessible by personal access token",
-      403,
-    );
+    const refused = await answer({ remaining: 4000, resetAt: null })
+      .repository("acme/panels")
+      .catch((caught: unknown) => caught);
     expect(classifyFailure(refused)).toEqual({ text: m.backupNoRights(), stops: true });
+  });
+
+  it("keeps retrying after GitHub rejects the sign-in on the read before a push, and lifts once it answers", async () => {
+    const { root, dir } = await workspace();
+    let reads = 0;
+    const github = {
+      repository: async (name: string) => {
+        reads += 1;
+        if (reads === 2)
+          throw new ShareGitHubError(
+            "GitHub answered 401 to GET /repos/acme/panels",
+            401,
+            "sign-in",
+          );
+        return { fullName: name, id: 7, private: true };
+      },
+    } as unknown as ShareGitHub;
+    const backup = await backupOf(dir, root, { github: () => github });
+    await backup.attach({ how: "repository", value: "acme/panels" });
+    await until(() => backup.view().failure === m.backupSignInFirst());
+    expect(backup.view().repository).not.toBeNull();
+    await until(() => reads >= 3);
+    await until(() => backup.view().failure !== m.backupSignInFirst());
+    await close(backup);
+  });
+
+  it("waits for a sign-in after GitHub rejects it, and stops only for a refusal", () => {
+    const rejected = new ShareGitHubError(
+      "GitHub answered 401 to GET /repos/acme/panels",
+      401,
+      "sign-in",
+    );
+    expect(classifyFailure(rejected)).toEqual({ text: m.backupSignInFirst(), stops: false });
+  });
+
+  it("ends a push that passes its limit as a time-out, which tries again", async () => {
+    const { root, dir, remote } = await workspace();
+    await commitPanel(dir, "clock", "export default null;");
+    const hook = join(remote, "hooks", "pre-receive");
+    writeFileSync(hook, "#!/bin/sh\nsleep 6\n");
+    chmodSync(hook, 0o755);
+    const commit = await git(dir, ["rev-parse", "HEAD"]);
+    const failure = await pushCommit(
+      dir,
+      remote,
+      commit,
+      "refs/heads/installs/studio-mac/live-1a2b",
+      undefined,
+      300,
+    ).catch((caught: unknown) => caught);
+    expect(failure).toBeInstanceOf(GitTookTooLong);
+    expect(classifyFailure(failure)).toEqual({ text: m.backupTimedOut(), stops: false });
+    expect(root).toBeTruthy();
   });
 
   it("reads only what git printed, so a commit id holding 403 on a lost connection still tries again", () => {

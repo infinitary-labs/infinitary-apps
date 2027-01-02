@@ -9,7 +9,7 @@ import { page, userEvent } from "vitest/browser";
 import { InstalledKeymap } from "../../src/main/keyboard";
 import { PROMPT_MIN_WIDTH } from "../../src/renderer/src/app/promptGeometry";
 import { useShellStore } from "../../src/renderer/src/app/store";
-import { fakeBridge } from "./bridge";
+import { type FakeBridge, fakeBridge } from "./bridge";
 import { freshHome, subscribed } from "./freshHome";
 import { messageBox } from "./prompt";
 import { openSize, openWindow } from "./window";
@@ -23,27 +23,7 @@ import { openSize, openWindow } from "./window";
 const KEY = "Ctrl+X m";
 
 test("at the narrowest box, every language's return hint names Emacs's Ctrl+X m whole on its one line", async () => {
-  document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "linux");
-  const keymap = new InstalledKeymap(
-    {
-      keymap: () => ({ saved: presetKeymap("emacs"), unreadable: false }),
-      setKeymap: () => {},
-      subscribe: () => () => {},
-    },
-    "ctrl",
-  );
-  const bridge = fakeBridge(subscribed(freshHome()));
-  bridge.answer("inf:keyboard:keymap", () => keymap.current());
-  bridge.answer("inf:keyboard:panels", (panels) => keymap.setPanels(panels));
-  await openSize();
-  await openWindow(bridge);
-  await expect.poll(() => messageBox() !== null).toBe(true);
-  const space = Number.parseFloat(
-    getComputedStyle(document.documentElement).getPropertyValue("--space-4"),
-  );
-  await page.viewport(PROMPT_MIN_WIDTH + 2 * space, 800);
-  const dock = document.querySelector<HTMLElement>("[data-prompt-dock]");
-  await expect.poll(() => dock?.getBoundingClientRect().width).toBe(PROMPT_MIN_WIDTH);
+  await narrowestBox();
 
   const shown: { language: string; hint: string; width: number; room: number }[] = [];
   for (const language of CATALOG_LANGUAGES.filter((tag) => !isPseudoLanguage(tag))) {
@@ -66,6 +46,90 @@ test("at the narrowest box, every language's return hint names Emacs's Ctrl+X m 
   expect(shown.filter(({ hint, width, room }) => !hint.includes(KEY) || width > room)).toEqual([]);
 });
 
+// #1129: Enter while dictated words come back sends the message once they are in, and the
+// empty box says so (docs/composer.md, "Enter while the words come back").
+test("at the narrowest box, every language says whole that the message sends once transcribed", async () => {
+  await narrowestBox();
+  useShellStore.setState({ transcribing: true, voiceField: null });
+  messageBox()?.focus();
+  await userEvent.keyboard("{Enter}");
+
+  const shown: { language: string; hint: string; width: number; room: number }[] = [];
+  for (const language of CATALOG_LANGUAGES.filter((tag) => !isPseudoLanguage(tag))) {
+    const forms = inLanguage(language, () => [
+      m.composerHintQueued({ key: "Esc" }),
+      m.composerHintQueuedShort(),
+    ]);
+    useShellStore.setState({ language });
+    await expect.poll(() => forms.includes(hint())).toBe(true);
+    shown.push({ language, hint: hint(), ...measured() });
+  }
+  expect(shown.filter(({ width, room }) => width > room)).toEqual([]);
+});
+
+// The maintainer's review of #3149: while words come back into an empty box, Interrupt "should
+// stand just before Submit, as it does with a draft", and the hint must not run under it.
+test("at the narrowest box, Interrupt stands before Submit and clear of the hint while words come back, in every language", async () => {
+  const bridge = await narrowestBox();
+  bridge.push("inf:firstmate:turn", { turn: { id: "turn-1", offered: true } });
+  useShellStore.setState({ transcribing: true, voiceField: null, queuedSend: null });
+  messageBox()?.focus();
+
+  const shown: ({ language: string; hint: string } & ReturnType<typeof gaps>)[] = [];
+  const everyLanguage = async (forms: () => string[]) => {
+    for (const language of CATALOG_LANGUAGES.filter((tag) => !isPseudoLanguage(tag))) {
+      const expected = inLanguage(language, forms);
+      useShellStore.setState({ language });
+      await expect
+        .poll(() => document.documentElement.lang === language && expected.includes(hint()))
+        .toBe(true);
+      shown.push({ language, hint: hint(), ...gaps(inLanguage(language, m.uiVoiceSubmit)) });
+    }
+  };
+  await everyLanguage(() => [m.shellPromptTranscribing(), m.shellPromptTranscribingShort()]);
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => useShellStore.getState().queuedSend).not.toBeNull();
+  await everyLanguage(() => [
+    m.composerHintQueued({ key: "Esc" }),
+    m.composerHintQueuedShort(),
+    m.shellPromptTranscribingShort(),
+  ]);
+  expect(
+    shown.filter(({ toSubmit, toHint }) => toSubmit < 0 || toSubmit > 16 || toHint < 0),
+  ).toEqual([]);
+});
+
+let opened: Promise<FakeBridge> | undefined;
+
+/** The file's one window, on Emacs's keys, at the narrowest width the message box is drawn. */
+function narrowestBox(): Promise<FakeBridge> {
+  opened ??= (async () => {
+    document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "linux");
+    const keymap = new InstalledKeymap(
+      {
+        keymap: () => ({ saved: presetKeymap("emacs"), unreadable: false }),
+        setKeymap: () => {},
+        subscribe: () => () => {},
+      },
+      "ctrl",
+    );
+    const bridge = fakeBridge(subscribed(freshHome()));
+    bridge.answer("inf:keyboard:keymap", () => keymap.current());
+    bridge.answer("inf:keyboard:panels", (panels) => keymap.setPanels(panels));
+    await openSize();
+    await openWindow(bridge);
+    await expect.poll(() => messageBox() !== null).toBe(true);
+    const space = Number.parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--space-4"),
+    );
+    await page.viewport(PROMPT_MIN_WIDTH + 2 * space, 800);
+    const dock = document.querySelector<HTMLElement>("[data-prompt-dock]");
+    await expect.poll(() => dock?.getBoundingClientRect().width).toBe(PROMPT_MIN_WIDTH);
+    return bridge;
+  })();
+  return opened;
+}
+
 function hint(): string {
   return messageBox()?.placeholder ?? "";
 }
@@ -84,4 +148,20 @@ function measured(): { width: number; room: number } {
       Number.parseFloat(style.paddingLeft) -
       Number.parseFloat(style.paddingRight),
   };
+}
+
+/** The empty space from Interrupt to Submit after it and to the centered hint before it, in reading order. */
+function gaps(submitLabel: string): { toSubmit: number; toHint: number } {
+  const field = messageBox();
+  const row = field?.closest("[data-voice-input-text]");
+  const interrupt = row?.querySelector("[data-interrupt-firstmate]")?.getBoundingClientRect();
+  const submit = row?.querySelector(`[aria-label="${submitLabel}"]`)?.getBoundingClientRect();
+  if (!field || !row || !interrupt || !submit)
+    throw new Error("Interrupt or Submit is not in the message box's row");
+  const { width, room } = measured();
+  const start = field.getBoundingClientRect().left;
+  const middle = start + Number.parseFloat(getComputedStyle(field).paddingLeft) + room / 2;
+  return getComputedStyle(row).direction === "rtl"
+    ? { toSubmit: interrupt.left - submit.right, toHint: middle - width / 2 - interrupt.right }
+    : { toSubmit: submit.left - interrupt.right, toHint: interrupt.left - (middle + width / 2) };
 }

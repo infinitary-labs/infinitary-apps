@@ -35,7 +35,8 @@ export function keepWordsByFirstMate(
       return;
     }
     // Words typed since the window started are newer than the kept ones.
-    if (kept && get().inputText === "") set({ inputText: kept, inputCaret: kept.length });
+    if (kept && get().inputText === "")
+      set({ inputText: kept, inputCaret: kept.length, queuedSend: null });
   };
   settle(get());
   return subscribe((state, previous) => {

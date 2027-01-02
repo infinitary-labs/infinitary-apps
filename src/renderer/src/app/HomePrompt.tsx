@@ -17,7 +17,7 @@ import { CallNotice } from "./CallNotice";
 import { ComposerNotice } from "./ComposerNotice";
 import { ControlOffNotice } from "./ControlOffNotice";
 import { scrollShownCard } from "./cardStage";
-import { mainInputHeld, recordingIntoMain } from "./composer";
+import { mainInputHeld, recordingIntoMain, transcribingIntoMain } from "./composer";
 import { DiagnosticsNotice } from "./DiagnosticsNotice";
 import { useGateUp } from "./FirstRunGate";
 import { focusTakenElsewhere } from "./focusRecovery";
@@ -233,7 +233,8 @@ export const HomePrompt = memo(function HomePrompt({
   const dictation = useShellStore((s) => s.dictation);
   const voiceSupported = useShellStore((s) => s.voiceSupported);
   // Another field's recording is drawn at that field (docs/composer.md, "Voice").
-  const transcribing = useShellStore((s) => s.transcribing && s.voiceField === null);
+  const transcribing = useShellStore(transcribingIntoMain);
+  const queued = useShellStore((s) => s.queuedSend !== null);
   const firstRun = useShellStore((s) => s.firstRun);
   const held = useShellStore(mainInputHeld);
   const gateUp = useGateUp();
@@ -385,14 +386,16 @@ export const HomePrompt = memo(function HomePrompt({
         data-voice-transcribing={transcribing ? "true" : "false"}
         // One of the window's parts F6 moves between (./regions.ts).
         data-window-region="main-message"
-        // Esc on a replacing draft only drops the mark and keeps the words;
-        // the next Esc does what it always does (docs/composer.md "Recall
-        // and a failed send").
+        // Esc takes back a send that waits for dictated words, then drops a
+        // replacing draft's mark, one press each and the words kept; the next
+        // Esc does what it always does (docs/composer.md "Enter while the
+        // words come back", "Recall and a failed send").
         onKeyDownCapture={(event) => {
           if (inputRef.current && interruptFromField(event, inputRef.current)) return;
           if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
           if (event.target !== inputRef.current) return;
-          if (!useShellStore.getState().dropReplacing()) return;
+          const { dropQueuedSend, dropReplacing } = useShellStore.getState();
+          if (!dropQueuedSend() && !dropReplacing()) return;
           event.preventDefault();
           event.stopPropagation();
         }}
@@ -463,6 +466,8 @@ export const HomePrompt = memo(function HomePrompt({
           onRecall={recallLastSent}
           onScrollCard={scrollShownCard}
           replacing={replacing}
+          transcribing={transcribing}
+          queued={queued}
           onChange={(e) => setInputText(e.target.value)}
           onKeystroke={keystroke}
           onAbandon={abandonRecording}

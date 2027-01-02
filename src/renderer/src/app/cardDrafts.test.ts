@@ -80,6 +80,7 @@ function windowWith(
     sendingReplies: {},
     sendingMessages: 0,
     awaitedPresses: [],
+    wordsOwed: [],
     presses: [],
     waitingPress: null,
     openTaskIds: new Set(["task-1"]),

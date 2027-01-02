@@ -221,6 +221,7 @@
   "shellVoiceMicUnavailable": "Micro không khả dụng. Bạn vẫn có thể gõ.",
   "shellVoiceModelSize": "1,6 GB",
   "shellVoiceNotNow": "Để sau",
+  "shellVoiceNothingHeard": "Không nghe thấy gì nên tin nhắn của bạn chưa được gửi.",
   "shellVoiceOpenSettings": "Mở Cài đặt hệ thống",
   "shellVoiceOpenWindowsSettings": "Mở Cài đặt Windows"
 }

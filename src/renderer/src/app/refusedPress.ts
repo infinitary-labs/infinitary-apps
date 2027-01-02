@@ -47,7 +47,10 @@ export function backInMessageBox(
   const back = asMessage(press);
   const lead = back && s.inputText ? `${back}\n\n` : back;
   const { pastes = [], files = [], images = [] } = press.held ?? {};
+  const carried = [back, ...pastes, ...files, ...images].some(Boolean);
   return {
+    // Nobody pressed Enter for these words here, so a send waiting for dictated ones stops.
+    ...(carried ? { queuedSend: null } : {}),
     inputText: lead + s.inputText,
     inputCaret: s.inputCaret === null ? null : s.inputCaret + lead.length,
     pastes: [...pastes, ...s.pastes],

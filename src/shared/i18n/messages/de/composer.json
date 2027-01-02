@@ -5,6 +5,8 @@
   "composerFolderNotProject": "Dieser Ordner konnte nicht als Projekt hinzugefügt werden.",
   "composerFolderProject": "Dieser Ordner ist schon eines deiner Projekte.",
   "composerHintFeedback": "{command}: dem Macher von Infinitary ein Problem oder eine Idee mitteilen",
+  "composerHintQueued": "wird nach dem Umwandeln gesendet\u2003{key} lässt den Text hier",
+  "composerHintQueuedShort": "sendet nach Umwandlung",
   "composerHintReplaces": "ersetzt",
   "composerHintSendsAsNew": "sendet als neue",
   "composerLines": {

@@ -221,6 +221,7 @@
   "shellVoiceMicUnavailable": "마이크를 쓸 수 없어요. 그래도 입력할 수 있어요.",
   "shellVoiceModelSize": "1.6 GB",
   "shellVoiceNotNow": "나중에",
+  "shellVoiceNothingHeard": "들린 말이 없어서 메시지를 보내지 않았어요.",
   "shellVoiceOpenSettings": "시스템 설정 열기",
   "shellVoiceOpenWindowsSettings": "Windows 설정 열기"
 }

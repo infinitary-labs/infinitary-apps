@@ -229,6 +229,7 @@
   "shellVoiceMicUnavailable": "O microfone está indisponível. Você ainda pode digitar.",
   "shellVoiceModelSize": "1,6 GB",
   "shellVoiceNotNow": "Agora não",
+  "shellVoiceNothingHeard": "Nada foi ouvido, então sua mensagem não foi enviada.",
   "shellVoiceOpenSettings": "Abrir Ajustes do Sistema",
   "shellVoiceOpenWindowsSettings": "Abrir Configurações do Windows"
 }

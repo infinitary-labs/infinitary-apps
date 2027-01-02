@@ -233,6 +233,7 @@
   "shellVoiceMicUnavailable": "Микрофон недоступен. Вы по-прежнему можете печатать.",
   "shellVoiceModelSize": "1,6 ГБ",
   "shellVoiceNotNow": "Не сейчас",
+  "shellVoiceNothingHeard": "Ничего не было слышно, поэтому сообщение не отправлено.",
   "shellVoiceOpenSettings": "Открыть Системные настройки",
   "shellVoiceOpenWindowsSettings": "Открыть Параметры Windows"
 }

@@ -32,7 +32,7 @@ The shell stays clear at every height - its hairline alone, never acrylic, never
 At rest beside a card on a phone's page (`oneLine`) it stays that pill whatever the draft holds, with no Add files and no foot row; focus opens it to the whole draft.
 In the card overlay (`docs/card-overlay.md`) the same input hangs 12px under the pager, typed only, no wider than the card or 560px, on the overlay's pill surface (`--bg-1`, `--line-1`, `--shadow-2`) so it reads over any scene; the newest round above it stands on the same surface at `--radius-m`.
 
-Rows, top to bottom: the chip row (only when something is attached), the text, and the foot row (only when the draft is multi-line - it holds a line break, wraps, or carries a chip - or while recording).
+Rows, top to bottom: the chip row (only when something is attached), the text, and the foot row (only when the draft is multi-line - it holds a line break, wraps, or carries a chip - while recording, or while a draft waits to send with its dictated words).
 While the first mate works, Interrupt stands just before Call or Submit: a neutral 32 px icon button, a filled 10 px rounded square, never red, since nothing is lost.
 Over the empty field it stands on the field's end and the centered hint keeps its place; a hint that would touch it takes a shorter form.
 Once pressed it rests at 0.4 opacity until the turn ends.
@@ -139,6 +139,13 @@ With an empty draft the text row folds away, so recording from an empty input is
 The transcript lands at the caret, with a space before it only when the character before is not already a space (or the start), and a space after it only when the next character is not a space or closing punctuation.
 Esc abandons and never clears a draft.
 
+Enter while the words come back: the message sends by itself once they are in, so nobody waits to press it (#1129).
+Submit stands at the end of the pill while the main input transcribes, in the Call button's place when nothing is typed.
+Pressed, it dims to 40% and the input says what happens next, in `--fg-3`: an empty field's hint reads "sends once transcribed Esc keeps it here" (or the narrow form "sends once transcribed"), and a draft gets the foot row with the same words and Esc as a `KeyCap`.
+Interrupt stands just before Submit there as it does before Call; an empty field too narrow for those words beside both reads "transcribing", and the dimmed Submit alone shows that the message waits.
+Esc or an edit takes the send back: the hint goes, the words still land, and Enter sends as always.
+No color and no motion mark it: it is a wait the person asked for, not news.
+
 Dictating into another field: the key writes where the person is typing.
 With focus in a card's reply, a note's comment or the crewmate's message box, the recording is that field's, and the main input stays as it was: no waveform pill, no "transcribing" hint.
 That field keeps its draft on screen, read-only and dimmed to the same 55%, and keeps the focus.
@@ -157,7 +164,7 @@ A trailing line break stays in the draft while typing.
 Under the pill: the quiet notice strip, at the pill's own width (edges aligned, `box-sizing: border-box`), `--bg-1` on a `--line-1` hairline, `--radius-m`, one `--text-sm` `--fg-2` sentence or two and at most two `sm` buttons on the right (ghost for the way out, primary for the acknowledgement).
 It hangs in its own container below the input, keeping the input in place while the notice fits beneath it.
 When a refusal needs more room, the input lifts enough to keep the whole notice in the window, and first-launch setup stays above the input in its own scrolling band.
-It carries the voice model's download consent, progress and errors, microphone access (macOS asking, which clears by itself once answered; access off, with "Close" / "Open System Settings", and on Linux naming the desktop's privacy settings with "Close" alone; a computer whose administrator decides, with "Close"), the recording guard's stop after 20 minutes of talk, with "Close", the first launch's Diagnostics disclosure ("Turn off" / "OK"), and the composer's own line (one ghost "Dismiss notice") when it kept what the captain typed or pasted instead of taking it: "Up to 4 pictures per message.", "That picture is over 5 MB.", "Too long to send.
+It carries the voice model's download consent, progress and errors, microphone access (macOS asking, which clears by itself once answered; access off, with "Close" / "Open System Settings", and on Linux naming the desktop's privacy settings with "Close" alone; a computer whose administrator decides, with "Close"), the recording guard's stop after 20 minutes of talk, with "Close", a message kept because the recording it waited for held nothing to hear, with "Close", the first launch's Diagnostics disclosure ("Turn off" / "OK"), and the composer's own line (one ghost "Dismiss notice") when it kept what the captain typed or pasted instead of taking it: "Up to 4 pictures per message.", "That picture is over 5 MB.", "Too long to send.
 Trim it, or paste the long part so it goes as a file." and "That message did not send.", "Up to 4 files per message." and "That text is over 5 MB."
 The same line says when a change made anywhere in the window is made but the disk did not confirm its save: "This change is made, but the disk did not confirm it was saved.
 A power cut could undo it."

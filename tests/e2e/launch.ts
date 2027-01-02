@@ -244,6 +244,12 @@ export type LaunchOptions = {
    * (`writeVoiceHelperStandIn`'s `stuckOnce`).
    */
   voiceHelperStuckOnce?: string;
+  /**
+   * A folder the stand-in voice helper holds each recording's words for,
+   * until the spec lets them go with `letWordsGo`: the wait of a slow
+   * computer, as long as the spec needs it.
+   */
+  voiceWordsHeldIn?: string;
   /** Keep the fake device but use the app permission handlers instead of Chromium auto-grant. */
   useAppMediaPermissions?: boolean;
   /**
@@ -741,10 +747,10 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
       ...(options.useAppVoiceHelper
         ? {}
         : {
-            INFINITARY_VOICE_HELPER_ENTRY: writeVoiceHelperStandIn(
-              options.voiceTranscript ?? "",
-              options.voiceHelperStuckOnce,
-            ),
+            INFINITARY_VOICE_HELPER_ENTRY: writeVoiceHelperStandIn(options.voiceTranscript ?? "", {
+              stuckOnce: options.voiceHelperStuckOnce,
+              wordsHeldIn: options.voiceWordsHeldIn,
+            }),
           }),
       // The Claude transport runs the client the MACHINE has installed (F14),
       // and a developer's real one must never be spawned by a test. Every

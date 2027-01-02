@@ -517,8 +517,38 @@ Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS
 - The field reports its caret (`onSelect`, blur) into `inputCaret`.
   `insertVoiceTranscript(draft, caret, transcript)` puts the transcript there, with a space before it only when the character before is not a space, an opening bracket or the start, and a space after it only when the next character is not a space or closing punctuation.
   The caret lands after it through `focusCaret`, a caret position tied to one focus request (a card closing keeps the selection instead).
-  A submit from the recording inserts the same way, then sends.
+  A submit from the recording inserts the same way, then sends ("Enter while the words come back").
 - Typing still holds the listening state; Esc abandons a recording and never clears a draft.
+
+### Enter while the words come back
+
+Enter or Submit while the main message's words are still being transcribed sends the message by itself once they are in (#1129): hold the key, talk, let go, press Enter.
+Submit pressed on the recording itself waits the same way.
+The waiting send is `queuedSend` in `src/renderer/src/app/composer.ts`; it lives only as long as that transcription.
+
+- The message box takes focus when its recording ends, not only when its words arrive, so an Enter pressed in between reaches the box and never a card's button that held focus.
+- Submit shows while the words come back even with nothing typed, and dims once the send waits.
+  An empty box says "sends once transcribed Esc keeps it here" as its hint, or "sends once transcribed" where it is narrow; a box with a draft says it in the foot row.
+- While the first mate can be interrupted, Interrupt stands just before Submit over the empty box's end, as it does before Call, and the hint stays centered.
+  Where the hint would then run under Interrupt, it reads "transcribing", before Enter and after it; after Enter the dimmed Submit is what shows that the send waits (`queuedSendHint`).
+- One message goes, once: the draft with the words at the caret, after any file still being prepared.
+  Pictures, files and long pastes added while it waits go with it.
+  It points at the card, task and project filter that were shown when it was sent off, so paging to another card meanwhile does not change what it is about.
+- Esc in the box takes the send back, before it drops a replacing draft's mark; so does editing the draft, here or in the card overlay's box, recalling the last message or starting a draft with words.
+  A click on Submit hands the focus to the box, so Esc reaches it then too.
+  Words, picks or files put back in the box do the same, from a message that did not go or a card's refused answer, since nobody pressed Enter for them there.
+  The dictated words still land and wait for Enter, and Enter before they land sends it off again.
+- A message never leaves without its words:
+  a transcription or a piece of one that fails,
+  a recording with nothing heard,
+  a newer recording and dictation turned off each drop the waiting send and keep the draft.
+  With nothing heard, a line under the box says so and that the message was not sent (`shellVoiceNothingHeard`); it goes with Close, the next recording or the message being sent.
+  A long recording whose earlier pieces brought words still sends when its last piece is silent, and a silent recording nobody pressed Enter for says nothing.
+- A newer recording keeps the words a send waited for (`wordsOwed` in `src/renderer/src/app/voice.ts`): they still land in the message box, ahead of the newer one's own, and wait there for Enter.
+  That holds when the newer recording writes into another field too, such as a card's reply, which keeps the focus as they land.
+  Until they land the box says it is transcribing, and Enter in it waits for them again.
+  Without that Enter, a recording's words still coming back are dropped when a newer one starts.
+- A card's reply, a note's comment and the crewmate's message box wait for their words as before.
 
 ### Talking for a long time
 
@@ -530,7 +560,7 @@ Each piece is decoded in the language Whisper hears in its first 30 seconds, so 
 A piece that cannot be transcribed says so under the field, and listening goes on.
 A recording guard ends a recording left on by mistake after 20 minutes, about the main message's 20,000 characters at 150 words a minute: the last piece's words still land, and a line under the field says it stopped, with Close.
 In tap mode the next press of the key is the stop the person meant, so it opens nothing and drops nothing; a hold that runs into the guard ends at its release, and the press after either starts talking again.
-Abandoning a recording, or a newer one replacing it, drops its pieces still coming back.
+Abandoning a recording drops its pieces still coming back, and so does a newer one unless a send waited for them ("Enter while the words come back").
 
 ### Where the words go
 
@@ -541,8 +571,10 @@ The voice store keeps that field as `voiceField`, an opaque handle, and names no
 The words go in at that field's caret with the same `insertVoiceTranscript` spacing, the field keeps focus and the caret goes after them.
 While it records, that field keeps its draft read-only and dimmed, and a mark row under it draws abandon · waveform · accept, with no submit (`DictationMark`, `src/renderer/src/design/voice/VoiceInput.tsx`); "transcribing what you said" takes that row while the words come back.
 Microphone lines and voice errors draw under the field that records (`VoiceNotice`'s `field`), and the main message keeps its own pill and hint.
+A line about words the main message waited for draws under the main message, whatever field a newer recording writes into (`voiceNoticeField`).
 Enter in a field that records sends nothing, and Esc there abandons the recording and keeps the draft, before the field's own Escape.
 A field that leaves the page before its words come back hands the recording, its words and its lines to the main message, so nothing said is lost.
+A message waiting to be sent then stays in the box, since nobody pressed Enter for those words there.
 Each field keeps its own limit: dictated words are never cut, and a field past its limit says so and sends nothing until trimmed ("The card reply row"; `docs/card-threads.md`, "Pointing at a card"; `docs/task-card-tabs.md`, "Typing").
 The other fields still stop every other key at the field: the dictation key is the one key that passes.
 Under control of a task's browser with focus on its page, the keys the page takes stay the page's: right ⌥ and right ⌃ go to the page and record nothing (`TaskBrowserView.tsx`, `docs/task-browser.md`).
@@ -735,7 +767,10 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   read from the turns the window sends),
   `tests/e2e/now-panel.spec.ts` (at the narrowest stage the empty hint stays on its one line),
   `tests/browser/return-hint-narrow.test.tsx` (at the narrowest box,
-  every language's return hint names Emacs's Ctrl+X m whole on its one line),
+  every language's return hint names Emacs's Ctrl+X m,
+  and its waiting send's hint reads,
+  whole on its one line,
+  and Interrupt stands before Submit and clear of the hint while words come back),
   `tests/e2e/card-threads.spec.ts` (a reply past the limit sends nothing;
   the reply field keeps its empty height on the first character and grows one line at a time;
   a reply typed over two lines with Shift+Enter keeps them in the thread;
@@ -744,12 +779,26 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   and a reply typed over two lines with Shift+Enter shows both),
   the desktop lane's `voice-prompt-focus.spec.ts` (a transcript at the caret mid-draft,
   the draft visible while recording),
+  the desktop lane's `voice-send-after-words.spec.ts` (Enter while the words come back:
+  from an empty box and with a draft,
+  Esc taking it back after Enter and after a click on Submit,
+  words left waiting without Enter,
+  a silent recording keeping the draft and saying so,
+  a picture and a file added during the wait going with it,
+  focus leaving a card's button,
+  and a newer recording,
+  into the box or a card's reply,
+  keeping the first one's words),
   the desktop lane's `voice-fields.spec.ts` (the dictation key writes into a card's reply by a hold and a note's comment by taps,
   at their caret with the focus kept,
   and Esc while the reply records abandons it and keeps the draft;
-  both voice journeys supply their speech through `tests/e2e/speech.ts`),
+  the voice journeys supply their speech through `tests/e2e/speech.ts`),
   `src/renderer/src/app/store.voice.test.ts` (a recording into the focused field never touches the main message,
-  and a field that leaves first hands its words to the main message),
+  a field that leaves first hands its words to the main message,
+  what drops a send waiting for its words,
+  words put back in the box among it,
+  a silent last piece that does not,
+  and the words it waited for once a newer recording starts),
   `tests/browser/stage-reveals-reply-focus.test.tsx` (after a reply by Enter or by Chat,
   the next reply is typed straight into the field),
   `tests/browser/waiting-pictures.test.tsx` (a waiting picture's thumbnail at its shape,

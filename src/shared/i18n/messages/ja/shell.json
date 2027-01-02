@@ -221,6 +221,7 @@
   "shellVoiceMicUnavailable": "マイクを使用できません。入力はできます。",
   "shellVoiceModelSize": "1.6 GB",
   "shellVoiceNotNow": "今はしない",
+  "shellVoiceNothingHeard": "何も聞き取れなかったため、メッセージは送信していません。",
   "shellVoiceOpenSettings": "システム設定を開く",
   "shellVoiceOpenWindowsSettings": "Windows の設定を開く"
 }

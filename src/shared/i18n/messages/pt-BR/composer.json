@@ -5,6 +5,8 @@
   "composerFolderNotProject": "Não foi possível adicionar essa pasta como projeto.",
   "composerFolderProject": "Essa pasta já é um dos seus projetos.",
   "composerHintFeedback": "{command}: conte ao criador do Infinitary um problema ou uma ideia",
+  "composerHintQueued": "envia após transcrever\u2003{key} deixa o texto aqui",
+  "composerHintQueuedShort": "envia após transcrever",
   "composerHintReplaces": "substitui",
   "composerHintSendsAsNew": "envia como nova",
   "composerLines": {

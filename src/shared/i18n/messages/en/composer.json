@@ -5,6 +5,8 @@
   "composerFolderNotProject": "That folder could not be added as a project.",
   "composerFolderProject": "That folder is already one of your projects.",
   "composerHintFeedback": "{command}: tell Infinitary's maker about a problem or an idea",
+  "composerHintQueued": "sends once transcribed\u2003{key} keeps it here",
+  "composerHintQueuedShort": "sends once transcribed",
   "composerHintReplaces": "replaces",
   "composerHintSendsAsNew": "sends as new",
   "composerLines": {

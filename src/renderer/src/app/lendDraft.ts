@@ -85,6 +85,8 @@ function takeKept(get: ShellGet, set: ShellSet): void {
         attachments: back.attachments,
         replacing: back.replacing,
         inputCaret: null,
+        // A send waiting on an empty box's dictated words was not for these.
+        queuedSend: null,
         ...(back.lastSent ? { lastSent: back.lastSent } : {}),
       });
     })
@@ -120,6 +122,8 @@ export function followOverlayLending(get: ShellGet, set: ShellSet): void {
             attachments: back.attachments,
             replacing: back.replacing,
             inputCaret: null,
+            // Words changed in the overlay are an edit, so a send waiting for dictated words stops.
+            ...(back.inputText === lent.inputText ? {} : { queuedSend: null }),
           }
         : {}),
       // A message sent from the overlay is the one Up brings back, unless one was sent here since.

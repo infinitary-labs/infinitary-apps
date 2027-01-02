@@ -13,6 +13,8 @@ internal class PhoneSessionSignIns {
     var onEnded: ((String) -> Unit)? = null
     /** A sign-in some phone or window named, whole after one of its steps (docs/android/subscriptions.md). */
     var onFlow: ((JsonElement) -> Unit)? = null
+    /** The computer took a press that adds the projects of this card. */
+    var onAdding: ((card: String) -> Unit)? = null
     /** Whether the computer runs a sign-in under the name this phone gives it (`named-sign-ins`). */
     var named = false; private set
 
@@ -32,5 +34,11 @@ internal class PhoneSessionSignIns {
         private const val ENDED = "inf:app:sign-in-ended"
         private val FLOW = PhoneRequest.`authFlow`.raw
         val CHANNELS = setOf(PAGE, ENDED, FLOW)
+
+        /** Whether a press, as its request's arguments name it, adds a card's projects. */
+        fun adds(cards: List<PhoneCard>, args: List<JsonElement>): Boolean =
+            cards.firstOrNull { it.id == args.firstOrNull().text }?.actions.orEmpty().any {
+                it["id"].text == args.getOrNull(1).text && it["effect"]["op"].text == "add-project"
+            }
     }
 }

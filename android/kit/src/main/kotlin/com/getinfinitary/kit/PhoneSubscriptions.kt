@@ -102,7 +102,7 @@ val PhoneSession.subscriptionsHome: SubscriptionsHome
         override val canChange get() = this@subscriptionsHome.canChange
         override val namesSignIns get() = signIns.named
         override var onFlow by this@subscriptionsHome.signIns::onFlow
-        override var onAdding by this@subscriptionsHome::onAdding
+        override var onAdding by this@subscriptionsHome.signIns::onAdding
     }
 
 /**

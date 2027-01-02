@@ -362,8 +362,6 @@ class PhoneSession(
     var homeVersionKeepsGitHub = false; private set
 
     internal val signIns = PhoneSessionSignIns()
-    /** The computer took a press that adds the projects of this card. */
-    var onAdding: ((card: String) -> Unit)? = null
     /** The computer takes a sign-in's return from this phone (`sign-in-return`), said in its welcome or folded into major 16. */
     var homeTakesSignInReturn = false; private set
     /** The computer removes a client file kept before its account signs in. */
@@ -435,10 +433,8 @@ class PhoneSession(
         { _taps.tryEmit(Unit) },
         ::readTurn,
         ::noteUsage,
-        { args -> _cards.value.firstOrNull { it.id == args.firstOrNull().text }?.actions.orEmpty().any {
-            it["id"].text == args.getOrNull(1).text && it["effect"]["op"].text == "add-project"
-        } },
-        { card -> onAdding?.invoke(card) },
+        { args -> PhoneSessionSignIns.adds(_cards.value, args) },
+        { card -> signIns.onAdding?.invoke(card) },
     )
     private var syncedCards: List<PhoneCard> = emptyList()
     private var syncedThreads: Map<String, JsonElement> = emptyMap()

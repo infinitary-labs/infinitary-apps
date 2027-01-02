@@ -319,6 +319,12 @@ export type HoldOverride = {
    * on an override saved before it was kept.
    */
   card?: string;
+  /**
+   * When the captain gave the words, which recording them, or recording them again, never moves:
+   * a stop the crew declared after this ends their pass on asking first. Absent where their
+   * source kept no time, which `at` then gives.
+   */
+  heardAt?: number;
   at: number;
 };
 
@@ -473,6 +479,12 @@ export function directionOverrideEndedWords(
   return `The captain's direction d:${override.direction.id} was revised or retired, so the standing override on this task that cited it ended: ${holdNames(override.holds)} hold again, and its words no longer stand in for your consent asks.`;
 }
 
+/** What a crewmate is served when a stop its crew declared ends the captain's words on asking first. */
+export function crewStopOverrideEndedWords(override: Pick<HoldOverride, "holds">): string {
+  // i18n-exempt: served to a crewmate, never shown to a person
+  return `The stop declared on this task ended what the captain's words had passed on it: ${holdNames(override.holds)} holds again, so its merge waits for the captain's click on its merge card, or for words they give after the stop.`;
+}
+
 /** What a crewmate is served when the captain takes his override back (INF-1216). */
 export function overrideTakenBackWords(override: Pick<HoldOverride, "holds">): string {
   return `The captain took back their standing override on this task: ${holdNames(override.holds)} hold again, and their earlier words no longer stand in for your consent asks.`;
@@ -604,9 +616,13 @@ export function holdNamedIn(text: string): HoldKind | undefined {
 /**
  * `text` with every hold sentence taken out, for a line the captain reads:
  * the sentences speak to the agents who act on a refusal, and his own line
- * says what happened in his words. Only the exact sentences above are taken.
+ * says what happened in his words. Only the exact sentences above are taken,
+ * and each as `reworded` serves it, for a reader whose tools have other names.
  */
-export function withoutHoldWords(text: string): string {
+export function withoutHoldWords(
+  text: string,
+  reworded: (sentence: string) => string = (sentence) => sentence,
+): string {
   let out = text;
   for (const kind of Object.keys(HOLDS) as HoldKind[]) {
     const hold = HOLDS[kind];
@@ -617,7 +633,7 @@ export function withoutHoldWords(text: string): string {
             softHoldWords(kind as Exclude<HoldKind, FixedHold>, "firstmate"),
             softHoldWords(kind as Exclude<HoldKind, FixedHold>, "crewmate"),
           ];
-    for (const sentence of sentences)
+    for (const sentence of [...sentences, ...sentences.map(reworded)])
       out = out.split(` ${sentence}`).join("").split(sentence).join("");
   }
   return out;

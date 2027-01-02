@@ -457,6 +457,11 @@ While no command runs, and none the window started or restarted is still waiting
 Joining by its address works there too, as an installed app's first launch offers it (INF-1827, INF-4935): the command's first mate keeps this computer's SSH trust and Infinitary's own key, so the window asks it each step with `inf:devices:link-at`, and it signs in to the other computer and answers the link to the window's program alone, never its page (`BesideWindow.linkAt`, `PROGRAM_ONLY_CHANNELS`).
 The window then joins with the held link as a pasted one joins, stopping the command as above.
 A command from before that request does not list the `join-by-address-beside` change, and the window says it could not ask that computer for a link.
+Setting a new first mate up from beside the command signs in the same way,
+with `inf:devices:home-at` in place of the link's request,
+and stops nothing:
+the command keeps running and the window keeps showing it until a press shows the new one (`docs/first-launch.md`,
+"From a window that shows a first mate").
 Beside a boot entry the window did not set up, which would start the command again at the next boot, joining is refused, by its link or its address.
 Leave from the joined computer's first mate then starts the app again in a new process, never a first mate in the window's own browser profile, and that launch starts the command again as any launch does (`ShellHome.becomeHomeAgain`, `src/main/shellHome.ts`).
 
@@ -525,7 +530,14 @@ The first mate stores each setting once and tells the window, the window applies
 - **Drawn before the first welcome.**
   The window is made at once, drawn with the look it keeps, while the command's first mate is still starting, instead of after its welcome (`BesideWindow.start`).
   What the window asks the first mate before that welcome, a message typed meanwhile among them, waits and goes in the order it was asked once the welcome was read and the window said it is here (`held`).
-  A first mate that never welcomes it leaves the window under its notice ("When the command stops" below), and what waited is refused as out of reach, so a message waiting comes back to the message box.
+  A first mate that never welcomes it leaves the window under its notice ("When the command stops" below),
+  and what waited is refused as out of reach;
+  a message sent before the welcome keeps waiting in the message box and goes once the first mate is ready (`docs/composer.md`,
+  "At launch").
+  A window that stood under that notice starts over on the welcome,
+  except while it holds words not yet sent and no first mate has answered it yet:
+  then the page stays and reads everything again,
+  since starting over would drop a waiting send and its files (`startWindowsOver`).
 - **A browser profile of its own.**
   Two programs cannot share one browser profile, so the window keeps its own in `window-profile` inside the data folder and holds its single-instance lock there, so a second launch brings the same window forward and only one window opens beside a command (`windowProfileDir`, `src/main/runCommand.ts`).
 - **The look and the keys follow the first mate's** (look_here=follow).
@@ -608,6 +620,15 @@ While the first mate is out of reach the window reads the command's own records 
   which a run a Mac's agent started ends with 0).
   The wait is the entry's own ten seconds plus the ten seconds a window allows a command to welcome it, counted from the command's own record of its stop, or from when the window first saw it gone where it left none; after it the notice offers Start it here (`entryWaitMs`).
   A start entry a person wrote by hand is not recognised, so the notice offers Start it here at once.
+- **While a Windows update installs.**
+  However the command ended,
+  the notice says an update is being installed and offers only Quit while its installer or hand-over works (`updateNotice`,
+  `src/main/besideRun.ts`;
+  `docs/alpha.md`,
+  "While an update installs"),
+  since the installer would end a first mate started then.
+  A window waiting for a first mate it has just started says nothing of it.
+  After a command that ended for its update it also says so for the wait above, before the hand-over may have begun.
 - **Start it here.**
   Where no entry will start it again, the notice offers Start it here beside Quit at once.
   Where the window can start the command, and its starts lasted, it starts it again through the service manager and waits for it as above.
@@ -628,7 +649,7 @@ While the first mate is out of reach the window reads the command's own records 
   or records that cannot be read,
   keep it waiting instead,
   so two first mates never hold one folder (`leaveBackground`,
-  `src/main/besideWindow.ts`).
+  `src/main/besideLetGo.ts`).
   Where the job would not go, the app starting again lets it go once it holds the folder (`--let-go-job`).
   Two runs in a row that did not last bring the notice up at once, and it stays while the job starts the next, until that one welcomes the window.
   The next ordinary launch asks for the background run again.
@@ -1007,6 +1028,13 @@ which the command names.
 After every end of its run, a clean stop, a refused start and a crash alike, the service lets go of this user's AppImage mounts nothing serves any more (`ExecStopPost`, `LEFT_MOUNTS`, `src/core/helper/serviceLifecycle.ts`): systemd ends what is left in the run's group as soon as the run has ended, the AppImage's own FUSE server among them, nearly always before that server took its mount down, and each mount it left would count against FUSE's limit (`mount_max`, 1000 by default) until no AppImage could start there.
 It starts the service now, unless another Infinitary holds the data folder (the window, or a run started by hand): then it says the service starts the next time instead, so it never fails beside it; a run of the service itself restarts with the new file.
 `--settings <file>` names a settings file ("A settings file" above) for the service's run, by its full path; a file it cannot use is said now with the run's own words and exit 78, and nothing is written.
+A setup from another computer adds `--for-window` (`BOOT_FOR_WINDOW`,
+`src/shared/bootOptions.ts`),
+which nobody types and the usage leaves out:
+where this computer's organization closes `computer-windows` it writes and starts nothing,
+prints the organization's line and exits 77,
+so the setup stops before a first mate that window could not show (`docs/first-launch.md`,
+"Setting it up from here").
 After pairing, Settings → Devices on a controlling computer shows the same line under the first mate's computer when its Linux service entry exists and `loginctl show-user` reports `Linger=no`.
 Copy line keeps the manual route; Run over SSH checks the entry and account again before the administrator command runs (`docs/required-actions.md`, "Running from another computer").
 An unreadable login manager is not a request for administrator access.
@@ -1051,7 +1079,13 @@ On Windows the start entry is a task in this user's own Task Scheduler, under th
 The task as registered is kept in the data folder as `run-task.xml`, the file `schtasks` reads, so whether it is in place and whether it starts at sign-in are read from that file without asking Task Scheduler, whose answers are in the computer's own language.
 It runs only while the user is signed in: it stops when they sign out, and nothing runs while the computer waits at its sign-in screen, which the command says.
 It starts the run now unless another Infinitary holds the data folder, and otherwise says it starts at the next sign-in.
-Task Scheduler never starts a run again after it ends, so a crash, or an update's 75 from a package installed by hand, waits for the next sign-in or the window, which offers Start it here at once (`entryRestarts`); after the app's own update the installer opens that window.
+Task Scheduler never starts a run again after it ends,
+so a crash,
+or an update's 75 from a package installed by hand,
+waits for the next sign-in or the window,
+which offers Start it here at once after a crash,
+and after an update once the wait above is over with nothing installing;
+after the app's own update the installer opens that window.
 `--settings <file>` and its refusal are as on Linux.
 `--off` deletes the task and leaves a run going alone, since Task Scheduler's own end of a task ends its program at once, with no clean stop.
 A task Task Scheduler would not delete keeps its `run-task.xml`, and `--off` fails saying it is still registered, or that Task Scheduler could not say, unless Task Scheduler itself answers, through its scripting interface in Windows' own PowerShell, that it holds no task by that name (its not-found error from looking up that exact task; the same error reaching the service or its root folder is unknown); a refusal, a timeout or a PowerShell that cannot start is never taken for the task's absence, and neither is a list of tasks, which leaves out one this account cannot read.
@@ -1111,6 +1145,7 @@ and its log line;
 `src/main/runCommand.test.ts` holds the words after `run`, the window's reading of `run.json` and the lock, Windows' lock file among them, Stop's signal, and the program's identity.
 `src/main/besideRun.test.ts` holds how a command ended, which start entry starts it again, the notice for each ending and wait, and the note Start it here leaves.
 `src/main/shell.beside.test.ts` holds the window beside a command against a stand-in door and presence: it asks over the door with no core, follows the first mate's look and keys from its own copy, applies its Dock choice, answers Start at login and a file picker from its own program, posts its cards' notifications, reads everything once a late door opens, shows the notice and never starts a first mate by itself; and, beside a command it started, waits for it with no notice, answers Start at login from the command's starter, stops it on Stop, starts it again on Start it here, and joins another computer by stopping it, by its address too, asking the command's first mate for the link, and on Leave from there starts the app again rather than a first mate of its own.
+`src/main/shell.besideInstalling.test.ts` holds that window while a Windows update installs, and the start count a welcome clears.
 `src/main/shell.beside.restart.test.ts` holds the rest of that window's cases: a command that welcomes it and never answers, Restart it and Start it here against such a run, and the joins that wait on them.
 `src/core/ownWindow.test.ts` and `src/core/core.connection.test.ts` hold the first mate's side: what it asks of this computer's window and says with none open, the requests it takes only from that window, that a command's own program posts no notification and changes no login item, and that it holds a card's push to a phone while its window says someone is there.
 `src/core/update/updateHold.test.ts` holds the save a window's update waits for: a running turn, Update later, a window that leaves mid-save, the replaced program, and the deadline its first mate names, or none.

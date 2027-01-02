@@ -8,10 +8,9 @@ import type { TaskClosedReason, TaskView } from "./tasks";
 /**
  * The tasks' half of the intent table (./intents.ts): a task as its row and
  * its record show it with a press drawn over it, and what one reading of the
- * task says of that press. Start, Done, Decline, Stop and a line to a
- * crewmate settle as the phone settles them (`ios/.../PhoneIntents.swift`),
- * except Done with a `note`: its task stays open for another card, so the
- * answer's leaving settles it, where the phone waits for the task to close;
+ * task says of that press. The presses the phones send settle as the phones
+ * settle them (`ios/.../PhoneTaskPresses.swift`): Done with a `note` leaves its
+ * task open for another card, so the answer's leaving settles it;
  * the fixture is `PhoneIntents.json`, its `tasks` and `crew`.
  */
 
@@ -95,14 +94,15 @@ export function taskEvidence(intent: TaskIntent, task: ShownTask): IntentEvidenc
           : attempting(task) || task.startPolicy === "when-ready",
       );
     case "unqueue":
+      // A move can end a start that copies its project, and the task is there once that start has ended.
       return when(
         task.status === "active"
-          ? task.backlogSince !== undefined
+          ? task.backlogSince !== undefined && !task.copying && task.activity !== "starting"
           : task.startPolicy === "on-request",
       );
     case "interrupt":
       if (task.status !== "active") return "void";
-      return when(task.stopping === true || task.activity !== "running");
+      return when(task.stopping === true || (task.activity !== "running" && !task.copying));
     case "model": {
       const { model, name, level } = intent.to;
       const view = task.modelSwitch;
@@ -147,6 +147,7 @@ const closing = (
   blockedSince: undefined,
   backlogSince: undefined,
   backlogStop: undefined,
+  copying: undefined,
   savedPlan: undefined,
   captainWait: undefined,
   answerNoteId: undefined,
@@ -157,6 +158,19 @@ const closing = (
   modelSwitchable: undefined,
   effortSwitch: undefined,
   movable: undefined,
+});
+
+/** A task whose start ended while it copied the project: its crewmate never began (`TaskStarts.returnStart`). */
+const neverBegan = ({ kind, flags }: ShownTask): Partial<ShownTask> => ({
+  status: "open",
+  startPolicy: "on-request",
+  activity: null,
+  assignee: null,
+  model: null,
+  startedAt: null,
+  backlogSince: undefined,
+  copying: undefined,
+  flags: { ...flags, ready: kind === "work" && !flags.blocked && !flags.held },
 });
 
 /** What unstarted work still waits on once its wait for Start or its failed start is over: other work, or a time. */
@@ -188,9 +202,10 @@ function changed(intent: TaskIntent, task: ShownTask, at: number): Partial<Shown
     case "queue":
       return { startPolicy: "when-ready", ...heldStill(task), crewFiling: undefined };
     case "unqueue":
-      return task.status === "active"
-        ? { backlogSince: at }
-        : { startPolicy: "on-request", ...heldStill(task) };
+      if (task.status !== "active") return { startPolicy: "on-request", ...heldStill(task) };
+      return task.activity === "starting"
+        ? neverBegan(task)
+        : { backlogSince: at, copying: undefined };
     case "interrupt":
       return { stopping: true };
     case "pin":

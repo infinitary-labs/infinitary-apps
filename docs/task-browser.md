@@ -22,7 +22,16 @@ One command in its shell, `infinitary-browser-axi`, on Pi and the Claude client 
 
 - `open`, `back`, `forward` and `reload` open the task's browser at an address or move it, and `selectpage` switches to its other page ("A second page").
 - `snapshot` reads the page again: from its top, from a line with `--from`, around some words with `--find`, or every line with `--full`; with a ref it reads a cut passage in full, and `wait` waits up to ten seconds for some words to appear first ("Reading a long page").
-- `click`, `hover`, `drag`, `fill` (typing into a field, replacing what it holds, or choosing a list's option), `fillform`, `press` and `scroll` use the page with real input.
+- `click`,
+  `hover`,
+  `drag`,
+  `fill` (typing into a field,
+  replacing what it holds,
+  or choosing a list's option),
+  `fillform`,
+  `typeat` (adding text at a field's cursor,
+  key by key),
+  `press` and `scroll` use the page with real input.
 - `upload` gives a page that asked for a file one from the task's working copy ("A page that asks for a file").
 - `screenshot` photographs the visible page, the whole page, or with `--uid` one element's visible part, into the task's evidence folder, where the crewmate opens it with its read tool; once the captain has handed the browser back it needs `--reason` ("A signed-in page").
 - A file a page downloads is saved in the task's evidence folder, and the next answer says where ("A download").
@@ -108,6 +117,7 @@ and a server on the computer's own loopback is not reached.
 A website over plain http that is not on the list, and an address written out that is on a private network or kept for special use, is refused before anything opens, in words that say what to open instead.
 
 Every request a page makes asks `decidePageRequest` (`src/core/browser/destinations.ts`) before it leaves, top level or not: a redirect, a frame, a picture, a script, a worker, a websocket, a popup.
+The page's own address is asked about once each time its load turns to it, at the load's start and at every redirect ("The page's own loads" below).
 Content the page makes itself (`data:`, `blob:`, `about:`) and the origins the crewmate opened go through, and so does a public website over https or wss, and a listed private site over any web scheme, from any page.
 A page's own top-level move to another server on this Mac over http or https goes through too: a link, a redirect or a form, such as a sign-in's return to a program (`http://localhost:1455/auth/callback?...`), which the crewmate need not open first.
 The browser keeps that origin in `reached`, and then a request to it goes through only from a document at that same origin, as the engine reports it (`page` on the request): the program's page loads its own parts and its live socket, while a website's hidden request to it, from any other page, stays refused.
@@ -228,6 +238,24 @@ the row asks whether to open an app's link with Allow once,
 unless its scheme is one Allow once never opens ("A program on the browser's computer"),
 and the crewmate's first look after the return names the site ("Taking control").
 
+### The page's own loads
+
+The host puts every address a page's own load turns to before the address policy, once, before anything of that document's reaches the crewmate or the captain's view.
+An address the policy refuses ends in the engine's own error there ("A page on a refused address" below),
+and a page it allows loads as its site answers,
+service worker included ("The new window's first document" names the exceptions).
+
+- In the built-in engine the policy is asked as the load starts and at each redirect (`PageMoves`, `src/main/host/pageMoves.ts`).
+  The load's request then gets the same answer from its session's request hook.
+  A load that a redirect sends to a refused address ends there, and the host loads that address anew.
+- In Google Chrome and Edge the policy is asked when Chrome pauses the document's request, or as Chrome tells of the document's answer (`TopDocuments`, `src/main/host/chrome/topDocuments.ts`).
+  When the answer is refused, the host loads the address anew, which ends in Chrome's own error, and holds the page until that error is drawn.
+  A held page's commands wait, a command it was held during fails as one its page left does, and nothing it logs, asks or draws is passed on.
+  A file it offers is cancelled and told to no task, and so is one from that site afterwards, until the policy allows an address there.
+- In the person's own Chrome only the request is asked about:
+  no service worker answers there ("The person's own Chrome" below),
+  and the core leaves a page Chrome kept whole as soon as it is told of it (`arrived`, `src/core/browser/ownChrome.ts`).
+
 ### A page on a refused address
 
 A page can come to rest on an address its browser refuses, as when it moves to a website over plain http or to an address written out on a private network: the browser engine then shows its own error page at that address, blank in the built-in engine and `localhost is blocked` in Chrome.
@@ -319,13 +347,25 @@ Every page answer opens with a short facts block: the page's title and address, 
 An action says whether the page stayed or changed; notices follow the facts, then the outline window or changed lines.
 Refusals without a page read, captures and closing the browser keep their own answers, and a refusal is typed (`BrowserAnswer.refused`), so the command prints it as an error.
 
-The outline is the browser's own accessibility tree folded into one line per heading, piece of text, control and row a page makes clickable (`outlinePage`, `src/core/browser/outline.ts`).
+The outline is the browser's own accessibility tree folded into one line per heading, piece of text, control,
+part of the page one writes in and row a page makes clickable (`outlinePage`, `src/core/browser/outline.ts`).
 A control the crewmate can use carries a ref such as `g3:e5`, which names its page's book (`g3`) as well as the control (`e5`); the same element keeps its ref until the page moves to a new address, including a move that does not load a new document.
 Each new document, each second page, and every page once the captain hands the browser back starts a new book (`RefBook`), numbered after every book its task's browsers have had in this run, and a book takes its number when a read first names a ref from it.
 The numbers start again when the app starts, by which time every browser has closed.
 A ref is used only on the page whose book gave it, so an old ref never lands on the element that took its place.
 One from a page that moved or closed, from the other page, from before the captain handed the browser back, or from a browser the task had before is refused in words saying which, and so is a bare `e5` (`refusedRefWords`); nothing reaches the page.
 A label read just before its control folds into the control's line, a field's value is shown, and a password field's value never is; once the captain has handed the page back, neither is text the crewmate did not type, nor a key in a format a service issues, nor words shaped like a key ("A signed-in page").
+
+Whatever a person can type in has a line of its own with a ref, so the crewmate can fill it: a field, and each part of the page a site makes editable, such as a rich text editor.
+Most rich text editors give their editable part no role, so its role never decides.
+The host marks the element typing goes into (`BrowserNode.editor`, set by `applyEditors` in `src/core/browser/reading.ts`):
+the outermost element of each editable part, whether an attribute, a style or a script made it so, and the `body` of a document made editable whole (`designMode`), such as an editor drawn in a frame.
+A part inside another that is itself marked not editable, such as a caption in an editor's image card, is one of its own.
+Its line reads `editable text "Reply" [g3:e5]`, with the name the page gives it, if any, and its role after it when that says something, as `(heading, level 1)`.
+What it holds reads beneath it, one level in, with a ref for each link and button there, and so does the hint an empty one draws.
+A field or an editor inside a control, a heading or a drawn list, such as a tab's rename box, reads beneath that line.
+One the page hides from screen readers (`aria-hidden`, `inert`) is not in the browser's tree, so it has no line, as no other control there has.
+
 A line shows up to 2,000 characters.
 
 A page often makes a row, a card or an icon clickable without calling it a button or a link, and the accessibility tree says nothing of it.
@@ -763,6 +803,12 @@ This is pointer input, not an uploaded file or synthetic page script.
 Empty text clears a field.
 Every ref and every field's editability and visibility is checked before input; a stale ref or absent field in that check changes no values.
 Filling is not a transaction: if the page moves or a later field disappears after input starts, the answer says how many fields were filled and stops without retrying.
+A part of the page one writes in is filled as a field is, by the ref on its `editable text` line.
+The engine focuses an editor whole, never a part of it, so a field an editor holds, such as one block of a block editor, is filled with the focus on the editor and the caret in that field.
+An editor in a frame that itself sits inside another editor is emptied before its new text goes in:
+with all of a frame's text selected,
+the engine selects the frame in the editor around it,
+where typing would replace the frame (`SELECT_ALL`, `src/main/host/pageScripts.ts`).
 A field's new text is marked as the crewmate's own in its current ref book, as ordinary typing is; values never appear in the captain's action line.
 `fill` puts text in one field, replacing what it holds, or chooses the option of that label when the element is a list (`action: "set"`): the host tries the list first, which does nothing to anything that is not one.
 
@@ -791,6 +837,62 @@ since it may listen for nothing but the pointer (`CHOOSE_OPTION`,
 - A `listbox` whose options cannot be read, because they lack the `option` role, sit in a shadow root or are not drawn yet, is refused rather than pressed at its middle.
 - A pick that would not be the one asked is refused in words: no such option, two with that label, a turned-off option, one the page covers, or clearing a list with `fill @ref ""`.
 - The script runs in the page's own world, so its words only name an outcome, and the element pressed is only ever the one it returns (`chosenWords`).
+
+### Typing at the cursor
+
+`typeat` adds text at one field's own cursor (`action: "type"` with `at: "cursor"`),
+so a page that answers keys,
+such as a message box that lists people after `@`,
+hears them:
+`fill` puts its text in at once and sends no key.
+Each character is one key down and one key up (`Input.dispatchKeyEvent`),
+named after its key on the US layout with Shift where that key needs it (`strokeOf`,
+`src/core/browser/keys.ts`);
+a character that layout has no key for,
+such as é or an emoji,
+types itself with no key named.
+A crewmate types `@` and part of a name, picks from the list with `press ArrowDown` and `press Enter`, and types the rest with `typeat` again.
+
+What the field holds stays: nothing is selected, and text the page itself selects once the field has the focus is kept, with the cursor put after it.
+A page may do that a moment later,
+from a timer or on its next frame,
+so the first key waits until the field's own document has drawn two frames,
+or five seconds at most:
+a hidden page on Linux X11 or Windows draws about once a second.
+A page that selects the text later still has it replaced by the next key.
+A field that already has the focus keeps its cursor where it is; one that does not gets it where the page puts it, so `press End` with its ref comes first to add after its text.
+
+In the field's own document, a key does something only in the field the ref names (`src/main/host/pageTyping.ts`):
+
+- A page may move the focus between any two steps, from a timer say, and a space on a focused button, such as Pay, would press it.
+  So while the typing runs, and only then, a listener on the page's window hears each key before the page's own controls and cancels one that is not going to the field.
+- A character counts as typed only when its key reached the field.
+  Typing stops at the first that did not, and before the next key once the field no longer has the focus; the answer says how many characters went in.
+  A key down that makes the page move on is not counted, since the listener went with that page.
+- That listener hears only the keys of the field's own document,
+  and the page may move the focus into another one just as a key is sent:
+  into a frame,
+  or from a framed field to the page around it.
+  A button there needs both halves of a space to be pressed,
+  so the host looks after each half,
+  and sends the key up only once the key down reached the field and the field still has the focus.
+  What stays open is one half on its own in the other document.
+  A key down there is not counted and no key follows it,
+  but it can still add its character to a field,
+  or set off a control that acts on the key down itself.
+  A key up there can set off only a control that acts on the key up alone.
+- A page whose own script stops keys at the window before that listener hears them gets one character, which is not counted, and the typing stops.
+- A line break, a tab or another control character is refused before any key: as a key it is Enter, which can send a form, or Tab.
+- A control that is not an editable text field, a password field and a human check's field are refused with nothing typed.
+  `fill` still fills a password field on a page of the crewmate's own project.
+- A field the page turns into a password field as it gets the focus, or while it is typed into, gets no character after that.
+- No new character starts once twenty seconds have passed since the command began, reading the page and waiting for its frames included.
+  The key up of the last one still goes.
+  Ten seconds of the command's bound are left for it and for the answer, which says how far the typing got.
+
+Once the captain has held the page, the field reads as the crewmate's own only when all it held before was: empty, or just what the crewmate had typed.
+
+### Scrolling and photographs
 
 A scroll without a ref accepts `top` or `bottom` as well as `up` and `down`.
 Top and bottom scroll the document to its edge, and answer with the lines on screen, as other scrolls do.
@@ -921,10 +1023,11 @@ A page another page opened is its own hidden window, made the same way as the fi
 
 A page that opens a window goes on only once that window has its page guard ("A site's asks").
 Chrome's engine holds each new window until its guard is in (`waitForDebuggerOnStart`).
-The built-in engine has no such hold for a window Electron makes, so there the two sides meet:
+The built-in engine has no such hold for a window Electron makes, so there the host makes both sides wait, the new window's own page and the page that opened it:
 
-- the host sends the new window its guard while the engine is still making that window, before anything runs in it (`guardDocument`, `src/main/host/pageDocument.ts`);
-- the page stops at a `debugger` statement in its own guard as soon as it has opened a window (`openWindow`,
+- the host sends the new window its guard while the engine is still making that window, before its own load begins (`guardDocument`, `src/main/host/pageDocument.ts`);
+- the new window's first document waits until that guard is in, so no script of it, or of a frame in it, runs without the guard, but for one kind of `blob:` page ("The new window's first document");
+- the page that opened it stops at a `debugger` statement in its own guard as soon as it has opened a window (`openWindow`,
   `src/main/host/pageGuard.ts`),
   and once every window that browser is opening has its guard or is gone (`OpeningWindows`,
   `src/main/host/openingWindows.ts`),
@@ -940,6 +1043,31 @@ Opening a window needs 256 KB of the page's stack free for the stop; with less, 
 Chrome and Edge never take the stop, which hangs a page there.
 In the built-in engine the guard also leaves a page no picture-in-picture window (`documentPictureInPicture`), which Electron closes as it opens.
 
+### The new window's first document
+
+Chromium answers a command sent while a document loads only once that document is in, beside its first script.
+So in the built-in engine the host holds the new window's own request in its session's request hook until the guard is answered, then lets it go on (`src/main/host/firstDocument.ts`).
+The request stays the site's own, with its opener, its referrer and a form's body, and a window that is gone first never sends it.
+There is no time limit: a slow computer makes the page later, never unguarded.
+
+- A window without an opener has no renderer until a document is in, so nothing would answer the guard while that document waits.
+  The host gives it one by beginning an empty load, which it ends at once (`startRenderer`).
+  The engine connects a protocol client attached before the renderer was there, such as Playwright in the journeys, only as a load ends, and the guard waits with it.
+  Nothing may start the renderer before that load.
+  The engine may ask a page that has one whether it can be left, as it does under Playwright's switches, and a load ended before that answer ends unheard.
+- The request the host holds is the one to the site itself, so the new window's load goes past the site's service worker until the guard is in.
+  That includes a page on its opener's own site: an answer's `Cross-Origin-Opener-Policy` may part the page from its opener, in a process that has no guard yet.
+  Where a worker covers the address, the host then starts the same load over with its worker, before the site has had any request.
+  The address policy already judged that one address, so it is not asked about it again.
+  Only that address skips the question: any other the load turns to is judged as usual ("The page's own loads").
+  The page sees the new start as a reload (`performance`'s navigation type), and one that kept its opener, on the same site or another, sees no referrer.
+  A form is never sent twice, so a form that opens a window always goes to the site itself, and a page a redirect leads to loads without its worker.
+- A `blob:` page opened without an opener is not held:
+  no hook hears of its load,
+  and starting it over would lose its opener page's content security policy,
+  or the page itself once the site revokes its address.
+  On a busy computer its first script can still run before the guard is in.
+
 The captain's view watches the current page, and the card's tab strip names each page Browser and its title ("The view").
 While the captain holds the browser, the captain's pick of a page's tab makes that page current for the captain's input, and for the crewmate's fresh look once the captain hands it back.
 What the second page says in the captain's time, its opening and closing included, is kept for nobody.
@@ -952,6 +1080,13 @@ The host reads that from typed facts - the captain returned control, the browser
 - Text typed into the page is read out only while it is just what the crewmate itself typed there since the captain last handed the page back (`OutlineOptions.typedOnly`, `RefBook.noteTyped`).
   Any other - a typed field's value, the text of an editable part of the page - may be what the captain typed, such as a card number or a code, whether or not the captain sent it: the outline says the field holds something, `(value hidden)`, and never what, and a wait for words never finds it.
   A typed field is a text box, a search box, a number field, or anything the browser marks editable, read from the accessibility tree's own facts, never from the field's label; an option chosen from the site's own list reads as before.
+  A part of the page one writes in keeps its line and its ref,
+  as `editable text "Reply" [g3:e5] (value hidden)`,
+  with nothing beneath it but the fields and editors in it,
+  each judged by what it holds itself.
+  An empty one hides nothing, and the hint its style sheet draws still reads: no element of the page holds those words.
+  Text is compared whole and without its spaces, since an editor spaces its paragraphs its own way.
+  Text the crewmate adds at the cursor beside an image alone, such as an emoji, stays hidden with it, since no editor's text says the image is there.
   The same holds for a name that repeats such text (`typedHidden` in `src/core/browser/outline.ts`).
   The browser names a control or a heading from its label or its content, and a field in there gives its value: a radio labelled `Other: [box]` is named by what was typed in the box.
   Such a name reads with the site's own words and `(value hidden)` in the field's place,
@@ -1642,7 +1777,10 @@ A page can tell the event is not the browser's own (`isTrusted`), and that gives
 The guard adds its listener only with the page's first one,
 since a browser waits for the answer of any page that has one:
 a page that never asks and whose script hangs can still be left for another site.
-A body element that is never put in the page and is given the handler as an attribute is not covered; the check on the Dock stands behind it on a Mac ("The person's own browser on a Mac").
+A body element that is never put in the page and is given the handler as an attribute is not covered;
+the check on the Dock stands behind it on a Mac ("The person's own browser on a Mac"),
+except in the person's own Chrome,
+whose windows that check never watches.
 Return control, Stop browser, the page closing or going, and the dialog closing on its own all end a waiting dialog as Cancel.
 What the dialog said is kept for nobody, as the rest of the captain's time is.
 
@@ -1898,7 +2036,11 @@ The browser's review rule and both browser wakes that meet an unknown outcome ca
 **Never sent twice.**
 The browser never sends a form twice.
 The host page knows whether its document is the answer to a form that was sent - the browser's own request for it was a `POST`, read when it commits (`src/main/host/taskBrowser.ts`) - and refuses to reload it (`FORM_RESEND`, `src/core/host.ts`), whoever asks.
-Tracking starts in the session's first document-request callback, before the request continues: a second page without an opener can commit its document before its window reaches `drivePage`.
+Tracking starts in the session's first document-request callback,
+before the request continues,
+for a second page without an opener too:
+its window reaches `drivePage` first,
+then its load begins ("The new window's first document").
 The same refusal reaches every caller:
 
 - the crewmate's `infinitary-browser-axi reload` answers in words that it did not reload, and its line in the view reads `did not resend a form`;
@@ -1999,11 +2141,7 @@ The host makes each page (`src/main/host/taskBrowser.ts`, behind `HostTaskBrowse
 - Every page uses an ordinary Chrome user agent, without Infinitary's name and version or Electron's token; reloading and navigating keep it.
   The host sets it on each page through Electron, and makes it Electron's fallback (`app.userAgentFallback`) when the task browser is made, before any page opens.
   A page a website opens loads its first document with the identity its renderer and session start from, since native popup navigation ignores Electron's per-page override (`electron/electron#45897`), so the fallback is what that page shows.
-  The page's protocol does not carry the identity:
-  once its window is made,
-  a command to a page opened without an opener reaches its renderer only after the first document commits,
-  when its first script may already have run.
-  Holding that document until the command answers stalls the page whenever another protocol client, such as Playwright in the journeys, attached to it first.
+  The page's protocol does not carry the identity, so it needs no command answered before the first document ("The new window's first document").
   The app's own windows show only its own files, so the fallback changes nothing a person sees there.
   A website-opened second page keeps its native navigation, opener and form body, with the ordinary identity in its first request, its first script's `navigator.userAgent` and its first fetch.
   The host never reloads such a page to change its identity, since that could repeat a form submission.
@@ -2306,6 +2444,216 @@ An older computer that runs work never asks, so its browsers keep the built-in e
 - The refusal names the organization and the reason: the crewmate's tool answer says it in English (`src/core/browser/engineRefusal.ts`), and the browser view says it in the captain's language when they open the page again or open a project page.
 - A journey or test sets the browser's policy through `installed-browsers/<chrome|edge>/*.json` in its stand-in policy folder; a packaged app never reads it.
 
+## The person's own Chrome
+
+A task's pages can open in the Google Chrome the person already has open, signed in wherever they are, through the same `infinitary-browser-axi` commands and the same owner, `TaskBrowsers`.
+It is off until the person turns it on for a computer.
+
+**The switch.**
+Settings, Integrations has a box, Your own Chrome, with one row group for each computer that runs tasks (`OwnChromeSection.tsx`).
+It is no integration: it has no actions, and no crewmate lists it.
+Each computer keeps one record of its own, `own-chrome.json` in its app folder, and one owner of it, `OwnChromeHere` (`src/core/browser/ownChromeHere.ts`):
+the switch, which projects' tasks may use it, where their tabs go, the sites that ask first, the Chrome profiles whose extension joined, and each task's stops and yeses.
+Nothing of it crosses to another computer, and moving the home leaves it where it is.
+
+- Turning it on asks first, in a dialog that says what a task reaches, what the person chooses, what they see and what Infinitary cannot hold.
+  Add to Chrome there opens the extension's page in the person's Chrome,
+  and the first extension to prove itself after that press is the one joined;
+  no other is let in until they press it,
+  or Add another profile,
+  again.
+- Chrome keeps an extension in each of its profiles apart,
+  so each profile the person adds it to joins with a key of its own and has a row with its own switch,
+  a name the person may give it and Remove.
+  Tasks use the one profile that is on: the first to join is, a later one waits until its switch is pressed, and turning one on turns the other off.
+  Every joined extension stays connected, but only the one that is on is asked for anything.
+  Changing which profile is on, turning it off or removing it stops every task in Chrome as the switch does, so a tab asked for in one profile never opens as a task's after the person chose another.
+  The rows show once there are two profiles, or none is on.
+- Until the extension is in the Chrome Web Store (`STORE_LISTED`,
+  `src/shared/ownChrome/wire.ts`),
+  a packaged app shows the switch off with that reason;
+  a build of the source can turn it on once `INFINITARY_OWN_CHROME_PROGRAM` names a Chrome to use (`ownChromeWay.ts`).
+- Off is on disk before anything else happens: every task there stops, its tabs stay open as the person's, the extension takes itself out of Chrome and the relay's registration goes.
+  With Chrome closed the extension stays in it, where it finds no app, and the row says so.
+- Tabs go in a group in the window the person uses, or in a window of the task's own behind it.
+- Another computer's Infinitary window reads and changes every computer's row through the home (`PlacedBrowsers`), and a computer whose Infinitary is older than the setting says so.
+- The managed policy `disableOwnChrome` turns it off whatever the switch says, a work computer's home included (`docs/managed-policy.md`).
+
+**Where a page opens.**
+`OwnChromeUse` (`src/core/browser/ownChrome.ts`) decides it for each page a task opens, by what the person chose (`OwnChromeChoice`), read each time so a change applies at once.
+Every web page goes to the person's Chrome but these, which stay in Infinitary's own browser:
+
+- a site the person listed to be asked about first, with every name under it, until they let that task use it;
+- a page of the project, and any loopback, private or local address or name, and the person's private sites;
+- an address over plain http;
+- a browser opened with the saved sign-ins.
+
+Where the person's Chrome cannot be used,
+the page opens in Infinitary's own browser and the crewmate hears why,
+once:
+Chrome is closed,
+has no window,
+or has no extension answering;
+the extension is another version than the app or one the person never joined to it;
+only a profile that is not on is open;
+no tab opened and answered within 20 seconds (`HostOwnChromeGap`);
+or the person stopped the task there.
+Infinitary never starts Chrome unasked: where a task's request card waits and Chrome is closed, the card offers Open Chrome.
+A Chrome it opened whose extension has not answered within 30 seconds is named as that in the notice and in the Browser tab,
+and the offer comes back once the extension answers.
+
+**On the task's card.**
+Where a card hands the person the browser at a page their Chrome may open, the host adds one button (`cardBrowserActions.ts`): Use the site in my Chrome, or Open Chrome when it is closed.
+It leads only where the card asks for a sign-in.
+On any other hand-off,
+such as a payment or a code,
+the page is the crewmate's work in progress,
+so the button comes only where the site asks first or the task was stopped,
+after the card's own default,
+and never as Open Chrome.
+The press is that task's yes for a site that asks first, kept until the task closes whatever the list says later, and its way back after a stop.
+Then the Browser tab asks whether later tasks ask about that site or use it without asking, which takes it off the list.
+
+**Five ways to stop.**
+Cancel on the bar Chrome shows over a driven tab, closing the task's first tab or its group, Stop browser, the switch, and removing the extension each end a task's use of the person's Chrome at once.
+Its other tabs stay open as the person's, and the task's later pages are in Infinitary's own browser until their yes on its card, through a restart of the app too.
+The extension that is on counts as removed once it has been gone for 45 seconds from a Chrome that still runs, since one that updated comes back within 30.
+Closing the window a task's tab is in, or quitting Chrome, ends the page and is no such stop.
+
+**Taking control.**
+The task's tab is the person's own, so Take control lets go of it: the debugger detaches, and the app hears nothing of it and sends nothing to it until they return control.
+Taken at the computer itself, the tab comes to the front.
+The Browser tab draws no picture of it meanwhile.
+Return control takes the same tab back and loads the address the person left it on again, so each of its requests is judged.
+Left at a listed,
+private or plain http address it stays theirs,
+and the page opens in Infinitary's own browser;
+left at an address that is no web page it stays theirs too,
+and the task's last page opens in a new tab.
+The extension's button in Chrome does the same on a task's tab, and nothing on any other.
+Chrome clears a tab's button each time a page loads in it, so the extension sets it again then (`ownTabs.ts`).
+
+**The rule.**
+A task in the person's Chrome reaches only tabs it opened, and never a listed site without that task's yes.
+Once stopped there, it has no tab there until their yes on its card; while the switch or the organization has it off, no task has one; and no task has one in a profile that is off.
+
+- The same check hears every request of such a page before it is sent, its frames and workers included, so a link, a redirect, a form or a script leads no further than an open does.
+  A page's own move to a kept address opens in Infinitary's own browser once the running command ends, and the crewmate is told.
+- Chrome's debugger tells of no WebSocket before it connects,
+  so a script every document and worker starts with refuses a socket to a listed site (`socketGuard`,
+  `src/main/host/pageScripts.ts`),
+  a `WebSocketStream` and a `WebTransport` included.
+  It holds the list as the tab opened, so a change of the list, or of a yes, opens the task's tabs again (`OwnChromeUse.changed`).
+- A page opens no window by itself: its answers load under a sandbox that allows none, and the guard takes every click with a key held, which could open a tab, so one on a box ticks nothing.
+  Infinitary opens the tab in its place, held by the same rules, in the task's group.
+  Such a tab has no opener, so a sign-in that reports back to the page that opened it does not finish.
+  Enter with a key held, which could send a field's form to a window, sends no form: it adds a line in a text area or editable text, and on a link it is taken as a click.
+  A form sent to a new window is refused and named.
+  The extension closes no tab it did not open: Chrome names the tab in front as a new one's opener, so a tab opened "from" a task's may be the person's own.
+- A service worker of the site is passed by, and a page is never loaded ahead, since both would go unheard.
+
+**The extension** (`src/chromeExtension/`) asks for the debugger, tab groups, alarms and native messaging, and for no site.
+It holds no rule of where a task may go.
+
+- It asks for no reading of other tabs, and its one button acts on a task's tab alone.
+  Its name, description and button are in the person's language, built from the app's catalog.
+- It keeps the list of tabs it opened (`ownTabs.ts`), and looks every command, event and close up there first.
+  Tabs open in the background, in one titled group for each task, and are told they have the focus, so a page goes on in a tab nobody looks at.
+- It passes a fixed list of page methods with the only fields each may carry,
+  and runs only scripts of its own,
+  which the app asks for by name with the numbers,
+  names and keys each takes (`fence.ts`,
+  `src/main/host/namedScripts.ts`):
+  the app sends no script text.
+  No cookie or storage read is on the list, and sign-in headers and sent bodies are left out of every event, so no cookie reaches the app.
+- It answers a held page in Chrome itself, with the sandbox added (`answerWhole.ts`), so a page's address, body and cookies are always the site's own.
+- When the app goes, it closes every tab it opened but one the person has control of, which stays theirs.
+
+`scripts/build-chrome-extension.ts` builds it as a folder Chrome loads unpacked.
+Chrome updates the extension and the app updates on a click, so the two are often of different ages, and they go on together.
+When they join they compare one number,
+`WIRE_VERSION` (`src/shared/ownChrome/wire.ts`),
+which changes only when the commands between them do (the comment beside it says which changes count),
+and an end with another is turned away by name until both have it.
+So a changed page script reaches the person's Chrome when its extension updates, and a fix no page may go on without raises the number.
+
+**The relay.**
+Chrome starts `<app> chrome-relay <socket>` (`chromeRelay.ts`) for the extension and for no other,
+by a manifest in the person's own Chrome folder,
+or under their own registry key on Windows,
+so nothing needs an administrator (`registration.ts`).
+It joins Chrome's pipe to the app's socket, a file in a folder of the person's alone or a pipe on Windows, and reads nothing of what passes but, on Windows, one length.
+The launcher looks for a mark the app keeps while it listens, so a try with the app closed starts nothing.
+Electron on Windows ends a line on its output before the app's code runs,
+which Chrome would take for the start of a message's length,
+so there the relay reads the length of the app's first message and fills that message with spaces to the length those bytes name.
+Neither end trusts the relay (`src/shared/ownChrome/channel.ts`):
+each signs the words both opened with,
+holding both lasting keys and a key each made for this connection,
+each goes on only with the key it was joined to,
+and all that follows is sealed in order,
+so a word changed,
+repeated or left out ends the connection.
+
+**The app's key.**
+The app's half of that proof is one lasting key for this computer (`appIdentity.ts`),
+kept in the secret store Secrets uses, the Keychain, the Secret Service, Linux TPM custody or Credential Manager,
+as one item under a name of its own (`OWN_CHROME_KEY_NAMES`,
+`src/main/host/nativeSecrets.ts`),
+so turning Chrome on never reads the person's Secrets.
+It is never kept in a file:
+where the store is locked or does not answer, the way to Chrome stays closed,
+tasks use Infinitary's own browser,
+Settings says to unlock the store,
+and the app asks it again every half minute, silently.
+A key the store holds back is never replaced once an extension has joined.
+One that is gone from the store, or cannot be read as a key, is made again even then.
+The joined extension answers the old key alone, so the person then removes it from Chrome and adds it again.
+Only a run from source on a folder of its own, as a test's is, keeps the key in its folder, and it never answers for the person's own app.
+
+What this leaves open:
+
+- On a Mac the Keychain gives the item to the app that made it, and asks the person before any other program reads it.
+  On Windows and Linux any program running as the person can read it,
+  a crewmate's shell included,
+  and could then pose as the app to the extension and open pages signed in as them,
+  past the sites that ask first and past the stops.
+  The dialog that turns Chrome on says so there (`keyOpen`).
+- An extension takes the first app that proves itself after it is added.
+  So on every system a program running as the person that puts its own relay in place of the app's before then could be that app;
+  Settings goes on saying that the extension is still to be added.
+
+**What differs from Infinitary's own browser.**
+
+- The app reads and saves no cookie, sign-in or storage of these pages, and offers no saved sign-in there.
+- Files given to a page go through the extension, at most 48 MB at once (`FILE_BYTES`).
+- A file a site serves is read in the tab and saved in the task's evidence folder, never in the person's downloads, up to the same size; a PDF is saved as a file too.
+  A file the page builds itself is refused and named.
+- A page's own requests from a service or shared worker are not heard, since another tab of the person's may use the same one.
+- A page's WebRTC connection is not heard either, and no list keeps it from a listed site.
+- A page has the permissions the person's Chrome already gives its site, such as their location or the camera, without asking anyone.
+- Chrome's own rule about a site reaching the local network applies to these pages.
+- Chrome's windows draw nothing while the computer's display is asleep:
+  a page still loads,
+  reads,
+  clicks and takes text,
+  but no picture of it comes,
+  which the answer says,
+  and what a page does only as it draws,
+  such as a list that fills as it scrolls,
+  waits for the display.
+  A busy computer can hold any command to Chrome for some seconds;
+  one held past the command's 30 seconds is refused,
+  and the answer names a busy computer and a sleeping display as possible reasons (`guarded`, `src/core/browser/crewmateCommands.ts`).
+- A listed page Chrome still holds a copy of, such as by Back once a yes is taken away, may show in the tab for a moment before it leaves: the site is not asked, and the crewmate reads none of it.
+
+Only a task whose browser runs on the computer that Chrome is on can use it,
+and only Google Chrome in its standard folder is looked for:
+Edge,
+and Chrome as a Snap or Flatpak,
+which cannot start the relay,
+are not.
+
 ## The record and the evidence
 
 The task's timeline gets one line when its browser opens, with the origin, and one when it stops on its own (half an hour unused, or the page stopped working).
@@ -2332,6 +2680,22 @@ whose home holds a stand-in certificate the site takes (`tests/helpers/clientCer
 one answer,
 no certificate sent,
 and a browser that still reads and stops.
+`ownChrome.bounded.test.ts`, `ownChromeHere.bounded.test.ts` and `src/chromeExtension/ownTabs.bounded.test.ts` hold the rule of the person's own Chrome ("The rule"):
+every order of a few steps,
+each settled and overlapping,
+on the real owner, on the saved record with its stops, and on the extension's own list of tabs.
+`src/main/host/ownChrome/ownChrome.integration.test.ts` runs the whole way in Chrome for Testing,
+and `tests/e2e/own-chrome-joined.spec.ts` the app itself with the extension joined to it:
+the switch,
+a card's yes,
+the stops and two profiles (`docs/testing/own-chrome.md`).
+`taskBrowsers.editors.test.ts` holds that whatever takes typing has a line with a ref,
+that filling it by that ref lands and reads back,
+and what its line says before and after a handback,
+over a page recorded from the engine (`tests/fixtures/editors/reading.json`),
+and `tests/e2e/task-browser-editors.spec.ts` holds it on the engine itself for every pairing of a way a page lets a person type and a place it puts that in (`tests/e2e/editorPlaces.ts`),
+empty and filled,
+before and after a handback.
 `taskBrowsers.typedNames.test.ts` holds that no name repeats that text either,
 in every way a crewmate or Point at reads a page,
 over a page recorded from the engine (`tests/helpers/typedNamesPage.ts`),
@@ -2356,6 +2720,30 @@ stopping a fill,
 or a pick after the press that opens its list,
 on a page move,
 element captures and whole-page privacy and captain-control guards.
+It also holds typing at the cursor sending only the text's keys,
+refused before any key for a line break,
+a tab or a control that is not a text field,
+saying how far it got when it stopped,
+its twenty seconds counted from the command's start,
+and reading back after a handback only a field the crewmate typed all of.
+`pageProtocol.typing.test.ts` holds the key events of each character against a stand-in engine,
+and no key,
+a key up included,
+once the field lost the focus,
+went with its page or became a password field.
+It also holds that no new character starts past the time given,
+while the key up of the last one still goes.
+`tests/browser/page-typing.test.ts` runs that typing on a real Chromium page:
+a key sent just after the focus moved does nothing and is not counted,
+a space sent just after it moved into a frame,
+or out of the field's own,
+presses no button there,
+a character is not counted when the page moves the focus into a frame as it hears the key down,
+and one the page puts in itself is,
+the page's keys go again once the typing has ended,
+a field in closed shadow roots takes its text,
+so does one on a page with a form or frame named `host`,
+and text the page selects from a timer or on the next frame stays.
 `outline.test.ts` also holds a frame's document read under its site's line with refs to its controls, a frame it could not read, a human check's frame named with its controls' refs carrying its site, and a value the captain typed inside a frame hidden.
 `taskBrowsers.actions.test.ts` also holds every action on a human check's control refused before anything reaches the page, while the rest of the page stays the crewmate's.
 `taskBrowsers.handoff.test.ts` holds `withdraw` keeping the browser and its pages and handing the commands back, refused with nothing waiting and once the captain holds the browser.
@@ -2422,24 +2810,71 @@ and the page telling of its window and then stopping at any points among them,
 or two windows with a frame of the page stopping too,
 a stopped page is answered and goes on exactly when each window being opened as it stopped is guarded or gone;
 and a page of an engine that holds each new window itself is never stopped.
+`firstDocument.test.ts` holds the new window's own wait the same way,
+in every order of its load starting,
+its request,
+the session telling its service workers and the window being guarded,
+closed or its process gone,
+for a page and a sent form,
+at an address a worker covers and one it does not,
+sent on to another address by the site or by its worker:
+the request goes on exactly when the guard is in,
+the site hears it once,
+and the policy hears each address the load turns to once.
 `tests/e2e/task-browser-opened-window.spec.ts` drives the real core and host in an Electron of its own (`tests/fixtures/opened-window/entry.ts`),
 since Playwright holds each window of an app it started:
 a window a page's script opens,
 and one opened by a link,
 a form or a script at an address on the site or another one,
+with and without an opener,
+by a page that stays busy after it,
+or at an address the site's service worker answers,
+parts from its opener or sends to another site,
 has its guard,
 and so has a frame inside it,
 by the time any page's script reads them,
+with the main process held still as each of those documents commits,
+the way a busy computer holds it;
+the address policy is asked once about each address a new window requests;
 a page gets no window it did not stop for,
 and the page goes on when the window closes or cannot be prepared,
 and past a `debugger` statement of its own.
-`tests/e2e/task-browser-frames.spec.ts` drives the real core and Electron host on a page whose form sits in a frame from another site: the frame reads under its site's line, the crewmate types into its field and sends it with Enter, the page believes it is in front, and a passkey request in the frame ends as not allowed before a second passes on the frame's own clock, with its notice.
+`pageMoves.test.ts` and `topDocuments.test.ts` hold the page's own loads on each engine,
+every pair of loads over every set of allowed addresses,
+of up to three addresses each on the built-in engine and two on Chrome:
+no refused address shows,
+each one a load turns to is judged once,
+and the page rests at the first refused;
+on Chrome a command waits while the page is held, one answered across a hold fails unless it is an input,
+and a refused page's site gives no file until the policy allows an address there.
+`tests/e2e/task-browser-page-moves.spec.ts` drives the real core and built-in engine the way the opened-window journey does (`tests/fixtures/page-moves/entry.ts`),
+and `chromeEngine.pageMoves.integration.test.ts`,
+a probe,
+the installed Chrome:
+a link,
+a script's move,
+a sent form,
+and a redirect by the site or its worker,
+in the same window and a new one,
+once refused and once allowed.
+The probe also follows a link to a file the site's worker answers with, to a page that builds one and to a page whose server answers with one late:
+the task is offered each from an allowed address and none from a refused one.
+`tests/e2e/task-browser-frames.spec.ts` drives the real core and Electron host on a page whose form sits in a frame from another site:
+the frame reads under its site's line,
+the crewmate types into its field and sends it with Enter,
+then adds to it at the cursor,
+the page believes it is in front,
+and a passkey request in the frame ends as not allowed before a second passes on the frame's own clock,
+with its notice.
 It also opens a page in the built-in engine that starts every kind of worker, one of them in that frame:
 each runs and reports to its site,
 none reaches a server the crewmate did not open,
 and the protocol attached to the frame alone.
 `wheelScroll.test.ts` holds that a wheel does not return until that scroller's scroll has ended, and that a page already at that edge does not wait.
 `tests/e2e/task-browser-actions.spec.ts` exercises the real core delegate and Electron host in the hermetic launcher: hover reveals a menu, two fields hold their values, real pointer input drops an item, edge scrolls reach their content, and a crop photographs one element.
+Typing at the cursor opens a page's @ list and adds the rest after the picked name.
+It keeps text the page selects at once, from a timer or on the next frame, and leaves a password field empty, one the page makes on the focus included.
+It stops when the page moves the focus to its Pay button, in its input event or from a timer over twenty rounds, with nothing paid and the answer counting what the field holds.
 On Linux it also waits until the browser has slowed the hidden page.
 It then drags in a list on the page and in one inside a frame from another site.
 Each item lands, and the drag waits for no frame at each move.

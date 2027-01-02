@@ -56,6 +56,8 @@ for (const file of PROBE_FILES) {
 
 // Module mocks, process-state writers and cold-cache fixture guards retain isolation.
 const isolatedUnit = [
+  // Names made-up images by mocking the kit's list of them, and answers for registries through a stubbed fetch.
+  "tests/environment-images.test.ts",
   // Stands in for Chrome by mocking node:child_process, which a shared worker
   // may already hold through chromeEngine.ts's other importers.
   "src/main/host/chrome/chromeEngine.dock.test.ts",
@@ -242,6 +244,8 @@ const isolatedUnit = [
   "src/core/helper/sessionHostPolicy.test.ts",
   "src/core/helper/sessionHostMissingFolder.test.ts",
   "src/core/helper/sessionHostRestarts.test.ts",
+  // It loads the Claude SDK too, through its scripted client.
+  "src/core/helper/sessionHostHelperRules.test.ts",
   "src/core/helper/sessionHostSkippedFiles.test.ts",
   "src/core/helper/sessionHostUnexpectedEnd.test.ts",
   "src/core/helper/sessionHostUpdateSave.test.ts",
@@ -562,6 +566,7 @@ export default defineConfig({
             "./tests/helpers/pureProject.ts",
             "./tests/helpers/statementCheck.ts",
             "./tests/helpers/scratchDirCleanup.ts",
+            "./tests/helpers/backgroundOfThisFile.ts",
             "./tests/helpers/waitWindow.ts",
             "./tests/helpers/readRecorder.ts",
           ],

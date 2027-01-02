@@ -7,8 +7,11 @@ import { computerSizeStandIn, thisComputerSize } from "@core/browser/browserLimi
 import { changesWithout } from "@core/connection/contractChanges";
 import { shellSignIn } from "@core/devices/addressSignIn";
 import { ownComputerName } from "@core/devices/computerName";
+import { farBuildsHere } from "@core/devices/farBuildsHere";
 import { homeFinder } from "@core/devices/findHome";
+import { shellHomeSetUp } from "@core/devices/homeSetUp";
 import { JoinedHome } from "@core/devices/joinedHome";
+import { shippedIn } from "@core/environments/environmentFolders";
 import { dueMove, type FolderMove } from "@core/folderMove/due";
 import {
   pauseInBackground,
@@ -43,7 +46,6 @@ import {
 } from "@core/storage/savedDataCompatibility";
 import {
   keepTemporaryFolderUsable,
-  type PathFault,
   pathFaultRefusal,
   SavedDataCopyError,
   temporarySettings,
@@ -54,6 +56,7 @@ import { channelPolicyOf } from "@core/update/channelLock";
 import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
+import { updateInstalling } from "@core/update/windowsInstalling";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
 import { APP_IDENTITIES, OWN_IDENTITY, readSpellings } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
@@ -80,6 +83,7 @@ import { remoteAllowed } from "@shared/remoteAccess";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
 import { hostDesktop, hostPlatform, hostSystemVersion } from "../core/platform";
 import { giveProgramsOnlyTheirDescriptors } from "../core/programDescriptors";
+import { runningFile } from "../core/runningFile";
 import { nameAppMenu } from "./appMenu";
 import {
   betweenStops,
@@ -124,12 +128,13 @@ import {
   nativeApproverForView,
   nativeSecrets,
   nativeStandbyLock,
+  ownChromeKeyStoreForApp,
 } from "./host/nativeSecrets";
 import { openWindowStandIn } from "./host/openWindowStandIn";
 import { followWindowHiding } from "./host/outsideWords";
 import { chooseSecretRecoveryPaths } from "./host/secretRecoveryDialogs";
 import { sessionScreen } from "./host/sessionScreen";
-import { followInstall, runningFile, startInstalledCopy } from "./installedCopy";
+import { followInstall, startInstalledCopy } from "./installedCopy";
 import { broadcast, registerIpc } from "./ipc";
 import { runsFromKeptCopy } from "./keptCopyRun";
 import { KeyReminderStore } from "./keyReminders";
@@ -174,6 +179,7 @@ import { configurePermissions } from "./security/permissions";
 import { defaultRendererSourceOptions } from "./security/rendererSource";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
+import { startEndings } from "./startEndings";
 import { keepThroughShippedProgram } from "./taskKeeper";
 import { showTrayIcon } from "./trayIcon";
 import {
@@ -492,14 +498,7 @@ export async function startApp(
 
   const desktopScreen = sessionScreen(process.env); // Before a run's own display, which no one sees.
   let ownDisplay = false;
-  const showFolderFault = (fault: PathFault) => {
-    // Never awaited by this start: readiness waits for the main module, which awaits it.
-    void app.whenReady().then(async () => {
-      const override = languageOverride(process.env, app.isPackaged);
-      await startLanguage(app.getPreferredSystemLanguages(), override);
-      await showDataRefusal(hideWindow, pathFaultRefusal(fault));
-    });
-  };
+  const { windowStopped, showFolderFault } = startEndings(hideWindow, relaunchWith);
   // Where no folder takes files, both say so before the lock, which a full folder may still grant,
   // before a run's own display, which would fail with no word of which folder, and before a window
   // starts a run that would only end the same way. One already open here still answers.
@@ -759,7 +758,7 @@ export async function startApp(
       quit: () => app.quit(),
       ...(windowless ? { endRun: () => life.endForGood([RUN_WORDS.reset()]) } : {}),
     });
-    if (resets.couldNotStart(hideWindow, confirmationWindow)) return;
+    if (resets.couldNotStart(hideWindow, confirmationWindow, windowStopped)) return;
     // This computer's certificate list is read on a thread of its own from here, while the
     // window and saved data load, and the core awaits it (`computerTrustSettled`, below). Never
     // before this point: a launch that ends early, such as a second one handing over to the open
@@ -1059,6 +1058,7 @@ export async function startApp(
         // one), else this platform's native custody on the person's own data
         // folder only (./host/nativeSecrets.ts, docs/secrets.md).
         ...(secrets ? { secrets } : {}),
+        ownChromeKeyStore: ownChromeKeyStoreForApp(userDataChoice, desktopScreen),
         isolatedUserDataDir,
         ...(userDataChoice.kind === "flavor"
           ? { autostartName: basename(userDataChoice.dir) }
@@ -1221,6 +1221,9 @@ export async function startApp(
       let frameHosts: FrameHosts | null = null;
       const browserFrames = new BrowserFrames(() => frameHosts);
       const waits = new WindowWaits(appPathsFor(dataDir).windowWaitsPath, app.getVersion());
+      const signIn = shellSignIn(dataDir, app.isPackaged, () =>
+        policy.remoteAccessSignal(["computer-windows"]),
+      );
       const shell: Shell = new Shell({
         waits,
         keyReminders: () => keyReminders,
@@ -1237,9 +1240,27 @@ export async function startApp(
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
         joined: new JoinedHome(join(dataDir, "joined")),
         dataDir,
-        signIn: shellSignIn(dataDir, app.isPackaged, () =>
-          policy.remoteAccessSignal(["computer-windows"]),
-        ),
+        resourcesDir: shippedIn(host.app),
+        signIn,
+        setUp: (emit) => {
+          const standIns = readStandIns(app.isPackaged, process.env);
+          const { flavor } = work.place;
+          return shellHomeSetUp({
+            signIn: signIn(),
+            ...farBuildsHere({
+              packaged: app.isPackaged,
+              flavor,
+              version: app.getVersion(),
+              resourcesDir: process.resourcesPath,
+              standIns,
+              dir: join(dataDir, "sign-in", "builds"),
+            }),
+            flavor,
+            version: app.getVersion(),
+            emit,
+            connectionPort: standIns.farConnectionPort,
+          });
+        },
         // Beside a run: its local door, its pictures, and this window's own look.
         ...(besideRun
           ? {
@@ -1249,6 +1270,10 @@ export async function startApp(
                 look: new JoinedHome(join(app.getPath("userData"), "look")),
                 status: () => readRunStatus(dataDir),
                 resetAsked: resets.resetWaiting,
+                welcomed: resets.welcomed,
+                ...(onWindows
+                  ? { updateInstalling: () => updateInstalling(dataDir, process.execPath) }
+                  : {}),
                 // The agent this window set up starts the command again too.
                 startEntry: () =>
                   ownStartEntry(dataDir) ??
@@ -1746,14 +1771,18 @@ export async function startApp(
         app.quit();
       });
     });
-    // The window's start leaves a failure to the process's own handlers
-    // (./processErrors.ts); a run that could not start ends with its reason,
-    // never as a process with no core.
+    // A start that fails ends with its reason, never as a process with no core or no window,
+    // which would hold the folder against every later launch. One that failed after the person's
+    // window opened leaves it open, and the process's own handlers log it (./processErrors.ts).
     if (windowless)
       starting.catch((error: unknown) => {
         endRun(1, RUN_WORDS.couldNotStart(error instanceof Error ? error.message : String(error)));
       });
-    else void starting;
+    else
+      starting.catch((error: unknown) => {
+        if (appWindows().length > 0) throw error;
+        return windowStopped(error);
+      });
 
     app.on("window-all-closed", () => {
       // A run's only windows are hidden pages: the last of them closing is no reason to quit.

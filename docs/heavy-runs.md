@@ -406,7 +406,11 @@ so until the first order after it starts every run there ranks as normal;
 that first order applies the same restart rule again with the ranks it names,
 picking among the saved runs even if they have started or left since,
 so a run that only became first after the restart keeps its window.
-A macOS warning or critical pressure reading suspends new admissions, passing ones included; normal pressure and fresh capacity allow the same line to advance.
+A warning or critical pressure reading,
+macOS's own or the level Linux works out ([its rule](helper/linux-memory-level.md)),
+suspends new admissions,
+passing ones included;
+normal pressure and fresh capacity allow the same line to advance.
 A disk under the floor holds a task's new runs too ("A disk filling", "The line holds new runs on a low disk").
 The resource-pressure Activity and first-mate wake carry the [file change service footprint](fseventsd.md) separately from what tasks hold when the Mac reports it.
 Each memory warning is one thing with an ID: memory, the computer, and when the warning began on the home's clock (`memory-warning:<computer or home>:<began, ms>`).
@@ -544,6 +548,10 @@ A development or end-to-end run can stand in every volume's free space with `INF
 A missing reading is unknown, not clear.
 Rate and diagnosis history follow the mounted filesystem when a different work folder supplies its reading; an undelivered warning keeps its original cleanup location.
 While filling or low and falling, the computer compares open regular files every 30 seconds and uses the same process owners as the memory reading.
+On a Mac they come from one `lsof` listing of the account's programs that leaves out mapped files,
+such as loaded libraries,
+and only each program's own record and the regular files it holds open at a numeric descriptor count toward its 16 MiB bound (`readDiskOpenFiles`);
+a listing past that bound or its 3-second limit is incomplete.
 It sends the task and root-relative file, program, size, growth and whether the writer also has it open to read.
 A file several programs hold open to write gives a row only when every writer agrees on its owner, one task’s folder or none, and the row names the writer the floor pause below would choose, one that also reads the file first.
 For an unowned writer, it sends only its program and growth.
@@ -1228,6 +1236,7 @@ There the task's oldest job, the shell or client job that runs the waiting wrapp
 The crewmate's own reminders about that job are the steer at its check-back's time and the ask for a check-back 15 minutes after a turn ended with it running.
 Both are in `docs/report-sort.md`, "A check-back on a running job".
 They say its heavy run has not started, how long it has waited in which computer's line, how many runs wait ahead and what it starts once.
+After two hours in line with no check-back set, the idle ladder's reminder, its wake to the first mate and its stall card name the waiting run too (`docs/report-sort.md`, "The rungs").
 The join time is placed on the first mate's own clock from the owner's age and holds still while later estimates land within a minute of it, and a farther estimate replaces it; an age no date can place leaves `line_wait` out.
 A waiting run its disk holds says it waits for disk space and how many GB that disk has free, in place of its other reason ("The line holds new runs on a low disk").
 The run first in line, when it waits for room, says how many processors and how much memory are free, from the room the line last compared it with (`free` on the run); the waiting wrapper prints the same room to the crewmate.

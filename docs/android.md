@@ -392,7 +392,7 @@ a search runs or a closed task's key is pressed.
 A list resting at its top stays there when rows arrive above what it shows, as the iPhone's list does, so new work lands in view; a list scrolled away from its top keeps the rows it showed (`TasksListTopTest`).
 Pressing a row follows `PhoneBoard.opening`: a card waiting on the captain comes forward on Home, otherwise the task's record opens.
 A row's Start sits on it as on the Mac (`PhoneRowMoves.rowStart`), and a long press, or the keyboard's context-menu key, offers the Mac's row moves (`PhoneRowMoves.longPress`), asking first where the Mac asks.
-Start and Continue show at the tap and go back if the computer refuses them; every other move follows the board, and a refusal says why.
+Every move shows at the tap or says it is working, and goes back if the computer refuses it (`docs/android/how-a-press-settles.md`).
 The record draws `PhoneRecord`'s bar, status, attention, facts and tabs: Info, Timeline, Cards, Files, Activity and Crewmate.
 The open record reads itself again each second while the computer is in reach, and at once each time contact comes back (`PhoneSession.follow`), as the iPhone's record does: the words stay In reach through a quick reconnect, so a line saying the computer is out of reach goes as soon as it is back rather than at the next second.
 Its top row is the Mac's status pill, then the pill's reason, the priority mark of an urgent, high or low open or active task named by its word, and the key.
@@ -516,7 +516,7 @@ Only the cross on the photo's corner removes it there, a control of its own name
 The viewer's Remove from message takes the shown photo out of that box and shows the next one, or the one before at the end, and closes when none is left.
 It stays open on its photo when Android makes the window again for a turn, since the message box's photos stay too (`MessageDraft`).
 There is no larger look on the way, since touch has no hover; from a hardware keyboard the photo and its cross are each a Tab stop, the focused photo is ringed, Enter or Space opens it, and Escape closes the viewer with the focus back on the photo that opened it, or on the one shown when that one was removed.
-A message is shown at the tap and comes back into the box when the computer refuses it.
+A message is shown at the tap as the last turn, marked Sending… until the computer has it (`PhoneIntentFold.lastTurn`), and comes back into the box when the computer refuses it.
 The newest message may be taken back for its first minute by the Mac's rules, as on the iPhone (`docs/ios.md`, "Talk and tasks"; `docs/task-capture.md`, "Taking back a message"), once the computer lists `take-back-message` and while changes are on (`PhoneSession.canTakeBack`, `PhoneTakeBack` in the kit).
 While it may,
 a revert icon with no words of its own stands just left of its bubble in a 44 by 32 dp touch area,
@@ -702,9 +702,9 @@ The script speaks the app's language (`catalog_language`), set before the first 
 Settings reads all five as it opens, and a page the computer refuses stays off the list; out of reach each keeps its last reading.
 The open page reads again when the computer comes into reach and once the computer's words about accounts, allowance, projects or runbooks settle (`PhoneSession.settingsRevision`), and Usage on new work too; Intelligence also reads every ten seconds and Automation every thirty.
 On a phone the computer lets only read, and out of reach, every page shows with its switches and buttons off.
-Signing in, and making, changing or deleting, stay on the computer, and each page's last line says where.
+A subscription is connected and changed from Intelligence (`docs/android/subscriptions.md`); making, changing or deleting anything else stays on the computer, and each page's last line says where.
 Intelligence picks one computer at a time where other computers run work, with its pills, the warn dot after a computer's name while it needs a look and TalkBack reading why, as on the iPhone.
-Intelligence and Usage only show;
+Intelligence's rows open what the phone may do with an account and Usage only shows;
 Automation's rows,
 each its name ending in the row's arrow over its schedule and next run,
 with its one button at those lines' end as on the iPhone,
@@ -1004,7 +1004,7 @@ The levels a phone is meant to hold are in "The emulator tiers"; the thresholds 
 Settings → Appearance holds Group crew animation, this phone's own choice of By computer, By project or No grouping (`docs/crew-orbits.md`, "Grouping the crew"; INF-14053's plan), kept in the app's preferences beside its Theme (`PhoneCrewGrouping`, owned by `PhoneAppearance`) and never sent to the computer, as on the iPhone (`docs/ios.md`, "Grouping the crew").
 Three pills sit under its name with the line "Set on this {device} only.
 Your computer and your other devices keep their own choice.", one Tab stop whose left and right arrows move the choice.
-The row shows while the computer lists `crew-grouping` and has two projects of the person's own, a second computer runs work, or the choice is other than By computer.
+The row shows while the computer lists `crew-grouping` and has two projects of the person's own, a second computer runs work, crew work in a cloud sandbox, or the choice is other than By computer.
 A phone with no saved choice takes the computer's current choice once: it reads it at each reach and from the preferences push, and saves the first it hears as its own (`PhoneCrewGrouping.seed`), so later readings change nothing it draws; it lists `crew-grouping-none`, so it hears No grouping as it is.
 The crew stage seats each crewmate as the desktop's rule does (`PhoneCrewGroups`, replayed in `PhoneCrewGroupsTest`): with No grouping, every crewmate in reach on the first mate's unnamed ring and an away computer's crew in that computer's group.
 
@@ -1199,7 +1199,7 @@ short description and full description,
 and the icon and feature graphic,
 with the phone pictures' headlines beside them.
 `packaging/play-store/README.md` says where each part comes from.
-`android-play-pictures.yml` builds the app once and takes 15 pictures in each of the 14 languages: eight phone, three foldable and four 10-inch tablet (`docs/android/store-capture.md`, "The screens").
+`android-play-pictures.yml` builds the app once and takes 15 pictures in each of the 15 languages: eight phone, three foldable and four 10-inch tablet (`docs/android/store-capture.md`, "The screens").
 The picture jobs use free hosted Ubuntu and Google's Play emulator profiles; they need no joined computer, Play sign-in or release signing key.
 Each job runs `scripts/android-play-capture.ts`, which reads through the hosted emulator's adb drops as the journeys do (`scripts/android-adb-link.ts`): it finishes the boot wait the Android CLI gives up at a closed link, runs each language's capture on the emulator detached from the link, and reads that language's pictures as one tar stream whose SHA-256 must match the one the emulator takes, reading it again only after a drop the watch saw.
 The release does not commit the pictures: the workflow keeps the complete listing as `play-store-listing`.

@@ -5,7 +5,7 @@ import SwiftUI
 /// INF-2820 piece 1: Your computer leads the list, the computer's own page with Leave and Forget (`PhoneComputerPage`);
 /// Theme and approvals keep their existing owners.
 /// INF-3563: Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages in the computer's
-/// words (docs/ios.md, "Settings pages in the computer's words"); signing in stays on the computer.
+/// words (docs/ios.md, "Settings pages in the computer's words").
 /// INF-14041, the captain's picks: a switch at the top shows one side at a time, First mate (the computer's rows) and
 /// This phone or This iPad (this device's own), so each setting has one place and General and Devices are gone.
 struct PhoneSettingsSheet: View {
@@ -24,6 +24,7 @@ struct PhoneSettingsSheet: View {
     @Environment(PhoneSecrets.self) private var secrets: PhoneSecrets?
     @Environment(PhoneAppearance.self) private var appearance: PhoneAppearance?
     @Environment(PhoneGoogle.self) private var google: PhoneGoogle?
+    @Environment(PhoneSubscriptions.self) private var subscriptions: PhoneSubscriptions?
     @Environment(PhoneSettings.self) private var settings: PhoneSettings?
     @Environment(PhonePushes.self) private var pushes: PhonePushes?
     @FocusState private var themeFocused: Bool
@@ -153,6 +154,7 @@ struct PhoneSettingsSheet: View {
         // INF-3454: Integrations shows once the computer answered its connections; one that cannot hides it.
         .task { await session.follow { await google?.refresh() } }
         .task(id: watch) { await follow() }
+        .modifier(PhoneSubscriptionSteps(session: session, place: .settings))
         // Community draws with no answer, so it is drawn again on what this phone knows of the computer.
         .onChange(of: settings.map { settings in PhoneCommunity.Side.allCases.map(settings.community.reach) + [settings.community.itemsReach] }, initial: true) { settings?.community.build() }
         // A page the computer stopped answering leaves the list, and the sheet with it.
@@ -250,7 +252,7 @@ struct PhoneSettingsSheet: View {
         case .notifications:
             if let pushes { PhonePushSection(session: session, pushes: pushes) }
         case .approvals:
-            if let secrets, secrets.standing != .unavailable { approvals(secrets) }
+            if let secrets, secrets.showsApprovals { approvalsPage(secrets) }
         case .projects, .intelligence, .runbooks, .usage, .automation, .community:
             EmptyView()
         }
@@ -260,7 +262,7 @@ struct PhoneSettingsSheet: View {
     @ViewBuilder private func live(_ section: Section, _ settings: PhoneSettings) -> some View {
         switch section {
         case .intelligence:
-            if let page = settings.intelligence { PhoneIntelligenceView(page: page, back: back) }
+            if let page = settings.intelligence { PhoneIntelligenceView(page: page, subscriptions: subscriptions, back: back) }
         case .usage:
             if let page = settings.usage { PhoneUsageView(page: page, settings: settings, back: back) }
         case .runbooks:
@@ -490,9 +492,20 @@ struct PhoneSettingsSheet: View {
             // Its links need no computer, so out of reach it waits for no reading.
             case .community: settings?.community.page != nil && (settings?.read == true || session.contact != "in-reach")
             case .notifications: !session.isSample && pushes != nil
-            case .approvals: secrets.map { $0.standing != .unavailable } ?? false
+            case .approvals: secrets?.showsApprovals ?? false
             case .computer, .appearance, .about: true
             }
+        }
+    }
+
+    private var approvalsSummary: String {
+        if let store = secrets?.store { return store.summary }
+        if secrets?.homeNeedsUpdate == true { return PhoneMessages.settingsSecretsStorageLocked() }
+        return switch secrets?.standing ?? .unavailable {
+        case .enrolled: PhoneMessages.phoneSettingsStateOn()
+        case .offered: PhoneMessages.phoneSettingsStateConfirm(computer: session.mac.name)
+        case .damaged: PhoneMessages.phoneSettingsSetUpAgain()
+        case .none, .unavailable, .replaced: PhoneMessages.phoneSettingsStateOff()
         }
     }
 
@@ -506,12 +519,7 @@ struct PhoneSettingsSheet: View {
         case .notifications:
             session.homeTakesPushes && pushes?.permission == .on ? PhoneMessages.phoneSettingsStateOn() : PhoneMessages.phoneSettingsStateOff()
         case .approvals:
-            switch secrets?.standing ?? .unavailable {
-            case .enrolled: PhoneMessages.phoneSettingsStateOn()
-            case .offered: PhoneMessages.phoneSettingsStateConfirm(computer: session.mac.name)
-            case .damaged: PhoneMessages.phoneSettingsSetUpAgain()
-            case .none, .unavailable, .replaced: PhoneMessages.phoneSettingsStateOff()
-            }
+            approvalsSummary
         case .appearance: PhoneMessages.phoneSettingsThemeSummary(theme: appearance?.look.words ?? PhoneLook.device.words)
         case .projects: settings?.projects?.summary ?? ""
         case .intelligence: settings?.intelligence?.summary ?? ""
@@ -596,13 +604,14 @@ struct PhoneSettingsSheet: View {
     }
 
     /// Group crew animation is this device's own choice (docs/ios.md, "Grouping the crew"), shown as the computer
-    /// shows its own: once the computer answers its grouping and two projects of the person's own are on its board, or
-    /// a second computer runs work, or the choice is other than By computer. Tab reaches it; the arrows move the choice.
+    /// shows its own: once the computer answers its grouping, when `PhoneCrewGrouping.offered`. Tab reaches it; the
+    /// arrows move the choice.
     private var groupingShown: Bool {
         guard session.homeGroupsCrew, let appearance else { return false }
         let drawn = PhoneCrewGrouping.drawn(saved: appearance.crewGrouping, heard: session.crewGrouping, homeGroupsCrew: true)
-        return drawn != "computer" || !session.computers.isEmpty
-            || (session.board?.projects.filter { $0.archived != true && !PhoneCrewGroups.builtIn($0) }.count ?? 0) >= 2
+        let own = session.board?.projects.filter { $0.archived != true && !PhoneCrewGroups.builtIn($0) } ?? []
+        return PhoneCrewGrouping.offered(drawn: drawn, ownProjects: own.count, otherComputers: !session.computers.isEmpty,
+                                         tasks: session.board?.tasks ?? [])
     }
 
     private static var groupingChoices: [PhoneChoice] {
@@ -761,6 +770,16 @@ struct PhoneSettingsSheet: View {
 
     private func openLanguage() {
         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+    }
+
+    /// What the computer's keyring needs first, then this phone's own approvals where the computer offers them.
+    @ViewBuilder private func approvalsPage(_ secrets: PhoneSecrets) -> some View {
+        PhoneKeyringForm(secrets: secrets, session: session)
+        if secrets.homeNeedsUpdate {
+            Text(PhoneMessages.phoneSecretsKeyringUpdateThere(computer: session.mac.name))
+                .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("keyring-update-there")
+        }
+        if secrets.standing != .unavailable { approvals(secrets) }
     }
 
     /// INF-1109's phone approvals (docs/secrets.md, "Remote decisions"): only while the computer offers Secrets, on

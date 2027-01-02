@@ -26,6 +26,7 @@ import type { SilenceGuardHost } from "../silence/serverSide";
 import type { StandbyLockHost } from "../standby/lock";
 import type { ClientTailscaleDialer } from "../tailscale/clientDialer";
 import type { LeftBehindHere } from "../tasks/leftBehind";
+import type { PersonTerminalsOptions } from "../terminals/personTerminals";
 import type { RootUpdater } from "../update/rootUpdater";
 import type { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import type { ComputerAccounts } from "./accounts";
@@ -130,7 +131,11 @@ export type StartHelperOptions = {
   diskDiscovery?: DiskDiscovery | undefined;
   /** Starts the program that reads a Mac's graphics chip (`HostCapabilities.graphicsProcess`). */
   graphicsProcess?: HostChildSpawner;
+  /** This system's own way to read its network's use (`HostCapabilities.networkReader`). */
+  networkReader?: HostCapabilities["networkReader"];
   interfaces?: () => NodeJS.Dict<NetworkInterfaceInfo[]>;
+  /** What starts a person's own terminal (`PersonTerminalsOptions.spawn`). */
+  spawnTerminal?: PersonTerminalsOptions["spawn"];
   /**
    * Where it listens for the other copies while it keeps one (docs/devices.md,
    * "Copies that reach each other"): by default this computer's own

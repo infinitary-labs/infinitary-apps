@@ -728,6 +728,8 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // It writes the computer's own Chrome policy as root, so it runs only on a
     // throwaway machine GitHub hosts (docs/testing.md, "The installed browser policy check on request").
     "installed-browser-policy.yml:policy",
+    // It names a relay in the account's own registry on Windows (docs/testing/own-chrome.md).
+    "installed-browser-policy.yml:own-chrome",
     // It writes Claude Code's own managed policy as root (docs/testing.md, "The Claude managed tier check on request").
     "claude-managed-tier.yml:tier",
     // The AppImage restart check needs FUSE, which a container has none of.
@@ -793,6 +795,8 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "android.yml:sdk",
     // The check images' Android SDK fill, hosted like the emulator that restores it.
     "check-images.yml:android-sdk",
+    // The worker environment kit's images, which one job fills for its hosted Linux and Windows machines.
+    "check-images.yml:environment-images",
     "android.yml:journeys",
     "android.yml:older-android",
     // The release launch check, which the Android check and the Play release call: its emulator needs the hosted

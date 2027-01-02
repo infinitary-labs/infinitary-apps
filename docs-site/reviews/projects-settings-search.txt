@@ -20,3 +20,5 @@ reviewed ru/projects.md start read=2b083bf47aa9a22f lines=353f70b1
 reviewed vi/projects.md start read=2b083bf47aa9a22f lines=353f70b1
 reviewed zh-hans/projects.md start read=2b083bf47aa9a22f lines=353f70b1
 reviewed zh-hant/projects.md start read=2b083bf47aa9a22f lines=353f70b1
+reviewed pt-pt/projects.md start read=2b083bf47aa9a22f lines=353f70b1
+reviewed pt-pt/projects.md #cloud-sandboxes read=afc163c9105a87e9 lines=9018642a,430b7820,3c2f9746,aff53bd6,650796b1

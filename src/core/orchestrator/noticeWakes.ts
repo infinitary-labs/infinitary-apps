@@ -12,7 +12,6 @@ import { BATCH_CHECK, type BatchHold } from "@shared/batches";
 import {
   type AlreadyAllowed,
   allowanceTakenBackWords,
-  alreadyAllowedWords,
   type CaptainAllowance,
   NOTHING_ALREADY_ALLOWED,
 } from "@shared/captainAllowances";
@@ -20,6 +19,7 @@ import { HERE } from "@shared/deviceNames";
 import type { DiskGrowth, DiskPause } from "@shared/diskResources";
 import { formatDurationShort } from "@shared/durationWords";
 import {
+  crewStopOverrideEndedWords,
   directionOverrideEndedWords,
   directionOverrideWords,
   type HoldOverride,
@@ -58,10 +58,11 @@ import type {
   PressureMachine,
   PressureTaskShare,
 } from "../placed/resourcePressure";
+import { servedAllowedWords } from "../tasks/servedCaptainWords";
 import { type SentBackFacts, sentBackLine } from "./deliveryWakes";
 import { crossingTold } from "./moveCrossing";
 import { critiqueFindingsWords } from "./planCritiqueWords";
-import { readerSavedAnswer } from "./readerData";
+import { readerSavedAnswer, withReaderDataReminder } from "./readerData";
 import { reviewAdviceWords } from "./reviewAdviceWords";
 import type { SeatPauseClass } from "./seat";
 import type { SeatDigestTurn } from "./seatDigest";
@@ -604,6 +605,8 @@ export type NoticeFacts =
       withdrawn?: true;
       /** It ended because the direction it cited was revised or retired (INF-7021). */
       directionChanged?: true;
+      /** It ended because the crew stopped the task after the words were given. */
+      crewStopped?: true;
     }
   | {
       /**
@@ -1274,21 +1277,24 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
       : `The captain pressed Review carefully on your merge card, and the app could not start its review: ${undone?.trim() || "no reason was given."} The first mate heard this with the reason and starts the review or tells the captain what stops it, so do not ask it again.`,
   "plan-critique-findings": (facts) => critiqueFindingsWords(facts),
   "review-advice": (facts) => reviewAdviceWords(facts),
-  "task-override-changed": ({ override, withdrawn, directionChanged }) => {
+  "task-override-changed": ({ override, withdrawn, directionChanged, crewStopped }) => {
     const direction = override.direction;
+    if (withdrawn && crewStopped) return crewStopOverrideEndedWords(override);
     if (withdrawn)
       return directionChanged && direction
         ? directionOverrideEndedWords({ holds: override.holds, direction })
         : overrideTakenBackWords(override);
     const words = standingOverrideWords(override, appTool("github_write"));
-    return direction ? `${words} ${directionOverrideWords(direction)}` : words;
+    return withReaderDataReminder(
+      direction ? `${words} ${directionOverrideWords(direction)}` : words,
+    );
   },
   "task-allowed-changed": (facts) =>
     [
-      ...(facts.takenBackBefore ?? []).map(allowanceTakenBackWords),
-      ...(facts.takenBack ? [allowanceTakenBackWords(facts.takenBack)] : []),
-      alreadyAllowedWords(facts.allowed, "crewmate", appTool("github_write")) ||
-        NOTHING_ALREADY_ALLOWED,
+      ...[...(facts.takenBackBefore ?? []), ...(facts.takenBack ? [facts.takenBack] : [])].map(
+        (taken) => withReaderDataReminder(allowanceTakenBackWords(taken)),
+      ),
+      servedAllowedWords(facts.allowed, "crewmate") || NOTHING_ALREADY_ALLOWED,
     ].join("\n\n"),
   scheduled: (facts) => {
     if (facts.events)

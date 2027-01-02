@@ -8,8 +8,13 @@ import { builtOnVersions, versionsCarrying } from "../batches/line";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
-import { defaultBranchName, reviewDiffBase } from "../workspace/changeReading";
-import { git } from "../workspace/git";
+import {
+  defaultBranchName,
+  isAncestor,
+  resolveCommit,
+  reviewDiffBase,
+} from "../workspace/changeReading";
+import { git, NO_LAZY_FETCH } from "../workspace/git";
 
 /**
  * The part a task was built on (`shape.built_on`) and that part's newest
@@ -137,15 +142,7 @@ export async function answerHoldsNoPart(question: {
  * builds on, so an `ancestor` missing here is one `head` does not build on.
  */
 async function holds(repoDir: string, head: string, ancestor: string): Promise<boolean | null> {
-  const here = await git(repoDir, ["cat-file", "-e", `${head}^{commit}`]).then(
-    () => true,
-    () => false,
-  );
-  if (!here) return null;
-  return git(repoDir, ["merge-base", "--is-ancestor", ancestor, head]).then(
-    () => true,
-    () => false,
-  );
+  return (await resolveCommit(repoDir, head)) ? isAncestor(repoDir, ancestor, head) : null;
 }
 
 /**
@@ -235,7 +232,11 @@ export async function otherVersionsUnder(
   } = {},
 ): Promise<TaskVersion[]> {
   const past = async (...held: string[]) =>
-    (await git(repoDir, ["rev-list", `${head}^@`, ...held.map((commit) => `^${commit}`)]))
+    (
+      await git(repoDir, ["rev-list", `${head}^@`, ...held.map((commit) => `^${commit}`)], {
+        env: NO_LAZY_FETCH,
+      })
+    )
       .split("\n")
       .filter(Boolean);
   let commits = await past(beyond);
@@ -277,7 +278,7 @@ export async function otherVersionsUnder(
  * record also keeps each pull request it only reviewed or named, whose work
  * it never puts in.
  */
-function changeHolding(
+export function changeHolding(
   tasks: TaskService,
   { id, repoId }: { id: string; repoId: string },
   head: string,
@@ -417,8 +418,8 @@ function repairBases(record: TaskRecord, head: string): string[] {
 
 /**
  * Whether the line can follow `version`'s task as the base of a change at
- * `head`: the task is open and its merge closes it, since the line waits for a
- * task to close, or it closed by a merge whose commit on `workBranch` `head`
+ * `head`: the task is open and its merge closes it, since one that stays open may
+ * go on to other versions, or it closed by a merge whose commit on `workBranch` `head`
  * does not hold, or it closed unmerged after a repair moved the change onto it,
  * which leaves the change out. A branch that holds that commit was brought up
  * to date with it, so its own difference is already the one from that branch,
@@ -468,7 +469,7 @@ async function beyondMerged(
  * keeps it after the approval ends, and the task did not close without its work
  * merging. A task that did may have handed its work to the change built on it.
  */
-function approvedToMerge(
+export function approvedToMerge(
   tasks: TaskService,
   { taskId, change }: TaskVersion,
 ): TaskRecord | undefined {
@@ -526,7 +527,7 @@ export async function approvedChangeBase(
   /** The ref this folder has the branch work goes into at; absent or unread, it is no base. */
   workBranch?: string,
 ): Promise<string> {
-  const meet = await git(repoDir, ["merge-base", approvedHead, newBase]);
+  const meet = await git(repoDir, ["merge-base", approvedHead, newBase], { env: NO_LAZY_FETCH });
   const recorded = await nearestHeld(repoDir, approvedHead, meet, candidates);
   const base = await nearestHeld(repoDir, approvedHead, recorded, stackedOn);
   if (!workBranch) return base;

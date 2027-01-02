@@ -21,15 +21,10 @@ import { panelSettingsNow } from "@shared/panelSettings";
 import { type PanelRead, panelNamed } from "@shared/panelSignIns";
 import { releaseNoteToShow } from "@shared/releaseTracking";
 import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
+import { TERMINAL_HOME_ID } from "@shared/terminalStep";
 import { resolveTakingWork } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
-import {
-  asAView,
-  askedFromAView,
-  askingView,
-  askingViewActor,
-  askingViewLists,
-} from "./askedFromAView";
+import { asAView, askedFromAView, askingViewLists } from "./askedFromAView";
 import { seatTool } from "./axi/appToolWords";
 import { browserPolicyResult, withoutBrowserAttachment } from "./browser/browserPolicy";
 import { type BrowserViewer, BrowserViews } from "./browser/browserViews";
@@ -82,6 +77,7 @@ import {
   TERMINAL_CHANNELS,
   terminalRefusals,
 } from "./dispatcher/terminalHandlers";
+import { hearWindow, isWindowSaid, WINDOW_SAID_REFUSED } from "./dispatcher/windowSaid";
 import type { CoreEventSink } from "./events";
 import { homeMoveHandlers } from "./homeMove/handlers";
 import type { OutgoingHomeMove } from "./homeMove/outgoing";
@@ -184,6 +180,8 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
   // and whether someone is at its computer.
   "inf:window:front",
   "inf:window:someone-here",
+  // What waits in its cards' reply fields, kept for its device (docs/card-authoring.md).
+  "inf:cards:waiting",
   // A call is the window's that started it: its voice and state go back there alone.
   ...CALL_CHANNELS,
   ...TERMINAL_CHANNELS,
@@ -198,9 +196,6 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
 /** A request that names the window asking it, asked by something that is not a window. */
 const OWN_WINDOW_ONLY = "Only this computer's own window asks this of its first mate.";
 
-/** Whether a window is in front or someone is at its computer, said by something that is not a window. */
-// i18n-exempt: an error for a caller that is not a window, never shown
-const WINDOW_ONLY = "Only a window says whether it is in front or someone is at its computer.";
 // i18n-exempt: a refusal only a hand-made call meets; a window's own connection names it
 const CALL_WINDOW_ONLY = "Only a window holds a call: it plays the voice and hears the microphone.";
 
@@ -534,6 +529,16 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       });
       return { ok: true as const };
     },
+    "inf:terminal:show": ({ computer }) => {
+      if (
+        computer !== undefined &&
+        computer !== TERMINAL_HOME_ID &&
+        !services.devices.list().some((device) => device.id === computer)
+      )
+        throw new Error(`No computer ${computer}. Read its id with devices.`);
+      services.broadcastEvent({ type: "terminal_shown", ...(computer ? { computer } : {}) });
+      return { ok: true as const };
+    },
 
     "inf:cards:thread": (cardId) => services.supervisor.cards.thread(cardId),
     "inf:cards:drafts": () => services.cardDrafts.read(),
@@ -675,8 +680,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:own-window:unsent-words": refuse(OWN_WINDOW_ONLY),
     "inf:update:hold": refuse(OWN_WINDOW_ONLY),
     "inf:own-window:secret-copy": refuse(OWN_WINDOW_ONLY),
-    "inf:window:front": refuse(WINDOW_ONLY),
-    "inf:window:someone-here": refuse(WINDOW_ONLY),
+    ...WINDOW_SAID_REFUSED,
     "inf:call:start": refuse(CALL_WINDOW_ONLY),
     "inf:call:audio": refuse(CALL_WINDOW_ONLY),
     "inf:call:card": refuse(CALL_WINDOW_ONLY),
@@ -1074,16 +1078,22 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return updateHold(viewer, step);
     }
     if (isCallChannel(channel)) return answerCall(services, channel, rawArgs, viewer);
-    if (channel === "inf:window:front" || channel === "inf:window:someone-here") {
-      const [said] = parseInvokeRequest(channel, rawArgs);
-      services.someoneHere[channel === "inf:window:front" ? "front" : "here"](viewer, said);
-      return { ok: true };
-    }
+    if (isWindowSaid(channel)) return hearWindow(services, viewer, channel, rawArgs);
     if (isTerminalChannel(channel)) return answerTerminal(services, channel, rawArgs);
     const [taskId, size] = parseInvokeRequest("inf:browser:size", rawArgs);
     browserViews.size(viewer, taskId, size);
     return { ok: true };
   };
+
+  /** Runs a request with the paired window it came from known to what it reaches. */
+  const fromItsView = <T>(actor: CoreActor | undefined, answer: () => T): T =>
+    actor?.kind === "captain" && actor.view
+      ? asAView(answer, {
+          view: actor.view,
+          version: actor.viewVersion,
+          changes: actor.viewChanges,
+        })
+      : answer();
 
   const outer = (<C extends CoreInvokeChannel>(
     channel: C,
@@ -1094,7 +1104,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     if (viewer?.phone) services.someoneHere.phone(viewer);
     if (isWorkInvokeChannel(channel)) return answerWork(channel, rawArgs, actor);
     if (viewer && VIEWER_CHANNELS.has(channel) && (actor ?? { kind: "captain" }).kind === "captain")
-      return answerViewer(channel, rawArgs, viewer) as Promise<InvokeResponse<C>>;
+      return fromItsView(actor, () => answerViewer(channel, rawArgs, viewer)) as Promise<
+        InvokeResponse<C>
+      >;
     // A paired phone's own word, handed only by that phone (`./phoneAsks.ts`).
     if (isPhoneAsk(channel))
       return answerPhoneAsk(services, channel, rawArgs, actor) as Promise<InvokeResponse<C>>;
@@ -1132,13 +1144,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     const answer = isCaptainInput(channel, actor)
       ? () => services.captainPlaces.during(routed)
       : routed;
-    return actor?.kind === "captain" && actor.view
-      ? asAView(answer, {
-          view: actor.view,
-          version: actor.viewVersion,
-          changes: actor.viewChanges,
-        })
-      : answer();
+    return fromItsView(actor, answer);
   }) as CoreDispatch;
   return outer;
 

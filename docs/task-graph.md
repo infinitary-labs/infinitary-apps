@@ -285,11 +285,13 @@ The sweep runs at least once a minute, so that read seeks the unfiled chains thr
 
 ### Settings picked at approval
 
-The default button of a ready plan card that declares parts carries a menu of settings for every build it files,
+The approval of every plan card carries a menu of settings for every build it files,
 so a person overrides one without typing it (design skill Button,
 "A split button";
 `BuildSplit` in `src/renderer/src/cards/BuildSplit.tsx`,
-filling the `MenuSplit` a review button uses).
+filling the `MenuSplit` a review button uses;
+on the phones `docs/ios.md`,
+"The approval's settings menu").
 The host marks that action `builds` (`src/shared/buildMenu.ts`); an agent's card that sets it is refused, and no other button of the card carries the menu.
 Usual settings comes first, checked while nothing is picked, then up to five rows, each with its value now and, first in its submenu, what an approval with nothing picked does:
 

@@ -380,6 +380,12 @@ Le menu au bout de la ligne contient :
 - **Retirer** : le travail des tâches rentre chez vous, puis Infinitary supprime leurs sandbox et oublie la clé.
 
 Si le fournisseur refuse la clé plus tard, la ligne le dit et en accepte une nouvelle à sa place.
+
+Si le fournisseur ne crée aucune sandbox pour votre compte, par exemple avant que vous n’y preniez un abonnement, la ligne le dit avec les mots du fournisseur.
+Les nouvelles tâches utilisent alors votre compte suivant.
+Réglez cela avec le fournisseur, puis appuyez sur **Réessayer** dans la ligne.
+Cela crée une sandbox puis la supprime, ce que le fournisseur peut facturer.
+
 Votre second et votre équipage peuvent lister les sandbox actives et lire le coût de ce mois.
 Ils ne peuvent ni créer ni supprimer une sandbox de cette façon, et ne voient jamais la clé.
 
@@ -524,6 +530,13 @@ La liste s’applique sur tous vos ordinateurs.
 Appuyez sur **Site** pour en ajouter un, ou sur **Retirer** pour en enlever un.
 Votre second n’ajoute jamais un site lui-même : il vous le demande sur une carte, et seul votre **Autoriser** l’ajoute.
 Voir [Le navigateur de l’équipage](/fr/the-crews-browser/#private-sites).
+
+## Votre propre Chrome {#your-own-chrome}
+
+Le cadre **Votre propre Chrome** permet aux tâches d’un ordinateur d’ouvrir des sites web dans le Google Chrome que vous utilisez déjà, connectées en votre nom.
+Chaque ordinateur a son propre interrupteur, désactivé jusqu’à ce que vous l’activiez.
+Vous choisissez quels projets l’utilisent, quels sites vous demandent d’abord et quel profil Chrome les tâches utilisent.
+Voir [Le navigateur de l’équipage](/fr/the-crews-browser/#your-own-chrome).
 
 ## Pour la suite {#next}
 

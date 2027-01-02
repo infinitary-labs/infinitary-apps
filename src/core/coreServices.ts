@@ -28,6 +28,7 @@ import type {
 } from "@shared/usageReadArgs";
 import type { UsageWrapped, UsageWrappedRefusal } from "@shared/usageWrapped";
 import type { AxiChannel } from "./axi/channel";
+import type { BackgroundWork } from "./background";
 import type { Batches } from "./batches/batches";
 import type { BatchNames } from "./batches/batchNames";
 import type { HomeBrowserDoor } from "./browsers/homeBrowserDoor";
@@ -37,6 +38,7 @@ import type { VoiceSamples } from "./call/voiceSamples";
 import type { CardLinkInput } from "./cardLinks/cardLinkInput";
 import type { CardLinks } from "./cardLinks/cardLinks";
 import type { ComputerPort } from "./computers/computers";
+import type { ComputerUse } from "./computerUse/owner";
 import type { HomeSource } from "./connection/connection";
 import type { DecisionModels } from "./decisions/decisionModel";
 import type { EventScreenOffer } from "./decisions/eventScreenOffer";
@@ -129,7 +131,7 @@ import type { TaskService } from "./tasks/taskService";
 import type { TaskTimeline } from "./tasks/taskTimeline";
 import type { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
 import type { TerminalSteps } from "./terminalStep/terminalSteps";
-import type { TerminalRoutes } from "./terminals/terminalRoutes";
+import type { HomeTerminals } from "./terminals/homeTerminals";
 import type { HomeUpdateChecker } from "./update/homeUpdateChecker";
 import type { UnsentWords } from "./update/unsentWords";
 import type { HomeVideos } from "./video/homeVideos";
@@ -220,13 +222,15 @@ export type CoreServices = {
    * sweep, runs none.
    */
   stopWorkPresentation: () => void;
+  /** What the start begins without waiting; the quit waits for it, at most `QUIT_SEND_MS`. */
+  startWork: BackgroundWork;
   /** Ends the start's reads ahead (`startReadsAhead`), settling once their copy of the record is closed. */
   stopStartReads: () => Promise<void>;
   /** Ends every question to a container app as the quit begins, so none starts while the rest lets go; `stopGitRoute` waits for those still finishing. */
   stopContainerAsks: () => void;
   /** A step run in a terminal inside its card, and every terminal a window reads (docs/terminals.md). */
   terminalSteps: Pick<TerminalSteps, "here">;
-  terminals: Pick<TerminalRoutes, "read" | "type" | "resize" | "dispose">;
+  terminals: HomeTerminals;
   /** Closes the git endpoint and deletes its keys, once the crew's git has stopped (docs/forge.md, "Crew git through the app"). Settles once no question to a container app runs. */
   stopGitRoute: () => Promise<void>;
   corrections?: ReturnType<typeof startCorrections>;
@@ -316,6 +320,8 @@ export type CoreServices = {
   browsers?: HomeBrowsers | undefined;
   browserData?: HomeBrowsers;
   browserDisabled?: (taskId: string) => boolean;
+  /** This computer's one owner of computer use, and how it ends with the app (docs/computer-use.md). */
+  computerUse?: { owner: ComputerUse; close: () => Promise<void> };
   /** The task channel its crewmate's commands reach it by (docs/axi-commands.md); absent with no browser. */
   taskCommands?: AxiChannel;
   /** The launch marker safe mode reads (Step 5); a clean quit settles it. */

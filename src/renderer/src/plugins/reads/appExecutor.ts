@@ -61,6 +61,8 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:policy:worker": (_channel, listener) => window.infinitary.policy.onWorkerChange(listener),
   "inf:models:changed": (_channel, listener) =>
     window.infinitary.models.onChanged(() => listener({ ok: true })),
+  // The terminal view subscribes directly.
+  "inf:terminals": (_channel, listener) => window.infinitary.terminal.onChange(() => listener({})),
   // The turn a window can interrupt: the store subscribes directly.
   "inf:firstmate:turn": (_channel, listener) =>
     window.infinitary.conversation.onTurn((turn) => listener({ turn })),
@@ -112,6 +114,8 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   // The yes at this computer: its sheet subscribes directly.
   "inf:local-yes": (_channel, listener) => window.infinitary.localYes.onChange(listener),
   "inf:auth:prompt": (_channel, listener) => window.infinitary.auth.onPrompt(listener),
+  // A phone's own named sign-in: only the phone that started it hears it.
+  "inf:auth:flow": () => () => {},
   "inf:auth:notice": (_channel, listener) => window.infinitary.auth.onNotice(listener),
   // Personal extensions (talk-to-personalize Step 2): no read names these
   // yet; the reconciler and a panel's bound store subscribe directly.

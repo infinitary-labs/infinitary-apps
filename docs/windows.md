@@ -28,6 +28,10 @@ It installs under `%LOCALAPPDATA%\Programs`, registers its removal for this pers
 The Start menu entry carries the app's identity (its AppUserModelID), `appId` from `electron-builder.yml`; the app sets the same one at start (`src/main/windowsStartup.ts`), so Windows files its windows and notifications as Infinitary's.
 A run from source takes the development flavor's identity, with `.dev` after it, so it never stands in for the installed app.
 At its end the installer opens the app through that Start menu entry (electron-builder's `runAfterFinish`, a shell open of the shortcut), so Explorer starts the app as the Start menu does, never the installer.
+While it writes the app's files it holds a file open beside the install folder,
+by which a start meanwhile says an update is being installed (`packaging/build/installer.nsh`;
+`docs/alpha.md`,
+"While an update installs").
 Removing Infinitary in Windows Settings keeps the saved work: `deleteAppDataOnUninstall` is false, so tasks, settings and sign-ins stay in `%APPDATA%\infinitary` for a later install.
 Nothing the app does afterwards needs administrator rights either:
 every link the app makes to a folder of its own accord is a junction,
@@ -291,6 +295,9 @@ in the same Edge and Chrome and in the built-in task browser (`docs/task-browser
 "What a crewmate reads").
 It runs `src/main/host/panelCapture.windows.integration.test.ts` too ([personal panels](personal-panels.md), "Build, live").
 It photographs a docked personal panel in both themes in a real Electron, beside the app's window shown and minimized.
+It runs `src/main/host/panelProcess.windows.integration.test.ts` too,
+which ends a panel's process by its own code and from outside in a real Electron ([personal panels](personal-panels.md),
+"What ended it").
 It runs `src/main/crashFile.windows.integration.test.ts` too, where a run in a real Electron lets go of its crash files and Windows deletes the folder they are in (`docs/crash-file.md`).
 It runs `src/core/removeWhole.windows.integration.test.ts` too,
 which finishes a reset,
@@ -301,6 +308,7 @@ which keeps a copy of read-only files and moves one off this computer inside tha
 whose `rmSync` refuses a read-only file on Windows (`docs/devices.md`,
 "Keeping a copy on another computer").
 It runs `src/core/helper/windowsHeldTask.windows.integration.test.ts` too, the PowerShell that starts a PC's work while Windows holds the start back (`docs/helper/a-start-windows-holds-back.md`).
+It runs `src/core/pi/cardBodyFile.test.ts` too, which reads card body files by Windows' own paths and folder links ([card authoring](card-authoring.md), "Editable card body files").
 It runs `tests/windows/oneTask.windows.integration.test.ts` too, which reads one scheduled task, and runs a step under the fresh Windows check's shell, while two programs add and delete other tasks.
 It runs `src/core/placed/loadCancel.windows.integration.test.ts` too, which cancels a heavy run of a native program and one of a Git Bash script by its id through the real launcher under Git Bash and expects each to exit 143 with the ended line ([heavy runs](heavy-runs.md), "Cancelling a run").
 It runs `src/core/browser/pageStarts.windows.integration.test.ts` too,
@@ -370,6 +378,7 @@ That journey checks, in order:
    The journey then presses its install button through Windows' accessibility tree, and the pinned Git installs for this person, the app's saved data appears and its window shows.
    That first window started no command, since a run could not have found Git then.
    Opened again from the Start menu, the window starts the command with no window through this person's Task Scheduler (`docs/run.md`, "On Windows"): the run's task runs `Infinitary.exe run --agent <label>` as this person in their session, its sign-in trigger off, and closing the window leaves that run going until a stop asked through the data folder ends it.
+   The command's program runs seconds before its doors open, so each time it starts the journey asks nothing of it until its `run.json` says it is `connected` (`expectRunning`).
    `Infinitary.exe start-at-boot` then turns the task's sign-in trigger on and starts it, and `start-at-boot --off` takes the task away; Task Scheduler's own answer for that task, which a refused removal reads, is there before and not found after.
    Windows then suspends that running command whole,
    twice:

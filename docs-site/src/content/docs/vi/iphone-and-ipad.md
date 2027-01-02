@@ -134,6 +134,7 @@ Khi có nhiều máy tính, **Của bạn** liệt kê chủ đề từ từng m
 
 Cài đặt → Giao diện → **Nhóm hình động thủy thủ đoàn** trên iPhone hoặc iPad của bạn là của riêng thiết bị đó.
 Chọn **Theo máy tính**, **Theo dự án** hoặc **Không nhóm**, xếp mọi thành viên ngồi quanh thuyền phó.
+**Theo máy tính** cũng xếp thủy thủ đoàn trong sandbox đám mây thành một nhóm cho mỗi nhà cung cấp, chẳng hạn **E2B**.
 Máy tính và các thiết bị khác của bạn giữ lựa chọn riêng, và thành viên trên một máy tính ngoài tầm với vẫn ở cùng máy tính đó.
 Ban đầu nó theo lựa chọn của máy tính của bạn.
 
@@ -201,6 +202,10 @@ Không hành động nào trả lời thẻ hay thay đổi công việc của b
 Cài đặt của điện thoại có hai phía, chọn ở trên cùng.
 **Thuyền phó** chứa cài đặt của máy tính bạn: hàng của máy, rồi **Dự án**, **Trí tuệ**, **Quy trình**, **Sử dụng**, **Tự động hóa**, **Tích hợp** và **Cộng đồng**, bằng chính ngôn từ của máy tính.
 Trang của máy tính bạn còn cho biết điện thoại này làm được gì ở đó, hiển thị Infinitary trên máy tính đó và chứa **Tailscale trong ứng dụng này**.
+Trong **Trí tuệ**, nhấn một tài khoản để đăng nhập lại, đổi tên, tạm dừng hoặc ngắt kết nối tài khoản đó, hoặc nhấn **Kết nối gói đăng ký khác**.
+Máy tính của bạn hoàn tất mỗi lần đăng nhập và giữ thông tin đó; điện thoại không giữ gì cả.
+Điện thoại hỏi Face ID, vân tay hoặc mật mã của bạn trước khi kết nối, gia hạn hoặc ngắt kết nối một gói đăng ký, nên hãy đặt mật mã trên điện thoại trước.
+Khi thuyền phó của bạn chưa có gói đăng ký nào, màn hình chính của điện thoại mở đầu bằng **Kết nối gói đăng ký để bắt đầu**.
 **Cộng đồng** có ba mặt: **Tìm** tìm các quy trình và bảng mọi người chia sẻ, **Đã thêm** cập nhật hoặc gỡ những gì bạn đã thêm, và **Của tôi** chia sẻ những gì bạn làm ra hoặc rút lại.
 Trong **Của tôi**, một mục đã chia sẻ cho biết bản nào đã thay đổi kể từ lần chia sẻ gần nhất: bản của bạn, bản trên GitHub hoặc cả hai.
 **Có gì thay đổi** kể lại bằng lời, còn **Đưa vào** hoặc **Gộp hai bản** giao việc cho một thuyền viên, người sẽ hỏi bạn trên một thẻ trước khi bản của bạn thay đổi.

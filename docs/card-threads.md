@@ -392,7 +392,12 @@ A merge card with no captain reply, a merge card of a pull request the task revi
 ## A plan card away for its critique
 
 INF-16580, the captain's words: "dismiss the plan card and let it come back when critique is done".
-The captain's Critique press on a ready plan card sends the card into its close-out wait at once, held for its critique (`CardService.sendAwayForCritique`, `StageHold.forCritique`), so it leaves the stack on every window and phone and the next card comes up; the details of the critique are in `docs/delivery-rigor.md`, "Critiquing a plan".
+The captain's Critique press on a plan card sends the card into its close-out wait at once,
+held for its critique (`CardService.sendAwayForCritique`,
+`StageHold.forCritique`),
+so it leaves the stack on every window and phone and the next card comes up;
+the details of the critique are in `docs/delivery-rigor.md`,
+"Critiquing a plan".
 The press writes one host line in the card's thread, Critique started, with any words sent with it, and the same words on the feed.
 `critiqueHolds` in `critiqueHold.ts` reads the hold from the planner's record alone, so after a restart a running critique still holds the card, and the restart, which ends every turn, is the close-out a finished one waits for: it holds while the critique runs, and after a clear or findings verdict until the planner's close-out; a critique that did not run, findings that cannot reach the planner, a planner that closed and the background-job bound (`JOB_BOUND_MS`, two hours) from the press each end it.
 `CardService.recheckHeld` returns the card on the record change that ends the hold and on every tick, once, unread; its `card_raised` event carries `returned`, so Decide automatically never takes it.
@@ -1011,7 +1016,7 @@ A stable `operation_id` sent again returns the first result instead of writing t
 
 Some words have their own owners, and a revision of them is refused in words that name the right path.
 A closed card keeps its offered words, choices and decision history.
-A required action's words change only through `revise_required_action` (`docs/required-actions.md`, "Correcting the words").
+A required action's words and command change only through `revise_required_action` (`docs/required-actions.md`, "Correcting the words" and "Correcting the command").
 The app's own cards are not prose anyone revises.
 A choice that carries an effect is checked against its own task, checks and version, so only its author's path changes it, and a saved change story belongs to its own crewmate.
 A card still asking about an unanswered validation request takes a revision only from its author, since its buttons answer only the version bound to that request (outside request #3225).

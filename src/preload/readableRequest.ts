@@ -150,6 +150,9 @@ export const REQUEST_COPY = {
   "inf:plugins:ask-again": PRESS,
   // A step's terminal words a start that never answered itself.
   "inf:terminal:start-step": { fallback: "", prefix: "" },
+  // The terminal view words an open or an end that never answered itself.
+  "inf:terminal:open": { fallback: "", prefix: "" },
+  "inf:terminal:end": { fallback: "", prefix: "" },
   // Check for new models words a failure with no reason itself, under its row.
   "inf:models:check": { fallback: "", prefix: "" },
   "inf:cards:save-file": { fallback: "Could not save this file. Please try again.", prefix: "" },
@@ -375,8 +378,10 @@ export const REQUEST_COPY = {
   "inf:browser:sign-ins:automatic": SETTING_SAVE,
   "inf:browser:sign-ins:remove": SETTING_SAVE,
   "inf:browser:sign-ins:remove-all": SETTING_SAVE,
+  "inf:browser:own-chrome:change": SETTING_SAVE,
   "inf:devices:set-ability": SETTING_SAVE,
   "inf:devices:set-scheduler": SETTING_SAVE,
+  "inf:devices:set-terminal": SETTING_SAVE,
   "inf:standby:name": SETTING_SAVE,
   "inf:settings:live-voice:set": SETTING_SAVE,
   "inf:settings:live-voice:style": SETTING_SAVE,

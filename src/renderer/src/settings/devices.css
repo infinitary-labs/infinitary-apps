@@ -62,6 +62,11 @@
   margin-inline: 0;
 }
 
+/* The two ways, and a form open under one, stand apart. */
+[data-first-mates-add] > :is(.fm-join-row, .fm-join-aside) + :is(.fm-join-group, .fm-join-aside) {
+  margin-top: var(--space-3);
+}
+
 .fm-devices-box > .fm-devices-row:first-child {
   border-top: 0;
 }
@@ -864,6 +869,11 @@ select.fm-runs-on {
   align-items: center;
   column-gap: var(--space-3);
   row-gap: var(--space-2);
+}
+
+/* Its switch keeps the column every other switch stands in, with Open terminal before it. */
+.fm-device-terminal {
+  grid-template-columns: minmax(0, 1fr) auto auto;
 }
 
 .fm-device-ability-text {

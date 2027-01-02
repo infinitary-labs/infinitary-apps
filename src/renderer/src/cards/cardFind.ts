@@ -2,7 +2,7 @@ import { type FindSpan, findMatches } from "@shared/cardFind";
 import { useEffect, useLayoutEffect } from "react";
 import { create } from "zustand";
 import { CARD_MENU_TRIGGER } from "../design/cards/CardMenu";
-import { coveredEdges, stands } from "../design/cards/phoneCard";
+import { coveredEdges, moveWords, stands } from "../design/cards/phoneCard";
 import { focusWithRing } from "../design/focus";
 import { FRAME_COLLECT_TIMEOUT_MS, onFrameHostUpdate } from "../plugins/frames/frameController";
 import { controllerOf, giveFocusBack } from "../plugins/frames/frameFocus";
@@ -68,6 +68,26 @@ const BETWEEN_BLOCKS = "\u0000";
 type WindowPart = { kind: "window"; ranges: Range[] };
 type FramePart = { kind: "frame"; frame: HTMLIFrameElement; seq: number; spans: FindSpan[] };
 type Part = WindowPart | FramePart;
+
+/**
+ * A shown view that finds words in lines of its own, as a terminal does
+ * (docs/terminals.md), in place of what the page holds of them.
+ */
+export type OwnFinder = {
+  /** Counts the words anew. */
+  find: (words: string) => number;
+  /** Lights the match at `index`, brought into sight when `reveal`. */
+  show: (index: number, reveal: boolean) => void;
+  clear: () => void;
+};
+let own: OwnFinder | null = null;
+export function lendOwnFinder(finder: OwnFinder): () => void {
+  own = finder;
+  refindCard();
+  return () => {
+    if (own === finder) own = null;
+  };
+}
 
 let parts: Part[] = [];
 /** The parts whose every match is drawn now, so a step redraws only the current one. */
@@ -284,8 +304,8 @@ export function bringIntoView(element: Element, top: number, bottom: number): vo
     const sight = readable(scroller);
     if (top >= sight.top && bottom <= sight.bottom) continue;
     const before = scroller.scrollTop;
-    scroller.scrollTop +=
-      top - sight.top - Math.max(0, (sight.bottom - sight.top - (bottom - top)) / 2);
+    const centred = Math.max(0, (sight.bottom - sight.top - (bottom - top)) / 2);
+    moveWords(scroller, before + top - sight.top - centred);
     const moved = scroller.scrollTop - before;
     top -= moved;
     bottom -= moved;
@@ -310,8 +330,8 @@ export function wakePage(page: HTMLElement): void {
     const covered = coveredEdges(scroller);
     const above = top + covered.above + DRAWING_EDGE - box.bottom;
     const below = box.top - (top + scroller.clientHeight - covered.below - DRAWING_EDGE);
-    if (above > 0) scroller.scrollTop -= above;
-    else if (below > 0) scroller.scrollTop += below;
+    if (above > 0) moveWords(scroller, scroller.scrollTop - above);
+    else if (below > 0) moveWords(scroller, scroller.scrollTop + below);
   }
 }
 
@@ -330,6 +350,10 @@ export function holds(frame: HTMLIFrameElement, box: { top: number; height: numb
  * into sight when `reveal`: a closed folded section holding it opens.
  */
 function paint(current: number, reveal: boolean, from: number): void {
+  if (own) {
+    own.show(current, reveal);
+    return;
+  }
   const painting = ++paints;
   following?.disconnect();
   following = null;
@@ -453,7 +477,18 @@ async function run(keepAsked: boolean, revealAsked: boolean): Promise<void> {
     parts = [];
     clearWindow();
     clearFrames();
+    own?.clear();
     useCardFind.setState({ total: 0, current: 0, found: words });
+    return;
+  }
+  if (own) {
+    owed = null;
+    const total = own.find(words);
+    const { current } = useCardFind.getState();
+    const at = total === 0 ? 0 : keep ? Math.min(current, total - 1) : 0;
+    useCardFind.setState({ total, current: at, found: words });
+    if (total > 0) own.show(at, reveal);
+    else own.clear();
     return;
   }
   const found = await collect(entry, words, from);

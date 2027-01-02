@@ -157,6 +157,15 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
         fun status(
             task: PhoneTask, now: Double = System.currentTimeMillis().toDouble(), followParts: Boolean = true, namesWaitEnd: Boolean = false,
         ): Status {
+            val standing = standingStatus(task, now, followParts, namesWaitEnd)
+            val ask = task.savedAsk
+            if (ask == null || standing.mark == "done" || standing.mark == "dropped") return standing
+            // What its home is doing to it now is the reason, whatever its status waits on.
+            return standing.copy(reason = ask.line, wait = null, since = null, waitsOn = null)
+        }
+
+        /** The reading a task's own state gives it, whatever is being done to it. */
+        private fun standingStatus(task: PhoneTask, now: Double, followParts: Boolean, namesWaitEnd: Boolean): Status {
             fun reading(mark: String, reason: String, outOfReach: Boolean = false, wait: String? = null,
                         since: Double? = null, waitsOn: List<String>? = null): Status {
                 val word = statusWords[mark] ?: mark
@@ -198,8 +207,8 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
                 return reading("queued", stepStatusWords(required))
             }
             if (task.startAttempt?.phase == "preparing" || task.startAttempt?.phase == "checking" ||
-                (task.status == "active" && task.activity == "starting")) {
-                return reading("starting", "")
+                (task.status == "active" && (task.copying == true || task.activity == "starting"))) {
+                return reading("starting", if (task.copying == true) PhoneMessages.taskStatusCopyingProject() else "")
             }
             // Started work back in the backlog (INF-2062): Backlog, marked started, since it went.
             if (task.status == "active" && task.backlogSince != null) {

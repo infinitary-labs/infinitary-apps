@@ -3,6 +3,7 @@ import { settingFrom } from "@shared/envSettings";
 import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { closeInterruptedSetups } from "./accounts/clientSetup";
+import { BackgroundWork, background } from "./background";
 import { sweepAtBoot } from "./bootRecovery";
 import { openTaskChannel } from "./browser/homeTaskBrowsers";
 import { startPairedBrowsers } from "./browsers/startPairedBrowsers";
@@ -35,7 +36,6 @@ import { type KeysReady, keysReadyGate } from "./integrations/keysReady";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
 import { homeSharedCopies } from "./listings/homeSharedCopies";
 import { SETTINGS_READ_GAP_TICKS } from "./models/accountStore";
-import { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import { confirmEarlierDirections } from "./orchestrator/directionsUpgrade";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
@@ -51,6 +51,7 @@ import { settleRestoredCards } from "./orchestrator/homeRestoredCards";
 import { startHomeSeat } from "./orchestrator/homeSeat";
 import { homeWorkCapacity } from "./orchestrator/homeWorkCapacity";
 import { OfferAnswers } from "./orchestrator/offerAnswers";
+import { openCardDrafts } from "./orchestrator/openCardDrafts";
 import { TheirStories } from "./orchestrator/theirStory";
 import { printSlowPass } from "./orchestrator/ticker";
 import type { TypedWake } from "./orchestrator/wakes";
@@ -91,8 +92,7 @@ import { startHomeTaskFiles } from "./tasks/homeTaskFiles";
 import { attachCrewFacts } from "./tasks/homeTaskProtocol";
 import { startHomeWorkPresentation } from "./tasks/homeWorkPresentation";
 import { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
-import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
-import { homeTerminals } from "./terminals/terminalRoutes";
+import { startHomeTerminals } from "./terminals/startHomeTerminals";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
 import { UnsentWords } from "./update/unsentWords";
@@ -129,6 +129,7 @@ async function buildServices(
   const { pluginRecords, projectRunbooks, projectPanels, fseventsdWatched, beforeAct } = record;
   const { forges, forgeSignIns, forgeFor, gitRoute, ticker, passSteps, step, tasks } = record;
   const { agentSql, cardStore, preferences } = record;
+  const startWork = new BackgroundWork(background);
   // Boot recovery and the inbox below word their turns in the captain's choice.
   await speakChoice(settings.getAppearance().language, options.computerLanguage);
   if (!options.paused) closeInterruptedSetups(tasks);
@@ -458,6 +459,7 @@ async function buildServices(
   const { onConnectionsChanged, onRowsChanged, homePersonal, personal, panelMounts } = reach;
   const { decisions, moveDecisionKeys, programQuestions, classifier } = reach;
   const { browserData, readBrowsers, browserDisabled } = reach;
+  const { computerUse, computerUseDisabled } = reach;
   const taskCommands = await openTaskChannel({
     // A journey's channel that does not open is one with no command process to open it with.
     host: standIns.taskChannelRefused ? { app: host.app } : host,
@@ -468,6 +470,7 @@ async function buildServices(
     shellGroups,
     browsers: browserData,
     browserDisabled,
+    computerUseDisabled,
     onDisk,
   });
   taskFacts.browserDisabled = browserDisabled;
@@ -559,7 +562,7 @@ async function buildServices(
   const { shareHost, sharedCopies, newVersions } = shares;
   // A call's voice reads the card in front with its picks, so a change to its draft reaches the call too.
   let draftChanged = () => {};
-  const cardDrafts = new CardDrafts(db, (draft) => {
+  const cardDrafts = openCardDrafts({ db, ownName: homeName, devices, paired }, (draft) => {
     emit("inf:cards:draft", draft);
     draftChanged();
   });
@@ -654,6 +657,7 @@ async function buildServices(
     homePersonal,
     readBrowsers: () => browserData,
     browserDisabled,
+    computerUse,
     onDisk,
     crewApproval,
     taskCommands,
@@ -718,8 +722,8 @@ async function buildServices(
   // The keys an earlier version kept outside Secrets, a Google sign-in's, an
   // MCP server's or a decision model's, move into it now, and the integration
   // keys an earlier run was still ending leave it.
-  void moveIntegrationKeys();
-  void moveDecisionKeys();
+  startWork.start("move-integration-keys", moveIntegrationKeys());
+  startWork.start("move-decision-keys", moveDecisionKeys());
   // Each sign-in where projects live keeps its token in Secrets from now on,
   // and one an earlier version kept in its own file moves in at an unpaused
   // start (`startHomeSignIns` says why a paused one waits). With no native
@@ -822,7 +826,13 @@ async function buildServices(
   });
   const directionCards = startHomeDirectionCards({ knowledge, tasks, supervisor });
   sweepAtBoot({ supervisor, workspace, now: ticker.now, version: host.app.version });
-  void sweepHomeContainers({ environments, tasks, homeData: paths.userData });
+  const containers = sweepHomeContainers({
+    environments,
+    tasks,
+    homeData: paths.userData,
+    app: host.app,
+  });
+  startWork.start("sweep-left-containers", containers);
   // What a closed task left on disk goes on its owners' clocks (docs/task-retention.md).
   const keptFiles = startHomeTaskFiles(homeDevices, homeName, supervisor, jobs, {
     paths,
@@ -1001,10 +1011,13 @@ async function buildServices(
     sharing,
     directionCards,
   });
-  const terminals = homeTerminals(workDevices, devices);
-  const terminalSteps = startTerminalSteps({
+  const { terminals, terminalSteps } = startHomeTerminals({
     ...homeUse,
-    terminals,
+    homeDevices,
+    repos,
+    policy,
+    emit,
+    broadcastEvent,
     tell: (wake) => firstmate.notifyOp(wake, "agent"),
   });
   const end = await endHomeStart({
@@ -1027,6 +1040,7 @@ async function buildServices(
     homeDevices,
     workDevices,
     devices,
+    startWork,
     deviceSignIns,
     placed,
     homeName,
@@ -1106,6 +1120,7 @@ async function buildServices(
     stopWorkPresentation: () => workPresentation.dispose(),
     terminalSteps,
     terminals,
+    startWork,
     stopContainerAsks: () => void environments.questions.end(),
     stopGitRoute: () => {
       // Each container's relay carries to that endpoint, so it goes first.

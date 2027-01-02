@@ -50,6 +50,7 @@ import {
   CloudRemoveConfirm,
   CloudRowDetail,
   CloudSetup,
+  CloudUnable,
 } from "./CloudIntegration";
 import { CommitsAs } from "./CommitsAs";
 import { ComputerGroup } from "./ComputerGroup";
@@ -94,6 +95,7 @@ import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from 
 import { McpCommandEditor } from "./McpCommandEditor";
 import { type McpLeftover, mcpLeftover, mcpLeftoverWords } from "./mcpLeftover";
 import { OutsideDataRow } from "./OutsideDataRow";
+import { OwnChromeSection } from "./OwnChromeSection";
 import { PrivateSitesSection } from "./PrivateSitesSection";
 import { SlackSetup } from "./SlackSetup";
 import { LABEL_GAP, ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
@@ -1029,6 +1031,11 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
         {isCloudRow(integration) && integration.health === "needs_reauth" && (
           <CloudNewKey row={integration} onView={take} />
         )}
+        {isCloudRow(integration) &&
+          integration.noSandboxes &&
+          integration.health !== "needs_reauth" && (
+            <CloudUnable row={integration} unable={integration.noSandboxes} onView={take} />
+          )}
         {isCloudRow(integration) && cloudRemoving === integration.id && (
           <CloudRemoveConfirm
             row={integration}
@@ -1685,6 +1692,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
       />
       {/* What task browsers may reach beyond public websites (docs/task-browser.md). */}
       <PrivateSitesSection />
+      <OwnChromeSection />
       {(kept.length > 0 || inbox) && (
         // A section is 32 above, and the tab's column already spaces each child by 12.
         <div data-integrations-data="" style={{ marginTop: `calc(${SECTION_GAP} - ${ROW_GAP})` }}>

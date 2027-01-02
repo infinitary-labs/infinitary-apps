@@ -202,6 +202,7 @@ Eso vale para una tarea que tú o su proyecto enviaron allí.
 Una que una directriz permanente envía allí empieza en una computadora en su lugar, también mientras a su proyecto le falta tu **Permitir**.
 La tarjeta que lo pide cita la directriz, y **Ejecutar en una computadora** hace además que deje de preguntar por ese proyecto hasta que otra directriz envíe trabajo allí.
 Sus detalles dicen por qué espera y, después, qué proveedor la ejecuta y cuánto ha costado hasta ahora.
+En la animación de la tripulación, agrupada por computadora, los tripulantes de cada proveedor orbitan juntos bajo su nombre, y el resumen de un tripulante dice cuándo su sandbox está detenido.
 Una tarea que ya empezó se queda con su proveedor hasta que la saques de allí.
 Para hacerlo, presiona **Mover a una computadora** en su registro o díselo a tu primer oficial.
 Sus archivos y confirmaciones llegan a la computadora donde vive tu primer oficial, el sandbox se elimina cuando han llegado y la misma conversación sigue allí.
@@ -209,8 +210,8 @@ Cuando un tripulante dice que a su sandbox le falta algo que el trabajo necesita
 Una tarea que una directriz permanente envió allí se mueve sola.
 
 La clave de API se queda en [Secretos](/es/secrets/), en la computadora donde vive tu primer oficial, así que esa computadora ejecuta estas tareas.
-Por ahora tiene que ser una Mac o una computadora con Linux.
-Los modelos de Antigravity no pueden trabajar allí.
+Puede ser una Mac, una computadora con Linux o una con Windows.
+Los modelos de Antigravity no pueden trabajar allí y, desde una computadora con Windows, los de Claude tampoco pueden todavía.
 
 ## Centrarse en un proyecto {#focus-on-one-project}
 

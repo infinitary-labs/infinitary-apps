@@ -380,6 +380,12 @@ Menu ở cuối hàng có:
 - **Gỡ bỏ**: công việc của các tác vụ trở về, rồi Infinitary xóa các sandbox của chúng và quên khóa.
 
 Nếu sau này nhà cung cấp từ chối khóa, hàng sẽ báo điều đó và nhận khóa mới ngay tại chỗ.
+
+Nếu nhà cung cấp không tạo sandbox nào cho tài khoản của bạn, chẳng hạn trước khi bạn đăng ký gói ở đó, hàng sẽ báo điều đó bằng lời của chính nhà cung cấp.
+Khi đó tác vụ mới dùng tài khoản tiếp theo của bạn.
+Hãy giải quyết với nhà cung cấp, rồi nhấn **Thử lại** trên hàng.
+Thao tác này tạo một sandbox rồi xóa nó, và nhà cung cấp có thể tính phí.
+
 Thuyền phó và thủy thủ đoàn có thể xem danh sách sandbox đang hoạt động và đọc chi phí tháng này.
 Họ không thể tạo hay xóa sandbox bằng cách này, và không bao giờ thấy khóa.
 
@@ -524,6 +530,13 @@ Danh sách áp dụng trên tất cả máy tính của bạn.
 Nhấn **Trang web** để thêm một trang, hoặc **Gỡ bỏ** để bỏ một trang.
 Thuyền phó không bao giờ tự thêm trang: nó hỏi bạn trên một thẻ, và chỉ **Cho phép** của bạn mới thêm trang đó.
 Xem [Trình duyệt của thủy thủ đoàn](/vi/the-crews-browser/#private-sites).
+
+## Chrome của riêng bạn {#your-own-chrome}
+
+Ô **Chrome của riêng bạn** cho phép các tác vụ trên một máy tính mở trang web trong Google Chrome bạn vẫn dùng, với đăng nhập của bạn.
+Mỗi máy tính có công tắc riêng, tắt cho đến khi bạn bật.
+Bạn chọn dự án nào dùng nó, trang nào hỏi bạn trước và các tác vụ dùng hồ sơ Chrome nào.
+Xem [Trình duyệt của thủy thủ đoàn](/vi/the-crews-browser/#your-own-chrome).
 
 ## Tiếp theo {#next}
 

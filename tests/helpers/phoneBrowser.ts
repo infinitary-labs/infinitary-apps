@@ -7,6 +7,7 @@ import { BROWSER_RETURNED_OPENING } from "@core/orchestrator/captainWakes";
 import { BROWSER_SIGN_IN_STEP } from "@core/pi/cardTool";
 import { forkChildProcess } from "@core/sql/forkChildProcess";
 import { seedTask } from "@core/tasks/seedTask";
+import { ALLOW_MENU } from "@shared/allowMenu";
 import {
   installedBrowser,
   installedBrowserRefusal,
@@ -17,6 +18,7 @@ import type { Scenario, ScenarioAnswer } from "../e2e/mockProvider";
 import { providerMessages } from "../e2e/providerRequest";
 import { hangsOnce } from "../e2e/scenarios/interruptFirstmate";
 import { buildAxiProcess } from "./axiProcessBuild";
+import { phoneBuildPlanScenarios } from "./phoneBuildPlan";
 import { BEFORE_CALLS, callAsks } from "./phoneCall";
 import { clearPhoneCards } from "./phoneCrewCards";
 import { scratchDir } from "./scratchDirs";
@@ -365,6 +367,8 @@ const OLDER: Record<string, readonly string[]> = {
   "browser-older-home": ["paced-browser-pictures"],
   "community-older-home": ["community-item-pages", "listed-pictures"],
   "carried-older-home": BEFORE_CALLS,
+  "allow-older-home": [ALLOW_MENU],
+  "subscriptions-older-home": ["named-sign-ins"],
 };
 export const olderHome = (command = ""): readonly string[] => {
   const without = OLDER[command];
@@ -372,9 +376,10 @@ export const olderHome = (command = ""): readonly string[] => {
   return without;
 };
 
-/** The scripted answers the browser, call and talk-compose parts ask for. */
+/** The scripted answers the browser, call, talk-compose and cards-build parts ask for. */
 export const crewAsks = (options: { call?: boolean }) => [
   phoneBrowserCrew,
   hangsOnce,
+  ...phoneBuildPlanScenarios,
   ...callAsks(options),
 ];

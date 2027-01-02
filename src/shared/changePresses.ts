@@ -190,6 +190,10 @@ export const CHANGE_PRESSES: { [C in ViewChangeChannel]: PressClass<C> } = {
     shows: "nothing",
     why: "The unsent words and picks already stand in the card's own fields",
   },
+  "inf:cards:waiting": {
+    shows: "nothing",
+    why: "The pictures and files already stand in the card's own field, and the first mate only counts them",
+  },
   "inf:cards:show": {
     shows: "nothing",
     why: "An open: the card it brings forward is the first mate's computer's to say",
@@ -379,6 +383,14 @@ export const CHANGE_PRESSES: { [C in ViewChangeChannel]: PressClass<C> } = {
   "inf:terminal:resize": {
     shows: "nothing",
     why: "The terminal is drawn at the size its computer answers with",
+  },
+  "inf:terminal:open": {
+    shows: "working",
+    why: "The computer the shell starts on says whether it opened",
+  },
+  "inf:terminal:end": {
+    shows: "working",
+    why: "The shell's computer says whether a command still runs there",
   },
   ...SETTINGS_CHANGE_PRESSES,
 };

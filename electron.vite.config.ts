@@ -9,6 +9,7 @@ import {
   buildFseventsdRestartHelper,
   buildGraphicsUseHelper,
   buildLoadSupervisor,
+  buildNetworkUseHelper,
   buildTaskKeeper,
 } from "./scripts/build-load-supervisor";
 import { bundleCatalogFencePlugin } from "./scripts/bundle-catalog-fence";
@@ -88,6 +89,9 @@ export default defineConfig({
       rollupOptions: {
         preserveEntrySignatures: "exports-only",
         input: {
+          // What Electron starts: it loads the main entry unless a Windows
+          // installer is still writing it.
+          start: resolve(__dirname, "src/main/start.ts"),
           index: resolve(__dirname, "src/main/index.ts"),
           // The normal entry and isolated host-capability fixtures share this
           // exact built owner, never a second hand-maintained main bundle.
@@ -142,6 +146,7 @@ export default defineConfig({
           buildFseventsdRestartHelper();
           buildFolderWatchHelper();
           buildGraphicsUseHelper();
+          buildNetworkUseHelper();
           buildTaskKeeper();
           readyNodePty();
         },

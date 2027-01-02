@@ -226,33 +226,33 @@
 
   "pt-pt": {
 
-    "start": "36cb9da5d82b7fde",
+    "pt-pt start": "36cb9da5d82b7fde",
 
-    "#the-apps-own-panels": "34f3e368de2569f9",
+    "pt-pt #the-apps-own-panels": "34f3e368de2569f9",
 
-    "#arrange-your-panels": "03bec221a1bf3117",
+    "pt-pt #arrange-your-panels": "03bec221a1bf3117",
 
-    "#show-a-panel-only-in-some-projects": "ca601ef3756a26a3",
+    "pt-pt #show-a-panel-only-in-some-projects": "ca601ef3756a26a3",
 
-    "#remove-a-panel": "c3c6c6b4846f793e",
+    "pt-pt #remove-a-panel": "c3c6c6b4846f793e",
 
-    "#use-the-keyboard": "8f105bc859d03d84",
+    "pt-pt #use-the-keyboard": "8f105bc859d03d84",
 
-    "#panels-your-first-mate-builds-for-you": "4f579c5cb970dffa",
+    "pt-pt #panels-your-first-mate-builds-for-you": "4f579c5cb970dffa",
 
-    "#let-your-crew-use-a-panel": "45fe5f83a3d5d0a1",
+    "pt-pt #let-your-crew-use-a-panel": "45fe5f83a3d5d0a1",
 
-    "#add-a-panel-from-your-own-folder": "fc3221dc0ff6e757",
+    "pt-pt #add-a-panel-from-your-own-folder": "fc3221dc0ff6e757",
 
-    "#update-or-remove-what-you-added": "78124fc5ba4bb3a3",
+    "pt-pt #update-or-remove-what-you-added": "78124fc5ba4bb3a3",
 
-    "#files-a-panel-shows": "b361f7f40f8d2df1",
+    "pt-pt #files-a-panel-shows": "b361f7f40f8d2df1",
 
-    "#what-a-panel-can-read": "ea4faf6d21434ec4",
+    "pt-pt #what-a-panel-can-read": "ea4faf6d21434ec4",
 
-    "#panels-from-your-projects": "ea85538008423599",
+    "pt-pt #panels-from-your-projects": "ea85538008423599",
 
-    "#turn-your-panels-off": "b32c9b0afb6a7853"
+    "pt-pt #turn-your-panels-off": "b32c9b0afb6a7853"
 
   },
 

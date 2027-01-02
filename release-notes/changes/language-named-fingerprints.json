@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "language-named-fingerprints",
+      "reason": "How the project records which English text each translated docs page was written from, so that bringing two changes together cannot credit one language's translation to another; readers see the same pages."
+    }
+  ]
+}

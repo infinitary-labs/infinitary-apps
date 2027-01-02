@@ -29,7 +29,7 @@ import {
   validateLedger,
 } from "../../src/core/releaseNotes/catalog.ts";
 import { creditable } from "../../src/shared/creditable.ts";
-import { FINGERPRINTS, languageProblems, type SiteLanguages } from "../docs-site-languages.ts";
+import { FINGERPRINTS, fingerprintsIn, languageProblems, type SiteLanguages } from "../docs-site-languages.ts";
 import { byAnyName, type CatalogFiles, compileCatalogs, joinCatalogFiles, layoutProblems } from "../generate-messages.ts";
 import type { Findings, Missing, SavedPull } from "./basics-post.mjs";
 
@@ -289,8 +289,7 @@ function siteOf(files: Files): SiteLanguages {
     } else if (path.startsWith(SITE_WORDS)) words.set(path.slice(SITE_WORDS.length, -".json".length), object(path, text));
     else if (path.startsWith(`${FINGERPRINTS}/`)) {
       const name = path.slice(FINGERPRINTS.length + 1, -".generated.json".length);
-      for (const [segment, parts] of Object.entries(object(path, text)))
-        recorded.set(`${segment}/${name}`, parts as Record<string, string>);
+      for (const [segment, parts] of Object.entries(fingerprintsIn(object(path, text)))) recorded.set(`${segment}/${name}`, parts);
     }
   }
   return { catalog, english, languages, words, recorded };
@@ -457,9 +456,16 @@ export async function missingFrom(objects: Objects, main: Main, pull: SavedPull)
   const clashingPages = new Set([...conflicted].filter(inSite).map((path) => pageOf(path, tags)));
   const merged = new Map(main.files);
   const texts = await objects.texts(clean);
+  // Git pairs lines, so once a side adds a language, a version whose lines do not name theirs (UNNAMED_LINES
+  // in scripts/docs-site-languages.ts) can hand one's fingerprints to the language beside it.
+  const stamped = own.filter(({ path }) => path.startsWith(`${FINGERPRINTS}/`) && readsText(path));
+  const held = (await objects.files(base, [`${FINGERPRINTS}/`])).filter(({ path }) => stamped.some((file) => file.path === path));
+  await objects.fetch(held.map((file) => file.oid));
+  const stamps = { before: await objects.texts(held, Infinity), theirs: await objects.texts(stamped) };
   for (const { path, status } of clean) {
     if (inSite(path) && clashingPages.has(pageOf(path, tags))) continue;
-    const text = texts.get(path);
+    const before = stamps.before.get(path);
+    const text = before === undefined ? texts.get(path) : mergedJson(before, main.files.get(path), stamps.theirs.get(path), 2);
     if (status === "D" || text === undefined) merged.delete(path);
     else merged.set(path, text);
   }
@@ -487,14 +493,6 @@ export async function missingFrom(objects: Objects, main: Main, pull: SavedPull)
   const languages: string[] = [];
   if (fresh.length > 0) {
     const authored = await authoredFiles(objects, head, others);
-    // Git pairs lines, so a new language's block in a page's fingerprints can take the lines main changed
-    // in the language beside it, which would then read as behind.
-    const held = (await objects.files(base, [`${FINGERPRINTS}/`])).filter(({ path }) => clean.some((file) => file.path === path) && merged.has(path));
-    await objects.fetch(held.map((file) => file.oid));
-    for (const [path, before] of await objects.texts(held, Infinity)) {
-      const text = mergedJson(before, main.files.get(path), authored.get(path), 2);
-      if (text !== undefined) merged.set(path, text);
-    }
     // The maintainers write a new language for what main changed since its author's version ("Carrying it to
     // the merge"), so its author is asked only for what that version has wrong already.
     const english = withoutLanguages(main.files, others);

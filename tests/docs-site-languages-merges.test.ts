@@ -1,8 +1,11 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 import {
+  fingerprintsFile,
+  fingerprintsIn,
   GENERATED_PAGES,
   languageProblems,
   readSiteLanguages,
@@ -154,6 +157,91 @@ describe("the docs site's translated pages in a batch", () => {
       `${page} ${moved}`,
     ]);
   });
+});
+
+/**
+ * The rule: when git merges two changes to a docs page without a clash, each language holds the
+ * fingerprints its own translation was given, whichever side added a language. Outside pull request
+ * #4133 broke it: main had added pt-PT and reworded another part of the page, and git handed pt-BR's
+ * new value to pt-PT, which then read as translated while pt-BR read as behind.
+ */
+describe("a page's fingerprints once git merges two changes to it", () => {
+  const SIDES = ["main", "change"] as const;
+  type Side = (typeof SIDES)[number];
+  const EDITS = [
+    "nobody edits",
+    ...SIDES.flatMap((side) => [`${side} rewords`, `${side} removes`, `${side} adds after`]),
+  ];
+  const HAD = ["de", "pt-br", "ru"];
+  /** A language either side may add: before, between and after the ones the page has. */
+  const ADDED = [undefined, "af", "pt-pt", "zu"];
+  /** What happened to each of the page's three parts, and the language each side added. */
+  type Case = { edits: string[]; adds: Record<Side, string | undefined> };
+
+  const pairs = <One, Other>(ones: readonly One[], others: readonly Other[]) =>
+    ones.flatMap((one) => others.map((other) => [one, other] as const));
+  const cases: Case[] = pairs(pairs(pairs(EDITS, EDITS), EDITS), pairs(ADDED, ADDED))
+    .map(([[[first, second], third], [main, change]]) => ({
+      edits: [first, second, third],
+      adds: { main, change },
+    }))
+    .filter(({ adds }) => adds.main === undefined || adds.main !== adds.change);
+
+  /** The fingerprints a language translated from the English these sides left holds. */
+  const translated = ({ edits }: Case, sides: readonly Side[]) =>
+    Object.fromEntries(
+      edits.flatMap((edit, at) => {
+        const did = (what: string) => sides.some((side) => edit === `${side} ${what}`);
+        const part = did("removes") ? [] : [[`#part-${at}`, did("rewords") ? "new" : `old ${at}`]];
+        return did("adds after") ? [...part, [`#added-${at}`, "new"]] : part;
+      }),
+    );
+  /** The page's fingerprints with these sides' work in: a language one side added knows that side's English alone. */
+  const fingerprints = (one: Case, sides: readonly Side[]) =>
+    Object.fromEntries(
+      [
+        ...HAD.map((tag) => [tag, translated(one, sides)] as const),
+        ...sides.flatMap((side) => {
+          const tag = one.adds[side];
+          return tag ? [[tag, translated(one, [side])] as const] : [];
+        }),
+      ].toSorted(([a], [b]) => (a < b ? -1 : 1)),
+    );
+
+  it("stay each language's own in every case of three parts and a language added by either side", () => {
+    const root = scratchDir("docs-site-fingerprints-merge-");
+    const git = (args: string[], input = "") =>
+      spawnSync("git", args, { cwd: root, encoding: "utf8", input, maxBuffer: 2 ** 28 }).stdout;
+    git(["init", "-q", "--bare"]);
+    // Each case is a file of its own, so one merge tries them all.
+    const version = (name: string, sides: readonly Side[], from = "") =>
+      [
+        `commit refs/heads/${name}\ncommitter t <t@localhost> 0 +0000\ndata 0\n${from}`,
+        ...cases.map((one, at) => {
+          const text = fingerprintsFile(fingerprints(one, sides));
+          return `M 100644 inline ${at}\ndata ${Buffer.byteLength(text)}\n${text}`;
+        }),
+        "",
+      ].join("\n");
+    const left = "from refs/heads/left\n";
+    git(
+      ["fast-import", "--quiet"],
+      version("left", []) + version("main", ["main"], left) + version("change", ["change"], left),
+    );
+    const merge = ["merge-tree", "--write-tree", "--name-only", "--no-messages", "main", "change"];
+    const [tree, ...clashed] = git(merge).trim().split("\n");
+    const merged = cases.flatMap((one, at) => (clashed.includes(`${at}`) ? [] : [{ one, at }]));
+    const texts = git(
+      ["cat-file", "--batch=next file"],
+      merged.map(({ at }) => `${tree}:${at}\n`).join(""),
+    ).split("next file\n");
+    const wrong = merged.flatMap(({ one }, at) => {
+      const holds = fingerprintsIn(JSON.parse(texts[at + 1] ?? ""));
+      return isDeepStrictEqual(holds, fingerprints(one, SIDES)) ? [] : [{ ...one, holds }];
+    });
+    expect({ wrong: wrong.length, first: wrong[0] }).toEqual({ wrong: 0, first: undefined });
+    expect(merged.length).toBeGreaterThan(cases.length / 2);
+  }, 30_000);
 });
 
 // The same part's rule that a record vouches only for the change that added

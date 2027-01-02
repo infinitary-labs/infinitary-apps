@@ -411,6 +411,45 @@ export function englishAt(version: string): (name: string) => string {
   };
 }
 
+/** One page's fingerprints, by language and then by part. */
+type PageFingerprints = Readonly<Record<string, Readonly<Record<string, string>>>>;
+
+/**
+ * The languages whose lines in a page's file do not name them. Git merges a file by its lines, so once
+ * one side adds a language whose lines read like its neighbour's, it can hand the neighbour's new value
+ * to the added one: outside pull request #4133's for pt-br went to pt-pt. So every language but these
+ * names itself in each of its lines. Every version has these eleven, so no side
+ * adds one, and renaming their lines would put every open change to a page in conflict.
+ */
+const UNNAMED_LINES: ReadonlySet<string> = new Set(
+  ["ar", "de", "es", "fr", "ja", "ko", "pt-br", "ru", "vi", "zh-hans", "zh-hant"],
+);
+
+/** One page's fingerprints, from its parsed file; an older version's lines name no language. */
+export function fingerprintsIn(file: Readonly<Record<string, unknown>>): PageFingerprints {
+  const parts = (segment: string, lines: unknown) =>
+    Object.entries((lines ?? {}) as Record<string, string>).map(([line, value]) => [
+      line.startsWith(`${segment} `) ? line.slice(segment.length + 1) : line,
+      value,
+    ]);
+  return Object.fromEntries(
+    Object.entries(file).map(([segment, lines]) => [segment, Object.fromEntries(parts(segment, lines))]),
+  );
+}
+
+/** The file one page's fingerprints are written to. */
+export function fingerprintsFile(page: PageFingerprints): string {
+  const line = (segment: string, part: string) => (UNNAMED_LINES.has(segment) ? part : `${segment} ${part}`);
+  return generatedJson(
+    Object.fromEntries(
+      Object.entries(page).map(([segment, parts]) => [
+        segment,
+        Object.fromEntries(Object.entries(parts).map(([part, value]) => [line(segment, part), value])),
+      ]),
+    ),
+  );
+}
+
 export function readFingerprints(): Map<string, Record<string, string>> {
   const folder = join(REPO_ROOT, FINGERPRINTS);
   const recorded = new Map<string, Record<string, string>>();
@@ -418,15 +457,15 @@ export function readFingerprints(): Map<string, Record<string, string>> {
   for (const file of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
     if (!file.endsWith(".generated.json")) continue;
     const name = file.split(sep).join("/").slice(0, -".generated.json".length);
-    const languages: Record<string, Record<string, string>> = JSON.parse(readFileSync(join(folder, file), "utf8"));
-    for (const [segment, parts] of Object.entries(languages)) recorded.set(`${segment}/${name}`, parts);
+    const page = fingerprintsIn(JSON.parse(readFileSync(join(folder, file), "utf8")));
+    for (const [segment, parts] of Object.entries(page)) recorded.set(`${segment}/${name}`, parts);
   }
   return recorded;
 }
 
 /** Writes each page's generated file, and removes one whose page no language records any more. */
 export function writeFingerprints(recorded: ReadonlyMap<string, Readonly<Record<string, string>>>): void {
-  const files = new Map<string, Record<string, Readonly<Record<string, string>>>>();
+  const files = new Map<string, PageFingerprints>();
   for (const [page, parts] of [...recorded].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const [segment = "", ...name] = page.split("/");
     const path = `${name.join("/")}.generated.json`;
@@ -439,7 +478,7 @@ export function writeFingerprints(recorded: ReadonlyMap<string, Readonly<Record<
   }
   for (const [path, languages] of files) {
     const file = join(folder, path);
-    const generated = generatedJson(languages);
+    const generated = fingerprintsFile(languages);
     if (existsSync(file) && readFileSync(file, "utf8") === generated) continue;
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, generated);

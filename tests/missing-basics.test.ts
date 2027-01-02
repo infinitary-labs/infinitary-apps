@@ -429,6 +429,32 @@ describe("a language main does not have yet", () => {
     expect(await missing(head, { lines: 9_000 }, onto)).toEqual({ size: { lines: 2_104 } });
   });
 
+  // #4133: its stamps were right, but git handed pt-BR's to the pt-PT main had gained since, so the script
+  // asked for pt-BR again and not for pt-PT, which nobody had translated.
+  it("is the one asked of an older change to a page once main has it, never the language beside it", async () => {
+    const quota = { Plans: "Three.", Models: "New ones.", Servers: "Your own.", Budget: "None." };
+    const older = commit(start, page("quota", MAINS, quota));
+    const now = commit(older, {
+      ...added,
+      ...page("quota", [...MAINS, "pt-PT"], { ...quota, Plans: "Four.", Budget: "One." }),
+    });
+    const head = commit(older, {
+      ...exclusion("server-sizes"),
+      ...page("quota", MAINS, { ...quota, Servers: "Your own, with sizes." }),
+    });
+    const { languages, ...others } = await missing(
+      head,
+      {},
+      await readMain(new Objects(folder), now),
+    );
+    expect(others).toEqual({});
+    expect(languages!.problems).toEqual([
+      expect.stringMatching(
+        /^pt-pt\/quota\.md was written from an earlier quota\.md \(#servers\): /,
+      ),
+    ]);
+  });
+
   // Main's own message check judges it, so the row the same pull request adds to the check's table is not read.
   it("is not asked for its row in main's own table of plural forms", async () => {
     const onto = await readMain(new Objects(folder), start);

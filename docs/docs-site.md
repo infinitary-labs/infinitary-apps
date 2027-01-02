@@ -127,6 +127,8 @@ records the English each translated page was written from,
 part by part:
 a fingerprint of the page's start (its frontmatter and the lines before its first heading) and one of each heading's section,
 keyed by the heading's id.
+Git merges that file by its lines, so each line of a language added after the first eleven names its language,
+and no merge can hand one language's fingerprint to another (`UNNAMED_LINES` in `scripts/docs-site-languages.ts`).
 Write a translation from the language's glossary (`.claude/skills/infinitary-design/copy/glossary/<tag>.md`), one sentence per line, keeping "Infinitary", key names and code as written, and the app's own words for what it shows on screen; add a term the glossary lacks to it.
 A browser draws a line break inside a paragraph as a space, which Chinese and Japanese never put between sentences or after full-width punctuation, so the site's Markdown step (`docs-site/sentence-lines.mjs`) drops a line break between two Chinese or Japanese characters, or beside full-width punctuation such as 。 or 」, leaving nothing in its place.
 A quotation mark that closes a Chinese or Japanese sentence, as in 看不到。”, counts as full-width punctuation; Korean, which puts spaces between words, and every other language keep their space.

@@ -85,5 +85,13 @@ export function integrationKeys(
       await settings.view();
       return owner ? owner.metadata() : [];
     },
+    /** Every kept entry by name, a connection's own hidden one marked as the copy it is. */
+    labels: async () => {
+      await settings.view();
+      const entries = owner ? await owner.metadata() : [];
+      return entries
+        .map(({ label, discoverable }) => (discoverable ? label : `${label} (copy)`))
+        .sort();
+    },
   };
 }

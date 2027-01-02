@@ -81,16 +81,20 @@ describe("a search service's key", () => {
     const stand = await brave(() => PAGES);
     const { secrets, settings, keys, savedText } = setup(stand.url);
     expect(await keys.add("brave", `  ${KEY}\n`)).toEqual({ added: true });
-    const [entry] = await secrets.entries();
+    const entry = (await secrets.entries()).find((each) => !each.discoverable);
     expect(settings.getWebSearchKeys()).toEqual([{ service: "brave", ref: entry?.ref }]);
     expect(settings.getWebSearch()).toEqual({ added: ["brave"] });
     expect(savedText()).not.toContain(KEY);
     const view = await secrets.keys.view();
-    expect(view.entries.find((each) => each.ref === entry?.ref)).toMatchObject({
-      kept: true,
-      consumer: "web-search",
-      label: "Web search: Brave Search",
-    });
+    expect(entry).toMatchObject({ consumer: "web-search", label: "Web search: Brave Search" });
+    // Its one row is the secret, which names the service using it.
+    expect(view.entries).toEqual([
+      expect.objectContaining({
+        ref: entry?.source?.ref,
+        label: "Brave Search API key",
+        usedBy: [{ place: "web-search", id: "brave", name: "Brave Search" }],
+      }),
+    ]);
   });
 
   it("is sent only to the service, trimmed, with no question, and each use is a line in Secrets' history", async () => {
@@ -125,25 +129,27 @@ describe("a search service's key", () => {
     expect(settings.getWebSearchKeys()[0]?.refused).toBeUndefined();
   });
 
-  it("is forgotten when the service is removed, and a service not added sends nothing", async () => {
+  it("leaves only its secret when the service is removed, and a service not added sends nothing", async () => {
     const stand = await brave(() => PAGES);
     const { secrets, settings, keys } = setup(stand.url);
     await keys.add("brave", KEY);
     await keys.remove("brave");
-    expect(await secrets.entries()).toEqual([]);
+    expect(await secrets.labels()).toEqual(["Brave Search API key"]);
     expect(settings.getWebSearchKeys()).toEqual([]);
     expect(await keys.search("brave", "electron")).toMatchObject({ searched: false });
     expect(stand.seen).toEqual([]);
   });
 
-  it("replaces the key of a service added again and forgets the old one", async () => {
+  it("replaces the key of a service added again, in its secret too", async () => {
     const stand = await brave(() => PAGES);
     const { secrets, settings, keys } = setup(stand.url);
     await keys.add("brave", "BSA-invented-first-key");
     await keys.add("brave", KEY);
     const entries = await secrets.entries();
-    expect(entries).toHaveLength(1);
-    expect(settings.getWebSearchKeys()).toEqual([{ service: "brave", ref: entries[0]?.ref }]);
+    expect(entries.map(({ version }) => version)).toEqual([2, 2]);
+    expect(settings.getWebSearchKeys()).toEqual([
+      { service: "brave", ref: entries.find((entry) => !entry.discoverable)?.ref },
+    ]);
     await keys.search("brave", "electron");
     expect(stand.seen.map((headers) => headers["x-subscription-token"])).toEqual([KEY]);
   });

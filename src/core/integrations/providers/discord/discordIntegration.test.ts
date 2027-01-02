@@ -781,8 +781,10 @@ describe("a Discord row", () => {
     await world.binding.replaceToken("discord", world.discord.token);
     expect(world.binding.connections()[0]?.health).toBe("ok");
     expect((await world.call("list_servers", {})).refused).toBeUndefined();
-    const labels = (await world.secrets.entries()).map((entry) => entry.label);
-    expect(labels.filter((label) => label === `${S.bot.username} bot token`)).toHaveLength(1);
+    expect(await world.secrets.labels()).toEqual([
+      `${S.bot.username} bot token`,
+      `${S.bot.username} bot token (copy)`,
+    ]);
   });
 
   it("asks which team member is the person before a direct message, and sends it to them", async () => {
@@ -947,7 +949,7 @@ describe("a Discord row", () => {
     expect((await secrets.entries()).length).toBe(before);
   });
 
-  it("forgets only the removed bot's token, and keeps a second bot's row and token", async () => {
+  it("forgets only the removed bot's copy, and keeps a second bot's row and token", async () => {
     const world = await discordWorld();
     await world.binding.add({ token: world.discord.token });
     const second = await world.binding.add({ token: world.discord.otherToken });
@@ -955,21 +957,30 @@ describe("a Discord row", () => {
       S.bot.username,
       S.otherBot.username,
     ]);
-    const kept = async () => (await world.secrets.entries()).map((entry) => entry.label).sort();
-    expect(await kept()).toEqual(["Harbor Helper bot token", "Harbor Notes bot token"]);
+    expect(await world.secrets.labels()).toEqual([
+      "Harbor Helper bot token",
+      "Harbor Helper bot token (copy)",
+      "Harbor Notes bot token",
+      "Harbor Notes bot token (copy)",
+    ]);
     await world.binding.remove("discord");
     expect(world.binding.connections().map((row) => [row.id, row.account])).toEqual([
       [second, S.otherBot.username],
     ]);
-    expect(await kept()).toEqual(["Harbor Notes bot token"]);
+    expect(await world.secrets.labels()).toEqual([
+      "Harbor Helper bot token",
+      "Harbor Notes bot token",
+      "Harbor Notes bot token (copy)",
+    ]);
   });
 
   // A real bot named "Infinitary test bot" was kept as "Infinitary test bot bot token".
   it("names a bot's token once in Secrets when the bot's name already ends in bot", async () => {
     const world = await discordWorld();
     await world.binding.add({ token: world.discord.otherToken });
-    expect((await world.secrets.entries()).map((entry) => entry.label)).toEqual([
+    expect(await world.secrets.labels()).toEqual([
       "Harbor Notes bot token",
+      "Harbor Notes bot token (copy)",
     ]);
   });
 
@@ -1026,12 +1037,12 @@ describe("a Discord row", () => {
     );
   });
 
-  it("forgets the token in Secrets when the row is removed", async () => {
+  it("leaves only its secret when the row is removed", async () => {
     const world = await discordWorld();
     await world.binding.add({ token: world.discord.token });
-    expect((await world.secrets.entries()).length).toBe(1);
+    expect((await world.secrets.entries()).length).toBe(2);
     await world.binding.remove("discord");
     expect(world.binding.connections()).toEqual([]);
-    expect((await world.secrets.entries()).length).toBe(0);
+    expect(await world.secrets.labels()).toEqual([`${S.bot.username} bot token`]);
   });
 });

@@ -430,6 +430,7 @@ describe("trusted Secrets settings", () => {
         updatedAt: 1000,
         environment: INPUT.environment,
         lastRequest: null,
+        usedBy: [],
       },
     ]);
     expect(view.saved).toEqual({ ref: INPUT.ref, version: 1 });

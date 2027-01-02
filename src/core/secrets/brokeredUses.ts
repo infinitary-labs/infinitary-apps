@@ -116,25 +116,31 @@ export class BrokeredUses {
     if (!prepared) return undefined;
     const facts = structuredClone(prepared.facts);
     const refs = [...new Set(Object.values(facts.secrets))].sort();
-    await this.host.level(refs).catch(() => undefined);
-    // Read before the records, so a write to one of them from here on ends this use; another secret's write leaves it.
-    const written = this.host.writes(refs);
-    const entries: VaultEntry[] = [];
-    for (const ref of refs) {
-      const entry = await ready.vault.entry(ref);
-      // A registered app service may use hidden credentials; registration alone is not approval.
-      // A hand-over copies only a secret the crew's catalog lists.
-      if (!entry || (adapter.handsOver && !entry.discoverable)) {
-        await prepared.dispose?.();
-        return { gone: true };
+    const look = async () => {
+      // Read before the records, so a write to one of them from here on ends this use; another secret's write leaves it.
+      const written = this.host.writes(refs);
+      const entries: VaultEntry[] = [];
+      for (const ref of refs) {
+        const entry = await ready.vault.entry(ref);
+        // A registered app service may use hidden credentials; registration alone is not approval.
+        // A hand-over copies only a secret the crew's catalog lists.
+        if (!entry || (adapter.handsOver && !entry.discoverable)) return "gone";
+        if (await behindSource(ready.vault, entry)) return "behind";
+        entries.push(entry);
       }
-      // Its secret was replaced and this copy could not be: the earlier value is never sent.
-      if (await behindSource(ready.vault, entry)) {
-        await prepared.dispose?.();
-        return undefined;
-      }
-      entries.push(entry);
+      return { written, entries };
+    };
+    let looked = await look();
+    if (looked === "behind") {
+      await this.host.level(refs).catch(() => undefined);
+      looked = await look();
     }
+    // Its secret was replaced and a copy still behind could not be: the earlier value is never sent.
+    if (looked === "gone" || looked === "behind") {
+      await prepared.dispose?.();
+      return looked === "gone" ? { gone: true } : undefined;
+    }
+    const { written, entries } = looked;
     if (
       facts.broker !== adapter.id ||
       refs.length === 0 ||

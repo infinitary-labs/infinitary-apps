@@ -135,9 +135,14 @@ describe("a decision model's key", () => {
     const keys = build();
     await keys.set("jev", `  ${KEY}\n`);
     const entries = await secrets.entries();
-    expect(entries).toHaveLength(1);
-    expect(entries[0]).toMatchObject({ discoverable: false, consumer: "decision-models" });
-    expect(settings.getDecisionKeys()).toEqual({ jev: entries[0]?.ref });
+    // The secret the person sees, and the model's own copy of it.
+    expect(entries).toHaveLength(2);
+    const copy = entries.find((entry) => !entry.discoverable);
+    expect(copy).toMatchObject({
+      consumer: "decision-models",
+      source: { ref: entries.find((entry) => entry.discoverable)?.ref },
+    });
+    expect(settings.getDecisionKeys()).toEqual({ jev: copy?.ref });
     expect(savedText()).not.toContain(KEY);
     expect(files.has("jev")).toBe(false);
     expect(keys.has("jev")).toBe(true);
@@ -161,7 +166,7 @@ describe("a decision model's key", () => {
     expect(history[0]).toMatchObject({ state: "completed", signIn: true });
   });
 
-  it("replaced, forgets the earlier key; removed, forgets it and sends nothing", async () => {
+  it("replaced, sends only the new key; removed, leaves only its secret and sends nothing", async () => {
     const stand = await jevStandIn();
     const secrets = integrationKeys();
     const { settings, build } = setup(stand.url, secrets.keys);
@@ -169,12 +174,14 @@ describe("a decision model's key", () => {
     await keys.set("jev", "ts-live-invented-first-key");
     await keys.set("jev", KEY);
     const entries = await secrets.entries();
-    expect(entries).toHaveLength(1);
-    expect(settings.getDecisionKeys()).toEqual({ jev: entries[0]?.ref });
+    expect(entries.map(({ version }) => version)).toEqual([2, 2]);
+    expect(settings.getDecisionKeys()).toEqual({
+      jev: entries.find((entry) => !entry.discoverable)?.ref,
+    });
     await decide(keys, stand.url);
     expect(stand.keys).toEqual([KEY]);
     await keys.remove("jev");
-    expect(await secrets.entries()).toEqual([]);
+    expect(await secrets.entries()).toEqual(entries.filter((entry) => entry.discoverable));
     expect(settings.getDecisionKeys()).toEqual({});
     expect(keys.has("jev")).toBe(false);
     expect(keys.model(JEV, create(stand.url))).toBeUndefined();
@@ -267,7 +274,8 @@ describe("a decision model's key", () => {
     expect(settings.getDecisionKeys()).toEqual({});
     expect(settings.readDecisionKeys()).toEqual([newer]);
     await secrets.keys.view();
-    expect((await secrets.entries()).map((entry) => entry.ref)).toEqual([newer]);
+    const copies = (await secrets.entries()).filter((entry) => !entry.discoverable);
+    expect(copies.map((entry) => entry.ref)).toEqual([newer]);
   });
 });
 
@@ -319,8 +327,10 @@ describe("an earlier version's key file", () => {
         ? Promise.all([keys.move(), keys.set("jev", KEY)])
         : Promise.all([keys.set("jev", KEY), keys.move()]));
       const entries = await secrets.entries();
-      expect(entries, order).toHaveLength(1);
-      expect(settings.getDecisionKeys(), order).toEqual({ jev: entries[0]?.ref });
+      expect(entries, order).toHaveLength(2);
+      expect(settings.getDecisionKeys(), order).toEqual({
+        jev: entries.find((entry) => !entry.discoverable)?.ref,
+      });
       expect(files.has("jev"), order).toBe(false);
     }
     const secrets = integrationKeys();

@@ -13,11 +13,12 @@ afterEach(async () => {
 });
 
 /**
- * A Discord bot's token that was removed or replaced leaves Secrets, whenever
- * the app closes meanwhile (INF-24117, as INF-23444 settled it for MCP
- * servers): the next start that finds Secrets open forgets it.
+ * The copy a Discord bot held of a token that was removed or replaced leaves
+ * Secrets, whenever the app closes meanwhile (INF-24117, as INF-23444 settled
+ * it for MCP servers): the next start that finds Secrets open forgets it. The
+ * secret the person sees stays theirs to forget.
  */
-async function botWorld() {
+async function botWorld(keptBy: "this version" | "an earlier version" = "this version") {
   const discord = await serveDiscord();
   closing.push(() => discord.close());
   const secrets = integrationKeys();
@@ -31,8 +32,22 @@ async function botWorld() {
       version: "0.8.24-test",
       reach: discord.url,
     });
-  const binding = start();
+  let early = keptBy === "an earlier version";
+  // An earlier version kept a typed token hidden only, so its replacement ends that entry.
+  const { keys } = secrets;
+  const binding = start(
+    Object.create(keys, {
+      keepTyped: {
+        value: async (key: Parameters<typeof keys.keepTyped>[0]) => {
+          if (!early) return keys.keepTyped(key);
+          const ref = await keys.keepHidden({ label: key.label, value: key.value });
+          return ref && { ref, undo: async () => {} };
+        },
+      },
+    }),
+  );
   await binding.add({ token: discord.token });
+  early = false;
   return {
     discord,
     secrets,
@@ -43,18 +58,34 @@ async function botWorld() {
       await next.moveKeys();
       return next;
     },
-    labels: async () => (await secrets.entries()).map((entry) => entry.label),
+    labels: secrets.labels,
   };
 }
 
 type World = Awaited<ReturnType<typeof botWorld>>;
 
 const TOKEN = "Harbor Helper bot token";
-const ENDINGS: Record<string, { run: (world: World) => Promise<unknown>; labels: string[] }> = {
-  "removing the bot": { run: async (world) => world.binding.remove?.("discord"), labels: [] },
-  "giving it a new token": {
-    run: (world) => world.binding.replaceToken("discord", world.discord.token),
+const COPY = `${TOKEN} (copy)`;
+const ENDINGS: Record<
+  string,
+  {
+    keptBy: Parameters<typeof botWorld>[0];
+    run: (world: World) => Promise<unknown>;
+    labels: string[];
+    bots: number;
+  }
+> = {
+  "removing the bot": {
+    keptBy: "this version",
+    run: async (world) => world.binding.remove?.("discord"),
     labels: [TOKEN],
+    bots: 0,
+  },
+  "giving it a new token": {
+    keptBy: "an earlier version",
+    run: (world) => world.binding.replaceToken("discord", world.discord.token),
+    labels: [TOKEN, COPY],
+    bots: 1,
   },
 };
 
@@ -66,10 +97,10 @@ describe("the app closing while a Discord bot's token ends", () => {
       ),
     ),
   )(
-    "leaves no token of it in Secrets, closed $when it is forgotten by $ending, next start $secretsAre",
+    "leaves no copy of it in Secrets, closed $when it is forgotten by $ending, next start $secretsAre",
     async ({ ending, when, secretsAre }) => {
-      const world = await botWorld();
-      const { run, labels } = ENDINGS[ending] as (typeof ENDINGS)[string];
+      const { keptBy, run, labels, bots } = ENDINGS[ending] as (typeof ENDINGS)[string];
+      const world = await botWorld(keptBy);
       const { keys } = world.secrets;
       const forgetHidden = keys.forgetHidden.bind(keys);
       const closed = deferred<void>();
@@ -87,7 +118,7 @@ describe("the app closing while a Discord bot's token ends", () => {
       }
       const next = await world.nextStart();
       expect(await world.labels()).toEqual(labels);
-      expect(next.connections()).toHaveLength(labels.length);
+      expect(next.connections()).toHaveLength(bots);
       expect(existsSync(world.file("discord-ending.json"))).toBe(false);
     },
   );
@@ -99,7 +130,7 @@ it("keeps the bot's earlier token alone when its new one cannot be saved", async
   rmSync(file);
   mkdirSync(join(file, "in-the-way"), { recursive: true });
   await expect(world.binding.replaceToken("discord", world.discord.token)).rejects.toThrow();
-  expect(await world.labels()).toEqual([TOKEN]);
+  expect(await world.labels()).toEqual([TOKEN, COPY]);
   await world.binding.check("discord");
   expect(world.binding.connections()).toMatchObject([{ account: "Harbor Helper" }]);
 });
@@ -116,16 +147,16 @@ describe("a Discord bot removed while Secrets is locked", () => {
 
   it("has its token forgotten by the next start that finds Secrets open", async () => {
     const world = await removedLocked();
-    expect(await world.labels()).toEqual([TOKEN]);
+    expect(await world.labels()).toEqual([TOKEN, COPY]);
     await world.nextStart();
-    expect(await world.labels()).toEqual([]);
+    expect(await world.labels()).toEqual([TOKEN]);
   });
 
   it("leaves the same bot's new token, connected again before that start", async () => {
     const world = await removedLocked();
     await world.binding.add({ token: world.discord.token });
     const next = await world.nextStart();
-    expect(await world.labels()).toEqual([TOKEN]);
+    expect(await world.labels()).toEqual([TOKEN, COPY]);
     await next.check("discord");
     expect(next.connections().map((row) => row.health)).toEqual(["ok"]);
   });
@@ -138,9 +169,9 @@ describe("a Discord bot removed while Secrets is locked", () => {
     // As a later build might save it: a field this build does not know.
     writeFileSync(file, saved.replace('"bots":[{', '"bots":[{"voice":true,'));
     await world.nextStart();
-    expect(await world.labels()).toEqual([TOKEN, TOKEN]);
+    expect(await world.labels()).toEqual([TOKEN, COPY, COPY]);
     writeFileSync(file, saved);
     await world.nextStart();
-    expect(await world.labels()).toEqual([TOKEN]);
+    expect(await world.labels()).toEqual([TOKEN, COPY]);
   });
 });

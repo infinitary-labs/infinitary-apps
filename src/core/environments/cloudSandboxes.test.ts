@@ -165,16 +165,20 @@ describe("an account at a cloud provider", () => {
     expect(await secrets.entries()).toEqual([]);
   });
 
-  it("takes another key in place of its own, which Secrets then forgets, and leaves with its key", async () => {
+  it("takes another key in place of its own, in its secret too, and leaves only that secret behind", async () => {
     await cloud.add(e2b);
-    const [before] = await secrets.entries();
+    const before = await secrets.entries();
+    expect(before.map(({ discoverable }) => discoverable).sort()).toEqual([false, true]);
     stand.takes("e2b_a-newer-key");
     await cloud.setKey("e2b", "e2b_a-newer-key");
     const entries = await secrets.entries();
-    expect(entries).toHaveLength(1);
-    expect(entries[0]?.ref).not.toBe(before?.ref);
+    expect(entries.map(({ ref, version }) => [ref, version])).toEqual(
+      before.map(({ ref }) => [ref, 2]),
+    );
     await cloud.remove("e2b");
-    expect(await secrets.entries()).toEqual([]);
+    expect((await secrets.entries()).map(({ ref }) => ref)).toEqual(
+      before.filter(({ discoverable }) => discoverable).map(({ ref }) => ref),
+    );
     expect(cloud.connections()).toEqual([]);
   });
 
@@ -186,7 +190,7 @@ describe("an account at a cloud provider", () => {
     await stand.close();
     await expect(cloud.remove("e2b")).rejects.toThrow("nothing was removed");
     expect(cloud.connections()).toHaveLength(1);
-    expect(await secrets.entries()).toHaveLength(1);
+    expect(await secrets.entries()).toHaveLength(2);
   });
 
   // The approved row's Running now, and Remove, which "names the tasks and asks": a task whose

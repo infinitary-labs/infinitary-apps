@@ -459,12 +459,15 @@ describe("usageConnection", () => {
     const { url, received } = await collector();
     const { secrets, file, connection, usage } = setup();
     await save(connection, url);
-    expect(await secrets.entries()).toHaveLength(1);
+    expect(await secrets.labels()).toEqual([
+      "Usage reporting: Authorization",
+      "Usage reporting: Authorization (copy)",
+    ]);
     usage.recordUsage(CODEX_CALL);
     await usage.usageReporter.flush();
 
     expect(await connection.remove()).toBeNull();
-    expect(await secrets.entries()).toEqual([]);
+    expect(await secrets.labels()).toEqual(["Usage reporting: Authorization"]);
     expect(() => readFileSync(file)).toThrow();
     expect(connection.destinations()).toEqual([]);
 
@@ -516,7 +519,7 @@ describe("usageConnection", () => {
     const { url } = await collector();
     const { secrets, connection } = setup();
     await save(connection, url);
-    const [named] = await secrets.entries();
+    const named = (await secrets.entries()).find((entry) => !entry.discoverable);
     // An entry a crash left between keeping it and saving the connection.
     const left = await secrets.keys.keepHidden({
       label: "Usage reporting: X-Team",
@@ -524,11 +527,12 @@ describe("usageConnection", () => {
       consumer: "usage-report",
     });
     const view = await secrets.keys.view();
-    expect(view.entries.find((entry) => entry.ref === named?.ref)).toMatchObject({
-      kept: true,
-      consumer: "usage-report",
-    });
-    expect(view.entries.find((entry) => entry.ref === named?.ref)?.unnamed).toBeUndefined();
+    expect(named?.consumer).toBe("usage-report");
+    // The header's own copy shows on its secret's row, which names the connection.
+    expect(view.entries.map(({ ref }) => ref)).not.toContain(named?.ref);
+    expect(view.entries.find((entry) => entry.ref === named?.source?.ref)?.usedBy).toEqual([
+      { place: "usage-report", id: "connection", name: "Usage reporting" },
+    ]);
     expect(view.entries.find((entry) => entry.ref === left)).toMatchObject({
       kept: true,
       consumer: "usage-report",
@@ -634,10 +638,13 @@ describe("usageConnection", () => {
     expect((refused as Error).message).toBe(
       m.settingsPolicyRefused({ setting: m.settingsPolicyUsageConnection() }),
     );
-    expect(await secrets.entries()).toHaveLength(1);
+    expect(await secrets.labels()).toEqual([
+      "Usage reporting: Authorization",
+      "Usage reporting: Authorization (copy)",
+    ]);
 
     expect(await connection.remove()).toBeNull();
-    expect(await secrets.entries()).toEqual([]);
+    expect(await secrets.labels()).toEqual(["Usage reporting: Authorization"]);
     expect(() => readFileSync(file)).toThrow();
   });
 

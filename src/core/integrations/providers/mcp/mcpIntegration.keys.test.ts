@@ -64,12 +64,13 @@ describe("an MCP server's key", () => {
         name: "Notes",
         runs: `${NOTES_KEY_VARIABLE}=${KEY} ${program}`,
       });
-      const [entry, ...others] = await secrets.entries();
-      expect(others).toEqual([]);
+      const label = `Notes: ${NOTES_KEY_VARIABLE}`;
+      expect(await secrets.labels()).toEqual([label, `${label} (copy)`]);
+      const entries = await secrets.entries();
+      const entry = entries.find((each) => !each.discoverable);
       expect(entry).toMatchObject({
-        label: `Notes: ${NOTES_KEY_VARIABLE}`,
-        discoverable: false,
         forProgram: true,
+        source: { ref: entries.find((each) => each.discoverable)?.ref },
       });
       const row = () => service.view().integrations.find((one) => one.id === id);
       expect(row()).toMatchObject({
@@ -92,7 +93,7 @@ describe("an MCP server's key", () => {
         expect(use).toMatchObject({ state: "completed", given: true, secrets: [entry?.ref] });
 
       await service.remove(id);
-      expect(await secrets.entries()).toEqual([]);
+      expect(await secrets.labels()).toEqual([label]);
     });
   });
 
@@ -106,7 +107,10 @@ describe("an MCP server's key", () => {
       name: "Notes",
       runs: `${NOTES_KEY_VARIABLE}=${KEY} ${program}`,
     });
-    const [entry] = await secrets.entries();
+    const entries = await secrets.entries();
+    const kept = entries.map(({ ref }) => ref);
+    expect(kept).toHaveLength(2);
+    const copy = entries.find((each) => !each.discoverable);
     const nextFile = join(root, "studio-notes.json");
     const nextNote = "Order the frames before Friday's installation";
     publishNotes(nextFile, { notes: [nextNote], key: KEY });
@@ -140,13 +144,13 @@ describe("an MCP server's key", () => {
     expect(view.integrations).toHaveLength(1);
     expect(view.integrations[0]).toMatchObject({
       id,
-      runs: `${NOTES_KEY_VARIABLE}={secret:${entry?.ref}} ${updated}`,
+      runs: `${NOTES_KEY_VARIABLE}={secret:${copy?.ref}} ${updated}`,
       actions: expect.arrayContaining([
         expect.objectContaining({ name: "list_notes", rule: "ask" }),
         expect.objectContaining({ name: "get_note", enabled: false }),
       ]),
     });
-    expect((await secrets.entries()).map(({ ref }) => ref)).toEqual([entry?.ref]);
+    expect((await secrets.entries()).map(({ ref }) => ref)).toEqual(kept);
     expect((await service.sendAsk(task.taskId, ask.id)).outcome).toMatchObject({ kind: "refused" });
     const store = new IntegrationSettingsStore(root);
     const grants = store.approvals();
@@ -185,12 +189,13 @@ describe("an MCP server's key", () => {
       service.view().integrations.find((row) => row.id === id)?.runsRevision,
     );
     const before = service.view().integrations[0];
-    const [entry] = await secrets.entries();
+    const kept = (await secrets.entries()).map(({ ref }) => ref);
+    expect(kept).toHaveLength(2);
     await expect(
       service.editRuns(id, `${NOTES_KEY_VARIABLE}='expired key' ${program}`),
     ).rejects.toThrow();
     expect(service.view().integrations[0]).toEqual(before);
-    expect((await secrets.entries()).map(({ ref }) => ref)).toEqual([entry?.ref]);
+    expect((await secrets.entries()).map(({ ref }) => ref)).toEqual(kept);
     expect(
       (await service.call(task, "Notes", "list_notes", {}, "Read the original book.")).text,
     ).toContain(SAMPLE_NOTES[0]);
@@ -365,10 +370,12 @@ describe("an MCP server's key", () => {
     });
     const entries = await secrets.entries();
     const refOf = (variable: string) =>
-      entries.find((entry) => entry.label === `Notes: ${variable}`)?.ref;
-    expect(entries.map((entry) => entry.label).sort()).toEqual([
+      entries.find((entry) => !entry.discoverable && entry.label === `Notes: ${variable}`)?.ref;
+    expect(await secrets.labels()).toEqual([
       "Notes: NOTES_ACCOUNT",
+      "Notes: NOTES_ACCOUNT (copy)",
       `Notes: ${NOTES_KEY_VARIABLE}`,
+      `Notes: ${NOTES_KEY_VARIABLE} (copy)`,
     ]);
     const line = `NOTES_ACCOUNT={secret:${refOf("NOTES_ACCOUNT")}} ${NOTES_KEY_VARIABLE}={secret:${refOf(NOTES_KEY_VARIABLE)}} ${program}`;
     // Connected only if the program got the later key: the stand-in refuses the expired one.
@@ -403,9 +410,9 @@ describe("an MCP server's key", () => {
       name: "Notes",
       runs: `${path} ${NOTES_KEY_VARIABLE}=${KEY} npx -y notes-server`,
     });
-    const [entry, ...others] = await secrets.entries();
-    expect(others).toEqual([]);
-    expect(entry?.label).toBe(`Notes: ${NOTES_KEY_VARIABLE}`);
+    const label = `Notes: ${NOTES_KEY_VARIABLE}`;
+    expect(await secrets.labels()).toEqual([label, `${label} (copy)`]);
+    const entry = (await secrets.entries()).find((each) => !each.discoverable);
     const line = `${path} ${NOTES_KEY_VARIABLE}={secret:${entry?.ref}} npx -y notes-server`;
     expect(service.view().integrations.find((one) => one.id === id)).toMatchObject({
       health: "ok",

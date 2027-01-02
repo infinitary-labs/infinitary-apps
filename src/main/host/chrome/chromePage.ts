@@ -32,6 +32,7 @@ import {
   streamCapture,
   withinCapture,
 } from "../pageProtocol";
+import { takeSize } from "../pageResize";
 import { besideStill, stillDone } from "../pageStill";
 import type { SessionSend } from "../taskBrowserFrames";
 import {
@@ -1140,9 +1141,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       if (closed) return;
       if (next.width === state.size.width && next.height === state.size.height) return;
       // Chrome's own bars take part of its window, so the page is sized, never the window.
-      state.size = { width: next.width, height: next.height };
-      await layOut(send, state);
-      if (!closed) await restream(send, state);
+      await takeSize(send, state, next, () => layOut(send, state));
     },
     ...(input.showWindow ? { showWindow: input.showWindow } : {}),
     close: () => {

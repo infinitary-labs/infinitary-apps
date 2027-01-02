@@ -502,6 +502,37 @@ describe("models by intelligence bucket (only shown on change)", () => {
     await tick();
   });
 
+  it("lists a placed custom connection model with no allowance reader under its level", async () => {
+    // A custom connection serves a model whose provider is not in the quota
+    // catalog at all (no allowance reader), yet routing serves it and the
+    // person placed it in a bucket. The list still carries its row.
+    const { agent, session } = setup({
+      availableModels: () => [{ provider: "fm-custom-0123456789abcdef", id: "claude-sonnet-4" }],
+      quotaModels: () => catalog,
+      slotsOf: (ref) => (ref.provider === "fm-custom-0123456789abcdef" ? ["medium"] : []),
+      offeredModels: () => ({
+        models: [
+          {
+            provider: "fm-custom-0123456789abcdef",
+            id: "claude-sonnet-4",
+            label: "Claude Sonnet 4",
+            providerLabel: "My API",
+            slots: [],
+          },
+        ],
+        byName: [],
+      }),
+    });
+    await agent.converse("what can you route to?");
+    const ctx = decodeContext(session.prompts[0] as string);
+    expect(ctx.models_by_intelligence_bucket).toContain("medium (Normal):");
+    expect(ctx.models_by_intelligence_bucket).toContain(
+      '  - fm-custom-0123456789abcdef/claude-sonnet-4 "Claude Sonnet 4" (My API)',
+    );
+    session.resolveNextPrompt();
+    await tick();
+  });
+
   it("lists an offering under every bucket it is placed in", async () => {
     const { agent, session } = setup({
       availableModels: available,

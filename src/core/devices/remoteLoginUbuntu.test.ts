@@ -776,9 +776,10 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
 
   /**
    * An Ubuntu worker added by its address and joined, its system package
-   * at 0.12.0, whose root receives the package as slowly as `sendFor` says
-   * (0 seconds while it is added). With `shared`, the person's SSH settings
-   * share connections to it, as `ControlMaster auto` does.
+   * at 0.12.0, whose root receives the package at once until `holdSend`, and
+   * after it holds the receive as `send`, a `heldStep`, says. With `shared`,
+   * the person's SSH settings share connections to it, as `ControlMaster auto`
+   * does.
    */
   async function addedWorker(
     label: string,
@@ -790,11 +791,11 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
     const record = scratchDir(`infinitary-ubuntu-${label}-record-`);
     const program = standInProgram(standInFirstmate(join(record, "started"), THEIR_UID));
     const there = ubuntu(record, "on");
-    const sendFor = join(record, "send-seconds");
-    writeFileSync(sendFor, "0");
+    const send = heldStep(record, "send");
+    const hold = join(record, "hold-send");
     writeFileSync(
       join(there.bin, "head"),
-      `#!/bin/sh\nif [ "$1" = -c ]; then sleep "$(cat ${shellWord(sendFor)})"; fi\nexec /usr/bin/head "$@"\n`,
+      `#!/bin/sh\nif [ "$1" = -c ] && [ -e ${shellWord(hold)} ]; then ${send.run}; fi\nexec /usr/bin/head "$@"\n`,
       { mode: 0o755 },
     );
     const deb = randomBytes(64_000);
@@ -827,30 +828,36 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
     expect(device).toMatchObject({ kind: "work", remoteLogin: sshd.address });
     rmSync(join(record, "installed.deb"));
     writeFileSync(join(there.bin, "dpkg-query"), "#!/bin/sh\necho 0.12.0\n");
-    return { at, device, record, deb, sendFor, shared };
+    return { at, device, record, deb, send, holdSend: () => writeFileSync(hold, ""), shared };
   }
 
   // Issue #2841: the save asked again while the package moves repeated every
   // interval after an update of a computer added by its address stopped,
   // cutting every turn there until the home quit.
   it("asks a computer added by its address to save no more once its update stopped at the send's time limit", async () => {
+    const limit = 2_000;
     const stillSavingMs = 100;
-    const { at, device, record, sendFor } = await addedWorker("save-stops", {
-      sendTimeoutMs: 2_000,
+    const { at, device, record, send, holdSend } = await addedWorker("save-stops", {
+      sendTimeoutMs: limit,
       stillSavingMs,
     });
     const stillSaving = vi.fn();
-    writeFileSync(sendFor, "3");
-    const stopped = await at.remote
+    holdSend();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+    const stopped = at.remote
       .update(device.id, { pause: async () => {}, stillSaving })
       .catch((error: unknown) => error);
-    expect(stopped).toMatchObject({ lines: expect.any(Array) });
-    expect(stopped).not.toMatchObject({ uncertain: true });
+    await Promise.race([send.started, stopped]);
+    await vi.advanceTimersByTimeAsync(limit);
+    const refused = await stopped;
+    send.finish();
+    expect(refused).toMatchObject({ lines: expect.any(Array) });
+    expect(refused).not.toMatchObject({ uncertain: true });
     expect(existsSync(join(record, "installed.deb"))).toBe(false);
     // It was asked again while the package moved, so the stop is what ended it.
     const askedWhileSending = stillSaving.mock.calls.length;
     expect(askedWhileSending).toBeGreaterThan(0);
-    await new Promise((resolve) => setTimeout(resolve, 10 * stillSavingMs));
+    await vi.advanceTimersByTimeAsync(10 * stillSavingMs);
     expect(stillSaving).toHaveBeenCalledTimes(askedWhileSending);
   });
 
@@ -858,14 +865,15 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
   // joined the shared connection, moved at its pace, about 69 KB/s, and
   // stopped at the time limit, where a connection of its own moved 20 MB in
   // 11 seconds.
-  it("updates a computer added by its address over a connection of its own while the person's SSH shares one that does not answer", {
-    timeout: 40_000,
-  }, async () => {
+  it("updates a computer added by its address over a connection of its own while the person's SSH shares one that does not answer", async () => {
     const { at, device, record, deb, shared } = await addedWorker("own-connection", {
-      sendTimeoutMs: 8_000,
+      sendTimeoutMs: 2_000,
       shared: true,
     });
     shared?.hang();
+    // No time limit can end it on this clock: a run that joined the stuck
+    // connection never finishes, and the test runs out its budget.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     expect(await at.remote.update(device.id)).toMatchObject({ id: device.id });
     expect(readFileSync(join(record, "installed.deb"))).toEqual(deb);
   });

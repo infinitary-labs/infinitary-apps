@@ -622,11 +622,12 @@ While the first mate is out of reach the window reads the command's own records 
   A start entry a person wrote by hand is not recognised, so the notice offers Start it here at once.
 - **While a Windows update installs.**
   However the command ended,
-  the notice says an update is being installed and offers only Quit while its installer or hand-over works (`updateInstalling`,
-  `src/main/besideWindow.ts`;
+  the notice says an update is being installed and offers only Quit while its installer or hand-over works (`updateNotice`,
+  `src/main/besideRun.ts`;
   `docs/alpha.md`,
   "While an update installs"),
   since the installer would end a first mate started then.
+  A window waiting for a first mate it has just started says nothing of it.
   After a command that ended for its update it also says so for the wait above, before the hand-over may have begun.
 - **Start it here.**
   Where no entry will start it again, the notice offers Start it here beside Quit at once.

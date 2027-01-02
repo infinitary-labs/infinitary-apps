@@ -17,7 +17,7 @@ import { join, win32 } from "node:path";
 /** What the installer's file adds to the install folder's own path; installer.nsh writes the same. */
 export const INSTALLER_HOLD_SUFFIX = ".installing";
 
-/** The file in the data folder the hand-over holds until it opens a copy again. */
+/** The file in the data folder the hand-over holds until it opens a copy again, or the installer that opened one ended. */
 export const HAND_OVER_HOLD = "update.installing";
 
 /** The file the installer holds while it replaces the folder this program runs from. */

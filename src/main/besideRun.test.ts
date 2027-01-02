@@ -18,6 +18,7 @@ import {
   STARTED_HERE,
   startedHere,
   startsOverOnStop,
+  updateNotice,
 } from "./besideRun";
 import { RUN_REFUSED_EXIT, RUN_SETTINGS_EXIT, RUN_UPDATED_EXIT } from "./runCommand";
 import type { RunStatus } from "./runStatus";
@@ -137,26 +138,34 @@ describe("what a window says once its command stops", () => {
   });
 
   // Outside issue #3936, the goal's words: "the old window says the update is being installed and
-  // does not offer "Start it here" during it". Every ending, entry and time around the wait.
+  // does not offer "Start it here" during it" and "it opens normally once the update is done".
+  // Every ending, and none, with each state of the run, the start and the installer, around the wait.
   it("never offers Start it here while an update is being installed, however the command ended", () => {
-    const entries = [null, "linux-unit", "mac-daemon", "mac-agent", "windows-task"] as const;
-    const endings = commandEndingSchema.options;
     const waiting = { state: "waiting", ending: "updated", installing: true };
-    for (const entry of entries)
-      for (const ending of endings)
-        for (const exitCode of [null, 0, 1, RUN_UPDATED_EXIT])
-          for (const held of [true, undefined])
-            for (const goneFor of [0, waitMs - 1, waitMs, 100 * waitMs]) {
-              const end = { ending, exitCode, of: JOINED, at: STOPPED_AT, ...(held && { held }) };
-              const at = { end, entry, goneFor, waitMs };
-              const said = JSON.stringify(at);
-              expect(commandNotice({ ...at, installing: true }), said).toEqual(waiting);
-              // Before its hand-over may have begun, and never past the wait: a hand-over that
-              // opened nothing leaves the person Start it here.
-              const before = commandNotice({ ...at, installing: false });
-              if (ending === "updated" && goneFor < waitMs) expect(before, said).toEqual(waiting);
-              else expect(before, said).toEqual(commandNotice(at));
-            }
+    const exits = [null, 0, 1, RUN_UPDATED_EXIT];
+    const ends = [
+      null,
+      ...commandEndingSchema.options.flatMap((ending) =>
+        exits.map((exitCode) => ({ ending, exitCode, of: JOINED, at: STOPPED_AT })),
+      ),
+    ];
+    for (const end of ends)
+      for (const goneFor of [0, waitMs - 1, waitMs, 100 * waitMs])
+        for (const starting of [false, true]) {
+          const at = { end, goneFor, starting, waitMs };
+          const said = JSON.stringify(at);
+          // For the wait after an end for the update, its hand-over may still be about to begin.
+          const toBegin = end?.ending === "updated" && goneFor < waitMs;
+          const says = (running: boolean | null, installing: boolean | undefined) =>
+            expect(updateNotice({ ...at, running, installing }), said);
+          // The window an installer opened waits for its own start while that installer ends.
+          says(false, true).toEqual(starting && !toBegin ? null : waiting);
+          // A hand-over that opened nothing leaves the person Start it here.
+          says(false, false).toEqual(toBegin ? waiting : null);
+          says(false, undefined).toBeNull();
+          for (const installing of [true, false, undefined])
+            for (const running of [true, null]) says(running, installing).toBeNull();
+        }
     for (const byWindow of [true, undefined])
       expect(
         COMMAND_NOTICE_WORDS.line({ ...waiting, ...(byWindow && { byWindow }) } as CommandNotice),

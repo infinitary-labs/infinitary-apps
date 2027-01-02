@@ -245,7 +245,8 @@ A Windows installation updates through the same update reader, from the builds f
   from before it ends the running copy until every file of the new one is written (`packaging/build/installer.nsh`);
   and the hand-over,
   `update.installing` in the data folder,
-  until it opens a copy again.
+  until it opens a copy again or the installer that opened one has ended,
+  some seconds after the new window opened.
   Windows closes a file with the program that held it, so an installer or a hand-over that was ended holds nothing back (`heldOpen`, `src/core/update/windowsInstalling.ts`).
   A start while the installer holds its file loads none of the app and opens no data folder (`src/main/start.ts`):
   it says an update is being installed on its error output and ends with 1,
@@ -253,6 +254,7 @@ A Windows installation updates through the same update reader, from the builds f
   drawn by Windows' own PowerShell,
   which closes by itself as the installer finishes and opens the app (`src/main/installingNotice.ts`).
   A window already open beside a command says the same over itself while either file is held, and offers no Start it here (`docs/run.md`, "When the command stops").
+  The window the installer opens says none of it while it waits for the first mate it has just started (`updateNotice`, `src/main/besideRun.ts`).
   Between the old program's removal and the new one's arrival there is no Infinitary to start, so what Windows says of a missing program is all a person who opens it then sees.
   The installer that runs is the newer version's and the program that starts is whichever is in place, so the box shows from the first update to a version that carries it.
 - **A window controlling another computer.**

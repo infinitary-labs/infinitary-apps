@@ -32,9 +32,10 @@ import {
   commandNotice,
   entryWaitMs,
   type JoinedRun,
-  runEnd,
   type StartEntry,
+  startedEnd,
   startsOverOnStop,
+  updateNotice,
 } from "./besideRun";
 import { BesideSays } from "./besideSays";
 import type { CommandStarter } from "./commandStarter";
@@ -1434,15 +1435,31 @@ export class BesideWindow {
       return;
     }
     this.endedStarts.read(status, beside.ownedRun?.(status) ?? null, now());
+    const started = this.startedAt;
+    const at = { started, now: now(), waitMs, replaced: this.replaced };
+    const { end, unstarted, starting } = startedEnd(status, this.joined, at);
+    this.stoppedAt = end ? (this.stoppedAt ?? now()) : null;
+    // Counted from the command's own record of its stop, where it left one.
+    const goneFor = now() - (end?.at ?? this.stoppedAt ?? now());
+    const keepsEnding =
+      Boolean(beside.starter) && this.endedStarts.keepsEnding && !this.window.connection();
     // Before anything below offers Start it here, whatever ended the command.
-    if (installing && status.running === false) {
+    const updating = updateNotice({
+      running: status.running,
+      installing,
+      starting: starting && !keepsEnding,
+      end,
+      goneFor,
+      waitMs,
+    });
+    if (updating) {
       this.unansweredSince = null;
-      this.show({ state: "waiting", ending: "updated", installing: true });
+      this.show(updating);
       return;
     }
     // Up through the starts still to come, each of which would otherwise take it down: only a
     // welcome does.
-    if (beside.starter && this.endedStarts.keepsEnding && !this.window.connection()) {
+    if (keepsEnding) {
       this.unansweredSince = null;
       this.show({
         state: "stopped",
@@ -1452,21 +1469,7 @@ export class BesideWindow {
       });
       return;
     }
-    let end = runEnd(status, this.joined);
-    // The command this window started has not welcomed it yet: an end
-    // recorded before it started is an earlier command's, and the window
-    // waits for this one as long as it would for a start entry before showing the stopped notice.
-    const started = this.startedAt;
-    // Restart from this copy let the run it replaces go: its end is that of an earlier command too.
-    const earlier = (end?.at ?? 0) < (started ?? 0) || sameRun(end?.of, this.replaced);
-    const neverStarted = started !== null && status.running === false && earlier;
-    if (neverStarted)
-      end =
-        now() - started < waitMs
-          ? null
-          : { ending: "crashed", exitCode: null, of: null, at: started };
     if (!end) {
-      this.stoppedAt = null;
       // A command that runs and has stayed out of reach past its wait is not answering. While a
       // connection to a run is still open, a reading of the records times no other run there,
       // which nothing has dialed: only the run behind that connection is counted, and only while
@@ -1492,16 +1495,13 @@ export class BesideWindow {
       );
       return;
     }
-    this.stoppedAt ??= now();
     // A command that ended is not one that does not answer: the next one is counted anew.
     this.unansweredSince = null;
     const notice = commandNotice({
       end,
       entry: beside.startEntry(),
-      // Counted from the command's own record of its stop, where it left one.
-      goneFor: now() - (end.at ?? this.stoppedAt),
+      goneFor,
       waitMs,
-      ...(installing === undefined ? {} : { installing }),
     });
     // A run that ended without a clean stop, or a start, that nothing started in its wait: launchd
     // may hold the start it owes the job, as in its on-demand-only mode, so the window asks it once
@@ -1528,14 +1528,14 @@ export class BesideWindow {
         return;
       }
     }
-    if (neverStarted && notice?.state === "stopped" && beside.starter?.macStartReason) {
-      if (this.macStartDiagnostic?.startedAt !== started) {
-        this.macStartDiagnostic = { startedAt: started, result: null };
-        void beside.starter.macStartReason(started).then((result) => {
+    if (unstarted !== null && notice?.state === "stopped" && beside.starter?.macStartReason) {
+      if (this.macStartDiagnostic?.startedAt !== unstarted) {
+        this.macStartDiagnostic = { startedAt: unstarted, result: null };
+        void beside.starter.macStartReason(unstarted).then((result) => {
           if (
             this.closed ||
-            this.startedAt !== started ||
-            this.macStartDiagnostic?.startedAt !== started
+            this.startedAt !== unstarted ||
+            this.macStartDiagnostic?.startedAt !== unstarted
           )
             return;
           this.macStartDiagnostic.result = result;
@@ -1544,7 +1544,7 @@ export class BesideWindow {
       }
     }
     const diagnostic =
-      neverStarted && this.macStartDiagnostic?.startedAt === started
+      unstarted !== null && this.macStartDiagnostic?.startedAt === unstarted
         ? this.macStartDiagnostic.result
         : null;
     // A start this window asked for that ended, or never came, before it welcomed the window.
@@ -1588,6 +1588,7 @@ export class BesideWindow {
       was?.state === notice?.state &&
       was?.ending === notice?.ending &&
       was?.held === notice?.held &&
+      was?.installing === notice?.installing &&
       was?.byWindow === notice?.byWindow &&
       was?.retries === notice?.retries &&
       was?.background === notice?.background &&

@@ -50,6 +50,48 @@ describe("the window beside a command while an update is being installed", () =>
     expect(at.relaunch).not.toHaveBeenCalled();
   });
 
+  // The goal's words: "it opens normally once the update is done". The installer's own program runs
+  // on for some seconds after it opened the app, whose window has just started its first mate.
+  it("says nothing of an update in the window the installer opened, while its first mate starts", async () => {
+    const records = stopped("updated", RUN_UPDATED_EXIT);
+    let asked = 0;
+    const at = besideShell(commandRun().doorDir, {
+      starts: true,
+      entry: "windows-task",
+      records,
+      startedAt: Date.now() + 1,
+      updateInstalling: async () => {
+        asked += 1;
+        return true;
+      },
+    });
+    await at.shell.start();
+    const said = new Set<unknown>();
+    await expect
+      .poll(
+        () => {
+          said.add(shown(at) ?? null);
+          return asked;
+        },
+        { timeout: 8_000 },
+      )
+      .toBeGreaterThan(2);
+    expect([...said]).toEqual([null]);
+    // A start that ended while an installer works is an update again, with nothing offered.
+    at.command.records = {
+      ...records,
+      lastStop: {
+        ...JOINED,
+        stoppedAt: new Date(Date.now() + 1_000).toISOString(),
+        reason: "signal",
+        exitCode: 143,
+        lines: [],
+      },
+    };
+    await expect.poll(() => shown(at), { timeout: 5_000 }).toEqual(INSTALLING);
+    expect(at.shell.startHere()).toBe(false);
+  });
+
   // The goal's words: "a successful open clears the saved count of failed starts".
   it("tells its app once the first mate welcomed it, and not before", async () => {
     const welcomed = vi.fn();

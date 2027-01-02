@@ -107,6 +107,10 @@ export class HiddenValues {
     this.passing.clear();
   }
 
+  hasValues(): boolean {
+    return this.digests.size > 0;
+  }
+
   /** Words with every value kept here hidden. */
   hide(text: string): string {
     return covered(text, this.spans(text));

@@ -23,6 +23,7 @@ import {
 import { escapeCardText } from "../orchestrator/cardText";
 import type { BrokerFacts } from "./brokers";
 import { COMMAND_STYLE, commandDrawn, shellWords } from "./commandText";
+import { type BoundToken, boundTokenLabel } from "./pageTokens";
 import type { ProtectedSecrets } from "./protected";
 import type { RecipientFacts, RunsInside } from "./recipient";
 
@@ -56,6 +57,7 @@ export type SecretAsk = {
   run: SecretRun;
   asker?: AskingTask;
   why?: AllowWhy;
+  tokens?: readonly BoundToken[];
 };
 
 /** The task's title with its key, which the card's window links once it finds the task. */
@@ -351,7 +353,8 @@ export function secretApprovalBody(
   const text = escapeCardText;
   const words = SECRET_APPROVAL_CARD_WORDS;
   const run = ask.run;
-  const many = use.secrets.length > 1;
+  const tokens = ask.tokens ?? [];
+  const many = use.secrets.length + tokens.length > 1;
   const row = (name: string, value: string, quiet = false, allow?: "once" | "lasting") =>
     `<div${allow ? ` data-secret-allow="${allow}"` : ""}><dt>${text(name)}</dt><dd${quiet ? ' class="secret-request-quiet"' : ""}>${value}</dd></div>`;
   // Each button line says which kind of allow it explains, so a window that
@@ -366,12 +369,16 @@ export function secretApprovalBody(
           .filter(([, one]) => one === ref)
           .map(([variable]) => `<code>${text(variable)}</code>`)
       : [];
-  const secrets = `<ul aria-label="${text(words.listSecrets)}">${use.secrets
-    .map((secret) => {
+  const secrets = `<ul aria-label="${text(words.listSecrets)}">${[
+    ...use.secrets.map((secret) => {
       const as = variables(secret.ref);
       return `<li data-secret-ref="${text(secret.ref)}"><b data-secret-name>${text(secretName(identities, secret.ref))}</b>${as.length ? ` <span class="secret-request-as">${text(words.goesIn)} ${as.join(", ")}</span>` : ""}</li>`;
-    })
-    .join("")}</ul>`;
+    }),
+    ...tokens.map((token) => {
+      const as = variables(token.ref);
+      return `<li data-secret-ref="${text(token.ref)}"><b data-secret-name>${text(boundTokenLabel(token))}</b>${as.length ? ` <span class="secret-request-as">${text(words.goesIn)} ${as.join(", ")}</span>` : ""}</li>`;
+    }),
+  ].join("")}</ul>`;
   const what =
     run.kind === "program"
       ? row(words.runs, commandDrawn(runWords(run), `command/${use.request}`)) +
@@ -384,6 +391,12 @@ export function secretApprovalBody(
   const checked = [
     ...use.secrets.map((secret) =>
       row(SECRET_CHECKED_WORDS.secret, secretCheckedLine(identities, secret)),
+    ),
+    ...tokens.map((token) =>
+      row(
+        SECRET_CHECKED_WORDS.secret,
+        `${text(boundTokenLabel(token))}${FACT_GAP}<code>${text(token.ref)}</code>${FACT_GAP}ephemeral`,
+      ),
     ),
     // Each check reads as words; a path inside one wraps anywhere.
     ...use.facts.map((fact) => row(fact.name, factDrawn(fact, use.request))),
@@ -445,6 +458,7 @@ export function secretAskOf(
       task,
       ...(asker ? { asker } : {}),
       ...(script.asks ? { why: script.asks.why } : {}),
+      ...(script.tokens?.length ? { tokens: script.tokens } : {}),
       operation: script.operation,
       operations: script.operations,
       run: {
@@ -500,8 +514,9 @@ export function secretRowsBody(
   const card = SECRET_APPROVAL_CARD_WORDS;
   const drawn = rows.map(({ use, ask, joined }, index) => {
     const run = ask.run;
-    const secrets = use.secrets
-      .map((secret) => {
+    const tokens = ask.tokens ?? [];
+    const secrets = [
+      ...use.secrets.map((secret) => {
         const as =
           run.kind === "program"
             ? Object.entries(run.env)
@@ -509,12 +524,25 @@ export function secretRowsBody(
                 .map(([variable]) => `<code>${text(variable)}</code>`)
             : [];
         return `<li data-secret-ref="${text(secret.ref)}"><b data-secret-name>${text(secretName(identities, secret.ref))}</b>${as.length ? ` <span class="secret-request-as">${text(card.goesIn)} ${as.join(", ")}</span>` : ""}</li>`;
-      })
-      .join("");
+      }),
+      ...tokens.map((token) => {
+        const as =
+          run.kind === "program"
+            ? Object.entries(run.env)
+                .filter(([, ref]) => ref === token.ref)
+                .map(([variable]) => `<code>${text(variable)}</code>`)
+            : [];
+        return `<li data-secret-ref="${text(token.ref)}"><b data-secret-name>${text(boundTokenLabel(token))}</b>${as.length ? ` <span class="secret-request-as">${text(card.goesIn)} ${as.join(", ")}</span>` : ""}</li>`;
+      }),
+    ].join("");
     const checked = [
       ...use.secrets.map(
         (secret) =>
           `<div><dt>${text(SECRET_CHECKED_WORDS.secret)}</dt><dd>${secretCheckedLine(identities, secret)}</dd></div>`,
+      ),
+      ...tokens.map(
+        (token) =>
+          `<div><dt>${text(SECRET_CHECKED_WORDS.secret)}</dt><dd>${text(boundTokenLabel(token))}${FACT_GAP}<code>${text(token.ref)}</code>${FACT_GAP}ephemeral</dd></div>`,
       ),
       ...use.facts.map(
         (fact) => `<div><dt>${text(fact.name)}</dt><dd>${factDrawn(fact, use.request)}</dd></div>`,
@@ -542,7 +570,9 @@ export function secretRowsBody(
       "</li>",
     ].join("");
   });
-  const many = rows.some(({ use }) => use.secrets.length > 1) || rows.length > 1;
+  const many =
+    rows.some(({ use, ask }) => use.secrets.length + (ask.tokens?.length ?? 0) > 1) ||
+    rows.length > 1;
   const line = (label: string, value: string, allow: "once" | "lasting" | "task" | "deny") =>
     `<div${allow === "deny" ? "" : ` data-secret-allow="${allow === "once" ? "once" : "lasting"}"`}${allow === "task" ? " data-secret-task" : ""}><dt>${text(label)}</dt><dd>${text(value)}</dd></div>`;
   const lasting = offersLasting(confirms);

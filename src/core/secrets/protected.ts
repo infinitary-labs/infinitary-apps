@@ -25,11 +25,19 @@ import type { MoveSeal, StandbyFiles } from "./carriedApprovers";
 import { ConfirmedLocks } from "./confirmedLocks";
 import { type Coverage, projectYesesOf } from "./coverage";
 import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } from "./custody";
-import { countedCustody } from "./custodyWait";
+import { countedCustody, waitForCustody } from "./custodyWait";
 import { HeldYeses, type OpenedYeses } from "./heldYeses";
 import { prepareInside, type RunEnvironment } from "./insideRecipient";
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
 import type { DecisionEntries } from "./keptDecisions";
+import {
+  type BoundToken,
+  consumeEnvTokens,
+  matchBoundTokens,
+  type PageTokens,
+  peekEnvTokens,
+  tokensCurrent,
+} from "./pageTokens";
 import type { ProjectUse, YesProject } from "./projectUses";
 import { ReadAccess, type ReadPermission } from "./readAccess";
 import {
@@ -82,6 +90,9 @@ import { UseChecks } from "./useChecks";
 import { UseConfirmations } from "./useConfirmations";
 import type { UseDescription } from "./useDescription";
 import {
+  boundVersionsCurrent,
+  discoverableEntries,
+  openBoundSecrets,
   type PreparedSecret,
   preparedSecret,
   type SecretMetadataInput,
@@ -136,6 +147,8 @@ export type ProtectedSecretsOptions = {
    * use may never run (`task-command`, docs/secrets.md, "The crew's pre-check").
    */
   commandFolders?: () => readonly string[];
+  /** Ephemeral challenge tokens bound by the asking task's browser, never vaulted. */
+  pageTokens?: () => PageTokens | undefined;
   /**
    * Whether the paired device an enrolled key came from may still approve
    * (`approvesSecretUses`): a computer whose Can control your first mate is
@@ -289,7 +302,7 @@ export class ProtectedSecrets implements SecretsBackend {
       current: (leave) => this.custodyCurrent({ leave }),
       canConfirm: () => this.canConfirm(),
       approvers: () => this.approvers(),
-      crewEntries: (from, env) => this.crewEntries(from, env),
+      crewEntries: (from, env) => discoverableEntries(from.vault, env),
       evaluate: (from, refs, run) => this.evaluate(from, refs, run),
       coverageFor: (...run) => this.coverageFor(...run),
     });
@@ -461,8 +474,10 @@ export class ProtectedSecrets implements SecretsBackend {
     if (this.recovering || this.retired) return undefined;
     const ready = this.ready;
     if (!ready || !input.cwd || !(await this.custodyCurrent({ waits: true }))) return undefined;
-    const entries = await this.crewEntries(ready, input.env);
+    const entries = await discoverableEntries(ready.vault, input.env);
     if (!entries) return undefined;
+    const tokens = peekEnvTokens(input.env, this.taskTokens(asker));
+    if (!tokens) return undefined;
     const runDir = join(runsDirOf(this.options), request);
     const base = this.options.environment();
     const place = asker ? this.options.workingCopy?.(asker.task) : undefined;
@@ -487,7 +502,11 @@ export class ProtectedSecrets implements SecretsBackend {
     // A task whose yeses name these secrets runs in place when they cover
     // their records and no saved decision meets the run; otherwise the run is
     // prepared again as an exact run, from private copies.
-    const covered = !capture && asker && this.yeses.coverage(asker.task, undefined, entries);
+    const covered =
+      !capture &&
+      entries.length > 0 &&
+      asker &&
+      this.yeses.coverage(asker.task, undefined, entries);
     // A run whose every secret is set to Always allowed starts where it is too,
     // as its facts and keys are the exact run's (docs/secrets.md, "Always
     // allowed"); one a saved Never refuses is prepared again as an exact run.
@@ -525,6 +544,7 @@ export class ProtectedSecrets implements SecretsBackend {
       asker,
       coverage,
       () => recipientFor(true, `${runDir}-in-place`),
+      tokens,
     );
   }
 
@@ -573,8 +593,10 @@ export class ProtectedSecrets implements SecretsBackend {
     const ready = this.ready;
     const input = elsewhereInjection(use);
     if (!ready || !input || !(await this.custodyCurrent({ waits: true }))) return undefined;
-    const entries = await this.crewEntries(ready, input.env);
+    const entries = await discoverableEntries(ready.vault, input.env);
     if (!entries) return undefined;
+    const tokens = matchBoundTokens(input.env, use.tokens);
+    if (!tokens) return undefined;
     const facts = structuredClone(use.facts);
     const place = asker ? this.options.placedCopy?.(asker.task, use.computer.id) : undefined;
     const recipient: PreparedRecipient = {
@@ -588,7 +610,7 @@ export class ProtectedSecrets implements SecretsBackend {
       dispose: async () => {},
     };
     const coverage =
-      asker && use.computer.inPlace
+      asker && use.computer.inPlace && entries.length > 0
         ? this.coverageFor(ready, asker, entries, recipient, use.computer.id)
         : undefined;
     return this.offerUse(
@@ -602,6 +624,8 @@ export class ProtectedSecrets implements SecretsBackend {
       false,
       asker,
       coverage,
+      undefined,
+      tokens,
     );
   }
 
@@ -624,7 +648,7 @@ export class ProtectedSecrets implements SecretsBackend {
       !(await this.custodyCurrent({ waits: true }))
     )
       return undefined;
-    const entries = await this.crewEntries(ready, input.env);
+    const entries = await discoverableEntries(ready.vault, input.env);
     if (!entries) return undefined;
     const facts = structuredClone(use.facts);
     const recipient: PreparedRecipient = {
@@ -640,19 +664,9 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.offerUse(ready, request, input, entries, recipient, {}, use.computer, true);
   }
 
-  /** Every secret a crew request names, each one the crew may use; nothing when any is not. */
-  private async crewEntries(
-    ready: Pick<Ready, "vault">,
-    env: Record<string, string>,
-  ): Promise<VaultEntry[] | undefined> {
-    const entries: VaultEntry[] = [];
-    for (const ref of [...new Set(Object.values(env))].sort()) {
-      const entry = await ready.vault.entry(ref);
-      // Unknown and hidden references answer the same: unavailable, naming nothing.
-      if (!entry?.discoverable) return undefined;
-      entries.push(entry);
-    }
-    return entries;
+  /** Ephemeral browser challenge tokens owned by `asker`, when available. */
+  private taskTokens(asker?: UseAsker) {
+    return asker ? this.options.pageTokens?.()?.forTask(asker.task) : undefined;
   }
 
   /**
@@ -671,6 +685,7 @@ export class ProtectedSecrets implements SecretsBackend {
     asker?: UseAsker,
     coverage?: Coverage,
     inPlace?: () => Promise<PreparedRecipient | RecipientRefusal | undefined>,
+    tokens: readonly BoundToken[] = [],
   ): Promise<Prepared> {
     const refs = entries.map((entry) => entry.ref);
     const authority = ready.authority.authority;
@@ -681,6 +696,7 @@ export class ProtectedSecrets implements SecretsBackend {
     // run from private copies, where the files beside a script are missing.
     const forTask =
       asker &&
+      entries.length > 0 &&
       (!computer || computer.inPlace) &&
       !freshOnly &&
       !leavesComputers(recipient.facts) &&
@@ -708,6 +724,7 @@ export class ProtectedSecrets implements SecretsBackend {
         facts: recipient.facts,
         secrets: versions,
         authority: authority.revision,
+        ...(tokens.length > 0 ? { tokens } : {}),
         ...(freshOnly ? { delivery: "bring" } : {}),
       }),
     );
@@ -741,6 +758,7 @@ export class ProtectedSecrets implements SecretsBackend {
       facts: recipient.facts,
       ...(computer ? { computer: { id: computer.id, label: computer.label } } : {}),
       secrets: entries.map(preparedSecret),
+      ...(tokens.length > 0 ? { tokens: structuredClone([...tokens]) } : {}),
       reason: input.reason,
       evaluation,
       ...(asker && evaluation.effect === "ask"
@@ -814,16 +832,8 @@ export class ProtectedSecrets implements SecretsBackend {
     let running = recipient;
     const current = async (): Promise<boolean> => {
       if (!(await this.custodyCurrent({ waits: true })) || !authorized()) return false;
-      for (const { ref, version, revision } of versions) {
-        const entry = await ready.vault.entry(ref);
-        if (
-          !authorized() ||
-          !entry?.discoverable ||
-          entry.version !== version ||
-          entry.revision !== revision
-        )
-          return false;
-      }
+      if (!(await boundVersionsCurrent(ready.vault, versions, authorized))) return false;
+      if (!computer && !tokensCurrent(tokens, this.taskTokens(asker))) return false;
       return (await running.check()) && authorized();
     };
 
@@ -846,20 +856,9 @@ export class ProtectedSecrets implements SecretsBackend {
         }
         const values: Record<string, Buffer> = {};
         try {
-          for (const [name, ref] of Object.entries(input.env)) {
-            const opened = await ready.vault.open(ref);
-            const bound = versions.find((one) => one.ref === ref);
-            if (
-              !opened ||
-              !bound ||
-              opened.entry.version !== bound.version ||
-              opened.entry.revision !== bound.revision
-            ) {
-              opened?.value.fill(0);
-              await end("invalidated");
-              return { state: "invalidated" };
-            }
-            values[name] = opened.value;
+          if (!(await openBoundSecrets(ready.vault, input.env, versions, values))) {
+            await end("invalidated");
+            return { state: "invalidated" };
           }
           if (this.firstInPlace.has(request) && inPlace) {
             const placed = await this.boundInPlace(recipient, inPlace);
@@ -870,6 +869,10 @@ export class ProtectedSecrets implements SecretsBackend {
             running = placed;
           }
           if (!(await current())) {
+            await end("invalidated");
+            return { state: "invalidated" };
+          }
+          if (!computer && !consumeEnvTokens(input.env, this.taskTokens(asker), values)) {
             await end("invalidated");
             return { state: "invalidated" };
           }
@@ -1463,8 +1466,9 @@ export class ProtectedSecrets implements SecretsBackend {
     asker?: UseAsker,
     checkedAgain?: readonly string[],
     leave?: AbortSignal,
+    tokens?: readonly BoundToken[],
   ): Promise<ElsewhereCheck> {
-    return this.checks.checkElsewhere(computer, facts, asker, checkedAgain, leave);
+    return this.checks.checkElsewhere(computer, facts, asker, checkedAgain, leave, tokens);
   }
 
   rehearse(input: UseCheckInput): ReturnType<UseChecks["rehearse"]> {
@@ -1764,14 +1768,14 @@ export class ProtectedSecrets implements SecretsBackend {
   private custodyCurrent(
     options: { waits?: boolean; leave?: AbortSignal | undefined } = {},
   ): Promise<boolean> {
-    return countedCustody(async () => {
-      const until = this.now() + CUSTODY_PATIENCE_MS;
-      while (!(await this.custodyReads(options.leave))) {
-        const over = this.recovering || this.retired || this.now() >= until;
-        if (!options.waits || !this.silent() || over) return false;
-        await new Promise((resolve) => setTimeout(resolve, CUSTODY_RETRY_MS));
-      }
-      return true;
+    return waitForCustody({
+      now: this.now,
+      deadlineMs: CUSTODY_PATIENCE_MS,
+      retryMs: CUSTODY_RETRY_MS,
+      waits: Boolean(options.waits),
+      silent: () => this.silent(),
+      stopped: () => this.recovering || this.retired,
+      read: () => this.custodyReads(options.leave),
     });
   }
 

@@ -2095,6 +2095,9 @@ The captain reads and drives it from the home as the captain does one here (`Pla
 - Point at's outline read is an order to that computer (`inf:task-browser:places`), asked only of one that lists the `card-note-places` change; without it the home answers that the outline could not be read, and a mark still carries its place and its picture with no name under it and no stepping by keys.
   Only the read gives the page's address and title as the crewmate's own reads do, so a note made without it names the page's site alone.
 - A key its page shows moves into the home's Secrets on the captain's press, read there and sent once (`secret-bring-pages`, [`secrets.md`](secrets.md), "Bringing a key a website shows").
+- A freshly solved hidden challenge token (`cf-turnstile-response`) on the current page binds via `infinitary-browser-axi token` into an ephemeral single-use `browser-token:` reference (`EphemeralTokens`,
+  `src/core/browser/ephemeralTokens.ts`) for direct handoff to `infinitary-secrets-axi inject` without exposing its value (`docs/secrets.md`,
+  "Passing a solved challenge token to a protected process").
 - The home's quit leaves a browser there running with its crewmate's turn; that computer's quit or restart ends it, and the home reads that it has none once that computer is back.
 
 ## The page itself

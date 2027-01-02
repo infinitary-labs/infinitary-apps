@@ -2,6 +2,7 @@ import type { SecretsView } from "@shared/secrets";
 import { brokerCheckedFacts, checkedFacts } from "./approvalCard";
 import { giveCheckedFacts } from "./giveCard";
 import type { HistoryItem } from "./journal";
+import { boundTokenIdentity } from "./pageTokens";
 import type { ProtectedSecrets } from "./protected";
 import type { SecretRequests, UseReceipt } from "./requests";
 
@@ -22,7 +23,12 @@ export function receiptView(
     reason: script?.reason ?? broker?.reason ?? historical?.reason ?? "",
     recipient: script?.facts.executable.path ?? broker?.facts.label ?? historical?.program ?? "",
     facts: script
-      ? checkedFacts(script.facts, script.secrets, script.computer?.label, script.checkedAgain)
+      ? checkedFacts(
+          script.facts,
+          [...script.secrets, ...(script.tokens ?? []).map(boundTokenIdentity)],
+          script.computer?.label,
+          script.checkedAgain,
+        )
       : broker
         ? broker.facts.give
           ? giveCheckedFacts(broker.facts.give)

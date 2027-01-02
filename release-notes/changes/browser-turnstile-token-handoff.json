@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "browser-turnstile-token-handoff",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Pass a solved browser verification token straight to an approved program",
+      "body": "When a webpage's human-check challenge finishes solving in a task's browser, the task can now hand that single-use token straight into an approved program's environment without saving it in Secrets or showing it to the crewmate. Your approval card names the challenge field and website alongside any kept secrets the program uses, and the token is cleared right after that one run starts.",
+      "noPicture": "No screen changes for the browser action itself; the existing Secrets approval card adds a row naming the challenge token's field and website.",
+      "noDocsSite": "The docs site does not document internal task-browser-to-Secrets command plumbing.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

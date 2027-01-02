@@ -99,6 +99,7 @@ export class SecretUsesElsewhere {
               input.checkedAgain,
               // The command there ran no longer than this, so nobody waits for a later answer.
               AbortSignal.timeout(PROCESS_BOUND_MS),
+              input.tokens,
             )
           : ({ problem: "unavailable" } as const);
         // Where no allow can be carried out, a run only the captain's card could
@@ -124,6 +125,7 @@ export class SecretUsesElsewhere {
             id: input.id,
             reason: input.reason,
             facts: input.facts as RecipientFacts,
+            ...(input.tokens?.length ? { tokens: input.tokens } : {}),
             ...(input.checkedAgain ? { checkedAgain: [...input.checkedAgain] } : {}),
             computer: { ...context.computer },
             hand: (request, values, authorized, launched) =>

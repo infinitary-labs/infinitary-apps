@@ -528,6 +528,13 @@ export type HostDownloadOutcome = {
  * no app bridge, and every permission refused; `close` destroys it and that
  * data.
  */
+export type HostHiddenField = {
+  tag: "input" | "textarea";
+  type: string;
+  name: string;
+  value: string;
+};
+
 export type HostBrowserPage = {
   /** Its browser's tabs in the person's own Chrome; absent anywhere else. */
   own?: HostOwnTab;
@@ -545,6 +552,8 @@ export type HostBrowserPage = {
   /** Wait, bounded, for a load the page started on its own to finish. */
   settle: () => Promise<void>;
   nodes: () => Promise<BrowserNode[]>;
+  /** Read named form fields from DOM snapshots without running page script, used only for protected challenge-token handoff. */
+  hiddenFields?: () => Promise<readonly HostHiddenField[]>;
   /** Scroll an element into view and answer its box; null when it has none. */
   box: (target: number) => Promise<HostBrowserBox | null>;
   /**

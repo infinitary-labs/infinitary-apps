@@ -6,6 +6,7 @@
  * signed-out page logs on its own.
  */
 
+import type { HostHiddenField } from "../host";
 import {
   type BrowserNode,
   type DrawnPiece,
@@ -749,4 +750,43 @@ export function fullPageClip(viewport: PageSize, content: PageSize, maxHeight: n
  */
 export function isPageNoise(text: string): boolean {
   return text.includes("/_global-navigation/payloads.json") && /\b404\b|Not Found/i.test(text);
+}
+
+/**
+ * Named input and textarea values read from a page snapshot without running
+ * page script, used by `EphemeralTokens` to bind challenge response tokens.
+ */
+export function hiddenFieldsFromSnapshot(snapshot: PageSnapshot | undefined): HostHiddenField[] {
+  const strings = snapshot?.strings ?? [];
+  const fields: HostHiddenField[] = [];
+  for (const document of snapshot?.documents ?? []) {
+    const { nodes } = document;
+    if (!nodes) continue;
+    const inputValues = new Map<number, string>();
+    nodes.inputValue?.index.forEach((at, place) => {
+      inputValues.set(at, textAt(strings, nodes.inputValue?.value[place]));
+    });
+    const textValues = new Map<number, string>();
+    nodes.textValue?.index.forEach((at, place) => {
+      textValues.set(at, textAt(strings, nodes.textValue?.value[place]));
+    });
+    const names = nodes.nodeName ?? [];
+    for (let at = 0; at < names.length; at += 1) {
+      const tagName = textAt(strings, names[at]).toLowerCase();
+      if (tagName !== "input" && tagName !== "textarea") continue;
+      const attrs = nodes.attributes?.[at];
+      const name = attributeAt(attrs, strings, "name");
+      if (!name) continue;
+      const type =
+        tagName === "textarea"
+          ? "textarea"
+          : (attributeAt(attrs, strings, "type")?.toLowerCase() ?? "text");
+      const value =
+        tagName === "textarea"
+          ? (textValues.get(at) ?? attributeAt(attrs, strings, "value") ?? "")
+          : (inputValues.get(at) ?? attributeAt(attrs, strings, "value") ?? "");
+      fields.push({ tag: tagName, type, name, value });
+    }
+  }
+  return fields;
 }

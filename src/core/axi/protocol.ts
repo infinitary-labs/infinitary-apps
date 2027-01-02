@@ -7,6 +7,7 @@ import type {
   BrowserCloseInput,
   BrowserInspectInput,
   BrowserNavigateInput,
+  BrowserTokenInput,
 } from "../browser/crewmateCommands";
 import type { FeedbackAnswer } from "../feedback/feedbackCommand";
 import type { ShareAnswer } from "../listings/shareCommand";
@@ -40,7 +41,7 @@ import type { StopsOp } from "./stopCommands";
 export const AXI_KEY_HEADER = "x-infinitary-axi-key";
 
 /** The task browser's operations a command may ask for: `CrewmateBrowser`'s, nothing more. */
-export type BrowserOp = "navigate" | "inspect" | "act" | "capture" | "close" | "pages";
+export type BrowserOp = "navigate" | "inspect" | "act" | "capture" | "close" | "pages" | "token";
 
 export type BrowserOpInput = {
   navigate: BrowserNavigateInput;
@@ -49,6 +50,7 @@ export type BrowserOpInput = {
   capture: BrowserCaptureInput;
   close: BrowserCloseInput;
   pages: Record<string, never>;
+  token: BrowserTokenInput;
 };
 
 /** A browser answer as it crosses into the command process: never the picture's bytes. */

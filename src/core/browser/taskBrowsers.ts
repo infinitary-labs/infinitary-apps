@@ -26,6 +26,7 @@ import {
   type HostLoadOutcome,
 } from "../host";
 import type { PageKeys } from "../secrets/bringSource";
+import type { PageTokens } from "../secrets/pageTokens";
 import { auditDownload, auditSender } from "./browserAudit";
 import { BrowserControl } from "./browserControl";
 import { BrowserFacts } from "./browserFacts";
@@ -66,6 +67,7 @@ import { type CrewmateTurn, CrewmateTurns } from "./crewmateTurns";
 import { decidePageRequest, headersOf, originKey } from "./destinations";
 import { PageDiagnostics } from "./diagnostics";
 import { EndedBrowsers } from "./endedBrowsers";
+import { EphemeralTokens } from "./ephemeralTokens";
 import { saveDownload } from "./evidenceFiles";
 import { HiddenKeys } from "./hiddenKeys";
 import { HiddenValues } from "./hiddenValues";
@@ -268,6 +270,7 @@ export class TaskBrowsers {
   private readonly control: BrowserControl;
   private readonly events: PageEvents;
   private readonly keys: HiddenKeys;
+  private readonly tokens: EphemeralTokens;
   /** The private sites list as last read: what the guard and the policy check a name against. */
   private sites: readonly string[] = [];
   private readonly siteAnswers = new HomeAnswers();
@@ -357,6 +360,7 @@ export class TaskBrowsers {
     this.opens = new CaptainOpens(core, this.control, this.outages, this.ended);
     this.events = new PageEvents(core);
     this.keys = new HiddenKeys(core);
+    this.tokens = new EphemeralTokens(core);
   }
 
   /**
@@ -432,6 +436,7 @@ export class TaskBrowsers {
       this.policyEpoch += 1;
       this.waiting.clear();
       this.options.starts?.stopAll();
+      this.tokens.forgetAll();
       const guard = this.keptGuard;
       this.keptGuard = undefined;
       void guard?.then((handle) => handle?.close());
@@ -611,6 +616,7 @@ export class TaskBrowsers {
         });
       },
       pages: () => ask(true, () => commands.pages(taskId)),
+      token: (input) => ask(true, () => this.tokens.bind(taskId, input)),
     };
   }
 
@@ -776,6 +782,11 @@ export class TaskBrowsers {
     return this.keys;
   }
 
+  /** Ephemeral challenge tokens bound from a task's browser for protected Secrets handoff. */
+  get pageTokens(): PageTokens {
+    return this.tokens;
+  }
+
   /** A page this computer serves with no saved start for it: emit_card says so in one line. */
   unstarted(taskId: string): boolean {
     const served = this.browsers.get(taskId)?.server ?? this.ended.served(taskId);
@@ -808,6 +819,7 @@ export class TaskBrowsers {
     this.ended.closeTask(taskId);
     this.outages.forget(taskId);
     this.ownChrome.forget(taskId);
+    this.tokens.forget(taskId);
     this.stopped.delete(taskId);
     this.waiting.delete(taskId);
   }
@@ -825,6 +837,7 @@ export class TaskBrowsers {
       this.stop(taskId);
     }
     this.options.starts?.stopAll();
+    this.tokens.forgetAll();
     const guard = this.keptGuard;
     this.keptGuard = undefined;
     void guard?.then((handle) => handle?.close());

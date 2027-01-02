@@ -5,6 +5,7 @@ import { secretAllowsWhere } from "./approvalCard";
 import type { Authority, Evaluation, ProtectedAuthority } from "./authority";
 import type { Coverage } from "./coverage";
 import { prepareInside, type RunEnvironment } from "./insideRecipient";
+import { type BoundToken, isBrowserTokenRef, type PageTokens } from "./pageTokens";
 import {
   copiedSlots,
   elsewhereOperations,
@@ -48,6 +49,7 @@ export class UseChecks {
         placedCopy?: (task: string, computer: string) => WorkingCopy | undefined;
         commandFolders?: () => readonly string[];
         environmentOf?: (task: string) => Promise<RunEnvironment | undefined>;
+        pageTokens?: () => PageTokens | undefined;
       };
       /** Whether the owner is recovering or retired: `check` and `checkElsewhere` answer unavailable then. */
       stopped: () => boolean;
@@ -89,6 +91,13 @@ export class UseChecks {
       return { problem: "variable" };
     const entries = await this.host.crewEntries(ready, input.env);
     if (!entries) return { problem: "secret" };
+    const tokenRefs = [...new Set(Object.values(input.env).filter(isBrowserTokenRef))].sort();
+    if (tokenRefs.length > 0) {
+      const pageTokens = asker ? this.host.options.pageTokens?.()?.forTask(asker.task) : undefined;
+      if (!pageTokens || tokenRefs.some((ref) => !pageTokens.peek(ref))) {
+        return { problem: "secret" };
+      }
+    }
     const runDir = join(runsDirOf(this.host.options), `check-${randomUUID()}`);
     const place = asker ? this.host.options.workingCopy?.(asker.task) : undefined;
     try {
@@ -167,6 +176,7 @@ export class UseChecks {
     asker?: UseAsker,
     checkedAgain: readonly string[] = [],
     leave?: AbortSignal,
+    tokens: readonly BoundToken[] = [],
   ): Promise<ElsewhereCheck> {
     if (this.host.stopped()) return { problem: "unavailable" };
     const ready = this.ready;
@@ -179,7 +189,16 @@ export class UseChecks {
       hand: async () => "undeliverable",
     });
     if (!input) return { problem: "unavailable" };
-    const refs = [...new Set(Object.values(input.env))].sort();
+    const allRefs = [...new Set(Object.values(input.env))].sort();
+    const refs = allRefs.filter((ref) => !isBrowserTokenRef(ref));
+    const tokenRefs = allRefs.filter(isBrowserTokenRef);
+    const tokenSet = new Set(tokens.map((one) => one.ref));
+    if (
+      tokenRefs.some((ref) => !tokenSet.has(ref)) ||
+      tokens.some((one) => !tokenRefs.includes(one.ref))
+    ) {
+      return { problem: "secret" };
+    }
     const entries: VaultEntry[] = [];
     for (const ref of refs) {
       const entry = await ready.vault.entry(ref);

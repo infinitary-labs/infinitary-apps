@@ -14,6 +14,7 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { PageKeys } from "./bringSource";
 import { appCommandFolders } from "./commandFolders";
 import { SIGNED_SECRET_REMOVALS } from "./fromAWindow";
+import type { PageTokens } from "./pageTokens";
 import { hostSecretsInstall, startSecrets } from "./wiring";
 
 /** How much of an unnamed rule's prompt names it on a card. */
@@ -41,6 +42,7 @@ export function startHomeSecrets({
   broadcastEvent,
   alwaysOff,
   pageKeys,
+  pageTokens,
   integrations,
   rules,
 }: {
@@ -60,6 +62,7 @@ export function startHomeSecrets({
   /** The home's own policy turns Always allowed off (`SecretsSettingsOptions.alwaysOff`). */
   alwaysOff: () => boolean;
   pageKeys: () => PageKeys | undefined;
+  pageTokens?: () => PageTokens | undefined;
   integrations: Pick<IntegrationsService, "keyHandOver">;
   /** Every automation rule, once the scheduler stands. */
   rules: () => readonly ScheduleRecord[] | undefined;
@@ -80,6 +83,7 @@ export function startHomeSecrets({
     beforeUse: beforeAct,
     alwaysOff,
     pageKeys,
+    ...(pageTokens ? { pageTokens } : {}),
     supervisor,
     tasks,
     onProjects: (listener) => projects.onNames(listener),

@@ -1,6 +1,7 @@
 import type { AllowWhy } from "@shared/allowMenu";
 import type { Evaluation } from "./authority";
 import type { Coverage } from "./coverage";
+import type { BoundToken } from "./pageTokens";
 import type { YesProject } from "./projectUses";
 import type { RecipientFacts } from "./recipient";
 import type { UseComputer } from "./requests";
@@ -17,6 +18,8 @@ export type UseDescription = {
   /** The computer the program runs on, when it is not this one. */
   computer?: UseComputer;
   secrets: PreparedSecret[];
+  /** Ephemeral browser challenge tokens included in this run, metadata only. */
+  tokens?: BoundToken[];
   reason: string;
   evaluation: Evaluation;
   /**

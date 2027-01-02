@@ -84,6 +84,17 @@ export const placedSecretReceiptSchema = z.strictObject({
 });
 
 /**
+ * Ephemeral browser challenge token metadata sent from a work computer to the
+ * home so the approval card names its site and field without moving the value.
+ */
+export const placedBrowserTokenSchema = z.strictObject({
+  ref: z.string().min(1),
+  site: z.string().min(1),
+  field: z.string().min(1),
+  expiresAt: z.number().int().positive(),
+});
+
+/**
  * What a computer that runs work asks of the home's Secrets for its task
  * (docs/secrets.md, "On a computer that runs work"): the pre-check of a run
  * it bound, a use of it, a receipt, a cancellation, and how the program it
@@ -95,6 +106,7 @@ export const placedSecretUseInputSchema = z.discriminatedUnion("op", [
     op: z.literal("check"),
     facts: secretRecipientFactsSchema,
     checkedAgain: checkedAgainSchema,
+    tokens: z.array(placedBrowserTokenSchema).max(16).optional(),
   }),
   z.strictObject({
     op: z.literal("inject"),
@@ -102,6 +114,7 @@ export const placedSecretUseInputSchema = z.discriminatedUnion("op", [
     reason: z.string().min(1),
     facts: secretRecipientFactsSchema,
     checkedAgain: checkedAgainSchema,
+    tokens: z.array(placedBrowserTokenSchema).max(16).optional(),
   }),
   z.strictObject({ op: z.literal("status"), request: z.string().min(1) }),
   z.strictObject({ op: z.literal("cancel"), request: z.string().min(1) }),

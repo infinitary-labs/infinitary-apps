@@ -9,6 +9,7 @@ import {
   applyTyped,
   drawnText,
   fullPageClip,
+  hiddenFieldsFromSnapshot,
   marksFromSnapshot,
   screenFromSnapshot,
   unreadTyped,
@@ -1060,6 +1061,7 @@ async function wholePage(
 export type ProtocolCommands = Pick<
   HostBrowserPage,
   | "nodes"
+  | "hiddenFields"
   | "box"
   | "clearPoint"
   | "setFiles"
@@ -1238,6 +1240,11 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
           });
         }
       });
+    },
+    hiddenFields: async () => {
+      if (!page.alive()) return [];
+      const snapshot = await snapshotOf(sendTo, undefined).catch(() => undefined);
+      return hiddenFieldsFromSnapshot(snapshot);
     },
     box: boxOf,
     clearPoint: (target) => clearPoint(target),

@@ -286,35 +286,77 @@ describe("a group left holding only exited processes (#1139)", () => {
   }
 
   /**
-   * A keeper outside the group that moves `living` sleeping and `exited` ending children into
-   * it and never collects them; resolves once the real table lists them all there. The line
-   * reads each table this wait reads, so one has measured the running group before its
-   * program ends, however slowly a loaded computer lists its processes.
+   * Starts a heavy run whose program spawns a keeper outside the run's process group (in the
+   * same session, since `infinitary-load-supervisor _session` gives each run its own session so
+   * another session cannot `setpgid` into it) that moves `living` sleeping and `exited` ending
+   * children into the run's group and never collects them; resolves once the real table lists
+   * them all there. The line reads each table this wait reads, so one has measured the running
+   * group before its program ends, however slowly a loaded computer lists its processes.
    */
-  async function keeper(line: LoadLine, group: number, living: number, exited: number) {
-    // A living child ends once the keeper does, so a check that fails before its cancel
-    // leaves nothing running.
-    const script = `$| = 1; my ($g, $l, $z) = @ARGV; my $k = $$;
-for my $i (1 .. $l + $z) {
-  my $pid = fork() // die "fork: $!";
-  if ($pid == 0) { setpgrp(0, $g) or die "setpgrp: $!"; if ($i <= $l) { sleep 1 while getppid() == $k } exit 0 }
+  async function startedWithKeeper(
+    f: Awaited<ReturnType<typeof setup>>,
+    living: number,
+    exited: number,
+  ) {
+    // The keeper closes the run's streams and moves itself to its own process group before
+    // spawning its children back into the run's group, so ending or cancelling the run's group
+    // leaves the keeper alive holding its zombies unreaped. A living child ends once the keeper
+    // does, so a check that fails before its cancel leaves nothing running.
+    const script = `$| = 1; my ($l, $z) = @ARGV; my $g = getpgrp(0);
+my $k = fork() // die "fork: $!";
+if ($k == 0) {
+  open STDIN, "<", "/dev/null";
+  open STDOUT, ">", "/dev/null";
+  open STDERR, ">", "/dev/null";
+  setpgrp(0, 0) or die "setpgrp keeper: $!";
+  my $me = $$;
+  for my $i (1 .. $l + $z) {
+    my $pid = fork() // die "fork: $!";
+    if ($pid == 0) {
+      setpgrp(0, $g) or die "setpgrp child: $!";
+      if ($i <= $l) { sleep 1 while getppid() == $me }
+      exit 0;
+    }
+  }
+  sleep 600;
+  exit 0;
 }
-print "moved\n"; sleep 600;`;
-    const kept = spawn("perl", ["-e", script, String(group), String(living), String(exited)], {
-      stdio: ["ignore", "pipe", "inherit"],
-    });
-    const ended = once(kept, "exit");
-    // Killing the keeper hands its zombies to the system, which collects them.
+print "$k\\n";
+<STDIN>;`;
+    const program = run(f.shell, f.dir, ["perl", "-e", script, String(living), String(exited)]);
     stops.push(() => {
-      if (kept.exitCode === null) kept.kill("SIGKILL");
-      return ended;
+      program.child.stdin.end();
+      return program.ended;
     });
+    await expect.poll(program.output).toMatch(/^\d+\n$/);
+    const keeperPid = Number(program.output().trim());
+    // Killing the keeper hands its zombies to the system, which collects them.
+    stops.push(async () => {
+      try {
+        process.kill(keeperPid, "SIGKILL");
+      } catch {
+        return;
+      }
+      await expect
+        .poll(() => {
+          try {
+            process.kill(keeperPid, 0);
+            return true;
+          } catch {
+            return false;
+          }
+        })
+        .toBe(false);
+    });
+    const [held] = f.line.forTask("INF-1139").groups();
+    if (!held?.id) throw new Error("the run holds a place");
+    const { id, pid: group } = held;
     await expect
       .poll(
         async () => {
           const rows = (await readProcesses()) ?? [];
-          if (rows.length) line.observe(busy, rows);
-          const members = rows.filter((row) => row.group === group && row.parent === kept.pid);
+          if (rows.length) f.line.observe(busy, rows);
+          const members = rows.filter((row) => row.group === group && row.parent === keeperPid);
           return [
             members.filter((row) => !row.exited).length,
             members.filter((row) => row.exited).length,
@@ -323,24 +365,12 @@ print "moved\n"; sleep 600;`;
         { timeout: 10_000 },
       )
       .toEqual([living, exited]);
-  }
-
-  async function started(f: Awaited<ReturnType<typeof setup>>) {
-    const program = run(f.shell, f.dir, [process.execPath, "-e", LONG]);
-    stops.push(() => {
-      program.child.stdin.end();
-      return program.ended;
-    });
-    await expect.poll(program.output).toBe("ready\n");
-    const [held] = f.line.forTask("INF-1139").groups();
-    if (!held?.id) throw new Error("the run holds a place");
-    return { program, id: held.id, group: held.pid };
+    return { program, id, group };
   }
 
   it("leaves the line when its program ends and only zombies are left in its group", async () => {
     const f = await setup();
-    const { program, group } = await started(f);
-    await keeper(f.line, group, 0, 1);
+    const { program } = await startedWithKeeper(f, 0, 1);
     program.child.stdin.end();
     expect(await program.ended).toBe(0);
     expect(program.errors()).toMatch(/peak memory \d+ MiB measured of 4096 MiB declared \(/);
@@ -351,8 +381,7 @@ print "moved\n"; sleep 600;`;
 
   it("names a program's end while a process it left runs, and its cancel ends the run", async () => {
     const f = await setup();
-    const { program, id, group } = await started(f);
-    await keeper(f.line, group, 1, 1);
+    const { program, id } = await startedWithKeeper(f, 1, 1);
     program.child.stdin.end();
     expect(await program.ended).toBe(0);
     expect(program.errors()).toContain(

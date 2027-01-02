@@ -27,8 +27,18 @@ A large download is started with `run --download`, which gives way on the networ
 The launcher runs `resources/axi-bin/infinitary-load-run` in `/bin/bash` where there is one and otherwise in the bash on the search path, as on NixOS, and answers `NO_BASH` without starting anything when there is none.
 The bare listing reads commands and folders through that wrapper in the same bash, and with no bash it answers with the app's listing alone, without commands and folders.
 The launcher starts its waiting child in a native process group before asking, and the app verifies that group's live process identity.
-Bash's job control moves that child into its group from both sides of the fork, and on macOS the child's side can lose the race and print `child setpgid (N to N): Operation not permitted` though the group was made (INF-10643).
-So the child forks with its error output on `/dev/null` and the caller's on the first descriptor the caller left closed, and takes it back before it prints anything; the program gets the caller's descriptors as they were.
+On a Mac and Linux,
+`infinitary-load-supervisor _session` restores default `SIGINT` and `SIGQUIT` handling before calling `setsid` so the waiting child leads a new session and process group with no controlling terminal (keeping its parent),
+and redirects standard input to `/dev/null` when standard input is a terminal while leaving piped or file input untouched.
+That keeps programs touching a terminal (such as `tcsetattr`,
+`readline`,
+`/dev/tty` or `TOSTOP` output from an Antigravity shell's pseudo-terminal) from being suspended by `SIGTTOU` or `SIGTTIN`,
+and avoids bash's `set -m` `setpgid` race on macOS (INF-10643,
+#2887).
+On Windows (or where the native supervisor is absent),
+bash's job control moves that child into its group with its error output on `/dev/null` and the caller's on the first descriptor the caller left closed,
+taking it back before it prints anything;
+the program gets the caller's descriptors as they were.
 The caller's program and arguments stay in that shell, never crossing the task channel.
 The wrapper cannot run inside a protected run with a secret (`docs/secrets.md`, "The crew's pre-check"): such a run starts outside the task's shell, so the wrapper finds no channel, and the crew's check refuses it as `task-command`; a heavy run that needs a secret runs without the wrapper.
 After fresh admission the group leader becomes a small native supervisor, which creates the payload once in the same group with inherited input, output, error, environment, arguments and working directory.
@@ -662,8 +672,13 @@ It deletes only the captain's explicit picks, after reading each owner's status 
 A running run whose processes use almost no processor for 10 minutes while another run waits in its line wakes its task's crewmate once (INF-11418, the captain's "the stuck-run wake").
 The line measures each running run's quiet stretch from its group's processor time in each process table: the stretch goes on while the group's processes together used at most `QUIET_CPU` (5 percent of one processor, `src/core/placed/quietStretch.ts`) on average since it began, and begins again at the reading where they used more.
 A process new since the last table counts all the processor time it ever used, a run whose program exited has no stretch, and a group with a process whose processor time could not be read has none, since not knowing is not quiet.
-A stretch begins only once the group has been seen working: its processes had used at least `WORKED_TOTAL_MS` (5 seconds) in all at the first table the line reads them in, as after a restart, or used more than `QUIET_CPU` between two tables.
-A run that holds its place with a placeholder program while its work runs in another process group, as a listed command may ("A listed command"), never works in its own group and so is never quiet; nor is a run that used under 5 seconds before the line first read it and nothing since.
+A stretch begins only once the group has been seen working (its processes had used at least `WORKED_TOTAL_MS` (5 seconds) in all at the first table the line reads them in,
+as after a restart,
+or used more than `QUIET_CPU` between two tables) or while a living process in the group or among its descendants (such as a program `timeout` placed in a child process group) is stopped (`T`).
+A run that holds its place with a sleeping placeholder program while its work runs in another process group,
+as a listed command may ("A listed command"),
+never works in its own group and so is never quiet;
+a run suspended before accumulating 5 seconds of processor time still starts counting its quiet stretch while stopped.
 The stretch lives in memory, so a restart starts it again, and it rides the run as `quietMs`.
 The home reads it from the resource feed (`QuietRun`, `src/core/placed/quietRun.ts`): once a fresh line reading shows a running run quiet for `QUIET_RUN_BOUND_MS` (10 minutes) and at least one run waiting there, the run's open or active task hears a `heavy-run-quiet` wake through its own lane, once per run, remembered across restarts by `heavy-run-quiet:<computer or home>:<hold>`.
 It names the computer, the run's hold, its declaration, how long it has been quiet and has run, and how many runs wait, and tells the crewmate to cancel the run with its own command if its program is stuck, or leave it if it is still working.
@@ -1282,7 +1297,14 @@ the caller's error output and descriptors kept run after run,
 the program starting only once the outer wrapper took the started signal,
 a run ended by `pkill` with a hangup,
 interrupt or termination signal while the outer wrapper gets no processor time (Linux only) ending with that signal's status and its `ended:` line,
-and a program that catches one of them keeping its own status.
+a program that catches one of them keeping its own status,
+a `SIGINT` arriving before the native supervisor calls `setsid` ending the run with status 130 and its `ended:` line without starting the program,
+and running a program that touches its terminal (`tcsetattr`,
+`readline`,
+`/dev/tty`,
+stdin read,
+sub-process-group,
+`TOSTOP` output) inside a controlling PTY from both foreground and background process groups without stopping while preserving piped stdin.
 `src/core/placed/loadLostConnection.integration.test.ts` cuts the way between real native wrappers and the task channel: a waiting run keeps its hold and starts only once the app answers again, and one whose key went meanwhile ends; behind a stand-in launcher it runs the real wrapper through every order of a first wait or timeout and up to four more waits, lost connections and timeouts before a start or a refused key, and holds the limit of 150 lost claims in a row.
 It also loses a started run's first receipt and checks that a later run is admitted once the repeated one is saved and an interval measured,
 and runs the real receipt worker through every order of up to four lost connections,
@@ -1340,7 +1362,13 @@ that the line asks the system whether a saved run's group exists only under that
 that a hold on the system's first process leaves as the app opens and keeps no ended run,
 and that no such hold sends a quiet-run notice or credits its task with another program's use.
 `src/core/core.lineOwners.integration.test.ts` starts the home and a computer that runs work and checks that each one's own line refuses a real program until its shells name it as the asking task's.
-`src/core/placed/quietRun.test.ts` covers a running run's quiet stretch from recorded process tables, beginning again when its processes work and absent while their processor time cannot be read, and the crewmate's one wake with what the run holds and how many wait, only while another run waits, never for a closed task or a run its lane already heard.
+`src/core/placed/quietRun.test.ts` covers a running run's quiet stretch from recorded process tables,
+beginning again when its processes work and absent while their processor time cannot be read,
+starting at once when a living process in the group or a descendant in a child process group is stopped (`T`),
+a bounded check over every sequence of up to 4 reading kinds,
+and the crewmate's one wake with what the run holds and how many wait,
+only while another run waits,
+never for a closed task or a run its lane already heard.
 `src/core/placed/loadLineScheduler.test.ts` covers a line whose scheduler is off: a claim with no reading, or larger than its computer, starting at its first claim with its id and a `scheduler-off` journal entry, the line's answer and a task's read saying so, the load command's help naming it, and the runs it started counting once it is turned on.
 `src/core/placed/waitAnswers.bounded.test.ts` checks on the real line, in every sequence of 4 events among the first waiting run leaving, room for one run, memory pressure rising or easing, 50 ms and a whole hold passing, that a held claim hears a start or an exit at once and any other wait in its turn, and that in lines of 188 and 600 runs one change spreads the asks that follow.
 `src/core/placed/loadLineScheduler.bounded.test.ts` checks on the real line, in every sequence of 4 events among a new run's claim, every waiting wrapper claiming again, turning the scheduler off or on, a running run ending and a reading under critical pressure, that each running run keeps running and that while it is off every run that claimed is running.

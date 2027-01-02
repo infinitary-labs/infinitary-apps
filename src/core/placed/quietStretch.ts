@@ -27,6 +27,8 @@ export type QuietStretch = {
   spentMs: number;
   cpu: Map<string, number>;
   worked: boolean;
+  /** A living process in the run's group or its descendants is stopped (`T`). */
+  stopped?: boolean;
 };
 
 /**
@@ -59,30 +61,55 @@ export function spentSince(
  * table, or one whose processor time could not be read, has no stretch, since
  * not knowing is not quiet.
  *
- * Nothing counts as quiet until the group has been seen working: at least
+ * Nothing counts as quiet until the group has been seen working (at least
  * `WORKED_TOTAL_MS` in all at the first table, or more than `QUIET_CPU`
- * between two tables. A run may hold its place with a placeholder program,
- * such as `cat`, while its work runs in another process group the line does
- * not see, and that placeholder never works.
+ * between two tables) or while it holds a living stopped process (`T`), in its
+ * own group or among its descendants (`hasStopped`). A run may hold its place
+ * with a sleeping placeholder program, such as `cat`, while its work runs in
+ * another process group the line does not see, and that placeholder never works;
+ * a stopped process is paused by the system and will not advance on its own.
  */
 export function nextQuietStretch(
   last: QuietStretch | undefined,
   rows: readonly ProcessReading[],
   at: number,
+  hasStopped = false,
 ): QuietStretch | undefined {
   const cpu = groupTimes(rows, "cpuMs");
   if (!cpu) return undefined;
+  const stopped = hasStopped || rows.some((row) => !row.exited && row.stopped === true);
   if (!last) {
     let total = 0;
     for (const ms of cpu.values()) total += ms;
-    return { since: at, at, spentMs: 0, cpu, worked: total >= WORKED_TOTAL_MS };
+    return {
+      since: at,
+      at,
+      spentMs: 0,
+      cpu,
+      worked: total >= WORKED_TOTAL_MS,
+      ...(stopped ? { stopped: true } : {}),
+    };
   }
   const spent = spentSince(cpu, last.cpu);
   if (!last.worked) {
-    return { since: at, at, spentMs: 0, cpu, worked: spent > QUIET_CPU * (at - last.at) };
+    const worked = spent > QUIET_CPU * (at - last.at);
+    if (worked || !last.stopped || !stopped) {
+      return {
+        since: at,
+        at,
+        spentMs: 0,
+        cpu,
+        worked,
+        ...(stopped ? { stopped: true } : {}),
+      };
+    }
+    const spentMs = last.spentMs + spent;
+    return spentMs <= QUIET_CPU * (at - last.since)
+      ? { since: last.since, at, spentMs, cpu, worked: false, stopped: true }
+      : { since: at, at, spentMs: 0, cpu, worked: false, stopped: true };
   }
   const spentMs = last.spentMs + spent;
   return spentMs <= QUIET_CPU * (at - last.since)
-    ? { since: last.since, at, spentMs, cpu, worked: true }
-    : { since: at, at, spentMs: 0, cpu, worked: true };
+    ? { since: last.since, at, spentMs, cpu, worked: true, ...(stopped ? { stopped: true } : {}) }
+    : { since: at, at, spentMs: 0, cpu, worked: true, ...(stopped ? { stopped: true } : {}) };
 }

@@ -4,5 +4,13 @@
 Its cases are 400 quick runs,
 a stopped wrapper,
 a wrapper paused just after a signal interrupts its wait,
-and on Linux up to 40 runs for each of three signals sent by a real `pkill` while busy programs hold the wrapper's processor.
-It is on the Mac lane's list too, since the race its 400 runs look for is in macOS's side of the fork.
+on Linux up to 40 runs for each of three signals sent by a real `pkill` while busy programs hold the wrapper's processor,
+a `SIGINT` arriving while the native supervisor starts slowly before calling `setsid`,
+and four controlling-PTY cases covering foreground `TOSTOP`,
+a background process group,
+piped standard input with PTY output,
+and a child in a sub-group whose wrapper ignores `SIGTTOU`.
+It stays on the Mac lane's list because macOS exercises the native supervisor's `setsid` session isolation,
+controlling-PTY signaling,
+and startup interrupt handling directly,
+while the 400 runs still guard descriptor and error-output cleanliness across rapid launches.

@@ -710,7 +710,7 @@ export class LoadLine {
         // Memory is a reading of this table alone; processor use needs a window.
         const groups = heldGroups(this.held, processes);
         for (const [id, rows] of groups) this.measuredMemory.set(id, groupSize(rows));
-        this.measureStretches(groups, this.latest.at, observation);
+        this.measureStretches(groups, this.latest.at, observation, processes);
         for (const held of this.held) {
           const size = this.measuredMemory.get(held.id);
           if (held.state !== "running" || this.uncollected.has(held.id) || size === undefined)
@@ -767,13 +767,14 @@ export class LoadLine {
     groups: Map<string, ProcessReading[]> | undefined,
     at: number,
     observation?: Extract<ResourceObservation, { status: "sampled" }>,
+    processes?: readonly ProcessReading[],
   ): void {
     const running = this.held.filter(
       (held) => held.state === "running" && shownTheTasks(held, this.options.owners),
     );
     if (groups) {
       const working = running.filter((held) => !this.exited.has(held.id));
-      this.stretches.readQuiet(working, groups, at);
+      this.stretches.readQuiet(working, groups, at, processes);
     }
     // A run that left what its program started still counts: those processes hold the
     // memory and use the graphics chip, and its cancel stops them.

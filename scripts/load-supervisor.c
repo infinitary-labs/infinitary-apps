@@ -1,10 +1,14 @@
 /* The native half of the approved INF-2228 launch receipt. No argv or environment
- * leaves this process tree. A shell asynchronous payload would inherit ignored
- * SIGINT; fork/exec preserves the caller's dispositions instead. No new group. */
+ * leaves this process tree. In payload mode it forks without creating a new group
+ * so the payload inherits the caller's SIGINT disposition rather than bash's
+ * ignored disposition for asynchronous jobs; in _session mode it calls setsid()
+ * so the waiting wrapper leads a new session with no controlling terminal. */
 #include <errno.h>
+#include <fcntl.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -20,6 +24,42 @@ static void forward(int sig) {
 }
 
 int main(int argc, char **argv) {
+  /* Start a heavy run's waiting group in a new session of its own (PGID == SID
+   * == PID, no controlling terminal, parent unchanged) so a program in the group
+   * is never suspended by SIGTTIN or SIGTTOU when touching a terminal (#2887).
+   * supervisor _session PROGRAM [ARG...] */
+  if (argc >= 3 && strcmp(argv[1], "_session") == 0) {
+    /* Bash without job control ignores SIGINT and SIGQUIT in asynchronous
+     * children; restore default handling before setsid() creates the new
+     * process group so an interrupt sent to -child right after setsid() is
+     * never ignored. */
+    signal(SIGINT, SIG_DFL);
+    signal(SIGQUIT, SIG_DFL);
+    if (setsid() < 0) {
+      perror("setsid");
+      return 1;
+    }
+    if (isatty(STDIN_FILENO)) {
+      int null_fd = open("/dev/null", O_RDONLY);
+      if (null_fd < 0) {
+        perror("/dev/null");
+        return 1;
+      }
+      if (null_fd != STDIN_FILENO) {
+        if (dup2(null_fd, STDIN_FILENO) < 0) {
+          perror("dup2");
+          close(null_fd);
+          return 1;
+        }
+        close(null_fd);
+      }
+    }
+    execvp(argv[2], argv + 2);
+    int failed = errno;
+    perror(argv[2]);
+    return failed == ENOENT ? 127 : 126;
+  }
+
   /* supervisor RECEIPT_SCRIPT HOLD PROGRAM [ARG...] */
   if (argc < 4) return 2;
   int signals[] = { SIGINT, SIGTERM, SIGHUP, SIGQUIT };

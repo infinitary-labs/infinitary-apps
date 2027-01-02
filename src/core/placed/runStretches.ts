@@ -36,6 +36,43 @@ export function heldGroups(
 }
 
 /**
+ * Running holds that have a living stopped (`T`) process either in their own
+ * process group or among their descendants in a child process group (such as
+ * `timeout` placing the program in a sub-group while the supervisor sleeps).
+ */
+export function stoppedHeldGroups(
+  running: readonly Held[],
+  processes: readonly ProcessReading[],
+): Set<string> {
+  const byGroup = new Map<number, string>();
+  for (const held of running) byGroup.set(held.pid, held.id);
+  const byPid = new Map<number, ProcessReading>();
+  for (const row of processes) byPid.set(row.pid, row);
+  const stopped = new Set<string>();
+  for (const row of processes) {
+    if (row.exited || row.stopped !== true) continue;
+    const direct = byGroup.get(row.group);
+    if (direct) {
+      stopped.add(direct);
+      continue;
+    }
+    const seen = new Set<number>([row.pid]);
+    let current: ProcessReading | undefined = row;
+    while (current && current.parent > 1 && !seen.has(current.parent)) {
+      seen.add(current.parent);
+      current = byPid.get(current.parent);
+      if (!current) break;
+      const owner = byGroup.get(current.group);
+      if (owner) {
+        stopped.add(owner);
+        break;
+      }
+    }
+  }
+  return stopped;
+}
+
+/**
  * How long each running hold has been quiet, how long over its ask, and how long
  * the graphics chip has been full under it, by hold id. In memory only, so a restart starts each again.
  */
@@ -48,10 +85,21 @@ export class RunStretches {
   private readonly graphics = new Map<string, GraphicsStretch>();
 
   /** Moves the quiet stretch of each of `running` on by one process table (`nextQuietStretch`). */
-  readQuiet(running: readonly Held[], groups: Groups, at: number): void {
+  readQuiet(
+    running: readonly Held[],
+    groups: Groups,
+    at: number,
+    processes?: readonly ProcessReading[],
+  ): void {
+    const stopped = processes ? stoppedHeldGroups(running, processes) : undefined;
     const live = new Set<string>();
     for (const { id } of running) {
-      const next = nextQuietStretch(this.quiet.get(id), groups.get(id) ?? [], at);
+      const next = nextQuietStretch(
+        this.quiet.get(id),
+        groups.get(id) ?? [],
+        at,
+        stopped?.has(id) ?? false,
+      );
       if (!next) continue;
       live.add(id);
       this.quiet.set(id, next);
@@ -109,7 +157,9 @@ export class RunStretches {
     const over = overAsk(demand, measured?.memory, measured?.processors);
     const fills = fillsGraphics(this.graphics.get(id));
     return {
-      ...(quiet?.worked ? { quietMs: Math.floor(quiet.at - quiet.since) } : {}),
+      ...(quiet && (quiet.worked || quiet.stopped)
+        ? { quietMs: Math.floor(quiet.at - quiet.since) }
+        : {}),
       ...(over ? { overAsk: over } : {}),
       ...(fills ? { fillsGraphics: fills } : {}),
     };

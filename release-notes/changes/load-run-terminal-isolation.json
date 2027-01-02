@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "load-run-terminal-isolation",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Heavy runs started by crewmates no longer freeze when touching a terminal",
+      "body": "On Linux and Mac, a build or test a crewmate ran through the heavy-run line from a terminal session (such as on Antigravity) could freeze at startup and keep other runs waiting. Heavy runs now start without a controlling terminal while keeping piped input, and a paused run is counted as quiet so it does not hold its place unnoticed.",
+      "noPicture": "No screen changes: heavy runs now start without a controlling terminal so they do not pause at startup.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

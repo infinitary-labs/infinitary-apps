@@ -992,6 +992,27 @@ describe("approved contribution totals through checks, storage and rendered fact
     expect(w.strip()).toContain(changeLinesShortWords(1197, 750));
   });
 
+  // A press opens the local comparison (docs/card-authoring.md, "Reading a change's lines").
+  it("opens the change from GitHub's count only where the local reading adds up to it", async () => {
+    const w = await world();
+    expect(w.strip()).not.toContain("data-inf-change");
+    await w.service.checks.run("ab12cd34");
+    expect(w.strip()).toContain('data-fact="lines"');
+    expect(w.strip()).not.toContain("data-inf-change");
+    const local = {
+      head: HEAD,
+      base: CONTRIBUTION_DIFF.target,
+      added: CONTRIBUTION_DIFF.added - 2,
+      deleted: CONTRIBUTION_DIFF.deleted - 1,
+      generated: { added: 2, deleted: 1 },
+      at: 900,
+    };
+    seedDelivery(w.tasks, "ab12cd34", { changeLines: local });
+    expect(w.strip()).toMatch(/data-fact="lines"[^>]* data-inf-change=""/);
+    seedDelivery(w.tasks, "ab12cd34", { changeLines: { ...local, head: "b".repeat(40) } });
+    expect(w.strip()).not.toContain("data-inf-change");
+  });
+
   it("keeps local figures for non-contributions", async () => {
     const w = await world();
     seedDelivery(w.tasks, "ab12cd34", { contribution: undefined });

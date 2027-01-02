@@ -408,7 +408,7 @@ The strip is at most two parts: the status line, and under it what needs the cap
   and measures it again when the home names approved versions for it to leave out, each with the commit its merge made.
   The home names versions a rebase may have replayed only to a computer whose build can look for them (`replayed-line-count`);
   an older build still counts that work.
-  The lines show only while that reading is of the version on offer and are read again when that version or its base moves; an unread change shows nothing, never a zero.
+  The lines show only while that reading is of the version on offer and are read again when that version or its base moves; a change with no such reading shows Changed files instead, never a zero.
   A reading that finishes after the offered version or placement changes is discarded.
   An Override state names the holds the captain's recorded words pass, and says the merge goes without live proof when they pass it (`docs/delivery-rigor.md`, "The holds").
 - What needs the captain stands under the status line, in the open (`inf-foot-needs`), and only under a state that is not passing.
@@ -643,6 +643,63 @@ a name of any other shape is refused.
 A transcript kept as UTF-16 or with a byte order mark is decoded for that answer, so every reader shows it, and the kept file and its digest stay as they were.
 A paired view's reader asks the home the same read (`docs/view.md`), and the phone asks it too and shows the text in a sheet of its own (`CardLogView`, `ios/Infinitary/InfinitaryApp/CardLogView.swift`).
 Pictures and recordings in the table keep their disclosure and open in the picture viewer, as before.
+
+## Reading a change's lines
+
+The line count in a merge card's facts opens the change:
+its files first,
+then one file's added and deleted lines,
+over the whole window and for reading only (`ChangeReader`,
+`src/renderer/src/cards/ChangeReader.tsx`;
+the design skill's `components/cards/PictureViewer.prompt.md`,
+"A change's lines").
+The strip marks its Lines reference with `data-inf-change` (`OPENS_CHANGE`,
+`src/core/orchestrator/settleCardFacts.ts`),
+and the card's own page makes it a button only where the window says it has the reader,
+so a view without one shows the plain count.
+A strip with no count says **Changed files** in its place and opens the same view.
+A GitHub contribution's count is GitHub's own, so it opens only where the local reading adds up to it, and a contribution with no count opens nothing.
+The phone apps have no reader, and show the plain count.
+
+**Two reads serve every view** (`src/shared/changeLines.ts`; `ChangeReads`, `src/core/orchestrator/changeReads.ts`):
+
+- `inf:cards:change-files` names the card, and a version where the view already holds one, and answers the version, its files and a newer version when the card offers one.
+- `inf:cards:change-lines` names the card, the version, a file by its place in that list and the line to go on from.
+  It answers at most 2,000 lines, fewer once they pass 200,000 characters, and where the next answer starts.
+
+Both start from the home's record of the card: its task, the versions that task offered and the commit each was counted from.
+Neither reads the card's body, and a request carries no path, so no card and no view reaches another task's change or another file.
+A version the task never offered, or a place outside the list, is refused.
+
+**The files add up to the count.**
+They are read from the commit the count was taken from,
+with the count's own git options (`changedFiles`,
+`src/core/workspace/changedFiles.ts`),
+so on a change built on a batch or on another change they are that change's own.
+When that commit is not here the count is taken again, and a total that differs from the card's is not shown.
+Files a person wrote come first in path order, then the ones the project marks generated.
+
+**A change another computer made** is brought home once for each new version, in the turn that counts it, so it opens with that computer out of reach.
+A version still missing is fetched from that computer, then from where the project lives.
+When neither has it, the view names the computer and offers **Try again**.
+A project with no remote opens with nothing sent anywhere.
+
+**What a file's text becomes.**
+A line longer than 2,000 characters is cut, and a note under it says how many are left.
+A character that hides or reorders text,
+such as a right-to-left override or a zero-width space,
+is replaced by its visible mark (`markHidden`,
+`src/shared/hiddenCharacters.ts`) before any view has it.
+A picture, a link, a linked project or a file with no text says its kind and its sizes, and has no lines.
+
+**Drawing.**
+The lines are drawn by [Diffs](https://diffs.com) (`@pierre/diffs`), one exact version, as text only and with nothing loaded from a network.
+Its look is Infinitary's:
+`src/renderer/src/design/cards/diffLook.ts` hands it the tokens through its own CSS variables and one theme made of them,
+so each color theme reaches the lines by itself ("Working out the tokens" in `docs/themes.md`),
+and never its free-form CSS.
+`src/renderer/src/design/cards/codeLanguages.ts` lists the languages drawn in colors; any other file is plain text.
+`scripts/diff-reader-parts.ts` leaves Diffs' own themes, its other languages and its WebAssembly highlighter out of the build, and refuses a build where what is left passes its size limit.
 
 ## The size check
 

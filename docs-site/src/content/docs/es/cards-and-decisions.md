@@ -335,6 +335,15 @@ Deja el puntero sobre un punto para leer el motivo del tripulante.
 No hay una puntuación global.
 Tus directrices permanentes pueden nombrar estas calificaciones para fijar el [Cuidado](/es/tasks-and-crewmates/#rigor) de una tarea o [quién fusiona](/es/projects/).
 
+**Los archivos modificados.**
+Presiona el número de líneas al pie de la tarjeta para leer el cambio mismo, sobre toda la ventana.
+Se abre con una lista de todos los archivos y las líneas que cada uno agrega y quita; los archivos que escribió un programa esperan al final, en un grupo cerrado.
+Presiona un archivo para leer sus líneas y usa las flechas izquierda y derecha para pasar de un archivo a otro.
+**Todos los archivos** vuelve a la lista, y Esc vuelve a la tarjeta.
+Una tarjeta sin ese número muestra ahí **Archivos modificados**.
+La vista es solo para leer y se queda en la versión con la que se abrió: cuando la tarjeta tiene una más nueva, **Leer la versión más nueva** la abre.
+Se abre en la ventana de la app y en un navegador; las apps del teléfono muestran solo el número.
+
 **Archivos para guardar.**
 Un cambio puede traerte archivos para conservar, como un documento que edita o una imagen hecha a partir de él.
 Cada uno tiene una fila con **Guardar**, y nada llega a tu computadora hasta que lo pulsas.

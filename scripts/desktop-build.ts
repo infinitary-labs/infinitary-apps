@@ -63,6 +63,7 @@ export const DESKTOP_BUILD: readonly string[] = [
   "scripts/github-errors.ts",
   "scripts/web-bridge.ts",
   "scripts/browser-copy.ts",
+  "scripts/diff-reader-parts.ts",
 ];
 
 /**

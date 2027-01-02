@@ -700,7 +700,7 @@ describe("the task graph (task-system P2)", () => {
       const title = saidTitle([changeLinesSaid(128, 42)]);
       expect(title).toContain(` title="${changeLinesWords(128, 42)}" `);
       expect(lines()).toBe(
-        `<span data-fact="lines"${title}><span class="${SETTLE_FACT_VALUE_CLASS}">${changeLinesShortWords(128, 42)}</span></span>`,
+        `<span data-fact="lines"${title} data-inf-change=""><span class="${SETTLE_FACT_VALUE_CLASS}">${changeLinesShortWords(128, 42)}</span></span>`,
       );
       expect(tasks.get(taskId)?.delivery?.changeLines).toMatchObject({
         base,

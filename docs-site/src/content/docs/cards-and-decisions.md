@@ -335,6 +335,15 @@ Rest on a dot to read the crewmate's reason.
 There is no overall score.
 Your standing directions can name these ratings to set a task's [Rigor](/tasks-and-crewmates/#rigor) or [who merges](/projects/).
 
+**The changed files.**
+Press the line count at the foot of the card to read the change itself, over the whole window.
+It opens on a list of every file, with the lines each one adds and removes; files a program wrote wait in a closed group at the end.
+Press a file to read its lines, and use the left and right arrow keys to go from file to file.
+**All files** returns to the list, and Esc returns to the card.
+A card with no count shows **Changed files** there instead.
+The view is for reading only, and it stays on the version it opened: when the card has a newer one, **Read the newer version** opens it.
+It opens in the app's window and in a browser; the phone apps show the count alone.
+
 **Files to save.**
 A change can bring files for you to keep, such as a document it edits or a picture made from it.
 Each has a row with **Save**, and nothing reaches your computer until you press it.

@@ -525,6 +525,10 @@ the digest in its name is of the kept file's bytes,
 and the answered bytes differ from those for a UTF-16 log or one with a byte order mark;
 a log the home cannot answer reads as one that could not be read (`docs/card-authoring.md`,
 "Proof logs").
+A merge card's changed files and their lines are asked of the home the same way (`inf:cards:change-files` and `inf:cards:change-lines`),
+each a `views` read that names the card,
+and the home's own copy of the change answers (`docs/card-authoring.md`,
+"Reading a change's lines").
 A card's file for the captain saves into this Mac's Downloads:
 the window's own process asks the other Mac for it a piece of 1 MB at a time (`inf:cards:file`,
 a `views` read of the card's file answering that piece as base64 with the whole file's size and sha256),

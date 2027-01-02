@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "merge-card-changed-files",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Read a change's lines from its merge card",
+      "body": "Press the line count at the foot of a merge card to open the change over the whole window: a list of its files first, then each file's added and deleted lines, in your color theme. Use the left and right arrow keys to go from file to file. The view is for reading only, and it still opens when the computer that made the change is out of reach.",
+      "picture": {
+        "dark": "merge-card-changed-files-dark.webp",
+        "light": "merge-card-changed-files-light.webp",
+        "alt": "One file of a change: its path and line counts above numbered lines, the deleted ones on a red ground and the added ones on a blue ground, with code colors"
+      },
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

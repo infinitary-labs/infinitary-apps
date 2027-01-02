@@ -78,6 +78,7 @@
   "settleChangeDraft": "borrador, tu clic lo marca como listo",
   "settleChangeDraftAgain": "su solicitud de incorporación de cambios vuelve a ser un borrador",
   "settleChangeDraftUnanswered": "la solicitud para marcarlo como listo no recibió respuesta y sigue siendo un borrador",
+  "settleChangedFiles": "Archivos modificados",
   "settleChecksLabel": "Comprobaciones",
   "settleChecksNotRead": "aún sin leer",
   "settleChecksQueuedFor": "esperando en la cola de su CI desde hace {duration}",

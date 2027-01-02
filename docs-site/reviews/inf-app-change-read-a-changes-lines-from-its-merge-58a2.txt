@@ -1,0 +1,11 @@
+reviewed ar/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2
+reviewed de/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2
+reviewed es/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2
+reviewed fr/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2
+reviewed ja/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2
+reviewed ko/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2
+reviewed pt-br/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2
+reviewed ru/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2
+reviewed vi/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2
+reviewed zh-hans/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2
+reviewed zh-hant/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2

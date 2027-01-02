@@ -63,6 +63,7 @@ import {
 } from "./annotationBridge";
 import { CARD_BODY_WORDS } from "./cardBodyWords";
 import { closeCardFindFrom, wakePage } from "./cardFind";
+import { READ_CHANGE, withChangeOpener } from "./changeOpener";
 import { useDraftFill } from "./draftFill";
 import { DrawnAtWidth } from "./drawnAtWidth";
 import { ExpandPartContext } from "./expandPart";
@@ -203,6 +204,8 @@ type BodyProps = {
       pictures: FramePicture[];
       demo?: ViewerDemo;
       log?: ViewerLog;
+      /** The card whose change opens in the change reader; the set has no pictures. */
+      change?: { cardId: string };
       /** The card whose body the pictures are in: a place marked in one joins its notes. */
       cardId?: string | undefined;
       /** The note whose mark the viewer opens at. */
@@ -211,6 +214,8 @@ type BodyProps = {
     opener: HTMLElement | null,
     title?: string,
   ) => void;
+  /** The fact strip's lines were pressed: the card's change opens. Absent, they are plain words. */
+  onReadChange?: ((opener: HTMLIFrameElement | null) => void) | undefined;
   /**
    * A sound clip's Listen button was pressed (docs/card-authoring.md "Sound
    * clips"): one of this body's own verified clips, on the captain's own
@@ -465,7 +470,13 @@ export function HtmlCardBody({ inset: chrome, lead, trail, ...saved }: BodyProps
   const navigation = useRevisionNavigation();
   // A shown card's part opens full screen where the stage offers it.
   const offered = useContext(ExpandPartContext);
-  const worded = useWordedBody(saved);
+  const words = useWordedBody(saved);
+  const opens = saved.onReadChange !== undefined;
+  const wordedBody = useMemo(
+    () => (opens ? withChangeOpener(words.body) : words.body),
+    [opens, words.body],
+  );
+  const worded = { ...words, body: wordedBody };
   const trailed = trail ? trailBody(worded, trail) : worded;
   const led = lead ? leadBody(trailed, lead) : trailed;
   const input: BodyProps = led.expanded
@@ -681,7 +692,9 @@ function cardFrameSpec(
     pluginId: "host",
     // The same catalog, executor and grant a panel's frame reads through.
     ...frameReads(props.reads ?? [], props.sql ?? []),
-    actions: props.declaredActionIds,
+    actions: props.onReadChange
+      ? [...props.declaredActionIds, READ_CHANGE]
+      : props.declaredActionIds,
     holdSends: holdCardSends(
       props.capture,
       props.body,
@@ -699,10 +712,12 @@ function cardFrameSpec(
     ...(props.factsCut ? { factsCut: true } : {}),
     // The action's own outcome goes back to the frame; a body the captain
     // cannot act on is refused, never silently taken.
-    onAction: (actionId, value) =>
-      admitted()
-        ? props.onAction(actionId, value)
-        : Promise.reject(new Error("This card is not the one on screen.")),
+    onAction: (actionId, value) => {
+      if (!admitted()) return Promise.reject(new Error("This card is not the one on screen."));
+      if (!props.onReadChange || actionId !== READ_CHANGE) return props.onAction(actionId, value);
+      fromCaptain(() => props.onReadChange?.(frameRef.current));
+      return Promise.resolve();
+    },
     onInteraction: interaction,
     onLiveChange: interaction,
     addresses: true,
@@ -1039,7 +1054,8 @@ function useBodyReveal(
  * A settle card's fact strip, with its buttons in the card's foot
  * (`splitSettleFacts`): the vehicle a body without a script
  * rides, without the body's inset or floor, so it is exactly as tall as the
- * strip. It declares no actions; its pull request link opens like a body's.
+ * strip. Its one action is the window's own, the line count that opens the
+ * change; its pull request link opens like a body's.
  *
  * The host rewrites its facts while the card is up - the checks reading and
  * its age - and the strip takes them in place, in the one document it was
@@ -1056,9 +1072,14 @@ export function CardFactsFrame(props: {
   cut?: boolean;
   onRefusedLink?: (href: string) => void;
   onOpenedLink?: () => void;
+  onReadChange?: BodyProps["onReadChange"];
 }) {
   // The strip's own words are saved in English, like a body's (docs/i18n.md, "Saved facts").
-  const facts = useMemo(() => wordSaidBody(props.facts).body, [props.facts]);
+  const opens = props.onReadChange !== undefined;
+  const facts = useMemo(() => {
+    const { body } = wordSaidBody(props.facts);
+    return opens ? withChangeOpener(body) : body;
+  }, [props.facts, opens]);
   return (
     <SrcdocCardBody
       body={facts}
@@ -1071,6 +1092,7 @@ export function CardFactsFrame(props: {
       onRefusedLink={props.onRefusedLink}
       onOpenedLink={props.onOpenedLink}
       onFactsLine={props.onLine}
+      onReadChange={props.onReadChange}
       factsCut={props.cut ?? false}
       inPlace
       {...(props.width ? { width: props.width } : {})}

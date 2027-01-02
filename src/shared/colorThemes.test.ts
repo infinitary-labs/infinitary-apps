@@ -243,6 +243,7 @@ describe("the built-in themes", () => {
       state: 3,
       onAccent: 4.5,
       outline: 3,
+      code: 4.5,
     });
     expect(APART).toEqual({ accentHot: 0.12, accentDanger: 0.12, hotDanger: 0.06 });
   });

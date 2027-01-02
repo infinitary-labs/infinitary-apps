@@ -14,6 +14,7 @@ import {
 } from "./scripts/build-load-supervisor";
 import { bundleCatalogFencePlugin } from "./scripts/bundle-catalog-fence";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
+import { diffReaderPartsPlugin } from "./scripts/diff-reader-parts";
 import { frameLibPlugin } from "./scripts/frame-lib";
 import { writeCompiledMessages } from "./scripts/generate-messages";
 import { completeMigrationOrder } from "./scripts/migration-list";
@@ -226,6 +227,7 @@ export default defineConfig({
     },
     plugins: [
       react(),
+      diffReaderPartsPlugin(),
       cspMetaPlugin(),
       asciiSourcePlugin(),
       pageBundleFencePlugin(__dirname, [

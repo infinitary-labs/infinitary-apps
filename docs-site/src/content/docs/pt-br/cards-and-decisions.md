@@ -335,6 +335,15 @@ Pare o ponteiro sobre um ponto para ler o motivo do tripulante.
 Não há uma nota geral.
 Suas diretrizes permanentes podem citar essas avaliações para definir o [Cuidado](/pt-br/tasks-and-crewmates/#rigor) de uma tarefa ou [quem mescla](/pt-br/projects/).
 
+**Os arquivos alterados.**
+Aperte o número de linhas no pé do cartão para ler a própria mudança, sobre a janela inteira.
+Ela abre com uma lista de todos os arquivos e as linhas que cada um adiciona e remove; os arquivos escritos por um programa esperam no fim, em um grupo fechado.
+Aperte um arquivo para ler suas linhas e use as setas para a esquerda e para a direita para ir de arquivo em arquivo.
+**Todos os arquivos** volta para a lista, e Esc volta para o cartão.
+Um cartão sem esse número mostra **Arquivos alterados** ali.
+A tela é só para leitura e fica na versão que abriu: quando o cartão tem uma mais nova, **Ler a versão mais nova** a abre.
+Ela abre na janela do app e em um navegador; os apps do celular mostram só o número.
+
 **Arquivos para salvar.**
 Uma mudança pode trazer arquivos para você guardar, como um documento que ela edita ou uma imagem feita a partir dela.
 Cada um tem uma linha com **Salvar**, e nada chega ao seu computador até você apertar.

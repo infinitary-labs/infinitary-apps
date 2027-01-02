@@ -59,6 +59,8 @@
   "inf:browsers:tailscale-certificate": "task: INF-24990 — Plans Settings coverage for pairing and managing web browsers.",
   "inf:browsers:tailscale-permission": "task: INF-24990 — Plans Settings coverage for pairing and managing web browsers.",
   "inf:cards:build-waits": "task: INF-25235 — Brings each computer’s wait to the phones’ Build menu.",
+  "inf:cards:change-files": "task: INF-25961 — Brings reading a change's files and lines to both phone apps.",
+  "inf:cards:change-lines": "task: INF-25961 — Brings reading a change's files and lines to both phone apps.",
   "inf:cards:open-page": "not-needed: The phones open their card views and past cards directly; they do not open a desktop card page or report its window placement.",
   "inf:cards:places": "not-needed: The phones open their card views and past cards directly; they do not open a desktop card page or report its window placement.",
   "inf:cards:show-past": "not-needed: The phones open their card views and past cards directly; they do not open a desktop card page or report its window placement.",

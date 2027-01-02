@@ -32,6 +32,7 @@ import {
 import { useCardPresentation } from "../../cards/cardPresentation";
 import { useCardVisualStage } from "../../cards/cardVisual";
 import { ExpandedPart } from "../../cards/ExpandedPart";
+import { OpenChange } from "../../cards/OpenChange";
 import { usePastCard } from "../../cards/PastCard";
 import type { ExpandRequest } from "../../cards/PrototypeBody";
 import { setDemoSounding, stopAnyCardSound } from "../../cards/playingSound";
@@ -1209,6 +1210,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       pictures: FramePicture[];
       demo?: ViewerDemo;
       log?: ViewerLog;
+      change?: { cardId: string };
       cardId?: string | undefined;
       mark?: PictureMark | undefined;
     },
@@ -1706,6 +1708,18 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           }}
         />
       )}
+      {viewing?.change && (
+        <OpenChange
+          title={viewing.title}
+          cardId={viewing.change.cardId}
+          // A card that moves on may offer a newer version than the one being read.
+          moved={card?.body}
+          onClose={() => {
+            setViewer(null);
+            giveFocusBack(viewing.opener);
+          }}
+        />
+      )}
       {expanding && (
         <ExpandedPart
           title={expanding.title}
@@ -1722,7 +1736,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           }}
         />
       )}
-      {viewing && !viewing.log && (
+      {viewing && !viewing.log && !viewing.change && (
         <CardPictureViewer
           // A note's mark opens the viewer again at its own picture.
           key={viewing.mark ? `${viewing.index}-${placeKey(viewing.mark.note.place)}` : "pictures"}
@@ -1757,6 +1771,8 @@ type OpenPictures = {
   demo?: ViewerDemo;
   /** A proof log, read in the log reader instead of the viewer; the set has no pictures. */
   log?: ViewerLog;
+  /** The card whose change is read in the change reader instead; the set has no pictures. */
+  change?: { cardId: string };
   /** The card whose body the pictures are in, where a place marked in one joins its notes. */
   noteCardId?: string | undefined;
   /** The note whose mark the viewer opened at. */

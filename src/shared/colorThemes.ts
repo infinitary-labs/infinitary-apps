@@ -227,7 +227,19 @@ export const FLOORS = {
   onAccent: 4.5,
   /** What a look may not hide: field outlines, the focus ring and the scroll bar, on every surface. */
   outline: 3,
+  /** Code colors, wherever a changed file's lines draw them. */
+  code: 4.5,
 } as const;
+
+/** What a code color is lifted past its floor, since a screen rounds the tinted grounds it is drawn on. */
+const CODE_ROUNDING_ROOM = 0.05;
+
+/**
+ * How much of `--ok` or `--danger` lies over `--bg-1` on an added or a removed line, mixed in Lab,
+ * and over that line again on the words that changed in it (`design/cards/diffLook.ts`). Both stay
+ * faint, so the code colors that must read on them keep their own hues apart.
+ */
+export const CHANGED_TINT = { line: 0.12, words: 0.1 } as const;
 
 /** The least OKLab distance between state colors a person must tell apart. */
 export const APART = { accentHot: 0.12, accentDanger: 0.12, hotDanger: 0.06 } as const;
@@ -345,6 +357,39 @@ function over(color: string, alpha: number, ground: string): string {
   );
 }
 
+// --- CIE Lab at D50, the space Diffs mixes a changed line's ground in ---
+
+const LAB_FROM_LINEAR = [
+  [0.4360747, 0.3850649, 0.1430804],
+  [0.2225045, 0.7168786, 0.0606169],
+  [0.0139322, 0.0971045, 0.7141733],
+] as const;
+const LINEAR_FROM_LAB = [
+  [3.1338561, -1.6168667, -0.4906146],
+  [-0.9787684, 1.9161415, 0.033454],
+  [0.0719453, -0.2289914, 1.4052427],
+] as const;
+const WHITE = [0.9642956, 1, 0.8251046] as const;
+const times = (rows: readonly (readonly [number, number, number])[], v: Rgb): Rgb =>
+  rows.map((row) => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]) as Rgb;
+
+/** A color as Lab's own axes before they are scaled, which a mix in Lab is a straight line through. */
+const toLabAxes = (hex: string): Rgb =>
+  times(LAB_FROM_LINEAR, hexToRgb(hex).map(linear) as Rgb).map((v, i) => {
+    const t = v / (WHITE[i] as number);
+    return t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116;
+  }) as Rgb;
+
+/** What CSS `color-mix(in lab, ...)` makes of an opaque color at this share and the ground under it. */
+function mixInLab(color: string, share: number, ground: string): string {
+  const under = toLabAxes(ground);
+  const mixed = toLabAxes(color).map((v, i) => {
+    const t = v * share + (under[i] as number) * (1 - share);
+    return (t ** 3 > 216 / 24389 ? t ** 3 : ((116 * t - 16) * 27) / 24389) * (WHITE[i] as number);
+  }) as Rgb;
+  return rgbToHex(times(LINEAR_FROM_LAB, mixed).map((v) => gamma(Math.max(0, v))) as Rgb);
+}
+
 /**
  * Moves a color's lightness away from its grounds until it clears the floor
  * on each, keeping hue and as much chroma as the screen shows; no further
@@ -459,6 +504,16 @@ export function workOutTheme(seed: ThemeSeed, asked?: ThemeLook): WorkedOutTheme
   const hot = hold("hot", seed.hot, FLOORS.state, bg2);
   const danger = hold("danger", seed.danger, FLOORS.state, bg2);
   const captain = hold("captain", seed.captain, FLOORS.state, bg2);
+  // Code is read on --bg-1, on an added or a removed line, and on the words that changed in one.
+  const codeGrounds = [
+    bg1,
+    ...[accent, danger].flatMap((state) => {
+      const line = mixInLab(state, CHANGED_TINT.line, bg1);
+      return [line, over(state, CHANGED_TINT.words, line)];
+    }),
+  ];
+  const code = (color: string) =>
+    lift(color, codeGrounds, FLOORS.code + CODE_ROUNDING_ROOM, dark).color;
   const a = toLch(accent);
   const accentStrong = fromLch({
     L: a.L - (dark ? 0.148 : 0.093),
@@ -547,6 +602,10 @@ export function workOutTheme(seed: ThemeSeed, asked?: ThemeLook): WorkedOutTheme
     "--wire-accent": dark ? accent : accentStrong,
     "--wire-hot": hot,
     "--wire-dim": wireDim,
+    "--code-keyword": code(captain),
+    "--code-name": code(accent),
+    "--code-value": code(hot),
+    "--code-quiet": code(fg3),
     "--on-accent": onAccent,
   };
   const look: Record<string, string> = {};

@@ -79,6 +79,8 @@
     "tests/helpers/cardDraftStandIn.ts",
     "tests/helpers/loadClock.ts",
     "tests/helpers/architectureMap.ts",
+    // What the change reader drew beside the app's own tokens, read by its browser test and its journey.
+    "tests/helpers/changedLineLook.ts",
     // The held promise the window's solid switch test settles step by step.
     "tests/helpers/deferred.ts",
     // A small library and engine a card names, which the frame controller's test asks for.

@@ -66,6 +66,7 @@
   "settleChangeDraft": "nháp, nhấn sẽ đánh dấu sẵn sàng",
   "settleChangeDraftAgain": "pull request lại đang ở trạng thái nháp",
   "settleChangeDraftUnanswered": "yêu cầu đánh dấu sẵn sàng không nhận được phản hồi và pull request vẫn đang ở trạng thái nháp",
+  "settleChangedFiles": "Các tệp đã thay đổi",
   "settleChecksLabel": "Các kiểm tra",
   "settleChecksNotRead": "chưa đọc",
   "settleChecksQueuedFor": "đã chờ trong hàng đợi CI được {duration}",

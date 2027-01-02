@@ -116,6 +116,23 @@ Your computer may no longer keep it."
 `Esc`, Close or a click on the backdrop leaves, focus returning to the line that opened it; the motion and theme are the viewer's.
 On the phone the log opens in a sheet with the line's words as its title, its size, the text selectable, and Done.
 
+**A change's lines.**
+A merge card's line count opens the change on the log reader's surface, named "Changed files from <card title>".
+On the card the count is the only thing that gains anything: a small arrow after it and the words' own hover and focus ring; a card with no count shows "Changed files" there instead.
+
+- **Header**: on the list, the card's title, then `214 files` and the change's own counts in mono; on a file, its path in mono, the folder in `--fg-3` and the name in `--fg-1`, the folder cut first, then that file's counts, "All files" (a ghost `Button`), Previous and Next file, and Close.
+- **The list**: one row a file, its path in mono `--text-xs`, then in `--text-sm` / `--fg-3` what the change did to it beside its lines ("New file", "Renamed from <path>", "Can now run as a program", a picture's sizes), then `+12` in `--ok` and `−3` in `--danger`.
+  Files marked generated wait in one closed row at the end, "3 generated files", with their sum.
+- **The lines**: one column, each line's own number - the old one on a deleted line, else the new one - and a plus or minus sign before it, in mono at the log's size, on `--bg-1`, long lines wrapped and no characters joined into ligatures.
+  An added line lies on `--ok` and a deleted one on `--danger`, 12% of it over `--bg-1`, with 10% more under the words that changed; the numbers' column is a little fainter, and words take the four code colors (the readme's "Code").
+  Lines left out between two places are a 4 px `--line-1` gap; "Show more" under the last line brings the next ones.
+  A note of ours under a line, such as "1,500 more characters in this line", is in `--font-ui` / `--fg-3`, so it never reads as the file's text.
+- **Standing words** in the middle while it reads, when a file is too large, or when the version is on a computer out of reach, which names it and offers "Try again".
+  A newer version is one line above the sheet with "Read the newer version".
+
+**Keys**: the arrows, Home and End move through the list, Enter opens a file; on a file `←` `→` go to the one before and after, and the reading keys scroll it; `Esc` closes, and focus returns to the count.
+In a narrow window a file's counts leave the header, since the list names them.
+
 **Pictures not sent yet.**
 A picture still waiting in a message box opens on the same surface from its chip's thumbnail ([VoiceInput](../voice/VoiceInput.prompt.md), "Waiting pictures"), titled "Pictures not sent yet", paging that box's waiting pictures in their order and opening at the one pressed.
 Its header carries **Remove from message**, a ghost `Button` between the count and Close: it takes the shown picture out of the draft and shows the next one, or the one before at the end, with the count following; on the last picture it closes the viewer and the focus goes to the box's field.
@@ -151,3 +168,4 @@ The viewer shows only what the host accepts (`viewablePictures` in `src/shared/c
 A diagram's typefaces go inside it before it opens (`withDrawingFaces`), since a picture loads nothing.
 It plays only the host's own `app-frame://media/` copy of a recording the card's body names (`isPlayableDemoSource`), opened from the bridge's `demo` message; the copy's kind (`playableDemoKind`) picks the MP4 player or the GIF one.
 It opens the log reader (`src/renderer/src/design/cards/LogReader.tsx`) only for a kept log's `app-frame://logs/` address that the card's body names (`isReadableLogSource`, `logSources`), from the bridge's `log` message.
+A change's lines open in `src/renderer/src/cards/ChangeReader.tsx`, from a press on the fact strip's line count, and are drawn by Diffs in the look `src/renderer/src/design/cards/diffLook.ts` gives it.

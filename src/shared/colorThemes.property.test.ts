@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { seededRandom } from "../../tests/helpers/seededRandom";
 import { randomLook, randomSeed } from "../../tests/helpers/themeLooks";
-import { contrast, shippedTokens, workOutTheme } from "./colorThemes";
+import {
+  BUILT_IN_THEMES,
+  CHANGED_TINT,
+  contrast,
+  shippedTokens,
+  workOutTheme,
+} from "./colorThemes";
 
 // Rule (docs/themes.md, "Words on the accent"): words on an accent-filled
 // control read at least 4.5:1 against its fill, and a primary button under the
@@ -123,6 +129,112 @@ describe("a theme's look, in any theme", () => {
       expect(leastOnSurfaces(drawn["--fg-2"] as string, drawn), base).toBeGreaterThanOrEqual(4.5);
       for (const line of ["--field-line", "--focus-line"])
         expect(leastOnSurfaces(drawn[line] as string, drawn), base).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
+// Rule (docs/themes.md, "Code"): in any theme a person can save, and in Dark and Light, every code
+// color reads at least 4.5:1 on the ground a change's lines are read on, on an added and a deleted
+// line, and on the words that changed in one. A line's ground is mixed in Lab, as the browser's
+// `color-mix(in lab, ...)` mixes it, and the changed words' tint lies see-through over that; both
+// are worked out here on their own, from the spaces' published definitions. The change reader's
+// journey reads the same grounds off the screen.
+const CODE_SEED = 0x25960;
+const CODE_COLORS = ["--code-keyword", "--code-name", "--code-value", "--code-quiet"];
+
+const channels = (hex: string) =>
+  [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255);
+const toHex = (rgb: number[]) =>
+  `#${rgb
+    .map((v) =>
+      Math.round(Math.min(1, Math.max(0, v)) * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+/** sRGB to CIE XYZ under D50 (Bradford) and back, and the white both are measured from. */
+const XYZ = [
+  [0.43606574, 0.38515151, 0.14307841],
+  [0.22249317, 0.71688701, 0.06061981],
+  [0.01392392, 0.09708128, 0.71409936],
+];
+const RGB = [
+  [3.13413585, -1.61738613, -0.49066196],
+  [-0.97879548, 1.91625436, 0.03344287],
+  [0.07195539, -0.22897677, 1.40538604],
+];
+const D50 = [0.96429568, 1, 0.8251046];
+
+function labOf(hex: string): number[] {
+  const rgb = channels(hex).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const [x, y, z] = XYZ.map((row, i) => {
+    const t = row.reduce((sum, part, k) => sum + part * (rgb[k] as number), 0) / (D50[i] as number);
+    return t > (6 / 29) ** 3 ? Math.cbrt(t) : t / (3 * (6 / 29) ** 2) + 4 / 29;
+  }) as [number, number, number];
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+
+/** CIE Lab back to a screen color, each channel cut at the screen's own range as a browser paints it. */
+function screenOf([l, a, b]: [number, number, number]): string {
+  const y = (l + 16) / 116;
+  const xyz = [y + a / 500, y, y - b / 200].map(
+    (t, i) => (t > 6 / 29 ? t ** 3 : 3 * (6 / 29) ** 2 * (t - 4 / 29)) * (D50[i] as number),
+  );
+  return toHex(
+    RGB.map((row) => {
+      const v = row.reduce((sum, part, k) => sum + part * (xyz[k] as number), 0);
+      return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+    }),
+  );
+}
+
+/** The least contrast of a code color on every ground a changed file draws it on. */
+function leastCode(tokens: Record<string, string>) {
+  const ground = tokens["--bg-1"] as string;
+  const grounds = [ground];
+  for (const state of [tokens["--ok"], tokens["--danger"]] as string[]) {
+    const [over, under] = [labOf(state), labOf(ground)];
+    const line = screenOf(
+      over.map(
+        (v, i) => v * CHANGED_TINT.line + (under[i] as number) * (1 - CHANGED_TINT.line),
+      ) as [number, number, number],
+    );
+    const [word, beneath] = [channels(state), channels(line)];
+    grounds.push(
+      line,
+      toHex(
+        word.map(
+          (v, i) => v * CHANGED_TINT.words + (beneath[i] as number) * (1 - CHANGED_TINT.words),
+        ),
+      ),
+    );
+  }
+  return Math.min(
+    ...CODE_COLORS.flatMap((name) =>
+      grounds.map((under) => contrast(tokens[name] as string, under)),
+    ),
+  );
+}
+
+describe("code colors, in any theme", () => {
+  it(`hold 4.5:1 on a change's lines, over ${CASES} seeded themes`, () => {
+    const next = seededRandom(CODE_SEED);
+    const bases = { dark: 0, light: 0 };
+    for (let i = 0; i < CASES; i++) {
+      const seed = randomSeed(next);
+      const worked = workOutTheme(seed);
+      if (worked.faults.length > 0) continue;
+      bases[worked.base] += 1;
+      expect(leastCode(worked.tokens), JSON.stringify(seed)).toBeGreaterThanOrEqual(FLOOR);
+    }
+    for (const count of Object.values(bases)) expect(count).toBeGreaterThan(CASES / 20);
+  });
+
+  it("hold it in every built-in theme, Dark and Light", () => {
+    for (const base of ["dark", "light"] as const)
+      expect(leastCode(shippedTokens(base)), base).toBeGreaterThanOrEqual(FLOOR);
+    for (const [id, { seed }] of Object.entries(BUILT_IN_THEMES)) {
+      expect(leastCode(workOutTheme(seed).tokens), id).toBeGreaterThanOrEqual(FLOOR);
     }
   });
 });

@@ -25,6 +25,7 @@ import {
 import type { CardEnded } from "@shared/endedCard";
 import { type SaidPart, said } from "@shared/i18n/said";
 import { unknownCloseCardRefusal } from "@shared/refusalList";
+import { withChangeMark } from "@shared/settleFacts";
 import { SPENT_START_CARD_PREFIX } from "@shared/spentStartAnswer";
 import { shortTaskTitle } from "@shared/taskTitle";
 import { appTool, inSeatCommands, seatTool } from "../axi/appToolWords";
@@ -1105,7 +1106,8 @@ export class CardService {
 
   /** A closed card as the captain last saw it, read-only (FI3-579); never changes anything. */
   past(cardId: string): PastCard | undefined {
-    return this.closedCard(cardId, (id) => this.host.cardStore.past(id));
+    const past = this.closedCard(cardId, (id) => this.host.cardStore.past(id));
+    return past && { ...past, body: withChangeMark(past.body) };
   }
 
   /** `past` for an agent's read, each choice with the effect it had; never for a window. */

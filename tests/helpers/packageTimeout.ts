@@ -1,14 +1,28 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { hostEnv } from "../../src/core/hostEnv";
 import { writeNodeStandIn } from "./nodeStandIn";
 import { scratchDir } from "./scratchDirs";
 
-/** A watchdog for the Linux package-check command when macOS has no GNU timeout. */
-export function packageTimeoutPath(): string {
-  const path = hostEnv().PATH ?? "";
+/**
+ * The PATH for a run of the Linux package-check command: the Bash stand-ins in
+ * `standIns` first, if any, and a stand-in `timeout` when macOS has no GNU one.
+ *
+ * macOS checks a newly written program when it first runs, which was measured to
+ * take up to 2.4 seconds, so a half-second limit could end a stand-in before its
+ * first line. Each stand-in therefore runs once here, before any limit counts.
+ */
+export function packageTimeoutPath(standIns?: string): string {
+  const path = [standIns, hostEnv().PATH].filter(Boolean).join(delimiter);
   if (process.platform !== "darwin") return path;
+  if (standIns) {
+    // Bash reads BASH_ENV before a script's first line, so none of its lines run.
+    const stop = join(scratchDir("inf-package-stand-in-"), "stop");
+    writeFileSync(stop, "exit 0\n");
+    for (const name of readdirSync(standIns))
+      spawnSync(join(standIns, name), { env: { ...hostEnv(), BASH_ENV: stop } });
+  }
   const installed = spawnSync("timeout", ["--version"], { encoding: "utf8", env: hostEnv() });
   if (installed.status === 0 && installed.stdout.includes("GNU coreutils")) return path;
   const bin = join(scratchDir("inf-package-timeout-"), "bin");
@@ -39,5 +53,7 @@ child.on("close", (code, endedBy) => {
 });
 `,
   );
-  return `${bin}${delimiter}${path}`;
+  // Without a command it only answers 125.
+  spawnSync(join(bin, "timeout"), { env: hostEnv() });
+  return [standIns, bin, hostEnv().PATH].filter(Boolean).join(delimiter);
 }

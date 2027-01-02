@@ -134,7 +134,7 @@ it("retries a failed zypper call from the host that serves openSUSE's files itse
       encoding: "utf8",
       env: {
         ...hostEnv(),
-        PATH: `${bin}:${packageTimeoutPath()}`,
+        PATH: packageTimeoutPath(bin),
         READINGS: readings,
         PACKAGE_CHECK_ROOT: root,
       },
@@ -219,7 +219,7 @@ it("retries a pacman call the limit ended past the database lock it left", () =>
       encoding: "utf8",
       env: {
         ...hostEnv(),
-        PATH: `${bin}:${packageTimeoutPath()}`,
+        PATH: packageTimeoutPath(bin),
         READINGS: readings,
         PACKAGE_CHECK_ROOT: root,
       },
@@ -280,7 +280,7 @@ it("retries a pacman call after syncing the databases a replaced package left st
       encoding: "utf8",
       env: {
         ...hostEnv(),
-        PATH: `${bin}:${packageTimeoutPath()}`,
+        PATH: packageTimeoutPath(bin),
         READINGS: readings,
         PACKAGE_CHECK_ROOT: root,
       },
@@ -372,7 +372,7 @@ it("retries a pacman call the limit ended from the fastest listed mirror", async
       {
         env: {
           ...hostEnv(),
-          PATH: `${bin}:${packageTimeoutPath()}`,
+          PATH: packageTimeoutPath(bin),
           READINGS: readings,
           PACKAGE_CHECK_ROOT: root,
         },
@@ -424,7 +424,7 @@ it("retries a dnf call with a floor that moves a slow download to the next mirro
     ["scripts/package-check-attempts.sh", "0.5s", "dnf", "install", "-y", rpm],
     {
       encoding: "utf8",
-      env: { ...hostEnv(), PATH: `${bin}:${packageTimeoutPath()}`, READINGS: readings },
+      env: { ...hostEnv(), PATH: packageTimeoutPath(bin), READINGS: readings },
       timeout: 4000,
     },
   );

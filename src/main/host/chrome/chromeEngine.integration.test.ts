@@ -164,6 +164,8 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     const last = frames.at(-1);
     stop();
     expect(last).toEqual({ label: "1866x681", drawn: "1866x681" });
+    // Chrome sends the old page under the new size in about one resize of four.
+    expect(frames.filter((frame) => frame.label !== frame.drawn)).toEqual([]);
     page.close();
   });
 

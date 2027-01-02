@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -30,6 +31,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.ApprovalKey
 import com.getinfinitary.kit.ApprovalKeys
 import com.getinfinitary.kit.JoinedMac
@@ -138,6 +140,9 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         until { computer.answer(); compose.onAllNodesWithTag("google-account").fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(hasText("ada@example.com", substring = true) and hasTestTag("google-account")).assertIsDisplayed()
         compose.onNodeWithTag("google-client-state").assertTextEquals("Drive, Docs and Sheets not added")
+        // The page's list arrives after Google's row, so the sheet already stands at its full height with that row alone.
+        val top = compose.onNodeWithTag("settings-back").getUnclippedBoundsInRoot().top
+        assertTrue("The Integrations page starts $top down the screen", top < 100.dp)
         picture("settings-google")
     }
 

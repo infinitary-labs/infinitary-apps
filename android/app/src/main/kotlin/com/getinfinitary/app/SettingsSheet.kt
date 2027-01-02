@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -326,7 +327,9 @@ fun SettingsSheet(
             // A scroll by TalkBack or another accessibility service moves only the page: through the sheet's nested
             // scrolling, what a scroll up past the top could not use would drag the sheet down and leave it there, even
             // off the screen.
-            Modifier.fillMaxWidth()
+            // The sheet stands at the bottom and is as tall as what it holds, so Integrations takes the whole height:
+            // its list arrives after Google's row and would push that row up from under a finger.
+            Modifier.fillMaxWidth().then(if (page == SettingsPage.Integrations) Modifier.fillMaxHeight() else Modifier)
                 .semantics { scrollBy { _, y -> scope.launch { scroll.scrollBy(y) }; true } }
                 .verticalScroll(scroll)
                 .padding(horizontal = PhoneTheme.space4)

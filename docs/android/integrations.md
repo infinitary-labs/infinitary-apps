@@ -10,6 +10,7 @@ as Google's does;
 where it cannot listen,
 the step asks for the address the browser ended on.
 Whether the computer can keep a sign-in is read as Settings opens and again on each change to its Secrets, so a keyring set up in Secrets approvals readies the rows with Settings left open.
+The Settings sheet stands at its full height on this page, since the list arrives after Google's row and would otherwise move it.
 The connection is kept while a sign-in waits, since the browser sends the app away (`holdWhileAway`), and Google's sign-in and another's each hold it for themselves.
 A typed secret is never saved with the screen's state, so a rotation keeps the step and drops it.
 `PhoneConnectionsTest` holds what the app adds to the script,

@@ -837,6 +837,7 @@
   "cardNewVersionSharing": "{name}: публикуется новая версия. Прежде чем что-либо станет публичным, вас спросит карточка.",
   "cardNoteAnnotate": "Пометить",
   "cardNoteCancel": "Отменить",
+  "cardNoteCloseDrops": "Эту пометку нельзя отправить. «Закрыть» её отбросит.",
   "cardNoteCommentLabel": "Комментарий к этой части",
   "cardNoteCopied": "Скопировано",
   "cardNoteCopy": "Скопировать",

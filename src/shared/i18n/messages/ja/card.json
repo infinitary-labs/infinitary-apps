@@ -726,6 +726,7 @@
   "cardNewVersionSharing": "{name} の新しいバージョンを共有する準備中です。公開する前にカードで確認します。",
   "cardNoteAnnotate": "注釈を付ける",
   "cardNoteCancel": "キャンセル",
+  "cardNoteCloseDrops": "このメモは送信できません。閉じると破棄されます。",
   "cardNoteCommentLabel": "この部分へのコメント",
   "cardNoteCopied": "コピーしました",
   "cardNoteCopy": "コピー",

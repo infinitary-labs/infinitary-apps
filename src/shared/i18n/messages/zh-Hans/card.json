@@ -726,6 +726,7 @@
   "cardNewVersionSharing": "正在分享 {name} 的新版本。公开任何内容之前，会有卡片先问你。",
   "cardNoteAnnotate": "批注",
   "cardNoteCancel": "取消",
+  "cardNoteCloseDrops": "这条批注无法发送。关闭会丢弃它。",
   "cardNoteCommentLabel": "对这个部分的评论",
   "cardNoteCopied": "已复制",
   "cardNoteCopy": "拷贝",

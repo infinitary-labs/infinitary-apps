@@ -800,6 +800,7 @@
   "cardNewVersionSharing": "Se está compartiendo una versión nueva de {name}. Una tarjeta te pregunta antes de que algo sea público.",
   "cardNoteAnnotate": "Anotar",
   "cardNoteCancel": "Cancelar",
+  "cardNoteCloseDrops": "Esta nota no se puede enviar. Cerrar la descarta.",
   "cardNoteCommentLabel": "Comentar esta parte",
   "cardNoteCopied": "Copiado",
   "cardNoteCopy": "Copiar",

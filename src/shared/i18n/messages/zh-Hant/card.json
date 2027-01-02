@@ -726,6 +726,7 @@
   "cardNewVersionSharing": "正在分享 {name} 的新版本。公開任何內容之前，會有卡片先問你。",
   "cardNoteAnnotate": "加註",
   "cardNoteCancel": "取消",
+  "cardNoteCloseDrops": "這則筆記無法送出。關閉會捨棄它。",
   "cardNoteCommentLabel": "對這個部分留言",
   "cardNoteCopied": "已複製",
   "cardNoteCopy": "拷貝",

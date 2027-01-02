@@ -837,6 +837,7 @@
   "cardNewVersionSharing": "{name}: trwa udostępnianie nowej wersji. Zanim cokolwiek będzie publiczne, zapyta cię karta.",
   "cardNoteAnnotate": "Dodaj uwagi",
   "cardNoteCancel": "Anuluj",
+  "cardNoteCloseDrops": "Tej uwagi nie można wysłać. „Zamknij” ją odrzuci.",
   "cardNoteCommentLabel": "Skomentuj tę część",
   "cardNoteCopied": "Skopiowano",
   "cardNoteCopy": "Kopiuj",

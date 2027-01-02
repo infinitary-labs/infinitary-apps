@@ -1691,6 +1691,12 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
   where the first mate's computer keeps no draft of an ended card,
   it goes through that press while the field holds words,
   on the Mac and the phone.
+  In a desktop window,
+  a queued note the home cannot read (`noteSends`,
+  `src/shared/cardNotes.ts`) never holds that Close back:
+  the note's row says so first (`cardNoteCloseDrops`),
+  and the press leaves it out;
+  the phones send every queued note.
   A press whose card is gone, or no longer a note, is refused when it carries words, and one made on another opening of its card is refused with or without them ("A press on a question that is gone").
   A read that carries words reaches a crewmate that already reported finished in the same turn as the words, and the first mate is asked to close once that turn ends.
   A view refuses such a press itself, in plain words, while its home lacks the `note-done-words` change.

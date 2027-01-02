@@ -763,6 +763,7 @@
   "cardNewVersionSharing": "Eine neue Version von {name} wird geteilt. Eine Karte fragt dich, bevor etwas öffentlich wird.",
   "cardNoteAnnotate": "Anmerken",
   "cardNoteCancel": "Abbrechen",
+  "cardNoteCloseDrops": "Diese Notiz kann nicht gesendet werden. Schließen verwirft sie.",
   "cardNoteCommentLabel": "Diesen Teil kommentieren",
   "cardNoteCopied": "Kopiert",
   "cardNoteCopy": "Kopieren",

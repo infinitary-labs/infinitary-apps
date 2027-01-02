@@ -726,6 +726,7 @@
   "cardNewVersionSharing": "{name} 새 버전을 공유하는 중이에요. 공개하기 전에 카드로 먼저 물어봐요.",
   "cardNoteAnnotate": "주석 달기",
   "cardNoteCancel": "취소",
+  "cardNoteCloseDrops": "이 메모는 보낼 수 없어요. 닫기를 누르면 버려져요.",
   "cardNoteCommentLabel": "이 부분에 댓글 달기",
   "cardNoteCopied": "복사됨",
   "cardNoteCopy": "복사",

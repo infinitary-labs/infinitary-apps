@@ -50,6 +50,7 @@
     // The browser door's page entry (docs/browser-door.md).
     "src/web/**/*.ts",
     "tests/fixtures/cardAnnotations.ts",
+    "tests/fixtures/cardLargePart.ts",
     "tests/fixtures/crewmateTabFiles.ts",
     "tests/fixtures/previewCard.ts",
     "tests/fixtures/waitingPictures.ts",

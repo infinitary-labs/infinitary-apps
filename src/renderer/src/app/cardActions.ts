@@ -5,7 +5,7 @@ import { hasBuildMenu } from "@shared/buildMenu";
 import type { StoredBuildSettings } from "@shared/buildSettings";
 import { broughtOverCleared } from "@shared/cardDrafts";
 import { NOTE_DONE_ACTION_ID, wordedNoteDone } from "@shared/cardLeave";
-import type { CardNote } from "@shared/cardNotes";
+import { type CardNote, noteSends } from "@shared/cardNotes";
 import type {
   Card,
   CardActionSource,
@@ -1005,14 +1005,20 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       const card = get().cards.find((entry) => entry.id === cardId);
       // What else waits in the field goes too, as the reply under the note, to a home that takes it.
       let held = heldIn(cardId);
-      if (held && !heldCanGo(cardId, held)) return;
-      if (held && !homeCarries()) held = undefined;
+      // An ended card's Close leaves out a note the home cannot read, as that note's row says
+      // (`cardNoteCloseDrops`), so such a note never holds Close back; a refused press restores it.
+      let going =
+        held && get().cards.find((entry) => entry.id === cardId)?.ended
+          ? { ...held, notes: held.notes.filter(noteSends) }
+          : held;
+      if (going && !heldCanGo(cardId, going)) return;
+      if (held && !homeCarries()) held = going = undefined;
       const request = { actionId: NOTE_DONE_ACTION_ID };
       set((s) => ({
         pendingCardActions: { ...s.pendingCardActions, [cardId]: request },
         cardActionErrors: withoutKey(s.cardActionErrors, cardId),
       }));
-      const marked = held ? markedPictures(cardId, held.notes) : undefined;
+      const marked = going ? markedPictures(cardId, going.notes) : undefined;
       const opening = (mounted ?? card)?.lifecycleId;
       const typed = get().replyDrafts[cardId] ?? "";
       const answered = awaitPress(held !== undefined || typed.trim() !== "");
@@ -1024,7 +1030,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         if (cardAnswersBytes(answers) > CARD_ANSWERS_MAX_BYTES) {
           throw new Error(CARD_ANSWERS_TOO_LONG);
         }
-        const carried = held && marked ? await carriedOf(marked, held) : undefined;
+        const carried = going && marked ? await carriedOf(marked, going) : undefined;
         const words = answers.length > 0 || carried ? { answers, ...carried } : undefined;
         const submission = submissionFor(mounted, input);
         const outcome = await onceSent(

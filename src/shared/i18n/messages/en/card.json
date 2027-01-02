@@ -763,6 +763,7 @@
   "cardNewVersionSharing": "A new version of {name} is being shared. A card asks you before anything is public.",
   "cardNoteAnnotate": "Annotate",
   "cardNoteCancel": "Cancel",
+  "cardNoteCloseDrops": "This note cannot be sent. Close drops it.",
   "cardNoteCommentLabel": "Comment on this part",
   "cardNoteCopied": "Copied",
   "cardNoteCopy": "Copy",

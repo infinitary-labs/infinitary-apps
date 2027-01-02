@@ -800,6 +800,7 @@
   "cardNewVersionSharing": "Une nouvelle version de {name} est en cours de partage. Une carte vous demande avant toute publication.",
   "cardNoteAnnotate": "Annoter",
   "cardNoteCancel": "Annuler",
+  "cardNoteCloseDrops": "Cette note ne peut pas être envoyée. Fermer la supprime.",
   "cardNoteCommentLabel": "Commentaire sur cette partie",
   "cardNoteCopied": "Copié",
   "cardNoteCopy": "Copier",

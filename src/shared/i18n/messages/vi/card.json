@@ -726,6 +726,7 @@
   "cardNewVersionSharing": "Đang chia sẻ phiên bản mới của {name}. Một thẻ sẽ hỏi bạn trước khi có gì được công khai.",
   "cardNoteAnnotate": "Ghi chú",
   "cardNoteCancel": "Hủy",
+  "cardNoteCloseDrops": "Không thể gửi ghi chú này. Đóng sẽ bỏ nó.",
   "cardNoteCommentLabel": "Nhận xét về phần này",
   "cardNoteCopied": "Đã sao chép",
   "cardNoteCopy": "Sao chép",

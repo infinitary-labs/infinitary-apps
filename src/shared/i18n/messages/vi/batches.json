@@ -21,14 +21,17 @@
   "batchesPanelChangeClashesKey": "Xung đột với {key}",
   "batchesPanelChangeClashesTrial": "Xung đột trên lượt chạy sớm của #{number}",
   "batchesPanelChangeClashesWith": "Xung đột với {branch}",
-  "batchesPanelChangeFits": "Khớp",
+  "batchesPanelChangeFits": "Trong lô",
   "batchesPanelChangeFix": "Bản sửa cho lô đang tạm giữ",
+  "batchesPanelChangeInNext": "Trong lô tiếp theo",
   "batchesPanelChangeMoved": "Đã thay đổi sau khi phê duyệt",
+  "batchesPanelChangeMovedCrew": "Phiên bản mới, thủy thủ vẫn đang xử lý",
+  "batchesPanelChangeMovedKept": "Phiên bản mới, phê duyệt của bạn vẫn giữ",
   "batchesPanelChangeRebuilding": "Đang xây dựng lại",
   "batchesPanelChangeRebuildingAhead": "Đang xây dựng lại, xung đột với {key}",
   "batchesPanelChangeRefused": "Không thể vào lô: {reason}",
-  "batchesPanelChangeTrying": "Đang được thử",
-  "batchesPanelChangeUnchecked": "Chưa kiểm tra",
+  "batchesPanelChangeTrying": "Đang được thêm",
+  "batchesPanelChangeUnchecked": "Chờ được thêm",
   "batchesPanelChangeWaitsBatchCombine": "Chờ #{number} được kết hợp lại",
   "batchesPanelChangeWaitsBatchRepair": "Chờ lượt sửa chữa của #{number}",
   "batchesPanelChangeWaitsFor": "Chờ {key}",
@@ -72,11 +75,13 @@
   "batchesPanelHours": "{hours} giờ {minutes} phút",
   "batchesPanelInQueue": "trong hàng chờ gộp",
   "batchesPanelJoinsAfterBatch": "Sau #{number}",
-  "batchesPanelJoinsApproved": "Sau khi được phê duyệt lại",
+  "batchesPanelJoinsApproved": "Sau khi bạn phê duyệt lại",
   "batchesPanelJoinsBehind": "Ngay sau {key}",
   "batchesPanelJoinsChecked": "Sau khi kiểm tra",
+  "batchesPanelJoinsCovered": "Khi phê duyệt của bạn áp dụng cho nó",
   "batchesPanelJoinsHeld": "Lô đang tạm giữ",
   "batchesPanelJoinsNext": "Lô tiếp theo",
+  "batchesPanelJoinsPassed": "Sau khi các kiểm tra đạt",
   "batchesPanelJoinsPaused": "Khi bạn bắt đầu hoặc tiếp tục",
   "batchesPanelJoinsRebuilt": "Sau khi xây dựng lại",
   "batchesPanelLastDay": "Ngày qua",
@@ -133,27 +138,19 @@
   "batchesPanelPausedFor": "tạm dừng {duration}",
   "batchesPanelPausedHeading": "Các lô mới đang tạm dừng",
   "batchesPanelPausedLine": "Bạn đã tạm dừng các lô mới lúc {time}.",
+  "batchesPanelPracticeAdding": {
+    "plural": "count",
+    "other": "{count} đang được thêm"
+  },
   "batchesPanelPracticeCheckedAgo": "đã kiểm tra {duration} trước",
-  "batchesPanelPracticeClashes": {
-    "plural": "count",
-    "other": "{count} xung đột"
-  },
-  "batchesPanelPracticeClashesKey": {
-    "plural": "count",
-    "other": "{count} xung đột với {key}"
-  },
-  "batchesPanelPracticeClashesWith": {
-    "plural": "count",
-    "other": "{count} xung đột với {branch}"
-  },
   "batchesPanelPracticeFits": {
     "plural": "count",
-    "other": "{count} khớp"
+    "other": "{count} trong lô"
   },
   "batchesPanelPracticeHeldNote": "Đã kiểm tra trên ảnh chụp của lô đang tạm giữ #{number}. Các thay đổi đang chờ vẫn nằm ngoài bản sửa của lô đó.",
-  "batchesPanelPracticeMoved": {
+  "batchesPanelPracticeInNext": {
     "plural": "count",
-    "other": "{count} đã thay đổi sau khi phê duyệt"
+    "other": "{count} trong lô tiếp theo"
   },
   "batchesPanelPracticeOnHeld": "trên ảnh chụp lô đang tạm giữ",
   "batchesPanelPracticeOnTrial": "trên lượt chạy sớm",
@@ -166,29 +163,13 @@
     "other": "{count} không thể vào lô"
   },
   "batchesPanelPracticeTrialNote": "Đã kiểm tra trên lượt chạy sớm của lô đang tạm giữ #{number}. Thay đổi xung đột ở đó chỉ được yêu cầu xây dựng lại khi lượt chạy đó trở thành phiên bản của lô.",
-  "batchesPanelPracticeTrying": {
-    "plural": "count",
-    "other": "{count} đang được thử"
-  },
-  "batchesPanelPracticeUnchecked": {
-    "plural": "count",
-    "other": "{count} chưa kiểm tra"
-  },
-  "batchesPanelPracticeWaitingRepair": {
-    "plural": "count",
-    "other": "{count} đang chờ sửa chữa"
-  },
-  "batchesPanelPracticeWaitsBatchCombine": {
-    "plural": "count",
-    "other": "{count} chờ #{number} được kết hợp lại"
-  },
-  "batchesPanelPracticeWaitsBatchRepair": {
-    "plural": "count",
-    "other": "{count} chờ lượt sửa chữa của #{number}"
-  },
   "batchesPanelPracticeWaitsFor": {
     "plural": "count",
     "other": "{count} đang chờ {key}"
+  },
+  "batchesPanelPracticeWaitsForOthers": {
+    "plural": "count",
+    "other": "{count} đang chờ thay đổi khác"
   },
   "batchesPanelRepairing": "đang sửa {duration}",
   "batchesPanelRerunPassed": "chạy lại đã đạt",

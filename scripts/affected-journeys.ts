@@ -543,6 +543,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "src/core/workspace/heldReads.ts",
     ],
     specs: [
+      "batch-branch-is-batch.spec.ts",
       "batch-panel-restart.spec.ts",
       "batch-start-from-fit.spec.ts",
       "project-folder-follow.spec.ts",

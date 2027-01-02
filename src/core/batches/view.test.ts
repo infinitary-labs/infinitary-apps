@@ -40,12 +40,11 @@ const HEAD = "1111111111111111111111111111111111111111";
 
 function sources(
   repos: RepoView[],
-  next: Pick<BatchesViewSources, "approval" | "review"> = {
-    approval: () => undefined,
-    review: () => undefined,
-  },
+  next: Partial<Pick<BatchesViewSources, "approval" | "review" | "practice">> = {},
 ): BatchesViewSources {
   return {
+    approval: () => undefined,
+    review: () => undefined,
     ...next,
     repos,
     projectOf: () => "project-acme",
@@ -422,6 +421,88 @@ describe("batches.list", () => {
       }),
     ).repos;
     expect(conflicted?.leftOut.find((entry) => entry.taskId === "t-legend")?.rejoins).toBe(false);
+  });
+
+  // Intent: INF-25861's approved plan: "The panel counts from the branch". Where the branch was
+  // written again since the saved result, as after a batch merged, its owner says what still holds.
+  it("reads the saved result as the waiting batch's owner knows it, not as the record kept it", () => {
+    const line = { taskId: "t-legend", branch: "inf/t-legend", head: "3333", title: "x", body: "" };
+    const entries = [{ taskId: "t-legend", head: "3333", state: "fits" }];
+    const batch: BatchRecord = {
+      ...{ line: [{ ...line, at: 1 }], receipts: [], leftOut: [] },
+      checked: { at: NOW - 60_000, onto: null, held: false, entries },
+    };
+    const practice = (more: Partial<BatchesViewSources>) =>
+      batchesView({ ...sources([{ ...METER, batch }]), ...more }).repos[0]?.line[0]?.practice;
+    expect(practice({})).toBe("fits");
+    const savedPractice = () => ({ at: NOW - 60_000, onto: null, held: false, entries: [] });
+    expect(practice({ savedPractice })).not.toBe("fits");
+  });
+
+  // Intent: INF-25832: a version pushed past the approved one says who acts next. The task's kept
+  // approval already knows: the version it covers, and what its newest run waits on.
+  it("says who has a waiting change pushed past its approved version, from its kept approval", () => {
+    const line = { taskId: "t-legend", branch: "inf/t-legend", head: "3333", title: "x", body: "" };
+    const next = (approval: { head: string; waits: string | null } | undefined) => {
+      const [repo] = batchesView(
+        sources([{ ...METER, batch: { line: [{ ...line, at: 1 }], receipts: [], leftOut: [] } }], {
+          approval: () => approval,
+          practice: () => ({
+            onto: "5555",
+            held: false,
+            entries: [{ taskId: "t-legend", head: "3333", state: "moved" }],
+          }),
+        }),
+      ).repos;
+      const { practiceMoved, practiceMovedNext } = repo?.line[0] ?? {};
+      return [practiceMoved, practiceMovedNext];
+    };
+    // None stands: it needs the person's approval again.
+    expect(next(undefined)).toEqual([true, undefined]);
+    // It still covers the version in line, whatever its last run waited on: nobody declared the new one.
+    for (const waits of [null, "queue", "repair", "checks"])
+      expect(next({ head: "3333", waits })).toEqual([true, "crew"]);
+    // The repair is declared and covered: only its checks are left, or another stop its crewmate has.
+    expect(next({ head: "7777", waits: "checks" })).toEqual([true, "checks"]);
+    expect(next({ head: "7777", waits: null })).toEqual([true, "checks"]);
+    expect(next({ head: "7777", waits: "conflict" })).toEqual([true, "crew"]);
+  });
+
+  // Intent: INF-25832, and INF-25861's approved plan: "every approved waiting change is in the
+  // branch, being added, or named with why it is out". No try reads the version in line any more
+  // once its approval covers a newer one, whatever an earlier try said of it.
+  it("says a waiting change's newer version has its checks left, with no try of the one in line", () => {
+    const change = {
+      taskId: "t-legend",
+      branch: "inf/t-legend",
+      head: "3333",
+      title: "x",
+      body: "",
+    };
+    const atop = { ...change, taskId: "t-units", head: "4444", after: "t-legend" };
+    const line = [
+      { ...change, at: 1 },
+      { ...atop, at: 2 },
+    ];
+    const shown = (head: string, waits: string | null, state?: "fits") =>
+      batchesView(
+        sources([{ ...METER, batch: { line, receipts: [], leftOut: [] } }], {
+          approval: (id) =>
+            id === "t-legend" ? { head, waits, carriedFrom: ["3333"] } : undefined,
+          practice: () => ({
+            ...{ onto: "5555", held: false },
+            entries: state ? [{ taskId: "t-legend", head: "3333", state }] : [],
+          }),
+        }),
+      ).repos[0]?.line;
+    for (const state of [undefined, "fits"] as const) {
+      const [legend, units] = shown("7777", "checks", state) ?? [];
+      expect(legend).toMatchObject({ practiceMoved: true, practiceMovedNext: "checks" });
+      expect(legend?.practice).toBeUndefined();
+      expect(units?.practiceWaitsKey).toBeTruthy();
+    }
+    expect(shown("7777", "conflict")?.[0]).toMatchObject({ practiceMovedNext: "crew" });
+    expect(shown("3333", "queue", "fits")?.[0]).toMatchObject({ practice: "fits" });
   });
 
   // Intent: the captain's ask that a held batch's actual state be clear: `batches.list` names

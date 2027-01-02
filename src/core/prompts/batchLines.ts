@@ -193,7 +193,7 @@ function standingWords(standing: LineStanding, reason: (said: string) => string)
     case "fix":
       return "the held batch's declared fix";
     case "fits":
-      return "fits";
+      return "in the next batch's branch";
     case "rebuilding":
       return standing.ahead ? `being rebuilt, clashed with ${standing.ahead}` : "being rebuilt";
     case "waiting-repair":
@@ -207,15 +207,19 @@ function standingWords(standing: LineStanding, reason: (said: string) => string)
     case "clashes-branch":
       return `clashes with ${oneLine(standing.branch)}, and no one rebuilds it yet`;
     case "moved":
-      return "changed since its approval";
+      return "changed since its approval, which no longer stands; the captain approves it again";
+    case "moved-crew":
+      return "its branch is past the approved version and its crewmate still has it; whether the approval covers the new version is not settled";
+    case "moved-kept":
+      return "its approval covers its new version, whose checks still run";
     case "refused":
       return `can't join as approved: ${reason(standing.reason)}`;
     case "trying":
-      return "being tried now";
+      return "being added now";
     case "waits-batch":
       return `waits for batch #${standing.number}${standing.held ? "'s repair" : " to combine again"}`;
     case "unchecked":
-      return "not checked yet";
+      return "waits to be added";
   }
 }
 
@@ -239,6 +243,10 @@ function joinsWords(joins: LineJoins): string {
       return "once rebuilt";
     case "approved":
       return "once approved again";
+    case "covered":
+      return "once an approval covers that version";
+    case "passed":
+      return "once its checks pass";
     case "none":
       return "";
   }

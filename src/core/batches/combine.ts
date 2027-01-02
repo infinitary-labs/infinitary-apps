@@ -609,7 +609,13 @@ export async function combine(input: CombineInput): Promise<Combined> {
         [onBatch.head, candidateParent],
         work.earlier,
       );
-      head = await commit(input.repoDir, own.tree, head, change, input.at, credit);
+      head = await commit(
+        input.repoDir,
+        own.tree,
+        [head],
+        await changeWords(input.repoDir, change, credit),
+        input.at,
+      );
       members.push({
         ...withoutKept(change),
         commit: head,
@@ -753,7 +759,13 @@ export async function combine(input: CombineInput): Promise<Combined> {
       [stackFrom ?? builtOn, on?.head, stackedOn],
       work?.earlier,
     );
-    head = await commit(input.repoDir, settled.tree, head, change, input.at, credit);
+    head = await commit(
+      input.repoDir,
+      settled.tree,
+      [head],
+      await changeWords(input.repoDir, change, credit),
+      input.at,
+    );
     members.push({
       ...withoutKept(change),
       commit: head,
@@ -770,13 +782,11 @@ export async function combine(input: CombineInput): Promise<Combined> {
     const excluded = new Set(input.excludeHeads);
     const tree = await git(input.repoDir, ["rev-parse", `${head}^{tree}`]);
     const parent = members.at(-2)?.commit ?? base;
+    const { parents, words } = await memberCommit(input.repoDir, parent, last);
     let committedAt = input.at;
     do {
       committedAt += 1_000;
-      head =
-        last.fork !== undefined
-          ? await outsideMerge(input.repoDir, tree, parent, last, input.at, committedAt)
-          : await commit(input.repoDir, tree, parent, last, input.at, last.credit, committedAt);
+      head = await commit(input.repoDir, tree, parents, words, input.at, committedAt);
     } while (excluded.has(head));
     // A copy, since a member may be one `reached` or `tip` still holds.
     members[members.length - 1] = { ...last, commit: head };
@@ -1267,7 +1277,8 @@ async function combineOutside(
   }
   if (tree === (await git(input.repoDir, ["rev-parse", `${head}^{tree}`])))
     return { reason: LEFT_OUT_WORDS.nothing };
-  return { commit: await outsideMerge(input.repoDir, tree, head, change, input.at) };
+  const words = await outsideWords(input.repoDir, change);
+  return { commit: await commit(input.repoDir, tree, [head, change.head], words, input.at) };
 }
 
 /**
@@ -1278,29 +1289,15 @@ async function combineOutside(
  * the project folder's own git settings, as the host's own merge commits
  * carry their merger's; the app's name where none is set.
  */
-export async function outsideMerge(
-  repoDir: string,
-  tree: string,
-  parent: string,
-  change: BatchChange,
-  at: number,
-  committedAt = at,
-): Promise<string> {
-  const { name, email } = await resolveCommitName(repoDir);
+async function outsideWords(repoDir: string, change: BatchChange): Promise<CommitWords> {
   const key = change.projectBranch ? PROJECT_PULL_REQUEST_TRAILER : OUTSIDE_PULL_REQUEST_TRAILER;
   const trailer = `${key}: ${change.fork}#${change.number}`;
   const words = [commitSubject(change), change.body, trailer].filter(Boolean).join("\n\n");
-  return git(repoDir, ["commit-tree", tree, "-p", parent, "-p", change.head, "-m", `${words}\n`], {
-    env: {
-      GIT_AUTHOR_NAME: name,
-      GIT_AUTHOR_EMAIL: email,
-      GIT_AUTHOR_DATE: `${Math.floor(at / 1000)} +0000`,
-      GIT_COMMITTER_NAME: name,
-      GIT_COMMITTER_EMAIL: email,
-      GIT_COMMITTER_DATE: `${Math.floor(committedAt / 1000)} +0000`,
-    },
-  });
+  return { ...(await resolveCommitName(repoDir)), message: `${words}\n` };
 }
+
+/** Who a commit is written under and what it says. */
+export type CommitWords = { name: string; email: string; message: string };
 
 /**
  * One commit for a change: under its credited author with a `Co-authored-by`
@@ -1308,27 +1305,39 @@ export async function outsideMerge(
  * where none of its commits can be credited, under the name its own last
  * commit carries.
  */
-export async function commit(
+async function changeWords(
   repoDir: string,
-  tree: string,
-  parent: string,
   change: BatchChange,
-  at: number,
   credit: BatchCredit | undefined,
-  committedAt = at,
-): Promise<string> {
+): Promise<CommitWords> {
   const [name = "", email = ""] = credit
     ? [credit.author.name, credit.author.email]
     : (await git(repoDir, ["log", "-1", "--format=%an%n%ae", change.head])).split("\n");
-  const date = `${Math.floor(at / 1000)} +0000`;
   const words = withCredit(change.body, creditTrailer(credit));
   const subject = commitSubject(change);
-  const message = words ? `${subject}\n\n${words}\n` : subject;
-  return git(repoDir, ["commit-tree", tree, "-p", parent, "-m", message], {
+  return { name, email, message: words ? `${subject}\n\n${words}\n` : subject };
+}
+
+/** What `member`'s own commit stands on behind `parent`, and its words. */
+export const memberCommit = async (repoDir: string, parent: string, member: BatchMember) =>
+  member.fork === undefined
+    ? { parents: [parent], words: await changeWords(repoDir, member, member.credit) }
+    : { parents: [parent, member.head], words: await outsideWords(repoDir, member) };
+
+async function commit(
+  repoDir: string,
+  tree: string,
+  parents: readonly string[],
+  { name, email, message }: CommitWords,
+  at: number,
+  committedAt = at,
+): Promise<string> {
+  const on = parents.flatMap((parent) => ["-p", parent]);
+  return git(repoDir, ["commit-tree", tree, ...on, "-m", message], {
     env: {
       GIT_AUTHOR_NAME: name,
       GIT_AUTHOR_EMAIL: email,
-      GIT_AUTHOR_DATE: date,
+      GIT_AUTHOR_DATE: `${Math.floor(at / 1000)} +0000`,
       GIT_COMMITTER_NAME: name,
       GIT_COMMITTER_EMAIL: email,
       GIT_COMMITTER_DATE: `${Math.floor(committedAt / 1000)} +0000`,

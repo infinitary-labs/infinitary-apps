@@ -79,7 +79,7 @@ test.each([
 test("the waiting heading counts the states its five rows leave out", async () => {
   const host = await draw(BatchesDetails, 800);
   expect(find(host, "[data-batches-details-line-practice]").textContent).toBe(
-    "20 fit\u20031 clashes with INF-20417\u20031 not checked yet",
+    "20 in the next batch\u20031 being added\u20031 can’t join",
   );
 });
 

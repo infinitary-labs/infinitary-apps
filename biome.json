@@ -458,6 +458,7 @@
         "!src/core/batches/practice.shown.test.ts",
         "!src/core/batches/practice.behind.test.ts",
         "!src/core/batches/practice.moves.bounded.test.ts",
+        "!src/core/batches/tip.carried.test.ts",
         "!src/core/batches/tip.test.ts",
         "!src/core/batches/sentAhead.test.ts",
         "!src/core/batches/ownEdits.bounded.test.ts",

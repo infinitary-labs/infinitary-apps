@@ -134,19 +134,29 @@ export function practiceAt(
     later: (ms: number) => {
       now += ms;
     },
-    /** The next batch, as Start now forms it, or as one that forms `byItself`. */
-    form: (byItself = false) =>
-      practice.form(
-        repo,
-        {
-          repoDir: at.home,
-          defaultBranch: "main",
-          ...(record.ways ? { mergeCommits: record.ways.merge } : {}),
-        },
-        record.line,
-        now + 60_000,
-        byItself,
-      ),
+    /**
+     * The next batch, as one forms on the default branch fetched anew, or, `byItself`, as a pass
+     * forms one nobody started: from the tip, and that way only where the tip holds nothing.
+     */
+    form: async (byItself = false) => {
+      const own = byItself ? await practice.start(repo, true) : undefined;
+      if (own === "waits") return undefined;
+      const made =
+        own ??
+        (await practice.form(
+          repo,
+          {
+            repoDir: at.home,
+            defaultBranch: "main",
+            ...(record.ways ? { mergeCommits: record.ways.merge } : {}),
+          },
+          record.line,
+          now + 60_000,
+        ));
+      // As the batch that opens with it ends the wait (`Batches.pushedBatch`).
+      if (made?.members.length) practice.notDue(repo.id);
+      return made;
+    },
     /** Hears each record saved, as it is saved. */
     onSave: (hears: (saved: BatchRecord) => void) => {
       heard = hears;

@@ -77,6 +77,11 @@ export type PanelBatchRepo = {
     practiceRefused?: string;
     /** Its pushed branch is no longer at the approved version. */
     practiceMoved?: boolean;
+    /**
+     * With `practiceMoved`, while the task's approval stands: its crewmate has the new version, or
+     * the approval covers it and only its checks are left. Absent when it needs approval again.
+     */
+    practiceMovedNext?: "crew" | "checks";
   })[];
   open: {
     number: number | null;

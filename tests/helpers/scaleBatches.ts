@@ -220,10 +220,11 @@ export async function measureBatches(line: number, gitStarts: () => number): Pro
   };
 
   try {
-    // The held batch: approved while new batches are paused, so Start now takes all of them.
+    // The held batch: approved while new batches are paused, and all in its branch at Start now.
     await batches.control(REPO, { control: "pause" });
     // At once, so one pass reads the whole line: one at a time, each would practice it again.
     await Promise.all(changes.slice(0, HELD).map(approve));
+    await idle();
     await batches.control(REPO, { control: "start-now" });
     host.checkItems = [{ name: "code checks", state: "failure" }];
     await idle();

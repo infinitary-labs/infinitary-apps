@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "batch-is-its-branch",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "What the waiting batch’s branch holds is the batch",
+      "body": "On a project with batched pull requests, a change that leaves the waiting batch now takes along only the changes built on it; every other one keeps its place instead of being added again. The waiting changes follow a new version of your main branch or of the open batch in one go, and a batch that starts by itself waits at most five minutes for changes still being added. The Batches panel counts from that branch, and a change with a newer version says whether its crewmate still has it, your approval covers it, or you need to approve it again.",
+      "picture": {
+        "dark": "batch-is-its-branch-dark.webp",
+        "light": "batch-is-its-branch-light.webp",
+        "alt": "The Batches panel’s waiting row, counting how many changes are in the batch, being added, being rebuilt and waiting for another change."
+      },
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

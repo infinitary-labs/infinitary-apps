@@ -38,13 +38,18 @@ export type BatchesViewSources = {
   reading: (repoId: string) => BatchChecksReading | undefined;
   /** The waiting line's latest practice snapshot, when it matches the current record. */
   practice?: (repoId: string) => BatchPracticeSnapshot | undefined;
+  /** The result last saved for that line, read where no snapshot matches. */
+  savedPractice?: (repoId: string) => BatchRecord["checked"];
   /** A task's key and title; undefined for a task no longer recorded. */
   task: (taskId: string) => { key: string; title: string } | undefined;
   /**
    * A task's standing merge approval: the newest version it covers and what
-   * its newest run waits on, or null before one stops; undefined with none.
+   * its newest run waits on, or null before one stops, with the versions accepted repairs
+   * carried it from; undefined with none.
    */
-  approval: (taskId: string) => { head: string; waits: string | null } | undefined;
+  approval: (
+    taskId: string,
+  ) => { head: string; waits: string | null; carriedFrom?: string[] } | undefined;
   /** The task of an open review, or repair assessment, of a task; undefined with none. */
   review: (taskId: string) => string | undefined;
   now: number;
@@ -98,7 +103,7 @@ function repoView(
   const live = sources.practice?.(repo.id);
   // With no check of this app run on the batch as it is now, the last one stands, with its age,
   // for each change still in line at the version it read.
-  const saved = live ? undefined : record.checked;
+  const saved = live ? undefined : (sources.savedPractice?.(repo.id) ?? record.checked);
   const readings = live ?? saved;
   const practice = live ?? (saved && practicedOn(record, saved) ? saved : undefined);
   const { waiting, loops, visible: waitingLine, after } = standing(record);
@@ -122,7 +127,7 @@ function repoView(
       : undefined;
   const practiceOnTrial = practice?.trial === true;
   // A stale open batch with no early run to count on: the line waits for that batch. With an
-  // early run standing, a change with no reading yet is only not checked yet.
+  // early run standing, a change with no reading yet only waits to be added.
   const waitsBatch = Boolean(open?.stale && open.members.length > 0 && !trialStands(record));
   const practiceOnHeld =
     practice?.held === true ||
@@ -143,8 +148,14 @@ function repoView(
         }),
     );
   let savedShown = false;
+  // Whether its approval was carried to a newer version, which is not in line yet.
+  const carriedOn = ({ taskId, head }: { taskId: string; head: string }) => {
+    const approval = sources.approval(taskId);
+    return approval?.head !== head && approval?.carriedFrom?.includes(head) === true;
+  };
   // A version whose rebuild stands waits for its rebuilt version in no batch: it reads as left out.
   const line = waitingLine.map((change) => {
+    const movedOn = carriedOn(change);
     const found = readings?.entries.find(
       (entry) =>
         entry.taskId === change.taskId &&
@@ -154,12 +165,20 @@ function repoView(
     );
     // A rebuild told by a check that never finished is newer than the saved result.
     const activeRebuild =
-      found && (live || found.state === "rebuilding") ? undefined : activePracticeRebuild(change);
-    const practiced = activeRebuild ? undefined : found;
+      movedOn || (found && (live || found.state === "rebuilding"))
+        ? undefined
+        : activePracticeRebuild(change);
+    const practiced = activeRebuild || movedOn ? undefined : found;
     const fix = declarationsOf(record, change).length > 0;
     if (saved && practiced && !fix) savedShown = true;
-    const waitsKey =
-      practiced?.state === "waiting-base" && practiced.ahead ? keyOf(practiced.ahead) : null;
+    const behind = after(change);
+    const base =
+      practiced?.state === "waiting-base"
+        ? practiced.ahead
+        : !movedOn && !practiced && waitingLine.some((c) => c.taskId === behind && carriedOn(c))
+          ? behind
+          : undefined;
+    const waitsKey = base ? keyOf(base) : null;
     const state = activeRebuild ? "rebuilding" : countedState(practiced?.state);
     const aheadKey = state && practiced?.ahead ? keyOf(practiced.ahead) : null;
     const clashKey =
@@ -169,7 +188,6 @@ function repoView(
       !state &&
       live?.trying?.taskId === change.taskId &&
       live.trying.head === change.head;
-    const behind = after(change);
     return {
       ...taskOf(change.taskId, change.title),
       at: change.at,
@@ -183,7 +201,9 @@ function repoView(
         ? { practiceClashesWith: readings.branch }
         : {}),
       ...(clashKey ? { practiceClashesKey: clashKey } : {}),
-      ...(practiced?.state === "moved" ? { practiceMoved: true } : {}),
+      ...(movedOn || practiced?.state === "moved"
+        ? { practiceMoved: true, ...movedNext(sources.approval(change.taskId), change.head) }
+        : {}),
       ...(practiced?.state === "refused" && practiced.reason
         ? { practiceRefused: practiced.reason }
         : {}),
@@ -330,6 +350,24 @@ function countedState(state: string | undefined) {
 }
 
 /**
+ * Who has a version pushed past the approved one. A standing approval at a newer version than the
+ * line's covers the crew's declared repair, whose checks are left; one still at the line's version
+ * says nothing of the new one yet; with none standing, only a new approval joins it.
+ */
+function movedNext(
+  approval: ReturnType<BatchesViewSources["approval"]>,
+  head: string,
+): { practiceMovedNext?: "crew" | "checks" } {
+  if (!approval) return {};
+  return { practiceMovedNext: carried(approval, head) ? "checks" : "crew" };
+}
+
+/** Whether a standing approval covers a newer version than `head`, with only its checks left. */
+function carried(approval: { head: string; waits: string | null }, head: string): boolean {
+  return approval.head !== head && (approval.waits === null || approval.waits === "checks");
+}
+
+/**
  * What a left-out version's next step reads beyond its entry: the open
  * review of its task, and whether its task's kept approval covers a newer
  * version whose run waits only on its checks, or has not stopped yet.
@@ -344,10 +382,7 @@ function nextFacts(
   const approval = sources.approval(taskId);
   return {
     review: review ? taskOf(review) : null,
-    rejoins:
-      approval !== undefined &&
-      approval.head !== head &&
-      (approval.waits === null || approval.waits === "checks"),
+    rejoins: approval !== undefined && carried(approval, head),
   };
 }
 

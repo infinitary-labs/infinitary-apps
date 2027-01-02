@@ -64,14 +64,18 @@ const hold = (reason: "checks" | "merge-way" | "rules", detail: string | null = 
   detail,
 });
 
-const standingWords = (standing: LineStanding): string => {
+const standingWords = (standing: LineStanding, open: Open | null): string => {
   switch (standing.kind) {
     case "fix":
       return m.batchesPanelChangeFix();
     case "fits":
-      return m.batchesPanelChangeFits();
+      return open ? m.batchesPanelChangeInNext() : m.batchesPanelChangeFits();
     case "moved":
       return m.batchesPanelChangeMoved();
+    case "moved-crew":
+      return m.batchesPanelChangeMovedCrew();
+    case "moved-kept":
+      return m.batchesPanelChangeMovedKept();
     case "trying":
       return m.batchesPanelChangeTrying();
     case "unchecked":
@@ -120,6 +124,10 @@ const joinsWords = (joins: LineJoins): string => {
       return m.batchesPanelJoinsRebuilt();
     case "approved":
       return m.batchesPanelJoinsApproved();
+    case "covered":
+      return m.batchesPanelJoinsCovered();
+    case "passed":
+      return m.batchesPanelJoinsPassed();
     case "none":
       return "";
   }
@@ -151,6 +159,7 @@ describe("the agents' reading of a project's batches and the panel's", () => {
         practiceClashesKey: [undefined, "MTR-17"],
         practiceClashesWith: [undefined, "main"],
         practiceMoved: yesNo,
+        practiceMovedNext: [undefined, "crew", "checks"] as const,
         practiceRefused: [undefined, "it changes nothing"],
         practiceTrying: yesNo,
         practiceWaitsBatch: yesNo,
@@ -174,7 +183,7 @@ describe("the agents' reading of a project's batches and the panel's", () => {
             kinds.add(cells.kind);
             if (
               cells.kind !== standing.kind ||
-              cells.state !== standingWords(standing) ||
+              cells.state !== standingWords(standing, open) ||
               cells.joins !== joinsWords(joins)
             )
               wrong.push({ repo, change, standing, joins, cells });
@@ -189,6 +198,8 @@ describe("the agents' reading of a project's batches and the panel's", () => {
       "fits",
       "fix",
       "moved",
+      "moved-crew",
+      "moved-kept",
       "rebuilding",
       "refused",
       "trying",

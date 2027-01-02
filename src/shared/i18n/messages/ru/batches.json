@@ -24,14 +24,17 @@
   "batchesPanelChangeClashesKey": "Конфликтует с {key}",
   "batchesPanelChangeClashesTrial": "Конфликтует на раннем прогоне #{number}",
   "batchesPanelChangeClashesWith": "Конфликтует с {branch}",
-  "batchesPanelChangeFits": "Подходит",
+  "batchesPanelChangeFits": "В пакете",
   "batchesPanelChangeFix": "Исправление приостановленного пакета",
+  "batchesPanelChangeInNext": "В следующем пакете",
   "batchesPanelChangeMoved": "Изменено после одобрения",
+  "batchesPanelChangeMovedCrew": "Новая версия, пока у члена экипажа",
+  "batchesPanelChangeMovedKept": "Новая версия, ваше одобрение действует",
   "batchesPanelChangeRebuilding": "Пересобирается",
   "batchesPanelChangeRebuildingAhead": "Пересобирается, конфликт с {key}",
   "batchesPanelChangeRefused": "Не может войти: {reason}",
-  "batchesPanelChangeTrying": "Пробуется сейчас",
-  "batchesPanelChangeUnchecked": "Ещё не проверено",
+  "batchesPanelChangeTrying": "Добавляется сейчас",
+  "batchesPanelChangeUnchecked": "Ждёт добавления",
   "batchesPanelChangeWaitsBatchCombine": "Ждёт повторной сборки #{number}",
   "batchesPanelChangeWaitsBatchRepair": "Ждёт починки #{number}",
   "batchesPanelChangeWaitsFor": "Ждёт {key}",
@@ -78,11 +81,13 @@
   "batchesPanelHours": "{hours} ч {minutes} мин",
   "batchesPanelInQueue": "в очереди слияния",
   "batchesPanelJoinsAfterBatch": "После #{number}",
-  "batchesPanelJoinsApproved": "После нового одобрения",
+  "batchesPanelJoinsApproved": "Когда вы одобрите его снова",
   "batchesPanelJoinsBehind": "Сразу за {key}",
   "batchesPanelJoinsChecked": "После проверки",
+  "batchesPanelJoinsCovered": "Когда ваше одобрение распространится на него",
   "batchesPanelJoinsHeld": "В приостановленный пакет",
   "batchesPanelJoinsNext": "В следующий пакет",
+  "batchesPanelJoinsPassed": "Когда проверки будут пройдены",
   "batchesPanelJoinsPaused": "Когда вы запустите или возобновите",
   "batchesPanelJoinsRebuilt": "После пересборки",
   "batchesPanelLastDay": "Последние сутки",
@@ -148,42 +153,28 @@
   "batchesPanelPausedFor": "на паузе {duration}",
   "batchesPanelPausedHeading": "Новые пакеты на паузе",
   "batchesPanelPausedLine": "Вы поставили новые пакеты на паузу в {time}.",
+  "batchesPanelPracticeAdding": {
+    "plural": "count",
+    "one": "{count} добавляется",
+    "few": "{count} добавляются",
+    "many": "{count} добавляются",
+    "other": "{count} добавляются"
+  },
   "batchesPanelPracticeCheckedAgo": "проверено {duration} назад",
-  "batchesPanelPracticeClashes": {
-    "plural": "count",
-    "one": "{count} конфликтует",
-    "few": "{count} конфликтуют",
-    "many": "{count} конфликтуют",
-    "other": "{count} конфликтуют"
-  },
-  "batchesPanelPracticeClashesKey": {
-    "plural": "count",
-    "one": "{count} конфликтует с {key}",
-    "few": "{count} конфликтуют с {key}",
-    "many": "{count} конфликтуют с {key}",
-    "other": "{count} конфликтуют с {key}"
-  },
-  "batchesPanelPracticeClashesWith": {
-    "plural": "count",
-    "one": "{count} конфликтует с {branch}",
-    "few": "{count} конфликтуют с {branch}",
-    "many": "{count} конфликтуют с {branch}",
-    "other": "{count} конфликтуют с {branch}"
-  },
   "batchesPanelPracticeFits": {
     "plural": "count",
-    "one": "{count} подходит",
-    "few": "{count} подходят",
-    "many": "{count} подходят",
-    "other": "{count} подходят"
+    "one": "{count} в пакете",
+    "few": "{count} в пакете",
+    "many": "{count} в пакете",
+    "other": "{count} в пакете"
   },
   "batchesPanelPracticeHeldNote": "Проверено на снимке приостановленного пакета #{number}. Ожидающие изменения не входят в его починку.",
-  "batchesPanelPracticeMoved": {
+  "batchesPanelPracticeInNext": {
     "plural": "count",
-    "one": "{count} изменено после одобрения",
-    "few": "{count} изменены после одобрения",
-    "many": "{count} изменены после одобрения",
-    "other": "{count} изменены после одобрения"
+    "one": "{count} в следующем пакете",
+    "few": "{count} в следующем пакете",
+    "many": "{count} в следующем пакете",
+    "other": "{count} в следующем пакете"
   },
   "batchesPanelPracticeOnHeld": "на снимке приостановленного пакета",
   "batchesPanelPracticeOnTrial": "на раннем прогоне",
@@ -202,47 +193,19 @@
     "other": "{count} не могут войти"
   },
   "batchesPanelPracticeTrialNote": "Проверено на раннем прогоне приостановленного пакета #{number}. Изменение с конфликтом получит просьбу пересобраться, только когда этот прогон станет версией пакета.",
-  "batchesPanelPracticeTrying": {
-    "plural": "count",
-    "one": "{count} пробуется сейчас",
-    "few": "{count} пробуются сейчас",
-    "many": "{count} пробуются сейчас",
-    "other": "{count} пробуются сейчас"
-  },
-  "batchesPanelPracticeUnchecked": {
-    "plural": "count",
-    "one": "{count} ещё не проверено",
-    "few": "{count} ещё не проверены",
-    "many": "{count} ещё не проверены",
-    "other": "{count} ещё не проверены"
-  },
-  "batchesPanelPracticeWaitingRepair": {
-    "plural": "count",
-    "one": "{count} ждёт починки",
-    "few": "{count} ждут починки",
-    "many": "{count} ждут починки",
-    "other": "{count} ждут починки"
-  },
-  "batchesPanelPracticeWaitsBatchCombine": {
-    "plural": "count",
-    "one": "{count} ждёт повторной сборки #{number}",
-    "few": "{count} ждут повторной сборки #{number}",
-    "many": "{count} ждут повторной сборки #{number}",
-    "other": "{count} ждут повторной сборки #{number}"
-  },
-  "batchesPanelPracticeWaitsBatchRepair": {
-    "plural": "count",
-    "one": "{count} ждёт починки #{number}",
-    "few": "{count} ждут починки #{number}",
-    "many": "{count} ждут починки #{number}",
-    "other": "{count} ждут починки #{number}"
-  },
   "batchesPanelPracticeWaitsFor": {
     "plural": "count",
     "one": "{count} ждёт {key}",
     "few": "{count} ждут {key}",
     "many": "{count} ждут {key}",
     "other": "{count} ждут {key}"
+  },
+  "batchesPanelPracticeWaitsForOthers": {
+    "plural": "count",
+    "one": "{count} ждёт другое изменение",
+    "few": "{count} ждут другие изменения",
+    "many": "{count} ждут другие изменения",
+    "other": "{count} ждут другие изменения"
   },
   "batchesPanelRepairing": "чинится {duration}",
   "batchesPanelRerunPassed": "повторный запуск пройден",

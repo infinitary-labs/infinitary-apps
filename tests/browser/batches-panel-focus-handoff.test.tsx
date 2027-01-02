@@ -652,7 +652,7 @@ test("a held batch whose checks ended draws no bar, failed names, fix lines or c
   // The waiting row keeps its title and controls and counts its changes, with no chip for any.
   expect(host.querySelector("[data-batches-line]")?.textContent).toContain("3 changes waiting");
   expect(host.querySelector("[data-batches-line-practice]")?.textContent).toBe(
-    "2 fit\u20031 rebuilding\u2003on held snapshot",
+    "2 in the next batch\u20031 being rebuilt\u2003on held snapshot",
   );
   expect(said).not.toContain(change("rebuild", 0).key);
 
@@ -667,8 +667,8 @@ test("a held batch whose checks ended draws no bar, failed names, fix lines or c
 // Intent: the captain's ask "why is the panel not showing that information any more? i need to
 // see" and their answer on INF-11002's card: bring back the waiting row's counts line, "adding
 // “not checked yet” so it sums to the total". The 20 changes are the captain's Dec 7 picture
-// that read 12 fit 5 rebuilding (INF-10191): the 3 with no practice result count as not checked
-// yet. A held batch's declared fix in line is never practiced, so it is named by its key.
+// that read 12 fit 5 rebuilding (INF-10191): the 3 with no practice result count as being
+// added. A held batch's declared fix in line is never practiced, so it is named by its key.
 test("the waiting row counts every change once, so its parts add up to the changes waiting", async () => {
   const { host, draw } = mount();
   const many = (count: number, name: string, practice?: Change["practice"]): Change[] =>
@@ -683,13 +683,13 @@ test("the waiting row counts every change once, so its parts add up to the chang
     line: [...many(12, "fits", "fits"), ...many(5, "rebuild", "rebuilding"), ...many(3, "new")],
   });
   expect(host.querySelector("[data-batches-line]")?.textContent).toContain("20 changes waiting");
-  expect(counts()).toBe("12 fit\u20035 rebuilding\u20033 not checked yet");
+  expect(counts()).toBe("12 in the batch\u20033 being added\u20035 being rebuilt");
   // No chips: no waiting change's key shows in the panel.
   expect(host.textContent).not.toContain("MTR-rebuild-0");
 
-  // After a restart nothing is practiced yet: every change reads not checked yet.
+  // After a restart nothing is practiced yet: every change reads as being added.
   await draw({ ...stopped(ago(30)), line: many(4, "new") });
-  expect(counts()).toBe("4 not checked yet");
+  expect(counts()).toBe("4 being added");
 
   // One waits on an earlier repair and one is the held batch's declared fix.
   await draw({
@@ -700,7 +700,7 @@ test("the waiting row counts every change once, so its parts add up to the chang
       { ...change("fix", ago(5)), fix: true },
     ],
   });
-  expect(counts()).toBe("1 fits\u20031 waiting on repair\u2003fix MTR-fix");
+  expect(counts()).toBe("1 in the batch\u20031 waits for another change\u2003fix MTR-fix");
 
   // The captain's Dec 9 picture read 9 fit 1 not checked yet: the tenth was a part practice
   // skipped because the change it is built on was out of line, then not yet brought onto that
@@ -712,7 +712,7 @@ test("the waiting row counts every change once, so its parts add up to the chang
       { ...change("audit", ago(5)), afterKey: "MTR-pages", practiceWaitsKey: "MTR-pages" },
     ],
   });
-  expect(counts()).toBe("9 fit\u20031 waits for MTR-pages");
+  expect(counts()).toBe("9 in the batch\u20031 waits for MTR-pages");
 
   // Nothing waiting while paused: the row stays for Resume and shows no counts.
   await draw({ ...stopped(ago(30)), line: [] });
@@ -749,14 +749,14 @@ test("the line behind a stale held batch counts on its early run, or names the b
     ),
   });
   expect(host.querySelector("[data-batches-line]")?.textContent).toContain("24 changes waiting");
-  expect(counts()).toBe("22 fit\u20031 clashes\u2003fix MTR-23\u2003on early run");
+  expect(counts()).toBe("22 in the next batch\u20031 can’t join\u2003fix MTR-23\u2003on early run");
 
   await draw({
     ...base,
     open: stale,
     line: [...many(23, { practiceWaitsBatch: true }), fix],
   });
-  expect(counts()).toBe("23 wait for #1142’s repair\u2003fix MTR-fix");
+  expect(counts()).toBe("23 wait for #1142\u2003fix MTR-fix");
 });
 
 // Intent: the captain's ask on INF-10855's picture of batch #895 - "did the checks already start

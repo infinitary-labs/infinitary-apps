@@ -42,7 +42,7 @@ test("the waiting changes keep their counts through an app restart, with their a
   const ORIGIN = "https://github.com/o/meterlab.git";
   const read = [
     words.batchesPanelPracticeFits({ count: 2 }),
-    words.batchesPanelPracticeMoved({ count: 1 }),
+    words.batchesPanelPracticeRebuilding({ count: 1 }),
   ];
   const opened = async (page: Page) => {
     const panel = batchesPanel(page);
@@ -98,8 +98,8 @@ test("the waiting changes keep their counts through an app restart, with their a
     const details = shownPanelCardBody(launched.page, PANEL, "details");
     await expect(
       details
-        .locator('[data-batches-details-line] tr[data-batches-details-state="moved"]')
-        .filter({ hasText: words.batchesPanelChangeMoved() }),
+        .locator('[data-batches-details-line] tr[data-batches-details-state="moved-crew"]')
+        .filter({ hasText: words.batchesPanelChangeMovedCrew() }),
     ).toHaveCount(1, { timeout: 30_000 });
     if (evidence)
       await regionShot(

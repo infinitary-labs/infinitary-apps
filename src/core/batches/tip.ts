@@ -6,15 +6,10 @@ import {
 } from "@shared/batches";
 import { z } from "zod";
 import { git } from "../workspace/git";
-import { type Combined, contains, markLanded, readable } from "./combine";
+import { carriedOver, type Leaving } from "./carriedOver";
+import { type Combined, markLanded, readable } from "./combine";
 import { sameCommitWords } from "./commitWords";
-import {
-  carriedTrees,
-  editedWhereMoved,
-  recommitted,
-  sameFiles,
-  wholeVersions,
-} from "./recommitted";
+import { recommitted, sameFiles } from "./recommitted";
 
 /**
  * The waiting batch's tip (docs/forge.md, "The waiting batch's tip"): `onto`, the open batch's
@@ -100,9 +95,9 @@ function refreshed({ member }: TipMember, entry: BatchChange): BatchMember {
 }
 
 /**
- * `tip` without each change that left, moved or lost its approval. Those behind one are carried
- * over the place it had, as over a branch that moved (`carriedOver`). The same object where all of
- * it stands.
+ * `tip` without each change that left, moved or lost its approval, and without those whose record
+ * names one of them; the others are carried over the places they had (`carriedOver`). The same
+ * object where all of it stands.
  */
 export async function standingTip(
   repoDir: string,
@@ -114,8 +109,9 @@ export async function standingTip(
   /** Whether a stacked change on the tip still goes behind the ones before it. */
   stackStands: (members: readonly BatchMember[]) => boolean,
   at: number,
+  landed?: Leaving["landed"],
 ): Promise<WaitingTip> {
-  const stands = async ({ key, member }: TipMember, before: readonly TipMember[]) => {
+  const stands = async ({ key, member }: TipMember, before: readonly BatchMember[]) => {
     const now = waiting.get(member.taskId);
     if (now?.key !== key) return false;
     const mark = now.change.onBatch;
@@ -126,95 +122,35 @@ export async function standingTip(
       !(await markLanded(repoDir, main, mark))
     )
       return false;
-    return (
-      member.appliedParent === undefined || stackStands([...before.map((on) => on.member), member])
-    );
+    return member.appliedParent === undefined || stackStands([...before, member]);
   };
-  let members: TipMember[] = [];
-  /** The commit of the last change that left, and those behind it up to the next that did. */
-  let left: string | undefined;
-  let behind: TipMember[] = [];
-  /** Whether each of `behind` was carried on behind `members`. */
-  const carry = async () => {
-    if (left === undefined || !behind.length) return true;
-    const onto = members.at(-1)?.member.commit ?? tip.onto;
-    const carried = await carriedOver(repoDir, left, onto, behind, at);
-    members = [...members, ...carried];
-    return carried.length === behind.length;
-  };
-  for (const on of tip.members) {
-    if (await stands(on, [...members, ...behind])) {
-      if (left === undefined) members.push(on);
-      else behind.push(on);
-      continue;
-    }
-    if (!(await carry())) return { onto: tip.onto, members };
-    left = on.member.commit;
-    behind = [];
-  }
-  await carry();
-  return left === undefined ? tip : { onto: tip.onto, members };
-}
-
-/**
- * `members`, which stand on `from` one on the other, written again on `onto` with none tried again, up
- * to the first that no longer goes along: one that clashes there, adds nothing or loses a part.
- */
-async function carriedOver(
-  repoDir: string,
-  from: string,
-  onto: string,
-  members: readonly TipMember[],
-  at: number,
-): Promise<TipMember[]> {
-  // One built on another change's version is carried only onto a version that moved forward: one
-  // that lost a change may have lost what it holds, which only its own try reads. Nor can a merge
-  // of a reviewed pull request, or a change without its generated files, be read as whole there.
-  const ahead = await contains(repoDir, onto, from);
-  const own = ({ member }: TipMember) =>
-    !member.onBatch && !member.after && !member.base && !member.heldBase;
-  const read = (on: TipMember) =>
-    own(on) && on.member.fork === undefined && !on.member.generatedKept;
-  const stop = ahead ? -1 : members.findIndex((on) => !read(on));
-  const going = stop < 0 ? members : members.slice(0, stop);
-  if (!going.length) return [];
-  const trees = await carriedTrees(
-    repoDir,
-    from,
-    onto,
-    going.map(({ member }) => member.commit),
-  );
-  if (!trees.length) return [];
-  const { members: written } = await again(
-    repoDir,
-    { onto, members: going.slice(0, trees.length) },
-    0,
-    at,
-    trees,
-  );
-  const heads = written.filter(read).map(({ member }) => member.head);
-  const edited = await editedWhereMoved(repoDir, from, onto, heads);
-  const checked = written.flatMap((on, index) =>
-    read(on) && edited.has(on.member.head)
-      ? [{ index, commit: on.member.commit, tree: trees[index] as string, head: on.member.head }]
-      : [],
-  );
-  const short = checked[await wholeVersions(repoDir, checked)];
-  return short ? written.slice(0, short.index) : [...written];
+  const places = new Set<number>();
+  const standing: BatchMember[] = [];
+  for (const [place, on] of tip.members.entries())
+    if (await stands(on, standing)) standing.push(on.member);
+    else places.add(place);
+  if (!places.size) return tip;
+  const mark = (taskId: string) => waiting.get(taskId)?.change.onBatch;
+  const members = await carriedOver({
+    ...{ repoDir, from: tip.onto, onto: tip.onto, members: tip.members, at, keep: TIP_WRITING_REF },
+    leaving: { places, mark, ...(landed ? { landed } : {}) },
+  });
+  return { onto: tip.onto, members };
 }
 
 /**
  * `tip` standing on `onto`, and whether what lies beneath its changes reads otherwise now, so one
  * that clashed may fit. A batch that formed from the tip holds its first changes, so the rest stand
  * on it as they are, and one that merged alone left the default branch with the same files. Any
- * other move carries the changes over in one git process, up to the first that no longer goes
- * along: that one and those behind it are tried again. Undefined where git misses the old version.
+ * other move carries the changes over (`carriedOver`), less `leaving.gone`, the changes the
+ * version beneath them carried and this one does not. Undefined where git misses the old version.
  */
 export async function movedOnto(
   repoDir: string,
   tip: WaitingTip,
   onto: string,
   at: number,
+  leaving?: Leaving,
 ): Promise<{ tip: WaitingTip; changed: boolean } | undefined> {
   if (tip.onto === onto) return { tip, changed: false };
   const formed = tip.members.findIndex(({ member }) => member.commit === onto);
@@ -223,7 +159,10 @@ export async function movedOnto(
   const same = await sameFiles(repoDir, tip.onto, onto);
   if (!tip.members.length) return { tip: { onto, members: [] }, changed: !same };
   if (same) return { tip: await again(repoDir, { ...tip, onto }, 0, at), changed: false };
-  const members = await carriedOver(repoDir, tip.onto, onto, tip.members, at);
+  const members = await carriedOver({
+    ...{ repoDir, from: tip.onto, onto, members: tip.members, at, keep: TIP_WRITING_REF },
+    ...(leaving ? { leaving } : {}),
+  });
   return { tip: { onto, members }, changed: true };
 }
 
@@ -266,14 +205,12 @@ async function again(
   tip: WaitingTip,
   from: number,
   at: number,
-  trees?: readonly string[],
 ): Promise<WaitingTip> {
   const before = tip.members.slice(0, from);
   const written = await recommitted({
     repoDir,
     onto: before.at(-1)?.member.commit ?? tip.onto,
     members: membersOf(tip).slice(from),
-    ...(trees ? { trees } : {}),
     at,
     keep: TIP_WRITING_REF,
   });

@@ -1,7 +1,7 @@
 import type { BatchChange, BatchMember, BatchRecord } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import type { BatchesOptions } from "./batches";
-import { declarationsOf } from "./line";
+import { declarationsOf, versionIn } from "./line";
 import { earlyRunOf } from "./repairSet";
 import type { StackDisposition } from "./stackPractice";
 import type { Verdict } from "./tip";
@@ -119,6 +119,15 @@ export abstract class WaitingAnswers<
     return kept && practicedOn(record, kept) ? kept : undefined;
   }
 
+  /** The record's saved result, where only a change the tip holds reads as in the batch. */
+  saved(repoId: string, { checked }: BatchRecord): BatchRecord["checked"] {
+    const tip = this.states.get(repoId)?.tip;
+    if (!checked || !tip) return checked;
+    const held = versionIn(tip.members.map(({ member }) => member));
+    const entries = checked.entries.filter((entry) => entry.state !== "fits" || held(entry));
+    return { ...checked, entries };
+  }
+
   private stack(repo: RepoView, key: string, child: string) {
     const prior = this.stacks.get(repo.id);
     return prior?.key === key ? prior.outcomes.get(child) : undefined;
@@ -208,8 +217,8 @@ export abstract class WaitingAnswers<
     plan: Plan,
     ground: Ground,
     state: TriesState,
-    /** The change whose try is under way, or one that fits though it is not on the tip yet. */
-    { trying, fits }: { trying?: BatchChange; fits?: BatchChange } = {},
+    /** The change whose try is under way. */
+    { trying }: { trying?: BatchChange } = {},
   ): BatchPracticeSnapshot {
     const known = this.snapshots.get(repo.id) ?? plan.record.checked;
     const entries: Entry[] = [
@@ -218,12 +227,13 @@ export abstract class WaitingAnswers<
         const entry = this.entryOf(plan, ground, state, change);
         if (entry) return [entry];
         const { taskId, head } = change;
-        if (fits?.taskId === taskId) return [{ taskId, head, state: "fits" }];
-        // While the tip is built again, a change keeps its last answer until its own next try.
+        // While the tip is built again, a change keeps why it was out until its own next try.
         if (state.verdicts.has(taskId) && this.verdictOf(state, plan, ground, change)) return [];
         return (known?.entries ?? []).flatMap((last) => {
           // A newer version of the app may have saved a state this one does not know.
           const state = PRACTICE_LINE_STATES.find((each) => each === last.state);
+          // Off the tip, one that fitted is being added again.
+          if (state === "fits") return [];
           // A clash on an early run says nothing once the line goes on another version.
           if (state === "clashes" && !plan.trial) return [];
           return state && last.taskId === taskId && last.head === head ? [{ ...last, state }] : [];

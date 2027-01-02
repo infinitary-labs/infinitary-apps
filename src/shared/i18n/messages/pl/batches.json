@@ -24,14 +24,17 @@
   "batchesPanelChangeClashesKey": "Koliduje z zadaniem {key}",
   "batchesPanelChangeClashesTrial": "Koliduje na wczesnym przebiegu pakietu #{number}",
   "batchesPanelChangeClashesWith": "Koliduje z gałęzią {branch}",
-  "batchesPanelChangeFits": "Pasuje",
+  "batchesPanelChangeFits": "W pakiecie",
   "batchesPanelChangeFix": "Poprawka wstrzymanego pakietu",
+  "batchesPanelChangeInNext": "W następnym pakiecie",
   "batchesPanelChangeMoved": "Zmieniona od zatwierdzenia",
+  "batchesPanelChangeMovedCrew": "Nowa wersja, nadal u członka załogi",
+  "batchesPanelChangeMovedKept": "Nowa wersja, Twoje zatwierdzenie obowiązuje",
   "batchesPanelChangeRebuilding": "Przebudowa",
   "batchesPanelChangeRebuildingAhead": "Przebudowa, kolidowała z zadaniem {key}",
   "batchesPanelChangeRefused": "Nie może dołączyć: {reason}",
-  "batchesPanelChangeTrying": "Właśnie próbowana",
-  "batchesPanelChangeUnchecked": "Jeszcze niesprawdzona",
+  "batchesPanelChangeTrying": "Właśnie dodawana",
+  "batchesPanelChangeUnchecked": "Czeka na dodanie",
   "batchesPanelChangeWaitsBatchCombine": "Czeka na ponowne połączenie pakietu #{number}",
   "batchesPanelChangeWaitsBatchRepair": "Czeka na naprawę pakietu #{number}",
   "batchesPanelChangeWaitsFor": "Czeka na zadanie {key}",
@@ -78,11 +81,13 @@
   "batchesPanelHours": "{hours} godz. {minutes} min",
   "batchesPanelInQueue": "w kolejce scalania",
   "batchesPanelJoinsAfterBatch": "Po pakiecie #{number}",
-  "batchesPanelJoinsApproved": "Po ponownym zatwierdzeniu",
+  "batchesPanelJoinsApproved": "Gdy ponownie ją zatwierdzisz",
   "batchesPanelJoinsBehind": "Zaraz za zadaniem {key}",
   "batchesPanelJoinsChecked": "Po sprawdzeniu",
+  "batchesPanelJoinsCovered": "Gdy obejmie ją Twoje zatwierdzenie",
   "batchesPanelJoinsHeld": "Do wstrzymanego pakietu",
   "batchesPanelJoinsNext": "Do następnego pakietu",
+  "batchesPanelJoinsPassed": "Gdy przejdzie kontrole",
   "batchesPanelJoinsPaused": "Gdy uruchomisz albo wznowisz",
   "batchesPanelJoinsRebuilt": "Po przebudowie",
   "batchesPanelLastDay": "Ostatnia doba",
@@ -148,42 +153,28 @@
   "batchesPanelPausedFor": "na pauzie {duration}",
   "batchesPanelPausedHeading": "Nowe pakiety na pauzie",
   "batchesPanelPausedLine": "Nowe pakiety zapauzowano o {time}.",
+  "batchesPanelPracticeAdding": {
+    "plural": "count",
+    "one": "{count} w trakcie dodawania",
+    "few": "{count} w trakcie dodawania",
+    "many": "{count} w trakcie dodawania",
+    "other": "{count} w trakcie dodawania"
+  },
   "batchesPanelPracticeCheckedAgo": "sprawdzono {duration} temu",
-  "batchesPanelPracticeClashes": {
-    "plural": "count",
-    "one": "{count} koliduje",
-    "few": "{count} kolidują",
-    "many": "{count} koliduje",
-    "other": "{count} koliduje"
-  },
-  "batchesPanelPracticeClashesKey": {
-    "plural": "count",
-    "one": "{count} koliduje z zadaniem {key}",
-    "few": "{count} kolidują z zadaniem {key}",
-    "many": "{count} koliduje z zadaniem {key}",
-    "other": "{count} koliduje z zadaniem {key}"
-  },
-  "batchesPanelPracticeClashesWith": {
-    "plural": "count",
-    "one": "{count} koliduje z gałęzią {branch}",
-    "few": "{count} kolidują z gałęzią {branch}",
-    "many": "{count} koliduje z gałęzią {branch}",
-    "other": "{count} koliduje z gałęzią {branch}"
-  },
   "batchesPanelPracticeFits": {
     "plural": "count",
-    "one": "{count} pasuje",
-    "few": "{count} pasują",
-    "many": "{count} pasuje",
-    "other": "{count} pasuje"
+    "one": "{count} w pakiecie",
+    "few": "{count} w pakiecie",
+    "many": "{count} w pakiecie",
+    "other": "{count} w pakiecie"
   },
   "batchesPanelPracticeHeldNote": "Sprawdzono na migawce wstrzymanego pakietu #{number}. Oczekujące zmiany nie biorą udziału w jego naprawie.",
-  "batchesPanelPracticeMoved": {
+  "batchesPanelPracticeInNext": {
     "plural": "count",
-    "one": "{count} zmieniona od zatwierdzenia",
-    "few": "{count} zmienione od zatwierdzenia",
-    "many": "{count} zmienionych od zatwierdzenia",
-    "other": "{count} zmienionej od zatwierdzenia"
+    "one": "{count} w następnym pakiecie",
+    "few": "{count} w następnym pakiecie",
+    "many": "{count} w następnym pakiecie",
+    "other": "{count} w następnym pakiecie"
   },
   "batchesPanelPracticeOnHeld": "na migawce wstrzymanego pakietu",
   "batchesPanelPracticeOnTrial": "na wczesnym przebiegu",
@@ -202,47 +193,19 @@
     "other": "{count} nie może dołączyć"
   },
   "batchesPanelPracticeTrialNote": "Sprawdzono na wczesnym przebiegu wstrzymanego pakietu #{number}. Zmiana, która tam koliduje, dostanie polecenie przebudowy dopiero wtedy, gdy ten przebieg stanie się wersją pakietu.",
-  "batchesPanelPracticeTrying": {
-    "plural": "count",
-    "one": "{count} właśnie próbowana",
-    "few": "{count} właśnie próbowane",
-    "many": "{count} właśnie próbowanych",
-    "other": "{count} właśnie próbowanej"
-  },
-  "batchesPanelPracticeUnchecked": {
-    "plural": "count",
-    "one": "{count} jeszcze niesprawdzona",
-    "few": "{count} jeszcze niesprawdzone",
-    "many": "{count} jeszcze niesprawdzonych",
-    "other": "{count} jeszcze niesprawdzonej"
-  },
-  "batchesPanelPracticeWaitingRepair": {
-    "plural": "count",
-    "one": "{count} czeka na naprawę",
-    "few": "{count} czekają na naprawę",
-    "many": "{count} czeka na naprawę",
-    "other": "{count} czeka na naprawę"
-  },
-  "batchesPanelPracticeWaitsBatchCombine": {
-    "plural": "count",
-    "one": "{count} czeka na ponowne połączenie pakietu #{number}",
-    "few": "{count} czekają na ponowne połączenie pakietu #{number}",
-    "many": "{count} czeka na ponowne połączenie pakietu #{number}",
-    "other": "{count} czeka na ponowne połączenie pakietu #{number}"
-  },
-  "batchesPanelPracticeWaitsBatchRepair": {
-    "plural": "count",
-    "one": "{count} czeka na naprawę pakietu #{number}",
-    "few": "{count} czekają na naprawę pakietu #{number}",
-    "many": "{count} czeka na naprawę pakietu #{number}",
-    "other": "{count} czeka na naprawę pakietu #{number}"
-  },
   "batchesPanelPracticeWaitsFor": {
     "plural": "count",
     "one": "{count} czeka na zadanie {key}",
     "few": "{count} czekają na zadanie {key}",
     "many": "{count} czeka na zadanie {key}",
     "other": "{count} czeka na zadanie {key}"
+  },
+  "batchesPanelPracticeWaitsForOthers": {
+    "plural": "count",
+    "one": "{count} czeka na inną zmianę",
+    "few": "{count} czekają na inne zmiany",
+    "many": "{count} czeka na inne zmiany",
+    "other": "{count} czeka na inne zmiany"
   },
   "batchesPanelRepairing": "naprawa trwa {duration}",
   "batchesPanelRerunPassed": "ponowne uruchomienie zaliczone",

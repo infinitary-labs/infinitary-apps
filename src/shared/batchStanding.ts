@@ -33,7 +33,7 @@ export function openBatchState(open: Open): OpenBatchState {
 /** How a change in line stands for the next batch, and on what. */
 export type LineStanding =
   | {
-      kind: "fix" | "fits" | "moved" | "trying" | "unchecked";
+      kind: "fix" | "fits" | "moved" | "moved-crew" | "moved-kept" | "trying" | "unchecked";
     }
   /** `ahead` is the key of the change it clashed with or waits on, when known. */
   | { kind: "rebuilding" | "waiting-repair"; ahead: string | null }
@@ -48,9 +48,22 @@ export type LineJoins =
   | { kind: "behind"; key: string }
   | { kind: "after-batch"; number: number }
   | { kind: "at"; at: number }
-  /** Once: resumed, the batch forms, the held batch takes it, it is checked, rebuilt or approved again; `none` never as approved. */
+  /**
+   * Once: resumed, the batch forms, the held batch takes it, it is checked, rebuilt or approved
+   * again, the approval covers its new version, or that version's checks pass; `none` never as
+   * approved.
+   */
   | {
-      kind: "paused" | "next" | "held" | "checked" | "rebuilt" | "approved" | "none";
+      kind:
+        | "paused"
+        | "next"
+        | "held"
+        | "checked"
+        | "rebuilt"
+        | "approved"
+        | "covered"
+        | "passed"
+        | "none";
     };
 
 /** Whether a declared fix in line waits for the next batch instead of joining the held one. */
@@ -106,6 +119,10 @@ export function lineStanding(
       standing: { kind: "clashes-branch", branch: change.practiceClashesWith },
       joins: { kind: "rebuilt" },
     };
+  if (change.practiceMoved && change.practiceMovedNext === "crew")
+    return { standing: { kind: "moved-crew" }, joins: { kind: "covered" } };
+  if (change.practiceMoved && change.practiceMovedNext === "checks")
+    return { standing: { kind: "moved-kept" }, joins: { kind: "passed" } };
   if (change.practiceMoved) return { standing: { kind: "moved" }, joins: { kind: "approved" } };
   if (change.practiceRefused)
     return {

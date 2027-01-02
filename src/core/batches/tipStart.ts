@@ -1,6 +1,7 @@
 import type { BatchChange, BatchRecord } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
+import { git } from "../workspace/git";
 import type { BatchesOptions } from "./batches";
 import { type Combined, contains } from "./combine";
 import { goesBehind } from "./lineBehind";
@@ -43,17 +44,18 @@ type TipOwner<Plan, State> = {
     ground: Ground,
     change: BatchChange,
   ) => Combined["leftOut"][number] | undefined;
-  /** The batch goes now, so none waits for the tries. */
-  started: () => void;
+  /** Whether the batch waits for a change still being added; absent where somebody started it. */
+  waits?: (state: State, plan: Plan, ground: Ground | undefined) => boolean;
 };
 
 /**
- * The next batch for a start, in the write's turn it takes: what the tip holds now, at the
+ * The next batch, for the write or pass that opens it: what the tip holds now, at the
  * commits sent ahead already, with no change tried, no branch fetched and no question to git for
  * each change. A change not tried yet is still being added and waits for the next batch; one a
  * try refused is left out with that try's reason. Only a change that left, moved or was reworded,
  * or an earlier batch beneath the tip, has the tip written again first, as a start during such a
  * write also does here: what the run beside it was writing is then dropped (`BatchPractice.stand`).
+ * `waits` where a batch that forms by itself is to wait for a change being added (`TipOwner.waits`).
  * Undefined while the tip holds nothing, or where `into`, the branch work goes into, was never
  * fetched, as right after a project's branch changed: a start then fetches it and tries the line
  * itself (`BatchPractice.form`).
@@ -67,7 +69,11 @@ export async function startOnTip<
     waiting: ReadonlyMap<string, { change: BatchChange; key: string }>;
   },
   State extends { tip?: WaitingTip; formed: number; refsCurrent?: boolean },
->(repo: RepoView, into: string, owner: TipOwner<Plan, State>): Promise<Combined | undefined> {
+>(
+  repo: RepoView,
+  into: string,
+  owner: TipOwner<Plan, State>,
+): Promise<Combined | "waits" | undefined> {
   for (;;) {
     const plan = owner.plan();
     if (!plan?.line.length || plan.open) return undefined;
@@ -75,22 +81,28 @@ export async function startOnTip<
     const { formed } = state;
     const tip = state.tip ?? (await keptTip(repo.path));
     const main = await fetchedDefault(repo.path, into, repo.origin ?? undefined);
-    if (!tip?.members.length || !main) return undefined;
-    const ground: Ground = {
-      target: plan.target,
-      defaultBranch: into,
-      main,
-      // A pull request adds what is past the place it leaves that branch, however far the branch
-      // moved on, so the tip needs no newer version beneath it than one the branch holds.
-      onto: (await contains(repo.path, main, tip.onto)) ? tip.onto : main,
-      refsCurrent: state.refsCurrent ?? true,
-      formed,
-    };
+    // Git that reads nothing there fails here, which ends the wait for changes it cannot add.
+    if (!main) await git(repo.path, ["rev-parse", "--git-dir"]);
+    const ground: Ground | undefined = main
+      ? {
+          target: plan.target,
+          defaultBranch: into,
+          main,
+          // A pull request adds what is past the place it leaves that branch, however far the branch
+          // moved on, so the tip needs no newer version beneath it than one the branch holds.
+          onto: tip && (await contains(repo.path, main, tip.onto)) ? tip.onto : main,
+          refsCurrent: state.refsCurrent ?? true,
+          formed,
+        }
+      : undefined;
+    if (!tip?.members.length || !ground)
+      return owner.waits?.(state, plan, ground) ? "waits" : undefined;
     const on = await owner.stand(plan, ground);
     // Read again at the last moment: an approval can end, or the run beside move the tip, while
     // git answers.
     const now = on && owner.plan();
     if (!now || !on.members.every((m) => now.waiting.get(m.member.taskId)?.key === m.key)) continue;
+    if (owner.waits?.(state, now, ground)) return "waits";
     if (!on.members.length) return undefined;
     const waits = new Set<string>();
     const leftOut: Combined["leftOut"] = [];
@@ -104,7 +116,6 @@ export async function startOnTip<
     }
     // A run beside this turn reads the branch anew, or it would put the tip back where it was.
     state.formed += 1;
-    owner.started();
     return { base: on.onto, head: tipHead(on), members: named(on, now.waiting), leftOut };
   }
 }

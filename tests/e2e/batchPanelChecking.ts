@@ -13,8 +13,8 @@ import { launchApp, SHORT_TICK } from "./launch";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 
 /**
- * The batched project batch-panel-controls.spec.ts, batch-panel-restart.spec.ts and
- * batch-start-from-fit.spec.ts launch on.
+ * The batched project batch-branch-is-batch.spec.ts, batch-panel-controls.spec.ts,
+ * batch-panel-restart.spec.ts and batch-start-from-fit.spec.ts launch on.
  */
 
 /** A pull request stacked on another branch (`launchChecking`'s `stacked`). */
@@ -47,6 +47,9 @@ export const QUEUED = (createdAt: number) => ({
  * line has that branch (`"dates"`). With `clashing`, two more changes wait behind the others, each
  * clashing with the legend change and with each other. With `held`, git waits at the merge of the
  * legend file each time one of those two is tried, until the test calls `letTry` for that change.
+ * With `held` as `"legend"`, git clashes the first time it merges the legend change, and the next
+ * time waits for `letTry("legend")` and keeps both sides, so that change comes off the waiting
+ * batch's branch, stands beside it for as long as the test needs, and fits again.
  */
 export async function launchChecking({
   paused = false,
@@ -56,12 +59,15 @@ export async function launchChecking({
   moved = false,
   clashing = false,
   held = false,
+  seed,
 }: {
   paused?: boolean;
   part?: boolean;
   stacked?: "parser" | "dates";
   clashing?: boolean;
-  held?: boolean;
+  held?: boolean | "legend";
+  /** Saves what else the app finds as it starts. */
+  seed?: (db: ReturnType<typeof openDatabase>) => void;
   /** The legend change's crewmate pushed another commit after its approval. */
   moved?: boolean;
   /** The batch's unit tests have waited 40 minutes in its CI's queue and not started. */
@@ -85,13 +91,20 @@ export async function launchChecking({
   const holds = join(userDataDir, "held-tries");
   if (held) {
     mkdirSync(holds);
+    const ids = held === "legend" ? ["legend"] : ["colors", "order"];
     // e2e-fixture: input -- git holds each clashing change's try until the journey lets it go on.
-    for (const id of ["colors", "order"]) writeFileSync(join(holds, id), "");
+    for (const id of ids) writeFileSync(join(holds, id), "");
     const driver = join(userDataDir, "held-merge.sh");
     // e2e-fixture: input -- the merge driver git runs for the clashing file.
     writeFileSync(
       driver,
-      `#!/bin/sh
+      held === "legend"
+        ? `#!/bin/sh
+if mkdir "${holds}/met" 2>/dev/null; then exec git merge-file "$1" "$2" "$3"; fi
+while [ -e "${holds}/legend" ]; do sleep 0.05; done
+exec git merge-file --union "$1" "$2" "$3"
+`
+        : `#!/bin/sh
 if grep -q "${CLASHING.colors}" "$3"; then id=colors; else id=order; fi
 while [ -e "${holds}/$id" ]; do sleep 0.05; done
 exec git merge-file "$1" "$2" "$3"
@@ -104,7 +117,7 @@ exec git merge-file "$1" "$2" "$3"
   }
   /** Git goes on with the try of a change `held` holds. */
   // e2e-fixture: input -- git goes on once the change's file is gone.
-  const letTry = (id: keyof typeof CLASHING) => rmSync(join(holds, id));
+  const letTry = (id: keyof typeof CLASHING | "legend") => rmSync(join(holds, id));
   const github = await startGitHubStub();
   github.serveNumbered({ number: 31, branch: BRANCH, title: "Batch of 2 changes", headSha: HEAD });
   // #31's branch was pushed before this copy was made; every later branch is the app's own push.
@@ -382,6 +395,7 @@ exec git merge-file "$1" "$2" "$3"
           leftOut: [],
         },
   );
+  seed?.(db);
   db.close();
   const launched = await launchApp({
     userDataDir,

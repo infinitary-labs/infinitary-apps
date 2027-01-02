@@ -6,7 +6,9 @@ import type { BatchesOptions } from "./batches";
 import { type Combined, pushBatch } from "./combine";
 import { retitled, sameCommitWords } from "./commitWords";
 import { whileAt } from "./failedRead";
+import { hasMemberRefusal } from "./line";
 import { stackReady } from "./stackPractice";
+import { carriedTo } from "./taskReads";
 
 /**
  * A combined batch whose push is under way (docs/forge.md, "A push that is cut"): kept on the
@@ -25,18 +27,25 @@ function same(entry: BatchChange, carried: BatchChange): boolean {
 
 /**
  * The combine a kept push still stands for, or undefined once it stands for nothing: a change it
- * carries left or moved on, the project moved, or the batch it was combined for ended. A change
- * it left out that has a newer version since is not left out again. Each change it names takes
- * the title it has now, which a story may have given it since the push was sent.
+ * carries left or moved on, its approval was carried to a newer version (`movedOn`) or ended while
+ * its batch is held, the project moved, or the batch it was combined for ended. A change it left
+ * out that has a newer version since is not left out again. Each change it names takes the title
+ * it has now, which a story may have given it since the push was sent.
  */
 export function standingPush(
   record: BatchRecord,
   origin: string | null | undefined,
+  movedOn: (change: BatchChange) => boolean,
 ): Combined | undefined {
   const { pushing, open } = record;
   if (!pushing || pushing.origin !== (origin ?? null)) return undefined;
+  // A held batch keeps such a member with its refusal, and pushes nothing until that is answered.
+  if (hasMemberRefusal(record, "approval")) return undefined;
   if (open ? open.branch !== pushing.branch : pushing.again) return undefined;
-  const places: BatchChange[] = [...record.line, ...(open?.members ?? [])];
+  const places: BatchChange[] = [
+    ...record.line.filter((change) => !movedOn(change)),
+    ...(open?.members ?? []),
+  ];
   const stands = (change: BatchChange) => places.some((entry) => same(entry, change));
   if (!pushing.members.every(stands)) return undefined;
   const named = <Entry extends BatchChange>(change: Entry): Entry => {
@@ -186,7 +195,11 @@ export async function resumePush(
   let record = owner.withCurrentApprovals(repo, kept);
   if (record !== kept) record = owner.save(repo.id, record);
   const { pushing } = record;
-  const result = standingPush(record, repo.origin);
+  const result = standingPush(
+    record,
+    repo.origin,
+    (change) => carriedTo(owner.options, repo, change) !== undefined,
+  );
   if (!pushing || !result || !(await stackReady(owner.options, repo, result.members)))
     return owner.save(repo.id, withoutPushing(record));
   // Paused, only an answer's own combine goes up (`BatchRecord.goesUp`): its push carries on.

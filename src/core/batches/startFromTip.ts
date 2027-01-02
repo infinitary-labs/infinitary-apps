@@ -39,39 +39,44 @@ export type StartOwner = PushOwner & {
 };
 
 /**
- * The next batch for a Start now, opened from the waiting batch's tip (`startOnTip`) in
- * the turn of the write it is, ahead of passes and jobs: each approval is read from the record,
- * the branch goes up alone and its pull request opens. Everything after that is a pass's. The
- * record as it was when the tip holds nothing to open, or the line holds a declared fix, whose
- * batch the combine makes.
+ * The next batch, opened from the waiting batch's tip (`startOnTip`): for a Start now in the turn
+ * of the write it is, ahead of passes and jobs, and for one that forms `byItself` in its pass's.
+ * Each approval is read from the record, the branch goes up alone and its pull request opens.
+ * Everything after that is a pass's. The record as it was when the tip holds nothing to open, or
+ * the line holds a declared fix, whose batch the combine makes; with `waits` while one that forms
+ * by itself waits for a change being added. Somebody waits only for a Start now, so only its git
+ * runs at the usual priority.
  */
 export async function startFromTip(
   owner: StartOwner,
   repo: RepoView,
   given: BatchRecord,
-  phases: Phases,
-): Promise<BatchRecord> {
+  phases: Pick<Phases, "lap">,
+  byItself = false,
+): Promise<{ record: BatchRecord; waits?: true }> {
   const { options } = owner;
-  if (!options.practice || given.open || given.pushing) return given;
+  if (!options.practice || given.open || given.pushing) return { record: given };
   const reading = options.approvalsRead?.();
   if (reading) await turnRead(() => reading);
   let record = owner.withCurrentApprovals(repo, owner.record(repo.id));
   record = owner.save(repo.id, record);
-  if (record.line.some((change) => declarationsOf(record, change).length > 0)) return record;
-  record = await gitAtUsualPriority(() => owner.unnamedBases.judge(repo, record));
+  if (record.line.some((change) => declarationsOf(record, change).length > 0)) return { record };
+  const asked = byItself ? <T>(work: () => Promise<T>) => work() : gitAtUsualPriority;
+  record = await asked(() => owner.unnamedBases.judge(repo, record));
   phases.lap("approvals");
   // Where git fails on that branch, a start combines the line instead, as with no branch kept.
-  const result = await gitAtUsualPriority(() => owner.practice.start(repo)).catch(
+  const result = await asked(() => owner.practice.start(repo, byItself)).catch(
     (caught: unknown) => {
       console.warn("[batches] starting from the waiting batch's branch:", failedRead(caught));
       return undefined;
     },
   );
   phases.lap("branch");
-  if (!result || !(await stackReady(options, repo, result.members))) return record;
+  if (result === "waits") return { record, waits: true };
+  if (!result || !(await stackReady(options, repo, result.members))) return { record };
   const name = await turnRead(async () => options.batchName?.(repo, result.base));
   phases.lap("name");
-  if (!owner.stillAt(repo)) return owner.record(repo.id);
+  if (!owner.stillAt(repo)) return { record: owner.record(repo.id) };
   const pushing = pushingOf(result, {
     branch: owner.newBranch(repo, name?.()),
     origin: repo.origin ?? null,
@@ -81,10 +86,10 @@ export async function startFromTip(
   record = owner.save(repo.id, withOwnBranch({ ...owner.record(repo.id), pushing }, pushing));
   const forge = options.forgeFor(repo);
   await sendPush(owner, repo, forge, pushing, 2).finally(() => phases.lap("push"));
-  if (!owner.stillAt(repo)) return owner.record(repo.id);
+  if (!owner.stillAt(repo)) return { record: owner.record(repo.id) };
   record = await owner
     .opensBatch(repo, withoutPushing(record), result, pushing, forge)
     .finally(() => phases.lap("open"));
   owner.goesOn(repo.id);
-  return record;
+  return { record };
 }

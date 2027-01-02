@@ -36,6 +36,19 @@ vi.mock("./stackReplay", async (importOriginal) => {
   };
 });
 
+/** What writing the tip again waits for, where a test holds it. */
+const { rewriting } = vi.hoisted(() => ({ rewriting: {} as { held?: () => Promise<void> } }));
+vi.mock("./carriedOver", async (importOriginal) => {
+  const real = await importOriginal<typeof import("./carriedOver")>();
+  return {
+    ...real,
+    carriedOver: async (...of: Parameters<typeof real.carriedOver>) => {
+      await rewriting.held?.();
+      return real.carriedOver(...of);
+    },
+  };
+});
+
 // Integration budget (docs/test-cohorts/waiting-batch-tip.md): real git against a bare host.
 vi.setConfig({ testTimeout: 10_000 });
 
@@ -97,7 +110,7 @@ class GitHost extends BatchHostForge {
 
 /**
  * That project's own batches, on a clock each combine moves on by 31 s before its first try, as a
- * host slow to answer does (`FIRST_TRIES_MS`).
+ * host slow to answer does.
  */
 function batchesAt(at: Host) {
   const db = freshDatabase();
@@ -176,6 +189,8 @@ function batchesAt(at: Host) {
     // On the row itself: the settings take no batched project whose address is a folder.
     goesInto: (branch: string | null) =>
       db.prepare("UPDATE repos SET working_branch = ? WHERE id = ?").run(branch, id),
+    /** Its approval ends, which the app reads at its next pass. */
+    unapproved: (one: BatchChange) => approved.delete(`${one.taskId} ${one.head}`),
     pass: () => batches.pass(id),
     later: (ms: number) => (now += ms),
     forge,
@@ -242,7 +257,7 @@ describe("the waiting batch's tip", () => {
     expect(run(at.home, "ls-tree", "--name-only", batch?.head ?? "", "src/rows.ts")).toBe("");
   });
 
-  it("starts a batch after the default branch moved from the changes up to the first that no longer fits, trying none", async () => {
+  it("starts a batch after the default branch moved without the one change that no longer fits, trying none", async () => {
     const at = host();
     const reads: CombineInput[] = [];
     const line = [
@@ -258,14 +273,14 @@ describe("the waiting batch's tip", () => {
     const batch = await home.form();
     expect(tried(reads)).toEqual([]);
     expect(batch?.base).toBe(main);
-    expect(ids(batch?.members)).toEqual(["task-title"]);
+    expect(ids(batch?.members)).toEqual(["task-title", "task-legend"]);
     expect(run(at.home, "show", `${batch?.head}:src/report.ts`)).toBe(
       "export const rows = ['date', 'total', 'fee'];",
     );
 
-    // Not started yet, the next run tries only the two behind it, and tells the one that clashes.
+    // Not started yet, the next run tries only the one that left, and tells its crewmate.
     await home.run();
-    expect(tried(reads)).toEqual(["task-report", "task-legend"]);
+    expect(tried(reads)).toEqual(["task-report"]);
     expect(home.told.map(({ taskId }) => taskId)).toEqual(["task-report"]);
   });
 
@@ -730,7 +745,7 @@ describe("the waiting batch's tip", () => {
       expect(await forms()).toEqual(["task-title", "task-legend"]);
     });
 
-    it("forms it with what fits within an hour where the default branch moves before each try ends", async () => {
+    it("forms it with what fits while the default branch moves before each try ends", async () => {
       const at = host();
       const line = [page(at, "title", 1_000), report(at, "task-report", "'date', 'tax'", 2_000)];
       lands(at, "src/report.ts", "export const rows = ['date', 'total', 'fee'];\n");
@@ -740,32 +755,46 @@ describe("the waiting batch's tip", () => {
         lands(at, "src/moves.ts", `export const moves = ${moves};\n`);
       };
       const home = practiceAt(at, { line }, [], undefined, undefined, undefined, moving);
-      const formed: (string[] | undefined)[] = [];
-      while (formed.length < 5) {
-        home.later(20 * 60_000);
-        await home.run();
-        formed.push(ids((await home.form(true))?.members));
-      }
-      expect(formed).toEqual([undefined, undefined, undefined, undefined, ["task-title"]]);
+      expect(await home.form(true)).toBeUndefined();
+      await home.run();
+      expect(ids((await home.form(true))?.members)).toEqual(["task-title"]);
     });
 
-    it("goes on with its tries on the new version where the default branch moved during one", async () => {
+    // Intent: INF-25861's approved plan: a batch that forms by itself "waits only for changes being
+    // added, at most 5 minutes", so tries that keep ending hold it no longer than one that hangs.
+    it("forms it with what is in after five minutes, however many tries end meanwhile", async () => {
+      const at = host();
+      const line = Array.from({ length: 8 }, (_, n) => page(at, `part${n}`, 1_000 + n));
+      const formed: (string[] | undefined)[] = [];
+      const minutes = async () => {
+        home.later(61_000);
+        formed.push(ids((await home.form(true))?.members));
+      };
+      const home = practiceAt(at, { line }, [], undefined, undefined, undefined, minutes);
+      expect(await home.form(true)).toBeUndefined();
+      await home.run();
+      expect(formed.slice(0, 5)).toEqual([
+        ...[undefined, undefined, undefined, undefined],
+        ["task-part0", "task-part1", "task-part2", "task-part3"],
+      ]);
+    });
+
+    it("goes on with its tries where the default branch moved during one, and tries none again", async () => {
       const at = host();
       const line = [page(at, "title", 1_000), page(at, "legend", 2_000), page(at, "rows", 3_000)];
       const reads: CombineInput[] = [];
-      let moved: string | undefined;
+      let moved = false;
       const passing = async () => {
         if (moved || reads.length < 2) return;
-        moved = lands(at, "src/other.ts", "export const other = 1;\n");
+        moved = true;
+        lands(at, "src/other.ts", "export const other = 1;\n");
         expect(await home.form(true)).toBeUndefined();
       };
       const home = practiceAt(at, { line }, reads, undefined, undefined, undefined, passing);
       await home.run();
-      expect(tried(reads.slice(0, 2))).toEqual(["task-title", "task-legend"]);
-      expect(reads.slice(2).map(({ onto, changes }) => [ids(changes), onto])).toEqual([
-        [["task-legend"], moved],
-        [["task-rows"], moved],
-      ]);
+      expect(tried(reads)).toEqual(["task-title", "task-legend", "task-rows"]);
+      expect(ids((await home.form(true))?.members)).toEqual(ids(line));
+      expect(reads).toHaveLength(3);
     });
 
     it("waits for no change again whose try ended while a stacked change's branch was moved elsewhere", async () => {
@@ -802,6 +831,42 @@ describe("the waiting batch's tip", () => {
       const home = practiceAt(at, { line: [title, below, above, clashes] });
       await home.run();
       expect(ids((await home.form(true))?.members)).toEqual(["task-title"]);
+    });
+
+    // Intent: INF-19761 and INF-25861's plan: a pass offers its turn while it only reads git, and a
+    // change approved after the batch came due is never waited for.
+    it("saves an approval at once while it writes the branch again, and opens without that change", async () => {
+      const at = host();
+      const home = batchesAt(at);
+      await home.control({ control: "pause" });
+      const title = page(at, "title", 1_000);
+      await home.approve(title);
+      await home.approve(page(at, "legend", 2_000));
+      await home.approve(page(at, "rows", 3_000));
+      await home.settled();
+      expect(home.fits()).toEqual(["task-title", "task-legend", "task-rows"]);
+
+      home.unapproved(title);
+      let letGo = () => {};
+      const writing = new Promise<void>((reached) => {
+        rewriting.held = () => {
+          reached();
+          return new Promise<void>((resolve) => (letGo = resolve));
+        };
+      });
+      await home.control({ control: "resume" });
+      const pass = home.pass();
+      await writing;
+      rewriting.held = undefined;
+      await home.approve(page(at, "grid", 4_000));
+      expect(home.record().line.map(({ taskId }) => taskId)).toContain("task-grid");
+      expect(home.formed()).toBe(0);
+      letGo();
+      await pass;
+      expect(members(home)).toEqual(["task-legend", "task-rows"]);
+      expect(home.formed()).toBe(1);
+      await home.settled();
+      expect(home.fits()).toEqual(["task-grid"]);
     });
 
     it("takes back every change of a stopped batch with those that waited behind it", async () => {

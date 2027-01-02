@@ -22,14 +22,17 @@
   "batchesPanelChangeClashesKey": "Clashes with {key}",
   "batchesPanelChangeClashesTrial": "Clashes on #{number}’s early run",
   "batchesPanelChangeClashesWith": "Clashes with {branch}",
-  "batchesPanelChangeFits": "Fits",
+  "batchesPanelChangeFits": "In the batch",
   "batchesPanelChangeFix": "Fix for the held batch",
+  "batchesPanelChangeInNext": "In the next batch",
   "batchesPanelChangeMoved": "Changed since approval",
+  "batchesPanelChangeMovedCrew": "New version, still with its crewmate",
+  "batchesPanelChangeMovedKept": "New version, your approval kept",
   "batchesPanelChangeRebuilding": "Rebuilding",
   "batchesPanelChangeRebuildingAhead": "Rebuilding, clashed with {key}",
   "batchesPanelChangeRefused": "Can’t join: {reason}",
-  "batchesPanelChangeTrying": "Being tried now",
-  "batchesPanelChangeUnchecked": "Not checked yet",
+  "batchesPanelChangeTrying": "Being added now",
+  "batchesPanelChangeUnchecked": "Waits to be added",
   "batchesPanelChangeWaitsBatchCombine": "Waits for #{number} to combine again",
   "batchesPanelChangeWaitsBatchRepair": "Waits for #{number}’s repair",
   "batchesPanelChangeWaitsFor": "Waits for {key}",
@@ -74,11 +77,13 @@
   "batchesPanelHours": "{hours}h {minutes}m",
   "batchesPanelInQueue": "in merge queue",
   "batchesPanelJoinsAfterBatch": "After #{number}",
-  "batchesPanelJoinsApproved": "Once approved again",
+  "batchesPanelJoinsApproved": "Once you approve it again",
   "batchesPanelJoinsBehind": "Right behind {key}",
   "batchesPanelJoinsChecked": "Once checked",
+  "batchesPanelJoinsCovered": "Once your approval covers it",
   "batchesPanelJoinsHeld": "The held batch",
   "batchesPanelJoinsNext": "The next batch",
+  "batchesPanelJoinsPassed": "Once its checks pass",
   "batchesPanelJoinsPaused": "Once you start or resume",
   "batchesPanelJoinsRebuilt": "Once rebuilt",
   "batchesPanelLastDay": "Last day",
@@ -138,39 +143,29 @@
   "batchesPanelPausedFor": "paused {duration}",
   "batchesPanelPausedHeading": "New batches paused",
   "batchesPanelPausedLine": "You paused new batches at {time}.",
+  "batchesPanelPracticeAdding": {
+    "plural": "count",
+    "one": "{count} being added",
+    "other": "{count} being added"
+  },
   "batchesPanelPracticeCheckedAgo": "checked {duration} ago",
-  "batchesPanelPracticeClashes": {
-    "plural": "count",
-    "one": "{count} clashes",
-    "other": "{count} clash"
-  },
-  "batchesPanelPracticeClashesKey": {
-    "plural": "count",
-    "one": "{count} clashes with {key}",
-    "other": "{count} clash with {key}"
-  },
-  "batchesPanelPracticeClashesWith": {
-    "plural": "count",
-    "one": "{count} clashes with {branch}",
-    "other": "{count} clash with {branch}"
-  },
   "batchesPanelPracticeFits": {
     "plural": "count",
-    "one": "{count} fits",
-    "other": "{count} fit"
+    "one": "{count} in the batch",
+    "other": "{count} in the batch"
   },
   "batchesPanelPracticeHeldNote": "Checked on a snapshot of held #{number}. Waiting changes stay out of its repair.",
-  "batchesPanelPracticeMoved": {
+  "batchesPanelPracticeInNext": {
     "plural": "count",
-    "one": "{count} changed since approval",
-    "other": "{count} changed since approval"
+    "one": "{count} in the next batch",
+    "other": "{count} in the next batch"
   },
   "batchesPanelPracticeOnHeld": "on held snapshot",
   "batchesPanelPracticeOnTrial": "on early run",
   "batchesPanelPracticeRebuilding": {
     "plural": "count",
-    "one": "{count} rebuilding",
-    "other": "{count} rebuilding"
+    "one": "{count} being rebuilt",
+    "other": "{count} being rebuilt"
   },
   "batchesPanelPracticeRefused": {
     "plural": "count",
@@ -178,35 +173,15 @@
     "other": "{count} can’t join"
   },
   "batchesPanelPracticeTrialNote": "Checked on the early run of held #{number}. A change that clashes there is told to rebuild only once that run becomes the batch’s version.",
-  "batchesPanelPracticeTrying": {
-    "plural": "count",
-    "one": "{count} being tried now",
-    "other": "{count} being tried now"
-  },
-  "batchesPanelPracticeUnchecked": {
-    "plural": "count",
-    "one": "{count} not checked yet",
-    "other": "{count} not checked yet"
-  },
-  "batchesPanelPracticeWaitingRepair": {
-    "plural": "count",
-    "one": "{count} waiting on repair",
-    "other": "{count} waiting on repair"
-  },
-  "batchesPanelPracticeWaitsBatchCombine": {
-    "plural": "count",
-    "one": "{count} waits for #{number} to combine again",
-    "other": "{count} wait for #{number} to combine again"
-  },
-  "batchesPanelPracticeWaitsBatchRepair": {
-    "plural": "count",
-    "one": "{count} waits for #{number}’s repair",
-    "other": "{count} wait for #{number}’s repair"
-  },
   "batchesPanelPracticeWaitsFor": {
     "plural": "count",
     "one": "{count} waits for {key}",
     "other": "{count} wait for {key}"
+  },
+  "batchesPanelPracticeWaitsForOthers": {
+    "plural": "count",
+    "one": "{count} waits for another change",
+    "other": "{count} wait for other changes"
   },
   "batchesPanelRepairing": "repairing {duration}",
   "batchesPanelRerunPassed": "rerun passed",

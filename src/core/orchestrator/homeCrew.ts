@@ -272,7 +272,12 @@ export function startHomeCrew({
   workflowEvidence: WorkflowEvidenceService;
   batches: Pick<
     import("../batches/batches").Batches,
-    "record" | "stackDisposition" | "standing" | "checksReading" | "practiceSnapshot"
+    | "record"
+    | "stackDisposition"
+    | "standing"
+    | "checksReading"
+    | "practiceSnapshot"
+    | "savedPractice"
   >;
   forgeFor: HomeForges["forgeFor"];
   /** The home's one gate, shared with Automation's watches. */

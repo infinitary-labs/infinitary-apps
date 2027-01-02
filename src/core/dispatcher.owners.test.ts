@@ -484,6 +484,7 @@ describe("the projects in Settings", () => {
         refuseSquashOnly: ask("may it batch"),
         checksReading: () => undefined,
         practiceSnapshot: () => undefined,
+        savedPractice: () => undefined,
       },
       batchNames: { files: ask("who names the branch", { files: ["ci.yml"] }) },
       ...services,

@@ -109,7 +109,7 @@ import { type AheadOwner, SentAhead } from "./sentAhead";
 import { type StackDisposition, stackReady } from "./stackPractice";
 import { type PushedHow, type StartOwner, startFromTip } from "./startFromTip";
 import { BatchStories, batchTitle, trialMark } from "./stories";
-import type { TaskReads } from "./taskReads";
+import { carriedTo, type TaskReads } from "./taskReads";
 import { membersOf, tipHead } from "./tip";
 import {
   approvedFixInLine,
@@ -458,7 +458,8 @@ export class Batches extends BatchRepairs {
       atBatchAddress: (repo, open) => this.atBatchAddress(repo, open),
       closeAndReadBack: (repo, record, ended) => this.merges.closeAndReadBack(repo, record, ended),
       resumePush: (repo, record) => resumePush(this.pushes, repo, record),
-      startFromTip: (repo, record, phases) => startFromTip(this.starts, repo, record, phases),
+      startFromTip: async (repo, record, phases) =>
+        (await startFromTip(this.starts, repo, record, phases)).record,
       recombine: (repo, record, join) => this.recombine(repo, record, join),
       clashesEnded: (repoId) => this.clashesEnded(repoId),
     });
@@ -522,6 +523,9 @@ export class Batches extends BatchRepairs {
   /** The waiting line's latest practice snapshot for `repoId`, when it still matches the record. */
   practiceSnapshot = (repoId: string): BatchPracticeSnapshot | undefined =>
     this.practice.snapshot(repoId, this.record(repoId));
+  /** The last result saved for the waiting line, which the panel reads while no snapshot matches. */
+  savedPractice = (repoId: string): BatchRecord["checked"] =>
+    this.practice.saved(repoId, this.record(repoId));
 
   /**
    * The end of the tries under way on a project's tip (`BatchPractice.run`) and of what they send
@@ -653,7 +657,8 @@ export class Batches extends BatchRepairs {
    * story revised under a kept approval is. The version already waiting
    * keeps its place and takes the story's title and words, and the pull
    * request that carries it is described again from the story as it reads
-   * now; any other version of the task leaves the line and the batch. A change
+   * now; any other version of the task leaves the line and the batch, except a waiting one
+   * whose approval was carried to this version (`carriedTo`). A change
    * the record names nowhere has nothing there to revise, so it takes no turn
    * and answers while a pass runs, unless a write asked first may still add it.
    * Answers what the confirmed version does to a held batch's early run (`confirmedRun`).
@@ -693,6 +698,15 @@ export class Batches extends BatchRepairs {
       // A story confirmed by a rebuild already in flight does not supersede the restored approval.
       // The ordinary combine still checks what the branch publishes before carrying that approval.
       if (restored && repo && this.options.rebuildApproval?.(restored, repo)) return record;
+      // Nor does one confirmed at the version its approval was carried to, which joins on its checks.
+      const waiting = record.line.find((entry) => entry.taskId === change.taskId);
+      if (
+        waiting &&
+        repo &&
+        declarationsOf(record, waiting).length === 0 &&
+        carriedTo(this.options, repo, waiting) === change.head
+      )
+        return record;
       const next = reworded(record, change);
       restarts = replacedWords(record, change) !== undefined;
       const mine = (entry: { taskId: string }) => entry.taskId === change.taskId;
@@ -962,9 +976,12 @@ export class Batches extends BatchRepairs {
       await this.controls.carry(repoId);
       record = this.record(repoId);
     }
-    if (forms(record, repo.batchGap, this.options.now()))
-      record = await this.recombine(repo, record, "none", { byItself: true });
-    else this.practice.notDue(repoId);
+    if (forms(record, repo.batchGap, this.options.now())) {
+      const made = await startFromTip(this.starts, repo, record, { lap }, true);
+      record = made.record;
+      if (!made.waits && !record.open && !record.pushing)
+        record = await this.recombine(repo, record, "none");
+    } else this.practice.notDue(repoId);
     lap("combine");
     await this.rebuilds.reconcileExcluded(repo);
     lap("excluded");
@@ -993,6 +1010,7 @@ export class Batches extends BatchRepairs {
         {
           ...this.heldAnswers,
           approved: this.options.approved,
+          ...(this.options.repairedTo ? { repairedTo: this.options.repairedTo } : {}),
           ...(this.options.leftLine ? { leftLine: this.options.leftLine } : {}),
           addressMoved: this.options.addressMoved,
         },
@@ -1352,14 +1370,11 @@ export class Batches extends BatchRepairs {
     {
       pushed,
       holdBack = [],
-      byItself = false,
     }: {
       /** The batch branch's version as the host holds it now, where that is not the recorded one. */
       pushed?: string | undefined;
       /** Changes this combine leaves waiting in line, where the saved record names them throughout. */
       holdBack?: readonly BatchChange[];
-      /** A new batch nobody started, which waits for the tries of its line (`BatchPractice.form`). */
-      byItself?: boolean;
     } = {},
   ): Promise<BatchRecord> {
     const forge = this.options.forgeFor(repo);
@@ -1373,8 +1388,10 @@ export class Batches extends BatchRepairs {
       record = await this.unnamedBases.read(repo, record, (caught) => {
         unread ??= caught;
       });
+    // Nor one waiting for the newer version its approval was carried to.
     const ready = (change: BatchChange) =>
-      !takesLine || this.unnamedBases.ready(repo.id, record, change);
+      !carriedTo(this.options, repo, change) &&
+      (!takesLine || this.unnamedBases.ready(repo.id, record, change));
     const wasHeld = Boolean(record.open?.hold);
     const everHeld = Boolean(
       record.open && (record.open.hold !== undefined || record.open.holds !== undefined),
@@ -1427,7 +1444,7 @@ export class Batches extends BatchRepairs {
       !fixTasks.size &&
       !holdBack.length;
     const result = fromTip
-      ? await this.practice.form(repo, input, changes, at, byItself)
+      ? await this.practice.form(repo, input, changes, at)
       : await (this.options.combine ?? combineChanges)({
           ...input,
           changes,
@@ -1571,6 +1588,8 @@ export class Batches extends BatchRepairs {
         origin: repo.origin,
       }),
     );
+    // Only now, since a pass that starts over before its batch opens waits no second time.
+    if (next.open) this.practice.notDue(repo.id);
     for (const left of result.leftOut) {
       if (left.stackMain) {
         this.practice.tellStackMain(repo, left.change, left.reason, left.stackMain);

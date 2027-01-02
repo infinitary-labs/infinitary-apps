@@ -34,7 +34,12 @@ const fix = change("fix", "2");
 
 /** One task in every place the record can name one, by where it stands. */
 const RECORD: BatchRecord = {
-  line: [change("in-line", "3"), change("behind", "4", { after: "ahead" }), change("rebuild", "5")],
+  line: [
+    change("in-line", "3"),
+    change("behind", "4", { after: "ahead" }),
+    change("rebuild", "5"),
+    change("pushed-past", "8"),
+  ],
   open: {
     branch: "infinitary-batch/7c41",
     base: sha("0"),
@@ -113,6 +118,7 @@ const PLACES = [
   "ahead",
   "practiced-ahead",
   "rebuild",
+  "pushed-past",
   "in-batch",
   "left-out",
   "repair",
@@ -136,6 +142,7 @@ function world() {
         held: true,
         entries: [
           { taskId: "in-line", head: sha("3"), state: "waiting-repair", ahead: "practiced-ahead" },
+          { taskId: "pushed-past", head: sha("8"), state: "moved" },
         ],
       }),
       ...batchTaskSources(f.tasks),

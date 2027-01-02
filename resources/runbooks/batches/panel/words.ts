@@ -429,77 +429,68 @@ export function waitShort(repo: PanelBatchRepo): string | undefined {
   return undefined;
 }
 
+/** How a waiting change counts for the next batch: every one counts once, in exactly one of these. */
+export type WaitCount = "in-batch" | "adding" | "rebuilding" | "waits" | "out" | "fix";
+
+const COUNTS: Record<WaitCells["kind"], WaitCount> = {
+  fix: "fix",
+  fits: "in-batch",
+  trying: "adding",
+  unchecked: "adding",
+  "moved-kept": "adding",
+  rebuilding: "rebuilding",
+  "moved-crew": "rebuilding",
+  "waiting-repair": "waits",
+  "waits-for": "waits",
+  "waits-batch": "waits",
+  clashes: "out",
+  "clashes-change": "out",
+  "clashes-branch": "out",
+  moved: "out",
+  refused: "out",
+};
+
 /**
- * The waiting row's counts: how many fit, are rebuilding, wait on an earlier
- * repair, wait for another change named by its key, clash with another change
- * named by its key or with the branch work goes into, changed since approval,
- * can't join as approved, are being tried now, or are not checked yet, with a
- * held batch's declared fix named by its key, so every change in line is counted
- * once and the parts add up to the row's total. A declared fix is never
- * practiced, whichever batch takes it, so it is not counted as unchecked. A
- * saved result ends with how long ago it was last read, until a check of this
- * app run replaces it. Empty when nothing waits. The details card says which snapshot
- * practice read in a note of its own, so it asks for no `snapshot` marker.
+ * The waiting row's counts, read from the waiting batch's branch: how many it holds, are being
+ * added, are being rebuilt, wait for another change or the batch ahead (named while all wait for
+ * the same one), or can't join, whose rows in the details card say why, with a held batch's
+ * declared fix named by its key. Every change in line is counted once, so the parts add up to the
+ * row's total. A saved result ends with how long ago it was last read, until a check of this app
+ * run replaces it. Empty when nothing waits. The details card says which snapshot practice read in
+ * a note of its own, so it asks for no `snapshot` marker.
  */
 export function practiceSummary(repo: PanelBatchRepo, snapshot = true, now = Date.now()): string[] {
-  let fits = 0;
-  let rebuilding = 0;
-  let waitingRepair = 0;
-  let clashes = 0;
-  let waitsBatch = 0;
-  let moved = 0;
-  let refused = 0;
-  let trying = 0;
-  let unchecked = 0;
-  const waitsFor = new Map<string, number>();
-  const clashesKey = new Map<string, number>();
-  const clashesWith = new Map<string, number>();
+  const counts = { "in-batch": 0, adding: 0, rebuilding: 0, waits: 0, out: 0 };
+  const waited = new Set<string | null>();
   const fixes: string[] = [];
-  const batch = waitedBatch(repo);
   for (const change of repo.line) {
-    if (change.fix) fixes.push(taskName(change));
-    else if (change.practice === "fits") fits++;
-    else if (change.practice === "rebuilding") rebuilding++;
-    else if (change.practice === "waiting-repair") waitingRepair++;
-    else if (change.practiceWaitsKey)
-      waitsFor.set(change.practiceWaitsKey, (waitsFor.get(change.practiceWaitsKey) ?? 0) + 1);
-    else if (change.practiceClashes) clashes++;
-    else if (change.practiceClashesKey)
-      clashesKey.set(
-        change.practiceClashesKey,
-        (clashesKey.get(change.practiceClashesKey) ?? 0) + 1,
-      );
-    else if (change.practiceClashesWith)
-      clashesWith.set(
-        change.practiceClashesWith,
-        (clashesWith.get(change.practiceClashesWith) ?? 0) + 1,
-      );
-    else if (change.practiceMoved) moved++;
-    else if (change.practiceRefused) refused++;
-    else if (change.practiceTrying) trying++;
-    else if (change.practiceWaitsBatch && batch) waitsBatch++;
-    else unchecked++;
+    const { kind, ahead } = waitCells(repo, change);
+    const counted = COUNTS[kind];
+    if (counted === "fix") {
+      fixes.push(taskName(change));
+      continue;
+    }
+    counts[counted]++;
+    if (counted === "waits") waited.add(ahead ?? null);
   }
   const parts: string[] = [];
-  if (fits > 0) parts.push(m.batchesPanelPracticeFits({ count: fits }));
-  if (rebuilding > 0) parts.push(m.batchesPanelPracticeRebuilding({ count: rebuilding }));
-  if (waitingRepair > 0) parts.push(m.batchesPanelPracticeWaitingRepair({ count: waitingRepair }));
-  for (const [key, count] of waitsFor) parts.push(m.batchesPanelPracticeWaitsFor({ count, key }));
-  if (clashes > 0) parts.push(m.batchesPanelPracticeClashes({ count: clashes }));
-  for (const [key, count] of clashesKey)
-    parts.push(m.batchesPanelPracticeClashesKey({ count, key }));
-  for (const [branch, count] of clashesWith)
-    parts.push(m.batchesPanelPracticeClashesWith({ count, branch }));
-  if (moved > 0) parts.push(m.batchesPanelPracticeMoved({ count: moved }));
-  if (refused > 0) parts.push(m.batchesPanelPracticeRefused({ count: refused }));
-  if (waitsBatch > 0 && batch)
+  const count = counts["in-batch"];
+  if (count > 0)
     parts.push(
-      batch.held
-        ? m.batchesPanelPracticeWaitsBatchRepair({ count: waitsBatch, number: batch.number })
-        : m.batchesPanelPracticeWaitsBatchCombine({ count: waitsBatch, number: batch.number }),
+      repo.open ? m.batchesPanelPracticeInNext({ count }) : m.batchesPanelPracticeFits({ count }),
     );
-  if (trying > 0) parts.push(m.batchesPanelPracticeTrying({ count: trying }));
-  if (unchecked > 0) parts.push(m.batchesPanelPracticeUnchecked({ count: unchecked }));
+  if (counts.adding > 0) parts.push(m.batchesPanelPracticeAdding({ count: counts.adding }));
+  if (counts.rebuilding > 0)
+    parts.push(m.batchesPanelPracticeRebuilding({ count: counts.rebuilding }));
+  if (counts.waits > 0) {
+    const [key] = waited;
+    parts.push(
+      waited.size === 1 && key
+        ? m.batchesPanelPracticeWaitsFor({ count: counts.waits, key })
+        : m.batchesPanelPracticeWaitsForOthers({ count: counts.waits }),
+    );
+  }
+  if (counts.out > 0) parts.push(m.batchesPanelPracticeRefused({ count: counts.out }));
   if (fixes.length > 0) parts.push(m.batchesPanelFix({ keys: fixes.join(", ") }));
   if (parts.length === 0) return parts;
   if (snapshot && repo.practiceOnTrial) parts.push(m.batchesPanelPracticeOnTrial());
@@ -541,9 +532,11 @@ function fixGoesNext(open: PanelBatchRepo["open"]): boolean {
  * its dot (`kind` names it for the row's hook), and when it joins a batch. A stacked change joins
  * right behind the change it is built on, which is all its column says, as the open batch's
  * number, a pause or the gap's time says it for the rest; a change practice holds back for
- * another change or the stale batch joins once checked, a clash once rebuilt, and one that changed
- * since its approval once its new version is approved. One the batch cannot take joins none: its
- * reason says what it needs.
+ * another change or the stale batch joins once checked, and a clash once rebuilt. One whose new
+ * version is past its approval joins once its checks pass where the approval already covers that
+ * version, once the approval covers it while its crewmate still has it (`practiceMovedNext`), and
+ * once the person approves it again where no approval stands. One the batch cannot take joins none:
+ * its reason says what it needs.
  */
 export type WaitCells = {
   kind:
@@ -556,6 +549,8 @@ export type WaitCells = {
     | "clashes-change"
     | "clashes-branch"
     | "moved"
+    | "moved-crew"
+    | "moved-kept"
     | "refused"
     | "waits-batch"
     | "trying"
@@ -563,6 +558,8 @@ export type WaitCells = {
   state: string;
   tone: "ok" | "busy" | "warn" | "idle" | "ring";
   joins: string;
+  /** What a waiting one waits for, as the counts line names it. */
+  ahead?: string;
 };
 
 export function waitCells(repo: PanelBatchRepo, change: PanelBatchRepo["line"][number]): WaitCells {
@@ -585,6 +582,7 @@ export function waitCells(repo: PanelBatchRepo, change: PanelBatchRepo["line"][n
   if (!change.practice && change.practiceWaitsKey)
     return {
       kind: "waits-for",
+      ahead: change.practiceWaitsKey,
       state: m.batchesPanelChangeWaitsFor({ key: change.practiceWaitsKey }),
       tone: "idle",
       joins: m.batchesPanelJoinsChecked(),
@@ -611,6 +609,20 @@ export function waitCells(repo: PanelBatchRepo, change: PanelBatchRepo["line"][n
       tone: "warn",
       joins: m.batchesPanelJoinsRebuilt(),
     };
+  if (!change.practice && change.practiceMoved && change.practiceMovedNext === "crew")
+    return {
+      kind: "moved-crew",
+      state: m.batchesPanelChangeMovedCrew(),
+      tone: "busy",
+      joins: m.batchesPanelJoinsCovered(),
+    };
+  if (!change.practice && change.practiceMoved && change.practiceMovedNext === "checks")
+    return {
+      kind: "moved-kept",
+      state: m.batchesPanelChangeMovedKept(),
+      tone: "busy",
+      joins: m.batchesPanelJoinsPassed(),
+    };
   if (!change.practice && change.practiceMoved)
     return {
       kind: "moved",
@@ -630,6 +642,7 @@ export function waitCells(repo: PanelBatchRepo, change: PanelBatchRepo["line"][n
   if (!change.practice && change.practiceWaitsBatch && batch)
     return {
       kind: "waits-batch",
+      ahead: `#${batch.number}`,
       state: batch.held
         ? m.batchesPanelChangeWaitsBatchRepair({ number: batch.number })
         : m.batchesPanelChangeWaitsBatchCombine({ number: batch.number }),
@@ -639,7 +652,12 @@ export function waitCells(repo: PanelBatchRepo, change: PanelBatchRepo["line"][n
   const ahead = change.practiceAheadKey;
   switch (change.practice) {
     case "fits":
-      return { kind: "fits", state: m.batchesPanelChangeFits(), tone: "ok", joins };
+      return {
+        kind: "fits",
+        state: repo.open ? m.batchesPanelChangeInNext() : m.batchesPanelChangeFits(),
+        tone: "ok",
+        joins,
+      };
     case "rebuilding":
       return {
         kind: "rebuilding",
@@ -652,6 +670,7 @@ export function waitCells(repo: PanelBatchRepo, change: PanelBatchRepo["line"][n
     case "waiting-repair":
       return {
         kind: "waiting-repair",
+        ...(ahead ? { ahead } : {}),
         state: ahead
           ? m.batchesPanelChangeWaitsRepairAhead({ key: ahead })
           : m.batchesPanelChangeWaitsRepair(),

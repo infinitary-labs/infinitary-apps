@@ -233,7 +233,7 @@ test("approved changes of a batched project merge in batches of the captain's ow
       ).split("\n");
       return { commit, parent, subject };
     };
-    await expect(fitting).toContainText(panelWords.batchesPanelPracticeFits({ count: 1 }), {
+    await expect(fitting).toContainText(panelWords.batchesPanelPracticeInNext({ count: 1 }), {
       timeout: 30_000,
     });
     await expect
@@ -241,7 +241,7 @@ test("approved changes of a batched project merge in batches of the captain's ow
       .toBe(ownBatchTitle("export"));
     const exportFitted = waitingBatch().commit;
     await approve("legend");
-    await expect(fitting).toContainText(panelWords.batchesPanelPracticeFits({ count: 2 }), {
+    await expect(fitting).toContainText(panelWords.batchesPanelPracticeInNext({ count: 2 }), {
       timeout: 30_000,
     });
     await expect.poll(() => waitingBatch().parent, { timeout: 30_000 }).toBe(exportFitted);

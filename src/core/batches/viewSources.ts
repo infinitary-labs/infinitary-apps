@@ -11,7 +11,7 @@ import { type BatchesViewSources, batchesView } from "./view";
 /** What `batches.list` answers now (docs/forge.md, "The Batches panel"). */
 export function batchesViewOf(services: {
   repos: RepoRegistry;
-  batches: Pick<Batches, "checksReading" | "practiceSnapshot">;
+  batches: Pick<Batches, "checksReading" | "practiceSnapshot" | "savedPractice">;
   tasks: TaskService;
 }): BatchesView {
   return batchesView({
@@ -20,6 +20,7 @@ export function batchesViewOf(services: {
     place: (repo) => forgePlace(forgeOf(repo.origin)) ?? undefined,
     reading: (repoId) => services.batches.checksReading(repoId),
     practice: (repoId) => services.batches.practiceSnapshot(repoId),
+    savedPractice: (repoId) => services.batches.savedPractice(repoId),
     ...batchTaskSources(services.tasks),
     now: Date.now(),
   });
@@ -36,7 +37,13 @@ export function batchTaskSources(
     },
     approval: (taskId) => {
       const kept = standingAuthorization(tasks.get(taskId)?.delivery);
-      return kept ? { head: candidateHead(kept), waits: kept.waiting?.on ?? null } : undefined;
+      return kept
+        ? {
+            head: candidateHead(kept),
+            waits: kept.waiting?.on ?? null,
+            carriedFrom: kept.lineage.map((step) => step.fromHead),
+          }
+        : undefined;
     },
     review: (taskId) =>
       tasks.graph

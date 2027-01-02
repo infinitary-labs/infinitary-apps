@@ -46,6 +46,9 @@ it("tells the first mate and the repair once, as it fails, why git could not com
   await approve(
     change(code, { taskId: "task-total", title: "feat: sum", files: total, approvedAt: 2_000 }),
   );
+  // It forms once both are in its branch.
+  await at.pass();
+  await at.batches().fitted(REPO);
   await at.pass();
   expect(at.members()).toEqual(["task-parser", "task-total"]);
   at.forge.report([{ name: "unit-tests", state: "failure" }]);

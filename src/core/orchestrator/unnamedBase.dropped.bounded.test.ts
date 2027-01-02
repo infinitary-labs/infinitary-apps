@@ -1,10 +1,10 @@
-import { cpSync } from "node:fs";
+import { cpSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { standInGit } from "../../../tests/helpers/batchHost";
 import {
   AT,
-  dropCalls,
+  answersInTurn,
   everyDrop,
   type Host,
   host,
@@ -32,9 +32,21 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-// Integration budget (docs/test-cohorts/dropped-branch-reads.md): 16 lines and their batches to a
+/** While the app reads the branch of a waiting change, `file` exists, for the host to drop that read by. */
+const reading = vi.hoisted(() => ({ file: "", branch: "" }));
+vi.mock("../batches/combine", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../batches/combine")>();
+  const headHere: typeof real.headHere = async (input) => {
+    if (!reading.file || input.branch !== reading.branch) return real.headHere(input);
+    writeFileSync(reading.file, "");
+    return real.headHere(input).finally(() => rmSync(reading.file, { force: true }));
+  };
+  return { ...real, headHere };
+});
+
+// Integration budget (docs/test-cohorts/dropped-branch-reads.md): 32 lines and their batches to a
 // test, on real git against a bare host.
-vi.setConfig({ testTimeout: 60_000 });
+vi.setConfig({ testTimeout: 120_000 });
 
 /**
  * Intent: INF-19887's goal: "when a batch forms, a fetch that drops while the app reads what a
@@ -47,14 +59,19 @@ vi.setConfig({ testTimeout: 60_000 });
  * other change: a batch forms from the rest while it is still to be read (docs/forge.md, "What a
  * waiting change is built on").
  *
- * Bounded check: every set of drops among the first four calls, enough for a pass and the combine it
- * starts to both give up on that branch, for a branch at its approved version and one that is gone,
- * on a project folder that does not hold that version yet, through the app's own wiring, line and
- * combine over real git. The host's pull request is a stand-in.
+ * Bounded check: every set of drops among the first four calls, each alone and with every read of
+ * that branch dropped until a batch opens, for a branch at its approved version and one that is
+ * gone, on a project folder that does not hold that version yet, through the app's own wiring, line
+ * and combine over real git. The host's pull request is a stand-in.
  */
 const STATES = ["approved", "gone"] as const;
 type State = (typeof STATES)[number];
 const CALLS = 4;
+const DROPS = everyDrop(CALLS).flatMap((turns) =>
+  [false, true].map((untilOpen) => ({ turns, untilOpen })),
+);
+/** More passes than any set of those drops takes to settle: each run beside a pass may end on one. */
+const PASSES = 10;
 const ORIGIN = "https://github.com/acme/meter.git";
 
 let project: { at: Host; parser: Change; panel: Change; csv: Change };
@@ -77,10 +94,11 @@ beforeAll(() => {
 });
 
 /**
- * The line with the moved change ahead of one of its own, after each pass until it reads `settled`.
+ * The line with the moved change ahead of one of its own, after each pass until it reads `settled`,
+ * and whether a batch stood open with that change not read yet.
  * A batch that formed while that change was still to be read merges, so the next one takes it up.
  */
-async function passes(state: State, drops: readonly number[], settled: readonly string[]) {
+async function passes(state: State, drops: (typeof DROPS)[number], settled: readonly string[]) {
   const { parser, panel, csv } = project;
   // Each run starts from a folder that fetched nothing yet.
   const folder = join(scratchDir("infinitary-dropped-base-"), "home");
@@ -89,7 +107,10 @@ async function passes(state: State, drops: readonly number[], settled: readonly 
   const gone = `refs/heads/${branchOf(panel)}`;
   if (state === "gone") run(lives.bare, "update-ref", "-d", gone);
   try {
-    dropCalls(lives, drops);
+    const file = join(folder, "..", "reading");
+    Object.assign(reading, { file: drops.untilOpen ? file : "", branch: branchOf(panel) });
+    const dropped = `case " ${drops.turns.join(" ")} " in *" $((n)) "*) true;; *) [ -e "${file}" ];; esac`;
+    answersInTurn(lives, dropped, "exit 1");
     const answering = run(folder, "remote", "get-url", "origin");
     run(folder, "config", `url.${answering}.insteadOf`, ORIGIN);
     const at = home(
@@ -125,11 +146,28 @@ async function passes(state: State, drops: readonly number[], settled: readonly 
       [csv.id]: "export",
     };
     const seen: string[] = [];
-    while (!settled.includes(seen.at(-1) ?? "") && seen.length < CALLS) {
+    let unread = false;
+    const saving = at.repos.recordBatch.bind(at.repos);
+    vi.spyOn(at.repos, "recordBatch").mockImplementation((id, next, ...more) => {
+      const waiting = next.line.find(({ taskId }) => taskId === panel.id);
+      if (next.open && waiting && waiting.baseRead === undefined) unread = true;
+      if (next.open) reading.file = "";
+      return saving(id, next, ...more);
+    });
+    // A run whose connection dropped added nothing: the app logs it, and its next pass runs again.
+    const tried = () =>
+      at
+        .batches()
+        .fitted(REPO)
+        .catch((caught: unknown) => {
+          if (!String(caught).includes("Could not read from remote repository")) throw caught;
+        });
+    while (!settled.includes(seen.at(-1) ?? "") && seen.length < PASSES) {
       if (state === "gone" && at.members())
         at.forge.report([{ name: "build", state: "success" }], "clean");
+      // This pass joins the one a finished try asks for, or follows it.
+      await tried();
       await at.pass();
-      await at.batches().fitted(REPO);
       const { open, line, leftOut } = at.record();
       seen.push(
         [
@@ -144,7 +182,8 @@ async function passes(state: State, drops: readonly number[], settled: readonly 
         ].join(", "),
       );
     }
-    return seen;
+    await tried();
+    return { seen, unread };
   } finally {
     if (state === "gone") run(lives.bare, "update-ref", gone, panel.head);
   }
@@ -159,10 +198,10 @@ describe("what a waiting change sits on, read over a connection that drops", () 
     }[state];
     const wrong: { drops: string; seen: string[] }[] = [];
     let unread = 0;
-    for (const drops of everyDrop(CALLS)) {
-      const seen = await passes(state, drops, settled);
-      if (!settled.includes(seen.at(-1) ?? "")) wrong.push({ drops: drops.join(" "), seen });
-      if (seen[0] === "carries export: src/export.ts, panel waits") unread += 1;
+    for (const drops of DROPS) {
+      const { seen, unread: open } = await passes(state, drops, settled);
+      if (!settled.includes(seen.at(-1) ?? "")) wrong.push({ drops: JSON.stringify(drops), seen });
+      if (open) unread += 1;
     }
     expect(wrong).toEqual([]);
     // Some drops left it unread as the batch formed, so no run passed for want of a drop that bit.

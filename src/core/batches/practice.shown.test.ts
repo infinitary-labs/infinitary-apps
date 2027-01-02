@@ -20,7 +20,9 @@ vi.setConfig({ testTimeout: 60_000 });
 // Intent: the captain's ask "why the 7 not checked stay not checked for a long time?" (INF-19268,
 // approved plan, "Fit result shown"). As one rule: each approved waiting change reads as being
 // tried while its first try runs, shows its result as soon as its own try ends, whatever is still
-// to be tried, and keeps that result while the tip is built again until its own next try ends.
+// to be tried, and keeps why it is out while the tip is built again until its own next try ends.
+// INF-25861's approved plan, "The panel counts from the branch", is newer for one that fitted: off
+// the waiting batch's branch it is being added again, and says so.
 // Bounded check: every order of three changes, two that clash with each other and one that adds
 // nothing, through the first tries and through each way the tip is built again.
 
@@ -133,29 +135,39 @@ describe("each waiting change's own result", () => {
     "the branch work goes into gained a clashing edit": (at) =>
       land(at, "src/report.ts", "export const rows = ['date', 'net'];\n"),
   };
-  it.each(Object.keys(REBUILT))("stays until its own next try ends when %s", async (way) => {
-    let retried = 0;
-    for (const order of ORDERS) {
-      const { at, changes } = project();
-      const before = practiceAt(at, { line: lineOf(order, changes) });
-      await before.run();
-      const last = shownBy(before);
-      REBUILT[way]?.(at);
-      run(at.home, "update-ref", "-d", "refs/infinitary/practice/tip");
+  it.each(Object.keys(REBUILT))(
+    "stays until its own next try ends, or is being added again off the branch, when %s",
+    async (way) => {
+      let retried = 0;
+      for (const order of ORDERS) {
+        const { at, changes } = project();
+        const before = practiceAt(at, { line: lineOf(order, changes) });
+        await before.run();
+        const last = shownBy(before);
+        REBUILT[way]?.(at);
+        run(at.home, "update-ref", "-d", "refs/infinitary/practice/tip");
 
-      const { home, steps } = watched(at, before.record());
-      await home.run();
-      retried += steps.length;
-      steps.forEach(({ shown }, step) => {
-        const ended = steps.slice(0, step).map(({ trying }) => trying);
-        for (const id of order)
-          if (!ended.includes(id)) expect(shown[id], `${order}: ${id}`).toBe(last[id]);
-      });
-      expect(Object.values(shownBy(home)), String(order)).not.toContain("not checked yet");
-    }
-    // The change that fits and the one that adds nothing, at the least, in each of six orders.
-    expect(retried).toBeGreaterThanOrEqual(12);
-  });
+        const { home, steps } = watched(at, before.record());
+        await home.run();
+        retried += steps.length;
+        steps.forEach(({ shown }, step) => {
+          const ended = steps.slice(0, step).map(({ trying }) => trying);
+          for (const id of order)
+            if (!ended.includes(id))
+              expect(shown[id], `${order}: ${id}`).toBe(
+                last[id] !== "fits"
+                  ? last[id]
+                  : id === steps[step]?.trying
+                    ? "being tried"
+                    : "not checked yet",
+              );
+        });
+        expect(Object.values(shownBy(home)), String(order)).not.toContain("not checked yet");
+      }
+      // The change that fits and the one that adds nothing, at the least, in each of six orders.
+      expect(retried).toBeGreaterThanOrEqual(12);
+    },
+  );
 
   it.each([1, 2, 3])("survives the app closing during try %i", async (stopAt) => {
     for (const order of ORDERS) {
@@ -181,7 +193,11 @@ describe("each waiting change's own result", () => {
         for (const id of order)
           if (!redone.includes(id))
             expect(shown[id], `${order}: ${id}`).toBe(
-              ended(id) ? own[id] : id === trying ? "being tried" : "not checked yet",
+              ended(id) && own[id] !== "fits"
+                ? own[id]
+                : id === trying
+                  ? "being tried"
+                  : "not checked yet",
             );
       });
     }

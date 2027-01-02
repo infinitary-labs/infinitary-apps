@@ -710,6 +710,9 @@ it.each([
         at: n + 1,
       });
     await at.batches().control(REPO, { control: "resume" });
+    // It forms once no change is still being added to the branch.
+    await at.pass();
+    await at.batches().fitted(REPO);
     await at.pass();
 
     expect(at.members() ?? []).toEqual(landed ? [] : [PARSER.id]);

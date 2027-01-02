@@ -24,14 +24,17 @@
   "batchesPanelChangeClashesKey": "Koliduje s úkolem {key}",
   "batchesPanelChangeClashesTrial": "Koliduje v předběžném běhu dávky #{number}",
   "batchesPanelChangeClashesWith": "Koliduje s větví {branch}",
-  "batchesPanelChangeFits": "Zapadá",
+  "batchesPanelChangeFits": "V dávce",
   "batchesPanelChangeFix": "Úprava zadržené dávky",
+  "batchesPanelChangeInNext": "V další dávce",
   "batchesPanelChangeMoved": "Změněno od schválení",
+  "batchesPanelChangeMovedCrew": "Nová verze, zatím u člena posádky",
+  "batchesPanelChangeMovedKept": "Nová verze, vaše schválení platí",
   "batchesPanelChangeRebuilding": "Znovu se sestavuje",
   "batchesPanelChangeRebuildingAhead": "Znovu se sestavuje – kolidovala s úkolem {key}",
   "batchesPanelChangeRefused": "Nemůže se přidat: {reason}",
-  "batchesPanelChangeTrying": "Právě se zkouší",
-  "batchesPanelChangeUnchecked": "Zatím nezkontrolováno",
+  "batchesPanelChangeTrying": "Právě se přidává",
+  "batchesPanelChangeUnchecked": "Čeká na přidání",
   "batchesPanelChangeWaitsBatchCombine": "Čeká, až se dávka #{number} znovu spojí",
   "batchesPanelChangeWaitsBatchRepair": "Čeká na opravu dávky #{number}",
   "batchesPanelChangeWaitsFor": "Čeká na úkol {key}",
@@ -78,11 +81,13 @@
   "batchesPanelHours": "{hours} h {minutes} min",
   "batchesPanelInQueue": "ve frontě sloučení",
   "batchesPanelJoinsAfterBatch": "Po dávce #{number}",
-  "batchesPanelJoinsApproved": "Po novém schválení",
+  "batchesPanelJoinsApproved": "Až ji znovu schválíte",
   "batchesPanelJoinsBehind": "Hned za úkolem {key}",
   "batchesPanelJoinsChecked": "Po kontrole",
+  "batchesPanelJoinsCovered": "Až na ni bude platit vaše schválení",
   "batchesPanelJoinsHeld": "Do zadržené dávky",
   "batchesPanelJoinsNext": "Do další dávky",
+  "batchesPanelJoinsPassed": "Až projdou její kontroly",
   "batchesPanelJoinsPaused": "Až dávky spustíte nebo obnovíte",
   "batchesPanelJoinsRebuilt": "Po novém sestavení",
   "batchesPanelLastDay": "Poslední den",
@@ -148,42 +153,28 @@
   "batchesPanelPausedFor": "pozastaveno {duration}",
   "batchesPanelPausedHeading": "Nové dávky pozastaveny",
   "batchesPanelPausedLine": "Nové dávky jsou na váš pokyn pozastavené od {time}.",
+  "batchesPanelPracticeAdding": {
+    "plural": "count",
+    "one": "{count} se přidává",
+    "few": "{count} se přidávají",
+    "many": "{count} se přidává",
+    "other": "{count} se přidává"
+  },
   "batchesPanelPracticeCheckedAgo": "zkontrolováno před {duration}",
-  "batchesPanelPracticeClashes": {
-    "plural": "count",
-    "one": "{count} koliduje",
-    "few": "{count} kolidují",
-    "many": "{count} koliduje",
-    "other": "{count} koliduje"
-  },
-  "batchesPanelPracticeClashesKey": {
-    "plural": "count",
-    "one": "{count} koliduje s úkolem {key}",
-    "few": "{count} kolidují s úkolem {key}",
-    "many": "{count} koliduje s úkolem {key}",
-    "other": "{count} koliduje s úkolem {key}"
-  },
-  "batchesPanelPracticeClashesWith": {
-    "plural": "count",
-    "one": "{count} koliduje s větví {branch}",
-    "few": "{count} kolidují s větví {branch}",
-    "many": "{count} koliduje s větví {branch}",
-    "other": "{count} koliduje s větví {branch}"
-  },
   "batchesPanelPracticeFits": {
     "plural": "count",
-    "one": "{count} zapadá",
-    "few": "{count} zapadají",
-    "many": "{count} zapadá",
-    "other": "{count} zapadá"
+    "one": "{count} v dávce",
+    "few": "{count} v dávce",
+    "many": "{count} v dávce",
+    "other": "{count} v dávce"
   },
   "batchesPanelPracticeHeldNote": "Zkontrolováno na snímku zadržené dávky #{number}. Čekající změny zůstávají mimo její opravu.",
-  "batchesPanelPracticeMoved": {
+  "batchesPanelPracticeInNext": {
     "plural": "count",
-    "one": "{count} změněná od schválení",
-    "few": "{count} změněné od schválení",
-    "many": "{count} změněné od schválení",
-    "other": "{count} změněných od schválení"
+    "one": "{count} v další dávce",
+    "few": "{count} v další dávce",
+    "many": "{count} v další dávce",
+    "other": "{count} v další dávce"
   },
   "batchesPanelPracticeOnHeld": "na snímku zadržené dávky",
   "batchesPanelPracticeOnTrial": "v předběžném běhu",
@@ -202,47 +193,19 @@
     "other": "{count} se nemůže přidat"
   },
   "batchesPanelPracticeTrialNote": "Zkontrolováno v předběžném běhu zadržené dávky #{number}. Změna, která tam koliduje, dostane pokyn k novému sestavení, až když se tento běh stane verzí dávky.",
-  "batchesPanelPracticeTrying": {
-    "plural": "count",
-    "one": "{count} se právě zkouší",
-    "few": "{count} se právě zkoušejí",
-    "many": "{count} se právě zkouší",
-    "other": "{count} se právě zkouší"
-  },
-  "batchesPanelPracticeUnchecked": {
-    "plural": "count",
-    "one": "{count} zatím nezkontrolovaná",
-    "few": "{count} zatím nezkontrolované",
-    "many": "{count} zatím nezkontrolované",
-    "other": "{count} zatím nezkontrolovaných"
-  },
-  "batchesPanelPracticeWaitingRepair": {
-    "plural": "count",
-    "one": "{count} čeká na opravu",
-    "few": "{count} čekají na opravu",
-    "many": "{count} čeká na opravu",
-    "other": "{count} čeká na opravu"
-  },
-  "batchesPanelPracticeWaitsBatchCombine": {
-    "plural": "count",
-    "one": "{count} čeká, až se dávka #{number} znovu spojí",
-    "few": "{count} čekají, až se dávka #{number} znovu spojí",
-    "many": "{count} čeká, až se dávka #{number} znovu spojí",
-    "other": "{count} čeká, až se dávka #{number} znovu spojí"
-  },
-  "batchesPanelPracticeWaitsBatchRepair": {
-    "plural": "count",
-    "one": "{count} čeká na opravu dávky #{number}",
-    "few": "{count} čekají na opravu dávky #{number}",
-    "many": "{count} čeká na opravu dávky #{number}",
-    "other": "{count} čeká na opravu dávky #{number}"
-  },
   "batchesPanelPracticeWaitsFor": {
     "plural": "count",
     "one": "{count} čeká na úkol {key}",
     "few": "{count} čekají na úkol {key}",
     "many": "{count} čeká na úkol {key}",
     "other": "{count} čeká na úkol {key}"
+  },
+  "batchesPanelPracticeWaitsForOthers": {
+    "plural": "count",
+    "one": "{count} čeká na jinou změnu",
+    "few": "{count} čekají na jiné změny",
+    "many": "{count} čeká na jiné změny",
+    "other": "{count} čeká na jiné změny"
   },
   "batchesPanelRepairing": "oprava běží {duration}",
   "batchesPanelRerunPassed": "opakování prošlo",

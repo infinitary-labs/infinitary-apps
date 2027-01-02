@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with {
@@ -154,19 +155,11 @@ test("each waiting change shows its own result as its try ends, while the next i
     };
     const fits = words.batchesPanelPracticeFits({ count: 3 });
 
-    await says(
-      "trying",
-      [
-        fits,
-        words.batchesPanelPracticeTrying({ count: 1 }),
-        words.batchesPanelPracticeUnchecked({ count: 1 }),
-      ],
-      {
-        [CHANGES.legend]: words.batchesPanelChangeFits(),
-        [CLASHING.colors]: words.batchesPanelChangeTrying(),
-        [CLASHING.order]: words.batchesPanelChangeUnchecked(),
-      },
-    );
+    await says("trying", [fits, words.batchesPanelPracticeAdding({ count: 2 })], {
+      [CHANGES.legend]: words.batchesPanelChangeFits(),
+      [CLASHING.colors]: words.batchesPanelChangeTrying(),
+      [CLASHING.order]: words.batchesPanelChangeUnchecked(),
+    });
 
     letTry("colors");
     const rebuilding = words.batchesPanelChangeRebuildingAhead({ key: keys.legend });
@@ -174,8 +167,8 @@ test("each waiting change shows its own result as its try ends, while the next i
       "clash",
       [
         fits,
+        words.batchesPanelPracticeAdding({ count: 1 }),
         words.batchesPanelPracticeRebuilding({ count: 1 }),
-        words.batchesPanelPracticeTrying({ count: 1 }),
       ],
       {
         [CLASHING.colors]: rebuilding,
@@ -190,6 +183,95 @@ test("each waiting change shows its own result as its try ends, while the next i
       [CLASHING.colors]: rebuilding,
       [CLASHING.order]: rebuilding,
     });
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
+
+/**
+ * The approved rule that what the waiting batch's branch holds is the batch, and the panel counts
+ * from that branch.
+ *
+ * - Promised result: a change that came off the branch is not counted in the batch while it is
+ *   added again, a Start now opens with the changes the branch holds and does not wait for it, and
+ *   once it fits again it counts in the next batch.
+ * - Data: the project above without the clashing changes, its default branch gaining an edit of the
+ *   legend change's file, and git holding that change's second try until the test lets it go on.
+ * - Completion signal: the counts line's and the details card's own words, and the pull request the
+ *   stand-in holds.
+ * - Platform prerequisites and shared resources: as above.
+ */
+test("a change that came off the waiting batch's branch is not counted in it until it is back", async () => {
+  test.setTimeout(3 * 60_000);
+  const { launched, github, repoDir, letTry } = await launchChecking({
+    paused: true,
+    held: "legend",
+  });
+  const { page } = launched;
+  const evidence =
+    test.info().repeatEachIndex === 0 ? process.env.INFINITARY_TASK_EVIDENCE_DIR : undefined;
+  const git = (...args: string[]) =>
+    execFileSync("git", ["-C", repoDir, ...args], { stdio: "pipe" })
+      .toString()
+      .trim();
+  try {
+    const panel = batchesPanel(page);
+    await expect(panel).toBeAttached({ timeout: 30_000 });
+    if ((await panel.getAttribute("data-side-panel-collapsed")) !== null)
+      await panel.getByRole("button", { name: `Expand ${batchesManifest.title}` }).click();
+    await panelHeaderButton(page, PANEL, "open").click();
+    const details = shownPanelCardBody(page, PANEL, "details").locator(
+      "[data-batches-details-line]",
+    );
+    const body = panelBody(page, PANEL);
+    const says = async (step: string, parts: string[], legend: string) => {
+      await expect(body.locator("[data-batches-line-practice]")).toHaveText(parts.join(FACT_GAP), {
+        timeout: 30_000,
+      });
+      await expect(details.getByRole("row").filter({ hasText: CHANGES.legend })).toContainText(
+        legend,
+      );
+      if (!evidence) return;
+      await regionShot(panel, join(evidence, `panel-${step}-after.png`));
+      await regionShot(details, join(evidence, `details-${step}-after.png`));
+    };
+    await says(
+      "all-in",
+      [words.batchesPanelPracticeFits({ count: 3 })],
+      words.batchesPanelChangeFits(),
+    );
+
+    // e2e-fixture: input -- the default branch gains an edit of the legend change's file.
+    writeFileSync(join(repoDir, "legend.txt"), "The legend has its own file now\n");
+    git("add", "legend.txt");
+    git("commit", "--quiet", "-m", "docs(chart): say where the legend is drawn");
+    await says(
+      "came-off",
+      [
+        words.batchesPanelPracticeFits({ count: 2 }),
+        words.batchesPanelPracticeAdding({ count: 1 }),
+      ],
+      words.batchesPanelChangeTrying(),
+    );
+
+    github.setChecks(RUNNING.map((check) => ({ ...check })));
+    const startNow = body.locator(`[data-batches-stop="start-now:${REPO}"]`);
+    await focusOn(startNow);
+    await pressKey(startNow, "Enter");
+    await expect.poll(() => github.pulls().length, { timeout: 30_000 }).toBe(1);
+    const branch = github.pulls()[0]?.branch as string;
+    expect(git("log", "--reverse", "--format=%s", `main..${branch}`).split("\n")).toEqual([
+      CHANGES.parser,
+      CHANGES.export,
+    ]);
+
+    letTry("legend");
+    await says(
+      "batch-open",
+      [words.batchesPanelPracticeInNext({ count: 1 })],
+      words.batchesPanelChangeInNext(),
+    );
   } finally {
     await launched.close();
     await github.close();

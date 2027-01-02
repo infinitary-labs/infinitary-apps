@@ -859,8 +859,8 @@ export function joinedSince(record: BatchRecord, at: number): BatchChange[] {
 
 /** Whether a change is one of `changes`, at the same version. */
 export const versionIn =
-  (changes: readonly BatchChange[]) =>
-  ({ taskId, head }: BatchChange): boolean =>
+  (changes: readonly Pick<BatchChange, "taskId" | "head">[]) =>
+  ({ taskId, head }: Pick<BatchChange, "taskId" | "head">): boolean =>
     changes.some((entry) => entry.taskId === taskId && entry.head === head);
 
 /** Whether a version in line came back from a rebuild, or was built on a batch unprompted. */
@@ -1065,8 +1065,15 @@ export function combined(
       })()
     : undefined;
   const { repairSet: _oldRs, ...restNoRs } = rest;
+  const { checked } = rest;
   return {
     ...restNoRs,
+    // A new batch took all the waiting batch's branch held, so nothing left in line is in it.
+    ...(checked && open && !previous
+      ? {
+          checked: { ...checked, entries: checked.entries.filter(({ state }) => state !== "fits") },
+        }
+      : {}),
     ...(nextRepairSet ? { repairSet: nextRepairSet } : {}),
     ...(formed !== undefined ? { formed } : {}),
     // A change whose base did not combine goes back in line, in approval order.

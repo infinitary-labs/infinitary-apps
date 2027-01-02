@@ -23,14 +23,17 @@
   "batchesPanelChangeClashesKey": "Em conflito com {key}",
   "batchesPanelChangeClashesTrial": "Em conflito na execução antecipada de #{number}",
   "batchesPanelChangeClashesWith": "Em conflito com {branch}",
-  "batchesPanelChangeFits": "Encaixa",
+  "batchesPanelChangeFits": "No lote",
   "batchesPanelChangeFix": "Correção do lote retido",
+  "batchesPanelChangeInNext": "No próximo lote",
   "batchesPanelChangeMoved": "Alterada desde a aprovação",
+  "batchesPanelChangeMovedCrew": "Nova versão, ainda com o tripulante",
+  "batchesPanelChangeMovedKept": "Nova versão, sua aprovação continua",
   "batchesPanelChangeRebuilding": "Reconstruindo",
   "batchesPanelChangeRebuildingAhead": "Reconstruindo, conflito com {key}",
   "batchesPanelChangeRefused": "Não pode entrar: {reason}",
-  "batchesPanelChangeTrying": "Em teste agora",
-  "batchesPanelChangeUnchecked": "Ainda não verificada",
+  "batchesPanelChangeTrying": "Sendo adicionada agora",
+  "batchesPanelChangeUnchecked": "Aguarda ser adicionada",
   "batchesPanelChangeWaitsBatchCombine": "Aguarda #{number} ser combinado de novo",
   "batchesPanelChangeWaitsBatchRepair": "Aguarda o reparo de #{number}",
   "batchesPanelChangeWaitsFor": "Aguarda {key}",
@@ -76,11 +79,13 @@
   "batchesPanelHours": "{hours} h {minutes} min",
   "batchesPanelInQueue": "na fila de mesclagem",
   "batchesPanelJoinsAfterBatch": "Depois do #{number}",
-  "batchesPanelJoinsApproved": "Depois de aprovada de novo",
+  "batchesPanelJoinsApproved": "Quando você aprovar de novo",
   "batchesPanelJoinsBehind": "Logo depois de {key}",
   "batchesPanelJoinsChecked": "Depois de verificada",
+  "batchesPanelJoinsCovered": "Quando sua aprovação valer para ela",
   "batchesPanelJoinsHeld": "No lote retido",
   "batchesPanelJoinsNext": "No próximo lote",
+  "batchesPanelJoinsPassed": "Quando as verificações passarem",
   "batchesPanelJoinsPaused": "Quando você começar ou retomar",
   "batchesPanelJoinsRebuilt": "Depois de reconstruída",
   "batchesPanelLastDay": "Último dia",
@@ -143,45 +148,33 @@
   "batchesPanelPausedFor": "pausado há {duration}",
   "batchesPanelPausedHeading": "Novos lotes pausados",
   "batchesPanelPausedLine": "Você pausou novos lotes às {time}.",
+  "batchesPanelPracticeAdding": {
+    "plural": "count",
+    "one": "{count} sendo adicionada",
+    "many": "{count} sendo adicionadas",
+    "other": "{count} sendo adicionadas"
+  },
   "batchesPanelPracticeCheckedAgo": "verificado há {duration}",
-  "batchesPanelPracticeClashes": {
-    "plural": "count",
-    "one": "{count} em conflito",
-    "many": "{count} em conflito",
-    "other": "{count} em conflito"
-  },
-  "batchesPanelPracticeClashesKey": {
-    "plural": "count",
-    "one": "{count} em conflito com {key}",
-    "many": "{count} em conflito com {key}",
-    "other": "{count} em conflito com {key}"
-  },
-  "batchesPanelPracticeClashesWith": {
-    "plural": "count",
-    "one": "{count} em conflito com {branch}",
-    "many": "{count} em conflito com {branch}",
-    "other": "{count} em conflito com {branch}"
-  },
   "batchesPanelPracticeFits": {
     "plural": "count",
-    "one": "{count} encaixa",
-    "many": "{count} encaixam",
-    "other": "{count} encaixam"
+    "one": "{count} no lote",
+    "many": "{count} no lote",
+    "other": "{count} no lote"
   },
   "batchesPanelPracticeHeldNote": "Verificado em um retrato do lote retido #{number}. As mudanças em espera ficam fora do reparo.",
-  "batchesPanelPracticeMoved": {
+  "batchesPanelPracticeInNext": {
     "plural": "count",
-    "one": "{count} alterada desde a aprovação",
-    "many": "{count} alteradas desde a aprovação",
-    "other": "{count} alteradas desde a aprovação"
+    "one": "{count} no próximo lote",
+    "many": "{count} no próximo lote",
+    "other": "{count} no próximo lote"
   },
   "batchesPanelPracticeOnHeld": "em retrato retido",
   "batchesPanelPracticeOnTrial": "na execução antecipada",
   "batchesPanelPracticeRebuilding": {
     "plural": "count",
-    "one": "{count} reconstruindo",
-    "many": "{count} reconstruindo",
-    "other": "{count} reconstruindo"
+    "one": "{count} sendo reconstruída",
+    "many": "{count} sendo reconstruídas",
+    "other": "{count} sendo reconstruídas"
   },
   "batchesPanelPracticeRefused": {
     "plural": "count",
@@ -190,41 +183,17 @@
     "other": "{count} não podem entrar"
   },
   "batchesPanelPracticeTrialNote": "Verificado na execução antecipada do lote retido #{number}. Uma mudança em conflito ali só é reconstruída quando essa execução virar a versão do lote.",
-  "batchesPanelPracticeTrying": {
-    "plural": "count",
-    "one": "{count} em teste agora",
-    "many": "{count} em teste agora",
-    "other": "{count} em teste agora"
-  },
-  "batchesPanelPracticeUnchecked": {
-    "plural": "count",
-    "one": "{count} ainda não verificada",
-    "many": "{count} ainda não verificadas",
-    "other": "{count} ainda não verificadas"
-  },
-  "batchesPanelPracticeWaitingRepair": {
-    "plural": "count",
-    "one": "{count} aguardando reparo",
-    "many": "{count} aguardando reparo",
-    "other": "{count} aguardando reparo"
-  },
-  "batchesPanelPracticeWaitsBatchCombine": {
-    "plural": "count",
-    "one": "{count} aguarda #{number} ser combinado de novo",
-    "many": "{count} aguardam #{number} ser combinado de novo",
-    "other": "{count} aguardam #{number} ser combinado de novo"
-  },
-  "batchesPanelPracticeWaitsBatchRepair": {
-    "plural": "count",
-    "one": "{count} aguarda o reparo de #{number}",
-    "many": "{count} aguardam o reparo de #{number}",
-    "other": "{count} aguardam o reparo de #{number}"
-  },
   "batchesPanelPracticeWaitsFor": {
     "plural": "count",
     "one": "{count} aguarda {key}",
     "many": "{count} aguardam {key}",
     "other": "{count} aguardam {key}"
+  },
+  "batchesPanelPracticeWaitsForOthers": {
+    "plural": "count",
+    "one": "{count} aguarda outra alteração",
+    "many": "{count} aguardam outras alterações",
+    "other": "{count} aguardam outras alterações"
   },
   "batchesPanelRepairing": "em reparo há {duration}",
   "batchesPanelRerunPassed": "passou ao rodar de novo",

@@ -1,6 +1,8 @@
 import { BATCH_STATUS_WORDS, type BatchChange } from "@shared/batches";
-import { describe, expect, it } from "vitest";
+import type { RepoView } from "@shared/repos";
+import { describe, expect, it, vi } from "vitest";
 import { failed, passed, REPO, setup } from "../../../tests/helpers/batchesHarness";
+import { reconcileCurrentApprovals } from "./heldAnswers";
 
 // Intent: a held member whose approval ended while its batch was held (INF-9435 approved plan
 // part 2, absorbing INF-5323), and what outside request #1514 found that stop left unsaid.
@@ -32,6 +34,13 @@ const FIX: BatchChange = {
   title: "fix(export): read dates through the parser's new form",
   body: "- The export reads dates as the parser now writes them.",
   at: 7_000,
+};
+
+/** A change that waits for the next batch. */
+const LATER: BatchChange = {
+  ...FIX,
+  ...{ taskId: "t-later", branch: "fm/task-later", at: 8_000 },
+  head: "4d3c2b1a0918f7e6d5c4b3a2918070f6e5d4c3b2",
 };
 
 /** Two approved changes combined as pull request #31, held on failed checks. */
@@ -90,6 +99,36 @@ describe("a held batch whose member's approval ended", () => {
     expect(home.members()).toEqual(["t-parser"]);
     expect(home.open().hold).toBeUndefined();
   });
+
+  // Intent: docs/forge.md, "A held batch": when a held member's approval ended, nothing is pushed
+  // and the batch stays held at its version, a push cut before that approval ended included.
+  it.each(["ended", "was carried to a newer version"])(
+    "sends no cut push again once a held member's approval %s",
+    async (how) => {
+      const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const home = await heldBatch();
+      const held = home.open();
+      const pushes = home.heard.pushes.length;
+      home.cutPushes("lost", "lost");
+      const retried = home.batches.answer(REPO, { action: "try-again", head: held.head });
+      await expect(retried).rejects.toThrow();
+      expect(home.record().pushing).toBeDefined();
+
+      const newer = "e6f708192a3b4c5d6e7f8091a2b3c4d5e6f70819";
+      if (how === "ended") home.approvals.delete(EXPORT.taskId);
+      else {
+        home.approvals.set(EXPORT.taskId, newer);
+        home.repairs.set(`${EXPORT.taskId}:${EXPORT.head}`, newer);
+      }
+      await home.pass();
+      expect(home.heard.pushes).toHaveLength(pushes);
+      expect(home.record().pushing).toBeUndefined();
+      expect(home.open()).toMatchObject({ head: held.head, hold: { head: held.head } });
+      const member = home.record().repairSet?.members.find((m) => m.taskId === EXPORT.taskId);
+      expect(member?.refusal?.head).toBe(EXPORT.head);
+      warned.mockRestore();
+    },
+  );
 
   // Intent: outside request #1514, as INF-13559 reproduced it, and docs/principles.md, "A
   // refusal carries what passes": Try again while a held member's approval ended pushes nothing,
@@ -223,5 +262,124 @@ describe("a held batch whose member's approval ended", () => {
         { taskId: EXPORT.taskId, title: EXPORT.title },
       ],
     });
+  });
+});
+
+// Intent: INF-25861's approved plan: "every approved waiting change is in the branch, being added,
+// or named with why it is out", and INF-25832: a repaired version its approval carries to joins
+// "once its checks pass" with "no press".
+describe("a waiting change whose approval was carried to a newer version", () => {
+  const REPAIRED = { ...EXPORT, head: "e6f708192a3b4c5d6e7f8091a2b3c4d5e6f70819", at: 9_000 };
+  const NEWER = { ...REPAIRED, head: "f708192a3b4c5d6e7f8091a2b3c4d5e6f7081920" };
+  const carry = (home: ReturnType<typeof setup>, from = EXPORT, to = REPAIRED) => {
+    home.approvals.set(EXPORT.taskId, to.head);
+    home.repairs.set(`${EXPORT.taskId}:${from.head}`, to.head);
+  };
+  const waiting = (home: ReturnType<typeof setup>) => home.record().line.map(({ head }) => head);
+
+  it("keeps its place, goes out at neither version, and joins the next batch at the newer one", async () => {
+    const home = setup();
+    await home.batches.control(REPO, { control: "pause" });
+    await home.approve(PARSER);
+    await home.approve(EXPORT);
+    carry(home);
+    await home.pass();
+    expect(home.place(EXPORT)).toMatchObject({ state: "waiting" });
+
+    await home.batches.control(REPO, { control: "resume" });
+    await home.pass();
+    expect(home.members()).toEqual([PARSER.taskId]);
+    expect(waiting(home)).toEqual([EXPORT.head]);
+    expect(home.record().leftOut).toEqual([]);
+
+    // Its crewmate confirms the story at the newer version before those checks pass.
+    await home.confirm(REPAIRED);
+    expect(waiting(home)).toEqual([EXPORT.head]);
+
+    await home.batches.enqueue(REPO, REPAIRED);
+    expect(waiting(home)).toEqual([REPAIRED.head]);
+  });
+
+  it("leaves the line once that approval ends too", async () => {
+    const home = setup();
+    await home.batches.control(REPO, { control: "pause" });
+    await home.approve(EXPORT);
+    carry(home);
+    await home.pass();
+    home.approvals.delete(EXPORT.taskId);
+    await home.pass();
+    expect(home.record().line).toEqual([]);
+  });
+
+  it("holds no open batch that carries the earlier version", async () => {
+    const home = setup();
+    home.approve(PARSER);
+    home.approve(EXPORT);
+    await home.pass();
+    expect(home.members()).toEqual([PARSER.taskId, EXPORT.taskId]);
+    carry(home);
+    await home.pass();
+    expect(home.members()).toEqual([PARSER.taskId]);
+    // That batch goes on without it, and it waits there for its newer version.
+    expect(waiting(home)).toEqual([EXPORT.head]);
+  });
+
+  // Intent: docs/forge.md, "A push that is cut": a kept push is forgotten "once it no longer
+  // stands for the line", and "Only approved work merges".
+  it("opens no batch from a cut push that carries the earlier version", async () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const home = setup();
+    home.cutPushes("lost", "lost");
+    home.approve(PARSER);
+    home.approve(EXPORT);
+    await home.pass();
+    expect(home.record().pushing?.members).toHaveLength(2);
+    carry(home);
+    await home.pass();
+    expect(home.members()).toEqual([PARSER.taskId]);
+    expect(waiting(home)).toEqual([EXPORT.head]);
+    expect(home.heard.pushes).toHaveLength(1);
+    warned.mockRestore();
+  });
+
+  it.each(["failed checks", "a rule of the host"])(
+    "keeps its place beside a batch held by %s that carries an earlier version",
+    async (held) => {
+      const home = held === "failed checks" ? await heldBatch() : setup();
+      if (held !== "failed checks") {
+        home.approve(PARSER);
+        home.approve(EXPORT);
+        await home.pass();
+        home.host.report([passed("build")]);
+        home.host.ready("blocked");
+        await home.pass();
+      }
+      expect(home.open().hold).toBeDefined();
+      home.approve(REPAIRED);
+      await home.pass();
+      expect(waiting(home)).toEqual([REPAIRED.head]);
+      carry(home, REPAIRED, NEWER);
+      await home.pass();
+      expect(waiting(home)).toEqual([REPAIRED.head]);
+    },
+  );
+
+  // Its batch waits for the newer version by the line not holding this one (`fixLeft`).
+  it("takes a declared fix out of the line", async () => {
+    const home = await heldBatch();
+    expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
+    const record = { ...home.record(), line: [FIX, LATER] };
+    const newer = (taskId: string) => `${taskId} newer`;
+    const unused = () => undefined;
+    const read = reconcileCurrentApprovals(
+      {
+        ...{ now: () => 0, taskNote: unused, settle: unused, addressMoved: unused },
+        approved: (taskId, head) => home.approvals.get(taskId) === head || head === newer(taskId),
+        repairedTo: newer,
+      },
+      home.repos.get(REPO) as RepoView,
+      record,
+    );
+    expect(read.line).toEqual([LATER]);
   });
 });

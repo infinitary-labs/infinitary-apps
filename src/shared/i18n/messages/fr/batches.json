@@ -23,14 +23,17 @@
   "batchesPanelChangeClashesKey": "En conflit avec {key}",
   "batchesPanelChangeClashesTrial": "En conflit sur l’exécution anticipée de #{number}",
   "batchesPanelChangeClashesWith": "En conflit avec {branch}",
-  "batchesPanelChangeFits": "Prêt",
+  "batchesPanelChangeFits": "Dans le lot",
   "batchesPanelChangeFix": "Correctif du lot retenu",
+  "batchesPanelChangeInNext": "Dans le prochain lot",
   "batchesPanelChangeMoved": "Modifié depuis l’approbation",
+  "batchesPanelChangeMovedCrew": "Nouvelle version, encore chez son équipier",
+  "batchesPanelChangeMovedKept": "Nouvelle version, votre approbation tient",
   "batchesPanelChangeRebuilding": "En reconstruction",
   "batchesPanelChangeRebuildingAhead": "En reconstruction, conflit avec {key}",
   "batchesPanelChangeRefused": "Ne peut pas rejoindre le lot : {reason}",
-  "batchesPanelChangeTrying": "En cours d’essai",
-  "batchesPanelChangeUnchecked": "Pas encore vérifié",
+  "batchesPanelChangeTrying": "En cours d’ajout",
+  "batchesPanelChangeUnchecked": "Attend d’être ajouté",
   "batchesPanelChangeWaitsBatchCombine": "Attend que #{number} soit recombiné",
   "batchesPanelChangeWaitsBatchRepair": "Attend la réparation de #{number}",
   "batchesPanelChangeWaitsFor": "Attend {key}",
@@ -76,11 +79,13 @@
   "batchesPanelHours": "{hours} h {minutes} min",
   "batchesPanelInQueue": "dans la file de fusion",
   "batchesPanelJoinsAfterBatch": "Après #{number}",
-  "batchesPanelJoinsApproved": "Une fois approuvé de nouveau",
+  "batchesPanelJoinsApproved": "Quand vous l’approuvez de nouveau",
   "batchesPanelJoinsBehind": "Juste derrière {key}",
   "batchesPanelJoinsChecked": "Une fois vérifié",
+  "batchesPanelJoinsCovered": "Quand votre approbation le couvre",
   "batchesPanelJoinsHeld": "Le lot retenu",
   "batchesPanelJoinsNext": "Le prochain lot",
+  "batchesPanelJoinsPassed": "Quand ses vérifications réussissent",
   "batchesPanelJoinsPaused": "Dès que vous démarrez ou reprenez",
   "batchesPanelJoinsRebuilt": "Une fois reconstruit",
   "batchesPanelLastDay": "Dernier jour",
@@ -143,37 +148,25 @@
   "batchesPanelPausedFor": "en pause depuis {duration}",
   "batchesPanelPausedHeading": "Nouveaux lots en pause",
   "batchesPanelPausedLine": "Vous avez mis les nouveaux lots en pause à {time}.",
+  "batchesPanelPracticeAdding": {
+    "plural": "count",
+    "one": "{count} en cours d’ajout",
+    "many": "{count} en cours d’ajout",
+    "other": "{count} en cours d’ajout"
+  },
   "batchesPanelPracticeCheckedAgo": "vérifié il y a {duration}",
-  "batchesPanelPracticeClashes": {
-    "plural": "count",
-    "one": "{count} en conflit",
-    "many": "{count} en conflit",
-    "other": "{count} en conflit"
-  },
-  "batchesPanelPracticeClashesKey": {
-    "plural": "count",
-    "one": "{count} en conflit avec {key}",
-    "many": "{count} en conflit avec {key}",
-    "other": "{count} en conflit avec {key}"
-  },
-  "batchesPanelPracticeClashesWith": {
-    "plural": "count",
-    "one": "{count} en conflit avec {branch}",
-    "many": "{count} en conflit avec {branch}",
-    "other": "{count} en conflit avec {branch}"
-  },
   "batchesPanelPracticeFits": {
     "plural": "count",
-    "one": "{count} prêt",
-    "many": "{count} prêts",
-    "other": "{count} prêts"
+    "one": "{count} dans le lot",
+    "many": "{count} dans le lot",
+    "other": "{count} dans le lot"
   },
   "batchesPanelPracticeHeldNote": "Vérifié sur un instantané du lot bloqué #{number}. Les changements en attente restent hors de sa réparation.",
-  "batchesPanelPracticeMoved": {
+  "batchesPanelPracticeInNext": {
     "plural": "count",
-    "one": "{count} modifié depuis l’approbation",
-    "many": "{count} modifiés depuis l’approbation",
-    "other": "{count} modifiés depuis l’approbation"
+    "one": "{count} dans le prochain lot",
+    "many": "{count} dans le prochain lot",
+    "other": "{count} dans le prochain lot"
   },
   "batchesPanelPracticeOnHeld": "sur instantané bloqué",
   "batchesPanelPracticeOnTrial": "sur exécution anticipée",
@@ -190,41 +183,17 @@
     "other": "{count} ne peuvent pas rejoindre le lot"
   },
   "batchesPanelPracticeTrialNote": "Vérifié sur l’exécution anticipée du lot bloqué #{number}. Un changement en conflit là ne sera reconstruit qu’une fois cette exécution devenue la version du lot.",
-  "batchesPanelPracticeTrying": {
-    "plural": "count",
-    "one": "{count} en cours d’essai",
-    "many": "{count} en cours d’essai",
-    "other": "{count} en cours d’essai"
-  },
-  "batchesPanelPracticeUnchecked": {
-    "plural": "count",
-    "one": "{count} pas encore vérifié",
-    "many": "{count} pas encore vérifiés",
-    "other": "{count} pas encore vérifiés"
-  },
-  "batchesPanelPracticeWaitingRepair": {
-    "plural": "count",
-    "one": "{count} attend une réparation",
-    "many": "{count} attendent une réparation",
-    "other": "{count} attendent une réparation"
-  },
-  "batchesPanelPracticeWaitsBatchCombine": {
-    "plural": "count",
-    "one": "{count} attend que #{number} soit recombiné",
-    "many": "{count} attendent que #{number} soit recombiné",
-    "other": "{count} attendent que #{number} soit recombiné"
-  },
-  "batchesPanelPracticeWaitsBatchRepair": {
-    "plural": "count",
-    "one": "{count} attend la réparation de #{number}",
-    "many": "{count} attendent la réparation de #{number}",
-    "other": "{count} attendent la réparation de #{number}"
-  },
   "batchesPanelPracticeWaitsFor": {
     "plural": "count",
     "one": "{count} attend {key}",
     "many": "{count} attendent {key}",
     "other": "{count} attendent {key}"
+  },
+  "batchesPanelPracticeWaitsForOthers": {
+    "plural": "count",
+    "one": "{count} attend un autre changement",
+    "many": "{count} attendent d’autres changements",
+    "other": "{count} attendent d’autres changements"
   },
   "batchesPanelRepairing": "en réparation depuis {duration}",
   "batchesPanelRerunPassed": "relance réussie",

@@ -34,6 +34,7 @@ import {
 } from "./line";
 import { mergedBaseOf, mergedVersionOf } from "./mergedTask";
 import { fetchDefault } from "./stackReplay";
+import { carriedTo } from "./taskReads";
 import { turnGitRead } from "./turns";
 import { BATCH_WORDS } from "./words";
 
@@ -676,11 +677,10 @@ export class BatchRebuilds {
    * and ask its crewmate for a merge card the captain already gave (INF-17680).
    */
   private kept(repo: RepoView, change: Pick<BatchChange, "taskId" | "head">): boolean {
-    const approved = (head: string) =>
-      this.host.options.approved?.(change.taskId, head, repo) === true;
-    if (approved(change.head)) return true;
-    const repaired = this.host.options.repairedTo?.(change.taskId, change.head);
-    return repaired !== undefined && repaired !== change.head && approved(repaired);
+    return (
+      this.host.options.approved?.(change.taskId, change.head, repo) === true ||
+      carriedTo(this.host.options, repo, change) !== undefined
+    );
   }
 
   /**

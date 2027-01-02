@@ -54,6 +54,7 @@ describe("the project registry's journeys", () => {
     (module) => {
       expect(journeys(module)).toEqual(
         expect.arrayContaining([
+          "tests/e2e/batch-branch-is-batch.spec.ts",
           "tests/e2e/batch-panel-restart.spec.ts",
           "tests/e2e/batch-start-from-fit.spec.ts",
           "tests/e2e/project-folder-follow.spec.ts",

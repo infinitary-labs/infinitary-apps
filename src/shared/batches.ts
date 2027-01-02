@@ -1615,6 +1615,12 @@ export const batchesViewSchema = z.object({
           practiceRefused: z.string().optional(),
           /** Its pushed branch is no longer at the approved version. */
           practiceMoved: z.boolean().optional(),
+          /**
+           * With `practiceMoved`, who has the new version while the task's approval stands: `crew`
+           * while that approval does not cover it yet, `checks` once it does and only the checks are
+           * left. Absent when no approval stands, so it needs one again, and from an older home.
+           */
+          practiceMovedNext: z.enum(["crew", "checks"]).optional(),
         }),
       ),
       open: z

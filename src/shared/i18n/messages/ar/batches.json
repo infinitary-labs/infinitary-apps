@@ -26,14 +26,17 @@
   "batchesPanelChangeClashesKey": "يتعارض مع {key}",
   "batchesPanelChangeClashesTrial": "يتعارض على التشغيل المبكر لـ #{number}",
   "batchesPanelChangeClashesWith": "يتعارض مع {branch}",
-  "batchesPanelChangeFits": "جاهز",
+  "batchesPanelChangeFits": "في الدفعة",
   "batchesPanelChangeFix": "تصحيح للدفعة المعلّقة",
+  "batchesPanelChangeInNext": "في الدفعة التالية",
   "batchesPanelChangeMoved": "تغيّر منذ الموافقة",
+  "batchesPanelChangeMovedCrew": "نسخة جديدة، لا تزال لدى فرد الطاقم",
+  "batchesPanelChangeMovedKept": "نسخة جديدة، وموافقتك باقية",
   "batchesPanelChangeRebuilding": "قيد إعادة البناء",
   "batchesPanelChangeRebuildingAhead": "قيد إعادة البناء، تعارض مع {key}",
   "batchesPanelChangeRefused": "لا يمكنه الانضمام: {reason}",
-  "batchesPanelChangeTrying": "يُجرَّب الآن",
-  "batchesPanelChangeUnchecked": "لم يُفحص بعد",
+  "batchesPanelChangeTrying": "يُضاف الآن",
+  "batchesPanelChangeUnchecked": "بانتظار إضافته",
   "batchesPanelChangeWaitsBatchCombine": "بانتظار إعادة دمج #{number}",
   "batchesPanelChangeWaitsBatchRepair": "بانتظار إصلاح #{number}",
   "batchesPanelChangeWaitsFor": "بانتظار {key}",
@@ -82,11 +85,13 @@
   "batchesPanelHours": "{hours} س {minutes} د",
   "batchesPanelInQueue": "في قائمة انتظار الدمج",
   "batchesPanelJoinsAfterBatch": "بعد #{number}",
-  "batchesPanelJoinsApproved": "بعد الموافقة عليه مجددًا",
+  "batchesPanelJoinsApproved": "بعد أن توافق عليه مجددًا",
   "batchesPanelJoinsBehind": "مباشرةً بعد {key}",
   "batchesPanelJoinsChecked": "بعد فحصه",
+  "batchesPanelJoinsCovered": "حين تشمله موافقتك",
   "batchesPanelJoinsHeld": "الدفعة المعلّقة",
   "batchesPanelJoinsNext": "الدفعة التالية",
+  "batchesPanelJoinsPassed": "بعد نجاح فحوصاته",
   "batchesPanelJoinsPaused": "حين تبدأ أو تستأنف",
   "batchesPanelJoinsRebuilt": "بعد إعادة بنائه",
   "batchesPanelLastDay": "آخر يوم",
@@ -158,52 +163,34 @@
   "batchesPanelPausedFor": "متوقفة مؤقتًا منذ {duration}",
   "batchesPanelPausedHeading": "الدفعات الجديدة متوقفة مؤقتًا",
   "batchesPanelPausedLine": "أوقفت الدفعات الجديدة مؤقتًا عند {time}.",
+  "batchesPanelPracticeAdding": {
+    "plural": "count",
+    "zero": "{count} قيد الإضافة",
+    "one": "{count} قيد الإضافة",
+    "two": "{count} قيد الإضافة",
+    "few": "{count} قيد الإضافة",
+    "many": "{count} قيد الإضافة",
+    "other": "{count} قيد الإضافة"
+  },
   "batchesPanelPracticeCheckedAgo": "فُحصت قبل {duration}",
-  "batchesPanelPracticeClashes": {
-    "plural": "count",
-    "zero": "{count} متعارضة",
-    "one": "{count} متعارض",
-    "two": "{count} متعارضان",
-    "few": "{count} متعارضة",
-    "many": "{count} متعارضاً",
-    "other": "{count} متعارضة"
-  },
-  "batchesPanelPracticeClashesKey": {
-    "plural": "count",
-    "zero": "{count} متعارضة مع {key}",
-    "one": "{count} متعارض مع {key}",
-    "two": "{count} متعارضان مع {key}",
-    "few": "{count} متعارضة مع {key}",
-    "many": "{count} متعارضاً مع {key}",
-    "other": "{count} متعارضة مع {key}"
-  },
-  "batchesPanelPracticeClashesWith": {
-    "plural": "count",
-    "zero": "{count} متعارضة مع {branch}",
-    "one": "{count} متعارض مع {branch}",
-    "two": "{count} متعارضان مع {branch}",
-    "few": "{count} متعارضة مع {branch}",
-    "many": "{count} متعارضاً مع {branch}",
-    "other": "{count} متعارضة مع {branch}"
-  },
   "batchesPanelPracticeFits": {
     "plural": "count",
-    "zero": "{count} جاهزة",
-    "one": "{count} جاهز",
-    "two": "{count} جاهزان",
-    "few": "{count} جاهزة",
-    "many": "{count} جاهزاً",
-    "other": "{count} جاهزة"
+    "zero": "{count} في الدفعة",
+    "one": "{count} في الدفعة",
+    "two": "{count} في الدفعة",
+    "few": "{count} في الدفعة",
+    "many": "{count} في الدفعة",
+    "other": "{count} في الدفعة"
   },
   "batchesPanelPracticeHeldNote": "تم التحقق على لقطة من الدفعة المعلّقة #{number}. التغييرات المنتظرة تبقى خارج إصلاحها.",
-  "batchesPanelPracticeMoved": {
+  "batchesPanelPracticeInNext": {
     "plural": "count",
-    "zero": "{count} تغيّرت منذ الموافقة",
-    "one": "{count} تغيّر منذ الموافقة",
-    "two": "{count} تغيّرا منذ الموافقة",
-    "few": "{count} تغيّرت منذ الموافقة",
-    "many": "{count} تغيّر منذ الموافقة",
-    "other": "{count} تغيّرت منذ الموافقة"
+    "zero": "{count} في الدفعة التالية",
+    "one": "{count} في الدفعة التالية",
+    "two": "{count} في الدفعة التالية",
+    "few": "{count} في الدفعة التالية",
+    "many": "{count} في الدفعة التالية",
+    "other": "{count} في الدفعة التالية"
   },
   "batchesPanelPracticeOnHeld": "على لقطة معلّقة",
   "batchesPanelPracticeOnTrial": "على التشغيل المبكر",
@@ -226,51 +213,6 @@
     "other": "{count} لا يمكنها الانضمام"
   },
   "batchesPanelPracticeTrialNote": "تم التحقق على التشغيل المبكر للدفعة المعلّقة #{number}. التغيير المتعارض هناك يُطلب إعادة بنائه فقط عندما يصبح هذا التشغيل نسخة الدفعة.",
-  "batchesPanelPracticeTrying": {
-    "plural": "count",
-    "zero": "{count} تُجرَّب الآن",
-    "one": "{count} يُجرَّب الآن",
-    "two": "{count} يُجرَّبان الآن",
-    "few": "{count} تُجرَّب الآن",
-    "many": "{count} يُجرَّب الآن",
-    "other": "{count} تُجرَّب الآن"
-  },
-  "batchesPanelPracticeUnchecked": {
-    "plural": "count",
-    "zero": "{count} لم تُفحص بعد",
-    "one": "{count} لم يُفحص بعد",
-    "two": "{count} لم يُفحصا بعد",
-    "few": "{count} لم تُفحص بعد",
-    "many": "{count} لم يُفحص بعد",
-    "other": "{count} لم تُفحص بعد"
-  },
-  "batchesPanelPracticeWaitingRepair": {
-    "plural": "count",
-    "zero": "{count} بانتظار إصلاح",
-    "one": "{count} بانتظار إصلاح",
-    "two": "{count} بانتظار إصلاح",
-    "few": "{count} بانتظار إصلاح",
-    "many": "{count} بانتظار إصلاح",
-    "other": "{count} بانتظار إصلاح"
-  },
-  "batchesPanelPracticeWaitsBatchCombine": {
-    "plural": "count",
-    "zero": "{count} بانتظار إعادة دمج #{number}",
-    "one": "{count} ينتظر إعادة دمج #{number}",
-    "two": "{count} ينتظران إعادة دمج #{number}",
-    "few": "{count} تنتظر إعادة دمج #{number}",
-    "many": "{count} ينتظر إعادة دمج #{number}",
-    "other": "{count} تنتظر إعادة دمج #{number}"
-  },
-  "batchesPanelPracticeWaitsBatchRepair": {
-    "plural": "count",
-    "zero": "{count} بانتظار إصلاح #{number}",
-    "one": "{count} ينتظر إصلاح #{number}",
-    "two": "{count} ينتظران إصلاح #{number}",
-    "few": "{count} تنتظر إصلاح #{number}",
-    "many": "{count} ينتظر إصلاح #{number}",
-    "other": "{count} تنتظر إصلاح #{number}"
-  },
   "batchesPanelPracticeWaitsFor": {
     "plural": "count",
     "zero": "{count} بانتظار {key}",
@@ -279,6 +221,15 @@
     "few": "{count} تنتظر {key}",
     "many": "{count} ينتظر {key}",
     "other": "{count} تنتظر {key}"
+  },
+  "batchesPanelPracticeWaitsForOthers": {
+    "plural": "count",
+    "zero": "{count} بانتظار تغييرات أخرى",
+    "one": "{count} ينتظر تغييرًا آخر",
+    "two": "{count} ينتظران تغييرات أخرى",
+    "few": "{count} تنتظر تغييرات أخرى",
+    "many": "{count} ينتظر تغييرات أخرى",
+    "other": "{count} تنتظر تغييرات أخرى"
   },
   "batchesPanelRepairing": "قيد الإصلاح منذ {duration}",
   "batchesPanelRerunPassed": "نجحت إعادة التشغيل",

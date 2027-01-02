@@ -23,17 +23,22 @@ export type TriesState = {
   kept?: WaitingTip;
   /** What the clone showed when this state began is named in the record (`nameShown`). */
   named?: true;
-  /** How many times a batch formed from the tip, or read it and waits for its tries. */
+  /** How many times a batch took its changes from the tip. */
   formed: number;
   /** Whether the branches the stacked changes stand on were still in place, as last read. */
   refsCurrent?: boolean;
   /**
-   * A batch that forms by itself waits for the tries: since when, so it waits for no change
-   * approved later, when a try last ended, and whether one did since the batch last asked.
-   * `tried` moves on by each stretch in which no try could end; `stopped`: when this one began.
+   * A batch that forms by itself waits for changes being added: since when, so it waits for no
+   * change approved later, and whether a try ended since the batch last asked. Its wait counts
+   * `from` there, which moves on by each stretch in which no try could end; `stopped`: when this
+   * one began.
    */
-  due?: { since: number; tried: number; news: boolean; stopped?: number | undefined };
+  due?: { since: number; from: number; news: boolean; stopped?: number | undefined };
 };
+
+/** When a batch that forms by itself came due: `at`, unless it was due already. */
+export const dueAt = (state: TriesState, at: number) =>
+  (state.due ??= { since: at, from: at, news: false });
 
 /**
  * When each project's waiting changes are tried: one run at a time, the changes tried while their
@@ -79,9 +84,12 @@ export abstract class WaitingTries {
           run.again = false;
           await this.bringUp(run.repo);
         } while (run.again);
-      } finally {
+        // A run that fails adds nothing, and the time until the next one counts: a git that keeps
+        // failing holds up no batch.
         this.runs.delete(repo.id);
         this.timeTries(repo.id);
+      } finally {
+        this.runs.delete(repo.id);
         this.triesEnded(repo.id);
       }
       const due = this.states.get(repo.id)?.due;
@@ -136,7 +144,7 @@ export abstract class WaitingTries {
   }
 
   /**
-   * Counts a due batch's `TRIES_STALL_MS` only while a try can end: a run is at work, and waits
+   * Counts a due batch's `ADDING_MOST_MS` only while a try can end: a run is at work, and waits
    * for no turn. Otherwise a pass that took longer would use that time up by itself.
    */
   protected timeTries(repoId: string): void {
@@ -146,7 +154,7 @@ export abstract class WaitingTries {
     const run = this.runs.get(repoId);
     if (!run || run.waits) due.stopped ??= now;
     else if (due.stopped !== undefined) {
-      due.tried += now - Math.max(due.tried, due.stopped);
+      due.from += now - Math.max(due.from, due.stopped);
       due.stopped = undefined;
     }
   }

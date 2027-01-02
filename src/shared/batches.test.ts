@@ -765,21 +765,17 @@ describe("the controls the Batches panel offers", () => {
   });
 });
 
-// Intent: the captain's answer on INF-11002's card, bringing back the waiting row's counts line
-// "adding “not checked yet” so it sums to the total": every waiting change is counted once,
-// in the part its state names, so the parts add up to the changes waiting. A change practice
-// skipped for another change is counted as waiting for that change, by its key, never as not
-// checked yet (the captain's ask "why is that one not checked?", INF-11415's answer). While the
-// held batch ahead is stale, a change clashing on its early run, or waiting for that batch with no
-// early run to count on, is counted apart (the captain's ask "usually the waiting batch should
-// show how many fits", INF-11973). A change its check left out is counted under its reason,
-// and a saved result ends with its age, which counts nothing (the captain's ask why "30+ changes
-// already fit" read "52 not checked yet", INF-17282's approved plan). A change whose own try ended
-// is counted by the change it clashes with or as one the batch cannot take, and one on try now
-// apart from those whose turn has not come (the captain's ask "why the 7 not checked stay not
-// checked for a long time?", INF-19268's approved plan). A bounded check runs every line of up to five changes over the
-// states a waiting change can be in on the default branch or a held snapshot, waiting for one of
-// two changes among them, and every line of up to four over those and the stale batch's states,
+// Intent: the approved plan "Start now opens a batch in about 5 seconds", part 2: the counts line
+// is read from the waiting batch's branch, in five states - in the batch, being added, being
+// rebuilt, waits for another, can't join - beside a held batch's fix, and "sums to the total"
+// (INF-11002's answer), so every waiting change is counted once in the one its state names. The
+// change all the waiting ones wait for is named by its key (INF-11415's answer), and so is a stale
+// batch ahead (INF-11973); each reason stands in the change's own row. A version pushed past its
+// approval counts as being rebuilt while its crewmate has it under a kept approval, as being added
+// once the approval covers it, and as one that can't join while it needs an approval again
+// (INF-25832). A saved result ends with its age, which counts nothing (INF-17282). A bounded check
+// runs every line of up to five changes over the states a waiting change can be in on the default
+// branch or a held snapshot, and every line of up to four over those and the stale batch's states,
 // practiced on the default branch, a held snapshot or an early run, read live or as a saved result.
 describe("the Batches panel's waiting counts", () => {
   type State =
@@ -796,6 +792,8 @@ describe("the Batches panel's waiting counts", () => {
     | "clashes-INF-1"
     | "clashes-INF-2"
     | "moved"
+    | "moved-crew"
+    | "moved-kept"
     | "refused"
     | "trying";
   const SETTLED: readonly State[] = [
@@ -815,27 +813,46 @@ describe("the Batches panel's waiting counts", () => {
     "clashes-INF-1",
     "clashes-INF-2",
     "moved",
+    "moved-crew",
+    "moved-kept",
     "refused",
     "trying",
   ];
   type On = "line" | "held" | "trial";
-  // Each part's English words, by the state it counts; a fix is named by key, not counted.
-  const PART: ReadonlyArray<[RegExp, State]> = [
-    [/^(\d+) fits?$/, "fits"],
-    [/^(\d+) rebuilding$/, "rebuilding"],
-    [/^(\d+) waiting on repair$/, "waiting-repair"],
-    [/^(\d+) not checked yet$/, "unchecked"],
-    [/^(\d+) waits? for INF-1$/, "waits-INF-1"],
-    [/^(\d+) waits? for INF-2$/, "waits-INF-2"],
-    [/^(\d+) clash(es)?$/, "clashes"],
-    [/^(\d+) waits? for #1142’s repair$/, "waits-batch"],
-    [/^(\d+) clash(?:es)? with main$/, "clashes-main"],
-    [/^(\d+) clash(?:es)? with INF-1$/, "clashes-INF-1"],
-    [/^(\d+) clash(?:es)? with INF-2$/, "clashes-INF-2"],
-    [/^(\d+) changed since approval$/, "moved"],
-    [/^(\d+) can’t join$/, "refused"],
-    [/^(\d+) being tried now$/, "trying"],
+  /** What each part counts, as the plan names the five; a fix is named by key, not counted. */
+  type Count = "in the batch" | "being added" | "being rebuilt" | "waits" | "can’t join";
+  const COUNTED: Record<Exclude<State, "fix">, Count> = {
+    fits: "in the batch",
+    trying: "being added",
+    unchecked: "being added",
+    "moved-kept": "being added",
+    rebuilding: "being rebuilt",
+    "moved-crew": "being rebuilt",
+    "waiting-repair": "waits",
+    "waits-INF-1": "waits",
+    "waits-INF-2": "waits",
+    "waits-batch": "waits",
+    clashes: "can’t join",
+    "clashes-main": "can’t join",
+    "clashes-INF-1": "can’t join",
+    "clashes-INF-2": "can’t join",
+    moved: "can’t join",
+    refused: "can’t join",
+  };
+  // The batch ahead is open here, so what the branch holds goes in the next one.
+  const PART: ReadonlyArray<[RegExp, Count]> = [
+    [/^(\d+) in the next batch$/, "in the batch"],
+    [/^(\d+) being added$/, "being added"],
+    [/^(\d+) being rebuilt$/, "being rebuilt"],
+    [/^(\d+) waits? for (INF-1|INF-2|#1142|another change|other changes)$/, "waits"],
+    [/^(\d+) can’t join$/, "can’t join"],
   ];
+  /** What a waiting state waits for, where its own row names it. */
+  const WAITED: Partial<Record<State, string>> = {
+    "waits-INF-1": "INF-1",
+    "waits-INF-2": "INF-2",
+    "waits-batch": "#1142",
+  };
   const lines = function* (max: number, from: readonly State[]): Generator<State[]> {
     yield [];
     for (let size = 1; size <= max; size++)
@@ -891,7 +908,9 @@ describe("the Batches panel's waiting counts", () => {
       ...(state.startsWith("clashes-INF")
         ? { practiceClashesKey: state.slice("clashes-".length) }
         : {}),
-      ...(state === "moved" ? { practiceMoved: true } : {}),
+      ...(state.startsWith("moved") ? { practiceMoved: true } : {}),
+      ...(state === "moved-crew" ? { practiceMovedNext: "crew" as const } : {}),
+      ...(state === "moved-kept" ? { practiceMovedNext: "checks" as const } : {}),
       ...(state === "refused" ? { practiceRefused: "it changes nothing" } : {}),
       ...(state === "trying" ? { practiceTrying: true } : {}),
     })),
@@ -904,8 +923,9 @@ describe("the Batches panel's waiting counts", () => {
     const parts = practiceSummary(repoOf(states, on, saved), true, CHECKED_AT + 8 * 60_000);
     const age = parts.at(-1) === "checked 8m ago" ? parts.pop() : undefined;
     expect(age !== undefined).toBe(saved && states.length > 0);
-    const counted = new Map<State, number>();
+    const counted = new Map<Count, number>();
     const fixKeys: string[] = [];
+    let waitsFor: string | undefined;
     let snapshot: On = "line";
     for (const part of parts) {
       const fix = /^fix (.+)$/.exec(part);
@@ -914,13 +934,27 @@ describe("the Batches panel's waiting counts", () => {
       else if (part === "on held snapshot") snapshot = "held";
       else if (part === "on early run") snapshot = "trial";
       else if (matched) {
-        const [words, state] = matched;
-        expect(counted.has(state), `${part} twice in ${parts.join(" · ")}`).toBe(false);
-        counted.set(state, Number(words.exec(part)?.[1]));
+        const [words, count] = matched;
+        expect(counted.has(count), `${part} twice in ${parts.join(" · ")}`).toBe(false);
+        const said = words.exec(part);
+        counted.set(count, Number(said?.[1]));
+        if (count === "waits") waitsFor = said?.[2];
       } else throw new Error(`an unknown part: ${part}`);
     }
-    for (const state of STATES.filter((each) => each !== "fix"))
-      expect(counted.get(state) ?? 0).toBe(states.filter((each) => each === state).length);
+    const changes = states.filter((each) => each !== "fix");
+    for (const count of new Set(Object.values(COUNTED)))
+      expect(counted.get(count) ?? 0).toBe(
+        changes.filter((each) => COUNTED[each] === count).length,
+      );
+    // A change all of them wait for is named; no row names another's.
+    const waited = new Set(
+      changes.filter((each) => COUNTED[each] === "waits").map((each) => WAITED[each]),
+    );
+    const [only] = waited;
+    const others = counted.get("waits") === 1 ? "another change" : "other changes";
+    expect(waitsFor).toBe(
+      waited.size === 0 ? undefined : waited.size === 1 && only ? only : others,
+    );
     expect(fixKeys).toEqual(
       states.flatMap((state, at) => (state === "fix" ? [`INF-${100 + at}`] : [])),
     );
@@ -948,49 +982,77 @@ describe("the Batches panel's waiting counts", () => {
           cases++;
           countsOnce(states, on, saved);
         }
-    // 1 + 15 + 225 + 3375 + 50625 lines, each on the default branch, a held snapshot or an early
+    // 1 + 17 + 289 + 4913 + 83521 lines, each on the default branch, a held snapshot or an early
     // run, live and saved.
-    expect(cases).toBe(325446);
+    expect(cases).toBe(532446);
   });
 
   it("writes each result's reasons in the approved words and order", () => {
     const states: State[] = ["moved", "clashes-main", "fits", "unchecked", "clashes-main", "fits"];
     const now = CHECKED_AT + 8 * 60_000;
     expect(practiceSummary(repoOf(states, "held", true), true, now)).toEqual([
-      "2 fit",
-      "2 clash with main",
-      "1 changed since approval",
-      "1 not checked yet",
+      "2 in the next batch",
+      "1 being added",
+      "3 can’t join",
       "on held snapshot",
       "checked 8m ago",
     ]);
     const repo = repoOf(states, "line", true);
     expect(repo.line.slice(0, 2).map((each) => waitCells(repo, each))).toMatchObject([
-      { state: "Changed since approval", joins: "Once approved again" },
+      { state: "Changed since approval", joins: "Once you approve it again" },
       { state: "Clashes with main", joins: "Once rebuilt" },
     ]);
     const tries: State[] = ["trying", "unchecked", "refused", "clashes-INF-1", "fits"];
     const midway = repoOf(tries, "line", false);
     expect(practiceSummary(midway)).toEqual([
-      "1 fits",
-      "1 clashes with INF-1",
-      "1 can’t join",
-      "1 being tried now",
-      "1 not checked yet",
+      "1 in the next batch",
+      "2 being added",
+      "2 can’t join",
     ]);
     expect(midway.line.map((each) => waitCells(midway, each))).toMatchObject([
-      { state: "Being tried now", joins: "After #1142" },
-      { state: "Not checked yet", joins: "After #1142" },
+      { state: "Being added now", joins: "After #1142" },
+      { state: "Waits to be added", joins: "After #1142" },
       { state: "Can’t join: it changes nothing", joins: "" },
       { state: "Clashes with INF-1", joins: "Once rebuilt" },
-      { state: "Fits", joins: "After #1142" },
+      { state: "In the next batch", joins: "After #1142" },
+    ]);
+    // With no batch open, what the branch holds is the batch a start opens.
+    const idle = { ...repoOf(["fits", "trying"], "line", false), open: null };
+    expect(practiceSummary(idle)).toEqual(["1 in the batch", "1 being added"]);
+    expect(waitCells(idle, idle.line[0] as (typeof idle.line)[number]).state).toBe("In the batch");
+  });
+
+  // Intent: INF-25832: a version pushed past its approval says who acts next, and one nobody
+  // declared is promised no approval.
+  it("says who has a version pushed past its approval, and when it joins", () => {
+    const states: State[] = ["moved", "moved-crew", "moved-kept"];
+    const repo = repoOf(states, "line", false);
+    expect(repo.line.map((each) => waitCells(repo, each))).toEqual([
+      {
+        kind: "moved",
+        state: "Changed since approval",
+        tone: "warn",
+        joins: "Once you approve it again",
+      },
+      {
+        kind: "moved-crew",
+        state: "New version, still with its crewmate",
+        tone: "busy",
+        joins: "Once your approval covers it",
+      },
+      {
+        kind: "moved-kept",
+        state: "New version, your approval kept",
+        tone: "busy",
+        joins: "Once its checks pass",
+      },
     ]);
   });
 });
 
 // Intent: the captain's ask "usually the waiting batch should show how many fits" (INF-11973):
-// while the batch ahead is stale, each change says what it waits for, and the count names
-// that batch's repair while it is held, or its next combine while it is not.
+// while the batch ahead is stale, the count names that batch, and each change's row its repair
+// while it is held, or its next combine while it is not.
 describe("the line behind a stale batch", () => {
   const open: NonNullable<PanelBatchRepo["open"]> = {
     number: 1142,
@@ -1032,35 +1094,35 @@ describe("the line behind a stale batch", () => {
     fix: false,
   };
 
-  it("names the batch's repair while it is held, and its next combine while it is not", () => {
+  it("counts by the batch it waits for, whose repair or next combine each row names", () => {
     const line = [
       { ...waiting, practiceWaitsBatch: true },
       { ...waiting, taskId: "t-2", practiceWaitsBatch: true },
     ];
-    expect(practiceSummary(repo({ line }))).toEqual(["2 wait for #1142’s repair"]);
+    expect(practiceSummary(repo({ line }))).toEqual(["2 wait for #1142"]);
     expect(waitCells(repo({ line }), line[0] as (typeof line)[number])).toMatchObject({
       state: "Waits for #1142’s repair",
       joins: "Once checked",
     });
     const combining = repo({ line, open: { ...open, hold: null } });
-    expect(practiceSummary(combining)).toEqual(["2 wait for #1142 to combine again"]);
+    expect(practiceSummary(combining)).toEqual(["2 wait for #1142"]);
     expect(waitCells(combining, line[0] as (typeof line)[number])).toMatchObject({
       state: "Waits for #1142 to combine again",
       joins: "Once checked",
     });
   });
 
-  it("counts a change as not checked yet while the batch has no number to name", () => {
+  it("counts a change as being added while the batch has no number to name", () => {
     const line = [{ ...waiting, practiceWaitsBatch: true }];
     expect(practiceSummary(repo({ line, open: { ...open, number: null } }))).toEqual([
-      "1 not checked yet",
+      "1 being added",
     ]);
   });
 
   it("says a change clashes on the early run and is rebuilt once that run is the batch", () => {
     const line = [{ ...waiting, practiceClashes: true }];
     expect(practiceSummary(repo({ line, practiceOnTrial: true }))).toEqual([
-      "1 clashes",
+      "1 can’t join",
       "on early run",
     ]);
     expect(waitCells(repo({ line }), line[0] as (typeof line)[number])).toMatchObject({
@@ -1125,7 +1187,7 @@ describe("why a part built on another change waits, in the details card", () => 
 
   it("goes right behind the change it is built on before practice reads it", () => {
     expect(waitCells(repo, part)).toMatchObject({
-      state: "Not checked yet",
+      state: "Waits to be added",
       joins: "Right behind INF-10842",
     });
   });

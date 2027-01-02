@@ -21766,6 +21766,13 @@
                       },
                       "practiceMoved": {
                         "type": "boolean"
+                      },
+                      "practiceMovedNext": {
+                        "type": "string",
+                        "enum": [
+                          "crew",
+                          "checks"
+                        ]
                       }
                     },
                     "required": [

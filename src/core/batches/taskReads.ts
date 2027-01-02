@@ -105,3 +105,20 @@ export type TaskReads = {
     forge: Forge,
   ) => Promise<{ region: string; projectText: string } | undefined>;
 };
+
+/**
+ * The newer version a change's kept approval was carried to from the one here, while that approval
+ * stands: the approval of the version here did not end, and the newer one is not in line yet.
+ */
+export function carriedTo(
+  options: Partial<Pick<TaskReads, "approved" | "repairedTo">>,
+  repo: RepoView,
+  { taskId, head }: Pick<BatchChange, "taskId" | "head">,
+): string | undefined {
+  const repaired = options.repairedTo?.(taskId, head);
+  return repaired !== undefined &&
+    repaired !== head &&
+    options.approved?.(taskId, repaired, repo) === true
+    ? repaired
+    : undefined;
+}

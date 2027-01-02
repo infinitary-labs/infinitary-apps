@@ -159,12 +159,12 @@ test("each waiting change's state and when it joins stand under their own headin
       words(row.cells[3]),
     ]),
   ).toEqual([
-    ["INF-15566", "ok", "Fits", "Right behind INF-15565"],
+    ["INF-15566", "ok", "In the batch", "Right behind INF-15565"],
     ["INF-15971", "idle", "Waits for INF-15896’s repair", "1:03 AM"],
     ["INF-15896", "busy", "Rebuilding", "1:03 AM"],
-    ["INF-16005", "ring", "Not checked yet", "1:03 AM"],
+    ["INF-16005", "ring", "Waits to be added", "1:03 AM"],
     ["INF-15548", "idle", "Waits for INF-15546", "Once checked"],
-    ["INF-15617", "ok", "Fits", "1:03 AM"],
+    ["INF-15617", "ok", "In the batch", "1:03 AM"],
   ]);
   const [, state, joins] = heads;
   for (const row of rows) {
@@ -203,7 +203,7 @@ test("each tried change's row names what it clashes with or why it can't join, i
   ).toEqual([
     ["warn", "Clashes with INF-15546", "Once rebuilt"],
     ["warn", "Can’t join: it changes nothing on the branch work goes into as it is now", ""],
-    ["busy", "Being tried now", "1:03 AM"],
+    ["busy", "Being added now", "1:03 AM"],
   ]);
   expect(rows[0]?.cells[2]?.querySelector(".fm-batches-details-whole")?.textContent).toBe(
     "INF-15546",

@@ -27,8 +27,10 @@ import type { Combined, pushBatch } from "./combine";
 import { wentUp } from "./goesUp";
 import {
   approvalRefused,
+  asChange,
   clearMemberRefusal,
   declarationOf,
+  declarationsOf,
   declared,
   hold,
   type LinePlace,
@@ -45,6 +47,7 @@ import {
   withdrawnFix,
 } from "./line";
 import { withoutPushing } from "./pushing";
+import { carriedTo } from "./taskReads";
 import { BATCH_WORDS } from "./words";
 
 /** Why a repair's declaration that the held version's failed checks passed was refused. */
@@ -658,11 +661,14 @@ export function readingApprovals<T>(
  * checks-held members whose approval ended stay held with an `"approval"`
  * refusal instead of triggering a silent push dropping them (INF-5323), while a
  * stale line entry for a checks-held member at another version leaves only the
- * line, and a still-approved member clears only an `"approval"` refusal.
+ * line, and a still-approved member clears only an `"approval"` refusal. A change whose
+ * approval was carried to a newer version waits in line until that version joins; one declared a
+ * fix leaves, since its batch waits for that version by the line not holding it (`fixLeft`).
  */
 export function reconcileCurrentApprovals(
   owner: Pick<HeldAnswersOwner, "now" | "taskNote" | "settle" | "repairRefused"> & {
     approved: BatchesOptions["approved"];
+    repairedTo?: BatchesOptions["repairedTo"];
     leftLine?: (left: LinePlace) => void;
     addressMoved: (change: BatchChange, reason: string) => void;
   },
@@ -683,6 +689,9 @@ export function reconcileCurrentApprovals(
       if (isHeldMember) next = clearMemberRefusal(next, entry.taskId, "approval");
       continue;
     }
+    const movedOn =
+      declarationsOf(record, entry).length === 0 && carriedTo(owner, repo, entry) !== undefined;
+    if (movedOn && record.line.includes(entry)) continue;
     // Stop rule (INF-5323): a checks-held batch's member whose approval ended while held does not
     // trigger a silent push dropping it. Keep the batch held, record the refusal and wake once.
     if (isHeldMember && approved === false && heldOpen) {
@@ -725,7 +734,14 @@ export function reconcileCurrentApprovals(
       continue;
     }
     const left = placeOf(next, entry.taskId);
+    // A member leaves alone: its task's newer version in line stays, or it waits there for that one.
+    const member = record.open?.members.find((item) => item === entry);
+    const waiting =
+      member &&
+      (next.line.find(({ taskId }) => taskId === entry.taskId) ??
+        (movedOn ? asChange(member) : undefined));
     next = withdraw(next, entry.taskId);
+    if (waiting) next = { ...next, line: [...next.line, waiting].sort((a, b) => a.at - b.at) };
     if (left && approved === false) owner.leftLine?.(left);
     if (approved === "former-address") {
       // i18n-exempt: batch send-back reason shared with host check and crewmate wake

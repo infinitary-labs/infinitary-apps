@@ -2859,7 +2859,12 @@ neither holds the story back (`replacedWords`,
 `restartsChecks`).
 Evidence: `commitWords.bounded.test.ts` (every place a batch carries a change, with every form its title, subject and body can take) and `ownBatchChange.words.test.ts` (what the crewmate is told).
 While the host may still be running the batch's merge, the batch moves to a new pull request instead, as below for a merge the host still reads as running.
-A story confirmed at another version takes the earlier version out of the line and any unheld batch, as an approval that ends does; a held member under a failed-checks hold, a member holding a combine refusal, or a refused joined fix stays in the held batch so it remains answerable by send-back ("A held batch").
+A story confirmed at another version takes the earlier version out of the line and any unheld batch,
+as an approval that ends does,
+except a waiting one whose approval was carried to that version;
+a held member under a failed-checks hold,
+a member holding a combine refusal,
+or a refused joined fix stays in the held batch so it remains answerable by send-back ("A held batch").
 `check_change` reads the checks the project runs on that branch by its commit, with no pull request to name (`ChangeContext.pushedBranch`, `Forge.branchHead`; on GitLab, the commit's pipelines alone), and the merge card goes up on green as any other.
 The change's page is its branch's compare page against the default branch where the project lives (`Forge.branchPage`, `branchComparePage`: GitHub's `compare/<base>...<branch>`, GitLab's `-/compare/<base>...<branch>`, Bitbucket Data Center's `compare/commits?sourceBranch=...&targetBranch=...`), read once and kept on the record as the change's page, so the branch's name links it on the merge card's strip and the task's Info tab (INF-4196).
 A change read before its page was kept gains it at its next checks reading (`ChangeChecks.noteChange`); a plain Git host has no such page, and its branch stays unlinked.
@@ -3261,6 +3266,13 @@ The batch gives the app a turn between members' settlements so the window can st
 
 Only approved work merges.
 An approval that ends takes its change out of the line and the open batch, which is combined again without it (`Batches.withdraw`), and each pass and the last look before a merge drop a member whose approval no longer stands at its version.
+A waiting change whose approval an accepted repair carried to a newer version keeps its place in line while that version's checks run,
+goes out at neither version meanwhile,
+and joins the next batch at the newer one (`carriedTo`,
+`src/core/batches/taskReads.ts`);
+one in an open batch leaves that batch and waits in line the same way;
+a declared fix leaves the line instead,
+since its batch waits for the newer version.
 Unless a sent write still awaits delivery verification or its pull request merged meanwhile,
 a batch whose every member left takes the line's changes on the same pull request,
 or with an empty line is closed and its branch deleted.
@@ -3909,6 +3921,11 @@ one commit each,
 in the order they joined (`WaitingTip`,
 `src/core/batches/tip.ts`;
 INF-19268).
+What that branch holds is the next batch:
+every approved waiting change is on it,
+being added to it,
+or named with the reason it is out,
+and only changes whose approvals stand at their versions go out.
 An approval tries that one change on the tip with the batch's own combine, outside the project's turn, so approvals, Pause, Start now and a due batch never wait for a try.
 Its answer is taken in a short turn that reads the record again (`BatchPractice.try`),
 which goes as a write does,
@@ -3922,43 +3939,65 @@ Every step makes a new tip and never writes to the old one, so a reader tells by
 
 When a change on the tip leaves,
 moves or loses its approval,
-those behind it are carried over the place it had in one git process (`standingTip`,
-`carriedOver`),
-up to the first that no longer goes along.
-That one and those behind it are tried again, one per short turn.
+every other one keeps its place:
+the tip is written again without it,
+with the files of every change that stays carried in one git process and their commits written in another,
+one for each change (`standingTip`,
+`carriedOver`,
+`src/core/batches/carriedOver.ts`,
+`recommitted`).
+So the work of a change that left is in no commit that goes out,
+and no commit takes it back.
+It takes along only the changes whose own record names it:
+one built on it (`after`),
+one stacked on its branch,
+and one rebuilt on a batch version that carried it at the version that left (`onBatch`).
+One that no longer merges cleanly without it,
+or would lose an edit the two made alike,
+comes off alone.
+A reviewed pull request is merged again whole in its place.
+What came off is tried again, one change per short turn,
+and a clash found then tells its crewmate.
 A change in line that was never tried at its version goes ahead of those tries (`BatchPractice.next`),
 so a new approval's first result waits for no repeat (INF-24958).
 It is tried beside the tip, on what the tip holds then:
-one that fits reads as fitting and one that clashes is told at once,
-but it joins the tip only in its own turn, behind every change ahead of it in line,
+one that clashes is told at once,
+and one that fits still reads as being added,
+since it joins the tip only in its own turn, behind every change ahead of it in line,
 which costs it one more try.
 So of two waiting changes that clash, the one that joined the line later is still the one to rebuild.
 One built on a change still owed a try waits for that one,
 and one left out only for want of such a change says nothing before its turn.
-A carried change that edited a file the move changed (`editedWhereMoved`) is read once more against its own version (`wholeVersions`),
+A carried change that edited a file the move changed (`editedWhereMoved`) is merged in once more to see that it kept all of its version (`shortVersions`),
 since two changes that made one same edit hold it once,
 in the first one's commit.
 Only those are read, since that merges each again, which took 8 of 10 seconds for 70 changes of one project.
+A rebuilt change is read from the batch version it was built on,
+and a file whose generated copy the batch kept counts for no change.
 A rebuilt change whose mark in line (`onBatch`) names another version than the one it joined under counts as moved,
 unless the default branch already holds the marked version:
 the try disregarded that mark and read the version from the branch,
 so the change stays (`markLanded`).
-One built on another change's version, one whose generated files were left out and a reviewed pull request are not carried over such a place: their own try reads them.
 When the version beneath moves, `movedOnto` decides:
 
 - a batch that formed from the tip holds its first commits, so the rest stand on it as they are;
 - a default branch with the same files as before, as when that batch merged, has the commits written again on it with nothing merged;
-- any other move carries all of them over the same way (`carriedTrees`, `merge-tree --stdin`).
-  While the new version holds the old one, the kinds named above are carried too.
+- any other move, such as the open batch's new version or work landed beside it, carries all of them over the same way (`carriedTrees`, `merge-tree --stdin`),
+  less those whose record names a change the old version carried and the new one does not.
+  The run that follows each change to the open batch does this at once,
+  so nothing is left of it for the moment the batch merges.
 
 A batch forms from the tip:
 the tip's changes with approvals that stand,
 combined with nothing again.
-A batch that forms by itself fetches the default branch first (`BatchPractice.form`);
-after that branch moved it takes the changes up to the first that no longer goes along.
-
-Start now takes what the tip holds as it is pressed (`startOnTip`, `src/core/batches/tipStart.ts`),
-in a write's turn, ahead of every pass and job (`startFromTip`, `src/core/batches/startFromTip.ts`).
+Start now and a batch that forms by itself take one path (`startFromTip`, `src/core/batches/startFromTip.ts`),
+Start now in a write's turn, ahead of every pass and job,
+and the other in its pass's,
+which offers that turn while the tip is read or written again (`turnGitRead`),
+so an approval, Pause or Resume never waits for it.
+A pass that starts over for a change approved meanwhile goes on with what it read,
+and that change waits for the next batch.
+It takes what the tip holds then (`startOnTip`, `src/core/batches/tipStart.ts`).
 It reads each approval from the record,
 tries no change,
 fetches nothing and asks git nothing for each change,
@@ -3979,21 +4018,24 @@ one its try left out is left out with that reason.
 Only where a change on the tip left, moved or was reworded since,
 or an earlier batch lies beneath the tip,
 are the tip's commits written again first,
-at a program's usual priority (`gitAtUsualPriority`, `src/core/workspace/git.ts`),
+for Start now at a program's usual priority (`gitAtUsualPriority`, `src/core/workspace/git.ts`),
 and the run that was writing them beside the start drops its own.
 Where the tip holds nothing, the branch work goes into was never fetched, a push is still kept, the line holds a declared fix or git cannot read the tip,
-Start now is carried by a job instead, which forms the batch as one that comes due does.
+a pass forms the batch instead (`BatchPractice.form`),
+which a job asks for after Start now:
+it fetches the default branch,
+and where the tip holds nothing still,
+it tries the waiting changes up to the first that fits and goes with that one,
+so the next batch takes the others.
 A change its last try left out for a reason other than a clash,
 such as a branch that moved,
 one that adds nothing or a reviewed pull request the project no longer merges,
-is read again as a batch forms by itself,
+is read again there,
 and the batch says why it stays out,
 as the plain combine does.
-Only while the tip holds nothing are the waiting changes tried as the batch forms, up to 30 seconds once one fits (`FIRST_TRIES_MS`).
-Start now then takes those that fit, and a batch that forms by itself keeps them as the tip and waits for the rest.
 A batch with a declared fix, one combined again, and Try again on a paused project keep the plain combine ("Batches of your own").
 
-A batch that forms by itself leaves no change behind only because its try had not come (`form`'s `byItself`):
+A batch that forms by itself waits for the changes still being added (`BatchPractice.awaitsAdding`):
 nobody waits for it,
 and the next one may be a whole gap away.
 When it comes due with a change in line still to be tried,
@@ -4002,21 +4044,26 @@ after Stop put a batch's changes back,
 or after Resume,
 the pass forms nothing and the tries go on outside the project's turn.
 It forms once each change that was in line when it came due was tried;
-one approved later is taken if it fits by then and never waited for.
+one approved later is taken if it is in by then and never waited for.
 The end of the tries asks for the pass that forms it (`PracticeOwner.tried`),
 and the next minute's pass asks as well.
-Start now forms it meanwhile with what fits by then,
+Start now forms it meanwhile with what the tip holds,
 Pause and Stop answer as ever,
 and a wait that Pause ended starts anew on Resume.
-Two limits end the wait with what fits by then,
+One limit ends the wait,
 so no try keeps a batch from forming:
-five minutes with no try ending (`TRIES_STALL_MS`) and an hour in all (`TRIES_MOST_MS`).
-Time in which no try could end does not count toward the five minutes (`BatchPractice.timeTries`):
+after five minutes it goes with what the tip holds (`ADDING_MOST_MS`).
+Time in which no try could end does not count toward them (`BatchPractice.timeTries`):
 while the tries' next step waits for the project's turn,
 as behind a push,
 and while no run of the tries is at work,
-as before the pass that starts one reaches that step or after one failed.
-The wait is kept in memory alone, so a restart starts it anew.
+as before the pass that starts one reaches that step.
+The time after a run that failed counts,
+so a git that keeps failing holds up no batch,
+and where git reads nothing in the clone the batch waits for no change at all.
+The wait ends once the batch opens (`Batches.pushedBatch`),
+so a pass that starts over before that waits no second time.
+It is kept in memory alone, so a restart starts it anew.
 
 The clone keeps the tip under `refs/infinitary/practice/tip` with its commits under `refs/infinitary/practice/head`,
 so a restart tries nothing again ([saved-data note](saved-data/waiting-batch-tip.md)).
@@ -4052,8 +4099,11 @@ and pairs of the moves that reach the tip,
 at every step a run waits on,
 beside an open batch and before one forms,
 and with Start now pressed at each of those steps:
-the tip and a formed batch hold only changes whose approval stands and equal their changes combined,
+the tip and a formed batch hold only changes whose approval stands,
+equal their changes combined and hold one commit for each and no other,
 no approved change is lost,
+each one in line is saved as on the tip or with why it is not,
+none that stays is tried again because another left or the default branch moved,
 only versions that stand are told,
 and what a start leaves out is still being added or named with its reason;
 the same with one change that fits and one that clashes whose own checks still run,
@@ -4065,8 +4115,10 @@ it leaves behind no change that was in line when it came due and fits,
 and forms once nothing moves;
 and the moves again with a change whose mark names a version the default branch already holds:
 it stays on the tip and every run ends;
-and the moves again while the tip is built again under two changes just approved:
-each is tried before any other is tried again,
+and the moves again as the tip moves over work one of its changes clashes with,
+under two changes just approved:
+the others keep their places untried,
+each new one is tried before any other is tried again,
 the one that came later is the one told to rebuild,
 one built on a change still to be tried waits for that one,
 and every clash is told before another change is tried),
@@ -4081,6 +4133,13 @@ an early try moves no ref;
 and a tip an earlier build kept),
 `branchVersions.test.ts` (which versions the record names, and for how long it says what each carried),
 `practice.waits.test.ts` (real git: that change tried once, those behind it tried too, and a due batch that takes them),
+`tip.carried.test.ts` (real git:
+74 changes of which the 57th is replaced,
+where 14 of the 17 behind it keep their places and the 3 whose record names it are tried again;
+one that clashes or would lose an edit comes off alone;
+what goes along with a change that leaves;
+a reviewed pull request merged again;
+and a newer version beneath it all),
 `tip.test.ts` (real git:
 a tip read back after a restart,
 the changes behind one that left carried over with none tried again,
@@ -4088,11 +4147,13 @@ a batch that says why a change that cannot go stays out,
 a batch started from it while another change is tried,
 one started after the default branch moved,
 one that forms by itself with every change that fits after a repaired batch merged as new commits and after Stop,
-Start now, Pause, a later approval and a try that never ends during its wait,
+Start now, Pause, a later approval, a try that never ends and tries that keep ending during its wait,
 a pass that reads for over five minutes and is restarted while changes wait for their try,
 time in which no try could end,
 and an approval, a withdrawal and Pause saved while a change is tried),
-the journey `tests/e2e/batch-start-from-fit.spec.ts` (two clashing changes told together and Start now opening a batch at the waiting batch's own commit),
+the journey `tests/e2e/batch-branch-is-batch.spec.ts` (a change discarded beneath two others right before Start now,
+whose pushed branch holds one commit for each of those two and no other),
+`tests/e2e/batch-start-from-fit.spec.ts` (two clashing changes told together and Start now opening a batch at the waiting batch's own commit),
 `tests/e2e/batch-fit-before-checks.spec.ts` (a clash told while the change's own checks run,
 and a change that fits left out of a batch until its own checks pass),
 `halved.test.ts` (six reads for 60 changes) and `tests/scale-check.test.ts` (one more approval starts no more git processes behind 60 waiting changes than behind 15,
@@ -4942,7 +5003,12 @@ drops them,
 and the panel then says the checks are not read yet.
 Each change's result shows as soon as its own try ends (`BatchPractice.try`),
 whatever is still to be tried,
-and while the tip is built again a change keeps its last result until its own next try ends (`BatchPractice.show`).
+and while the tip is built again a change keeps why it is out until its own next try ends (`BatchPractice.show`).
+Only a change on the tip reads as in the batch:
+one that came off reads as being added from that moment,
+as does one whose first try fitted beside the tip,
+a batch that opens drops that result from the saved ones of every change it leaves in line (`combined`),
+and a saved result is read against the tip too (`BatchPractice.saved`).
 The practice of the line is also saved on the project's record after each try (`BatchRecord.checked`): when it was last read, the version it ran onto, and each change's version and state.
 With no snapshot on the batch as it is now,
 the panel reads that saved result for each change still in line at the version it names,
@@ -4970,6 +5036,8 @@ one to a left-out change's task,
 to the task repairing the open batch,
 or to the open review of either,
 whose title and next step the answer takes from the task record,
+one to a waiting change pushed past its approved version,
+whose next step is its approval's,
 and a task's move to another project,
 which gives it another key.
 Every other task the answer names is a change the project's own record titles,
@@ -5011,11 +5079,18 @@ Open, it shows:
   and the details card names the check that failed first and folds the rest;
 - one row for the changes waiting,
   with why they wait beside it,
-  and under it one counts line (`practiceSummary`) whose parts add up to the changes waiting:
-  how many fit,
-  are rebuilding,
-  wait on an earlier repair,
-  wait for another change named by its key (`practiceWaitsKey`:
+  and under it one counts line (`practiceSummary`),
+  read from the waiting batch's branch,
+  whose parts add up to the changes waiting (`COUNTS` gives each state its part):
+  how many are in the batch,
+  or in the next batch while one is open;
+  are being added,
+  a change tried now,
+  one whose try has not started and a new version whose kept approval covers it while its checks run;
+  are being rebuilt by their crewmates,
+  a new version that approval does not cover yet included;
+  wait for another change,
+  named by its key where there is one (`practiceWaitsKey`:
   a part,
   or a pull request stacked on another change's branch,
   practice skipped because the change it is built on or stacked on,
@@ -5025,27 +5100,25 @@ Open, it shows:
   or is at a version the part is not yet built on,
   or a pull request stacked on the branch of an open task with no change in the line or the open batch,
   by that task's key),
-  clash with a change ahead or in the open batch,
-  named by its key (`practiceClashesKey`),
-  or with the branch work goes into (`practiceClashesWith`),
-  while no crewmate rebuilds them:
-  the crewmate is told once every waiting change was tried,
-  and none is told for a reviewed pull request or where the host refuses the version to rebuild on,
-  changed since approval (`practiceMoved`:
-  the pushed branch is no longer at the approved version),
-  can’t join as approved (`practiceRefused`,
-  such as a change that adds nothing or one stacked on a branch no open task has,
-  with the reason in its row of the details card),
-  are being tried now for the first time (`practiceTrying`),
-  or are not checked yet (its first try has not started),
-  a held batch's declared fix waiting there by its key,
+  or for the stale open batch by its number (`practiceWaitsBatch`);
+  and can’t join,
+  with the reason in the change's row of the details card:
+  it clashes and no crewmate rebuilds it,
+  as for a reviewed pull request or where the host refuses the version to rebuild on,
+  it needs the captain's approval again,
+  or the batch can't take it as approved (`practiceRefused`).
+  A held batch's declared fix waiting there is named by its key,
   since practice never checks it,
-  and `on held snapshot` when practiced against a verified held batch;
-  while the open batch is stale,
-  a change that clashes on its early run counts as clashing (`practiceClashes`) and the line reads `on early run` (`practiceOnTrial`),
-  and with no early run standing,
-  each change practice has no reading for waits for that batch (`practiceWaitsBatch`),
-  counted as waiting for its repair while it is held and for it to combine again while it is not;
+  and the line ends with `on held snapshot` when practiced against a verified held batch and `on early run` on a stale batch's early run (`practiceOnTrial`);
+  for a change pushed past its approved version (`practiceMoved`) the record already says who acts next (`practiceMovedNext`,
+  from its standing approval's version and what its run waits on):
+  its crewmate,
+  which still has to declare the repair its approval may carry to (`crew`),
+  the checks of a version that approval covers (`checks`),
+  or,
+  with no approval that stands,
+  the captain;
+  no row says an approval is kept before the record does;
   the details card gives each change a row with its state beside a dot and when it joins a batch:
   right behind the change it is built on,
   after the open batch,
@@ -5053,6 +5126,8 @@ Open, it shows:
   at the next batch's time,
   once checked while practice holds it back,
   once rebuilt after a clash,
+  once an approval covers its new version,
+  once that version's checks pass,
   or once approved again (`waitCells`),
   and nothing for one that can’t join,
   whose reason says what it needs;
@@ -5229,7 +5304,9 @@ The log then says that the answer is not known yet and what the next pass does.
 A push the host refuses is forgotten, and the next pass combines again over what the host holds.
 A kept push is forgotten too once it no longer stands for the line and the open batch:
 a change it carries left,
-moved to another version or changed its commit message,
+moved to another version,
+had its approval carried to a newer one,
+lost its approval while its batch is held or changed its commit message,
 or the project moved;
 a new title alone goes on with it (`standingPush`).
 While new batches are paused, a new batch's kept push waits as the line does, unless an answer asked for it (`BatchRecord.goesUp`).

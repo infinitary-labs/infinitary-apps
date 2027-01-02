@@ -59,30 +59,47 @@ const belowUi = (which: RegExp) => [
   ...new Set(started.filter(({ args }) => which.test(args)).map((git) => git.belowUi)),
 ];
 
-const gauge = (at: Host, n: number) =>
+const gauge = (at: Host, n: number, files = {}) =>
   change(at, {
     taskId: `task-part${n}`,
     title: `feat(meter): read gauge ${n}`,
-    files: { [`src/gauge${n}.ts`]: `export const gauge = ${n};\n` },
+    files: { [`src/gauge${n}.ts`]: `export const gauge = ${n};\n`, ...files },
     approvedAt: 1_000 + n,
   });
 
-it("fetches for a batch and for a first try at the usual priority, and writes the batch's commits below the UI", async () => {
-  const at = host();
+/** That project's own batches on real git, each waiting change tried as it is approved or not. */
+function batching(at: Host, practice: boolean) {
   run(at.home, "config", `url.${at.bare}.insteadOf`, METER_ORIGIN);
   const home = setup(undefined, {
     path: at.home,
     rebuilding: true,
-    practice: true,
+    practice,
     // The stand-in's clock starts in 1970, which git reads as no date.
     combine: (input) => combine({ ...input, at: AT + input.at }),
   });
   home.host.branches.set("main", run(at.bare, "rev-parse", "main"));
   started.length = 0;
+  return home;
+}
+
+it("fetches for a batch at the usual priority, and writes the batch's commits below the UI", async () => {
+  const at = host();
+  const home = batching(at, false);
   await home.approve(gauge(at, 0));
   await vi.waitFor(() => expect(home.members()).toEqual(["task-part0"]), { timeout: 20_000 });
   // The commits it writes have no time limit, so nothing cuts them for running late.
-  expect(belowUi(/ (merge-tree|commit-tree) /)).toEqual([true]);
+  expect(belowUi(/ (merge-tree|commit-tree|fast-import) /)).toEqual([true]);
+  await home.pass();
+  expect(belowUi(/ fetch .*task-part0:refs\/infinitary\/batch\//)).toEqual([false]);
+  expect(belowUi(/ fetch .*:refs\/infinitary\/batch\//)).toEqual([false]);
+});
+
+it("fetches for a first try at the usual priority, and forms the batch from it", async () => {
+  const at = host();
+  const home = batching(at, true);
+  await home.approve(gauge(at, 0));
+  await vi.waitFor(() => expect(home.members()).toEqual(["task-part0"]), { timeout: 20_000 });
+  expect(belowUi(/ commit-tree .*read gauge 0/)).toEqual([false]);
   await home.approve(gauge(at, 1));
   await vi.waitFor(
     () => expect(belowUi(/ fetch .*task-part1:refs\/infinitary\/practice\//)).toEqual([false]),
@@ -92,8 +109,7 @@ it("fetches for a batch and for a first try at the usual priority, and writes th
   // What the practice run sends ahead ends here, or its git would count in the next test.
   await home.batches.fitted(REPO);
 
-  expect(belowUi(/ fetch .*task-part0:refs\/infinitary\/batch\//)).toEqual([false]);
-  expect(belowUi(/ fetch .*:refs\/infinitary\/batch\//)).toEqual([false]);
+  expect(belowUi(/ fetch .*:refs\/infinitary\/batch\//)).toEqual([]);
   expect(belowUi(/ fetch .*task-part1:refs\/infinitary\/practice\//)).toEqual([false]);
   expect(belowUi(/ commit-tree .*read gauge 1/)).toEqual([false]);
 });
@@ -130,7 +146,9 @@ it("starts from a branch that must be written again first, at the usual priority
   const before = started.slice(0, sent);
   expect(before.filter((git) => git.belowUi)).toEqual([]);
   expect(before.filter(({ args }) => / fetch /.test(args))).toEqual([]);
-  expect(before.filter(({ args }) => / (merge-tree|commit-tree) /.test(args))).not.toEqual([]);
+  expect(
+    before.filter(({ args }) => / (merge-tree|commit-tree|fast-import) /.test(args)),
+  ).not.toEqual([]);
   expect(home.heard.combinedOn).toHaveLength(combines);
   await home.pass();
   await home.batches.fitted(REPO);
@@ -138,7 +156,9 @@ it("starts from a branch that must be written again first, at the usual priority
 
 it("runs a change's first try at the usual priority, and its later tries only while a due batch waits for them", async () => {
   const at = host();
-  const line = [0, 1, 2, 3].map((n) => gauge(at, n));
+  // The last two make one same edit, so each loses it from its commit if the other goes.
+  const same = { "src/units.ts": "export const units = 'kWh';\n" };
+  const line = [0, 1, 2, 3].map((n) => gauge(at, n, n > 1 ? same : {}));
   const checking = gauge(at, 4);
   const none = undefined;
   const home = practiceAt(
@@ -160,10 +180,10 @@ it("runs a change's first try at the usual priority, and its later tries only wh
     return {
       base: belowUi(/ fetch .*main:refs\/infinitary\/practice\//),
       branch: belowUi(new RegExp(` fetch .*task-part${n}:refs/infinitary/practice/`)),
-      noLimit: belowUi(/ (merge-tree|commit-tree) /),
+      noLimit: belowUi(/ (merge-tree|commit-tree|fast-import) /),
     };
   };
-  /** The default branch gains work that clashes with change `n`, so those behind it are tried again. */
+  /** The default branch gains work that clashes with change `n`, which is then tried again. */
   const lands = (n: number) => {
     run(at.work, "checkout", "--quiet", "-B", "landed", "origin/main");
     write(at.work, `src/gauge${n}.ts`, "export const gauge = 'landed';\n");
@@ -176,9 +196,9 @@ it("runs a change's first try at the usual priority, and its later tries only wh
   expect(await practiced(3)).toEqual({ base: [false], branch: [false], noLimit: [false] });
 
   lands(0);
-  expect(await practiced(3)).toEqual(below);
+  expect(await practiced(0)).toEqual(below);
 
-  lands(2);
+  home.set({ line: line.filter((_, n) => n !== 2) });
   expect(await home.form(true)).toBeUndefined();
   expect(await practiced(3)).toEqual({ base: [false], branch: [false], noLimit: [true] });
 
@@ -189,7 +209,7 @@ it("runs a change's first try at the usual priority, and its later tries only wh
   const formed = await home.form(true);
   expect(formed?.members.map(({ taskId }) => taskId)).toEqual(["task-part1", "task-part3"]);
   lands(1);
-  expect(await practiced(3)).toEqual(below);
+  expect(await practiced(1)).toEqual(below);
 });
 
 it("reads a missing branch's listing at the priority of the combine that asks", async () => {

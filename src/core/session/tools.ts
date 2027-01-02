@@ -1063,6 +1063,7 @@ export const FIRSTMATE_TOOLS: readonly { name: string; module: string }[] = [
   { name: "supervision_log", module: "src/core/pi/supervisionTools.ts" },
   { name: "flag_missed_escalation", module: "src/core/pi/supervisionTools.ts" },
   { name: "flag_duplicate", module: "src/core/pi/supervisionTools.ts" },
+  { name: "mark_merge_scope", module: "src/core/orchestrator/firstmateTools.ts" },
   { name: "knowledge", module: "src/core/knowledge/knowledgeTools.ts" },
   { name: "record_knowledge", module: "src/core/knowledge/knowledgeTools.ts" },
   { name: "integrations", module: "src/core/pi/integrationTools.ts" },

@@ -313,7 +313,7 @@ export type SessionReport = {
  * answer as recorded, like the repo tools they replaced, which recordings
  * from before the catalog still name. It binds no preferences writer, plugin
  * installer or knowledge store either: `personalize`, `install_plugin` and
- * the knowledge pair answer as recorded too, and so does the integrations
+ * the knowledge tools answer as recorded too, and so does the integrations
  * pair, which reaches GitHub through the captain's sign-in. `check_pr_ci` is
  * retired and answers as recorded for the same reason. No call is live in a
  * replay, so `say_on_call` answers as recorded too, and no heartbeat keeps its
@@ -335,6 +335,7 @@ const RECORDED_ANSWER_TOOLS = new Set([
   "install_plugin",
   "knowledge",
   "record_knowledge",
+  "mark_merge_scope",
   "integrations",
   "use_integration",
   "ask_secret",

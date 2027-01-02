@@ -67,6 +67,7 @@ describe("FirstmateAgent", () => {
       "knowledge",
       "link_tasks",
       "locate_project",
+      "mark_merge_scope",
       "move_task",
       "open_work",
       "personalize",

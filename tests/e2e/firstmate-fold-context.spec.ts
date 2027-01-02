@@ -116,6 +116,8 @@ function seed(userDataDir: string): void {
       text: DIRECTION,
       reason: "The captain set this direction.",
     });
+    // Leave the first turn to the greeting, not a request to assess this private rule.
+    knowledge.directions.markPrivateMerge("squash", 1, false);
   } finally {
     knowledge.close();
   }

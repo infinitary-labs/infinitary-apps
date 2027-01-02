@@ -21,12 +21,12 @@ describe("a passed version pushed before main repaired its own tests", () => {
   const PUSHED = Date.parse("2026-12-29T06:43:19Z");
   const PASSED = Date.parse("2026-12-29T19:56:16Z");
   const TURN = Date.parse("2027-01-02T10:23:43Z");
-  const recorded = (pushed = PUSHED) => {
+  const recorded = (pushed = PUSHED, reviewed = true) => {
     const world = emptyWorld();
     world.now = pushed;
     const pull = addPull(world, 3406, "ann", { sha: "8602e598c22ae9ddc19b5b2e8fe9ebe0343d1ba8" });
     world.now = Math.max(pushed, PASSED);
-    say(world, 3406, passMark(pull.head.sha));
+    if (reviewed) say(world, 3406, passMark(pull.head.sha));
     world.now = Math.max(pushed, TURN);
     return { world, pull };
   };
@@ -85,6 +85,22 @@ describe("a passed version pushed before main repaired its own tests", () => {
       },
     ]);
     expect((await run(world)).woke).toEqual([]);
+  });
+
+  it.each([
+    ["conflicts with main too", true, false],
+    ["started on a click, with no review's pass", false, true],
+  ])("is not rerun either when it %s", async (_which, reviewed, merges) => {
+    const rerunsOf = async (pushed: number) => {
+      const { world, pull } = recorded(pushed, reviewed);
+      allow(world, pull.head.sha, iso(TURN));
+      end(world, pull.head.sha, "failure", [LINUX]);
+      if (!merges) mainMoves(pull, false);
+      return (await run(world)).writes.length;
+    };
+    expect(await rerunsOf(PUSHED)).toBe(0);
+    // The same version pushed after the repair has both its runs run again.
+    expect(await rerunsOf(Date.parse("2026-12-31T20:05:08-08:00"))).toBe(2);
   });
 
   it("waits for the end of checks that already run, then gives its Mac run to nobody", async () => {

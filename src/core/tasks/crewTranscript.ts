@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { readdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
+import { setImmediate as nextTurn } from "node:timers/promises";
 import { sentFilesOf, sentPicturesOf, wordsWithFiles } from "@shared/attachments";
 import {
   CREW_CALL_TEXT_MAX,
@@ -143,6 +144,9 @@ export type FollowedSession = {
   /** The same read, its lines taken in a slice at a time first (`SessionFollower.readAhead`). */
   readAhead: () => Promise<FollowerRead>;
 };
+
+/** How long `CrewTranscripts.ahead` builds lines before it lets the event loop turn. */
+const LINE_STEP_MS = 8;
 
 /** How many session files the reader follows at once, the least recently read let go first. */
 const FOLLOWED_MAX = 16;
@@ -323,7 +327,15 @@ export class CrewTranscripts {
     return lines.length + others > this.linesMax ? null : lines;
   }
 
-  private linesOf(
+  private linesOf(...read: Parameters<CrewTranscripts["lineStepsOf"]>): CrewLine[] {
+    const steps = this.lineStepsOf(...read);
+    for (;;) {
+      const step = steps.next();
+      if (step.done) return step.value;
+    }
+  }
+
+  private lineStepsOf(
     sessions: readonly OrderedSession[],
     task: TaskRecord,
     events: readonly TaskEvent[],
@@ -331,14 +343,14 @@ export class CrewTranscripts {
     servedBrief: (receipt: TaskEvent) => string = (receipt) => receipt.text,
     kept?: EntryLines,
     marks: MarksOf = secretMarks,
-  ): CrewLine[] {
+  ): Generator<void, CrewLine[], void> {
     const { steers, stops } = recordParts(events);
     const ordered = [...sessions].sort(
       (a, b) =>
         (a.start ?? Number.POSITIVE_INFINITY) - (b.start ?? Number.POSITIVE_INFINITY) ||
         a.path.localeCompare(b.path),
     );
-    return transcriptLines(
+    return transcriptLineSteps(
       ordered.map(({ path, entries }) => ({ file: basename(path), entries })),
       task.worktreeDir,
       steers,
@@ -449,6 +461,36 @@ export class CrewTranscripts {
     if (!path) return undefined;
     const { entries } = this.follower(path).read();
     return entries.find((candidate, index) => entryIdOf(candidate, index) === entryId);
+  }
+
+  /**
+   * Does ahead of the next `of` with the same record what would hold the
+   * main thread longest, letting the event loop turn between parts: its
+   * sessions are taken in a slice at a time (`SessionFollower.readAhead`),
+   * even one whose follower was let go under the cap, and each entry's lines
+   * are built and kept (`EntryLines`), so that `of` parses only what was
+   * written since and walks kept lines. A long session read on one turn held
+   * it for seconds, and a hook's time limit ran out meanwhile (#3114).
+   */
+  async ahead(
+    task: TaskRecord,
+    events: readonly TaskEvent[],
+    closed: boolean,
+    servedBrief: (receipt: TaskEvent) => string = (receipt) => receipt.text,
+  ): Promise<void> {
+    const files = this.files(task);
+    for (const path of files) await this.follower(path).readAhead();
+    const sessions = files.map((path) => {
+      const { entries } = this.follower(path).read();
+      return { path, entries, start: startOf(entries) };
+    });
+    const steps = this.lineStepsOf(sessions, task, events, closed, servedBrief, this.entryLines);
+    let rested = performance.now();
+    while (!steps.next().done) {
+      if (performance.now() - rested < LINE_STEP_MS) continue;
+      await nextTurn();
+      rested = performance.now();
+    }
   }
 
   /**
@@ -834,7 +876,22 @@ function briefOf(
 }
 
 /** The lines of a crewmate's sessions, oldest first, with what its record says about them. */
-export function transcriptLines(
+export function transcriptLines(...read: Parameters<typeof transcriptLineSteps>): CrewLine[] {
+  const steps = transcriptLineSteps(...read);
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
+}
+
+/** How many session entries `transcriptLineSteps` reads between two of its steps. */
+const LINE_STEP_ENTRIES = 256;
+
+/**
+ * `transcriptLines`, a step at a time: it pauses after each `LINE_STEP_ENTRIES` entries, so a
+ * reader can let the event loop turn between steps and a long session builds on no one turn.
+ */
+export function* transcriptLineSteps(
   sessions: readonly SessionEntries[],
   worktree: string,
   steers: readonly TaskEvent[],
@@ -843,7 +900,7 @@ export function transcriptLines(
   servedBrief?: ServedBrief,
   kept: EntryLines = new EntryLines(),
   marks: MarksOf = secretMarks,
-): CrewLine[] {
+): Generator<void, CrewLine[], void> {
   const lines: CrewLine[] = [];
   /** Where in `lines` each call stands, by its id, until its result arrives. */
   const calls = new Map<string, number>();
@@ -886,21 +943,24 @@ export function transcriptLines(
   for (const { file, entries } of sessions) {
     // An entry id Pi or Antigravity gives is unique only within its session, which its read names.
     const session = entries.find((entry) => entry.type === "session")?.id;
-    entries.forEach((entry, index) => {
+    for (let index = 0; index < entries.length; index++) {
+      if (index > 0 && index % LINE_STEP_ENTRIES === 0) yield;
+      const entry = entries[index];
+      if (!entry) continue;
       const at = entryTimeOf(entry) ?? clock;
       clock = Math.max(clock, at);
       const id = `${file}#${entryIdOf(entry, index)}`;
       if (entry.type === "compaction") {
         lines.push({ kind: "compacted", id, at });
-        return;
+        continue;
       }
-      if (entry.type !== "message") return;
+      if (entry.type !== "message") continue;
       const message = entry.message as JsonRecord | undefined;
-      if (!message) return;
+      if (!message) continue;
       if (message.role === "user") {
         // The client's own notices - one of its background commands finished,
         // a turn was interrupted - are nobody's words: the record says the rest.
-        if (message.commandMode === CLIENT_NOTICE) return;
+        if (message.commandMode === CLIENT_NOTICE) continue;
         const prompt = kept.prompt(entry, session, () => {
           const text = userTextOf(message.content).trim();
           if (!text || CLIENT_INTERRUPT_NOTICE.test(text)) return null;
@@ -914,7 +974,7 @@ export function transcriptLines(
           ];
           return { text, held, notes: notesOf(text, held) };
         });
-        if (!prompt) return;
+        if (!prompt) continue;
         const noted = [...new Set(prompt.notes.flatMap((note) => notedAt.get(note) ?? []))].sort(
           (a, b) => (position.get(a) ?? 0) - (position.get(b) ?? 0),
         );
@@ -929,7 +989,7 @@ export function transcriptLines(
         lastPrompt = Math.max(lastPrompt, at);
         lines.push(...sent);
         briefed = true;
-        return;
+        continue;
       }
       if (message.role === "assistant") {
         for (const line of kept.assistant(message, id, at, worktree, () =>
@@ -939,14 +999,14 @@ export function transcriptLines(
           if (line.kind === "tool") calls.set(line.id, lines.length);
           lines.push(line);
         }
-        return;
+        continue;
       }
       if (message.role === "toolResult") {
         const callId = typeof message.toolCallId === "string" ? message.toolCallId : "";
         const place = calls.get(shortCallId(callId));
-        if (place === undefined) return;
+        if (place === undefined) continue;
         const call = lines[place];
-        if (call?.kind !== "tool") return;
+        if (call?.kind !== "tool") continue;
         lines[place] = kept.withResult(
           call,
           kept.result(message, `${file}#${entryIdOf(entry, index)}`, (ref) =>
@@ -954,7 +1014,7 @@ export function transcriptLines(
           ),
         );
       }
-    });
+    }
   }
   for (const stop of stops) {
     placeByTime(lines, {

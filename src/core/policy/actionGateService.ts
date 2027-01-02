@@ -33,7 +33,7 @@ export type ActionGateOptions = {
   /** Use that yes up; false when it went meanwhile. */
   spendGrant: (taskId: string, card: string, key: string) => boolean;
   /** The crewmate's newest transcript lines and the captain's lines sent to it. */
-  transcript: (task: TaskRecord) => readonly CrewLine[];
+  transcript: (task: TaskRecord) => readonly CrewLine[] | Promise<readonly CrewLine[]>;
   /** The project's remotes and their hosts. */
   trusted: (task: TaskRecord) => Promise<readonly string[]>;
   models: ActionReviewModels;
@@ -271,7 +271,7 @@ export class ActionGate {
   ): Promise<ReviewAnswer> {
     let lines: readonly CrewLine[] = [];
     try {
-      lines = this.options.transcript(task);
+      lines = await this.options.transcript(task);
     } catch {
       // An unreadable transcript leaves the reviewer the call, the goal and the ask.
     }

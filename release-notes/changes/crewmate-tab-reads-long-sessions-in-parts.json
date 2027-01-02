@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "crewmate-tab-reads-long-sessions-in-parts",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Opening a long crewmate session no longer freezes the app",
+      "body": "Opening the Crewmate tab of a crewmate with a very long session, or an automatic review of a crewmate's call, no longer stops the app from responding while the session is read. The app now reads it a part at a time first, as a task's page already did, so other work, such as a hook's time limit, is not held up meanwhile.",
+      "noPicture": "Nothing on screen changes; the app keeps responding while a long session is read.",
+      "noDocsSite": "No docs site page describes how a crewmate's session is read.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

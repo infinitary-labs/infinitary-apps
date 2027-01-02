@@ -734,7 +734,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // The task card's Crewmate tab (docs/task-card-tabs.md, "The Crewmate tab").
     // The window on this computer applies a tail itself; a paired view or phone only once its hello lists it.
     "inf:tasks:crewmate": (taskId, held) =>
-      services.taskProtocol.crewmateRead(
+      services.taskProtocol.crewmateReadAhead(
         taskId,
         held,
         !askedFromAView() || askingViewLists(CREWMATE_TRANSCRIPT_TAILS),

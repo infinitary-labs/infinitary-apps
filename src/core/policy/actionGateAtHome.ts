@@ -19,8 +19,10 @@ export function actionGateAtHome(
     approval,
     grant: (taskId, key) => tasks.gateAllowances.find(taskId, key),
     spendGrant: (taskId, card, key) => tasks.gateAllowances.spend(taskId, card, key),
-    transcript: (record) =>
-      crewRecords.crewTranscripts.of(record, tasks.timeline(record.id), false).lines,
+    transcript: async (record) => {
+      await crewRecords.crewTranscripts.ahead(record, tasks.timeline(record.id), false);
+      return crewRecords.crewTranscripts.of(record, tasks.timeline(record.id), false).lines;
+    },
     trusted: (record) => trustedPlaces(record.repoDir),
     models,
     record: (taskId, verdict, text) => tasks.noteActionVerdict(taskId, verdict, text),

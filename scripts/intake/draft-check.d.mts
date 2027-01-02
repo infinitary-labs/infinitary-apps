@@ -24,6 +24,9 @@ export function renderThankYouBody(options: {
 export function renderWelcomeRelease(options: { author: string | null; release: string; releaseUrl: string; prerelease?: boolean; pagePath?: string }): string | null;
 export function renderBugWelcome(options: { author: string | null; reproducedOn?: string; seen?: string; repo?: string; pagePath?: string }): string;
 export function renderClosing(options: { author: string | null; release?: string; releaseUrl?: string; prerelease?: boolean; older?: number; pagePath?: string }): string;
+export type Outcome = "reproduced-not-taken" | "reproduced-taken" | "not-reproduced";
+export const RESULTS: Readonly<Record<Outcome, string>>;
+export function renderResult(options: { outcome: Outcome; author: string | null; on: string; steps?: readonly string[]; repo?: string; pagePath?: string }): string;
 /** The reply with the page's `@author` placeholder replaced by the item author's login. */
 export function fillAuthor<T>(body: T, author: string | null | undefined): T;
 /** The reply as a person on Discord gets it: with no `@author`, and asked to answer in their thread. */

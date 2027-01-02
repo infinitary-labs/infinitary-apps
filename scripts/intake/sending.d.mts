@@ -25,3 +25,5 @@ export const GITHUB_THANKS: boolean;
 export function readThanksSetting(text: string): boolean;
 export const GITHUB_CLOSES: boolean;
 export function readClosesSetting(text: string): boolean;
+export const GITHUB_TELLS_RESULTS: boolean;
+export function readTellsSetting(text: string): boolean;

@@ -910,6 +910,19 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       github: { ...github, repository: releaseConfig.repository, ref: "refs/heads/main" },
     },
   })),
+  // The reply that tells what a bug's test found (intake-result.yml, docs/public-ci.md "Intake"),
+  // which its tester starts by hand.
+  {
+    file: "intake-result.yml",
+    trigger: "Manual request",
+    scenario: {
+      github: {
+        event_name: "workflow_dispatch",
+        repository: releaseConfig.repository,
+        ref: "refs/heads/main",
+      },
+    },
+  },
   // The start of reviewed outside checks (outside-start.yml, docs/public-ci.md
   // "Starting a reviewed version"): its timer, the end of main's run, a
   // review's pass, and a start by hand.

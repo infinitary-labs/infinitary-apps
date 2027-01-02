@@ -153,3 +153,13 @@ export const GITHUB_CLOSES = false;
 
 /** `GITHUB_CLOSES` in another version of this file, read as `readSetting` reads the others. */
 export const readClosesSetting = (text) => /^export const GITHUB_CLOSES = true;$/m.test(text);
+
+/**
+ * Off, GitHub tells no reporter what the crew's test of their bug found (docs/outside-intake.md, "Told
+ * on GitHub"), and a round drafts that reply again. It stands apart from the settings above: no list
+ * starts it, only the crewmate who tested the bug.
+ */
+export const GITHUB_TELLS_RESULTS = true;
+
+/** `GITHUB_TELLS_RESULTS` in another version of this file, read as `readSetting` reads the others. */
+export const readTellsSetting = (text) => /^export const GITHUB_TELLS_RESULTS = true;$/m.test(text);

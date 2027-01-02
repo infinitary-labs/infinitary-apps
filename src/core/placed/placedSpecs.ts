@@ -6,7 +6,6 @@ import { offeringKey } from "@shared/modelSlots";
 import { backendForProvider, type SpeedOffer, speedOfferFor } from "@shared/providers";
 import { cloudRunsOnlyHere } from "@shared/repos";
 import { CLOUD, type ContainerRuntime, isGuest, isWindowsRuntime } from "@shared/runsIn";
-import { ROUTED_SEARCH } from "@shared/webSearch";
 import { type PlacedSpec, type PlacedState, placedSpecSchema, workOrders } from "@shared/work";
 import { APP_COMMAND_TOOL_NAME } from "../axi/names";
 import {
@@ -14,8 +13,7 @@ import {
   type ContractChangeName,
   contractChange,
 } from "../connection/contractChanges";
-import { GENERATE_IMAGE_TOOL_NAME } from "../pi/generateImageTool";
-import { GENERATE_VIDEO_TOOL_NAME } from "../pi/generateVideoTool";
+import { RUN_THERE_TOOLS } from "../pi/crewmateTaskTools";
 import { compactionNow } from "../session/compaction";
 import type { SessionBackend, SessionShape, SessionSpec } from "../session/session";
 import { sameNames } from "../session/workRecovery";
@@ -453,30 +451,26 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
 }
 
 /**
- * The tools a session is served beside its crewmate's own (`crewHostedTools`),
- * each only where its instructions name it: the routed `web_search`
- * (docs/web-search.md), `generate_image` (docs/image-generation.md) and
- * `generate_video` (docs/video-generation.md).
+ * The tools a work computer runs itself (`RUN_THERE_TOOLS`), each bound only
+ * where the conversation's instructions name it: the routed `web_search`
+ * (docs/web-search.md), `generate_image` (docs/image-generation.md),
+ * `generate_video` (docs/video-generation.md) and `guide` (`crewGuides.ts`).
  */
-const HOSTED_TOOLS: ReadonlySet<string> = new Set([
-  ROUTED_SEARCH.tool,
-  GENERATE_IMAGE_TOOL_NAME,
-  GENERATE_VIDEO_TOOL_NAME,
-]);
+const RUN_THERE: ReadonlySet<string> = new Set(Object.keys(RUN_THERE_TOOLS));
 
 /**
  * The spec to open there again. Instructions stay exactly as the home
  * opened the conversation with them, so a restart does not start it over,
- * and so do the hosted tools, which those instructions name: the supervisor
- * binds no hosted tool (`toolsNow`), so taking them from `names` would drop
+ * and so do the run-there tools, which those instructions name: the supervisor
+ * binds none of them (`toolsNow`), so taking them from `names` would drop
  * them, and a Claude conversation whose tools changed starts over
  * (`renewIfChanged`). The other tool names are what the supervisor binds now.
  */
 export function withToolsNow(spec: PlacedSpec, names: readonly string[] | undefined): PlacedSpec {
   if (!names) return spec;
   const tools = [
-    ...names.filter((name) => !HOSTED_TOOLS.has(name)),
-    ...spec.tools.filter((name) => HOSTED_TOOLS.has(name)),
+    ...names.filter((name) => !RUN_THERE.has(name)),
+    ...spec.tools.filter((name) => RUN_THERE.has(name)),
   ];
   return sameNames(tools, spec.tools) ? spec : { ...spec, tools };
 }

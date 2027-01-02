@@ -1377,6 +1377,37 @@ describe("a task that runs on a computer that runs work", () => {
     expect(said(api.requests.at(-1))).toContain("Fix the header too.");
   });
 
+  // #3768: a crew conversation reopened on a work computer keeps the guide
+  // command its instructions name, rather than dropping it through withToolsNow.
+  it("keeps the guide command when a crew conversation reopens after its work computer restarts", async () => {
+    const at = await world();
+    const home = at.home();
+    const openCardsGuide = { tools: [{ name: "guide", args: { name: "cards" } }] };
+    model([
+      openCardsGuide,
+      { text: "Read the cards guide." },
+      openCardsGuide,
+      { text: "Read the cards guide after reopen." },
+    ]);
+    /** What the command's last run answered the model. */
+    const answered = () => JSON.stringify(api.requests.at(-1)?.body.messages?.at(-1));
+    await at.start("t-reopen-guide", "Check the cards guide.");
+    await expect.poll(() => home.tasks.get("t-reopen-guide")?.activity).toBe("idle");
+    expect(answered()).not.toContain("Unknown command: guide");
+    expect(answered()).toContain("For finished code work");
+
+    await at.restartComputer();
+    await at.inReach("t-reopen-guide");
+    const requests = api.requests.length;
+    await home.supervisor.steer.steerCrewmate("t-reopen-guide", "Read the cards guide again.");
+    await expect
+      .poll(() => home.tasks.get("t-reopen-guide")?.outcome)
+      .toBe("Read the cards guide after reopen.");
+    expect(api.requests.length).toBeGreaterThan(requests);
+    expect(answered()).not.toContain("Unknown command: guide");
+    expect(answered()).toContain("For finished code work");
+  });
+
   // INF-8661's disagreement 19, settled by INF-8738: the computer's restart
   // cuts the turn as this Mac's own quit cuts one, so its brief goes again
   // with its attempt given back and the restart said, and no provider failed.

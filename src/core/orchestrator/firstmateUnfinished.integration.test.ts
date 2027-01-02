@@ -2,30 +2,37 @@ import { join } from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   beginAnthropicStream,
+  finishAnthropicStream,
   type Reply,
-  type StubApi,
   startStubApi,
+  writeAnthropicText,
   writeAnthropicTextStart,
 } from "../../../tests/helpers/anthropicDialect";
 import { claudeSeatBox, seatBoxesFlushed } from "../../../tests/helpers/claudeSeatHarness";
+import {
+  chatFrame,
+  customChatText,
+  sendCustomStream,
+} from "../../../tests/helpers/customApiDialect";
 import { setup } from "../../../tests/helpers/firstmateHarness";
 import { piStubRuntime } from "../../../tests/helpers/piStubRuntime";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { resetStoreLeasesForTest } from "../claude/claudeStoreLease";
+import { fixture, input, vault } from "../pi/customApiAccountsFixture";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import { BoundsWatcher } from "../session/bounds";
 import type { SessionFactory, SessionSpec } from "../session/session";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { FIRSTMATE_FAILURE_CARD_ID } from "./hostCards";
-import { reachesModel } from "./providerReach";
+import { seatReaches } from "./seatReach";
 import { TICK_PERIOD_MS } from "./ticker";
 
 /**
  * Each row of when the first mate goes on by itself and when it stops
  * (docs/firstmate-runaway-hardening.md, point 5; docs/inbox.md, "The honest
- * retry"), on the real agent over both real clients - Pi in process, and the
- * SDK's own Claude client boxed by the seat's harness - against a local stub
- * API that answers, goes silent or is gone. Only the clock is the test's: the
+ * retry"), on the real agent over the real clients - Pi in process, Pi on a saved
+ * custom connection, and the SDK's own Claude client boxed by the seat's
+ * harness - against a local stub API that answers, goes silent or is gone. Only the clock is the test's: the
  * bounds, the lane's wait and the computer's sleep read it, and no case waits
  * a limit out.
  */
@@ -34,11 +41,6 @@ vi.setConfig({ testTimeout: 30_000 });
 
 const MIN = 60_000;
 const silent: Reply = () => {};
-/** The answer begins with its first words, and nothing comes after. */
-const begins: Reply = (request, res) => {
-  beginAnthropicStream(res, 42, request.n);
-  writeAnthropicTextStart(res, 0, "Let me see");
-};
 /** The connection is lost before any answer. */
 const drops: Reply = (_request, res) => res.destroy();
 
@@ -55,42 +57,106 @@ afterEach(async () => {
 });
 afterAll(() => vi.restoreAllMocks());
 
-type Client = { factory: SessionFactory; spec: (given: SessionSpec) => SessionSpec };
+type Client = {
+  api: {
+    requests: { length: number; at(index: number): { raw?: string; body?: unknown } | undefined };
+    answer(reply: Reply): void;
+    close?(): Promise<void>;
+  };
+  factory: SessionFactory;
+  spec: (given: SessionSpec) => SessionSpec;
+  /** The app's own check of this seat's address. */
+  reaches: () => Promise<boolean | undefined>;
+  /** An answer's first words, with nothing after, and a whole answer, in the client's dialect. */
+  begins: Reply;
+  answers: Reply;
+};
 
-async function piClient(api: StubApi): Promise<Client> {
+const piFactory = () =>
+  createPiSessionFactory({
+    agentDir: join(scratchDir("infinitary-tries-pi-"), "agent"),
+    runBash: () => {
+      throw new Error("The first mate runs no shell here");
+    },
+  });
+
+const anthropic = {
+  begins: (request, res) => {
+    beginAnthropicStream(res, 42, request.n);
+    writeAnthropicTextStart(res, 0, "Let me see");
+  },
+  answers: (request, res) => {
+    beginAnthropicStream(res, 42, request.n);
+    writeAnthropicText(res, 0, "Two are open.");
+    finishAnthropicStream(res, "end_turn", 5);
+  },
+} satisfies Record<string, Reply>;
+
+async function piClient(): Promise<Client> {
+  const api = await startStubApi();
   const model = { provider: "fm-contract", id: "stub-1" };
   const runtime = await piStubRuntime(api.url, model);
   return {
-    factory: createPiSessionFactory({
-      agentDir: join(scratchDir("infinitary-tries-pi-"), "agent"),
-      runBash: () => {
-        throw new Error("The first mate runs no shell here");
-      },
-    }),
+    api,
+    factory: piFactory(),
     spec: (given) => ({ ...given, binding: { backend: "pi", runtime }, model }),
+    reaches: () => seatReaches({ model, backend: "pi", runtime }),
+    ...anthropic,
   };
 }
 
-async function claudeClient(api: StubApi): Promise<Client> {
-  const box = claudeSeatBox(api);
+async function customClient(): Promise<Client> {
+  const api = await fixture();
+  const saved = vault().vault;
+  const draft = saved.customPrepare(input(api.baseUrl));
+  await saved.customCheck(draft.draftId ?? "", "operator-model");
+  const account = await saved.customSave(draft.draftId ?? "", false);
+  const runtime = await saved.runtimeFor(account.id);
+  const model = { provider: account.providerId, id: "operator-model" };
   return {
+    api: {
+      requests: api.requests,
+      answer: (reply) => api.work((res) => reply({ n: 0 } as Parameters<Reply>[0], res)),
+    },
+    factory: piFactory(),
+    spec: (given) => ({
+      ...given,
+      binding: { backend: "pi", accountId: account.id, runtime },
+      model,
+    }),
+    reaches: () => seatReaches({ model, backend: "pi", runtime }),
+    begins: (_request, res) => {
+      res.writeHead(200, { "Content-Type": "text/event-stream" });
+      res.write(chatFrame({ content: "Let me see" }));
+    },
+    answers: (_request, res) => sendCustomStream(res, customChatText("Two are open.")),
+  };
+}
+
+async function claudeClient(): Promise<Client> {
+  const api = await startStubApi();
+  const box = claudeSeatBox(api);
+  const model = { provider: "anthropic-claude", id: "claude-opus-5-5" };
+  return {
+    api,
     factory: box.sessions,
     spec: (given) => ({
       ...given,
       cwd: box.cwd,
       binding: { backend: "claude", accountId: "acct_claude" },
-      model: { provider: "anthropic-claude", id: "claude-opus-5-5" },
+      model,
       shape: {
         turns: "rolling",
         record: { dir: join(box.home, "firstmate", "claude") },
       },
     }),
+    reaches: () => seatReaches({ model, backend: "claude" }, { claudeApiUrl: api.url }),
+    ...anthropic,
   };
 }
 
-async function world(client: (api: StubApi) => Promise<Client>) {
-  const api = await startStubApi();
-  const { factory, spec } = await client(api);
+async function world(client: () => Promise<Client>) {
+  const { api, factory, spec, reaches, begins, answers } = await client();
   const ticks = new Set<(now: number) => void>();
   const computer = { sleptMs: 0, network: true };
   const clock = {
@@ -105,14 +171,14 @@ async function world(client: (api: StubApi) => Promise<Client>) {
   const f = setup({
     silent: true,
     sleptMs: clock.sleptMs,
-    providerReaches: async () => computer.network && (await reachesModel({ url: api.url })),
+    providerReaches: async () => computer.network && (await reaches()),
     piSeat: (given) => watched.open(spec(given)),
   });
   const holds = new InboxStore(f.db).holds;
   const failures = () => f.turns.filter((turn) => turn.failed).length;
   const tick = () => {
     for (const run of [...ticks]) run(Date.now());
-    f.agent.pokeInbox();
+    f.agent.pokeInbox(true);
   };
   const pass = async (ms: number) => {
     for (let left = ms; left > 0; left -= TICK_PERIOD_MS / 2) {
@@ -140,12 +206,14 @@ async function world(client: (api: StubApi) => Promise<Client>) {
   open.push({
     close: async () => {
       await f.agent.dispose();
-      await api.close();
+      await api.close?.();
     },
   });
   return {
     ...f,
     api,
+    begins,
+    answers,
     computer,
     failures,
     pass,
@@ -176,13 +244,14 @@ async function world(client: (api: StubApi) => Promise<Client>) {
 
 describe.each([
   ["Pi", piClient],
+  ["a custom connection", customClient],
   ["Claude", claudeClient],
 ] as const)("a first mate through %s", (_name, client) => {
   it("stops after two answers begun and not finished", async () => {
     const t = await world(client);
-    await t.cutAt(begins, 1);
+    await t.cutAt(t.begins, 1);
     expect(t.stuck()).toBe(false);
-    await t.cutAt(begins, 2);
+    await t.cutAt(t.begins, 2);
     expect(t.stuck()).toBe(true);
     const sent = t.api.requests.length;
     await t.pass(40 * MIN);
@@ -196,22 +265,18 @@ describe.each([
       await t.cutAt(silent, turn);
       expect(t.stuck()).toBe(false);
     }
-    t.api.answer((request, res) => {
-      beginAnthropicStream(res, 42, request.n);
-      res.end();
-    });
   });
 
   it("counts neither an outage between two unfinished answers, nor an answer cut with no internet", async () => {
     const t = await world(client);
-    await t.cutAt(begins, 1);
+    await t.cutAt(t.begins, 1);
     await t.cutAt(silent, 2);
     expect(t.stuck()).toBe(false);
     t.computer.network = false;
-    await t.cutAt(begins, 3);
+    await t.cutAt(t.begins, 3);
     expect(t.stuck()).toBe(false);
     t.computer.network = true;
-    await t.cutAt(begins, 4);
+    await t.cutAt(t.begins, 4);
     expect(t.stuck()).toBe(true);
   });
 
@@ -226,24 +291,34 @@ describe.each([
     await t.pass(MIN);
     expect(t.api.requests).toHaveLength(sent);
     t.computer.network = true;
-    t.api.answer((request, res) => {
-      beginAnthropicStream(res, 42, request.n);
-      writeAnthropicTextStart(res, 0, "Two are open.");
-      res.write(
-        'event: content_block_stop\ndata: {"type":"content_block_stop","index":0}\n\nevent: message_delta\ndata: {"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null},"usage":{"output_tokens":5}}\n\nevent: message_stop\ndata: {"type":"message_stop"}\n\n',
-      );
-      res.end();
-    });
+    t.api.answer(t.answers);
     await t.untilTry();
     await vi.waitFor(() => expect(t.turns.at(-1)?.failed).toBe(false), { timeout: 20_000 });
     expect(t.failures()).toBe(1);
     expect(t.card()).toBeUndefined();
-    expect(t.api.requests.at(-1)?.raw).toContain("which tasks are open?");
+    expect(JSON.stringify(t.api.requests.at(-1))).toContain("which tasks are open?");
+  });
+
+  it("waits out a busy provider, however often it says so", async () => {
+    const t = await world(client);
+    t.api.answer((_request, res) => {
+      res.writeHead(529, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({ type: "error", error: { type: "overloaded_error", message: "busy" } }),
+      );
+    });
+    void t.agent.converse("which tasks are open?");
+    for (const turn of [1, 2, 3]) {
+      await t.settled(turn);
+      expect(t.failures()).toBe(turn);
+      expect(t.stuck()).toBe(false);
+      if (turn < 3) await t.untilTry();
+    }
   });
 
   it("gives a request open across a sleep one awake minute, then tries again", async () => {
     const t = await world(client);
-    t.api.answer(begins);
+    t.api.answer(t.begins);
     void t.agent.converse("which tasks are open?");
     await t.asked(1);
     await new Promise((resolve) => setTimeout(resolve, 300));
@@ -254,7 +329,7 @@ describe.each([
     await t.settled(1);
     expect(t.stuck()).toBe(false);
     const sent = t.api.requests.length;
-    await t.cutAt(begins, 2);
+    await t.cutAt(t.begins, 2);
     expect(t.api.requests.length).toBeGreaterThan(sent);
     expect(t.stuck()).toBe(false);
   });

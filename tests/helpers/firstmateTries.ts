@@ -61,7 +61,7 @@ export function triesInstall(
   const awake = async (ms: number) => {
     for (let left = ms; left > 0; left -= TICK_PERIOD_MS / 2) {
       vi.setSystemTime(Date.now() + Math.min(left, TICK_PERIOD_MS / 2));
-      f.agent.pokeInbox();
+      f.agent.pokeInbox(true);
       await tick();
     }
   };
@@ -92,7 +92,7 @@ export function triesInstall(
     sleep: async (ms: number) => {
       computer.sleptMs += ms;
       vi.setSystemTime(Date.now() + ms);
-      f.agent.pokeInbox();
+      f.agent.pokeInbox(true);
       await tick();
     },
     /** Every prompt sent to the model, over every session. */

@@ -183,7 +183,7 @@ export type FirstmateHooks = {
   /** The captain pressed Interrupt on the quiet card, which names its turn. */
   interruptTurn?: (turnId: string) => void;
   /** A durable-inbox delivery poke for the firstmate lane, on the shared tick. */
-  pokeInbox?: () => void;
+  pokeInbox?: (onTick?: boolean) => void;
   /** Whether a command run for this captain's message still runs, or its answer waits unread. */
   commandOpen?: (askId: string) => boolean;
   /**

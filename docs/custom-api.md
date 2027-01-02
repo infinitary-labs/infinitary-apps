@@ -550,7 +550,8 @@ digits,
 Chat requests usage and a terminal finish reason; Responses keeps the checked output cap.
 A narrow payload policy enforces storage consent and refuses remote continuation, background requests and service-tier changes.
 The connection transport remains the only sender and ignores Pi's URL, headers and availability marker except for validating the expected operation.
-The first mate holds every event until a clean finish and output validation, checks all retained fields for credential echoes, then forwards Pi's events rather than reconstructing text/tool-only replies.
+The first mate passes on at once that a reply began, with none of its content, so a time limit that cuts it knows ([the runaway stop](firstmate-runaway-hardening.md)).
+It holds every other event until a clean finish and output validation, checks all retained fields for credential echoes, then forwards Pi's events rather than reconstructing text/tool-only replies.
 A reply that uses its full output allowance and stops there is kept as a shortened answer, the same way other subscriptions keep one.
 A finished reply needs words, a tool call or reasoning: a reasoning model that ends its turn with reasoning alone, sent as words or as replay details, is kept, and a finished reply with none of the three is refused as an incompatible protocol.
 The one exception is the reply right after the turn's tool results: a model with nothing to add may end its turn there with no words, as a LiteLLM proxy in front of Vertex AI does now and then, and that reply is kept.

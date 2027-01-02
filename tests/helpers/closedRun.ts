@@ -100,6 +100,7 @@ export const CLOSED_STAND_INS: { [K in keyof StandIns]-?: Closed } = {
         Object.values(QUOTA_ENDPOINTS).map(({ name, path }) => [`INFINITARY_${name}`, at(path)]),
       ),
   },
+  claudeApiUrl: setting("CLAUDE_API_URL", CLOSED_ORIGIN),
   bedrockUrl: setting("BEDROCK_TEST_URL", CLOSED_ORIGIN),
   awsCli: { env: ({ dir }) => ({ INFINITARY_AWS_CLI: join(dir, "no-aws-cli") }) },
   policyDir: {

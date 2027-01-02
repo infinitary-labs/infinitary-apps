@@ -134,7 +134,12 @@ export async function readCustomApiWithPi(
         ? streamCompletions(model as Model<"openai-completions">, input.context, options)
         : streamResponses(model as Model<"openai-responses">, input.context, options);
   const events: AssistantMessageEvent[] = [];
-  for await (const event of stream) events.push(event);
+  for await (const event of stream) {
+    // Only that the reply began goes on now, for a limit that cuts it (`CutFacts`).
+    if (event.type === "start")
+      onEvent?.({ type: "start", partial: structuredClone(event.partial) });
+    else events.push(event);
+  }
   const message = await stream.result();
   if (signal?.aborted) throw new CustomApiError("cancelled");
   if (refusal) throw refusal;

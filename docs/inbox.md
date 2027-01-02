@@ -205,6 +205,8 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   - **The connection check ends it early.**
     Once a minute, and only while the lane waits, the app makes a secure connection to the address the seat's requests go to, by the proxy they take, and closes it (`seatReaches`, `reachesModel`).
     It sends no request and no sign-in.
+    A custom connection's address is its saved one, asked directly as its requests are, and a sign-in that names an address of its own, as GitHub Copilot's does, is asked at that one.
+    After a restart, before anything is attached, it asks about the saved model and account (`seatOpensOn`).
     Only its change from failing to passing brings the next try forward, to 90 seconds after the last one at the soonest.
     While it fails, a captain's message waits with the lane and goes first once the address can be reached.
     A certificate this computer does not trust still counts as reached, and one made out to another name does not, as on a network that answers every address with its own sign-in page.

@@ -32,8 +32,8 @@ export type RefusedSeat = {
  * mate stuck on a refused model"): the third refusal in a row in the same
  * words, or the first that no later try can pass (`refusalsToStop`), stops the
  * retry, keeps the lane's rows and asks on the failure card.
- * The count is the lane's, not a row's, since every wake that arrives
- * between two tries starts a turn too.
+ * The count is the lane's, not a row's, since a captain's message between
+ * two tries starts a turn of its own.
  */
 export class FirstmateRefusals {
   constructor(

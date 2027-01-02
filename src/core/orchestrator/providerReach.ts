@@ -121,8 +121,10 @@ async function tunnel(socket: Socket, url: URL, proxy: URL): Promise<void> {
   const to = `${url.hostname}:${portOf(url)}`;
   const login = [proxy.username, proxy.password].map(decodeURIComponent);
   const auth = login[0]
-    ? `Proxy-Authorization: Basic ${Buffer.from(login.join(":")).toString("base64")}\r\n`
+    ? // i18n-exempt: an HTTP header, never shown
+      `Proxy-Authorization: Basic ${Buffer.from(login.join(":")).toString("base64")}\r\n`
     : "";
+  // i18n-exempt: an HTTP request, never shown
   socket.write(`CONNECT ${to} HTTP/1.1\r\nHost: ${to}\r\n${auth}\r\n`);
   const status = await new Promise<string>((resolve, reject) => {
     let head = "";

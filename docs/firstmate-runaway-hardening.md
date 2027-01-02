@@ -36,7 +36,12 @@ A busy multi-tool turn of short requests is allowed.
    A turn the host cut reuses this path via `rewriteTimedOutTurn`.
 4. Feed/card name the provider and full error (`Grok grok-4.6: Response incomplete: max_time_limit`).
    Auth classification still runs on the raw error.
-5. After two consecutive answers that the model began and did not finish (cut by the request or turn limit, max_time_limit, a token-generation failure or the output cap), the first mate's lane is stuck until Retry, a message, a new sign-in or another model.
+5. After two consecutive answers that the model began and did not finish (cut by the request or turn limit,
+   max_time_limit,
+   a token-generation failure or the output cap),
+   the first mate's lane is stuck until Retry,
+   a message,
+   a new sign-in or another model.
    The captain's chosen flagship is not changed.
    A request cut before its answer began, while its client was reconnecting, while the provider could not be reached or across the computer's sleep is an outage ("The honest retry" in docs/inbox.md).
    An outage, or a turn cut while it waited on an app command ("A command that does not answer"), neither counts nor clears the count.
@@ -155,7 +160,10 @@ Crewmates and the decision models' questions carry no time bound and none of the
 | Quiet watchdog | seat events at every delta, tool edge and turn end | the same events; a client silent from the first byte still yields `turn_failed` at worst 420 s in (the bound's tick, then a tick for a client that does not answer its interrupt), inside the 10-minute quiet line |
 
 The stop (point 5 above) reads typed facts, the same from both backends, never the words of a time limit.
-Each cut says whether the open request's answer had begun, whether the computer slept while it ran and whether the provider could be reached then (`CutFacts`, `SessionBounds.watched.onCut`), and `unfinishedAnswer` (`src/core/orchestrator/firstmateTries.ts`) judges them.
+Each cut says whether the open request's answer had begun,
+whether the computer slept while it ran and whether the provider could be reached then (`CutFacts`,
+`SessionBounds.watched.onCut`),
+and `unfinishedAnswer` (`src/core/orchestrator/firstmateTries.ts`) judges them.
 An answer begins at its request's `request_started`, hidden thinking included.
 A client's own retry (Claude's `api_retry`, Pi's `auto_retry_start`) takes that back until the next one begins.
 The provider's reach is asked only when a cut would otherwise count, with the connection check of "The honest retry" in docs/inbox.md.

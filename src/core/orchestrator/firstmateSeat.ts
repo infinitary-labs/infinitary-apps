@@ -70,6 +70,7 @@ import {
 } from "./seat";
 import { digestFor, seatBackendOf, seatIdentity } from "./seatDigest";
 import { type Opening, SeatOpening } from "./seatOpening";
+import { type SeatReachAsk, seatAsk, seatOpensOn } from "./seatReach";
 import { SeatSummaryPoint } from "./seatSummaryPoint";
 
 /** The inbox ref the moved seat's wake rides (W1 S9). */
@@ -127,7 +128,7 @@ export class FirstmateSeat {
   /** Set by the quit: no attach goes on after it (`dispose`). */
   private disposed = false;
   /** What the newest attachment answers with, whose address a check asks for. */
-  private bound: { model: { provider: string; id: string }; binding: SeatBinding } | undefined;
+  private bound: SeatReachAsk | undefined;
   boundAccountId: string | undefined;
   boundLocal = false;
   private readonly seats: SessionFactories;
@@ -240,6 +241,7 @@ export class FirstmateSeat {
     this.unsubscribe = undefined;
     this.session?.dispose();
     this.session = undefined;
+    this.bound = undefined;
     this.host.sessionReleased();
   }
 
@@ -391,13 +393,8 @@ export class FirstmateSeat {
 
   /** Whether the seat's model can be reached now; undefined when the app cannot ask. */
   async reaches(): Promise<boolean | undefined> {
-    if (!this.bound) return undefined;
-    const { model, binding } = this.bound;
-    return this.options.providerReaches?.({
-      model,
-      backend: binding.backend,
-      ...(binding.backend === "pi" ? { runtime: binding.runtime } : {}),
-    });
+    const asked = this.bound ?? (await seatOpensOn(this.options, this.localSeat));
+    return asked && this.options.providerReaches?.(asked);
   }
 
   /** Who decides in a turn this seat serves, and the contract it is served under. */
@@ -514,7 +511,7 @@ export class FirstmateSeat {
           `${(accountId ? flagship?.labelOf(accountId) : undefined) ?? "That account"} cannot run your first mate.`,
       );
     }
-    this.bound = { model, binding };
+    this.bound = seatAsk(model, binding);
     this.boundAccountId = binding.accountId;
     this.attaching = binding.accountId;
     this.boundLocal = Boolean(local);

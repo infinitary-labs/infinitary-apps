@@ -103,9 +103,10 @@ export function withoutThinking(message: AssistantMessage): AssistantMessage {
  * (outside issue #3133). A second refusal is the turn's own failure.
  *
  * The mark is written before the request goes again, so the reply it gets
- * stands after the mark and keeps its thinking. A custom connection publishes
- * nothing of a reply before it is whole (`customApiStream`), so a refusal is
- * its stream's only event and nothing was shown that the second reply repeats.
+ * stands after the mark and keeps its thinking. A custom connection says only
+ * that a reply began before it is whole (`customApiStream`), and a refusal
+ * comes before that, so it is its stream's only event and nothing was shown
+ * that the second reply repeats.
  */
 export function resendingWithoutThinking(
   runtime: ModelRuntime,

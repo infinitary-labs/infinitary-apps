@@ -1,7 +1,7 @@
 import type { AssistantMessage, Model } from "@earendil-works/pi-ai";
 import { normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
 import { describe, expect, it } from "vitest";
-import { customResponsesText } from "../../../tests/helpers/customApiDialect";
+import { chatFrame, customResponsesText } from "../../../tests/helpers/customApiDialect";
 import { crewProblem, isProviderRefusal } from "../../shared/plainProblem";
 import { customCapabilities, customCapabilityProfiles } from "./customApiModels";
 import { CustomApiError } from "./customApiPolicy";
@@ -84,6 +84,52 @@ describe("the words a custom connection's failed turn records", () => {
     expect(words).toBe("The server could not complete the request.");
     expect(isProviderRefusal(words)).toBe(false);
   });
+});
+
+it("says a reply began while it still runs, and holds what it says until it is whole", async () => {
+  let reply: ReadableStreamDefaultController<Uint8Array> | undefined;
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      reply = controller;
+    },
+  });
+  const transport: CustomApiTransport = {
+    async request() {
+      return new Response(body, { headers: { "Content-Type": "text/event-stream" } });
+    },
+    assertSafeOutput() {},
+    close() {},
+  };
+  const stream = customApiStream(async () => ({
+    transport,
+    release: () => {},
+    generation: {
+      protocol: "openai-completions",
+      model: "r",
+      limits: { context: 200_000, output: 4_096 },
+      storage: { kind: "no-store" },
+    },
+  }))(
+    { ...model, id: "r", api: "openai-completions" } as unknown as Model<"anthropic-messages">,
+    normalizeContext({ messages: [{ role: "user", content: "Synthetic request.", timestamp: 0 }] }),
+    {},
+  );
+  const events = stream[Symbol.asyncIterator]();
+  const began = (await events.next()).value;
+  const next = events.next();
+  const write = (frames: string) => reply?.enqueue(new TextEncoder().encode(frames));
+  write(chatFrame({ content: "Not yet" }));
+  const held = await Promise.race([next, new Promise((ok) => setTimeout(ok, 50, "held"))]);
+  expect(held).toBe("held");
+  expect(began).toMatchObject({ type: "start", partial: { content: [] } });
+
+  write(`${chatFrame({}, "stop")}data: [DONE]\n\n`);
+  reply?.close();
+  const rest = [(await next).value?.type];
+  for (let event = await events.next(); !event.done; event = await events.next())
+    rest.push(event.value.type);
+  expect(rest).not.toContain("start");
+  expect(rest.at(-1)).toBe("done");
 });
 
 /**

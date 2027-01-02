@@ -198,6 +198,16 @@ export class Flagship {
     return this.binder.bind(accountId, this.providerOf(accountId));
   }
 
+  /** The binding the saved account gives for `modelProvider`; nothing is chosen or saved here. */
+  async savedBinding(modelProvider: string): Promise<SeatBinding | undefined> {
+    const saved = this.options.settings.getFirstmateAccount();
+    if (saved && this.providerOf(saved) === modelProvider)
+      return this.binder.bind(saved, modelProvider);
+    if (backendForProvider(modelProvider) !== "pi" || isCustomApiProvider(modelProvider))
+      return undefined;
+    return this.binder.base();
+  }
+
   resolveAccountId(modelProvider: string | undefined): string | undefined {
     const persisted = this.options.settings.getFirstmateAccount();
     if (persisted && this.isEligible(persisted) && this.providerOf(persisted) === modelProvider) {

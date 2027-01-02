@@ -102,6 +102,8 @@ export function setupWithFlagship(options: {
   seatsNameTheirModel?: boolean;
   /** Each Pi seat attach waits for this, as a real one waits on its runtime. */
   attachReady?: () => Promise<void>;
+  /** Whether the seat's model can be reached now; absent is never asked. */
+  providerReaches?: Parameters<typeof createTrackedAgent>[0]["providerReaches"];
   /** The automations the first mate's seat reads at a move. */
   scheduler?: Parameters<typeof createTrackedAgent>[0]["scheduler"];
   /** The first mate's side of a usage ledger: a real one's records (`firstmateUsage`) replace `usages`. */
@@ -238,6 +240,7 @@ export function setupWithFlagship(options: {
     ...(options.recheckAllowance ? { recheckAllowance: options.recheckAllowance } : {}),
     ...(options.savedResetsSpent ? { savedResetsSpent: options.savedResetsSpent } : {}),
     ...(options.scheduler ? { scheduler: options.scheduler } : {}),
+    ...(options.providerReaches ? { providerReaches: options.providerReaches } : {}),
     availableModels: () => options.availableModels ?? [{ provider: "openai-codex", id: "gpt-5.5" }],
     onlyComputerKeyServed: (provider) => options.onlyComputerKeyServed?.includes(provider) === true,
     quotaModels: () => (options.catalog ? { generatedAt: "", models: options.catalog } : undefined),
@@ -380,6 +383,7 @@ export function claudeLogin(): FlagshipAccount {
 export async function claudeLoginSeat(
   options: {
     codex?: number;
+    providerReaches?: Parameters<typeof setupWithFlagship>[0]["providerReaches"];
     recheckAllowance?: () => Promise<undefined>;
     savedResetsSpent?: (accountId: string) => void;
     /** A previous run's accounts and database: the app restarted. */
@@ -397,6 +401,7 @@ export async function claudeLoginSeat(
       accounts: options.restart.accounts,
       availableModels: [CLAUDE_MODEL],
       db: options.restart.db,
+      ...(options.providerReaches ? { providerReaches: options.providerReaches } : {}),
       ...(options.restart.renewedFrom ? { claudeRenewedFrom: options.restart.renewedFrom } : {}),
     });
     t.setHeadroom(CLAUDE_ACCOUNT, 80);
@@ -415,6 +420,7 @@ export async function claudeLoginSeat(
   const t = setupWithFlagship({
     claudeSeat: true,
     accounts,
+    ...(options.providerReaches ? { providerReaches: options.providerReaches } : {}),
     availableModels: [CLAUDE_MODEL, ...(options.codex !== undefined ? [CODEX_MODEL] : [])],
     ...(options.recheckAllowance ? { recheckAllowance: options.recheckAllowance } : {}),
     ...(options.savedResetsSpent ? { savedResetsSpent: options.savedResetsSpent } : {}),

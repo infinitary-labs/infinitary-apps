@@ -1,4 +1,4 @@
-import { createServer, type Server } from "node:http";
+import { createServer, type Server, type ServerResponse } from "node:http";
 import { join } from "node:path";
 import type { CustomApiInput } from "@shared/customApi";
 import { afterEach, beforeEach, vi } from "vitest";
@@ -89,6 +89,7 @@ export async function fixture() {
   let lengthWithoutUsage = false;
   let answer: string | string[] = "Synthetic work answer.";
   let hold: "check" | "work" | undefined;
+  let work: ((res: ServerResponse) => void) | undefined;
   let reached: (() => void) | undefined;
   let releaseHeld: (() => void) | undefined;
   const server = createServer(async (req, res) => {
@@ -130,6 +131,10 @@ export async function fixture() {
         res,
         (responses ? customResponsesText : customChatText)(pictures ? "47" : "unknown"),
       );
+      return;
+    }
+    if (work && !isCheck) {
+      work(res);
       return;
     }
     if ((hold === "check" && isCheck) || (hold === "work" && !isCheck)) {
@@ -209,7 +214,7 @@ export async function fixture() {
       lengthWithoutUsage = false;
       res.writeHead(200, { "Content-Type": "text/event-stream" });
       res.end(
-        chatFrame({ content: "Finished the file." }) + chatFrame({}, "length") + "data: [DONE]\n\n",
+        `${chatFrame({ content: "Finished the file." })}${chatFrame({}, "length")}data: [DONE]\n\n`,
       );
       return;
     } else if (!isCheck && countTokens) {
@@ -251,6 +256,10 @@ export async function fixture() {
     release: () => {
       releaseHeld?.();
       releaseHeld = undefined;
+    },
+    /** Every request but the check's own is answered by `reply`, which may leave it open. */
+    work: (reply: (res: ServerResponse) => void) => {
+      work = reply;
     },
     pictures: () => {
       pictures = true;

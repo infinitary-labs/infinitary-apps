@@ -299,9 +299,6 @@ describe("the watched bounds on the host's one clock", () => {
   });
 });
 
-// The captain's ask of 2026-12-27 (INF-19806's approved piece "end-turn"): an
-// interrupt always ends the turn within about 5 seconds, and nothing but an
-// interrupt ends one that ignores its stop.
 describe("what a cut says of the request it cut", () => {
   async function told(reachable?: () => Promise<boolean>) {
     const cuts: CutFacts[] = [];
@@ -337,16 +334,18 @@ describe("what a cut says of the request it cut", () => {
     expect(second.cuts).toEqual([{ began: false, slept: false, reached: true }]);
   });
 
-  it("takes the beginning back once the client retries the request", async () => {
-    for (const retry of [
-      { type: "request_unanswered" } as const,
-      ...PROGRESS_TOOL_NAMES.map((name) => tool("tool_start", name)),
-    ]) {
+  it("takes the beginning back once the client sends the request again, and at no other upkeep", async () => {
+    for (const [then, began] of [
+      [{ type: "request_unanswered" } as const, false],
+      [tool("tool_start", "retry"), false],
+      [tool("tool_start", "compact_context"), false],
+      [tool("tool_end", "cache_warm"), true],
+    ] as const) {
       const t = await told();
       t.fake.emit(started);
-      t.fake.emit(retry);
+      t.fake.emit(then);
       t.ticks(5);
-      expect(t.cuts.map((cut) => cut.began)).toEqual([false]);
+      expect(t.cuts.map((cut) => cut.began)).toEqual([began]);
     }
   });
 
@@ -420,6 +419,9 @@ describe("what a cut says of the request it cut", () => {
   });
 });
 
+// The captain's ask of 2026-12-27 (INF-19806's approved piece "end-turn"): an
+// interrupt always ends the turn within about 5 seconds, and nothing but an
+// interrupt ends one that ignores its stop.
 describe("a person's stop", () => {
   afterEach(() => {
     vi.useRealTimers();

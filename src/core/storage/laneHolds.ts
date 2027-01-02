@@ -172,6 +172,7 @@ export class LaneHolds {
          WHERE recipient = ? AND next_attempt_at IS NOT NULL AND ${WAITS}`,
       )
       .all(recipient) as { id: number; failures: number; next: number }[];
+    // i18n-exempt: SQL, never shown
     const update = this.db.prepare("UPDATE inbox SET next_attempt_at = ? WHERE id = ?");
     for (const row of rows) {
       const next = move(row.next, now + inboxBackoffMs(row.failures));

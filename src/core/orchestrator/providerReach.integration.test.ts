@@ -1,10 +1,14 @@
+import { mkdirSync, writeFileSync } from "node:fs";
 import { connect, createServer, type Server } from "node:net";
+import { join } from "node:path";
 import { createServer as createTlsServer } from "node:tls";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { customApiCaFixture } from "../../../tests/helpers/customApiCaFixture";
 import { piStubRuntime } from "../../../tests/helpers/piStubRuntime";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { claudeAddress } from "../claude/claudeAddress";
+import { fixture, input, vault } from "../pi/customApiAccountsFixture";
+import { createModelRuntime } from "../pi/modelRuntime";
 import { proxyFor, reachesModel } from "./providerReach";
 import { seatAddress, seatReaches } from "./seatReach";
 
@@ -135,6 +139,49 @@ describe("the address a seat's requests go to", () => {
     expect(await seatAddress(ask, {}, env)).toEqual({ url, proxyEnv: env });
     expect(await seatReaches(ask)).toBe(true);
     expect(await seatReaches({ ...ask, model: { ...MODEL, id: "gone" } })).toBeUndefined();
+  });
+
+  it("is the saved one of a custom connection, which takes no proxy", async () => {
+    const server = await fixture();
+    const world = vault();
+    const draft = world.vault.customPrepare(input(server.baseUrl));
+    await world.vault.customCheck(draft.draftId ?? "", "operator-model");
+    const account = await world.vault.customSave(draft.draftId ?? "", false);
+    const runtime = await world.vault.runtimeFor(account.id);
+    const model = { provider: account.providerId, id: "operator-model" };
+    const ask = { model, backend: "pi", runtime } as const;
+    const env = { HTTP_PROXY: "http://p:1", NODE_USE_ENV_PROXY: "1" };
+    expect(await seatAddress(ask, {}, env)).toEqual({ url: server.baseUrl });
+    const sent = server.requests.length;
+    expect(await seatReaches(ask)).toBe(true);
+    expect(server.requests).toHaveLength(sent);
+  });
+
+  it("is the one a sign-in names over the model's, read with no refresh of it", async () => {
+    const dir = join(scratchDir("infinitary-reach-copilot-"), "store");
+    mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const signIn = {
+      type: "oauth",
+      refresh: "synthetic-refresh",
+      access: "tid=synthetic;proxy-ep=proxy.enterprise.githubcopilot.com;st=x",
+      // Long past: a request would refresh it first, and this read must not.
+      expires: 1,
+    };
+    writeFileSync(join(dir, "auth.json"), JSON.stringify({ "github-copilot": signIn }), {
+      mode: 0o600,
+    });
+    const runtime = await createModelRuntime({
+      authPath: join(dir, "auth.json"),
+      modelsPath: join(dir, "models.json"),
+    });
+    const id = runtime.getModels("github-copilot")[0]?.id ?? "";
+    const model = { provider: "github-copilot", id };
+    expect(runtime.getModel(model.provider, id)?.baseUrl).toBe(
+      "https://api.individual.githubcopilot.com",
+    );
+    expect(await seatAddress({ model, backend: "pi", runtime }, {}, {})).toEqual({
+      url: "https://api.enterprise.githubcopilot.com",
+    });
   });
 
   it("is Anthropic's for Claude, or the one the person's or the organization's settings name", async () => {

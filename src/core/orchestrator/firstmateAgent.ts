@@ -554,7 +554,7 @@ export class FirstmateAgent {
       turnOnSavedResets: (accountKey) => this.options.turnOnSavedResets?.(accountKey) ?? "sign-in",
       checkQuiet: (now) => this.checkQuiet(now),
       interruptTurn: (turnId) => void this.stop.interrupt(turnId),
-      pokeInbox: () => this.pokeInbox(),
+      pokeInbox: (onTick) => this.pokeInbox(onTick),
     });
     // After the hooks: `commandOpen` says which messages a lost command's wake still answers.
     this.delivery.reconcile(stranded);
@@ -930,11 +930,11 @@ export class FirstmateAgent {
     void this.sourceRead.fresh();
   }
 
-  /** A delivery-attempt poke (boot, the supervisor's shared tick). */
-  pokeInbox(): void {
+  /** A delivery-attempt poke; only the shared tick's own (`onTick`) checks the connection. */
+  pokeInbox(onTick = false): void {
     this.seat.checkSeat();
     void this.drainInbox();
-    this.tries.check();
+    if (onTick) this.tries.check();
   }
 
   /**

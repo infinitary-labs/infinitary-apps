@@ -2,7 +2,7 @@ import { dirname, join } from "node:path";
 import { InMemoryCredentialStore, type ThinkingLevelMap } from "@earendil-works/pi-ai";
 import { builtinProviders } from "@earendil-works/pi-ai/providers/all";
 import { isOpenRouterModel } from "@earendil-works/pi-ai/utils/openrouter-cost";
-import { ModelRuntime } from "@earendil-works/pi-coding-agent";
+import { ModelRuntime, readStoredCredential } from "@earendil-works/pi-coding-agent";
 
 import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import { BEDROCK_PROVIDER_ID, PROVIDER_CATALOG } from "@shared/providers";
@@ -136,6 +136,24 @@ export function standInCatalog(url: string | undefined): () => void {
   };
 }
 
+/** The store each runtime's sign-ins are kept in (`signInAddress`). */
+const signInStores = new WeakMap<ModelRuntime, string>();
+
+/**
+ * The address a stored sign-in sends its requests to in place of the model's
+ * own, as GitHub Copilot's names one. Read from the store, so nothing is
+ * asked of the provider and no sign-in is refreshed.
+ */
+export async function signInAddress(
+  runtime: ModelRuntime,
+  providerId: string,
+): Promise<string | undefined> {
+  const store = signInStores.get(runtime);
+  const credential = store ? readStoredCredential(providerId, store) : undefined;
+  if (credential?.type !== "oauth") return undefined;
+  return (await runtime.getProvider(providerId)?.auth.oauth?.toAuth(credential))?.baseUrl;
+}
+
 export async function createModelRuntime(options: ModelRuntimeOptions): Promise<ModelRuntime> {
   const catalogBaseUrl = options.catalogBaseUrl ?? catalogStandIn;
   const base = {
@@ -150,6 +168,7 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
   // Offline: the bundled catalog and this store's last overlay, no network.
   const runtime = await ModelRuntime.create({ ...base, allowModelNetwork: false });
   if (options.connectionProvider) connectionProviders.set(runtime, options.connectionProvider);
+  else signInStores.set(runtime, options.authPath);
   // Pi starts refreshes of its own that nobody awaits (registering a
   // provider fires one), and it calls them through this property, so it is
   // wrapped before any registration below and every refresh is tracked.

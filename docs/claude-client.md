@@ -503,7 +503,14 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     or the command the tool runs as,
     to that same result,
     so the next call is the right one (`claudeToolNames.integration.test.ts`).
-  - **The runaway bounds ride the one clock**, kept by the one watcher both backends share (`src/core/session/bounds.ts`, its own `session-bounds` registration): the 300-second per-inference bound (restarted at every request - the session says `request_started` at each `message_start` - and at the last tool's end, stopped while a tool runs) and the 20-minute turn backstop, both counting awake time only, cut the turn with `abort(failure)`, which interrupts the client and fails the turn with the bound's sentence.
+  - **The runaway bounds ride the one clock**,
+    kept by the one watcher both backends share (`src/core/session/bounds.ts`,
+    its own `session-bounds` registration):
+    the 300-second per-inference bound (restarted at every request - the session says `request_started` at each `message_start` - and at the last tool's end,
+    stopped while a tool runs) and the 20-minute turn backstop,
+    both counting awake time only,
+    cut the turn with `abort(failure)`,
+    which interrupts the client and fails the turn with the bound's sentence.
     Once the interrupted result lands, both clocks start again: a steer the client still holds is answered in a turn of its own under its own bounds, and a bound that fires on that turn is reported as the first was.
     The session's own `claude-sessions` registration keeps the client's hygiene:
     a client that does not answer that interrupt within a tick is stopped and the turn fails anyway,

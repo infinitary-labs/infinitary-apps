@@ -1,11 +1,21 @@
-import { describe, expect, it } from "vitest";
-import { fakeClockEachTest, tick } from "../../../tests/helpers/firstmateHarness";
+import { describe, expect, it, vi } from "vitest";
+import { CLAUDE_ACCOUNT } from "../../../tests/helpers/claudeFlagship";
+import { CLAUDE_MODEL, claudeLoginSeat } from "../../../tests/helpers/firstmateFlagship";
+import {
+  type FakeSession,
+  fakeClockEachTest,
+  firstmateCard,
+  tick,
+} from "../../../tests/helpers/firstmateHarness";
 import {
   type CUT,
   NO_CONNECTION,
   REQUEST_LIMIT,
   triesInstall,
 } from "../../../tests/helpers/firstmateTries";
+import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
+import type { SeatReachAsk } from "./seatReach";
+import { TICK_PERIOD_MS } from "./ticker";
 
 fakeClockEachTest();
 
@@ -71,7 +81,7 @@ describe("the first mate stops only when its model will not finish", () => {
     const t = triesInstall();
     await t.say("one");
     for (let n = 1; n <= 3; n += 1) {
-      await t.cut("silent", "Turn timed out after 20 minutes waiting on the app command tasks");
+      await t.cut("unfinished", "Turn timed out after 20 minutes waiting on the app command tasks");
       expect(t.stuck()).toBe(false);
       await t.awake(20 * MIN);
       expect(t.prompts()).toHaveLength(n + 1);
@@ -243,6 +253,40 @@ describe("the first mate's lane waits out an outage as one", () => {
     expect(t.prompts()).toHaveLength(4);
   });
 
+  it("checks the connection on the shared tick alone, not when other work pokes the lane", async () => {
+    const t = triesInstall();
+    await t.say("one");
+    await t.fail(NO_CONNECTION);
+    for (let poke = 0; poke < 5; poke += 1) {
+      t.agent.pokeInbox();
+      await tick();
+    }
+    expect(t.computer.checks).toBe(0);
+    t.agent.pokeInbox(true);
+    await tick();
+    expect(t.computer.checks).toBe(1);
+  });
+
+  it("goes on soon after a restart with no connection, once it is back", async () => {
+    const first = triesInstall();
+    await first.say("one");
+    for (const wait of [1.5, 3, 5]) {
+      await first.fail(NO_CONNECTION);
+      await first.awake(wait * MIN);
+    }
+    await first.fail(NO_CONNECTION);
+    first.agent.dispose();
+
+    const t = triesInstall({ db: first.db, offline: true });
+    await t.awake(2 * MIN);
+    expect(t.computer.checks).toBeGreaterThan(0);
+    expect(t.prompts()).toHaveLength(0);
+    t.computer.offline = false;
+    await t.awake(MIN);
+    expect(t.prompts()).toHaveLength(1);
+    expect(t.prompts()[0]).toContain("one");
+  });
+
   it("says a request limit cut the turn, in the words the next turn opens with", async () => {
     const t = triesInstall();
     await t.say("one");
@@ -250,5 +294,129 @@ describe("the first mate's lane waits out an outage as one", () => {
     await t.awake(2 * MIN);
     expect(t.prompts()[1]).toContain("the captain did not stop it");
     await tick();
+  });
+});
+
+describe("no try passes what holds the first mate", () => {
+  /** A Claude seat whose first turn failed, on a connection the test cuts. */
+  async function waiting(restart?: Parameters<typeof claudeLoginSeat>[0]) {
+    const computer = { offline: false };
+    const asked: SeatReachAsk[] = [];
+    const t = await claudeLoginSeat({
+      codex: 80,
+      ...restart,
+      providerReaches: async (ask) => {
+        asked.push(ask);
+        return !computer.offline;
+      },
+    });
+    const awake = async (ms: number) => {
+      for (let left = ms; left > 0; left -= TICK_PERIOD_MS / 2) {
+        vi.setSystemTime(Date.now() + Math.min(left, TICK_PERIOD_MS / 2));
+        t.agent.pokeInbox(true);
+        await tick();
+      }
+    };
+    const prompts = () => t.sessions.flatMap((session) => session.prompts);
+    const fail = async () => {
+      const seat = t.sessions.at(-1) as FakeSession;
+      seat.emitTurnFailed(NO_CONNECTION);
+      seat.resolveNextPrompt();
+      await tick();
+    };
+    if (!restart) {
+      await t.agent.converse("which tasks are open?");
+      await fail();
+      await awake(1.5 * MIN);
+      await fail();
+    }
+    return { ...t, computer, asked, awake, prompts };
+  }
+
+  /** The next try comes by its own time, or sooner as the connection comes back. */
+  const comes = {
+    due: async (t: Awaited<ReturnType<typeof waiting>>) => t.awake(5 * MIN),
+    "brought forward": async (t: Awaited<ReturnType<typeof waiting>>) => {
+      t.computer.offline = true;
+      await t.awake(MIN);
+      t.computer.offline = false;
+      await t.awake(1.5 * MIN);
+    },
+  };
+
+  for (const how of ["due", "brought forward"] as const) {
+    it(`sends nothing when a try is ${how} while its account is paused and another waits for approval`, async () => {
+      const t = await waiting();
+      expect(t.prompts()).toHaveLength(2);
+      t.account(CLAUDE_ACCOUNT).cutOff = { class: "refused" };
+      await comes[how](t);
+      expect(t.prompts()).toHaveLength(2);
+      // Its card asks before anything goes to the other subscription.
+      const asks = t.cards().find((card) => card.id === "card-fm-flagship-move");
+      expect(asks?.actions.map((action) => action.effect)).toContainEqual({
+        kind: "host",
+        op: "move-flagship",
+        arg: "openai-codex",
+      });
+      await t.awake(20 * MIN);
+      expect(t.prompts()).toHaveLength(2);
+
+      t.account(CLAUDE_ACCOUNT).cutOff = undefined;
+      t.agent.onCutOffChanged();
+      await tick();
+      expect(t.prompts()).toHaveLength(3);
+    });
+
+    it(`sends nothing when a try is ${how} while its sign-in is being replaced`, async () => {
+      const t = await waiting();
+      const release = await t.agent.holdSeatFor(CLAUDE_ACCOUNT);
+      await comes[how](t);
+      await t.awake(20 * MIN);
+      expect(t.prompts()).toHaveLength(2);
+      release();
+      await tick();
+      expect(t.prompts()).toHaveLength(3);
+      expect(t.prompts()[2]).toContain("which tasks are open?");
+    });
+  }
+
+  it("answers no merge waiting for approval, whether a try is due or brought forward", async () => {
+    const t = triesInstall({
+      seedTasks: [{ id: "t58", title: "Ship the change", status: "idle" }],
+      seedCards: [
+        firstmateCard("card-fm-merge", "t58", "Merge the change?", [
+          { id: "merge", label: "Merge", effect: { kind: "merge", after: "close" } },
+        ]),
+      ],
+    });
+    await t.wake("check the build");
+    await t.fail(NO_CONNECTION);
+    await t.awake(2 * MIN);
+    await t.fail(NO_CONNECTION);
+    t.computer.offline = true;
+    await t.awake(MIN);
+    t.computer.offline = false;
+    await t.awake(1.5 * MIN);
+    expect(t.prompts()).toHaveLength(3);
+    for (const prompt of t.prompts()) expect(prompt).toContain("check the build");
+    await t.answer();
+    const merge = t.supervisor.cards.shown("card-fm-merge");
+    expect(merge?.status).toBe("ready");
+    expect(merge?.actions.map((action) => action.id)).toContain("merge");
+    const clicked = new InboxStore(t.db)
+      .allFor(FIRSTMATE_RECIPIENT)
+      .filter((row) => row.facts?.kind === "card-choice");
+    expect(clicked).toEqual([]);
+  });
+
+  it("asks about the saved model and account when a restart left nothing attached", async () => {
+    const before = await waiting();
+    before.agent.dispose();
+    const t = await waiting({ restart: { accounts: before.accounts, db: before.db } });
+    const picked = [t.settings.getFirstmateModel(), t.settings.getFirstmateAccount()];
+    await t.awake(MIN / 2);
+    expect(t.sessions).toHaveLength(0);
+    expect(t.asked[0]).toEqual({ model: CLAUDE_MODEL, backend: "claude" });
+    expect([t.settings.getFirstmateModel(), t.settings.getFirstmateAccount()]).toEqual(picked);
   });
 });

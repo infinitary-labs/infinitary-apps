@@ -437,6 +437,7 @@ const isolatedUnit = [
   "src/core/orchestrator/firstmateAgent.summaryPoint.test.ts",
   "src/core/orchestrator/firstmateOwnTurns.bounded.test.ts",
   "src/core/orchestrator/firstmateRefusedModel.test.ts",
+  "src/core/orchestrator/firstmateUnfinished.test.ts",
 ];
 
 // Integration files that hold more than a worker's place, about 3,400 MiB, on

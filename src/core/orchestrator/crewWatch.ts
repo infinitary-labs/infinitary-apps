@@ -566,7 +566,9 @@ export class CrewWatch {
       ticker.register("local-lands", WATCHDOG_TICK_MS, () => this.readLocalLands()),
       ticker.register("run-card-days", WATCHDOG_TICK_MS, () => this.core.cards.redrawOnNewDay()),
       ticker.register("inbox-sweep", WATCHDOG_TICK_MS, (now) => this.sweepInbox(now)),
-      ticker.register("firstmate-inbox", WATCHDOG_TICK_MS, () => this.core.hooks().pokeInbox?.()),
+      ticker.register("firstmate-inbox", WATCHDOG_TICK_MS, () =>
+        this.core.hooks().pokeInbox?.(true),
+      ),
       ticker.register("watchdog-riders", WATCHDOG_TICK_MS, (now) =>
         this.core.options.onWatchdogTick?.(now),
       ),

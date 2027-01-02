@@ -287,6 +287,16 @@ class CardBody(
         if (!closed) events.focus(pageBox?.takeIf { gainFocus })
     }
 
+    /**
+     * The card's scroller moves the body, never the page inside it: newer System WebViews shrink the page's visible
+     * area by the keypad and any part below the window and pan the page to the focused box (#3867), leaving the box
+     * off screen and the card's top unreachable.
+     */
+    override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+        super.onScrollChanged(l, t, oldl, oldt)
+        if (t != 0) scrollTo(l, 0)
+    }
+
     /** The body's own sideways controls, as its frame last reported them, and the touch on them (`CardBodyTouches`). */
     private val touches = CardBodyTouches(ViewConfiguration.get(context).scaledTouchSlop)
 

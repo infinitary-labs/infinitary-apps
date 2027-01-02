@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "android-card-keypad-jump",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Keep the tapped field in view when the keypad opens on Android",
+      "body": "On Android phones with a current System WebView, tapping a text field or button low on a card could push it off the top of the screen as the keypad opened, and leave the top of the card unreachable afterwards. The card's body no longer scrolls inside itself, so only the card's own scroller moves to keep the field in view.",
+      "noPicture": "No new screen or styling: the fix stops the card body from panning inside itself when the on-screen keyboard opens.",
+      "noDocsSite": "No docs site page describes Android WebView internal scrolling when the keypad opens.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -68,6 +68,7 @@ export const PROBES = [
       "src/core/devices/remoteLoginLink.test.ts",
       "src/core/devices/remoteLoginPassword.test.ts",
       "src/core/devices/remoteLoginRestart.test.ts",
+      "src/core/devices/remoteLoginArch.test.ts",
       "src/core/devices/remoteLoginUbuntu.test.ts",
       "src/core/devices/remoteLoginUpdate.test.ts",
       "src/core/devices/resetFarewellsRemoteLogin.test.ts",

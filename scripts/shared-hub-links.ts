@@ -82,6 +82,7 @@ export const SHARED_HUB_LINKS = [
       "src/core/devices/joinCommand.test.ts",
       "src/core/devices/joinedHome.test.ts",
       "src/core/devices/reachAnother.test.ts",
+      "src/core/devices/remoteLoginArch.test.ts",
       "src/core/devices/remoteLoginUbuntu.test.ts",
       "src/core/devices/sshConnections.test.ts",
       "src/core/helper/background.test.ts",

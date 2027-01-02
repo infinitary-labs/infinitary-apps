@@ -62,6 +62,8 @@ Com o teclado, Tab chega a **Mapa**, a **Lista** e aos dispositivos; num disposi
 3. Escreva o endereço do outro computador e prima **Adicionar**.
 
 Comece por adicionar o computador pelo endereço: o computador onde está o seu imediato passa a mantê-lo atualizado e a chegar a ele sozinho, sem que tenha de lá voltar depois da configuração.
+A exceção é um computador onde instalou o pacote Arch do Infinitary: esse pacote tem de ser atualizado por si, nesse computador.
+Um cartão mostra a linha a executar e, depois, **Igualar** inicia o trabalho desse computador na nova versão.
 Escreva o endereço que usa com SSH para o outro computador, como `you@mini.local`.
 O Acesso remoto tem de estar ativado lá; no Linux, o servidor SSH.
 Os computadores da mesma rede aparecem em **Nesta rede**, para poder escolher um.

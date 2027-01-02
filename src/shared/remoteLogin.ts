@@ -683,6 +683,7 @@ export type RemoteLoginLine = Said | string;
  * `remoteLogin.test.ts` words every fact both ways.
  */
 const WORDS: Readonly<Record<string, (input: never) => string>> = {
+  devicesAppWhyPackageManager: m.devicesAppWhyPackageManager,
   devicesMountLimit: m.devicesMountLimit,
   devicesMountLimitNext: m.devicesMountLimitNext,
   devicesPackageAdminLine: m.devicesPackageAdminLine,
@@ -1083,6 +1084,11 @@ export const remoteLoginSaid = {
   packageAddressRefused: (name: string): [Said, Said] => [
     said("remoteLoginPackageAddressRefused", { name }),
     said("remoteLoginPackageAddressRefusedNext"),
+  ],
+  /** A system package there that only its person updates, with the line that does, when its release names one. */
+  packageByHand: (line: string | null): [Said, Said] => [
+    said("devicesAppWhyPackageManager"),
+    line ? said("devicesPackageAdminLine", { line }) : said("devicesPackageAdminUpdate"),
   ],
   packageUpdateAddress: (device: Named) =>
     said("remoteLoginPackageUpdateAddress", { device: deviceLabelSaid(device) }),

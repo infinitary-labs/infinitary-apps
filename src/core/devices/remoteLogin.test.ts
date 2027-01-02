@@ -48,6 +48,7 @@ import { runSsh } from "./ssh";
  * `remoteLoginUpdate.test.ts`, the password asked once
  * `remoteLoginPassword.test.ts`, asking for a link
  * `remoteLoginLink.test.ts`, an Ubuntu computer `remoteLoginUbuntu.test.ts`,
+ * one with the Arch package `remoteLoginArch.test.ts`,
  * the home's own forward `remoteLoginForward.test.ts`, and a Mac downloading
  * its own copy `remoteLoginDownload.test.ts`; the home they add from is
  * `tests/helpers/remoteLoginHome.ts`.

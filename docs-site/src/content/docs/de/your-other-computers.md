@@ -62,6 +62,8 @@ Ein Fenster, das für die Karte zu schmal ist, zeigt stattdessen die Liste.
 3. Tipp die Adresse des anderen Computers ein und drück **Hinzufügen**.
 
 Einen Computer über seine Adresse hinzuzufügen ist der Weg für den Anfang: Der Computer, auf dem dein erster Offizier lebt, hält den anderen dann aktuell und erreicht ihn von selbst, ohne dass du nach der Einrichtung dorthin musst.
+Ein Computer, auf dem du das Arch-Paket von Infinitary installiert hast, ist die Ausnahme: Dort aktualisierst du das Paket selbst.
+Eine Karte zeigt die Zeile, die du ausführen musst, und **Angleichen** startet seine Arbeit dann mit der neuen Version.
 Tipp die Adresse ein, die du mit SSH für den anderen Computer benutzt, etwa `you@mini.local`.
 Dort muss die „Entfernte Anmeldung“ aktiviert sein; unter Linux sein SSH-Server.
 Computer im selben Netzwerk stehen unter **In diesem Netzwerk**, du kannst also einen auswählen.

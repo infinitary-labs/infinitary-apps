@@ -11,6 +11,7 @@ import {
 } from "node:fs";
 import { userInfo } from "node:os";
 import { join } from "node:path";
+import { PACKAGE_TYPE_FILE } from "../../src/core/devices/archPackage";
 import { APPIMAGE_LIBRARIES } from "../../src/core/devices/farSystems";
 import { shellWord } from "../../src/core/devices/joinCommand";
 import type { SshProgram } from "../../src/core/devices/ssh";
@@ -166,6 +167,13 @@ function processTree(pid: number): number[] {
 function configWord(path: string): string {
   return `"${path}"`;
 }
+
+/**
+ * Read in place of this computer's own package type, unless a test stands one
+ * in: where the tests run on a computer with the Arch package, its real
+ * program would otherwise start as the other computer's.
+ */
+const NO_PACKAGE = "/nonexistent/infinitary-package-type";
 
 /**
  * Each stand-in that is a path by a name that stays one word wherever the
@@ -463,7 +471,7 @@ export async function startSshServer(
         "}",
         // A request on a control socket carries no remote command to prefix.
         'let command = args.includes("-O") ? undefined : args.pop();',
-        `for (const [from, to] of Object.entries(${JSON.stringify({ ...options.downloads, ...plainPrograms(options.programs) })})) if (command) command = command.split(from).join(to);`,
+        `for (const [from, to] of Object.entries(${JSON.stringify({ [PACKAGE_TYPE_FILE]: NO_PACKAGE, ...options.downloads, ...plainPrograms(options.programs) })})) if (command) command = command.split(from).join(to);`,
         // Another Mac cannot read the home computer's locality challenge.
         ...(options.elsewhere
           ? [

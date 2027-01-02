@@ -1,6 +1,7 @@
 import type { DeviceChip, DeviceSystem, DeviceView } from "@shared/devices";
 import { type BuildFlavor, userDataFoldersNewestFirst } from "@shared/userDataFolders";
 import { RETIRED_PROFILE_MARKER } from "../storage/retiredProfile";
+import { ARCH_KEPT_LINES, ARCH_PROBE_LINES, RECORDS_APPIMAGE } from "./archPackage";
 import { UPDATE_STARTING, VERIFY_MAC_APP } from "./remoteDownload";
 import { UBUNTU_KEPT_LINES, UBUNTU_PROBE_LINES } from "./ubuntuPackage";
 
@@ -368,10 +369,12 @@ export const LINUX: FarSystem = {
   // Whether systemd runs there, which starting a first mate at boot needs (docs/run.md, "Starting at boot").
   probe: [
     ...UBUNTU_PROBE_LINES,
+    ...ARCH_PROBE_LINES,
     "if [ -d /run/systemd/system ]; then printf 'infinitary:systemd=yes\\n'; fi",
   ],
-  // Ubuntu 24.04 and 26.04 run from the package; every other Linux keeps the AppImage.
-  kept: UBUNTU_KEPT_LINES,
+  // Ubuntu 24.04 and 26.04 run from the package, and so does work joined from
+  // the Arch package; every other Linux keeps the AppImage.
+  kept: [...UBUNTU_KEPT_LINES, ...ARCH_KEPT_LINES],
   setup: [
     'R="$(mktemp -d /tmp/infinitary-r-XXXXXX)" || exit 3',
     ...LINUX_STAGE,
@@ -478,7 +481,7 @@ export const LOOK = [
   "  printf 'infinitary:joined=yes\\n'",
   String.raw`  sed -n 's/.*"homeKey"[[:space:]]*:[[:space:]]*"\([A-Za-z0-9_-]*\)".*/infinitary:home=\1/p' "$D/home.json" 2>/dev/null`,
   String.raw`  sed -n 's/.*"deviceId"[[:space:]]*:[[:space:]]*"\([A-Za-z0-9_-]*\)".*/infinitary:device=\1/p' "$D/home.json" 2>/dev/null`,
-  String.raw`  if grep -Eq '"app"[[:space:]]*:[[:space:]]*"[^"]*\.AppImage"' "$D/installed.json" 2>/dev/null; then printf 'infinitary:keptappimage=yes\n'; fi`,
+  `  if ${RECORDS_APPIMAGE}; then printf 'infinitary:keptappimage=yes\\n'; fi`,
   "else",
   "  printf 'infinitary:joined=no\\n'",
   "fi",

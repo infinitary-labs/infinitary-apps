@@ -201,6 +201,7 @@ It stops that run as the app's own service does, by a signal to the app's proces
 A computer added by its address on any other Linux system gets the AppImage, with nobody there to ask, so the home refuses to add one where the sandbox would be off and points to the package and a link instead (`docs/devices.md`, "Adding, step by step").
 The command for another computer gets the AppImage too, so on such a computer it stops before it asks or gets anything, with the same pointer to the package and a link (`docs/devices.md`, "Joining by a command").
 Ubuntu 24.04 and 26.04 added by address get this package instead: the home installs it over SSH, so the profile loads and the sandbox stays on (`docs/devices.md`, "The Ubuntu package").
+A computer whose person installed the Arch package runs its work from it (`docs/devices.md`, "The Arch package").
 
 ## The profile over an upgrade
 

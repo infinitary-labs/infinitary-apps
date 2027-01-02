@@ -30,9 +30,11 @@ import { SSH_MESSAGE_VERSION, sshConnectionWords, sshMessageLine } from "@shared
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { UPDATE_RETURN_MS } from "@shared/workUpdate";
 import { thisDeviceSystem } from "../platform";
+import { linuxUpdateCommand } from "../update/linuxInstall";
 import { githubTwin } from "../update/updateSource";
 import { AddressSignIn } from "./addressSignIn";
 import { copyCount } from "./appArchive";
+import { archPackageUse } from "./archPackage";
 import type { RestartOverSsh } from "./computerRestart";
 import { type FarBuild, FarBuilds, sendCopy } from "./farBuilds";
 import { type Look, type LookAnswer, lookThere } from "./farLook";
@@ -324,7 +326,11 @@ export class RemoteLogin {
       // tap. A home with no published builds, including the tests, keeps the
       // AppImage way. The package brings the tools and keeps the sandbox on.
       const packageRelease = this.builds.readsPublished() ? ubuntuPackageRelease(look) : null;
-      if (!packageRelease) {
+      // The Arch package brings them too, but only the person there installs it.
+      const arch = this.archPackage(look);
+      if (arch === "by-hand")
+        return step.packageByHand(look.name ?? address, await this.archLine(chip));
+      if (!packageRelease && !arch) {
         if (look.needs.length > 0)
           return step.refuse("needs-tools", {
             name: look.name ?? address,
@@ -377,7 +383,7 @@ export class RemoteLogin {
           leave,
           stage: found ? "finding" : "setting-up",
           ...(found ? { deviceId: found.id } : {}),
-          ...(packageRelease ? { package: look } : {}),
+          ...(packageRelease ? { package: look } : arch ? { package: arch } : {}),
           ...(options.password ? { password: options.password } : {}),
           ...(options.abilities ? { abilities: options.abilities } : {}),
         });
@@ -533,6 +539,14 @@ export class RemoteLogin {
               if (looked.arch && !lookedChip) return step.refuse("other-system");
               if (ubuntuPackageRelease(looked))
                 return this.ubuntu.updateUbuntu(device, looked, lookedChip ?? chip, steps, step);
+              const arch = this.archPackage(looked);
+              if (arch === "by-hand")
+                return step.packageByHand(
+                  deviceLabel(device),
+                  await this.archLine(lookedChip ?? chip),
+                );
+              if (arch)
+                return this.ubuntu.updateUbuntu(device, arch, lookedChip ?? chip, steps, step);
             }
             if (!this.builds.canSend(far, chip)) return step.refuse("cannot-send");
             await pause(() => step.refuse("out-of-reach"));
@@ -842,7 +856,7 @@ export class RemoteLogin {
     /** Set up anew, or a computer on the list found again, which the copy's lines name. */
     stage: "setting-up" | "finding";
     deviceId?: string;
-    /** The look, when this computer gets the Ubuntu package instead of an AppImage. */
+    /** The look, when this computer runs from its system's package instead of an AppImage. */
     package?: Look;
     /** That account's password, typed once on this call. Zeroed before this returns. */
     password?: string;
@@ -1221,6 +1235,17 @@ export class RemoteLogin {
       flavor: this.options.flavor,
       timeoutMs: this.options.lookTimeoutMs,
     });
+  }
+
+  /** The Arch package there, when this home reads the tap, as for Ubuntu's. */
+  private archPackage(look: Look) {
+    return this.builds.readsPublished() ? archPackageUse(look, this.options.version ?? "") : null;
+  }
+
+  /** The line that updates the Arch package there to this version, or null when its release names none. */
+  private async archLine(chip: DeviceChip): Promise<string | null> {
+    const published = await this.builds.linuxPackageDownload(chip, "arch");
+    return published ? linuxUpdateCommand({ chip, package: "arch" }, published) : null;
   }
 
   /** An SSH refusal from `address`, with the step it stopped at (`AddressSignIn.refusedOver`). */

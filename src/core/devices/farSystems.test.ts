@@ -5,7 +5,9 @@ import type { BuildFlavor } from "@shared/userDataFolders";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { writeRetiredMarker } from "../folderMove/record";
+import { PACKAGE_CHANNEL_FILE, PACKAGE_TYPE_FILE } from "./archPackage";
 import { CONNECT, farFolderArgs, LOOK, REMOVE } from "./farSystems";
+import { UBUNTU_PACKAGE_BIN } from "./ubuntuPackage";
 
 /**
  * The shell a home sends over SSH to find a computer's work (docs/devices.md,
@@ -182,5 +184,73 @@ describe("the removal and the controller a home starts on a computer", () => {
       code: 1,
       stdout: '{"firstmate":"refused","reason":"not-joined"}\n',
     });
+  });
+});
+
+// Issue #2492: an Arch-based computer with Infinitary's own package runs its
+// work from it, while Ubuntu and work that keeps an AppImage stay as they were.
+describe.runIf(LINUX)("the program a home starts where a package is installed", () => {
+  const words = ["home-pin", "device-1"];
+
+  /** A joined computer with the package of `kind` installed at 0.13.0, whose os-release says `system`. */
+  function packaged(kind: string, system: string) {
+    const { appData, env } = home();
+    const at = scratchDir("infinitary-far-package-");
+    const put = (name: string, text: string, mode = 0o644) => {
+      writeFileSync(join(at, name), text, { mode });
+      return join(at, name);
+    };
+    const program = put("program", '#!/bin/sh\nprintf "ran: package %s\\n" "$*"\n', 0o755);
+    const files: Record<string, string> = {
+      "/etc/os-release": put("os-release", system),
+      [UBUNTU_PACKAGE_BIN]: program,
+      [PACKAGE_TYPE_FILE]: put("package-type", `${kind}\n`),
+      [PACKAGE_CHANNEL_FILE]: put("channel", '{"schemaVersion":1,"version":"0.13.0"}\n'),
+    };
+    const there = (script: string) =>
+      Object.entries(files).reduce((text, [from, to]) => text.split(from).join(to), script);
+    return {
+      appData,
+      ran: (script: string) => run(there(script), words, env).stdout,
+      says: () => run(there(LOOK), [""], env).stdout,
+    };
+  }
+
+  const FROM_PACKAGE = "ran: package work connect --from-home --home home-pin --device device-1\n";
+  const NOT_JOINED = '{"firstmate":"refused","reason":"not-joined"}\n';
+  const OMARCHY = "ID=omarchy\nID_LIKE=arch\n";
+
+  it("is the Arch package's for work that records no AppImage, and the AppImage for work that does", () => {
+    const { appData, ran, says } = packaged("arch", OMARCHY);
+    expect(says()).toContain("infinitary:archpkg=0.13.0\n");
+    // Nothing joined there yet, so nothing is started.
+    expect(ran(CONNECT)).toBe(NOT_JOINED);
+
+    joinedIn(appData, "infinitary", "home-pin", "device-1");
+    expect(ran(CONNECT)).toBe(FROM_PACKAGE);
+    expect(ran(REMOVE)).toBe(FROM_PACKAGE.replace("connect", "remove"));
+
+    // A file an earlier setup left is not what the work runs from, until its record names it.
+    const appImage = keptIn(appData, "infinitary");
+    expect(ran(CONNECT)).toBe(FROM_PACKAGE);
+    writeFileSync(
+      join(appData, "infinitary", "work", "installed.json"),
+      `${JSON.stringify({ app: appImage, service: null }, null, 2)}\n`,
+    );
+    expect(ran(CONNECT)).toBe(FROM_PACKAGE.replace("package", appImage));
+  });
+
+  it("stays the Ubuntu package's on Ubuntu, and the AppImage on a system with another package", () => {
+    const ubuntu = packaged("deb", 'ID=ubuntu\nVERSION_ID="24.04"\n');
+    joinedIn(ubuntu.appData, "infinitary", "home-pin", "device-1");
+    expect(ubuntu.says()).not.toContain("archpkg");
+    expect(ubuntu.ran(CONNECT)).toBe(FROM_PACKAGE);
+
+    const fedora = packaged("rpm", "ID=fedora\nVERSION_ID=43\n");
+    joinedIn(fedora.appData, "infinitary", "home-pin", "device-1");
+    expect(fedora.says()).not.toContain("archpkg");
+    expect(fedora.ran(CONNECT)).toBe(NOT_JOINED);
+    const appImage = keptIn(fedora.appData, "infinitary");
+    expect(fedora.ran(CONNECT)).toBe(FROM_PACKAGE.replace("package", appImage));
   });
 });

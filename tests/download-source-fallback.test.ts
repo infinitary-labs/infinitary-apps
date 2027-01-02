@@ -127,6 +127,29 @@ describe("pre-storage download fallback", () => {
     expect(f.requests.at(-1)).toBe(BUILDS_URL);
   });
 
+  // The ask: a computer whose Arch package the app cannot update is told what to run there,
+  // also once the builds file names only a newer version. Names as those releases published them.
+  it.each([
+    ["0.8.26-alpha.318", "x64", "infinitary-alpha-bin-0.8.26-alpha.318.PKGBUILD"],
+    ["0.8.26-alpha.318", "arm64", "infinitary-alpha-bin-0.8.26-alpha.318-arm64.PKGBUILD"],
+    ["0.8.24", "x64", "infinitary-bin-0.8.24.PKGBUILD"],
+  ] as const)("finds the Arch recipe release %s published for %s", async (older, chip, recipe) => {
+    const url = `https://downloads.getinfinitary.com/releases/v${older}/${recipe}`;
+    const sum = "0264cff469c76ef9a03d55714d21073f8d3537d175d7d2b0ddb40f0a1154c681";
+    const published = new PublishedBuilds({
+      version: older,
+      dir: join(scratchDir("infinitary-source-recipe-"), "builds"),
+      fetchImpl: async (input) =>
+        String(input) === `${url}.sha256`
+          ? new Response(`${sum}  ${recipe}\n`)
+          : new Response(null, { status: 404 }),
+    });
+    expect(await published.downloadFor({ system: "linux", chip, kind: "arch" })).toEqual({
+      url,
+      sha256: sum,
+    });
+  });
+
   it("does not reinterpret a deliberately supplied source as permission to fall back", async () => {
     const f = fixture();
     const published = new PublishedBuilds({

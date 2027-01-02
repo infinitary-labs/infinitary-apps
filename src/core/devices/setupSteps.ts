@@ -124,6 +124,13 @@ export function setupSteps(
       for (const line of said) emit("refused", line, "warn");
       throw new RemoteLoginRefusedError("failed", said);
     },
+    /** Its package is another version, and only the person there updates it. */
+    packageByHand: (name: string, line: string | null): never => {
+      unneeded();
+      const said = remoteLoginSaid.packageByHand(line);
+      for (const each of said) emit("refused", each, "warn", { name });
+      throw new RemoteLoginRefusedError("failed", said);
+    },
     policyWarning,
     policyRefused: (name?: string): never => {
       throw new RemoteLoginRefusedError("failed", policyWarning(name));

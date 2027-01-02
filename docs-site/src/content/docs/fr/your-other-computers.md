@@ -62,6 +62,8 @@ Au clavier, Tab atteint **Carte**, **Liste** et les appareils ; sur un appareil,
 3. Tapez l’adresse de l’autre ordinateur et appuyez sur **L’ajouter**.
 
 Ajouter un ordinateur par son adresse est la façon de commencer : l’ordinateur où vit votre second tient ensuite l’autre à jour et le joint de lui-même, sans visite là-bas après la configuration.
+Un ordinateur où vous avez installé le paquet Arch d’Infinitary fait exception : vous y mettez ce paquet à jour vous-même.
+Une carte montre la ligne à exécuter, puis **Aligner** démarre son travail sur la nouvelle version.
 Tapez l’adresse que vous utilisez avec SSH pour l’autre ordinateur, comme `you@mini.local`.
 Session à distance doit y être activée ; sous Linux, son serveur SSH.
 Les ordinateurs du même réseau sont listés sous **Sur ce réseau**, pour que vous puissiez en choisir un.

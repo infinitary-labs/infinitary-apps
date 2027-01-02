@@ -62,6 +62,8 @@ Bằng bàn phím, phím Tab đi tới **Sơ đồ**, **Danh sách** và các th
 3. Gõ địa chỉ của máy tính kia và nhấn **Thêm máy này**.
 
 Thêm một máy tính bằng địa chỉ của nó là cách nên bắt đầu: khi đó máy tính nơi thuyền phó của bạn sống tự cập nhật cho máy kia và tự liên lạc với nó, không cần bạn đến máy đó sau khi thiết lập.
+Ngoại lệ là máy tính mà bạn đã cài gói Arch của Infinitary: bạn tự cập nhật gói đó tại máy ấy.
+Một thẻ cho biết dòng lệnh cần chạy, rồi **Khớp** khởi động công việc của máy đó trên phiên bản mới.
 Hãy gõ địa chỉ bạn dùng với SSH cho máy tính kia, chẳng hạn `you@mini.local`.
 Đăng nhập từ xa phải được bật ở máy đó; trên Linux là máy chủ SSH của nó.
 Các máy tính trên cùng mạng được liệt kê dưới **Trên mạng này**, để bạn có thể chọn một máy.

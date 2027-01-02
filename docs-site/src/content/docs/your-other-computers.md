@@ -62,6 +62,8 @@ From the keyboard, Tab reaches **Map**, **List** and the devices; on a device, t
 3. Type the other computer's address and press **Add it**.
 
 Adding a computer by its address is the way to start with: the computer where your first mate lives then keeps the other one updated and reaches it by itself, with no visit there after setup.
+A computer where you installed Infinitary's Arch package is the exception: you update that package there yourself.
+A card shows the line to run, and **Match** then starts its work on the new version.
 Type the address you use with SSH for the other computer, such as `you@mini.local`.
 Remote Login must be on there; on Linux, its SSH server.
 Computers on the same network are listed under **On this network**, so you can pick one.

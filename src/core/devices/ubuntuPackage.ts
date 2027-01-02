@@ -9,7 +9,8 @@ import { LINGER_OFF_LINE, rootInstallScript, STAGE_KEPT_LINE } from "../update/r
  * password on `sudo -S`'s input, never as an argument, and linger is turned
  * on in the same step where systemd runs. The work then runs from the
  * package at `/opt/infinitary`, which already loads its AppArmor profile, so
- * Ubuntu's limit stays on. Other Linux systems keep the AppImage.
+ * Ubuntu's limit stays on. Other Linux systems keep the AppImage, unless
+ * Infinitary's Arch package is installed there (`./archPackage.ts`).
  */
 
 /** Releases whose address setup installs the Ubuntu package. */

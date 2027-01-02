@@ -111,7 +111,7 @@ type UbuntuUpdateStep = UbuntuStep & {
 };
 
 /** What the look found there that the install reads. */
-type UbuntuLook = { user?: string; sudo?: SudoRight; pkg?: string };
+type UbuntuLook = { user?: string; sudo?: SudoRight; pkg?: string; archPkg?: string };
 
 /**
  * An Ubuntu package that matches this computer's version there: `ready`, or
@@ -427,7 +427,12 @@ export class RemoteLoginUbuntu extends UbuntuInstaller {
     address = device.remoteLogin ?? "",
     verifyReturn = false,
   ): Promise<DeviceView | RemoteLoginPasswordQuestion> {
-    if (!verifyReturn && ubuntuInstallNeed(look, this.host.options.version ?? "") === "ready")
+    // The Arch package is updated by hand, so at this version its work still has to restart into it.
+    if (
+      !verifyReturn &&
+      look.archPkg === undefined &&
+      ubuntuInstallNeed(look, this.host.options.version ?? "") === "ready"
+    )
       return step.refuse("current");
     const secret = options.password ? Buffer.from(options.password, "utf8") : null;
     // The person there is asked for a yes to this update, where its own policy

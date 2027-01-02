@@ -13,6 +13,7 @@ import {
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import type { DeviceChip } from "@shared/devices";
+import { isAlphaVersion } from "@shared/semver";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import { BUILDS_FILE, BUILDS_URL, parseBuilds } from "../update/releaseBuilds";
 import { PUBLIC_RELEASE_NAMES, publicBuildsUrl } from "../update/releaseSource";
@@ -115,6 +116,16 @@ export function publishedAssetName(version: string, want: PublishedWant): string
   return null;
 }
 
+/**
+ * The Arch recipe's name on a release (`scripts/linux-recipes.ts`). It is only
+ * looked up, for the line that updates that package, and never kept here.
+ */
+function archRecipeName(version: string, want: PublishedWant): string | null {
+  if (want.kind !== "arch" || (want.chip !== "x64" && want.chip !== "arm64")) return null;
+  const name = isAlphaVersion(version) ? "infinitary-alpha-bin" : "infinitary-bin";
+  return `${name}-${version}${want.chip === "x64" ? "" : `-${want.chip}`}.PKGBUILD`;
+}
+
 /** The name it is kept under here, the same at every version. */
 function keptName(want: PublishedWant): string {
   if (want.kind === "appimage") return LINUX_APP_FILE;
@@ -143,8 +154,9 @@ export class PublishedBuilds {
 
   /** Looks up the published address and checksum without fetching the app here. */
   async downloadFor(want: PublishedWant): Promise<{ url: string; sha256: string } | null> {
-    if (!publicTagFor(this.options.version)) return null;
-    const asset = publishedAssetName(this.options.version, want);
+    const { version } = this.options;
+    if (!publicTagFor(version)) return null;
+    const asset = publishedAssetName(version, want) ?? archRecipeName(version, want);
     return this.publishedDownload(want, asset, AbortSignal.timeout(5_000));
   }
 

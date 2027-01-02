@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "arch-package-by-address",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "Adding a computer by its address works with the Arch package",
+      "body": "A computer where you installed Infinitary's Arch package, such as one running Omarchy, can now be added by its address and runs its work from that package, with no AppImage sent. When its version differs, Infinitary shows the line to run there, since only you can update that package. A computer that already runs work from an AppImage stays on it until you remove it and add it again.",
+      "noPicture": "The add and its refusal use the lines and rows the address form already had.",
+      "docsSite": ["your-other-computers"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

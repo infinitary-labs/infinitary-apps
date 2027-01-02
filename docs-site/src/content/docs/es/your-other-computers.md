@@ -62,6 +62,8 @@ Con el teclado, Tab llega a **Mapa**, **Lista** y los dispositivos; en un dispos
 3. Escribe la dirección de la otra computadora y presiona **Agregar**.
 
 Agregar una computadora por su dirección es la forma de empezar: la computadora donde vive tu primer oficial mantiene actualizada a la otra y la alcanza por sí sola, sin que tengas que ir allí después de configurarla.
+La excepción es una computadora donde instalaste el paquete de Arch de Infinitary: ahí actualizas ese paquete tú.
+Una tarjeta muestra la línea que debes ejecutar y después **Igualar** inicia su trabajo con la nueva versión.
 Escribe la dirección que usas con SSH para la otra computadora, como `you@mini.local`.
 Sesión remota debe estar activada ahí; en Linux, su servidor SSH.
 Las computadoras de la misma red aparecen en **En esta red**, para que puedas elegir una.

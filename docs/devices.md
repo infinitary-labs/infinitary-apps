@@ -517,6 +517,7 @@ The bundle is the installed app this runs from (`appBundleOf`): a Mac's `.app`, 
 
 The captain may add a Mac, or a Linux computer with an x64 or ARM64 chip, by the address the captain reaches it at with SSH, such as `sam@mini.local` (design skill `components/devices/AddAMac`, "By its address").
 It is the way Settings -> Devices and the first mate lead with, since this computer then keeps the other one updated and reaches it by itself, with no visit there after setup.
+A computer that runs its work from Infinitary's Arch package is the exception: the person updates that package there (below, "The Arch package").
 A Mac home or a Linux home then sets it up over SSH - a Mac's Remote Login, a Linux computer's SSH server - with the captain's own SSH key, and nothing needs to be open on it.
 The look there asks the other computer's system first, and that system's adapter sets it up (`FarSystem`, `src/core/devices/farSystems.ts`): a Mac exactly as before, and a Linux computer the same steps in its own folders.
 Its work may be in either spelling's data folder of the Infinitary rename, so the look reads the grant, and the removal and the controller start the copy kept there, from the first folder that holds one, Infinitary's first, and never from a folder that moved (`farFolderArgs`; `docs/helper.md`, "Under the other name").
@@ -678,15 +679,45 @@ Once the work there joined, or updated, and runs in the background or starts at 
 The work then joins from `/opt/infinitary/infinitary` as `work join --from-home --agreed`, which asks nothing there since the captain agreed here, and no AppImage is kept there.
 Match asks for the password again and installs the new package the same way.
 Removing the computer leaves the package installed.
-Any other Linux system keeps the AppImage way above.
+Any other Linux system keeps the AppImage way above, unless Infinitary's Arch package is installed there (below, "The Arch package").
 Only a home that reads the tap installs the package; one that reads none (below, "Infinitary for another system"), such as a development run or the journeys on a Linux runner, sets up Ubuntu 24.04 and 26.04 the AppImage way too.
+
+### The Arch package
+
+A computer where Infinitary's Arch package is installed runs its work from that package, whatever its system calls itself, such as Omarchy.
+The look knows it by the program at `/opt/infinitary/infinitary` and the `arch` its package wrote in `resources/package-type`,
+and reads the installed version from `resources/update-channel.json` (`ARCH_PROBE_LINES`,
+`src/core/devices/archPackage.ts`).
+At this computer's version,
+the work joins from that program as on Ubuntu,
+`work join --from-home --agreed`,
+with nothing sent,
+nothing installed and no password asked;
+the package brings what its work needs,
+so the look's missing tools and sandbox do not refuse it.
+Infinitary never installs or updates that package, since `makepkg` runs as the person there and asks `pacman` for root itself.
+At any other version,
+adding and updating stop before anything there changes:
+"A package manager installed it there,
+so update it there with that package manager.",
+then the line that updates it to this computer's version (`linuxUpdateCommand`),
+or who to ask when this version's release names no recipe.
+Once the package there is at this computer's version, Match saves its crew's work and starts it again from the package.
+Work whose record names an AppImage (`installed.json`) keeps that AppImage, is updated with one and is never moved to the package; removing the computer and adding it again starts it from the package.
+Removing the computer leaves the package installed.
+Setting up a first mate on another computer, and Match over a one-time package address, do not use the Arch package.
+A home that reads no tap keeps the AppImage way here too.
 
 ### Adding, step by step
 
 1. "Reaching sam@mini.local with your SSH key.": one look at the other computer, which writes nothing there - its system and chip (`uname -s`, `uname -m`), the user it runs as, its own name, whether it is this Mac itself (below, "Where a computer joins from"), and whether that user already runs work for a first mate.
    A system with no adapter, or a chip Infinitary is not published for there, is refused as `other-system`; a Linux computer that lacks what its work needs - git, Xvfb for the display its hidden windows draw on (`docs/helper.md`, "No screen needed"), FUSE 2's `fusermount` and library, which open the AppImage, or a library the AppImage needs to start (`docs/linux-packages.md`, "What the AppImage needs") - is refused as `needs-tools`, before anything is sent.
    The refusal names the package for each it lacks, by the program that installs software there (`apt`, with Debian's 64-bit time names where apt knows them, `dnf`, `pacman` or `zypper`; `LINUX_NEEDS`, `src/shared/remoteLogin.ts`), or by its plain name where the look found none of them.
-   A Linux computer where that user cannot make a user namespace - Ubuntu 24.04 and later keep an app with no profile of its own from making one - is refused as `sandbox-off`, unless it is Ubuntu 24.04 or 26.04, which gets the package instead (above, "The Ubuntu package").
+   A Linux computer where that user cannot make a user namespace - Ubuntu 24.04 and later keep an app with no profile of its own from making one - is refused as `sandbox-off`,
+   unless it is Ubuntu 24.04 or 26.04,
+   which gets the package instead (above,
+   "The Ubuntu package"),
+   or has the Arch package.
    The AppImage's own launcher would turn Chromium's sandbox off there, and its work's web pages and cards run in that sandbox or not at all (`docs/linux-packages.md`, "The sandbox").
    The look asks with the launcher's own probe (`unshare -Ur true`); on any other such system the Infinitary package keeps the sandbox on, so that computer joins by Run a command there instead (above, "Joining by a command").
    A Linux computer keeps its work in `${XDG_CONFIG_HOME:-~/.config}/<folder>/work`, as Electron keeps a Linux user's data, and names itself by its pretty host name, or else `uname -n`.
@@ -857,7 +888,8 @@ It is tried once per gap while this Mac runs, never again for a reconnect on the
 Every computer this Mac can update with nothing asked of the captain is updated this way (`deviceUpdatesItself`, `src/shared/deviceUpdateNudge.ts`), whether over the connection or over Remote Login with the captain's own SSH key.
 It never takes a joined Ubuntu package worker's package route (below, "Updating"): that route is the captain's click alone.
 So a joined Linux computer whose hello says it keeps no copy of its own (`systemPackage`), and an older joined Linux computer whose hello predates saying so either way (`systemPackage: "maybe"`), are never updated by itself: each gets the card at once, with nothing saved or asked there.
-A Linux computer added by its address is updated by itself over Remote Login as before.
+A Linux computer added by its address is updated by itself over Remote Login as before,
+except one that runs its work from Infinitary's Arch package: that update is refused with the line to run there, which the card shows (above, "The Arch package").
 A joined Ubuntu or Fedora package computer whose account may run its package's own updater with no password (`docs/linux-packages.md`, "Updates with no password") says neither `systemPackage` nor `canKeepCopy` in its hello (`HomeLink`'s `updatesItself`), so it is updated by itself over the connection like any computer that keeps its own copy: its update order runs `sudo -n` with that updater and this Mac's own version, which this Mac's welcome names (`appVersion`, a run from source's included), on that version's channel, and answers `{ restarts }` as a kept copy's update does (`src/core/helper/packageSelfUpdate.ts`).
 So it only catches up with this Mac, which itself updates only on the captain's click, and never installs a version of its own choosing.
 The updater installs that version from its own published release files even once a newer one is published, so a computer that missed this Mac's update catches up to it; a version the release source does not publish is refused with what the updater said, and the computer gets the card.
@@ -928,6 +960,9 @@ The first mate reads the same versions in `computer_versions`.
 
 `inf:devices:update` updates Infinitary on a computer added by its address to this Mac's version, the same way: "Updating Infinitary on Mac mini.", Infinitary for the system that computer said in its hello - asked there when it never said one - sent in an SSH session of its own and started as `work update --fetched <app> --from-home --home <pin> --device <id> --on-home-mac <true|false>`, which checks the folder there runs work for this home as that computer, stops the run there, keeps the new copy in place of the old and starts it again, then "Mac mini runs this computer's version of Infinitary now.".
 An Ubuntu 24.04 or 26.04 computer is asked for that account's password again, in the same aside, and the new deb is installed the same way as the first one; the installed program is then told to start again, with no copy kept in the work folder.
+A computer whose work runs from the Arch package is told to start again the same way once its person updated that package,
+and until then the update names the line to run there (above,
+"The Arch package").
 The copy for another system is got and checked first (above, "Infinitary for another system"), and that computer checks it again when it arrives.
 This Mac's own SSH connection to it stays up while its crew's work is saved over it (below, "Saving work before an update") and while the copy moves into a folder of its own there, and this Mac asks that save again every minute meanwhile, so the computer starts nothing new however long the copy takes (`SshConnections.hold` with `keepUp`).
 The connection ends just before anything there is replaced - before the downloaded copy is told to install, before a sent copy's input ends (each sent form reads its copy whole before it goes on), before an Ubuntu package is installed, and before `work update` - so its controller never runs from a copy being replaced, and it is made again to the new copy after; an update refused before then still ends it and makes it again, so a computer that stopped answering reads so until it answers.
@@ -954,8 +989,15 @@ A Windows PC that runs work for another computer is updated over the connection 
 
 Remove for a computer added by its address works as for any computer that runs work (below, "Remove").
 Out of reach, Remove now also removes what Infinitary set up there over Remote Login at once: "Removing what Infinitary set up on Mac mini, over Remote Login."
-(on a Linux computer "…, over SSH."), the copy kept there - a Mac's bundle, a Linux computer's AppImage, or on Ubuntu 24.04 and 26.04 the package's own program - found by what `uname -s` answers there - started as `work remove --from-home --home <pin> --device <id>`, then "Removed what Infinitary set up on Mac mini."
-The Ubuntu package itself stays installed.
+(on a Linux computer "…,
+over SSH."),
+the copy kept there - a Mac's bundle,
+a Linux computer's AppImage,
+or on Ubuntu 24.04 and 26.04,
+and for work that runs from the Arch package,
+the package's own program - found by what `uname -s` answers there - started as `work remove --from-home --home <pin> --device <id>`,
+then "Removed what Infinitary set up on Mac mini."
+The package itself stays installed.
 (`RemoteLogin.removeThere`).
 The work mode there checks first that its folder runs work for this home as that computer, and touches nothing of another home's or another computer's (`other-home`), so an old address that reaches another Mac now never removes its Infinitary.
 When its folder there is another's, as on a Mac that left this first mate, or holds nothing (`not-joined`), the feed says "Mac mini had nothing of your first mate's to remove." in place of the removed line.

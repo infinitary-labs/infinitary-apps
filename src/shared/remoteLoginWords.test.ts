@@ -102,6 +102,8 @@ function everyLine(): RemoteLoginLine[] {
     s.mountLimit("Mac mini"),
     ...(["waiting", "refused", "no-run"] as const).map((state) => s.localYes("Mac mini", state)),
     s.packageAddressRefused("Mac mini"),
+    s.packageByHand("makepkg -si"),
+    s.packageByHand(null),
     s.packageUpdateAddress(mini),
     s.packageUpdateThere(mini),
     s.packageCopyMissing("Mac mini"),

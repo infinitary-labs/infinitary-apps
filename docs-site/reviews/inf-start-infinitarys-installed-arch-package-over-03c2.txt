@@ -1,0 +1,12 @@
+reviewed ar/your-other-computers.md #add-a-computer read=25a8971667d94e55 lines=bcf76c86,bf372552
+reviewed de/your-other-computers.md #add-a-computer read=25a8971667d94e55 lines=bcf76c86,bf372552
+reviewed es/your-other-computers.md #add-a-computer read=25a8971667d94e55 lines=bcf76c86,bf372552
+reviewed fr/your-other-computers.md #add-a-computer read=25a8971667d94e55 lines=bcf76c86,bf372552
+reviewed ja/your-other-computers.md #add-a-computer read=25a8971667d94e55 lines=bcf76c86,bf372552
+reviewed ko/your-other-computers.md #add-a-computer read=25a8971667d94e55 lines=bcf76c86,bf372552
+reviewed pt-br/your-other-computers.md #add-a-computer read=25a8971667d94e55 lines=bcf76c86,bf372552
+reviewed ru/your-other-computers.md #add-a-computer read=25a8971667d94e55 lines=bcf76c86,bf372552
+reviewed vi/your-other-computers.md #add-a-computer read=25a8971667d94e55 lines=bcf76c86,bf372552
+reviewed zh-hans/your-other-computers.md #add-a-computer read=25a8971667d94e55 lines=bcf76c86,bf372552
+reviewed zh-hant/your-other-computers.md #add-a-computer read=25a8971667d94e55 lines=bcf76c86,bf372552
+reviewed pt-pt/your-other-computers.md #add-a-computer read=25a8971667d94e55 lines=bcf76c86,bf372552

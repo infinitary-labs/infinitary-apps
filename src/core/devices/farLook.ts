@@ -42,6 +42,8 @@ export type Look = {
   release?: string;
   /** The installed Ubuntu package's version, or empty when none is installed. */
   pkg?: string;
+  /** The installed Arch package's version, empty when it says none; absent where it is not installed. */
+  archPkg?: string;
   /** Whether that account may install software. */
   sudo?: SudoRight;
   user?: string;
@@ -124,6 +126,7 @@ export async function lookThere(
     ...tokenField("distro", said.get("distro"), /^[a-z0-9._-]{1,32}$/),
     ...tokenField("release", said.get("release"), /^[0-9.]{1,16}$/),
     ...(pkgField(said.get("pkg")) ? { pkg: pkgField(said.get("pkg")) } : { pkg: "" }),
+    ...(said.has("archpkg") ? { archPkg: pkgField(said.get("archpkg")) } : {}),
     ...sudoField(said.get("sudo")),
     ...(said.get("user") ? { user: said.get("user") } : {}),
     ...(Number.isInteger(uid) ? { uid } : {}),

@@ -11,6 +11,7 @@
   "draftOnlyRecipientsUnknown": "The host did not identify who would be asked.",
   "draftOnlyRefused": "The host refused the request to send the draft for review.",
   "draftOnlySignIn": "The host did not accept the sign-in. The draft was not sent for review.",
+  "draftOnlySignInLocked": "The app could not open the sign-in it keeps on {computer}. Press Unlock or check again in Settings → Secrets, then send the draft again. The draft was not sent for review.",
   "draftOnlyUnavailable": "A temporary host error prevented sending the draft for review.",
   "draftOnlyUnknown": "The app could not confirm the draft became ready. It will not send the request again.",
   "draftOnlyUnsupported": "The host does not support sending this draft for review."

@@ -220,7 +220,8 @@ const signedInThere: ComputerSignIns = {
  * unless a case gives its own, as a request to a stand-in server does
  * (docs/test-cohorts.md, "Budgets"); `firstAnswerMs` is how long the host
  * takes to answer the read. With `block`, the host hides the project and
- * names that organization when its API is asked.
+ * names that organization when its API is asked. With `unopened`, the Mac
+ * mini keeps that sign-in and could not open it.
  */
 async function commission(
   paired: boolean,
@@ -228,7 +229,13 @@ async function commission(
     clock = unitLoadClock(),
     firstAnswerMs = 0,
     block,
-  }: { clock?: LoadClock; firstAnswerMs?: number; block?: ProjectBlock } = {},
+    unopened,
+  }: {
+    clock?: LoadClock;
+    firstAnswerMs?: number;
+    block?: ProjectBlock;
+    unopened?: true;
+  } = {},
 ) {
   nativeDeadlines = requestDeadlinesOnLoadClock(clock);
   const port = await signInHost(firstAnswerMs, !!block);
@@ -285,7 +292,9 @@ async function commission(
     physicalComputerId: "b".repeat(64),
     tools: { git: "available" },
     projectAccess: "unavailable",
-    ...(block ? { projectBlock: block } : { projectSignIn: HOST }),
+    ...(block
+      ? { projectBlock: block }
+      : { projectSignIn: HOST, ...(unopened ? { projectSignInUnopened: true } : {}) }),
     signIns: signedInThere,
   };
   const work = {
@@ -492,6 +501,18 @@ describe("an Automatic task for a project whose host asks for a sign-in this com
       );
       // Never this computer's own card: the Mac mini signs in for itself.
       expect(cards().map((card) => card.id)).not.toContain(forgeSignInCardId(HOST));
+    } finally {
+      dispose();
+    }
+  });
+
+  it("asks for the unlock on the paired computer when it keeps that sign-in and could not open it", async () => {
+    const { cards, dispose } = await commission(true, { unopened: true });
+    try {
+      const card = () => cards().find((each) => each.id === forgeSignInCardId(HOST, macMini.id));
+      await vi.waitFor(() => expect(card()).toBeDefined());
+      expect(card()?.title).toBe(`Unlock the ${HOST} sign-in on Mac mini`);
+      expect(card()?.body).toContain("Unlock the secret store on Mac mini.");
     } finally {
       dispose();
     }

@@ -168,6 +168,7 @@
   "integrationsDiscordUseReason": "{name}이(가) Discord 동작에 응답",
   "integrationsDiscordUseResult": "Discord의 응답",
   "integrationsForgeSignInKeyLabel": "{name} 로그인: {account}",
+  "integrationsForgeSignInLocked": "{computer}에 보관한 {name} 로그인을 열지 못했어요. 설정 → 비밀 정보에서 ‘잠금 해제 또는 다시 확인’을 누르세요.",
   "integrationsForgeSignInReadOperation": "Infinitary 자체 요청과 git을 위해 {name} 로그인을 Infinitary 메모리로 읽기",
   "integrationsForgeSignInRenewOperation": "{name}의 프로젝트가 계속 작동하도록 {name} 로그인 갱신",
   "integrationsForgeSignInUseLabel": "{name} 로그인",

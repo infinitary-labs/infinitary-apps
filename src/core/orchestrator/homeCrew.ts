@@ -153,6 +153,7 @@ export function startHomeCrew({
   ticker,
   credentialHealth,
   forgeSignIns,
+  unopenedForgeSignIn,
   jobs,
   jobEnds,
   computerLoads,
@@ -261,6 +262,7 @@ export function startHomeCrew({
   ticker: Pick<Ticker, "now">;
   credentialHealth: Pick<CredentialHealthService, "tick">;
   forgeSignIns: HomeForges["signIns"];
+  unopenedForgeSignIn: HomeForges["unopenedOn"];
   jobs: JobManager;
   jobEnds: JobEnds;
   computerLoads: HomeDevices["computerLoads"];
@@ -381,6 +383,7 @@ export function startHomeCrew({
       const login = forgeSignIns.loginOfUser(host, user);
       return { ...(key ? { key } : {}), ...(login ? { login } : {}) };
     },
+    unopenedForgeSignIn,
     folderRemotes: shellForFolderRemotes,
     commitName: (cwd, taskId) => {
       const task = tasks.get(taskId);

@@ -59,5 +59,6 @@
   "keptReviewProjectUnread": "En attente de revue : les fusions de ce projet demandent une revue, et {place} n’a pas indiqué qui a approuvé celle-ci. Votre fusion est conservée et s’exécutera dès que l’app lira une approbation.",
   "keptReviewUnnamed": "En attente de revue : {place} retient la fusion pour une approbation requise. Votre fusion est conservée et s’exécutera une fois approuvée.",
   "keptSignIn": "Fusion impossible pour l’instant : la connexion {place} de l’app est nécessaire. Votre fusion est conservée et s’exécutera dès que vous vous reconnecterez.",
+  "keptSignInLocked": "Fusion impossible pour l’instant : l’app n’a pas pu ouvrir la connexion {place} qu’elle conserve sur {computer}. Appuyez sur Déverrouiller ou revérifier dans Réglages → Secrets. Votre fusion est conservée et s’exécutera dès que la connexion s’ouvrira.",
   "keptUnclear": "Fusion impossible pour l’instant : {place} n’a pas donné de réponse claire. Votre fusion est conservée et l’app réessaie sous peu."
 }

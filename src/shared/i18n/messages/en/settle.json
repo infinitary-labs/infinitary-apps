@@ -176,6 +176,8 @@
   "settleProblemNotSignedIn": "the app is not signed in where the project lives - sign in under Settings, Projects, or keep the project on this computer",
   "settleProblemProjectNotFound": "the project could not be found where it lives",
   "settleProblemSignInAgain": "the project's host did not accept the sign-in on this computer - sign in again under Settings, Projects",
+  "settleProblemSignInLocked": "the app could not open the sign-in it keeps on {computer} - press Unlock or check again in Settings → Secrets before signing in again",
+  "settleProblemSignInLockedThere": "the app could not open the sign-in it keeps on {computer} - unlock the secret store there before signing in again",
   "settleProblemSignInRefused": "the project's host did not accept the sign-in on this computer",
   "settleProblemSigningUnanswered": "this project signs its commits, and your signing program did not answer within {seconds} seconds. Nothing changed. Unlock it, then merge again.",
   "settleProblemSingleSignOn": "{organization} needs its single sign-on on {host} - sign in there, then try again",

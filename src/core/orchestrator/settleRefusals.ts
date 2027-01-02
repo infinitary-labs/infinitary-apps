@@ -185,7 +185,7 @@ export function unreadableWorkRefusal(record: TaskRecord): SettleRefusal {
 
 export function notSignedInRefusal(
   record: TaskRecord,
-  fact: { host: string; name: string; repoId?: string },
+  fact: { host: string; name: string; repoId?: string; unopened?: string },
 ): SettleRefusal {
   const refusal = signInRefusal({
     ...fact,

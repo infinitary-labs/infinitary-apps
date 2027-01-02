@@ -7,6 +7,8 @@
  * keep one line of a failed git command (`refusalLine`).
  */
 
+import { opensUnopenedSignIn } from "./unopenedSignIn";
+
 // i18n-exempt: printed by git in a crewmate's shell and in git's own errors, in English
 const ADDRESS_REFUSED = "Infinitary does not sign in at this address.";
 // i18n-exempt: printed by git in a crewmate's shell and in git's own errors, in English
@@ -46,5 +48,12 @@ export function refusedSignedOut(words: string): boolean {
  * that keeps one line keeps this one.
  */
 export function refusalLine(lines: readonly string[]): string | undefined {
-  return lines.find((line) => line.startsWith(ADDRESS_REFUSED) || line.startsWith(SIGNED_OUT));
+  return lines
+    .find(
+      (line) =>
+        line.startsWith(ADDRESS_REFUSED) ||
+        line.startsWith(SIGNED_OUT) ||
+        opensUnopenedSignIn(line),
+    )
+    ?.replace(/^remote:\s*/, "");
 }

@@ -57,5 +57,6 @@
   "keptReviewProjectUnread": "Đang chờ rà soát: lệnh gộp của dự án này cần được rà soát, và {place} không cho biết ai đã phê duyệt lệnh này. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi ứng dụng đọc được một phê duyệt.",
   "keptReviewUnnamed": "Đang chờ rà soát: {place} đang giữ lệnh gộp để chờ phê duyệt bắt buộc. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi được phê duyệt.",
   "keptSignIn": "Chưa thể gộp: cần đăng nhập {place} của ứng dụng. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi bạn đăng nhập lại.",
+  "keptSignInLocked": "Chưa thể gộp: ứng dụng không mở được thông tin đăng nhập {place} lưu trên {computer}. Hãy nhấn Mở khóa hoặc kiểm tra lại trong Cài đặt → Bí mật. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi mở được thông tin đăng nhập.",
   "keptUnclear": "Chưa thể gộp: {place} không đưa ra phản hồi rõ ràng. Lệnh gộp của bạn được giữ lại và ứng dụng sẽ thử lại trong giây lát."
 }

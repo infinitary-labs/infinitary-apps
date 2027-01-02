@@ -168,6 +168,7 @@
   "integrationsDiscordUseReason": "{name} 回应一个 Discord 操作",
   "integrationsDiscordUseResult": "Discord 的回应",
   "integrationsForgeSignInKeyLabel": "{name} 登录：{account}",
+  "integrationsForgeSignInLocked": "无法打开保存在 {computer} 上的 {name} 登录。请在 设置 → 机密 中按“解锁或重新检查”。",
   "integrationsForgeSignInReadOperation": "将你的 {name} 登录读入 Infinitary 的内存，用于它自己的请求和 git",
   "integrationsForgeSignInRenewOperation": "续期你的 {name} 登录，让你在那里的项目继续工作",
   "integrationsForgeSignInUseLabel": "{name} 登录",

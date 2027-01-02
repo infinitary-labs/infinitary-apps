@@ -176,6 +176,8 @@
   "settleProblemNotSignedIn": "die App ist dort, wo das Projekt liegt, nicht angemeldet – melde sie unter Einstellungen → Projekte an oder behalte das Projekt auf diesem Computer",
   "settleProblemProjectNotFound": "das Projekt wurde dort, wo es liegt, nicht gefunden",
   "settleProblemSignInAgain": "der Host des Projekts hat die Anmeldung auf diesem Computer nicht akzeptiert – melde dich unter Einstellungen → Projekte erneut an",
+  "settleProblemSignInLocked": "die App konnte die auf {computer} gespeicherte Anmeldung nicht öffnen – drücke unter Einstellungen → Geheimnisse auf „Entsperren oder erneut prüfen“, bevor du dich erneut anmeldest",
+  "settleProblemSignInLockedThere": "die App konnte die auf {computer} gespeicherte Anmeldung nicht öffnen – entsperre dort den Geheimnisspeicher, bevor du dich erneut anmeldest",
   "settleProblemSignInRefused": "der Host des Projekts hat die Anmeldung auf diesem Computer nicht akzeptiert",
   "settleProblemSigningUnanswered": "dieses Projekt signiert seine Commits, und dein Signaturprogramm hat nicht innerhalb von {seconds} Sekunden geantwortet. Es wurde nichts geändert. Entsperre es und führe dann erneut zusammen.",
   "settleProblemSingleSignOn": "{organization} verlangt auf {host} das eigene Single Sign-on – melde dich dort an und versuch es dann erneut",

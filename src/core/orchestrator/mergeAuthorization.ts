@@ -1536,7 +1536,9 @@ export function keptFeedLine(
  * review wait names who it waits on from the task's kept `review`, and a
  * wait on open work names the tasks its close rule's refusal (`hold`)
  * named, beside the checks when they have not passed too (#2082). A wait
- * on the captain's answer names the open question it waits on (`asked`).
+ * on the captain's answer names the open question it waits on (`asked`),
+ * and a wait on a sign-in this computer keeps and could not open names the
+ * computer (`unopened`) and its unlock, never a new sign-in.
  */
 export function keptFeedSaid(
   wait: MergeWait,
@@ -1545,6 +1547,7 @@ export function keptFeedSaid(
   review?: KeptPullReview,
   hold?: SettleRefusal,
   asked?: string,
+  unopened?: string,
 ): Said {
   const where = { place: place || saidPart("projectsHost") };
   switch (wait) {
@@ -1575,7 +1578,9 @@ export function keptFeedSaid(
     case "draft":
       return said("keptDraft");
     case "sign-in":
-      return said("keptSignIn", where);
+      return unopened
+        ? said("keptSignInLocked", { ...where, computer: unopened })
+        : said("keptSignIn", where);
     case "refused":
       return said("keptRefused", where);
     case "guidance":
@@ -1658,6 +1663,7 @@ export function keptNote(
   guidance: GuidanceHold = {},
   exactOffer = false,
   review?: KeptPullReview,
+  unopened?: string,
 ): string {
   const kept = KEPT_APPROVAL_WORDS[issuer];
   // i18n-exempt: repair guidance served to the model
@@ -1712,6 +1718,9 @@ export function keptNote(
     case "draft":
       return `${kept} The pull request is a draft. For an approved prerequisite publication, the host marks it ready after current proof and independent review pass; otherwise the captain controls its draft status. Never ask the crewmate to change draft status through github_write.`;
     case "sign-in":
+      if (unopened)
+        // i18n-exempt: served to the first mate, never shown to a person
+        return `${kept} ${unopened} keeps the captain's ${place} sign-in and could not open it; the merge runs once the unlock named above opens it, with no new sign-in.`;
       return `${kept} The captain's ${place} sign-in is needed; the merge runs once they sign in again.`;
     case "refused":
       return `${kept} Steer the crewmate to fix the cause without changing the approved work; the host tries again when its turn ends. ${declare}`;

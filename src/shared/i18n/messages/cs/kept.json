@@ -60,5 +60,6 @@
   "keptReviewProjectUnread": "Čeká se na posouzení: sloučení v tomto projektu vyžaduje posouzení a {place} neuvádí, kdo toto schválil. Vaše sloučení zůstává naplánované a proběhne, až aplikace načte schválení.",
   "keptReviewUnnamed": "Čeká se na posouzení: {place} zadržuje sloučení kvůli povinnému schválení. Vaše sloučení zůstává naplánované a proběhne po schválení.",
   "keptSignIn": "Zatím nelze sloučit: aplikace potřebuje přihlášení ke službě {place}. Vaše sloučení zůstává naplánované a proběhne, jakmile se znovu přihlásíte.",
+  "keptSignInLocked": "Zatím nelze sloučit: aplikace nemohla otevřít přihlášení ke službě {place} uložené na počítači {computer}. Stiskněte Odemknout nebo znovu zkontrolovat v Nastavení → Tajné údaje. Vaše sloučení zůstává naplánované a proběhne, jakmile se přihlášení otevře.",
   "keptUnclear": "Zatím nelze sloučit: {place} nedal jasnou odpověď. Vaše sloučení zůstává naplánované a aplikace to brzy zkusí znovu."
 }

@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { HERE } from "@shared/deviceNames";
 import type { FmEvent } from "@shared/events";
 import { forgeOf, GITHUB_COM, kindOfHost } from "@shared/forge";
 import { accountWaitTarget, hostOfSignInKey } from "@shared/forgeAccounts";
@@ -11,6 +12,7 @@ import {
   forgeSignInCardId,
 } from "@shared/forges";
 import type { ProjectBlock } from "@shared/projectBlocks";
+import { unopenedSignInText } from "@shared/unopenedSignIn";
 import type { HostCapabilities } from "../host";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { FirstmateAgentOptions } from "../orchestrator/firstmateAgent";
@@ -25,6 +27,7 @@ import {
   ForgeAllowanceSpent,
   ForgeError,
   type ForgeLocation,
+  ForgeWriteError,
   type ProjectReading,
 } from "./forge";
 import { githubCliFor } from "./githubCli";
@@ -128,7 +131,16 @@ export type HomeForges = {
     settings: TrackingStore;
     /** Retries failed project-setup clones waiting on `host`; returns how many resumed. */
     resumeProjectSetups?: (host: string) => Promise<number>;
+    /** This computer's name as the person gave it; absent, as in tests, a refusal says this computer. */
+    computerName?: () => string;
   }) => void;
+  /** This computer's name once the crew is attached, for a refusal of a sign-in it cannot open. */
+  computerName: () => string;
+  /**
+   * This computer's name when it keeps the sign-in of that account on a host,
+   * or the host's first, and could not open it (`ForgeSignIns.unopened`).
+   */
+  unopenedOn: (host: string, user?: string) => string | undefined;
 };
 
 /**
@@ -247,10 +259,25 @@ export function startHomeForges(options: {
    */
   const signInOf = (location: ForgeLocation, forgeHost: string) =>
     location.signIn ?? forgeSignIns.keyServing({ host: forgeHost, account: location.account });
+  let computerName = (): string => HERE.this;
+  const unopenedAs = (key: string | undefined) =>
+    key && forgeSignIns.unopened(key) ? computerName() : undefined;
   const through = (location: ForgeLocation, forgeHost: string) => ({
     token: async () => {
       const key = signInOf(location, forgeHost);
-      return key ? forgeSignIns.token(key) : undefined;
+      if (!key) return undefined;
+      const token = await forgeSignIns.token(key);
+      const computer = token ? undefined : unopenedAs(key);
+      // Said here once, for every request of every kind of host. This request was
+      // not sent; an earlier one of the same act may have been, so the error
+      // never says that nothing was (`ForgeError.beforeSend`).
+      if (computer)
+        throw new ForgeWriteError(
+          "failed",
+          "sign-in",
+          unopenedSignInText(forgeSignIns.nameOf(forgeHost) ?? forgeHost, forgeHost, computer),
+        );
+      return token;
     },
     onSignInRejected: () => {
       const key = signInOf(location, forgeHost);
@@ -260,6 +287,7 @@ export function startHomeForges(options: {
   const keyed = <T extends Forge>(forge: T, location: ForgeLocation, forgeHost: string): T => {
     const signIn = () => signInOf(location, forgeHost);
     forge.signInKey = signIn;
+    forge.signInUnopened = () => unopenedAs(signIn());
     forge.signInStamp = () => {
       const key = signIn();
       const held = forgeSignIns.accounts(forgeHost).find((account) => account.key === key);
@@ -407,6 +435,7 @@ export function startHomeForges(options: {
                 key,
                 name: keys.length > 1 && login ? `${entry.name} (${login})` : entry.name,
                 signedIn: forgeSignIns.isSignedIn(key),
+                unopened: () => unopenedAs(key),
                 login,
                 list: async () =>
                   forge.listProjectsPaged
@@ -550,8 +579,8 @@ export function startHomeForges(options: {
           const project = await forgeOnHost(account.key)
             ?.findProject?.(fullName)
             .catch((caught: unknown) => {
-              // A signed-out account, or one the host refuses it to (such as an organization's single sign-on), cannot open it; a rate limit refusal or any other failure says nothing either way.
-              if (!cannotOpen(caught)) unknown = true;
+              // A signed-out account, or one the host refuses it to (such as an organization's single sign-on), cannot open it; a rate limit refusal, a kept sign-in this computer could not open or any other failure says nothing either way.
+              if (!cannotOpen(caught) || forgeSignIns.unopened(account.key)) unknown = true;
               return null;
             });
           return project && account.user
@@ -576,7 +605,18 @@ export function startHomeForges(options: {
     attachIntegrations: (changed) => {
       integrationsChanged = changed;
     },
-    attachCrew: ({ supervisor, tasks, broadcastEvent, settings, resumeProjectSetups }) => {
+    computerName: () => computerName(),
+    unopenedOn: (forgeHost, user) =>
+      unopenedAs(forgeSignIns.keyServing({ host: forgeHost, account: user })),
+    attachCrew: ({
+      supervisor,
+      tasks,
+      broadcastEvent,
+      settings,
+      resumeProjectSetups,
+      computerName: named,
+    }) => {
+      if (named) computerName = named;
       // The star ask (docs/release-notes.md "The star ask"): read whenever
       // the github.com sign-in reads ok, so the next note, built offline at
       // startup, knows the answer, and when Settings' Community tab opens.
@@ -660,6 +700,7 @@ export function startHomeForges(options: {
         const note = forgeHealthNoteLine(
           { ...change, name: accountPlace(change.name, key, change.login) },
           projectsOnForge(key),
+          unopenedAs(key),
         );
         if (note) broadcastEvent({ type: "firstmate_note", ...note });
       };

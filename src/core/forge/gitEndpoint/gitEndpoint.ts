@@ -77,6 +77,11 @@ export type GitEndpointOptions = {
    * (`signInServing`): its project's account alone, or none.
    */
   signInFor: (owner: KeyOwner, host: string, repository: string) => Promise<GitSignIn | undefined>;
+  /**
+   * What to say when that sign-in is on file and this computer could not open
+   * it (`@shared/unopenedSignIn`); undefined when there is none to open.
+   */
+  unopenedFor?: (owner: KeyOwner, host: string, repository: string) => Promise<string | undefined>;
   /** The branches a task owns anywhere on a host: its recorded branch and the ones it declared through the app. */
   ownedBranches: (taskId: string) => readonly string[] | Promise<readonly string[]>;
   /** The working branches of the app's projects in this repository, which only a merge moves. */
@@ -539,15 +544,27 @@ export class GitEndpoint {
     const signIn = await this.options.signInFor(owner, host, route.repository);
     if (!signIn) {
       request.resume();
-      // i18n-exempt: git's own replies and the health log, read by crewmates and in English
-      this.options.log(`git endpoint: no sign-in serves ${host} now`);
+      const unopened = await this.options.unopenedFor?.(owner, host, route.repository);
+      this.options.log(
+        unopened
+          ? // i18n-exempt: git's own replies and the health log, read by crewmates and in English
+            `git endpoint: the kept sign-in to ${host} did not open`
+          : // i18n-exempt: git's own replies and the health log, read by crewmates and in English
+            `git endpoint: no sign-in serves ${host} now`,
+      );
       // A refused sign-in, as git reads one, so the task waits for the
-      // account its project uses (`forgeAuthRequired`); never another one.
-      // i18n-exempt: git's own replies and the health log, read by crewmates and in English
-      this.refuse(response, 401, `Infinitary has no sign-in to ${host} that serves this project.`, {
-        // i18n-exempt: an HTTP header value
-        "www-authenticate": 'Basic realm="Infinitary"',
-      });
+      // account its project uses (`forgeAuthRequired`), and goes again once a
+      // kept one opens; never another one.
+      this.refuse(
+        response,
+        401,
+        // i18n-exempt: git's own replies and the health log, read by crewmates and in English
+        unopened ?? `Infinitary has no sign-in to ${host} that serves this project.`,
+        {
+          // i18n-exempt: an HTTP header value
+          "www-authenticate": 'Basic realm="Infinitary"',
+        },
+      );
       return;
     }
     const target = `/${match[2]}${url.search}`;

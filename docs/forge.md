@@ -362,10 +362,13 @@ GitHub, each GitLab host and each GitHub Enterprise host are shown in Settings -
   The health log dates each renewal (`sign-in renewed, short-lived until <ISO>`) and each refusal.
   A sign-in GitHub issues without a refresh token behaves as before.
 - **The one host card**: `card-forge-<host>`, "Sign in to GitHub again", raised only on `needs_reauth` (a task waiting for a first sign-in raises "Sign in to GitHub" under the same id, "Dispatch-time sign-in refusal" below), naming how many proposed changes wait on it; its one action is `open projects` with `signIn`, which lands on Settings -> Integrations, where the host sign-ins live, with the code already on screen (`openedSection`, `docs/integrations.md`).
+  A task waiting for a kept sign-in that will not open raises it as "Unlock the GitHub sign-in on Studio" ("A kept sign-in that will not open" below).
   It takes itself down when GitHub answers again.
   A fresh or re-authenticated sign-in (`none -> ok` or `needs_reauth -> ok`) writes one localized feed line ("Signed in to GitHub.") so Activity records completion rather than ending on "sign-in started", while startup checks (`unknown -> ok`) and network recoveries (`unavailable -> ok`) stay quiet; an unreachable host is one feed line ("Could not reach GitHub - trying again."), written only while a project lives on that host, so a sign-in no project uses writes none (`src/core/forge/healthNote.ts`); a 403 on opening a change is one feed line asking for write access.
+  While its kept sign-in would not open, the line names the computer and the unlock to press in place of the host.
   No card for either.
 - **Not signed in, as a refusal with ways** (`signInRefusal.ts`): `locate_project` (when nothing was found on this Mac), the setup card's answer to the first mate (a clone the captain's Add project could not make from a host whose sign-in the app lacks, through the shared action dispatcher; `docs/fleet.md` "Asking the first mate to add a project") and a settle's put-in answer "Not signed in to GitHub (github.com)" with two typed ways: an `open` effect `{ target: "projects", signIn: "github.com" }` ("Sign in to GitHub") and `app_change project-settings` with `changes.delivery: local-only` ("Keep it on this computer", where there is a project to keep).
+  A sign-in this computer keeps and could not open says so in place of "Not signed in", with Open Secrets as its first way ("A kept sign-in that will not open" below).
   The shared dispatcher carries the clone's typed refusal in `SignInRequiredError`; `app_change` renders its ways for the first mate, while Settings keeps its tab-specific sign-in sentence.
   A clone offers only the sign-in way because no project exists yet.
   Other clone failures keep their original error.
@@ -387,6 +390,8 @@ GitHub, each GitLab host and each GitHub Enterprise host are shown in Settings -
   at the host's address or the git endpoint's for it (`ForgeAuthRequiredError`,
   carrying the host and its name).
   The worktree is not created and the task returns to the queue behind `forge-sign-in:<host>`; a host card, "Sign in to GitHub", opens Integrations with that host's sign-in started.
+  When this computer keeps that sign-in and could not open it,
+  the same card reads "Unlock the GitHub sign-in on Studio" and puts Open Secrets before that button ("A kept sign-in that will not open" below).
   When the host's existing sign-in reports `ok`, the gate is cleared and the task is dispatched again, re-fetching its base.
   The card comes down once no open task holds `forge-sign-in:<host>`, whatever lifted the last hold - a drop, a task that replaced it, a start the captain asked for, or a gate cleared any other way - and stays down after a restart (`ForgeSignInWaits`, #2089); a task still behind the gate, unqueued or not, keeps it up, and a start refused again raises it again.
   It shares its id with "Sign in to GitHub again", which the host's refusal of the sign-in on file raises and which stays whether or not a task waits, until the host answers again or the sign-in is removed, so its action's id (`FORGE_SIGN_IN_WAITING_ACTION`, `sign-in-waiting`) marks it as a waiting task's; when the host then refuses the sign-in on file, the same card becomes "Sign in to GitHub again" in place.
@@ -444,6 +449,27 @@ Each code-host sign-in's lasting value - its refresh token where it renews, else
   The seal is written while the file still names the entry, and the reference leaves the file only after the forget, so a seal cut off at any step stops the move, and the first mate's next start here takes the sign-in back into that one entry (`signIns.leaving.bounded.test.ts` checks every step).
   A home that quits after the stop, before its destination answers, starts paused with the seals as they are and moves nothing back into Secrets (`startHomeSignIns`); a resumed move that completes leaves the seals to the work half, and one refused starts the app again unpaused, whose move takes them back.
   A first mate that steps down after a takeover seals nothing: the computer that took over already holds a copy of the entry, and this computer's work half asks for the sign-in again.
+- **A kept sign-in that will not open.**
+  While this computer's store will not open a value it keeps,
+  such as a locked keyring or a Mac Keychain that does not trust a newly signed app yet,
+  `ForgeSignIns.token` answers none though the sign-in is on file,
+  and `ForgeSignIns.unopened` says so until the store opens it.
+  Every refusal for it then names the computer and points to its unlock before a new sign-in,
+  never to a missing one (`src/shared/unopenedSignIn.ts`):
+  the git endpoint's 401,
+  the app's own requests on every kind of host (`through` in `homeForges.ts`),
+  what a crewmate and the first mate are told (`crewSignInText`,
+  `signInRefusal`),
+  the plain line a person reads,
+  a kept merge's wait (`PrOutcome.unopened`, `keptFeedSaid`, `keptNote`) and a draft that could not be sent for review,
+  Activity's line when the sign-in stops being readable, in place of "Could not reach GitHub" (`forgeHealthNoteLine`),
+  and the card of a task that waits for it ("Unlock the GitHub sign-in on Studio",
+  with Open Secrets first).
+  A computer that only runs work says so in its refusal of a clone and in its placement facts (`unopened`, `projectSignInUnopened`),
+  so the card for a task that waits there names that computer and its unlock before the button that signs it in again.
+  At the home the unlock is Settings -> Secrets, Unlock or check again; a computer that only runs work has no such button, so its refusal names that computer's own secret store.
+  The endpoint's 401 still makes the task wait behind the host's sign-in, and the health tick that reads `ok` after the unlock starts it again.
+  A value this computer can never open, or an entry Secrets no longer keep, as after Start over (`gone`), is not one of these: it asks for a new sign-in.
 - **What it does not close.**
   On Linux and Windows a program running as the same user that reads Secrets' root from its store and the sealed files can still reach a sign-in, as `docs/secrets.md` says of every value ("Threat model and the accepted boundary"); the same holds for a work computer's sealing key and its files.
   Only a shell fenced off from the store would close that, and crew shells are not fenced today.

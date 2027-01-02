@@ -283,6 +283,29 @@ describe("the captain's click on an ordinary review", () => {
     expect(second.forge.calls.some((call) => call.startsWith("putIn"))).toBe(false);
   });
 
+  // Intent: a kept merge's wait points to the unlock, whichever of its
+  // requests the sign-in this computer could not open stopped (issue #2739).
+  it.each(["pull", "checks", "putIn", "past the rules"] as const)(
+    "names the computer whose kept sign-in did not open at %s",
+    async (request) => {
+      const { service, task, host, prepare, prepareSkip, forge } = await onGitHub();
+      const past = request === "past the rules";
+      if (past) host.pull = openPull({ readiness: "blocked" });
+      const review = await (past ? prepareSkip() : prepare());
+      const locked = new ForgeWriteError("failed", "sign-in", "Unlock it.");
+      Object.assign(forge, { signInUnopened: () => "Studio" });
+      if (past || request === "pull") host.readFails = locked;
+      else forge.fail[request] = locked;
+      const stopped = await service.reviews.mergeReview(task.id, review.id, {
+        head: HEAD,
+        prNumber: 23,
+        unattended: true,
+        beforeDispatch: () => undefined,
+      });
+      expect(stopped).toMatchObject({ ok: false, stop: "sign-in", unopened: "Studio" });
+    },
+  );
+
   it("keeps a merge GitHub made though its answer was lost, and reads a 409 as moved", async () => {
     const lost = await onGitHub();
     const review = await lost.prepare();

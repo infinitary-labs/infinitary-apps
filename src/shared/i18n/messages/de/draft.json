@@ -11,6 +11,7 @@
   "draftOnlyRecipientsUnknown": "Der Host hat nicht angegeben, wer gefragt würde.",
   "draftOnlyRefused": "Der Host hat die Anfrage zur Prüfung des Entwurfs abgelehnt.",
   "draftOnlySignIn": "Der Host hat die Anmeldung nicht akzeptiert. Der Entwurf wurde nicht zur Prüfung gesendet.",
+  "draftOnlySignInLocked": "Die App konnte die auf {computer} gespeicherte Anmeldung nicht öffnen. Drücke unter Einstellungen → Geheimnisse auf „Entsperren oder erneut prüfen“ und sende den Entwurf dann erneut. Der Entwurf wurde nicht zur Prüfung gesendet.",
   "draftOnlyUnavailable": "Ein vorübergehender Fehler beim Host hat das Senden des Entwurfs zur Prüfung verhindert.",
   "draftOnlyUnknown": "Die App konnte nicht bestätigen, dass der Entwurf zum Review bereit ist. Sie sendet die Anfrage nicht erneut.",
   "draftOnlyUnsupported": "Der Host unterstützt das Senden dieses Entwurfs zur Prüfung nicht."

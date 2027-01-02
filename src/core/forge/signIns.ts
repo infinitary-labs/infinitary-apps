@@ -601,6 +601,17 @@ export class ForgeSignIns {
   }
 
   /**
+   * Whether `token` last answered none for a sign-in that is on file, because
+   * this computer's store would not open it: unlocking the store brings it
+   * back, so a refusal says that and never "not signed in"
+   * (`@shared/unopenedSignIn`).
+   */
+  unopened(key: string): boolean {
+    const record = this.usable(key);
+    return record !== undefined && record.way !== "cli" && this.custody.unopened(key, record);
+  }
+
+  /**
    * Where this computer keeps its sign-ins from now on: the home's Secrets
    * once they open after the forges started. A file still holding its token
    * moves on the next `move`.

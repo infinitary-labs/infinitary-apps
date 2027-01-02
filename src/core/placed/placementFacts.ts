@@ -127,6 +127,7 @@ export async function readPlacementFacts(
 ): Promise<PlacementFacts> {
   const { signal } = options;
   let signIn: string | undefined;
+  let unopened = false;
   let block: ProjectBlock | undefined;
   const ended = signal ? aborted(signal) : undefined;
   const until = <T>(work: Promise<T>): Promise<T | undefined> =>
@@ -181,7 +182,9 @@ export async function readPlacementFacts(
       // makes (INF-9012), and a project the host refused where it names the
       // organization that stops the sign-in. Every other failure is unknown,
       // never spare capacity.
-      signIn = forgeAuthRequired(request.origin, caught, options.knownForgeHosts)?.host;
+      const required = forgeAuthRequired(request.origin, caught, options.knownForgeHosts);
+      signIn = required?.host;
+      unopened = required?.unopened === true;
       if (!signIn && projectRefused(request.origin, caught, options.knownForgeHosts))
         block = await options
           .projectBlock?.(request.origin, request.account)
@@ -205,6 +208,9 @@ export async function readPlacementFacts(
     tools: Object.fromEntries(request.tools.map((tool) => [tool, tools[tool] ?? "unknown"])),
     projectAccess: projectAccess ?? "unknown",
     ...(projectAccess === "unavailable" && signIn ? { projectSignIn: signIn } : {}),
+    ...(projectAccess === "unavailable" && unopened
+      ? { projectSignInUnopened: true as const }
+      : {}),
     ...(projectAccess === "unavailable" && block ? { projectBlock: block } : {}),
     ...(unanswered ? { projectUnanswered: true as const } : {}),
   };

@@ -79,6 +79,7 @@ import {
   type MergeStop,
   type PrOutcome,
   reasonOf,
+  signInStop,
   withdrawnOutcome,
 } from "./mergeOutcome";
 import { goesElsewhere, isOwnRequest, mergeElsewhereWords } from "./otherBranch";
@@ -1465,7 +1466,7 @@ export class ChangeMerge {
       return {
         ok: false,
         text: `the checks or the branch rules could not be read. ${message}`,
-        stop: isSignInForgeFailure(caught) ? "sign-in" : "checks",
+        ...(isSignInForgeFailure(caught) ? signInStop(forge) : { stop: "checks" as const }),
       };
     }
     this.checks.endNoChecks({ forge, change, ...project }, checks.items);

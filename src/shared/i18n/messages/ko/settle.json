@@ -168,6 +168,8 @@
   "settleProblemNotSignedIn": "앱이 프로젝트가 있는 곳에 로그인되어 있지 않아요. 설정 → 프로젝트에서 로그인하거나 프로젝트를 이 컴퓨터에 두세요",
   "settleProblemProjectNotFound": "프로젝트가 있는 곳에서 프로젝트를 찾지 못했어요",
   "settleProblemSignInAgain": "프로젝트 호스트가 이 컴퓨터의 로그인을 받아들이지 않았어요. 설정 → 프로젝트에서 다시 로그인하세요",
+  "settleProblemSignInLocked": "앱이 {computer}에 보관한 로그인을 열지 못했어요. 다시 로그인하기 전에 설정 → 비밀 정보에서 ‘잠금 해제 또는 다시 확인’을 누르세요",
+  "settleProblemSignInLockedThere": "앱이 {computer}에 보관한 로그인을 열지 못했어요. 다시 로그인하기 전에 그 컴퓨터에서 비밀 정보 저장소의 잠금을 해제하세요",
   "settleProblemSignInRefused": "프로젝트 호스트가 이 컴퓨터의 로그인을 받아들이지 않았어요",
   "settleProblemSigningUnanswered": "이 프로젝트는 커밋에 서명하는데, 서명 프로그램이 {seconds}초 안에 응답하지 않았어요. 바뀐 것은 없어요. 잠금을 해제한 다음 다시 병합하세요",
   "settleProblemSingleSignOn": "{organization} 조직이 {host}에서 통합 로그인을 요구해요. 거기에서 로그인한 다음 다시 시도하세요",

@@ -11,6 +11,7 @@
   "draftOnlyRecipientsUnknown": "O servidor não informou a quem seria pedida a revisão.",
   "draftOnlyRefused": "O servidor recusou a solicitação de enviar o rascunho para revisão.",
   "draftOnlySignIn": "O servidor não aceitou o login. O rascunho não foi enviado para revisão.",
+  "draftOnlySignInLocked": "O app não conseguiu abrir o login que guarda em {computer}. Clique em Desbloquear ou verificar de novo em Ajustes → Segredos e envie o rascunho de novo. O rascunho não foi enviado para revisão.",
   "draftOnlyUnavailable": "Um erro temporário do servidor impediu o envio do rascunho para revisão.",
   "draftOnlyUnknown": "O aplicativo não conseguiu confirmar se o rascunho ficou pronto. Não repetirá o pedido.",
   "draftOnlyUnsupported": "O servidor não permite enviar este rascunho para revisão."

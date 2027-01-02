@@ -168,6 +168,8 @@
   "settleProblemNotSignedIn": "アプリがプロジェクトの保管先にサインインしていません - 設定 → プロジェクトでサインインするか、プロジェクトをこのコンピューターに置いたままにしてください",
   "settleProblemProjectNotFound": "プロジェクトが保管先に見つかりませんでした",
   "settleProblemSignInAgain": "プロジェクトのホストがこのコンピューターのサインインを受け付けませんでした - 設定 → プロジェクトでもう一度サインインしてください",
+  "settleProblemSignInLocked": "アプリが {computer} に保存しているサインインを開けませんでした - もう一度サインインする前に、設定 → シークレットで「ロック解除または再確認」を押してください",
+  "settleProblemSignInLockedThere": "アプリが {computer} に保存しているサインインを開けませんでした - もう一度サインインする前に、そのコンピューターでシークレットの保管場所のロックを解除してください",
   "settleProblemSignInRefused": "プロジェクトのホストがこのコンピューターのサインインを受け付けませんでした",
   "settleProblemSigningUnanswered": "このプロジェクトはコミットに署名しますが、署名プログラムが {seconds} 秒以内に応答しませんでした。何も変更されていません。ロックを解除してから、もう一度マージしてください",
   "settleProblemSingleSignOn": "{organization} は {host} でシングルサインオンを求めています - そこでサインインしてから、もう一度お試しください",

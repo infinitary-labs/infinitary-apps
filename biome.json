@@ -524,6 +524,7 @@
         "!src/core/gitPasswordWindow.bounded.test.ts",
         "!src/core/gitPasswordWindow.integration.test.ts",
         "!src/core/forge/gitEndpoint/gitEndpoint.integration.test.ts",
+        "!src/core/forge/unopenedSignIn.integration.test.ts",
         "!src/core/hostEnv.test.ts",
         "!src/core/jobs/jobManager.test.ts",
         "!src/core/jobs/boundedCommand.integration.test.ts",

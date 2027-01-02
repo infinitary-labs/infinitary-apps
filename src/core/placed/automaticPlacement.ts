@@ -162,9 +162,16 @@ export type AutomaticWait = {
    * The computer that would take it once signed in where the project lives
    * (`signInHold`): the supervisor holds it on that sign-in and asks for it,
    * as a start refused for it is held. `place` is the host in a person's words.
+   * With `unopened`, that computer keeps the sign-in and could not open it.
    * With `block`, that computer is signed in and an organization stops it.
    */
-  signIn?: { computerId: string | null; host: string; place: string; block?: ProjectBlock };
+  signIn?: {
+    computerId: string | null;
+    host: string;
+    place: string;
+    unopened?: true;
+    block?: ProjectBlock;
+  };
   /** Use on alone keeps the task from a model (`leftOutHold`): the start words the wait (`heldForUseOn`). */
   useOnOnly?: true;
   leftOut?: NamedLeftOut[];
@@ -721,6 +728,7 @@ export class AutomaticPlacement {
           tools: valid ? read.facts.tools : {},
           projectAccess: valid ? read.facts.projectAccess : "unknown",
           ...(valid && read.facts.projectSignIn ? { projectSignIn: read.facts.projectSignIn } : {}),
+          ...(valid && read.facts.projectSignInUnopened ? { projectSignInUnopened: true } : {}),
           ...(valid && read.facts.projectBlock ? { projectBlock: read.facts.projectBlock } : {}),
           ...(valid && read.facts.projectUnanswered ? { projectUnanswered: true } : {}),
           resources: live.computers.find((row) => row.computerId === computer.computerId)
@@ -838,6 +846,7 @@ export class AutomaticPlacement {
             candidate.physicalComputerId = null;
             candidate.projectAccess = "unknown";
             delete candidate.projectSignIn;
+            delete candidate.projectSignInUnopened;
             delete candidate.projectBlock;
             delete candidate.projectUnanswered;
             candidate.model = null;

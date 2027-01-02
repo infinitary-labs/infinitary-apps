@@ -121,6 +121,8 @@ export type PlacementCandidate = {
   projectAccess: PlacementFact;
   /** The host whose sign-in this computer lacks for that project (`PlacementFacts.projectSignIn`). */
   projectSignIn?: string;
+  /** It keeps that sign-in and could not open it (`PlacementFacts.projectSignInUnopened`). */
+  projectSignInUnopened?: boolean;
   /** What the host names as stopping this computer's sign-in from that project (`PlacementFacts.projectBlock`). */
   projectBlock?: ProjectBlock;
   /** Its project read ran out of time before the host answered (`PlacementFacts.projectUnanswered`). */
@@ -749,14 +751,15 @@ export function leftOutHold(candidates: readonly PlacementEvaluation[]): boolean
 export function signInHold(
   candidates: readonly PlacementCandidate[],
   evaluations: readonly PlacementEvaluation[],
-): { computerId: string | null; host: string; block?: ProjectBlock } | undefined {
+): { computerId: string | null; host: string; unopened?: true; block?: ProjectBlock } | undefined {
   const room = (reasons: readonly PlacementRejection[]) =>
     waitRejections(reasons).every((reason) => ROOM_REJECTIONS.includes(reason));
   const rows = evaluations.flatMap((row) => {
     const candidate = candidates.find((each) => each.computerId === row.computerId);
     const block = candidate?.projectBlock;
     const host = candidate?.projectSignIn ?? block?.host;
-    return row.rejections.length > 0 ? [{ row, host, block }] : [];
+    const unopened = candidate?.projectSignInUnopened === true;
+    return row.rejections.length > 0 ? [{ row, host, unopened, block }] : [];
   });
   if (rows.some(({ row, host }) => !host && room(row.rejections))) return undefined;
   const held = rows
@@ -771,6 +774,7 @@ export function signInHold(
     ? {
         computerId: held.row.computerId,
         host: held.host,
+        ...(held.unopened ? { unopened: true as const } : {}),
         ...(held.block ? { block: held.block } : {}),
       }
     : undefined;

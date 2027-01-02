@@ -106,7 +106,7 @@ export async function openHomeRecord({
   );
   // Read beside the rest of the start: boot recovery's idle sweep and the first board wait for theirs.
   const startReads = startReadsAhead(db, Date.now() - BOARD_RECENT_MS);
-  const gitRoute = await openHomeProjectGit(host.app, paths, forgeSignIns);
+  const gitRoute = await openHomeProjectGit(host.app, paths, forgeSignIns, forges.computerName);
   const forgeFor = forges.forgeFor;
   knownForgeHosts = () => forgeSignIns.knownHosts();
   const { ticker, passSteps, step } = openHomeTicker({

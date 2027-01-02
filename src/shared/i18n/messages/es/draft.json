@@ -11,6 +11,7 @@
   "draftOnlyRecipientsUnknown": "El servidor no indicó a quién se pediría la revisión.",
   "draftOnlyRefused": "El servidor rechazó la solicitud de enviar el borrador a revisión.",
   "draftOnlySignIn": "El servidor no aceptó el inicio de sesión. El borrador no se envió a revisión.",
+  "draftOnlySignInLocked": "La app no pudo abrir el inicio de sesión que guarda en {computer}. Pulsa Desbloquear o volver a revisar en Configuración → Secretos y vuelve a enviar el borrador. El borrador no se envió a revisión.",
   "draftOnlyUnavailable": "Un error temporal del servidor impidió enviar el borrador a revisión.",
   "draftOnlyUnknown": "La aplicación no pudo confirmar que el borrador estuviera listo. No repetirá la solicitud.",
   "draftOnlyUnsupported": "El servidor no admite enviar este borrador a revisión."

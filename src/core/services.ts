@@ -643,6 +643,7 @@ async function buildServices(
     ticker,
     credentialHealth: own.health,
     forgeSignIns,
+    unopenedForgeSignIn: forges.unopenedOn,
     jobs,
     jobEnds,
     computerLoads,
@@ -800,6 +801,7 @@ async function buildServices(
     broadcastEvent,
     settings,
     resumeProjectSetups: (host) => projectSetups.resumeAfterSignIn(host),
+    computerName: () => devices.names.own() ?? sourceComputer,
   });
   // The quiet-crewmate watchdog (P4): a stalled turn surfaces instead of
   // spinning forever; escalation only, never an automatic interrupt.

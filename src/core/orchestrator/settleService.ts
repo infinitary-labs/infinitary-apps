@@ -502,6 +502,7 @@ export class SettleService {
       // 1.2): a typed refusal whose ways are the sign-in and keeping the
       // project on this Mac - the Firstmate carries them on one card.
       const refusal = result.signIn ? notSignedInRefusal(record, result.signIn) : result.refusal;
+      const unopened = result.signIn?.unopened ?? result.unopened;
       return {
         ok: false,
         text: refusal ? `Cannot merge: ${refusal.text}` : result.text,
@@ -513,6 +514,7 @@ export class SettleService {
         ...(result.asked !== undefined ? { asked: result.asked } : {}),
         ...(result.mergeTask ? { mergeTask: result.mergeTask } : {}),
         ...(result.skip ? { skip: result.skip } : {}),
+        ...(unopened ? { unopened } : {}),
         ...(refusal ? { refusal } : {}),
       };
     }
@@ -1611,6 +1613,7 @@ export class SettleService {
           this.host.tasks.get(taskId)?.delivery?.pullReview,
           result.refusal,
           result.asked,
+          result.unopened,
         ),
       );
     return result;
@@ -1726,7 +1729,7 @@ export class SettleService {
       const place = placeOf(this.host.repos, this.host.tasks.get(taskId));
       result = {
         ...result,
-        text: `${result.text}\n\n${keptNote(kept.issuer, kept.wait, kept.head, place, currentCheckStatus(this.host.tasks.get(taskId)?.delivery), this.approvals.batchWarning(taskId, kept.wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)), Boolean(authorization?.questionHead), this.host.tasks.get(taskId)?.delivery?.pullReview)}`,
+        text: `${result.text}\n\n${keptNote(kept.issuer, kept.wait, kept.head, place, currentCheckStatus(this.host.tasks.get(taskId)?.delivery), this.approvals.batchWarning(taskId, kept.wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)), Boolean(authorization?.questionHead), this.host.tasks.get(taskId)?.delivery?.pullReview, result.unopened)}`,
       };
     }
     return { result, kept, authorization };

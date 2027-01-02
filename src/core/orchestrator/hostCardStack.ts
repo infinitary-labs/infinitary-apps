@@ -130,17 +130,21 @@ export class HostCardStack {
 
   /**
    * The one host card for a sign-in where projects live (git integration PR
-   * 1.2), whose one action lands on Settings -> Projects with the sign-in
+   * 1.2), whose action lands on Settings -> Projects with the sign-in
    * already started. "Sign in to GitHub again" is raised on the host's own
    * refusal (needs_reauth) and cleared by `clearAuthDecisionCard` once the
    * host answers again or the sign-in is removed; with `reauth` false,
    * "Sign in to GitHub" is raised for a task whose start waits for a first
-   * sign-in. A body names what waits on it; it never suggests the host is
+   * sign-in, or "Unlock the GitHub sign-in on Studio" when this computer
+   * keeps one and could not open it (`unopened`), with Open Secrets before
+   * the sign-in. A body names what waits on it; it never suggests the host is
    * required. With `there`, a computer that runs a project where it holds no
    * sign-in is asked for its own: raised when Runs on names such a computer,
    * or when a task is held there for want of the sign-in; cleared once the
    * computer reports one or once neither still holds (`ForgeSignInWaits`),
-   * and not raised while its setup card already asks for it.
+   * and not raised while its setup card already asks for it, unless that
+   * computer keeps the sign-in and could not open it (`there.unopened`),
+   * which no setup card asks for.
    *
    * A card already up under the id stays as it is, except that the host's
    * refusal turns a waiting task's card into "Sign in to GitHub again" in

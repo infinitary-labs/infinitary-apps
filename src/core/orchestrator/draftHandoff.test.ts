@@ -200,6 +200,16 @@ describe("the task's untracked draft sends only for review", () => {
     expect(h.ready()).toHaveLength(2);
     expect(h.merges()).toEqual([]);
   });
+  it("names the unlock when this computer could not open the sign-in it keeps", async () => {
+    const h = fixture();
+    await h.observe();
+    h.forge.failReady = new ForgeWriteError("failed", "sign-in", "The kept sign-in did not open");
+    Object.assign(h.forge, { signInUnopened: () => "Studio" });
+    await h.service.sendDraftOnly(id, card, "first", h.delivery().draftHandoff!.round);
+    expect(h.tasks.timeline(id).at(-1)?.text).toContain(
+      "The app could not open the sign-in it keeps on Studio. Press Unlock or check again",
+    );
+  });
   it.each([
     "different version",
     "same branch in a fork",

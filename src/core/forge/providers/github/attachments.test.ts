@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { movingBoxBytes } from "../../../../../tests/helpers/mp4Fixture";
 import { type AttachmentDestination, AttachmentUploadError } from "../../attachments";
-import type { ForgeLocation } from "../../forge";
+import { type ForgeLocation, ForgeWriteError } from "../../forge";
 import { GitHubAttachments, githubAttachmentUrl } from "./attachments";
 import { GitHubForge } from "./githubForge";
 
@@ -90,6 +90,15 @@ describe("GitHub native evidence", () => {
     expect(fetcher).not.toHaveBeenCalled();
     await expect(client.upload(destination, attachment())).resolves.toEqual({ url: receipt });
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the reason of a sign-in that did not open", async () => {
+    const { client, readRepository } = arrange();
+    readRepository.mockRejectedValueOnce(new ForgeWriteError("failed", "sign-in", "Unlock it."));
+    await expect(client.upload(destination, attachment())).rejects.toMatchObject({
+      failure: "sign-in",
+      message: expect.stringContaining("No file was sent. Unlock it."),
+    });
   });
 
   it.each(["ghu_test-only", "ghs_test-only", "unknown-kind"])(

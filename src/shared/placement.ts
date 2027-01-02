@@ -164,6 +164,8 @@ export const placementFactsSchema = z.object({
    * unavailable. A home that predates it drops it and reads unavailable alone.
    */
   projectSignIn: z.string().min(1).max(255).optional(),
+  /** Beside `projectSignIn`: this computer keeps that sign-in and could not open it. A home that predates it drops it. */
+  projectSignInUnopened: z.literal(true).optional(),
   /**
    * What the project's host names as stopping this computer's own sign-in,
    * with `projectAccess` unavailable and no `projectSignIn`. A home that

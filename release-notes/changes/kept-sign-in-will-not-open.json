@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "kept-sign-in-will-not-open",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A saved GitHub sign-in that will not open now says so",
+      "body": "When a computer keeps your sign-in to GitHub, GitLab or Bitbucket but cannot open it, such as while its secret store is locked, the app no longer says you are not signed in. Your first mate, your crew and a waiting task's card name the computer and point to unlocking it before you sign in again, and the waiting task starts on its own once it opens.",
+      "picture": {
+        "dark": "kept-sign-in-will-not-open-dark.webp",
+        "light": "kept-sign-in-will-not-open-light.webp",
+        "alt": "A waiting task's card titled Unlock the GitHub sign-in on Studio, with Open Secrets beside Sign in to GitHub."
+      },
+      "noDocsSite": "The docs site does not describe what the app says when a saved sign-in cannot be opened.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

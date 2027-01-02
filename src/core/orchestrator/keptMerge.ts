@@ -107,7 +107,7 @@ export class KeptMerge {
         const outcome = kept
           ? {
               ...result,
-              text: `${result.text}\n\n${keptNote(kept.issuer, kept.wait, kept.head, placeOf(this.host.repos, record), currentCheckStatus(this.host.tasks.get(taskId)?.delivery), this.approvals.batchWarning(taskId, kept.wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)), Boolean(approved?.questionHead), this.host.tasks.get(taskId)?.delivery?.pullReview)}`,
+              text: `${result.text}\n\n${keptNote(kept.issuer, kept.wait, kept.head, placeOf(this.host.repos, record), currentCheckStatus(this.host.tasks.get(taskId)?.delivery), this.approvals.batchWarning(taskId, kept.wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)), Boolean(approved?.questionHead), this.host.tasks.get(taskId)?.delivery?.pullReview, result.unopened)}`,
             }
           : result;
         if (kept?.changed && unattended)
@@ -122,6 +122,7 @@ export class KeptMerge {
               this.host.tasks.get(taskId)?.delivery?.pullReview,
               undefined,
               result.asked,
+              result.unopened,
             ),
           );
         }
@@ -438,6 +439,7 @@ export class KeptMerge {
         record?.delivery?.pullReview,
         result.refusal,
         result.asked,
+        result.unopened,
       ),
     );
     this.settle.wakeOnSettle(
@@ -447,7 +449,7 @@ export class KeptMerge {
       {
         ...result,
         issuer,
-        text: `${result.text}\n\n${sent ? keptStopSentNote(head, issuer) : keptNote(issuer, wait, head, place, currentCheckStatus(record?.delivery), this.approvals.batchWarning(taskId, wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(record?.delivery)), exactOffer, record?.delivery?.pullReview)}`,
+        text: `${result.text}\n\n${sent ? keptStopSentNote(head, issuer) : keptNote(issuer, wait, head, place, currentCheckStatus(record?.delivery), this.approvals.batchWarning(taskId, wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(record?.delivery)), exactOffer, record?.delivery?.pullReview, result.unopened)}`,
       },
       [],
       issuer === "captain",

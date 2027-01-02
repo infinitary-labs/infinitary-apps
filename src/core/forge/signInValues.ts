@@ -19,8 +19,12 @@ export type KeptSignIn = { secret: string } | { sealed: string };
 /** What one use of a kept value is for, which Secrets' Use history names. */
 export type KeptUse = "read" | "renew";
 
-/** `silent` is an unavailable store that gave no answer, rather than a refusal. */
-export type KeptProblem = "unavailable" | "silent" | "absent";
+/**
+ * `silent` is an unavailable store that gave no answer, rather than a refusal.
+ * `gone` is an entry Secrets no longer keep, as after Start over: the store
+ * opened and no unlock brings the value back.
+ */
+export type KeptProblem = "unavailable" | "silent" | "gone" | "absent";
 
 export type KeptAnswer<T> = { value: T } | { problem: KeptProblem };
 
@@ -122,7 +126,9 @@ export function secretsSignInValues(
           input: { call, host, use },
         });
         if (used.state !== "completed")
-          return { problem: used.why === "silent" ? "silent" : "unavailable" };
+          return {
+            problem: used.why === "silent" || used.why === "gone" ? used.why : "unavailable",
+          };
         const result = used.result as { value: unknown } | undefined;
         return result && "value" in result
           ? { value: result.value as never }

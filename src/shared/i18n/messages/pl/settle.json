@@ -192,6 +192,8 @@
   "settleProblemNotSignedIn": "aplikacja nie jest zalogowana tam, gdzie znajduje się projekt – zaloguj się w sekcji Ustawienia → Projekty albo zostaw projekt na tym komputerze",
   "settleProblemProjectNotFound": "nie znaleziono projektu tam, gdzie powinien się znajdować",
   "settleProblemSignInAgain": "hosting projektu nie przyjął logowania na tym komputerze – zaloguj się ponownie w sekcji Ustawienia → Projekty",
+  "settleProblemSignInLocked": "aplikacja nie mogła otworzyć logowania zapisanego na komputerze {computer} – zanim zalogujesz się ponownie, naciśnij Odblokuj lub sprawdź ponownie w sekcji Ustawienia → Sekrety",
+  "settleProblemSignInLockedThere": "aplikacja nie mogła otworzyć logowania zapisanego na komputerze {computer} – zanim zalogujesz się ponownie, odblokuj tam magazyn sekretów",
   "settleProblemSignInRefused": "hosting projektu nie przyjął logowania na tym komputerze",
   "settleProblemSigningUnanswered": "ten projekt podpisuje swoje commity, a twój program do podpisywania nie odpowiedział w ciągu {seconds} sekund. Nic się nie zmieniło. Odblokuj go, a potem scal ponownie.",
   "settleProblemSingleSignOn": "organizacja {organization} wymaga swojego logowania jednokrotnego w serwisie {host} – zaloguj się tam i spróbuj ponownie",

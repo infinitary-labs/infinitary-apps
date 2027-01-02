@@ -171,6 +171,7 @@
   "integrationsDiscordUseReason": "{name} beantwortet eine Discord-Aktion",
   "integrationsDiscordUseResult": "Antwort von Discord",
   "integrationsForgeSignInKeyLabel": "{name}-Anmeldung: {account}",
+  "integrationsForgeSignInLocked": "Die auf {computer} gespeicherte {name}-Anmeldung konnte nicht geöffnet werden. Drücke unter Einstellungen → Geheimnisse auf „Entsperren oder erneut prüfen“.",
   "integrationsForgeSignInReadOperation": "Deine {name}-Anmeldung für Infinitarys eigene Anfragen und Git in seinen Speicher lesen",
   "integrationsForgeSignInRenewOperation": "Deine {name}-Anmeldung erneuern, damit deine Projekte dort weiter funktionieren",
   "integrationsForgeSignInUseLabel": "{name}-Anmeldung",

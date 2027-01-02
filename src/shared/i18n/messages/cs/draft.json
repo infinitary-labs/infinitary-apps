@@ -11,6 +11,7 @@
   "draftOnlyRecipientsUnknown": "Hostitel projektu neuvedl, kdo by byl požádán o posouzení.",
   "draftOnlyRefused": "Hostitel projektu odmítl žádost o odeslání konceptu k posouzení.",
   "draftOnlySignIn": "Hostitel projektu nepřijal přihlášení. Koncept nebyl odeslán k posouzení.",
+  "draftOnlySignInLocked": "Aplikace nemohla otevřít přihlášení uložené na počítači {computer}. Stiskněte Odemknout nebo znovu zkontrolovat v Nastavení → Tajné údaje a pak koncept odešlete znovu. Koncept nebyl odeslán k posouzení.",
   "draftOnlyUnavailable": "Dočasná chyba hostitele projektu zabránila odeslání konceptu k posouzení.",
   "draftOnlyUnknown": "Aplikace nemohla potvrdit, že je koncept připravený. Žádost znovu neodešle.",
   "draftOnlyUnsupported": "Hostitel projektu nepodporuje odeslání tohoto konceptu k posouzení."

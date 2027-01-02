@@ -263,7 +263,7 @@ export async function startPlay(certificate: { key: string; cert: string }, trac
     const answer = request.method === "GET" ? github(new URL(request.url ?? "/", "http://127.0.0.1").pathname.replace(`/repos/${REPOSITORY}`, "")) : undefined;
     response.writeHead(answer === undefined ? 404 : 200, { "Content-Type": "application/json" }).end(JSON.stringify(answer ?? {}));
   });
-  // Play's host is answered here; Gradle's own downloads pass through unread, and no other Google API is reached.
+  // Play's host is answered here; any other host passes through unread, but no other Google API is reached.
   proxy.on("connect", (request: IncomingMessage, socket, head: Buffer) => {
     const [host = "", port = "443"] = (request.url ?? "").split(":");
     if (host === PLAY_HOST) {
@@ -371,9 +371,12 @@ async function checkPlugin() {
     new Promise<number | null>((done, fail) => {
       spawn(command, args, { ...options, stdio: "inherit" }).on("error", fail).on("close", done);
     });
+  // Offline: an online Gradle run checks again for each file it recorded missing a day or more ago, and while Maven
+  // Central refuses, each run waits out the job's seven tries, over five minutes, before it goes on with what it holds.
+  // The build before this step fetched every file these tasks read.
   const gradle = async (task: string, ...extra: string[]) => {
     const status = await run("./gradlew", [
-      "--no-daemon", "--stacktrace",
+      "--no-daemon", "--offline", "--stacktrace",
       `-Dhttps.proxyHost=127.0.0.1`, `-Dhttps.proxyPort=${play.port}`,
       `-Djavax.net.ssl.trustStore=${trust}`, "-Djavax.net.ssl.trustStorePassword=changeit",
       task, `-Pinfinitary.versionCode=${VERSION_CODE}`, "-Pinfinitary.versionName=0.0.0", ...extra,

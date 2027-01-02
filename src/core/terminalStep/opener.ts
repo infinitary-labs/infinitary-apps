@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync, lstatSync } from "node:fs";
-import { chmod, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
@@ -8,6 +8,7 @@ import { outputTail, type TerminalStepResult, type TerminalStepRun } from "@shar
 import { getWorkDisplay, type WorkDisplay } from "../helper/workDisplay";
 import { personEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
+import { removeLeftFolders } from "../storage/leftFolders";
 import { withoutModulePath } from "../storage/ownerOnly";
 import { posixWrapper, powershellWrapper, readStatus, type WrapperWords } from "./wrapper";
 
@@ -166,6 +167,8 @@ export type OpenerOptions = {
   signal?: AbortSignal;
 };
 
+/** Each run's own folder in the temporary folder: this and a random name. */
+const FOLDER = "infinitary-step-";
 const DAY_MS = 86_400_000;
 /** Short of 30 seconds, so the step's card is back within them (docs/required-actions.md, "Opening it"). */
 const OPEN_WAIT_MS = 29_000;
@@ -197,7 +200,7 @@ export async function runInTerminal(
   const env = terminalEnv(own, getWorkDisplay());
   await removeLeft();
   const deadline = Date.now() + (options.openWaitMs ?? OPEN_WAIT_MS);
-  const dir = await mkdtemp(join(tmpdir(), "infinitary-step-"));
+  const dir = await mkdtemp(join(tmpdir(), FOLDER));
   let over = false;
   try {
     await chmod(dir, 0o700);
@@ -310,19 +313,11 @@ async function givenUp(dir: string): Promise<boolean> {
 }
 
 /** Removes the private folders that runs given up days ago left for a late window. */
-async function removeLeft(): Promise<void> {
-  const names = await readdir(tmpdir()).catch(() => []);
-  const left = names.filter((name) => /^infinitary-step-\w{6}$/.test(name));
-  await Promise.all(
-    left.map(async (name) => {
-      const dir = join(tmpdir(), name);
-      try {
-        if (Date.now() - (await stat(dir)).mtimeMs > LEFT_MS)
-          await rm(dir, { recursive: true, force: true });
-      } catch {
-        // It went meanwhile, or is another person's.
-      }
-    }),
+function removeLeft(): Promise<void> {
+  return removeLeftFolders(
+    FOLDER,
+    (name, { mtimeMs }) =>
+      /^\w{6}$/.test(name.slice(FOLDER.length)) && Date.now() - mtimeMs > LEFT_MS,
   );
 }
 

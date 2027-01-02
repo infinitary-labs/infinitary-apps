@@ -351,7 +351,7 @@ and a terminal program that drops the file,
 are such cases.
 The app then takes `pid` itself (`givenUp`), and the wrapper creates `pid` only where none is, so of a window that starts at that moment and the app exactly one wins.
 A window that lost runs nothing and says it opened too late and to press the button on the card again.
-It reads its script and those words from the folder, so a run given up leaves its folder, and a later run removes the ones left more than two days ago (`removeLeft`).
+It reads its script and those words from the folder, so a run given up leaves its folder, and a later run removes the ones this account left more than two days ago (`removeLeft`).
 
 The wrapper is one function called on its last line, so the shell has read all of it before anything runs (`posixWrapper`, `powershellWrapper`).
 It prints the step's title, folder and version, refuses a folder that is missing, at another commit or with uncommitted edits before asking anything, prints the command and runs exactly that text in the person's login shell only after Return.

@@ -173,6 +173,25 @@ describe("a terminal that never opens", () => {
     expect(given).toHaveLength(1);
     expect(readdirSync(join(temp, given[0] ?? ""))).toContain("pid");
   });
+
+  // A Linux computer's temporary folder is one every account shares.
+  it.skipIf(process.platform === "win32")("leaves another user's folder", async () => {
+    const folder = join(temp, "infinitary-step-aaaaaa");
+    mkdirSync(folder);
+    utimesSync(folder, new Date(0), new Date(0));
+    const asked = vi.spyOn(process, "getuid").mockReturnValue((process.getuid?.() ?? 0) + 1);
+    try {
+      await runInTerminal(RUN, {
+        platform: process.platform,
+        standIn: join(temp, "missing"),
+        pollMs: 20,
+        openWaitMs: 200,
+      });
+    } finally {
+      asked.mockRestore();
+    }
+    expect(existsSync(folder)).toBe(true);
+  });
 });
 
 describe.skipIf(process.platform === "win32")("opening a step in a terminal", () => {

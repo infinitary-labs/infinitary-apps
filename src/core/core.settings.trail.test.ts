@@ -8,11 +8,11 @@ import type { KeptFilesLength } from "@shared/keptFiles";
 import { remoteLoginWords } from "@shared/remoteLogin";
 import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { giveToAnother, takeBack } from "../../tests/helpers/anothersFolders";
-import { fakeHost, quotaFixture } from "../../tests/helpers/bootedCore";
+import { fakeHost, quotaFixture, startCore } from "../../tests/helpers/bootedCore";
 import { SAMPLE_NOTES } from "../../tests/helpers/mcpStandIn";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { SETTLE_MS } from "./dispatcher/actionTrail";
-import { type Core, startCore } from "./index";
+import type { Core } from "./index";
 import { actionValue, createAppTools } from "./pi/appTools";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { removeUnlocking } from "./removePastRefusals";
@@ -266,16 +266,13 @@ describe("the trail a change leaves, driven through the core with no Electron in
         "firstmate · window size 150%",
       ]);
       expect(operations()).toBe(before + 3);
-      const lines = JSON.parse((await state.run({ area: "appearance" })).text);
-      expect(lines.find((line: { action: string }) => line.action === "window-size")).toMatchObject(
-        {
-          tier: "asked",
-          captainAllowed: true,
-          firstmateAllowed: true,
-          allowedNow: true,
-          current: { size: 150 },
-        },
-      );
+      expect(JSON.parse((await state.run({ action: "window-size" })).text)).toMatchObject({
+        tier: "asked",
+        captainAllowed: true,
+        firstmateAllowed: true,
+        allowedNow: true,
+        current: { size: 150 },
+      });
     } finally {
       detach();
       await core.dispatch("inf:settings:appearance:set", [appearance]);

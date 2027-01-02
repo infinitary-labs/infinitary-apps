@@ -23,10 +23,11 @@ import {
   PENDING_RESPONSES_END,
   PENDING_RESPONSES_OPENING,
 } from "../src/core/orchestrator/reportWakes";
-import { renderWake } from "../src/core/orchestrator/wakes";
+import { laneTurnText, renderWake, type TypedWake } from "../src/core/orchestrator/wakes";
 import { backgroundJobReceipt } from "../src/core/pi/bashWords";
 import { type CrewDelegate, createCrewTools } from "../src/core/pi/crewTools";
 import { createTasksQueryTool } from "../src/core/pi/taskTools";
+import type { InboxRow } from "../src/core/storage/inboxStore";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../src/core/storage/sessionReader";
 import type { TaskQueryRow } from "../src/core/tasks/taskQuery";
 import { SHARE_COMMAND } from "../src/shared/listingShare";
@@ -35,6 +36,7 @@ import {
   browserShellMessages,
   firstSentence,
   knownRefOf,
+  lookingAgain,
   refOf,
   shellJobsRunning,
   toolAnswers,
@@ -595,7 +597,7 @@ describe("a task's id, read the way a first mate finds it", () => {
       title,
       project: "INF",
       priority: 2,
-      waiting: "Waiting for the first mate’s go · since Dec 5, 9:39 AM",
+      waiting: "Waiting for the first mate’s go\u2003since Dec 5, 9:39 AM",
       updated_at: "2026-12-05T17:39:12.418Z",
     });
     const tasks = createTasksQueryTool(() => ({
@@ -635,6 +637,7 @@ describe("a started task's id, read off spawn_crewmate's own answer", () => {
       title: "Ship the gauge",
       goal: "Ship the gauge.",
       user_words: "ship the gauge",
+      shape: { kind: "implement" },
     });
     return result?.text;
   };
@@ -742,6 +745,93 @@ describe("a crewmate's browser answers, as the browser scripts read them", () =>
     expect(shellJobsRunning(body(receipt("j1"), exit("j2")))).toBe(true);
     expect(shellJobsRunning(body(receipt("j1"), exit("j1")))).toBe(false);
     expect(shellJobsRunning(body(receipt("j1"), receipt("j2"), exit("j1")))).toBe(true);
+  });
+
+  describe("several exits that share one message", () => {
+    // Recorded on a busy Mac (card-pictures.spec.ts): four picture writes' exits
+    // in one message without its served frame.
+    const ids = ["2fa1265b", "5a4a942b", "b721d9c6", "9189dfe8"];
+    const joined = [
+      `[job] background job 2fa1265b finished: "mkdir -p shots && printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAoAAAAUACAIAAABYuHQiAAAUi..." exited 0 after 4s with no output`,
+      `[job] background job 5a4a942b finished: "mkdir -p shots && printf '%s' 'iVBORw0KGgoAAAANSUhEUgAABLAAAAMgCAIAAAC8ggxVAABCV..." exited 0 after 4s with no output`,
+      `[job] background job b721d9c6 finished: "mkdir -p shots && printf '%s' 'UklGRpgOAABXRUJQVlA4WAoAAAAgAAAAfwIA/wQASUNDUMgBA..." exited 0 after 4s with no output`,
+      `[job] background job 9189dfe8 finished: "mkdir -p shots && printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAA4QAAApkCAIAAAD18DY9AAAxy..." exited 0 after 4s with no output`,
+    ].join("\n\n");
+    const framed = frameServedInput([{ kind: "wake", origin: "agent", body: joined }]).text;
+    const body = (jobs: string[], exits: string) =>
+      JSON.stringify({
+        messages: [
+          { role: "user", content: "Write the pictures." },
+          ...jobs.map((id) => chatResult(backgroundJobReceipt(id))),
+          { role: "user", content: exits },
+        ],
+      });
+
+    it.each([
+      ["without its served frame", joined],
+      ["in its served frame", framed],
+    ])("end every job they name, %s", (_form, exits) => {
+      expect(shellJobsRunning(body(ids, exits))).toBe(false);
+      expect(shellJobsRunning(body([...ids, "5b67feea"], exits))).toBe(true);
+      const read = (jobs: string[]) => browserShellMessages(providerMessages(body(jobs, exits)));
+      expect(read(ids).pending).toBe(false);
+      expect(read(ids).readings.at(-1)).toEqual({ role: "tool", text: joined });
+      expect(read([...ids, "5b67feea"]).pending).toBe(true);
+    });
+  });
+
+  describe("an exit that follows other words in its message", () => {
+    const wait = `${BROWSER_COMMAND} wait 'Booking confirmed'`;
+    const exit = (jobId: string, tail: string): TypedWake => ({
+      facts: {
+        kind: "job-exit",
+        to: "crewmate",
+        jobId,
+        command: wait,
+        exitCode: 0,
+        durationMs: 7000,
+        tail,
+      },
+    });
+    const question: TypedWake = {
+      facts: { kind: "check-back-ask", command: wait, runMs: 420_000, boundMs: 7_200_000 },
+    };
+    const steer: TypedWake = {
+      facts: { kind: "response-request", requestId: "69e50aae", guidance: "Read the meter again." },
+    };
+    /** The conversation up to the message in which the app's own lane joins these rows. */
+    const body = (...wakes: TypedWake[]) =>
+      JSON.stringify({
+        messages: [
+          { role: "user", content: "Watch the page." },
+          chatResult(backgroundJobReceipt("j1")),
+          { role: "assistant", content: "Still waiting." },
+          {
+            role: "user",
+            content: laneTurnText(wakes.map((wake) => ({ ...wake, cuts: 0 }) as InboxRow)),
+          },
+        ],
+      });
+
+    it.each([
+      ["the host's question about the command", question],
+      ["a steer", steer],
+    ])("is the command's answer, and %s stays the message", (_what, words) => {
+      const printed = 'page: My bookings\nrefs: none\n\nheading "My bookings" (level 1)';
+      const messages = providerMessages(body(words, exit("j1", printed)));
+      const { readings, pending } = browserShellMessages(messages);
+      expect(pending).toBe(false);
+      expect(readings[1]).toEqual({ role: "tool", text: printed });
+      expect(readings[3]).toMatchObject({ role: "user", text: renderWake(words) });
+      expect(toolAnswers(messages, 3)).toEqual([]);
+      const other = providerMessages(body(words, exit("j2", printed)));
+      expect(browserShellMessages(other).pending).toBe(true);
+    });
+
+    it("has the script look again when the browser still works on the command", () => {
+      const again = lookingAgain(body(question, exit("j1", "running: wait")), () => undefined);
+      expect(again).toEqual([browser()]);
+    });
   });
 
   it("reads a browser job's end at its exit or at the wake that says the quit stopped it", () => {
@@ -984,12 +1074,11 @@ describe("a slow app command's answer reaches the script that made the call", ()
     'exit 1\nerror: "Your earlier check is still running, so this command was not run"\ncode: BUSY\n';
   const kept = (verb: string, text: string) =>
     reply(verb, { kind: "earlier", command: "check", answer: { text } });
-  /** The same answer to the command run alone, which opens with its own header (`answerTaskAxiLine`, `src/core/axi/cli.ts`). */
-  const keptAlone = (text: string) =>
-    kept(CHANGE, text).replace(
-      "exit 0\n",
-      `exit 0\nbin: /Applications/Infinitary.app/Contents/Resources/axi-bin/${CHANGE}\ndescription: "Prepare change stories, open pull or merge requests, check CI status, and show merge cards."\n`,
-    );
+  /** What the command run alone opens with (`answerTaskAxiLine`, `src/core/axi/cli.ts`). */
+  const HEADER = `exit 0\nbin: /Applications/Infinitary.app/Contents/Resources/axi-bin/${CHANGE}\ndescription: "Prepare change stories, open pull or merge requests, check CI status, and show merge cards."\n`;
+  const keptAlone = (text: string) => kept(CHANGE, text).replace("exit 0\n", HEADER);
+  /** The command run alone when the app keeps no answer for it. */
+  const NOTHING_KEPT = `${HEADER}command: ${CHANGE}\nverbs[4]: prepare,open,check,merge-card\n`;
   const PREPARED = "Prepared presentation 1.";
   const answer = (verb: string, text: string) => reply(verb, { kind: "answer", answer: { text } });
 
@@ -1125,6 +1214,37 @@ describe("a slow app command's answer reaches the script that made the call", ()
         calls: ["check_change"],
         answers: ["No checks yet."],
       });
+    });
+
+    // Intent: the same ask. On a busy Mac the app gave the kept answer to the read the shell had
+    // moved, so the next read found nothing, and the merge request journey's script opened its
+    // change with no story (request-merge.spec.ts).
+    it("waits for the read the shell moved when the next one finds nothing kept", () => {
+      const receipt = backgroundJobReceipt("6cce0121", undefined, true);
+      const moved = request([
+        [{ command: CHECK, printed: RUNNING }],
+        [{ command: CHANGE, printed: receipt }],
+        [{ command: CHANGE, printed: NOTHING_KEPT }],
+      ]) as { messages?: unknown[]; input?: unknown[] };
+      expect(slowCommandStep(JSON.stringify(moved), false)).toBe("");
+
+      const end = renderWake({
+        facts: {
+          kind: "job-exit",
+          to: "crewmate",
+          jobId: "6cce0121",
+          command: CHANGE,
+          exitCode: 0,
+          durationMs: 8_000,
+          tail: keptAlone("No checks yet.").replace("exit 0\n", ""),
+        },
+      });
+      (moved.messages ?? moved.input)?.push({ role: "user", content: end });
+      const body = JSON.stringify(moved);
+      expect(slowCommandStep(body, false)).toBeUndefined();
+      expect(
+        providerMessages(asScripted(body)).filter((message) => message.role !== "assistant"),
+      ).toEqual([{ role: "tool", text: "No checks yet." }]);
     });
 
     it("runs a refused call again after the shell moved the one before it to the background", () => {

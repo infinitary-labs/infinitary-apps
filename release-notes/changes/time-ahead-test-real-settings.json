@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "time-ahead-test-real-settings",
+      "reason": "Test-only: the test of what a closing task reads ahead uses the real settings store instead of a stand-in that lacked a read the board update makes, so an update that runs before the test ends no longer fails the run; nothing in the app changes."
+    }
+  ]
+}

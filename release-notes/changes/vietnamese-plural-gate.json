@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "vietnamese-plural-gate",
+      "reason": "Internal: the catalog check keeps Vietnamese plural validation consistent across runtime versions; app wording is unchanged."
+    }
+  ]
+}

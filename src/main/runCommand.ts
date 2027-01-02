@@ -248,6 +248,8 @@ export const RunStopSchema = RunMarkerSchema.extend({
   unaskedTimes: z.array(z.number()).optional().catch(undefined),
 });
 export type RunStop = z.infer<typeof RunStopSchema>;
+/** A record as its file keeps it, before a read turns its environment's words. */
+type Written<T extends RunMarker> = Omit<T, "environment"> & { environment?: RunEnvironment };
 export type RunEnd = Pick<RunStop, "reason" | "exitCode" | "lines" | "unaskedTimes"> & {
   unasked?: Omit<UnaskedStop, "stoppedAt">;
 };
@@ -293,7 +295,7 @@ export function markRunning(
   track?: (record: (step: StartStep) => void) => void,
 ): (end?: RunEnd) => void {
   const path = join(dataDir, RUN_MARKER);
-  let marker: Omit<RunMarker, "environment"> & { environment?: RunEnvironment } = {
+  let marker: Written<RunMarker> = {
     pid,
     startedAt: now.toISOString(),
     ...(track ? { progress: { step: "launch" as const, since: now.toISOString() } } : {}),
@@ -345,13 +347,13 @@ export function markRunning(
       stoppedAt: stopped.toISOString(),
       ...(untold ? { unasked: untold } : {}),
       ...(unaskedTimes?.length ? { unaskedTimes } : {}),
-    } satisfies RunStop);
+    } satisfies Written<RunStop>);
     rmSync(path, { force: true });
   };
 }
 
 /** Readers see either complete reading; every new file is private to the account. */
-function writeRunRecord(path: string, value: RunMarker | RunStop): void {
+function writeRunRecord(path: string, value: Written<RunMarker> | Written<RunStop>): void {
   const pending = `${path}.${process.pid}.tmp`;
   try {
     writeFileSync(pending, `${JSON.stringify(value)}\n`, { mode: 0o600 });

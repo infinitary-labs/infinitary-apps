@@ -93,6 +93,8 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:call:live": (_channel, listener) => window.infinitary.voice.onCall(listener),
   // Which call is on, on any device: the call's own follower subscribes directly.
   "inf:call:now": (_channel, listener) => window.infinitary.voice.onCallNow(listener),
+  // Whether this computer writes a phone's words (docs/composer.md): only the phone shows it.
+  "inf:phone-dictation": () => () => {},
   // The app's own panels a phone draws (docs/view.md, "The app's own panels
   // on the phone"): a window draws them from its own build, so none hears it.
   "inf:plugins:app-panels": () => () => {},

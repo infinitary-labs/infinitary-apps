@@ -104,8 +104,11 @@ export class PhoneDictation {
       const due = sent.piece === this.due(recording);
       if (!due && this.held(phone) + sound.length > PHONE_SOUND_MAX_SAMPLES)
         return Promise.resolve(failed("full"));
-      const { promise, resolve } = Promise.withResolvers<PhoneDictationAnswer>();
-      piece = { sound, words: undefined, answer: promise, settle: resolve };
+      let settle: Piece["settle"] = () => {};
+      const answer = new Promise<PhoneDictationAnswer>((resolve) => {
+        settle = resolve;
+      });
+      piece = { sound, words: undefined, answer, settle };
       recording.pieces.set(sent.piece, piece);
     }
     void this.write(sent.recording, recording);

@@ -680,6 +680,7 @@ What the crewmate just did chooses the window:
   A page that fits that smaller bound whole shows whole, so nothing above the words is missed.
 - A scroll shows the lines the page's window shows now, and says which lines between them it skipped (`outline: lines 5-74 of 446, those on screen`).
   The host reads where each element sits from the page's layout (`screenFromSnapshot`, `src/core/browser/reading.ts`); a line it cannot place reads as where its parent is, and with no places at all a scroll shows the top.
+  The browser measures that layout in the display's own pixels, so the host divides it by the display's scale (`snapshotScale`) and a scaled display reads the same lines and places as one at 1x.
 
 Within one answer, a passage of 200 characters or more that the answer already showed folds into a pointer to its first copy: `text (same as line 87, 885 characters)`.
 An answer that leaves lines out ends with a map of the page - its landmarks, named regions and forms, and top two heading levels, each with the line it starts on - listing up to 60 parts.
@@ -1170,6 +1171,7 @@ The host reads that from typed facts - the captain returned control, the browser
   and so does one a script filled.
   When the browser gives no page snapshot, or another site's frame that is still on the page could not be read, nothing tells,
   so the picture is refused with words to try once more.
+  It is refused the same way when the browser gives no window layout, though the page's text keeps the places its snapshot gave.
   Nor is a page that shows a hidden key or recovery code, element pictures included.
   A value the browser has hidden before counts as one wherever a later page draws it.
   That includes a key the page draws as text and the accessibility tree leaves out,
@@ -2703,7 +2705,13 @@ each runs and reports to its site,
 none reaches a server the crewmate did not open,
 and the protocol attached to the frame alone.
 `wheelScroll.test.ts` holds that a wheel does not return until that scroller's scroll has ended, and that a page already at that edge does not wait.
-`tests/e2e/task-browser-actions.spec.ts` exercises the real core delegate and Electron host in the hermetic launcher: hover reveals a menu, two fields hold their values, real pointer input drops an item, edge scrolls reach their content, and a crop photographs one element.
+`tests/e2e/task-browser-actions.spec.ts` exercises the real core delegate and Electron host in the hermetic launcher:
+hover reveals a menu,
+two fields hold their values,
+real pointer input drops an item,
+edge scrolls reach the page's end with only the lines on screen and Point at's box where the page draws it,
+and a crop photographs one element,
+each at 1x and at 2x.
 Typing at the cursor opens a page's @ list and adds the rest after the picked name.
 It keeps text the page selects at once, from a timer or on the next frame, and leaves a password field empty, one the page makes on the focus included.
 It stops when the page moves the focus to its Pay button, in its input event or from a timer over twenty rounds, with nothing paid and the answer counting what the field holds.
@@ -2756,6 +2764,7 @@ Without the stream picture it fails there at the first picture.
 It also holds a cut passage naming a ref, a wait reading past that cut, a time element's `datetime` and a title tooltip, and a full read that still hides what the captain typed.
 `reading.test.ts` holds the snapshot's marks,
 which elements the window shows,
+on a 2x display and a zoomed page too,
 where each document lays its text out,
 the whole-page picture's width and the navigation-payload error left out of an answer.
 `taskBrowsers.reading.test.ts` holds a click on a link, and a button click, whose address changes after the click, answering with the new page, a full read of a cut line, a long page read from its top, from a line, around words and on screen after a scroll, and a wait answered with the part that holds its words.
@@ -2863,6 +2872,7 @@ and the switch with each fallback's reason.
 It covers every way up to four nest and every set answered first.
 `pageProtocol.closing.test.ts` holds a click, key, typed text, drag and captain's release answered as done at each input the page can close on.
 `pageProtocol.aim.test.ts` holds where a press lands: in the page, a frame, a frame inside it or one beside.
+`pageProtocol.reading.test.ts` holds a page whose window layout the browser refuses: its text keeps its places, nothing is placed on the window and its typed text reads as unknown.
 `pageProtocol.layout.test.ts` holds where a drag presses once its first pointer move closed a menu: on the page, in a frame, and in a frame below the menu.
 It covers a crewmate's click and the captain's press, however many of the pointer's moves went astray first.
 The task browser journeys run on either engine, chosen by `journeys.yml`'s `browser_engine` input: they read a task's page through `tests/e2e/taskBrowser.ts`, which asks Electron for a built-in page and, for a Chrome one, the Chrome engine's own list of its pages (`ChromeEngine.pages`), which a source build keeps on `globalThis` under `infinitary.taskBrowser.chromeEngines` and a packaged app never publishes.

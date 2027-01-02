@@ -9,7 +9,9 @@ import {
   drawnText,
   fullPageClip,
   marksFromSnapshot,
+  type PageLayout,
   screenFromSnapshot,
+  snapshotScale,
   unreadTyped,
 } from "@core/browser/reading";
 import {
@@ -41,7 +43,7 @@ import { KEYS, keyInputs, typeKeys } from "./pageTyping";
 import { cropPng } from "./pngCrop";
 import { POINTER_BUTTONS } from "./pointerArrival";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
-import { type ProtocolSend, wheelScroll } from "./wheelScroll";
+import { edgeScroll, type ProtocolSend, wheelScroll } from "./wheelScroll";
 
 /**
  * What a task page does over the browser's own protocol, whichever engine
@@ -1213,7 +1215,16 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
           });
           const rows = applyClickable(applyTextLayout(drawn, snapshot), snapshot, state.size);
           const marked = applyMarks(rows, marksFromSnapshot(snapshot));
-          return sessionId ? marked : applyScreen(marked, screenFromSnapshot(snapshot, state.size));
+          if (sessionId) return marked;
+          const layout = await send<PageLayout>("Page.getLayoutMetrics").catch(() => undefined);
+          // The snapshot still says where text is joined, so a key split in
+          // two is not taken for a whole one. "unknown" has the guard on
+          // pictures of a signed-in page (`unreadTypedOn`) refuse one.
+          if (!layout) return applyDrawn(marked, { drawnTyped: ["unknown"] });
+          return applyScreen(
+            marked,
+            screenFromSnapshot(snapshot, state.size, snapshotScale(layout)),
+          );
         } catch {
           return applyDrawn(applyTyped(nodes, undefined), { drawnTyped: ["unknown"] });
         }
@@ -1320,26 +1331,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       await act("Input.dispatchKeyEvent", keyInputs(KEYS[key]));
     },
     scroll: async (direction) => {
-      if (direction === "top" || direction === "bottom") {
-        const { root } = await send<{
-          root: { children?: { nodeName: string; backendNodeId: number }[] };
-        }>("DOM.getDocument", { depth: 1 });
-        const document = root.children?.find((node) => node.nodeName === "HTML");
-        if (!document) throw new Error("The page has no document to scroll.");
-        const { cssContentSize } = await send<{
-          cssContentSize: { width: number; height: number };
-        }>("Page.getLayoutMetrics");
-        await send("DOM.scrollIntoViewIfNeeded", {
-          backendNodeId: document.backendNodeId,
-          rect: {
-            x: 0,
-            y: direction === "top" ? 0 : Math.max(0, cssContentSize.height - 1),
-            width: 1,
-            height: 1,
-          },
-        });
-        return;
-      }
+      if (direction === "top" || direction === "bottom") return edgeScroll(send, direction);
       // The wheel lands on a later frame than this call returns, later
       // still on a busy computer. Wait for that scroll before the answer
       // reads the page (wheelScroll).

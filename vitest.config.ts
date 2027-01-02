@@ -21,7 +21,7 @@ import { browserLibraries } from "./tests/helpers/browserLibraries.ts";
 import TimeBalancedSequencer from "./tests/helpers/timeBalancedSequencer.ts";
 
 /** The integration cohort is the unit fence's exclusion list, not a second copy. */
-function integrationTests(): string[] {
+export function integrationTests(): string[] {
   const config = JSON.parse(readFileSync(resolve(__dirname, ".oxlintrc.json"), "utf8")) as {
     overrides: { excludeFiles?: string[]; rules: Record<string, unknown> }[];
   };

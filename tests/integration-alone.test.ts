@@ -1,8 +1,6 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PROBE_FILES } from "../scripts/affected-probes.ts";
-import vitestConfig from "../vitest.config";
+import vitestConfig, { integrationTests } from "../vitest.config";
 
 /**
  * GitHub's hosted 16 GB Ubuntu runner lost a branch check three times where
@@ -47,17 +45,11 @@ describe("the integration files that run alone", () => {
   });
 
   it("leave every test file of the integration list in exactly one project", () => {
-    const biome = JSON.parse(readFileSync(resolve(__dirname, "../biome.json"), "utf8")) as {
-      overrides: { includes?: string[]; plugins?: string[] }[];
-    };
-    const listed = biome.overrides
-      .find(({ plugins }) => plugins?.includes("./tests/lint/unit-cohort.grit"))
-      ?.includes?.filter((glob) => /^!.*\.test\.tsx?$/.test(glob))
-      .map((glob) => glob.slice(1));
+    const listed = integrationTests().filter((file) => /\.test\.tsx?$/.test(file));
     const run = ["integration", "integration-alone", "probe"].flatMap((name) => [
       ...(named(name).include ?? []),
     ]);
-    expect(run.toSorted()).toEqual(listed?.toSorted());
+    expect(run.toSorted()).toEqual(listed.toSorted());
     expect(named("probe").include).toEqual([...PROBE_FILES]);
   });
 });

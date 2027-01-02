@@ -1,5 +1,5 @@
 import { CLOUD } from "@shared/runsIn";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { automaticCloudCrew } from "../../../tests/helpers/automaticCloudCrew";
 import { BOAT } from "../../../tests/helpers/cloudCrew";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
@@ -177,6 +177,8 @@ it(
       seen.freed += w.freed;
       w.stopComparing();
       await w.supervisor.disposeAll();
+      // Pending callbacks would keep this order alive on the clock shared by all orders.
+      vi.clearAllTimers();
       w.db.close();
       await freeSpentMemory();
     }

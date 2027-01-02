@@ -1429,7 +1429,7 @@ internal fun CardChoices(
     /** The menu on the Allow button `card` draws in place of its yeses ([PhoneAllowMenu.card]). */
     allow: AllowChoices? = null,
 ) {
-    val actions = card.actions.filterNot(omitted)
+    val actions = PhoneSwipeDecision.footerOrder(card).filterNot(omitted)
     val noteLabel = card.noteDoneLabel.takeIf { card.actions.isEmpty() && !card.isPast }
     if (actions.isEmpty() && noteLabel == null) return
     val waits = card.waitsOnAnswers(reading)
@@ -1468,9 +1468,7 @@ internal fun CardChoices(
         if (noteLabel != null && unsentPicks != null) {
             PhoneButton(PhoneMessages.`cardEndedSendAnswers`(), primary = true, muted = quiet, enabled = enabled, tag = "card-send-answers", onClick = onSendAnswers)
         }
-        // The iPhone's footer order (`PhoneSwipeDecision.footerOrder`): quiet choices such as the app's Decline lead, and
-        // the default goes last, at the trailing edge.
-        for (action in actions.sortedBy { if (it["variant"].text == "ghost") 0 else if (it["default"].flag) 2 else 1 }) {
+        for (action in actions) {
             val default = action["default"].flag
             val label = card.label(action) ?: PhoneMessages.`phoneCardsChooseFallback`()
             val id = action["id"].text.orEmpty()

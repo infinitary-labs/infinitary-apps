@@ -38,9 +38,21 @@ final class PhonePlanButtonsTests: XCTestCase {
 
         let approve = try await plan.button("card-action-approve")
         XCTAssertNotEqual(approve.accessibilityValue, why)
+        XCTAssertNil(approve.menu, "A long press on the words opens no menu")
+        let words = try XCTUnwrap(approve as? PhoneMenuPress.Button)
+        XCTAssertTrue(words.holding.isEnabled && words.holding.cancelsTouchesInView, "A long press never presses as it lifts")
+        words.holds(BegunHold())
+        try await plan.says(why, picture: "card-action-approve-held")
+        try await plan.closeReason()
+        XCTAssertEqual(plan.home.presses, [])
         approve.performPrimaryAction()
         try await plan.wait("the computer hears the approval") { plan.home.presses == ["approve"] }
     }
+}
+
+/// A long press as it begins to hold, which no touch in a hosted test makes.
+private final class BegunHold: UILongPressGestureRecognizer {
+    override var state: UIGestureRecognizer.State { get { .began } set {} }
 }
 
 /// The saved plan card `name` on a shown Home.

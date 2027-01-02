@@ -451,6 +451,10 @@ class CardChoicesTest {
         captureScreenRoboImage(File(pictures, "plan-arrow-off-why-dark.png").path)
         closeReason()
         captureScreenRoboImage(File(pictures, "plan-arrow-off-dark.png").path)
+        compose.onNodeWithTag("card-action-approve").performTouchInput { longClick() }
+        compose.onNodeWithTag("button-off-reason").assertIsDisplayed().assertTextEquals(why)
+        compose.onAllNodesWithTag("build-menu").assertCountEquals(0)
+        closeReason()
         assertEquals(emptyList<JsonElement>(), pressed)
         compose.onNodeWithTag("card-action-approve").performClick()
         assertEquals(listOf("approve"), pressed.map { it["id"].text })

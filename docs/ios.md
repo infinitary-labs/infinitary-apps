@@ -1202,7 +1202,7 @@ A plan card always holds its four buttons, and the computer marks one that does 
 - `off` is why the whole button is off: Critique while a critique runs.
   Both its halves are dimmed, and neither opens the menu.
 - `menuOff` is why only the arrow is off: the approval of a plan that starts no crewmate has nothing to set.
-  The words still approve.
+  The words still approve, and holding them shows the arrow's reason in the menu's place.
 - A dimmed half stays enabled: a tap shows the reason beside it (`button-off-reason`) and sends nothing, and VoiceOver and TalkBack read the reason as the half's value or state.
   The iPad's chord for the menu shows the reason too.
 - No throw presses a button that is off or lists it in the throw's menu ("Cards on the phone").

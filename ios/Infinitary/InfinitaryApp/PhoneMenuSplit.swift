@@ -14,7 +14,7 @@ import UIKit
 
 /// A card's button with a menu, the Mac's `MenuSplit`: one pill whose border wraps the words and a chevron, parted by a
 /// hairline. A tap on the words presses the button; the chevron, and a long press on the words, open the menu. A half that
-/// is off is dimmed, and its tap only says why.
+/// is off is dimmed, and its tap only says why, as a long press on the words does beside a chevron that is off.
 /// `PhoneReviewSplit` picks a model, `PhoneBuildSplit` settings for the builds an approval files, `PhoneAllowSplit` which yes.
 struct PhoneMenuSplit: View {
     struct Chevron {
@@ -58,6 +58,7 @@ struct PhoneMenuSplit: View {
     private static let hairlineInset: CGFloat = 8
 
     private var chevronOff: String? { off ?? chevron.off }
+    private var opens: (any PhoneSplitMenu)? { chevronOff == nil ? menu : nil }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -81,9 +82,10 @@ struct PhoneMenuSplit: View {
         .overlay {
             HStack(spacing: 0) {
                 PhoneMenuPress(label: spoken, value: armed ? PhoneMessages.uiCallArmed() : sending ? PhoneMessages.phoneCommonSending() : reach,
-                               hint: follows, identifier: identifier, off: off, menu: menu, press: off == nil ? press : { saysWhy = true }) { pressed = $0 }
+                               hint: follows, identifier: identifier, off: off, menu: opens, press: off == nil ? press : { saysWhy = true },
+                               held: chevron.off == nil ? nil : { chevronSaysWhy = true }) { pressed = $0 }
                     .phoneOffReason(off, shown: $saysWhy)
-                PhoneMenuPress(label: chevron.label, value: chevron.value, identifier: chevron.identifier, off: chevronOff, menu: menu,
+                PhoneMenuPress(label: chevron.label, value: chevron.value, identifier: chevron.identifier, off: chevronOff, menu: opens,
                                press: chevronOff == nil ? nil : { chevronSaysWhy = true }, handle: opener) { _ in }
                     .frame(width: 44)
                     .phoneOffReason(chevronOff, shown: $chevronSaysWhy)
@@ -112,11 +114,14 @@ struct PhoneMenuPress: UIViewRepresentable {
     let value: String?
     var hint: String?
     let identifier: String
-    /// Why this half is off: a screen reader hears it in place of the value and the hint, and no menu opens. The button
-    /// stays enabled, so its press, which says why, is still reached.
+    /// Why this half is off: a screen reader hears it in place of the value and the hint. The button stays enabled, so its
+    /// press, which says why, is still reached.
     var off: String?
-    let menu: any PhoneSplitMenu
+    /// Nil where no menu opens now.
+    let menu: (any PhoneSplitMenu)?
     var press: (@MainActor () -> Void)?
+    /// What a long press does where no menu opens; like the menu's, it never presses.
+    var held: (@MainActor () -> Void)?
     var handle: Handle?
     let highlighted: @MainActor (Bool) -> Void
 
@@ -130,9 +135,11 @@ struct PhoneMenuPress: UIViewRepresentable {
         button.accessibilityValue = off ?? value
         button.accessibilityHint = off == nil ? hint : nil
         button.press = press
+        button.held = held
+        button.holding.isEnabled = held != nil && button.isEnabled
         button.onHighlight = highlighted
         button.showsMenuAsPrimaryAction = press == nil
-        button.show(off == nil ? menu : nil)
+        button.show(menu)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView button: Button, context: Context) -> CGSize? {
@@ -141,6 +148,9 @@ struct PhoneMenuPress: UIViewRepresentable {
 
     final class Button: UIButton {
         var press: (@MainActor () -> Void)?
+        var held: (@MainActor () -> Void)?
+        /// Cancels the touch once it holds, so lifting the finger presses nothing.
+        let holding = UILongPressGestureRecognizer()
         var onHighlight: @MainActor (Bool) -> Void = { _ in }
         private var latest: (any PhoneSplitMenu)?
         private var drawn: AnyHashable?
@@ -149,9 +159,15 @@ struct PhoneMenuPress: UIViewRepresentable {
             super.init(frame: .zero)
             isPointerInteractionEnabled = true
             addAction(UIAction { [weak self] _ in self?.press?() }, for: .primaryActionTriggered)
+            holding.addTarget(self, action: #selector(holds))
+            addGestureRecognizer(holding)
         }
 
         @available(*, unavailable) required init?(coder: NSCoder) { nil }
+
+        @objc func holds(_ gesture: UILongPressGestureRecognizer) {
+            if gesture.state == .began { held?() }
+        }
 
         override var isHighlighted: Bool {
             didSet { if isHighlighted != oldValue { onHighlight(isHighlighted) } }

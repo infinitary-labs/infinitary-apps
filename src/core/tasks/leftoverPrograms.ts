@@ -97,7 +97,7 @@ export type LeftoverSweep = {
  * commands run and the stop was written (`windowsBash`), and one that runs
  * past its time ends with every program under it (`taskkill /T`).
  */
-export function runStop(
+export async function runStop(
   stop: TaskStop,
   fallbackCwd: string,
   timeMs: number,
@@ -109,7 +109,7 @@ export function runStop(
   // branches its task created, closed when the stop ends.
   const key =
     stop.git && !enter
-      ? gitCleanupKey(stop.git.task, stop.git.branches, timeMs + KEY_MARGIN_MS)
+      ? await gitCleanupKey(stop.git.task, stop.git.branches, timeMs + KEY_MARGIN_MS)
       : undefined;
   const windows = hostPlatform() === "win32";
   const ownGroup = !windows;

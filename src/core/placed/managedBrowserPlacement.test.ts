@@ -39,6 +39,7 @@ it("the enterprise controls plan revokes a legacy shell even when its task has n
   try {
     const task = "website-review";
     const shell = worker.grant(task, { browser: true }).shell;
+    await worker.written(task);
     expect(existsSync(shell.env[AXI_KEY_ENV] ?? "")).toBe(true);
     const revoked = deferred<void>();
     const orders: string[] = [];
@@ -97,6 +98,7 @@ it("the enterprise controls plan revokes a legacy shell even when its task has n
       ).toEqual(["inf:task-browser:close", "inf:task-browser:stop"]);
 
       const late = worker.grant(task, { browser: true });
+      await worker.written(task);
       expect(existsSync(late.shell.env[AXI_KEY_ENV] ?? "")).toBe(true);
       await late.browser?.navigate({ url: "http://localhost:5173/" });
       expect(await worker.answer("inf:task-browser:take", [{ task }])).toEqual({ ok: true });

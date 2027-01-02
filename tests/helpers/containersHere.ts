@@ -111,9 +111,9 @@ export function gitRouteHere(port: number, key: string): void {
     helper: "/unused",
     hosts: () => ["github.com"],
     resetHosts: () => ["github.com"],
-    taskKey: () => key,
+    taskKey: async () => key,
     fetchKey: () => key,
-    operationKey: () => ({ file: "", done: () => {} }),
+    operationKey: async () => ({ file: "", done: () => {} }),
   });
 }
 

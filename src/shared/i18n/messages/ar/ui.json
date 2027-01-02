@@ -131,6 +131,7 @@
   "uiChangeReaderSizes": "{before} ← {after}",
   "uiChangeReaderTooLarge": "تغيير هذا الملف أكبر من أن يُعرض هنا.",
   "uiChangeReaderTryAgain": "إعادة المحاولة",
+  "uiChangeReaderUnreachable": "تعذّرت قراءة هذا التغيير. حاول مرة أخرى عندما يكون حاسوبك في المتناول.",
   "uiChangeReaderUnreadable": "تعذّرت قراءة هذا التغيير. ربما لم يعد حاسوبك يحتفظ بهذه النسخة.",
   "uiChecksCancelledHeading": "أُلغيت قبل أن تنتهي",
   "uiChecksCountCancelled": "أُلغي {count}",

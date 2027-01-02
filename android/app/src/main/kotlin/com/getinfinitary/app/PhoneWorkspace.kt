@@ -54,6 +54,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -221,6 +222,8 @@ fun PhoneWorkspace(
     // the scene does, and closing it goes back to the scene. A wide window opens it in the sidebar instead.
     var sceneRecord by rememberSaveable { mutableStateOf<String?>(null) }
     // The task's browser a card opened over the app.
+    /** The card whose change is being read. */
+    var change by rememberSaveable { mutableStateOf<String?>(null) }
     var browser by rememberSaveable(stateSaver = PhoneBrowserOpening.Saved) { mutableStateOf<PhoneBrowserOpening?>(null) }
     // The task whose record is on screen, which a related key may have moved from `record`; null while no record shows.
     // Only a send and a call read it, outside composition, so a record opening or closing recomposes nothing here.
@@ -657,7 +660,7 @@ fun PhoneWorkspace(
         // The same object for as long as the workspace shows, since every card's page reads it.
         val openScene by rememberUpdatedState<(String) -> Unit> { id -> openFromScene(id) }
         val cardOpeners = remember(session, focus, draft, panels) {
-            CardOpeners(task = { id -> openScene(id) }, card = { id -> openCardOnHome(id, session, focus, scope) }, quote = draft::quote, browser = { browser = it },
+            CardOpeners(task = { id -> openScene(id) }, card = { id -> openCardOnHome(id, session, focus, scope) }, quote = draft::quote, browser = { browser = it }, change = { change = it },
                 direction = { panels.opensDirection })
         }
         fun openConversation() { conversation.afresh(); sheet = PhoneSheet.Conversation }
@@ -875,6 +878,7 @@ fun PhoneWorkspace(
         }
     }
 
+    change?.let { id -> key(id) { CardChangeSheet(id, session) { change = null } } }
     browser?.let { opening -> PhoneBrowserScreen(opening, session) { browser = null } }
 
     when (sheet) {

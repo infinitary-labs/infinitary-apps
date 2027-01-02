@@ -4,8 +4,10 @@ import { build, type Plugin } from "vite";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { printErrors, staleGeneratedFile } from "./github-errors.ts";
 import { COMPILED_PATH, inlineCatalogPlugin } from "./generate-messages.ts";
-import { HOST_MODULES, PHONE_CARD_CATALOG, PHONE_CARD_CATALOG_GLOBAL, strayModules } from "./phone-card-modules.ts";
+import { HOST_MODULES, PHONE_CHANGE_LINES, PHONE_CARD_CATALOG, PHONE_CARD_CATALOG_GLOBAL, strayModules } from "./phone-card-modules.ts";
 import { ANDROID_ASSETS, ANDROID_WEBVIEW_TARGET } from "./phone-android.ts";
+import { diffReaderPartsPlugin } from "./diff-reader-parts.ts";
+import { withoutLightDark } from "./phone-light-dark.ts";
 
 /**
  * INF-64 piece 4: bundle the actual desktop bridge/styles, not a second form implementation.
@@ -76,7 +78,9 @@ async function bundle(entry: string, name: string, file: string, target = "safar
   };
   const result = await build({
     configFile: false, root: REPO_ROOT, logLevel: "error",
-    plugins: [catalog ? inlineCatalogPlugin(REPO_ROOT) : sharedCatalogPlugin(), readImports],
+    plugins: [catalog ? inlineCatalogPlugin(REPO_ROOT) : sharedCatalogPlugin(), ...(file === PHONE_CHANGE_LINES ? [diffReaderPartsPlugin()] : []), readImports],
+    // A page has no Node, and Diffs asks it only whether to log for its own authors.
+    define: file === PHONE_CHANGE_LINES ? { "process.env.NODE_ENV": '"production"', "process.env": "{}" } : {},
     resolve: { alias: { "@shared": join(REPO_ROOT, "src/shared") } },
     build: { write: false, minify: false, target, lib: {
       entry: join(REPO_ROOT, "ios/Infinitary/CardRuntime", entry), name, formats: ["iife"],
@@ -94,7 +98,8 @@ async function bundle(entry: string, name: string, file: string, target = "safar
       throw new Error(`${file} would carry modules that are not card code`);
     }
   }
-  keep(file, chunk.code, into);
+  const old = into === androidDirectory && file === PHONE_CHANGE_LINES;
+  keep(file, old ? withoutLightDark(chunk.code) : chunk.code, into);
   if (into === directory) modules[file] = carried;
 }
 for (const [target, into] of [["safari18", directory], [ANDROID_WEBVIEW_TARGET, androidDirectory]] as const) {
@@ -102,6 +107,8 @@ for (const [target, into] of [["safari18", directory], [ANDROID_WEBVIEW_TARGET, 
   await bundle("cardHost.ts", "PhoneCardHost", "CardHost.generated.js", target, into);
   // INF-3830 piece 2: the parent page of each of the captain's panels, built from the desktop's frame controller.
   await bundle("panelHost.ts", "PhonePanelHost", "PanelHost.generated.js", target, into);
+  // One file's added and deleted lines, drawn by the window's own change reader (docs/ios.md, "A change's lines").
+  await bundle("changeLines.ts", "PhoneChangeLines", PHONE_CHANGE_LINES, target, into);
 }
 // --files-only is a build writing its files: the committed record is a change's own to write.
 if (!process.argv.includes("--files-only")) {
@@ -110,6 +117,9 @@ if (!process.argv.includes("--files-only")) {
   else if (readFileSync(join(REPO_ROOT, HOST_MODULES), "utf8") !== record)
     throw staleGeneratedFile(HOST_MODULES, "node scripts/generate-phone-cards.ts");
 }
+// What the lines page carries of others' code is stripped of its license texts, so both apps hold them beside it.
+for (const [name, text] of [["pierre-diffs-LICENSE.generated.txt", "node_modules/@pierre/diffs/LICENSE.md"], ["pierre-diffs-OTHER-LICENSES.generated.txt", "packaging/pierre-diffs-other-licenses.txt"]] as const)
+  for (const into of [directory, androidDirectory]) keep(name, readFileSync(join(REPO_ROOT, text)), into);
 const runner = await openModuleRunner();
 try {
   const { frameFontFileNames } = await runner.import<{ frameFontFileNames(): string[] }>(join(REPO_ROOT, "src/renderer/src/plugins/frames/frameStylesheet.ts"));

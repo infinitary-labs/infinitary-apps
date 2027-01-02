@@ -34,7 +34,9 @@ import { cardCapture, type CaptureOrder, isChromium } from "./cardCapture";
 import { CardDirections } from "./cardDirections";
 import { pageScheme } from "./pageScheme";
 import { personPress } from "./personPress";
-import { nativeAnswer, phoneReads } from "./phoneReads";
+import { nativeAnswer } from "./nativeAnswer";
+import { phoneReads } from "./phoneReads";
+import { READ_CHANGE, withChangeOpener } from "../../../src/renderer/src/cards/changeOpener";
 import { phonePressRule } from "./pressRule";
 import { sha256Hex, sha256Pin } from "./sha256";
 import { phoneTextRule, textScale } from "./textSize";
@@ -101,6 +103,11 @@ type Input = {
   capture?: { offers: boolean; used: boolean };
   /** The body's standing directions link to their words: a card's own body, never its fact strip or a part's cover. */
   directions?: boolean;
+  /**
+   * Native code has a reader for the card's change (docs/ios.md, "A change's lines"), so the fact the computer marked in
+   * the strip is a button. Native code opens its own card's change, whatever the body says.
+   */
+  opensChange?: boolean;
 } & CardReads;
 /**
  * The Share panel's finished page (docs/card-links.md, "Sharing from a phone"): the copy the computer built, drawn as the
@@ -514,6 +521,12 @@ function answerRequest(message: Extract<FrameMessage, { type: "request" }>, requ
     void library(name).then((bytes) => { if (documentID === asked) reply(true, bytes.buffer); }, (error) => reply(false, error));
     return;
   }
+  if (request.success && request.data.verb === "action" && request.data.action === READ_CHANGE && input.opensChange) {
+    const asked = documentID;
+    void personPress(native).then((pressed) => pressed && documentID === asked ? native({ type: "change" }) : undefined).catch(() => {});
+    reply(true, null);
+    return;
+  }
   if (!request.success || request.data.verb !== "action" || input.readOnly || !input.actions.includes(request.data.action)) {
     reply(false, "This card cannot do that."); return;
   }
@@ -576,7 +589,9 @@ async function draw(given: Input, mount: number): Promise<void> {
   void native({ type: "mounted", facts: split?.facts ?? null }).catch(() => {});
   // INF-3296: the body carries the stamp the bridge's reveal asks for, as the Mac's revision navigation writes it,
   // after every part, so no part's offset moves. A plain-words body is drawn as the Mac draws it, its paragraphs parts.
-  const shown = split?.body ?? value.body;
+  const own = split?.body ?? value.body;
+  // The strip ends the body, so a button drawn in it moves no part before it.
+  const shown = value.opensChange ? withChangeOpener(own) : own;
   // INF-3881: a cover's copy opens with its part's stamp before the body, so the part reads it as it starts.
   const cover = value.expanded ? expandedStamp(value.expanded.index, value.expanded.state) : "";
   const drawn = `${cover}${cardBodyHtml(shown)}<i hidden data-inf-revision-offer="${OFFER}"></i>`;

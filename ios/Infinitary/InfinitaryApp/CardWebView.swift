@@ -69,6 +69,8 @@ import SwiftUI
     var facts: String?
     var onReading: ((PhoneJSON) -> Void)?
     var onDrawn: (() -> Void)?
+    /// The count in the card's fact strip was pressed: its change opens (docs/ios.md, "A change's lines").
+    var onReadChange: (() -> Void)?
     var onLink: ((URL) -> Void)?
     var onDraft: ((String) -> Void)?
     /// A button of the card's own is about to send its choice.
@@ -303,7 +305,7 @@ import SwiftUI
     func close() {
         watchdog?.cancel(); watchdog = nil
         if let id = collection?.id { finishCollection(id, .failure(PhoneRequestError(PhoneMessages.phoneCardWebNoAnswer()))) }
-        onReading = nil; onDrawn = nil; onLink = nil; onDraft = nil; onTask = nil
+        onReading = nil; onDrawn = nil; onReadChange = nil; onLink = nil; onDraft = nil; onTask = nil
         onAnnotate = nil; onAnnotationIdle = nil; onPointExit = nil; onQuestioned = nil
         view?.configuration.userContentController.removeScriptMessageHandler(forName: "cardHost", contentWorld: .page)
         view?.configuration.userContentController.removeScriptMessageHandler(forName: CardClaims.handler, contentWorld: CardClaims.world)
@@ -570,6 +572,10 @@ import SwiftUI
             "fill": fill, "actions": .array(part != .body ? [] : actions), "width": card.value["width"] == .null ? .string("wide") : card.value["width"],
             "keys": .array(keys.map(PhoneJSON.string)), "privateSites": .array(session.privateSites.map(PhoneJSON.string))])
         sentSites = session.privateSites
+        if part != .cover, case .object(var fields) = input {
+            fields["opensChange"] = .bool(true)
+            input = .object(fields)
+        }
         if part == .body, case .object(var fields) = input {
             if votes { fields["votes"] = .bool(true) }
             fields["directions"] = .bool(true)
@@ -653,6 +659,9 @@ import SwiftUI
             guard part == .body, let pressed = PhoneCardDirection(payload) else { replyHandler(nil, PhoneMessages.phoneCardWebCannotDo()); return }
             direction = pressed; replyHandler(true, nil)
         case "image", "demo", "log": presentation = payload; replyHandler(true, nil)
+        case "change":
+            guard part != .cover else { replyHandler(nil, PhoneMessages.phoneCardWebCannotDo()); return }
+            onReadChange?(); replyHandler(true, nil)
         case "sound":
             // The page checked the clip is one this card's body names; this checks it is a minted clip's name once more.
             guard part == .body, !card.isPast, let src = payload["src"].text,
@@ -957,9 +966,14 @@ struct CardWatchdog {
 /// A closed file-name namespace, served from the bundle or pinned connection, never a path or URL fetch.
 @MainActor final class CardAssets: NSObject, WKURLSchemeHandler {
     private let session: ReadOnlySession
+    private let runtime: [String]
+    private let cardFiles: Bool
     private var tasks: [ObjectIdentifier: Task<Void, Never>] = [:]
     private var cache: [String: (Data, String)] = [:]
-    init(session: ReadOnlySession) { self.session = session }
+    /// `runtime` are the app's own scripts the page may load; `cardFiles` is off for a page that draws no card's files.
+    init(session: ReadOnlySession, runtime: [String] = CardWebHost.runtimeFiles, cardFiles: Bool = true) {
+        self.session = session; self.runtime = runtime; self.cardFiles = cardFiles
+    }
     func cancel() { for task in tasks.values { task.cancel() }; tasks.removeAll(); cache.removeAll() }
     func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {
         tasks.removeValue(forKey: ObjectIdentifier(urlSchemeTask))?.cancel()
@@ -987,13 +1001,14 @@ struct CardWatchdog {
               url.query == nil, url.fragment == nil, url.pathComponents.count == 2 else { throw PhoneError.invalidReply }
         let name = url.lastPathComponent
         let result: (Data, String)
-        if url.host == "runtime", CardWebHost.runtimeFiles.contains(name) {
+        if url.host == "runtime", runtime.contains(name) {
             guard let file = Bundle.main.url(forResource: String(name.dropLast(3)), withExtension: "js") else { throw PhoneError.invalidReply }
             result = (try Data(contentsOf: file), "text/javascript")
         } else if url.host == "fonts", name.range(of: "^[a-z0-9-]+\\.woff2$", options: .regularExpression) != nil {
             guard let file = Bundle.main.url(forResource: String(name.dropLast(6)), withExtension: "woff2") else { throw PhoneError.invalidReply }
             result = (try Data(contentsOf: file), "font/woff2")
         } else {
+            guard cardFiles else { throw PhoneError.invalidReply }
             let kind: PhoneCardRequest
             let extensions: String
             switch url.host {

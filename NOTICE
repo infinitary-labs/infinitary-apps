@@ -67,11 +67,13 @@ licenses/pdfjs-LICENSE.txt.
 This product includes Diffs (https://diffs.com, @pierre/diffs) 1.7.3, with
 @pierre/highlights, @pierre/patches, @pierre/theme and @pierre/theming,
 Copyright 2025 Pierre Computer Company, licensed under the Apache License,
-Version 2.0, bundled into the window's scripts. Its license ships with the app
-as licenses/pierre-diffs-LICENSE.txt. The open source packages it brings,
+Version 2.0, bundled into the window's scripts and the phone apps' page for a
+change's lines. Its license ships with the app as
+licenses/pierre-diffs-LICENSE.txt. The open source packages it brings,
 Shiki and its grammars, jsdiff, the unified packages and Oniguruma-To-ES
 among them, are bundled with it, and their licenses ship as
-licenses/pierre-diffs-OTHER-LICENSES.txt.
+licenses/pierre-diffs-OTHER-LICENSES.txt. The phone apps carry both files
+beside that page.
 Electron and Chromium carry their own bundled license files.
 The Claude Agent SDK is separately licensed under its accompanying terms, which
 ship with the app as licenses/claude-agent-sdk-LICENSE.md.

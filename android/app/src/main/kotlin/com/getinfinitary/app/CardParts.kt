@@ -69,6 +69,8 @@ internal class CardOpeners(
     /** Words a past card's part hands the message box, as From the link's Use in my reply, which a past card has no reply for. */
     val quote: ((String) -> Unit)? = null,
     val browser: (PhoneBrowserOpening) -> Unit = {},
+    /** Opens a card's change over the workspace, so it stays open while the card under it is drawn again. */
+    val change: (String) -> Unit = {},
     /** Opens a direction in Knowledge, or null while the computer serves no Knowledge panel. */
     val direction: () -> ((PhoneCardDirection) -> Unit)? = { null },
 )

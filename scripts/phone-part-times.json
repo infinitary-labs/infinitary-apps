@@ -124,6 +124,10 @@
   "cards-capture": {
     "iphone": 180000
   },
+  "cards-change": {
+    "iphone": 240000,
+    "ipad": 240000
+  },
   "sent-rows": {
     "iphone": 240000
   },

@@ -294,6 +294,7 @@ extension PhoneCardPane {
         host.onAnnotationIdle = { syncNotes() }
         host.onPointExit = { pointAt = false }
         host.onLink = { url in openURL(url) }
+        host.onReadChange = { readChange() }
         // A button in the body goes at once, after a choice still waiting for Undo.
         host.onPress = { deckBridge?.flushBeforeTap?() }
         host.onDraft = onDraft
@@ -355,6 +356,11 @@ extension PhoneCardPane {
         }
         return result
     }
+    /// Opens this card's own change over the app, which a revision of the card leaves open (docs/ios.md, "A change's lines").
+    private func readChange() {
+        guard shown else { return }
+        messageContext.change = PhoneChangeOpening(cardID: card.id)
+    }
     /// The fact strip the body split off, drawn by a host of its own that holds only it and takes no answers.
     func showFacts(_ facts: String) {
         guard factsHost == nil else { return }
@@ -362,6 +368,7 @@ extension PhoneCardPane {
         guard let factsHost = bodies?.strip(card, facts: facts, session: session)
             ?? card.factsStrip(facts).map({ CardWebHost(card: $0, session: session, fill: .array([]), part: .facts) }) else { return }
         factsHost.onLink = { url in openURL(url) }
+        factsHost.onReadChange = { readChange() }
         factsHost.aside = !shown
         self.factsHost = factsHost
     }

@@ -124,6 +124,7 @@ export const ANDROID_PARTS = [
   { name: "talk-tasks", test: "com.getinfinitary.app.journeys.TalkTasksJourney", iphone: "talk-tasks", owns: [TALK_JOURNEY], devices: ["tablet"], why: "a tablet's natural pose is the wide layout, where Home counts a new card beside its pager, and on its side the strip comes back with the notice" },
   { name: "cards-media", test: "com.getinfinitary.app.journeys.CardsMediaJourney", iphone: "cards-media" },
   { name: "cards-capture", test: "com.getinfinitary.app.journeys.CardsCaptureJourney", iphone: "cards-capture", call: true, owns: [CARD_BODY, SETTINGS_SCRIPT] },
+  { name: "cards-change", test: "com.getinfinitary.app.journeys.CardsChangeJourney", iphone: "cards-change", owns: [CARD_BODY], devices: ["tablet"], why: "the change's sheet stands over the wide layout's sidebar and card column, at a width of its own" },
   { name: "cards-top-bar", test: "com.getinfinitary.app.journeys.CardsTopBarJourney", iphone: "cards-top-bar" },
   { name: "cards-revised-scroll", test: "com.getinfinitary.app.journeys.CardsRevisedScrollJourney", iphone: "cards-revised-scroll" },
   { name: "cards-end", test: "com.getinfinitary.app.journeys.CardsEndJourney", iphone: "cards-end" },

@@ -101,6 +101,7 @@
   "uiChangeReaderSizes": "{before} → {after}",
   "uiChangeReaderTooLarge": "이 파일의 변경 사항은 너무 커서 여기에 표시할 수 없어요.",
   "uiChangeReaderTryAgain": "다시 시도",
+  "uiChangeReaderUnreachable": "이 변경 사항을 읽을 수 없어요. 컴퓨터와 연락이 닿을 때 다시 시도해 주세요.",
   "uiChangeReaderUnreadable": "이 변경 사항을 읽을 수 없어요. 컴퓨터에 이 버전이 더 이상 남아 있지 않을 수 있어요.",
   "uiChecksCancelledHeading": "끝나기 전에 취소된 검사",
   "uiChecksCountCancelled": "{count}개 취소됨",

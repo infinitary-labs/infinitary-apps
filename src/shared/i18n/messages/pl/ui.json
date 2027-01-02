@@ -119,6 +119,7 @@
   "uiChangeReaderSizes": "{before} → {after}",
   "uiChangeReaderTooLarge": "Zmiana tego pliku jest zbyt duża, aby ją tu pokazać.",
   "uiChangeReaderTryAgain": "Spróbuj ponownie",
+  "uiChangeReaderUnreachable": "Nie udało się odczytać tej zmiany. Spróbuj ponownie, gdy twój komputer będzie w zasięgu.",
   "uiChangeReaderUnreadable": "Nie udało się odczytać tej zmiany. Twój komputer mógł już nie przechowywać tej wersji.",
   "uiChecksCancelledHeading": "Anulowane przed zakończeniem",
   "uiChecksCountCancelled": "anulowane {count}",

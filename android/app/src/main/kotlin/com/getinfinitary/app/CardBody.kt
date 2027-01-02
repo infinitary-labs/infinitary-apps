@@ -126,6 +126,8 @@ class CardBody(
         fun notice(words: String)
         /** A picture, diagram, recording or proof log the captain pressed, as the page described it. */
         fun present(presentation: JsonElement)
+        /** Opens the card's change; a card page that can gives its body the press (`withChangeOpener`). */
+        val readChange: (() -> Unit)? get() = null
         /** A sound clip the captain pressed Listen on, a minted clip's name this card's body names. */
         fun sound(clip: JsonElement)
         /** In a card, a part pressed to open live in its cover, where it stands; in a cover, where its part stands now. */
@@ -202,6 +204,8 @@ class CardBody(
     /** Whether the trusted page has finished loading; also read on WebView's own thread (`PhoneCardPage.answer`). */
     @Volatile private var loaded = false
     private val watch = PhoneCardWatchdog()
+    /** The body's line count opens its change, which a cover's never does. */
+    private val opensChange = covering == null && events.readChange != null
 
     /**
      * The card is the one at the front of Home's row, set by the card around the body. Only a body at the front, loaded and
@@ -370,6 +374,7 @@ class CardBody(
             "textScale" to JsonPrimitive(PhoneTextSize.scale(resources.configuration.fontScale)),
             "language" to JsonPrimitive(context.getString(R.string.catalog_language)),
             // A cover answers nothing, but its part's own buttons, Fit among them, stay pressable: read-only locks them all.
+            "opensChange" to JsonPrimitive(opensChange),
             "readOnly" to JsonPrimitive(strip || (covering == null && card.isPast)),
             "fill" to fill,
             "actions" to JsonArray((if (card.isPast || covering != null || strip) emptyList() else actions).map(::JsonPrimitive)),
@@ -668,6 +673,7 @@ class CardBody(
                 }
                 answer(null)
             }
+            "change" -> { if (opensChange) events.readChange?.invoke(); answer(null) }
             "image", "demo", "log" -> { payload?.let(events::present); answer(null) }
             "sound" -> {
                 // The page checked the clip is one this card's body names; this checks it is a minted clip's name once more.
@@ -909,6 +915,16 @@ class CardBody(
         val supported: Boolean get() = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
         internal const val BRIDGE = "cardHostAndroid"
 
+        /** Gives a page `window.webkit.messageHandlers.cardHost` as on the iPhone, each ask carried to its host and back. */
+        internal val BRIDGE_SHIM = """
+            (function(){var port=window.$BRIDGE;var asks=new Map();var next=0;
+            port.onmessage=function(event){var answer=JSON.parse(event.data);var ask=asks.get(answer.id);if(!ask)return;asks.delete(answer.id);
+            if(answer.ok)ask.resolve(answer.value);else ask.reject(new Error(answer.error));};
+            window.webkit={messageHandlers:{cardHost:{postMessage:function(message){return new Promise(function(resolve,reject){
+            var id=++next;asks.set(id,{resolve:resolve,reject:reject});port.postMessage(JSON.stringify({id:id,message:message}));});}}}};
+            })();
+        """.trimIndent()
+
         /**
          * The focus script, in every frame WebView loads for the body: the card's frame posts its focused text box, as
          * [left, top, width, height] in its own CSS pixels or [] for none, to the trusted page above it, which adds where
@@ -943,12 +959,8 @@ class CardBody(
             <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
             <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' $ORIGIN/assets/cards/; style-src 'unsafe-inline'; frame-src about: http: https:; img-src data: app-frame:; font-src app-frame:; base-uri 'none'; form-action 'none'">
             <style>html,body{margin:0;padding:0;background:transparent}iframe{width:100%;border:0}</style>
-            <script>(function(){var port=window.$BRIDGE;var asks=new Map();var next=0;
-            port.onmessage=function(event){var answer=JSON.parse(event.data);var ask=asks.get(answer.id);if(!ask)return;asks.delete(answer.id);
-            if(answer.ok)ask.resolve(answer.value);else ask.reject(new Error(answer.error));};
-            window.webkit={messageHandlers:{cardHost:{postMessage:function(message){return new Promise(function(resolve,reject){
-            var id=++next;asks.set(id,{resolve:resolve,reject:reject});port.postMessage(JSON.stringify({id:id,message:message}));});}}}};
-            addEventListener("message",function(event){var boxes=event.data&&event.data.cardClaims;if(!Array.isArray(boxes)||boxes.length>$MAX_CLAIMS)return;
+            <script>$BRIDGE_SHIM
+            (function(){addEventListener("message",function(event){var boxes=event.data&&event.data.cardClaims;if(!Array.isArray(boxes)||boxes.length>$MAX_CLAIMS)return;
             var frames=document.getElementsByTagName("iframe"),at=null;for(var i=0;i<frames.length;i++)if(frames[i].contentWindow===event.source)at=frames[i].getBoundingClientRect();
             if(!at)return;var ratio=window.devicePixelRatio||1,out=[];for(var j=0;j<boxes.length;j++){var box=boxes[j];
             if(!Array.isArray(box)||box.length!==5||!box.every(Number.isFinite))return;out.push([(at.left+box[0])*ratio,(at.top+box[1])*ratio,box[2]*ratio,box[3]*ratio,box[4]===1?1:0]);}

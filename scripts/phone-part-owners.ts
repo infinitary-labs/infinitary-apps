@@ -339,7 +339,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // Every card's bottom buttons, its browser button among them.
   { parts: [...family("cards"), "browser"], files: ["ios/Infinitary/InfinitaryApp/PhoneCardParts.swift"] },
   // INF-5531 piece 2: the reads a card's page and a panel's page run, and the test home's live card.
-  { parts: [...family("cards"), ...family("panels")], files: ["ios/Infinitary/CardRuntime/phoneReads.ts"] },
+  { parts: [...family("cards"), ...family("panels")], files: ["ios/Infinitary/CardRuntime/nativeAnswer.ts", "ios/Infinitary/CardRuntime/phoneReads.ts"] },
   // INF-6926: the reveal that keeps a typing text box in view, in a card's body (the body-field part) and in a panel's
   // card on Home.
   { parts: [...family("cards"), ...family("panels"), "body-field"], files: ["ios/Infinitary/InfinitaryApp/PhoneTypingWebView.swift"] },
@@ -364,6 +364,17 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "tests/e2e/scenarios/capture-page.html",
   ] },
   { parts: ["cards-capture", "call"], files: ["ios/Infinitary/InfinitaryApp/CardCapture.swift"] },
+  // A merge card's changed files and their lines: the reader, its page and the test home's large change.
+  { parts: ["cards-change"], files: [
+    "ios/Infinitary/CardRuntime/changeLines.ts",
+    "ios/Infinitary/CardRuntime/linePages.ts",
+    "ios/Infinitary/CardRuntime/schemeColors.ts",
+    "ios/Infinitary/InfinitaryApp/CardChangeView.swift",
+    "ios/Infinitary/InfinitaryApp/ChangeLinesPage.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneChange.swift",
+    "tests/helpers/changeToRead.ts",
+    "tests/helpers/phoneChange.ts",
+  ] },
   // INF-14427's share-phones part: the test home's card to share and the person who votes on its link.
   { parts: ["cards-share"], files: [
     "tests/helpers/phoneShareCard.ts", "tests/helpers/shareViewer.ts",

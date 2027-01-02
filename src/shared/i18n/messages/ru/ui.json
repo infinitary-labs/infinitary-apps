@@ -119,6 +119,7 @@
   "uiChangeReaderSizes": "{before} → {after}",
   "uiChangeReaderTooLarge": "Изменение этого файла слишком велико, чтобы показать его здесь.",
   "uiChangeReaderTryAgain": "Повторить",
+  "uiChangeReaderUnreachable": "Не удалось прочитать это изменение. Попробуйте снова, когда ваш компьютер будет в зоне досягаемости.",
   "uiChangeReaderUnreadable": "Не удалось прочитать это изменение. Возможно, ваш компьютер больше не хранит эту версию.",
   "uiChecksCancelledHeading": "Отменены до завершения",
   "uiChecksCountCancelled": "отменено {count}",

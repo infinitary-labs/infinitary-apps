@@ -1391,6 +1391,9 @@ class PhoneSession(
     suspend fun ask(channel: PhoneRequest, args: List<JsonElement> = emptyList(), waits: Boolean = true): JsonElement =
         invoke(channel.raw, changes = channel.changes, args, waits)
 
+    /** A card's read that answers or fails at once, where its view offers Try again rather than waiting for In reach. */
+    suspend fun ask(channel: PhoneCardRequest, args: List<JsonElement>): JsonElement = invoke(channel.raw, changes = false, args)
+
     private val browsers = PhoneSessionBrowser(this)
 
     /** The one page of a task's browser on this phone, which the record's tab and the full screen both show. */

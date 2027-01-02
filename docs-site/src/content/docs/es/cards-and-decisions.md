@@ -342,7 +342,8 @@ Presiona un archivo para leer sus líneas y usa las flechas izquierda y derecha 
 **Todos los archivos** vuelve a la lista, y Esc vuelve a la tarjeta.
 Una tarjeta sin ese número muestra ahí **Archivos modificados**.
 La vista es solo para leer y se queda en la versión con la que se abrió: cuando la tarjeta tiene una más nueva, **Leer la versión más nueva** la abre.
-Se abre en la ventana de la app y en un navegador; las apps del teléfono muestran solo el número.
+Se abre en la ventana de la app, en un navegador y en las apps para iPhone, iPad y Android.
+En el teléfono, toca un archivo para leer sus líneas, vuelve a la lista y toca **Hecho** para regresar a la tarjeta; en el iPad, los archivos siguen junto a las líneas.
 
 **Archivos para guardar.**
 Un cambio puede traerte archivos para conservar, como un documento que edita o una imagen hecha a partir de él.

@@ -115,6 +115,8 @@ export const PHONE_PARTS = [
   { name: "cards-media", test: "testCardMediaAndBody", photos: false },
   // INF-17658: a card's code uses the camera and microphone behind the card's own row, over WebKit's stand-in devices.
   { name: "cards-capture", test: "testCardCapture", photos: false },
+  // INF-25961, #2759: a merge card's line count opens the change's files and their lines; on the iPad they stand side by side.
+  { name: "cards-change", test: "testReadAChange", photos: false, devices: ["ipad"], why: "on the iPad the change's files stand beside the lines they open" },
   // INF-1183: joining a home by its address, against the Mac's own sshd beside the test home.
   { name: "address", test: "testJoinByAddress", photos: false, devices: ["ipad"], why: "the iPad's number keyboard opens as a pop-up panel that takes the next field's tap" },
   // INF-2095: the pager pick journey launches fresh, so it needs a simulator no other journey joined first.

@@ -116,7 +116,7 @@ class PhoneCardAssets(
         const val FILE_BYTES = 8 * 1024 * 1024
         const val CACHE_BYTES = 32 * 1024 * 1024
         const val DRAWING_PREFIX = "data:image/svg+xml;charset=utf-8,"
-        private const val FONTS = "fonts"
+        internal const val FONTS = "fonts"
         private const val MEDIA = "media"
         private val FONT = Regex("^[a-z0-9-]+\\.woff2$")
         private val DATA = Regex("^[A-Za-z0-9_-]{1,64}-[0-9a-f]{32}\\.json$")

@@ -841,6 +841,7 @@ Inside a card's body the bridge completes the keyboard (`src/shared/plugins/fram
 - the line count in a merge card's facts is a Tab stop that Enter or Space opens the change from: the arrows, Home and End move through its files and Enter opens one,
   ← and → go to the file before or after it,
   and Escape closes the reader and gives focus back to the count (`docs/card-authoring.md`, "Reading a change's lines");
+  on a phone or tablet with a keyboard Escape closes the change's sheet too;
 - a Before and After pair is one Tab stop with the slider role,
   spoken as Before and After shares:
   ← and → move the line 10%,

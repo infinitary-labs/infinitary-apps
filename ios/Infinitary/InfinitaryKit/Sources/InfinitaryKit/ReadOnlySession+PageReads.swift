@@ -50,6 +50,12 @@ extension ReadOnlySession {
         }
     }
 
+    /// `ask` for a page, answered or failed at once: the answer as the JSON the page parses in its own process, as
+    /// `panelAskText` gives a panel's.
+    public func askText(_ channel: PhoneCardRequest, _ args: [PhoneJSON]) async throws -> String {
+        try await Self.text(answered(channel.rawValue, changes: channel.changes, args))
+    }
+
     private func answered(_ channel: String, changes: Bool, _ args: [PhoneJSON]) async throws -> Data {
         let answer = try await invoke(channel, changes: changes, args: args.map { try $0.foundation })
         try Task.checkCancellation()

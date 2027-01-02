@@ -1000,6 +1000,7 @@ The double-tap's zoom back to fitted runs in an animation that allows interactio
 The viewer's page draws its own background in the theme's color, since while zoomed WebKit keeps a copy of the page drawn at the fitted size under the sharp tiles, and a page with no background lets that stretched copy show through as a blurred second edge (`CardDiagramZoomTests`).
 The test zooms in code, and until the page has heard a zoom from the web view each frame it commits carries its own scale, which WebKit puts back over a zoom set in code but not over a pinch; so it sets each zoom again until the page itself reads it.
 A tap on a proof log's line on a merge card opens the log's text in a sheet of its own (`CardLogView`, INF-3887): the line's words as its title, its size, the text in the mono face and selectable, and Done to close; it reads the log from the computer by its kept name (`inf:cards:log`, `docs/card-authoring.md`, "Proof logs").
+The line count in a merge card's facts opens the change in the same kind of sheet ("A change's lines" below).
 A diagram arrives as the SVG picture the bridge wrote out of the card, and native code puts the bundled faces it names inside it, since a picture loads nothing.
 A part that opens live, such as the architecture map, opens instead in a cover titled Card diagram with Done (INF-3881).
 In the card the map is a fitted picture that takes no drag, so one finger on it scrolls the card, and a tap on it or on its Full screen asks the bridge to open it (`inf.expand`) with where it stands: its place, comparison, chosen box and change step.
@@ -1515,6 +1516,42 @@ The first mate still sits in the middle of the stage, so it moves up with the ke
 A pinch zooms at the fingers between stage fit and full size, and a drag pans without scroll bars.
 On Home the reach line has no band of its own, the message box's glass blurs the crew that pass behind it, and the captain's bubble in the last turn is solid in the colour it always showed, so the crew behind it are hidden.
 With a card up the stage leaves Home, and nothing is drawn.
+### A change's lines
+
+The line count in a merge card's facts strip opens the change it counts (`CardChangeView`,
+the approved plan INF-19804;
+`docs/card-authoring.md`,
+"Reading a change's lines"),
+in the log reader's sheet and for reading only.
+The strip's page makes the count a button,
+44 points high,
+only where the computer marked it,
+so a card from an older computer shows the plain count;
+its press reaches native code as `change` with no name in it,
+and native code opens the change of the card it drew,
+so no body opens another card's.
+The state of the open change sits above the card's page (`PhoneMessageContext.change`), so a new version of the card leaves the sheet open and the card keeps its picks and its words.
+
+The list is native: each file's path, what the change did to it and its counts, then the generated files in one closed group (`PhoneChangeAnswer`, in the kit).
+Where the sheet is at least 680 points wide, as on an iPad, the files stand beside the lines of the one that is open; in less room a file's lines push over the list.
+One file's lines are drawn by a page of the app's own (`changeLines.ts`,
+written to `ChangeLines.generated.js`;
+`ChangeLinesPage`),
+with the window's Diffs look in this app's color theme,
+code face and text size.
+That page holds no card and no body:
+its rules let it load its two scripts and the app's faces and nothing else,
+and its one request is the next lines of the file native code opened,
+which native code answers with its own card,
+version and file.
+Every line is text, and VoiceOver stops once at each: its number, Added or Deleted when it is one, and its words.
+That label stands on an empty element behind the line's words, since iOS makes a named line's words its value too, and VoiceOver on iPad says both.
+
+The sheet stays on the version it opened while the card moves on, and offers the newer one.
+A read fails at once out of reach, says so and offers **Try again**, which goes on from the last line drawn.
+A choice waiting with Undo is held and sent as it is while any sheet is open.
+`ChangeLines.generated.js` is 4.7 MB in each app, 0.75 MB compressed, and `tests/phone-card-bundles.test.ts` holds it to its size.
+
 ### Reading a card nearly full screen
 
 On an iPhone,
@@ -3143,6 +3180,11 @@ each way it ends,
 a call that takes the microphone,
 and nothing sent without a press,
 INF-17658),
+`cards-change` (a merge card's line count opening the change's files and their lines,
+a page at a time,
+through a lost connection and a newer version,
+the files beside the lines on the iPad,
+outside request #2759),
 four keyboard parts (`keyboard-pinned`,
 `keyboard-scrolling`:
 the message box and a card's reply with the keyboard up,

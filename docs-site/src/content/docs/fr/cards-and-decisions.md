@@ -342,7 +342,8 @@ Appuyez sur un fichier pour lire ses lignes, et passez d’un fichier à l’aut
 **Tous les fichiers** revient à la liste, et Échap revient à la carte.
 Une carte sans ce nombre affiche **Fichiers modifiés** à cet endroit.
 La vue sert seulement à lire et reste sur la version qu’elle a ouverte : quand la carte en a une plus récente, **Lire la version plus récente** l’ouvre.
-Elle s’ouvre dans la fenêtre de l’app et dans un navigateur ; les apps du téléphone affichent seulement le nombre.
+Elle s’ouvre dans la fenêtre de l’app, dans un navigateur et dans les apps iPhone, iPad et Android.
+Sur un téléphone, touchez un fichier pour lire ses lignes, revenez à la liste, puis touchez **Terminé** pour retrouver la carte ; l’iPad garde les fichiers à côté des lignes.
 
 **Fichiers à enregistrer.**
 Un changement peut apporter des fichiers à conserver, comme un document qu’il modifie ou une image créée à partir de lui.

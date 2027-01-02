@@ -101,6 +101,7 @@
   "uiChangeReaderSizes": "{before} → {after}",
   "uiChangeReaderTooLarge": "このファイルの変更は大きすぎるため、ここには表示できません。",
   "uiChangeReaderTryAgain": "再試行",
+  "uiChangeReaderUnreachable": "この変更を読み込めませんでした。コンピューターと連絡がつくときにもう一度お試しください。",
   "uiChangeReaderUnreadable": "この変更を読み込めませんでした。お使いのコンピューターにこのバージョンがもう保存されていない可能性があります。",
   "uiChecksCancelledHeading": "完了前にキャンセルされたチェック",
   "uiChecksCountCancelled": "{count} 件キャンセル",

@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { strayModules } from "../scripts/phone-card-modules";
 import { phoneFile } from "./helpers/phoneFiles";
@@ -11,9 +14,11 @@ const BUNDLES = [
   "ios/Infinitary/InfinitaryApp/CardAssets/CardCatalog.generated.js",
   "ios/Infinitary/InfinitaryApp/CardAssets/CardHost.generated.js",
   "ios/Infinitary/InfinitaryApp/CardAssets/PanelHost.generated.js",
+  "ios/Infinitary/InfinitaryApp/CardAssets/ChangeLines.generated.js",
   "android/app/src/main/assets/cards/CardCatalog.generated.js",
   "android/app/src/main/assets/cards/CardHost.generated.js",
   "android/app/src/main/assets/cards/PanelHost.generated.js",
+  "android/app/src/main/assets/cards/ChangeLines.generated.js",
 ];
 
 describe("the phone card bundles", () => {
@@ -21,6 +26,31 @@ describe("the phone card bundles", () => {
     expect(phoneFile(path)).not.toMatch(/\bprocess\.env\b/);
   });
 });
+
+/** What the page that draws a change's lines adds to each app, Diffs and its languages among it, in bytes. */
+const LINES_LIMIT = 4_900_000;
+const LINES_LIMIT_COMPRESSED = 800_000;
+
+describe.each(["ios/Infinitary/InfinitaryApp/CardAssets", "android/app/src/main/assets/cards"])(
+  "the page for a change's lines in %s",
+  (folder) => {
+    it("stays under its size limit", () => {
+      const code = phoneFile(`${folder}/ChangeLines.generated.js`);
+      expect(Buffer.byteLength(code)).toBeLessThan(LINES_LIMIT);
+      expect(gzipSync(code).byteLength).toBeLessThan(LINES_LIMIT_COMPRESSED);
+    });
+
+    it("ships with the licenses of the code it carries", () => {
+      for (const [name, source] of [
+        ["pierre-diffs-LICENSE", "node_modules/@pierre/diffs/LICENSE.md"],
+        ["pierre-diffs-OTHER-LICENSES", "packaging/pierre-diffs-other-licenses.txt"],
+      ])
+        expect(phoneFile(`${folder}/${name}.generated.txt`)).toBe(
+          readFileSync(join(__dirname, "..", source ?? ""), "utf8"),
+        );
+    });
+  },
+);
 
 // INF-16784's part 3 (the captain's ask: "feels like there's unnecessary coupling here"): a host carries card code only,
 // and a module brought in from outside it is refused with the way it came in. The imports are real ones the card host

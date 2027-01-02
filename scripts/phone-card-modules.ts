@@ -14,6 +14,9 @@ export const HOST_MODULES = "scripts/phone-card-modules.generated.json";
 export const PHONE_CARD_CATALOG = "CardCatalog.generated.js";
 export const PHONE_CARD_CATALOG_GLOBAL = "PhoneCardCatalog";
 
+/** The page that draws one file's added and deleted lines (docs/ios.md, "A change's lines"). */
+export const PHONE_CHANGE_LINES = "ChangeLines.generated.js";
+
 /**
  * The hosts beside a catalog file, by path, whose own code calls the catalog's messages: every file the record
  * (`modules`, the parsed HOST_MODULES) names but the catalog file, as `read` gives it. Empty with no record or any host
@@ -50,7 +53,7 @@ const CARD_CODE_FILES: ReadonlySet<string> = new Set([
   // A card's face, its answers and its thread.
   "cardActionEffects.ts", "cardAnswers.ts", "cardBodyMarkup.ts", "cardBodyShape.ts", "cardHeadings.ts", "cardLeave.ts",
   "cardLibraryRead.ts", "cardLinkInput.ts", "cardNoteTargets.ts", "cardNotes.ts", "cardParts.ts", "cardPictures.ts", "cardSectionName.ts",
-  "cardStanding.ts", "codeNames.ts", "linkify.ts", "refusalList.ts", "settleFacts.ts", "taskKeys.ts", "tradeoffChart.ts",
+  "cardStanding.ts", "changeLines.ts", "codeNames.ts", "linkify.ts", "refusalList.ts", "settleFacts.ts", "taskKeys.ts", "tradeoffChart.ts",
   "welcome.ts", "wordingMarks.ts", "writtenCodes.ts",
   // Finding one of a card's sections, and a phrase in it, to bring it into view.
   "cardBodySections.ts", "cardFind.ts", "cardSectionView.ts", "cardWords.ts", "searchText.ts", "textCut.ts",

@@ -342,7 +342,8 @@ Nhấn một tệp để đọc các dòng của nó, và dùng phím mũi tên 
 **Tất cả tệp** quay lại danh sách, và Esc quay lại thẻ.
 Thẻ không có số dòng sẽ hiện **Các tệp đã thay đổi** ở chỗ đó.
 Màn hình này chỉ để đọc và giữ nguyên phiên bản nó đã mở: khi thẻ có phiên bản mới hơn, **Đọc phiên bản mới hơn** sẽ mở phiên bản đó.
-Nó mở trong cửa sổ của ứng dụng và trong trình duyệt; ứng dụng trên điện thoại chỉ hiện số dòng.
+Nó mở trong cửa sổ của ứng dụng, trong trình duyệt và trong ứng dụng trên iPhone, iPad và Android.
+Trên điện thoại, chạm vào một tệp để đọc các dòng của nó, quay lại danh sách, rồi chạm **Xong** để trở về thẻ; trên iPad, danh sách tệp nằm cạnh các dòng.
 
 **Tệp để lưu.**
 Một thay đổi có thể mang theo tệp để bạn giữ, chẳng hạn một tài liệu mà nó sửa hoặc một bức ảnh được tạo từ nó.

@@ -1272,6 +1272,7 @@ internal fun CardPage(
                             override fun link(uri: android.net.Uri) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) } }
                             override fun notice(words: String) { session.say(words, card.id) }
                             override fun present(presentation: JsonElement) { opens(presentation) }
+                            override val readChange = { if (front) openers?.change?.invoke(card.id) ?: Unit }
                             override fun sound(clip: JsonElement) {
                                 if (front && !card.isPast) CardSound.play(context, card.id, clip, CardBody.assets(context, session)) { session.call.on }
                             }

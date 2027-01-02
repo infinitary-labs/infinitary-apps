@@ -113,6 +113,7 @@
   "uiChangeReaderSizes": "{before} → {after}",
   "uiChangeReaderTooLarge": "La modification de ce fichier est trop volumineuse pour être affichée ici.",
   "uiChangeReaderTryAgain": "Réessayer",
+  "uiChangeReaderUnreachable": "Impossible de lire cette modification. Réessayez quand votre ordinateur sera joignable.",
   "uiChangeReaderUnreadable": "Impossible de lire cette modification. Votre ordinateur ne conserve peut-être plus cette version.",
   "uiChecksCancelledHeading": "Annulées avant la fin",
   "uiChecksCountCancelled": "{count} annulées",

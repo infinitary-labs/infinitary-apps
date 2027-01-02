@@ -36,6 +36,29 @@ class PhoneCardPageTest {
         assertEquals(ADDRESSES.size * 2 * 3 * 2, cases)
     }
 
+    // Formal verification, the same rule for the page that draws a change's lines (docs/android/changes-lines.md):
+    // it gets its own two scripts while it loads and the app's fonts, never a card's file, and nothing for any other
+    // request, so none reaches the network. Bounded check: every combination of the addresses below and of its own script's,
+    // both frame kinds, three methods and both load states.
+    @Test fun everyRequestOfTheLinesPageIsAnsweredByTheAppAndOnlyItsScriptsAndFontsHaveContent() {
+        val own = setOf(
+            "https://appassets.androidplatform.net/assets/cards/CardCatalog.generated.js",
+            "https://appassets.androidplatform.net/assets/cards/ChangeLines.generated.js",
+        )
+        for (address in ADDRESSES.map { it.first } + own + "https://appassets.androidplatform.net/assets/cards/ChangeLines.generated.js?leave=1")
+            for (mainFrame in listOf(true, false)) for (method in listOf("GET", "POST", "HEAD")) for (loaded in listOf(false, true)) {
+                val expected = when {
+                    address.startsWith("data:") && mainFrame -> Answer.Page
+                    method != "GET" -> Answer.Nothing
+                    address in own && !loaded -> Answer.Runtime
+                    address == "app-frame://fonts/spacegrotesk-latin.woff2" -> Answer.Asset
+                    else -> Answer.Nothing
+                }
+                val why = "$address, ${if (mainFrame) "main frame" else "a frame"}, $method, ${if (loaded) "after" else "while"} the page loads"
+                assertEquals(why, expected, PhoneCardPage.lines(address, mainFrame, method, loaded))
+            }
+    }
+
     private companion object {
         val ADDRESSES = listOf(
             // The trusted page as loadDataWithBaseURL hands it to WebView, and a data address a frame names; only the app

@@ -129,6 +129,10 @@
   ],
   "android": [
     {
+      "reason": "Android's sheet for a change's lines draws its own way back to the files; iOS's navigation bar draws the system's.",
+      "phrases": ["uiChangeReaderAllFiles"]
+    },
+    {
       "reason": "Android's review model menu and approval settings menu say they are reading their rows; iOS's system menu draws its own loading row.",
       "phrases": ["buildMenuReading", "recordModelMenuReading"]
     },

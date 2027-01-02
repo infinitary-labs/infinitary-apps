@@ -342,7 +342,8 @@ Aperte um arquivo para ler suas linhas e use as setas para a esquerda e para a d
 **Todos os arquivos** volta para a lista, e Esc volta para o cartão.
 Um cartão sem esse número mostra **Arquivos alterados** ali.
 A tela é só para leitura e fica na versão que abriu: quando o cartão tem uma mais nova, **Ler a versão mais nova** a abre.
-Ela abre na janela do app e em um navegador; os apps do celular mostram só o número.
+Ela abre na janela do app, em um navegador e nos apps para iPhone, iPad e Android.
+No celular, toque em um arquivo para ler suas linhas, volte à lista e toque em **Concluído** para voltar ao cartão; no iPad, os arquivos ficam ao lado das linhas.
 
 **Arquivos para salvar.**
 Uma mudança pode trazer arquivos para você guardar, como um documento que ela edita ou uma imagem feita a partir dela.

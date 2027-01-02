@@ -119,6 +119,7 @@
   "uiChangeReaderSizes": "{before} → {after}",
   "uiChangeReaderTooLarge": "Změna tohoto souboru je příliš velká, než aby se tu dala zobrazit.",
   "uiChangeReaderTryAgain": "Zkusit znovu",
+  "uiChangeReaderUnreachable": "Tuto změnu se nepodařilo přečíst. Zkuste to znovu, až bude váš počítač v dosahu.",
   "uiChangeReaderUnreadable": "Tuto změnu se nepodařilo přečíst. Váš počítač už možná tuto verzi neuchovává.",
   "uiChecksCancelledHeading": "Zrušeny před dokončením",
   "uiChecksCountCancelled": "zrušeno {count}",

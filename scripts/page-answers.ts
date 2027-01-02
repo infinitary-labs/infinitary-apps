@@ -59,6 +59,11 @@ export const LISTED_ANSWERS: readonly Listing[] = [
     why: "answers with yes, no, a choice's receipt or a few words the phone writes itself; what a read brought goes through answerRead",
   },
   {
+    path: "android/app/src/main/kotlin/com/getinfinitary/app/ChangeLinesView.kt",
+    code: "PhoneJson.write",
+    why: "a refusal, a few words the phone writes itself; the lines go through answerRead",
+  },
+  {
     path: "android/app/src/main/kotlin/com/getinfinitary/app/SharePreview.kt",
     code: "PhoneJson.write",
     why: "answers every ask with an empty list",

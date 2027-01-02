@@ -56,6 +56,9 @@
     "src/panels/activity/feedRows.ts",
     // The phone card page's own hash, pure arithmetic a unit test holds to the platform's.
     "ios/Infinitary/CardRuntime/sha256.ts",
+    // The order a file's lines are asked for and drawn in, and the names the two color switches go by, which hold no page.
+    "ios/Infinitary/CardRuntime/linePages.ts",
+    "ios/Infinitary/CardRuntime/schemeColors.ts",
     "src/renderer/src/cards/recordFooter.ts",
     "src/renderer/src/cards/cardFileWords.ts",
     "src/renderer/src/cards/taskTimeWords.ts",

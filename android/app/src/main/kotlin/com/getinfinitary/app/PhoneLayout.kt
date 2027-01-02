@@ -40,4 +40,7 @@ object PhoneTextSize {
     const val LARGEST_BODY = 23.0
 
     fun scale(fontScale: Float): Double = minOf(PHONE_BODY * fontScale, LARGEST_BODY) / MAC_BODY
+
+    /** A change's lines fill a page of their own, so they keep growing with the phone's text, as the iPhone's do. */
+    fun linesScale(fontScale: Float): Double = PHONE_BODY * fontScale / MAC_BODY
 }

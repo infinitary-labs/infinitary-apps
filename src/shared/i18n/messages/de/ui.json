@@ -107,6 +107,7 @@
   "uiChangeReaderSizes": "{before} → {after}",
   "uiChangeReaderTooLarge": "Die Änderung dieser Datei ist zu groß, um sie hier anzuzeigen.",
   "uiChangeReaderTryAgain": "Erneut versuchen",
+  "uiChangeReaderUnreachable": "Diese Änderung konnte nicht gelesen werden. Versuche es erneut, wenn dein Computer erreichbar ist.",
   "uiChangeReaderUnreadable": "Diese Änderung konnte nicht gelesen werden. Dein Computer bewahrt diese Version möglicherweise nicht mehr auf.",
   "uiChecksCancelledHeading": "Abgebrochen, bevor sie fertig waren",
   "uiChecksCountCancelled": "{count} abgebrochen",

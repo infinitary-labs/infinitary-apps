@@ -660,7 +660,7 @@ so a view without one shows the plain count.
 A strip with no count says **Changed files** in its place and opens the same view.
 A GitHub contribution's count is GitHub's own, so it opens only where the local reading adds up to it, and a contribution with no count opens nothing.
 That holds once the card has closed too (`withChangeMark`).
-The phone apps have no reader, and show the plain count.
+The phone apps draw the same view in their own sheet (`docs/ios.md`, "A change's lines"; `docs/android/changes-lines.md`).
 
 **Two reads serve every view** (`src/shared/changeLines.ts`; `ChangeReads`, `src/core/orchestrator/changeReads.ts`):
 

@@ -342,7 +342,8 @@ Drück auf eine Datei, um ihre Zeilen zu lesen, und geh mit der linken und recht
 **Alle Dateien** führt zurück zur Liste, und Esc zurück zur Karte.
 Eine Karte ohne Zeilenzahl zeigt dort stattdessen **Geänderte Dateien**.
 Die Ansicht ist nur zum Lesen da und bleibt bei der Version, mit der sie geöffnet wurde: Hat die Karte eine neuere, öffnet **Neuere Version lesen** sie.
-Sie öffnet sich im Fenster der App und in einem Browser; die Telefon-Apps zeigen nur die Zeilenzahl.
+Sie öffnet sich im Fenster der App, in einem Browser und in den Apps für iPhone, iPad und Android.
+Tippe auf dem Telefon auf eine Datei, um ihre Zeilen zu lesen, geh zurück zur Liste und tippe auf **Fertig**, um zur Karte zurückzukehren; auf dem iPad bleiben die Dateien neben den Zeilen stehen.
 
 **Dateien zum Sichern.**
 Eine Änderung kann dir Dateien zum Behalten mitbringen, etwa ein Dokument, das sie bearbeitet, oder ein daraus erstelltes Bild.

@@ -35,7 +35,8 @@ import { changesSettings, panelPageActions, type PhonePagePanel, phonePanelChang
 import { pageScheme } from "./pageScheme";
 import { panelSettling } from "./panelSettling";
 import { personPress } from "./personPress";
-import { nativeAnswer, phonePanelStore, phoneReads } from "./phoneReads";
+import { nativeAnswer } from "./nativeAnswer";
+import { phonePanelStore, phoneReads } from "./phoneReads";
 import { phonePressRule } from "./pressRule";
 import { phoneTextRule, textScale } from "./textSize";
 import { type PhoneColorTheme, phoneThemeRule } from "./themeRule";

@@ -342,7 +342,8 @@ Press a file to read its lines, and use the left and right arrow keys to go from
 **All files** returns to the list, and Esc returns to the card.
 A card with no count shows **Changed files** there instead.
 The view is for reading only, and it stays on the version it opened: when the card has a newer one, **Read the newer version** opens it.
-It opens in the app's window and in a browser; the phone apps show the count alone.
+It opens in the app's window, in a browser and in the iPhone, iPad and Android apps.
+On a phone, tap a file to read its lines, go back to the list, and press **Done** to return to the card; an iPad keeps the files beside the lines.
 
 **Files to save.**
 A change can bring files for you to keep, such as a document it edits or a picture made from it.

@@ -66,6 +66,7 @@ import { keepHarbourCardFiles } from "./phoneCardFiles";
 import { phoneCardReadControls } from "./phoneCardReads";
 import { carriedHeard, raiseCarriedCard, raiseLateCard, showCarriedPast } from "./phoneCarried";
 import { phoneCatchUpCommands } from "./phoneCatchUp";
+import { phoneChange } from "./phoneChange";
 import { keepChoiceEngine, phoneChoiceBody, STALL_SCRIPT } from "./phoneChoiceCard";
 import {
   type ControlAnswer,
@@ -301,6 +302,7 @@ export async function startPhoneHome(
   const cardRequests: { channel: string; args: unknown }[] = [];
   const newCards = phoneNewCards(core);
   const capture = phoneCapture(core, cardRequests);
+  const change = phoneChange(core, userData, cardRequests);
   /** INF-5445 piece 2: each change the phone sent to a card's draft, as it arrived. */
   const draftChanges: unknown[] = [];
   let draftCardId = "";
@@ -3040,7 +3042,7 @@ export async function startPhoneHome(
           await removeEveryDevice(core, await controlBody(request));
           break;
         // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the heavy cards, the catch-up commands, the appearance commands, the take-over, the brings, a computer that cannot confirm, the secret uses, the project filter, the tasks-rest part, the Tasks search and the row moves of the talk-tasks part, the run card, the task's browser, the launch pictures, the panels' runbook, app panel and press controls and the new cards answer every other request.
-        default:
+        default: {
           result = await phoneCrewCardCommand(core, `${request.method} ${command}`);
           result ??= await moveReach.command(`${request.method} ${command}`);
           result ??= await heavyCards.command(`${request.method} ${command}`);
@@ -3070,17 +3072,15 @@ export async function startPhoneHome(
           result ??= await call?.command(core, `${request.method} ${command}`, () =>
             controlBody(request),
           );
-          result ??= await panels.command(`${request.method} ${command}`);
-          result ??= await bigHome.command(`${request.method} ${command}`, () =>
-            controlBody(request),
-          );
-          result ??= await capture.command(`${request.method} ${command}`);
-          result ??= await newCards.command(
-            `${request.method} ${command}`,
-            await controlBody(request),
-          );
-          result ??= await keyring?.command(core, root, `${request.method} ${command}`, restart);
+          const asked = `${request.method} ${command}`;
+          result ??= await panels.command(asked);
+          result ??= await bigHome.command(asked, () => controlBody(request));
+          result ??= await capture.command(asked);
+          result ??= await change.command(asked);
+          result ??= await newCards.command(asked, await controlBody(request));
+          result ??= await keyring?.command(core, root, asked, restart);
           if (result === undefined) return { status: 404 };
+        }
       }
       return { status: 200, body: result };
     } catch (error) {

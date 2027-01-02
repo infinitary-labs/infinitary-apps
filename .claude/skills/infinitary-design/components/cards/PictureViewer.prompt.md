@@ -133,6 +133,12 @@ On the card the count is the only thing that gains anything: a small arrow after
 **Keys**: the arrows, Home and End move through the list, Enter opens a file; on a file `←` `→` go to the one before and after, and the reading keys scroll it; `Esc` closes, and focus returns to the count.
 In a narrow window a file's counts leave the header, since the list names them.
 
+**On the phone** the change opens in the log reader's sheet, in the app's own type, colors and text size.
+The files are native rows, at least 44 pt on iPhone and 48 dp on Android, each with its counts at its end, or under its name at the largest text sizes.
+One file's lines push over them, in the look above, with the file's counts in the log reader's bar at the foot and every button a full touch target.
+On an iPad with room the files stay beside the lines, 280 pt wide, the open file on `--bg-2`.
+"Try again" and "Read the newer version" are the secondary choice button; Done closes, back to the card as it was.
+
 **Pictures not sent yet.**
 A picture still waiting in a message box opens on the same surface from its chip's thumbnail ([VoiceInput](../voice/VoiceInput.prompt.md), "Waiting pictures"), titled "Pictures not sent yet", paging that box's waiting pictures in their order and opening at the one pressed.
 Its header carries **Remove from message**, a ghost `Button` between the count and Close: it takes the shown picture out of the draft and shows the next one, or the one before at the end, with the count following; on the last picture it closes the viewer and the focus goes to the box's field.

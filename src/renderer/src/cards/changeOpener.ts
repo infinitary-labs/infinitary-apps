@@ -1,5 +1,5 @@
-import { SETTLE_CHANGE_MARK, splitSettleFacts } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
+import { SETTLE_CHANGE_MARK, splitSettleFacts } from "@shared/settleFacts";
 
 /**
  * The entry to a change's files (docs/card-authoring.md, "Reading a change's

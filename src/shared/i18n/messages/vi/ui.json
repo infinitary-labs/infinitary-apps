@@ -101,6 +101,7 @@
   "uiChangeReaderSizes": "{before} → {after}",
   "uiChangeReaderTooLarge": "Thay đổi của tệp này quá lớn để hiển thị ở đây.",
   "uiChangeReaderTryAgain": "Thử lại",
+  "uiChangeReaderUnreachable": "Không thể đọc thay đổi này. Hãy thử lại khi máy tính của bạn trong tầm với.",
   "uiChangeReaderUnreadable": "Không thể đọc thay đổi này. Máy tính của bạn có thể không còn giữ phiên bản này.",
   "uiChecksCancelledHeading": "Bị hủy trước khi xong",
   "uiChecksCountCancelled": "{count} bị hủy",

@@ -190,30 +190,68 @@ export function pageOfDiff(
   };
 }
 
+/** The signs stay for the eye alone: as plain generated text, TalkBack stops at each one as well as at its line. */
+const SILENT_SIGNS = Object.entries({ addition: "+", deletion: "-" })
+  .map(
+    ([kind, sign]) =>
+      `[data-line-type="change-${kind}"][data-line]::before { content: "${sign}" / ""; }`,
+  )
+  .join("\n");
+
+/**
+ * On iPhone and iPad a line's label stands on an empty element of its own. iOS gives a named line its own words as a
+ * value too, hidden or not, and VoiceOver on iPad then says them twice. It lies behind the words, which a finger still
+ * selects.
+ */
+const stopsBehind = () => CSS.supports("-webkit-touch-callout", "none");
+const STOP_BEHIND = `
+[data-line] { position: relative; isolation: isolate; }
+[data-stop] { position: absolute; inset: 0; z-index: -1; }`;
+
 /** What a changed line is, in words: its sign and tint say it only to the eye. */
-function nameChangedLines(container: HTMLElement): void {
-  const words = {
+function nameLines(container: HTMLElement, whole: boolean): void {
+  const words: Record<string, string> = {
     "change-addition": m.uiChangeReaderAdded(),
     "change-deletion": m.uiChangeReaderDeleted(),
   };
-  for (const [type, label] of Object.entries(words))
-    for (const line of container.shadowRoot?.querySelectorAll(
-      `[data-line][data-line-type="${type}"]`,
-    ) ?? []) {
+  // The numbers stand in a column of their own, which a screen reader would read down before the first line.
+  if (whole)
+    for (const column of container.shadowRoot?.querySelectorAll("[data-gutter]") ?? [])
+      column.setAttribute("aria-hidden", "true");
+  const behind = whole && stopsBehind();
+  for (const line of container.shadowRoot?.querySelectorAll<HTMLElement>("[data-line]") ?? []) {
+    const word = words[line.dataset.lineType ?? ""];
+    if (!whole) {
+      if (!word) continue;
       line.setAttribute("role", "group");
-      line.setAttribute("aria-label", label);
+      line.setAttribute("aria-label", word);
+      continue;
     }
+    const label = [line.dataset.line, word, line.textContent.trimEnd()].filter(Boolean).join(" ");
+    for (const part of line.children) part.setAttribute("aria-hidden", "true");
+    const stop = behind ? document.createElement("span") : line;
+    // Safari's engine reads a "text" element as one; one that knows no such role takes the next.
+    stop.setAttribute("role", "text group");
+    stop.setAttribute("aria-label", label);
+    if (stop === line) continue;
+    stop.setAttribute("data-stop", "");
+    line.querySelector(":scope > [data-stop]")?.remove();
+    line.append(stop);
+  }
 }
 
 /**
  * Draws one page of a file's lines into `into`, plain at once and colored as
- * its language's grammar arrives. Answers how to take it down.
+ * its language's grammar arrives. Answers how to take it down. `whole` gives a
+ * screen reader each line as one stop with its number, for a finger that would
+ * else stop at every number and every colored word.
  */
 export function drawDiffPage(
   into: HTMLElement,
   path: string,
   hunks: readonly ChangeHunk[],
   onRoot: (root: ShadowRoot) => () => void,
+  whole = false,
 ): () => void {
   prepare();
   const page = pageOfDiff(path, hunks);
@@ -229,6 +267,7 @@ export function drawDiffPage(
     disableFileHeader: true,
     // The home cuts each line and the note under it counts what is left; Diffs would cut it again, with its own button.
     tokenizeMaxLineLength: 0,
+    ...(whole ? { unsafeCSS: SILENT_SIGNS + (stopsBehind() ? STOP_BEHIND : "") } : {}),
     renderAnnotation: ({ metadata }) => {
       const note = document.createElement("div");
       note.setAttribute("data-change-note", "");
@@ -238,7 +277,7 @@ export function drawDiffPage(
     onPostRender: (container, _instance, phase) => {
       if (phase === "unmount") return;
       if (container.shadowRoot && !forget) forget = onRoot(container.shadowRoot);
-      nameChangedLines(container);
+      nameLines(container, whole);
     },
   };
   const drawing = new FileDiff<Note, undefined>(options);

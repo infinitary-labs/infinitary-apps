@@ -27,6 +27,8 @@ object PhoneCardPage {
     /** The catalog file the page loads before its runtime: the catalog and the language the runtime sets. */
     const val WORDS = "$ORIGIN/assets/cards/CardCatalog.generated.js"
     const val RUNTIME = "$ORIGIN/assets/cards/CardHost.generated.js"
+    /** The page that draws one changed file's lines (docs/android/changes-lines.md). */
+    const val LINES = "$ORIGIN/assets/cards/ChangeLines.generated.js"
 
     /**
      * The answer to a request for `address`. `loaded` says the page has finished loading: the page asks for its words
@@ -38,6 +40,15 @@ object PhoneCardPage {
         method != "GET" -> Answer.Nothing
         !loaded && (address == WORDS || address == RUNTIME) -> Answer.Runtime
         PhoneCardAssets.served(address) != null -> Answer.Asset
+        else -> Answer.Nothing
+    }
+
+    /** The answer on the lines page, which holds no body: its two scripts while it loads and the app's own fonts, and nothing else. */
+    fun lines(address: String, mainFrame: Boolean, method: String, loaded: Boolean): Answer = when {
+        mainFrame && address.startsWith("data:") -> Answer.Page
+        method != "GET" -> Answer.Nothing
+        !loaded && (address == WORDS || address == LINES) -> Answer.Runtime
+        PhoneCardAssets.served(address)?.first == PhoneCardAssets.FONTS -> Answer.Asset
         else -> Answer.Nothing
     }
 }

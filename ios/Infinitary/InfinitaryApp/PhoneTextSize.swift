@@ -17,4 +17,11 @@ enum PhoneTextSize {
     }
 
     static func scale(for size: DynamicTypeSize) -> Double { scale(for: UIContentSizeCategory(size)) }
+
+    /// The factor a changed file's lines draw at, which keeps growing at the accessibility sizes: they wrap on a page
+    /// that scrolls, so no label of theirs runs out of room.
+    static func linesScale(for size: DynamicTypeSize) -> Double {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
+        return Double(UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits).pointSize / macBody)
+    }
 }

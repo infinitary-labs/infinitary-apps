@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,6 +87,9 @@ private fun CardFactsStrip(card: PhoneCard, facts: String, slot: CardFactsSlot, 
     val dark = LocalDark.current
     val colorTheme = LocalColorTheme.current
     val context = LocalContext.current
+    // Read as it is pressed: the strip is built once for its words.
+    val openers by rememberUpdatedState(LocalCardOpeners.current)
+    val isFront by rememberUpdatedState(front)
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current.density
     val stripCard = remember(card, facts) { card.factsStrip(facts) }
@@ -109,6 +113,7 @@ private fun CardFactsStrip(card: PhoneCard, facts: String, slot: CardFactsSlot, 
                     override fun link(uri: android.net.Uri) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) } }
                     override fun notice(words: String) { session.say(words, card.id) }
                     override fun present(presentation: JsonElement) {}
+                    override val readChange = { if (isFront) openers?.change?.invoke(card.id) ?: Unit }
                     override fun sound(clip: JsonElement) {}
                     override fun expand(place: PhoneCardPlace) {}
                     override suspend fun action(id: String, value: JsonElement): JsonElement = throw IllegalStateException()

@@ -101,6 +101,7 @@
   "uiChangeReaderSizes": "{before} → {after}",
   "uiChangeReaderTooLarge": "此檔案的變更太大，無法在這裡顯示。",
   "uiChangeReaderTryAgain": "再試一次",
+  "uiChangeReaderUnreachable": "無法讀取此變更。請在可以連線到你的電腦時重試。",
   "uiChangeReaderUnreadable": "無法讀取此變更。你的電腦可能已不再保留這個版本。",
   "uiChecksCancelledHeading": "完成前遭取消",
   "uiChecksCountCancelled": "{count} 項已取消",

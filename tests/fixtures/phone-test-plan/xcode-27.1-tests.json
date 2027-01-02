@@ -159,6 +159,7 @@
   "InfinitaryUITests/PhoneJourney/testPanelsTab",
   "InfinitaryUITests/PhoneJourney/testProjectFilter",
   "InfinitaryUITests/PhoneJourney/testProjectFilterCards",
+  "InfinitaryUITests/PhoneJourney/testReadAChange",
   "InfinitaryUITests/PhoneJourney/testReaderCardUnsafeLine",
   "InfinitaryUITests/PhoneJourney/testRevisedCardScrollsToItsChoices",
   "InfinitaryUITests/PhoneJourney/testRevisionKeepsTheThreadShowing",

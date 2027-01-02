@@ -127,6 +127,8 @@ export const cardRequests = {
   file: "inf:cards:file",
   // A crewmate's card held for its close-out, a card away for its critique or advice among them, brought forward on a tap.
   show: "inf:cards:show",
+  // The files of the change a merge card offers, and one of those files' lines, a page at a time.
+  changeFiles: "inf:cards:change-files", changeLines: "inf:cards:change-lines",
 };
 
 export const diagnosticsRequest = "inf:settings:sharing:phone";

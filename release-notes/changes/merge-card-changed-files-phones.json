@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "merge-card-changed-files-phones",
+      "kind": "feature",
+      "area": "devices",
+      "title": "Read a change's lines on iPhone, iPad and Android",
+      "body": "Tap the line count at the foot of a merge card to see the files it changes, then tap a file to read its added and deleted lines in your color theme. An iPad keeps the files beside the lines. Tap Done to return to the card, with your picks and your words as you left them.",
+      "picture": {
+        "dark": "merge-card-changed-files-phones-dark.webp",
+        "light": "merge-card-changed-files-phones-light.webp",
+        "alt": "An iPad showing a change's files on the left, each with its line counts, and the open file's added and deleted lines on the right"
+      },
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

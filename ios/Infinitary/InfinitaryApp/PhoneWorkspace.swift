@@ -131,6 +131,8 @@ extension EnvironmentValues {
     var report: PhoneReportOpening?
     /// The card whose Share sheet, or From the link sheet, is open (docs/card-links.md, "Sharing from the app").
     var share: PhoneShareOpening?
+    /// The card whose change is being read (docs/ios.md, "A change's lines").
+    var change: PhoneChangeOpening?
     var linkInput: PhoneShareOpening?
     /// The card whose Share new version the View menu asked for, for that card's pane to press (PhoneCardNewVersions.swift).
     var newVersionAsk: String?
@@ -762,6 +764,9 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         }
         .sheet(item: Binding(get: { messageContext.share }, set: { messageContext.share = $0 })) { opening in
             PhoneShareSheet(session: session, opening: opening)
+        }
+        .sheet(item: Binding(get: { messageContext.change }, set: { messageContext.change = $0 })) { opening in
+            CardChangeView(cardID: opening.cardID, session: session)
         }
         .sheet(item: Binding(get: { messageContext.linkInput }, set: { messageContext.linkInput = $0 })) { opening in
             PhoneLinkInputSheet(session: session, opening: opening).environment(messageContext)

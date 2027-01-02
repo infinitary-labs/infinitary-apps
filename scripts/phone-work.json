@@ -67,6 +67,16 @@
       "launches": 1
     }
   },
+  "cards-change": {
+    "iphone": {
+      "reads": 900,
+      "launches": 1
+    },
+    "ipad": {
+      "reads": 900,
+      "launches": 1
+    }
+  },
   "cards-form": {
     "iphone": {
       "reads": 614,

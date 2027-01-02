@@ -75,6 +75,9 @@
     // Browser measurements and the branch guard expand the same per-screen findings.
     "scripts/languageDebt.ts",
     "scripts/token-css.ts",
+    // The rewrite an older web view's colors go through, and the forms its browser test draws both ways.
+    "scripts/phone-light-dark.ts",
+    "tests/helpers/lightDarkForms.ts",
     // The home's drafts for one window, shared by the browser layer and the window's unit test.
     "tests/helpers/cardDraftStandIn.ts",
     "tests/helpers/loadClock.ts",

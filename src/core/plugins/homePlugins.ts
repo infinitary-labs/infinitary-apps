@@ -246,7 +246,7 @@ export async function startHomePlugins({
           pluginRecords.get(item)?.kind === "runbook"
             ? removeRunbook(item)
             : removeAddedPanel(item);
-        background.start("after-decline", removal.catch(failed(item)));
+        background.start("note-failed-removal", removal.catch(failed(item)));
         return;
       }
       if (projectRunbooks && id.startsWith(PROJECT_RUNBOOK_CONSENT)) projectRunbooks.decline(id);

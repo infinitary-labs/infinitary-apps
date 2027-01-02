@@ -147,7 +147,7 @@ export function discordIntegration(options: DiscordIntegrationOptions): DiscordB
   })();
   // Apart from the first read, so a view push that throws leaves every later call able to run.
   background.start(
-    "after-discord-integration",
+    "tell-loaded-discord-bots",
     loaded
       .then(() => {
         if (kept.whole && kept.present) options.changed();

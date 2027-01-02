@@ -867,7 +867,7 @@ export class KeptMerge {
       return;
     }
     background.start(
-      "after-directions-changed",
+      "run-stale-approvals",
       reading
         .then(() => this.runStale())
         .catch((caught: unknown) => {

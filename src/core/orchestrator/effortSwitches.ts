@@ -308,7 +308,7 @@ export class EffortSwitches {
       if (this.runs.get(taskId) === run) this.runs.delete(taskId);
       this.deps.host.broadcastCrewCounts();
     };
-    background.start("after-run", run.then(ended, ended));
+    background.start("end-effort-switch", run.then(ended, ended));
     this.deps.host.broadcastCrewCounts();
     return run;
   }

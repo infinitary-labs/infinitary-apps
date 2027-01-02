@@ -936,7 +936,7 @@ export class CrewSessions {
     const opened = () => {
       if (this.resuming.get(taskId) === resuming) this.resuming.delete(taskId);
     };
-    background.start("after-resume-task", resuming.then(opened, opened));
+    background.start("forget-finished-resume", resuming.then(opened, opened));
     return resuming;
   }
 

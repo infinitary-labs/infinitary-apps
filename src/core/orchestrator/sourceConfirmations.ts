@@ -56,7 +56,7 @@ export class SourceConfirmations {
       return true;
     }
     background.start(
-      "after-move",
+      "confirm-source-move",
       line.applied.then(() => this.confirmMove(taskId, at)),
     );
     return (await line.confirmed.catch(() => false)) && this.settledMove(taskId, at);

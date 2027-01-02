@@ -467,7 +467,7 @@ export class AccountHolds {
       }),
     );
     background.start(
-      "after-moves-read",
+      "send-held-account-moves",
       moves
         .then((found) => {
           this.reading.delete(once);

@@ -1095,7 +1095,7 @@ export class CardActions {
     if (chosen.sendDraft && card.taskId && card.offerId && captains) {
       const taskId = card.taskId;
       background.start(
-        "after-act",
+        "send-draft-only",
         this.core.options.sendDraftOnly!(taskId, card.id, card.offerId, chosen.sendDraft)
           .finally(() =>
             this.steerChoice(taskId, card, hand, { ...choice, draftOnly: true }, undefined, kept),

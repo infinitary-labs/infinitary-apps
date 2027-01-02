@@ -1206,7 +1206,10 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   // A program's parts get their briefs through tests/helpers/crewHarness.ts.
   {
     owns: (path) => path === "src/core/program/programRunner.ts",
-    readers: ["src/core/orchestrator/crewPrograms.test.ts"],
+    readers: [
+      "src/core/orchestrator/crewPrograms.from.git.test.ts",
+      "src/core/orchestrator/crewPrograms.test.ts",
+    ],
   },
   // The Codex setup two placed tests share, tests/helpers/placedCodex.ts, puts
   // real Pi's runtime one import past what the reach counts.

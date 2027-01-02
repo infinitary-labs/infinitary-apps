@@ -908,7 +908,28 @@ never as a choice,
 the values stay only in the card's state and are cleared once kept,
 and Don't save is sent like any other choice (`docs/secrets.md`,
 "Asking to keep a secret").
-A bring from another tool draws one tick row per secret between the body and the buttons (`PhoneSecretBring`, `PhoneCardBring.swift`), each with its name, its place and why a row is unticked or cannot be ticked, then one line saying what the crewmate gets, as the Mac draws them: Bring into Secrets waits for a tick and sends only its pass and the ticked rows' ids in their own request (`inf:secrets:bring`), and a Bring the computer cannot finish says why beside the buttons; a bring that hands kept keys to its program adds a line under the rows saying Bring asks for Face ID, as Only this time does, and its Bring carries the phone's signed Allow, or, on a phone not set up to approve, says where to turn that on and sends nothing; while the computer cannot confirm the person, that line and a Bring name the devices set up to approve there instead, and with none they say to turn on Approves secret uses on this phone where the computer's administrator can confirm it in the terminal, and the line is left out elsewhere; on an iPad's keyboard Tab reaches the rows, the arrows move between them, Space ticks and Return brings (`docs/secrets.md`, "Bringing secrets from another tool").
+A bring from another tool draws one tick row per secret between the body and the buttons (`PhoneSecretBring`,
+`PhoneCardBring.swift`),
+each with its name,
+its place and why a row is unticked or cannot be ticked,
+then one line saying what the crewmate gets,
+as the Mac draws them:
+Bring into Secrets waits for a tick and sends only its pass and the ticked rows' ids in their own request (`inf:secrets:bring`),
+and a Bring the computer cannot finish says why beside the buttons;
+a bring that hands kept keys to its program adds a line under the rows saying Bring asks for Face ID,
+as Only this time does,
+and its Bring carries the phone's signed Allow,
+or,
+on a phone not set up to approve,
+says where to turn that on and sends nothing;
+while the computer cannot confirm the person,
+that line and a Bring name the devices set up to approve there instead,
+and with none they say to turn on Approves secret uses on this phone where the computer's administrator can confirm it in the terminal,
+and the line is left out elsewhere;
+on an iPad's keyboard Tab reaches the rows,
+the arrows move between them,
+Space ticks and Return brings (`docs/secrets.md`,
+"Bringing secrets from another tool").
 The host’s saved-sign-in choice needs no local browser page and is sent like any other choice.
 A card its author ended,
 or its task's close took down unanswered,

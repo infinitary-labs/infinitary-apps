@@ -1415,9 +1415,15 @@ Wherever the sidebar shares the window, an open Duo in either pose or an iPad on
 Maximized, the card takes the window less 16-point gutters, from the top bar to its pager, the sidebar and the message box wait hidden with their state kept, and the control reads Restore card with inward arrows (`PhoneLayout.maximized`).
 The choice is saved on the device beside Theme (`PhoneCardMaximized`), so it holds from card to card, through a turn or a fold and after a relaunch; opening a task's record in the panel's place restores the card so the record shows.
 It shows only while a card shows, and never on an iPhone, a closed Duo or an upright iPad, which have no sidebar beside the card.
-On a foldable's pages a task's record opens in the Tasks panel's place, with a "Tasks" way back that Command-[ also presses, since the card beside it keeps Shift-Command-M for its minus, instead of as a sheet; another task's key in it opens that record there too, and an iPad keeps its sheet.
+On a foldable's pages a task's record opens in the Tasks panel's place,
+with a "Tasks" way back that Command-[ also presses,
+since the card beside it keeps Shift-Command-M for its minus,
+instead of as a sheet;
+another task's key in it opens what that task waits on the captain with on Home,
+or else its record there too,
+and an iPad keeps its sheet.
 A card's task key, a panel's pointing and the crew scene's Open task reach it through the sidebar's Tasks list, which then answers them alone: the Tasks tab kept away does not (`phoneTasksTakesPoints`).
-A crewmate's summary's Open task opens a record there as well, through the same path as a panel's press (`pointTask`).
+A crewmate's summary's Open task opens the task as its key does, a record there as well, through the same path as a panel's press (`pointTask`).
 On its side, open or half folded, with the keyboard up for the message box, a card's reply or a text box in a panel's own card on Home (`panelCardTyping`), the card keeps the page above the fold while the panel waits under the keyboard (`PhoneLayout.Pages.typing`).
 Typing in the message box itself, the message box rides over the keyboard, growing upward with its draft and so under the card's pager where the keyboard fills the lower page.
 Wherever the window has a fold, open on its side, half folded or like a book, a card's reply or a text box in a panel's own card steps the pager, the message box and its last turn aside, as on every other device (INF-3468, INF-4350), so the card keeps the room above the keyboard.

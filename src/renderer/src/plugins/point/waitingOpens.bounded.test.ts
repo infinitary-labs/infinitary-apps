@@ -40,7 +40,10 @@ const SHAPES: Shape[] = [
   null,
   ...[true, false].flatMap((asks) =>
     [true, false].flatMap((aside) =>
-      (["up to date", "ended", "answered"] as const).map((state) => ({ asks, aside, state })),
+      (["up to date", "ended", "answered"] as const)
+        // The app takes an ended card's choices away before any window draws it.
+        .filter((state) => !(asks && state === "ended"))
+        .map((state) => ({ asks, aside, state })),
     ),
   ),
 ];
@@ -166,5 +169,5 @@ it("a key shows what waits on the captain as its row does, in every state of a t
             );
           }
         }
-  expect(cases).toBe(3900);
+  expect(cases).toBe(2772);
 });

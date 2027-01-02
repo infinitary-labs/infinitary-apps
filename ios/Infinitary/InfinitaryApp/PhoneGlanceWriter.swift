@@ -102,8 +102,8 @@ struct PhoneGlanceWatch: View {
     }
 }
 
-/// INF-7417: a widget tap that opens a place in the app rather than a card: a working task's record in Tasks, Home ready
-/// to type, or Home. The workspace of the computer it names takes it once and lets the model drop it.
+/// INF-7417: a widget tap that opens a place in the app rather than a card: a working task as its key opens it, Home
+/// ready to type, or Home. The workspace of the computer it names takes it once and lets the model drop it.
 struct PhoneGlanceOpening: Equatable {
     enum Place: Equatable { case task(String), message, home }
     let place: Place

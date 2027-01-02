@@ -93,6 +93,58 @@ it("a key pressed in the conversation brings its card up in front of it, and Esc
   expect(shown()).toBe(CONVERSATION_ENTRY_ID);
 });
 
+/** The home puts a card up at its door, and the window hears it pointed at before the door answers. */
+function onItsWay(task: Partial<TaskDetail>, up: Card[] = [], meanwhile = () => {}) {
+  const { minimized: _aside, ...held } = aside("held", { taskId: "rfc" });
+  const arrive = async () => {
+    meanwhile();
+    useShellStore.setState((s) => ({ cards: [...s.cards, held] }));
+    useShellStore.getState().applyEvent({ type: "open_card_shown", cardId: "held" });
+    return { ok: true, text: "" };
+  };
+  const row = { ...rfcTask, status: "open", activity: null, ...task } as TaskDetail;
+  vi.stubGlobal("window", {
+    infinitary: {
+      cards: {
+        show: arrive,
+        minimize: async () => {},
+        list: async () => useShellStore.getState().cards,
+      },
+      task: { run: arrive },
+      tasks: { detail: async () => ({ ...row, waitingCardId: "held" }) },
+    },
+  });
+  screen.board = { seq: 1, at: 1, tasks: [row], projects: [], links: [] } as unknown as TaskBoard;
+  useShellStore.setState({ cards: up });
+  useShellStore.getState().openConversation();
+}
+const putOff = { requiredAction: { state: "deferred", cardId: "held" } } as Partial<TaskDetail>;
+const away = { awayCardId: "held" } as Partial<TaskDetail>;
+/** A card away waits on nobody by itself: what makes its task wait is a note put aside. */
+const note = aside("note", { taskId: "rfc" });
+
+it.each([
+  ["a step put off", putOff, []],
+  ["a card away for its critique", away, [note]],
+])(
+  "Esc comes back to the conversation from %s, which the home puts up first",
+  async (_what, task, up) => {
+    onItsWay(task, up);
+    await openTaskFromKey({ id: "rfc" });
+    expect(broughtUp()).toEqual({ card: "held", records: 0 });
+    expect(shownEntry(useShellStore.getState())?.id).toBe("held");
+    useShellStore.getState().returnToConversation();
+    expect(shownEntry(useShellStore.getState())?.id).toBe(CONVERSATION_ENTRY_ID);
+  },
+);
+
+it("a conversation the captain closes while the card is on its way stays closed", async () => {
+  onItsWay(putOff, [], () => useShellStore.getState().closeConversation());
+  await openTaskFromKey({ id: "rfc" });
+  expect(broughtUp()).toEqual({ card: "held", records: 0 });
+  expect(useShellStore.getState().conversation).toBeNull();
+});
+
 it("the row of a put-aside card with no task brings it up, however long the card's id", async () => {
   const id = `card-fm-${"a1b2c3d4".repeat(7)}`;
   show(aside(id, { author: "firstmate" }), []);

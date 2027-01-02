@@ -1,4 +1,3 @@
-import { isReadyDecision } from "@shared/cardStanding";
 import { type Card, onStage } from "@shared/cards";
 import { boardRowIdSchema, minimizedRowId } from "@shared/rowIds";
 import { waitsOnCaptain } from "@shared/stepWaits";
@@ -117,13 +116,12 @@ export function putAsideCardOf(taskId: string): string | null {
  * does not wait for a task lookup, and one put aside comes back at the press
  * (primitives/predicted-changes.md), or the window says why it did not. A task key
  * comes here only while its task waits (`openTaskFromKey`), with the row it was
- * drawn from as `known`, and from the conversation with where its card opens as `target`.
+ * drawn from as `known`.
  */
 export async function openTask(
   value: OpenTaskValue,
   since = pressesSoFar(),
   known?: TaskView,
-  target?: OpenTaskTarget,
 ): Promise<void> {
   const shell = useShellStore.getState();
   const standalone = shell.cards.find(
@@ -144,10 +142,7 @@ export async function openTask(
     const shown = await window.infinitary.task.run(value.taskId, "show-card");
     if (shown.ok) {
       detail = await window.infinitary.tasks.detail(value.taskId);
-      // The step's own card, before any other the task has up.
-      const cards = useShellStore.getState().cards;
-      const step = cards.find((card) => card.id === detail.waitingCardId && isReadyDecision(card));
-      waitingCardId = step?.id ?? presentTask(detail, cards).waitingCardId;
+      waitingCardId = presentTask(detail, useShellStore.getState().cards).waitingCardId;
     }
   }
   // A card away for its critique or advice comes forward early from its task's row
@@ -162,7 +157,7 @@ export async function openTask(
       cardId:
         waitingCardId ?? newestTaskCard(detail, useShellStore.getState().cards, broughtBack)?.id,
     },
-    target ?? useShellStore.getState(),
+    useShellStore.getState(),
     since,
   );
 }
@@ -185,19 +180,6 @@ function newestTaskCard(
   );
 }
 
-/**
- * Where a key pressed in the conversation opens its card: in front of the
- * conversation, which Esc and Hide return to, as a card a tile there opens.
- * One that closed while the card was on its way gets the card alone.
- */
-const overConversation: OpenTaskTarget = {
-  focusCard: (cardId, since) => {
-    const shell = useShellStore.getState();
-    return shell.openCardFromConversation(cardId, since) || shell.focusCard(cardId, since);
-  },
-  openRecord: (taskId) => useShellStore.getState().openRecord(taskId),
-};
-
 /** What a card, a record or a past card is drawn in on the stage. */
 const CARD_SURFACE = "[data-card-presentation]";
 
@@ -207,6 +189,8 @@ const CARD_SURFACE = "[data-card-presentation]";
  * what the task's row does, unless what waits is the very card the press was
  * on (`at`, the element pressed). Otherwise it opens the task's record, and
  * Hide returns to the card that was shown.
+ * From the conversation the card opens in front of it, also when the home has
+ * to put the card up first (`pressedInConversation`).
  */
 export async function openTaskFromKey(
   task: Pick<TaskView, "id"> & Partial<TaskView>,
@@ -223,13 +207,18 @@ export async function openTaskFromKey(
   if (row && waitsOnCaptain(presentTask(row, shell.cards))) {
     const shown = shownByRow(row, shell.cards);
     const waits = shown === "asks" ? (row.requiredAction?.cardId ?? row.awayCardId) : shown?.cardId;
-    if (shown && (waits === undefined || waits !== pressedOn))
-      return openTask(
-        { taskId: task.id },
-        since,
-        row,
-        inConversation ? overConversation : undefined,
-      );
+    if (shown && (waits === undefined || waits !== pressedOn)) {
+      if (!inConversation) return openTask({ taskId: task.id }, since, row);
+      const pressed = { taskId: task.id, cardId: waits };
+      useShellStore.setState({ pressedInConversation: pressed });
+      try {
+        return await openTask({ taskId: task.id }, since, row);
+      } finally {
+        useShellStore.setState((s) =>
+          s.pressedInConversation === pressed ? { pressedInConversation: null } : s,
+        );
+      }
+    }
   }
   // A key pressed in the conversation's column leaves the keyboard on the key there; Esc would
   // then close the conversation rather than the record, so the card's column takes it, as it does

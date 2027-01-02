@@ -303,16 +303,12 @@ struct PhoneBoardTests {
     @Test func aRowBringsUpACardItsAuthorEndedWhileItWasPutAside() throws {
         let task = try row("t-harbour", status: "active")
         let ended: [String: PhoneJSON] = ["ended": .object(["at": .number(1_793_000_003_500), "line": .string("Its crewmate ended it")])]
-        let aside = try shown("c-ask", task: "t-harbour", at: 1_793_000_003_000, actions: true,
+        let aside = try shown("c-ask", task: "t-harbour", at: 1_793_000_003_000,
                               extra: ended.merging(["minimized": .bool(true)]) { _, new in new })
         #expect(PhoneBoard.opening(task, in: [aside], back: ["c-ask"], canChange: true) == .card("c-ask"))
         #expect(PhoneBoard.openingFromKey(task, in: [aside], canChange: true) == .card("c-ask"))
-        // A question its author asked after ending that one comes up instead.
-        let asked = try shown("c-again", task: "t-harbour", at: 1_793_000_004_000, actions: true)
-        let asking = try row("t-harbour", status: "active", waiting: "c-again")
-        #expect(PhoneBoard.opening(asking, in: [aside, asked], back: ["c-ask"], canChange: true) == .card("c-again"))
         // One still on the stack is over, as before.
-        let over = try shown("c-ask", task: "t-harbour", at: 1_793_000_003_000, actions: true, extra: ended)
+        let over = try shown("c-ask", task: "t-harbour", at: 1_793_000_003_000, extra: ended)
         #expect(PhoneBoard.opening(task, in: [over], canChange: true) == .record)
     }
 

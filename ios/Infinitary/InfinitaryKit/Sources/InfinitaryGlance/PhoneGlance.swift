@@ -139,7 +139,7 @@ extension PhoneGlance {
 public enum PhoneGlanceLink: Equatable, Sendable {
     /// A waiting card on the computer named, opened on Home as a notification's tap opens it.
     case card(id: String, computer: String)
-    /// A working task's record in Tasks, on the computer named.
+    /// A working task, opened as its key opens it, on the computer named.
     case task(id: String, computer: String)
     /// Home, with the message box ready to type.
     case message

@@ -141,6 +141,12 @@ export type StackSlice = {
    * a view of the stage of its own: window memory, never saved.
    */
   conversation: ConversationEntry | null;
+  /**
+   * The task whose key was pressed in the conversation, while its card is on
+   * its way, and that card's id when it is known: however the card arrives,
+   * `focusCard` opens it in front of the conversation, which Esc returns to.
+   */
+  pressedInConversation: { taskId: string; cardId?: string | undefined } | null;
   /** The stage's last stamped change of view (`ViewMove`). */
   viewMove: ViewMove;
   /**
@@ -592,6 +598,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     askPanelRoom: () => set((s) => ({ panelAskOver: shownEntry(s)?.id ?? null })),
     listOpen: false,
     conversation: null,
+    pressedInConversation: null,
     viewMove: { seq: 0, to: "stack", motion: "slide" },
     viewBand: 1,
     cardColumnShift: 0,
@@ -908,6 +915,17 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       const heldBackCardIds = now.heldBackCardIds.filter((id) => id !== cardId);
       const index = stackOf({ ...now, heldBackCardIds }).findIndex((card) => card.id === cardId);
       if (index < 0) return false;
+      const pressed = now.pressedInConversation;
+      if (
+        pressed &&
+        now.conversation?.opened !== cardId &&
+        now.cards.some(
+          (card) =>
+            card.id === cardId && (card.id === pressed.cardId || card.taskId === pressed.taskId),
+        ) &&
+        get().openCardFromConversation(cardId, since)
+      )
+        return true;
       const letThrough = letThroughUnder(now);
       // Pointed at from anywhere, it opens in front of the conversation too, which closes.
       if (conversationShown(now)) forgetConversationVisit();

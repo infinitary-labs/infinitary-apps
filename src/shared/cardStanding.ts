@@ -5,12 +5,12 @@ import type { Card } from "./cards.ts";
 
 /**
  * Whether a card asks the captain something now, so its task lists under
- * Waiting on you: a card with choices whose author owes no reply and has not
- * ended it, and whose Merge the host does not hold behind its change (`mergeHeldOn`). Eligibility
+ * Waiting on you: a card with choices whose author owes no reply and whose
+ * Merge the host does not hold behind its change (`mergeHeldOn`). Eligibility
  * uses the shown version, never the pending durable head.
  */
 export function isReadyDecision(card: Card): boolean {
-  return !card.awaiting && !card.ended && card.actions.length > 0 && !mergeHeldOn(card);
+  return !card.awaiting && card.actions.length > 0 && !mergeHeldOn(card);
 }
 
 /**

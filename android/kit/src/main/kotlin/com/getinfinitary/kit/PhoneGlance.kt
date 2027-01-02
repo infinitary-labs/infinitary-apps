@@ -221,7 +221,7 @@ sealed interface PhoneGlanceLink {
     /** A waiting card on the computer named, opened on Home as an alert's tap opens it. */
     data class Card(val id: String, val computer: String) : PhoneGlanceLink
 
-    /** A working task's record in Tasks, on the computer named. */
+    /** A working task, opened as its key opens it, on the computer named. */
     data class Task(val id: String, val computer: String) : PhoneGlanceLink
 
     /** Home, with the message box ready to type. */

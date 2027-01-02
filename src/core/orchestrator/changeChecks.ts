@@ -1035,8 +1035,15 @@ export class ChangeChecks {
     expected?: ForgeChange,
     notify = true,
   ): ForgePull | undefined {
-    if (!displaysPinnedContribution(record.delivery, record.branch ?? undefined)) return pull;
-    if (forge.kind === "github") {
+    const pinned = displaysPinnedContribution(record.delivery, record.branch ?? undefined);
+    const openedOther =
+      !pinned &&
+      contributesUpstream(record.delivery?.contribution) &&
+      record.delivery?.checkTarget?.opened === true &&
+      record.delivery.checkTarget.repoId === undefined &&
+      pull?.number === record.delivery.checkTarget.number;
+    if (!pinned && !openedOther) return pull;
+    if (pinned && forge.kind === "github") {
       const current = this.options.tasks.get(record.id)?.delivery;
       if (!current) return undefined;
       if (!pull) {
@@ -1094,15 +1101,18 @@ export class ChangeChecks {
       if (!matches) return undefined;
     }
     if (!pull) return undefined;
+    const draft = !pull.merged && pull.state === "open" && pull.readiness === "draft";
     const next: ContributionState = {
       number: pull.number,
       state: pull.merged ? "merged" : pull.state,
+      ...(draft ? { draft: true } : {}),
       ...(pull.updatedAt ? { updatedAt: pull.updatedAt } : {}),
     };
     const before = this.options.tasks.get(record.id)?.delivery?.contributionState;
     if (
       before?.number === next.number &&
       before.state === next.state &&
+      before.draft === next.draft &&
       before.updatedAt === next.updatedAt
     )
       return pull;

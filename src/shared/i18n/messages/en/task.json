@@ -211,6 +211,7 @@
   "taskPostureChangesRequested": "Changes requested by {who}",
   "taskPostureChangesRequestedUnnamed": "Changes requested",
   "taskPostureChecks": "Waiting for checks",
+  "taskPostureContributionDraft": "Draft until you mark it ready",
   "taskPostureCrashHeld": "The app stopped unexpectedly twice during its turn",
   "taskPostureCritique": "Critique running on {model}",
   "taskPostureCritiqueStarting": "Critique starting",

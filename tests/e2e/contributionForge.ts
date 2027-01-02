@@ -35,6 +35,7 @@ export async function startContributionForge() {
   let openedNumber: number | undefined;
   let pullDiff: ((head: string) => Promise<PullDiff>) | undefined;
   const reads: string[] = [];
+  const readiedByHand = new Set<number>();
   let branchHead: ((project: string, branch: string) => string) | undefined;
   const writes: { method: string; path: string; body: Record<string, unknown> }[] = [];
   const server = createServer(async (req, res) => {
@@ -89,8 +90,14 @@ export async function startContributionForge() {
       if (url.pathname.includes("/pulls")) {
         const source = (item: unknown) => {
           if (!item || typeof item !== "object" || !("head" in item)) return item;
-          const pull = item as { head: Record<string, unknown> };
-          return { ...pull, head: { ...pull.head, repo: { full_name: fork.full_name } } };
+          const pull = item as { number?: number; head: Record<string, unknown> };
+          return {
+            ...pull,
+            head: { ...pull.head, repo: { full_name: fork.full_name } },
+            ...(pull.number !== undefined && readiedByHand.has(pull.number)
+              ? { draft: false, mergeable_state: "clean" }
+              : {}),
+          };
         };
         value = Array.isArray(value) ? value.map(source) : source(value);
       }
@@ -139,6 +146,9 @@ export async function startContributionForge() {
     },
     env: { ...base.env, INFINITARY_GITHUB_API_URL: url },
     openedNumber: () => openedNumber,
+    readyByHand: (number: number) => {
+      readiedByHand.add(number);
+    },
     close: async () => {
       await new Promise<void>((resolve, reject) =>
         server.close((error) => (error ? reject(error) : resolve())),

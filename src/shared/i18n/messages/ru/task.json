@@ -249,6 +249,7 @@
   "taskPostureChangesRequested": "Изменения запросил {who}",
   "taskPostureChangesRequestedUnnamed": "Запрошены изменения",
   "taskPostureChecks": "Ждёт проверок",
+  "taskPostureContributionDraft": "Черновик, пока вы не отметите его как готовый",
   "taskPostureCrashHeld": "Приложение дважды неожиданно остановилось во время её хода",
   "taskPostureCritique": "Критика идёт на {model}",
   "taskPostureCritiqueStarting": "Критика запускается",

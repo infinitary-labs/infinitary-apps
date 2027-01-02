@@ -128,6 +128,7 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
                 return advice.model?.let { PhoneMessages.taskPostureAdvice(model = it) } ?: PhoneMessages.taskPostureAdviceStarting()
             }
             if (posture.maintainers == true) return PhoneMessages.taskPostureMaintainers()
+            if (posture.contributionDraft == true) return PhoneMessages.taskPostureContributionDraft()
             if (posture.putOff == "event" && posture.outside != null) return PhoneMessages.taskPosturePutOffEvent(source = posture.outside)
             if (posture.putOff == "date") return PhoneMessages.taskPosturePutOffDate()
             if (posture.putOff == "word") return PhoneMessages.taskPosturePutOffWord()

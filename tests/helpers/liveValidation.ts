@@ -83,6 +83,98 @@ export const internalUploadScenario: ValidationScenario = {
   boundary: "Release workflow, signing and live internal track",
 };
 
+/**
+ * An INF-125 prerequisite publication of the task's branch at `head`, planned,
+ * cleared by its reviewer and approved by the captain, so the next open_change consumes it.
+ */
+export function approvePrerequisitePublication(
+  tasks: TaskService,
+  taskId: string,
+  head: string,
+  publication: "draft" | "branch" = "draft",
+): void {
+  const task = tasks.get(taskId);
+  if (!task?.branch || !task.repoId) throw new Error("The seeded task has no branch or project.");
+  const scenario = {
+    id: "draft",
+    source: `Validate the isolated environment obtained by a ${publication}.`,
+    importance: "required" as const,
+    action: `Publish the prerequisite ${publication}`,
+    expected: "The isolated validation environment becomes available.",
+    adverse: "A lost response is not sent twice.",
+    environment: "Disposable project",
+    signal: `The host confirms the ${publication}.`,
+    boundary: "Actual forge publication",
+  };
+  tasks.delivery.recordLiveValidation(
+    task.id,
+    {
+      kind: "plan",
+      previousRevision: 0,
+      reason: `This scenario needs an approved ${publication}.`,
+      scenarios: [scenario],
+    },
+    { head },
+  );
+  tasks.delivery.recordLiveValidation(
+    task.id,
+    {
+      kind: "request",
+      request: {
+        kind: "effect",
+        id: "draft-once",
+        head,
+        scenario: scenario.id,
+        action: scenario.action,
+        destination: "Disposable project",
+        audience: "Project collaborators",
+        visibility: "others",
+        persistent: true,
+        purpose: "Obtain the isolated environment",
+        lastingEffects: `One ${publication} and its history`,
+        cleanup: `Remove the ${publication}; history remains`,
+        access: "Disposable account",
+        preChange: false,
+        prerequisitePublication: true,
+        publication: { repoId: task.repoId, branch: task.branch },
+      },
+    },
+    { head },
+  );
+  tasks.delivery.recordLiveValidation(
+    task.id,
+    {
+      kind: "review",
+      head,
+      revision: 0,
+      code: "clear",
+      coverage: "complete",
+      coverageReason: "The requested publication is the necessary boundary.",
+      effects: ["draft-once"],
+      omitted: [],
+      verdict: "inconclusive",
+      reason: "Code cleared; the live environment is still unavailable.",
+    },
+    {
+      head,
+      reviewer: "reviewer",
+      assignment: { head, revision: 0, scenarioRevision: 1, effects: ["draft-once"] },
+    },
+  );
+  tasks.delivery.recordLiveValidation(
+    task.id,
+    { kind: "decision", request: "draft-once", card: "approve-draft", action: "approve" },
+    { head, decision: { offer: "shown" } },
+  );
+  tasks.delivery.decideLiveValidation(task.id, {
+    card: "approve-draft",
+    offer: "shown",
+    action: "approve",
+    label: `Approve the ${publication}`,
+    head,
+  });
+}
+
 /** INF-13705's exact effect, the internal upload, asked at `head` as its builder asked it. */
 export const internalUpload = (head: string) => ({
   kind: "effect" as const,

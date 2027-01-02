@@ -1,6 +1,6 @@
 import { BATCH_CHECK } from "@shared/batches";
 import { checksStillRunning, waitsToStart } from "@shared/checkSnapshot";
-import { waitingForMaintainers } from "@shared/contributions";
+import { contributionDraftOpen, waitingForMaintainers } from "@shared/contributions";
 import { reviewWho } from "@shared/pullReview";
 import type { AccountHold, WorkPosture } from "@shared/workPosture";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -82,12 +82,20 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
       : { state: "idle", reason: "inactive", atProvider: "stuck" };
   // A contribution with the other project's maintainers moves only while a
   // check still runs on its version, or the crew has guidance to act on.
-  const maintainers = facts.checksWatched && waitingForMaintainers(record.delivery);
+  // When the app leaves a draft to the person (an asked draft, or one returned
+  // to draft after the app marked that version ready), the next step is theirs;
+  // an unasked prerequisite draft stays with the maintainers until ready.
+  const maintainers = facts.checksWatched && waitingForMaintainers(record.delivery, record.branch);
+  const contributionDraft =
+    facts.checksWatched && contributionDraftOpen(record.delivery, record.branch);
   if (maintainers && checksRunning(record))
     return { state: "active", reason: "checks", maintainers: true };
+  if (contributionDraft && checksRunning(record))
+    return { state: "active", reason: "checks", contributionDraft: true };
   const batch = pendingBatch(record);
   if (batch) return { state: "active", reason: "checks", batch };
-  if (facts.checksWatched && !maintainers) return { state: "active", reason: "checks" };
+  if (facts.checksWatched && !maintainers && !contributionDraft)
+    return { state: "active", reason: "checks" };
   if (facts.deliverable || facts.threadAwaitingAuthor)
     return {
       state: "active",
@@ -104,6 +112,7 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
     return { state: "active", reason: "timed-wait" };
   if ((facts.decisionCardOpen && !facts.mergeHeldOnly) || facts.captainGateOwed)
     return { state: "idle", reason: "captain" };
+  if (contributionDraft) return { state: "idle", reason: "captain", contributionDraft: true };
   if (maintainers) return { state: "idle", reason: "checks", maintainers: true };
   const putOff = facts.putOffWait;
   if (putOff?.kind === "word") return { state: "idle", reason: "captain", putOff: "word" };

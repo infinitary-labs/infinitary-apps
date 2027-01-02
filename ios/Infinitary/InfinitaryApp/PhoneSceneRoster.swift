@@ -386,8 +386,9 @@ struct PhoneSceneRoster {
     }
     static func words(_ task: PhoneTask, computer: Computer) -> String {
         if unknown(task, computer: computer) || task.workPosture?.state == "unknown" { return PhoneMessages.phoneSceneActivityUnknown() }
-        // The maintainers outrank the checks, as the Mac's `workPostureLabel` reads them.
+        // The maintainers and draft contribution outrank the checks, as the Mac's `workPostureLabel` reads them.
         if task.workPosture?.maintainers == true { return PhoneMessages.taskPostureMaintainers() }
+        if task.workPosture?.contributionDraft == true { return PhoneMessages.taskPostureContributionDraft() }
         if task.workPosture?.reason == "checks" { return task.workPosture?.batch != nil ? PhoneMessages.phoneSceneWaitingBatchCheck() : PhoneMessages.phoneSceneWaitingChecks() }
         return working(task) ? PhoneMessages.phoneSceneWorking() : task.state
     }

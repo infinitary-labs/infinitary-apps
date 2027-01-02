@@ -192,6 +192,7 @@
   "taskPostureChangesRequested": "{who} が変更を要求",
   "taskPostureChangesRequestedUnnamed": "変更が要求されています",
   "taskPostureChecks": "チェックを待っています",
+  "taskPostureContributionDraft": "準備完了にするまでドラフト",
   "taskPostureCrashHeld": "このタスクのターン中にアプリが予期せず2回停止しました",
   "taskPostureCritique": "{model}で批評を実行中",
   "taskPostureCritiqueStarting": "批評を開始中",

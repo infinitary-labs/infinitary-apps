@@ -249,6 +249,7 @@
   "taskPostureChangesRequested": "O zmiany prosi: {who}",
   "taskPostureChangesRequestedUnnamed": "Zażądano zmian",
   "taskPostureChecks": "Czeka na kontrole",
+  "taskPostureContributionDraft": "Wersja robocza, dopóki nie oznaczysz jej jako gotowej",
   "taskPostureCrashHeld": "Aplikacja dwukrotnie nieoczekiwanie przestała działać podczas jego tury",
   "taskPostureCritique": "Krytyka trwa, model {model}",
   "taskPostureCritiqueStarting": "Krytyka: uruchamianie",

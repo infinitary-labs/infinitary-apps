@@ -1,6 +1,8 @@
 import { inLanguage } from "@shared/i18n/current";
+import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
-import { recordAttentionWaits } from "@shared/taskWaits";
+import { taskStatusOf } from "@shared/taskPresentation";
+import { recordAttentionWaits, taskWaitStatus } from "@shared/taskWaits";
 import type { WorkPosture } from "@shared/workPosture";
 import { describe, expect, it } from "vitest";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
@@ -585,6 +587,42 @@ it("names a crew stop on the backlog wait the board's tile shows", () => {
     expect(inLanguage("de", () => backlog("plain"))).toBe("Wartet auf Starten");
   } finally {
     protocol.dispose();
+    db.close();
+  }
+});
+
+// PR #2150 review: a draft contribution resting on the person asks for no decision card,
+// so taskWaitsOf adds no decision wait and taskWaitStatus keeps the draft's own words.
+it("adds no decision wait for a draft contribution and keeps its draft status words", () => {
+  const db = openInMemoryDatabase();
+  const tasks = new TaskService({ db, strict: true, now: () => 1_000_000 });
+  try {
+    seedTask(tasks, { id: "draft", title: "Open a draft contribution", status: "idle" });
+    const posture = { state: "idle", reason: "captain", contributionDraft: true } as const;
+    const waits = taskWaitsOf({
+      record: mustTask(tasks, "draft"),
+      holding: [],
+      since: {},
+      decision: false,
+      posture,
+    });
+    expect(waits.some((wait) => wait.kind === "decision")).toBe(false);
+    const input = {
+      status: "active" as const,
+      activity: "idle" as const,
+      closedReason: null,
+      startPolicy: "when-ready" as const,
+      flags: { blocked: false, held: false, needsYou: false, ready: false },
+      children: { total: 0, closed: 0 },
+      waitingCardId: null,
+      workPosture: posture,
+      waits,
+    };
+    const reading = taskStatusOf(input);
+    expect(taskWaitStatus(input, reading, 1_000_000)).toMatchObject({
+      reason: m.taskPostureContributionDraft(),
+    });
+  } finally {
     db.close();
   }
 });

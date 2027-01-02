@@ -205,6 +205,7 @@ export function taskWaitsOf(input: {
     (record.status === "open" && askingDecision(record) !== null) ||
     (posture?.state === "idle" &&
       posture.reason === "captain" &&
+      !posture.contributionDraft &&
       // Saving put the plan away, so nothing waits on the captain until they reopen it.
       !(savedPlan && posture.putOff === "word"))
   )

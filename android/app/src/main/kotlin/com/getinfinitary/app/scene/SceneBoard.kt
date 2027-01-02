@@ -43,7 +43,13 @@ data class SceneTask(
     val backlogSince: Double? = null,
     val firstmate: String? = null,
 ) {
-    data class WorkPosture(val state: String, val reason: String, val batch: String? = null, val maintainers: Boolean? = null)
+    data class WorkPosture(
+        val state: String,
+        val reason: String,
+        val batch: String? = null,
+        val maintainers: Boolean? = null,
+        val contributionDraft: Boolean? = null,
+    )
     data class Place(val key: String, val name: String? = null)
 
     /**
@@ -143,7 +149,7 @@ class SceneBoard(
                     id = t.id, key = t.key, projectId = t.projectId, parentId = t.parentId, kind = t.kind, title = t.title,
                     status = t.status, createdAt = t.createdAt, activity = t.activity, tier = t.tier,
                     executionDeviceId = t.executionDeviceId, sandbox = t.sandbox, crewMove = t.crewMove, reviewOf = t.reviewOf, program = t.program,
-                    workPosture = t.workPosture?.let { SceneTask.WorkPosture(it.state, it.reason, it.batch, it.maintainers) },
+                    workPosture = t.workPosture?.let { SceneTask.WorkPosture(it.state, it.reason, it.batch, it.maintainers, it.contributionDraft) },
                     place = t.place?.let { SceneTask.Place(it.key, it.name) },
                     blockedBy = t.blockedBy, pinnedAt = t.pinnedAt, priority = t.priority, waitingCardId = t.waitingCardId,
                     answerNoteId = t.answerNoteId, startAttemptPhase = t.startAttempt?.phase, startPolicy = t.startPolicy,

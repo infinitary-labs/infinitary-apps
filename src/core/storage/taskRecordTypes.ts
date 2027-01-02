@@ -610,6 +610,13 @@ export type TaskDelivery = {
    * ready again under that approval once a person returns it to a draft.
    */
   reviewDraft?: import("@shared/pullReview").ReviewDraft;
+  /**
+   * Branches whose upstream contribution the crewmate asked to open or keep as
+   * a draft (`open_change` draft), recorded before the host request is sent so
+   * a lost answer loses nothing: the app never marks those drafts ready, even
+   * where a prerequisite publication's proof would.
+   */
+  askedDraft?: string[];
   /** Publication, not a branch lookup, establishes ownership of a review-only handoff. */
   ownPublishedPull?: { origin: string; branch: string; number: number; head: string; url: string };
   draftHandoff?: {

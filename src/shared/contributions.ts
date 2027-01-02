@@ -63,6 +63,7 @@ export type ContributionRoute = z.infer<typeof contributionRouteSchema>;
 export const contributionStateSchema = z.strictObject({
   number: z.number().int().positive(),
   state: z.enum(["open", "merged", "closed"]),
+  draft: z.boolean().optional(),
   updatedAt: z.string().optional(),
 });
 export type ContributionState = z.infer<typeof contributionStateSchema>;
@@ -76,20 +77,65 @@ export type ContributionCredit = {
   addresses: string[];
 };
 
+type ContributionDraftDelivery = {
+  contribution?: ContributionRoute;
+  contributionState?: ContributionState;
+  prNumber?: number;
+  headSha?: string;
+  askedDraft?: string[];
+  checkTarget?: { branch?: string };
+  validationReadiness?: {
+    head: string;
+    number: number;
+    state: "unknown" | "not-applied" | "ready";
+  };
+};
+
+/** True when the crewmate asked to open or keep this branch's upstream contribution as a draft. */
+export function askedDraftForBranch(
+  delivery: { askedDraft?: string[] } | null | undefined,
+  branch: string | null | undefined,
+): boolean {
+  return Boolean(branch && delivery?.askedDraft?.includes(branch));
+}
+
 export function waitingForMaintainers(
-  delivery:
-    | {
-        contribution?: ContributionRoute;
-        contributionState?: ContributionState;
-        prNumber?: number;
-      }
-    | null
-    | undefined,
+  delivery: ContributionDraftDelivery | null | undefined,
+  taskBranch?: string | null,
 ): boolean {
   return (
     contributesUpstream(delivery?.contribution) &&
     delivery?.contributionState?.state === "open" &&
-    delivery.contributionState.number === delivery.prNumber
+    delivery.contributionState.number === delivery.prNumber &&
+    !contributionDraftOpen(delivery, taskBranch)
+  );
+}
+
+/**
+ * True when an open upstream contribution is a draft that the app leaves to
+ * the person to mark ready on the host: either the crewmate was asked to open
+ * it as a draft, or someone returned it to draft after the app had marked this
+ * version ready. An unasked prerequisite draft that the app will mark ready
+ * itself after proof and review returns false.
+ */
+export function contributionDraftOpen(
+  delivery: ContributionDraftDelivery | null | undefined,
+  taskBranch?: string | null,
+): boolean {
+  if (
+    !contributesUpstream(delivery?.contribution) ||
+    delivery?.contributionState?.state !== "open" ||
+    delivery.contributionState.draft !== true ||
+    delivery.contributionState.number !== delivery.prNumber
+  )
+    return false;
+  const branch = delivery.checkTarget?.branch ?? taskBranch;
+  if (askedDraftForBranch(delivery, branch)) return true;
+  const readiness = delivery.validationReadiness;
+  return (
+    readiness?.state === "ready" &&
+    readiness.number === delivery.prNumber &&
+    readiness.head === delivery.headSha
   );
 }
 

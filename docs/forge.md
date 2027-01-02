@@ -223,6 +223,17 @@ GitLab opens the merge request in the source fork with the upstream target proje
 Bitbucket opens the pull request on the original repository with the fork as its source repository (`source.repository.full_name`), and reads a fork's commits in the fork.
 GitHub and Bitbucket compare a fork's owner and name without case (`contributionOriginMatches`, the kind's `foldsNames`).
 Branch-head and open-change reads retain that source identity rather than confusing an identically named upstream branch.
+When the person asks for a draft,
+`open_change` `draft` opens the contribution's new request as one (GitHub's draft, GitLab's `Draft:` title, Bitbucket's draft) through the same saved-story publisher.
+The task saves the branch for which a draft was requested (`delivery.askedDraft`,
+whichever branch `open_change` opens or updates with `draft`,
+including another branch named with `branch` or checked out) before talking to the host,
+so a lost answer loses nothing and a draft on another branch never holds back the task's own prerequisite draft.
+No check reading,
+republication or prerequisite readiness marks an asked draft ready,
+so it leaves draft only when a person marks it ready on the host;
+a prerequisite publication that nobody asked to keep as a draft still graduates automatically after its proof and review pass.
+`draft` sends nothing outside an upstream contribution or onto its request already open and ready, and its answer says when it applies.
 When GitHub refuses to open a pull request with a 403, 404 or 422, `GitHubForge.openChange` reads what it holds before it answers, and carries the facts typed on the `ForgeWriteError` (`OpenRefusalFacts`, `providers/github/openRefusal.ts`): whether the branch is on the repository the pull request reads it from, whether the sign-in can push to the project, and when it cannot, the sign-in's open pull requests there, drafts counted apart, through two search counts.
 GitHub can limit how many open pull requests an account without write access may have in a repository, answers a refused open without naming that limit, and lets only the repository's admins read it, so the count is the fact a crewmate can act on (#1989).
 `open_change` then names the count and the ways out (one closed or merged, one made a draft where drafts do not count, or a maintainer's exemption), or else a blocker, ahead of the write-access words a 403 otherwise gets; it tells the crewmate to push only when GitHub does not have the branch, or did not say, and says a branch already pushed is there (`orchestrator/openRefusalWords.ts`).
@@ -255,13 +266,20 @@ Card bindings explicitly advertise support for contribution notes; the home stil
 The host refuses both direct and reviewed merges on that contribution.
 The existing change watcher keeps reading the upstream request, records its open, merged or closed state, and steers the crewmate when the host reports new activity; while a runbook asks for the comment wake and the crewmate's conversation holds that guidance, only a change of state steers it, and new comments reach it as that wake ("Comments on a pull request").
 The crewmate reads maintainer comments through the existing host reads and pushes requested fixes to the same fork branch.
-Its waiting state says Waiting for the maintainers, and its story note's existing status line follows the confirmed external outcome.
+Its waiting state says Draft until you mark it ready when the draft was asked for or returned to draft after the app had marked that version ready,
+and Waiting for the maintainers once it is ready or while an unasked prerequisite draft waits for the app to mark it ready after proof and review;
+its story note's existing status line follows the same rule and the confirmed external outcome.
 Before a contribution opens or answers its pull request, `open_change` reads the branch's own commits, those past where its range starts, and tests each one's author and committer address with `creditable`, the batch credit's own test (`forge/contributionCredit.ts`).
 The address is read as written, since `.mailmap` changes nothing where the project lives.
 The pull request opens whatever they credit, the captain's choice of a warning over a stop: the delivery keeps the count at that version (`contributionCredit`), the status line adds how many commits credit nobody when any do, in the reader's language, and `open_change`'s answer names the count and the addresses so the crewmate reports them.
 A project the sign-in can push to reads nothing here.
 Evidence: `forge/contributionCredit.bounded.test.ts` holds the count over every branch of up to three own commits and a merge, and `tests/e2e/fork-contribution.spec.ts` the line on the note.
-While a check still runs on its version it counts as working; once only the maintainers can move it, its posture is idle and the task rests at Working's end under waiting on others, out of the Working count.
+While a check still runs on its version it counts as working;
+while it is a draft left to the person with no check running,
+its posture is idle on the person with no decision wait rather than waiting on others;
+once it is ready (or while an unasked prerequisite draft waits for automatic readiness) and only the maintainers can move it,
+its posture is idle and the task rests at Working's end under waiting on others,
+out of the Working count.
 A confirmed external merge can close a completed contribution whose saved-story note named that exact request and head, without sending another merge.
 Checks that require upstream write access are named as not run in the story; the contributor does not attempt to start the maintainers' checks or queue.
 
@@ -270,6 +288,10 @@ That is the explicit text-story fallback when fork-upload visibility has not bee
 It is not recovery from a failed or uncertain native upload, and ordinary story uploads retain their existing destination, permission and send-once checks.
 `githubStoryDestination` and `gitlabStoryDestination` separate reading the upstream description's identity from requesting upload permission; only the contribution's text route uses the description reading.
 The provider tests, `projectContributions.test.ts`, and the `fork-contribution.spec.ts` journey own these boundaries.
+`changePublication.askedDraft.test.ts` holds the asked draft's opening,
+its refusals,
+saving `askedDraft` before opening past a lost answer, holding an asked draft against prerequisite readiness, and keeping automatic prerequisite readiness for an unasked contribution draft;
+the journey runs the draft through the app and verifies its transition back to waiting for the maintainers once marked ready on the host.
 
 ## The kinds
 
@@ -6588,6 +6610,7 @@ On a saved-story host it uses the existing publisher and attachment barrier, car
 The publisher rechecks and consumes that authority after its preflight and before any upload; a failed preflight leaves the permission unused.
 Ordinary Careful publication likewise rechecks the current proof and code clearance after that asynchronous preflight.
 Once current proof and independent review pass, the host-owned `markReady` operation uses GitHub GraphQL, removes GitLab's `Draft: ` prefix or sends Bitbucket's `draft: false`; the agent-facing REST-only gateway never gains GraphQL access.
+A contribution's request whose branch the crewmate asked to open or keep as a draft (`delivery.askedDraft`, "Contributing through an owned fork") is never marked ready this way.
 The host persists an unknown readiness outcome before sending and reconciles a later ready reading without another write.
 A later still-draft reading settles that readiness attempt as not applied and permits another idempotent request, never concurrently with an outstanding attempt.
 Readiness failures remain on the task record and in tool feedback without preventing check readings.

@@ -1,3 +1,4 @@
+import { askedDraftForBranch } from "@shared/contributions";
 import { type Said, said, saidLine } from "@shared/i18n/said";
 import { acceptedValidation, runWithCarried } from "@shared/liveValidation";
 import { type Forge, type ForgeChange, ForgeError, whichIs } from "../forge";
@@ -23,14 +24,23 @@ export class DraftReadiness {
     this.options = context.options;
   }
 
-  /** Only a task-owned prerequisite draft graduates automatically after final proof and review. */
+  /**
+   * Only a task-owned prerequisite draft graduates automatically after final
+   * proof and review, and never one the crewmate opened as a draft on request.
+   */
   async readyPrerequisite(taskId: string, forge: Forge, change: ForgeChange): Promise<ForgeChange> {
-    if (change.number === undefined || this.readinessInFlight.has(taskId)) return change;
+    if (
+      change.number === undefined ||
+      this.readinessInFlight.has(taskId) ||
+      askedDraftForBranch(this.options.tasks.get(taskId)?.delivery, change.branch)
+    )
+      return change;
     this.readinessInFlight.add(taskId);
     const allowed = () => {
       const task = this.options.tasks.get(taskId);
       return (
         task?.branch === change.branch &&
+        !askedDraftForBranch(task.delivery, change.branch) &&
         reviewCoversHead(task.delivery, change.headSha) &&
         acceptedValidation(
           task.delivery?.liveValidation,

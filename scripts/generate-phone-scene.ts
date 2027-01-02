@@ -640,6 +640,8 @@ try {
       ["held after the app stopped twice", { ...read, activity: "interrupted", workPosture: { state: "idle", reason: "inactive", crashHeld: true } }],
       ["waiting for its checks", { ...read, workPosture: { state: "active", reason: "checks" }, delivery: { ...pr, ci: "red", ciStartedAt: now - 50 * min, ciFinishedAt: now - 38 * min,
         checks: checks(["failure", "success", "success"]) } }],
+      ["draft contribution, checks running", { ...read, activity: "idle", workPosture: { state: "active", reason: "checks", contributionDraft: true } }],
+      ["draft contribution, waiting on you", { ...read, activity: "idle", workPosture: { state: "idle", reason: "captain", contributionDraft: true } }],
       ["background work", { workPosture: { state: "active", reason: "job" } }],
       ["working on a computer connecting", { executionDeviceId: "dev-mini", place: { name: "Mac mini", where: "on Mac mini", reach: "connecting" } }],
       ["working on a computer out of reach", { executionDeviceId: "dev-mini", place: { name: "Mac mini", where: "on Mac mini", reach: "reconnecting" } }],

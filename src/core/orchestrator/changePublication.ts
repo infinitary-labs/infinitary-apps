@@ -51,6 +51,12 @@ import {
   storyAudience,
 } from "./changePublicationWords";
 import { ChangeRequestPublication, OPEN_STEPS } from "./changeRequestPublication";
+import {
+  DRAFT_OPEN_WORDS,
+  draftOpenAnswer,
+  recordAskedDraft,
+  recordOpenedContributionState,
+} from "./contributionDraft";
 import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { goesElsewhere, openElsewhereWords } from "./otherBranch";
@@ -722,6 +728,7 @@ export class ChangePublication extends ChangeRequestPublication {
       input.repository === undefined &&
       (input.branch === undefined || input.branch === selected.branch)
     ) {
+      if (input.draft) return DRAFT_OPEN_WORDS.contributionOnly;
       const located = this.context.locate(taskId, "open");
       if ("said" in located) return located.said;
       noteStep(OPEN_STEPS.publishing);
@@ -767,10 +774,15 @@ export class ChangePublication extends ChangeRequestPublication {
       record,
       located.repo,
     );
+    if (input.draft && !contributesUpstream(record.delivery?.contribution))
+      return DRAFT_OPEN_WORDS.contributionOnly;
     if (input.repository !== undefined) {
       const named = this.projectNamed(record, input.repository);
       if ("said" in named) return named.said;
-      if (!named.own) return this.openElsewhere(record, named.repo, input);
+      if (!named.own)
+        return input.draft
+          ? DRAFT_OPEN_WORDS.contributionOnly
+          : this.openElsewhere(record, named.repo, input);
     }
     // INF-2184: an existing branch the crewmate names opens as it is, at
     // its own head. Named none, it is the branch the working copy has
@@ -816,6 +828,8 @@ export class ChangePublication extends ChangeRequestPublication {
       if (selectedRequest !== undefined && existing?.number !== selectedRequest)
         // i18n-exempt: a tool refusal served to the crewmate
         return `The selected ${numberLabel(forge, selectedRequest)} is not the open request for ${branch}. No replacement will be opened.`;
+      if (input.draft && existing && !existing.draft)
+        return DRAFT_OPEN_WORDS.alreadyReady(forge.label(existing));
       const read =
         !own && record.deviceId
           ? await resolvePlacedBranchRead(
@@ -1151,6 +1165,16 @@ export class ChangePublication extends ChangeRequestPublication {
             reviewDraft: { number: opened.number, draft: opened.draft === true },
           });
       };
+      const keepAskedDraft = () =>
+        recordAskedDraft(this.options.tasks, taskId, branch, {
+          draft: input.draft,
+          existing: Boolean(existing),
+          squash: Boolean(input.recovery?.squash),
+        });
+      const beforePublish = (head: string) => {
+        if (validationHead) beginPublication(head);
+        keepAskedDraft();
+      };
       let change: ForgeChange;
       let described = "";
       noteStep(usesStory ? OPEN_STEPS.publishing : OPEN_STEPS.opening);
@@ -1167,14 +1191,15 @@ export class ChangePublication extends ChangeRequestPublication {
           input.recovery,
           input.around,
           {
+            beforePublish,
             ...(validationHead
               ? {
-                  beforePublish: beginPublication,
                   attests: this.context.attestsAt(taskId),
                   ...(prerequisite && !existing ? { draft: hasChangeRequests(forge.kind) } : {}),
                 }
               : {}),
             ...(reviewDraft ? { draft: true, opened: keepReviewDraft } : {}),
+            ...(input.draft ? { draft: true } : {}),
             ...(selectedRequest !== undefined ? { selectedRequest } : {}),
             ...(base ? { onto: { base, number: existing?.number } } : {}),
             ...(known ? { known: known.number } : {}),
@@ -1202,9 +1227,11 @@ export class ChangePublication extends ChangeRequestPublication {
           .filter(Boolean)
           .join(" ");
       } else if (existing) {
+        keepAskedDraft();
         ({ change, said: described } = await this.redescribe(forge, branch, existing, input));
       } else {
         beginPublication(validationHead ?? "");
+        keepAskedDraft();
         change = await forge.openChange({
           branch,
           title: input.title,
@@ -1213,7 +1240,7 @@ export class ChangePublication extends ChangeRequestPublication {
             input.base?.trim() ||
             (await this.context.workBranch(located.repo, forge, located.record)),
           ...(read === branch ? {} : { source: read }),
-          ...((prerequisite && hasChangeRequests(forge.kind)) || reviewDraft
+          ...((prerequisite && hasChangeRequests(forge.kind)) || reviewDraft || input.draft
             ? { draft: true }
             : {}),
         });
@@ -1271,10 +1298,12 @@ export class ChangePublication extends ChangeRequestPublication {
         });
       else if (!own) await this.selectOpened(record, forge, change, base);
       this.checks.noteChange(record.id, { change, forge });
+      recordOpenedContributionState(this.options.tasks, record.id, change);
       if (credit)
         this.options.tasks.delivery.recordChangeEvidence(taskId, { contributionCredit: credit });
       const next = [
         credit?.uncredited ? uncreditedCommitWords(credit) : "",
+        ...draftOpenAnswer(this.options.tasks, taskId, branch, change, input.draft),
         contributesUpstream(current.delivery?.contribution)
           ? CONTRIBUTION_DELIVERY_WORDS
           : `Read its checks with ${appTool("check_change")}. If the rest of your work needs this merged first, list it in the story's afterMerge and end this task with the merge card after the checks pass.`,

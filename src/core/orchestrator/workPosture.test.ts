@@ -32,10 +32,10 @@ const base = {
   observable: true,
   blocked: false,
 };
-function record() {
+function record(branch = "fm/task-t") {
   const db = openInMemoryDatabase();
   const tasks = new TaskService({ db });
-  seedTask(tasks, { id: "t", title: "Work", status: "idle", worktreeDir: "/scratch" });
+  seedTask(tasks, { id: "t", title: "Work", status: "idle", worktreeDir: "/scratch", branch });
   const record = tasks.get("t");
   if (!record) throw new Error("missing fixture task");
   return { db, tasks, record };
@@ -144,7 +144,16 @@ describe("rests on someone outside or on the captain's put-off", () => {
   function contribution(
     state: "pending" | "success" | null,
     reading: { complete?: boolean; problem?: string } = {},
-    watched: { readonly runWatches?: readonly RunWatch[] } = {},
+    watched: {
+      readonly runWatches?: readonly RunWatch[];
+      draft?: boolean;
+      askedDraft?: string[];
+      validationReadiness?: {
+        head: string;
+        number: number;
+        state: "unknown" | "not-applied" | "ready";
+      };
+    } = {},
   ) {
     const fixture = record();
     seedDelivery(fixture.tasks, "t", {
@@ -160,7 +169,13 @@ describe("rests on someone outside or on the captain's put-off", () => {
         fork: { id: 12, fullName: "o/widgets", origin: "https://github.com/o/widgets.git" },
         destination: "upstream",
       },
-      contributionState: { number: 41, state: "open" },
+      contributionState: {
+        number: 41,
+        state: "open",
+        ...(watched.draft ? { draft: true } : {}),
+      },
+      ...(watched.askedDraft ? { askedDraft: watched.askedDraft } : {}),
+      ...(watched.validationReadiness ? { validationReadiness: watched.validationReadiness } : {}),
       ...(state
         ? {
             checks: {
@@ -193,6 +208,50 @@ describe("rests on someone outside or on the captain's put-off", () => {
       });
     } finally {
       fixture.db.close();
+    }
+  });
+  it.each([
+    ["pending", "active", "checks"],
+    [null, "active", "checks"],
+    ["success", "idle", "captain"],
+  ] as const)(
+    "reads an asked draft contribution whose check is %s as %s with reason %s instead of maintainers",
+    (state, at, reason) => {
+      const fixture = contribution(state, {}, { draft: true, askedDraft: ["fm/task-t"] });
+      try {
+        expect(deriveWorkPosture(fixture.record, () => ({ ...base, checksWatched: true }))).toEqual(
+          {
+            state: at,
+            reason,
+            contributionDraft: true,
+          },
+        );
+      } finally {
+        fixture.db.close();
+      }
+    },
+  );
+  it("keeps an unasked prerequisite draft with maintainers and moves a returned-to-draft one to the person", () => {
+    const unasked = contribution("success", {}, { draft: true });
+    const returned = contribution(
+      "success",
+      {},
+      { draft: true, validationReadiness: { head, number: 41, state: "ready" } },
+    );
+    try {
+      expect(deriveWorkPosture(unasked.record, () => ({ ...base, checksWatched: true }))).toEqual({
+        state: "idle",
+        reason: "checks",
+        maintainers: true,
+      });
+      expect(deriveWorkPosture(returned.record, () => ({ ...base, checksWatched: true }))).toEqual({
+        state: "idle",
+        reason: "captain",
+        contributionDraft: true,
+      });
+    } finally {
+      unasked.db.close();
+      returned.db.close();
     }
   });
   // The plan's careful rule: a running check always wins over an outside wait.

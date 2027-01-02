@@ -1,4 +1,4 @@
-import { CONTRIBUTION_WORDS } from "@shared/contributions";
+import { CONTRIBUTION_WORDS, contributionDraftOpen } from "@shared/contributions";
 import { FACT_GAP } from "@shared/factGap";
 import {
   type FolderNoticed,
@@ -390,12 +390,16 @@ export function contributionStatusLine(record: TaskRecord): string {
     record.delivery?.ci === "merged" || record.closedReason === "merged"
       ? "merged"
       : (record.delivery?.contributionState?.state ?? "open");
-  const words =
-    state === "merged"
-      ? CONTRIBUTION_WORDS.merged
-      : state === "closed"
-        ? CONTRIBUTION_WORDS.closed
-        : CONTRIBUTION_WORDS.waiting;
+  const draft = state === "open" && contributionDraftOpen(record.delivery, record.branch);
+  const heading = draft
+    ? saidMark(said("taskPostureContributionDraft"), "strong")
+    : `<strong>${
+        state === "merged"
+          ? CONTRIBUTION_WORDS.merged
+          : state === "closed"
+            ? CONTRIBUTION_WORDS.closed
+            : CONTRIBUTION_WORDS.waiting
+      }</strong>`;
   const url = record.delivery?.prUrl;
   const change = record.delivery?.prNumber;
   const link =
@@ -406,7 +410,7 @@ export function contributionStatusLine(record: TaskRecord): string {
   const credit = uncredited
     ? `<br>${saidMark(said("cardContributionUncredited", { count: uncredited }))}`
     : "";
-  return `${MERGE_LINE_OPEN}<strong>${words}</strong>${link}${credit}</p>`;
+  return `${MERGE_LINE_OPEN}${heading}${link}${credit}</p>`;
 }
 
 export function withMergeLine(body: string, line: string): string {

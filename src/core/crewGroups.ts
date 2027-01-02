@@ -386,7 +386,7 @@ const SCOPE_OPTIONS: ScopeOptions[] = [
 ];
 
 /** One word of each form systemd replaces: whole, inside a word, and both. */
-// biome-ignore lint/suspicious/noTemplateCurlyInString: systemd's own forms, written literally
+// oxlint-disable-next-line no-template-curly-in-string -- systemd's own forms, written literally
 const PROBE_WORDS = ["$$", "${HOME}", "$HOME", "a${HOME}b$$c"];
 
 /**

@@ -23,7 +23,7 @@ export class TypedText {
 
   /** Called with the screen drawn up to now and before `data` reaches the shell. */
   note(screen: Terminal, data: string): void {
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: the keys a terminal sends
+    // oxlint-disable-next-line no-control-regex -- the keys a terminal sends
     const plain = data.replace(/\x1b(?:\[[0-?]*[ -/]*[@-~]|O.|.)/g, "");
     for (const char of plain) {
       if (char === "\r" || char === "\n") this.endLine();

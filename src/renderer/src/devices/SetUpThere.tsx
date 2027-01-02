@@ -276,7 +276,7 @@ export function SetUpThereView(props: SetUpThereViewProps) {
   const frame = useRef<HTMLDivElement>(null);
   // A phase arrives minutes later by itself, while the person may type elsewhere: it takes
   // the focus the last one's control left behind, never one that is somewhere else.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: each phase draws its own controls.
+  // Each phase draws its own controls.
   useLayoutEffect(() => {
     if (document.activeElement && document.activeElement !== document.body) return;
     frame.current

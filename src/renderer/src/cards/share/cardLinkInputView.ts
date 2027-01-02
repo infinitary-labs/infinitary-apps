@@ -71,7 +71,6 @@ export function useCardLinkNotes(cardId: string | undefined) {
     (words) => useShellStore.setState({ pressNotice: { card: cardId ?? null, words } }),
   );
   // The revision is not read here: a new one is what makes the view worth reading again.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: see above
   useEffect(() => {
     if (shared) void refresh();
   }, [shared, cardId, revision, refresh]);

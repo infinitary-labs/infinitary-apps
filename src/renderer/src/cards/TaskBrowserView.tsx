@@ -842,9 +842,9 @@ export function TaskBrowserView({
   const factState = fact?.state;
   const factUrl = fact?.state === "open" ? fact.url : undefined;
   // A refusal belongs to the state, and the page, it was refused on.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a fact that names the same state and page moves nothing.
   useEffect(() => {
     if (fact) browserShows(taskId, fact);
+    // oxlint-disable-next-line react/exhaustive-deps -- a fact that names the same state and page moves nothing.
   }, [taskId, factState, factUrl]);
   useEffect(() => {
     setAddressRefusal((now) =>

@@ -1,4 +1,4 @@
-// biome-ignore-all lint/suspicious/noTemplateCurlyInString: systemd's own forms, written literally
+/* oxlint-disable no-template-curly-in-string -- systemd's own forms, written literally */
 import { afterEach, describe, expect, it } from "vitest";
 import {
   type CrewHost,

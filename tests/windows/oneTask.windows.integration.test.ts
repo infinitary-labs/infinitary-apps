@@ -102,7 +102,8 @@ describe.runIf(process.platform === "win32")("one scheduled task while others co
     );
     const ran = spawnSync(
       powershellPath,
-      // biome-ignore format: one command line
+      // One command line.
+      // oxfmt-ignore
       ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(dir, "person-step.ps1"), join(dir, "step.ps1")],
       { cwd: dir, env: { ...process.env, RUNNER_TEMP: dir }, encoding: "utf8", timeout: 100_000 },
     );

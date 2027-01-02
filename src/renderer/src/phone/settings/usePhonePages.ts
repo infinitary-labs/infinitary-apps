@@ -37,7 +37,7 @@ export type PhoneChanges = {
 /** A saved view reads itself as it opens and as it changes, but not as the link to its computer comes back. */
 function useReadOnceBack(refresh: () => Promise<void>) {
   const linkBack = useShellStore((s) => s.thisMac?.linkBack ?? 0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a link that came back asks again
+  // A link that came back asks again.
   useEffect(() => void refresh(), [refresh, linkBack]);
 }
 

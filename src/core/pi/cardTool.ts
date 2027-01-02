@@ -45,6 +45,7 @@ import {
   type ToolOutput,
 } from "../session/tools";
 import { parsePlanParts } from "../tasks/planChain";
+import { authorMergeOf, authorMergeParams } from "./authorMerge";
 import { MAX_CARD_BODY_LENGTH, readCardBodyFile } from "./cardBodyFile";
 import {
   agentEffect,
@@ -570,6 +571,7 @@ const crewmateCardParams = Type.Object({
       description: SAVED_STORY_RULE,
     }),
   ),
+  ...authorMergeParams,
   since_seen: Type.Optional(Type.String({ description: SINCE_SEEN_PARAM })),
   parts: Type.Optional(
     // The host parses each entry (`parsePlanParts`) and names a bad one, so the
@@ -870,6 +872,7 @@ async function emitCard(
       ...(params.holds_place ? { holdsPlace: true } : {}),
       ...(params.answering ? { answering: true } : {}),
       ...(params.width ? { width: params.width } : {}),
+      ...(merges ? authorMergeOf(params) : {}),
       ...(params.since_seen?.trim() ? { sinceSeen: params.since_seen.trim() } : {}),
       ...threadWriteFacts(params),
       ...copies.facts,
@@ -1019,6 +1022,9 @@ async function emitCard(
     ...(params.validation_request ? { validationDecision: params.validation_request } : {}),
     ...(params.allows ? { allows: params.allows } : {}),
     ...(!firstmate && params.standing ? { standing: params.standing } : {}),
+    ...(!firstmate && params.actions?.some((a) => a.effect?.kind === "merge")
+      ? authorMergeOf(params)
+      : {}),
     ...(!firstmate && params.since_seen?.trim() ? { sinceSeen: params.since_seen.trim() } : {}),
     ...(options.browserButton && params.browser_handoff !== undefined
       ? {

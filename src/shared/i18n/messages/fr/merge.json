@@ -1,5 +1,6 @@
 {
   "mergeApprovalEnded": "L’approbation de cette fusion par l’app a pris fin : {why}.",
+  "mergeAuthorAsk": "Cette fusion attend votre clic.",
   "mergeButtonAfterFixing": "Fusionner après correction des erreurs",
   "mergeButtonAnyway": "Fusionner quand même",
   "mergeButtonBatch": "Fusionner dans le prochain lot",

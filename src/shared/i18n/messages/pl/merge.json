@@ -1,5 +1,6 @@
 {
   "mergeApprovalEnded": "Zatwierdzenie tego scalenia przez aplikację przestało obowiązywać: {why}.",
+  "mergeAuthorAsk": "To scalenie czeka na Twoje kliknięcie.",
   "mergeButtonAfterFixing": "Scal po naprawieniu błędów",
   "mergeButtonAnyway": "Scal mimo to",
   "mergeButtonBatch": "Scal w następnym pakiecie",

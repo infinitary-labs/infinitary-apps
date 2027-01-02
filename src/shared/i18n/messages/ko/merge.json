@@ -1,5 +1,6 @@
 {
   "mergeApprovalEnded": "이 병합에 대한 앱의 승인이 끝났어요: {why}.",
+  "mergeAuthorAsk": "이 병합은 회원님의 클릭을 기다리고 있습니다.",
   "mergeButtonAfterFixing": "오류를 고친 뒤 병합",
   "mergeButtonAnyway": "그래도 병합",
   "mergeButtonBatch": "다음 일괄 끌어오기 요청으로 병합",

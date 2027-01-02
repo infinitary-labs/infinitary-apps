@@ -11,7 +11,7 @@ import type { EmittedAction } from "../session/tools";
 /** What emit_card hands the host: a card, or the first mate's line on one. */
 
 /** One card shape (ruling D1 a): the emitter declares no kind. */
-export type EmittedCard = {
+export type EmittedCard = import("@shared/authorMerge").AuthorMerge & {
   title: string;
   body: string;
   /** A completion from the current saved change story; resolved by the home before any card lint. */

@@ -1,5 +1,6 @@
 {
   "mergeApprovalEnded": "انتهت موافقة التطبيق على هذا الدمج: {why}.",
+  "mergeAuthorAsk": "ينتظر هذا الدمج نقرتك.",
   "mergeButtonAfterFixing": "الدمج بعد إصلاح الأخطاء",
   "mergeButtonAnyway": "الدمج على أي حال",
   "mergeButtonBatch": "الدمج في الدفعة التالية",

@@ -1,5 +1,6 @@
 {
   "mergeApprovalEnded": "Phê duyệt gộp này của ứng dụng đã kết thúc: {why}.",
+  "mergeAuthorAsk": "Lần hợp nhất này đang chờ bạn nhấp chuột.",
   "mergeButtonAfterFixing": "Gộp sau khi sửa các sự cố",
   "mergeButtonAnyway": "Vẫn gộp",
   "mergeButtonBatch": "Gộp trong lô tiếp theo",

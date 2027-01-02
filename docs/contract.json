@@ -202272,6 +202272,48 @@
               "card": {
                 "type": "object",
                 "properties": {
+                  "autoMerge": {
+                    "type": "boolean"
+                  },
+                  "mergeSource": {
+                    "type": "object",
+                    "properties": {
+                      "facts": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "under": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "max": {
+                        "type": "string",
+                        "enum": [
+                          "low",
+                          "medium"
+                        ]
+                      },
+                      "review": {
+                        "type": "string",
+                        "enum": [
+                          "always",
+                          "medium",
+                          "none"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "facts",
+                      "under",
+                      "max",
+                      "review"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestMergeFacts": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "title": {
                     "type": "string"
                   },
@@ -209147,6 +209189,48 @@
                   "card": {
                     "type": "object",
                     "properties": {
+                      "autoMerge": {
+                        "type": "boolean"
+                      },
+                      "mergeSource": {
+                        "type": "object",
+                        "properties": {
+                          "facts": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "under": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "max": {
+                            "type": "string",
+                            "enum": [
+                              "low",
+                              "medium"
+                            ]
+                          },
+                          "review": {
+                            "type": "string",
+                            "enum": [
+                              "always",
+                              "medium",
+                              "none"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "facts",
+                          "under",
+                          "max",
+                          "review"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "requestMergeFacts": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "id": {
                         "type": "string"
                       },

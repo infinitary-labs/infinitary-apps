@@ -2,18 +2,15 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { EMPTY_BATCH_RECORD } from "@shared/batches";
-import type { DecisionOutcome, DecisionState } from "@shared/decisions";
 import type { MergeReview } from "@shared/mergeReview";
 import { expect, it, vi } from "vitest";
-import { fakeCrewmate, setup } from "../../../tests/helpers/crewHarness";
+import { fakeCrewmate, METER_RISK, setup } from "../../../tests/helpers/crewHarness";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
-import { deferred } from "../../../tests/helpers/deferred";
-import { readingsNone } from "../../../tests/helpers/mergeReadings";
+import { forAuthor } from "../../../tests/helpers/mergeAuthor";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { combine } from "../batches/combine";
 import { combined, toldRebuild } from "../batches/line";
 import { homeCopiesOf } from "../computers/computers";
-import { nativeServing } from "../decisions/decisionModel";
 import type { MergeDirection } from "../decisions/mergeQuestion";
 import { DecisionStore } from "../storage/decisionStore";
 import { seedTask } from "../tasks/seedTask";
@@ -71,12 +68,6 @@ it("reads committed file counts, keeps the answer in the ledger and invalidates 
       scope: project.id,
     };
     let applicable = [d];
-    const states: DecisionState[] = [];
-    const called = deferred<void>();
-    const answer = deferred<void>();
-    let choice = "merge:d:d-meter";
-    let outcome: DecisionOutcome = "answered";
-    let delayed = false;
     const owner = new MergeDirections(
       { ...h, copiesOf: () => homeCopiesOf(h.tasks, h.realWorkspace!) },
       {
@@ -86,23 +77,8 @@ it("reads committed file counts, keeps the answer in the ledger and invalidates 
         models: {
           allowsUse: () => true,
           switchMark: () => 0,
-          decide: async (_caller, state, questions) => {
-            const readings = readingsNone(questions);
-            if (readings) return readings;
-            states.push(state);
-            if (delayed) {
-              called.resolve();
-              await answer.promise;
-            }
-            const serving = nativeServing(questions, "meter-model");
-            if (outcome === "failed") return serving.fail("provider").answers;
-            return {
-              merge: {
-                value: outcome === "abstained" ? "unsure" : choice,
-                outcome,
-                version: serving.versions.merge!,
-              },
-            };
+          decide: async () => {
+            throw new Error("No decision model at an offer");
           },
         },
       },
@@ -127,10 +103,9 @@ it("reads committed file counts, keeps the answer in the ledger and invalidates 
     const card = { title: "Meter reading", body: "<p>Shows the initial reading.</p>" };
     for (const id of [undefined, fork.id])
       expect.soft(await owner.offer(record(), id, card)).toBeUndefined();
-    expect(states).toHaveLength(0);
     seedDelivery(h.tasks, task.id, { ...own, mergeReviews: [], checkTarget: undefined });
-    await owner.offer(record(), undefined, card);
-    expect(JSON.parse(String(states.at(-1)!.facts.changed_files))).toEqual([
+    const initial = await forAuthor(owner, record(), card);
+    expect(initial.facts.files).toEqual([
       { path: "meter.ts", status: "A", added: 1, deleted: 0 },
       { path: "units.ts", status: "A", added: 1, deleted: 0 },
     ]);
@@ -148,15 +123,16 @@ it("reads committed file counts, keeps the answer in the ledger and invalidates 
         },
       ],
     });
-    const receipt = await owner.offer(record(), undefined, {
-      title: "Meter reading",
-      body: "<p>Shows the initial reading.</p>",
-    });
-    expect(states).toHaveLength(2);
-    expect(JSON.parse(String(states.at(-1)!.facts.changed_files))).toEqual([
-      { path: "meter.ts", status: "A", added: 1, deleted: 0 },
-    ]);
-    expect(JSON.stringify(states.at(-1))).not.toContain(line);
+    const offered = await forAuthor(owner, record(), card);
+    const receipt = await owner.offer(
+      record(),
+      undefined,
+      card,
+      METER_RISK,
+      offered.yes("d:d-meter"),
+    );
+    expect(offered.facts.files).toEqual([{ path: "meter.ts", status: "A", added: 1, deleted: 0 }]);
+    expect(JSON.stringify(offered.facts)).not.toContain(line);
     expect(receipt).toMatchObject({
       head,
       choice: "merge:d:d-meter",
@@ -216,69 +192,32 @@ it("reads committed file counts, keeps the answer in the ledger and invalidates 
     ]);
     expect(owner.current(record(), undefined, head)).toEqual(receipt);
     applicable = [];
-    expect(owner.current(record())).toBeUndefined();
-    const none = await owner.offer(record(), undefined, card);
-    expect(activity(none?.row)?.text).toContain("No standing direction covers this merge");
+    expect(owner.current(record())).toMatchObject({ choice: "ask:author" });
     applicable = [d];
-    choice = "ask:d:d-meter";
-    const ask = await owner.offer(record(), undefined, card);
-    expect(activity(ask?.row)?.text).toContain("Your direction d:d-meter leaves this merge to you");
-    choice = "merge:d:d-meter";
     d.revision = 2;
-    expect(owner.current(record())).toBeUndefined();
-    const second = await owner.offer(record(), undefined, {
-      title: "Meter reading",
-      body: "<p>Shows the initial reading.</p>",
-    });
+    expect(owner.current(record())).toMatchObject({ choice: "ask:author" });
+    expect(
+      await owner.offer(record(), undefined, card, METER_RISK, offered.yes("d:d-meter")),
+    ).toMatchObject({ choice: "ask:author" });
+    const revised = await forAuthor(owner, record(), card);
+    const second = await owner.offer(
+      record(),
+      undefined,
+      card,
+      METER_RISK,
+      revised.yes("d:d-meter"),
+    );
     expect(second?.row).not.toBe(receipt?.row);
+    expect(second?.choice).toBe("merge:d:d-meter");
     h.tasks.delivery.recordChangeEvidence(task.id, { headSha: git("rev-parse", "main") });
-    expect(owner.current(record())).toBeUndefined();
+    expect(owner.current(record())).toMatchObject({ choice: "ask:author" });
     h.tasks.delivery.recordChangeEvidence(task.id, { headSha: head });
     ledger.endMergeDecisions(Date.now());
-    expect(owner.current(record())).toBeUndefined();
-
-    const again = await owner.offer(record(), undefined, {
-      title: "Meter reading",
-      body: "<p>Shows the initial reading.</p>",
-    });
-    expect(again?.choice).toBe("merge:d:d-meter");
-    const beforeRepeat = states.length;
-    expect.soft((await owner.offer(record(), undefined, card))?.row).toBe(again?.row);
-    expect.soft(states).toHaveLength(beforeRepeat);
-    delayed = true;
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    const revised = { title: "Meter reading", body: "<p>Also changes the displayed units.</p>" };
-    const pending = owner.offer(record(), undefined, revised);
-    await called.promise;
-    await vi.advanceTimersByTimeAsync(19_999);
+    expect(owner.current(record())).toMatchObject({ choice: "ask:author" });
+    const changed = { ...card, body: "<p>Also changes the displayed units.</p>" };
+    const pending = owner.offer(record(), undefined, changed, METER_RISK, revised.yes("d:d-meter"));
     expect(owner.current(record())).toBe("checking");
-    await vi.advanceTimersByTimeAsync(1);
-    const expired = await pending;
-    expect(expired).toMatchObject({ choice: "unsure", head });
-    expect(activity(expired?.row)?.text).toContain("could not tell");
-    expect(activity(expired?.row)?.data?.head).toBe(head);
-    answer.resolve();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(owner.current(record())).toEqual(expired);
-    vi.useRealTimers();
-    delayed = false;
-    const afterTimeout = states.length;
-    const recovered = await owner.offer(record(), undefined, revised);
-    expect.soft(states).toHaveLength(afterTimeout + 1);
-    expect.soft(recovered?.choice).toBe("merge:d:d-meter");
-
-    outcome = "failed";
-    const failure = await owner.offer(record(), undefined, card);
-    expect(failure?.choice).toBe("unsure");
-    const afterFailure = states.length;
-    outcome = "abstained";
-    const abstention = await owner.offer(record(), undefined, card);
-    expect.soft(states).toHaveLength(afterFailure + 1);
-    expect.soft(abstention?.row).not.toBe(failure?.row);
-    expect.soft(abstention?.choice).toBe("unsure");
-    outcome = "answered";
-    expect.soft(await owner.offer(record(), undefined, card)).toEqual(abstention);
-    expect.soft(states).toHaveLength(afterFailure + 1);
+    expect(await pending).toMatchObject({ choice: "ask:author" });
   } finally {
     vi.useRealTimers();
     repo.dispose();

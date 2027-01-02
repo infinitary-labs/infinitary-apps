@@ -1,5 +1,6 @@
 {
   "mergeApprovalEnded": "Schválení tohoto sloučení od aplikace skončilo: {why}.",
+  "mergeAuthorAsk": "Toto sloučení čeká na vaše kliknutí.",
   "mergeButtonAfterFixing": "Sloučit po opravě chyb",
   "mergeButtonAnyway": "Přesto sloučit",
   "mergeButtonBatch": "Sloučit v další dávce",

@@ -1,11 +1,9 @@
-import type { DecisionAnswer, DecisionQuestion, DecisionState } from "@shared/decisions";
 import { expect, it } from "vitest";
 import { fakeCrewmate, setup } from "../../../tests/helpers/crewHarness";
-import { readingsNone } from "../../../tests/helpers/mergeReadings";
+import { forAuthor } from "../../../tests/helpers/mergeAuthor";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { ComputerCopiesSide } from "../computers/copies";
-import { nativeServing } from "../decisions/decisionModel";
 import { DecisionStore } from "../storage/decisionStore";
 import type { TaskDelivery } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
@@ -13,7 +11,7 @@ import { seedProject } from "../workspace/seedProject";
 import { MergeDirections } from "./mergeDirections";
 
 /**
- * Intent: INF-20940 - the facts given to the merge model say in plain words
+ * Intent: INF-20940 - the facts given to the author say in plain words
  * whether an independent review passed for the version offered, so a direction
  * that requires one can be judged on it.
  */
@@ -21,7 +19,7 @@ import { MergeDirections } from "./mergeDirections";
 const HEAD = "5d41402abc4b2a76b9719d911017c592ae0b7d21";
 const EARLIER = "7d793037a0760186574b0282f2f435e7a1b2c3d4";
 
-/** What the merge question was told about the review of a finished task's change at HEAD. */
+/** What the author was told about the review of a finished task's change at HEAD. */
 async function toldWith(review: Partial<TaskDelivery>): Promise<string> {
   const h = setup(fakeCrewmate());
   const project = seedProject(h.db, {
@@ -31,7 +29,6 @@ async function toldWith(review: Partial<TaskDelivery>): Promise<string> {
     origin: "https://github.com/octo/meter.git",
     delivery: "direct-pr",
   });
-  const states: DecisionState[] = [];
   const merge = new MergeDirections(
     {
       ...h,
@@ -58,16 +55,8 @@ async function toldWith(review: Partial<TaskDelivery>): Promise<string> {
       models: {
         allowsUse: () => true,
         switchMark: () => 0,
-        decide: async (
-          _caller,
-          state,
-          questions: Record<string, DecisionQuestion>,
-        ): Promise<Record<string, DecisionAnswer>> => {
-          const read = readingsNone(questions);
-          if (read) return read;
-          states.push(state);
-          const version = nativeServing(questions, "meter-decision-model").versions.merge ?? "";
-          return { merge: { value: "unsure", outcome: "answered", version } };
+        decide: async () => {
+          throw new Error("No decision model at an offer");
         },
       },
     },
@@ -82,12 +71,11 @@ async function toldWith(review: Partial<TaskDelivery>): Promise<string> {
   seedDelivery(h.tasks, task.id, { headSha: HEAD, ...review });
   const record = h.tasks.get(task.id);
   if (!record) throw new Error("No task export-format");
-  await merge.offer(record, undefined, {
+  const { facts } = await forAuthor(merge, record, {
     title: "The meter export writes dates as the utility reads them",
     body: "<p>The export's dates now follow the utility's format.</p>",
   });
-  expect(states).toHaveLength(1);
-  return String(states[0]?.facts.review_at_offered_version);
+  return String(facts.review_at_offered_version);
 }
 
 const NOT_PASSED = "No independent review has passed for this version";
@@ -97,7 +85,7 @@ it.each<[string, Partial<TaskDelivery>, string]>([
   ["one passed an earlier version only", { reviewVerdict: "pass", reviewSha: EARLIER }, NOT_PASSED],
   ["it had findings", { reviewVerdict: "findings", reviewSha: HEAD }, "had findings"],
   ["it was blocked", { reviewVerdict: "blocked", reviewSha: HEAD }, "was blocked"],
-])("tells the merge model no review passed when %s", async (_case, review, reason) => {
+])("tells the author no review passed when %s", async (_case, review, reason) => {
   const told = await toldWith(review);
   expect(told).toContain(NOT_PASSED);
   expect(told).toContain(reason);
@@ -115,6 +103,6 @@ it.each<[string, Partial<TaskDelivery>]>([
       versionReadings: { [HEAD]: "the-export-change" },
     },
   ],
-])("tells the merge model a review passed when it %s", async (_case, review) => {
+])("tells the author a review passed when it %s", async (_case, review) => {
   expect(await toldWith(review)).toBe("An independent review passed for this version.");
 });

@@ -83,7 +83,7 @@ const STOP_OWNER_WORDS: Record<Exclude<CrewStopOwner, "captain" | "firstmate">, 
 const AUTONOMY_ON_WAYS =
   "Enable autonomy only on the captain's explicit words for this task, quoted from this turn or a cited task message, or before it starts from a confirmed direction naming its kind with autonomy on.";
 
-const MERGE_OFFER_READS = `Not updated: the merge decision model applies standing directions at the merge offer. ${AUTONOMY_ON_WAYS}`;
+const MERGE_OFFER_READS = `Not updated: the crewmate applies standing directions at the merge offer. ${AUTONOMY_ON_WAYS}`;
 
 /** The id alone of a direction cited as `d:<id>`, or as `d:<id> item <n>` once its item is joined to it. */
 const citedDirectionId = (direction: string): string => direction.trim().split(/\s/, 1)[0] ?? "";

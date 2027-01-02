@@ -1,5 +1,6 @@
 {
   "mergeApprovalEnded": "A aprovação do app para esta mesclagem terminou: {why}.",
+  "mergeAuthorAsk": "Esta mesclagem aguarda seu clique.",
   "mergeButtonAfterFixing": "Mesclar depois de corrigir os erros",
   "mergeButtonAnyway": "Mesclar mesmo assim",
   "mergeButtonBatch": "Mesclar no próximo lote",

@@ -82,26 +82,9 @@ export class CrewmateCardMerges {
   }
 
   /**
-   * The app's merge from this card waits while a direction that may forbid it
-   * is first read. The card went up with the captain's buttons, so they may
-   * merge it meanwhile, and the app comes back to it once that read ended.
-   */
-  mergeOnceHeard(taskId: string, merge: MergeEffect): void {
-    const record = this.options.tasks.get(taskId);
-    if (!record) return;
-    this.host.mergeDirections
-      ?.heard(record, merge.review)
-      ?.then(() => this.mergeOpenCards(taskId))
-      .catch((caught: unknown) => {
-        console.warn("[crew] a merge card held for a direction could not go on:", caught);
-      });
-  }
-
-  /**
    * The app merges from each of a task's merge cards already up, as it does
    * from a card that goes up under autonomy, and the first mate is not woken:
-   * the captain set the task to merge on its own (INF-2744), or the read a
-   * card waited for ended (`mergeOnceHeard`). A card the app cannot take -
+   * the captain set the task to merge on its own (INF-2744). A card the app cannot take -
    * asks first, a hold, a merge past the branch rules - stays the captain's,
    * and one it took keeps no wait on them.
    */
@@ -115,7 +98,6 @@ export class CrewmateCardMerges {
       const record = this.options.tasks.get(taskId);
       if (!merge || !record) continue;
       if (!this.appMergesFromCard(taskId, merge, undefined, card)) {
-        this.mergeOnceHeard(taskId, merge);
         continue;
       }
       const head = this.host.mergeDirections?.questionHead(record, merge.review);

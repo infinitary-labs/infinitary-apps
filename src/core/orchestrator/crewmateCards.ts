@@ -94,7 +94,7 @@ import {
   mergeHold,
 } from "./mergeAuthorization";
 import { type MergeCardShown, type MergeCardWalk, mergeCardShown } from "./mergeCardSteps";
-import { mergeAnswerLine, SupersededMergeOffer } from "./mergeDirections";
+import { MergeFactsNeeded, mergeAnswerLine } from "./mergeDirections";
 import { keepPlanShown, withPlanCritique } from "./planCritiques";
 import { planCardBody } from "./planPartsStrip";
 import { checkPlanDeclaration, keepPlanSteps, type PlanEventCheck } from "./planStarts";
@@ -427,6 +427,9 @@ export class CrewmateCards {
         ...(request.reply?.trim() ? { reply: request.reply.trim() } : {}),
         ...(request.reply?.trim() && request.interim === true ? { interim: true } : {}),
         ...(request.answersMessage !== undefined ? { answersMessage: request.answersMessage } : {}),
+        autoMerge: request.autoMerge,
+        mergeSource: request.mergeSource,
+        requestMergeFacts: request.requestMergeFacts,
         ...(request.sinceSeen?.trim() ? { sinceSeen: request.sinceSeen.trim() } : {}),
       });
       const said = ownCardShown(shown);
@@ -437,6 +440,7 @@ export class CrewmateCards {
     } catch (caught) {
       if (caught instanceof CardRefusedError && caught.reason === "checks")
         return checksStop(caught, walk.ready.title);
+      if (caught instanceof MergeFactsNeeded) return stop("card", caught.message, "crewmate");
       this.recordCardRefusal(task, { title: walk.ready.title, ...cardRefusalOf(caught) });
       return stop("card", caught instanceof Error ? caught.message : String(caught), "crewmate");
     }
@@ -958,6 +962,9 @@ export class CrewmateCards {
       risk: _undeclaredRisk,
       riskDeclaration,
       sinceSeen: sinceSeenGiven,
+      autoMerge,
+      mergeSource,
+      requestMergeFacts,
       ...declared
     } = input;
     const browserDisabled = this.options.browserDisabled?.(task.id) === true;
@@ -1101,7 +1108,9 @@ export class CrewmateCards {
         decision &&
         (decision.start
           ? decision.start.hold !== undefined
-          : !decision.choice.startsWith("merge:") && decision.choice !== "unsure")
+          : !decision.choice.startsWith("merge:") &&
+            decision.choice !== "unsure" &&
+            decision.choice !== "ask:author")
           ? mergeAnswerLine(decision)
           : undefined;
       // The card is itself the asking, so what the change is comes first and
@@ -1232,7 +1241,6 @@ export class CrewmateCards {
         ) {
           this.merges.showMerging(task.id, shownCard, grant);
         }
-        if (!appMerges) this.merges.mergeOnceHeard(task.id, declaredMerge);
       } else
         stepsWords = stepsAnswerWords(
           card.requiredActions ?? [],
@@ -1290,8 +1298,7 @@ export class CrewmateCards {
       if (
         !current ||
         !declaredMerge ||
-        !owner ||
-        !owner.decides(current) ||
+        !owner?.decides(current) ||
         declaredMerge.asksFirst ||
         (!declaredMerge.review && mergeHandoff(current.delivery)) ||
         mergeHold(current.delivery) ||
@@ -1299,10 +1306,10 @@ export class CrewmateCards {
       )
         return publish(checked, risk);
       return owner
-        .offer(current, declaredMerge.review, card, riskDeclaration)
-        .catch((cause: unknown) => {
-          if (cause instanceof SupersededMergeOffer) throw cause;
-          return undefined;
+        .offer(current, declaredMerge.review, card, riskDeclaration, {
+          autoMerge,
+          mergeSource,
+          requestMergeFacts,
         })
         .then((receipt) => {
           decision = receipt;

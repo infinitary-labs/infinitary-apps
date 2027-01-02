@@ -1,3 +1,4 @@
+import { mergeSourceSchema } from "@shared/authorMerge";
 import type { QuotaBudget } from "@shared/budget";
 import { riskDeclarationSchema } from "@shared/cards";
 import {
@@ -56,7 +57,8 @@ const mergeReceiptSchema = z.object({
   contextSha: z.string(),
   choice: z.string(),
   direction: z.object({ id: z.string(), revision: z.number(), words: z.string() }).optional(),
-  /** The card's words the question read, so it can be asked again at the same version. */
+  /** A positive author recommendation must still pass its cited conditions when read back. */
+  source: mergeSourceSchema.optional(),
   card: z
     .object({
       title: z.string(),
@@ -89,13 +91,8 @@ const mergeReceiptSchema = z.object({
    */
   stoppedBy: z.string().optional().catch(undefined),
   /**
-   * On a task set at its start to merge by itself: the direction and item the
-   * first mate cited, and why its merge waits for the person when it does
-   * (`startHold`). The setting merges it otherwise; `choice` stays the
-   * question's own answer. The hold is read when the merge card goes up: a
-   * later revision or retirement of the direction does not end the setting's
-   * approval. A ban read since does, and so does no answer at all where the
-   * direction's words were not read as permitting (`MergeDirections.current`).
+   * The direction and item cited at start. A hold stops the setting; a change to the
+   * direction or its confirmation also invalidates the recommendation at dispatch.
    */
   start: z
     .object({

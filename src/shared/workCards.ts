@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { authorMergeSchema } from "./authorMerge";
 import { yesAnswerSchema } from "./captainAllowances";
 import { cardFileSchema } from "./cardFiles";
 import { cardReadsSchema, cardViewsSchema } from "./cardReads";
@@ -22,6 +23,7 @@ import { requiredActionsSchema } from "./requiredActions";
  * without a label, which the home's host words or refuses (FI3-249).
  */
 export const placedCardSchema = z.object({
+  ...authorMergeSchema.shape,
   title: z.string(),
   body: z.string(),
   actions: z.array(

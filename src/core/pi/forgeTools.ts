@@ -25,6 +25,7 @@ import {
   stringEnum,
   zodParameter,
 } from "../session/tools";
+import { authorMergeOf, authorMergeParams } from "./authorMerge";
 import { cardFileRoot } from "./cardFiles";
 import { cardPictureRoot } from "./cardImages";
 import { stageChangePresentation } from "./changePresentation";
@@ -311,6 +312,7 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
         description: "As a merge effect's after; close is the default.",
       }),
     ),
+    ...authorMergeParams,
     asks_first: Type.Optional(
       Type.String({
         description: "As a merge effect's asks_first.",
@@ -331,7 +333,19 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
     return (
       show &&
       (async (
-        { id, story, reply, interim, answers_message, after, asks_first, since_seen, ...unserved },
+        {
+          id,
+          story,
+          reply,
+          interim,
+          answers_message,
+          after,
+          asks_first,
+          since_seen,
+          auto_merge,
+          merge_source,
+          ...unserved
+        },
         signal,
       ) => {
         let staged: Awaited<ReturnType<typeof stageChangePresentation>> | undefined;
@@ -355,6 +369,7 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
           ...(interim !== undefined ? { interim } : {}),
           ...(answers_message !== undefined ? { answersMessage: answers_message } : {}),
           ...(after !== undefined ? { after } : {}),
+          ...authorMergeOf({ auto_merge, merge_source }),
           ...(asks_first !== undefined ? { asksFirst: asks_first } : {}),
           ...(since_seen !== undefined ? { sinceSeen: since_seen } : {}),
         };

@@ -1,3 +1,4 @@
+import { recommend } from "../../../tests/helpers/mergeAuthor";
 /**
  * A repair its crewmate declares changed-work through check_change, on a project
  * that asks before merging with the decision model's merge question on (INF-15301):
@@ -9,9 +10,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
 import { kept, REPAIRED, repair, repairTurn } from "../../../tests/helpers/crewHarnessGit";
-import { mergeAsks, readingsNone } from "../../../tests/helpers/mergeReadings";
 import type { ComputerCopiesSide } from "../computers/copies";
-import { nativeServing } from "../decisions/decisionModel";
 import type { EventScreenModels } from "../decisions/eventScreen";
 import { DecisionStore } from "../storage/decisionStore";
 
@@ -29,19 +28,8 @@ describe("a declared changed-work repair on a project the merge question decides
   // on, a declared changed-work repair holds nothing, and the new card is asked of the
   // captain's standing directions.
   it("ends on changed-work with no hold when the merge question decides, and a covering direction merges the new card (INF-15301)", async () => {
-    const answers = ["unsure", "merge:d:d-meter-tests"];
-    const decide = vi.fn<EventScreenModels["decide"]>(async (_caller, _state, questions) => {
-      const readings = readingsNone(questions);
-      if (readings) return readings;
-      const serving = nativeServing(questions, "meter-decision-model");
-      const value = answers.shift() ?? "unsure";
-      return {
-        merge: {
-          value,
-          outcome: value === "unsure" ? "abstained" : "answered",
-          version: serving.versions.merge ?? "",
-        },
-      };
+    const decide = vi.fn<EventScreenModels["decide"]>(async () => {
+      throw new Error("Unexpected model call");
     });
     const harness = await kept({
       mergeDecision: (db) => ({
@@ -70,15 +58,18 @@ describe("a declared changed-work repair on a project the merge question decides
     await repairTurn(harness, async () => {
       harness.forge.headSha = REPAIRED;
       expect(await harness.declare(repair("changed-work"))).toContain(
-        "Recorded: the captain's kept merge approval no longer covers this change. Drive the checks green and put up a new merge card; the captain's standing directions are read on that card, so the app approves it once its checks pass only when the merge question names a direction of theirs that covers it; otherwise the card asks the captain.",
+        "Recorded: the captain's kept merge approval no longer covers this change. Drive the checks green and put up a new merge card; the captain's standing directions are read on that card, so the app approves it once its checks pass only when the author cites a confirmed direction of theirs that covers it; otherwise the card asks the captain.",
       );
       expect(harness.authorization()).toMatchObject({ status: "invalidated", holds: false });
-      await harness.emit("Ready to merge the changed fix");
+      await recommend(
+        (input) => harness.emit("Ready to merge the changed fix", input),
+        "d:d-meter-tests",
+      );
     });
     expect(harness.tasks.timeline(harness.taskId).map((event) => event.text)).toContain(
       "Your kept merge approval ended: its crewmate said its fix changed the approved work. Its new merge card asks you unless one of your standing directions covers it.",
     );
     await vi.waitFor(() => expect(harness.forge.merges).toEqual([REPAIRED]));
-    expect(mergeAsks(decide)).toBe(2);
+    expect(decide).not.toHaveBeenCalled();
   });
 });

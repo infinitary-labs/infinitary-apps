@@ -119,10 +119,7 @@ describe("the batches of a person's own, wired to the task record", () => {
     expect(at.members()).toEqual([PARSER.id]);
   });
 
-  // INF-20976's report: an update that changed the merge question held such a merge on what its
-  // answer never weighed, and the next pass dropped the change from the line.
-  it("keeps a merge a setting approved in line while it is asked again after an update, and drops one whose answer holds it", async () => {
-    let outdated = true;
+  it("holds an outdated automatic approval for a fresh offer, without delaying other changes", async () => {
     const at = home(undefined, {
       mergeDecision: () => ({
         row: 0,
@@ -133,18 +130,12 @@ describe("the batches of a person's own, wired to the task record", () => {
         choice: "ask:d:d-meter-kinds",
         stoppedBy: "d-meter-kinds",
       }),
-      mergeOutdated: () => outdated,
     });
     at.approve(PARSER, approvalOf(PARSER, { issuer: "autonomy" }));
     at.approve(EXPORT, approvalOf(EXPORT));
     const line = () => at.record().line.map((entry) => entry.taskId);
     await at.pass();
-    expect(at.heard.ran).toEqual([PARSER.id]);
-    expect(line()).toEqual([PARSER.id]);
-    // What it waits for holds up no other approved change.
-    expect(at.members()).toEqual([EXPORT.id]);
-    outdated = false;
-    await at.pass();
+    expect(at.heard.ran).toEqual([]);
     expect(line()).toEqual([]);
     expect(at.members()).toEqual([EXPORT.id]);
   });

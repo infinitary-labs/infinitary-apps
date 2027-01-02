@@ -1,11 +1,9 @@
-import type { DecisionAnswer, DecisionQuestion, DecisionState } from "@shared/decisions";
 import type { RepoDelivery } from "@shared/repos";
 import { expect, it } from "vitest";
 import { fakeCrewmate, setup } from "../../../tests/helpers/crewHarness";
-import { readingsNone } from "../../../tests/helpers/mergeReadings";
+import { forAuthor } from "../../../tests/helpers/mergeAuthor";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { ComputerCopiesSide } from "../computers/copies";
-import { nativeServing } from "../decisions/decisionModel";
 import type { MergeDirection } from "../decisions/mergeQuestion";
 import { DecisionStore } from "../storage/decisionStore";
 import { seedTask } from "../tasks/seedTask";
@@ -13,7 +11,7 @@ import { seedProject } from "../workspace/seedProject";
 import { MergeDirections } from "./mergeDirections";
 
 /**
- * Intent: INF-19882 - tell the merge question which account and sign-in would
+ * Intent: INF-19882 - tell the author which account and sign-in would
  * merge, truthfully, since the app's sign-in may be the person's own. A
  * direction such as "never merge through the app's own GitHub sign-in" was
  * served no fact it could be judged on (INF-18256).
@@ -29,7 +27,7 @@ const notMine: MergeDirection = {
   scope: "meter",
 };
 
-/** What the merge question was told of how the app would merge a finished task's change. */
+/** What the author was told of how the app would merge a finished task's change. */
 async function toldFor(
   delivery: RepoDelivery,
   login?: string,
@@ -43,7 +41,6 @@ async function toldFor(
     ...(delivery === "local-only" ? {} : { origin }),
     delivery,
   });
-  const states: DecisionState[] = [];
   const merge = new MergeDirections(
     {
       ...h,
@@ -62,16 +59,8 @@ async function toldFor(
       models: {
         allowsUse: () => true,
         switchMark: () => 0,
-        decide: async (
-          _caller,
-          state,
-          questions: Record<string, DecisionQuestion>,
-        ): Promise<Record<string, DecisionAnswer>> => {
-          const read = readingsNone(questions);
-          if (read) return read;
-          states.push(state);
-          const version = nativeServing(questions, "meter-decision-model").versions.merge ?? "";
-          return { merge: { value: "unsure", outcome: "answered", version } };
+        decide: async () => {
+          throw new Error("No decision model at an offer");
         },
       },
     },
@@ -86,12 +75,11 @@ async function toldFor(
   h.tasks.delivery.recordChangeEvidence(task.id, { headSha: HEAD });
   const record = h.tasks.get(task.id);
   if (!record) throw new Error("No task export-format");
-  await merge.offer(record, undefined, {
+  const { facts } = await forAuthor(merge, record, {
     title: "The meter export writes dates as the utility reads them",
     body: "<p>The export's dates now follow the utility's format.</p>",
   });
-  expect(states).toHaveLength(1);
-  return String(states[0]?.facts.merge_made_with);
+  return String(facts.merge_made_with);
 }
 
 it("names the host and the account the merge would show, and leaves open whose account it is", async () => {

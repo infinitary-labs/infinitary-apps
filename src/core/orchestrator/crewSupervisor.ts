@@ -597,7 +597,6 @@ export class CrewSupervisor {
       leavesSandbox: (taskId) => this.sandbox.leaving(taskId),
     });
     this.hoursEnd = options.hoursEnd && hoursEndOf(options.hoursEnd, options, this);
-    const runbooks = options.runbooks;
     this.settling = createSettleOwners({
       now: this.now,
       tasks: options.tasks,
@@ -708,9 +707,7 @@ export class CrewSupervisor {
       ...(this.mergeDirections
         ? {
             recheckMergeDecision: this.mergeDirections.recheck.bind(this.mergeDirections),
-            askMergeAgain: this.mergeDirections.askAgain.bind(this.mergeDirections),
             approvalsRead: this.mergeDirections.approvalsRead.bind(this.mergeDirections),
-            directionsHeard: this.mergeDirections.heard.bind(this.mergeDirections),
           }
         : {}),
       resolveTaskRef: (ref, param) => this.intake.resolveTaskRef(ref, param),
@@ -786,11 +783,10 @@ export class CrewSupervisor {
       options.knowledge?.onChange(() =>
         queueMicrotask(() => {
           if (this.disposed) return;
-          this.readDirectionsAhead();
           this.directionsChanged();
         }),
       ) ?? (() => {});
-    this.stopMergeUseWatch = this.mergeDirections?.onTurnedOn(() => this.readDirectionsAhead());
+    this.stopMergeUseWatch = this.mergeDirections?.onTurnedOn(() => this.directionsChanged());
     this.briefs = new CrewBrief(options, {
       cards: this.cards,
       machineOf: (taskId) => this.facts.machineOf(taskId),
@@ -1061,8 +1057,6 @@ export class CrewSupervisor {
       this.cardActions.tellCutPresses(cut);
       for (const record of this.options.tasks.listLive())
         this.cardActions.writeAsks.tellCutShares(record.id);
-      // Before any approval runs again, so a ban not read yet holds it.
-      this.readDirectionsAhead();
       this.settling.settle.resumePendingSettles();
       this.settling.kept.resumeMergeAuthorizations();
       // A direction revised or retired while the app was closed ends the
@@ -1095,22 +1089,6 @@ export class CrewSupervisor {
     } catch (caught) {
       console.warn("[crew] approvals issued under a direction could not be checked:", caught);
     }
-  }
-
-  /**
-   * The readings of each direction whose words have none kept
-   * (`MergeDirections.readAhead`), which run the kept approvals again, since
-   * one the project's setting issued ends on a ban first read there.
-   */
-  private readDirectionsAhead(): void {
-    this.mergeDirections
-      ?.readAhead()
-      .then((read) => {
-        if (read && !this.disposed) this.settling.kept.directionsChanged();
-      })
-      .catch((caught) => {
-        console.warn("[crew] what directions say about merging could not be read ahead:", caught);
-      });
   }
 
   /**

@@ -112,6 +112,10 @@ const READ_MANY_RUNS = contractChange("read-many-runs");
 /** A read that keeps only some fields of its answer (`github-read-fields.md`). */
 const GITHUB_READ_FIELDS = contractChange("github-read-fields");
 
+const MERGE_AUTHOR = contractChange("merge-author");
+// i18n-exempt: the crewmate's tool answer on a computer running an older home
+const MERGE_AUTHOR_REFUSAL =
+  "This home cannot receive an author recommendation. Offer the merge with asks_first for the captain's click instead.";
 /** A story's files for its merge card (`merge-card-files.md`). */
 const MERGE_CARD_FILES = contractChange("merge-card-files");
 const CARD_LIBRARIES = contractChange("card-libraries");
@@ -260,6 +264,11 @@ export function toolCallbacks(
       asks.withDeadline(
         "inf:work:card",
         async (signal) => {
+          if (
+            card.autoMerge !== undefined &&
+            !listsChange(options.homeChanges?.() ?? null, MERGE_AUTHOR)
+          )
+            throw new Error(MERGE_AUTHOR_REFUSAL);
           // A card whose preview names a project font of this task's own goes
           // only to a home that keeps one: an older home is told nothing, not
           // even the card's pictures.
@@ -653,6 +662,8 @@ export function toolCallbacks(
     // puts on this major; the story's code libraries and pictures travel first.
     onShowMergeCard: (asked, toolSignal) => {
       const homeChanges = options.homeChanges?.() ?? null;
+      if (asked.card.autoMerge !== undefined && !listsChange(homeChanges, MERGE_AUTHOR))
+        return Promise.resolve(MERGE_AUTHOR_REFUSAL);
       const refused = olderHomeStoryRefusal(asks.task, asked.story, homeChanges);
       if (refused) return Promise.resolve(refused);
       const input = asked.story

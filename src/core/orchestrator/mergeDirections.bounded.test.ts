@@ -1,7 +1,8 @@
 import { expect, it } from "vitest";
-import { fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
+import { fakeCrewTimersEachTest, METER_RISK } from "../../../tests/helpers/crewHarness";
 import { approved } from "../../../tests/helpers/crewHarnessGit";
-import { type MergeDirection, mergeChoice } from "../decisions/mergeQuestion";
+import type { MergeDirection } from "../decisions/mergeQuestion";
+import { authorChoice } from "./authorMerge";
 import { mergeGate } from "./settleRefusals";
 
 fakeCrewTimersEachTest();
@@ -55,21 +56,34 @@ it("checks both project modes across answer, provenance, exact version, card ask
                     origin: captain ? "captain-turn" : "agent",
                     ...(heard ? { heard: { from: "turn" as const } } : {}),
                   };
-                  const choice = mergeChoice(
-                    { value: answer, outcome: "answered", version: "merge1" },
-                    [d],
-                    undefined,
-                    { [d.id]: "none" },
-                    { [d.id]: "permits" },
+                  const picked = authorChoice(
+                    {
+                      autoMerge: answer.startsWith("merge:") || answer === "none",
+                      mergeSource: {
+                        under: answer === "none" ? "project" : answer.slice(6),
+                        facts: same ? head : "previous",
+                        max: "medium",
+                        review: "none",
+                      },
+                    },
+                    head,
+                    {
+                      projectMerges: project,
+                      directions: [d],
+                      care: "standard",
+                      carefulPass: false,
+                      risk: METER_RISK,
+                    },
                   );
+                  const choice = picked === "unsure" ? "ask:author" : picked;
                   const row = {
                     row: 1,
                     version: "merge1",
                     stateSha: "",
                     contextSha: "",
-                    head: same ? head : "previous",
+                    head,
                     choice,
-                    ...(choice.startsWith("merge:") || choice.startsWith("ask:")
+                    ...(choice.startsWith("merge:")
                       ? { direction: { id: d.id, revision: 1, words: d.text } }
                       : {}),
                   };
@@ -98,9 +112,10 @@ it("checks both project modes across answer, provenance, exact version, card ask
                     !checking &&
                     !withdrawn &&
                     !asks &&
-                    !(same && answer === "ask:d:d-meter") &&
+                    same &&
                     (pin === "policy"
-                      ? project
+                      ? project &&
+                        (answer === "none" || (answer === "merge:d:d-meter" && captain && heard))
                       : pin === "offered" &&
                         same &&
                         captain &&

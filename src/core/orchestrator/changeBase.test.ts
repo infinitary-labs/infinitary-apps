@@ -1,12 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
-import type { DecisionState } from "@shared/decisions";
 import { describe, expect, it, vi } from "vitest";
-import { readingsNone } from "../../../tests/helpers/mergeReadings";
+import { forAuthor } from "../../../tests/helpers/mergeAuthor";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { ComputerCopiesSide } from "../computers/copies";
-import { nativeServing } from "../decisions/decisionModel";
 import type { MergeDirection } from "../decisions/mergeQuestion";
 import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
@@ -31,7 +29,7 @@ const STAGING: MergeDirection = {
 // The person's answer on outside issue #2427: every merge card names the branch
 // its change goes into, so a wrong one shows before they press Merge.
 // INF-24646: a direction that names a branch covers merges into that branch
-// only, so the merge question is told the branch the card names.
+// only, so the author is told the branch the card names.
 describe("the branch a merge card names", () => {
   const git = (root: string, ...args: string[]) =>
     execFileSync("git", ["-C", root, ...args], { stdio: "pipe" });
@@ -99,9 +97,8 @@ describe("the branch a merge card names", () => {
     const minuteOn = () => {
       now += 60_000;
     };
-    /** What the merge question is told of where the change goes, as the task offers it. */
+    /** What the author is told of where the change goes, as the task offers it. */
     const told = async () => {
-      const states: DecisionState[] = [];
       const merge = new MergeDirections(
         {
           tasks,
@@ -119,12 +116,8 @@ describe("the branch a merge card names", () => {
           models: {
             allowsUse: () => true,
             switchMark: () => 0,
-            decide: async (_caller, state, questions) => {
-              const read = readingsNone(questions);
-              if (read) return read;
-              states.push(state);
-              const version = nativeServing(questions, "meter-decision-model").versions.merge ?? "";
-              return { merge: { value: "none", outcome: "answered", version } };
+            decide: async () => {
+              throw new Error("No decision model at an offer");
             },
           },
         },
@@ -133,9 +126,8 @@ describe("the branch a merge card names", () => {
       const record = tasks.get("t1");
       if (!record) throw new Error("No task t1");
       const offered = { title: "The meter is read", body: "<p>The meter is read.</p>" };
-      await merge.offer(record, undefined, offered);
-      expect(states).toHaveLength(1);
-      return states[0]?.facts.merge_goes_into;
+      const { facts } = await forAuthor(merge, record, offered);
+      return facts.merge_goes_into;
     };
     return { names, told, redraw, minuteOn, host };
   }
@@ -187,7 +179,7 @@ describe("the branch a merge card names", () => {
       { delivery: "local-only", base: "release" },
       "local",
     ],
-  ] as const)("is the branch the merge question is told: %s", async (_name, at, branch) => {
+  ] as const)("is the branch the author is told: %s", async (_name, at, branch) => {
     const { names, told } = card(at);
     expect(await told()).toBe(
       `This merge puts the change into the branch "${branch}", and into no other.`,
@@ -196,7 +188,7 @@ describe("the branch a merge card names", () => {
     await expect.poll(names).toBe(`into ${branch}`);
   });
 
-  it("is not guessed for the merge question while the host cannot be read", async () => {
+  it("is not guessed for the author while the host cannot be read", async () => {
     const { told, host } = card({});
     host.down = true;
     expect(await told()).toBe(

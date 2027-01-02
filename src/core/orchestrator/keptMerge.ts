@@ -212,8 +212,6 @@ export class KeptMerge {
         authorization.approvedHead !== candidateHead(authorization) ||
         reading?.row !== authorization.direction.row)
     ) {
-      // A changed direction list, or other facts the answer read, asks the
-      // question again at the same version before anything ends (INF-14302).
       const recheck =
         authorization.direction && authorization.approvedHead === candidateHead(authorization)
           ? await this.host.recheckMergeDecision?.(
@@ -225,13 +223,6 @@ export class KeptMerge {
       const now = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
       // The approval moved on while the question was out: the next pass reads it afresh.
       if (now?.id !== authorization.id || now.generation !== authorization.generation) return true;
-      if (recheck === "again" || (recheck && "stands" in recheck)) {
-        if (recheck !== "again")
-          this.approvals.patchStanding(taskId, { direction: recheck.stands });
-        // A new pass runs it under every gate, as the turn or settle that started during the question may hold it.
-        this.locks.retryWhenFree(taskId);
-        return false;
-      }
       this.approvals.endAuthorization(
         taskId,
         "invalidated",
@@ -272,17 +263,6 @@ export class KeptMerge {
         return true;
       }
       if (held) {
-        // An update that changed the question holds a setting's merge on what its answer never
-        // weighed, so it is asked again at this version before anything ends.
-        const review = authorization.review?.id;
-        const asked = await this.host.askMergeAgain?.(record, review, authorization.approvedHead);
-        if (asked) {
-          const kept = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
-          if (kept?.id !== authorization.id || kept.generation !== authorization.generation)
-            return true;
-          this.locks.retryWhenFree(taskId);
-          return false;
-        }
         const now = this.host.mergeDecision?.(
           record,
           authorization.review?.id,

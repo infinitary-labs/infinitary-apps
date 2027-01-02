@@ -302,17 +302,18 @@ Diese Dateien behalten die Fassung des Bündels, das Bündel schreibt sie neu, u
 
 **Vor dem Zusammenführen fragen** entscheidet, wer zusammenführt.
 In neuen Projekten ist die Einstellung aktiviert.
-Bei einem Merge-Angebot vergleicht das Entscheidungsmodell die Karte und die Liste geänderter Dateien mit deinen dauerhaften Anweisungen, ohne den Diff zu lesen.
-Es liest auch die Risikozeichnung der Karte, sodass eine Anweisung deren Bewertungen nennen kann, etwa „führe eine Änderung, die überall niedrig bewertet ist, ohne Rückfrage zusammen“ oder „frag mich zuerst bei jeder Änderung, die bei Rückgängig hoch bewertet ist“; eine Bewertung, die das Crewmitglied ausgelassen hat, zählt nie als niedrig.
-Zuerst liest es, was jede Anweisung selbst über das Zusammenführen sagt; eine Anweisung dazu, wie Arbeit erledigt wird, etwa zur Reihenfolge deiner Screenshots, erlaubt also keine Zusammenführung.
+Beim Vorschlag zum Zusammenführen gleicht das zuständige Crewmitglied die Änderung, die Risikostufen und die Prüfung dieser Version mit deinen dauerhaften Vorgaben ab.
+Du kannst zum Beispiel das Zusammenführen erlauben, wenn alle Risiken niedrig sind oder wenn keines höher als mittel ist und diese Version eine Prüfung der Stufe „Sorgfältig“ bestanden hat.
+Eine Empfehlung zum Zusammenführen ersetzt deine Erlaubnis nicht.
 Eine Anweisung, die Änderungen nur in einen Branch zusammenführen lässt, den sie nennt, etwa staging, erlaubt keine Zusammenführung in einen anderen Branch, und auch in diesen nur, wenn es main, master, trunk oder develop ist.
 Deckt eine Anweisung, die Änderungen ohne dich zusammenführen lässt, diese Änderung ab, führt die App die angebotene Version zusammen und nennt die Anweisung.
 Sagen deine Anweisungen, dass du gefragt werden sollst, oder verbieten sie der App, diese Änderung zusammenzuführen, wartet die Zusammenführung auf deinen Klick.
-Eine Anweisung, die manche Zusammenführungen verbietet, etwa „führe Änderungen an der Abrechnung nie selbst zusammen“, hält sie auch in einem Projekt an, das selbst zusammenführt; dort wartet eine Änderung auch dann auf dich, wenn das Entscheidungsmodell nicht erkennen kann, ob diese Anweisung sie abdeckt.
+Auch bei automatischem Zusammenführen wartet die Änderung auf deinen Klick, wenn das Crewmitglied unsicher ist oder eine Vorgabe nicht lesen kann, etwa weil sie nur für den ersten Offizier bestimmt ist.
 Ändert eine Reparatur Arbeit, die du schon bestätigt hast, etwa die Reparatur eines angehaltenen Bündels, die auf neuere Arbeit neu aufgebaut wurde, wird ihre neue Karte zum Zusammenführen genauso mit deinen Anweisungen verglichen, sodass eine Reparatur, die sie abdecken, ohne deinen Klick zusammengeführt wird.
 Entscheidet keine Anweisung, gilt die Projekteinstellung.
-Dein erster Offizier kann eine Aufgabe auch beim Start selbst zusammenführen lassen, wenn eine deiner Anweisungen diese Art Arbeit nennt, etwa die Reparatur eines angehaltenen Bündels; ihre Karte zum Zusammenführen wartet trotzdem auf deinen Klick, wenn diese Anweisung nicht sagt, dass Änderungen ohne dich zusammengeführt werden dürfen, oder sagt, bei der Änderung zu fragen, ihre Risikobewertungen diese Anweisung nicht erfüllen, das Entscheidungsmodell diese Anweisung nicht eindeutig lesen kann oder eine andere Anweisung die Zusammenführung verbietet; sobald die Karte angezeigt wird, stoppt eine spätere Änderung dieser Anweisung die Zusammenführung nicht mehr, eine neue Anweisung, die sie verbietet, aber schon.
-Fügst du eine Anweisung hinzu oder änderst sie, während eine von einer deiner Anweisungen erlaubte Zusammenführung noch wartet, liest das Entscheidungsmodell dieselbe Version erneut: Erlaubt eine Anweisung sie weiterhin, geht die Zusammenführung weiter, sonst wartet sie auf dich, und die Aufgabe nennt die geänderte Anweisung.
+Dein erster Offizier kann eine Aufgabe auch beim Start auf automatisches Zusammenführen einstellen, wenn eine Vorgabe diese Art von Arbeit abdeckt, etwa die Korrektur eines angehaltenen Bündels.
+Dieselbe Vorgabe muss die Änderung noch abdecken, wenn das Crewmitglied sie zum Zusammenführen vorschlägt.
+Ändern sich während der Wartezeit die Vorgabeen oder das Prüfergebnis, gilt die bisherige Empfehlung nicht mehr.
 Schalte es aus, und Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.
 
 **Hinweis zeigen, wenn Arbeit von selbst zusammengeführt wird** ist bei jedem Projekt an.

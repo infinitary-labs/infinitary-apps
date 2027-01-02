@@ -1370,28 +1370,15 @@ No published view reads the column; undoing it drops the column and removes the 
 
 ## A merge answer's card words and facts
 
-A merge question's answer row in `decisions.facts_json` may carry an optional `card`, the merge card's title and words it was asked with, and `digest`, a short hash of each fact it read: the person's words, the task's rigor, the review, the project's other merge facts and each applicable direction's words beside its id and revision (`mergeReceiptSchema`, `docs/decision-models.md`, "merge").
-Both are optional keys in JSON the column already holds, so no migration adds them, and an answer saved before them asks again with nothing to compare: an approval the app took under a direction on such an answer ends when its facts change, in words saying its directions could not be read again (`MergeDirections.recheck`).
-An older build's receipt schema strips both on read and reads the row as before; the hash over all the facts that decides whether an answer is current is unchanged, so neither build asks again for an answer the other recorded at the same facts.
-The `card` may also carry `risk`, the risk radar the crewmate declared on that card, so a question asked again at the same version reads the same reading (INF-11293); an older build strips it, and a reading in a shape this build cannot read drops alone, leaving the rest of the row readable.
-An answer recorded before the question read the radar names the earlier question version,
-`merge1`,
-so it is never reused;
-the current version names each question's version,
-such as `merge17+reading11+words3`,
-the merge question's served-bytes hash beside the first,
-so a change to either asks again;
-raising the reading version from `reading5` leaves earlier kept readings unread,
-so each direction is read again.
-The row may also carry an optional `answer`, the model's own option, outcome, source, failure word and detail before the readings were applied, and `stoppedBy`, the direction whose unclear or missing reading stopped a merge answer; an older build strips both on read, and a shape this build cannot read drops alone.
-A direction's kept reading is a `decisions` row of the new kind `merge-reading`:
-`wake` holds the direction's id,
-`rule` a hash of its words and the reading question's version,
-and `verdict` the reading (`MergeReadings`,
-`docs/decision-models.md`,
-"merge").
-It uses columns the table already has, so no migration adds it; an older build never reads that kind, and its own merge offers ask the reading question as before.
-That the person was told a direction could not be read is a `decisions` row of kind `merge-reading-told`, keyed the same way in `wake` and `rule`; an older build never reads it.
+The `merge` row in `decisions.facts_json` records the decision with version `author1`, the target head and the digests of the offer and its context (`mergeReceiptSchema`).
+On an accepted recommendation `source` keeps the citation and risk conditions, the optional `card` keeps the title, words and declared risk, and `digest` names which facts changed if an approval ends.
+`merge:d:<id>` names a direction and its revision, `none` leaves the project setting in charge, and `ask:author` holds even an automatic project.
+A start-set receipt keeps the original citation and any hold.
+An author recommendation is never a captain's click.
+The existing columns and optional fields suffice without a migration.
+Earlier `merge` rows, including their optional `answer` and `stoppedBy`, remain readable history, not current author recommendations.
+Kept `merge-reading` and `merge-reading-told` rows are historical only.
+An older reader recognizes the `ask:` prefix; a start-set receipt also records the hold explicitly.
 A question's optional `reasoned` field, which lets the model reason before its option, is served only by this build and never saved.
 A question's optional `promptCache` field, the prompt cache lifetime its Claude session writes, is likewise read only by this build and never saved.
 A task's timeline note may carry `startedRun`, the automation run that started a task whose origin was already saved (`STARTED_RUN_KEY`, `TaskCapture.startingRun`); an older build shows the note's text and reads no run from it.

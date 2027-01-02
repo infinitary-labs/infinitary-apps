@@ -1,13 +1,13 @@
+import { recommend } from "./mergeAuthor";
 /**
  * A task whose saved story is ready for its merge card, over the crew harness
  * (tests/helpers/crewHarness.ts), and the same task once a standing direction
  * took the merge from that card and a newer version was pushed. The merge
- * question's answers are scripted; the cards, approvals and record are real.
+ * author's answers are scripted; the cards, approvals and record are real.
  */
 
 import { createHash } from "node:crypto";
 import type { ComputerCopiesSide } from "@core/computers/copies";
-import { nativeServing } from "@core/decisions/decisionModel";
 import type { EventScreenModels } from "@core/decisions/eventScreen";
 import type { MergeDirection } from "@core/decisions/mergeQuestion";
 import { presentationCardBody, presentationContentHash, presentationMarkdown } from "@core/forge";
@@ -27,7 +27,6 @@ import {
   setup,
   tick,
 } from "./crewHarness";
-import { readingsNone } from "./mergeReadings";
 import { scratchDir } from "./scratchDirs";
 import { seedDelivery } from "./taskDelivery";
 
@@ -219,20 +218,10 @@ export const offerUnderDirection = async (
   more: { use?: () => boolean } & Pick<SetupExtras, "mergePullRequest" | "mergeReview"> = {},
 ) => {
   const directions: MergeDirection[] = [TEST_DIRECTION];
-  const answers = ["merge:d:d-meter-tests", ...later];
-  const decide = vi.fn<EventScreenModels["decide"]>(async (_caller, _state, questions) => {
-    const readings = readingsNone(questions);
-    if (readings) return readings;
-    const serving = nativeServing(questions, "meter-decision-model");
-    const value = answers.shift() ?? "unsure";
-    return {
-      merge: {
-        value,
-        outcome: value === "unsure" ? "abstained" : "answered",
-        version: serving.versions.merge ?? "",
-      },
-    };
+  const decide = vi.fn<EventScreenModels["decide"]>(async () => {
+    throw new Error("Unexpected model call");
   });
+  const answers = ["merge:d:d-meter-tests", ...later];
   const mergeDecision: NonNullable<SetupExtras["mergeDecision"]> = (db) => ({
     models: { allowsUse: more.use ?? (() => true), switchMark: () => 0, decide },
     ledger: new DecisionStore(db),
@@ -266,7 +255,13 @@ export const offerUnderDirection = async (
       },
     });
   }
-  const answer = await at.call({ id: "merge-meter" });
+  const offer = (card: MergeCardRequest, walk?: MergeCardWalk) => {
+    const next = answers.shift();
+    if (!next?.startsWith("merge:") || sentThenPushed)
+      return at.call({ ...card, autoMerge: false }, walk);
+    return recommend((input) => at.call({ ...card, ...input }, walk), next.slice("merge:".length));
+  };
+  const answer = await offer({ id: "merge-meter" });
   await tick();
   const approval = () => at.tasks.get(at.taskId)?.delivery?.mergeAuthorization;
   const activity = () =>
@@ -274,7 +269,7 @@ export const offerUnderDirection = async (
       .timeline(at.taskId)
       .filter((event) => event.data?.mergeDecision !== undefined)
       .map((event) => event.text);
-  return { at, directions, decide, mergeDecision, approval, activity, answer };
+  return { at, directions, decide, mergeDecision, approval, activity, answer, offer };
 };
 
 export const FOR_MERGE = { place: "waiting", wait: { for: "merge" } };
@@ -361,7 +356,7 @@ export const approvedThenPushed = async (later: string[], use?: () => boolean) =
       at.tasks.delivery.selectOwnChange(at.taskId, { number: 7, headSha: PUSHED });
       at.publish(2, PUSHED);
       seedDelivery(at.tasks, at.taskId, { ci: "green" });
-      const answer = await at.call(
+      const answer = await offered.offer(
         { id },
         {
           did: ["Published the story on #7 and read it back."],

@@ -99,7 +99,6 @@ export function createOwnBatches(owners: {
     };
   };
   mergeDecision?: import("./mergeDirections").MergeDirections["current"];
-  mergeOutdated?: import("./mergeDirections").MergeDirections["outdated"];
   approvalsRead?: import("./mergeDirections").MergeDirections["approvalsRead"];
   firstmate: () => Pick<FirstmateAgent, "notifyOp"> | undefined;
   /** A line for the Activity feed, as a fact so it follows the language. */
@@ -146,9 +145,9 @@ export function createOwnBatches(owners: {
       ...(entry.notRun ? { notRun: entry.notRun } : {}),
     };
   };
-  // The approvals whose run was started to ask their question again, by approval and the answer row or version asked about.
+  // The approvals being rechecked, by approval and the answer row or version it covered.
   const rechecking = new Set<string>();
-  // The kept merge's run asks again at this version and keeps or ends the approval. The change keeps
+  // The kept merge checks the recommendation and keeps or ends the approval. The change keeps
   // its place meanwhile: in line, or in an open batch, which waits for it.
   const recheck = (record: TaskRecord, asked: string) => {
     if (!rechecking.has(asked)) {
@@ -170,10 +169,7 @@ export function createOwnBatches(owners: {
     if (reading === "checking") return reading;
     if (kept.issuer !== "direction") {
       if (!reading || !answerAsks(reading)) return true;
-      // An update that changed the question holds it on what its answer never weighed.
-      return owners.mergeOutdated?.(record, kept.review?.id, head)
-        ? recheck(record, `${kept.id}:${head}`)
-        : false;
+      return false;
     }
     if (!kept.direction || kept.direction.head !== head) return false;
     if (kept.direction.row === reading?.row) return true;

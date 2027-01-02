@@ -87,7 +87,6 @@ import type { ChangeDelivery } from "./changeDelivery";
 import { CrewSupervisor } from "./crewSupervisor";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { GithubGatewayService } from "./githubGateway";
-import { unreadableDirectionLine } from "./mergeDirections";
 import { runBatchFacts } from "./ownBatches";
 import { withPlaceQuestion } from "./placeQuestion";
 import { PurgedFolderHolds, removeLeftPurgedFolders } from "./purgedFolders";
@@ -412,20 +411,6 @@ export function startHomeCrew({
           forgeSignIns.keyServing({ host: project.host.name, account: project.forgeAccount });
         return key ? (forgeSignIns.signInOn(key)?.login ?? undefined) : undefined;
       },
-      onUnreadable: (direction) =>
-        broadcastEvent({
-          type: "firstmate_note",
-          ...saidLine(unreadableDirectionLine(direction)),
-        }),
-      // A read ahead runs at start and after every knowledge change, a purge
-      // included; reading the directions opens the collection, which would
-      // create its file again, so a collection with nothing held reads none.
-      everyDirection: () =>
-        knowledge.held()
-          ? knowledge.directions
-              .standing({ kind: "firstmate", origin: "agent", canCreate: false })
-              .map(mergeDirectionOf)
-          : [],
       onUsesChanged: (listener) => settings.onDecisionsChanged(listener),
     },
     readerCheck: cardReader(decisions),

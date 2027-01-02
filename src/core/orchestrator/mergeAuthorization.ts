@@ -1002,7 +1002,7 @@ const CHANGED_WORK_NEXT: Record<ChangedWorkDecider, string> = {
   captain: "the captain decides again",
   self: "this task merges on its own, so the app approves that card once its checks pass, unless that card asks the captain first",
   directions:
-    "the captain's standing directions are read on that card, so the app approves it once its checks pass only when the merge question names a direction of theirs that covers it; otherwise the card asks the captain",
+    "the captain's standing directions are read on that card, so the app approves it once its checks pass only when the author cites a confirmed direction of theirs that covers it; otherwise the card asks the captain",
 };
 
 /** Why a repair ended the approval, by who judged it changed: its crewmate or the assessment's verdict. */
@@ -1620,7 +1620,7 @@ export function openWorkPart(hold: SettleRefusal | undefined): SaidPart {
  */
 // i18n-exempt: served to the first mate, never shown to a person
 const CHANGED_CARD_DECIDER =
-  "which the app approves once its checks pass when the task merges on its own, or when the merge question names a standing direction of the captain's that covers it, and the card does not ask the captain first; the captain decides otherwise.";
+  "which the app approves once its checks pass when the task merges on its own, or when the author cites a confirmed direction of the captain's that covers it, and the card does not ask the captain first; the captain decides otherwise.";
 
 export const FAILED_BATCH_NOTE = `The change's batch failed its checks with it alone, or sent it back. Merge anyway could do nothing there, so never offer or ask for it: the crewmate reads the failed checks on the batch's pull request and fixes the cause in a new version: one it declares unchanged joins the next batch under the kept approval once its checks pass, and a changed one ends the approval and goes up on a new merge card, ${CHANGED_CARD_DECIDER}`;
 

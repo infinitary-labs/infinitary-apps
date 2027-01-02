@@ -302,17 +302,18 @@ Esses arquivos mantêm a cópia do lote, o lote os reescreve, e a descrição da
 
 **Perguntar antes de mesclar** decide quem mescla.
 Essa opção vem ativada em novos projetos.
-Ao receber uma proposta de mesclagem, o modelo compara o cartão e a lista de arquivos alterados com suas diretrizes permanentes, sem ler o diff.
-Ele também lê o desenho de risco do cartão, então uma diretriz pode citar as avaliações dele, como “mescle sem perguntar uma mudança avaliada como baixa em tudo” ou “me pergunte antes sobre qualquer mudança avaliada como alta em Desfazer”; uma avaliação que o tripulante deixou de fora nunca conta como baixa.
-Primeiro ele lê o que cada diretriz diz por si mesma sobre mesclar, então uma diretriz sobre como o trabalho é feito, como a ordem das suas capturas de tela, não aprova nenhuma mesclagem.
+Ao propor uma mesclagem, o tripulante que fez a alteração compara a mudança, os níveis de risco e a revisão desta versão com suas diretrizes permanentes.
+Por exemplo, você pode permitir a mesclagem se todos os riscos forem baixos ou se nenhum passar de médio e esta versão tiver passado por uma revisão no nível Cuidadoso.
+Uma recomendação de mesclagem não substitui sua permissão.
 Uma diretriz que permite mesclar mudanças apenas em um branch que ela nomeia, como staging, não aprova nenhuma mesclagem em outro branch, nem nesse branch, a menos que ele seja main, master, trunk ou develop.
 Se uma diretriz que permite mesclar mudanças sem você abranger esta mudança, o aplicativo mescla a versão proposta e informa qual diretriz seguiu.
 Se as suas diretrizes disserem para perguntar, ou proibirem o aplicativo de mesclar esta mudança, a mesclagem espera seu clique.
-Uma diretriz que proíbe algumas mesclagens, como “nunca mescle você mesmo as mudanças de cobrança”, também as segura em um projeto que mescla sozinho, e ali uma mudança também espera por você quando o modelo de decisão não consegue saber se essa diretriz a abrange.
+Mesmo se o projeto mesclar por conta própria, a alteração aguarda seu clique se o tripulante tiver dúvidas ou não puder ler alguma diretriz, por exemplo uma reservada ao imediato.
 Quando um reparo muda um trabalho que você já aprovou, como a correção de um lote parado refeita sobre um trabalho mais novo, o novo cartão de mesclagem é comparado às suas diretrizes da mesma forma, então uma correção que elas abrangem é mesclada sem o seu clique.
 Se nenhuma diretriz decidir, vale a configuração do projeto.
-Seu imediato também pode definir que uma tarefa seja mesclada sozinha ao começar, quando uma das suas diretrizes cita esse tipo de trabalho, como a correção de um lote parado; o cartão de mesclagem dela ainda espera o seu clique quando essa diretriz não diz que mudanças podem ser mescladas sem você ou diz para perguntar sobre a mudança, as avaliações de risco dela não atendem essa diretriz, o modelo de decisão não tem uma leitura clara dessa diretriz ou outra diretriz proíbe a mesclagem; depois que o cartão aparece, uma mudança posterior nessa diretriz não interrompe a mesclagem, mas uma nova diretriz que a proíba interrompe.
-Se você adicionar ou mudar uma diretriz enquanto uma mesclagem aprovada por uma delas ainda espera, o modelo lê de novo essa mesma versão: a mesclagem segue se uma diretriz ainda a permitir e, se não, espera por você, e a tarefa diz qual diretriz mudou.
+O imediato também pode configurar uma tarefa para mesclar por conta própria ao iniciá-la se uma diretriz cobrir esse tipo de trabalho, como corrigir um lote retido.
+A mesma diretriz ainda precisa cobrir a alteração quando o tripulante propuser a mesclagem.
+Se as diretrizes ou a revisão mudarem enquanto a mesclagem automática aguarda, a recomendação anterior deixa de valer.
 Desligue-o, e o trabalho que passa nas verificações pode ser mesclado sem perguntar a você.
 
 **Mostrar uma nota quando o trabalho é mesclado por conta própria** fica ligado em todo projeto.

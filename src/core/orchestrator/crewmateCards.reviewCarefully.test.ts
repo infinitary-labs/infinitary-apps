@@ -1,3 +1,5 @@
+import type { AuthorMerge } from "@shared/authorMerge";
+import { recommend } from "../../../tests/helpers/mergeAuthor";
 /**
  * Review carefully on a pull request's merge card (INF-562, INF-11293), under
  * the captain's words on INF-21965, "why this card is not carefully reviewed,
@@ -18,15 +20,13 @@ import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
+  METER_RISK,
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { approved, gitRepo } from "../../../tests/helpers/crewHarnessGit";
-import { wordsRead } from "../../../tests/helpers/mergeReadings";
 import type { ComputerCopiesSide } from "../computers/copies";
-import { nativeServing } from "../decisions/decisionModel";
-import type { EventScreenModels } from "../decisions/eventScreen";
-import { MERGE_DECISION_DEADLINE_MS, type MergeDirection } from "../decisions/mergeQuestion";
+import type { MergeDirection } from "../decisions/mergeQuestion";
 import { KnowledgeService } from "../knowledge/knowledgeService";
 import { DecisionStore } from "../storage/decisionStore";
 import type { SettleLease } from "./settleLocks";
@@ -73,10 +73,6 @@ type Offer = {
 async function meterTask(setting: (typeof SETTINGS)[number]) {
   let now: Offer | undefined;
   let shown = 0;
-  let hear = () => {};
-  const heard = new Promise<void>((resolve) => {
-    hear = resolve;
-  });
   let knowledge: KnowledgeService | undefined;
   const directions = (): MergeDirection[] => [
     FIXES,
@@ -87,40 +83,15 @@ async function meterTask(setting: (typeof SETTINGS)[number]) {
     ...(knowledge?.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false }) ??
       []),
   ];
-  const decide: EventScreenModels["decide"] = async (_caller, state, questions) => {
-    const direction = String(state.facts.direction ?? "");
-    if (direction.includes(NEW.id)) await heard;
-    const said = wordsRead(
-      questions,
-      direction.includes(FIXES.id)
-        ? "permits"
-        : direction.includes(NEW.id)
-          ? "nothing"
-          : now?.other,
-    );
-    if (said) return said;
-    const { versions } = nativeServing(questions, "meter-decision-model");
-    const failed = now?.answer === "failed";
-    return Object.fromEntries(
-      Object.keys(questions).map((id) => [
-        id,
-        id === "merge"
-          ? {
-              value: failed ? "unsure" : (now?.answer ?? "none"),
-              outcome: failed ? ("failed" as const) : ("answered" as const),
-              version: versions.merge ?? "",
-            }
-          : { value: "none", outcome: "answered" as const, version: versions[id] ?? "" },
-      ]),
-    );
-  };
+  const decide = vi.fn(async () => {
+    throw new Error("Unexpected model call");
+  });
   const h = await approved({
     mergeDecision: (db) => ({
       models: { allowsUse: () => now !== undefined, switchMark: () => 0, decide },
       ledger: new DecisionStore(db),
       words: () => "Repair the held batch",
       directions,
-      everyDirection: directions,
     }),
     knowledge: (registry) => {
       knowledge = new KnowledgeService({
@@ -184,33 +155,42 @@ async function meterTask(setting: (typeof SETTINGS)[number]) {
     }
     settling = held ? h.supervisor.settling.locks.claim(h.taskId, "merge-pr") : undefined;
     const title = `Ready to merge the batch fix, card ${shown}`;
-    const emitted = h.specs[0]?.onCard?.({
-      requiredActions: [],
-      title,
-      body: completionBody(
-        `<p>The batch fix is ready, card ${shown}.</p><p data-inf-no-picture>No screen changes.</p>`,
-      ),
-      actions: [
-        {
-          id: "merge",
-          default: true,
-          effect: {
-            kind: "merge",
-            after: "close",
-            ...(offer.asksFirst ? { asksFirst: `d:${FIXES.id}` } : {}),
+    const send = (input: AuthorMerge) =>
+      h.specs[0]?.onCard?.({
+        ...input,
+        riskDeclaration: METER_RISK,
+        requiredActions: [],
+        title,
+        body: completionBody(
+          `<p>The batch fix is ready, card ${shown}.</p><p data-inf-no-picture>No screen changes.</p>`,
+        ),
+        actions: [
+          {
+            id: "merge",
+            default: true,
+            effect: {
+              kind: "merge",
+              after: "close",
+              ...(offer.asksFirst ? { asksFirst: `d:${FIXES.id}` } : {}),
+            },
           },
-        },
-      ],
-    });
-    if (offer.unread) await vi.advanceTimersByTimeAsync(MERGE_DECISION_DEADLINE_MS);
-    await emitted;
+        ],
+      });
+    if (
+      !offer.asksFirst &&
+      !offer.unread &&
+      offer.answer?.startsWith("merge:") &&
+      offer.other !== "bans-all"
+    )
+      await recommend(send, `d:${FIXES.id}`);
+    else await send({ autoMerge: false });
     h.crewmate.finishPrompt();
     for (let i = 0; i < 5; i++) await tick();
     up = h.cards().find((entry) => entry.title === title)?.id ?? "";
     return read();
   };
   const press = (id: string) => h.supervisor.cardActions.act(up, id);
-  return { h, show, read, press, hear };
+  return { h, show, read, press };
 }
 
 /** What a merge card that asks the captain carries below Careful, and at Careful. */
@@ -241,19 +221,13 @@ describe("Review carefully on a pull request's merge card", () => {
     },
   );
 
-  it("goes with the other buttons once the app merges a card that waited on a direction's first read", async () => {
-    const { h, show, read, hear } = await meterTask("project merges");
-    expect(await show("standard", { unread: true })).toEqual({ buttons: ASKS, appMerges: false });
-    hear();
-    await vi.waitFor(() => expect(read()).toEqual({ buttons: [], appMerges: true }));
-    await h.supervisor.disposeAll();
-  });
-
-  it("keeps the app from merging once pressed while that read is still out", async () => {
-    const { h, show, press, hear } = await meterTask("project merges");
-    await show("standard", { unread: true, held: false });
+  it("leaves Review carefully available after an author declines to recommend a merge", async () => {
+    const { h, show, press } = await meterTask("project merges");
+    expect(await show("standard", { unread: true, held: false })).toEqual({
+      buttons: ASKS,
+      appMerges: false,
+    });
     press("review-carefully");
-    hear();
     for (let i = 0; i < 20; i++) await tick();
     expect(h.tasks.policiesOf(h.tasks.get(h.taskId))?.rigor.value).toBe("reviewed");
     expect(h.forge.merges).toEqual([]);

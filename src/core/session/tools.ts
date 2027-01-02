@@ -117,7 +117,7 @@ export type EmittedAction = {
  * One card shape (ruling D1 a): no kind. A card with actions is a decision,
  * one without is a note; the host derives everything else.
  */
-export type EmittedCardInput = {
+export type EmittedCardInput = import("@shared/authorMerge").AuthorMerge & {
   title: string;
   body: string;
   /** Current published story revision, resolved by the home before any card lint. */

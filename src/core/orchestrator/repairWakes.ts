@@ -84,7 +84,7 @@ export function renderRepairAssessed(
   const next = facts.selfMerging
     ? `${ended}. This task merges on its own, so the app approves your new merge card once its checks pass, unless that card asks the captain first`
     : facts.directionsDecide
-      ? `${ended}. The captain's standing directions are read on your new merge card, so the app approves it once its checks pass only when the merge question names a direction of theirs that covers it; otherwise the card asks the captain`
+      ? `${ended}. The captain's standing directions are read on your new merge card, so the app approves it once its checks pass only when the author cites a confirmed direction of theirs that covers it; otherwise the card asks the captain`
       : `${ended} and ${facts.app ? "the captain decides" : "they decide"} again`;
   // i18n-exempt: served to the crewmate, never shown to a person
   const changed = facts.app ? "the approved version" : "the version they approved";

@@ -1,5 +1,6 @@
 {
   "mergeApprovalEnded": "The app's approval of this merge ended: {why}.",
+  "mergeAuthorAsk": "This merge waits for your click.",
   "mergeButtonAfterFixing": "Merge after fixing errors",
   "mergeButtonAnyway": "Merge anyway",
   "mergeButtonBatch": "Merge in the next batch",

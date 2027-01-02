@@ -1,3 +1,4 @@
+import { recommend } from "../../../tests/helpers/mergeAuthor";
 /**
  * show_merge_card's last three steps as `CrewmateCards` takes them
  * (INF-3717 piece 2, the captain's direction A: "One call that shows the
@@ -14,7 +15,6 @@ import { DECLINE_ACTION_ID } from "@shared/cardLeave";
 import { MERGE_HELD_MARK } from "@shared/cardStanding";
 import { type Card, splitSettleFacts } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
-import type { DecisionAnswer } from "@shared/decisions";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -37,13 +37,10 @@ import {
   ready,
   SWEEP_DIRECTION,
 } from "../../../tests/helpers/mergeCardHarness";
-import { mergeAsks, readingsNone } from "../../../tests/helpers/mergeReadings";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { ComputerCopiesSide } from "../computers/copies";
-import { nativeServing } from "../decisions/decisionModel";
 import type { EventScreenModels } from "../decisions/eventScreen";
-import type { MergeWords } from "../decisions/mergeWords";
 import { BATCH_CHECK, presentationContentHash, presentationMarkdown } from "../forge";
 import { EMIT_CARD_TOOL } from "../pi/cardTool";
 import { bindTool } from "../session/tools";
@@ -1009,18 +1006,9 @@ describe("the merge question's answer on a merge card the captain clicks", () =>
     heard: { from: "turn" as const },
     scope: "meter",
   };
-  const asked = (
-    directions: (typeof direction)[],
-    {
-      words,
-      merge = { value: "unsure", outcome: "abstained" },
-    }: { words?: MergeWords; merge?: Pick<DecisionAnswer, "value" | "outcome"> } = {},
-  ) => {
-    const decide = vi.fn<EventScreenModels["decide"]>(async (_caller, _state, questions) => {
-      const readings = readingsNone(questions, words);
-      if (readings) return readings;
-      const serving = nativeServing(questions, "meter-decision-model");
-      return { merge: { ...merge, version: serving.versions.merge ?? "" } };
+  const asked = (directions: (typeof direction)[]) => {
+    const decide = vi.fn<EventScreenModels["decide"]>(async () => {
+      throw new Error("Unexpected model call");
     });
     const extras: Pick<SetupExtras, "mergeDecision" | "copiesOf"> = {
       mergeDecision: (db) => ({
@@ -1039,18 +1027,15 @@ describe("the merge question's answer on a merge card the captain clicks", () =>
     };
     return { decide, extras };
   };
-  const shown = async (
-    directions: (typeof direction)[],
-    says: Parameters<typeof asked>[1] = {},
-    projectMerges = false,
-  ) => {
-    const { decide, extras } = asked(directions, says);
+  const shown = async (directions: (typeof direction)[], under?: string, projectMerges = false) => {
+    const { decide, extras } = asked(directions);
     const at = await ready("green", true, extras);
     if (projectMerges) {
       at.repos.configure("meter", { autonomy: true });
       vi.spyOn(at.supervisor.facts, "taskAutonomy").mockReturnValue(true);
     }
-    await at.call({ id: "merge-meter" });
+    if (under) await recommend((input) => at.call({ id: "merge-meter", ...input }), under);
+    else await at.call({ id: "merge-meter", autoMerge: false });
     await tick();
     const now = () => at.cards().find((entry) => entry.title === "The meter reads true");
     const card = now();
@@ -1067,12 +1052,10 @@ describe("the merge question's answer on a merge card the captain clicks", () =>
       .children.map((node) => DomUtils.textContent(node).trim())
       .filter(Boolean);
 
-  it("adds no line when the decision model cannot tell, while Activity keeps its answer", async () => {
+  it("adds no line for a no from the author, while Activity keeps the answer", async () => {
     const { body, activity, decide } = await shown([direction]);
-    expect(mergeAsks(decide)).toBe(1);
-    expect(activity).toEqual([
-      "Version 5ca2d466ee21: The decision model could not tell whether a direction covers this merge.",
-    ]);
+    expect(decide).not.toHaveBeenCalled();
+    expect(activity).toEqual(["Version 5ca2d466ee21: This merge waits for your click."]);
     expect(body).toContain("The meter reads the true value.");
     expect(body).not.toContain("could not tell");
   });
@@ -1084,26 +1067,12 @@ describe("the merge question's answer on a merge card the captain clicks", () =>
     expect(blocks(body).at(-1)).toBe("No standing direction covers this merge.");
   });
 
-  // The card is itself the asking, so it opens with the change, never with why it asks.
-  it.each([
-    [
-      "a direction leaves it to them",
-      { merge: { value: `ask:d:${direction.id}`, outcome: "answered" } },
-      false,
-      "Your direction d:d-meter-tests leaves this merge to you.",
-    ],
-    [
-      "a direction may forbid it in a project that merges by itself",
-      { words: "bans-some", merge: { value: "unsure", outcome: "answered" } },
-      true,
-      "The decision model could not tell whether your direction d:d-meter-tests forbids this merge, so this merge asks you.",
-    ],
-  ] as const)("ends with why the merge asks when %s", async (_why, says, projectMerges, line) => {
-    const { body } = await shown([direction], says, projectMerges);
-    const read = blocks(body);
-    expect(read.length).toBeGreaterThan(1);
-    expect(read.at(-1)).toBe(line);
-    expect(read.filter((block) => block.includes(line))).toHaveLength(1);
+  it("does not turn an unknown citation or an explicit no into the project's yes", async () => {
+    for (const under of [undefined, "d:d-missing"]) {
+      const { now, decide } = await shown([direction], under, true);
+      expect(merges(now())).toHaveLength(1);
+      expect(decide).not.toHaveBeenCalled();
+    }
   });
 
   it("keeps the line that says why Merge is gone at the top", async () => {
@@ -1117,10 +1086,6 @@ describe("the merge question's answer on a merge card the captain clicks", () =>
 });
 
 describe("a merge the app took under a direction when the directions change", () => {
-  // INF-14302: recording one unrelated direction ended every waiting merge a
-  // direction had approved, with words that said the direction no longer
-  // approved it. The captain's ask: ask the merge question again at the same
-  // version, and when an approval does end, say what changed.
   it("offers the pushed version to the captain without asking a covering merge direction", async () => {
     const { at, decide, activity, approval, answer } = await offerUnderDirection([], true);
     expect(answer).toContain("Showed the merge card");
@@ -1136,38 +1101,28 @@ describe("a merge the app took under a direction when the directions change", ()
     });
   });
 
-  it("asks again at the same version once a direction is added, and the approval stands on the new answer", async () => {
-    const { at, directions, decide, approval, activity } = await offerUnderDirection([
-      "merge:d:d-meter-tests",
-    ]);
-    const first = approval();
-    expect(first).toMatchObject({ status: "standing", issuer: "direction" });
+  it("does not invent a fresh author flag after a direction changes", async () => {
+    const { at, directions, decide, approval, activity } = await offerUnderDirection([]);
+    expect(approval()).toMatchObject({ status: "standing", issuer: "direction" });
     await endTurn(at.crewmate, at.taskId);
     directions.push(SWEEP_DIRECTION);
     at.supervisor.settling.kept.directionsChanged();
     await tick();
-    expect(mergeAsks(decide)).toBe(2);
-    expect(activity()).toEqual([
-      "Version 5ca2d466ee21: Under your direction d:d-meter-tests.",
-      "Version 5ca2d466ee21: Under your direction d:d-meter-tests.",
-    ]);
-    expect(approval()?.status).not.toBe("invalidated");
-    expect(approval()?.id).toBe(first?.id);
-    expect(approval()?.direction?.id).toBe("d-meter-tests");
-    expect(approval()?.direction?.row).toBeGreaterThan(first?.direction?.row ?? Infinity);
+    expect(decide).not.toHaveBeenCalled();
+    expect(activity()).toEqual(["Version 5ca2d466ee21: Under your direction d:d-meter-tests."]);
+    expect(approval()?.status).toBe("invalidated");
   });
 
-  it("ends the approval naming the added direction and the new answer when asking again cannot tell", async () => {
-    const { at, directions, decide, approval } = await offerUnderDirection(["unsure"]);
+  it("ends the approval naming the added direction without silently asking again", async () => {
+    const { at, directions, decide, approval } = await offerUnderDirection([]);
     await endTurn(at.crewmate, at.taskId);
     directions.push(SWEEP_DIRECTION);
     await at.supervisor.settling.kept.runMergeAuthorization(at.taskId);
     await tick();
-    expect(mergeAsks(decide)).toBe(2);
+    expect(decide).not.toHaveBeenCalled();
     expect(approval()).toMatchObject({
       status: "invalidated",
-      reason:
-        "direction d:d-meter-sweep was added, and read again at this version, the decision model could not tell whether a direction covers this merge",
+      reason: "direction d:d-meter-sweep was added",
     });
   });
 
@@ -1287,7 +1242,7 @@ describe("a merge the app took under a direction when the directions change", ()
       h.push();
       await h.run();
       await h.turn(h.offerPushed);
-      expect(mergeAsks(h.decide)).toBe(2);
+      expect(h.decide).not.toHaveBeenCalled();
       expect(h.place()).toEqual(held ? FOR_MERGE : { place: "on_stack" });
       expect(merges(h.at.supervisor.cards.get(h.noteId))).toHaveLength(held ? 0 : 1);
     });
@@ -1310,17 +1265,8 @@ describe("a new merge card after a repair changed the work the captain approved 
   };
   const APPROVED = "0b8e2f4a6c1d3e5f7a9b0c2d4e6f8a1b3c5d7e9f";
   const repairedThenOffered = async (answer: string) => {
-    const decide = vi.fn<EventScreenModels["decide"]>(async (_caller, _state, questions) => {
-      const readings = readingsNone(questions);
-      if (readings) return readings;
-      const serving = nativeServing(questions, "meter-decision-model");
-      return {
-        merge: {
-          value: answer,
-          outcome: answer === "unsure" ? "abstained" : "answered",
-          version: serving.versions.merge ?? "",
-        },
-      };
+    const decide = vi.fn<EventScreenModels["decide"]>(async () => {
+      throw new Error("Unexpected model call");
     });
     const at = await ready("green", true, {
       mergeDecision: (db) => ({
@@ -1370,10 +1316,12 @@ describe("a new merge card after a repair changed the work the captain approved 
     expect(mergeHold(at.tasks.get(at.taskId)?.delivery)).toBeUndefined();
     await vi.waitFor(() =>
       expect(heard(at.crewmate)).toContain(
-        "The captain's standing directions are read on your new merge card, so the app approves it once its checks pass only when the merge question names a direction of theirs that covers it; otherwise the card asks the captain.",
+        "The captain's standing directions are read on your new merge card, so the app approves it once its checks pass only when the author cites a confirmed direction of theirs that covers it; otherwise the card asks the captain.",
       ),
     );
-    const reply = await at.call({ id: "merge-meter" });
+    const reply = answer.startsWith("merge:")
+      ? await recommend((input) => at.call({ id: "merge-meter", ...input }), answer.slice(6))
+      : await at.call({ id: "merge-meter", autoMerge: false });
     await tick();
     const card = at.cards().find((entry) => entry.title === "The meter reads true");
     return {
@@ -1387,7 +1335,7 @@ describe("a new merge card after a repair changed the work the captain approved 
   it("asks the merge question on the new card, and the app approves it under the captain's direction", async () => {
     const { reply, decide, card, approval } = await repairedThenOffered("merge:d:d-meter-tests");
     expect(reply).toContain("Showed the merge card");
-    expect(mergeAsks(decide)).toBe(1);
+    expect(decide).not.toHaveBeenCalled();
     expect(approval).toMatchObject({
       status: "standing",
       issuer: "direction",
@@ -1399,7 +1347,7 @@ describe("a new merge card after a repair changed the work the captain approved 
 
   it("leaves the new card asking the captain when the merge question cannot tell", async () => {
     const { decide, card, approval } = await repairedThenOffered("unsure");
-    expect(mergeAsks(decide)).toBe(1);
+    expect(decide).not.toHaveBeenCalled();
     expect(approval).toMatchObject({ status: "invalidated", approvedHead: APPROVED });
     expect(card?.actions.some((action) => action.effect?.kind === "merge")).toBe(true);
   });

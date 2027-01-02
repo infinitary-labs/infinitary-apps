@@ -294,7 +294,7 @@ export function mergeGate(
   const permitted = typeof scope?.decision === "number" ? grant : host.taskAutonomy(record.id);
   const unproved =
     byNumber(record, scope?.review, sends) && !proofPasses(host, record, sends?.head ?? at);
-  const passes = !hold && !asks && !open?.held && permitted;
+  const passes = !hold && !asks && !(decision && answerAsks(decision)) && !open?.held && permitted;
   if (passes && !unproved) return undefined;
   const task = { id: record.id, key: record.key || record.id, title: record.title };
   const verb = mode === "merge-pr" ? "Merging the pull request for" : "Merging";
@@ -306,14 +306,18 @@ export function mergeGate(
     open && !open.held
       ? [{ label: open.label, card: { id: open.cardId, action: open.actionId } }]
       : [];
-  const why = hold
-    ? `${approvalOwner(record.delivery?.mergeAuthorization?.issuer)} merge approval ended because ${hold}, so the captain decides the merge`
-    : asks
-      ? `its crewmate asked the captain to decide this merge: ${asks}`
-      : permitted && unproved
-        ? // i18n-exempt: part of a refusal served to the first mate, never shown to a person
-          "this Careful task merges a pull request named by its number, whose live proof is not accepted at this version"
-        : `autonomy is off for this task (${standing})`;
+  const why =
+    decision?.choice === "ask:author" && !hold && !asks
+      ? // i18n-exempt: the merge-tool refusal is served to its caller in English
+        "this offer has no current recommendation to merge without the captain’s click"
+      : hold
+        ? `${approvalOwner(record.delivery?.mergeAuthorization?.issuer)} merge approval ended because ${hold}, so the captain decides the merge`
+        : asks
+          ? `its crewmate asked the captain to decide this merge: ${asks}`
+          : permitted && unproved
+            ? // i18n-exempt: part of a refusal served to the first mate, never shown to a person
+              "this Careful task merges a pull request named by its number, whose live proof is not accepted at this version"
+            : `autonomy is off for this task (${standing})`;
   // The captain's click already approved this merge (INF-4525): the host
   // runs it, so no card is owed, and the click passes no hold.
   const kept = !hold && !open && actor === "firstmate" ? keptByCaptain(record, scope) : undefined;

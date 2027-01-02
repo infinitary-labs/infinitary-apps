@@ -302,17 +302,18 @@ Những tệp đó giữ bản của lô, lô viết lại chúng, và phần m�
 
 **Hỏi trước khi gộp** quyết định ai gộp.
 Tuỳ chọn này bật trong dự án mới.
-Khi có đề nghị gộp, mô hình quyết định đối chiếu thẻ và danh sách tệp đã đổi với các chỉ dẫn thường trực của bạn, không đọc nội dung thay đổi.
-Nó cũng đọc hình vẽ rủi ro của thẻ, nên một chỉ dẫn có thể nêu các điểm trong đó, chẳng hạn “gộp mà không hỏi một thay đổi được chấm thấp ở mọi khía cạnh” hoặc “hỏi tôi trước về bất kỳ thay đổi nào bị chấm cao ở Hoàn tác”; một điểm mà thủy thủ bỏ trống không bao giờ được tính là thấp.
-Trước hết, mô hình đọc xem chính mỗi chỉ dẫn nói gì về việc gộp, nên một chỉ dẫn về cách làm việc, chẳng hạn thứ tự ảnh chụp màn hình, không cho phép lần gộp nào.
+Khi đề nghị gộp, thủy thủ thực hiện thay đổi đối chiếu thay đổi, mức rủi ro và kết quả rà soát phiên bản này với các chỉ dẫn cố định của bạn.
+Ví dụ, bạn có thể cho phép gộp khi mọi rủi ro đều thấp hoặc khi không có rủi ro nào trên mức trung bình và phiên bản này đã vượt qua rà soát ở mức Cẩn thận.
+Đề nghị gộp không thay thế sự cho phép của bạn.
 Một chỉ dẫn chỉ cho phép gộp thay đổi vào một nhánh mà nó nêu tên, chẳng hạn staging, không cho phép lần gộp nào vào nhánh khác, và cũng không cho phép gộp vào nhánh đó, trừ khi đó là main, master, trunk hoặc develop.
 Nếu một chỉ dẫn cho phép gộp thay đổi mà không cần bạn bao gồm thay đổi này, ứng dụng gộp phiên bản được đề nghị và cho biết đã làm theo chỉ dẫn nào.
 Nếu các chỉ dẫn của bạn bảo hỏi bạn, hoặc cấm ứng dụng gộp thay đổi này, việc gộp chờ bạn nhấn.
-Một chỉ dẫn cấm một số lần gộp, chẳng hạn “đừng bao giờ tự gộp thay đổi về thanh toán”, cũng giữ chúng lại trong dự án tự gộp, và ở đó một thay đổi cũng chờ bạn khi mô hình quyết định không thể biết chỉ dẫn đó có bao gồm nó hay không.
+Ngay cả khi dự án tự gộp, thay đổi vẫn chờ bạn nhấp nếu thủy thủ không chắc chắn hoặc không đọc được một chỉ dẫn, chẳng hạn như chỉ dẫn dành riêng cho thuyền phó.
 Khi một bản sửa thay đổi phần việc bạn đã phê duyệt, chẳng hạn bản sửa của một lô bị dừng được dựng lại trên phần việc mới hơn, thẻ gộp mới của nó cũng được đối chiếu với các chỉ dẫn của bạn theo cách đó, nên bản sửa mà chỉ dẫn áp dụng sẽ được gộp mà không cần bạn nhấn.
 Nếu không có chỉ dẫn nào quyết định, cài đặt của dự án được áp dụng.
-Thuyền phó cũng có thể đặt một tác vụ tự gộp ngay khi bắt đầu, khi một chỉ dẫn của bạn nêu loại việc đó, chẳng hạn bản sửa của một lô bị dừng; thẻ gộp của nó vẫn chờ bạn nhấn khi chỉ dẫn đó không nói rằng thay đổi được gộp mà không cần bạn hoặc bảo hỏi về thay đổi này, các điểm rủi ro của nó không đáp ứng chỉ dẫn đó, mô hình quyết định chưa đọc rõ chỉ dẫn đó, hoặc một chỉ dẫn khác cấm lần gộp này; khi thẻ đã hiện, việc thay đổi chỉ dẫn đó sau này không dừng việc gộp, nhưng một chỉ dẫn mới cấm việc gộp thì có.
-Khi bạn thêm hoặc đổi một chỉ dẫn trong lúc một lần gộp do chỉ dẫn của bạn chấp thuận vẫn đang chờ, mô hình quyết định đọc lại đúng phiên bản đó: việc gộp tiếp tục nếu vẫn có chỉ dẫn cho phép, nếu không thì chờ bạn, và tác vụ cho biết chỉ dẫn nào đã thay đổi.
+Thuyền phó cũng có thể đặt cho tác vụ tự gộp ngay khi bắt đầu nếu một chỉ dẫn áp dụng cho loại công việc đó, chẳng hạn như sửa một lô bị tạm giữ.
+Chỉ dẫn đó vẫn phải áp dụng cho thay đổi khi thủy thủ đề nghị gộp.
+Nếu chỉ dẫn hoặc kết quả rà soát thay đổi trong lúc chờ tự gộp, đề nghị trước đó không còn hiệu lực.
 Tắt nó đi, và công việc vượt qua các kiểm tra có thể được gộp mà không hỏi bạn.
 
 **Hiện ghi chú khi công việc tự động gộp** được bật cho mọi dự án.

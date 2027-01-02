@@ -214,7 +214,7 @@ export function mergeState(
  * makes a passed review a condition is judged on a recorded fact, never on a
  * verdict's stored word or an empty value.
  */
-function reviewFact(verdict: ReviewVerdict | null): string {
+export function reviewFact(verdict: ReviewVerdict | null): string {
   // i18n-exempt: facts served to the decision model
   const words = {
     pass: "An independent review passed for this version.",
@@ -235,7 +235,7 @@ function reviewFact(verdict: ReviewVerdict | null): string {
  * allows is read on the host only as the merge goes out. A plain Git host's
  * merge is `PlainGitForge.putIn`, whose sign-in is whichever git finds.
  */
-function mergeMadeWith(signIn: MergingSignIn | null): string {
+export function mergeMadeWith(signIn: MergingSignIn | null): string {
   if (!signIn)
     // i18n-exempt: a fact served to the decision model
     return "The app merges with git in the project's own copy on the person's computer, through no account or sign-in on a code host.";
@@ -261,7 +261,7 @@ function mergeMadeWith(signIn: MergingSignIn | null): string {
   return `The app merges on ${host} through its own sign-in there, the one the person gave it, for ${account}. ${host} shows that account as the one that merged. It may be the person's own account or one they keep for the app; which of the two is not known. ${way}`;
 }
 
-function mergeGoesInto(branch: string | null): string {
+export function mergeGoesInto(branch: string | null): string {
   return branch === null
     ? // i18n-exempt: a fact served to the decision model
       "The app does not know which branch this merge puts the change into."

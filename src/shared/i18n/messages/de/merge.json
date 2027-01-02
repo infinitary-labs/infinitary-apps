@@ -1,5 +1,6 @@
 {
   "mergeApprovalEnded": "Die Bestätigung der App für diese Zusammenführung ist beendet: {why}.",
+  "mergeAuthorAsk": "Diese Zusammenführung wartet auf deinen Klick.",
   "mergeButtonAfterFixing": "Nach dem Beheben der Fehler zusammenführen",
   "mergeButtonAnyway": "Trotzdem zusammenführen",
   "mergeButtonBatch": "Im nächsten Bündel zusammenführen",

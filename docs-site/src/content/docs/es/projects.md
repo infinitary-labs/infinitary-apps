@@ -302,17 +302,18 @@ Esos archivos conservan la copia del lote, el lote los vuelve a escribir y la de
 
 **Preguntar antes de fusionar** decide quién fusiona.
 Esta opción está activada en los proyectos nuevos.
-Cuando se propone una fusión, el modelo compara la tarjeta y la lista de archivos modificados con tus directrices permanentes, sin leer el contenido del diff.
-También lee el dibujo del riesgo de la tarjeta, así que una directriz puede nombrar sus calificaciones, como «fusiona sin preguntar un cambio calificado bajo en todo» o «pregúntame primero por cualquier cambio calificado alto en Deshacer»; una calificación que el tripulante omitió nunca cuenta como baja.
-Primero lee lo que cada directriz dice por sí misma sobre fusionar, así que una directriz sobre cómo se hace el trabajo, como el orden de tus capturas de pantalla, no aprueba ninguna fusión.
+Al proponer una fusión, el tripulante que hizo el cambio contrasta el cambio, sus niveles de riesgo y la revisión de esta versión con tus directrices permanentes.
+Por ejemplo, puedes permitir la fusión si todos los riesgos son bajos, o si ninguno supera el nivel medio y esta versión pasó una revisión de nivel Cuidadoso.
+Una recomendación de fusión no equivale a tu permiso.
 Una directriz que permite fusionar cambios solo en una rama que nombra, como staging, no aprueba ninguna fusión en otra rama, y tampoco en esa rama salvo que sea main, master, trunk o develop.
 Si una directriz que permite fusionar cambios sin ti abarca este cambio, la aplicación fusiona la versión propuesta e indica qué directriz siguió.
 Si tus directrices dicen que se te pregunte, o prohíben a la aplicación fusionar este cambio, la fusión espera tu clic.
-Una directriz que prohíbe algunas fusiones, como «nunca fusiones tú los cambios de facturación», también las detiene en un proyecto que fusiona por sí solo, y allí un cambio también te espera cuando el modelo de decisiones no puede saber si esa directriz lo abarca.
+Incluso si el proyecto fusiona por su cuenta, el cambio espera tu clic si el tripulante tiene dudas o no puede leer alguna directriz, por ejemplo una reservada al primer oficial.
 Cuando una reparación cambia trabajo que ya aprobaste, como el arreglo de un lote detenido reconstruido sobre trabajo más reciente, su nueva tarjeta de fusión se compara con tus directrices de la misma forma, así que un arreglo que cubren se fusiona sin tu clic.
 Si ninguna directriz decide, se aplica el ajuste del proyecto.
-Tu primer oficial también puede configurar una tarea para que se fusione sola al empezar, cuando una de tus directrices nombra ese tipo de trabajo, como el arreglo de un lote detenido; su tarjeta de fusión sigue esperando tu clic cuando esa directriz no dice que los cambios puedan fusionarse sin ti o dice que se pregunte por el cambio, sus calificaciones de riesgo no cumplen esa directriz, el modelo de decisiones no tiene una lectura clara de esa directriz u otra directriz prohíbe la fusión; una vez que la tarjeta aparece, un cambio posterior en esa directriz no detiene la fusión, pero una directriz nueva que la prohíba sí.
-Si añades o cambias una directriz mientras espera una fusión que otra de tus directrices aprobó, el modelo vuelve a leer esa misma versión: la fusión sigue si una directriz aún la permite y, si no, te espera, y la tarea indica qué directriz cambió.
+El primer oficial también puede configurar una tarea al iniciarla para que se fusione sola si una directriz cubre ese tipo de trabajo, como corregir un lote retenido.
+Esa misma directriz debe seguir cubriendo el cambio cuando el tripulante proponga la fusión.
+Si las directrices o la revisión cambian mientras la fusión automática está pendiente, la recomendación anterior deja de ser válida.
 Desactívalo, y el trabajo que supera las comprobaciones puede fusionarse sin preguntarte.
 
 **Mostrar una nota cuando el trabajo se fusiona por su cuenta** está activado en todos los proyectos.

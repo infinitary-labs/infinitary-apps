@@ -302,17 +302,18 @@ Ces fichiers gardent la copie du lot, le lot les réécrit, et la description de
 
 **Demander avant de fusionner** décide qui fusionne.
 Cette option est activée pour tout nouveau projet.
-Lors d’une proposition de fusion, le modèle compare la carte et la liste des fichiers modifiés à vos directives permanentes, sans lire le diff.
-Il lit aussi le dessin du risque de la carte, si bien qu’une directive peut citer ses notes, par exemple « fusionne sans demander un changement noté faible partout » ou « demande-moi d’abord pour tout changement noté élevé en Annulation » ; une note que l’équipier a omise ne compte jamais comme faible.
-Il lit d’abord ce que chaque directive dit elle-même de la fusion : une directive sur la façon de travailler, comme l’ordre de vos captures d’écran, n’autorise donc aucune fusion.
+Quand il propose une fusion, l’équipier qui a fait la modification compare celle-ci, ses niveaux de risque et la revue de cette version à vos consignes permanentes.
+Vous pouvez par exemple autoriser la fusion si tous les risques sont faibles, ou si aucun ne dépasse le niveau moyen et que cette version a passé une revue de niveau Minutieux.
+Une recommandation de fusion ne vaut pas autorisation de votre part.
 Une directive qui laisse fusionner des changements uniquement dans une branche qu’elle nomme, comme staging, n’autorise aucune fusion dans une autre branche, ni dans cette branche, sauf s’il s’agit de main, master, trunk ou develop.
 Si une directive qui laisse fusionner des changements sans vous couvre ce changement, l’application fusionne la version proposée et indique la directive suivie.
 Si vos directives disent de vous demander, ou interdisent à l’application de fusionner ce changement, la fusion attend votre clic.
-Une directive qui interdit certaines fusions, comme « ne fusionne jamais toi-même les changements de facturation », les retient aussi dans un projet qui fusionne de lui-même, et un changement vous y attend également quand le modèle de décision ne peut pas dire si cette directive le couvre.
+Même si le projet fusionne automatiquement, la modification attend votre clic si l’équipier hésite ou ne peut pas lire une consigne, par exemple une consigne réservée au second.
 Quand une réparation modifie un travail que vous avez déjà approuvé, comme le correctif d’un lot bloqué reconstruit sur un travail plus récent, sa nouvelle carte de fusion est comparée à vos directives de la même façon, si bien qu’un correctif qu’elles couvrent fusionne sans votre clic.
 Si aucune directive ne tranche, le réglage du projet s’applique.
-Votre second peut aussi régler une tâche pour qu’elle fusionne d’elle-même dès son démarrage, quand une de vos directives cite ce type de travail, comme le correctif d’un lot bloqué ; sa carte de fusion attend quand même votre clic quand cette directive ne dit pas que des changements peuvent être fusionnés sans vous ou dit de demander pour ce changement, que ses notes de risque ne respectent pas cette directive, que le modèle de décision n’a pas de lecture claire de cette directive, ou qu’une autre directive interdit la fusion ; une fois la carte affichée, un changement ultérieur de cette directive n’arrête pas la fusion, mais une nouvelle directive qui l’interdit l’arrête.
-Si vous ajoutez ou modifiez une directive pendant qu’une fusion approuvée par l’une d’elles attend encore, le modèle relit cette même version : la fusion continue si une directive l’autorise toujours, sinon elle vous attend, et la tâche indique quelle directive a changé.
+Le second peut aussi régler une tâche dès le départ pour qu’elle fusionne automatiquement si une consigne couvre ce type de travail, par exemple la correction d’un lot en attente.
+Cette même consigne doit toujours couvrir la modification quand l’équipier propose la fusion.
+Si les consignes ou la revue changent pendant l’attente, la recommandation de fusion automatique n’est plus valable.
 Désactivez-le, et le travail qui réussit les vérifications peut fusionner sans vous demander.
 
 **Afficher une note quand un travail fusionne seul** est activé pour chaque projet.

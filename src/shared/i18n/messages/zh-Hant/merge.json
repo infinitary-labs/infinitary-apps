@@ -1,5 +1,6 @@
 {
   "mergeApprovalEnded": "應用程式對此合併的核准已結束：{why}。",
+  "mergeAuthorAsk": "此次合併正等待你點擊確認。",
   "mergeButtonAfterFixing": "修正錯誤後合併",
   "mergeButtonAnyway": "仍然合併",
   "mergeButtonBatch": "隨下一個批次合併",

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { afterMergeStepsSchema } from "./afterMerge";
+import { authorMergeSchema } from "./authorMerge";
 import { type CardFile, type CardFileOrigin, cardFileSchema } from "./cardFiles";
 import {
   CARD_SECTIONS_MAX,
@@ -414,6 +415,7 @@ export type OpenChangeInput = z.infer<typeof openChangeInputSchema>;
  * or other action can be given.
  */
 export const mergeCardRequestSchema = z.object({
+  ...authorMergeSchema.shape,
   id: z.string(),
   reply: z.string().optional(),
   interim: z.boolean().optional(),

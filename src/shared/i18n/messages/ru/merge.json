@@ -1,5 +1,6 @@
 {
   "mergeApprovalEnded": "Одобрение этого слияния от приложения больше не действует: {why}.",
+  "mergeAuthorAsk": "Для этого слияния нужен ваш щелчок.",
   "mergeButtonAfterFixing": "Слить после исправления ошибок",
   "mergeButtonAnyway": "Всё равно слить",
   "mergeButtonBatch": "Слить в следующем пакете",

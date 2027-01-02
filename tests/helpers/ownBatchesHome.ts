@@ -4,7 +4,6 @@ import type { Batches } from "../../src/core/batches/batches";
 import type { ConfirmedFix } from "../../src/core/batches/trial";
 import { batchesViewOf } from "../../src/core/batches/viewSources";
 import { KeptApproval } from "../../src/core/orchestrator/keptApproval";
-import type { MergeDirections } from "../../src/core/orchestrator/mergeDirections";
 import { createOwnBatches } from "../../src/core/orchestrator/ownBatches";
 import type { SettleServiceHost } from "../../src/core/orchestrator/settleHost";
 import { SettleLocks } from "../../src/core/orchestrator/settleLocks";
@@ -114,7 +113,6 @@ export function home(
   options: {
     stalled?: true;
     mergeDecision?: SettleServiceHost["mergeDecision"];
-    mergeOutdated?: MergeDirections["outdated"];
     approvalsRead?: SettleServiceHost["approvalsRead"];
     /** The project's folder at home, where a test runs real git; without one, no git starts. */
     path?: string;
@@ -162,7 +160,6 @@ export function home(
   const start = () =>
     createOwnBatches({
       mergeDecision: options.mergeDecision,
-      mergeOutdated: options.mergeOutdated,
       approvalsRead: options.approvalsRead,
       repos,
       forgeFor: () => forge,

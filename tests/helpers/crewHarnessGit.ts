@@ -1,3 +1,5 @@
+import type { AuthorMerge } from "@shared/authorMerge";
+import { METER_RISK } from "./crewHarness";
 /**
  * Real git for the crew supervisor's tests: a project folder with one
  * empty commit on main, and the captain's kept merge approval (FI3-304) as
@@ -490,8 +492,9 @@ export async function approved(
     branch: harness.tasks.get(taskId)?.branch ?? "",
     forge,
   });
-  const emit = (title: string) =>
+  const emit = (title: string, author?: AuthorMerge) =>
     harness.specs[0]?.onCard?.({
+      ...(author ? { ...author, riskDeclaration: METER_RISK } : {}),
       ...(presentationRevision === undefined ? {} : { presentationRevision }),
       requiredActions: where.requiredActions ?? [],
       title,

@@ -302,17 +302,18 @@ Those files keep the batch's copy, the batch writes them again, and the batch pu
 
 **Ask before merging** decides who merges.
 It is on for a new project.
-When a crewmate offers a merge, the decision model checks your standing directions against the card and the list of changed files, not the diff.
-It also reads the card's risk drawing, so a direction can name its ratings, such as "merge a change rated low on everything without asking" or "ask me first about any change rated high on Undo"; a rating the crewmate left out never counts as low.
-It first reads what each direction itself says about merging, so a direction about how work is done, such as the order of your screenshots, approves no merge.
+When offering a merge, the crewmate who made the change checks your standing directions against the change, its risk ratings and the review for this version.
+For example, you can allow a merge when every risk is low, or when none is higher than medium and this version passed a Careful review.
+A recommendation to merge never counts as your permission.
 A direction that lets changes merge only into a branch it names, such as staging, approves no merge into any other branch, and none into that branch either unless it is main, master, trunk or develop.
 If a direction that lets changes merge without you covers this change, the app merges the offered version and shows you which direction it followed.
 If your directions say to ask, or forbid the app to merge this change, the merge waits for your click.
-A direction that forbids some merges, such as "never merge billing changes yourself", holds them in a project that merges on its own too, and a change also waits there when the decision model cannot tell whether that direction covers it.
+Even in a project that merges on its own, the change waits for your click if the crewmate is unsure or cannot read every direction, including one kept for your first mate only.
 When a repair changes work you already approved, such as a held batch's fix rebuilt on newer work, its new merge card is checked against your directions the same way, so a fix they cover still merges without your click.
 When no direction decides, the project setting applies.
-Your first mate can also set a task to merge on its own as it starts, when one of your directions names that kind of work, such as the fix for a held batch; its merge card still waits for your click when that direction does not say changes may merge without you or says to ask about the change, its risk ratings do not meet that direction, the decision model has no clear reading of that direction, or another direction forbids the merge; once the card is up, a later change to that direction does not stop the merge, but a new direction that forbids it does.
-When you add or change a direction while a merge one of them approved still waits, the decision model reads that same version again: the merge goes on if a direction still permits it, and otherwise waits for you, with the task saying which direction changed.
+Your first mate can also set a task to merge on its own at the start under a direction that covers that kind of work, such as a fix for a held batch.
+That same direction must still cover the change when the crewmate offers it.
+If the directions or review change while an automatic merge waits, the old recommendation no longer applies.
 Turn it off, and work that passes the checks may merge without asking you.
 
 **Show a note when work merges on its own** is on for every project.

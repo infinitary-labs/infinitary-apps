@@ -370,7 +370,7 @@ The first mate applies the standing directions that bear on a task, merging incl
 
 #### Merging set at start from a direction
 
-While the decision model's merge use is on,
+While Merge under your directions is on,
 the first mate may set a task to merge by itself before it starts,
 from a standing direction the captain confirmed whose item names the task's kind,
 such as a fix for a broken main or a held batch,
@@ -384,7 +384,11 @@ the host checks only closed facts (`CaptainOverrides.startDirection`):
 the direction is current,
 it stands as the captain's yes (`docs/knowledge.md`,
 "Confirmed by a click") and the task's crew reads it.
-A task already started is refused, since only the captain's own words for that task set its merging then, and a kind known only from the finished change, such as tests only, is left to the merge question at the offer.
+A task already started is refused,
+since only the captain's own words for that task set its merging then,
+and a kind known only from the finished change,
+such as tests only,
+is left to the author at the offer.
 A spawn starts its work in the same call,
 so it settles merging there (the captain's choice for a held batch's repair,
 "spawn takes every citation upfront,
@@ -397,44 +401,10 @@ files nothing and names both ways that pass (`TaskIntake.commission`,
 A change in a project that merges on its own is never refused, since it needs no direction to merge, nor is work that merges nothing, such as an answer, folder work, the personal workspace or work with no project, nor a spawn queued for later, whose first start waits for the first mate's go on the `ready-start` wake ([Task graph](task-graph.md), "A queued task's go").
 The spawn's `direction` may also stand behind its `rigor_ask`, `delivery_ask` and `runs_on_ask`, as `update_task`'s does behind its edits, so a direction's care, such as Careful for a repair of the app's own code, is set in the same call; the batch-held wake and the refusal of an `autonomy_ask` no direction covers name `leave_merging_to_project` for a repair no direction lets merge on its own.
 The task's policy keeps the direction's id, revision and item (`autonomyDirection`, `src/shared/taskPolicies.ts`), its history names them, and its crewmate is told to declare `asks_first`, citing the direction, when the finished change falls under an exception the direction names.
-At the merge offer the app still asks the merge question,
-and the card waits for the captain's click,
-its reason on it,
-when the cited direction changed,
-was paused or was retired between the task's start and the merge card,
-its own words were not read as permitting merges or permit them only into a branch other than the project's main line,
-another direction forbids the merge (`banHolding`),
-its kept risk reading is missing or unsure,
-its risk rule is not met by the declared ratings as `mergeChoice` compares them,
-or the answer asks naming that direction,
-as it does where its words name a branch this merge does not go into (`startHold`,
-`src/core/decisions/mergeQuestion.ts`).
-Any other answer,
-unsure,
-none,
-an abstention or a failed call,
-leaves the setting to merge unless a direction that forbids only some merges applies and the answer did not weigh it,
-and the app's approval is the task's own,
-never a direction approval asked again.
-The cited direction is read once,
-when the merge card goes up:
-a revision,
-pause or retirement of it after that does not end the approval,
-and the task's setting merges it (the captain's answer to the careful review:
-"Keep merging;
-correct the words that promise a wait").
-A receipt that failed to record does not end it either, as long as the cited direction's words were read as permitting merges.
-A direction that forbids the merge, recorded or first read after that, does end it, and the card waits for the captain's click (`MergeDirections.settingHeld`).
-At an update that asks a new question of the directions' words, nothing has read them at its first start:
-the approval waits for that read, keeps its place in line,
-and goes on once the cited direction reads as permitting merges and no direction, that one included, as forbidding any.
-Where a direction forbids only some merges, which nothing has weighed against this change yet,
-or the cited direction got no reading,
-the merge question is asked again with the card's own words, up to three times while a direction stays unread,
-and the approval stands or ends on that answer (`MergeDirections.askAgain`).
-Otherwise it ends,
-naming the direction that forbids every merge or that permits none,
-or saying the task no longer merges on its own where the words were kept as unsure.
+At the offer, the author must cite that same current, heard direction at that revision and judge the item the first mate cited against this whole change.
+A different permission cannot stand in for it, nor can the project's automatic setting.
+The approval comes from the task setting, not a second grant.
+A refusal, unclear condition, missing answer or stale citation leaves the merge to the captain.
 The merging and merged lines name the direction and item; the captain's own words for one task stand over it, and a batch repair of the app's own code still runs at Careful.
 “Asks first” cancels unsent merges and kept approvals even when the displayed value already says Asks first, while a later explicit self-merging request remains possible.
 A delivery edit also invalidates approval for the previous destination, but changing delivery or care alone grants no merge permission.
@@ -449,25 +419,15 @@ Queued or waiting work does not start merely because a policy changed, and activ
 `tests/e2e/task-policies.spec.ts` exercises keyboard edits, sources, Activity, reset/restart and an already-ready result under passing and failed checks; the supervisor and workspace tests cover the asynchronous cancellation boundaries.
 
 The merge gate checks direction-issued approvals at the offered version, not at Start.
-The merge question reads the risk radar the crewmate declared on the offered card as its own fact, `risk_radar`, each dimension listed under its declared level, or "none declared" (`riskRadarFact`, `src/core/decisions/mergeQuestion.ts`), so a direction naming a reading is judged on the declared levels rather than the card's words.
-Beside it, the app asks the decision model which reading each direction's words name, such as low on every dimension to merge or high on Undo to ask, once for each direction's words, and keeps the answer (`MergeReadings`); code compares that reading with the declared levels and serves the result to the merge question beside the direction (`radarMet`, `mergeChoice`, `docs/decision-models.md`, "merge").
-A direction that lets some changes merge at a level, such as a sweep fix that merges unless any dimension is high, reads as that merge level even when it asks otherwise.
-A direction whose ask reading the declared levels meet makes the offer ask, also for a change outside any other condition its words set, since asking is the safe side of a misread.
-A merge under a direction stands only when that direction's own words were read as permitting merges and its risk reading is none or met,
-and otherwise the answer is unsure;
-a reading that got no answer makes the answer unsure and the offer asks again,
-so the comparison can only make the answer safer.
+The merge card's author recommends whether the change qualifies under one confirmed direction or, when none decides, the project setting.
+The host compares the returned facts identifier against the target, head, card, files, destination, account, directions, captain's words, automation and review facts of the current offer.
+The author supplies the applicable maximum rating and review requirement with the citation (`auto_merge` and `merge_source` on the crewmate's card call).
+For example, a direction allowing all low, or up to medium with a Careful pass, has a maximum of medium and requires review when any rating is medium.
+The host checks every dimension and the review covering the offered head (`reviewCoversHead`); high or missing ratings never pass on a recommendation.
+The author's reading of prose is a judgment, not permission: the app checks the direction's scope, confirmation and revision, or the project's actual setting, before recording a decision.
 A direction cannot pass asks-first, pending checks, review, proof or other holds.
-When a direction is added, revised or retired, or another fact the merge question read changes, while an approval the app took under a direction waits, the app asks the merge question again at the same version with the card's words it answered, rather than ending the approval (`MergeDirections.recheck`, `KeptMerge.runFront`).
-The approval stands on an answer naming a current direction the captain confirmed,
-now recorded against the new answer;
-any other answer,
-a timeout or a failed call ends it as invalidated,
-in words naming each direction added,
-changed or no longer applying,
-each other fact that changed,
-and the new answer ("Ends" below).
-Each recorded or changed direction runs every such approval at once (`KeptMerge.directionsChanged`), and its batch keeps the change in line while the question is asked again ([the forge seam](forge.md), "A direction approval asked again").
+Changed facts, including withdrawal of a pass, invalidate that recommendation rather than triggering another model call.
+A new offer needs its own recommendation; a captain's own approval follows its existing rules.
 
 ### Raising care from a merge card
 
@@ -1291,14 +1251,18 @@ A failed batch still needs a repair.
   It goes once the checks no longer fail, the pull request moves past the card's version, or an override already passes it.
   `CardService.refreshSettleFacts` writes it with the fact strip whenever the task's record changes, so it follows each new reading.
   A click keeps the approval, and its feed line distinguishes a wait for a fix after failed checks from a wait for pending or unreadable checks (`keptFeedLine`, captain F27).
-  A fix brings a new version with fresh checks, so it goes up on a new merge card when it changed the work (a repair declared `changed-work`, under "Repairs" below), which the captain decides unless the task merges on its own or the merge question decides its merges ("Ends" below); the same version passing on a rerun can merge on the kept approval.
+  A fix brings a new version with fresh checks,
+  so it goes up on a new merge card when it changed the work (a repair declared `changed-work`,
+  under "Repairs" below),
+  which the captain decides unless the task merges on its own or the author can recommend it under a direction ("Ends" below);
+  the same version passing on a rerun can merge on the kept approval.
   A fix that leaves the approved work unchanged does so only if the approval can carry to a new commit.
   A card whose click approves nothing keeps its words, since a click there is refused and nothing waits.
 - **The head it covers.**
   A merge under the approval runs with a `MergeGuard` (`ChangeMerge.merge`): only the candidate head (the approved head, or the newest accepted repair) on the pinned pull request.
   A pull request at any other head stops as `moved`, and nothing is sent.
 - **Repairs.**
-  An approval issued under a direction or under the project setting after the merge question is bound to its offered commit.
+  An approval issued under a direction or under the project setting on the author’s recommendation is bound to its offered commit.
   A new commit needs a new merge offer after its checks pass, even if the repair leaves the work unchanged; `conflictRepair` cannot extend that approval.
   For an approval that can carry, any new version after the approved one is a repair - bringing the change up to date, a reworded commit, a fix for what refused the merge - and the crewmate declares it with `check_change conflictRepair` (`fromHead`, `toHead`, `newBase`, `impact`, `changedPaths`, `evidence`, `validation`).
   The host checks the closed facts with git:
@@ -1423,7 +1387,7 @@ A failed batch still needs a repair.
   the captain decides it,
   or the app approves it once its checks pass on a task that merges on its own,
   unless the card asks the captain first,
-  or on a task the merge question decides when its answer names a current direction the captain confirmed.
+  or on a task where the author cites a current direction the captain confirmed and the host accepts it.
   The bound is a fact the tick reads: an `evidence` wait is timed, and an assessment that could not start, stopped without reporting, or is still open an hour after it started (`ASSESSMENT_BOUND_MS`) ends the approval the same way.
   A verdict about a repair the approval no longer waits on - a newer repair, a newer approval, an ended one - records nothing.
 - **The captain's newer words (FI3-662).**
@@ -1542,7 +1506,7 @@ A failed batch still needs a repair.
   host or delivery,
   or,
   for an approval the app took under a direction,
-  the merge question asked again at the same version answering with no current confirmed direction after the directions or facts it read changed,
+  a change to the directions or facts the author read at that version,
   its words naming what changed ("Changing policy on open work" above),
   or a version pushed past the one the direction answered,
   which the ended approval keeps (`MergeAuthorization.newerVersion`) so its story note stays off the stack until its crewmate offers that version;
@@ -1551,10 +1515,10 @@ A failed batch still needs a repair.
   Every close ends it in the close's own transaction (`TaskClosing.endApprovals`): a merge spends it, and any other close, a cancelled or failed turn's included, revokes it and takes it out of the batch line.
   A quit, restart or update is no interruption: the approval stands and the next launch runs it again (`KeptMerge.resumeMergeAuthorizations`), as a computer that runs work's update pause does.
   Before that launch runs any,
-  it reads ahead what the merge question reads for all of them (`MergeQuestionReads`,
+  it reads ahead the facts needed to check all of them (`MergeQuestionReads`,
   `src/core/orchestrator/mergeQuestionReads.ts`):
   the record process and the file system's threads read a few changes' rows and files at a time,
-  then the question is asked for each on the main thread,
+  then each approval is checked on the main thread,
   10 ms of it a turn (`TURN_MS`).
   The kept approvals,
   a project's batch pass and the check of approvals a direction issued wait for that read (`MergeDirections.approvalsRead`),
@@ -1570,10 +1534,10 @@ A failed batch still needs a repair.
   A revoked end, and changed work from the captain's newer guidance (`captainGuidance`), `holds` the task's merge for the captain, except the app's own autonomy revoke, which holds nothing: `mergeGate` refuses a first mate merge whatever the project's autonomy, until the captain's new click.
   A repair that changed the approved work, declared by its crewmate or found by the independent assessment, holds only when the captain decides the new merge card at that moment (`changedWorkDecider`), whoever approved the earlier version.
   On a task that merges on its own (INF-9847), the new merge card goes through the one merge gate, so the app approves it once its checks pass unless the card asks the captain first, as it would a new card put up with no declaration.
-  On a task the merge question decides - the project's setting asks before merging and the decision model's merge use is on - the new card is asked like any other (INF-15301):
+  Where the project asks before merging and Merge under your directions is on, the author assesses the new offer like any other:
   the app approves it at green only on an answer naming a current direction the captain confirmed whose kept reading allows it (`mergeChoice`),
   and any other answer leaves the card asking the captain.
-  A task whose own setting asks before merging, or whose merge question is off, holds the merge for the captain, since its new card is not asked.
+  A task whose own setting asks before merging, or where Merge under your directions is off, holds the merge for the captain, since its new card is not asked.
   The task's note and the crewmate's answer name whose approval ended, the captain's or the app's, and who decides the new card: the captain, the app on its own, or the captain's standing directions.
   Contract 4.66's unversioned `delivery.mergeOrder` names no approved head, so the boot retires it and says so rather than carrying it forward.
 - **Many merges on one task (INF-2746).**
@@ -1681,7 +1645,7 @@ The same check reads every other record that rests on the captain's words about 
 only when the edit leaves the merge asking the captain less than before where the task lands,
 a move in the same call included (`mergeAsksLess`, `src/shared/taskPolicies.ts`).
 From most asking to least, a merge waits for their click each time;
-may be approved by the merge question on a direction they confirmed,
+may be approved at the offer under a direction they confirmed,
 as under a project that asks first while the merge decision use is on;
 runs on its own unless that question or its start direction holds it;
 or asks nothing.

@@ -3515,8 +3515,6 @@ Because apt prints a line as it starts each file or gives one up, the helper tak
 A mirror part way through its own update can serve a package list that the index it already served does not describe, and `apt-get update` then fails with status 100, naming the list's unexpected size and asking `Mirror sync in progress?`, though the same refresh passes once the mirror's update has moved on.
 So the helper waits 60 seconds after a refresh that fails and starts a fresh one.
 Stalled and failed refreshes share one count, three refreshes in all, and any other status stops the step at once.
-The helper also runs on the Bash 3.2 that macOS ships, so a Mac can run its tests.
-The Linux package retry tests use GNU `timeout` where it is installed; on macOS without it they use a test-local Node watchdog that starts and stops the package process group.
 Ninety seconds is longer than apt's own longest silence, about a minute while it retries a silent connection.
 The pause after a failure is shorter than the 90 seconds a stall takes to notice, so three refreshes of either kind still end inside an install step's ten minutes, or end at all where a step has no limit of its own.
 Every package a step installs, and everything a `.deb` it installs depends on, comes from Ubuntu's own archive, but a runner's image also lists sources its maker added for its own tools, such as Microsoft's for PowerShell and .NET.

@@ -230,10 +230,13 @@ export async function sideBySide<Input, Result>(
 }
 
 /**
- * The memory one lane may need: room for the largest step, the typecheck
- * from a cold start, which peaked at 1.9 GB on an arm64 Linux guest and on a
- * Mac. Each generated-file check that loads the app through a Vite module
- * runner peaks near 0.9 GB, so a lane per core is not enough of a bound.
+ * The memory counted for one lane. The figure was set for the typecheck from a
+ * cold start when that peaked at 1.9 GB; on tsrs 7.1.0 it peaks at 3.7 to
+ * 4.2 GiB on the Mac mini (INF-26238), more than one lane counts here, and is
+ * not measured on a Linux guest. A run with a place in the load line sizes its
+ * lanes from that place instead (`checkChangedNeeds`). Each generated-file check
+ * that loads the app through a Vite module runner peaks near 0.9 GB, so a lane
+ * per core is not enough of a bound.
  */
 export const LANE_MEMORY_BYTES = 2 * 1024 ** 3;
 

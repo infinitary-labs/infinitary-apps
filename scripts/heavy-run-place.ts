@@ -118,9 +118,11 @@ export const FEW_LINT_FILES = 40;
  * typecheck holds most of it, so one lane needs about what the typecheck alone does, and a second lane adds the
  * step it runs beside the typecheck, about 0.9 GiB at the median. A check past its declaration lets the line admit
  * other runs into memory it already uses, as 2 GiB for one lane did beside a check of 3.5 GiB (INF-16200), so the
- * figures below lean to the high end: one lane asks what 99 checks in 100 stayed within, and two lanes the most.
+ * figures below lean to the high end. Those checks ran the older checker and the line reads a run every 2 seconds, so
+ * it can miss a short peak. One lane asks what the typecheck alone holds at its own peak on tsrs 7.1.0
+ * (`TYPECHECK_NEEDS`), and a second lane 1 GiB more.
  */
-const CHECK_CHANGED_ONE_LANE_MIB = 4096;
+const CHECK_CHANGED_ONE_LANE_MIB = 5120;
 const CHECK_CHANGED_SECOND_LANE_MIB = 1024;
 const CHECK_CHANGED_TWO_LANES: HeavyRunNeeds = {
   processors: LOCAL_RUN_MAX_PROCESSORS,
@@ -264,12 +266,13 @@ export function phoneRunNeeds(simulators: number) {
 }
 
 /**
- * `pnpm typecheck` (`scripts/typecheck.ts`): the same warm incremental `tsrs -b` that
- * `check:changed` asks 2 processors for (measured 1.38 avg processors on the Mac mini).
- * A wrapper declaring 4 waited a median 7.7 minutes in the line for a run of 0.1 minutes.
- * Its memory is one `check:changed` lane's, whose typecheck it is: 15 bare runs in crew sessions on the Mac mini
- * from 16 to 20 December 2026 measured a median 2.5 GiB and at most 3.4 GiB of resident memory, where 2 GiB
- * let the line admit other runs beside it, and the same typecheck after a rebase up to 4 GiB (INF-16200).
+ * `pnpm typecheck` (`scripts/typecheck.ts`): the same `tsrs -b` that a `check:changed` lane runs, so it asks that
+ * lane's place. On the 14-core Mac mini, tsrs 7.1.0 held at its peak 0.1 GiB with nothing changed, 1.4 GiB after an
+ * edit to one test file, 3.8 to 3.9 GiB after one to a widely imported file, 3.7 to 4.2 GiB from zero, and 3.7 to
+ * 4.7 GiB after a rebase over 60 to 732 of main's commits (each process's own peak footprint; INF-26238).
+ * It asks 2 processors, fewer than the 3.3 a run from zero or after a rebase averages for its 7 to 13 seconds: a
+ * wrapper declaring 4 waited a median 7.7 minutes in the line for a run of 0.1 minutes, and running short of
+ * processors only slows a run, where running short of memory can end one.
  */
 export const TYPECHECK_NEEDS: HeavyRunNeeds = { processors: 2, memoryMib: CHECK_CHANGED_ONE_LANE_MIB };
 

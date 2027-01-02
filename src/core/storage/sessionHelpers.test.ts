@@ -199,6 +199,8 @@ describe("a helper's conversation in the record", () => {
     });
     expect(helperFile(`${SESSION}.jsonl`)).toBeUndefined();
     expect(helperFile(`${SESSION}/subagents/model-calls/${HELPER}`)).toBeUndefined();
+    expect(helperFile(`${SESSION}/tool-results/${HELPER}`)).toBeUndefined();
+    expect(helperFile(`${SESSION}/subagents/${HELPER}/${HELPER}`)).toBeUndefined();
     expect(inHelpersFolder(`${SESSION}/subagents`)).toBe(true);
     expect(inHelpersFolder("staged/skills")).toBe(false);
   });
@@ -214,10 +216,15 @@ describe("a helper's conversation in the record", () => {
     for (let n = 0; n < 300; n++)
       fs.writeFileSync(join(helpersFolder(transcript), `agent-a${n}.jsonl`), "{}\n");
     const handed: string[] = [];
+    let underWay = () => {};
+    const several = new Promise<void>((resolve) => {
+      underWay = resolve;
+    });
     const inner = sessionCopierCore(fs);
     const thread = new SessionCopyThread((events) => ({
       post: (ask) => {
         handed.push(ask.source);
+        if (handed.length === 4) underWay();
         setImmediate(() =>
           events.answered({
             id: ask.id,
@@ -227,7 +234,7 @@ describe("a helper's conversation in the record", () => {
       },
     }));
     const helpers = thread.helpers(helpersFolder(transcript), helpersFolder(main), main);
-    await expect.poll(() => handed.length).toBeGreaterThan(3);
+    await several;
     const before = handed.length;
     expect(await thread.pass(transcript, main)).toEqual({ kind: "copied", bytes: 6 });
     expect(handed.indexOf(transcript)).toBe(before);

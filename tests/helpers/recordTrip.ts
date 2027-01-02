@@ -3,6 +3,7 @@ import { PROTOCOL_VERSION } from "@shared/ipc";
 import { type WorkOrderRequest, type WorkOrderResponse, workOrders } from "@shared/work";
 import { PlacedTasks } from "../../src/core/helper/placedTasks";
 import { RecordCopy } from "../../src/core/placed/recordCopy";
+import { RECORD_COPY_HELPERS } from "../../src/core/placed/recordHelpers";
 import { WorkDevices } from "../../src/core/placed/workDevices";
 
 export const TASK = "a1b2c3d4";
@@ -73,6 +74,8 @@ export function trip(root: string, changes?: readonly string[]) {
               withoutStaged: order.withoutStaged === true,
             }),
       );
+      // One from before the change does not say that its record holds helpers.
+      if (changes && !changes.includes(RECORD_COPY_HELPERS)) delete answer.helpers;
       sent.push(...answer.files.map((file) => file.name));
       return answer;
     },

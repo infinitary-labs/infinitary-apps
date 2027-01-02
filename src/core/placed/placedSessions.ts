@@ -1228,7 +1228,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   private async bringHeldHelpers(
     device: Device,
     contact: number,
-    records: readonly { id: string; deviceId: string | null }[],
+    records: readonly { id: string; deviceId?: string | null }[],
   ): Promise<void> {
     const { heldHelpers, devices, paths } = this.options;
     if (!heldHelpers || heldHelpers.kept().includes(device.id)) return;

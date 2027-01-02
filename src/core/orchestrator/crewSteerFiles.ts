@@ -230,7 +230,7 @@ export abstract class CrewSteerFiles {
     fromTask: string,
     taskId: string,
     message: string,
-    source: Parameters<CrewSteer["steerCrewmate"]>[3] = {},
+    source: CrewSteerSource = {},
   ): Promise<void> {
     const checked = this.checkSteer(taskId, "firstmate", source);
     this.settleRecord(taskId);
@@ -383,7 +383,7 @@ export abstract class CrewSteerFiles {
     reply: (files?: string) => WakeBody,
     block: string,
     kept: readonly MessageFile[],
-    source: NonNullable<Parameters<CrewSteer["steerCrewmate"]>[3]>,
+    source: CrewSteerSource,
     failed: (why: string) => void,
   ): Promise<void> {
     const hasBinary = kept.some((file) => file.kind === "file");

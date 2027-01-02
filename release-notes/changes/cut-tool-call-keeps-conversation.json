@@ -3,8 +3,8 @@
     {
       "id": "cut-tool-call-keeps-conversation",
       "kind": "fix",
-      "title": "A conversation that recovers from a full context is kept",
-      "body": "When a reply ran out of room in the middle of a tool call, the model could go on and finish its turn, yet Infinitary still replaced the conversation with a new one. It now keeps the conversation that recovered.",
+      "title": "A turn that recovers from a full context counts as finished",
+      "body": "When a reply ran out of room in the middle of a tool call, the model could go on and finish its turn, yet Infinitary still replaced the conversation with a new one. The finished turn now counts as finished and the conversation goes on. Only if the provider refused to summarize it does your next message start a new one.",
       "area": "crewmates",
       "noPicture": "The conversation view stays the same; the conversation goes on instead of starting over.",
       "provenance": { "origin": "change" }

@@ -13,9 +13,10 @@ const PAUSES_MS = [0, 10, 50, 250] as const;
  * Listens with `listen`, again when the port is refused as in use while the
  * programs' thread may be starting a program: until it has started, that
  * program holds a copy of the listener this process just closed there
- * (`programThread.ts`), and paired devices would find no home until pairing
- * next changed. A start on the main thread cannot cause this, since nothing
- * there listens until the start is over.
+ * (`programThread.ts`), and paired devices would find no home until the next
+ * try (`bindRetry.ts`), nor a browser until its pairing next changed. A start
+ * on the main thread cannot cause this, since nothing there listens until the
+ * start is over.
  *
  * A port something else holds is still refused, about 0.3 seconds later.
  */

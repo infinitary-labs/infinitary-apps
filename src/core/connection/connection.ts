@@ -65,6 +65,7 @@ import type { CoreActor } from "../dispatcher";
 import type { LoopbackEnds } from "../placed/loopbackCaller";
 import { LocalYesRefusal } from "../policy/localYes";
 import { isLoopback, listenAddresses, listenOn } from "./addresses";
+import { BindRetry, RETRY_MS } from "./bindRetry";
 import { callLiveAbout } from "./callFrames";
 import { CARD_DRAFTS_CHANGE, cardPushFor } from "./cardCompatibility";
 import { CARDS_DELTA_CHANGE, type CardChange, CardDeltas, cardsDeltaFrame } from "./cardDeltas";
@@ -423,6 +424,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     const paired = !closed && !remoteOff() && devices.any();
     // The local door keeps a run going while nothing is paired.
     if (closed || (!paired && !local)) {
+      bindRetry.clear();
       await stop(closed ? CONNECTION_CLOSE.closing : CONNECTION_CLOSE.unpaired);
       return;
     }
@@ -433,6 +435,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       } catch (refusal) {
         onProblem(`not listening: ${(refusal as Error).message}`);
         if (!local) {
+          bindRetry.clear();
           if (run) await stop(CONNECTION_CLOSE.closing);
           return;
         }
@@ -443,13 +446,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       const identity = devices.identityTag?.() ?? "";
       listed = { ...listed, key: `${listed.key}|${identity}`, identity };
     }
-    if (run && run.chosen !== listed.key) {
+    if (!run) run = await start(listed);
+    else if (run.chosen !== listed.key) {
       // Only the devices' listeners change (`listenChange`). Without the local
       // door, a run left listening nowhere is none.
       await run.listen(listed);
       if (!local && run.servers.length === 0) await stop(CONNECTION_CLOSE.closing);
     }
-    if (!run) run = await start(listed);
     controlOff.cutWhatTheListRefuses(run?.clients ?? [], known, cut, localYes);
     controlOff.tellOwnAbilities(run?.clients ?? [], known);
   };
@@ -466,6 +469,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       .catch((error) => onProblem(`stopped following pairing: ${(error as Error).message}`));
     return tail;
   };
+  const bindRetry = new BindRetry({
+    waits: options.bindRetryMs ?? RETRY_MS,
+    tryAgain: () => void reconcile(),
+    onProblem,
+  });
   // A device whose pairing went is cut in the same call that removed it
   // (docs/devices.md, "Remove"); listening follows on the chain.
   const unsubscribe = devices.subscribe(() => {
@@ -486,6 +494,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     if (remoteOff()) {
       remoteEpoch++;
       for (const server of remoteServers) server.close();
+      if (run) run.chosen = null;
     }
     for (const socket of remoteSockets)
       if (remoteOff() || (networkOff() && socketRoute(socket) !== "here")) socket.destroy();
@@ -1392,10 +1401,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         );
       },
       listen: async (want) => {
-        const change = listenChange(listened, want);
+        const had = held.size;
+        held = new Map([...held].filter(([, server]) => server.listening));
+        const change = listenChange(listened && { ...listened, addresses: [...held.keys()] }, want);
         const kept = new Map([...held].filter(([address]) => change.keep.includes(address)));
         for (const [address, server] of held) if (!kept.has(address)) server.close();
-        const hadAny = held.size > 0;
         held = kept;
         listened = { addresses: change.keep, identity: want.identity };
         const show = () => {
@@ -1406,36 +1416,32 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         };
         show();
         started.chosen = want.key;
-        // A device that came in on an address still listened on stays; one
-        // listened for elsewhere comes back where it is listened for now.
-        if (hadAny)
+        if (held.size < had)
           for (const client of clients)
             if (!client.local && !cameThrough(client.wire.localAddress, change.keep))
               cut(client, CONNECTION_CLOSE.closing, "closing");
         // Every listener shares one port, the one devices already dial.
         if (held.size === 0) heldPort = options.port ?? CONNECTION_PORT;
         const opened = new Map<string, NetServer>();
+        const problems = new Set<string>();
         const epoch = remoteEpoch;
-        try {
-          // Read again at each listen: the key `identityTag` names may have changed.
-          homeIdentity = null;
-          for (const address of change.open) {
-            if (remoteOff() || epoch !== remoteEpoch) break;
-            const made = await bind(address, heldPort, null, ownIdentity());
-            opened.set(address, made.server);
-            if (remoteOff() || epoch !== remoteEpoch) {
-              for (const server of opened.values()) server.close();
-              started.chosen = "";
-              return;
+        const refused = () => remoteOff() || epoch !== remoteEpoch;
+        // Read again at each listen: the key `identityTag` names may have changed.
+        homeIdentity = null;
+        for (const address of change.open) {
+          if (!refused())
+            try {
+              const made = await bind(address, heldPort, null, ownIdentity());
+              opened.set(address, made.server);
+              heldPort = made.port;
+            } catch (error) {
+              problems.add(`could not listen: ${(error as Error).message}`);
             }
-            heldPort = made.port;
+          if (refused()) {
+            for (const server of opened.values()) server.close();
+            started.chosen = null;
+            return;
           }
-        } catch (error) {
-          for (const server of opened.values()) server.close();
-          // Tried again at the next change to what is paired.
-          started.chosen = "";
-          onProblem(`could not listen: ${(error as Error).message}`);
-          return;
         }
         held = new Map(
           want.addresses.flatMap((address) => {
@@ -1445,6 +1451,10 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         );
         listened = { addresses: [...held.keys()], identity: want.identity };
         show();
+        if (problems.size > 0) {
+          started.chosen = null;
+          bindRetry.failed(problems);
+        } else bindRetry.clear();
       },
     };
     await started.listen(listed);
@@ -1656,6 +1666,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       run.browser(request, socket, head, browserId);
       return true;
     },
+    listenAgain: () => bindRetry.now(),
     acceptSocket: (socket: Socket) => {
       const target = run?.servers[0];
       // Tailscale's forward carries phones and other computers, never this computer's accounts.

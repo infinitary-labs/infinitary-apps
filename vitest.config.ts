@@ -64,6 +64,9 @@ const isolatedUnit = [
   // Shows a virtual machine's bridge address by mocking node:os, which a
   // shared worker may already hold through addresses.ts's other importers.
   "src/core/connection/connection.keepLinks.test.ts",
+  // Stands in for the system's bind by mocking ./addresses and ./deviceListener,
+  // which a shared worker may already hold through connection.ts's other importers.
+  "src/core/connection/connection.bindRetry.bounded.test.ts",
   // Sets Node's process-wide TLS key exchange default.
   "src/main/hybridKeyExchange.test.ts",
   "src/core/selfSource/resolveAsync.test.ts",

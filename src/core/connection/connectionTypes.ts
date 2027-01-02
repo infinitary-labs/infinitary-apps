@@ -294,6 +294,8 @@ export type ConnectionOptions = {
   maxBufferedBytes?: number;
   /** Where the connection says it could not listen. */
   onProblem?: (text: string) => void;
+  /** Waits between tries of an address it could not listen on; the last repeats. */
+  bindRetryMs?: readonly number[];
   /** Hears each phone's catch-up once it ends; logged as one line by default (`describeCatchUp`). */
   onCatchUp?: (catchUp: PhoneCatchUp) => void;
   /**
@@ -501,6 +503,8 @@ export type HomeConnection = {
   liveToView(...args: LiveToViewArgs): boolean;
   /** Resolves once listening reflects the latest change to what is paired. */
   settled(): Promise<void>;
+  /** Tries at once each address still waiting for its next try, as when this computer wakes. */
+  listenAgain(): void;
   /** Stops listening and following pairing, then drains device closes with a two-second grace. */
   close(): Promise<void>;
 };

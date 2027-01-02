@@ -65,6 +65,7 @@ export function viewShell(
       listening: () => [],
       localDoor: () => null,
       settled: async () => {},
+      listenAgain: vi.fn(),
       ask: () => Promise.reject(new Error("Nothing is connected.")),
       onWorkDevice: () => () => {},
       onViewDevice: () => () => {},

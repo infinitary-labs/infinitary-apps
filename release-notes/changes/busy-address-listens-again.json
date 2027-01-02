@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "busy-address-listens-again",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Your devices reconnect by themselves when a network port was busy",
+      "body": "If a port was busy when Infinitary started or your computer woke, your other computers could stay on reconnecting until you changed something in Devices. Infinitary now keeps every address that works open and tries the rest again by itself.",
+      "noPicture": "Nothing on screen looks different: devices that stayed on reconnecting now connect again.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

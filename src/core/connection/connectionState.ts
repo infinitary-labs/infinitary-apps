@@ -112,8 +112,11 @@ export type Listening = { key: string; addresses: string[]; identity: string };
 export type Run = {
   /** The listeners devices dial, while anything is paired. */
   servers: NetServer[];
-  /** The addresses it was asked to listen on, as asked; empty while nothing is paired. */
-  chosen: string;
+  /**
+   * The addresses it was asked to listen on, as asked; empty while nothing is
+   * paired, and null while it does not listen on all of them.
+   */
+  chosen: string | null;
   addresses: string[];
   /** The local door's own listener and its key, for as long as the run lasts. */
   readonly local: { readonly server: NetServer; readonly door: OpenLocalDoor } | null;

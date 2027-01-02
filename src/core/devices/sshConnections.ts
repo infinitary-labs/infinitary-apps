@@ -11,6 +11,7 @@ import {
   sshMessageLine,
 } from "@shared/sshConnection";
 import type { BuildFlavor } from "@shared/userDataFolders";
+import { RETRY_MS } from "../connection/bindRetry";
 import type { WorkDeviceContact } from "../connection/connection";
 import { CONNECT, farFolderArgs } from "./farSystems";
 import { readHostKey } from "./hostKey";
@@ -121,7 +122,6 @@ export type SshConnectionsOptions = {
   revocationWaitMs?: number;
 };
 
-const RETRY_MS = [1_000, 2_000, 4_000, 8_000, 15_000, 30_000] as const;
 const QUIET_RETRY_MS = 5 * 60_000;
 const BEAT_MS = 15_000;
 const STABLE_MS = 60_000;

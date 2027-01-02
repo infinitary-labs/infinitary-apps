@@ -1143,6 +1143,7 @@ export class Shell {
   resumed(): void {
     const core = this.core();
     core?.services.quota.onResumed();
+    if (this.mode?.kind === "home") this.mode.connection.listenAgain();
     // Each computer out of reach over this Mac's own SSH is tried at once.
     core?.services.sshConnections.resume();
     core?.services.resetFarewells.resume();

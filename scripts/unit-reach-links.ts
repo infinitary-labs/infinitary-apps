@@ -661,6 +661,15 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/tailscale/admissionEquivalence.test.ts",
     ],
   },
+  // The retry of a listen that failed is behind connection.ts, a hub over
+  // TWO_HOP_IMPORTER_CAP, so the tests of it reach it only through that.
+  {
+    owns: (path) => path === "src/core/connection/bindRetry.ts",
+    readers: [
+      "src/core/connection/connection.bindRetry.bounded.test.ts",
+      "src/core/connection/connection.keepLinks.test.ts",
+    ],
+  },
   // A device's request is answered behind startConnection's run, a hub over
   // TWO_HOP_IMPORTER_CAP, so the tests that ask the home something over a
   // connection reach that answer only through it.

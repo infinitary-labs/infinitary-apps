@@ -202,15 +202,14 @@ import Testing
     @Test func theStoreIsReadAgainOnceTheComputersSecretsChanged() async throws {
         let t = try await Harness([:])
         defer { t.session.stop() }
-        Task { await t.connections.read() }
+        let first = Task { await t.connections.read() }
         try await t.until("The store was never asked for") { t.computer.storesWaiting == 1 }
         t.computer.say(["t": "push", "seq": 1, "channel": "inf:secrets:changed", "payload": [String: Any]()])
         try await t.until("The change never led to another reading") { t.computer.storesWaiting == 2 }
         t.computer.answerStore("ready", newest: true)
         try await t.until("The new answer was never taken") { t.connections.listed?.title == #"[true,"ready"]"# }
         t.computer.answerStore("no-keyring-typed")
-        let _: PhoneJSON = try await t.session.request(.integrations, as: PhoneJSON.self)
-        for _ in 0..<20 { await Task.yield() }
+        await first.value
         #expect(t.connections.listed?.title == #"[true,"ready"]"#, "An older answer that comes late changes nothing")
     }
 }

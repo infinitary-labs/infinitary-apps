@@ -60,6 +60,8 @@ class Socket {
 let opened: string[];
 let blocks: boolean;
 let pressed: boolean;
+/** Ends each link the test opened: one left open goes on dialing in the worker's next test file. */
+const closes: (() => Promise<void>)[] = [];
 
 beforeEach(() => {
   opened = [];
@@ -82,7 +84,12 @@ beforeEach(() => {
     },
   });
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(async () => {
+  // A link ends for good once the first mate answers that it no longer knows the browser.
+  vi.stubGlobal("fetch", async () => new Response(null, { status: 404 }));
+  await Promise.all(closes.splice(0).map((close) => close()));
+  vi.unstubAllGlobals();
+});
 
 async function connected(
   changes: string[] = ["message-picture-sets"],
@@ -96,6 +103,10 @@ async function connected(
   const blocked: string[] = [];
   const pages = new HomePages({ blocked: (url) => blocked.push(url), changed: () => {} });
   const before = Socket.newest;
+  let end = () => {};
+  const ended = new Promise<void>((done) => {
+    end = done;
+  });
   const link = new DoorLink({
     facts: {
       scripts: ["/assets/index.js"],
@@ -113,9 +124,13 @@ async function connected(
     onContact: () => {},
     onBehind,
     onDropped: () => {},
-    onEnding: () => {},
+    onEnding: () => end(),
     onControlOff: () => {},
     notSent: () => "Not sent: Studio is out of reach",
+  });
+  closes.push(() => {
+    link.tryNow();
+    return ended;
   });
   link.start();
   await vi.waitFor(() => expect(Socket.newest).not.toBe(before));

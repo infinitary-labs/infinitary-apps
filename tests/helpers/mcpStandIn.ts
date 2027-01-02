@@ -408,10 +408,8 @@ export async function serveNotesHttp(
 /**
  * Publish a notes file whole, for the child below or a test changing its
  * notes: a complete sibling renamed over it in one step. The child polls
- * the file it serves, and a rewrite in place first shows it a truncated
- * file. A reader then sees an empty or half-written book (INF-1573), and
- * the child's watcher, its read late under load, tells one edit as two
- * changes (INF-2782).
+ * the file it serves, and a rewrite in place would show a reader an empty
+ * or half-written book (INF-1573).
  */
 export function publishNotes(file: string, book: NotesBook): void {
   const pending = `${file}.${process.pid}.tmp`;

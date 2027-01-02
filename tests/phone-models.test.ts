@@ -142,7 +142,7 @@ describe("a phone sets the first mate's and the crew's models", () => {
     });
   const keyOf = (model: { provider: string; id: string }) => `${model.provider}/${model.id}`;
 
-  it("puts a model in a level, sets its effort there, and takes it out", () =>
+  it("puts a model in a level, sets its effort and speed, and takes it out", () =>
     asPhone(async (phone) => {
       const board = () => phone.read<ModelSlotsView>("inf:models:slots");
       const before = await board();
@@ -175,6 +175,10 @@ describe("a phone sets the first mate's and the crew's models", () => {
       await phone.open("level:low", `model:${key}`);
       await phone.press("use:low", "off");
       expect((await now())?.slots).toEqual(model.slots);
+      await phone.press("speed", "fast");
+      expect((await now())?.speed).toBe("fast");
+      await phone.press("speed", "standard");
+      expect((await now())?.speed ?? "standard").toBe("standard");
       await phone.press("always", "on");
       expect(await phone.read("inf:settings:routing:get")).toMatchObject({
         pins: [{ provider: model.provider, id: model.id }],
@@ -221,15 +225,13 @@ describe("a phone sets the first mate's and the crew's models", () => {
       await phone.press("crew-actions", "full");
       expect(await mode()).toBe("full");
 
+      const limit = async () =>
+        (await phone.read<{ limit: unknown }>("inf:settings:cost-limit:get")).limit;
+      await phone.press("cost-limit", "off");
+      expect(await limit()).toEqual({ none: true });
       await phone.press("cost-limit", "on");
       await phone.press("cost-amount", "12.5");
-      expect(await phone.read("inf:settings:cost-limit:get")).toMatchObject({
-        limit: { usd: 12.5 },
-      });
-      await phone.press("cost-limit", "off");
-      expect(await phone.read("inf:settings:cost-limit:get")).toMatchObject({
-        limit: { none: true },
-      });
+      expect(await limit()).toEqual({ usd: 12.5 });
     }));
 
   it("asks only for what a phone may", () => {

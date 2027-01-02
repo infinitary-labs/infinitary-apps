@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Core } from "@core/index";
+import { ServedModels } from "@core/models/servedModels";
 import { appPathsFor } from "@core/paths";
 import { PluginRecords } from "@core/plugins/pluginRecords";
 import { PROJECT_RUNBOOK_CONSENT } from "@core/projectFiles/projectRunbooks";
@@ -775,11 +776,13 @@ async function seedPhoneProjectRunbooks(core: Core): Promise<void> {
 
 /** What Settings needs seeded once the computer runs; answers the automations' ids by name. */
 export async function seedRunningPhoneSettings(core: Core): Promise<Record<string, string>> {
+  // No provider is asked for its list here, so the test home says its first Codex account offers Fast.
+  ServedModels.prototype.speeds = (accountId) =>
+    accountId === PHONE_SETTINGS_ACCOUNTS.personal ? ["fast"] : undefined;
   await seedPhoneProjectRunbooks(core);
   return seedPhoneAutomations(core);
 }
 
-/** What the computer holds now, for a journey to compare with what the phone asked it to change. */
 /** What the computer holds of its models settings, each choice as one line, so a journey reads it by its path. */
 async function phoneModelsState(core: Core) {
   const { models } = await core.dispatch("inf:models:slots", []);
@@ -808,12 +811,17 @@ async function phoneModelsState(core: Core) {
       const chosen = model.reasoning?.[slot]?.chosen;
       return chosen ? `${offeringKey(model)}=${chosen}` : "";
     }),
+    fast: models
+      .filter((model) => model.speed === "fast")
+      .map(offeringKey)
+      .join(" "),
     first: pins.map((pin) => `${pin.provider}/${pin.id}`).join(" "),
     crewActions: crew.pick,
     costLimit: "usd" in limit ? limit.usd : "none",
   };
 }
 
+/** What the computer holds now, for a journey to compare with what the phone asked it to change. */
 export async function phoneSettingsState(core: Core, rules: Record<string, string>) {
   const list = await core.dispatch("inf:automation:list", []);
   const repos = await core.dispatch("inf:repos:list", []);

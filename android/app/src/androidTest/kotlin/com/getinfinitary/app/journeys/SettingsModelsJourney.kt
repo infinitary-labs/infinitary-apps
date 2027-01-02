@@ -53,13 +53,6 @@ class SettingsModelsJourney : SettingsJourney() {
         titled("Simple")
         still("settings-models-level")
         press("row-model:$added")
-        press("row-reasoning:low:$added")
-        titled("Reasoning")
-        val effort = pressFirst("row-pick=", "")
-        keeps("models.efforts.low", "$added=$effort")
-        still("settings-models-effort")
-        press("row-page-back")
-
         val holding = held("models", "levels", "low")
         val refusal = "The test home keeps this model here."
         fact("A refused change says why and leaves the row as it was") {
@@ -70,6 +63,18 @@ class SettingsModelsJourney : SettingsJourney() {
             keeps("models.levels.low", holding)
         }
         still("settings-models-refused")
+
+        press("row-reasoning:low:$added")
+        titled("Reasoning")
+        val effort = pressFirst("row-pick=", "")
+        keeps("models.efforts.low", "$added=$effort")
+        still("settings-models-effort")
+        press("row-page-back")
+        press("row-speed=fast")
+        keeps("models.fast", added)
+        press("row-always")
+        keeps("models.first", added)
+        still("settings-models-speed")
         press("row-page-back")
         press("row-page-back")
         titled("Models")
@@ -91,13 +96,16 @@ class SettingsModelsJourney : SettingsJourney() {
         press("row-crew-actions=ask")
         keeps("models.crewActions", "ask")
         fact("A change whose answer is lost is sent once, and the page reads what the computer holds") {
-            requireThat(!reveal(By.res("row-cost-limit"), "the cost limit").isChecked, "A limit is set already")
+            requireThat(reveal(By.res("row-cost-limit"), "the cost limit").isChecked, "A new computer stops and asks at its own limit")
             home("lose-reply", body = """{"channel":"inf:settings:cost-limit:set"}""")
             press("row-cost-limit")
             says("row-page-problem", "Could not confirm the change.")
             backInReach { home("online") }
-            requireSoon("The page never read the limit the computer holds", 40_000) { reveal(By.res("row-cost-limit"), "the cost limit").isChecked }
+            requireSoon("The page never read the limit the computer holds", 40_000) { !reveal(By.res("row-cost-limit"), "the cost limit").isChecked }
             keeps("asked.inf:settings:cost-limit:set", "1")
+            keeps("models.costLimit", "none")
+            press("row-cost-limit")
+            keeps("models.costLimit", "50")
             reveal(By.res("row-cost-amount"), "the limit's amount")
         }
         still("settings-models-lost")

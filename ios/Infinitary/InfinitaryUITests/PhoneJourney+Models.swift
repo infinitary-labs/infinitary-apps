@@ -3,7 +3,7 @@ import XCTest
 /// The settings-models part (scripts/phone-test-plan.ts): its test and the steps only it takes.
 extension PhoneJourney {
     /// INF-24990's approved plan, "Models and routing": a person on a phone chooses the first mate's model, puts a model in
-    /// a level and sets its effort there, sets Crew actions and the cost limit, and resets the levels, with no window open.
+    /// a level, sets its effort and speed and has it tried first, sets Crew actions and the cost limit, and resets the levels, with no window open.
     /// A change the computer refuses says why under its row and leaves the row as it was; a question answered No sends
     /// nothing; a change whose answer is lost is sent once and the page reads what the computer holds; an older computer
     /// is named as the one to update; and a phone that may only read shows each value with nothing to press.
@@ -39,13 +39,6 @@ extension PhoneJourney {
         settingsShows(modelsTitle, "Simple")
         picture("settings-models-level")
         pressModelsRow("row-model:\(added)")
-        pressModelsRow("row-reasoning:low:\(added)")
-        settingsShows(modelsTitle, "Reasoning")
-        let effort = pressFirstModelsRow(startingWith: "row-pick=", other: "row-pick=")
-        try await settingsHolds("models.efforts.low", "\(added)=\(effort)")
-        picture("settings-models-effort")
-        tapOnPhone(app.buttons["row-page-back"], repeatDiscarded: false)
-
         let held = try await settingsHeld("models.levels.low"), refusal = "The test home keeps this model here."
         let inLevel = app.switches["row-use:low"]
         revealModelsRow(inLevel)
@@ -56,6 +49,20 @@ extension PhoneJourney {
         XCTAssertEqual(inLevel.value as? String, "1", "A refused change leaves the row as it was")
         try await settingsHolds("models.levels.low", held)
         picture("settings-models-refused")
+
+        pressModelsRow("row-reasoning:low:\(added)")
+        settingsShows(modelsTitle, "Reasoning")
+        let effort = pressFirstModelsRow(startingWith: "row-pick=", other: "row-pick=")
+        try await settingsHolds("models.efforts.low", "\(added)=\(effort)")
+        picture("settings-models-effort")
+        tapOnPhone(app.buttons["row-page-back"], repeatDiscarded: false)
+        pressModelsRow("row-speed=fast")
+        try await settingsHolds("models.fast", added)
+        let always = app.switches["row-always"]
+        revealModelsRow(always)
+        toggleOnPhone(always, repeatDiscarded: false)
+        try await settingsHolds("models.first", added)
+        picture("settings-models-speed")
         tapOnPhone(app.buttons["row-page-back"], repeatDiscarded: false)
         tapOnPhone(app.buttons["row-page-back"], repeatDiscarded: false)
         settingsShows(modelsTitle, "Models")
@@ -78,14 +85,18 @@ extension PhoneJourney {
         try await settingsHolds("models.crewActions", "ask")
         let limit = app.switches["row-cost-limit"]
         revealModelsRow(limit)
-        XCTAssertEqual(limit.value as? String, "0")
+        XCTAssertEqual(limit.value as? String, "1", "A new computer stops and asks at its own limit")
         _ = try await home("lose-reply", body: #"{"channel":"inf:settings:cost-limit:set"}"#)
         toggleOnPhone(limit, repeatDiscarded: false)
         settingsShows(modelsProblem, "Could not confirm the change.")
         _ = try await home("online")
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '1'"), object: limit, timeout: 40), .completed,
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '0'"), object: limit, timeout: 40), .completed,
                        "The page never read what the computer holds\n\(app.debugDescription)")
         try await settingsHolds("asked.inf:settings:cost-limit:set", "1")
+        try await settingsHolds("models.costLimit", "none")
+        revealModelsRow(limit)
+        toggleOnPhone(limit, repeatDiscarded: false)
+        try await settingsHolds("models.costLimit", "50")
         revealModelsRow(app.textFields["row-cost-amount"])
         picture("settings-models-lost")
         tapOnPhone(app.buttons["row-page-close"], repeatDiscarded: false)

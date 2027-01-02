@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "swap-limit-above-the-crew",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Memory relief reaches Linux containers without swap",
+      "body": "In a Linux container that allows no swap, one task that kept reading the same files again could stay slowed for hours, although the computer around the container had swap. The app now counts the container's swap limit, so after about 30 seconds of that it limits the task that holds the most memory. A task where everything stands still, on a system that keeps no memory pressure figures, is still not seen.",
+      "noPicture": "This changes when the app limits a task's memory, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

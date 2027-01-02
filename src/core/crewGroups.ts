@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { delimiter, join } from "node:path";
+import { delimiter, join, relative, sep } from "node:path";
 import { hostEnv } from "./hostEnv";
 import { HIGH_SHARE } from "./placed/resourceCapacity";
 import { hostPlatform } from "./platform";
@@ -308,6 +308,14 @@ function ownCgroup(host: CrewHost): string | undefined {
     .trim();
 }
 
+/** The cgroup root and each group on the way down to `folder`, which is under it. */
+export function groupLevels(folder: string): string[] {
+  const parts = relative(CGROUP_ROOT, folder).split(sep).filter(Boolean);
+  return Array.from({ length: parts.length + 1 }, (_, depth) =>
+    join(CGROUP_ROOT, ...parts.slice(0, depth)),
+  );
+}
+
 /**
  * The memory the groups below `cgroup` can have: installed memory, or the
  * lowest limit set on the way down to it, such as a container's.
@@ -315,9 +323,8 @@ function ownCgroup(host: CrewHost): string | undefined {
 function memoryAbove(host: CrewHost, cgroup: string): number | undefined {
   const kib = host.read("/proc/meminfo")?.match(/^MemTotal:\s+(\d+) kB/m)?.[1];
   let total = kib ? Number(kib) * 1024 : undefined;
-  const parts = cgroup.split("/").filter(Boolean);
-  for (let depth = 0; depth <= parts.length; depth++) {
-    const limit = numberIn(host.read(join(CGROUP_ROOT, ...parts.slice(0, depth), "memory.max")));
+  for (const level of groupLevels(join(CGROUP_ROOT, cgroup))) {
+    const limit = numberIn(host.read(join(level, "memory.max")));
     if (limit !== undefined) total = total === undefined ? limit : Math.min(total, limit);
   }
   return total;

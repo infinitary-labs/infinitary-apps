@@ -14,10 +14,14 @@ every task's program code dropped and read again.
   so a heavy task that keeps stalling can meet this sign, and be limited, while every other task sleeps.
   The other is sustained rereading of evicted files (`workingset_refault_file` in `memory.stat`, at least 1,000 pages per second between each pair of readings).
   This counts only with less than 5% of the ceiling in droppable files and kernel caches at every look and at most a fifth of swap free.
+  Each group from the crew slice up to the cgroup root that has a `memory.swap.max` also counts:
+  it leaves that limit less what everything in it has swapped,
+  so a container that forbids swap has none free.
+  The least of what is left is judged against a fifth of the crew's own share.
   After a lift, pages coming back from swap can leave programs competing for the last few pages at the ceiling.
   Then less than 5% of the ceiling free also counts in place of tight swap.
   Each sees what the other misses.
-  The stall can read near zero while another program keeps running beside the stuck ones, and swap says nothing where a container's limit keeps programs from it.
+  The stall can read near zero while another program keeps running beside the stuck ones, and the rereading sign sees nothing where little is read again.
   Low file cache and tight swap alone do not establish a stall.
   Neither sign proves a freeze: a program whose peak lasts longer than the 30 seconds can meet either, and be limited, although the peak would have ended by itself.
   After 30 seconds that meet neither, the watch sets no new limit and judges the next 30.
@@ -70,7 +74,8 @@ every task's program code dropped and read again.
   so the watch does not act on a freeze while it stalls the crew for less than 15% of the time.
   A Linux kernel can run with pressure accounting off (`psi=0`, or built without it), and then has no `memory.pressure`.
   The rereading sign works there too, including on a computer with no swap, if the kernel supplies that counter.
-  Left out is a container there whose own limit keeps its programs from the computer's swap, because nothing the app reads tells that swap from free room.
-  A crewmate there does not hear that its programs are slowed, only that one was stopped.
+  It also works in a container there whose own limit forbids swap.
+  Left out is a freeze there that rereads too little for that sign: where everything stands still, only the stall sign could see it.
+  A crewmate on any such kernel does not hear that its programs are slowed, only that one was stopped.
 
 `src/core/placed/crewMemory.test.ts` replays a real kernel's readings through the watch, and `src/core/crewGroups.test.ts` holds the order the limits are set in.

@@ -322,6 +322,10 @@ describe("a crew the kernel only slows", () => {
       earlierFrom?: number;
       /** What the crew may swap, where that is not the 32 MiB of the recordings. */
       swapMaxBytes?: number;
+      /** `memory.swap.max` at the cgroup root, as a container sets it. */
+      rootSwapMax?: string;
+      /** What programs outside the crew have swapped, which counts at the root too. */
+      othersSwap?: number;
       local?: boolean;
       scenario?: "late task cap" | "crowded" | "only the earlier version's programs";
     } = {},
@@ -331,6 +335,8 @@ describe("a crew the kernel only slows", () => {
     let lifted = options.lifted ?? false;
     const done: unknown[] = [];
     const files = new Map<string, string>();
+    if (options.rootSwapMax !== undefined)
+      files.set("/sys/fs/cgroup/memory.swap.max", `${options.rootSwapMax}\n`);
     let seconds = 0;
     const memory = new CrewMemory({
       files: {
@@ -391,6 +397,10 @@ describe("a crew the kernel only slows", () => {
         files.set(`${folder}/memory.current`, `${held.current}\n`);
         files.set(`${folder}/memory.swap.current`, `${held.swap}\n`);
       }
+      files.set(
+        "/sys/fs/cgroup/memory.swap.current",
+        `${reading.swap + (options.othersSwap ?? 0)}\n`,
+      );
       for (const task of ["heavyrun", "othertask", "thirdtask"]) {
         const slice = `${CREW}/infinitary-crew-${task}.slice`;
         files.set(`${slice}/memory.max`, "max\n");
@@ -454,6 +464,63 @@ describe("a crew the kernel only slows", () => {
       { seconds: 37.5, limits: RUN, to: 216_838_963 },
     ]);
   });
+
+  // #3854: a container can forbid swap, or leave less of it, above the crew slice, while the
+  // crew's allowance still looks free. The recordings' crew could swap 32 MiB; here that limit
+  // sits at the root, under a larger allowance. Where swap is forbidden, the recorded rereading
+  // stands with nothing swapped.
+  it.each([
+    { leaves: "no swap", rootSwapMax: "0", swaps: false },
+    { leaves: "less swap than the crew's share", rootSwapMax: "33554432", swaps: true },
+    // 288 MiB allowed, of which programs outside the crew have 256 MiB.
+    {
+      leaves: "little swap after what others used",
+      rootSwapMax: "301989888",
+      othersSwap: 268_435_456,
+      swaps: true,
+    },
+  ])(
+    "gives the neighbour room where a level above the crew leaves $leaves",
+    async ({ rootSwapMax, othersSwap, swaps }) => {
+      const readings = recorded("holding memory beside a wide program").map((reading) =>
+        swaps
+          ? reading
+          : {
+              ...reading,
+              swap: 0,
+              run: { ...reading.run, swap: 0 },
+              other: { ...reading.other, swap: 0 },
+            },
+      );
+      expect(
+        await replay(readings, {
+          pressureOn: false,
+          swapMaxBytes: 134_217_728,
+          rootSwapMax,
+          othersSwap,
+        }),
+      ).toEqual([
+        { seconds: 37.5, limits: RUN, to: 244_794_163 },
+        { seconds: 67.5, limits: RUN, to: 220_037_939 },
+      ]);
+    },
+  );
+
+  it.each([
+    { file: "says max", rootSwapMax: "max" },
+    { file: "is missing", rootSwapMax: undefined },
+  ])(
+    "limits nothing on the swap sign where the swap limit $file and the share has room",
+    async ({ rootSwapMax }) => {
+      const done = await replay(recorded("holding memory beside a wide program"), {
+        pressureOn: false,
+        swapMaxBytes: 134_217_728,
+        rootSwapMax,
+      });
+      // The recording's own limit is still taken off; none is set.
+      expect(done).not.toContainEqual(expect.objectContaining({ limits: RUN }));
+    },
+  );
 
   // A run holding 222 MiB left a neighbour rereading code even after the lift. Its own stall
   // and the crew's both stayed below 10% over the first 30 seconds. At the ceiling swap freed

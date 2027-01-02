@@ -10,6 +10,7 @@ import {
   crewPrograms,
   endLift,
   forgetCrewProgram,
+  groupLevels,
   liftCrew,
   ownerWord,
   refreshCrewCeiling,
@@ -142,6 +143,23 @@ const wholeNumber = (text: string | undefined): number => {
   const value = Number(text?.trim());
   return Number.isFinite(value) && value >= 0 ? value : 0;
 };
+
+/**
+ * The least swap any group from the cgroup root down to `folder` still allows:
+ * its limit less what everything in it has swapped. A container that forbids
+ * swap, or whose other programs used it up, says so only there, while `SwapFree`
+ * and the crew's allowance still show room. A missing file or `max` limits nothing.
+ */
+function swapAllowed(folder: string, read: CrewFiles["read"]): number {
+  let least = Number.POSITIVE_INFINITY;
+  for (const level of groupLevels(folder)) {
+    const max = read(join(level, "memory.swap.max"))?.trim();
+    if (!max || !/^\d+$/.test(max)) continue;
+    const used = wholeNumber(read(join(level, "memory.swap.current")));
+    least = Math.min(least, Number(max) - used);
+  }
+  return least;
+}
 
 type TaskLook = { kills: number; stalled: number; memory: number };
 type Kept = CrewMemoryEvent & { at: number };
@@ -423,10 +441,12 @@ export class CrewMemory {
     }
     const others = Math.floor(lastTenth / 2);
     const swapped = wholeNumber(read(join(groups.crewFolder, "memory.swap.current")));
-    // The whole computer's swap can run out before the crew's share of it, or be none at all.
+    // The whole computer's swap can run out before the crew's share of it, or be none at all,
+    // and a limit above the crew slice can leave the crew less than that share.
     const free = read("/proc/meminfo")?.match(/^SwapFree:\s+(\d+) kB$/m)?.[1];
     const swapLeft = Math.min(
       groups.swapMaxBytes - swapped,
+      swapAllowed(groups.crewFolder, read),
       free === undefined ? Number.POSITIVE_INFINITY : Number(free) * 1024,
     );
     const left = groups.ceilingBytes - wholeNumber(read(join(groups.crewFolder, "memory.current")));

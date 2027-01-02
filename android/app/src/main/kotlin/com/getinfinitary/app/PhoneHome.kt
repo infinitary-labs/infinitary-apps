@@ -225,7 +225,7 @@ class PhoneHome(
         if (session.isSample) return null
         connections?.takeIf { it.first === session }?.let { return it.second }
         closeConnections()
-        return PhoneConnections(session.connectionsHome, SettingsScript.shared(context), scope, { reason -> ownerAnswer(context, reason) })
+        return PhoneConnections(session.connectionsHome, SettingsScript.shared(context), scope, { reason -> askTheOwner(context, reason) })
             .also { connections = session to it }
     }
 

@@ -112,6 +112,8 @@ export const LABELS = [
   { id: "STARRED", name: "STARRED", type: "system" },
   { id: "SENT", name: "SENT", type: "system" },
   { id: "DRAFT", name: "DRAFT", type: "system" },
+  { id: "TRASH", name: "TRASH", type: "system" },
+  { id: "SPAM", name: "SPAM", type: "system" },
   { id: "CATEGORY_PERSONAL", name: "CATEGORY_PERSONAL", type: "system" },
   { id: "Label_3", name: "Receipts", type: "user" },
   { id: "Label_7", name: "Travel", type: "user" },

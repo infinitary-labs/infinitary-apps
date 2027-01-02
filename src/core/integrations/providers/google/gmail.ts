@@ -122,6 +122,8 @@ const linksWarn = (input: unknown) =>
 const labelSchema = z.string().min(1).max(225);
 // i18n-exempt: served to the crew, which stays English
 const NO_LABEL = "name at least one label to add or remove";
+/** Gmail's labels that put mail on its way to deletion, by name or id: filing keeps everything. */
+const DISCARDS = /^(?:TRASH|SPAM)$/i;
 
 /** The colors Gmail's label tools take: its picker's 21, as Google's reference names them after this prefix. */
 const COLOR_PRESET = "LABEL_COLOR_PRESET_";
@@ -210,11 +212,18 @@ export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
     },
     effect: "changes",
     description:
-      'Add or remove labels on a whole conversation, every message it holds, by its thread id as search_mail lists it: remove: ["INBOX"] files it, add: ["INBOX"] brings it back, and add: ["Receipts"], remove: ["INBOX"] files it under a label. What you add is one of Gmail\'s 5,000 daily requests and what you remove another, however many messages there are. A label named by its id (Label_12), as create_label and this action\'s answers give it, or one of Gmail\'s own such as INBOX, UNREAD or STARRED, needs no more; any other name costs one request to look up. A label that does not exist changes nothing: create_label makes it first. Gmail may ask the captain each time mail leaves the inbox, with no lasting yes to give, so nothing here files mail unattended; what you add goes on before that question and stays on after a no. Its approval state controls whether the host asks.',
+      'Add or remove labels on a whole conversation, every message it holds, by its thread id as search_mail lists it: remove: ["INBOX"] files it, add: ["INBOX"] brings it back, and add: ["Receipts"], remove: ["INBOX"] files it under a label. What you add is one of Gmail\'s 5,000 daily requests and what you remove another, however many messages there are. A label named by its id (Label_12), as create_label and this action\'s answers give it, or one of Gmail\'s own such as INBOX, UNREAD or STARRED, needs no more; any other name costs one request to look up. A name Gmail has no label for changes nothing: create_label makes it first. TRASH and SPAM cannot be added. Gmail may ask the captain each time mail leaves the inbox, with no lasting yes to give, so nothing here files mail unattended; what you add goes on before that question and stays on after a no. Its approval state controls whether the host asks.',
     input: z
       .strictObject({
         thread: messageIdSchema,
-        add: z.array(labelSchema).optional(),
+        add: z
+          .array(
+            labelSchema.refine((name) => !DISCARDS.test(name.trim()), {
+              // i18n-exempt: served to the crew, which stays English
+              message: "no action moves mail to Trash or Spam",
+            }),
+          )
+          .optional(),
         remove: z.array(labelSchema).optional(),
       })
       .refine((value) => (value.add?.length ?? 0) + (value.remove?.length ?? 0) > 0, {
@@ -382,7 +391,7 @@ async function labelThread(
   return answer({ thread, added, removed });
 }
 
-/** One filter as list_filters answers it, its labels by name. */
+/** One filter as Gmail's list_filters gives it, its labels by id. */
 type Filter = {
   id?: string;
   criteria?: unknown;

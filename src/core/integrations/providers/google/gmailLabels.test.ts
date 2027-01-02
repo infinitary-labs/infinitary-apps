@@ -5,12 +5,9 @@ import { ONCE_CHOICES } from "../../../../../tests/helpers/googleMcpStandIn";
 import { type GoogleWorld, googleWorld } from "../../../../../tests/helpers/googleWorld";
 
 /**
- * Filing whole Gmail conversations and keeping labels in order (the approved
- * inbox-zero plan, part 3: "Gmail gains an action that files or brings back a
- * whole conversation in one request ... Two more actions make a label, and
- * rename or color one. A read lists your filters. All fit today's
- * permission."), on the stand-in Gmail (`tests/helpers/googleMcpStandIn.ts`),
- * which asks each time mail leaves the inbox, as Google was seen to.
+ * Filing whole Gmail conversations, keeping labels in order and listing
+ * filters, on the stand-in Gmail (`tests/helpers/googleMcpStandIn.ts`), which
+ * asks each time mail leaves the inbox.
  */
 
 const cleanup: (() => void | Promise<void>)[] = [];
@@ -142,13 +139,20 @@ describe("Gmail conversations, labels and filters", () => {
     }
   });
 
-  it("asks Google's question, with no lasting yes, before one message leaves the inbox too", async () => {
+  it("refuses to put a conversation in Trash or Spam, before any card or request", async () => {
     const world = await signedIn();
-    const { thread: id } = conversation(world);
-    const filed = await clicked(world, "label_message", { id, remove: ["INBOX"] }, "ALLOW_ONCE");
-    expect(filed.outcome).toEqual({ kind: "ran" });
-    expect(labelsOf(world, [id]).flat()).not.toContain("INBOX");
-    await answered(world, "label_message", { id, add: ["INBOX"] });
+    const { thread, emails } = conversation(world);
+    const before = labelsOf(world, emails);
+    for (const label of ["TRASH", "spam"])
+      expect(
+        await requests(world, async () => {
+          const answer = await call(world, "label_thread", { thread, add: [label] });
+          expect(answer.refused).toBe("invalid");
+          expect(answer.text).toContain("no action moves mail to Trash or Spam");
+        }),
+      ).toEqual([]);
+    expect(asksOf(world)).toEqual([]);
+    expect(labelsOf(world, emails)).toEqual(before);
   });
 
   it("leaves the conversation in the inbox with its label when the captain says no, and says so", async () => {
@@ -232,7 +236,7 @@ describe("Gmail conversations, labels and filters", () => {
     expect((await call(world, "update_label", { label: "Invoices" })).refused).toBe("invalid");
   });
 
-  it("lists the filters by page, naming the labels each adds and removes, on a sign-in with no settings permission", async () => {
+  it("lists the filters by page, naming the labels each adds and removes", async () => {
     const world = await signedIn();
     world.google.filters.push(
       {

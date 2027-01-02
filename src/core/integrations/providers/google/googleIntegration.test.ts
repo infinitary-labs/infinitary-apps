@@ -10,7 +10,7 @@ import {
 import { fencedListReminder, fencedSpans, fenceReminder } from "@shared/outsideData";
 import { afterEach, describe, expect, it } from "vitest";
 import { SHOOT_EVENT, STUDIO_CALENDAR } from "../../../../../tests/helpers/calendarStandIn";
-import { attachmentIdOf } from "../../../../../tests/helpers/googleMcpStandIn";
+import { attachmentIdOf, ONCE_CHOICES } from "../../../../../tests/helpers/googleMcpStandIn";
 import {
   type GoogleStandIn,
   STAND_IN_ACCOUNT,
@@ -436,11 +436,7 @@ describe("Google as an integration", () => {
     const asked = await crew.call(
       "Google",
       "label_message",
-      {
-        id,
-        add: ["receipts"],
-        remove: ["INBOX"],
-      },
+      { id, add: ["receipts"], remove: ["INBOX"] },
       undefined,
       "To perform the task’s requested action.",
     );
@@ -452,9 +448,12 @@ describe("Google as an integration", () => {
       integration: "google",
       action: "label_message",
     });
-    const stopped = await integrations.sendAsk("task-1", label?.id ?? "");
-    const question = "confirming" in stopped.outcome ? stopped.outcome.confirming : undefined;
-    const labelled = await integrations.sendAsk("task-1", question ?? "", "once", "ALLOW_ONCE");
+    await integrations.sendAsk("task-1", label?.id ?? "");
+    const question = tasks.get("task-1")?.delivery?.writeAsks?.find((ask) => "confirm" in ask);
+    // Google offers no lasting yes to mail leaving the inbox.
+    const options = ONCE_CHOICES.map(([value, name]) => ({ value, label: name }));
+    expect(question).toMatchObject({ confirm: { options } });
+    const labelled = await integrations.sendAsk("task-1", question?.id ?? "", "once", "ALLOW_ONCE");
     expect(labelled.outcome).toEqual({ kind: "ran" });
     expect(parsed(labelled.answer ?? "{}")).toEqual({
       id,

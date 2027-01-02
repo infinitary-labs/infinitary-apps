@@ -1259,6 +1259,7 @@ removing INBOX files every message it holds, and adding INBOX brings it back.
 What it adds is one request to Gmail's `label_thread` and what it removes one to its `unlabel_thread`,
 since Google has no tool that does both,
 each counted as one of the 5,000 a day however many messages the conversation holds.
+Adding TRASH or SPAM is refused before any request, since filing keeps every email.
 It adds before it removes, so a conversation whose second step fails is still in the inbox with its label, and the failure's words say so;
 a run that goes on after Google's question never adds again.
 Google may ask the person each time mail leaves the inbox,

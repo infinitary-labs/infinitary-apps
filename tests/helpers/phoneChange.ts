@@ -33,7 +33,9 @@ const AWAY = "phone-change-away";
 const FIRST = "phone-change-first";
 const PROJECT = "repo-phone-shop";
 /** A version no folder of the test home holds. */
-const AWAY_HEAD = "5".repeat(40);
+let AWAY_HEAD = "5".repeat(40);
+let AWAY_BASE = "4".repeat(40);
+let studio = "";
 
 /**
  * The computer's side of reading a change's lines (docs/ios.md, "A change's lines", and docs/android/changes-lines.md): a project with
@@ -170,7 +172,6 @@ export function phoneChange(
             deleted,
             marked: MARKED_LINE,
             pageLike: PAGE_LIKE,
-            /** The long file's first line past its first page. */
             nextPage: `const line${CHANGE_LINES_PAGE + 1} = `,
             ...places(change),
           };
@@ -184,7 +185,7 @@ export function phoneChange(
           );
           change.git("-C", worktreeDir, "commit", "--quiet", "--all", "-m", "fix: one more line");
           const { added, deleted } = offer(change);
-          const cardId = showChange("The total ignored the prices, and now it does not.");
+          const cardId = showChange("The total ignored the taxes.");
           return { cardId, added, deleted };
         }
         case "POST change-first": {
@@ -218,7 +219,23 @@ export function phoneChange(
             open: cards.snapshot().some((card) => card.id === firstCard),
           };
         // A change made on another computer, which is off: the home holds its count and none of its files.
+        case "POST change-arrives": {
+          const shop = repos.get(PROJECT)?.path ?? "";
+          change!.git("-C", shop, "fetch", "--quiet", studio, "HEAD:refs/heads/inf/price-delivery");
+          return {};
+        }
         case "POST change-away": {
+          {
+            const shop = repos.get(PROJECT)?.path ?? "";
+            const { git } = change!;
+            studio = `${shop}-studio`;
+            git("clone", "--quiet", "--no-hardlinks", "--branch", "main", shop, studio);
+            AWAY_BASE = git("-C", studio, "rev-parse", "HEAD").trim();
+            writeFileSync(join(studio, "delivery.ts"), "export const delivery = 4;\n");
+            git("-C", studio, "add", "--all");
+            git("-C", studio, "-c", "user.name=Test", "-c", "user.email=test@localhost", "commit", "--quiet", "-m", "fix: price the delivery");
+            AWAY_HEAD = git("-C", studio, "rev-parse", "HEAD").trim();
+          }
           const invitation = await core.dispatch("inf:devices:invite", [{ kind: "mac" }]);
           const grant = await claimLink(invitation.link, {
             kind: "mac",
@@ -246,7 +263,7 @@ export function phoneChange(
             ciAt: Date.now(),
             headSha: AWAY_HEAD,
             changeLines: {
-              base: AWAY_HEAD.replaceAll("5", "4"),
+              base: AWAY_BASE,
               head: AWAY_HEAD,
               added: 12,
               deleted: 3,

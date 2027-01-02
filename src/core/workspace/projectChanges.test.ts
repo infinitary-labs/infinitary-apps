@@ -1,3 +1,4 @@
+import { batchBranchName } from "@shared/batchBranchName";
 import type { Card } from "@shared/cards";
 import type { DeviceView } from "@shared/devices";
 import { said, saidMark } from "@shared/i18n/said";
@@ -443,5 +444,173 @@ describe("the move card's words for rules in a repository's files", () => {
     expect(body).toContain(
       ">2 panels from the moving repositories' files arrive in Sea off; add each again there to show it.<",
     );
+  });
+});
+
+// GitHub issue 3290: one choice for every project raised a card for each.
+describe("the same change for several projects", () => {
+  function fleet() {
+    const projects = ["website", "api", "docs"].map(
+      (name): RepoView => ({ ...WEBSITE, id: `repo-${name}`, name }),
+    );
+    const raised = new Map<string, Omit<Card, "author" | "priority" | "status" | "createdAt">>();
+    const told: unknown[] = [];
+    const changed: unknown[][] = [];
+    const refused = new Set<string>();
+    const changes = new ProjectChanges({
+      repos: {
+        get: (id: string) => projects.find((project) => project.id === id),
+        checkDetails: async () => {},
+      } as unknown as RepoRegistry,
+      devices: () => [
+        { id: "mini-1", name: "Studio mini", kind: "work", pairedAt: 1, inReach: true },
+      ],
+      raiseCard: (card) => raised.set(card.id, card),
+      standing: (id) => {
+        const effect = raised.get(id)?.actions[0]?.effect;
+        return effect?.kind === "host" ? effect.arg : undefined;
+      },
+      withdrawCard: (id) => raised.delete(id),
+      tell: (facts) => told.push(facts),
+    });
+    changes.bindDispatch((async (channel: string, args: unknown[]) => {
+      if (channel === "inf:repos:list") return projects.map((project) => ({ ...project }));
+      if (refused.has(args[0] as string)) throw new Error("That computer is gone.");
+      changed.push([channel, ...args]);
+      return {};
+    }) as CoreDispatch);
+    const offer = (action: "project-settings" | "project-runs-on", value: object) =>
+      changes.request(action, value, { kind: "firstmate", wake: "other" });
+    const arg = (cardId: string | undefined, button = 0) => {
+      const effect = raised.get(cardId ?? "")?.actions[button]?.effect;
+      return effect?.kind === "host" ? effect.arg : undefined;
+    };
+    const ids = projects.map((project) => project.id);
+    return { projects, ids, raised, told, changed, refused, changes, offer, arg };
+  }
+
+  it("lists a project that has the value or cannot take it, and changes only the rest", async () => {
+    const f = fleet();
+    f.projects[0] = { ...(f.projects[0] as RepoView), delivery: "local-only", origin: null };
+    f.projects[1] = { ...(f.projects[1] as RepoView), delivery: "local-only" };
+    const { cardId } = await f.offer("project-settings", {
+      repoIds: f.ids,
+      changes: { delivery: "direct-pr" },
+    });
+    await f.offer("project-settings", { repoIds: f.ids, changes: { autonomy: false } });
+    // Nothing would change for any project on that second call: still one card.
+    expect([...f.raised.keys()]).toEqual([cardId]);
+    const body = f.raised.get(cardId ?? "")?.body ?? "";
+    expect(body).toMatch(/<tr><th>api<\/th><td>Where changes go<\/td>/);
+    expect(body).toMatch(/<th>website<\/th><td>This project is kept on this computer/);
+    expect(body).toMatch(/<th>docs<\/th><td[^>]*>Already set this way</);
+    await f.changes.apply(f.arg(cardId));
+    expect(f.changed.map(([, id]) => id)).toEqual(["repo-api"]);
+  });
+
+  it("counts a save that reads the same but still does something as a change", async () => {
+    const f = fleet();
+    const off = { state: "off", at: 1, from: "person" } as const;
+    f.projects[0] = { ...(f.projects[0] as RepoView), reviewGate: off };
+    const gate = await f.offer("project-settings", {
+      repoIds: f.ids,
+      changes: { reviewGate: false },
+    });
+    await f.changes.apply(f.arg(gate.cardId));
+    expect(f.changed.map(([, id]) => id)).toEqual(["repo-api", "repo-docs"]);
+    f.changed.length = 0;
+    const wait = { name: "next", at: 1, listed: {}, state: "ready" } as const;
+    f.projects[1] = { ...(f.projects[1] as RepoView), batchNames: { wait } };
+    const name = await f.offer("project-settings", {
+      repoIds: f.ids,
+      changes: { batchBranch: batchBranchName(f.projects[1] as RepoView) },
+    });
+    await f.changes.apply(f.arg(name.cardId));
+    expect(f.changed.map(([, id]) => id)).toEqual(["repo-api"]);
+  });
+
+  it("applies the captain's exact words to every project with no card", async () => {
+    const f = fleet();
+    f.refused.add("repo-api");
+    const { text, cardId } = await f.changes.request(
+      "project-settings",
+      { repoIds: f.ids, changes: { autonomy: true } },
+      { kind: "firstmate", wake: "captain", projectWords: true, evidence: "let them all merge" },
+    );
+    expect(cardId).toBeUndefined();
+    expect(f.raised.size).toBe(0);
+    expect(f.changed.map(([, id]) => id)).toEqual(["repo-website", "repo-docs"]);
+    expect(JSON.parse(text).notChanged).toEqual([
+      { name: "api", reason: "That computer is gone." },
+    ]);
+  });
+
+  it("sets where every project runs on one card", async () => {
+    const f = fleet();
+    const { cardId } = await f.offer("project-runs-on", {
+      repoIds: f.ids,
+      deviceId: "Studio mini",
+    });
+    expect([...f.raised.keys()]).toEqual([cardId]);
+    await f.changes.apply(f.arg(cardId));
+    expect(f.changed).toEqual(f.ids.map((id) => ["inf:devices:runs-on", id, "mini-1"]));
+  });
+
+  it("lists every project on one card and applies them all on one click", async () => {
+    const f = fleet();
+    // The first project was already asked about on its own: the shared card takes its place.
+    await f.offer("project-settings", { repoId: f.ids[0], changes: { autonomy: true } });
+    const { cardId } = await f.offer("project-settings", {
+      repoIds: f.ids,
+      changes: { autonomy: true },
+    });
+    expect([...f.raised.keys()]).toEqual([cardId]);
+    const body = f.raised.get(cardId ?? "")?.body ?? "";
+    for (const { name } of f.projects)
+      expect(body).toMatch(new RegExp(`<tr><th>${name}</th><td>Ask before merging</td>`));
+    expect(f.changed).toEqual([]);
+    await f.changes.apply(f.arg(cardId));
+    expect(f.changed.map(([, id, patch]) => [id, patch])).toEqual(
+      f.ids.map((id) => [id, { autonomy: true }]),
+    );
+    expect(f.told).toEqual([
+      { kind: "project-change", outcome: "applied", title: "Change website and 2 more?" },
+    ]);
+  });
+
+  it("names a changed or refused project and still applies the rest", async () => {
+    const f = fleet();
+    const { cardId } = await f.offer("project-runs-on", { repoIds: f.ids, deviceId: "mini-1" });
+    f.projects[0] = { ...(f.projects[0] as RepoView), rigor: "reviewed" };
+    f.refused.add("repo-api");
+    await f.changes.apply(f.arg(cardId));
+    expect(f.changed).toEqual([["inf:devices:runs-on", "repo-docs", "mini-1"]]);
+    const note = [...f.raised.values()].find((card) => card.id.includes("-skipped-"));
+    expect(note?.actions).toEqual([]);
+    expect(note?.body).toMatch(/<th>website<\/th><td[^>]*>It changed after the card was written</);
+    expect(note?.body).toContain("<th>api</th><td>That computer is gone.</td>");
+    expect(f.told).toMatchObject([
+      { outcome: "applied", reason: expect.stringContaining("api: That computer is gone.") },
+    ]);
+  });
+
+  it("changes nothing on Not now, and keeps where projects live one at a time", async () => {
+    const f = fleet();
+    const { cardId } = await f.offer("project-settings", {
+      repoIds: f.ids,
+      changes: { rigor: "reviewed" },
+    });
+    f.changes.decline(f.arg(cardId, 1));
+    await f.changes.apply(f.arg(cardId));
+    expect(f.changed).toEqual([]);
+    expect(f.told).toMatchObject([{ outcome: "not-now" }]);
+    for (const changes of [
+      { origin: null },
+      { path: "/elsewhere" },
+      { contributionDestination: "fork" },
+    ])
+      await expect(f.offer("project-settings", { repoIds: f.ids, changes })).rejects.toThrow(
+        "one project at a time",
+      );
   });
 });

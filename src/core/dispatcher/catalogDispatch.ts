@@ -44,6 +44,7 @@ import {
   type RepoPolicyPatch,
   type RepoSetupResult,
   type RepoView,
+  STALE_PROJECT_CHANGE,
 } from "@shared/repos";
 import type { RunbookView } from "@shared/runbooks";
 import { CLOUD } from "@shared/runsIn";
@@ -311,8 +312,7 @@ export function createCatalogDispatch({
     if (actor.kind === "captain" && actor.projectBefore !== undefined) {
       const current = before.get(names[0] as ActionName);
       const previous = (current as RepoView[]).find((repo) => repo.id === args[0]);
-      if (!isDeepStrictEqual(previous, actor.projectBefore))
-        throw new Error("The project changed since this card was written. Ask for a new card.");
+      if (!isDeepStrictEqual(previous, actor.projectBefore)) throw new Error(STALE_PROJECT_CHANGE);
     }
     if (actor.kind === "firstmate" && names.length) {
       if (!actor.action) throw new Error("Name the catalog action.");

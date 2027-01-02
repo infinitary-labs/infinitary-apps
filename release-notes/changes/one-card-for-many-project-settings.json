@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "one-card-for-many-project-settings",
+      "kind": "fix",
+      "area": "projects",
+      "title": "One card for the same change in several projects",
+      "body": "When your first mate asks for the same setting change in several projects, one card lists each project with its value now and after your click, and one Apply change does them all. A project that changed since the card went up, or that refuses the change, is named with the reason and the others still change. Where a project lives and its folder are still asked one project at a time.",
+      "noDocsSite": "No page describes the card your first mate raises for a project setting change.",
+      "noPicture": "The card is a plain table of project names and their values before and after.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

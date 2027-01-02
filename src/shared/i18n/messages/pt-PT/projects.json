@@ -16,6 +16,28 @@
     "other": "Substitua as chaves nos endereços de {count} projetos"
   },
   "projectsAddressKeyWasSaved": "O endereço guardado de {project} continha uma palavra-passe ou um token de acesso.",
+  "projectsChangeAlready": "Já está assim",
+  "projectsChangeApply": "Aplicar alteração",
+  "projectsChangeAsks": {
+    "plural": "count",
+    "one": "O seu imediato pede esta alteração em {count} projeto. Nada muda até clicar em “Aplicar alteração”.",
+    "many": "O seu imediato pede esta alteração em {count} projetos. Nada muda até clicar em “Aplicar alteração”.",
+    "other": "O seu imediato pede esta alteração em {count} projetos. Nada muda até clicar em “Aplicar alteração”."
+  },
+  "projectsChangeColumnDetail": "Detalhe",
+  "projectsChangeColumnNow": "Agora",
+  "projectsChangeColumnProject": "Projeto",
+  "projectsChangeColumnWhy": "Motivo",
+  "projectsChangeKeeps": "Cada projeto mantém o histórico e a chave.",
+  "projectsChangeNotChanged": "Sem alteração:",
+  "projectsChangeSkippedTitle": {
+    "plural": "count",
+    "one": "{count} projeto não foi alterado",
+    "many": "{count} projetos não foram alterados",
+    "other": "{count} projetos não foram alterados"
+  },
+  "projectsChangeStale": "Mudou depois de o cartão ter sido escrito",
+  "projectsChangeTitle": "Alterar {projects}?",
   "projectsContributionBuildLocally": {
     "plural": "count",
     "one": "{count} tarefa em {project} passa a ser feita localmente, sem pull request.",

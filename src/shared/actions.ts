@@ -326,6 +326,22 @@ export function runsOnDoneSaid(v: Record<string, unknown>): Said {
   );
 }
 
+/** A project change names one project, or several that take the same change. */
+const oneOrSeveralProjects = {
+  repoId: z.string().min(1).optional(),
+  repoIds: z.array(z.string().min(1)).min(1).optional(),
+};
+const namesProjects = (v: { repoId?: string; repoIds?: string[] }) =>
+  (v.repoId === undefined) !== (v.repoIds === undefined);
+// i18n-exempt: served to the first mate, a model, never shown
+const NAMES_PROJECTS = { error: "Pass repoId for one project, or repoIds for several." };
+/** Several projects take their one card (`ProjectChanges`); every other path takes one. */
+function oneProject(v: Record<string, unknown>): unknown {
+  // i18n-exempt: served to the first mate, a model, never shown
+  if (v.repoId === undefined) throw new Error("Change one project at a time here: pass repoId.");
+  return v.repoId;
+}
+
 const actionLines = {
   "project-setup": {
     area: "projects",
@@ -369,12 +385,11 @@ const actionLines = {
     tier: "asked",
     change: "inf:repos:configure",
     current: "inf:repos:list",
-    value: z.strictObject({
-      repoId: z.string().min(1),
-      changes: repoPolicyPatchSchema,
-    }),
-    line: "Change costLimit (estimated dollars as {usd}, {none:true} for no limit, null to follow the app), scope (what work belongs here; null clears it), delivery, autonomy, decisionCards (who answers a crewmate's decision card there: ask, the default, waits for the captain; recommend waits with the card's recommended answers already picked; choose takes the card's default action and recommended answers at once and shows a note; set it only on the captain's exact words, never as your own suggestion; a consent or an effect always waits), mergeNotes (false shows the captain no note when work there merges with no click of theirs, true, the default, shows one; this is how to stop those notes, and a failure or anything that needs them still comes as a card), runsIn (where the crew's commands run for work that starts from now on: null, the default, is a working copy on the computer; docker, podman or container, Apple's own, gives each task a container on whichever computer runs it; tart-linux or tart-macos a Linux or macOS virtual machine, on a Mac with Apple silicon that has Tart, whose first one downloads its system, often tens of gigabytes; wsl or hyperv a Linux of its own on a Windows PC; the runtime must be running there, or the start is refused with what it needs, no Antigravity crewmate can work in one, and no Claude crewmate in wsl or hyperv; a cloud sandbox is a project-runs-on choice, never one here), rigor, requireChecks (false records that the project runs no pull request checks; true ends that record), reviewGate (true when the project's merges need a person's review: the crew's pull requests open as drafts that the captain's merge click sends for review; false opens them ready, and a reading never turns it on again), batchGap (a batched project's least minutes from one batch's start to the next; null starts one as soon as a change is approved; for one early batch, use project-batch-control's start-now instead; a held batch's repair never waits), batchBranch (what a batched project's next batch branch starts with, before the code that makes each one its own; null restores infinitary-batch/; an open batch keeps its branch; where the project's check files name the one in use, pass batchBranchRules too: add-first has a crewmate add the new name to them while batches keep the old one, use-now takes it at once, only on the captain's word, and without it the refusal names those files; the name in use ends a wait), contributorDisclosure (the line opening what the crew posts to an outside contributor; an empty string posts none; null restores the default), workingBranch (the branch new work starts from, is brought up to date with, and is offered onto; null uses the project's default branch), declared computer requirements (placementRequirements: systems, chips, tools, profile; null restores defaults), name, path (an already moved folder; its open tasks come along), or origin (the folder’s current git address, never a git configuration write). Exact captain words apply; otherwise the app asks on its exact-change card. Origin always asks. Personal workspace settings stay fixed; keys and history stay. A repository's own .infinitary/settings.json may set its scope, rigor, requireChecks and workingBranch: a value its fileSettings.settings names is refused here, so propose a change to that file instead, and fileSettings.pending is a change to it that applies only after the captain's Apply in Settings.",
-    toRequest: (v) => [v.repoId, v.changes],
+    value: z
+      .strictObject({ ...oneOrSeveralProjects, changes: repoPolicyPatchSchema })
+      .refine(namesProjects, NAMES_PROJECTS),
+    line: "Change costLimit (estimated dollars as {usd}, {none:true} for no limit, null to follow the app), scope (what work belongs here; null clears it), delivery, autonomy, decisionCards (who answers a crewmate's decision card there: ask, the default, waits for the captain; recommend waits with the card's recommended answers already picked; choose takes the card's default action and recommended answers at once and shows a note; set it only on the captain's exact words, never as your own suggestion; a consent or an effect always waits), mergeNotes (false shows the captain no note when work there merges with no click of theirs, true, the default, shows one; this is how to stop those notes, and a failure or anything that needs them still comes as a card), runsIn (where the crew's commands run for work that starts from now on: null, the default, is a working copy on the computer; docker, podman or container, Apple's own, gives each task a container on whichever computer runs it; tart-linux or tart-macos a Linux or macOS virtual machine, on a Mac with Apple silicon that has Tart, whose first one downloads its system, often tens of gigabytes; wsl or hyperv a Linux of its own on a Windows PC; the runtime must be running there, or the start is refused with what it needs, no Antigravity crewmate can work in one, and no Claude crewmate in wsl or hyperv; a cloud sandbox is a project-runs-on choice, never one here), rigor, requireChecks (false records that the project runs no pull request checks; true ends that record), reviewGate (true when the project's merges need a person's review: the crew's pull requests open as drafts that the captain's merge click sends for review; false opens them ready, and a reading never turns it on again), batchGap (a batched project's least minutes from one batch's start to the next; null starts one as soon as a change is approved; for one early batch, use project-batch-control's start-now instead; a held batch's repair never waits), batchBranch (what a batched project's next batch branch starts with, before the code that makes each one its own; null restores infinitary-batch/; an open batch keeps its branch; where the project's check files name the one in use, pass batchBranchRules too: add-first has a crewmate add the new name to them while batches keep the old one, use-now takes it at once, only on the captain's word, and without it the refusal names those files; the name in use ends a wait), contributorDisclosure (the line opening what the crew posts to an outside contributor; an empty string posts none; null restores the default), workingBranch (the branch new work starts from, is brought up to date with, and is offered onto; null uses the project's default branch), declared computer requirements (placementRequirements: systems, chips, tools, profile; null restores defaults), name, path (an already moved folder; its open tasks come along), or origin (the folder’s current git address, never a git configuration write). Exact captain words apply; otherwise the app asks on its exact-change card. Origin always asks. Personal workspace settings stay fixed; keys and history stay. A repository's own .infinitary/settings.json may set its scope, rigor, requireChecks and workingBranch: a value its fileSettings.settings names is refused here, so propose a change to that file instead, and fileSettings.pending is a change to it that applies only after the captain's Apply in Settings. For the same change in several projects, call once with repoIds in place of repoId: one card lists them all.",
+    toRequest: (v) => [oneProject(v), v.changes],
     readValue: (c) => ({ projects: projectSettingsRead(c as RepoView[]) }),
     done: (v) => (v.description as string | undefined) ?? repoPolicyOutcome(v.repo as RepoView),
   },
@@ -466,12 +481,11 @@ const actionLines = {
     tier: "asked",
     change: "inf:devices:runs-on",
     current: "inf:repos:list",
-    value: z.strictObject({
-      repoId: z.string().min(1),
-      deviceId: z.string().min(1).max(64).nullable(),
-    }),
-    line: `Choose where a project's tasks run when asked, such as "run website on the mini": a work computer’s name or deviceId (duplicates need IDs), null for ${HERE.this}, automatic to choose once for each new task from fresh compatible computers with room, or cloud for a cloud sandbox at a provider connected in Settings → Integrations, never one you name here, whose work no Antigravity crewmate takes. A card asks the captain's Allow before a project's code first goes to an account. Its next task starts there; one already running finishes where it started. While that computer is out of reach, or no cloud sandbox can take them, its tasks wait and never run elsewhere instead. The personal workspace runs here.`,
-    toRequest: (v) => [v.repoId, v.deviceId],
+    value: z
+      .strictObject({ ...oneOrSeveralProjects, deviceId: z.string().min(1).max(64).nullable() })
+      .refine(namesProjects, NAMES_PROJECTS),
+    line: `Choose where a project's tasks run when asked, such as "run website on the mini": a work computer’s name or deviceId (duplicates need IDs), null for ${HERE.this}, automatic to choose once for each new task from fresh compatible computers with room, or cloud for a cloud sandbox at a provider connected in Settings → Integrations, never one you name here, whose work no Antigravity crewmate takes. A card asks the captain's Allow before a project's code first goes to an account. Its next task starts there; one already running finishes where it started. While that computer is out of reach, or no cloud sandbox can take them, its tasks wait and never run elsewhere instead. The personal workspace runs here. For the same change in several projects, call once with repoIds in place of repoId: one card lists them all.`,
+    toRequest: (v) => [oneProject(v), v.deviceId],
     readValue: (c) => ({
       projects: (c as RepoView[]).map((repo) => ({
         id: repo.id,

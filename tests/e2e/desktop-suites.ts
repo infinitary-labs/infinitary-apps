@@ -290,6 +290,7 @@ export const DESKTOP_SUITES = [
   "preferred-account-gives-way.spec.ts",
   "private-details.spec.ts",
   "private-sites.spec.ts",
+  "project-change-many.spec.ts",
   "project-move.spec.ts",
   "project-page-keys.spec.ts",
   "project-panels.spec.ts",

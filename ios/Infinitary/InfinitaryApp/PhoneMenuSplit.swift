@@ -166,7 +166,10 @@ struct PhoneMenuPress: UIViewRepresentable {
         @available(*, unavailable) required init?(coder: NSCoder) { nil }
 
         @objc func holds(_ gesture: UILongPressGestureRecognizer) {
-            if gesture.state == .began { onHold?() }
+            guard gesture.state == .began else { return }
+            // Still drawn as pressed beside its reason, an approval that works would read as off.
+            isHighlighted = false
+            onHold?()
         }
 
         override var isHighlighted: Bool {

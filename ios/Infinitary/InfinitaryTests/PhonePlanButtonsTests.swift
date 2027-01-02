@@ -42,7 +42,9 @@ final class PhonePlanButtonsTests: XCTestCase {
         let words = try XCTUnwrap(approve as? PhoneMenuPress.Button)
         XCTAssertTrue(words.gestureRecognizers?.contains(words.holding) == true, "A finger on the words reaches the long press")
         XCTAssertTrue(words.holding.isEnabled && words.holding.cancelsTouchesInView, "A long press never presses as it lifts")
+        words.isHighlighted = true
         words.holds(BegunHold())
+        XCTAssertFalse(words.isHighlighted, "A held approval goes back to its full color")
         try await plan.says(why, picture: "card-action-approve-held")
         try await plan.closeReason()
         XCTAssertEqual(plan.home.presses, [])

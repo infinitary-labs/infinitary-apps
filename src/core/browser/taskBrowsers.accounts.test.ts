@@ -29,8 +29,7 @@ const TAKEN = { session: "", generation: 1 };
 async function signedInThrough({
   account = "site",
   ...options
-}: {
-  refuseOpen?: () => boolean;
+}: Pick<NonNullable<Parameters<typeof harness>[0]>, "refuseOpen" | "ownChrome"> & {
   account?: "site" | "host";
 } = {}) {
   const signIns = new WebSignIns(scratchDir("infinitary-web-sign-ins-"), () => 1_000);
@@ -217,8 +216,8 @@ describe("an account beside what the list already holds", () => {
 
 describe("a page Infinitary refused after a kept sign-in", () => {
   /** A browser lent the club's sign-in, which its page then left for a site it may not use. */
-  async function refused() {
-    const h = await signedInThrough();
+  async function refused(options: Parameters<typeof signedInThrough>[0] = {}) {
+    const h = await signedInThrough(options);
     await h.browsers.returnControl("t1", h.handle, { site: "club.example", automatic: true });
     await h.browser.navigate({ url: "https://elsewhere.example/" });
     return h;
@@ -259,6 +258,33 @@ describe("a page Infinitary refused after a kept sign-in", () => {
     await browsers.returnControl("t1", handle);
     expect(browsers.markSavedSignInFailed("t1", "club.example")).toBe("blocked");
     expect(signIns.get("club.example")?.failedAt).toBeUndefined();
+  });
+
+  it("leaves a page that had to leave the person's own Chrome as it is at Take control", async () => {
+    let uses = false;
+    const asksFirst: string[] = [];
+    const { browsers, browser, handle, pages } = await refused({
+      ownChrome: {
+        uses: () => uses,
+        asksFirst: () => asksFirst,
+        allowed: () => false,
+        title: (taskId) => taskId,
+      },
+    });
+    uses = true;
+    await browser.navigate({ url: "https://shop.example/cart" });
+    expect(browsers.fact("t1")).toMatchObject({ chrome: { state: "in" } });
+    asksFirst.push("shop.example");
+    await browsers.ownChromeChanged();
+    expect(browsers.fact("t1")).not.toMatchObject({ chrome: { state: "in" } });
+    const shop = pages.at(-1);
+    await browsers.takeControl("t1", handle);
+    expect(browsers.fact("t1")).toMatchObject({
+      control: "captain",
+      url: "https://shop.example/cart",
+    });
+    expect(browsers.fact("t1")).not.toHaveProperty("kept");
+    expect(pages.at(-1)).toBe(shop);
   });
 
   it("leaves the page as it is when the captain takes it a second time", async () => {

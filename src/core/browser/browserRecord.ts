@@ -283,8 +283,9 @@ export type Browser = {
   /**
    * That refused page's site, while the browser is on it or where it led: the
    * captain's own Take control goes back into the kept profile. It ends at the
-   * captain's take and at the crewmate's open of another site, whose page
-   * would lose what was done there if it reopened.
+   * captain's take, at the crewmate's open of another site and in the person's
+   * own Chrome, since a later page would lose what was done there if it
+   * reopened.
    */
   refusedAt?: string;
   automaticTried?: Set<string>;

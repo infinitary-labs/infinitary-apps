@@ -1208,8 +1208,11 @@ export class TaskBrowsers {
       browser.kept = undefined;
       browser.passed = undefined;
     }
-    if (place === "chrome") this.inOwnChrome(browser);
-    else browser.own = undefined;
+    if (place === "chrome") {
+      this.inOwnChrome(browser);
+      // Out of there again, the page is no longer one the refusal led to.
+      browser.refusedAt = undefined;
+    } else browser.own = undefined;
     browser.feed?.end();
     browser.feed = undefined;
     this.watchers.follow(taskId, browser);

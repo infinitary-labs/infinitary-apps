@@ -180,7 +180,7 @@ Tác vụ đã bắt đầu vẫn ở nguyên chỗ khi bạn thay đổi mục 
 ### Sandbox đám mây {#cloud-sandboxes}
 
 Sandbox đám mây chạy các lệnh của thủy thủ đoàn trên máy tính của một nhà cung cấp, qua tài khoản của chính bạn ở đó.
-Kết nối E2B, boat.dev hoặc Agent37 một lần trong **Cài đặt → Tích hợp**, và dự án nào của bạn cũng dùng được (xem [cách kết nối](/vi/integrations/#cloud-sandboxes)).
+Kết nối E2B, boat.dev, Agent37 hoặc DigitalOcean một lần trong **Cài đặt → Tích hợp**, và dự án nào của bạn cũng dùng được (xem [cách kết nối](/vi/integrations/#cloud-sandboxes)).
 
 Để gửi mọi tác vụ mới của một dự án đến đó, chọn **Sandbox đám mây** ở mục **Chạy trên**, trên trang của dự án trong **Cài đặt → Dự án**.
 Để gửi một tác vụ, hãy bảo thuyền phó trước khi tác vụ bắt đầu, chẳng hạn "chạy phần sửa tài liệu trong một sandbox đám mây".

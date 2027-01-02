@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "digitalocean-cloud-sandboxes",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Run your crew's commands in a DigitalOcean cloud sandbox",
+      "body": "Connect a DigitalOcean account in Settings, Integrations with an API key from your account, and choose Cloud sandbox for any project. Your crew's commands then run in a DigitalOcean sandbox in your own account, under the same monthly limit, stop time and Allow click as the other providers. A stopped DigitalOcean sandbox is kept until DigitalOcean deletes it a day after it was last held.",
+      "noPicture": "The only new thing on screen is one more provider chip under Cloud sandboxes in Settings, Integrations, beside the three that are already there; the row and its form look as the others do.",
+      "docsSite": ["integrations", "projects", "what-leaves-your-computer"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

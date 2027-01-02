@@ -9,8 +9,9 @@ export type Claim = { id: string; owner: string; digest: string };
 /**
  * `made`: the container existed. `setup`: its commands began. `ready` and
  * `failed`: how create ended. `user`: whom its commands run as, when not root.
+ * `facts`: the environment's owner and settled facts, for a provider that keeps no tags.
  */
-export type Mark = "made" | "setup" | "user" | "ready" | "failed" | "destroyed";
+export type Mark = "made" | "setup" | "user" | "ready" | "failed" | "destroyed" | "facts";
 
 /**
  * What the driver must remember when a container is absent: whose an id is,

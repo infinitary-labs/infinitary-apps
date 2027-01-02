@@ -56,7 +56,7 @@ Xem [Tạo video](/vi/subscriptions-and-quota/#video-generation).
 
 ## Mã trong sandbox đám mây {#code-in-a-cloud-sandbox}
 
-Khi bạn để các tác vụ của một dự án, hoặc một trong số đó, chạy trong sandbox đám mây, mã của dự án, các tệp của tác vụ và các lệnh đến nhà cung cấp bạn đã cho phép: E2B, boat.dev hoặc Agent37.
+Khi bạn để các tác vụ của một dự án, hoặc một trong số đó, chạy trong sandbox đám mây, mã của dự án, các tệp của tác vụ và các lệnh đến nhà cung cấp bạn đã cho phép: E2B, boat.dev, Agent37 hoặc DigitalOcean.
 Chúng đến tài khoản của chính bạn ở đó, và chỉ sau khi bạn cho phép điều này cho dự án ấy.
 Các lần đăng nhập của bạn ở lại trên máy tính của bạn, và một bí mật chỉ vào sandbox cho một lần chạy bạn cho phép.
 Xem [Sandbox đám mây](/vi/projects/#cloud-sandboxes).

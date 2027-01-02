@@ -1687,7 +1687,7 @@ which every use and check go through).
 A saved Never still refuses it.
 Its card offers only Only this time, and a signed Always allow for it is refused.
 `cloudRuns.bounded.test.ts` checks that rule over every combination of saved decisions for one key and for two.
-The app's cloud providers are E2B, boat.dev and Agent37 ([Worker environments](worker-environments.md#cloud-sandboxes)).
+The app's cloud providers are E2B, boat.dev, Agent37 and DigitalOcean ([Worker environments](worker-environments.md#cloud-sandboxes)).
 
 On a computer that runs work, that computer binds the run in the task's environment there and sends the environment with the facts.
 It does so only for a home that lists the contract change `secret-runs-inside`; with an older one the run answers `unavailable`.

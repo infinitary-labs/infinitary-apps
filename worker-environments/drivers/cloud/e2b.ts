@@ -64,6 +64,7 @@ export class E2b implements Provider {
   readonly platform = { os: "linux", arch: "amd64" } as const;
   readonly isolation = "vm";
   readonly lease = "provider";
+  readonly tags = true;
   readonly longestLeaseSeconds = 24 * 60 * 60;
   readonly #api: Api;
   readonly #machines: string;

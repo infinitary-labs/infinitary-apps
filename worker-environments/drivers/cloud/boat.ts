@@ -44,6 +44,7 @@ export class Boat implements Provider {
   readonly platform = { os: "linux", arch: "amd64" } as const;
   readonly isolation = "vm";
   readonly lease = "provider";
+  readonly tags = true;
   readonly longestLeaseSeconds = 30 * 24 * 60 * 60;
   readonly #api: Api;
   readonly #ssh: Ssh;

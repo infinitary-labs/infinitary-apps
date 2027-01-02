@@ -259,7 +259,7 @@ describe("action permissions and channel parity", () => {
       arrival: { section: "integrations", item: "cloud-sandboxes?provider=boat" },
     });
     expect(() => add.offer?.({ kind: "cloud-sandboxes" }, view, { platform: "darwin" })).toThrow(
-      "needs a provider: e2b, boat, agent37",
+      "needs a provider: e2b, boat, agent37, digitalocean",
     );
     expect(() =>
       add.offer?.(ask, { integrations: [], addable: [] }, { platform: "win32" }),

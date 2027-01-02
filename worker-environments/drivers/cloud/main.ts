@@ -8,15 +8,16 @@ import { ExecGate } from "./gate.ts";
 import type { ProviderName, WithKey } from "./provider.ts";
 import { PROVIDERS } from "./providers.ts";
 
-const USAGE = `node main.ts --provider e2b|boat|agent37 serve
-node main.ts --provider e2b|boat|agent37 exec [--env NAME]... [--failure-file PATH] ID -- COMMAND...
-The provider's key is in E2B_API_KEY, BOAT_API_KEY or AGENT37_API_KEY.
+const USAGE = `node main.ts --provider e2b|boat|agent37|digitalocean serve
+node main.ts --provider e2b|boat|agent37|digitalocean exec [--env NAME]... [--failure-file PATH] ID -- COMMAND...
+The provider's key is in E2B_API_KEY, BOAT_API_KEY, AGENT37_API_KEY or DIGITALOCEAN_TOKEN.
 WORKENV_CLOUD_ADDRESS names an address that answers in the provider's place.`;
 
 const KEYS: Record<ProviderName, string> = {
   e2b: "E2B_API_KEY",
   boat: "BOAT_API_KEY",
   agent37: "AGENT37_API_KEY",
+  digitalocean: "DIGITALOCEAN_TOKEN",
 };
 
 function usage(): never {

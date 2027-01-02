@@ -46,6 +46,7 @@ export class MemoryCloud extends MemoryComputer {
     by: string,
     step: () => Promise<void> = async () => {},
     lease: Provider["lease"] = "provider",
+    keepsTags = true,
   ): Provider {
     const saw = (did: "create" | "start" | "remove" | "run", handle: string) =>
       this.events.push({ by, did, handle });
@@ -56,7 +57,7 @@ export class MemoryCloud extends MemoryComputer {
     };
     const found = ({ handle, tags, running, endsAt }: Machine): Found => ({
       handle,
-      tags,
+      tags: keepsTags ? tags : {},
       running,
       ...(endsAt && { endsAt }),
     });
@@ -67,6 +68,7 @@ export class MemoryCloud extends MemoryComputer {
       platform: { os: "linux", arch: "amd64" },
       isolation: "vm",
       lease,
+      tags: keepsTags,
       longestLeaseSeconds: 3600,
       size: () => ({ cpus: 2, memoryMiB: 4096 }),
       price: () => ({ hour: 1, afterLease: 0 }),
@@ -75,7 +77,7 @@ export class MemoryCloud extends MemoryComputer {
         let one = [...this.machines.values()].find((machine) => machine.key === key);
         if (!one) {
           const handle = `m${this.bought + 1}`;
-          one = { handle, key, tags, running: true, leases: 0 };
+          one = { handle, key, tags: keepsTags ? tags : {}, running: true, leases: 0 };
           this.#lease(one, leaseSeconds);
           this.bought++;
           this.machines.set(handle, one);

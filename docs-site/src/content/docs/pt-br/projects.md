@@ -180,7 +180,7 @@ Uma tarefa já iniciada fica onde está quando você muda isso.
 ### Sandboxes na nuvem {#cloud-sandboxes}
 
 Um sandbox na nuvem roda os comandos da sua tripulação nos computadores de um provedor, pela sua própria conta lá.
-Conecte E2B, boat.dev ou Agent37 uma vez em **Ajustes → Integrações**, e qualquer projeto seu pode usá-lo (veja [como conectar um](/pt-br/integrations/#cloud-sandboxes)).
+Conecte E2B, boat.dev, Agent37 ou DigitalOcean uma vez em **Ajustes → Integrações**, e qualquer projeto seu pode usá-lo (veja [como conectar um](/pt-br/integrations/#cloud-sandboxes)).
 
 Para mandar para lá todas as tarefas novas de um projeto, escolha **Sandbox na nuvem** em **Roda em**, na página do projeto em **Ajustes → Projetos**.
 Para mandar uma só tarefa, diga ao seu imediato antes que ela comece, por exemplo: "rode a correção da documentação em um sandbox na nuvem".

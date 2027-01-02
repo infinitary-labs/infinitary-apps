@@ -56,7 +56,7 @@ Infinitary 仍会显示 Claude 工作的费用：Claude Code 只把它报告给�
 
 ## 云沙盒中的代码 {#code-in-a-cloud-sandbox}
 
-让项目的全部任务或其中一个在云沙盒中运行时，项目的代码、任务的文件和命令会发送到你允许的服务商：E2B、boat.dev 或 Agent37。
+让项目的全部任务或其中一个在云沙盒中运行时，项目的代码、任务的文件和命令会发送到你允许的服务商：E2B、boat.dev、Agent37 或 DigitalOcean。
 它们只会进入你在那里的账户，而且只在你为这个项目允许之后才会发送。
 你的登录信息留在你的电脑上，机密只会在你允许的那次运行中进入沙盒。
 请参阅[云沙盒](/zh-hans/projects/#cloud-sandboxes)。

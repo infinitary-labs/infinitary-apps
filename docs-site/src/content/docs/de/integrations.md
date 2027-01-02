@@ -355,7 +355,7 @@ Was ein Server unter einer Adresse antwortet, erreicht deinen ersten Offizier un
 
 ## Cloud-Sandboxes {#cloud-sandboxes}
 
-E2B, boat.dev und Agent37 vermieten Computer, die die Befehle deiner Crew ausführen können.
+E2B, boat.dev, Agent37 und DigitalOcean vermieten Computer, die die Befehle deiner Crew ausführen können.
 Verbinde hier einmal einen davon und wähle dann **Cloud-Sandbox** unter **Läuft auf** für jedes Projekt, das ihn nutzen soll, oder bitte deinen ersten Offizier, eine Aufgabe dort auszuführen (siehe [Cloud-Sandboxes](/de/projects/#cloud-sandboxes)).
 
 1. Drück unter **Verbindungen** auf den Namen des Anbieters.
@@ -370,7 +370,7 @@ Infinitary probiert den Schlüssel zuerst aus und bewahrt ihn dann in [Geheimnis
   Es rechnet mit den Listenpreisen des Anbieters; Steuern und andere Kosten auf deinem Konto sind nicht enthalten.
 - **Hält an nach** ist die Zeit, die eine Sandbox weiterläuft, nachdem das Crewmitglied zuletzt darin gearbeitet hat.
   Sie startet wieder, wenn die Arbeit weitergeht, und wird gelöscht, wenn ihre Aufgabe abgeschlossen ist.
-  E2B und Agent37 löschen eine Sandbox auch 14 Tage, nachdem sie angehalten hat.
+  E2B und Agent37 löschen eine Sandbox auch 14 Tage, nachdem sie angehalten hat, und DigitalOcean löscht eine Sandbox einen Tag, nachdem sie zuletzt gehalten wurde.
 - **Läuft gerade** listet die Aufgaben auf, die dort eine Sandbox haben.
 
 Das Menü am Ende der Zeile hat:

@@ -56,7 +56,7 @@ See [Video generation](/subscriptions-and-quota/#video-generation).
 
 ## Code in a cloud sandbox
 
-When you let a project's tasks, or one of them, run in a cloud sandbox, the project's code, the task's files and the commands go to the provider you allowed: E2B, boat.dev or Agent37.
+When you let a project's tasks, or one of them, run in a cloud sandbox, the project's code, the task's files and the commands go to the provider you allowed: E2B, boat.dev, Agent37 or DigitalOcean.
 They go to your own account there, and only after you allow it for that project.
 Your sign-ins stay on your computer, and a secret goes into a sandbox only for a run you allow.
 See [Cloud sandboxes](/projects/#cloud-sandboxes).

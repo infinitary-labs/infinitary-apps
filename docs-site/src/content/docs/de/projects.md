@@ -180,7 +180,7 @@ Eine bereits gestartete Aufgabe bleibt, wo sie ist, wenn du das änderst.
 ### Cloud-Sandboxes {#cloud-sandboxes}
 
 Eine Cloud-Sandbox führt die Befehle deiner Crew auf den Computern eines Anbieters aus, über dein eigenes Konto dort.
-Verbinde E2B, boat.dev oder Agent37 einmal in **Einstellungen → Integrationen**, und jedes deiner Projekte kann es nutzen (siehe [So verbindest du einen Anbieter](/de/integrations/#cloud-sandboxes)).
+Verbinde E2B, boat.dev, Agent37 oder DigitalOcean einmal in **Einstellungen → Integrationen**, und jedes deiner Projekte kann es nutzen (siehe [So verbindest du einen Anbieter](/de/integrations/#cloud-sandboxes)).
 
 Um alle neuen Aufgaben eines Projekts dorthin zu schicken, wähle **Cloud-Sandbox** unter **Läuft auf** auf der Seite des Projekts in **Einstellungen → Projekte**.
 Um eine einzelne Aufgabe zu schicken, sag es deinem ersten Offizier, bevor sie startet, etwa „führ die Korrektur der Doku in einer Cloud-Sandbox aus“.

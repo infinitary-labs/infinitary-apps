@@ -8,7 +8,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { createServer, request } from "node:http";
+import { createServer, request, type ServerResponse } from "node:http";
 import { type AddressInfo, connect, type Socket } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { PassThrough } from "node:stream";
@@ -17,6 +17,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { Agent37 } from "../../worker-environments/drivers/cloud/agent37.ts";
 import { Boat } from "../../worker-environments/drivers/cloud/boat.ts";
+import { DigitalOcean } from "../../worker-environments/drivers/cloud/digitalocean.ts";
 import { CloudDriver, type Running } from "../../worker-environments/drivers/cloud/driver.ts";
 import { E2b } from "../../worker-environments/drivers/cloud/e2b.ts";
 import { ExecGate } from "../../worker-environments/drivers/cloud/gate.ts";
@@ -714,3 +715,158 @@ it.skipIf(process.platform === "win32")(
     expect(readFileSync(file, "utf8")).toBe("m1 ssh-ed25519 AAAAtwo\n");
   },
 );
+
+/** DigitalOcean's exec stream and stdin, as its Sandboxes API answers them. */
+async function doExecAnswering(options: {
+  stdinStatus?: number;
+  events?: object[];
+  closeEarly?: boolean;
+  onStdin?: () => void;
+}) {
+  const seen = {
+    exec: {} as { argv?: string[]; keep_stdin_open?: boolean; timeout_seconds?: string },
+    stdin: [] as Array<{ data?: string; offset?: string; eof?: boolean }>,
+  };
+  const execId = "e1";
+  let accepted = 0;
+  let answerExec: ServerResponse | undefined;
+  const finish = () => {
+    if (!answerExec || answerExec.destroyed) return;
+    for (const event of options.events ?? [])
+      answerExec.write(`${JSON.stringify({ result: event })}\n`);
+    answerExec.end();
+  };
+  const server = createServer(async (request, response) => {
+    if (request.headers.authorization !== "Bearer the-key")
+      return replyJson(response, 401, { id: "unauthorized", message: "no such key" });
+    const sent = await buffer(request);
+    const body = sent.length > 0 ? JSON.parse(sent.toString()) : {};
+    if (request.url === "/v2/sandboxes/m1/exec" && request.method === "POST") {
+      seen.exec = body;
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.write(`${JSON.stringify({ result: { started: { exec_id: execId } } })}\n`);
+      answerExec = response;
+      if (options.closeEarly) response.end();
+      return;
+    }
+    if (request.url === `/v2/sandboxes/m1/exec/${execId}/stdin` && request.method === "POST") {
+      seen.stdin.push(body);
+      options.onStdin?.();
+      if (options.stdinStatus) {
+        response
+          .writeHead(options.stdinStatus, { "Content-Type": "application/json" })
+          .end(JSON.stringify({ id: "bad_request", message: "closed" }));
+        if (options.events) setTimeout(finish, 20);
+        return;
+      }
+      accepted += body.data ? Buffer.from(body.data, "base64").length : 0;
+      response
+        .writeHead(200, { "Content-Type": "application/json" })
+        .end(JSON.stringify({ offset: String(accepted) }));
+      if (body.eof) finish();
+      return;
+    }
+    replyJson(response, 404, { id: "not_found", message: "not found" });
+  });
+  over.push(() => {
+    server.closeAllConnections();
+    server.close();
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const port = (server.address() as AddressInfo).port;
+  return { seen, url: `http://127.0.0.1:${port}` };
+}
+
+function replyJson(response: ServerResponse, status: number, body: object): void {
+  response.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body));
+}
+
+// The Sandboxes API keeps a command's input open and apart from each output, at an offset the guest acknowledges.
+it.skipIf(process.platform === "win32")(
+  "streams a DigitalOcean exec's output apart, writes its input at the accepted offset, and gives its own code",
+  async () => {
+    const answer = await doExecAnswering({
+      events: [
+        { stdout: Buffer.from("out").toString("base64") },
+        { stderr: Buffer.from("err").toString("base64") },
+        { exit: { exit_code: 7, status: "exited" } },
+      ],
+    });
+    const provider = new DigitalOcean((use) => use("the-key"), answer.url);
+    const stream = await provider.open("m1", "cat");
+    const [out, err] = [text(stream.stdout), text(stream.stderr)];
+    stream.stdin.write("a");
+    stream.stdin.write("b");
+    stream.stdin.end();
+    expect(await stream.ended).toBe(7);
+    expect(await out).toBe("out");
+    expect(await err).toBe("err");
+    expect(answer.seen.exec.argv).toEqual(["/bin/sh", "-c", "cat"]);
+    expect(answer.seen.exec.keep_stdin_open).toBe(true);
+    expect(answer.seen.stdin).toEqual([
+      { data: Buffer.from("a").toString("base64"), offset: "0" },
+      { data: Buffer.from("b").toString("base64"), offset: "1" },
+      { offset: "2", eof: true },
+    ]);
+  },
+);
+
+// Found in review: a command whose input the provider lost waited for it, and the app with it, for ever.
+it.skipIf(process.platform === "win32")(
+  "ends a DigitalOcean command whose input was lost, and lets one that closed its input tell its own code",
+  async () => {
+    const lost = await doExecAnswering({ stdinStatus: 400 });
+    const gone = await new DigitalOcean((use) => use("the-key"), lost.url).open("m1", "cat");
+    gone.stdin.write("a line\n");
+    await expect(gone.ended).rejects.toMatchObject({
+      failure: { kind: "provider", message: "DigitalOcean lost the command's input", retry: true },
+    });
+
+    const closed = await doExecAnswering({
+      stdinStatus: 404,
+      events: [{ exit: { exit_code: 3, status: "exited" } }],
+    });
+    const done = await new DigitalOcean((use) => use("the-key"), closed.url).open("m1", "cat");
+    done.stdin.write("a line\n");
+    expect(await done.ended).toBe(3);
+  },
+);
+
+it.skipIf(process.platform === "win32")(
+  "tells a DigitalOcean exec whose stream ended before its command did as the provider's failure",
+  async () => {
+    const early = await doExecAnswering({ closeEarly: true });
+    const stream = await new DigitalOcean((use) => use("the-key"), early.url).open("m1", "cat");
+    await expect(stream.ended).rejects.toMatchObject({
+      failure: {
+        kind: "provider",
+        message: "the stream ended before the command did",
+        retry: true,
+      },
+    });
+  },
+);
+
+// Its sandboxes carry no tags, so the driver keeps their facts in its own ledger.
+it("makes, pauses, resumes and removes a DigitalOcean sandbox, and lists none by tags", async () => {
+  const standIn = new CloudStandIn("true");
+  const api = await standIn.open(scratchDir("do-life-"));
+  over.push(() => standIn.close());
+  const provider = () => new DigitalOcean((use) => use(KEY), api);
+  const size = { cpus: 2, memoryMiB: 4096 };
+  const machine = { key: "one", template: "base", size, leaseSeconds: 60, tags: { of: "me" } };
+  const made = await provider().create(machine);
+  expect(made).toMatchObject({ running: true, tags: {}, size });
+  expect((await provider().create(machine)).handle).toBe(made.handle);
+  expect(await provider().inspect(made.handle)).toMatchObject({ running: true, size });
+  expect(await provider().list("of", "me")).toEqual([]);
+  expect(await provider().all()).toHaveLength(1);
+  await provider().stop(made.handle);
+  expect(await provider().inspect(made.handle)).toMatchObject({ running: false });
+  await provider().start(made.handle);
+  expect(await provider().inspect(made.handle)).toMatchObject({ running: true });
+  await provider().renew(made.handle);
+  await provider().remove(made.handle);
+  expect(await provider().inspect(made.handle)).toBeUndefined();
+  expect(await provider().all()).toEqual([]);
+});

@@ -198,3 +198,81 @@ describe("the cloud driver, killed before any of its steps", () => {
     );
   });
 });
+
+/** A driver over a provider that keeps no tags, whose facts live in the driver's ledger (DigitalOcean Sandboxes). */
+const taglessOf = (cloud: MemoryCloud, by = "alone") =>
+  new CloudDriver(cloud.provider(by, undefined, "provider", false), cloud.ledger());
+
+describe("the cloud driver with a provider that keeps no tags", () => {
+  it("keeps the owner's facts in its ledger and finds its machines there after a restart", async () => {
+    const cloud = new MemoryCloud();
+    const made = await taglessOf(cloud).create(ID, SPEC);
+    expect(made).toMatchObject({ id: ID, owner: "mine", state: "ready" });
+    expect(cloud.machines.size).toBe(1);
+    const mine = [...cloud.machines.keys()][0];
+    expect(await taglessOf(cloud).get(ID)).toEqual(made);
+    expect((await taglessOf(cloud).list("mine")).map(({ id }) => id)).toEqual([ID]);
+    expect(await taglessOf(cloud).list("theirs")).toEqual([]);
+
+    // Another owner's machine is an "other" to this one's account, never its own.
+    await taglessOf(cloud).create("theirs", THEIRS);
+    const account = await taglessOf(cloud).account("mine");
+    expect(account.environments.map(({ id }) => id)).toEqual([ID]);
+    expect(account.others.map(({ handle }) => handle)).toEqual(
+      [...cloud.machines.keys()].filter((handle) => handle !== mine),
+    );
+  });
+
+  it("buys one machine for two creates of one id", async () => {
+    const cloud = new MemoryCloud();
+    const [first, second] = await Promise.all([
+      taglessOf(cloud).create(ID, SPEC),
+      taglessOf(cloud).create(ID, SPEC),
+    ]);
+    expect(cloud.bought).toBe(1);
+    expect(second).toEqual(first);
+  });
+
+  it("removes, starts and renews nothing for a caller that is not the owner", async () => {
+    const cloud = new MemoryCloud();
+    await taglessOf(cloud).create(ID, SPEC);
+    const before = await taglessOf(cloud).account("mine");
+    for (const act of [
+      (driver: CloudDriver) => driver.destroy(ID, "theirs"),
+      (driver: CloudDriver) => driver.start(ID, "theirs"),
+      (driver: CloudDriver) => driver.renew(ID, "theirs"),
+    ]) {
+      expect(await ended(act(taglessOf(cloud)))).toEqual({ kind: "spec", refusedAs: "owner" });
+    }
+    expect(cloud.machines.size).toBe(1);
+    expect((await taglessOf(cloud).account("mine")).environments).toEqual(before.environments);
+  });
+
+  it("goes on with the machine it bought after a create was cut before its name was written", async () => {
+    let cuts = 0;
+    for (; ; cuts++) {
+      const cloud = new MemoryCloud();
+      let left = cuts;
+      let cut = () => {};
+      const dead = new Promise<"killed">((resolve) => {
+        cut = () => resolve("killed");
+      });
+      const wait = (): Promise<void> => {
+        if (left-- > 0) return Promise.resolve();
+        cut();
+        return new Promise(() => {});
+      };
+      const driver = new CloudDriver(
+        cloud.provider("killed", wait, "provider", false),
+        cloud.ledger(wait),
+      );
+      const wasKilled = (await Promise.race([driver.create(ID, SPEC), dead])) === "killed";
+      const again = await taglessOf(cloud).create(ID, SPEC);
+      expect(again).toMatchObject({ id: ID, state: "ready" });
+      expect(cloud.bought).toBe(1);
+      // The idempotency key finds the machine the cut create made, while the ledger had no name for it.
+      if (!wasKilled) break;
+    }
+    expect(cuts).toBeGreaterThan(5);
+  });
+});

@@ -8,14 +8,16 @@ import { buffer } from "node:stream/consumers";
 import { promisify } from "node:util";
 
 /**
- * E2B, boat.dev and Agent37 as their published API pages describe them, for
- * the parts the cloud driver calls. Each machine is a container of a runtime
- * on this computer, so a command inside is a real one. A key other than KEY is
- * refused. What it leaves out: a provider's own network, prices, limits and
- * timing (but for E2B's list, which leaves a new machine out for a while, and
- * its templates, which take a while to build), a real SSH server, and Agent37's sleep after a time without traffic.
+ * E2B, boat.dev, Agent37 and DigitalOcean Sandboxes as their published API
+ * pages describe them, for the parts the cloud driver calls. Each machine is a
+ * container of a runtime on this computer, so a command inside is a real one.
+ * A key other than KEY is refused. What it leaves out: a provider's own
+ * network, prices, limits and timing (but for E2B's list, which leaves a new
+ * machine out for a while, its templates, which take a while to build, and
+ * DigitalOcean's expiry, which deletes a sandbox rather than stopping it), a
+ * real SSH server, and Agent37's sleep after a time without traffic.
  * A stop freezes a machine with its programs and cuts its streams, as it did
- * at all three in trials.
+ * at all three in trials. DigitalOcean's pause cuts its streams too.
  *
  * `node cloudStandIn.ts <runtime> <folder> [image]` serves until it is ended,
  * and prints its address. The folder gets an `ssh` that leads to a machine's
@@ -38,9 +40,14 @@ type Machine = {
   endsAt?: number;
   /** E2B answers anyone at the address of a port inside, unless the machine was made without it. */
   open?: boolean;
+  /** The provider that made it, where more than one could own it. */
+  provider?: "e2b" | "boat" | "agent37" | "digitalocean";
+  sizeSlug?: string;
+  template?: string;
+  maxTimeoutSeconds?: number;
 };
 
-/** The parts of the three providers' requests this reads. */
+/** The parts of the four providers' requests this reads. */
 type Sent = {
   name?: string;
   templateID?: string;
@@ -53,7 +60,32 @@ type Sent = {
   ttlSeconds?: number;
   labels?: Record<string, string>;
   resources?: { cpu: number; memory: number };
+  template?: string;
+  size_slug?: string;
+  max_timeout_seconds?: number;
+  allow_internet_access?: boolean;
+  argv?: string[];
+  workdir?: string;
+  env_vars?: Record<string, string>;
+  timeout_seconds?: string;
+  keep_stdin_open?: boolean;
+  pty?: object;
+  stdin?: string;
+  keep_alive?: boolean;
+  background?: boolean;
+  data?: string;
+  offset?: string;
+  eof?: boolean;
 };
+
+/** DigitalOcean Sandboxes' published sizes. */
+const DO_SHAPES = [
+  { slug: "mars-1vcpu-1gb", cpus: 1, memoryMiB: 1024 },
+  { slug: "mars-2vcpu-2gb", cpus: 2, memoryMiB: 2048 },
+  { slug: "mars-2vcpu-4gb", cpus: 2, memoryMiB: 4096 },
+  { slug: "mars-4vcpu-8gb", cpus: 4, memoryMiB: 8192 },
+  { slug: "mars-16vcpu-32gb", cpus: 16, memoryMiB: 32768 },
+] as const;
 
 const execute = promisify(execFile);
 
@@ -73,6 +105,8 @@ export class CloudStandIn {
     string,
     { child: ChildProcessWithoutNullStreams; caller: ServerResponse }
   >();
+  /** Bytes each DigitalOcean exec session has accepted on its input. */
+  readonly #accepted = new Map<string, number>();
   #folder = "";
   readonly #server = createServer({ requestTimeout: 0 }, (request, response) => {
     this.#route(request, response).catch((error: Error) => {
@@ -137,10 +171,10 @@ export class CloudStandIn {
   }
 
   async #endLeases(): Promise<void> {
-    for (const machine of this.machines.values()) {
-      if (machine.state === "running" && machine.endsAt && machine.endsAt <= Date.now()) {
-        await this.stop(machine);
-      }
+    for (const machine of [...this.machines.values()]) {
+      if (!machine.endsAt || machine.endsAt > Date.now()) continue;
+      if (machine.provider === "digitalocean") await this.#remove(machine);
+      else if (machine.state === "running") await this.stop(machine);
     }
   }
 
@@ -181,7 +215,8 @@ export class CloudStandIn {
   /** A repeat with the same key gives the first one's machine. */
   #create(
     key: string,
-    { cpus, memoryMiB, tags }: Pick<Machine, "cpus" | "memoryMiB" | "tags">,
+    wanted: Pick<Machine, "cpus" | "memoryMiB" | "tags"> &
+      Partial<Pick<Machine, "provider" | "sizeSlug" | "template" | "maxTimeoutSeconds">>,
     seconds?: number,
   ): Promise<Machine> {
     const made = this.#made.get(key);
@@ -189,16 +224,15 @@ export class CloudStandIn {
     const making = (async () => {
       const id = randomUUID().slice(0, 13);
       const name = `stand-in-${id}`;
+      const { cpus, memoryMiB } = wanted;
       const size = ["--cpus", String(cpus), "--memory", `${memoryMiB}M`];
       await this.#run("run", "-d", "--name", name, ...size, this.#image, "sleep", "infinity");
       const machine: Machine = {
         id,
         name,
-        tags,
-        cpus,
-        memoryMiB,
         state: "running",
         madeAt: Date.now(),
+        ...wanted,
       };
       if (seconds) machine.endsAt = Date.now() + seconds * 1000;
       this.machines.set(id, machine);
@@ -227,7 +261,181 @@ export class CloudStandIn {
     const key = String(headers["idempotency-key"] ?? randomUUID());
     if (url.pathname.startsWith("/api/v1/")) return this.#boat(url, method, body, key, response);
     if (url.pathname.startsWith("/v1/")) return this.#agent37(url, method, body, key, response);
+    // E2B and DigitalOcean share `POST /v2/sandboxes`; E2B carries its key in X-API-Key.
+    if (url.pathname.startsWith("/v2/sandboxes") && headers["x-api-key"] === undefined)
+      return this.#digitalocean(url, method, body, key, response);
     return this.#e2b(url, method, body, key, response);
+  }
+
+  async #digitalocean(url: URL, method: string, body: Sent, key: string, response: ServerResponse) {
+    for (const machine of [...this.machines.values()]) {
+      if (
+        machine.provider === "digitalocean" &&
+        machine.endsAt !== undefined &&
+        machine.endsAt <= Date.now()
+      )
+        await this.#remove(machine);
+    }
+    const shown = (machine: Machine) => ({
+      sandbox: {
+        sandbox_id: machine.id,
+        template: machine.template ?? "base",
+        state: machine.state === "running" ? "SANDBOX_STATE_RUNNING" : "SANDBOX_STATE_PAUSED",
+        size_slug: machine.sizeSlug ?? "mars-2vcpu-4gb",
+        created_at: new Date(machine.madeAt).toISOString(),
+        ...(machine.endsAt && { expires_at: new Date(machine.endsAt).toISOString() }),
+        ...(machine.maxTimeoutSeconds && { max_timeout_seconds: machine.maxTimeoutSeconds }),
+      },
+    });
+    const [, , , id, what, execId, last] = url.pathname.split("/");
+    if (!id) {
+      if (method === "GET") {
+        const state = url.searchParams.get("state");
+        const all = [...this.machines.values()]
+          .filter((machine) => machine.provider === "digitalocean")
+          .map(shown)
+          .map(({ sandbox }) => sandbox)
+          .filter(
+            (sandbox) => !state || state === "SANDBOX_STATE_UNSPECIFIED" || sandbox.state === state,
+          );
+        const pageSize = Math.max(1, Number(url.searchParams.get("page_size") ?? 50));
+        const start = Math.max(0, Number(url.searchParams.get("page_token") ?? 0) || 0);
+        const page = all.slice(start, start + pageSize);
+        const next = start + pageSize < all.length ? String(start + pageSize) : "";
+        return reply(response, 200, { sandboxes: page, next_page_token: next });
+      }
+      if (method !== "POST") return reply(response, 405, { message: "not allowed" });
+      if (!body.template || !this.#templates.has(body.template))
+        return reply(response, 404, { id: "not_found", message: "Template not found." });
+      const shape = DO_SHAPES.find((one) => one.slug === body.size_slug);
+      if (!shape)
+        return reply(response, 422, {
+          id: "invalid_argument",
+          message: `size_slug ${body.size_slug ?? ""} is not enabled`,
+        });
+      const seconds = body.max_timeout_seconds;
+      if (seconds !== undefined && (seconds < 60 || seconds > 86_400))
+        return reply(response, 422, { id: "invalid_argument", message: "bad max_timeout_seconds" });
+      const machine = await this.#create(
+        key,
+        {
+          cpus: shape.cpus,
+          memoryMiB: shape.memoryMiB,
+          tags: {},
+          provider: "digitalocean",
+          sizeSlug: shape.slug,
+          template: body.template,
+          ...(seconds !== undefined && { maxTimeoutSeconds: seconds }),
+        },
+        seconds,
+      );
+      return reply(response, 201, shown(machine));
+    }
+    const machine = this.machines.get(id);
+    if (!machine || machine.provider !== "digitalocean")
+      return reply(response, 404, { id: "not_found", message: "Sandbox not found for your team." });
+    if (what === "exec" && execId && last === "stdin")
+      return this.#doStdin(machine, execId, body, response);
+    if (what === "exec" && method === "POST") return this.#doExec(machine, body, response);
+    if (method === "DELETE") {
+      await this.#remove(machine);
+      return void response.writeHead(204).end();
+    }
+    if (what === "pause" && method === "POST") {
+      if (machine.state !== "running")
+        return reply(response, 400, {
+          id: "bad_request",
+          message: "The sandbox cannot be paused in its current state.",
+        });
+      await this.stop(machine);
+      return reply(response, 200, shown(machine));
+    }
+    if (what === "resume" && method === "POST") {
+      await this.#start(machine);
+      return reply(response, 200, shown(machine));
+    }
+    if (method === "PATCH") {
+      const seconds = body.max_timeout_seconds;
+      if (seconds === undefined || seconds < 60 || seconds > 86_400)
+        return reply(response, 422, { id: "invalid_argument", message: "bad max_timeout_seconds" });
+      machine.maxTimeoutSeconds = seconds;
+      machine.endsAt = Date.now() + seconds * 1000;
+      return reply(response, 200, shown(machine));
+    }
+    if (what === undefined && (method === "GET" || method === "HEAD"))
+      return reply(response, 200, shown(machine));
+    return reply(response, 405, { message: "not allowed" });
+  }
+
+  /** DigitalOcean's exec stream: JSON objects each holding a `result` or an `error`. */
+  async #doExec(machine: Machine, body: Sent, response: ServerResponse): Promise<void> {
+    if (machine.state !== "running")
+      return reply(response, 409, {
+        id: "conflict",
+        message: "The sandbox cannot be changed in its current state.",
+      });
+    const argv = body.argv ?? [];
+    if (argv.length === 0)
+      return reply(response, 422, { id: "invalid_argument", message: "argv is required" });
+    const args = ["exec", "-i"];
+    if (body.workdir) args.push("-w", body.workdir);
+    for (const [name, value] of Object.entries(body.env_vars ?? {}))
+      args.push("-e", `${name}=${value}`);
+    args.push(machine.name, ...argv);
+    const child = spawn(this.#runtime, args);
+    const execId = randomUUID().slice(0, 13);
+    const name = `${machine.id} ${execId}`;
+    this.#processes.set(name, { child, caller: response });
+    this.#accepted.set(name, 0);
+    child.stdin.on("error", () => {});
+    if (body.stdin) child.stdin.write(Buffer.from(body.stdin, "base64"));
+    if (!body.keep_stdin_open) child.stdin.end();
+    const tell = (result: object, error?: object) => {
+      if (response.destroyed) return;
+      response.write(`${JSON.stringify(error ? { error } : { result })}
+`);
+    };
+    response.writeHead(200, { "Content-Type": "application/json" });
+    if (body.keep_stdin_open || body.pty) tell({ started: { exec_id: execId } });
+    child.stdout.on("data", (chunk: Buffer) => tell({ stdout: chunk.toString("base64") }));
+    child.stderr.on("data", (chunk: Buffer) => tell({ stderr: chunk.toString("base64") }));
+    child.once("close", (code) => {
+      this.#processes.delete(name);
+      this.#accepted.delete(name);
+      if (response.destroyed) return;
+      if (!this.machines.has(machine.id) || machine.state !== "running")
+        tell({}, { message: "the sandbox is not running", http_code: 409 });
+      else tell({ exit: { exit_code: code ?? 0, status: "exited" } });
+      response.end();
+    });
+  }
+
+  async #doStdin(
+    machine: Machine,
+    execId: string,
+    body: Sent,
+    response: ServerResponse,
+  ): Promise<void> {
+    const name = `${machine.id} ${execId}`;
+    const child = this.#processes.get(name)?.child;
+    if (!child || child.stdin.destroyed || !child.stdin.writable)
+      return reply(response, 404, { id: "not_found", message: "Exec not found." });
+    const accepted = this.#accepted.get(name) ?? 0;
+    const offset = Number(body.offset ?? 0);
+    if (offset !== accepted)
+      return reply(response, 409, {
+        id: "conflict",
+        message: `offset ${offset} does not match accepted ${accepted}`,
+      });
+    let next = accepted;
+    if (body.data) {
+      const bytes = Buffer.from(body.data, "base64");
+      next += bytes.length;
+      await new Promise<void>((resolve) => child.stdin.write(bytes, () => resolve()));
+    }
+    this.#accepted.set(name, next);
+    if (body.eof) child.stdin.end();
+    return reply(response, 200, { offset: String(next) });
   }
 
   async #e2b(url: URL, method: string, body: Sent, key: string, response: ServerResponse) {

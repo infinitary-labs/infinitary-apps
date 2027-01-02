@@ -465,21 +465,22 @@ It refuses to pass a variable whose name the runtime's own program reads, such a
 
 ### Cloud providers
 
-[`drivers/cloud`](drivers/cloud/main.ts) drives [E2B](https://e2b.dev), [boat.dev](https://boat.dev) and [Agent37](https://agent37.com), and says that every environment there is paid.
+[`drivers/cloud`](drivers/cloud/main.ts) drives [E2B](https://e2b.dev), [boat.dev](https://boat.dev), [Agent37](https://agent37.com) and [DigitalOcean](https://www.digitalocean.com), and says that every environment there is paid.
 `--provider` names one, and its key is read from a variable.
 
-| | E2B | boat.dev | Agent37 |
-| --- | --- | --- | --- |
-| Key | `E2B_API_KEY` | `BOAT_API_KEY` | `AGENT37_API_KEY` |
-| Isolation | `vm` | `vm` | `container` |
-| Exec face over | its process stream | SSH | SSH over a WebSocket |
-| Who ends a lease | the provider | the provider | a program inside, and then the provider's sleep |
+| | E2B | boat.dev | Agent37 | DigitalOcean |
+| --- | --- | --- | --- | --- |
+| Key | `E2B_API_KEY` | `BOAT_API_KEY` | `AGENT37_API_KEY` | `DIGITALOCEAN_TOKEN` |
+| Isolation | `vm` | `vm` | `container` | `vm` |
+| Exec face over | its process stream | SSH | SSH over a WebSocket | its exec stream |
+| Who ends a lease | the provider | the provider | a program inside, and then the provider's sleep | a program inside, and then the provider's deletion a day later |
 
 A stopped environment keeps its files and starts again.
 The network is `open`, the workspace is `inside`, and a size is met by the smallest the provider sells that holds it.
 An environment starts from a `template` the provider has, and the driver installs nothing.
 A port inside has no address that answers without a token or the account's key, unless somebody inside opens it at boat.dev.
 E2B sets a size by the template, so the driver builds one there from the template asked for, once for each size, and it stays in the account.
+DigitalOcean's sandboxes carry no tags, so the driver keeps their owner and facts in its ledger, and it keeps a stopped sandbox only until DigitalOcean deletes it a day after it was last held.
 
 The key goes to the provider alone.
 It is in no program the driver starts, in nothing inside and in no error.

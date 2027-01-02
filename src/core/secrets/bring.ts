@@ -340,7 +340,11 @@ export type SecretBringsOptions = {
   /** Where waiting brings are kept so a restart ends them; none keeps them in memory. */
   file?: string;
   now?: () => number;
-  /** How long a bring waits for the captain, and its source may run; the request lifetime by default. */
+  /**
+   * How long a press's confirmation and its source's run may take, and how
+   * long a bring waits once a read holds its values; the request lifetime by
+   * default. Until a read, a bring waits for the captain without it.
+   */
   lifetimeMs?: number;
 };
 
@@ -408,8 +412,8 @@ export type SecretBringCommand = {
  * The one owner of brings. Its passes are process-local and single-use, as
  * every Secrets card's are; the values a read holds stay in this process
  * only until they are sealed, the captain says Don't bring or the bring
- * expires, and are then filled with zeros. A bring whose task closes ends by
- * its expiry; its press finds the task closed and reads nothing.
+ * expires, and are then filled with zeros. A bring that holds no values waits
+ * until it is answered, taken back or its task closes, as a task's use does.
  */
 export class SecretBrings {
   private readonly book: SecretBringBook;
@@ -767,7 +771,6 @@ export class SecretBrings {
               const entry = this.book.get(key);
               return (
                 !!entry &&
-                this.now() < entry.at + this.lifetime &&
                 this.running.has(key) &&
                 (!this.options.taskOpen || this.options.taskOpen(task))
               );
@@ -817,7 +820,7 @@ export class SecretBrings {
     this.ended.delete(key);
     this.book.put(bring);
     if (prepared) this.unlocks.set(key, prepared);
-    this.arm(key);
+    if (!this.taskStillOpen(bring)) return unavailable(SECRET_BRING_WORDS.closed);
     this.raise(bring);
     // Approving devices read `keyBrings` again on a Secrets change, as they do for a waiting use.
     if (prepared) this.options.changed();
@@ -853,13 +856,15 @@ export class SecretBrings {
       if (!bring?.unlocks || this.running.has(key)) continue;
       const pass = [...this.offers].find(([, one]) => one.key === key && one.kind === "bring")?.[0];
       if (!pass) continue;
+      const expires = this.now() + this.lifetime;
+      const challenge = nonce(prepared.request, prepared.use.digest, expires);
       found.push({
         card: bringCardId(bring.task, bring.id),
         pass,
         request: prepared.request,
         digest: prepared.use.digest,
-        expires: bring.at + this.lifetime,
-        nonce: nonce(prepared.request, prepared.use.digest, bring.at + this.lifetime),
+        expires: challenge?.expires ?? expires,
+        nonce: challenge?.nonce ?? null,
         recipient: prepared.described.facts.executable.path,
         secrets: bring.unlocks.map((one) => one.label),
       });
@@ -888,7 +893,7 @@ export class SecretBrings {
     };
   }
 
-  /** The bring ends `expired` once it has waited its lifetime. */
+  /** The bring ends `expired` once it has held what a read found for its lifetime. */
   private arm(key: string): void {
     clearTimeout(this.timers.get(key));
     const timer = setTimeout(() => {
@@ -989,7 +994,7 @@ export class SecretBrings {
       // The read runs the source too, so What happened lists it, keeping nothing.
       const use = owner ? await journaled(owner, bring, [], []).catch(() => undefined) : undefined;
       if (!use) {
-        this.reraise(bring, SECRET_BRING_CARD_WORDS.unavailable);
+        this.reraise(bring.key, SECRET_BRING_CARD_WORDS.unavailable);
         return;
       }
       const read = await this.readOnce(bring, null);
@@ -1013,14 +1018,19 @@ export class SecretBrings {
         return;
       }
       this.held.set(bring.key, read.values);
-      const next = { ...bring, rows };
-      this.book.put(next);
-      // The values a read holds wait one lifetime more, then go.
       this.arm(bring.key);
-      this.raise(next, SECRET_BRING_CARD_WORDS.found(rows.length));
+      this.book.put({ ...bring, rows });
+      this.reraise(bring.key, SECRET_BRING_CARD_WORDS.found(rows.length));
+    } catch {
+      this.reraise(bring.key, SECRET_BRING_CARD_WORDS.unavailable);
     } finally {
       this.running.delete(bring.key);
     }
+  }
+
+  taskClosed(task: string): void {
+    for (const bring of this.book.all())
+      if (bring.task === task && !this.running.has(bring.key)) this.taskStillOpen(bring);
   }
 
   private taskStillOpen(bring: WaitingBring): boolean {
@@ -1146,7 +1156,7 @@ export class SecretBrings {
       }
       const use = await journaled(owner, bring, [...refs.values()], chosen).catch(() => undefined);
       if (!use) {
-        this.reraise(bring, words.unavailable);
+        this.reraise(bring.key, words.unavailable);
         return { brought: false, words: words.unavailable };
       }
       if (!values) {
@@ -1208,6 +1218,9 @@ export class SecretBrings {
       this.end(bring.key, { bring: bring.id, state: "kept", secrets });
       this.options.changed();
       return { brought: true };
+    } catch {
+      this.reraise(bring.key, words.unavailable);
+      return { brought: false, words: words.unavailable };
     } finally {
       if (typeof captured === "object" && "output" in captured) captured.output.fill(0);
       if (values) zeroFill(values.values());
@@ -1240,7 +1253,7 @@ export class SecretBrings {
     const { request, use } = prepared;
     try {
       if (!(await use.current())) return changed;
-      const expires = bring.at + this.lifetime;
+      const expires = this.now() + this.lifetime;
       const proof =
         signed ?? (await owner.confirmUse(request, use.digest, expires, words.confirmUnlock));
       if (!proof || this.now() >= expires)
@@ -1270,9 +1283,10 @@ export class SecretBrings {
     }
   }
 
-  /** A press that could not start: the card stays, with new passes and why. */
-  private reraise(bring: WaitingBring, notice: string): void {
-    if (this.book.get(bring.key)) this.raise(bring, notice);
+  /** A press that ended nothing: the card stays, with new passes and why, while its task is open. */
+  private reraise(key: string, notice: string): void {
+    const bring = this.book.get(key);
+    if (bring && this.taskStillOpen(bring)) this.raise(bring, notice);
   }
 
   /** The bring ended: its passes stop working, held values are zero-filled, its card goes and its asker hears once. */

@@ -158,7 +158,7 @@ export class SecretRemoteDecisions {
       .some(({ request }) => owner.requests.pending(request) !== undefined);
     const saved = owner && waits ? await savedIdentities(owner) : [];
     const nonceFor: ChallengeNonce = (request, digest, expires) =>
-      (enrolled && owner?.protected.challenge(request, digest, expires)?.nonce) || null;
+      (enrolled && owner?.protected.challenge(request, digest, expires)) || null;
     const waiting = owner
       ? owner.requests.receipts().flatMap((receipt) => {
           const pending = owner.requests.pending(receipt.request);

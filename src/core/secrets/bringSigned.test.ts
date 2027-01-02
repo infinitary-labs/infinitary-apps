@@ -35,7 +35,7 @@ const LOGIN = "vault_invented_login_7286";
 const DEVICE = "6C2F1B0E-3D7A-4A55-9E21-7B8C4D2E1F09";
 type Raised = Omit<Card, "author" | "priority" | "status" | "createdAt">;
 
-function home() {
+function home(now: () => number = Date.now) {
   const cards: Raised[] = [];
   const heard: SecretBringEnded[] = [];
   let confirms = 0;
@@ -45,6 +45,7 @@ function home() {
         dir: scratchDir("secret-bring-signed-"),
         custody: disposableCustody(),
         initialize,
+        now,
         environment: () => hostEnv(),
         authentication: {
           available: async () => true,
@@ -64,6 +65,7 @@ function home() {
   const brings: SecretBrings = new SecretBrings({
     owner: async (initialize) => (await settings.ready(initialize))?.protected,
     offered: true,
+    now,
     environment: () => hostEnv(),
     raise: (card) => {
       cards.push(card);
@@ -157,6 +159,33 @@ function home() {
 }
 
 describe("a bring that hands a kept key to its program, approved where it is pressed", () => {
+  it.each(["this computer", "the phone"])(
+    "is approved on %s an hour after its card went up",
+    BUDGET,
+    async (where) => {
+      let clock = Date.now();
+      const h = home(() => clock);
+      await h.enroll();
+      const { pass, ran } = await h.keyBring();
+      const early = await h.signed();
+      clock += 3_600_000;
+      const read = await h.signed();
+      expect(read.nonce).not.toBe(early.nonce);
+      clock += 60_000;
+      const decision = await h.signed();
+      expect(decision.nonce).toBe(read.nonce);
+      const answer =
+        where === "the phone"
+          ? await asAView(() => h.brings.bringInto({ pass, picked: ["s1"], decision }), {
+              view: "paired-phone",
+            })
+          : await h.brings.bringInto({ pass, picked: ["s1"] });
+      expect(answer).toEqual({ brought: true });
+      expect(h.heard).toMatchObject([{ state: "kept", secrets: [{ name: "login" }] }]);
+      expect(ran()).toBe(true);
+    },
+  );
+
   it(
     "takes an enrolled phone's signed Bring in place of this computer's confirmation",
     BUDGET,

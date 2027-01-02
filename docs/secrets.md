@@ -781,7 +781,9 @@ A source that prints more than 8 MiB is stopped and keeps nothing, and one that 
 The readers (`bringReaders.ts`) parse the output's bytes, and each ticked value goes straight into the protected owner as Add secret does, checking a replaced secret's exact version.
 Every Infinitary buffer that held output or a value is filled with zeros once the press ends; a read held for the captain's picks is filled with zeros on Don't bring, at expiry or when the bring ends any other way, and nothing is held across a restart.
 A waiting bring is kept in `<userData>/secret-brings.json`, which holds the bound source, names, places and the reason and never a value, so a restart ends it `expired` and tells its asker.
-A bring waits the request lifetime from its card, and again after a read.
+A bring waits as a task's ask does ("A waiting ask"): until it is answered, taken back or its task closes, never after a lifetime of its own (`SecretBrings.taskClosed`).
+A read starts the one limit: its values wait the request lifetime for the captain's picks, and the bring then ends `expired`, so no value stays in memory for an answer.
+A confirmation and a phone's challenge each open a fresh window when they are asked, not when the card went up.
 
 When the bring ends, its asker hears once through its inbox (`secrets-bring-ended`): each secret's name, place and outcome (kept with its reference and version, skipped, not-found, empty, too-large, not-text or changed), or that it was not brought, failed with its exit code, changed, expired or withdrawn; never a value.
 The journal records each run or read of a bring's source, Read it included, as a use whose `requested` line names the tool (`brought`) and the references it would keep, and Settings → Secrets → Use history shows it as brought from that tool.

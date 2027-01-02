@@ -9,6 +9,7 @@ import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { INPUT } from "../../../tests/helpers/settingsHome";
 import { TaskService } from "../tasks/taskService";
+import { SECRET_BRING_WORDS } from "./commandWords";
 import { httpSecretBroker } from "./httpBroker";
 import { startSecrets } from "./wiring";
 
@@ -233,5 +234,37 @@ describe("Secrets cards across a restart", () => {
       (await after.secrets.commandFor({ task }).check(use)) as unknown;
     expect(await decision("stream")).toMatchObject({ decision: "ask" });
     expect(await decision("steady")).toMatchObject({ decision: "allow", allowedBy: "task" });
+  });
+});
+
+describe("a closed task's bring", () => {
+  it("goes with its task, and another task's card stays", async () => {
+    const h = home();
+    const { secrets, secretBrings, tasks } = h.start();
+    await secrets.put(INPUT);
+    const folder = await realpath(scratchDir("secrets-closed-bring-"));
+    for (const id of ["closes", "stays"]) {
+      tasks.create({ id, title: id, prompt: "p", repoId: null });
+      const asked = await secretBrings.commandFor(id).bring({
+        id: "vault",
+        reason: "Move the staging keys",
+        from: {
+          tool: "Test vault",
+          source: { run: ["/usr/bin/env", "true"], folder },
+          reads: "env0",
+          secrets: [{ name: "STAGING_TOKEN" }],
+        },
+      });
+      expect(asked).toMatchObject({ state: "waiting" });
+    }
+    const [closes = "", stays = ""] = h.ids();
+    tasks.close("closes", { status: "done", reason: "finished", actor: "host" });
+    await vi.waitFor(() => expect(h.ids()).toEqual([stays]));
+    expect(h.withdrawn.map((one) => one.id)).toEqual([closes]);
+    expect(secretBrings.commandFor("closes").bringStatus("vault")).toEqual({
+      bring: "vault",
+      state: "withdrawn",
+      why: SECRET_BRING_WORDS.closed,
+    });
   });
 });

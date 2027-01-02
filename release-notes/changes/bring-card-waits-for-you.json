@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "bring-card-waits-for-you",
+      "kind": "fix",
+      "area": "settings",
+      "title": "A card that asks to bring secrets waits until you answer it",
+      "body": "When a task asks Infinitary to bring secrets from another tool, its card no longer goes away after five minutes. It waits until you answer it, the crewmate takes it back or its task closes. After Read it, what Infinitary read still clears after five minutes, and the card goes with it.",
+      "noPicture": "The card looks the same; it only stays until you answer it.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

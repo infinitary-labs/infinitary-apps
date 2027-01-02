@@ -1,7 +1,7 @@
 import { chmodSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Card } from "@shared/cards";
-import { secretBringRows } from "@shared/secretBring";
+import { SECRET_BRING_CARD_WORDS, secretBringRows } from "@shared/secretBring";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { untilReleased } from "../../../tests/helpers/heldProgram";
@@ -54,6 +54,7 @@ async function fixture(
     file?: string;
     lifetimeMs?: number;
     confirm?: () => Promise<boolean>;
+    taskOpen?: () => boolean;
   } = {},
 ) {
   const dir = scratchDir("secret-brings-");
@@ -84,7 +85,7 @@ async function fixture(
       brought: (task, ended) => {
         heard.push({ task, ended });
       },
-      taskOpen: () => true,
+      taskOpen: options.taskOpen ?? (() => true),
       taskTitle: () => "Deploy the staging site",
       ...(options.file ? { file: options.file } : {}),
       ...(options.lifetimeMs ? { lifetimeMs: options.lifetimeMs } : {}),
@@ -491,10 +492,22 @@ describe("bringing secrets from another tool", () => {
     // The canceller hears its own answer; the inbox gets nothing more.
     expect(f.heard).toHaveLength(heard);
 
+    const env = join(f.project, ".env");
+    writeFileSync(env, `API_KEY=${MARKER}\n`);
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    await ask("expires");
-    vi.advanceTimersByTime(60_001);
+    await f.command.bring(bring({ file: env }, { reads: "lines" }, "expires"));
+    vi.advanceTimersByTime(3_600_000);
+    expect(f.command.bringStatus("expires")).toEqual({ bring: "expires", state: "waiting" });
+    await f.press("Read it");
+    const { held } = f.brings as unknown as { held: Map<string, Map<string, Buffer>> };
+    const read = [...held.values()].flatMap((values) => [...values.values()]);
+    expect(read.map(String)).toEqual([MARKER]);
+    vi.advanceTimersByTime(59_999);
+    expect(f.command.bringStatus("expires")).toEqual({ bring: "expires", state: "waiting" });
+    vi.advanceTimersByTime(1);
     expect(f.heard.at(-1)?.ended).toEqual({ bring: "expires", state: "expired" });
+    expect(read.every((value) => value.every((byte) => byte === 0))).toBe(true);
+    expect(held.size).toBe(0);
     vi.useRealTimers();
 
     await ask("restart");
@@ -506,6 +519,74 @@ describe("bringing secrets from another tool", () => {
     // The pass from before the restart is spent with its process.
     expect(await after.bringInto({ pass, picked: [] })).toMatchObject({ brought: false });
     expect(await f.owner.metadata()).toEqual([]);
+  });
+
+  it("waits an hour for its press, and then keeps what the captain ticked", BUDGET, async () => {
+    const f = await fixture();
+    const av = tool(f.project, "av", `printf 'A=${MARKER}\\0'`);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await f.command.bring(bring({ run: [av] }, { secrets: [{ name: "A" }] }));
+    vi.advanceTimersByTime(3_600_000);
+    vi.useRealTimers();
+    expect(f.command.bringStatus("av")).toEqual({ bring: "av", state: "waiting" });
+    expect(f.withdrawn).toEqual([]);
+    const { pass, rows } = f.offer();
+    expect(await f.brings.bringInto({ pass, picked: [rows[0]?.id ?? ""] })).toEqual({
+      brought: true,
+    });
+    expect(f.heard.at(-1)?.ended).toMatchObject({ state: "kept", secrets: [{ name: "A" }] });
+  });
+
+  it("raises no card for a task that closed while its source was bound", BUDGET, async () => {
+    let open = true;
+    const f = await fixture({ taskOpen: () => open });
+    const av = tool(f.project, "av", `printf 'A=${MARKER}\\0'`);
+    const asked = f.command.bring(bring({ run: [av] }, { secrets: [{ name: "A" }] }));
+    open = false;
+    f.brings.taskClosed("task-a");
+    expect(await asked).toEqual({
+      bring: "av",
+      state: "unavailable",
+      help: SECRET_BRING_WORDS.closed,
+    });
+    expect(f.cards).toEqual([]);
+  });
+
+  it("holds nothing a read found once its task closed during the read", BUDGET, async () => {
+    let open = true;
+    const f = await fixture({ taskOpen: () => open });
+    const env = join(f.project, ".env");
+    writeFileSync(env, `API_KEY=${MARKER}\n`);
+    await f.command.bring(bring({ file: env }, { reads: "lines" }));
+    const raised = f.cards.length;
+    const read = f.press("Read it");
+    open = false;
+    f.brings.taskClosed("task-a");
+    await read;
+    expect(f.heard.at(-1)?.ended).toEqual({
+      bring: "av",
+      state: "withdrawn",
+      why: SECRET_BRING_WORDS.closed,
+    });
+    expect(f.cards).toHaveLength(raised);
+    expect((f.brings as unknown as { held: Map<string, unknown> }).held.size).toBe(0);
+  });
+
+  it("puts the card back with a new pass when Secrets fails under a press", BUDGET, async () => {
+    const f = await fixture();
+    const av = tool(f.project, "av", `printf 'A=${MARKER}\\0'`);
+    await f.command.bring(bring({ run: [av] }, { secrets: [{ name: "A" }] }));
+    const { pass, rows } = f.offer();
+    const picked = [rows[0]?.id ?? ""];
+    vi.spyOn(f.owner, "metadata").mockRejectedValueOnce(new Error("Storage failed."));
+    expect(await f.brings.bringInto({ pass, picked })).toEqual({
+      brought: false,
+      words: SECRET_BRING_CARD_WORDS.unavailable,
+    });
+    const again = f.offer();
+    expect(again.pass).not.toBe(pass);
+    expect(await f.brings.bringInto({ pass: again.pass, picked })).toEqual({ brought: true });
+    expect(f.heard.map((one) => one.ended.state)).toEqual(["kept"]);
   });
 });
 

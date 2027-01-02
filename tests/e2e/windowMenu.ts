@@ -25,9 +25,10 @@ type Watch = {
  * main process: each menu the window pops is kept for `shownMenus` and `pickInMenu` and drawn
  * nowhere, since a native menu would hold the main process until it closes.
  *
- * The window's copy command reaches the system clipboard only on `DISPOSABLE_DESKTOP`. Anywhere
- * else it goes to a private clipboard here, so a run never replaces the clipboard of the computer
- * it runs on: copy keeps the selection of the frame holding focus, as the system's copy would.
+ * The window's copy command and the main process's own writes reach the system clipboard only on
+ * `DISPOSABLE_DESKTOP`. Anywhere else they go to a private clipboard here, so a run never replaces
+ * the clipboard of the computer it runs on: copy keeps the selection of the frame holding focus, as
+ * the system's copy would.
  * A menu's Paste follows that computer's own clipboard, so a journey picks it only on
  * `DISPOSABLE_DESKTOP`.
  */
@@ -47,6 +48,10 @@ export async function watchWindowMenus(app: ElectronApplication): Promise<void> 
     };
     if (!system) {
       let held = "";
+      // Copy address writes to the clipboard from the main process, past the window's copy.
+      clipboard.writeText = (words) => {
+        held = words;
+      };
       let copying: Promise<unknown> = Promise.resolve();
       watch.held = async () => {
         await copying;

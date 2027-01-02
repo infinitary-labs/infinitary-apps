@@ -25,6 +25,7 @@ import { CommandSearch } from "./CommandSearch";
 import { SettingsSaveNotice } from "./ComposerNotice";
 import { ControlOffNotes } from "./ControlOffNotes";
 import { cardReadyForCommands, cardStage } from "./cardStage";
+import { copyFocusedLink } from "./copyFocusedLink";
 import { followDictationKey } from "./dictationKey";
 import { focusLanding } from "./focusLanding";
 import { guardLostFocus } from "./focusRecovery";
@@ -74,6 +75,7 @@ export function App() {
   useEffect(() => guardFrameActivation(), []);
   useEffect(() => guardFrameEntry(), []);
   useEffect(() => guardHeldPresses(), []);
+  useEffect(() => copyFocusedLink(), []);
   useEffect(() => followShellCommands(), []);
   useEffect(() => followNotTypingKeys(), []);
   const theme = useShellStore((s) => s.theme);

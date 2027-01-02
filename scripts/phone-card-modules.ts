@@ -50,7 +50,7 @@ const CARD_CODE_FILES: ReadonlySet<string> = new Set([
   // A card's face, its answers and its thread.
   "cardActionEffects.ts", "cardAnswers.ts", "cardBodyMarkup.ts", "cardBodyShape.ts", "cardHeadings.ts", "cardLeave.ts",
   "cardLibraryRead.ts", "cardLinkInput.ts", "cardNoteTargets.ts", "cardNotes.ts", "cardParts.ts", "cardPictures.ts", "cardSectionName.ts",
-  "cardStanding.ts", "codeNames.ts", "linkify.ts", "refusalList.ts", "settleFacts.ts", "taskKeys.ts", "tradeoffChart.ts",
+  "cardStanding.ts", "codeNames.ts", "linkAddress.ts", "linkify.ts", "refusalList.ts", "settleFacts.ts", "taskKeys.ts", "tradeoffChart.ts",
   "welcome.ts", "wordingMarks.ts", "writtenCodes.ts",
   // Finding one of a card's sections, and a phrase in it, to bring it into view.
   "cardBodySections.ts", "cardFind.ts", "cardSectionView.ts", "cardWords.ts", "searchText.ts", "textCut.ts",

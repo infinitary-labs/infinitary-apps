@@ -171,6 +171,7 @@ Um zu sagen, um welchen Teil einer Karte es dir geht, zeig darauf.
 Du kannst auch Worte in der Karte markieren und darunter **Anmerken** drücken.
 Daneben steht **Kopieren**, das die markierten Worte vollständig kopiert, wie ⌘C (Ctrl+C unter Linux und Windows).
 Ein Rechtsklick auf markierte Worte im Hauptfenster von Infinitary öffnet ein Menü mit **Kopieren**, in einem Textfeld auch mit **Ausschneiden**, **Einsetzen** und **Alles auswählen**.
+Ein Rechtsklick auf einen Link bietet **Adresse kopieren**, das statt der Worte das Ziel des Links kopiert. Mit der Tastatur gehst du per Tab auf einen Link in einer Karte und drückst unter Linux und Windows Shift+F10 für dasselbe Menü, oder am Mac ⌘C, um die Adresse zu kopieren.
 Eine Webseite im Browser-Tab einer Aufgabe, ein geöffnetes Bild und der Wissensgraph behalten ihren eigenen Rechtsklick.
 
 Du kannst auch einen Cursor durch die Worte einer Karte bewegen und mit der Tastatur markieren oder antworten, wie im Normal- und visuellen Modus von Vim.

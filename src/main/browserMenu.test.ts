@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { type RightClickFacts, windowMenuRows } from "./browserMenu";
 
-vi.mock("electron", () => ({ BrowserWindow: {}, Menu: {} }));
+vi.mock("electron", () => ({ BrowserWindow: {}, clipboard: {}, Menu: {} }));
 
 /**
  * Intent: INF-7969's approved plan, part pointer-copy: the window's right-click menu offers Copy
@@ -14,6 +14,7 @@ describe("the window's right-click menu", () => {
     const words: RightClickFacts = {
       selectionText: "The Windows installer step stopped after the signing tool answered",
       isEditable: false,
+      linkURL: "",
       editFlags: { canCut: false, canCopy: true, canPaste: false, canSelectAll: true },
     };
     expect(windowMenuRows(words)).toEqual([{ pick: "copy", enabled: true }]);
@@ -23,6 +24,7 @@ describe("the window's right-click menu", () => {
     const nothing: RightClickFacts = {
       selectionText: "",
       isEditable: false,
+      linkURL: "",
       editFlags: { canCut: false, canCopy: false, canPaste: false, canSelectAll: true },
     };
     expect(windowMenuRows(nothing)).toEqual([]);
@@ -32,6 +34,7 @@ describe("the window's right-click menu", () => {
     const field: RightClickFacts = {
       selectionText: "",
       isEditable: true,
+      linkURL: "",
       editFlags: { canCut: false, canCopy: false, canPaste: false, canSelectAll: true },
     };
     expect(windowMenuRows(field)).toEqual([
@@ -41,5 +44,22 @@ describe("the window's right-click menu", () => {
       "separator",
       { pick: "select-all", enabled: true },
     ]);
+  });
+
+  /**
+   * Intent: issue #3735, a link in a card offers Copy address. A link into the card's own page
+   * reads about:srcdoc, an address nothing outside the card can open.
+   */
+  it("offers Copy address over a link that leads outside the card", () => {
+    const link = (linkURL: string): RightClickFacts => ({
+      selectionText: "",
+      isEditable: false,
+      linkURL,
+      editFlags: { canCut: false, canCopy: false, canPaste: false, canSelectAll: true },
+    });
+    expect(windowMenuRows(link("https://github.com/infinitary-labs/infinitary-apps"))).toEqual([
+      { pick: "copy-address", enabled: true },
+    ]);
+    expect(windowMenuRows(link("about:srcdoc#checked-facts"))).toEqual([]);
   });
 });

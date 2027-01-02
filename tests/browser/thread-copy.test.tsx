@@ -9,11 +9,16 @@ import { openWindow } from "./window";
  * Words copied from a card's thread carry no time (#494): the captain
  * triple-clicked the first mate's answer to copy the folder it named, and
  * the paste ended with the line's time glued to the folder.
+ *
+ * And issue #3735, whose maintainer wants Copy address to work from the
+ * keyboard: a Mac has no menu key, so there the copy key on a focused link
+ * outside a card's body takes its address.
  */
 
 const TITLE = "Install the new printer profile";
 const REPLY = "Which folder is the printer's settings folder?";
-const ANSWER = "It is /Library/Printers/Office/Settings on that Mac.";
+const ADDRESS = "https://github.com/infinitary-labs/infinitary-apps/actions";
+const ANSWER = `It is /Library/Printers/Office/Settings, as ${ADDRESS} shows.`;
 
 // Headless Chromium's private clipboard, exercised by the normal keys, never the person's clipboard.
 const modifier = navigator.platform.includes("Mac") ? "Meta" : "Control";
@@ -64,5 +69,9 @@ test("a thread line copied by a triple-click holds its words without the line's 
   // A triple-click on the words selects the whole line, as a person copying it does.
   await userEvent.tripleClick(page.getByText(ANSWER), { position: { x: 2, y: 6 } });
   expect((await copied()).trimEnd()).toBe(ANSWER);
+
+  getSelection()?.removeAllRanges();
+  answer()?.querySelector<HTMLAnchorElement>("a[href]")?.focus();
+  expect(await copied()).toBe(ADDRESS);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

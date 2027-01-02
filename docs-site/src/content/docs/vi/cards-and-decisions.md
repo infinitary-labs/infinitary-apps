@@ -171,6 +171,7 @@ Người viết không được báo về việc này, và không có gì đư�
 Bạn cũng có thể chọn các từ trong thẻ và nhấn **Ghi chú** bên dưới chúng.
 **Sao chép** nằm bên cạnh và sao chép nguyên vẹn các từ đã chọn, như ⌘C (Ctrl+C trên Linux và Windows).
 Nhấp chuột phải vào các từ đã chọn trong cửa sổ chính của Infinitary sẽ mở một menu có **Sao chép**; trong ô nhập chữ, menu còn có **Cắt**, **Dán** và **Chọn tất cả**.
+Nhấp chuột phải vào một liên kết sẽ có **Sao chép địa chỉ**, sao chép đích của liên kết thay vì các từ. Bằng bàn phím, nhấn Tab tới một liên kết trong thẻ rồi nhấn Shift+F10 trên Linux và Windows để mở cùng menu đó, hoặc ⌘C trên Mac để sao chép địa chỉ.
 Trang web trên thẻ mục Trình duyệt của một tác vụ, ảnh đang mở và đồ thị kiến thức giữ menu chuột phải riêng của chúng.
 
 Bạn cũng có thể di chuyển con trỏ qua các từ của thẻ và chọn hoặc trả lời bằng bàn phím, giống như chế độ normal và visual của Vim.

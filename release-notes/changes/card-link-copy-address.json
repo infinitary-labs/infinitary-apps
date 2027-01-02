@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "card-link-copy-address",
+      "kind": "feature",
+      "title": "Copy a link's address from a card",
+      "body": "Right-click a link and pick Copy address to copy where it leads, not the words on it. From the keyboard, Tab to a link in a card and press Shift+F10 on Linux and Windows for the same menu, or Command-C on a Mac.",
+      "area": "cards",
+      "noPicture": "The entry sits in the system's own right-click menu, which the app does not draw.",
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

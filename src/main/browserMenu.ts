@@ -1,8 +1,10 @@
 import * as m from "@shared/i18n/messages.generated";
+import { COPYABLE_ADDRESS } from "@shared/linkAddress";
 import type { BrowserMenuPick } from "@shared/taskBrowser";
 import {
   BrowserWindow,
   type ContextMenuParams,
+  clipboard,
   Menu,
   type MenuItemConstructorOptions,
   type PopupOptions,
@@ -15,14 +17,15 @@ import {
  */
 const PICK_WAIT_MS = 200;
 
-/** An item of the window's own edit menu: the task browser's three and the window's Cut. */
-export type EditPick = BrowserMenuPick | "cut";
+/** An item of the window's own edit menu: the task browser's three, the window's Cut and a link's Copy address. */
+export type EditPick = BrowserMenuPick | "cut" | "copy-address";
 
 const LABELS: Record<EditPick, () => string> = {
   cut: m.menuEditCut,
   copy: m.menuBrowserCopy,
   paste: m.menuBrowserPaste,
   "select-all": m.menuBrowserSelectAll,
+  "copy-address": m.menuCopyAddress,
 };
 
 /** One row of an edit menu: an item that may be greyed out, or the line before Select all. */
@@ -31,7 +34,10 @@ export type WindowMenuRow<P extends EditPick = EditPick> =
   | "separator";
 
 /** What a right click in the window tells of the place it landed (Electron's `context-menu` params). */
-export type RightClickFacts = Pick<ContextMenuParams, "selectionText" | "isEditable"> & {
+export type RightClickFacts = Pick<
+  ContextMenuParams,
+  "selectionText" | "isEditable" | "linkURL"
+> & {
   editFlags: Pick<
     ContextMenuParams["editFlags"],
     "canCut" | "canCopy" | "canPaste" | "canSelectAll"
@@ -41,8 +47,9 @@ export type RightClickFacts = Pick<ContextMenuParams, "selectionText" | "isEdita
 /**
  * The window's right-click menu for where the click landed (docs/keyboard.md,
  * "Copy with the pointer"): a text field's Cut, Copy, Paste and Select all,
- * each as the field's own edit flags allow; Copy alone over selected words
- * anywhere else; and no menu, an empty list, for a click on nothing selected.
+ * each as the field's own edit flags allow; anywhere else Copy over selected
+ * words and Copy address over a link; and no menu, an empty list, for a click
+ * on neither.
  */
 export function windowMenuRows(facts: RightClickFacts): WindowMenuRow[] {
   const flags = facts.editFlags;
@@ -54,8 +61,10 @@ export function windowMenuRows(facts: RightClickFacts): WindowMenuRow[] {
       "separator",
       { pick: "select-all", enabled: flags.canSelectAll },
     ];
-  if (facts.selectionText.trim()) return [{ pick: "copy", enabled: true }];
-  return [];
+  const rows: WindowMenuRow[] = [];
+  if (facts.selectionText.trim()) rows.push({ pick: "copy", enabled: true });
+  if (COPYABLE_ADDRESS.test(facts.linkURL)) rows.push({ pick: "copy-address", enabled: true });
+  return rows;
 }
 
 /**
@@ -89,13 +98,14 @@ function popEditMenu<P extends EditPick>(
  * Electron otherwise answers with none. A view that draws its own menu (the
  * picture viewer, the task's Browser tab) or keeps the right click for itself
  * (the knowledge graph) cancels the page's `contextmenu`, so Electron never
- * tells this one. Each pick runs the window's own edit command in the frame
+ * tells this one. Each edit pick runs the window's own edit command in the frame
  * holding focus, which the right click gave the frame it landed in, so the
- * window never reads the clipboard on its own (./security/permissions.ts).
+ * window never reads the clipboard on its own (./security/permissions.ts);
+ * Copy address writes the clicked link's address from here.
  */
 export function followWindowMenu(win: BrowserWindow): void {
   const contents = win.webContents;
-  const run: Record<EditPick, () => void> = {
+  const run: Record<Exclude<EditPick, "copy-address">, () => void> = {
     cut: () => contents.cut(),
     copy: () => contents.copy(),
     paste: () => contents.paste(),
@@ -104,13 +114,15 @@ export function followWindowMenu(win: BrowserWindow): void {
   contents.on("context-menu", (_event, params) => {
     const rows = windowMenuRows(params);
     if (rows.length === 0) return;
-    // Shift+F10 or the menu key on Windows and Linux opens it at the selection, not the pointer.
+    // Shift+F10 or the menu key on Windows and Linux opens it at the selection or the focused
+    // link, not the pointer.
     const keyboard = params.menuSourceType === "keyboard";
     popEditMenu(
       win,
       rows,
       (pick) => {
-        if (!contents.isDestroyed()) run[pick]();
+        if (pick === "copy-address") clipboard.writeText(params.linkURL);
+        else if (!contents.isDestroyed()) run[pick]();
       },
       { ...(keyboard ? { x: params.x, y: params.y } : {}), sourceType: params.menuSourceType },
     );

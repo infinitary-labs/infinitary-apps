@@ -9,7 +9,10 @@ export const POINTER_COPY_TITLE = "The release check failed on the Windows insta
  */
 export const POINTER_COPY_PARAGRAPH =
   "The Windows installer step stopped after the signing tool answered that the timestamp server did not respond, so the release check marked the installer failed even though every journey passed on the Windows PC; running the check again once the timestamp server answers should be enough, and no code needs to change for it.";
-const BODY = `<p>${POINTER_COPY_PARAGRAPH}</p><p>Nothing else in the release waits on it.</p>`;
+/** Where the card's link leads; its words differ, so a copy of the words cannot pass for the address. */
+export const POINTER_COPY_LINK = "https://github.com/infinitary-labs/infinitary-apps/actions";
+export const POINTER_COPY_LINK_WORDS = "Open the check run";
+const BODY = `<p>${POINTER_COPY_PARAGRAPH}</p><p>Nothing else in the release waits on it.</p><p><a href="${POINTER_COPY_LINK}">${POINTER_COPY_LINK_WORDS}</a></p>`;
 
 export function pointerCopy(): Scenario {
   return () =>

@@ -173,9 +173,8 @@ describe("#4042: a hand-off says which consents still wait", () => {
       expect(answers[step]).toContain("nobody has answered it, so it allows nothing yet");
       expect(answers[step]).toContain(STEPS[step].action);
     }
-    const ids = supervisor.cards.snapshot().map((card) => card.id);
-    const idOf = (step: Step) =>
-      ids.find((id) => supervisor.cards.get(id)?.title.startsWith(STEPS[step].label)) ?? "";
+    // The answer opens with the card's id.
+    const idOf = (step: Step) => answers[step].split(" ")[0] ?? "";
     const states = async (step: Step) => {
       const { row, card, listed } = await reads(idOf(step));
       const consent = card.consent as ConsentStanding;

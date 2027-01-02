@@ -156,7 +156,7 @@ let runs = 0;
  * One `git ls-remote` on a desktop that names its helper in `places`: from a
  * crewmate's shell, from one whose key file is gone, or the app's own.
  */
-function lsRemote(
+async function lsRemote(
   spelling: string,
   places: readonly string[],
   settings = "",
@@ -174,7 +174,7 @@ function lsRemote(
   for (const name of ["GIT_ASKPASS", "SSH_ASKPASS"])
     vi.stubEnv(name, places.includes(name) ? askpass : undefined);
   const own = { HOME: work, GIT_CONFIG_GLOBAL: config, GIT_CONFIG_NOSYSTEM: "1", ASKED: asked };
-  const env = withTaskShell(hostEnv(own), withTaskGitKey(undefined, "task-1"));
+  const env = withTaskShell(hostEnv(own), await withTaskGitKey(undefined, "task-1"));
   if (from === "shell without its key") env[GIT_KEY_ENV] = join(work, "no-such.key");
   const args = ["ls-remote", `${spelling}acme/${repository}.git`];
   const read = (error: unknown, stderr: string) => ({

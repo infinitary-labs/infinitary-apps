@@ -53,7 +53,12 @@ A shell with no channel, or a channel that does not answer, prints an error with
 
 `AxiChannel` (`src/core/axi/channel.ts`) is how a command reaches its task.
 The app listens on a port of this Mac's loopback (`127.0.0.1`) for the run.
-A task granted a tool gets its own key, a 256-bit secret written to a file only its owner can read (0600), as the one header line curl sends, in `userData/task-channel/` (`AppPaths.taskChannelDir`, 0700).
+A task granted a tool gets its own key,
+a 256-bit secret written to a file only its owner can read (0600),
+as the one header line curl sends,
+in `userData/task-channel/` (`AppPaths.taskChannelDir`,
+0700),
+written off the main thread ([The key file's write](axi-commands/key-file-write.md)).
 The channel empties that folder when it opens and when it closes, so a run that was killed leaves no key that outlives the next start, and nothing is left in the system's temporary folder.
 The task's shell is told three things (`TaskShell` on the session spec,
 laid over the host's environment by `withTaskShell`):

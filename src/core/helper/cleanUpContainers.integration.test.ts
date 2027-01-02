@@ -280,9 +280,9 @@ beforeAll(async () => {
     helper: "/unused",
     hosts: () => ["github.com"],
     resetHosts: () => ["github.com"],
-    taskKey: () => join(shared, "key"),
+    taskKey: async () => join(shared, "key"),
     fetchKey: () => join(shared, "key"),
-    operationKey: () => ({ file: "", done: () => {} }),
+    operationKey: async () => ({ file: "", done: () => {} }),
   });
   await Promise.all(
     Object.entries(WORK).map(async ([kind, { make }]) => worlds.set(kind, await world(make))),

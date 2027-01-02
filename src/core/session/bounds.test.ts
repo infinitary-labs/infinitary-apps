@@ -349,6 +349,21 @@ describe("what a cut says of the request it cut", () => {
     }
   });
 
+  it("cuts a request already past its limit as it stood, when its client is about to send it again", async () => {
+    for (const again of [{ type: "request_unanswered" } as const, tool("tool_start", "retry")]) {
+      const t = await told();
+      t.fake.emit(started);
+      t.ticks(4);
+      // The limit passes between two ticks, and the client gives up first.
+      vi.spyOn(t.clock, "now").mockReturnValue(t.clock.now() + TICK_PERIOD_MS);
+      t.fake.emit(again);
+      expect(t.fake.aborts).toEqual([]);
+      await Promise.resolve();
+      expect(t.fake.aborts).toEqual([requestTimeoutErrorMessage(REQUEST_MS)]);
+      expect(t.cuts).toEqual([{ began: true, slept: false, reached: true }]);
+    }
+  });
+
   it("judges the turn limit by the request open at that moment, and none while a tool runs", async () => {
     const t = await told();
     for (let n = 0; n < 19; n += 1) {

@@ -120,6 +120,7 @@ export async function readCustomApiWithPi(
             0,
           ),
           input.sessionId,
+          input.silentMs,
         );
         return guardFrames(response, FRAME_ALLOWANCE + 4 * output, remember, operation);
       } catch (error) {

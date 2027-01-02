@@ -641,6 +641,23 @@ describe("opt-in custom transport on actual sockets", () => {
     await stalled;
   });
 
+  it("waits longer on a silent server for a session whose own limit is longer", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const idle = CUSTOM_API_TURN_LIMITS.idleMs ?? 0;
+    const silent = await fixture(() => undefined);
+    let ended = false;
+    const waiting = transport(silent, undefined, "turn")
+      .request("chat/completions", "{}", undefined, undefined, 0, undefined, idle + 2 * MINUTE)
+      .catch((error: CustomApiError) => {
+        ended = true;
+        return error;
+      });
+    await vi.advanceTimersByTimeAsync(idle + MINUTE);
+    expect(ended).toBe(false);
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    expect(await waiting).toMatchObject({ category: "stalled" });
+  });
+
   it("cuts off a turn whose server never stops, by time or by size", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const { base, reply } = await heldStream();

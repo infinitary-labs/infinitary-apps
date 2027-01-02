@@ -45,6 +45,10 @@ export function customApiStream(
           cost: model.cost,
           reasoning: options?.reasoning,
           sessionId: options?.sessionId,
+          // A summary keeps a turn's own limit, whatever its request's.
+          ...(options?.cacheRetention !== "none" && options?.timeoutMs !== undefined
+            ? { silentMs: options.timeoutMs }
+            : {}),
         };
         let streamed = false;
         const send = (generation: typeof own) =>

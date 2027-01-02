@@ -260,6 +260,16 @@ function isCappedTurnEnd(event: unknown): boolean {
     : false;
 }
 
+/** Pi starts a message for a request that failed before its reply, which began nothing. */
+export function isFailedStart(event: unknown): boolean {
+  const message = (event as { message?: { role?: unknown; stopReason?: unknown } } | null)?.message;
+  return (
+    eventType(event) === "message_start" &&
+    message?.role === "assistant" &&
+    (message.stopReason === "error" || message.stopReason === "aborted")
+  );
+}
+
 export function isFailedTurnEnd(event: unknown): boolean {
   if (!event || typeof event !== "object") return false;
   const typed = event as { type?: unknown; message?: { stopReason?: unknown } };

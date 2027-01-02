@@ -110,6 +110,17 @@ export function isOutputCapError(error: string): boolean {
 
 type WatchedBounds = NonNullable<SessionBounds["watched"]>;
 
+/**
+ * How long a watched session's own client may wait on a silent request: past
+ * the last tick at which the request bound cuts it, so the bound ends the turn
+ * and the client never sends the request again in its place. Undefined where
+ * the spec has no such bound.
+ */
+export function clientSilenceMs(bounds: SessionBounds | undefined): number | undefined {
+  const ms = bounds?.watched?.requestTimeoutMs ?? 0;
+  return ms > 0 ? ms + 2 * TICK_PERIOD_MS : undefined;
+}
+
 const [COMPACTION_TOOL, RETRY_TOOL] = PROGRESS_TOOL_NAMES;
 
 /** What one watched session's two clocks read, over a prompt's turn and one the client starts by itself. */
@@ -226,17 +237,18 @@ class Watch {
     this.lifeBy = undefined;
     switch (event.type) {
       case "request_started":
+        if (event.failed) return;
         this.requestStartedAt = this.awake();
         this.began = true;
         return;
       case "request_unanswered":
-        this.began = false;
+        this.sentAgain();
         return;
       case "tool_start":
         if (!isProgressTool(event.toolName)) this.toolsInFlight += 1;
         // A retry waits to send the request again, and a shortening's request starts with its tool.
-        else if (event.toolName === RETRY_TOOL || event.toolName === COMPACTION_TOOL)
-          this.began = false;
+        else if (event.toolName === RETRY_TOOL) this.sentAgain();
+        else if (event.toolName === COMPACTION_TOOL) this.began = false;
         return;
       case "tool_end":
         if (isProgressTool(event.toolName)) return;
@@ -259,6 +271,29 @@ class Watch {
     }
   }
 
+  /**
+   * The client gave the request up and is about to send it again. One already
+   * past its bound is cut instead, as it stood: a client with a limit of its
+   * own near the bound's would otherwise start the request over at every cut.
+   */
+  private sentAgain(): void {
+    if (!this.requestDue(this.awake())) {
+      this.began = false;
+      return;
+    }
+    // Once the client has set up the wait this cut has to end.
+    queueMicrotask(() => this.check(this.clock.now()));
+  }
+
+  private requestDue(awake: number): boolean {
+    const { requestTimeoutMs = 0 } = this.bounds;
+    return (
+      requestTimeoutMs > 0 &&
+      this.toolsInFlight === 0 &&
+      awake - this.requestStartedAt >= requestTimeoutMs
+    );
+  }
+
   check(now: number): void {
     this.noteSleep(now);
     if (!this.promptOpen || this.cut) return;
@@ -269,11 +304,7 @@ class Watch {
       this.cutDue(now, () =>
         this.cutWith(turnTimeoutErrorMessage(turnTimeoutMs, this.bounds.waitingOn?.())),
       );
-    } else if (
-      requestTimeoutMs > 0 &&
-      inRequest &&
-      awake - this.requestStartedAt >= requestTimeoutMs
-    ) {
+    } else if (this.requestDue(awake)) {
       this.cutDue(now, () => {
         const failure = requestTimeoutErrorMessage(requestTimeoutMs);
         // Only a summary before the prompt was cut and the turn goes on: its reply runs under a

@@ -8,6 +8,7 @@ import type { AutoReviewRules } from "@shared/approvalMode";
 import { appCommandForTool } from "../axi/appToolRegistry";
 import { seatCommandWords } from "../axi/seatRegistry";
 import { hostPlatform } from "../platform";
+import { clientSilenceMs } from "../session/bounds";
 import { compactionNow, SESSION_COMPACTION } from "../session/compaction";
 import type { SessionCompaction, SessionSpec } from "../session/session";
 import type { BoundTool } from "../session/tools";
@@ -229,6 +230,20 @@ export const CLAUDE_SEAT_ENV = {
   CLAUDE_CODE_DISABLE_ATTACHMENTS: "1",
   MAX_MCP_OUTPUT_TOKENS: String(CLAUDE_FIRSTMATE_MCP_OUTPUT_TOKENS),
 } as const;
+
+/**
+ * The client's own limits on a silent reply, five minutes by default, set past
+ * the seat's request bound (`clientSilenceMs`): at its own the client sends the
+ * request again, and the bound would start over with it. The first sets every
+ * such limit of a current client, the second turns off an older one's limit on
+ * the reply's body.
+ */
+function seatSilenceEnv(spec: SessionSpec): Record<string, string> {
+  const ms = clientSilenceMs(spec.bounds);
+  return ms === undefined
+    ? {}
+    : { CLAUDE_STREAM_IDLE_TIMEOUT_MS: String(ms), API_FORCE_IDLE_TIMEOUT: "0" };
+}
 
 /** The priority a steer rides; measured, see the module comment. */
 export const CLAUDE_STEER_PRIORITY = "next" as const;
@@ -500,6 +515,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         ...CLAUDE_SESSION_ENV,
         ...CLAUDE_ROLLING_ENV,
         ...(coding ? CLAUDE_CODING_ENV : CLAUDE_SEAT_ENV),
+        ...(coding ? {} : seatSilenceEnv(spec)),
         ...(coding && claudeFreesTurn(input.clientVersion) ? CLAUDE_TURN_FREED_ENV : {}),
         ...outputCap,
         // The client keeps its scratch in `<CLAUDE_CODE_TMPDIR>/claude-<uid>`,

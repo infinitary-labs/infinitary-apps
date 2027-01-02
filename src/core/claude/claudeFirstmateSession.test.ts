@@ -303,6 +303,9 @@ describe("the Claude seat's options (the contract test)", () => {
     // None of the client's per-turn extras (docs/claude-client.md), nor
     // the person's Claude notes.
     expect(options.env?.CLAUDE_CODE_DISABLE_ATTACHMENTS).toBe("1");
+    // Its own limits on a silent reply come after the request bound's last tick.
+    expect(options.env?.CLAUDE_STREAM_IDLE_TIMEOUT_MS).toBe("420000");
+    expect(options.env?.API_FORCE_IDLE_TIMEOUT).toBe("0");
     expect(options.env?.CLAUDE_CODE_DISABLE_AUTO_MEMORY).toBe("1");
     // INF-10096: no session-title request beside the captain's hello.
     expect(options.env?.CLAUDE_CODE_DISABLE_TERMINAL_TITLE).toBe("1");

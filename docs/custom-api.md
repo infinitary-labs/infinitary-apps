@@ -84,7 +84,8 @@ This is a transport lifetime, not the account Pause policy.
   Listing is bounded by 15 seconds and a 1 MiB reply, and each connection-check request by 60 seconds, including DNS and streaming, and a 1 MiB reply.
   A real turn's request (FI3-490) runs as long as the server keeps sending.
   It is cut off after five minutes without a reply byte (`stalled`; Pi's own HTTP idle default, which also covers the wait for headers), after one hour in all (`timeout`) or past a 64 MiB reply (`oversized`).
-  Crewmates have no other time bound on a request; the first mate's own five-minute request bound (`docs/firstmate-runaway-hardening.md`) still applies on top.
+  Crewmates have no other time bound on a request.
+  The first mate's own five-minute request bound (`docs/firstmate-runaway-hardening.md`) ends its turn first: its replies may stay silent for seven minutes, past that bound's last check.
 - A reply, in a check and in a real turn, ends at its end event even when the server keeps the connection open (`guardFrames`): Chat's `data: [DONE]`, or its finish reason once the usage Pi asks for has arrived, in the chunk or its choice; Messages' `message_stop`.
   The reader then lets go of the connection, so a gateway that holds it open no longer keeps a check waiting for its bound or a turn for its five silent minutes.
   The reply ends there only when nothing but blank lines follows the end event in what has arrived; a Chat server asked for no usage ends at `[DONE]` or the connection's close, and a Responses reply ends at the connection's close.

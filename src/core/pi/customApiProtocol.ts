@@ -40,6 +40,8 @@ export type CustomGeneration = {
   cacheRetention?: SimpleStreamOptions["cacheRetention"];
   reasoning?: SimpleStreamOptions["reasoning"];
   sessionId?: string;
+  /** How long the session lets a request stay silent, where that is past a turn's own limit. */
+  silentMs?: number;
   provider?: string;
   cost?: Model<CustomApiProtocol>["cost"];
 };

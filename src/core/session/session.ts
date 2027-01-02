@@ -563,8 +563,11 @@ export type SessionEvent =
   | ToolObservation
   /** One model turn closed, with its closing words when it said any. */
   | { type: "turn_closed"; text?: string }
-  /** A model request began: the watched request clock starts over. */
-  | { type: "request_started" }
+  /**
+   * A model request began: the watched request clock starts over, unless the
+   * request is only told of now that it `failed` with no reply.
+   */
+  | { type: "request_started"; failed?: true }
   /**
    * The open request has no answer yet, though one may have begun before: its
    * client sends it again after a failure, or it was told as started when it

@@ -209,6 +209,25 @@ describe("a summary request on a custom connection", () => {
     expect(bodies[1]).not.toHaveProperty("prompt_cache_retention");
   });
 
+  it("lets a reply's server stay silent as long as the session's own limit, and no summary's", async () => {
+    const silences: unknown[] = [];
+    const transport: CustomApiTransport = {
+      async request(...sent) {
+        silences.push(sent[6]);
+        throw new CustomApiError("server", 503);
+      },
+      assertSafeOutput() {},
+      close() {},
+    };
+    for (const cache of [{}, { cacheRetention: "none" as const }])
+      await customApiStream(async () => ({ transport, release: () => {}, generation: longLine }))(
+        responses,
+        context,
+        { timeoutMs: 420_000, ...cache },
+      ).result();
+    expect(silences).toEqual([420_000, undefined]);
+  });
+
   it("sends a refused summary once more at the line's own setting, and reports no refusal", async () => {
     const { bodies, transport } = server((sent) => sent === 1);
     const { message, refusals } = await run(transport, longLine, responses, "none");

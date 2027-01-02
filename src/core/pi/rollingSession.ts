@@ -47,6 +47,7 @@ import {
   cutShortTurn,
   eventType,
   holdingRecoverableAttempt,
+  isFailedStart,
   isFailedTurnEnd,
   noSpaceFailure,
   preserveMeasuredUsage,
@@ -334,7 +335,9 @@ export class PiRollingSession implements ModelSession {
       const rewritten = rewriteTimedOutTurn(event, this.failure !== undefined, this.failure ?? "");
       for (const sessionEvent of translate(rewritten)) {
         const told = withReportFacts(
-          sessionEvent,
+          sessionEvent.type === "request_started" && isFailedStart(event)
+            ? { ...sessionEvent, failed: true }
+            : sessionEvent,
           rewritten,
           (reply) => replyEffort(reply, this.session.modelRuntime, this.sent, this.options.local),
           this.modelRef(),

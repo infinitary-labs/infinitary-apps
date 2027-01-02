@@ -208,6 +208,7 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
     A custom connection's address is its saved one, asked directly as its requests are, and a sign-in that names an address of its own, as GitHub Copilot's does, is asked at that one.
     After a restart, before anything is attached, it asks about the saved model and account (`seatOpensOn`).
     Only its change from failing to passing brings the next try forward, to 90 seconds after the last one at the soonest.
+    A check that failed before a try still counts after that try failed, so a connection that comes back during it is noticed.
     While it fails, a captain's message waits with the lane and goes first once the address can be reached.
     A certificate this computer does not trust still counts as reached, and one made out to another name does not, as on a network that answers every address with its own sign-in page.
   - **No try passes anything.**

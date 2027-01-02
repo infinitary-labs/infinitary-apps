@@ -253,6 +253,20 @@ describe("the first mate's lane waits out an outage as one", () => {
     expect(t.prompts()).toHaveLength(4);
   });
 
+  it("brings the next try forward when the connection came back while the last one failed", async () => {
+    const t = triesInstall({ offline: true });
+    await t.say("one");
+    await t.fail(NO_CONNECTION);
+    await t.awake(1.5 * MIN);
+    expect(t.prompts()).toHaveLength(2);
+    t.computer.offline = false;
+    await t.fail(NO_CONNECTION);
+    await t.awake(MIN);
+    expect(t.prompts()).toHaveLength(2);
+    await t.awake(MIN);
+    expect(t.prompts()).toHaveLength(3);
+  });
+
   it("checks the connection on the shared tick alone, not when other work pokes the lane", async () => {
     const t = triesInstall();
     await t.say("one");

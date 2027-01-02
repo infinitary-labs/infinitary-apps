@@ -169,10 +169,9 @@ export class FirstmateTries {
   /** Once a tick, and only while the lane waits out an outage: whether the model can be reached. */
   check(): void {
     if (this.host.busy()) return;
-    if (!this.waiting()) {
-      this.unreached = false;
-      return;
-    }
+    // A try that failed while nothing could be reached leaves that known for the next wait.
+    if (this.standing() === undefined) this.unreached = false;
+    if (!this.waiting()) return;
     if (this.checking) return;
     this.checking = true;
     void this.host.seat

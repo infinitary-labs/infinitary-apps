@@ -168,6 +168,7 @@ export type CustomApiTransport = {
     pictureBytes?: number,
     /** The conversation's stable ID; only an OpenCode address receives it (`x-opencode-session`). */
     session?: string,
+    silentMs?: number,
   ) => Promise<Response>;
   /** Never return a literal credential echo, or publish a closed transport's reply. */
   assertSafeOutput: (value: unknown) => void;
@@ -231,6 +232,7 @@ export function createCustomApiTransport(
     context?: number,
     pictureBytes = 0,
     session?: string,
+    silentMs = 0,
     requestKey = key,
   ): Promise<Response> {
     if (closed) throw new CustomApiError("closed");
@@ -253,6 +255,7 @@ export function createCustomApiTransport(
     }
     if (signal?.aborted) throw new CustomApiError("cancelled");
     const limits = listing ? LIST_LIMITS : generation;
+    const idleMs = limits.idleMs && Math.max(limits.idleMs, silentMs);
     const releaseToken = requestKey === undefined ? undefined : token?.retain(requestKey);
 
     // Bounds start before DNS; cancellation/close also cuts off pending lookup.
@@ -283,9 +286,9 @@ export function createCustomApiTransport(
       // The server's headers and every reply byte restart the silence clock. A
       // reader that stops pulling pauses the reply, so it is cut off the same way.
       const heard = () => {
-        if (limits.idleMs === undefined || failed) return;
+        if (idleMs === undefined || failed) return;
         clearTimeout(idle);
-        idle = setTimeout(() => fail(new CustomApiError("stalled")), limits.idleMs);
+        idle = setTimeout(() => fail(new CustomApiError("stalled")), idleMs);
       };
       heard();
       active.add(fail);
@@ -468,39 +471,25 @@ export function createCustomApiTransport(
     context?: number,
     pictureBytes = 0,
     session?: string,
+    silentMs?: number,
   ): Promise<Response> {
-    if (!token) return requestOnce(operation, body, signal, context, pictureBytes, session);
+    const once = (requestKey?: string) =>
+      requestOnce(operation, body, signal, context, pictureBytes, session, silentMs, requestKey);
+    if (!token) return once();
     // Model info is optional: its refusal neither renews the token nor marks
     // the token command broken, since the model list just took the same token.
-    if (operation === "model/info")
-      return requestOnce(
-        operation,
-        body,
-        signal,
-        context,
-        pictureBytes,
-        session,
-        await token.get(signal),
-      );
+    if (operation === "model/info") return once(await token.get(signal));
     try {
       const first = await token.get(signal);
       let result: Response;
       try {
-        result = await requestOnce(operation, body, signal, context, pictureBytes, session, first);
+        result = await once(first);
       } catch (error) {
         if (!(error instanceof CustomApiError) || error.category !== "key-rejected") throw error;
         const renewed = await token.get(signal, first);
         // Retry the identical request once, only before any reply was published.
         try {
-          result = await requestOnce(
-            operation,
-            body,
-            signal,
-            context,
-            pictureBytes,
-            session,
-            renewed,
-          );
+          result = await once(renewed);
         } catch (error) {
           if (error instanceof CustomApiError && error.category === "key-rejected")
             token.invalidate(renewed);

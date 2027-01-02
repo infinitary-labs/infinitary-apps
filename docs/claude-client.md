@@ -579,6 +579,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     That keeps out `silent_turn_reminder` ("The user hasn't heard from you in a while ...", served into a run of tool calls without a word) and `total_tokens_reminder` (a token countdown after every request); the first mate's turn ends with brief output by contract and the captain hears it only through the app, so neither is the seat's to receive.
     Queued steers still arrive.
     A crewmate's coding session keeps the extras.
+    The seat also sets the client's limits on a silent reply past its own request bound (`seatSilenceEnv`; `docs/firstmate-runaway-hardening.md`, "The seat's bounds on both backends").
     What no documented switch removes is served once at the start of every client attachment, and is the accepted exposure:
     - `environment`: the seat's working directory (the app's first mate home, under the person's user folder, so it names their account on the machine), whether it is a git repository or worktree, the platform, the shell and the OS version.
     - `session_context`: the signed-in Claude account's email address, with the client's instruction to use it only to identify the person.

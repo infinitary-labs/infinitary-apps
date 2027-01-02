@@ -22,7 +22,7 @@ import {
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { BashOutcome } from "../jobs/jobManager";
-import { requestTimeoutErrorMessage } from "../session/bounds";
+import { clientSilenceMs, requestTimeoutErrorMessage } from "../session/bounds";
 import { digestsFrom, personalPluginSource, personalResources } from "../session/personalResources";
 import { projectSkillNames } from "../session/projectResources";
 import {
@@ -162,9 +162,10 @@ export type PiCodingBuiltinCall = {
  * Pi's retry.provider.timeoutMs, forwarded to the provider SDK as the
  * request timeout of a rolling session. On a continuously streaming
  * reasoning loop this may be idle-based (the 2026-09-03 hang ran 60 minutes
- * against Pi's 5-minute httpIdleTimeoutMs default) - the spec's watched
- * request bound, on the host's clock, is the one that actually fires. A
- * summary request is sent with its own (`SUMMARY_TIMEOUT_MS`).
+ * against Pi's 5-minute httpIdleTimeoutMs default). A session with a watched
+ * request bound waits past it instead (`clientSilenceMs`), so the bound, on
+ * the host's clock, is the one that fires. A summary request is sent with its
+ * own (`SUMMARY_TIMEOUT_MS`).
  */
 export const PI_PROVIDER_TIMEOUT_MS = 180_000;
 
@@ -293,7 +294,9 @@ async function openRolling(
       enabled: !custom,
       ...(request?.retries !== undefined ? { maxRetries: request.retries } : {}),
       provider: {
-        timeoutMs: local ? LOCAL_PROVIDER_TIMEOUT_MS : PI_PROVIDER_TIMEOUT_MS,
+        timeoutMs:
+          clientSilenceMs(spec.bounds) ??
+          (local ? LOCAL_PROVIDER_TIMEOUT_MS : PI_PROVIDER_TIMEOUT_MS),
       },
     },
     defaultThinkingLevel: spec.thinking.level,

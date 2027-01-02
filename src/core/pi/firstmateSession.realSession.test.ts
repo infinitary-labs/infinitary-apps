@@ -94,12 +94,9 @@ const {
   turnTimeoutErrorMessage,
 } = await import("../session/bounds");
 const { manualClock } = await import("../../../tests/helpers/manualClock");
-const {
-  createPiSessionFactory,
-  FIRSTMATE_CONTRACT_ENTRY,
-  PI_PROVIDER_TIMEOUT_MS,
-  stripFailedThinking,
-} = await import("./session");
+const { createPiSessionFactory, FIRSTMATE_CONTRACT_ENTRY, stripFailedThinking } = await import(
+  "./session"
+);
 const { seatSpec } = await import("../../../tests/helpers/seatSession");
 
 const { boundTool } = await import("../session/tools");
@@ -219,7 +216,8 @@ describe("the Pi seat's production contract", () => {
       retry: {
         enabled: true,
         maxRetries: 2,
-        provider: { timeoutMs: PI_PROVIDER_TIMEOUT_MS },
+        // Past the last tick at which the watched bound cuts a silent request.
+        provider: { timeoutMs: FIRSTMATE_REQUEST_TIMEOUT_MS + 2 * TICK_PERIOD_MS },
       },
       defaultThinkingLevel: FIRSTMATE_OPERATIONAL_THINKING_LEVEL,
     });
@@ -497,6 +495,19 @@ describe("the seat's bounds", () => {
     expect(piMocks.agentSession.abort).not.toHaveBeenCalled();
     session.dispose();
     // Disposed while the size check still measured it, before it reached Pi.
+    await expect(sent).rejects.toThrow("This conversation has ended.");
+  });
+
+  it("runs one request clock over a request that failed before its reply, and its retry", async () => {
+    const { session, ticks } = await openWatchedSeat(spec);
+    const sent = session.prompt("hello");
+    ticks(3);
+    emit({ type: "message_start", message: { role: "assistant", stopReason: "error" } });
+    ticks(1);
+    expect(piMocks.agentSession.abort).not.toHaveBeenCalled();
+    ticks(1);
+    expect(piMocks.agentSession.abort).toHaveBeenCalled();
+    session.dispose();
     await expect(sent).rejects.toThrow("This conversation has ended.");
   });
 

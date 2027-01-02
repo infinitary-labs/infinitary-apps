@@ -145,6 +145,13 @@ The time bounds are the host's: one watcher (`src/core/session/bounds.ts`) wraps
 Both count the time the computer is awake (`Ticker.sleptMs`).
 A request open across a sleep has one awake minute to show life, and is then cut as a lost connection (`LOST_IN_SLEEP_ERROR`).
 A turn the Claude client starts by itself runs under the same two clocks as a prompt's.
+Each client's own limit on a silent reply waits until after the last tick of the request bound (`clientSilenceMs`,
+420 s),
+so the bound ends the turn and the client does not send the request again in its place:
+Pi's `retry.provider.timeoutMs`,
+a custom connection's silence limit (docs/custom-api.md),
+and Claude's `CLAUDE_STREAM_IDLE_TIMEOUT_MS` with `API_FORCE_IDLE_TIMEOUT=0`.
+Node's own five-minute limit on a silent response cannot be set for one session, so a retry it starts is the one the bound cuts.
 The request bounds are each backend's own, set from the spec's `bounds.request`.
 Crewmates and the decision models' questions carry no time bound and none of the seat's request bounds.
 
@@ -166,6 +173,8 @@ whether the computer slept while it ran and whether the provider could be reache
 and `unfinishedAnswer` (`src/core/orchestrator/firstmateTries.ts`) judges them.
 An answer begins at its request's `request_started`, hidden thinking included.
 A client's own retry (Claude's `api_retry`, Pi's `auto_retry_start`) takes that back until the next one begins.
+One that comes once the request is past its bound does not: the turn is cut there, as it stood, and nothing is sent again.
+A request that failed before its reply began nothing, and the request clock runs on over its retry.
 The provider's reach is asked only when a cut would otherwise count, with the connection check of "The honest retry" in docs/inbox.md.
 `FirstmateTries` keeps the count across a restart, for the account and model that left the answers unfinished, and stops the lane as a lane stuck at its provider (`LaneHolds.holdStuck`).
 
@@ -236,7 +245,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 - The first mate's own turn is bounded (captain decision fm3000-firstmate-empty-turn-instruction, revised 2026-09-03): the contract ends a turn with one short sentence, the reply line since INF-772 - never an empty turn ("write nothing" drove grok into a 21-minute silence loop) and never the exact token `done` (grok-4.6 fixated and looped on it).
   The turn still ends on the model's natural stop; the instruction just requires some brief output.
   `FIRSTMATE_OPERATIONAL_THINKING_LEVEL` (`low`) is the Pi-native effort Pi actually sends on openai-responses / xAI; `FIRSTMATE_MAX_OUTPUT_TOKENS` still clamps `model.maxTokens` but xAI does not apply `max_output_tokens` to reasoning (Pi gap).
-  `PI_PROVIDER_TIMEOUT_MS` is Pi's `retry.provider.timeoutMs`;
+  `PI_PROVIDER_TIMEOUT_MS` is a crewmate's `retry.provider.timeoutMs` in Pi, and the first mate's is past its request bound (`clientSilenceMs`);
   a continuously streaming thinking loop can ignore it,
   so `FIRSTMATE_REQUEST_TIMEOUT_MS` aborts one uninterrupted inference internally (not the person's interrupt,
   "The person's stop";

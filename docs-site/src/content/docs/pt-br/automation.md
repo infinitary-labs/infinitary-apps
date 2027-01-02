@@ -47,6 +47,8 @@ Nada é enviado.
 
 **O trabalho chega a uma tag** acontece quando uma das tags do seu projeto contém todo o trabalho mesclado das tarefas que você nomeia, e diz qual tag é. Você pode dar um padrão de nome de tag, como `^v[0-9]`, para que só contem as tags cujo nome combina. O Infinitary olha a cada 5 minutos, e uma tag criada enquanto o app estava fechado conta na próxima olhada.
 
+**Uma tarefa que ela aguarda abre uma solicitação de pull** acontece quando uma tarefa abre uma solicitação de pull enquanto outra tarefa aberta a aguarda, para que a tarefa que aguarda possa começar nesse branch antes da mesclagem. Diz qual é a tarefa que aguarda, a tarefa que ela aguarda e a solicitação de pull. Você pode nomear uma tarefa que aguarda pela chave, como `WEB-12`, para saber só do que ela aguarda, ou deixar vazio para saber de cada tarefa que aguarda. Acontece na hora, e só para solicitações de pull abertas depois que você liga a automação.
+
 **A resposta muda** acompanha uma leitura de algo que você conectou, como um caminho do GitHub, uma ferramenta de um servidor MCP ou uma leitura do Google, e só roda quando a resposta difere da última olhada. Cada execução lista as linhas adicionadas e quantas saíram. **Avisar quando** escolhe qualquer mudança ou só linhas novas, e **Depois de uma execução** espera 15 minutos antes da próxima olhada ou avisa a cada mudança. O Infinitary olha a cada minuto no GitHub e no GitLab e a cada 5 minutos no Bitbucket e no Google, e espera o quanto o serviço pedir. Uma leitura que pergunta a você antes só é feita depois que você liga a automação.
 
 Em **Quando**, o Infinitary diz quanto uma automação custa.

@@ -18,7 +18,13 @@ import {
   IntegrationsService,
   PanelAsks,
 } from ".";
-import { APP_EVENTS, TASK_CLOSED_EVENT, TASK_EVENTS_ID, TASK_TAGGED_EVENT } from "./appEvents";
+import {
+  APP_EVENTS,
+  TASK_CLOSED_EVENT,
+  TASK_EVENTS_ID,
+  TASK_TAGGED_EVENT,
+  WAIT_PR_OPENED_EVENT,
+} from "./appEvents";
 import type { IntegrationActionSpec, IntegrationBinding } from "./binding";
 import { IntegrationOutcomeUnknown } from "./binding";
 import { OLDER_BUILD_OFF_MAX } from "./store";
@@ -325,6 +331,12 @@ describe("IntegrationsService", () => {
               { name: "tag", label: "Tag" },
             ],
           },
+          {
+            name: WAIT_PR_OPENED_EVENT.name,
+            label: "A task it waits on opens a pull request",
+            every: 1,
+            filters: [{ name: "task", label: "Waiting task" }],
+          },
         ],
       },
     ]);
@@ -332,7 +344,7 @@ describe("IntegrationsService", () => {
       name: "Tasks",
       id: TASK_EVENTS_ID,
       kind: "app",
-      events: [TASK_CLOSED_EVENT.name, TASK_TAGGED_EVENT.name],
+      events: [TASK_CLOSED_EVENT.name, TASK_TAGGED_EVENT.name, WAIT_PR_OPENED_EVENT.name],
     });
     expect(service.show("tasks")).toMatchObject({
       integration: "Tasks",
@@ -345,6 +357,10 @@ describe("IntegrationsService", () => {
         expect.objectContaining({
           label: "Work reaches a tag",
           listen: expect.stringContaining(`"${TASK_EVENTS_ID}/${TASK_TAGGED_EVENT.name}"`),
+        }),
+        expect.objectContaining({
+          label: "A task it waits on opens a pull request",
+          listen: expect.stringContaining(`"${TASK_EVENTS_ID}/${WAIT_PR_OPENED_EVENT.name}"`),
         }),
       ],
     });

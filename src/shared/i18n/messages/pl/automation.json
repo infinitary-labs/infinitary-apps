@@ -80,6 +80,7 @@
   "automationWhenEventTaskClosed": "Gdy w integracji {integration} zostanie zamknięte zadanie",
   "automationWhenEventTaskTagged": "Gdy praca w integracji {integration} osiągnie tag",
   "automationWhenEventUnknown": "Gdy coś się wydarzy w integracji, która nie jest teraz połączona",
+  "automationWhenEventWaitPrOpened": "Gdy w integracji {integration} zadanie, na które czeka, otworzy pull request",
   "automationWhenEventWorkflowRunFailed": "Gdy w integracji {integration} przebieg workflow zakończy się błędem",
   "automationWhenEventWorkflowRunFinished": "Gdy w integracji {integration} przebieg workflow się zakończy",
   "automationWhenEventWorkflowRunSucceeded": "Gdy w integracji {integration} przebieg workflow zakończy się powodzeniem",

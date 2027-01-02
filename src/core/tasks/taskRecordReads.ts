@@ -484,6 +484,21 @@ export class TaskRecordReads {
     return this.writer.events.listConcerning(id);
   }
 
+  /**
+   * The pull requests opened since event `after`, each once for every task
+   * its opener blocked when it opened (docs/automation.md, "A task it waits
+   * on opens a pull request"), and the newest event's id to read on from.
+   * With no `after` it only finds that place.
+   */
+  openedOnWaits(after: number | null): {
+    newest: number;
+    opened: { event: TaskEvent; waiterId: string }[];
+  } {
+    const newest = this.writer.events.newestId();
+    const opened = after === null ? [] : this.writer.events.openedOnWaitsAfter(after, newest);
+    return { newest, opened };
+  }
+
   /** Whom each event concerns, by event id: what the task export carries with each event. */
   eventConcerns(): Map<number, TaskConcern[]> {
     const byEvent = new Map<number, TaskConcern[]>();

@@ -80,6 +80,7 @@
   "automationWhenEventTaskClosed": "Když se v integraci {integration} uzavře úkol",
   "automationWhenEventTaskTagged": "Když práce v integraci {integration} dosáhne tagu",
   "automationWhenEventUnknown": "Když se něco stane v integraci, která teď není připojená",
+  "automationWhenEventWaitPrOpened": "Když v integraci {integration} úkol, na který čeká, otevře pull request",
   "automationWhenEventWorkflowRunFailed": "Když v integraci {integration} selže běh workflow",
   "automationWhenEventWorkflowRunFinished": "Když v integraci {integration} skončí běh workflow",
   "automationWhenEventWorkflowRunSucceeded": "Když v integraci {integration} uspěje běh workflow",

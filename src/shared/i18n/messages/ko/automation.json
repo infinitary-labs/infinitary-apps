@@ -68,6 +68,7 @@
   "automationWhenEventTaskClosed": "{integration}에서 작업이 닫힐 때",
   "automationWhenEventTaskTagged": "{integration}에서 작업이 태그에 포함될 때",
   "automationWhenEventUnknown": "지금 연결되지 않은 연동에서 어떤 일이 일어날 때",
+  "automationWhenEventWaitPrOpened": "{integration}에서 기다리는 대상 작업이 끌어오기 요청을 열 때",
   "automationWhenEventWorkflowRunFailed": "{integration}에서 워크플로 실행이 실패할 때",
   "automationWhenEventWorkflowRunFinished": "{integration}에서 워크플로 실행이 끝날 때",
   "automationWhenEventWorkflowRunSucceeded": "{integration}에서 워크플로 실행이 성공할 때",

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "wait-pr-opened-event",
+      "kind": "feature",
+      "area": "tasks",
+      "title": "An automation can start work the moment a task it waits on opens a pull request",
+      "body": "A new automation event, A task it waits on opens a pull request, runs at once when a task opens a pull request while another open task waits on it, naming the waiting task, the task it waits on and the pull request. Work that needs only another task's code can then start on its branch before it merges, with nothing checking on a timer. Name one waiting task by its key to hear only about it, or leave the field empty to hear about every waiting task.",
+      "noPicture": "A release review takes the New automation sheet set to this event if it becomes a highlight.",
+      "docsSite": ["automation"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

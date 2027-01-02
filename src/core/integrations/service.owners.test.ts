@@ -172,7 +172,7 @@ describe("what an agent reads of a connection", () => {
       id: "tasks",
       name: "Tasks",
       kind: "app",
-      events: ["task_closed", "task_tagged"],
+      events: ["task_closed", "task_tagged", "wait_pr_opened"],
     });
     expect(service.show("Tasks")).toMatchObject({
       integration: "Tasks",
@@ -183,6 +183,7 @@ describe("what an agent reads of a connection", () => {
       events: [
         { name: "task_closed", listen: expect.stringContaining('on_event "tasks/task_closed"') },
         { name: "task_tagged" },
+        { name: "wait_pr_opened" },
       ],
     });
   });

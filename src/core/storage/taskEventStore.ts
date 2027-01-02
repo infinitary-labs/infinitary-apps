@@ -353,6 +353,32 @@ export class TaskEventStore {
     return rows.map((row) => ({ ...fromRow(row), relation: row.relation, via: row.via }));
   }
 
+  /** The newest event's id, or 0 before the first: a cursor a later `openedOnWaitsAfter` reads past. */
+  newestId(): number {
+    // i18n-exempt: SQL, never shown to a person
+    const row = prepared(this.db, "SELECT MAX(id) AS id FROM task_events").get() as {
+      id: number | null;
+    };
+    return row.id ?? 0;
+  }
+
+  /**
+   * Each `pr_opened` event after event `after`, up to event `upTo`, once
+   * for every task the opening task blocked when it was written: its
+   * `blocker` concerns, in event order.
+   */
+  openedOnWaitsAfter(after: number, upTo: number): { event: TaskEvent; waiterId: string }[] {
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT e.*, c.task_id AS waiter_id FROM task_events e
+         JOIN task_event_concerns c ON c.event_id = e.id
+         WHERE e.id > ? AND e.id <= ? AND e.kind = 'pr_opened' AND c.relation = 'blocker'
+         ORDER BY e.id, c.task_id`,
+    ).all(after, upTo) as (Row & { waiter_id: string })[];
+    return rows.map((row) => ({ event: fromRow(row), waiterId: row.waiter_id }));
+  }
+
   /** Every concern row, oldest event first (the task export carries them). */
   listAllConcerns(): (TaskConcern & { eventId: number })[] {
     const rows = this.db

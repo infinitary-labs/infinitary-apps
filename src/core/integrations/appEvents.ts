@@ -4,7 +4,8 @@ import type { IntegrationEventSpec } from "./binding";
 /**
  * Events the app itself tells, listed beside the integrations' events so
  * Settings → Automation and the agents' integrations tool name them
- * (docs/automation.md, "A task closes" and "Work reaches a tag"). Nothing is connected for them:
+ * (docs/automation.md, "A task closes", "Work reaches a tag" and "A task it
+ * waits on opens a pull request"). Nothing is connected for them:
  * they are always there. Each is declared here and looked at by its owner,
  * the task events by `taskEvents` (src/core/orchestrator/taskEvents.ts).
  */
@@ -48,11 +49,25 @@ export const TASK_TAGGED_EVENT: IntegrationEventSpec = {
   atOnce: true,
 };
 
+export const WAIT_PR_OPENED_EVENT: IntegrationEventSpec = {
+  name: "wait_pr_opened",
+  // i18n-exempt: the agents' name for the event; Settings shows the catalog's words
+  label: "A task it waits on opens a pull request",
+  // i18n-exempt: served to the agents, never shown to a person
+  description:
+    "A task opened a pull request while another open task waits on it through a blocks link, so the waiting task can build on its branch before it merges. The rule runs once for each such waiting task, naming it, the task it waits on and the pull request, or the pushed branch where the project's changes have no pull request of their own. Name one waiting task by its key in the optional task filter to hear only about what it waits on; leave it empty to hear about every waiting task. Only what opens after the rule's first look runs it.",
+  // Every minute, the cadence's floor; an opened pull request also looks at once.
+  every: 1,
+  // i18n-exempt: the agents' name for the filter; Settings shows the catalog's words
+  filters: [{ name: "task", label: "Waiting task" }],
+  atOnce: true,
+};
+
 export const APP_EVENTS: readonly AppEventSource[] = [
   {
     id: TASK_EVENTS_ID,
     name: "Tasks",
-    events: [TASK_CLOSED_EVENT, TASK_TAGGED_EVENT],
+    events: [TASK_CLOSED_EVENT, TASK_TAGGED_EVENT, WAIT_PR_OPENED_EVENT],
   },
 ];
 

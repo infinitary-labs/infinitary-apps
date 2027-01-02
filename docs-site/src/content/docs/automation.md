@@ -47,6 +47,8 @@ Nothing is sent.
 
 **Work reaches a tag** happens once one of your project's tags holds all the merged work of the tasks you name, and it says which tag. You can give a tag name pattern, such as `^v[0-9]`, so only tags whose names match count. Infinitary looks every 5 minutes, and a tag made while the app was closed counts at its next look.
 
+**A task it waits on opens a pull request** happens when a task opens a pull request while another open task waits on it, so the waiting task can start on that branch before it merges. It names the waiting task, the task it waits on and the pull request. You can name one waiting task by its key, such as `WEB-12`, to hear only about what it waits on, or leave it empty to hear about every waiting task. It happens at once, and only for pull requests opened after you turn the automation on.
+
 **Its answer changes** watches a read from something you connected, such as a GitHub path, an MCP server's tool or a Google read, and runs only when its answer differs from the last look. Each run lists the lines that were added and how many went. **Tell when** picks any change or only new lines, and **After a run** waits 15 minutes before the next look or tells every change. Infinitary looks every minute on GitHub and GitLab and every 5 minutes on Bitbucket and Google, and waits as long as the service asks. A read that asks you first is read only once you turn the automation on.
 
 Under **When**, Infinitary says what an automation costs.

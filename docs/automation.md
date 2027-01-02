@@ -299,6 +299,21 @@ Its look runs every five minutes and reads origin's tags each time, so it fires 
 A tag-moment side-effect task needs no hold: the host keeps it unstarted until a matching tag holds its merged waits (`docs/task-graph.md`, "A side-effect task"); the first mate holds on it a started merge-moment side-effect task whose words name a release or a tag, with the expression for the product the work ships in ("A rule that ends a hold" above).
 A rule or hold an earlier build saved on "Work ships in a release" (`tasks/task_released`) waits on this event instead, naming the same task with no expression (`docs/saved-data-compatibility.md`, "Release waits moved to tags").
 
+## A task it waits on opens a pull request
+
+The app's own tasks tell a third event: `tasks/wait_pr_opened`, "A task it waits on opens a pull request" (`WAIT_PR_OPENED_EVENT` in `src/core/integrations/appEvents.ts`).
+`taskEvents` looks at it with the task record's `openedOnWaits`.
+It lets a task that needs only another task's code start on that task's branch once it has a pull request, with no wait for the merge and no timer that checks.
+It fires when a task records `pr_opened` while another open task waits on it through a `blocks` link.
+The task record writes that fact with the event (`docs/task-record.md`, "Whom an event concerns"), and the look reads it from there.
+The rule runs once for each such waiting task, and never for one that is closed when it looks.
+Its item names the waiting task, the task it waits on and the pull request with its link.
+A project whose changes go in batches pushes branches with no pull request of their own (`docs/forge.md`, "Batches of your own"); there the `pr_opened` a push records names the branch instead.
+Its optional `task` filter, "Waiting task", names one waiting task by key or id, so the rule tells only what that task waits on; empty, it tells every waiting task.
+A key that names no task is refused when the rule is saved.
+Its cursor is the newest task event id its last look read, so its first look only finds its place and each opening is read once; a pull request opened before that first look never fires it.
+It declares `atOnce`, and every `pr_opened` looks at once at the rules listening to the app's task events through the same listener as a close (`lookOnClose`), so nothing waits for the next minute.
+
 ## The automation's page
 
 Settings → Automation lists the rules on the left, with New automation at the list's foot, and shows the picked rule's page on the right in four parts, each holding its own actions (`AutomationTab.tsx` and its parts beside it).

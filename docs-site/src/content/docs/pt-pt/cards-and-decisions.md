@@ -47,6 +47,8 @@ Prima uma linha, ou vá até ela com ↑ e ↓ e prima Enter, para abrir o cart�
 Depois de responder ou de pôr o cartão de lado, a lista volta com o cartão seguinte selecionado; Esc ou **Lista** no seletor volta sem responder.
 Sob o ponteiro, uma linha oferece **Pôr de lado**, e uma nota oferece também o seu próprio visto, para a poder tratar sem a abrir.
 O sinal de menos no canto superior direito da barra de título da lista põe todos os cartões de lado de uma vez, tal como ⌥⇧⌘M (Ctrl+Alt+Shift+M no Linux e no Windows), para desimpedir o meio da janela.
+Ao lado, **Percebi em 12 merges** fecha todas as notas sobre trabalho com merge feito que só precisam de um **Percebi**, incluindo as que pôs de lado; todos os outros cartões ficam, tal como as notas com uma conversa ou com texto por enviar.
+**Premir Percebi em todas as notas de merge**, na pesquisa de comandos, faz o mesmo.
 Os cartões que pôs de lado ficam recolhidos ao fundo da lista.
 Prima **Pilha** para voltar a ver um cartão de cada vez; a app lembra-se da sua escolha.
 

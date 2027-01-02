@@ -19,6 +19,13 @@
   "uiCardFindNext": "Resultado seguinte",
   "uiCardFindNone": "Nenhum resultado",
   "uiCardFindPrevious": "Resultado anterior",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "one": "Percebi em {count} merge",
+    "many": "Percebi em {count} merges",
+    "other": "Percebi em {count} merges"
+  },
+  "uiCardGotItAllRest": "Fecha estas notas sobre trabalho com merge feito, incluindo as que pôs de lado. Todos os outros cartões ficam, tal como as notas com uma conversa ou com texto por enviar.",
   "uiCardKindAttention": "Atenção",
   "uiCardKindDecision": "Decisão",
   "uiCardKindEnded": "Terminado",

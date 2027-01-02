@@ -84,6 +84,9 @@ Merging,
 Nothing recorded - each with its stretches as bars on one shared track and its total in mono.
 Lanes may overlap, so the totals can add up to more than the whole, and the tab says so under the lanes.
 Hovering or focusing a lane lists its stretches with their times under the clock.
+That place always keeps the height of the longest lane's list, up to seven and a half lines, so showing a list never moves the lanes.
+A longer list scrolls there and is a Tab stop after the lanes.
+The lane whose list shows is lit; pressing a lane keeps its list while the pointer crosses the others on its way down to it.
 A task whose record holds no Activity line, or whose home sends no `time`, draws no Timeline tab.
 The record's sandboxed body stays mounted but drawn at no height while Timeline shows, as it does for Files.
 The iPhone and iPad record and the Android record have the same tab in the same place, read from the same detail read, where a press on a lane lists its stretches (`docs/ios.md`, "Talk and tasks"; `docs/android.md`).
@@ -110,7 +113,14 @@ It reads three things and stores nothing:
   A picture a session holds stays in its file until the tab asks for it (`docs/architecture.md`, "Pictures in an open conversation").
   A transcript whose sessions and record did not move is the same one, and the read is not delivered again (`revision`); it re-reads on the task's events, on each call's start and end and at each turn's end, and each second while it shows, since a call's result lands in the session after the call's own event.
   Each re-read names the revision it holds, and the core answers a transcript that did not move with `{ taskId, revision, unchanged: true }` and no lines, so a long tab carries its lines across only when they changed (`crewmate-transcript-held.md`); a view on a computer whose welcome does not list that change reads without the revision and drops the whole answer as the same one.
-  For each task it follows, the core keeps a print of each line of its latest few transcripts by revision (`TranscriptTails`, `src/core/tasks/crewTranscriptTails.ts`), so a re-read naming one of them after the transcript moved gets `{ taskId, base, earlier, from, lines, revision }`: the index of the first line that differs and the lines from there, and the reader keeps the lines it holds before it (`withTail`, `src/shared/crewTranscript.ts`; `crewmate-transcript-tails.md`).
+  For each task it follows,
+  the core keeps a print of each line of its latest few transcripts by revision (`TranscriptTails`,
+  `src/core/tasks/crewTranscriptTails.ts`),
+  so a re-read naming one of them after the transcript moved gets `{ taskId, base, earlier, from, lines, revision }`:
+  the index of the first line that differs and the lines from there,
+  and the reader keeps the lines it holds before it (`withTail`,
+  `src/shared/transcriptTail.ts`;
+  `crewmate-transcript-tails.md`).
   A working crewmate's new line then costs a view about its own bytes; the window on the home takes these answers, a paired view or phone only when its hello lists that change, and any other reader, or one naming an older revision, gets the whole transcript.
   A reader whose tail does not fit what it holds reads the whole transcript again.
   The revision names each session by its file's name and its follower's generation, which no other follower shares, because the client's own file and the app's copy share a name: when one stands in for the other, the transcript moves too, and never keeps lines from before the swap.
@@ -172,6 +182,15 @@ The transcript's lines (`CrewLine`, `src/shared/crewTranscript.ts`):
   A call with no answer reads `running…` in the running turn, else `no result`.
 - The app's own tools as blocks: a progress note's plan, a report with its headline that opens to its whole text, a card it put up with Show the card once the stage can show it or once it closed, and the pull request it opened, with its label and page from the record and its checks while the work is live.
   Show the card follows the shared `onStage` rule: a new card awaiting close-out has no button, while a replied-under card stays reachable; a minimized or collapsed card can still be brought back.
+  A command that runs one of them,
+  in the shell or in the tool that carries the app's commands,
+  draws the same block,
+  each of a line's several in turn (`lineCalls`,
+  `src/core/axi/lineCalls.ts`);
+  a line that also ran something else,
+  or that a plain reading cannot follow,
+  such as one with a pipe,
+  keeps its own call line too.
   Every other call to the app's own tools reads as a call.
 - What an edit or a write changed, drawn from the call's own arguments (`diffOf`): each replacement as the lines it took out and put in, with up to two lines it kept on either side, and a new file as its lines, bounded at 80 lines and the rest counted.
 - A picture a call's result holds - the browser's photograph of a page, a picture the crewmate read - shown small under the call, larger on a press; the transcript names it by ref and its bytes are read only when it shows (`inf:tasks:crewmate:picture`).
@@ -235,10 +254,18 @@ Published timeline events and their data omit this private field, and transcript
 Older events have no original caption, which is unknown rather than reconstructed from their rendered text.
 When the line passes one of the app's holds or tells the crewmate to go on without asking, the crewmate relays it with `needs_firstmate`, and the first mate records it as the captain's override with `from` as `crewmate-tab`, the words read from that steer (`docs/delivery-rigor.md`, "The holds").
 A Pi or Claude crewmate takes it at its next step inside the running turn; an idle one takes it as a new turn.
-A refused line keeps its draft, chips and notes and says why under the prompt, in the words the core or the view gave; a draft also survives the card hiding and showing again, in memory only.
+A line sent joins the transcript at the press, marked Sending… until the home shows it, and the box empties with it (`primitives/predicted-changes.md`).
+Sent before the transcript has been read, it stands there alone until the transcript arrives under it.
+A refused line leaves the transcript,
+brings its draft,
+chips and notes back to the box and says why under the prompt,
+in the words the core or the view gave;
+a draft also survives the card hiding and showing again,
+in memory only.
 
 ⌃C with the prompt focused, or Stop in the status line, is the captain's interrupt of the running turn (`inf:task:interrupt`, `CrewSteer.interruptFromCrewmateTab`), on the path the first mate's `interrupt_crewmate` takes: the task stays active and steerable, the interrupt is an `interrupted` event with `via: "crewmate-tab"`, and the turn's end writes the feed line every interrupt does.
-With no turn running it refuses.
+The status line reads as stopping from the press.
+With no turn running it refuses, and a refusal shows below the message box.
 Esc still hides the card; every other key in the prompt but the dictation key is the prompt's own.
 The dictation key records into the prompt while it has focus, at its caret, with the mark row and microphone lines under it, and Esc while it records abandons the recording before it hides anything (`docs/composer.md`, "Where the words go").
 The prompt's limit is a card reply's 4,000 characters: from 80% the count shows under it, and past it the too-long words show and Enter sends nothing.

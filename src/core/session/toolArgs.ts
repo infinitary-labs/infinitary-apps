@@ -20,7 +20,8 @@ export type JsonSchema = {
   pattern?: string;
   minItems?: number;
   maxItems?: number;
-  additionalProperties?: boolean;
+  /** `false` closes an object, and `true` or a schema opens it to names it does not list. */
+  additionalProperties?: boolean | JsonSchema;
   patternProperties?: Record<string, JsonSchema>;
 };
 
@@ -117,23 +118,45 @@ export function zodShapeOf(schema: JsonSchema, at = "parameters"): Record<string
   );
 }
 
+/**
+ * An object inside a call. One that lists its fields and does not say it is
+ * open refuses any other by name: the served form leaves the closed flag out
+ * (`zodParameter`), and a field dropped in silence reads as one that was kept.
+ */
 function zodObjectOf(schema: JsonSchema, at: string): z.ZodObject {
   if (!schema.properties && !schema.patternProperties && schema.additionalProperties !== false)
     return z.object({}).passthrough();
   if (!schema.properties) throw new Error(`${at}: an object without declared fields`);
   const shape = zodShapeOf(schema, at);
-  if (schema.additionalProperties === false) return z.strictObject(shape);
-  const object = z.object(shape);
-  return schema.additionalProperties === true ? object.passthrough() : object;
+  return schema.additionalProperties ? z.looseObject(shape) : z.strictObject(shape);
 }
 
 const schemaCache = new WeakMap<object, z.ZodObject>();
 
-function compiledSchemaOf(parameters: object): z.ZodObject {
-  const cached = schemaCache.get(parameters);
+type ValidationTool = Pick<BoundTool, "parameters" | "validationFields" | "wholeFields">;
+type WholeSchema = JsonSchema & { properties: Record<string, JsonSchema> };
+
+/** A tool's schema as its command's template and help draw it: a field served open keeps its whole shape. */
+export function commandSchema(tool: { parameters: unknown; wholeFields?: unknown }): WholeSchema {
+  const parameters = tool.parameters as WholeSchema;
+  return tool.wholeFields
+    ? { ...parameters, properties: { ...parameters.properties, ...tool.wholeFields } }
+    : parameters;
+}
+
+export function toolValidationSchema(tool: ValidationTool): WholeSchema {
+  const schema = commandSchema(tool);
+  return tool.validationFields
+    ? { ...schema, properties: { ...schema.properties, ...(tool.validationFields as object) } }
+    : schema;
+}
+
+function compiledSchemaOf(tool: ValidationTool): z.ZodObject {
+  const key = tool.validationFields || tool.wholeFields ? tool : tool.parameters;
+  const cached = schemaCache.get(key);
   if (cached) return cached;
-  const compiled = z.object(zodShapeOf(parameters as JsonSchema));
-  schemaCache.set(parameters, compiled);
+  const compiled = z.object(zodShapeOf(toolValidationSchema(tool)));
+  schemaCache.set(key, compiled);
   return compiled;
 }
 
@@ -219,10 +242,10 @@ export function openedField<T>(schema: z.ZodType<T>, raw: unknown, name: string)
  * followed by the tool's own words for each refused parameter that has them.
  */
 export function validateToolArgs(
-  tool: Pick<BoundTool, "name" | "parameters" | "refusalHints">,
+  tool: ValidationTool & Pick<BoundTool, "name" | "refusalHints">,
   rawArgs: unknown,
 ): { ok: true; data: Record<string, unknown> } | { ok: false; message: string } {
-  const schema = compiledSchemaOf(tool.parameters);
+  const schema = compiledSchemaOf(tool);
   const parsed = schema.safeParse(rawArgs);
   if (parsed.success) return { ok: true, data: parsed.data };
   // i18n-exempt: tool schema refusal served only to the agent

@@ -78,12 +78,19 @@ import SwiftUI
         // value's every member on the main thread.
         view.callAsyncJavaScript("window.phonePanel.pushes(JSON.parse(list))", arguments: ["list": list], in: nil, in: .page, completionHandler: nil)
     }
+    /// What its page last said it holds, and whether that may still show.
+    private var words = PhonePanelSaid()
+    /// What its folded header shows now: nothing once the words are too old to count as current.
+    private(set) var summary: PhonePanelSummary?
+    private var summaryEnds: Task<Void, Never>?
     /// The granted settings its page was mounted with (`PhonePanel.grantedChanges`): a page holds them in its frame's
     /// config, so a change of grant mounts it again; nil before its first load.
     private var granted: [String]?
     /// The captain's tap in its page went to the computer as the panel's press, so a page sends it once; a send that
     /// failed, as one out of reach does, lets the next tap send it again.
     private var pressSent = false
+    /// The person's presses in its page, which the page asks for once its own activation is gone.
+    private let press = CardPress()
 
     init(panel: PhonePanel, card: PhonePanelCardEntry? = nil, session: ReadOnlySession, collapsed: Bool,
          appFiles: @escaping (String, String) async throws(PhonePanelFailure) -> PhonePanelFiles,
@@ -109,6 +116,8 @@ import SwiftUI
         configuration.setURLSchemeHandler(assets, forURLScheme: "app-frame")
         // Through a weak proxy: WebKit keeps its handler, so the host itself would keep its own page alive after the column lets it go.
         configuration.userContentController.addScriptMessageHandler(PanelHostHandler(self), contentWorld: .page, name: "panelHost")
+        configuration.userContentController.addUserScript(CardPresses.script)
+        configuration.userContentController.add(CardPressesReader(press), contentWorld: CardPresses.world, name: CardPresses.handler)
         if card != nil {
             // INF-6926: a card's text box is revealed in the card's own scroller, with a margin under the whole box.
             configuration.userContentController.addUserScript(CardFocus.script)
@@ -126,8 +135,14 @@ import SwiftUI
         view.scrollView.contentInsetAdjustmentBehavior = .never
         view.scrollView.minimumZoomScale = 1; view.scrollView.maximumZoomScale = 1
         view.accessibilityIdentifier = card.map { "panel-card-body-\(panel.id)-\($0.id)" } ?? "panel-body-\(panel.id)"
+        // A collapsed panel's view stays in the column, since WebKit pauses the page of a view outside a window. UIKit
+        // keeps a hidden view from VoiceOver, touches and the keyboard's focus while its page runs on.
+        view.isHidden = collapsed
         // INF-1337: the column's scroller moves this whole view with the finger, which the page cannot tell.
-        view.addGestureRecognizer(PressMoveWatch(moved: { [weak self] in self?.pressMoved() }, tapped: { [weak self] in self?.tapped() }))
+        view.addGestureRecognizer(PressMoveWatch(moved: { [weak self] in self?.pressMoved() }, tapped: { [weak self] in
+            self?.press.tapped()
+            self?.tapped()
+        }))
         self.view = view
         stops.made()
         load()
@@ -221,9 +236,10 @@ import SwiftUI
     private func look() {
         let sight: PhonePanelStops.Sight = if !active { .hidden }
             else if card == nil, panel.ownPresence, !decidedShown { .deciding }
-            else { shown && !collapsed ? .inView : .hidden }
+            else if !shown { .hidden }
+            else { collapsed ? .header : .inView }
         // Before any later push, so the page hears them in order.
-        if stops.see(sight) { remount() } else { catchUp() }
+        if stops.see(sight) { remount() } else { catchUp(); confirm() }
     }
 
     /// The panel changed on the computer (a new version, a stop): a new version draws from its own files.
@@ -242,6 +258,8 @@ import SwiftUI
     func close() {
         loading?.cancel(); loading = nil
         view?.configuration.userContentController.removeScriptMessageHandler(forName: "panelHost", contentWorld: .page)
+        view?.configuration.userContentController.removeScriptMessageHandler(forName: CardPresses.handler, contentWorld: CardPresses.world)
+        press.clear()
         if card != nil {
             view?.configuration.userContentController.removeScriptMessageHandler(forName: CardFocus.handler, contentWorld: CardFocus.world)
         }
@@ -249,6 +267,7 @@ import SwiftUI
         view?.stopLoading(); view?.navigationDelegate = nil; view?.uiDelegate = nil; view = nil
         // What a self-deciding panel said stays through a remount, as the desktop keeps it until the panel leaves.
         input = nil; stand = .loading; hold.clear(); handover.clear()
+        words.clear(); showSummary()
     }
 
     func updateTheme(_ theme: String, colorTheme: PhoneDrawnTheme?) {
@@ -288,7 +307,13 @@ import SwiftUI
     /// Folded, or on a tab that is not showing: its page keeps running and is never stopped for missed pings.
     func setState(collapsed: Bool, shown: Bool, active: Bool) {
         guard collapsed != self.collapsed || shown != self.shown || active != self.active else { return }
+        // Its view stays in the column out of view: no keyboard stays up for a field nobody sees.
+        if collapsed, !self.collapsed { view?.endEditing(true) }
+        let opened = !collapsed && self.collapsed
         self.collapsed = collapsed; self.shown = shown; self.active = active
+        view?.isHidden = collapsed
+        // WebKit tells VoiceOver where a page's words stood at the page's last frame, and the column may have moved since.
+        if opened { view?.evaluateJavaScript("requestAnimationFrame(() => {}); 0", completionHandler: nil) }
         look()
         // Told on the app's return too: the page's answer says its process is still running.
         tellState()
@@ -324,6 +349,7 @@ import SwiftUI
     }
 
     private var hearsNow: Bool { PhonePanelHold.hears(stops.sight, said: said) }
+    private var takesTurns: Bool { card == nil && PhonePanelHold.takesTurns(stops.sight, actsOutOfSight: panel.actsOutOfSight) }
 
     /// The computer's pushes, one live or a replay's in order: the ones its panel hears reach the page now, or its hold
     /// notes them.
@@ -331,22 +357,48 @@ import SwiftUI
         guard stand == .drawn else { return }
         let own = pushes.filter(panel.hears)
         guard !own.isEmpty else { return }
-        if hearsNow { handover.pushes(own) } else { hold.miss(own, keep: card == nil && panel.actsOutOfSight) }
+        if hearsNow { words.handed(); handover.pushes(own) } else { hold.miss(own, keep: takesTurns) }
     }
 
     /// One of the panels' turns (`PhonePanelHold.turnSeconds`): a page in view takes any reread that waited for reach.
     func take(turn: Int) {
         let keepsItselfOff = panel.ownPresence && said && !decidedShown
-        if hearsNow || PhonePanelHold.handsOver(turn: turn, keepsItselfOff: keepsItselfOff) { catchUp() }
+        if hearsNow || PhonePanelHold.handsOver(turn: turn, keepsItselfOff: keepsItselfOff, in: stops.sight) { catchUp() }
+        confirm()
     }
 
     /// Hands the page what it missed.
     private func catchUp() {
         guard stand == .drawn else { return }
-        switch hold.take(hears: hearsNow, acts: card == nil && panel.actsOutOfSight, inReach: session.contact == "in-reach") {
+        switch hold.take(hears: hearsNow, takesTurns: takesTurns, inReach: session.contact == "in-reach") {
         case .nothing: break
-        case .pushes(let missed): handover.pushes(missed)
-        case .reread: handover.then { [weak self] in self?.reread() }
+        case .pushes(let missed): words.handed(); handover.pushes(missed)
+        case .reread: words.handed(); handover.then { [weak self] in self?.reread() }
+        }
+    }
+
+    /// Holds what the page said as current, or asks it to say when all it was handed is drawn (`PhonePanelSaid`).
+    private func confirm() {
+        guard card == nil, stand == .drawn else { return }
+        if let mark = words.confirm(in: stops.sight, current: session.readsCurrent, heard: session.heard) {
+            // Behind the pushes still being written, or the page would answer before it hears them.
+            handover.then { [weak self] in
+                self?.view?.evaluateJavaScript("window.phonePanel?.settle(\(mark))", completionHandler: nil)
+            }
+        }
+        showSummary()
+    }
+
+    private func showSummary() {
+        let now = ContinuousClock.now
+        let next = words.shown(at: now)
+        if next != summary { summary = next }
+        summaryEnds?.cancel()
+        summaryEnds = next == nil ? nil : words.until.map { until in
+            Task { [weak self] in
+                guard (try? await Task.sleep(until: until, clock: .continuous)) != nil else { return }
+                self?.showSummary()
+            }
         }
     }
 
@@ -355,6 +407,13 @@ import SwiftUI
         guard stand == .drawn else { return }
         hold.missReload()
         if hearsNow { catchUp() }
+    }
+
+    /// What the phone holds became the computer's now again, as after it was out of reach: a folded header takes what its
+    /// page missed at once, since its words may have run out meanwhile.
+    func current() {
+        guard stops.sight == .header else { return }
+        catchUp(); confirm()
     }
 
     private func reread() {
@@ -372,6 +431,7 @@ import SwiftUI
                 if case .failure = result { self.stand = .couldNotOpen(PhonePanelFailure.unreadable.sentence); return }
                 self.stand = .drawn
                 self.tellState()
+                self.confirm()
             }
         } catch { stand = .couldNotOpen(PhonePanelFailure.unreadable.sentence) }
     }
@@ -393,6 +453,7 @@ import SwiftUI
         }
         switch type {
         case "loaded": replyHandler(true, nil)
+        case "press": replyHandler(press.holds(take: payload["take"] == .bool(true)), nil)
         case "hash":
             let scripts = payload["scripts"].list.compactMap(\.text)
             guard scripts.reduce(0, { $0 + $1.utf8.count }) <= 262_144 else { replyHandler(nil, PhoneMessages.phonePanelWebTooLarge()); return }
@@ -413,6 +474,12 @@ import SwiftUI
                 decidedShown = shown; said = true
                 look()
             }
+            replyHandler(true, nil)
+        case "summary":
+            words.say(PhonePanelSummary.read(payload["parts"].list)); showSummary()
+            replyHandler(true, nil)
+        case "settled":
+            if let mark = payload["mark"].numeric { words.answered(Int(mark)); showSummary() }
             replyHandler(true, nil)
         case "unresponsive":
             follow(stops.stopped())
@@ -445,7 +512,7 @@ import SwiftUI
             }
             let args = payload["args"].list
             Task {
-                do { replyHandler(try await session.panelAsk(channel, args).foundation, nil) }
+                do { replyHandler(["json": try await session.panelAskText(channel, args)], nil) }
                 catch { replyHandler(nil, error.localizedDescription) }
             }
         default: replyHandler(nil, PhoneMessages.phonePanelWebCannotDo())

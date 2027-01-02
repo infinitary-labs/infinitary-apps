@@ -5,13 +5,19 @@
  *
  * 1. A direction merges a change only when its own words were read as letting
  *    changes merge. Words not read, unclear, or about something else permit
- *    nothing, whatever the merge question answers.
+ *    nothing, whatever the merge question answers. Nor do words that let
+ *    changes merge only into a branch beside the main line, such as staging.
  * 2. A ban that applies leaves the merge to the person, whatever would merge
  *    it: another direction, the project's setting, or one set at the task's
  *    start. A ban on every merge always applies. A ban on some merges applies
  *    unless the merge question, having read it, said the change is outside it.
  * 3. Where the setting merges, an unsure, none or failed answer still merges
  *    when no direction was read as a ban (INF-15048, the maintainer's choice).
+ * 4. A merge a setting makes, with no answer at this version of the questions,
+ *    waits while a direction it depends on is out to be read for the first time,
+ *    neither made nor left to the person, unless what was already read leaves it
+ *    to the person (INF-20895's report: at the first start of an update,
+ *    approvals ended before that read).
  *
  * A bounded check of the real `MergeDirections`, ledger and merge gate with a
  * stand-in decision model: two directions with every reading of their words,
@@ -20,8 +26,9 @@
 import type { DecisionAnswer } from "@shared/decisions";
 import { expect, it } from "vitest";
 import { fakeCrewmate, setup } from "../../../tests/helpers/crewHarness";
-import { wordsRead } from "../../../tests/helpers/mergeReadings";
+import { beforeWordsQuestion, wordsRead } from "../../../tests/helpers/mergeReadings";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { freeSpentMemory } from "../../../tests/helpers/spentMemory";
 import type { ComputerCopiesSide } from "../computers/copies";
 import { nativeServing } from "../decisions/decisionModel";
 import type { MergeDirection } from "../decisions/mergeQuestion";
@@ -42,6 +49,7 @@ type Setting = (typeof SETTINGS)[number];
 const WORDS = [
   "permits",
   "permits-bans-some",
+  "permits-elsewhere",
   "asks",
   "bans-some",
   "bans-all",
@@ -99,6 +107,8 @@ function harness() {
     directions: [] as MergeDirection[],
     words: {} as Record<string, Read>,
     answer: ANSWERS[0] as (typeof ANSWERS)[number],
+    /** What an answer about a direction's words waits for. */
+    hear: Promise.resolve(),
   };
   const owner = () =>
     new MergeDirections(
@@ -124,6 +134,7 @@ function harness() {
             if (questions.merge)
               return { merge: { ...at.answer, version: serving.versions.merge ?? "" } };
             const id = (JSON.parse(String(state.facts.direction)) as { id: string }).id.slice(2);
+            if (questions.words) await at.hear;
             return (
               wordsRead(questions, at.words[id]) ?? {
                 reading: {
@@ -189,7 +200,7 @@ function harness() {
     );
     return !refused;
   };
-  return { at, owner, task, merges };
+  return { h, at, owner, task, merges };
 }
 
 const CARD = {
@@ -224,6 +235,7 @@ it("merges only under words read as permitting it, and never against a ban that 
   at.directions = [TESTS, BILLING];
   for (const tests of WORDS)
     for (const billing of WORDS) {
+      await freeSpentMemory();
       at.words = { [TESTS.id]: tests, [BILLING.id]: billing };
       // A direction's reading is kept for its words, so each pair of readings has its own wording.
       const said = ` Agreed for the readings ${tests} and ${billing}.`;
@@ -245,11 +257,11 @@ it("merges only under words read as permitting it, and never against a ban that 
         }
     }
   expect(wrong.slice(0, 5)).toEqual([]);
-  expect(cases).toBe(9 * 9 * 8 * 3);
-  // Worked out by hand from the rules: 28 asking first, 300 where the project
-  // merges by itself and 72 set at start, so rules that lost a right merge fail here.
-  expect(merged).toBe(28 + 300 + 72);
-});
+  expect(cases).toBe(10 * 10 * 8 * 3);
+  // Worked out by hand from the rules: 32 asking first, 390 where the project
+  // merges by itself and 82 set at start, so rules that lost a right merge fail here.
+  expect(merged).toBe(32 + 390 + 82);
+}, 60_000);
 
 /**
  * The same ban recorded only after the merge question answered, with no
@@ -304,8 +316,86 @@ it("lets no setting merge past a ban read after the answer, for every reading, a
           cases++;
         }
   expect(wrong.slice(0, 5)).toEqual([]);
-  expect(cases).toBe(2 * 3 * 9 * 2);
+  expect(cases).toBe(2 * 3 * 10 * 2);
 });
+
+/**
+ * An update that asks a new question of the directions' words starts with none
+ * of them read, over approvals whose answers an older question gave. Each of
+ * two directions, one of them the direction a start-set merge cites, may have
+ * been read already or not.
+ */
+it("holds a merge a setting makes in place while a direction is first read after an update, for every reading, and settles it on what was read", async () => {
+  const { h, at, owner, task, merges } = harness();
+  const wrong: string[] = [];
+  const bans = (read: Read) => read === "bans-all" || limits(read);
+  const kept = (read: Read) => read !== "failed" && read !== "abstained";
+  let cases = 0;
+  let waited = 0;
+  let merged = 0;
+  for (const setting of ["merges by itself", "set at start"] as const)
+    for (const earlier of ["none", "same facts", "other facts"] as const)
+      for (const known of ["neither", "the cited one", "the other one"] as const)
+        for (const tests of WORDS)
+          for (const billing of WORDS) {
+            await freeSpentMemory();
+            const label = JSON.stringify({ setting, earlier, known, tests, billing });
+            const [cited, other] = [TESTS, BILLING].map((d) => ({
+              ...d,
+              text: `${d.text} ${label}`,
+            }));
+            if (!cited || !other) throw new Error("No directions");
+            const record = task(setting);
+            at.directions = [cited, other];
+            at.answer = { value: "none", outcome: "answered" };
+            if (earlier !== "none") {
+              at.words = { [cited.id]: "permits", [other.id]: "nothing" };
+              await owner().offer(record(), undefined, CARD);
+              beforeWordsQuestion(h.db, earlier === "other facts");
+            }
+            at.words = { [cited.id]: tests, [other.id]: billing };
+            const already = { neither: [], "the cited one": [cited], "the other one": [other] };
+            at.directions = already[known];
+            await owner().readAhead();
+
+            at.directions = [cited, other];
+            const directions = owner();
+            let hear = () => {};
+            at.hear = new Promise((resolve) => (hear = resolve));
+            const reading = directions.readAhead();
+            const read = already[known]
+              .map((d) => at.words[d.id])
+              .filter((one) => one !== undefined);
+            const settled =
+              read.some(bans) ||
+              (setting === "set at start" &&
+                known === "the cited one" &&
+                kept(tests) &&
+                !permits(tests));
+            const now = directions.current(record(), undefined, HEAD);
+            const waits = directions.heard(record()) !== undefined;
+            if (waits === settled || (now === "checking") !== waits || merges(directions, record))
+              wrong.push(`${label} while it is read ${waits ? "waited" : "did not wait"}`);
+            if (waits) waited++;
+
+            hear();
+            await reading;
+            const may =
+              !bans(tests) && !bans(billing) && (setting === "merges by itself" || permits(tests));
+            const does = merges(directions, record);
+            if (does !== may || directions.current(record(), undefined, HEAD) === "checking")
+              wrong.push(`${label} once it was read ${does ? "merged" : "asked"}`);
+            if (does) merged++;
+            cases++;
+          }
+  expect(wrong.slice(0, 5)).toEqual([]);
+  expect(cases).toBe(2 * 3 * 3 * 10 * 10);
+  // Worked out by hand from the rules, for each of the three earlier answers: 100 pairs wait where
+  // neither was read, 70 where the one read is no ban and 30 where a start's own, once read, permits
+  // or got no answer; of the 100, 49 merge by the project's setting and 7 by one set at start.
+  expect(waited).toBe(3 * (100 + 70 + 70 + (100 + 30 + 70)));
+  expect(merged).toBe(3 * 3 * (49 + 7));
+}, 120_000);
 
 /**
  * A merge set at start stands on the cited direction's words even when no

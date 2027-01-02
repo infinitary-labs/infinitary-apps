@@ -6,7 +6,7 @@ import { takeCharacterNotice } from "../character/emoteSignal";
 import { pressTogether } from "./predictedCards";
 import { shownEntry, stackOf } from "./stack";
 import { useShellStore } from "./store";
-import { card, DECIDE, resetShell, settle, throughDoor } from "./storeTestKit";
+import { card, DECIDE, pressesGoAtOnce, resetShell, settle, throughDoor } from "./storeTestKit";
 
 /**
  * Whether the person is typing in the window, as `typingHold.ts` reads it
@@ -190,6 +190,7 @@ describe("a card that would take the stage waits while the person types (docs/ty
 // hold never takes it off the stack (docs/typing-hold.md, "What it holds").
 describe("a card a refused press returns while the person types", () => {
   const REFUSAL = "This card changed while you pressed.";
+  beforeEach(pressesGoAtOnce);
   /** A window whose card presses wait for the answer the test gives them. */
   function pressing(cards: Card[]) {
     const answers: ((value: unknown) => void)[] = [];

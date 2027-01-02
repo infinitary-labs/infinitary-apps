@@ -260,6 +260,8 @@ test("pointing at a crewmate opens its summary, Escape closes it and clicking op
       const detail = await page.evaluate((id) => window.infinitary.tasks.detail(id), task.id);
       const reason = detail.modelReason ? modelReasonLine(detail.modelReason) : null;
       if (!reason) throw new Error("The fixture's routing decision has no wording");
+      const copy = detail.workingCopy;
+      if (!copy?.folder) throw new Error("The seeded crewmate has no working copy");
       // The reasoning and its footnote the preview leaves out show here (INF-2528).
       await expect
         .poll(async () =>
@@ -278,6 +280,8 @@ test("pointing at a crewmate opens its summary, Escape closes it and clicking op
               `^${MODEL_WHY_WORDS.summary}${m.modelWhyStepKind()}.*${m.modelWhyStepModel()}.*${MODEL_WHY_WORDS.notRecorded}$`,
             ),
           ),
+          // Where its crewmate works, and the terminal to open there, are the record's alone.
+          "working-copy": `${copy.name}${copy.folder}${m.recordTerminalOpenHere()}`,
         });
       await expect(
         taskFact(recordCard(page), "why").locator("[data-task-why-steps]"),

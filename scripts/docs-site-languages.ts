@@ -44,7 +44,8 @@ import {
  *   fields, and its headings keep their levels and the English page's ids,
  *   its links to the site's pages lead to its own language's, and its
  *   frontmatter keeps every value but its title and description;
- * - every catalog language's words file has each word the site reads in it.
+ * - every catalog language's words file has each word the site reads in it;
+ * - no page or word holds UTF-8 text read as Latin-1 or Windows-1252.
  *
  *   node scripts/docs-site-languages.ts --check          fails on any of these
  *   node scripts/docs-site-languages.ts --stamp <page>   records that a
@@ -272,6 +273,62 @@ export type SiteLanguages = {
   recorded: ReadonlyMap<string, Readonly<Record<string, string>>>;
 };
 
+/** Windows-1252's letters for the bytes 0x80 to 0x9F it gives one; Latin-1 reads every other byte as its own code point. */
+const WINDOWS_1252_BYTES = [
+  0x80, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8e, 0x91, 0x92, 0x93, 0x94, 0x95, 0x96, 0x97, 0x98, 0x99, 0x9a,
+  0x9b, 0x9c, 0x9e, 0x9f,
+];
+const WINDOWS_1252 = new Map([..."€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ"].map((letter, at) => [letter, WINDOWS_1252_BYTES[at] ?? 0]));
+const CONTINUATION = `[\\u0080-\\u00BF${[...WINDOWS_1252.keys()].join("")}]`;
+/**
+ * What UTF-8 text becomes when something reads its bytes as Latin-1 or
+ * Windows-1252, as "Trò chuyện" became "TrÃ² chuyá»\u0087n": a lead byte's
+ * letter (Â to ô) and as many continuation bytes' letters as it needs.
+ */
+const CANDIDATE = new RegExp(
+  `[\\u00C2-\\u00DF]${CONTINUATION}|[\\u00E0-\\u00EF]${CONTINUATION}{2}|[\\u00F0-\\u00F4]${CONTINUATION}{3}|[\\u0080-\\u009F]`,
+  "gu",
+);
+/**
+ * The scripts the site's languages write in, with Common for punctuation,
+ * symbols and emoji. A French "à" before a no-break space and "»" reads back
+ * as a Samaritan letter, so a candidate counts only when its bytes spell one
+ * of these.
+ */
+const SITE_SCRIPTS = /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Common}]$/u;
+const strictUtf8 = new TextDecoder("utf-8", { fatal: true });
+
+function misDecoded(run: string): boolean {
+  // A C1 control character is never meant on a page; it is a byte Latin-1 read as itself.
+  if (/^[\u0080-\u009F]$/u.test(run)) return true;
+  const bytes = [...run].map((letter) => WINDOWS_1252.get(letter) ?? letter.codePointAt(0) ?? 0);
+  try {
+    return SITE_SCRIPTS.test(strictUtf8.decode(new Uint8Array(bytes)));
+  } catch {
+    return false;
+  }
+}
+
+/** The mis-decoded runs in `text`. */
+export function misDecodedRuns(text: string): string[] {
+  return (text.match(CANDIDATE) ?? []).filter(misDecoded);
+}
+
+/** Each line of `text` holding mis-decoded UTF-8, as `line N ("run", ...)`. */
+export function misDecodedLines(text: string): string[] {
+  return text.split("\n").flatMap((line, at) => {
+    const runs = misDecodedRuns(line);
+    return runs.length > 0 ? [`line ${at + 1} (${runs.map((run) => JSON.stringify(run)).join(", ")})`] : [];
+  });
+}
+
+function misDecodedProblem(file: string, text: string): string[] {
+  const lines = misDecodedLines(text);
+  return lines.length > 0
+    ? [`${file} holds UTF-8 text read as Latin-1 at ${lines.join(", ")}: write those words again as they should read`]
+    : [];
+}
+
 /** Every word the site reads from a words file. */
 const KNOWN_WORDS = new Set<string>([
   ...SIDEBAR_WORDS,
@@ -301,7 +358,15 @@ export function languageProblems(site: SiteLanguages): string[] {
       if (!KNOWN_WORDS.has(key)) problems.push(`words/${tag}.json has "${key}", a word the site does not use`);
     }
   }
+  for (const [name, text] of site.english) problems.push(...misDecodedProblem(name, text));
+  for (const [tag, words] of site.words) {
+    for (const [key, word] of Object.entries(words)) {
+      const runs = typeof word === "string" ? misDecodedRuns(word) : [];
+      if (runs.length > 0) problems.push(`words/${tag}.json's "${key}" holds UTF-8 text read as Latin-1 (${runs.map((run) => JSON.stringify(run)).join(", ")}): write it again as it should read`);
+    }
+  }
   for (const { segment, pages } of site.languages.values()) {
+    for (const [name, text] of pages) problems.push(...misDecodedProblem(`${segment}/${name}`, text));
     for (const name of site.english.keys()) {
       if (!isWhatsNew(name) && !pages.has(name)) problems.push(`${segment}/${name} is missing: English has ${name}`);
     }

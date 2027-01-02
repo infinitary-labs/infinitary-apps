@@ -77,7 +77,7 @@ Nhấn vào đó, và Infinitary gộp khi các sự cố đã được sửa v�
 Đối với thay đổi sắp vào một lô, **Vẫn gộp** cho phép bạn chấp nhận các kiểm tra thất bại ghi trên thẻ, chỉ cho phiên bản này của nhánh.
 Lô vẫn chạy các kiểm tra riêng.
 
-Để yêu cầu một thay đổi thay vào đó, hãy gõ vào ô của thẻ, ô ghi “có gì muốn thêm không?”, rồi nhấn **TrÃ² chuyá»n**.
+Để yêu cầu một thay đổi thay vào đó, hãy gõ vào ô của thẻ, ô ghi “có gì muốn thêm không?”, rồi nhấn **Trò chuyện**.
 Thủy thủ trả lời trong một chuỗi trao đổi bên cạnh thẻ, và cập nhật thẻ khi đã xong.
 
 ## 6. Sau khi gộp {#6-after-the-merge}

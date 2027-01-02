@@ -3,7 +3,8 @@
 On an accepted recommendation,
 `source.asks` in a `merge` row of `decisions.facts_json` keeps what the author said each current direction leaves to the person:
 `yes` for this merge,
-`careful` for Careful work,
+`careful` for all Careful work,
+reviewed or not,
 or `no` (`mergeSourceSchema`,
 `src/shared/authorMerge.ts`).
 The row's verdict `ask:d:<id>` names the direction that holds the merge for the person's click.

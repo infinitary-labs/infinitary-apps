@@ -424,13 +424,14 @@ Where directions apply, the merge card's author recommends whether the change qu
 The host compares the returned facts identifier against the target, head, card, files, destination, account, directions, captain's words, automation and review facts of the current offer.
 The author supplies the applicable maximum rating and review requirement with the citation (`auto_merge` and `merge_source` on the crewmate's card call).
 For example, a direction allowing all low, or up to medium with a Careful pass, has a maximum of medium and requires review when any rating is medium.
-It also says what each current direction leaves to the person (`asks`): `yes` for this merge, `careful` for Careful work, or `no`.
+It also says what each current direction leaves to the person (`asks`): `yes` for this merge, `careful` for all Careful work, reviewed or not, or `no`.
+A direction that asks only under another condition, such as until a review passes, is answered for this merge: `yes` or `no`.
 The host compares those with the task's care:
 any `yes`,
 or `careful` on Careful work,
 holds the merge for the person's click under every permission,
 project and start setting,
-and a passed review never settles it.
+and a passed review never settles a `careful`.
 A direction with no answer holds it too.
 The host checks every dimension and the review covering the offered head (`reviewCoversHead`); high or missing ratings never pass on a recommendation.
 The author's reading of prose is a judgment, not permission: the app checks the direction's scope, confirmation and revision, or the project's actual setting, before recording a decision.

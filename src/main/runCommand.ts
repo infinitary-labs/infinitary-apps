@@ -293,7 +293,7 @@ export function markRunning(
   track?: (record: (step: StartStep) => void) => void,
 ): (end?: RunEnd) => void {
   const path = join(dataDir, RUN_MARKER);
-  let marker: RunMarker = {
+  let marker: Omit<RunMarker, "environment"> & { environment?: RunEnvironment } = {
     pid,
     startedAt: now.toISOString(),
     ...(track ? { progress: { step: "launch" as const, since: now.toISOString() } } : {}),

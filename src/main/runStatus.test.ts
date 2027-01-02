@@ -81,14 +81,18 @@ describe("the status command", () => {
     expect(readFileSync(join(dir, RUN_MARKER), "utf8")).toBe(before);
   });
 
-  it("says voice was not checked, and still reads what an earlier version noted of it", () => {
-    const { dir } = fixture();
-    expect(readRunStatus(dir).environment).toMatchObject({ voice: "unknown" });
-    const marker = JSON.parse(readFileSync(join(dir, RUN_MARKER), "utf8"));
-    marker.environment.voice = "unavailable";
-    writeFileSync(join(dir, RUN_MARKER), JSON.stringify(marker));
-    expect(readRunStatus(dir).environment).toMatchObject({ voice: "unavailable" });
+  it("says voice is unknown, while both files keep the one word an earlier version reads", () => {
+    const { dir, end } = fixture();
+    const kept = (file: string) => JSON.parse(readFileSync(join(dir, file), "utf8")).environment;
+    expect(kept(RUN_MARKER)).toMatchObject({ voice: "unavailable" });
+    expect(readRunStatus(dir)).toMatchObject({
+      run: { environment: { voice: "unknown" } },
+      environment: { voice: "unknown" },
+    });
     expect(statusText(readRunStatus(dir))).toContain(STATUS_WORDS.voice);
+    end();
+    expect(kept(RUN_LAST_STOP)).toMatchObject({ voice: "unavailable" });
+    expect(readRunStatus(dir).lastStop).toMatchObject({ environment: { voice: "unknown" } });
   });
 
   it("notes a run as running before a Mac's Keychain reading arrives, and adds the reading once it does", async () => {

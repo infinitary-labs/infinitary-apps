@@ -14,7 +14,6 @@ import {
   type RunStop,
   RunStopSchema,
 } from "./runCommand";
-import type { RunEnvironment } from "./runEnvironment";
 import { commandWords } from "./workCommand";
 
 export const STATUS_WORDS = {
@@ -79,7 +78,7 @@ export type RunStatus = {
   running: boolean | null;
   run: RunMarker | null;
   lastStop: RunStop | UnrecordedStop | null;
-  environment: RunEnvironment | null;
+  environment: NonNullable<RunMarker["environment"]> | null;
   problems: string[];
 };
 

@@ -9,11 +9,16 @@ export const RunEnvironmentSchema = z.object({
   observedAt: z.string().datetime(),
   display: z.enum(["own", "session", "none", "unknown"]),
   keychain: z.enum(["locked", "unlocked", "absent", "unknown", "not-applicable"]),
-  /** Asked only at a phone's first question; `unavailable` is what an earlier version noted. */
-  voice: z.enum(["unknown", "unavailable"]),
+  /**
+   * Not checked as a run starts, so it reads as unknown. The files keep the
+   * one word an earlier version's window takes: another would hide the whole
+   * record, and so a live run, from it.
+   */
+  voice: z.literal("unavailable").transform(() => "unknown" as const),
   notifications: z.literal("unknown"),
 });
-export type RunEnvironment = z.infer<typeof RunEnvironmentSchema>;
+/** As the files keep it; a reader gets the schema's output. */
+export type RunEnvironment = z.input<typeof RunEnvironmentSchema>;
 
 /**
  * Takes the mark this app's own agent gave the run out of its environment
@@ -60,7 +65,7 @@ export function runEnvironment(options: {
           : "none"
         : "unknown",
     keychain: options.platform === "darwin" ? options.keychain() : "not-applicable",
-    voice: "unknown",
+    voice: "unavailable",
     notifications: "unknown",
   };
 }

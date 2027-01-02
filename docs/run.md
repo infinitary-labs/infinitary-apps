@@ -266,7 +266,7 @@ The environment is explicitly a snapshot **when the command started**, not a liv
   It never asks for the default Keychain: for a run outside the logged-in session, such as a system job, that is the Mac's own unlocked System Keychain while the account's stays locked (INF-1416's check on a disposable Mac).
   An unlocked Keychain promises no sign-in, and a lock changed after start does not change this dated reading.
   Isolated launches never touch the person's Keychain and record unknown; other systems record `not-applicable`, which makes no claim about Linux's separate keyring.
-- `voice`: `unknown`, since a run settles whether this computer can write a phone's words only when a phone first asks; a record from an earlier version says `unavailable`.
+- `voice`: `unknown`, since a run settles whether this computer can write a phone's words only when a phone first asks; the files keep `unavailable`, the one word an earlier version's window reads.
 - `notifications`: `unknown`, since delivery in that session has not been checked.
 
 The status command itself never queries the Keychain or creates a display, so an SSH reader does not substitute its own session's capabilities for the command's.

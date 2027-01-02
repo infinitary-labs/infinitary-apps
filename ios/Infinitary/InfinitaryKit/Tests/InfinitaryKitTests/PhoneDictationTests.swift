@@ -86,12 +86,13 @@ import Testing
     enum Event: String { case speak, check, send, write, fail, drop, hang, back, rest, off, on, tryAgain, leave, come }
     struct Budget { var pieces = 3, drops = 1, hangs = 1, fails = 2, offs = 1, leaves = 1 }
 
-    /// Plays `trace` from the start and says the state it reaches and what can happen there.
-    private func play(_ trace: [Event]) async -> (state: String, can: [Event], done: Bool) {
-        var left = Budget(), spoken = 0, pressed = false, refusedSincePress = false
-        let bench = Bench(), dictation = bench.dictation, home = bench.home
-        await bench.listen()
-        for event in trace {
+    /// One order of events as it happens, on a phone of its own.
+    @MainActor private final class Walk {
+        let bench = Bench()
+        private var left = Budget(), spoken = 0, pressed = false, refusedSincePress = false
+
+        func step(_ event: Event) async {
+            let dictation = bench.dictation, home = bench.home
             switch event {
             case .speak: bench.speak(spoken); spoken += 1
             case .check: dictation.finish()
@@ -113,55 +114,70 @@ import Testing
             await bench.settle()
             if pressed, dictation.refusal(bench.field) != nil { refusedSincePress = true }
         }
-        let after = Comment(rawValue: "after \(trace.map(\.rawValue).joined(separator: " "))")
-        let words = (bench.sent.joined() + bench.text).split(separator: " ").map(String.init)
-        #expect(words == (0..<spoken).prefix(words.count).map { "word\($0)" }, after)
-        let missing = spoken - words.count
-        #expect(dictation.waits(bench.field) == (missing > 0 || dictation.listening != nil), after)
-        // A send takes every spoken word, and a press that nothing refused goes once they are in.
-        #expect(bench.sent.count <= 1 && (bench.sent.isEmpty || missing == 0), after)
-        if pressed, missing == 0, !refusedSincePress { #expect(bench.sent.count == 1, after) }
 
-        let refused = dictation.refusal(bench.field) != nil
-        var can: [Event] = []
-        if !home.asked.isEmpty { can.append(.write) }
-        if !home.takesSpeech { can.append(.back) }
-        if bench.rests > 0 { can.append(.rest) }
-        if !dictation.view.offered { can.append(.on) }
-        if refused { can.append(.tryAgain) }
-        if bench.hold == nil { can.append(.come) }
-        #expect(missing == 0 || !can.isEmpty, "a piece nobody sends again \(after)")
-        if dictation.listening != nil {
-            if spoken < left.pieces { can.append(.speak) }
-            can += [.check, .send]
+        /// Checks the rule where the order stands, and says that state and what can happen there.
+        func look(_ trace: [Event]) -> (state: String, can: [Event], done: Bool) {
+            let dictation = bench.dictation, home = bench.home
+            func after() -> Comment { Comment(rawValue: "after \(trace.map(\.rawValue).joined(separator: " "))") }
+            let words = (bench.sent.joined() + bench.text).split(separator: " ").map(String.init)
+            #expect(words == (0..<spoken).prefix(words.count).map { "word\($0)" }, after())
+            let missing = spoken - words.count
+            #expect(dictation.waits(bench.field) == (missing > 0 || dictation.listening != nil), after())
+            // A send takes every spoken word, and a press that nothing refused goes once they are in.
+            #expect(bench.sent.count <= 1 && (bench.sent.isEmpty || missing == 0), after())
+            if pressed, missing == 0, !refusedSincePress { #expect(bench.sent.count == 1, after()) }
+
+            let refused = dictation.refusal(bench.field) != nil
+            var can: [Event] = []
+            if !home.asked.isEmpty { can.append(.write) }
+            if !home.takesSpeech { can.append(.back) }
+            if bench.rests > 0 { can.append(.rest) }
+            if !dictation.view.offered { can.append(.on) }
+            if refused { can.append(.tryAgain) }
+            if bench.hold == nil { can.append(.come) }
+            #expect(missing == 0 || !can.isEmpty, "a piece nobody sends again \(after())")
+            if dictation.listening != nil {
+                if spoken < left.pieces { can.append(.speak) }
+                can += [.check, .send]
+            }
+            if left.fails > 0, !home.asked.isEmpty { can.append(.fail) }
+            if left.drops > 0, home.takesSpeech { can.append(.drop) }
+            if left.hangs > 0, !home.asked.isEmpty { can.append(.hang) }
+            if left.offs > 0, dictation.view.offered { can.append(.off) }
+            if left.leaves > 0 { can.append(.leave) }
+            let state = "\(left.pieces) \(left.drops) \(left.hangs) \(left.fails) \(left.offs) \(left.leaves) "
+                + "\(bench.hold != nil) \(spoken) \(pressed) \(refusedSincePress) \(bench.text)|\(bench.sent.joined(separator: ","))|\(home.takesSpeech) \(bench.rests) "
+                + "\(home.asked.map { "\(Bench.piece($0.pcm))" }.joined(separator: ",")) \(dictation.view.offered) \(dictation.listening != nil) \(dictation.sends != nil) "
+                + dictation.pieces.kept.map { "\($0.number)\($0.refused?.rawValue ?? "")\($0.tried)" }.joined(separator: ",")
+            return (state, can, missing == 0 && dictation.listening == nil)
         }
-        if left.fails > 0, !home.asked.isEmpty { can.append(.fail) }
-        if left.drops > 0, home.takesSpeech { can.append(.drop) }
-        if left.hangs > 0, !home.asked.isEmpty { can.append(.hang) }
-        if left.offs > 0, dictation.view.offered { can.append(.off) }
-        if left.leaves > 0 { can.append(.leave) }
-        let state = "\(left) \(bench.hold != nil) \(spoken) \(pressed) \(refusedSincePress) \(bench.text)|\(bench.sent)|\(home.takesSpeech) \(bench.rests) "
-            + "\(home.asked.map { Bench.piece($0.pcm) }) \(dictation.view.offered) \(dictation.listening != nil) \(dictation.sends != nil) "
-            + "\(dictation.pieces.kept.map { "\($0.number)\($0.refused?.rawValue ?? "")\($0.tried)" })"
-        let done = missing == 0 && dictation.listening == nil
-        await bench.end()
-        return (state, can, done)
     }
 
     /// Every order of events up to the budget runs on the phone's real class; an order that reaches a state already tried
-    /// goes no further. The microphone and the computer are models.
+    /// goes no further. The microphone and the computer are models. A walk goes on from each new state with the first thing
+    /// that can happen there and leaves the others to walks of their own: starting over for each order held the main
+    /// thread long enough for other tests to run out of time.
     @Test func everyPieceGivesItsWordsOnceAndInOrderAndSendWaitsForThem() async {
         var seen: Set<String> = [], left: [[Event]] = [[]], at = 0, ends = 0
         while at < left.count {
-            let trace = left[at]
+            var trace = left[at]
             at += 1
-            let (state, can, done) = await play(trace)
-            guard seen.insert(state).inserted else { continue }
-            // Nothing is left to say or send, so no later event changes the words.
-            if done { ends += 1; continue }
-            left += can.map { trace + [$0] }
+            let walk = Walk()
+            await walk.bench.listen()
+            for event in trace { await walk.step(event) }
+            while true {
+                let (state, can, done) = walk.look(trace)
+                guard seen.insert(state).inserted else { break }
+                // Nothing is left to say or send, so no later event changes the words.
+                if done { ends += 1; break }
+                guard let next = can.first else { break }
+                left += can.dropFirst().map { trace + [$0] }
+                trace.append(next)
+                await walk.step(next)
+            }
+            await walk.bench.end()
         }
-        print("dictation orders: \(seen.count) states, \(ends) finished")
+        print("dictation orders: \(seen.count) states, \(ends) finished, \(left.count) walks")
         #expect(seen.count > 1000 && ends > 100)
     }
 

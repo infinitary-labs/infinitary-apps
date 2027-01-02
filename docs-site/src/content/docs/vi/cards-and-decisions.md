@@ -122,7 +122,7 @@ Cách viết rất dài, hoặc gần như không có gì chung với cách vi�
 Mọi thẻ đều có một ô dưới phần thân ghi “có gì muốn thêm không?”, trừ thẻ chào mừng.
 Câu trả lời dưới một thẻ được hiển thị khi thuyền phó của bạn đang ngừng hoạt động sẽ chờ đến khi thuyền phó trở lại, và thẻ vẫn ở đó cho đến khi thuyền phó trả lời tại đó.
 
-- Gõ vào ô và nhấn **TrÃ² chuyá»n** để gửi câu trả lời mà không chọn.
+- Gõ vào ô và nhấn **Trò chuyện** để gửi câu trả lời mà không chọn.
 - Gõ vào ô và nhấn một lựa chọn để gửi lời của bạn kèm lựa chọn đó.
 
 Hình ảnh hoặc tệp bạn đính kèm ở lại nơi bạn đã thêm cho đến khi bạn gửi.
@@ -132,7 +132,7 @@ Câu trả lời gửi từ đó sẽ không kèm theo chúng.
 Câu trả lời được gửi tới người đã viết thẻ.
 Trên một thẻ do chính Infinitary đưa ra, câu trả lời được gửi tới thủy thủ đã yêu cầu thẻ đó, hoặc nếu không thì tới thuyền phó của bạn.
 Câu trả lời đầu tiên mở một chuỗi trao đổi bên cạnh thẻ, và người viết trả lời tại đó.
-Ô trả lời và các nút của thẻ chuyển xuống cuối chuỗi trao đổi, với **TrÃ² chuyá»n** vẫn ở cuối, sau lựa chọn chính.
+Ô trả lời và các nút của thẻ chuyển xuống cuối chuỗi trao đổi, với **Trò chuyện** vẫn ở cuối, sau lựa chọn chính.
 Khi người viết thay đổi thẻ để trả lời, thẻ được sửa ngay tại chỗ, và chuỗi trao đổi ghi lại điều đó.
 Để gấp chuỗi trao đổi trở lại vào thẻ, hãy nhấn ⌘\ (Ctrl+\ trên Linux và Windows).
 
@@ -183,7 +183,7 @@ Một dải ở cuối cửa sổ liệt kê các phím đang dùng được cho
 
 Mỗi ghi chú chờ trong chuỗi trao đổi, được ghi **Chưa gửi**, với **Sửa** và **Gỡ bỏ**.
 **Chỉ vào** tắt sau mỗi ghi chú, nên hãy nhấn lại cho phần tiếp theo.
-Khi có hai ghi chú đang chờ, **TrÃ² chuyá»n** đổi thành **Gửi 2 ghi chú**, và gửi chúng cùng nhau thành một câu trả lời.
+Khi có hai ghi chú đang chờ, **Trò chuyện** đổi thành **Gửi 2 ghi chú**, và gửi chúng cùng nhau thành một câu trả lời.
 Người viết thẻ đọc từng ghi chú cùng với phần mà nó chỉ vào, và với vị trí của nó bằng lời: lựa chọn hoặc dòng chứa những từ bạn đã chọn, câu hỏi hoặc tiêu đề phía trên, và trên thẻ của một tự động hóa là việc có dòng chứa những từ đó.
 Vì vậy, một ghi chú trên một từ mà thẻ lặp lại nhiều lần vẫn đến đúng câu hỏi bạn muốn nói.
 Thuyền phó của bạn chỉ chuyển ghi chú đến nhiệm vụ hoặc mục mà vị trí đó nêu tên; khi vị trí có thể chỉ nhiều mục, nó hỏi bạn trong chuỗi trao đổi của thẻ xem bạn muốn nói mục nào trước khi chuyển ghi chú.
@@ -244,7 +244,7 @@ Mỗi lý do khiến bạn muốn một thẻ biến mất có một cách riên
 - **Không còn áp dụng**: gõ lý do rồi nhấn **Từ chối**. Thẻ đóng lại, và người viết bỏ câu hỏi đó.
 - **Chưa phải lúc**: nhấn **Đặt sang một bên**. Thẻ được ẩn đi, và công việc của nó vẫn chờ bạn.
 - **Lúc khác**: trong chuỗi trao đổi, nói khi nào bạn muốn xem lại thẻ. Tác giả hoãn thẻ, và thẻ tự quay lại lúc đó.
-- **Muốn trao đổi thêm**: gõ lời của bạn rồi nhấn **TrÃ² chuyá»n**. Thẻ vẫn mở trong khi người viết trả lời, sửa lại hoặc rút lại thẻ.
+- **Muốn trao đổi thêm**: gõ lời của bạn rồi nhấn **Trò chuyện**. Thẻ vẫn mở trong khi người viết trả lời, sửa lại hoặc rút lại thẻ.
 - **Đã xem và xong**: nhấn **Đóng** trên một thẻ đã kết thúc, hoặc **Đã hiểu** trên một ghi chú. Thẻ rời khỏi màn hình của bạn và hồ sơ vẫn giữ nguyên.
 
 ## Tìm từ trong thẻ {#finding-words-in-a-card}

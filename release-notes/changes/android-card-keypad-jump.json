@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "android-card-keypad-jump",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A card keeps the field you tap in view when the keyboard opens on Android",
+      "body": "On Android, tapping a text field or button low on a card could send it off the top of the screen as the keyboard opened, and the top of the card could then not be reached. The card now keeps it in view above the keyboard.",
+      "noPicture": "No new screen or styling: the fix stops the tapped field from moving off screen when the keyboard opens.",
+      "noDocsSite": "No docs site page describes how a card holds its place when the Android keyboard opens.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
+import android.graphics.RectF
 import android.net.Uri
 import android.os.Build
 import android.view.WindowManager
@@ -54,6 +55,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,6 +68,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -82,6 +85,9 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -751,6 +757,7 @@ private fun CardLine(card: PhoneCard, open: () -> Unit) {
 }
 
 /** The request card's own steps, thread and reply, over the page. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BrowserCardSheet(card: PhoneCard, session: PhoneSession, onClose: () -> Unit) {
     val palette = LocalPalette.current
@@ -762,6 +769,15 @@ private fun BrowserCardSheet(card: PhoneCard, session: PhoneSession, onClose: ()
     val typed by drafts.words.collectAsState()
     val threads by session.threads.collectAsState()
     val changesOff by session.changesOff.collectAsState()
+    val scroll = rememberScrollState()
+    val keyboardUp = WindowInsets.isImeVisible
+    val content = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    var bodyAt by remember(card.id) { mutableFloatStateOf(0f) }
+    var bodyBox by remember(card.id) { mutableStateOf<RectF?>(null) }
+    val density = LocalDensity.current.density
+    val margin = with(LocalDensity.current) { PhoneTheme.space4.roundToPx() }
+    val typedBox = if (keyboardUp) bodyBox?.let { Rect(0f, bodyAt + it.top * density, 1f, bodyAt + it.bottom * density) } else null
+    RestsTypedBox(typedBox, scroll, margin)
     var bodyHeight by remember(card.id) { mutableIntStateOf(48) }
     var stopped by remember(card.id) { mutableStateOf(false) }
     var read by remember(card.id) { mutableStateOf<JsonElement?>(null) }
@@ -797,14 +813,17 @@ private fun BrowserCardSheet(card: PhoneCard, session: PhoneSession, onClose: ()
     PhoneSheet(frosted = false, onClose = onClose, tall = true) {
         ViewerHead(PhoneCardWords.threadCard, onClose, PhoneMessages.`phoneCommonClose`(), doneTag = "browser-card-close")
         Column(
-            Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).padding(PhoneTheme.space4),
+            Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(scroll).onPlaced { content[0] = it }.padding(PhoneTheme.space4),
             verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4),
         ) {
             Text(card.title, style = PhoneFonts.title.ownDirectionFromLeading(), color = palette.text, modifier = Modifier.semantics { heading() })
             if (CardBody.supported && !stopped) key(card.id, WebRenderer.generation) {
                 Box {
                     AndroidView(
-                        modifier = Modifier.fillMaxWidth().height(bodyHeight.dp),
+                        modifier = Modifier.fillMaxWidth().height(bodyHeight.dp)
+                            .onGloballyPositioned { placed ->
+                                content[0]?.takeIf { it.isAttached && placed.isAttached }?.localBoundingBoxOf(placed, clipBounds = false)?.let { bodyAt = it.top }
+                            },
                         factory = { viewContext ->
                             val events = object : CardBody.Events {
                                 override fun drawn(height: Int) { bodyHeight = height }
@@ -820,6 +839,7 @@ private fun BrowserCardSheet(card: PhoneCard, session: PhoneSession, onClose: ()
                                 override fun present(presentation: JsonElement) {}
                                 override fun sound(clip: JsonElement) {}
                                 override fun expand(place: PhoneCardPlace) {}
+                                override fun focus(box: RectF?) { bodyBox = box }
                                 // The page is on screen already, so a press that opens it shows nothing new.
                                 override suspend fun action(id: String, value: JsonElement): JsonElement = pressFromBody(
                                     session, card, id, listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("frame"), value, card.submission(read)), context,

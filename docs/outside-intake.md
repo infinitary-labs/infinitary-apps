@@ -2563,6 +2563,10 @@ It checks each draft:
     one or several,
     its first or a later one,
     carries no mark and gave no result of that step or evaluation.
+    For a bug's reply after its reproduce step,
+    the reply with which GitHub closed the bug and the reopening one after it hold nothing ("Rechecked closes"),
+    though each carries a mark:
+    the reopening one promised this answer.
     A crew reply before that act holds nothing:
     when someone else wrote after a bug's welcome and the crew answered them with no mark,
     only that answer counts,
@@ -4201,8 +4205,8 @@ The bracketed sentence is for a high priority bug ("Which bugs the crew takes"),
 whose reproduce step the round then files as for any such bug.
 An answer that shows nothing the close missed gets a short reply with no mark.
 
-The mark opens the issue and adds `closed wrongly`;
-both labels stay on, so the close still counts when a later fix closes the issue.
+The mark opens the issue, takes `duplicate` off and adds `closed wrongly`;
+that label and `closed as settled` stay on, so the close still counts when a later fix closes the issue.
 An issue someone opens by hand counts while it is open,
 and any later mark that closes nothing labels it too.
 

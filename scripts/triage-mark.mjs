@@ -125,6 +125,8 @@ export async function applyDisposition({ github, owner, repo, issue, disposition
     ...HANDOFF_LABELS.filter((name) => !keep.includes(name)),
     ...(rule.add.includes(WAITING) ? [] : [WAITING]),
     ...(rule.remove ?? []),
+    // It was closed as a repeat, and is none.
+    ...(wronglyClosed ? ["duplicate"] : []),
   ]);
   if (rule.close && issue.state === "open")
     await github.rest.issues.update({

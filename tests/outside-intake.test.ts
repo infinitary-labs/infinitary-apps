@@ -286,7 +286,7 @@ describe("the triage mark", () => {
         for (const state of ["open", "closed"]) {
           if (disposition === "changes-requested") continue;
           const item = {
-            ...issue(["bug", ...(settled ? ["closed as settled"] : [])]),
+            ...issue(["bug", "duplicate", ...(settled ? ["closed as settled"] : [])]),
             state,
             state_reason: state === "closed" ? "completed" : null,
           };
@@ -304,6 +304,7 @@ describe("the triage mark", () => {
           ).toBe(wrong && state === "closed");
           expect(api.labels.has("closed wrongly"), what).toBe(wrong);
           expect(api.labels.has("closed as settled"), what).toBe(settled);
+          expect(api.labels.has("duplicate"), what).toBe(!wrong);
         }
   });
 

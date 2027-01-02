@@ -390,7 +390,7 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   | `released` | adds `released` | as completed, if still open |
   | `pr-welcome` (issues only) | adds `pr-welcome` and takes `accepted` off | no |
 
-  A disposition that closes nothing opens an issue closed as not planned again, or one labeled `closed as settled`, which it also labels `closed wrongly`,
+  A disposition that closes nothing opens an issue closed as not planned again, or one labeled `closed as settled`, which it also labels `closed wrongly` with `duplicate` taken off,
   such as a declined idea whose author said what the answer missed (`docs/outside-intake.md`,
   "The reply that turns an idea down").
   Every disposition also takes `closed by timer` off,

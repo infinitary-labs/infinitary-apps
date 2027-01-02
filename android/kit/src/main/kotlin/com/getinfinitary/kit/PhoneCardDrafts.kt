@@ -639,6 +639,14 @@ class PhoneCardDrafts(
         sync.changed(cardId, before, local(cardId))
     }
 
+    /** What the computer's welcome lists of what a draft may hold, said before [welcome] reads the drafts. */
+    internal fun welcomed(changes: Set<String>) {
+        readsReviewModels(PhoneContract.reviewModelMenu in changes)
+        readsAllow(PhoneContract.allowMenu in changes)
+        readsBuildSettings(PhoneContract.buildMenu in changes)
+        saysWaiting(PhoneContract.filesWaiting in changes)
+    }
+
     /** What the welcome said of model picks, said before [welcome] reads the drafts. */
     internal fun readsReviewModels(takes: Boolean) { _takesReviewModels.value = takes }
 

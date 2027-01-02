@@ -972,10 +972,7 @@ class PhoneSession(
         homeHoldsTranscripts = PhoneContract.crewmateTranscriptHeld in changes
         homeReadsSkips = PhoneContract.cardAnswerSkipped in changes
         homeKeepsDrafts = PhoneContract.cardDrafts in changes
-        drafts.readsReviewModels(PhoneContract.reviewModelMenu in changes)
-        drafts.readsAllow(PhoneContract.allowMenu in changes)
-        drafts.readsBuildSettings(PhoneContract.buildMenu in changes)
-        drafts.saysWaiting(PhoneContract.filesWaiting in changes)
+        drafts.welcomed(changes)
         homeStampsFeed = PhoneContract.feedPushStamp in changes
         homeHearsShown = PhoneContract.catchUpShown in changes
         usage.welcomed(changes)

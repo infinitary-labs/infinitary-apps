@@ -9,3 +9,14 @@ reviewed ru/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f3317
 reviewed vi/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f33171a55a625 lines=523a1185,4b325399,19ec7a12
 reviewed zh-hans/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f33171a55a625 lines=523a1185,4b325399,19ec7a12
 reviewed zh-hant/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f33171a55a625 lines=523a1185,4b325399,19ec7a12
+reviewed ar/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f33171a55a625 lines=4b325399,f6cf96f2
+reviewed de/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f33171a55a625 lines=4b325399,f6cf96f2
+reviewed es/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f33171a55a625 lines=4b325399,f6cf96f2
+reviewed fr/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f33171a55a625 lines=4b325399,f6cf96f2
+reviewed ja/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f33171a55a625 lines=4b325399,f6cf96f2
+reviewed ko/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f33171a55a625 lines=4b325399,f6cf96f2
+reviewed pt-br/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f33171a55a625 lines=4b325399,f6cf96f2
+reviewed ru/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f33171a55a625 lines=4b325399,f6cf96f2
+reviewed vi/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f33171a55a625 lines=4b325399,f6cf96f2
+reviewed zh-hans/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f33171a55a625 lines=4b325399,f6cf96f2
+reviewed zh-hant/cards-and-decisions.md #the-reply-field-and-the-thread read=c94f33171a55a625 lines=4b325399,f6cf96f2

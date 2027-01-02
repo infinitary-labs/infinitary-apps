@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "leftover-run-folder-says-why",
+      "reason": "Internal: a test's home now finishes what it is still saving before it counts as stopped, so a test run that passed no longer fails over a folder written again after its removal, and a run that does fail over one says what it holds and why it is still there. The app itself is unchanged."
+    }
+  ]
+}

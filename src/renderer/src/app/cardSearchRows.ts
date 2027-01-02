@@ -9,7 +9,8 @@ import type { ShellState } from "./store";
 export type CardSearchState = Pick<
   ShellState,
   "cards" | "heldBackCardIds" | "unreadCardIds" | "cardIndex" | "records" | "thisMac"
->;
+> &
+  Partial<Pick<ShellState, "typingHeldCardIds">>;
 
 export type CardSearchRow = {
   cardId: string;
@@ -106,7 +107,7 @@ function waitRefusal(card: Card, wait: CardWait | undefined, mac: ShellState["th
  * of them, in its title, its task's title, its task key, its project or its
  * author; those holding more come first, and cards holding as many keep the
  * order the list has untyped: the pager's, then put aside by newest, then
- * held back by the project focus, then waiting, each card followed by the
+ * held back by the project focus or typing, then waiting, each card followed by the
  * rows inside it.
  */
 export function cardSearchRows(
@@ -200,7 +201,10 @@ export function cardSearchRows(
   };
   group(onStack, (card) => (card.id !== shown && unread.has(card.id) ? "new" : "shown"));
   group(aside, () => "aside");
-  group(other, () => "held");
+  // Held back by the project focus, or for a moment while the person types,
+  // after which it comes as if it arrived then (docs/typing-hold.md).
+  const typing = new Set(shell.typingHeldCardIds);
+  group(other, (card) => (typing.has(card.id) ? "new" : "held"));
   group(waiting, (card) => (facts(card).away === true ? "away" : "waiting"));
   // A stable sort keeps the untyped order among cards holding as many words.
   return listed.sort((a, b) => b.holds - a.holds).map(({ row }) => row);

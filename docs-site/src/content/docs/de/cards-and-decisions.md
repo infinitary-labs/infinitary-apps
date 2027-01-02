@@ -11,6 +11,7 @@ Karten erscheinen in der Mitte des Fensters, über deinem ersten Offizier.
 
 Wenn mehr als eine Karte wartet, bilden sie einen Stapel, und du siehst jeweils eine.
 Eine neue Karte kommt an, ohne die zur Seite zu schieben, die du gerade liest.
+Während du im Fenster tippst, etwa im Nachrichtenfeld oder im Antwortfeld einer Karte, wartet eine Karte, die nach vorne käme, bis du aufhörst: wenn du sendest, das Feld leerst oder verlässt, oder nach zehn Sekunden ohne Tippen.
 Unter Karten derselben Art kommen die zu dringenderen Aufgaben zuerst, danach die ältesten; ändert sich die Priorität einer Aufgabe, ordnen sich die Karten neu, ohne die zu verschieben, die du gerade liest.
 
 - **Nächste Karte anzeigen**: ⇧⌘] (Ctrl+Shift+] unter Linux und Windows).

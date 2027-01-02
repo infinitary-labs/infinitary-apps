@@ -352,6 +352,7 @@ const isolatedUnit = [
   "src/renderer/src/app/cardDrafts.test.ts",
   "src/renderer/src/app/commandRefusals.test.ts",
   "src/renderer/src/app/composer.test.ts",
+  "src/renderer/src/app/typingHoldStack.test.ts",
   "src/renderer/src/app/savedCardAnswers.test.ts",
   "src/renderer/src/app/stack.test.ts",
   "src/renderer/src/app/stackActions.test.ts",

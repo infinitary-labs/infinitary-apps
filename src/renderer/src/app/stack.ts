@@ -325,7 +325,8 @@ export function visibleStack(
 /**
  * Cards worth showing: on the stage (not awaiting their author's first
  * close-out - the core says which, docs/card-threads.md), not minimized, and
- * not held back by this window's project filter (`heldBackCardIds`).
+ * not held back by this window (`heldBackCardIds`: by the project focus or
+ * while the person types).
  */
 export function visibleCards(cards: Card[], aside: readonly string[] = []): Card[] {
   return cards.filter((card) => onStage(card) && !card.minimized && !aside.includes(card.id));
@@ -513,7 +514,10 @@ export type StackState = {
   records: OpenRecord[];
   cardIndex: number;
   unreadCardIds: string[];
-  /** Cards the project focus holds back off the stack (docs/project-focus.md). */
+  /**
+   * Cards held back off the stack: by the project focus
+   * (docs/project-focus.md), or while the person types (docs/typing-hold.md).
+   */
   heldBackCardIds: string[];
   cardsSeeded: boolean;
   /**

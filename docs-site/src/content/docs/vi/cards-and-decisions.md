@@ -11,6 +11,7 @@ Thẻ hiện lên ở giữa cửa sổ, phía trên thuyền phó của bạn.
 
 Khi có nhiều hơn một thẻ đang chờ, chúng xếp thành một chồng, và bạn thấy từng thẻ một.
 Một thẻ mới đến mà không đẩy thẻ bạn đang đọc sang một bên.
+Khi bạn đang gõ trong cửa sổ, chẳng hạn trong ô tin nhắn hoặc ô trả lời của một thẻ, thẻ nào sẽ hiện lên phía trước sẽ chờ đến khi bạn dừng: khi bạn gửi, xóa trống ô hoặc rời khỏi ô, hoặc sau mười giây không gõ.
 Trong các thẻ cùng loại, thẻ về tác vụ khẩn cấp hơn đứng trước, rồi đến thẻ cũ nhất; khi mức ưu tiên của một tác vụ thay đổi, các thẻ được sắp xếp lại mà không di chuyển thẻ bạn đang đọc.
 
 - **Hiện thẻ tiếp theo**: ⇧⌘] (Ctrl+Shift+] trên Linux và Windows).

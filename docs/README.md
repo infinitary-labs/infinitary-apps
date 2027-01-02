@@ -117,6 +117,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `task-board.md`: the task board, its lanes, tiles and keys.
 - `task-card-tabs.md`: the task card's tabs, the Crewmate tab's transcript and prompt, and Browser tabs.
 - `project-focus.md`: the project focus, the top bar's project pill and what it narrows.
+- `typing-hold.md`: the typing hold, which keeps a new card off the stage while the person types.
 
 ## The window
 

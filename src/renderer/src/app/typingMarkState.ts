@@ -4,8 +4,8 @@ import { useInstalledKeymap } from "../design/core/installedKeys";
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import { useCommandKeys } from "./keyHints";
 import { useKeyReminders } from "./keyReminderState";
-import { typingTarget } from "./notTypingKeys";
 import { useShellStore } from "./store";
+import { typingTarget } from "./typingTarget";
 
 let report: { frame: HTMLIFrameElement; typing: boolean } | undefined;
 const changes = new EventTarget();

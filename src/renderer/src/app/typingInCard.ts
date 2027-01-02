@@ -1,4 +1,4 @@
-import { TYPING_CONTROL_SELECTOR } from "@shared/keyboardOffer";
+import { typingTarget } from "./typingTarget";
 
 /**
  * Whether a person is typing in the shown card (docs/card-authoring.md,
@@ -10,9 +10,5 @@ export function typingInShownCard(): boolean {
   const active = document.activeElement;
   if (!(active instanceof HTMLElement) || !active.closest('[data-window-region="card"]'))
     return false;
-  return (
-    active instanceof HTMLIFrameElement ||
-    active.isContentEditable ||
-    active.matches(TYPING_CONTROL_SELECTOR)
-  );
+  return active instanceof HTMLIFrameElement || typingTarget(active);
 }

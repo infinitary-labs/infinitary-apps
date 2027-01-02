@@ -65,6 +65,7 @@ import {
 import { linkNow, noteChange, sendWatched } from "./sentChanges";
 import { heldEntryId, LIST_LEAST, listRests, reconcileStack, shownEntry, stackOf } from "./stack";
 import type { ShellGet, ShellSet, ShellState } from "./store";
+import { typingHeldAfter, typingInWindow, watchTypingHold } from "./typingHold";
 import { typingInShownCard } from "./typingInCard";
 
 /**
@@ -399,6 +400,17 @@ const crewIds = (presses: readonly Press[]): string[] =>
 const replyCards = (presses: readonly Press[]): string[] =>
   presses.flatMap(({ intent }) => (intent.kind === "reply" ? [intent.card] : []));
 
+/**
+ * The cards a bring back drawn now brings to the stage: those still drawn
+ * back, and those the home's list has just shown back.
+ */
+const broughtBack = (presses: readonly Press[], ended: readonly EndedPress[]): string[] => [
+  ...presses.flatMap(({ intent }) => (intent.kind === "bringBack" ? [intent.card] : [])),
+  ...ended.flatMap(({ press: { intent }, end }) =>
+    intent.kind === "bringBack" && end === "held" ? [intent.card] : [],
+  ),
+];
+
 const keyedBy = <T>(values: Record<string, T>, keeps: (id: string) => boolean): Record<string, T> =>
   Object.fromEntries(Object.entries(values).filter(([id]) => keeps(id)));
 
@@ -587,12 +599,23 @@ export function predictionSlice(
       const returning = new Set(
         back.flatMap(({ press: { intent } }) => (isCardIntent(intent) ? [intent.card] : [])),
       );
+      // A card a refusal returns is no arrival, so it never takes the stage by its own claim.
+      const forStack = drawn.map((card) =>
+        returning.has(card.id) ? { ...card, holdsPlace: undefined } : card,
+      );
+      const inShownCard = typingInShownCard();
+      const typingHeldCardIds = typingHeldAfter(
+        s,
+        forStack,
+        holdOf(s),
+        new Set([...returning, ...broughtBack(presses, ended)]),
+        { inWindow: typingInWindow(), inShownCard },
+      );
       const reconciled = reconcileStack(
         s,
-        // A card a refusal returns is no arrival, so it never takes the stage by its own claim.
-        drawn.map((card) => (returning.has(card.id) ? { ...card, holdsPlace: undefined } : card)),
-        holdOf(s),
-        typingInShownCard(),
+        forStack,
+        holdOf({ ...s, typingHeldCardIds }),
+        inShownCard,
       );
       noticed = reconciled.noticed;
       const after = { ...s, ...reconciled.state, cards: drawn };
@@ -612,6 +635,7 @@ export function predictionSlice(
         ...(heard.cards ? keptFor({ ...s, ...next }, cards) : {}),
         cards: drawn,
         ...reconciled.state,
+        typingHeldCardIds,
         returnedCardIds: returned,
         unreadCardIds: [...new Set([...reconciled.state.unreadCardIds, ...returned])],
       };
@@ -619,6 +643,7 @@ export function predictionSlice(
     // A card landed behind the shown one: the character's notice pulse, a
     // side channel like the emotes - never shell state.
     if (noticed > 0) requestCharacterNotice();
+    if (get().typingHeldCardIds.length > 0) watchTypingHold();
     for (const one of ended) finish(one);
     for (const { id, state } of presses) {
       const sent = sentRequests.get(id);

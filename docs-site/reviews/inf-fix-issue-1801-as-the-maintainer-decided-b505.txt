@@ -1,0 +1,12 @@
+reviewed ar/cards-and-decisions.md #the-stack read=d92aa06cf9111619 lines=703e4df3
+reviewed de/cards-and-decisions.md #the-stack read=d92aa06cf9111619 lines=703e4df3
+reviewed es/cards-and-decisions.md #the-stack read=d92aa06cf9111619 lines=703e4df3
+reviewed fr/cards-and-decisions.md #the-stack read=d92aa06cf9111619 lines=703e4df3
+reviewed ja/cards-and-decisions.md #the-stack read=d92aa06cf9111619 lines=703e4df3
+reviewed ko/cards-and-decisions.md #the-stack read=d92aa06cf9111619 lines=703e4df3
+reviewed pt-br/cards-and-decisions.md #the-stack read=d92aa06cf9111619 lines=703e4df3
+reviewed ru/cards-and-decisions.md #the-stack read=d92aa06cf9111619 lines=703e4df3
+reviewed vi/cards-and-decisions.md #the-stack read=d92aa06cf9111619 lines=703e4df3
+reviewed zh-hans/cards-and-decisions.md #the-stack read=d92aa06cf9111619 lines=703e4df3
+reviewed zh-hant/cards-and-decisions.md #the-stack read=d92aa06cf9111619 lines=703e4df3
+reviewed pt-pt/cards-and-decisions.md #the-stack read=d92aa06cf9111619 lines=703e4df3

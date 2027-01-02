@@ -1,17 +1,9 @@
 import { hasNotTypingKeys, type KeyPress } from "@shared/keyboard";
-import { TYPING_CONTROL_SELECTOR } from "@shared/keyboardOffer";
 import { installedBindings } from "../design/core/installedKeys";
 import { focusWithRing } from "../design/focus";
 import { offerNotTypingKey } from "./focusLanding";
 import { available } from "./focusRecovery";
-
-/** Every editing control, including a read-only prompt, keeps its keys. */
-export function typingTarget(target: EventTarget): boolean {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable || target.matches(TYPING_CONTROL_SELECTOR))
-  );
-}
+import { typingTarget } from "./typingTarget";
 
 /** Offer after the whole event: a list or control may already have used it. */
 export function followNotTypingKeys(): () => void {

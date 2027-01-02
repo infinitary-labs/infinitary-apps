@@ -12,6 +12,7 @@ import {
   pastReadingPlaceId,
   recordReadingPlaceId,
 } from "../cards/cardReadingPlace";
+import { requestCharacterNotice } from "../character/emoteSignal";
 import { changesOff } from "../devices/viewWords";
 import { leaveCard, leaveSaying } from "./cardActions";
 import { endedUnsent, onceDraftsSettle } from "./cardDrafts";
@@ -19,7 +20,7 @@ import { readCardsAgain } from "./cardsReadAgain";
 import { forgetConversationVisit } from "./conversationVisit";
 import { pressTogether, sendPress } from "./predictedCards";
 import { pressesSoFar } from "./presses";
-import { focusHoldsBack, heldProjectFocus } from "./projectFocus";
+import { focusHoldsBack, heldProjectFocus, projectFocus } from "./projectFocus";
 import {
   type BrowserViewFrom,
   type CenterView,
@@ -61,6 +62,8 @@ import {
 import { columnChange, conversationOnScreen } from "./stage/viewColumns";
 import { noteCardPress } from "./stageCleared";
 import type { ShellGet, ShellSet, ShellState } from "./store";
+import { followTypingHold } from "./typingHold";
+import { typingInShownCard } from "./typingInCard";
 
 /**
  * How the stage last changed its view, stamped by the action that changed
@@ -106,12 +109,21 @@ export type StackSlice = {
   browserPageFocus: BrowserPageFocus | null;
   /** Current-update news from the owner, with local marks only for legacy or shell-held entries. */
   unreadCardIds: string[];
-  /** Cards the project focus holds back off the stack (docs/project-focus.md "The card stack"). */
+  /**
+   * Cards held back off the stack: by the project focus (docs/project-focus.md
+   * "The card stack"), or while the person types (docs/typing-hold.md).
+   */
   heldBackCardIds: string[];
   /** Held-back cards the captain pointed at: on the stack while the focus they were pointed under holds. */
   letThroughCardIds: string[];
   /** The focus `letThroughCardIds` were pointed under. */
   letThroughFocus: string | null;
+  /**
+   * Cards that arrived while the person typed and would have taken the
+   * stage: held back until typing stops (docs/typing-hold.md). Window memory
+   * only.
+   */
+  typingHeldCardIds: string[];
   /** False until the first cards snapshot restores its unread cards without a notice pulse. */
   cardsSeeded: boolean;
   /**
@@ -263,6 +275,8 @@ export type StackSlice = {
   dragCard: (cardId: string, width: number | null) => void;
   /** Holds back, or lets back, the cards the project focus names as it moves (docs/project-focus.md). */
   applyHold: () => void;
+  /** Typing stopped: the cards it held come as if they had just arrived. */
+  releaseTypingHold: () => void;
   /**
    * Put every card aside (INF-4002): every entry on the stack gets what its
    * own minus does - a card is put aside or, ended, closed, and a held view
@@ -327,7 +341,14 @@ function restoreCard(get: ShellGet, set: ShellSet, cardId: string, then: () => v
   if (get().cards.some((card) => card.id === cardId && !card.minimized)) then();
   else
     void brought
-      .then((back) => (back ? readCardsAgain(get).then(then) : undefined))
+      .then((back) =>
+        back
+          ? readCardsAgain(get).then(() => {
+              comeThroughTypingHold(get, set, [cardId]);
+              then();
+            })
+          : undefined,
+      )
       .catch((error: unknown) => set({ pressNotice: { card: cardId, words: String(error) } }));
 }
 
@@ -373,6 +394,10 @@ function withoutConversation(s: ShellState): Partial<ShellState> {
   };
 }
 
+/** What a hold reads: the cards let through and, where the reader has them, the cards typing holds. */
+type HoldState = Pick<ShellState, "letThroughCardIds" | "letThroughFocus"> &
+  Partial<Pick<ShellState, "typingHeldCardIds">>;
+
 /** The cards the captain let through, while the focus they were pointed under still holds. */
 function letThroughUnder(s: Pick<ShellState, "letThroughCardIds" | "letThroughFocus">): string[] {
   return s.letThroughFocus === heldProjectFocus() || s.letThroughCardIds.length === 0
@@ -380,12 +405,66 @@ function letThroughUnder(s: Pick<ShellState, "letThroughCardIds" | "letThroughFo
     : [];
 }
 
-/** What the project focus holds back now: its other projects' cards, short of those let through. */
-export function holdOf(
-  s: Pick<ShellState, "letThroughCardIds" | "letThroughFocus">,
-): (card: Card) => boolean {
+/**
+ * What the window holds back now: the cards that arrived while the person
+ * typed (docs/typing-hold.md), and short of the cards let through, the
+ * project focus's other projects' cards. Letting a card through lasts while
+ * the focus holds, so it never lets the card through the typing hold: each
+ * ask that does takes the card out of `typingHeldCardIds` itself.
+ */
+export function holdOf(s: HoldState): (card: Card) => boolean {
   const letThrough = letThroughUnder(s);
-  return (card) => !letThrough.includes(card.id) && focusHoldsBack(card);
+  const typing = s.typingHeldCardIds ?? [];
+  return (card) =>
+    typing.includes(card.id) || (!letThrough.includes(card.id) && focusHoldsBack(card));
+}
+
+/**
+ * The window once the cards `released` from the typing hold arrive, as they
+ * would have arrived: read against a window that never had them, a declared
+ * one takes the stage unless the person types in the shown card, and on an
+ * empty stage the first comes up.
+ */
+function arriveFromTypingHold(
+  s: ShellState,
+  released: string[],
+): { state: Partial<ShellState>; noticed: number } {
+  const held = { letThroughCardIds: letThroughUnder(s), letThroughFocus: heldProjectFocus() };
+  const typingHeldCardIds = s.typingHeldCardIds.filter((id) => !released.includes(id));
+  const before = {
+    ...s,
+    cards: s.cards.filter((card) => !released.includes(card.id)),
+    heldBackCardIds: s.heldBackCardIds.filter((id) => !released.includes(id)),
+  };
+  const reconciled = reconcileStack(
+    before,
+    s.cards,
+    holdOf({ ...s, ...held, typingHeldCardIds }),
+    typingInShownCard(),
+  );
+  return {
+    state: { ...reconciled.state, ...held, typingHeldCardIds },
+    noticed: reconciled.noticed,
+  };
+}
+
+/**
+ * Lets `asked` through the typing hold now, as if they had just arrived.
+ * A card the person asked back, which the window could only draw once the
+ * home's list came, arrived with that list and the hold took it for an
+ * arrival; one the window drew at the press never was held
+ * (`typingHeldAfter`).
+ */
+function comeThroughTypingHold(get: ShellGet, set: ShellSet, asked: readonly string[]): void {
+  const release = get().typingHeldCardIds.filter((id) => asked.includes(id));
+  if (release.length === 0) return;
+  let noticed = 0;
+  set((s) => {
+    const arrived = arriveFromTypingHold(s, release);
+    noticed = arrived.noticed;
+    return arrived.state;
+  });
+  if (noticed > 0) requestCharacterNotice();
 }
 
 /** Puts `held` at the front of the stack, shown, in place of the records `replaces` names. */
@@ -499,6 +578,21 @@ export async function openNotifiedCard(get: ShellGet): Promise<void> {
   get().focusCard(cardId);
 }
 
+/**
+ * Starts the holds that keep cards off this page's stack: the project
+ * focus's (docs/project-focus.md, "The card stack") and the typing hold's
+ * release once the person stops typing (docs/typing-hold.md). The window
+ * and the card overlay page each draw the stack beside a message box, and
+ * both start them here.
+ */
+export function followCardHolds(get: ShellGet): void {
+  projectFocus.subscribe(() => get().applyHold());
+  followTypingHold(
+    () => get().typingHeldCardIds.length > 0,
+    () => get().releaseTypingHold(),
+  );
+}
+
 type AsideState = Pick<ShellState, "cards"> &
   Partial<Pick<ShellState, "letThroughCardIds" | "letThroughFocus">>;
 
@@ -591,6 +685,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     heldBackCardIds: [],
     letThroughCardIds: [],
     letThroughFocus: null,
+    typingHeldCardIds: [],
     cardsSeeded: false,
     cardDrags: {},
     panelAskOver: null,
@@ -907,7 +1002,8 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         return true;
       }
       // Pointing at a card the focus holds back lets it through while that
-      // focus holds (docs/project-focus.md "The card stack").
+      // focus holds (docs/project-focus.md "The card stack"), and one the
+      // typing hold holds comes at once (docs/typing-hold.md).
       const now = get();
       const heldBackCardIds = now.heldBackCardIds.filter((id) => id !== cardId);
       const index = stackOf({ ...now, heldBackCardIds }).findIndex((card) => card.id === cardId);
@@ -926,7 +1022,11 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         cardFocusField: field,
         heldBackCardIds,
         ...(heldBackCardIds.length < s.heldBackCardIds.length
-          ? { letThroughCardIds: [...letThrough, cardId], letThroughFocus: heldProjectFocus() }
+          ? {
+              letThroughCardIds: [...letThrough, cardId],
+              letThroughFocus: heldProjectFocus(),
+              typingHeldCardIds: s.typingHeldCardIds.filter((id) => id !== cardId),
+            }
           : {}),
         unreadCardIds: s.unreadCardIds.filter(
           (id) =>
@@ -947,7 +1047,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         if (!s.cardsSeeded) return s;
         const letThrough = letThroughUnder(s);
         const held = { letThroughCardIds: letThrough, letThroughFocus: heldProjectFocus() };
-        const { state } = reconcileStack(s, s.cards, holdOf(held));
+        const { state } = reconcileStack(s, s.cards, holdOf({ ...s, ...held }));
         // The focus store speaks on every rest in the pill row: unchanged, nothing is written.
         if (state.heldBackCardIds === s.heldBackCardIds && letThrough === s.letThroughCardIds) {
           return s;
@@ -955,6 +1055,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         return { ...state, ...held };
       });
     },
+    releaseTypingHold: () => comeThroughTypingHold(get, set, get().typingHeldCardIds),
     putEveryCardAside: () => {
       const s = get();
       if (changesOff(s.thisMac)) return;
@@ -1006,7 +1107,10 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         void Promise.all(brought)
           .then(() => readCardsAgain(get))
           .catch(() => {})
-          .then(rest);
+          .then(() => {
+            comeThroughTypingHold(get, set, [...ids]);
+            rest();
+          });
     },
     bringBackCards: (cardIds) => bringCardsBack(get, set, cardIds),
     prevCard: () => set((s) => pageTo(s, -1)),

@@ -154,8 +154,9 @@ async function placesNow(): Promise<CardPlaces | undefined> {
  * through the cards"), by its id, or by its exact title from a home that
  * sends no id; the call already took a row to the automation card that
  * draws it. On the stack it is shown, put aside it comes back through the
- * minus's own request, and held back by the project focus it is let
- * through. A crewmate's card held for its close-out comes forward through
+ * minus's own request, held back by the project focus it is let
+ * through, and held while the person types (docs/typing-hold.md) it comes
+ * at once. A crewmate's card held for its close-out comes forward through
  * the bring forward request; one waiting for its author's answer or its
  * change's merge moves nothing, and the voice hears where it is.
  */
@@ -185,9 +186,10 @@ async function goToCard(named: { id?: string; title?: string }): Promise<VoiceMo
           : VOICE_MOVE_REFUSALS.waitsOnItsAuthor(card.title),
     );
   }
+  // A card the typing hold keeps comes at once, with no place to name: "held-back" says the project focus held it.
   const from: VoiceMovePlace | undefined = card.minimized
     ? "aside"
-    : shell.heldBackCardIds.includes(card.id)
+    : shell.heldBackCardIds.includes(card.id) && !shell.typingHeldCardIds.includes(card.id)
       ? "held-back"
       : undefined;
   if (!shell.focusCard(card.id)) return refused(VOICE_MOVE_REFUSALS.notOnThisScreen(card.title));

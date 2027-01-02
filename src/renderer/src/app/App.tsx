@@ -35,12 +35,7 @@ import { guardHeldPresses } from "./heldKeys";
 import { KeyReminder } from "./KeyReminder";
 import { LocalYesSheet } from "./LocalYesSheet";
 import { NextKeysHint } from "./NextKeysHint";
-import {
-  escapeToMaximizedCard,
-  followNotTypingKeys,
-  leaveMessageField,
-  typingTarget,
-} from "./notTypingKeys";
+import { escapeToMaximizedCard, followNotTypingKeys, leaveMessageField } from "./notTypingKeys";
 import { applyTheme } from "./preferences";
 import { projectFocus } from "./projectFocus";
 import { followShellCommands } from "./shellCommands";
@@ -58,6 +53,7 @@ import { cameFrom, focusedColumn } from "./stage/columnFocus";
 import { columnEscape } from "./stage/viewColumns";
 import { useShellStore } from "./store";
 import { TopBar } from "./TopBar";
+import { typingTarget } from "./typingTarget";
 
 export function App() {
   useEffect(() => guardStrayFileDrops(), []);

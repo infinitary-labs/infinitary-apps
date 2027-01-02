@@ -11,6 +11,7 @@ Las tarjetas aparecen en el centro de la ventana, sobre tu primer oficial.
 
 Cuando hay más de una tarjeta esperando, forman una pila, y ves una a la vez.
 Una tarjeta nueva llega sin apartar la que estás leyendo.
+Mientras escribes en la ventana, por ejemplo en el cuadro de mensaje o en el campo de respuesta de una tarjeta, una tarjeta que pasaría al frente espera a que pares: cuando envías, vacías el campo o lo dejas, o tras diez segundos sin escribir.
 Entre las tarjetas del mismo tipo, las de tareas más urgentes van primero y luego las más antiguas; cuando cambia la prioridad de una tarea, las tarjetas se reordenan sin mover la que estás leyendo.
 
 - **Mostrar la tarjeta siguiente**: ⇧⌘] (Ctrl+Shift+] en Linux y Windows).

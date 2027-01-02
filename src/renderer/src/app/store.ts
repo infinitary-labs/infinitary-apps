@@ -61,12 +61,18 @@ import {
   turnTold,
 } from "./predictedCards";
 import type { Reading } from "./pressLedger";
-import { conversationFocus, projectFocus } from "./projectFocus";
+import { conversationFocus } from "./projectFocus";
 import { mirrorReviewModelPicks } from "./reviewModelPicks";
 import { mirrorCardAnswers } from "./savedCardAnswers";
 import { linkNow, noteLink } from "./sentChanges";
 import { shownEntry, withoutKey } from "./stack";
-import { holdOf, openNotifiedCard, type StackSlice, stackSlice } from "./stackActions";
+import {
+  followCardHolds,
+  holdOf,
+  openNotifiedCard,
+  type StackSlice,
+  stackSlice,
+} from "./stackActions";
 import { followStageBoard } from "./stageBoard";
 import { STRIP_READ } from "./strip";
 import { waitsForTryAgain } from "./takeBack";
@@ -657,8 +663,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       followPolicy((policy) => set({ browserDisabled: policy.effective.disableBrowser }));
     window.infinitary.changes.follow((event) => get().followChange(event));
     window.infinitary.cards.onCards((cards) => get().applyCards(cards));
-    // The project focus holds other projects' cards back (docs/project-focus.md "The card stack").
-    projectFocus.subscribe(() => get().applyHold());
+    followCardHolds(get);
     window.infinitary.cards.onThread((thread) => get().applyThread(thread.cardId, thread.messages));
     // A card put aside is drawn at the press that brings it back (./asideThreads.ts).
     readAsideThreads(get, useShellStore.subscribe);

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "cards-wait-while-you-type",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "A new card waits while you type",
+      "body": "A card that would come up in front while you type in the message box or a card's reply field now waits until you send, empty or leave the field, or stop typing for ten seconds, so it no longer takes the window in the middle of a sentence.",
+      "noPicture": "The change is when a card comes up, which a still picture cannot show: the window looks the same as any window with words being typed.",
+      "docsSite": [
+        "cards-and-decisions"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

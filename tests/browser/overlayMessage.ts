@@ -3,7 +3,7 @@ import type { Card } from "@shared/cards";
 import { keymapSnapshot, type SavedKeymap } from "@shared/keymap";
 import type { MainDraft } from "@shared/overlayDraft";
 import { page } from "vitest/browser";
-import { type FakeBridge, fakeBridge } from "./bridge";
+import { type Answers, type FakeBridge, fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import { answerStack } from "./stack";
 import { openWindow } from "./window";
@@ -34,7 +34,15 @@ export async function openOverlay(
   lent: MainDraft | null,
   keys?: SavedKeymap,
 ): Promise<FakeBridge> {
-  const home = subscribed(await seededHome({ titles }));
+  return openOverlayOn(subscribed(await seededHome({ titles })), lent, keys);
+}
+
+/** The overlay over `home`'s answers, such as a home whose cards arrive only after the overlay opens. */
+export async function openOverlayOn(
+  home: Answers,
+  lent: MainDraft | null,
+  keys?: SavedKeymap,
+): Promise<FakeBridge> {
   const bridge = fakeBridge(home);
   if (keys)
     bridge.answer("inf:keyboard:keymap", keymapSnapshot({ saved: keys, unreadable: false }, 1));

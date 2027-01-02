@@ -196,6 +196,23 @@ describe("going to a card by voice", () => {
     expect(shownEntry(state())?.id).toBe("card-b");
   });
 
+  // Review on the typing hold's pull request (docs/typing-hold.md): a card
+  // the typing hold keeps back was not held by the project focus, so the
+  // voice names no place for it.
+  it("brings a card held while the person types at once, naming no place", async () => {
+    useShellStore.setState({
+      cards: [WELCOME, FIX],
+      heldBackCardIds: ["card-b"],
+      typingHeldCardIds: ["card-b"],
+      cardIndex: 0,
+    });
+    expect(await runVoiceMove("cards.go-to", { id: "card-b", title: FIX.title })).toEqual({
+      ran: true,
+      target: "card-b",
+    });
+    expect(shownEntry(state())?.id).toBe("card-b");
+  });
+
   it("refuses an id no open card on this screen has, even beside a card with its title, a closed card and a go-to naming nothing", async () => {
     useShellStore.setState({
       cards: [

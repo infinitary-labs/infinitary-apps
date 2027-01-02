@@ -11,6 +11,7 @@ Les cartes apparaissent au milieu de la fenêtre, par-dessus votre second.
 
 Quand plusieurs cartes attendent, elles forment une pile, et vous en voyez une à la fois.
 Une nouvelle carte arrive sans écarter celle que vous lisez.
+Pendant que vous tapez dans la fenêtre, par exemple dans la zone de message ou le champ de réponse d’une carte, une carte qui passerait au premier plan attend que vous vous arrêtiez : quand vous envoyez, videz le champ ou le quittez, ou après dix secondes sans taper.
 Parmi les cartes du même genre, celles des tâches plus urgentes passent en premier, puis les plus anciennes ; quand la priorité d'une tâche change, les cartes se réordonnent sans déplacer celle que vous lisez.
 
 - **Afficher la carte suivante** : ⇧⌘] (Ctrl+Shift+] sous Linux et Windows).

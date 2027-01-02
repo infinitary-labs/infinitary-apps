@@ -28,7 +28,8 @@ type StackView = Pick<StackState, "cards" | "heldBackCardIds" | "records">;
 /**
  * Whether the stage went from showing cards to empty because of this window's
  * own presses: every card that left was pressed here within `PRESS_COUNTS_MS`
- * and none is only held back by the project focus. A stage holding only views
+ * and none is only held back, by the project focus or while the person
+ * types. A stage holding only views
  * (a task's record, a past card, a panel's card) clears quietly.
  */
 export function clearedByPress(

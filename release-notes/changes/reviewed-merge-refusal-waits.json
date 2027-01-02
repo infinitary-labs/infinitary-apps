@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "reviewed-merge-refusal-waits",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A merge GitHub refuses on a pull request the crew reviewed now says why",
+      "body": "When you approved merging a pull request the crew reviewed and GitHub refused the merge, the app said GitHub gave no clear answer and kept sending the same merge. It now waits on that refusal with GitHub's own words, as it already did for a task's own pull request, so the crewmate is asked to fix the cause. A merge whose answer never came still waits until the app can read what happened.",
+      "noPicture": "No screen changes: the task's merge waits on the refusal instead of on an unknown outcome.",
+      "noDocsSite": "No docs-site page describes what a kept merge approval waits on.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

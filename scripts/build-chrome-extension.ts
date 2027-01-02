@@ -14,6 +14,7 @@ const WORDS = {
 /** Chrome's names for the languages it names otherwise. */
 const CHROME_LANGUAGES: Record<string, string> = {
   "pt-BR": "pt_BR",
+  "pt-PT": "pt_PT",
   "zh-Hans": "zh_CN",
   "zh-Hant": "zh_TW",
 };

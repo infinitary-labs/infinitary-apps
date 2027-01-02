@@ -12,6 +12,14 @@ import { ownChromeProgram } from "./helpers/ownChromeRig";
 import { type ChannelWorkflow, loadYamlFile } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
+/** The locale codes Chrome takes (https://developer.chrome.com/docs/extensions/reference/api/i18n#locales). */
+const CHROME_LOCALES = new Set(
+  (
+    "ar am bg bn ca cs da de el en en_AU en_GB en_US es es_419 et fa fi fil fr gu he hi hr hu id it ja kn ko " +
+    "lt lv ml mr ms nl no pl pt_BR pt_PT ro ru sk sl sr sv sw ta te th tr uk vi zh_CN zh_TW"
+  ).split(" "),
+);
+
 function storeUpload() {
   const workflow = loadYamlFile(".github/workflows/release.yml") as ChannelWorkflow;
   const steps = workflow.jobs["share-page"]?.steps ?? [];
@@ -76,6 +84,12 @@ it("builds a Store upload without the unpacked key and checks the identity used 
       /^(manifest\.json|worker\.js|icon\.png|_locales\/[^/]+\/messages\.json)$/.test(file),
     ),
   ).toBe(true);
+  const folders = files.flatMap((file) => /^_locales\/([^/]+)\//.exec(file)?.[1] ?? []);
+  expect(folders).toHaveLength(languages.length);
+  expect(
+    folders.filter((folder) => !CHROME_LOCALES.has(folder)),
+    "language folders Chrome does not know",
+  ).toEqual([]);
   expect(unzip(["-p", archive, "worker.js"])).toContain("chrome.alarms.onAlarm.addListener");
   const keyBytes = createHash("sha256").update(Buffer.from(key, "base64")).digest();
   const letters = "abcdefghijklmnop";

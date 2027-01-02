@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "own-chrome-european-portuguese-folder",
+      "reason": "Names the Chrome extension's Português (Portugal) words by Chrome's own code for the language, before the extension's first upload to the Chrome Web Store, so nobody has had it from the Store without them."
+    }
+  ]
+}

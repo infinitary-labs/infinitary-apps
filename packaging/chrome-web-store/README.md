@@ -14,7 +14,7 @@
 | Privacy practices and reviewer notes | [Dashboard answers](privacy.md) |
 
 Store text files put the item name on the first line and the description after the blank line.
-The text uses catalog tags; Chrome calls `pt-BR`, `zh-Hans` and `zh-Hant` `pt_BR`, `zh_CN` and `zh_TW` in the package.
+The text uses catalog tags; Chrome calls `pt-BR`, `pt-PT`, `zh-Hans` and `zh-Hant` `pt_BR`, `pt_PT`, `zh_CN` and `zh_TW` in the package.
 The screenshots show the real desktop app with a disposable Chrome profile.
 The privacy policy linked in the dashboard is published by the docs site; check that the public URL serves the policy before submitting.
 

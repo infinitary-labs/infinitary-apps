@@ -608,7 +608,9 @@ async function withoutPreparedHandoff(target: Locator, press: () => Promise<void
           for (const element of await page.locator(PREPARED_FRAMES).elementHandles()) {
             const frame = await element.contentFrame().catch(() => null);
             const drawn = await element
-              .evaluate((node) => node.matches("[data-frame-drawn], [data-frame-held]"))
+              .evaluate((node) =>
+                (node as Element).matches("[data-frame-drawn], [data-frame-held]"),
+              )
               .catch(() => false);
             await element.dispose();
             if (!frame || told.has(frame)) continue;

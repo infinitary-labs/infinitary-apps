@@ -21,7 +21,8 @@ import { shellWord } from "./shellWord";
 // from GitHub's copy, and ends when that is no better, so the first mate's
 // computer sends its copy; only a file matching the published checksum is
 // kept, whichever place sent it. The Mac's own sh, awk, stat, shasum and
-// ditto run; curl, the clock and codesign are the test's.
+// ditto run; curl, the clock and codesign are the test's, and so is the GNU
+// coreutils stat one case's search path finds first.
 
 // Each download runs up to a hundred of the script's seconds, a few real ones.
 vi.setConfig({ testTimeout: 60_000 });
@@ -73,6 +74,8 @@ describe.runIf(process.platform === "darwin")("a Mac's own download and its two 
     github?: Answer;
     speed?: Speed;
     words?: string[];
+    /** GNU coreutils' stat comes first on the search path, as Homebrew's gnubin folder puts it. */
+    gnuStat?: boolean;
   }) {
     const dir = scratchDir("inf-mac-sources-");
     const bin = join(dir, "bin");
@@ -91,6 +94,15 @@ describe.runIf(process.platform === "darwin")("a Mac's own download and its two 
       chmodSync(join(bin, name), 0o755);
     };
     program("date", ["cat clock"]);
+    // What GNU coreutils 9.11's stat answered to the script's `-f %z FILE` on a
+    // Mac: -f asks it for the file system, so it prints that and no size.
+    if (options.gnuStat)
+      program("stat", [
+        "for f; do :; done",
+        `echo "stat: cannot read file system information for '%z': No such file or directory" >&2`,
+        '[ -e "$f" ] && printf \'  File: "%s"\\n    ID: 10000100000001a Namelen: ?       Type: apfs\\nBlock size: 4096       Fundamental block size: 4096\\nBlocks: Total: 487101010  Free: 216897212  Available: 216897212\\nInodes: Total: 8722376238 Free: 8675888480\\n\' "$f"',
+        "exit 1",
+      ]);
     program("sleep", [
       // Each program the script started has ended or said it only waits now.
       'while :; do busy=""; for p in $(pgrep -P "$PPID"); do if [ "$p" != $$ ] && [ ! -f "waits.$p" ]; then busy=1; fi; done; [ -z "$busy" ] && break; /bin/sleep 0.01; done',
@@ -105,7 +117,7 @@ describe.runIf(process.platform === "darwin")("a Mac's own download and its two 
       `case "$1" in ${Object.entries(answers)
         .map(([url, how]) => `${shellWord(url)}) how=${shellWord(how)};;`)
         .join(" ")} esac`,
-      `headers() { printf "HTTP/2 200\\r\\ncontent-length: %s\\r\\n\\r\\n" "$(stat -f %z ${shellWord(zip)})" > "$head"; }`,
+      `headers() { printf "HTTP/2 200\\r\\ncontent-length: %s\\r\\n\\r\\n" "$(/usr/bin/stat -f %z ${shellWord(zip)})" > "$head"; }`,
       'waits() { headers; : > "$out"; printf "%s" "$1" > "waits.$$"; exec /bin/sleep 1000; }',
       `case "$how" in whole) headers; cat ${shellWord(zip)} > "$out";; altered) headers; cat ${shellWord(altered)} > "$out";; crawls) waits "$out";; stalls) waits "";; unreachable) exit 7;; refuses) exit 22;; "breaks off") headers; head -c 1000 ${shellWord(zip)} > "$out"; exit 18;; "cannot write") exit 23;; "says nothing") : > "waits.$$"; exec /bin/sleep 1000;; esac`,
     ]);
@@ -157,6 +169,13 @@ describe.runIf(process.platform === "darwin")("a Mac's own download and its two 
     const run = await download({ host: "crawls", github: "whole", speed: "slow" });
     expect(run).toMatchObject({ code: 6, kept: false, left: [] });
     expect(run.asked).toEqual(["0 host", "30 github 0-1999999"]);
+  });
+
+  // A Mac with Homebrew's GNU coreutils first on its search path ended every
+  // whole download as one that failed, and was sent the first mate's copy.
+  it("keeps the published app on a Mac whose search path finds GNU coreutils' stat first", async () => {
+    const run = await download({ host: "whole", gnuStat: true });
+    expect(run).toMatchObject({ code: 0, kept: true, left: [], asked: ["0 host"] });
   });
 
   it("tries no other place when this Mac cannot write the file", async () => {

@@ -52,8 +52,10 @@ export const MAC_DOWNLOAD = [
   // The downloader is this shell's own child, never a function's, so a stop reaches it.
   'get() { rm -f "$F" "$W/headers"; L=0; K=""; G=0; /usr/bin/curl -q -fsSL --no-buffer --max-filesize 2147483648 --proto "=https" --proto-redir "=https" --connect-timeout 15 -D "$W/headers" -o "$F" "$1" & P=$!; }',
   'move() { halt; get "$O"; O=""; }',
-  // Reset on each response: never use a redirect's Content-Length.
-  `count() { N="$(stat -f %z "$F" 2>/dev/null)"; N="\${N:-0}"; [ "$N" -le 2147483648 ] || exit 6; Z="$(awk '/^HTTP/ {n=0} tolower($1)=="content-length:" {gsub("\\r", "", $2); n=$2} END {print n+0}' "$W/headers" 2>/dev/null)"; Z="\${Z:-0}"; printf "infinitary:download=%s %s\\n" "$N" "$Z" || exit 6; }`,
+  // Reset on each response: never use a redirect's Content-Length. The Mac's
+  // own stat by its path: GNU coreutils' stat, which a person's search path
+  // may find first, reads -f as its file system and prints no size.
+  `count() { N="$(/usr/bin/stat -f %z "$F" 2>/dev/null)"; N="\${N:-0}"; [ "$N" -le 2147483648 ] || exit 6; Z="$(awk '/^HTTP/ {n=0} tolower($1)=="content-length:" {gsub("\\r", "", $2); n=$2} END {print n+0}' "$W/headers" 2>/dev/null)"; Z="\${Z:-0}"; printf "infinitary:download=%s %s\\n" "$N" "$Z" || exit 6; }`,
   // `worthMoving`: the speed here is $S, the other place's $1.
   `worth() { awk -v s="$S" -v o="$1" -v n="$N" -v z="$Z" 'BEGIN { exit !(o > 0 && o >= s * ${TIMES_FASTER} && (z <= 0 || s <= 0 || z / o < (z - n) / s)) }'; }`,
   // A download that picked up during the test is judged by its better speed.

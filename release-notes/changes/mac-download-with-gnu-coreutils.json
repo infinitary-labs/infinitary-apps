@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "mac-download-with-gnu-coreutils",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A Mac downloads its own update even when another stat program comes first on its search path",
+      "body": "On a Mac whose search path finds a different stat program before the Mac's own, a Mac downloading Infinitary for itself could not read the file's size, stopped as soon as the file began to arrive, and this computer sent its own copy instead. A download that did not match its checksum was also reported as one that could not be downloaded. The download now reads the file's size with the Mac's own stat, so it finishes and is checked on that Mac.",
+      "picture": {
+        "dark": "mac-download-with-gnu-coreutils-dark.webp",
+        "light": "mac-download-with-gnu-coreutils-light.webp",
+        "alt": "Activity after updating a Mac a command added: Updating Infinitary on Mac mini, then Mac mini is downloading Infinitary… 7.6 MB of 7.6 MB, then Starting Infinitary on Mac mini."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

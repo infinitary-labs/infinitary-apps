@@ -10,6 +10,7 @@ import {
   type CommandScope,
   catalogKeys,
   chordLabel,
+  chordMatches,
   commandEntry,
   DEFAULT_BINDINGS,
   DESKTOP_ARROW_CHORDS,
@@ -21,6 +22,7 @@ import {
   type KeyPress,
   keysOf,
   type NextKey,
+  optionPress,
   type PanelCommand,
   type PanelCommandId,
   scopeIsActive,
@@ -506,6 +508,21 @@ export function chordsOverlap(a: KeyChord, b: KeyChord): boolean {
     : (a.shift === true) === (b.shift === true) || a.shift !== true || b.shift !== true;
 }
 
+/**
+ * Whether two commands' chords are one press: as `chordsOverlap`, and a key
+ * saved as an Option character is also the key it is typed on. One command's
+ * own list holds those as two keys, since a person may have added the
+ * character beside the key.
+ */
+function commandChordsOverlap(a: KeyChord, b: KeyChord): boolean {
+  const [typedA, typedB] = [optionPress(a), optionPress(b)];
+  return (
+    chordsOverlap(a, b) ||
+    (typedA !== undefined && chordMatches(b, typedA)) ||
+    (typedB !== undefined && chordMatches(a, typedB))
+  );
+}
+
 const NOT_TYPING_NAMED_KEYS = new Set(["Backspace", "Delete", "Home", "End", "PageUp", "PageDown"]);
 
 /** The arrows, which may finish a two-key shortcut: the window takes a listed second key first. */
@@ -720,10 +737,14 @@ export function sharedPlace(a: CommandScope, b: CommandScope): string {
  */
 export type ClashKind = "same" | "prefix";
 
-export function bindingsClash(a: KeyBinding, b: KeyBinding): ClashKind | null {
-  if (!chordsOverlap(a, b)) return null;
+export function bindingsClash(
+  a: KeyBinding,
+  b: KeyBinding,
+  overlap = chordsOverlap,
+): ClashKind | null {
+  if (!overlap(a, b)) return null;
   if (!a.second && !b.second) return "same";
-  if (a.second && b.second) return chordsOverlap(a.second, b.second) ? "same" : null;
+  if (a.second && b.second) return overlap(a.second, b.second) ? "same" : null;
   return "prefix";
 }
 
@@ -753,7 +774,7 @@ export function clashesWith(
           (theirs.when === "not-typing" && scope !== "window")
         )
           return [];
-        const kind = bindingsClash(binding, theirs);
+        const kind = bindingsClash(binding, theirs, commandChordsOverlap);
         return kind ? [{ id: other, binding: theirs, kind }] : [];
       }),
     );
@@ -793,7 +814,7 @@ function takenBy(
       scopesOverlap(scope, entry.scope) &&
       !(binding.when === "not-typing" && entry.scope !== "window") &&
       !(entry.binding.when === "not-typing" && scope !== "window") &&
-      bindingsClash(binding, entry.binding) !== null,
+      bindingsClash(binding, entry.binding, commandChordsOverlap) !== null,
   );
 }
 
@@ -1005,6 +1026,18 @@ export function withAllCatalogKeys(
   };
 }
 
+/** The keys a command keeps once it gives up every one a recorded key clashes with. */
+export function keysAfterClashes(
+  bindings: Bindings,
+  id: AnyCommandId,
+  clashes: readonly KeyClash[],
+): KeyBinding[] {
+  const taken = clashes.filter((clash) => clash.id === id && clash.kind === "same");
+  return keysOf(bindings, id).filter(
+    (kept) => !taken.some((clash) => bindingsClash(kept, clash.binding) === "same"),
+  );
+}
+
 /**
  * The person chose to move a key here (`replace` it or `add` it beside the
  * command's other keys): each command it clashes with gives that key up and
@@ -1020,15 +1053,10 @@ export function withKeyMoved(
   system: KeySystem = "mac",
 ): SavedKeymap {
   let next = saved;
-  for (const clash of clashesWith(bindings, id, binding, panels)) {
+  const clashes = clashesWith(bindings, id, binding, panels);
+  for (const clash of clashes) {
     if (clash.kind !== "same") continue;
-    next = withKeys(
-      next,
-      clash.id,
-      keysOf(bindings, clash.id).filter((kept) => bindingsClash(kept, clash.binding) !== "same"),
-      panels,
-      system,
-    );
+    next = withKeys(next, clash.id, keysAfterClashes(bindings, clash.id, clashes), panels, system);
   }
   const keys =
     mode === "replace"

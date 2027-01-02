@@ -16,6 +16,7 @@ import {
   clashesWith,
   clashWords,
   type KeyClash,
+  keysAfterClashes,
   type SavedKeymap,
   sameBinding,
   withKeyMoved,
@@ -126,8 +127,10 @@ export function recorderVerdict(
   if (starts) return { kind: "refused", reason: clashWords(id, starts, panels, system) };
   if (clashes.length === 0) return { kind: "free" };
   const words = clashes
+    // One sentence for each command, however many of its keys the press is.
+    .filter((clash, index) => clashes.findIndex((other) => other.id === clash.id) === index)
     .map((clash) => {
-      const left = keysOf(bindings, clash.id).filter((kept) => !sameBinding(kept, clash.binding));
+      const left = keysAfterClashes(bindings, clash.id, clashes);
       const label = commandEntry(clash.id, panels)?.label ?? clash.id;
       const words = { clash: clashWords(id, clash, panels, system), command: label };
       return left.length === 0

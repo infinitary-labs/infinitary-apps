@@ -356,6 +356,60 @@ function letterOf(press: KeyPress): string | undefined {
   return /^Key([A-Z])$/.exec(press.code)?.[1]?.toLowerCase();
 }
 
+/**
+ * What a U.S. layout's digit and punctuation keys type: alone, with Shift,
+ * with Option and with both. Option+` is a dead key, which types nothing.
+ */
+const US_KEYS: Readonly<Record<string, readonly [string, string, string, string]>> = {
+  Backquote: ["`", "~", "", "`"],
+  Digit1: ["1", "!", "¡", "⁄"],
+  Digit2: ["2", "@", "™", "€"],
+  Digit3: ["3", "#", "£", "‹"],
+  Digit4: ["4", "$", "¢", "›"],
+  Digit5: ["5", "%", "∞", "ﬁ"],
+  Digit6: ["6", "^", "§", "ﬂ"],
+  Digit7: ["7", "&", "¶", "‡"],
+  Digit8: ["8", "*", "•", "°"],
+  Digit9: ["9", "(", "ª", "·"],
+  Digit0: ["0", ")", "º", "‚"],
+  Minus: ["-", "_", "–", "—"],
+  Equal: ["=", "+", "≠", "±"],
+  BracketLeft: ["[", "{", "“", "”"],
+  BracketRight: ["]", "}", "‘", "’"],
+  Backslash: ["\\", "|", "«", "»"],
+  Semicolon: [";", ":", "…", "Ú"],
+  Quote: ["'", '"', "æ", "Æ"],
+  Comma: [",", "<", "≤", "¯"],
+  Period: [".", ">", "≥", "˘"],
+  Slash: ["/", "?", "÷", "¿"],
+};
+
+/**
+ * Whether a press that typed its key's U.S. Option character (’ for ⌥⇧]) is a
+ * chord on that key, as `letterOf` reads a letter's key.
+ */
+function optionKeyMatches(chord: KeyChord, press: KeyPress): boolean {
+  const keys = press.alt ? US_KEYS[press.code] : undefined;
+  if (!keys) return false;
+  const [plain, shifted, option, optionShift] = keys;
+  if (press.key !== (press.shift ? optionShift : option)) return false;
+  if (chord.shift === true) return press.shift && (chord.key === plain || chord.key === shifted);
+  return chord.key === (press.shift ? shifted : plain);
+}
+
+/** The press that types a chord's key as a U.S. Option character, if it is one. */
+export function optionPress(chord: KeyChord): KeyPress | undefined {
+  if (!chord.alt) return undefined;
+  for (const [code, [, , option, optionShift]] of Object.entries(US_KEYS)) {
+    const shift = chord.key === optionShift;
+    // With Shift held, a character typed without it is that character alone.
+    if (!shift && (chord.key !== option || chord.shift)) continue;
+    const { key, meta = false, ctrl = false } = chord;
+    return { key, code, meta, ctrl, alt: true, shift, composing: false, repeat: false };
+  }
+  return undefined;
+}
+
 export function chordMatches(chord: KeyChord, press: KeyPress): boolean {
   if (
     press.meta !== (chord.meta === true) ||
@@ -365,6 +419,7 @@ export function chordMatches(chord: KeyChord, press: KeyPress): boolean {
     return false;
   if (/^[a-z]$/.test(chord.key))
     return letterOf(press) === chord.key && press.shift === (chord.shift === true);
+  if (optionKeyMatches(chord, press)) return true;
   if (chord.key.length > 1 || chord.shift === true)
     return press.key === chord.key && press.shift === (chord.shift === true);
   return press.key === chord.key;

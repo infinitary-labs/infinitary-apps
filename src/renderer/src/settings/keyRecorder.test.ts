@@ -1,7 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { RecordedKey } from "@shared/ipc";
 import { bindingLabel, DEFAULT_BINDINGS } from "@shared/keyboard";
-import { DEFAULT_SAVED_KEYMAP, presetKeymap, resolveBindings } from "@shared/keymap";
+import { DEFAULT_SAVED_KEYMAP, keymapRefusal, presetKeymap, resolveBindings } from "@shared/keymap";
 import { TMUX_PREFIX } from "@shared/keyPresets";
 import { describe, expect, it } from "vitest";
 import {
@@ -23,6 +23,32 @@ const key = (pressed: string, held: Partial<RecordedKey> = {}): RecordedKey => (
 });
 
 describe("Keyboard settings' recorder", () => {
+  // docs/keyboard.md, "Clashes": saving moves the key here. ’ is what macOS's
+  // U.S. layout types for ⌥⇧⌘], which both of Show the next new card's keys are.
+  it("moves an Option character off every key of the command it clashes with", () => {
+    const keys = keysAfterPress(
+      "settings.keyboard",
+      null,
+      key("’", { code: "BracketRight", meta: true, alt: true, shift: true }),
+    );
+    const verdict = recorderVerdict("settings.keyboard", keys, DEFAULT_BINDINGS);
+    expect(verdict.kind === "moves" && verdict.words).toBe(
+      "⌥⇧⌘] already runs “Show the next new card” anywhere in the window. Saving moves it here, and “Show the next new card” will have no key.",
+    );
+    const next = savedAfterRecording(
+      DEFAULT_SAVED_KEYMAP,
+      DEFAULT_BINDINGS,
+      "settings.keyboard",
+      keys,
+      "replace",
+    );
+    if (!next) throw new Error("the key was refused");
+    expect(keymapRefusal(next, DEFAULT_SAVED_KEYMAP)).toBeNull();
+    const bindings = resolveBindings(next);
+    expect(bindings["cards.next-new"]).toEqual([]);
+    expect(bindings["settings.keyboard"]).toEqual([keys]);
+  });
+
   it("saves on Enter, adds on Shift+Enter, stops on Escape, and records every other key", () => {
     expect(recorderKey(key("Enter"))).toEqual({ kind: "save", mode: "replace" });
     expect(recorderKey(key("Enter", { shift: true }))).toEqual({ kind: "save", mode: "add" });

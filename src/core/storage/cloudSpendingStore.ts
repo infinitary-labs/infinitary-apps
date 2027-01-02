@@ -237,7 +237,7 @@ export class CloudSpendingStore {
     ).all(environment) as Row[];
   }
 
-  /** One written again is there again, as when the provider is asked anew for a machine it refused. */
+  /** A stretch written again counts its machine as there, until `ended` says it is gone. */
   private write(row: Row): void {
     prepared(
       this.db,

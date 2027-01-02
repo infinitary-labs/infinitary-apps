@@ -240,7 +240,8 @@ async function world(client: () => Promise<Client>) {
       await pass(6 * MIN);
       await settled(turn);
     },
-    card: () => f.cards().find((card) => card.id === FIRSTMATE_FAILURE_CARD_ID),
+    /** As the stack holds it: what the views were last sent can be a moment older. */
+    card: () => f.supervisor.cards.get(FIRSTMATE_FAILURE_CARD_ID),
   };
 }
 
@@ -295,7 +296,10 @@ describe.each([
     t.computer.network = true;
     t.api.answer(t.answers);
     await t.untilTry();
-    await vi.waitFor(() => expect(t.turns.at(-1)?.failed).toBe(false), { timeout: 20_000 });
+    await vi.waitFor(() => expect(t.turns.at(-1)?.failed).toBe(false), {
+      timeout: 20_000,
+      interval: 10,
+    });
     expect(t.failures()).toBe(1);
     expect(t.card()).toBeUndefined();
     expect(JSON.stringify(t.api.requests.at(-1))).toContain("which tasks are open?");

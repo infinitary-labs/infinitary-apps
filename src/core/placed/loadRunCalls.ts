@@ -1,5 +1,5 @@
 import type { LoadDemand, LoadEnding } from "@shared/load";
-import { loadDemandSchema } from "@shared/load";
+import { loadCommitSchema, loadDemandSchema } from "@shared/load";
 import { z } from "zod";
 import { hostPlatform } from "../platform";
 import { appGroupsOf, type GroupOwners, NOT_SIGNALLED, neverATasks } from "./groupOwners";
@@ -14,6 +14,7 @@ export const heldSchema = z.object({
   pid: z.number().int().positive(),
   started: z.string().min(1),
   state: z.enum(["waiting", "running"]),
+  commit: loadCommitSchema.optional(),
   launch: z.object({ pid: z.number().int().positive(), started: z.string().min(1) }).optional(),
   /** The process that started the waiting wrapper; its end means nobody reads the run. */
   caller: z.object({ pid: z.number().int().positive(), started: z.string().min(1) }).optional(),

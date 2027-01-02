@@ -16,7 +16,7 @@ import { FEEDBACK_COMMAND, GITHUB_ISSUE_BODY_MAX } from "@shared/feedback";
 import { FILES_COMMAND, type FilesAnswer } from "@shared/files";
 import { STOPS_COMMAND } from "@shared/leftoverPrograms";
 import { SHARE_COMMAND } from "@shared/listingShare";
-import { LOAD_COMMAND } from "@shared/load";
+import { LOAD_COMMAND, loadCommitSchema } from "@shared/load";
 import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { HERE } from "../../shared/deviceNames";
 import { browserPolicyRefusal } from "../browser/browserPolicy";
@@ -40,6 +40,7 @@ import { JOB_ID } from "../jobs/jobManager";
 import type { ShareAnswer, TaskShare } from "../listings/shareCommand";
 import { errorText } from "../personal/errorText";
 import { windowsBash } from "../pi/windowsBash";
+import { LOAD_COMMIT_READ_MS } from "../placed/loadClaims";
 import type { LoadClaim, LoadReceipt, TaskLoad } from "../placed/loadLine";
 import { loadDiskWords, loadLargeWords, loadWaitWords } from "../placed/loadWords";
 import { claimShellGroup, type ShellGroups } from "../placed/shellGroups";
@@ -69,6 +70,7 @@ import {
 import { commandSchema } from "../session/toolArgs";
 import type { BoundTool } from "../session/tools";
 import type { TaskStopsAnswer, TaskStopsCommand } from "../tasks/taskStops";
+import { git } from "../workspace/git";
 import { answerAppToolOp } from "./appToolCalls";
 import { type AppToolAnswer, type BridgeToolSpec, retiredFields } from "./appToolCommands";
 import { appToolCommandSpec, isAppToolCommand } from "./appToolRegistry";
@@ -1024,6 +1026,14 @@ export class AxiChannel {
       if (message.op !== "load.claim")
         return { text: "That is not a load operation.", refused: "invalid" };
       const run = await load.claim(message.input as LoadClaim, {
+        readCommit: async (signal) => {
+          if (!isAbsolute(cwd)) return undefined;
+          const head = await git(cwd, ["rev-parse", "--verify", "HEAD"], {
+            limitMs: LOAD_COMMIT_READ_MS,
+            signal,
+          }).catch(() => undefined);
+          return loadCommitSchema.safeParse(head).data;
+        },
         ...(signal ? { signal } : {}),
         permitted: () => this.grants.get(grant.taskId) === grant,
       });

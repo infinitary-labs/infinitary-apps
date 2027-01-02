@@ -2,8 +2,10 @@ import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { RESOURCE_REFRESH_MS, type ResourceObservation } from "@shared/resources";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
 import { readLoadJournal } from "../../../tests/helpers/loadJournal";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import type { LoadClaimAnswer } from "./loadClaims";
 import { LoadLine, UNCOLLECTED_MS } from "./loadLine";
 import { type ProcessReading, processesFromPs } from "./processResources";
 
@@ -43,11 +45,17 @@ const behind = { pid: 4403, demand: { cpu: 6, memoryBytes: 4 * gib } };
 const later = { pid: 4503, demand: { cpu: 6, memoryBytes: 4 * gib } };
 
 const lines: LoadLine[] = [];
-afterEach(() => {
-  for (const line of lines.splice(0)) line.dispose();
+afterEach(async () => {
+  for (const line of lines.splice(0)) {
+    line.dispose();
+    await line.written();
+  }
 });
 
-function setup(folder = scratchDir("uncollected-line-")) {
+function setup(
+  folder = scratchDir("uncollected-line-"),
+  stays: Pick<ConstructorParameters<typeof LoadLine>[0], "moving" | "closing"> = {},
+) {
   const clock = { now: 0 };
   const table: { rows: ProcessReading[] | null } = { rows: recorded };
   const open = () => {
@@ -57,6 +65,7 @@ function setup(folder = scratchDir("uncollected-line-")) {
       wallClock: () => Date.parse("2026-12-04T17:20:00-08:00") + clock.now,
       processes: async () => table.rows,
       groupExists: () => true,
+      ...stays,
     });
     lines.push(line);
     return line;
@@ -101,6 +110,98 @@ describe("an admission no claim collected", () => {
       event: "admit",
       basis: "installed",
       running: 0,
+    });
+  });
+
+  // Review of PR #3454: an unresponsive Git must not keep an admitted wrapper waiting.
+  it.each(["answers late", "fails late"] as const)(
+    "starts without a commit when Git %s",
+    async (outcome) => {
+      const f = setup();
+      const line = f.open();
+      line.observe(busy, recorded);
+      const reading = deferred<string>();
+      const asked = deferred<void>();
+      let told: LoadClaimAnswer | undefined;
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const timeout = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms: number) => {
+        const deadline = new AbortController();
+        setTimeout(() => deadline.abort(), ms);
+        return deadline.signal;
+      });
+      const claim = line
+        .forTask("uncollected")
+        .claim(uncollected, {
+          readCommit: () => {
+            asked.resolve();
+            return reading.promise;
+          },
+        })
+        .then((run) => {
+          told = run;
+        });
+      try {
+        await asked.promise;
+        await vi.advanceTimersByTimeAsync(999);
+        expect(told).toBeUndefined();
+        await vi.advanceTimersByTimeAsync(1);
+        expect(told).toMatchObject({ state: "running" });
+        expect(told).not.toHaveProperty("commit");
+      } finally {
+        timeout.mockRestore();
+        vi.useRealTimers();
+        if (outcome === "answers late") reading.resolve("96c639ed2070d9488d68382db34e63b58afc18e7");
+        else reading.reject(new Error("Git did not finish reading HEAD"));
+        await claim.catch(() => {});
+      }
+      expect(line.snapshot().runs).toMatchObject([{ state: "running" }]);
+      expect(line.snapshot().runs[0]).not.toHaveProperty("commit");
+    },
+  );
+
+  // Review of PR #3454: finishing the lookup must still respect a move or close it overlapped.
+  it.each([
+    { stay: "moving", refusal: "This task is moving to another computer" },
+    { stay: "closing", refusal: "This task has closed or is closing" },
+  ] as const)(
+    "refuses a start when the task begins $stay during the lookup",
+    async ({ stay, refusal }) => {
+      const leaving = new Set<string>();
+      const f = setup(undefined, { [stay]: () => leaving });
+      const line = f.open();
+      line.observe(busy, recorded);
+      await expect(
+        line.forTask("uncollected").claim(uncollected, {
+          readCommit: async () => {
+            leaving.add("uncollected");
+            return "96c639ed2070d9488d68382db34e63b58afc18e7";
+          },
+        }),
+      ).rejects.toThrow(refusal);
+      expect(line.snapshot().runs).toEqual([]);
+    },
+  );
+
+  // Review of #3446: a commit read for a lapsed admission must not label its next start.
+  it("reads the commit again after its admission lapses during the lookup", async () => {
+    const oldHead = "8783ba13a6fc145b7b023a251e9e814826511e47";
+    const newHead = "96c639ed2070d9488d68382db34e63b58afc18e7";
+    const f = setup();
+    const line = f.open();
+    line.observe(busy, recorded);
+    const task = line.forTask("uncollected");
+    const answer = await task.claim(uncollected, {
+      readCommit: async () => {
+        f.clock.now = UNCOLLECTED_MS;
+        line.observe(busy, recorded);
+        return oldHead;
+      },
+    });
+    expect(answer).toMatchObject({ state: "waiting" });
+    expect(answer).not.toHaveProperty("commit");
+    expect(await task.claim(uncollected, { readCommit: async () => newHead })).toMatchObject({
+      state: "running",
+      commit: newHead,
     });
   });
 

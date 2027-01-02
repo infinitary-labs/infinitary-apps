@@ -23520,6 +23520,10 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "commit": {
+                            "type": "string",
+                            "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+                          },
                           "priority": {
                             "type": "integer",
                             "minimum": 0,
@@ -251899,6 +251903,10 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "commit": {
+                            "type": "string",
+                            "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+                          },
                           "priority": {
                             "type": "integer",
                             "minimum": 0,
@@ -278548,6 +278556,10 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "commit": {
+                    "type": "string",
+                    "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
                   },
                   "priority": {
                     "type": "integer",

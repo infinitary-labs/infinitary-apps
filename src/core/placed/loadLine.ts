@@ -507,6 +507,11 @@ export class LoadLine {
       aheadOf: (run) => this.aheadOf(run),
       landed: () => this.saves.landed(),
       savedRunning: (id) => this.saves.savedRunning(id),
+      recordStartCommit: (id, commit) => {
+        this.held = this.held.map((held) => (held.id === id ? { ...held, commit } : held));
+        this.saves.holds(this.held, "optional");
+        this.notify("holds-changed");
+      },
       forget: (id) => this.forget(id),
       listeners: this.listeners,
       left: this.left,
@@ -867,6 +872,7 @@ export class LoadLine {
             ...level(held),
             ...age(held),
             ...(held.admitted === undefined ? {} : { runningMs: elapsed(held.admitted) }),
+            ...(held.commit === undefined ? {} : { commit: held.commit }),
             ...this.stretches.of(held),
             ...(left ? { processesLeft: left } : {}),
           };
@@ -942,7 +948,15 @@ export class LoadLine {
    * re-read every task's priority once per claim, tens of milliseconds a pass
    * with a hundred claims held (INF-16412).
    */
-  private notify(): void {
+  private notify(reason?: "holds-changed"): void {
+    if (reason === "holds-changed") {
+      try {
+        this.options.changed?.();
+      } catch (error) {
+        // A listener's failure, such as the home's task record, is not the line's (#1536).
+        console.warn(`[load-line] a listener failed after a save: ${messageOf(error)}`);
+      }
+    }
     if (this.runningListeners.size > 0) {
       const running = this.runningGroups();
       for (const listener of [...this.runningListeners]) listener(running);
@@ -1351,7 +1365,7 @@ export class LoadLine {
     this.commit(
       this.held.map((held): Held => {
         if (!lapsed.includes(held)) return held;
-        const { admitted: _admitted, ...waiting } = held;
+        const { admitted: _admitted, commit: _commit, ...waiting } = held;
         return { ...waiting, state: "waiting" };
       }),
     );
@@ -1523,13 +1537,7 @@ export class LoadLine {
     this.leftRuns = this.leftRuns.filter((run) => run.until > now);
     this.held = next;
     for (const held of next) if (!this.roots.has(held.id)) this.track(held);
-    try {
-      this.options.changed?.();
-    } catch (error) {
-      // A listener's failure, such as the home's task record, is not the line's (#1536).
-      console.warn(`[load-line] a listener failed after a save: ${messageOf(error)}`);
-    }
-    this.notify();
+    this.notify("holds-changed");
   }
 
   /** A hold's peak for its journal entries and ended record, marked when a restart cut its count. */

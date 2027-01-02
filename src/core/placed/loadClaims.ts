@@ -45,6 +45,7 @@ const MIB = 1024 ** 2;
  * the channel's one-minute bound and the launcher's two-minute transport bound.
  */
 export const CLAIM_HOLD_MS = 30_000;
+export const LOAD_COMMIT_READ_MS = 1_000;
 
 /**
  * `caller` is the wrapper's own caller where the system cannot say who
@@ -80,7 +81,39 @@ export type LoadLarge = { cpu?: number; memoryBytes?: number };
  * ends the wait early, answering what the claim first found, and
  * `permitted` says whether the task still has its command once the wait ends.
  */
-export type ClaimHold = { signal?: AbortSignal; permitted?: () => boolean };
+export type ClaimHold = {
+  signal?: AbortSignal;
+  permitted?: () => boolean;
+  readCommit?: (signal: AbortSignal) => Promise<string | undefined>;
+};
+/** Waiting for Git to exit after asking it to stop would still hold up the admitted wrapper. */
+function readStartCommit(
+  read: NonNullable<ClaimHold["readCommit"]>,
+  claimSignal?: AbortSignal,
+): Promise<string | undefined> {
+  const limit = AbortSignal.timeout(LOAD_COMMIT_READ_MS);
+  const signal = claimSignal ? AbortSignal.any([claimSignal, limit]) : limit;
+  return new Promise((resolve) => {
+    const finish = (commit?: string) => {
+      signal.removeEventListener("abort", stopped);
+      resolve(commit);
+    };
+    const stopped = () => {
+      if (limit.aborted)
+        console.warn("[load-line] Git did not return a start commit within its deadline");
+      finish();
+    };
+    if (signal.aborted) {
+      stopped();
+      return;
+    }
+    signal.addEventListener("abort", stopped, { once: true });
+    void Promise.resolve()
+      .then(() => (signal.aborted ? undefined : read(signal)))
+      .then(finish, () => finish());
+  });
+}
+
 /** A held claim told the line changed, with the snapshot every claim told in that round reads. */
 export type LoadListener = (read: () => LoadSnapshot) => void;
 
@@ -125,6 +158,8 @@ export type LoadClaimHost = {
   landed: () => Promise<void>;
   /** Whether the holds on the disk have this run as running. */
   savedRunning: (id: string) => boolean;
+  /** Records metadata without adding a durable admission the claim must wait for. */
+  recordStartCommit: (id: string, commit: string) => void;
   /** Takes out a hold that could not be saved, as though it never joined. */
   forget: (id: string) => void;
   /** How many waiting runs in line start ahead of `run`. */
@@ -158,7 +193,7 @@ export class LoadClaims {
         .some(
           (held) => held.taskId === taskId && held.pid === input?.pid && held.state === "waiting",
         );
-      const { answer, verified } = await this.claimOnce(taskId, input);
+      const { answer, verified } = await this.claimOnce(taskId, input, hold);
       if (!hold || !repeated || !answer.id || answer.state !== "waiting") return this.told(answer);
       // A caller no readable table checked asks again on the reading cadence (INF-3192).
       // A checked caller waiting for readings to return is kept like any other wait, so
@@ -170,7 +205,7 @@ export class LoadClaims {
       if (hold.permitted && !hold.permitted())
         throw new Error("This task no longer has a load command.");
       // A start is told only from a fresh identity check, never from the wait.
-      return this.told((await this.claimOnce(taskId, input)).answer);
+      return this.told((await this.claimOnce(taskId, input, hold)).answer);
     } catch (error) {
       // What the refusal says of the line, such as that the run left it, is on the disk first.
       await this.host.landed().catch(() => {});
@@ -228,6 +263,7 @@ export class LoadClaims {
   private async claimOnce(
     taskId: string,
     input: LoadClaim,
+    hold?: ClaimHold,
   ): Promise<{ answer: LoadClaimAnswer; verified: boolean }> {
     this.host.check();
     const asked = this.host.now();
@@ -404,7 +440,9 @@ export class LoadClaims {
     // The line may change while the disk takes a save, so the hold is read again after it,
     // and a start is told only once the disk has this run as running.
     let held: Held | undefined;
-    do {
+    let readCommit = hold?.readCommit;
+    let startCommit: string | undefined;
+    for (;;) {
       try {
         await this.host.landed();
       } catch (error) {
@@ -414,8 +452,24 @@ export class LoadClaims {
       this.host.check();
       held = own();
       // A move or close asked during the wait still stops a start; a waiting run hears it on its next ask.
-      if (held?.state === "running") this.refuseLeaving(taskId, row.pid, row.started);
-    } while (held?.state === "running" && !this.host.savedRunning(held.id));
+      if (held?.state !== "running") break;
+      this.refuseLeaving(taskId, row.pid, row.started);
+      if (!this.host.savedRunning(held.id)) continue;
+      if (readCommit && !held.container && !this.host.granted.has(held.id) && !held.commit) {
+        const admission = held;
+        const commit = await readStartCommit(readCommit, hold?.signal);
+        readCommit = undefined;
+        this.host.check();
+        if (hold?.signal?.aborted || hold?.permitted?.() === false)
+          throw new Error("This task no longer has a load command.");
+        held = own();
+        // A lapsed or replaced admission cannot inherit a lookup begun for the old hold.
+        if (held !== admission) continue;
+        this.refuseLeaving(taskId, row.pid, row.started);
+        startCommit = commit;
+      }
+      break;
+    }
     if (!held)
       throw new Error(
         this.host.left.get(`${row.pid}:${row.started}`) ??
@@ -423,9 +477,14 @@ export class LoadClaims {
       );
     const answer = this.host.runOf(held.id);
     if (answer.state === "running") {
+      const alreadyGranted = this.host.granted.has(held.id);
       this.host.granted.add(held.id);
       this.host.startTold.set(held.id, this.host.wallNow());
       this.host.admittedAt.delete(held.id);
+      if (startCommit && !alreadyGranted && !held.commit) {
+        this.host.recordStartCommit(held.id, startCommit);
+        return { answer: { ...answer, commit: startCommit }, verified: true };
+      }
     }
     return { answer, verified: true };
   }

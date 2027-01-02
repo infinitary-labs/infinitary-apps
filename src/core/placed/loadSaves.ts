@@ -20,7 +20,7 @@ export class LoadSaves {
   private readonly unsaved = new Map<string, string>();
   private readonly order: readonly string[];
   private newest: readonly Held[] = [];
-  /** Counts the holds given, and the newest of them that is on the disk. */
+  /** Versions of required holds writes; optional metadata never makes `landed` wait. */
   private given = 0;
   private kept = 0;
   private round?: Promise<void>;
@@ -42,9 +42,9 @@ export class LoadSaves {
     this.landedWith(held, JSON.stringify(held));
   }
 
-  holds(next: readonly Held[]): void {
+  holds(next: readonly Held[], durability: "required" | "optional" = "required"): void {
     this.newest = next;
-    this.given++;
+    if (durability === "required") this.given++;
     const text = JSON.stringify(next);
     if (!this.round && text === this.diskText) {
       this.unsaved.delete(this.files.holds);
@@ -131,6 +131,10 @@ export class LoadSaves {
         this.made = false;
         putBack(file);
         if (file !== this.files.holds) continue;
+        if (version === this.kept) {
+          console.warn(`[load-line] optional commit save failed: ${stopCauseOf(error)}`);
+          continue;
+        }
         // An ended run saved while its hold still is would read as ending twice.
         putBack(this.files.ended);
         throw new LoadStoreFailure(stopCauseOf(error), { cause: error });

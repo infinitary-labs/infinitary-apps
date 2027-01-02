@@ -70,12 +70,16 @@ export const loadFillsGraphicsSchema = z.object({
 });
 export type LoadFillsGraphics = z.infer<typeof loadFillsGraphicsSchema>;
 
+export const loadCommitSchema = z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/);
+
 export const loadRunSchema = z.object({
   id: z.string().uuid(),
   taskId: z.string().min(1),
   demand: loadDemandSchema,
   state: z.enum(["waiting", "running"]),
   ahead: z.number().int().nonnegative(),
+  /** Git HEAD when the wrapper collected admission, absent when it could not be read. */
+  commit: loadCommitSchema.optional(),
   /** Its task's priority when it is not normal (2); absent from an older computer. */
   priority: loadPrioritySchema.optional(),
   /**

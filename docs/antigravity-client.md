@@ -374,6 +374,20 @@ as any stale reading does.
 A reading replaces the account's windows whole, so a window an older build kept (`seven_day`) leaves the row.
 A limit with any other window name is left off the meters, and with no reading the row says nothing was read rather than drawing a meter.
 A report whose groups or limits are not lists reads as nothing, so the last reading stays.
+A read that gives nothing keeps its reason on the account,
+in memory only and in the store alone (`PushedQuotaStore.noteFailure`):
+`agy_signed_out` when the program's own sign-in check prints its refusal for want of a sign-in (`isAgyUsageSignInRefusal`),
+`agy_missing` when the program is not installed,
+`agy_failed` for any other end,
+a sign-in check that exits non-zero without that refusal or is stopped at its time limit among them.
+A scheduled read that chooses not to run (an unattended read on a version too old for one, or an account no longer read) is no read and leaves the reason as it was.
+The account's row says the reason under the reading it still shows,
+or in place of the line that nothing was read yet;
+that reading stays and routing still counts it,
+and the next read that works clears the reason.
+Each change between working and failing is logged once as `[antigravity-allowance]` with the account's id, never one line per read, and asks once for the shown allowance to be read again;
+a change on the quota schedule's own read only lays the account's row again, built from the store's newest windows and reason, and asks no other provider.
+A changed sign-in forgets the reason with the reading, so the next read counts as the account's first.
 A running session is never asked: the report is a separate run of the program.
 A spent plan stops work as "A reached limit" says.
 

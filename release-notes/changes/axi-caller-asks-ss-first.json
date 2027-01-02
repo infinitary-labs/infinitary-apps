@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "axi-caller-asks-ss-first",
+      "kind": "fix",
+      "area": "other",
+      "title": "Local commands answer quickly on a busy Linux computer",
+      "body": "On a busy Linux computer with many programs running, a command that asks the app for an answer, such as reading a page or sending a note, could wait up to 51 seconds and time out. The app now asks the system which program called it in one step, and reads every program only when that answer is missing. A local request now answers in about a second.",
+      "noPicture": "No screen changes: the app answers a command sooner.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

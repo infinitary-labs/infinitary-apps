@@ -1,5 +1,7 @@
+import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
+import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { procOpenFiles, procPids, readLsof } from "./openFiles";
 import { descendsFrom, type ProcessReading, readProcesses } from "./processResources";
@@ -93,7 +95,36 @@ function socketInodes(table: string, ends: LoopbackEnds): Set<string> {
   return inodes;
 }
 
+function ssPeers(ends: LoopbackEnds): Promise<number[]> {
+  return new Promise((resolve) => {
+    execFile(
+      "/usr/bin/ss",
+      [
+        "-4Htnp",
+        "state",
+        "established",
+        "src",
+        `${LOOPBACK}:${ends.clientPort}`,
+        "dst",
+        `${LOOPBACK}:${ends.serverPort}`,
+      ],
+      { timeout: RESOURCE_READ_TIMEOUT_MS, env: hostEnv({ LC_ALL: "C" }) },
+      (error, listed) => {
+        if (error) {
+          resolve([]);
+          return;
+        }
+        resolve([
+          ...new Set(Array.from(listed.matchAll(/pid=(\d+)/g), (match) => Number(match[1]))),
+        ]);
+      },
+    );
+  });
+}
+
 async function procPeers(ends: LoopbackEnds): Promise<number[] | null> {
+  const peersBySs = await ssPeers(ends);
+  if (peersBySs.length > 0) return peersBySs;
   let inodes: Set<string>;
   try {
     inodes = socketInodes(await readFile("/proc/net/tcp", "utf8"), ends);

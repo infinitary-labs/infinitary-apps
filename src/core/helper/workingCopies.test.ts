@@ -1,5 +1,6 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import {
+  appendFileSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -12,10 +13,12 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { PLACED_COPY_CHUNK_BYTES } from "@shared/work";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { gitStops } from "../../../tests/helpers/gitStops";
+import { reachMark } from "../../../tests/helpers/reachMark";
 import { formats, repositoryTrip } from "../../../tests/helpers/repositoryTrip";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { programsStarted } from "../programThread";
 import { bundleRef, takeBundle } from "../workspace/bundles";
 import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
 import * as gitModule from "../workspace/git";
@@ -72,6 +75,77 @@ async function project() {
   return { origin, seed, home, main: await git(seed, ["rev-parse", "HEAD"]) };
 }
 
+/**
+ * The project's address over SSH, answered by a stand-in for `ssh` that runs
+ * the real `git upload-pack`. The download stops after `after` bytes, which
+ * git's shorter reads before it never reach: the stand-in then writes `mark`
+ * and sends the rest once the test appends to `release` (`hold`), or drops the
+ * connection (`cut`).
+ */
+function overSshStandIn(origin: string, then: { after: number; do: "hold" | "cut" }) {
+  const dir = scratchDir("infinitary-copies-link-");
+  const script = join(dir, "ssh.cjs");
+  const mark = join(dir, "held");
+  const release = join(dir, "release");
+  writeFileSync(release, "");
+  writeFileSync(
+    script,
+    `const { spawn } = require("node:child_process");
+const fs = require("node:fs");
+const then = ${JSON.stringify(then)};
+const path = /'(.*)'$/.exec(process.argv.at(-1))[1];
+const pack = spawn("git", ["upload-pack", path], { stdio: ["pipe", "pipe", "inherit"] });
+process.stdin.pipe(pack.stdin);
+const released = () => new Promise((done) => {
+  const look = () => {
+    if (fs.statSync(${JSON.stringify(release)}).size === 0) return;
+    watcher.close();
+    done();
+  };
+  const watcher = fs.watch(${JSON.stringify(release)}, look);
+  // The event loop's next poll puts the watch in place; two turns on, one has.
+  setImmediate(() => setImmediate(look));
+  // Git is stopped by then; this only ends the wait where no process group does.
+  setTimeout(() => process.exit(1), 20000).unref();
+});
+let sent = 0;
+let held = false;
+let passing = Promise.resolve();
+pack.stdout.on("data", (data) => {
+  passing = passing.then(async () => {
+    const first = held ? data.length : Math.min(data.length, then.after - sent);
+    process.stdout.write(data.subarray(0, first));
+    sent += first;
+    if (first === data.length) return;
+    if (then.do === "cut") process.stdout.write("", () => process.exit(1));
+    held = true;
+    fs.appendFileSync(${JSON.stringify(mark)}, "held");
+    await released();
+    process.stdout.write(data.subarray(first));
+  });
+});
+pack.on("close", (code) => passing.then(() => process.stdout.write("", () => process.exit(code))));
+`,
+  );
+  const forward = (path: string) => path.replaceAll("\\", "/");
+  vi.stubEnv("GIT_SSH_COMMAND", `"${forward(process.execPath)}" "${forward(script)}"`);
+  vi.stubEnv("GIT_SSH_VARIANT", "simple");
+  return {
+    address: `ssh://stand-in/${forward(origin).replace(/^\//, "")}`,
+    held: reachMark(mark),
+    release: () => appendFileSync(release, "released"),
+  };
+}
+
+/** A project whose history is larger than what the stand-in passes before it stops. */
+async function largeProject() {
+  const made = await project();
+  writeFileSync(join(made.seed, "photo.bin"), randomBytes(600 * 1024));
+  await commitAll(made.seed, "feat: add a photo");
+  await git(made.seed, ["push", "--quiet", "origin", "HEAD:main"]);
+  return made;
+}
+
 async function commitAll(dir: string, message: string): Promise<string> {
   await git(dir, ["add", "-A"]);
   await git(dir, [
@@ -87,9 +161,12 @@ async function commitAll(dir: string, message: string): Promise<string> {
   return git(dir, ["rev-parse", "HEAD"]);
 }
 
-function computer(pool = false) {
+function computer(pool = false, limits: { fetchTimeoutMs?: number; cloneStallMs?: number } = {}) {
   const dataDir = scratchDir("infinitary-copies-computer-");
-  return { dataDir, copies: new WorkingCopies(dataDir, pool ? {} : { pool: false }) };
+  return {
+    dataDir,
+    copies: new WorkingCopies(dataDir, { ...limits, ...(pool ? {} : { pool: false }) }),
+  };
 }
 
 /** A bundle read whole through the order the home reads it with. */
@@ -328,7 +405,8 @@ describe("the working copies a computer that runs work keeps", () => {
     gitStops({
       initialize: ([op]) => op === "init",
       "save origin": ([op, sub]) => op === "remote" && sub === "add",
-      "fetch default": ([op]) => op === "fetch",
+      // The clone's own fetch has a `-c` setting ahead of its name.
+      "fetch default": (args) => args.includes("fetch"),
       "name HEAD": ([op, ref]) => op === "symbolic-ref" && ref === "HEAD",
       "create branch": ([op]) => op === "update-ref",
       "name remote HEAD": ([op, ref]) =>
@@ -705,6 +783,88 @@ describe("the working copies a computer that runs work keeps", () => {
     await expect(copies.prepare("t-nowhere", { origin: missing })).rejects.toThrow();
     expect(readdirSync(join(dataDir, "repos"))).toEqual([]);
     expect(copies.has("t-nowhere")).toBe(false);
+  });
+
+  // Outside issue #1899: a large project never started on a computer that
+  // runs work, as its first clone was stopped at the limit of a later fetch,
+  // and the failed start said only that a command failed. The fake clock
+  // moves after the SSH stand-in reaches the middle of the download.
+  describe("a first clone's download", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+    });
+
+    it("is not held to the fetch limit", async () => {
+      const { origin } = await largeProject();
+      const { copies } = computer(false, { fetchTimeoutMs: 60_000, cloneStallMs: 600_000 });
+      const link = overSshStandIn(origin, { after: 64 * 1024, do: "hold" });
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const made = copies.prepare("t-slow", { origin: link.address });
+      const pastFetchLimit = async () => {
+        await link.held;
+        await vi.advanceTimersByTimeAsync(120_000);
+        // Any stop sent by the expired caller timer reaches the worker before
+        // this barrier answers, so releasing the upload cannot race that stop.
+        await programsStarted();
+      };
+      try {
+        await Promise.race([pastFetchLimit(), made]);
+      } finally {
+        link.release();
+        vi.useRealTimers();
+      }
+      const copy = await made;
+      expect(copy.cloned).toBe(true);
+      expect(readFileSync(join(copy.dir, "photo.bin"))).toHaveLength(600 * 1024);
+    });
+
+    it("says it timed out once nothing more arrives", async () => {
+      const { origin } = await largeProject();
+      const stallMs = 2_000;
+      const { copies, dataDir } = computer(false, { cloneStallMs: stallMs });
+      const link = overSshStandIn(origin, { after: 64 * 1024, do: "hold" });
+      const realGit = gitModule.git;
+      // Asking for the PID runs the download on the test thread, so the fake
+      // clock can reach its silence timer without substituting for real git.
+      const inline = vi
+        .spyOn(gitModule, "git")
+        .mockImplementation((dir, args, options) =>
+          realGit(dir, args, options?.stallMs ? { ...options, onStart: () => {} } : options),
+        );
+      let settled = false;
+      onTestFinished(() => {
+        settled = true;
+        inline.mockRestore();
+        link.release();
+      });
+      vi.useFakeTimers({
+        toFake: ["setTimeout", "clearTimeout", "setImmediate", "clearImmediate"],
+      });
+      const made = copies.prepare("t-stalled", { origin: link.address }).finally(() => {
+        settled = true;
+      });
+      const refused = expect(made).rejects.toThrow("Copying the project timed out.");
+      await Promise.race([link.held, refused]);
+      // Bytes already sent before the hold can still reach git on the next poll.
+      while (!settled) await vi.advanceTimersByTimeAsync(stallMs + 1);
+      await refused;
+      expect(readdirSync(join(dataDir, "repos"))).toEqual([]);
+    });
+
+    // The work computer keeps a failure message's first 2,000 characters, so
+    // redraws ahead of git's error would cut it off.
+    it("fails a dropped download with git's error and none of its redrawn progress", async () => {
+      const { origin } = await largeProject();
+      const { copies } = computer();
+      const link = overSshStandIn(origin, { after: 256 * 1024, do: "cut" });
+      const failed = await copies.prepare("t-cut", { origin: link.address }).then(
+        () => "",
+        (caught: Error) => caught.message,
+      );
+      expect(failed).toMatch(/^fatal: /m);
+      expect(failed).not.toContain("\r");
+    });
   });
 
   it("pushes the task's branch to where the project lives from its working copy", async () => {

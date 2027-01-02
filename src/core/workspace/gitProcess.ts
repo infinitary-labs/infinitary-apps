@@ -5,7 +5,7 @@ import { processRoots } from "../placed/processRoots";
 import { hostPlatform } from "../platform";
 import { type ProgramEnd, startProgram, startProgramInline } from "../programThread";
 
-/** A git that had not answered within the `limitMs` its caller gave it, and was stopped. */
+/** A git stopped by a time limit on the thread it runs on. */
 export class GitTookTooLong extends SaidError {
   override readonly name = "GitTookTooLong";
   constructor() {
@@ -33,7 +33,8 @@ export class GitTookTooLong extends SaidError {
  *
  * `timeoutMs` counts on the calling thread, from the call. `limitMs` counts
  * where git runs, from its start, so time the app's own thread is held is
- * never git's (#2707); past it the run fails with `GitTookTooLong`.
+ * never git's (#2707). `stallMs` also counts there, but from the last
+ * output or start; either of those limits fails with `GitTookTooLong`.
  *
  * `ownGroup` asks for such a group for a run nothing here stops, so a Ctrl-C
  * in the terminal that started the app does not reach it either.
@@ -52,13 +53,14 @@ export async function runGitProcess(
     maxBuffer: number;
     timeoutMs?: number;
     limitMs?: number;
+    stallMs?: number;
     input?: string;
     signal?: AbortSignal;
     ownGroup?: boolean;
     onStart?: (pid: number) => void;
   },
 ): Promise<string> {
-  const { env, maxBuffer, timeoutMs, limitMs, input, signal, onStart } = options;
+  const { env, maxBuffer, timeoutMs, limitMs, stallMs, input, signal, onStart } = options;
   const cmd = [file, ...args].join(" ");
   if (signal?.aborted)
     throw Object.assign(abortError(signal), { cmd: withoutSignIns(cmd), stdout: "", stderr: "" });
@@ -68,10 +70,11 @@ export async function runGitProcess(
     env,
     maxBuffer,
     ownGroup:
-      (options.ownGroup || Boolean(timeoutMs) || Boolean(limitMs) || signal !== undefined) &&
+      (options.ownGroup || Boolean(timeoutMs || limitMs || stallMs) || signal !== undefined) &&
       hostPlatform() !== "win32",
     ...(input === undefined ? {} : { input }),
     ...(limitMs ? { limitMs } : {}),
+    ...(stallMs ? { stallMs } : {}),
   };
   const here = onStart && startProgramInline(program);
   const run = here ?? startProgram(program);

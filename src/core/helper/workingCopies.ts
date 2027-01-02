@@ -174,8 +174,10 @@ function checkPushOrigin(project: { origin: string; pushOrigin?: string } | unde
 export type PreparedCopy = Extract<WorkOrderResponse<"inf:working-copy:prepare">, { dir: string }>;
 
 export type WorkingCopiesOptions = Pick<WorkspaceServiceOptions, "pnpm" | "pool"> & {
-  /** Bound on a clone's and a dispatch's fetch. */
+  /** Bound on a dispatch's fetch, and on a clone's reads before it downloads. */
   fetchTimeoutMs?: number;
+  /** How long a clone's download may go without output from git; it has no limit on its whole length. */
+  cloneStallMs?: number;
   /**
    * Whether this computer holds its own sign-in for a host where projects
    * live (`../helper/forges.ts`), which its git answers that host with.
@@ -226,6 +228,12 @@ type BranchNote = z.infer<typeof branchNoteSchema>;
 /** A slow or silent remote must not hold the home's start for long. */
 const FETCH_TIMEOUT_MS = 2 * 60 * 1000;
 
+/**
+ * The first download allows a longer silence than an ordinary fetch because
+ * Git may write nothing while it checks what arrived.
+ */
+const CLONE_STALL_MS = 5 * 60 * 1000;
+
 /** One artifact's pieces as they arrive, before it is whole. */
 type Arriving = { file: string; size: number };
 
@@ -237,6 +245,7 @@ export class WorkingCopies {
   private readonly workspace: WorkspaceService;
   private readonly trashDir: string;
   private readonly fetchTimeoutMs: number;
+  private readonly cloneStallMs: number;
   private readonly freeBytes: (dir: string) => number;
   /** One clone of a project at a time. */
   private readonly cloning = new Map<string, Promise<{ dir: string; cloned: boolean }>>();
@@ -285,6 +294,7 @@ export class WorkingCopies {
     this.bundlesDir = join(dataDir, "bundles");
     this.artifactsDir = join(dataDir, "artifacts");
     this.fetchTimeoutMs = options.fetchTimeoutMs ?? FETCH_TIMEOUT_MS;
+    this.cloneStallMs = options.cloneStallMs ?? CLONE_STALL_MS;
     this.freeBytes = options.freeBytes ?? diskFreeBytes;
     this.trashDir = join(dataDir, "worktree-trash");
     this.workspace = copyKeeper(
@@ -911,6 +921,7 @@ export class WorkingCopies {
       const cloned = await cloneProject(origin, making, {
         bare: true,
         timeoutMs: this.fetchTimeoutMs,
+        stallMs: this.cloneStallMs,
       });
       if (cloned.empty) throw new Error("The project's origin holds no commits yet.");
       await rename(making, dir);

@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { createServer, type Socket } from "node:net";
 import { delimiter, join } from "node:path";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { compileGitLauncher } from "../../../scripts/build-git-launcher";
 import { heldProgram } from "../../../tests/helpers/heldProgram";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -176,7 +176,8 @@ describe("the host's git calls", () => {
  * two more for every stopped attempt. The host here accepts and never
  * answers, as a stalled project host does, so only the helpers' end closes
  * its connection: while one still holds it, the wait below runs out the
- * test's budget. The git is the one the app runs on this platform: its own
+ * test's budget. This includes the silence limit for first clones (#1899).
+ * The git is the one the app runs on this platform: its own
  * when this checkout vendors it, else the one on the search path.
  */
 describe("a git that is stopped", () => {
@@ -189,6 +190,7 @@ describe("a git that is stopped", () => {
 
   it.each([
     ["its time limit passes", "limit"],
+    ["it goes silent", "stall"],
     ["its caller aborts", "abort"],
   ] as const)("leaves nothing holding the host's connection when %s", async (_, stop) => {
     configureBundledGit(
@@ -207,33 +209,39 @@ describe("a git that is stopped", () => {
     });
     await new Promise<void>((resolve) => host.listen(0, "127.0.0.1", resolve));
     const { port } = host.address() as { port: number };
-    try {
-      // The limit's clock is the test's: git is stopped once its helper is
-      // mid-request, never before it reached the host.
-      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      const controller = new AbortController();
-      const run = git(
-        scratchDir("infinitary-repo-"),
-        ["ls-remote", "--", `http://127.0.0.1:${port}/project.git`, "HEAD"],
-        {
-          env: { GIT_TERMINAL_PROMPT: "0" },
-          ...(stop === "limit" ? { timeoutMs } : { signal: controller.signal }),
-        },
-      );
-      const connection = await connected;
-      const closed = new Promise<void>((resolve) => connection.once("close", () => resolve()));
-      if (stop === "limit") vi.advanceTimersByTime(timeoutMs);
-      else controller.abort();
-      // A stop by the limit still reads as one: the plain-git forge calls
-      // that failure the host not answering (`plainGit.ts`).
-      await expect(run).rejects.toMatchObject(
-        stop === "limit" ? { killed: true } : { name: "AbortError" },
-      );
-      await closed;
-    } finally {
+    // Close the host even if a broken stop leaves a helper connected until
+    // the test's budget expires.
+    onTestFinished(async () => {
       for (const connection of connections) connection.destroy();
       await new Promise((resolve) => host.close(resolve));
-    }
+    });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setImmediate", "clearImmediate"] });
+    const controller = new AbortController();
+    const run = git(
+      scratchDir("infinitary-repo-"),
+      ["ls-remote", "--", `http://127.0.0.1:${port}/project.git`, "HEAD"],
+      {
+        env: { GIT_TERMINAL_PROMPT: "0" },
+        ...(stop === "limit" ? { timeoutMs } : {}),
+        // The PID hook makes the silence timer use the test's clock.
+        ...(stop === "stall" ? { stallMs: timeoutMs, onStart: () => {} } : {}),
+        ...(stop === "abort" ? { signal: controller.signal } : {}),
+      },
+    );
+    const closed = connected.then(
+      (connection) => new Promise<void>((resolve) => connection.once("close", () => resolve())),
+    );
+    // A caller timeout still means the host did not answer (`plainGit.ts`).
+    const expected = {
+      limit: { killed: true },
+      stall: { name: "GitTookTooLong" },
+      abort: { name: "AbortError" },
+    };
+    const refused = expect(run).rejects.toMatchObject(expected[stop]);
+    await Promise.race([connected, refused]);
+    if (stop === "abort") controller.abort();
+    else await vi.advanceTimersByTimeAsync(timeoutMs + 1);
+    await Promise.all([refused, closed]);
   });
 });
 

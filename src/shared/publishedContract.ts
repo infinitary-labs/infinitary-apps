@@ -62,6 +62,11 @@ import { terminalOrders } from "./terminals";
 import { WORK_ORDER_CHANNELS, workOrders } from "./work";
 import { BROWSER_ORDER_CHANNELS, browserOrders } from "./workBrowsers";
 import {
+  COMPUTER_USE_ELSEWHERE_CHANGE,
+  COMPUTER_USE_ORDER_CHANNELS,
+  computerUseOrders,
+} from "./workComputerUse";
+import {
   DOWNLOAD_ORDER_CHANNELS,
   downloadOrders,
   PACKAGE_INSTALL_CHANGE,
@@ -306,6 +311,27 @@ export function publishedContract() {
             {
               effect: declared.effect,
               request: received(`The ${channel} order`, declared.request),
+              response: sent(`The ${channel} answer`, declared.response),
+            },
+          ];
+        }),
+      ),
+    },
+    // What a home asks a computer that runs work about computer use there
+    // (`src/shared/workComputerUse.ts`, docs/computer-use.md, "On a computer that
+    // runs work"), from the `computer-use-elsewhere` change on.
+    computerUseOrders: {
+      change: COMPUTER_USE_ELSEWHERE_CHANGE,
+      requests: Object.fromEntries(
+        COMPUTER_USE_ORDER_CHANNELS.map((channel) => {
+          const declared = computerUseOrders[channel];
+          return [
+            channel,
+            {
+              effect: declared.effect,
+              // i18n-exempt: descriptions in the published contract, never shown
+              request: received(`The ${channel} order`, declared.request),
+              // i18n-exempt: descriptions in the published contract, never shown
               response: sent(`The ${channel} answer`, declared.response),
             },
           ];

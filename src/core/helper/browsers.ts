@@ -44,6 +44,7 @@ import type { BoundTool } from "../session/tools";
 import type { LeftBehindHere } from "../tasks/leftBehind";
 import { keepsThere, taskStopsCommand } from "../tasks/taskStops";
 import { taskCloneAt } from "../workspace/taskCloneFile";
+import type { WorkComputerUse } from "./computerUse";
 
 /**
  * The browsers of the tasks a computer that runs work holds
@@ -95,6 +96,8 @@ export type ComputerBrowsersOptions = {
   /** This computer's folder for the tasks' keys, emptied when the channel opens and closes. */
   keysDir: string;
   load?: LoadLine;
+  /** Computer use on this computer (docs/computer-use.md); absent, no task here has the command. */
+  computerUse?: Pick<WorkComputerUse, "forTask" | "off" | "stop">;
   /** The containers of this computer's tasks, where their pages are served. */
   environments?: Pick<TaskEnvironments, "enterOf" | "commandInside" | "loopback">;
   /** Stops one of a task's own background jobs here by its id, through its load command's cancel (`JobManager.stopOwned`). */
@@ -475,8 +478,10 @@ export class ComputerBrowsers {
     let homeDisabled = false;
     const disabled = () =>
       homeDisabled || options.policy?.current().effective.disableBrowser === true;
+    const { computerUse } = options;
     const channel = await AxiChannel.open({
       browserDisabled: disabled,
+      ...(computerUse ? { computerUseDisabled: () => computerUse.off() } : {}),
       spawner: options.spawner,
       binDir: options.binDir,
       version: options.version,
@@ -522,9 +527,12 @@ export class ComputerBrowsers {
   ): { browser?: CrewmateBrowser; shell: TaskShell } {
     const browser =
       this.keepsBrowserEngine() && tools.browser ? this.browsers.forTask(task) : undefined;
+    const computer = this.options.computerUse?.forTask(task);
     const shell = this.channel.grant(task, {
       ...(tools.load && this.options.load ? { load: this.loadFor(task, this.options.load) } : {}),
       ...(browser ? { browser } : {}),
+      // One its person let use an app here; the home has no say but its policy's.
+      ...(computer ? { computer } : {}),
       ...(tools.integrations ? { integrations: tools.integrations } : {}),
       ...(tools.files ? { files: tools.files } : {}),
       ...(tools.secretsCatalog ? { secretsCatalog: tools.secretsCatalog } : {}),
@@ -563,10 +571,14 @@ export class ComputerBrowsers {
     return this.channel.written(task);
   }
 
-  /** The task's conversation closed for good here: its browser goes, and its command answers nothing more. */
+  /** The task's conversation closed for good here: its browser and its app go, and its commands answer nothing more. */
   close(task: string): void {
     this.unwatch(task);
     this.browsers.closeTask(task);
+    void this.options.computerUse?.stop(task).catch((error: unknown) => {
+      // i18n-exempt: a log line, never shown to a person
+      this.options.log(`could not end computer use: ${String(error)}`);
+    });
     this.channel.revoke(task);
   }
 

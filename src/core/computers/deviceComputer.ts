@@ -12,6 +12,7 @@ import type { SaidPolicies } from "../policy/computerPolicies";
 import { crewAccountStop } from "../quota/accountStops";
 import { readerlessOf } from "../quota/readerless";
 import type { AccountChange, Computer, SignInsNow } from "./computers";
+import { deviceComputerUse } from "./computerUse";
 import { deviceFolders } from "./folders";
 
 export type DeviceComputerOptions = {
@@ -24,7 +25,7 @@ export type DeviceComputerOptions = {
   copies: Pick<PlacedCopies, "copiesOn">;
   /** What each computer last said of its administrator's policy. */
   policies: Pick<SaidPolicies, "of">;
-  /** Sends it one order over the link: its folders' file orders. */
+  /** Sends it one order over the link: its folders' file orders, and a stop of computer use. */
   orders: Pick<WorkDevices, "ask">;
   /**
    * The models of a provider the home's Models board marks new once the
@@ -158,6 +159,13 @@ export function deviceComputer(options: DeviceComputerOptions, deviceId: string)
     policy: () => options.policies.of(deviceId),
     copies: options.copies.copiesOn(deviceId),
     folders: deviceFolders((channel, args) => options.orders.ask(deviceId, channel, args)),
+    computerUse: deviceComputerUse({
+      deviceId,
+      // i18n-exempt: in words served to the first mate.
+      name: () => signIns.placeOf(deviceId)?.who ?? "That computer",
+      changes: () => options.versions.version(deviceId)?.changes,
+      ask: (channel, args) => options.orders.ask(deviceId, channel, args),
+    }),
   };
 }
 

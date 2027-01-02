@@ -299,6 +299,8 @@ export async function startConversations(options: {
   /** This computer's browser engine and command process; absent, it keeps no task browsers. */
   browser?: ComputerBrowserParts;
   policy?: ComputerBrowsersOptions["policy"];
+  /** Computer use on this computer, which the run starts and ends. */
+  computerUse?: ComputerBrowsersOptions["computerUse"];
   /** This computer's own sign-ins, which a Pi conversation binds to. */
   accounts?: () => Promise<ComputerAccounts>;
   /**
@@ -420,6 +422,7 @@ export async function startConversations(options: {
           ...parts,
           keysDir: join(options.dataDir, "task-channel"),
           ...(options.policy ? { policy: options.policy } : {}),
+          ...(options.computerUse ? { computerUse: options.computerUse } : {}),
           // The signed-in sites this computer keeps for this home (docs/task-browser.md, "Signed-in sites").
           signInsDir: join(options.dataDir, "web-sign-ins"),
           // The home's last disableBuiltInBrowserEngine and browser keys answer, kept for when it is out of reach.

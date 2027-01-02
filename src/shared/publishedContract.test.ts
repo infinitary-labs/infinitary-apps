@@ -29,6 +29,7 @@ import { resourceOrders } from "./resources";
 import { SIGN_IN_ORDER_CHANNELS } from "./signIns";
 import { WORK_ORDER_CHANNELS } from "./work";
 import { BROWSER_ORDER_CHANNELS } from "./workBrowsers";
+import { COMPUTER_USE_ORDER_CHANNELS } from "./workComputerUse";
 import {
   DOWNLOAD_ORDER_CHANNELS,
   downloadOrders,
@@ -81,6 +82,7 @@ const shapes: [string, unknown][] = [
   ...pairsOf("downloadOrders.requests", published.downloadOrders.requests),
   ...pairsOf("sourceOrders.requests", published.sourceOrders.requests),
   ...pairsOf("browserOrders.requests", published.browserOrders.requests),
+  ...pairsOf("computerUseOrders.requests", published.computerUseOrders.requests),
   ...pairsOf("resourceOrders.requests", published.resourceOrders.requests),
   ...pairsOf("setAsideWordsOrders.requests", published.setAsideWordsOrders.requests),
   ...pairsOf("packageCopyOrders.requests", published.packageCopyOrders.requests),
@@ -162,6 +164,7 @@ describe("the published contract", () => {
           2 * DOWNLOAD_ORDER_CHANNELS.length +
           2 * SOURCE_ORDER_CHANNELS.length +
           2 * BROWSER_ORDER_CHANNELS.length +
+          2 * COMPUTER_USE_ORDER_CHANNELS.length +
           2 * (PACKAGE_ORDER_CHANNELS.length + 1) +
           2 * Object.keys(resourceOrders).length +
           2 * Object.keys(setAsideWordsOrders).length +

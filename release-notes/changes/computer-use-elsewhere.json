@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "computer-use-elsewhere",
+      "reason": "Lets a task on a computer that runs work use one app there, which no task can reach until the app can ask the person to allow it; the change that adds that question carries the note."
+    }
+  ]
+}

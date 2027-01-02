@@ -502,6 +502,23 @@ export const MOVE_CROSSING = {
         "the task's browser was always on the first mate's computer, and its page stays open",
     },
   },
+  computerUse: {
+    store: "The app computer use has open for the task, and its record",
+    where: { computerFolders: ["computer-use"] },
+    computer: {
+      madeAgain:
+        "computer use ends there as the conversation closes, and the task opens an app anew under the rules of the computer it lands on (docs/computer-use.md)",
+    },
+    home: {
+      madeAgain:
+        "the first mate's computer lets the app go once the task runs elsewhere, and the task opens one anew under the rules of the computer it lands on (docs/computer-use.md)",
+    },
+    away: {
+      madeAgain:
+        "computer use ends there once that computer is back and closes the conversation, and the task opens an app anew under the rules of the computer it lands on (docs/computer-use.md)",
+    },
+    cloud: { madeAgain: "no task in a sandbox has computer use, so none is held" },
+  },
   browserSignIns: {
     store: "The task browser's stopped page and signed-in sites",
     where: { taskFolder: ["browser.json", "page-start.json"], computerFolders: ["chromium"] },

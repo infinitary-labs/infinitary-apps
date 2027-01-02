@@ -473,6 +473,24 @@ export class ComputerUse {
     await Promise.all([this.record.settle(task, undefined), live?.session.stop(), start?.done]);
   }
 
+  /**
+   * The person stopped it for this task from outside its crewmate's commands:
+   * at once, whatever runs. Answers whether the task was using an app.
+   */
+  async stop(task: string): Promise<boolean> {
+    await this.record.load();
+    return this.letGo(task);
+  }
+
+  /** Lets the task go from outside its commands, which are told of an unknown outcome all the same. */
+  private async letGo(task: string): Promise<boolean> {
+    const use = this.record.get(task);
+    const used = use !== undefined || this.live.has(task) || this.starts.has(task);
+    if (use?.unknown && this.options.open(task)) this.untold.set(task, use.unknown);
+    await this.release(task);
+    return used;
+  }
+
   private async stopNow(task: string): Promise<ComputerAnswer> {
     const use = this.record.get(task);
     const cut = use?.sent ?? use?.unknown ?? this.untold.get(task);
@@ -520,10 +538,7 @@ export class ComputerUse {
         permission.available(task) &&
         app !== undefined &&
         permission.app(task, app.bundleId);
-      if (keeps) continue;
-      const unknown = this.record.get(task)?.unknown;
-      if (unknown && open(task)) this.untold.set(task, unknown);
-      await this.release(task);
+      if (!keeps) await this.letGo(task);
     }
     for (const task of this.untold.keys()) if (!open(task)) this.untold.delete(task);
     if (!(await adapter.present())) return;

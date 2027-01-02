@@ -59,6 +59,7 @@ import {
 import { isTerminalOrderChannel } from "@shared/terminals";
 import { worktreesDirOf } from "@shared/work";
 import { browserOrders, isBrowserOrderChannel } from "@shared/workBrowsers";
+import { isComputerUseOrderChannel } from "@shared/workComputerUse";
 import {
   downloadOrders,
   packageCopyCheck,
@@ -160,6 +161,7 @@ import {
   LEFT_CLAUDE_ACCOUNTS,
   signOutLeftClaude,
 } from "./cleanUp";
+import { startWorkComputerUse } from "./computerUse";
 import type { Conversations } from "./conversations";
 import { computerGitSource, computerKnownHosts, holdsForgeSignIn } from "./forges";
 import { HandOverEnd } from "./handOverEnd";
@@ -451,6 +453,17 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // The one PlacedTasks of this run, which the conversations write through,
   // so the open tasks it keeps in memory see every close (docs/helper.md).
   const placedTasks = new PlacedTasks(dataDir, worktreesDirOf(dataDir));
+  // Started with the run, so an app an earlier run was using is let go at once.
+  const computerUse = policyOwner.then((policy) =>
+    startWorkComputerUse({
+      ...options.computerUse,
+      dataDir,
+      homeDevice: joined.grant.deviceId,
+      tasks: placedTasks,
+      policy,
+    }),
+  );
+  computerUse.catch(() => undefined);
   const setAside = setAsideOnWork({
     dataDir,
     homeKey: joined.grant.homeKey,
@@ -812,14 +825,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // As with the sign-ins: conversations loaded after a stop would never close.
     if (stopped && !conversations) return Promise.reject(new Error("This computer is stopping."));
     if (handedOver && !conversations) return Promise.reject(new Error(HANDED_OVER_WORDS));
-    conversations ??= Promise.all([leftSignedOut, policyOwner])
-      .then(([, policy]) =>
+    conversations ??= Promise.all([leftSignedOut, policyOwner, computerUse])
+      .then(([, policy, computerUse]) =>
         (
           options.conversations ??
           (async (start) => (await import("./conversations")).startConversations(start))
         )({
           dataDir,
           policy,
+          computerUse,
           tasks: placedTasks,
           ...(options.commandFolders ? { commandFolders: options.commandFolders } : {}),
           ...(options.resourcesDir ? { resourcesDir: options.resourcesDir } : {}),
@@ -963,6 +977,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           .catch(() => undefined),
         signIns?.then((held) => held.close()).catch(() => undefined),
         gitRoute?.then((route) => route.close()).catch(() => undefined),
+        computerUse.then((held) => held.close()).catch(() => undefined),
         files.close().catch(() => undefined),
       ]),
       new Promise<void>((resolve) => {
@@ -1283,6 +1298,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         return options.tailscale.logout();
       }
       if (isFileOrderChannel(channel)) return files.answer(channel, args);
+      if (isComputerUseOrderChannel(channel)) return (await computerUse).answer(channel, args);
       if (isBrowserOrderChannel(channel)) {
         const held = await holding();
         if (channel === "inf:task-browser:policy" && !held.browsers) {

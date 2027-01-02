@@ -1,7 +1,9 @@
 import { join } from "node:path";
 import type { CrewApproval } from "@shared/approvalMode";
 import { startHomeBrowsers } from "./browser/homeBrowsers";
-import { startComputerUse } from "./computerUse/homeComputerUse";
+import { sayComputerUsePolicy } from "./computerUse/computersPolicy";
+import { openAtTheHome, startComputerUse } from "./computerUse/computerUseHere";
+import { NOTHING_ALLOWED } from "./computerUse/permission";
 import type { CoreServices } from "./coreServices";
 import { startHomeQuestions } from "./decisions/homeQuestions";
 import { homeEnvironments } from "./environments/homeEnvironments";
@@ -261,19 +263,17 @@ export async function openHomeCrewReach({
   late.browsersThere = browserData?.there;
   // One app on this Mac for a task the person allows it (docs/computer-use.md).
   const computerUseDisabled = () => policy.current().effective.disableComputerUse === true;
+  const onPolicy = (listener: () => void) => policy.subscribe(listener);
   const computerUse = startComputerUse({
     dir: paths.computerUseDir,
+    permission: NOTHING_ALLOWED,
     policyOff: computerUseDisabled,
-    onPolicy: (listener) => policy.subscribe(listener),
-    open: (taskId) => {
-      const task = tasks.get(taskId);
-      return (
-        task !== null && task !== undefined && task.status !== "done" && task.status !== "dropped"
-      );
-    },
+    onPolicy,
+    open: (taskId) => openAtTheHome(tasks.get(taskId)),
     sandboxed: (taskId) => Boolean(tasks.get(taskId)?.runsIn),
     pictures: (taskId) => crewmateEvidenceDir(paths, taskId),
   });
+  sayComputerUsePolicy({ devices: workDevices, off: computerUseDisabled, onPolicy });
   return {
     personalStore,
     panelOutside,

@@ -97,6 +97,7 @@ export async function endHomeStart({
   outsideReads,
   decisions,
   files,
+  computerUse,
   automaticPlacement,
   leftBehind,
   cardDrafts,
@@ -150,6 +151,7 @@ export async function endHomeStart({
   notifier: { start: () => void };
   sourceLocation: Parameters<typeof startHomeAsks>[0]["sourceLocation"];
   files: Parameters<typeof bindHomeFolders>[0]["files"] & { own: ReturnType<Port["ownFiles"]> };
+  computerUse: Port["computerUse"];
   crewTools: { attachComputers: (atMachine: ComputerPort["atMachine"]) => void };
   placed: PlacedSessions;
   presentation: { startEnded: () => void };
@@ -283,6 +285,7 @@ export async function endHomeStart({
     saidPolicies,
     newModels: boardNewModels,
     ownFiles: () => files.own,
+    computerUse,
   });
   late.computerPort = () => computerPort;
   bindHomeFolders({ computerPort, files, repos, projectSetups, homeName });

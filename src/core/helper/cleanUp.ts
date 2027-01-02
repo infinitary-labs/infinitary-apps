@@ -136,6 +136,8 @@ const ALWAYS = [
   "worktree-seeds",
   "worktree-trash",
   "task-channel",
+  // The computer use tool's copy, what it was doing and the home's word on it.
+  "computer-use",
   // The branches the home named for each task, which only this computer's git endpoint reads.
   "task-branches",
   HOME_ARRIVING_DIR,

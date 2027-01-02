@@ -398,6 +398,24 @@ it("still tells of an unknown outcome when the watch lets the app go first", asy
   expect((await task().run("computer.apps", {})).refused).toBeUndefined();
 });
 
+it("is stopped from outside a command at once, and the task is told of the cut action once", async () => {
+  await open();
+  await task().run("computer.snapshot", {});
+  let stopped: Promise<boolean> | undefined;
+  let acted = false;
+  tool.before = ({ tool: name }) => {
+    if (name !== "act" || acted) return;
+    acted = true;
+    stopped = owner.stop("a");
+    return new Promise(() => undefined);
+  };
+  expect(await click()).toMatchObject({ refused: "unknown" });
+  expect(await stopped).toBe(true);
+  expect(tool.sessions.every(({ over }) => over)).toBe(true);
+  expect((await task().run("computer.windows", {})).text).toContain("no app open");
+  expect(await owner.stop("a")).toBe(false);
+});
+
 it("leaves the window behind when the pointer's yes is taken back as the record is written", async () => {
   await open();
   let asked = 0;

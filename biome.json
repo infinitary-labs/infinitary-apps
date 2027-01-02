@@ -366,6 +366,7 @@
         "!src/core/usageReport/usageReporter.integration.test.ts",
         "!src/core/placed/placedClaudeCost.integration.test.ts",
         "!src/core/placed/managedBrowserOpen.integration.test.ts",
+        "!src/core/placed/placedComputerUse.integration.test.ts",
         "!src/core/placed/placedCopyStops.integration.test.ts",
         "!src/core/claude/claudeAttribution.integration.test.ts",
         "!src/core/claude/claudeCommandTimeLimit.integration.test.ts",

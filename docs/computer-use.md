@@ -3,7 +3,7 @@
 On a Mac, a task can see and use one app: a crewmate runs `infinitary-computer-axi` in its shell, and a tool someone else makes reads and works the app's windows.
 Infinitary builds no such tool; it places one, decides what it may be asked and ends it.
 
-Nothing in the app asks the person for computer use yet, so no task is given the command and no tool is downloaded (`NOTHING_ALLOWED`, `src/core/computerUse/permission.ts`).
+Nothing in the app asks the person for computer use yet, so no task on any computer is given the command and no tool is downloaded (`NOTHING_ALLOWED`, `src/core/computerUse/permission.ts`).
 
 ## One owner
 
@@ -109,9 +109,44 @@ An error of an action counts as a refusal only when the driver says that nothing
 
 ## The watch
 
-`startComputerUse` (`src/core/computerUse/homeComputerUse.ts`) looks every five seconds, and at once when the policy changes.
+`startComputerUse` (`src/core/computerUse/computerUseHere.ts`) looks every five seconds, and at once when the policy changes.
 It ends computer use for a task that closed, lost its yes or came under the policy, and ends any running program of Infinitary's copy that the owner did not start.
 An unknown outcome it finds on the way is still told to the task.
 `stop` ends a start under way at once, and the wait for a download.
 The download itself goes on, so the next `open` finds the copy in place; the policy ends it.
 Quitting Infinitary ends every tool it started, one still starting too, and waits up to five seconds for them.
+
+## On a computer that runs work
+
+A task uses the screen of the computer it runs on, under that computer's own rules.
+So a Mac that runs work starts the same owner as the first mate's computer,
+through the same `startComputerUse` (`startWorkComputerUse`,
+`src/core/helper/computerUse.ts`),
+with its record and its copy of the tool in the work folder's `computer-use/`.
+What the person allowed is asked on that computer, and a picture goes into the task's evidence folder there, which the first mate's computer reads as it reads the rest of the task's evidence.
+The first mate's computer lets go of an app once its task runs on another computer.
+
+The first mate's computer sends two orders (`src/shared/workComputerUse.ts`), from the contract change `computer-use-elsewhere` on:
+
+- `inf:computer-use:policy` says whether its own organization turned computer use off.
+  `sayComputerUsePolicy` (`src/core/computerUse/computersPolicy.ts`) says it each time the computer comes into reach and on each change, and again after a failure.
+  Computer use is off there while either computer's policy has it off.
+- `inf:computer-use:stop` ends computer use for one task at once, as the task's own `stop` does, and answers whether the task was using an app.
+  A new `open` then needs the person's yes as any `open` does.
+
+The computer keeps the last word of the home it joined in `computer-use/home-policy.json`, so the word holds while that home is out of reach and after a restart.
+A word that turns computer use off holds from the moment it arrives; one that turns it on holds once it is on the disk.
+Until this home has said its policy once, every command is refused, so computer use stays off under a home on an older Infinitary.
+A policy turned on while the computer is out of reach reaches it when it is back; its own policy and its own person's permission hold there meanwhile.
+
+The first mate's computer reaches it through the computer port, `computerUse` beside that computer's sign-ins and files (`src/core/computers/computerUse.ts`).
+`behind` names a computer whose Infinitary is older than the change, and `stop` refuses it by name, as it refuses one out of reach; neither sends such a computer an order.
+Nothing in the app calls the two yet.
+
+A Mac that keeps a first mate and also runs work for another one has two owners, each with its own record and copy.
+Each keeps its own tasks to one app each, and neither knows which app the other's task holds.
+
+`src/core/helper/computerUse.bounded.test.ts` runs every order of events up to its bound through the real work side and the real sender:
+no order reaches an app while either policy has it off,
+before this home has said its policy,
+or after a stop until the task opens the app anew.

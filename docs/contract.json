@@ -274325,6 +274325,79 @@
       }
     }
   },
+  "computerUseOrders": {
+    "change": "computer-use-elsewhere",
+    "requests": {
+      "inf:computer-use:policy": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "disabled": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "disabled"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "ok"
+          ]
+        }
+      },
+      "inf:computer-use:stop": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "task": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                }
+              },
+              "required": [
+                "task"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "stopped": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "stopped"
+          ]
+        }
+      }
+    }
+  },
   "fileOrders": {
     "requests": {
       "inf:files:list": {

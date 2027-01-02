@@ -3708,6 +3708,21 @@
       "why": "gives the command to a task the person allowed it"
     },
     {
+      "from": "helper",
+      "to": "computerUse",
+      "why": "starts the same owner on a computer that runs work, with its home's policy beside its own"
+    },
+    {
+      "from": "computers",
+      "to": "computerUse",
+      "why": "ends a task's computer use where it runs and names a computer too old for it"
+    },
+    {
+      "from": "computerUse",
+      "to": "connection",
+      "why": "reads which computers take its orders, to say the home's policy to them"
+    },
+    {
       "from": "computerUse",
       "to": "tasks",
       "why": "makes a task's evidence folder for its pictures"

@@ -11,6 +11,7 @@ import type { QuotaSnapshotView } from "@shared/quota";
 import type { ComputerForges } from "@shared/signIns";
 import { type PlacedSpec, placedTaskFolders } from "@shared/work";
 import { afterAll, afterEach, beforeAll, TestRunner, vi } from "vitest";
+import type { TaskShell } from "../../src/core/axi/channel";
 import { DevicePairing } from "../../src/core/devices/pairing";
 import { createForgeResolver, type Forge } from "../../src/core/forge";
 import type { ComputerAccounts } from "../../src/core/helper/accounts";
@@ -537,6 +538,14 @@ export async function world(
      * otherwise it keeps none, and its roster says so.
      */
     taskChannel?: string;
+    /**
+     * What stands in for computer use on the computer: what its person
+     * allowed, and the tool (docs/computer-use.md, "On a computer that runs
+     * work"); absent, nothing is allowed there, as the app ships.
+     */
+    computerUse?: Parameters<typeof startHelper>[0]["computerUse"];
+    /** The computer's own administrator policy; absent, it reads its own places. */
+    ownPolicy?: Parameters<typeof startHelper>[0]["managedPolicy"];
     /** Expose the command channel’s browser orders for legacy policy transition checks. */
     taskBrowserOrders?: true;
     /**
@@ -645,6 +654,8 @@ export async function world(
   const bound: PlacedSpec["binding"][] = [];
   /** Every order the computer was sent, oldest first, by its channel. */
   const ordered: string[] = [];
+  /** Each task's shell there, as its conversation was last granted it. */
+  const shells = new Map<string, TaskShell>();
   /** Each spec the home asked the computer to open, oldest first. */
   const openedSpecs: PlacedSpec[] = [];
   const startComputer = (
@@ -666,6 +677,8 @@ export async function world(
       ...(version ? { protocolVersion: version } : {}),
       ...(changes ? { changes } : {}),
       ...(options.orgTelemetry ? { orgTelemetry: options.orgTelemetry } : {}),
+      ...(options.computerUse ? { computerUse: options.computerUse } : {}),
+      ...(options.ownPolicy ? { managedPolicy: options.ownPolicy } : {}),
       ...(ubuntu
         ? {
             appVersion,
@@ -688,7 +701,15 @@ export async function world(
         : {}),
       // Removed, it removes what Firstmate set up here; no agent was set up.
       cleanUp: () => cleanUp({ dataDir, resourcesDir: ".", background: null }),
-      conversations: async ({ dataDir: dir, tasks, ask, tell, homeChanges, homeVersion }) => {
+      conversations: async ({
+        dataDir: dir,
+        tasks,
+        ask,
+        tell,
+        homeChanges,
+        homeVersion,
+        computerUse,
+      }) => {
         runTasks = tasks;
         const copies = new WorkingCopies(dir, {
           pool: false,
@@ -745,6 +766,7 @@ export async function world(
               version: "9.9.9-test",
               keysDir: join(dir, "task-channel"),
               evidenceDir: (task) => tasks.folders(task).evidence,
+              ...(computerUse ? { computerUse } : {}),
               ...(options.leftovers
                 ? { taskFolder: (task: string) => tasks.folders(task).root }
                 : {}),
@@ -834,7 +856,11 @@ export async function world(
           ...(channel
             ? {
                 commands: {
-                  grant: (task, granted) => channel.grant(task, granted),
+                  grant: (task, granted) => {
+                    const given = channel.grant(task, granted);
+                    shells.set(task, given.shell);
+                    return given;
+                  },
                   grantAppTools: (task, appTools, appHome) =>
                     channel.grantAppTools(task, appTools, appHome),
                   close: (task) => channel.close(task),
@@ -988,6 +1014,7 @@ export async function world(
     bound,
     ordered,
     openedSpecs,
+    shellOf: (taskId: string) => shells.get(taskId),
     refuseOpens: (on: boolean) => {
       refusing = on;
     },

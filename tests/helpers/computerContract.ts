@@ -12,6 +12,7 @@ import { CUT_OFF_REFUSED } from "../../src/core/accounts/credentialHealth";
 import { heldBySignIn, withheldModelsOf } from "../../src/core/computers/accountChoice";
 import type { Computer } from "../../src/core/computers/computers";
 import { quotaGateWhere } from "../../src/core/computers/quotaGateWhere";
+import type { TaskComputer } from "../../src/core/computerUse/owner";
 import { readCopy } from "../../src/core/files/fileRouter";
 import { landFolder } from "../../src/core/files/folderBundle";
 import { createAccountStore } from "../../src/core/models/accountStore";
@@ -73,6 +74,8 @@ export type ComputerWorld = {
   policyFolder: string;
   /** Has that computer read its policy again now, and the home hear what it says. */
   policyRead: () => Promise<void>;
+  /** A task's own commands on that computer, where it may use the app Notes alone. */
+  taskComputer: (taskId: string) => TaskComputer | undefined;
   /**
    * Stand-ins for that computer's allowance meter (`OwnAllowance`), whose
    * own rules ownAccounts.test.ts states: its newest reading, and the
@@ -292,6 +295,24 @@ export function computerContract(
       closes.push(opened.world.close);
       return opened;
     };
+
+    // docs/computer-use.md, "On a computer that runs work".
+    it("ends computer use for a task at once, and says whether it was using an app", async () => {
+      const { world: opened } = await world();
+      const { computerUse } = opened.computer;
+      const windows = () => opened.taskComputer(TASK)?.run("computer.windows", {});
+      expect(computerUse.behind()).toBeNull();
+      expect(await computerUse.stop(TASK)).toBe(false);
+      await opened.taskComputer(TASK)?.run("computer.open", { app: "Notes", reason: "a look" });
+      expect(await windows()).toMatchObject({ data: { windows: [{ window: 1 }] } });
+      expect(await computerUse.stop(TASK)).toBe(true);
+      expect((await windows())?.text).toContain("no app open");
+      if (!opened.drop) return;
+      opened.drop();
+      await expect(computerUse.stop(TASK)).rejects.toThrow(
+        "Mac mini is out of reach, so computer use was not stopped there.",
+      );
+    });
 
     // The approved enterprise controls plan (docs/managed-policy.md, "On every
     // computer"): each computer's administrator policy, from its own sources,

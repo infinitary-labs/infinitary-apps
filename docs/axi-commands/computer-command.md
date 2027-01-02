@@ -21,5 +21,6 @@ A refusal exits 1 with `REFUSED`, one of the organization's with `POLICY_LOCKED`
 An action may outlast its command, so its answer is kept for the next one as a copy's is.
 `stop` never waits for what still runs, and its own answer names an action it cut off; an action that finished unread is read back first.
 While the organization's policy has computer use off, every task hears `POLICY_LOCKED`, and what was read before is not handed out.
-Only a task on this Mac that the person allowed computer use is given it, and nothing in the app asks for that yet.
+Only a task the person allowed computer use on the Mac it runs on is given it, there or on the first mate's computer, and nothing in the app asks for that yet.
+On a computer that runs work, every command is refused until the first mate's computer has said its organization's policy once (`docs/computer-use.md`, "On a computer that runs work").
 It has no Windows `.cmd` launcher.

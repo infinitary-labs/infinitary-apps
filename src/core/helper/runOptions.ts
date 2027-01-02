@@ -32,6 +32,7 @@ import type { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import type { ComputerAccounts } from "./accounts";
 import type { BackgroundContext } from "./background";
 import type { CleanUpResult } from "./cleanUp";
+import type { startWorkComputerUse, WorkComputerUse } from "./computerUse";
 import type { ComputerBrowserParts, Conversations } from "./conversations";
 import type { PlacedTasks } from "./placedTasks";
 import type { ProjectAccounts } from "./projectAccounts";
@@ -122,6 +123,8 @@ export type StartHelperOptions = {
    * (`FileReachOptions.setAsideProcess`).
    */
   setAsideProcess?: HostChildSpawner;
+  /** What a test stands in for computer use here: what the person allowed, and the tool. */
+  computerUse?: Pick<Parameters<typeof startWorkComputerUse>[0], "permission" | "tool">;
   /**
    * The guard outside this run (docs/run.md, "When the system pauses it"),
    * and whether the background starts the run again once it is ended;
@@ -240,6 +243,7 @@ export type StartHelperOptions = {
     tell: (channel: WorkInvokeChannel, args: unknown) => Promise<unknown>;
     browser?: ComputerBrowserParts;
     policy?: import("../policy/managedPolicy").ManagedPolicyOwner;
+    computerUse?: WorkComputerUse;
     accounts: () => Promise<ComputerAccounts>;
     /** The work mode's record of the account each project uses. */
     projectAccounts?: ProjectAccounts;

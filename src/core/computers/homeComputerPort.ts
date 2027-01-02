@@ -1,6 +1,7 @@
 import type { OwnAccounts } from "../accounts/ownAccounts";
 import { providerViewsOf } from "../accounts/providerViews";
 import type { ClaudeAuthBackend } from "../claude/claudeAuth";
+import type { ComputerUse } from "../computerUse/owner";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
 import type { FileReach } from "../files/fileReach";
@@ -18,6 +19,7 @@ import type { SettingsStore } from "../storage/settingsStore";
 import type { TaskService } from "../tasks/taskService";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import { computerPortOf, homeCopiesOf } from "./computers";
+import { homeComputerUse } from "./computerUse";
 import type { DeviceComputerOptions } from "./deviceComputer";
 import { homeFolders } from "./folders";
 
@@ -46,6 +48,7 @@ export function startHomeComputerPort({
   placedCopies,
   saidPolicies,
   ownFiles,
+  computerUse,
   newModels,
 }: {
   own: Pick<OwnAccounts, "vault" | "served" | "antigravity" | "allowance" | "checkAccount">;
@@ -68,6 +71,8 @@ export function startHomeComputerPort({
   saidPolicies: SaidPolicies;
   /** The home's own files reach, which reads and bundles its folders. */
   ownFiles: () => FileReach;
+  /** The home's own owner of computer use; absent where no tool is supported. */
+  computerUse: ComputerUse | undefined;
   /** The models the home's board marks new for a provider, once the news took every list in. */
   newModels: NonNullable<DeviceComputerOptions["newModels"]>;
 }) {
@@ -92,6 +97,7 @@ export function startHomeComputerPort({
       now,
       copies: homeCopiesOf(tasks, workspace),
       folders: homeFolders(ownFiles),
+      computerUse: homeComputerUse(computerUse),
       policy,
       antigravityMoved: () => antigravity.moved(),
     },

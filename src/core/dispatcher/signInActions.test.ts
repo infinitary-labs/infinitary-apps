@@ -256,6 +256,7 @@ function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT
         now: () => 1,
         copies: {} as never,
         folders: {} as never,
+        computerUse: {} as never,
         policy: { current: () => UNMANAGED },
       },
       {

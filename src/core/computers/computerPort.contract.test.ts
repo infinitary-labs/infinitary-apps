@@ -6,6 +6,8 @@ import { isFileOrderChannel } from "@shared/files";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { LimitRefusal } from "@shared/signIns";
+import { placedTaskFolders } from "@shared/work";
+import { COMPUTER_USE_ELSEWHERE_CHANGE, isComputerUseOrderChannel } from "@shared/workComputerUse";
 import { describe, expect, it, vi } from "vitest";
 import {
   type CopyFixture,
@@ -17,12 +19,15 @@ import {
 } from "../../../tests/helpers/computerContract";
 import { copiesThere } from "../../../tests/helpers/copiesThere";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { ScriptedComputer, scriptedApp } from "../../../tests/helpers/scriptedComputer";
 import { NamedSignIns } from "../accounts/namedSignIns";
 import { SignInFlows } from "../accounts/signInFlows";
+import { startComputerUse } from "../computerUse/computerUseHere";
 import { DeviceOutOfReachError, type WorkDeviceVersion } from "../connection/connection";
 import { CONTRACT_CHANGES, contractChange } from "../connection/contractChanges";
 import { DeviceSignIns } from "../devices/deviceSignIns";
 import { FileReach } from "../files/fileReach";
+import { startWorkComputerUse } from "../helper/computerUse";
 import type { HeldForges } from "../helper/forges";
 import { SignInHost } from "../helper/signIns";
 import { WorkingCopies } from "../helper/workingCopies";
@@ -36,6 +41,7 @@ import { SettingsStore } from "../storage/settingsStore";
 import { git } from "../workspace/git";
 import { type TaskWorkspace, WorkspaceService } from "../workspace/workspaceService";
 import { ComputerPort } from "./computers";
+import { homeComputerUse } from "./computerUse";
 import type { ComputerCopiesSide } from "./copies";
 import { deviceComputer } from "./deviceComputer";
 import { homeFolders } from "./folders";
@@ -159,6 +165,15 @@ const SAID_HELLO: WorkDeviceVersion = {
   changes: [...CONTRACT_CHANGES.names],
 };
 
+/** A computer with one app on its screen, which every task may use. */
+function appWorld() {
+  const tool = new ScriptedComputer([scriptedApp("com.example.notes", "Notes", 10, 1)]);
+  return {
+    tool: { adapter: tool, apps: async () => tool.apps },
+    permission: { available: () => true, app: () => true, pointer: () => false },
+  };
+}
+
 /** The home's adapter over a store `ownStore` made, with what its upkeep was asked to do. */
 async function homeWorld(prefix: string) {
   const { vault, accounts, loginControl } = await ownStore(prefix);
@@ -173,6 +188,15 @@ async function homeWorld(prefix: string) {
     refused: [],
   };
   const folders = folderWorld(prefix);
+  const computerUse = startComputerUse({
+    ...appWorld(),
+    dir: scratchDir("infinitary-computer-port-use-"),
+    policyOff: () => false,
+    onPolicy: () => undefined,
+    open: () => true,
+    sandboxed: () => false,
+    pictures: () => folders.home,
+  });
   const options: HomeComputerOptions = {
     policy,
     providers: () => [],
@@ -240,10 +264,12 @@ async function homeWorld(prefix: string) {
     now: Date.now,
     copies: copies.side,
     folders: homeFolders(() => folders.reach),
+    computerUse: homeComputerUse(computerUse?.owner),
   };
   const named = new NamedSignIns(new SignInFlows(() => {}));
   const computer = homeComputer(options, named);
   const close = async () => {
+    await computerUse?.close();
     await folders.reach.close();
     policy.stop();
     await vault.swept();
@@ -260,6 +286,7 @@ async function homeWorld(prefix: string) {
     folderHome: folders.home,
     policyFolder,
     policyRead: () => policy.refresh(),
+    taskComputer: (taskId: string) => computerUse?.owner.forTask(taskId),
     meter: {
       reads: (snapshot: QuotaSnapshotView | null) => {
         reading.latest = snapshot;
@@ -294,6 +321,7 @@ computerContract("the home's own", async () => {
     folderHome,
     policyFolder,
     policyRead,
+    taskComputer,
     meter,
     close,
   } = await homeWorld("infinitary-computer-port-home-");
@@ -308,6 +336,7 @@ computerContract("the home's own", async () => {
       forgeCancels: () => told.forgeCancels,
       policyFolder,
       policyRead,
+      taskComputer,
       meter,
       close,
     },
@@ -343,7 +372,7 @@ describe("the home's own computer, signing out", () => {
 
 const MINI: DeviceView = { id: "mini", kind: "work", name: "Mac mini", pairedAt: 1 };
 
-async function remoteWorld(prefix: string) {
+async function remoteWorld(prefix: string, changes: readonly string[] = CONTRACT_CHANGES.names) {
   const { vault, accounts, loginControl } = await ownStore(prefix);
   let inReach = true;
   // The link between the two, called directly: the connection is not what this suite is about.
@@ -418,17 +447,31 @@ async function remoteWorld(prefix: string) {
   policyReport.reached();
   const copies = remoteCopyWorld(prefix, () => inReach);
   const folders = folderWorld(prefix);
+  const computerUse = await startWorkComputerUse({
+    ...appWorld(),
+    dataDir: scratchDir("infinitary-computer-port-use-there-"),
+    homeDevice: MINI.id,
+    tasks: {
+      folders: () => placedTaskFolders(folders.home, "task"),
+      open: () => ["task-checkout"],
+    },
+    policy: ownPolicy,
+  });
+  await computerUse.answer("inf:computer-use:policy", [{ disabled: false }]);
+  const ordered: string[] = [];
   const computer = deviceComputer(
     {
       signIns: there,
       policies,
       reachOf: () => (inReach ? "in-reach" : "out-of-reach"),
-      versions: { version: () => SAID_HELLO },
+      versions: { version: () => ({ ...SAID_HELLO, changes }) },
       copies: { copiesOn: () => copies.side },
       // The link carries JSON, as the helper's answer to the file orders does (`run.ts`).
       orders: {
         ask: async (_deviceId, channel, args) => {
           if (!inReach) throw new DeviceOutOfReachError();
+          ordered.push(channel);
+          if (isComputerUseOrderChannel(channel)) return computerUse.answer(channel, args);
           if (!isFileOrderChannel(channel)) throw new Error(`${channel} is not a file order`);
           return JSON.parse(JSON.stringify(await folders.reach.answer(channel, args)));
         },
@@ -451,6 +494,7 @@ async function remoteWorld(prefix: string) {
       },
       policyFolder,
       policyRead: () => ownPolicy.refresh(),
+      taskComputer: (taskId: string) => computerUse.forTask(taskId),
       meter: {
         reads: (snapshot: QuotaSnapshotView | null) => {
           reading.latest = snapshot;
@@ -461,6 +505,7 @@ async function remoteWorld(prefix: string) {
       },
       close: async () => {
         await folders.reach.close();
+        await computerUse.close();
         policyReport.stop();
         ownPolicy.stop();
         there.dispose();
@@ -469,12 +514,32 @@ async function remoteWorld(prefix: string) {
     },
     there,
     accounts,
+    ordered,
   };
 }
 
 computerContract("a computer that runs work's", async () => {
   const { world, accounts } = await remoteWorld("infinitary-computer-port-there-");
   return { world, accounts };
+});
+
+describe("a computer with an older Infinitary", () => {
+  it("is named as the reason no task there can use an app, and is sent no order about it", async () => {
+    const older = CONTRACT_CHANGES.names.filter((name) => name !== COMPUTER_USE_ELSEWHERE_CHANGE);
+    const { world, ordered } = await remoteWorld("infinitary-computer-port-older-", older);
+    try {
+      const { computerUse } = world.computer;
+      const words = "Mac mini must be updated before a task on it can use an app";
+      expect(computerUse.behind()).toMatchObject({
+        deviceId: MINI.id,
+        message: expect.stringContaining(words),
+      });
+      await expect(computerUse.stop("task-checkout")).rejects.toThrow(words);
+      expect(ordered).toEqual([]);
+    } finally {
+      await world.close();
+    }
+  });
 });
 
 describe("ComputerPort.forSignIn", () => {

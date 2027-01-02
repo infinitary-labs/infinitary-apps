@@ -39,6 +39,7 @@ import type {
   WorkspaceService,
   WorkspaceServiceOptions,
 } from "../workspace/workspaceService";
+import type { ComputerUseSide } from "./computerUse";
 import type { ComputerCopiesSide } from "./copies";
 import { type DeviceComputerOptions, deviceComputer } from "./deviceComputer";
 import type { ComputerFoldersSide } from "./folders";
@@ -271,6 +272,8 @@ export type Computer = {
    * `folder-bundle`.
    */
   readonly folders: ComputerFoldersSide;
+  /** Computer use there, ended from the home (`./computerUse.ts`). */
+  readonly computerUse: ComputerUseSide;
 };
 
 export class ComputerPort {

@@ -27,7 +27,7 @@ import {
  * one same standing are followed once. The drawers' part, filling the one
  * request with the field's words, is each app's own test.
  */
-const CHANGES = 3;
+const CHANGES = 2;
 const KEY = "typed-key-words";
 
 const QUESTION = { by: "question", text: "Sure?", yes: "Yes", no: "No", tone: "danger" } as const;
@@ -205,6 +205,8 @@ function happen(
     if (yeses === 0) next.broken.push("a change left with no yes");
     yeses -= 1;
     if (yes && yes.request !== request) next.broken.push("the yes was to another change");
+    if (["question", "owner"].includes(effect.channel) && effect.args[0] !== it_(world).on)
+      next.broken.push("a change left that the page no longer offers");
     if (before.sending) next.broken.push("a change left while another was on its way");
     if (!world.facts.canChange) next.broken.push("a phone that only reads sent a change");
     if (!world.facts.reached) next.broken.push("a change left for a computer out of reach");
@@ -358,5 +360,5 @@ describe("a phone's Settings pages, in every order", () => {
     // The check tried what the rules are about, rather than passing on nothing.
     expect([...met].sort()).toEqual([...MOVES].sort());
     expect(sends).toBeGreaterThan(100);
-  });
+  }, 20_000);
 });

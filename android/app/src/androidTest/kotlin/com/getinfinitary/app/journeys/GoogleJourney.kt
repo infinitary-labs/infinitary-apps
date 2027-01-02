@@ -41,7 +41,10 @@ class GoogleJourney : GoogleSettingsJourney() {
         picture("google-signed-out")
 
         // The setup comes first: a file that is not Google's is refused, and the computer keeps nothing.
-        press(By.res("google-set-up"))
+        // The computer's other integrations arrive after Google's row, and the line that says a sign-in's keeping is being
+        // checked comes and goes above Set up. Notion is offered once both are over, so a press lands where it aims.
+        reveal(By.res("connection-add-notion").enabled(true), "The other integrations, each ready to add", 20_000)
+        press(By.res("google-set-up").enabled(true))
         reveal(By.res("google-setup-file"), "The setup shows its file field")
         reveal(By.text("Set up your own Google connection"), "The setup names itself")
         reveal(By.res("google-setup-page"), "The setup opens Google's page")

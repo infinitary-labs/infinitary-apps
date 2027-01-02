@@ -27,6 +27,14 @@ extension PhoneJourney {
         let setUp = app.buttons["google-set-up"]
         XCTAssertTrue(setUp.waitForPresence(timeout: 20), app.debugDescription)
         XCTAssertEqual(setUp.label, "Set up")
+        // The computer's other integrations arrive after Google's row, and the line that says a sign-in's keeping is being
+        // checked comes and goes above Set up. Notion is offered once both are over, so the tap lands where it aims.
+        let notion = app.buttons["connection-add-notion"]
+        XCTAssertTrue(notion.waitForPresence(timeout: 20), app.debugDescription)
+        for offered in [notion, setUp] {
+            XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "isEnabled == true"), object: offered, timeout: 20),
+                           .completed, app.debugDescription)
+        }
         waitForSteadyTarget(setUp)
         picture("google-signed-out")
 

@@ -14,7 +14,7 @@ import { scratchDir } from "./helpers/scratchDirs";
 
 function storeUpload() {
   const workflow = loadYamlFile(".github/workflows/release.yml") as ChannelWorkflow;
-  const steps = workflow.jobs["share-page"].steps ?? [];
+  const steps = workflow.jobs["share-page"]?.steps ?? [];
   const folder = scratchDir("infinitary-chrome-store-");
   const archive = join(folder, "infinitary-chrome-extension.zip");
   const env = hostEnv({ RUNNER_TEMP: folder });
@@ -81,7 +81,7 @@ it("builds a Store upload without the unpacked key and checks the identity used 
   const letters = "abcdefghijklmnop";
   const identity = Array.from(
     keyBytes.subarray(0, 16),
-    (byte) => letters[byte >> 4] + letters[byte & 15],
+    (byte) => letters.charAt(byte >> 4) + letters.charAt(byte & 15),
   ).join("");
   expect(EXTENSION_ID).toBe(identity);
   expect(STORE_PAGE).toBe(`https://chromewebstore.google.com/detail/${identity}`);

@@ -6,11 +6,8 @@ import type { HostCapabilities } from "../host";
 import type { ComputerDictation } from "../storage/computerDictation";
 import { dictationHandlers, downloadVoiceModel, voiceModelReady } from "./dictationHandlers";
 
-const CHANNELS = [
-  "inf:phone-dictation:get",
-  "inf:phone-dictation:start",
-  "inf:phone-dictation:piece",
-] as const;
+/** What only a phone asks; whether this computer can is a read any view may make. */
+const CHANNELS = ["inf:phone-dictation:start", "inf:phone-dictation:piece"] as const;
 type PhoneDictationChannel = (typeof CHANNELS)[number];
 
 export function isPhoneDictationChannel(channel: string): channel is PhoneDictationChannel {
@@ -68,7 +65,7 @@ export function homeDictation(
         emit(channel, payload);
         if (channel === "inf:settings:dictation") phone.switched();
       }),
-      "inf:phone-dictation:get": refuse,
+      "inf:phone-dictation:get": () => phone.view(),
       "inf:phone-dictation:start": refuse,
       "inf:phone-dictation:piece": refuse,
     },
@@ -79,10 +76,6 @@ export function homeDictation(
       viewer: BrowserViewer | undefined,
     ): Promise<InvokeResponse<PhoneDictationChannel>> => {
       if (!viewer?.phone) return refuse();
-      if (channel === "inf:phone-dictation:get") {
-        parseInvokeRequest(channel, rawArgs);
-        return phone.view();
-      }
       if (channel === "inf:phone-dictation:start") {
         parseInvokeRequest(channel, rawArgs);
         return phone.start();

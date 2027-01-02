@@ -565,7 +565,7 @@ or not at all,
 cannot (`docs/architecture.md` section 8,
 "Where speech runs").
 `inf:phone-dictation:get` and the push `inf:phone-dictation` tell the phone whether it can, or that the switch is off or the helper cannot run there, and how far the model's download is.
-Only a paired phone that may change things is answered; a window, a computer and the crew are refused (`phoneDictationHandlers.ts`).
+Any paired window may read that too, but only a paired phone that may change things can have words written: a window, a computer and the crew are refused (`phoneDictationHandlers.ts`).
 
 The phone alone tracks a recording; the computer keeps nothing of one.
 The phone cuts it into pieces, numbers them and keeps each piece's sound until it has its words.

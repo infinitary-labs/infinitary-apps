@@ -144,7 +144,10 @@ describe("the first mate's computer writes words spoken on a phone", () => {
     await expect(mac.invoke("inf:phone-dictation:piece", [ask])).rejects.toThrow(
       "Only a paired phone",
     );
-    await expect(mac.invoke("inf:phone-dictation:get", [])).rejects.toThrow("Only a paired phone");
+    await expect(mac.invoke("inf:phone-dictation:start", [])).rejects.toThrow(
+      "Only a paired phone",
+    );
+    expect(await mac.invoke("inf:phone-dictation:get", [])).toMatchObject({ offered: true });
     const major = Number(PROTOCOL_VERSION.split(".")[0]);
     const newer = await connectClient(grant, {
       system: { system: "android" },

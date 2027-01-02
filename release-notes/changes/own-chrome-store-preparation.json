@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "own-chrome-store-preparation",
+      "reason": "Prepares the Chrome Web Store upload and listing; the installed app's setting stays unavailable until the Store item is public and its identity ships in the app."
+    }
+  ]
+}

@@ -620,13 +620,13 @@ describe("the closing replies", () => {
 });
 
 describe("the setting that lets GitHub close issues", () => {
-  // INF-20605: this part posts nothing; a later one turns it on.
-  it("is off, and is read from main's copy of its file as the others are", () => {
-    expect(GITHUB_CLOSES).toBe(false);
+  // INF-20606: the trial on main met its bar, so GitHub closes what both closers settled.
+  it("is on, and is read from main's copy of its file as the others are", () => {
+    expect(GITHUB_CLOSES).toBe(true);
     const text = readFileSync(SETTING_FILE, "utf8");
-    expect(readClosesSetting(text)).toBe(false);
-    expect(readClosesSetting(text.replace("GITHUB_CLOSES = false;", "GITHUB_CLOSES = true;"))).toBe(
-      true,
+    expect(readClosesSetting(text)).toBe(true);
+    expect(readClosesSetting(text.replace("GITHUB_CLOSES = true;", "GITHUB_CLOSES = false;"))).toBe(
+      false,
     );
   });
 });

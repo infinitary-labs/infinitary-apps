@@ -390,7 +390,7 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   | `released` | adds `released` | as completed, if still open |
   | `pr-welcome` (issues only) | adds `pr-welcome` and takes `accepted` off | no |
 
-  A disposition that closes nothing opens an issue closed as not planned again,
+  A disposition that closes nothing opens an issue closed as not planned again, or one labeled `closed as settled`,
   such as a declined idea whose author said what the answer missed (`docs/outside-intake.md`,
   "The reply that turns an idea down").
   Every disposition also takes `closed by timer` off,
@@ -517,13 +517,15 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   every hour and by hand,
   on `main` alone and one run at a time (`docs/outside-intake.md`,
   "Closed on GitHub").
-  It writes nothing to GitHub:
-  every token in it only reads,
-  and each decision is a run artifact.
+  Each decision is a run artifact,
+  and one job, on `main` alone with no model and no plan token, holds the issue write and closes those that may close.
+  Every other token in it only reads.
+  The same step closes a new bug in the posting job of `intake-shadow.yml`.
   While `GITHUB_CLOSES` in `scripts/intake/sending.mjs` is false,
   an hourly run only makes the digests that open issues lack,
   at most 100 of them and 600 in a day,
-  and a start by hand reads the issues it names.
+  a start by hand reads the issues it names,
+  and nothing closes.
   Its reader and its closers alone hold the plan's token of the `intake-agents` environment,
   and it starts no work while `intake-shadow.yml` waits or runs.
   Its state and its digests live in one artifact for 14 days,
@@ -560,6 +562,7 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
 The labels are `needs triage`,
 `waiting on author`,
 `closed by timer`,
+`closed as settled` on an issue GitHub closed as fixed or repeated,
 `accepted`,
 `released`,
 `pr-welcome`,

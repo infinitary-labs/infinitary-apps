@@ -277,6 +277,28 @@ describe("the triage mark", () => {
     ]);
   });
 
+  // INF-20606: a close of GitHub's that proves wrong has to open again, though it says completed.
+  it("opens an issue GitHub closed as settled again when a new answer closes nothing, and keeps its label", async () => {
+    const closed = {
+      ...issue(["bug", "closed as settled"]),
+      state: "closed",
+      state_reason: "completed",
+    };
+    for (const [disposition, states] of [
+      ["pr-welcome", ["open"]],
+      ["answered", []],
+    ] as const) {
+      const api = gitHub(closed);
+      await applyMark({
+        github: api.github,
+        context: commented(closed, maintainer, mark(disposition)),
+        core,
+      });
+      expect(api.updates.map((update) => update.state)).toEqual(states);
+      expect([...api.labels]).toContain("closed as settled");
+    }
+  });
+
   // INF-15909's approved plan, part intake-send: every disposition takes both
   // hand-off labels off. Bounded check: every disposition over every set of the
   // two labels, on each kind of item the disposition applies to.

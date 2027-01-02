@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { PR_WELCOME } from "../../intake-labels.mjs";
 import { GITHUB_CLOSES } from "../sending.mjs";
+import { readWrongCloses } from "../settled-closes.mjs";
 import { dayOf, FULL_BATCH } from "./day.mjs";
 import { newestDigests, readDigestFiles, readOpenIssues } from "./digest-store.mjs";
 import { newestOutsideAct, owesReply, readMetas } from "./gate.mjs";
@@ -152,7 +153,7 @@ async function main() {
       issues = byHand.filter((number) => open.some((issue) => issue.number === number));
       const metas = await readMetas(gh, issues);
       named = issues.filter((number) => !digests.has(number) || (metas[number] && stale(number, metas[number])));
-    } else if (GITHUB_CLOSES) {
+    } else if (GITHUB_CLOSES && !(await readWrongCloses(gh)).length) {
       const diffs = new Map();
       const changed = (from, to) => {
         if (!diffs.has(from)) diffs.set(from, new Set(execFileSync("git", ["diff", "--name-only", "--no-renames", "-z", `refs/tags/${from}`, `refs/tags/${to}`, "--"], { cwd: values.cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }).split("\0")));

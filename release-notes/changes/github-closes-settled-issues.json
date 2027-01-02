@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "github-closes-settled-issues",
+      "reason": "Repo rule: this repository's own workflow closes issues a release already fixed or an older open issue covers. The app is unchanged."
+    }
+  ]
+}

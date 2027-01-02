@@ -16,6 +16,7 @@ import { HANDOFF_LABELS, isRegistryItem, NEEDS_MAINTAINER, NEEDS_REPRODUCE, PR_W
 import { applyDisposition, readMark } from "../../triage-mark.mjs";
 import { mayWelcomeBug } from "../draft-check.mjs";
 import { GITHUB_HANDS_OVER, GITHUB_REPLIES, postsUntil, readSetting, SETTING_FILE } from "../sending.mjs";
+import { closeRun } from "./close-post.mjs";
 import { hashOf, hasCrewReply, mayReply, newestOutsideAct, owesReply, readMetas } from "./gate.mjs";
 import { gitHubReader } from "./github.mjs";
 
@@ -202,10 +203,12 @@ export async function postRun({ github, context, core, temp, handsOver = GITHUB_
   }
   const { owner, repo } = context.repo;
   const gh = gitHubReader({ repository: `${owner}/${repo}`, token: process.env.GITHUB_TOKEN });
+  // First, so a bug GitHub closes is not labeled for the local round, which a close that went wrong is.
+  const closed = await closeRun({ github, context, core, dir: join(temp, "closing"), temp });
   const decisions = readDecisions({ dir: join(temp, "gates"), listFile: join(temp, "list", "list.json") });
   const { outcomes, owed } = await postReplies({ github, gh, owner, repo, decisions, mainSetting: () => settingOnMain(gh) });
   writeFileSync(join(temp, "posted.json"), `${JSON.stringify({ outcomes }, null, 2)}\n`);
-  core.setOutput("owed", String(owed));
+  core.setOutput("owed", String(owed || closed.owed));
   for (const { number, outcome, label, why } of outcomes) core.info(`#${number}: ${outcome}${label ? `, ${label}` : ""}${why ? ` (${why})` : ""}`);
   const failed = outcomes.filter((each) => each.failed).length;
   if (failed) core.setFailed(`${failed} of ${outcomes.length} items went wrong; each is named above.`);

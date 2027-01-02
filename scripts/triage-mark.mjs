@@ -4,7 +4,7 @@
  * `<!-- infinitary-triage v1 disposition=<one of DISPOSITIONS> -->`, and this
  * applies that disposition: it sets its labels, takes "needs triage" off and
  * closes the item with GitHub's reason where the disposition closes it. One
- * that closes nothing opens an issue closed as not planned again.
+ * that closes nothing opens an issue closed as not planned again, or one GitHub's side of intake closed.
  *
  * Anyone can type the mark, so it acts only on a comment whose author can
  * write to the project, judged by GitHub's collaborator permission API. It
@@ -30,6 +30,7 @@
 
 import {
   ACCEPTED,
+  CLOSED_AS_SETTLED,
   CLOSED_BY_TIMER,
   HANDOFF_LABELS,
   NEEDS_TRIAGE,
@@ -133,8 +134,8 @@ export async function applyDisposition({ github, owner, repo, issue, disposition
       ...(isPull ? {} : { state_reason: rule.close }),
     });
   // A turned-down issue judged again after its author said more: the timer and the thank-yous pass
-  // over one that stays closed as not planned.
-  else if (!rule.close && !isPull && issue.state === "closed" && issue.state_reason === "not_planned")
+  // over one that stays closed as not planned. One GitHub closed as fixed or repeated was closed wrongly.
+  else if (!rule.close && !isPull && issue.state === "closed" && (issue.state_reason === "not_planned" || (issue.labels ?? []).some((label) => label.name === CLOSED_AS_SETTLED)))
     await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: "open" });
   // Last, since the thank-yous pass over an item labeled "released": one whose close failed must not carry it.
   await add(rule.add);

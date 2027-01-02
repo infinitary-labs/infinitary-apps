@@ -20,6 +20,7 @@ import { readMethodTemplates } from "./draft-check.mjs";
 import { inFlightFrom, readTaskAnswers } from "./in-flight.mjs";
 import { isAutomation, isBotCrewReply, leftAlone, loginOf, mayWrite, WORKFLOW_BOT, WRITES } from "./outside.mjs";
 import { GITHUB_HANDS_OVER, LOCAL_AFTER, localFrom, onGitHubsList, windowOf } from "./sending.mjs";
+import { closesToRecheck, labeledAt, settledPath, wrongCloses } from "./settled-closes.mjs";
 import { newestFirst } from "./shadow/newest-artifact.mjs";
 import { CHECK_FAILS, WHY } from "./whose-turn.mjs";
 
@@ -602,13 +603,13 @@ function listOf(value, file) {
  * or no list is named there and left unread instead of stopping the reading.
  */
 export function readSaved(dir, refused) {
-  const saved = { open: [], closed: [], comments: [], permissions: {}, pulls: [], pushes: [], pages: {}, openReadAt: Infinity, handoff: {}, turns: {}, discordRead: [], commentsRead: [] };
+  const saved = { open: [], closed: [], comments: [], permissions: {}, pulls: [], pushes: [], pages: {}, openReadAt: Infinity, handoff: {}, turns: {}, discordRead: [], commentsRead: [], settled: [], settledEvents: {} };
   const crewReplies = new Set();
   /** Words read only for their Discord mark, dropped once it is known. */
   const issueWords = new Map();
   const commentWords = new Map();
   for (const name of readdirSync(dir).sort()) {
-    const kind = name.match(/^(open|closed|comments|pulls|pushes|permission|botcomment|discordcomment|discord|handoff|turns)-(.+?)(?:\.\w+)?$/);
+    const kind = name.match(/^(open|closed|comments|pulls|pushes|permission|botcomment|discordcomment|discord|handoff|turns|settled|settledevents)-(.+?)(?:\.\w+)?$/);
     if (!kind) continue;
     const file = `${kind[1]}-${kind[2]}`;
     if (kind[1] === "handoff" || kind[1] === "turns") {
@@ -635,6 +636,9 @@ export function readSaved(dir, refused) {
         for (const issue of list) if (discordAuthor(issue)) issueWords.set(issue.number, issue.body);
         saved.discordRead.push(...list.map((issue) => issue.number));
         saved.pages[file] = list.length;
+      } else if (kind[1] === "settledevents") {
+        saved.settledEvents[kind[2]] = listOf(value, name);
+        saved.pages[file] = 1;
       } else {
         const list = listOf(value, name);
         saved[kind[1]].push(...list);
@@ -676,6 +680,14 @@ export function labLines(lab, { now, firstToday }) {
 /** What the list step's report says of the issues GitHub's side left with no reply or label for too long. */
 export const overdueLines = (overdue) =>
   overdue.length ? [`GitHub's intake left ${overdue.length === 1 ? "an issue" : `${overdue.length} issues`} with no reply or label for over ${LOCAL_AFTER / HOUR} hours: ${overdue.map((n) => `#${n}`).join(", ")}.`] : [];
+
+/** What the list step's report says of the issues GitHub closed: that wrong closes stopped it, and on the day's first round those to read again. */
+export function settledLines({ settled, settledEvents }, { now, firstToday }) {
+  const name = (numbers) => numbers.map((number) => `#${number}`).join(", ");
+  const wrong = wrongCloses(settled, Object.fromEntries(Object.entries(settledEvents).map(([number, events]) => [number, labeledAt(events)])));
+  const recheck = firstToday ? closesToRecheck(settled, now) : [];
+  return [...(wrong.length ? [`GitHub stopped closing issues, since these it closed are open again: ${name(wrong)}.`] : []), ...(recheck.length ? [`For the first mate: recheck ${name(recheck)}`] : [])];
+}
 
 /** The newest artifact kept that a listed run of its workflow made: its run, its id and the saved index. */
 function newestMade({ run: runs, artifact: artifacts, index }) {
@@ -752,6 +764,10 @@ export function readsToSave(saved, { repo, since = null, now = Date.now(), pageS
       `${base}/issues?state=closed&labels=${encodeURIComponent(ACCEPTED_LABEL)},${encodeURIComponent(CLOSED_BY_TIMER)}&sort=created&direction=asc&per_page=${pageSize}&page=${page}`,
     [...ITEM_FIELDS, "closed_at"],
   );
+  // What became of the issues GitHub closed itself ("Rechecked closes").
+  if (paged("settled", (page) => settledPath(base, page), ["number", "state", "closed_at"]))
+    for (const { number } of (saved.settled ?? []).filter((item) => item.state === "open"))
+      want(`settledevents-${number}`, `${base}/issues/${number}/events?per_page=100`, ["event", "label.name", "created_at"]);
   const dayBefore = utc(Math.floor((now - 24 * HOUR) / HOUR) * HOUR);
   let commentsFrom = since === null ? undefined : utc(since);
   if (commentsFrom === undefined && "open-1" in pages) {
@@ -989,7 +1005,7 @@ async function main() {
     if (flight.roundsUnread) console.log("The record's earlier rounds could not be read, so items they owed nothing are listed again.");
     if (untold.size) console.log(`Git could not compare ${untold.size} items with main, so they are listed again: ${[...untold].join(", ")}`);
     for (const digest of result.digests) console.log(`Digest batch, run ${digest.run}, artifact ${digest.artifact}, file ${digest.file}: ${digest.items.join(", ")}`);
-    for (const line of [...overdueLines(result.overdue), ...labLines(lab, { now, firstToday: since === null })]) console.log(line);
+    for (const line of [...overdueLines(result.overdue), ...labLines(lab, { now, firstToday: since === null }), ...settledLines(saved, { now, firstToday: since === null })]) console.log(line);
     if (result.timedOut.length) console.log(`Accepted pull requests the waiting-on-author timer closed (${result.timedOut.length}): ${result.timedOut.join(", ")}`);
     if (flight.unheld.length) console.log(`Accepted items no open task holds (${flight.unheld.length}): ${flight.unheld.join(", ")}`);
     result.batches.forEach((batch, i) => console.log(`Batch ${i + 1}: ${batch.join(", ")}`));

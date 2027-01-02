@@ -687,6 +687,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/closing"
           if [ -f "$RUNNER_TEMP/in/finds-$INDEX.json" ]; then
             node scripts/intake/shadow/closing.mjs --finds "$RUNNER_TEMP/in/finds-$INDEX.json" --out "$RUNNER_TEMP/closing/closing-$INDEX.json"
+            cp "$RUNNER_TEMP/in/finds-$INDEX.json" "$RUNNER_TEMP/closing/"
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -739,7 +740,13 @@ jobs:
           pattern: intake-gate-*
           path: ${{ runner.temp }}/gates
           merge-multiple: true
-      - name: Post what the gate passed, with no model
+      # A pattern, since a run whose closers read nothing has none.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: intake-closing-decisions-*
+          path: ${{ runner.temp }}/closing
+          merge-multiple: true
+      - name: Close what may close and post what the gate passed, with no model
         id: post
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         env:
@@ -755,7 +762,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: intake-posted
-          path: ${{ runner.temp }}/posted.json
+          path: |
+            ${{ runner.temp }}/posted.json
+            ${{ runner.temp }}/closed.json
           if-no-files-found: ignore
           retention-days: 14
 

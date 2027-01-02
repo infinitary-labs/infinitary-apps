@@ -21,6 +21,8 @@ export const RELEASED = "released";
 export const PR_WELCOME = "pr-welcome";
 /** On a pull request the waiting-on-author timer closed, until its author's reply opens it again or a maintainer's answer settles it. */
 export const CLOSED_BY_TIMER = "closed by timer";
+/** On an issue GitHub's side of intake closed as fixed or repeated, also once it is open again: GitHub closes none twice and counts those open again ("Rechecked closes"). */
+export const CLOSED_AS_SETTLED = "closed as settled";
 /** On a high priority bug from GitHub's side of intake, with or without its first reply; the local round sends the reply it lacks and files its reproduce step. */
 export const NEEDS_REPRODUCE = "needs reproduce";
 /** On an issue GitHub's side of intake left to the local round, for a decision or a reply it will not send. */

@@ -7,6 +7,8 @@ export const RELEASED: string;
 export const PR_WELCOME: string;
 /** On a pull request the waiting-on-author timer closed. */
 export const CLOSED_BY_TIMER: string;
+/** On an issue GitHub's side of intake closed as fixed or repeated, also once it is open again. */
+export const CLOSED_AS_SETTLED: string;
 /** The branch listing pull requests target, and the labels the registry's items carry. */
 export const REGISTRY_BRANCH: string;
 export const REGISTRY_LISTING: string;

@@ -314,7 +314,7 @@ describe("owed-items.mjs, what a round lists", () => {
     );
     saveNoneInFlight(dir);
     saveNoRounds(dir);
-    saveEmpty(dir, ["closed-1", "closed-timer-1", "pulls-1"]);
+    saveEmpty(dir, ["closed-1", "closed-timer-1", "settled-1", "pulls-1"]);
     saveNoPushes(dir);
     saveNoIndexes(dir);
     const logins = execFileSync(process.execPath, [OWED_CLI, "logins", "--dir", dir], {
@@ -426,7 +426,7 @@ describe("owed-items.mjs, what a round lists", () => {
     writeFileSync(join(dir, "tasks-marked-1"), `written: 0\nfile: ${marked}\n`);
     writeFileSync(marked, "");
     expect(inFlight()).toBe("In flight: 2 items from 1 live tasks; news on 0.\n");
-    saveEmpty(dir, ["closed-1", "closed-timer-1", "comments-1", "pulls-1"]);
+    saveEmpty(dir, ["closed-1", "closed-timer-1", "settled-1", "comments-1", "pulls-1"]);
     saveNoPushes(dir);
     saveNoIndexes(dir);
     const out = execFileSync(
@@ -472,7 +472,7 @@ describe("owed-items.mjs, what a round lists", () => {
       join(dir, "tasks-unheld-1"),
       "columns[1]: item\nrow_count: 1\nrows[1]{item}:\n  371\n",
     );
-    saveEmpty(dir, ["closed-1", "closed-timer-1", "comments-1", "pulls-1"]);
+    saveEmpty(dir, ["closed-1", "closed-timer-1", "settled-1", "comments-1", "pulls-1"]);
     saveNoPushes(dir);
     saveNoIndexes(dir);
     expect(run("batches", "none today")).toContain("Accepted items no open task holds (1): 371\n");
@@ -528,8 +528,8 @@ describe("owed-items.mjs, what a round lists", () => {
     // always ("Whose turn it is").
     const indexes = ["handoff-run", "handoff-artifact", "turns-run", "turns-artifact"];
     expect(files(first.stdout)).toEqual(
-      ["open-1", "closed-1", "closed-timer-1", "pulls-1", "pushes-1", ...indexes].map((f) =>
-        join(dir, f),
+      ["open-1", "closed-1", "closed-timer-1", "settled-1", "pulls-1", "pushes-1", ...indexes].map(
+        (f) => join(dir, f),
       ),
     );
     // A recheck that passed over a refused item fails with its index saved, so its failed runs count.
@@ -554,9 +554,15 @@ describe("owed-items.mjs, what a round lists", () => {
     writeFileSync(join(dir, "open-1"), printedRead(`${open}&page=1`, itemFields, full));
     const second = reads();
     expect(files(second.stdout)).toEqual(
-      ["open-2", "closed-1", "closed-timer-1", "comments-1", "pulls-1", "pushes-1"].map((f) =>
-        join(dir, f),
-      ),
+      [
+        "open-2",
+        "closed-1",
+        "closed-timer-1",
+        "settled-1",
+        "comments-1",
+        "pulls-1",
+        "pushes-1",
+      ].map((f) => join(dir, f)),
     );
     expect(second.stdout).toContain(
       "/issues/comments?since=2026-11-02T08:00:00Z&sort=created&direction=asc&per_page=100&page=1' --fields issue_url",
@@ -570,7 +576,7 @@ describe("owed-items.mjs, what a round lists", () => {
       ]),
     );
     writeFileSync(join(dir, "closed-1"), printedRead("/closed", itemFields, []));
-    saveEmpty(dir, ["closed-timer-1"]);
+    saveEmpty(dir, ["closed-timer-1", "settled-1"]);
     writeFileSync(
       join(dir, "comments-1"),
       printedRead("/comments", ["issue_url"], [crew(400, "2026-11-03T08:00:00Z")]),
@@ -600,7 +606,7 @@ describe("owed-items.mjs, what a round lists", () => {
       join(dir, "permission-maintainer-1"),
       printedRead("/permission", ["permission"], { permission: "admin" }),
     );
-    expect(reads().stdout).toBe("All 12 GitHub reads are saved.\n");
+    expect(reads().stdout).toBe("All 13 GitHub reads are saved.\n");
 
     saveNoneInFlight(dir);
     saveNoRounds(dir);
@@ -734,7 +740,7 @@ describe("what GitHub's recheck of whose turn it is changes in the list", () => 
       join(dir, "pulls-1"),
       printedRead("/pulls", ["number"], [{ number: 2050, head: { sha } }]),
     );
-    saveEmpty(dir, ["closed-1", "closed-timer-1", "comments-1"]);
+    saveEmpty(dir, ["closed-1", "closed-timer-1", "settled-1", "comments-1"]);
     saveNoPushes(dir);
     saveNoneInFlight(dir);
     saveNoRounds(dir);
@@ -866,7 +872,7 @@ describe("what a local round lists beside GitHub's side", () => {
         { encoding: "utf8" },
       );
     };
-    saveEmpty(dir, ["closed-1", "closed-timer-1", "pulls-1"]);
+    saveEmpty(dir, ["closed-1", "closed-timer-1", "settled-1", "pulls-1"]);
     saveNoPushes(dir);
     saveNoIndexes(dir);
     saveNoneInFlight(dir);
@@ -910,7 +916,7 @@ describe("what a local round lists beside GitHub's side", () => {
     const dir = mkdtempSync(join(tmpdir(), "owed-items-waited-"));
     dirs.push(dir);
     const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000);
-    saveEmpty(dir, ["closed-1", "closed-timer-1", "comments-1", "pulls-1"]);
+    saveEmpty(dir, ["closed-1", "closed-timer-1", "settled-1", "comments-1", "pulls-1"]);
     saveNoPushes(dir);
     saveNoIndexes(dir);
     saveNoneInFlight(dir);
@@ -1041,7 +1047,7 @@ describe("what a local round lists beside GitHub's side", () => {
       comment(1756, hoursAgo(12), "reporter-1756"),
       from(1756, 4, hoursAgo(11)),
     ]);
-    saveEmpty(dir, ["closed-1", "closed-timer-1", "pulls-1"]);
+    saveEmpty(dir, ["closed-1", "closed-timer-1", "settled-1", "pulls-1"]);
     saveNoPushes(dir);
     saveNoIndexes(dir);
     saveNoneInFlight(dir);
@@ -1067,7 +1073,7 @@ describe("what a local round lists beside GitHub's side", () => {
     expect(refusal.stderr).toContain("1 GitHub read is not saved, such as botcomment-4");
 
     save("botcomment-4", { body: "A check's note, in no reply's words." });
-    expect(files()).toEqual(["All 12 GitHub reads are saved."]);
+    expect(files()).toEqual(["All 13 GitHub reads are saved."]);
     expect(run("batches").stdout).toContain("Batch 1: 1756, 1754");
     save("botcomment-4", { body: `${readMethodTemplates().crewmateLine}\n\nThanks.` });
     expect(run("batches").stdout).toContain("Batch 1: 1754");
@@ -1108,13 +1114,13 @@ describe("what a local round lists beside GitHub's side", () => {
     ];
     save("open-1", others);
     save("comments-1", [says(1802, 1, 40)]);
-    saveEmpty(dir, ["closed-1", "closed-timer-1", "pulls-1"]);
+    saveEmpty(dir, ["closed-1", "closed-timer-1", "settled-1", "pulls-1"]);
     saveNoPushes(dir);
     saveNoIndexes(dir);
     saveNoneInFlight(dir);
     saveNoRounds(dir);
     save(`permission-${FILING_ACCOUNT}`, { permission: "admin" });
-    expect(files()).toEqual(["All 11 GitHub reads are saved."]);
+    expect(files()).toEqual(["All 12 GitHub reads are saved."]);
     expect(run("batches").stdout).toContain("Batch 1: 1801");
 
     save("open-1", [...others, ...[1804, 1805, 1806].map((n) => filed(n, ["from-discord"]))]);
@@ -1152,7 +1158,7 @@ describe("what a local round lists beside GitHub's side", () => {
     expect(files()).toEqual(["discordcomment-3"]);
     save("discordcomment-3", relay);
     save("discordcomment-2", { body: "Which version?" });
-    expect(files()).toEqual(["All 17 GitHub reads are saved."]);
+    expect(files()).toEqual(["All 18 GitHub reads are saved."]);
     // 1802 and 1806 stay the maintainer's own, and 1805 waits on nobody here.
     expect(run("batches").stdout).toContain("Batch 1: 1801, 1804");
   });
@@ -1357,7 +1363,7 @@ describe("items a round owed nothing, against where main is now", () => {
       }),
     );
     writeFileSync(join(dir, "pulls-1"), printedRead("/pulls", ["number"], heads));
-    saveEmpty(dir, ["closed-1", "closed-timer-1", "comments-1"]);
+    saveEmpty(dir, ["closed-1", "closed-timer-1", "settled-1", "comments-1"]);
     saveNoneInFlight(dir);
     // Its accepted reply is still a draft, and its review waits for that.
     writeFileSync(
@@ -1516,6 +1522,8 @@ describe("owed-items.mjs reads, bounded: following it saves every page the round
                 turns: {},
                 discordRead: [],
                 commentsRead: [],
+                settled: [],
+                settledEvents: {},
               };
               let rounds = 0;
               for (;;) {

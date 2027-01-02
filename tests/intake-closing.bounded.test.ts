@@ -16,6 +16,7 @@ import {
 import type { Json, Meta } from "../scripts/intake/shadow/gate.mjs";
 import {
   ACCEPTED,
+  CLOSED_AS_SETTLED,
   HANDOFF_LABELS,
   LISTING_REPORT,
   PR_WELCOME,
@@ -101,10 +102,12 @@ const READ: [string, string[]][] = [
 const LABELS = [
   { labels: [PR_WELCOME, "from-app"], welcomed: true, taken: false },
   { labels: ["bug", "from-app"], welcomed: false, taken: false },
-  ...[ACCEPTED, WAITING, RELEASED, LISTING_REPORT, ...HANDOFF_LABELS].flatMap((name) => [
-    { labels: [PR_WELCOME, name], welcomed: true, taken: true },
-    { labels: ["bug", name], welcomed: false, taken: true },
-  ]),
+  ...[ACCEPTED, CLOSED_AS_SETTLED, WAITING, RELEASED, LISTING_REPORT, ...HANDOFF_LABELS].flatMap(
+    (name) => [
+      { labels: [PR_WELCOME, name], welcomed: true, taken: true },
+      { labels: ["bug", name], welcomed: false, taken: true },
+    ],
+  ),
 ];
 const crew = { bot: true, canWrite: false, crewReply: true, createdAt: REPLIED };
 const outsider = { bot: false, canWrite: false, createdAt: LATER };

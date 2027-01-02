@@ -114,6 +114,7 @@ describe("the intake shadow's workflow", () => {
       "post issues: write",
       "hand-off actions: write",
       "read-lab actions: write",
+      "post issues: write",
     ]);
     expect(workflow.permissions).toEqual({ contents: "read" });
     expect(handoff.permissions).toEqual({ contents: "read" });
@@ -121,6 +122,7 @@ describe("the intake shadow's workflow", () => {
       expect(workflow.jobs[id]!.if, id).toContain("github.ref == 'refs/heads/main'");
     expect(lab.permissions).toEqual({ contents: "read" });
     expect(closing.permissions).toEqual({ contents: "read" });
+    expect(closing.jobs.post!.if).toContain("github.ref == 'refs/heads/main'");
     expect(lab.jobs["read-lab"]!.if).toBe("${{ github.ref == 'refs/heads/main' }}");
   });
 

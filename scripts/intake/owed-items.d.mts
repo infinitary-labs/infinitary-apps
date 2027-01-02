@@ -1,3 +1,4 @@
+import type { LabelEvent, SettledItem } from "./settled-closes.mjs";
 import type { Hold, Quiet, Reviews } from "./in-flight.mjs";
 import type { LabOff } from "./reproduce/lab.mjs";
 import type { Week } from "./reproduce/week.mjs";
@@ -49,6 +50,9 @@ export type Saved = {
   /** The issues whose words were read for their Discord mark, by number, and the comments, by id. */
   discordRead?: number[];
   commentsRead?: string[];
+  /** The issues GitHub closed as fixed or repeated, and the events of each that is open again, by number. */
+  settled?: SettledItem[];
+  settledEvents?: Record<string, LabelEvent[]>;
 };
 export type LabNow = { off: LabOff; week?: Week };
 export type HandoffIndexItem = { number: number; actAt: string | null; file: string | null; reproducedAt?: string };
@@ -90,6 +94,7 @@ export function splitDigests<T extends Pick<OwedItems, "batches" | "acts">>(
 export function labNews(index: HandoffIndexItem[] | null | undefined): IssueNews[];
 export function overdueLines(overdue: number[]): string[];
 export function labLines(lab: LabNow | null | undefined, when: { now: number; firstToday: boolean }): string[];
+export function settledLines(saved: Required<Pick<Saved, "settled" | "settledEvents">>, when: { now: number; firstToday: boolean }): string[];
 export function botCommentsToRead(saved: Saved): number[];
 /** Each item and comment with what its Discord mark makes of it, from the words `bodyOf` gives. */
 export function markDiscord<I extends SavedItem, C extends SavedComment>(

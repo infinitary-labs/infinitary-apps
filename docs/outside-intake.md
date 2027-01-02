@@ -101,7 +101,8 @@ and `tests/intake-replay-set.test.ts` fails without one.
 | Reviewed on GitHub | GitHub only | `.github/workflows/outside-review.yml` | It describes the workflow; its reviewer and its last reader carry the sections above. |
 | Main's checks from GitHub | shared | `.github/workflows/outside-checks.yml` | GitHub runs them, and the crew's reviewer asks for them and reads the result. |
 | Fixed or repeated | GitHub only | `closer` | It says when a welcomed issue or a new bug may close. |
-| Closed on GitHub | GitHub only | `scripts/intake/shadow/closing.mjs` | The rounds close no welcomed issue. |
+| Closed on GitHub | GitHub only | `scripts/intake/shadow/close-post.mjs` | The rounds close no welcomed issue. |
+| Rechecked closes | shared | `scripts/intake/settled-closes.mjs` | The rounds read one close in ten again, and GitHub stops on two wrong ones. |
 | Every answer that fits | GitHub only | `drafter`, `judge` | No local step names every answer. |
 | What a round never does | rounds only | | GitHub's limits are its jobs' permissions ("On GitHub"). |
 | Before a method change merges | shared | `scripts/evals/intake-shadow-replay.ts` | A change is replayed on each side that reads it. |
@@ -219,6 +220,7 @@ and after it merges the first mate saves the text the script prints as the promp
 > - Priority: from an "Outside intake round" or "Send outside intake drafts", set the outside issue's reproduce step the line names, not yet started, to priority 1.
 > - Drop: from an "Outside intake round", "Send outside intake drafts" or "Outside intake picks", drop the issue's waiting task, or its reproduce step not yet started, that the line names; from an "Outside intake list", drop only the waiting task the line names; from a review, drop only its own pull request's waiting task. Set replaced_by to that reporting task.
 > - Round: from an "Outside intake list", start one answer task titled "Outside intake round", never as an unsafe data reader, read-only, whose goal names the line's waiting task keys and says it answers their issues by docs/outside-intake.md, "A round for waiting tasks".
+> - Recheck: from an "Outside intake list", start one answer task titled "Outside intake round", never as an unsafe data reader, read-only, whose goal names the line's issue numbers and says it reads these closes again by docs/outside-intake.md, "Rechecked closes".
 > - Waiting task: from a review, file the waiting task of the pull request at the line's address on request, as the Outside work items runbook says, with moment tag, the line's tag as its moment_tag and blocked_by naming that review, its goal reading: Wait on ADDRESS and reply as docs/outside-intake.md, "When the work ends", says. If its review closes with no merge, drop this task. When an open waiting task's goal names that address, give it the line's tag and make it wait on that review in place of the earlier one instead.
 > On every wake and report, also file these with create_task, start each at once, and drop each follow-up it names with replaced_by naming it:
 > - Send task: once no "Send outside intake drafts" or "Send outside intake thank-yous" is open, "Send outside intake drafts", marked side_effect, never as an unsafe data reader, read-only, whose goal names every open "Outside intake drafts to send" follow-up's key and says it sends their drafts by docs/outside-intake.md, "The send task". When one reports that it was filed without side_effect, file it again so marked.
@@ -232,10 +234,11 @@ and after it merges the first mate saves the text the script prints as the promp
 > - When a report says the saved rule differs from main's, go on, and tell the maintainer once, on one card, that this rule's saved prompt, by the rule's name, differs from the text node scripts/intake/rule-text.mjs prints.
 > - When a list reports a direction mismatch, go on, and that same day file one task to bring docs/outside-intake.md up to each direction it names, unless an open task already does.
 > - When a list says GitHub's intake left issues with no reply or label, start no read of them: that same day start one task to find out why and fix it, its goal naming their numbers and docs/outside-intake.md, "What a round lists", unless an open task already does.
+> - When a list says GitHub stopped closing issues, that same day start one task, unless an open one already does, whose goal names the line's issue numbers and says it turns GITHUB_CLOSES off in scripts/intake/sending.mjs and finds why those closes were wrong, by docs/outside-intake.md, "Rechecked closes", and tell the maintainer on one card which closes were wrong.
 > - When a list says reproduction on GitHub is paused, tell the maintainer once for each pause, on one card, why the lab's newest run says it paused, that the stop is to log out that Claude Code token at claude.ai, Settings, Account, or to cancel the account, and that runs start again only once the workflow is turned on again, as docs/outside-intake.md, "Reproduced on GitHub", says. When it says it is off, start one task to turn it on again, unless an open task already does.
 > - When a list gives the week's count of bugs reproduced on GitHub, keep it in this rule's notes; when the plan's limit stopped any run in it, also show the maintainer that count on one card and ask before any larger plan.
 > - Leave a review that reports a pass or waits_on for its reply, or that has a card up, open without a card of your own. Close every other of those tasks that reports as answered once you followed its lines.
-> Rule text 52008c6b0138
+> Rule text dd19f4af54dc
 
 Outside intake thank-yous has a prompt and notes of its own, and its wake lists each release GitHub told in `{{events}}`:
 
@@ -305,6 +308,7 @@ An intake task asks the first mate to start, drop or raise something only with a
 | `For the first mate: priority 1 for KEY` | a proposer or a send task that reads a bug as high priority ("Which bugs the crew takes", "The send task") | sets the bug's reproduce step KEY, not yet started, to priority 1 |
 | `For the first mate: drop KEY, replaced by KEY2` | the day's first list, a proposer, a send task, the picks task, a thank-you send task or a review ("Thanked on GitHub", "After the reproduce step", "The send task", "An offer still unanswered", "The thank-you send task", "The review"), KEY2 its own key | drops the issue's waiting task KEY, or from a proposer, a send task or the picks task its reproduce step not yet started, and from a review only its own pull request's waiting task, with `replaced_by` naming KEY2 |
 | `For the first mate: waiting task for ADDRESS, tag PATTERN` | a review, each time it shows a merge card ("The review") | files the waiting task of the pull request at ADDRESS, waiting on that review with PATTERN as its `moment_tag`, or gives the open one that tag and makes it wait on that review ("When the work ends") |
+| `For the first mate: recheck #N, #N, …` | the day's first list ("Rechecked closes") | starts an "Outside intake round" that reads those closes again |
 | `For the first mate: round for KEY, KEY, …` | the day's first list or a thank-you send task ("Thanked on GitHub", "A round for waiting tasks") | starts an "Outside intake round" on those waiting tasks |
 
 QUESTION is in the crew's own words and holds no stranger's words, link, quote or path ("The outside request first").
@@ -333,6 +337,7 @@ A saved rule that differs from `main`'s,
 a direction the page lacks,
 the issues GitHub left with no reply or label,
 what the list says of reproduction on GitHub,
+that wrong closes stopped GitHub's closing,
 and the accepted items the day's first list found no open task for reach the first mate in `needs_firstmate` in plain words instead ("The rule",
 "The list",
 "What a round lists",
@@ -456,6 +461,8 @@ It reads GitHub only through `infinitary-forge-axi read` in its shell, each read
 | `open-N` | `/repos/{owner}/{repo}/issues?state=open&sort=created&direction=asc&per_page=100&page=N`, from page 1 until a page holds fewer than 100 items | `number`, `created_at`, `updated_at`, `comments`, `user.login`, `user.type`, `author_association`, `labels.name`, `pull_request.url` |
 | `closed-1` | `/repos/{owner}/{repo}/issues?state=closed&sort=updated&direction=desc&per_page=100` | the same, `closed_at`, `closed_by.login` and `closed_by.type` |
 | `closed-timer-N` | `/repos/{owner}/{repo}/issues?state=closed&labels=accepted,closed%20by%20timer&sort=created&direction=asc&per_page=100&page=N`, until a page holds fewer than 100, since one the timer closed waits for its answer however many others changed since | those of `open-N` and `closed_at` |
+| `settled-N` | `/repos/{owner}/{repo}/issues?state=all&labels=closed%20as%20settled&sort=created&direction=asc&per_page=100&page=N`, until a page holds fewer than 100 ("Rechecked closes") | `number`, `state`, `closed_at` |
+| `settledevents-NUMBER` | `/repos/{owner}/{repo}/issues/{number}/events?per_page=100` for each of those that is open again | `event`, `label.name`, `created_at` |
 | `comments-N` | `/repos/{owner}/{repo}/issues/comments?since=SINCE&sort=created&direction=asc&per_page=100&page=N`, until a page holds fewer than 100 | `issue_url`, `created_at`, `user.login`, `user.type`, `author_association`, `id` |
 | `pulls-N` | `/repos/{owner}/{repo}/pulls?state=open&per_page=100&page=N`, until a page holds fewer than 100 | `number`, `head.sha`, `base.ref` |
 | `pushes-N` | `/repos/{owner}/{repo}/actions/workflows/check-file-flag.yml/runs?created=%3E%3DSINCE&per_page=100&page=N`, until a page holds fewer than 100 | `workflow_runs.head_sha`, `workflow_runs.created_at` |
@@ -522,6 +529,8 @@ It also prints one line naming each issue GitHub's side left with no reply or la
 when reproduction on GitHub is paused or off,
 and on Mondays' first round how many bugs it reproduced in 7 days against the runs the plan's limit stopped ("Reproduced on GitHub").
 On the day's first round it prints `Accepted items no open task holds` and their numbers, when there are any.
+On the day's first round it also prints one `For the first mate: recheck` line for the closes GitHub made the day before that are due a second reading,
+and in every round one line naming the closes that stopped GitHub's closing ("Rechecked closes").
 It prints `Accepted pull requests the waiting-on-author timer closed` and their numbers in every round that lists one ("What a round lists").
 When the brief says "none today",
 the step also runs the day's sweep of waiting tasks,
@@ -535,7 +544,7 @@ and its report's `needs_firstmate` repeats each mismatch line,
 a direction the page lacks or holds at an older revision ("The maintainer's directions"),
 the line of issues GitHub left,
 which it asks no read of,
-each line on reproduction on GitHub,
+each line on reproduction on GitHub and on GitHub's closes,
 and the line of accepted items no open task holds,
 and the review line,
 as printed.
@@ -3386,10 +3395,11 @@ Both are on.
   and leaves the issue open.
   Those are three replies (`mayReply` in `scripts/intake/shadow/gate.mjs`):
   a high priority bug's first reply, which has no mark, `pr-welcome` and `needs-info`.
-  It hands over every idea, every question and every reply that closes an issue, even one its gate passed.
+  It hands over every idea, every question and every reply that closes an issue, even one its gate passed;
+  only a fixed or repeated issue closes on GitHub, with a reply of its own ("Closed on GitHub").
 
 In the last two it leaves an issue labeled `pr-welcome` to the rounds with no word.
-A third setting of its own, `GITHUB_CLOSES`, is about issues a release already fixed and repeats, and is off ("Closed on GitHub").
+A third setting of its own, `GITHUB_CLOSES`, is about issues a release already fixed and repeats, and is on ("Closed on GitHub").
 
 Either way, pull requests, closed items, later replies, picks, reviews and merges are the local rounds' alone,
 but for two comments that scripts with no model post on an `accepted` pull request:
@@ -4028,10 +4038,10 @@ the issue is open.
 ### Closed on GitHub
 
 Two closers, neither seeing the other's answer, read an issue by "Fixed or repeated", and a script with no model decides.
-`GITHUB_CLOSES` in `scripts/intake/sending.mjs` is off:
-GitHub finds these issues,
-stores each decision with its reply as a run artifact,
-and closes none.
+Each decision, with its reply, is a run artifact.
+`GITHUB_CLOSES` in `scripts/intake/sending.mjs` is on,
+so a job with no model then closes each issue that may close.
+With it off, GitHub stores the decisions and closes none.
 
 **When the script says an issue may close** (`decideClosing` in `scripts/intake/shadow/closing.mjs`),
 all of these hold:
@@ -4050,7 +4060,7 @@ all of these hold:
   is still open and does not close in the same run;
 - the issue is open and labeled `pr-welcome`,
   or is a new bug with no crew reply,
-  and carries no other label that says someone acts on it;
+  and carries no other label that says someone acts on it or that GitHub closed it before;
 - no open pull request names it, and nobody outside wrote on it after the crew's last reply or after its digest was made.
 
 **The two replies** go out word for word (`renderClosing` in `scripts/intake/draft-check.mjs`).
@@ -4075,6 +4085,16 @@ For a repeat:
 >
 > `<!-- infinitary-triage v1 disposition=duplicate -->`
 
+**How an issue closes** (`scripts/intake/shadow/close-post.mjs`).
+Just before each close the job reads main's setting, the issue and the older one again and decides anew,
+so an issue that changed since stays open.
+It labels the issue `closed as settled`,
+posts the reply once,
+and applies the reply's mark,
+since a workflow's own comment starts no workflow.
+When any of these goes wrong, the job hands that issue over with `needs maintainer` and closes no more in that run.
+GitHub never closes an issue that carries `closed as settled` a second time.
+
 **What a closer gets.**
 `closing-facts.mjs` writes the issue's digest,
 the commits that reached `main` since the version it reports was cut or since it opened,
@@ -4089,8 +4109,9 @@ No file holds an issue's own words.
 A closer has Read, Glob and Grep inside the checkout, like the judge.
 
 **A new bug** is read in the run that would answer it (`intake-shadow.yml`), beside the judge.
-A bug both closers found fixed or repeated gets no first reply from GitHub:
-the gate hands it over with `needs maintainer`,
+A bug both closers found fixed or repeated gets no other first reply from GitHub.
+It closes while GitHub may still give a first reply (`postsUntil`);
+one that may not close is handed over with `needs maintainer`,
 whatever `GITHUB_CLOSES` says,
 since a welcome or a question would ask for work that is done or belongs on another issue.
 A closer that did not finish holds nothing back.
@@ -4101,8 +4122,9 @@ oldest first,
 never for an alpha.
 One read before is read again only when a commit since then changed a file its last answer rests on.
 While `GITHUB_CLOSES` is off, the hourly run reads no welcomed issue:
-only a start by hand with item numbers does,
-and what it reads counts as read at the newest stable release.
+only a start by hand with item numbers does.
+What a start by hand reads counts as read at the newest stable release,
+and with the setting on it closes those that may close.
 It takes at most 20 issues an hour and 100 in a Pacific day,
 starts nothing while a run that answers new issues is waiting or going (`GOES_FIRST`),
 and stops when Claude Code says the plan runs short,
@@ -4125,6 +4147,34 @@ When the plan runs short, the hourly run rests as it does for the closers.
 
 A change to a closer's prompt or to "Fixed or repeated" is scored on labeled issues:
 `node scripts/evals/intake-closing.ts --set DIR --out DIR` runs the closers and the script over them and prints precision, recall, F1 and accuracy.
+
+### Rechecked closes
+
+The crew reads one in ten of GitHub's closes again:
+those whose issue number is divisible by ten.
+The day's first list names the ones closed the Pacific day before ("The list"),
+and one round reads them.
+
+**The round** takes each issue's digest and the closers' find from the run that closed it,
+`intake-closing-decisions` of `intake-closing.yml` or `intake-closing-decisions-N` of `intake-shadow.yml`,
+and reads no issue's own words.
+It judges the digest against the code, the release or the older open issue by "Fixed or repeated" before it reads the find's reasons.
+For a wrong close it puts a reply with the mark `pr-welcome` in its drafts follow-up,
+which says what the close missed and names the issue as open again ("The send task").
+Its report says of each close whether it was right.
+
+**A wrong close is open again.**
+A maintainer's mark that closes nothing opens an issue labeled `closed as settled` again,
+whether a recheck or its reporter's answer led to it,
+and the label stays on.
+
+**Two wrong in any 20 closes in a row stop GitHub's closing** (`wrongCloses` in `scripts/intake/settled-closes.mjs`).
+GitHub checks this before its first close of every run and then closes none,
+and reads no welcomed issue on its timer.
+Every list says so,
+and the first mate starts one task that turns `GITHUB_CLOSES` off and finds why, and tells the maintainer on a card.
+That task takes the label off the wrong ones once their cause is fixed,
+and turning the setting on again is the maintainer's choice.
 
 ### Every answer that fits
 

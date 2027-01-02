@@ -904,6 +904,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "intake-closing.yml:read",
     "intake-closing.yml:close",
     "intake-closing.yml:gate",
+    "intake-closing.yml:post",
     "intake-closing.yml:keep",
     "intake-shadow.yml:keep-cursor",
     // The registry's jobs, which read strangers' submissions, some beside the

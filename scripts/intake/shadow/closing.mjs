@@ -8,7 +8,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { ACCEPTED, HANDOFF_LABELS, isRegistryItem, PR_WELCOME, RELEASED, WAITING } from "../../intake-labels.mjs";
+import { ACCEPTED, CLOSED_AS_SETTLED, HANDOFF_LABELS, isRegistryItem, PR_WELCOME, RELEASED, WAITING } from "../../intake-labels.mjs";
 import { checkDraft, renderClosing } from "../draft-check.mjs";
 import { appOfCommit, publicRelease, readStore } from "../public-release.mjs";
 import { compareVersionTags } from "../release-holds.mjs";
@@ -17,8 +17,8 @@ import { reportedTag } from "./closing-facts.mjs";
 import { hashOf, hasCrewReply, newestOutsideAct, owesReply, readMetas } from "./gate.mjs";
 import { gitHubReader } from "./github.mjs";
 
-/** Labels that say someone acts on the issue, so closing it is not this side's to decide. */
-const TAKEN = new Set([ACCEPTED, WAITING, RELEASED, ...HANDOFF_LABELS]);
+/** Labels that say someone acts on the issue or GitHub closed it once before, so closing it is not this side's to decide. */
+const TAKEN = new Set([ACCEPTED, CLOSED_AS_SETTLED, WAITING, RELEASED, ...HANDOFF_LABELS]);
 
 /** Fewer letters of a commit id than this name nothing for certain. */
 const SHORTEST_COMMIT = 9;

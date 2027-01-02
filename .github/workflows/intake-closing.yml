@@ -4,12 +4,12 @@ name: intake-closing
 # covers (docs/outside-intake.md, "Closed on GitHub"; docs/public-ci.md,
 # "Intake"), and keeps a digest of every open issue for that look. A list with
 # no model picks the issues, the reader digests those without one, two closers
-# read the code and a script decides. It closes and posts nothing: every
-# decision is a run artifact, and no job can write to issues.
+# read the code and a script decides. Each decision is a run artifact, and the
+# post job, with no model and no plan token, closes the issues that may close.
 #
 # Fences, held by tests/intake-shadow-workflow.test.ts: as intake-shadow.yml's.
 # While GITHUB_CLOSES in scripts/intake/sending.mjs is off, the timer only
-# makes digests, and welcomed issues are read by a manual start alone.
+# makes digests, a manual start alone reads welcomed issues, and none closes.
 
 on:
   schedule:
@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       issues:
-        description: Issue numbers to look at in place of the list, such as 12,34
+        description: Issue numbers to look at in place of the list, such as 12,34; those that may close are closed
         required: false
         default: ""
 
@@ -346,11 +346,69 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out"
           if [ -f "$RUNNER_TEMP/in/finds.json" ]; then
             node scripts/intake/shadow/closing.mjs --finds "$RUNNER_TEMP/in/finds.json" --out "$RUNNER_TEMP/out/closing.json"
+            cp "$RUNNER_TEMP/in/finds.json" "$RUNNER_TEMP/out/"
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: intake-closing-decisions
           path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 14
+
+  post:
+    # Only on main, and the one job here that can write to issues; it holds no plan token.
+    needs: [list, gate]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.gate.result == 'success' }}
+    name: ${{ github.event_name == 'schedule' && 'Hourly' || 'Manual request' }} · Close what may close
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - id: checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        timeout-minutes: 5
+        with: &post-checkout
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/intake
+            scripts/intake-labels.mjs
+            scripts/triage-mark.mjs
+            docs/outside-intake.md
+          sparse-checkout-cone-mode: false
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Check out again
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        timeout-minutes: 5
+        with: *post-checkout
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: intake-closing-decisions
+          path: ${{ runner.temp }}/closing
+          merge-multiple: true
+      - name: Close each and say why, with no model
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          # A comment that timed out may have landed.
+          retries: 0
+          script: |
+            const {pathToFileURL} = require('node:url');
+            const {closeRun} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/intake/shadow/close-post.mjs`).href);
+            await closeRun({github, context, core, dir: `${process.env.RUNNER_TEMP}/closing`, temp: process.env.RUNNER_TEMP});
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: intake-closing-closed
+          path: ${{ runner.temp }}/closed.json
           if-no-files-found: ignore
           retention-days: 14
 

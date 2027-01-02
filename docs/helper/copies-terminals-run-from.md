@@ -13,3 +13,4 @@ A copies' folder whose access list cannot be made this user's alone keeps none, 
 
 A copy stays while a holder still runs from it, also when its version was replaced: both sweeps read which programs the live holders run from (`holderPrograms`).
 Each start of the service takes away the others but its own version's (`sweepTerminalCopies`), and removing the computer takes them all.
+Removing Infinitary in Windows Settings also leaves the last copy here, which holds the app alone and none of the person's work.

@@ -2,7 +2,6 @@ import { BATCH_BRANCH_PREFIX, type BatchPushing, type BatchRecord } from "@share
 import type { RepoView } from "@shared/repos";
 import { git, REMOTE_TIMEOUT_MS } from "../workspace/git";
 import type { BatchesOptions } from "./batches";
-import { LandedBranches, type LandedOwner } from "./landedBranches";
 import { fetchInto } from "./stackReplay";
 
 /**
@@ -135,54 +134,39 @@ export async function removeLeftovers(input: LeftoverInput): Promise<Leftovers> 
 export class LeftoverBranches {
   /** When each project was last looked at: a restart looks again. */
   private readonly looked = new Map<string, number>();
-  /** The merged changes' own branches, looked at once after each look here. */
-  readonly landed: LandedBranches;
 
   constructor(
-    private readonly owner: LandedOwner & { options: Pick<BatchesOptions, "leftovers"> },
-  ) {
-    this.landed = new LandedBranches(owner);
-  }
+    private readonly options: Pick<BatchesOptions, "repos" | "now" | "forgeFor" | "leftovers">,
+    private readonly failed: (repoId: string, caught: unknown) => void,
+    /** Drops the names the host no longer has from the project's `ownBranches`. */
+    private readonly forget: (repo: RepoView, branches: readonly string[]) => void,
+  ) {}
 
-  /**
-   * Remove batch branches no batch names, then the merged changes' branches, looking at most once
-   * each `LEFTOVER_LOOK_MS`.
-   */
+  /** Remove batch branches no batch names, looking at most once each `LEFTOVER_LOOK_MS`. */
   async look(repo: RepoView): Promise<void> {
-    const { options } = this.owner;
-    const now = options.now();
+    const now = this.options.now();
     const looked = this.looked.get(repo.id);
     if (!repo.origin || (looked !== undefined && now - looked < LEFTOVER_LOOK_MS)) return;
     this.looked.set(repo.id, now);
-    const forge = options.forgeFor(repo);
+    const forge = this.options.forgeFor(repo);
     try {
       const { origin } = repo;
-      const { removed, gone } = await (options.leftovers ?? removeLeftovers)({
+      const { removed, gone } = await (this.options.leftovers ?? removeLeftovers)({
         repoDir: repo.path,
         remote: origin,
         now,
-        own: (options.repos.get(repo.id)?.batch?.ownBranches ?? []).filter(
+        own: (this.options.repos.get(repo.id)?.batch?.ownBranches ?? []).filter(
           (entry) => entry.origin === origin,
         ),
         // Another project of this home may live at the same address.
-        named: new Set(options.repos.list().flatMap(({ batch }) => branchesNamed(batch))),
+        named: new Set(this.options.repos.list().flatMap(({ batch }) => branchesNamed(batch))),
         offered: async (branch) => (await forge.changeFor(branch)) !== null,
       });
       if (gone.length) this.forget(repo, gone);
       if (removed.length)
         console.info(`[batches] ${repo.id}: removed leftover batch branches ${removed.join(", ")}`);
     } catch (caught) {
-      this.owner.failed(repo.id, caught);
+      this.failed(repo.id, caught);
     }
-    this.landed.look(repo);
-  }
-
-  /** Drops the names the host no longer has from the project's `ownBranches`. */
-  private forget(repo: RepoView, branches: readonly string[]): void {
-    const { ownBranches, ...record } = this.owner.record(repo.id);
-    const left = (ownBranches ?? []).filter(
-      (own) => own.origin !== repo.origin || !branches.includes(own.branch),
-    );
-    this.owner.save(repo.id, { ...record, ...(left.length ? { ownBranches: left } : {}) });
   }
 }

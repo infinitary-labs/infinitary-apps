@@ -81,7 +81,7 @@ import {
   fileSettingsRefusal,
   withFileSettings,
 } from "./repoFileSettings";
-import { insideCheckoutRefusal, sameOrInside, sameProject } from "./repoFolders";
+import { insideCheckoutRefusal, sameOrInside } from "./repoFolders";
 import { forgetProjectServers, hostOf, hostRows, projectServers } from "./repoHosts";
 import { fromRow, ROW_COLUMNS, type Row, saveNewRepo } from "./repoRows";
 import { folderOrigin, linkFolder, type NewRepo, RepoSetup, realPath } from "./repoSetup";
@@ -1199,11 +1199,6 @@ export class RepoRegistry {
       );
     this.projects.rename(projectId, name);
     return { id: projectId, name, was: project.name };
-  }
-
-  /** Whether two addresses are one project's, by the hosts this home knows (`sameProject`). */
-  sameAddress(a: string, b: string): boolean {
-    return sameProject(a, b, this.options.knownHosts?.() ?? []);
   }
 
   private insert(spec: NewRepo): RepoView {

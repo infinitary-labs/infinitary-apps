@@ -760,11 +760,6 @@ export interface Forge {
    * host's first. A host with no pull requests has one change for a branch and ignores it.
    */
   changeFor(branch: string, which?: WhichChange): Promise<ForgeChange | null>;
-  /**
-   * Whether an open proposed change goes into `branch`, a fork's included: deleting the branch
-   * would close it or move it. Absent where the host has no proposed changes.
-   */
-  hasChangeInto?(branch: string): Promise<boolean>;
   /** Host-owned readiness transition for this version, never the public write gateway. */
   markReady?(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange>;
   /**

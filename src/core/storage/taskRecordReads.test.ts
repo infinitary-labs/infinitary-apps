@@ -76,34 +76,4 @@ describe("a read task's delivery facts", () => {
       db.close();
     }
   });
-
-  // #2873: the compare page needs the branch, which goes after the merge; "the links from merged
-  // changes point at their commits first", those merged before this too, so the read derives it.
-  it("link a merged change with no request of its own to the commit that landed it, and no other", () => {
-    const compare = "https://github.com/acme/gauge/compare/main...fm/gauge";
-    const receipt = { outcome: "merged" as const, sha: "c0ffee", head: "a1", at: 5 };
-    const linked = (saved: Parameters<typeof seedDelivery>[2]) => {
-      const db = freshDatabase();
-      try {
-        const tasks = new TaskService({ db, strict: true });
-        seedTask(tasks, { id: "gauge", title: "Fix the gauge's reading", status: "running" });
-        seedDelivery(tasks, "gauge", {
-          mode: "queue-pr",
-          prUrl: compare,
-          headSha: "a1",
-          ...saved,
-        });
-        return tasks.get("gauge")?.delivery?.prUrl;
-      } finally {
-        db.close();
-      }
-    };
-    expect(linked({ standaloneReceipt: receipt })).toBe(
-      "https://github.com/acme/gauge/commit/c0ffee",
-    );
-    expect(linked({})).toBe(compare);
-    expect(linked({ standaloneReceipt: { ...receipt, sha: undefined } })).toBe(compare);
-    expect(linked({ standaloneReceipt: receipt, headSha: "b2" })).toBe(compare);
-    expect(linked({ standaloneReceipt: receipt, prUrl: PULL, prNumber: 7 })).toBe(PULL);
-  });
 });

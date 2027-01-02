@@ -24,10 +24,6 @@
   "feedBatchAnswerTryAgain": "要求重试暂缓的这批改动",
   "feedBatchBlocked": "{project}：{label} 已通过检查，但 {place} 因必需的审查或主分支的其他规则暂缓了它。等这条规则放行后，它就会合并。",
   "feedBatchBlockedHost": "{project}：{label} 已通过检查，但项目的托管平台因必需的审查或主分支的其他规则暂缓了它。等这条规则放行后，它就会合并。",
-  "feedBatchBranchesKept": {
-    "plural": "count",
-    "other": "{project}：{place} 没有删除随 {label} 合并的改动的 {count} 个分支。合并不受影响。对方的答复：“{detail}”"
-  },
   "feedBatchChecksNotCancelled": "{project}：{label} 已停止，但在项目所在之处仍在运行的检查未能取消，它们会运行到结束：{detail}",
   "feedBatchControlPause": "暂停了 {project} 新的一批",
   "feedBatchControlResume": "恢复了 {project} 新的一批",

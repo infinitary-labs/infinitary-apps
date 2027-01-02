@@ -7427,59 +7427,6 @@
                     ]
                   }
                 },
-                "landedBranches": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "taskId": {
-                        "type": "string"
-                      },
-                      "branch": {
-                        "type": "string"
-                      },
-                      "head": {
-                        "type": "string"
-                      },
-                      "origin": {
-                        "type": "string"
-                      },
-                      "batch": {
-                        "type": "number"
-                      },
-                      "at": {
-                        "type": "number"
-                      },
-                      "refused": {
-                        "type": "object",
-                        "properties": {
-                          "since": {
-                            "type": "number"
-                          },
-                          "tried": {
-                            "type": "number"
-                          }
-                        },
-                        "required": [
-                          "since",
-                          "tried"
-                        ]
-                      },
-                      "told": {
-                        "type": "boolean",
-                        "const": true
-                      }
-                    },
-                    "required": [
-                      "taskId",
-                      "branch",
-                      "head",
-                      "origin",
-                      "batch",
-                      "at"
-                    ]
-                  }
-                },
                 "practiced": {
                   "type": "array",
                   "items": {
@@ -11611,59 +11558,6 @@
                       "required": [
                         "branch",
                         "origin",
-                        "at"
-                      ]
-                    }
-                  },
-                  "landedBranches": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "taskId": {
-                          "type": "string"
-                        },
-                        "branch": {
-                          "type": "string"
-                        },
-                        "head": {
-                          "type": "string"
-                        },
-                        "origin": {
-                          "type": "string"
-                        },
-                        "batch": {
-                          "type": "number"
-                        },
-                        "at": {
-                          "type": "number"
-                        },
-                        "refused": {
-                          "type": "object",
-                          "properties": {
-                            "since": {
-                              "type": "number"
-                            },
-                            "tried": {
-                              "type": "number"
-                            }
-                          },
-                          "required": [
-                            "since",
-                            "tried"
-                          ]
-                        },
-                        "told": {
-                          "type": "boolean",
-                          "const": true
-                        }
-                      },
-                      "required": [
-                        "taskId",
-                        "branch",
-                        "head",
-                        "origin",
-                        "batch",
                         "at"
                       ]
                     }
@@ -16233,59 +16127,6 @@
                   ]
                 }
               },
-              "landedBranches": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "taskId": {
-                      "type": "string"
-                    },
-                    "branch": {
-                      "type": "string"
-                    },
-                    "head": {
-                      "type": "string"
-                    },
-                    "origin": {
-                      "type": "string"
-                    },
-                    "batch": {
-                      "type": "number"
-                    },
-                    "at": {
-                      "type": "number"
-                    },
-                    "refused": {
-                      "type": "object",
-                      "properties": {
-                        "since": {
-                          "type": "number"
-                        },
-                        "tried": {
-                          "type": "number"
-                        }
-                      },
-                      "required": [
-                        "since",
-                        "tried"
-                      ]
-                    },
-                    "told": {
-                      "type": "boolean",
-                      "const": true
-                    }
-                  },
-                  "required": [
-                    "taskId",
-                    "branch",
-                    "head",
-                    "origin",
-                    "batch",
-                    "at"
-                  ]
-                }
-              },
               "practiced": {
                 "type": "array",
                 "items": {
@@ -20371,59 +20212,6 @@
                   "required": [
                     "branch",
                     "origin",
-                    "at"
-                  ]
-                }
-              },
-              "landedBranches": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "taskId": {
-                      "type": "string"
-                    },
-                    "branch": {
-                      "type": "string"
-                    },
-                    "head": {
-                      "type": "string"
-                    },
-                    "origin": {
-                      "type": "string"
-                    },
-                    "batch": {
-                      "type": "number"
-                    },
-                    "at": {
-                      "type": "number"
-                    },
-                    "refused": {
-                      "type": "object",
-                      "properties": {
-                        "since": {
-                          "type": "number"
-                        },
-                        "tried": {
-                          "type": "number"
-                        }
-                      },
-                      "required": [
-                        "since",
-                        "tried"
-                      ]
-                    },
-                    "told": {
-                      "type": "boolean",
-                      "const": true
-                    }
-                  },
-                  "required": [
-                    "taskId",
-                    "branch",
-                    "head",
-                    "origin",
-                    "batch",
                     "at"
                   ]
                 }
@@ -37995,59 +37783,6 @@
                   "required": [
                     "branch",
                     "origin",
-                    "at"
-                  ]
-                }
-              },
-              "landedBranches": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "taskId": {
-                      "type": "string"
-                    },
-                    "branch": {
-                      "type": "string"
-                    },
-                    "head": {
-                      "type": "string"
-                    },
-                    "origin": {
-                      "type": "string"
-                    },
-                    "batch": {
-                      "type": "number"
-                    },
-                    "at": {
-                      "type": "number"
-                    },
-                    "refused": {
-                      "type": "object",
-                      "properties": {
-                        "since": {
-                          "type": "number"
-                        },
-                        "tried": {
-                          "type": "number"
-                        }
-                      },
-                      "required": [
-                        "since",
-                        "tried"
-                      ]
-                    },
-                    "told": {
-                      "type": "boolean",
-                      "const": true
-                    }
-                  },
-                  "required": [
-                    "taskId",
-                    "branch",
-                    "head",
-                    "origin",
-                    "batch",
                     "at"
                   ]
                 }

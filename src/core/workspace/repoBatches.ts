@@ -93,8 +93,6 @@ export function holdsNothing(record: BatchRecord): boolean {
     // A batch branch under the project's own name stays named until it is gone where the project
     // lives: nothing else tells it from a teammate's.
     !record.ownBranches?.length &&
-    // A merged change's branch stays named until it is gone where the project lives.
-    !record.landedBranches?.length &&
     // The captain's pause holds with nothing in line, so the next approval waits too.
     !record.paused
   );

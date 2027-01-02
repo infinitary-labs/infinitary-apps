@@ -24,10 +24,6 @@
   "feedBatchAnswerTryAgain": "要求再試一次暫緩的批次",
   "feedBatchBlocked": "{project}：{label} 已通過檢查，但 {place} 因必要的審查或主分支的其他規則擋下它。等這條規則放行後，它就會合併。",
   "feedBatchBlockedHost": "{project}：{label} 已通過檢查，但專案的主機因必要的審查或主分支的其他規則擋下它。等這條規則放行後，它就會合併。",
-  "feedBatchBranchesKept": {
-    "plural": "count",
-    "other": "{project}：{place} 沒有刪除隨 {label} 合併的變更的 {count} 個分支。合併不受影響。對方的答覆：「{detail}」"
-  },
   "feedBatchChecksNotCancelled": "{project}：{label} 已停止，但在專案所在之處仍在執行的檢查未能取消，它們會執行到結束：{detail}",
   "feedBatchControlPause": "暫停了 {project} 的新批次",
   "feedBatchControlResume": "繼續了 {project} 的新批次",

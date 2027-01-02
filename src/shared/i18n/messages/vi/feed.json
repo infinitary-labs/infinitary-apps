@@ -24,10 +24,6 @@
   "feedBatchAnswerTryAgain": "đã yêu cầu thử lại lô đang tạm giữ",
   "feedBatchBlocked": "{project}: {label} đã đạt các kiểm tra, nhưng {place} đang tạm giữ vì cần rà soát bắt buộc hoặc một quy tắc khác trên nhánh chính. Lô sẽ được gộp khi quy tắc đó cho phép.",
   "feedBatchBlockedHost": "{project}: {label} đã đạt các kiểm tra, nhưng máy chủ dự án đang tạm giữ vì cần rà soát bắt buộc hoặc một quy tắc khác trên nhánh chính. Lô sẽ được gộp khi quy tắc đó cho phép.",
-  "feedBatchBranchesKept": {
-    "plural": "count",
-    "other": "{project}: {place} không xóa {count} nhánh của các thay đổi đã gộp trong {label}. Việc gộp không bị ảnh hưởng. Phản hồi: “{detail}”"
-  },
   "feedBatchChecksNotCancelled": "{project}: {label} đã dừng, nhưng các kiểm tra vẫn đang chạy cho lô này không được hủy tại nơi lưu trữ dự án, nên chúng sẽ chạy cho đến khi xong: {detail}",
   "feedBatchControlPause": "đã tạm dừng các lô mới của {project}",
   "feedBatchControlResume": "đã tiếp tục các lô mới của {project}",

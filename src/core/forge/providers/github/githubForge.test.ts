@@ -97,25 +97,6 @@ describe("GitHubForge", () => {
     expect(request?.headers["x-github-api-version"]).toBe("2022-11-28");
   });
 
-  // Intent: #2873: a merged change's branch stays while "an open pull request starts from it or goes
-  // into it (a new read on each host)", and while that "read failed".
-  it("says whether an open pull request goes into a branch, and never guesses from an unread answer", async () => {
-    const answers: Route[] = [
-      () => ({ json: [PULL] }),
-      () => ({ json: [] }),
-      () => ({ json: {} }),
-      () => ({ status: 404, json: {} }),
-    ];
-    const { forge, seen } = await stub({
-      "GET /repos/octo/meter/pulls": (call) => (answers.shift() as Route)(call),
-    });
-    await expect(forge.hasChangeInto("fm/task&1")).resolves.toBe(true);
-    await expect(forge.hasChangeInto("fm/task&1")).resolves.toBe(false);
-    await expect(forge.hasChangeInto("fm/task&1")).rejects.toThrow();
-    await expect(forge.hasChangeInto("fm/task&1")).rejects.toThrow();
-    expect(seen[0]?.url).toBe("/repos/octo/meter/pulls?base=fm%2Ftask%261&state=open&per_page=1");
-  });
-
   it("answers no change when GitHub lists none", async () => {
     const { forge } = await stub({ "GET /repos/octo/meter/pulls": () => ({ json: [] }) });
     await expect(forge.changeFor("fm/task-1")).resolves.toBeNull();

@@ -399,9 +399,11 @@ export class BitbucketForge implements Forge {
   }
 
   async changeFor(branch: string, which?: WhichChange): Promise<ForgeChange | null> {
+    const named = (field: string, value: string) =>
+      `${field}.branch.name="${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
     const query = [
-      onBranch("source", branch),
-      ...(which && "base" in which ? [onBranch("destination", which.base)] : []),
+      named("source", branch),
+      ...(which && "base" in which ? [named("destination", which.base)] : []),
     ].join(" AND ");
     const listed = await this.read<{ values?: PullRequestJson[] } | null>(
       `${this.repositoryPath()}/pullrequests?state=OPEN&pagelen=50&q=${encodeURIComponent(query)}`,
@@ -424,15 +426,6 @@ export class BitbucketForge implements Forge {
       base: request.destination?.branch?.name,
     }));
     return open ? this.changeOf(open) : null;
-  }
-
-  async hasChangeInto(branch: string): Promise<boolean> {
-    const query = encodeURIComponent(onBranch("destination", branch));
-    const listed = await this.read<{ values?: PullRequestJson[] } | null>(
-      `${this.repositoryPath()}/pullrequests?state=OPEN&pagelen=1&q=${query}`,
-    );
-    if (!Array.isArray(listed?.values)) throw unreadableError(this.place, "its pull requests");
-    return listed.values.length > 0;
   }
 
   /**
@@ -1205,11 +1198,6 @@ function numbered(change: ForgeChange, place: string): number {
   if (change.number === undefined)
     throw new ForgeError("unsupported", `${change.branch} has no pull request on ${place}`);
   return change.number;
-}
-
-/** One side of a pull request on `branch`, in Bitbucket's own query words. */
-function onBranch(side: "source" | "destination", branch: string): string {
-  return `${side}.branch.name="${branch.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
 }
 
 function unreadableError(place: string, what: string): ForgeError {

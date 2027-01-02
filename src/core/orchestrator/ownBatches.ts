@@ -110,7 +110,7 @@ export function createOwnBatches(owners: {
   /** The combine, the push and the read of merged commits; git's own where left out. */
   git?: Pick<
     BatchesOptions,
-    "combine" | "push" | "landed" | "branchCode" | "leftovers" | "landedBranches" | "unnamedBase"
+    "combine" | "push" | "landed" | "branchCode" | "leftovers" | "unnamedBase"
   >;
   /**
    * What the stuck rule reads (`batchHoldState`): `batches.list`'s answer
@@ -282,29 +282,6 @@ export function createOwnBatches(owners: {
     ...letsGoReads(tasks),
     branchTask: (repo, branch) =>
       tasks.listLive().find((record) => record.repoId === repo.id && record.branch === branch)?.id,
-    openWork: (repo) =>
-      tasks.listLive().flatMap((record) => {
-        if (record.repoId !== repo.id) return [];
-        const { built_on: builtOn } = record.shape ?? {};
-        const into = record.shape?.into?.trim();
-        return [
-          {
-            ...(record.branch ? { branch: record.branch } : {}),
-            ...(builtOn
-              ? { onTask: tasks.resolve(builtOn.task)?.id, onBranch: builtOn.branch }
-              : {}),
-            ...(into ? { into } : {}),
-          },
-        ];
-      }),
-    openVersions: (repo) => {
-      const open = tasks.listLive().filter(({ repoId }) => repoId === repo.id);
-      const heads = tasks.newestHeads(open.map(({ id }) => id));
-      return open.flatMap(({ id, branch }) => {
-        const head = heads.get(id);
-        return branch ? [{ branch, ...(head ? { head } : {}) }] : [];
-      });
-    },
     merged: (taskId) => {
       const record = tasks.get(taskId);
       return record ? TaskGraph.mergedAt(record) : undefined;

@@ -24,10 +24,6 @@
   "feedBatchAnswerTryAgain": "保留中の一括プルリクエストの再試行を依頼しました",
   "feedBatchBlocked": "{project}：{label} はチェックに合格しましたが、{place} が必須のレビューなどメインブランチのルールにより保留しています。そのルールが許可すると、マージされます。",
   "feedBatchBlockedHost": "{project}：{label} はチェックに合格しましたが、プロジェクトのホストが必須のレビューなどメインブランチのルールにより保留しています。そのルールが許可すると、マージされます。",
-  "feedBatchBranchesKept": {
-    "plural": "count",
-    "other": "{project}：{label} でマージした変更のブランチ {count} 件を、{place} が削除しませんでした。マージには影響ありません。応答：「{detail}」"
-  },
   "feedBatchChecksNotCancelled": "{project}：{label} を停止しましたが、実行中のチェックをプロジェクトの置き場所で取り消せなかったため、終わるまで実行されます：{detail}",
   "feedBatchControlPause": "{project} の新しい一括プルリクエストを一時停止しました",
   "feedBatchControlResume": "{project} の新しい一括プルリクエストを再開しました",

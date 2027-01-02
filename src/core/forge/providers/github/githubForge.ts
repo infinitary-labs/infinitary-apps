@@ -670,16 +670,6 @@ export class GitHubForge implements Forge {
     return pull ? changeOf(pull, branch) : null;
   }
 
-  async hasChangeInto(branch: string): Promise<boolean> {
-    const pulls = await this.request(
-      "GET",
-      `${this.repoPath()}/pulls?base=${encodeURIComponent(branch)}&state=open&per_page=1`,
-    );
-    if (!Array.isArray(pulls))
-      throw new ForgeError("refused", `${this.place} did not list its pull requests.`);
-    return pulls.length > 0;
-  }
-
   /**
    * The Git database read answers only an exact full id: the commit reads
    * `checks` uses resolve a longer id to the commit its first 40 characters

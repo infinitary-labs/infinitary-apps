@@ -405,9 +405,10 @@ export class GitLabForge implements Forge {
 
   async changeFor(branch: string, which?: WhichChange): Promise<ForgeChange | null> {
     const onto = which && "base" in which ? `&target_branch=${encodeURIComponent(which.base)}` : "";
-    const listed = await this.openRequests(
-      `source_branch=${encodeURIComponent(branch)}${onto}&per_page=20`,
-    );
+    const listed = (await this.read(
+      `${this.projectPath()}/merge_requests?state=opened&source_branch=${encodeURIComponent(branch)}${onto}&per_page=20`,
+    )) as MergeRequestJson[];
+    if (!Array.isArray(listed)) throw unreadable(this.place, "its merge requests");
     // Source identity disambiguates a fork from an upstream branch with the same name.
     const own = listed.filter(
       (request) =>
@@ -423,17 +424,6 @@ export class GitLabForge implements Forge {
       base: request.target_branch,
     }));
     return open ? this.changeOf(open) : null;
-  }
-
-  async hasChangeInto(branch: string): Promise<boolean> {
-    const into = encodeURIComponent(branch);
-    return (await this.openRequests(`target_branch=${into}&per_page=1`)).length > 0;
-  }
-
-  private async openRequests(where: string): Promise<MergeRequestJson[]> {
-    const listed = await this.read(`${this.projectPath()}/merge_requests?state=opened&${where}`);
-    if (!Array.isArray(listed)) throw unreadable(this.place, "its merge requests");
-    return listed;
   }
 
   async checks(change: ForgeChange, movedPast?: string): Promise<ForgeChecks> {

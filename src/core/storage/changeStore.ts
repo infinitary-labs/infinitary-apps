@@ -267,24 +267,6 @@ export class ChangeStore {
     return row ? handleOf(row) : undefined;
   }
 
-  /** The newest version's commit of each task's own change, for a read over many tasks. */
-  newestHeads(taskIds: readonly string[]): Map<string, string> {
-    if (!taskIds.length || !this.exists()) return new Map();
-    const rows = prepared(
-      this.db,
-      // i18n-exempt: SQL, never shown to a person
-      `SELECT tasks.id AS id, v.head AS head FROM tasks
-       JOIN changes ON changes.rowid = (
-         SELECT MIN(c.rowid) FROM changes c WHERE c.task_id = tasks.id AND c.head_branch IS tasks.branch
-       )
-       JOIN change_versions v ON v.change_id = changes.id AND v.seq = (
-         SELECT MAX(seq) FROM change_versions WHERE change_id = changes.id
-       )
-       WHERE tasks.id IN (SELECT value FROM json_each(?))`,
-    ).all(JSON.stringify(taskIds)) as { id: string; head: string }[];
-    return new Map(rows.map(({ id, head }) => [id, head]));
-  }
-
   /**
    * Every change a task names, oldest first: its own and each other pull
    * request. Changes made at one time come in the order they were written,

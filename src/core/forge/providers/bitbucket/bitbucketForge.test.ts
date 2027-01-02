@@ -1300,17 +1300,4 @@ describe("stopping a stopped batch's Bitbucket pipelines", () => {
     });
     expect(stops(sent)).toHaveLength(2);
   });
-
-  // Intent: #2873: a merged change's branch stays while "an open pull request starts from it or goes
-  // into it (a new read on each host)", and while that "read failed".
-  it("says whether an open pull request goes into a branch, and never guesses from an unread answer", async () => {
-    const query = encodeURIComponent('destination.branch.name="fm/say-\\"hi\\""');
-    const path = `GET ${REPO}/pullrequests?state=OPEN&pagelen=1&q=${query}`;
-    const into = (answer: Response) =>
-      standIn({ [path]: () => answer }).forge.hasChangeInto('fm/say-"hi"');
-    await expect(into(Response.json({ values: [pullRequest({})] }))).resolves.toBe(true);
-    await expect(into(Response.json({ values: [] }))).resolves.toBe(false);
-    await expect(into(Response.json({}))).rejects.toThrow();
-    await expect(into(Response.json({ type: "error" }, { status: 404 }))).rejects.toThrow();
-  });
 });

@@ -26,12 +26,6 @@
   "feedBatchAnswerTryAgain": "nouvel essai du lot retenu demandé",
   "feedBatchBlocked": "{project} : {label} a réussi ses vérifications, et {place} le retient pour une revue requise ou une autre règle de la branche principale. Il sera fusionné dès que cette règle le laissera passer.",
   "feedBatchBlockedHost": "{project} : {label} a réussi ses vérifications, et l’hébergeur du projet le retient pour une revue requise ou une autre règle de la branche principale. Il sera fusionné dès que cette règle le laissera passer.",
-  "feedBatchBranchesKept": {
-    "plural": "count",
-    "one": "{project} : {place} n’a pas supprimé {count} branche d’une modification fusionnée dans {label}. La fusion n’est pas affectée. Sa réponse : « {detail} »",
-    "many": "{project} : {place} n’a pas supprimé {count} branches de modifications fusionnées dans {label}. La fusion n’est pas affectée. Sa réponse : « {detail} »",
-    "other": "{project} : {place} n’a pas supprimé {count} branches de modifications fusionnées dans {label}. La fusion n’est pas affectée. Sa réponse : « {detail} »"
-  },
   "feedBatchChecksNotCancelled": "{project} : {label} a été arrêté, mais les vérifications encore en cours n’ont pas été annulées là où se trouve le projet ; elles continuent jusqu’à leur fin : {detail}",
   "feedBatchControlPause": "nouveaux lots de {project} mis en pause",
   "feedBatchControlResume": "nouveaux lots de {project} repris",

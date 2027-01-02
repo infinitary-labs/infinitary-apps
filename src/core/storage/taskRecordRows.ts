@@ -1,7 +1,7 @@
 import type { CommittedPlacement } from "@shared/placement";
 import type { WorkShape } from "@shared/routingPolicy";
 import type { SpawnIntent } from "../orchestrator/intentBrief";
-import { linkedToMerge, oneRequest } from "./changeProjection";
+import { oneRequest } from "./changeProjection";
 import { composeDelivery, type EvidenceRow, type PermissionRow } from "./taskDeliveryStore";
 import { type TaskExecution, withTurn } from "./taskExecutionStore";
 import { withPolicies } from "./taskPolicyStore";
@@ -192,10 +192,7 @@ export function composed(
           "landedAt",
         )
       : history;
-    return linkedToMerge(
-      oneRequest(execution ? withTurn(saved, execution.turn) : saved),
-      result.changeReceipt,
-    );
+    return oneRequest(execution ? withTurn(saved, execution.turn) : saved);
   });
 }
 

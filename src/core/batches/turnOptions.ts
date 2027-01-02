@@ -36,7 +36,6 @@ const FORGE_CALLS: Record<ForgeCall, "read" | "effect"> = {
   branchPage: "read",
   branchChecks: "read",
   changeFor: "read",
-  hasChangeInto: "read",
   checks: "read",
   branchesAt: "read",
   holdsCommit: "read",

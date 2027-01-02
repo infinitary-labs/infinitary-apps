@@ -109,28 +109,6 @@ describe("a project's saved batch record", () => {
     expect(repos.get("meter")?.batch).toBeUndefined();
   });
 
-  // #2873: the saved list is all that says which branches are still to delete, and at which version.
-  it("keeps the merged changes' branches still to delete when nothing else is left", () => {
-    const repos = withProject(kept(freshDatabase()));
-    const none = { line: [], receipts: [], leftOut: [] };
-    const landedBranches = [
-      {
-        taskId: "t-parser",
-        branch: "fm/task-parser",
-        head: "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0",
-        origin: "https://github.com/o/meter.git",
-        batch: 31,
-        at: 1,
-        refused: { since: 2, tried: 3 },
-        told: true as const,
-      },
-    ];
-    repos.recordBatch("meter", { ...none, landedBranches });
-    expect(repos.get("meter")?.batch).toMatchObject({ landedBranches });
-    repos.recordBatch("meter", { ...none, landedBranches: [] });
-    expect(repos.get("meter")?.batch).toBeUndefined();
-  });
-
   it("follows a record another connection saved", () => {
     const dir = scratchDir("infinitary-batch-connections-");
     writeFileSync(join(dir, "firstmate.db"), kept(freshDatabase()).serialize());

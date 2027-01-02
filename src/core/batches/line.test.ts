@@ -6,7 +6,6 @@ import {
   EMPTY_BATCH_RECORD,
   FINISHED_BATCH_KEPT_MS,
   normalizeBatchRecord,
-  type OpenBatch,
 } from "@shared/batches";
 import { describe, expect, it } from "vitest";
 import { BATCH_WAITING_WORDS } from "../forge";
@@ -1450,41 +1449,6 @@ describe("receipts", () => {
       link: "https://github.com/acme/meter/pull/31",
     });
     expect(forms(record)).toBe(true);
-  });
-
-  // #2873: "Save the list (task, branch, merged version, origin, time) in the same write as the
-  // receipts"; "a fork's" stays, and nothing but the cleanup takes a branch off the list.
-  it("lists each own branch the merge carried, at its merged version, and never a fork's", () => {
-    const origin = "https://github.com/acme/meter.git";
-    const batch = openBatch();
-    const open = {
-      ...(batch.open as OpenBatch),
-      origin,
-      members: [
-        member(PARSER, PARSER_COMMIT),
-        { ...member(EXPORT, EXPORT_COMMIT), fork: "ada/meter" },
-      ],
-    };
-    const of = (change: BatchChange, number: number, from = origin) => ({
-      taskId: change.taskId,
-      branch: change.branch,
-      head: change.head,
-      origin: from,
-      batch: number,
-      at: 9_000,
-    });
-    const elsewhere = of(PARSER, 7, "https://github.com/acme/old-meter.git");
-    const record = merged(
-      {
-        ...batch,
-        open,
-        landedBranches: [of({ ...PARSER, head: BASE }, 12), of(LEGEND, 12), elsewhere],
-      },
-      new Map(),
-      9_000,
-    );
-    expect(record.landedBranches).toEqual([of(LEGEND, 12), elsewhere, of(PARSER, 31)]);
-    expect(pruned(record, () => false).landedBranches).toEqual(record.landedBranches);
   });
 
   it("names no commit it could not read, never a guessed one", () => {

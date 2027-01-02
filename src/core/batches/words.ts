@@ -200,14 +200,6 @@ export const BATCH_WORDS = {
   /** A merged change's landed commit lost people its batch's commit credited. */
   creditMissing: (project: string, title: string, people: readonly string[]): Said =>
     said("feedBatchCreditMissing", { project, title, people: formatList(people) }),
-  /** The host refused to delete merged changes' branches (`LandedBranches`), in its own words. */
-  branchesKept: (
-    project: string,
-    place: string,
-    label: string,
-    count: number,
-    detail: string,
-  ): Said => said("feedBatchBranchesKept", { project, place, label, count, detail }),
   sentBack: (project: string, title: string, reason: string): Said =>
     said("feedBatchSentBack", { project, title, reason }),
   leftOut: (reason: string): Said => said("recordNoteMergeBatchLeftOut", { reason }),

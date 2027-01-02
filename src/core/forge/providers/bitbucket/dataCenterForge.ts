@@ -445,14 +445,6 @@ export class DataCenterForge implements Forge {
     return open ? this.changeOf(open) : null;
   }
 
-  async hasChangeInto(branch: string): Promise<boolean> {
-    const listed = await this.read<{ values?: PullRequestJson[] } | null>(
-      `${this.repositoryPath()}/pull-requests?state=OPEN&direction=INCOMING&at=${encodeURIComponent(`refs/heads/${branch}`)}&limit=1`,
-    );
-    if (!Array.isArray(listed?.values)) throw unreadableError(this.place, "its pull requests");
-    return listed.values.length > 0;
-  }
-
   /**
    * The build statuses on one version, each a check: the newest per key.
    * A build still running is pending; a cancelled one reads cancelled. An

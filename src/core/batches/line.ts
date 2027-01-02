@@ -1103,26 +1103,6 @@ export function combined(
 }
 
 /**
- * The branches to delete once `open` merged (`LandedBranches`): each of its changes' own. A
- * fork's is its author's. A branch merged before, in an earlier batch, is named at this version.
- */
-function landedWith(
-  record: BatchRecord,
-  open: OpenBatch,
-  batch: number,
-  at: number,
-): Pick<BatchRecord, "landedBranches"> {
-  const { origin } = open;
-  const own = open.members.flatMap(({ taskId, branch, head, fork }) =>
-    origin && fork === undefined ? [{ taskId, branch, head, origin, batch, at }] : [],
-  );
-  const before = (record.landedBranches ?? []).filter(
-    (entry) => !own.some(({ branch }) => branch === entry.branch && entry.origin === origin),
-  );
-  return own.length || before.length ? { landedBranches: [...before, ...own] } : {};
-}
-
-/**
  * The record after the open batch merged: each member's receipt, naming its
  * own commit on the default branch where one was read, and no open batch.
  */
@@ -1157,7 +1137,6 @@ export function merged(
     ...rest,
     ...(rebuilds ? { rebuilds } : {}),
     ...finishedWith(record, open, "merged", at),
-    ...landedWith(record, open, number, at),
     receipts: [
       ...record.receipts.filter(
         (entry) => !open.members.some((member) => member.taskId === entry.taskId),

@@ -942,27 +942,6 @@ const batchRecordShape = z.object({
     .array(z.object({ branch: z.string(), origin: z.string().nullable(), at: z.number() }))
     .optional(),
   /**
-   * The branch of each change a batch of this home merged, saved with the merge's receipts until
-   * it is gone where the project lives (docs/forge.md, "Branches of merged changes"). `head` is
-   * the version that merged, `origin` the address and `batch` the batch's number. `refused` is
-   * when the host first and last refused to delete it, and `told` marks that a feed line said so
-   * for its batch. An older app drops the list, and those branches then stay.
-   */
-  landedBranches: z
-    .array(
-      z.object({
-        taskId: z.string(),
-        branch: z.string(),
-        head: z.string(),
-        origin: z.string(),
-        batch: z.number(),
-        at: z.number(),
-        refused: z.object({ since: z.number(), tried: z.number() }).optional(),
-        told: z.literal(true).optional(),
-      }),
-    )
-    .optional(),
-  /**
    * The refs, outside the project's branches, where the app published a
    * practice version for a crewmate to rebuild on, until it deletes each
    * once no told rebuild names it, and the one the waiting batch's commits

@@ -663,7 +663,6 @@ export async function startGitLabStub(host: string) {
       if (method === "GET" && rest === "/merge_requests") {
         const state = url.searchParams.get("state");
         const branch = url.searchParams.get("source_branch");
-        const into = url.searchParams.get("target_branch");
         send(
           200,
           [...mergeRequests.values()]
@@ -672,8 +671,7 @@ export async function startGitLabStub(host: string) {
                 (!state || request.state === state) && (!branch || request.branch === branch),
             )
             .sort((a, b) => b.iid - a.iid)
-            .map(requestJson)
-            .filter((request) => !into || request.target_branch === into),
+            .map(requestJson),
         );
         return;
       }

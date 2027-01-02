@@ -554,14 +554,12 @@ export async function startGitHubStub(
         if (method === "GET" && rest === "/pulls") {
           // A list with no branch filter names every open request, forks included.
           if (!url.searchParams.has("head")) {
-            const into = url.searchParams.get("base");
             const all = new Map(allPulls().map((pull) => [pull.number, pull]));
             send(
               200,
               [...all.values()]
                 .filter((pull) => !pull.merged && !pull.closed)
-                .map((pull) => pullJson(pull, owner, name))
-                .filter((pull) => !into || pull.base.ref === into),
+                .map((pull) => pullJson(pull, owner, name)),
             );
             return;
           }

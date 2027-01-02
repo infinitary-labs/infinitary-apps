@@ -29,15 +29,6 @@
   "feedBatchAnswerTryAgain": "طُلبت إعادة محاولة الدفعة المعلّقة",
   "feedBatchBlocked": "{project}: نجحت فحوصات الدفعة {label}، لكن {place} يُبقيها معلّقة بسبب مراجعة مطلوبة أو قاعدة أخرى على الفرع الرئيسي. تُدمج حالما تسمح تلك القاعدة.",
   "feedBatchBlockedHost": "{project}: نجحت فحوصات الدفعة {label}، لكن مستضيف المشروع يُبقيها معلّقة بسبب مراجعة مطلوبة أو قاعدة أخرى على الفرع الرئيسي. تُدمج حالما تسمح تلك القاعدة.",
-  "feedBatchBranchesKept": {
-    "plural": "count",
-    "zero": "{project}: لم يحذف {place} {count} فرع لتغييرات دُمجت في الدفعة {label}. لا يتأثر الدمج بذلك. الرد: «{detail}»",
-    "one": "{project}: لم يحذف {place} فرعًا واحدًا لتغييرات دُمجت في الدفعة {label}. لا يتأثر الدمج بذلك. الرد: «{detail}»",
-    "two": "{project}: لم يحذف {place} فرعين لتغييرات دُمجت في الدفعة {label}. لا يتأثر الدمج بذلك. الرد: «{detail}»",
-    "few": "{project}: لم يحذف {place} {count} فروع لتغييرات دُمجت في الدفعة {label}. لا يتأثر الدمج بذلك. الرد: «{detail}»",
-    "many": "{project}: لم يحذف {place} {count} فرعًا لتغييرات دُمجت في الدفعة {label}. لا يتأثر الدمج بذلك. الرد: «{detail}»",
-    "other": "{project}: لم يحذف {place} {count} فرع لتغييرات دُمجت في الدفعة {label}. لا يتأثر الدمج بذلك. الرد: «{detail}»"
-  },
   "feedBatchChecksNotCancelled": "{project}: أُوقفت الدفعة {label}، لكن الفحوصات التي ما زالت تعمل لم تُلغَ حيث يوجد المشروع، فستستمر حتى تنتهي: {detail}",
   "feedBatchControlPause": "أُوقفت الدفعات الجديدة من {project} مؤقتًا",
   "feedBatchControlResume": "استُؤنفت الدفعات الجديدة من {project}",

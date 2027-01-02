@@ -6,6 +6,7 @@ import type {
 import { isAudioSilent, isLikelyHallucination } from "@shared/speechFilter";
 import type { RecognizerPlace } from "@shared/voice";
 import { RecognizerError } from "@shared/voiceRecognizer";
+import { background } from "../background";
 
 export type PhoneDictationDeps = {
   /** This computer's Dictation switch, as last saved. */
@@ -52,9 +53,12 @@ export class PhoneDictation {
   async start(): Promise<PhoneDictationView> {
     if (!(await this.refusal()))
       // Its first piece meets the same failure and answers it.
-      void this.ready()
-        .then(() => (this.deps.enabled() ? this.deps.warmUp() : undefined))
-        .catch(() => {});
+      background.start(
+        "ready-phone-dictation",
+        this.ready()
+          .then(() => (this.deps.enabled() ? this.deps.warmUp() : undefined))
+          .catch(() => {}),
+      );
     return this.view();
   }
 

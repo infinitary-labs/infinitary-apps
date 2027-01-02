@@ -3,6 +3,7 @@ import { browserShellMessages } from "../browserScript";
 import type { Scenario } from "../mockProvider";
 import { calledTool, providerMessages, toolCallCount } from "../providerRequest";
 import { mockStory } from "./changeStory";
+import { mergeRecommendation } from "./mergeAuthor";
 
 /** INF-1965: one saved-story author, with no forge calls for local-only work. */
 export const DESTINATION_STORY_MARKER = "capture the destination completion";
@@ -38,6 +39,9 @@ export function destinationStory(local: boolean): Scenario {
         return {
           calls: [{ name: "report", args: { text: "The meter change is committed and ready." } }],
         };
+      const answer = mergeRecommendation(messages.at(-1)?.text);
+      if (answer)
+        return { calls: [{ name: "show_merge_card", args: { id: "merge-meter", ...answer } }] };
       const shows = toolCallCount(body, "show_merge_card");
       if (shows === 0)
         return {

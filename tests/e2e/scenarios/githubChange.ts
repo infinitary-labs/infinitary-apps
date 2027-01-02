@@ -1,6 +1,7 @@
 import type { Scenario } from "../mockProvider";
 import { type ChatRequest, calledTool, messageText, toolResults } from "../providerRequest";
 import { preparedRevision, prepareMockStory } from "./changeStory";
+import { mergeRecommendation } from "./mergeAuthor";
 
 /**
  * A project on GitHub with the app's own sign-in (git integration PR 1.2,
@@ -49,8 +50,13 @@ export const githubChange: Scenario =
         ],
       };
     if (!gitReading) return { text: "Waiting for the committed change." };
-    if (calledTool(body, "emit_card")) return { text: "done" };
-    const reading = results.findLast((result) => result.includes("facts: "));
+    if (calledTool(body, "report")) return { text: "done" };
+    const answer = mergeRecommendation(results.at(-1));
+    const report = {
+      name: "report" as const,
+      args: { text: "The meter fix is open and its checks passed." },
+    };
+    if (!answer && calledTool(body, "emit_card")) return { calls: [report] };
 
     if (results.some((result) => result.includes("facts: ")))
       return {
@@ -58,6 +64,7 @@ export const githubChange: Scenario =
           {
             name: "emit_card",
             args: {
+              ...answer,
               title: MOCK_GITHUB_CHANGE_CARD_TITLE,
               presentation: preparedRevision(body),
               actions: [
@@ -70,7 +77,7 @@ export const githubChange: Scenario =
               ],
             },
           },
-          { name: "report", args: { text: "The meter fix is open and its checks passed." } },
+          ...(answer ? [report] : []),
         ],
       };
     if (calledTool(body, "open_change")) return { calls: [{ name: "check_change", args: {} }] };

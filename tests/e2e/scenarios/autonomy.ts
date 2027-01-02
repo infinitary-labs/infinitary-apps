@@ -1,7 +1,7 @@
 import { completionCardBody } from "../../helpers/completionCard";
 import { MOCK_STANDARD_CARD_BODY } from "../crewCards";
 import type { Scenario } from "../mockProvider";
-import { providerMessages } from "../providerRequest";
+import { calledTool, providerMessages } from "../providerRequest";
 import { mergeRecommendation } from "./mergeAuthor";
 
 /**
@@ -57,11 +57,14 @@ function meterScenario(directed: boolean): Scenario {
           ],
         };
       }
-      if (latestUserTail.includes(MOCK_AUTONOMY_REPORT)) return { text: "done" };
+      if (calledTool(body, "report") || latestUserTail.includes(MOCK_AUTONOMY_REPORT))
+        return { text: "done" };
       const answer = mergeRecommendation(
         providerMessages(body).at(-1)?.text,
         directed ? "d:d-meter" : "project",
       );
+      const report = { name: "report" as const, args: { text: MOCK_AUTONOMY_REPORT } };
+      if (!answer && calledTool(body, "emit_card")) return { calls: [report] };
       const title = latestUserTail.match(/commission a crewmate: ([^"\\]+)/)?.[1]?.trim();
       return {
         calls: [
@@ -92,9 +95,7 @@ function meterScenario(directed: boolean): Scenario {
               ],
             },
           },
-          ...(directed && !answer
-            ? []
-            : [{ name: "report" as const, args: { text: MOCK_AUTONOMY_REPORT } }]),
+          ...(answer || asksFirst ? [report] : []),
         ],
       };
     };

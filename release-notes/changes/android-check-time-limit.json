@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "android-check-time-limit",
+      "reason": "The Android check draws its screen pictures with animations off and runs the Play handover's builds offline, so it ends within its time limit; tests and checks only, nothing in the app changes."
+    }
+  ]
+}

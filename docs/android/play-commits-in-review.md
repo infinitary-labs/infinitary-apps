@@ -35,6 +35,7 @@ The script sends it only for a build that was halted or whose halt was requested
 which runs the plugin's listing and upload tasks and the release script's commit and move against a stand-in for Play on the runner,
 reached through a proxy that answers for Play's host,
 with a made-up service account.
+Its Gradle builds run offline on what the job's build before it fetched, so on a Mac run that build first (`docs/testing/android-check-time.md`).
 It sends a build alone and a listing alone, then each again while a review runs, and reads what Play holds after each.
 It fails when the plugin commits its own edit,
 leaves none for the script,

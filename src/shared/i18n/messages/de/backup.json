@@ -19,6 +19,8 @@
   "backupPanelRuns": "{id} verlangt {asks} und führt Arbeit im Hintergrund aus.",
   "backupPassword": "Diese Adresse enthält ein Passwort. Melde dich unter Integrationen bei GitHub an und gib Besitzer/Name an.",
   "backupPublic": "{name} ist öffentlich: Jeder könnte lesen, was gesendet wird: deine Panels, Runbooks, Notizen und den Verlauf entfernter Panels. Trotzdem verbinden?",
+  "backupRequestFailed": "Das ging gerade nicht. Versuchen Sie es erneut.",
+  "backupRequestTimedOut": "Das dauerte zu lange. Versuchen Sie es erneut.",
   "backupRestoreAsk": "Ein wiederhergestelltes Panel bekommt, was es verlangt, sobald es da ist. {panels} Trotzdem wiederherstellen?",
   "backupRestoreOwnOnly": "Wiederherstellen liest nur dein verbundenes Repository oder ein GitHub-Repository, in das du schreiben darfst. Verbinde das Repository zuerst oder wähle eines von dir.",
   "backupRestored": "{panels} wiederhergestellt.",

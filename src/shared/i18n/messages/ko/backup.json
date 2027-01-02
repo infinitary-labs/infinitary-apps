@@ -19,6 +19,8 @@
   "backupPanelRuns": "{id}이(가) {asks}을(를) 요청하고 백그라운드 작업을 실행합니다.",
   "backupPassword": "해당 주소에 비밀번호가 들어 있습니다. 통합에서 GitHub에 로그인하고 owner/name을 입력하세요.",
   "backupPublic": "{name}은(는) 공개 저장소라서 누구나 보내는 내용(패널, 런북, 메모, 제거한 패널의 기록)을 읽을 수 있습니다. 그래도 연결할까요?",
+  "backupRequestFailed": "지금은 처리하지 못했습니다. 다시 시도해 주세요.",
+  "backupRequestTimedOut": "너무 오래 걸렸습니다. 다시 시도해 주세요.",
   "backupRestoreAsk": "복원한 패널은 도착하는 즉시 요청한 것을 받습니다. {panels} 그래도 복원할까요?",
   "backupRestoreOwnOnly": "복원은 연결된 내 저장소나 내가 쓸 수 있는 GitHub 저장소만 읽습니다. 먼저 저장소를 연결하거나 내 저장소를 고르세요.",
   "backupRestored": "{panels}을(를) 복원했습니다.",

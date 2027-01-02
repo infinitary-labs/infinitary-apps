@@ -5,17 +5,14 @@ import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { said, wordSaid } from "@shared/i18n/said";
 import { isPanelChange, panelChangeLabel } from "@shared/panelChanges";
-import {
-  manifestCapabilities,
-  type PersonalManifest,
-  personalManifestSchema,
-} from "@shared/personal/manifest";
+import type { PersonalManifest } from "@shared/personal/contracts";
+import { manifestCapabilities, personalManifestSchema } from "@shared/personal/manifest";
 import { consentSummary } from "@shared/plugins/manifest";
 import { readsSaid } from "@shared/vocabulary";
 import { isPanel } from "../personal/liveWorkspace";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { INSTALLS_PREFIX } from "./branch";
-import { backupFailure } from "./failure";
+import { requestFailure } from "./failure";
 import { PUSH_LIMIT_MS } from "./push";
 import { BackupRefusal } from "./repository";
 
@@ -91,7 +88,7 @@ async function fetchInstalls(
       { timeoutMs: PUSH_LIMIT_MS },
     );
   } catch (caught) {
-    throw new BackupRefusal(backupFailure(caught));
+    throw new BackupRefusal(requestFailure(caught));
   }
 }
 

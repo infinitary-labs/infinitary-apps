@@ -7,7 +7,7 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   // slot for good, so it ends and the view says it stopped.
   "src/core/backup/push.ts": {
     PUSH_LIMIT_MS: physical(
-      "a push that has not answered in ten minutes ends and the backup stops with its reason in the view; the retry request pushes once more",
+      "a push that has not answered in ten minutes ends and the backup tries again about ten minutes later, with its reason in the view; the retry request pushes at once",
     ),
   },
   // A computer use tool may hang, and its command must still answer within

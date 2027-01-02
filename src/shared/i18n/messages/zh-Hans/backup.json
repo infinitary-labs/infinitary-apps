@@ -19,6 +19,8 @@
   "backupPanelRuns": "{id} 请求：{asks}，并在后台运行任务。",
   "backupPassword": "该地址带有密码。请在“集成”中登录 GitHub，并改用 owner/name。",
   "backupPublic": "{name} 是公开的：任何人都能读到所发送的内容：你的面板、操作手册、笔记，以及已移除面板的历史。仍要关联吗？",
+  "backupRequestFailed": "现在无法完成。请再试一次。",
+  "backupRequestTimedOut": "耗时过长。请再试一次。",
   "backupRestoreAsk": "恢复的面板一到就会获得它请求的权限。{panels} 仍要恢复吗？",
   "backupRestoreOwnOnly": "恢复只会读取你已连接的仓库，或你可以写入的 GitHub 仓库。请先连接该仓库，或选择你自己的仓库。",
   "backupRestored": "已恢复 {panels}。",

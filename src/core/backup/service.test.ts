@@ -4,11 +4,12 @@ import { backupAnswerSchema } from "@shared/backup";
 import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import type { ShareGitHub } from "../listings/shareGitHub";
+import { type ShareGitHub, ShareGitHubError } from "../listings/shareGitHub";
 import { seedPersonalWorkspace } from "../personal/workspace";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
+import { GitTookTooLong } from "../workspace/gitProcess";
 import { machineSegment, nameSlug } from "./branch";
-import { backupFailure } from "./failure";
+import { backupFailure, classifyFailure } from "./failure";
 import { BackupRecordFile } from "./record";
 import { PanelsBackup } from "./service";
 
@@ -423,12 +424,65 @@ describe("which repository may be attached", () => {
 describe("what a stopped backup says", () => {
   it("says a rejected push in a sentence of its own, without git's line", () => {
     const failure = Object.assign(new Error("Command failed: git push /tmp/x"), {
+      cmd: "git push /tmp/x",
       stderr: " ! [rejected]        abc -> refs/heads/installs/m/live-1 (non-fast-forward)",
     });
     const said = backupFailure(failure);
     expect(said).toBe(
       "This install's branch changed somewhere else, so the backup stopped instead of overwriting it.",
     );
+  });
+
+  // The maintainer's review of the first part: a spent allowance passes by itself.
+  it("keeps going after GitHub's rate limit, but stops for a 403 that refuses the sign-in", () => {
+    const limited = new ShareGitHubError(
+      "GitHub answered 403 to GET /repos/acme/panels: API rate limit exceeded for user ID 7.",
+      403,
+    );
+    expect(classifyFailure(limited)).toEqual({ text: m.backupFailed(), stops: false });
+    const refused = new ShareGitHubError(
+      "GitHub answered 403 to GET /repos/acme/panels: Resource not accessible by personal access token",
+      403,
+    );
+    expect(classifyFailure(refused)).toEqual({ text: m.backupNoRights(), stops: true });
+  });
+
+  it("reads only what git printed, so a commit id holding 403 on a lost connection still tries again", () => {
+    const lost = Object.assign(
+      new Error("Command failed: git push origin 9f403ab:refs/heads/x\nfatal"),
+      {
+        cmd: "git push origin 9f403ab:refs/heads/x",
+        stderr:
+          "fatal: unable to access 'https://github.com/acme/panels.git/': Could not resolve host",
+      },
+    );
+    expect(classifyFailure(lost)).toEqual({ text: m.backupFailed(), stops: false });
+    const refused = Object.assign(new Error("Command failed: git push origin 9f1ab:refs/heads/x"), {
+      cmd: "git push origin 9f1ab:refs/heads/x",
+      stderr: "remote: Permission to acme/panels.git denied to someone.",
+    });
+    expect(classifyFailure(refused)).toEqual({ text: m.backupNoRights(), stops: true });
+  });
+
+  it("says a time-out of the app's own limit as a time-out", () => {
+    expect(classifyFailure(new GitTookTooLong())).toEqual({
+      text: m.backupTimedOut(),
+      stops: false,
+    });
+  });
+
+  it("answers a request that failed with words that say to try again, never that the backup will", async () => {
+    const { root, dir } = await workspace();
+    const github = {
+      repository: async () => {
+        throw new ShareGitHubError("GitHub answered 503 to GET /repos/acme/panels", 503);
+      },
+    } as unknown as ShareGitHub;
+    const backup = await backupOf(dir, root, { github: () => github });
+    const answer = await backup.attach({ how: "repository", value: "acme/panels" });
+    expect(answer).toEqual({ ok: false, text: m.backupRequestFailed() });
+    expect(answer.text).not.toMatch(/later/i);
+    await close(backup);
   });
 });
 

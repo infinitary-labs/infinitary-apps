@@ -19,6 +19,8 @@
   "backupPanelRuns": "{id} demande {asks} et exécute un travail en arrière-plan.",
   "backupPassword": "Cette adresse contient un mot de passe. Connectez-vous à GitHub dans Intégrations et indiquez propriétaire/nom.",
   "backupPublic": "{name} est public : n'importe qui pourrait lire ce qui est envoyé : vos panneaux, runbooks, notes et l'historique des panneaux retirés. Le rattacher quand même ?",
+  "backupRequestFailed": "Cela n'a pas pu être fait pour l'instant. Réessayez.",
+  "backupRequestTimedOut": "Cela a pris trop de temps. Réessayez.",
   "backupRestoreAsk": "Un panneau restauré reçoit ce qu'il demande dès son arrivée. {panels} Restaurer quand même ?",
   "backupRestoreOwnOnly": "La restauration ne lit que votre dépôt rattaché ou un dépôt GitHub où vous pouvez écrire. Rattachez d'abord le dépôt, ou choisissez l'un des vôtres.",
   "backupRestored": "{panels} restauré.",

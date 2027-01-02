@@ -19,6 +19,8 @@
   "backupPanelRuns": "{id} prosi o: {asks} i wykonuje pracę w tle.",
   "backupPassword": "Ten adres zawiera hasło. Zaloguj się do GitHuba w Integracjach i podaj właściciel/nazwa.",
   "backupPublic": "{name} jest publiczne: każdy mógłby czytać to, co zostanie wysłane: Twoje panele, runbooki, notatki i historię usuniętych paneli. Podłączyć mimo to?",
+  "backupRequestFailed": "Teraz się nie udało. Spróbuj ponownie.",
+  "backupRequestTimedOut": "Trwało to zbyt długo. Spróbuj ponownie.",
   "backupRestoreAsk": "Przywrócony panel dostaje to, o co prosi, gdy tylko się pojawi. {panels} Przywrócić mimo to?",
   "backupRestoreOwnOnly": "Przywracanie czyta tylko twoje podłączone repozytorium albo repozytorium GitHub, do którego możesz zapisywać. Najpierw podłącz repozytorium albo wybierz własne.",
   "backupRestored": "Przywrócono: {panels}.",

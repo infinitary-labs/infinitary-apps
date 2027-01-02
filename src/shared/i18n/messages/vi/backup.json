@@ -19,6 +19,8 @@
   "backupPanelRuns": "{id} yêu cầu {asks} và chạy việc nền.",
   "backupPassword": "Địa chỉ đó chứa mật khẩu. Hãy đăng nhập GitHub trong Tích hợp và nhập chủ-sở-hữu/tên.",
   "backupPublic": "{name} là kho công khai: ai cũng có thể đọc những gì được gửi: các bảng, runbook, ghi chú và lịch sử của các bảng bạn đã gỡ. Vẫn gắn chứ?",
+  "backupRequestFailed": "Hiện chưa thực hiện được. Hãy thử lại.",
+  "backupRequestTimedOut": "Việc này mất quá lâu. Hãy thử lại.",
   "backupRestoreAsk": "Bảng được khôi phục nhận những gì nó yêu cầu ngay khi có mặt. {panels} Vẫn khôi phục chứ?",
   "backupRestoreOwnOnly": "Khôi phục chỉ đọc kho đã gắn của bạn hoặc kho GitHub mà bạn có thể ghi. Hãy gắn kho trước, hoặc chọn một kho của bạn.",
   "backupRestored": "Đã khôi phục {panels}.",

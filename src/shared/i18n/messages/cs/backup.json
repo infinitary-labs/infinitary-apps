@@ -19,6 +19,8 @@
   "backupPanelRuns": "{id} žádá o: {asks} a spouští práci na pozadí.",
   "backupPassword": "Tato adresa obsahuje heslo. Přihlaste se ke GitHubu v Integracích a zadejte vlastník/název.",
   "backupPublic": "{name} je veřejný: kdokoli by mohl číst, co se odešle: vaše panely, runbooky, poznámky a historii odstraněných panelů. Přesto připojit?",
+  "backupRequestFailed": "Teď se to nepodařilo. Zkuste to znovu.",
+  "backupRequestTimedOut": "Trvalo to příliš dlouho. Zkuste to znovu.",
   "backupRestoreAsk": "Obnovený panel dostane, o co žádá, hned po příchodu. {panels} Přesto obnovit?",
   "backupRestoreOwnOnly": "Obnovení čte jen váš připojený repozitář nebo repozitář na GitHubu, do kterého můžete zapisovat. Nejprve repozitář připojte nebo vyberte některý svůj.",
   "backupRestored": "Obnoveno: {panels}.",

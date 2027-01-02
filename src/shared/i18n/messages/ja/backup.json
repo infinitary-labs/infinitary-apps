@@ -19,6 +19,8 @@
   "backupPanelRuns": "{id} は {asks} を求め、バックグラウンドで処理を実行します。",
   "backupPassword": "そのアドレスにはパスワードが含まれています。連携で GitHub にサインインし、owner/name を指定してください。",
   "backupPublic": "{name} は公開です。誰でも、送られるもの（パネル、ランブック、メモ、削除したパネルの履歴）を読めます。それでも接続しますか？",
+  "backupRequestFailed": "今は実行できませんでした。もう一度お試しください。",
+  "backupRequestTimedOut": "時間がかかりすぎました。もう一度お試しください。",
   "backupRestoreAsk": "復元したパネルは、届いた時点で求めるものを受け取ります。{panels} それでも復元しますか？",
   "backupRestoreOwnOnly": "復元では、接続済みのリポジトリか、自分が書き込める GitHub のリポジトリだけを読み込みます。先にリポジトリを接続するか、自分のものを選んでください。",
   "backupRestored": "{panels} を復元しました。",

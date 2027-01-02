@@ -19,6 +19,8 @@
   "backupPanelRuns": "{id} pede {asks} e executa trabalho em segundo plano.",
   "backupPassword": "Esse endereço traz uma senha. Entre no GitHub em Integrações e informe dono/nome.",
   "backupPublic": "{name} é público: qualquer pessoa poderia ler o que é enviado: seus painéis, runbooks, notas e o histórico dos painéis que você removeu. Conectar mesmo assim?",
+  "backupRequestFailed": "Não foi possível agora. Tente de novo.",
+  "backupRequestTimedOut": "Demorou demais. Tente de novo.",
   "backupRestoreAsk": "Um painel restaurado recebe o que pede assim que chega. {panels} Restaurar mesmo assim?",
   "backupRestoreOwnOnly": "Restaurar lê apenas o seu repositório conectado ou um repositório do GitHub em que você pode escrever. Conecte o repositório primeiro ou escolha um dos seus.",
   "backupRestored": "{panels} restaurado.",

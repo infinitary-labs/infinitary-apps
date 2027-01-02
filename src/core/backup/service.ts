@@ -23,7 +23,7 @@ import {
   machineTag,
   newInstallId,
 } from "./branch";
-import { classifyFailure } from "./failure";
+import { classifyFailure, requestFailure } from "./failure";
 import { mainCommit, pushCommit, rootCommit } from "./push";
 import type { BackupRecord, BackupRecordFile } from "./record";
 import {
@@ -256,7 +256,7 @@ export class PanelsBackup {
       };
     // i18n-exempt: a log line for the person reading logs, which stays English
     this.options.log?.(`panels backup: ${withoutSignIns(String(caught))}`);
-    return { ok: false, text: classifyFailure(caught).text };
+    return { ok: false, text: requestFailure(caught) };
   }
 
   private async addressFor(repository: string | undefined): Promise<string> {

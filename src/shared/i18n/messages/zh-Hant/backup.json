@@ -19,6 +19,8 @@
   "backupPanelRuns": "{id} 要求：{asks}，並在背景執行工作。",
   "backupPassword": "該位址帶有密碼。請在「整合」中登入 GitHub，並改用 owner/name。",
   "backupPublic": "{name} 是公開的：任何人都能讀到所傳送的內容：你的面板、作業手冊、筆記，以及已移除面板的歷史。仍要連結嗎？",
+  "backupRequestFailed": "目前無法完成。請再試一次。",
+  "backupRequestTimedOut": "耗時過長。請再試一次。",
   "backupRestoreAsk": "還原的面板一到就會獲得它要求的權限。{panels} 仍要還原嗎？",
   "backupRestoreOwnOnly": "還原只會讀取你已連接的儲存庫，或你可以寫入的 GitHub 儲存庫。請先連接該儲存庫，或選擇你自己的儲存庫。",
   "backupRestored": "已還原 {panels}。",

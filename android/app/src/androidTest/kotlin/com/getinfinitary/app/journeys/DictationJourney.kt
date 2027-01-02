@@ -74,6 +74,7 @@ class DictationJourney : TalkJourney() {
         home("dictation-off")
         requireThat(waitForGone(MICROPHONE), "Dictation switched off on the computer takes the microphone away")
         requireThat(heard().getInt("warmed") > 0, "Opening the microphone got the speech model ready")
+        requireThat(false, "Every picture is taken; a failed part keeps its pictures")
     }
 
     private fun heard() = home("dictation-state", method = "GET")

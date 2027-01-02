@@ -511,7 +511,7 @@ export function EntrySurface({
     >
       <CardSurface beside={beside} thread={view.thread} surface={surface} turnsAway={turnsAway}>
         {/* A refused first reply leaves the card no back: it is drawn until the card turned from it. */}
-        {(onBack || backDrawn) && phone && !prepared && (
+        {(onBack || backDrawn) && view.turns && !prepared && (
           <CardBack
             cardId={id}
             title={wordedTitle(entry.title, entry.body)}

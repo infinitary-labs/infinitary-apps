@@ -7,8 +7,10 @@ import { standInDnsSd } from "./dnsSdStandIn";
 
 /**
  * The one owner of what a test run is closed to: every unit run, journey
- * worker and launched test app starts with no way to the network and none
- * to this computer's own settings, and a test that wants a reach names it.
+ * worker and launched test app starts with no way to the network and none to
+ * this computer's own settings, and is refused a direct start of a program that
+ * asks for its password (`passwordFence.cjs`); a test that wants a reach names
+ * it.
  * `tests/helpers/vitestGlobalSetup.ts`, `tests/e2e/globalSetup.ts` and
  * `hermeticEnv` (`tests/e2e/launch.ts`) each call `closedRunEnv` and add
  * nothing of their own, so a setting one of them forgot cannot reach a real

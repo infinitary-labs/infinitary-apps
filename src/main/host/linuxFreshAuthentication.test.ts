@@ -1,3 +1,4 @@
+import { execFile } from "node:child_process";
 import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +10,12 @@ import {
   type PolkitPrograms,
   trustedProgram,
 } from "./linuxFreshAuthentication";
+
+// Runs what it is asked to, except where a test answers in the system's place.
+vi.mock("node:child_process", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:child_process")>();
+  return { ...actual, execFile: vi.fn(actual.execFile) };
+});
 
 // Intent: INF-1105 - fresh system authentication for a human Allow on Linux
 // (docs/secrets.md, "Trusted approvals"): only polkit's own yes confirms, and
@@ -65,6 +72,7 @@ const AGENT_EXISTS_WORDS =
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.mocked(execFile).mockReset();
 });
 
 describe("polkit commands the app trusts", () => {
@@ -226,12 +234,28 @@ describe.skipIf(process.platform !== "linux")("Linux fresh authentication", () =
   it("never runs a polkit command from the person's search path", async () => {
     const { dir, programs } = polkit(0);
     vi.stubEnv("PATH", `${dir}:${process.env.PATH ?? ""}`);
+    // The system's own polkit is never run: where the app is installed it
+    // knows the app's action and asks the person for their password. The test
+    // says no in its place and keeps what it was asked to run.
+    const asked: string[] = [];
+    vi.mocked(execFile).mockImplementation(((
+      program: string,
+      _args: string[],
+      _options: unknown,
+      done: (error: Error, stdout: string, stderr: string) => void,
+    ) => {
+      asked.push(program);
+      done(Object.assign(new Error("not authorized"), { code: 1 }), "", "");
+    }) as unknown as typeof execFile);
     const system = createLinuxFreshAuthentication();
-    // The runner has no policy for the app's action, so the real polkit, where present, says no.
     expect(await system?.confirm("Use a secret")).toBe(false);
     expect(await system?.available()).toBe(false);
     expect(existsSync(`${programs.pkcheck}.args`)).toBe(false);
     expect(existsSync(`${programs.pkaction}.args`)).toBe(false);
+    expect(asked.filter((program) => program.startsWith(dir))).toEqual([]);
+    // Where this computer has polkit, its own commands are the ones asked.
+    if (existsSync("/usr/bin/pkcheck"))
+      expect(asked).toEqual(["/usr/bin/pkcheck", "/usr/bin/pkaction"]);
   });
 });
 

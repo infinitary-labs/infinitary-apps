@@ -551,6 +551,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   which keep `localhost` and `*.localhost` names,
   and git and curl a dead proxy through `all_proxy` alone,
   since electron-builder's downloader sends every request to `http_proxy` and `HTTPS_PROXY` whatever `NO_PROXY` says.
+  The network fence also loads a password fence (`tests/helpers/passwordFence.cjs`),
+  which refuses a direct start (`spawn` or `execFile`) of a system program that asks the person for their password (`pkexec`, or `pkcheck` allowed to ask),
+  so no such start puts a dialog on a Linux desktop with the app installed; a test's own stand-in still runs.
+  A start through a shell or a synchronous call is not held.
   A test that reaches a real service on purpose names it by building its environment with `unfenced` (`tests/helpers/closedRun.ts`).
   A provider's turns, its model lists and its pictures therefore never leave, with no setting of the app for it.
   A live lane (`LIVE_LANES` in `closedRun.ts`) opts out by its own switch; a spec that serves an answer names that setting in `env`, which wins.

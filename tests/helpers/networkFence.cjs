@@ -12,7 +12,10 @@
  * app or a child process runs a line of its own, and Electron's Node reads
  * no TypeScript. tests/helpers/closedRun.ts hands it to every process a run
  * starts, and its live lanes (`LIVE_LANES` there) never load it.
+ * The password fence (passwordFence.cjs) goes wherever this one does.
  */
+
+require("./passwordFence.cjs");
 
 const INSTALLED = Symbol.for("infinitary.networkFence");
 

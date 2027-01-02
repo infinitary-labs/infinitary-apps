@@ -25,7 +25,7 @@ describe("a held story note while another approval stands in the ended one's pla
     { when: "waited behind it", first: true },
     { when: "came after it ended", first: false },
   ])("stays off the stack when another approval $when", async ({ first }) => {
-    const h = await approvedThenPushed(["none", "merge:d:d-meter-tests"]);
+    const h = await approvedThenPushed(["merge:d:d-meter-tests"]);
     if (first) await h.approveLabel();
     h.push();
     await h.run();
@@ -67,7 +67,7 @@ describe("a held story note while another approval stands in the ended one's pla
     "beside another approval (waiting first: $first), $change - held $held",
     async (given) => {
       let use = true;
-      const h = await approvedThenPushed(["none"], () => use);
+      const h = await approvedThenPushed([], () => use);
       const { supervisor, taskId } = h.at;
       if (given.first) await h.approveLabel();
       h.push();

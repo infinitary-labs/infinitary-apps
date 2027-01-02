@@ -3,6 +3,7 @@ import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario, ScenarioAnswer } from "../mockProvider";
 import { type ChatRequest, calledTool, messageText, toolResults } from "../providerRequest";
 import { preparedRevision, prepareMockStory } from "./changeStory";
+import { mergeRecommendation } from "./mergeAuthor";
 
 /**
  * INF-1219 direction A: a crewmate on a task that merges on its own. Its
@@ -104,16 +105,18 @@ export const selfMergeNote: Scenario =
           },
         ],
       };
-    if (calledTool(body, "emit_card")) return { text: "done" };
-    const reading = results.findLast((result) => result.includes("facts: "));
+    const answer = mergeRecommendation(results.at(-1));
+    if (!answer && calledTool(body, "emit_card")) return { text: "done" };
+    const asksFirst = body.includes(SELF_MERGE_ASKS_FIRST_MARKER);
 
     if (results.some((result) => result.includes("facts: ")))
       return {
         calls: [
-          ...(body.includes(SELF_MERGE_QUESTION_MARKER) ? [QUESTION_CARD] : []),
+          ...(!answer && body.includes(SELF_MERGE_QUESTION_MARKER) ? [QUESTION_CARD] : []),
           {
             name: "emit_card",
             args: {
+              ...answer,
               title: MOCK_SELF_MERGE_CHANGE_TITLE,
               presentation: preparedRevision(body),
               actions: [
@@ -123,7 +126,7 @@ export const selfMergeNote: Scenario =
                   effect: {
                     kind: "merge",
                     after: "close",
-                    ...(body.includes(SELF_MERGE_ASKS_FIRST_MARKER)
+                    ...(asksFirst
                       ? { asks_first: "A standing direction asks before this merge." }
                       : {}),
                   },
@@ -131,10 +134,14 @@ export const selfMergeNote: Scenario =
               ],
             },
           },
-          {
-            name: "report",
-            args: { text: "The meter fix is open and its checks passed." },
-          },
+          ...(answer || asksFirst
+            ? [
+                {
+                  name: "report" as const,
+                  args: { text: "The meter fix is open and its checks passed." },
+                },
+              ]
+            : []),
         ],
       };
     if (calledTool(body, "open_change")) return { calls: [{ name: "check_change", args: {} }] };

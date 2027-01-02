@@ -3,6 +3,7 @@ import { completionCardBody } from "../../helpers/completionCard";
 import type { CrewmateCardArgs } from "../../helpers/scriptedCalls";
 import type { Scenario } from "../mockProvider";
 import { sinceLastUser } from "../providerRequest";
+import { mergeRecommendation } from "./mergeAuthor";
 
 /**
  * INF-2490, the declared close: a crewmate names pull requests as its task's
@@ -77,21 +78,24 @@ export function declaredClose(shape: DeclaredCloseShape): Scenario {
       if (!latestUserTail.includes(DECLARED_CLOSE_MARKER)) return undefined;
       if (!results.length)
         return { calls: [{ name: "check_change", args: { pull: RELEASE_PULL.number } }] };
-      if (results.length === 1 && review)
+      const answer = mergeRecommendation(results.at(-1));
+      const report = {
+        name: "report" as const,
+        args: { text: "The release is ready to merge; it finishes the task." },
+      };
+      if ((results.length === 1 || answer) && review)
         return {
           calls:
             shape === "taken-over" || shape === "stale"
               ? [
-                  { name: "emit_card", args: finishCard },
-                  {
-                    name: "report",
-                    args: { text: "The release is ready to merge; it finishes the task." },
-                  },
+                  { name: "emit_card", args: { ...finishCard, ...answer } },
+                  ...(answer ? [report] : []),
                 ]
               : [
                   {
                     name: "emit_card",
                     args: {
+                      ...answer,
                       title: RELEASE_CARD_TITLE,
                       body: "<p>release-please opened the release pull request.</p><p>Merging it publishes the release.</p>",
                       actions: [
@@ -102,6 +106,8 @@ export function declaredClose(shape: DeclaredCloseShape): Scenario {
                   },
                 ],
         };
+      if ((shape === "taken-over" || shape === "stale") && review && results.length === 2)
+        return { calls: [report] };
       return { text: "The merge is offered to the captain." };
     };
 }

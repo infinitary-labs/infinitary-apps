@@ -172,6 +172,7 @@ it.each(["Pi", "Claude"] as const)(
       title: params.title,
       body: "",
       presentationRevision: 2,
+      requestMergeFacts: true,
       actions: [
         expect.objectContaining({ id: "merge", effect: { kind: "merge", after: "close" } }),
       ],

@@ -365,6 +365,9 @@ The listed uses are:
   the care level,
   the review covering this version,
   the declared risk and the current directions with their origins and confirmation marks.
+  Another branch of the same project may not be in the checkout.
+  With no applicable directions, the author can still cite the project's automatic setting for that pull request; the facts say that its file list is unavailable, not empty.
+  With a direction to check, a missing file list requires a click.
   If any applicable direction cannot be passed to the author, including a First mate only direction, the merge waits for a click rather than sharing private words or ignoring a possible ban.
   It also names the destination and how the change would merge, including possible methods, the sign-in and what is unknown about whose account it is.
   The author must consider every restriction, not combine partial permissions, and leave the merge to the person when unsure.

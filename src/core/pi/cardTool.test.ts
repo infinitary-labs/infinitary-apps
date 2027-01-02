@@ -374,6 +374,7 @@ describe("createEmitCardTool", () => {
       title: params.title,
       body: "",
       presentationRevision: 2,
+      requestMergeFacts: true,
       actions: params.actions,
     });
     const repeated = await tool.execute("t2", { ...params, required_actions: [] });
@@ -384,6 +385,7 @@ describe("createEmitCardTool", () => {
       title: params.title,
       body: "",
       presentationRevision: 2,
+      requestMergeFacts: true,
       actions: params.actions,
       requiredActions: [],
     });
@@ -489,6 +491,7 @@ describe("createEmitCardTool", () => {
     });
     expect(onCard).toHaveBeenCalledWith({
       ...card,
+      requestMergeFacts: true,
       riskDeclaration: { ...RISK, blast: { level: "low", why: "One file in the footer" } },
     });
     await expect(

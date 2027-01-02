@@ -543,11 +543,20 @@ export class MergeDirections {
         goesInto,
       ]);
       const carefulPass = facts.care === "reviewed" && facts.reviewAtHead === "pass";
+      // Another branch may not be in this checkout. No file-based permission or veto can
+      // be ruled out from a missing list, even in a project that merges on its own.
+      const projectOnly =
+        t.pull &&
+        t.repo === record.repoId &&
+        t.pull.branch !== record.branch &&
+        facts.projectMerges &&
+        !facts.start &&
+        !facts.directions.length;
+      const canAssess = !facts.unread && (files !== undefined || projectOnly);
       if (
-        !facts.unread &&
+        canAssess &&
         author.requestMergeFacts &&
         author.autoMerge === undefined &&
-        files &&
         risk &&
         (facts.projectMerges || facts.directions.some(permitsMerges))
       ) {
@@ -566,7 +575,7 @@ export class MergeDirections {
               head: t.head,
               carefulPass,
               risk,
-              files,
+              files: files ?? null,
               review_at_offered_version: reviewFact(reviewAtHead),
               merge_made_with: mergeMadeWith(mergesWith),
               merge_goes_into: mergeGoesInto(goesInto),
@@ -579,10 +588,9 @@ export class MergeDirections {
           ].join("\n"),
         );
       }
-      const answer =
-        files && !facts.unread
-          ? authorChoice(author, stateSha, { ...facts, risk, carefulPass })
-          : "unsure";
+      const answer = canAssess
+        ? authorChoice(author, stateSha, { ...facts, risk, carefulPass })
+        : "unsure";
       const choice =
         answer === "unsure"
           ? !facts.unread && !facts.directions.length && !facts.start && !facts.projectMerges

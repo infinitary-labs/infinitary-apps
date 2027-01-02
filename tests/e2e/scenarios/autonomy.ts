@@ -1,6 +1,8 @@
 import { completionCardBody } from "../../helpers/completionCard";
 import { MOCK_STANDARD_CARD_BODY } from "../crewCards";
 import type { Scenario } from "../mockProvider";
+import { providerMessages } from "../providerRequest";
+import { mergeRecommendation } from "./mergeAuthor";
 
 /**
  * The autonomy hold (contract v3.9). Briefed with this marker, the mock
@@ -56,24 +58,17 @@ function meterScenario(directed: boolean): Scenario {
         };
       }
       if (latestUserTail.includes(MOCK_AUTONOMY_REPORT)) return { text: "done" };
-      const facts = body.replaceAll('\\"', '"').match(/"facts":"([a-f0-9]{64})"/)?.[1];
+      const answer = mergeRecommendation(
+        providerMessages(body).at(-1)?.text,
+        directed ? "d:d-meter" : "project",
+      );
       const title = latestUserTail.match(/commission a crewmate: ([^"\\]+)/)?.[1]?.trim();
       return {
         calls: [
           {
             name: "emit_card",
             args: {
-              ...(facts
-                ? {
-                    auto_merge: true,
-                    merge_source: {
-                      facts,
-                      under: directed ? "d:d-meter" : "project",
-                      max: "medium",
-                      review: "none",
-                    },
-                  }
-                : {}),
+              ...answer,
               title: MOCK_AUTONOMY_CARD_TITLE(title ?? AUTONOMY_PROMPT_MARKER),
               body: directed
                 ? completionCardBody(
@@ -97,7 +92,7 @@ function meterScenario(directed: boolean): Scenario {
               ],
             },
           },
-          ...(directed && !facts
+          ...(directed && !answer
             ? []
             : [{ name: "report" as const, args: { text: MOCK_AUTONOMY_REPORT } }]),
         ],

@@ -25,7 +25,7 @@ const TESTS: MergeDirection = {
   heard: { from: "turn" },
   scope: "meter",
 };
-function harness() {
+function harness(filesAvailable = true) {
   const h = setup(fakeCrewmate());
   const project = (id: string, autonomy: boolean) =>
     seedProject(h.db, {
@@ -47,9 +47,10 @@ function harness() {
         ...h,
         copiesOf: () =>
           ({
-            fileStats: async () => [
-              { path: "src/export/format.test.ts", status: "M", added: 18, deleted: 0 },
-            ],
+            fileStats: async () => {
+              if (!filesAvailable) throw new Error("The offered commit is not in this checkout");
+              return [{ path: "src/export/format.test.ts", status: "M", added: 18, deleted: 0 }];
+            },
           }) as unknown as ComputerCopiesSide,
       },
       {
@@ -245,5 +246,50 @@ it("does not pass first-mate-only words to the author or silently bypass an unre
   expect(choice).toMatchObject({ choice: "ask:author" });
   await directions.offer(record(), undefined, CARD, METER_RISK, yes("project"));
   expect(merges(directions, record)).toBe(false);
+  await h.supervisor.disposeAll();
+});
+
+it("only the project without directions can cover another branch not in the checkout", async () => {
+  const { h, at, owner, task, merges } = harness(false);
+  const directions = owner();
+  for (const setting of SETTINGS) {
+    const record = task(setting);
+    const name = record().repoId;
+    if (!name) throw new Error("Missing project");
+    const checkTarget = {
+      id: "review-label",
+      kind: "github",
+      host: "github.com",
+      owner: "octo",
+      name,
+      number: 8,
+      headSha: HEAD,
+      base: "main",
+      branch: "release",
+      method: "squash",
+      title: "Prepare the release",
+      at: Date.UTC(2026, 11, 24),
+    } as const;
+    seedDelivery(h.tasks, record().id, { headSha: HEAD, checkTarget });
+    at.directions = [];
+    if (setting === "merges by itself") {
+      const { facts, yes } = await forAuthor(directions, record(), CARD);
+      expect(facts.files).toBeNull();
+      for (const autoMerge of [undefined, false, true]) {
+        await directions.offer(record(), undefined, CARD, METER_RISK, {
+          ...yes("project"),
+          autoMerge,
+        });
+        expect(merges(directions, record)).toBe(autoMerge === true);
+      }
+      at.directions = [TESTS];
+      expect(merges(directions, record)).toBe(false);
+    }
+    at.directions = [TESTS];
+    expect(
+      await directions.offer(record(), undefined, CARD, METER_RISK, { requestMergeFacts: true }),
+    ).toMatchObject({ choice: "ask:author" });
+    expect(merges(directions, record)).toBe(false);
+  }
   await h.supervisor.disposeAll();
 });

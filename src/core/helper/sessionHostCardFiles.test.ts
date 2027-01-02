@@ -785,7 +785,9 @@ describe("a conversation held on a computer that runs work", () => {
       const asked = at.home.effects.filter(
         (effect) => effect.channel === "inf:work:show-merge-card",
       );
-      expect(asked[0]?.request.input).toEqual({ card: { id: "merge-footer", after: "close" } });
+      expect(asked[0]?.request.input).toEqual({
+        card: { id: "merge-footer", after: "close", requestMergeFacts: true },
+      });
     },
   );
 

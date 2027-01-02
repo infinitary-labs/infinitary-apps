@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "avoid-redundant-card-html-parsing",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Fewer short freezes when showing and updating large cards",
+      "body": "Showing or updating a large card could briefly freeze the window. The app now does less work each time, so those freezes are fewer.",
+      "noPicture": "Nothing on screen changes; the app avoids short freezes on large cards, which a still picture cannot show.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

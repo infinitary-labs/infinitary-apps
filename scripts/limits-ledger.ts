@@ -9,6 +9,11 @@ export const physical = (way: string): LimitEntry => ({ rests: "physical limit",
  * its way out; those of `src/core` are in `limits-ledger-core.ts`.
  */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  "src/shared/cardParts.ts": {
+    PARTS_CACHE_MAX: physical(
+      "bounds in-memory parsed card bodies to 32 LRU entries; evicting an older body only re-parses it on the next read with identical output",
+    ),
+  },
   // A quit or a switch to another first mate waits for each window to send the choice it still holds for Undo.
   "src/main/leavingWindows.ts": {
     LEAVING_LIMIT_MS: physical(

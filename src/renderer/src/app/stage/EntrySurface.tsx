@@ -8,6 +8,7 @@ import {
   Suspense,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -97,17 +98,30 @@ function CardSurface({
   beside,
   thread,
   surface,
-  turnsAway,
+  turnsAway = false,
   children,
 }: {
   beside: boolean;
   thread: number;
   /** The one box a phone's card turns over (`useCardTurn`). */
   surface?: RefObject<HTMLDivElement | null>;
-  turnsAway: boolean;
+  /** It turns from the side still drawn: its height is the one it stood at, whatever the other side holds. */
+  turnsAway?: boolean;
   children: React.ReactNode;
 }) {
   const phone = usePhoneLayout();
+  const turning = useRef(turnsAway);
+  turning.current = turnsAway;
+  const stood = useRef<number>(undefined);
+  useEffect(() => {
+    const box = surface?.current;
+    if (!phone || !box) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (!turning.current) stood.current = entry?.borderBoxSize[0]?.blockSize;
+    });
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [phone, surface]);
   return (
     <div
       ref={surface}
@@ -121,9 +135,10 @@ function CardSurface({
         gridTemplateRows: "minmax(0, 1fr) auto",
         maxHeight: CARD_MAX_HEIGHT,
         minHeight: cardFloor(340),
+        height: turnsAway ? stood.current : undefined,
       }}
     >
-      <CardTurnsAway.Provider value={turnsAway}>{children}</CardTurnsAway.Provider>
+      {children}
     </div>
   );
 }
@@ -261,7 +276,7 @@ export function EntrySurface({
     if (view.turns) {
       const turned = past.messages;
       return (
-        <CardSurface beside={false} thread={0} surface={surface} turnsAway={turnsAway}>
+        <CardSurface beside={false} thread={0} surface={surface}>
           {(onBack || backDrawn) && (
             <CardBack
               cardId={id}
@@ -512,88 +527,93 @@ export function EntrySurface({
       <CardSurface beside={beside} thread={view.thread} surface={surface} turnsAway={turnsAway}>
         {/* A refused first reply leaves the card no back: it is drawn until the card turned from it. */}
         {(onBack || backDrawn) && phone && !prepared && (
-          <CardBack
-            cardId={id}
-            title={wordedTitle(entry.title, entry.body)}
-            count={withEnded(messages, entry).length}
-            updated={updated}
-            away={!onBack}
-            onCard={(byKey) => onThread?.(false, byKey)}
-            foot={
-              <>
-                <ReplyRow
-                  cardId={id}
-                  inThread
-                  away={!onBack}
-                  collect={collect}
-                  onScrollCard={scrollShownCard}
+          <CardTurnsAway.Provider value={turnsAway && !onBack}>
+            <CardBack
+              cardId={id}
+              title={wordedTitle(entry.title, entry.body)}
+              count={withEnded(messages, entry).length}
+              updated={updated}
+              away={!onBack}
+              onCard={(byKey) => onThread?.(false, byKey)}
+              foot={
+                <>
+                  <ReplyRow
+                    cardId={id}
+                    inThread
+                    away={!onBack}
+                    collect={collect}
+                    onScrollCard={scrollShownCard}
+                  />
+                  <div ref={setBackChoices} />
+                </>
+              }
+              style={back}
+            >
+              {(scroller) => (
+                <LiveMessageList
+                  card={entry}
+                  messages={messages}
+                  working={sign === "thread"}
+                  scroller={scroller}
                 />
-                <div ref={setBackChoices} />
-              </>
-            }
-            style={back}
-          >
-            {(scroller) => (
-              <LiveMessageList
-                card={entry}
-                messages={messages}
-                working={sign === "thread"}
-                scroller={scroller}
-              />
-            )}
-          </CardBack>
+              )}
+            </CardBack>
+          </CardTurnsAway.Provider>
         )}
         <CardFindContext.Provider value={onBack ? null : find}>
-          <StackedCard
-            card={entry}
-            chrome={kind.chrome}
-            theme={theme}
-            bare={prepared}
-            active={active}
-            reply={
-              replyable && !beside && view.chatFirst ? (
-                // No field under masked ones: the collapsed thread's latest
-                // line or the working row alone, above the choices, and Chat
-                // opens the thread beside the card. With no field to hold its
-                // room, the row comes and goes with the turn.
-                cue || faceSign === "before-thread" ? (
-                  lead
+          <CardTurnsAway.Provider value={turnsAway && onBack}>
+            <StackedCard
+              card={entry}
+              chrome={kind.chrome}
+              theme={theme}
+              bare={prepared}
+              active={active}
+              reply={
+                replyable && !beside && view.chatFirst ? (
+                  // No field under masked ones: the collapsed thread's latest
+                  // line or the working row alone, above the choices, and Chat
+                  // opens the thread beside the card. With no field to hold its
+                  // room, the row comes and goes with the turn.
+                  cue || faceSign === "before-thread" ? (
+                    lead
+                  ) : undefined
+                ) : replyable && !beside ? (
+                  <ReplyRow
+                    cardId={id}
+                    away={onBack}
+                    onScrollCard={scrollShownCard}
+                    lead={lead}
+                    collect={collect}
+                  />
                 ) : undefined
-              ) : replyable && !beside ? (
-                <ReplyRow
-                  cardId={id}
-                  away={onBack}
-                  onScrollCard={scrollShownCard}
-                  lead={lead}
-                  collect={collect}
-                />
-              ) : undefined
-            }
-            {...(replyable && !beside && !onBack && view.chatFirst
-              ? { chatOpens: () => onThread?.(true, false) }
-              : {})}
-            onTurn={says ? turnOver : undefined}
-            away={onBack}
-            backChoices={backChoices}
-            collectRef={collectRef}
-            collect={collect}
-            size={shownCardSize(view.card)}
-            maximized={view.maximized === true}
-            onAction={onAction}
-            onPicture={onPicture}
-            onDrawn={drew}
-            onHeld={drewHeld}
-            onBorn={born}
-            onInteraction={onInteraction}
-            inPlaceThread={inPlace}
-            // Wherever its field is drawn: under it, or at the thread's foot.
-            pointAt={replyable && (beside || !view.chatFirst)}
-            threadWorking={sign === "thread"}
-            // A card with masked fields keeps its choices under them, the
-            // fields its Save sends.
-            choicesIn={replyable && beside && !view.chatFirst ? choicesSlot : null}
-            style={phone ? front : { gridColumn: 1, gridRow: beside ? "1 / span 2" : 1 }}
-          />
+              }
+              {...(replyable && !beside && !onBack && view.chatFirst
+                ? { chatOpens: () => onThread?.(true, false) }
+                : {})}
+              onTurn={says ? turnOver : undefined}
+              away={onBack}
+              backChoices={backChoices}
+              backTurnsAway={turnsAway && !onBack}
+              collectRef={collectRef}
+              collect={collect}
+              size={shownCardSize(view.card)}
+              maximized={view.maximized === true}
+              onAction={onAction}
+              onPicture={onPicture}
+              onDrawn={drew}
+              onHeld={drewHeld}
+              onBorn={born}
+              onInteraction={onInteraction}
+              inPlaceThread={inPlace}
+              // Wherever its field is drawn: under it, or at the thread's foot.
+              pointAt={replyable && (beside || !view.chatFirst)}
+              threadWorking={sign === "thread"}
+              // A card with masked fields keeps its choices under them, the
+              // fields its Save sends.
+              choicesIn={replyable && beside && !view.chatFirst ? choicesSlot : null}
+              style={phone ? front : { gridColumn: 1, gridRow: beside ? "1 / span 2" : 1 }}
+            />
+          </CardTurnsAway.Provider>
         </CardFindContext.Provider>
         {beside && !prepared && (
           <CardThread

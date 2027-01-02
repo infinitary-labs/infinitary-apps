@@ -1,3 +1,4 @@
+import { sendNotesLabel } from "@shared/cardNotes";
 import type { Card, CardMessage } from "@shared/cards";
 import { cardVersionOf } from "@shared/cardVersion";
 import * as m from "@shared/i18n/messages.generated";
@@ -8,6 +9,7 @@ import { expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { showCardSection } from "../../src/renderer/src/cards/cardSection";
+import { deferred } from "../helpers/deferred";
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import {
@@ -94,7 +96,7 @@ async function turnedTo(side: "back" | "face"): Promise<void> {
 const standsOn = (side: "back" | "face") =>
   [
     ...(side === "back" ? inShown("[data-card-back]") : face()).querySelectorAll<HTMLElement>(
-      "[data-thread-message], [data-thread-working], [data-thread-cue], [data-card-reply], [data-card-actions], [data-card-actions] button",
+      "[data-thread-message], .inf-queued-note, [data-thread-working], [data-thread-cue], [data-card-reply], [data-card-actions], [data-card-actions] button",
     ),
   ].map((each) => {
     const { top, bottom } = each.getBoundingClientRect();
@@ -103,6 +105,7 @@ const standsOn = (side: "back" | "face") =>
   });
 /** `turn` turns the card from `side`, which keeps all it holds, in its place, until the card stands edge-on. */
 async function keepsUntilEdgeOn(side: "back" | "face", turn: () => void): Promise<void> {
+  await stageAtRest();
   const before = standsOn(side);
   // Long enough to be met under way, however late it starts.
   document.documentElement.style.setProperty("--dur-med", "20s");
@@ -174,7 +177,7 @@ test("a card's replies are on its back on a phone, and only the person turns it"
     cardId,
     messages: cardId === merge.id ? thread : [],
   }));
-  const unsent = Promise.withResolvers<never>();
+  let unsent = deferred<never>();
   bridge.answer("inf:cards:reply", (cardId, reply) => {
     if (cardId !== merge.id) return unsent.promise;
     thread = [
@@ -197,13 +200,31 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   expect(shownEntry()?.querySelector("[data-thread-cue-turns], [data-card-back]")).toBeNull();
 
   // Section: a first reply turns the card with its line, and refused it turns back: each side stays whole until edge-on.
-  await userEvent.fill(replyFields()[0] as HTMLElement, "Is anyone there?");
+  await userEvent.fill(replyFields()[0] as HTMLElement, "Is anyone there?\nOr here?\nOr there?");
   await keepsUntilEdgeOn("face", () => (reachable("button", "Chat")[0] as HTMLElement).click());
   expect(back()?.querySelectorAll("[data-thread-message]")).toHaveLength(1);
   await keepsUntilEdgeOn("back", () => unsent.reject(new Error("The home took no reply")));
   expect(back()).toBeNull();
   expect(shownEntry()?.querySelector("[data-thread-cue-turns]")).toBeNull();
-  expect(replyFields().map((each) => each.value)).toEqual(["Is anyone there?"]);
+  expect(replyFields().map((each) => each.value)).toEqual([
+    "Is anyone there?\nOr here?\nOr there?",
+  ]);
+
+  // Section: a note it was sent with comes back once the card stands edge-on, not on the back it turns from.
+  unsent = deferred<never>();
+  const alone = (home["inf:cards:list"] as Card[]).find((card) => card.title === TITLES[0]) as Card;
+  useShellStore.setState({
+    replyNotes: {
+      [alone.id]: [
+        { start: 0, key: "1", kind: "Paragraph", excerpt: "Alpha", comment: "This one?", line: 1 },
+      ],
+    },
+  });
+  await expect.poll(() => reachable("button", sendNotesLabel(1))).toHaveLength(1);
+  (reachable("button", sendNotesLabel(1))[0] as HTMLElement).click();
+  await turnedTo("back");
+  await keepsUntilEdgeOn("back", () => unsent.reject(new Error("The home took no reply")));
+  expect(reachable("button", sendNotesLabel(1))).toHaveLength(1);
   await userEvent.click(button(m.uiCardStackPrevious()));
   await expect.poll(cardTitle).toBe(MERGE);
   await bodyDrawn(MERGE);
@@ -376,10 +397,13 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   expect(readAt).toBeGreaterThan(0);
 
   // Section: a reply sent from the face turns the card to show its line, and one from the back stays there.
+  // It is several lines long and the home answers at once, while the card still turns.
   const sent = () => messages().at(-1)?.textContent;
-  await userEvent.click(button("Chat"));
-  await expect.poll(sent).toContain("Half a thought and the rest");
-  await turnedTo("back");
+  await userEvent.fill(replyFields()[0] as HTMLElement, "Half a thought\nand\nthe rest");
+  await keepsUntilEdgeOn("face", () => {
+    (reachable("button", "Chat")[0] as HTMLElement).click();
+  });
+  expect(sent()).toContain("the rest");
   expect(replyFields().map((each) => each.value)).toEqual([""]);
   await userEvent.fill(replyFields()[0] as HTMLElement, "One more");
   await userEvent.keyboard("{Enter}");

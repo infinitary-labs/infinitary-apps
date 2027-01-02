@@ -26,6 +26,7 @@ import {
   sameNote,
   settleAnnotation,
 } from "./annotationBridge";
+import { useAsStood } from "./asStood";
 import { forgetMarked, markedSource } from "./markedPictures";
 import type { CollectAnswers } from "./PrototypeBody";
 import { cardBodyHtml } from "./prototypeSrcdoc";
@@ -126,10 +127,11 @@ export function QueuedNotes({ cardId }: { cardId: string }) {
   useEffect(() => {
     if (!sending) forgetMarked(cardId, writing ? [...notes, writing] : notes);
   }, [cardId, notes, writing, sending]);
-  const marks = markNumbers(notes);
+  const drawn = useAsStood(notes);
+  const marks = markNumbers(drawn);
   return (
     <>
-      {notes.map((note, at) => (
+      {drawn.map((note, at) => (
         <div
           className="inf-queued-note"
           key={JSON.stringify([note.key, note.start, note.span, placeKey(note.place)])}

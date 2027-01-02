@@ -259,16 +259,18 @@ export function ChatButton({
   /** On a phone card's face with messages on its back, Chat with nothing to send turns the card over to them. */
   onTurn?: (() => void) | undefined;
 }) {
-  const draft = useShellStore((s) => s.replyDrafts[cardId] ?? "");
-  const images = useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES);
-  const pastes = useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES);
-  const attachedFiles = useShellStore((s) => s.replyFiles[cardId] ?? NO_REPLY_FILES);
-  const sending = useShellStore((s) => s.sendingReplies[cardId] === true);
+  const { draft, images, pastes, attachedFiles, sending, notes, asking } = useAsStood({
+    draft: useShellStore((s) => s.replyDrafts[cardId] ?? ""),
+    images: useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES),
+    pastes: useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES),
+    attachedFiles: useShellStore((s) => s.replyFiles[cardId] ?? NO_REPLY_FILES),
+    sending: useShellStore((s) => s.sendingReplies[cardId] === true),
+    notes: useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES),
+    asking: useAsking(cardId),
+  });
   const sendReply = useShellStore((s) => s.sendReply);
   const length = composeTurnText(draft, []).length;
   const over = limitBand(length, CARD_REPLY_MAX_CHARS) === "over";
-  const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
-  const asking = useAsking(cardId);
   const something =
     length > 0 ||
     images.length > 0 ||
@@ -427,22 +429,16 @@ export function ReplyRow({
   const attachPaste = useShellStore((s) => s.attachReplyPaste);
   const removePaste = useShellStore((s) => s.removeReplyPaste);
   const removeAttachedFile = useShellStore((s) => s.removeReplyFile);
-  // The side that faces is typed in at once.
-  const { draft, images, pastes, attachedFiles } = useAsStood(
-    {
-      draft: useShellStore((s) => s.replyDrafts[cardId] ?? ""),
-      images: useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES),
-      pastes: useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES),
-      attachedFiles: useShellStore((s) => s.replyFiles[cardId] ?? NO_REPLY_FILES),
-    },
-    !away,
-  );
-  const { error, notice, lead } = useAsStood({
+  const { draft, images, pastes, attachedFiles, sending, error, notice, lead } = useAsStood({
+    draft: useShellStore((s) => s.replyDrafts[cardId] ?? ""),
+    images: useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES),
+    pastes: useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES),
+    attachedFiles: useShellStore((s) => s.replyFiles[cardId] ?? NO_REPLY_FILES),
+    sending: useShellStore((s) => s.sendingReplies[cardId] === true),
     error: useShellStore((s) => s.replyErrors[cardId]),
     notice: useShellStore((s) => s.replyNotices[cardId]),
     lead: leadNow,
   });
-  const sending = useShellStore((s) => s.sendingReplies[cardId] === true);
   const setReplyDraft = useShellStore((s) => s.setReplyDraft);
   const attachReplyImages = useShellStore((s) => s.attachReplyImages);
   const showReplyNotice = useShellStore((s) => s.showReplyNotice);
@@ -1009,9 +1005,11 @@ export function LiveMessageList({
   working?: boolean;
   scroller?: RefObject<HTMLElement | null> | undefined;
 }) {
-  const waiting = useThreadWait(card);
-  const notes = useShellStore((s) => (card.id ? (s.replyNotes[card.id] ?? NO_NOTES) : NO_NOTES));
-  const doing = useReplyDoing(card, messages, working === true);
+  const { waiting, notes, doing } = useAsStood({
+    waiting: useThreadWait(card),
+    notes: useShellStore((s) => (card.id ? (s.replyNotes[card.id] ?? NO_NOTES) : NO_NOTES)),
+    doing: useReplyDoing(card, messages, working === true),
+  });
   return (
     <MessageList
       messages={messages}

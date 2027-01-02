@@ -652,6 +652,15 @@
         ]
       },
       {
+        "name": "a Try again the turn shows was made ends, though a page read before it was taken still shows the message set aside",
+        "steps": [
+          {"do": "press", "press": "try", "intent": {"kind": "tryAgain", "ask": "ask-lamps"}, "pending": ["try"]},
+          {"do": "see", "read": "after", "pages": [{"kind": "message", "id": "a:0000000000000000042", "askId": "ask-lamps", "at": 1791200000000, "you": "Trim the lamps", "reply": {"text": "Interrupted", "interrupted": true}}], "pending": ["try"]},
+          {"do": "accept", "press": "try", "pending": ["try"]},
+          {"do": "see", "read": "after", "turn": {"you": "Trim the lamps", "askId": "ask-lamps", "reply": null, "previous": null}, "pending": [], "told": []}
+        ]
+      },
+      {
         "name": "a Try again on an older message waits for a page that holds it",
         "steps": [
           {"do": "press", "press": "try", "intent": {"kind": "tryAgain", "ask": "ask-lamps"}, "pending": ["try"]},

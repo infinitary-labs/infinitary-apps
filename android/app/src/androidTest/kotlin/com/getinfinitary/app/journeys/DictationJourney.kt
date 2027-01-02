@@ -176,9 +176,10 @@ class DictationJourney : TalkJourney() {
             device.executeShellCommand("wm dismiss-keyguard")
             bringBack()
         }
-        // The phone's own sound, since a ringing phone takes it from whoever holds it; the emulator's microphone is silent.
+        // The phone's own sound, since a ringing phone takes it from whoever holds it. The emulator's microphone is silent, and
+        // the computer writes no words for silence, so the tone stands in what it hears.
         instrumentation.uiAutomation.grantRuntimePermission(PACKAGE, Manifest.permission.RECORD_AUDIO)
-        phoneCallSound = { context, ask -> Heard(PhoneCallSound(context, ask)) }
+        phoneCallSound = { context, ask -> Heard(PhoneCallSound(context, ask), silent = true) }
         endsAndKeeps("Ring the harbour office.", "A phone call") {
             ring(true)
             requireThat(waitForGone(ROW, 20_000), "A phone call that rings leaves the phone listening")
@@ -309,10 +310,10 @@ class DictationJourney : TalkJourney() {
     }
 
     /** The sound, which counts what the phone heard of it, so an ending never comes before the first sound. */
-    private class Heard(private val sound: PhoneCallAudio) : PhoneCallAudio by sound {
+    private class Heard(private val sound: PhoneCallAudio, private val silent: Boolean = false) : PhoneCallAudio by sound {
         override suspend fun start(hear: (FloatArray) -> Unit, lost: () -> Unit, played: (PhoneCallOutput) -> Unit) {
             stretches = 0
-            sound.start({ stretches += 1; hear(it) }, lost, played)
+            sound.start({ stretches += 1; hear(if (silent) FloatArray(it.size) { at -> if (at / 40 % 2 == 0) 0.2f else -0.2f } else it) }, lost, played)
         }
     }
 

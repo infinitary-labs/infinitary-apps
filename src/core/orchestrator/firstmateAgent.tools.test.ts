@@ -10,7 +10,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/firstmateHarness";
-import { firstmateSeat, firstmateTools } from "../../../tests/helpers/firstmateTools";
+import { firstmateTools } from "../../../tests/helpers/firstmateTools";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { readTaskQueryText } from "../../../tests/helpers/taskQueryText";

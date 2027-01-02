@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "background-starts-moved",
+      "reason": "Internal: the core's older unawaited work now starts through its one owner, each call where it was; nothing a person sees or can do changes."
+    }
+  ]
+}

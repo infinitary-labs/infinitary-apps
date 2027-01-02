@@ -188,6 +188,28 @@ describe("a task's stay (INF-15979)", () => {
     );
   });
 
+  // INF-20430: the home reads a computer's task list when it connects, and kept reading
+  // the row of the stay a move off it ended as events still to hear.
+  it("moves back at once to a connected computer that listed the task when it connected", async () => {
+    const { at, home, repo } = await startedHere();
+    model(answering);
+    await at.start(TASK, "Make the footer blue.", repo.id, "here");
+    await expect.poll(() => home.tasks.get(TASK)?.activity).toBe("idle");
+    await moveTo(home, at.deviceId);
+    await turn(home, "Make the footer blue there.", "Made the footer blue there.");
+    await at.restartComputer();
+    await at.inReach(TASK);
+
+    await moveTo(home, RUNS_ON_THIS_MAC);
+    await turn(home, "Make the header blue here.", "Made the header blue here.");
+    expect(home.tasks.placement.stayOf(TASK)).toEqual({ stay: 3, on: null });
+    expect(home.devices.inReach(at.deviceId)).toBe(true);
+
+    await moveTo(home, at.deviceId);
+    await turn(home, "Make the border blue there.", "Made the border blue there.");
+    expect(home.tasks.placement.stayOf(TASK)).toEqual({ stay: 4, on: at.deviceId });
+  });
+
   it("begins the stay of a task numbered on another computer before its start there opens the conversation, and hears its first turn end", async () => {
     const { at, home, repo } = await startedHere();
     model(answering);

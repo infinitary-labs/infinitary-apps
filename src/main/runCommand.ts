@@ -93,8 +93,11 @@ export const RUN_WORDS = {
   started: "Infinitary is running here with no window, started by a command.",
   stopped: "Infinitary stopped.",
   movedAway: "Your first mate moved to another computer, so this run ends for good.",
-  /** After `movedAway`, while another program keeps the record it leaves in place. */
-  recordLeft: (path: string) => [m.devicesRecordLeft({ path }), m.devicesRecordLeftNext()],
+  /** After `movedAway`: each container that stays with work, and the file that keeps the record it leaves in place. */
+  leftHere: (path: string | null, containers: readonly string[] = []) => [
+    ...containers,
+    ...(path ? [m.devicesRecordLeft({ path }), m.devicesRecordLeftNext()] : []),
+  ],
   /** A reset this run took (docs/reset.md): nothing starts this run again, and the next start wipes the folder. */
   reset: () => m.resetRunEnded(),
   /** Why a run on Windows stopped: a stop asked through its data folder, where no signal can ask one. */

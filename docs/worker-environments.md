@@ -374,16 +374,41 @@ Docker and Podman are refused on Windows, since its folders have no such path in
 Only a Mac with Apple silicon has a virtual machine of Tart's.
 A computer whose Infinitary does not list the change of its choice is not sent a task for one (`runsInChange`).
 A task that moves to another computer runs the stops registered inside, destroys its container and opens a new one there.
-When the home itself moves onto a computer that already ran its tasks,
-those tasks open new containers,
-and the first mate's next start destroys the ones that computer's service had opened (`endJoinedContainers`).
-A computer its home removed, and a first mate that steps down for one that took over, destroy every container they made (`endEveryContainer`),
-since no task closes them there any more.
-A removal brings out what each holds first, as a close does, and keeps one that holds work that cannot come out (`docs/helper/container-work-at-a-removal.md`).
+A computer its home removed ends every container it made (`endEveryContainer`), since no task closes them there any more.
+It brings out what each holds first, as a close does, and keeps one that holds work that cannot come out (`docs/helper/container-work-at-a-removal.md`).
 A runtime that does not answer leaves the removal unfinished, and its next try asks again;
-so does a WSL or Hyper-V that Windows no longer lets the app use while the driver's record still names an environment there;
-a step-down goes on without it, and logs that they stay.
+so does a WSL or Hyper-V that Windows no longer lets the app use while the driver's record still names an environment there.
 A command the app starts for a task, such as a page's saved start, fails while the task's container is not open, and never runs on the computer instead.
+
+### When the first mate changes
+
+Two changes of first mate leave containers that no task closes any more:
+a first mate steps down on its computer for one that took over,
+and a first mate arrives on a computer whose work service already ran tasks, which open new containers there.
+Both end the old ones as a close does (`src/core/homeMove/leftContainers.ts`):
+what only a container holds comes into its task's folders on that computer first, its commits, its edits and the task's own files,
+and a container goes only after that.
+
+- **It happens while each task's folders are where its record names them**,
+  so before a step-down sets the first mate's record aside and before a hand-over moves the service's tasks.
+- **One that holds a file or a repository that cannot come out stays**, stopped, as after a close ("The copy inside").
+  So does one whose app does not answer, or whose work could not be read for another reason.
+- **The person is told of each that stays**: its task, its name in its own app, what it holds and the folder with the rest.
+  A step-down says it under Controlling in Settings, before the feed lines the new home never got, and a run with no window as it ends.
+  It first names every container that may stay, so a quit part way leaves none unnamed.
+  A hand-over keeps it in `containers-left.json` until the first mate's first start there says it once in Activity, and an undo takes that note back.
+- **Its record goes aside with the rest of the work**, in `moved-away/` (`docs/devices.md`, "What a move set aside").
+  A later start there, of a first mate that returned or of the one that took the work over (`endJoinedContainers`), looks for it in that folder too before it ends a container no task's folder names.
+  One whose record may still hold work is only stopped, and nothing reads it again,
+  since the folder its work would land in is another task's or the person's by then.
+  One with no such record goes.
+  While that folder cannot be listed, or a record in it cannot be read, no such container goes.
+
+A cloud sandbox is left to its lease ("Cloud sandboxes").
+
+`src/core/homeMove/containerWork.integration.test.ts` tries both changes for every kind of work a container can hold,
+after every answer at which its app stops,
+and starts the first mate again three times after each, the first with an app that is silent.
 
 ## Cloud sandboxes
 

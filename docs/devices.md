@@ -1624,6 +1624,7 @@ The arrive takes that work over (`handOverWork`, `src/core/homeMove/handOver.ts`
 It runs inside the arrive, after the record is placed and before the first mate starts, in these steps:
 
 1. The service stops each conversation it holds where nothing is lost, as before an update (`saveForHandOver`, `src/core/helper/updateSaves.ts`), and from then on loads none and answers only the move's orders.
+   What its tasks' containers hold then comes into those tasks' folders, and a container that holds more than can come out stays (`docs/worker-environments.md`, "When the first mate changes").
 2. Its sign-ins move into the first mate's stores (`src/core/homeMove/handOverSignIns.ts`): each subscription keeps its account id and folder, so its Claude folder and saved password item still match; where both stores hold the same provider and login, the first mate's account stays, and the service's id is answered as it.
    A row's login is what its own side's reads last saved there:
    a Claude login's digest,
@@ -1718,6 +1719,7 @@ and the Antigravity program's own folder goes at the next start (`docs/task-rete
 
 The computer the first mate leaves, by a move or by stepping down after a takeover, starts again as a Mac of the new home that runs its work (above, "Every device follows"), and keeps the sign-ins the first mate had there, since a move never carries them.
 It keeps the new home's grant first, so a quit from here on opens as a window of the new home.
+A first mate that stepped down marks its record as leaving next, and ends its tasks' containers while the record still stands (`docs/worker-environments.md`, "When the first mate changes").
 It then closes the record's databases, its knowledge's too, before it sets the record aside,
 since Windows refuses to move a file a program has open,
 its own included (`Core.closeRecord`;
@@ -1829,7 +1831,9 @@ One rule decides what Remove may take: a folder goes only on the person's Remove
 A move that arrived is never undone, so what waits after that, such as the old home's hearing, holds no folder: those steps only move more into it.
 Where the first mate left before it looked at the clones, the work run there takes that look at its own start (above, "The work already there"), so that folder can go too.
 
-Three things in a folder stay when the rest goes:
+Four things in a folder stay when the rest goes:
+the record of each container that may still hold work (`environment.json` in its task's folder),
+without which a later start there would take the container for an empty one (`docs/worker-environments.md`, "When the first mate changes"),
 the `joined` folder of the takeover that made the first mate living there,
 which it reads to know the home it replaced when that one comes back,
 `work/kept-files/`,
@@ -1837,14 +1841,16 @@ which holds files a person chose to keep,
 and `work/kept/`,
 which holds the kept folders of background jobs the captain asked to keep (`docs/leftover-programs.md`,
 "A job the captain asked to keep").
-Only a hand-over by an earlier version set either aside with the rest of the work (above,
+Only a hand-over by an earlier version set either of those two aside with the rest of the work (above,
 "The work already there"),
 so the copy there can be the only one of a file,
 or of a job's script and what it made.
 The first mate living there brings such kept working files into its own folder at its next start (`docs/task-retention.md`,
 "Kept files a hand-over brings"),
 so they stay in a set-aside folder only on a computer where no first mate lives.
-Either of the last two stays as well when it cannot be read.
+Either of the last two stays as well when it cannot be read,
+and so does such a record.
+While a folder that may hold one cannot be listed, nothing goes.
 A folder with nothing else in it is not listed.
 
 Remove renames what goes into the trash folder of working copies on the same disk and deletes it below the UI,
@@ -2388,7 +2394,9 @@ beside its record (`never-sent.json`),
 after each open task whose work is only in its folder there:
 how many commits were never pushed,
 or that no pushed version is on record (`workOnlyHere`);
-it then sets its record aside as after a move,
+it then ends its tasks' containers and names each that stays with work before those lines (`docs/worker-environments.md`,
+"When the first mate changes"),
+sets its record aside as after a move,
 and opens as a Mac of the new home with the way back as its grant,
 running work and keeping a copy from then on:
 its Runs your first mate is off and its Can run your first mate and Can control on.

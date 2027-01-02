@@ -1109,6 +1109,7 @@ export type {
 export {
   joinOutcomeSchema,
   leftReasonSchema,
+  STEPPED_DOWN_CHARS,
   STEPPED_DOWN_LINES,
   steppedDownSchema,
   takeOverOfferSchema,

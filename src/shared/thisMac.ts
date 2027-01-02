@@ -64,6 +64,8 @@ export type TakeOverOffer = z.infer<typeof takeOverOfferSchema>;
 
 /** The most lines a stepped-down home lists of what never reached the copy that took over. */
 export const STEPPED_DOWN_LINES = 20;
+/** The longest of those lines: one on a container names its folder whole, in every language. */
+export const STEPPED_DOWN_CHARS = 600;
 
 /**
  * An old home that stepped down because a computer that kept a copy took
@@ -80,7 +82,7 @@ export const steppedDownSchema = z.strictObject({
       z.strictObject({
         task: z.string().max(160),
         at: z.number().int().nonnegative(),
-        text: z.string().max(300),
+        text: z.string().max(STEPPED_DOWN_CHARS),
       }),
     )
     .max(STEPPED_DOWN_LINES),

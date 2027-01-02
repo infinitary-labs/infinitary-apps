@@ -1,8 +1,10 @@
 import type { Dirent } from "node:fs";
 import { join } from "node:path";
 import { crewStore, removeStore } from "../antigravity/antigravityHomes";
+import { foldersIn as allFoldersIn, KEPT_FILE } from "../environments/environmentFolders";
+import { stayingIn } from "../environments/taskEnvironments";
 import { readdir } from "../plainFs";
-import { MOVED_AWAY_DIR } from "./record";
+import { MADE_SINCE_DIR, MOVED_AWAY_DIR } from "./record";
 
 /** One task's folder a move, join or takeover set aside: a copy no run opens where it is. */
 export type SetAsideTask = {
@@ -21,7 +23,7 @@ export type SetAsideTask = {
  */
 const TASK_PARENTS = [
   ["crewmates"],
-  ["made-since", "crewmates"],
+  [MADE_SINCE_DIR, "crewmates"],
   ["handed-over", "crewmates"],
   ["work", "tasks"],
 ] as const;
@@ -53,6 +55,45 @@ export async function setAsideTasks(homeData: string): Promise<SetAsideTask[]> {
         });
     }
   return found;
+}
+
+/** A task's folders made again more than once before a move was undone (`moveMadeSince`). */
+const MADE_AGAIN = /^\d+-crewmates$/;
+
+/**
+ * Every place the folder of `taskId` may have under `moved-away/`. It throws
+ * while one of them cannot be listed, since nobody can say then that none
+ * holds it.
+ */
+export async function setAsideFoldersOf(homeData: string, taskId: string): Promise<string[]> {
+  const away = join(homeData, MOVED_AWAY_DIR);
+  const each = (await allFoldersIn(away)).map(async (move) =>
+    (await taskParentsIn(join(away, move))).map((parent) => join(away, move, parent, taskId)),
+  );
+  return (await Promise.all(each)).flat();
+}
+
+/** Where the move's folder `aside` may hold task folders. */
+async function taskParentsIn(aside: string): Promise<string[]> {
+  const since = await allFoldersIn(join(aside, MADE_SINCE_DIR));
+  const again = since.filter((name) => MADE_AGAIN.test(name));
+  return [...TASK_PARENTS, ...again.map((name) => [MADE_SINCE_DIR, name])].map((parents) =>
+    join(...parents),
+  );
+}
+
+/**
+ * Each record in the move's folder `aside`, by its place there, of a container
+ * that may hold work only it has. It throws while a folder there cannot be
+ * listed, which may hold one.
+ */
+export async function containerRecordsIn(aside: string): Promise<string[]> {
+  const each = (await taskParentsIn(aside)).map(async (parent) => {
+    const dir = join(aside, parent);
+    if ((await allFoldersIn(dir)).length === 0) return [];
+    return (await stayingIn(dir, "")).map(({ taskId }) => join(parent, taskId, KEPT_FILE));
+  });
+  return (await Promise.all(each)).flat();
 }
 
 /** The Antigravity folder of a first mate that an earlier version ran there; nothing opens it now. */

@@ -10,6 +10,7 @@ import { HOME_ADDRESSES_FILE, JoinedHome } from "../devices/joinedHome";
 import { DISPLAY_KEY_FILE, isDisplayKeyPart } from "../displayKey";
 import { endEveryContainer } from "../environments/computerEnvironments";
 import { containerOwner, ENVIRONMENTS_DIR, KEPT_FILE } from "../environments/environmentFolders";
+import { besideCopy, type KeptContainer } from "../environments/keptContainers";
 import {
   type StayingContainer,
   stayingIn,
@@ -181,9 +182,6 @@ export type CleanUpOptions = {
   hostOf?: TaskEnvironmentsOptions["hostOf"];
 };
 
-/** A container that stays with work only it may hold, and the working copy that stays with it, unless that is `gone`. */
-export type KeptContainer = Omit<StayingContainer, "taskId"> & { folder: string; gone?: true };
-
 /**
  * What a removal left: `kept` the working copies and clones kept for their
  * unmerged work or unreadable history, or with their container, `unreadable`
@@ -212,12 +210,7 @@ const besideCopies = (
   dataDir: string,
   staying: readonly StayingContainer[],
 ): Promise<KeptContainer[]> =>
-  Promise.all(
-    staying.map(async ({ taskId, ...one }) => {
-      const folder = join(worktreesDirOf(dataDir), taskId);
-      return { ...one, folder, ...((await isThere(folder)) ? {} : { gone: true as const }) };
-    }),
-  );
+  Promise.all(staying.map((one) => besideCopy(one, worktreesDirOf(dataDir))));
 
 /** Removes what Firstmate set up here; keeps unmerged work and copies it cannot safely inspect. */
 export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {

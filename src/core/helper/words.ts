@@ -3,8 +3,9 @@ import type { DeviceAbility } from "@shared/deviceAbilities";
 import { anotherUserHere, COMPUTER, HERE } from "@shared/deviceNames";
 import { type LeftReason, PAIRING_LINK_TTL_MS, userDisplayName } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
-import { RUNTIME_APPS } from "@shared/runsIn";
-import type { CleanUpResult, KeptContainer } from "./cleanUp";
+import { saidLine, wordedLine } from "@shared/i18n/said";
+import { containerStays, type KeptContainer } from "../environments/keptContainers";
+import type { CleanUpResult } from "./cleanUp";
 import type { InBackgroundNow } from "./serviceLifecycle";
 
 /**
@@ -39,6 +40,8 @@ function there(place: HomePlace): string {
   if (place.thisMac) return HERE.this;
   return place.overSsh ? OVER_SSH : `the ${COMPUTER.one} at ${place.host}`;
 }
+
+const stays = (container: KeptContainer) => wordedLine(saidLine(containerStays(container)));
 
 const JOINED = "Joined.";
 
@@ -402,7 +405,7 @@ export const helperWords = {
         (dir) =>
           `Infinitary could not read the work history in ${dir}, so it kept that folder and the projects it needs here.`,
       ),
-      ...containers.map(containerStays),
+      ...containers.map(stays),
       ...(options.left?.length
         ? [m.devicesTerminalLeftInPlace({ places: options.left.join(", ") })]
         : []),
@@ -455,21 +458,9 @@ export const helperWords = {
     "This user has not joined Infinitary since.",
     ...(unfinished && (unfinished.length > 0 || !claudeLater) ? notFinished(unfinished) : []),
     ...(claudeLater ? claudeLogin("later") : []),
-    ...containers.map(containerStays),
+    ...containers.map(stays),
   ],
 };
-
-/** Where a container is that a removal left, why, and the working copy that stays with it. */
-function containerStays({ at, holds, folder, gone }: KeptContainer): string {
-  if (!at) return m.devicesTerminalContainerUnknown({ folder });
-  const container = { name: at.name, app: RUNTIME_APPS[at.runtime] };
-  // What had come out went with that folder, so only the container has the work.
-  if (gone) return m.devicesTerminalContainerAlone(container);
-  const where = { ...container, folder };
-  return holds
-    ? m.devicesTerminalContainerHolds({ ...where, holds })
-    : m.devicesTerminalContainerUnread(where);
-}
 
 /**
  * What became of this user's Claude login as Firstmate let it go

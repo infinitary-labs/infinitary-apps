@@ -1,10 +1,10 @@
 import { join } from "node:path";
 import type { FirstMates } from "@core/devices/firstMates";
 import { JoinedHome } from "@core/devices/joinedHome";
-import { endEveryContainer } from "@core/environments/computerEnvironments";
 import { workFromWindow } from "@core/helper/fromWindow";
-import { putRecordAside } from "@core/homeMove/leaveRecord";
+import { markRecordLeaving, putRecordAside } from "@core/homeMove/leaveRecord";
 import { takeStopsLeftHere } from "@core/homeMove/leavingStops";
+import { endSteppedDownContainers } from "@core/homeMove/leftContainers";
 import type { HomeHandOver } from "@core/homeMove/outgoing";
 import { MOVED_AWAY_DIR } from "@core/homeMove/record";
 import { HERE } from "@shared/deviceNames";
@@ -195,9 +195,11 @@ export class ShellHome {
     // Heard as the first mate here starts: it goes once this app holds it.
     await this.homing;
     let held: string | null = null;
+    let containers: string[] = [];
     const end = (how: "moved" | "restart") => {
       this.host.mode = null;
-      if (this.options.endRun) this.options.endRun(how, held);
+      if (this.options.endRun)
+        this.options.endRun(how, held, ...(containers.length ? [containers] : []));
       else this.options.relaunch();
     };
     if (!handOver) {
@@ -217,10 +219,30 @@ export class ShellHome {
     this.options.joined.keepHomeNumber(handOver.homeNumber);
     if (handOver.steppedDown) this.options.joined.keepSteppedDown(handOver.steppedDown);
     const work = this.options.work;
+    // i18n-exempt: lines of the app's own log, never shown
+    const log = (line: string) => console.warn(`[shell] ${line}`);
+    // Its tasks run on under the first mate that took over, in containers of their own, so nothing
+    // closes these. In a move each task left first, and its container with it.
+    if (core && userData && handOver.steppedDown) {
+      // A quit while their work comes home leaves the next start to set the record aside.
+      markRecordLeaving(userData, handOver.move, log);
+      containers = await endSteppedDownContainers({
+        userData,
+        resourcesDir: this.options.resourcesDir,
+        steppedDown: handOver.steppedDown,
+        keep: (steppedDown) => this.options.joined.keepSteppedDown(steppedDown),
+        titleOf: (taskId) => core.services.tasks.get(taskId)?.title,
+        log,
+      }).catch((error: unknown) => {
+        // i18n-exempt: a log line
+        log(`its containers were not all looked at: ${String(error)}`);
+        return [];
+      });
+    }
     if (core && userData) {
       held = await putRecordAside(userData, handOver.move, {
         close: () => core.closeRecord(),
-        log: (line) => console.warn(`[shell] ${line}`),
+        log,
         ...(this.options.recordTries ? { tries: this.options.recordTries } : {}),
       });
       // A move leaves each task's stops here for this computer's work to run,
@@ -234,22 +256,11 @@ export class ShellHome {
         ...(held ? [userData] : []),
       ])
         if (work)
-          await takeStopsLeftHere(left, work.dataDir, (line) =>
-            console.warn(`[shell] ${line}`),
-          ).catch((error: unknown) =>
-            console.warn(
-              `[shell] the stops registered here stay with the moved record: ${String(error)}`,
-            ),
+          await takeStopsLeftHere(left, work.dataDir, log).catch((error: unknown) =>
+            // i18n-exempt: a log line
+            log(`the stops registered here stay with the moved record: ${String(error)}`),
           );
     }
-    // Its tasks run on under the first mate that took over, in containers of their own, so nothing
-    // closes these. In a move each task left first, and its container with it.
-    if (userData && handOver.steppedDown)
-      await endEveryContainer({
-        dataDir: userData,
-        resourcesDir: this.options.resourcesDir,
-        log: (line) => console.warn(`[shell] ${line}`),
-      });
     // It stays a computer that runs work: its work keeps the same grant and
     // starts in the background, as a Mac that joined does.
     if (work) {

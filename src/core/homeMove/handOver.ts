@@ -16,6 +16,7 @@ import { placedEventRecordSchema } from "@shared/work";
 import { placedTaskIdSchema } from "@shared/workIdentity";
 import { writePrivate } from "../devices/identity";
 import { DevicePairing } from "../devices/pairing";
+import type { TaskEnvironmentsOptions } from "../environments/taskEnvironments";
 import { readInstalled, writeInstalled } from "../helper/background";
 import { CARRIED_PROXY_FILE } from "../helper/carriedProxy";
 import { FIRSTMATE_READER, ledgerArrivedOn, outsideReadsFile } from "../integrations/outsideReads";
@@ -45,6 +46,7 @@ import { worktreeAdmin } from "../workspace/worktreeLink";
 import { bringTaskFolders, type CopyHandOver, handOverCopy } from "./handOverCopies";
 import type { HandOverJournal } from "./handOverJournal";
 import { handOverAccounts, handOverForges, handOverWebSignIns } from "./handOverSignIns";
+import { endHandedOverContainers } from "./leftContainers";
 import { MOVED_AWAY_DIR } from "./record";
 
 /**
@@ -72,7 +74,8 @@ const KEPT_IN_WORK = new Set([
   // Each kept job runs in its kept folder, which the record of kept jobs and
   // the task's keeps name by its path (docs/leftover-programs.md, "A first mate's move").
   "kept",
-  // The containers the service opened, which the first mate destroys by this record (`endJoinedContainers`).
+  // The record of the containers the service opened, by which a start of the first mate asks what
+  // is left of them again (`endJoinedContainers`).
   "environments",
   // The running service's own: its lock, its note, its logs, its guard's record and its Chromium folder.
   "running.lock",
@@ -118,6 +121,12 @@ export type HandOverInput = {
   journal: HandOverJournal;
   log: (line: string) => void;
   now?: () => number;
+} & HandedOverContainers;
+
+/** What ending the service's containers needs; absent in a run that opens none (`endHandedOverContainers`). */
+export type HandedOverContainers = {
+  resourcesDir?: string | undefined;
+  hostOf?: TaskEnvironmentsOptions["hostOf"];
 };
 
 /** The move's folder of what the hand-over set aside, under `moved-away/<move>/`. */
@@ -159,8 +168,11 @@ function moved(path: string | null | undefined, from: string, to: string): strin
 export async function handOverWork(
   input: HandOverInput,
 ): Promise<HandedOver & { clones: string[] }> {
-  const { workDir, homeData, deviceId, move, journal, log } = input;
+  const { workDir, homeData, deviceId, move, journal, log, resourcesDir, hostOf } = input;
   const aside = handedOverDir(homeData, move);
+  // First, while each record and folder it names is still where its container's work comes to.
+  if (resourcesDir !== undefined)
+    await endHandedOverContainers({ workDir, homeData, journal, log, resourcesDir, hostOf });
   const accounts = handOverAccounts(join(workDir, "accounts"), join(homeData, "accounts"), journal);
   const forges = handOverForges(join(workDir, "forges"), join(homeData, "forges"), journal);
   if (forges.kept.length)

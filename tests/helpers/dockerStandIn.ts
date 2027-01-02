@@ -1,11 +1,11 @@
-import { chmodSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { containerHost } from "@core/environments/containerDriver";
 import { containerOwner, ENVIRONMENTS_DIR } from "@core/environments/environmentFolders";
 import { scratchDir } from "./scratchDirs";
 
 /** Docker's own program as the driver calls it: each container is a file in `held`, as `docker inspect` prints it. */
-const PROGRAM = (held: string, down: string) => `
+const PROGRAM = (held: string, down: string, closed: string) => `
 const { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const { join } = require("node:path");
 const [command, ...args] = process.argv.slice(2);
@@ -32,11 +32,12 @@ if (command === "ps") {
   const [, name, value] = args.at(-1).split("=");
   end(0, all().filter(({ Config }) => Config.Labels[name] === value).map(({ Id }) => Id).join("\\n"));
 }
-if (command === "exec") end(0, "");
+if (command === "exec") end(existsSync(${JSON.stringify(closed)}) ? 1 : 0, "");
 const found = one(args.at(-1));
 if (!found) end(1, "Error: No such object: " + args.at(-1));
 if (command === "inspect") end(0, JSON.stringify([found]));
 if (command === "start") write({ ...found, State: { Running: true, StartedAt: "2026-12-26T00:00:00Z" } });
+if (command === "stop") write({ ...found, State: { ...found.State, Running: false } });
 if (command === "rm") rmSync(join(held, found.file));
 end(0, found.Id);
 `;
@@ -44,7 +45,11 @@ end(0, found.Id);
 export type DockerStandIn = {
   /** The names of the containers it holds. */
   held: () => string[];
+  /** Whether the container of that name runs. */
+  runs: (name: string) => boolean;
   answers: (yes: boolean) => void;
+  /** From here no command runs inside one, so nothing can read what it holds. */
+  close: () => void;
   /** Makes a task's container as the app whose data folder is `dataDir` does; answers its name. */
   open: (dataDir: string, id: string) => Promise<string>;
 };
@@ -54,10 +59,12 @@ export async function withDockerStandIn(
   run: (docker: DockerStandIn) => Promise<void>,
 ): Promise<void> {
   const root = scratchDir("infinitary-docker-");
-  const [bin, held, down] = [join(root, "bin"), join(root, "held"), join(root, "down")];
+  const [bin, held, down, closed] = ["bin", "held", "down", "closed"].map((name) =>
+    join(root, name),
+  ) as [string, string, string, string];
   mkdirSync(bin);
   mkdirSync(held);
-  writeFileSync(join(root, "docker.cjs"), PROGRAM(held, down));
+  writeFileSync(join(root, "docker.cjs"), PROGRAM(held, down, closed));
   writeFileSync(
     join(bin, "docker"),
     `#!/bin/sh\nexec '${process.execPath}' '${join(root, "docker.cjs")}' "$@"\n`,
@@ -65,7 +72,9 @@ export async function withDockerStandIn(
   chmodSync(join(bin, "docker"), 0o755);
   const docker: DockerStandIn = {
     held: () => readdirSync(held),
+    runs: (name) => JSON.parse(readFileSync(join(held, name), "utf8")).State.Running,
     answers: (yes) => (yes ? rmSync(down) : writeFileSync(down, "")),
+    close: () => writeFileSync(closed, ""),
     open: async (dataDir, id) => {
       const before = readdirSync(held);
       await containerHost({

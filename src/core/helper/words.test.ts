@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KeptContainer } from "./cleanUp";
+import type { KeptContainer } from "../environments/keptContainers";
 import { helperWords } from "./words";
 
 /**

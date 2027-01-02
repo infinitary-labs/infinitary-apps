@@ -78,6 +78,7 @@ import { dialHome } from "../devices/dial";
 import { ownFirewallLook } from "../devices/firewall";
 import { HomeLink, type HomeLinkState } from "../devices/homeLink";
 import { JoinedHome } from "../devices/joinedHome";
+import type { KeptContainer } from "../environments/keptContainers";
 import { runtimeFactAmong } from "../environments/runtimeFacts";
 import { FileReach, protectedPlaces } from "../files/fileReach";
 import { type GitRouteHandle, openGitRoute } from "../forge/gitEndpoint/openGitRoute";
@@ -152,12 +153,7 @@ import { Terminals } from "../terminals/terminals";
 import { keepWorkBelowUi } from "../workPriority";
 import { deleteTree } from "../workspace/deleteTree";
 import { readAutomaticStartup, retireStrays, separateMac } from "./background";
-import {
-  type CleanUpResult,
-  type KeptContainer,
-  LEFT_CLAUDE_ACCOUNTS,
-  signOutLeftClaude,
-} from "./cleanUp";
+import { type CleanUpResult, LEFT_CLAUDE_ACCOUNTS, signOutLeftClaude } from "./cleanUp";
 import type { Conversations } from "./conversations";
 import { computerGitSource, computerKnownHosts, holdsForgeSignIn } from "./forges";
 import { HandOverEnd } from "./handOverEnd";
@@ -767,6 +763,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // Its own work goes to the first mate arriving here, so the computer is one device.
     handOver: {
       workDir: dataDir,
+      resourcesDir: options.resourcesDir,
       deviceId: () => joined.grant.deviceId,
       stop: async () => {
         handedOver = true;

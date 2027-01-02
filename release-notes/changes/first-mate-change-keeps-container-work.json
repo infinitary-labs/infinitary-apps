@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "first-mate-change-keeps-container-work",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Changing your first mate's computer no longer deletes work still in a container",
+      "body": "When another computer took over as your first mate, or your first mate moved to a computer that already ran tasks, work that only a task's virtual machine or container still held could be deleted with it. Now that work comes out into the task's folder first. A machine or container holding something that cannot come out, such as a Git repository of its own, stays on that computer, stopped. Infinitary tells you its name, what it holds and where the rest of the work is: in Settings → Devices on a computer that stepped down, and in Activity after a move.",
+      "noPicture": "No screen changes: the lines are in places that already listed what stayed behind.",
+      "noDocsSite": "The docs site does not describe what becomes of a task's container when the first mate changes computers.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

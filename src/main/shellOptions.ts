@@ -110,10 +110,11 @@ export type ShellOptions = {
    * moved to another computer (docs/devices.md, "Moving the first mate"):
    * `moved` for good, with nothing here to start it again, or `restart`
    * for a move that failed after it stopped. `held` is the file that kept
-   * the moved record in place, for the run's last words. Absent, the app
-   * starts again.
+   * the moved record in place, and `containers` a line for each container
+   * that stays with work (`endSteppedDownContainers`), for the run's last
+   * words. Absent, the app starts again.
    */
-  endRun?: (how: "moved" | "restart", held: string | null) => void;
+  endRun?: (how: "moved" | "restart", held: string | null, containers?: string[]) => void;
   /**
    * A first mate started by a command with no window: it never opens a grant
    * waiting in the work folder, which only a window opens, following along

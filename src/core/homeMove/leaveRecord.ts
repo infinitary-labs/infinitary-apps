@@ -30,6 +30,20 @@ function markedMove(userData: string): string | null {
   }
 }
 
+/** Marks the record as one the first mate moved away from, so that a later start finishes setting it aside. */
+export function markRecordLeaving(
+  userData: string,
+  move: string,
+  log: (line: string) => void,
+): void {
+  try {
+    writePrivate(join(userData, RECORD_LEAVING), `${JSON.stringify({ move })}\n`);
+  } catch (caught) {
+    // i18n-exempt: a log line, never shown
+    log(`could not mark the moved record: ${String(caught)}`);
+  }
+}
+
 /** One try; answers the path that could not move, or null once all of it is aside. */
 function trySetAside(userData: string, move: string, log: (line: string) => void): string | null {
   try {
@@ -63,12 +77,7 @@ export async function putRecordAside(
     tries?: { everyMs: number; limitMs: number };
   },
 ): Promise<string | null> {
-  try {
-    writePrivate(join(userData, RECORD_LEAVING), `${JSON.stringify({ move })}\n`);
-  } catch (caught) {
-    // i18n-exempt: a log line, never shown
-    log(`could not mark the moved record: ${String(caught)}`);
-  }
+  markRecordLeaving(userData, move, log);
   const until = performance.now() + tries.limitMs;
   for (;;) {
     try {

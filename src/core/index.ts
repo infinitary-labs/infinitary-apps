@@ -9,6 +9,7 @@ import type { CoreServices } from "./coreServices";
 import { ownComputerName } from "./devices/computerName";
 import { type CoreDispatch, createCoreDispatcher } from "./dispatcher";
 import { asMade, onceOnDisk } from "./dispatcher/onceOnDisk";
+import { shippedIn } from "./environments/environmentFolders";
 import { CoreEventBus } from "./events";
 import { unstepped } from "./freeze/passSteps";
 import { ArrivingHeldError } from "./homeMove/arrivingHeld";
@@ -22,6 +23,7 @@ import {
   joinWorkHere,
 } from "./homeMove/joinHere";
 import { finishRecordAside, RecordLeftError } from "./homeMove/leaveRecord";
+import { containersLeftToTell, forgetContainersLeft } from "./homeMove/leftContainers";
 import { forgetLeft, leftToTell } from "./homeMove/leftToTell";
 import { forgetMoved, movedToTell } from "./homeMove/movedToTell";
 import type { HomeHandOver } from "./homeMove/outgoing";
@@ -235,7 +237,11 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   if (
     options.joinWork &&
     !paused &&
-    (await joinWorkHere({ ...options.joinWork, homeData: host.app.userDataDir })) === "held"
+    (await joinWorkHere({
+      ...options.joinWork,
+      homeData: host.app.userDataDir,
+      resourcesDir: shippedIn(host.app),
+    })) === "held"
   )
     throw new JoinHeldError();
   // Until saved work whose ref is gone is named again (`nameSavedWork` below),
@@ -328,19 +334,25 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
           console.warn(`[core] could not tell the kept jobs left out: ${String(error)}`),
         ),
     );
-  // Said once, on the first start after a takeover that could not bring everything; read beside the start too.
-  if (!paused)
-    void leftToTell(host.app.userDataDir)
-      .then(async (left) => {
-        if (!left.length) return;
-        for (const each of left)
-          services.broadcastEvent({ type: "firstmate_note", ...saidLine(each) });
-        await forgetLeft(host.app.userDataDir);
-      })
-      .catch((error: unknown) =>
-        // i18n-exempt: a line of the app's own log, never shown
-        console.warn(`[core] could not tell what a takeover left: ${String(error)}`),
-      );
+  // Said once, on the first start after a takeover that could not bring everything, or that left
+  // work here in a container; read beside the start too.
+  if (!paused) {
+    const homeData = host.app.userDataDir;
+    services.startWork.start(
+      "tell-what-a-takeover-left",
+      Promise.all([leftToTell(homeData), containersLeftToTell(homeData)])
+        .then(async (left) => {
+          for (const each of left.flat())
+            services.broadcastEvent({ type: "firstmate_note", ...saidLine(each) });
+          if (left[0].length) await forgetLeft(homeData);
+          if (left[1].length) await forgetContainersLeft(homeData);
+        })
+        .catch((error: unknown) =>
+          // i18n-exempt: a line of the app's own log, never shown
+          console.warn(`[core] could not tell what a takeover left: ${String(error)}`),
+        ),
+    );
+  }
   // The connection file (docs/custom-api.md, "Connection file").
   const customApiFile = followCustomApiFile(services.settings, services.vault, () => {
     services.slots.reconcile();

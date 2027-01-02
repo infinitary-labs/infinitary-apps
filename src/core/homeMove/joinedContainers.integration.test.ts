@@ -36,6 +36,20 @@ const spec = {
   workspace: { mode: "inside" as const, path: "/work" },
 };
 
+/** Runs `run` with a program named `docker` on the search path, so that one counts as installed. */
+async function withDocker(run: () => Promise<void>): Promise<void> {
+  const bin = join(scratchDir("infinitary-joined-bin-"), "bin");
+  mkdirSync(bin);
+  writeFileSync(join(bin, "docker"), "", { mode: 0o755 });
+  const path = process.env.PATH;
+  process.env.PATH = `${bin}:${path}`;
+  try {
+    await run();
+  } finally {
+    process.env.PATH = path;
+  }
+}
+
 it("destroys the containers of the service it took over, and no other", async () => {
   const at = await world();
   const computer = new MemoryComputer();
@@ -48,11 +62,6 @@ it("destroys the containers of the service it took over, and no other", async ()
   await handOver(at);
   expect(existsSync(join(at.workDir, "environments", "docker", "t1-aaaa1111.json"))).toBe(true);
 
-  const bin = join(scratchDir("infinitary-joined-bin-"), "bin");
-  mkdirSync(bin);
-  writeFileSync(join(bin, "docker"), "", { mode: 0o755 });
-  const path = process.env.PATH;
-  process.env.PATH = `${bin}:${path}`;
   const end = () =>
     endJoinedContainers({
       homeData: at.homeData,
@@ -60,7 +69,7 @@ it("destroys the containers of the service it took over, and no other", async ()
       log: () => {},
       hostOf: () => hosted(computer, "service"),
     });
-  try {
+  await withDocker(async () => {
     await end();
     expect(left).toBeDefined();
     expect([...computer.containers.keys()]).toEqual([own]);
@@ -70,7 +79,33 @@ it("destroys the containers of the service it took over, and no other", async ()
     await hosted(computer, "service").create("t2-cccc3333", spec);
     await end();
     expect(computer.containers.size).toBe(2);
-  } finally {
-    process.env.PATH = path;
-  }
+  });
+});
+
+it("keeps a container of the service it took over that may hold work, stopped", async () => {
+  const at = await world();
+  const computer = new MemoryComputer();
+  await hosted(computer, "service").create("t1-aaaa1111", spec);
+  mkdirSync(join(at.workDir, "environments", "docker"), { recursive: true });
+  writeFileSync(
+    join(at.workDir, "tasks", "t1", "environment.json"),
+    JSON.stringify({
+      runtime: "docker",
+      id: "t1-aaaa1111",
+      spec: { ...spec, workspace: { mode: "inside", path: at.copy } },
+      entered: { kept: [], lent: [] },
+    }),
+  );
+  await handOver(at);
+  await withDocker(async () => {
+    // Each start of the first mate sweeps again.
+    for (const _ of [1, 2])
+      await endJoinedContainers({
+        homeData: at.homeData,
+        resourcesDir: ".",
+        log: () => {},
+        hostOf: () => hosted(computer, "service"),
+      });
+  });
+  expect([...computer.containers.values()].map(({ running }) => running)).toEqual([false]);
 });

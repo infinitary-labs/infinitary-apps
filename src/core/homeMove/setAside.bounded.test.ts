@@ -421,4 +421,62 @@ describe("a removal leaves what a person asked to keep and what this home still 
           }
     expect(asked).toBe(4 * 4 * 3 * 4);
   });
+
+  /**
+   * INF-25897: a later start here ends a container that no record names, so
+   * the record of one that may hold work stays wherever a move set it aside.
+   */
+  it("keeps the record of each container that may hold work, over every set of the places one can be in", async () => {
+    const entered = JSON.stringify({
+      runtime: "docker",
+      id: "t1",
+      entered: { kept: [] },
+      spec: {},
+    });
+    const sharing = JSON.stringify({ runtime: "docker", id: "t1", spec: {} });
+    const parents = [
+      "crewmates",
+      join("made-since", "crewmates"),
+      join("made-since", "2-crewmates"),
+      join("handed-over", "crewmates"),
+      join("work", "tasks"),
+    ];
+    for (const record of [entered, entered.slice(0, 20)])
+      for (const takeOver of [null, MOVE])
+        for (let held = 0; held < 2 ** parents.length; held++) {
+          const homeData = join(realpathSync(scratchDir("infinitary-set-aside-held-")), "userData");
+          const aside = asideOf(homeData, MOVE);
+          const stays: string[] = [];
+          for (const [at, parent] of parents.entries()) {
+            const file = join(aside, parent, "t1", "environment.json");
+            const holds = (held & (1 << at)) !== 0;
+            put(file, holds ? record : sharing);
+            put(join(dirname(file), "notes.md"), "old notes");
+            if (holds) stays.push(file);
+          }
+          put(join(aside, "joined", "home.json"), "the way back");
+          if (takeOver) stays.push(join(aside, "joined", "home.json"));
+          const folders = foldersOf(homeData, null, takeOver);
+
+          await folders.remove(MOVE);
+
+          const says = `${record}, takeover ${takeOver}, held ${held}`;
+          expect([says, await folders.list()]).toEqual([says, []]);
+          const left = placesIn(aside).filter((at) => !at.endsWith("/"));
+          expect([says, left.map((at) => join(aside, at)).sort()]).toEqual([says, stays.sort()]);
+          rmSync(dirname(homeData), { recursive: true, force: true });
+        }
+  });
+
+  it("takes nothing while a place that may hold such a record cannot be listed", async () => {
+    const homeData = join(realpathSync(scratchDir("infinitary-set-aside-held-")), "userData");
+    const aside = asideOf(homeData, MOVE);
+    put(join(aside, "work", "tasks"), "a file in the folder's place");
+    put(join(aside, "crewmates", "t9", "notes.md"), "old notes");
+    const before = filesOf(homeData);
+    const folders = foldersOf(homeData);
+    expect(await folders.list()).toEqual([]);
+    await folders.remove(MOVE);
+    expect(filesOf(homeData)).toEqual(before);
+  });
 });

@@ -8,7 +8,13 @@ import { readInstalled } from "../helper/background";
 import { takeFolderWithin } from "../helper/lock";
 import { homeWorkId } from "../helper/movedHomeWork";
 import { removeTreeSync } from "../removeWhole";
-import { finishHandOver, handedOverDir, handOverWork, madeSinceOf } from "./handOver";
+import {
+  finishHandOver,
+  type HandedOverContainers,
+  handedOverDir,
+  handOverWork,
+  madeSinceOf,
+} from "./handOver";
 import {
   HandOverJournal,
   type HandOverStep,
@@ -161,7 +167,7 @@ export type JoinWorkOptions = {
   beforeStep?: (index: number, step: HandOverStep) => void;
   /** A test's look before each step an undo takes back; throwing `JoinCutShort` ends the app there. */
   beforeUndo?: (step: HandOverStep) => void;
-};
+} & HandedOverContainers;
 
 /** Thrown by a test's `beforeStep` where the app would end part way: nothing is taken back until the next start. */
 export class JoinCutShort extends Error {}
@@ -267,6 +273,8 @@ export async function joinWorkHere(options: JoinWorkOptions): Promise<JoinOutcom
       journal,
       log,
       now,
+      resourcesDir: options.resourcesDir,
+      hostOf: options.hostOf,
     });
     joining.finished = true;
     save();

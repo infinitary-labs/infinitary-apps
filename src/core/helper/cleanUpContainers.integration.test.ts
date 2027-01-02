@@ -1,42 +1,28 @@
-import { execFileSync, spawn } from "node:child_process";
-import {
-  chmodSync,
-  cpSync,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { createServer } from "node:net";
-import { dirname, join, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+import { chmodSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { PassThrough } from "node:stream";
 import { text } from "node:stream/consumers";
 import { OWN_IDENTITY } from "@shared/codeNames";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { apartExec } from "../../../tests/helpers/apartExec";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { MemoryComputer } from "../../../tests/worker-environments/memoryRuntime";
-import { ContainerDriver } from "../../../worker-environments/drivers/container/driver.ts";
-import { nameOf } from "../../../worker-environments/drivers/container/ledger.ts";
-import { providerFailed } from "../../../worker-environments/lib/protocol.ts";
+import {
+  ANSWERS_ALL,
+  answering,
+  containerWorld,
+  type HeldWork,
+  inEach,
+  installContainerApp,
+  run,
+  TASK,
+  textAt,
+  WORK,
+} from "../../../tests/helpers/containerWork";
 import { JoinedHome } from "../devices/joinedHome";
 import { endEveryContainer } from "../environments/computerEnvironments";
-import { inProcess } from "../environments/containerDriver";
-import { DriverHost } from "../environments/driverHost";
-import { TaskEnvironments } from "../environments/taskEnvironments";
-import { configureGitRoute } from "../hostEnv";
-import { git } from "../workspace/git";
-import { forgetInside } from "../workspace/insideCopy";
 import { syncTaskClone } from "../workspace/taskClone";
 import { cleanUp } from "./cleanUp";
 import { runCli } from "./cli";
-import { PlacedTasks } from "./placedTasks";
 import { helperWords } from "./words";
-import { WorkingCopies } from "./workingCopies";
 
 /**
  * Removing a computer while its tasks' containers hold work (docs/helper.md,
@@ -54,31 +40,6 @@ vi.setConfig({ testTimeout: 180_000, hookTimeout: 180_000 });
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
-
-/** What a command does inside, each file of that work with its text where this process may read it, and what the container then stays for. */
-const WORK: Record<string, { make: string; files: Record<string, string | null>; holds?: string }> =
-  {
-    nothing: { make: "true", files: {} },
-    "a commit and an edit": {
-      make: "echo committed >work.txt; git add -A; git commit -qm work; echo edited >README.md",
-      files: { "work.txt": "committed\n", "README.md": "edited\n" },
-    },
-    "a repository of its own": {
-      make: "mkdir -p tools/kit; git -C tools/kit init -q; echo plan >tools/kit/plan.md",
-      files: { "tools/kit/plan.md": "plan\n" },
-      holds: "tools/kit",
-    },
-    "a file git cannot read": {
-      make: "echo closed >closed.txt",
-      files: { "closed.txt": null },
-      holds: "closed.txt",
-    },
-    "both of these": {
-      make: "mkdir -p tools/kit; git -C tools/kit init -q; echo plan >tools/kit/plan.md; echo closed >closed.txt",
-      files: { "tools/kit/plan.md": "plan\n", "closed.txt": null },
-      holds: "tools/kit, closed.txt",
-    },
-  };
 
 const THERE = "its clone there";
 
@@ -103,8 +64,6 @@ const WORKED_THERE: Record<string, string> = {
   "a staged file, taken away again": "echo mine >mine.txt; git add mine.txt; rm mine.txt",
 };
 
-const ANSWERS_ALL = Number.POSITIVE_INFINITY;
-
 /** How a container that holds `both of these` came to stay beside the folder a person then works in. */
 const LEFT = {
   "a removal asked": (one: World) => answering(one, ANSWERS_ALL).remove(),
@@ -118,186 +77,43 @@ const LEFT = {
   },
 };
 
-const TASK = "t1";
-const PERSON = ["Crew", "crew@example.test"];
-const path = process.env.PATH;
 const worlds = new Map<string, World>();
 
 type World = Awaited<ReturnType<typeof world>>;
 
-/** A computer that runs one task in a container, whose command did `make`; `start` puts it back there, without what is `gone`. */
+/** A computer that runs one task in a container, whose command did `make`, as its first mate removes it. */
 async function world(make: string) {
-  const root = join(realpathSync(scratchDir("cleanup-containers-")), "a folder");
-  const dataDir = join(root, "app-home");
-  const resourcesDir = join(root, "resources");
-  const scripts = join(resourcesDir, "worker-environments");
-  const exec = join(scripts, "drivers/container/exec.sh");
-  mkdirSync(join(scripts, "drivers/container"), { recursive: true });
-  // The driver keeps its record here, by which a sweep knows the runtime was used.
-  mkdirSync(join(dataDir, "environments", "docker"), { recursive: true });
-  symlinkSync(resolve("worker-environments/helpers"), join(scripts, "helpers"));
-  const insideOf = apartExec(exec, dataDir);
-  let computer = new MemoryComputer();
-  const ends: Promise<unknown>[] = [];
-  /** How often the container app was asked, and after how many it stops answering. */
-  const app = { asked: 0, answers: Number.POSITIVE_INFINITY, silent: false };
-  const ask = async () => {
-    app.silent = app.asked >= app.answers;
-    if (app.silent) throw providerFailed("the container app does not answer", true);
-    app.asked++;
-  };
-  const hostOf = (_runtime: string, scriptsDir: string) => {
-    const driver = new ContainerDriver(computer.runtime("app", ask), computer.ledger());
-    const host = new DriverHost({
-      driver: {
-        command: "/bin/sh",
-        args: [join(scriptsDir, "drivers/container/exec.sh"), "docker", join(root, "ledger")],
-      },
-      owner: "this-app",
-      connect: () => inProcess(driver),
-    });
-    const start = host.exec.bind(host);
-    host.exec = async (...given) => {
-      await ask();
-      const started = await start(...given);
-      ends.push(started.ended);
-      return started;
-    };
-    return host;
-  };
-
-  const origin = join(root, "origin.git");
-  const seed = join(root, "seed");
-  await git(root, ["init", "--quiet", "--bare", "--initial-branch=main", origin]);
-  await git(root, ["clone", "--quiet", origin, seed]);
-  writeFileSync(join(seed, "README.md"), "# website\n");
-  await git(seed, ["add", "-A"]);
-  const [name, email] = PERSON;
-  const me = ["-c", `user.name=${name}`, "-c", `user.email=${email}`];
-  await git(seed, [...me, "commit", "-qm", "start"]);
-  await git(seed, ["push", "--quiet", "origin", "HEAD:main"]);
-
-  const copies = new WorkingCopies(dataDir, {
-    runtimeFact: async (runtime) => ({ runtime, state: "ready" }),
+  const one = await containerWorld(make, "work", ({ dataDir }) => {
+    new JoinedHome(dataDir, () => {}).leave({ name: "MacBook Pro", reason: "removed", at: 1 }, []);
   });
-  const none = undefined;
-  const { dir } = await copies.prepare(TASK, { origin }, none, none, none, none, none, "docker");
-  const tasks = new PlacedTasks(dataDir, copies.worktreesDir);
-  const { root: record, evidence } = tasks.ensure(TASK);
-  tasks.writeState(TASK, { turn: 1, seq: 1, kept: 1, closed: false });
-  const inApp = () =>
-    new TaskEnvironments({
-      stateDir: join(dataDir, "environments"),
-      scriptsDir: scripts,
-      owner: "this-app",
-      folderOf: (taskId) => join(dataDir, "tasks", taskId),
-      runsInside: () => true,
-      copyInside: true,
-      hostOf,
-    });
-  const environments = inApp();
-  const task = { taskId: TASK, runtime: "docker" as const, cwd: dir, folders: [evidence] };
-  const { enter } = await environments.open(task);
-  await run(enter, make, dir);
-  await environments.dispose();
-  new JoinedHome(dataDir, () => {}).leave({ name: "MacBook Pro", reason: "removed", at: 1 }, []);
-
-  const { id } = JSON.parse(readFileSync(join(record, "environment.json"), "utf8")) as {
-    id: string;
-  };
-  const inside = insideOf(id, dataDir);
-  const first = computer;
-  const saved = `${root} as it was`;
-  const all = { recursive: true, verbatimSymlinks: true, preserveTimestamps: true };
-  for (const folder of [dataDir, inside]) cpSync(folder, join(saved, folder), all);
-
+  const { dataDir, resourcesDir, hostOf, dir } = one;
   return {
-    dataDir,
-    dir,
-    record,
-    app,
-    container: nameOf(id),
-    /** Where each file of the work is that stands now. */
-    inContainer: (file: string) => join(insideOf(id, dir), file),
-    computer: () => computer,
+    ...one,
     remove: () => cleanUp({ dataDir, resourcesDir, background: null, hostOf }),
     /** What a start of the app here does, as once the computer joined again. */
     restart: () => endEveryContainer({ dataDir, resourcesDir, hostOf, log: () => {} }),
     /** What anything else does that asks for the task's work, such as its home. */
     look: async () => {
-      const copy = await inApp().copyInside(TASK);
+      const copy = await one.inApp().copyInside(TASK);
       if (copy) await syncTaskClone(dir, { copy });
     },
-    /** The next try is another process, which remembers nothing of what came out. */
-    forget: () => forgetInside(id),
-    start: (gone = THERE) => {
-      for (const folder of [dataDir, inside]) {
-        rmSync(folder, { recursive: true, force: true });
-        cpSync(join(saved, folder), folder, all);
-      }
-      for (const folder of GONE[gone]?.(dir) ?? []) rmSync(folder, { recursive: true });
-      const closed = join(insideOf(id, dir), "closed.txt");
-      if (existsSync(closed)) chmodSync(closed, 0);
-      computer = new MemoryComputer();
-      for (const [key, one] of first.containers) computer.containers.set(key, { ...one });
-      for (const [key, one] of first.claims) computer.claims.set(key, one);
-      for (const [key, one] of first.marks) computer.marks.set(key, one);
-      // The next try can be another process, which remembers nothing of what came out.
-      forgetInside(id);
-    },
-    ended: () => Promise.all(ends),
   };
 }
 
-async function run(enter: string, command: string, cwd: string): Promise<void> {
-  const [name, email] = PERSON;
-  const child = spawn(enter, ["-c", `{ ${command}\n} 2>&1`], {
-    cwd,
-    env: {
-      PATH: process.env.PATH,
-      GIT_AUTHOR_NAME: name,
-      GIT_AUTHOR_EMAIL: email,
-      GIT_COMMITTER_NAME: name,
-      GIT_COMMITTER_EMAIL: email,
-    },
-  });
-  const ended = new Promise((done) => child.once("close", done));
-  const out = await text(child.stdout);
-  expect(await ended, out).toBe(0);
-}
+let uninstall = () => {};
 
 beforeAll(async () => {
-  const shared = realpathSync(scratchDir("cleanup-containers-bin-"));
-  writeFileSync(join(shared, "docker"), "", { mode: 0o755 });
-  writeFileSync(join(shared, "key"), "the-tasks-key\n");
-  process.env.PATH = `${shared}:${path}`;
-  const server = createServer();
-  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  const { port } = server.address() as { port: number };
-  await new Promise((done) => server.close(done));
-  configureGitRoute({
-    endpoint: `http://127.0.0.1:${port}`,
-    helper: "/unused",
-    hosts: () => ["github.com"],
-    resetHosts: () => ["github.com"],
-    taskKey: () => join(shared, "key"),
-    fetchKey: () => join(shared, "key"),
-    operationKey: () => ({ file: "", done: () => {} }),
-  });
+  uninstall = await installContainerApp();
   await Promise.all(
     Object.entries(WORK).map(async ([kind, { make }]) => worlds.set(kind, await world(make))),
   );
 });
 
 afterAll(async () => {
-  process.env.PATH = path;
   // An exec removes its own folder once it ends, which this process has to live to see.
   await Promise.all([...worlds.values()].map((one) => one.ended()));
-  configureGitRoute(undefined);
+  uninstall();
 });
-
-const textAt = (file: string, readable: boolean) =>
-  !existsSync(file) ? undefined : readable ? readFileSync(file, "utf8") : null;
 
 /** What `work status` says of `dataDir`. */
 async function statusOf(dataDir: string): Promise<string> {
@@ -327,18 +143,12 @@ async function statusOf(dataDir: string): Promise<string> {
   return said;
 }
 
-/** From here the container app answers `answers` times. */
-function answering(one: World, answers: number): World {
-  Object.assign(one.app, { asked: 0, answers, silent: false });
-  return one;
-}
-
 /** One try of the removal, with the container app answering `answers` times, and what must hold after it. */
 async function tryRemoval(
   kind: string,
   answers: number,
   at: string,
-  work: Omit<(typeof WORK)[string], "make"> = WORK[kind] as (typeof WORK)[string],
+  work: Omit<HeldWork, "make"> = WORK[kind] as HeldWork,
 ): Promise<void> {
   const one = worlds.get(kind) as World;
   const { files, holds } = work;
@@ -383,7 +193,7 @@ async function tryRemoval(
 /** Tries the removal again for every answer after which the app stops, and says how many it takes whole. */
 async function cutEverywhere(kind: string, one: World, gone: string): Promise<number> {
   for (let answers = 0; ; answers++) {
-    one.start(gone);
+    one.start(GONE[gone]?.(one.dir));
     const at = `${kind}, cut after ${answers}`;
     await tryRemoval(kind, answers, at);
     const whole = !one.app.silent;
@@ -415,22 +225,13 @@ const seenIn = (dir: string) =>
     { cwd: dir, encoding: "utf8" },
   );
 
-/** Does `use` with every world at once, and ends only once all have, so a failure leaves none at work in the next test. */
-async function inEach<T>(use: (kind: string, one: World) => Promise<T>): Promise<T[]> {
-  const all = await Promise.allSettled([...worlds].map(([kind, one]) => use(kind, one)));
-  return all.map((one) => {
-    if (one.status === "rejected") throw one.reason;
-    return one.value;
-  });
-}
-
 describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "a removal while a container holds work",
   () => {
     it.each(Object.keys(GONE))(
       "never deletes the container before its work stays elsewhere, wherever its app stops answering, with %s",
       async (gone) => {
-        const counts = await inEach((kind, one) => cutEverywhere(kind, one, gone));
+        const counts = await inEach(worlds, (kind, one) => cutEverywhere(kind, one, gone));
         expect(Math.min(...counts)).toBeGreaterThan(5);
       },
     );
@@ -513,7 +314,7 @@ describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     );
 
     it("ends nothing and removes no record while the tasks' folder cannot be listed", async () => {
-      await inEach(async (kind, one) => {
+      await inEach(worlds, async (kind, one) => {
         one.start();
         answering(one, ANSWERS_ALL);
         const { dataDir, dir, record } = one;

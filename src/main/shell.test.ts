@@ -395,6 +395,52 @@ describe("the app as a view of another Mac", () => {
     });
   });
 
+  it("keeps a container that may hold work when it steps down, stopped, and its note names it", async () => {
+    const pro = await otherMac();
+    const grant = await claimLink(await pro.link(), { kind: "view", name: "MacBook Air" });
+    const userData = scratchDir("infinitary-shell-home-");
+    writeFileSync(join(userData, "firstmate.db"), "the record");
+    await withDockerStandIn(async (docker) => {
+      const held = await docker.open(userData, "t1-aaaa1111");
+      docker.close();
+      // What the app keeps of a container with the working copy inside.
+      const path = join(userData, "worktrees", "t1");
+      const record = join(userData, "crewmates", "t1");
+      for (const dir of [path, record]) mkdirSync(dir, { recursive: true });
+      writeFileSync(
+        join(record, "environment.json"),
+        JSON.stringify({
+          runtime: "docker",
+          id: "t1-aaaa1111",
+          spec: { network: { egress: "open" }, workspace: { mode: "inside", path } },
+          entered: { kept: [], lent: [] },
+        }),
+      );
+      const air = shell();
+      (air.own.core.paths as { userData?: string }).userData = userData;
+      const tasks = { get: () => ({ title: "Fix the header" }) };
+      Object.assign(air.own.core.services, { tasks });
+      const earlier = { task: "Fix the title", at: 1, text: "Pushed the fix." };
+      air.startCore.mockImplementation((async (hooks?: {
+        onHomeMoved?: (handOver: HomeHandOver | null) => void;
+      }) => {
+        const steppedDown = { from: "Mac Studio", at: 2, since: 1, lines: [earlier] };
+        const name = "Mac Studio";
+        hooks?.onHomeMoved?.({ move: "took-over-1", grant, homeNumber: 2, name, steppedDown });
+        return air.own.core;
+      }) as unknown as () => Promise<typeof air.own.core>);
+      await air.shell.start();
+      await air.until(() => air.relaunch.mock.calls.length === 1);
+      expect(docker.held()).toEqual([held]);
+      expect(docker.runs(held)).toBe(false);
+      const [first, ...rest] = air.joined.steppedDown()?.lines ?? [];
+      expect(first?.task).toBe("Fix the header");
+      expect(first?.text).toContain(held);
+      expect(first?.text).toContain(path);
+      expect(rest).toEqual([earlier]);
+    });
+  });
+
   // The home that took over set these aside, since their commands were written for this computer
   // (docs/leftover-programs.md, "A takeover"): this computer's own work runs them.
   it("takes each task's stops from the record it sets aside into its own work when it steps down", async () => {

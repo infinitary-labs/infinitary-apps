@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, sep } from "node:path";
 import { promisify } from "node:util";
 import * as m from "@shared/i18n/messages.generated";
 import { failureLine } from "@shared/i18n/saidError";
@@ -29,6 +29,7 @@ import { signInsNeed } from "./leavingSignIns";
 import { cleansSetAside } from "./outsideWordsSetAside";
 import { pendingNeeds } from "./pendingMove";
 import { firstMateLivesIn, HOME_MOVING, MOVED_AWAY_DIR } from "./record";
+import { containerRecordsIn } from "./setAsideTasks";
 
 const execFileAsync = promisify(execFile);
 
@@ -102,22 +103,31 @@ const holdsAny = (dir: string): Promise<boolean> =>
 /**
  * What a removal takes from `move`'s folder, by place in it: the whole
  * folder, or everything beside what stays, which is the `joined` folder the
- * first mate living here still reads after a takeover and what a person
- * asked to keep that an earlier version's hand-over set aside with the work.
+ * first mate living here still reads after a takeover, what a person asked to
+ * keep that an earlier version's hand-over set aside with the work, and each
+ * record of a container that may hold work, without which a later start here
+ * would take that container for an empty one (`TaskEnvironments.sweep`).
  */
 async function removable(aside: string, move: string, takeOver: string | null): Promise<string[]> {
-  const inside = await names(aside);
-  const joinedStays = move === takeOver && inside.includes(JOINED_DIR);
-  const kept: string[] = [];
+  // While nobody can tell which records it holds, none of it goes.
+  const kept = await containerRecordsIn(aside).catch(() => null);
+  if (kept === null) return [];
+  if (move === takeOver && (await names(aside)).includes(JOINED_DIR)) kept.push(JOINED_DIR);
   for (const name of ASKED_TO_KEEP)
-    if (await holdsAny(join(aside, WORK_DIR, name))) kept.push(name);
-  if (!joinedStays && kept.length === 0) return inside.length > 0 ? [WHOLE] : [];
-  const inWork = kept.length > 0 ? await names(join(aside, WORK_DIR)) : [];
-  return inside.flatMap((name) => {
-    if (joinedStays && name === JOINED_DIR) return [];
-    if (kept.length === 0 || name !== WORK_DIR) return [name];
-    return inWork.filter((inner) => !kept.includes(inner)).map((inner) => join(name, inner));
+    if (await holdsAny(join(aside, WORK_DIR, name))) kept.push(join(WORK_DIR, name));
+  if (kept.length > 0) return beside(aside, kept);
+  return (await names(aside)).length > 0 ? [WHOLE] : [];
+}
+
+/** Everything in the folder `aside` but the places `kept` in it, each by the highest folder that holds none of them. */
+async function beside(aside: string, kept: readonly string[], at = ""): Promise<string[]> {
+  const places = (await names(join(aside, at))).map((name) => join(at, name));
+  const each = places.map((place) => {
+    if (kept.includes(place)) return [];
+    const within = kept.filter((one) => one.startsWith(`${place}${sep}`));
+    return within.length > 0 ? beside(aside, within, place) : [place];
   });
+  return (await Promise.all(each)).flat();
 }
 
 /** `du -sk`'s sizes added up, in bytes; null when it printed none. */

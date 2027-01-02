@@ -71,6 +71,7 @@ import { endCopyingGit } from "./copyingGit";
 import {
   finishHandOver,
   HANDED_OVER_FILE,
+  type HandedOverContainers,
   handOverWork,
   madeSinceOf,
   UNHEARD_FILE,
@@ -251,7 +252,7 @@ export type HandOverHost = {
   beforeStep?: (index: number, step: HandOverStep) => void;
   /** A test's look before each step an undo takes back; a throw stands in for the app ending there. */
   beforeUndo?: (step: HandOverStep) => void;
-};
+} & HandedOverContainers;
 
 /** Whether the data folder keeps Secrets of its own, sealed by this computer's keychain. */
 function keepsSecrets(homeData: string): boolean {
@@ -709,6 +710,8 @@ export class IncomingHomeMove {
       move,
       journal,
       log: this.options.log,
+      resourcesDir: host.resourcesDir,
+      hostOf: host.hostOf,
     });
     const copies = handed.tasks.map((task) => task.copy);
     this.options.log(

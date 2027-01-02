@@ -1336,12 +1336,12 @@ export async function startApp(
         ...(windowless ? { headless: true } : {}),
         ...(windowless
           ? {
-              endRun: (how: "moved" | "restart", held: string | null) => {
+              endRun: (how: "moved" | "restart", held: string | null, containers?: string[]) => {
                 if (how === "restart") {
                   life.endToStartAgain("restart");
                   return;
                 }
-                life.endForGood([RUN_WORDS.movedAway, ...(held ? RUN_WORDS.recordLeft(held) : [])]);
+                life.endForGood([RUN_WORDS.movedAway, ...RUN_WORDS.leftHere(held, containers)]);
               },
             }
           : {}),

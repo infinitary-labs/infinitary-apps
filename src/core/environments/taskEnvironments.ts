@@ -126,6 +126,8 @@ export type StayingContainer = {
   taskId: string;
   /** Its app, and its name in that app's own list; absent when its record cannot be read. */
   at?: { runtime: ContainerRuntime; name: string };
+  /** Its task's working copy on this computer, by that record. */
+  copy?: string;
   /** The files or repositories it stays for (`Saved`), as a refusal names them; absent while its work could not be read. */
   holds?: string;
 };
@@ -152,6 +154,8 @@ export type TaskEnvironmentsOptions = {
   owner: string;
   /** A task's own folder on this computer. Nothing directly in it is shared. */
   folderOf: (taskId: string) => string;
+  /** Where else that folder may be, once a change of first mate set it aside. It throws while that cannot be told. */
+  asideOf?: (taskId: string) => Promise<readonly string[]>;
   /** Whether the task's commands run in a container, as its own record says, whether or not one is open. */
   runsInside: (taskId: string) => boolean;
   /** The computer's line of heavy runs, which counts each container once; none where it has no line. */
@@ -1148,12 +1152,32 @@ export class TaskEnvironments {
         silent.some(({ runtime }) => !kept || sameApp(runtime, kept.runtime));
       // One that shares this computer's folders, or never took the copy in, has no work they lack.
       if (!stays || kept === undefined || (kept && !kept.entered)) continue;
+      // Not here: a cloud sandbox stops by its own lease.
+      if (kept?.runtime === CLOUD) continue;
       staying.push(stayingOf(taskId, kept, this.#options.owner));
       // Its runtime may have stopped answering before the sweep came to it.
       if (anew && kept && !kept.stood && !answered(kept)) await this.#leaveTo(taskId);
     }
     const told = new Set(staying.flatMap(({ taskId, holds }) => (holds ? [taskId] : [])));
     return { ended: left.every(({ taskId = "" }) => told.has(taskId)), staying };
+  }
+
+  /**
+   * Whether a record in one of the task's folders set aside says that this one
+   * may hold work. Nothing is read from it then: the folder here is another
+   * first mate's task's by now, or a person's. One that cannot be read may
+   * name it, so it counts.
+   */
+  async #heldByAside(taskId: string, id: string): Promise<boolean> {
+    for (const folder of (await this.#options.asideOf?.(taskId)) ?? []) {
+      const kept = await readKept(join(folder, KEPT_FILE)).catch(() => null);
+      if (kept === null) return true;
+      if (kept?.id !== id || !kept.entered) continue;
+      const { repositories, unread = repositories } = saidOf(kept);
+      // A cloud sandbox at rest said that it holds no more than came here.
+      if (unread?.length || (await this.#asks(kept))) return true;
+    }
+    return false;
   }
 
   /** From here a person may work in the task's folder on this computer, whose reading would replace what they do. */
@@ -1182,7 +1206,12 @@ export class TaskEnvironments {
             const kept = await readKept(this.#keptFile(taskId));
             if ((await readKept(this.#leftFile(taskId)))?.id === id)
               return await this.#deleteLeft(taskId);
-            if (kept?.id !== id) return await host.destroy(id);
+            if (kept?.id !== id) {
+              if (!(await this.#heldByAside(taskId, id))) return await host.destroy(id);
+              if (at.runtime !== CLOUD) await host.stop(id);
+              // i18n-exempt: a log line
+              throw new Error("a change of first mate set aside the record of work it may hold");
+            }
             await this.#endClosed(taskId, kept, anew);
             await this.#forget(taskId);
           } catch (error) {
@@ -1419,8 +1448,10 @@ async function holding(
 function stayingOf(taskId: string, kept: Kept | null, owner: string): StayingContainer {
   const { repositories = [], unread = [] } = kept ? saidOf(kept) : {};
   const holds = named([...repositories, ...unread]);
+  const copy = kept && folderHere(kept);
   return {
     taskId,
+    ...(copy ? { copy } : {}),
     ...(kept && kept.runtime !== CLOUD
       ? { at: { runtime: kept.runtime, name: PROGRAMS[kept.runtime].listedAs(kept.id, owner) } }
       : {}),
@@ -1428,7 +1459,7 @@ function stayingOf(taskId: string, kept: Kept | null, owner: string): StayingCon
   };
 }
 
-/** Those of `owner` a removal left (`endAll`), by the records it kept for them in `tasksDir`. */
+/** Those of `owner` that may hold work only they have, by the records in `tasksDir`, such as the ones a removal left (`endAll`). */
 export async function stayingIn(tasksDir: string, owner: string): Promise<StayingContainer[]> {
   const tasks = await readdir(tasksDir).catch((): string[] => []);
   const each = tasks.map(async (taskId) => {

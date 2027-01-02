@@ -3595,7 +3595,12 @@
     {
       "from": "homeMove",
       "to": "environments",
-      "why": "destroys the containers a computer's work service opened, once the first mate took over its work"
+      "why": "brings out what the containers of a computer's tasks hold and ends them, as its first mate steps down or takes over its work service's tasks"
+    },
+    {
+      "from": "environments",
+      "to": "homeMove",
+      "why": "finds a container's record that a change of first mate set aside, so that one which may hold work stays"
     },
     {
       "from": "browser",

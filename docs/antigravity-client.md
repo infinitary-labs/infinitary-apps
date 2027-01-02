@@ -174,8 +174,12 @@ Once that sign-in exits 0, it asks the program once more the same way, and a ses
 A row's Sign in does the same.
 The sign-in check, the offer check, a crewmate and the allowance read each run in a folder of the app's own whose token path under each name either is absent or links to the program's own token file of that name (`linkAgyOwnSignIn`), so a link to an account folder from before or a token the program wrote there goes first.
 One of those names is no token but the empty marker of a unified sign-in kept as a file, `antigravity-oauth-token-unified-session`.
-On WSL, in a container, over SSH or with no session bus, agy 1.6.7 keeps that sign-in as files and looks for the token and the marker in the `--gemini-dir` folder alone.
+On WSL, in a container, in an SSH session or with no session bus, agy 1.6.7 keeps that sign-in as files and looks for the token and the marker in the `--gemini-dir` folder alone.
 Without the marker there it answers signed out, while `agy acp --login` refuses a second sign-in because the person's own home holds it (#2565).
+The program chooses between files and the keyring from the environment it is started in,
+and the app's worker on Linux is a service with no `SSH_*` variables:
+a sign-in made in an SSH terminal on plain Linux may be kept as files that the program the app starts does not look for,
+so Google's page may open again.
 On a Mac the sign-in is in the login keychain and the program looks in the person's own home instead,
 for `.gemini/antigravity-unified-session`,
 so these folders need no copy of that one;
@@ -333,8 +337,11 @@ and runs the report only after that check exits 0.
 Both runs have the program's automatic update off (`AGY_CLI_DISABLE_AUTO_UPDATE=true`) and its account line hidden (`AGY_CLI_HIDE_ACCOUNT_INFO=true`), and set `HOME` (and `USERPROFILE` on Windows, since `agy` is a Go program), because neither `agy -p` nor `agy usage` takes `--gemini-dir`.
 A folder account's home is `<account>/home`, with `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`.
 A legacy terminal account's home is `usage-home` inside the account's folder, made afresh for each read and removed after it; its sign-in stays the Terminal's, in the login keychain, which macOS finds under the home folder, so on macOS that home's `Library/Keychains` links to the person's own (`prepareAntigravityReadHome`), and the link goes before the home is removed.
-The program (1.5.30 and later) finds a unified sign-in, the one it shares with Google's desktop app, only when its home holds `.gemini/antigravity-unified-session`, an empty file it writes at that sign-in; without it `agy usage --json` answers "Please sign in to view account usage" and exits 1 (#1965, #855).
+The program (1.5.30 and later) shares a unified sign-in with Google's desktop app.
+It finds one in the system keyring only when its home holds `.gemini/antigravity-unified-session`, an empty file it writes at that sign-in.
+Without that file `agy usage --json` answers "Please sign in to view account usage" and exits 1 (#1965, #855).
 So on every system, when the program's own home (`HOME`, `USERPROFILE` on Windows) holds that file, `usage-home` gets an empty file of the same name, made with the home and removed with it; the person's own file is never read, linked or changed.
+A unified sign-in kept as files needs the marker beside its token instead, which `linkAgyOwnSignIn` links into `usage-home` with the token.
 With no account folder to read in, nothing runs.
 The program itself is found in the person's own environment (`~/.local/bin` first), never in the read's home.
 Each run starts in a process group of its own; when it ends, by its answer, its time limit or its output limit, the whole group is stopped (`SIGTERM`, then `SIGKILL` two seconds later), so no tool server it started keeps running.

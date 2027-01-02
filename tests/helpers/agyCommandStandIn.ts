@@ -75,8 +75,8 @@ export type AgyCommandScenario = {
   usage?: AgyCommandPlay;
   acp?: AgyScenario;
   /**
-   * Plays a program signed in through the unified sign-in (agy 1.5.30 and
-   * later): `agy usage` finds it only when its home (`USERPROFILE` on
+   * Plays a program whose unified sign-in is in the system keyring (agy 1.5.30
+   * and later): `agy usage` finds it only when its home (`USERPROFILE` on
    * Windows) holds `.gemini/antigravity-unified-session`, and otherwise
    * answers as agy 1.6.0 does with no sign-in it can find: its own words on
    * stderr (`tests/fixtures/antigravity/usage-signed-out.txt`) and exit 1.

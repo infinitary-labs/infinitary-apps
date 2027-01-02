@@ -57,7 +57,7 @@ export async function antigravityInstructionsText(
   if (skippedText) parts.push(skippedText);
   if (skipped.length > 0) c.spec.projectFilesSkipped?.(skipped);
   const personal = c.spec.personalResources
-    ? personalResources(
+    ? await personalResources(
         c.spec.personalRoot ?? c.home,
         new Set(projectSkills.map((skill) => skill.name)),
         // The program is given no plugin's files, so its skills stay out

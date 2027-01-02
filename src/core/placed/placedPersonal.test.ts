@@ -58,11 +58,11 @@ describe("the home's personal set on a computer that runs work", () => {
     const at = await world(undefined, { personal: { home } });
     const sends = () => at.ordered.filter((channel) => channel === "inf:session:personal").length;
     const kept = () => personalFingerprintOf(join(at.dataDir, "personal", "current"));
-    const home_ = () => personalFingerprint(personalSetFiles(home, undefined).files);
+    const home_ = async () => personalFingerprint((await personalSetFiles(home, undefined)).files);
 
     // Its contact brings it the home's set: one send, the same fingerprint on both.
     await expect.poll(sends).toBe(1);
-    expect(kept()).toBe(home_());
+    expect(kept()).toBe(await home_());
 
     model([{ text: "Done." }, { text: "Done." }]);
     await at.start("t-one");
@@ -78,7 +78,7 @@ describe("the home's personal set on a computer that runs work", () => {
     await at.start("t-three");
     await expect.poll(() => api.requests.length).toBe(3);
     expect(sends()).toBe(2);
-    expect(kept()).toBe(home_());
+    expect(kept()).toBe(await home_());
     expect(served()).toContain("The home's edited rule.");
     for (const absent of ["The home's first rule.", "The computer's own rule."])
       expect(served(), absent).not.toContain(absent);
@@ -87,7 +87,7 @@ describe("the home's personal set on a computer that runs work", () => {
     await at.restartComputer();
     await at.inReach();
     expect(sends()).toBe(2);
-    expect(kept()).toBe(home_());
+    expect(kept()).toBe(await home_());
   });
 
   // The captain's feature request: the skills of turned-on Claude Code

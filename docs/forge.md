@@ -2339,6 +2339,7 @@ such as one an app update or a change in instructions renewed,
 or one with no saved session to end,
 is not told that it waits in line either:
 that notice is one timeline line (`DependencySteers.tellMergeLine`).
+A passed run is delivered while the task repairs a held batch ("A held batch").
 Every other host row opens a repair,
 except one answering the rested conversation's own work or a priority notice,
 which reopens it (`OWN_WORK_ROWS`,
@@ -2365,7 +2366,16 @@ and a failed check climbing as before).
 ### A repair of an approved change
 
 Once the builder rested, a host row that asks for work - a failed own check, a batch rebuild or one that left the change out, a moved or closed base, a failed batch trial, a refused repair, the approval leaving its line, a kept merge that stopped, pull request comments, a review handoff, a merge card behind, or any other - opens a fresh conversation on the same task instead of the builder's own (INF-10951 part 2; `repairLane.ts`, `repairConversations.ts`).
-A row that answers what the rested conversation started itself - its background job's exit, a run it started or reran, a check-back or timed wait it set, a write, secret use, program or browser handoff it asked for, or a change to a task a card it put up names - or that tells it its task's priority changed reopens the conversation the record names instead, even beside a row asking for work, since a repair would read the result without the work that asked for it (`OWN_WORK_ROWS`).
+A row that answers what the rested conversation started itself - its background job's exit,
+a run it started or reran,
+a check-back or timed wait it set,
+a write,
+secret use,
+program or browser handoff it asked for,
+a change to a task a card it put up names,
+or the end of the checks of a held batch it repairs - or that tells it its task's priority changed reopens the conversation the record names instead,
+even beside a row asking for work,
+since a repair would read the result without the work that asked for it (`OWN_WORK_ROWS`).
 It routes as a grounded fix of the approved version (rule R6, Normal; `TaskMoves.planRepair`, `repairShape`), the captain's named model, premium ask and escalation floor still winning, and opens through the renewal seam told why (`CrewmateRestart` `repair`): the task's key, the earlier transcript, its first brief, the approved version, that the saved story stands, and the `conflictRepair` rules that keep or end the approval (`docs/claude-client.md`).
 A change its batch sent back and a held batch of one (the batch's own check failed on a batch of that change alone) open their repair at the builder's own model and effort instead, since they repair the change's own fault.
 A kept merge that stops on a conflict, a version past the approved one, or a removal from the host's merge queue sends the task one typed row per stop and version (`kept-merge-stopped`), which opens that repair; the first mate hears once that it was sent and steers nothing (`keptStopSentNote`).
@@ -4302,6 +4312,30 @@ The app runs no check again and files no issue, label or claim.
 For any project's same-repository GitHub Actions batch pull request workflow, a cancelled job that ended with no runner, no steps and GitHub's hosted-runner allocation refusal annotation reads as pending while the attempt is running, and reads as passed after the attempt completes (without cancellation) only when a passing job in the same attempt whose name carries `[infinitary-recovery]` declares an `infinitary-recovered: <originalId>-><replacementId>[,...]` notice naming a distinct passing replacement job in that same attempt (`readAllocationRecovery`, `src/core/forge/providers/github/checkReads.ts`).
 A batch of one that fails wakes its own crewmate through the failed-check wake like any failed check, and its merge reads that the checks of its batch failed.
 At a version the captain's approval still covers, that wake and a merge card's refusal give the repair's route alone, a new version declared with `conflictRepair` (`coveredNextStep`, `docs/delivery-rigor.md` "No second card for an approved version").
+The first failure holds the batch while its other checks still run,
+so the end of the checks reaches the batch's repair,
+or a batch of one's own crewmate,
+in the `batch-checks-ended` wake (`src/core/orchestrator/batchChecksEndedWake.ts`).
+It goes once for each end:
+when a whole reading shows no check running,
+and again only once a check ran again or came to another result (`afterReading`,
+`src/core/batches/checksEnd.ts`);
+a reading cut short tells nothing and forgets nothing.
+It names every failed check, the cancelled ones, and those that failed earlier and passed since (`BatchHold.everRed`).
+Beside a failed check it names each check on the same path whose name adds words before the failed one's own, which a check that runs its tests again often does (`alikeInName`):
+a likeness of names, so the wake says to read what ran there before counting it as a rerun.
+It reaches the repair's crewmate also while its own approved fix waits in line,
+since the hold keeps that line closed,
+and while a combine that stops leaves the batch held at that version, as one does once a held change's approval ended (`heldStill`),
+and it answers and releases nothing:
+the batch stays held until the repair answers or its checks pass.
+For the same reason a run the repair watches wakes it when it passes, which any other resting crewmate reads as a timeline line (`repairsHeldBatch`, `src/core/orchestrator/ownBatches.ts`).
+Evidence:
+`src/core/batches/batches.checksEnd.bounded.test.ts` (when it goes,
+over every order of readings up to its bound),
+`batches.checksEnd.test.ts` (one held batch's readings replayed from its first failure to its last) and `src/core/orchestrator/ownBatches.checksEnd.test.ts` (who hears it,
+a passed rerun reaching a resting repair,
+and the stalled notice when only the fix's place in line is open).
 A batch of several reaches the first mate once for each held version, as the `batch-held` wake (`BATCH_HELD_OPENING`, `src/core/orchestrator/noticeWakes.ts`).
 The first mate starts one repair task with the `batch-repair` skill and no card, unless a task already repairs that batch (`resources/runbooks/batches/skills/batch-repair`).
 It marks that task with `repairs_batch` in `spawn_crewmate`'s shape,
@@ -4544,7 +4578,17 @@ starts no second run (`docs/runbooks.md`,
 Each pass reads the run's checks at its commit (`followTrial`), and the batch's pull request description, the Batches panel's details card and the batch's box in Settings say its checks run with the fix before approval.
 The batches view names the run while it stands, failed or passed included, with its push time and how its checks last read (`fixRun`), so the panel and Settings say whether the checks with the fix are running, still running after one failed, failed or passed, instead of a fix that will join; `checkingFix` names it only until it fails, for an older side.
 A generated commit the project's checks add on the run is written again and stands as the run's commit, as on any batch.
-A run that fails keeps the hold at the batch's version, its fix's version stands failed on the fix's batch check, and the fix's crewmate and the batch's repair, where another task, each hear it once in the `batch-trial-failed` wake; an approval of that version leaves the batch held and puts the fix in line at the next pass, or at Try again or a send-back when either comes first, so the combine takes it (`approvedFixInLine`).
+A run that fails keeps the hold at the batch's version,
+its fix's version stands failed on the fix's batch check,
+and the fix's crewmate and the batch's repair,
+where another task,
+each hear it once in the `batch-trial-failed` wake,
+and once more,
+in the `batch-checks-ended` wake,
+when checks that still ran then have ended;
+an approval of that version leaves the batch held and puts the fix in line at the next pass,
+or at Try again or a send-back when either comes first,
+so the combine takes it (`approvedFixInLine`).
 Checks at the run's commit that then read otherwise end the failure, as they end a held version's hold.
 A run that passes waits for the fix's approval and merges nothing.
 Approved at the run's version and commit message once it passed,
@@ -4625,7 +4669,9 @@ or its task waits on something that ends by itself (a watched run or checks,
 background work,
 another task,
 a scheduled continuation or an allowance reset;
-never the captain's decision or Start),
+never the captain's decision or Start,
+nor its own change's place in the batch line once that change's checks are done,
+which the hold itself keeps open: `TaskWait.line`),
 while a review or repair assessment of the repair's task is at work (running or starting),
 waits on something that ends by itself as above,
 or has a card up (an idle review kept for proof moves nothing),

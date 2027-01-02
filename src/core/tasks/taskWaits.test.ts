@@ -10,6 +10,10 @@ import { TaskProtocol } from "./taskProtocol";
 import { TaskService } from "./taskService";
 import { taskWaitsOf } from "./taskWaits";
 
+const done = { name: "build", state: "success" as const };
+const running = { name: "build", state: "pending" as const };
+const place = { name: "infinitary/queue", state: "pending" as const };
+
 // INF-2197 item 3 / INF-2215: all standing waits, no inferred deadlines or historical declarations.
 describe("approved desktop task wait projection", () => {
   it("keeps simultaneous current watches, a held dependency and an owned job with their own events", () => {
@@ -56,6 +60,36 @@ describe("approved desktop task wait projection", () => {
       ]);
       expect(waits[0]).toMatchObject({ taskKeys: [owner.key], since: 960000 });
       expect(waits.find((wait) => wait.kind === "job")?.label).toBe("Website build");
+    } finally {
+      db.close();
+    }
+  });
+
+  // Batch #4073: an approved fix's checks read as still running for 51 minutes while only its place
+  // in the batch line was open, which a held batch never ends by itself.
+  it.each<[string, { name: string; state: "success" | "pending" }[], object, true | undefined]>([
+    ["only its place in line open", [done, place], {}, true],
+    ["a check of its own open too", [running, place], {}, undefined],
+    ["nothing open", [done], {}, undefined],
+    ["a reading cut short", [done, place], { complete: false }, undefined],
+    ["a reading of another version", [done, place], { headSha: "older-head" }, undefined],
+  ])("says a checks wait is left with the batch line alone: %s", (_, items, reading, line) => {
+    const db = openInMemoryDatabase();
+    try {
+      const tasks = new TaskService({ db, strict: true, now: () => 1_000_000 });
+      seedTask(tasks, { id: "work", title: "Publish the website", status: "completed" });
+      seedDelivery(tasks, "work", {
+        headSha: "website-head",
+        ciWatch: { head: "website-head", since: 900000, nextAt: 1060000, tries: 1 },
+        checks: { headSha: "website-head", items, absenceDeclared: false, ...reading },
+      });
+      const waits = taskWaitsOf({
+        record: mustTask(tasks, "work"),
+        holding: [],
+        since: {},
+        decision: false,
+      });
+      expect(waits.map((wait) => [wait.kind, wait.line])).toEqual([["checks", line]]);
     } finally {
       db.close();
     }

@@ -338,13 +338,14 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   expect(facing()).toEqual(["back"]);
 
   // Section: on a long back the bars step aside by the same rule, and the reply box stays at the card's edge.
-  for (let index = 0; index < 8; index++)
-    says("crewmate", "The reading keeps each rule whole. ".repeat(8));
-  await expect.poll(() => messages().length).toBe(14);
-  await stageAtRest();
   const end = () => scroller().scrollHeight - scroller().clientHeight;
-  // It follows its newest message while read at its foot.
-  await expect.poll(() => end() - scroller().scrollTop).toBeLessThan(2);
+  // It follows its newest message while read at its foot. Together they would open at the first of them.
+  for (let index = 0; index < 8; index++) {
+    says("crewmate", "The reading keeps each rule whole. ".repeat(8));
+    await expect.poll(() => messages().length).toBe(7 + index);
+    await expect.poll(() => end() - scroller().scrollTop).toBeLessThan(2);
+  }
+  await stageAtRest();
   await scrolledTo(0);
   await barsStill();
   expect(reading()).toBe(false);

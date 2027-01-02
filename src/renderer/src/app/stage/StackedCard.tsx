@@ -51,7 +51,7 @@ import { AskedLine } from "../../cards/AskedLine";
 import { afterMergeParts } from "../../cards/afterMergeStrip";
 import { pressQueuedNote } from "../../cards/annotationBridge";
 import { answersLine } from "../../cards/answersLine";
-import { useAsStood } from "../../cards/asStood";
+import { AsStood, CardTurnsAway, useAsStood } from "../../cards/asStood";
 import { BroughtOver } from "../../cards/BroughtOver";
 import { BuildSplit, buildPickWords } from "../../cards/BuildSplit";
 import { useBodyWouldScroll } from "../../cards/bodyWouldScroll";
@@ -195,6 +195,8 @@ export type StackedCardProps = {
   away?: boolean;
   /** The place under the back's reply box where the same choices go while the back is drawn. */
   backChoices?: HTMLElement | null;
+  /** The card turns from its back, whose choices stay as they stood (`CardTurnsAway`). */
+  backTurnsAway?: boolean;
   /**
    * Whether its head draws Point at: wherever the card's field is drawn, under
    * it or at its thread's foot (the captain's ask, INF-9039).
@@ -242,6 +244,7 @@ export function StackedCard({
   onTurn,
   away = false,
   backChoices = null,
+  backTurnsAway = false,
   pointAt = false,
   corner = true,
   threadWorking = false,
@@ -1143,10 +1146,10 @@ export function StackedCard({
             .map(drawGroup)}
       </>
     ) : undefined;
-  const footer = useAsStood(footerOf(false), !away);
-  const backFoot = useAsStood(
-    backChoices && (
-      <>
+  const footer = useAsStood(footerOf(false));
+  const backFoot = backChoices && (
+    <CardTurnsAway.Provider value={backTurnsAway}>
+      <AsStood>
         {error && (
           <div style={{ padding: "0 16px var(--space-2)" }}>
             <ActionError text={error} />
@@ -1164,9 +1167,8 @@ export function StackedCard({
         >
           {footerOf(true)}
         </div>
-      </>
-    ),
-    away,
+      </AsStood>
+    </CardTurnsAway.Provider>
   );
   return (
     <>

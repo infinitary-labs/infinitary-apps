@@ -2,6 +2,7 @@ import { waitingElsewhereLines } from "@shared/filesWaiting";
 import { waitingForCard, waitingReader } from "../app/filesWaiting";
 import { useShellStore } from "../app/store";
 import { useMinute } from "../design/core/useMinute";
+import { useAsStood } from "./asStood";
 
 /**
  * The lines above a card's reply field, one for each device where pictures or
@@ -9,12 +10,12 @@ import { useMinute } from "../design/core/useMinute";
  * (docs/card-authoring.md, "Files that wait elsewhere").
  */
 export function FilesElsewhere({ cardId }: { cardId: string }) {
-  const waiting = useShellStore((s) => waitingForCard(s, cardId) !== undefined);
+  const waiting = useAsStood(useShellStore((s) => waitingForCard(s, cardId) !== undefined));
   return waiting ? <Lines cardId={cardId} /> : null;
 }
 
 function Lines({ cardId }: { cardId: string }) {
-  const waiting = useShellStore((s) => waitingForCard(s, cardId));
+  const waiting = useAsStood(useShellStore((s) => waitingForCard(s, cardId)));
   const thisMac = useShellStore((s) => s.thisMac);
   // A time said today reads as a date once the day is over.
   const now = useMinute();

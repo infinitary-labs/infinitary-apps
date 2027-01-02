@@ -41,7 +41,7 @@ export class TopDocuments {
 
   constructor(
     private readonly top: string,
-    private readonly judge: (url: string) => boolean,
+    private readonly judge: (url: string, load: string) => boolean,
     /** Chrome's own protocol, past the hold. */
     private readonly send: ProtocolSend,
     /** The page is past a refused document and answers again. */
@@ -54,7 +54,7 @@ export class TopDocuments {
     const { left } = this;
     // What the host left is refused without asking the policy twice.
     if (left && (left.load === load || left.url === url)) return false;
-    const allowed = this.judge(url);
+    const allowed = this.judge(url, load);
     // A held page's requests for its own files come here too.
     if (allowed && !left && this.refused === URL.parse(url)?.origin) this.refused = undefined;
     return allowed;

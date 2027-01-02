@@ -355,7 +355,15 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   const asksOfAnswers = input.own === undefined;
   const tops = new TopDocuments(
     targetId,
-    (at) => open.allow({ url: at, topLevel: true, frame: false }),
+    (at, load) => {
+      const sent = sentThrough?.id === load ? [...sentThrough.urls] : [];
+      return open.allow({
+        url: at,
+        topLevel: true,
+        frame: false,
+        ...(sent.length > 0 ? { sentThrough: sent } : {}),
+      });
+    },
     toChrome,
     () => {
       readTitle();

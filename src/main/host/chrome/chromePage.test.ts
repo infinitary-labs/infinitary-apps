@@ -198,6 +198,61 @@ describe("a Chrome page whose site asks for a client certificate", () => {
 });
 
 describe("a page in the person's own Chrome", () => {
+  it("is asked about with the addresses that redirected it there, which a refused page never names", async () => {
+    const asked: unknown[] = [];
+    const chrome = await driveChromePage({
+      pipe: { send: async () => ({}) },
+      sessionId: SESSION,
+      targetId: TARGET,
+      events: new Proxy({}, { get: () => () => undefined }),
+      open: {
+        allow: (request: { url: string; sentThrough?: readonly string[] }) => {
+          asked.push([request.url, request.sentThrough]);
+          return !request.url.includes("bank");
+        },
+        onRefused: () => undefined,
+      },
+      viewport: { width: 1280, height: 800 },
+      grants: new AskGrants(),
+      pictureFromStream: false,
+      claims: () => false,
+      showWindow: async () => undefined,
+      close: () => undefined,
+      own: {
+        popup: () => undefined,
+        keepsFrom: [],
+        file: () => undefined,
+        setFiles: async () => undefined,
+      },
+    } as unknown as ChromePageInput);
+    const course = ["https://a.test/", "https://hop.test/", "https://bank.test/"];
+    const load = (id: string, urls: string[]) => {
+      urls.forEach((url, at) => {
+        const request = { url, method: "GET", headers: {} };
+        const document = { type: "Document", resourceType: "Document", frameId: TARGET, request };
+        const redirect = at > 0 ? { redirectResponse: { status: 302 } } : {};
+        chrome.message(
+          "Network.requestWillBeSent",
+          { ...document, ...redirect, requestId: id },
+          SESSION,
+        );
+        chrome.message(
+          "Fetch.requestPaused",
+          { ...document, requestId: `${id}-${at}`, networkId: id },
+          SESSION,
+        );
+      });
+    };
+    load("first", course);
+    load("second", ["https://bank.test/"]);
+    expect(asked).toEqual([
+      ["https://a.test/", undefined],
+      ["https://hop.test/", ["https://a.test/"]],
+      ["https://bank.test/", ["https://a.test/", "https://hop.test/"]],
+      ["https://bank.test/", undefined],
+    ]);
+  });
+
   it("is told to the core when Chrome shows one it kept whole, and the host loads nothing in its place", async () => {
     const BANK = "https://bank.example/";
     const sent: string[] = [];

@@ -1979,6 +1979,7 @@ Sites that share one sign-in service send their browsers to the same page, which
 So a request card offers a kept sign-in only when its entry covers both the page and the site the browser came from, and the grant holds the click to the same rule.
 Each page keeps the sites it came through since an address was last opened in it, that address's own site first even when the site redirected at once (`through`, `src/core/browser/cameFrom.ts`).
 A site that only redirected the page on, and showed nothing, counts as one it came through: each engine names those addresses when the page opens (`onNavigated`, `sentThrough`, `src/core/host.ts`).
+Where the redirect leads to an address kept out of the person's own Chrome, no page opens there, so Google Chrome names them with the request it asks about (`allow`).
 An entry kept before its own way was redirected through a page it does not name is not offered until the captain signs in there again, which names that page.
 A window a page opens starts from its opener's, a move between profiles carries them, and Back and Forward return to where that page came from; past an opened address, that is unknown.
 A page that leaves the person's own Chrome takes them too,

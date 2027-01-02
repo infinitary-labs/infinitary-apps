@@ -259,11 +259,13 @@ describe("a kept sign-in is offered only where it covers the page and where the 
   });
 
   it.each([
-    ["its site sent it on to the shared page", false, undefined],
-    ["the person took its tab there from a site nothing told of", true, "reports.example"],
-  ])(
+    ["its site sent it on to the shared page", "forum", [], undefined],
+    ["a link to another site redirected there", "reports", [SOURCES.forum], undefined],
+    ["a link to the kept site redirected there", "forum", [SOURCES.reports], "reports.example"],
+    ["the person took its tab there", "forum", undefined, "reports.example"],
+  ] as const)(
     "knows where a page that left the person's own Chrome came from only where it was told: %s",
-    async (_, personsWay, offered) => {
+    async (_, from, sentThrough, offered) => {
       const signIns = new WebSignIns(scratchDir("infinitary-web-sign-ins-"), () => 1_000);
       signIns.record("reports.example", { automatic: false, via: [LOGIN] });
       const h = harness({
@@ -275,16 +277,16 @@ describe("a kept sign-in is offered only where it covers the page and where the 
           title: (taskId) => taskId,
         },
       });
-      await open(h, SOURCES.forum);
+      await open(h, SOURCES[from]);
       const tab = h.pages.at(-1) as FakePage;
       expect(tab.inOwnChrome).toBeDefined();
       expect(factOf(h)).not.toHaveProperty("offer");
-      if (personsWay) {
+      if (!sentThrough) {
         const { session, generation } = factOf(h);
         await h.browsers.takeControl("t1", { session, generation });
         tab.current = login;
         await h.browsers.returnControl("t1", { session, generation });
-      } else expect(tab.opened.allow({ url: login, topLevel: true })).toBe(false);
+      } else expect(tab.opened.allow({ url: login, topLevel: true, sentThrough })).toBe(false);
       for (let turn = 0; turn < 12; turn += 1) await flush();
       expect(h.pages.at(-1)?.inOwnChrome).toBeUndefined();
       expect(factOf(h).site).toBe(LOGIN);

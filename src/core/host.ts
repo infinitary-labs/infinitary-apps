@@ -425,9 +425,17 @@ export type HostBrowserOpen = HostPageEvents & {
    * `page` is the address of the document that asked, or of its page, as
    * the engine knows it: a page's own requests to a server on this computer
    * that its top-level move reached go through, and no other's
-   * (docs/task-browser.md, "Where a page may go").
+   * (docs/task-browser.md, "Where a page may go"). `sentThrough` names the
+   * addresses that redirected the page's own load to `url`, in order: a
+   * refused one is never told of by `onNavigated`.
    */
-  allow: (request: { url: string; topLevel: boolean; frame?: boolean; page?: string }) => boolean;
+  allow: (request: {
+    url: string;
+    topLevel: boolean;
+    frame?: boolean;
+    page?: string;
+    sentThrough?: readonly string[];
+  }) => boolean;
   /**
    * The headers the organization adds to a request to `url` before it
    * leaves (`browserRequestHeaders`, docs/task-browser.md, "An

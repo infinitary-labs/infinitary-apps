@@ -366,6 +366,8 @@ export type PageRequest = {
   frame?: boolean;
   /** The address of the document that asked, or of its page, as the engine knows it. */
   page?: string;
+  /** The addresses that redirected a page's own load here, in order, where the engine knows them. */
+  sentThrough?: readonly string[];
 };
 
 /**

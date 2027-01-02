@@ -25,7 +25,7 @@ import {
   siteOf,
   withoutFragment,
 } from "./browserRecord";
-import { openedIn } from "./cameFrom";
+import { movedTo, openedIn } from "./cameFrom";
 import { isLoopbackHost, type PageRequest } from "./destinations";
 
 /**
@@ -488,7 +488,7 @@ export class OwnChromeUse {
     const kept = this.choice?.uses(taskId) ? this.kept(taskId, url) : "asks-first";
     if (!kept) return true;
     browser.notices.block(url.host, kept);
-    if (request.topLevel) this.leaveFor(taskId, browser, request.url);
+    if (request.topLevel) this.leaveFor(taskId, browser, request.url, request.sentThrough);
     return false;
   }
 
@@ -504,9 +504,15 @@ export class OwnChromeUse {
     return true;
   }
 
-  private leaveFor(taskId: string, browser: Browser, url: string): void {
+  private leaveFor(
+    taskId: string,
+    browser: Browser,
+    url: string,
+    sentThrough: readonly string[] = [],
+  ): void {
     void this.core.serial(taskId, async () => {
       if (this.core.browsers.get(taskId) !== browser || !browser.own) return;
+      for (const one of sentThrough) movedTo(browser, browser.current, one, true);
       await this.core.moveProfile(taskId, browser, "fresh", url);
       if (this.core.browsers.get(taskId) !== browser) return;
       // A page that could not reopen is not left where it may not be.

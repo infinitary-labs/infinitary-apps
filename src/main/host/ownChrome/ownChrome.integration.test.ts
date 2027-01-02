@@ -74,6 +74,8 @@ function tasks(rig: OwnChromeRig, workingCopy?: string, ownWindow = false) {
   const yes = new Set<string>();
   const sites = [LISTED];
   const theirs: HostBrowserPage[] = [];
+  /** Each of the pages' own addresses refused there, by the addresses that redirected it. */
+  const sentThrough = new Map<string, readonly string[] | undefined>();
   const h = harness({
     timer: (ms, fn) => {
       const timer = setTimeout(fn, ms);
@@ -91,7 +93,14 @@ function tasks(rig: OwnChromeRig, workingCopy?: string, ownWindow = false) {
         ready: rig.app.ready,
         gap: rig.app.gap,
         open: async (input: HostOwnChromeOpen) => {
-          const page = await rig.app.open(input);
+          const page = await rig.app.open({
+            ...input,
+            allow: (request) => {
+              const allowed = input.allow(request);
+              if (!allowed && request.topLevel) sentThrough.set(request.url, request.sentThrough);
+              return allowed;
+            },
+          });
           theirs.push(page);
           return page;
         },
@@ -99,7 +108,7 @@ function tasks(rig: OwnChromeRig, workingCopy?: string, ownWindow = false) {
     },
   });
   onTestFinished(() => h.browsers.closeAll());
-  return { ...h, yes, sites, theirs, fresh: h.pages };
+  return { ...h, yes, sites, theirs, sentThrough, fresh: h.pages };
 }
 
 /** What the extension's button does on each of the task's tabs, as Chrome holds it. */
@@ -336,7 +345,7 @@ describe.skipIf(!ownChromeProgram)("a task's pages in the person's own Chrome", 
   it("never load a site listed to ask first, by any way a page has, until the task has a yes", async () => {
     const rig = await ownChromeRig({ site: web.port });
     await rig.startChrome();
-    const { browsers, theirs, fresh, yes } = tasks(rig);
+    const { browsers, theirs, sentThrough, fresh, yes } = tasks(rig);
     const person = await rig.person();
     // The site already answers loads by its own worker, which needs no request.
     await person.send("Target.createTarget", { url: `https://mail.${LISTED}/serves-itself` });
@@ -361,6 +370,7 @@ describe.skipIf(!ownChromeProgram)("a task's pages in the person's own Chrome", 
       // A page's own move goes on in Infinitary's own browser; anything else of it is refused where it is.
       expect(text.includes("is kept out of the captain's own Chrome"), name).toBe(!stays);
     }
+    expect(sentThrough.get(`${INBOX}?redirect`)).toEqual([`${NEWS}/to-the-bank`]);
     await browsers.forTask("parts").navigate({ url: `${NEWS}/parts` });
     await until(() => ran("socket", "worker-socket"));
     await browsers.forTask("patched").navigate({ url: `${NEWS}/patched` });

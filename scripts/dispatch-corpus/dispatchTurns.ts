@@ -64,8 +64,9 @@ const OPERATE_TOOLS = [
   // escalation, a card that repeats another, and a fact for the knowledge.
   "flag_missed_escalation",
   "flag_duplicate",
-  "mark_merge_scope",
   "record_knowledge",
+  // The app requests this mark to check whether a private direction affects merges.
+  "mark_merge_scope",
   // A flagged case can publish an offer, recover its effect and guide affected work.
   "correction_case",
 ];

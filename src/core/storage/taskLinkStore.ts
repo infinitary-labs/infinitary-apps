@@ -78,20 +78,39 @@ const INCIDENT = `WHERE l.to_id IN (SELECT value FROM json_each(?))
                          OR l.from_id IN (SELECT value FROM json_each(?))
                       ORDER BY l.created_at, l.to_id, l.type, l.rowid`;
 
-/** The links into the first list of tasks and out of the second, each `blocks` link with its blocker's row facts. */
+/**
+ * Which links the live supervision pass needs: incoming waits, outgoing
+ * waits and filings, and incoming `related` links from decisions only, so
+ * other `related` history is not read (#3450).
+ */
+// i18n-exempt: SQL, never shown to a person
+const LIVE_INCIDENT = `WHERE (l.to_id IN (SELECT value FROM json_each(?)) AND l.type = 'blocks')
+                         OR (l.from_id IN (SELECT value FROM json_each(?)) AND l.type IN ('blocks', 'discovered-from'))
+                         OR (l.to_id IN (SELECT value FROM json_each(?)) AND l.type = 'related'
+                             AND EXISTS (SELECT 1 FROM tasks asking WHERE asking.id = l.from_id AND asking.kind = 'decision'))
+                      ORDER BY l.created_at, l.to_id, l.type, l.rowid`;
+
+/** The waits into the first list of tasks, waits and filings out of the second and decision links into the third, each `blocks` link with its blocker's row facts. */
 // i18n-exempt: SQL, never shown to a person
 export const LINKS_WITH_BLOCKERS = `SELECT l.*, t.id, t.key, t.title, t.status, t.closed_reason,
                   t.created_at AS blocker_created_at, t.started_at
              FROM task_links l LEFT JOIN tasks t ON l.type = 'blocks' AND t.id = l.from_id
-             ${INCIDENT}`;
+             ${LIVE_INCIDENT}`;
 
-/** Every link touching the tasks, given twice as JSON, each `blocks` link with its closed blocker's row facts. */
+/**
+ * Every link touching the tasks, skipping `related` edges whose other end is
+ * off the board (`shown`), each `blocks` link with its closed blocker's row
+ * facts: closed history linked `related` to a live task is neither drawn nor
+ * read by the board (#3450).
+ */
 // i18n-exempt: SQL, never shown to a person
 export const LINKS_WITH_CLOSED_BLOCKERS = `SELECT l.*, l.rowid AS insertion, t.key, t.parent_id, t.status, t.activity,
               t.created_at AS task_created_at, t.closed_at
        FROM task_links l LEFT JOIN tasks t ON l.type = 'blocks' AND t.id = l.from_id AND t.status IN ('done','dropped')
-       WHERE l.from_id IN (SELECT value FROM json_each(?))
-          OR l.to_id IN (SELECT value FROM json_each(?))
+       WHERE (l.from_id IN (SELECT value FROM json_each(?))
+              AND (l.type != 'related' OR l.to_id IN (SELECT value FROM json_each(?))))
+          OR (l.to_id IN (SELECT value FROM json_each(?))
+              AND (l.type != 'related' OR l.from_id IN (SELECT value FROM json_each(?))))
        ORDER BY l.created_at, l.from_id, l.to_id`;
 
 type WithBlocker = Row &
@@ -109,14 +128,20 @@ function fromRow(row: Row): TaskLink {
 }
 
 /**
- * Each task's links in and out, every type, as one synchronous read has
- * read them so far (the task writer's read projection). A write hides both
- * maps from its own reads and empties them when it ends, so what they hold
- * is never older than the read that holds them.
+ * Each task's links as one synchronous read has read them so far (the task
+ * writer's read projection): `linksTo` and `linksFrom` hold complete lists of
+ * every link type, while `blocksTo`, `blocksFrom` and `discoveredFrom` hold
+ * typed wait and filing lists primed without reading incoming `related` history.
+ * A write hides these maps from its own reads and empties them when it ends, so
+ * what they hold is never older than the read that holds them.
  */
 export type SharedLinkReads = {
   linksTo: Map<string, TaskLink[]>;
   linksFrom: Map<string, TaskLink[]>;
+  blocksTo?: Map<string, TaskLink[]>;
+  blocksFrom?: Map<string, TaskLink[]>;
+  discoveredFrom?: Map<string, TaskLink[]>;
+  relatedDecisions?: Map<string, string[]>;
 };
 
 export class TaskLinkStore {
@@ -162,27 +187,40 @@ export class TaskLinkStore {
    */
   listTo(toId: string, type?: TaskLinkType): TaskLink[] {
     const shared = this.shared();
-    if (shared)
+    if (shared) {
+      if (type === "blocks" && shared.blocksTo) {
+        const known = shared.blocksTo.get(toId);
+        if (known) return known;
+        const all = shared.linksTo.get(toId);
+        if (all) return ofType(all, "blocks");
+        return sharedList(shared.blocksTo, toId, () => this.readTo(toId, "blocks"));
+      }
       return ofType(
         sharedList(shared.linksTo, toId, () => this.readTo(toId)),
         type,
       );
+    }
     return type ? this.readTo(toId, type) : this.readTo(toId);
   }
 
   private readTo(toId: string, type?: TaskLinkType): TaskLink[] {
+    const readTyped = (kind: TaskLinkType) =>
+      prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown to a person
+        "SELECT * FROM task_links WHERE to_id = ? AND type = ? ORDER BY created_at, type, rowid",
+      ).all(toId, kind);
     const rows = (
-      type
-        ? prepared(
-            this.db,
-            "SELECT * FROM task_links WHERE to_id = ? AND type = ? ORDER BY created_at, type, rowid",
-          ).all(toId, type)
-        : presentationRead(this.db, "task_links", toId, "incoming", () =>
-            prepared(
-              this.db,
-              "SELECT * FROM task_links WHERE to_id = ? ORDER BY created_at, type, rowid",
-            ).all(toId),
-          )
+      type === "blocks"
+        ? presentationRead(this.db, "task_links", toId, "incomingBlocks", () => readTyped(type))
+        : type
+          ? readTyped(type)
+          : presentationRead(this.db, "task_links", toId, "incoming", () =>
+              prepared(
+                this.db,
+                "SELECT * FROM task_links WHERE to_id = ? ORDER BY created_at, type, rowid",
+              ).all(toId),
+            )
     ) as Row[];
     return rows.map(fromRow);
   }
@@ -193,20 +231,34 @@ export class TaskLinkStore {
    */
   listFrom(fromId: string, type?: TaskLinkType): TaskLink[] {
     const shared = this.shared();
-    if (shared)
+    if (shared) {
+      const typed =
+        type === "blocks"
+          ? shared.blocksFrom
+          : type === "discovered-from"
+            ? shared.discoveredFrom
+            : undefined;
+      if (typed && type) {
+        const known = typed.get(fromId);
+        if (known) return known;
+        const all = shared.linksFrom.get(fromId);
+        if (all) return ofType(all, type);
+        return sharedList(typed, fromId, () => this.readFrom(fromId, type));
+      }
       return ofType(
         sharedList(shared.linksFrom, fromId, () => this.readFrom(fromId)),
         type,
       );
+    }
     return type ? this.readFrom(fromId, type) : this.readFrom(fromId);
   }
 
   /**
    * The OR returns an internal edge once. For a fixed destination the
    * to_id term is constant, so this order also gives listTo's rowid ties.
-   * Only publish complete lists: the other end can have unrelated links.
+   * Only publish complete all-type lists: the other end can have unrelated links.
    */
-  prime(ids: readonly string[], blockers?: TaskStore): void {
+  prime(ids: readonly string[]): void {
     const shared = this.shared();
     if (!shared) return;
     const to = new Map<string, TaskLink[]>();
@@ -216,19 +268,69 @@ export class TaskLinkStore {
       if (!shared.linksFrom.has(id)) from.set(id, []);
     }
     if (!to.size && !from.size) return;
-    const args = [JSON.stringify([...to.keys()]), JSON.stringify([...from.keys()])];
     // i18n-exempt: SQL, never shown to a person
-    const sql = blockers ? LINKS_WITH_BLOCKERS : `SELECT l.* FROM task_links l ${INCIDENT}`;
-    const rows: unknown[] = prepared(this.db, sql).all(...args);
-    for (const row of rows as (Row | WithBlocker)[]) {
+    const rows = prepared(this.db, `SELECT l.* FROM task_links l ${INCIDENT}`).all(
+      JSON.stringify([...to.keys()]),
+      JSON.stringify([...from.keys()]),
+    ) as Row[];
+    for (const row of rows) {
       const link = fromRow(row);
       to.get(link.toId)?.push(link);
       from.get(link.fromId)?.push(link);
-      if (blockers && "id" in row && row.id !== null && !from.has(row.id))
-        blockers.primeCoverageRow({ ...row, created_at: row.blocker_created_at });
     }
     for (const [id, links] of to) shared.linksTo.set(id, links);
     for (const [id, links] of from) shared.linksFrom.set(id, links);
+  }
+
+  /**
+   * Minute-pass read-ahead, in one statement: primes incoming `blocks`,
+   * outgoing `blocks` and `discovered-from` and incoming related decision ids
+   * into the typed maps (never `linksTo` or `linksFrom`), alongside blocker
+   * row facts, so other `related` history is not read (#3450).
+   */
+  primeLive(ids: readonly string[], blockers: TaskStore): void {
+    const shared = this.shared();
+    if (
+      !shared?.blocksTo ||
+      !shared.blocksFrom ||
+      !shared.discoveredFrom ||
+      !shared.relatedDecisions
+    )
+      return;
+    const to = new Map<string, TaskLink[]>();
+    const from = new Map<string, TaskLink[]>();
+    const discovered = new Map<string, TaskLink[]>();
+    const decisions = new Map<string, string[]>();
+    for (const id of ids) {
+      if (!shared.blocksTo.has(id)) to.set(id, []);
+      if (!shared.blocksFrom.has(id)) from.set(id, []);
+      if (!shared.discoveredFrom.has(id)) discovered.set(id, []);
+      if (!shared.relatedDecisions.has(id)) decisions.set(id, []);
+    }
+    if (!to.size && !from.size && !discovered.size && !decisions.size) return;
+    const fromKeys = new Set([...from.keys(), ...discovered.keys()]);
+    const rows = prepared(this.db, LINKS_WITH_BLOCKERS).all(
+      JSON.stringify([...to.keys()]),
+      JSON.stringify([...fromKeys]),
+      JSON.stringify([...decisions.keys()]),
+    ) as WithBlocker[];
+    for (const row of rows) {
+      const link = fromRow(row);
+      if (link.type === "blocks") {
+        to.get(link.toId)?.push(link);
+        from.get(link.fromId)?.push(link);
+        if (row.id !== null && !fromKeys.has(row.id))
+          blockers.primeCoverageRow({ ...row, created_at: row.blocker_created_at });
+      } else if (link.type === "discovered-from") {
+        discovered.get(link.fromId)?.push(link);
+      } else if (link.type === "related") {
+        decisions.get(link.toId)?.push(link.fromId);
+      }
+    }
+    for (const [id, links] of to) shared.blocksTo.set(id, links);
+    for (const [id, links] of from) shared.blocksFrom.set(id, links);
+    for (const [id, links] of discovered) shared.discoveredFrom.set(id, links);
+    for (const [id, asking] of decisions) shared.relatedDecisions.set(id, asking);
   }
 
   private readFrom(fromId: string, type?: TaskLinkType): TaskLink[] {
@@ -254,27 +356,40 @@ export class TaskLinkStore {
     return rows.map(fromRow);
   }
 
-  /** Only a shown row has its complete incoming list, including an empty one. */
+  /** Share a shown board row's complete incoming `blocks` list (board links omit off-board `related`). */
   shareIncoming(id: string, links: readonly TaskLink[]): void {
     const shared = this.shared();
-    if (!shared || shared.linksTo.has(id)) return;
-    shared.linksTo.set(
+    if (!shared?.blocksTo || shared.blocksTo.has(id)) return;
+    shared.blocksTo.set(
       id,
-      [...links].sort(
-        (a, b) =>
-          a.createdAt - b.createdAt ||
-          (a.type < b.type ? -1 : a.type > b.type ? 1 : 0) ||
-          (insertion.get(a) ?? 0) - (insertion.get(b) ?? 0),
-      ),
+      links
+        .filter((link) => link.type === "blocks")
+        .sort(
+          (a, b) => a.createdAt - b.createdAt || (insertion.get(a) ?? 0) - (insertion.get(b) ?? 0),
+        ),
     );
   }
 
-  /** Every edge from or to one of these tasks, oldest first, as `listAll` orders them. */
-  listTouching(ids: readonly string[], closed?: Map<string, ClosedBlocker>): TaskLink[] {
+  /**
+   * Every edge from or to one of these tasks, oldest first, as `listAll`
+   * orders them. When `closed` is given (board reads), `related` edges whose
+   * other end is outside `shown` (defaulting to `ids`) are omitted (#3450).
+   */
+  listTouching(
+    ids: readonly string[],
+    closed?: Map<string, ClosedBlocker>,
+    shown?: ReadonlySet<string>,
+  ): TaskLink[] {
     if (ids.length === 0) return [];
     const json = JSON.stringify(ids);
     if (closed) {
-      const rows = prepared(this.db, LINKS_WITH_CLOSED_BLOCKERS).all(json, json) as (Row & {
+      const visible = shown ? JSON.stringify([...shown]) : json;
+      const rows = prepared(this.db, LINKS_WITH_CLOSED_BLOCKERS).all(
+        json,
+        visible,
+        json,
+        visible,
+      ) as (Row & {
         insertion: number;
         key: string | null;
         parent_id: string | null;

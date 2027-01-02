@@ -48,9 +48,7 @@ function workHolds(
   const doneAt = (task: TaskRecord) => (task.status === "done" ? task.closedAt : null);
   // A long record links closed work by the hundred: one linked after `end`
   // held no start, so its task is never read.
-  const links = graph
-    .linksTo(record.id)
-    .filter((link) => link.type === "blocks" && link.createdAt < end);
+  const links = graph.blocksTo(record.id).filter((link) => link.createdAt < end);
   const answered = links.length > 0 ? graph.approvalAnsweredAt(record) : new Map<string, number>();
   const holds: Hold[] = [];
   for (const link of links) {

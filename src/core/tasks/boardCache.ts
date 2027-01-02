@@ -73,8 +73,9 @@ export type CachedView = { view: TaskView; facts: string; cards: string; languag
  */
 export type BoardCache = {
   /**
-   * The shown rows, the tasks at the other ends of their edges, and the
-   * edges touching a shown row. A closed task held only as a blocker never
+   * The shown rows, the edges touching a shown row (leaving out any
+   * `related` edge whose other end is off the board), and the tasks at the
+   * other ends of those edges. A closed task held only as a blocker never
    * enters its records.
    */
   index: GraphIndex;
@@ -135,8 +136,9 @@ export const BOARD_PAGE_ROWS = 50;
 
 /**
  * `rebuild` in its parts: the records the board shows, a page of rows at
- * a time, their edges, the tasks at the other end of those, a page at a time
- * too, what else joins them (their counts, replacements and graph), and the
+ * a time, their edges (leaving out any `related` edge whose other end is off
+ * the board), the tasks at the other end of those, a page at a time too,
+ * what else joins them (their counts, replacements and graph), and the
  * rows' views in order, a page at a time. Each pause answers the
  * records in hand, so a part run on a later turn reads them as the parts
  * before it did. `views` fills as the rows are viewed, so the caller can
@@ -169,7 +171,7 @@ export function* rebuildParts(
   const ids = [...shown];
   const blockers = new Map<string, ClosedBlocker>();
   const ends = new Set<string>(records.keys());
-  for (const link of tasks.graph.linksTouching(ids, blockers)) {
+  for (const link of tasks.graph.linksTouching(ids, blockers, shown)) {
     index.link(link);
     ends.add(link.fromId).add(link.toId);
   }
@@ -327,9 +329,10 @@ export function refresh(
       across.before.add(edgeKey(link));
     }
   const blockers = new Map<string, ClosedBlocker>();
-  for (const link of tasks.graph.linksTouching([...reread], blockers)) {
+  for (const link of tasks.graph.linksTouching([...reread], blockers, shown)) {
     around(link);
     if (!shown.has(link.fromId) && !shown.has(link.toId)) continue;
+    if (link.type === "related" && (!shown.has(link.fromId) || !shown.has(link.toId))) continue;
     index.link(link);
     ends.add(link.fromId).add(link.toId);
     across.after.add(edgeKey(link));
@@ -337,6 +340,7 @@ export function refresh(
   for (const id of left)
     for (const link of index.unlink(id)) {
       ends.add(link.fromId).add(link.toId);
+      if (link.type === "related" && (!shown.has(link.fromId) || !shown.has(link.toId))) continue;
       if (shown.has(link.fromId) || shown.has(link.toId)) index.link(link);
     }
   for (const blocker of blockers.values()) {
@@ -563,7 +567,7 @@ function shownOf(
 
 /**
  * Settles what the index holds of each of these tasks once the shown rows
- * or their edges moved: a task at the other end of a shown row's edge is
+ * or their edges moved: a task at the other end of a kept board edge is
  * read when not in hand (a view reads its blockers and its origin), and one
  * no edge or shown row needs leaves. Answers the parents of the tasks that
  * came or left.

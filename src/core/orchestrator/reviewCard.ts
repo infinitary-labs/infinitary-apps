@@ -58,17 +58,11 @@ export function asksAbout(
  * answered (INF-4165 finding 3): a decision filed for a card with no task
  * links to the work it asks about, and closes when its card leaves the
  * stack. The whose-turn sort and the first mate's start hold read this one
- * rule (`NextMove`, `cardHeldStart.ts`).
+ * rule (`NextMove`, `cardHeldStart.ts`). The decisions are picked out in
+ * SQL, so closed work that only links to the task is never composed (#3450).
  */
-export function questionsNaming(
-  taskId: string,
-  tasks: Pick<TaskService, "get" | "graph">,
-): TaskRecord[] {
-  return tasks.graph.linksTo(taskId).flatMap((link) => {
-    if (link.type !== "related") return [];
-    const asking = tasks.get(link.fromId);
-    return asking?.kind === "decision" ? [asking] : [];
-  });
+export function questionsNaming(taskId: string, tasks: Pick<TaskService, "graph">): TaskRecord[] {
+  return tasks.graph.relatedDecisions(taskId);
 }
 
 /**

@@ -20,7 +20,7 @@ describe("the task protocol (task-system P3)", () => {
       workPosture: (record) => {
         incoming.set(
           record.id,
-          f.tasks.graph.linksTo(record.id).map((link) => link.fromId),
+          f.tasks.graph.blocksTo(record.id).map((link) => link.fromId),
         );
         return { state: "idle", reason: "inactive" };
       },

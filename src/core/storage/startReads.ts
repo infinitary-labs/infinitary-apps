@@ -91,7 +91,7 @@ export function startReadsAhead(db: AppDatabase, boardSince: number): StartReads
     const live = await idsOf("SELECT id FROM tasks WHERE status IN ('open', 'active')", []);
     for (const id of live) read.add(id);
     const asked = JSON.stringify(live);
-    await through(LINKS_WITH_BLOCKERS, [asked, asked]);
+    await through(LINKS_WITH_BLOCKERS, [asked, asked, asked]);
     // What work waits on, the merges of its parts, the questions about it, and the work it is a part of.
     await recordsBeside(PARTS, await recordsBeside(LINKED_FROM, live));
     await recordsBeside(PARENTS, live);
@@ -111,7 +111,7 @@ export function startReadsAhead(db: AppDatabase, boardSince: number): StartReads
     ]);
     await through(TAGS_CARRIED, []);
     const asked = JSON.stringify(shown);
-    await through(LINKS_WITH_CLOSED_BLOCKERS, [asked, asked]);
+    await through(LINKS_WITH_CLOSED_BLOCKERS, [asked, asked, asked, asked]);
     for (const relation of [LINKED_FROM, LINKED_TO, PARENTS]) await recordsBeside(relation, shown);
     await recordsBeside(PARTS, [...read]);
   };

@@ -195,7 +195,7 @@ export class TaskGraph {
   activeWaiters(id: string): TaskRecord[] {
     const known = this.writer.projection?.activeWaiters.get(id);
     if (known) return known;
-    const links = this.linksFrom(id).filter((link) => link.type === "blocks");
+    const links = this.blocksFrom(id);
     const active = new Map(
       this.writer.store
         .getActiveMany(links.map((link) => link.toId))
@@ -210,9 +210,7 @@ export class TaskGraph {
   blockers(id: string): TaskRecord[] {
     const known = this.writer.projection?.blockers.get(id);
     if (known) return known;
-    const links = this.writer.projection
-      ? this.linksTo(id).filter((link) => link.type === "blocks")
-      : this.writer.links.listTo(id, "blocks");
+    const links = this.blocksTo(id);
     const blockers = links.flatMap((link) =>
       [this.writer.store.get(link.fromId)].filter((r): r is TaskRecord => !!r),
     );
@@ -231,9 +229,7 @@ export class TaskGraph {
     const key = JSON.stringify([id, statuses]);
     const known = this.writer.projection?.blocksIn.get(key);
     if (known) return known;
-    const links = this.writer.projection
-      ? this.linksTo(id).filter((link) => link.type === "blocks")
-      : this.writer.links.listTo(id, "blocks");
+    const links = this.blocksTo(id);
     const found = new Map(
       this.writer.store
         .getAmong(
@@ -267,7 +263,7 @@ export class TaskGraph {
    * without composing closed waiters (INF-2342, INF-2457).
    */
   liveWaiters(id: string): TaskRecord[] {
-    const links = this.linksFrom(id).filter((link) => link.type === "blocks");
+    const links = this.blocksFrom(id);
     const live = new Map(
       this.writer.store
         .getAmong(
@@ -288,13 +284,38 @@ export class TaskGraph {
     return this.writer.store.latestBlockerClose(id);
   }
 
+  /** A parent's building parts other than `exceptId`, as counts (`TaskStore.otherWorkParts`). */
+  otherWorkParts(parentId: string, exceptId: string) {
+    return this.writer.store.otherWorkParts(parentId, exceptId);
+  }
+
+  /** The decisions whose `related` link names this task, in link order (`relatedDecisionIds`). */
+  relatedDecisions(id: string): TaskRecord[] {
+    const known = this.writer.projection?.relatedDecisions.get(id);
+    const ids = known ?? this.writer.store.relatedDecisionIds(id);
+    if (!known) this.writer.projection?.relatedDecisions.set(id, ids);
+    if (ids.length === 0) return [];
+    const byId = new Map(this.writer.store.getMany(ids).map((record) => [record.id, record]));
+    return ids.flatMap((from) => byId.get(from) ?? []);
+  }
+
   deadWaitGeneration(toId: string, fromId: string): string | undefined {
-    const edge = this.linksTo(toId).find(
-      (link) => link.type === "blocks" && link.fromId === fromId,
-    );
+    const edge = this.blocksTo(toId).find((link) => link.fromId === fromId);
     if (!edge) return undefined;
     const event = this.writer.events.linkEventId(toId, fromId, "blocks");
     return event === undefined ? `legacy:${edge.createdAt}` : `linked:${event}`;
+  }
+
+  blocksTo(id: string): TaskLink[] {
+    return this.writer.links.listTo(id, "blocks");
+  }
+
+  blocksFrom(id: string): TaskLink[] {
+    return this.writer.links.listFrom(id, "blocks");
+  }
+
+  discoveredFromLinks(id: string): TaskLink[] {
+    return this.writer.links.listFrom(id, "discovered-from");
   }
 
   linksTo(id: string): TaskLink[] {
@@ -318,9 +339,17 @@ export class TaskGraph {
     return this.writer.links.listAll();
   }
 
-  /** Every edge from or to one of these tasks, in `allLinks` order. */
-  linksTouching(ids: readonly string[], closed?: Map<string, ClosedBlocker>): TaskLink[] {
-    return this.writer.links.listTouching(ids, closed);
+  /**
+   * Every edge from or to one of these tasks, in `allLinks` order; when
+   * `closed` is given (board reads), off-board `related` edges outside `shown`
+   * are omitted (`TaskLinkStore.listTouching`).
+   */
+  linksTouching(
+    ids: readonly string[],
+    closed?: Map<string, ClosedBlocker>,
+    shown?: ReadonlySet<string>,
+  ): TaskLink[] {
+    return this.writer.links.listTouching(ids, closed, shown);
   }
 
   shareIncoming(id: string, links: readonly TaskLink[]): void {
@@ -518,8 +547,8 @@ export class TaskGraph {
 
   /** The tasks whose merge filed or started this one, with when: the inverse of `continuations`. */
   continuedFrom(id: string): { id: string; at: number }[] {
-    return this.linksFrom(id)
-      .filter((link) => link.type === "discovered-from" && link.actor === "host")
+    return this.discoveredFromLinks(id)
+      .filter((link) => link.actor === "host")
       .map((link) => ({ id: link.toId, at: link.createdAt }));
   }
 
@@ -1207,9 +1236,7 @@ export class TaskGraph {
    */
   awaitingPlanParts(record: Pick<TaskRecord, "id" | "status" | "kind" | "shape">): TaskRecord[] {
     if (record.status !== "open" || record.kind !== "work" || record.shape?.side_effect) return [];
-    const links = this.writer.projection
-      ? this.linksTo(record.id).filter((link) => link.type === "blocks")
-      : this.writer.links.listTo(record.id, "blocks");
+    const links = this.blocksTo(record.id);
     const plans = this.writer.store.donePlansWithParts(links.map((link) => link.fromId));
     return this.writer.store.getAmong(plans, ["done"]).filter(TaskGraph.declaresParts);
   }

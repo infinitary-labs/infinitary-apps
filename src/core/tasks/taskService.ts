@@ -453,8 +453,8 @@ export class TaskService extends TaskRecordReads {
     // (INF-1428), and the first mate's start lands on that task's row, not
     // the asker's (INF-8303's finding 2). Only its start counts: the named
     // task already existed when the report named it.
-    for (const link of this.graph.linksTo(record.id)) {
-      if (link.type === "blocks") take(this.get(link.fromId)?.startedAt);
+    for (const link of this.graph.blocksTo(record.id)) {
+      take(this.get(link.fromId)?.startedAt);
     }
     return first;
   }

@@ -140,7 +140,7 @@ describe("task projection reads", () => {
       tasks.readProjection(() => {
         const record = tasks.get("builder");
         if (!record) throw new Error("Missing builder");
-        const links = vi.spyOn(tasks.graph, "linksTo");
+        const links = vi.spyOn(tasks.graph, "blocksTo");
         try {
           for (let reader = 0; reader < 20; reader += 1) {
             expect(ladder.taskWaits.unstartedWaits(record).map((task) => task.id)).toEqual([

@@ -44,8 +44,10 @@ import {
   firstChildActivityAfter,
   latestBlockerClose,
   OPEN_WORK_WHERE,
+  otherWorkParts,
   programPartCounts,
   rankRow,
+  relatedDecisionIds,
   statuses,
   treeCounts,
 } from "./taskTreeQueries";
@@ -1139,6 +1141,14 @@ export class TaskStore {
 
   latestBlockerClose(id: string): number | undefined {
     return latestBlockerClose(this.db, id);
+  }
+
+  otherWorkParts(parentId: string, exceptId: string): ReturnType<typeof otherWorkParts> {
+    return otherWorkParts(this.db, this.shapes.exists(), parentId, exceptId);
+  }
+
+  relatedDecisionIds(toId: string): string[] {
+    return relatedDecisionIds(this.db, toId);
   }
 
   /** Live children for review witnesses; closed children's payloads are not read. */

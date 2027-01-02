@@ -8,7 +8,7 @@ export function startQueueWait(tasks: TaskService, record: TaskRecord): TaskView
   return queueWaitOf(
     record,
     tasks.graph.requestedStartHolds(record, "tool").queueWaits,
-    tasks.graph.linksTo(record.id),
+    tasks.graph.blocksTo(record.id),
     tasks.graph.children(record.id),
     tasks.graph.awaitsFirstmateGo(record),
     tasks.graph.awaitingTag(record),

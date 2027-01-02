@@ -337,20 +337,19 @@ export class NextMove {
     }
     if (!this.owners.stopped(record, pass) || this.owners.stopped(parent, pass)) return undefined;
     if (assignedToFirstmate(record) || this.owners.othersOwn(record, now)) return undefined;
-    const others = tasks.graph
-      .children(parent.id)
-      .filter(
-        (part) =>
-          part.id !== record.id && part.kind === "work" && !TaskService.isDeliveryChild(part),
-      );
-    if (others.length === 0 || others.some((part) => !TaskService.isClosed(part))) {
-      return undefined;
-    }
-    const since = Math.max(...others.map((part) => part.closedAt ?? 0));
+    // Counts, never the closed parts' records: a long-lived parent's closed
+    // parts would otherwise be composed on every minute pass (#3450).
+    const others = tasks.graph.otherWorkParts(parent.id, record.id);
+    if (others.total === 0 || others.live > 0) return undefined;
+    const since = others.lastClosedAt ?? 0;
     if (since <= (tasks.starts.latestStopAt(record.id) ?? 0)) return undefined;
     if (this.owners.captainHolds(record, pass)) return undefined;
-    const dropped = others.filter((part) => part.status === "dropped").length;
-    return { record, parent, since, closed: { done: others.length - dropped, dropped } };
+    return {
+      record,
+      parent,
+      since,
+      closed: { done: others.total - others.dropped, dropped: others.dropped },
+    };
   }
 
   /**

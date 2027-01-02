@@ -108,7 +108,7 @@ it("a start has read the closed tasks its idle sweep and its first board read ah
   tasks.graph.link("survey", "gauge", "blocks", "firstmate");
   tasks.graph.link("question", "gauge", "related", "firstmate");
   tasks.graph.link("tides", "origin", "discovered-from", "firstmate");
-  tasks.graph.link("almanac", "tides", "related", "firstmate");
+  tasks.graph.link("almanac", "tides", "discovered-from", "firstmate");
   const closedIds = ["survey", "soundings", "question", "origin", "almanac", "regatta", "tides"];
 
   const ahead = new Set<string>();

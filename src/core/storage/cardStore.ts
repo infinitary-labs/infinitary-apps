@@ -65,7 +65,7 @@ import {
 import { type CardSearchSlice, type CardSearchSliceAnswer, selectCardSlice } from "./cardSearch";
 import { CardThreadStore, type ThreadSummary } from "./cardThreadStore";
 import type { AppDatabase } from "./db";
-import { presentationRead } from "./presentationReads";
+import { presentationRead, withPresentationReads } from "./presentationReads";
 import { QuietUpdates } from "./quietUpdates";
 import { prepared } from "./statements";
 
@@ -506,26 +506,33 @@ export class CardStore {
     return (this.putOffRows().byTask.get(taskId) ?? []).flatMap(putOffCard);
   }
 
+  /**
+   * The kept put-off rows, read once until a card is written. A supervision
+   * pass asks per task and runs outside a board projection, so this read opens
+   * its own (`presentationReads.ts`).
+   */
   private putOffRows(): PutOffRows {
-    return presentationRead(this.db, "cards", "", "putOff", () => {
-      const rows = prepared(
-        this.db,
-        "SELECT * FROM cards WHERE put_off_json IS NOT NULL ORDER BY created_at",
-      ).all() as Row[];
-      const all: PutOffRow[] = [];
-      const byTask = new Map<string, PutOffRow[]>();
-      for (const row of rows) {
-        const putOff = row.resolved_at === null ? undefined : keptPutOffOf(row.put_off_json);
-        if (!putOff) continue;
-        const entry = { row, putOff };
-        all.push(entry);
-        if (!putOff.task) continue;
-        const onTask = byTask.get(putOff.task);
-        if (onTask) onTask.push(entry);
-        else byTask.set(putOff.task, [entry]);
-      }
-      return { all, byTask };
-    });
+    return withPresentationReads(this.db, () =>
+      presentationRead(this.db, "cards", "", "putOff", () => {
+        const rows = prepared(
+          this.db,
+          "SELECT * FROM cards WHERE put_off_json IS NOT NULL ORDER BY created_at",
+        ).all() as Row[];
+        const all: PutOffRow[] = [];
+        const byTask = new Map<string, PutOffRow[]>();
+        for (const row of rows) {
+          const putOff = row.resolved_at === null ? undefined : keptPutOffOf(row.put_off_json);
+          if (!putOff) continue;
+          const entry = { row, putOff };
+          all.push(entry);
+          if (!putOff.task) continue;
+          const onTask = byTask.get(putOff.task);
+          if (onTask) onTask.push(entry);
+          else byTask.set(putOff.task, [entry]);
+        }
+        return { all, byTask };
+      }),
+    );
   }
 
   /** The resolved cards the stack still draws, ended, restored on boot. */

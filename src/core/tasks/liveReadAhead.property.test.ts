@@ -17,8 +17,9 @@ import type { StartGo } from "./taskStarts";
  * records of real writes:
  *
  * Inside one pass, every fact the pass reads about a task - its links both
- * ways, the work waiting on it and the waits holding it, its live parts,
- * its latest stop line and the stops it implies, its first start go, and the task a crewmate
+ * ways, its typed wait and filing lists, its incoming related decisions, the
+ * work waiting on it and the waits holding it, its live parts, its latest stop
+ * line and the stops it implies, its first start go, and the task a crewmate
  * filed it from - is the same after any set of tasks was read ahead as a
  * read of that task alone, before and after a write made during the pass.
  *
@@ -60,12 +61,17 @@ function record(seed: number) {
     const id = `t${n}`;
     const parent = ids.length > 0 && next() < 0.35 ? pickFrom(next, ids) : undefined;
     const status = pickFrom(next, SEEDS);
+    const decision =
+      next() < 0.25 && (status === "queued" || status === "completed" || status === "cancelled");
     seedTask(tasks, {
       id,
+      ...(decision ? { kind: "decision" as const } : {}),
       title: pickFrom(next, TITLES),
       status,
       ...(parent && tasks.get(parent)?.status !== "dropped" ? { parentId: parent } : {}),
-      ...(status === "queued" && next() < 0.6 ? { startPolicy: "on-request" as const } : {}),
+      ...(!decision && status === "queued" && next() < 0.6
+        ? { startPolicy: "on-request" as const }
+        : {}),
     });
     ids.push(id);
   }
@@ -125,6 +131,10 @@ function facts(service: TaskService, id: string) {
   return {
     linksTo: service.graph.linksTo(id),
     linksFrom: service.graph.linksFrom(id),
+    blocksTo: service.graph.blocksTo(id),
+    blocksFrom: service.graph.blocksFrom(id),
+    discoveredFromLinks: service.graph.discoveredFromLinks(id),
+    relatedDecisions: ids(service.graph.relatedDecisions(id)),
     liveWaiters: ids(service.graph.liveWaiters(id)),
     activeWaiters: ids(service.graph.activeWaiters(id)),
     blockers: ids(service.graph.blockers(id)),

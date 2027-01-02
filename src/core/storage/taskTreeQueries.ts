@@ -178,6 +178,69 @@ export function earliestDonePartStart(
   return row.at ?? undefined;
 }
 
+/**
+ * A parent's building parts other than one, counted without composing them:
+ * work the host did not raise, matching `TaskService.isDeliveryChild`.
+ * The every-minute next-move check reads this for a part the captain
+ * stopped, so its cost does not grow with the parent's closed parts (#3450).
+ */
+export function otherWorkParts(
+  db: AppDatabase,
+  shapesExist: boolean,
+  parentId: string,
+  exceptId: string,
+): { total: number; live: number; dropped: number; lastClosedAt: number | undefined } {
+  // i18n-exempt: SQL, never shown to a person
+  const sql = shapesExist
+    ? `SELECT COUNT(*) AS total,
+              COALESCE(SUM(t.status IN ('open', 'active')), 0) AS live,
+              COALESCE(SUM(t.status = 'dropped'), 0) AS dropped,
+              MAX(COALESCE(t.closed_at, 0)) AS last_closed_at
+       FROM tasks AS t
+       LEFT JOIN task_routing_requests AS r ON r.task_id = t.id
+       WHERE t.parent_id = ? AND t.id != ? AND t.kind = 'work'
+         AND COALESCE(CASE WHEN json_type(r.value_json, '$.kind_source') = 'text'
+                           THEN json_extract(r.value_json, '$.kind_source') END, '') NOT GLOB 'host:*'`
+    : `SELECT COUNT(*) AS total,
+              COALESCE(SUM(status IN ('open', 'active')), 0) AS live,
+              COALESCE(SUM(status = 'dropped'), 0) AS dropped,
+              MAX(COALESCE(closed_at, 0)) AS last_closed_at
+       FROM tasks
+       WHERE parent_id = ? AND id != ? AND kind = 'work'
+         AND COALESCE(CASE WHEN json_type(shape_json, '$.kind_source') = 'text'
+                           THEN json_extract(shape_json, '$.kind_source') END, '') NOT GLOB 'host:*'`;
+  const row = prepared(db, sql).get(parentId, exceptId) as {
+    total: number;
+    live: number;
+    dropped: number;
+    last_closed_at: number | null;
+  };
+  return {
+    total: row.total,
+    live: row.live,
+    dropped: row.dropped,
+    lastClosedAt: row.last_closed_at ?? undefined,
+  };
+}
+
+/**
+ * The decision tasks whose `related` link names this task, in the order
+ * `TaskLinkStore.listTo` gives its links, without composing non-decision ends:
+ * closed work that only links to it never becomes a record here (#3450).
+ */
+export function relatedDecisionIds(db: AppDatabase, toId: string): string[] {
+  return prepared(
+    db,
+    // i18n-exempt: SQL, never shown to a person
+    `SELECT link.from_id FROM task_links AS link
+     JOIN tasks AS asking ON asking.id = link.from_id
+     WHERE link.to_id = ? AND link.type = 'related' AND asking.kind = 'decision'
+     ORDER BY link.created_at, link.rowid`,
+  )
+    .pluck()
+    .all(toId) as string[];
+}
+
 /** When the last work this task waits on through a `blocks` link closed, without composing it. */
 export function latestBlockerClose(db: AppDatabase, id: string): number | undefined {
   const row = prepared(

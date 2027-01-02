@@ -291,7 +291,7 @@ describe("the board kept between changes (INF-15077)", () => {
       create("parent");
       create("part", { parentId: "parent" });
       create("linked");
-      f.tasks.graph.link("part", "linked", "related", "firstmate");
+      f.tasks.graph.link("linked", "part", "discovered-from", "firstmate");
       const partClosed = f.tick();
       close("part");
       f.tick(BOARD_RECENT_MS / 2);

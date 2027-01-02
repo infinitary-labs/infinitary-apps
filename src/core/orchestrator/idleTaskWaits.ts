@@ -56,8 +56,8 @@ export class TaskWaits {
 
   private readDependencyWaits(record: TaskRecord): TaskWait[] {
     const tasks = this.host.tasks;
-    const blocks = tasks.graph.linksTo(record.id).flatMap((link): TaskWait[] => {
-      const task = link.type === "blocks" ? tasks.get(link.fromId) : undefined;
+    const blocks = tasks.graph.blocksTo(record.id).flatMap((link): TaskWait[] => {
+      const task = tasks.get(link.fromId);
       return task ? [{ task, since: link.createdAt, kind: "blocks" }] : [];
     });
     return [...this.baselineWaits(record), ...blocks].filter(

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "minute-check-skips-closed-history",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "The minute check no longer slows down as closed work piles up",
+      "body": "Once a minute the app checks which waiting work needs a nudge. On a long record it read every closed part of a task with a part you stopped, every closed task linked to waiting work, and every put-off card once for each waiting task, so the check did more work as history grew. It now counts those closed parts, reads only the questions linked to the work, and reads put-off cards again only after a card changes.",
+      "noPicture": "No layout or view changes: only a waiting parent whose wait date came from a part closed over a week ago linked solely by related falls back to an earlier date.",
+      "noDocsSite": "No docs site page describes how often or how the app checks waiting work, so none becomes untrue.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

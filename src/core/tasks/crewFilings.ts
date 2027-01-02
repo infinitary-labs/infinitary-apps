@@ -227,9 +227,7 @@ export class CrewFilings {
    * actor is not a crewmate is not a filing the ledger counts.
    */
   crewFilingOrigin(id: string): TaskRecord | undefined {
-    const link = this.tasks.graph
-      .linksFrom(id)
-      .find((edge) => edge.type === "discovered-from" && edge.actor === "crewmate");
+    const link = this.tasks.graph.discoveredFromLinks(id).find((edge) => edge.actor === "crewmate");
     return link ? this.writer.store.get(link.toId) : undefined;
   }
 

@@ -98,6 +98,21 @@ const REVIEW_PAIRS = { small: 2, large: 8 };
 /** Closed tasks seeded per transaction; see addClosedHistory. */
 const SEED_BATCH = 200;
 
+/** Put-offs kept on one queued task in this many, so they grow with live work. */
+const PUT_OFF_EVERY = 10;
+
+/**
+ * #3450's shape: a part the captain stopped under an open parent, whose
+ * closed sibling parts grow with closed history, and closed work that links
+ * `related` to an open task. One closed task in `SHAPE_EVERY` is each kind,
+ * so the smaller record already holds more closed parts than the kept-record
+ * cache (`KEPT_CLOSED`, 256) keeps.
+ */
+const SHAPE_EVERY = 10;
+const PARENT = "export-rework";
+const STOPPED_PART = "export-retries";
+const RELATED_TARGET = "export-speed";
+
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.UTC(2026, 9, 31, 17, 0, 0);
 
@@ -180,6 +195,23 @@ async function sample(large: boolean, closed: number) {
     () => {},
   );
 
+  // Seed #3450's parent, stopped part and related-link target before closed
+  // history; declareCaptainStop runs after the closed parts so lastPart still
+  // reads every sibling on each pass without raising an extra open card.
+  vi.setSystemTime(NOW - 30 * DAY);
+  for (const [id, title, parentId] of [
+    [PARENT, "Ship the export rework", undefined],
+    [STOPPED_PART, "Rework the export retries", PARENT],
+    [RELATED_TARGET, "Speed up the export", undefined],
+  ] as const)
+    seedTask(tasks, {
+      id,
+      title,
+      status: "queued",
+      startPolicy: "on-request",
+      ...(parentId ? { parentId } : {}),
+    });
+
   let closedSeeded = 0;
   /**
    * Closed work from before the board's week: tasks, their events, cards,
@@ -209,7 +241,9 @@ async function sample(large: boolean, closed: number) {
             title: `Closed work ${index}`,
             status: "idle",
             outcome: `Finished closed work ${index}.`,
+            ...(index % SHAPE_EVERY === 0 ? { parentId: PARENT } : {}),
           });
+          if (index % SHAPE_EVERY === 1) tasks.graph.link(id, RELATED_TARGET, "related", "host");
           const askId = `closed-ask-${index}`;
           tasks.capture.openAsk({ id: askId, text: `Please do closed work ${index}.` });
           tasks.capture.attachAsk(askId, id, "tool:spawn_task");
@@ -240,6 +274,9 @@ async function sample(large: boolean, closed: number) {
   };
 
   await addClosedHistory(closed);
+  vi.setSystemTime(NOW - DAY);
+  const stopped = tasks.starts.declareCaptainStop(STOPPED_PART, "firstmate");
+  if (!stopped.ok) throw new Error(stopped.text);
   vi.setSystemTime(NOW - 3 * DAY);
   for (let index = 0; index < RECENTLY_CLOSED; index += 1) {
     const id = `recent-${index}`;
@@ -298,8 +335,8 @@ async function sample(large: boolean, closed: number) {
   const looking = waiting.length + 2 * pairs;
   const active = large ? LONG.active : RUNNING + quiet.length + looking;
   const running = active - quiet.length - looking;
-  const queued = large ? LONG.live - active - ROUND_QUEUED - 2 : QUEUED;
-  const live = active + queued + ROUND_QUEUED + 2;
+  const queued = large ? LONG.live - active - ROUND_QUEUED - 5 : QUEUED;
+  const live = active + queued + ROUND_QUEUED + 5;
   const openCards = large ? LONG.openCards : OPEN_CHAINS;
   const heldClosed = large ? LONG.held - LONG.live : QUEUED;
   for (let start = 0; start < queued; start += SEED_BATCH) {
@@ -321,6 +358,17 @@ async function sample(large: boolean, closed: number) {
         }
       }),
     );
+  }
+  for (let index = 0; index < queued; index += PUT_OFF_EVERY) {
+    const cardId = `put-off-queued-${index}`;
+    cardStore.upsert(card(cardId, `queued-${index}`, `Queued work ${index} has a question`));
+    cardStore.resolve(cardId, "later");
+    cardStore.keepPutOff(cardId, {
+      action: "later",
+      until: { kind: "word" },
+      at: Date.now(),
+      task: `queued-${index}`,
+    });
   }
   // The open messages: each chain's work is a running task, and the
   // messages after a chain's first join it.

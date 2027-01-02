@@ -169,6 +169,10 @@ export class TaskWriter {
         workAfter: Map<string, { id: string; inherit: boolean }[]>;
         linksTo: Map<string, TaskLink[]>;
         linksFrom: Map<string, TaskLink[]>;
+        blocksTo: Map<string, TaskLink[]>;
+        blocksFrom: Map<string, TaskLink[]>;
+        discoveredFrom: Map<string, TaskLink[]>;
+        relatedDecisions: Map<string, string[]>;
         blockers: Map<string, TaskRecord[]>;
         blocksIn: Map<string, BlockingEdge[]>;
         activeWaiters: Map<string, TaskRecord[]>;

@@ -1,11 +1,18 @@
 import { type EffectivePolicy, NO_POLICY } from "@shared/managedPolicy";
+import type {
+  PersonalSourceKey,
+  PersonalSourceVersions,
+  PersonalVersion,
+} from "@shared/personalSet";
 import { workOrders } from "@shared/work";
 import { contractChange, listsChange } from "../connection/contractChanges";
-import type { PersonalFile, PersonalVersion } from "../session/personalSet";
+import type { PersonalFile } from "../session/personalSet";
 import type { WorkDevices } from "./workDevices";
 
 /** The home sends its personal set, whole, when it changes (`personal-sync.md`). */
 export const PERSONAL_SYNC = contractChange("personal-sync");
+
+export const PERSONAL_SOURCES = contractChange("personal-sources");
 
 /** The set carries the skills of the person's Claude Code plugins (`personal-plugins.md`). */
 export const PERSONAL_PLUGINS = contractChange("personal-plugins");
@@ -18,7 +25,7 @@ const PERSONAL_HOOKS = contractChange("personal-hooks");
  * (`HomePersonalSet.current`), and the whole set only when one is sent
  * (`HomePersonalSet.read`).
  */
-export type HomePersonal = {
+export type HomePersonalSet = {
   enabled: () => boolean;
   /**
    * With `plugins` false, the set as a computer without `personal-plugins`
@@ -29,8 +36,15 @@ export type HomePersonal = {
     plugins?: boolean,
     hooks?: boolean,
   ) => Promise<{ version: PersonalVersion; files: PersonalFile[] }>;
+};
+
+export type HomePersonal = HomePersonalSet & {
   /** A new version was read: each computer in reach is sent it at once. */
   onChange: (listener: () => void) => () => void;
+  sources?: {
+    keysFor: (deviceId: string) => PersonalSourceKey[];
+    of: (key: PersonalSourceKey) => HomePersonalSet;
+  };
 };
 
 /** A computer that reports its own administrator policy at each contact (`managed-policy.md`). */
@@ -49,6 +63,7 @@ const keepAnswerSchema = workOrders["inf:session:personal"].response;
 export class PersonalSync {
   /** The version each computer said it keeps, by its roster or a keep's answer. */
   private readonly kept = new Map<string, PersonalVersion | undefined>();
+  private readonly keptSources = new Map<string, PersonalSourceVersions>();
   /** One send at a time to each computer. */
   private readonly sending = new Map<string, Promise<void>>();
 
@@ -74,17 +89,27 @@ export class PersonalSync {
   ) {}
 
   /** What a computer's roster said it keeps, read at each contact. */
-  heard(deviceId: string, personal: PersonalVersion | undefined): void {
+  heard(
+    deviceId: string,
+    personal: PersonalVersion | undefined,
+    sources: PersonalSourceVersions = {},
+  ): void {
     this.kept.set(deviceId, personal);
+    this.keptSources.set(deviceId, sources);
   }
 
   /** It went out of reach: what it keeps is read again at its next contact. */
   forget(deviceId: string): void {
     this.kept.delete(deviceId);
+    this.keptSources.delete(deviceId);
   }
 
   keptOn(deviceId: string): PersonalVersion | undefined {
     return this.kept.get(deviceId);
+  }
+
+  keptSourceOn(deviceId: string, source: PersonalSourceKey): PersonalVersion | undefined {
+    return this.keptSources.get(deviceId)?.[source];
   }
 
   /**
@@ -120,28 +145,42 @@ export class PersonalSync {
   }
 
   private async send(deviceId: string): Promise<void> {
-    if (!this.options.personal.enabled() || !this.options.devices.inReach(deviceId)) return;
-    if (!this.kept.has(deviceId)) return;
+    if (!this.options.devices.inReach(deviceId) || !this.kept.has(deviceId)) return;
+    const changes = this.options.devices.version(deviceId)?.changes;
+    if (!listsChange(changes, PERSONAL_SYNC)) return;
+    await this.sendSet(deviceId, undefined, this.options.personal);
+    const sources = this.options.personal.sources;
+    if (!sources || !listsChange(changes, PERSONAL_SOURCES)) return;
+    for (const key of sources.keysFor(deviceId)) await this.sendSet(deviceId, key, sources.of(key));
+  }
+
+  private keptVersion(deviceId: string, source: PersonalSourceKey | undefined) {
+    return source === undefined ? this.kept.get(deviceId) : this.keptSourceOn(deviceId, source);
+  }
+
+  private async sendSet(
+    deviceId: string,
+    source: PersonalSourceKey | undefined,
+    set: HomePersonalSet,
+  ): Promise<void> {
+    if (!set.enabled() || !this.options.devices.inReach(deviceId)) return;
     const policy = this.allowed(deviceId);
     if (!policy) return;
     const changes = this.options.devices.version(deviceId)?.changes;
-    if (!listsChange(changes, PERSONAL_SYNC)) return;
-    // A computer that keeps no plugins is sent the set without them, which it accepts.
     const plugins = listsChange(changes, PERSONAL_PLUGINS) && !policy.disableClaudePluginSkills;
-    // A computer that runs no hooks is sent the set without their copies.
     const hooks = listsChange(changes, PERSONAL_HOOKS);
-    const now = await this.options.personal.current(plugins, hooks);
-    if (this.kept.get(deviceId)?.version === now.version.version) return;
-    const { version, files } = await this.options.personal.read(plugins, hooks);
-    // The switch or the policy may have turned it off, or the computer gone
-    // or taken this version, while the set was read.
-    if (!this.options.personal.enabled() || !this.options.devices.inReach(deviceId)) return;
+    const now = await set.current(plugins, hooks);
+    if (this.keptVersion(deviceId, source)?.version === now.version.version) return;
+    const { version, files } = await set.read(plugins, hooks);
+    if (!set.enabled() || !this.options.devices.inReach(deviceId)) return;
     const still = this.allowed(deviceId);
     if (!still || (plugins && still.disableClaudePluginSkills)) return;
-    if (!this.kept.has(deviceId) || this.kept.get(deviceId)?.version === version.version) return;
+    if (!this.kept.has(deviceId) || this.keptVersion(deviceId, source)?.version === version.version)
+      return;
     const answer = keepAnswerSchema.parse(
       await this.options.devices.ask(deviceId, "inf:session:personal", [
         {
+          ...(source !== undefined ? { source } : {}),
           version: version.version,
           since: version.since,
           files: files.map((file) => ({
@@ -152,6 +191,11 @@ export class PersonalSync {
         },
       ]),
     );
-    this.kept.set(deviceId, answer.personal);
+    if (source === undefined) this.kept.set(deviceId, answer.personal);
+    else
+      this.keptSources.set(deviceId, {
+        ...this.keptSources.get(deviceId),
+        [source]: answer.personal,
+      });
   }
 }

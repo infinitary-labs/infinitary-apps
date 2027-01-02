@@ -29,6 +29,7 @@ import {
 
 /** A computer that applies the skill switches of a task's policy (`policy-skill-switches.md`). */
 export const POLICY_SKILL_SWITCHES = contractChange("policy-skill-switches");
+const PERSONAL_SOURCES = contractChange("personal-sources");
 /** A computer that holds runbooks from a project's own folder in a session's policy (`project-runbooks.md`). */
 export const PROJECT_RUNBOOKS = contractChange("project-runbooks");
 
@@ -377,6 +378,11 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
             spec.personalResources &&
             !(spec.noClaudePluginSkills && !takes.listsChange(deviceId, POLICY_SKILL_SWITCHES)),
         }
+      : {}),
+    ...(spec.personalResources &&
+    spec.personalSourceKey !== undefined &&
+    takes.listsChange(deviceId, PERSONAL_SOURCES)
+      ? { personalSource: spec.personalSourceKey }
       : {}),
     ...(spec.noClaudePluginSkills && takes.listsChange(deviceId, POLICY_SKILL_SWITCHES)
       ? { noClaudePluginSkills: true }

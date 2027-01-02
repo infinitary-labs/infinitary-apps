@@ -465,7 +465,10 @@ export async function startConversations(options: {
   );
   void tasks.removeClosedProgramStores(log);
   const claudeFolders = claudeFoldersHere(options.dataDir, defaultClaudeConfigDir);
-  const personal = new PersonalCopy(join(options.dataDir, "personal"));
+  const personal = new PersonalCopy(
+    join(options.dataDir, "personal"),
+    join(options.dataDir, "personal-sources"),
+  );
   const droppingPersonal = options.policy
     ? followPersonalPolicy(personal, options.policy, log)
     : undefined;

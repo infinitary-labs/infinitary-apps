@@ -72,6 +72,33 @@ When a crewmate's conversation opens with the switch on, the supervisor writes w
 The Info tab names the newest of those as Global instructions and skills: the version's first twelve characters, since when the home has had it, and the computer, `home` worded as this computer in the window's language, or by the home's name in a view of it.
 A timeline's fold keeps the newest such version on its `compacted` row, so a long task still names it.
 
+## A set for each source
+
+The home keeps one personal set for each source an account reads its personal instructions and skills from, besides the home's own (`HomePersonal.sources`, `src/core/placed/personalSync.ts`).
+A source is named by a key of 64 lowercase hexadecimal characters, and its set has the version rule of the home's own set.
+No account can choose a source yet, so every conversation reads the home's set and no other is kept.
+`PersonalSync` sends a computer the home's set,
+then the set of each source its accounts read (`keysFor`),
+one send at a time,
+each only when that is not the version the computer's roster names for that source.
+Both sides speak the `personal-sources` contract change (`src/shared/contract-changes/personal-sources.md`):
+a home sends a set with a source,
+and an open order with a `personalSource`,
+only to a computer that lists it,
+and a computer reads the set of a source only for a home that lists it,
+the home's own set otherwise.
+A computer's roster names the version it keeps for each source under `personalSources`.
+
+On the computer,
+`PersonalCopy` keeps each source's set beside the home's,
+in `personal-sources/<key>/`,
+laid out as the home's own `personal/` folder and written,
+swapped,
+read and pruned by the same code.
+A conversation opened with a `personalSource` reads that source's kept version; one opened without reads the home's.
+A source's set that has not arrived serves no personal file or skills, and its files are never the home's.
+Under the computer's own `disablePersonalResources`, it removes every source's set with the home's.
+
 ## Ranking
 
 The personal file is framed as `personal_instructions` with its local path.

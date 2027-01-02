@@ -18,7 +18,11 @@ import { imageGenerationChoiceSchema } from "./imageGeneration";
 import { keptFilesKeepSchema } from "./keptFiles";
 import { closeOrder } from "./leftoverPrograms";
 import { browserPolicyAnswerSchema } from "./managedPolicy";
-import { personalVersionSchema } from "./personalSet";
+import {
+  personalSourceKeySchema,
+  personalSourceVersionsSchema,
+  personalVersionSchema,
+} from "./personalSet";
 import {
   PLACEMENT_FACTS_ORDER,
   placementFactsAnswerSchema,
@@ -292,6 +296,7 @@ export const placedSpecSchema = z.object({
   helperRules: z.string().optional(),
   /** Only the opt-in travels; each computer reads its own user files. */
   personalResources: z.boolean().optional(),
+  personalSource: personalSourceKeySchema.optional(),
   /**
    * The home's reading of the task's administrator policy
    * (`policy-skill-switches.md`): no skills of the person's Claude Code
@@ -1198,6 +1203,7 @@ export const workOrders = {
       taskCommands: z.boolean().optional(),
       /** The home's personal set kept here (`inf:session:personal`); absent before one arrives. */
       personal: personalVersionSchema.optional(),
+      personalSources: personalSourceVersionsSchema.optional(),
     }),
   },
   ...updateSaveOrders,
@@ -1212,6 +1218,7 @@ export const workOrders = {
     effect: "change",
     request: z.tuple([
       z.object({
+        source: personalSourceKeySchema.optional(),
         version: z.string().regex(/^[0-9a-f]{64}$/),
         since: z.number(),
         files: z.array(
@@ -1223,7 +1230,10 @@ export const workOrders = {
         ),
       }),
     ]),
-    response: z.object({ personal: personalVersionSchema }),
+    response: z.object({
+      personal: personalVersionSchema,
+      source: personalSourceKeySchema.optional(),
+    }),
   },
   /** Opens the task's conversation; one already open answers its state. */
   "inf:session:open": {

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "personal-sets-per-source",
+      "reason": "The app keeps and sends more than one personal set to a computer that runs work, but no account can choose a source yet, so nobody sees or gets anything different."
+    }
+  ]
+}

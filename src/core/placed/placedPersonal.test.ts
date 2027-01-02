@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { installClaudePlugin, pluginSettings } from "../../../tests/helpers/claudePluginHome";
@@ -36,6 +36,12 @@ placedWorldHooks({ now: () => Date.now(), reset: () => {} });
 function put(path: string, text: string): void {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
+}
+
+function filesUnder(dir: string): string[] {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name));
 }
 
 function served(): string {
@@ -128,5 +134,37 @@ describe("the home's personal set on a computer that runs work", () => {
     await expect.poll(() => api.requests.length).toBe(asked + 3);
     expect(sends()).toBe(2);
     expect(served()).toContain("Scan, updated.");
+  });
+
+  it("keeps a Claude Code folder beside the home's own off the computer, and its conversations read the home's set", async () => {
+    const own = scratchDir("infinitary-personal-computer-");
+    vi.stubEnv("HOME", own);
+    const home = scratchDir("infinitary-personal-home-");
+    put(join(home, "AGENTS.md"), "The home's rule.\n");
+    const account = join(home, ".claude-work");
+    put(join(account, "CLAUDE.md"), "The work folder's rule.\n");
+    put(
+      join(account, "skills", "work-rivets", "SKILL.md"),
+      "---\nname: work-rivets\ndescription: The work folder's skill.\n---\nFollow work-rivets.\n",
+    );
+
+    const at = await world(undefined, { personal: { home } });
+    const sends = () => at.ordered.filter((channel) => channel === "inf:session:personal").length;
+    await expect.poll(sends).toBe(1);
+
+    const asked = api.requests.length;
+    model([{ text: "Done." }]);
+    await at.start("t-one");
+    await expect.poll(() => api.requests.length).toBe(asked + 1);
+
+    expect(served()).toContain("The home's rule.");
+    for (const absent of ["The work folder's rule.", "work-rivets"])
+      expect(served(), absent).not.toContain(absent);
+    const kept = filesUnder(at.dataDir);
+    expect(kept.some((file) => file.includes("work-rivets"))).toBe(false);
+    expect(
+      kept.some((file) => readFileSync(file, "utf8").includes("The work folder's rule.")),
+    ).toBe(false);
+    expect(sends()).toBe(1);
   });
 });

@@ -487,7 +487,9 @@ export async function placed(
               ? { homeVersion }
               : {}),
           ...(options.homeChanges ? { homeChanges: () => options.homeChanges ?? [] } : {}),
-          ...(options.personal ? { personal: new PersonalCopy(join(dir, "personal")) } : {}),
+          ...(options.personal
+            ? { personal: new PersonalCopy(join(dir, "personal"), join(dir, "personal-sources")) }
+            : {}),
           ...(options.updateReturnMs !== undefined
             ? { updateReturnMs: options.updateReturnMs }
             : {}),

@@ -763,6 +763,7 @@ export const NOT_A_TASK_STORE = {
   accounts: "the computer's own model sign-ins, which every task there uses",
   forges: "the computer's own sign-ins where projects live, which every task there uses",
   personal: "the first mate's personal instructions and skills, the same for every task",
+  "personal-sources": "the personal set of each source, the same for every task that reads it",
   "kept-files": "only a closed task's kept working files, and a closed task never moves",
   "home-arriving": "a moving first mate's own files, not a task's",
   downloads: "a folder inside a task's evidence, which crosses whole",

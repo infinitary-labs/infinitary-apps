@@ -620,6 +620,7 @@ export class SessionHost {
       ...(copies?.leftovers() ?? []),
     ]);
     const personal = this.options.personal?.held();
+    const personalSources = this.options.personal?.sources() ?? {};
     return {
       tasksDir: this.options.tasks.tasksDir,
       ...(copies ? { worktreesDir: copies.worktreesDir } : {}),
@@ -627,6 +628,7 @@ export class SessionHost {
         ? { taskCommands: true, browsers: this.options.commands.keepsBrowserEngine !== false }
         : {}),
       ...(personal ? { personal } : {}),
+      ...(Object.keys(personalSources).length > 0 ? { personalSources } : {}),
       tasks: [...tasks].sort().map((task) => {
         const held = this.hold(task);
         const state =

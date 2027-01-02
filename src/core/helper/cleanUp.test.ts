@@ -181,6 +181,7 @@ async function computer() {
     "bundles",
     HOME_ARRIVING_DIR,
     "personal",
+    "personal-sources",
     STANDBY_DIR,
   ])
     mkdirSync(join(dataDir, folder, "inside"), { recursive: true });

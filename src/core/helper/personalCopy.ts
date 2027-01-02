@@ -13,19 +13,25 @@ import {
 import { rm } from "node:fs/promises";
 import { basename, dirname, join, posix } from "node:path";
 import { HOOK_SET_ROOT } from "@shared/hooks";
+import {
+  type PersonalSourceKey,
+  type PersonalSourceVersions,
+  type PersonalVersion,
+  personalSourceKeySchema,
+} from "@shared/personalSet";
 import type { WorkOrderRequest, WorkOrderResponse } from "@shared/work";
 import { z } from "zod";
 import { PLUGIN_SET_ROOT, safePluginName } from "../claude/claudePlugins";
 import { listsChange } from "../connection/contractChanges";
-import { PERSONAL_SYNC } from "../placed/personalSync";
+import { PERSONAL_SOURCES, PERSONAL_SYNC } from "../placed/personalSync";
 import { folderLinkType } from "../platform";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import { removeTreeSync } from "../removeWhole";
 import { PERSONAL_INSTRUCTION_FILES } from "../session/personalResources";
-import { type PersonalVersion, personalFingerprintOf } from "../session/personalSet";
+import { personalFingerprintOf } from "../session/personalSet";
 
-/** What `inf:session:personal` carries: the home's set, whole. */
 export type PersonalKeep = {
+  source?: PersonalSourceKey | undefined;
   version: string;
   since: number;
   files: { path: string; data: string; exec?: boolean }[];
@@ -81,10 +87,34 @@ export function allowedPersonalPath(path: string): boolean {
  * executable.
  */
 export class PersonalCopy {
-  /** Open conversations by the version folder they read; nothing prunes a folder named here. */
   private readonly readers = new Map<string, number>();
+  private readonly sets = new Map<PersonalSourceKey, PersonalCopy>();
 
-  constructor(private readonly dir: string) {}
+  constructor(
+    private readonly dir: string,
+    private readonly sourcesDir?: string,
+  ) {}
+
+  source(key: PersonalSourceKey): PersonalCopy {
+    if (this.sourcesDir === undefined) throw new Error("This computer keeps only the home's set.");
+    let set = this.sets.get(key);
+    if (!set) {
+      set = new PersonalCopy(join(this.sourcesDir, key));
+      this.sets.set(key, set);
+    }
+    return set;
+  }
+
+  sources(): PersonalSourceVersions {
+    if (this.sourcesDir === undefined) return {};
+    const kept: PersonalSourceVersions = {};
+    for (const key of namesIn(this.sourcesDir)) {
+      if (!personalSourceKeySchema.safeParse(key).success) continue;
+      const version = this.source(key).held();
+      if (version) kept[key] = version;
+    }
+    return kept;
+  }
 
   /**
    * What a conversation asked to read the personal set reads: the set as the
@@ -97,8 +127,13 @@ export class PersonalCopy {
    */
   forHome(
     homeChanges: readonly string[] | null,
+    source?: PersonalSourceKey,
   ): { root: string; held?: PersonalVersion; release: () => void } | undefined {
     if (!listsChange(homeChanges, PERSONAL_SYNC)) return undefined;
+    if (source !== undefined) {
+      if (!listsChange(homeChanges, PERSONAL_SOURCES)) return this.forHome(homeChanges);
+      return this.source(source).forHome(homeChanges);
+    }
     const name = this.keptName();
     if (name === undefined) return { root: this.root(), held: this.held(), release: () => {} };
     this.readers.set(name, (this.readers.get(name) ?? 0) + 1);
@@ -140,7 +175,7 @@ export class PersonalCopy {
       const kept = keptSchema.parse(
         JSON.parse(readFileSync(join(this.dir, `${name}.json`), "utf8")),
       );
-      return kept.files > 0 && readdirSync(join(this.dir, name)).length === 0 ? undefined : kept;
+      return kept.files > 0 && namesIn(join(this.dir, name)).length === 0 ? undefined : kept;
     } catch {
       return undefined;
     }
@@ -210,18 +245,14 @@ export class PersonalCopy {
    */
   async clear(): Promise<void> {
     this.readers.clear();
+    this.sets.clear();
     await rm(this.dir, { recursive: true, force: true });
+    if (this.sourcesDir !== undefined) await rm(this.sourcesDir, { recursive: true, force: true });
   }
 
   /** Every version but the one kept now and those an open conversation reads, and anything an interrupted keep left. */
   prune(keep: string | undefined = this.keptName()): void {
-    let names: string[];
-    try {
-      names = readdirSync(this.dir);
-    } catch {
-      return;
-    }
-    for (const name of names) {
+    for (const name of namesIn(this.dir)) {
       if (name === "current") continue;
       const version = name.replace(/\.json$/, "");
       if (version === keep || this.readers.has(version)) continue;
@@ -275,7 +306,16 @@ export async function keepOrdered(
     throw new Error("This computer's administrator turned off personal instructions and skills.");
   }
   const [set] = request;
-  return { personal: copy.keep(set) };
+  if (set.source === undefined) return { personal: copy.keep(set) };
+  return { personal: copy.source(set.source).keep(set), source: set.source };
+}
+
+function namesIn(dir: string): string[] {
+  try {
+    return readdirSync(dir);
+  } catch {
+    return [];
+  }
 }
 
 /** The version a `current` link names: its folder's own name, whether the link names it alone or in full. */

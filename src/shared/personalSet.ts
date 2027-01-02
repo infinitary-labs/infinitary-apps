@@ -12,6 +12,15 @@ export const personalVersionSchema = z.object({
 });
 export type PersonalVersion = z.infer<typeof personalVersionSchema>;
 
+export const personalSourceKeySchema = z.string().regex(/^[0-9a-f]{64}$/);
+export type PersonalSourceKey = z.infer<typeof personalSourceKeySchema>;
+
+export const personalSourceVersionsSchema = z.record(
+  personalSourceKeySchema,
+  personalVersionSchema,
+);
+export type PersonalSourceVersions = z.infer<typeof personalSourceVersionsSchema>;
+
 /**
  * The version a task's newest conversation read, and the computer it read
  * it on: `home` for the computer where the first mate lives, which each

@@ -47,6 +47,7 @@ const SET: { [K in keyof SessionSpec]?: Partial<HeldSpec> } = {
   runsIn: { runsIn: "podman" },
   providerSearch: { providerSearch: false },
   personalResources: { personalResources: true },
+  personalSourceKey: { personalResources: true, personalSourceKey: "a".repeat(64) },
   noClaudePluginSkills: { noClaudePluginSkills: true },
   noRepositorySkills: { noRepositorySkills: true },
   runbookSkills: {
@@ -155,6 +156,20 @@ it("sends the rules for a crewmate's helpers only to a computer that lists helpe
     takes: { ...TAKES_ALL, listsChange: (_: string, change: string) => change !== "helper-rules" },
   };
   expect(askedSpec("claude", spec, older)).not.toHaveProperty("helperRules");
+});
+
+it("sends the source of a personal set only to a computer that lists personal-sources", () => {
+  const source = "a".repeat(64);
+  const spec = { ...BASE, personalResources: true, personalSourceKey: source } as HeldSpec;
+  expect(askedSpec("claude", spec, THERE).personalSource).toBe(source);
+  const older = {
+    ...THERE,
+    takes: {
+      ...TAKES_ALL,
+      listsChange: (_: string, change: string) => change !== "personal-sources",
+    },
+  };
+  expect(askedSpec("claude", spec, older)).not.toHaveProperty("personalSource");
 });
 
 it("sends a reader's fence to a computer that lists fenced-reader, and refuses any other", () => {

@@ -125,6 +125,7 @@ export const PLACED_SPEC_FIELDS = {
     stays: "owns",
     why: "each computer reads its own kept copy of the home's personal set (docs/personal-resources.md)",
   },
+  personalSourceKey: { carries: ["personalSource"] },
   noClaudePluginSkills: { carries: ["noClaudePluginSkills", "personalResources"] },
   noRepositorySkills: { carries: ["noRepositorySkills"] },
   projectFilesSkipped: {

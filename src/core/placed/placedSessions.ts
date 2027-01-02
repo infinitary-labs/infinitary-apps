@@ -1114,7 +1114,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       browsers: roster.browsers === true,
       taskCommands: roster.taskCommands ?? roster.browsers === true,
     };
-    this.personal?.heard(device.id, roster.personal);
+    this.personal?.heard(device.id, roster.personal, roster.personalSources);
     device.rosterRead();
     // Sent first, so a conversation it opens again reads the home's newest. Only those opens wait
     // for it, and each starts below with no wait since the roster was stored: from then on

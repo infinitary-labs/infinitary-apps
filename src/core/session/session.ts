@@ -3,6 +3,7 @@ import type { ShellAuditBody } from "@shared/auditEvents";
 import type { CutOff } from "@shared/authFailure";
 import type { CrewSpeed, SpeedSelection } from "@shared/crewSpeed";
 import type { FmEvent } from "@shared/events";
+import type { PersonalSourceKey } from "@shared/personalSet";
 import type { PersistentSelection, persistentAskSchema, Reasoning } from "@shared/reasoning";
 import type { EnvironmentKind } from "@shared/runsIn";
 import type { SourceIdentity } from "@shared/selfSource";
@@ -373,6 +374,7 @@ export type SessionSpec = {
    * each computer").
    */
   personalRoot?: string;
+  personalSourceKey?: PersonalSourceKey;
   /**
    * An administrator's policy turned off the skills of the person's Claude
    * Code plugins (`disableClaudePluginSkills`, docs/managed-policy.md): the

@@ -140,6 +140,7 @@ const ALWAYS = [
   "task-branches",
   HOME_ARRIVING_DIR,
   "personal",
+  "personal-sources",
   STANDBY_DIR,
 ] as const;
 

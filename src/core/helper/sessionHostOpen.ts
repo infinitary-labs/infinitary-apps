@@ -211,7 +211,7 @@ export class SessionHostOpen {
       const noClaudePluginSkills = spec.noClaudePluginSkills || own.disableClaudePluginSkills;
       const noRepositorySkills = spec.noRepositorySkills || own.disableRepositorySkills;
       const personal = personalResources
-        ? this.options.personal?.forHome(this.options.homeChanges?.() ?? null)
+        ? this.options.personal?.forHome(this.options.homeChanges?.() ?? null, spec.personalSource)
         : undefined;
       // Pi records belong to this task's sessions folder, never a path a
       // home cached before an update. Claude's token is its session id.

@@ -202,6 +202,12 @@ class PhoneSubscriptions(
         happen("forge", *given("signIn" to host, "deviceId" to device))
     }
 
+    /** A card's Sign in to the code host its action names. */
+    suspend fun signInForCard(action: JsonElement) {
+        val (host, device) = PhoneSwipeDecision.codeHost(action) ?: return
+        signInToCodeHost(host, device, Place.Home)
+    }
+
     fun manageCodeHost(key: String, device: String? = null, from: Place) {
         _state.update { it.copy(place = from) }
         happen("forge-manage", *given("key" to key, "deviceId" to device))

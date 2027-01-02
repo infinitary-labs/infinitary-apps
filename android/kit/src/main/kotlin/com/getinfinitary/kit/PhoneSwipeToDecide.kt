@@ -233,6 +233,10 @@ object PhoneSwipeDecision {
         return effect["signIn"].text?.takeIf { it != PhoneGoogleWords.kind }?.let { it to null }
     }
 
+    /** The app's own card waits for a code host's sign-in; anyone else's is answered by its press, as on the computer. */
+    fun answersBySigningIn(action: JsonElement, card: PhoneCard): Boolean =
+        codeHost(action) != null && card.value["author"].text != "host"
+
     fun isDanger(action: JsonElement): Boolean = action["danger"].flag || action["variant"].text == "danger"
 
     fun isSecretAction(action: JsonElement, isSecretsApproval: Boolean): Boolean =

@@ -644,6 +644,7 @@ export const LEDGER: Ledger = {
         "src/core/tasks/taskPlacement.ts": [stands("one record", FOLDER_RECORD, 2), stands("link", HAND_OVER, 3)],
         "src/core/tasks/taskService.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/tasks/taskStarts.ts": [stands("one record", FOLDER_RECORD, 7)],
+        "src/core/tasks/workFolder.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/terminals/taskCopies.ts": [stands("one record", FOLDER_RECORD, 2)],
         "src/core/workspace/projectContributions.ts": [stands("one record", FOLDER_RECORD, 8)],
       },

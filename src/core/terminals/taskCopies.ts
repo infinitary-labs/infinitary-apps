@@ -5,6 +5,7 @@ import { TERMINAL_HOME_ID } from "@shared/terminalStep";
 import type { PlacedSessions } from "../placed/placedSessions";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
+import { workFolderOf } from "../tasks/workFolder";
 
 /** A working copy and the task it is of. */
 export type TaskCopy = TaskWorkingCopy & { task: TerminalTask };
@@ -13,10 +14,10 @@ export type LeftBy = "closed" | "moved";
 
 /** What the home's terminals ask of its tasks (docs/terminals.md, "In a task's working copy"). */
 export type TerminalTasks = {
-  /** Where an open task works, or undefined while it has no working copy of its own. */
+  /** Where an open task works, or undefined while it has no folder a terminal may open in. */
   copyOf: (taskId: string) => TaskCopy | undefined;
   copies: () => TaskCopy[];
-  /** The task, open or closed, that a folder on a computer is the working copy of. */
+  /** The task, open or closed, that a folder on another computer is the working copy of. */
   at: (computer: string, folder: string) => TerminalTask | undefined;
   /** How the task left that computer, or undefined while it works there. */
   left: (taskId: string, computer: string) => LeftBy | undefined;
@@ -53,18 +54,13 @@ export function terminalTasks({
       const folder = placed.copyFolder(record.deviceId, record.id);
       return folder ? { ...copy, folder } : copy;
     }
-    // Work in a project's own folder has no copy beside it.
-    const folder = record.worktreeDir || (record.shape?.in_place ? record.repoDir : "");
+    const folder = workFolderOf(record);
     return folder ? { ...copy, folder } : undefined;
   };
   return {
     copyOf: (taskId) => copyOf(tasks.get(taskId)),
     copies: () => tasks.listLive().flatMap((record) => copyOf(record) ?? []),
     at: (computer, folder) => {
-      if (computer === TERMINAL_HOME_ID) {
-        const record = tasks.listLive().find(({ worktreeDir }) => worktreeDir === folder);
-        return record && taskNamed(record);
-      }
       // Another computer names each working copy by its task's id, which tells them until its roster does.
       const id = folder.split(/[\\/]/).at(-1) ?? "";
       const record = id ? tasks.get(id) : undefined;

@@ -82,7 +82,7 @@ export class HomeTerminals {
   private readonly following = new Set<string>();
   /** The computer each of the person's runs is on, from before its shell is asked for. */
   private readonly runs = new Map<string, string>();
-  /** How many terminals ended with each task, until its last one did. */
+  /** How many terminals each close or move has ended so far on a computer it left, until the last one there did. */
   private readonly endedWith = new Map<string, number>();
   private stopped = false;
   private readonly stopHearing: () => void;
@@ -285,10 +285,9 @@ export class HomeTerminals {
   }
 
   /** Records a terminal once, however often its open is asked. */
-  private keep(held: OpenTerminal): void {
-    if (this.options.file.open().some(({ run }) => run === held.run)) return;
-    const task = held.task ?? this.options.tasks.at(held.computer, held.folder);
-    const terminal = task ? { ...held, task } : held;
+  private keep(terminal: OpenTerminal): void {
+    if (this.options.file.open().some(({ run }) => run === terminal.run)) return;
+    const { task } = terminal;
     this.options.file.opened(terminal);
     this.options.emit({
       type: "terminal_opened",
@@ -319,7 +318,10 @@ export class HomeTerminals {
       OpenTerminal,
       "computer" | "name"
     >[];
-    for (const terminal of held) this.keep({ ...terminal, computer, name });
+    for (const terminal of held) {
+      const task = this.options.tasks.at(computer, terminal.folder);
+      this.keep({ ...terminal, computer, name, ...(task ? { task } : {}) });
+    }
     this.endAllOn((terminal) => terminal.computer === computer);
   }
 
@@ -426,13 +428,22 @@ export class HomeTerminals {
     this.options.changed();
   }
 
-  /** The terminals a task's close or move ends are one line, once the last of them ended. */
-  private finishWith(task: TerminalTask, { name, ending }: OpenTerminal): void {
-    const count = (this.endedWith.get(task.id) ?? 0) + 1;
-    this.endedWith.set(task.id, count);
-    const more = this.options.file.open().some((each) => each.ending && each.task?.id === task.id);
+  /**
+   * The terminals a task's close or move ends on a computer are one line, once
+   * the last of them ended. One still waiting on another computer, or for
+   * another reason, holds none of it back.
+   */
+  private finishWith(task: TerminalTask, { computer, name, ending }: OpenTerminal): void {
+    const left = `${task.id} ${computer} ${ending}`;
+    const count = (this.endedWith.get(left) ?? 0) + 1;
+    this.endedWith.set(left, count);
+    const more = this.options.file
+      .open()
+      .some(
+        (each) => each.task?.id === task.id && each.computer === computer && each.ending === ending,
+      );
     if (more) return;
-    this.endedWith.delete(task.id);
+    this.endedWith.delete(left);
     this.options.emit({
       type: "task_terminals_ended",
       task,

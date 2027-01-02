@@ -46,6 +46,8 @@ const PLACES: TerminalPlace[] = [
 
 let bridge: FakeBridge;
 let held: PersonTerminal[];
+/** Every key that reached a shell, and which. */
+const typed: [string, string][] = [];
 let copy: TaskDetail["workingCopy"];
 /** Whether the places were drawn since the test began, which a press for a task's terminal never does. */
 let placesDrawn: boolean;
@@ -68,6 +70,10 @@ beforeAll(async () => {
   bridge.answer("inf:terminal:resize", { ok: true });
   bridge.answer("inf:terminal:read", () => new Promise<never>(() => {}));
   held = [];
+  bridge.answer("inf:terminal:type", ({ run, data }) => {
+    typed.push([run, data]);
+    return { ok: true };
+  });
   await openSize();
   await openWindow(bridge);
   (await shell()).setState({ privateDetailsShown: true });
@@ -80,22 +86,27 @@ beforeAll(async () => {
 const asks = () => bridge.requests("inf:terminal:open-task").slice(before);
 let before = 0;
 
+/** The home's answer: a shell in the task's copy. */
+function opens({ run, task }: { run: string; task: string }) {
+  const terminal: PersonTerminal = {
+    run,
+    ...COPY,
+    home: false,
+    shell: "zsh",
+    startedAt: 1_798_000_000_000 + held.length,
+    task: { id: task, key: KEY, title: TITLE },
+  };
+  held = [...held, terminal];
+  return { opened: true as const, terminal };
+}
+
 beforeEach(async () => {
   held = [];
   copy = COPY;
   before = bridge.requests("inf:terminal:open-task").length;
-  bridge.answer("inf:terminal:open-task", ({ run, task }) => {
-    const terminal: PersonTerminal = {
-      run,
-      ...COPY,
-      home: false,
-      shell: "zsh",
-      startedAt: 1_798_000_000_000,
-      task: { id: task, key: KEY, title: TITLE },
-    };
-    held = [...held, terminal];
-    return { opened: true, terminal };
-  });
+  typed.length = 0;
+  bridge.answer("inf:terminal:read", () => new Promise<never>(() => {}));
+  bridge.answer("inf:terminal:open-task", opens);
   const { closeTerminals, closeTaskRecord } = (await shell()).getState();
   closeTerminals();
   closeTaskRecord(TASK);
@@ -184,6 +195,104 @@ test("a refusal shows over the places, whose rows open a task's copy and say why
   await expect.poll(() => asks().map(([ask]) => ask.task)).toEqual(["boxed", TASK]);
 });
 
+test("a terminal whose service went away is open no more: the row offers a new one and the key opens it", async () => {
+  await openTaskTerminal(TASK);
+  const shown = () => drawn("[data-terminal-shown]");
+  await expect.poll(shown).not.toBeNull();
+  const first = shown()?.dataset.terminalShown;
+  const { chooseTerminal, endTerminal, terminalGone } = await import(
+    "../../src/renderer/src/terminals/personTerminals"
+  );
+  terminalGone(first ?? "");
+  await expect.poll(() => shown()?.dataset.terminalState).toBe("gone");
+
+  (await shell()).getState().openRecord(TASK);
+  await expect
+    .poll(() => inRecord("[data-record-terminal]")?.textContent)
+    .toBe(m.recordTerminalOpenHere());
+  expect(inRecord("[data-record-terminal-open]")).toBeNull();
+  await openTaskTerminal(TASK);
+  await expect.poll(() => shown()?.dataset.terminalState).toBe("open");
+  expect(shown()?.dataset.terminalShown).not.toBe(first);
+  // The dead one keeps its tab.
+  const tabs = () => document.querySelectorAll('[role="tab"][data-terminal-tab]').length;
+  expect(tabs()).toBe(2);
+  expect(asks()).toHaveLength(2);
+  held = held.filter(({ run }) => run !== first);
+  chooseTerminal(first ?? "");
+  await endTerminal();
+  await expect.poll(tabs).toBe(1);
+});
+
+test("a press that joins one still on its way puts up the places once the task proves to have no copy", async () => {
+  let answer: () => void = () => {};
+  bridge.answer(
+    "inf:terminal:open-task",
+    () =>
+      new Promise((go) => {
+        answer = () => go({ opened: false, noCopy: true });
+      }),
+  );
+  const first = openTaskTerminal(TASK);
+  await expect.poll(() => asks().length).toBe(1);
+  (await shell()).getState().closeTerminals();
+  const again = openTaskTerminal(TASK);
+  await expect.poll(() => drawn("[data-terminal-opening]")).not.toBeNull();
+  // The second press has read the list and joined the first.
+  await new Promise((done) => setTimeout(done, 50));
+  answer();
+  await Promise.all([first, again]);
+  await expect.poll(() => drawn("[data-terminal-places]")).not.toBeNull();
+  expect(drawn("[data-terminal-opening]")).toBeNull();
+  expect(asks()).toHaveLength(1);
+});
+
+test("keys typed while the shell starts reach nothing, and the terminal has the keyboard once it opens", async () => {
+  bridge.answer("inf:terminal:read", (ask) => ({
+    state: "open",
+    snapshot: false,
+    from: ask.after,
+    to: ask.after,
+    data: "",
+    cols: ask.cols,
+    rows: ask.rows,
+  }));
+  (await shell()).getState().openRecord(TASK);
+  await expect.poll(() => inRecord("[data-record-terminal]")).not.toBeNull();
+  let start: () => void = () => {};
+  bridge.answer(
+    "inf:terminal:open-task",
+    (ask) =>
+      new Promise((go) => {
+        start = () => go(opens(ask));
+      }),
+  );
+  const fields = () =>
+    [...document.querySelectorAll<HTMLTextAreaElement | HTMLInputElement>("textarea, input")].map(
+      ({ value }) => value,
+    );
+  const empty = fields();
+  await pressReturnOn(() => inRecord("[data-record-terminal]"));
+  await expect.poll(() => asks().length).toBe(1);
+  // A key nothing held back would run the window's own plain keys.
+  const loose: string[] = [];
+  const hear = (event: KeyboardEvent) => void (event.defaultPrevented || loose.push(event.key));
+  window.addEventListener("keydown", hear);
+  await userEvent.keyboard("lost{Enter}");
+  window.removeEventListener("keydown", hear);
+  expect(loose).toEqual([]);
+  expect(drawn("[data-terminal-opening]")).not.toBeNull();
+  expect(fields()).toEqual(empty);
+  expect(bridge.requests("inf:converse")).toHaveLength(0);
+
+  start();
+  await expect
+    .poll(() => drawn("[data-terminal-shown]")?.contains(document.activeElement))
+    .toBe(true);
+  await userEvent.keyboard("k");
+  await expect.poll(() => typed.map(([, data]) => data)).toEqual(["k"]);
+});
+
 test("a task with no working copy, and a home from before this, open the places as with no task shown", async () => {
   bridge.answer("inf:terminal:open-task", { opened: false, noCopy: true });
   await openTaskTerminal(TASK);
@@ -193,6 +302,7 @@ test("a task with no working copy, and a home from before this, open the places 
   (await shell()).getState().closeTerminals();
   await expect.poll(() => drawn("[data-terminals]")).toBeNull();
 
+  // Nothing after this test: the window stays a view of that home.
   bridge.push("inf:devices:this-mac", OLDER_HOME);
   await expect.poll(async () => (await shell()).getState().thisMac?.role).toBe("view");
   await openTaskTerminal(TASK);

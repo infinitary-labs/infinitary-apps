@@ -14,7 +14,6 @@ import {
   speedOfferFor,
 } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
-import { isFolderRepair } from "@shared/routingPolicy";
 import { savedRunsIn } from "@shared/runsIn";
 import { type StayActor, StayRefused } from "@shared/stayDoors";
 import { planOf, type TaskPlan } from "@shared/taskPlan";
@@ -57,6 +56,7 @@ import { INBOX_ATTEMPT_MAX, type InboxRow } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { provisionTaskTemp } from "../tasks/taskTemp";
+import { workFolderOf } from "../tasks/workFolder";
 import { openConsentWords } from "./consentStanding";
 import { withAppCommands } from "./crewAppCommands";
 import type { CrewCore } from "./crewCore";
@@ -1129,13 +1129,9 @@ export class CrewSessions {
       throw new ModelWaitError(wait.words, wait.said);
     }
     // On a computer that runs work, its working copy is there; this Mac holds none.
-    // A folder repair that started above its missing folder resumes there (INF-572).
-    const startedIn = isFolderRepair(record.shape?.in_place)
-      ? record.shape.in_place.started_in
-      : undefined;
     const cwd =
       machine === LOCAL_MACHINE_ID
-        ? startedIn || record.worktreeDir || record.repoDir
+        ? workFolderOf(record)
         : this.core.options.machines?.folders(machine, record.id)?.work;
     if (cwd === undefined) throw new Error("The computer this task runs on is out of reach.");
     const crewmate = this.nameCrewmate();

@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import { Button } from "../design";
 import {
   followTerminals,
+  liveTerminals,
   openTaskTerminal,
-  tabbedTerminals,
   usePersonTerminals,
 } from "../terminals/personTerminals";
 
@@ -18,7 +18,7 @@ import {
 export function RecordWorkingCopy({ detail }: { detail: TaskDetail }) {
   const copy = detail.workingCopy;
   const open = usePersonTerminals((s) =>
-    tabbedTerminals(s).some(({ task }) => task?.id === detail.id),
+    liveTerminals(s).some(({ task }) => task?.id === detail.id),
   );
   const folder = copy?.folder;
   useEffect(() => (folder ? followTerminals() : undefined), [folder]);

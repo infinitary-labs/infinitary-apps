@@ -103,7 +103,12 @@ With a task's card shown, Open terminal opens a shell in that task's working cop
 It is the same one terminals view: the task's card gains no tab (`docs/task-card-tabs.md`).
 
 - **The ask names the task, never a folder** (`inf:terminal:open-task`).
-  The home finds where the task works at that moment (`terminalTasks`): the folder its record names here, or the one its computer's roster gives on another computer.
+  The home finds where the task works at that moment (`terminalTasks`):
+  the folder a resume here would open in (`workFolderOf`,
+  `src/core/tasks/workFolder.ts`),
+  or the one its computer's roster gives on another computer.
+  Work in a project's own folder or in the personal workspace has no copy beside it, so its terminal opens in that folder,
+  and a folder repair's opens in the folder above the missing one, where its crewmate works.
   So no window opens one task's terminal in another's folder.
 - **One that is open there comes back** on a later press, the last one shown first.
   New terminal, then the task's row in the list of places, opens another beside it.
@@ -113,6 +118,7 @@ It is the same one terminals view: the task's card gains no tab (`docs/task-card
   with Open terminal here;
   while one is open there it says so and offers Show terminal (`RecordWorkingCopy`,
   `src/renderer/src/cards/RecordWorkingCopy.tsx`).
+  One whose service went away is open no more: its tab keeps the last lines until the person ends it, and the row and the key open a new one (`liveTerminals`).
 - **The list of places** has a row for each open task that has a working copy, under its computer.
   A task that starts, closes or moves while the list is up changes its rows.
 - **A task without one.**
@@ -127,9 +133,15 @@ It is the same one terminals view: the task's card gains no tab (`docs/task-card
   Each terminal opened there adds one line to the task's Activity, with the computer and the device it was opened from.
   Its crewmate reads the fact at its next turn (`task-terminal-opened`, a standing notice: `docs/inbox.md`, "The standing notices"), once for all opened since its last one.
   Neither starts a turn, and neither holds anything typed or shown.
-  A terminal opened in a task's folder from elsewhere, such as an older window, counts as the task's too.
+  A terminal another computer lists in a task's folder counts as the task's too, as one whose start was never answered does.
 - **Its end.**
-  When the task closes, or moves to another computer, every terminal in the copy it left ends, a running command with it, and Activity says how many in one line.
+  When the task closes,
+  or moves to another computer,
+  every terminal in the copy it left ends,
+  a running command with it,
+  and Activity says how many in one line for each computer,
+  once the last there ended.
+  One still waiting on a computer out of reach holds no other computer's line back.
   Nothing waits for that: the home first saves that each is to end (`ending`, `docs/saved-data/terminals.md`), then asks its computer.
   One whose computer is out of reach ends once that computer is back,
   also when the task was reopened meanwhile,
@@ -139,6 +151,7 @@ It is the same one terminals view: the task's card gains no tab (`docs/task-card
 
 `src/core/terminals/taskTerminals.bounded.test.ts` checks both rules,
 which terminals end and where one may open,
+and how many each line says,
 on the real `HomeTerminals`,
 its file and `terminalTasks`:
 every order of up to five opens,

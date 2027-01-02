@@ -141,6 +141,13 @@ export function tabbedTerminals(
   return [...open, ...gone].sort((a, b) => a.startedAt - b.startedAt);
 }
 
+/** The terminals still open: a tab whose service went away only keeps its last lines. */
+export function liveTerminals(
+  s: Pick<PersonTerminalsState, "terminals" | "gone">,
+): readonly PersonTerminal[] {
+  return tabbedTerminals(s).filter(({ run }) => !s.gone.some((each) => each.run === run));
+}
+
 export function shownTerminal(s: PersonTerminalsState): PersonTerminal | undefined {
   return tabbedTerminals(s).find(({ run }) => run === s.chosen);
 }
@@ -261,6 +268,8 @@ type Start = {
   folder?: string | undefined;
   task?: string;
   stands: () => boolean;
+  /** What a task's shell on its way comes to, for a press that joins it. */
+  answer?: Promise<"no-copy" | undefined>;
 };
 const starts = new Set<Start>();
 
@@ -323,7 +332,7 @@ export async function openTerminalOn(computer: string): Promise<void> {
   void readPlaces();
   await bring();
   if (!stands()) return;
-  const there = tabbedTerminals(get()).filter((each) => each.computer === computer);
+  const there = liveTerminals(get()).filter((each) => each.computer === computer);
   const last = there.find(({ run }) => run === get().chosen) ?? there.at(-1);
   if (last) showAndAsk({ chosen: last.run, picking: false });
   else await startTerminal(computer, undefined, asked);
@@ -346,7 +355,7 @@ export async function showTerminal(computer: string | undefined): Promise<void> 
   const id = place?.computer ?? computer;
   await bring();
   if (!stands()) return;
-  const last = tabbedTerminals(get()).findLast((each) => each.computer === id);
+  const last = liveTerminals(get()).findLast((each) => each.computer === id);
   if (last) showAndAsk({ chosen: last.run, picking: false, refusal: null });
   else await putUpPlaces(id);
 }
@@ -402,7 +411,7 @@ export async function openTaskTerminal(task: string): Promise<void> {
   showAndAsk({ opening: true, picking: false, refusal: null }, "held");
   await bring();
   if (!stands()) return;
-  const there = tabbedTerminals(get()).filter((each) => each.task?.id === task);
+  const there = liveTerminals(get()).filter((each) => each.task?.id === task);
   const last = there.find(({ run }) => run === get().chosen) ?? there.at(-1);
   if (last) return showAndAsk({ chosen: last.run, opening: false });
   if ((await beginInTask(task, stands)) === "no-copy" && stands()) await openTerminals(asked);
@@ -412,7 +421,7 @@ async function beginInTask(task: string, stands: () => boolean): Promise<"no-cop
   const coming = [...starts].find((each) => each.task === task);
   if (coming) {
     coming.stands = stands;
-    return;
+    return coming.answer;
   }
   const { thisMac } = useShellStore.getState();
   if (isView(thisMac) && changesOff(thisMac)) {
@@ -421,7 +430,9 @@ async function beginInTask(task: string, stands: () => boolean): Promise<"no-cop
     return;
   }
   const ask = { run: crypto.randomUUID(), task, ...TERMINAL_SIZE };
-  return begin({ task, stands }, () => window.infinitary.terminal.openTask(ask));
+  const start: Start = { task, stands };
+  start.answer = begin(start, () => window.infinitary.terminal.openTask(ask));
+  return start.answer;
 }
 
 async function begin(

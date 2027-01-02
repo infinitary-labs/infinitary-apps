@@ -342,7 +342,8 @@ Press the key again to put the terminals away, and again to bring them back.
 With a task open in the window, the key opens a terminal in that task's working copy, on the computer the task works on.
 **Open terminal here**, on the task's **Info** tab, does the same, and the terminal's tab names the task.
 The task's **Activity** tab says that you opened one, and its crewmate hears only that, never what is in it.
-It ends when the task closes, along with anything running in it.
+It ends when the task closes, along with what is running in it.
+A command set to outlast its terminal, such as one started with `nohup`, keeps running.
 A task that works in a container, a virtual machine or a cloud sandbox has no terminal yet.
 
 - Each terminal is a tab.

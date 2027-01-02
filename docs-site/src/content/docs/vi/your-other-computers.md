@@ -342,7 +342,8 @@ Nhấn phím đó lần nữa để cất các terminal đi, và lần nữa đ�
 Khi một tác vụ đang mở trong cửa sổ, phím này mở terminal trong bản sao làm việc của tác vụ đó, trên máy tính nơi tác vụ đang chạy.
 **Mở terminal tại đây**, trên thẻ **Thông tin** của tác vụ, cũng làm như vậy, và thẻ của terminal mang tên tác vụ.
 Thẻ **Hoạt động** của tác vụ ghi rằng bạn đã mở một terminal, và thuyền viên của tác vụ chỉ biết điều đó, không bao giờ biết nội dung bên trong.
-Nó kết thúc khi tác vụ đóng, cùng với mọi thứ đang chạy trong đó.
+Nó kết thúc khi tác vụ đóng, cùng với những gì đang chạy trong đó.
+Lệnh được đặt để chạy tiếp sau khi terminal kết thúc, chẳng hạn lệnh khởi chạy bằng `nohup`, vẫn tiếp tục chạy.
 Tác vụ chạy trong container, máy ảo hoặc sandbox đám mây chưa có terminal.
 
 - Mỗi terminal là một thẻ.

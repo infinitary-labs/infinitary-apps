@@ -342,7 +342,8 @@ Presiona la tecla otra vez para guardar los terminales, y una vez más para trae
 Con una tarea abierta en la ventana, la tecla abre un terminal en la copia de trabajo de esa tarea, en la computadora donde trabaja.
 **Abrir un terminal aquí**, en la pestaña **Info** de la tarea, hace lo mismo, y la pestaña del terminal nombra la tarea.
 La pestaña **Actividad** de la tarea dice que abriste uno, y su tripulante solo se entera de eso, nunca de lo que hay en él.
-Termina cuando se cierra la tarea, junto con todo lo que se ejecute en él.
+Termina cuando se cierra la tarea, junto con lo que se ejecute en él.
+Un comando preparado para seguir después de su terminal, como uno iniciado con `nohup`, continúa ejecutándose.
 Una tarea que trabaja en un contenedor, una máquina virtual o un sandbox en la nube todavía no tiene terminal.
 
 - Cada terminal es una pestaña.

@@ -342,7 +342,8 @@ Pressione a tecla de novo para guardar os terminais, e mais uma vez para trazê-
 Com uma tarefa aberta na janela, a tecla abre um terminal na cópia de trabalho dessa tarefa, no computador em que ela trabalha.
 **Abrir terminal aqui**, na aba **Info** da tarefa, faz o mesmo, e a aba do terminal traz o nome da tarefa.
 A aba **Atividade** da tarefa diz que você abriu um, e o tripulante dela fica sabendo só disso, nunca do que há nele.
-Ele termina quando a tarefa é fechada, junto com tudo o que estiver rodando nele.
+Ele termina quando a tarefa é fechada, junto com o que estiver rodando nele.
+Um comando preparado para continuar depois do terminal, como um iniciado com `nohup`, segue rodando.
 Uma tarefa que trabalha em um contêiner, uma máquina virtual ou um sandbox na nuvem ainda não tem terminal.
 
 - Cada terminal é uma aba.

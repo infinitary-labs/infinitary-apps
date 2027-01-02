@@ -342,7 +342,8 @@ Drücke die Taste noch einmal, um die Terminals wegzulegen, und wieder, um sie z
 Ist im Fenster eine Aufgabe geöffnet, öffnet die Taste ein Terminal in der Arbeitskopie dieser Aufgabe, auf dem Computer, auf dem sie arbeitet.
 **Terminal hier öffnen** auf dem Tab **Info** der Aufgabe tut dasselbe, und der Tab des Terminals nennt die Aufgabe.
 Der Tab **Aktivität** der Aufgabe sagt, dass du eines geöffnet hast, und ihr Crewmitglied erfährt nur das, nie, was darin steht.
-Es endet, wenn die Aufgabe geschlossen wird, samt allem, was darin läuft.
+Es endet, wenn die Aufgabe geschlossen wird, samt dem, was darin läuft.
+Ein Befehl, der sein Terminal überdauern soll, etwa ein mit `nohup` gestarteter, läuft weiter.
 Eine Aufgabe, die in einem Container, einer virtuellen Maschine oder einer Cloud-Sandbox arbeitet, hat noch kein Terminal.
 
 - Jedes Terminal ist ein Tab.

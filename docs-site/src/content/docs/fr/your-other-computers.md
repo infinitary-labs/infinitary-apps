@@ -342,7 +342,8 @@ Appuyez de nouveau sur la touche pour ranger les terminaux, et encore une fois p
 Quand une tâche est ouverte dans la fenêtre, la touche ouvre un terminal dans la copie de travail de cette tâche, sur l’ordinateur où elle travaille.
 **Ouvrir un terminal ici**, dans l’onglet **Infos** de la tâche, fait la même chose, et l’onglet du terminal nomme la tâche.
 L’onglet **Activité** de la tâche indique que vous en avez ouvert un, et son équipier n’apprend que cela, jamais ce qu’il contient.
-Il se termine quand la tâche se ferme, avec tout ce qui s’y exécute.
+Il se termine quand la tâche se ferme, avec ce qui s’y exécute.
+Une commande prévue pour survivre à son terminal, par exemple lancée avec `nohup`, continue de s’exécuter.
 Une tâche qui travaille dans un conteneur, une machine virtuelle ou une sandbox cloud n’a pas encore de terminal.
 
 - Chaque terminal est un onglet.

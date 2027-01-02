@@ -141,7 +141,10 @@ It is the same one terminals view: the task's card gains no tab (`docs/task-card
   a running command with it,
   and Activity says how many in one line for each computer,
   once the last there ended.
-  One still waiting on a computer out of reach holds no other computer's line back.
+  A command that ignores the terminal's hangup,
+  such as one started with `nohup`,
+  keeps running: only the shell is ended outright (`PersonTerminals.close`).
+  A terminal still waiting on a computer out of reach holds no other computer's line back.
   Nothing waits for that: the home first saves that each is to end (`ending`, `docs/saved-data/terminals.md`), then asks its computer.
   One whose computer is out of reach ends once that computer is back,
   also when the task was reopened meanwhile,
@@ -160,7 +163,9 @@ reopens,
 moves,
 drops and restarts,
 and every state a task can be in.
-It cannot catch one case: a shell whose start was never answered, on a computer that then left reach until the task had closed and reopened, stays open.
+It does not reach two cases.
+A shell whose start was never answered, on a computer that then left reach until the task had closed and reopened, stays open.
+When the app restarts after some of a close's terminals on a computer ended and before the rest did, the line counts only the rest.
 
 ## Who may use one
 

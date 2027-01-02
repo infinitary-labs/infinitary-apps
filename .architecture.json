@@ -299,7 +299,7 @@
     {
       "from": "core",
       "to": "GitHub, GitLab and Bitbucket",
-      "why": "opens changes, reads checks, merges, passes git with the sign-in added, files /feedback reports, publishes what a person shares and finishes an update when the download host crawls or fails"
+      "why": "opens changes, reads checks, changes GitHub review thread resolution, merges, passes git with the sign-in added, files /feedback reports, publishes what a person shares and finishes an update when the download host crawls or fails"
     },
     {
       "from": "core",

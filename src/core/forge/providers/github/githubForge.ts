@@ -5,13 +5,13 @@ import { branchComparePage, forgePlace, GITHUB_COM, isGitHubEnterpriseCloud } fr
 import { notSignedInText } from "@shared/forges";
 import { pullAuthor, withAuthor } from "@shared/mergeReview";
 import type { PullReviewer } from "@shared/pullReview";
+import type { ListReviewThreadsInput, SetReviewThreadInput } from "@shared/reviewThreads";
 import { requestAbort } from "../../../session/requestLimit";
 import {
   type ApiProject,
   type ForgeApi,
   type ForgeApiResponse,
   fetchWithin,
-  gatewayAnswerBytes,
   nextPagePath,
   parseApiRequest,
 } from "../../api";
@@ -26,7 +26,6 @@ import {
   type ForgeComment,
   ForgeError,
   type ForgeLocation,
-  ForgeMovedError,
   type ForgeProject,
   type ForgePull,
   type ForgePullComment,
@@ -44,14 +43,20 @@ import {
   type WhichChange,
   whichOf,
 } from "../../forge";
-import { answerOfResponse } from "./answers";
+import { readGitHubAnswer } from "./answers";
 import { GitHubAttachments, githubStoryDestination } from "./attachments";
 import { GitHubChecks } from "./checkReads";
 import { CODEOWNERS_PATHS, codeOwnersFor, parseCodeOwners } from "./codeOwners";
 import { readCommitFiles, readOwnComments, readPullComments } from "./comments";
 import { GitHubContributions } from "./contributions";
 import { GitHubDownloads } from "./downloads";
-import { answerFailureOf, failureOf, graphqlDataOf, unansweredFailureOf } from "./failures";
+import {
+  answerFailureOf,
+  failureOf,
+  graphqlDataOf,
+  graphqlPermissionDenied,
+  unansweredFailureOf,
+} from "./failures";
 import { GitHubMergeRules } from "./mergeRules";
 import { GitHubMerges } from "./merges";
 import { EXPLAINED_OPEN_REFUSALS, readOpenRefusalFacts } from "./openRefusal";
@@ -69,6 +74,7 @@ import {
 import { checksReadRecord } from "./recordChecks";
 import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
 import { REVIEW_QUERY, type ReviewReading, readReview } from "./reviews";
+import { listReviewThreads, reviewThreadGraphqlData, setReviewThread } from "./reviewThreads";
 import { GitHubRunCalls } from "./runCalls";
 import { readTeamQueueLeftovers } from "./teamQueueFiles";
 import {
@@ -80,17 +86,6 @@ import {
 } from "./waitingPulls";
 import { GitHubWatchFacts, GitHubWatchReads } from "./watchReads";
 import { GitHubWorkflows } from "./workflows";
-
-/**
- * GitHub over its REST API (git integration PR 1.1), with the app's own
- * GitHub sign-in as a bearer token (PR 1.2: the device flow in `./oauth.ts`,
- * the store in `../../signIns.ts`). The composition root binds every
- * project on GitHub to one of these; nothing else on this Mac - no other
- * program's sign-in - is ever read.
- *
- * Reads checks and workflow identity as GitHub reports them.
- * Readiness, supersession and repair settlement are crew declarations.
- */
 
 export { githubUploadOrigin };
 export const GITHUB_API_URL = "https://api.github.com";
@@ -172,6 +167,7 @@ export type GitHubForgeOptions = {
  */
 const MAX_CHECK_PAGES = 10;
 
+/** GitHub calls use the app's sign-in; they never read another program's sign-in. */
 export class GitHubForge implements Forge {
   readonly kind = "github" as const;
   readonly host: string | null;
@@ -232,7 +228,8 @@ export class GitHubForge implements Forge {
       ...wire,
       apiProject: () => this.apiProject(),
       canonicalBase: () => githubApiBaseFor(this.host ?? GITHUB_COM, { packaged: true }),
-      readAnswer: (response) => this.readAnswer(response),
+      readAnswer: (response) =>
+        readGitHubAnswer(response, this.base, () => this.options.onSignInRejected?.()),
     });
     if (location.host === GITHUB_COM && location.owner && location.name) {
       this.attachments = new GitHubAttachments({
@@ -810,11 +807,7 @@ export class GitHubForge implements Forge {
       errors?: { type?: string }[];
       data?: { markPullRequestReadyForReview?: { pullRequest?: { isDraft?: boolean } } };
     };
-    if (
-      !answer.data?.markPullRequestReadyForReview &&
-      answer.errors?.length &&
-      answer.errors.every((e) => e.type === "FORBIDDEN" || e.type === "UNAUTHORIZED")
-    )
+    if (!answer.data?.markPullRequestReadyForReview && graphqlPermissionDenied(answer.errors))
       throw new ForgeWriteError(
         "failed",
         "permission",
@@ -957,6 +950,47 @@ export class GitHubForge implements Forge {
       viewer,
       since,
     );
+  }
+
+  listReviewThreads(input: ListReviewThreadsInput) {
+    const pull = {
+      owner: this.owner(),
+      name: this.location.name as string,
+      number: input.pullNumber,
+    };
+    return listReviewThreads(
+      (query, variables) => this.reviewThreadData(query, variables),
+      pull,
+      input,
+    );
+  }
+
+  setReviewThread(input: SetReviewThreadInput, branch: string, beforeSend: () => void) {
+    const owner = this.owner();
+    const name = this.location.name as string;
+    const head = { branch, repository: this.location.source?.fullName ?? `${owner}/${name}` };
+    return setReviewThread(
+      (query, variables, permit) => this.reviewThreadData(query, variables, permit),
+      { owner, name, number: input.pullNumber },
+      input,
+      head,
+      beforeSend,
+    );
+  }
+
+  private async reviewThreadData(
+    query: string,
+    variables: Record<string, unknown>,
+    beforeSend?: () => void,
+  ): Promise<unknown> {
+    const answer = await this.apiCall(
+      "POST",
+      "/graphql",
+      JSON.stringify({ query, variables }),
+      githubGraphqlUrl(this.base),
+      beforeSend,
+    );
+    return reviewThreadGraphqlData(answer, this.place, beforeSend !== undefined);
   }
 
   async ownComments(number: number, marker: string): Promise<ForgeComment[]> {
@@ -1102,32 +1136,33 @@ export class GitHubForge implements Forge {
   }
 
   /** The gateway's raw call: every status answers, redirects are never followed, the body is bounded. */
-  private async apiCall(method: string, path: string, body?: string): Promise<ForgeApiResponse> {
+  private async apiCall(
+    method: string,
+    path: string,
+    body?: string,
+    url = `${this.base}${path}`,
+    beforeSend?: () => void,
+  ): Promise<ForgeApiResponse> {
     const token = await this.options.token();
     if (!token) {
       throw new ForgeError("sign-in", notSignedInText(this.place, this.host ?? GITHUB_COM));
     }
+    beforeSend?.();
     let response: Response;
     try {
-      response = await fetchWithin(
-        this.fetcher,
-        REQUEST_TIMEOUT_MS,
-        this.place,
-        `${this.base}${path}`,
-        {
-          method,
-          redirect: "manual",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/vnd.github+json",
-            "X-GitHub-Api-Version": API_VERSION,
-            ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-          },
-          ...(body === undefined ? {} : { body }),
-          ...requestAbort(),
+      response = await fetchWithin(this.fetcher, REQUEST_TIMEOUT_MS, this.place, url, {
+        method,
+        redirect: "manual",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": API_VERSION,
+          ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         },
-      );
-      return await this.readAnswer(response);
+        ...(body === undefined ? {} : { body }),
+        ...requestAbort(),
+      });
+      return await readGitHubAnswer(response, this.base, () => this.options.onSignInRejected?.());
     } catch (caught) {
       // A lost body is the same transport failure as lost headers. Definite
       // refusals, including an oversized answer used for paging, keep their type.
@@ -1135,47 +1170,6 @@ export class GitHubForge implements Forge {
       const message = caught instanceof Error ? caught.message : String(caught);
       throw new ForgeError("transient", `could not reach ${this.place}: ${message}`);
     }
-  }
-
-  /** Every status answers. A redirect is refused, and the answer stays within the JSON cap. */
-  private async readAnswer(response: Response): Promise<ForgeApiResponse> {
-    if (response.status === 401) this.options.onSignInRejected?.();
-    if (response.status >= 300 && response.status < 400) {
-      await response.body?.cancel();
-      const moved = this.movedPath(response.headers.get("location"));
-      if (moved)
-        throw new ForgeMovedError(
-          "GitHub answered with a redirect, which the gateway does not follow.",
-          moved,
-        );
-      throw new ForgeError(
-        "refused",
-        "GitHub answered with a redirect, which the gateway does not follow.",
-      );
-    }
-    const answerOf = answerOfResponse(response);
-    return answerOf(new TextDecoder().decode(await gatewayAnswerBytes(response, answerOf)));
-  }
-
-  /**
-   * Where a redirect points, relative to the API, when it names a repository
-   * by its number on this same API: how GitHub answers the address of a
-   * repository that moved. Any other redirect is undefined.
-   */
-  private movedPath(location: string | null): string | undefined {
-    if (!location) return undefined;
-    const base = new URL(this.base);
-    let url: URL;
-    try {
-      url = new URL(location, `${this.base}/`);
-    } catch {
-      return undefined;
-    }
-    const prefix = base.pathname.replace(/\/+$/, "");
-    if (url.origin !== base.origin || !url.pathname.startsWith(`${prefix}/repositories/`))
-      return undefined;
-    const path = `${url.pathname.slice(prefix.length)}${url.search}`;
-    return /^\/repositories\/\d+(\/|$|\?)/.test(path) ? path : undefined;
   }
 
   private async request(

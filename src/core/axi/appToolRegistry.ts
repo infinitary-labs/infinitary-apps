@@ -208,6 +208,17 @@ export const APP_TOOL_COMMANDS = [
         showsWhenNeeded: ["body", "allowance"],
       },
       {
+        verb: "review-threads",
+        tool: "github_review_threads",
+        does: "list review threads on your own GitHub pull request",
+        showsWhenNeeded: ["after"],
+      },
+      {
+        verb: "set-review-thread",
+        tool: "github_set_review_thread",
+        does: "resolve or unresolve one thread on your own GitHub pull request",
+      },
+      {
         verb: "workflow",
         tool: "read_workflow",
         does: "inspect CI workflow runs and logs",

@@ -30,6 +30,8 @@
 - `infinitary-forge-axi`: Read and write where your project lives, inspect CI workflow runs and logs, and download CI artifacts.
   - `infinitary-forge-axi read --path '<path>' --fields '<fields>' --fields '<fields>'`
   - `infinitary-forge-axi write --method <POST|PATCH|PUT|DELETE> --path '<path>' [--body '<JSON text of the request>'] [--allowance '<allowance>']`
+  - `infinitary-forge-axi review-threads --pull-number <Pull request number of this task> [--after '<nextCursor from the previous page>']`
+  - `infinitary-forge-axi set-review-thread --pull-number <Pull request number of this task> --thread-id '<A review thread node ID from the list, not a comment ID>' --resolution <resolve|unresolve>`
   - `infinitary-forge-axi workflow --run-id '<Repeat; up to 50>' [--job-id <Job id for its log; omit for the run>] [--save] [--limit <Log lines per page: 1 to 500, default 200>]`
   - `infinitary-forge-axi artifact --run-id <runId> --artifact-id <From read of run artifacts; list needs it> [--list]`
 - `infinitary-knowledge-axi`: Search and record user-owned knowledge concepts, findings, and saved sources.
@@ -73,6 +75,8 @@
 - `infinitary-forge-axi`: Read and write where your project lives, inspect CI workflow runs and logs, and download CI artifacts.
   - `infinitary-forge-axi read --path "<path>" --fields "<fields>" --fields "<fields>"`
   - `infinitary-forge-axi write --method <POST|PATCH|PUT|DELETE> --path "<path>" [--body "<JSON text of the request>"] [--allowance "<allowance>"]`
+  - `infinitary-forge-axi review-threads --pull-number <Pull request number of this task> [--after "<nextCursor from the previous page>"]`
+  - `infinitary-forge-axi set-review-thread --pull-number <Pull request number of this task> --thread-id "<A review thread node ID from the list, not a comment ID>" --resolution <resolve|unresolve>`
   - `infinitary-forge-axi workflow --run-id "<Repeat; up to 50>" [--job-id <Job id for its log; omit for the run>] [--save] [--limit <Log lines per page: 1 to 500, default 200>]`
   - `infinitary-forge-axi artifact --run-id <runId> --artifact-id <From read of run artifacts; list needs it> [--list]`
 - `infinitary-knowledge-axi`: Search and record user-owned knowledge concepts, findings, and saved sources.

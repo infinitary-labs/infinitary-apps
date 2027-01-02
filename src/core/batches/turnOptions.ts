@@ -51,6 +51,8 @@ const FORGE_CALLS: Record<ForgeCall, "read" | "effect"> = {
   waitingPulls: "read",
   pull: "read",
   pullComments: "read",
+  listReviewThreads: "read",
+  setReviewThread: "effect",
   commitFiles: "read",
   ownComments: "read",
   branchRules: "read",

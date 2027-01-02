@@ -1193,7 +1193,7 @@ describe("the Secrets command's disposable operation proof", () => {
     expect(macChannel.grant("mac-task", {}).env[AXI_BASH_ENV]).toBeUndefined();
   });
 
-  it("runs all 24 bridged app-tool verbs a launcher runs through the real launchers, blocks forged keys, enforces exit codes, and parks slow verbs", async () => {
+  it("runs all 26 bridged app-tool verbs a launcher runs through the real launchers, blocks forged keys, enforces exit codes, and parks slow verbs", async () => {
     // Intent: INF-9584 part 1 (command-bridge) — every verb through the real launcher,
     // forged key reaches nothing, refusals exit 1, malformed calls exit 2, slow verbs park.
     const channel = await openChannel();
@@ -1447,6 +1447,27 @@ describe("the Secrets command's disposable operation proof", () => {
       },
       {
         command: "infinitary-forge-axi",
+        verb: "review-threads",
+        tool: "github_review_threads",
+        argv: ["--pull-number", "12", "--after", "Y3Vyc29yOnYy"],
+        expected: { pullNumber: 12, after: "Y3Vyc29yOnYy" },
+      },
+      {
+        command: "infinitary-forge-axi",
+        verb: "set-review-thread",
+        tool: "github_set_review_thread",
+        argv: [
+          "--pull-number",
+          "12",
+          "--thread-id",
+          "PRRT_kwDOABcD9854mj2T",
+          "--resolution",
+          "resolve",
+        ],
+        expected: { pullNumber: 12, threadId: "PRRT_kwDOABcD9854mj2T", resolution: "resolve" },
+      },
+      {
+        command: "infinitary-forge-axi",
         verb: "workflow",
         tool: "read_workflow",
         argv: ["--run-id", "123", "--job-id", "456", "--offset", "1", "--limit", "50"],
@@ -1505,7 +1526,7 @@ describe("the Secrets command's disposable operation proof", () => {
       },
     ];
 
-    expect(cases).toHaveLength(24);
+    expect(cases).toHaveLength(26);
 
     for (const c of cases) {
       calls.length = 0;

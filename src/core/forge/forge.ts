@@ -5,6 +5,12 @@ import { changeRequestHost } from "@shared/forgeKinds";
 import type { ForgeProject } from "@shared/forges";
 import type { PresentationDestination } from "@shared/presentationDestination";
 import type { ProjectBlock } from "@shared/projectBlocks";
+import type {
+  ListReviewThreadsInput,
+  ReviewThreadPage,
+  ReviewThreadResult,
+  SetReviewThreadInput,
+} from "@shared/reviewThreads";
 import type { ForgeApi } from "./api";
 import type { ForgeAttachments } from "./attachments";
 import type { ForgeContributions } from "./contributions";
@@ -896,6 +902,12 @@ export interface Forge {
     since?: string,
     seen?: ReadonlySet<number>,
   ): Promise<ForgePullComment[]>;
+  listReviewThreads?(input: ListReviewThreadsInput): Promise<ReviewThreadPage>;
+  setReviewThread?(
+    input: SetReviewThreadInput,
+    branch: string,
+    beforeSend: () => void,
+  ): Promise<ReviewThreadResult>;
   /** The files one commit changes, for handing a batch's line comment to its change. */
   commitFiles?(sha: string): Promise<string[]>;
   /**

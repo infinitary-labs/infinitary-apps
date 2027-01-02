@@ -1110,7 +1110,7 @@
     {
       "from": "orchestrator",
       "to": "forge",
-      "why": "opens changes, reads checks and merges"
+      "why": "opens changes, reads checks, sends consent-checked GitHub review thread changes on the task's pull request, and merges"
     },
     {
       "from": "orchestrator",
@@ -2170,7 +2170,7 @@
     {
       "from": "forge",
       "to": "GitHub, GitLab and Bitbucket",
-      "why": "opens changes, reads checks, merges, and passes git on with the sign-in added"
+      "why": "opens changes, reads checks, lists and changes GitHub review threads, merges, and passes git on with the sign-in added"
     },
     {
       "from": "git",

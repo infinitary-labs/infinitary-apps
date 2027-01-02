@@ -660,6 +660,14 @@ export type CrewmateToolDelegate = {
   /** Project-scoped JSON REST through the app's sign-in; the write is for a change-shipping task. */
   onGithubRead?: (input: GithubReadInput, signal?: AbortSignal) => Promise<string>;
   onGithubWrite?: (input: GithubWriteInput, signal?: AbortSignal) => Promise<string>;
+  onListReviewThreads?: (
+    input: import("@shared/reviewThreads").ListReviewThreadsInput,
+    signal?: AbortSignal,
+  ) => Promise<string>;
+  onSetReviewThread?: (
+    input: import("@shared/reviewThreads").SetReviewThreadInput,
+    signal?: AbortSignal,
+  ) => Promise<string>;
   /**
    * The integrations as typed tools, handed only to an unsafe data reader,
    * which has no shell for `infinitary-integrations-axi`

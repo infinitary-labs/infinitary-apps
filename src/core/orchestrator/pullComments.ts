@@ -6,12 +6,19 @@ import {
   type PullCommentFact,
 } from "@shared/pullComments";
 import type { RepoView } from "@shared/repos";
-import type { Forge, ForgePull, ForgePullComment } from "../forge";
-import { currentChange } from "../storage/changeProjection";
+import type { ListReviewThreadsInput, SetReviewThreadInput } from "@shared/reviewThreads";
+import { onlyAnswers } from "@shared/routingPolicy";
+import { type Forge, ForgeError, type ForgePull, type ForgePullComment } from "../forge";
+import { callsByTask } from "../forge/callOwners";
+import { throwIfGivenUp } from "../session/requestLimit";
+import { currentChange, isHostRaisedShape } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
+import { cover } from "../yeses/outsideYeses";
 import { type ChangeContext, numberLabel } from "./changeContext";
+import { publicationRepo } from "./publicationRepo";
 import { observePullReview } from "./pullReviews";
+import { deliverableOf, hasMerge } from "./workShape";
 
 /**
  * Comments on a pull request (docs/forge.md, "Comments on a pull request"):
@@ -31,6 +38,79 @@ export class PullComments {
 
   private get options() {
     return this.context.options;
+  }
+
+  async listReviewThreads(taskId: string, input: ListReviewThreadsInput): Promise<string> {
+    const { forge } = this.reviewThreadTarget(taskId, input.pullNumber);
+    const list = forge.listReviewThreads?.bind(forge);
+    if (!list)
+      throw new ForgeError("unsupported", "This project has no GitHub review thread reader.");
+    return JSON.stringify(await callsByTask(taskId, () => list(input)));
+  }
+
+  async setReviewThread(taskId: string, input: SetReviewThreadInput): Promise<string> {
+    const { forge, branch, origin } = this.reviewThreadTarget(taskId, input.pullNumber);
+    const set = forge.setReviewThread?.bind(forge);
+    if (!set)
+      throw new ForgeError("unsupported", "This project has no GitHub review thread writer.");
+    const result = await callsByTask(taskId, () =>
+      set(input, branch, () => {
+        throwIfGivenUp();
+        const current = this.reviewThreadTarget(taskId, input.pullNumber);
+        if (current.branch !== branch || current.origin !== origin)
+          throw new ForgeError("refused", "The task's pull request changed; nothing was sent.");
+        const { record } = current;
+        const permission = cover(
+          {
+            kind: "api",
+            signIn: { via: "project" },
+            own: true,
+            runStart: () => false,
+            standing: () => undefined,
+          },
+          {
+            kind: "task",
+            taskId,
+            reader: false,
+            // This tool sends only writes that go without a kept approval.
+            mode: "ask",
+            answers: onlyAnswers(record.shape),
+            sideEffect: record.shape?.side_effect === true,
+            project: true,
+          },
+        );
+        if (!("goes" in permission))
+          throw new ForgeError(
+            "permission",
+            // i18n-exempt: tool refusal served to the crewmate
+            "Changing this review thread needs approval. Nothing was sent. The person can change the thread on GitHub.",
+            true,
+          );
+      }),
+    );
+    return JSON.stringify(result);
+  }
+
+  /** Selecting another pull request for checks never grants permission to resolve its threads. */
+  private reviewThreadTarget(taskId: string, number: number) {
+    const located = this.context.locate(taskId, "check", "own");
+    if ("said" in located) throw new ForgeError("refused", located.said);
+    const { record, forge, repo, branch } = located;
+    if (
+      !repo ||
+      forge.kind !== "github" ||
+      TaskService.isClosed(record) ||
+      !hasMerge(record, deliverableOf(record)) ||
+      isHostRaisedShape(record.shape) ||
+      record.shape?.unsafe_data_reader ||
+      record.shape?.in_place ||
+      this.context.savedOwnNumber(located) !== number
+    )
+      throw new ForgeError(
+        "permission",
+        "Review threads are available only on this task's own GitHub pull request.",
+      );
+    return { record, forge, branch, origin: publicationRepo(record, repo).origin };
   }
 
   /** One reading of the task's own current pull request, from the quiet refresh. */

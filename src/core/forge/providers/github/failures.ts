@@ -127,58 +127,80 @@ export function githubLimitOf(
 ): ForgeAllowanceSpent | undefined {
   if (response.status !== 403 && response.status !== 429) return undefined;
   const { said, what } = answerWords(response.status, method, path, response.body, place);
-  const reset = response.rateLimit?.resetAt ? Date.parse(response.rateLimit.resetAt) : Number.NaN;
   return allowanceSpent(
-    {
-      status: response.status,
-      spent: response.rateLimit?.remaining === 0,
-      resetAt: Number.isNaN(reset) ? undefined : reset,
-      retryAt:
-        response.retryAfterSeconds === null ? undefined : now + response.retryAfterSeconds * 1000,
-      said,
-    },
+    { ...answerLimitFacts(response, now), status: response.status, said },
     what,
     now,
   );
 }
 
+type AnswerLimit = Pick<ForgeApiResponse, "rateLimit" | "retryAfterSeconds">;
+
+function answerLimitFacts(response: AnswerLimit, now: number) {
+  const reset = response.rateLimit?.resetAt ? Date.parse(response.rateLimit.resetAt) : Number.NaN;
+  return {
+    spent: response.rateLimit?.remaining === 0,
+    resetAt: Number.isNaN(reset) ? undefined : reset,
+    retryAt:
+      response.retryAfterSeconds === null ? undefined : now + response.retryAfterSeconds * 1000,
+  };
+}
+
+type GraphqlError = { type?: string; message?: string };
+type GraphqlAnswer = { data?: unknown; errors?: GraphqlError[]; message?: string };
+
 /**
- * What GraphQL answered, whatever items in it GitHub refused; an answer with
- * no data throws. GitHub sends its rate limits there as a 200 too, "with an
- * error message": a spent hour with `x-ratelimit-remaining` at 0, and the
- * secondary limit by its words. Either throws as the wait a timed read keeps,
- * known by the same facts as a 403 (`limitedUntil`); live answers also name
- * the type `RATE_LIMITED`, which is one whatever else the answer carries.
+ * GraphQL can report a rate limit with HTTP 200. A typed RATE_LIMITED takes
+ * precedence even when the same response contains data.
  */
+export function graphqlFailureOf(
+  { data, errors, message }: GraphqlAnswer,
+  source: Pick<Headers, "get"> | AnswerLimit,
+  place: string,
+): ForgeError | undefined {
+  const listed = Array.isArray(errors) ? errors : [];
+  const limited = listed.find((error) => error?.type === "RATE_LIMITED");
+  if (data && !limited) return undefined;
+  const messages = [message, ...listed.map((error) => error?.message)].filter(Boolean);
+  const said =
+    limited?.message ??
+    messages.find((text) => text && SECONDARY_WORDS.test(text)) ??
+    messages[0] ??
+    "";
+  // i18n-exempt: a forge failure's words, as the REST refusals beside it
+  const what = `${place} did not answer POST /graphql${said ? `: ${said}` : ""}`;
+  const now = Date.now();
+  const facts =
+    "get" in source
+      ? {
+          spent: source.get("x-ratelimit-remaining") === "0",
+          resetAt: resetOf(source.get("x-ratelimit-reset")),
+          retryAt: retryAfterAt(source.get("retry-after"), now),
+        }
+      : answerLimitFacts(source, now);
+  return (
+    allowanceSpent({ ...facts, status: limited ? 429 : 403, said }, what, now) ??
+    new ForgeError("refused", what)
+  );
+}
+
+export function graphqlPermissionDenied(errors: GraphqlError[] | undefined): boolean {
+  return Boolean(
+    errors?.length &&
+      errors.every((error) => error?.type === "FORBIDDEN" || error?.type === "UNAUTHORIZED"),
+  );
+}
+
+/** A GraphQL watch may use the items GitHub returned even if it refused others. */
 export function graphqlDataOf(
   answer: unknown,
   headers: Pick<Headers, "get">,
   place: string,
 ): unknown {
-  const { data, errors, message } = (answer ?? {}) as {
-    data?: unknown;
-    errors?: { type?: string; message?: string }[];
-    message?: string;
-  };
-  const listed = Array.isArray(errors) ? errors : [];
-  const limited = listed.find((error) => error?.type === "RATE_LIMITED");
-  const said = limited?.message ?? [message, ...listed.map((e) => e?.message)].find(Boolean) ?? "";
-  // i18n-exempt: a forge failure's words, as the REST refusals beside it
-  const what = `${place} did not answer POST /graphql${said ? `: ${said}` : ""}`;
-  if (limited || !data) {
-    const now = Date.now();
-    const spent = headers.get("x-ratelimit-remaining") === "0";
-    const resetAt = resetOf(headers.get("x-ratelimit-reset"));
-    const retryAt = retryAfterAt(headers.get("retry-after"), now);
-    const wait = allowanceSpent(
-      { status: limited ? 429 : 403, spent, resetAt, retryAt, said },
-      what,
-      now,
-    );
-    if (wait) throw wait;
-  }
-  if (!data) throw new ForgeError("refused", what);
-  return data;
+  const envelope = (answer ?? {}) as GraphqlAnswer;
+  const error = graphqlFailureOf(envelope, headers, place);
+  if (error) throw error;
+  return envelope.data;
 }
 
 /** A status that is no rate limit, as its failure. */

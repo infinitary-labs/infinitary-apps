@@ -9,8 +9,10 @@ import { type SpeedSelection, speedNoteSaid, tierConfirmsSpeed } from "@shared/c
 import { COMPUTER, HOME } from "@shared/deviceNames";
 import { formatDurationShort } from "@shared/durationWords";
 import type { FmEvent } from "@shared/events";
+import { forgeOf } from "@shared/forge";
 import { englishOf, said } from "@shared/i18n/said";
 import { catalogEntry } from "@shared/providers";
+import type { ListReviewThreadsInput, SetReviewThreadInput } from "@shared/reviewThreads";
 import type { ConversationWindowInput, ConversationWindowPage } from "@shared/reviewWindow";
 import { planOf } from "@shared/taskPlan";
 import { branchWorkGoesInto, goesIntoOwnBranch } from "@shared/workingBranch";
@@ -86,10 +88,11 @@ import { persistentAskFor, persistentNote, startPersistentBudget } from "./persi
 import { READER_HIGH_REFUSED, readerReport, readerReportRefusal } from "./readerData";
 import { servedNewestBody, servedNewestWords, servedResolutionForTask } from "./readerResolution";
 import { reportFromStory } from "./storyReport";
-import { deliverableOf } from "./workShape";
+import { deliverableOf, hasMerge } from "./workShape";
 
 /** A crewmate's query over the record's views, asked of the home there (`agent-sql.md`). */
 const AGENT_SQL = contractChange("agent-sql");
+const GITHUB_REVIEW_THREADS = contractChange("github-review-threads");
 const SECRET_USE_CONFIRMATION = contractChange("secret-use-confirmation");
 /** Allow for this task on a computer that runs work (`secret-task-yes-elsewhere.md`). */
 const SECRET_TASK_YES_ELSEWHERE = contractChange("secret-task-yes-elsewhere");
@@ -894,6 +897,8 @@ export class CrewToolHooks {
     | "onDownloadArtifact"
     | "onGithubRead"
     | "onGithubWrite"
+    | "onListReviewThreads"
+    | "onSetReviewThread"
     | "onWebRead"
   > {
     const record = this.core.options.tasks.get(task.id);
@@ -944,8 +949,17 @@ export class CrewToolHooks {
       downloadArtifact,
       githubRead,
       githubWrite,
+      listReviewThreads,
+      setReviewThread,
     } = this.core.options;
     const machine = this.core.facts.machineOf(task.id);
+    const repo = record?.repoId ? this.core.options.repos.get(record.repoId) : undefined;
+    const canUseReviewThreads =
+      record &&
+      hasMerge(record, deliverableOf(record)) &&
+      (repo?.host?.kind ?? forgeOf(repo?.origin).kind) === "github" &&
+      (machine === LOCAL_MACHINE_ID ||
+        this.core.options.machines?.listsChange?.(machine, GITHUB_REVIEW_THREADS));
     const canPrepare =
       machine === LOCAL_MACHINE_ID ||
       this.core.options.machines?.takesChangePresentations?.(machine);
@@ -1042,6 +1056,17 @@ export class CrewToolHooks {
         : {}),
       ...(githubRead
         ? { onGithubRead: (input: GithubReadInput) => githubRead(task.id, input) }
+        : {}),
+      ...(canUseReviewThreads && listReviewThreads
+        ? {
+            onListReviewThreads: (input: ListReviewThreadsInput) =>
+              listReviewThreads(task.id, input),
+          }
+        : {}),
+      ...(canUseReviewThreads && setReviewThread
+        ? {
+            onSetReviewThread: (input: SetReviewThreadInput) => setReviewThread(task.id, input),
+          }
         : {}),
       // A task that only answers writes too: all but a run start or rerun on its own project asks the captain (FI3-1571, INF-729).
       ...(githubWrite

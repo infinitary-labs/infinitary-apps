@@ -672,6 +672,8 @@ export function startHomeCrew({
       callsByTask(taskId, () => workflowEvidence.download(taskId, input)),
     githubRead: (taskId, input) => githubGateway.readForCrew(taskId, input),
     githubWrite: (taskId, input) => githubGateway.write(taskId, input),
+    listReviewThreads: (taskId, input) => changeDelivery.comments.listReviewThreads(taskId, input),
+    setReviewThread: (taskId, input) => changeDelivery.comments.setReviewThread(taskId, input),
     webRead: (taskId, input, signal) => readerWeb.read(taskId, input, signal),
     readerOpenIssue: (taskId, issue) => githubGateway.readerOpenIssue(taskId, issue),
     watchRound,

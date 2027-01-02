@@ -5481,6 +5481,26 @@ While an enabled runbook asks for the `pull-request-comments` wake (`docs/runboo
   The batch's cursor is kept on each of its changes' tasks.
 - Every judgment about a comment - fix it, ask the captain, answer or let it be - is the runbook's crew section, never the host's.
 
+### Resolving a GitHub review thread
+
+The crew's `infinitary-forge-axi review-threads` lists review threads on its own pull request, 30 at a time.
+Each result carries GitHub's GraphQL node ID, the first comment's link, the resolution state and whether the sign-in can resolve or unresolve it.
+Pass the returned cursor as `--after` for the next page.
+
+`infinitary-forge-axi set-review-thread` changes one thread's state on an open pull request for the task's own branch.
+Before sending the mutation, the home checks the task's saved pull request, then reads the thread's pull request, source branch, source repository and permission from GitHub.
+The tool uses the project's existing sign-in and GraphQL address on GitHub or GitHub Enterprise Server.
+GitHub exposes thread resolution through GraphQL, which the REST gateway does not send.
+GitLab and Bitbucket Cloud expose thread resolution through REST, so the crew can use the existing write command there.
+The shared outside-write policy decides whether the tool may send the change.
+If the policy requires approval, the tool sends nothing and points the person to GitHub.
+It returns the state GitHub confirms, or tells the crew to list the thread again if the write's outcome is unclear.
+The separate capability grants no permission to reply, change another task's pull request, use arbitrary GraphQL or merge.
+A review task watching another pull request and a task whose change is on a batch pull request do not get write access to those threads through this tool.
+The built-in Pull request comments runbook does not resolve threads.
+Use a personal runbook to opt in.
+Resolve a thread only when your task's instructions call for it, after you fix the concern and reply.
+
 ## A main failure's wake
 
 A pull request held because a check also fails on the branch work goes into, the default branch unless the project sets a working branch, hears that branch's own finished checks, without waiting for the named task to close (INF-833 Fix 4), and its crewmate judges whether they clear the wait.

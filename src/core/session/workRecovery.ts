@@ -70,6 +70,12 @@ export const CHANGE_RECOVERY: Partial<
     "the change may already be done",
     "Read the affected item where your project lives before asking for the change again.",
   ],
+  // i18n-exempt: tool recovery guidance served to the crewmate
+  "inf:work:github-set-review-thread": [
+    "changing a GitHub review thread",
+    "the thread's state may already have changed",
+    "List it with {{tool:github_review_threads}} before asking for the change again.",
+  ],
   "inf:work:prepare-change": [
     "preparing this change for review",
     "the review may already be ready",

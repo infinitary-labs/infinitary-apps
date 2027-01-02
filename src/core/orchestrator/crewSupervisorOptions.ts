@@ -917,6 +917,14 @@ export type CrewSupervisorOptions = {
   downloadArtifact?: (taskId: string, input: DownloadArtifactInput) => Promise<string>;
   githubRead?: (taskId: string, input: GithubReadInput) => Promise<string>;
   githubWrite?: (taskId: string, input: GithubWriteInput) => Promise<string>;
+  listReviewThreads?: (
+    taskId: string,
+    input: import("@shared/reviewThreads").ListReviewThreadsInput,
+  ) => Promise<string>;
+  setReviewThread?: (
+    taskId: string,
+    input: import("@shared/reviewThreads").SetReviewThreadInput,
+  ) => Promise<string>;
   /** An unsafe data reader's `web_read` (`ReaderWebService.read`). */
   webRead?: (taskId: string, input: WebReadInput, signal?: AbortSignal) => Promise<string>;
   /**

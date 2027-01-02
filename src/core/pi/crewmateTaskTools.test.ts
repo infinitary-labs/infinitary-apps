@@ -173,6 +173,11 @@ const CALLS: Record<string, { params: Record<string, unknown>; callback: string 
     params: { method: "POST", path: "/repos/o/r/issues/1/comments", body: '{"body":"hi"}' },
     callback: "onGithubWrite",
   },
+  github_review_threads: { params: { pullNumber: 12 }, callback: "onListReviewThreads" },
+  github_set_review_thread: {
+    params: { pullNumber: 12, threadId: "PRRT_kwDOABcD9854mj2T", resolution: "resolve" },
+    callback: "onSetReviewThread",
+  },
   integrations: { params: { name: "google" }, callback: "onIntegrations" },
   use_integration: {
     params: {

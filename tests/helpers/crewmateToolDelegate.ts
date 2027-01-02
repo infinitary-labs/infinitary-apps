@@ -141,6 +141,8 @@ export function crewmateToolDelegate(): Required<
     onDownloadArtifact: async (input) => answer("onDownloadArtifact", "artifact downloaded")(input),
     onGithubRead: async (input) => answer("onGithubRead", "github answered")(input),
     onGithubWrite: async (input) => answer("onGithubWrite", "github changed")(input),
+    onListReviewThreads: async (input) => answer("onListReviewThreads", "review threads")(input),
+    onSetReviewThread: async (input) => answer("onSetReviewThread", "thread resolution")(input),
     onIntegrations: async (input) => answer("onIntegrations", "integrations listed")(input),
     onUseIntegration: async (input) => answer("onUseIntegration", "integration answered")(input),
     onWebRead: async (input) => answer("onWebRead", "page read")(input),

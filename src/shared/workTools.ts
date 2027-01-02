@@ -11,6 +11,7 @@ import { keptValidationInputSchema } from "./liveValidation";
 import { putOffUntilSchema } from "./putOff";
 import { keptRecoveryWaySchema, workWaitSchema } from "./recovery";
 import { requiredActionRevisionInputSchema } from "./requiredActions";
+import { listReviewThreadsInput, setReviewThreadInput } from "./reviewThreads";
 import { SQL_LIMITS, sqlAnswerSchema } from "./sql";
 import { placedCardAnswerSchema, placedCardSchema } from "./workCards";
 import { WORKFLOW_RUNS_A_READ } from "./workflowRuns";
@@ -424,6 +425,22 @@ export const WORK_TOOL_REQUESTS = {
         standing: z.string().optional(),
       }),
     }),
+    response: toolTextSchema,
+  },
+  "inf:work:github-review-threads": {
+    tool: "github_review_threads",
+    slot: "onListReviewThreads",
+    carries: ["input"],
+    effect: "read",
+    request: asked({ input: listReviewThreadsInput }),
+    response: toolTextSchema,
+  },
+  "inf:work:github-set-review-thread": {
+    tool: "github_set_review_thread",
+    slot: "onSetReviewThread",
+    carries: ["input"],
+    effect: "change",
+    request: asked({ input: setReviewThreadInput }),
     response: toolTextSchema,
   },
   /**

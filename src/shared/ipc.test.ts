@@ -1059,6 +1059,8 @@ describe("ipc contract", () => {
       "inf:work:files",
       "inf:work:followup",
       "inf:work:github-read",
+      "inf:work:github-review-threads",
+      "inf:work:github-set-review-thread",
       "inf:work:github-write",
       "inf:work:handover-file",
       "inf:work:image-choice",

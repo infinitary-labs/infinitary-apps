@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import type { HookRun } from "@shared/hooks";
 import { afterEach, describe, expect, it } from "vitest";
@@ -335,4 +335,13 @@ describe.runIf(!windows)("a hook's git", () => {
       configureGitRoute(undefined);
     }
   });
+});
+
+// Issue #4068: two tasks' files met in one temporary folder, and a hook runs for its task.
+it.runIf(!windows)("runs a hook with its task's own temporary folder", async () => {
+  const temp = join(work, "temp");
+  mkdirSync(temp);
+  const hooks = crew('echo hook > "$TMPDIR/seen"', "PreToolUse", false);
+  await beforeCall({ ...hooks, context: { ...hooks.context, temp } }, "claude", work, "Bash", CALL);
+  expect(readFileSync(join(temp, "seen"), "utf8")).toBe("hook\n");
 });

@@ -1080,6 +1080,8 @@ export type CrewSupervisorOptions = {
       taskId: string,
       appTools: readonly import("../session/tools").BoundTool[],
       appHome?: (command: string) => Record<string, unknown> | Promise<Record<string, unknown>>,
+      /** The task's own folders and working copy (`TaskTools.folders`). */
+      folders?: readonly string[],
     ) => TaskShell;
   };
   /**

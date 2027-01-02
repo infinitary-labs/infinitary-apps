@@ -109,6 +109,19 @@ function killAll(pids: readonly number[]): void {
 }
 
 describe("a closed task's leftover programs", () => {
+  // Issue #4068: a task's files are in its own temporary folder, where its stop finds its process number.
+  it("gives a stop its task's own temporary folder", async () => {
+    const taskFolder = scratchDir("infinitary-stop-temp-");
+    mkdirSync(join(taskFolder, TEMP_DIR_NAME));
+    taskStopsCommand(taskFolder, Date.now).add({
+      label: "server",
+      command: 'echo stopped > "$TMPDIR/seen"',
+      cwd: taskFolder,
+    });
+    await sweepLeftovers({ taskFolder, folders: [] });
+    expect(readFileSync(join(taskFolder, TEMP_DIR_NAME, "seen"), "utf8")).toBe("stopped\n");
+  });
+
   /**
    * INF-3447's approved plan, piece 1, done criterion 8: a discarded task's
    * close ends a real program it left holding a file in its temporary

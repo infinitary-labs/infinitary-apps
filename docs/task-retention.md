@@ -171,8 +171,12 @@ A folder named `temp` that already holds files, and has no marker, is not adopte
 The marker is not inside the folder, so emptying the folder does not drop the contract.
 
 The folder is for bulk working material whose destination the crewmate chooses: downloads and unpacked copies, throwaway test environments, and bulk output from test runs.
-The app does not point every process's temporary directory there, and it does not change a project's own test conventions.
-It points only a Claude crewmate's own client scratch there (`CLAUDE_CODE_TMPDIR`, `SessionSpec.scratch`), on the computer that runs the task, so the scratch the client never removes goes with the folder at the close (`docs/claude-client.md`, "A crewmate's shell").
+The task's commands take it as their temporary folder ("What its programs take as their temporary folder" below), and the app does not change a project's own test conventions.
+A Claude crewmate's own client scratch goes there too (`CLAUDE_CODE_TMPDIR`,
+`SessionSpec.scratch`),
+on the computer that runs the task,
+so the scratch the client never removes goes with the folder at the close (`docs/claude-client.md`,
+"A crewmate's shell").
 Selected proof still goes in evidence.
 Deliverables go in the project, the chosen output location, the report, or a verified card copy.
 
@@ -253,6 +257,32 @@ and the line about a turn its time limit cut goes unsaid.
 and `src/core/orchestrator/commandWaits.test.ts` against every point of a command's run.
 The Claude client's own copies under `~/.claude/projects/`, and under `projects/` in each Claude account's own folder, stay; the client sweeps those after 30 days (`docs/claude-client.md`).
 `src/core/tasks/closedTaskFiles.test.ts` holds the rule over a scratch userData.
+
+### What its programs take as their temporary folder
+
+Tasks on one computer run as one user, so a file name two of them write to one shared folder is one file, and each can read the other's words.
+So `TMPDIR`,
+`TMP` and `TEMP` name the task's own temporary folder for every command of a task,
+whichever model runs it and whichever computer it runs on (`taskTempEnv`,
+`src/core/tasks/taskTempEnv.ts`):
+the crewmate's shell (`withTaskTemp`), the person's hooks around its calls, the command its page is served by, and its registered stops at the close.
+In a container the three stay the container's own, which no other task shares.
+
+On a Mac the folder's path holds a space, which splits an unquoted `$TMPDIR`, and is too long for a local socket.
+There the three name a short link to it in `~/Library/Infinitary/temp/`, and on Linux one in `~/.infinitary/temp/` where the path holds such a character or passes 74 bytes (`LINUX_TEMP_MAX_BYTES`).
+The link's name comes from the folder's path, so a task keeps one name across restarts.
+It is outside the system's temporary folder and `Caches`, which the system empties while a task rests, and is made again whenever the task's shell opens.
+Each close removes the links whose folder is gone.
+Where no link can be made, the three name the folder itself.
+
+What this does not move:
+
+- `/tmp` written by name stays shared by every task.
+- A bare `mktemp` on a Mac asks the system for its folder and ignores `TMPDIR`.
+  Its names are random, so two tasks do not meet there, but a command that publishes does not read from it (`docs/axi-commands/files-a-published-call-reads.md`).
+- A program kept running past the close loses the folder with the task, so it needs a folder of its own.
+
+`taskTempEnv.test.ts` holds it.
 
 ## A resting task's files
 

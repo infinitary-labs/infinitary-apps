@@ -56,6 +56,7 @@ export function homeCrewHooks(
   held: { hooks?: HookRun[] | undefined; task: string },
   personalRoot: string | undefined,
   ownPolicy: () => EffectivePolicy = () => NO_POLICY,
+  temp?: string,
 ): Pick<SessionSpec, "hooks"> {
   const fromHome = listsChange(homeChanges, PERSONAL_HOOKS);
   const copies = personalRoot ? join(personalRoot, HOOK_SET_ROOT) : undefined;
@@ -68,5 +69,5 @@ export function homeCrewHooks(
     if (own.allowManagedHooksOnly) return organization;
     return [...organization, ...sent.filter((hook) => !hook.organization)];
   };
-  return { hooks: { runs, context: { copies, owner: held.task } } };
+  return { hooks: { runs, context: { copies, owner: held.task, ...(temp ? { temp } : {}) } } };
 }

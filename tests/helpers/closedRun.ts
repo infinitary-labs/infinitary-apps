@@ -187,6 +187,8 @@ const CLOSED_OWNER_READS = (where: Where): Record<string, string> => ({
   INFINITARY_TAILSCALE_BIN: "none",
   // The browser door never reads or asks this computer's own Tailscale app (docs/browser-door.md).
   INFINITARY_TAILSCALE_APP_BIN: "none",
+  // No short link to a task's temporary folder in the person's home (docs/task-retention.md).
+  INFINITARY_TASK_TEMP_LINKS: "none",
   INFINITARY_RUN_START_ENTRY: join(where.dir, "no-start-entry"),
 });
 

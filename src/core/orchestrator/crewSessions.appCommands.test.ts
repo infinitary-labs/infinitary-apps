@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import type { SummaryPoint } from "@shared/summaryPoint";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -43,6 +44,7 @@ async function opened(
   kind: "fix" | "research" = "fix",
 ) {
   const crewmate = fakeCrewmate();
+  const folders: (readonly string[] | undefined)[] = [];
   const granted: { taskId: string; tools: string[] }[] = [];
   const h = setup(crewmate, {
     crewmates,
@@ -57,7 +59,13 @@ async function opened(
               env: { INFINITARY_AXI_KEY: `/channel/${taskId}.key` },
               path: [],
             }),
-            grantAppTools: (taskId: string, tools: readonly BoundTool[]) => {
+            grantAppTools: (
+              taskId: string,
+              tools: readonly BoundTool[],
+              _home?: unknown,
+              own?: readonly string[],
+            ) => {
+              folders.push(own);
               granted.push({ taskId, tools: tools.map((tool) => tool.name) });
               return {
                 env: { INFINITARY_AXI_KEY: `/channel/${taskId}.key` },
@@ -101,7 +109,7 @@ async function opened(
   await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
   const spec = h.sessionSpecs.at(-1);
   if (!spec) throw new Error("no session opened");
-  return { spec, granted, brief: crewmate.promptCalls[0] ?? "", h, crewmate };
+  return { spec, granted, folders, brief: crewmate.promptCalls[0] ?? "", h, crewmate };
 }
 
 const served = (tools: readonly BoundTool[]) => tools.map((tool) => tool.name);
@@ -110,6 +118,19 @@ const mentions = (text: string) =>
   DISTINCTIVE_BRIDGED_APP_TOOLS.filter((name) => new RegExp(`\\b${name}\\b`).test(text));
 
 describe.each<Backend>(["pi", "claude", "antigravity"])("a %s crewmate", (backend) => {
+  // Intent: issue #4068 - two tasks' files met in one temporary folder, and one's words were published as the other's.
+  it("has its own temporary folder in its shell, and publishes from its own folders alone", async () => {
+    const { spec, granted, folders, h } = await opened(backend);
+    const own = (name: string) => join(h.paths.crewmatesDir, granted[0]?.taskId ?? "", name);
+    const temp = own("temp");
+    expect(spec.shell?.env).toMatchObject({ TMPDIR: temp, TMP: temp, TEMP: temp });
+    expect(folders[0]).toEqual(
+      expect.arrayContaining([spec.cwd, temp, own("evidence"), own("card-bodies")]),
+    );
+    for (const folder of folders[0] ?? [])
+      expect(folder === spec.cwd || folder.startsWith(own("")), folder).toBe(true);
+  });
+
   it("holds its bridged tools only as commands", async () => {
     const { spec, granted, brief } = await opened(
       backend,

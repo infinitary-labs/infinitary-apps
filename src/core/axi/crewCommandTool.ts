@@ -393,6 +393,8 @@ export type HeldCommands = {
    * reader's never does, since its fence lets it read only through its own reads.
    */
   files: boolean;
+  /** The task's own folders and working copy, the only ones a verb that publishes reads a file from. */
+  folders?: readonly string[];
   /** The seat has a shell, where anything else runs. */
   shell: boolean;
   /** This task's state a bare command shows, as the channel's grant keeps it (`AppToolGrant`). */
@@ -473,6 +475,7 @@ function heldAnswer(held: HeldCommands, cwd: string): Answerer {
       }),
       cwd,
       table,
+      held.folders,
     );
     return answerTaskAxiLine(cli, argv);
   };

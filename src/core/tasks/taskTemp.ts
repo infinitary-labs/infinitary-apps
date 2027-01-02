@@ -12,6 +12,7 @@ import { renameUnlocking } from "../removePastRefusals";
 import type { TaskRetentionFields } from "../storage/taskRecords";
 import { type KeptWorkingFiles, keptTempNote } from "./keptWorkingFiles";
 import { TaskService } from "./taskService";
+import { dropTempLinks } from "./taskTempEnv";
 
 /**
  * A task's temporary folder (FI3-1701, option A): `crewmates/<taskId>/temp/`,
@@ -187,6 +188,7 @@ export async function removeOwnedTempFolder(
           () => false,
         );
   if (!moved) return pending("safe removal is uncertain");
+  await dropTempLinks();
   await rm(marker, { force: true }).catch(() => undefined);
   if (keepApart) return { status: "kept", bytes };
   deleteInBackground(aside);

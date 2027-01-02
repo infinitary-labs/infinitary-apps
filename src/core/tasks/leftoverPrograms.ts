@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
+import { access } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { Said } from "@shared/i18n/said";
 import {
@@ -28,6 +29,7 @@ import { keepLeftovers, LeftBehindHere, type LeftBehindOptions } from "./leftBeh
 import { dropStopsLeftWith, readStopsLeftWith } from "./stopsLeftWith";
 import { handOverStops, stampGitBranches, takeKeeps, takeStops } from "./taskStops";
 import { TEMP_DIR_NAME } from "./taskTemp";
+import { taskTempEnv } from "./taskTempEnv";
 import { endWindowsTree } from "./windowsTree";
 
 /**
@@ -96,6 +98,7 @@ export function runStop(
   fallbackCwd: string,
   timeMs: number,
   enter?: string,
+  temp?: Record<string, string>,
 ): Promise<StopOutcome> {
   const cwd = stop.cwd && existsSync(stop.cwd) ? stop.cwd : fallbackCwd;
   // The task's own key opens nothing once it closed, and the key every other
@@ -132,7 +135,8 @@ export function runStop(
       child = spawn(shell ?? stop.command, shell ? words : [], {
         shell: !shell,
         cwd: existsSync(cwd) ? cwd : undefined,
-        env: hostEnv(key?.env),
+        // A stop written as `kill $(cat "$TMPDIR/server.pid")` reads the folder its task wrote.
+        env: hostEnv({ ...key?.env, ...temp }),
         stdio: "ignore",
         detached: ownGroup,
         windowsHide: true,
@@ -234,8 +238,17 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
   const ran: { stop: TaskStop; outcome: StopOutcome }[] = [];
   const removes: { stop: TaskStop; outcome: StopOutcome }[] = [];
   if (!input.handTo) {
-    for (const stop of takeStops(input.taskFolder, { inside: false }))
-      ran.push({ stop, outcome: await runStop(stop, input.taskFolder, timeMs) });
+    const stops = takeStops(input.taskFolder, { inside: false });
+    const folder = join(input.taskFolder, TEMP_DIR_NAME);
+    const temp = await access(folder).then(
+      () => taskTempEnv(folder),
+      () => undefined,
+    );
+    for (const stop of stops)
+      ran.push({
+        stop,
+        outcome: await runStop(stop, input.taskFolder, timeMs, undefined, temp),
+      });
     // Any other close removes a job, once, after the stops, in its kept folder as
     // Kept running's Remove does, never in the shell's folder the keep was
     // recorded in, usually the working copy. A remove kept unfinished keeps

@@ -43,7 +43,13 @@ Every record close goes through `TaskClosing.closeAndPurge`, which begins the sw
 The working copy's retirement and the temporary folder's removal (`TaskTempFiles`) wait for the sweep, so nothing that holds a folder is moved away under it.
 Neither holds the close's answer (`docs/task-record.md`, "After the close answers").
 
-1. Each registered stop runs once, newest first, in its own process group with the host's environment, for at most a minute; the file is emptied first, so a close asked again runs none, and a stop that failed or did not finish is kept (see "What a close leaves").
+1. Each registered stop runs once,
+   newest first,
+   in its own process group with the host's environment and the task's own temporary folder,
+   for at most a minute;
+   the file is emptied first,
+   so a close asked again runs none,
+   and a stop that failed or did not finish is kept (see "What a close leaves").
    The task's own git key already opens nothing then,
    and the key every other child carries only fetches,
    so before the stops run the close marks each one with the branches the task created through the computer's git endpoint (`git`,

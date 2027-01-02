@@ -27,6 +27,7 @@ import { unstepped } from "../freeze/passSteps";
 import { hostEnv, withTaskGitKey } from "../hostEnv";
 import { knowledgeBinding } from "../knowledge/knowledgeTools";
 import {
+  containedFolders,
   crewmateCardBodiesDir,
   crewmateCardPicturesDir,
   crewmateEvidenceDir,
@@ -69,6 +70,7 @@ import {
   type TaskQueryResult,
 } from "../tasks/taskQuery";
 import { TaskService } from "../tasks/taskService";
+import { withTaskTemp } from "../tasks/taskTempEnv";
 import type { WebReadInput } from "../web/publicPage";
 import { withCommitName } from "../workspace/commitName";
 import { withCopyReadings } from "../workspace/copyReadings";
@@ -341,7 +343,11 @@ export class CrewToolHooks {
                   this.core.options.tasks.get(task.id)?.repoId ?? null,
                   this.core.options.policyOf?.(task.id),
                 ) ?? [],
-              context: { copies: this.core.options.hooks.copies(), owner: task.id },
+              context: {
+                copies: this.core.options.hooks.copies(),
+                owner: task.id,
+                temp: crewmateTempDir(this.core.options.paths, task.id),
+              },
             },
           }
         : {}),
@@ -587,7 +593,7 @@ export class CrewToolHooks {
     taskId: string,
     spec: Pick<
       import("../session/session").SessionSpec,
-      "appCommands" | "appCommandTool" | "shell" | "cwd"
+      "appCommands" | "appCommandTool" | "shell" | "cwd" | "scratch"
     >,
     commitName?: (
       cwd: string,
@@ -600,13 +606,16 @@ export class CrewToolHooks {
     if (taskCommands?.grantAppTools && !spec.appCommandTool) {
       const bridged = spec.appCommands ?? [];
       if (bridged.length > 0)
-        shell = taskCommands.grantAppTools(taskId, bridged, (command) =>
-          this.appCommandHome(taskId, command),
+        shell = taskCommands.grantAppTools(
+          taskId,
+          bridged,
+          (command) => this.appCommandHome(taskId, command),
+          [spec.cwd, ...containedFolders(this.core.options.paths, taskId)],
         );
     }
     // Its git reaches a code host only through the app's endpoint, with this
     // task's own key (docs/forge.md, "Crew git through the app").
-    shell = withTaskGitKey(shell, taskId);
+    shell = await withTaskTemp(withTaskGitKey(shell, taskId), spec.scratch);
     const folderRemotes = this.core.options.folderRemotes;
     if (folderRemotes) shell = await folderRemotes(shell, spec.cwd);
     return commitName ? withCommitName(shell, await commitName(spec.cwd, taskId)) : shell;

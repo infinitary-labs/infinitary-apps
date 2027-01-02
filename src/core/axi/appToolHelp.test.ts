@@ -727,7 +727,15 @@ describe("a retired field", () => {
       },
     };
     await runTaskAxiCli(
-      appToolAxi("infinitary-change-axi", [spec], "0.0.0-test", async () => connection),
+      appToolAxi(
+        "infinitary-change-axi",
+        [spec],
+        "0.0.0-test",
+        async () => connection,
+        "",
+        undefined,
+        [dir],
+      ),
       ["merge-card", ...id, ...given],
       {
         write: (chunk) => {

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "separate-temp-folders",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Each task keeps its temporary files to itself",
+      "body": "Two tasks on one computer that wrote a temporary file with the same name could read each other's words, and one task's words could reach another project's pull request. Each task's commands now have a temporary folder of their own. A card, a change's description, a write to your code host, a feedback report and a share also take files only from the task's own folders and working copy.",
+      "noPicture": "Nothing on screen changes; the fix is where a crewmate's commands keep their files.",
+      "noDocsSite": "No page covers where a crewmate's commands keep temporary files.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

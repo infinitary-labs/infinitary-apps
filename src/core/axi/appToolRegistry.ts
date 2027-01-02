@@ -65,6 +65,11 @@ export type AppToolVerbDef = {
    * this names it, and one the tool's version lacks is left out.
    */
   readonly rulesUnder?: readonly AppToolRule[];
+  /**
+   * What it is given reaches people outside the app, or a card's page: each file a flag names must
+   * be the task's own (`ownFile.ts`), since another task's words there would be published as its.
+   */
+  readonly publishes?: true;
 };
 
 export type AppToolCommandDef = {
@@ -148,6 +153,7 @@ export const APP_TOOL_COMMANDS = [
       {
         verb: "emit",
         tool: "emit_card",
+        publishes: true,
         does: "show cards to the captain",
         shows: ["id", "body_file"],
         showsWhenNeeded: ["asking", "actions"],
@@ -168,22 +174,30 @@ export const APP_TOOL_COMMANDS = [
       "Prepare change stories, open pull or merge requests, check CI status, and show merge cards.",
     // i18n-exempt: served to the crew in English
     verbs: [
-      { verb: "prepare", tool: "prepare_change", does: "prepare change stories" },
+      {
+        verb: "prepare",
+        tool: "prepare_change",
+        publishes: true,
+        does: "prepare change stories",
+      },
       {
         verb: "open",
         tool: "open_change",
+        publishes: true,
         does: "open pull or merge requests",
         shows: ["presentation"],
       },
       {
         verb: "check",
         tool: "check_change",
+        publishes: true,
         does: "check CI status",
         showsWhenNeeded: ["diagnosis"],
       },
       {
         verb: "merge-card",
         tool: "show_merge_card",
+        publishes: true,
         does: "show merge cards",
       },
     ],
@@ -204,6 +218,7 @@ export const APP_TOOL_COMMANDS = [
       {
         verb: "write",
         tool: "github_write",
+        publishes: true,
         does: "write where your project lives",
         showsWhenNeeded: ["body", "allowance"],
       },

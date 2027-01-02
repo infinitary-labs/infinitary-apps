@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import { isAbsolute, resolve } from "node:path";
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
 import { shapeAppToolAnswer } from "./appToolAnswers";
@@ -16,6 +15,7 @@ import {
   quoteArgument,
   type TaskAxiCli,
 } from "./cli";
+import { type FileSource, fileToRead, judgedFiles } from "./ownFile";
 import type { ChannelReply } from "./protocol";
 
 /**
@@ -632,18 +632,18 @@ function fieldHelpLines(
 function jsonFlagText(
   raw: string,
   files: boolean,
-  cwd: string,
+  from: FileSource,
   flag: string,
   help: string[],
 ): string {
-  return files && raw.startsWith("@") ? readUtf8File(raw.slice(1), cwd, flag, help) : raw;
+  return files && raw.startsWith("@") ? readUtf8File(raw.slice(1), from, flag, help) : raw;
 }
 
-function readUtf8File(rawPath: string, cwd: string, label: string, help: string[]): string {
-  const target = isAbsolute(rawPath) ? rawPath : resolve(cwd || ".", rawPath);
+function readUtf8File(rawPath: string, from: FileSource, label: string, help: string[]): string {
   try {
-    return readFileSync(target, "utf8");
-  } catch {
+    return readFileSync(fileToRead(rawPath, from, label), "utf8");
+  } catch (error) {
+    if (error instanceof AxiError) throw error;
     // i18n-exempt: served to the crew in English
     invalid(`Cannot read ${label} file: ${quoteArgument(rawPath)}`, help);
   }
@@ -699,7 +699,10 @@ export function parseAppToolParams(
   args: AxiArguments,
   cwd: string,
   files = true,
+  /** `FileSource.own`, for a verb that publishes. */
+  own?: FileSource["own"],
 ): Record<string, unknown> {
+  const from: FileSource = { cwd, ...(own ? { own } : {}) };
   const fields = readFieldDescriptors(tool, files);
   const flagLines = verbFlagLines(buildFieldDescriptors(tool.parameters, files), files);
   const lead = positionalField(fields);
@@ -733,7 +736,7 @@ export function parseAppToolParams(
         : "Give --input one JSON object of the call's fields, inline",
       ...flagLines,
     ];
-    const raw = inline ? input : readUtf8File(path, cwd, "--input", shapeHelp);
+    const raw = inline ? input : readUtf8File(path, from, "--input", shapeHelp);
     let parsed: unknown;
     try {
       parsed = JSON.parse(raw);
@@ -850,7 +853,7 @@ export function parseAppToolParams(
         params[field.name] = String(args.flags[field.flag]);
       } else if (hasFile && field.fileFlag) {
         const path = String(args.flags[field.fileFlag]);
-        params[field.name] = readUtf8File(path, cwd, field.fileFlag, help);
+        params[field.name] = readUtf8File(path, from, field.fileFlag, help);
       }
       continue;
     }
@@ -903,7 +906,7 @@ export function parseAppToolParams(
         const raw = jsonFlagText(
           String(args.flags[field.jsonFlag]),
           files,
-          cwd,
+          from,
           field.jsonFlag,
           help,
         );
@@ -917,7 +920,7 @@ export function parseAppToolParams(
         params[field.name] = parsed;
       } else if (hasFile && field.fileFlag) {
         const path = String(args.flags[field.fileFlag]);
-        const raw = readUtf8File(path, cwd, field.fileFlag, help);
+        const raw = readUtf8File(path, from, field.fileFlag, help);
         let parsed: unknown;
         try {
           parsed = JSON.parse(raw);
@@ -957,7 +960,7 @@ export function parseAppToolParams(
       const raw = jsonFlagText(
         String(args.flags[field.jsonFlag]),
         files,
-        cwd,
+        from,
         field.jsonFlag,
         help,
       );
@@ -972,7 +975,7 @@ export function parseAppToolParams(
     } else if (hasMain) {
       const raw = String(args.flags[field.flag]);
       const jsonText =
-        files && raw.startsWith("@") ? readUtf8File(raw.slice(1), cwd, field.flag, help) : raw;
+        files && raw.startsWith("@") ? readUtf8File(raw.slice(1), from, field.flag, help) : raw;
       let parsed: unknown;
       try {
         parsed = JSON.parse(jsonText);
@@ -984,7 +987,7 @@ export function parseAppToolParams(
       params[field.name] = parsed;
     } else if (hasFile && field.fileFlag) {
       const path = String(args.flags[field.fileFlag]);
-      const jsonText = readUtf8File(path, cwd, field.fileFlag, help);
+      const jsonText = readUtf8File(path, from, field.fileFlag, help);
       let parsed: unknown;
       try {
         parsed = JSON.parse(jsonText);
@@ -1637,7 +1640,7 @@ function buildVerbCommand(
   commandName: string,
   verb: string,
   tool: BridgeToolSpec,
-  cwd: string,
+  { cwd, own }: { cwd: string; own?: readonly string[] },
   { files, optionHelp }: AppToolTable,
 ): AxiCommand<AppToolConnection> {
   const fields = buildFieldDescriptors(tool.parameters, files);
@@ -1698,7 +1701,8 @@ function buildVerbCommand(
     ...(optionHelp ? { optionHelp: verbOptionHelp(commandName, verb, tool, fields, files) } : {}),
     parse: { underscores: true, refusalHelp: flagLines },
     run: async (args, connection) => {
-      const params = parseAppToolParams(commandName, verb, tool, args, cwd, files);
+      const judged = own && (await judgedFiles(args.flags, cwd, own));
+      const params = parseAppToolParams(commandName, verb, tool, args, cwd, files, judged);
       const reply = await connection.call(verb, "app.call", { tool: tool.name, params });
       return renderAppToolReply(commandName, verb, reply, [], {
         toolName: tool.name,
@@ -1721,6 +1725,8 @@ export function appToolAxi(
   connect: () => Promise<AppToolConnection>,
   cwd = "",
   table: AppToolTable = CREW_COMMAND_TABLE,
+  /** The task's own folders and working copy; with none, a verb that publishes reads no file. */
+  folders: readonly string[] = [],
 ): TaskAxiCli<AppToolConnection> {
   const def = appToolCommandSpec(commandName, table);
   if (!def) throw new Error(`Unknown bridged app-tool command: ${commandName}`);
@@ -1728,10 +1734,16 @@ export function appToolAxi(
   const commands: Record<string, AxiCommand<AppToolConnection>> = Object.create(null);
   const availableVerbs: string[] = [];
 
-  for (const { verb, tool } of def.verbs) {
+  for (const { verb, tool, publishes } of def.verbs) {
     const spec = byName.get(tool);
     if (!spec) continue;
-    commands[verb] = buildVerbCommand(def.command, verb, spec, cwd, table);
+    commands[verb] = buildVerbCommand(
+      def.command,
+      verb,
+      spec,
+      { cwd, ...(publishes ? { own: folders } : {}) },
+      table,
+    );
     availableVerbs.push(verb);
   }
 

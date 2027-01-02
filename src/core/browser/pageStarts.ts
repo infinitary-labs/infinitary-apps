@@ -19,6 +19,8 @@ import { processRoots } from "../placed/processRoots";
 import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
 import { asTaskProgram } from "../taskPrograms";
+import { TEMP_DIR_NAME } from "../tasks/taskTemp";
+import { taskTempEnv } from "../tasks/taskTempEnv";
 import { atUtilityQos } from "../utilityQos";
 import {
   type AnswerProbe,
@@ -62,6 +64,9 @@ export type StartOutcome =
   /** It was stopped by the host before it answered (the browser stopped, the task closed). */
   | { kind: "stopped" };
 
+/** A start whose task's temporary folder is being made, its command not yet run. */
+type Preparing = { origin: string; outcome: Promise<StartOutcome> };
+
 /** A started command as the host holds it: its process and the run's own promise. */
 type Running = {
   child: ChildProcess;
@@ -95,6 +100,7 @@ export type PageStartsOptions = {
 
 export class PageStarts {
   private readonly running = new Map<string, Running>();
+  private readonly preparing = new Map<string, Preparing>();
   /** Tasks whose crewmate's turn runs now: a build started for them is left alone. */
   private readonly turns = new Set<string>();
   /** Tasks whose browser stopped during that turn: the build stops at its end. */
@@ -139,7 +145,7 @@ export class PageStarts {
   /** Whether a start the host began for this task still runs and waits for its answer. */
   starting(taskId: string): boolean {
     const run = this.running.get(taskId);
-    return run !== undefined && !run.stopped && !run.answered;
+    return this.preparing.has(taskId) || (run !== undefined && !run.stopped && !run.answered);
   }
 
   /**
@@ -149,18 +155,47 @@ export class PageStarts {
    * answered keeps running until the host stops it (`stop`).
    */
   run(taskId: string, start: PageStart, target: AnswerTarget): Promise<StartOutcome> {
+    const preparing = this.preparing.get(taskId);
+    if (preparing?.origin === start.origin) return preparing.outcome;
     const current = this.running.get(taskId);
     // One that waits is shared; one that answered and no longer does is started again.
     if (current && !current.answered && current.origin === start.origin) return current.outcome;
-    if (current) this.stop(taskId);
+    if (current || preparing) this.stop(taskId);
     const folder = this.options.folderOf(taskId);
-    const log = folder ? join(folder, PAGE_START_LOG) : undefined;
-    if (!log) return Promise.resolve({ kind: "failed", exit: null, log: "" });
+    if (!folder) return Promise.resolve({ kind: "failed", exit: null, log: "" });
+    const log = join(folder, PAGE_START_LOG);
+    const entry: Preparing = {
+      origin: start.origin,
+      outcome: taskTempEnv(join(folder, TEMP_DIR_NAME)).then(
+        (temp) => {
+          // A stop, or a start of another address, came first.
+          if (this.preparing.get(taskId) !== entry) return { kind: "stopped" };
+          this.preparing.delete(taskId);
+          return this.launch(taskId, start, target, log, temp);
+        },
+        (error) => {
+          if (this.preparing.get(taskId) === entry) this.preparing.delete(taskId);
+          writeLog(log, `${error instanceof Error ? error.message : String(error)}\n`);
+          return { kind: "failed", exit: null, log };
+        },
+      ),
+    };
+    this.preparing.set(taskId, entry);
+    return entry.outcome;
+  }
+
+  private launch(
+    taskId: string,
+    start: PageStart,
+    target: AnswerTarget,
+    log: string,
+    temp: Record<string, string>,
+  ): Promise<StartOutcome> {
     const platform = this.options.platform ?? hostPlatform();
     const windows = platform === "win32";
     let child: ChildProcess;
     try {
-      mkdirSync(join(log, ".."), { recursive: true, mode: 0o700 });
+      mkdirSync(join(log, "..", TEMP_DIR_NAME), { recursive: true, mode: 0o700 });
       const enter = this.options.enterOf?.(taskId);
       const sh = windows ? windowsBash() : (enter ?? "/bin/sh");
       if (!sh) return Promise.resolve({ kind: "failed", exit: 127, log });
@@ -178,7 +213,8 @@ export class PageStarts {
       try {
         child = spawn(command.file, command.args, {
           cwd: start.folder,
-          env: hostEnv(),
+          // A container has a temporary folder of its own.
+          env: hostEnv(enter ? undefined : temp),
           detached: true,
           windowsHide: true,
           stdio: ["ignore", fd, fd],
@@ -250,6 +286,7 @@ export class PageStarts {
   /** Stop the program the host started for this task, if one runs; never anything else. */
   stop(taskId: string, signal: NodeJS.Signals = "SIGTERM"): void {
     this.afterTurn.delete(taskId);
+    this.preparing.delete(taskId);
     const run = this.running.get(taskId);
     if (!run) return;
     run.stopped = true;
@@ -263,7 +300,8 @@ export class PageStarts {
    * crewmate's turn runs now, when it stops at that turn's end instead.
    */
   stopWithBrowser(taskId: string): void {
-    if (this.turns.has(taskId) && this.running.has(taskId)) this.afterTurn.add(taskId);
+    if (this.turns.has(taskId) && (this.running.has(taskId) || this.preparing.has(taskId)))
+      this.afterTurn.add(taskId);
     else this.stop(taskId);
   }
 
@@ -296,7 +334,8 @@ export class PageStarts {
 
   /** Infinitary quits: every program the host started stops, at once, since the app is going. */
   stopAll(): void {
-    for (const taskId of [...this.running.keys()]) this.stop(taskId, "SIGKILL");
+    for (const taskId of [...this.preparing.keys(), ...this.running.keys()])
+      this.stop(taskId, "SIGKILL");
   }
 }
 

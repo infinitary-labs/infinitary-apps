@@ -79,7 +79,7 @@ a folder per session with its background commands' output and its scratchpad,
 in `claude-<uid>` (plain `claude` on Windows) inside `CLAUDE_CODE_TMPDIR`,
 else inside `/tmp`,
 and never removes it;
-`TMPDIR` does not move it.
+`TMPDIR`, which names the same folder for the commands a crewmate runs (`docs/task-retention.md`, "What its programs take as their temporary folder"), does not move it.
 A crewmate's session names its task's temporary folder there (`SessionSpec.scratch`, set by `crewmateSessionSpec` at the home and by `SessionHost` on a computer that runs work), so the task's close removes the scratch with that folder (`docs/task-retention.md`, "A task's temporary folder").
 The variable reaches the commands the client runs too, so a Claude client a command starts keeps its scratch there as well.
 `claudeCrewScratch.integration.test.ts` holds it on the real client.

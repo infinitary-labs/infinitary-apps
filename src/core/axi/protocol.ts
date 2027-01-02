@@ -145,6 +145,8 @@ export type AxiRunMessage = {
   version: string;
   /** Bound tool specs for bridged app-tool commands (`infinitary-task-axi`, etc.). */
   toolSpecs?: readonly BridgeToolSpec[];
+  /** The task's own folders and working copy (`TaskTools.folders`). */
+  folders?: readonly string[];
 };
 
 export type AxiCallMessage = {

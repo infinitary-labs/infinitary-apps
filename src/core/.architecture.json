@@ -2113,6 +2113,11 @@
       "why": "checks an app tool's arguments against its schema and pages the first mate's command answers"
     },
     {
+      "from": "axi",
+      "to": "environments",
+      "why": "reads a file path as a Windows shell writes it"
+    },
+    {
       "from": "task commands",
       "to": "axi",
       "why": "send each command, and each crew shell's number, over the task channel"
@@ -2420,7 +2425,7 @@
     {
       "from": "browser",
       "to": "tasks",
-      "why": "checks a held download's copy by its hash"
+      "why": "checks a held download's copy by its hash, and gives a page start its task's temporary folder"
     },
     {
       "from": "browser",

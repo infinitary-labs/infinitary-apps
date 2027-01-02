@@ -1,8 +1,12 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { decode } from "@toon-format/toon";
 import { expect, it, vi } from "vitest";
 import { channelFixture, shell } from "../../../tests/helpers/axiChannelFixture";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { deferred } from "../../../tests/helpers/deferred";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import type { TaskFeedback } from "../feedback/feedbackCommand";
 import type { ShareAnswer, TaskShare } from "../listings/shareCommand";
 import { SHELL_CAP_ENV } from "./channel";
 
@@ -60,4 +64,53 @@ it("tells a task whose status is slow to run status, and never not to", async ()
   });
   kept.resolve({ data: { state: "listed" } });
   expect(decode((await status()).stdout)).toMatchObject({ state: "listed" });
+});
+
+// Intent: issue #4068 - a file another task may have written is never published as this task's own.
+it("drafts a share and a feedback report from the task's own folders alone", async () => {
+  const own = scratchDir("infinitary-publish-own-");
+  const shared = scratchDir("infinitary-publish-shared-");
+  for (const folder of [own, shared]) writeFileSync(join(folder, "body.md"), "What happened.");
+  const share = { draft: vi.fn(async () => ({ data: { ask: "a" } })) };
+  const feedback = { draft: vi.fn(async () => ({ data: { ask: "b" } })) };
+  const channel = await openChannel();
+  channel.grant("task-a", {
+    share: share as unknown as TaskShare,
+    feedback: feedback as unknown as TaskFeedback,
+  });
+  const granted = channel.grantAppTools("task-a", [], undefined, [own]);
+  const publish = {
+    share: (folder: string) =>
+      shell(
+        granted,
+        ["draft", "--folder", folder, "--name", "Tokyo", "--license", "MIT"].concat([
+          "--description",
+          "Shows the time in Tokyo.",
+        ]),
+        {},
+        "infinitary-share-axi",
+      ),
+    feedback: (folder: string) =>
+      shell(
+        granted,
+        ["draft", "--kind", "bug", "--title", "It stops"].concat([
+          "--body-file",
+          join(folder, "body.md"),
+        ]),
+        {},
+        "infinitary-feedback-axi",
+      ),
+  };
+  mkdirSync(join(own, "clock"));
+  for (const [run, drafted, mine] of [
+    [publish.share, share.draft, join(own, "clock")],
+    [publish.feedback, feedback.draft, own],
+  ] as const) {
+    const refused = await run(shared);
+    expect(refused.stdout).toContain("outside this task's own folders and working copy");
+    expect(refused.exitCode).toBe(1);
+    expect(drafted).not.toHaveBeenCalled();
+    expect((await run(mine)).exitCode).toBe(0);
+    expect(drafted).toHaveBeenCalledTimes(1);
+  }
 });

@@ -104,6 +104,8 @@ async function answer(
           message.version,
           connect as never,
           message.cwd,
+          undefined,
+          message.folders,
         ) as unknown as TaskAxiCli<Connection>);
     await runTaskAxiCli(tool, message.argv, capture);
   } catch (error) {

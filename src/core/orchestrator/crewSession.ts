@@ -19,7 +19,7 @@ import {
   splitAppCommands,
   unservedToolTokens,
 } from "../axi/servedAppCommands";
-import { type AppPaths, crewmateSessionsDir } from "../paths";
+import { type AppPaths, containedFolders, crewmateSessionsDir } from "../paths";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import {
   buildCrewmateSystemPrompt,
@@ -603,6 +603,7 @@ export function crewmateSessionSpec(
           {
             tools: split.commands,
             files: !spec.fenced,
+            folders: [spec.cwd, ...containedFolders(paths, spec.taskId)],
             shell: !spec.fenced,
             ...(spec.appHome && !spec.fenced ? { home: spec.appHome } : {}),
             ...(spec.fenced ? { refused: READER_RECORD_REFUSALS } : {}),

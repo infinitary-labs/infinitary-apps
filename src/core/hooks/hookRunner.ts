@@ -6,6 +6,7 @@ import { processRoots } from "../placed/processRoots";
 import { hostPlatform } from "../platform";
 import { digestFile } from "../programFile";
 import { asTaskProgram } from "../taskPrograms";
+import { withTaskTemp } from "../tasks/taskTempEnv";
 import { endWindowsTree } from "../tasks/windowsTree";
 import { keptCopyPath, runLine, withProject } from "./hookCommand";
 import { shellForLine } from "./hookLine";
@@ -35,6 +36,8 @@ export type HookRunContext = {
   cwd: string;
   /** The task the crewmate works on, which owns the hook's process. */
   owner: string;
+  /** That task's temporary folder, the hook's own as it is its shell's. */
+  temp?: string;
   signal?: AbortSignal;
   platform?: NodeJS.Platform;
 };
@@ -113,7 +116,7 @@ export async function runHook(
   // A hook runs for its task, so its git pushes as the task's shell would.
   const env = hostEnv({
     CLAUDE_PROJECT_DIR: context.cwd,
-    ...withTaskGitKey(undefined, context.owner)?.env,
+    ...(await withTaskTemp(withTaskGitKey(undefined, context.owner), context.temp))?.env,
   });
   let absent: string | undefined;
   if (windows && typeof run === "string")

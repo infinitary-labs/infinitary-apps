@@ -69,6 +69,17 @@ describe("a page's saved start", () => {
     expect(after.kept("t1", "http://127.0.0.1:5173")).toBeUndefined();
   });
 
+  // Issue #4068: two tasks' files met in one temporary folder.
+  it("runs with its task's own temporary folder", async () => {
+    const folders = scratchDir("infinitary-page-starts-");
+    const port = await freePort();
+    const target = answerTarget(`http://127.0.0.1:${port}/`);
+    if (!target) throw new Error("no target");
+    const command = 'echo page > "$TMPDIR/seen"; exit 3';
+    await startsIn(folders).run("t1", startFor(port, command, 5_000, folders), target);
+    expect(readFileSync(join(folders, "t1", "temp", "seen"), "utf8")).toBe("page\n");
+  });
+
   // #480: on Linux a page's start is a task's program, which the kernel's out-of-memory killer stops before the app.
   it.runIf(process.platform === "linux")(
     "starts at a task program's out-of-memory score",

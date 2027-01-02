@@ -1,3 +1,4 @@
+import { dirname } from "node:path";
 import { describe, expect, it } from "vitest";
 import { placed, sessionHostHooks } from "../../../tests/helpers/sessionHostWorld";
 import { isBridgedAppTool } from "../axi/appToolRegistry";
@@ -16,10 +17,12 @@ sessionHostHooks();
 function channel() {
   const granted: string[][] = [];
   const tools: (readonly BoundTool[])[] = [];
+  const folders: (readonly string[] | undefined)[] = [];
   const homes: (((command: string) => Promise<Record<string, unknown>>) | undefined)[] = [];
   const commands: NonNullable<SessionHostOptions["commands"]> = {
     grant: () => ({ shell: { env: {}, path: [] } }),
-    grantAppTools: (_task, bound, appHome) => {
+    grantAppTools: (_task, bound, appHome, own) => {
+      folders.push(own);
       granted.push(bound.map((tool) => tool.name));
       tools.push(bound);
       homes.push(appHome);
@@ -27,7 +30,7 @@ function channel() {
     },
     close: () => {},
   };
-  return { commands, granted, homes, tools };
+  return { commands, folders, granted, homes, tools };
 }
 
 describe("a conversation on a computer that runs work", () => {
@@ -43,6 +46,20 @@ describe("a conversation on a computer that runs work", () => {
     );
     expect(granted.map((names) => names.toSorted())).toEqual([bridged.toSorted()]);
     expect(at.opened[0]?.shell?.path).toContain("/app/axi-bin");
+  });
+
+  // Intent: issue #4068 - two tasks' files met in one temporary folder, and one's words were published as the other's.
+  it("has its task's own temporary folder there, and publishes from the task's folders alone", async () => {
+    const { commands, folders } = channel();
+    const at = await placed({ commands });
+    await at.open();
+    const opened = at.opened[0];
+    const temp = opened?.scratch ?? "";
+    expect(temp.startsWith(`${at.dataDir}/`) && temp.endsWith("/temp"), temp).toBe(true);
+    expect(opened?.shell?.env).toMatchObject({ TMPDIR: temp, TMP: temp, TEMP: temp });
+    expect(folders[0]).toEqual(expect.arrayContaining([opened?.cwd, temp]));
+    for (const folder of folders[0] ?? [])
+      expect(folder === opened?.cwd || folder.startsWith(dirname(temp)), folder).toBe(true);
   });
 
   // Intent: INF-16650's plan, part 1 (`agent-sql`): every crewmate but an unsafe data reader holds

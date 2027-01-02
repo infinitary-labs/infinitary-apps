@@ -619,8 +619,8 @@ export async function startConversations(options: {
           commands: {
             keepsBrowserEngine: browsers.keepsBrowserEngine(),
             grant: (task, tools) => browsers.grant(task, tools),
-            grantAppTools: (task, appTools, appHome) =>
-              browsers.grantAppTools(task, appTools, appHome),
+            grantAppTools: (task, appTools, appHome, own) =>
+              browsers.grantAppTools(task, appTools, appHome, own),
             close: (task) => browsers.close(task),
             pageKeys: browsers.browsers.pageKeys,
           },

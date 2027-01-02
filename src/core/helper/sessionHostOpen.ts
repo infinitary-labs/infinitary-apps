@@ -34,6 +34,7 @@ import {
 import { APP_TOOL_REQUESTS } from "../session/toolCrossing";
 import { bindTools } from "../session/tools";
 import { sameNames } from "../session/workRecovery";
+import { withTaskTemp } from "../tasks/taskTempEnv";
 import { withCommitName } from "../workspace/commitName";
 import { conversationHostedTools } from "./besideHosted";
 import { homeActionGate, homeCrewHooks } from "./homeActionGate";
@@ -288,6 +289,13 @@ export class SessionHostOpen {
         folders.temp,
       );
       const split = splitAppCommands(bound);
+      const ownFolders = [
+        folders.work,
+        folders.evidence,
+        folders.temp,
+        folders.cardBodies,
+        folders.sourceCards,
+      ];
       const appHome = listsChange(this.options.homeChanges?.(), TASK_COMMAND_FACTS)
         ? (command: string) => this.host.home.taskCommandFacts(held, command)
         : undefined;
@@ -298,6 +306,7 @@ export class SessionHostOpen {
             {
               tools: split.commands,
               files: !spec.fenced,
+              folders: ownFolders,
               shell: !spec.fenced,
               ...(appHome && !spec.fenced ? { home: appHome } : {}),
               ...(spec.fenced ? { refused: READER_RECORD_REFUSALS } : {}),
@@ -316,13 +325,13 @@ export class SessionHostOpen {
       // commands its command tool runs are granted to no shell.
       const appShell =
         !commandTool && split.commands.length > 0
-          ? this.options.commands?.grantAppTools?.(held.task, split.commands, appHome)
+          ? this.options.commands?.grantAppTools?.(held.task, split.commands, appHome, ownFolders)
           : undefined;
       // Its git reaches a code host only through this computer's endpoint,
       // with this task's own key (docs/forge.md, "Crew git through the app").
       let baseShell = spec.fenced
         ? (appShell ?? granted?.shell)
-        : withTaskGitKey(appShell ?? granted?.shell, held.task);
+        : await withTaskTemp(withTaskGitKey(appShell ?? granted?.shell, held.task), folders.temp);
       const folderRemotes = this.options.folderRemotes;
       if (folderRemotes && !spec.fenced) baseShell = await folderRemotes(baseShell, folders.work);
       const sessionSpec: SessionSpec = {
@@ -409,6 +418,7 @@ export class SessionHostOpen {
           held,
           this.options.personal?.root(),
           ownPolicy,
+          folders.temp,
         ),
         ...homeActionGate(this.options.homeChanges?.(), (channel, fields, signal) =>
           this.host.home.call(held, channel, fields, signal),

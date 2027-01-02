@@ -173,6 +173,8 @@ export type SessionHostOptions = {
       task: string,
       appTools: readonly BoundTool[],
       appHome?: (command: string) => Promise<Record<string, unknown>>,
+      /** The task's own folders and working copy (`TaskTools.folders`). */
+      folders?: readonly string[],
     ) => TaskShell;
     close: (task: string) => void;
     /** The keys its task browsers hide, for a bring alone (docs/secrets.md, "Bringing a key a website shows"). */

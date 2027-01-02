@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { isAbsolute, join, resolve } from "node:path";
+import { join } from "node:path";
 import { FEEDBACK_COMMAND, GITHUB_ISSUE_BODY_MAX } from "@shared/feedback";
 import { FILES_COMMAND, type FilesAnswer } from "@shared/files";
 import { STOPS_COMMAND } from "@shared/leftoverPrograms";
@@ -83,6 +83,7 @@ import {
   NO_PAGE_DIR,
   ownTaskCommand,
 } from "./names";
+import { outsideWords, ownFile } from "./ownFile";
 import { ownPlaceCommands } from "./ownPlace";
 import { PROCESS_BOUND_MS } from "./processBound";
 import {
@@ -201,6 +202,11 @@ export type TaskTools = {
   appTools?: readonly BoundTool[];
   /** Optional read-only state provider for each bare app-tool command's home view. */
   appHome?: (command: string) => Record<string, unknown> | Promise<Record<string, unknown>>;
+  /**
+   * The task's own folders and working copy, the only ones a command that publishes reads a file
+   * from (`ownFile.ts`); absent, such a command reads none.
+   */
+  folders?: readonly string[];
 };
 
 /** A captain's ask the contract refuses as it is written: the command exits 2. */
@@ -513,12 +519,14 @@ export class AxiChannel {
     taskId: string,
     appTools: readonly BoundTool[],
     appHome?: TaskTools["appHome"],
+    folders?: readonly string[],
   ): { env: Record<string, string>; path: string[] } {
     const existing = this.grants.get(taskId)?.tools ?? {};
     return this.grant(taskId, {
       ...existing,
       appTools,
       ...(appHome ? { appHome } : existing.appHome ? { appHome: existing.appHome } : {}),
+      ...(folders ? { folders } : {}),
     });
   }
 
@@ -775,6 +783,7 @@ export class AxiChannel {
             cwd: command.cwd,
             version: this.options.version,
             ...(command.toolSpecs ? { toolSpecs: command.toolSpecs } : {}),
+            ...(grant.tools.folders ? { folders: grant.tools.folders } : {}),
           },
           (message) => this.call(grant, command, message, stopsAt),
           (done) => {
@@ -1153,9 +1162,13 @@ export class AxiChannel {
         case "feedback.draft": {
           const input = (message.input ?? {}) as FeedbackOpInput["feedback.draft"];
           const named = String(input.bodyFile ?? "");
-          const path = isAbsolute(named) ? named : resolve(cwd || ".", named);
           let body: string;
           try {
+            const own = await ownFile(named, cwd, grant.tools.folders ?? []);
+            if ("outside" in own)
+              // i18n-exempt: the feedback command's answers are read by a crewmate, in English
+              return { text: `${outsideWords("The body file", named)}.`, refused: "refused" };
+            const { path } = own;
             if (statSync(path).size > FEEDBACK_BODY_FILE_MAX)
               // i18n-exempt: the feedback command's answers are read by a crewmate, in English
               return { text: "The body file is too long for an issue.", refused: "invalid" };
@@ -1216,9 +1229,14 @@ export class AxiChannel {
             reach: words(input.reach),
             settles: settles ?? [],
           });
-        case "share.draft":
+        case "share.draft": {
+          // A folder that is not there is the draft's own to refuse, in its words.
+          const folder = words(input.folder);
+          const own = await ownFile(folder, "", grant.tools.folders ?? []).catch(() => undefined);
+          if (own && "outside" in own)
+            return { text: `${outsideWords("--folder", folder)}.`, refused: "refused" };
           return await share.draft({
-            folder: words(input.folder),
+            folder,
             ...(typeof input.name === "string" ? { name: input.name } : {}),
             ...(typeof input.description === "string" ? { description: input.description } : {}),
             ...(typeof input.license === "string" ? { license: input.license } : {}),
@@ -1232,6 +1250,7 @@ export class AxiChannel {
               ? { sharesKept: input.sharesKept.map(String) }
               : {}),
           });
+        }
         case "share.withdraw":
           return await share.withdraw({ id: words(input.id) });
         case "share.status":

@@ -3443,7 +3443,12 @@ Every other part first joins its own home, and reaches the state its checks read
 The cards parts drive forms, staged settings across paging, footer and body choices, Gmail's question with its four choice buttons inside the screen's width, the saved answer on the real home, close, threads and replies, pictures, a picture card drawn while the phone is still reaching after a reconnect, completed recording playback, a sound clip played, paused and stopped by leaving the app, seen, past cards, Mac-only doors and out-of-reach refusal without replay.
 They check both immediate script stalls and a stall during answer collection, and capture both appearances and the largest standard Dynamic Type size.
 The Secrets approval journey enrolls the simulator's software approval key from Settings, compares its code with the computer's card, confirms on the computer, allows one brokered read with the simulator's Face ID and denies another; the runner enrolls the simulator's Face ID and gives its match signal while the face stays in view.
-A face the simulator does not know is shown once, and only when `coreauthd` logs that the prompt is looking (`PhoneFaceLooks` in `tests/helpers/phoneKeyboard.ts`, INF-22671): iOS draws the prompt before it looks, a face shown before then is lost, and each further miss counts as another failed try.
+A face the simulator does not know is shown once,
+and only when `coreauthd` logs that the prompt is looking (`PhoneFaceLooks` in `tests/helpers/phoneKeyboard.ts`,
+INF-22671):
+iOS draws the prompt before it looks,
+a face shown before then is lost,
+and each further miss counts as another failed try.
 The journey observes the card's refusal beside the optional permission alert and the eventual card closure, so a system confirmation that never starts cannot become a wait for successful approval.
 A refusal fails the journey after checking that the same use still waits and nothing was delivered; Allow is never retried, and the simulator face is taken away before any completion assertion can abort the journey.
 Only with `INFINITARY_ISOLATED_PHONE_TEST=1` on a simulator, an authentication refusal includes the original LocalAuthentication error's domain, code and localized description, so the journey's existing failure reaches the job log without a full artifact download.

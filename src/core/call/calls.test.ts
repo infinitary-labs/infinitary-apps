@@ -13,8 +13,10 @@ import {
   LIVE_VOICE_GROK_PROVIDER,
 } from "@shared/liveVoice";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import * as cardService from "../../../tests/helpers/cardServiceHarness";
 import { throughNow } from "../askedFromTheCommand";
 import { CardDrafts } from "../orchestrator/cardDrafts";
+import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import {
   cardChangedResult,
   cardPressedResult,
@@ -30,9 +32,11 @@ import {
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
+import { seedTask } from "../tasks/seedTask";
 import type { CallCard } from "./callCards";
 import { type CallFirstMate, Calls, callCapabilities, LIVE_VOICE_CALL_PURPOSE } from "./calls";
 import { callTraces } from "./callTrace";
+import { homeCallCardDoors } from "./homeCardActs";
 import type { LiveVoiceKeys } from "./liveVoiceKeys";
 import {
   LIVE_VOICE_CHECK_PURPOSE,
@@ -1001,6 +1005,33 @@ describe("a call's moves on the card stack", () => {
     calls.end(callId);
   });
 
+  // Told only the card now in front, a voice named that one as put aside, and
+  // "Skip it, next one." then passed over it.
+  it("names the card a put-aside took off the stack, and none while the home has not saved it", async () => {
+    let saved = false;
+    calls = new Calls({
+      ...callsOptions,
+      card: (id) => {
+        const card = CARDS.get(id);
+        return card && saved && id === MERGE_CARD.id ? { ...card, minimized: true } : card;
+      },
+    });
+    const results: (string | undefined)[] = [];
+    for (saved of [true, false]) {
+      heard.length = 0;
+      const callId = await startMovingCall(MERGE_CARD.id);
+      const press = standIn.press("cards.minimize");
+      await until(() => movesHeard()[0], "the move pushed to the window");
+      calls.moved(callId, press, { ran: true, cardId: RELEASE_NOTE.id });
+      results.push(await until(() => resultOf(press), "the move's result"));
+      calls.end(callId);
+    }
+    expect(results).toEqual([
+      'Done: put "Merge the footer fix?" aside. The card in front now: "Release 0.29 is out". Say in a few words that you put "Merge the footer fix?" aside, then name the card in front now.',
+      'Done: put the card in front aside. The card in front now: "Release 0.29 is out". Say what moved in a few words.',
+    ]);
+  });
+
   it("gives the voice the window's own words when the window refused the move", async () => {
     const callId = await startMovingCall(MERGE_CARD.id);
     const press = standIn.press("cards.minimize-all");
@@ -1327,6 +1358,82 @@ describe("a call's voice answering the card in front", () => {
     expect(drafts.of(RELEASE.id).answers).toEqual([]);
     expect(pressed).toEqual([]);
     calls.end(callId);
+  });
+});
+
+/**
+ * What the captain left unsent on a card that ended is theirs alone (docs/card-authoring.md, "What you left on a
+ * card that ended"), and the voice's note goes to its provider. The home's own doors, cards and drafts run.
+ */
+describe("a call with an ended card in front", () => {
+  it("gives the voice the picks and words of the open card, and none once its task closed", async () => {
+    const home = cardService.setup();
+    const drafts = new CardDrafts(home.db, () => calls.cardsChanged());
+    const cards = home.make(undefined, undefined, { endedDrafts: drafts });
+    const task = seedTask(home.tasks, { id: "release", title: "Ship 2.4", status: "idle" });
+    const id = "card-release-day";
+    cards.put({
+      id,
+      taskId: task.id,
+      title: "Pick the release day",
+      body: '<fieldset><legend>Release day</legend><label><input type="radio" name="day" value="tue"> Tuesday</label><label><input type="radio" name="day" value="thu"> Thursday</label></fieldset>',
+      author: "crewmate",
+      meta: "Release",
+      priority: 1,
+      status: "ready",
+      createdAt: 1000,
+      actions: [{ id: "ship", label: "Ship it", default: true }],
+    });
+    const { offerId, lifecycleId } = cards.shown(id) ?? {};
+    if (!offerId || !lifecycleId) throw new Error("the card is not on the stage");
+    cards.seen(id, offerId);
+    calls = new Calls({
+      voices: models,
+      firstMate: { converse: async () => {}, spokenOnCall: () => {} },
+      card: (cardId) => home.cardStore.get(cardId),
+      ...homeCallCardDoors({
+        supervisor: { cards } as unknown as CrewSupervisor,
+        drafts,
+        tasks: home.tasks,
+      }),
+      onEvent: () => () => {},
+      recordUsage: () => {},
+    });
+    const callId = await startMovingCall(id);
+    drafts.change(id, {
+      since: 0,
+      lifecycle: lifecycleId,
+      answers: [{ name: "day", values: ["thu"], labels: ["Thursday"], changed: true }],
+      words: "Tell support first",
+    });
+    await until(
+      () => standIn.instructions()?.includes("picked thu") || undefined,
+      "the open card's pick",
+    );
+    expect(standIn.instructions()).toContain("Tell support first");
+
+    home.tasks.close(task.id, { status: "dropped", reason: "discarded", actor: "host" });
+    cards.retireTaskCards(task.id, "discarded");
+    expect(cards.ended.get(id)?.ended).toBeDefined();
+    expect(drafts.of(id)).toMatchObject({ words: "Tell support first", unsentPicks: 1 });
+    calls.cardsChanged();
+    await until(
+      () => !standIn.instructions()?.includes("Tell support first") || undefined,
+      "the note without the draft",
+    );
+    expect(standIn.instructions()).toContain("Pick the release day");
+    expect(standIn.instructions()).not.toContain("picked thu");
+    calls.end(callId);
+
+    // A call opened on the ended card hears none of them either.
+    standIn.received.length = 0;
+    const next = await startMovingCall(id);
+    await until(
+      () => standIn.instructions()?.includes("Pick the release day") || undefined,
+      "the ended card's note",
+    );
+    expect(JSON.stringify(standIn.received)).not.toMatch(/picked thu|Tell support first/);
+    calls.end(next);
   });
 });
 

@@ -1,5 +1,6 @@
-import { said } from "@shared/i18n/said";
+import { type Said, said } from "@shared/i18n/said";
 import type { StayingCopy } from "../computers/copyClose";
+import { mountsSaid } from "../folderMounts";
 import { FIRSTMATE_RECIPIENT, type InboxStore } from "../storage/inboxStore";
 import type { TaskService } from "../tasks/taskService";
 
@@ -16,7 +17,7 @@ import type { TaskService } from "../tasks/taskService";
 export function tellCopyStays(
   { tasks, inbox }: { tasks: TaskService; inbox: InboxStore },
   taskId: string,
-  copy: StayingCopy,
+  { refusal, ...copy }: StayingCopy,
   { feed = true }: { feed?: boolean } = {},
 ): boolean {
   return inbox.transaction(() => {
@@ -30,19 +31,26 @@ export function tellCopyStays(
           task: { id: record.id, key: record.key || record.id, title: record.title },
           ...copy,
         },
-        once: `closed-copy-stays:${copy.why}`,
+        once: `closed-copy-stays:${copy.mounts ?? copy.why}`,
       },
       "agent",
       taskId,
     );
     if (queued === null) return false;
-    tasks.note(
-      taskId,
-      copy.why === "unsaved"
-        ? said("recordNoteHostCopyKept")
-        : said("recordNoteHostCopyNotRemoved"),
-      { news: true, feed, data: { kept: true, reason: copy.reason } },
-    );
+    tasks.note(taskId, lineOf(copy, refusal), {
+      news: true,
+      feed,
+      data: { kept: true, reason: copy.reason },
+    });
     return true;
   });
+}
+
+function lineOf(copy: StayingCopy, refusal: StayingCopy["refusal"]): Said {
+  if (copy.mounts) return said("recordNoteCopyKeptMounts", { why: mountsSaid(copy.mounts) });
+  if (copy.why === "in-use") return said("recordNoteHostCopyInUse");
+  if (copy.why === "not-removed") return said("recordNoteHostCopyNotRemoved");
+  return refusal
+    ? said("recordNoteHostCopyKeptWhy", { why: refusal })
+    : said("recordNoteHostCopyKept");
 }

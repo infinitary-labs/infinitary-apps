@@ -285,6 +285,61 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     expect(browser.calls.filter((call) => call.op === "inspect")).toEqual([]);
   });
 
+  // Outside request #2029: a stop asked while an open hung answered BUSY.
+  it("runs a stop at once past an open still running, and drops that open's answer", async () => {
+    const channel = await openChannel();
+    const browser = standIn("Members");
+    browser.navigate = () => new Promise<BrowserAnswer>(() => undefined);
+    const granted = channel.grant("task-a", { browser });
+    const limit = { [SHELL_CAP_ENV]: "1500" };
+
+    const open = await shell(granted, ["open", "https://members.example"], limit);
+    expect(decode(open.stdout)).toMatchObject({ running: "open" });
+    const busy = await shell(granted, ["snapshot"], limit);
+    expect(decode(busy.stdout)).toMatchObject({ code: "BUSY" });
+    expect(busy.stdout).toContain("`infinitary-browser-axi stop` ends it now");
+
+    const stop = await shell(granted, ["stop"], limit);
+    expect(stop.exitCode).toBe(0);
+    expect(browser.calls).toEqual([{ op: "close", input: {} }]);
+    const look = await shell(granted, [], limit);
+    expect(look.stdout).not.toContain("earlier:");
+  });
+
+  // Outside request #2029: a click asked while an open hung kept the stop out too.
+  it("runs a stop at once past an open still running with a click waiting behind it, but reads a finished click back first", async () => {
+    const channel = await openChannel();
+    const browser = standIn("Members");
+    browser.navigate = vi.fn(() => new Promise<BrowserAnswer>(() => undefined));
+    let finish: (() => void) | undefined;
+    browser.act = () =>
+      new Promise<BrowserAnswer>((done) => {
+        finish = () => done(page("Members", 'Clicked button "Send" [g1:e2].'));
+      });
+    const granted = channel.grant("task-a", { browser });
+    const overlap = async (opens: number) => {
+      // One start for both shells, so the click is asked before the open is kept.
+      const limit = { [SHELL_CAP_ENV]: "6000", [SHELL_STARTED_ENV]: String(Date.now()) };
+      const open = shell(granted, ["open", "https://members.example"], limit);
+      await vi.waitFor(() => expect(browser.navigate).toHaveBeenCalledTimes(opens), 5_000);
+      return Promise.all([open, shell(granted, ["click", "@g1:e2"], limit)]);
+    };
+    const limit = { [SHELL_CAP_ENV]: "1500" };
+
+    for (const each of await overlap(1)) expect(each.stdout).toContain("running:");
+    const stop = await shell(granted, ["stop"], limit);
+    expect(stop.exitCode).toBe(0);
+    expect(browser.calls).toEqual([{ op: "close", input: {} }]);
+
+    await overlap(2);
+    finish?.();
+    const first = await shell(granted, ["stop"], limit);
+    expect(first.stdout).toContain("Your earlier click finished, so this stop was not run");
+    expect(browser.calls).toHaveLength(1);
+    await shell(granted, ["stop"], limit);
+    expect(browser.calls).toHaveLength(2);
+  });
+
   it("keeps the answer of each overlapping command that runs past the shell's limit and reads each back once", async () => {
     // INF-18683: two commands of one tool that both ran past the limit kept
     // one answer, so the first's was lost though it had printed running.
@@ -629,6 +684,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
         receipt: async (input) => {
           receipts.push(input);
         },
+        pace: async () => ({ folder: "/downloads" }),
         read: () => ({ runs: [] }),
         groups: () => [],
         cancel: async (hold) => {
@@ -704,16 +760,18 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
       code: "VALIDATION_ERROR",
     });
     expect(claims).toHaveLength(1);
-    // INF-10486 run-peak-line: every started run asks for its peak as it ends.
+    // INF-10486 run-peak-line: every started run asks for its peak as it ends. The line
+    // measures the run's own process group alone, and a simulator the run boots runs
+    // outside that group, so the line names what a later declaration must still cover.
     const peak = await load(["peak", "--caller", "4242"]);
     expect(peak.exitCode).toBe(0);
     expect(peak.stdout).toBe(
-      "peak memory 3994 MiB measured of 512 MiB declared (summed resident memory of the run's processes, highest of 41 readings, one every 2 seconds)\n",
+      "peak memory 3994 MiB measured of 512 MiB declared (summed resident memory of the run's own process group, highest of 41 readings, one every 2 seconds); not in this figure: programs outside that group, such as a simulator the run booted or a virtual machine or container the system started for it, and memory the system compressed or swapped out; a later declaration of the same work must cover them too\n",
     );
     // INF-17878's plan: a peak that counts graphics and compressed memory says so.
     const heldPeak = await load(["peak", "--caller", "4243"]);
     expect(heldPeak.stdout).toBe(
-      "peak memory 3994 MiB measured of 512 MiB declared (summed memory, graphics and compressed memory included, of the run's processes, highest of 41 readings, one every 2 seconds)\n",
+      "peak memory 3994 MiB measured of 512 MiB declared (summed memory, graphics and compressed memory included, of the run's own process group, highest of 41 readings, one every 2 seconds); not in this figure: programs outside that group, such as a simulator the run booted or a virtual machine or container the system started for it; a later declaration of the same work must cover them too\n",
     );
     expect(peaks).toEqual([4242, 4243]);
     expect(spawns).toBe(0);

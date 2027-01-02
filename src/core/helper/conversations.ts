@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { UseOnLeftOut, usedOn } from "@shared/accountUseOn";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import * as m from "@shared/i18n/messages.generated";
+import { englishOf } from "@shared/i18n/said";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID, GROK_PROVIDER_ID } from "@shared/providers";
 import type { PlacedSpec } from "@shared/work";
@@ -12,13 +13,15 @@ import type { Questions } from "../../../worker-environments/drivers/container/r
 import { checkMissingLogin } from "../accounts/loginMissing";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/session";
 import { computerSizeStandIn } from "../browser/browserLimit";
+import { ownChromeTitle } from "../browser/ownChromeHere";
 import { resolvePlacedClaudePolicyFixture } from "../claude/claudeAccess";
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
-import { claudePersonSetupDeps } from "../claude/claudeNetwork";
+import { claudePersonSetupDeps } from "../claude/claudePersonEnv";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
 import { computerEnvironments } from "../environments/computerEnvironments";
 import { protectedPlaces } from "../files/fileReach";
+import { mountsSaid } from "../folderMounts";
 import { ForgeSignInStore } from "../forge";
 import { accountCommitNames } from "../forge/commitAs";
 import { captureLoginPath, hostEnv } from "../hostEnv";
@@ -32,12 +35,14 @@ import { createPiSessionFactory } from "../pi/sessionFactory";
 import { diskPausesAt } from "../placed/diskPauses";
 import { type AccountPool, AccountSelector } from "../routing/accountRouter";
 import { exaFreeUrl } from "../search/exaSearch";
+import { workSecretRunsDir, workSecretRunsLeft } from "../secrets/runFolder";
 import type { SessionBinding, SessionFactories } from "../session/session";
 import { grokVideoStandIns, readStandIns } from "../standIns";
 import { placedLeftovers } from "../tasks/leftoverPrograms";
 import { RESTING_PASS_MS, RestingTaskFiles } from "../tasks/restingTaskFiles";
 import { VideoRequests } from "../video/videoRequests";
 import { sessionCommitName } from "../workspace/commitName";
+import { shellForFolderRemotes } from "../workspace/git";
 import { taskCloneAt } from "../workspace/taskCloneFile";
 import type { ComputerAccounts } from "./accounts";
 import { ComputerBrowsers, type ComputerBrowsersOptions } from "./browsers";
@@ -324,10 +329,10 @@ export async function startConversations(options: {
   /** The last run of the work here ended without its stop (src/core/runNote.ts). */
   lastRunEndedUnexpectedly?: true;
   /**
-   * Whether a crewmate's builds and tests here stay below the UI: on the
-   * home's own Mac, whose window draws the character (`separateMac`).
+   * Whether a crewmate's builds and tests here stay below the UI (tests);
+   * absent follows the run's one answer (`src/core/workPriority.ts`).
    */
-  belowUi: boolean;
+  belowUi?: boolean;
   /** Whether it runs from a packaged app: an unpackaged one may name its own Exa Free (`exaFreeUrl`). */
   packaged?: boolean;
   log?: (line: string) => void;
@@ -402,9 +407,7 @@ export async function startConversations(options: {
     onExit: (exit) => host?.jobExit(exit),
     now: ticker.now,
     ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
-    // Below the UI on the home's own Mac, where its window draws the
-    // character; on a separate Mac, at the run's own priority.
-    belowUi: options.belowUi,
+    ...(options.belowUi === undefined ? {} : { belowUi: options.belowUi }),
   });
   // Each task's own browser, here beside its shell (docs/task-browser.md,
   // "On another computer"); with no channel, no crewmate here has one.
@@ -421,6 +424,11 @@ export async function startConversations(options: {
           signInsDir: join(options.dataDir, "web-sign-ins"),
           // The home's last disableBuiltInBrowserEngine and browser keys answer, kept for when it is out of reach.
           homeKeyFile: join(options.dataDir, "home-browser-engine.json"),
+          ownChrome: {
+            file: join(options.dataDir, "own-chrome.json"),
+            project: (task) => host?.placeOf(task).project ?? null,
+            title: (task) => ownChromeTitle(host?.placeOf(task)),
+          },
           ...(options.load ? { load: options.load } : {}),
           ...(environments ? { environments } : {}),
           // Its crewmate stops its own background job here with its load command's cancel.
@@ -444,12 +452,13 @@ export async function startConversations(options: {
           return undefined;
         })
       : undefined;
-  // The private copies a Secrets use binds here, in this app's own folder:
-  // those an earlier run of this app left go before any use binds again.
-  const secretRunsDir = join(options.dataDir, "secret-runs");
-  await rm(secretRunsDir, { recursive: true, force: true }).catch((error: unknown) =>
-    log(`could not remove the Secrets runs an earlier start left: ${messageOf(error)}`),
-  );
+  // The private copies a Secrets use binds here: those an earlier run of this
+  // app left go before any use binds again.
+  const secretRunsDir = workSecretRunsDir(options.dataDir);
+  for (const left of workSecretRunsLeft(options.dataDir, secretRunsDir))
+    await rm(left, { recursive: true, force: true }).catch((error: unknown) =>
+      log(`could not remove the Secrets runs an earlier start left: ${messageOf(error)}`),
+    );
   await removeEarlierCommandOutput().catch((error: unknown) =>
     // i18n-exempt: a line in this computer's own log, read in English like its others
     log(`could not remove the command output an earlier version left: ${messageOf(error)}`),
@@ -464,7 +473,13 @@ export async function startConversations(options: {
   host = new SessionHost({
     tasks,
     copies,
-    ...(options.load ? { stayBegan: options.load.beganStay.bind(options.load) } : {}),
+    ...(options.load
+      ? {
+          stayBegan: options.load.beganStay.bind(options.load),
+          accountMoved: options.load.accountMoved.bind(options.load),
+        }
+      : {}),
+    folderRemotes: shellForFolderRemotes,
     commitName: async (cwd, taskId) =>
       sessionCommitName(
         cwd,
@@ -639,6 +654,9 @@ export async function startConversations(options: {
     working: (task) => held.working(task) || jobs.hasRunningJobs(task),
     ...copies.restingFiles(),
     now: ticker.now,
+    staysMounted: (task, mounts) =>
+      // i18n-exempt: this computer's own log
+      log(`${task}'s marked caches stay: ${englishOf(mountsSaid(mounts))}`),
   });
   void restingTaskFiles.settle();
   // What a closed task's container left here, once the start's own work is done.

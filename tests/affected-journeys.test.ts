@@ -9,6 +9,7 @@ import {
   freezeJourneyReason,
   holdsHook,
   holdsPhrase,
+  INSTALLED_BROWSER_JOURNEYS,
   importsOf,
   inFolders,
   JOURNEY_SELECTION_CAP,
@@ -72,6 +73,21 @@ const picked = (change: { changed?: string[]; sourceDiff?: string }) =>
   run(change).map(([file]) => file);
 
 describe("which journeys a change affects", () => {
+  it("leaves an edited journey that needs an installed browser to that browser's own check", () => {
+    const workflow = readRepository(".github/workflows/installed-browser-policy.yml");
+    for (const spec of INSTALLED_BROWSER_JOURNEYS) {
+      expect(currentSpecs).toContain(spec);
+      expect(workflow).toContain(`playwright test ${spec} `);
+      const journeys = select({
+        changed: [spec],
+        sourceDiff: "",
+        specs: currentSpecs,
+        read: readRepository,
+      });
+      expect([...journeys.keys()]).not.toContain(spec);
+    }
+  });
+
   it("keeps the Mac update journey on controller and state-store changes without a changed hook", () => {
     // INF-640: the project gate must retain the consent, channel and recovery journey it owns.
     const specs = [

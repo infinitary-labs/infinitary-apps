@@ -23,6 +23,8 @@ So does one that changes Electron's version:
 on Windows the relay depends on the two bytes Electron writes as it starts (`chromeRelay.ts`),
 and only that run sees them.
 
+The journey holds no test where no browser is named, so a branch check never selects it (`INSTALLED_BROWSER_JOURNEYS`, `scripts/affected-journeys.ts`) and this run is its only one.
+
 On a Mac, both Chrome suites run from a working copy with the program’s path.
 With an installed Edge's path and `INFINITARY_TEST_OWN_BROWSER=edge` beside it they drive that Edge, in a profile of the run's own.
 The local Store package check also takes that path to start the worker from the unzipped release upload, with no Store account or native connection required:

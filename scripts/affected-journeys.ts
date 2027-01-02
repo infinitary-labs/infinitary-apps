@@ -116,6 +116,13 @@ export {
 /** INF-2394 measure 2: the captain approved 40 as the short-list/sweep split. */
 export const JOURNEY_SELECTION_CAP = 40;
 
+/**
+ * Journeys that hold a test only where a run names an installed browser, which
+ * no ordinary journey run does: Playwright fails such a run as "No tests found".
+ * `installed-browser-policy.yml` runs them (docs/testing/own-chrome.md).
+ */
+export const INSTALLED_BROWSER_JOURNEYS: readonly string[] = ["tests/e2e/own-chrome-joined.spec.ts"];
+
 /** Typed coverage declarations on stand-ins; paths are exact files or directory prefixes. */
 export function standInAreas(source: string): string[] {
   return [...source.matchAll(/^\s*\*?\s*@journey-area (src\/[\w./-]+)\s*$/gm)].map((match) => match[1] ?? "");
@@ -1024,11 +1031,12 @@ export type Change = {
 export function select({
   changed,
   sourceDiff,
-  specs,
+  specs: all,
   read,
   readBefore,
   declared = [],
 }: Change): Reasons {
+  const specs = all.filter((spec) => !INSTALLED_BROWSER_JOURNEYS.includes(spec));
   const changedSet = new Set(changed);
   const { hooks, sentences } = tokensOfDiff(sourceDiff);
   const owned = ownedHooks(changed, read, readBefore, sourceDiff);

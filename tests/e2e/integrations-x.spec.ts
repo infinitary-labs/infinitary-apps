@@ -159,6 +159,7 @@ test("X connects through the person's own app from its setup by keys, and its ro
         get_posts_by_id: "reads",
         get_users_me: "reads",
         get_users_mentions: "reads",
+        get_users_bookmarks: "reads",
         create_posts: "sends",
       });
       const written = ["mcp.json", "mcp-sign-ins.json", "mcp-sign-in-accounts.json"]

@@ -284,7 +284,7 @@ X charges each call to that developer account's pay-per-use credits, at X's own 
 6. Press **Connect**, sign in to X in your browser with the account to connect, and press **Authorize app**.
 
 The X row shows the account's @handle.
-Your first mate and crew reach only these X actions: searching posts, reading a post, your mentions, and a person and their posts, which read; and posting and replying, which send.
+Your first mate and crew reach only these X actions: searching posts, reading a post, your mentions, your bookmarks, and a person and their posts, which read; and posting and replying, which send.
 X's other tools stay off, direct messages among them: X encrypts them end to end, so your first mate could not read or send them.
 **Allow for this task** and **Always allow here** on a reply cover replies to that one post, and on a new post or an edit only that exact post.
 X lets you reply only to a post that mentions or quotes you.

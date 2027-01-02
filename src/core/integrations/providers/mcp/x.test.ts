@@ -4,12 +4,12 @@ import { mcpOwnAppReturn } from "@shared/integrations";
 import { fencedSpans, spansLeftOut } from "@shared/outsideData";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import type { IntegrationAllowance, IntegrationAsk } from "@shared/writeAsk";
-import { X_CONSOLE_PAGE, X_CONTENT, X_MCP_ADDRESS } from "@shared/x";
+import { X_CONSOLE_PAGE, X_CONTENT, X_MCP_ADDRESS, X_SCOPES } from "@shared/x";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../../../tests/helpers/claimedPort";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
-import { serveX, X_UNOFFERED_TOOLS } from "../../../../../tests/helpers/xStandIn";
+import { serveX, X_LISTED_SCOPES, X_UNOFFERED_TOOLS } from "../../../../../tests/helpers/xStandIn";
 import { hostEnv } from "../../../hostEnv";
 import { atUtilityQos } from "../../../utilityQos";
 import {
@@ -19,6 +19,7 @@ import {
   rewriteOutsideData,
 } from "../../index";
 import { mcpIntegration } from "./mcpIntegration";
+import { X_TOOL_EFFECTS, xEffect, xOffers } from "./x";
 
 /**
  * X through the person's own X app (docs/integrations.md, "X"; the approved
@@ -175,6 +176,7 @@ describe("X through the person's own app", () => {
       get_posts_by_id: "reads",
       get_users_me: "reads",
       get_users_mentions: "reads",
+      get_users_bookmarks: "reads",
       create_posts: "sends",
     });
     // A tool X lists but the row leaves off cannot be called, and never reaches X.
@@ -190,7 +192,7 @@ describe("X through the person's own app", () => {
     await world.add("X", X_MCP_ADDRESS);
     // The X plan's scopes: what the row's tools need, and offline.access to stay signed in.
     expect(world.x.scopesAsked.map((asked) => asked.split(" ").sort())).toEqual([
-      ["offline.access", "tweet.read", "tweet.write", "users.read"],
+      ["bookmark.read", "offline.access", "tweet.read", "tweet.write", "users.read"],
     ]);
     expect(world.x.tokenHosts).toEqual([new URL(world.x.tokenAddress).host]);
     expect(world.row("X")?.account).toBe("@standin_person");
@@ -426,5 +428,109 @@ describe("X through the person's own app", () => {
     // Only X's own kind goes: the captain's answer on the X review, "Removing a service deletes only that service's words".
     expect(world.deleted).toEqual(["x-data"]);
     expect(world.service.keptShown()).toEqual([]);
+  });
+
+  it("reads bookmarks through get_users_bookmarks fenced as x-data", async () => {
+    const world = await xWorld();
+    await world.add("X", X_MCP_ADDRESS);
+    world.allowAll();
+    const read = await world.call("get_users_bookmarks", { id: world.x.notes.me.id });
+    expect(read.refused).toBeUndefined();
+    expect(read.text).toContain("[[x-data fence=");
+    expect(read.text).toContain(`Saved post for ${world.x.notes.me.id}.`);
+    expect(world.x.notes.calls).toContain("get_users_bookmarks");
+  });
+
+  it("bounded check: X_SCOPES requests only the 5 approved scopes across all 22 X_LISTED_SCOPES", () => {
+    const allowed = new Set([
+      "bookmark.read",
+      "offline.access",
+      "tweet.read",
+      "tweet.write",
+      "users.read",
+    ]);
+    const requested = new Set(X_SCOPES);
+    expect(requested.size).toBe(X_SCOPES.length);
+    for (const scope of X_LISTED_SCOPES) {
+      expect(requested.has(scope)).toBe(allowed.has(scope));
+    }
+    for (const scope of X_SCOPES) {
+      expect((X_LISTED_SCOPES as readonly string[]).includes(scope)).toBe(true);
+    }
+  });
+
+  it("bounded check: X tool allowlist offers only known spellings and fails closed on unlisted and prototype names", () => {
+    const knownAllowed = new Set([
+      "search_posts_all",
+      "get_posts_by_id",
+      "get_posts_by_ids",
+      "get_users_me",
+      "get_users_mentions",
+      "get_users_bookmarks",
+      "get_users_by_username",
+      "get_users_by_id",
+      "get_users_posts",
+      "create_posts",
+    ]);
+    expect(new Set(Object.keys(X_TOOL_EFFECTS))).toEqual(knownAllowed);
+    // Hardcoded OpenAPI camelCase, snake_case, uppercase and kebab-case spellings of allowed tools.
+    const mustAllowReads = [
+      "searchPostsAll",
+      "search_posts_all",
+      "getPostsById",
+      "get_posts_by_id",
+      "getPostsByIds",
+      "get_posts_by_ids",
+      "getUsersMe",
+      "get_users_me",
+      "getUsersMentions",
+      "get_users_mentions",
+      "getUsersBookmarks",
+      "get_users_bookmarks",
+      "GET_USERS_BOOKMARKS",
+      "get-users-bookmarks",
+      "getUsersByUsername",
+      "get_users_by_username",
+      "getUsersById",
+      "get_users_by_id",
+      "getUsersPosts",
+      "get_users_posts",
+    ];
+    for (const name of mustAllowReads) {
+      expect(xOffers(name)).toBe(true);
+      expect(xEffect(name)).toBe("reads");
+    }
+    for (const name of ["createPosts", "create_posts", "CREATE_POSTS"]) {
+      expect(xOffers(name)).toBe(true);
+      expect(xEffect(name)).toBe("sends");
+    }
+    // Unlisted bookmark mutation/folder tools, X Chat tools, and Object.prototype keys fail closed.
+    const mustDeny = [
+      "createUsersBookmark",
+      "create_users_bookmark",
+      "deleteUsersBookmark",
+      "delete_users_bookmark",
+      "getUsersBookmarkFolders",
+      "get_users_bookmark_folders",
+      "createUsersBookmarkFolder",
+      "create_users_bookmark_folder",
+      "getUsersBookmarksByFolderId",
+      "get_users_bookmarks_by_folder_id",
+      "articleCreateDraft",
+      "article_create_draft",
+      "sendChatMessage",
+      "send_chat_message",
+      "getChatConversationEvents",
+      "get_chat_conversation_events",
+      "toString",
+      "constructor",
+      "__proto__",
+      "valueOf",
+      "hasOwnProperty",
+    ];
+    for (const name of mustDeny) {
+      expect(xOffers(name)).toBe(false);
+      expect(xEffect(name)).toBe("changes");
+    }
   });
 });

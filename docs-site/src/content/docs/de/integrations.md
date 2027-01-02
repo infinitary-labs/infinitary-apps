@@ -284,7 +284,7 @@ X berechnet jeden Aufruf zu eigenen Preisen vom nutzungsabhängigen Guthaben die
 6. Drück **Verbinden**, melde dich im Browser mit dem Konto, das du verbinden willst, bei X an und drück **Authorize app**.
 
 Die Zeile für X zeigt das @Handle des Kontos.
-Dein erster Offizier und deine Crew erreichen nur diese Aktionen von X: zum Lesen Posts suchen, einen Post lesen, deine Erwähnungen sowie eine Person und ihre Posts; zum Senden posten und antworten.
+Dein erster Offizier und deine Crew erreichen nur diese Aktionen von X: zum Lesen Posts suchen, einen Post lesen, deine Erwähnungen, deine Lesezeichen sowie eine Person und ihre Posts; zum Senden posten und antworten.
 Die übrigen Werkzeuge von X bleiben aus, darunter Direktnachrichten: X verschlüsselt sie Ende-zu-Ende, deshalb könnte dein erster Offizier sie weder lesen noch senden.
 **Für diese Aufgabe erlauben** und **Hier immer erlauben** gelten bei einer Antwort für Antworten auf diesen einen Post und bei einem neuen Post oder einer Bearbeitung nur für genau diesen Post.
 X lässt dich nur auf einen Post antworten, der dich erwähnt oder zitiert.

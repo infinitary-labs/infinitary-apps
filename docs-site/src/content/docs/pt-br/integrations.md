@@ -284,7 +284,7 @@ O X cobra cada chamada dos créditos de pagamento por uso dessa conta de desenvo
 6. Pressione **Conectar**, faça login no X no navegador com a conta que quer conectar e pressione **Authorize app**.
 
 A linha do X mostra o @usuário da conta.
-Seu imediato e sua tripulação só alcançam estas ações do X: pesquisar posts, ler um post, suas menções, e uma pessoa e os posts dela, que leem; e publicar e responder, que enviam.
+Seu imediato e sua tripulação só alcançam estas ações do X: pesquisar posts, ler um post, suas menções, seus itens salvos, e uma pessoa e os posts dela, que leem; e publicar e responder, que enviam.
 As outras ferramentas do X ficam desligadas, entre elas as mensagens diretas: o X as criptografa de ponta a ponta, então seu imediato não conseguiria lê-las nem enviá-las.
 **Permitir nesta tarefa** e **Sempre permitir aqui** em uma resposta cobrem as respostas àquele post, e em um post novo ou uma edição só aquele post exato.
 O X só deixa você responder a um post que menciona ou cita você.

@@ -13,7 +13,7 @@ import { actionName } from "./mcpActions";
 /**
  * The tools an X row offers, by the name X gives each, and what each does:
  * the smallest set the X plan settled - search posts, read a post
- * and its thread, read your mentions, look up a person and their posts
+ * and its thread, read your mentions and bookmarks, look up a person and their posts
  * read; posting and replying send. X's direct messages are X Chat, which
  * X encrypts end to end, so a model could neither read nor send them, and
  * the table leaves them off. X names its tools after its API's operations
@@ -29,6 +29,7 @@ export const X_TOOL_EFFECTS: Readonly<Record<string, IntegrationEffect>> = {
   get_posts_by_ids: "reads",
   get_users_me: "reads",
   get_users_mentions: "reads",
+  get_users_bookmarks: "reads",
   get_users_by_username: "reads",
   get_users_by_id: "reads",
   get_users_posts: "reads",
@@ -158,7 +159,7 @@ export function xSendScope(tool: string, input: unknown): IntegrationScope {
 
 /**
  * What the crew reads about an X row before its actions: how an X link
- * names a post, how to read a thread and mentions, X's own rules on
+ * names a post, how to read a thread, mentions and bookmarks, X's own rules on
  * replies, and that every action is the person's own
  * and costs their X credits.
  */
@@ -167,7 +168,7 @@ export const X_ABOUT =
   "X, through the person's own X app: every action acts on X as the person who signed in, and every call spends their X credits. " +
   "A post link, https://x.com/<handle>/status/<id>, names the post's id. " +
   "Read a post with get_posts_by_id; read its thread with search_posts_all and the query conversation_id:<id>. " +
-  "Read mentions with get_users_mentions and your own user id, which get_users_me answers. " +
+  "Read mentions with get_users_mentions and bookmarks with get_users_bookmarks, using your own user id from get_users_me. " +
   "Post with create_posts; a reply names reply.in_reply_to_tweet_id, and X takes a reply only to a post that mentions or quotes the person. " +
   "A yes to reply covers replies to that one post, and a yes to a new post or an edit covers only that exact call.";
 

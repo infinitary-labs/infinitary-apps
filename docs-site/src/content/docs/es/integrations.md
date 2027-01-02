@@ -284,7 +284,7 @@ X cobra cada llamada de los créditos de pago por uso de esa cuenta de desarroll
 6. Pulsa **Conectar**, inicia sesión en X en tu navegador con la cuenta que quieres conectar y pulsa **Authorize app**.
 
 La fila de X muestra el @usuario de la cuenta.
-Tu primer oficial y tu tripulación solo llegan a estas acciones de X: buscar publicaciones, leer una publicación, tus menciones, y una persona y sus publicaciones, que leen; y publicar y responder, que envían.
+Tu primer oficial y tu tripulación solo llegan a estas acciones de X: buscar publicaciones, leer una publicación, tus menciones, tus elementos guardados, y una persona y sus publicaciones, que leen; y publicar y responder, que envían.
 Las demás herramientas de X quedan desactivadas, entre ellas los mensajes directos: X los cifra de extremo a extremo, así que tu primer oficial no podría leerlos ni enviarlos.
 **Permitir para esta tarea** y **Permitir siempre aquí** en una respuesta cubren las respuestas a esa publicación, y en una publicación nueva o una edición solo esa publicación exacta.
 X solo te deja responder a una publicación que te menciona o te cita.

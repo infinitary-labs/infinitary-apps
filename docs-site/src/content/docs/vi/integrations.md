@@ -284,7 +284,7 @@ X trừ phí mỗi lệnh gọi vào tín dụng trả theo mức dùng của t�
 6. Nhấn **Kết nối**, đăng nhập X trong trình duyệt bằng tài khoản cần kết nối rồi nhấn **Authorize app**.
 
 Hàng X hiển thị @tên người dùng của tài khoản.
-Thuyền phó và thủy thủ đoàn của bạn chỉ dùng được các thao tác X sau: tìm bài đăng, đọc một bài đăng, lượt nhắc bạn, và một người và bài đăng của họ là đọc; còn đăng bài và trả lời là gửi.
+Thuyền phó và thủy thủ đoàn của bạn chỉ dùng được các thao tác X sau: tìm bài đăng, đọc một bài đăng, lượt nhắc bạn, dấu trang của bạn, và một người và bài đăng của họ là đọc; còn đăng bài và trả lời là gửi.
 Các công cụ khác của X vẫn tắt, trong đó có tin nhắn trực tiếp: X mã hóa đầu cuối các tin nhắn này, nên thuyền phó của bạn không thể đọc hay gửi chúng.
 **Cho phép trong tác vụ này** và **Luôn cho phép tại đây** cho một câu trả lời áp dụng cho các câu trả lời vào đúng bài đăng đó, và cho một bài đăng mới hoặc một lần chỉnh sửa chỉ đúng bài đăng đó.
 X chỉ cho bạn trả lời một bài đăng có nhắc tới hoặc trích dẫn bạn.

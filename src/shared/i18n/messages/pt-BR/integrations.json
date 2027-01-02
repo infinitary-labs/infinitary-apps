@@ -385,7 +385,7 @@
   "integrationsXSetupReuse": "O app que {name} usa",
   "integrationsXSetupRules": "Valem as regras de automação do X: uma resposta só vai para um post que menciona ou cita você, e uma conta que posta sem o seu clique precisa do rótulo Automated do X.",
   "integrationsXSetupSecretHint": "Um Native App não tem. O Infinitary guarda um segredo em Segredos neste computador e o envia só para o X.",
-  "integrationsXSetupStays": "Seu imediato e sua tripulação só alcançam as ferramentas do X que o Infinitary lista: busca, leitura de posts e menções, publicação e respostas.",
+  "integrationsXSetupStays": "Seu imediato e sua tripulação só alcançam as ferramentas do X que o Infinitary lista: busca, leitura de posts, menções e itens salvos, publicação e respostas.",
   "integrationsXSetupStepApp": "Nos ajustes de login do app, escolha Native App, dê a ele acesso Read and write e defina o endereço de retorno dele como este:",
   "integrationsXSetupStepConnect": "Pressione Conectar, depois faça login no X no navegador com a conta que quer conectar e pressione Authorize app.",
   "integrationsXSetupStepCopy": "Copie aqui o OAuth 2.0 Client ID do app.",

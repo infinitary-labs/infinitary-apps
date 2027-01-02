@@ -392,7 +392,7 @@
   "integrationsXSetupReuse": "Aplikace, kterou používá {name}",
   "integrationsXSetupRules": "Platí pravidla X pro automatizaci: odpovědět lze jen na příspěvek, který vás zmiňuje nebo cituje, a účet, který publikuje bez vašeho kliknutí, potřebuje od X štítek „Automated“.",
   "integrationsXSetupSecretHint": "Aplikace typu „Native App“ ho nemá. Aplikace Infinitary uchovává tajný klíč v Tajných údajích na tomto počítači a posílá ho jen do X.",
-  "integrationsXSetupStays": "Váš první důstojník a vaše posádka mají přístup jen k nástrojům X, které aplikace Infinitary uvádí: vyhledávání, čtení příspěvků a zmínek, publikování a odpovídání.",
+  "integrationsXSetupStays": "Váš první důstojník a vaše posádka mají přístup jen k nástrojům X, které aplikace Infinitary uvádí: vyhledávání, čtení příspěvků, zmínek a záložek, publikování a odpovídání.",
   "integrationsXSetupStepApp": "V nastavení přihlášení aplikace zvolte „Native App“, dejte jí přístup „Read and write“ a jako adresu pro zpětné volání nastavte tuto:",
   "integrationsXSetupStepConnect": "Stiskněte „Připojit“, pak se v prohlížeči přihlaste do X účtem, který chcete připojit, a stiskněte „Authorize app“.",
   "integrationsXSetupStepCopy": "Zkopírujte sem OAuth 2.0 Client ID aplikace.",

@@ -14,9 +14,10 @@ import { type SignInStandIn, type SignInStandInOptions, serveSignIn } from "./mc
  * as X's does.
  *
  * It lists tools under the names X gives its API's operations: the reads
- * and sends an X row offers, and three it leaves off (publishing an
- * article, deleting a post, liking one). `get_users_me` answers who the
- * key is, as X's JSON does, from `me`.
+ * and sends an X row offers, and five it leaves off (creating an article
+ * draft, creating or deleting a bookmark, and sending or reading X Chat
+ * messages). `get_users_me` answers who the key is, as X's JSON does, from
+ * `me`.
  *
  * Beside the MCP server, at `/2/`, it answers the two calls of X's API v2
  * a mention look makes, in the shapes X's documents give: `users/me`, and
@@ -59,6 +60,8 @@ export const X_LISTED_SCOPES = [
 /** Tools X lists that an X row leaves off, by the names X's server gives them. */
 export const X_UNOFFERED_TOOLS = [
   "article_create_draft",
+  "create_users_bookmark",
+  "delete_users_bookmark",
   "send_chat_message",
   "get_chat_conversation_events",
 ] as const;
@@ -193,6 +196,19 @@ function xTools(x: Pick<XMcp, "me" | "sent" | "creditsGone" | "post" | "postRefu
       annotations: reads,
     },
     async ({ id }) => json({ data: [{ id: "1869000000000000002", text: `@${id} hello` }] }),
+  );
+  server.registerTool(
+    "get_users_bookmarks",
+    {
+      description: "Posts bookmarked by a user.",
+      inputSchema: z.object({ id: z.string() }),
+      annotations: reads,
+    },
+    async ({ id }) =>
+      json({
+        data: [{ id: "1869000000000000003", text: `Saved post for ${id}.` }],
+        meta: { result_count: 1 },
+      }),
   );
   server.registerTool(
     "create_posts",

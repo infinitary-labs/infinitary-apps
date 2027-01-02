@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "x-bookmarks",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Read your X bookmarks through the X integration",
+      "body": "Your first mate and crew can now read your bookmarked posts on a connected X account, under the same per-action rules and 30-day retention as other X reads. Existing X rows ask for permission to read bookmarks the next time you sign in again; adding or deleting bookmarks stays off.",
+      "picture": {
+        "dark": "x-bookmarks-dark.webp",
+        "light": "x-bookmarks-light.webp",
+        "alt": "An expanded connected X row in Settings → Integrations showing 6 actions, with get_users_bookmarks listed under Reads as Asks you beside its switch"
+      },
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

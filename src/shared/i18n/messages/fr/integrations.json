@@ -385,7 +385,7 @@
   "integrationsXSetupReuse": "L’app utilisée par {name}",
   "integrationsXSetupRules": "Les règles d'automatisation de X s'appliquent : une réponse ne va qu'à une publication qui vous mentionne ou vous cite, et un compte qui publie sans votre clic doit porter le libellé Automated de X.",
   "integrationsXSetupSecretHint": "Une Native App n’en a pas. Infinitary garde un secret dans Secrets sur cet ordinateur et ne l’envoie qu’à X.",
-  "integrationsXSetupStays": "Votre second et votre équipage n’atteignent que les outils X qu’Infinitary liste : recherche, lecture des publications et des mentions, publication et réponses.",
+  "integrationsXSetupStays": "Votre second et votre équipage n’atteignent que les outils X qu’Infinitary liste : recherche, lecture des publications, des mentions et des signets, publication et réponses.",
   "integrationsXSetupStepApp": "Dans les réglages de connexion de l’app, choisissez Native App, donnez-lui l’accès Read and write, et réglez son adresse de retour sur celle-ci :",
   "integrationsXSetupStepConnect": "Appuyez sur Connecter, puis connectez-vous à X dans votre navigateur avec le compte à connecter et appuyez sur Authorize app.",
   "integrationsXSetupStepCopy": "Copiez ici l’OAuth 2.0 Client ID de l’app.",

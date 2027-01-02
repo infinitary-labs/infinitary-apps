@@ -166,6 +166,8 @@ and a catalog language whose words file is missing,
 lacks a word the site reads in it (the sidebar's for every language,
 and the share image, Keyboard and not-in-stable words for each shipped one),
 has a blank one or one the site does not use.
+It also refuses UTF-8 text read as Latin-1 or Windows-1252, such as "TrÃ² chuyá»n" for "Trò chuyện", on any page, English included, or in any word, naming the line:
+a lead byte's letter followed by the continuation bytes' letters it needs, whose bytes spell a letter in one of the site's scripts, or a C1 control character.
 `tests/docs-site-languages.test.ts` holds it to the site's own pages.
 
 ### Adding a language

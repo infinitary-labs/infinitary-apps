@@ -1451,8 +1451,7 @@ export class CrewSteer {
     task.handedInputs = [...(task.handedInputs ?? []), input];
     for (const id of ids) this.steeringRows.add(id);
     try {
-      if (images) await session.steer(text, images, order);
-      else if (order) await session.steer(text, undefined, order);
+      if (images || order) await session.steer(text, images, order);
       else await session.steer(text);
     } catch (caught) {
       // A kept steer still reaches this turn once its computer is back: its rows stay the turn's.

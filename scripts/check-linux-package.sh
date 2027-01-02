@@ -551,8 +551,20 @@ case "$SYSTEM" in
     in_box "test -f /tmp/person/no-git.exit" || fail "the AppImage kept running after Quit"
     in_box "test \"\$(cat /tmp/person/no-git.exit)\" = 0" || fail "the AppImage did not quit cleanly"
     package_in_box "dnf install --cacheonly -y git"
+    # The terminal journey updates the AppImage from its own Settings, so in
+    # the box the release address leads to this machine, where the journey
+    # answers it under a certificate the box alone trusts.
+    RELEASES="$(jq -r '.downloadBase | ltrimstr("https://") | rtrimstr("/")' "$WORKSPACE/packaging/release-source.json")"
+    KEYS="$(mktemp -d)"
+    openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=$RELEASES" -addext "subjectAltName=DNS:$RELEASES" \
+      -keyout "$KEYS/key.pem" -out "$KEYS/cert.pem" 2>/dev/null
+    docker cp "$KEYS" "$NAME:/tmp/person/keys"
+    rm -rf "$KEYS"
+    in_box "chown -R $(id -u) /tmp/person/keys && echo '127.0.0.1 $RELEASES' >> /etc/hosts"
+    sudo sysctl -w net.ipv4.ip_unprivileged_port_start=443 >/dev/null
     docker exec -u "$(id -u):$(id -g)" -w "$WORKSPACE" \
       -e HOME=/tmp/person -e DISPLAY="$DISPLAY" -e CI=1 -e APPIMAGE_EXTRACT_AND_RUN=1 \
+      -e INFINITARY_INSTALLED_UPDATE_KEYS=/tmp/person/keys -e NODE_USE_SYSTEM_CA=1 -e SSL_CERT_FILE=/tmp/person/keys/cert.pem \
       -e INFINITARY_INSTALLED_APP=/tmp/person/infinitary.AppImage -e INFINITARY_INSTALLED_VERSION="$VERSION" \
       -e INFINITARY_INSTALLED_EVIDENCE="$EVIDENCE" \
       "$NAME" "${JOURNEY[@]}"

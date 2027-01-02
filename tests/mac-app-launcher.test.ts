@@ -9,9 +9,12 @@ import {
   realpathSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
+import { userInfo } from "node:os";
 import { join } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { cloneOrCopy } from "../scripts/clone-or-copy.ts";
@@ -57,8 +60,8 @@ type Report = {
 /**
  * The stand-in's code: every start says which file it runs and where macOS
  * lists it once it is ready. `run` stays up as the background run does - no Dock icon, a hidden
- * page so Chromium's other processes start too; every other start ends
- * there.
+ * page so Chromium's other processes start too - `hold-terminals` as what holds the terminals does,
+ * with no page, and `stay` as a window; every other start ends there.
  */
 function standInCode(report: string, home: string): string {
   return `const { app, BrowserWindow } = require("electron");
@@ -66,7 +69,7 @@ const { execFileSync } = require("node:child_process");
 const { appendFileSync } = require("node:fs");
 const words = process.argv.slice(1).filter((word) => !word.startsWith("--"));
 app.setPath("userData", ${JSON.stringify(home)} + "/user-data-" + process.pid);
-app.setActivationPolicy(words[0] === "run" ? "prohibited" : "accessory");
+app.setActivationPolicy(["run", "hold-terminals"].includes(words[0]) ? "prohibited" : "accessory");
 const say = (fact) =>
   appendFileSync(${JSON.stringify(report)}, JSON.stringify({ pid: process.pid, word: words[0] ?? null, file: process.execPath, ...fact }) + "\\n");
 // macOS 27 answers in the whole record's words, bundle path="<path>"; macOS 26
@@ -78,7 +81,7 @@ const place = () => {
 app.whenReady().then(async () => {
   if (words[0] === "run") await new BrowserWindow({ show: false }).loadURL("data:text/html,run");
   say({ place: place(), ready: true });
-  if (words[0] !== "run") app.quit();
+  if (!["run", "hold-terminals", "stay"].includes(words[0])) app.quit();
 });
 `;
 }
@@ -229,6 +232,11 @@ describe.skipIf(process.platform !== "darwin")("the app's own executables on a M
       { interval: 100 },
     );
     execFileSync(LSREGISTER, ["-u", app]);
+    // The installer counts its tries in this account's preferences, whatever home it is given, and
+    // leaves their file there empty.
+    const counted = join(userInfo().homedir, "Library", "Preferences", "ByHost");
+    for (const name of readdirSync(counted))
+      if (name.startsWith(`${BUNDLE_ID}.ShipIt.`)) rmSync(join(counted, name), { force: true });
   });
 
   it("holds both Mac chips in each file", () => {
@@ -426,6 +434,47 @@ describe.skipIf(process.platform !== "darwin")("the app's own executables on a M
         // Every place that starts the app again names its main executable.
         expect(appExecutable(said.file, "darwin")).toBe(executable);
       }
+    },
+    START_BUDGET_MS,
+  );
+
+  it(
+    "is replaced by macOS's installer while it holds terminals, once its window is gone",
+    async () => {
+      // Signed whole, as an update must be: the installer compares the two copies' signatures.
+      execFileSync("/usr/bin/codesign", ["--sign", "-", "--force", "--deep", app], {
+        stdio: "ignore",
+      });
+      const dir = scratchDir("infinitary-app-update-");
+      const update = join(realpathSync(dir), `${NAME}.app`);
+      cloneOrCopy(app, update);
+      const state = join(dir, "state.json");
+      const request = {
+        updateBundleURL: pathToFileURL(update).href,
+        targetBundleURL: pathToFileURL(app).href,
+        bundleIdentifier: BUNDLE_ID,
+        launchAfterInstallation: false,
+        useUpdateBundleName: false,
+      };
+      writeFileSync(state, JSON.stringify(request));
+      const holder = start(["hold-terminals"]);
+      const window = start(["stay"]);
+      for (const child of [holder, window])
+        await reported(report, (line) => line.pid === child.pid && line.ready === true);
+      const before = statSync(app).ino;
+      const shipIt = join(app, "Contents/Frameworks/Squirrel.framework/Resources/ShipIt");
+      const installer = start([`${BUNDLE_ID}.ShipIt`, state], shipIt);
+      // The installer does wait for a copy that counts.
+      await pause(3000);
+      expect(installer.exitCode).toBeNull();
+      expect(statSync(app).ino).toBe(before);
+      window.kill("SIGKILL");
+      await ended(installer);
+      expect(installer.exitCode).toBe(0);
+      expect(statSync(app).ino).not.toBe(before);
+      expect(running(holder.pid as number)).toBe(true);
+      holder.kill("SIGKILL");
+      await ended(holder);
     },
     START_BUDGET_MS,
   );

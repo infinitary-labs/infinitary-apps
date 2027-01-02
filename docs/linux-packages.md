@@ -303,6 +303,9 @@ It checks that no process of the app runs with `--no-sandbox`, that the app repo
 `tests/installed/installed-terminal.spec.ts` then opens a terminal of the person's own and runs a step in a terminal inside its card,
 and replaces the installed files and starts the app again under a running command (`docs/terminals.md`,
 "The installed app").
+The AppImage instead updates itself from its own Settings:
+the container sends the release address to the check,
+which offers the same file as the next version (`tests/installed/ownUpdate.ts`).
 On openSUSE the check puts two of this repository's fonts into the container between the two journeys.
 They stand in for a font the package does not yet require:
 with none installed, as on openSUSE's bare image, the app closes when Settings opens, where the terminal journey starts.

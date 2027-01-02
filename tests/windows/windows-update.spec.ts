@@ -50,7 +50,7 @@ import {
 } from "../e2e/scenarios/updateResume";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type InstalledApp, launchInstalled } from "../installed/installedApp";
-import { countsOn, keptText, terminalHolders } from "../installed/throughUpdate";
+import { countsOn, interrupt, keptText, terminalHolders } from "../installed/throughUpdate";
 import {
   makeFeedCertificate,
   readThroughTaskScheduler,
@@ -681,9 +681,10 @@ test("Infinitary on Windows updates itself from its channel, refusing a wrong ch
       const { terminals } = await after.evaluate(() => window.infinitary.terminal.list());
       expect(terminals.map(({ run }) => run)).toEqual([THROUGH]);
       const lines = await countsOn(after, THROUGH, before + 10);
+      await interrupt(after, THROUGH);
       await after.evaluate((typed) => window.infinitary.terminal.type(typed), {
         run: THROUGH,
-        data: '\u0003"took-$PID"\r',
+        data: '"took-$PID"\r',
       });
       const text = () => keptText(after, THROUGH);
       await expect.poll(text, { timeout: 60_000 }).toMatch(/took-\d+/);

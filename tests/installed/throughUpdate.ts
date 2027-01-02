@@ -7,13 +7,15 @@ import {
   readdirSync,
   readFileSync,
   readlinkSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, type Page } from "@playwright/test";
 import { holderRecordSchema, SERVICE_HOLDERS } from "../../src/core/terminals/holder/holderLine";
-import { typeInto } from "../e2e/windowKeys";
+import { pressKey, typeInto } from "../e2e/windowKeys";
 import { type InstalledApp, installedExecutable, launchInstalled } from "./installedApp";
+import { updateItself } from "./ownUpdate";
 import { alive, openFromDevices, part } from "./stepInCard";
 
 const SIZE = { cols: 80, rows: 16 };
@@ -80,6 +82,20 @@ export async function countsOn(page: Page, run: string, seen: number): Promise<n
 }
 
 /**
+ * Ends the shell's loop with Ctrl-C and waits until nothing more is printed: a console drops what
+ * is typed in the same moment.
+ */
+export async function interrupt(page: Page, run: string): Promise<void> {
+  await page.evaluate((typed) => window.infinitary.terminal.type(typed), { run, data: "\u0003" });
+  const still = async () => {
+    const before = await keptText(page, run);
+    await page.waitForTimeout(1500);
+    return (await keptText(page, run)) === before;
+  };
+  await expect.poll(still, { timeout: 30_000 }).toBe(true);
+}
+
+/**
  * Puts a fresh copy of the installed app's files where they stand, as an
  * update does, and says what it replaced; undefined where nobody here may.
  */
@@ -92,12 +108,12 @@ function replaceFiles(program: string): string | undefined {
   const mine = () => {
     try {
       accessSync(dirname(at), constants.W_OK);
-      return true;
+      return process.getuid?.() === 0 || statSync(at).uid === process.getuid?.();
     } catch {
       return false;
     }
   };
-  if (mine()) execFileSync(words[0] as string, words.slice(1));
+  if (mine()) execFileSync(words[0] as string, words.slice(1), { stdio: "ignore" });
   else {
     try {
       execFileSync("sudo", ["-n", ...words], { stdio: "ignore" });
@@ -122,7 +138,7 @@ function sessionOf({ pid }: { pid: number }): string {
 
 /**
  * A command in a terminal of the person's own runs on while the installed app ends, its files are
- * replaced and it starts again (docs/terminals.md, "The holder"): the same shell, each line once,
+ * replaced, where the check can by the app's own update, and it starts again (docs/terminals.md, "The holder"): the same shell, each line once,
  * taking keys, with a new terminal beside it. Quitting then ends both, and what held them.
  */
 export async function terminalOutlivesInstalledApp(): Promise<void> {
@@ -153,26 +169,43 @@ export async function terminalOutlivesInstalledApp(): Promise<void> {
 
     const program =
       process.platform === "linux" ? readlinkSync(`/proc/${service}/exe`) : installedExecutable();
-    process.kill(service, "SIGKILL");
-    await expect.poll(() => alive(service), { timeout: 30_000 }).toBe(false);
-    const replaced = replaceFiles(program);
-    if (!replaced)
-      console.warn("Nobody here may replace the installed files: the app only started again.");
+    const keys = process.env.INFINITARY_INSTALLED_UPDATE_KEYS;
+    let replaced: string | undefined;
+    if (keys) {
+      await updateItself(first, service, keys);
+      replaced = "by the app's own update";
+    } else {
+      process.kill(service, "SIGKILL");
+      await expect.poll(() => alive(service), { timeout: 30_000 }).toBe(false);
+      replaced = replaceFiles(program);
+      if (!replaced)
+        console.warn("Nobody here may replace the installed files: the app only started again.");
+    }
     expect(alive(holder.pid)).toBe(true);
 
     app = await launchInstalled({ again: first });
     await part(app.page, "it runs on in the app that came back", async () => {
-      const shown = await openFromDevices(app.page);
+      // Devices brings back the one still running there; + opens another beside it.
+      await openFromDevices(app.page);
+      const { terminals } = await app.page.evaluate(() => window.infinitary.terminal.list());
+      expect(terminals.map((each) => each.run)).toEqual([run]);
+      await pressKey(app.page.locator("[data-terminal-new]"), "Enter");
+      const places = app.page.locator("[data-terminal-places]");
+      await expect(places.locator('[role="option"][aria-selected="true"]')).toBeVisible();
+      await pressKey(places.locator("[data-terminal-places-keys]"), "Enter");
       await expect(app.page.locator("[data-terminals]").getByRole("tab")).toHaveCount(2);
+      const shown = app.page.locator('[data-terminal-shown][data-terminal-state="open"]');
+      await expect(shown).toBeVisible({ timeout: 30_000 });
       await typeInto(shown.getByRole("textbox"), "echo new-$((40+2))");
       await app.page.keyboard.press("Enter");
       await expect(shown.locator("[data-terminal-rows]")).toContainText("new-42", {
         timeout: 30_000,
       });
       const after = await countsOn(app.page, run, lines + 10);
+      await interrupt(app.page, run);
       await app.page.evaluate((typed) => window.infinitary.terminal.type(typed), {
         run,
-        data: "\u0003echo took-$((40+2))-$$\r",
+        data: "echo took-$((40+2))-$$\r",
       });
       const text = () => keptText(app.page, run);
       await expect.poll(text, { timeout: 30_000 }).toMatch(/took-42-\d+/);

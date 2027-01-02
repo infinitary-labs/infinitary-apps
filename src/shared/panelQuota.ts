@@ -8,8 +8,8 @@ import type { QuotaProviderView, QuotaSnapshotView, QuotaWindowView } from "./qu
 /**
  * What a panel or a card granted `quota.snapshot` is handed: exactly
  * `PanelQuotaSnapshot`, built field by field. The account's internal id, the
- * identity the provider reports (an email or an organization), credits, saved
- * resets and the sensor's machine reasons stay on the reading Settings draws.
+ * identity the provider reports (an email or an organization), credits and
+ * saved resets stay on the reading Settings draws.
  * Naming what a panel keeps, rather than what it loses, keeps a field later
  * added to the reading away from panels until the panel contract names it.
  * The account is named by `panelAccountLabel` alone: `accountLabel` is a
@@ -30,6 +30,13 @@ function panelQuotaProvider(row: QuotaProviderView): PanelQuotaProvider {
     status: row.status,
     stale: row.stale,
     ...(row.measuredAt === undefined ? {} : { measuredAt: row.measuredAt }),
+    // A fresh `ok` row's reason records a renewal that worked, which is no failure.
+    // A later failure with no reason of its own carries that marker onto a stale row.
+    ...(row.reason !== undefined &&
+    row.reason !== "renewal_succeeded" &&
+    (row.stale || row.status !== "ok")
+      ? { reason: row.reason }
+      : {}),
     ...(row.detail === undefined ? {} : { detail: row.detail }),
     windows: row.windows.map(panelQuotaWindow),
   };

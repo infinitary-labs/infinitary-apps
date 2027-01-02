@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "panels-say-why-a-reading-failed",
+      "kind": "improvement",
+      "area": "subscriptions",
+      "title": "Panels can say why a limit was not read",
+      "body": "A panel that shows your plan limits can now say why one has no fresh figure, such as the provider asking the app to wait or a sign-in that could not be read. A panel made earlier shows this once you ask your first mate to add it.",
+      "noPicture": "No screen changes by itself: the app hands the reason to a panel, which draws it in its own way.",
+      "noDocsSite": "The docs site describes what panels are for, not each value a panel reads.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

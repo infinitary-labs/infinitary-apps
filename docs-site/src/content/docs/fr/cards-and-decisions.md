@@ -335,6 +335,15 @@ Laissez le pointeur sur un point pour lire la raison de l’équipier.
 Il n’y a pas de note globale.
 Vos consignes permanentes peuvent citer ces notes pour régler le [Soin](/fr/tasks-and-crewmates/#rigor) d’une tâche ou [qui fusionne](/fr/projects/).
 
+**Les fichiers modifiés.**
+Appuyez sur le nombre de lignes au bas de la carte pour lire le changement lui-même, sur toute la fenêtre.
+Il s’ouvre sur la liste de tous les fichiers, avec les lignes que chacun ajoute et retire ; les fichiers écrits par un programme attendent à la fin, dans un groupe fermé.
+Appuyez sur un fichier pour lire ses lignes, et passez d’un fichier à l’autre avec les flèches gauche et droite.
+**Tous les fichiers** revient à la liste, et Échap revient à la carte.
+Une carte sans ce nombre affiche **Fichiers modifiés** à cet endroit.
+La vue sert seulement à lire et reste sur la version qu’elle a ouverte : quand la carte en a une plus récente, **Lire la version plus récente** l’ouvre.
+Elle s’ouvre dans la fenêtre de l’app et dans un navigateur ; les apps du téléphone affichent seulement le nombre.
+
 **Fichiers à enregistrer.**
 Un changement peut apporter des fichiers à conserver, comme un document qu’il modifie ou une image créée à partir de lui.
 Chacun a une ligne avec **Enregistrer**, et rien n’arrive sur votre ordinateur avant que vous appuyiez dessus.

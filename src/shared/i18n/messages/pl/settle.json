@@ -84,6 +84,7 @@
   "settleChangeDraft": "wersja robocza, twoje kliknięcie oznaczy ją jako gotową",
   "settleChangeDraftAgain": "jej pull request jest znów wersją roboczą",
   "settleChangeDraftUnanswered": "prośba o oznaczenie jako gotowy pozostała bez odpowiedzi i pull request nadal jest wersją roboczą",
+  "settleChangedFiles": "Zmienione pliki",
   "settleChecksLabel": "Kontrole",
   "settleChecksNotRead": "jeszcze nie odczytano",
   "settleChecksQueuedFor": "czeka w kolejce swojego CI od {duration}",

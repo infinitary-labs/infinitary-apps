@@ -84,6 +84,7 @@
   "settleChangeDraft": "koncept, vaše kliknutí ho označí jako připravený",
   "settleChangeDraftAgain": "jeho pull request je znovu koncept",
   "settleChangeDraftUnanswered": "žádost o označení jako připravený zůstala bez odpovědi a pull request je stále veden jako koncept",
+  "settleChangedFiles": "Změněné soubory",
   "settleChecksLabel": "Kontroly",
   "settleChecksNotRead": "zatím nenačteny",
   "settleChecksQueuedFor": "čeká ve frontě svého CI již {duration}",

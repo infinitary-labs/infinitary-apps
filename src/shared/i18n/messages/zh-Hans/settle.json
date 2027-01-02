@@ -66,6 +66,7 @@
   "settleChangeDraft": "草稿，你点击后会标为就绪",
   "settleChangeDraftAgain": "它的拉取请求又变回了草稿",
   "settleChangeDraftUnanswered": "标为就绪的请求没有得到回应，它仍显示为草稿",
+  "settleChangedFiles": "更改的文件",
   "settleChecksLabel": "检查",
   "settleChecksNotRead": "尚未读取",
   "settleChecksQueuedFor": "已在 CI 队列中等待 {duration}",

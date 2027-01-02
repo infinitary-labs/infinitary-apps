@@ -1745,7 +1745,9 @@ describe("a merge card's Lines cell", () => {
   };
   const linesCell = (generated?: { added: number; deleted: number }) => {
     const strip = stripOf(generated).replace(/ data-inf-said-title="[^"]*"/, "");
-    const cell = strip.match(/<span data-fact="lines"(?: title="([^"]*)")?>(.*?<\/span>)<\/span>/);
+    const cell = strip.match(
+      /<span data-fact="lines"(?: title="([^"]*)")? data-inf-change="">(.*?<\/span>)<\/span>/,
+    );
     return { open: cell?.[2]?.replace(/<[^>]*>/g, ""), rest: cell?.[1] };
   };
   const germanRest = (generated?: { added: number; deleted: number }) =>

@@ -38,7 +38,10 @@ const FOCUSABLE = "button:not([disabled]), input:not([disabled]), [tabindex]:not
  */
 export function tabRing(event: KeyboardEvent, dialog: HTMLElement | null): boolean {
   if (!dialog) return false;
-  const stops = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)];
+  // A list with one Tab stop keeps its other rows out of the ring.
+  const stops = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (stop) => stop.tabIndex >= 0,
+  );
   const firstStop = stops[0];
   const lastStop = stops.at(-1);
   if (!firstStop || !lastStop) return false;

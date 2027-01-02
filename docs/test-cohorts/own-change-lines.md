@@ -28,3 +28,10 @@ It reads 36 states of one change, each after every other and before and after a 
 then strikes each git of a reading in turn, in nine copies side by side, and reads again.
 Its budget is 60 s (Mac 6 s and 15 s for its two cases on git, on a loaded host).
 `src/core/orchestrator/lineReadings.bounded.test.ts` is a unit test: it runs every order of six steps on stand-in gits.
+`src/core/workspace/changedFiles.property.test.ts` writes eight seeded changes into one folder and holds the files a card opens to the count beside them.
+Its budget is 60 s (Mac 3.1 s, on a loaded host).
+`src/core/orchestrator/changeReads.test.ts` holds which change a card opens,
+one brought from another computer,
+one fetched from where the project lives,
+and the same sums on another task's change and on a batch.
+Its budget is 20 s (Mac slowest case 1 s, on a loaded host).

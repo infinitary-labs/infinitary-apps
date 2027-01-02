@@ -212,6 +212,8 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   Exactly two chromatic families: ice cyan for everything calm (accent, ok, medium bucket) and ember/lava (`--hot #ffa257`, `--danger #ff6b52`) for the occasional hot thing — energy, sun, fire: warnings, high-intelligence bucket, the working first mate.
   Everything else is neutral gray.
   Light theme via `[data-theme="light"]`.
+  **Code:** a file's lines are `--fg-1` in mono, and four colors of the same families mark what a word is: `--code-keyword` (violet) for the language's own words, `--code-name` (ice cyan) for functions, types and tags, `--code-value` (ember) for strings, numbers and constants, and `--code-quiet` for comments and punctuation.
+  Each reads at least 4.5:1 on `--bg-1`, on an added or removed line and on the words that changed in it, in every theme, and is used on code and nowhere else.
   **Themes:** a color theme lays its own values over every color token (the app's `docs/themes.md`), so the two families hold in it too: its accent is the calm family and its hot and danger the hot one, kept apart by the theme's distance checks.
   A view reads only the tokens and never names a color a theme would have to override; words on an accent fill use `--on-accent`, never a fixed dark.
   A theme sits on Dark or Light, its base, so a view that asks `data-theme` still gets one of the two.

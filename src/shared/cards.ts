@@ -44,6 +44,7 @@ import { type FactsCard, MERGE_HELD_MARK } from "./cardStanding.ts";
 import { markedThroughSchema } from "./through.ts";
 
 export {
+  SETTLE_CHANGE_MARK,
   SETTLE_FACT_VALUE_CLASS,
   SETTLE_FACTS,
   SETTLE_FACTS_OPEN,

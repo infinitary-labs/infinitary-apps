@@ -335,6 +335,15 @@ Halt den Zeiger auf einen Punkt, um die Begründung des Crewmitglieds zu lesen.
 Es gibt keine Gesamtnote.
 Deine dauerhaften Vorgaben können diese Bewertungen nennen, um die [Sorgfalt](/de/tasks-and-crewmates/#rigor) einer Aufgabe festzulegen oder zu bestimmen, [wer zusammenführt](/de/projects/).
 
+**Die geänderten Dateien.**
+Drück auf die Zeilenzahl am Fuß der Karte, um die Änderung selbst über dem ganzen Fenster zu lesen.
+Sie öffnet sich mit einer Liste aller Dateien und den Zeilen, die jede hinzufügt und entfernt; Dateien, die ein Programm geschrieben hat, warten am Ende in einer geschlossenen Gruppe.
+Drück auf eine Datei, um ihre Zeilen zu lesen, und geh mit der linken und rechten Pfeiltaste von Datei zu Datei.
+**Alle Dateien** führt zurück zur Liste, und Esc zurück zur Karte.
+Eine Karte ohne Zeilenzahl zeigt dort stattdessen **Geänderte Dateien**.
+Die Ansicht ist nur zum Lesen da und bleibt bei der Version, mit der sie geöffnet wurde: Hat die Karte eine neuere, öffnet **Neuere Version lesen** sie.
+Sie öffnet sich im Fenster der App und in einem Browser; die Telefon-Apps zeigen nur die Zeilenzahl.
+
 **Dateien zum Sichern.**
 Eine Änderung kann dir Dateien zum Behalten mitbringen, etwa ein Dokument, das sie bearbeitet, oder ein daraus erstelltes Bild.
 Jede hat eine Zeile mit **Sichern**, und nichts erreicht deinen Computer, bevor du darauf drückst.

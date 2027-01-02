@@ -108,6 +108,66 @@ function readNode(node: Text, checked: boolean): void {
   );
 }
 
+/**
+ * The shadow pages the window draws lines of code in (`watchPrivateIn`). A
+ * document query never enters one, so each is read on its own.
+ */
+const lineRoots = new Set<ShadowRoot>();
+
+/**
+ * A line of code is read whole: its coloring splits a key over several
+ * elements, and no piece alone reads as one. Each piece is hidden where it
+ * stands and holds the whole detail's words, so a press shows all of it.
+ */
+function readLines(root: ShadowRoot): void {
+  for (const node of found.keys()) if (node.getRootNode() === root) found.delete(node);
+  for (const line of root.querySelectorAll("[data-line]")) {
+    const details = onScreenDetails(line.textContent ?? "");
+    if (details.length === 0) continue;
+    const walk = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+    let from = 0;
+    for (let node = walk.nextNode() as Text | null; node; node = walk.nextNode() as Text | null) {
+      const to = from + node.length;
+      const pieces: Hidden[] = [];
+      for (const detail of details) {
+        const start = Math.max(detail.start, from) - from;
+        const end = Math.min(detail.end, to) - from;
+        if (start >= end) continue;
+        const range = document.createRange();
+        range.setStart(node, start);
+        range.setEnd(node, end);
+        pieces.push({ ...detail, start, end, node, range });
+      }
+      if (pieces.length > 0) found.set(node, pieces);
+      from = to;
+    }
+  }
+}
+
+const SHADOW_BAR =
+  "::highlight(inf-private) { background-color: var(--fg-3); color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; } :host-context([data-inf-private-pointing]) * { cursor: pointer; }"; // i18n-exempt: css
+
+/** Hides the private details in lines of code a shadow page draws, as the window's own are; answers how to stop. */
+export function watchPrivateIn(root: ShadowRoot): () => void {
+  const bar = new CSSStyleSheet();
+  bar.replaceSync(SHADOW_BAR);
+  root.adoptedStyleSheets = [...root.adoptedStyleSheets, bar];
+  lineRoots.add(root);
+  const read = () => {
+    if (!hiding) return;
+    readLines(root);
+    paint();
+  };
+  const watch = new MutationObserver(read);
+  watch.observe(root, { childList: true, subtree: true, characterData: true });
+  read();
+  return () => {
+    watch.disconnect();
+    lineRoots.delete(root);
+    for (const node of found.keys()) if (node.getRootNode() === root) found.delete(node);
+  };
+}
+
 function readTree(root: Node): void {
   if (root instanceof Text) {
     readNode(root, false);
@@ -220,7 +280,7 @@ function hiddenAt(x: number, y: number): Hidden | null {
   if (!hiding || found.size === 0) return null;
   let node: Node | null = null;
   let offset = 0;
-  const position = document.caretPositionFromPoint?.(x, y);
+  const position = document.caretPositionFromPoint?.(x, y, { shadowRoots: [...lineRoots] });
   if (position) {
     node = position.offsetNode;
     offset = position.offset;
@@ -407,11 +467,17 @@ function controlOf(element: Element | null): HTMLElement | null {
   return lit ? document.getElementById(lit) : element;
 }
 
+/** Whether `element` holds `node`, in the window or in a shadow page inside it. */
+function holds(element: Element, node: Node): boolean {
+  const root = node.getRootNode();
+  return element.contains(root instanceof ShadowRoot ? root.host : node);
+}
+
 /** The hidden details inside `element`, in reading order. */
 function hiddenIn(element: Element): Hidden[] {
   const inside: Hidden[] = [];
   for (const [node, details] of found)
-    if (node.isConnected && element.contains(node))
+    if (node.isConnected && holds(element, node))
       for (const detail of details) if (!revealed.has(detail.text)) inside.push(detail);
   return inside;
 }
@@ -523,7 +589,10 @@ export function setPrivateHiding(on: boolean): void {
   if (on) forgetSecrets();
   pagesShowing.clear();
   found.clear();
-  if (on) readTree(document.documentElement);
+  if (on) {
+    readTree(document.documentElement);
+    for (const root of lineRoots) readLines(root);
+  }
   point(null);
   paint();
   markFields(document.documentElement);

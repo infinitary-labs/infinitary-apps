@@ -49,6 +49,7 @@ import type {
   TaskMoveFrom,
   TurnImage,
 } from "./cards";
+import type { ChangeFileLines, ChangeFiles } from "./changeLines";
 import type { ChangeEvent } from "./changePresses";
 import type {
   Idle,
@@ -1033,6 +1034,15 @@ export type FirstmateApi = SignInsApi & {
      * logs"). A view asks the home for it.
      */
     log: (fileName: string) => Promise<{ contentType: string; data: string }>;
+    /** The files of a card's change, at a version it offered or, with none named, the one it offers now. */
+    changeFiles: (cardId: string, version: string | null) => Promise<ChangeFiles>;
+    /** One of those files' lines, a page from its line `from` on. */
+    changeLines: (
+      cardId: string,
+      version: string,
+      file: number,
+      from: number,
+    ) => Promise<ChangeFileLines>;
     /**
      * A card's own picture by its minted name, as base64: what the window draws
      * the captain's marks on before a reply carries the marked picture

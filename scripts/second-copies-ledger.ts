@@ -64,6 +64,10 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/changeContext.ts": [stands("one record", BRANCH_HOME, 1)],
     "src/core/orchestrator/changePresentations.ts": [stands("owns", FILES_THERE, 1)],
     "src/core/orchestrator/changePublication.ts": [stands("one record", BRANCH_HOME, 5)],
+    "src/core/orchestrator/changeReads.ts": [
+      stands("one record", BRANCH_HOME, 1),
+      stands("link", OUT_OF_REACH, 1),
+    ],
     "src/core/orchestrator/checkedOutHead.ts": [
       stands("one record", BRANCH_HOME, 2),
       stands("one record", OLD_HOME_RAN, 1),
@@ -183,7 +187,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/reviewReads.ts": [stands("owns", FILES_THERE, 1)],
     "src/core/orchestrator/reviews.ts": [stands("owns", FILES_THERE, 2)],
     "src/core/orchestrator/reworkHold.ts": [stands("link", OUT_OF_REACH, 1)],
-    "src/core/orchestrator/settleCardFacts.ts": [stands("one record", BRANCH_HOME, 1)],
+    "src/core/orchestrator/settleCardFacts.ts": [stands("one record", BRANCH_HOME, 2)],
     "src/core/orchestrator/settleService.ts": [stands("one record", BRANCH_HOME, 1)],
     "src/core/orchestrator/sharedAnswers.ts": [
       stands("owns", "the files that hold long answers are kept on the first mate's computer, so a crewmate on another computer cannot open them", 1),

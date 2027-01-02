@@ -26,6 +26,7 @@ import {
   CLIPBOARD_CASES,
   captainPress,
   chrome,
+  chromeProcess,
   displaylessLinux,
   engine,
   guarded,
@@ -38,6 +39,7 @@ import {
   PUBLIC_ADDRESS,
   PUBLIC_NAME,
   press,
+  running,
   secondPages,
   seen,
   serveChromeEngineSite,
@@ -755,6 +757,96 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     },
   );
 
+  // Outside issue #2653: the kept profile's Chrome ran on with no browser open
+  // until the app quit, holding memory and a place in the Dock.
+  it.skipIf(displaylessLinux)(
+    "stops the kept profile's Chrome once no browser was open in it for its wait, and carries the cookies it held for the session to its next start",
+    { timeout: 30_000 },
+    async () => {
+      const dir = scratchDir("chrome-engine-");
+      const kept = engine(dir, { kept: true, keptIdleMs: 1_000 });
+      const { open } = await opening();
+      const one = await kept.open(open);
+      await one.load(`http://localhost:${site.port}/session-cookies`);
+      await until(() => seen.some((each) => each.path === "/partitioned") || undefined);
+      const first = chromeProcess(dir);
+      one.close();
+      await until(() => (first !== undefined && !running(first)) || undefined);
+      const two = await kept.open(open);
+      expect(chromeProcess(dir)).not.toBe(first);
+      seen.length = 0;
+      await two.load(`http://localhost:${site.port}/echo`);
+      await two.load(local("/echo"));
+      await two.load(`http://localhost:${site.port}/framed-echo`);
+      // The partitioned cookie goes only to its site's frame under the page that set it.
+      expect(await until(() => (echoes().length === 3 ? echoes() : undefined))).toEqual([
+        ["localhost", "club=member; prio=1"],
+        ["127.0.0.1", ""],
+        ["127.0.0.1", "chips=1"],
+      ]);
+      two.close();
+    },
+  );
+
+  // The maintainers' review of the outside pull request for #2653: written
+  // back, a credentialless frame's cookie took the place of the site's own.
+  it.skipIf(displaylessLinux)(
+    "carries a site's own session cookie past the kept profile's stop, never a credentialless frame's of the same name",
+    { timeout: 30_000 },
+    async () => {
+      const dir = scratchDir("chrome-engine-");
+      const kept = engine(dir, { kept: true, keptIdleMs: 1_000 });
+      const { open } = await opening();
+      const one = await kept.open(open);
+      await one.load(`http://localhost:${site.port}/credentialless`);
+      await until(() => seen.some((each) => each.path === "/credentialless-frame") || undefined);
+      const first = chromeProcess(dir);
+      one.close();
+      await until(() => (first !== undefined && !running(first)) || undefined);
+      const two = await kept.open(open);
+      seen.length = 0;
+      await two.load(`http://localhost:${site.port}/echo`);
+      expect(await until(() => (echoes().length === 1 ? echoes() : undefined))).toEqual([
+        ["localhost", "club=member"],
+      ]);
+      two.close();
+    },
+  );
+
+  it("keeps the kept profile's Chrome and an untouched page running past its wait after another browser in it closed", async () => {
+    const dir = scratchDir("chrome-engine-");
+    const kept = engine(dir, { kept: true, keptIdleMs: 1_000 });
+    const { open } = await opening();
+    const page = await kept.open(open);
+    await page.load(local("/show"));
+    (await kept.open(open)).close();
+    const first = chromeProcess(dir);
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+    expect(first !== undefined && running(first)).toBe(true);
+    expect(chromeProcess(dir)).toBe(first);
+    expect(await textOf(page, "stored")).toBe("stored null");
+    page.close();
+  });
+
+  it.skipIf(displaylessLinux)(
+    "never brings back a sign-in Remove took while the kept profile's Chrome was stopped",
+    async () => {
+      const dir = scratchDir("chrome-engine-");
+      const kept = engine(dir, { kept: true, keptIdleMs: 1_000 });
+      const { open } = await opening();
+      const one = await kept.open(open);
+      await one.load(local("/cookie"));
+      expect((await one.cookies.all()).map((cookie) => cookie.name)).toEqual(["club"]);
+      const first = chromeProcess(dir);
+      one.close();
+      await until(() => (first !== undefined && !running(first)) || undefined);
+      await kept.forget?.((cookies) => cookies.filter((cookie) => cookie.name === "club"), [], []);
+      const two = await kept.open(open);
+      expect(await two.cookies.all()).toEqual([]);
+      two.close();
+    },
+  );
+
   it("signs the kept profile out of a site's page storage, with a page open there and with none", async () => {
     const kept = engine(undefined, { kept: true });
     const { open } = await opening();
@@ -1427,3 +1519,13 @@ describe.skipIf(!chrome)("the audit stream through Google Chrome", () => {
     }
   });
 });
+
+/** Each request for `/echo` the site saw: the name it was asked on, and the cookies sent with it. */
+function echoes(): [string, string][] {
+  return seen
+    .filter((each) => each.path === "/echo")
+    .map((each) => [
+      String(each.headers?.host ?? "").replace(`:${site.port}`, ""),
+      String(each.headers?.cookie ?? ""),
+    ]);
+}

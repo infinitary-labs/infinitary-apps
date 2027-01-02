@@ -323,8 +323,9 @@ describe.skipIf(!chrome)("Chrome's sign-in to its connection guard", () => {
     },
   );
 
-  // Careful review of #2235's fix: the kept profile's Chrome runs until the
-  // app quits only once a browser opened in it.
+  // Careful review of #2235's fix: the kept profile's Chrome stops at once
+  // when no browser ever signed in to its guard, rather than waiting its idle
+  // minute (or running until the app quits under the managed key).
   it("stops a kept profile's Chrome that it declined", async () => {
     const dir = scratchDir("chrome-declined-");
     mkdirSync(join(dir, "profile"));

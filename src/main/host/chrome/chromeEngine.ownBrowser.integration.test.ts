@@ -1,13 +1,16 @@
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { join } from "node:path";
+import { promisify } from "node:util";
 import { describe, expect, it, vi } from "vitest";
 import { chromiumTempEnv } from "../../../../tests/helpers/browserChromiumTemp";
 import {
   chrome,
+  chromeProcess,
   engine,
   local,
   opening,
   press,
+  running,
   secondPages,
   serveChromeEngineSite,
   until,
@@ -160,6 +163,39 @@ describe.skipIf(!chrome)("the person's own browser, never a task browser's Chrom
       // Still zoomed: the window that came out read maximized too.
       expect(await reading?.windowState()).toBe("maximized");
       page.close();
+    },
+  );
+
+  // Outside issue #2653: a Dock Quit closed the kept profile's Chrome's
+  // windows and left it running with none, until the app quit.
+  it.runIf(process.platform === "darwin")(
+    "stops the kept profile's Chrome for good once a Dock Quit closed its pages, until a browser opens in it again",
+    { timeout: 30_000 },
+    async () => {
+      const dir = scratchDir("chrome-engine-");
+      const { open, recorded } = await opening();
+      const kept = engine(dir, { kept: true, keptIdleMs: 2_000 });
+      const page = await kept.open(open);
+      await page.load(local("/"));
+      const first = chromeProcess(dir);
+      if (first === undefined) throw new Error("Chrome named no process in its profile's lock");
+      // The Apple event a Dock Quit sends, to that one Chrome alone.
+      await promisify(execFile)("/usr/bin/osascript", [
+        "-l",
+        "JavaScript",
+        "-e",
+        `ObjC.import("AppKit"); $.NSRunningApplication.runningApplicationWithProcessIdentifier(${first}).terminate`,
+      ]);
+      await until(() => recorded.ended.length > 0 || undefined);
+      await until(() => !running(first) || undefined);
+      // Nothing starts it again on its own.
+      await new Promise((resolve) => setTimeout(resolve, 3_000));
+      expect(chromeProcess(dir)).toBeUndefined();
+      const again = await kept.open(open);
+      await again.load(local("/"));
+      const next = chromeProcess(dir);
+      expect(next !== undefined && next !== first && running(next)).toBe(true);
+      again.close();
     },
   );
 

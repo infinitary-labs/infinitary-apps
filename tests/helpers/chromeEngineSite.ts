@@ -1,3 +1,4 @@
+import { readlinkSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { connect } from "node:net";
 import { join } from "node:path";
@@ -345,6 +346,48 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
     response.end(storesPage(new URL(path, local("/")).searchParams));
     return;
   }
+  // Cookies kept only for the browser's session: two of the page's own, one
+  // with a priority, and one a frame from another site partitions under it.
+  if (path === "/session-cookies") {
+    response.writeHead(200, {
+      "content-type": "text/html",
+      "set-cookie": ["club=member; Path=/", "prio=1; Path=/; Priority=High"],
+    });
+    response.end(
+      `<!doctype html><title>Session</title><iframe src="http://127.0.0.1:${site.port}/partitioned"></iframe>`,
+    );
+    return;
+  }
+  if (path === "/partitioned") {
+    response.writeHead(200, {
+      "content-type": "text/html",
+      "set-cookie": "chips=1; Path=/; Secure; SameSite=None; Partitioned",
+    });
+    response.end("<!doctype html><title>Frame</title>");
+    return;
+  }
+  // A site's session cookie, and one of the same name its own page sets in a
+  // credentialless frame under it, which Chrome keeps in a partition it cannot name.
+  if (path === "/credentialless") {
+    response.writeHead(200, { "content-type": "text/html", "set-cookie": "club=member; Path=/" });
+    response.end(
+      `<!doctype html><title>Site</title><iframe credentialless src="/credentialless-frame"></iframe>`,
+    );
+    return;
+  }
+  if (path === "/credentialless-frame") {
+    response.writeHead(200, { "content-type": "text/html", "set-cookie": "club=frame; Path=/" });
+    response.end("<!doctype html><title>Frame</title>");
+    return;
+  }
+  // A page on localhost whose frame on 127.0.0.1 is asked for under it, cookies and all.
+  if (path === "/framed-echo") {
+    response.writeHead(200, { "content-type": "text/html" });
+    response.end(
+      `<!doctype html><title>Framed</title><iframe src="http://127.0.0.1:${site.port}/echo"></iframe>`,
+    );
+    return;
+  }
   if (path === "/sent") {
     response.writeHead(200, { "content-type": "text/html" });
     response.end("<title>Sent</title><p>sent</p>");
@@ -471,7 +514,7 @@ const guards: ConnectionGuardHandle[] = [];
 
 export function engine(
   dir = scratchDir("chrome-engine-"),
-  kept?: { kept: true },
+  kept?: { kept: true; keptIdleMs?: number },
   claims?: (url: string) => boolean,
   ownBrowser?: (url: string | undefined) => void,
   env: () => NodeJS.ProcessEnv = chromiumTempEnv,
@@ -642,5 +685,27 @@ export async function captainPress(page: HostBrowserPage, name: string): Promise
   await page.input({ kind: "pointer", type: "move", ...at, button: "none", clickCount: 0 });
   for (const type of ["down", "up"] as const) {
     await page.input({ kind: "pointer", type, ...at, button: "left", clickCount: 1 });
+  }
+}
+
+/** The process of the Chrome running a profile, as the profile's lock names it on a Mac or Linux. */
+export function chromeProcess(dir: string): number | undefined {
+  try {
+    return Number(
+      readlinkSync(join(dir, "profile", "SingletonLock"))
+        .split("-")
+        .at(-1),
+    );
+  } catch {
+    return undefined;
+  }
+}
+
+export function running(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
   }
 }

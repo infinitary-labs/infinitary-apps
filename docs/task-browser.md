@@ -1852,6 +1852,12 @@ On Linux the app reads the default keyring before Chromium starts, with no promp
 A store named at launch with `--password-store`, and KDE, where Chromium keeps its key in KWallet, are left as they are.
 Cookies saved while the keyring was unlocked cannot be read in a run that starts with it locked, so a site visited then finds no sign-in and may replace it; a later run with the keyring unlocked reads what that run saved and re-encrypts it with the keyring's key.
 Each installed engine keeps its profile under the app’s data, `task-browser-chrome-kept` or `task-browser-edge-kept`, opened in its own default context ("Installed browser engines").
+Its Chrome stops a minute after its last browser closed;
+on a Mac it carries the cookies a site set only for the browser's session to its next start in the app's memory alone,
+never in a file,
+another browser or another computer;
+Remove takes a carried cookie too,
+and Remove all every one.
 The files command refuses every kept profile, under the app's data and in the work folder's Chromium folder, so no crewmate copies its cookies or site storage from that computer (`docs/files.md`, "What is refused").
 Every browser opened in the kept profile shares it, and one kept connection guard serves it, so a page there may go only where some browser in it may go ("Where a page may go").
 
@@ -2201,12 +2207,24 @@ It uses its installed browser identity and does not suppress its automation indi
   It keeps its disk cache, the pages and scripts sites sent it, inside the profile folder (`--disk-cache-dir`), as it does on Windows: left to itself on a Mac, or on Linux under `~/.config`, it keeps a profile's cache at the same path under `~/Library/Caches` or `~/.cache` (`chromeCacheFolder`), outside the profile the files command refuses, Remove all deletes and a fresh profile's stop removes.
   Chrome still makes an empty folder there for each profile: the app removes a fresh profile's once its Chrome exits ("Under the organization's policy"), and every profile's when it starts, the cache an older version left there included (`removeCachesOutside`).
   It stops once no browser is open, an open that failed included, and when the app quits; the quit waits until Chrome has exited, so nothing writes in the app's data after it.
-  The kept profile's Chrome is the exception:
-  once a browser opened in it,
-  which is one that signed in to its guard,
-  it runs until the app quits or Remove all,
-  as the built-in engine's kept partition does,
-  so a sign-in a site keeps only in a cookie for the browser's session lasts for a later task allowed it.
+  The kept profile's Chrome stops once no browser was open in it for a minute (`keptIdleMs`),
+  so it holds no memory between tasks and a Dock Quit that closed its windows leaves no Chrome running with none (outside issue #2653);
+  one in which no browser ever signed in to its guard stops at once, under the managed key too, still carrying any session cookies first.
+  A sign-in a site keeps only in a cookie for the browser's session would go with it,
+  so before it stops the engine reads each such cookie,
+  and the next start in the kept profile writes them back one at a time,
+  partition,
+  priority and the scheme and port that set it included,
+  before its first page opens,
+  as the built-in engine's kept partition keeps them while the app runs.
+  This keeps those sign-ins on a Mac; on Linux, Chrome already drops the cookies as its last page closes, so it has none to read, and nobody has tried Windows.
+  It leaves out a cookie Chrome names with `partitionKeyOpaque`, one a credentialless frame set in a partition Chrome cannot name again, which would come back in the site's own place.
+  The carried cookies stay in the app's memory alone: nothing copies them to a file, a log, another browser or another computer, and they go when the app quits, as they would with Chrome.
+  A read that fails leaves Chrome running for another minute;
+  a cookie Chrome refuses on its way back is skipped,
+  and the page opens anyway;
+  a Chrome that exits while they are written back leaves them carried for the start after.
+  Under the managed key it still runs until the app quits or Remove all, since the organization's policy may clear the profile's data whenever Chrome closes (`ClearBrowsingDataOnExitList`).
 - Each browser outside the kept profile is a separate empty context of its engine,
   in memory only,
   whose one proxy is the browser's connection guard,
@@ -2333,7 +2351,10 @@ On a Mac, the installed engine's Chrome or Edge is the person's own app run from
 
 - A page Chrome opens with no opener and with an address no page of its own asked to open (`fromOutside`), a web or file address, came from another app: it closes without running, the window it came out in goes back to the Dock, and the person's own copy opens the address.
   A page's own new tab, such as a link it opens with a modifier key, also has no opener, but its page asked first (`Page.frameRequestedNavigation`, `Page.windowOpen`), and Chrome names no address until it runs, so it opens as the browser's second page ("Installed browser engines").
-- A new window Chrome opens with its new tab page and no opener is a Dock click while no window of its is open, as the kept profile's Chrome keeps running with none: it closes, and the person's own copy opens.
+- A new window Chrome opens with its new tab page and no opener is a Dock click while no window of its is open,
+  as the kept profile's Chrome keeps running with none for its minute ("Installed browser engines"):
+  it closes,
+  and the person's own copy opens.
 - A window that comes out of the Dock while no page is opening and the host did not bring it out is a Dock click that showed Chrome's last window:
   it goes back to the Dock,
   and the person's own copy opens.
@@ -2979,7 +3000,29 @@ a probe like them,
 holds on a Mac a task window that a person zoomed,
 closed and Chrome opened zoomed in the Dock again handing the person's own browser nothing,
 and a Dock click on it opening it once;
-on Linux it holds a page's window brought out handing that browser nothing and reading as not shown.
+on Linux it holds a page's window brought out handing that browser nothing and reading as not shown;
+on a Mac it also holds the kept profile's Chrome given a Dock Quit while a browser is open in it:
+the Quit closes its pages,
+Chrome stops once its wait passes and stays stopped with its profile unlocked,
+and the next browser starts a new one.
+`chromeEngine.integration.test.ts` also holds the kept profile's Chrome stopping once no browser was open in it for its wait,
+and its next start bringing back a site's cookies for the session,
+a partitioned one under its own page only,
+and never a credentialless frame's of the same name;
+a Chrome with a page open running on past the wait after another browser in it closed;
+and a cookie Remove took while it was stopped never coming back.
+`chromeEngine.keptIdle.test.ts` holds the same against a stand-in Chrome where real Chrome cannot show it:
+the wait's length,
+no stop under the managed key,
+a cookie Chrome refuses skipped and the browser opening anyway,
+a read that fails keeping Chrome running for another wait,
+an open during the read keeping it,
+the next Chrome starting only after the last exited,
+a cookie in a partition Chrome cannot name left out,
+a Chrome gone while the cookies are written back leaving them for the start after,
+a Chrome declined at its guard sign-in check stopping at once with its cookies carried (under the managed key too) and waiting a minute if its cookie read fails,
+Remove clearing embedded storage for a page that only a carried cookie names,
+and Remove during the next start's restore, a cookie still to write never written, and Remove all.
 `chromeEngine.integration.test.ts` also holds a page's move to another app in each of the eleven ways a page makes one - a link, a script's move, a form, a refresh tag, a timed move, a frame a script adds, the server's redirect of the page and of a frame, a frame written in the page, a new window and a link to a new tab - refused, told to the core, and leaving the page where it was and taking input; the blank page and back running once until new input and never in a loop, never when no app claims the address but on Linux, where Chrome asks anyway, and never from a form's answer, which is sent once.
 `chromeReach.integration.test.ts`,
 a probe like them,

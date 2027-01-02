@@ -280,6 +280,7 @@ describe("start_plan's answer", () => {
     seedTask(tasks, {
       id: "saved-build",
       title: "Build the saved plan: Gemini sign-in",
+      status: "queued",
       shape: { kind: "implement", basis: "saved-plan" },
     });
     const { text } = await updateTask.run({ task: "saved-plan", start_plan: {} } as never);

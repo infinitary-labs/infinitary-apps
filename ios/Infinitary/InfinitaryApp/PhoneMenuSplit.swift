@@ -135,7 +135,7 @@ struct PhoneMenuPress: UIViewRepresentable {
         button.accessibilityValue = off ?? value
         button.accessibilityHint = off == nil ? hint : nil
         button.press = press
-        button.held = held
+        button.onHold = held
         button.holding.isEnabled = held != nil && button.isEnabled
         button.onHighlight = highlighted
         button.showsMenuAsPrimaryAction = press == nil
@@ -148,7 +148,7 @@ struct PhoneMenuPress: UIViewRepresentable {
 
     final class Button: UIButton {
         var press: (@MainActor () -> Void)?
-        var held: (@MainActor () -> Void)?
+        var onHold: (@MainActor () -> Void)?
         /// Cancels the touch once it holds, so lifting the finger presses nothing.
         let holding = UILongPressGestureRecognizer()
         var onHighlight: @MainActor (Bool) -> Void = { _ in }
@@ -166,7 +166,7 @@ struct PhoneMenuPress: UIViewRepresentable {
         @available(*, unavailable) required init?(coder: NSCoder) { nil }
 
         @objc func holds(_ gesture: UILongPressGestureRecognizer) {
-            if gesture.state == .began { held?() }
+            if gesture.state == .began { onHold?() }
         }
 
         override var isHighlighted: Bool {

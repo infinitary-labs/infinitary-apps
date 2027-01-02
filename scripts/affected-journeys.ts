@@ -218,6 +218,7 @@ const HOST_CARD_PATHS = [
   "src/core/orchestrator/cardRequiredActions.ts",
   "src/core/orchestrator/cardResolutions.ts",
   "src/core/orchestrator/cardRelease.ts",
+  "src/core/orchestrator/cardReplyDisposition.ts",
   "src/core/orchestrator/cardStageView.ts",
   "src/core/orchestrator/cardThreadLines.ts",
   "src/core/orchestrator/cardThreads.ts",
@@ -580,9 +581,9 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     request: true,
   },
   {
-    // The thread journey reads the last turn, the conversation card and the
-    // prompt only as the app draws them (INF-7820's weekly audit).
+    // The thread journey uses the reply tool and reads the last turn, the conversation card and the prompt as drawn.
     paths: [
+      "src/core/orchestrator/cardReplyDisposition.ts",
       "src/renderer/src/app/LastTurn.tsx",
       "src/renderer/src/app/ConversationCard.tsx",
       "src/renderer/src/app/HomePrompt.tsx",

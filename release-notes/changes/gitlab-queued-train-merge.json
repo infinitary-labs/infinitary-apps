@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "gitlab-queued-train-merge",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A merge you approve no longer takes a GitLab request out of its merge train",
+      "body": "When GitLab's merge train already holds the version you approved, Infinitary now leaves it in line and says it is waiting in the merge queue. It used to merge the request directly on projects that allow it, past the train, which made GitLab start the requests behind it over.",
+      "noPicture": "Nothing on screen changes; the request keeps its place in GitLab's merge train.",
+      "noDocsSite": "No docs site page describes how a GitLab merge is sent.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

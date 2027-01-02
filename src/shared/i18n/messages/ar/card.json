@@ -1548,6 +1548,8 @@
   "cardThreadWrittenBy": "كتبها {label}",
   "cardThreadWrittenByAfterClose": "كتبها {label} بعد إغلاق البطاقة",
   "cardTradeoffTable": "الموازنة في جدول",
+  "cardTrainCommitWords": "يدمج {place} هذا المشروع عبر قطار الدمج (merge train)، الذي يكتب commit الدمج أو الـ squash من قوالب المشروع نفسه. لا يُرسل عنوان الـ commit ونصه المحفوظان لهذا التغيير.",
+  "cardTrainCommitWordsMaybe": "إذا كان {place} يدمج هذا المشروع عبر قطار الدمج (merge train)، فإنه يكتب commit الدمج أو الـ squash من قوالب المشروع نفسه، ولا يُرسل عنوان الـ commit ونصه المحفوظان لهذا التغيير.",
   "cardUpdateChanges": "ما الذي يتغيّر",
   "cardUpdateFileCut": "يظهر الجزء المتغيّر فقط. بقية الملف كما هي.",
   "cardUpdateFileUnshown": "ليس نصًا، أو أطول من أن يُعرض هنا.",

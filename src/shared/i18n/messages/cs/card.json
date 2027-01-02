@@ -1424,6 +1424,8 @@
   "cardThreadWrittenBy": "Autor: {label}",
   "cardThreadWrittenByAfterClose": "Autor: {label}, po zavření karty",
   "cardTradeoffTable": "Srovnání v tabulce",
+  "cardTrainCommitWords": "{place} slučuje tento projekt přes merge train, který píše slučovací nebo squash commit podle šablon samotného projektu. Předmět a text commitu uložené pro tuto změnu se neodešlou.",
+  "cardTrainCommitWordsMaybe": "Pokud {place} slučuje tento projekt přes merge train, píše slučovací nebo squash commit podle šablon samotného projektu a předmět a text commitu uložené pro tuto změnu se neodešlou.",
   "cardUpdateChanges": "Co se změní",
   "cardUpdateFileCut": "Zobrazuje se jen změněná část. Zbytek souboru je stejný.",
   "cardUpdateFileUnshown": "Není to text, nebo je na zobrazení tady příliš dlouhý.",

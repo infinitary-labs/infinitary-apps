@@ -134,13 +134,30 @@ On a plain Git host, the merge's push lands every commit between where the host'
 On GitHub, a rebase merge lands every commit it wrote onto the default branch: the app reads where the default branch stood before it from the repository's activity, so the receipt names both commits, for the task's own pull request and a reviewed one alike (`MergeAnswer.from`, `MergeReview.receipt.from`).
 The app counts the rewritten suffix ending at that merge only when the subjects and file changes match the nonempty commits of the sent version in order; a preceding push in the same activity range does not count.
 When GitHub does not list that merge within about two seconds, or the source commits are unavailable or do not match, only the merge's last commit counts, and a change an earlier commit made waits for Apply.
-On GitLab, a merge without squash under the project's fast-forward merge method moves the default branch straight to the merge request's head: the receipt names that head and the start of the diff version GitLab merged, so every commit of that version counts, for the task's own merge request and a reviewed one alike (`MergeAnswer.from`, `MergeReview.receipt.from`).
+On GitLab,
+a merge without squash under the project's fast-forward merge method moves the default branch straight to the merge request's head:
+the receipt names that head and the start of the diff version GitLab merged,
+so every commit of that version counts,
+for the task's own merge request and a reviewed one alike (`MergeAnswer.from`,
+`MergeReview.receipt.from`).
+A GitLab merge train rebases such a merge, so its receipt names the merged car's own commit and no start, or neither where the car cannot be read.
 When GitLab's answer names no diff version for the merged head, only the head counts.
 A change merged outside the app, by someone else on the project's host, by hand before the app's merge, or pushed straight to the default branch, waits: Settings shows Before, After and Apply, and the rule runs its last applied text until the captain applies it.
 A merge the app sent with no kept approval, which the host's own merge queue took, is not one: the queue's merge of the version handed to it counts as any merge the app sent does, and one made at another version waits (`TaskDelivery.handedToQueue`, `mergeResult`).
 A default branch rewritten so it no longer holds the commit a rule runs also waits for Apply.
 A change that removes a rule's files deletes a draft at once and otherwise waits for Apply, which deletes the rule.
-A merge the app reads back from the host, after the host answered it as still merging or its answer was lost, names the commits the host's reading names: on GitLab, a merge request merged by the project's fast-forward merge method without squash names the head it left the default branch at and the start of the diff version GitLab merged (`ForgePull.mergedFrom`, `MergeReview.receipt.from`).
+A merge the app reads back from the host, after the host answered it as still merging or its answer was lost, names the commits the host's reading names.
+On GitLab,
+a merge request merged directly by the project's fast-forward merge method without squash names the head it left the default branch at and the start of the diff version GitLab merged (`ForgePull.mergedFrom`,
+`MergeReview.receipt.from`).
+One a merge train made names the merged car's own commit and no start;
+one GitLab skipped the train for,
+one with no train car (GitLab answers 404),
+or a batch's readback,
+names the head and the start;
+any other,
+a car that is present but names no commit or cannot be read included,
+names neither.
 When such a merge counts as the captain's, every commit of that version counts; one the app found already made keeps the start on its receipt and still waits (`changeOutcome`).
 
 Changed text is a new revision of the rule, and a delivery not yet handed to the first mate is taken back, as for an edit in Setup.

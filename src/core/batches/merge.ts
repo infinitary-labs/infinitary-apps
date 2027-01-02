@@ -203,7 +203,7 @@ export class BatchMerges {
     await forge
       .close({ number, branch: open.branch, headSha: open.head, url: open.url ?? null })
       .catch(() => {});
-    const pull = await forge.pull(number);
+    const pull = await forge.pull(number, { direct: true });
     if (
       !this.host.atBatchAddress(repo, open) ||
       pull.number !== number ||
@@ -392,7 +392,7 @@ export class BatchMerges {
     if (mergedHead === open.head)
       return this.finish(repo, waiting, forge, sha, mergedHead, way === "squash" ? sha : undefined);
     if (mergedHead !== undefined || !forge.pull || open.number === undefined) return waiting;
-    const delivered = await forge.pull(open.number);
+    const delivered = await forge.pull(open.number, { direct: true });
     if (
       !this.host.atBatchAddress(repo, open) ||
       delivered.number !== open.number ||

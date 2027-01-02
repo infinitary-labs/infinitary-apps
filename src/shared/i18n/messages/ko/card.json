@@ -1238,6 +1238,8 @@
   "cardThreadWrittenBy": "{label} 작성",
   "cardThreadWrittenByAfterClose": "{label} 작성, 카드가 닫힌 뒤",
   "cardTradeoffTable": "장단점을 표로 보기",
+  "cardTrainCommitWords": "{place}은(는) 이 프로젝트를 머지 트레인으로 병합하며, 병합 커밋 또는 스쿼시 커밋을 프로젝트 자체 템플릿으로 작성합니다. 이 변경에 저장된 커밋 제목과 본문은 전송되지 않습니다.",
+  "cardTrainCommitWordsMaybe": "{place}이(가) 이 프로젝트를 머지 트레인으로 병합한다면, 병합 커밋 또는 스쿼시 커밋은 프로젝트 자체 템플릿으로 작성되며 이 변경에 저장된 커밋 제목과 본문은 전송되지 않습니다.",
   "cardUpdateChanges": "바뀌는 내용",
   "cardUpdateFileCut": "바뀐 부분만 보여요. 파일의 나머지는 그대로예요.",
   "cardUpdateFileUnshown": "텍스트가 아니거나 여기에 보여주기에는 너무 길어요.",

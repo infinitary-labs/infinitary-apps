@@ -74,6 +74,9 @@ test("approved changes of a GitLab project merge in batches of the captain's own
   git("commit", "--allow-empty", "-m", "chore: seed the notes");
 
   const gitlab = await startGitLabStub(HOST);
+  // Intent: batches do not use merge trains (INA-3's offer): with trains on and not enforced,
+  // a batch still merges directly and sends or reads no train call.
+  gitlab.setMergeTrains(true, false);
   // The project folder is its own mirror here: a branch it holds is a pushed branch.
   gitlab.headOf((branch) => git("rev-parse", `refs/heads/${branch}`));
   gitlab.runsBranches(() =>
@@ -259,6 +262,8 @@ test("approved changes of a GitLab project merge in batches of the captain's own
       receipt: { sha: git("rev-parse", "main^2") },
     });
     expect(gitlab.deletedBranches()).toEqual([first?.branch, second?.branch]);
+    expect(gitlab.trainAdds()).toEqual([]);
+    expect(gitlab.requests().filter((request) => request.includes("/merge_trains/"))).toEqual([]);
   } finally {
     await launched.close();
     await gitlab.close();

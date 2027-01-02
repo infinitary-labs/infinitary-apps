@@ -850,6 +850,35 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
     }
   }
 
+  /** A GitLab project with merge trains: a merge card's click adds to the train, read by `inMergeTrain`. */
+  class TrainBranchForge extends PinnedForge {
+    held = false;
+    async mergesOnTrain(): Promise<boolean> {
+      return true;
+    }
+    override async putIn(
+      change: Parameters<FakeForge["putIn"]>[0],
+      headSha: string,
+      way?: Parameters<FakeForge["putIn"]>[2],
+      beforeSend?: () => void,
+      onTrain?: true,
+    ) {
+      beforeSend?.();
+      this.calls.push(`putIn ${change.branch} ${headSha} train=${onTrain === true}`);
+      this.held = true;
+      return { queued: true as const };
+    }
+    async inMergeTrain(): Promise<boolean> {
+      this.calls.push("inMergeTrain");
+      return this.held;
+    }
+    movedTo: string | undefined;
+    override async pull(number: number) {
+      const pull = await super.pull(number);
+      return this.movedTo ? { ...pull, headSha: this.movedTo } : pull;
+    }
+  }
+
   async function pinned<F extends PinnedForge = PinnedForge>(made?: F) {
     const forge = (made ?? new PinnedForge()) as F;
     const harness = setup({ forge });
@@ -903,6 +932,37 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       "beforeDispatch feedbeef",
       "putIn fm/task-ab12cd34 feedbeef",
     ]);
+  });
+
+  // Intent: INA-3's offer upstream: a merge card's click on a GitLab project with merge trains
+  // adds the checked version to the train and the app then waits on the train, reading it
+  // before anything is sent again.
+  it("sends a merge card's click to the merge train, last check first, then reads the train instead of sending again", async () => {
+    const { service, forge, guard } = await pinned(new TrainBranchForge());
+    const taken = await service.merges.merge("ab12cd34", guard());
+    expect(taken).toMatchObject({ ok: false, stop: "host-queue" });
+    expect(forge.calls.slice(-2)).toEqual([
+      "beforeDispatch feedbeef",
+      "putIn fm/task-ab12cd34 feedbeef train=true",
+    ]);
+    const handed = { handed: () => ({ answered: false, removed: false }) };
+    expect(await service.merges.merge("ab12cd34", guard(handed))).toMatchObject({
+      ok: false,
+      stop: "host-queue",
+    });
+    expect(forge.calls.at(-1)).toBe("inMergeTrain");
+    expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(1);
+  });
+
+  // Approval covers one version: a car for a request that was pushed to since says nothing about it.
+  it("does not let a train car hold a wait for a request that moved past the approved version", async () => {
+    const { service, forge, guard } = await pinned(new TrainBranchForge());
+    const handed = { handed: () => ({ answered: false, removed: false }) };
+    forge.movedTo = "cafe0001";
+    const calls = forge.calls.length;
+    const outcome = await service.merges.merge("ab12cd34", guard(handed));
+    expect(outcome.stop).not.toBe("host-queue");
+    expect(forge.calls.slice(calls)).not.toContain("inMergeTrain");
   });
 
   // Intent: the approved plan's piece 5: a merge click on a branch with a

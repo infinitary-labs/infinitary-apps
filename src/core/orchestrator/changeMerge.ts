@@ -165,7 +165,7 @@ export class MergeWithdrawn extends ForgeError {
  * (`held`, `check`, then `onSent`), at the moment the request leaves: on a
  * host whose merge names no version they run inside the merge as the request
  * leaves, after every read before it, and the hook is returned for
- * `Forge.putIn`; elsewhere they run now. Newer guidance (`held`) or a check
+ * `Forge.putIn`, as they do for a merge train's add; elsewhere they run now. Newer guidance (`held`) or a check
  * that answers why stops the merge (`MergeWithdrawn`), and so does a merge
  * of the pull request sent earlier whose outcome is unread (`unresolved`). On a
  * host whose merge names no version only a kept approval's merge (`guard`) is
@@ -176,6 +176,7 @@ export function atDispatch(
   guard: Pick<MergeGuard, "held" | "unresolved"> | undefined,
   check: () => LastLookRefusal | undefined,
   onSent: () => void,
+  onTrain = false,
 ): (() => void) | undefined {
   const run = () => {
     if (!guard && forge.mergeNamesNoVersion)
@@ -191,7 +192,7 @@ export function atDispatch(
     if (why) throw new MergeWithdrawn(why);
     onSent();
   };
-  if (forge.mergeNamesNoVersion) return run;
+  if (forge.mergeNamesNoVersion || onTrain) return run;
   run();
   return undefined;
 }
@@ -624,7 +625,7 @@ export class ChangeMerge {
       const held = guard?.held?.();
       if (held) return guidanceOutcome(held);
       send = await sendMerge(forge, publishedChange, publishedChange.headSha, way, {
-        prepare: (sent) =>
+        prepare: (sent, onTrain) =>
           atDispatch(
             forge,
             guard,
@@ -633,6 +634,7 @@ export class ChangeMerge {
               guard?.beforeDispatch(change.headSha) ??
               boundary?.beforeDispatch(change.headSha),
             sent,
+            onTrain,
           ),
         markUnbound: guard?.markUnbound,
         markUnconfirmed: guard?.markUnconfirmed,
@@ -1345,8 +1347,16 @@ export class ChangeMerge {
     guard: MergeGuard,
   ): Promise<PrOutcome | undefined> {
     const handed = guard.handed?.();
-    if (!handed || !forge.inHostQueue || change.number === undefined) return undefined;
-    if (await forge.inHostQueue(change.number)) return hostQueued(forge, change);
+    const queue = forge.inHostQueue ?? forge.inMergeTrain;
+    if (!handed || !queue || change.number === undefined) return undefined;
+    // A train car names no head: a car for a request that has since moved on says nothing about
+    // the approved version, so only the caller's moved-version check may judge that request.
+    if (
+      !forge.inHostQueue &&
+      (await this.context.pullOf(forge, change.number)).headSha !== guard.head
+    )
+      return undefined;
+    if (await queue.call(forge, change.number)) return hostQueued(forge, change);
     // The host may have merged it between the two reads.
     const pull = await this.context.pullOf(forge, change.number);
     if (pull.merged) return alreadyMerged(forge, pull, guard.head, guardedSend(guard));

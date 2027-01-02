@@ -59,6 +59,28 @@ it.each([
   expect(home.host.merges).toHaveLength(1);
 });
 
+// Intent: a maintainer's review of the GitLab merge train change - a batch always merges
+// directly, so reading its merge back asks no merge train's car and cannot fail on one.
+it("reads every merge of a batch back as a direct merge, so a host reads no train for it", async () => {
+  const home = setup();
+  await home.approve(approvedChange);
+  await home.pass();
+  const readPull = home.forge.pull?.bind(home.forge);
+  if (!readPull) throw new Error("The host must support pull-request readback");
+  const asked = vi.fn();
+  vi.spyOn(home.forge, "pull").mockImplementation(async (number, options) => {
+    asked(options);
+    return readPull(number, options);
+  });
+  home.host.report([passed("build")]);
+  home.host.ready("clean");
+  await home.pass();
+  await home.pass();
+  expect(home.host.merges).toHaveLength(1);
+  expect(asked).toHaveBeenCalled();
+  for (const [options] of asked.mock.calls) expect(options).toEqual({ direct: true });
+});
+
 // Intent: INF-18540, whose defect began when one failed fetch at a merge left all 27 changes of
 // the batch with receipts naming no landed commit, which nothing read again. As one rule: a merged
 // batch's changes are recorded merged only with the commits that landed them, however many reads

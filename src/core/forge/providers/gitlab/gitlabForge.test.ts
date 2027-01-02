@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
+import { sendMerge } from "../../sendMerge";
 import { GitLabForge } from "./gitlabForge";
 
 /**
@@ -1098,4 +1099,452 @@ describe("a pushed branch's page", () => {
       `https://${HOST}/group/subgroup/app/-/compare/main...fm/task-ab12cd34`,
     );
   });
+});
+
+// Intent: a GitLab project that merges through a merge train is supported
+// (upstream issue: merge trains on GitLab). With trains on, a merge card's click adds the
+// checked version to the train instead of merging it; only GitLab's 201 says it was
+// added, any other answer leaves the outcome unknown, and nothing is sent twice. A batch never uses a train. The answers are the ones GitLab's merge trains API
+// documents; only the shape of a queued request was read from a real GitLab.
+describe("a merge on a GitLab project with merge trains", () => {
+  const head = "a".repeat(40);
+  const change = {
+    number: 4,
+    url: null,
+    branch: "fm/task-1",
+    headSha: head,
+    title: "fix: the meter",
+    body: "Why",
+  };
+  const car = (status: string) => ({ id: 31, status });
+  const train = `/api/v4${PROJECT}/merge_trains/merge_requests/4`;
+  const MERGED_REF = "refs/merge-requests/4/merge";
+
+  async function onTrain(host: {
+    trains?: boolean;
+    add?: () => Response;
+    car?: () => Response;
+    /** The car the train holds only once an add was sent, as one added meanwhile is. */
+    carAfterAdd?: () => Response;
+    request?: Record<string, unknown>;
+    commits?: Record<string, unknown>;
+    projectDown?: boolean;
+  }) {
+    const sent: { method: string; path: string; body: unknown }[] = [];
+    const order: string[] = [];
+    const settings = { trains: host.trains ?? true };
+    const at = forgeAnswering((method, path, init) => {
+      const kind = path.includes("/merge_trains/") ? "car " : "";
+      order.push(`${method} ${kind}${path.split("/merge_requests/")[1] ?? path.split("/").pop()}`);
+      if (method !== "GET") sent.push({ method, path, body: JSON.parse(String(init?.body)) });
+      if (path.endsWith("/merge_trains/merge_requests/4")) {
+        if (method === "POST")
+          return (host.add ?? (() => Response.json([car("idle")], { status: 201 })))();
+        const added = sent.some((call) => call.method === "POST") ? host.carAfterAdd : undefined;
+        return (added ?? host.car ?? (() => new Response(null, { status: 404 })))();
+      }
+      if (path.endsWith("/merge_requests/4/merge"))
+        return Response.json(request({ state: "merged", merge_commit_sha: "b".repeat(40) }));
+      if (path.endsWith("/merge_requests/4")) return Response.json(request(host.request));
+      const commit = Object.entries(host.commits ?? {}).find(([sha]) =>
+        path.endsWith(`/commits/${sha}`),
+      );
+      if (commit) return Response.json(commit[1]);
+      if (path.includes("/repository/commits/")) return new Response(null, { status: 404 });
+      if (host.projectDown) return new Response(null, { status: 404 });
+      return Response.json(settings.trains ? { merge_trains_enabled: true } : {});
+    });
+    return { ...at, sent, order, settings };
+  }
+
+  const lost = () => {
+    throw new TypeError("socket hang up");
+  };
+
+  // A batch settles an unconfirmed merge by reading the host's own queue; GitLab has none, so a
+  // batch never reads a train car.
+  it("offers the train read only by its own name, never the host-queue read a batch uses", async () => {
+    const { forge } = await onTrain({});
+    expect("inHostQueue" in forge).toBe(false);
+    expect(forge.inMergeTrain).toBeTypeOf("function");
+  });
+
+  // Intent: a maintainer's review of the train change - GitLab's train takes only a head with a
+  // pipeline, and a project with trains on but not enforced still merges the rest directly.
+  it("reads each time whether a merge of the version goes through the train: the train on and a pipeline on that head", async () => {
+    const { forge, settings } = await onTrain({ request: { head_pipeline: { sha: head } } });
+    const version = { number: 4, headSha: head };
+    expect(await forge.mergesOnTrain(version)).toBe(true);
+    settings.trains = false;
+    expect(await forge.mergesOnTrain(version)).toBe(false);
+  });
+
+  it.each([
+    ["has no pipeline", { head_pipeline: null }],
+    [
+      "has a pipeline for another head",
+      { head_pipeline: { sha: "b".repeat(40), ref: "refs/merge-requests/4/head" } },
+    ],
+  ])(
+    "keeps a version whose head %s off the train, so it merges directly",
+    async (_name, request) => {
+      const other = "b".repeat(40);
+      const { forge } = await onTrain({
+        request,
+        commits: { [other]: { id: other, parent_ids: ["c".repeat(40)] } },
+      });
+      expect(await forge.mergesOnTrain({ number: 4, headSha: head })).toBe(false);
+    },
+  );
+
+  // GitLab's train matches a merged-results pipeline by its source head as well as its own commit.
+  it("takes a merged-results pipeline for the head onto the train, by its source head or by its commit's parents", async () => {
+    const results = "e".repeat(40);
+    const bySource = await onTrain({
+      request: { head_pipeline: { sha: results, source_sha: head } },
+    });
+    expect(await bySource.forge.mergesOnTrain({ number: 4, headSha: head })).toBe(true);
+    const byParents = await onTrain({
+      request: { head_pipeline: { sha: results, ref: MERGED_REF } },
+      commits: { [results]: { id: results, parent_ids: ["f".repeat(40), head] } },
+    });
+    expect(await byParents.forge.mergesOnTrain({ number: 4, headSha: head })).toBe(true);
+    const unreadable = await onTrain({
+      request: { head_pipeline: { sha: results, ref: MERGED_REF } },
+    });
+    await expect(
+      unreadable.forge.mergesOnTrain({ number: 4, headSha: head }),
+    ).rejects.toMatchObject({
+      failure: "transient",
+    });
+    const another = await onTrain({
+      request: { head_pipeline: { sha: results, ref: MERGED_REF } },
+      commits: { [results]: { id: results, parent_ids: ["f".repeat(40), "b".repeat(40)] } },
+    });
+    expect(await another.forge.mergesOnTrain({ number: 4, headSha: head })).toBe(false);
+  });
+
+  it("holds the click for a merged-result commit that answers with no parent list, and counts only this request's own merged-result pipeline", async () => {
+    const results = "e".repeat(40);
+    const malformed = await onTrain({
+      request: { head_pipeline: { sha: results, ref: MERGED_REF } },
+      commits: { [results]: { id: results } },
+    });
+    await expect(malformed.forge.mergesOnTrain({ number: 4, headSha: head })).rejects.toMatchObject(
+      { failure: "transient" },
+    );
+    // An ordinary branch pipeline on a child of the head is not the head's own pipeline.
+    const ordinary = await onTrain({
+      request: { head_pipeline: { sha: results, ref: "refs/heads/fm/task-1" } },
+      commits: { [results]: { id: results, parent_ids: [head] } },
+    });
+    expect(await ordinary.forge.mergesOnTrain({ number: 4, headSha: head })).toBe(false);
+  });
+
+  it("holds the click where the pipeline's ref is omitted, never reading it as another head's", async () => {
+    const { forge } = await onTrain({ request: { head_pipeline: { sha: "e".repeat(40) } } });
+    await expect(forge.mergesOnTrain({ number: 4, headSha: head })).rejects.toMatchObject({
+      failure: "transient",
+    });
+  });
+
+  it("answers no train, and takes no guess, where GitLab leaves the pipeline out of its answer", async () => {
+    const { forge } = await onTrain({});
+    await expect(forge.mergesOnTrain({ number: 4, headSha: head })).rejects.toMatchObject({
+      failure: "transient",
+    });
+  });
+
+  describe("the commit a merge left the target branch at, when the train made it", () => {
+    const rebased = "d".repeat(40);
+    const start = "5".repeat(40);
+    // A diff version GitLab would name as the start for a direct fast-forward merge.
+    const fastForward = {
+      state: "merged",
+      squash_on_merge: false,
+      sha: head,
+      diff_refs: { base_sha: start, head_sha: head, start_sha: start },
+    };
+    const merged = (sha: unknown) => () =>
+      Response.json({ id: 31, status: "merged", pipeline: { sha } });
+
+    it("names the commit the train put on the target branch, never the request's own head, and no start", async () => {
+      const { forge } = await onTrain({ request: fastForward, car: merged(rebased) });
+      const pull = await forge.pull(4);
+      expect(pull.mergedSha).toBe(rebased);
+      expect(pull.mergedFrom).toBeUndefined();
+    });
+
+    it("names no start for a car whose commit is the request's own head either", async () => {
+      const { forge } = await onTrain({ request: fastForward, car: merged(head) });
+      const pull = await forge.pull(4);
+      expect(pull.mergedSha).toBe(head);
+      expect(pull.mergedFrom).toBeUndefined();
+    });
+
+    it("reads the car whatever the project's trains setting says now", async () => {
+      const { forge } = await onTrain({
+        trains: false,
+        request: fastForward,
+        car: merged(rebased),
+      });
+      expect((await forge.pull(4)).mergedSha).toBe(rebased);
+    });
+
+    it.each([
+      ["the car is not merged", () => Response.json(car("idle"))],
+      ["the car names no commit", merged(undefined)],
+      ["the car cannot be read", () => new Response(null, { status: 500 })],
+    ])("names no commit and no start where %s", async (_name, answer) => {
+      const { forge } = await onTrain({ request: fastForward, car: answer });
+      const pull = await forge.pull(4);
+      expect(pull.mergedSha).toBeUndefined();
+      expect(pull.mergedFrom).toBeUndefined();
+    });
+
+    it("names the head and its start where GitLab skipped the train for the merge", async () => {
+      const { forge } = await onTrain({
+        request: fastForward,
+        car: () => Response.json({ id: 31, status: "skip_merged" }),
+      });
+      const pull = await forge.pull(4);
+      expect(pull.mergedSha).toBe(head);
+      expect(pull.mergedFrom).toBe(start);
+    });
+
+    it.each([
+      ["a project with trains on", true],
+      ["a project without trains", false],
+    ])(
+      "names the head and its start where GitLab answers 404 for the car on %s, since no train merged it",
+      async (_name, trains) => {
+        const { forge } = await onTrain({ trains, request: fastForward });
+        const pull = await forge.pull(4);
+        expect(pull.mergedSha).toBe(head);
+        expect(pull.mergedFrom).toBe(start);
+      },
+    );
+
+    it("reads no car for a merge read back as direct, as a batch's is", async () => {
+      const { forge, fetcher } = await onTrain({ request: fastForward, car: merged(rebased) });
+      const pull = await forge.pull(4, { direct: true });
+      expect(pull.mergedSha).toBe(head);
+      expect(fetcher.mock.calls.filter(([url]) => String(url).includes("merge_trains"))).toEqual(
+        [],
+      );
+    });
+  });
+
+  it("adds the checked version to the train when asked to", async () => {
+    const { forge, sent } = await onTrain({});
+    expect(await forge.putIn(change, head, "squash", undefined, true)).toEqual({ queued: true });
+    expect(sent).toEqual([
+      { method: "POST", path: train, body: { sha: head, squash: true, auto_merge: false } },
+    ]);
+  });
+
+  it("merges directly where the caller asks for no train, even on a project with trains", async () => {
+    const { forge, sent } = await onTrain({});
+    await forge.mergeWays();
+    expect(await forge.putIn(change, head, "squash")).toEqual({
+      sha: "b".repeat(40),
+      mergedHead: head,
+    });
+    expect(sent.map((call) => call.method)).toEqual(["PUT"]);
+  });
+
+  // Intent: a train-enabled project whose request has no pipeline still merges directly, and the
+  // saved subject and body reach that call.
+  it("sends a saved story's words by direct PUT, and writes nothing to the train, when the request has no pipeline", async () => {
+    const { forge, sent } = await onTrain({ request: { head_pipeline: null } });
+    await forge.mergeWays();
+    const saved = {
+      ...change,
+      squashSubject: "fix(meter): count each tick",
+      squashMessage: "Ticks were dropped.",
+    };
+    const outcome = await sendMerge(forge, saved, head, "squash", { prepare: () => () => {} });
+    expect(outcome).toMatchObject({ kind: "merged" });
+    expect(sent).toEqual([
+      {
+        method: "PUT",
+        path: `/api/v4${PROJECT}/merge_requests/4/merge`,
+        body: {
+          sha: head,
+          squash: true,
+          squash_commit_message: "fix(meter): count each tick\n\nTicks were dropped.",
+        },
+      },
+    ]);
+  });
+
+  // Intent: a kept merge of a request already on the train must not take it out of the train.
+  // Its shape is one GitLab.com answered for five queued requests on a fast-forward project: the
+  // newest pipeline on the request's own train ref, on a commit whose one parent is the car
+  // ahead's, and no source head named.
+  describe("a request the train already holds", () => {
+    const rebased = "d".repeat(40);
+    const queued = {
+      request: {
+        head_pipeline: { sha: rebased, ref: "refs/merge-requests/4/train", project_id: 7 },
+      },
+      commits: { [rebased]: { id: rebased, parent_ids: ["e".repeat(40)] } },
+    };
+    const held = { ...queued, car: () => Response.json(car("fresh")) };
+
+    it("is answered queued with nothing sent, after the approval's last check", async () => {
+      const { forge, sent } = await onTrain(held);
+      await forge.mergeWays();
+      const lastCheck = vi.fn();
+      expect(await sendMerge(forge, change, head, "squash", { prepare: () => lastCheck })).toEqual({
+        kind: "queued",
+      });
+      expect(lastCheck).toHaveBeenCalledOnce();
+      expect(sent).toEqual([]);
+    });
+
+    it("is not answered queued when the approval's last check stops the merge", async () => {
+      const { forge, sent } = await onTrain(held);
+      const withdrawn = () => {
+        throw new Error("newer words");
+      };
+      expect(
+        await sendMerge(forge, change, head, "squash", { prepare: () => withdrawn }),
+      ).toMatchObject({ kind: "refused", sent: false });
+      expect(sent).toEqual([]);
+    });
+
+    it("is added to the train again, never merged directly, once the train dropped it", async () => {
+      const { forge, sent } = await onTrain(queued);
+      expect(await sendMerge(forge, change, head, "squash", { prepare: () => () => {} })).toEqual({
+        kind: "queued",
+      });
+      expect(sent).toEqual([
+        { method: "POST", path: train, body: { sha: head, squash: true, auto_merge: false } },
+      ]);
+    });
+
+    it("sends nothing where the car cannot be read", async () => {
+      const { forge, sent } = await onTrain({
+        ...queued,
+        car: () => new Response(null, { status: 500 }),
+      });
+      expect(
+        await sendMerge(forge, change, head, "squash", { prepare: () => () => {} }),
+      ).toMatchObject({ kind: "refused", sent: false });
+      expect(sent).toEqual([]);
+    });
+  });
+
+  // A way that keeps commits makes the add read the request's squash state first.
+  it("runs the last check after the car and squash-state reads and before the add leaves", async () => {
+    const keeping = { request: { squash: false, squash_on_merge: false } };
+    const { forge, order } = await onTrain(keeping);
+    await forge.putIn(change, head, "merge", () => order.push("last check"), true);
+    expect(order).toEqual(["GET car 4", "GET 4", "last check", "POST car 4"]);
+    const stopped = await onTrain(keeping);
+    await expect(
+      stopped.forge.putIn(
+        change,
+        head,
+        "merge",
+        () => {
+          throw new Error("newer words");
+        },
+        true,
+      ),
+    ).rejects.toThrow("newer words");
+    expect(stopped.sent).toEqual([]);
+  });
+
+  it.each([
+    ["only scheduled it", () => new Response(null, { status: 202 })],
+    ["never answered", lost],
+    ["failed after the request", () => new Response(null, { status: 502 })],
+  ])("calls an add unknown, never refused, when GitLab %s and holds nothing", async (_, add) => {
+    const { forge, sent } = await onTrain({ add });
+    const answer = await forge.putIn(change, head, "squash", undefined, true);
+    expect(answer).toEqual({ unconfirmed: { message: expect.stringContaining("train") } });
+    expect(sent).toHaveLength(1);
+  });
+
+  // A car names no head, so a held one cannot show the approved version was the one added.
+  it.each([
+    ["never answered", lost],
+    ["only scheduled it", () => new Response(null, { status: 202 })],
+  ])("leaves an add unknown when GitLab %s, even where the train holds a car", async (_, add) => {
+    const { forge, sent } = await onTrain({ add, carAfterAdd: () => Response.json(car("fresh")) });
+    expect(await forge.putIn(change, head, "squash", undefined, true)).toEqual({
+      unconfirmed: { message: expect.stringContaining("train") },
+    });
+    expect(sent).toHaveLength(1);
+  });
+
+  it("takes a confirmed add as added whatever body came with it", async () => {
+    const { forge, sent } = await onTrain({ add: () => new Response("<html>", { status: 201 }) });
+    expect(await forge.putIn(change, head, "squash", undefined, true)).toEqual({ queued: true });
+    expect(sent).toHaveLength(1);
+  });
+
+  // GitLab answers 409 both when the head moved and when the train already holds the request,
+  // which another person's add can make true after the car was read.
+  it("keeps a 409 a refusal whatever car the train holds after it", async () => {
+    for (const request of [{ sha: "c".repeat(40) }, {}]) {
+      const refused = await onTrain({
+        add: () => new Response(null, { status: 409 }),
+        carAfterAdd: () => Response.json(car("idle")),
+        request,
+      });
+      await expect(
+        refused.forge.putIn(change, head, "squash", undefined, true),
+      ).rejects.toMatchObject({ outcome: "failed" });
+    }
+  });
+
+  // GitLab's add applies only a true `squash`, so a request set to squash keeps squashing.
+  it("sends nothing for a version that keeps its commits when the request squashes", async () => {
+    const { forge, sent } = await onTrain({ request: { squash: true, squash_on_merge: true } });
+    await expect(forge.putIn(change, head, "merge", undefined, true)).rejects.toMatchObject({
+      failure: "refused",
+      beforeSend: true,
+    });
+    expect(sent).toEqual([]);
+  });
+
+  it("adds a request already set to keep its commits, as it is", async () => {
+    const { forge, sent } = await onTrain({ request: { squash: false, squash_on_merge: false } });
+    expect(await forge.putIn(change, head, "merge", undefined, true)).toEqual({ queued: true });
+    expect(sent).toEqual([
+      { method: "POST", path: train, body: { sha: head, squash: false, auto_merge: false } },
+    ]);
+  });
+
+  it.each([
+    ["idle", true],
+    ["fresh", true],
+    ["stale", true],
+    ["merging", true],
+    ["merged", false],
+    ["skip_merged", false],
+  ])("reads a train car that is %s as held: %s", async (status, held) => {
+    const { forge } = await onTrain({ car: () => Response.json(car(status)) });
+    expect(await forge.inMergeTrain(4)).toBe(held);
+  });
+
+  it("reads no car as dropped, and a refused read as that only without trains", async () => {
+    const dropped = await onTrain({ car: () => new Response(null, { status: 404 }) });
+    expect(await dropped.forge.inMergeTrain(4)).toBe(false);
+    const refused = await onTrain({ car: () => new Response(null, { status: 403 }) });
+    await expect(refused.forge.inMergeTrain(4)).rejects.toMatchObject({ failure: "permission" });
+    refused.settings.trains = false;
+    expect(await refused.forge.inMergeTrain(4)).toBe(false);
+  });
+
+  it.each(["mystery", "toString", "constructor"])(
+    "reads a car in the status %s, which GitLab does not document, as no answer",
+    async (status) => {
+      const { forge } = await onTrain({ car: () => Response.json(car(status)) });
+      await expect(forge.inMergeTrain(4)).rejects.toMatchObject({ failure: "transient" });
+    },
+  );
 });

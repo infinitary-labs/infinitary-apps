@@ -1362,6 +1362,8 @@
   "cardThreadWrittenBy": "Escrita por {label}",
   "cardThreadWrittenByAfterClose": "Escrita por {label} después de cerrarse la tarjeta",
   "cardTradeoffTable": "La comparación en una tabla",
+  "cardTrainCommitWords": "{place} fusiona este proyecto mediante un merge train, que escribe el commit de fusión o de squash con las plantillas del propio proyecto. El asunto y el cuerpo del commit guardados para este cambio no se envían.",
+  "cardTrainCommitWordsMaybe": "Si {place} fusiona este proyecto mediante un merge train, escribe el commit de fusión o de squash con las plantillas del propio proyecto y no se envían el asunto ni el cuerpo del commit guardados para este cambio.",
   "cardUpdateChanges": "Qué cambia",
   "cardUpdateFileCut": "Solo se muestra la parte que cambió. El resto del archivo es igual.",
   "cardUpdateFileUnshown": "No es texto o es demasiado largo para mostrarlo aquí.",

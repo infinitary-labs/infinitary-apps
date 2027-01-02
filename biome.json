@@ -683,6 +683,7 @@
         "!src/core/orchestrator/changePublication.followup.test.ts",
         "!src/core/orchestrator/carefulRepair.story.integration.test.ts",
         "!src/core/orchestrator/changePublication.mergedStory.test.ts",
+        "!src/core/orchestrator/mergeCardSteps.train.test.ts",
         "!src/core/orchestrator/changePublication.record.test.ts",
         "!src/core/orchestrator/changePublication.reviewed.test.ts",
         "!src/core/orchestrator/changePublication.publicationApproval.test.ts",

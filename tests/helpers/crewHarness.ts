@@ -507,6 +507,7 @@ export type SetupExtras = {
     input: import("@shared/changePresentation").OpenChangeInput,
   ) => Promise<string>;
   completionPresentation?: CrewSupervisorOptions["completionPresentation"];
+  trainCommitWords?: CrewSupervisorOptions["trainCommitWords"];
   prepareChange?: CrewSupervisorOptions["prepareChange"];
   /** show_merge_card's walk to the card (INF-3717 piece 2); served with prepareChange. */
   mergeCardSteps?: CrewSupervisorOptions["mergeCardSteps"];
@@ -990,6 +991,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.completionPresentation
       ? { completionPresentation: extras.completionPresentation }
       : {}),
+    ...(extras.trainCommitWords ? { trainCommitWords: extras.trainCommitWords } : {}),
     ...(extras.prepareChange ? { prepareChange: extras.prepareChange } : {}),
     ...(extras.mergeCardSteps ? { mergeCardSteps: extras.mergeCardSteps } : {}),
     ...(extras.validateLocalStory ? { validateLocalStory: extras.validateLocalStory } : {}),

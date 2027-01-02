@@ -1362,6 +1362,8 @@
   "cardThreadWrittenBy": "Écrite par {label}",
   "cardThreadWrittenByAfterClose": "Écrite par {label}, après la fermeture de la carte",
   "cardTradeoffTable": "Le compromis sous forme de tableau",
+  "cardTrainCommitWords": "{place} fusionne ce projet par un merge train, qui rédige le commit de fusion ou de squash à partir des modèles du projet. L’objet et le corps de commit enregistrés pour ce changement ne sont pas envoyés.",
+  "cardTrainCommitWordsMaybe": "Si {place} fusionne ce projet par un merge train, il rédige le commit de fusion ou de squash à partir des modèles du projet, et l’objet et le corps de commit enregistrés pour ce changement ne sont pas envoyés.",
   "cardUpdateChanges": "Ce qui change",
   "cardUpdateFileCut": "Seule la partie modifiée est affichée. Le reste du fichier est identique.",
   "cardUpdateFileUnshown": "Ce n’est pas du texte, ou c’est trop long pour être affiché ici.",

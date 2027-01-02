@@ -1238,6 +1238,8 @@
   "cardThreadWrittenBy": "由 {label} 撰写",
   "cardThreadWrittenByAfterClose": "由 {label} 在卡片关闭后撰写",
   "cardTradeoffTable": "以表格查看取舍",
+  "cardTrainCommitWords": "{place} 通过合并队列（merge train）合并此项目，并按项目自己的模板生成合并提交或压缩（squash）提交。为此变更保存的提交标题和正文不会发送。",
+  "cardTrainCommitWordsMaybe": "如果 {place} 通过合并队列（merge train）合并此项目，它会按项目自己的模板生成合并提交或压缩（squash）提交，为此变更保存的提交标题和正文不会发送。",
   "cardUpdateChanges": "更改内容",
   "cardUpdateFileCut": "只显示更改的部分。文件的其余部分不变。",
   "cardUpdateFileUnshown": "它不是文本，或者太长，无法在这里显示。",

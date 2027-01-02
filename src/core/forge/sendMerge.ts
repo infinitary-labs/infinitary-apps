@@ -16,7 +16,7 @@ export type MergeSend =
   | { kind: "refused"; cause: unknown; sent: boolean };
 
 type Dispatch = {
-  prepare: (sent: () => void) => (() => void) | undefined;
+  prepare: (sent: () => void, onTrain: boolean) => (() => void) | undefined;
   markUnbound?: () => void;
   markUnconfirmed?: () => void;
 };
@@ -33,12 +33,19 @@ export async function sendMerge(
   let sent = !dispatch;
   let answer: MergeAnswer | undefined;
   try {
+    // Only a merge card's click, which brings a dispatch, takes a train; a batch merges directly.
+    const onTrain =
+      dispatch !== undefined &&
+      change.number !== undefined &&
+      (await forge.mergesOnTrain?.({ number: change.number, headSha: head })) === true;
     const leaving = dispatch?.prepare(() => {
       sent = true;
-    });
-    answer = leaving
-      ? await forge.putIn(change, head, way, leaving)
-      : await forge.putIn(change, head, way);
+    }, onTrain);
+    answer = onTrain
+      ? await forge.putIn(change, head, way, leaving, true)
+      : leaving
+        ? await forge.putIn(change, head, way, leaving)
+        : await forge.putIn(change, head, way);
   } catch (cause) {
     if (cause instanceof ForgeError && cause.beforeSend) sent = false;
     const unbound = cause instanceof ForgeWriteError && cause.outcome === "uncertain";
@@ -60,7 +67,11 @@ export async function sendMerge(
   }
   if (answer?.unconfirmed) {
     dispatch?.markUnconfirmed?.();
-    return { kind: "unconfirmed", ...answer.unconfirmed, unbound: false };
+    return {
+      kind: "unconfirmed",
+      ...answer.unconfirmed,
+      unbound: false,
+    };
   }
   return answer?.queued ? { kind: "queued" } : { kind: "merged", answer: answer ?? {} };
 }

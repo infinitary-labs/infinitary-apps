@@ -1424,6 +1424,8 @@
   "cardThreadWrittenBy": "Autor: {label}",
   "cardThreadWrittenByAfterClose": "Autor: {label}, po zamknięciu karty",
   "cardTradeoffTable": "Kompromis w formie tabeli",
+  "cardTrainCommitWords": "{place} scala ten projekt przez merge train, który pisze commit scalający lub squash według szablonów samego projektu. Temat i treść commita zapisane dla tej zmiany nie są wysyłane.",
+  "cardTrainCommitWordsMaybe": "Jeśli {place} scala ten projekt przez merge train, pisze commit scalający lub squash według szablonów samego projektu, a temat i treść commita zapisane dla tej zmiany nie są wysyłane.",
   "cardUpdateChanges": "Co się zmienia",
   "cardUpdateFileCut": "Widać tylko zmienioną część. Reszta pliku jest taka sama.",
   "cardUpdateFileUnshown": "To nie jest tekst albo jest zbyt długi, by go tu pokazać.",

@@ -278,6 +278,8 @@ export type ForgeComment = { id: number; body: string };
 export type ForgePullOptions = {
   description?: true;
   recipients?: true;
+  /** The merge read was sent directly, as a batch's is, so no merge train's receipt is looked up. */
+  direct?: true;
   /** Read who approved an open pull request (`ForgePull.approvals`), even one its host reads clean. */
   approvals?: true;
 };
@@ -813,16 +815,36 @@ export interface Forge {
      * On a host whose merge names no version (`mergeNamesNoVersion`), runs
      * once as the merge request leaves, after every read before it; a throw
      * stops the request with nothing sent. Other hosts never run it, so
-     * their caller runs its check before the call.
+     * their caller runs its check before the call. A train add, which is
+     * also a merge, runs it too.
      */
     beforeSend?: () => void,
+    /**
+     * Take the change onto the project's merge train instead of merging it
+     * (`mergesOnTrain`). Only a merge card's click asks for it; a batch never
+     * does, and a host without trains ignores it.
+     */
+    onTrain?: true,
   ): Promise<MergeAnswer | undefined>;
+  /**
+   * Whether a merge of this version goes through the project's merge train now,
+   * read from where it lives: the train must be on, and either hold the change
+   * already, at whatever version, or take that version (GitLab's takes only a
+   * head with a pipeline). Absent on a host with none.
+   */
+  mergesOnTrain?(version: { number: number; headSha: string }): Promise<boolean>;
   /**
    * Whether the host's own merge queue holds this change now. Read, never
    * written: a change the host removed from its queue is not sent again by
    * a retry. Absent on a host whose branches have no merge queue of their own.
    */
   inHostQueue?(number: number): Promise<boolean>;
+  /**
+   * Whether the project's merge train holds this change now, read by number
+   * only, since a car names no head. Read at a merge card's click and while
+   * the merge it handed over waits, never for a batch, which merges directly.
+   */
+  inMergeTrain?(number: number): Promise<boolean>;
   /**
    * The merges the project allows, from its own settings and its default
    * branch's rules, as the host answers them now.

@@ -25,6 +25,7 @@ import {
   type MergeAnswer,
   SEND_DRAFT_OPERATION,
   type TeamQueueLeftovers,
+  unconfirmedMerge,
   type WhichChange,
   whichOf,
 } from "../../forge";
@@ -111,6 +112,13 @@ type MergeRequestJson = {
   /** Whether GitLab squashes it on merge, the project's squash setting taken into account. */
   squash_on_merge?: boolean;
   merge_error?: string | null;
+  /** The newest pipeline for the request's head, which a merge train needs. */
+  head_pipeline?: {
+    sha?: string | null;
+    source_sha?: string | null;
+    ref?: string | null;
+    project_id?: number;
+  } | null;
   /** The people asked to review it. */
   reviewers?: { username?: string }[];
   author?: { username?: string; id?: number } | null;
@@ -160,6 +168,19 @@ const TEAM_QUEUE_FILES: Record<string, readonly string[]> = {
   ".gitlab": ["infinitary-queue.yml", "infinitary-batch.yml", "infinitary-batch-checks.yml"],
   ".gitlab/infinitary": ["compose.sh", "rules.mjs", "message.mjs", "gitlab.mjs", "gitlab-cli.mjs"],
 };
+
+/**
+ * A merge train car's statuses: whether the train still holds the merge
+ * request. `merging` is held, since GitLab has not merged it yet.
+ */
+const TRAIN_HOLDS = new Map<string, boolean>([
+  ["idle", true],
+  ["fresh", true],
+  ["stale", true],
+  ["merging", true],
+  ["merged", false],
+  ["skip_merged", false],
+]);
 
 /** A pipeline's statuses past cancelling: finished, or already being cancelled. */
 const PIPELINE_ENDED = new Set(["success", "failed", "canceled", "canceling", "skipped"]);
@@ -620,6 +641,8 @@ export class GitLabForge implements Forge {
     change: ForgeChange,
     headSha: string,
     way: MergeWay | undefined,
+    beforeSend?: () => void,
+    onTrain?: true,
   ): Promise<MergeAnswer> {
     this.requireMaintainer();
     // The project's merges are read before every merge (`mergeWays`), never assumed.
@@ -630,6 +653,8 @@ export class GitLabForge implements Forge {
         true,
       );
     const iid = numbered(change, this.place);
+    // GitLab writes a train's commits from the project's own templates: the train takes no words.
+    if (onTrain) return this.addToTrain(iid, headSha, way === "squash", beforeSend);
     const title = change.squashSubject ?? change.title ?? "";
     // An explicitly empty squash body must not fall back to the public description.
     const body = change.squashMessage ?? change.body?.trim() ?? "";
@@ -699,6 +724,176 @@ export class GitLabForge implements Forge {
     };
   }
 
+  /**
+   * Hand the checked head to the project's merge train. A direct merge is no
+   * fallback: GitLab refuses it where trains are enforced and merges past the
+   * train where they are not. Only GitLab's 201 says the request was added; a
+   * refusal says nothing was, and anything else is an unknown outcome, never
+   * sent again; a later read of the car (`inMergeTrain`) is the caller's.
+   * A request the train already holds at the checked head is queued as it is:
+   * GitLab answers 409 to a second add, which reads as a refusal.
+   */
+  private async addToTrain(
+    iid: number,
+    headSha: string,
+    squash: boolean,
+    beforeSend: (() => void) | undefined,
+  ): Promise<MergeAnswer> {
+    if (await this.trainHoldsHead(iid, headSha)) {
+      // The approval's last check stands before a queued answer as it does before an add.
+      beforeSend?.();
+      return { queued: true };
+    }
+    // GitLab's train add applies only a true `squash`: a request set to squash keeps squashing.
+    if (!squash && (await this.squashesOnMerge(iid)))
+      throw new ForgeError(
+        "refused",
+        // i18n-exempt: served to the crewmate in the merge answer, stays English
+        `${this.place}'s !${iid} is set to squash, so it was not added to the merge train.`,
+        true,
+      );
+    let answered: string;
+    try {
+      const status = await this.client.writeStatus(
+        "POST",
+        this.trainCarPath(iid),
+        { sha: headSha, squash, auto_merge: false },
+        // i18n-exempt: names the write in a refusal served to the crewmate, stays English
+        `adding !${iid} to the merge train`,
+        beforeSend,
+      );
+      if (status === 201) return { queued: true };
+      // i18n-exempt: served to the crewmate in the merge answer, stays English
+      answered = `${this.place} answered ${status} when adding !${iid} to the merge train.`;
+    } catch (caught) {
+      if (!(caught instanceof ForgeWriteError)) throw caught;
+      // A car for this number names no head, so a held one never turns a refusal into an add:
+      // GitLab answers 409 for a moved head and for an add the train already holds alike.
+      if (caught.outcome === "failed") throw caught;
+      answered = caught.message;
+    }
+    // i18n-exempt: served to the crewmate in the merge answer, stays English
+    return unconfirmedMerge(`${answered} Nothing is sent again until a read shows how it ended.`);
+  }
+
+  /**
+   * A car names no head, and a push takes the request off the train: the car is read before the
+   * head, so a held car followed by the checked head was that head's own.
+   */
+  private async trainHoldsHead(iid: number, headSha: string): Promise<boolean> {
+    return (await this.inMergeTrain(iid)) && (await this.mergeRequest(iid)).sha === headSha;
+  }
+
+  private async squashesOnMerge(iid: number): Promise<boolean> {
+    const request = await this.mergeRequest(iid);
+    return (request.squash_on_merge ?? request.squash) !== false;
+  }
+
+  async inMergeTrain(number: number): Promise<boolean> {
+    type Car = { status?: string } | null;
+    let car: Car;
+    try {
+      car = (await this.read(this.trainCarPath(number))) as Car;
+    } catch (caught) {
+      if (!(caught instanceof ForgeError)) throw caught;
+      if (caught.failure === "not-found") return false;
+      // A plan or project without merge trains may refuse the read itself: it holds nothing.
+      if (caught.failure === "permission" && !(await this.trainsEnabled())) return false;
+      throw caught;
+    }
+    const holds = TRAIN_HOLDS.get(car?.status ?? "");
+    if (holds === undefined) {
+      throw new ForgeError(
+        "transient",
+        `${this.place}'s answer about merge request !${number}'s place in the merge train could not be read.`,
+      );
+    }
+    return holds;
+  }
+
+  /**
+   * The commit a merged request left the target branch at, read from the request's own car: the
+   * car's pipeline sha when the train merged it, "direct" when GitLab skipped the train for it
+   * (`skip_merged`) or has no car for it. GitLab keeps the car of a request its train merged, so a
+   * 404 means no train merged it. A car that names no commit and a read that fails another way
+   * show nothing.
+   */
+  private async mergedTrainCommit(number: number): Promise<string | undefined | "direct"> {
+    let car: { status?: string; pipeline?: { sha?: unknown } | null } | null;
+    try {
+      car = (await this.read(this.trainCarPath(number))) as typeof car;
+    } catch (caught) {
+      if (!(caught instanceof ForgeError)) throw caught;
+      return caught.failure === "not-found" ? "direct" : undefined;
+    }
+    if (car?.status === "skip_merged") return "direct";
+    const sha = car?.pipeline?.sha;
+    return car?.status === "merged" && typeof sha === "string" && isFullCommitId(sha)
+      ? sha
+      : undefined;
+  }
+
+  private trainCarPath(iid: number): string {
+    return `${this.projectPath()}/merge_trains/merge_requests/${iid}`;
+  }
+
+  async mergesOnTrain(version: { number: number; headSha: string }): Promise<boolean> {
+    if (!(await this.trainsEnabled())) return false;
+    // Where trains are not enforced, GitLab merges a queued request directly when asked to, past
+    // the train, and restarts the cars behind it.
+    if (await this.inMergeTrain(version.number)) return true;
+    // GitLab's train takes only a head with a pipeline and answers 400 otherwise, while a project
+    // whose trains are on but not enforced still merges that request directly.
+    const request = await this.mergeRequest(version.number);
+    const pipeline = request.head_pipeline;
+    if (pipeline === null) return false;
+    // An omitted pipeline is not an absent one: neither path may be taken on a guess.
+    if (pipeline === undefined || typeof pipeline.sha !== "string")
+      throw new ForgeError(
+        "transient",
+        `${this.place} did not say whether merge request !${version.number} has a pipeline.`,
+      );
+    // GitLab matches a merged-results pipeline by its source head as well as by its own commit.
+    if (pipeline.sha === version.headSha || pipeline.source_sha === version.headSha) return true;
+    const project =
+      pipeline.project_id === undefined ? this.projectPath() : `/projects/${pipeline.project_id}`;
+    // Only this request's own merged-result pipeline, through the commit it made, or its own train
+    // pipeline can stand for the head; any other pipeline on another commit is another head's.
+    if (typeof pipeline.ref !== "string")
+      throw new ForgeError(
+        "transient",
+        `${this.place} did not say which ref merge request !${version.number}'s pipeline ran on.`,
+      );
+    const ref = MERGE_REQUEST_REF.exec(pipeline.ref);
+    if (!ref || Number(ref[1]) !== version.number || ref[2] === "head") return false;
+    // A train rebases a fast-forward request onto the car ahead, so its pipeline's commit need not
+    // name the head at all; only a request that went through the train has one.
+    if (ref[2] === "train") return true;
+    // A merged-results commit that cannot be read is unknown, never another head's pipeline.
+    let commit: { parent_ids?: unknown } | null;
+    try {
+      commit = (await this.read(
+        `${project}/repository/commits/${encodeURIComponent(pipeline.sha)}`,
+      )) as typeof commit;
+    } catch (caught) {
+      if (!(caught instanceof ForgeError && caught.failure === "not-found")) throw caught;
+      commit = null;
+    }
+    if (!Array.isArray(commit?.parent_ids))
+      throw new ForgeError(
+        "transient",
+        `${this.place} did not show whether merge request !${version.number}'s pipeline is for the approved head.`,
+      );
+    return commit.parent_ids.includes(version.headSha);
+  }
+
+  private async trainsEnabled(): Promise<boolean> {
+    const project = (await this.read(this.projectPath())) as {
+      merge_trains_enabled?: boolean;
+    } | null;
+    return project?.merge_trains_enabled === true;
+  }
+
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {
     const request = await this.mergeRequest(numbered(change, this.place));
     const current = this.changeOf(request);
@@ -743,10 +938,23 @@ export class GitLabForge implements Forge {
     const commit = request.merge_commit_sha ?? request.squash_commit_sha;
     const head =
       typeof request.sha === "string" && isFullCommitId(request.sha) ? request.sha : undefined;
-    const mergedSha =
+    let mergedSha =
       commit || ((request.squash_on_merge ?? request.squash) === true ? undefined : head);
+    // A merge train rebases a fast-forward merge, so its commit is not the request's head and no
+    // diff version's start bounds it; a car GitLab marks skipped or has none for shows the merge
+    // direct. A batch's merge is always direct, so its readback reads no car.
+    let viaTrain = false;
+    if (merged && !commit && mergedSha !== undefined && !options?.direct) {
+      const car = await this.mergedTrainCommit(number);
+      if (car !== "direct") {
+        viaTrain = true;
+        mergedSha = car;
+      }
+    }
     const mergedFrom =
-      mergedSha !== undefined && mergedSha === head ? fastForwardStart(request) : undefined;
+      !viaTrain && mergedSha !== undefined && mergedSha === head
+        ? fastForwardStart(request)
+        : undefined;
     const readiness = readinessOf(request);
     const open = request.state === "opened" || request.state === "locked";
     const part = (name: "reviewers" | "approvals") =>

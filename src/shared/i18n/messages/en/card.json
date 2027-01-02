@@ -1300,6 +1300,8 @@
   "cardThreadWrittenBy": "Written by {label}",
   "cardThreadWrittenByAfterClose": "Written by {label}, after the card closed",
   "cardTradeoffTable": "The tradeoff as a table",
+  "cardTrainCommitWords": "{place} merges this project through a merge train, which writes the merge or squash commit from the project's own templates. A commit subject and body saved for this change are not sent.",
+  "cardTrainCommitWordsMaybe": "If {place} merges this project through a merge train, it writes the merge or squash commit from the project's own templates, and a commit subject and body saved for this change are not sent.",
   "cardUpdateChanges": "What changes",
   "cardUpdateFileCut": "Only the changed part is shown. The rest of the file is the same.",
   "cardUpdateFileUnshown": "It is not text, or too long to show here.",

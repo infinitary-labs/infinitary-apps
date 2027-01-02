@@ -172,6 +172,39 @@ export class GitLabClient {
     what: string,
     beforeSend?: () => void,
   ): Promise<unknown> {
+    const { response, uncertain } = await this.written(method, path, body, what, beforeSend);
+    try {
+      const text = await this.bounded(response, GITLAB_READ_MAX_BYTES);
+      return text ? (JSON.parse(text) as unknown) : null;
+    } catch {
+      throw uncertain();
+    }
+  }
+
+  /**
+   * The same write where GitLab's success says everything in its status. Its
+   * body is dropped unread, so one too large or garbled cannot turn a
+   * confirmed write into an unknown one.
+   */
+  async writeStatus(
+    method: string,
+    path: string,
+    body: unknown,
+    what: string,
+    beforeSend?: () => void,
+  ): Promise<number> {
+    const { response } = await this.written(method, path, body, what, beforeSend);
+    void response.body?.cancel().catch(() => {});
+    return response.status;
+  }
+
+  private async written(
+    method: string,
+    path: string,
+    body: unknown,
+    what: string,
+    beforeSend?: () => void,
+  ): Promise<{ response: Response; uncertain: () => ForgeWriteError }> {
     const token = await this.options.token();
     if (!token)
       throw new ForgeWriteError("failed", "sign-in", notSignedInText(this.place, this.host));
@@ -201,12 +234,7 @@ export class GitLabClient {
         `${this.place} answered ${response.status} to ${method} ${path.split("?")[0]}${said ? `: ${said}` : ""}`,
       );
     }
-    try {
-      const text = await this.bounded(response, GITLAB_READ_MAX_BYTES);
-      return text ? (JSON.parse(text) as unknown) : null;
-    } catch {
-      throw uncertain();
-    }
+    return { response, uncertain: () => uncertain() };
   }
 
   /**

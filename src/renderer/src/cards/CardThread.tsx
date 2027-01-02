@@ -832,7 +832,7 @@ export function ThreadCue({
       turns ? newReplies(s.cardSides[cardId], othersIn(s.threads[cardId])) : 0,
     ),
     messages: useShellStore((s) => s.threads[cardId]) ?? [],
-  });
+  }, true);
   const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
   const waiting = useThreadWait(card);
   const doing = useReplyDoing(card, messages, working === true);

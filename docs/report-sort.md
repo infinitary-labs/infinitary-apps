@@ -283,6 +283,7 @@ A record cancelled from its record or stall card runs the sweep at once, as ever
 A crewmate names a wait itself in its report: `report`'s top-level `waits_on` lists the keys of open tasks its work cannot go on without, and each is recorded as a `blocks` link from that task, actor crewmate, which holds its start and merge until that task closes (`TaskService.graph.linkWaits`, INF-1428, INF-3167).
 A key whose work moved through `replaced-by` links is recorded on the task carrying it now, and refused, naming that task, when it is already done.
 The report is refused, with nothing linked, when a key is unknown, closed, its own task, or would close a cycle, or beside `finished`.
+A reviewer's finding names such a wait in its `waitsOn`, recorded on the change it reads the same way (`docs/delivery-rigor.md`, "A finding that waits on other work").
 The app never reads the report's words for a wait.
 Removing a `blocks` wait through `link_tasks remove` clears both its graph edge and any standing baseline diagnosis reference to that owner, preserving the failed readings and diagnosis evidence.
 Other dependency owners and historical diagnoses whose waits no longer stand remain unchanged.

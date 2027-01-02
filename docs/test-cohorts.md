@@ -136,6 +136,7 @@ dynamic,
 `require` or `vi.importActual`.
 A new module of that kind joins the plugin's pattern.
 It also refuses an import of a test helper that drives real git (`tests/helpers/crewHarnessGit.ts`,
+`reviewedBuilder.ts`,
 `placedWorld.ts`,
 `phoneScene.ts`,
 `homeMoveHarness.ts`,

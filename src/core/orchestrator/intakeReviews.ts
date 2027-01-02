@@ -18,11 +18,12 @@ import { TaskService } from "../tasks/taskService";
 import { briefCarriesPictures } from "./crewBrief";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { TaskIntakeHost } from "./intake";
-import { renderReviewBrief, type SpawnConstraint, type SpawnIntent } from "./intentBrief";
+import type { SpawnConstraint, SpawnIntent } from "./intentBrief";
 import { critiqueFacts } from "./planCritiqueFacts";
 import { PLAN_CRITIQUE, planCritiqueOf, recordCritiqueRun, refreshPlanCard } from "./planCritiques";
 import { renderPlanCritiqueBrief } from "./planCritiqueWords";
 import { reviewAvoids } from "./reviewAvoids";
+import { briefRuleLines, reviewBriefParts } from "./reviewBrief";
 import {
   acceptedValidationOf,
   carryPassedReview,
@@ -179,11 +180,8 @@ export class IntakeReviews {
       userWords: input.intent.userWords || builder.intent?.userWords || "",
       goal: `Review the change for "${builder.title}" and report findings.`,
     };
-    const brief = renderReviewBrief(
-      intent,
-      delivery,
-      passedHead ? { ...facts, passedHead } : facts,
-    );
+    const built = reviewBriefParts(intent, delivery, passedHead ? { ...facts, passedHead } : facts);
+    const brief = built.parts.flatMap((part) => part.lines).join("\n");
     const taskId = randomUUID().slice(0, 8);
     const title = shortTaskTitle(`Review: ${builder.title}`);
     // The host establishes the kind: a review is never classified, and its
@@ -257,6 +255,7 @@ export class IntakeReviews {
           ...(facts.changeReading ? { reviewChange: facts.changeReading } : {}),
           ...(facts.changeLines ? { reviewLines: facts.changeLines } : {}),
           ...(passedHead ? { passedHead } : {}),
+          briefRuleLines: briefRuleLines(built.parts),
           validationAssignment: validationAssignment(builder.delivery?.liveValidation, headSha),
         });
         storeFilesTree(this.options.tasks, builder.id, headSha, facts.filesTree);

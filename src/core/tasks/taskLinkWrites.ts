@@ -96,7 +96,11 @@ export class TaskLinkWrites {
     holdsMerge = false,
   ): boolean {
     const at = this.writer.now();
-    const run = this.writer.write(() => this.insertLink(fromId, toId, type, actor, at, holdsMerge));
+    const run = this.writer.write(() => {
+      const created = this.insertLink(fromId, toId, type, actor, at, holdsMerge);
+      if (!created && type === "blocks") this.claimWait(fromId, toId, at);
+      return created;
+    });
     return run();
   }
 
@@ -109,9 +113,29 @@ export class TaskLinkWrites {
   linkWaits(waiterId: string, blockerIds: readonly string[], actor: TaskEventActor): string[] {
     const at = this.writer.now();
     const run = this.writer.write(() =>
-      blockerIds.filter((fromId) => this.insertLink(fromId, waiterId, "blocks", actor, at)),
+      blockerIds.filter((fromId) => {
+        const created = this.insertLink(fromId, waiterId, "blocks", actor, at);
+        if (!created) this.claimWait(fromId, waiterId, at);
+        return created;
+      }),
     );
     return run();
+  }
+
+  /**
+   * Keeps that a writer named the standing wait of `waiterId` on `fromId`
+   * again, and when (`TaskDelivery.waitClaims`): the link is theirs too, so
+   * a review's record that wrote it first no longer ends it alone.
+   */
+  private claimWait(fromId: string, waiterId: string, at: number): void {
+    const record = this.writer.mustGet(waiterId);
+    if (!record.delivery) return;
+    const others = (record.delivery.waitClaims ?? []).filter((claim) => claim.task !== fromId);
+    this.writer.patch(waiterId, {
+      delivery: this.writer.mergeDelivery(record, {
+        waitClaims: [...others, { task: fromId, at }],
+      }),
+    });
   }
 
   unlink(fromId: string, toId: string, type: TaskLinkType, actor: TaskEventActor): boolean {
@@ -255,8 +279,17 @@ export class TaskLinkWrites {
     actor: TaskEventActor,
     at: number,
   ): boolean {
+    let joined = false;
     try {
-      this.insertLink(next.fromId, next.toId, "blocks", actor, at, link.holdsMerge, link.createdAt);
+      joined = !this.insertLink(
+        next.fromId,
+        next.toId,
+        "blocks",
+        actor,
+        at,
+        link.holdsMerge,
+        link.createdAt,
+      );
     } catch (caught) {
       if (caught instanceof TaskGraphRefusal) return false;
       throw caught;
@@ -271,7 +304,15 @@ export class TaskLinkWrites {
       actor,
       kind: "unlinked",
       text: englishOf(line),
-      data: { fromId: link.fromId, type: "blocks", movedTo, said: line },
+      // A wait that joins one standing there names when it began, so a
+      // review ends the joined link only while both waits were its own (`madeWaitLinks`).
+      data: {
+        fromId: link.fromId,
+        type: "blocks",
+        movedTo,
+        ...(joined ? { joined: link.createdAt } : {}),
+        said: line,
+      },
       ref: link.fromId,
       feed: false,
     });

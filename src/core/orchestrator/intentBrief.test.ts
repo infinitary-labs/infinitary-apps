@@ -400,7 +400,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
       "Your verdict is the typed review record on infinitary-task-axi report.validation with kind review, head 0123456789abcdef0123456789abcdef01234567 and revision 0, never a line of the report text. code: clear when nothing needs a fix, findings when at least one finding blocks, blocked when you could not review.",
     );
     expect(brief).toContain(
-      "findings: one entry per finding - id, severity (error: should absolutely not get merged; warning: worth addressing but can be done in a follow up; info: nice to have), file and line, one sentence of text, and an action",
+      "findings: one entry per finding - id, severity (error: should absolutely not get merged; warning: worth addressing but can be done in a follow up; info: nice to have), file and line, one sentence of text, an action, and waitsOn only for an auto-fix at error or warning the builder cannot make at this version because an open task other than this change owns its cause: that task's key.",
     );
     // INF-5510's plan, piece 1 (captain: "a decision is mine only if i would
     // lose something in any case"; settle line small-only): a noticeable

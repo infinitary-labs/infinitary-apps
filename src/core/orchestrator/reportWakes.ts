@@ -28,9 +28,11 @@ import {
   unstartedReviewWords,
 } from "./carefulReview";
 import { type CiReadingFact, ciFactWords } from "./ciFact";
+import { RESEND_AFTER_WAIT } from "./findingWaits";
 import { type HeldMergeFact, heldMergeWords } from "./heldMergeWake";
 import { REVIEW_FIX_RULES } from "./intentBrief";
 import { withReaderDataReminder } from "./readerData";
+import { WAIT_TO_FIRST_MATE } from "./reviewBrief";
 import { grownFrom, type ReviewHistoryEntry, renderReviewHistory } from "./reviewHistory";
 import { rulePointerText, type WakeRule } from "./rulePointer";
 import type { KindWords, WakeKeyedTask, WakeTask } from "./wakes";
@@ -55,6 +57,30 @@ export type ReportFacts =
        * when it brings the captain's answer, which no verdict on the version has read.
        */
       at?: { revision: number; stateRevision: number };
+      /**
+       * The reviewer's computer cannot keep a finding's wait on another task
+       * (`keepsFindingWaits`): a `reread` or `card` names no waitsOn and sends such a
+       * finding to the first mate.
+       */
+      noWaitsOn?: true;
+    }
+  | {
+      /**
+       * A review finding kept waiting on another open task's work
+       * (docs/delivery-rigor.md, "A finding that waits on other work"): the
+       * builder's one word of it per finding and task, since it asks no fix.
+       */
+      kind: "finding-waits";
+      /** The finding's id, by which a later verdict that keeps the wait no more takes its word back. */
+      id: string;
+      /** The review that keeps it, by key. */
+      review: string;
+      /** The version the review read. */
+      head: string;
+      /** The finding as one line (`renderFinding`). */
+      finding: string;
+      /** The open task that owns its cause, by key and title. */
+      dependency: { key: string; title: string };
     }
   | {
       kind: "requested-response";
@@ -321,7 +347,21 @@ export function reviewFindingsNext(): string {
  * problem a person would see and answers replies under the card; the
  * finding as recorded folds, with its file and version.
  */
-export const REVIEW_CARD_RULES = `Put the findings above to the captain on ONE decision card for this round with ${appTool("emit_card")}: the app labels it Review finding beside the builder's facts and sends the captain's choice straight to the builder. Leave off the card, and settle yourself, a finding the user's own words, the approved plan or the decisions above already answer; one whose recommended way is the approved plan or the user's words as written is settled too, so record it as auto-fix in a new review record at this head, which sends it to the builder as a fix, and raise no card this turn: the host's next handoff carries only the findings still left for the captain. Never settle that way a finding the builder's answer at the same version disputes, or says it cannot make: it stays on the card for the captain. A finding the builder already has as a fix from this version stays out of that new record until the builder answers it: the host refuses a record that sends it again. If your Review finding card from an earlier round is still open, revise it in place under its id, keeping each question still waiting on it, instead of raising a second card. Before asking a question an earlier round's card asked, read that card with ${appTool("tasks")} card: the decisions above were written when this round started, so a later answer shows only there. If the captain answered it, that answer settles it: raise no card for it and report it settled by that answer. Start the title with Review of the builder's key. Open with a short paragraph, two sentences at most, reminding the captain what the builder's task set out to do and why, from the user's words and the builder's goal, for someone coming back to it from other work: its aim, not what this review found. Then one sentence says how many choices wait and whether people using the project will notice; nothing else comes before the first question. For each finding, a fieldset whose legend asks the question, beside a plain seriousness tag in <span class="inf-muted">: Serious for an error, Worth fixing for a warning, Minor otherwise. Under the legend, one figure of what happens now, drawn from the change you read on one concrete example a person using the project would see, with at most one sentence beside it. Then one option per way in a dozen words at most, its rough size after the words: one is what the code does now, marked data-inf-current - add Leave it as built when no listed way is - and data-inf-recommended marks your pick. Under the options, the tradeoff table of the card rules is required, with the as-built option's row and the headings your finding weighed; its pick line also gives your reason, the line in fifteen words or fewer; a question only the captain can approve is one yes or no with no table, and never whether a live check may run: the builder asks that on its own check card. A builder's view, only when the builder gave one, takes its own line under the builder's name. Last, a details whose summary is The finding as recorded, holding its seriousness, file, reviewed version and your finding's text as recorded. After the questions, when this round settled any finding a person would notice without asking, one details whose summary is Settled without asking you with their count lists each: what was found, what was done and why the captain was not asked. A reply under the card comes to you: answer it from the change you read. Once the card is up, report without a new review record, then stay idle.`;
+export const REVIEW_CARD_RULES = reviewCardRules(false);
+
+/**
+ * The card rules, by whether the reviewer's computer can keep a finding's
+ * wait on another task (`keepsFindingWaits`): where it cannot, such a
+ * finding goes to the first mate instead.
+ */
+function reviewCardRules(noWaitsOn: boolean): string {
+  // i18n-exempt: served to the reviewer crewmate in its card handoff, stays English
+  const owned = noWaitsOn
+    ? "keep it off the card, and since this computer's Infinitary cannot keep that wait in a review record, name that task and the finding with needs_firstmate in your report."
+    : "record that one in a new review record at this head with the task's key in waitsOn, and keep it off the card.";
+  // i18n-exempt: served to the reviewer crewmate in its card handoff, stays English
+  return `Put the findings above to the captain on ONE decision card for this round with ${appTool("emit_card")}: the app labels it Review finding beside the builder's facts and sends the captain's choice straight to the builder. Leave off the card, and settle yourself, a finding the user's own words, the approved plan or the decisions above already answer; one whose recommended way is the approved plan or the user's words as written is settled too, so record it as auto-fix in a new review record at this head, which sends it to the builder as a fix, and raise no card this turn: the host's next handoff carries only the findings still left for the captain. Never settle that way a finding the builder's answer at the same version disputes, or says it cannot make: it stays on the card for the captain, unless an open task other than this change owns its cause, which no answer of the captain's clears: ${owned} A finding the builder already has as a fix from this version stays out of that new record until the builder answers it: the host refuses a record that sends it again.${noWaitsOn ? "" : ` ${RESEND_AFTER_WAIT}.`} If your Review finding card from an earlier round is still open, revise it in place under its id, keeping each question still waiting on it, instead of raising a second card. Before asking a question an earlier round's card asked, read that card with ${appTool("tasks")} card: the decisions above were written when this round started, so a later answer shows only there. If the captain answered it, that answer settles it: raise no card for it and report it settled by that answer. Start the title with Review of the builder's key. Open with a short paragraph, two sentences at most, reminding the captain what the builder's task set out to do and why, from the user's words and the builder's goal, for someone coming back to it from other work: its aim, not what this review found. Then one sentence says how many choices wait and whether people using the project will notice; nothing else comes before the first question. For each finding, a fieldset whose legend asks the question, beside a plain seriousness tag in <span class="inf-muted">: Serious for an error, Worth fixing for a warning, Minor otherwise. Under the legend, one figure of what happens now, drawn from the change you read on one concrete example a person using the project would see, with at most one sentence beside it. Then one option per way in a dozen words at most, its rough size after the words: one is what the code does now, marked data-inf-current - add Leave it as built when no listed way is - and data-inf-recommended marks your pick. Under the options, the tradeoff table of the card rules is required, with the as-built option's row and the headings your finding weighed; its pick line also gives your reason, the line in fifteen words or fewer; a question only the captain can approve is one yes or no with no table, and never whether a live check may run: the builder asks that on its own check card. A builder's view, only when the builder gave one, takes its own line under the builder's name. Last, a details whose summary is The finding as recorded, holding its seriousness, file, reviewed version and your finding's text as recorded. After the questions, when this round settled any finding a person would notice without asking, one details whose summary is Settled without asking you with their count lists each: what was found, what was done and why the captain was not asked. A reply under the card comes to you: answer it from the change you read. Once the card is up, report without a new review record, then stay idle.`;
+}
 
 /**
  * What the host did with a builder's report for its open review (INF-9867):
@@ -740,11 +780,28 @@ export function outgrownFixRule(first: RoundLines): string {
   return `The change has grown since its first reviewed round, a change of ${roundLinesWords(first)}. Before making these fixes, weigh the whole change - its lines and what it builds - against the approved plan it is built from, any size estimate and the captain's choices since: once it has clearly outgrown them and a fix here would extend that same design, leave that fix unmade and say so in your report, with the change's size against the plan, so it returns to your reviewer, who asks the captain; raise no card of your own about it while the review is open. Growth that only finishes what the plan named, or that an answer of the captain's already accepted, is not outgrowing it.`;
 }
 
+/**
+ * The reread rules, by whether the reviewer's computer can keep a
+ * finding's wait on another task (`keepsFindingWaits`).
+ */
+function rereadRules(noWaitsOn: boolean): string {
+  // i18n-exempt: served to the reviewer crewmate in its handoff, stays English
+  const owned = noWaitsOn
+    ? `${WAIT_TO_FIRST_MATE}. Otherwise`
+    : "keep that one with the task's key in waitsOn, which asks the captain nothing. Without waitsOn,";
+  // i18n-exempt: served to the reviewer crewmate in its handoff, stays English
+  const settled = noWaitsOn
+    ? "it goes to the first mate the same way."
+    : "it keeps waitsOn the same way, since the builder runs the check again once that work lands and fixes none of it.";
+  // i18n-exempt: served to the reviewer crewmate in its handoff, stays English
+  return `Read the builder's changed head, evidence revision or validation state assigned to this turn, and the captain's newest answer on your Review finding card in the history. When nothing changed since your last verdict and no answer of the captain's is new, this is the builder's answer to your findings at the same version, such as a dispute or a fix only the first mate can route: judge it and record a typed review at this head, keeping each finding the answer leaves open and dropping one it settles. A finding you keep that this answer disputes, or says it cannot make, becomes an ask-user finding for the captain, never the same auto-fix again, unless an open task other than this change owns its cause, as when a check the project requires before a push fails in that task's work: ${owned} the host refuses a review that keeps as auto-fix a finding id it already sent the builder at this version, unless the captain answered or replied under your card since, so record that finding as ask-user or drop it if the answer settles it; a finding with a new id still goes to the builder as a fix.${noWaitsOn ? "" : ` ${RESEND_AFTER_WAIT}.`} A code pass already recorded at this head makes this a proof read only. A finding you settled without asking that the builder's report disputes becomes an ask-user finding in your review, unless an open task other than this change owns its cause: ${settled} Read only the difference after an earlier code pass. The review history carries the captain's latest decisions. Report your typed review; the host delivers it directly to the builder. Escalate only a decision or a handoff you cannot complete. ${REVIEW_PAUSE_RULE}`;
+}
+
 export const REVIEW_HANDOFF_NEXT = {
-  fix: `${REVIEW_FIX_RULES}. Repair only the auto-fix findings in this handoff. ${SETTLED_FINDINGS_RULES} The captain's latest decisions in the history govern. Commit and report the fix without pushing; the host returns a changed head, evidence revision or validation state directly to your reviewer, though not an effect's started, succeeded or failed record. Put progress in ${appTool("note_progress")}, never a report: a report without a check-back hands your newest version to your reviewer, so report the fix ready once it is committed, even while your own test run continues in the background. A report with no new commit, such as a dispute or a finding whose fix only the first mate can route, also returns to your reviewer, once per verdict, except while the captain decides: while the verdict that sent this fix holds an ask-user finding, or your reviewer's question card or your merge card is up, it returns to no reviewer, so restate that answer in your report after the captain answers. Once the captain's merge click came after that verdict, it returns to no reviewer either. Do not ask the first mate to relay either. Use needs_firstmate for work the first mate itself must route, such as steering another task, for a handoff you cannot complete, or to reach the first mate while your work runs; a report without a check-back still returns to your reviewer beside it. A report that names a check-back returns to no reviewer, even with a new commit, and your next report without one returns your newest version, so leave check_back off a fix or answer your reviewer must read; needs_firstmate beside a check-back reaches only the first mate, and without it that report wakes no one. A turn's closing words while your work still runs return to no one and wake no one. ${REVIEW_PAUSE_RULE}`,
+  fix: `${REVIEW_FIX_RULES}. Repair only the auto-fix findings in this handoff. ${SETTLED_FINDINGS_RULES} The captain's latest decisions in the history govern. Commit and report the fix without pushing; the host returns a changed head, evidence revision or validation state directly to your reviewer, though not an effect's started, succeeded or failed record. Put progress in ${appTool("note_progress")}, never a report: a report without a check-back hands your newest version to your reviewer, so report the fix ready once it is committed, even while your own test run continues in the background. A report with no new commit, such as a dispute, a finding whose fix only the first mate can route, or one you cannot make because an open task owns its cause, named by its key, also returns to your reviewer, once per verdict, except while the captain decides: while the verdict that sent this fix holds an ask-user finding, or your reviewer's question card or your merge card is up, it returns to no reviewer, so restate that answer in your report after the captain answers. Once the captain's merge click came after that verdict, it returns to no reviewer either. Do not ask the first mate to relay either. Use needs_firstmate for work the first mate itself must route, such as steering another task, for a handoff you cannot complete, or to reach the first mate while your work runs; a report without a check-back still returns to your reviewer beside it. A report that names a check-back returns to no reviewer, even with a new commit, and your next report without one returns your newest version, so leave check_back off a fix or answer your reviewer must read; needs_firstmate beside a check-back reaches only the first mate, and without it that report wakes no one. A turn's closing words while your work still runs return to no one and wake no one. ${REVIEW_PAUSE_RULE}`,
   proof: `The code passed. Run live proof once after this code review, then report without pushing. The host returns the proof to this reviewer. If this reviewer already read it and found it short, repair the reported gap and rerun only affected proof. If the only missing proof requires a pushed branch, push and finish it beside the checks before the merge card. Resource consent and every captain decision still apply. ${REVIEW_PAUSE_RULE}`,
   ship: `The review passed. Follow your brief's delivery for the reviewed version, then show its completion card. A local-only change needs no push or pull request. Do not bring it up to date merely because the default branch moved. Passing review grants no merge consent. ${SETTLED_FINDINGS_RULES}`,
-  reread: `Read the builder's changed head, evidence revision or validation state assigned to this turn, and the captain's newest answer on your Review finding card in the history. When nothing changed since your last verdict and no answer of the captain's is new, this is the builder's answer to your findings at the same version, such as a dispute or a fix only the first mate can route: judge it and record a typed review at this head, keeping each finding the answer leaves open and dropping one it settles. A finding you keep that this answer disputes, or says it cannot make, becomes an ask-user finding for the captain, never the same auto-fix again: the host refuses a review that keeps as auto-fix a finding id it already sent the builder at this version, unless the captain answered or replied under your card since, so record that finding as ask-user or drop it if the answer settles it; a finding with a new id still goes to the builder as a fix. A code pass already recorded at this head makes this a proof read only. A finding you settled without asking that the builder's report disputes becomes an ask-user finding in your review. Read only the difference after an earlier code pass. The review history carries the captain's latest decisions. Report your typed review; the host delivers it directly to the builder. Escalate only a decision or a handoff you cannot complete. ${REVIEW_PAUSE_RULE}`,
+  reread: rereadRules(false),
   get card() {
     return REVIEW_CARD_RULES;
   },
@@ -780,12 +837,27 @@ export function reviewHandoffOf(facts: { kind: string }): ReviewHandoffData | un
   };
 }
 
+/** What a handoff asks next: a reviewer whose computer cannot keep a finding's wait hears its own reread and card rules. */
+function handoffNext(facts: Extract<ReportFacts, { kind: "review-handoff" }>): string {
+  if (facts.noWaitsOn && facts.stage === "reread") return rereadRules(true);
+  if (facts.noWaitsOn && facts.stage === "card") return reviewCardRules(true);
+  return REVIEW_HANDOFF_NEXT[facts.stage];
+}
+
+/** A waiting finding's one word to its builder, in the crewmate's words. */
+function renderFindingWaits(facts: Extract<ReportFacts, { kind: "finding-waits" }>): string {
+  const { key, title } = facts.dependency;
+  // i18n-exempt: served to the crewmate as its steer, stays English
+  return `Your review ${facts.review} keeps this finding at ${facts.head} waiting on ${key} "${title}", the open task that owns its cause:\n${facts.finding}\nNo fix is asked of you for it. It holds your change until ${key}'s work lands, and you hear when ${key} closes: then bring your change up to date, run the check the finding names again and report its result, which returns to your review once, at this version too, even after an earlier answer of yours went. If the cause is in your own change and not in ${key}'s work, report that now with what shows it: your report at this version returns to your review.`;
+}
+
 export const REPORT_WORDS: KindWords<ReportFacts> = {
   "review-handoff": (facts) => {
     const grown = facts.stage === "fix" ? grownFrom(facts.history, facts.lines) : undefined;
     // i18n-exempt: served to the crewmate in its handoff, stays English
-    return `Host handoff from ${facts.from} at ${facts.head}: ${facts.excerpt}${facts.lines ? `\nThe host counted the whole change at ${facts.head}: ${roundLinesWords(facts.lines)}.` : ""}${facts.findings?.length ? `\n${facts.stage === "card" ? "Findings for the captain" : "Auto-fix findings"}:\n${facts.findings.map((line) => `- ${line}`).join("\n")}` : ""}${facts.history?.length ? `\n${renderReviewHistory(facts.history)}\n` : ""}\n${REVIEW_HANDOFF_NEXT[facts.stage]}${grown ? `\n${outgrownFixRule(grown)}` : ""}`;
+    return `Host handoff from ${facts.from} at ${facts.head}: ${facts.excerpt}${facts.lines ? `\nThe host counted the whole change at ${facts.head}: ${roundLinesWords(facts.lines)}.` : ""}${facts.findings?.length ? `\n${facts.stage === "card" ? "Findings for the captain" : "Auto-fix findings"}:\n${facts.findings.map((line) => `- ${line}`).join("\n")}` : ""}${facts.history?.length ? `\n${renderReviewHistory(facts.history)}\n` : ""}\n${handoffNext(facts)}${grown ? `\n${outgrownFixRule(grown)}` : ""}`;
   },
+  "finding-waits": (facts) => renderFindingWaits(facts),
   "requested-response": (facts) =>
     `${REQUESTED_RESPONSE_OPENING}${facts.responseId} to request ${facts.requestId} for task ${facts.taskId}, submitted by task ${facts.contributorTask} (${facts.status}). Request: ${facts.question}\nResponse: ${facts.excerpt}\nThis is a saved response, independent of later reports and continuing work. Handling acknowledges delivery, not correctness. ${requestedResponseNext(facts)}`,
   "response-missing": (facts) =>

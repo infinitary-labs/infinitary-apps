@@ -318,7 +318,13 @@ since the model answers on that sign-in.
 
 A crewmate's turn that fails with `contextOverflow` is no provider outage either (`CrewRenewals.recoverContext`).
 The first one lets the full conversation go, keeps its file, and opens a fresh one through the conversation restart path (`changed: "context"`), which tells the crewmate why, serves its brief, and names where the earlier transcript is kept.
-The rows the failed turn held go again once, as the fresh conversation's first turn, except the brief row, which the restart already serves; a failed turn that held only the brief still takes that turn.
+The rows the failed turn held go again once,
+as the fresh conversation's first turn,
+except the brief's words,
+the row its `briefed` event names,
+which the restart already serves,
+so a brief that carries the captain's pictures goes again as its pictures alone;
+a failed turn that held only the brief still takes that turn.
 The feed says so, and the first mate is not woken.
 Where the provider refused to summarize it (`summaryRefused`),
 the restart,

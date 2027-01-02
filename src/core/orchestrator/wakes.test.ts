@@ -598,7 +598,7 @@ describe("renderWake", () => {
         },
       }),
     ).toContain(
-      "Never settle that way a finding the builder's answer at the same version disputes, or says it cannot make: it stays on the card for the captain.",
+      "Never settle that way a finding the builder's answer at the same version disputes, or says it cannot make: it stays on the card for the captain, unless an open task other than this change owns its cause, which no answer of the captain's clears: record that one in a new review record at this head with the task's key in waitsOn, and keep it off the card.",
     );
     expect(report({ key: "FI3-9", verdict: "blocked" })).toContain(
       "Its open review FI3-9 last returned blocked at an unrecorded head.",
@@ -652,6 +652,27 @@ describe("renderWake", () => {
     expect(REVIEW_HANDOFF_NEXT.fix).toContain(
       "Once the captain's merge click came after that verdict, it returns to no reviewer either.",
     );
+  });
+
+  // A reviewer on a computer whose report drops a finding's waitsOn hears
+  // rules that never name it and send such a finding to the first mate.
+  it("names no finding's wait to a reviewer whose computer cannot keep it", () => {
+    for (const stage of ["reread", "card"] as const) {
+      const handoff = (noWaitsOn?: true) =>
+        renderWake({
+          facts: {
+            kind: "review-handoff",
+            from: "FI3-9",
+            head: "0123456789ab",
+            stage,
+            excerpt: "The answer leaves a finding.",
+            ...(noWaitsOn ? { noWaitsOn } : {}),
+          },
+        });
+      expect(handoff()).toContain("waitsOn");
+      expect(handoff(true)).not.toContain("waitsOn");
+      expect(handoff(true)).toContain("cannot keep that wait in a review record");
+    }
   });
 
   /** A Firstmate lane holding one raw payload, as a build wrote it to the column. */

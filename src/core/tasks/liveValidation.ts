@@ -199,6 +199,8 @@ export function recordValidation(
     asks?: Parameters<typeof waitingCheckQuestion>[2];
     /** The task's project and branch now, which a publication approval is tied to. */
     publication?: BranchPublication;
+    /** The waits a review's record newly linked, with when each was written (`ReportIntake.recordWithWaits`). */
+    linkedWaits?: readonly { task: string; at: number }[];
   },
 ): LiveValidation {
   const state = structuredClone(previous ?? emptyValidation());
@@ -342,6 +344,16 @@ export function recordValidation(
         fail(
           "Code findings needs a finding that blocks (error, warning or ask-user); report code clear and keep the notes as findings.",
         );
+      // A finding that waits on other work holds the change until that work
+      // lands and the builder runs its check again; the builder fixes none of it.
+      const waiting = input.findings?.find(
+        (finding) =>
+          finding.waitsOn && (finding.action !== "auto-fix" || finding.severity === "info"),
+      );
+      if (waiting)
+        fail(
+          `Finding ${waiting.id} names waitsOn, which only an auto-fix finding at error or warning carries: a check the builder runs again once that work lands, never a fix of that work. A question for the captain or a note waits on no task; drop waitsOn from it.`,
+        );
       const judged = state.runs.find((run) => run.revision === input.revision);
       if (judged) {
         const problem = reviewVerdictProblem(state, judged, input.verdict);
@@ -353,6 +365,9 @@ export function recordValidation(
         at: context.at,
         scenarioRevision: assigned.scenarioRevision,
         stateRevision: assigned.stateRevision ?? 0,
+        ...(context.linkedWaits?.length
+          ? { linkedWaits: context.linkedWaits.map((wait) => ({ ...wait })) }
+          : {}),
       });
       break;
     }

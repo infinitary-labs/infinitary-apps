@@ -145,6 +145,9 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/doneClose.ts": [
       stands("owns", "a close reads the working copy on the computer the task's record names, wherever it holds one", 1),
     ],
+    "src/core/orchestrator/findingWaits.ts": [
+      stands("older", "a reviewer is told of a finding's waitsOn only where its computer's contract lists review-finding-waits-on, since an older report drops the field; the home's own reviews always keep it", 1),
+    ],
     "src/core/orchestrator/forgeSignInWaits.ts": [
       stands("owns", "a sign-in where projects live and its health are kept by the computer that holds it, so only this Mac's card can be the host's refusal of one it reads, and another computer's card is asked for by the projects set to run there too", 1),
     ],

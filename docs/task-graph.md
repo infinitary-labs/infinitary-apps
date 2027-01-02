@@ -38,7 +38,8 @@ Start again uses the existing `replaced-by` link: the dropped predecessor stays 
 **A wait follows moved work** (INF-1826).
 Writing a `replaced-by` link from A to B moves the live waits in the same write (`TaskService.moveWaits`, called from the one link writer): each open or active task A blocks now waits on B, and each `blocks` edge into A from open or active work now runs into B, keeping its merge mark and its `createdAt`.
 A link between A and B, a closed waiter, done or dropped work A waited on, the host's delivery machinery (a review), and a wait whose move would close a cycle stay where they are, and so does a baseline wait on a delivery record, which is not a link.
-The `unlinked` event the move writes on the waiter carries `movedTo`, which the idle ladder reads to name the work a carrier took over.
+The `unlinked` event the move writes on the waiter carries `movedTo`, which the idle ladder reads to name the work a carrier took over,
+and `joined`, when the wait there began, when the moved wait joins one that already stood.
 The first mate links `replaced-by` on every move of work to another task (`link_tasks`'s description), and `update_task`'s `replaced_by` and Start again write the same link.
 Nothing moves back when the link is removed.
 Closed dependents keep their historical edges.
@@ -769,7 +770,15 @@ its priority and whether it holds the origin up.
 An unsafe data reader's `file_followup` that also names an open `issue` and an `offer` a runbook declares, such as `reproduce` or `plan`, files nothing: the host keeps it as an offer row on the reader's approval card, and the captain's pick files it as that offer's step, which keeps no link to the issue, or files nothing (`docs/agents-reach.md`, "A reader's offer rows").
 The host stores `test_path` and answers with the existing key instead of filing a second open or active row for the same path; a test failure with no path is refused.
 A test that fails outside the crewmate's change is a follow-up only when it also fails on the untouched main line, otherwise one line in the report.
-A report's `waits_on` records an existing open task whose close gives what its work needs as a `blocks` link, which holds its start and merge like every wait, on the task carrying its work when a `replaced-by` link moved it (`TaskService.graph.carrierOf`), refusing an unknown, closed, own or circular key (`TaskService.graph.linkWaits`; `docs/report-sort.md`, "A wait on work nobody has started is the first mate's turn").
+A report's `waits_on` records an existing open task whose close gives what its work needs as a `blocks` link,
+which holds its start and merge like every wait,
+on the task carrying its work when a `replaced-by` link or a shipped slice's after-merge step moved it,
+one step at a time in whichever order, the wait's own move first at each task (`waitTarget`),
+refusing an unknown,
+closed,
+own or circular key (`TaskService.graph.linkWaits`;
+`docs/report-sort.md`,
+"A wait on work nobody has started is the first mate's turn").
 `start_program` (title, `short_title`, goal, script, `args`, bound; or `program` with a larger `bound` or `stop`) files a program in the crewmate's project, when-ready - never a child - joined to the crewmate's task by a `discovered-from` edge and a `blocks` link from it, which holds the crewmate's merge like every wait and whose close steers the crewmate (`docs/programs.md`, "Starting a program").
 `note_progress` writes one `progress` event on the crewmate's own timeline with `feed = 0`.
 Both register through `CrewmateSpec.onFollowup` / `onProgress`.

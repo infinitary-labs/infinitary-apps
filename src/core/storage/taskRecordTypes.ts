@@ -862,6 +862,14 @@ export type TaskDelivery = {
    */
   passedHead?: string;
   /**
+   * On a REVIEW task: the lines of its saved brief (`prompt`) whose rules
+   * are written for whether its computer keeps a finding's wait, by index
+   * (`briefRuleLines`), so serving it on another computer rewords only those
+   * (`fitBriefWaits`). Absent on a review commissioned before they were
+   * kept, whose brief is served as written. Not a published field.
+   */
+  briefRuleLines?: number[];
+  /**
    * A later head a pass covered because its change reading matched.
    * No longer written: the reading stored with that version covers it.
    * An older record's value still covers its head.
@@ -1043,6 +1051,13 @@ export type TaskDelivery = {
    * first mate took moves `heard`.
    */
   reportCalls?: ReportCalls;
+  /**
+   * The waits on this task a writer named again while their `blocks` link
+   * already stood, each with when it last did (`TaskLinkWrites.claimWait`):
+   * a review's record ends only a wait it wrote that nobody named since
+   * (`ReportIntake.endStaleWaits`).
+   */
+  waitClaims?: { task: string; at: number }[];
   /**
    * The first mate's hold a turn ended, kept until a report wake naming it
    * is taken, or until the first mate holds the task again.

@@ -13,9 +13,10 @@ import { currentCarefulApproval, routineRepairReviewDeferred } from "./carefulRe
 import type { CrewFacts } from "./crewFacts";
 import type { PlacementRecord, TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { keepsFindingWaits } from "./findingWaits";
 import { lostComputer } from "./lostStarts";
 import type { WakeOpenReview } from "./reportWakes";
-import { type ReviewBriefFacts, reviewBriefParts } from "./reviewBrief";
+import { fitBriefWaits, type ReviewBriefFacts, reviewBriefParts } from "./reviewBrief";
 import { storeFilesTree } from "./reviewCarry";
 import { type ReviewRead, renderReviewHandoff, reviewRead } from "./reviewHandoff";
 import type { Reviews } from "./reviews";
@@ -195,7 +196,13 @@ export class ReviewReads {
         throw caught;
       });
     if (!facts) {
-      const kept = restarted ? renderSavedAppToolMentions(review.prompt) : "";
+      const kept = restarted
+        ? fitBriefWaits(
+            renderSavedAppToolMentions(review.prompt),
+            keepsFindingWaits(this.host.options.machines, builder.deviceId),
+            review.delivery?.briefRuleLines ?? [],
+          )
+        : "";
       return kept ? { text: kept } : undefined;
     }
     // A later turn whose prompt came back unread has moved the record's head already, so the brief
@@ -313,7 +320,13 @@ export class ReviewReads {
     const joined = this.briefParts(review, builder, facts)
       .parts.flatMap((part) => part.lines)
       .join("\n");
-    if (joined !== renderSavedAppToolMentions(review.prompt)) return undefined;
+    // The brief its lane served was worded for the computer that took it (`Starts`, `fitWaitWords`).
+    const saved = fitBriefWaits(
+      renderSavedAppToolMentions(review.prompt),
+      facts.noWaitsOn !== true,
+      review.delivery?.briefRuleLines ?? [],
+    );
+    if (joined !== saved) return undefined;
     return {
       read: reviewRead(this.briefParts(review, builder, facts), this.scoped(review, facts)),
     };

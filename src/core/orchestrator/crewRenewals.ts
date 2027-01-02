@@ -424,14 +424,6 @@ export class CrewRenewals {
     }
   }
 
-  servedBrief(taskId: string): string | undefined {
-    const briefed = this.core.options.tasks
-      .timeline(taskId)
-      .filter((event) => event.kind === "briefed")
-      .at(-1);
-    return briefed ? this.core.options.tasks.servedBrief(briefed) : undefined;
-  }
-
   /**
    * A conversation over the model's context limit is let go, and the
    * crewmate opens a fresh one through the restart path, which tells it why

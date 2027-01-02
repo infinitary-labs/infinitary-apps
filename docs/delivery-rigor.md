@@ -934,12 +934,37 @@ The host never infers a stop from a wait on the captain and keeps no round count
    Once the change has grown since its first reviewed round, it also weighs the whole change's size and what it builds against the approved plan ("When a change outgrows its plan" below).
    It also judges whether the documents are current: a document the change makes stale and leaves unchanged is a finding, and its pass stands as the change's documentation check, which no-mistakes' attestation counts (`docs/forge.md`, "No-mistakes' attestation").
    It is read-only by instruction - change nothing, commit nothing, push nothing, run no tests: the builder's Verified section and the builder's evidence folder (named in the brief) are the test record; evidence is never committed.
-   Missing evidence in that record is a finding, except a check the project requires before a push, such as its gate or the repeated rounds of edited tests, which holds the push and never the code (INF-11899's plan, part c): the builder runs it beside the review, a code round clears the code without its result and names it once in a report line opening "Owed before the push:" (`PUSH_CONDITION_OWED`), and the round whose pass hands the change to its delivery confirms it passed at that exact head, a missing, running, failed or earlier-version result being an error finding to fix (`PUSH_CONDITION_CONFIRM`).
+   Missing evidence in that record is a finding,
+   except a check the project requires before a push,
+   such as its gate or the repeated rounds of edited tests,
+   which holds the push and never the code (INF-11899's plan,
+   part c):
+   the builder runs it beside the review,
+   a code round clears the code without its result and names it once in a report line opening "Owed before the push:"
+   (`PUSH_CONDITION_OWED`),
+   and the round whose pass hands the change to its delivery confirms it passed at that exact head,
+   a missing,
+   running,
+   failed or earlier-version result being an error finding to fix (`PUSH_CONDITION_CONFIRM`),
+   and a failure in work an open task other than the change owns being one that waits on that task ("A finding that waits on other work" below).
    That round is the one the host ends the review on: a round with no scenario recorded, as after Review carefully on work already built, or one whose verdict accepts the recorded run for its head; a round that leaves proof to run again, as when the difference since a run reaches a scenario, names the check owed, and the proof read after it confirms (`pushConditionLine`).
    Its shape is `kind: review`, established by the host (`kind_source: host:review`, never the classifier) and routed like research (high); its title is `Review: <builder title>`, its parent the BUILDER itself - the one stored review-to-builder join since the `review_of` fold (captain-approved 2026-09-19; `review_of` survives only as the spawn ask) - and no `blocks` edge onto the builder (INF-1876): the host holds nothing on a review, and whether a merge waits for the verdict is the care runbook's guidance.
    The `host:*` kind_source makes the review delivery machinery: it never counts in the children-open close gate, its parent is fixed, and every builder close in any direction retires a live review with it (superseded, silent) as the builder's record closes, beside the builder's own folder cleanup, so a reviewer never outlives its builder.
 4. **The verdict is the typed review record** (INF-1875).
-   The reviewer reports it on `report.validation` with kind `review` at the head and evidence revision its turn was assigned (`validationReviewSchema`): `code` clear, findings or blocked; `findings`, one typed entry each - id, severity (error / warning / info), file and line, one sentence of text, and an action: auto-fix, ask-user or no-op (`reviewFindingSchema`); and `risk` low, medium or high with one sentence why.
+   The reviewer reports it on `report.validation` with kind `review` at the head and evidence revision its turn was assigned (`validationReviewSchema`):
+   `code` clear,
+   findings or blocked;
+   `findings`,
+   one typed entry each - id,
+   severity (error / warning / info),
+   file and line,
+   one sentence of text,
+   and an action:
+   auto-fix,
+   ask-user or no-op (`reviewFindingSchema`),
+   with `waitsOn` on an auto-fix that waits on other work ("A finding that waits on other work" below);
+   and `risk` low,
+   medium or high with one sentence why.
    The host reads nothing off the report's words: the code judgment is the verdict (`REVIEW_VERDICT_OF_CODE` - clear is a pass), the record refuses one that contradicts itself (clear code beside a finding that blocks, or code findings none of which block; `recordValidation`), and info findings ride a clear review because info never blocks (`findingsBlock` - blocking is an error or warning severity, or an ask-user action at any severity).
    A report with no typed review record, or one naming another head than the assigned commit, records nothing - a reviewer's acknowledgment ("standing by") is not a verdict, and the review stays open, so it still fails toward the human.
    The refusal names the assigned commit and evidence revision, the ones the record named, and the builder's newest commit.
@@ -1021,11 +1046,25 @@ The host never infers a stop from a wait on the captain and keeps no round count
    A project rule makes a finding ask-user only when its sentence, read on the page that owns it, names that very case, and the finding quotes the sentence: a rule shortened where it is repeated, such as a test rule summarized without its "there before the change", does not reach a case its own page leaves to the crew.
    A noticeable finding settled this way says Settled without asking in its text and the reviewer's report, with what was found, what was done and why the captain was not asked; the builder lists them on its merge card as story checked facts, one line of a few words each for what was found, what was done and why, in words for a stranger (`SETTLED_FINDINGS_RULES`), where a reply that overturns one is the captain's decision.
    A settled fix carries warning or error, since the host sends a builder no info finding; info is only for a settled note.
-   A builder that disputes a settled fix leaves it unmade and says why: while the review is open its report returns to the reviewer, which makes the dispute an ask-user finding, with a new commit once per assignment and with none once per findings verdict; after the review passed, it names the dispute in `needs_firstmate` for the first mate to take on.
+   A builder that disputes a settled fix leaves it unmade and says why:
+   while the review is open its report returns to the reviewer,
+   which makes the dispute an ask-user finding,
+   or keeps it waiting on the open task other than the change that owns its cause ("A finding that waits on other work" below),
+   with a new commit once per assignment and with none once per findings verdict;
+   after the review passed,
+   it names the dispute in `needs_firstmate` for the first mate to take on.
    An ask-user finding goes back to the reviewer that read the change, with the card rules (`REVIEW_CARD_RULES`), which reach only a reviewer whose verdict holds such a finding (INF-4338, direction D).
    The reviewer settles a finding the user's own words, the approved plan or the review history already answer, and a finding whose recommended way is the plan or the user's words as written: it records that finding again as auto-fix at the same head, which sends it to the builder as a fix, and raises no card that turn, since the next handoff carries only the findings still left for the captain.
-   A finding the builder's answer at the same version disputes, or says it cannot make, is never settled that way: it stays on the card for the captain, so the settle clause cannot send the same auto-fix back with no new commit (INF-9867).
-   A finding the builder already has as a fix from this version stays out of that new record until the builder answers it, since the host refuses a record that sends it again (#2120).
+   A finding the builder's answer at the same version disputes,
+   or says it cannot make,
+   is never settled that way:
+   it stays on the card for the captain,
+   so the settle clause cannot send the same auto-fix back with no new commit (INF-9867),
+   unless an open task other than the change owns its cause,
+   which no answer of the captain's clears:
+   that one waits on that task instead ("A finding that waits on other work" below).
+   A finding the builder already has as a fix from this version stays out of that new record until the builder answers it, since the host refuses a record that sends it again (#2120),
+   unless a later record kept it waiting on another task's work and that wait is over: it goes once more (`RESEND_AFTER_WAIT`, "A finding that waits on other work" below).
    It puts the rest to the captain on ONE decision card per round; a card from an earlier round that is still open is revised in place, keeping each question still waiting on it.
    Before asking a question an earlier round's card asked, the reviewer reads that card, since the round's decisions date from the round's start: an answer the captain gave settles the question, and the reviewer raises no card for it (`docs/card-threads.md`, "A question already answered").
    The host labels a decision card from an independent review Review finding and draws the builder's change on it, with none of its checks or the review's own state, which stay on the merge card; the first mate raises no card for an ask-user finding and is not told about one, and a builder's report wake names its reviewer's open Review finding cards so the first mate asks nobody for another.
@@ -1073,9 +1112,24 @@ The host never infers a stop from a wait on the captain and keeps no round count
    a turn that ends with no verdict,
    a pass or a blocked verdict leaves it to go next (`Reviews.takeBackRead`).
    A finding the reviewer keeps that this answer disputes, or says it cannot make, becomes an ask-user finding for the captain, never the same auto-fix again (`REVIEW_HANDOFF_NEXT.reread`), so a builder and reviewer never trade one finding with no new commit.
+   One whose cause an open task other than the change owns instead waits on that task, since no answer of the captain's clears it ("A finding that waits on other work" below).
    The host holds that bound itself (#2120): at one version - the same commit, evidence revision and validation state - and with no captain answer or reply under the reviewer's card since, each auto-fix finding id goes to the builder at most once.
    An answer to a permission the reviewer asked for itself, or a reply under that card, lets no finding go again.
-   A typed review that keeps, as auto-fix, a finding id whose fix handoff already went at that version records nothing, and its refusal says what passes: the finding stays out of a new record until the builder answers it; once that answer disputes it, says it cannot make it or leaves it unmade, record it as ask-user for the captain, or drop it if the answer settles it (`repeatedFixes`, checked in `ReportIntake.recordValidationReport`).
+   A typed review that keeps,
+   as auto-fix,
+   a finding id whose fix handoff already went at that version records nothing,
+   and its refusal says what passes:
+   the finding stays out of a new record until the builder answers it;
+   once that answer disputes it,
+   says it cannot make it or leaves it unmade,
+   record it as ask-user for the captain,
+   drop it if the answer settles it,
+   or keep it with `waitsOn` when an open task owns its cause (`repeatedFixes`,
+   checked in `ReportIntake.recordValidationReport`).
+   A fix that went before a later record kept its finding waiting on another task's work counts no more:
+   once that wait is over, the finding goes to the builder as auto-fix once more at the same version,
+   and the bound holds again after that send.
+   The reread and card rules and the refusal name this one rule the same way (`RESEND_AFTER_WAIT`).
    A finding with a new id still goes to the builder as a fix, and the answer to that verdict returns once as before; once the reviewer records the repeated finding as ask-user, the captain's turn above holds further returns until the captain answers.
    The host matches findings by their typed id, so a reviewer that renames a finding it already sent is not caught; the served words name the rule instead.
    A later unchanged report against the same verdict,
@@ -1112,6 +1166,105 @@ The host never infers a stop from a wait on the captain and keeps no round count
 **Risk never holds (Q4).**
 The reviewer's risk is recorded on the builder and rendered beside CI; autonomy on is consent to merge at any risk, so a green reviewed PR on an autonomy-on repository merges like any other, and the first mate settles after a pass without reading it.
 Only a person's standing direction naming a reading makes a reading count, through the crew and the merge decision ("Directions that read the risk radar"); the host holds nothing on a risk level by itself.
+
+### A finding that waits on other work
+
+A finding the builder cannot fix at the reviewed version because an open task other than the change owns its cause names that task's key in `waitsOn`.
+The usual case is a check the project requires before a push that failed at the exact head in work that task is fixing, such as a failing test it owns.
+No captain's answer clears such a failure, so it is never a question, and sending the builder the same fix again would only be refused (#2120).
+The record refuses `waitsOn` anywhere but on an auto-fix finding at error or warning, since a question or a note waits on no task.
+It refuses a key that is no task, a closed task, the change itself or its review, resolving a replaced task to the one carrying its work as a report's `waits_on` does,
+and a task whose wait of the change's moved on to another, as by a shipped slice's after-merge step, to that one,
+following replacements and such moves along the same wait one step at a time in whichever order they came,
+the wait's own move at each task before that task's replacement, since a replacement written after the wait moved on carries none of it (`waitTarget`).
+The host then records the verdict and,
+in the same write,
+a `blocks` link from that task to the change,
+actor crewmate (`ReportIntake.recordWithWaits`);
+a link that would close a cycle refuses the record too.
+The record keeps each link it added with when the graph wrote it (`linkedWaits`).
+A link keeps that time when its wait moves on to the task carrying the work, by a replacement or a shipped slice's after-merge step, and the waiter's timeline names the move (`madeWaitLinks`).
+The same write ends each link this reviewer's earlier records added that still stands and that the new record no longer names, while that task is open,
+as when the reviewer corrects the task, drops the wait or clears the review.
+A link that stood before a review named it, or that anyone wrote or named again since, is no record's alone and stays,
+as when the builder's own report names that wait: the graph's writer keeps when a writer named a wait whose link already stood (`TaskDelivery.waitClaims`).
+A wait that moves on to join one that stands there already names on the waiter's timeline when the joined wait began (`TaskLinkWrites.moveWait`),
+so the joined link is the review's alone only while every wait joined into it was this reviewer's alone too.
+A wait the change declared itself keeps its link too, as a baseline wait of a failed check or a merge it needs, which ending the link would clear.
+The report that carries the review is taken in that same write, so a refused report leaves neither the record nor the links, and the review becomes the turn's verdict only once its report is taken.
+The finding keeps holding the change, since it blocks as any error or warning does, and the link holds its start and merge until that task closes.
+It never goes to the captain, since it is no ask-user finding,
+so the reviewer gets no card handoff and the captain's turn never starts.
+It is no fix the host sends (`fixFindings`),
+so keeping it at the same version is no repeated fix;
+instead the builder hears once per wait,
+when the reviewer's records begin keeping that finding waiting on that task (`keptWaits`,
+the `finding-waits` wake),
+what the finding says,
+which task it waits on,
+that no fix is asked,
+and that once that work lands it runs the check the finding names again.
+If the cause is in its own change, it reports that,
+and the report returns to the reviewer once per verdict as an answer.
+A later verdict that keeps that wait no more,
+or clears the review,
+takes back the word while the builder has not heard it,
+as behind a crew stop or queued behind its turn,
+from the lane and that turn's queue alike (`CrewSteer.takeBack`),
+so the builder hears only the waits that stand.
+A fix sent before the finding waited counts no more once a later record of the reviewer's kept it waiting (`repeatedFixes`),
+so when the wait is over the reviewer may send it to the builder once again at the same version.
+The builder hears when that task closes, as with any wait, and runs the check again once that work lands: it fixes none of that task's work.
+Its report of a new version returns to the reviewer as any new head does, and a report with a new result at the same version returns once per verdict as an answer,
+and once more after that task closed since the verdict, even when its answer to the wait already went (`Reviews.answerOnce`);
+the captain's turn still returns none, and a later report before a new verdict is not returned.
+Which of those a report answers is what its builder knew when it made it (`Reviews.verdictHeard`, kept with a report a restart gives its turn again),
+so a report made before that task closed answers the wait still running, however late its return is read,
+and so does one made while the builder's word of that close is still unread, queued or steered into a turn that has not taken it.
+Where that task is the part the builder was built on and it closed without merging,
+the word that the part under it closed tells the builder in the close's place,
+and counts the same (`closeToldOnces`).
+The reviewer then reads the new result at that version, with the check's result the push condition names.
+A home on an older build drops the field,
+so a computer that runs work refuses such a report before sending it,
+and the reviewer reports with no validation and asks the first mate rather than record the finding without its wait.
+A computer that runs work on an older build would drop the field from the report it sends,
+so a review there runs as before with a brief and handoffs that never name `waitsOn` (`keepsFindingWaits`, `ReviewBriefFacts.noWaitsOn`),
+each worded for the computer that takes it:
+the first brief when it is written (`fitBriefWaits`),
+a restarted review's saved brief when it is served again,
+its review section recognized in either words,
+and a brief or handoff still on the lane when it is delivered (`fitWaitWords`),
+a brief that carries the captain's pictures reworded beside them, which stay as they are,
+the lane's brief known by the row its `briefed` event names.
+Only the brief's own verdict and push condition lines are reworded,
+known by where the host wrote them, which a review keeps with its brief (`briefRuleLines`),
+so the captain's words and a report quoting those rules arrive as written, whole copies of those lines and the rules beside them included:
+they tell its reviewer to leave such a finding unrecorded,
+report with no validation and name that task and the finding to the first mate,
+and the #2120 refusal there names that way on too (`review-finding-waits-on.md`).
+`reviews.findingWaits.test.ts` holds this through the host's own wiring:
+the refusals,
+a refused report that writes nothing,
+the link and the links a later record or a clear ends, moved on or not, beside the ones it keeps, a builder's report of the same wait included,
+no card handoff and the builder's one word of each waiting finding,
+a result after the owner closed that returns though the builder's answer to the wait went, the fix sent again, and refused after that,
+a report made before the owner closed whose return is read after it,
+a report made before the builder read the owner's close,
+or read that the part under it closed without merging,
+two waits of the reviewer's one replacement joined,
+a wait a shipped slice's after-merge step took on, named by the slice or by a task it replaced, and kept there when a task replaces the slice after its merge, however it was named,
+both returns,
+and the owner's landing that resumes the builder while the change stays held until the review clears the revised version.
+`reviews.crewStop.test.ts` holds the word taken back, behind a stop and queued behind a busy turn.
+`findingWaits.test.ts` holds a brief on the lane reworded for the other computer.
+`toolCallbacks.test.ts` and `placedReach.test.ts` hold the two older-build directions,
+and `reviews.wakes.test.ts` the whole first prompt and the card handoff worded for that computer,
+whether or not the change can be read,
+and a conversation restarted past its limit served the assignment at the head there now,
+whichever words its brief was minted in,
+and a brief with the captain's pictures sent again after a failed first turn, its pictures with it, and once more past the limit, its pictures alone,
+the captain's words quoting the newer rule, and a whole copy of the push condition line, unchanged in both.
 
 ### When a change outgrows its plan
 

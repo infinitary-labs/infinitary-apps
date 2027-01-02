@@ -189,6 +189,139 @@ describe("a stop the crew declared holds the review relay (#357)", () => {
     }
   });
 
+  // The word of a finding that waits on another task's work is a review handoff too: it waits
+  // for the start, past a turn on the first mate's words.
+  it("holds the word of a finding that waits on other work until the start", async () => {
+    const env = await reviewedBuilder();
+    try {
+      const owner = seedTask(env.tasks, {
+        id: "owner",
+        title: "Repair the failing speech test",
+        status: "running",
+      });
+      await env.builderReports("F1 fails in the speech test the other repair owns.");
+      await env.builderReports("The maintainer decides first.", STOP);
+      expect(env.inBacklog()).toBe(true);
+      const heard = () =>
+        [
+          ...env.builder.promptCalls,
+          ...vi.mocked(env.builder.steer).mock.calls.map(([t]) => t),
+        ].filter((text) => text.includes("No fix is asked of you for it."));
+      const text = "F1 waits on the other repair.";
+      await env.specs[1]?.onReport?.(text, undefined, {
+        validation: typedReview(env.tasks, env.reviewId, {
+          code: "findings",
+          findings: [{ ...F1, waitsOn: owner.key }],
+        }),
+      });
+      await reportTurn(env.reviewer, env.reviewId, text);
+      await tick();
+      expect(heard()).toEqual([]);
+      // A turn on the first mate's words does not carry it either.
+      await env.builderReports("F1 waits for the maintainer.");
+      expect(heard()).toEqual([]);
+      await env.start();
+      await vi.waitFor(() => expect(heard()).toHaveLength(1));
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // A held word the review no longer stands by is taken back before the start: the builder hears
+  // only the wait the review keeps now, and none once the review clears.
+  it("takes back the held word of a wait the review corrects or clears", async () => {
+    for (const next of ["corrects", "clears"] as const) {
+      const env = await reviewedBuilder();
+      try {
+        const open = (id: string, title: string) =>
+          seedTask(env.tasks, { id, title, status: "running" });
+        const owner = open("owner", "Repair the failing speech test");
+        const corrected = open("corrected", "Repair the speech test's fixture");
+        await env.builderReports("F1 fails in the speech test the other repair owns.");
+        await env.builderReports("The maintainer decides first.", STOP);
+        const words = () => [
+          ...env.builder.promptCalls,
+          ...vi.mocked(env.builder.steer).mock.calls.map(([t]) => t),
+        ];
+        const heard = () =>
+          words().filter((text) => text.includes("No fix is asked of you for it."));
+        const record = async (review: Parameters<typeof typedReview>[2]) => {
+          const text = "The review of F1 stands.";
+          await env.specs[1]?.onReport?.(text, undefined, {
+            validation: typedReview(env.tasks, env.reviewId, review),
+          });
+          await reportTurn(env.reviewer, env.reviewId, text);
+          await tick();
+        };
+        await record({ code: "findings", findings: [{ ...F1, waitsOn: owner.key }] });
+        await record(
+          next === "corrects"
+            ? { code: "findings", findings: [{ ...F1, waitsOn: corrected.key }] }
+            : { code: "clear", findings: [] },
+        );
+        expect(heard()).toEqual([]);
+        const told = words().length;
+        await env.start();
+        // The start delivers what the stop held: the review's current word or its pass.
+        await vi.waitFor(() => expect(words().length).toBeGreaterThan(told));
+        await tick();
+        if (next === "clears") expect(heard(), next).toEqual([]);
+        else {
+          expect(heard()).toHaveLength(1);
+          expect(heard()[0]).toContain(`waiting on ${corrected.key}`);
+          expect(heard()[0]).not.toContain(owner.key);
+        }
+      } finally {
+        env.repo.dispose();
+      }
+    }
+  });
+
+  // A word queued behind a busy builder's turn is taken back from the lane and from the turn's
+  // queue alike, so no watch counts a message that will never come.
+  it("takes back a corrected wait's word queued behind a busy builder", async () => {
+    const env = await reviewedBuilder(fakeQueuedSteerCrewmate());
+    try {
+      const open = (id: string, title: string) =>
+        seedTask(env.tasks, { id, title, status: "running" });
+      const owner = open("owner", "Repair the failing speech test");
+      const corrected = open("corrected", "Repair the speech test's fixture");
+      await env.builderTurn();
+      const runtime = env.supervisor as unknown as {
+        tasks: Map<string, { queuedSteers: { inboxId: number }[] }>;
+      };
+      const queued = () => runtime.tasks.get(env.taskId)?.queuedSteers.map((s) => s.inboxId);
+      const told = () =>
+        env.inbox.allForOfKinds(env.taskId, ["finding-waits"]).map((row) => ({
+          id: row.id,
+          on: row.facts?.kind === "finding-waits" ? row.facts.dependency.key : undefined,
+        }));
+      const record = async (waitsOn: string) => {
+        const text = "The review of F1 stands.";
+        await env.specs[1]?.onReport?.(text, undefined, {
+          validation: typedReview(env.tasks, env.reviewId, {
+            code: "findings",
+            findings: [{ ...F1, waitsOn }],
+          }),
+        });
+        await reportTurn(env.reviewer, env.reviewId, text);
+        await tick();
+      };
+      await record(owner.key);
+      const [first] = told();
+      expect(first?.on).toBe(owner.key);
+      expect(queued()).toContain(first?.id);
+      await record(corrected.key);
+      const [now, ...rest] = told();
+      expect(rest).toEqual([]);
+      expect(now?.on).toBe(corrected.key);
+      expect(queued()).not.toContain(first?.id);
+      expect(queued()).toContain(now?.id);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
   // The captain's choice on the reviewer's card is a review handoff too: it waits for the start
   // plain or wrapped with the pictures it carries, past a turn on the first mate's words.
   it("holds the captain's choice on the reviewer's card, pictures and all, until the start", async () => {

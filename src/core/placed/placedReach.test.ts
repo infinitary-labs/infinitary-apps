@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { type PlacedEventRecord, type PlacedSpec, workOrders } from "@shared/work";
@@ -13,6 +13,7 @@ import {
 import {
   adoptHere,
   api,
+  commit,
   connectingNow,
   feed,
   feedNamedThere,
@@ -1213,6 +1214,48 @@ describe("a task that runs on a computer that runs work", () => {
     await expect.poll(() => home.tasks.get(taskId)?.outcome).toBe("The footer is fixed.");
     expect(claude.served().at(-1)?.said).toContain("Fix the footer.");
   });
+
+  // A computer whose report tool drops a review finding's waitsOn would send
+  // that finding to the builder as a fix (review-finding-waits-on.md), so a
+  // review there runs as before, with a brief that never names waitsOn and
+  // hands such a finding to the first mate. A builder's turn and a review's
+  // there need more than this file's ten seconds.
+  it("runs a review on an older worker without naming a finding's wait", async () => {
+    const at = await world(undefined, {
+      changes: CONTRACT_CHANGES.names.filter((name) => name !== "review-finding-waits-on"),
+    });
+    const home = at.home();
+    model([{ text: "Started on the list." }]);
+    await at.start("t-built", "Write the list.");
+    await expect.poll(() => home.tasks.get("t-built")?.activity).toBe("idle");
+    const work = at.folders("t-built").work;
+    writeFileSync(join(work, "list.md"), "- milk\n");
+    await commit(work, "docs: the list");
+
+    model([{ text: "The list is clear." }]);
+    const requests = api.requests.length;
+    const review = await home.supervisor.intake.commission({
+      title: "Review",
+      intent: { goal: "Review the list.", userWords: "write the list" },
+      shape: { review_of: "t-built" },
+    });
+    // It ends with its verdict, never held for an update: a hold fails here at once.
+    const settled = await vi.waitFor(
+      () => {
+        const hold = home.supervisor.facts.laneHold(review.taskId);
+        const outcome = home.tasks.get(review.taskId)?.outcome;
+        if (hold?.kind !== "update" && !outcome) throw new Error("The review has not ended yet.");
+        return { hold, outcome };
+      },
+      { timeout: 20_000, interval: 50 },
+    );
+    expect(settled).toEqual({ hold: undefined, outcome: "The list is clear." });
+    await review.started;
+    const served = api.requests.slice(requests).map(said).join("\n");
+    expect(served).toContain("Your verdict is the typed review record");
+    expect(served).not.toContain("waitsOn");
+    expect(served).toContain("cannot keep that wait in a review record");
+  }, 30_000);
 
   // INF-2603, the captain's approved direction B: "Name the wait and settle
   // the app's own calls". A read the crewmate there asked its home and the

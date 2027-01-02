@@ -84,6 +84,8 @@ const FOLLOWUP_OFFER = contractChange("followup-offer");
 /** A report's waits on other tasks reach a home only once it keeps them. */
 const REPORT_WAITS_ON = contractChange("report-waits-on");
 const CREW_STOP = contractChange("crew-stop");
+/** A review finding's wait on other work reaches a home only once it keeps it (`review-finding-waits-on.md`). */
+const REVIEW_FINDING_WAITS = contractChange("review-finding-waits-on");
 /** A kept transcript that starts with a byte order mark reaches a home only once it verifies one (`transcript-byte-order-marks.md`). */
 const TRANSCRIPT_BYTE_ORDER_MARKS = contractChange("transcript-byte-order-marks");
 /** A tasks query's `tag` filter reaches a home only once it reads it. */
@@ -483,6 +485,15 @@ export function toolCallbacks(
           : asks.withDeadline(
               "inf:work:report",
               async (signal) => {
+                // An older home drops a finding's waitsOn and would send it to
+                // the builder as a fix, which no fix or question clears.
+                if (
+                  declared?.validation?.kind === "review" &&
+                  declared.validation.findings?.some((finding) => finding.waitsOn) &&
+                  !listsChange(options.homeChanges?.() ?? null, REVIEW_FINDING_WAITS)
+                )
+                  // i18n-exempt: served to the crewmate as a tool answer
+                  return `Refused: ${HOME.the} runs an older Infinitary that cannot keep a review finding's waitsOn, so nothing was reported: recorded without it, that finding would go to the builder as a fix. Leave the review unrecorded: ${appTool("report")} again with no validation, with needs_firstmate naming the task that finding waits on and that Infinitary on ${HOME.the} must be updated to keep that wait, and end your turn.`;
                 if (declared?.validation?.kind === "run") {
                   const marked = verifyKeptValidationEvidenceSync(
                     declared.validation.evidence,

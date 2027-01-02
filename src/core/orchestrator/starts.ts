@@ -35,6 +35,7 @@ import type { CrewBrief } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
 import { CrewTurn } from "./crewTurn";
+import { keepsFindingWaits } from "./findingWaits";
 import type { RunningJob } from "./idleLadder";
 import { type BriefPart, briefText } from "./intentBrief";
 import { unnamedBackgroundWork } from "./jobWakes";
@@ -51,6 +52,7 @@ import { QueuedStarts } from "./queuedStarts";
 import { keepAskedGo } from "./readyGo";
 import { ReasoningHolds } from "./reasoningHolds";
 import { RequestedStarts } from "./requestedStarts";
+import { fitBriefWaits } from "./reviewBrief";
 import { readsVersion } from "./reviewCopy";
 import { RoomRetries } from "./roomRetries";
 import { sourceCommitHere, sourcesPutAway } from "./sourceCommit";
@@ -884,9 +886,14 @@ export class CrewStarts {
       );
       // The brief names each source's work, and one can have closed since this start began.
       await sourcesPutAway(this.core, taskId);
+      // A review's brief, written at commission, is worded for the computer that takes it now.
       minted = await this.core.briefs.mintBrief(
         taskId,
-        typeof brief === "string" ? brief : brief(),
+        fitBriefWaits(
+          typeof brief === "string" ? brief : brief(),
+          keepsFindingWaits(this.core.options.machines, machine),
+          this.core.options.tasks.get(taskId)?.delivery?.briefRuleLines ?? [],
+        ),
         spec.repoId,
         pictures,
         fromSource,

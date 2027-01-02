@@ -38,6 +38,7 @@ import type { TurnPause } from "./crewTurn";
 import { CrewTurnReports } from "./crewTurnReports";
 import { isSignInFailure } from "./crewTurnSignIn";
 import { updatePauseLine } from "./crewUpdates";
+import { briefRowOf, briefWords, reviseBriefWords } from "./findingWaits";
 import { HeldWords } from "./heldWords";
 import { recordInstall } from "./installRecord";
 import { type BriefPart, briefText } from "./intentBrief";
@@ -991,14 +992,18 @@ export class CrewTurns {
       if (recoverContext) {
         // Its words never reached a conversation that goes on: they go
         // again, due now, as the fresh conversation's first turn - all but
-        // the brief, which the restart's own words already serve whole.
-        const brief = this.renewals.servedBrief(task.id);
-        const told = inFlight.filter((id) => {
-          const row = this.core.options.inbox.get(id);
-          return brief !== undefined && row?.facts === undefined && row?.text === brief;
-        });
+        // the brief, the row its receipt names, which the restart's own words
+        // already serve whole; the captain's pictures it carries go again alone.
+        const briefRow = briefRowOf(this.core.options.tasks, task.id);
+        const brief =
+          briefRow !== undefined && inFlight.includes(briefRow)
+            ? this.core.options.inbox.get(briefRow)
+            : undefined;
+        const told = brief && !brief.facts ? [brief.id] : [];
         this.core.options.inbox.ack(told);
         this.core.options.inbox.reparkUndelivered(inFlight.filter((id) => !told.includes(id)));
+        if (brief?.facts && briefWords(brief) !== undefined)
+          reviseBriefWords(this.core.options.inbox, brief, "");
       } else if (overflowed) {
         // They are in the conversation that overflowed, and sending them
         // into it again only fails again: the first mate hears below.

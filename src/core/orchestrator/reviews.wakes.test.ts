@@ -1,6 +1,8 @@
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { AttachmentRef } from "@shared/attachments";
 import { cardNavigationParts } from "@shared/cardParts";
 import type { Card } from "@shared/cards";
 import { describe, expect, it, vi } from "vitest";
@@ -16,15 +18,19 @@ import {
   typedReview,
 } from "../../../tests/helpers/crewHarness";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import { pngImage } from "../../../tests/helpers/images";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { keepImages } from "../attachments";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { EMIT_CARD_TOOL } from "../pi/cardTool";
+import { PI_CONTROL_PROFILE } from "../pi/controlProfile";
 import type { CrewMachines } from "../placed/crewMachines";
 import { bindTool } from "../session/tools";
 import type { CrewmateSpec } from "./crewSession";
 import { IDLE_NUDGE_TEXT } from "./idleWakes";
 import { REVIEW_NEW_HEAD_NEXT, REVIEWER_IDLE_NEXT, reviewFindingsNext } from "./reportWakes";
+import { PUSH_CONDITION_CONFIRM, pushConditionLine, renderReviewBrief } from "./reviewBrief";
 import { renderReviewHistory } from "./reviewHistory";
 import { mayWait } from "./routineWakes";
 import { renderWake } from "./wakes";
@@ -700,6 +706,282 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
       await tick();
       expect(reading.reads).toBe(readsTold);
       expect(ops.length).toBe(beforeTwice + 1);
+    } finally {
+      repo.dispose();
+    }
+  });
+
+  /**
+   * A builder briefed on a Mac mini and the review of its change commissioned there, with
+   * `attachments` when the captain's message that asked for it carries pictures and `words` as
+   * the captain's. The Mac mini is reached as `state` says - away, listing a finding's wait,
+   * unable to read the change, at `head` - and a restart's new conversation opens `fresh`.
+   */
+  async function reviewOnMini(
+    repo: ReturnType<typeof gitRepo>,
+    state: { away: boolean; lists: boolean; unread: boolean; head: string },
+    attachments?: AttachmentRef[],
+    words = "fix it",
+  ) {
+    const MINI = "875ece86-3e09-4c54-a108-15fafad9b31b";
+    const reviewer = fakeCrewmate();
+    // The conversation a restart opens.
+    const fresh = fakeCrewmate({
+      sessionId: "s2",
+      resume: { backend: "pi", sessionFile: "/tmp/s2.jsonl" },
+    });
+    let opens = 0;
+    const there = {
+      backend: "pi" as const,
+      controlProfile: PI_CONTROL_PROFILE,
+      open: async () => (opens++ === 0 ? reviewer : fresh),
+    };
+    const machines = {
+      computers: () => [MINI],
+      nameOf: () => "the Mac mini",
+      placeOf: () => ({ who: "the Mac mini", where: "on the Mac mini" }),
+      ready: () => !state.away,
+      // It lists every change but a finding's wait, which it lists only while `state.lists`.
+      listsChange: (_device: string, change: string) =>
+        change !== "review-finding-waits-on" || state.lists,
+      folders: (device: string, id: string) => ({
+        work: `/${device}/${id}/work`,
+        sessions: `/${device}/${id}/sessions`,
+        evidence: `/${device}/${id}/evidence`,
+      }),
+      checkedOut: async () => null,
+      revision: async () => {
+        if (state.unread) throw new Error("The change could not be read there.");
+        return { headSha: state.head, changedFiles: ["src/meter.test.ts"] };
+      },
+      prepare: async () => ({ cwd: repo.dir, branch: "fm/review" }),
+      sourceFile: async (device: string, id: string, name: string) => `/${device}/${id}/${name}`,
+      takesHandover: () => true,
+      sourceRef: async (...args: unknown[]) => args.at(-1),
+      workStatus: async () => ({ dirty: false, unlandedCommits: 0 }),
+      install: async () => ({ outcome: "skipped", ms: 0 }),
+      // The reviewer starts there, on that computer's own factory.
+      factories: () => ({ pi: there, claude: { ...there, backend: "claude" as const } }),
+      bringBranchHome: async () => undefined,
+      signInsOf: async () => null,
+      served: async () => undefined,
+      signInWait: () => undefined,
+      accountOf: () => undefined,
+      cutOffOf: () => undefined,
+      servingAccount: () => undefined,
+      takesCheckDeclarations: () => true,
+    } as unknown as CrewMachines;
+    const builder = fakeCrewmate();
+    const env = setup(builder, {
+      routedModel: { provider: "openai-codex", id: "gpt-5.5" },
+      machines,
+    });
+    const { supervisor, tasks, repos, workspace } = env;
+    const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
+    repos.configure(view.id, { delivery: "direct-pr" });
+    const { taskId: builderId } = await supervisor.intake.commission({
+      title: "Fix the meter test",
+      intent: intentOf("fix it"),
+      repoId: view.id,
+    });
+    await tick();
+    await reportTurn(builder, builderId, BUILDER_REPORT);
+    vi.mocked(workspace.branchHead).mockResolvedValue(state.head);
+    tasks.placement.setDevice(builderId, MINI);
+    const { taskId: reviewId } = await supervisor.intake.commission({
+      title: "Review",
+      intent: intentOf(words),
+      shape: { review_of: builderId },
+    });
+    // The captain's message that asked for the review, with its pictures.
+    if (attachments) {
+      tasks.capture.openAsk({ id: "ask-review", text: "review it with this", attachments });
+      tasks.capture.attachAsk("ask-review", reviewId, "tool:spawn_crewmate");
+    }
+    tasks.placement.setDevice(reviewId, MINI);
+    return { ...env, reviewer, fresh, builderId, reviewId };
+  }
+
+  // A review on a computer whose build cannot keep a finding's wait hears words that never name
+  // it (docs/delivery-rigor.md, "A finding that waits on other work"). That computer's build can
+  // change after the words were written: a first brief and a queued handoff are worded when they
+  // are delivered, for the computer that takes them, also when the first turn cannot read the
+  // change there, and a restart finds the brief's review section in either words.
+  it.each([{ read: "reads the change" }, { read: "cannot read the change" }])(
+    "words a review's first brief and queued card handoff for the computer that takes them, when its first turn $read",
+    async ({ read }) => {
+      const repo = gitRepo();
+      try {
+        // Briefed while the Mac mini keeps a finding's wait; its build drops it before the first turn.
+        const state = { away: false, lists: true, unread: false, head: HEAD };
+        const env = await reviewOnMini(repo, state);
+        const { supervisor, tasks, workspace, specs, reviewer, fresh, builderId, reviewId } = env;
+        const older = "cannot keep that wait in a review record";
+        expect(tasks.get(reviewId)?.prompt).not.toContain(older);
+        state.lists = false;
+        state.unread = read === "cannot read the change";
+        await tick();
+        await vi.waitFor(() => expect(reviewer.promptCalls).toHaveLength(1));
+        // The whole first prompt: the assignment once, in the older build's words alone.
+        const first = reviewer.promptCalls.at(-1) ?? "";
+        expect(first).toContain(`at head ${HEAD} - this repository`);
+        expect(first.split(`at head ${HEAD} - this repository`)).toHaveLength(2);
+        expect(first).toContain(older);
+        expect(first).not.toContain("waitsOn");
+        if (state.unread) return;
+
+        // A card handoff queued while the Mac mini keeps waits, delivered once its build drops them.
+        state.lists = true;
+        state.away = true;
+        await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "F2 is the captain's call.", {
+          code: "findings",
+          findings: [{ ...RACY, id: "F2", action: "ask-user" as const }],
+        });
+        await tick();
+        // Each card handoff, through its rules' last words.
+        const cards = () =>
+          received(reviewer)
+            .split("Host handoff from")
+            .filter((text) => text.includes("Findings for the captain"))
+            .map((text) => text.split("then stay idle.")[0]);
+        expect(cards()).toEqual([]);
+        state.lists = false;
+        state.away = false;
+        supervisor.placedCaughtUp([builderId, reviewId]);
+        await vi.waitFor(() => expect(cards()).toHaveLength(1));
+        expect(cards()[0]).toContain(`since this computer's Infinitary ${older}`);
+        expect(cards()[0]).not.toContain("waitsOn");
+
+        // A conversation past its limit restarts on the rest of that brief and the assignment at
+        // the head there now, though the brief's review section is in the other build's words.
+        const NEW = "89abcdef0123456789abcdef0123456789abcdef";
+        state.head = NEW;
+        vi.mocked(workspace.branchHead).mockResolvedValue(NEW);
+        reviewer.emit({
+          type: "turn_failed",
+          taskId: reviewId,
+          error: "This request exceeds the context window.",
+          contextOverflow: true,
+        });
+        reviewer.emit({ type: "turn_end", taskId: reviewId });
+        reviewer.finishPrompt();
+        await vi.waitFor(() => expect(fresh.promptCalls).toHaveLength(1));
+        const restarted = fresh.promptCalls[0] ?? "";
+        expect(restarted).toContain("Your conversation has restarted");
+        expect(restarted).toContain(`at head ${NEW} - this repository`);
+        expect(restarted).not.toContain(`at head ${HEAD} - this repository`);
+      } finally {
+        repo.dispose();
+      }
+    },
+  );
+
+  // A review brief that carries the captain's pictures rides its lane wrapped beside them. Its
+  // first turn failed before the conversation read it, and the Mac mini's build dropped a
+  // finding's wait before the retry, which cannot read the change there: the brief goes again in
+  // the older build's words, its pictures with it. Once that conversation is past its limit, the
+  // restart's words carry the brief, and the pictures go again alone. Only the brief's own rules
+  // change: the captain's words quoting the newer rule reach both as the captain wrote them,
+  // whole copies of the verdict rules and of the push condition among them, each with the
+  // lines the brief writes beside it.
+  it("words a review brief with the captain's pictures for the computer that takes it again", async () => {
+    const repo = gitRepo();
+    try {
+      const state = { away: false, lists: true, unread: false, head: HEAD };
+      const pictures = keepImages(randomUUID(), [{ ...pngImage, name: "meter.png" }]);
+      const quote = `Hold the reviewer to this rule as written: ${PUSH_CONDITION_CONFIRM}`;
+      const copied = pushConditionLine(undefined);
+      // Another brief's verdict rules with the honor rules after them, and its live validation
+      // rules with the push condition after them, as the captain pasted them.
+      const sample = renderReviewBrief(intentOf("fix it"), "direct-pr", {
+        builderTitle: "Fix the meter test",
+        branch: "fm/task-meter",
+        headSha: HEAD,
+        changedFiles: [],
+        builderReport: "Done.",
+      }).split("\n");
+      const verdictAt = sample.findIndex((line) => line.startsWith("Your verdict is the typed"));
+      const pushAt = sample.indexOf(copied);
+      const verdictRules = sample.slice(verdictAt, verdictAt + 3).join("\n");
+      const pushRules = sample.slice(pushAt - 1, pushAt + 1).join("\n");
+      expect(verdictRules).toContain("\n\nHonor the captain's latest decision: ");
+      expect(pushRules).toMatch(/^Careful live validation: /);
+      const copies = [quote, verdictRules, pushRules];
+      const words = `fix it\n${copies.join("\n")}`;
+      const env = await reviewOnMini(repo, state, pictures, words);
+      const { supervisor, reviewer, fresh, reviewId } = env;
+      await tick();
+      await vi.waitFor(() => expect(reviewer.promptCalls).toHaveLength(1));
+      const newer = reviewer.promptCalls[0] ?? "";
+      expect(newer).toContain("waitsOn");
+      // The captain's copy and the brief's own line are the same line.
+      expect(newer.split(`\n${copied}\n`)).toHaveLength(3);
+      expect(newer.split(PUSH_CONDITION_CONFIRM)).toHaveLength(4);
+      expect(newer).toContain(words);
+      // The captain's words taken out, whatever else names the rules.
+      const unquoted = (text: string) => text.replace(words, "");
+      expect(reviewer.promptImageCalls[0]).toEqual([pngImage]);
+      reviewer.emit({ type: "turn_failed", taskId: reviewId, error: "Internal error" });
+      reviewer.emit({ type: "turn_end", taskId: reviewId });
+      reviewer.finishPrompt();
+      await tick();
+
+      state.lists = false;
+      state.unread = true;
+      await vi.advanceTimersByTimeAsync(16 * 60_000);
+      await supervisor.watch.sweepInbox(Date.now());
+      await tick();
+      await vi.waitFor(() => expect(reviewer.promptCalls).toHaveLength(2));
+      // The whole retry: the brief once, in the older build's words, beside its picture.
+      const older = "cannot keep that wait in a review record";
+      const attached = "[attached: 1 picture: meter.png]";
+      const computers = "\n\nThe captain's computers:";
+      const [fold, ...served] = (reviewer.promptCalls[1] ?? "").split("\n\n");
+      const retry = served.join("\n\n");
+      expect(fold).toContain("folded into a summary");
+      // Line by line, the retry is the brief with its picture named before the computers, and
+      // only its own verdict and push condition lines reworded: the captain's copy stays.
+      const before = newer.replace(computers, `\n\n${attached}${computers}`).split("\n");
+      const after = retry.split("\n");
+      expect(after).toHaveLength(before.length);
+      const reworded = after.filter((line, index) => line !== before[index]);
+      expect(reworded).toHaveLength(2);
+      const [verdict, push] = reworded;
+      expect(verdict).toMatch(/^Your verdict is the typed review record on /);
+      expect(verdict).toContain(older);
+      expect(push).toMatch(/^Push condition: /);
+      expect(push).toContain("do not record that finding: hand it to the first mate");
+      expect(reworded.join("\n")).not.toContain("waitsOn");
+      expect(retry.split(words)).toHaveLength(2);
+      for (const copy of copies) expect(retry.split(copy)).toHaveLength(2);
+      expect(retry.split(`\n${copied}\n`)).toHaveLength(2);
+      expect(unquoted(retry)).not.toContain("waitsOn");
+      expect(retry.split(PUSH_CONDITION_CONFIRM)).toHaveLength(3);
+      expect(retry.split(`at head ${HEAD} - this repository`)).toHaveLength(2);
+      expect(retry.split(attached)).toHaveLength(2);
+      expect(reviewer.promptImageCalls[1]).toEqual([pngImage]);
+
+      reviewer.emit({
+        type: "turn_failed",
+        taskId: reviewId,
+        error: "This request exceeds the context window.",
+        contextOverflow: true,
+      });
+      reviewer.emit({ type: "turn_end", taskId: reviewId });
+      reviewer.finishPrompt();
+      await vi.waitFor(() => expect(fresh.promptCalls).toHaveLength(1));
+      const restarted = fresh.promptCalls[0] ?? "";
+      expect(restarted).toContain("Your conversation has restarted");
+      expect(restarted).toContain(older);
+      for (const line of reworded) expect(restarted.split(line)).toHaveLength(2);
+      expect(restarted.split(words)).toHaveLength(2);
+      for (const copy of copies) expect(restarted.split(copy)).toHaveLength(2);
+      expect(restarted.split(`\n${copied}\n`)).toHaveLength(2);
+      expect(unquoted(restarted)).not.toContain("waitsOn");
+      expect(restarted.split(PUSH_CONDITION_CONFIRM)).toHaveLength(3);
+      expect(restarted.split(`at head ${HEAD} - this repository`)).toHaveLength(2);
+      expect(restarted.split(attached)).toHaveLength(2);
+      expect(fresh.promptImageCalls[0]).toEqual([pngImage]);
     } finally {
       repo.dispose();
     }

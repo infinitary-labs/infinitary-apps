@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "review-waits-on-owning-task",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A careful review waits on the task fixing a failed check instead of asking you",
+      "body": "When a careful change's required test run fails because of another task's unfinished work, its review now waits on that task. Before, the review could only ask you a question that no answer could settle, and the change's next test result did not reach its reviewer. The change still waits until the test run passes, and the review reads the new result as soon as it comes.",
+      "noPicture": "No view changes: you get no question card, and the change waits on the other task.",
+      "noDocsSite": "No docs site page covers how a careful review routes a failed test run to another task.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

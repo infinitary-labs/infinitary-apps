@@ -224,6 +224,15 @@ export const reviewFindingSchema = z.object({
   line: z.number().int().min(1).optional(),
   text: z.string().trim().min(1).max(4000),
   action: findingActionSchema,
+  /**
+   * The open task whose work this finding waits on, by key: an auto-fix the
+   * builder cannot make at this version because that task owns its cause,
+   * such as a check the project requires before a push failing in that
+   * task's work. It still blocks, the change waits on that task, and the
+   * builder hears of it once, asked for no fix (docs/delivery-rigor.md, "A
+   * finding that waits on other work").
+   */
+  waitsOn: z.string().trim().min(1).max(64).optional(),
 });
 export type ReviewFinding = z.infer<typeof reviewFindingSchema>;
 
@@ -234,7 +243,9 @@ export function renderFinding(finding: ReviewFinding): string {
       ? finding.file
       : `${finding.file}:${finding.line}`
     : undefined;
-  return `${[finding.id, finding.severity, where, finding.text].filter(Boolean).join(" ")} - ${finding.action}`;
+  // i18n-exempt: the finding line is served to the reviewer and the first mate, in English like its text
+  const waits = finding.waitsOn ? `, waits on ${finding.waitsOn}` : "";
+  return `${[finding.id, finding.severity, where, finding.text].filter(Boolean).join(" ")} - ${finding.action}${waits}`;
 }
 
 /**

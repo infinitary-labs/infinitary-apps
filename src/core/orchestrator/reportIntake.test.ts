@@ -25,6 +25,7 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { crewmateCardPicturesDir } from "../paths";
+import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
 
 fakeCrewTimersEachTest();
@@ -263,6 +264,55 @@ describe("what a crewmate reports", () => {
     expect(
       local.tasks.get(local.taskId)?.delivery?.liveValidation?.scenarios.map((row) => row.id),
     ).toEqual(["count-press"]);
+  });
+
+  // A report refused after its record's own checks leaves no record: its
+  // retry of the whole report is never refused as stale.
+  it("records no validation plan whose report is refused for a wait that would close a cycle", async () => {
+    const h = await builder();
+    vi.mocked(h.workspace.branchHead).mockResolvedValue(HEAD);
+    vi.mocked(h.workspace.taskWorkStatus).mockResolvedValue({ dirty: false, unlandedCommits: 1 });
+    const other = seedTask(h.tasks, { id: "other", title: "Count the presses", status: "running" });
+    h.tasks.graph.linkWaits(other.id, [h.taskId], "crewmate");
+    await expect(
+      h.report("Planned; this waits on the press count.", undefined, {
+        validation: {
+          kind: "plan",
+          previousRevision: 0,
+          reason: "The count is read in the app.",
+          scenarios: [],
+        },
+        waitsOn: [other.key],
+      }),
+    ).rejects.toThrow("would close a cycle");
+    expect(h.tasks.get(h.taskId)?.delivery?.liveValidation).toBeUndefined();
+  });
+
+  // docs/task-capture.md: the crewmate whose task is the captain's message's
+  // last running work is refused once when it reports finished with no card
+  // answering it, and its second finished report stands. A refusal inside
+  // a record's write leaves no record, but the one ask is kept.
+  it("asks once for the answer card when a finished report carries a validation record, and keeps no record until it stands", async () => {
+    const h = await builder();
+    vi.mocked(h.workspace.branchHead).mockResolvedValue(HEAD);
+    vi.mocked(h.workspace.taskWorkStatus).mockResolvedValue({ dirty: false, unlandedCommits: 1 });
+    h.tasks.capture.openAsk({ id: "m1", text: "make the meter count every press" });
+    h.tasks.capture.attachAsk("m1", h.taskId, "tool:spawn_crewmate");
+    h.tasks.capture.closeAsk("m1", "closed");
+    const finished = () =>
+      h.report("The meter counts every press.", undefined, {
+        validation: {
+          kind: "plan",
+          previousRevision: 0,
+          reason: "The count is read in the app.",
+          scenarios: [],
+        },
+        finished: true,
+      });
+    await expect(finished()).rejects.toThrow("Report refused once");
+    expect(h.tasks.get(h.taskId)?.delivery?.liveValidation).toBeUndefined();
+    await expect(finished()).resolves.toMatch(/^Reported/);
+    expect(h.tasks.get(h.taskId)?.delivery?.liveValidation?.scenarioRevision).toBe(1);
   });
 
   it("refuses a validation decision by report, and an effect before review on a changed branch", async () => {

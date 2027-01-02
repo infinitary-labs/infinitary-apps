@@ -88,6 +88,7 @@ import { noteOpenedAt, openOnLane } from "./repairConversations";
 import { foldStandingWords, restartStanding, rowsWithStanding } from "./restartStanding";
 import { restartTold } from "./restartTold";
 import { restBuilder } from "./restingBuilder";
+import { fitBriefWaits } from "./reviewBrief";
 import { noteSkippedProjectFiles } from "./skippedProjectFiles";
 import { ModelWaitError, NotAcceptedError, notAccepted, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
@@ -570,8 +571,15 @@ export class CrewSessions {
       record && this.core.reviewBuilderOf(record)
         ? renderSavedAppToolMentions(record.prompt)
         : undefined;
-    const review = prompt !== undefined && served?.startsWith(prompt) === true;
-    const brief = review ? served?.slice(prompt.length).trimStart() : served;
+    // That section was worded for the computer that took it (`fitBriefWaits`).
+    const section =
+      prompt === undefined
+        ? undefined
+        : [true, false]
+            .map((keeps) => fitBriefWaits(prompt, keeps, record?.delivery?.briefRuleLines ?? []))
+            .find((worded) => served?.startsWith(worded));
+    const review = section !== undefined;
+    const brief = review ? served?.slice(section.length).trimStart() : served;
     const earlier = this.savedConversation(taskId, machine, restart.from);
     // Known here for a restart whose open may wait or fail, leaving the lane's sweep to serve it.
     // Any other cuts no work by itself, a move of an idle task included: `CrewLane` marks

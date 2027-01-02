@@ -61,6 +61,8 @@ import { checkedOutHead } from "./checkedOutHead";
 import { briefCarriesPictures } from "./crewBrief";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions, FirstmateHooks } from "./crewSupervisorOptions";
+import { keepsFindingWaits, keptWaits } from "./findingWaits";
+import { closeToldKey, closeToldOnces } from "./idleDependencySteers";
 import {
   type CaptainCardFacts,
   type RepairAssessmentFacts,
@@ -406,6 +408,10 @@ export class Reviews {
     const changeSections = await this.host.reviewSections(builder.id, changedFiles ?? []);
     return {
       ...(repair ? { repair } : {}),
+      // A review runs on its builder's computer (`readAssignment`).
+      ...(keepsFindingWaits(this.options.machines, builder.deviceId)
+        ? {}
+        : { noWaitsOn: true as const }),
       builderTitle: builder.title,
       builderGoal: builder.goal?.trim() || builder.title,
       branch: builder.branch,
@@ -1098,6 +1104,27 @@ export class Reviews {
     }
     // A review that settles the builder's undecided repair answers it first.
     this.settleRepairByReview(builder.id, task.id, sha, report);
+    // The waits this verdict keeps; the word of one it keeps no more, which
+    // the builder has not heard yet, as behind a crew stop, is taken back.
+    const waits = keptWaits(
+      this.options.tasks,
+      builder.id,
+      (this.options.tasks.get(builder.id)?.delivery?.liveValidation?.reviews ?? []).filter(
+        (entry) => entry.reviewer === task.id,
+      ),
+    );
+    this.host.takeBack(
+      builder.id,
+      this.options.inbox.allForOfKinds(builder.id, ["finding-waits"]).flatMap((row) => {
+        const told = row.facts;
+        if (told?.kind !== "finding-waits" || told.review !== task.key) return [];
+        const kept = waits.some(
+          ({ finding, carrier }) =>
+            finding.id === told.id && (carrier.key || carrier.id) === told.dependency.key,
+        );
+        return kept ? [] : [row.id];
+      }),
+    );
     // The typed code judgment is the verdict as typed, at every care: the
     // live proof beside it is a typed fact the record keeps and the
     // reviewer reads, never a hold the host converts a pass into.
@@ -1236,6 +1263,25 @@ export class Reviews {
             ?.at ?? at,
         ),
       });
+    // A finding kept waiting on another open task's work asks no fix: its
+    // builder hears once per wait what it waits on, so it can run the check
+    // again once that work lands, or report a cause of its own.
+    for (const { finding, carrier, since } of waits) {
+      // A steer records its once name but enqueues regardless.
+      const once = `finding-waits:${task.id}:${finding.id}:${carrier.id}:${since}`;
+      if (this.options.inbox.woken(builder.id, once)) continue;
+      await this.deliverToBuilder(builder, {
+        facts: {
+          kind: "finding-waits",
+          id: finding.id,
+          review: task.key,
+          head: sha,
+          finding: renderFinding(finding),
+          dependency: { key: carrier.key || carrier.id, title: carrier.title },
+        },
+        once,
+      });
+    }
     // A finding for the captain goes back to the reviewer that read the
     // change, which puts it to them on its own card (INF-4338's direction
     // D); the first mate is not on that path.
@@ -1355,7 +1401,7 @@ export class Reviews {
    * or a return still waiting for the builder's computer.
    */
   private handedBack(review: TaskRecord, builder: TaskRecord): boolean {
-    const answer = this.answerOnce(review, builder);
+    const answer = this.answerOnce(review, builder, this.answerSlot(review, builder));
     return (
       !this.assignedAsRead(review, builder) ||
       this.lostReturns.has(builder.id) ||
@@ -1403,17 +1449,29 @@ export class Reviews {
   }
 
   /**
-   * The newest review verdict a builder knows, named by when it was recorded:
-   * none while a verdict's findings still wait for it to read them. Findings
-   * the lane set aside are the first mate's to pass on and wait no longer. A
-   * report answers only the verdict its builder knew when it wrote it.
+   * The newest review verdict a builder knows, named by when it was recorded,
+   * or by the newest close since of a task it keeps a finding waiting on
+   * whose steer it read, as its dependency or as the part it was built on
+   * (`answerSlot`, `closeToldOnces`): none while a
+   * verdict's findings, or the word of one that waits on other work, still
+   * wait for it to read them. Findings the lane set aside are the first
+   * mate's to pass on and wait no longer. A report answers only the verdict,
+   * and the wait's end, its builder knew when it wrote it, however late its
+   * return is read.
    */
   verdictHeard(builderId: string): number | undefined {
-    const waits = this.host.unheardRows(builderId).some(({ facts }) => {
-      const inner = innerFactsOf(facts);
-      return inner?.kind === "review-handoff" && inner.stage === "fix";
-    });
-    return waits ? undefined : this.options.tasks.get(builderId)?.delivery?.reviewedAt;
+    const unheard = this.host.unheardRows(builderId).map(({ facts }) => innerFactsOf(facts));
+    const waits = unheard.some(
+      (inner) =>
+        (inner?.kind === "review-handoff" && inner.stage === "fix") ||
+        inner?.kind === "finding-waits",
+    );
+    const builder = this.options.tasks.get(builderId);
+    if (waits || !builder) return undefined;
+    const read = (carrier: TaskRecord) =>
+      closeToldOnces(carrier).some((once) => this.options.inbox.woken(builderId, once)) &&
+      !unheard.some((inner) => closeToldKey(inner) === (carrier.key || carrier.id));
+    return this.answerSlot(this.options.tasks.graph.verdictReviewOf(builder), builder, read);
   }
 
   /**
@@ -1457,16 +1515,48 @@ export class Reviews {
   }
 
   /**
-   * The once name of a builder's answer returned at the version its open
-   * review's findings verdict read: one per review and verdict, the verdict
-   * named by when it was recorded. None for a blocked or passed verdict, or
-   * one another review recorded.
+   * Which answer of the builder's at the same version `review`'s findings
+   * verdict takes now: when that verdict was recorded, or once a task it
+   * keeps a finding waiting on closed after it (`keptWaits`), when the newest
+   * such close was, so the builder's result once that work landed returns
+   * even when its earlier answer to the wait already went. Only the closes
+   * `counts` takes, as those the builder read of (`verdictHeard`). The
+   * verdict's time for any other verdict.
    */
-  private answerOnce(review: TaskRecord, builder: TaskRecord): string | undefined {
+  private answerSlot(
+    review: TaskRecord | undefined,
+    builder: TaskRecord,
+    counts: (carrier: TaskRecord) => boolean = () => true,
+  ): number | undefined {
+    const at = builder.delivery?.reviewedAt;
+    if (!review || builder.delivery?.reviewVerdict !== "findings" || !at) return at;
+    const own = (builder.delivery.liveValidation?.reviews ?? []).filter(
+      (entry) => entry.reviewer === review.id,
+    );
+    const landed = keptWaits(this.options.tasks, builder.id, own).flatMap(({ carrier }) =>
+      TaskService.isClosed(carrier) && (carrier.closedAt ?? 0) > at && counts(carrier)
+        ? [carrier.closedAt ?? 0]
+        : [],
+    );
+    return Math.max(at, ...landed);
+  }
+
+  /**
+   * The once name of a builder's answer returned at the version its open
+   * review's findings verdict read, for the answer slot it knew (`slot`,
+   * `answerSlot`): one per review and verdict, the verdict named by when it
+   * was recorded, and one more for each close of a task it waits on since.
+   * None for a blocked or passed verdict, or one another review recorded.
+   */
+  private answerOnce(
+    review: TaskRecord,
+    builder: TaskRecord,
+    slot: number | undefined,
+  ): string | undefined {
     const at = builder.delivery?.reviewedAt;
     if (builder.delivery?.reviewVerdict !== "findings" || !at) return undefined;
     if (this.options.tasks.graph.verdictReviewOf(builder)?.id !== review.id) return undefined;
-    return `${ANSWER_ONCE}${review.id}:${at}`;
+    return `${ANSWER_ONCE}${review.id}:${at}${slot !== undefined && slot > at ? `:${slot}` : ""}`;
   }
 
   /**
@@ -1483,6 +1573,7 @@ export class Reviews {
    * captain's answer or click decides, and a reread then would re-review
    * a version the captain holds. A report whose builder had `heard` no more
    * than an earlier verdict is `early`: it answers none of these findings.
+   * One that heard this verdict answers the slot it heard (`answerSlot`).
    */
   answerReturn(
     builder: TaskRecord,
@@ -1494,10 +1585,10 @@ export class Reviews {
     // A change waiting in the backlog returns no version to review until a recorded start (#357).
     if (builder.status === "active" && builder.backlogSince != null) return "backlog";
     if (!answer) return "held";
-    const once = this.answerOnce(review, builder);
+    const once = this.answerOnce(review, builder, heard);
     if (!once) return undefined;
     if (this.captainDecides(review, builder)) return "captain";
-    if (heard !== builder.delivery?.reviewedAt) return "early";
+    if (heard === undefined || heard < (builder.delivery?.reviewedAt ?? 0)) return "early";
     return this.options.inbox.woken(review.id, once) ? "spent" : "due";
   }
 
@@ -1602,7 +1693,7 @@ export class Reviews {
     if (!answered && unchanged) {
       const due = this.answerReturn(builder, true, heard);
       if (due !== "due") return due ?? "none";
-      once = this.answerOnce(review, builder) ?? once;
+      once = this.answerOnce(review, builder, heard) ?? once;
     } else if (this.options.inbox.woken(review.id, once)) {
       // The steer records its once name but enqueues regardless: a second
       // report at a version already returned would be read again, as a

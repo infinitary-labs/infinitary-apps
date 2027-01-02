@@ -205213,6 +205213,11 @@
                                     "ask-user",
                                     "no-op"
                                   ]
+                                },
+                                "waitsOn": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
                                 }
                               },
                               "required": [

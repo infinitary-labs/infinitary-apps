@@ -430,8 +430,12 @@ async function renews(h: GiveHome, ref: string): Promise<void> {
   });
 }
 
-/** Places whose key is part of a sign-in: with it gone, their own rows ask the person to sign in again. */
-const SIGN_INS = ["google-client", "mcp-app", "code-host"];
+/**
+ * Places whose rows name no secret, so none says its key was forgotten: three
+ * sign in with theirs and ask for a new sign-in, and a custom API keeps what is
+ * typed there in its own file.
+ */
+const NAMES_NO_SECRET = ["google-client", "mcp-app", "code-host", "custom-api"];
 
 /** What the captain asked of every place, INF-17634, run against one. */
 export function placeCases(place: string, join: (h: GiveHome) => Promise<Joined>): void {
@@ -534,7 +538,7 @@ export function placeCases(place: string, join: (h: GiveHome) => Promise<Joined>
     expect(await joined.use()).toBe(true);
   });
 
-  if (SIGN_INS.includes(place)) return;
+  if (NAMES_NO_SECRET.includes(place)) return;
   it("says its key was forgotten with its secret, until it gets another", async () => {
     const h = home();
     await h.f.put(SECRET);

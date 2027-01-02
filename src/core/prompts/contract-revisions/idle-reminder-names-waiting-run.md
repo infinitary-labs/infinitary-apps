@@ -6,8 +6,11 @@ It says that a report with `check_back` stops these reminders until then, and gi
 The run is the line's own (`lineRun`), not the oldest shell job, since a task may have several and the command must stop the right one.
 With no run waiting the words are unchanged, and when a nudge goes is unchanged.
 
-The rule's one home is the `idle-nudge` wake, served to the crewmate only.
-The first mate's prompt, tools and wakes are unchanged, so the fixed context does not grow.
+The ladder's next rungs made the same false claim, so they carry the same run: the first mate's `idle-stall` wake and its repeat, and the host's stall card.
+With no run waiting their words are unchanged, and so are when each goes and the ways out.
+
+The rule's homes are the `idle-nudge` wake, served to the crewmate, and the `idle-stall` wake, served to the first mate.
+The first mate's prompt and tools are unchanged, so the fixed context does not grow.
 
 Served sentences altered, only while a run of the task waits in its line:
 
@@ -18,4 +21,8 @@ Served sentences altered, only while a run of the task waits in its line:
 2. wake idle-nudge (crewmate), beside a note
    - Before: You stopped with nothing running, and the note "<title>" (<id>) is up, ...
    - After: (the opening in 1) The note "<title>" (<id>) is up, ...
+   - Mark: altered (the same).
+3. wake idle-stall (first mate), with no card up or only a note
+   - Before: ... has been idle for <time> with nothing running, nothing queued and ...
+   - After: ... has been idle for <time> with its heavy run <id> (<processors and memory> declared) still waiting to start in its computer's heavy-run line after <time> with <count> runs ahead, nothing queued and ...
    - Mark: altered (the same).

@@ -80,6 +80,8 @@ export type IdleFacts =
       note?: WakeNote;
       /** Its review whose start was refused, which only the first mate's start moves. */
       unstartedReview?: UnstartedReview;
+      /** The task's heavy run that still waits in its computer's line, when the wake is not about a thread (#2395). */
+      inLine?: InLineRun;
     }
   | {
       /**
@@ -273,6 +275,14 @@ function inLineWords(run: InLineRun): string {
         `it has waited ${formatDurationShort(run.waitedMs)}`;
   // i18n-exempt: served to the crewmate, never shown to a person
   return `${IDLE_IN_LINE_OPENING}${run.hold} (${declaredWords(run.demand)}) still waits to start: ${waited} in its computer's heavy-run line, with ${runsAhead(run.ahead)}. If you are waiting for it, ${appTool("report")} with check_back for your next look: that stops these reminders until then. If you no longer need it, stop it with \`${LOAD_COMMAND} cancel ${run.hold}\` and say so.`;
+}
+
+/** The same run as the first mate hears of it, in place of "nothing running". */
+function stillInLineWords(run: InLineRun): string {
+  // i18n-exempt: served to the first mate's model, never shown to a person
+  const waited = run.waitedMs === undefined ? "" : ` after ${formatDurationShort(run.waitedMs)}`;
+  // i18n-exempt: served to the first mate's model, never shown to a person
+  return `its heavy run ${run.hold} (${declaredWords(run.demand)}) still waiting to start in its computer's heavy-run line${waited} with ${runsAhead(run.ahead)}`;
 }
 
 /** How the nudge naming the captain's unanswered words under a card begins (`idleThreadNudgeText`). */
@@ -634,11 +644,13 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
     return facts.stop ? `${opened(facts.inLine).opening}${stop}` : plainNudgeText(facts.inLine);
   },
   "idle-stall": (facts, wake) => {
+    // i18n-exempt: served to the first mate's model, never shown to a person
+    const running = facts.inLine ? stillInLineWords(facts.inLine) : "nothing running";
     const state = facts.thread
       ? `since the captain wrote under ${facts.waiting?.length ? waitingCardWords(facts.waiting) : "its card"}, without answering them, and nothing queued will`
       : facts.note
-        ? `with nothing running, nothing queued and only the note "${facts.note.title}" (${facts.note.id}) up, which asks the captain nothing`
-        : "with nothing running, nothing queued and no card up";
+        ? `with ${running}, nothing queued and only the note "${facts.note.title}" (${facts.note.id}) up, which asks the captain nothing`
+        : `with ${running}, nothing queued and no card up`;
     const noted =
       facts.note && !facts.thread
         ? " If that note is its outcome, steer it to report waiting on the captain naming the note, never to post it again."

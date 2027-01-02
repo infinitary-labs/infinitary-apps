@@ -63,6 +63,10 @@ export type ArrangeOptions = {
   keptHere?: boolean;
   /** The host the app's git endpoint reaches for every host (`INFINITARY_GIT_UPSTREAM_URL`). */
   gitUpstream?: string;
+  /** Saves meterlab with the app's git endpoint address as its origin. */
+  endpointOrigin?: boolean;
+  /** With `endpointOrigin`, meterlab's row is as an earlier run stamped it: a plain Git host at 127.0.0.1. */
+  staleStamp?: boolean;
 };
 
 export async function arrangeSignin(
@@ -73,6 +77,8 @@ export async function arrangeSignin(
     githubCli,
     claude = false,
     gitUpstream,
+    endpointOrigin = false,
+    staleStamp = false,
   }: ArrangeOptions,
   scenarios: readonly Scenario[],
 ): Promise<ArrangedSignin> {
@@ -80,7 +86,10 @@ export async function arrangeSignin(
   const bare = join(userDataDir, "github-meterlab.git");
   git("init", "--bare", "--initial-branch=main", bare);
   const meterlab = join(userDataDir, "meterlab");
-  seedGitHubProject(meterlab, `https://${host}/octo/meterlab.git`, bare);
+  const meterlabOrigin = endpointOrigin
+    ? `http://127.0.0.1:41999/forge/${host}/octo/meterlab.git`
+    : `https://${host}/octo/meterlab.git`;
+  seedGitHubProject(meterlab, meterlabOrigin, bare);
   const ledger = join(userDataDir, "ledger");
   seedGitHubProject(ledger, `https://${host}/octo/ledger.git`);
   const db = openDatabase(userDataDir);
@@ -89,7 +98,7 @@ export async function arrangeSignin(
     path: meterlab,
     name: "meterlab",
     setupKind: "clone",
-    origin: `https://${host}/octo/meterlab.git`,
+    origin: meterlabOrigin,
     runsOn: null,
     delivery: "direct-pr",
     rigor: "quick",
@@ -123,6 +132,10 @@ export async function arrangeSignin(
       addedAt: 3,
     });
   }
+  if (staleStamp)
+    db.prepare(
+      "UPDATE repos SET forge_kind = 'git', forge_host = '127.0.0.1' WHERE id = 'repo-meterlab'",
+    ).run();
   db.close();
   if (signedIn) seedGitHubSignIn(userDataDir);
 

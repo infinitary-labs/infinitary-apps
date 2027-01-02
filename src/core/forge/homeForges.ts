@@ -233,7 +233,8 @@ export function startHomeForges(options: {
     log: (message) => console.info(message),
   });
   // A host known by a sign-in on file, or a `.ghe.com` host by its name,
-  // whose projects an earlier run stamped plain Git hosts.
+  // whose projects an earlier run stamped plain Git hosts, and a project saved
+  // with the app's own git endpoint address.
   repos.stampKnownHosts(forgeSignIns.knownHosts());
   // A project's Account takes only an account signed in on its host.
   repos.knowForgeAccounts((forgeHost) =>

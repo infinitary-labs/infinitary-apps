@@ -3,7 +3,8 @@
  * the forge seam of phase 1 reuses this parser). A project with no origin
  * lives only on this Mac (`none`); GitHub, GitLab and Bitbucket are named
  * by their public hosts; any other remote is a plain Git host (`git`),
- * including a remote on this Mac's own disk.
+ * including a remote on this Mac's own disk, except the app's own git
+ * endpoint address, which names the host it routes to (`routedThroughEndpoint`).
  *
  * A host on the person's own server is the kind of host it runs once the
  * app knows it (`docs/forge.md`, "Hosts on your own server"): GitHub
@@ -323,6 +324,20 @@ export function withoutSignIns(text: string): string {
   return text.replace(ADDRESS_IN_TEXT, (address) => withoutSignIn(address));
 }
 
+/**
+ * The app's git endpoint address, `http://127.0.0.1:<port>/forge/<host>/<path>`,
+ * which a task's shell shows in place of the forge address by the `insteadOf`
+ * rewrite (`hostEnv.ts`); it names the forge host it stands for, never a
+ * plain git host. Only `127.0.0.1` with a port is the endpoint's own spelling;
+ * any other loopback address is a git server the person runs.
+ */
+function routedThroughEndpoint(url: URL): { host: string; path: string; ssh: boolean } | undefined {
+  if (url.protocol !== "http:" || url.hostname !== "127.0.0.1" || !url.port) return undefined;
+  const routed = /^\/forge\/([^/]+)\/(.+)$/.exec(url.pathname);
+  if (!routed) return undefined;
+  return { host: routed[1] as string, path: decodeURIComponent(routed[2] as string), ssh: false };
+}
+
 function locate(raw: string): { host: string; path: string; ssh: boolean } | undefined {
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) {
     let url: URL;
@@ -332,6 +347,8 @@ function locate(raw: string): { host: string; path: string; ssh: boolean } | und
       return undefined;
     }
     if (url.protocol === "file:" || !url.hostname) return undefined;
+    const routed = routedThroughEndpoint(url);
+    if (routed) return routed;
     return {
       host: url.hostname,
       path: decodeURIComponent(url.pathname),

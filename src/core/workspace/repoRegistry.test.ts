@@ -652,6 +652,32 @@ describe("RepoRegistry's record that a project runs no pull request checks", () 
   });
 });
 
+/** Issue 3342: a project an earlier run stamped a plain Git host at the app's endpoint address. */
+describe("RepoRegistry on a project saved with the app's git endpoint address", () => {
+  it("restamps a row stamped a plain Git host at 127.0.0.1 as the forge its origin names", async () => {
+    const db = openInMemoryDatabase();
+    const registry = new RepoRegistry(db, scratchDir("infinitary-fleet-"));
+    const dir = join(scratchDir("infinitary-endpoint-origin-"), "meterlab");
+    execFileSync("git", ["init", "-q", "-b", "main", dir]);
+    execFileSync("git", [
+      "-C",
+      dir,
+      "remote",
+      "add",
+      "origin",
+      "http://127.0.0.1:41999/forge/github.com/octo/meterlab.git",
+    ]);
+    const { repo } = await registry.setup({ kind: "adopt", path: dir });
+    expect(repo.host).toEqual({ kind: "github", name: "github.com" });
+
+    db.prepare("UPDATE repos SET forge_kind = 'git', forge_host = '127.0.0.1' WHERE id = ?").run(
+      repo.id,
+    );
+    expect(registry.stampKnownHosts([])).toBe(1);
+    expect(registry.get(repo.id)?.host).toEqual({ kind: "github", name: "github.com" });
+  });
+});
+
 /**
  * A host on the person's own server (`docs/forge.md`, "Hosts on your own
  * server"): a project there is a plain Git host until the app knows the

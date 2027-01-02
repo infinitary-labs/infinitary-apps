@@ -1,6 +1,6 @@
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, type TestInfo, test } from "@playwright/test";
 import { parseApiRequest } from "../../src/core/forge";
 import { WRITE_ANSWERED_LEAD } from "../../src/core/orchestrator/deliveryWakes";
 import { FOLLOWUP_PROVENANCE_OPENING } from "../../src/core/orchestrator/intentBrief";
@@ -587,10 +587,12 @@ for (const signedIn of [true, false]) {
   });
 }
 
-test("a crewmate reads a failed job and downloads measurement evidence with the app's sign-in", async ({
-  browserName: _browserName,
-}, testInfo) => {
-  await arrange({ signedIn: true });
+/** Arranges the app with `options`, has a crewmate read the stand-in's failed job and measurement artifact, and checks every piece of that evidence. */
+async function readWorkflowEvidence(
+  options: Pick<ArrangeOptions, "endpointOrigin" | "staleStamp">,
+  testInfo: TestInfo,
+): Promise<void> {
+  await arrange({ signedIn: true, ...options });
   const headSha = git("-C", bare, "rev-parse", "main");
   github.serveWorkflowEvidence(headSha);
   const title = `meterlab ${WORKFLOW_EVIDENCE_MARKER}`;
@@ -628,7 +630,21 @@ test("a crewmate reads a failed job and downloads measurement evidence with the 
       .requests()
       .some((request) => request.startsWith("POST /repos/") || request.startsWith("PUT /repos/")),
   ).toBe(false);
+}
+
+test("a crewmate reads a failed job and downloads measurement evidence with the app's sign-in", async ({
+  browserName: _browserName,
+}, testInfo) => {
+  await readWorkflowEvidence({}, testInfo);
 });
+
+for (const staleStamp of [false, true]) {
+  test(`a crewmate reads a failed job and downloads measurement evidence for a project saved with the app's git endpoint address${staleStamp ? ", stamped a plain git host by an earlier run" : ""}`, async ({
+    browserName: _browserName,
+  }, testInfo) => {
+    await readWorkflowEvidence({ endpointOrigin: true, staleStamp }, testInfo);
+  });
+}
 
 /**
  * Sends a crewmate to read the stand-in's running runs and answers its report, with the

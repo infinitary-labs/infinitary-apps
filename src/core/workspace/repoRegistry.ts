@@ -363,7 +363,8 @@ export class RepoRegistry {
    * the app's start): each project there stamped a plain Git host is
    * stamped the kind it runs - GitHub for a GitHub Enterprise host, or a
    * `.ghe.com` host known by its name, or the forge an ssh address's host
-   * alias names (`installSshHostName`). Nothing is ever stamped back: a
+   * alias names (`installSshHostName`), or a project saved with the app's
+   * own git endpoint address, whatever is known. Nothing is ever stamped back: a
    * sign-out leaves the host what it is, the way a github.com project stays
    * GitHub. Says how many projects moved.
    */

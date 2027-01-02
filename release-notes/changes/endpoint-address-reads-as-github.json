@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "endpoint-address-reads-as-github",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Crewmates read workflow runs of a project whose saved address became the app's own",
+      "body": "A project whose saved address was the app's own local git address was treated as a plain git server, so reading its workflow runs, logs or artifacts answered unsupported. That address now counts as the GitHub project it stands for, including for projects saved earlier.",
+      "noPicture": "No screen changes: a crewmate's reads of workflow runs and their logs work.",
+      "noDocsSite": "The docs pages already say a crewmate reads a project's workflow runs; this fix makes it hold when the project's address is the app's local one.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -31,6 +31,10 @@
     "ipad": 241907,
     "iphone": 227125
   },
+  "settings-models": {
+    "ipad": 240000,
+    "iphone": 240000
+  },
   "panels": {
     "ipad": 172611,
     "iphone": 168230

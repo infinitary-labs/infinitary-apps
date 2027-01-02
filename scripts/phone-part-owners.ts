@@ -12,7 +12,7 @@ const family = (name: string) => ALL.filter((part) => part.split("-")[0] === nam
 // page's readers); Settings opens on a press, so its sheet is no part's launch path.
 const SETTINGS = [
   "join-read", "join-activity", "join-away", "talk-drafts", "cards-swipe", "google", "google-rows", "settings-pages",
-  "settings-community", "settings-items", "languages", "sample", "panels", "fold", "take-over", "move-reach", "push", "homes", "tailscale", "talk-compose", "rest", "big-home",
+  "settings-community", "settings-items", "settings-models", "languages", "sample", "panels", "fold", "take-over", "move-reach", "push", "homes", "tailscale", "talk-compose", "rest", "big-home",
   "cards-capture", "cards-keyring", "subscriptions-manage",
 ];
 const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
@@ -531,6 +531,11 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneSettingsParts.swift",
     "ios/Infinitary/InfinitaryApp/PhoneUsagePage.swift",
     "ios/Infinitary/SettingsRuntime/settingsWords.ts",
+  ] },
+  // INF-24990's plan: the sheet of every Settings page that changes things, which Models is the first of.
+  { parts: ["settings-models"], files: [
+    "ios/Infinitary/InfinitaryApp/PhoneRowPageSheet.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneRowPages.swift",
   ] },
   // Its rows open the subscription's steps, which the subscriptions-manage part drives.
   { parts: [...family("settings"), "subscriptions-manage"], files: ["ios/Infinitary/InfinitaryApp/PhoneIntelligencePage.swift"] },

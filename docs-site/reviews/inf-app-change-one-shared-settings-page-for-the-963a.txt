@@ -1,0 +1,11 @@
+reviewed ar/iphone-and-ipad.md #settings-on-the-phone read=c7d9f81605c93e01 lines=8ca6bde4
+reviewed de/iphone-and-ipad.md #settings-on-the-phone read=c7d9f81605c93e01 lines=8ca6bde4
+reviewed es/iphone-and-ipad.md #settings-on-the-phone read=c7d9f81605c93e01 lines=8ca6bde4
+reviewed fr/iphone-and-ipad.md #settings-on-the-phone read=c7d9f81605c93e01 lines=8ca6bde4
+reviewed ja/iphone-and-ipad.md #settings-on-the-phone read=c7d9f81605c93e01 lines=8ca6bde4
+reviewed ko/iphone-and-ipad.md #settings-on-the-phone read=c7d9f81605c93e01 lines=8ca6bde4
+reviewed pt-br/iphone-and-ipad.md #settings-on-the-phone read=c7d9f81605c93e01 lines=8ca6bde4
+reviewed ru/iphone-and-ipad.md #settings-on-the-phone read=c7d9f81605c93e01 lines=8ca6bde4
+reviewed vi/iphone-and-ipad.md #settings-on-the-phone read=c7d9f81605c93e01 lines=8ca6bde4
+reviewed zh-hans/iphone-and-ipad.md #settings-on-the-phone read=c7d9f81605c93e01 lines=8ca6bde4
+reviewed zh-hant/iphone-and-ipad.md #settings-on-the-phone read=c7d9f81605c93e01 lines=8ca6bde4

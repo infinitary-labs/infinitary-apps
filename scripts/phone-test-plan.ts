@@ -192,6 +192,9 @@ export const PHONE_PARTS = [
   { name: "settings-community", test: "testSettingsCommunity", photos: false, devices: ["ipad"], why: "the switch and each row's buttons lay out at the width of the iPad's Settings sheet" },
   // INF-19745's plan, part phone-pages: Find's orders and a shared item's own page, on that same list.
   { name: "settings-items", test: "testSettingsItems", photos: false, devices: ["ipad"], why: "an item's page and its picture lay out at the width of the iPad's Settings sheet" },
+  // INF-24990's plan: the first mate's model, each level's models and effort, Crew actions and the cost limit, set from
+  // the phone on that same home, with a refusal, a question answered No, a lost answer and an older computer.
+  { name: "settings-models", test: "testModelsFromThePhone", photos: false, devices: ["ipad"], why: "the page opens as the iPad's own sheet over Settings, its lists laid out at that sheet's width" },
   // INF-3675 piece 4: the phone in each catalog language, Arabic right to left, Apple's pseudo-languages on Settings →
   // Appearance and its Language row opening iOS Settings by keys.
   { name: "languages", test: "testLanguages", photos: false },

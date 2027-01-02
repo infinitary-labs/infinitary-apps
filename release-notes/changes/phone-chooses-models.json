@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "phone-chooses-models",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Choose your models from your phone",
+      "body": "In Settings → Intelligence on an iPhone, iPad or Android phone that controls your first mate, Models now lets you choose your first mate's model, pick the models each level uses with their reasoning and speed, and set Crew actions and the cost limit, with no computer window open. A browser window as narrow as a phone has it too.",
+      "noPicture": "The page is drawn by the phone apps, whose screens are photographed only by their device checks; the docs page on iPhone and iPad says where it opens.",
+      "docsSite": [
+        "iphone-and-ipad"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

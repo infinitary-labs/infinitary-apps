@@ -2083,6 +2083,7 @@
   "settingsPhoneNextRun": "다음 실행",
   "settingsPhoneNoAccounts": "아직 계정이 없어요.",
   "settingsPhoneNoAutomations": "아직 자동화가 없어요. {home}에서 만들거나, 일등항해사에게 무엇을 언제 실행할지 말해 주세요.",
+  "settingsPhoneNoLock": "먼저 이 휴대폰이나 태블릿에 암호를 설정하세요. 이 변경은 암호로 확인해요.",
   "settingsPhoneNoProjects": "아직 프로젝트가 없어요. {home}의 설정 → 프로젝트에서 추가하세요.",
   "settingsPhonePauseAllAsk": {
     "plural": "count",

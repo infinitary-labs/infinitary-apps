@@ -1,14 +1,10 @@
-import * as m from "@shared/i18n/messages.generated";
-import {
-  type ManagedPolicy,
-  type ManagedPolicyKey,
-  type PolicySourceKind,
-  setBy,
-} from "@shared/managedPolicy";
+import type { ManagedPolicy, ManagedPolicyKey, PolicySourceKind } from "@shared/managedPolicy";
 import type React from "react";
+import { policyLockedWords, policySetters, policySourceWords } from "./policyWords";
 import { SETTINGS_QUIET_TEXT } from "./settingRows";
 
 export { useManagedPolicy } from "./useManagedPolicy";
+export { policySourceWords };
 
 /**
  * A setting the administrator's policy locks (docs/managed-policy.md, "In
@@ -17,25 +13,6 @@ export { useManagedPolicy } from "./useManagedPolicy";
  * sets reads (ProjectFileSettings.tsx). Every row a policy key locks uses
  * these pieces, so the organization's rows read alike wherever they are.
  */
-
-/** A source as a person finds it: its kind in words, or a file by its path. */
-export function policySourceWords(source: {
-  kind: PolicySourceKind | string;
-  location: string;
-}): string {
-  switch (source.kind) {
-    case "mac-profile":
-      return m.settingsPolicySourceProfile();
-    case "mac-profile-user":
-      return m.settingsPolicySourceProfileUser();
-    case "windows-machine":
-      return m.settingsPolicySourceWindowsMachine();
-    case "windows-user":
-      return m.settingsPolicySourceWindowsUser();
-    default:
-      return source.location;
-  }
-}
 
 /** A locked setting's value, in place of its control; text only, so the keyboard passes it by. */
 export function PolicyLockedValue({ children }: { children: React.ReactNode }) {
@@ -57,14 +34,8 @@ export function PolicyLockedLine({
   policy: ManagedPolicy | null;
   policyKey: ManagedPolicyKey;
 }) {
-  const value = policy?.effective[policyKey];
-  if (
-    !policy ||
-    !value ||
-    (typeof value === "object" && !Array.isArray(value) && !Object.keys(value).length)
-  )
-    return null;
-  return <PolicySourcesLine policyKey={policyKey} sources={setBy(policy, policyKey)} />;
+  const sources = policySetters(policy, policyKey);
+  return sources && <PolicySourcesLine policyKey={policyKey} sources={sources} />;
 }
 
 /**
@@ -89,7 +60,7 @@ export function PolicySourcesLine({
         overflowWrap: "anywhere",
       }}
     >
-      {m.settingsPolicyLockedFrom({ sources: sources.map(policySourceWords).join(", ") })}
+      {policyLockedWords(sources)}
     </span>
   );
 }

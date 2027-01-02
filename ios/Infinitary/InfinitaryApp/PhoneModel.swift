@@ -36,6 +36,7 @@ struct AddressJoin: Equatable {
     /// INF-3454's phone part: Google's row in Settings → Integrations, for the computer this phone controls.
     var google: PhoneGoogle?
     var subscriptions: PhoneSubscriptions?
+    var rowPages: PhoneRowPages?
     /// INF-3563: the computer's own Settings pages, for the computer this phone controls.
     var settings: PhoneSettings?
     /// INF-4794: card pushes, or nil in an isolated phone check that did not ask for them (`PhonePushes.live`).
@@ -711,6 +712,7 @@ struct AddressJoin: Equatable {
         subscriptions = PhoneSubscriptions(session: session, script: Self.settingsScript, gate: PhoneBrowserGate.ask) {
             UIPasteboard.general.string = $0
         }
+        rowPages = PhoneRowPages(session: session, script: Self.settingsScript, gate: PhoneBrowserGate.ask)
         settings = PhoneSettings(session: session, script: Self.settingsScript)
         session.found(addresses: nearby.macs.map(\.address))
         if foreground { session.start() }

@@ -1,19 +1,16 @@
 import type { CrewSpeed } from "@shared/crewSpeed";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "@shared/decisions";
 import type { DecisionUseRequest } from "@shared/decisionUses";
-import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
-import { levelWordInSentence } from "@shared/levelWords";
 import type { ModelSlotsView, ReasoningPick, Slot } from "@shared/modelSlots";
-import { SLOTS } from "@shared/modelSlots";
 import type { RoutingSettings } from "@shared/quota";
-import { allowanceProviderOf, restoredPins, servedModelKey } from "@shared/quota";
+import { restoredPins, servedModelKey } from "@shared/quota";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../design";
 import { DecisionsGroup } from "./DecisionsGroup";
 import { LiveVoiceGroup } from "./LiveVoiceGroup";
 import { ModelLevels } from "./ModelLevels";
-import { MODELS_WORDS } from "./modelsWords";
+import { alwaysUsed, dormantPinsOf, isPinned, modelsSummary, withPinToggled } from "./modelPins";
 import { SECTION_GAP, SettingError } from "./settingRows";
 import { useFocusThroughSave } from "./useFocusThroughSave";
 
@@ -132,9 +129,7 @@ export function ModelsSection({
     onFocused();
   }, [open, focusAccountId, onFocused]);
 
-  const dormant = [
-    ...new Map((routing?.dormantPins ?? []).map((pin) => [servedModelKey(pin), pin])).values(),
-  ];
+  const dormant = dormantPinsOf(routing);
   const decisionsGeminiKept =
     decisions?.natives.some((native) => native.id === "gemini" && native.keyStored) ?? false;
   // Live voice lists every provider even with nothing to place on the board; Decisions is not
@@ -152,44 +147,11 @@ export function ModelsSection({
     onSaveRouting(restoredPins(routing), "pins");
   };
 
-  const pinRefFor = (model: { provider: string; id: string }) => ({
-    provider: allowanceProviderOf(model.provider) ?? model.provider,
-    id: model.id,
-  });
-
-  const isPinned = (model: { provider: string; id: string }): boolean =>
-    routing?.pins.some((pin) => servedModelKey(pin) === servedModelKey(model)) ?? false;
-
   const togglePin = (model: { provider: string; id: string }) => {
-    if (!routing) return;
-    const pins = isPinned(model)
-      ? routing.pins.filter((pin) => servedModelKey(pin) !== servedModelKey(model))
-      : [...routing.pins, pinRefFor(model)];
-    onSaveRouting({ ...routing, pins }, `pin:${servedModelKey(model)}`);
+    if (routing) onSaveRouting(withPinToggled(routing, model), `pin:${servedModelKey(model)}`);
   };
-
-  const inLevel = (slot: Slot) => models.filter((model) => model.slots.includes(slot)).length;
-  const notInUse = models.filter((model) => model.slots.length === 0).length;
-  // In the order routing tries them: the first that can take the work wins.
-  const alwaysUse = (routing?.pins ?? []).flatMap((pin) => {
-    const model = models.find((row) => servedModelKey(row) === servedModelKey(pin));
-    return model ? [model] : [];
-  });
-  const newCount = models.filter((model) => model.isNew).length;
-  const summary = slots?.usingDefaults
-    ? MODELS_WORDS.startingLevelsSummary
-    : [
-        ...SLOTS.map((slot) =>
-          inLevel(slot) > 0 ? `${levelWordInSentence(slot)} ${inLevel(slot)}` : "",
-        ),
-        notInUse > 0 ? m.settingsModelsSummaryNotInUse({ count: String(notInUse) }) : "",
-        alwaysUse.length
-          ? m.settingsModelsSummaryAlwaysUse({ count: String(alwaysUse.length) })
-          : "",
-        newCount ? m.settingsModelsSummaryNew({ count: String(newCount) }) : "",
-      ]
-        .filter(Boolean)
-        .join(FACT_GAP);
+  const alwaysUse = alwaysUsed(routing, models);
+  const summary = modelsSummary(slots, routing);
 
   const board = (
     <section aria-label={m.settingsModelsHeading()} className="fm-subs-disclose">
@@ -272,7 +234,7 @@ export function ModelsSection({
             models={models}
             byName={byName}
             alwaysUse={alwaysUse}
-            isPinned={isPinned}
+            isPinned={(model) => isPinned(routing, model)}
             onTogglePin={togglePin}
             onSetSlotMembership={onSetSlotMembership}
             onSetReasoning={onSetReasoning}

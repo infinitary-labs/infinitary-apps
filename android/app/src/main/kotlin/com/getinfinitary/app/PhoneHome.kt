@@ -38,6 +38,7 @@ import com.getinfinitary.kit.PhoneRequest
 import com.getinfinitary.kit.PhoneRunFacts
 import com.getinfinitary.kit.PhonePrivateNetwork
 import com.getinfinitary.kit.PhoneSettings
+import com.getinfinitary.kit.PhoneRowPages
 import com.getinfinitary.kit.PhoneSubscriptions
 import com.getinfinitary.kit.PhoneCommunity
 import com.getinfinitary.kit.communityHome
@@ -56,6 +57,7 @@ import com.getinfinitary.kit.SshAddress
 import com.getinfinitary.kit.SshHostKey
 import com.getinfinitary.kit.SshJoin
 import com.getinfinitary.kit.settingsHome
+import com.getinfinitary.kit.rowPagesHome
 import com.getinfinitary.kit.subscriptionsHome
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -178,6 +180,7 @@ class PhoneHome(
     private val settings = mutableMapOf<PhoneSession, PhoneSettings>()
     private val community = mutableMapOf<PhoneSession, PhoneCommunity>()
     private val subscriptions = mutableMapOf<PhoneSession, PhoneSubscriptions>()
+    private val rowPages = mutableMapOf<PhoneSession, PhoneRowPages>()
 
     /**
      * Google's row under Settings, Integrations, kept with the session rather than a window, so a waiting sign-in, its
@@ -212,6 +215,12 @@ class PhoneHome(
             PhoneSubscriptions(session.subscriptionsHome, SettingsScript.shared(context), scope, { reason -> askTheOwner(context, reason) }, { text ->
                 context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(null, text))
             })
+        }
+
+    /** The computer's Settings pages that change things, kept with the session too; the sample has none (docs/android/settings-pages-that-change.md). */
+    fun rowPages(session: PhoneSession): PhoneRowPages? =
+        if (session.isSample) null else rowPages.getOrPut(session) {
+            PhoneRowPages(session.rowPagesHome, SettingsScript.shared(context), scope) { reason -> askTheOwner(context, reason) }
         }
 
     private fun closeGoogle() {
@@ -391,7 +400,7 @@ class PhoneHome(
     private fun removed(session: PhoneSession) {
         val mac = session.mac.value
         session.stop()
-        sessions.remove(mac.pin)?.let { secrets.remove(it); settings.remove(it); community.remove(it); subscriptions.remove(it)?.stop() }
+        sessions.remove(mac.pin)?.let { secrets.remove(it); settings.remove(it); community.remove(it); subscriptions.remove(it)?.stop(); rowPages.remove(it) }
         if (google?.first === session) closeGoogle()
         val next = _kept.value.forget(mac.pin)
         runCatching { store.write(next) }
@@ -605,7 +614,7 @@ class PhoneHome(
                 withContext(Dispatchers.IO) { store.write(next) }
                 _kept.value = next
                 // A computer joined again starts a new session on its new record.
-                sessions.remove(mac.pin)?.let { it.stop(); secrets.remove(it); settings.remove(it); community.remove(it); subscriptions.remove(it)?.stop() }
+                sessions.remove(mac.pin)?.let { it.stop(); secrets.remove(it); settings.remove(it); community.remove(it); subscriptions.remove(it)?.stop(); rowPages.remove(it) }
                 // The first character a person sees after joining greets them, as on the iPhone.
                 CharacterReactions.greetOnNextSight()
                 open(mac)

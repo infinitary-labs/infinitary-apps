@@ -2163,6 +2163,7 @@
   "settingsPhoneNextRun": "Prochaine exécution",
   "settingsPhoneNoAccounts": "Pas encore de compte.",
   "settingsPhoneNoAutomations": "Pas encore d’automatisation. Créez-en une sur {home}, ou dites à votre second quoi exécuter et quand.",
+  "settingsPhoneNoLock": "Définissez d’abord un code sur ce téléphone ou cette tablette. Il vous sert à confirmer ce changement.",
   "settingsPhoneNoProjects": "Pas encore de projet. Ajoutez-en un dans Réglages → Projets sur {home}.",
   "settingsPhonePauseAllAsk": {
     "plural": "count",

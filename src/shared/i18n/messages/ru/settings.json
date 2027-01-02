@@ -2203,6 +2203,7 @@
   "settingsPhoneNextRun": "Следующий запуск",
   "settingsPhoneNoAccounts": "Аккаунтов пока нет.",
   "settingsPhoneNoAutomations": "Автоматизаций пока нет. Создайте автоматизацию на компьютере {home} или скажите старпому, что и когда запускать.",
+  "settingsPhoneNoLock": "Сначала задайте код-пароль на этом телефоне или планшете. Им вы подтверждаете это изменение.",
   "settingsPhoneNoProjects": "Проектов пока нет. Добавьте проект в разделе «Настройки → Проекты» на компьютере {home}.",
   "settingsPhonePauseAllAsk": {
     "plural": "count",

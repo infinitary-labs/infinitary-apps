@@ -169,6 +169,7 @@
   "InfinitaryUITests/PhoneJourney/testSecretsApprovals",
   "InfinitaryUITests/PhoneJourney/testSentPicturesAndFiles",
   "InfinitaryUITests/PhoneJourney/testManageSubscriptionsFromThePhone",
+  "InfinitaryUITests/PhoneJourney/testModelsFromThePhone",
   "InfinitaryUITests/PhoneJourney/testSettingsCommunity",
   "InfinitaryUITests/PhoneJourney/testSettingsItems",
   "InfinitaryUITests/PhoneJourney/testSettingsPages",

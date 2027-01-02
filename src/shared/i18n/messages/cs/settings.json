@@ -2203,6 +2203,7 @@
   "settingsPhoneNextRun": "Další běh",
   "settingsPhoneNoAccounts": "Zatím žádné účty.",
   "settingsPhoneNoAutomations": "Zatím žádné automatizace. Vytvořte nějakou na počítači {home}, nebo řekněte prvnímu důstojníkovi, co a kdy má spouštět.",
+  "settingsPhoneNoLock": "Nejdřív na tomto telefonu nebo tabletu nastavte kód. Potvrzujete jím tuto změnu.",
   "settingsPhoneNoProjects": "Zatím žádné projekty. Přidejte nějaký na počítači {home} v Nastavení → Projekty.",
   "settingsPhonePauseAllAsk": {
     "plural": "count",

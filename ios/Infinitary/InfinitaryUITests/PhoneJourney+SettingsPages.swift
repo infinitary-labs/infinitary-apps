@@ -531,7 +531,7 @@ extension PhoneJourney {
         XCTAssertEqual(kept, expected, path, file: file, line: line)
     }
 
-    private func settingsHeld(_ path: String) async throws -> String {
+    func settingsHeld(_ path: String) async throws -> String {
         var value: Any? = try await home("settings-state", method: "GET")
         for key in path.split(separator: ".") { value = (value as? [String: Any])?[String(key)] }
         if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() { return number.boolValue ? "true" : "false" }

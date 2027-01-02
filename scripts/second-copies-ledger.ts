@@ -253,6 +253,9 @@ export const LEDGER: Ledger = {
     "src/renderer/src/settings/DeviceTopology.tsx": [stands("link", DEVICES, 1)],
     "src/renderer/src/settings/HomeMove.tsx": [stands("one record", "moving the home moves the one record to another computer", 1)],
     "src/renderer/src/settings/OwnChromeSection.tsx": [stands("owns", "each computer keeps its own choice about the person's Chrome, so a press goes to the one whose row it is on, this computer's own among them", 4)],
+    "src/renderer/src/settings/phoneModelsPage.ts": [
+      stands("owns", "each computer checks the models of its own accounts, so the phone's page lists them under the computer they are on and a check names it", 2),
+    ],
     "src/renderer/src/settings/phoneSignIn.ts": [
       stands("owns", "each computer keeps its own accounts and providers, so a sign-in started on a phone reads the lists of the computer it is on", 4),
     ],
@@ -456,6 +459,9 @@ export const LEDGER: Ledger = {
     "src/core/tasks/closedTaskFiles.ts": [stands("owns", FILES_THERE, 2)],
     "src/core/workspace/projectSetups.ts": [stands("one record", RUNS_ON_NULL, 5)],
     "src/renderer/src/design/core/TaskStatusMark.tsx": [stands("link", OUT_OF_REACH, 4)],
+    "src/renderer/src/settings/phoneModelsPage.ts": [
+      stands("owns", "each computer checks the models of its own accounts, so the phone's page lists them under the computer they are on and a check names it", 3),
+    ],
   },
 
   names: {

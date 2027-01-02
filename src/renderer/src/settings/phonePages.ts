@@ -81,6 +81,8 @@ import {
   saysNotActive,
 } from "./oneActiveGroup";
 import { communityPage } from "./phoneCommunityPage";
+import { modelsPage } from "./phoneModelsPage";
+import { settingsPageOf } from "./phoneSettingsPage";
 import { signInHomePage, signInPage } from "./phoneSignIn";
 import "./phoneUrl";
 import { projectAccountNames } from "./projectAccountsWords";
@@ -244,6 +246,8 @@ export type PhoneIntelligence = {
   marks: { mark: string; words: string }[];
   /** Connect another subscription, on a phone that may. */
   add?: string;
+  /** The row that opens Models (`phoneModelsPage.ts`). */
+  models: { label: string; line: string };
   foot: string;
 };
 
@@ -477,6 +481,14 @@ export function intelligencePage(input: IntelligenceInput): PhoneIntelligence {
           ]
         : []),
     ],
+    models: {
+      label: m.settingsModelsHeading(),
+      line: [
+        m.settingsGeneralFirstMateModel(),
+        m.settingsLevelsPanelLevels(),
+        m.settingsCrewActions(),
+      ].join(FACT_GAP),
+    },
     foot: PHONE_SETTINGS_WORDS.accountsThere(home, input),
     ...(input.manages ? { add: m.settingsPhoneConnectAnother() } : {}),
   };
@@ -1368,6 +1380,9 @@ export function runbooksPage(input: { books: RunbookView[]; home: string }): Pho
   };
 }
 
+/** The pages made of rows (`phoneSettingsPage.ts`), by the name a press opens each. */
+export const settingsPage = settingsPageOf({ models: modelsPage });
+
 /** Every page by the name the phone asks for it. */
 export const PHONE_PAGES = {
   intelligence: intelligencePage,
@@ -1379,6 +1394,7 @@ export const PHONE_PAGES = {
   community: communityPage,
   signIn: signInPage,
   signInHome: signInHomePage,
+  settings: settingsPage,
 } as const;
 
 export type PhonePageName = keyof typeof PHONE_PAGES;

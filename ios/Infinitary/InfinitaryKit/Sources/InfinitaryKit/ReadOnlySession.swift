@@ -217,6 +217,8 @@ import Observation
     /// Whether the computer counts a saved interval rule's preview from that rule's own next run when the phone names
     /// the rule beside its schedule (`automation-preview-rule`); a computer without it refuses the rule's id.
     public private(set) var homePreviewsRule = false
+    /// Every contract change the computer named in its last welcome, which a Settings page reads (`PhoneRowPages`).
+    public private(set) var homeChanges: [String] = []
     /// Whether the computer runs a sign-in under the name this phone gives it (`named-sign-ins`).
     public private(set) var homeNamesSignIns = false
     /// Whether the computer searches the public list of shared runbooks and panels (`community-find`), and whether it says
@@ -1280,7 +1282,7 @@ import Observation
                     mac.addresses = refreshed; onMacChanged?(mac)
                 }
             }
-            let homeChanges = PhoneChangeNames.listed(inWelcome: frame)
+            homeChanges = PhoneChangeNames.listed(inWelcome: frame)
             // A major folds every earlier change name in, so a home from sceneObservationsSince on has them without naming them.
             let homeMajor = ((frame["protocolVersion"] as? String)?.split(separator: ".").first).flatMap { Int($0) } ?? 0
             sharedCardSeen = homeMajor >= PhoneContract.cardCurrentUpdateSeenSince

@@ -44,6 +44,7 @@ describe("the phone files every part owns", () => {
       "sample",
       "settings-community",
       "settings-items",
+      "settings-models",
       "settings-pages",
       "subscriptions-manage",
       "tailscale",

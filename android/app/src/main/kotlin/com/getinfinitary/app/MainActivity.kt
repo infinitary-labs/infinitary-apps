@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
                             val pin = shown.session.mac.value.pin
                             key(pin) {
                                 places.SaveableStateProvider(pin) {
-                                    CompositionLocalProvider(LocalSecrets provides home.secrets(shown.session), LocalSubscriptions provides home.subscriptions(shown.session)) {
+                                    CompositionLocalProvider(LocalSecrets provides home.secrets(shown.session), LocalSubscriptions provides home.subscriptions(shown.session), LocalRowPages provides home.rowPages(shown.session)) {
                                         PhoneWorkspace(home, shown.session, appearance)
                                     }
                                 }

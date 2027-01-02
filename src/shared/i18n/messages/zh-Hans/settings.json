@@ -2083,6 +2083,7 @@
   "settingsPhoneNextRun": "下次运行",
   "settingsPhoneNoAccounts": "还没有账户。",
   "settingsPhoneNoAutomations": "还没有自动化。在 {home} 上创建一个，或者告诉你的大副要运行什么、何时运行。",
+  "settingsPhoneNoLock": "请先在这部手机或平板电脑上设置密码。这次更改要用它确认。",
   "settingsPhoneNoProjects": "还没有项目。请在 {home} 上的“设置” → “项目”中添加一个。",
   "settingsPhonePauseAllAsk": {
     "plural": "count",

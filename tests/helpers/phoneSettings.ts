@@ -14,6 +14,7 @@ import { TaskService } from "@core/tasks/taskService";
 import type { AutomationSave } from "@shared/automation";
 import type { FmEvent } from "@shared/events";
 import type { Listing } from "@shared/listings";
+import { offeringKey, SLOTS } from "@shared/modelSlots";
 import { checkOwnTheme, type OwnThemeAsk } from "@shared/ownColorThemes";
 import type { WorkKind } from "@shared/routingPolicy";
 import { projectRunbookId } from "@shared/runbooks";
@@ -779,6 +780,40 @@ export async function seedRunningPhoneSettings(core: Core): Promise<Record<strin
 }
 
 /** What the computer holds now, for a journey to compare with what the phone asked it to change. */
+/** What the computer holds of its models settings, each choice as one line, so a journey reads it by its path. */
+async function phoneModelsState(core: Core) {
+  const { models } = await core.dispatch("inf:models:slots", []);
+  const firstmate = await core.dispatch("inf:settings:firstmate-model:get", []);
+  const { limit } = await core.dispatch("inf:settings:cost-limit:get", []);
+  const crew = await core.dispatch("inf:settings:crew-actions:get", []);
+  const { pins } = await core.dispatch("inf:settings:routing:get", []);
+  const perLevel = (
+    line: (model: (typeof models)[number], slot: (typeof SLOTS)[number]) => string,
+  ) =>
+    Object.fromEntries(
+      SLOTS.map((slot) => [
+        slot,
+        models
+          .filter((model) => model.slots.includes(slot))
+          .map((model) => line(model, slot))
+          .filter(Boolean)
+          .sort()
+          .join(" "),
+      ]),
+    );
+  return {
+    firstmate: firstmate ? `${firstmate.provider}/${firstmate.id}` : "auto",
+    levels: perLevel(offeringKey),
+    efforts: perLevel((model, slot) => {
+      const chosen = model.reasoning?.[slot]?.chosen;
+      return chosen ? `${offeringKey(model)}=${chosen}` : "";
+    }),
+    first: pins.map((pin) => `${pin.provider}/${pin.id}`).join(" "),
+    crewActions: crew.pick,
+    costLimit: "usd" in limit ? limit.usd : "none",
+  };
+}
+
 export async function phoneSettingsState(core: Core, rules: Record<string, string>) {
   const list = await core.dispatch("inf:automation:list", []);
   const repos = await core.dispatch("inf:repos:list", []);
@@ -787,6 +822,7 @@ export async function phoneSettingsState(core: Core, rules: Record<string, strin
   const shared = await core.dispatch("inf:settings:listings:get", [false]);
   const made = await core.dispatch("inf:settings:listings:mine", []);
   return {
+    models: await phoneModelsState(core),
     rules: Object.fromEntries(
       Object.entries(rules).map(([name, id]) => [
         name,

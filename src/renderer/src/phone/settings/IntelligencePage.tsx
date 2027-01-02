@@ -2,10 +2,16 @@ import { FACT_GAP } from "@shared/factGap";
 import { useState } from "react";
 import { StatusDot } from "../../design";
 import type { PhoneAccountRow, PhoneIntelligence, PhoneMeter } from "../../settings/phonePages";
-import { Note, Segments } from "./parts";
+import { Note, OpenRow, Segments } from "./parts";
 
-/** Every account the computer's Intelligence lists, one computer's at a time. It only shows. */
-export function IntelligencePage({ page }: { page: PhoneIntelligence }) {
+/** Every account the computer's Intelligence lists, one computer's at a time, and the way into Models. */
+export function IntelligencePage({
+  page,
+  onModels,
+}: {
+  page: PhoneIntelligence;
+  onModels: () => void;
+}) {
   const [chosen, setChosen] = useState<string | null>(null);
   const picked = page.groups.find((group) => group.id === chosen) ?? page.groups[0];
   const shown = page.computers ? (picked ? [picked] : []) : page.groups;
@@ -44,6 +50,9 @@ export function IntelligencePage({ page }: { page: PhoneIntelligence }) {
           )}
         </section>
       ))}
+      <div className="phone-list">
+        <OpenRow id="models" title={page.models.label} line={page.models.line} onOpen={onModels} />
+      </div>
       <div className="phone-group">
         {page.marks.map(({ mark, words }) => (
           <p key={mark} className="phone-note">

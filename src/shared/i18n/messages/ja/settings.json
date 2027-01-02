@@ -2083,6 +2083,7 @@
   "settingsPhoneNextRun": "次回の実行",
   "settingsPhoneNoAccounts": "アカウントはまだありません。",
   "settingsPhoneNoAutomations": "自動化はまだありません。{home} で作成するか、何をいつ実行するかを一等航海士に伝えてください。",
+  "settingsPhoneNoLock": "先に、このスマートフォンまたはタブレットにパスコードを設定してください。この変更はパスコードで確認します。",
   "settingsPhoneNoProjects": "プロジェクトはまだありません。{home} の「設定 → プロジェクト」で追加してください。",
   "settingsPhonePauseAllAsk": {
     "plural": "count",

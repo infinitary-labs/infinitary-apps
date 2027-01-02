@@ -82,6 +82,7 @@ import com.getinfinitary.kit.PhoneChoice
 import com.getinfinitary.kit.PhoneDotTone
 import com.getinfinitary.kit.PhoneFact
 import com.getinfinitary.kit.PhoneIntelligencePage
+import com.getinfinitary.kit.PhoneRowPages
 import com.getinfinitary.kit.PhoneSubscriptions
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
@@ -113,7 +114,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * on a computer whose accounts wait for a sign-in or that is out of reach. It only shows.
  */
 @Composable
-internal fun IntelligencePage(page: PhoneIntelligencePage, subscriptions: PhoneSubscriptions?) {
+internal fun IntelligencePage(page: PhoneIntelligencePage, subscriptions: PhoneSubscriptions?, rowPages: PhoneRowPages?) {
     val palette = LocalPalette.current
     // The computer shown while the page offers a pick: the first mate's computer until one is chosen.
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
@@ -162,6 +163,19 @@ internal fun IntelligencePage(page: PhoneIntelligencePage, subscriptions: PhoneS
             // The computer the page shows alone is where the next subscription is connected.
             PhoneButton(words, tag = "intelligence-add") {
                 subscriptions?.connect(device = if (picking) shown.firstOrNull()?.device else null, from = PhoneSubscriptions.Place.Settings)
+            }
+        }
+        Rows(listOf(page.models)) { models ->
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { rowPages?.open("models") }
+                    .padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space3).testTag("intelligence-models"),
+                horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space3), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(models.label, style = PhoneFonts.body, color = palette.text)
+                    Text(models.line, style = PhoneFonts.caption, color = palette.secondary)
+                }
+                RowChevron()
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
@@ -927,7 +941,7 @@ private fun InfoMark(words: String, tag: String) {
  * keyboard's focus stays on it; only a phone that may not change anything, or a computer out of reach, turns it off.
  */
 @Composable
-private fun SettingsSwitch(on: Boolean, enabled: Boolean, name: String, tag: String, set: (Boolean) -> Unit) {
+internal fun SettingsSwitch(on: Boolean, enabled: Boolean, name: String, tag: String, set: (Boolean) -> Unit) {
     val palette = LocalPalette.current
     Switch(
         checked = on, onCheckedChange = set, enabled = enabled,
@@ -1022,7 +1036,7 @@ internal fun Pills(
 }
 
 @Composable
-private fun Radio(on: Boolean) {
+internal fun Radio(on: Boolean) {
     val palette = LocalPalette.current
     Box(Modifier.size(20.dp).border(1.5.dp, if (on) palette.accent else palette.lineStrong, CircleShape), contentAlignment = Alignment.Center) {
         if (on) Box(Modifier.size(11.dp).background(palette.accent, CircleShape))
@@ -1063,7 +1077,7 @@ internal fun <T> Rows(items: List<T>, row: @Composable (T) -> Unit) {
 }
 
 @Composable
-private fun ChoiceHeading(title: String, description: String) {
+internal fun ChoiceHeading(title: String, description: String) {
     val palette = LocalPalette.current
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(title, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.semantics { heading() })

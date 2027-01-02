@@ -543,7 +543,7 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         val page = PhoneJson.format.decodeFromString(PhoneIntelligencePage.serializer(), TWO_COMPUTERS)
         compose.setContent {
             PhoneLook(dark = dark) {
-                Column(Modifier.fillMaxSize().background(LocalPalette.current.panel).padding(PhoneTheme.space4)) { IntelligencePage(page, subscriptions = null) }
+                Column(Modifier.fillMaxSize().background(LocalPalette.current.panel).padding(PhoneTheme.space4)) { IntelligencePage(page, subscriptions = null, rowPages = null) }
             }
         }
         picture("settings-intelligence-computers-home-$look")
@@ -570,7 +570,7 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         compose.setContent {
             PhoneLook(dark = true) {
                 Column(Modifier.fillMaxSize().background(LocalPalette.current.panel).verticalScroll(rememberScrollState()).padding(PhoneTheme.space4)) {
-                    IntelligencePage(page, subscriptions = null)
+                    IntelligencePage(page, subscriptions = null, rowPages = null)
                 }
             }
         }
@@ -688,6 +688,7 @@ private val GROUP_LIMITS = """
     }
   ],
   "marks": [],
+  "models": {"label": "Models", "line": "First mate model\u2003Levels\u2003Crew actions"},
   "foot": "Sign-ins stay on Test Mac mini. Add, pause or remove an account there."
 }
 """
@@ -732,6 +733,7 @@ private val TWO_COMPUTERS = """
     }
   ],
   "marks": [{"mark": "First mate", "words": "Your first mate runs on this account"}],
+  "models": {"label": "Models", "line": "First mate model\u2003Levels\u2003Crew actions"},
   "foot": "Sign-ins stay on Test Mac mini. Add, pause or remove an account there."
 }
 """

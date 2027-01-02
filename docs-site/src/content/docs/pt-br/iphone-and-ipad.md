@@ -206,6 +206,7 @@ Em **Inteligência**, toque em uma conta para fazer login nela de novo, renomeá
 Seu computador conclui cada login e o guarda; seu celular não guarda nada.
 Seu celular pede o Face ID, sua impressão digital ou seu código antes de conectar, renovar ou desconectar uma assinatura, então defina um código nele primeiro.
 Quando seu imediato ainda não tem nenhuma assinatura, o início do celular começa com **Conecte uma assinatura para começar**.
+Em **Inteligência**, toque em **Modelos** para escolher o modelo do seu imediato, os modelos que cada nível usa com o raciocínio e a velocidade deles, e para ajustar **Ações da tripulação** e o limite de custo.
 **Comunidade** tem três lados: **Buscar** encontra os manuais e painéis que as pessoas compartilham, **Adicionados** atualiza ou remove os que você adicionou, e **Meus** compartilha o que você fez ou o retira.
 Em **Meus**, um item compartilhado diz qual cópia mudou desde a última vez que você o compartilhou: a sua, a do GitHub ou as duas.
 **O que mudou** conta isso em palavras, e **Trazer mudanças** ou **Juntar as duas** põe um tripulante para trabalhar, que pergunta a você em um cartão antes de a sua cópia mudar.

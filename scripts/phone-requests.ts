@@ -37,6 +37,17 @@ export const requests = {
   accountRename: "inf:accounts:rename", accountEnabled: "inf:accounts:set-enabled",
   authAnswer: "inf:auth:prompt-reply", authCancel: "inf:auth:cancel", authFlow: "inf:auth:flow",
   missingClients: "inf:auth:missing-clients", installClient: "inf:auth:install-client",
+  // Models from the phone: what the page reads and what its rows change (docs/ios.md, "Models from the phone").
+  modelSlots: "inf:models:slots", modelSlotSet: "inf:models:slots:set", modelSlotsReset: "inf:models:slots:reset",
+  modelSpeedSet: "inf:models:speed:set", modelReasoningSet: "inf:models:reasoning:set",
+  modelReasoningPersistent: "inf:models:reasoning:persistent:set",
+  modelsAvailable: "inf:models:available", modelsCheck: "inf:models:check",
+  routing: "inf:settings:routing:get", routingSet: "inf:settings:routing:set",
+  firstmateModel: "inf:settings:firstmate-model:get", firstmateModelSet: "inf:settings:firstmate-model:set",
+  firstmateAccountSet: "inf:settings:firstmate-account:set",
+  crewActions: "inf:settings:crew-actions:get", crewActionsSet: "inf:settings:crew-actions:set",
+  costLimit: "inf:settings:cost-limit:get", costLimitSet: "inf:settings:cost-limit:set",
+  policy: "inf:policy:get",
   automations: "inf:automation:list", automationHistory: "inf:automation:history", automationPreview: "inf:automation:preview",
   automationProjects: "inf:projects:list",
   // A change to a project file's rule, applied from the phone's rule page (docs/project-files.md, "Apply").

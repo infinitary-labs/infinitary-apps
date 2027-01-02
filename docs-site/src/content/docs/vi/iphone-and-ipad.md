@@ -206,6 +206,7 @@ Trong **Trí tuệ**, nhấn một tài khoản để đăng nhập lại, đổ
 Máy tính của bạn hoàn tất mỗi lần đăng nhập và giữ thông tin đó; điện thoại không giữ gì cả.
 Điện thoại hỏi Face ID, vân tay hoặc mật mã của bạn trước khi kết nối, gia hạn hoặc ngắt kết nối một gói đăng ký, nên hãy đặt mật mã trên điện thoại trước.
 Khi thuyền phó của bạn chưa có gói đăng ký nào, màn hình chính của điện thoại mở đầu bằng **Kết nối gói đăng ký để bắt đầu**.
+Trong **Trí tuệ**, nhấn **Mô hình** để chọn mô hình của thuyền phó, chọn các mô hình mỗi mức dùng cùng mức suy luận và tốc độ của chúng, rồi đặt **Thao tác của thủy thủ đoàn** và giới hạn chi phí.
 **Cộng đồng** có ba mặt: **Tìm** tìm các quy trình và bảng mọi người chia sẻ, **Đã thêm** cập nhật hoặc gỡ những gì bạn đã thêm, và **Của tôi** chia sẻ những gì bạn làm ra hoặc rút lại.
 Trong **Của tôi**, một mục đã chia sẻ cho biết bản nào đã thay đổi kể từ lần chia sẻ gần nhất: bản của bạn, bản trên GitHub hoặc cả hai.
 **Có gì thay đổi** kể lại bằng lời, còn **Đưa vào** hoặc **Gộp hai bản** giao việc cho một thuyền viên, người sẽ hỏi bạn trên một thẻ trước khi bản của bạn thay đổi.

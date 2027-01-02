@@ -86,7 +86,7 @@ A change shows what the computer kept when it answers; one the computer refused 
 A page out of reach keeps its last reading.
 From a keyboard a 1.5 point accent ring marks the row or control the keys are on, and shows only after a key is pressed: the up and down arrows and Tab walk every row and control in order and keep the ring in view, Return or Space presses it, the left and right arrows step a choice, and Esc goes back one page.
 
-Intelligence only shows.
+Intelligence shows the accounts, and its Models row opens the models the first mate and the crew use.
 Its first line is the accounts' count and how many need a sign-in, with the reading's time opposite in mono.
 An account row leads with its dot and provider, then the marks for the crew's preferred account (the accent ✱) and the first mate's (a hairline capsule), with the row's one verdict opposite in mono in its tone.
 Under it sit the account's name, plan and identity in mono, then one line for each allowance window: its name at micro size, a 4 point capsule bar of what is left with the reset clock as a 1.5 point tick across it, the percent left in mono, and when it resets under the bar.
@@ -94,6 +94,12 @@ The bar and the figure take the computer's micro meter tones, and a reading the 
 A row with no window says its one sentence instead, and a row that waits for a sign-in says where to sign in, in the primary color; the phone draws no Sign in button.
 Where other computers run work, each computer's accounts sit under its name, with its out-of-reach note opposite in the warning color.
 The two marks are explained once under the list, each beside its mark.
+
+A page that changes things, Models the first, is drawn from rows the shared script describes (`docs/ios.md`, "Settings pages that change"), so the iPhone, Android and a phone-width browser show the same page.
+Rows that open, switch or state a value share one card in the shared list shape; a choice lists its options in one card with a check on the one in use, since a model's name needs its whole line; a field stands with its name over it and its own Save.
+A question takes its row's place with its words and two buttons, the one that acts in the danger tone where it undoes something.
+A locked or read-only row states its value with no control, and a caption under it says who set it or why.
+A page under another goes back to it, and lands on the row that opened it.
 
 Automation leads with what an automation is, then each rule as a row: its dot and name across the row's width with the chevron opposite, then two caption lines under the name, its schedule and its next run.
 The next run is the computer's own words for it, in the rule's time zone, beside its term in the muted color (Next run), and under the term when a date with its zone is too long for the line; a rule with none says its state there instead (Paused, Draft, Done).

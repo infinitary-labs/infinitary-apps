@@ -13,6 +13,7 @@ import { type Point, settled, within } from "./layout";
 import { pairTab } from "./pairedBrowser";
 import { readSavedData } from "./savedData";
 import { shownCard, shownEntry } from "./stack";
+import { pressKey } from "./windowKeys";
 
 /**
  * The phone layout in a real paired tab (docs/browser-door.md, "On a phone's
@@ -20,7 +21,8 @@ import { shownCard, shownEntry } from "./stack";
  * part 4: at a phone's 393 x 852 the tab shows the iPhone app's screens. A
  * finger on a card's body, which the door's frame keeps from the page, turns
  * the card under the door's own policy; Tasks shows the captain's tasks, with
- * search as its only button; Settings says the first mate's computer is live; and a choice pressed on
+ * search as its only button; Settings says the first mate's computer is live, and its Models page
+ * changes what that computer keeps (docs/ios.md, "Models from the phone"); and a choice pressed on
  * the phone is taken back by Undo beside the message box (outside issue #2904's approved plan), and
  * reaches the first mate's computer once left alone. A finger that starts on any
  * part of a long card moves its words, up to its last button (INF-24186's
@@ -197,6 +199,26 @@ test("a paired phone shows the iPhone app's screens, and a finger on a card's bo
     await tab.getByRole("button", { name: m.phoneCommonSettings(), exact: true }).tap();
     const settings = tab.getByRole("dialog", { name: m.phoneCommonSettings(), exact: true });
     await expect(settings.locator("[data-phone-open=computer]")).toContainText(m.phoneReachLive());
+
+    // Models is the page both apps draw, changed here by touch and by key, and read back on the computer.
+    const saved = () =>
+      launched.page.evaluate(async () => ({
+        crew: (await window.infinitary.settings.getCrewActions()).pick,
+        cost: (await window.infinitary.settings.getCostLimit()).limit,
+      }));
+    await settings.locator("[data-phone-open=intelligence]").tap();
+    await settings.locator("[data-phone-open=models]").tap();
+    await settings.locator("[data-phone-row=crew-actions] label:has(input[value=ask])").tap();
+    await expect.poll(async () => (await saved()).crew).toBe("ask");
+    const limit = settings.locator("[data-phone-row=cost-limit]").getByRole("switch");
+    await pressKey(limit, "Space");
+    await expect.poll(async () => (await saved()).cost).toEqual({ none: true });
+    await pressKey(limit, "Space");
+    await expect(limit).toBeChecked();
+    const amount = settings.locator("[data-phone-row=cost-amount] input");
+    await amount.fill("12.5");
+    await pressKey(amount, "Enter");
+    await expect.poll(async () => (await saved()).cost).toEqual({ usd: 12.5 });
     await settings.getByRole("button", { name: m.phoneCommonDone(), exact: true }).tap();
 
     await tab.getByRole("tab", { name: m.phoneTabHome(), exact: true }).tap();

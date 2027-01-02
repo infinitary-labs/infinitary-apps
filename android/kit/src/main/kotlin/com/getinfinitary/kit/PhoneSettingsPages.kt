@@ -45,7 +45,11 @@ data class PhoneIntelligencePage(
     val foot: String,
     /** The button that connects another subscription, on a phone that may. */
     val add: String? = null,
+    /** The row that opens Models ([PhoneRowPages]). */
+    val models: Models,
 ) {
+    @Serializable data class Models(val label: String, val line: String)
+
     @Serializable
     data class Meter(
         val id: String,

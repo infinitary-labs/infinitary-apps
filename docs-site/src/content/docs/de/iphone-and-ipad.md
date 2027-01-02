@@ -206,6 +206,7 @@ Tippe unter **Intelligenz** auf ein Konto, um dich dort erneut anzumelden, es um
 Dein Computer schließt jede Anmeldung ab und behält sie; dein Telefon behält nichts.
 Dein Telefon fragt nach Face ID, deinem Fingerabdruck oder deinem Code, bevor es ein Abo verbindet, erneuert oder trennt; richte darauf also zuerst einen Code ein.
 Wenn dein erster Offizier noch kein Abo hat, beginnt die Startseite des Telefons mit **Verbinde ein Abo, um anzufangen**.
+Tippe unter **Intelligenz** auf **Modelle**, um das Modell deines ersten Offiziers zu wählen, die Modelle jeder Stufe samt Denkaufwand und Geschwindigkeit festzulegen und **Crew-Aktionen** und das Kostenlimit einzustellen.
 **Community** hat drei Seiten: **Suchen** durchsucht die Leitfäden und Panels, die andere teilen, **Hinzugefügt** aktualisiert oder entfernt, was du hinzugefügt hast, und **Von mir** teilt, was du gemacht hast, oder nimmt es zurück.
 Unter **Von mir** steht bei einem geteilten Eintrag, welche Kopie sich seit dem letzten Teilen geändert hat: deine, die auf GitHub oder beide.
 **Was sich geändert hat** beschreibt es in Worten, und **Übernehmen** oder **Zusammenführen** setzt ein Crewmitglied an, das dich auf einer Karte fragt, bevor sich deine Kopie ändert.

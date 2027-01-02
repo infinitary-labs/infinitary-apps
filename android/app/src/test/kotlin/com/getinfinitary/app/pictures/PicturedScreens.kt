@@ -48,4 +48,6 @@ val PICTURED_SCREENS: List<PicturedScreen> = listOf(
     PicturedScreen("subscription-choices") { SubscriptionChoicesPicture() },
     PicturedScreen("subscription-code") { SubscriptionCodePicture() },
     PicturedScreen("subscription-paste") { SubscriptionPastePicture() },
+    PicturedScreen("settings-models") { SettingsModelsPicture() },
+    PicturedScreen("settings-row-kinds") { SettingsRowKindsPicture() },
 )

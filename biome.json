@@ -1193,6 +1193,7 @@
         "!tests/phone-background-waits.test.ts",
         "!tests/phone-control-answer.test.ts",
         "!tests/phone-disk-isolation.test.ts",
+        "!tests/phone-models.test.ts",
         "!tests/phone-settings-pages.test.ts",
         "!tests/phone-sign-in-providers.test.ts",
         "!tests/virtual-mac-phone.test.ts",

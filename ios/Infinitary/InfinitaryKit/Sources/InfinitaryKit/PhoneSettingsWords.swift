@@ -118,6 +118,9 @@ public struct PhoneIntelligencePage: Decodable, Sendable, Equatable {
     public let foot: String
     /// The button that connects another subscription, on a phone that may.
     public let add: String?
+    /// The row that opens Models (`PhoneRowPages`).
+    public struct Models: Decodable, Sendable, Equatable { public let label: String; public let line: String }
+    public let models: Models
 }
 
 /// What a rule's one button does: pause or resume it, or open a draft's review.

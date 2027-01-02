@@ -2203,6 +2203,7 @@
   "settingsPhoneNextRun": "Następne uruchomienie",
   "settingsPhoneNoAccounts": "Nie ma jeszcze kont.",
   "settingsPhoneNoAutomations": "Nie ma jeszcze automatyzacji. Utwórz ją na komputerze {home} albo powiedz swojemu pierwszemu oficerowi, co i kiedy ma uruchamiać.",
+  "settingsPhoneNoLock": "Najpierw ustaw kod na tym telefonie lub tablecie. Potwierdzasz nim tę zmianę.",
   "settingsPhoneNoProjects": "Nie ma jeszcze projektów. Dodaj projekt w sekcji Ustawienia → Projekty na komputerze {home}.",
   "settingsPhonePauseAllAsk": {
     "plural": "count",

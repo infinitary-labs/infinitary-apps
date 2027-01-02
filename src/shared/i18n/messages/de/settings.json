@@ -2123,6 +2123,7 @@
   "settingsPhoneNextRun": "Nächster Lauf",
   "settingsPhoneNoAccounts": "Noch keine Konten.",
   "settingsPhoneNoAutomations": "Noch keine Automatisierungen. Erstell eine auf {home} oder sag deinem ersten Offizier, was wann laufen soll.",
+  "settingsPhoneNoLock": "Richte zuerst einen Code auf diesem Telefon oder Tablet ein. Damit bestätigst du diese Änderung.",
   "settingsPhoneNoProjects": "Noch keine Projekte. Füg eins unter Einstellungen → Projekte auf {home} hinzu.",
   "settingsPhonePauseAllAsk": {
     "plural": "count",

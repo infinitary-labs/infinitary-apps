@@ -1,9 +1,8 @@
 import * as m from "@shared/i18n/messages.generated";
 import { offeringKey, type ReasoningPick, type Slot, type SlotModelView } from "@shared/modelSlots";
-import { reasoningWord } from "@shared/reasoning";
 import { useState } from "react";
 import { Button } from "../design";
-import { REASONING_WORDS, reasoningLabel } from "./reasoningWords";
+import { pickWord, REASONING_WORDS, reasoningChoice, reasoningLabel } from "./reasoningWords";
 
 /** One control reaches only this offering in this level. */
 export function ReasoningControl({
@@ -24,16 +23,7 @@ export function ReasoningControl({
     setSaves((count) => count - 1);
     setError(!made);
   };
-  const capabilities = model.reasoningCapabilities;
-  const saved = model.reasoning?.[slot];
-  const chosen: ReasoningPick | undefined =
-    saved?.persistent && saved.chosen === "max" ? "persistent" : saved?.chosen;
-  // Persistent follows Max, only where an account's own list offers it (docs/model-lists.md).
-  const offered: ReasoningPick[] = [
-    ...(capabilities?.levels ?? []),
-    ...(capabilities?.persistent ? (["persistent"] as const) : []),
-  ];
-  const unavailable = chosen && !offered.includes(chosen);
+  const { chosen, offered, unavailable, fixed } = reasoningChoice(model, slot);
   return (
     <span className="fm-models-reasoning">
       {offered.length > 0 ? (
@@ -46,7 +36,7 @@ export function ReasoningControl({
           <option value="">{REASONING_WORDS.useLevelDefault}</option>
           {unavailable && (
             <option value={chosen} disabled>
-              {m.settingsReasoningSavedUnavailable({ reasoning: pickWord(chosen) })}
+              {unavailable}
             </option>
           )}
           {offered.map((level) => (
@@ -56,11 +46,7 @@ export function ReasoningControl({
           ))}
         </select>
       ) : (
-        <span>
-          {capabilities?.fixed
-            ? reasoningWord({ level: capabilities.fixed })
-            : m.settingsReasoningUnavailable()}
-        </span>
+        <span>{fixed}</span>
       )}
       {chosen && offered.length === 0 && (
         <Button variant="ghost" size="sm" onClick={() => void save(null)}>
@@ -74,10 +60,4 @@ export function ReasoningControl({
       )}
     </span>
   );
-}
-
-function pickWord(pick: ReasoningPick): string {
-  return pick === "persistent"
-    ? reasoningWord({ level: "max", persistent: true })
-    : reasoningWord({ level: pick });
 }

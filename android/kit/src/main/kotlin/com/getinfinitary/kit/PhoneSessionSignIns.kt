@@ -16,7 +16,10 @@ internal class PhoneSessionSignIns {
     /** Whether the computer runs a sign-in under the name this phone gives it (`named-sign-ins`). */
     var named = false; private set
 
-    fun welcomed(changes: Set<String>) { named = PhoneContract.namedSignIns in changes }
+    /** Every contract change the computer named in its last welcome, which a Settings page reads ([PhoneRowPages]). */
+    var homeChanges: Set<String> = emptySet(); private set
+
+    fun welcomed(changes: Set<String>) { named = PhoneContract.namedSignIns in changes; homeChanges = changes }
 
     fun pushed(channel: String?, payload: JsonElement?, replayed: Boolean) {
         when (channel) {

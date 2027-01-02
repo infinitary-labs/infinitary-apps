@@ -205,6 +205,8 @@ export const ANDROID_PARTS = [
   { name: "settings-community", test: "com.getinfinitary.app.journeys.SettingsCommunityJourney", iphone: "settings-community", settings: true, owns: [TALK_JOURNEY, SETTINGS_JOURNEY, SETTINGS_SCRIPT], devices: ["tablet"], why: "the switch and each row's buttons lay out at the tablet's width beside the wide layout's sidebar" },
   // Community's item pages (docs/android/community.md): Find's orders and a shared item's own page, on that same list.
   { name: "settings-items", test: "com.getinfinitary.app.journeys.SettingsItemsJourney", iphone: "settings-items", settings: true, owns: [TALK_JOURNEY, SETTINGS_JOURNEY, SETTINGS_SCRIPT], devices: ["tablet"], why: "an item's page and its picture lay out at the tablet's width beside the wide layout's sidebar" },
+  // Models from the phone (docs/android/settings-pages-that-change.md), on the same home.
+  { name: "settings-models", test: "com.getinfinitary.app.journeys.SettingsModelsJourney", iphone: "settings-models", settings: true, owns: [TALK_JOURNEY, SETTINGS_JOURNEY, SETTINGS_SCRIPT], devices: ["tablet"], why: "the page opens as a sheet over the wide layout's Settings, its lists laid out at that sheet's width" },
   // The iPhone's Secrets and take over parts (docs/android.md, "Secrets approvals"): the emulator's screen lock PIN
   // answers the system's question where the simulator's Face ID does. The iPhone checks approvals in its rest part;
   // here they have a part of their own.

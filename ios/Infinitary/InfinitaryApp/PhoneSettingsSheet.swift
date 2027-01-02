@@ -25,6 +25,7 @@ struct PhoneSettingsSheet: View {
     @Environment(PhoneAppearance.self) private var appearance: PhoneAppearance?
     @Environment(PhoneGoogle.self) private var google: PhoneGoogle?
     @Environment(PhoneSubscriptions.self) private var subscriptions: PhoneSubscriptions?
+    @Environment(PhoneRowPages.self) private var rowPages: PhoneRowPages?
     @Environment(PhoneSettings.self) private var settings: PhoneSettings?
     @Environment(PhonePushes.self) private var pushes: PhonePushes?
     @FocusState private var themeFocused: Bool
@@ -154,6 +155,7 @@ struct PhoneSettingsSheet: View {
         .task { await session.follow { await google?.refresh() } }
         .task(id: watch) { await follow() }
         .modifier(PhoneSubscriptionSteps(session: session, place: .settings))
+        .modifier(PhoneRowPageSteps(session: session))
         // Community draws with no answer, so it is drawn again on what this phone knows of the computer.
         .onChange(of: settings.map { settings in PhoneCommunity.Side.allCases.map(settings.community.reach) + [settings.community.itemsReach] }, initial: true) { settings?.community.build() }
         // A page the computer stopped answering leaves the list, and the sheet with it.
@@ -261,7 +263,7 @@ struct PhoneSettingsSheet: View {
     @ViewBuilder private func live(_ section: Section, _ settings: PhoneSettings) -> some View {
         switch section {
         case .intelligence:
-            if let page = settings.intelligence { PhoneIntelligenceView(page: page, subscriptions: subscriptions, back: back) }
+            if let page = settings.intelligence { PhoneIntelligenceView(page: page, subscriptions: subscriptions, rowPages: rowPages, back: back) }
         case .usage:
             if let page = settings.usage { PhoneUsageView(page: page, settings: settings, back: back) }
         case .runbooks:

@@ -9,6 +9,7 @@ import SwiftUI
 struct PhoneIntelligenceView: View {
     let page: PhoneIntelligencePage
     let subscriptions: PhoneSubscriptions?
+    let rowPages: PhoneRowPages?
     let back: () -> Void
     /// The computer whose accounts show while the page offers a pick: the first mate's computer until one is chosen.
     @State private var chosen: String?
@@ -24,7 +25,10 @@ struct PhoneIntelligenceView: View {
         let pick = page.computers == nil ? [] : [PhoneStop(id: Self.pickStop, step: { step($0) })]
         return pick + shown.flatMap { group in group.rows.map { row in PhoneStop(id: Self.stop(group, row), press: { manage(group, row) }) } }
             + (page.add == nil ? [] : [PhoneStop(id: Self.addStop, press: add)])
+            + [PhoneStop(id: Self.modelsStop, press: models)]
     }
+    private static let modelsStop = "intelligence-models"
+    private func models() { rowPages?.open("models") }
     private static let addStop = "intelligence-add"
 
     /// The computer the page shows alone, for a subscription connected there; nil is the first mate's.
@@ -51,7 +55,7 @@ struct PhoneIntelligenceView: View {
 
     var body: some View {
         // The steps' sheet over this page has fields of its own, which keep the keys while it is up.
-        PhoneStopsPage(stops: stops, active: subscriptions?.step == nil, back: back) { ring in
+        PhoneStopsPage(stops: stops, active: subscriptions?.step == nil && rowPages?.page == nil, back: back) { ring in
             HStack(alignment: .firstTextBaseline) {
                 Text(page.summary).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
                     .accessibilityIdentifier("intelligence-summary")
@@ -114,6 +118,10 @@ struct PhoneIntelligenceView: View {
                     Button(words, action: add).buttonStyle(PhoneChoiceStyle(.secondary)).phoneStop(Self.addStop, ring)
                         .accessibilityIdentifier("intelligence-add")
                 }
+            }
+            PhoneList {
+                Button(action: models) { PhoneRow(title: page.models.label, line: page.models.line, chevron: true) }
+                    .buttonStyle(PhoneRowStyle()).phoneStop(Self.modelsStop, ring).accessibilityIdentifier("intelligence-models")
             }
             VStack(alignment: .leading, spacing: PhoneTheme.space2) {
                 ForEach(page.marks, id: \.mark) { mark in

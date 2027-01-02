@@ -23,11 +23,13 @@ import {
   sectionTitle,
   usePhoneSettingsPlace,
 } from "./place";
+import { RowPage } from "./RowPage";
 import { RunbooksPage } from "./RunbooksPage";
 import { UsagePage } from "./UsagePage";
 import "./settings.css";
 import { usePhonePages, useRulePage } from "./usePhonePages";
 import { useReading } from "./useReading";
+import { useRowPages } from "./useRowPages";
 
 /**
  * Settings on the phone layout (design skill PhoneView): one sheet whose list
@@ -50,6 +52,9 @@ function Sheet({ mac }: { mac: ViewMac }) {
     place.section === "projects"
       ? pages.projects?.projects.find((each) => each.id === place.detail)
       : undefined;
+  const rows = useRowPages(
+    place.section === "intelligence" && place.detail === "models" ? "models" : null,
+  );
   const version =
     useReading("version", () => window.infinitary.update.status()).value?.currentVersion ?? null;
   const theme = useShellStore(themeName);
@@ -89,21 +94,23 @@ function Sheet({ mac }: { mac: ViewMac }) {
   };
 
   const { section } = place;
-  const deep = Boolean(project ?? rule);
+  const deep = Boolean(project ?? rule ?? rows.page);
   const reviewing = Boolean(place.review && rule?.review);
   const back = !section
     ? undefined
     : reviewing
       ? { label: m.shellTopBarBack(), run: () => go({ review: false }) }
-      : deep
-        ? {
-            label: m.phoneSettingsBackTo({ place: sectionTitle(section) }),
-            run: () => go({ detail: null }),
-          }
-        : { label: m.phoneSettingsBack(), run: () => go({ section: null, detail: null }) };
+      : rows.page?.under
+        ? { label: m.shellTopBarBack(), run: () => rows.pages.back() }
+        : deep
+          ? {
+              label: m.phoneSettingsBackTo({ place: sectionTitle(section) }),
+              run: () => go({ detail: null }),
+            }
+          : { label: m.phoneSettingsBack(), run: () => go({ section: null, detail: null }) };
 
   const body = useRef<HTMLDivElement>(null);
-  useLanding(body, place);
+  useLanding(body, place, rows.page?.id ?? null);
 
   return (
     <PhoneSheet
@@ -177,7 +184,12 @@ function Sheet({ mac }: { mac: ViewMac }) {
           )
         );
       case "intelligence":
-        return pages.intelligence && <IntelligencePage page={pages.intelligence} />;
+        if (rows.page) return <RowPage page={rows.page} pages={rows.pages} />;
+        return (
+          pages.intelligence && (
+            <IntelligencePage page={pages.intelligence} onModels={() => go({ detail: "models" })} />
+          )
+        );
       case "runbooks":
         return (
           pages.runbooks && (
@@ -261,18 +273,32 @@ const FIRST = "button:not(:disabled), input:checked, select, a[href], summary, [
 
 /**
  * Where the keys land as pages change: on a page's first control, and back on
- * the row that opened it. The sheet scrolls to a new page's top.
+ * the row that opened it. The sheet scrolls to a new page's top. `rows` is the
+ * open page of the shared script (`RowPage`), which keeps its own way in.
  */
-function useLanding(body: React.RefObject<HTMLDivElement | null>, place: PhoneSettingsPlace) {
-  const before = useRef(place);
+function useLanding(
+  body: React.RefObject<HTMLDivElement | null>,
+  place: PhoneSettingsPlace,
+  rows: string | null,
+) {
+  const before = useRef({ place, rows });
   useLayoutEffect(() => {
     const was = before.current;
-    before.current = place;
-    if (was.section === place.section && was.detail === place.detail && was.review === place.review)
-      return;
+    before.current = { place, rows };
+    const same =
+      was.place.section === place.section &&
+      was.place.detail === place.detail &&
+      was.place.review === place.review;
+    if (same && was.rows === rows) return;
     const root = body.current;
     if (!root) return;
-    const opened = place.section === null ? was.section : place.detail === null ? was.detail : null;
+    const opened = same
+      ? rowsOpened(was.rows, rows)
+      : place.section === null
+        ? was.place.section
+        : place.detail === null
+          ? was.place.detail
+          : null;
     const row = opened
       ? root.querySelector<HTMLElement>(`[data-phone-open="${CSS.escape(opened)}"]`)
       : null;
@@ -282,5 +308,11 @@ function useLanding(body: React.RefObject<HTMLDivElement | null>, place: PhoneSe
       root.querySelector<HTMLElement>(FIRST) ??
       document.querySelector<HTMLElement>("[data-phone-back]")
     )?.focus({ preventScroll: row === null });
-  }, [body, place]);
+  }, [body, place, rows]);
+}
+
+/** The row that opened the page just left, where the way went back: a page's id is its path, and a row opens its own name. */
+function rowsOpened(was: string | null, now: string | null): string | null {
+  const [left, here] = [was, now].map((id) => (id === null ? [] : (JSON.parse(id) as string[])));
+  return left && here && left.length > here.length ? (left[here.length] ?? null) : null;
 }

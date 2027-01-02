@@ -2083,6 +2083,7 @@
   "settingsPhoneNextRun": "Lần chạy tiếp theo",
   "settingsPhoneNoAccounts": "Chưa có tài khoản nào.",
   "settingsPhoneNoAutomations": "Chưa có tự động hóa nào. Hãy tạo trên {home}, hoặc nói với thuyền phó cần chạy gì và vào lúc nào.",
+  "settingsPhoneNoLock": "Trước tiên hãy đặt mật mã trên điện thoại hoặc máy tính bảng này. Bạn dùng mật mã để xác nhận thay đổi này.",
   "settingsPhoneNoProjects": "Chưa có dự án nào. Hãy thêm một dự án trong Cài đặt → Dự án trên {home}.",
   "settingsPhonePauseAllAsk": {
     "plural": "count",

@@ -1,8 +1,7 @@
-import { isCustomApiProvider } from "@shared/customApi";
 import { type DictationSettings, dictationKeyCap, dictationKeySchema } from "@shared/dictation";
 import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
-import { catalogEntry, catalogServesRole } from "@shared/providers";
+import { catalogServesRole } from "@shared/providers";
 import type { PiModelRefView } from "@shared/quota";
 import type { PresenceSettings } from "@shared/update";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
@@ -13,6 +12,16 @@ import { isView } from "../devices/viewWords";
 import { CardLinksSection } from "./CardLinksSection";
 import { ClaudePolicySection } from "./ClaudePolicySection";
 import { CrewActionsRow } from "./CrewActionsRow";
+import {
+  type ByNameModel,
+  firstmateModelByName,
+  firstmateModelChoices,
+  firstmateModelKey,
+  firstmateModelOptionLabel,
+  firstmatePinIsOffered,
+  firstmateSeatDescription,
+  nextFirstmateModel,
+} from "./firstmateModelWords";
 import { purgedTasksText, YOUR_PANELS_WORDS } from "./generalWords";
 import { HomeUpdateRow } from "./HomeUpdateRow";
 import { HooksRow } from "./HooksRow";
@@ -31,6 +40,16 @@ import { VersionRow } from "./VersionRow";
 
 // Re-exported for the sections that grew up importing them from here.
 export { SectionLabel, SettingRow } from "./settingRows";
+export {
+  type ByNameModel,
+  firstmateModelByName,
+  firstmateModelChoices,
+  firstmateModelKey,
+  firstmateModelOptionLabel,
+  firstmatePinIsOffered,
+  firstmateSeatDescription,
+  nextFirstmateModel,
+};
 
 /**
  * The General section of Settings (phase 7 persisted settings, D-17
@@ -126,47 +145,6 @@ function YourPanelsRow() {
   );
 }
 
-export function firstmateModelKey(model: PiModelRefView): string {
-  return `${model.provider}/${model.id}`;
-}
-
-/** Provider catalog name and model id; never the raw provider id. */
-export function firstmateModelOptionLabel(model: PiModelRefView): string {
-  const name = isCustomApiProvider(model.provider)
-    ? m.settingsGeneralCustomApi()
-    : (catalogEntry(model.provider)?.name ?? model.provider);
-  return `${name}${FACT_GAP}${model.id}`;
-}
-
-/**
- * The Firstmate picker uses the catalog's role gate; custom providers pass
- * it. A provider off for now lists no models, since the core runs none.
- */
-export function firstmateModelChoices(models: readonly PiModelRefView[]): PiModelRefView[] {
-  return models.filter((model) => catalogServesRole(model.provider, "firstmate"));
-}
-
-export function firstmatePinIsOffered(
-  chosen: PiModelRefView | null,
-  choices: readonly PiModelRefView[],
-): boolean {
-  if (!chosen) return true;
-  const key = firstmateModelKey(chosen);
-  return choices.some((model) => firstmateModelKey(model) === key);
-}
-
-/** Auto is empty string and always clears. A stranded pin stays selectable. */
-export function nextFirstmateModel(
-  value: string,
-  chosen: PiModelRefView | null,
-  choices: readonly PiModelRefView[],
-): PiModelRefView | null {
-  if (value === "") return null;
-  const pool =
-    chosen && !firstmatePinIsOffered(chosen, choices) ? [chosen, ...choices] : [...choices];
-  return pool.find((model) => firstmateModelKey(model) === value) ?? null;
-}
-
 /** The native select Firstmate's own model and account pickers share. */
 export const FIRSTMATE_SELECT_STYLE = {
   fontFamily: "var(--font-ui)",
@@ -181,23 +159,6 @@ export const FIRSTMATE_SELECT_STYLE = {
 
 /** The select's value for "Another model by name…" - never a model key. */
 const BY_NAME_VALUE = "\u0000by-name";
-
-/** An unlisted model a subscription serves, as the by-name field offers it. */
-export type ByNameModel = PiModelRefView & { label: string };
-
-/**
- * The model the by-name field names: a typed or picked `provider/id` that
- * one of the offered unlisted models answers to, else nothing. A name no
- * subscription serves is never set.
- */
-export function firstmateModelByName(
-  value: string,
-  byName: readonly ByNameModel[],
-): PiModelRefView | null {
-  const key = value.trim();
-  const match = byName.find((model) => firstmateModelKey(model) === key);
-  return match ? { provider: match.provider, id: match.id } : null;
-}
 
 export function FirstmateModelSelect({
   chosen,
@@ -328,12 +289,6 @@ export type FirstmateAccountSlot = {
   providerName: string;
   error: string | null;
 };
-
-export function firstmateSeatDescription(providerName?: string): string {
-  return providerName
-    ? m.settingsGeneralModelAccountDescription({ provider: providerName })
-    : m.settingsGeneralModelDescription();
-}
 
 /**
  * The fixed Firstmate model (captain decision Q2): one explicit pick, with

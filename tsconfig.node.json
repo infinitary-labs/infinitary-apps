@@ -95,6 +95,8 @@
     // A phone's sign-in step is pure; tests run it against a real first mate.
     "src/renderer/src/settings/phoneSignIn.ts",
     "src/renderer/src/settings/phoneUrl.ts",
+    // The step of a phone's Settings page that changes things; its rules are checked here over every order.
+    "src/renderer/src/settings/phoneSettingsPage.ts",
     "src/renderer/src/accounts/signInFlow.ts",
     "src/renderer/src/settings/modelsWords.ts",
     "src/renderer/src/settings/reasoningWords.ts",

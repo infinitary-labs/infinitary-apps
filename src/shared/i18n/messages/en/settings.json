@@ -2123,6 +2123,7 @@
   "settingsPhoneNextRun": "Next run",
   "settingsPhoneNoAccounts": "No accounts yet.",
   "settingsPhoneNoAutomations": "No automations yet. Make one on {home}, or tell your first mate what to run and when.",
+  "settingsPhoneNoLock": "Set a passcode on this phone or tablet first. You confirm this change with it.",
   "settingsPhoneNoProjects": "No projects yet. Add one in Settings → Projects on {home}.",
   "settingsPhonePauseAllAsk": {
     "plural": "count",

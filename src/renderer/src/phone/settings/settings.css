@@ -511,3 +511,52 @@
 .phone-window-part :is(button, select):not([role="switch"]) {
   min-height: 44px;
 }
+
+/* A page drawn from the shared script's rows (`RowPage`) */
+.phone-row-value {
+  flex: 0 1 auto;
+  max-width: 50%;
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.phone-row-words[data-tone="danger"] > span {
+  color: var(--danger);
+}
+.phone-row:disabled,
+.phone-choice:has(:disabled) {
+  opacity: 0.5;
+}
+.phone-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+.phone-field-label {
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+}
+.phone-field .phone-amount :is(input:not([inputmode="decimal"]), textarea) {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font-sans);
+}
+.phone-field textarea {
+  box-sizing: border-box;
+  padding: var(--space-3);
+  border: 1px solid var(--field-line, var(--line-2));
+  border-radius: var(--radius-m);
+  background: var(--bg-1);
+  color: var(--fg-1);
+  font: inherit;
+  font-size: var(--text-md);
+}
+.phone-copy {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+  user-select: text;
+}

@@ -2690,6 +2690,64 @@ for accounts on the home and on a computer that runs work,
 and the `subscriptions` and `subscriptions-manage` parts of the phone check drive the app against stand-in providers (`tests/helpers/phoneSignIns.ts`);
 no check signs in to a real provider.
 
+## Settings pages that change
+
+A Settings page a person changes things on is described once, in the script the other Settings pages use, as a list of rows, and the iPhone and iPad, Android and the browser's phone layout each draw those rows with their own controls.
+`settingsPageOf` (`src/renderer/src/settings/phoneSettingsPage.ts`) is the one step over every such page: from what was, what happened and what the computer answered it says what is, what to draw and what to do.
+A page's own file says its rows, the request each one makes and how much of a yes that request needs; `settingsPage` in `phonePages.ts` names the pages.
+
+The kinds of row are a closed list (`PhoneRow`): line, note, group, switch, pick, text, long text, sealed field, amount, hours, action, question, line to copy, link and progress.
+A page that needs another kind adds it to the list and to all three drawers in the same change: `PhoneRowPageSheet.swift`, `RowPageSheet.kt` and `RowPage.tsx` (`src/renderer/src/phone/settings/`).
+A page's words, limits and refusals come from the owners the computer's window reads, so nothing is worded twice and no page holds a setting the window lacks.
+
+How much of a yes a change needs is part of its row (`confirm`):
+
+| `by` | What happens before the request leaves |
+| --- | --- |
+| `tap` | nothing more: the press is the yes |
+| `question` | the page asks in the window's words, and only its yes sends |
+| `owner` | Face ID, Touch ID or the passcode; a phone with none is refused and told to set one |
+| `signature` | refused, and the page names the computer to do it on: no phone signs a setting yet |
+
+Three rules hold across every order of presses, answers, drops and replies:
+
+- A change leaves only as the one request that follows the owner's yes to that exact change.
+  What the yes was to is worked out again as it leaves, so a row that is gone, locked or different since sends nothing.
+- A typed key never enters the script's state.
+  The app holds it from the field to its one request, and the script's request carries an empty hole for it.
+- A row an organization's policy locks, and every row on a phone that may only read, shows its value with no control and sends nothing; a locked row names who set it (`docs/managed-policy.md`).
+
+One change is under way at a time.
+Out of reach nothing is sent and nothing is kept to send later.
+A change whose answer is lost says it could not be confirmed, is never sent again by itself, and the page reads what the computer holds once it is back.
+A setting the computer is too old to answer names that computer as the one to update.
+
+`PhoneRowPages` runs the script on the phone, sends its requests and asks for the owner's yes, and a page opens as a sheet over Settings.
+From a keyboard the arrows and Tab walk every control, Return presses it, and Escape goes back a page, then closes the sheet.
+The subscription steps ("Subscriptions from the phone") keep their own script and sheet.
+
+`tests/phone-settings-rules.bounded.test.ts` runs the three rules through every order of events up to its bound on the real step,
+and `PhoneRowPagesTests` holds what the app adds to it.
+
+## Models from the phone
+
+**Models** on the phone's Intelligence page opens what the computer's Settings → Intelligence and General set about models (`src/renderer/src/settings/phoneModelsPage.ts`):
+
+- the first mate's model, one found by name included, and its account where there is a choice;
+- each level's models, and in each level a model's reasoning, with its crew speed and Try first beside them;
+- Reset to starting levels, which asks first as the window does;
+- the check for new models, on each computer that has its own sign-ins;
+- Crew actions, with the modes an organization leaves out drawn off;
+- the cost limit.
+
+Every change but the reset is a tap, as it is a click in the window, and work under way is treated as the window treats it.
+Development builds' local first mate stays at the computer.
+A computer from before `crew-approval` shows its models and names itself as the one to update in place of Crew actions.
+
+`phoneModelsPage.test.ts` owns the page's rows,
+`tests/phone-models.test.ts` makes the changes on a real home as a paired phone and reads them back,
+and the `settings-models` part of the phone check drives the app with a refusal, a question answered No, a lost answer, an older computer and a phone that may only read.
+
 ## Settings pages in the computer's words
 
 Projects, Intelligence, Runbooks, Usage and Automation in the phone's Settings are the computer's own pages, read from the computer the phone controls and said in that computer's words (INF-3563).
@@ -2706,7 +2764,7 @@ Where the computer's sentence says this computer, the phone's names the computer
 `PhoneSettings` holds the pages: Settings reads all five as it opens, a page the computer refuses stays off the list, and out of reach each keeps its last reading.
 The open page reads again when the computer comes into reach and once the computer's words about accounts, allowance, projects or runbooks settle (`ReadOnlySession.settingsRevision`); Intelligence also reads every ten seconds and Automation every thirty.
 On a phone the computer lets only read, every page shows with its switches and buttons off.
-A subscription is connected and changed from Intelligence ("Subscriptions from the phone"); making, changing or deleting anything else stays on the computer, and each page's last line says where.
+A subscription is connected and changed from Intelligence ("Subscriptions from the phone"); the models are set from its **Models** row ("Models from the phone"); making, changing or deleting anything else stays on the computer, and each page's last line says where.
 
 It lists every account in the computer's order, each with its status dot, provider, plan and identity, the marks for the crew's preferred account and the first mate's, every allowance window as the computer's micro meter (what is left, the reset clock's tick, when it resets) and the row's one verdict.
 A window's name wraps in its column and is never cut, on Android too, since a model group's name follows the window's: session (Gemini) and session (Claude, GPT).

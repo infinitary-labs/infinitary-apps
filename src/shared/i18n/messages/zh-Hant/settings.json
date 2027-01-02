@@ -2083,6 +2083,7 @@
   "settingsPhoneNextRun": "下次執行",
   "settingsPhoneNoAccounts": "還沒有帳號。",
   "settingsPhoneNoAutomations": "還沒有自動化。請在 {home} 上建立一個，或告訴你的大副要執行什麼、何時執行。",
+  "settingsPhoneNoLock": "請先在這支手機或平板電腦上設定密碼。這次變更要用它確認。",
   "settingsPhoneNoProjects": "還沒有專案。請在 {home} 上的「設定 → 專案」加入一個。",
   "settingsPhonePauseAllAsk": {
     "plural": "count",

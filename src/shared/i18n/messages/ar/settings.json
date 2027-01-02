@@ -2283,6 +2283,7 @@
   "settingsPhoneNextRun": "التشغيل التالي",
   "settingsPhoneNoAccounts": "لا توجد حسابات بعد.",
   "settingsPhoneNoAutomations": "لا توجد عمليات أتمتة بعد. أنشئ واحدة على {home}، أو أخبر نائب القبطان بما تريد تشغيله ومتى.",
+  "settingsPhoneNoLock": "عيّن رمز دخول على هذا الهاتف أو الجهاز اللوحي أولًا. به تؤكد هذا التغيير.",
   "settingsPhoneNoProjects": "لا توجد مشاريع بعد. أضف واحدًا في الإعدادات ← المشاريع على {home}.",
   "settingsPhonePauseAllAsk": {
     "plural": "count",

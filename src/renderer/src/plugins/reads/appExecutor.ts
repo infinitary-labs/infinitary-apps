@@ -56,6 +56,7 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   // Settings -> Devices subscribes directly to the paired browsers.
   "inf:browsers": (_channel, listener) => window.infinitary.devices.browsers.onBrowsers(listener),
   "inf:quota": (_channel, listener) => window.infinitary.quota.onSnapshot(listener),
+  "inf:quota:computers": (_channel, listener) => window.infinitary.quota.onComputers(listener),
   // Settings -> General subscribes directly to the administrator policy.
   "inf:policy": (_channel, listener) => window.infinitary.policy.onChange(listener),
   "inf:policy:worker": (_channel, listener) => window.infinitary.policy.onWorkerChange(listener),

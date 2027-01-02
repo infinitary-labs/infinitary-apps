@@ -2,6 +2,7 @@ import { z } from "zod";
 import { quotaBudgetSchema } from "./budget";
 import { servedDateTime } from "./i18n/format";
 import { panelSignInNameSchema } from "./panelSignIns";
+import type { PanelComputerQuotas } from "./personal/contracts";
 
 export {
   AUTO_ROUTABLE_BUCKETS,
@@ -433,6 +434,45 @@ export const quotaSnapshotViewSchema = z.object({
   panelSignInNames: z.array(panelSignInNameSchema).optional(),
 });
 export type QuotaSnapshotView = z.infer<typeof quotaSnapshotViewSchema>;
+
+const panelQuotaProviderSchema = z.object({
+  ...quotaProviderViewSchema.pick({
+    provider: true,
+    label: true,
+    accountLabel: true,
+    plan: true,
+    status: true,
+    stale: true,
+    measuredAt: true,
+    detail: true,
+  }).shape,
+  windows: z.array(quotaWindowViewSchema.omit({ startsAtMs: true })),
+});
+
+/**
+ * `quota.computers`' value, which the home composes already named for a panel
+ * (`computerQuotas`, src/core/quota/computerQuotas.ts), so no computer's
+ * sign-in emails cross to a window or a phone with it.
+ */
+export const computerQuotasSchema = z.object({
+  computers: z.array(
+    z.object({
+      computerId: z.string().min(1).max(128).nullable(),
+      label: z.string().min(1).max(256),
+      reading: z.discriminatedUnion("status", [
+        z.object({
+          status: z.literal("known"),
+          fetchedAt: z.number(),
+          providers: z.array(panelQuotaProviderSchema),
+        }),
+        z.object({
+          status: z.literal("unknown"),
+          reason: z.enum(["missing", "connecting", "out-of-reach", "unavailable"]),
+        }),
+      ]),
+    }),
+  ),
+}) satisfies z.ZodType<PanelComputerQuotas>;
 
 /**
  * Slot names still ride routing_decisions.bucket, difficulty, and quota-gate

@@ -136,6 +136,7 @@
   "panelReadsAllowance": "die Kontingente deiner Tarife",
   "panelReadsAutomations": "deine Automatisierungen und wann sie laufen",
   "panelReadsClosedTasks": "deine geschlossenen Aufgaben, gesucht nach Wörtern darin, mit den gefundenen Wörtern",
+  "panelReadsComputerQuotas": "das Kontingent deiner Tarife auf jedem deiner Computer",
   "panelReadsDirectionHistory": "eine dauerhafte Vorgabe und ihren Bearbeitungsverlauf",
   "panelReadsDirections": "deine dauerhaften Vorgaben",
   "panelReadsKeptJobs": "die Prozesse, die nach dem Schließen ihrer Aufgabe weiterlaufen",

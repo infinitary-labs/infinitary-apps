@@ -759,6 +759,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       opened: () => invoke("inf:quota:opened"),
       models: () => invoke("inf:quota:models"),
       onSnapshot: (listener) => subscribe("inf:quota", listener),
+      onComputers: (listener) => subscribe("inf:quota:computers", listener),
     },
     settings: {
       getRouting: () => invoke("inf:settings:routing:get"),

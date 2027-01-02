@@ -134,6 +134,7 @@
   "panelReadsAllowance": "你的方案額度",
   "panelReadsAutomations": "你的自動化及其執行時間",
   "panelReadsClosedTasks": "你已關閉的任務，依其中的字詞尋找，並附上相符的字詞",
+  "panelReadsComputerQuotas": "你每台電腦上的方案額度",
   "panelReadsDirectionHistory": "一條長期指引及其修改紀錄",
   "panelReadsDirections": "你的長期指引",
   "panelReadsKeptJobs": "任務關閉後仍在執行的工作",

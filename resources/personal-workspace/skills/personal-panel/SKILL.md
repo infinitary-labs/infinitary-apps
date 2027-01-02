@@ -203,7 +203,8 @@ nobody offered stays the panel's own.
 ## The app's own data, tasks and cards
 
 `reads` in `manifest.json` names the app data the panel is served: `quota.snapshot` (the
-latest quota reading across signed-in accounts, or `null` before the first), `tasks.board`
+latest quota reading across signed-in accounts, or `null` before the first), `quota.computers`
+(every computer's limits; the `quota` skill), `tasks.board`
 (open, underway and recently closed work with the projects' counts), `tasks.detail` (one
 task in full, by id), `tasks.search` (closed tasks the board no longer lists, found by words
 anywhere in their record, best first, each with a `match` that `taskMatchLine` words), `feed.recent` (the activity log, oldest first), `forge.changes` (the

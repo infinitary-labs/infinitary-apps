@@ -63,7 +63,7 @@ import { personalSnapshotSchema, personalStoreChangeSchema } from "./personal/ma
 import { shellPreferencesSchema } from "./preferences";
 import { privateSitesViewSchema } from "./privateSites";
 import { authNoticeSchema, authPromptSchema } from "./providers";
-import { quotaSnapshotViewSchema } from "./quota";
+import { computerQuotasSchema, quotaSnapshotViewSchema } from "./quota";
 import { releaseNotesViewSchema } from "./releaseTracking";
 import { computerResourcesSchema } from "./resources";
 import { setUpRunSchema } from "./setUpRun";
@@ -395,6 +395,8 @@ export const pushContract = {
   // A sign-in the asking view named, whole after each step (`named-sign-ins`).
   "inf:auth:flow": { payload: namedSignInFlowSchema, surface: "core" },
   "inf:quota": { payload: quotaSnapshotViewSchema, surface: "core" },
+  // `quota.computers`' value, whole, each time it moves.
+  "inf:quota:computers": { payload: computerQuotasSchema, surface: "core" },
   "inf:models:changed": { payload: okSchema, surface: "core" },
   // The live board, whole, rebuilt from SQLite after each commit and
   // coalesced like inf:cards; `seq` orders pushes (task-system P3).

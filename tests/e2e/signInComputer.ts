@@ -150,6 +150,11 @@ let restoreFetch: (() => void) | undefined;
 const runs: HelperRun[] = [];
 const apps: LaunchedApp[] = [];
 
+/** Stops each computer `homeAndComputer` started, so the home finds it out of reach. */
+export async function stopComputers(): Promise<void> {
+  await Promise.all(runs.splice(0).map((run) => run.stop()));
+}
+
 /**
  * Stops each computer and closes each home `homeAndComputer` started, then
  * the GitHub stand-in they asked. A spec registers it with its own
@@ -158,7 +163,7 @@ const apps: LaunchedApp[] = [];
  */
 export async function closeHomeAndComputer(github?: GitHubStub): Promise<void> {
   claudeUsage.spent = false;
-  await Promise.all(runs.splice(0).map((run) => run.stop()));
+  await stopComputers();
   await catalogRefreshesSettled();
   for (const app of apps.splice(0)) await app.close();
   restoreFetch?.();
@@ -190,6 +195,8 @@ export async function homeAndComputer(
     claudeList?: { read: (configDir: string) => Promise<ClaudeModelRow[]>; version: string };
     /** The contract changes that computer says it takes, as an older version lists fewer; every one otherwise. */
     changes?: readonly string[];
+    /** Lays out the home's data folder before the app starts, and gives the app's environment. */
+    seedHome?: (userDataDir: string) => Record<string, string>;
   } = {},
 ) {
   process.env.PI_OFFLINE = "1";
@@ -202,10 +209,11 @@ export async function homeAndComputer(
   if (options.github) Object.assign(process.env, options.github.env);
   const userDataDir = scratchDir("infinitary-e2e-");
   if (options.github) seedGitHubSignIn(userDataDir);
+  const homeEnv = options.seedHome?.(userDataDir);
   const app = await launchApp({
     withMockProvider: true,
     userDataDir,
-    ...(options.github ? { env: options.github.env } : {}),
+    env: { ...options.github?.env, ...homeEnv },
   });
   apps.push(app);
   const { page } = app;

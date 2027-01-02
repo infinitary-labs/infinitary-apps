@@ -429,6 +429,7 @@
   "accountsMacAsksAny": "O macOS pede uma permissão em {computer}, para {program}.",
   "accountsMacPromptFailed": "Confira a solicitação em {computer} e tente de novo.",
   "accountsOpenScreenSharing": "Abrir Compartilhamento de Tela",
+  "accountsPanelComputerPlace": "Computador {number}",
   "accountsPanelPlace": "Conta {number}",
   "accountsQuotaOpenCodeGoNoPlan": "O OpenCode Go não encontrou um plano Go ativo para esta chave.",
   "accountsSavedResetBusy": "O Infinitary já está usando uma redefinição salva em {account}. Espere terminar.",

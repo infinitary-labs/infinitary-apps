@@ -186,7 +186,7 @@ async function buildServices(
   // one budget and are routed there by it (docs/quota.md, "A spending budget").
   let budgetCopies: () => BudgetCopy[] = () => [];
   // The quota sensor, its catalog and the readings sessions push (docs/quota.md).
-  const { homeQuota, laidBudgets } = startHomeQuotaReadings({
+  const { homeQuota, homeReadings } = startHomeQuotaReadings({
     paths,
     standIns,
     db,
@@ -271,7 +271,7 @@ async function buildServices(
     broadcastEvent,
     // A computer's Codex and Grok lists are judged by this Mac's rail.
     protectedIds: (providerId) => slots.protectedIds(providerId),
-    laid: laidBudgets,
+    homeReadings,
     // Late-bound: the board's presentation refresh is set up with the crew below.
     scheduleWorkPresentation: () => late.scheduleWorkPresentation("devices"),
     someoneAnywhere: () => late.someoneAnywhere(),
@@ -499,7 +499,7 @@ async function buildServices(
       repos,
       quotaCatalogModels,
       slots,
-      laid: laidBudgets,
+      laid: homeReadings.laid,
       homeRouting,
       supervisor: () => supervisor,
       forgeSignIns,

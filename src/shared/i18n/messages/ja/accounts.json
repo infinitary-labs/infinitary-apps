@@ -417,6 +417,7 @@
   "accountsMacAsksAny": "{computer} で macOS が、{program} のための許可を求めています。",
   "accountsMacPromptFailed": "{computer} の確認画面を見て、もう一度お試しください。",
   "accountsOpenScreenSharing": "画面共有を開く",
+  "accountsPanelComputerPlace": "コンピューター {number}",
   "accountsPanelPlace": "アカウント {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go で、このキーに有効な Go プランが見つかりませんでした。",
   "accountsSavedResetBusy": "Infinitary はすでに {account} で保存済みのリセットを使っています。終わるまでお待ちください。",

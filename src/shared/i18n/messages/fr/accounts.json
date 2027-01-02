@@ -429,6 +429,7 @@
   "accountsMacAsksAny": "macOS demande une autorisation sur {computer}, pour {program}.",
   "accountsMacPromptFailed": "Vérifiez la demande sur {computer} et réessayez.",
   "accountsOpenScreenSharing": "Ouvrir Partage d’écran",
+  "accountsPanelComputerPlace": "Ordinateur {number}",
   "accountsPanelPlace": "Compte {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go n’a trouvé aucun forfait Go actif pour cette clé.",
   "accountsSavedResetBusy": "Infinitary utilise déjà une réinitialisation enregistrée sur {account}. Attendez qu’elle se termine.",

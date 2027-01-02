@@ -140,6 +140,7 @@
   "panelReadsAllowance": "limity vašich tarifů",
   "panelReadsAutomations": "vaše automatizace a kdy běží",
   "panelReadsClosedTasks": "vaše uzavřené úkoly, hledané podle slov v nich, a slova, která se shodovala",
+  "panelReadsComputerQuotas": "limity vašich tarifů na každém z vašich počítačů",
   "panelReadsDirectionHistory": "trvalou zásadu a historii jejích úprav",
   "panelReadsDirections": "vaše trvalé zásady",
   "panelReadsKeptJobs": "práce, které běží dál i po uzavření úkolu",

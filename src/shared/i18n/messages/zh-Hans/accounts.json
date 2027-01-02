@@ -417,6 +417,7 @@
   "accountsMacAsksAny": "macOS 正在 {computer} 上为 {program} 请求一项权限。",
   "accountsMacPromptFailed": "请查看 {computer} 上的提示后重试。",
   "accountsOpenScreenSharing": "打开屏幕共享",
+  "accountsPanelComputerPlace": "电脑 {number}",
   "accountsPanelPlace": "账户 {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go 没有找到这个密钥的有效 Go 套餐。",
   "accountsSavedResetBusy": "Infinitary 已在 {account} 上使用已保存的重置。请等待它完成。",

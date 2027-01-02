@@ -85,6 +85,9 @@ try {
   // A phone lists it, so its home sends it the panels that read settings (`settings-current`).
   const settingsCurrentChange = "settings-current";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${settingsCurrentChange}.md`))) throw new Error(`No contract change ${settingsCurrentChange}`);
+  // A phone lists it, so its home sends it the panels that read every computer's limits (`panel-quota-computers`).
+  const quotaComputersChange = "panel-quota-computers";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${quotaComputersChange}.md`))) throw new Error(`No contract change ${quotaComputersChange}`);
   // INF-4794: the computer pushes cards to a phone that hands it a registration once its welcome lists this change.
   // INF-5445 piece 2: each open card's unsent draft follows the captain to and from the phone once both list this change,
   // sent once they pause for the Mac's own quiet period.
@@ -388,6 +391,7 @@ public enum PhoneContract {
     public static let cardAnswerSkipped = ${JSON.stringify(answerSkippedChange)}
     public static let cardAnsweredByCrewmate = ${JSON.stringify(answeredByCrewmateChange)}
     public static let settingsCurrent = ${JSON.stringify(settingsCurrentChange)}
+    public static let panelQuotaComputers = ${JSON.stringify(quotaComputersChange)}
     public static let cardDrafts = ${JSON.stringify(cardDraftsChange)}
     public static let reviewModelMenu = ${JSON.stringify(reviewModelMenuChange)}
     public static let buildMenu = ${JSON.stringify(buildMenuChange)}
@@ -722,6 +726,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
       removalNotice: removalNoticeChange,
     }).map(([name, value]) => ktConst(name, value)),
     ktConst("draftQuietMs", DRAFT_QUIET_MS),
+    ktConst("panelQuotaComputers", quotaComputersChange),
     ...Object.entries({
       phonePush: phonePushChange, phonePushWithdraw: phonePushWithdrawChange, phonePushFcm: phonePushFcmChange,
       phoneTailscale: PHONE_TAILSCALE_CHANGE, homeMoveReachPhone: homeMoveReachPhoneChange, homeAddedAddresses: homeAddedAddressesChange,

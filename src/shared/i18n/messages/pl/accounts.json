@@ -435,6 +435,7 @@
   "accountsMacAsksAny": "macOS prosi na komputerze {computer} o uprawnienie dla programu {program}.",
   "accountsMacPromptFailed": "Sprawdź prośbę na komputerze {computer} i spróbuj ponownie.",
   "accountsOpenScreenSharing": "Otwórz Udostępnianie ekranu",
+  "accountsPanelComputerPlace": "Komputer {number}",
   "accountsPanelPlace": "Konto {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go nie znalazło aktywnego planu Go dla tego klucza.",
   "accountsSavedResetBusy": "Infinitary już wykorzystuje zapisany reset na koncie {account}. Poczekaj, aż skończy.",

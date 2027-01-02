@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "panels-show-every-computers-limits",
+      "kind": "feature",
+      "title": "Panels can show every computer's subscription limits",
+      "body": "A panel you ask for can now show how much of each subscription is left on your main computer and on every computer paired with it. A computer that is out of reach or has not answered says so instead of showing zero.",
+      "area": "subscriptions",
+      "picture": {
+        "dark": "panels-show-every-computers-limits-dark.webp",
+        "light": "panels-show-every-computers-limits-light.webp",
+        "alt": "The card that asks before adding a Limits panel: beside Reads, it says your plans’ allowance on each of your computers."
+      },
+      "noDocsSite": "The Panels page says a panel reads only what its card named and lists examples, not every read, so nothing on it changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

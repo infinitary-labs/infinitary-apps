@@ -136,6 +136,7 @@
   "panelReadsAllowance": "your plans' allowance",
   "panelReadsAutomations": "your automations and when they run",
   "panelReadsClosedTasks": "your closed tasks, found by words in them, with the words that matched",
+  "panelReadsComputerQuotas": "your plans' allowance on each of your computers",
   "panelReadsDirectionHistory": "a standing direction and its edit history",
   "panelReadsDirections": "your standing directions",
   "panelReadsKeptJobs": "the jobs kept running after their task closed",

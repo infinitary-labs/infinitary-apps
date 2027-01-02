@@ -8,15 +8,25 @@ import type { StandIns } from "../standIns";
 import type { AppDatabase } from "../storage/db";
 import type { SettingsStore } from "../storage/settingsStore";
 import { withBudgetRows } from "./budgetRows";
-import { startHomeQuota } from "./homeQuota";
+import { type HomeQuota, startHomeQuota } from "./homeQuota";
 
 type QuotaOptions = Parameters<typeof startHomeQuota>[0];
+
+/** The home's own allowance, as the wiring of the computers that run work reads it. */
+export type HomeReadings = {
+  vault: OwnAccounts["vault"];
+  quota: HomeQuota["quota"];
+  /** The home's budget rows laid on a computer's sign-ins (`DeviceSignInsOptions.laid`). */
+  laid: (signIns: ComputerSignIns | null) => ComputerSignIns | null;
+  /** Sets the one listener told after the windows heard of a new snapshot. */
+  follow: (pushed: () => void) => void;
+};
 
 /**
  * The home's quota sensor with what hears each reading (docs/quota.md): the
  * placed-work scores, the caller and the windows. Antigravity's own readings
- * reach the same store, and `laidBudgets` lays the budget rows on a
- * computer's sign-ins.
+ * reach the same store, and `homeReadings` is what the computers' wiring
+ * reads of all this.
  */
 export function startHomeQuotaReadings({
   paths,
@@ -49,6 +59,8 @@ export function startHomeQuotaReadings({
   computers: QuotaOptions["computers"];
 }) {
   const { vault, served, antigravity } = own;
+  // Bound once the computers' wiring stands, which starts after this sensor.
+  let onPushed = () => {};
   // The quota sensor, its catalog and the readings sessions push (docs/quota.md).
   const homeQuota = startHomeQuota({
     standIns,
@@ -60,6 +72,7 @@ export function startHomeQuotaReadings({
         placedWork.observe("home", snapshot);
         onRefreshed();
         emit("inf:quota", snapshot);
+        onPushed();
       }),
     allowanceReaderOffers: () => settings.allowanceReaderOffers(),
     step,
@@ -75,5 +88,13 @@ export function startHomeQuotaReadings({
   });
   const savedQuota = quota.latest();
   if (savedQuota) placedWork.observe("home", savedQuota);
-  return { homeQuota, laidBudgets };
+  const homeReadings: HomeReadings = {
+    vault,
+    quota,
+    laid: laidBudgets,
+    follow: (pushed) => {
+      onPushed = pushed;
+    },
+  };
+  return { homeQuota, homeReadings };
 }

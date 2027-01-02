@@ -12,6 +12,7 @@ import type { HostKeychain, HostKeychainQuery } from "../../src/core/host";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
 import { DEVICE_FORGE_WORDS } from "../../src/renderer/src/settings/deviceForgeWords";
 import type { ACTIONS } from "../../src/shared/actions";
+import { FACT_GAP } from "../../src/shared/factGap";
 import { SIGN_IN_KINDS } from "../../src/shared/forgeKinds";
 import {
   FORGE_CLI_WORDS,
@@ -32,6 +33,8 @@ import { seedAccountRegistry, seedAccountRoot, seedAccountStore } from "./accoun
 import { waitForFirstmateIdle } from "./crew";
 import { customApiBlock, fillCustomApi, saveCustomApi } from "./customApi";
 import { startCustomApiFixture } from "./customApiFixture";
+import { showHomeAccounts } from "./deviceFixtures";
+import { panelBody } from "./frames";
 import { type GitHubStub, STUB_USER_CODE, startGitHubStub } from "./githubStub";
 import { handoverCard, leaveSettings, offeredCard } from "./handoverCards";
 import { askFirstmate } from "./lastTurn";
@@ -46,9 +49,11 @@ import {
   setLevelInPanel,
 } from "./modelsBoard";
 import * as openCodeGoThere from "./openCodeGoThere";
+import { seedComputerQuotasPanel } from "./personalFixtures";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { latestServedTurn, served } from "./providerRequest";
+import { HOME_GROK, meterName, seedGrokAllowance } from "./quotaFixtures";
 import { feedLineOf } from "./rails";
 import { savedText } from "./savedText";
 import {
@@ -62,6 +67,7 @@ import {
   homeAndComputer,
   openIntelligence,
   PLACE,
+  stopComputers,
 } from "./signInComputer";
 import { expectNoCard, showCard, shownCard, shownCardFrame } from "./stack";
 import { focusOn, pressKey, typeInto, untilFocused } from "./windowKeys";
@@ -457,6 +463,102 @@ test("a computer's Claude row says why its allowance is not read there when macO
     }),
   ).toBeVisible();
   expect(claude.ownLogins()).toBe(0);
+});
+
+/**
+ * Issue #461: a panel reads the limits of the main computer and every paired
+ * one, as Settings shows them, and says why one has none.
+ */
+test("a panel draws every computer's limits as Settings shows them, follows a new reading by itself, and gives a reason for a computer out of reach", async () => {
+  const claude = scriptedClaude(false, ORGANIZATION);
+  const saved = savedPasswords(true, claude.holds);
+  const { page, deviceId } = await homeAndComputer({
+    claude: claude.options,
+    keychain: saved.keychain,
+    seedHome: (userDataDir) => {
+      seedComputerQuotasPanel(userDataDir);
+      return seedGrokAllowance(userDataDir);
+    },
+  });
+  const panel = panelBody(page, "limits");
+  const home = panel.locator('[data-computer="home"]');
+  const there = panel.locator(`[data-computer="${deviceId}"]`);
+  await expect(home).toContainText(`${HOME_GROK.left}%`, { timeout: 30_000 });
+  await expect(there).toContainText(PLACE.who);
+  await expect(there.locator("[data-reason]")).toHaveText("missing");
+  await expect(there).not.toContainText("%");
+
+  const settings =
+    await test.step("a sign-in there reaches the panel by itself, as its row in Settings says it", async () => {
+      await openIntelligence(page, deviceId);
+      const row = await signInClaudeThere(page, deviceId);
+      await expect(row).toContainText(`${100 - CLAUDE_USED}%`);
+      const meterThere = await meterName(row, /^session /);
+      await regionShot(row, test.info().outputPath("evidence", "settings-paired-computer.png"));
+      await showHomeAccounts(page);
+      const homeRow = page.locator(`[data-account-row="${HOME_GROK.accountId}"]`);
+      const meterHome = await meterName(homeRow, /^weekly /);
+      await regionShot(homeRow, test.info().outputPath("evidence", "settings-home.png"));
+      await leaveSettings(page);
+      return { meterThere, meterHome };
+    });
+  expect(settings.meterThere).toMatch(
+    new RegExp(`^session ${100 - CLAUDE_USED}% left${FACT_GAP}resets `),
+  );
+  expect(settings.meterHome).toBe(`weekly ${HOME_GROK.left}% left${FACT_GAP}${HOME_GROK.resets}`);
+  await expect(there.getByText(`Claude${FACT_GAP}Account 1`, { exact: true })).toBeVisible();
+  await expect(
+    there.getByRole("img", { name: settings.meterThere ?? "", exact: true }),
+  ).toBeVisible();
+  await expect(home.getByText(`Grok${FACT_GAP}Crew`, { exact: true })).toBeVisible();
+  await expect(
+    home.getByRole("img", { name: settings.meterHome ?? "", exact: true }),
+  ).toBeVisible();
+  const region = page.locator('[data-side-panel="limits"]');
+  await regionShot(region, test.info().outputPath("evidence", "panel-both-computers.png"));
+
+  await test.step("nothing in the value names a person or an account's own id", async () => {
+    const value = await page.evaluate(() =>
+      window.infinitary.plugins.read("quota.computers", {}).then(JSON.stringify),
+    );
+    // What the home itself knows of that computer does hold them, so their absence is the read's work.
+    const known = await page.evaluate(() =>
+      window.infinitary.devices.signIns().then(JSON.stringify),
+    );
+    const [account] = JSON.parse(known)[0].signIns.accounts;
+    expect(known).toContain("builder@example.com");
+    expect(known).toContain(ORGANIZATION);
+    for (const kept of [
+      "builder@example.com",
+      ORGANIZATION,
+      account.id,
+      HOME_GROK.email,
+      HOME_GROK.accountId,
+      "credits",
+    ])
+      expect(value).not.toContain(kept);
+  });
+
+  await test.step("quota.snapshot still gives the home's own reading alone", async () => {
+    const snapshot = await page.evaluate(() =>
+      window.infinitary.plugins.read("quota.snapshot", {}),
+    );
+    expect(
+      snapshot?.providers.map((row) => [
+        row.provider,
+        row.accountLabel,
+        row.windows.map((window) => window.percentRemaining),
+      ]),
+    ).toEqual([["grok", "Crew", [HOME_GROK.left]]]);
+  });
+
+  await test.step("a computer out of reach gives its reason in place of its numbers", async () => {
+    await stopComputers();
+    await expect(there.locator("[data-reason]")).toHaveText("out-of-reach");
+    await expect(there).not.toContainText("%");
+    await expect(home).toContainText(`${HOME_GROK.left}%`);
+    await regionShot(region, test.info().outputPath("evidence", "panel-out-of-reach.png"));
+  });
 });
 
 // INF-8204, the captain's claude-folder answer: every Claude account there, the first

@@ -429,6 +429,7 @@
   "accountsMacAsksAny": "macOS pide un permiso en {computer}, para {program}.",
   "accountsMacPromptFailed": "Revisa la pregunta en {computer} e inténtalo de nuevo.",
   "accountsOpenScreenSharing": "Abrir Compartir Pantalla",
+  "accountsPanelComputerPlace": "Computadora {number}",
   "accountsPanelPlace": "Cuenta {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go no encontró un plan Go activo para esta clave.",
   "accountsSavedResetBusy": "Infinitary ya está usando un restablecimiento guardado en {account}. Espera a que termine.",

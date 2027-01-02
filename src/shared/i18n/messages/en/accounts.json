@@ -423,6 +423,7 @@
   "accountsMacAsksAny": "macOS asks on {computer} for a permission, for {program}.",
   "accountsMacPromptFailed": "Check the question on {computer} and try again.",
   "accountsOpenScreenSharing": "Open Screen Sharing",
+  "accountsPanelComputerPlace": "Computer {number}",
   "accountsPanelPlace": "Account {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go found no active Go plan for this key.",
   "accountsSavedResetBusy": "Infinitary is already using a saved reset on {account}. Wait for it to finish.",

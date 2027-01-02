@@ -417,6 +417,7 @@
   "accountsMacAsksAny": "macOS trên {computer} xin một quyền cho {program}.",
   "accountsMacPromptFailed": "Kiểm tra yêu cầu trên {computer} rồi thử lại.",
   "accountsOpenScreenSharing": "Mở Chia sẻ màn hình",
+  "accountsPanelComputerPlace": "Máy tính {number}",
   "accountsPanelPlace": "Tài khoản {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go không tìm thấy gói Go nào đang hoạt động cho khóa này.",
   "accountsSavedResetBusy": "Infinitary đang dùng một lượt đặt lại đã lưu trên {account}. Hãy chờ quá trình hoàn tất.",

@@ -72,6 +72,7 @@ import {
   PACKAGE_KEPT_COPY,
   PANEL_OFFERS,
   PANEL_OFFERS_UNREAD,
+  PANEL_QUOTA_COMPUTERS,
   PHONE_TAILSCALE,
   PLAN_STEPS_IN_BODY,
   PRIVATE_DETAILS_SHOWN,
@@ -231,6 +232,7 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, USAGE_WRAPPED_CHOICES) ? [] : ["usageWrapped"]),
     ...(listsChange(hello.changes, USAGE_WRAPPED_OPENED) ? [] : ["usageWrappedOpened"]),
     ...(listsChange(hello.changes, SETTINGS_CURRENT) ? [] : ["settings.current"]),
+    ...(listsChange(hello.changes, PANEL_QUOTA_COMPUTERS) ? [] : ["quota.computers"]),
     ...(listsChange(hello.changes, AMBIENT_OWN_STYLES) &&
     listsChange(hello.changes, AMBIENT_OWN_STYLES_UNCAPPED)
       ? []

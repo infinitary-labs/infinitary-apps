@@ -4,6 +4,7 @@ import { localOrchestratorSettingSchema, localOrchestratorViewSchema } from "../
 import { modelCheckSchema } from "../modelCheck";
 import { modelSlotsViewSchema, reasoningChoiceSchema, slotSchema } from "../modelSlots";
 import {
+  computerQuotasSchema,
   modelsCatalogViewSchema,
   piModelRefViewSchema,
   quotaSnapshotViewSchema,
@@ -33,6 +34,15 @@ export const modelChannels = {
     reach: "views",
     request: z.tuple([]),
     response: quotaSnapshotViewSchema.nullable(),
+  },
+  // The home's allowance and each work computer's, already named for a panel
+  // (`panel-quota-computers.md`).
+  "inf:quota:computers": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: computerQuotasSchema,
   },
   "inf:quota:refresh": {
     effect: "change",

@@ -247,7 +247,7 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   expect(facing()).toEqual(["face"]);
 
   // Section: by key: the thread's key turns it over and back, and so do Enter on the line and on Card.
-  const threadKey = "{Meta>}{\\}{/Meta}";
+  const threadKey = "{Meta>}\\{/Meta}";
   (document.activeElement as HTMLElement | null)?.blur();
   await userEvent.keyboard(threadKey);
   await turnedTo("back");

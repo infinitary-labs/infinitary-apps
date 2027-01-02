@@ -265,6 +265,7 @@
   "batchesPanelStateMerging": "Kontroly prošly; slučuje se od {time}",
   "batchesPanelStateOpening": "Otevírá se pull request dávky",
   "batchesPanelStateQueue": "Kontroly prošly, čeká ve frontě sloučení vašeho projektu",
+  "batchesPanelStateWaitsForApproval": "Kontroly prošly. Od {time} se čeká na nové ověření souhlasu pro {key}.",
   "batchesPanelStateWaitsForWords": "Kontroly prošly; od {time} se čeká, až člen posádky úkolu {key} odpoví na vaši novější zprávu",
   "batchesPanelStop": "Zastavit",
   "batchesPanelStopAsk": "Zastavit dávku #{number}?",

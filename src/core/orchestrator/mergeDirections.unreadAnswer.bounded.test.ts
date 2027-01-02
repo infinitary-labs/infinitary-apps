@@ -1,5 +1,13 @@
-import { expect, it } from "vitest";
-import { fakeCrewmate, setup } from "../../../tests/helpers/crewHarness";
+import { describe, expect, it } from "vitest";
+import {
+  endTurn,
+  fakeCrewmate,
+  fakeCrewTimersEachTest,
+  METER_RISK,
+  setup,
+  tick,
+} from "../../../tests/helpers/crewHarness";
+import { recommend } from "../../../tests/helpers/mergeAuthor";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
@@ -25,7 +33,8 @@ const EARLIER = "merge14-10239f34028e+reading11";
 function meter() {
   const at = { direction: KINDS };
   let ledger: DecisionStore | undefined;
-  const h = setup(fakeCrewmate(), {
+  const crew = fakeCrewmate();
+  const h = setup(crew, {
     mergeDecision: (db) => {
       ledger = new DecisionStore(db);
       return {
@@ -85,7 +94,7 @@ function meter() {
     };
   };
   /** A task whose approval stands on the answer the version before the update gave. */
-  const approvedBefore = (issuer: "direction" | "autonomy") => {
+  const approvedBefore = (issuer: "direction" | "autonomy", rated = false) => {
     const record = task(issuer === "autonomy");
     const { id } = record();
     const direction = { id: KINDS.id, revision: KINDS.revision, words: at.direction.text };
@@ -99,7 +108,11 @@ function meter() {
       choice: `merge:d:${KINDS.id}`,
       outcome: "answered",
       answer: { value: `merge:d:${KINDS.id}`, outcome: "answered", detail: "p=0.67" },
-      card: { title: CARD.title, text: "One repaired test." },
+      card: {
+        title: CARD.title,
+        text: "One repaired test.",
+        ...(rated ? { risk: METER_RISK } : {}),
+      },
       direction,
       ...(issuer === "autonomy"
         ? { start: { id: KINDS.id, revision: KINDS.revision, item: "1" } }
@@ -130,7 +143,7 @@ function meter() {
     for (let i = 0; i < 20; i++) await Promise.resolve();
   };
   const status = (id: string) => h.tasks.get(id)?.delivery?.mergeAuthorization?.status;
-  return { h, at, owner, task, approvedBefore, settle, status };
+  return { h, at, owner, task, approvedBefore, settle, status, crew };
 }
 
 it.each(["autonomy", "direction"] as const)(
@@ -145,3 +158,55 @@ it.each(["autonomy", "direction"] as const)(
     await h.supervisor.disposeAll();
   },
 );
+
+describe("upgrading a rated merge", () => {
+  fakeCrewTimersEachTest();
+  it.each(["autonomy", "direction"] as const)(
+    "asks again on a rated %s approval across the update without accepting the old answer",
+    async (issuer) => {
+      for (const yes of [true, false]) {
+        const { h, owner, approvedBefore, settle, status, crew } = meter();
+        try {
+          const record = approvedBefore(issuer, true);
+          const { id } = record();
+          h.tasks.turns.setSessionFile(id, `/tmp/${id}.jsonl`);
+          const held = () => {
+            const kept = record().delivery?.mergeAuthorization;
+            if (!kept) throw new Error("Missing approval");
+            return kept;
+          };
+          const before = held().id;
+          expect(owner.current(record())).toMatchObject({ choice: "ask:author" });
+          await settle(id);
+          await tick();
+          expect(held()).toMatchObject({
+            id: before,
+            status: "standing",
+            reassess: { id: expect.any(String) },
+          });
+          const request = held().reassess?.id;
+          if (!request) throw new Error("Missing reassessment request");
+          expect(crew.promptCalls.join("\n")).toContain(request);
+          const answer = (a: import("@shared/authorMerge").AuthorMerge) =>
+            h.supervisor.crewmateCards.recommendAgain(id, request, a);
+          if (yes) {
+            await recommend(answer, `d:${KINDS.id}`);
+            expect(held().id).toBe(before);
+            expect(held().reassess).toBeUndefined();
+            expect(owner.current(record())).toMatchObject({
+              version: "author1",
+              choice: `merge:d:${KINDS.id}`,
+            });
+          } else {
+            await answer({ autoMerge: false });
+            await endTurn(crew, id);
+            await settle(id);
+            expect(status(id)).toBe(issuer === "direction" ? "invalidated" : "revoked");
+          }
+        } finally {
+          await h.supervisor.disposeAll();
+        }
+      }
+    },
+  );
+});

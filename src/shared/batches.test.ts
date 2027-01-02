@@ -647,6 +647,9 @@ describe("the controls the Batches panel offers", () => {
     const waits = [{ ...change, since: 61_000 }];
     expect(stateShort(open(), 61_000 + 5 * 60_000)).toBe("checking 6m");
     expect(stateShort(open({ waits }), 61_000 + 5 * 60_000)).toBe("waits for INF-12 5m");
+    expect(stateFull(open({ waits: [{ ...change, since: 61_000, approval: true }] }))).toMatch(
+      /^Checks passed; waiting since .+ for another check of INF-12’s approval$/,
+    );
     expect(stateFull(open({ waits }))).toMatch(
       /^Checks passed; waiting since .+ for INF-12’s crewmate to answer your newer words$/,
     );

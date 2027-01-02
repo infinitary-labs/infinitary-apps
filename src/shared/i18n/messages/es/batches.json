@@ -246,6 +246,7 @@
   "batchesPanelStateMerging": "Comprobaciones superadas; fusionando desde las {time}",
   "batchesPanelStateOpening": "Abriendo la solicitud de incorporación de cambios del lote",
   "batchesPanelStateQueue": "Superó sus comprobaciones y espera en la cola de fusión de tu proyecto",
+  "batchesPanelStateWaitsForApproval": "Comprobaciones superadas. Desde las {time} se espera una nueva revisión de la aprobación de {key}.",
   "batchesPanelStateWaitsForWords": "Comprobaciones superadas; espera desde las {time} a que el tripulante de {key} responda a tus palabras más recientes",
   "batchesPanelStop": "Detener",
   "batchesPanelStopAsk": "¿Detener el lote #{number}?",

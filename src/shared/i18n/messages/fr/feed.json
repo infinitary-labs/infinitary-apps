@@ -69,6 +69,7 @@
   "feedBatchHeldUnanswered": "{project} : {label} est retenu, car {place} n’a pas confirmé la fusion et la demande de tirage y est toujours ouverte. Rien n’a été renvoyé : Réessayer envoie une nouvelle fusion.",
   "feedBatchHeldUnansweredHost": "{project} : {label} est retenu, car l’hébergeur du projet n’a pas confirmé la fusion et la demande de tirage y est toujours ouverte. Rien n’a été renvoyé : Réessayer envoie une nouvelle fusion.",
   "feedBatchHeldUnnamed": "{project} : {label} est retenu, car ses vérifications ont échoué. Les modifications approuvées entre-temps l’attendent.",
+  "feedBatchLeftForApproval": "{project} : {label} a attendu 30 minutes une nouvelle vérification de l’autorisation de {task}. Les autres changements avancent sans celui-ci. Son autorisation reste valable.",
   "feedBatchLeftForWords": "{project} : {task} a quitté {label}, car son équipier n’avait pas répondu à tes nouveaux mots 30 minutes après la réussite des vérifications. Les autres modifications continuent sans elle, et {task} reprend sa place dans la file dès que son équipier répond.",
   "feedBatchMergeRunning": "{project} : {place} a accepté la fusion de {label} et l’indique toujours comme en cours, donc rien n’est renvoyé et les modifications approuvées entre-temps attendent. Réessayer dans Réglages → Projets ferme cette demande de tirage et regroupe les modifications dans une nouvelle.",
   "feedBatchMergeRunningHost": "{project} : l’hébergeur du projet a accepté la fusion de {label} et l’indique toujours comme en cours, donc rien n’est renvoyé et les modifications approuvées entre-temps attendent. Réessayer dans Réglages → Projets ferme cette demande de tirage et regroupe les modifications dans une nouvelle.",
@@ -102,6 +103,7 @@
     "other": "{project} : {label} reste retenu, car {count} vérifications n’ont pas réussi avec son correctif déclaré. L’équipier du correctif le répare dans une nouvelle version."
   },
   "feedBatchTrialFailedUnnamed": "{project} : {label} reste retenu, car ses vérifications ont échoué avec son correctif déclaré. L’équipier du correctif le répare dans une nouvelle version.",
+  "feedBatchWaitsForApproval": "{project} : {label} a passé les vérifications. Le lot attend jusqu’à 30 minutes que l’app vérifie à nouveau l’autorisation de {task}.",
   "feedBatchWaitsForWords": "{project} : {label} a réussi ses vérifications et attend {task}, dont l’équipier n’a pas encore répondu à tes nouveaux mots. Il sera fusionné dès sa réponse, ou continuera sans {task} après 30 minutes.",
   "feedBranchPushed": "Branche poussée",
   "feedBuildRowKept": "« {title} » classée comme {task} pour plus tard.",

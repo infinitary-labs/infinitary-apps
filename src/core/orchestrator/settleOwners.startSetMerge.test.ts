@@ -18,9 +18,11 @@ import { APPROVED, approved, gitRepo } from "../../../tests/helpers/crewHarnessG
 import { recommend } from "../../../tests/helpers/mergeAuthor";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { ComputerCopiesSide } from "../computers/copies";
-import type { MergeDirection } from "../decisions/mergeQuestion";
+import { type MergeDirection, mergeDirectionOf } from "../decisions/mergeQuestion";
 import { KnowledgeService } from "../knowledge/knowledgeService";
 import { DecisionStore } from "../storage/decisionStore";
+import { ScheduleStore } from "../storage/scheduleStore";
+import { Scheduler } from "./scheduler";
 
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
@@ -49,11 +51,11 @@ const DOCS = {
 
 function directionsRead() {
   let knowledge: KnowledgeService | undefined;
-  const directions = (): MergeDirection[] => [
-    FIXES,
-    DOCS,
-    ...(knowledge?.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false }) ??
-      []),
+  const active: MergeDirection[] = [FIXES, DOCS];
+  const facts = { login: "first" };
+  const directions = (repo: string): MergeDirection[] => [
+    ...active,
+    ...(knowledge?.directions.forMerges(repo).map(mergeDirectionOf) ?? []),
   ];
   let on = false;
   const decide = vi.fn(async () => {
@@ -65,6 +67,7 @@ function directionsRead() {
       ledger: new DecisionStore(db),
       words: () => "Repair the held batch",
       directions,
+      mergingLogin: () => facts.login,
     }),
     knowledge: (registry) => {
       knowledge = new KnowledgeService({
@@ -91,17 +94,25 @@ function directionsRead() {
   const turnOn = () => {
     on = true;
   };
-  return { extras, record, turnOn, decide };
+  const rows = () => {
+    if (!knowledge) throw new Error("Missing directions store");
+    return knowledge.directions;
+  };
+  return { extras, record, turnOn, decide, active, facts, rows };
 }
 
 async function offered({
   waiting = false,
   project = false,
+  alone = false,
+  scheduled = false,
   cited = FIXES.revision,
   under = project ? "project" : `d:${FIXES.id}`,
 }: {
   waiting?: boolean;
   project?: boolean;
+  alone?: boolean;
+  scheduled?: boolean;
   cited?: number;
   under?: string;
 } = {}) {
@@ -119,6 +130,27 @@ async function offered({
       },
       "firstmate",
     );
+  if (alone) read.active.length = 0;
+  let changeSchedule: (() => void) | undefined;
+  if (scheduled) {
+    const scheduler = new Scheduler({
+      store: new ScheduleStore(h.db),
+      notify: () => {},
+      broadcastEvent: () => {},
+    });
+    h.supervisor.bindRuleNotes(scheduler);
+    const daily = { kind: "daily" as const, hour: 2, minute: 0, timeZone: "UTC" };
+    const rule = scheduler.create(daily, "Review the batch", true, "Daily");
+    h.tasks.capture.saveStartedRun(h.taskId, {
+      kind: "automation",
+      ruleId: rule.id,
+      name: "Daily",
+      run: 1,
+    });
+    changeSchedule = () => {
+      scheduler.update(rule.id, { spec: { ...daily, hour: 4 } }, {});
+    };
+  }
   read.turnOn();
   // The fixture's first card went up before the task was set to merge by
   // itself; an open merge card for the same pull request would supersede the
@@ -129,14 +161,156 @@ async function offered({
   const settling = waiting ? h.supervisor.settling.locks.claim(h.taskId, "merge-pr") : undefined;
   const record = () => read.record(h.tasks.get(h.taskId)?.repoId ?? "");
   const send = (input: AuthorMerge) => h.emit("Ready to merge the batch fix", input);
-  if (under) await recommend(send, under);
+  if (alone) await send({ requestMergeFacts: true });
+  else if (under) await recommend(send, under);
   else await send({ autoMerge: false });
   expect(read.decide).not.toHaveBeenCalled();
   h.crewmate.finishPrompt();
   await tick();
   const card = () => h.cards().find((entry) => entry.title === "Ready to merge the batch fix");
-  return { h, card, record, settling };
+  return { h, card, record, settling, read, changeSchedule };
 }
+
+async function waiting(project: boolean, alone = false, under?: string, scheduled = false) {
+  const at = await offered({ waiting: true, project, alone, under, scheduled });
+  const { h } = at;
+  h.forge.states = ["pending"];
+  at.settling?.release();
+  await vi.waitFor(() => {
+    expect(h.authorization()).toMatchObject({ status: "standing", waiting: { on: "checks" } });
+    expect(h.supervisor.settling.locks.holder(h.taskId)).toBeUndefined();
+  });
+  const run = () => h.supervisor.settling.kept.runMergeAuthorization(h.taskId);
+  const task = () => {
+    const record = h.tasks.get(h.taskId);
+    if (!record) throw new Error("Missing test task");
+    return record;
+  };
+  return { ...at, run, task };
+}
+
+it.each([true, false])(
+  "holds a waiting approval for an unmarked private revision, not for a greeting (project: %s)",
+  async (project) => {
+    const { h, read, run, task } = await waiting(project, project);
+    const rows = read.rows();
+    const id = h.authorization()?.id;
+    rows.change(
+      {
+        op: "add",
+        id: "hello",
+        scope: "captain",
+        text: "Use a short greeting.",
+        reason: "Greeting",
+      },
+      CONFIRMED,
+    );
+    await tick();
+    await run();
+    expect(h.authorization()).toMatchObject({ id, status: "standing" });
+    const current = () => h.supervisor.mergeDirections?.current(task(), undefined, APPROVED);
+    expect(current()).toBe("checking");
+    expect(h.opWakes.map((w) => w.wake.facts.kind)).toContain("merge-scope-needed");
+    expect(h.authorization()?.reassess).toBeUndefined();
+    rows.markPrivateMerge("hello", 1, true);
+    await tick();
+    expect(current()).toMatchObject({ choice: project ? "none" : "merge:d:d-meter-fixes" });
+    expect(h.authorization()).toMatchObject({ id, status: "standing" });
+    rows.markPrivateMerge("hello", 1, false);
+    await vi.waitFor(() => expect(h.authorization()?.status).toBe("revoked"));
+    expect(h.forge.merges).toEqual([]);
+  },
+);
+
+it.each(["care", "review", "account", "schedule", "retire", "pending", "update"])(
+  "keeps the waiting project decision without directions after %s changes",
+  async (change) => {
+    const { h, read, run, task, changeSchedule } = await waiting(
+      true,
+      change !== "retire" && change !== "pending",
+      `d:${FIXES.id}`,
+      change === "schedule",
+    );
+    const id = h.authorization()?.id;
+    if (change === "care")
+      h.tasks.updateFields(h.taskId, { policies: { rigor: "standard" } }, "firstmate");
+    if (change === "review")
+      seedDelivery(h.tasks, h.taskId, { reviewSha: APPROVED, reviewVerdict: "pass" });
+    if (change === "account") read.facts.login = "replacement";
+    if (change === "schedule") {
+      if (!changeSchedule) throw new Error("No daily schedule");
+      changeSchedule();
+    }
+    if (change === "update") {
+      const store = new DecisionStore(h.db);
+      const target = h.supervisor.mergeDirections?.ledgerTarget(task());
+      const old = target ? store.merge(h.taskId, target) : undefined;
+      if (!target || !old?.digest) throw new Error("Missing project receipt");
+      const { route: _route, ...parts } = old.digest.parts;
+      store.recordMerge(h.taskId, target, Date.now(), {
+        ...old,
+        contextSha: "before",
+        version: "merge17+reading13",
+        digest: { parts, directions: [] },
+      });
+    }
+    if (change === "pending") {
+      read.facts.login = "replacement";
+      await run();
+      await tick();
+      const request = h.authorization()?.reassess?.id;
+      if (!request) throw new Error("No request for the new account");
+      const heard = [
+        ...h.crewmate.promptCalls,
+        ...h.crewmate.steer.mock.calls.map((call) => String(call[0])),
+      ];
+      expect(heard.join("\n")).toContain(request);
+    }
+    read.active.length = 0;
+    if (change === "pending") await endTurn(h.crewmate, h.taskId);
+    await run();
+    expect(h.authorization()).toMatchObject({ id, issuer: "autonomy", status: "standing" });
+    expect(h.authorization()?.reassess).toBeUndefined();
+    h.forge.states = ["success"];
+    await run();
+    await vi.waitFor(() => expect(h.forge.merges).toEqual([APPROVED]));
+  },
+);
+
+it.each(["yes", "no", "other", "paused", "retired"])(
+  "reassesses only the original start direction at its new revision: %s",
+  async (reply) => {
+    const { h, read, run } = await waiting(false);
+    const id = h.authorization()?.id;
+    const revised = { ...FIXES, text: `${FIXES.text} Only for meter.`, revision: 3 };
+    if (reply === "retired") read.active.shift();
+    else read.active[0] = reply === "paused" ? { ...revised, heard: undefined } : revised;
+    await run();
+    await tick();
+    if (reply === "paused" || reply === "retired") {
+      expect(h.authorization()?.reassess).toBeUndefined();
+    } else {
+      const request = h.authorization()?.reassess?.id;
+      if (!request) throw new Error("No request for the new revision");
+      const send = (a: AuthorMerge) =>
+        h.supervisor.crewmateCards.recommendAgain(h.taskId, request, a);
+      if (reply === "no") await send({ autoMerge: false });
+      else await recommend(send, `d:${reply === "other" ? DOCS.id : FIXES.id}`);
+      await endTurn(h.crewmate, h.taskId);
+      await run();
+    }
+    if (reply === "yes") {
+      expect(h.authorization()).toMatchObject({ id, status: "standing" });
+      expect(h.authorization()?.reassess).toBeUndefined();
+      h.forge.states = ["success"];
+      await run();
+      await vi.waitFor(() => expect(h.forge.merges).toEqual([APPROVED]));
+    } else {
+      expect(h.authorization()?.status).toBe("revoked");
+      expect(h.forge.merges).toEqual([]);
+    }
+  },
+);
 
 /** The directions a card marks with the revision its host read. */
 const marked = (body = "") => directionAsksIn(body).filter((ask) => ask.revision !== undefined);

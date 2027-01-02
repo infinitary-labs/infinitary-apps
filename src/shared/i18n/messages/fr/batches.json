@@ -246,6 +246,7 @@
   "batchesPanelStateMerging": "Vérifications réussies ; en fusion depuis {time}",
   "batchesPanelStateOpening": "Ouverture de la demande de tirage du lot",
   "batchesPanelStateQueue": "Vérifications réussies, en attente dans la file de fusion de votre projet",
+  "batchesPanelStateWaitsForApproval": "Vérifications réussies. Depuis {time}, le lot attend une nouvelle vérification de l’autorisation de {key}.",
   "batchesPanelStateWaitsForWords": "Vérifications réussies ; attend depuis {time} que l’équipier de {key} réponde à tes nouveaux mots",
   "batchesPanelStop": "Arrêter",
   "batchesPanelStopAsk": "Arrêter le lot #{number} ?",

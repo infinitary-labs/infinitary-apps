@@ -208,6 +208,7 @@
   "batchesPanelStateMerging": "Đã đạt kiểm tra; đang gộp từ {time}",
   "batchesPanelStateOpening": "Đang mở pull request của lô",
   "batchesPanelStateQueue": "Đã qua các kiểm tra và đang chờ trong hàng chờ gộp của dự án",
+  "batchesPanelStateWaitsForApproval": "Đã qua các bước kiểm tra. Từ {time}, lô đang chờ kiểm tra lại phê duyệt cho {key}.",
   "batchesPanelStateWaitsForWords": "Đã đạt kiểm tra; từ {time} đang chờ thủy thủ của {key} trả lời lời mới của bạn",
   "batchesPanelStop": "Dừng",
   "batchesPanelStopAsk": "Dừng lô #{number}?",

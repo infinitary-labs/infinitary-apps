@@ -241,8 +241,7 @@ export class BatchMerges {
     forge: Forge,
     change: ForgeChange,
   ): Promise<BatchRecord> {
-    // Every save below spreads `open`, so the waits for words stay off it once no member is
-    // held; only waitForWords, which reads them from `record`, writes them back.
+    // Only waitForAnswers restores the waits from `record`, and only while a member is held.
     const { waits, ...open } = followed.open as OpenBatch;
     const ways = await this.ways(repo, forge);
     // The read keeps the allowed merges on the saved record; this pass's copy carries them too.
@@ -274,18 +273,17 @@ export class BatchMerges {
     // The last look: every member is still approved at the version the batch carries.
     const stack = await stackReady(this.host.options, repo, open.members);
     const approvals = open.members.map((m) => this.host.options.approved(m.taskId, m.head, repo));
-    if (approvals.includes("checking")) return record;
-    if (!stack || approvals.some((approved) => approved !== true))
+    if (!stack || approvals.some((approved) => approved !== true && approved !== "checking"))
       return this.host.recombine(
         repo,
         this.host.save(repo.id, this.host.withCurrentApprovals(repo, record)),
         "none",
       );
-    // ...and no member's crewmate still owes an answer to the captain's newer words.
-    const held = open.members.filter(
-      (member) => this.host.options.guidanceHolds?.(member.taskId, member.head, repo) === true,
-    );
-    if (held.length) return this.waitForWords(repo, record, held);
+    const held = open.members.flatMap(({ taskId, head }, index) => {
+      if (this.host.options.guidanceHolds?.(taskId, head, repo)) return [{ taskId }];
+      return approvals[index] === "checking" ? [{ taskId, approval: true as const }] : [];
+    });
+    if (held.length) return this.waitForAnswers(repo, record, held);
     if (waits) record = this.host.save(repo.id, { ...record, open });
     const only = open.members.length === 1 ? (open.members[0] as BatchMember) : undefined;
     if (!this.host.atBatchAddress(repo, open)) return record;
@@ -400,22 +398,21 @@ export class BatchMerges {
   }
 
   /**
-   * The batch is ready to merge, and `held` are its members whose crewmates have not yet
-   * answered the captain's newer words (docs/forge.md, "Words to a change's crewmate"): nothing
+   * A ready batch waits for newer words or a renewed approval. While a member waits, nothing
    * is sent, the batch keeps its version and records since when each waits, and the feed says
    * so once. A member still waiting `WORDS_WAIT_MS` after that leaves the batch, the captain's
    * answer on the plan (wait up to 30 minutes, then leave that change out), and the rest combine
-   * again without it; its kept merge puts it back in line once its crewmate answers.
+   * again without it; its kept merge puts it back in line once the hold clears.
    */
-  private async waitForWords(
+  private async waitForAnswers(
     repo: RepoView,
     record: BatchRecord,
-    held: readonly BatchMember[],
+    held: readonly { taskId: string; approval?: true }[],
   ): Promise<BatchRecord> {
     const open = record.open as OpenBatch;
     const now = this.host.options.now();
     const waits = held.map((member) => ({
-      taskId: member.taskId,
+      ...member,
       since: open.waits?.find((wait) => wait.taskId === member.taskId)?.since ?? now,
     }));
     const overdue = waits.filter((wait) => now - wait.since >= WORDS_WAIT_MS);
@@ -425,7 +422,7 @@ export class BatchMerges {
       const label = this.host.label(repo, open);
       for (const wait of overdue)
         this.host.options.note(
-          BATCH_WORDS.leftForWords(
+          (wait.approval ? BATCH_WORDS.leftForApproval : BATCH_WORDS.leftForWords)(
             repo.name,
             label,
             memberName(this.host.options, record, wait.taskId),
@@ -439,7 +436,7 @@ export class BatchMerges {
     for (const wait of waits)
       if (!open.waits?.some((before) => before.taskId === wait.taskId))
         this.host.options.note(
-          BATCH_WORDS.waitsForWords(
+          (wait.approval ? BATCH_WORDS.waitsForApproval : BATCH_WORDS.waitsForWords)(
             repo.name,
             label,
             memberName(this.host.options, record, wait.taskId),

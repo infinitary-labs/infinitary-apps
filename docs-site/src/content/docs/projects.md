@@ -313,7 +313,8 @@ When a repair changes work you already approved, such as a held batch's fix rebu
 When no direction decides, the project setting applies.
 Your first mate can also set a task to merge on its own at the start under a direction that covers that kind of work, such as a fix for a held batch.
 That same direction must still cover the change when the crewmate offers it.
-If the directions or review change while a merge waits, the app asks the crewmate again about the same version. It can still merge if the new recommendation meets your rules.
+For an approved merge, the app waits for your first mate to check each new or revised private direction. Only an unrelated one lets the merge continue without your click.
+If the facts change while a merge waits and a direction still applies, the app asks the crewmate again about the same version. It can still merge if the new recommendation meets your rules.
 Turn it off, and work that passes the checks may merge without asking you.
 
 **Show a note when work merges on its own** is on for every project.

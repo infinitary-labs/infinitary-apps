@@ -38,6 +38,10 @@ export const BATCH_WORDS = {
       : said("feedBatchHeldChecks", { project, label, checks: named.check });
   },
   noWay: (project: string, label: string): Said => said("feedBatchHeldNoWay", { project, label }),
+  waitsForApproval: (project: string, label: string, task: string): Said =>
+    said("feedBatchWaitsForApproval", { project, label, task }),
+  leftForApproval: (project: string, label: string, task: string): Said =>
+    said("feedBatchLeftForApproval", { project, label, task }),
   /** Ready to merge, it waits for a member's crewmate to answer the captain's newer words. */
   waitsForWords: (project: string, label: string, task: string): Said =>
     said("feedBatchWaitsForWords", { project, label, task }),

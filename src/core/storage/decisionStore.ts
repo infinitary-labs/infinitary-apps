@@ -55,7 +55,6 @@ const mergeReceiptSchema = z.object({
   version: z.string(),
   stateSha: z.string(),
   contextSha: z.string(),
-  projectGuidanceSha: z.string().optional(),
   choice: z.string(),
   direction: z.object({ id: z.string(), revision: z.number(), words: z.string() }).optional(),
   /** A positive author recommendation must still pass its cited conditions when read back. */
@@ -108,7 +107,7 @@ const mergeReceiptSchema = z.object({
     })
     .optional()
     .catch(undefined),
-  /** Each fact the question read, digested apart, so a later reading can name what changed. */
+  /** The facts behind a recommendation, digested separately to name what changed. */
   digest: z
     .object({
       parts: z.record(z.string(), z.string()),

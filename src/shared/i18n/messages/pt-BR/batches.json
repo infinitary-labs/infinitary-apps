@@ -246,6 +246,7 @@
   "batchesPanelStateMerging": "Verificações aprovadas; mesclando desde as {time}",
   "batchesPanelStateOpening": "Abrindo a solicitação de pull do lote",
   "batchesPanelStateQueue": "Passou nas verificações e espera na fila de mesclagem do seu projeto",
+  "batchesPanelStateWaitsForApproval": "Verificações concluídas com sucesso. Desde {time}, o lote aguarda uma nova verificação da aprovação de {key}.",
   "batchesPanelStateWaitsForWords": "Verificações aprovadas; esperando desde as {time} que o tripulante de {key} responda às suas palavras mais recentes",
   "batchesPanelStop": "Parar",
   "batchesPanelStopAsk": "Parar o lote #{number}?",

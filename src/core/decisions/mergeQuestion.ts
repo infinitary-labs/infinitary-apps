@@ -6,15 +6,18 @@ export const MERGE_DECISION_DEADLINE_MS = 20_000;
 export type MergeDirection = Pick<
   KnowledgeDirectionRow,
   "id" | "origin" | "heard" | "revision" | "scope" | "text"
->;
+> & { scopePending?: true };
 /**
  * A direction as the author receives it: `heard` is the mark of the
  * person's yes, there only while the direction stands as one (`standsAsYes`),
  * so an unconfirmed or paused direction never merges a change while its ban
  * or ask-first words still hold one.
  */
-export function mergeDirectionOf(row: KnowledgeDirectionRow): MergeDirection {
+export function mergeDirectionOf(
+  row: KnowledgeDirectionRow & { scopePending?: true },
+): MergeDirection {
   const { id, origin, revision, scope, text, confirmed } = row;
+  if (row.scopePending) return { id, origin, revision, scope, text, scopePending: true };
   if (!standsAsYes(row) || !confirmed) return { id, origin, revision, scope, text };
   const { from, card, title } = confirmed;
   const heard = row.heard ?? { from, ...(card ? { card } : {}), ...(title ? { title } : {}) };

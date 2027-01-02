@@ -168,6 +168,7 @@ export class MergeFactsNeeded extends CardRefusedError {
 export type MergeRecheck = {
   ends: string;
   newerVersion?: true;
+  project?: true;
   request?: MergeAuthorization["reassess"];
 };
 
@@ -279,7 +280,9 @@ export class MergeDirections {
     try {
       const rows = this.input.directions(repo);
       // A private rule could forbid this merge. Never disclose it to the author or ignore it.
-      if (rows.some((row) => row.scope === PRIVATE_SCOPE)) return undefined;
+      const privateRows = rows.filter((row) => row.scope === PRIVATE_SCOPE);
+      if (privateRows.length)
+        return privateRows.every((row) => row.scopePending) ? ("pending" as const) : undefined;
       return rows.map(({ id, revision, text, origin, scope, heard }) => ({
         id,
         revision,
@@ -332,8 +335,9 @@ export class MergeDirections {
         : record.delivery?.reviewSha === head
           ? (record.delivery.reviewVerdict ?? null)
           : null,
-      directions: directions ?? [],
-      unread: directions === undefined,
+      directions: Array.isArray(directions) ? directions : [],
+      unread: !Array.isArray(directions),
+      ...(directions === "pending" ? { scopePending: true } : {}),
     };
   }
 
@@ -353,6 +357,12 @@ export class MergeDirections {
     return {
       parts: {
         words: short(facts.captainWords),
+        route: short([
+          project?.origin,
+          record.shape?.into ?? project?.workingBranch,
+          facts.batchDelivery,
+          facts.batchFix,
+        ]),
         rigor: short(facts.care),
         review: short(facts.reviewAtHead),
         account: short(
@@ -390,31 +400,46 @@ export class MergeDirections {
       contextSha: "",
       choice: "ask:author",
     };
-    if (!t || (at && t.head !== at) || coveringApproval(record, t.head, review)?.reassess)
-      return ask;
+    if (!t || (at && t.head !== at)) return ask;
     if (this.pending.get(`${record.id}:${t.key}`)?.head === t.head) return "checking";
     try {
       const receipt = this.input.ledger.merge(record.id, t.key);
-      if (!receipt || receipt.head !== t.head || receipt.version !== AUTHOR_VERSION) return ask;
+      if (!receipt || receipt.head !== t.head) return ask;
+      const kept = coveringApproval(record, t.head, review);
       const facts = this.facts(record, t.head, t.repo, !t.pull);
-      if (!facts || facts.unread) return ask;
-      if (receipt.contextSha !== this.context(record, t.repo, facts)) {
-        // For a kept project-only approval, marked replies have their own hold. They do not
-        // cancel the approval before the crewmate can declare whether the work changed.
-        const kept = coveringApproval(record, t.head, review);
+      if (facts?.scopePending && kept && kept.issuer !== "captain") return "checking";
+      if (!facts || facts.unread || kept?.reassess) return ask;
+      if (
+        receipt.version !== AUTHOR_VERSION ||
+        receipt.contextSha !== this.context(record, t.repo, facts)
+      ) {
+        // The setting, not an earlier answer, can keep the same project approval. A reply
+        // still needs its own mark, and a declaration covers only the words at that mark.
         if (
-          !receipt.projectGuidanceSha ||
           kept?.issuer !== "autonomy" ||
           kept.questionHead !== t.head ||
           kept.target.repoId !== t.repo ||
-          !kept.guidance ||
-          kept.guidance.latest <= (kept.guidance.from ?? 0) ||
-          receipt.projectGuidanceSha !==
-            this.context(record, t.repo, { ...facts, captainWords: "" })
+          !facts.projectMerges ||
+          facts.start ||
+          facts.directions.length ||
+          receipt.start ||
+          answerAsks(receipt)
         )
           return ask;
+        const parts = receipt.digest?.parts;
+        const now = this.digest(record, t.repo, facts).parts;
+        // Earlier receipts grouped the route and automation in the same digest.
+        const route = parts?.route === undefined ? "other" : "route";
+        if (!parts || parts[route] !== now[route]) return ask;
         if (outstandingGuidance(kept) !== undefined) return "checking";
-        if (kept.guidance.wordsSha !== sha(facts.captainWords)) return ask;
+        if (
+          parts.words !== now.words &&
+          (!kept.guidance ||
+            kept.guidance.latest <= (kept.guidance.from ?? 0) ||
+            kept.guidance.wordsSha !== sha(facts.captainWords))
+        )
+          return ask;
+        return { ...ask, choice: "none" };
       }
       if (answerAsks(receipt)) return receipt;
       if (!facts.start && !facts.directions.length && receipt.choice === "none") return receipt;
@@ -423,6 +448,9 @@ export class MergeDirections {
         receipt.stateSha,
         {
           ...facts,
+          // A new offer checks the original start revision. Only a reassessment can have
+          // recorded its replacement, bound to this same start and current context.
+          start: facts.start && receipt.start?.id === facts.start.id ? receipt.start : facts.start,
           risk: receipt.card?.risk,
           carefulPass: facts.reviewAtHead === "pass",
         },
@@ -452,10 +480,8 @@ export class MergeDirections {
     if (!mergeQuestionDecides(this.host.tasks.policiesOf(record), this.enabled())) return false;
     const { id } = ended.direction;
     // The task may have selected another project's change since this approval.
-    return (
-      this.visibleDirections(ended.target.repoId)?.some((d) => d.id === id && permitsMerges(d)) ??
-      false
-    );
+    const rows = this.visibleDirections(ended.target.repoId);
+    return Array.isArray(rows) && rows.some((d) => d.id === id && permitsMerges(d));
   }
 
   /** Only the saved card can be assessed again, never a new story or a different pull request. */
@@ -473,24 +499,37 @@ export class MergeDirections {
       return { ...invalidated, newerVersion: true };
     try {
       const receipt = this.input.ledger.merge(record.id, t.key);
-      if (!receipt || receipt.head !== t.head || receipt.version !== AUTHOR_VERSION)
-        return invalidated;
+      if (!receipt || receipt.head !== t.head) return invalidated;
       if (kept?.reassess && kept.reassess.row !== receipt.row)
         return { ends: kept.reassess.reason };
       if (approval && receipt.row !== approval.row) return invalidated;
       const facts = this.facts(record, t.head, t.repo, !t.pull);
       if (!facts || facts.unread || answerAsks(receipt)) return invalidated;
       const context = this.context(record, t.repo, facts);
-      if (!kept?.reassess && receipt.contextSha === context) return invalidated;
+      if (!kept?.reassess && receipt.version === AUTHOR_VERSION && receipt.contextSha === context)
+        return invalidated;
       const ends = changeList(mergeFactChanges(receipt.digest, this.digest(record, t.repo, facts)));
       if (
         !kept ||
         kept.issuer === "captain" ||
         kept.approvedHead !== t.head ||
         kept.target.repoId !== t.repo ||
+        receipt.start?.id !== facts.start?.id ||
+        receipt.start?.item !== facts.start?.item
+      )
+        return { ends };
+      if (!facts.start && !facts.directions.length) {
+        // A direction approval or an outstanding request must first return to the setting.
+        // The normal gate then checks the project, transcript, destination and holds again.
+        return facts.projectMerges && (approval || kept.reassess)
+          ? { ends, project: true }
+          : { ends };
+      }
+      if (
         !receipt.card?.risk ||
-        !facts.directions.length ||
-        (!facts.projectMerges && !facts.directions.some(permitsMerges))
+        (facts.start
+          ? !facts.directions.some((d) => d.id === facts.start?.id && permitsMerges(d))
+          : !facts.projectMerges && !facts.directions.some(permitsMerges))
       )
         return { ends };
       const basis = sha([record.id, t.key, t.head, kept.id, kept.generation, receipt.row, context]);
@@ -631,6 +670,12 @@ export class MergeDirections {
         ...(again ? [again.id] : []),
       ]);
       const carefulPass = facts.care === "reviewed" && facts.reviewAtHead === "pass";
+      const revised =
+        again &&
+        facts.start &&
+        facts.directions.find((d) => d.id === facts.start?.id && permitsMerges(d));
+      const start =
+        revised && facts.start ? { ...facts.start, revision: revised.revision } : facts.start;
       // With no direction to apply, project policy decides even outside this checkout.
       const projectOnly = !facts.unread && !facts.start && !facts.directions.length;
       const canAssess = !facts.unread && !projectOnly && files !== undefined;
@@ -653,7 +698,7 @@ export class MergeDirections {
               JSON.stringify({ facts: stateSha, under: "d:<id>", max: "low", review: "none" }),
             JSON.stringify({
               ...rest,
-              ...(again ? { offeredCard } : {}),
+              ...(again ? { offeredCard, start } : {}),
               head: t.head,
               carefulPass,
               risk,
@@ -673,11 +718,10 @@ export class MergeDirections {
       const answer = projectOnly
         ? "none"
         : canAssess
-          ? authorChoice(author, stateSha, { ...facts, risk, carefulPass })
+          ? authorChoice(author, stateSha, { ...facts, start, risk, carefulPass })
           : "unsure";
       const choice = answer === "unsure" ? "ask:author" : answer;
       const direction = facts.directions.find((d) => choice === `merge:d:${d.id}`);
-      const start = facts.start;
       const hold =
         !start || direction
           ? undefined
@@ -700,9 +744,6 @@ export class MergeDirections {
           choice,
           outcome: "answered",
           ...(!projectOnly && answer !== "unsure" ? { source: author.mergeSource } : {}),
-          ...(projectOnly && facts.projectMerges
-            ? { projectGuidanceSha: this.context(current, t.repo, { ...latest, captainWords: "" }) }
-            : {}),
           ...(start ? { start: { ...start, ...(hold ? { hold } : {}) } } : {}),
           card: offeredCard,
           digest: this.digest(current, t.repo, latest),

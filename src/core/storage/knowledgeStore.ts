@@ -609,7 +609,8 @@ export class KnowledgeStore {
   markPrivateMerge(id: string, revision: number, unrelated: boolean): void {
     // i18n-exempt: SQL, never shown to a person
     this.db
-      .prepare("INSERT INTO direction_merge_scope (id, revision, unrelated) VALUES (?, ?, ?)")
+      .prepare(`INSERT INTO direction_merge_scope (id, revision, unrelated) VALUES (?, ?, ?)
+          ON CONFLICT(id, revision) DO UPDATE SET unrelated = excluded.unrelated`)
       .run(id, revision, Number(unrelated));
   }
 

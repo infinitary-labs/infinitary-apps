@@ -313,7 +313,8 @@ Khi một bản sửa thay đổi phần việc bạn đã phê duyệt, chẳng
 Nếu không có chỉ dẫn nào quyết định, cài đặt của dự án được áp dụng.
 Thuyền phó cũng có thể đặt cho tác vụ tự gộp ngay khi bắt đầu nếu một chỉ dẫn áp dụng cho loại công việc đó, chẳng hạn như sửa một lô bị tạm giữ.
 Chỉ dẫn đó vẫn phải áp dụng cho thay đổi khi thủy thủ đề nghị gộp.
-Nếu chỉ dẫn hoặc kết quả rà soát thay đổi trong lúc chờ, ứng dụng hỏi lại thủy thủ về chính phiên bản đó. Vẫn có thể gộp nếu đề xuất mới đáp ứng quy tắc của bạn.
+Nếu việc gộp đã được duyệt, ứng dụng chờ thuyền phó kiểm tra từng chỉ dẫn riêng tư mới hoặc vừa sửa. Chỉ khi chỉ dẫn đó không liên quan đến việc gộp thì bạn mới không cần nhấp để tiếp tục.
+Nếu tình hình thay đổi trong lúc chờ và vẫn có chỉ dẫn áp dụng, ứng dụng hỏi lại thủy thủ về chính phiên bản đó. Vẫn có thể gộp nếu đề xuất mới đáp ứng quy tắc của bạn.
 Tắt nó đi, và công việc vượt qua các kiểm tra có thể được gộp mà không hỏi bạn.
 
 **Hiện ghi chú khi công việc tự động gộp** được bật cho mọi dự án.

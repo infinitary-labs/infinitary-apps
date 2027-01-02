@@ -995,7 +995,7 @@ describe("a merge card behind its change (INF-4031)", () => {
   });
 });
 
-describe("the merge question's answer on a merge card the captain clicks", () => {
+describe("the author’s recommendation on a merge card the captain clicks", () => {
   // The captain's ask: "when the decision model can't figure out, we should
   // simply not say anything" instead of a line that is almost useless to them.
   const direction = {
@@ -1372,9 +1372,9 @@ describe("a merge the app took under a direction when the directions change", ()
 describe("a new merge card after a repair changed the work the captain approved (INF-15301)", () => {
   // The captain's ask: "why do batch repairs ask for my merge now? don't i have
   // standing direction to auto merge all batch repairs like this?" On a project
-  // that asks before merging, with the merge question on, a repair that changed
-  // the approved work ends the kept approval with no hold, so its new merge card
-  // is asked of the standing directions (docs/delivery-rigor.md, "Ends").
+  // that asks before merging, a repair that changed the approved work ends the
+  // kept approval with no hold. The author can recommend the new version under
+  // the standing directions (docs/delivery-rigor.md, "Ends").
   const tests = {
     id: "d-meter-tests",
     text: "In meter, a pull request that changes only tests (adds or repairs tests, never weakening, skipping or deleting one) merges on its own once all checks pass.",
@@ -1452,7 +1452,7 @@ describe("a new merge card after a repair changed the work the captain approved 
     };
   };
 
-  it("asks the merge question on the new card, and the app approves it under the captain's direction", async () => {
+  it("approves the new card on the author’s recommendation under the captain’s direction", async () => {
     const { reply, decide, card, approval } = await repairedThenOffered("merge:d:d-meter-tests");
     expect(reply).toContain("Showed the merge card");
     expect(decide).not.toHaveBeenCalled();
@@ -1465,7 +1465,7 @@ describe("a new merge card after a repair changed the work the captain approved 
     expect(card?.actions.some((action) => action.effect?.kind === "merge")).toBe(false);
   });
 
-  it("leaves the new card asking the captain when the merge question cannot tell", async () => {
+  it("leaves the new card asking the captain without an author yes", async () => {
     const { decide, card, approval } = await repairedThenOffered("unsure");
     expect(decide).not.toHaveBeenCalled();
     expect(approval).toMatchObject({ status: "invalidated", approvedHead: APPROVED });

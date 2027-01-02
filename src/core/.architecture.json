@@ -4156,7 +4156,7 @@
         {
           "from": "standing",
           "to": "standing",
-          "why": "changed facts hold this version until a fresh recommendation passes",
+          "why": "this version waits for a scope mark or a fresh recommendation, or returns to project policy",
           "by": "orchestrator"
         },
         {

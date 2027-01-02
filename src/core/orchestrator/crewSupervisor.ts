@@ -1075,7 +1075,7 @@ export class CrewSupervisor {
 
   /**
    * `CaptainOverrides.directionsChanged`, and each kept approval a direction
-   * issued that asks its question again (`KeptMerge.directionsChanged`), run
+   * issued that needs a fresh recommendation (`KeptMerge.directionsChanged`), run
    * from a hook or at start where a throw would be lost.
    */
   private directionsChanged(): void {
@@ -1086,6 +1086,19 @@ export class CrewSupervisor {
     }
     try {
       this.settling.kept.directionsChanged();
+      const directions = this.options.knowledge?.directions;
+      if (directions && this.mergeDirections?.enabled()) {
+        const rows = directions.standing({ kind: "firstmate", origin: "agent", canCreate: false });
+        const unmarked = directions.unmarkedPrivate(rows);
+        if (unmarked.length)
+          this.hooks.notifyOp(
+            {
+              facts: { kind: "merge-scope-needed" },
+              once: `merge-scope:${unmarked.sort().join(",")}`,
+            },
+            "agent",
+          );
+      }
     } catch (caught) {
       console.warn("[crew] approvals issued under a direction could not be checked:", caught);
     }

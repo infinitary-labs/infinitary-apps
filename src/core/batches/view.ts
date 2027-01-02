@@ -244,6 +244,7 @@ function repoView(
                     open.members.find((member) => member.taskId === wait.taskId)?.title,
                   ),
                   since: wait.since,
+                  ...(wait.approval ? { approval: true as const } : {}),
                 })),
               }
             : {}),

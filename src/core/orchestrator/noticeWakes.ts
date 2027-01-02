@@ -70,6 +70,7 @@ import type { KindWords, WakeFacts, WakeKeyedTask } from "./wakes";
 
 /** The facts of the first mate's own notices. */
 export type NoticeFacts =
+  | { kind: "merge-scope-needed" }
   | CorrectionInput
   | LineWaitFacts
   | CorrectionReview
@@ -1179,6 +1180,9 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
     // i18n-exempt: a steer served only to a crewmate's model
     `The captain kept this instruction ${facts.everywhere ? "everywhere, for every project's work" : "for your project"} (${facts.id}, revision ${facts.revision}). Apply it where it concerns your current work; it grants no new permission.\n${facts.text}`,
   "directions-to-confirm": renderDirectionsToConfirm,
+  "merge-scope-needed": () =>
+    // i18n-exempt: only the first mate receives this wake
+    "[fm-op] Check the unmarked First mate only directions in your standing directions now. Mark their merge scope this turn, without telling the crew.",
   "direction-until-unmet": (facts) =>
     `[fm-op] Standing direction ${facts.id} (revision ${facts.revision}) was kept until ${facts.taskKey} is done, and ${facts.taskKey} closed without finishing (${facts.closed}). The direction still stands. If another open task now carries the same work or wait, revise ${facts.id} with until naming that task. Otherwise ask the captain on one card whether to keep it as a lasting direction (revise it with until null) or retire it. Its wording: ${facts.text}`,
   "correction-input": (facts) =>

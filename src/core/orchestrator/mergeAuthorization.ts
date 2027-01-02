@@ -616,6 +616,10 @@ export function coveredNextStep(
 export function keptApprovalLine(kept: MergeAuthorization): string {
   const mark = pendingGuidance(kept);
   const stranded = strandedGuidance(kept);
+  // i18n-exempt: served to the crewmate
+  const recommendation = kept.reassess
+    ? " The merge waits for your recommendation on this version."
+    : "";
   // i18n-exempt: repair guidance served to the model
   const repairAsk =
     offerHead(kept) && (kept.waiting?.on === "conflict" || kept.waiting?.on === "repair")
@@ -626,7 +630,7 @@ export function keptApprovalLine(kept: MergeAuthorization): string {
           ? " If the task's branch holds commits past that head that were never pushed, push them first. Declare the repair with conflictRepair from that head."
           : "";
   // i18n-exempt: served to the crewmate, never shown to a person
-  return `${kept.issuer === "direction" ? `The app’s approval under direction d:${kept.direction?.id}` : kept.issuer === "autonomy" ? `${AUTONOMY_APPROVAL} The approval` : "The captain's merge approval"} is kept and covers ${candidateHead(kept)}${kept.waiting ? ` (the merge waits: ${kept.waiting.on})` : ""}.${repairAsk}${mark === undefined ? "" : ` Their guidance through mark ${mark} holds the merge until you declare its impact with captainGuidance.`}${stranded === undefined ? "" : ` Their guidance at mark ${stranded} never reached you: it holds the merge until the first mate puts it back on your lane and you declare the new mark it then carries.`}`;
+  return `${kept.issuer === "direction" ? `The app’s approval under direction d:${kept.direction?.id}` : kept.issuer === "autonomy" ? `${AUTONOMY_APPROVAL} The approval` : "The captain's merge approval"} is kept and covers ${candidateHead(kept)}${kept.waiting ? ` (the merge waits: ${kept.waiting.on})` : ""}.${recommendation}${repairAsk}${mark === undefined ? "" : ` Their guidance through mark ${mark} holds the merge until you declare its impact with captainGuidance.`}${stranded === undefined ? "" : ` Their guidance at mark ${stranded} never reached you: it holds the merge until the first mate puts it back on your lane and you declare the new mark it then carries.`}`;
 }
 
 export function standingAuthorization(

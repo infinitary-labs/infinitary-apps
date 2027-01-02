@@ -11,6 +11,7 @@ import {
 import { HEAD, settleWorld, standingApproval, TASK } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { BatchesOptions } from "../batches/batches";
+import { keptApprovalLine } from "./mergeAuthorization";
 import { renderWake } from "./wakes";
 
 // A fresh offer at the rebuilt head must re-enter the batch; a previous instruction is not a permanent hold.
@@ -169,3 +170,44 @@ it("keeps the change in its batch during a single recheck of its direction appro
   await at.pass();
   expect(at.forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(1);
 });
+
+it.each(["scope", "author"])(
+  "leaves only the waiting change out after 30 minutes: %s",
+  async (kind) => {
+    let checking = false;
+    const at = home(undefined, {
+      mergeDecision: () => (checking && kind === "scope" ? "checking" : undefined),
+    });
+    at.approve(PARSER, approvalOf(PARSER, { issuer: "autonomy", questionHead: PARSER.head }));
+    at.approve(EXPORT);
+    await at.pass();
+    checking = true;
+    if (kind === "author")
+      at.approvals.patchStanding(PARSER.id, {
+        reassess: { id: "q1", basis: "current", row: 1, reason: "Account changed" },
+      });
+    at.forge.report([{ name: "checks", state: "success" }], "clean");
+    await at.pass();
+    const key = at.tasks.get(PARSER.id)?.key;
+    expect(key).toBeTruthy();
+    expect(at.record().open?.waits).toEqual([
+      { taskId: PARSER.id, since: expect.any(Number), approval: true },
+    ]);
+    expect(at.batches().status(REPO, EXPORT.id, EXPORT.head)?.words).toContain(`waits for ${key}`);
+    const standing = () => {
+      const kept = at.tasks.get(PARSER.id)?.delivery?.mergeAuthorization;
+      if (!kept) throw new Error("Missing parser approval");
+      return kept;
+    };
+    if (kind === "author")
+      expect(keptApprovalLine(standing())).toContain("waits for your recommendation");
+    at.advance(29 * 60_000);
+    await at.pass();
+    expect(at.members()).toEqual([PARSER.id, EXPORT.id]);
+    expect(at.forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([]);
+    at.advance(2 * 60_000);
+    await at.pass();
+    expect(at.record().receipts.map((r) => r.taskId)).toEqual([EXPORT.id]);
+    expect(standing().status).toBe("standing");
+  },
+);

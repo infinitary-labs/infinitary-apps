@@ -1377,6 +1377,14 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         '[fm-op] INF-2625 "Restructure the wakes file" is closed, and its working copy stays on Mac mini: the app could not read what is mounted there, so a disk or another folder may be mounted in it, and deleting the copy could delete the files there. Nothing in the copy was deleted, and infinitary-task-axi settle discard on INF-2625 is refused for the same reason. The app never unmounts anything; it tries again the next time Mac mini is back, and the copy goes once nothing is mounted in it.',
     },
   ],
+  "merge-scope-needed": [
+    {
+      name: "new private words need a merge assessment",
+      wake: { facts: { kind: "merge-scope-needed" } },
+      words:
+        "[fm-op] Check the unmarked First mate only directions in your standing directions now. Mark their merge scope this turn, without telling the crew.",
+    },
+  ],
   "direction-until-unmet": [
     {
       name: "a direction kept until a task is done, whose task closed without finishing (the Dec 9 session audit's finding 1)",

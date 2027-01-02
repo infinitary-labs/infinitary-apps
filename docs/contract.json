@@ -5984,6 +5984,10 @@
                           },
                           "since": {
                             "type": "number"
+                          },
+                          "approval": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -10089,6 +10093,10 @@
                             },
                             "since": {
                               "type": "number"
+                            },
+                            "approval": {
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "required": [
@@ -14624,6 +14632,10 @@
                         },
                         "since": {
                           "type": "number"
+                        },
+                        "approval": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
@@ -18683,6 +18695,10 @@
                         },
                         "since": {
                           "type": "number"
+                        },
+                        "approval": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [
@@ -21817,6 +21833,10 @@
                               },
                               "since": {
                                 "type": "number"
+                              },
+                              "approval": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -36008,6 +36028,10 @@
                         },
                         "since": {
                           "type": "number"
+                        },
+                        "approval": {
+                          "type": "boolean",
+                          "const": true
                         }
                       },
                       "required": [

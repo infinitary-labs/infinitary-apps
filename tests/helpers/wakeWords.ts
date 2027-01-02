@@ -126,6 +126,7 @@ export type FirstmateWakeKind =
   | "seat-moved"
   | "taken-back"
   | "directions-to-confirm"
+  | "merge-scope-needed"
   | "direction-until-unmet"
   | "closed-copy-stays"
   | "command-answered";

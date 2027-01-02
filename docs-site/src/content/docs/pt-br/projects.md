@@ -313,7 +313,8 @@ Quando um reparo muda um trabalho que você já aprovou, como a correção de um
 Se nenhuma diretriz decidir, vale a configuração do projeto.
 O imediato também pode configurar uma tarefa para mesclar por conta própria ao iniciá-la se uma diretriz cobrir esse tipo de trabalho, como corrigir um lote retido.
 A mesma diretriz ainda precisa cobrir a alteração quando o tripulante propuser a mesclagem.
-Se as diretrizes ou a revisão mudarem durante a espera, o app consulta o tripulante de novo sobre a mesma versão. Ela pode ser mesclada se a nova recomendação atender às suas regras.
+Se a mesclagem já foi aprovada, o app aguarda o imediato verificar cada diretriz privada nova ou alterada. Só prossegue sem seu clique se ela não tiver relação com a mesclagem.
+Se as circunstâncias mudarem durante a espera e uma diretriz ainda se aplicar, o app consulta o tripulante de novo sobre a mesma versão. Ela pode ser mesclada se a nova recomendação atender às suas regras.
 Desligue-o, e o trabalho que passa nas verificações pode ser mesclado sem perguntar a você.
 
 **Mostrar uma nota quando o trabalho é mesclado por conta própria** fica ligado em todo projeto.

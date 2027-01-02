@@ -313,7 +313,8 @@ Quand une réparation modifie un travail que vous avez déjà approuvé, comme l
 Si aucune directive ne tranche, le réglage du projet s’applique.
 Le second peut aussi régler une tâche dès le départ pour qu’elle fusionne automatiquement si une consigne couvre ce type de travail, par exemple la correction d’un lot en attente.
 Cette même consigne doit toujours couvrir la modification quand l’équipier propose la fusion.
-Si les consignes ou la revue changent pendant l’attente, l’application interroge de nouveau l’équipier sur la même version. La fusion reste possible si la nouvelle recommandation respecte vos règles.
+Si la fusion est déjà approuvée, l’application attend que le second vérifie chaque consigne privée nouvelle ou modifiée. Elle ne se poursuit sans votre clic que si la consigne est sans rapport avec la fusion.
+Si les circonstances changent pendant l’attente et qu’une consigne s’applique toujours, l’application interroge de nouveau l’équipier sur la même version. La fusion reste possible si la nouvelle recommandation respecte vos règles.
 Désactivez-le, et le travail qui réussit les vérifications peut fusionner sans vous demander.
 
 **Afficher une note quand un travail fusionne seul** est activé pour chaque projet.

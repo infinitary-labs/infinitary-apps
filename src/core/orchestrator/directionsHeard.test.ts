@@ -105,7 +105,10 @@ describe("where the captain's words for a direction were heard", () => {
       expect(ids()).toEqual(["hold"]);
     }
     expect(rows.unmarkedPrivate(rows.standing(actor))).toEqual([]);
-    expect(() => rows.markPrivateMerge("hold", 1, true)).toThrow();
+    rows.markPrivateMerge("hold", 1, true);
+    expect(ids()).toEqual([]);
+    rows.markPrivateMerge("hold", 1, false);
+    expect(ids()).toEqual(["hold"]);
     rows.change(
       { op: "revise", id: "quiet", text: "Ask before merging.", reason: "Changed rule" },
       CONFIRMED,
@@ -113,6 +116,8 @@ describe("where the captain's words for a direction were heard", () => {
     expect(() => rows.markPrivateMerge("quiet", 1, true)).toThrow();
     expect(ids()).toEqual(["hold", "quiet"]);
     expect(rows.unmarkedPrivate(rows.standing(actor))).toEqual(["d:quiet revision 2"]);
+    rows.change({ op: "retire", id: "hold", reason: "Ended" }, CONFIRMED);
+    expect(() => rows.markPrivateMerge("hold", 1, true)).toThrow();
     expect(rows.standing(crew)).toEqual([]);
   });
 

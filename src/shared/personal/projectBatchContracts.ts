@@ -113,10 +113,10 @@ export type PanelBatchRepo = {
     /** The declared fixes for its hold, by key. */
     fixKeys: string[];
     /**
-     * Ready to merge, the members whose crewmates have not yet answered your newer words, each
-     * since the batch first waited for it; absent with none, and from an older home.
+     * Members a ready batch waits for, each since the first wait. A pending approval check
+     * sets `approval`; otherwise the crewmate owes an answer to your newer words.
      */
-    waits?: (PanelBatchTask & { since: number })[];
+    waits?: (PanelBatchTask & { since: number; approval?: true })[];
     /**
      * Its checks passed at its version with nothing holding it: since when, how many merges the
      * host failed since, and the host's words for the last. Absent while its checks run or it is

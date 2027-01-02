@@ -227,6 +227,7 @@
   "batchesPanelStateMerging": "Überprüfungen bestanden; wird seit {time} zusammengeführt",
   "batchesPanelStateOpening": "Der Pull Request des Bündels wird geöffnet",
   "batchesPanelStateQueue": "Überprüfungen erfolgreich, wartet in der Merge-Warteschlange deines Projekts",
+  "batchesPanelStateWaitsForApproval": "Prüfungen bestanden. Seit {time} wartet der Stapel auf die erneute Prüfung der Freigabe für {key}.",
   "batchesPanelStateWaitsForWords": "Überprüfungen bestanden; wartet seit {time} darauf, dass das Crewmitglied von {key} deine neueren Worte beantwortet",
   "batchesPanelStop": "Stoppen",
   "batchesPanelStopAsk": "Bündel #{number} stoppen?",

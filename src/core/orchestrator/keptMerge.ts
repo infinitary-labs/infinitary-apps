@@ -230,6 +230,17 @@ export class KeptMerge {
       const now = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
       // A newer approval supersedes the one we just checked.
       if (now?.id !== authorization.id || now.generation !== authorization.generation) return true;
+      if (recheck?.project) {
+        const restored = {
+          ...now,
+          issuer: "autonomy" as const,
+          questionHead: now.approvedHead,
+          direction: undefined,
+          reassess: undefined,
+        };
+        this.approvals.patchStanding(taskId, restored);
+        return this.runFront(taskId, restored);
+      }
       if (recheck?.request && this.host.keptStopped) {
         const { id } = recheck.request;
         if (now.reassess?.id !== id)
@@ -874,7 +885,10 @@ export class KeptMerge {
         return [...(front ? [front] : []), ...(front?.queued ?? [])].some((entry) => {
           if (entry.issuer === "captain") return false;
           const reading = this.host.mergeDecision?.(record, entry.review?.id, entry.approvedHead);
-          if (reading === "checking") return false;
+          if (reading === "checking") {
+            this.putOff.add(record.id);
+            return false;
+          }
           return entry.direction
             ? reading?.row !== entry.direction.row
             : entry.issuer === "autonomy" && !!reading && answerAsks(reading);

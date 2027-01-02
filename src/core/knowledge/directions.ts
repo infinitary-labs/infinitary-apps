@@ -265,13 +265,15 @@ export class StandingDirections {
   }
 
   /** Only a mark on the exact words can rule out a private veto. */
-  forMerges(repoId: string): KnowledgeDirectionRow[] {
+  forMerges(repoId: string): (KnowledgeDirectionRow & { scopePending?: true })[] {
     const rows = this.applying(repoId);
     if (!rows.some((row) => row.scope === PRIVATE_SCOPE)) return rows;
     const store = this.handle.open();
-    return rows.filter(
-      (row) => row.scope !== PRIVATE_SCOPE || store.privateMergeMark(row.id, row.revision) !== true,
-    );
+    return rows.flatMap<KnowledgeDirectionRow & { scopePending?: true }>((row) => {
+      if (row.scope !== PRIVATE_SCOPE) return [row];
+      const mark = store.privateMergeMark(row.id, row.revision);
+      return mark ? [] : [mark === undefined ? { ...row, scopePending: true } : row];
+    });
   }
 
   unmarkedPrivate(rows: readonly KnowledgeDirectionRow[]): string[] {
@@ -290,8 +292,6 @@ export class StandingDirections {
     if (!row || row.retired || row.scope !== PRIVATE_SCOPE || row.revision !== revision)
       refuse("Read the current First mate only direction before marking it.");
     this.write(store, row, id, () => {
-      if (store.privateMergeMark(id, revision) !== undefined)
-        refuse("This revision already has a mark.");
       store.markPrivateMerge(id, revision, unrelated);
     });
   }

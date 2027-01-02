@@ -77,8 +77,8 @@ export const effectiveTaskPoliciesSchema = z.object({
 export type EffectiveTaskPolicies = z.infer<typeof effectiveTaskPoliciesSchema>;
 
 /**
- * The merge card, its facts and a changed repair all use the author's
- * recommendation when the switch is on and the project sets autonomy.
+ * With the switch on, project-set autonomy yields to applicable directions
+ * on the offer or a changed repair. Without them the project setting decides.
  */
 export function mergeQuestionDecides(
   policies: Pick<EffectiveTaskPolicies, "autonomy"> | null | undefined,

@@ -265,6 +265,7 @@
   "batchesPanelStateMerging": "Kontrole zaliczone; scalanie trwa od {time}",
   "batchesPanelStateOpening": "Otwieranie pull requesta pakietu",
   "batchesPanelStateQueue": "Kontrole zaliczone, czeka w kolejce scalania twojego projektu",
+  "batchesPanelStateWaitsForApproval": "Kontrole zakończone pomyślnie. Od {time} trwa oczekiwanie na ponowne sprawdzenie zgody dla {key}.",
   "batchesPanelStateWaitsForWords": "Kontrole zaliczone; od {time} czeka, aż członek załogi zadania {key} odpowie na twoje nowsze słowa",
   "batchesPanelStop": "Przerwij",
   "batchesPanelStopAsk": "Przerwać pakiet #{number}?",

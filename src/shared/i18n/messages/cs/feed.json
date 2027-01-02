@@ -74,6 +74,7 @@
   "feedBatchHeldUnanswered": "{project}: dávka {label} je zadržena, protože služba {place} nepotvrdila sloučení a pull request je tam stále otevřený. Nic se znovu neodeslalo: „Zkusit znovu“ odešle nové sloučení.",
   "feedBatchHeldUnansweredHost": "{project}: dávka {label} je zadržena, protože hostitel projektu nepotvrdil sloučení a pull request je tam stále otevřený. Nic se znovu neodeslalo: „Zkusit znovu“ odešle nové sloučení.",
   "feedBatchHeldUnnamed": "{project}: dávka {label} je zadržena, protože její kontroly selhaly. Změny schválené mezitím na ni čekají.",
+  "feedBatchLeftForApproval": "{project}: {label} čekala 30 minut na nové ověření souhlasu pro {task}. Ostatní změny pokračují bez této změny. Souhlas zůstává v platnosti.",
   "feedBatchLeftForWords": "{project}: úkol {task} opustil dávku {label}, protože jeho člen posádky ani 30 minut po úspěšných kontrolách neodpověděl na vaše novější zprávy. Ostatní změny pokračují bez něj a úkol {task} se vrátí do řady, jakmile jeho člen posádky odpoví.",
   "feedBatchMergeRunning": "{project}: služba {place} přijala sloučení dávky {label} a stále ho hlásí jako probíhající, takže se nic znovu neodesílá a změny schválené mezitím čekají. „Zkusit znovu“ v Nastavení → Projekty tento pull request zavře a spojí změny do nového.",
   "feedBatchMergeRunningHost": "{project}: hostitel projektu přijal sloučení dávky {label} a stále ho hlásí jako probíhající, takže se nic znovu neodesílá a změny schválené mezitím čekají. „Zkusit znovu“ v Nastavení → Projekty tento pull request zavře a spojí změny do nového.",
@@ -110,6 +111,7 @@
     "other": "{project}: dávka {label} zůstává zadržena, protože s ohlášenou úpravou neprošlo {count} kontrol. Člen posádky, který úpravu připravil, ji opraví v nové verzi."
   },
   "feedBatchTrialFailedUnnamed": "{project}: dávka {label} zůstává zadržena, protože její kontroly s ohlášenou úpravou selhaly. Člen posádky, který úpravu připravil, ji opraví v nové verzi.",
+  "feedBatchWaitsForApproval": "{project}: {label} prošla kontrolami. Dávka počká až 30 minut, než aplikace znovu ověří souhlas pro {task}.",
   "feedBatchWaitsForWords": "{project}: dávka {label} prošla kontrolami a čeká na úkol {task}, jehož člen posádky ještě neodpověděl na vaše novější zprávy. Sloučí se, jakmile odpoví, nebo po 30 minutách pokračuje bez úkolu {task}.",
   "feedBranchPushed": "Větev pushnuta",
   "feedBuildRowKept": "„{title}“ zařazeno na později jako úkol {task}.",

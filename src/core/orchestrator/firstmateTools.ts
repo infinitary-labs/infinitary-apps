@@ -1049,7 +1049,7 @@ export function buildFirstmateTools(
       label: "Mark a private direction’s merge scope",
       // i18n-exempt: only the first mate receives this command
       description:
-        "For an unmarked First mate only revision, unrelated true only when it cannot affect any merge. A mark never gives permission or changes the direction.",
+        "Mark or correct the current First mate only revision. Use unrelated true only when it cannot affect any merge. A mark never gives permission or changes the direction.",
       parameters: Type.Object({
         id: Type.String(),
         revision: Type.Integer({ minimum: 1 }),

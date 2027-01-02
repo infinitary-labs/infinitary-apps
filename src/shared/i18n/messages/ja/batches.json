@@ -208,6 +208,7 @@
   "batchesPanelStateMerging": "チェック合格。{time} からマージ中",
   "batchesPanelStateOpening": "一括プルリクエストを作成しています",
   "batchesPanelStateQueue": "チェックに合格し、プロジェクトのマージキューで待機しています",
+  "batchesPanelStateWaitsForApproval": "チェックに合格しました。{time} から {key} の承認の再確認を待っています。",
   "batchesPanelStateWaitsForWords": "チェック合格。{time} から {key} の担当の乗組員があなたの新しい言葉に答えるのを待っています",
   "batchesPanelStop": "停止",
   "batchesPanelStopAsk": "一括プルリクエスト #{number} を停止しますか？",

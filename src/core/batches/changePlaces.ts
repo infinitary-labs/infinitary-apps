@@ -75,12 +75,14 @@ export function changeStatus(
   if (next !== undefined && next > owner.options.now())
     return { kind: "waiting", words: waitingUntilWords(next, "served"), startsAt: next };
   const status = batchStatus(place);
-  // Its batch is ready to merge and waits for a member's answer to the captain's newer words.
+  // Its batch is ready to merge and waits for a member's answer or approval check.
   const wait = record.open?.waits?.[0];
   return status.kind === "in-batch" && wait
     ? {
         ...status,
-        words: BATCH_STATUS_WORDS.waitsFor(memberName(owner.options, record, wait.taskId)),
+        words: (wait.approval ? BATCH_STATUS_WORDS.waitsForApproval : BATCH_STATUS_WORDS.waitsFor)(
+          memberName(owner.options, record, wait.taskId),
+        ),
       }
     : status;
 }

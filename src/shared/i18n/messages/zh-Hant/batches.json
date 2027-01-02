@@ -208,6 +208,7 @@
   "batchesPanelStateMerging": "檢查已通過；從 {time} 起合併中",
   "batchesPanelStateOpening": "正在開啟這個批次的 pull request",
   "batchesPanelStateQueue": "檢查已通過，正在專案的合併佇列中等待",
+  "batchesPanelStateWaitsForApproval": "檢查已通過。自 {time} 起等待重新確認 {key} 的合併許可。",
   "batchesPanelStateWaitsForWords": "檢查已通過；從 {time} 起等待 {key} 的船員回答你的新話",
   "batchesPanelStop": "停止",
   "batchesPanelStopAsk": "停止批次 #{number}？",

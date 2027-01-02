@@ -59,6 +59,7 @@
   "feedBatchHeldUnanswered": "{project}: {label} đang tạm giữ vì {place} không xác nhận việc gộp và pull request vẫn đang mở ở đó. Không có gì được gửi lại: nhấn Thử lại để gửi một lần gộp mới.",
   "feedBatchHeldUnansweredHost": "{project}: {label} đang tạm giữ vì máy chủ dự án không xác nhận việc gộp và pull request vẫn đang mở ở đó. Không có gì được gửi lại: nhấn Thử lại để gửi một lần gộp mới.",
   "feedBatchHeldUnnamed": "{project}: {label} đang tạm giữ vì các kiểm tra của nó thất bại. Các thay đổi được duyệt trong lúc này sẽ chờ lô này.",
+  "feedBatchLeftForApproval": "{project}: {label} đã chờ 30 phút để kiểm tra lại phê duyệt cho {task}. Các thay đổi khác tiếp tục mà không có thay đổi này. Phê duyệt vẫn có hiệu lực.",
   "feedBatchLeftForWords": "{project}: {task} đã rời {label} vì thủy thủ của nó chưa trả lời lời mới của bạn sau 30 phút kể từ khi các kiểm tra đạt. Các thay đổi khác tiếp tục mà không có nó, và {task} quay lại hàng chờ khi thủy thủ trả lời.",
   "feedBatchMergeRunning": "{project}: {place} đã nhận lệnh gộp {label} và vẫn báo đang chạy, nên không có gì được gửi lại và các thay đổi được duyệt trong lúc này sẽ chờ. Nhấn Thử lại trong Cài đặt → Dự án để đóng pull request đó và gom các thay đổi vào một pull request mới.",
   "feedBatchMergeRunningHost": "{project}: máy chủ dự án đã nhận lệnh gộp {label} và vẫn báo đang chạy, nên không có gì được gửi lại và các thay đổi được duyệt trong lúc này sẽ chờ. Nhấn Thử lại trong Cài đặt → Dự án để đóng pull request đó và gom các thay đổi vào một pull request mới.",
@@ -86,6 +87,7 @@
     "other": "{project}: {label} vẫn đang tạm giữ vì {count} kiểm tra không đạt với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới."
   },
   "feedBatchTrialFailedUnnamed": "{project}: {label} vẫn đang tạm giữ vì các kiểm tra thất bại với bản sửa đã khai báo. Thủy thủ phụ trách bản sửa đang sửa lại ở một phiên bản mới.",
+  "feedBatchWaitsForApproval": "{project}: {label} đã qua các bước kiểm tra. Lô sẽ chờ tối đa 30 phút để ứng dụng kiểm tra lại phê duyệt cho {task}.",
   "feedBatchWaitsForWords": "{project}: {label} đã đạt các kiểm tra và đang chờ {task}, thủy thủ của nó chưa trả lời lời mới của bạn. Lô sẽ được gộp khi thủy thủ trả lời, hoặc tiếp tục mà không có {task} sau 30 phút.",
   "feedBranchPushed": "Đã đẩy nhánh lên",
   "feedBuildRowKept": "Đã đưa “{title}” vào kho chờ dưới tên {task} để làm sau.",

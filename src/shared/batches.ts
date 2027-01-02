@@ -417,12 +417,16 @@ export const openBatchSchema = z.object({
   /** Legacy read-only field mapped into `BatchRecord.repairSet.fixes[].trial` on read. */
   trial: batchTrialSchema.optional(),
   /**
-   * Its members whose crewmates had not yet answered the captain's newer words when the batch
+   * Its members still waiting on guidance or an approval check when the batch
    * was ready to merge at this version, each since the first pass that found it so (docs/forge.md,
    * "Words to a change's crewmate"): nothing is sent while one stands, and one still standing
    * `WORDS_WAIT_MS` later leaves the batch. A combine starts without it.
    */
-  waits: z.array(z.object({ taskId: z.string(), since: z.number() })).optional(),
+  waits: z
+    .array(
+      z.object({ taskId: z.string(), since: z.number(), approval: z.literal(true).optional() }),
+    )
+    .optional(),
   /**
    * Its checks passed at `head` with nothing holding it, since `since` (docs/forge.md, "A batch
    * whose checks passed"): the panel says merging, not checking. `tries` counts the merges the
@@ -477,7 +481,7 @@ export const openBatchSchema = z.object({
 export type OpenBatch = z.infer<typeof openBatchSchema>;
 
 /**
- * How long a batch ready to merge waits for a member's crewmate to answer the captain's newer
+ * How long a ready batch waits for an approval check or an answer to the captain's newer
  * words before that member leaves it: the captain's answer on the plan that kept such a change
  * in its batch, "Wait up to 30 minutes for the answer, then leave that change out".
  */
@@ -1374,6 +1378,9 @@ export const BATCH_STATUS_WORDS = {
   refused: (reason: string) => `Could not be carried in the held batch: ${reason}`,
   sentBack: (reason: string) => `Sent back from its batch: ${reason}`,
   merged: "Merged with its batch",
+  // i18n-exempt: served only to models, without exposing what prompted the approval check
+  waitsForApproval: (task: string) =>
+    `In a batch whose checks passed; it waits for ${task}’s approval to be checked again`,
   /** Its batch passed and waits for a member whose crewmate owes an answer to the captain's words. */
   // i18n-exempt: a batch check's status words are served to models, which read English.
   waitsFor: (task: string) =>
@@ -1644,10 +1651,14 @@ export const batchesViewSchema = z.object({
           /** The declared fixes for its hold, by key. */
           fixKeys: z.array(z.string()),
           /**
-           * The members it waits for, ready to merge, whose crewmates have not yet answered the
-           * captain's newer words (`OpenBatch.waits`); absent with none, and from an older home.
+           * Members still waiting on the captain's newer words or a renewed approval
+           * (`OpenBatch.waits`); absent with none, and from an older home.
            */
-          waits: z.array(batchTaskSchema.extend({ since: z.number() })).optional(),
+          waits: z
+            .array(
+              batchTaskSchema.extend({ since: z.number(), approval: z.literal(true).optional() }),
+            )
+            .optional(),
           /**
            * Its checks passed at its version with nothing holding it (`mergingAt`): since when,
            * how many merges the host failed since, and the host's words for the last. Absent

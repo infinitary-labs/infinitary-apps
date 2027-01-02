@@ -208,6 +208,7 @@
   "batchesPanelStateMerging": "검사 통과, {time}부터 병합 중",
   "batchesPanelStateOpening": "일괄 끌어오기 요청을 여는 중이에요",
   "batchesPanelStateQueue": "검사를 통과해 프로젝트의 병합 대기열에서 기다리고 있어요",
+  "batchesPanelStateWaitsForApproval": "검사를 통과했습니다. {time}부터 {key} 승인 재확인을 기다리고 있습니다.",
   "batchesPanelStateWaitsForWords": "검사 통과, {time}부터 {key}의 선원이 선장님의 새 말에 답하기를 기다려요",
   "batchesPanelStop": "중지",
   "batchesPanelStopAsk": "일괄 끌어오기 요청 #{number}을(를) 중지할까요?",

@@ -265,6 +265,7 @@
   "batchesPanelStateMerging": "Проверки пройдены; сливается с {time}",
   "batchesPanelStateOpening": "Открывается пул-реквест пакета",
   "batchesPanelStateQueue": "Проверки пройдены, пакет ждёт в очереди слияния вашего проекта",
+  "batchesPanelStateWaitsForApproval": "Проверки пройдены. С {time} ждём повторной проверки разрешения для {key}.",
   "batchesPanelStateWaitsForWords": "Проверки пройдены; с {time} ждёт, пока член экипажа {key} ответит на ваши новые слова",
   "batchesPanelStop": "Остановить",
   "batchesPanelStopAsk": "Остановить пакет #{number}?",

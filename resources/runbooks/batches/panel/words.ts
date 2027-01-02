@@ -327,7 +327,7 @@ export function stateShort(open: Open, now: number, hold: HoldState | null = nul
       return m.batchesPanelOpening();
     case "merging":
     case "checking": {
-      // Ready to merge, it waits for a member's crewmate to answer the captain's newer words.
+      // Ready to merge, it waits on a member's guidance or approval.
       const wait = open.waits?.[0];
       if (wait)
         return m.batchesPanelWaitsForWords({ key: taskName(wait), duration: took(now - wait.since) });
@@ -363,6 +363,8 @@ export function stateFull(open: Open): string {
       return m.batchesPanelStateOpening();
     default: {
       const wait = open.waits?.[0];
+      if (wait?.approval)
+        return m.batchesPanelStateWaitsForApproval({ key: taskName(wait), time: clock(wait.since) });
       if (wait) return m.batchesPanelStateWaitsForWords({ key: taskName(wait), time: clock(wait.since) });
       const merging = open.merging;
       if (!merging) return m.batchesPanelStateChecking({ time: clock(open.since) });

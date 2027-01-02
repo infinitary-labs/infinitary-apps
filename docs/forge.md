@@ -4044,7 +4044,7 @@ and a crewmate's story that waits for them).
 ### Words to a change's crewmate
 
 The captain's words to a crewmate whose approved change waits in line or in the open batch hold its kept merge until the crewmate declares their impact ("A kept merge approval" in [delivery rigor](delivery-rigor.md)), and leave the change where it is: the hold withdraws nothing, before or after a restart, and a batch that forms takes a held change as it takes any other (`KeptApproval.holdForGuidance`, `strandGuidance`, `restoreQueueMarks`).
-The batch's last look, once its checks pass and the host reads it ready, reads each member's standing approval (`BatchesOptions.guidanceHolds`, `outstandingGuidance`): while any member's crewmate owes a declaration, nothing is sent, the batch keeps its version, and the open batch records each such member and since when it waits (`OpenBatch.waits`, `BatchMerges.waitForWords`), with one feed line when a member starts waiting.
+The batch's last look, once its checks pass and the host reads it ready, reads each member's standing approval (`BatchesOptions.guidanceHolds`, `outstandingGuidance`): while any member's crewmate owes a declaration, nothing is sent, the batch keeps its version, and the open batch records each such member and since when it waits (`OpenBatch.waits`, `BatchMerges.waitForAnswers`), with one feed line when a member starts waiting.
 The batch check of every member then reads "In a batch whose checks passed; it waits for" and the task's key, and the Batches panel says "waits for" the key and how long, with "Checks passed; waiting since" the time in its details card.
 A `none` declaration starts a pass at once (`CheckChangeTool`), which merges the batch when nothing else holds it.
 A `changed-work` declaration ends the approval, and its change leaves the line and the batch at once with every approval queued behind it (`KeptApproval.guidanceChangedWork`), so the rest combine again without it.
@@ -4097,9 +4097,12 @@ Evidence: `src/core/orchestrator/ownBatches.carriedRepair.test.ts` (a rebuild of
 
 When a change's current recommendation no longer matches its approval, the batch waits and runs the kept merge once for that approval (`covers` in `src/core/orchestrator/ownBatches.ts`).
 The change keeps its place during the check. A matching approval lets the batch continue; an invalidated approval takes the change out of the line and names what changed.
-When the facts change, the app asks the author again about the same saved card. A fresh yes that passes every gate keeps the approval; a no returns the card to the captain ([delivery rigor](delivery-rigor.md), "Changing policy on open work").
+When the facts change and a direction still applies, the app asks the author again about the same saved card. A fresh yes that passes every gate keeps the approval; a no returns the card to the captain ([delivery rigor](delivery-rigor.md), "Changing policy on open work").
 
-Evidence: `src/core/orchestrator/mergeDirections.rebuild.test.ts` ("keeps the change in its batch during a single recheck of its direction approval").
+A ready batch names the task awaiting its approval check, whether the author owes a recommendation or the first mate owes an assessment. No private direction is identified.
+The same [30-minute wait](#words-to-a-changes-crewmate) applies: the batch then leaves out just the waiting change and continues, without ending that approval.
+
+Evidence: `src/core/orchestrator/mergeDirections.rebuild.test.ts` (one recheck keeps the change in its batch; after 30 minutes only the other change merges).
 
 ### A batch whose checks passed
 

@@ -59,6 +59,7 @@
   "feedBatchHeldUnanswered": "{project}：{place} がマージを確認せず、プルリクエストはそこでまだ開いているため、{label} は保留中です。何も再送信していません。再試行すると新しいマージを送ります。",
   "feedBatchHeldUnansweredHost": "{project}：プロジェクトのホストがマージを確認せず、プルリクエストはそこでまだ開いているため、{label} は保留中です。何も再送信していません。再試行すると新しいマージを送ります。",
   "feedBatchHeldUnnamed": "{project}：チェックが失敗したため、{label} は保留中です。その間に承認された変更は、これを待ちます。",
+  "feedBatchLeftForApproval": "{project}：{label} は {task} の承認の再確認を 30 分待ちました。他の変更だけで先に進みます。承認は引き続き有効です。",
   "feedBatchLeftForWords": "{project}：チェックの合格から 30 分たっても担当の乗組員があなたの新しい言葉に答えなかったため、{task} は {label} から外れました。ほかの変更はそのまま進み、{task} は担当の乗組員が答えると順番待ちに戻ります。",
   "feedBatchMergeRunning": "{project}：{place} が {label} のマージを受け付け、まだ実行中と表示しているため、何も再送信せず、その間に承認された変更は待ちます。「設定 → プロジェクト」で再試行すると、そのプルリクエストを閉じて、変更を新しいプルリクエストにまとめます。",
   "feedBatchMergeRunningHost": "{project}：プロジェクトのホストが {label} のマージを受け付け、まだ実行中と表示しているため、何も再送信せず、その間に承認された変更は待ちます。「設定 → プロジェクト」で再試行すると、そのプルリクエストを閉じて、変更を新しいプルリクエストにまとめます。",
@@ -86,6 +87,7 @@
     "other": "{project}：宣言された修正を含めて{count}件のチェックが合格しなかったため、{label} は保留のままです。修正の乗組員が新しいバージョンで直します。"
   },
   "feedBatchTrialFailedUnnamed": "{project}：宣言された修正を含めてチェックが失敗したため、{label} は保留のままです。修正の乗組員が新しいバージョンで直します。",
+  "feedBatchWaitsForApproval": "{project}：{label} はチェックに合格しました。アプリが {task} の承認を再確認するまで最長 30 分待ちます。",
   "feedBatchWaitsForWords": "{project}：{label} はチェックに合格し、{task} を待っています。その担当の乗組員はまだあなたの新しい言葉に答えていません。答えがあればマージされ、30 分たつと {task} を外して進みます。",
   "feedBranchPushed": "ブランチをプッシュしました",
   "feedBuildRowKept": "「{title}」を {task} として後で行うために登録しました。",

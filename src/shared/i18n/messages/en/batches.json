@@ -227,6 +227,7 @@
   "batchesPanelStateMerging": "Checks passed; merging since {time}",
   "batchesPanelStateOpening": "Opening the batch's pull request",
   "batchesPanelStateQueue": "Passed its checks and waiting in your project's merge queue",
+  "batchesPanelStateWaitsForApproval": "Checks passed; waiting since {time} for another check of {key}’s approval",
   "batchesPanelStateWaitsForWords": "Checks passed; waiting since {time} for {key}’s crewmate to answer your newer words",
   "batchesPanelStop": "Stop",
   "batchesPanelStopAsk": "Stop batch #{number}?",

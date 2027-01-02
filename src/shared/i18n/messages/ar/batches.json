@@ -303,6 +303,7 @@
   "batchesPanelStateMerging": "نجحت الفحوصات؛ قيد الدمج منذ {time}",
   "batchesPanelStateOpening": "يُفتح طلب السحب الخاص بالدفعة",
   "batchesPanelStateQueue": "نجحت فحوصاتها وتنتظر في قائمة انتظار الدمج في مشروعك",
+  "batchesPanelStateWaitsForApproval": "نجحت الفحوصات. بانتظار إعادة التحقق من الموافقة على {key} منذ {time}.",
   "batchesPanelStateWaitsForWords": "نجحت الفحوصات؛ تنتظر منذ {time} أن يُجيب فرد طاقم {key} عن كلماتك الأحدث",
   "batchesPanelStop": "إيقاف",
   "batchesPanelStopAsk": "إيقاف الدفعة #{number}؟",

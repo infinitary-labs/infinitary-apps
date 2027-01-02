@@ -211,10 +211,10 @@ async function pastRemovedRefs(
 ): Promise<string> {
   const { input: _, onStart: __, ...reading } = options;
   const isGone = (ref: string) =>
-    runGit(repoDir, ["show-ref", "--exists", ref], reading).then(
+    runGit(repoDir, ["rev-parse", "--verify", "--quiet", ref], reading).then(
       () => false,
-      // Git's own way to end where there is no such ref.
-      (error: unknown) => (error as { code?: unknown }).code === 2,
+      // How git ends where there is no such ref. At one it cannot read, it warns as well.
+      (error: { code?: unknown; stderr?: unknown }) => error.code === 1 && !error.stderr,
     );
   for (let tries = 1; ; tries++) {
     try {
@@ -224,7 +224,8 @@ async function pastRemovedRefs(
       const said = String((caught as { stderr?: unknown } | undefined)?.stderr);
       // The repository fetched from lists a ref it cannot open with an id of zeros, and names none.
       if (/not our ref 0{40,}$/m.test(said)) continue;
-      const ref = /^fatal: bad object (refs\/\S+)$/m.exec(said)?.[1];
+      // Git writes the "fatal:" before these words in the computer's language.
+      const ref = /\bbad object (refs\/\S+)$/m.exec(said)?.[1];
       if (!ref || !(await isGone(ref))) throw caught;
     }
   }

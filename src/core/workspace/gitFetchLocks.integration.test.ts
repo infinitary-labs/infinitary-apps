@@ -16,13 +16,21 @@ vi.mock("../utilityQos", async (importOriginal) =>
 /** Hears each git the app starts, by its arguments, and may answer what follows once it has ended. */
 const heard = vi.hoisted(() => ({
   starts: (_: readonly string[]): (() => void) | undefined => undefined,
+  /** How git opens an error, which it says in the computer's language. */
+  fatal: "fatal: ",
 }));
 vi.mock("./gitProcess", async (importOriginal) => {
   const real = await importOriginal<typeof GitProcess>();
   return {
     ...real,
     runGitProcess: (...asked: Parameters<typeof real.runGitProcess>) =>
-      real.runGitProcess(...asked).finally(heard.starts(asked[1])),
+      real
+        .runGitProcess(...asked)
+        .finally(heard.starts(asked[1]))
+        .catch((error: { stderr?: string }) => {
+          error.stderr = error.stderr?.replace(/^fatal: /gm, heard.fatal);
+          throw error;
+        }),
   };
 });
 
@@ -40,6 +48,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 afterEach(() => {
   heard.starts = () => undefined;
+  heard.fatal = "fatal: ";
   vi.restoreAllMocks();
 });
 
@@ -197,20 +206,47 @@ it("brings what it was asked for, whichever of the project's other refs go meanw
   expect(wrong).toEqual([]);
 }, 60_000);
 
+it.each(["Schwerwiegend: ", "致命错误："])(
+  "brings it past a removed ref where git says %s",
+  async (fatal) => {
+    const { host, project, refs, from } = sharedProject();
+    heard.fatal = fatal;
+    const [other = ""] = OTHERS;
+    let at = 0;
+    for (const bring of Object.values(from)) {
+      byHand(host, "commit", "--quiet", "--allow-empty", "-m", `work ${++at}`);
+      writeRef(refs, other);
+      heard.starts = (args) =>
+        ["fetch", "--all"].some((each) => args.includes(each))
+          ? () => rmSync(join(refs, other), { force: true })
+          : undefined;
+      const { brought, asked } = await bring(at);
+      expect(brought).toBe(asked);
+    }
+    expect(byHand(project, "for-each-ref", other)).toBe("");
+  },
+);
+
 it("still stops at a ref whose commit is missing, or that stays unreadable", async () => {
   const { host, refs, from } = sharedProject();
   const passed: string[] = [];
   let at = 0;
   for (const ref of OTHERS)
-    for (const id of [MISSING, NO_COMMIT])
+    for (const id of [MISSING, NO_COMMIT, "no commit's id"])
       for (const [what, bring] of Object.entries(from)) {
         byHand(host, "commit", "--quiet", "--allow-empty", "-m", `work ${++at}`);
         writeRef(refs, ref, id);
+        let opened = 0;
+        heard.starts = (args) => {
+          if (args.includes("fetch") || args.includes("--all")) opened++;
+          return undefined;
+        };
         const said = await bring(at).then(
           () => "",
           (error: Error) => error.message,
         );
-        if (!said.includes(`bad object ${ref}`)) passed.push(`${what}, ${ref} of ${id}: ${said}`);
+        if (!said.includes(`bad object ${ref}`) || opened !== 1)
+          passed.push(`${what}, ${ref} of ${id}, asked ${opened} times: ${said}`);
         rmSync(join(refs, ref));
       }
   expect(passed).toEqual([]);

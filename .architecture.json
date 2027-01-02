@@ -124,7 +124,7 @@
       "about": "The Codex CLI the person installed, used only for saved resets"
     },
     {
-      "name": "GitHub, GitLab and Bitbucket",
+      "name": "GitHub, GitLab, Bitbucket and Gitea",
       "about": "Where projects live"
     },
     {
@@ -304,7 +304,7 @@
     },
     {
       "from": "core",
-      "to": "GitHub, GitLab and Bitbucket",
+      "to": "GitHub, GitLab, Bitbucket and Gitea",
       "why": "opens changes, reads checks, merges, passes git with the sign-in added, files /feedback reports, publishes what a person shares and finishes an update when the download host crawls or fails"
     },
     {

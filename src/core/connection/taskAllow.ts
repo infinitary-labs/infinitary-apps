@@ -1,5 +1,7 @@
 import { hasSince16, speaksSince } from "@shared/contractFeatures";
 import { isPhoneSystem } from "@shared/devices";
+import { GITEA_SIGN_IN_GUARD } from "@shared/forgeKinds";
+import { FORGE_CARD_ID_PREFIX } from "@shared/forges";
 import {
   ALLOW_CLOUD_OP,
   CLOUD_TO_COMPUTER_OP,
@@ -18,6 +20,7 @@ import {
 import { type SecretUseAnswer, secretUseAnswerOf } from "@shared/secretUseAnswer";
 import { CHANGE_SETTING_OP } from "@shared/settingPress";
 import { contractChange, listsChange } from "./contractChanges";
+import { GITEA_SIGN_IN } from "./giteaCompatibility";
 
 /** Asking to keep a secret (`secrets-ask.md`). */
 const SECRETS_ASK = contractChange("secrets-ask");
@@ -248,6 +251,8 @@ export interface ActionReads {
   cloudAsk?: boolean;
   /** Both buttons of the card that asks before a task leaves its cloud sandbox (`readsSandboxAsk`); absent reads as true. */
   sandboxAsk?: boolean;
+  /** The Gitea host card's sign-in button (`gitea-sign-in`); absent reads as true. */
+  giteaSignIn?: boolean;
 }
 
 /** Which buttons a view reads, from what its hello says. */
@@ -273,6 +278,7 @@ export function actionReadsFor(hello: {
     interrupt: readsInterrupt(hello.changes, hello.system),
     cloudAsk: readsCloudAsk(hello.changes, hello.system),
     sandboxAsk: readsSandboxAsk(hello.changes, hello.system),
+    giteaSignIn: listsChange(hello.changes, GITEA_SIGN_IN),
   };
 }
 
@@ -293,6 +299,22 @@ const INTERRUPT_MARK = `"op":"${INTERRUPT_FIRSTMATE_OP}"`;
 const CLOUD_ASK_MARK = `"op":"${ALLOW_CLOUD_OP}"`;
 const SANDBOX_ASK_MARK = `"op":"${LEAVE_SANDBOX_OP}"`;
 const SETTING_PRESS_MARK = `"op":"${CHANGE_SETTING_OP}"`;
+const GITEA_ACTIONS = new Set([GITEA_SIGN_IN_GUARD.action, GITEA_SIGN_IN_GUARD.waitingAction]);
+const GITEA_MARK = `"id":"${GITEA_SIGN_IN_GUARD.action}"`;
+const GITEA_WAITING_MARK = `"id":"${GITEA_SIGN_IN_GUARD.waitingAction}"`;
+const isGiteaAction = (a: unknown) =>
+  typeof (a as { id?: unknown } | null)?.id === "string" &&
+  GITEA_ACTIONS.has((a as { id: string }).id);
+const isGiteaRecoveryCard = (card: object, actions: unknown) => {
+  const { author, id } = card as { author?: unknown; id?: unknown };
+  return (
+    author === "host" &&
+    typeof id === "string" &&
+    id.startsWith(FORGE_CARD_ID_PREFIX) &&
+    Array.isArray(actions) &&
+    actions.some(isGiteaAction)
+  );
+};
 
 function effectOf(action: unknown): {
   kind?: unknown;
@@ -380,7 +402,8 @@ export function withoutUnreadActions(value: unknown, reads: ActionReads): unknow
     reads.settingPress !== false &&
     reads.interrupt !== false &&
     reads.cloudAsk !== false &&
-    reads.sandboxAsk !== false
+    reads.sandboxAsk !== false &&
+    reads.giteaSignIn !== false
   )
     return value;
   if (Array.isArray(value)) return value.map((entry) => withoutUnreadActions(entry, reads));
@@ -398,11 +421,13 @@ export function withoutUnreadActions(value: unknown, reads: ActionReads): unknow
     reads.settingPress === false && Array.isArray(actions) && actions.some(isSettingPressAction);
   const giveLeft =
     reads.secretGive === false && Array.isArray(actions) && actions.some(givesSecret);
+  // A host card that loses its Gitea sign-in says where to sign in instead.
+  const giteaLeft = reads.giteaSignIn === false && isGiteaRecoveryCard(value, actions);
   const entries = Object.entries(value).map(([key, entry]) => [
     key,
     key === "actions" && Array.isArray(entry)
       ? entry
-          .filter((action) => !unread(action, reads))
+          .filter((action) => !unread(action, reads) && !(giteaLeft && isGiteaAction(action)))
           .map((action) => withoutUnreadActions(stripUnreadEffect(action, reads), reads))
       : key === "body" && bringLeft && typeof entry === "string"
         ? entry.replace(SECRET_BRING_ELSEWHERE_HIDDEN, SECRET_BRING_ELSEWHERE_SHOWN)
@@ -412,7 +437,12 @@ export function withoutUnreadActions(value: unknown, reads: ActionReads): unknow
             ? entry
                 .replace(SECRET_GIVE_ASKS_SHOWN, SECRET_GIVE_ASKS_HIDDEN)
                 .replace(SECRET_GIVE_NO_ALLOW_HIDDEN, SECRET_GIVE_NO_ALLOW_SHOWN)
-            : withoutUnreadActions(entry, reads),
+            : key === "body" && giteaLeft && typeof entry === "string"
+              ? entry.replace(
+                  GITEA_SIGN_IN_GUARD.elsewhereHidden,
+                  GITEA_SIGN_IN_GUARD.elsewhereShown,
+                )
+              : withoutUnreadActions(entry, reads),
   ]);
   return Object.fromEntries(entries);
 }
@@ -434,7 +464,10 @@ export function frameWithoutUnreadActions(text: string, reads: ActionReads): str
     (reads.settingPress === false && text.includes(SETTING_PRESS_MARK)) ||
     (reads.interrupt === false && text.includes(INTERRUPT_MARK)) ||
     (reads.cloudAsk === false && text.includes(CLOUD_ASK_MARK)) ||
-    (reads.sandboxAsk === false && text.includes(SANDBOX_ASK_MARK));
+    (reads.sandboxAsk === false && text.includes(SANDBOX_ASK_MARK)) ||
+    (reads.giteaSignIn === false &&
+      (text.includes(GITEA_MARK) || text.includes(GITEA_WAITING_MARK)));
+
   return carries ? JSON.stringify(withoutUnreadActions(JSON.parse(text), reads)) : text;
 }
 

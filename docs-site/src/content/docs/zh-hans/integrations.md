@@ -17,7 +17,7 @@ description: 连接 GitHub、GitLab、Bitbucket、Google 和 MCP 服务器，让
 
 这个标签页有两个列表。
 “**项目托管处**”为你的每台电脑各设一组，大副的电脑排在最前。
-每组显示那台电脑在 GitHub、GitLab、GitHub Enterprise 或 Bitbucket 上的登录，每个登录下方是“**提交身份**”：新的任务提交在那里使用的姓名和电子邮箱。
+每组显示那台电脑在 GitHub、GitLab、GitHub Enterprise、Bitbucket 或 Gitea 上的登录，每个登录下方是“**提交身份**”：新的任务提交在那里使用的姓名和电子邮箱。
 “**连接**”包含你的大副和船员能访问的其他所有东西，来自每一台电脑。
 你要求制作的面板如果向船员提供操作，在那里也会有一行（见[面板](/zh-hans/panels/#let-your-crew-use-a-panel)）。
 
@@ -37,7 +37,7 @@ description: 连接 GitHub、GitLab、Bitbucket、Google 和 MCP 服务器，让
 你也可以让大副去连接某个东西。
 登录始终由你本人完成，因此大副会给你送来一张卡片，用来打开这个标签页。
 
-## GitHub、GitLab、GitHub Enterprise 和 Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub、GitLab、GitHub Enterprise、Bitbucket 和 Gitea {#github-gitlab-github-enterprise-bitbucket-and-gitea}
 
 你在项目托管处的登录保存在这里。
 Infinitary 如何用它克隆项目和提交改动，请参阅[项目](/zh-hans/projects/#your-github-gitlab-or-bitbucket-sign-in)。
@@ -50,8 +50,10 @@ Infinitary 如何用它克隆项目和提交改动，请参阅[项目](/zh-hans/
 - **Bitbucket**：你在 Atlassian 账户中生成一个 API 令牌并粘贴到这里，用于 bitbucket.org。
   对于你自己的 Bitbucket Data Center 服务器（8.19 或更新版本），你输入它的地址，并粘贴你在上面生成的 HTTP 访问令牌，令牌需要 Project read 和 Repository write 权限。
   Data Center 这一行也提供同样的读取和写入操作，使用服务器自己的路径，“**在此任务中允许**”只覆盖一个仓库。
+- **Gitea**：对于你自己的 Gitea 服务器（1.25 或更新版本，不支持 Forgejo），输入它的地址并粘贴你在上面生成的访问令牌，权限设为 user: Read 和 repository: Read and Write。
+  Gitea 这一行目前还没有集成操作。
 
-每一行都有两个操作：一个用于读取，一个用于更改，例如“**在 GitHub 上更改内容**”。
+GitHub、GitLab 和 Bitbucket 的每一行都有两个操作：一个用于读取，一个用于更改，例如“**在 GitHub 上更改内容**”。
 大副和船员在任务本身的工作之外，在那里查找信息或执行操作时，用的就是它们。
 任务的分支、拉取请求、检查和合并则遵循你项目的设置。
 
@@ -204,7 +206,7 @@ Infinitary 会保留已保存的密钥，检查新程序的操作，并在新程
 当两行连到同一服务时，你的大副和船员会说明他们指的是哪一行，并说出用了哪个账户。
 只写了服务名的请求（例如 Notion）会被拒绝而不是猜测；当你的话没有说清用哪个账户时，他们会在发送或更改任何内容之前先问你。
 当服务说明是谁登录时，批准卡片会写明将由哪个账户执行。
-Google、GitHub、GitLab、GitHub Enterprise 和 Bitbucket 都可以用多个账户；代码托管平台见下文。
+Google、GitHub、GitLab、GitHub Enterprise、Bitbucket 和 Gitea 都可以用多个账户；代码托管平台见下文。
 
 ### 用于 {#use-on}
 
@@ -214,7 +216,7 @@ Google、GitHub、GitLab、GitHub Enterprise 和 Bitbucket 都可以用多个账
 在未选项目中工作的船员看不到这个连接，无论你之前允许过什么，它的调用都会被拒绝。
 大副自己的请求，以及不属于任何项目的自动化，只能访问设为“**所有项目**”的连接，所以受限连接上的自动化需要属于它的某个项目。
 设置 → “**项目**”中每个项目的页面会列出它的工作可以访问的受限连接。
-GitHub、GitLab、GitHub Enterprise 和 Bitbucket 始终服务所有项目，面板保留你在它自己的卡片上允许的内容。
+GitHub、GitLab、GitHub Enterprise、Bitbucket 和 Gitea 始终服务所有项目，面板保留你在它自己的卡片上允许的内容。
 
 ### 在你的组织管理的电脑上 {#on-a-computer-your-organization-manages}
 

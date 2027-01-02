@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import {
+  addressIsOnlyHost,
   type ForgeKind,
   hostOfAddress,
   isPublicForgeHost,
@@ -14,6 +15,7 @@ import {
   type ProjectAccount,
   signInServingProject,
 } from "@shared/forgeAccounts";
+import { signInHost } from "@shared/forgeKinds";
 import {
   type CommitIdentity,
   type ForgeBrowserSignIn,
@@ -793,6 +795,8 @@ export class ForgeSignIns {
     ) {
       return { ok: false, problem: "not-server", host };
     }
+    if (signInHost(server.kind)?.exactHostAddress && !addressIsOnlyHost(input.address, host))
+      return { ok: false, problem: "address", host: null };
     return { host, server };
   }
 
@@ -1066,7 +1070,8 @@ export class ForgeSignIns {
         const { record: named, readdressed: moved } = reread(latest, reading);
         readdressed = moved;
         if (reading.login !== latest.login) this.identify(host, named, reading.login);
-        else if (named.user !== latest.user || readdressed) this.options.store.write(host, named);
+        else if (named.user !== latest.user || named.gitUser !== latest.gitUser || readdressed)
+          this.options.store.write(host, named);
       } else if (
         ("problem" in got && got.problem === "absent") ||
         (reading.state === "rejected" && renewal?.outcome !== "unavailable")

@@ -64,6 +64,10 @@ Các thay đổi của một dự án Bitbucket được đề xuất dưới d�
 Phần mô tả của một pull request Bitbucket mang bản mô tả dưới dạng văn bản, còn các ảnh của nó ở lại trên thẻ.
 Một dự án Bitbucket cũng có thể chọn pull request theo lô, và việc gộp của nó tuân theo các chiến lược gộp và hàng chờ gộp mà nhánh chính của nó có trên bitbucket.org.
 Trên một dự án Bitbucket, thủy thủ đoàn của bạn cũng có thể đọc các pipeline của dự án và nhật ký của một bước, đặt một tệp phát hành vào mục Downloads của nó, và được đánh thức khi có bình luận mới trên pull request của nó, như trên GitHub và GitLab; Bitbucket không cho tải xuống các artifact của một pipeline.
+Với máy chủ Gitea của riêng bạn, phiên bản 1.25 trở lên, hãy dùng **+ Gitea** trong **Cài đặt → Tích hợp**: nhập địa chỉ máy chủ và dán mã thông báo truy cập có quyền đọc người dùng, đọc kho lưu trữ và ghi kho lưu trữ.
+Forgejo không được hỗ trợ. Nhập tên máy chủ đúng như trên `https` ở cổng chuẩn, chẳng hạn `gitea.example.com`; địa chỉ có cổng, tên đăng nhập hoặc `http://` sẽ bị từ chối.
+Sau khi bạn đăng nhập, máy chủ xuất hiện trong hàng **Thêm dự án**, liệt kê các kho lưu trữ bạn có thể đọc ở đó và nhân bản kho bạn chọn.
+Các thay đổi của dự án Gitea chưa được đề xuất dưới dạng pull request; chúng được đẩy lên dưới dạng nhánh.
 Đăng nhập của bạn ở lại trên máy tính nơi thuyền phó của bạn sống.
 
 Nếu một lần đăng nhập ngừng hoạt động, một thẻ sẽ yêu cầu bạn đăng nhập lại.

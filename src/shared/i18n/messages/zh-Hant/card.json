@@ -612,6 +612,7 @@
   "cardGatewayCrewThere": "{where}的船員無法連上 Claude。{refusal}{way}",
   "cardGatewayKept": "你的訊息已儲存。{refusal}Claude 恢復運作後，你的大副會回答它；你也可以在設定的「智慧等級」中為大副選擇另一個模型。",
   "cardGatewayTitle": "Claude 經由的位址拒絕了請求",
+  "cardGiteaSignInElsewhere": "請在執行最新版 Infinitary 的視窗中登入此伺服器。",
   "cardGotIt": "知道了",
   "cardGotItRest": "知道了\u2003筆記會保留",
   "cardGotItRestRecord": "知道了\u2003筆記會留在 {key} 的紀錄中",

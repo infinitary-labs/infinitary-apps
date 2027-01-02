@@ -282,6 +282,32 @@ describe("host cards", () => {
     cards.dispose();
   });
 
+  it("gives a Gitea host's sign-in card its own button ids and a hidden line saying where else to sign in", () => {
+    const cards = setup().make();
+    const add = cards.hostCards.addForgeSignInCard.bind(cards.hostCards);
+    const [g1, g2, gh] = [
+      "card-forge-gitea.example.com",
+      "card-forge-gitea.wait.example",
+      "card-forge-github.com",
+    ];
+    add(g1, "gitea.example.com", "Gitea", 0, { kind: "gitea" });
+    add(g2, "gitea.wait.example", "Gitea", 0, { reauth: false, kind: "gitea" });
+    add(gh, "github.com", "GitHub", 0);
+    const ids = (id: string) => cards.get(id)?.actions.map((a) => a.id);
+    expect([ids(g1), ids(g2), ids(gh)]).toEqual([
+      ["sign-in-gitea"],
+      ["sign-in-gitea-waiting"],
+      ["sign-in"],
+    ]);
+    const body = cards.get(g1)?.body ?? "";
+    const line = /<p data-gitea-sign-in-elsewhere hidden>(.*?)<\/p>/.exec(body)?.[1];
+    expect(line?.replace(/<[^>]*>/g, "")).toBe(
+      "Sign in to this server from a window running the latest Infinitary.",
+    );
+    expect(cards.get(gh)?.body).not.toContain("data-gitea-sign-in-elsewhere");
+    cards.dispose();
+  });
+
   // The card for a project that uses one of several accounts on a host (#2834)
   // names that account, which its button signs in beside the one already there.
   it("names the account the waiting project uses", () => {

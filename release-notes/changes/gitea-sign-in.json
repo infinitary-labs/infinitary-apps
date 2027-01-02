@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "gitea-sign-in",
+      "kind": "feature",
+      "title": "Sign in to your own Gitea server and add its projects",
+      "body": "Settings → Integrations now has a Gitea form: enter the address of your own Gitea server, version 1.25 or newer, and paste an access token. Add project lists the repositories you can read there and clones the one you pick. A crewmate's changes go up as a branch for now; pull requests on Gitea are not offered yet. Once this version has opened your saved data, an older version of the app refuses it, with or without a Gitea project; going back means restoring the copy this version keeps, and signing out of Gitea separately.",
+      "area": "projects",
+      "docsSite": ["projects", "integrations", "settings"],
+      "picture": {
+        "dark": "gitea-sign-in-dark.webp",
+        "light": "gitea-sign-in-light.webp",
+        "alt": "Settings → Integrations with the Gitea key form open for gitea.example.com: the permissions to set on the token (user: Read, repository: Read and Write), the address and an empty key field."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

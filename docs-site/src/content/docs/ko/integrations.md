@@ -17,7 +17,7 @@ description: GitHub, GitLab, Bitbucket, Google, MCP 서버를 연결해 일등�
 
 이 탭에는 목록이 두 개 있어요.
 **프로젝트가 있는 곳**에는 선장님의 컴퓨터마다 그룹이 하나씩 있고, 일등항해사의 컴퓨터가 맨 먼저 나와요.
-각 그룹은 그 컴퓨터의 GitHub, GitLab, GitHub Enterprise, Bitbucket 로그인을 보여 주고, 각 로그인 아래에 **커밋 작성자**, 즉 그곳에서 새 작업 커밋에 담기는 이름과 이메일을 보여 줘요.
+각 그룹은 그 컴퓨터의 GitHub, GitLab, GitHub Enterprise, Bitbucket, Gitea 로그인을 보여 주고, 각 로그인 아래에 **커밋 작성자**, 즉 그곳에서 새 작업 커밋에 담기는 이름과 이메일을 보여 줘요.
 **연결**에는 일등항해사와 선원들이 모든 컴퓨터에서 닿는 나머지 전부가 있어요.
 요청해서 만든 패널이 선원에게 동작을 제공하면 그 패널의 행도 여기에 있어요([패널](/ko/panels/#let-your-crew-use-a-panel) 참고).
 
@@ -37,7 +37,7 @@ description: GitHub, GitLab, Bitbucket, Google, MCP 서버를 연결해 일등�
 일등항해사에게 연결해 달라고 요청할 수도 있어요.
 로그인은 언제나 선장님이 직접 하므로, 일등항해사는 이 탭을 여는 카드를 가져와요.
 
-## GitHub, GitLab, GitHub Enterprise, Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket, Gitea {#github-gitlab-github-enterprise-bitbucket-and-gitea}
 
 프로젝트가 있는 곳의 로그인이 여기에 보관돼요.
 Infinitary가 이 로그인으로 프로젝트를 복제하고 변경을 제안하는 방법은 [프로젝트](/ko/projects/#your-github-gitlab-or-bitbucket-sign-in)를 보세요.
@@ -50,8 +50,10 @@ Infinitary가 이 로그인으로 프로젝트를 복제하고 변경을 제안�
 - **Bitbucket**: Atlassian 계정에서 API 토큰을 만들어 bitbucket.org용으로 여기에 붙여 넣어요.
   선장님의 Bitbucket Data Center 서버(버전 8.19 이상)는 그 주소를 입력하고, 그 서버에서 만든 HTTP 액세스 토큰을 Project read 및 Repository write 권한과 함께 붙여 넣어요.
   Data Center 줄에도 같은 읽기와 쓰기 동작이 있고, 서버 자체의 경로를 써요. **이 작업에 허용**은 저장소 하나에 적용돼요.
+- **Gitea**: 선장님의 Gitea 서버(버전 1.25 이상, Forgejo는 지원하지 않음)는 주소를 입력하고 user: Read 및 repository: Read and Write 권한으로 만든 액세스 토큰을 붙여 넣어요.
+  Gitea 줄에는 아직 연동 동작이 없어요.
 
-줄마다 동작이 두 개 있어요: 읽는 동작 하나와, **GitHub에서 무언가 변경**처럼 무언가를 바꾸는 동작 하나예요.
+GitHub, GitLab, Bitbucket 줄마다 동작이 두 개 있어요: 읽는 동작 하나와, **GitHub에서 무언가 변경**처럼 무언가를 바꾸는 동작 하나예요.
 일등항해사와 선원들은 작업 자체의 일을 넘어 그곳에서 무언가를 찾아보거나 행동할 때 이 동작들을 써요.
 작업의 분기, 끌어오기 요청, 검사, 병합은 대신 프로젝트의 설정을 따라요.
 
@@ -204,7 +206,7 @@ Infinitary는 저장된 키를 유지하고 새 프로그램의 작업을 확인
 두 줄이 같은 서비스에 닿으면 일등항해사와 선원들은 가리키는 줄을 이름으로 밝히고 어떤 계정을 썼는지 말해요.
 Notion처럼 서비스 이름만 적은 요청은 추측하지 않고 거절되고, 내 말로 계정이 정해지지 않으면 무엇이든 보내거나 바꾸기 전에 나에게 물어봐요.
 서비스가 누가 로그인했는지 알려 주면, 승인 카드에 어떤 계정이 실행할지 표시돼요.
-Google, GitHub, GitLab, GitHub Enterprise, Bitbucket은 모두 여러 계정을 쓸 수 있어요. 코드 호스트는 아래를 참고하세요.
+Google, GitHub, GitLab, GitHub Enterprise, Bitbucket, Gitea는 모두 여러 계정을 쓸 수 있어요. 코드 호스트는 아래를 참고하세요.
 
 ### 사용 범위 {#use-on}
 
@@ -214,7 +216,7 @@ Google, GitHub, GitLab, GitHub Enterprise, Bitbucket은 모두 여러 계정을 
 빠진 프로젝트에서 일하는 선원에게는 그 연결이 보이지 않고, 전에 무엇을 허용했든 호출이 거절돼요.
 일등항해사의 자체 요청과 프로젝트에 묶이지 않은 자동화는 **모든 프로젝트**로 설정된 연결에만 닿아요. 그래서 제한된 연결을 쓰는 자동화에는 그 연결의 프로젝트 중 하나가 필요해요.
 설정 → **프로젝트**의 각 프로젝트 페이지에 그 작업이 닿을 수 있는 제한된 연결이 나와요.
-GitHub, GitLab, GitHub Enterprise, Bitbucket은 항상 모든 프로젝트에 쓰이고, 패널은 자기 카드에서 허용한 내용을 그대로 유지해요.
+GitHub, GitLab, GitHub Enterprise, Bitbucket, Gitea는 항상 모든 프로젝트에 쓰이고, 패널은 자기 카드에서 허용한 내용을 그대로 유지해요.
 
 ### 조직이 관리하는 컴퓨터에서 {#on-a-computer-your-organization-manages}
 

@@ -121,6 +121,21 @@ describe("forgeAuthRequired", () => {
     ).toBeUndefined();
   });
 
+  it("classifies Gitea's explicit refusal only on its known host and standard https address", () => {
+    const H = "gitea.example.com";
+    const origin = `https://${H}/synth-owner/field-notes.git`;
+    const known = [{ host: H, kind: "gitea" as const }];
+    const authErr = (url: string) => ({ stderr: `fatal: Authentication failed for '${url}/'` });
+    expect(forgeAuthRequired(origin, authErr(origin), known)).toMatchObject({ host: H, place: H });
+    expect(forgeAuthRequired(origin, authErr(origin))).toBeUndefined();
+    const offPort = authErr(`https://${H}:8443/synth-owner/field-notes.git`);
+    expect(forgeAuthRequired(origin, offPort, known)).toBeUndefined();
+    const sshErr = { stderr: "Permission denied (publickey)." };
+    expect(
+      forgeAuthRequired(`git@${H}:synth-owner/field-notes.git`, sshErr, known),
+    ).toBeUndefined();
+  });
+
   it("classifies the same refusal on a host on the person's own server it knows, keyed by that host", () => {
     const refused = {
       stderr:

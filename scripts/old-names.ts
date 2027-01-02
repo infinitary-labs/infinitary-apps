@@ -125,6 +125,12 @@ export const RULES: readonly Rule[] = [
   // --- readers named by the old name itself, or by the sentence around it ---
   {
     class: "reader",
+    why: "the older channel spellings an older window sends and reads, which the Gitea compatibility projection answers",
+    path: /^src\/core\/connection\/giteaCompatibility\.test\.ts$/,
+    families: ["channel"],
+  },
+  {
+    class: "reader",
     why: "this ledger, which names the old names to find them, and its test",
     path: /^(scripts\/old-names\.ts|tests\/old-names\.test\.ts)$/,
   },

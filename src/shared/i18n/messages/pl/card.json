@@ -705,6 +705,7 @@
   "cardGatewayCrewThere": "Członek załogi {where} nie mógł połączyć się z Claude. {refusal} {way}",
   "cardGatewayKept": "Twoja wiadomość jest zapisana. {refusal} Twój pierwszy oficer odpowie, gdy Claude znów zacznie działać; możesz też wybrać dla niego inny model w Ustawieniach, w sekcji Inteligencja.",
   "cardGatewayTitle": "Adres, przez który działa Claude, odrzucił żądanie",
+  "cardGiteaSignInElsewhere": "Zaloguj się na tym serwerze w oknie z najnowszą wersją Infinitary.",
   "cardGotIt": "Rozumiem",
   "cardGotItRest": "Rozumiem\u2003notatka zostaje zapisana",
   "cardGotItRestRecord": "Rozumiem\u2003notatka zostaje w dzienniku zadania {key}",

@@ -1,4 +1,5 @@
 import { join, resolve } from "node:path";
+import type { ServerIntegrationKind } from "@shared/forgeKinds";
 import type { IntegrationKind } from "@shared/integrations";
 import { describe, expect, it } from "vitest";
 import { integrationKeys } from "../../../tests/helpers/integrationKeys";
@@ -54,7 +55,7 @@ const gateway = {
 
 function registered(): Record<IntegrationKind, IntegrationBinding> {
   const root = scratchDir("infinitary-binding-accounts-");
-  const forgeHost = (kind: "gitlab" | "github-enterprise" | "bitbucket") =>
+  const forgeHost = (kind: ServerIntegrationKind) =>
     forgeHostIntegration(kind, {
       signIns: signIns as never,
       gateway: () => gateway,
@@ -64,6 +65,7 @@ function registered(): Record<IntegrationKind, IntegrationBinding> {
     gitlab: forgeHost("gitlab"),
     "github-enterprise": forgeHost("github-enterprise"),
     bitbucket: forgeHost("bitbucket"),
+    gitea: forgeHost("gitea"),
     google: googleIntegration({
       root: join(root, "integrations"),
       keys: integrationKeys().keys,

@@ -152,6 +152,10 @@ export class StartSettle {
       // accounts on one host").
       const repoId = this.core.options.tasks.get(taskId)?.repoId;
       const repo = repoId ? this.core.options.repos.get(repoId) : undefined;
+      const kind =
+        repo?.host?.name === host
+          ? repo.host.kind
+          : this.core.options.repos.list().find((entry) => entry.host?.name === host)?.host?.kind;
       const user = repo?.host?.name === host ? repo.forgeAccount : undefined;
       const target = accountWaitTarget(host, user);
       const held = user ? this.core.options.forgeAccountOf?.(host, user) : undefined;
@@ -170,7 +174,11 @@ export class StartSettle {
         name,
         0,
         // One of several accounts names the computer it is wanted on, as a work computer's card does.
-        user ? { reauth: false, here: true } : { reauth: false },
+        {
+          reauth: false,
+          ...(user ? { here: true } : {}),
+          ...(kind ? { kind } : {}),
+        },
       );
     }
     this.core.cards.scheduleBroadcast();

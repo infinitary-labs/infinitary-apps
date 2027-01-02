@@ -34,7 +34,7 @@ Palavras como caixa de entrada, tema ou gastos encontram o ajuste mesmo quando o
 | **Manuais** | Orientações que seu imediato segue em cada tipo de trabalho, inclusive as suas | [Manuais](/pt-br/runbooks/) |
 | **Uso** | Quanto seu imediato e sua tripulação já usaram | [Uso](/pt-br/subscriptions-and-quota/#usage) |
 | **Automação** | Pedidos que rodam em um horário marcado ou quando algo acontece, e serviços mantidos em execução | [Automação](/pt-br/automation/) |
-| **Integrações** | Seus logins do GitHub, do GitLab e do Bitbucket, serviços que você conecta, como o Google, e o que cada um pode fazer sem perguntar a você | [Integrações](/pt-br/integrations/) |
+| **Integrações** | Seus logins do GitHub, do GitLab, do Bitbucket e do Gitea, serviços que você conecta, como o Google, e o que cada um pode fazer sem perguntar a você | [Integrações](/pt-br/integrations/) |
 | **Segredos** | Valores que sua tripulação usa mas nunca vê, e os sites em que você fez login no navegador de uma tarefa | [Segredos](/pt-br/secrets/) |
 | **Dispositivos** | Seus outros computadores e celulares, e como eles encontram o computador onde seu imediato mora | [Seus outros computadores](/pt-br/your-other-computers/), [iPhone e iPad](/pt-br/iphone-and-ipad/) |
 | **Comunidade** | Manuais e painéis que as pessoas compartilham, e o projeto no GitHub, no Discord e no X | [Abaixo](#community) |

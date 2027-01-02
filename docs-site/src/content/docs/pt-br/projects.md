@@ -64,6 +64,10 @@ As mudanças de um projeto do Bitbucket são oferecidas como solicitações de p
 A descrição de uma solicitação de pull do Bitbucket traz a história como texto, e as imagens dela ficam no cartão.
 Um projeto do Bitbucket também pode escolher solicitações de pull em lote, e as mesclagens dele seguem as estratégias e a fila de mesclagem que o branch principal dele tem no bitbucket.org.
 Em um projeto do Bitbucket, sua tripulação também pode ler os pipelines do projeto e o log de uma etapa, colocar um arquivo de versão em Downloads e acordar com novos comentários na solicitação de pull dele, como no GitHub e no GitLab; o Bitbucket não oferece download dos artefatos de um pipeline.
+Para seu próprio servidor Gitea, versão 1.25 ou mais recente, use **+ Gitea** em **Ajustes → Integrações**: digite o endereço dele e cole um token de acesso com permissão de leitura para seu usuário e seus repositórios e permissão de escrita para repositórios.
+O Forgejo não é suportado. Digite o nome do servidor como ele fica em `https` na porta padrão, como `gitea.example.com`; um endereço com porta, login ou `http://` é recusado.
+Depois que você entrar, o servidor aparece na linha **Adicionar projeto**, que lista os repositórios que você pode ler lá e clona o que você escolher.
+As mudanças de um projeto do Gitea ainda não são oferecidas como solicitações de pull; elas sobem como um branch.
 Seu login fica no computador onde seu imediato mora.
 
 Se um login parar de funcionar, um cartão pede que você faça login de novo.

@@ -705,6 +705,7 @@
   "cardGatewayCrewThere": "Člen posádky {where} se nedostal ke Claude. {refusal} {way}",
   "cardGatewayKept": "Vaše zpráva je uložená. {refusal} Váš první důstojník na ni odpoví, jakmile bude Claude znovu fungovat, nebo mu v Nastavení v části Inteligence vyberte jiný model.",
   "cardGatewayTitle": "Adresa, přes kterou jde Claude, odmítla požadavek",
+  "cardGiteaSignInElsewhere": "Přihlaste se k tomuto serveru z okna s nejnovější verzí Infinitary.",
   "cardGotIt": "Rozumím",
   "cardGotItRest": "Rozumím\u2003oznámení zůstane uložené",
   "cardGotItRestRecord": "Rozumím\u2003oznámení zůstane v záznamu úkolu {key}",

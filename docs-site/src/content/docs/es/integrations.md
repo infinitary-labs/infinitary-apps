@@ -17,7 +17,7 @@ También puedes buscar **Abrir Integraciones** en la búsqueda de comandos.
 
 La pestaña tiene dos listas.
 **Donde se alojan tus proyectos** tiene un grupo por cada una de tus computadoras, primero la computadora de tu primer oficial.
-Cada grupo muestra los inicios de sesión de esa computadora en GitHub, GitLab, GitHub Enterprise o Bitbucket y, debajo de cada inicio de sesión, **Confirma como**: el nombre y el correo que llevan ahí las nuevas confirmaciones de las tareas.
+Cada grupo muestra los inicios de sesión de esa computadora en GitHub, GitLab, GitHub Enterprise, Bitbucket o Gitea y, debajo de cada inicio de sesión, **Confirma como**: el nombre y el correo que llevan ahí las nuevas confirmaciones de las tareas.
 **Conexiones** tiene todo lo demás que alcanzan tu primer oficial y tu tripulación, desde cada computadora.
 Un panel que pediste y que ofrece acciones a tu tripulación también tiene una fila ahí (consulta [Paneles](/es/panels/#let-your-crew-use-a-panel)).
 
@@ -37,7 +37,7 @@ Los botones debajo de cada grupo y debajo de **Conexiones** conectan algo nuevo,
 También puedes pedirle a tu primer oficial que conecte algo.
 Un inicio de sesión siempre te corresponde a ti, así que tu primer oficial te trae una tarjeta que abre esta pestaña.
 
-## GitHub, GitLab, GitHub Enterprise y Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket y Gitea {#github-gitlab-github-enterprise-bitbucket-and-gitea}
 
 Tu inicio de sesión en el sitio donde se alojan tus proyectos se guarda aquí.
 Consulta [Proyectos](/es/projects/#your-github-gitlab-or-bitbucket-sign-in) para ver cómo lo usa Infinitary para clonar un proyecto y ofrecer sus cambios.
@@ -50,8 +50,10 @@ Consulta [Proyectos](/es/projects/#your-github-gitlab-or-bitbucket-sign-in) para
 - **Bitbucket**: creas un token de API en tu cuenta de Atlassian y lo pegas aquí, para bitbucket.org.
   Para tu propio servidor de Bitbucket Data Center, versión 8.19 o posterior, escribes su dirección y pegas un token de acceso HTTP que creas en él, con los permisos Project read y Repository write.
   Una fila de Data Center ofrece las mismas acciones de lectura y escritura, en las rutas propias del servidor, y **Permitir para esta tarea** abarca un repositorio.
+- **Gitea**: para tu propio servidor de Gitea, versión 1.25 o posterior (Forgejo no es compatible), escribes su dirección y pegas un token de acceso creado en él con permisos user: Read y repository: Read and Write.
+  Una fila de Gitea todavía no tiene acciones de integración.
 
-Cada fila tiene dos acciones: una que lee y otra que cambia algo, como **Cambiar algo en GitHub**.
+Cada fila de GitHub, GitLab y Bitbucket tiene dos acciones: una que lee y otra que cambia algo, como **Cambiar algo en GitHub**.
 Son las que usan tu primer oficial y tu tripulación para consultar cosas o actuar ahí más allá del trabajo propio de una tarea.
 La rama de una tarea, su solicitud de incorporación de cambios, sus comprobaciones y su fusión siguen en cambio los ajustes de tu proyecto.
 
@@ -204,7 +206,7 @@ Cada cuenta que conectas es una fila propia, con su nombre, sus reglas y sus apr
 Cuando dos filas llegan al mismo servicio, tu primer oficial y tu tripulación nombran la fila a la que se refieren y dicen qué cuenta usaron.
 Una solicitud que solo nombra el servicio, como Notion, se rechaza en lugar de adivinarse, y cuando tus palabras dejan la cuenta abierta, te preguntan antes de enviar o cambiar nada.
 La tarjeta de aprobación dice qué cuenta actuaría cuando el servicio dice quién inició sesión.
-Google, GitHub, GitLab, GitHub Enterprise y Bitbucket admiten varias cuentas cada uno; para los servicios de código, consulta abajo.
+Google, GitHub, GitLab, GitHub Enterprise, Bitbucket y Gitea admiten varias cuentas cada uno; para los servicios de código, consulta abajo.
 
 ### Usar en {#use-on}
 
@@ -214,7 +216,7 @@ Cuando conectas una segunda cuenta de un servicio, Infinitary pregunta una vez a
 Un tripulante que trabaja en un proyecto que quedó fuera no ve esa conexión, y sus llamadas se rechazan, sin importar lo que hayas permitido antes.
 Las solicitudes propias de tu primer oficial y las automatizaciones sin proyecto solo alcanzan conexiones con **Todos los proyectos**, así que una automatización sobre una conexión limitada necesita uno de sus proyectos.
 La página de cada proyecto en Configuración → **Proyectos** lista las conexiones limitadas que su trabajo puede alcanzar.
-GitHub, GitLab, GitHub Enterprise y Bitbucket siempre sirven a todos los proyectos, y un panel conserva lo que permitiste en su propia tarjeta.
+GitHub, GitLab, GitHub Enterprise, Bitbucket y Gitea siempre sirven a todos los proyectos, y un panel conserva lo que permitiste en su propia tarjeta.
 
 ### En una computadora que administra tu organización {#on-a-computer-your-organization-manages}
 

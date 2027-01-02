@@ -2410,7 +2410,8 @@ When both computers list `antigravity-on-computers`, a work computer offers its 
 From `computer-sign-in-another`, `inf:sign-ins:start` carries `another`, so the home's Sign in with another Google account runs that computer's own Google sign-in with no check; the home refuses it in words for a computer without the change.
 
 A computer that runs work signs in to its own subscriptions, and a task it runs uses only those (design skill `components/devices/SignInOnAMac`).
-A computer also signs in to GitHub for its own clones and pushes, with a code or through its own GitHub CLI's sign-in, to GitHub Enterprise and GitLab with a key or GitLab's browser code, and to Bitbucket Cloud with an API token and Bitbucket Data Center with an HTTP access token (`docs/forge.md`, "A computer's own sign-in").
+A computer also signs in to GitHub for its own clones and pushes, with a code or through its own GitHub CLI's sign-in, to GitHub Enterprise and GitLab with a key or GitLab's browser code,
+to Bitbucket Cloud with an API token, to Bitbucket Data Center with an HTTP access token, and to Gitea with an access token (`docs/forge.md`, "A computer's own sign-in").
 Nothing of the home's sign-ins is sent here, and nothing of these goes to the home but the account rows, the allowance read here, and who GitHub says it is.
 The sign-ins a first mate kept on this same computer before it moved away become these when the work mode starts (above, "When the first mate moves away from here"); they never leave the computer.
 
@@ -2516,7 +2517,8 @@ The sign-ins a first mate kept on this same computer before it moved away become
   `inf:sign-ins:cancel` stops it, and so does a newer one, since only one code is on screen at a time.
   The code running out ends it as "The code expired.", GitHub out of reach as "Could not reach GitHub - try again.", and a no on GitHub's page quietly.
   Its health and a short-lived sign-in's renewal run on this computer's own minute tick, as the home's own do on its; the home holds no store for it, so it can neither read nor renew it.
-  GitHub Enterprise, GitLab, Bitbucket Cloud and Bitbucket Data Center sign in here too, with a key the home sends once (`inf:sign-ins:forge-key`) or GitLab's browser code (`inf:sign-ins:forge-browser`), each kept in `forges/`.
+  GitHub Enterprise, GitLab, Bitbucket Cloud, Bitbucket Data Center and Gitea sign in here too,
+  with a key the home sends once (`inf:sign-ins:forge-key`) or GitLab's browser code (`inf:sign-ins:forge-browser`), each kept in `forges/`.
   This computer's sign-ins whole carry the host it is signed in to, who the host says it is and its health, every host it offers and the kinds of server it signs in to (`forges`), never the sign-in itself.
 - **Allowance and renewal, here alone.**
   This computer reads each account's allowance with its own store every five minutes and after a sign-in, and tells the home its sign-ins whole as `inf:work:sign-ins` after any change.

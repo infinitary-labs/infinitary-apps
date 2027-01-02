@@ -34,7 +34,7 @@ Palabras como bandeja, tema o gasto encuentran el ajuste aunque su nombre no las
 | **Manuales** | La guía que sigue tu primer oficial para tipos de trabajo, incluida la tuya | [Manuales](/es/runbooks/) |
 | **Uso** | Cuánto han usado tu primer oficial y tu tripulación | [Uso](/es/subscriptions-and-quota/#usage) |
 | **Automatización** | Indicaciones que se ejecutan según un horario o cuando pasa algo, y trabajos que siguen en marcha | [Automatización](/es/automation/) |
-| **Integraciones** | Tus inicios de sesión de GitHub, GitLab y Bitbucket, los servicios que conectas, como Google, y lo que cada uno puede hacer sin preguntarte | [Integraciones](/es/integrations/) |
+| **Integraciones** | Tus inicios de sesión de GitHub, GitLab, Bitbucket y Gitea, los servicios que conectas, como Google, y lo que cada uno puede hacer sin preguntarte | [Integraciones](/es/integrations/) |
 | **Secretos** | Valores que tu tripulación usa pero nunca ve, y los sitios en los que iniciaste sesión en el navegador de una tarea | [Secretos](/es/secrets/) |
 | **Dispositivos** | Tus otras computadoras y teléfonos, y cómo encuentran la computadora donde vive tu primer oficial | [Tus otras computadoras](/es/your-other-computers/), [iPhone y iPad](/es/iphone-and-ipad/) |
 | **Comunidad** | Manuales y paneles que comparte la gente, y el proyecto en GitHub, Discord y X | [Abajo](#community) |

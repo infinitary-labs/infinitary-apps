@@ -315,6 +315,39 @@ describe("health, through the five rules", () => {
     expect(store.read("github.com")).toMatchObject({ login: "renamed", token: "gho_x" });
   });
 
+  // A slow read of the old key must not write its account over a key saved since.
+  it("drops a reading of a key that was replaced while it was read", async () => {
+    let onStart!: () => void;
+    let onGate!: (v: ForgeWhoAmI) => void;
+    const started = new Promise<void>((r) => {
+      onStart = r;
+    });
+    const gate = new Promise<ForgeWhoAmI>((r) => {
+      onGate = r;
+    });
+    const { signIns, store } = signedIn(async () => {
+      onStart();
+      return gate;
+    });
+    const reading = signIns.checkHealth();
+    await started;
+    const newer = { token: "gho_new", scopes: [], login: "newer", createdAt: 2, gitUser: "newer" };
+    store.write("github.com", newer);
+    onGate({ state: "ok", login: "older", gitUser: "older" });
+    await reading;
+    const want = { token: "gho_new", login: "newer", gitUser: "newer" };
+    expect(store.read("github.com")).toMatchObject(want);
+  });
+
+  it("keeps the git user with the account when a read finds the account renamed", async () => {
+    const next: ForgeWhoAmI = { state: "ok", login: "renamed", gitUser: "renamed" };
+    const { signIns, store } = signedIn(async () => next);
+    const old = { token: "gho_x", scopes: [], login: "octo", createdAt: 1, gitUser: "octo" };
+    store.write("github.com", old);
+    await signIns.checkHealth();
+    expect(store.read("github.com")).toMatchObject({ login: "renamed", gitUser: "renamed" });
+  });
+
   it("needs a new sign-in only on the host's own refusal, announced once", async () => {
     const { signIns, changes } = signedIn(async () => ({ state: "rejected" }));
     await signIns.checkHealth();

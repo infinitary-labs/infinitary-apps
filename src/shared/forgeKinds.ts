@@ -16,14 +16,27 @@ export const CHANGE_REQUEST_KINDS = ["github", "gitlab", "bitbucket"] as const;
 
 export type ChangeRequestKind = (typeof CHANGE_REQUEST_KINDS)[number];
 
-export const SIGN_IN_KINDS = CHANGE_REQUEST_KINDS;
+export const SIGN_IN_KINDS = [...CHANGE_REQUEST_KINDS, "gitea"] as const;
 
 export type SignInKind = (typeof SIGN_IN_KINDS)[number];
 
-/** The server integration kinds, in the order Integrations lists them: GitLab's, GitHub Enterprise's, then Bitbucket's. */
-export const SERVER_INTEGRATION_KINDS = ["gitlab", "github-enterprise", "bitbucket"] as const;
+/** The server integration kinds, in the order Integrations lists them: GitLab's, GitHub Enterprise's, Bitbucket's, then Gitea's. */
+export const SERVER_INTEGRATION_KINDS = [
+  "gitlab",
+  "github-enterprise",
+  "bitbucket",
+  "gitea",
+] as const;
 
 export type ServerIntegrationKind = (typeof SERVER_INTEGRATION_KINDS)[number];
+
+export type SignInCardGuard = {
+  action: string;
+  waitingAction: string;
+  elsewhereHidden: string;
+  elsewhereShown: string;
+  elsewhereMessage: "cardGiteaSignInElsewhere";
+};
 
 export type SignInHost = {
   kind: SignInKind;
@@ -40,6 +53,8 @@ export type SignInHost = {
    * included, since the app holds no sign-in it cannot make.
    */
   holdsOnlyKnownHosts: boolean;
+  /** Whether the key goes only to the typed host name (refuses ports, logins, `www.`). */
+  exactHostAddress?: boolean;
   /** A useful sample address for the kind's key form. */
   addressExample: string;
   /** The page on a host where the person makes the key the app signs in with. */
@@ -54,6 +69,9 @@ export type SignInHost = {
    * page cannot tick them itself; absent where the page ticks them.
    */
   keyScopes?: readonly string[];
+  keyScopesMessage?: "settingsForgeKeyGiteaScopes";
+  notServerMessage?: "settingsForgeKeyNotGitea";
+  signInCardGuard?: SignInCardGuard;
 };
 
 export type ChangeRequestHost = SignInHost & {
@@ -231,7 +249,36 @@ export function bitbucketServerProjectPage(owner: string, name: string): string 
   return `projects/${encodeURIComponent(key.toUpperCase())}/repos/${slug}`;
 }
 
-export const SIGN_IN_HOSTS: Readonly<Record<SignInKind, SignInHost>> = CHANGE_REQUEST_HOSTS;
+export const GITEA_SIGN_IN_GUARD: SignInCardGuard = {
+  action: "sign-in-gitea",
+  waitingAction: "sign-in-gitea-waiting",
+  elsewhereHidden: "<p data-gitea-sign-in-elsewhere hidden>",
+  elsewhereShown: "<p data-gitea-sign-in-elsewhere>",
+  elsewhereMessage: "cardGiteaSignInElsewhere",
+};
+
+/** Gitea (`docs/forge.md`, "Gitea"): self-hosted server; joins `CHANGE_REQUEST_HOSTS` once PRs are built. */
+const GITEA_SIGN_IN_HOST: SignInHost = {
+  kind: "gitea",
+  publicHost: "",
+  serverIntegration: "gitea",
+  serverIdPrefix: "gitea",
+  publicHostIsServerRow: false,
+  holdsOnlyKnownHosts: true,
+  exactHostAddress: true,
+  addressExample: "gitea.example.com",
+  keyPage: (host) => `https://${host}/user/settings/applications`,
+  // i18n-exempt: Gitea's own token page permission labels
+  keyScopes: ["user: Read", "repository: Read and Write"],
+  keyScopesMessage: "settingsForgeKeyGiteaScopes",
+  notServerMessage: "settingsForgeKeyNotGitea",
+  signInCardGuard: GITEA_SIGN_IN_GUARD,
+};
+
+export const SIGN_IN_HOSTS: Readonly<Record<SignInKind, SignInHost>> = {
+  ...CHANGE_REQUEST_HOSTS,
+  gitea: GITEA_SIGN_IN_HOST,
+};
 
 export function changeRequestKind(kind: string | null | undefined): ChangeRequestKind | undefined {
   return CHANGE_REQUEST_KINDS.find((entry) => entry === kind);

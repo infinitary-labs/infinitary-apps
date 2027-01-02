@@ -612,6 +612,7 @@
   "cardGatewayCrewThere": "선원이 {where} Claude에 연결하지 못했어요. {refusal} {way}",
   "cardGatewayKept": "메시지를 저장했어요. {refusal} Claude가 다시 작동하면 일등항해사가 답해요. 설정의 지능에서 일등항해사에게 다른 모델을 골라 줄 수도 있어요.",
   "cardGatewayTitle": "Claude가 거치는 주소가 요청을 거부했어요",
+  "cardGiteaSignInElsewhere": "이 서버에는 최신 Infinitary를 실행 중인 창에서 로그인하세요.",
   "cardGotIt": "확인",
   "cardGotItRest": "확인\u2003알림은 저장된 채로 남아요",
   "cardGotItRestRecord": "확인\u2003알림은 {key} 기록에 남아요",

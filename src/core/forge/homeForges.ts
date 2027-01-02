@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import type { FmEvent } from "@shared/events";
-import { forgeOf, GITHUB_COM, kindOfHost } from "@shared/forge";
+import { type ForgeKind, forgeOf, GITHUB_COM, kindOfHost } from "@shared/forge";
 import { accountWaitTarget, hostOfSignInKey } from "@shared/forgeAccounts";
 import { type ChangeRequestKind, changeRequestHostAt, changeRequestKind } from "@shared/forgeKinds";
 import {
@@ -46,6 +46,8 @@ import { bitbucketApiBaseFor } from "./providers/bitbucket/client";
 import { readDataCenterOpenChanges } from "./providers/bitbucket/dataCenterChanges";
 import { bitbucketDataCenterBaseFor } from "./providers/bitbucket/dataCenterClient";
 import { DataCenterForge } from "./providers/bitbucket/dataCenterForge";
+import { giteaApiBaseFor } from "./providers/gitea/client";
+import { GiteaProjects } from "./providers/gitea/projects";
 import { readOpenChanges } from "./providers/github/changes";
 import { GitHubForge, githubApiBaseFor } from "./providers/github/githubForge";
 import { GitHubWaitingAnswers } from "./providers/github/waitingPulls";
@@ -361,6 +363,26 @@ export function startHomeForges(options: {
     const reading = await projectReading(origin, ask);
     return reading.reads === "blocked" ? reading.block : undefined;
   };
+  // Project-only hosts: listed and looked up here while their changes still
+  // go up as branches (no pull-request forge binding yet).
+  const projectOnlyListers: Partial<
+    Record<
+      ForgeKind,
+      (
+        forgeHost: string,
+        signIn: string,
+      ) => Pick<Forge, "listProjects" | "listProjectsPaged" | "findProject"> & {
+        nestedNamespace?: boolean;
+      }
+    >
+  > = {
+    gitea: (forgeHost, signIn) =>
+      new GiteaProjects(forgeHost, {
+        token: () => forgeSignIns.token(signIn),
+        apiBaseUrl: giteaApiBaseFor(forgeHost, forgeEndpoints),
+        onSignInRejected: () => forgeSignIns.rejected(signIn),
+      }),
+  };
   /** A host's forge with no project, through one sign-in: `target`'s key, or the host's first account. */
   const forgeOnHost = (
     target: string,
@@ -372,7 +394,10 @@ export function startHomeForges(options: {
     const forgeHost = hostOfSignInKey(target);
     const kind = kindOfHost(forgeHost, forgeSignIns.knownHosts());
     const signIn = target === forgeHost ? (forgeSignIns.keyOn(forgeHost) ?? forgeHost) : target;
-    return forgeBindings[kind]?.({ kind, host: forgeHost, dir: "", signIn });
+    return (
+      forgeBindings[kind]?.({ kind, host: forgeHost, dir: "", signIn }) ??
+      projectOnlyListers[kind]?.(forgeHost, signIn)
+    );
   };
   const projectsListed = async (target: string): Promise<ForgeProjectListing> => {
     const forgeHost = hostOfSignInKey(target);
@@ -649,7 +674,10 @@ export function startHomeForges(options: {
             key,
             accountPlace(change.name, key, change.login),
             waitingChangesOn(key),
-            { cli: forgeSignIns.wayOf(key) === "cli" },
+            {
+              cli: forgeSignIns.wayOf(key) === "cli",
+              kind: kindOfHost(change.host, forgeSignIns.knownHosts()),
+            },
           );
         } else if (change.to === "ok") {
           onSignInReady(key, change.name);

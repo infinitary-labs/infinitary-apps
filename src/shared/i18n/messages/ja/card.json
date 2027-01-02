@@ -612,6 +612,7 @@
   "cardGatewayCrewThere": "乗組員が{where} Claude に接続できませんでした。{refusal}{way}",
   "cardGatewayKept": "メッセージは保存されました。{refusal}Claude が再び動くと一等航海士が回答します。設定の「インテリジェンス」で一等航海士に別のモデルを選ぶこともできます。",
   "cardGatewayTitle": "Claude の経由先アドレスがリクエストを拒否しました",
+  "cardGiteaSignInElsewhere": "このサーバーへのサインインは、最新の Infinitary を実行しているウィンドウから行ってください。",
   "cardGotIt": "了解",
   "cardGotItRest": "了解\u2003お知らせは保存されたままです",
   "cardGotItRestRecord": "了解\u2003お知らせは {key} の記録に残ります",

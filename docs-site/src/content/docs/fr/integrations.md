@@ -17,7 +17,7 @@ Vous pouvez aussi chercher **Ouvrir Intégrations** dans la recherche de command
 
 L’onglet a deux listes.
 **Là où vos projets sont hébergés** a un groupe pour chacun de vos ordinateurs, celui de votre second en premier.
-Chaque groupe affiche les connexions de cet ordinateur à GitHub, GitLab, GitHub Enterprise ou Bitbucket et, sous chaque connexion, **Commits au nom de** : le nom et l’adresse e-mail que portent là-bas les nouveaux commits des tâches.
+Chaque groupe affiche les connexions de cet ordinateur à GitHub, GitLab, GitHub Enterprise, Bitbucket ou Gitea et, sous chaque connexion, **Commits au nom de** : le nom et l’adresse e-mail que portent là-bas les nouveaux commits des tâches.
 **Connexions** contient tout le reste que votre second et votre équipage joignent, depuis chaque ordinateur.
 Un panneau que vous avez demandé et qui propose des actions à votre équipage y a aussi sa ligne (voir [Panneaux](/fr/panels/#let-your-crew-use-a-panel)).
 
@@ -37,7 +37,7 @@ Les boutons sous chaque groupe et sous **Connexions** connectent quelque chose d
 Vous pouvez aussi demander à votre second de connecter quelque chose.
 Une connexion reste toujours à faire par vous, donc votre second vous apporte une carte qui ouvre cet onglet.
 
-## GitHub, GitLab, GitHub Enterprise et Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket et Gitea {#github-gitlab-github-enterprise-bitbucket-and-gitea}
 
 Votre connexion à l’endroit où vos projets sont hébergés est gardée ici.
 Voir [Projets](/fr/projects/#your-github-gitlab-or-bitbucket-sign-in) pour savoir comment Infinitary l’utilise pour cloner un projet et proposer ses changements.
@@ -50,8 +50,10 @@ Voir [Projets](/fr/projects/#your-github-gitlab-or-bitbucket-sign-in) pour savoi
 - **Bitbucket** : vous créez un jeton d’API sur votre compte Atlassian et le collez ici, pour bitbucket.org.
   Pour votre propre serveur Bitbucket Data Center, en version 8.19 ou plus récente, vous saisissez son adresse et collez un jeton d’accès HTTP que vous créez dessus, avec les autorisations Project read et Repository write.
   Une ligne Data Center propose les mêmes actions de lecture et d’écriture, sur les chemins propres au serveur, et **Autoriser pour cette tâche** couvre un dépôt.
+- **Gitea** : pour votre propre serveur Gitea, en version 1.25 ou plus récente (Forgejo n’est pas pris en charge), vous saisissez son adresse et collez un jeton d’accès créé dessus avec les autorisations user: Read et repository: Read and Write.
+  Une ligne Gitea ne propose pas encore d’actions d’intégration.
 
-Chaque ligne a deux actions : l’une qui lit, et l’autre qui modifie quelque chose, comme **Modifier quelque chose sur GitHub**.
+Chaque ligne GitHub, GitLab et Bitbucket a deux actions : l’une qui lit, et l’autre qui modifie quelque chose, comme **Modifier quelque chose sur GitHub**.
 Ce sont elles que votre second et votre équipage utilisent pour chercher des informations ou agir là-bas au-delà du travail propre à une tâche.
 La branche d’une tâche, sa demande de tirage, ses vérifications et sa fusion suivent plutôt les réglages de votre projet.
 
@@ -204,7 +206,7 @@ Chaque compte que vous connectez est une ligne à part, avec son nom, ses règle
 Quand deux lignes atteignent le même service, votre second et votre équipage nomment la ligne qu’ils visent et disent quel compte ils ont utilisé.
 Une demande qui ne nomme que le service, comme Notion, est refusée plutôt que devinée, et quand vos mots laissent le compte ouvert, ils vous demandent avant que rien ne soit envoyé ou modifié.
 La carte d’approbation indique quel compte agirait quand le service dit qui est connecté.
-Google, GitHub, GitLab, GitHub Enterprise et Bitbucket prennent chacun plusieurs comptes ; pour les hébergeurs de code, voir ci-dessous.
+Google, GitHub, GitLab, GitHub Enterprise, Bitbucket et Gitea prennent chacun plusieurs comptes ; pour les hébergeurs de code, voir ci-dessous.
 
 ### Utiliser pour {#use-on}
 
@@ -214,7 +216,7 @@ Quand vous connectez un deuxième compte d’un service, Infinitary demande une 
 Un membre d’équipage qui travaille dans un projet laissé de côté ne voit pas cette connexion, et ses appels sont refusés, quoi que vous ayez autorisé avant.
 Les demandes propres de votre second, et les automatisations liées à aucun projet, n’atteignent que les connexions sur **Tous les projets** : une automatisation sur une connexion limitée a donc besoin de l’un de ses projets.
 La page de chaque projet dans Réglages → **Projets** liste les connexions limitées que son travail peut atteindre.
-GitHub, GitLab, GitHub Enterprise et Bitbucket servent toujours tous les projets, et un panneau garde ce que vous avez autorisé sur sa propre carte.
+GitHub, GitLab, GitHub Enterprise, Bitbucket et Gitea servent toujours tous les projets, et un panneau garde ce que vous avez autorisé sur sa propre carte.
 
 ### Sur un ordinateur géré par votre organisation {#on-a-computer-your-organization-manages}
 

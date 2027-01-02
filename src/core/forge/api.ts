@@ -746,3 +746,30 @@ export function nextPagePath(
   const own = `/repos/${encodeURIComponent(project.owner)}/${encodeURIComponent(project.name)}`;
   return parseApiRequest("GET", `${own}/${rest}${query}`, project).path;
 }
+
+/** A response body read whole as text, or refused once it passes `maxBytes`, in words naming `place`. */
+export async function readBoundedText(
+  response: Response,
+  maxBytes: number,
+  place: string,
+): Promise<string> {
+  const tooLarge = () => new ForgeError("refused", `${place}'s answer is too large to read.`);
+  if (Number(response.headers.get("content-length")) > maxBytes) {
+    await response.body?.cancel();
+    throw tooLarge();
+  }
+  if (!response.body) return "";
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  try {
+    for await (const chunk of response.body) {
+      bytes += chunk.byteLength;
+      if (bytes > maxBytes) throw tooLarge();
+      chunks.push(chunk);
+    }
+    return Buffer.concat(chunks, bytes).toString("utf8");
+  } catch (caught) {
+    if (caught instanceof ForgeError) throw caught;
+    throw new ForgeError("transient", `${place}'s answer could not be read.`);
+  }
+}

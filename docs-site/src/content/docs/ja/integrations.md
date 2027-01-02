@@ -17,7 +17,7 @@ description: GitHub、GitLab、Bitbucket、Google、MCP サーバーを接続し
 
 このタブには一覧が 2 つあります。
 **プロジェクトの保管先** には、コンピューターごとに 1 つずつグループがあり、一等航海士のコンピューターが最初に表示されます。
-各グループには、そのコンピューターの GitHub、GitLab、GitHub Enterprise、Bitbucket へのサインインが表示され、各サインインの下に **コミットの作成者**（そこで新しいタスクのコミットに付く名前とメールアドレス）が表示されます。
+各グループには、そのコンピューターの GitHub、GitLab、GitHub Enterprise、Bitbucket、Gitea へのサインインが表示され、各サインインの下に **コミットの作成者**（そこで新しいタスクのコミットに付く名前とメールアドレス）が表示されます。
 **接続** には、一等航海士と乗組員がアクセスするそれ以外のすべてが、すべてのコンピューターの分まとめて表示されます。
 頼んで作ったパネルが乗組員に操作を提供している場合は、そのパネルの行もここにあります（[パネル](/ja/panels/#let-your-crew-use-a-panel)を参照）。
 
@@ -37,7 +37,7 @@ description: GitHub、GitLab、Bitbucket、Google、MCP サーバーを接続し
 一等航海士に接続を頼むこともできます。
 サインインは必ずあなた自身が行うので、一等航海士はこのタブを開くカードを届けます。
 
-## GitHub、GitLab、GitHub Enterprise、Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub、GitLab、GitHub Enterprise、Bitbucket、Gitea {#github-gitlab-github-enterprise-bitbucket-and-gitea}
 
 プロジェクトの保管先へのサインインはここに保存されます。
 Infinitary がこのサインインを使ってプロジェクトをクローンし、変更を提案する仕組みについては、[プロジェクト](/ja/projects/#your-github-gitlab-or-bitbucket-sign-in)を参照してください。
@@ -50,8 +50,10 @@ Infinitary がこのサインインを使ってプロジェクトをクローン
 - **Bitbucket**：bitbucket.org 用に、Atlassian アカウントで API トークンを作成し、ここに貼り付けます。
   自分の Bitbucket Data Center サーバー（バージョン 8.19 以降）の場合は、そのアドレスを入力し、そのサーバーで作成した HTTP アクセストークンを Project read と Repository write の権限付きで貼り付けます。
   Data Center の行にも同じ読み取りと書き込みの操作があり、サーバー自身のパスを使います。**このタスクで許可** は 1 つのリポジトリに適用されます。
+- **Gitea**：自分の Gitea サーバー（バージョン 1.25 以降、Forgejo は非対応）の場合は、そのアドレスを入力し、user: Read と repository: Read and Write の権限で作成したアクセストークンを貼り付けます。
+  Gitea の行にはまだ連携操作がありません。
 
-各行には 2 つの操作があります。読み取る操作と、**GitHub で何かを変更** のように何かを変更する操作です。
+GitHub、GitLab、Bitbucket の各行には 2 つの操作があります。読み取る操作と、**GitHub で何かを変更** のように何かを変更する操作です。
 一等航海士と乗組員は、タスク自体の作業以外で、そこで調べものをしたり何かをしたりするときにこれらを使います。
 タスクのブランチ、プルリクエスト、チェック、マージは、代わりにプロジェクトの設定に従います。
 
@@ -205,7 +207,7 @@ Infinitary は保存済みのキーを保持し、新しいプログラムのア
 2 つの行が同じサービスにつながっているとき、一等航海士と乗組員は指している行を名前で示し、どのアカウントを使ったかを伝えます。
 Notion のようにサービス名だけを指定した依頼は、推測せずに拒否されます。あなたの言葉でアカウントが決まらないときは、何かを送ったり変えたりする前にあなたに確認します。
 サービスがサインイン中のアカウントを伝える場合、承認カードにはどのアカウントで実行されるかが表示されます。
-Google、GitHub、GitLab、GitHub Enterprise、Bitbucket は、どれも複数のアカウントを使えます。コードホストについては以下を参照してください。
+Google、GitHub、GitLab、GitHub Enterprise、Bitbucket、Gitea は、どれも複数のアカウントを使えます。コードホストについては以下を参照してください。
 
 ### 使用先 {#use-on}
 
@@ -215,7 +217,7 @@ Google、GitHub、GitLab、GitHub Enterprise、Bitbucket は、どれも複数�
 対象外のプロジェクトで作業する乗組員にはその接続が見えず、以前に何を許可していても呼び出しは拒否されます。
 一等航海士自身のリクエストと、どのプロジェクトにも結びつかない自動化は、**すべてのプロジェクト**の接続にしか届きません。そのため、制限された接続を使う自動化には、その接続のプロジェクトのどれかが必要です。
 設定 → **プロジェクト**の各プロジェクトのページに、その作業が使える制限付きの接続が表示されます。
-GitHub、GitLab、GitHub Enterprise、Bitbucket は常にすべてのプロジェクトに使われ、パネルは自分のカードで許可した内容を保ちます。
+GitHub、GitLab、GitHub Enterprise、Bitbucket、Gitea は常にすべてのプロジェクトに使われ、パネルは自分のカードで許可した内容を保ちます。
 
 ### 組織が管理するコンピューターでは {#on-a-computer-your-organization-manages}
 

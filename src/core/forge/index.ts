@@ -13,6 +13,8 @@ import type { Forge, ForgeLocation } from "./forge";
 import { bitbucketApiBaseFor } from "./providers/bitbucket/client";
 import { bitbucketDataCenterBaseFor } from "./providers/bitbucket/dataCenterClient";
 import { createBitbucketServer } from "./providers/bitbucket/signIn";
+import { giteaApiBaseFor } from "./providers/gitea/client";
+import { createGiteaServer } from "./providers/gitea/signIn";
 import { githubApiBaseFor, githubApiBaseUrl } from "./providers/github/githubForge";
 import {
   createGitHubServer,
@@ -199,7 +201,8 @@ export function forgeSignInProviders(options: {
  * browser sign-in with a per-host Application ID. Bitbucket signs in by
  * token: an API token at bitbucket.org (`docs/forge.md`, "Bitbucket
  * sign-in and projects"), an HTTP access token at a Bitbucket Data Center
- * server (`docs/forge.md`, "Bitbucket Data Center").
+ * server (`docs/forge.md`, "Bitbucket Data Center"). Gitea signs in by an
+ * access token made on the server (`docs/forge.md`, "Gitea").
  * The home and a computer that runs work both offer them (`docs/forge.md`,
  * "A computer's own sign-in").
  */
@@ -222,6 +225,7 @@ export function forgeSignInServers(options: {
       apiBaseFor: (host) => bitbucketApiBaseFor(host, options),
       dataCenterBaseFor: (host) => bitbucketDataCenterBaseFor(host, options),
     }),
+    createGiteaServer({ apiBaseFor: (host) => giteaApiBaseFor(host, options) }),
   ];
 }
 

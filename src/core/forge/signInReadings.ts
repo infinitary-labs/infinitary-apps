@@ -106,14 +106,16 @@ export function renewalNote(renewal: Renewal | undefined): string {
  */
 export function reread(
   record: ForgeSignInRecord,
-  reading: { user?: string; address?: CommitIdentity },
+  reading: { user?: string; address?: CommitIdentity; gitUser?: string },
 ): { record: ForgeSignInRecord; readdressed: boolean } {
   const { address: was, ...rest } = record;
   const address = reading.address;
+  const gitUser = reading.gitUser ?? record.gitUser;
   return {
     record: {
       ...rest,
       ...(reading.user ? { user: reading.user } : {}),
+      ...(gitUser !== undefined ? { gitUser } : {}),
       ...(address ? { address } : {}),
     },
     readdressed: address?.name !== was?.name || address?.email !== was?.email,

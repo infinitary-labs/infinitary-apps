@@ -70,6 +70,9 @@ export const GITLAB_SIGN_IN = "standin-gitlab-access-0042";
 /** An API token the captain made on their Atlassian account for Bitbucket and typed at home, for the computer. */
 export const BITBUCKET_KEY = "ATATT3xFfGF0standin_bitbucket-0042=0A1B2C3D";
 
+/** An access token the captain made on their Gitea server's applications page and typed at home, for the computer. */
+export const GITEA_KEY = "7c3e9a51d04b86f2a7e1c9d05b3f8a64e2d17c90";
+
 /** A public application the person registered on their GitLab server; never a secret. */
 export const GITLAB_APPLICATION = "standin0application0id0042";
 
@@ -99,6 +102,11 @@ export function standInServers() {
       return auth === `Bearer ${BITBUCKET_KEY}`
         ? json(200, { type: "user", display_name: "Octo Cat", nickname: "octo" })
         : json(401, { type: "error", error: { message: "Unauthorized" } });
+    if (url === "https://gitea.example.com/api/v1/version") return json(200, { version: "28.4.0" });
+    if (url === "https://gitea.example.com/api/v1/user")
+      return auth === `token ${GITEA_KEY}`
+        ? json(200, { id: 1, login: "synth-owner", type: "User" })
+        : json(401, { message: "token is required" });
     if (url === "https://gitlab.example.com/oauth/authorize_device")
       return json(200, {
         device_code: "standin-gitlab-device",

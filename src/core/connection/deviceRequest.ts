@@ -32,6 +32,7 @@ import {
 } from "./cardCompatibility";
 import type { Client } from "./connectionState";
 import type { ConnectionOptions, PairedDevice } from "./connectionTypes";
+import { giteaFor } from "./giteaCompatibility";
 import { grokPicturesFor } from "./grokPicturesCompatibility";
 import { answerPieces, type Outcome, passingText, refusalText, resultParts } from "./heldAnswers";
 import { keptFilesSavedFor } from "./keptFilesCompatibility";
@@ -354,7 +355,7 @@ export async function answerRequest(
       homeName(),
     );
     await reply(
-      { ok: true, value: kinds, unconfirmed },
+      { ok: true, value: giteaFor(channel, kinds, client.changes), unconfirmed },
       client.role === "view" ? terminalReadsOf(client) : undefined,
     );
   } catch (error) {

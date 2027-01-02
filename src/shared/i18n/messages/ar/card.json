@@ -767,6 +767,7 @@
   "cardGatewayCrewThere": "تعذّر على فرد الطاقم {where} الوصول إلى Claude. {refusal} {way}",
   "cardGatewayKept": "رسالتك محفوظة. {refusal} يجيب عنها نائب القبطان عندما يعمل Claude من جديد، أو اختر نموذجًا آخر لنائب القبطان في الإعدادات ضمن «الذكاء».",
   "cardGatewayTitle": "رفض العنوان الذي يمر عبره Claude الطلب",
+  "cardGiteaSignInElsewhere": "سجّل الدخول إلى هذا الخادم من نافذة تعمل بأحدث إصدار من Infinitary.",
   "cardGotIt": "فهمت",
   "cardGotItRest": "فهمت\u2003تبقى الملاحظة محفوظة",
   "cardGotItRestRecord": "فهمت\u2003تبقى الملاحظة في سجل {key}",

@@ -64,6 +64,10 @@ Die Änderungen eines Bitbucket-Projekts werden als Pull Requests angeboten, wie
 Die Beschreibung eines Bitbucket-Pull-Requests enthält die Geschichte als Text, und ihre Bilder bleiben auf der Karte.
 Ein Bitbucket-Projekt kann auch gebündelte Pull Requests wählen, und sein Zusammenführen folgt den Strategien und der Merge-Warteschlange, die sein Hauptbranch auf bitbucket.org hat.
 Bei einem Bitbucket-Projekt kann deine Crew außerdem die Pipelines des Projekts und das Log eines Schritts lesen, eine Release-Datei in seine Downloads legen und bei neuen Kommentaren zu seinem Pull Request aufwachen, wie bei GitHub und GitLab; Bitbucket bietet keinen Download der Artefakte einer Pipeline.
+Für deinen eigenen Gitea-Server ab Version 1.25 wähle **+ Gitea** unter **Einstellungen → Integrationen**: gib seine Adresse ein und füge ein Zugriffstoken mit Lesezugriff auf deinen Benutzer und deine Repositories sowie Schreibzugriff auf Repositories ein.
+Forgejo wird nicht unterstützt. Gib den Namen des Servers so ein, wie er unter `https` auf dem Standardport steht, etwa `gitea.example.com`; eine Adresse mit Port, Benutzername oder `http://` wird abgelehnt.
+Sobald du angemeldet bist, erscheint der Server in der Zeile **Projekt hinzufügen**, die die Repositories auflistet, die du dort lesen kannst, und das gewählte klont.
+Änderungen in einem Gitea-Projekt werden noch nicht als Pull Requests angeboten; sie werden als Branch hochgeladen.
 Deine Anmeldung bleibt auf dem Computer, auf dem dein erster Offizier lebt.
 
 Wenn eine Anmeldung nicht mehr funktioniert, bittet dich eine Karte, dich erneut anzumelden.

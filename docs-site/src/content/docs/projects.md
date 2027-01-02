@@ -64,6 +64,10 @@ A Bitbucket project's changes are offered as pull requests, as on GitHub and Git
 A Bitbucket pull request's description carries the story as text, and its pictures stay on the card.
 A Bitbucket project can also choose batched pull requests, and its merges follow the strategies and merge queue its main branch has on bitbucket.org.
 On a Bitbucket project your crew can also read the project's pipelines and a step's log, put a release file in its Downloads, and wake on new comments on its pull request, as on GitHub and GitLab; Bitbucket offers no download of a pipeline's artifacts.
+For your own Gitea server, version 1.25 or newer, use **+ Gitea** in **Settings → Integrations**: enter its address and paste an access token with read access to your user and your repositories and write access to repositories.
+Forgejo is not supported. Enter the server's name as it is on `https` with the standard port, such as `gitea.example.com`; an address with a port, a login or `http://` is refused.
+Once you are signed in, the server appears in the **Add project** row, which lists the repositories you can read there and clones the one you pick.
+A Gitea project's changes are not offered as pull requests yet; they go up as a branch.
 Your sign-in stays on the computer where your first mate lives.
 
 If a sign-in stops working, a card asks you to sign in again.

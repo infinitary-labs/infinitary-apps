@@ -1,14 +1,22 @@
 import type { Card } from "@shared/cards";
 import { deviceForgeGateRef } from "@shared/deviceSetup";
 import { accountWaitTarget, hostOfSignInKey } from "@shared/forgeAccounts";
+import { SIGN_IN_HOSTS } from "@shared/forgeKinds";
 import { forgeSignInCardId } from "@shared/forges";
 import type { CrewSupervisor } from "./crewSupervisor";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { FORGE_SIGN_IN_WAITING_ACTION } from "./hostCards";
 
+const WAITING_ACTIONS = new Set<string>([
+  FORGE_SIGN_IN_WAITING_ACTION,
+  ...Object.values(SIGN_IN_HOSTS).flatMap((entry) =>
+    entry.signInCardGuard ? [entry.signInCardGuard.waitingAction] : [],
+  ),
+]);
+
 /** Whether a sign-in card where projects live was raised by a task waiting behind its gate. */
 export function isWaitingSignInCard(card: Pick<Card, "actions">): boolean {
-  return card.actions.some((action) => action.id === FORGE_SIGN_IN_WAITING_ACTION);
+  return card.actions.some((action) => WAITING_ACTIONS.has(action.id));
 }
 
 /** The gate a sign-in card where projects live stands for, read from its typed action. */
@@ -32,7 +40,7 @@ function standsFor(card: Card): Stands | undefined {
     }
     const host = effect.signIn;
     if (!host) continue;
-    const waiting = action.id === FORGE_SIGN_IN_WAITING_ACTION;
+    const waiting = WAITING_ACTIONS.has(action.id);
     if (card.id === forgeSignInCardId(host))
       return { gate: `forge-sign-in:${host}`, host, waiting };
     // A wait for one account by its number (`accountWaitTarget`): its card's id names that number,

@@ -125,6 +125,26 @@ describe("a start that began no crewmate", () => {
     await vi.waitFor(() => expect(tasks.get(taskId)?.status).toBe("active"));
   });
 
+  it("raises the Gitea sign-in card for a held start whose project lives on a Gitea server", async () => {
+    const ctx = setup(fakeCrewmate());
+    const H = "gitea.example.com";
+    const list = [{ host: { kind: "gitea", name: H } }] as unknown as ReturnType<
+      typeof ctx.repos.list
+    >;
+    vi.spyOn(ctx.repos, "list").mockReturnValue(list);
+    const { taskId } = await ctx.supervisor.intake.commission({
+      title: "Queued",
+      intent: intentOf("update the project"),
+      startAfter: { at: Date.now() - 1 },
+    });
+    const err = new ForgeAuthRequiredError("could not read Username", H, H);
+    vi.mocked(ctx.workspace.createTaskWorktree).mockRejectedValueOnce(err);
+    await ctx.supervisor.starts.dispatchQueuedTask(taskId);
+    const card = () => ctx.cards().find((c) => c.id === forgeSignInCardId(H));
+    await vi.waitFor(() => expect(card()).toBeDefined());
+    expect(card()?.actions.map((a) => a.id)).toEqual(["sign-in-gitea-waiting"]);
+  });
+
   // A review starts on a record born active (INF-3060); its sign-in refusal holds it the same way.
   it("holds a review refused for its sign-in behind that sign-in and answers that it is queued", async () => {
     const ctx = setup(fakeCrewmate());

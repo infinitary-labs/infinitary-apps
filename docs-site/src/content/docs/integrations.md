@@ -17,7 +17,7 @@ You can also search for **Open Integrations** in command search.
 
 The tab has two lists.
 **Where your projects live** has one group for each of your computers, your first mate's computer first.
-Each group shows that computer's sign-ins to GitHub, GitLab, GitHub Enterprise or Bitbucket, and under each sign-in, **Commits as**: the name and email new task commits carry there.
+Each group shows that computer's sign-ins to GitHub, GitLab, GitHub Enterprise, Bitbucket or Gitea, and under each sign-in, **Commits as**: the name and email new task commits carry there.
 **Connections** has everything else your first mate and crew reach, from every computer.
 A panel you asked for that offers actions to your crew has a row there too (see [Panels](/panels/#let-your-crew-use-a-panel)).
 
@@ -37,7 +37,7 @@ The buttons under each group and under **Connections** connect something new, su
 You can also ask your first mate to connect something.
 A sign-in is always yours to make, so your first mate brings you a card that opens this tab.
 
-## GitHub, GitLab, GitHub Enterprise and Bitbucket
+## GitHub, GitLab, GitHub Enterprise, Bitbucket and Gitea
 
 Your sign-in to where your projects live is kept here.
 See [Projects](/projects/#your-github-gitlab-or-bitbucket-sign-in) for how Infinitary uses it to clone a project and offer its changes.
@@ -50,8 +50,10 @@ See [Projects](/projects/#your-github-gitlab-or-bitbucket-sign-in) for how Infin
 - **Bitbucket**: you make an API token on your Atlassian account and paste it here, for bitbucket.org.
   For your own Bitbucket Data Center server, version 8.19 or newer, you enter its address and paste an HTTP access token you make on it, with Project read and Repository write permissions.
   A Data Center row offers the same read and write actions, on the server's own paths, and **Allow for this task** covers one repository.
+- **Gitea**: for your own Gitea server, version 1.25 or newer (Forgejo is not supported), you enter its address and paste an access token you make on it with user: Read and repository: Read and Write permissions.
+  A Gitea row has no integration actions yet.
 
-Each row has two actions: one that reads, and one that changes something, such as **Change something on GitHub**.
+Each GitHub, GitLab and Bitbucket row has two actions: one that reads, and one that changes something, such as **Change something on GitHub**.
 They are what your first mate and crew use to look things up or act there beyond a task's own work.
 A task's branch, its pull request, its checks and its merge follow your project's settings instead.
 
@@ -204,7 +206,7 @@ Each account you connect is a row of its own, with its own name, rules and appro
 When two rows reach the same service, your first mate and your crew name the row they mean and say which account they used.
 A request that names only the service, such as Notion, is refused rather than guessed, and when your words leave the account open, they ask you before anything is sent or changed.
 The approval card says which account would act when the service says who is signed in.
-Google, GitHub, GitLab, GitHub Enterprise and Bitbucket each take several accounts; for the code hosts, see below.
+Google, GitHub, GitLab, GitHub Enterprise, Bitbucket and Gitea each take several accounts; for the code hosts, see below.
 
 ### Use on
 
@@ -214,7 +216,7 @@ When you connect a second account of a service, Infinitary asks once which proje
 A crewmate working in a project left out doesn't see that connection, and its calls are refused, whatever you allowed before.
 Your first mate's own requests, and automations tied to no project, reach only connections on **All projects**, so an automation on a limited connection needs one of its projects.
 Each project's page in Settings → **Projects** lists the limited connections its work may reach.
-GitHub, GitLab, GitHub Enterprise and Bitbucket always serve every project, and a panel keeps what you allowed on its own card.
+GitHub, GitLab, GitHub Enterprise, Bitbucket and Gitea always serve every project, and a panel keeps what you allowed on its own card.
 
 ### On a computer your organization manages
 

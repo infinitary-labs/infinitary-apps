@@ -64,6 +64,10 @@ Les changements d’un projet Bitbucket sont proposés en demandes de tirage, co
 La description d’une demande de tirage Bitbucket porte le récit sous forme de texte, et ses images restent sur la carte.
 Un projet Bitbucket peut aussi choisir les demandes de tirage groupées, et ses fusions suivent les stratégies et la file de fusion de sa branche principale sur bitbucket.org.
 Sur un projet Bitbucket, votre équipage peut aussi lire les pipelines du projet et le journal d’une étape, déposer un fichier de version dans ses Downloads et se réveiller à chaque nouveau commentaire sur sa demande de tirage, comme sur GitHub et GitLab ; Bitbucket ne propose pas de télécharger les artefacts d’un pipeline.
+Pour votre propre serveur Gitea, version 1.25 ou plus récente, utilisez **+ Gitea** dans **Réglages → Intégrations** : saisissez son adresse et collez un jeton d’accès avec un accès en lecture à votre utilisateur et à vos dépôts, et en écriture aux dépôts.
+Forgejo n’est pas pris en charge. Saisissez le nom du serveur tel qu’il apparaît en `https` sur le port standard, par exemple `gitea.example.com` ; une adresse avec un port, un identifiant ou `http://` est refusée.
+Une fois connecté, le serveur apparaît dans la ligne **Ajouter un projet**, qui liste les dépôts que vous pouvez y lire et clone celui que vous choisissez.
+Les changements d’un projet Gitea ne sont pas encore proposés en demandes de tirage ; ils sont envoyés comme une branche.
 Votre connexion reste sur l’ordinateur où vit votre second.
 
 Si une connexion cesse de fonctionner, une carte vous demande de vous reconnecter.

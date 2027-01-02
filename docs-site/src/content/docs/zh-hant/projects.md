@@ -64,6 +64,10 @@ Bitbucket 專案的變更會以 pull request 提出，和 GitHub、GitLab 一樣
 Bitbucket pull request 的說明會以文字承載變更故事，圖片則留在卡片上。
 Bitbucket 專案也可以選擇批次 pull request，它的合併會遵循它在 bitbucket.org 上主要分支的合併策略和合併佇列。
 在 Bitbucket 專案上，船員也能讀取專案的 pipeline 和某個步驟的記錄、把發布檔案放進它的 Downloads，並在它的 pull request 有新留言時醒來，和 GitHub、GitLab 一樣；Bitbucket 不提供下載 pipeline 的成品。
+若要使用你自己的 Gitea 伺服器（1.25 或更新版本），請在 **設定 → 整合** 中使用 **+ Gitea**：輸入伺服器位址，並貼上具有使用者讀取權限、儲存庫讀取權限與儲存庫寫入權限的存取權杖。
+不支援 Forgejo。請輸入標準連接埠 `https` 上的伺服器名稱，例如 `gitea.example.com`；包含連接埠、登入名稱或 `http://` 的位址會被拒絕。
+登入後，該伺服器會出現在 **加入專案** 那一列，列出你在那裡可讀取的儲存庫並複製你挑選的那一個。
+Gitea 專案的變更目前還不會以 pull request 提出，而是先以分支推送上去。
 你的登入只留在大副所在的電腦上。
 
 如果某個登入失效了，會有一張卡片請你重新登入。

@@ -64,6 +64,10 @@ Los cambios de un proyecto de Bitbucket se ofrecen como solicitudes de incorpora
 La descripción de una solicitud de incorporación de cambios de Bitbucket lleva la historia como texto, y sus imágenes se quedan en la tarjeta.
 Un proyecto de Bitbucket también puede elegir solicitudes de incorporación de cambios por lotes, y sus fusiones siguen las estrategias y la cola de fusión que su rama principal tiene en bitbucket.org.
 En un proyecto de Bitbucket, tu tripulación también puede leer las canalizaciones del proyecto y el registro de un paso, poner un archivo de una versión en sus Descargas y despertarse con los comentarios nuevos en su solicitud de incorporación de cambios, igual que en GitHub y GitLab; Bitbucket no ofrece la descarga de los artefactos de una canalización.
+Para tu propio servidor de Gitea, versión 1.25 o posterior, usa **+ Gitea** en **Configuración → Integraciones**: escribe su dirección y pega un token de acceso con permiso de lectura en tu usuario y tus repositorios, y de escritura en repositorios.
+Forgejo no es compatible. Escribe el nombre del servidor tal como está en `https` en el puerto estándar, como `gitea.example.com`; una dirección con puerto, usuario o `http://` se rechaza.
+Una vez que inicies sesión, el servidor aparece en la fila **Agregar proyecto**, que lista los repositorios que puedes leer ahí y clona el que elijas.
+Los cambios de un proyecto en Gitea todavía no se ofrecen como solicitudes de incorporación de cambios; se suben como una rama.
 Tu inicio de sesión se queda en la computadora donde vive tu primer oficial.
 
 Si un inicio de sesión deja de funcionar, una tarjeta te pide que vuelvas a iniciar sesión.

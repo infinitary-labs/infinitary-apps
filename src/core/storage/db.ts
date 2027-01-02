@@ -22,6 +22,7 @@ import { limitLogFile, syncFoldsFully } from "./logFold";
 import { migrateChanges } from "./migrateChanges";
 import { addCardAppNote } from "./migration-steps/card-app-note";
 import { addCardRowEndings } from "./migration-steps/card-row-endings";
+import { guardGiteaProjects } from "./migration-steps/gitea-projects";
 import {
   addHousekeepingIndexes,
   addPluginKind,
@@ -131,6 +132,9 @@ export const RELEASE_WAITS_TO_TAGS_VERSION = MIGRATIONS.indexOf(moveReleaseWaits
 
 /** The migration that carried plan chains saved before the careful review ticks into the tick reading. */
 export const PLAN_CHAIN_TICKS_VERSION = MIGRATIONS.indexOf(stampPlanChainTicks) + 1;
+
+/** The migration that guards projects on Gitea: a build without it refuses the profile. */
+export const GITEA_PROJECTS_VERSION = MIGRATIONS.indexOf(guardGiteaProjects) + 1;
 
 /** The migration that published the views: an open that reaches it ends with them built (`migrate`). */
 const VIEWS_VERSION = MIGRATIONS.indexOf(migratePublishedViews) + 1;

@@ -17,7 +17,7 @@ Bạn cũng có thể tìm **Mở Tích hợp** trong tìm kiếm lệnh.
 
 Thẻ mục này có hai danh sách.
 **Nơi lưu trữ dự án** có một nhóm cho mỗi máy tính của bạn, máy tính của thuyền phó đứng đầu.
-Mỗi nhóm hiển thị các đăng nhập của máy tính đó vào GitHub, GitLab, GitHub Enterprise hoặc Bitbucket, và dưới mỗi đăng nhập là **Commit với tên**: tên và email mà các commit mới của tác vụ mang ở đó.
+Mỗi nhóm hiển thị các đăng nhập của máy tính đó vào GitHub, GitLab, GitHub Enterprise, Bitbucket hoặc Gitea, và dưới mỗi đăng nhập là **Commit với tên**: tên và email mà các commit mới của tác vụ mang ở đó.
 **Kết nối** chứa mọi thứ khác mà thuyền phó và thủy thủ đoàn của bạn truy cập, từ mọi máy tính.
 Một bảng bạn đã yêu cầu mà cung cấp thao tác cho thủy thủ đoàn cũng có một hàng ở đó (xem [Bảng](/vi/panels/#let-your-crew-use-a-panel)).
 
@@ -37,7 +37,7 @@ Các nút bên dưới mỗi nhóm và bên dưới **Kết nối** kết nối 
 Bạn cũng có thể nhờ thuyền phó kết nối một thứ gì đó.
 Việc đăng nhập luôn do bạn thực hiện, nên thuyền phó sẽ mang đến cho bạn một thẻ mở thẻ mục này.
 
-## GitHub, GitLab, GitHub Enterprise và Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket và Gitea {#github-gitlab-github-enterprise-bitbucket-and-gitea}
 
 Đăng nhập của bạn vào nơi lưu trữ các dự án được giữ ở đây.
 Xem [Dự án](/vi/projects/#your-github-gitlab-or-bitbucket-sign-in) để biết Infinitary dùng nó thế nào để clone một dự án và đề xuất các thay đổi của dự án.
@@ -50,8 +50,10 @@ Xem [Dự án](/vi/projects/#your-github-gitlab-or-bitbucket-sign-in) để bi�
 - **Bitbucket**: bạn tạo một API token trên tài khoản Atlassian của mình và dán vào đây, cho bitbucket.org.
   Với máy chủ Bitbucket Data Center của riêng bạn, phiên bản 8.19 trở lên, bạn nhập địa chỉ của nó và dán một HTTP access token bạn tạo trên đó, với quyền Project read và Repository write.
   Một hàng Data Center có cùng các thao tác đọc và ghi, trên các đường dẫn riêng của máy chủ, và **Cho phép trong tác vụ này** áp dụng cho một kho lưu trữ.
+- **Gitea**: với máy chủ Gitea của riêng bạn, phiên bản 1.25 trở lên (không hỗ trợ Forgejo), bạn nhập địa chỉ của nó và dán mã truy cập tạo trên đó với quyền user: Read và repository: Read and Write.
+  Hàng Gitea chưa có thao tác tích hợp nào.
 
-Mỗi hàng có hai thao tác: một thao tác đọc, và một thao tác thay đổi thứ gì đó, chẳng hạn **Thay đổi điều gì đó trên GitHub**.
+Mỗi hàng GitHub, GitLab và Bitbucket có hai thao tác: một thao tác đọc, và một thao tác thay đổi thứ gì đó, chẳng hạn **Thay đổi điều gì đó trên GitHub**.
 Đó là những gì thuyền phó và thủy thủ đoàn dùng để tra cứu hoặc hành động ở đó ngoài công việc riêng của một tác vụ.
 Nhánh, pull request, các kiểm tra và việc gộp của một tác vụ thì theo cài đặt dự án của bạn.
 
@@ -204,7 +206,7 @@ Mỗi tài khoản bạn kết nối là một hàng riêng, có tên, quy tắc
 Khi hai hàng cùng đến một dịch vụ, thuyền phó và thủy thủ đoàn của bạn nêu tên hàng họ muốn dùng và cho biết họ đã dùng tài khoản nào.
 Một yêu cầu chỉ nêu tên dịch vụ, chẳng hạn Notion, sẽ bị từ chối thay vì đoán, và khi lời bạn để ngỏ tài khoản, họ hỏi bạn trước khi gửi hay thay đổi bất cứ điều gì.
 Thẻ phê duyệt cho biết tài khoản nào sẽ thực hiện khi dịch vụ cho biết ai đang đăng nhập.
-Google, GitHub, GitLab, GitHub Enterprise và Bitbucket đều nhận nhiều tài khoản; với các dịch vụ lưu trữ mã, xem bên dưới.
+Google, GitHub, GitLab, GitHub Enterprise, Bitbucket và Gitea đều nhận nhiều tài khoản; với các dịch vụ lưu trữ mã, xem bên dưới.
 
 ### Dùng cho {#use-on}
 
@@ -214,7 +216,7 @@ Khi bạn kết nối tài khoản thứ hai của một dịch vụ, Infinitary
 Thủy thủ làm việc trong dự án không được chọn sẽ không thấy kết nối đó, và các lệnh gọi của họ bị từ chối, dù trước đó bạn đã cho phép gì.
 Yêu cầu riêng của thuyền phó và các tự động hóa không gắn với dự án nào chỉ đến được các kết nối đặt **Tất cả dự án**, nên tự động hóa trên kết nối bị giới hạn cần một trong các dự án của nó.
 Trang của mỗi dự án trong Cài đặt → **Dự án** liệt kê các kết nối bị giới hạn mà công việc của dự án đó được truy cập.
-GitHub, GitLab, GitHub Enterprise và Bitbucket luôn phục vụ mọi dự án, và bảng điều khiển giữ những gì bạn đã cho phép trên thẻ của chính nó.
+GitHub, GitLab, GitHub Enterprise, Bitbucket và Gitea luôn phục vụ mọi dự án, và bảng điều khiển giữ những gì bạn đã cho phép trên thẻ của chính nó.
 
 ### Trên máy tính do tổ chức của bạn quản lý {#on-a-computer-your-organization-manages}
 

@@ -674,6 +674,7 @@
   "cardGatewayCrewThere": "El tripulante {where} no pudo conectar con Claude. {refusal} {way}",
   "cardGatewayKept": "Tu mensaje está guardado. {refusal} Tu primer oficial lo responde en cuanto Claude vuelva a funcionar, o elige otro modelo para tu primer oficial en Configuración, en Inteligencia.",
   "cardGatewayTitle": "La dirección por la que pasa Claude rechazó la solicitud",
+  "cardGiteaSignInElsewhere": "Inicia sesión en este servidor desde una ventana con la última versión de Infinitary.",
   "cardGotIt": "Entendido",
   "cardGotItRest": "Entendido\u2003la nota queda guardada",
   "cardGotItRestRecord": "Entendido\u2003la nota queda en el registro de {key}",

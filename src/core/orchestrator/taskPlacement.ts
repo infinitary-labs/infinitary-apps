@@ -1463,7 +1463,13 @@ export class TaskPlacement {
       (!user || setup.actions.some((action) => action.id === DEVICE_SETUP_ACTIONS.github))
     )
       return;
+    const repo = subject.repoId ? this.options.repos.get(subject.repoId) : undefined;
+    const kind =
+      repo?.host?.name === host
+        ? repo.host.kind
+        : this.options.repos.list().find((entry) => entry.host?.name === host)?.host?.kind;
     this.host.cards.hostCards.addForgeSignInCard(forgeSignInCardId(host, deviceId), host, name, 0, {
+      ...(kind ? { kind } : {}),
       there: { deviceId, project: subject.project, place, ...(user ? { account: user } : {}) },
     });
     this.host.cards.scheduleBroadcast();

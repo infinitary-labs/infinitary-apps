@@ -643,6 +643,7 @@
   "cardGatewayCrewThere": "The crewmate {where} could not reach Claude. {refusal} {way}",
   "cardGatewayKept": "Your message is saved. {refusal} Your first mate answers it once Claude works again, or choose another model for your first mate in Settings, under Intelligence.",
   "cardGatewayTitle": "The address Claude goes through refused the request",
+  "cardGiteaSignInElsewhere": "Sign in to this server from a window running the latest Infinitary.",
   "cardGotIt": "Got it",
   "cardGotItRest": "Got it\u2003the note stays saved",
   "cardGotItRestRecord": "Got it\u2003the note stays on {key}'s record",

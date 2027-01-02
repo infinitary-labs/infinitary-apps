@@ -17,7 +17,7 @@ Você também pode buscar **Abrir Integrações** na busca de comandos.
 
 A aba tem duas listas.
 **Onde seus projetos ficam** tem um grupo para cada um dos seus computadores, começando pelo computador do seu imediato.
-Cada grupo mostra os logins desse computador no GitHub, GitLab, GitHub Enterprise ou Bitbucket e, abaixo de cada login, **Commits como**: o nome e o e-mail que os novos commits de tarefas levam ali.
+Cada grupo mostra os logins desse computador no GitHub, GitLab, GitHub Enterprise, Bitbucket ou Gitea e, abaixo de cada login, **Commits como**: o nome e o e-mail que os novos commits de tarefas levam ali.
 **Conexões** tem todo o resto que seu imediato e sua tripulação alcançam, de qualquer computador.
 Um painel que você pediu e que oferece ações à sua tripulação também tem uma linha ali (veja [Painéis](/pt-br/panels/#let-your-crew-use-a-panel)).
 
@@ -37,7 +37,7 @@ Os botões abaixo de cada grupo e abaixo de **Conexões** conectam algo novo, co
 Você também pode pedir ao seu imediato que conecte algo.
 Fazer login é sempre com você, então seu imediato traz um cartão que abre esta aba.
 
-## GitHub, GitLab, GitHub Enterprise e Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub, GitLab, GitHub Enterprise, Bitbucket e Gitea {#github-gitlab-github-enterprise-bitbucket-and-gitea}
 
 Seu login no lugar onde seus projetos ficam é guardado aqui.
 Veja em [Projetos](/pt-br/projects/#your-github-gitlab-or-bitbucket-sign-in) como o Infinitary o usa para clonar um projeto e oferecer as alterações dele.
@@ -50,8 +50,10 @@ Veja em [Projetos](/pt-br/projects/#your-github-gitlab-or-bitbucket-sign-in) com
 - **Bitbucket**: você cria um token de API na sua conta da Atlassian e o cola aqui, para o bitbucket.org.
   Para o seu próprio servidor Bitbucket Data Center, versão 8.19 ou mais recente, você informa o endereço dele e cola um token de acesso HTTP que cria nele, com as permissões Project read e Repository write.
   Uma linha do Data Center oferece as mesmas ações de leitura e escrita, nos caminhos do próprio servidor, e **Permitir nesta tarefa** vale para um repositório.
+- **Gitea**: para o seu próprio servidor Gitea, versão 1.25 ou mais recente (Forgejo não é compatível), você informa o endereço dele e cola um token de acesso criado nele com as permissões user: Read e repository: Read and Write.
+  Uma linha do Gitea ainda não oferece ações de integração.
 
-Cada linha tem duas ações: uma que lê e outra que altera algo, como **Alterar algo no GitHub**.
+Cada linha do GitHub, GitLab e Bitbucket tem duas ações: uma que lê e outra que altera algo, como **Alterar algo no GitHub**.
 São elas que seu imediato e sua tripulação usam para consultar coisas ou agir ali além do trabalho da própria tarefa.
 O branch de uma tarefa, a solicitação de pull dela, as verificações e a mesclagem seguem os ajustes do seu projeto.
 
@@ -204,7 +206,7 @@ Cada conta que você conecta é uma linha própria, com seu nome, suas regras e 
 Quando duas linhas chegam ao mesmo serviço, seu imediato e sua tripulação nomeiam a linha que querem dizer e contam qual conta usaram.
 Um pedido que nomeia só o serviço, como Notion, é recusado em vez de adivinhado, e quando suas palavras deixam a conta em aberto, eles perguntam a você antes de enviar ou mudar qualquer coisa.
 O cartão de aprovação diz qual conta agiria quando o serviço diz quem está conectado.
-Google, GitHub, GitLab, GitHub Enterprise e Bitbucket aceitam várias contas cada um; para os hosts de código, veja abaixo.
+Google, GitHub, GitLab, GitHub Enterprise, Bitbucket e Gitea aceitam várias contas cada um; para os hosts de código, veja abaixo.
 
 ### Usar em {#use-on}
 
@@ -214,7 +216,7 @@ Quando você conecta uma segunda conta de um serviço, o Infinitary pergunta uma
 Um tripulante trabalhando em um projeto que ficou de fora não vê essa conexão, e as chamadas dele são recusadas, não importa o que você tenha permitido antes.
 Os pedidos do seu imediato e as automações sem projeto só alcançam conexões em **Todos os projetos**, então uma automação numa conexão limitada precisa de um dos projetos dela.
 A página de cada projeto em Ajustes → **Projetos** lista as conexões limitadas que o trabalho dele pode alcançar.
-GitHub, GitLab, GitHub Enterprise e Bitbucket sempre servem a todos os projetos, e um painel mantém o que você permitiu no próprio cartão.
+GitHub, GitLab, GitHub Enterprise, Bitbucket e Gitea sempre servem a todos os projetos, e um painel mantém o que você permitiu no próprio cartão.
 
 ### Em um computador gerenciado pela sua organização {#on-a-computer-your-organization-manages}
 

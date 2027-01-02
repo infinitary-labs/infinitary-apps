@@ -17,7 +17,7 @@ description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓
 
 這個分頁有兩個清單。
 **專案所在處** 為你的每台電腦各列一組，大副的電腦排在最前面。
-每一組會顯示那台電腦在 GitHub、GitLab、GitHub Enterprise 或 Bitbucket 的登入，並在每個登入下方顯示 **提交身分**：新任務提交在那裡使用的姓名和電子郵件。
+每一組會顯示那台電腦在 GitHub、GitLab、GitHub Enterprise、Bitbucket 或 Gitea 的登入，並在每個登入下方顯示 **提交身分**：新任務提交在那裡使用的姓名和電子郵件。
 **連線** 包含你的大副和船員會使用的其他所有東西，來自每一台電腦。
 你要求製作的面板如果向船員提供動作，在那裡也會有一列（見[面板](/zh-hant/panels/#let-your-crew-use-a-panel)）。
 
@@ -37,7 +37,7 @@ description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓
 你也可以請大副幫你連結。
 登入一定要由你自己完成，所以大副會給你一張卡片，用來開啟這個分頁。
 
-## GitHub、GitLab、GitHub Enterprise 和 Bitbucket {#github-gitlab-github-enterprise-and-bitbucket}
+## GitHub、GitLab、GitHub Enterprise、Bitbucket 和 Gitea {#github-gitlab-github-enterprise-bitbucket-and-gitea}
 
 你在專案所在處的登入保存在這裡。
 Infinitary 如何用它來複製專案、提出變更，請看 [專案](/zh-hant/projects/#your-github-gitlab-or-bitbucket-sign-in)。
@@ -50,8 +50,10 @@ Infinitary 如何用它來複製專案、提出變更，請看 [專案](/zh-hant
 - **Bitbucket**：在你的 Atlassian 帳號產生一個 API token，貼到這裡，用於 bitbucket.org。
   如果是你自己的 Bitbucket Data Center 伺服器（8.19 或更新版本），你要輸入它的位址，並貼上你在上面產生的 HTTP 存取權杖，權杖要有 Project read 和 Repository write 權限。
   Data Center 這一列也提供同樣的讀取和寫入動作，使用伺服器自己的路徑，**在此任務中允許** 只涵蓋一個儲存庫。
+- **Gitea**：如果是你自己的 Gitea 伺服器（1.25 或更新版本，不支援 Forgejo），輸入它的位址並貼上你在上面產生的存取權杖，權限設為 user: Read 和 repository: Read and Write。
+  Gitea 這一列目前還沒有整合動作。
 
-每一列都有兩個動作：一個用來讀取，一個用來變更內容，例如 **在 GitHub 上變更內容**。
+GitHub、GitLab 和 Bitbucket 的每一列都有兩個動作：一個用來讀取，一個用來變更內容，例如 **在 GitHub 上變更內容**。
 大副和船員在任務本身的工作之外，要在那裡查資料或採取行動時，用的就是這兩個動作。
 任務的分支、pull request、檢查和合併，則依照你專案的設定進行。
 
@@ -204,7 +206,7 @@ Infinitary 會保留已儲存的金鑰、檢查新程式的動作，並在新程
 當兩列連到同一服務時，你的大副和船員會說明他們指的是哪一列，並說出用了哪個帳號。
 只寫了服務名稱的請求（例如 Notion）會被拒絕而不是猜測；當你的話沒有說清用哪個帳號時，他們會在傳送或變更任何內容之前先問你。
 當服務說明是誰登入時，核准卡片會寫明將由哪個帳號執行。
-Google、GitHub、GitLab、GitHub Enterprise 和 Bitbucket 都可以用多個帳號；程式碼託管平台見下文。
+Google、GitHub、GitLab、GitHub Enterprise、Bitbucket 和 Gitea 都可以用多個帳號；程式碼託管平台見下文。
 
 ### 用於 {#use-on}
 
@@ -214,7 +216,7 @@ Google、GitHub、GitLab、GitHub Enterprise 和 Bitbucket 都可以用多個帳
 在未選專案中工作的船員看不到這個連線，無論你之前允許過什麼，它的呼叫都會被拒絕。
 大副自己的請求，以及不屬於任何專案的自動化，只能使用設為**所有專案**的連線，所以受限連線上的自動化需要屬於它的某個專案。
 設定 → **專案**中每個專案的頁面會列出它的工作可以使用的受限連線。
-GitHub、GitLab、GitHub Enterprise 和 Bitbucket 始終服務所有專案，面板保留你在它自己的卡片上允許的內容。
+GitHub、GitLab、GitHub Enterprise、Bitbucket 和 Gitea 始終服務所有專案，面板保留你在它自己的卡片上允許的內容。
 
 ### 在你的組織管理的電腦上 {#on-a-computer-your-organization-manages}
 

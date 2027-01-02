@@ -25,6 +25,7 @@ import { secretKeepFields } from "@shared/secrets";
 import { PHONE_TAILSCALE_CHANGE } from "@shared/tailscale";
 import { PACKAGE_KEPT_COPY_CHANGE } from "@shared/workUpdate";
 import { contractChange, listsChange } from "./contractChanges";
+import { giteaPushFor } from "./giteaCompatibility";
 import { type JournalEntry, pushFrameIn } from "./journal";
 import { type ActionReads, frameWithoutUnreadActions } from "./taskAllow";
 
@@ -1026,7 +1027,9 @@ export function cardPushFor(
   const spelled = lookPushFor(entry, spelling, unread);
   const text = entry.channel.startsWith("inf:cards")
     ? frameWithoutUnreadActions(spelled, actionReads)
-    : spelled;
+    : actionReads.giteaSignIn === false
+      ? giteaPushFor(spelled, entry.channel)
+      : spelled;
   if (!readsEveryLineField(reads, sharedCards) && THREAD_CHANNELS.has(entry.channel)) {
     const frame = JSON.parse(text);
     const payload = threadAnswerFor(entry.channel, frame.payload, reads, sharedCards);

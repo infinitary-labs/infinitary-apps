@@ -34,7 +34,7 @@ Words such as inbox, theme or spending find the setting even where its name lack
 | **Runbooks** | Guidance your first mate follows for kinds of work, including your own | [Runbooks](/runbooks/) |
 | **Usage** | How much your first mate and your crew have used | [Usage](/subscriptions-and-quota/#usage) |
 | **Automation** | Prompts that run on a schedule or when something happens, and jobs kept running | [Automation](/automation/) |
-| **Integrations** | Your GitHub, GitLab and Bitbucket sign-ins, services you connect such as Google, and what each may do without asking you | [Integrations](/integrations/) |
+| **Integrations** | Your GitHub, GitLab, Bitbucket and Gitea sign-ins, services you connect such as Google, and what each may do without asking you | [Integrations](/integrations/) |
 | **Secrets** | Values your crew uses but never sees, and the sites you signed in to in a task's browser | [Secrets](/secrets/) |
 | **Devices** | Your other computers and phones, and how they find the computer where your first mate lives | [Your other computers](/your-other-computers/), [iPhone and iPad](/iphone-and-ipad/) |
 | **Community** | Runbooks and panels people share, and the project on GitHub, Discord and X | [Below](#community) |

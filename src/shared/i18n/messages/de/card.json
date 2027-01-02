@@ -643,6 +643,7 @@
   "cardGatewayCrewThere": "Das Crewmitglied {where} konnte Claude nicht erreichen. {refusal} {way}",
   "cardGatewayKept": "Deine Nachricht ist gespeichert. {refusal} Dein erster Offizier beantwortet sie, sobald Claude wieder läuft, oder wähl in den Einstellungen unter Intelligenz ein anderes Modell für deinen ersten Offizier.",
   "cardGatewayTitle": "Die Adresse, über die Claude läuft, hat die Anfrage abgelehnt",
+  "cardGiteaSignInElsewhere": "Melde dich bei diesem Server in einem Fenster mit dem neuesten Infinitary an.",
   "cardGotIt": "Verstanden",
   "cardGotItRest": "Verstanden\u2003die Notiz bleibt gespeichert",
   "cardGotItRestRecord": "Verstanden\u2003die Notiz bleibt im Protokoll von {key}",

@@ -612,6 +612,7 @@
   "cardGatewayCrewThere": "Thủy thủ {where} không kết nối được với Claude. {refusal} {way}",
   "cardGatewayKept": "Tin nhắn của bạn đã được lưu. {refusal} Thuyền phó sẽ trả lời khi Claude hoạt động trở lại, hoặc bạn có thể chọn mô hình khác cho thuyền phó trong Cài đặt, mục Trí tuệ.",
   "cardGatewayTitle": "Địa chỉ mà Claude đi qua đã từ chối yêu cầu",
+  "cardGiteaSignInElsewhere": "Hãy đăng nhập máy chủ này từ một cửa sổ đang chạy phiên bản Infinitary mới nhất.",
   "cardGotIt": "Đã hiểu",
   "cardGotItRest": "Đã hiểu\u2003ghi chú vẫn được lưu",
   "cardGotItRestRecord": "Đã hiểu\u2003ghi chú được giữ lại trong hồ sơ của {key}",

@@ -674,6 +674,7 @@
   "cardGatewayCrewThere": "L’équipier {where} n’a pas pu joindre Claude. {refusal} {way}",
   "cardGatewayKept": "Votre message est enregistré. {refusal} Votre second y répond dès que Claude fonctionne à nouveau, ou choisissez un autre modèle pour votre second dans Réglages, sous Intelligence.",
   "cardGatewayTitle": "L’adresse par laquelle passe Claude a refusé la requête",
+  "cardGiteaSignInElsewhere": "Connectez-vous à ce serveur depuis une fenêtre qui exécute la dernière version d’Infinitary.",
   "cardGotIt": "Compris",
   "cardGotItRest": "Compris\u2003la note reste enregistrée",
   "cardGotItRestRecord": "Compris\u2003la note reste dans la fiche de {key}",

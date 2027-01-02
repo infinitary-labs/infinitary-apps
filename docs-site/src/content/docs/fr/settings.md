@@ -34,7 +34,7 @@ Des mots comme boîte de réception, thème ou dépenses trouvent le réglage m�
 | **Procédures** | Les consignes que suit votre second pour certains types de travail, y compris les vôtres | [Procédures](/fr/runbooks/) |
 | **Utilisation** | Ce qu’ont utilisé votre second et votre équipage | [Utilisation](/fr/subscriptions-and-quota/#usage) |
 | **Automatisation** | Des messages qui s’exécutent selon un horaire ou quand quelque chose se produit, et des travaux maintenus en marche | [Automatisation](/fr/automation/) |
-| **Intégrations** | Vos connexions à GitHub, GitLab et Bitbucket, les services que vous connectez comme Google, et ce que chacun peut faire sans vous demander | [Intégrations](/fr/integrations/) |
+| **Intégrations** | Vos connexions à GitHub, GitLab, Bitbucket et Gitea, les services que vous connectez comme Google, et ce que chacun peut faire sans vous demander | [Intégrations](/fr/integrations/) |
 | **Secrets** | Des valeurs qu’utilise votre équipage sans jamais les voir, et les sites auxquels vous vous êtes connecté dans le navigateur d’une tâche | [Secrets](/fr/secrets/) |
 | **Appareils** | Vos autres ordinateurs et téléphones, et la façon dont ils trouvent l’ordinateur où vit votre second | [Vos autres ordinateurs](/fr/your-other-computers/), [iPhone et iPad](/fr/iphone-and-ipad/) |
 | **Communauté** | Les procédures et panneaux que les gens partagent, et le projet sur GitHub, Discord et X | [Ci-dessous](#community) |

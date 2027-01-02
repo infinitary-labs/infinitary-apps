@@ -443,7 +443,7 @@
       "about": "Working copies on the computer"
     },
     {
-      "name": "GitHub, GitLab and Bitbucket",
+      "name": "GitHub, GitLab, Bitbucket and Gitea",
       "about": "Where projects live"
     },
     {
@@ -1394,7 +1394,7 @@
     },
     {
       "from": "plugins",
-      "to": "GitHub, GitLab and Bitbucket",
+      "to": "GitHub, GitLab, Bitbucket and Gitea",
       "why": "reads the public list of shared panels and runbooks, its add totals, what each runbook holds, the panels' pictures and what each version brings"
     },
     {
@@ -2174,7 +2174,7 @@
     },
     {
       "from": "forge",
-      "to": "GitHub, GitLab and Bitbucket",
+      "to": "GitHub, GitLab, Bitbucket and Gitea",
       "why": "opens changes, reads checks, merges, and passes git on with the sign-in added"
     },
     {
@@ -2199,7 +2199,7 @@
     },
     {
       "from": "integrations",
-      "to": "GitHub, GitLab and Bitbucket",
+      "to": "GitHub, GitLab, Bitbucket and Gitea",
       "why": "reaches GitHub, GitLab and Bitbucket outside the projects"
     },
     {
@@ -2334,7 +2334,7 @@
     },
     {
       "from": "update",
-      "to": "GitHub, GitLab and Bitbucket",
+      "to": "GitHub, GitLab, Bitbucket and Gitea",
       "why": "finishes an update from GitHub's copy when the download host crawls or fails"
     },
     {
@@ -2354,7 +2354,7 @@
     },
     {
       "from": "devices",
-      "to": "GitHub, GitLab and Bitbucket",
+      "to": "GitHub, GitLab, Bitbucket and Gitea",
       "why": "has a Mac finish its download of Infinitary from GitHub's copy when the download host crawls or fails"
     },
     {
@@ -3504,7 +3504,7 @@
     },
     {
       "from": "listings",
-      "to": "GitHub, GitLab and Bitbucket",
+      "to": "GitHub, GitLab, Bitbucket and Gitea",
       "why": "makes the author's repository, the fork and the listing pull request, and reads what changed in a shared copy"
     },
     {
@@ -4989,7 +4989,7 @@
           "from": "in step",
           "to": "shared copy changed",
           "why": "a commit lands in the shared repository",
-          "by": "GitHub, GitLab and Bitbucket"
+          "by": "GitHub, GitLab, Bitbucket and Gitea"
         },
         {
           "from": "yours changed",
@@ -5001,7 +5001,7 @@
           "from": "yours changed",
           "to": "both changed",
           "why": "a commit lands in the shared repository",
-          "by": "GitHub, GitLab and Bitbucket"
+          "by": "GitHub, GitLab, Bitbucket and Gitea"
         },
         {
           "from": "shared copy changed",

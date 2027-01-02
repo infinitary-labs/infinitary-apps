@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ForgeError } from "./forge";
 import { BitbucketClient } from "./providers/bitbucket/client";
 import { DataCenterClient } from "./providers/bitbucket/dataCenterClient";
+import { GiteaClient } from "./providers/gitea/client";
 import { conditionalGets } from "./providers/github/conditionalGets";
 import { GitHubForge } from "./providers/github/githubForge";
 import { GitLabClient } from "./providers/gitlab/client";
@@ -88,6 +89,10 @@ const clients: Record<string, (url: string, fetcher: typeof fetch) => () => Prom
       serverUrl: url,
     });
     return () => client.call("GET", "/rest/api/latest/projects/OCTO/repos/meter/commits");
+  },
+  Gitea: (url, fetcher) => {
+    const client = new GiteaClient("gitea.example.com", { token, fetch: fetcher, apiBaseUrl: url });
+    return () => client.request("/user/repos?page=1&limit=25");
   },
 };
 

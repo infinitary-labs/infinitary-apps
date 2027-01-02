@@ -612,6 +612,7 @@
   "cardGatewayCrewThere": "{where}的船员无法连接 Claude。{refusal}{way}",
   "cardGatewayKept": "你的消息已保存。{refusal}Claude 恢复工作后，你的大副会回答它；你也可以在设置的“智能”中为大副选择另一个模型。",
   "cardGatewayTitle": "Claude 经由的地址拒绝了请求",
+  "cardGiteaSignInElsewhere": "请在运行最新版 Infinitary 的窗口中登录此服务器。",
   "cardGotIt": "知道了",
   "cardGotItRest": "知道了\u2003便笺会保留",
   "cardGotItRestRecord": "知道了\u2003便笺会保留在 {key} 的记录中",

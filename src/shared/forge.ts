@@ -30,7 +30,7 @@ import {
   serverFactsAt,
 } from "./forgeKinds.ts";
 
-export type ForgeKind = "github" | "gitlab" | "bitbucket" | "git" | "none";
+export type ForgeKind = "github" | "gitlab" | "bitbucket" | "gitea" | "git" | "none";
 
 export type ForgeOrigin = {
   kind: ForgeKind;
@@ -364,6 +364,22 @@ export function forgePlace(where: { kind: ForgeKind; host: string | null }): str
   return PUBLIC_HOSTS[where.host] === where.kind
     ? (PUBLIC_NAMES[where.kind] ?? where.host)
     : where.host;
+}
+
+/**
+ * Whether an address names its host and nothing else: https only, no port, no login and
+ * no `www.` that `hostOfAddress` drops, and no ssh-style form. A key sent to the host name alone
+ * would otherwise go somewhere other than the address the person typed.
+ */
+export function addressIsOnlyHost(address: string, host: string): boolean {
+  const raw = address.trim();
+  const scheme = /^([a-z][a-z0-9+.-]*):\/\//i.exec(raw);
+  // `http://` is never rewritten to https: the key would go somewhere other than where it was pointed.
+  if (scheme && scheme[1]?.toLowerCase() !== "https") return false;
+  // The authority as typed: a parsed URL would drop an explicit default port that git still sees,
+  // and an ssh-style `git@host:path` has a login and a colon, so it never equals the host.
+  const authority = (scheme ? raw.slice(scheme[0].length) : raw).split(/[/?#]/, 1)[0] ?? "";
+  return authority.toLowerCase() === host;
 }
 
 /**

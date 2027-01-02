@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { createReadStream, lstatSync } from "node:fs";
 import { PassThrough, pipeline, Readable } from "node:stream";
 import { type ForgeKind, forgeOf } from "@shared/forge";
-import { changeHostOf, changeRequestKind } from "@shared/forgeKinds";
+import { changeHostOf, changeRequestKind, signsInTo } from "@shared/forgeKinds";
 import { softHoldWords } from "@shared/holds";
 import { servedNumber } from "@shared/i18n/format";
 import { INTEGRATION_KIND_NAMES, type IntegrationApprovalChoice } from "@shared/integrations";
@@ -1518,7 +1518,9 @@ export class GithubGatewayService {
     }
     const forge = repo ? this.options.forgeFor(repo, task.worktreeDir ?? undefined) : undefined;
     if (forge?.api) return { api: forge.api, forge, via: "project" };
-    const account = this.options.accountForge?.();
+    // A project on a host the app signs in to without an API here yet (Gitea)
+    // must never fall back to the GitHub account.
+    const account = signsInTo(repo?.host?.kind) ? undefined : this.options.accountForge?.();
     if (account?.api) return { api: account.api, forge: account, via: "account" };
     throw new ForgeError("unsupported", "This project's host has no JSON API the app can reach.");
   }

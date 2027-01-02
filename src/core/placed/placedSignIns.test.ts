@@ -7,7 +7,7 @@ import {
   deviceSetupCardId,
   noSignInsWaitLine,
 } from "@shared/deviceSetup";
-import { forgeSignInCardId, GITHUB_ENTERPRISE, GITLAB } from "@shared/forges";
+import { forgeSignInCardId, GITEA, GITHUB_ENTERPRISE, GITLAB } from "@shared/forges";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { ComputerForges } from "@shared/signIns";
 import { workOrders } from "@shared/work";
@@ -694,6 +694,64 @@ describe("a task that runs on a computer that runs work", () => {
     await home.signIns.refresh(at.deviceId);
     await expect.poll(() => home.tasks.get("t-gitlab")?.status).toBe("active");
     await expect.poll(() => home.cards().some((card) => card.id === cardId)).toBe(false);
+  });
+
+  it("holds a task for a Gitea project until its computer has its own Gitea key, behind the Gitea card, and starts it once it does", async () => {
+    const H = "gitea.example.com";
+    const forges: ComputerForges = {
+      hosts: [{ host: "github.com", name: "GitHub" }],
+      signIns: [],
+      servers: [GITHUB_ENTERPRISE, GITEA],
+    };
+    const at = await world(undefined, {
+      routing: THIS_MAC_ON_CODEX,
+      signedInTo: [computerAccount("acct_grok_there", "xai")],
+      served: GROK_THERE,
+      forges: () => forges,
+    });
+    const home = at.home();
+    const project = await gitProject();
+    const address = `https://${H}/synth-owner/field-notes.git`;
+    await git(project.home, ["remote", "set-url", "origin", address]);
+    const { repo } = await adoptHere(home.repos, project.home);
+    routeFixtureClone(address, project.origin);
+    home.repos.stampKnownHosts([{ host: H, kind: "gitea" }]);
+    home.repos.setRunsOn(repo.id, at.deviceId);
+    const t = {
+      id: "t-gitea",
+      title: "field notes",
+      prompt: "Fix the footer.",
+      status: "queued" as const,
+      repoId: repo.id,
+    };
+    seedTask(home.tasks, t);
+    await home.supervisor.starts.dispatchQueuedTask("t-gitea");
+    const gate = { kind: "captain", ref: deviceForgeGateRef(H, at.deviceId) };
+    expect(home.tasks.get("t-gitea")).toMatchObject({
+      status: "open",
+      deviceId: at.deviceId,
+      gate,
+    });
+    expect(at.bound).toEqual([]);
+    const cardId = forgeSignInCardId(H, at.deviceId);
+    const effect = expect.objectContaining({ forgeSignInOn: { deviceId: at.deviceId, host: H } });
+    await expect
+      .poll(() => home.cards().find((c) => c.id === cardId))
+      .toMatchObject({ actions: [expect.objectContaining({ id: "sign-in-gitea", effect })] });
+
+    model([{ text: "Done." }]);
+    const ok = {
+      host: H,
+      name: H,
+      login: "synth-owner",
+      state: "ok" as const,
+      since: 1,
+      server: GITEA,
+    };
+    forges.signIns.push(ok);
+    await home.signIns.refresh(at.deviceId);
+    await expect.poll(() => home.tasks.get("t-gitea")?.status).toBe("active");
+    await expect.poll(() => home.cards().some((c) => c.id === cardId)).toBe(false);
   });
 
   it("holds a task whose clone GitHub refused on its computer, typed, for that computer's own sign-in (FI3-1350)", async () => {

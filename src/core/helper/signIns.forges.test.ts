@@ -1,11 +1,12 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { BITBUCKET, GITHUB_ENTERPRISE, GITLAB } from "@shared/forges";
+import { BITBUCKET, GITEA, GITHUB_ENTERPRISE, GITLAB } from "@shared/forges";
 import { describe, expect, it, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import {
   BITBUCKET_KEY,
   ENTERPRISE_KEY,
+  GITEA_KEY,
   GITHUB_CLI_SIGN_IN,
   GITHUB_SIGN_IN,
   GITLAB_APPLICATION,
@@ -38,7 +39,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
       .toEqual({
         signIns: [],
         hosts: [{ host: "github.com", name: "GitHub" }],
-        servers: [GITHUB_ENTERPRISE, GITLAB, BITBUCKET],
+        servers: [GITHUB_ENTERPRISE, GITLAB, BITBUCKET, GITEA],
       });
 
     const { signInId } = await world.signIns.startForge(world.deviceId, "github.com");
@@ -243,7 +244,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
         signIns: [],
         hosts: [{ host: "github.com", name: "GitHub" }],
         githubCli: true,
-        servers: [GITHUB_ENTERPRISE, GITLAB, BITBUCKET],
+        servers: [GITHUB_ENTERPRISE, GITLAB, BITBUCKET, GITEA],
       });
 
     expect(await world.signIns.forgeWithCli(world.deviceId, "github.com")).toEqual({
@@ -336,7 +337,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     world.signIns.read();
     await expect
       .poll(() => world.group()?.signIns?.forges?.servers)
-      .toEqual([GITHUB_ENTERPRISE, GITLAB, BITBUCKET]);
+      .toEqual([GITHUB_ENTERPRISE, GITLAB, BITBUCKET, GITEA]);
 
     // A key the server does not answer for is not kept there.
     expect(
@@ -407,7 +408,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     world.signIns.read();
     await expect
       .poll(() => world.group()?.signIns?.forges?.servers)
-      .toEqual([GITHUB_ENTERPRISE, GITLAB, BITBUCKET]);
+      .toEqual([GITHUB_ENTERPRISE, GITLAB, BITBUCKET, GITEA]);
     // Until then its git keeps the computer's own login for every GitLab
     // host, gitlab.com included (review of INF-4287, the captain's choice:
     // only a host with a sign-in here is answered by the app alone).
@@ -471,7 +472,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     world.signIns.read();
     await expect
       .poll(() => world.group()?.signIns?.forges?.servers)
-      .toEqual([GITHUB_ENTERPRISE, GITLAB, BITBUCKET]);
+      .toEqual([GITHUB_ENTERPRISE, GITLAB, BITBUCKET, GITEA]);
     // Until then its git keeps the computer's own login for bitbucket.org.
     const helpers = () => hostEnv().GIT_CONFIG_PARAMETERS ?? "";
     await expect.poll(helpers).toContain("'credential.https://github.com.helper='");
@@ -527,6 +528,48 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     expect(helpers()).not.toContain("bitbucket");
   });
 
+  it("signs a computer in to Gitea with an access token typed at home, which its git answers the server with", async () => {
+    const H = "gitea.example.com";
+    const servers = standInServers();
+    const world = await joined({ gitHelper: HELPER });
+    world.signIns.read();
+    const forgesOf = () => world.group()?.signIns?.forges;
+    const allServers = [GITHUB_ENTERPRISE, GITLAB, BITBUCKET, GITEA];
+    await expect.poll(() => forgesOf()?.servers).toEqual(allServers);
+    const helpers = () => hostEnv().GIT_CONFIG_PARAMETERS ?? "";
+    expect(helpers()).not.toContain(H);
+
+    const bad = {
+      kind: "gitea" as const,
+      address: H,
+      key: "0123456789abcdef0123456789abcdef01234567",
+    };
+    const refused = { ok: false, problem: "refused", host: H };
+    expect(await world.signIns.forgeWithKey(world.deviceId, bad)).toEqual(refused);
+    expect(existsSync(join(world.dataDir, "forges", H))).toBe(false);
+    const addr = `https://${H}/synth-owner/field-notes`;
+    const good = { kind: "gitea" as const, address: addr, key: GITEA_KEY };
+    expect(await world.signIns.forgeWithKey(world.deviceId, good)).toEqual({ ok: true, host: H });
+    const row = { host: H, name: H, login: "synth-owner", state: "ok", server: GITEA };
+    await expect.poll(() => forgesOf()?.signIns).toEqual([expect.objectContaining(row)]);
+    const forges = join(world.dataDir, "forges");
+    const want = { token: GITEA_KEY, kind: "gitea", user: "1", gitUser: "synth-owner" };
+    expect(new ForgeSignInStore(forges).read(H)).toMatchObject(want);
+    expect(statSync(join(forges, H, "sign-in.json")).mode & 0o777).toBe(0o600);
+    await expect.poll(() => routedThrough(H)).toBe(true);
+    expect(helpers()).toContain(`'credential.https://${H}.helper='`);
+    const asked = { url: `https://${H}/api/v1/user`, auth: `token ${GITEA_KEY}` };
+    expect(servers.asked).toContainEqual(asked);
+    const wire = JSON.stringify([world.emitted, world.events, world.signIns.view()]);
+    expect(wire).not.toContain(GITEA_KEY);
+    expect(savedText(world.homeDir).filter(({ text }) => text.includes(GITEA_KEY))).toEqual([]);
+
+    await world.signIns.signOutForge(world.deviceId, H);
+    await expect.poll(() => forgesOf()?.signIns).toEqual([]);
+    expect(existsSync(join(forges, H))).toBe(false);
+    expect(helpers()).not.toContain(H);
+  });
+
   it("offers no GitHub CLI sign-in on a computer without GitHub CLI", async () => {
     const world = await joined();
     world.signIns.read();
@@ -535,7 +578,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
       .toEqual({
         signIns: [],
         hosts: [{ host: "github.com", name: "GitHub" }],
-        servers: [GITHUB_ENTERPRISE, GITLAB, BITBUCKET],
+        servers: [GITHUB_ENTERPRISE, GITLAB, BITBUCKET, GITEA],
       });
     await expect(world.signIns.forgeWithCli(world.deviceId, "github.com")).rejects.toThrow(
       "does not offer GitHub CLI's sign-in there",

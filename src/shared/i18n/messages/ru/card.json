@@ -705,6 +705,7 @@
   "cardGatewayCrewThere": "Член экипажа {where} не смог связаться с Claude. {refusal} {way}",
   "cardGatewayKept": "Ваше сообщение сохранено. {refusal} Старпом ответит, как только Claude снова заработает, или выберите для старпома другую модель в настройках, в разделе «Интеллект».",
   "cardGatewayTitle": "Адрес, через который идёт Claude, отклонил запрос",
+  "cardGiteaSignInElsewhere": "Войдите на этот сервер из окна с последней версией Infinitary.",
   "cardGotIt": "Понятно",
   "cardGotItRest": "Понятно\u2003заметка остаётся сохранённой",
   "cardGotItRestRecord": "Понятно\u2003заметка остаётся в журнале задачи {key}",

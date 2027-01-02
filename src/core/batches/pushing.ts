@@ -6,7 +6,6 @@ import type { BatchesOptions } from "./batches";
 import { type Combined, pushBatch } from "./combine";
 import { retitled, sameCommitWords } from "./commitWords";
 import { whileAt } from "./failedRead";
-import type { SentAhead } from "./sentAhead";
 import { stackReady } from "./stackPractice";
 
 /**
@@ -80,13 +79,18 @@ export function pushingOf(
 /** What a kept push reaches of `Batches`, the record's owner. */
 export type PushOwner = {
   options: BatchesOptions;
-  /** What the host holds of the waiting changes already. */
-  ahead: Pick<SentAhead, "heldFor" | "beside" | "arrived">;
   record: (repoId: string) => BatchRecord;
   save: (repoId: string, record: BatchRecord) => BatchRecord;
   withCurrentApprovals: (repo: RepoView, record: BatchRecord) => BatchRecord;
   pushedHead: (forge: Forge, branch: string) => Promise<string | undefined>;
   stillAt: (repo: RepoView) => boolean;
+  /** The open batch's record once its pull request merged at a version other than `coming` (`BatchMerges.mergedMeanwhile`). */
+  mergedMeanwhile: (
+    repo: RepoView,
+    record: BatchRecord,
+    forge: Forge,
+    coming: string,
+  ) => Promise<BatchRecord | undefined>;
   /** What follows a push that arrived, as after any combine. */
   pushedBatch: (
     repo: RepoView,
@@ -110,7 +114,7 @@ const REFUSED =
  * Whether the host never said what it did with a push: the time limit or a signal cut it, git
  * could not start, the connection dropped or the host itself failed.
  */
-function unanswered(caught: unknown): boolean {
+export function unanswered(caught: unknown): boolean {
   const { code, stderr } = caught as { code?: unknown; stderr?: unknown };
   if (fetchFailureKind(caught) === "timeout") return true;
   const words = typeof stderr === "string" ? stderr : "";
@@ -126,9 +130,9 @@ function unanswered(caught: unknown): boolean {
  * never came can still have landed, so a failed one is read back first: at this version, it
  * counts as sent. Unanswered and not there, it goes again up to `tries` times, and past them it
  * stays kept for the next pass, as it does while the branch cannot be read. Refused by the host,
- * it is forgotten, and the next pass combines again over what the host holds. Only the first try
- * takes the commit kept beside the branch along (`SentAhead.beside`): after it the branch goes
- * alone.
+ * it is forgotten, and the next pass combines again over what the host holds. The branch goes
+ * alone every time: the kept commit that saves sending its files twice follows on its own
+ * (`SentAhead`), so nothing but the branch can hold a start up.
  */
 export async function sendPush(
   owner: PushOwner,
@@ -137,8 +141,6 @@ export async function sendPush(
   pushing: BatchPushing,
   tries: number,
 ): Promise<void> {
-  const held = owner.ahead.heldFor(repo);
-  let beside = held && (await owner.ahead.beside(repo, held, pushing.head).catch(() => undefined));
   for (let left = tries; ; left--)
     try {
       await (owner.options.push ?? pushBatch)({
@@ -147,9 +149,7 @@ export async function sendPush(
         ...(repo.origin ? { remote: repo.origin } : {}),
         head: pushing.head,
         expected: pushing.expected,
-        ...(beside ? { beside } : {}),
       });
-      if (beside) await owner.ahead.arrived(repo, beside).catch(() => {});
       return;
     } catch (caught) {
       const kept = () =>
@@ -162,14 +162,7 @@ export async function sendPush(
         throw kept();
       });
       if (there === pushing.head) return;
-      const accompanied = beside !== undefined;
-      beside = undefined;
       if (!unanswered(caught)) {
-        // A host may refuse a whole push over the ref beside the branch, so the branch goes alone.
-        if (accompanied) {
-          left += 1;
-          continue;
-        }
         owner.save(repo.id, withoutPushing(owner.record(repo.id)));
         throw caught;
       }
@@ -199,6 +192,9 @@ export async function resumePush(
   // Paused, only an answer's own combine goes up (`BatchRecord.goesUp`): its push carries on.
   if (record.paused && !record.open && !record.goesUp) return record;
   const forge = owner.options.forgeFor(repo);
+  // Merged since the push was cut, at the version before it: this one would never land.
+  const merged = await owner.mergedMeanwhile(repo, withoutPushing(record), forge, pushing.head);
+  if (merged) return merged;
   if ((await owner.pushedHead(forge, pushing.branch)) !== pushing.head)
     await sendPush(owner, repo, forge, pushing, 1);
   if (!owner.stillAt(repo)) return owner.record(repo.id);

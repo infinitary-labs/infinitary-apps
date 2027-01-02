@@ -2,8 +2,21 @@
 
 Repo rule: how `pnpm check:changed` and `pnpm typecheck` size their place in the heavy-run line; no app behavior reads it.
 
-- `pnpm check:changed` asks nothing when its scope is `none`, 2 processors and 5120 MiB (1 lane) for a rebase `typecheck`, 2 processors and 5120 MiB (1 lane) for a `full` check that lints at most `FEW_LINT_FILES` (40) files (only the changed files Biome's `files.includes` and a known language admit, plus renderer files for the adherence lint, count: docs, workflows, scripts and images do not), and 4 processors and 6144 MiB (2 lanes, derived from the granted place rather than `jobCores()`) for a `full` check that lints more (measured 30.75 s at 2.86 avg processors on the Mac mini, 19.6 s at 3.8 on the MacBook Pro).
-  Lint time barely grows with the files linted, and four idle processors were rarely free on the Mac mini beside the runs a batch merge starts, so the smaller place lets a check of a typical branch start beside them; a wide change keeps the second lane for its larger incremental typecheck.
+- `pnpm check:changed` asks nothing when its scope is `none`,
+  2 processors and 5120 MiB (1 lane) for a rebase `typecheck`,
+  2 processors and 5120 MiB (1 lane) for a `full` check that lints at most `FEW_LINT_FILES` (40) files (only the changed files Biome's `files.includes` and a known language admit,
+  plus renderer files for the adherence lint,
+  count:
+  docs,
+  workflows,
+  scripts and images do not),
+  and 4 processors and 6144 MiB (2 lanes,
+  derived from the granted place rather than `jobCores()`) for a `full` check that lints more (measured 30.75 s at 2.86 avg processors on the Mac mini,
+  19.6 s at 3.8 on the MacBook Pro).
+  Lint time barely grows with the files linted,
+  and four idle processors were rarely free on the Mac mini beside the runs a batch merge starts,
+  so the smaller place lets a check of a typical branch start beside them;
+  a wide change keeps the second lane for its larger incremental typecheck.
   The typecheck holds most of a check's memory, so one lane asks what the typecheck alone holds at its peak (next), and a second lane 1 GiB more for the step it runs beside it (`checkChangedNeeds`).
 - `pnpm typecheck` asks 2 processors and 5120 MiB (`TYPECHECK_NEEDS`), one `check:changed` lane's place, for the same `tsrs -b`.
   What tsrs 7.1.0 used on the 14-core Mac mini, each run's own peak footprint and its average processors:

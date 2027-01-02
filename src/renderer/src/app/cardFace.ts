@@ -16,7 +16,7 @@ export function readFlat<T>(part: HTMLElement, read: () => T): T {
   const turns = (surface?.getAnimations() ?? []).flatMap((each) =>
     each.effect instanceof KeyframeEffect && !(each instanceof CSSTransition) ? [each.effect] : [],
   );
-  for (const turn of turns) turn.target = null;
+  
   try {
     return read();
   } finally {

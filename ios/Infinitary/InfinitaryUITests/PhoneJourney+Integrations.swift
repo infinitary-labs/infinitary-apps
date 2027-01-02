@@ -31,16 +31,18 @@ extension PhoneJourney {
     /// INF-24987: the same person connects Slack and X through apps of their own and Discord with its bot's token, then
     /// reads what each may do, signs in again and disconnects. Data: the same test home, whose stand-ins take one app, and
     /// one token, each.
-    /// Completion: each app step shows the value to copy; the typed secrets are nowhere on the phone; a refused token says
-    /// so; what Discord may do without asking follows the computer and is never asked to change; a lapsed Slack signs in
-    /// again; X is gone once disconnected; a computer without this change is named as the one to update.
+    /// Completion: each app step shows the value to copy; the typed secrets are nowhere on the phone; a token whose
+    /// owner said no is never sent; a refused token says so; what Discord may do without asking follows the computer and
+    /// is never asked to change; a lapsed Slack signs in again; X is gone once disconnected; a computer without this change
+    /// is named as the one to update.
     func testManageIntegrationsFromThePhone() async throws {
         try await launchFresh()
         try await join()
         _ = try await home("empty-cards")
+        openConnections()
+        try await keepsDiscordsTokenAfterANo()
         _ = try await home("biometry-enroll")
         _ = try await home("integrations-own-app-port")
-        openConnections()
         try await slackAndX()
         try await connectsDiscord()
         try await rulesShown()
@@ -94,13 +96,7 @@ extension PhoneJourney {
         addConnection("notion")
         settingsShows(signInPart("sign-in-title"), "Add Notion")
         try await appearances("integrations-notion", showing: signInPart("sign-in-title"))
-        pressStep("send")
-        let cancel = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Cancel"].firstMatch
-        XCTAssertTrue(cancel.waitForPresence(timeout: 20), app.debugDescription)
-        tapOnPhone(cancel, repeatDiscarded: false)
-        signInSays("problem", "Not confirmed. Nothing was changed.")
-        let asked = try await connectionsState()["asked"] as? [String]
-        XCTAssertEqual(asked, [])
+        try await sendsWithANo()
         _ = try await home("biometry-enroll")
 
         try await signsInThrough()
@@ -205,6 +201,17 @@ extension PhoneJourney {
         enterConnectionField("clientId", try XCTUnwrap((values["x"] as? [String: String])?["id"]), over: true)
         try await signsInThrough()
         try await finishSignIn("X")
+    }
+
+    /// The bot's own token, so a request that went out anyway would connect it. Before Face ID is set up, as Notion's no is:
+    /// the system then asks for the passcode, whose sheet has a Cancel.
+    private func keepsDiscordsTokenAfterANo() async throws {
+        let values = try await connectionsState()
+        addConnection("discord")
+        enterConnectionField("token", try XCTUnwrap(values["discord"] as? String), secret: true)
+        try await sendsWithANo()
+        XCTAssertFalse(signInButton("send").isEnabled, "The form keeps no token after a no")
+        closeSteps()
     }
 
     private func connectsDiscord() async throws {
@@ -345,6 +352,17 @@ extension PhoneJourney {
         guard !secret else { return }
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in field.value as? String == words }, object: nil, timeout: 10), .completed,
                        "The field holds exactly what was typed, not \(String(describing: field.value))")
+    }
+
+    /// Sends the form, and its owner backs out of the system's question: the page says so and the computer hears nothing.
+    private func sendsWithANo() async throws {
+        pressStep("send")
+        let cancel = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Cancel"].firstMatch
+        XCTAssertTrue(cancel.waitForPresence(timeout: 20), app.debugDescription)
+        tapOnPhone(cancel, repeatDiscarded: false)
+        signInSays("problem", "Not confirmed. Nothing was changed.")
+        let asked = try await connectionsState()["asked"] as? [String]
+        XCTAssertEqual(asked, [], "A no sends the computer nothing")
     }
 
     /// Sends the form, or signs in again, with its owner's yes; the computer then opens the page whose address is asked for.

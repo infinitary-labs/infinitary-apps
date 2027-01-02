@@ -17,9 +17,9 @@ import org.junit.runner.RunWith
  * may do, signs in again and disconnects.
  *
  * Data: a test home and stand-in services that take one app, and one token, each. Completion: each app step shows the
- * value to copy; the typed secrets are nowhere on the phone; a refused token says so; what Discord may do without asking
- * follows the computer and is never asked to change; a lapsed Slack signs in again; X is gone once disconnected; a
- * computer without this change is named as the one to update.
+ * value to copy; the typed secrets are nowhere on the phone; a token whose owner said no is never sent; a refused token
+ * says so; what Discord may do without asking follows the computer and is never asked to change; a lapsed Slack signs in
+ * again; X is gone once disconnected; a computer without this change is named as the one to update.
  */
 @RunWith(AndroidJUnit4::class)
 class IntegrationsManageJourney : ConnectionStepsJourney() {
@@ -73,7 +73,15 @@ class IntegrationsManageJourney : ConnectionStepsJourney() {
     }
 
     private fun discord() {
+        val before = asked()
         add("discord")
+        fill("token", connectionsState().getString("discord"))
+        press("send")
+        cancelScreenLock()
+        says("sign-in-problem", "Not confirmed. Nothing was changed.")
+        assertFalse("The form keeps no token after a no", scrolledTo(By.res("sign-in-send"), "Connect").isEnabled)
+        assertEquals("A no sends the computer nothing", before, asked())
+
         fill("token", "not-the-token")
         press("send")
         confirm()

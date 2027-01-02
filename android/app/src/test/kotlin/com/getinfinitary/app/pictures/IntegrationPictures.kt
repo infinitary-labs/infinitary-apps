@@ -40,7 +40,7 @@ fun IntegrationsBlockedPicture() = PhoneLook {
         ConnectionsList(
             PhoneConnectionsPage(
                 title = "Connections",
-                rows = listOf(PhoneConnectionsPage.Row("mcp-linear", "Linear", "needs a sign-in · mcp.linear.app · 3 actions", PhoneDotTone.Danger, "needs_reauth")),
+                rows = listOf(PhoneConnectionsPage.Row("mcp-linear", "Linear", "needs a sign-in again\u2003mcp.linear.app\u20033 actions", PhoneDotTone.Danger, "needs_reauth")),
                 blocked = "Secrets is locked on harbor, so it cannot keep a sign-in. Unlock it in Settings → Secrets, in Infinitary on a computer.",
                 addTitle = "Add an integration",
                 adds = listOf("Notion", "Slack", "X", "Discord").map { Add(it.lowercase(), it, "harbor cannot keep a sign-in yet", off = true) } + Add("mcp", "MCP server"),
@@ -57,7 +57,7 @@ fun IntegrationsCheckingPicture() = PhoneLook {
         ConnectionsList(
             PhoneConnectionsPage(
                 title = "Connections",
-                rows = listOf(PhoneConnectionsPage.Row("mcp-linear", "Linear", "mcp.linear.app · 3 actions", PhoneDotTone.Ok, "ok")),
+                rows = listOf(PhoneConnectionsPage.Row("mcp-linear", "Linear", "mcp.linear.app\u20033 actions", PhoneDotTone.Ok, "ok")),
                 blocked = "Checking whether harbor can keep a sign-in…", checking = true,
                 addTitle = "Add an integration",
                 adds = listOf("Notion", "Slack", "X", "Discord", "MCP server").map { Add(it.lowercase(), it, off = true) },
@@ -86,7 +86,7 @@ fun IntegrationAppStepsPicture() = Step(
 @Composable
 fun IntegrationRulesPicture() = Step(
     PhoneConnectionStep(
-        id = "manage", title = "Linear", lines = listOf("mcp.linear.app · 3 actions"), how = emptyList(), choices = emptyList(), notes = emptyList(), links = emptyList(),
+        id = "manage", title = "Linear", lines = listOf("mcp.linear.app\u20033 actions"), how = emptyList(), choices = emptyList(), notes = emptyList(), links = emptyList(),
         buttons = listOf(Button("again", "Sign in again", Tone.Plain), Button("check", "Check now", Tone.Plain), Button("remove", "Disconnect", Tone.Danger), Button("close", "Close", Tone.Plain)),
         rules = Rules(
             "What it may do without asking", "Change these in Settings → Integrations, in Infinitary on a computer.",

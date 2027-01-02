@@ -93,6 +93,8 @@ test("verified folder work finishes through its owner and preserves the project"
     repoDir,
     worktreeDir: "",
     branch: "",
+    // With no conversation, the launch takes it for a start that began nothing and runs a crewmate.
+    sessionFile: "folderwork.jsonl",
     shape: {
       kind: "chore",
       kind_source: "test",

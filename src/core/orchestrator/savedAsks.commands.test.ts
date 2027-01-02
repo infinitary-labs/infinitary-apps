@@ -98,7 +98,7 @@ async function withTask({
               title: "Review the CSV export",
               status: "running" as const,
               parentId: "export",
-              shape: { kind: "review" as const, review_of: "export" },
+              shape: { kind: "review" as const },
               model: { provider: "anthropic-claude", id: "claude-opus-5" },
               worktreeDir: "/work/export-review",
               sessionFile: "/sessions/export-review.jsonl",

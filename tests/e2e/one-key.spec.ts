@@ -91,12 +91,13 @@ test("one typed key serves the connection and a crewmate, through Replace, Remov
     await typeCloudKey(form, "boat", key);
     await expect(cloudRow(page, "boat")).toContainText(m.integrationsCloudRunning({ count: 0 }));
   };
+  /** The connection opened: its row with what the app draws beneath it, such as its key's secret. */
   const openRow = async () => {
     await runFromSearch(app, page, "settings.integrations");
     const toggle = integrations.locator('[data-integration-toggle="boat"]');
     await expect(toggle).toBeVisible();
     if ((await toggle.getAttribute("aria-expanded")) !== "true") await pressKey(toggle, "Enter");
-    return cloudRow(page, "boat");
+    return cloudRow(page, "boat").locator("..");
   };
   const openSecret = async () => {
     await runFromSearch(app, page, "settings.secrets");
@@ -292,9 +293,9 @@ test("one typed key serves the connection and a crewmate, through Replace, Remov
     expect((await view()).entries).toEqual([]);
     expect(savedText(join(userDataDir, "secrets", "values"))).toEqual([]);
     const sent = stand.asked.length;
-    await openRow();
+    const connection = await openRow();
     await expect(cloudNewKey(page, "boat")).toContainText(m.secretsKeyMissing());
-    await shoot(cloudRow(page, "boat"), "after-key-forgotten");
+    await shoot(connection, "after-key-forgotten");
     expect(await crewmateAsks(ref).catch(() => "refused")).not.toBe("waiting");
     expect(stand.asked.slice(sent)).toEqual([]);
   });

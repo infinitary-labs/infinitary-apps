@@ -215,7 +215,7 @@
   "cardBrowserBlockedLocalHeld": "Aplikace Infinitary zablokovala adresu {site}: je to program na počítači s prohlížečem. Vraťte ovládání a člen posádky pak stránce může povolit přístup k němu.",
   "cardBrowserBlockedPolicy": "Vaše organizace zablokovala web {site} v prohlížečích úkolů.",
   "cardBrowserBlockedPrivate": "Aplikace Infinitary zablokovala adresu {site}, protože je v soukromé síti. Prohlížeč úkolu se na soukromý web dostane jen přes jeho název, a to až když tento název povolíte v Nastavení.",
-  "cardBrowserChromeAway": "Váš Chrome je otevřený, ale rozšíření Infinitary v něm neodpovídá. Zkuste to za chvíli znovu.",
+  "cardBrowserChromeAway": "Váš Chrome je otevřený, ale rozšíření Infinitary v něm neodpovídá. Až odpoví, nechte člena posádky, ať se zeptá znovu.",
   "cardBrowserChromeClosed": "Váš Chrome je zavřený.",
   "cardBrowserChromeHeld": "Infinitary kartu pustilo, takže nic, co tam děláte, neslyší ani nezaznamenává.",
   "cardBrowserChromeHeldPage": "Tato karta je vaše, ve vašem Chromu ({computer}).",

@@ -194,7 +194,7 @@
   "cardBrowserBlockedLocalHeld": "Infinitary 已阻止 {site}，它是浏览器所在电脑上的一个程序。交还控制后，船员可以让页面访问它。",
   "cardBrowserBlockedPolicy": "你的组织在任务浏览器中阻止了 {site}。",
   "cardBrowserBlockedPrivate": "Infinitary 已阻止私有网络上的地址 {site}。任务浏览器只能通过名称访问私有站点，需在设置中允许该名称。",
-  "cardBrowserChromeAway": "你的 Chrome 已打开，但其中的 Infinitary 扩展程序没有响应。请稍后再试。",
+  "cardBrowserChromeAway": "你的 Chrome 已打开，但其中的 Infinitary 扩展程序没有响应。等它响应后，让船员重新询问。",
   "cardBrowserChromeClosed": "你的 Chrome 已关闭。",
   "cardBrowserChromeHeld": "Infinitary 已放开这个标签页，你在那里做的任何事都不会被监听或记录。",
   "cardBrowserChromeHeldPage": "这个标签页归你，在 {computer} 上你的 Chrome 里。",

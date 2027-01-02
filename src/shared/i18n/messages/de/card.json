@@ -201,7 +201,7 @@
   "cardBrowserBlockedLocalHeld": "Infinitary hat {site} blockiert, ein Programm auf dem Computer des Browsers. Gib die Kontrolle zurück, dann kann das Crewmitglied die Seite dorthin lassen.",
   "cardBrowserBlockedPolicy": "Deine Organisation hat {site} in Aufgabenbrowsern blockiert.",
   "cardBrowserBlockedPrivate": "Infinitary hat {site} blockiert, eine Adresse in einem privaten Netzwerk. Ein Aufgabenbrowser erreicht eine private Seite nur über ihren Namen, wenn du diesen Namen in den Einstellungen erlaubst.",
-  "cardBrowserChromeAway": "Dein Chrome ist offen, aber die Infinitary-Erweiterung darin antwortet nicht. Versuch es gleich noch einmal.",
+  "cardBrowserChromeAway": "Dein Chrome ist offen, aber die Infinitary-Erweiterung darin antwortet nicht. Sobald sie antwortet, lass das Crewmitglied noch einmal fragen.",
   "cardBrowserChromeClosed": "Dein Chrome ist geschlossen.",
   "cardBrowserChromeHeld": "Infinitary hat den Tab losgelassen, also wird nichts gehört oder aufgezeichnet, was du dort tust.",
   "cardBrowserChromeHeldPage": "Dieser Tab gehört dir, in deinem Chrome auf {computer}.",

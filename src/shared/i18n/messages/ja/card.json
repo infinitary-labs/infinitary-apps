@@ -194,7 +194,7 @@
   "cardBrowserBlockedLocalHeld": "Infinitary が {site} をブロックしました。ブラウザーのコンピューター上のプログラムです。操作を返すと、乗組員がページからそこへ届くようにできます。",
   "cardBrowserBlockedPolicy": "組織がタスクのブラウザーで {site} をブロックしました。",
   "cardBrowserBlockedPrivate": "Infinitary がプライベートネットワーク上のアドレス {site} をブロックしました。タスクのブラウザーは、プライベートなサイトに名前でだけ届きます。その名前を設定で許可してください。",
-  "cardBrowserChromeAway": "Chrome は開いていますが、中の Infinitary 拡張機能が応答しません。少ししてからもう一度お試しください。",
+  "cardBrowserChromeAway": "Chrome は開いていますが、中の Infinitary 拡張機能が応答しません。応答するようになったら、乗組員にもう一度尋ねさせてください。",
   "cardBrowserChromeClosed": "Chrome は閉じています。",
   "cardBrowserChromeHeld": "Infinitary はこのタブから手を離したので、そこでの操作は何も聞かれず、記録もされません。",
   "cardBrowserChromeHeldPage": "このタブは {computer} の Chrome であなたのものです。",

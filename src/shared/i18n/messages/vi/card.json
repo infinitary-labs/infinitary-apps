@@ -194,7 +194,7 @@
   "cardBrowserBlockedLocalHeld": "Infinitary đã chặn {site}, một chương trình trên máy tính chạy trình duyệt. Hãy trả lại quyền điều khiển để thủy thủ cho phép trang truy cập vào đó.",
   "cardBrowserBlockedPolicy": "Tổ chức của bạn đã chặn {site} trong trình duyệt tác vụ.",
   "cardBrowserBlockedPrivate": "Infinitary đã chặn {site}, một địa chỉ trong mạng riêng tư. Trình duyệt tác vụ chỉ mở trang riêng tư theo tên, sau khi bạn cho phép tên đó trong Cài đặt.",
-  "cardBrowserChromeAway": "Chrome của bạn đang mở, nhưng tiện ích Infinitary trong đó không phản hồi. Hãy thử lại sau giây lát.",
+  "cardBrowserChromeAway": "Chrome của bạn đang mở, nhưng tiện ích Infinitary trong đó không phản hồi. Khi tiện ích phản hồi, hãy bảo thủy thủ hỏi lại.",
   "cardBrowserChromeClosed": "Chrome của bạn đang đóng.",
   "cardBrowserChromeHeld": "Infinitary đã buông tab này, nên những gì bạn làm ở đó không bị nghe hay ghi lại.",
   "cardBrowserChromeHeldPage": "Tab này là của bạn, trong Chrome của bạn trên {computer}.",

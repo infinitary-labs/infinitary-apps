@@ -965,7 +965,7 @@ export function batchWakeKind(
   return wakeKindOf(inbox.get(oldest), sender?.(oldest));
 }
 
-/** What woke a turn Claude's client began by itself as its background job ended. */
+/** What woke a turn Claude's client began, or went on with, by itself as its background job ended. */
 const CLIENT_JOB_ENDED = "job-exit" satisfies WakeFacts["kind"];
 
 /**

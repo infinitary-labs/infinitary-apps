@@ -287,8 +287,9 @@ WHERE e.kind <> 'decided'`,
     // quota read names it (`panelAccountLabel`), from the latest quota
     // reading: never by its internal id, and never by `accountLabel`, which
     // for a Claude account is its sign-in email.
-    // `woken_by` is what woke the turn a row opens (docs/usage.md, "What woke
-    // it"), null on a turn's later rows and where the record names none.
+    // `woken_by` is what woke the turn a row opens, or the job's end a Claude
+    // turn went on for after its answer (docs/usage.md, "What woke it"); null
+    // on every other row and where the record names none.
     name: "v_usage_v1",
     columns: [
       "id",

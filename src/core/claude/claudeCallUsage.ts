@@ -57,7 +57,7 @@ export class ClaudeCallUsage {
   /** The running turn's own requests, a subagent's never among them. */
   private readonly own = new Set<string>();
   /**
-   * The running turn until its first record (`FmUsage.opensTurn`), with what
+   * The running turn until the record that takes its mark (`FmUsage.opensTurn`), with what
    * its first request said and every model its own requests may be booked
    * under: the one each reply names and the one the session says answers,
    * since a gateway can answer under a name of its own.
@@ -140,7 +140,7 @@ export class ClaudeCallUsage {
       if (typeof model === "string") this.opening.asked.models.add(this.modelId(model));
   }
 
-  /** The mark of the turn's first record, given once. */
+  /** The mark of the turn's first record, or of the first since a job's end made it go on, given once each. */
   private opens(): Pick<FmUsage, "opensTurn"> {
     const asked = this.opening?.asked;
     if (!asked) return {};

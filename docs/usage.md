@@ -134,7 +134,7 @@ A custom connection's own usage, price and context size come from its earlier pr
   A dropped attempt leaves the wake to the retry, and later requests in the run keep null, so a null wake is a pause inside a run or a record that names none.
   Claude's usage names no request kind, so its session says which record opens a turn (`FmUsage.opensTurn`, marked by `ClaudeCallUsage`) and the home gives that record the wake (`wakeTakenBy`).
   The opening record is the first of the turn's own conversation,
-  once per turn:
+  once per turn unless the turn goes on after its answer (below):
   a background subagent's record never takes the wake,
   wherever it arrives,
   and the late record of a turn already over takes none.

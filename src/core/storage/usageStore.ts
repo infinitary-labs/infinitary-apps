@@ -66,8 +66,8 @@ export type UsageInput = {
   usage: FmUsage;
   /**
    * The kind of inbox message that woke the run this turn request opened
-   * (`wakeTakenBy`); only on a run's first turn request, whose first row
-   * keeps it when several models served it.
+   * (`wakeTakenBy`), or the job's end a Claude turn went on for after its
+   * answer; the first row keeps it when several models served the request.
    */
   wokenBy?: string;
   /**

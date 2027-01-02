@@ -521,6 +521,19 @@ describe("what a stopped backup says", () => {
       },
     );
     expect(classifyFailure(lost)).toEqual({ text: m.backupFailed(), stops: false });
+    // The app's git endpoint listens on a random local port, and a name or port can hold 403.
+    const onPort = Object.assign(new Error("Command failed: git push"), {
+      cmd: "git push",
+      stderr:
+        "fatal: unable to access 'http://127.0.0.1:54031/forge/github.com/octo-org/panels403/': Failed to connect",
+    });
+    expect(classifyFailure(onPort)).toEqual({ text: m.backupFailed(), stops: false });
+    const refusedByStatus = Object.assign(new Error("Command failed: git push"), {
+      cmd: "git push",
+      stderr:
+        "fatal: unable to access 'https://github.com/acme/panels.git/': The requested URL returned error: 403",
+    });
+    expect(classifyFailure(refusedByStatus)).toEqual({ text: m.backupNoRights(), stops: true });
     const refused = Object.assign(new Error("Command failed: git push origin 9f1ab:refs/heads/x"), {
       cmd: "git push origin 9f1ab:refs/heads/x",
       stderr: "remote: Permission to acme/panels.git denied to someone.",

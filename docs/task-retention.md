@@ -15,7 +15,10 @@ This document is what keeps that durable record honest at scale: what is bounded
   No size keeps the board whole: a whole board of 30 rows is about 30 KiB on every write, which a view over a slow link waits behind, and the delta of one changed row is a few KiB (#356).
   The delta is a diff of two snapshots (`diffTaskBoards`), never a replay of the writer's bookkeeping, so a derived change with no write of its own (a blocker closing, a card leaving the stack) crosses like any other, and `applyTaskBoardDelta(prev, diff(prev, next))` equals `next` by construction (`src/shared/tasks.test.ts`, 200 seeded pairs; `taskProtocol.push.test.ts` over the real writer).
   A row the change did not reach is the same object on both boards (`docs/task-record.md`, the row cache), and the diff knows it by identity without serializing it, so the diff too costs the rows rebuilt and not the board.
-  A client whose board does not carry the delta's `baseSeq` has missed a push and resyncs from `inf:tasks:board`; the read executor does exactly that (`deltaFromPush` in `src/shared/reads.ts`), and so does the phone (`PhoneBoard.applying`).
+  A client whose board does not carry the delta's `baseSeq` has missed a push and resyncs from `inf:tasks:board`;
+  the read executor does exactly that (`deltaFromPush` in `src/shared/reads.ts`),
+  once a board already on its way cannot take the delta either,
+  and so does the phone (`PhoneBoard.applying`).
   The window's project list counts against the board the window already holds, folding the same pushes, and reads the board only when it holds none or missed a push (`firstmateReadApi` in `src/renderer/src/plugins/reads/appExecutor.ts`).
   The first push, and the first push after rows vanish (a purge, a failed spawn's discard), are snapshots: a delta needs a base.
 - **A view's first board read** leaves out the week's closed rows (`inf:tasks:board` with `{ closed: false }`, `boardWithoutClosed` in `src/shared/boardWithoutClosed.ts`).

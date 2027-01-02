@@ -57,7 +57,10 @@ A predicate is asked of the value held (`events`,
 so an entry re-reads only on what may move it;
 one that says no while a read is under way is asked again of the value that read brings,
 which may name what the held one did not.
-A read that started before a pushed value landed is dropped as stale; a delta that cannot apply (a gap, no value yet) falls back to a full read.
+A read that started before a pushed value landed is dropped as stale; a delta that cannot apply to the held value (a gap) falls back to a full read.
+A delta heard while a read is under way is also folded onto that read's answer,
+since a short push may pass a long answer on the link,
+and the read runs again only when a delta the held value could not take does not fit the answer either (`passedAnswer.bounded.test.ts` checks every order of up to five events).
 A pushed read (`valueFromPush` or `deltaFromPush`) runs once however many subscribe to the same request: they share one read and one held value, and a subscriber that arrives while it runs is handed that value with no read of its own.
 An entry may declare `narrows`: arguments that ask for less of the same value (`tasks.board` with `{ closed: false }`).
 Readers asking less share the whole readers' source; while only they read, it reads the lesser value, and the first whole reader to join makes it read the whole value once.

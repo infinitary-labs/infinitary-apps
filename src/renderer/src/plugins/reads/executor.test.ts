@@ -721,7 +721,7 @@ describe("ReadExecutor", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("folds a delta push onto the value it holds, re-reads on a gap or with no value, ignores a stale one (P5)", async () => {
+  it("folds a delta push onto the value it holds or the answer on its way, re-reads on a gap, ignores a stale one (P5)", async () => {
     const { fake, read, set, push } = api();
     type Value = { seq: number; n: number };
     type Delta = { baseSeq: number; seq: number; add: number };
@@ -753,33 +753,30 @@ describe("ReadExecutor", () => {
       {},
       { onValue: (v) => values.push(v), onError: () => {} },
     );
-    // A delta before the first read has landed: nothing to fold onto, so
-    // the read is asked for again and the delta is not delivered.
+    // A delta before the first read has landed: kept, and folded onto the
+    // answer as it lands, with no second read.
     push("inf:tasks:delta", { baseSeq: 1, seq: 2, add: 1 });
     await flush();
-    expect(values).toEqual([{ seq: 1, n: 10 }]);
+    expect(values).toEqual([{ seq: 2, n: 11 }]);
     await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
-    expect(read).toHaveBeenCalledTimes(2);
-    expect(values).toEqual([
-      { seq: 1, n: 10 },
-      { seq: 1, n: 10 },
-    ]);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(values).toEqual([{ seq: 2, n: 11 }]);
     // Contiguous deltas fold on, with no read.
-    push("inf:tasks:delta", { baseSeq: 1, seq: 2, add: 1 });
     push("inf:tasks:delta", { baseSeq: 2, seq: 3, add: 5 });
-    expect(values.slice(2)).toEqual([
-      { seq: 2, n: 11 },
+    push("inf:tasks:delta", { baseSeq: 3, seq: 4, add: 2 });
+    expect(values.slice(1)).toEqual([
       { seq: 3, n: 16 },
+      { seq: 4, n: 18 },
     ]);
-    expect(read).toHaveBeenCalledTimes(2);
+    expect(read).toHaveBeenCalledTimes(1);
     // A stale delta changes nothing and delivers nothing.
     push("inf:tasks:delta", { baseSeq: 1, seq: 2, add: 100 });
-    expect(values).toHaveLength(4);
+    expect(values).toHaveLength(3);
     // A gap: one read, and the fresh value replaces the held one.
     set({ seq: 9, n: 99 });
     push("inf:tasks:delta", { baseSeq: 7, seq: 8, add: 1 });
     await vi.advanceTimersByTimeAsync(COALESCE_MS * 2);
-    expect(read).toHaveBeenCalledTimes(3);
+    expect(read).toHaveBeenCalledTimes(2);
     expect(values.at(-1)).toEqual({ seq: 9, n: 99 });
     push("inf:tasks:delta", { baseSeq: 9, seq: 10, add: 1 });
     expect(values.at(-1)).toEqual({ seq: 10, n: 100 });

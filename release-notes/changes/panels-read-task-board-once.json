@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "panels-read-task-board-once",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "Panels load your tasks once, even while tasks change",
+      "body": "When a task changed while a panel was still loading your tasks, the panel threw that answer away and loaded all of them again, sometimes several times in a row. It now adds the change to the answer on its way. With a long task history, panels on a phone or another computer catch up sooner and use less data.",
+      "noPicture": "This removes repeated loading; nothing on screen changes.",
+      "noDocsSite": "Panels show the same tasks as before; only how often they are loaded changes.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

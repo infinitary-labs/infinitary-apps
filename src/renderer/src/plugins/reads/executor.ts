@@ -22,6 +22,10 @@ import { renewWhileSeen, type Seen } from "./renewWhileSeen";
  * entry names as its VALUE (`valueFromPush`) is different: the payload is
  * handed to the subscriber the moment it arrives, with no window and no
  * read, and a read still in flight from before it is dropped as stale.
+ * A push that carries a CHANGE (`deltaFromPush`) may pass a read's answer
+ * on the link, so each one heard meanwhile is folded onto that answer, and
+ * the read runs again only when one the held value could not take does not
+ * fit the answer either.
  * Such a pushed read runs once however many read it: readers of the same
  * request share one run and one held value, and a reader that arrives
  * later is handed that value with no read of its own.
@@ -202,6 +206,11 @@ export class ReadExecutor {
     // answer may name what the held value did not, from before that was
     // heard, so each is asked again of the answer.
     let passedOver: Moves[] = [];
+    // Each step pushed to a value with deltas while a read is under way: a
+    // short push passes a long answer on the link, so the answer takes them too.
+    let ahead: ((value: unknown) => unknown | null)[] = [];
+    // One of those was a delta the held value could not take, so only the answer may.
+    let owed = false;
     // The value the subscriber holds, for a delta push to fold onto.
     let current: unknown;
     let hasValue = false;
@@ -242,6 +251,8 @@ export class ReadExecutor {
       resynced = false;
       inFlightLesser = narrows !== undefined && wholeReaders.size === 0;
       passedOver = [];
+      ahead = [];
+      owed = false;
       const started = delivered;
       const held = entry.held && hasValue && !heldUnfit ? entry.held.of(current) : undefined;
       heldUnfit = false;
@@ -259,7 +270,7 @@ export class ReadExecutor {
       result
         .then((value) => {
           if (disposed) return;
-          if (started !== delivered) {
+          if (started !== delivered && !entry.invalidate.deltaFromPush) {
             // A push landed first; a value a failed read still owes, what a resync
             // missed, or a reader still waiting for the whole value, is read again.
             if (forResync) resynced = true;
@@ -277,6 +288,16 @@ export class ReadExecutor {
               return;
             }
           }
+          for (const step of ahead) {
+            const stepped = step(next);
+            if (stepped === null) {
+              // A gap. What is held took every push unless one is owed.
+              if (owed || wantsWhole()) dirty = true;
+              if (started !== delivered) return;
+              break;
+            }
+            next = stepped;
+          }
           // Readers told their read failed are told it was read, though nothing moved.
           if (hasValue && !failed && sameValue?.(current, next)) return;
           deliver(next);
@@ -285,7 +306,7 @@ export class ReadExecutor {
         .catch((caught: unknown) => {
           if (!disposed) {
             failed = true;
-            if (retry) dirty = true;
+            if (retry || owed) dirty = true;
             const error: FrameError = {
               code: "read_failed",
               message: caught instanceof Error ? caught.message : String(caught),
@@ -362,7 +383,13 @@ export class ReadExecutor {
       // The push is the value: deliver it as it lands, no window, no read.
       detach.push(
         this.api.onPush(invalidate.valueFromPush, (payload) => {
-          if (disposed || (hasValue && sameValue?.(current, payload))) return;
+          if (disposed) return;
+          if (inFlight && invalidate.deltaFromPush) {
+            // It stands for every push before it.
+            ahead = [(value) => (sameValue?.(value, payload) ? value : payload)];
+            owed = false;
+          }
+          if (hasValue && sameValue?.(current, payload)) return;
           welcome = undefined;
           deliver(payload);
         }),
@@ -371,15 +398,18 @@ export class ReadExecutor {
     if (invalidate.deltaFromPush) {
       // The push is a change to the value: folded onto what the subscriber
       // holds and delivered as one; when it cannot be (no value yet, a gap
-      // in the sequence) the read runs again and the next delta lands on
-      // that fresh value. An unchanged result is a stale delta: nothing.
+      // in the sequence) the answer under way may still take it, and with
+      // none under way the read runs again and the next delta lands on that
+      // fresh value. An unchanged result is a stale delta: nothing.
       const { apply } = invalidate.deltaFromPush;
       detach.push(
         this.api.onPush(invalidate.deltaFromPush.channel, (payload) => {
           if (disposed) return;
+          if (inFlight) ahead.push((value) => apply(value, payload));
           const next = hasValue ? apply(current, payload) : null;
           if (next === null) {
-            refresh();
+            if (inFlight) owed = true;
+            else refresh();
             return;
           }
           if (next !== current) {

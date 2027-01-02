@@ -89,8 +89,10 @@ export type ReadInvalidation<A> = {
    * A push that carries a CHANGE to this read's value (task-system P5):
    * the host folds it onto the value the subscriber already holds with
    * `apply`, and delivers the result with no read. `apply` answers null
-   * when the change cannot be applied (a gap in the sequence, no value
-   * held yet), which is the host's cue to re-run the read instead.
+   * when the change cannot be applied (a gap in the sequence), which is the
+   * host's cue to re-run the read instead. While a read is under way the
+   * change is also folded onto its answer, which may take what the held
+   * value could not.
    */
   deltaFromPush?: {
     channel: Exclude<CorePushChannel, "inf:event">;

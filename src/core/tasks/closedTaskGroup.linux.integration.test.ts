@@ -92,7 +92,8 @@ describe.runIf(runsOnLinux(userSystemd))("the close of a task with real Linux gr
       systemdRun: "/usr/bin/systemd-run",
       runtimeDir,
       oomPolicy: false,
-      expandOption: false,
+      // systemd takes the option from version 254, and from 258 changes a program's words without it.
+      expandOption: Number(/^systemd (\d+)/.exec(userctl("--version"))?.[1]) >= 254,
       ...crewCeiling(totalmem()),
     };
     resetCrewGroups(on);

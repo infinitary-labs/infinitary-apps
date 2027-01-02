@@ -109,9 +109,11 @@ export async function startPhoneIntegrations() {
     "GET integrations-state": state,
     "POST integrations-approve": approve,
     "POST integrations-bring-back": bringBack,
-    // The computer runs a secret store that has no keyring yet, which the phone then makes.
-    "POST integrations-no-keyring": async () => {
+    // The computer runs a secret store that has no keyring yet, which the phone then makes. The phone joined
+    // before, so the computer says its Secrets changed, as it does for every change of its own.
+    "POST integrations-no-keyring": async (core) => {
       custody.lacks = "no-keyring";
+      core.events.emit("inf:secrets:changed", {});
       return { ok: true };
     },
     // A server's secret store can take half a minute to say what it can keep, and then says it.

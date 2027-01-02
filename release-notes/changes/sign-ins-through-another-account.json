@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "crewmates",
       "title": "A sign-in made through another account is kept too",
-      "body": "When you sign in to a site through another account and return control of the task browser, the account now gets its own question and its own line under Signed-in sites, so later tasks can use it on that account's pages.",
+      "body": "When you sign in to a site through another account in Infinitary's window on a computer and return control of the task browser, the account now gets its own question and its own line under Signed-in sites, so later tasks can use it on that account's pages.",
       "picture": {
         "dark": "sign-ins-through-another-account-dark.webp",
         "light": "sign-ins-through-another-account-light.webp",

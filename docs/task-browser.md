@@ -1924,6 +1924,8 @@ one typed into an installed browser's own window,
 which sends Infinitary no press,
 and one a page stores with no page load before Return control,
 since the cookies are read as pages open.
+Only the desktop window asks about accounts:
+the phone apps' Return control question names the page's site alone, so an account signed in through there is not kept.
 
 Return control keeps each account the question showed as an entry of its own (`SavedSignInGrants.keep`),
 with its own rule and the names acted on or passed through under it as `via`,

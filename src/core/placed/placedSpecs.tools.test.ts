@@ -1,6 +1,5 @@
 import type { PlacedSpec } from "@shared/work";
 import { expect, it } from "vitest";
-import { RUN_THERE_TOOLS } from "../pi/crewmateTaskTools";
 import { withToolsNow } from "./placedSpecs";
 
 /**
@@ -10,9 +9,16 @@ import { withToolsNow } from "./placedSpecs";
  * (docs/image-generation.md), videos (docs/video-generation.md) and guides
  * (`crewGuides.ts`).
  */
-const RUN_THERE = Object.keys(RUN_THERE_TOOLS);
-const NAMES = ["report", "note_progress", "file_followup", ...RUN_THERE];
-const BESIDE = new Set(RUN_THERE);
+const NAMES = [
+  "report",
+  "note_progress",
+  "file_followup",
+  "web_search",
+  "generate_image",
+  "generate_video",
+  "guide",
+];
+const BESIDE = new Set(["web_search", "generate_image", "generate_video", "guide"]);
 
 const SUBSETS = Array.from({ length: 2 ** NAMES.length }, (_, mask) =>
   NAMES.filter((_, bit) => mask & (1 << bit)),
@@ -44,5 +50,5 @@ it("keeps the run-there tools a conversation opened with and takes the rest from
       cases += 1;
     }
   }
-  expect(cases).toBe(SUBSETS.length + SUBSETS.length * SUBSETS.length);
+  expect(cases).toBe(128 + 128 * 128);
 });

@@ -299,7 +299,7 @@ struct PhonePhotoObservation {
             XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue)).firstMatch
         focusForPhoneTyping(box, in: app)
     }
-    XCTAssertTrue(waitForPhonePress(photos)); tapOnPhone(photos)
+    openPhonePhotoLibrary(from: photos, app: app)
     choosePhoneLibraryPhoto(app: app)
     // INF-662 piece 2: with other simulators beside this one, Photos has taken just over 10 seconds
     // to hand the picked photo's bytes over; the chip appears once they have loaded.
@@ -365,13 +365,7 @@ extension PhoneJourney {
 /// INF-5608 piece 2: a library photo added to a card's field, through its photo menu's Choose photos; its chip appears
 /// once Photos handed the bytes over, as the message box's does.
 @MainActor func addPhoneCardPhoto(app: XCUIApplication) {
-    let menu = app.buttons["reply-photos"]
-    XCTAssertTrue(waitForPhonePress(menu), app.debugDescription); tapOnPhone(menu)
-    guard let item = [app.buttons["choose-photos"], app.menuItems["choose-photos"]].first(where: { $0.waitForPresence(timeout: 5) }) else {
-        XCTFail("The card's photo menu offers no Choose photos\n\(app.debugDescription)")
-        return
-    }
-    tapOnPhone(item)
+    openPhonePhotoLibrary(from: app.buttons["reply-photos"], app: app)
     choosePhoneLibraryPhoto(app: app)
     XCTAssertTrue(app.buttons["reply-photo-chip"].waitForPresence(timeout: 30), app.debugDescription)
 }
@@ -383,6 +377,51 @@ extension PhoneJourney {
     XCTAssertTrue(waitForPhonePress(photos), app.debugDescription); tapOnPhone(photos)
     choosePhoneLibraryPhoto(app: app)
     XCTAssertTrue(app.buttons["steer-photo-chip"].waitForPresence(timeout: 30), app.debugDescription)
+}
+
+extension PhoneJourney {
+    /// #1293: the focused message box's photo menu offers Take photo exactly where iOS reports a camera, and docs/keyboard.md,
+    /// "A new feature": its two choices from the keys, Option-Command-P for the library and Option-Command-T for the camera.
+    /// Leaves the library's first photo and `words` waiting in the box.
+    func addPhoneJourneyPhotoByKeys(_ words: String) async throws {
+        let input = app.textFields["message-box"], chips = app.buttons.matching(identifier: "photo-chip")
+        let choose = app.buttons["choose-photos"], take = app.buttons["take-photo"]
+        let camera = UIImagePickerController.isSourceTypeAvailable(.camera)
+        focusForPhoneTyping(input, in: app); input.typeText(words)
+        XCTAssertTrue(waitForPhonePress(app.buttons["add-photos"]), app.debugDescription); tapOnPhone(app.buttons["add-photos"])
+        XCTAssertTrue(choose.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(take.exists, camera, "Take photo stands in the menu only where iOS reports a camera\n\(app.debugDescription)")
+        waitForSteadyTarget(choose)
+        try await pressKeyThroughHome("escape")
+        XCTAssertTrue(choose.waitForAbsence(timeout: 10), "Escape closes the menu\n\(app.debugDescription)")
+
+        focusForPhoneTyping(input, in: app)
+        try await pressPhoneKey("p", modifiers: [.command, .option], in: app)
+        choosePhoneLibraryPhoto(app: app)
+        XCTAssertTrue(chips.firstMatch.waitForPresence(timeout: 30), app.debugDescription)
+        if camera {
+            focusForPhoneTyping(input, in: app)
+            try await pressPhoneKey("t", modifiers: [.command, .option], in: app)
+            let shutter = app.buttons["Take Picture"]
+            XCTAssertTrue(shutter.waitForPresence(timeout: 15), "Option-Command-T opens the camera\n\(app.debugDescription)")
+            let close = app.buttons.matching(NSPredicate(format: "label == 'Cancel' OR label == 'Dismiss'")).firstMatch
+            waitForSteadyTarget(close)
+            tapOnPhone(close.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)))
+            XCTAssertTrue(shutter.waitForAbsence(timeout: 10), app.debugDescription)
+        }
+        XCTAssertEqual(chips.count, 1, "A camera closed without a picture adds none")
+        XCTAssertEqual(input.value as? String, words, "The keys that open the library and the camera type nothing")
+    }
+}
+
+/// Opens the library from the photo menu the message box and a card's field share, through its Choose photos.
+@MainActor func openPhonePhotoLibrary(from menu: XCUIElement, app: XCUIApplication) {
+    XCTAssertTrue(waitForPhonePress(menu), app.debugDescription); tapOnPhone(menu)
+    guard let item = [app.buttons["choose-photos"], app.menuItems["choose-photos"]].first(where: { $0.waitForPresence(timeout: 5) }) else {
+        XCTFail("The photo menu offers no Choose photos\n\(app.debugDescription)")
+        return
+    }
+    tapOnPhone(item)
 }
 
 /// Chooses the library's first photo in the open picker and adds it.

@@ -154,12 +154,14 @@ Elle revient aussi quand la fenêtre s’élargit suffisamment.
 ## Parler à votre second {#talk-to-your-first-mate}
 
 La zone de message se trouve au bas de **Accueil**.
-Tapez, ou utilisez la dictée de votre clavier, et joignez des photos de votre photothèque.
+Tapez, ou utilisez la dictée de votre clavier, et joignez des photos : le bouton des photos propose **Choisir des photos** et, si votre appareil a une caméra, **Prendre une photo**.
+Le bouton des photos de l’app Android propose la même chose.
 Un message prend des photos jusqu’à 25 Mo au total ; depuis un ordinateur doté d’une version plus ancienne d’Infinitary, il en prend quatre.
 Dans la fiche d’une tâche, la zone au pied de son onglet **Équipier** prend aussi des photos, et les envoie même sans rien taper.
 Touchez une photo en attente d’envoi pour la voir en plein écran et y parcourir les autres.
 **Retirer du message**, ou la croix au coin de la photo, retire une photo.
 Avec un clavier, appuyez sur Tab dans la zone pour atteindre les photos, sur Return pour en ouvrir une et sur Échap pour la fermer.
+Dans la zone, ⌥⌘P ouvre vos photos et ⌥⌘T ouvre l'appareil photo.
 Vos derniers messages et les réponses de votre second s’affichent au-dessus de la zone.
 
 Appuyez sur l’icône de téléphone à côté de la zone de message vide pour appeler votre second et lui parler à voix haute, avec le modèle de voix en direct choisi sur votre ordinateur ([Appeler votre second](/fr/the-first-mate/#call-your-first-mate)).

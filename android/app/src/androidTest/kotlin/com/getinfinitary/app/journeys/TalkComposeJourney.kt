@@ -2,6 +2,7 @@ package com.getinfinitary.app.journeys
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.pm.PackageManager
 import android.graphics.Rect
 import android.os.PersistableBundle
 import android.view.KeyEvent
@@ -15,7 +16,8 @@ import org.junit.runner.RunWith
 import java.util.regex.Pattern
 
 /**
- * The `talk-compose` part (scripts/android-test-plan.ts), what the iPhone's `testComposeAndSend` checks: a library photo
+ * The `talk-compose` part (scripts/android-test-plan.ts), what the iPhone's `testComposeAndSend` checks: the photo button
+ * offers Take photo where the device has a camera, and the keys reach it; a library photo
  * and typed words stay in Home's message box across the tabs, a turn on its side and the computer's sheet, where
  * Ctrl+Enter sends nothing; a tap on the waiting photo opens it full screen and only its cross removes it; a copied picture pastes in as one more photo; the ask goes to the Mac with both photos and
  * the card in view; the reply line opens the Conversation at that round, which keeps the saved words and sends nothing;
@@ -38,9 +40,11 @@ class TalkComposeJourney : TalkJourney() {
         val words = fixture.getString("text")
         // Beside a card the box at rest draws no Photos button; focus draws it.
         focusMessageBox()
+        photoMenu()
         choosePhoto(By.res("photos-button"), "photo-chip")
         type(By.res("message-input"), words)
         picture("message-and-photo")
+        takePhotoFromTheKeys(words)
         val beforeDraft = writes(talkState()).size
         composerDraft(words)
         fact("Ctrl+Enter behind the computer's sheet sends no hidden composer request") {
@@ -80,6 +84,47 @@ class TalkComposeJourney : TalkJourney() {
         takeBack(fixture.getString("takeBackWords"))
         interrupts(fixture.getString("hangWords"), fixture.getString("hangAnswer"))
         requireEveryFact()
+    }
+
+    /** #1293: where Android reports a camera, the photo button's menu offers Take photo beside the library. */
+    private fun photoMenu() {
+        if (!instrumentation.targetContext.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) return
+        tap(By.res("photos-button"))
+        requireVisible(By.res("choose-photos"), "Choose photos in the photo button's menu")
+        requireVisible(By.res("take-photo"), "Take photo in the photo button's menu")
+        picture("photo-menu")
+        back()
+        requireThat(waitForGone(By.res("choose-photos")), "The photo menu stayed open after Back")
+    }
+
+    /**
+     * #1293 by keys alone (docs/keyboard.md, "A new feature"): Shift+Tab, Enter and the arrows reach the camera from the
+     * field. Each journey starts on a fresh install, so Android asks about the camera before any camera app opens, and
+     * Back leaves the question with no photo taken.
+     */
+    private fun takePhotoFromTheKeys(words: String) {
+        if (!instrumentation.targetContext.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) return
+        tap(By.res("message-input"))
+        pressUntilFocused("photos-button", KeyEvent.KEYCODE_TAB, KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON)
+        device.pressKeyCode(KeyEvent.KEYCODE_ENTER)
+        requireVisible(By.res("take-photo"), "Take photo in the menu Enter opened")
+        pressUntilFocused("take-photo", KeyEvent.KEYCODE_DPAD_DOWN)
+        device.pressKeyCode(KeyEvent.KEYCODE_ENTER)
+        requireVisible(By.res(CAMERA_QUESTION), "Android's question about the camera", 20_000)
+        picture("take-photo-from-the-keys")
+        back()
+        requireThat(waitForGone(By.res(CAMERA_QUESTION)), "The camera question stayed after Back")
+        requireWords(By.res("message-input"), words, "The box's words after the camera question")
+        requireThat(count(By.res("photo-chip")) == 1, "The box's photo after the camera question")
+    }
+
+    private fun pressUntilFocused(tag: String, key: Int, meta: Int = 0) {
+        repeat(6) {
+            if (exists(By.res(tag).focused(true))) return
+            device.pressKeyCode(key, meta)
+            CardNodes.awaitSettled()
+        }
+        requireThat(exists(By.res(tag).focused(true)), "The keys never reached $tag\n${dump()}")
     }
 
     private fun talkState() = home("talk-state", method = "GET")
@@ -570,5 +615,6 @@ class TalkComposeJourney : TalkJourney() {
     private companion object {
         /** SystemUI's `ClipboardListener.EXTRA_SUPPRESS_OVERLAY`, which it honours only on an emulator or from the shell. */
         const val SUPPRESS_CLIPBOARD_PREVIEW = "com.android.systemui.SUPPRESS_CLIPBOARD_OVERLAY"
+        val CAMERA_QUESTION: Pattern = Pattern.compile("com\\..*permissioncontroller:id/permission_deny_button")
     }
 }

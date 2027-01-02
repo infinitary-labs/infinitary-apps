@@ -1,11 +1,16 @@
 package com.getinfinitary.app
 
+import android.Manifest
+import android.app.Activity
 import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ContentValues
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.net.Uri
 import android.provider.MediaStore
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
@@ -13,6 +18,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -20,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.core.content.FileProvider
 import androidx.test.core.app.ApplicationProvider
 import com.getinfinitary.app.scene.CrewSceneHost
 import com.getinfinitary.kit.JoinedMac
@@ -41,9 +48,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.serialization.json.JsonElement
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.util.ReflectionHelpers
 
 abstract class PhoneScreenFixture {
     @get:Rule val compose = createComposeRule()
@@ -54,6 +64,9 @@ abstract class PhoneScreenFixture {
     protected val mac = JoinedMac(listOf("192.168.1.20:47623"), "a".repeat(43), "phone-1", "Studio")
 
     @Before fun words() { PhoneWords.source = ResourceWords(context.resources, context.packageName) }
+
+    /** FileProvider keeps an app's folders for the whole process, and Robolectric gives each test new ones it then refuses. */
+    @Before fun forgetLentFolders() = ReflectionHelpers.getStaticField<MutableMap<*, *>>(FileProvider::class.java, "sCache").clear()
 
     @After fun end() = scope.cancel()
 
@@ -193,6 +206,34 @@ abstract class PhoneScreenFixture {
         }))
         resolver.openOutputStream(screenshot)!!.use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newUri(resolver, "Screenshot", screenshot))
+    }
+
+    private val activity get() = (compose as AndroidComposeTestRule<*, *>).activity as ComponentActivity
+
+    protected fun deviceCamera(present: Boolean, granted: Boolean) {
+        shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA_ANY, present)
+        if (granted) shadowOf(context).grantPermissions(Manifest.permission.CAMERA) else shadowOf(context).denyPermissions(Manifest.permission.CAMERA)
+    }
+
+    protected fun openedForAnswer(): String? = requireNotNull(shadowOf(activity).nextStartedActivityForResult).intent.action
+
+    /** With no app to answer it, a launch throws as Android's does; Robolectric otherwise lets any launch through. */
+    protected fun noAppAnswersACapture() = shadowOf(context).checkActivities(true)
+
+    protected fun cameraSavesAPhoto() {
+        compose.waitForIdle()
+        val capture = requireNotNull(shadowOf(activity).nextStartedActivityForResult) { "No camera opened" }
+        assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, capture.intent.action)
+        val saveTo = requireNotNull(capture.intent.getParcelableExtra(MediaStore.EXTRA_OUTPUT, Uri::class.java))
+        context.contentResolver.openOutputStream(saveTo)!!.use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        shadowOf(activity).receiveResult(capture.intent, Activity.RESULT_OK, null)
+    }
+
+    protected fun personRefusesTheCamera() {
+        compose.waitForIdle()
+        val asked = requireNotNull(shadowOf(activity).lastRequestedPermission) { "Android asked for nothing" }
+        assertEquals(listOf(Manifest.permission.CAMERA), asked.requestedPermissions.toList())
+        activity.onRequestPermissionsResult(asked.requestCode, asked.requestedPermissions, intArrayOf(PackageManager.PERMISSION_DENIED))
     }
 }
 

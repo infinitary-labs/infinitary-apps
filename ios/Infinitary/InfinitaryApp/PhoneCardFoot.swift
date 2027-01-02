@@ -379,12 +379,7 @@ extension PhoneCardPane {
                     .accessibilityIdentifier("point-at")
                     .disabled(host.changing || !host.cardReady || host.failure != nil)
                 }
-                Menu {
-                    Button { libraryOpen = true } label: { Label(PhoneMessages.phoneCardsChoosePhotos(), systemImage: "photo.on.rectangle") }.accessibilityIdentifier("choose-photos")
-                    if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                        Button { cameraOpen = true } label: { Label(PhoneMessages.phoneCardsTakePhoto(), systemImage: "camera") }
-                    }
-                } label: {
+                Menu { PhonePhotoMenuItems(libraryOpen: $libraryOpen, cameraOpen: $cameraOpen) } label: {
                     Label(PhoneMessages.phoneCardsAddPhotos(), systemImage: "photo").labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                 }
                 .disabled(!PhonePictureBudget.hasRoom(held: photos.map(\.data.count), sets: session.homeTakesPictureSets) || host.changing)

@@ -384,9 +384,7 @@ extension PhoneJourney {
     private func composeAndSend() async throws {
         let fixture = try await home("talk-fixture")
         let words = try XCTUnwrap(fixture["text"] as? String)
-        addPhoneJourneyPhoto(app: app)
-        let input = app.textFields["message-box"]
-        focusForPhoneTyping(input, in: app); input.typeText(words)
+        try await addPhoneJourneyPhotoByKeys(words)
         picture("message-and-photo")
         let beforeDraft = try await home("talk-state", method: "GET")
         try await verifyComposerDraft(words)

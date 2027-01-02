@@ -342,7 +342,7 @@
   "phonePanelWebCannotAsk": "Un panneau ne peut pas demander cela sur ce téléphone.",
   "phonePanelWebCannotDo": "Un panneau ne peut pas faire cela sur ce téléphone.",
   "phonePanelWebTooLarge": "Le panneau est trop grand.",
-  "phonePromptCamera": "Infinitary scanne le code que vous ouvrez dans Appareils sur votre ordinateur pour que ce téléphone puisse le rejoindre, et prend les photos que vous ajoutez à une réponse. Quand vous appuyez sur Autoriser sur une carte, cette carte utilise la caméra tant qu’elle est ouverte.",
+  "phonePromptCamera": "Infinitary scanne le code que vous ouvrez dans Appareils sur votre ordinateur pour que ce téléphone puisse le rejoindre, et prend les photos que vous ajoutez à un message ou à une réponse. Quand vous appuyez sur Autoriser sur une carte, cette carte utilise la caméra tant qu’elle est ouverte.",
   "phonePromptFaceId": "Infinitary demande Face ID avant chaque utilisation de vos secrets que vous autorisez depuis cet appareil.",
   "phonePromptLocalNetwork": "Infinitary trouve votre ordinateur et lit ses cartes et son Activité sur votre réseau, et liste ici les ordinateurs qui acceptent les connexions SSH lorsque vous les rejoignez par une adresse.",
   "phonePromptMicrophone": "Pendant un appel avec votre second, Infinitary envoie ce que vous dites à votre ordinateur, puis au modèle de voix en direct que vous avez choisi. Quand vous appuyez sur Autoriser sur une carte, cette carte utilise le micro tant qu’elle est ouverte.",

@@ -155,12 +155,14 @@ It also returns when the window widens enough.
 ## Talk to your first mate
 
 The message box sits at the foot of **Home**.
-Type, or use your keyboard's own dictation, and attach photos from your library.
+Type, or use your keyboard's own dictation, and attach photos: the photo button offers **Choose photos** and, where your device has a camera, **Take photo**.
+The Android app's photo button offers the same.
 A message takes photos up to 25 MB together; from a computer with an older version of Infinitary, it takes four.
 In a task's record, the box at the foot of its **Crewmate** tab takes photos too, and sends them even with nothing typed.
 Tap a photo waiting to be sent to see it full screen and go through the others there.
 **Remove from message**, or the cross on the photo's corner, takes a photo out.
 With a keyboard, press Tab in the box to reach the photos, Return to open one and Esc to close it.
+In the box, ⌥⌘P opens your photos and ⌥⌘T opens the camera.
 Your last messages and your first mate's replies show above the box.
 
 Press the phone beside the empty message box to call your first mate and talk out loud, in the live voice model picked on your computer ([Call your first mate](/the-first-mate/#call-your-first-mate)).

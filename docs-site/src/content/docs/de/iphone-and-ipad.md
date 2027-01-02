@@ -155,12 +155,14 @@ Sie kehrt auch zurück, wenn das Fenster breit genug wird.
 ## Mit deinem ersten Offizier sprechen {#talk-to-your-first-mate}
 
 Das Nachrichtenfeld sitzt am Fuß von **Übersicht**.
-Tipp, oder nutz das Diktieren deiner Tastatur, und hänge Fotos aus deiner Mediathek an.
+Tipp, oder nutz das Diktieren deiner Tastatur, und hänge Fotos an: Die Fototaste bietet **Fotos auswählen** und, wenn dein Gerät eine Kamera hat, **Foto aufnehmen**.
+Die Fototaste der Android-App bietet dasselbe.
 Eine Nachricht nimmt Fotos bis zu 25 MB zusammen; von einem Computer mit einer älteren Version von Infinitary nimmt sie vier.
 Im Protokoll einer Aufgabe nimmt auch das Feld am Fuß ihres Tabs **Crewmitglied** Fotos und sendet sie auch ohne Text.
 Tipp auf ein Foto, das aufs Senden wartet, um es im Vollbild zu sehen und dort durch die übrigen zu blättern.
 **Aus der Nachricht entfernen** oder das Kreuz an der Ecke des Fotos nimmt ein Foto heraus.
 Mit einer Tastatur drückst du im Feld Tab, um zu den Fotos zu kommen, Return, um eines zu öffnen, und Esc, um es zu schließen.
+Im Feld öffnet ⌥⌘P deine Fotos und ⌥⌘T die Kamera.
 Deine letzten Nachrichten und die Antworten deines ersten Offiziers erscheinen über dem Feld.
 
 Drück auf das Telefonsymbol neben dem leeren Nachrichtenfeld, um deinen ersten Offizier anzurufen und laut mit ihm zu sprechen, mit dem Live-Sprachmodell, das auf deinem Computer gewählt ist ([Deinen ersten Offizier anrufen](/de/the-first-mate/#call-your-first-mate)).

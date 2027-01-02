@@ -686,7 +686,8 @@ struct PhoneFlowRow: Layout {
     }
 }
 
-/// INF-1524, the captain's yes: a photo taken with the camera for a card's reply.
+/// A photo taken with the camera, for the message box or a card's field; card replies took it first (INF-1524, the
+/// captain's yes).
 struct PhoneCamera: UIViewControllerRepresentable {
     let take: (UIImage) -> Void
     @Environment(\.dismiss) private var dismiss

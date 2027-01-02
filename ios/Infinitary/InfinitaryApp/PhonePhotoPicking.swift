@@ -81,7 +81,25 @@ private struct PhonePhotoLibrary: UIViewControllerRepresentable {
     }
 }
 
-/// Pictures pasted into a box, weighed as picked photos are.
+/// The photo menu of the message box and a card's field: a saved photo, or a new one where the device has a camera.
+struct PhonePhotoMenuItems: View {
+    @Binding var libraryOpen: Bool
+    @Binding var cameraOpen: Bool
+    var keys = false
+
+    var body: some View {
+        Button { libraryOpen = true } label: { Label(PhoneMessages.phoneCardsChoosePhotos(), systemImage: "photo.on.rectangle") }
+            .keyboardShortcut(keys ? KeyboardShortcut("p", modifiers: [.command, .option]) : nil)
+            .accessibilityIdentifier("choose-photos")
+        if UIImagePickerController.isSourceTypeAvailable(.camera) {
+            Button { cameraOpen = true } label: { Label(PhoneMessages.phoneCardsTakePhoto(), systemImage: "camera") }
+                .keyboardShortcut(keys ? KeyboardShortcut("t", modifiers: [.command, .option]) : nil)
+                .accessibilityIdentifier("take-photo")
+        }
+    }
+}
+
+/// Pictures pasted into a box or taken with the camera, weighed as picked photos are.
 @MainActor func addPastedPhotos(_ pictures: [Data], to photos: Binding<[PhonePhoto]>, sets: Bool,
                                 failed: String) async -> String? {
     await addPhotos(pictures.map { bytes in { bytes } }, to: photos, sets: sets, failed: failed)

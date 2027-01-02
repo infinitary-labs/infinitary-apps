@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "own-chrome-late-answer",
+      "reason": "Corrects one notice of Your own Chrome, whose switch no installed app can turn on until the Infinitary extension is in the Chrome Web Store: after Open Chrome found no answer it said to try again, with nothing left to press, and now says to have the crewmate ask again. No released app could show it."
+    }
+  ]
+}

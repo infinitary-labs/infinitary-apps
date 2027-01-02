@@ -44,6 +44,7 @@ import { followProcessesGone } from "./processesGone";
 import { openWindowOnReopen } from "./runReopen";
 import { onStopSignals } from "./stopSignals";
 import { keepThroughShippedProgram } from "./taskKeeper";
+import { terminalHolderHost } from "./terminalHolder";
 import { windowsStdin } from "./windowsStdin";
 import { workContext } from "./workContext";
 
@@ -328,6 +329,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
         computer: hostname(),
       }),
     place,
+    terminals: terminalHolderHost(place.dataDir),
     // The background starts this app again as it was started here: the
     // installed app itself, or Electron with the checkout's folder.
     launcher,

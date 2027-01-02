@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { realpath, stat } from "node:fs/promises";
 import { homedir, userInfo } from "node:os";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { promisify } from "node:util";
 import { withoutSignIn } from "@shared/forge";
 import {
@@ -27,8 +27,9 @@ import { hostEnv, personEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { withoutModulePath } from "../storage/ownerOnly";
 import { onPath, terminalEnv } from "../terminalStep/opener";
-import { type PtyProcess, type PtyProgram, spawnPty } from "./pty";
-import type { Terminals } from "./terminals";
+import { shellName } from "./inFront";
+import type { PtyProgram } from "./pty";
+import type { AdoptedTerminal, Shells } from "./shells";
 
 const run = promisify(execFile);
 
@@ -37,7 +38,7 @@ const LEAVE_MS = 3000;
 /** How many runs' answers and ends are remembered for a window or a home that asks again. */
 const KEPT = 50;
 
-type Held = { terminal: HeldPersonTerminal; process: PtyProcess; closing?: "closed" | "policy" };
+type Held = { terminal: HeldPersonTerminal; closing?: "closed" | "policy" };
 
 export type PersonTerminalsOptions = {
   /** Whether this computer's administrator policy turns the terminal off now. */
@@ -47,17 +48,14 @@ export type PersonTerminalsOptions = {
   env?: () => NodeJS.ProcessEnv;
   /** The system's own entry for the account this service runs as. */
   account?: () => { shell: string | null };
-  spawn?: typeof spawnPty;
-  /** The command in front of a shell, empty at its prompt, or null where nothing tells. */
-  inFront?: (process: PtyProcess, shell: string) => Promise<string | null>;
 };
 
 /**
  * The terminals the person opened on this computer (docs/terminals.md, "Your
- * own terminals"), in the service that outlives every window: each a login
- * shell of the account this service runs as, at most
- * `TERMINALS_PER_COMPUTER` at once. Nothing here keeps what one shows or is
- * sent; `Terminals` holds it in memory until the shell ends.
+ * own terminals"): each a login shell of the account this service runs as,
+ * at most `TERMINALS_PER_COMPUTER` at once. Nothing here keeps what one shows
+ * or is sent; `Shells` holds it in memory until the shell ends, and hands
+ * back at a start the ones held since before it.
  */
 export class PersonTerminals {
   private readonly asked = new Map<string, Promise<PersonTerminalOpened>>();
@@ -67,11 +65,36 @@ export class PersonTerminals {
   private readonly ends = new Map<string, PersonTerminalEnd>();
   private readonly listening = new Map<string, ((end: PersonTerminalEnd) => void)[]>();
   private disposed = false;
+  /** Every terminal held since before this service is known here; absent where none can be. */
+  readonly ready: Promise<void> | undefined;
 
   constructor(
-    private readonly terminals: Terminals,
+    private readonly terminals: Shells,
     private readonly options: PersonTerminalsOptions,
-  ) {}
+  ) {
+    this.ready = terminals.adopted?.().then((held) => this.adopt(held));
+  }
+
+  private adopt(held: readonly AdoptedTerminal[]): void {
+    if (this.disposed) return;
+    for (const { terminal, end } of held) {
+      // The window whose answer the restart lost asks again, and opens no second shell.
+      keep(this.asked, terminal.run, Promise.resolve({ opened: true, terminal }));
+      if (end) {
+        this.held.set(terminal.run, { terminal });
+        this.gone(terminal.run, end);
+      } else this.hold(terminal);
+    }
+    // A policy that came while this service was away.
+    this.policyChanged();
+    if (held.length > 0) this.options.changed?.();
+  }
+
+  private hold(terminal: HeldPersonTerminal): void {
+    const { run } = terminal;
+    this.held.set(run, { terminal });
+    void this.terminals.ended(run).then((end) => this.gone(run, end));
+  }
 
   /** Opens `ask.run`, once however often it is asked. */
   open(ask: PersonTerminalOpen): Promise<PersonTerminalOpened> {
@@ -83,6 +106,12 @@ export class PersonTerminals {
   }
 
   private async start(ask: PersonTerminalOpen): Promise<PersonTerminalOpened> {
+    if (this.ready) {
+      await this.ready;
+      // Asked before this start's answer was lost to a restart, and held since.
+      const held = this.held.get(ask.run);
+      if (held) return { opened: true, terminal: held.terminal };
+    }
     if (this.options.off()) return { opened: false, why: "off" };
     if (this.held.size + this.starting.size >= TERMINALS_PER_COMPUTER)
       return { opened: false, why: "full" };
@@ -96,35 +125,26 @@ export class PersonTerminals {
       this.options.account ?? userInfo,
     );
     if (!program) return { opened: false, why: "no-terminal" };
-    const shell = shellName(program.program);
-    let process: PtyProcess | undefined;
+    const terminal: HeldPersonTerminal = {
+      run: ask.run,
+      folder,
+      home: await samePath(folder, home),
+      shell: shellName(program.program),
+      startedAt: Date.now(),
+    };
     try {
-      await this.terminals.open(
+      await this.terminals.openProgram(
         ask.run,
         { cols: ask.cols, rows: ask.rows },
-        async (size) => {
-          process = await (this.options.spawn ?? spawnPty)(program, size);
-          return process;
-        },
-        (made) => ({ running: () => runningIn(made, shell) }),
+        program,
+        terminal,
       );
     } catch (error) {
       console.warn(`A terminal could not start: ${(error as Error).message}`);
       return { opened: false, why: "no-terminal" };
     }
-    const terminal: HeldPersonTerminal = {
-      run: ask.run,
-      folder,
-      home: await samePath(folder, home),
-      shell,
-      startedAt: Date.now(),
-    };
-    this.held.set(ask.run, { terminal, process: process as PtyProcess });
+    this.hold(terminal);
     this.starting.delete(ask.run);
-    runsWithTheApp(
-      "follow-terminal",
-      this.terminals.ended(ask.run).then((end) => this.gone(ask.run, end)),
-    );
     // A policy or a stop that came while the shell started.
     if (this.disposed || this.options.off()) {
       this.close(ask.run, this.options.off() ? "policy" : "closed");
@@ -162,11 +182,12 @@ export class PersonTerminals {
    * one with a command in front of it stays open and the answer names it.
    */
   async end(run: string, sure: boolean): Promise<PersonTerminalEnded> {
+    await this.ready;
     await this.asked.get(run)?.catch(() => undefined);
     const held = this.held.get(run);
     if (!held || held.closing) return { ended: true };
     if (!sure) {
-      const running = await (this.options.inFront ?? inFrontOf)(held.process, held.terminal.shell);
+      const running = await this.terminals.inFront(run);
       if (running !== "" && this.held.has(run)) return { ended: false, running };
     }
     this.close(run, "closed");
@@ -187,6 +208,7 @@ export class PersonTerminals {
 
   /** How `run` ended, once it has; lost when this service holds no such terminal. */
   async closed(run: string): Promise<PersonTerminalEnd> {
+    await this.ready;
     await this.asked.get(run)?.catch(() => undefined);
     const end = this.ends.get(run);
     if (end || !this.held.has(run)) return end ?? { how: "lost" };
@@ -197,7 +219,9 @@ export class PersonTerminals {
 
   /** A policy that turns the terminal off ends each one open. */
   policyChanged(): void {
-    if (this.options.off()) for (const run of [...this.held.keys()]) this.close(run, "policy");
+    if (!this.options.off()) return;
+    for (const run of [...this.held.keys()]) this.close(run, "policy");
+    this.terminals.rest?.();
   }
 
   async places(projects: readonly TerminalProjectAsk[]): Promise<TerminalPlaceFacts> {
@@ -211,7 +235,7 @@ export class PersonTerminals {
     return { home, projects: there.flat(), ...(this.options.off() ? { off: true } : {}) };
   }
 
-  /** The service is going, and `Terminals.dispose` closes each shell with it. */
+  /** The service is going; `Shells.dispose` says what becomes of each shell. */
   dispose(): void {
     this.disposed = true;
   }
@@ -227,6 +251,7 @@ export async function answerPersonTerminalOrder(
     case PERSON_TERMINAL_OPEN_ORDER:
       return terminals.open(...personTerminalOrders[channel].request.parse(args));
     case PERSON_TERMINAL_LIST_ORDER:
+      await terminals.ready;
       return terminals.list();
     case PERSON_TERMINAL_END_ORDER: {
       const [{ run, sure }] = personTerminalOrders[channel].request.parse(args);
@@ -265,34 +290,6 @@ function loginShell(
     ? onPath(env)("powershell.exe")
     : env.SHELL || accountShell(account) || "/bin/sh";
   return program ? { program, args: [windows ? "-NoLogo" : "-l"], cwd, env } : undefined;
-}
-
-/** A program's name as a person knows it: no folder, no login mark, no extension. */
-function shellName(program: string): string {
-  return basename(program.replaceAll("\\", "/"))
-    .replace(/^-/, "")
-    .replace(/\.exe$/i, "");
-}
-
-function runningIn(process: PtyProcess, shell: string): string | undefined {
-  if (hostPlatform() === "win32" || !process.process) return undefined;
-  const name = shellName(process.process.split(" ")[0] ?? "");
-  return name === shell || name === "spawn-helper" ? "" : name;
-}
-
-/** Asks the system which job the terminal is given to, since a script can run under the shell's own name. */
-async function inFrontOf(process: PtyProcess, shell: string): Promise<string | null> {
-  const name = runningIn(process, shell);
-  if (name === undefined || process.pid === undefined) return null;
-  if (name) return name;
-  try {
-    const { stdout } = await run("ps", ["-o", "tpgid=", "-p", String(process.pid)], {
-      env: hostEnv(),
-    });
-    return Number(stdout.trim()) === process.pid ? "" : shell;
-  } catch {
-    return null;
-  }
 }
 
 async function isFolder(path: string): Promise<boolean> {

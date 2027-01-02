@@ -21,6 +21,7 @@ import {
   startServerGuard,
 } from "@core/silence/serverSide";
 import { clearPrivateTemp, type DataFolderPrivacy } from "@core/storage/ownerOnly";
+import { keepTerminals } from "@core/terminals/leaving";
 import { computerTrustSettled } from "@core/trustedRoots";
 import { runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
@@ -164,6 +165,7 @@ export class RunLife {
   /** A run whose first mate moved away or was reset ends with 0, and nothing starts it again here. */
   endForGood(lines: string[]): void {
     this.resets.forgetRunEntries();
+    keepTerminals(false);
     process.stdout.write(lines.map((line) => `${line}\n`).join(""));
     this.stops?.told();
     this.end = { reason: "quit", exitCode: 0, lines };

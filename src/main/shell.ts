@@ -14,6 +14,7 @@ import type { HostNotifications } from "@core/host";
 import type { Core } from "@core/index";
 import { hostPlatform } from "@core/platform";
 import { ComputerDictation } from "@core/storage/computerDictation";
+import { terminalsKept } from "@core/terminals/leaving";
 import { UnsentWords } from "@core/update/unsentWords";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import type { JoinOutcome, TakeOverOffer, ThisMac } from "@shared/devices";
@@ -172,6 +173,7 @@ export class Shell {
       name: options.deviceName,
       off: () => options.policy?.current().effective.disableTerminal === true,
       changed: () => options.broadcast("inf:terminals", {}),
+      ...(options.ownShells ? { shells: options.ownShells } : {}),
     });
     this.workGrant = new WorkGrant({
       workDir: options.work?.dataDir,
@@ -1209,7 +1211,7 @@ export class Shell {
     const mode = this.mode;
     this.mode = null;
     this.attendance?.stop();
-    this.ownTerminals.dispose();
+    const ownTerminalsLeft = this.ownTerminals.dispose({ ends: !terminalsKept() });
     this.dropLinks();
     if (mode?.kind === "view") await this.tailscale.stopView();
     if (mode?.kind === "beside") mode.beside.close();
@@ -1218,6 +1220,7 @@ export class Shell {
       mode.window?.close();
       await closeHome(mode);
     }
+    await ownTerminalsLeft;
   }
 
   private stopRemoteView(): void {

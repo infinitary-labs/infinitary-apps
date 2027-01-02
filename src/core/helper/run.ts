@@ -148,7 +148,10 @@ import { FIRST_MATE_LEFT_DIR } from "../tasks/leftBehind";
 import { leftBehindHere } from "../tasks/leftoverPrograms";
 import { runInTerminal } from "../terminalStep/opener";
 import { StepRuns } from "../terminalStep/stepRuns";
+import { HeldShells } from "../terminals/holder/heldShells";
+import { SERVICE_HOLDERS } from "../terminals/holder/holderLine";
 import { answerPersonTerminalOrder, PersonTerminals } from "../terminals/personTerminals";
+import type { Shells } from "../terminals/shells";
 import { answerTerminalOrder, terminalRunOf } from "../terminals/terminalRoutes";
 import { Terminals } from "../terminals/terminals";
 import { keepWorkBelowUi } from "../workPriority";
@@ -878,7 +881,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       });
     return conversations;
   };
-  const terminals = new Terminals();
+  const terminals: Shells = options.terminals
+    ? new HeldShells(join(dataDir, SERVICE_HOLDERS), options.terminals)
+    : new Terminals({}, options.spawnTerminal ? { spawn: options.spawnTerminal } : {});
   const openStep = (run: TerminalStepRun, opened?: () => void) =>
     runInTerminal(run, {
       platform: hostPlatform(),
@@ -888,7 +893,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const stepRuns = new StepRuns(openStep);
   const ownTerminals = new PersonTerminals(terminals, {
     off: () => heldPolicy.effective.disableTerminal === true,
-    ...(options.spawnTerminal ? { spawn: options.spawnTerminal } : {}),
   });
   const maintenance = new Set<Promise<unknown>>();
   const maintain = <T>(action: () => Promise<T>): Promise<T> => {
@@ -928,7 +932,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     awake?.dispose();
     takeOver?.dispose();
     ownTerminals.dispose();
-    terminals.dispose();
+    // Held for the next start, unless this computer runs no more work.
+    const terminalsLeft = terminals.dispose({ ends: how === "removed" || managed });
     moveReach.close();
     loadLine.dispose();
     const lineWritten = loadLine.written();
@@ -947,6 +952,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       Promise.all([
         leftSignedOut,
         lineWritten,
+        terminalsLeft,
         asksEnded,
         ...updates.pending(),
         conversations
@@ -1247,6 +1253,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       // A terminal of the app's own, which the home's windows draw (docs/terminals.md).
       if (isTerminalOrderChannel(channel)) {
         const run = terminalRunOf(args);
+        // Whose each is, which the gate below asks.
+        await ownTerminals.ready;
         if (run === undefined || !ownTerminals.has(run))
           return answerTerminalOrder(terminals, channel, args);
         gateTerminalUse(localYes, home);

@@ -340,13 +340,14 @@ export class TerminalSteps {
   /**
    * A run a start found still out: the app that waited for it is gone, so its
    * result can no longer arrive, and the step is offered again as unknown.
-   * One another computer's service holds runs on there, in the card's terminal
-   * or the person's own, and is waited for again.
+   * One in the app's own terminal may still run on its computer, as may one in
+   * the person's own terminal on another, and each is waited for again.
    */
   lost(taskId: string): void {
     const action = this.host.task(taskId)?.action;
     if (!action?.opened) return;
-    if ((action.opened.here || action.opened.held) && action.opened.computer !== TERMINAL_HOME_ID) {
+    const { here, held, computer } = action.opened;
+    if (here || (held && computer !== TERMINAL_HOME_ID)) {
       void this.follow(taskId, action, action.opened);
       return;
     }

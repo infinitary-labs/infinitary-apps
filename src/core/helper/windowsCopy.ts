@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { existsSync, mkdtempSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { powerShellWord } from "../devices/powerShellWord";
 import { hostEnv } from "../hostEnv";
@@ -12,6 +12,7 @@ import {
   windowsPowerShell,
   windowsPowerShellEnv,
 } from "../storage/ownerOnly";
+import { holderPrograms } from "../terminals/holder/heldShells";
 
 /**
  * A Windows PC's own copy (docs/helper.md, "A Windows PC's own copy"): the
@@ -149,8 +150,89 @@ export function sweepWindowsCopies(
   dataDir: string,
   keep: string | null,
 ): void {
+  // Terminals may still run from a copy an update replaced (docs/terminals.md, "The holder").
+  const kept = new Set(
+    [...(keep ? [keep] : []), ...holderPrograms(dataDir)].map((app) => dirname(app).toLowerCase()),
+  );
+  sweepCopies(
+    copies,
+    flavor,
+    `${markOf(dataDir)}-`,
+    (folder, name) =>
+      kept.has(folder) || (keep !== null && name.startsWith(terminalsCopyMark(dataDir))),
+  );
+}
+
+/** What the folder name of each copy the terminals' holder runs from starts with. */
+const terminalsCopyMark = (dataDir: string) => `${markOf(dataDir)}-terminals-`;
+
+/**
+ * A copy of the app at `program` for the terminals' holder to run from
+ * (docs/terminals.md, "The holder"), so the app's installer, which stops all
+ * that runs from the app's own folder, ends no terminal. One for each
+ * version, made with its first terminal and kept while that version runs here.
+ */
+export async function copyForTerminals(
+  copies: WindowsCopies,
+  flavor: BuildFlavor,
+  dataDir: string,
+  program: string,
+  version: string,
+): Promise<string> {
   const root = windowsCopiesRoot(copies, flavor);
-  const kept = keep ? dirname(keep).toLowerCase() : null;
+  const into = join(root, `${terminalsCopyMark(dataDir)}${version}`);
+  const copy = join(into, basename(program));
+  if (existsSync(copy)) return copy;
+  const { kept } = await keepOwnerOnly([root], copies.access);
+  if (kept[0]?.kind !== "owner-only")
+    throw new Error(`Others may reach ${root}, so no terminal opens from a copy there.`);
+  const part = mkdtempSync(join(root, `${terminalsCopyMark(dataDir)}part-`));
+  try {
+    const robocopy = join(dirname(copies.tar), "Robocopy.exe");
+    const words = [dirname(program), part, "/E", "/R:2", "/W:1", "/MT", "/NP", "/NFL", "/NDL"];
+    const code = await new Promise<number | null>((done) => {
+      const copying = spawn(robocopy, words, {
+        env: hostEnv(),
+        stdio: "ignore",
+        windowsHide: true,
+      });
+      copying.once("error", () => done(null));
+      copying.once("close", done);
+    });
+    // Robocopy's codes below 8 say what it copied; the others what it could not.
+    if (code === null || code >= 8) throw new Error("Infinitary could not copy itself.");
+    renameSync(part, into);
+  } catch (error) {
+    rmSync(part, { recursive: true, force: true });
+    if (!existsSync(copy)) throw error;
+  }
+  return copy;
+}
+
+/** Takes away the terminals' copies no holder runs from, but `version`'s. */
+export function sweepTerminalCopies(
+  copies: WindowsCopies,
+  flavor: BuildFlavor,
+  dataDir: string,
+  version: string | null,
+): void {
+  const held = new Set(holderPrograms(dataDir).map((app) => dirname(app).toLowerCase()));
+  const mark = terminalsCopyMark(dataDir);
+  sweepCopies(
+    copies,
+    flavor,
+    mark,
+    (folder, name) => held.has(folder) || (version !== null && name === `${mark}${version}`),
+  );
+}
+
+function sweepCopies(
+  copies: WindowsCopies,
+  flavor: BuildFlavor,
+  mark: string,
+  keeps: (folder: string, name: string) => boolean,
+): void {
+  const root = windowsCopiesRoot(copies, flavor);
   let names: string[];
   try {
     names = readdirSync(root);
@@ -159,7 +241,7 @@ export function sweepWindowsCopies(
   }
   for (const name of names) {
     const folder = join(root, name);
-    if (!name.startsWith(`${markOf(dataDir)}-`) || folder.toLowerCase() === kept) continue;
+    if (!name.startsWith(mark) || keeps(folder.toLowerCase(), name)) continue;
     try {
       rmSync(folder, { recursive: true, force: true });
     } catch {

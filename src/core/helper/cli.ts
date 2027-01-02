@@ -114,6 +114,7 @@ export type CliContext = Pick<
   | "graphicsProcess"
   | "networkReader"
   | "setAsideProcess"
+  | "terminals"
 > &
   Partial<Pick<HostCapabilities, "keychain" | "processesGone" | "someoneUsing">> & {
     /** The guard outside a run (docs/run.md, "When the system pauses it"). */
@@ -844,6 +845,7 @@ async function runCommand(
         diskDiscovery: context.diskDiscovery,
         ...(context.graphicsProcess ? { graphicsProcess: context.graphicsProcess } : {}),
         ...(context.networkReader ? { networkReader: context.networkReader } : {}),
+        ...(context.terminals ? { terminals: context.terminals } : {}),
         ...(context.setAsideProcess ? { setAsideProcess: context.setAsideProcess } : {}),
         ...(context.silenceGuard
           ? {

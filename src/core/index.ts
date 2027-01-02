@@ -45,6 +45,7 @@ import { schedulePendingQueryIndexes } from "./storage/queryIndexes";
 import { recordStartAtLogin } from "./storage/startAtLoginRecord";
 import { scheduleTaskEventSets } from "./storage/taskEventSets";
 import { scheduleTaskSearchIndex } from "./storage/taskSearchIndex";
+import { terminalsKept } from "./terminals/leaving";
 import { withinQuit } from "./usageReport/usageConnection";
 import { homeViewWindows } from "./viewWindows";
 import { holdCleanups } from "./workspace/git";
@@ -550,7 +551,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       // even when the shell's limit ends the process before it finishes.
       services.runNote.end();
       services.stopContainerAsks();
-      services.terminals.dispose();
+      const terminalsLeft = services.terminals.dispose({ ends: !terminalsKept() });
       cancelDeferredIndexes();
       cancelEventSets();
       cancelSearchIndex();
@@ -631,6 +632,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
         lineWritten,
         freezeStopped,
         computerUse,
+        terminalsLeft,
       ])
         .then(() => services.placed.answersWritten())
         .then(() => services.stopGitRoute());

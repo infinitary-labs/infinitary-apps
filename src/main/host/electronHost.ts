@@ -6,6 +6,7 @@ import { macGraphics } from "@core/placed/macGraphics";
 import { networkReader } from "@core/placed/networkReader";
 import type { SecretClipboard } from "@core/secrets/clipboard";
 import type { SecretCustody } from "@core/secrets/custody";
+import { keepTerminals } from "@core/terminals/leaving";
 import { UnsentWords } from "@core/update/unsentWords";
 import * as m from "@shared/i18n/messages.generated";
 import { type BuildFlavor, userDataFolderFor } from "@shared/userDataFolders";
@@ -85,6 +86,8 @@ export type ElectronHostOptions = {
    * ends for its starter to start the new copy (docs/run.md, "After an update").
    */
   relaunch?: (execPath?: string) => void;
+  /** How its terminals get a program of their own (`HostCapabilities.terminals`). */
+  terminals?: HostCapabilities["terminals"];
   /** Opens this computer's window beside a first mate a command started (`HostCapabilities.openOwnWindow`). */
   openOwnWindow?: () => void;
   /** Resets this computer for a computer that controls it (`HostCapabilities.resetForController`). */
@@ -290,6 +293,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     ...(options.openOwnWindow ? { openOwnWindow: options.openOwnWindow } : {}),
     ...(options.resetForController ? { resetForController: options.resetForController } : {}),
     unsentWords: new UnsentWords(),
+    ...(options.terminals ? { terminals: options.terminals } : {}),
     needsLinger: () => needsLinger(app.getPath("userData")),
     ...(options.installedKeys ? { installedKeys: options.installedKeys } : {}),
     // An isolated run is started from outside, which starts it again; only a
@@ -297,6 +301,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     relaunch:
       options.relaunch ??
       ((execPath) => {
+        keepTerminals(true);
         // An AppImage path starts from this process. Electron's relaunch
         // helper would start it with no_new_privs, and the new file could
         // not mount (#697).
@@ -316,6 +321,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     // and a command ends as its own update ends it, for its starter.
     endForInstaller: () => {
       const { relaunch } = options;
+      keepTerminals(true);
       if (relaunch) void relaunchHoldingProxy(app.getPath("userData"), () => relaunch());
       else app.quit();
     },

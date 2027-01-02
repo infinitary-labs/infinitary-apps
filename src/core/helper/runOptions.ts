@@ -26,7 +26,8 @@ import type { SilenceGuardHost } from "../silence/serverSide";
 import type { StandbyLockHost } from "../standby/lock";
 import type { ClientTailscaleDialer } from "../tailscale/clientDialer";
 import type { LeftBehindHere } from "../tasks/leftBehind";
-import type { PersonTerminalsOptions } from "../terminals/personTerminals";
+import type { HolderHost } from "../terminals/holder/heldShells";
+import type { TerminalSystem } from "../terminals/terminals";
 import type { RootUpdater } from "../update/rootUpdater";
 import type { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import type { ComputerAccounts } from "./accounts";
@@ -134,8 +135,10 @@ export type StartHelperOptions = {
   /** This system's own way to read its network's use (`HostCapabilities.networkReader`). */
   networkReader?: HostCapabilities["networkReader"];
   interfaces?: () => NodeJS.Dict<NetworkInterfaceInfo[]>;
-  /** What starts a person's own terminal (`PersonTerminalsOptions.spawn`). */
-  spawnTerminal?: PersonTerminalsOptions["spawn"];
+  /** What starts a terminal's shell in this program, as a test stands in (`TerminalSystem`). */
+  spawnTerminal?: TerminalSystem["spawn"];
+  /** How its terminals get a program of their own (`HostCapabilities.terminals`). */
+  terminals?: HolderHost;
   /**
    * Where it listens for the other copies while it keeps one (docs/devices.md,
    * "Copies that reach each other"): by default this computer's own

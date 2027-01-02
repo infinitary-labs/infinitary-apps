@@ -16,8 +16,8 @@ import {
 } from "@shared/terminals";
 import type { WorkDevices } from "../placed/workDevices";
 import { ASK_AGAIN_MS, askUntilEnded } from "./askUntilEnded";
+import type { Shells } from "./shells";
 import { startStepTerminal } from "./stepTerminal";
-import type { Terminals } from "./terminals";
 
 /** How many runs' computers are remembered; a window reads one a while after it ended. */
 const PLACES_KEPT = 200;
@@ -32,7 +32,7 @@ export class TerminalRoutes {
   private readonly places = new Map<string, string>();
 
   constructor(
-    private readonly own: Terminals,
+    private readonly own: Shells,
     private readonly devices: Pick<WorkDevices, "ask">,
     private readonly paired: (computerId: string) => boolean,
     private readonly askAgainMs = ASK_AGAIN_MS,
@@ -108,15 +108,15 @@ export class TerminalRoutes {
     );
   }
 
-  /** Ends this computer's own terminals, as the app quits. */
-  dispose(): void {
-    this.own.dispose();
+  /** Lets go of this computer's own terminals as the app goes, ending them where `ends` says so. */
+  dispose(how: { ends: boolean }): Promise<void> | void {
+    return this.own.dispose(how);
   }
 }
 
 /** The home's own terminals and its way to every paired computer's. */
 export function homeTerminals(
-  own: Terminals,
+  own: Shells,
   workDevices: Pick<WorkDevices, "ask">,
   devices: { list(): { id: string }[] },
 ): TerminalRoutes {
@@ -133,7 +133,7 @@ export function terminalRunOf(args: unknown): string | undefined {
 
 /** A terminal order on the computer whose service holds the shells. */
 export async function answerTerminalOrder(
-  terminals: Terminals,
+  terminals: Shells,
   channel: TerminalOrderChannel,
   args: unknown,
 ): Promise<unknown> {

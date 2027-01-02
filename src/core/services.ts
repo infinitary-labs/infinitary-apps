@@ -1013,6 +1013,7 @@ async function buildServices(
   });
   const { terminals, terminalSteps } = startHomeTerminals({
     ...homeUse,
+    host,
     homeDevices,
     repos,
     policy,

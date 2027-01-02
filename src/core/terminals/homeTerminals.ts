@@ -80,11 +80,9 @@ export class HomeTerminals {
   private readonly stopHearing: () => void;
 
   constructor(private readonly options: HomeTerminalsOptions) {
-    for (const terminal of options.file.open()) {
-      // The home's own ended with the app that held them.
-      if (terminal.computer === TERMINAL_HOME_ID) this.finish(terminal, { how: "lost" });
-      else this.follow(terminal);
-    }
+    // The home's own still run where its holder kept them, and read as lost where it did not.
+    for (const terminal of options.file.open()) this.follow(terminal);
+    void options.own.ready?.then(() => this.keepOwn());
     this.stopHearing = options.work.onWorkDevice(({ deviceId, contact }) => {
       if (contact === "in-reach")
         background.start(
@@ -246,6 +244,13 @@ export class HomeTerminals {
     this.options.changed();
   }
 
+  /** Terminals this computer held through a stop that came before the home noted them. */
+  private keepOwn(): void {
+    if (this.stopped) return;
+    for (const terminal of this.options.own.list())
+      this.keep({ ...terminal, computer: TERMINAL_HOME_ID, name: this.options.homeName() });
+  }
+
   /** Terminals a computer holds that this home never heard open, such as one from before it moved here. */
   private async adopt(computer: string): Promise<void> {
     if (!this.takes(computer)) return;
@@ -404,12 +409,15 @@ export class HomeTerminals {
     this.options.changed();
   }
 
-  /** Ends this computer's own terminals, as the app quits; the next start writes their ends. */
-  dispose(): void {
+  /**
+   * Lets go of this computer's own terminals, or ends them where `ends` says
+   * so; the next start takes up the ones still held and writes the others' ends.
+   */
+  dispose(how: { ends: boolean } = { ends: false }): Promise<void> | void {
     this.stopped = true;
     this.stopHearing();
     this.options.own.dispose();
-    this.options.routes.dispose();
+    return this.options.routes.dispose(how);
   }
 }
 

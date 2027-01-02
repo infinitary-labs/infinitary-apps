@@ -7,6 +7,7 @@ import { putRecordAside } from "@core/homeMove/leaveRecord";
 import { takeStopsLeftHere } from "@core/homeMove/leavingStops";
 import type { HomeHandOver } from "@core/homeMove/outgoing";
 import { MOVED_AWAY_DIR } from "@core/homeMove/record";
+import { keepTerminals } from "@core/terminals/leaving";
 import { HERE } from "@shared/deviceNames";
 import { replayedPointing } from "@shared/events";
 import type { PushChannel } from "@shared/ipc";
@@ -205,6 +206,8 @@ export class ShellHome {
       end("restart");
       return;
     }
+    // Nothing here answers for its terminals any more.
+    keepTerminals(false);
     const core = this.host.mode?.kind === "home" ? this.host.mode.core : null;
     const userData = core?.paths.userData ?? null;
     await this.stopHome().catch((error: unknown) =>

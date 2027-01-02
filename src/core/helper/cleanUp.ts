@@ -23,6 +23,8 @@ import { removeUnlocking } from "../removePastRefusals";
 import { workSecretRunsDir, workSecretRunsLeft } from "../secrets/runFolder";
 import { STANDBY_DIR } from "../standby/keeper";
 import { KEPT_INDEX_DIR } from "../tasks/leftBehind";
+import { stopHolders } from "../terminals/holder/heldShells";
+import { HOLDER_FOLDERS } from "../terminals/holder/holderLine";
 import { CLONE_SETTINGS_FOLDER } from "../workspace/cloneSettings";
 import { COPY_NOTES_DIR, copyNoteName } from "../workspace/copyNote";
 import { spareCloneFile, taskCloneAt, taskCloneFile } from "../workspace/taskCloneFile";
@@ -37,7 +39,12 @@ import {
 import { HomeRoute, ROUTE_FILE } from "./route";
 import { isTaskFolder, recordsOpenTask, removeTaskFolder } from "./taskFolders";
 import { cancelTrialForRemoval, packageRoutePath, trialPathOf } from "./updateTrial";
-import { isWindowsCopy, removeCopyAfterExit, sweepWindowsCopies } from "./windowsCopy";
+import {
+  isWindowsCopy,
+  removeCopyAfterExit,
+  sweepTerminalCopies,
+  sweepWindowsCopies,
+} from "./windowsCopy";
 import { WorkingCopies } from "./workingCopies";
 
 /**
@@ -141,6 +148,7 @@ const ALWAYS = [
   HOME_ARRIVING_DIR,
   "personal",
   STANDBY_DIR,
+  ...HOLDER_FOLDERS,
 ] as const;
 
 /** Folders a kept working copy needs, or one left that is a worktree of a clone in them. */
@@ -229,6 +237,8 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
     joinedHome.setUnfinished(unremoved);
     return { kept: [], unremoved };
   };
+  // The shells held here go before the folders they run in.
+  await stopHolders(dataDir);
   try {
     if (!cancelTrialForRemoval(dataDir)) return finishLater();
   } catch {
@@ -389,6 +399,8 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
       // Gone already.
     }
   }
+  if (windowsCopies && background)
+    sweepTerminalCopies(windowsCopies, background.flavor, dataDir, null);
   joinedHome.setUnfinished(claude.left ? [...unremoved, claude.left] : unremoved);
   // With nothing kept and the removal finished, the note of which home goes
   // too: status then says this user has joined nothing. While work is kept,

@@ -2,6 +2,7 @@ import { listsChange } from "@core/connection/contractChanges";
 import { OPEN_TERMINAL } from "@core/connection/openTerminalCompatibility";
 import { refusalWords } from "@core/terminals/homeTerminals";
 import { PersonTerminals } from "@core/terminals/personTerminals";
+import type { Shells } from "@core/terminals/shells";
 import { Terminals } from "@core/terminals/terminals";
 import { type CoreInvokeChannel, parseInvokeRequest } from "@shared/ipc";
 import {
@@ -31,10 +32,11 @@ const knows = (there: TerminalsLink): boolean => listsChange(there.changes(), OP
  * The terminals a computer that only controls opens in its own window
  * (docs/terminals.md, "A computer that only controls"), listed beside the
  * ones the first mate's computer lists. The first mate's computer runs,
- * lists and records none of them, and they end when Infinitary quits here.
+ * lists and records none of them, and they end when Infinitary quits here,
+ * but not as it starts again, such as for an update.
  */
 export class OwnTerminals {
-  private readonly terminals = new Terminals();
+  private readonly terminals: Shells;
   private readonly person: PersonTerminals;
   /** Every run opened here, for a read after its shell ended. */
   private readonly runs = new Set<string>();
@@ -48,11 +50,17 @@ export class OwnTerminals {
       off: () => boolean;
       changed: () => void;
       answerWaitMs?: number;
+      /** What holds its shells; this program's own memory when absent. */
+      shells?: () => Shells;
     },
   ) {
+    this.terminals = options.shells?.() ?? new Terminals();
     this.person = new PersonTerminals(this.terminals, {
       off: options.off,
       changed: options.changed,
+    });
+    void this.person.ready?.then(() => {
+      for (const { run } of this.person.list()) this.runs.add(run);
     });
   }
 
@@ -139,6 +147,7 @@ export class OwnTerminals {
     const [name, answer] = await Promise.all([
       this.options.name(),
       this.fromThere(there, "inf:terminal:list"),
+      this.person.ready,
     ]);
     const own = this.person
       .list()
@@ -182,8 +191,8 @@ export class OwnTerminals {
     return Promise.race([asked, held]).finally(() => clearTimeout(timer));
   }
 
-  dispose(): void {
+  dispose(how: { ends: boolean }): Promise<void> | void {
     this.person.dispose();
-    this.terminals.dispose();
+    return this.terminals.dispose(how);
   }
 }

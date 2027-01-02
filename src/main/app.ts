@@ -51,6 +51,9 @@ import {
   temporarySettings,
 } from "@core/storage/temporaryFolder";
 import { viewTailscale } from "@core/tailscale/privateNetwork";
+import { HeldShells } from "@core/terminals/holder/heldShells";
+import { WINDOW_HOLDERS } from "@core/terminals/holder/holderLine";
+import { keepTerminals } from "@core/terminals/leaving";
 import { computerTrustSettled, trustComputerRootsInBackground } from "@core/trustedRoots";
 import { channelPolicyOf } from "@core/update/channelLock";
 import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
@@ -181,6 +184,7 @@ import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
 import { startEndings } from "./startEndings";
 import { keepThroughShippedProgram } from "./taskKeeper";
+import { terminalHolderHost } from "./terminalHolder";
 import { showTrayIcon } from "./trayIcon";
 import {
   chooseUserDataDir,
@@ -324,6 +328,8 @@ export async function startApp(
   // On already where ./index.ts started this; the isolated Secrets start comes straight here.
   giveProgramsOnlyTheirDescriptors();
   const windowless = run !== null;
+  // A run's service manager or its person starts it again; a window the person quits is over.
+  keepTerminals(windowless);
   const options = run ? runOptions(run.args) : {};
   if (!options) {
     process.stderr.write(`${RUN_WORDS.usage.join("\n")}\n`, () => process.exit(2));
@@ -439,6 +445,7 @@ export async function startApp(
   const relaunchNote =
     isDev && isolatedUserDataDir ? settingFrom(process.env, "RELAUNCH_NOTE") : undefined;
   const relaunchWith = (args: string[], execPath?: string) => {
+    keepTerminals(true);
     if (isolatedUserDataDir) {
       if (relaunchNote) writeFileSync(relaunchNote, JSON.stringify(args));
       return;
@@ -1028,11 +1035,20 @@ export async function startApp(
         // What else runs from this copy ends first, with its work saved,
         // before this window's update replaces it.
         updateRestart: {
-          prepare: (stillWanted) => shell.quitForUpdate(stillWanted),
-          notReplaced: () => shell.updateNotReplaced(),
+          prepare: async (stillWanted) => {
+            keepTerminals(true);
+            const ended = await shell.quitForUpdate(stillWanted);
+            if (!ended) keepTerminals(windowless);
+            return ended;
+          },
+          notReplaced: () => {
+            keepTerminals(windowless);
+            return shell.updateNotReplaced();
+          },
         },
         // A run has no window to reopen: it ends for its starter to start the new copy.
         ...(windowless ? { relaunch: life.endUpdated } : {}),
+        terminals: terminalHolderHost(dataDir, work),
         // The keys the window installed, which the first mate reads as Keyboard
         // settings shows them, asked at each read: with no main window open now,
         // as in a run or after the last one closed, it reads the saved keys; a
@@ -1240,6 +1256,8 @@ export async function startApp(
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
         joined: new JoinedHome(join(dataDir, "joined")),
         dataDir,
+        ownShells: () =>
+          new HeldShells(join(dataDir, WINDOW_HOLDERS), terminalHolderHost(dataDir, work)),
         resourcesDir: shippedIn(host.app),
         signIn,
         setUp: (emit) => {
@@ -1767,6 +1785,7 @@ export async function startApp(
       // Only once a quit stops the first mate in order: an earlier restart would read as a crash
       // to the next start. An install that already moved this copy away is seen just the same.
       followInstall(() => {
+        keepTerminals(true);
         startInstalledCopy(process.argv.slice(1));
         app.quit();
       });

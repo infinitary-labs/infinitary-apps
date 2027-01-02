@@ -10,8 +10,7 @@ import { hostPlatform } from "../platform";
 import { withoutModulePath } from "../storage/ownerOnly";
 import { onPath, terminalEnv } from "../terminalStep/opener";
 import { refuseUnprintable } from "../terminalStep/wrapper";
-import { spawnPty } from "./pty";
-import type { Terminals } from "./terminals";
+import type { Shells } from "./shells";
 
 const run = promisify(execFile);
 
@@ -23,7 +22,7 @@ const run = promisify(execFile);
  * the wrapper checks it (`../terminalStep/wrapper.ts`).
  */
 export function startStepTerminal(
-  terminals: Terminals,
+  terminals: Shells,
   open: TerminalOpen,
   environment: NodeJS.ProcessEnv = personEnv(),
 ): Promise<TerminalStart> {
@@ -31,7 +30,7 @@ export function startStepTerminal(
 }
 
 async function startShell(
-  terminals: Terminals,
+  terminals: Shells,
   { run: step, cols, rows }: TerminalOpen,
   environment: NodeJS.ProcessEnv,
 ): Promise<TerminalStart> {
@@ -47,8 +46,10 @@ async function startShell(
     ? ["-NoLogo", "-EncodedCommand", Buffer.from(step.command, "utf16le").toString("base64")]
     : ["-l", "-c", step.command];
   try {
-    await terminals.open(step.runId, { cols, rows }, (size) =>
-      spawnPty({ program: shell, args, cwd: step.folder ?? homedir(), env }, size),
+    await terminals.openProgram(
+      step.runId,
+      { cols, rows },
+      { program: shell, args, cwd: step.folder ?? homedir(), env },
     );
   } catch (error) {
     console.warn(`A terminal could not start: ${(error as Error).message}`);

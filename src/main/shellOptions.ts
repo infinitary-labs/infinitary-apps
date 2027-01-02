@@ -67,6 +67,8 @@ export type ShellOptions = {
   joined: JoinedHome;
   /** This computer's main data folder, where a first mate that moved away may have left its record (`RecordLeft`). */
   dataDir?: string;
+  /** What holds the terminals its windows open on this computer beside a first mate elsewhere (`OwnTerminals`). */
+  ownShells?: () => import("@core/terminals/shells").Shells;
   /** How often and how long a moved record is set aside again, unless a test stands in shorter waits. */
   recordTries?: { everyMs: number; limitMs: number };
   /** Where the app's `worker-environments` scripts are (`shippedIn`). */

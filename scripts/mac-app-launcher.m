@@ -50,9 +50,10 @@
 // reads it: the work mode (src/main/workCommand.ts), the run
 // (src/main/runCommand.ts), and the commands that answer and end
 // (src/main/runStatus.ts, src/main/linkCommand.ts, src/main/tailscaleCommand.ts,
-// src/main/startAtBoot.ts).
+// src/main/startAtBoot.ts), and the terminals' holder (src/main/terminalHolder.ts).
 static const char *const WINDOWLESS_WORDS[] = {
     "work", "run", "status", "link", "tailscale", "allow", "start-at-boot", "help",
+    "hold-terminals",
 };
 
 // Set by the background file on a windowless start it hands back to the main

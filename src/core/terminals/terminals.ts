@@ -1,3 +1,4 @@
+import type { HeldPersonTerminal } from "@shared/personTerminals";
 import type { TerminalStepResult } from "@shared/terminalStep";
 import {
   TERMINAL_KEPT_LINES,
@@ -8,7 +9,9 @@ import {
 } from "@shared/terminals";
 import type { SerializeAddon } from "@xterm/addon-serialize";
 import type { Terminal } from "@xterm/headless";
-import type { PtyExit, PtyProcess } from "./pty";
+import { inFrontOf, runningIn } from "./inFront";
+import { type PtyExit, type PtyProcess, type PtyProgram, spawnPty } from "./pty";
+import type { Shells } from "./shells";
 import { TerminalLog, WholeSequences } from "./terminalLog";
 import { TypedText } from "./typedText";
 
@@ -40,6 +43,13 @@ const LIMITS: TerminalLimits = {
   resumeAt: 128 * 1024,
   endedMs: 10 * 60_000,
 };
+/** What starts and looks into a shell; a test stands in its own. */
+export type TerminalSystem = {
+  spawn: typeof spawnPty;
+  /** The command in front of a shell, empty at its prompt, or null where nothing tells. */
+  inFront: typeof inFrontOf;
+};
+
 /** How often a waiting read looks at the command in front of a shell the person opened. */
 const RUNNING_LOOK_MS = 500;
 /** Starts and results wait for a first mate out of reach; the newest this many stay. */
@@ -56,7 +66,7 @@ class HeldTerminal {
   private waiting = new Set<() => void>();
 
   constructor(
-    private readonly process: PtyProcess,
+    readonly process: PtyProcess,
     private readonly screen: Screen,
     private size: TerminalSize,
     private readonly limits: TerminalLimits,
@@ -212,6 +222,10 @@ class HeldTerminal {
     if (!this.closed) this.process.kill(signal);
   }
 
+  get live(): boolean {
+    return !this.closed;
+  }
+
   dispose(): void {
     this.closed = true;
     this.screen.terminal.dispose();
@@ -220,12 +234,13 @@ class HeldTerminal {
 }
 
 /**
- * The terminals this computer's service runs (docs/terminals.md). Each
- * shell's pseudoterminal and its kept screen live here, so a window that
- * closes, reloads or loses its link ends nothing, and everything typed or
- * shown stays in this program's memory.
+ * The shells one program holds (docs/terminals.md, "Where a terminal
+ * lives"): each one's pseudoterminal and its kept screen live here, so a
+ * window that closes, reloads or loses its link ends nothing, and everything
+ * typed or shown stays in this program's memory. The terminals' holder
+ * (`./holder/holder.ts`) runs one apart from the service that asks for it.
  */
-export class Terminals {
+export class Terminals implements Shells {
   private readonly held = new Map<string, HeldTerminal>();
   /** What each start became, from the moment it was asked. */
   private readonly starts = new Map<string, Promise<TerminalStart>>();
@@ -235,9 +250,13 @@ export class Terminals {
   private readonly listening = new Map<string, ((end: TerminalStepResult) => void)[]>();
   private disposed = false;
   private readonly limits: TerminalLimits;
+  private readonly system: TerminalSystem;
+  /** The name of the shell each of the person's own runs, to tell its prompt by. */
+  private readonly shells = new Map<string, string>();
 
-  constructor(limits: Partial<TerminalLimits> = {}) {
+  constructor(limits: Partial<TerminalLimits> = {}, system: Partial<TerminalSystem> = {}) {
     this.limits = { ...LIMITS, ...limits };
+    this.system = { spawn: spawnPty, inFront: inFrontOf, ...system };
   }
 
   /** Starts `run` with `begin`, once however often it is asked. */
@@ -255,6 +274,29 @@ export class Terminals {
    */
   private started(run: string): Promise<TerminalStart | undefined> {
     return Promise.resolve(this.starts.get(run)).catch(() => undefined);
+  }
+
+  async openProgram(
+    run: string,
+    size: TerminalSize,
+    program: PtyProgram,
+    person?: HeldPersonTerminal,
+  ): Promise<void> {
+    const own =
+      person && ((process: PtyProcess) => ({ running: () => runningIn(process, person.shell) }));
+    await this.open(run, size, (at) => this.system.spawn(program, at), own);
+    if (person) this.shells.set(run, person.shell);
+  }
+
+  async inFront(run: string): Promise<string | null> {
+    const held = this.held.get(run);
+    const shell = this.shells.get(run);
+    return held && shell !== undefined ? this.system.inFront(held.process, shell) : null;
+  }
+
+  /** How many shells run now. */
+  live(): number {
+    return [...this.held.values()].filter((held) => held.live).length;
   }
 
   /** Starts a shell with `spawn` and keeps its screen as `run`. */
@@ -289,6 +331,7 @@ export class Terminals {
     keep(this.ends, run, end);
     for (const hear of this.listening.get(run) ?? []) hear(end);
     this.listening.delete(run);
+    this.shells.delete(run);
     setTimeout(() => {
       if (!keptMs) keep(this.spent, run, true);
       this.held.get(run)?.dispose();
@@ -329,7 +372,7 @@ export class Terminals {
     });
   }
 
-  /** The service is going: every shell hears its terminal close, as when a window of one closes. */
+  /** This program is going: every shell hears its terminal close, as when a window of one closes. */
   dispose(): void {
     this.disposed = true;
     for (const held of this.held.values()) {

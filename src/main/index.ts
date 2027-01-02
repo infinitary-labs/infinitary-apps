@@ -34,7 +34,9 @@ import { commandWords, workCommand } from "./workCommand";
  * it, to the running app (./host/ownChrome/chromeRelay.ts);
  * `<app> start-at-boot` sets that run up to start at boot, and `<app> help`
  * says how to start it (./startAtBoot.ts); `<app> reset` resets Infinitary
- * on this computer once the person confirms (./reset/command.ts); any
+ * on this computer once the person confirms (./reset/command.ts);
+ * `<app> hold-terminals`, which only the app starts, holds this computer's
+ * terminals apart from it (./terminalHolder.ts); any
  * other start is the app itself, its window and its core (./app.ts). Each is
  * a chunk of its own, so the work mode never evaluates the app's modules.
  */
@@ -210,6 +212,10 @@ if (word) {
   if (result.out) await new Promise((done) => process.stdout.write(result.out, done));
   if (result.error) await new Promise((done) => process.stderr.write(result.error, done));
   process.exit(result.code);
+} else if (terminal?.[0] === "hold-terminals") {
+  // Awaited here for as long as it holds a terminal: no screen, lock or core (./terminalHolder.ts).
+  const { runTerminalHolder } = await import("./terminalHolder");
+  process.exit(await runTerminalHolder(terminal.slice(1)));
 } else if (tailscale) {
   // Asked at the running app's local door, as link asks its own: no screen, Dock icon, lock or core.
   if (hostPlatform() === "darwin") (await import("electron")).app.setActivationPolicy("prohibited");

@@ -7,11 +7,13 @@ import { finishReset, RESET_FINISH_SEAMS, type ResetFinish } from "@core/reset/f
 import type { ResetOutsideKind } from "@core/reset/mark";
 import { homeSecretRunsDir, workSecretRunsDir } from "@core/secrets/runFolder";
 import { MOVE_LOCK_SUFFIX } from "@core/storage/moveLock";
+import { stopHolders } from "@core/terminals/holder/heldShells";
 import { OWN_IDENTITY } from "@shared/codeNames";
 import { type BuildFlavor, olderUserDataFolders } from "@shared/userDataFolders";
 import { app } from "electron";
 import { handOverProfileDir } from "../handOver";
 import { answerBootCommand } from "../startAtBootContext";
+import { terminalHolderHost } from "../terminalHolder";
 import type { UserDataChoice } from "../userDataDir";
 import {
   clearAppFiles,
@@ -36,6 +38,9 @@ export async function finishResetAtStart(input: {
   dataDir: string;
 }): Promise<ResetFinish> {
   const { choice, dataDir } = input;
+  // Terminals held for a first mate that is being reset end with it.
+  for (const folder of [dataDir, join(dataDir, "work")])
+    await stopHolders(folder, terminalHolderHost(folder));
   // The count of starts that did not get through sits beside any folder,
   // and a fresh start begins with none (./startAttempts.ts).
   if (choice.kind !== "flavor")

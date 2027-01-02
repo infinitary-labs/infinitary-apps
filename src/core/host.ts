@@ -1015,6 +1015,12 @@ export type HostCapabilities = {
   resetForController?: () => Promise<void>;
   /** A Linux start entry for this account still needs linger, as loginctl reports now. */
   needsLinger?: () => Promise<boolean>;
+  /**
+   * How this computer's terminals get a program of their own to run in, which
+   * an update and a restart of the first mate leave running (docs/terminals.md,
+   * "The holder"). Absent, they run in the first mate's own program.
+   */
+  terminals?: import("./terminals/holder/heldShells").HolderHost;
   /** Signed Mac update effects; absent outside an installed release. */
   macUpdates?: MacUpdateDriver;
   /**

@@ -33,5 +33,8 @@
   "terminalStepPress": "Nhấn Return để chạy, hoặc đóng cửa sổ này để hủy.",
   "terminalStepVersion": "Ở phiên bản {version}, không có thay đổi chưa commit.",
   "terminalTabAgain": "{name} {count}",
+  "terminalTaskOpening": "Đang mở terminal trong bản sao làm việc của tác vụ",
+  "terminalTaskRunsIn": "{task} chạy trong môi trường riêng ({where}). Chưa thể mở terminal ở đó.",
+  "terminalTaskShow": "Hiện {task}",
   "terminalTitle": "Terminal"
 }

@@ -33,5 +33,8 @@
   "terminalStepPress": "اضغط Return لتشغيله، أو أغلق هذه النافذة للإلغاء.",
   "terminalStepVersion": "على الإصدار {version}، دون أي تعديلات غير محفوظة.",
   "terminalTabAgain": "{name} {count}",
+  "terminalTaskOpening": "جارٍ فتح طرفية في نسخة عمل المهمة",
+  "terminalTaskRunsIn": "تعمل {task} في بيئتها الخاصة ({where}). لا يمكن فتح طرفية هناك بعد.",
+  "terminalTaskShow": "إظهار {task}",
   "terminalTitle": "الطرفيات"
 }

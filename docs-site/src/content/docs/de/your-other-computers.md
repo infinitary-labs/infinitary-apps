@@ -336,8 +336,14 @@ Jede Kopie fügt der Aktivität der Aufgabe eine Zeile hinzu, die die Datei und 
 
 Du kannst im Fenster von Infinitary eine eigene Shell öffnen, auf diesem Computer oder auf einem anderen von dir, der Arbeit ausführt oder auf dem dein erster Offizier lebt.
 Drücke <kbd>⌃&#96;</kbd> (<kbd>Ctrl+&#96;</kbd> unter Linux und Windows) oder wähle **Terminal öffnen** in der Befehlssuche.
-Beim ersten Mal erscheint eine Liste dieser Computer, jeder mit seinem Benutzerordner und seinen Projekten: Wähle mit den Pfeiltasten und drücke Return.
+Beim ersten Mal erscheint eine Liste dieser Computer, jeder mit seinem Benutzerordner, seinen Projekten und seinen offenen Aufgaben: Wähle mit den Pfeiltasten und drücke Return.
 Drücke die Taste noch einmal, um die Terminals wegzulegen, und wieder, um sie zurückzuholen.
+
+Ist im Fenster eine Aufgabe geöffnet, öffnet die Taste ein Terminal in der Arbeitskopie dieser Aufgabe, auf dem Computer, auf dem sie arbeitet.
+**Terminal hier öffnen** auf dem Tab **Info** der Aufgabe tut dasselbe, und der Tab des Terminals nennt die Aufgabe.
+Der Tab **Aktivität** der Aufgabe sagt, dass du eines geöffnet hast, und ihr Crewmitglied erfährt nur das, nie, was darin steht.
+Es endet, wenn die Aufgabe geschlossen wird, samt allem, was darin läuft.
+Eine Aufgabe, die in einem Container, einer virtuellen Maschine oder einer Cloud-Sandbox arbeitet, hat noch kein Terminal.
 
 - Jedes Terminal ist ein Tab.
   **Neues Terminal**, <kbd>⌃⇧&#96;</kbd> (<kbd>Ctrl+Shift+&#96;</kbd> unter Linux und Windows), fügt ein weiteres hinzu, bis zu 8 auf jedem Computer.

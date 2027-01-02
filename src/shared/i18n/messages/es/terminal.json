@@ -33,5 +33,8 @@
   "terminalStepPress": "Pulsa Return para ejecutarlo, o cierra esta ventana para cancelar.",
   "terminalStepVersion": "En la versión {version}, sin nada sin confirmar.",
   "terminalTabAgain": "{name} {count}",
+  "terminalTaskOpening": "Abriendo un terminal en la copia de trabajo de la tarea",
+  "terminalTaskRunsIn": "{task} se ejecuta en su propio entorno ({where}). Todavía no se puede abrir un terminal ahí.",
+  "terminalTaskShow": "Mostrar {task}",
   "terminalTitle": "Terminales"
 }

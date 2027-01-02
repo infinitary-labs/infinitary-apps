@@ -388,6 +388,10 @@ export const CHANGE_PRESSES: { [C in ViewChangeChannel]: PressClass<C> } = {
     shows: "working",
     why: "The computer the shell starts on says whether it opened",
   },
+  "inf:terminal:open-task": {
+    shows: "working",
+    why: "The task's computer says whether the shell opened in its working copy",
+  },
   "inf:terminal:end": {
     shows: "working",
     why: "The shell's computer says whether a command still runs there",

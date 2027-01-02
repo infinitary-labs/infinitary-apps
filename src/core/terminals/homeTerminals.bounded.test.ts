@@ -11,6 +11,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { asAView } from "../askedFromAView";
 import { OPEN_TERMINAL } from "../connection/openTerminalCompatibility";
 import { HomeTerminals, type HomeTerminalsOptions } from "./homeTerminals";
+import type { TerminalTasks } from "./taskCopies";
 import { TerminalFile } from "./terminalFile";
 
 // The rule (docs/terminals.md, "Who may use one"): while a computer's Terminal
@@ -20,6 +21,13 @@ import { TerminalFile } from "./terminalFile";
 // case below runs on the real gate: each computer, window and use, with each way
 // it is turned off, before the use or while it waits.
 
+const NO_TASKS: TerminalTasks = {
+  copyOf: () => undefined,
+  copies: () => [],
+  at: () => undefined,
+  left: () => undefined,
+  opened: () => {},
+};
 const BOX = "box";
 const COMPUTERS = [TERMINAL_HOME_ID, BOX];
 /** Each window, and the one computer it stands in front of. */
@@ -93,6 +101,7 @@ async function gate() {
         throw new Error(channel);
       },
     } as unknown as HomeTerminalsOptions["work"],
+    tasks: NO_TASKS,
     homeName: () => "home",
     projects: () => [],
     off: () => policy,

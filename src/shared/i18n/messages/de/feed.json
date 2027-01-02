@@ -361,6 +361,17 @@
     "one": "{project}: eine Aufgabe auf Tags geprüft; {missed} bekamen keine Antwort und bleiben ungeprüft.",
     "other": "{project}: {count} Aufgaben auf Tags geprüft; {missed} bekamen keine Antwort und bleiben ungeprüft."
   },
+  "feedTaskTerminalOpened": "Terminal in der Arbeitskopie von {task} auf {name} geöffnet.{where}",
+  "feedTaskTerminalsClosed": {
+    "plural": "count",
+    "one": "{task} wurde geschlossen und hat {count} Terminal in der eigenen Arbeitskopie auf {computer} beendet.",
+    "other": "{task} wurde geschlossen und hat {count} Terminals in der eigenen Arbeitskopie auf {computer} beendet."
+  },
+  "feedTaskTerminalsMoved": {
+    "plural": "count",
+    "one": "{task} ist auf einen anderen Computer umgezogen und hat {count} Terminal in der Arbeitskopie auf {computer} beendet.",
+    "other": "{task} ist auf einen anderen Computer umgezogen und hat {count} Terminals in der Arbeitskopie auf {computer} beendet."
+  },
   "feedTerminalClosed": "Du hast das Terminal auf {name} in {folder} beendet, geöffnet seit {since}.",
   "feedTerminalExited": "Das Terminal auf {name} in {folder}, geöffnet seit {since}, endete mit Exit-Status {exit}.",
   "feedTerminalFrom": " Von {name} aus.",

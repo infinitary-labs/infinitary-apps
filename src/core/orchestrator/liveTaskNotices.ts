@@ -7,6 +7,7 @@ import {
   taskPolicyEditsSchema,
 } from "@shared/taskPolicies";
 import { RIGOR_WORDS } from "@shared/vocabulary";
+import { background } from "../background";
 import type { InboxStore } from "../storage/inboxStore";
 import type { TaskService } from "../tasks/taskService";
 import type { CardService } from "./cardService";
@@ -22,7 +23,8 @@ import type { TypedWake } from "./wakes";
 
 interface LiveTaskNoticesHost {
   tasks: Pick<TaskService, "get" | "listLive" | "latestWithObject" | "policiesOf" | "delivery">;
-  inbox: Pick<InboxStore, "woken" | "recordOnce"> & Parameters<typeof notePriorityChange>[0];
+  inbox: Pick<InboxStore, "woken" | "recordOnce" | "allForOfKinds"> &
+    Parameters<typeof notePriorityChange>[0];
   briefs: Pick<CrewBrief, "addedGuidance" | "noteAddedWakes">;
   settling: Pick<SettleOwners, "locks" | "approvals">;
   watch: Pick<CrewWatch, "sweepTaskLane">;
@@ -148,6 +150,17 @@ export class LiveTaskNotices {
     const record = this.host.tasks.get(taskId);
     if (record?.status !== "active") return false;
     return notePriorityChange(this.host.inbox, taskId, before, record.priority);
+  }
+
+  /** The captain opened a terminal in the task's working copy: its crewmate hears once, until it reads that. */
+  terminalOpened(taskId: string, computer: string): void {
+    if (this.host.inbox.allForOfKinds(taskId, ["task-terminal-opened"]).length > 0) return;
+    this.host.inbox.enqueue(taskId, { facts: { kind: "task-terminal-opened", computer } });
+    if (this.host.isRunning(taskId))
+      background.start(
+        "tell-crewmate-of-terminal",
+        this.host.watch.sweepTaskLane(taskId, this.host.now()),
+      );
   }
 
   deliverPriority(taskId: string): void {

@@ -51,19 +51,28 @@ export function reportSummary(text: string, limit = FEED_REPORT_LIMIT): string {
   return sentence.length <= limit ? sentence : cutText(sentence, limit).trimEnd();
 }
 
-/** A terminal the person opened or ended (docs/terminals.md, "What is kept"); a home folder reads ~. */
+/** A task's working copy reads as the task, since its folder's name says nothing, and a home folder as ~. */
+function terminalFolder({
+  task,
+  home,
+  folder,
+}: Extract<FmEvent, { type: "terminal_opened" | "terminal_ended" }>): string {
+  return task?.key ?? (home ? "~" : folder);
+}
+
+/** A terminal the person opened or ended (docs/terminals.md, "What is kept"). */
 function terminalOpenedSaid(event: Extract<FmEvent, { type: "terminal_opened" }>): Said {
-  return said("feedTerminalOpened", {
-    name: event.computer,
-    folder: event.home ? "~" : event.folder,
-    where: event.device ? saidPart("feedTerminalFrom", { name: event.device }) : "",
-  });
+  const { computer: name, device, task } = event;
+  const where = device ? saidPart("feedTerminalFrom", { name: device }) : "";
+  return task
+    ? said("feedTaskTerminalOpened", { task: task.key, name, where })
+    : said("feedTerminalOpened", { name, folder: terminalFolder(event), where });
 }
 
 function terminalEndedSaid(event: Extract<FmEvent, { type: "terminal_ended" }>): Said {
   const facts = {
     name: event.computer,
-    folder: event.home ? "~" : event.folder,
+    folder: terminalFolder(event),
     since: { time: event.startedAt },
   };
   switch (event.end.how) {
@@ -288,6 +297,15 @@ export function feedLineFrom(event: FmEvent): Omit<FeedLine, "at"> | null {
       return line("info", terminalOpenedSaid(event));
     case "terminal_ended":
       return line("info", terminalEndedSaid(event));
+    case "task_terminals_ended":
+      return line(
+        "info",
+        said(event.moved ? "feedTaskTerminalsMoved" : "feedTaskTerminalsClosed", {
+          count: event.count,
+          task: event.task.key,
+          computer: event.computer,
+        }),
+      );
     case "server_silent":
       return line(
         "warn",

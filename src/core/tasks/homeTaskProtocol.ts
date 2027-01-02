@@ -46,6 +46,7 @@ export type LateTaskFacts = Partial<
     | "browser"
     | "cost"
     | "runsOn"
+    | "workingCopy"
     | "place"
     | "sandbox"
     | "crewMove"
@@ -197,6 +198,7 @@ export function startHomeTaskProtocol({
       return { time: unsplitTimeFrom(sources), splitTime: taskTimeFrom(sources) };
     },
     runsOn: (record) => late.runsOn?.(record),
+    workingCopy: (record) => late.workingCopy?.(record),
     place: (record) => late.place?.(record),
     sandbox: (record) => late.sandbox?.(record),
     crewMove: (record) => late.crewMove?.(record),

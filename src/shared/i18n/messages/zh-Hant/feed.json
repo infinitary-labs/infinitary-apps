@@ -345,6 +345,15 @@
     "plural": "count",
     "other": "{project}：已檢查 {count} 個任務的標籤；{missed} 個沒有得到回答，仍未檢查。"
   },
+  "feedTaskTerminalOpened": "已在 {name} 上 {task} 的工作副本中開啟終端機。{where}",
+  "feedTaskTerminalsClosed": {
+    "plural": "count",
+    "other": "{task} 已關閉，它在 {computer} 上的工作副本中的 {count} 個終端機隨之結束。"
+  },
+  "feedTaskTerminalsMoved": {
+    "plural": "count",
+    "other": "{task} 已移到另一台電腦，它在 {computer} 上的工作副本中的 {count} 個終端機隨之結束。"
+  },
   "feedTerminalClosed": "你結束了 {name} 上 {folder} 中的終端機，它自 {since} 起開啟。",
   "feedTerminalExited": "{name} 上 {folder} 中的終端機（自 {since} 起開啟）已結束，結束狀態為 {exit}。",
   "feedTerminalFrom": "來自 {name}。",

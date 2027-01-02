@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { terminalTaskSchema } from "@shared/personTerminals";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
 
@@ -13,6 +14,10 @@ const openTerminalSchema = z.object({
   home: z.boolean(),
   shell: z.string().min(1),
   project: z.string().min(1).optional(),
+  /** The task whose working copy it runs in. */
+  task: terminalTaskSchema.optional(),
+  /** Its task closed or moved away, so it ends as soon as its computer hears. */
+  ending: z.enum(["closed", "moved"]).optional(),
   startedAt: z.number(),
 });
 export type OpenTerminal = z.infer<typeof openTerminalSchema>;
@@ -75,6 +80,15 @@ export class TerminalFile {
       ...this.file,
       open: [...this.file.open.filter(({ run }) => run !== terminal.run), terminal],
     });
+  }
+
+  /** Marks each terminal `why` answers for, in place. */
+  ending(why: (terminal: OpenTerminal) => OpenTerminal["ending"]): void {
+    const open = this.file.open.map((terminal) => {
+      const ending = why(terminal);
+      return ending ? { ...terminal, ending } : terminal;
+    });
+    this.keep({ ...this.file, open });
   }
 
   ended(run: string): void {

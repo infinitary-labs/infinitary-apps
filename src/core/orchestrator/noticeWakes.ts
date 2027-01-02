@@ -437,6 +437,16 @@ export type NoticeFacts =
     }
   | {
       /**
+       * The captain opened a terminal of their own in the task's working copy
+       * (docs/terminals.md, "In a task's working copy"). The fact alone, for
+       * the next turn: nothing says what the terminal showed or was sent.
+       */
+      kind: "task-terminal-opened";
+      /** The computer, as Devices names it. */
+      computer: string;
+    }
+  | {
+      /**
        * A computer that kept a copy took over as the home, and this task's
        * folder was made again there from its pushed branch
        * (docs/devices.md, "What the takeover brings back"). Guidance for the
@@ -1255,6 +1265,9 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "batch-unmerged": (facts) => renderBatchUnmerged(facts),
   "batch-merged-unknown": (facts) => renderBatchMergedUnknown(facts),
   "away-copy-kept": (facts) => awayCopyKeptWords(facts),
+  "task-terminal-opened": ({ computer }) =>
+    // i18n-exempt: served to the crewmate's model, never shown to a person
+    `The captain opened a terminal of their own in your task's working copy on ${computer}. Files there may change without you, so read a file again before you change it. Nothing it shows or is sent reaches you, and it ends when your task closes. This notice asks nothing of you: no tool call, no report.`,
   "work-brought-back": (facts) => workBroughtBackWords(facts),
   "closed-copy-stays": (facts) => closedCopyStaysWords(facts),
   "computer-move-ended": (facts) => moveEndedWords(facts),

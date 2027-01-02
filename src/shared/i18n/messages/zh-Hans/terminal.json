@@ -33,5 +33,8 @@
   "terminalStepPress": "按 Return 键运行，或关闭此窗口以取消。",
   "terminalStepVersion": "位于版本 {version}，没有未提交的改动。",
   "terminalTabAgain": "{name} {count}",
+  "terminalTaskOpening": "正在任务的工作副本中打开终端",
+  "terminalTaskRunsIn": "{task} 在自己的环境（{where}）中运行，暂时无法在那里打开终端。",
+  "terminalTaskShow": "显示 {task}",
   "terminalTitle": "终端"
 }

@@ -11,7 +11,7 @@ import { emoteWords, FIRSTMATE_EMOTES } from "./emotes";
 import { saidPartSchema, saidSchema } from "./i18n/said";
 import { lastTurnEligibilitySchema } from "./lastTurn";
 import { slotSchema } from "./modelSlots";
-import { personTerminalEndSchema } from "./personTerminals";
+import { personTerminalEndSchema, terminalTaskSchema } from "./personTerminals";
 import { reasoningSchema } from "./reasoning";
 import {
   remoteLoginCopySchema,
@@ -311,6 +311,8 @@ const terminalFacts = {
   /** The folder was the account's home folder. */
   home: z.boolean(),
   device: z.string().optional(),
+  /** The task whose working copy the folder was. */
+  task: terminalTaskSchema.optional(),
 };
 
 export const fmEventSchema = z.discriminatedUnion("type", [
@@ -629,6 +631,14 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     ...terminalFacts,
     startedAt: z.number(),
     end: personTerminalEndSchema,
+  }),
+  /** A task closed, or moved to another computer, and the terminals in its working copy ended with it. */
+  z.object({
+    type: z.literal("task_terminals_ended"),
+    task: terminalTaskSchema,
+    computer: z.string(),
+    count: z.number().int().positive(),
+    moved: z.literal(true).optional(),
   }),
   /**
    * A stop signal nobody asked for ended the first mate's run

@@ -5,6 +5,8 @@ import {
   personTerminalStartedSchema,
   personTerminalStartSchema,
   personTerminalsSchema,
+  taskTerminalStartedSchema,
+  taskTerminalStartSchema,
   terminalPlacesSchema,
   terminalShowSchema,
 } from "../personTerminals";
@@ -76,6 +78,15 @@ export const terminalChannels = {
     reach: "views",
     request: z.tuple([personTerminalStartSchema]),
     response: personTerminalStartedSchema,
+  },
+  // The same in a task's working copy, which the home finds: a home from
+  // before it refuses the request rather than open another folder.
+  "inf:terminal:open-task": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([taskTerminalStartSchema]),
+    response: taskTerminalStartedSchema,
   },
   // A command still running keeps it open until the person is sure.
   "inf:terminal:end": {

@@ -393,6 +393,21 @@
     "many": "{project}: sprawdzono {count} zadań pod kątem etykiet; bez odpowiedzi i nadal niesprawdzone: {missed}.",
     "other": "{project}: sprawdzono {count} zadania pod kątem etykiet; bez odpowiedzi i nadal niesprawdzone: {missed}."
   },
+  "feedTaskTerminalOpened": "Otwarto terminal w kopii roboczej zadania {task} na komputerze {name}.{where}",
+  "feedTaskTerminalsClosed": {
+    "plural": "count",
+    "one": "Zadanie {task} zostało zamknięte, co zakończyło {count} terminal w jego kopii roboczej na komputerze {computer}.",
+    "few": "Zadanie {task} zostało zamknięte, co zakończyło {count} terminale w jego kopii roboczej na komputerze {computer}.",
+    "many": "Zadanie {task} zostało zamknięte, co zakończyło {count} terminali w jego kopii roboczej na komputerze {computer}.",
+    "other": "Zadanie {task} zostało zamknięte, co zakończyło {count} terminala w jego kopii roboczej na komputerze {computer}."
+  },
+  "feedTaskTerminalsMoved": {
+    "plural": "count",
+    "one": "Zadanie {task} przeniosło się na inny komputer, co zakończyło {count} terminal w jego kopii roboczej na komputerze {computer}.",
+    "few": "Zadanie {task} przeniosło się na inny komputer, co zakończyło {count} terminale w jego kopii roboczej na komputerze {computer}.",
+    "many": "Zadanie {task} przeniosło się na inny komputer, co zakończyło {count} terminali w jego kopii roboczej na komputerze {computer}.",
+    "other": "Zadanie {task} przeniosło się na inny komputer, co zakończyło {count} terminala w jego kopii roboczej na komputerze {computer}."
+  },
   "feedTerminalClosed": "Zakończono przez ciebie terminal na komputerze {name} w {folder}, otwarty od {since}.",
   "feedTerminalExited": "Terminal na komputerze {name} w {folder}, otwarty od {since}, zakończył się z kodem wyjścia {exit}.",
   "feedTerminalFrom": " Z urządzenia {name}.",

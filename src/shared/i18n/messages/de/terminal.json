@@ -33,5 +33,8 @@
   "terminalStepPress": "Drücke Return, um ihn auszuführen, oder schließe dieses Fenster, um abzubrechen.",
   "terminalStepVersion": "Auf Version {version}, ohne nicht übernommene Änderungen.",
   "terminalTabAgain": "{name} {count}",
+  "terminalTaskOpening": "Ein Terminal in der Arbeitskopie der Aufgabe wird geöffnet",
+  "terminalTaskRunsIn": "{task} läuft in einer eigenen Umgebung ({where}). Dort lässt sich noch kein Terminal öffnen.",
+  "terminalTaskShow": "{task} anzeigen",
   "terminalTitle": "Terminals"
 }

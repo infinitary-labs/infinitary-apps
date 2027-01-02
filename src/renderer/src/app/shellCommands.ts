@@ -235,15 +235,20 @@ const closeDoneButton = (entryId: string) => shownPart(entryId, "[data-record-cl
 /** The shown record's Edit tags, on its Info tab while its project has tags. */
 const editTagsButton = (entryId: string) => shownPart(entryId, "[data-record-tags] button");
 
+/** The task the shown card or task tab is about. */
+function shownTaskId(): string | undefined {
+  const entry = shownEntry(useShellStore.getState());
+  if (!entry) return undefined;
+  return isHeldEntry(entry) ? tabTaskOf(entry) : cardTaskOf(entry)?.id;
+}
+
 /**
  * Whether the shown card or task tab is about a task whose project has tags
  * or that carries one, as the board last presented it: Edit tags then opens
  * the record's Info tab first (docs/task-tags.md).
  */
 function shownTaskTaggable(): boolean {
-  const entry = shownEntry(useShellStore.getState());
-  if (!entry) return false;
-  const taskId = isHeldEntry(entry) ? tabTaskOf(entry) : cardTaskOf(entry)?.id;
+  const taskId = shownTaskId();
   const board = boardOnScreen();
   const task = taskId ? board?.tasks.find((row) => row.id === taskId) : undefined;
   if (!task) return false;
@@ -772,7 +777,10 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   // Settings → Devices, where each Mac this Mac stopped trying over its own
   // SSH is tried once more and says how it went.
   "terminal.open": () =>
-    toggleTerminals(document.activeElement?.closest("[data-terminals]") != null),
+    toggleTerminals(
+      document.activeElement?.closest("[data-terminals]") != null,
+      useShellStore.getState().view === "home" ? shownTaskId() : undefined,
+    ),
   "terminal.new": () => void pickPlace(),
   "terminal.end": () => void endTerminal(),
   "terminal.send-selection": sendSelection,

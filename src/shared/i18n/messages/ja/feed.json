@@ -345,6 +345,15 @@
     "plural": "count",
     "other": "{project}: {count} 件のタスクのタグを確認しました。{missed} 件は回答がなく、未確認のままです。"
   },
+  "feedTaskTerminalOpened": "{name} にある {task} の作業コピーでターミナルを開きました。{where}",
+  "feedTaskTerminalsClosed": {
+    "plural": "count",
+    "other": "{task} が終了したため、{computer} の作業コピーで開いていたターミナル {count} 個も終了しました。"
+  },
+  "feedTaskTerminalsMoved": {
+    "plural": "count",
+    "other": "{task} が別のコンピュータへ移ったため、{computer} の作業コピーで開いていたターミナル {count} 個も終了しました。"
+  },
   "feedTerminalClosed": "{name} の {folder} のターミナル（{since} から）を終了しました。",
   "feedTerminalExited": "{name} の {folder} のターミナル（{since} から）は終了ステータス {exit} で終了しました。",
   "feedTerminalFrom": "{name} から。",

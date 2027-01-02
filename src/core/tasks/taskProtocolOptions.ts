@@ -14,6 +14,7 @@ import type { ValidationEvidence } from "@shared/liveValidation";
 import type { ModelChoice } from "@shared/modelChoice";
 import type { ModelReason } from "@shared/modelReason";
 import type { Slot } from "@shared/modelSlots";
+import type { TaskWorkingCopy } from "@shared/personTerminals";
 import type { KeptPutOff } from "@shared/putOff";
 import type { RepoDelivery } from "@shared/repos";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
@@ -157,6 +158,8 @@ export type TaskProtocolOptions = {
   cost?: (record: TaskRecord) => TaskCostView | undefined;
   /** Where a task runs (`TaskDetail.runsOn`); absent when no other computer could run it. */
   runsOn?: (record: TaskRecord) => TaskRunsOn | undefined;
+  /** Where a task works now, for a terminal there (`TaskDetail.workingCopy`). */
+  workingCopy?: (record: TaskRecord) => TaskWorkingCopy | undefined;
   /**
    * Where a task runs in words, and whether that computer is out of reach
    * (`TaskView.place`); absent for a task this Mac runs.

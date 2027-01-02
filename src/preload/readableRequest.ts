@@ -152,6 +152,7 @@ export const REQUEST_COPY = {
   "inf:terminal:start-step": { fallback: "", prefix: "" },
   // The terminal view words an open or an end that never answered itself.
   "inf:terminal:open": { fallback: "", prefix: "" },
+  "inf:terminal:open-task": { fallback: "", prefix: "" },
   "inf:terminal:end": { fallback: "", prefix: "" },
   // Check for new models words a failure with no reason itself, under its row.
   "inf:models:check": { fallback: "", prefix: "" },

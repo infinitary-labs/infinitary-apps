@@ -1,7 +1,11 @@
 # Terminals
 
 A terminal inside the app: a real shell on one of the person's own computers, drawn in the window they sit at.
-It has two uses: a terminal the person opens for themselves ("Your own terminals"), and a step only the captain can do, run in that step's own card ("A step in its card").
+It has two uses:
+a terminal the person opens for themselves ("Your own terminals"),
+also in a task's working copy ("In a task's working copy"),
+and a step only the captain can do,
+run in that step's own card ("A step in its card").
 
 | Piece | Where |
 | --- | --- |
@@ -17,6 +21,7 @@ It has two uses: a terminal the person opens for themselves ("Your own terminals
 | The person's own shells on one computer, at most 8 | `src/core/terminals/personTerminals.ts` (`PersonTerminals`), its shapes and orders `src/shared/personTerminals.ts` |
 | The person's terminals on every computer, and who may use one | `src/core/terminals/homeTerminals.ts` (`HomeTerminals`), its file `terminalFile.ts` |
 | The ones a computer that only controls runs itself | `src/main/view/ownTerminals.ts` (`OwnTerminals`) |
+| The home's tasks as its terminals read them | `src/core/terminals/taskCopies.ts` (`terminalTasks`) |
 | The terminals view | `src/renderer/src/terminals/TerminalsCard.tsx`, the places `TerminalPlaces.tsx`, its state and actions `personTerminals.ts` |
 | The pane in a step's card | `src/renderer/src/terminals/StepTerminalPane.tsx`, its state `stepTerminals.ts` |
 
@@ -53,15 +58,17 @@ The view is the stage's own entry, as wide as a card, with the card's Maximize a
   lists the places:
   this window's computer first,
   then each other one in reach that runs work,
-  each with its home folder and the projects it has a working folder of.
+  each with its home folder,
+  the projects it has a working folder of and the working copies of the open tasks that work there.
   Return takes the lit row; a list of 9 rows or more gets a field that narrows it.
   A computer that cannot answer within 3 seconds is listed with its home folder alone,
   one out of reach is left out,
   this window's own is listed also while its link to the first mate is lost,
   and one whose terminal is closed to this window says why in its row.
 - **Later presses** of Open terminal bring the last terminal back, and the same key in the terminal puts the view away.
+  With a task shown, Open terminal opens in its working copy instead ("In a task's working copy").
 - **Tabs.**
-  Each terminal is a tab, named by the project it started in or else its computer; + opens another.
+  Each terminal is a tab, named by its task's key and title, the project it started in or else its computer; + opens another.
   The line under it says the computer, that it runs as the person, the shell, the command running and, once a key takes 150 ms or more to show, how long.
 - **The shell** is the account's login shell (`/bin/sh` where the system names none), or Windows PowerShell, started in the folder picked with `hostEnv()`'s environment.
   It asks for no administrator rights; an administrator prompt a program opens on Windows shows on that PC.
@@ -89,6 +96,58 @@ The view is the stage's own entry, as wide as a card, with the card's Maximize a
   With none on its way, as after a press on a tab or with a covered or closed terminal shown, they are the window's own keys there.
 
 `src/core/terminals/personTerminals.bounded.test.ts` checks the limit, one shell per ask and a policy's end over every order of five steps.
+
+## In a task's working copy
+
+With a task's card shown, Open terminal opens a shell in that task's working copy, on the computer the task works on, with no list of places.
+It is the same one terminals view: the task's card gains no tab (`docs/task-card-tabs.md`).
+
+- **The ask names the task, never a folder** (`inf:terminal:open-task`).
+  The home finds where the task works at that moment (`terminalTasks`): the folder its record names here, or the one its computer's roster gives on another computer.
+  So no window opens one task's terminal in another's folder.
+- **One that is open there comes back** on a later press, the last one shown first.
+  New terminal, then the task's row in the list of places, opens another beside it.
+- **The link back.**
+  The tab reads the task's key and title, and the line under the terminal has Show with the task's key, which opens its Info tab.
+- **The Info tab's Working copy row** names the computer and the folder,
+  with Open terminal here;
+  while one is open there it says so and offers Show terminal (`RecordWorkingCopy`,
+  `src/renderer/src/cards/RecordWorkingCopy.tsx`).
+- **The list of places** has a row for each open task that has a working copy, under its computer.
+  A task that starts, closes or moves while the list is up changes its rows.
+- **A task without one.**
+  A task that runs in a container,
+  a virtual machine or a cloud sandbox says so in the Info row and in its row of the list,
+  and the key says it over the list:
+  no shell opens beside its work in the computer's own folder.
+  One whose computer is out of reach says that.
+  A task not started, a closed one and one that reads unsafe data have no working copy to open, so the key opens terminals as with no task shown.
+  So does a window whose first mate's computer does not know the ask yet (`homeTakesTaskTerminals`).
+- **What the task hears.**
+  Each terminal opened there adds one line to the task's Activity, with the computer and the device it was opened from.
+  Its crewmate reads the fact at its next turn (`task-terminal-opened`, a standing notice: `docs/inbox.md`, "The standing notices"), once for all opened since its last one.
+  Neither starts a turn, and neither holds anything typed or shown.
+  A terminal opened in a task's folder from elsewhere, such as an older window, counts as the task's too.
+- **Its end.**
+  When the task closes, or moves to another computer, every terminal in the copy it left ends, a running command with it, and Activity says how many in one line.
+  Nothing waits for that: the home first saves that each is to end (`ending`, `docs/saved-data/terminals.md`), then asks its computer.
+  One whose computer is out of reach ends once that computer is back,
+  also when the task was reopened meanwhile,
+  and a close during a start,
+  or as the app quits,
+  is caught once the shell is listed or at the next start.
+
+`src/core/terminals/taskTerminals.bounded.test.ts` checks both rules,
+which terminals end and where one may open,
+on the real `HomeTerminals`,
+its file and `terminalTasks`:
+every order of up to five opens,
+closes,
+reopens,
+moves,
+drops and restarts,
+and every state a task can be in.
+It cannot catch one case: a shell whose start was never answered, on a computer that then left reach until the task had closed and reopened, stays open.
 
 ## Who may use one
 
@@ -154,7 +213,7 @@ each computer's switch and,
 while one is open,
 where,
 when and from which device it opened.
-Activity says when each opened and how it ended, by computer, folder and device; neither holds anything typed or shown.
+Activity says when each opened and how it ended, by computer, folder or task, and device; neither holds anything typed or shown.
 The screen of a step's ended terminal stays 10 minutes for a window still reading it.
 The person's own goes with its shell, and a window that asks later hears only that it ended.
 Of a step's terminal only its result leaves: its exit status and its last 200 lines go to the step's thread, as from a terminal of the person's own.

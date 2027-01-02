@@ -345,6 +345,15 @@
     "plural": "count",
     "other": "{project}: đã kiểm tra nhãn cho {count} tác vụ; {missed} tác vụ không có phản hồi và vẫn chưa được kiểm tra."
   },
+  "feedTaskTerminalOpened": "Đã mở terminal trong bản sao làm việc của {task} trên {name}.{where}",
+  "feedTaskTerminalsClosed": {
+    "plural": "count",
+    "other": "{task} đã đóng, nên {count} terminal trong bản sao làm việc của nó trên {computer} đã kết thúc."
+  },
+  "feedTaskTerminalsMoved": {
+    "plural": "count",
+    "other": "{task} đã chuyển sang máy tính khác, nên {count} terminal trong bản sao làm việc của nó trên {computer} đã kết thúc."
+  },
   "feedTerminalClosed": "Bạn đã kết thúc terminal trên {name} trong {folder}, mở từ {since}.",
   "feedTerminalExited": "Terminal trên {name} trong {folder}, mở từ {since}, đã kết thúc với mã thoát {exit}.",
   "feedTerminalFrom": " Từ {name}.",

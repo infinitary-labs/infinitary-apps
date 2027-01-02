@@ -361,6 +361,17 @@
     "one": "{project}: checked one task for tags; {missed} got no answer and stay unchecked.",
     "other": "{project}: checked {count} tasks for tags; {missed} got no answer and stay unchecked."
   },
+  "feedTaskTerminalOpened": "Opened a terminal in {task}'s working copy on {name}.{where}",
+  "feedTaskTerminalsClosed": {
+    "plural": "count",
+    "one": "{task} closed, which ended {count} terminal in its working copy on {computer}.",
+    "other": "{task} closed, which ended {count} terminals in its working copy on {computer}."
+  },
+  "feedTaskTerminalsMoved": {
+    "plural": "count",
+    "one": "{task} moved to another computer, which ended {count} terminal in its working copy on {computer}.",
+    "other": "{task} moved to another computer, which ended {count} terminals in its working copy on {computer}."
+  },
   "feedTerminalClosed": "You ended the terminal on {name} in {folder}, open since {since}.",
   "feedTerminalExited": "The terminal on {name} in {folder}, open since {since}, ended with exit status {exit}.",
   "feedTerminalFrom": " From {name}.",

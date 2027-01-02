@@ -426,6 +426,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "The captain's own press opens a terminal of theirs; the first mate shows the places with show-terminal",
   ],
+  "inf:terminal:open-task": [
+    "consent",
+    "The captain's own press opens a terminal of theirs in a task's working copy; the first mate shows the places with show-terminal",
+  ],
   "inf:terminal:end": [
     "window",
     "The captain's own press ends a terminal of theirs; nothing is set",

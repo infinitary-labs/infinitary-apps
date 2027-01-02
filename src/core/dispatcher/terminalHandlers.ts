@@ -10,6 +10,7 @@ export const TERMINAL_CHANNELS = [
   "inf:terminal:places",
   "inf:terminal:list",
   "inf:terminal:open",
+  "inf:terminal:open-task",
   "inf:terminal:end",
 ] as const satisfies readonly InvokeChannel[];
 
@@ -33,6 +34,7 @@ export function terminalRefusals(): Record<TerminalChannel, () => never> {
     "inf:terminal:places": refuse,
     "inf:terminal:list": refuse,
     "inf:terminal:open": refuse,
+    "inf:terminal:open-task": refuse,
     "inf:terminal:end": refuse,
   };
 }
@@ -57,6 +59,8 @@ export function answerTerminal(
       return terminals.list();
     case "inf:terminal:open":
       return terminals.open(...parseInvokeRequest(channel, rawArgs));
+    case "inf:terminal:open-task":
+      return terminals.openTask(...parseInvokeRequest(channel, rawArgs));
     case "inf:terminal:end": {
       const [{ run, sure }] = parseInvokeRequest(channel, rawArgs);
       return terminals.end(run, sure);

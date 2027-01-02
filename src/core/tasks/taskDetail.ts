@@ -155,6 +155,7 @@ export function* taskDetailParts(
   const modelReason = options.modelReason?.(record);
   const modelChoice = options.modelChoice?.(record);
   const runsOn = options.runsOn?.(record);
+  const workingCopy = options.workingCopy?.(record);
   const decisionCards = decisionCardsFor({
     task: taskDecisionCards(record),
     repo: record.repoId ? options.repos.get(record.repoId) : undefined,
@@ -293,6 +294,7 @@ export function* taskDetailParts(
       record.repoId ? options.repos.get(record.repoId) : undefined,
     ),
     ...(runsOn ? { runsOn } : {}),
+    ...(workingCopy ? { workingCopy } : {}),
     ...(decisionCards.value !== "ask" ? { decisionCards } : {}),
     ...(record.placement ? { placement: record.placement.snapshot } : {}),
     ...(personal ? { personal } : {}),

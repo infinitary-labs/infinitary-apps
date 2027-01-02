@@ -377,6 +377,19 @@
     "many": "{project}: se revisaron {count} de tareas en busca de etiquetas; {missed} no recibieron respuesta y siguen sin revisar.",
     "other": "{project}: se revisaron {count} tareas en busca de etiquetas; {missed} no recibieron respuesta y siguen sin revisar."
   },
+  "feedTaskTerminalOpened": "Se abrió un terminal en la copia de trabajo de {task} en {name}.{where}",
+  "feedTaskTerminalsClosed": {
+    "plural": "count",
+    "one": "Se cerró {task}, y con ella terminó {count} terminal en su copia de trabajo en {computer}.",
+    "many": "Se cerró {task}, y con ella terminaron {count} terminales en su copia de trabajo en {computer}.",
+    "other": "Se cerró {task}, y con ella terminaron {count} terminales en su copia de trabajo en {computer}."
+  },
+  "feedTaskTerminalsMoved": {
+    "plural": "count",
+    "one": "{task} se mudó a otra computadora, y con ello terminó {count} terminal en su copia de trabajo en {computer}.",
+    "many": "{task} se mudó a otra computadora, y con ello terminaron {count} terminales en su copia de trabajo en {computer}.",
+    "other": "{task} se mudó a otra computadora, y con ello terminaron {count} terminales en su copia de trabajo en {computer}."
+  },
   "feedTerminalClosed": "Terminaste el terminal en {name} en {folder}, abierto desde {since}.",
   "feedTerminalExited": "El terminal en {name} en {folder}, abierto desde {since}, terminó con el estado de salida {exit}.",
   "feedTerminalFrom": " Desde {name}.",

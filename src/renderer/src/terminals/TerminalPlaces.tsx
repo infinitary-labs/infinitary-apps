@@ -3,12 +3,15 @@ import type { TerminalPlace } from "@shared/personTerminals";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { commandMatches } from "../app/commandRows";
 import { useStageFocusable } from "../cards/SurfaceReveal";
+import { useBoardRows } from "../character/crew/useCrewBoard";
 import { Input } from "../design/core/Input";
 import { focusWithRing } from "../design/focus";
 import {
   askDone,
   keyboardIsOurs,
   leavePlaces,
+  readPlaces,
+  startTaskTerminal,
   startTerminal,
   usePersonTerminals,
 } from "./personTerminals";
@@ -20,6 +23,9 @@ type Row = {
   place: TerminalPlace;
   /** Absent for the computer's home folder. */
   project?: { name: string; folder: string };
+  /** An open task, whose working copy the row opens in. */
+  task?: NonNullable<TerminalPlace["tasks"]>[number];
+  /** Why the row opens nothing. */
   closed: string | null;
 };
 
@@ -30,10 +36,19 @@ function closedWords({ closed, name }: TerminalPlace): string | null {
   return m.terminalClosedSwitch({ computer: name });
 }
 
+/** Why a task's row opens nothing: its work runs in something else, or its computer has not named the folder. */
+function taskClosedWords(
+  { name }: TerminalPlace,
+  { key, folder, runsIn }: NonNullable<Row["task"]>,
+): string | null {
+  if (runsIn) return m.terminalTaskRunsIn({ task: key, where: runsIn });
+  return folder ? null : m.devicesRemoteOutOfReach({ name });
+}
+
 /**
  * Where a terminal can open (docs/terminals.md, "Your own terminals"): this
  * window's computer first, then each other one in reach, each with its home
- * folder and its projects. One list on the keyboard: the arrows move, Return
+ * folder, its projects and its open tasks' working copies. One list on the keyboard: the arrows move, Return
  * opens, and typing narrows a long one.
  */
 export function TerminalPlaces({ back }: { back: boolean }) {
@@ -48,6 +63,19 @@ export function TerminalPlaces({ back }: { back: boolean }) {
   const list = useId();
   const keys = useRef<HTMLDivElement>(null);
 
+  // A task that starts, closes or moves while the list is up changes its rows.
+  const working = useBoardRows()
+    ?.flatMap(({ id, executionDeviceId, startedAt }) =>
+      startedAt ? `${id}@${executionDeviceId ?? ""}` : [],
+    )
+    .join();
+  const listedWith = useRef(working);
+  useEffect(() => {
+    const changed = listedWith.current !== undefined && listedWith.current !== working;
+    listedWith.current = working;
+    if (changed) void readPlaces();
+  }, [working]);
+
   const all = useMemo(
     () =>
       (places ?? []).flatMap((place): Row[] => {
@@ -55,13 +83,21 @@ export function TerminalPlaces({ back }: { back: boolean }) {
         return [
           { place, closed },
           ...(closed ? [] : place.projects.map((project) => ({ place, project, closed }))),
+          ...(closed ? [] : (place.tasks ?? [])).map((task) => ({
+            place,
+            task,
+            closed: taskClosedWords(place, task),
+          })),
         ];
       }),
     [places],
   );
   const rows = query.trim()
-    ? all.filter(({ place, project }) =>
-        commandMatches(place.name, query, project ? [project.name, project.folder] : []),
+    ? all.filter(({ place, project, task }) =>
+        commandMatches(place.name, query, [
+          ...(project ? [project.name, project.folder] : []),
+          ...(task ? [task.key, task.title, task.folder ?? ""] : []),
+        ]),
       )
     : all;
   const opens = rows.flatMap((row, index) => (row.closed ? [] : [index]));
@@ -83,7 +119,9 @@ export function TerminalPlaces({ back }: { back: boolean }) {
 
   const open = (index: number) => {
     const row = rows[index];
-    if (row && !row.closed) void startTerminal(row.place.computer, row.project?.folder);
+    if (!row || row.closed) return;
+    if (row.task) void startTaskTerminal(row.task.id);
+    else void startTerminal(row.place.computer, row.project?.folder);
   };
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.nativeEvent.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -202,12 +240,13 @@ export function TerminalPlaces({ back }: { back: boolean }) {
   );
 
   function drawn() {
-    return rows.map(({ place, project, closed }, index) => {
+    return rows.map(({ place, project, task, closed }, index) => {
       const previous = rows[index - 1];
       const startsComputer = previous?.place.computer !== place.computer;
-      const label = project?.name ?? m.terminalPlaceHome();
+      const label = task ? `${task.key} ${task.title}` : (project?.name ?? m.terminalPlaceHome());
+      const folder = task ? task.folder : project?.folder;
       return (
-        <div key={`${place.computer}/${project?.folder ?? ""}`} role="presentation">
+        <div key={`${place.computer}/${task?.id ?? project?.folder ?? ""}`} role="presentation">
           {startsComputer && (
             <div
               role="presentation"
@@ -233,7 +272,8 @@ export function TerminalPlaces({ back }: { back: boolean }) {
             aria-disabled={closed !== null || undefined}
             aria-label={`${place.name}: ${label}`}
             data-terminal-place={place.computer}
-            data-terminal-folder={project?.folder}
+            data-terminal-folder={folder}
+            data-terminal-place-task={task?.id}
             onPointerMove={() => {
               if (!closed && index !== chosen) setAt(index);
             }}
@@ -265,7 +305,7 @@ export function TerminalPlaces({ back }: { back: boolean }) {
                 >
                   {label}
                 </span>
-                {project && (
+                {folder && (
                   <span
                     style={{
                       fontFamily: "var(--font-mono)",
@@ -274,7 +314,7 @@ export function TerminalPlaces({ back }: { back: boolean }) {
                       overflowWrap: "anywhere",
                     }}
                   >
-                    {project.folder}
+                    <bdi dir="ltr">{folder}</bdi>
                   </span>
                 )}
               </>

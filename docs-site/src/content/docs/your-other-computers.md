@@ -336,8 +336,14 @@ Each copy adds one line to the task's Activity, naming the file and the computer
 
 You can open a shell of your own in Infinitary's window, on this computer or on another of yours that runs work or holds your first mate.
 Press <kbd>⌃&#96;</kbd> (<kbd>Ctrl+&#96;</kbd> on Linux and Windows), or choose **Open terminal** in command search.
-The first time, it lists those computers, each with its home folder and its projects: choose one with the arrows and press Return.
+The first time, it lists those computers, each with its home folder, its projects and its open tasks: choose one with the arrows and press Return.
 Press the key again to put the terminals away, and again to bring them back.
+
+With a task open in the window, the key opens a terminal in that task's working copy, on the computer the task works on.
+**Open terminal here**, on the task's **Info** tab, does the same, and the terminal's tab names the task.
+The task's **Activity** tab says that you opened one, and its crewmate hears only that, never what is in it.
+It ends when the task closes, along with anything running in it.
+A task that works in a container, a virtual machine or a cloud sandbox has no terminal yet.
 
 - Each terminal is a tab.
   **New terminal**, <kbd>⌃⇧&#96;</kbd> (<kbd>Ctrl+Shift+&#96;</kbd> on Linux and Windows), adds another, up to 8 on each computer.

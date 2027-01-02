@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "task-terminal",
+      "kind": "feature",
+      "area": "tasks",
+      "title": "Open a terminal in a task's working copy",
+      "body": "With a task shown, press ⌃` (Ctrl+` on Linux and Windows) to open a shell in the folder its crewmate works in, on the computer it works on. Its Info tab offers Open terminal here too, and New terminal lists every open task. The crewmate hears only that you opened one, and it ends when the task closes. A task that works in a container, a virtual machine or a cloud sandbox has no terminal yet.",
+      "picture": {
+        "dark": "task-terminal-dark.webp",
+        "light": "task-terminal-light.webp",
+        "alt": "A terminal in a task's working copy, its tab named after the task, with Show SCR-1 under it to go back to the task"
+      },
+      "docsSite": [
+        "your-other-computers"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

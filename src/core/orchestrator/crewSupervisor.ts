@@ -1450,6 +1450,11 @@ export class CrewSupervisor {
     this.liveTaskNotices.deliverPriority(taskId);
   }
 
+  /** The captain opened a terminal in the task's working copy on `computer` (docs/terminals.md). */
+  tellTerminalOpened(taskId: string, computer: string): void {
+    this.liveTaskNotices.terminalOpened(taskId, computer);
+  }
+
   /** The work a task waits on and what holds it, as the idle ladder reads them, for the Heartbeat's standing list. */
   get waits(): HeartbeatWaits {
     return this.ladder;

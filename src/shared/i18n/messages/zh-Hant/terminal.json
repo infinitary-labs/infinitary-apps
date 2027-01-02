@@ -33,5 +33,8 @@
   "terminalStepPress": "按 Return 鍵執行，或關閉此視窗以取消。",
   "terminalStepVersion": "位於版本 {version}，沒有未提交的變更。",
   "terminalTabAgain": "{name} {count}",
+  "terminalTaskOpening": "正在任務的工作副本中開啟終端機",
+  "terminalTaskRunsIn": "{task} 在自己的環境（{where}）中執行，目前還無法在那裡開啟終端機。",
+  "terminalTaskShow": "顯示 {task}",
   "terminalTitle": "終端機"
 }

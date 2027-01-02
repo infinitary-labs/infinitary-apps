@@ -336,8 +336,14 @@ Mỗi bản sao thêm một dòng vào Hoạt động của tác vụ, nêu tên
 
 Bạn có thể mở một shell của riêng mình trong cửa sổ Infinitary, trên máy tính này hoặc trên một máy tính khác của bạn đang chạy công việc hay là nơi thuyền phó của bạn sống.
 Nhấn <kbd>⌃&#96;</kbd> (<kbd>Ctrl+&#96;</kbd> trên Linux và Windows), hoặc chọn **Mở terminal** trong tìm kiếm lệnh.
-Lần đầu, nó liệt kê các máy tính đó, mỗi máy kèm thư mục chính và các dự án: chọn một mục bằng phím mũi tên rồi nhấn Return.
+Lần đầu, nó liệt kê các máy tính đó, mỗi máy kèm thư mục chính, các dự án và các tác vụ đang mở: chọn một mục bằng phím mũi tên rồi nhấn Return.
 Nhấn phím đó lần nữa để cất các terminal đi, và lần nữa để đưa chúng trở lại.
+
+Khi một tác vụ đang mở trong cửa sổ, phím này mở terminal trong bản sao làm việc của tác vụ đó, trên máy tính nơi tác vụ đang chạy.
+**Mở terminal tại đây**, trên thẻ **Thông tin** của tác vụ, cũng làm như vậy, và thẻ của terminal mang tên tác vụ.
+Thẻ **Hoạt động** của tác vụ ghi rằng bạn đã mở một terminal, và thuyền viên của tác vụ chỉ biết điều đó, không bao giờ biết nội dung bên trong.
+Nó kết thúc khi tác vụ đóng, cùng với mọi thứ đang chạy trong đó.
+Tác vụ chạy trong container, máy ảo hoặc sandbox đám mây chưa có terminal.
 
 - Mỗi terminal là một thẻ.
   **Terminal mới**, <kbd>⌃⇧&#96;</kbd> (<kbd>Ctrl+Shift+&#96;</kbd> trên Linux và Windows), thêm một terminal nữa, tối đa 8 trên mỗi máy tính.

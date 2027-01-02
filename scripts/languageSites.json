@@ -893,10 +893,13 @@
         "on": [
           "ar-XB home/crew-summary-tags",
           "ar-XB home/record-closed-before-answer",
+          "ar-XB home/task-terminal",
           "en-XA home/crew-summary-tags",
           "en-XA home/record-closed-before-answer",
+          "en-XA home/task-terminal",
           "pl home/crew-summary-tags",
-          "pl home/record-closed-before-answer"
+          "pl home/record-closed-before-answer",
+          "pl home/task-terminal"
         ],
         "issues": [
           "data-crew-model-name horizontal overflow",

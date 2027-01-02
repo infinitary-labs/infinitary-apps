@@ -336,8 +336,14 @@ Cada cópia acrescenta uma linha à Atividade da tarefa, com o nome do arquivo e
 
 Você pode abrir um shell seu na janela do Infinitary, neste computador ou em outro dos seus que roda trabalho ou onde seu imediato mora.
 Pressione <kbd>⌃&#96;</kbd> (<kbd>Ctrl+&#96;</kbd> no Linux e no Windows) ou escolha **Abrir terminal** na busca de comandos.
-Na primeira vez, aparece a lista desses computadores, cada um com a pasta pessoal e os projetos: escolha um com as setas e pressione Return.
+Na primeira vez, aparece a lista desses computadores, cada um com a pasta pessoal, os projetos e as tarefas abertas: escolha um com as setas e pressione Return.
 Pressione a tecla de novo para guardar os terminais, e mais uma vez para trazê-los de volta.
+
+Com uma tarefa aberta na janela, a tecla abre um terminal na cópia de trabalho dessa tarefa, no computador em que ela trabalha.
+**Abrir terminal aqui**, na aba **Info** da tarefa, faz o mesmo, e a aba do terminal traz o nome da tarefa.
+A aba **Atividade** da tarefa diz que você abriu um, e o tripulante dela fica sabendo só disso, nunca do que há nele.
+Ele termina quando a tarefa é fechada, junto com tudo o que estiver rodando nele.
+Uma tarefa que trabalha em um contêiner, uma máquina virtual ou um sandbox na nuvem ainda não tem terminal.
 
 - Cada terminal é uma aba.
   **Novo terminal**, <kbd>⌃⇧&#96;</kbd> (<kbd>Ctrl+Shift+&#96;</kbd> no Linux e no Windows), adiciona outro, até 8 em cada computador.

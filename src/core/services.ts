@@ -1014,12 +1014,14 @@ async function buildServices(
   const { terminals, terminalSteps } = startHomeTerminals({
     ...homeUse,
     homeDevices,
+    placed,
     repos,
     policy,
     emit,
     broadcastEvent,
     tell: (wake) => firstmate.notifyOp(wake, "agent"),
   });
+  taskFacts.workingCopy = (record) => terminals.workingCopyOf(record.id);
   const end = await endHomeStart({
     host,
     emit,

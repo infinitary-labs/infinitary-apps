@@ -4,7 +4,7 @@ import { withoutReaderMarks } from "./readerData";
 import type { WakeFacts } from "./wakes";
 
 /**
- * A policy, override, allowance, kept-copy, brought-back, left-computer, quiet hand-over or Review carefully notice: guidance a turn
+ * A policy, override, allowance, kept-copy, brought-back, left-computer, quiet hand-over, Review carefully or opened-terminal notice: guidance a turn
  * carries, never a reason to start or resume one, nor the task moving.
  */
 export function isStandingNotice(row: Pick<InboxRow, "facts">): boolean {
@@ -16,7 +16,8 @@ export function isStandingNotice(row: Pick<InboxRow, "facts">): boolean {
     (row.facts?.kind === "work-handed-over" && !row.facts.running) ||
     row.facts?.kind === "task-override-changed" ||
     row.facts?.kind === "task-allowed-changed" ||
-    row.facts?.kind === "review-from-card"
+    row.facts?.kind === "review-from-card" ||
+    row.facts?.kind === "task-terminal-opened"
   );
 }
 

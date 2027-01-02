@@ -1,6 +1,11 @@
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { type PersonTerminal, TERMINAL_OWN_ID, type TerminalPlace } from "@shared/personTerminals";
+import {
+  type PersonTerminal,
+  type TaskTerminalStarted,
+  TERMINAL_OWN_ID,
+  type TerminalPlace,
+} from "@shared/personTerminals";
 import { redactObserveText } from "@shared/redact";
 import { TERMINAL_SIZE } from "@shared/terminals";
 import { create } from "zustand";
@@ -9,6 +14,7 @@ import { pressesSoFar } from "../app/presses";
 import { shownEntry, TERMINALS_ENTRY_ID } from "../app/stack";
 import { useShellStore } from "../app/store";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
+import { homeTakesTaskTerminals } from "./taskTerminals";
 
 /**
  * The person's own terminals in this window (docs/terminals.md, "Your own
@@ -28,6 +34,8 @@ export type PersonTerminalsState = {
   /** The computer the list of places lights first. */
   lit: string | null;
   starting: boolean;
+  /** A task's terminal is on its way: the view says so, and shows neither the places nor another terminal. */
+  opening: boolean;
   refusal: string | null;
   /** End was pressed on a terminal whose command may still run: null where nothing can say which. */
   ending: { run: string; running: string | null } | null;
@@ -49,6 +57,7 @@ export const usePersonTerminals = create<PersonTerminalsState>(() => ({
   picking: false,
   lit: null,
   starting: false,
+  opening: false,
   refusal: null,
   ending: null,
   uncovered: [],
@@ -136,13 +145,13 @@ export function shownTerminal(s: PersonTerminalsState): PersonTerminal | undefin
   return tabbedTerminals(s).find(({ run }) => run === s.chosen);
 }
 
-/** A tab's words: the project it started in, or else its computer, numbered where two would read the same. */
+/** A tab's words: its task, the project it started in, or else its computer, numbered where two would read the same. */
 export function terminalTabs(
   terminals: readonly PersonTerminal[],
 ): { run: string; label: string }[] {
   const said = new Map<string, number>();
-  return terminals.map(({ run, project, name }) => {
-    const words = project ?? name;
+  return terminals.map(({ run, task, project, name }) => {
+    const words = task ? `${task.key} ${task.title}` : (project ?? name);
     const count = (said.get(words) ?? 0) + 1;
     said.set(words, count);
     return {
@@ -222,7 +231,7 @@ export function terminalsShown(): boolean {
 /** Whether a terminal is what the stage shows, not the places one can open on. */
 export function terminalShown(): boolean {
   const s = get();
-  return terminalsShown() && !s.picking && shownTerminal(s) !== undefined;
+  return terminalsShown() && !s.picking && !s.opening && shownTerminal(s) !== undefined;
 }
 
 /** Brings the view to the stage: the last terminal, or the places one can open on. */
@@ -242,11 +251,18 @@ let presses = 0;
 function press(asked = pressesSoFar()): () => boolean {
   askedAt = asked;
   const mine = ++presses;
+  if (get().opening) set({ opening: false });
   return () => mine === presses;
 }
 
-/** The shells on their way, each with whether the last press still asks for it. */
-const starts = new Set<{ computer: string; folder: string | undefined; stands: () => boolean }>();
+/** A shell on its way to a computer's folder or a task's working copy, and whether the last press still asks for it. */
+type Start = {
+  computer?: string;
+  folder?: string | undefined;
+  task?: string;
+  stands: () => boolean;
+};
+const starts = new Set<Start>();
 
 /** Open terminal: the last one comes back; with none, the places. */
 export async function openTerminals(asked = pressesSoFar()): Promise<void> {
@@ -356,21 +372,73 @@ export async function startTerminal(
     showAndAsk({ picking: true, refusal: changesOffWords(thisMac) });
     return;
   }
-  const start = { computer, folder, stands };
-  starts.add(start);
-  showAndAsk({ starting: true, refusal: null }, "held");
   const ask = {
     run: crypto.randomUUID(),
     computer,
     ...(folder === undefined ? {} : { folder }),
     ...TERMINAL_SIZE,
   };
+  await begin({ computer, folder, stands }, () => window.infinitary.terminal.open(ask));
+}
+
+/**
+ * Opens another shell in a task's working copy, which the first mate's
+ * computer finds; a task that has none now leaves the places up, read again.
+ */
+export async function startTaskTerminal(task: string): Promise<void> {
+  const stands = press();
+  if ((await beginInTask(task, stands)) === "no-copy" && stands()) await putUpPlaces();
+}
+
+/**
+ * Open terminal with a task shown: the terminal in its working copy, the last
+ * one or a new one, with no list of places. A task without a working copy, and
+ * a home from before this, open as with no task shown.
+ */
+export async function openTaskTerminal(task: string): Promise<void> {
+  const asked = pressesSoFar();
+  if (!homeTakesTaskTerminals(useShellStore.getState().thisMac)) return openTerminals(asked);
+  const stands = press(asked);
+  showAndAsk({ opening: true, picking: false, refusal: null }, "held");
+  await bring();
+  if (!stands()) return;
+  const there = tabbedTerminals(get()).filter((each) => each.task?.id === task);
+  const last = there.find(({ run }) => run === get().chosen) ?? there.at(-1);
+  if (last) return showAndAsk({ chosen: last.run, opening: false });
+  if ((await beginInTask(task, stands)) === "no-copy" && stands()) await openTerminals(asked);
+}
+
+async function beginInTask(task: string, stands: () => boolean): Promise<"no-copy" | undefined> {
+  const coming = [...starts].find((each) => each.task === task);
+  if (coming) {
+    coming.stands = stands;
+    return;
+  }
+  const { thisMac } = useShellStore.getState();
+  if (isView(thisMac) && changesOff(thisMac)) {
+    void readPlaces();
+    showAndAsk({ picking: true, opening: false, refusal: changesOffWords(thisMac) });
+    return;
+  }
+  const ask = { run: crypto.randomUUID(), task, ...TERMINAL_SIZE };
+  return begin({ task, stands }, () => window.infinitary.terminal.openTask(ask));
+}
+
+async function begin(
+  start: Start,
+  open: () => Promise<TaskTerminalStarted>,
+): Promise<"no-copy" | undefined> {
+  starts.add(start);
+  showAndAsk({ starting: true, refusal: null }, "held");
+  const refused = (refusal: string) => {
+    if (start.task) void readPlaces();
+    showAndAsk({ picking: true, opening: false, refusal });
+  };
   try {
-    const answer = await window.infinitary.terminal
-      .open(ask)
-      .catch(() => window.infinitary.terminal.open(ask));
+    const answer = await open().catch(open);
     if (!answer.opened) {
-      if (start.stands()) showAndAsk({ picking: true, refusal: answer.words });
+      if ("noCopy" in answer) return "no-copy";
+      if (start.stands()) refused(answer.words);
       else set({ refusal: answer.words });
       return;
     }
@@ -380,12 +448,13 @@ export async function startTerminal(
       terminals: [...others, terminal],
       uncovered: [...get().uncovered, terminal.run],
     };
-    if (start.stands()) showAndAsk({ ...opened, chosen: terminal.run, picking: false });
+    if (start.stands())
+      showAndAsk({ ...opened, chosen: terminal.run, picking: false, opening: false });
     else set(opened);
     void readTerminals();
   } catch (error) {
     // Its words may name no computer, so they stand only beside the press they answer.
-    if (start.stands()) showAndAsk({ picking: true, refusal: (error as Error).message });
+    if (start.stands()) refused((error as Error).message);
   } finally {
     starts.delete(start);
     set({ starting: starts.size > 0 });
@@ -469,8 +538,9 @@ export function sendSelection(): void {
   shell.focusMainMessage();
 }
 
-/** Open terminal's key again, in the terminal: it puts the view away. */
-export function toggleTerminals(typingThere: boolean): void {
+/** Open terminal: in the shown task's working copy, or the last one. Its key again, in the terminal, puts the view away. */
+export function toggleTerminals(typingThere: boolean, task: string | undefined): void {
   if (terminalsShown() && typingThere) useShellStore.getState().closeTerminals();
+  else if (task) void openTaskTerminal(task);
   else void openTerminals();
 }

@@ -17,9 +17,13 @@ import {
   type PersonTerminalStart,
   type PersonTerminalStarted,
   personTerminalOrders,
+  type TaskTerminalStart,
+  type TaskTerminalStarted,
+  type TaskWorkingCopy,
   type TerminalPlace,
   type TerminalPlaceFacts,
   type TerminalProjectAsk,
+  type TerminalTask,
 } from "@shared/personTerminals";
 import { TERMINAL_HOME_ID } from "@shared/terminalStep";
 import type {
@@ -37,6 +41,7 @@ import { askedInFrontOf } from "../devices/askedInFrontOf";
 import type { WorkDevices } from "../placed/workDevices";
 import { localYesRefusalOf } from "../policy/localYes";
 import type { PersonTerminals } from "./personTerminals";
+import type { TaskCopy, TerminalTasks } from "./taskCopies";
 import type { OpenTerminal, TerminalFile } from "./terminalFile";
 import type { TerminalRoutes } from "./terminalRoutes";
 
@@ -56,6 +61,7 @@ export type HomeTerminalsOptions = {
   devices: () => readonly DeviceView[];
   work: Pick<WorkDevices, "ask" | "version" | "inReach" | "onWorkDevice">;
   homeName: () => string;
+  tasks: TerminalTasks;
   projects: () => readonly Project[];
   /** Whether the home's own administrator policy turns the terminal off now. */
   off: () => boolean;
@@ -76,6 +82,8 @@ export class HomeTerminals {
   private readonly following = new Set<string>();
   /** The computer each of the person's runs is on, from before its shell is asked for. */
   private readonly runs = new Map<string, string>();
+  /** How many terminals ended with each task, until its last one did. */
+  private readonly endedWith = new Map<string, number>();
   private stopped = false;
   private readonly stopHearing: () => void;
 
@@ -85,12 +93,16 @@ export class HomeTerminals {
       if (terminal.computer === TERMINAL_HOME_ID) this.finish(terminal, { how: "lost" });
       else this.follow(terminal);
     }
+    // A task may have closed as the app quit, or while its terminal's computer was away.
+    this.endLeft(() => true);
     this.stopHearing = options.work.onWorkDevice(({ deviceId, contact }) => {
-      if (contact === "in-reach")
+      if (contact === "in-reach") {
+        this.endMarked(({ computer }) => computer === deviceId);
         background.start(
           "adopt-terminals",
           this.adopt(deviceId).catch(() => undefined),
         );
+      }
       options.changed();
     });
   }
@@ -127,6 +139,17 @@ export class HomeTerminals {
   async places(): Promise<{ places: TerminalPlace[] }> {
     const projects = this.options.projects();
     const asks = projects.map(projectAsk);
+    const copies = this.options.tasks.copies();
+    const tasksOn = (computer: string): Pick<TerminalPlace, "tasks"> => {
+      const tasks = copies
+        .filter((copy) => copy.computer === computer)
+        .map(({ task, folder, runsIn }) => ({
+          ...task,
+          ...(folder ? { folder } : {}),
+          ...(runsIn ? { runsIn } : {}),
+        }));
+      return tasks.length > 0 ? { tasks } : {};
+    };
     const named = (facts: TerminalPlaceFacts) =>
       facts.projects.flatMap(({ id, folder }) => {
         const project = projects.find((each) => each.id === id);
@@ -143,6 +166,7 @@ export class HomeTerminals {
           ? { closed, projects: [] }
           : {
               projects: projects.map(({ name, path }) => ({ name, folder: path })),
+              ...tasksOn(TERMINAL_HOME_ID),
             }),
       };
     };
@@ -161,7 +185,7 @@ export class HomeTerminals {
           this.order(device.id, PERSON_TERMINAL_PLACES_ORDER, asks) as Promise<TerminalPlaceFacts>,
         );
         if (facts?.off) return { ...place, closed: "policy", projects: [] };
-        return { ...place, projects: facts ? named(facts) : [] };
+        return { ...place, projects: facts ? named(facts) : [], ...tasksOn(device.id) };
       });
     const places = await Promise.all([own(), ...others]);
     return { places: places.sort((a, b) => Number(b.here) - Number(a.here)) };
@@ -169,14 +193,16 @@ export class HomeTerminals {
 
   list(): { terminals: PersonTerminal[] } {
     return {
-      terminals: this.options.file.open().map(({ device: _device, ...terminal }) => {
-        const closed = this.closedFor(terminal.computer);
-        return {
-          ...terminal,
-          name: this.nameOf(terminal.computer) ?? terminal.name,
-          ...(closed ? { closed } : {}),
-        };
-      }),
+      terminals: this.options.file
+        .open()
+        .map(({ device: _device, ending: _ending, ...terminal }) => {
+          const closed = this.closedFor(terminal.computer);
+          return {
+            ...terminal,
+            name: this.nameOf(terminal.computer) ?? terminal.name,
+            ...(closed ? { closed } : {}),
+          };
+        }),
     };
   }
 
@@ -186,7 +212,33 @@ export class HomeTerminals {
       : this.options.devices().find((device) => device.id === computer)?.name;
   }
 
-  async open({ computer, ...ask }: PersonTerminalStart): Promise<PersonTerminalStarted> {
+  open(start: PersonTerminalStart): Promise<PersonTerminalStarted> {
+    return this.start(start);
+  }
+
+  /** Where a task works, as its Info tab says it. */
+  workingCopyOf(taskId: string): TaskWorkingCopy | undefined {
+    const copy = this.options.tasks.copyOf(taskId);
+    if (!copy) return undefined;
+    const { task: _task, ...shown } = copy;
+    return shown;
+  }
+
+  /** Opens in the working copy the task has now, found here so no window names another task's folder. */
+  async openTask({ task, ...ask }: TaskTerminalStart): Promise<TaskTerminalStarted> {
+    const copy = this.options.tasks.copyOf(task);
+    if (!copy) return { opened: false, noCopy: true };
+    const { computer, name, folder, runsIn } = copy;
+    if (runsIn)
+      return { opened: false, words: m.terminalTaskRunsIn({ task: copy.task.key, where: runsIn }) };
+    if (!folder) return { opened: false, words: m.devicesRemoteOutOfReach({ name }) };
+    return this.start({ ...ask, computer, folder }, copy);
+  }
+
+  private async start(
+    { computer, ...ask }: PersonTerminalStart,
+    copy?: TaskCopy,
+  ): Promise<PersonTerminalStarted> {
     const name = this.nameOf(computer);
     if (name === undefined) return { opened: false, words: m.terminalNotThere() };
     const closed =
@@ -223,17 +275,20 @@ export class HomeTerminals {
       name,
       ...(device ? { device } : {}),
       ...(project ? { project } : {}),
+      ...(copy ? { task: copy.task } : {}),
     };
     this.keep(terminal);
     // A policy that came while the shell was starting had nothing to end yet.
     this.endAllOn(({ run }) => run === terminal.run);
-    const { device: _device, ...shown } = terminal;
+    const { device: _device, ending: _ending, ...shown } = terminal;
     return { opened: true, terminal: shown };
   }
 
   /** Records a terminal once, however often its open is asked. */
-  private keep(terminal: OpenTerminal): void {
-    if (this.options.file.open().some(({ run }) => run === terminal.run)) return;
+  private keep(held: OpenTerminal): void {
+    if (this.options.file.open().some(({ run }) => run === held.run)) return;
+    const task = held.task ?? this.options.tasks.at(held.computer, held.folder);
+    const terminal = task ? { ...held, task } : held;
     this.options.file.opened(terminal);
     this.options.emit({
       type: "terminal_opened",
@@ -241,8 +296,17 @@ export class HomeTerminals {
       folder: terminal.folder,
       home: terminal.home,
       ...(terminal.device ? { device: terminal.device } : {}),
+      ...(task ? { task } : {}),
     });
     this.follow(terminal);
+    // A close that came while the shell was starting had nothing to end yet.
+    if (task) this.endLeft(({ run }) => run === terminal.run);
+    if (task && this.options.tasks.left(task.id, terminal.computer) === undefined)
+      this.options.tasks.opened(task.id, {
+        run: terminal.run,
+        computer: terminal.name,
+        ...(terminal.device ? { device: terminal.device } : {}),
+      });
     this.options.changed();
   }
 
@@ -257,6 +321,39 @@ export class HomeTerminals {
     >[];
     for (const terminal of held) this.keep({ ...terminal, computer, name });
     this.endAllOn((terminal) => terminal.computer === computer);
+  }
+
+  /** Tasks changed: what closed or moved to another computer ends its terminals, which nothing waits for. */
+  tasksChanged(which: (taskId: string) => boolean): void {
+    this.endLeft(({ task }) => task !== undefined && which(task.id));
+  }
+
+  /**
+   * Ends each of `which` whose task left its computer. The mark is saved
+   * first, so a terminal out of reach still ends once its computer is back,
+   * whatever became of the task since.
+   */
+  private endLeft(which: (terminal: OpenTerminal) => boolean): void {
+    const left = new Map(
+      this.options.file.open().flatMap((terminal) => {
+        const { run, task, ending, computer } = terminal;
+        const why =
+          task && !ending && which(terminal) && this.options.tasks.left(task.id, computer);
+        return why ? [[run, why] as const] : [];
+      }),
+    );
+    if (left.size === 0) return;
+    this.options.file.ending(({ run, ending }) => ending ?? left.get(run));
+    this.endMarked(({ run }) => left.has(run));
+  }
+
+  private endMarked(which: (terminal: OpenTerminal) => boolean): void {
+    for (const terminal of this.options.file.open())
+      if (terminal.ending && which(terminal))
+        background.start(
+          "end-task-terminal",
+          this.endOn(terminal, true).catch(() => undefined),
+        );
   }
 
   /** The home's policy ends the terminals on other computers as it ends its own; one out of reach ends once it is back. */
@@ -308,18 +405,41 @@ export class HomeTerminals {
     return { how: "lost" };
   }
 
-  private finish(terminal: OpenTerminal, end: PersonTerminalEnd): void {
+  private finish(opened: OpenTerminal, end: PersonTerminalEnd): void {
+    const terminal = this.options.file.open().find(({ run }) => run === opened.run) ?? opened;
     this.options.file.ended(terminal.run);
+    if (terminal.task && terminal.ending) {
+      this.finishWith(terminal.task, terminal);
+      this.options.changed();
+      return;
+    }
     this.options.emit({
       type: "terminal_ended",
       computer: terminal.name,
       folder: terminal.folder,
       home: terminal.home,
       ...(terminal.device ? { device: terminal.device } : {}),
+      ...(terminal.task ? { task: terminal.task } : {}),
       startedAt: terminal.startedAt,
       end,
     });
     this.options.changed();
+  }
+
+  /** The terminals a task's close or move ends are one line, once the last of them ended. */
+  private finishWith(task: TerminalTask, { name, ending }: OpenTerminal): void {
+    const count = (this.endedWith.get(task.id) ?? 0) + 1;
+    this.endedWith.set(task.id, count);
+    const more = this.options.file.open().some((each) => each.ending && each.task?.id === task.id);
+    if (more) return;
+    this.endedWith.delete(task.id);
+    this.options.emit({
+      type: "task_terminals_ended",
+      task,
+      computer: name,
+      count,
+      ...(ending === "moved" ? { moved: true } : {}),
+    });
   }
 
   async end(run: string, sure: boolean): Promise<PersonTerminalEnded> {

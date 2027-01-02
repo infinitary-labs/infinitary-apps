@@ -20,6 +20,7 @@ const ASKS: Record<(typeof TERMINAL_CHANNELS)[number], unknown[]> = {
   "inf:terminal:places": [],
   "inf:terminal:list": [],
   "inf:terminal:open": [{ run: "run-1", computer: "this-mac", ...SIZE }],
+  "inf:terminal:open-task": [{ run: "run-1", task: "t1", ...SIZE }],
   "inf:terminal:end": [{ run: "run-1", sure: true }],
 };
 

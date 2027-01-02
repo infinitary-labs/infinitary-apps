@@ -30,6 +30,7 @@ export const HOME_TAKES_BY_NAME = {
   homeUsageTaskSort: "usage-task-sort",
   cloudRunsOn: "runs-on-cloud",
   buildWaits: "build-waits",
+  taskTerminals: "task-terminals",
 } as const satisfies Partial<Record<keyof ViewMac, string>>;
 
 /** What a view's cards ask of the first mate there, as `ThisMac` carries it (docs/view.md, "What the cards there read"). */

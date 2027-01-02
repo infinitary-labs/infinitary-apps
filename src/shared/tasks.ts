@@ -16,6 +16,7 @@ import { modelReasonSchema } from "./modelReason";
 import { slotSchema } from "./modelSlots";
 import { effortSwitchViewSchema, modelSwitchViewSchema } from "./modelSwitch";
 import { personalReadSchema } from "./personalSet";
+import { taskWorkingCopySchema } from "./personTerminals";
 import { placementSnapshotSchema, roomStartSchema } from "./placement";
 import { reasoningSchema } from "./reasoning";
 import { repoDeliverySchema, repoKindSchema } from "./repos";
@@ -1273,6 +1274,12 @@ const taskDetailObject = taskViewSchema.extend({
    */
   browser: taskBrowserFactSchema.optional(),
   browserDisabled: z.literal(true).optional(),
+  /**
+   * Where the task works now, for a terminal there (docs/terminals.md, "In a
+   * task's working copy"); absent while it has no working copy, and from an
+   * older home.
+   */
+  workingCopy: taskWorkingCopySchema.optional(),
 });
 /**
  * An interface, so declarations name it instead of writing out the record:

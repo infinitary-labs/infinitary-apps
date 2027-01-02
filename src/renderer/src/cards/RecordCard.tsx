@@ -53,6 +53,7 @@ import { RecordAttention, RecordDelivered, RecordGoal, RecordRelations } from ".
 import { RecordModelValue, RecordTierValue } from "./RecordModelMenu";
 import { RecordPaneChrome, RecordPaneFooter } from "./RecordPaneChrome";
 import { RecordTags } from "./RecordTags";
+import { RecordWorkingCopy } from "./RecordWorkingCopy";
 import { recordPillToneOf } from "./recordFooter";
 import { useStageRole } from "./SurfaceReveal";
 import { TaskFilesView } from "./TaskFilesView";
@@ -603,7 +604,12 @@ export function RecordCard({
                 </>
               }
               {...(projectWords ? { project: projectWords } : {})}
-              afterProject={<RecordTags detail={detail} />}
+              afterProject={
+                <>
+                  <RecordTags detail={detail} />
+                  <RecordWorkingCopy detail={detail} />
+                </>
+              }
               planView="list"
               omitStrip
               pullRequests

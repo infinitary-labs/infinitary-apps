@@ -697,6 +697,11 @@
       "why": "opens a terminal from a computer’s row and names the ones an update ends"
     },
     {
+      "from": "cards",
+      "to": "terminals",
+      "why": "opens a terminal in a task's working copy from its record"
+    },
+    {
       "from": "terminals",
       "to": "app",
       "why": "reads the window's store and attaches selected lines to the message"
@@ -719,7 +724,7 @@
     {
       "from": "terminals",
       "to": "character",
-      "why": "reads the board for the steps whose terminals are open"
+      "why": "reads the board for the steps whose terminals are open and the tasks the places list"
     }
   ],
   "machines": [

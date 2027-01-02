@@ -147,6 +147,8 @@ import type {
   PersonTerminalEnded,
   PersonTerminalStart,
   PersonTerminalStarted,
+  TaskTerminalStart,
+  TaskTerminalStarted,
   TerminalPlace,
 } from "./personTerminals";
 import type { ComputerDirected } from "./placement";
@@ -1127,6 +1129,8 @@ export type FirstmateApi = SignInsApi & {
     /** The person's open terminals, on every computer. */
     list: () => Promise<{ terminals: PersonTerminal[] }>;
     open: (start: PersonTerminalStart) => Promise<PersonTerminalStarted>;
+    /** The same in a task's working copy, which the first mate's computer finds. */
+    openTask: (start: TaskTerminalStart) => Promise<TaskTerminalStarted>;
     end: (ask: { run: string; sure: boolean }) => Promise<PersonTerminalEnded>;
     /** The list or the places changed. */
     onChange: (listener: () => void) => () => void;

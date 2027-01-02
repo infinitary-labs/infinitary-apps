@@ -33,5 +33,8 @@
   "terminalStepPress": "Press Return to run it, or close this window to cancel.",
   "terminalStepVersion": "At version {version}, with nothing uncommitted.",
   "terminalTabAgain": "{name} {count}",
+  "terminalTaskOpening": "Opening a terminal in the task's working copy",
+  "terminalTaskRunsIn": "{task} runs in its own environment ({where}). A terminal can't open there yet.",
+  "terminalTaskShow": "Show {task}",
   "terminalTitle": "Terminals"
 }

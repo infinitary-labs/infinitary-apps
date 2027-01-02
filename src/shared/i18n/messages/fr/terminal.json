@@ -33,5 +33,8 @@
   "terminalStepPress": "Appuyez sur Retour pour l’exécuter, ou fermez cette fenêtre pour annuler.",
   "terminalStepVersion": "À la version {version}, sans rien de non validé.",
   "terminalTabAgain": "{name} {count}",
+  "terminalTaskOpening": "Ouverture d’un terminal dans la copie de travail de la tâche",
+  "terminalTaskRunsIn": "{task} s’exécute dans son propre environnement ({where}). Il n’est pas encore possible d’y ouvrir un terminal.",
+  "terminalTaskShow": "Afficher {task}",
   "terminalTitle": "Terminaux"
 }

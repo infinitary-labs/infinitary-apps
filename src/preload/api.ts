@@ -736,6 +736,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       list: () => invoke("inf:terminal:list"),
       open: (start) =>
         readableRequest("inf:terminal:open", () => invoke("inf:terminal:open", start)),
+      openTask: (start) =>
+        readableRequest("inf:terminal:open-task", () => invoke("inf:terminal:open-task", start)),
       end: (ask) => readableRequest("inf:terminal:end", () => invoke("inf:terminal:end", ask)),
       onChange: (listener) => subscribe("inf:terminals", listener),
     },

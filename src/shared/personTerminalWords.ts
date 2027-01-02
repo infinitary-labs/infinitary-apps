@@ -7,8 +7,9 @@ export function personTerminalWords({
   project,
   folder,
   home,
-}: Pick<PersonTerminal, "name" | "project" | "folder" | "home">): string {
+  task,
+}: Pick<PersonTerminal, "name" | "project" | "folder" | "home" | "task">): string {
   return home
     ? m.terminalHomeOn({ computer })
-    : m.terminalFolderOn({ folder: project ?? folder, computer });
+    : m.terminalFolderOn({ folder: task?.key ?? project ?? folder, computer });
 }

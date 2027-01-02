@@ -817,7 +817,8 @@ its standing override or its Already allowed list,
 a kept copy,
 what a computer the task left did,
 a quiet hand-over,
-and what became of a Review carefully press.
+what became of a Review carefully press,
+and a terminal the captain opened in the task's working copy (`docs/terminals.md`, "In a task's working copy").
 
 - **They never hide a message.**
   Every reader of a task lane's due rows reads all of them (`dueLaneRows`), and only the delivery itself is cut to its limit, once every rule has said which rows may go.

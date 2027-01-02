@@ -336,8 +336,14 @@ Chaque copie ajoute une ligne à l’Activité de la tâche, qui nomme le fichie
 
 Vous pouvez ouvrir un shell à vous dans la fenêtre d’Infinitary, sur cet ordinateur ou sur un autre des vôtres qui exécute du travail ou sur lequel vit votre second.
 Appuyez sur <kbd>⌃&#96;</kbd> (<kbd>Ctrl+&#96;</kbd> sous Linux et Windows), ou choisissez **Ouvrir un terminal** dans la recherche de commandes.
-La première fois, la liste de ces ordinateurs s’affiche, chacun avec son dossier personnel et ses projets : choisissez avec les flèches et appuyez sur Return.
+La première fois, la liste de ces ordinateurs s’affiche, chacun avec son dossier personnel, ses projets et ses tâches ouvertes : choisissez avec les flèches et appuyez sur Return.
 Appuyez de nouveau sur la touche pour ranger les terminaux, et encore une fois pour les faire revenir.
+
+Quand une tâche est ouverte dans la fenêtre, la touche ouvre un terminal dans la copie de travail de cette tâche, sur l’ordinateur où elle travaille.
+**Ouvrir un terminal ici**, dans l’onglet **Infos** de la tâche, fait la même chose, et l’onglet du terminal nomme la tâche.
+L’onglet **Activité** de la tâche indique que vous en avez ouvert un, et son équipier n’apprend que cela, jamais ce qu’il contient.
+Il se termine quand la tâche se ferme, avec tout ce qui s’y exécute.
+Une tâche qui travaille dans un conteneur, une machine virtuelle ou une sandbox cloud n’a pas encore de terminal.
 
 - Chaque terminal est un onglet.
   **Nouveau terminal**, <kbd>⌃⇧&#96;</kbd> (<kbd>Ctrl+Shift+&#96;</kbd> sous Linux et Windows), en ajoute un autre, jusqu’à 8 sur chaque ordinateur.

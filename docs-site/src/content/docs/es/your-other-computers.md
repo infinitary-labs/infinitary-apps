@@ -336,8 +336,14 @@ Cada copia agrega una línea a la Actividad de la tarea, que nombra el archivo y
 
 Puedes abrir un shell propio en la ventana de Infinitary, en esta computadora o en otra de las tuyas que ejecute trabajo o donde viva tu primer oficial.
 Presiona <kbd>⌃&#96;</kbd> (<kbd>Ctrl+&#96;</kbd> en Linux y Windows), o elige **Abrir terminal** en la búsqueda de comandos.
-La primera vez aparece la lista de esas computadoras, cada una con su carpeta personal y sus proyectos: elige con las flechas y presiona Return.
+La primera vez aparece la lista de esas computadoras, cada una con su carpeta personal, sus proyectos y sus tareas abiertas: elige con las flechas y presiona Return.
 Presiona la tecla otra vez para guardar los terminales, y una vez más para traerlos de vuelta.
+
+Con una tarea abierta en la ventana, la tecla abre un terminal en la copia de trabajo de esa tarea, en la computadora donde trabaja.
+**Abrir un terminal aquí**, en la pestaña **Info** de la tarea, hace lo mismo, y la pestaña del terminal nombra la tarea.
+La pestaña **Actividad** de la tarea dice que abriste uno, y su tripulante solo se entera de eso, nunca de lo que hay en él.
+Termina cuando se cierra la tarea, junto con todo lo que se ejecute en él.
+Una tarea que trabaja en un contenedor, una máquina virtual o un sandbox en la nube todavía no tiene terminal.
 
 - Cada terminal es una pestaña.
   **Nuevo terminal**, <kbd>⌃⇧&#96;</kbd> (<kbd>Ctrl+Shift+&#96;</kbd> en Linux y Windows), agrega otro, hasta 8 en cada computadora.

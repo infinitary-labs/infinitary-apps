@@ -3325,7 +3325,17 @@
     {
       "from": "terminals",
       "to": "placed",
-      "why": "orders a work computer's terminal and hears it come back in reach"
+      "why": "orders a work computer's terminal, hears it come back in reach and finds a task's working copy there"
+    },
+    {
+      "from": "terminals",
+      "to": "tasks",
+      "why": "finds a task's working copy, ends its terminals once the task closes or moves, and notes each one opened there"
+    },
+    {
+      "from": "terminals",
+      "to": "orchestrator",
+      "why": "tells a task's crewmate that a terminal opened in its working copy"
     },
     {
       "from": "terminals",
@@ -5248,7 +5258,7 @@
         {
           "from": "open",
           "to": "closing",
-          "why": "the person ends it, or a policy turns the terminal off",
+          "why": "the person ends it, its task closes or moves to another computer, or a policy turns the terminal off",
           "by": "terminals"
         },
         {

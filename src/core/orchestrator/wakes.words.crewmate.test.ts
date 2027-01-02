@@ -355,6 +355,14 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.\nTreat it as their direct guidance: do what their words need, and answer through your work and your next report, never with an acknowledgement or a card about having read it.\nPutting the change in, discarding it, continuing on another model, a fresh try after they reject the result, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.\nWhen their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming the Crewmate tab, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain's words, verbatim:\n\u2064How long will the journeys take?\u2064\n\nResponse requested: rq-44. In infinitary-task-axi report.responses name request_id, a stable response_id, and status answered or not-yet-answered. The report text is your exact response. Submission saves it and queues the first mate immediately, even while work continues. Ordinary reports do not answer this request. When the answer belongs in your card's thread, write it there with infinitary-card-axi reply and response instead: that line is your response and the captain's answer, which the first mate does not repeat; an interim line is neither.",
     },
   ],
+  "task-terminal-opened": [
+    {
+      name: "the captain's own terminal, on another computer",
+      wake: { facts: { kind: "task-terminal-opened", computer: "Mac mini" } },
+      words:
+        "The captain opened a terminal of their own in your task's working copy on Mac mini. Files there may change without you, so read a file again before you change it. Nothing it shows or is sent reaches you, and it ends when your task closes. This notice asks nothing of you: no tool call, no report.",
+    },
+  ],
   "away-copy-kept": [
     {
       name: "back with unmerged work, the task now on the computer that holds the ref",

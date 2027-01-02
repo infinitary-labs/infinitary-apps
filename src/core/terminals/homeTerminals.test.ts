@@ -19,6 +19,7 @@ import { asAView } from "../askedFromAView";
 import { OPEN_TERMINAL } from "../connection/openTerminalCompatibility";
 import { LocalYesRefusal } from "../policy/localYes";
 import { HomeTerminals, type HomeTerminalsOptions } from "./homeTerminals";
+import type { TerminalTasks } from "./taskCopies";
 import { TerminalFile } from "./terminalFile";
 
 // docs/terminals.md, "Who may use one" and "What is kept": what the home
@@ -26,6 +27,13 @@ import { TerminalFile } from "./terminalFile";
 
 const device = (id: string, more: Partial<DeviceView> = {}): DeviceView =>
   ({ id, name: `the ${id}`, kind: "work", pairedAt: 1, inReach: true, runs: [], ...more }) as never;
+const NO_TASKS: TerminalTasks = {
+  copyOf: () => undefined,
+  copies: () => [],
+  at: () => undefined,
+  left: () => undefined,
+  opened: () => {},
+};
 const HELD = { folder: "/srv/shop", home: false, shell: "zsh", startedAt: 1 };
 const SIZE = { cols: 20, rows: 4 };
 const PROJECTS = [{ id: "p", name: "Shop", path: "/srv/shop", origin: null }];
@@ -79,6 +87,7 @@ async function home(
         return new Promise((end) => ends.push(end));
       },
     } as unknown as HomeTerminalsOptions["work"],
+    tasks: NO_TASKS,
     homeName: () => "the home",
     projects: () => projects,
     off: () => box.policyOff,

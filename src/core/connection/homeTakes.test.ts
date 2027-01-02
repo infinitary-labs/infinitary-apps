@@ -24,6 +24,7 @@ const EXPECTED: Record<keyof typeof HOME_TAKES_BY_NAME, string> = {
   homeUsageTaskSort: "usage-task-sort",
   cloudRunsOn: "runs-on-cloud",
   buildWaits: "build-waits",
+  taskTerminals: "task-terminals",
 };
 
 // The careful review of the browser door (its browser-page-reads-as-older-first-mate finding): a

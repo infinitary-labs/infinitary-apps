@@ -345,6 +345,15 @@
     "plural": "count",
     "other": "{project}：已检查 {count} 个任务的标签；{missed} 个没有得到回答，仍未检查。"
   },
+  "feedTaskTerminalOpened": "已在 {name} 上 {task} 的工作副本中打开终端。{where}",
+  "feedTaskTerminalsClosed": {
+    "plural": "count",
+    "other": "{task} 已关闭，它在 {computer} 上的工作副本中的 {count} 个终端随之结束。"
+  },
+  "feedTaskTerminalsMoved": {
+    "plural": "count",
+    "other": "{task} 已移到另一台电脑，它在 {computer} 上的工作副本中的 {count} 个终端随之结束。"
+  },
   "feedTerminalClosed": "你结束了 {name} 上 {folder} 中的终端，它自 {since} 起打开。",
   "feedTerminalExited": "{name} 上 {folder} 中的终端（自 {since} 起打开）已结束，退出状态为 {exit}。",
   "feedTerminalFrom": "来自 {name}。",

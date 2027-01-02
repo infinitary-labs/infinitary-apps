@@ -1,11 +1,13 @@
 import type { FmEvent } from "@shared/events";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
+import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import { startTerminalSteps } from "../terminalStep/startTerminalSteps";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { HomeTerminals } from "./homeTerminals";
 import { PersonTerminals } from "./personTerminals";
+import { terminalTasks } from "./taskCopies";
 import { homeTerminals } from "./terminalRoutes";
 import { Terminals } from "./terminals";
 
@@ -13,13 +15,19 @@ import { Terminals } from "./terminals";
 export function startHomeTerminals({
   homeDevices,
   homeName,
+  placed,
   repos,
   policy,
   broadcastEvent,
   emit,
   ...steps
-}: Omit<Parameters<typeof startTerminalSteps>[0], "devices" | "workDevices" | "terminals"> & {
+}: Omit<
+  Parameters<typeof startTerminalSteps>[0],
+  "devices" | "workDevices" | "terminals" | "supervisor"
+> & {
   homeDevices: Pick<HomeDevices, "pairing" | "work" | "terminalFile">;
+  placed: Parameters<typeof terminalTasks>[0]["placed"];
+  supervisor: Pick<CrewSupervisor, "cards" | "hostOps" | "tellTerminalOpened">;
   repos: Pick<RepoRegistry, "list">;
   policy: Pick<ManagedPolicyOwner, "current" | "subscribe">;
   broadcastEvent: (event: FmEvent) => void;
@@ -36,6 +44,13 @@ export function startHomeTerminals({
     devices: () => devices.list(),
     work: workDevices,
     homeName,
+    tasks: terminalTasks({
+      tasks: steps.tasks,
+      placed,
+      nameOf: (computer) =>
+        devices.list().find((device) => device.id === computer)?.name ?? homeName(),
+      tell: (taskId, computer) => steps.supervisor.tellTerminalOpened(taskId, computer),
+    }),
     projects: () =>
       repos
         .list()
@@ -46,6 +61,9 @@ export function startHomeTerminals({
     changed: () => emit("inf:terminals", {}),
   });
   policy.subscribe(() => terminals.policyChanged());
+  steps.tasks.onChange(({ taskIds, removed, reset }) =>
+    terminals.tasksChanged((id) => reset || taskIds.includes(id) || removed.includes(id)),
+  );
   const terminalSteps = startTerminalSteps({
     ...steps,
     homeName,

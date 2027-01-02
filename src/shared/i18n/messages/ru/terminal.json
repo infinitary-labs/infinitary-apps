@@ -33,5 +33,8 @@
   "terminalStepPress": "Нажмите Return, чтобы выполнить, или закройте это окно, чтобы отменить.",
   "terminalStepVersion": "На версии {version}, незафиксированных правок нет.",
   "terminalTabAgain": "{name} {count}",
+  "terminalTaskOpening": "Открывается терминал в рабочей копии задачи",
+  "terminalTaskRunsIn": "{task} выполняется в собственной среде ({where}). Открыть там терминал пока нельзя.",
+  "terminalTaskShow": "Показать {task}",
   "terminalTitle": "Терминалы"
 }

@@ -175,7 +175,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `allowance.reader`, Set an allowance reader | window, run by the shell page | none: chosen by name (quota, hub, gateway, usage, limit, command and measure find it too) |
 | `allowance.budget`, Set a spending budget | window, run by the shell page | none: chosen by name (budget, spend, cost, dollars, money, limit, pay, OpenRouter and Bedrock find it too) |
 | `models.check`, Check for new models | window, run by the shell page | none: chosen by name (models, refresh, new, list, subscription and account find it too) |
-| `terminal.open`, Open terminal | window, run by the shell page | ⌃` (Ctrl+` on Linux and Windows; shell, console, command line, zsh, bash and PowerShell find it too); pressed in the terminal it puts the view away ("In a terminal") |
+| `terminal.open`, Open terminal | window, run by the shell page | ⌃` (Ctrl+` on Linux and Windows; shell, console, command line, zsh, bash and PowerShell find it too); with a task shown it opens in that task's working copy; pressed in the terminal it puts the view away ("In a terminal") |
 | `terminal.new`, New terminal | window, run by the shell page | ⇧⌃` (Ctrl+Shift+` on Linux and Windows); lists where one can open |
 | `terminal.end`, End this terminal | window, run by the shell page | none: chosen by name, while a terminal is shown |
 | `terminal.send-selection`, Send selection to first mate | window, run by the shell page | none: chosen by name, while something is selected in the terminal shown |
@@ -534,6 +534,7 @@ The main process's own commands, the size keys, are never refused by the page.
   and opens Subscriptions so each row says how its check ended (`docs/model-lists.md`,
   "Checking one account now").
 - `terminal.open`, Open terminal, brings the last terminal back, or lists where one can open, with the keyboard in it; `terminal.new`, New terminal, lists the places every time.
+  With a task shown it opens one in the task's working copy, or brings back the one there (`docs/terminals.md`, "In a task's working copy").
   In the list ↑ and ↓ move, Return opens and Esc goes back to the terminal behind it (`docs/terminals.md`, "Your own terminals").
 - `terminal.end`, End this terminal, ends the one shown, and asks in its line first while a command runs, with focus on Keep it open.
 - `terminal.send-selection`, Send selection to first mate, attaches the selected lines to the message and puts the keyboard there.
@@ -1549,6 +1550,11 @@ and its rules are in `docs/live-voice/mute-key.md`.
   End's question kept by Escape,
   lines sent from command search,
   and one opened from its computer's row in Devices.
+  `tests/e2e/task-terminal.spec.ts`:
+  a shown task's terminal opened by the same key,
+  back to the task by its line's button,
+  from the Info tab's row,
+  and from the task's row in the list of places.
   `tests/e2e/terminal-here.spec.ts`: a step run in its card by keys alone, its prompt answered there, F6 out of the terminal, and Close terminal.
   `tests/e2e/whats-new.spec.ts`: Show what's new from command search and the Help menu, bringing an open release note to the front and a closed one back read-only, from Settings and the first mate, by a key recorded for it, and refused before any note.
   `tests/e2e/task-board.spec.ts`: Open task board from the Tasks header in both states and by ⌘B, one board on a repeat, the arrows through every lane, Enter to a record, the board kept while it pages, the selected tile as the turn's hint, Find on task board and Show dropped tasks from command search, Esc in its order, and a fresh board after Hide.

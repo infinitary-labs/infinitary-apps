@@ -425,6 +425,25 @@
     "many": "{project}: فُحصت {count} مهمة بحثًا عن وسوم؛ و{missed} لم تتلقَّ إجابة وبقيت دون فحص.",
     "other": "{project}: فُحصت {count} مهمة بحثًا عن وسوم؛ و{missed} لم تتلقَّ إجابة وبقيت دون فحص."
   },
+  "feedTaskTerminalOpened": "فُتحت طرفية في نسخة عمل {task} على {name}.{where}",
+  "feedTaskTerminalsClosed": {
+    "plural": "count",
+    "zero": "أُغلقت {task}، ولم تنتهِ أي طرفية ({count}) في نسخة عملها على {computer}.",
+    "one": "أُغلقت {task}، فانتهت طرفية واحدة ({count}) في نسخة عملها على {computer}.",
+    "two": "أُغلقت {task}، فانتهت طرفيتان ({count}) في نسخة عملها على {computer}.",
+    "few": "أُغلقت {task}، فانتهت {count} طرفيات في نسخة عملها على {computer}.",
+    "many": "أُغلقت {task}، فانتهت {count} طرفية في نسخة عملها على {computer}.",
+    "other": "أُغلقت {task}، فانتهت {count} طرفية في نسخة عملها على {computer}."
+  },
+  "feedTaskTerminalsMoved": {
+    "plural": "count",
+    "zero": "انتقلت {task} إلى حاسوب آخر، ولم تنتهِ أي طرفية ({count}) في نسخة عملها على {computer}.",
+    "one": "انتقلت {task} إلى حاسوب آخر، فانتهت طرفية واحدة ({count}) في نسخة عملها على {computer}.",
+    "two": "انتقلت {task} إلى حاسوب آخر، فانتهت طرفيتان ({count}) في نسخة عملها على {computer}.",
+    "few": "انتقلت {task} إلى حاسوب آخر، فانتهت {count} طرفيات في نسخة عملها على {computer}.",
+    "many": "انتقلت {task} إلى حاسوب آخر، فانتهت {count} طرفية في نسخة عملها على {computer}.",
+    "other": "انتقلت {task} إلى حاسوب آخر، فانتهت {count} طرفية في نسخة عملها على {computer}."
+  },
   "feedTerminalClosed": "أنهيت الطرفية على {name} في {folder}، المفتوحة منذ {since}.",
   "feedTerminalExited": "انتهت الطرفية على {name} في {folder}، المفتوحة منذ {since}، بحالة الخروج {exit}.",
   "feedTerminalFrom": " من {name}.",

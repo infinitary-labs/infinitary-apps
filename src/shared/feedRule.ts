@@ -24,6 +24,7 @@ export const FEED_EVENT_TYPES = [
   "device_terminal",
   "terminal_opened",
   "terminal_ended",
+  "task_terminals_ended",
   "device_reset_removal",
   "server_silent",
   "stop_unasked",

@@ -404,6 +404,7 @@ export const DESKTOP_SUITES = [
   "task-resource-use.spec.ts",
   "task-short-title.spec.ts",
   "task-tag-keys.spec.ts",
+  "task-terminal.spec.ts",
   "task-time-totals.spec.ts",
   "task-timeline-tab.spec.ts",
   "terminal-here.spec.ts",

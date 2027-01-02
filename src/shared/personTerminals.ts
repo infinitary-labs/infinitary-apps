@@ -135,6 +135,27 @@ export function isPersonTerminalOrderChannel(
 /** Why a computer in reach opens no terminal for this window: its version, its switch or a policy. */
 export const terminalPlaceClosedSchema = z.enum(["older", "switch", "policy"]);
 
+/** The task whose working copy a terminal runs in, by the names it had. */
+export const terminalTaskSchema = z.object({
+  id: runId,
+  key: z.string().min(1),
+  title: z.string(),
+});
+export type TerminalTask = z.infer<typeof terminalTaskSchema>;
+
+/**
+ * Where an open task works: its folder, or what its commands run in instead
+ * when that is a container, a guest or a cloud sandbox, which has no terminal.
+ * Neither says its computer has not named the folder yet.
+ */
+export const taskWorkingCopySchema = z.object({
+  computer: computerId,
+  name: z.string().min(1),
+  folder: folder.optional(),
+  runsIn: z.string().min(1).optional(),
+});
+export type TaskWorkingCopy = z.infer<typeof taskWorkingCopySchema>;
+
 /** A computer a window may open a terminal on, and the folders it may start in. */
 export const terminalPlaceSchema = z.object({
   computer: computerId,
@@ -144,6 +165,12 @@ export const terminalPlaceSchema = z.object({
   closed: terminalPlaceClosedSchema.optional(),
   /** Each project's folder there, by the project's name. */
   projects: z.array(z.object({ name: z.string().min(1), folder })),
+  /** Each open task's working copy there. */
+  tasks: z
+    .array(
+      terminalTaskSchema.extend(taskWorkingCopySchema.pick({ folder: true, runsIn: true }).shape),
+    )
+    .optional(),
 });
 export type TerminalPlace = z.infer<typeof terminalPlaceSchema>;
 export const terminalPlacesSchema = z.object({ places: z.array(terminalPlaceSchema) });
@@ -154,6 +181,8 @@ export const personTerminalSchema = heldPersonTerminalSchema.extend({
   name: z.string().min(1),
   /** The project whose folder it started in. */
   project: z.string().min(1).optional(),
+  /** The task whose working copy it runs in. */
+  task: terminalTaskSchema.optional(),
   /** Why this window may not show it. */
   closed: terminalPlaceClosedSchema.exclude(["older"]).optional(),
 });
@@ -168,6 +197,18 @@ export const personTerminalStartedSchema = z.discriminatedUnion("opened", [
   z.object({ opened: z.literal(false), words: z.string() }),
 ]);
 export type PersonTerminalStarted = z.infer<typeof personTerminalStartedSchema>;
+
+/** A terminal in a task's working copy: the home finds the folder, so a window names only the task. */
+export const taskTerminalStartSchema = personTerminalOpenSchema
+  .omit({ folder: true })
+  .extend({ task: runId });
+export type TaskTerminalStart = z.infer<typeof taskTerminalStartSchema>;
+export const taskTerminalStartedSchema = z.union([
+  personTerminalStartedSchema,
+  /** The task has no working copy now: it has not started, or it closed. */
+  z.object({ opened: z.literal(false), noCopy: z.literal(true) }),
+]);
+export type TaskTerminalStarted = z.infer<typeof taskTerminalStartedSchema>;
 
 /** What the first mate's `show-terminal` names: a computer's place, or nothing for the last terminal. */
 export const terminalShowSchema = z.strictObject({

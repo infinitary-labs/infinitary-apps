@@ -393,6 +393,21 @@
     "many": "{project}: zkontrolovány štítky u {count} úkolu; nezkontrolováno kvůli chybějící odpovědi: {missed}.",
     "other": "{project}: zkontrolovány štítky u {count} úkolů; nezkontrolováno kvůli chybějící odpovědi: {missed}."
   },
+  "feedTaskTerminalOpened": "V pracovní kopii úkolu {task} na počítači {name} byl otevřen terminál.{where}",
+  "feedTaskTerminalsClosed": {
+    "plural": "count",
+    "one": "Úkol {task} se uzavřel, a tím skončil {count} terminál v jeho pracovní kopii na počítači {computer}.",
+    "few": "Úkol {task} se uzavřel, a tím skončily {count} terminály v jeho pracovní kopii na počítači {computer}.",
+    "many": "Úkol {task} se uzavřel, a tím skončilo {count} terminálu v jeho pracovní kopii na počítači {computer}.",
+    "other": "Úkol {task} se uzavřel, a tím skončilo {count} terminálů v jeho pracovní kopii na počítači {computer}."
+  },
+  "feedTaskTerminalsMoved": {
+    "plural": "count",
+    "one": "Úkol {task} se přesunul na jiný počítač, a tím skončil {count} terminál v jeho pracovní kopii na počítači {computer}.",
+    "few": "Úkol {task} se přesunul na jiný počítač, a tím skončily {count} terminály v jeho pracovní kopii na počítači {computer}.",
+    "many": "Úkol {task} se přesunul na jiný počítač, a tím skončilo {count} terminálu v jeho pracovní kopii na počítači {computer}.",
+    "other": "Úkol {task} se přesunul na jiný počítač, a tím skončilo {count} terminálů v jeho pracovní kopii na počítači {computer}."
+  },
   "feedTerminalClosed": "Ukončili jste terminál na počítači {name} ve složce {folder}, otevřený od {since}.",
   "feedTerminalExited": "Terminál na počítači {name} ve složce {folder}, otevřený od {since}, skončil s návratovým kódem {exit}.",
   "feedTerminalFrom": " Ze zařízení {name}.",

@@ -275,6 +275,7 @@
   "inf:terminal:end": "task: INF-25138 — Brings steps and terminals to both phone apps.",
   "inf:terminal:list": "task: INF-25138 — Brings steps and terminals to both phone apps.",
   "inf:terminal:open": "task: INF-25138 — Brings steps and terminals to both phone apps.",
+  "inf:terminal:open-task": "task: INF-25138 — Brings steps and terminals to both phone apps.",
   "inf:terminal:places": "task: INF-25138 — Brings steps and terminals to both phone apps.",
   "inf:terminal:read": "task: INF-25138 — Brings a step’s terminal to both phone apps.",
   "inf:terminal:resize": "task: INF-25138 — Brings a step’s terminal to both phone apps.",

@@ -15,6 +15,7 @@ const stands = (reason: CopyReason, why: string, count: number): Slice => ({ sta
 const OWN_SESSION = "a model session runs on the computer whose sign-in it uses; another computer's runs through PlacedSessions.factories";
 const BRANCH_HOME = "merges and publication happen only at the home, so a branch on another computer is brought home first";
 const FILES_THERE = "the task's files live on the computer that runs it, so the home names that computer to reach them";
+const COPY_FOLDER = "only a computer itself knows where it keeps a task's working copy, so the home reads its own from the task record and another computer's from what that one last said";
 const OUT_OF_REACH = "a computer can be out of reach, and this draws or waits on that fact";
 const RECORD_FIELD = "the task record keeps which computer a task runs on, and only the home writes it";
 const MOVES = "moving a task or a project between computers carries it over the connection";
@@ -238,6 +239,7 @@ export const LEDGER: Ledger = {
     "src/core/tasks/taskService.ts": [stands("one record", "a task on another computer is resumable from the home's record, since that computer keeps its session", 1), stands("one record", RECORD_FIELD, 2)],
     "src/core/tasks/taskStarts.ts": [stands("owns", "a task on a computer that runs work has its working copy there, none here", 1)],
     "src/core/tasks/taskTemp.ts": [stands("owns", FILES_THERE, 1)],
+    "src/core/terminals/taskCopies.ts": [stands("owns", COPY_FOLDER, 1)],
     "src/core/workspace/projectChanges.ts": [stands("one record", RUNS_ON_NULL, 1)],
     "src/core/workspace/projectSetups.ts": [stands("one record", RUNS_ON_NULL, 2), stands("one record", "the projects folder and its record live at the home, so a folder named on the home is linked where it is and a folder on another computer is copied home", 2)],
     "src/core/workspace/repoRegistry.ts": [stands("owns", FILES_THERE, 1)],
@@ -486,6 +488,7 @@ export const LEDGER: Ledger = {
       stands("link", "files a closed task kept on another computer are swept when that computer is back in reach", 9),
     ],
     "src/core/tasks/taskStarts.ts": [stands("owns", "a task on a computer that runs work has its working copy there, none here", 1)],
+    "src/core/terminals/taskCopies.ts": [stands("owns", COPY_FOLDER, 3)],
     "src/core/workspace/projectSetups.ts": [stands("one record", "the missing-folder refusal names the similar folders it found on other computers apart from the home's, so the first mate can bring one", 5)],
     "src/renderer/src/character/crew/computers.ts": [stands("one record", "the crew drawing places each task at the computer its record names, and the home for none", 6)],
     "src/renderer/src/design/core/TaskResourceUse.tsx": [stands("one record", NULL_IS_HOME, 1)],
@@ -641,6 +644,7 @@ export const LEDGER: Ledger = {
         "src/core/tasks/taskPlacement.ts": [stands("one record", FOLDER_RECORD, 2), stands("link", HAND_OVER, 3)],
         "src/core/tasks/taskService.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/tasks/taskStarts.ts": [stands("one record", FOLDER_RECORD, 7)],
+        "src/core/terminals/taskCopies.ts": [stands("one record", FOLDER_RECORD, 2)],
         "src/core/workspace/projectContributions.ts": [stands("one record", FOLDER_RECORD, 8)],
       },
     },

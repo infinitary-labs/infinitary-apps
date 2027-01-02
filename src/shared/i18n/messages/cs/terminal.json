@@ -33,5 +33,8 @@
   "terminalStepPress": "Stisknutím klávesy Return ho spustíte, zavřením tohoto okna ho zrušíte.",
   "terminalStepVersion": "Na verzi {version}, bez necommitnutých změn.",
   "terminalTabAgain": "{name} {count}",
+  "terminalTaskOpening": "Otevírá se terminál v pracovní kopii úkolu",
+  "terminalTaskRunsIn": "{task} běží ve vlastním prostředí ({where}). Terminál se tam zatím otevřít nedá.",
+  "terminalTaskShow": "Zobrazit {task}",
   "terminalTitle": "Terminály"
 }

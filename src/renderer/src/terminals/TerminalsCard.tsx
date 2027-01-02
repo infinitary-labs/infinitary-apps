@@ -67,16 +67,18 @@ export function TerminalsCard({ theme, onDrawn }: { theme: Theme; onDrawn: () =>
   const terminals = tabbedTerminals(state);
   const shown = shownTerminal(state);
   const picking = state.picking || !shown;
+  const { opening } = state;
   const findField = useCardFindField();
   const fresh = useCommandKeys("terminal.new");
   const ids = useId();
 
   useEffect(followTerminals, []);
-  const ready = state.terminals !== null || state.places !== null;
+  const ready = state.terminals !== null || state.places !== null || opening;
   useEffect(() => {
     if (ready) onDrawn();
   }, [ready, onDrawn]);
-  const missing = state.terminals !== null && !shown && !state.picking && !state.starting;
+  const missing =
+    state.terminals !== null && !shown && !state.picking && !state.starting && !opening;
   useEffect(() => {
     if (missing) void putUpPlaces();
   }, [missing]);
@@ -116,7 +118,7 @@ export function TerminalsCard({ theme, onDrawn }: { theme: Theme; onDrawn: () =>
                 <TabStrip
                   label={m.terminalTitle()}
                   tabs={terminalTabs(terminals).map(({ run, label }) => ({ id: run, label }))}
-                  chosen={picking ? "" : (shown?.run ?? "")}
+                  chosen={picking || opening ? "" : (shown?.run ?? "")}
                   onChoose={chooseTerminal}
                   tabId={(run) => `${ids}-tab-${run}`}
                   panelId={() => `${ids}-panel`}
@@ -152,12 +154,25 @@ export function TerminalsCard({ theme, onDrawn }: { theme: Theme; onDrawn: () =>
       <div
         data-terminals=""
         id={`${ids}-panel`}
-        {...(picking || !shown
+        {...(picking || opening || !shown
           ? {}
           : { role: "tabpanel", "aria-labelledby": `${ids}-tab-${shown.run}` })}
         style={{ height: "100%", minHeight: 0 }}
       >
-        {picking || !shown ? (
+        {opening ? (
+          <p
+            role="status"
+            data-terminal-opening=""
+            style={{
+              margin: 0,
+              padding: "var(--space-4)",
+              fontSize: "var(--text-sm)",
+              color: "var(--fg-3)",
+            }}
+          >
+            {m.terminalTaskOpening()}
+          </p>
+        ) : picking || !shown ? (
           <TerminalPlaces back={shown !== undefined} />
         ) : (
           <ShownTerminal key={shown.run} terminal={shown} theme={theme} />
@@ -168,7 +183,7 @@ export function TerminalsCard({ theme, onDrawn }: { theme: Theme; onDrawn: () =>
 }
 
 function ShownTerminal({ terminal, theme }: { terminal: PersonTerminal; theme: Theme }) {
-  const { run, name } = terminal;
+  const { run, name, task } = terminal;
   const ending = usePersonTerminals((s) => (s.ending?.run === run ? s.ending : null));
   const refusal = usePersonTerminals((s) => s.refusal);
   const uncovered = usePersonTerminals((s) => s.uncovered.includes(run));
@@ -330,6 +345,16 @@ function ShownTerminal({ terminal, theme }: { terminal: PersonTerminal; theme: T
             <span data-terminal-computer="" style={{ color: "var(--fg-1)" }}>
               {name}
             </span>
+            {task && (
+              <Button
+                variant="ghost"
+                size="sm"
+                data-terminal-task={task.id}
+                onClick={() => useShellStore.getState().openRecord(task.id)}
+              >
+                {m.terminalTaskShow({ task: task.key })}
+              </Button>
+            )}
             {words ? (
               <span
                 role="status"

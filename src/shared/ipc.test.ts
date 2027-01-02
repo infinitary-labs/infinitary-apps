@@ -1020,6 +1020,7 @@ describe("ipc contract", () => {
       "inf:terminal:end",
       "inf:terminal:list",
       "inf:terminal:open",
+      "inf:terminal:open-task",
       "inf:terminal:places",
       "inf:terminal:read",
       "inf:terminal:resize",

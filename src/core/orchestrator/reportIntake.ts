@@ -536,7 +536,12 @@ export class ReportIntake {
     this.options.tasks.delivery.recordLiveValidation(owner.id, input, {
       head,
       ...(builder
-        ? { reviewer: task.id, assignment: record.delivery?.validationAssignment }
+        ? {
+            reviewer: task.id,
+            // Its verdict is written when this turn ends counted; until then it clears nothing.
+            ...(input.kind === "review" ? { pending: true as const } : {}),
+            assignment: record.delivery?.validationAssignment,
+          }
         : {
             allowances: kept,
             asks: stackAsks(this.host.cards),

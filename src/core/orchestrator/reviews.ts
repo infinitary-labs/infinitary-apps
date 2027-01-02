@@ -1026,7 +1026,7 @@ export class Reviews {
     tell: (facts: ReviewerReportFacts, ref: string) => void,
   ): Promise<void> {
     const review = this.options.tasks.get(task.id);
-    const builder = this.host.reviewBuilderOf(review);
+    let builder = this.host.reviewBuilderOf(review);
     const excerpt = capWithOverflow(report, "task-report");
     const reviewTask = { id: task.id, title: task.title };
     if (!review || !builder) {
@@ -1122,18 +1122,30 @@ export class Reviews {
       ...(riskNote ? { reviewRiskNote: riskNote } : {}),
       reviewedAt: at,
     };
-    if (verdict === "findings") this.takeBackRead(review, builder);
     // A pass whose report asks for a decision waits for it: the builder would
     // deliver the change on that pass.
-    if (verdict === "pass" && !needsFirstmate) {
+    const passes = verdict === "pass" && !needsFirstmate;
+    // The verdict settles this turn's typed review in the same write: only
+    // then does it count as clearance. The verdict is recorded without a
+    // host-owned review allowance.
+    this.options.tasks.delivery.recordReviewVerdict(
+      builder.id,
+      { reviewer: task.id, head: sha, revision: typed.revision },
+      facts,
+      {
+        kind: "review",
+        text: passes
+          ? `review passed at ${shortSha}, ${riskText}`
+          : `review ${verdict} at ${shortSha}, ${riskText}`,
+        feed: passes,
+        data: { reviewTaskId: task.id },
+      },
+    );
+    builder = this.options.tasks.get(builder.id) ?? builder;
+    if (verdict === "findings") this.takeBackRead(review, builder);
+    if (passes) {
       // INF-2672: whether the builder's live proof is accepted here decides
       // the next step the wake names - prove once, read it, or push.
-      this.options.tasks.delivery.recordChangeEvidence(builder.id, facts, {
-        kind: "review",
-        text: `review passed at ${shortSha}, ${riskText}`,
-        feed: true,
-        data: { reviewTaskId: task.id },
-      });
       // Keep this independent reader for the proof read after the code pass.
       // The assignment records the pass so that turn reads only proof or the repair's difference.
       if (this.proofOwed(this.options.tasks.get(builder.id), sha)) {
@@ -1187,13 +1199,6 @@ export class Reviews {
       });
       return;
     }
-    // The verdict is recorded without a host-owned review allowance.
-    this.options.tasks.delivery.recordChangeEvidence(builder.id, facts, {
-      kind: "review",
-      text: `review ${verdict} at ${shortSha}, ${riskText}`,
-      feed: false,
-      data: { reviewTaskId: task.id },
-    });
     if (needsFirstmate) wakeOnAsk(needsFirstmate, { verdict, head: sha });
     if (verdict === "pass") return;
     const history = earlierHistory(
@@ -1298,10 +1303,13 @@ export class Reviews {
     );
   }
 
-  /** This review's newest verdict as its builder's record keeps it, if it gave one. */
+  /**
+   * This review's newest verdict as its builder's record keeps it, if it gave
+   * one: a review saved whose turn never settled it is no verdict.
+   */
   private keptVerdict(review: TaskRecord, builder: TaskRecord) {
     return builder.delivery?.liveValidation?.reviews.findLast(
-      (entry) => entry.reviewer === review.id,
+      (entry) => entry.reviewer === review.id && !entry.pending,
     );
   }
 

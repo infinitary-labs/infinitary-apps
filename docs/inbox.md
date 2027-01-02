@@ -541,13 +541,24 @@ A crewmate's report counts as its turn's result only when the turn ends clean, b
 Both copies, the kept one and the counted one (`TaskTurns.recordReport`), hold the report's text and summary redacted, as a card reply's are; the crewmate's saved session keeps them as written.
 So a turn the provider fails after the call, or a quit or a crash cuts, no longer loses the report.
 Nothing routes on the kept copy: it wakes nobody, closes nothing and is not the record's outcome.
+A typed review the report recorded is saved on the builder's record as pending;
+it clears no publication,
+write or live proof,
+and is no verdict the reviewer's return waits on,
+until its turn ends counted and `Reviews.settleReview` writes its verdict and settles it in one write (`TaskDeliveries.recordReviewVerdict`).
+A review saved before the pending mark existed counts as settled.
 `TaskTurns.keptReport` reads it back until a later report counts.
 
 - **The first mate hears it.**
   The failed turn's wake (`outage-failed`, or `turn-failed` when no guidance rode the turn) names the report's headline, says it did not count, and says the crewmate's next turn names it.
   The task's next report wake names it again among the calls that woke nobody, unless it carries the same words (`docs/report-sort.md`, "Reports that woke nobody").
 - **The crewmate's next turn names it, once.**
-  That turn opens with `keptReportNote` (`src/core/orchestrator/wakes.ts`), after a renewed conversation's reason and before the message: the report is kept but did not count, the crewmate checks what already took effect before it repeats a step, and reports again if the report still stands.
+  That turn opens with `keptReportNote` (`src/core/orchestrator/wakes.ts`),
+  after a renewed conversation's reason and before the message:
+  the report is kept but did not count,
+  the crewmate checks what already took effect before it repeats a step,
+  and reports again if the report still stands,
+  recording again a typed record such as a review that it carried.
   The honest retry's own message follows word for word.
   A runtime names each kept report once (`keptReportTold`), so a restart names it again, as does the turn after a prompt that named it and came back unread.
 - **Nothing is replayed for it.**

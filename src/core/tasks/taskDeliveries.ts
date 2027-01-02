@@ -354,6 +354,45 @@ export class TaskDeliveries {
     this.writer.writeDeliveryRecords(id, { ...this.ownRunsOf(id, facts), ...facts }, event);
   }
 
+  /**
+   * A review's verdict and its settling in one write: the change evidence
+   * the verdict records, and the newest pending review `reviewer` saved at
+   * `head` and `revision` marked settled, so it counts as clearance from then on.
+   */
+  recordReviewVerdict(
+    id: string,
+    settled: { reviewer: string; head: string; revision: number },
+    facts: ChangeEvidenceUpdate,
+    event: DeliveryObservation,
+  ): void {
+    this.writer.write(() => {
+      const previous = this.writer.mustGet(id).delivery?.liveValidation;
+      const index = previous?.reviews.findLastIndex(
+        (entry) =>
+          entry.pending && entry.reviewer === settled.reviewer && entry.head === settled.head,
+      );
+      const liveValidation =
+        previous &&
+        index !== undefined &&
+        index >= 0 &&
+        previous.reviews[index]?.revision === settled.revision
+          ? {
+              ...previous,
+              reviews: previous.reviews.map((entry, at) => {
+                if (at !== index) return entry;
+                const { pending: _pending, ...rest } = entry;
+                return rest;
+              }),
+            }
+          : undefined;
+      this.writer.writeDeliveryRecords(
+        id,
+        { ...this.ownRunsOf(id, facts), ...facts, ...(liveValidation ? { liveValidation } : {}) },
+        event,
+      );
+    })();
+  }
+
   /** The runs a write of watches makes the task's own: a watch goes as its run ends, the list stays. */
   private ownRunsOf(id: string, { runWatches }: ChangeEvidenceUpdate): { ownRuns?: number[] } {
     if (!runWatches) return {};

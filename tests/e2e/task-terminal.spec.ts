@@ -25,7 +25,6 @@ import {
   openRecord,
   recordCard,
   reportLine,
-  taskFact,
   taskKey,
 } from "./rails";
 import { shownEntry } from "./stack";
@@ -55,7 +54,7 @@ const taskRows = (page: Page) => places(page).locator("[data-terminal-place-task
 const taskRow = (page: Page, id: string) =>
   places(page).locator(`[data-terminal-place-task="${id}"]`);
 const refusal = (page: Page) => places(page).locator("[data-terminal-refusal]");
-const copyRow = (page: Page) => taskFact(recordCard(page), "working-copy");
+const copyRow = (page: Page) => recordCard(page).locator('[data-task-fact="working-copy"]');
 const copyButton = (page: Page) => copyRow(page).locator("[data-record-terminal]");
 const open = (at: LaunchedApp) => pressWindowKey(at.app, "`", ["control"]);
 const fresh = (at: LaunchedApp) => pressWindowKey(at.app, "~", ["control", "shift"]);

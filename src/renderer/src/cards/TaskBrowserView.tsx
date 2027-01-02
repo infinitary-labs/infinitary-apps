@@ -1,6 +1,7 @@
 import { HERE } from "@shared/deviceNames";
 import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
+import { ownBrowserName } from "@shared/ownChrome/browsers";
 import type { KeySystem } from "@shared/platform";
 import {
   askWords,
@@ -1138,7 +1139,9 @@ export function TaskBrowserView({
     }
   };
   const computer = signInPlace(fact, place).this;
-  const whyOff = letGo ? m.cardBrowserChromeHeldPage({ computer }) : offWords;
+  const whyOff = letGo
+    ? m.cardBrowserChromeHeldPage({ browser: ownBrowserName(fact.chrome?.browser), computer })
+    : offWords;
   const copyAddress = () => void navigator.clipboard.writeText(fact.url).catch(() => undefined);
   const navigation = (label: string, go: "back" | "forward" | "reload", glyph: React.ReactNode) =>
     // Navigation belongs to whoever has control; watching is not control.

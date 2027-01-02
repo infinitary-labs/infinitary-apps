@@ -287,9 +287,11 @@ process.exit(0);
       child.stderr?.on("data", (piece) => log.push(String(piece)));
       person = sidesOf(child);
       const until = Date.now() + 20_000;
-      while ((await app.gap()) !== gap) {
+      while ((await app.gap(OWN_BROWSER)) !== gap) {
         if (Date.now() > until)
-          throw new Error(`the app says ${await app.gap()} of it: ${log.join("").slice(-2000)}`);
+          throw new Error(
+            `the app says ${await app.gap(OWN_BROWSER)} of it: ${log.join("").slice(-2000)}`,
+          );
         await new Promise((done) => setTimeout(done, 20));
       }
     },

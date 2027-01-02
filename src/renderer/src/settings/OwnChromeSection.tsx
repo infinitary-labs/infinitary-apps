@@ -687,7 +687,7 @@ export function OwnChromeSection() {
     return window.infinitary.policy.onChange(() => void refresh());
   }, [refresh]);
   const views =
-    value?.computers.flatMap(({ view }) => {
+    value?.computers.flatMap(({ view }): Pick<OwnBrowserStanding, "link" | "adding">[] => {
       const which = view && browserOn(view);
       const own = which && standingOf(view, which);
       return own ? [own] : view?.organization ? [view] : [];

@@ -147,7 +147,7 @@ it("opens in the one Chrome profile in use of two that joined, and in neither wh
   }
   used = 2;
   expect(app.ready()).toBe(false);
-  expect(await app.gap()).toBe("no-extension");
+  expect(await app.gap("chrome")).toBe("no-extension");
   await expect(app.open(wanted)).rejects.toMatchObject({ gap: "no-extension" });
   await app.removeExtension(keys[0]);
   await ends[0]?.gone;
@@ -160,11 +160,11 @@ it("says Chrome is closed once it is, whatever its extension was turned away for
   const { app, socket } = await appEnd({ trusts: () => false, chromeRuns: async () => runs });
   const { gone } = await extension(socket);
   await gone;
-  expect(await app.gap()).toBe("not-trusted");
+  expect(await app.gap("chrome")).toBe("not-trusted");
   runs = false;
-  expect(await app.gap()).toBe("closed");
+  expect(await app.gap("chrome")).toBe("closed");
   runs = true;
-  expect(await app.gap()).toBe("no-extension");
+  expect(await app.gap("chrome")).toBe("no-extension");
 });
 
 it.each([

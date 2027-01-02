@@ -47,7 +47,7 @@ const settle = async () => {
 async function run(file: string, order: readonly Event[]) {
   const wrong: string[] = [];
   /** What the steps alone say. */
-  let on: OwnBrowser | undefined = "chrome";
+  let on = "chrome" as OwnBrowser | undefined;
   const waits: Record<OwnBrowser, boolean> = { chrome: false, edge: false };
   const yes: Record<OwnBrowser, boolean> = { chrome: false, edge: false };
   const seen = { yes: 0, refused: 0, edge: 0 };
@@ -78,6 +78,9 @@ async function run(file: string, order: readonly Event[]) {
       own: {
         ready: () => way !== undefined,
         gap: async () => undefined,
+        open: async () => {
+          throw new Error("the stand-in host opens its pages");
+        },
         way: {
           cannot: () => undefined,
           start: async (asked) => {
@@ -92,7 +95,7 @@ async function run(file: string, order: readonly Event[]) {
           showStore: async () => undefined,
           openChrome: async () => undefined,
         },
-      } as HostOwnChrome,
+      } satisfies HostOwnChrome,
       off: () => false,
       project: () => null,
       title: (taskId) => taskId,

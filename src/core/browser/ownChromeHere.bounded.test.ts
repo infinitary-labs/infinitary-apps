@@ -106,8 +106,11 @@ async function run(file: string, order: readonly Event[], settled: boolean, from
       own: {
         ready: () => trusts !== undefined,
         gap: async () => undefined,
+        open: async () => {
+          throw new Error("the stand-in host opens its pages");
+        },
         way,
-      } as HostOwnChrome,
+      } satisfies HostOwnChrome,
       off: () => organization,
       project: () => null,
       title: (taskId) => taskId,

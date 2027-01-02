@@ -72,7 +72,7 @@ export async function beforeMessage(
   return answers.flatMap(({ answer }) => (answer.kind === "context" ? [answer.words] : []));
 }
 
-// i18n-exempt: served to the crewmate's model, never shown
+// i18n-exempt: served to the crewmate's model, and shown in the Crewmate tab as the crewmate read it, as the tab shows other served text
 const HOOK_ADDED = "A hook added: ";
 // i18n-exempt: served to the crewmate's model, never shown
 const HOOK_ENDS = "\n(End of what the hook added.)";

@@ -556,11 +556,14 @@ A message put into a running turn that still waits on its hooks when the turn en
 its hooks end, it is never sent into that turn,
 and the next turn carries it once.
 A stop of the turn, or its let-go, ends the hooks still running, and the message they ran for goes back unread.
-When that message is the one the turn started with,
+When a stop finds that message is the one the turn started with,
 the task rests as stopped,
 as after a stop before its first message was handed over:
 the message waits until someone sends something,
 and then goes with it (`CrewTurns`, `src/core/orchestrator/crewTurns.ts`).
+After a let-go,
+such as one for its computer's update,
+the message goes again.
 A message put into the running turn goes with the next turn,
 as any message waiting when a turn is stopped does.
 A message hook runs outside the heavy-run line, so a slow one delays each message it runs at, up to its time limit.

@@ -1,10 +1,4 @@
-# Store listing
-
-## Name
-
 Infinitary
-
-## Description
 
 Let Infinitary tasks use the Google Chrome you already browse with, including sites where you're signed in. This extension connects Chrome to the Infinitary desktop app on the same computer. It does not do anything on its own without the app.
 

@@ -56,7 +56,7 @@ Veja [Geração de vídeos](/pt-br/subscriptions-and-quota/#video-generation).
 
 ## O código em um sandbox na nuvem {#code-in-a-cloud-sandbox}
 
-Quando você deixa as tarefas de um projeto, ou uma delas, rodarem em um sandbox na nuvem, o código do projeto, os arquivos da tarefa e os comandos vão para o provedor que você permitiu: E2B, boat.dev ou Agent37.
+Quando você deixa as tarefas de um projeto, ou uma delas, rodarem em um sandbox na nuvem, o código do projeto, os arquivos da tarefa e os comandos vão para o provedor que você permitiu: E2B, boat.dev, Agent37 ou DigitalOcean.
 Eles vão para a sua própria conta lá, e só depois que você permite isso para aquele projeto.
 Seus logins ficam no seu computador, e um segredo só entra em um sandbox para uma execução que você permite.
 Veja [Sandboxes na nuvem](/pt-br/projects/#cloud-sandboxes).

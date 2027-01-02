@@ -1457,7 +1457,7 @@ Its `read` and `write` take the server's own REST paths, starting with `/rest/`,
 ## Cloud sandboxes
 
 E2B,
-boat.dev and Agent37 are connected once and serve every project:
+boat.dev, Agent37 and DigitalOcean are connected once and serve every project:
 one row of kind `cloud-sandboxes` per account,
 over `src/core/environments/cloudSandboxes.ts` (`providers/cloud/cloudIntegration.ts`).
 A project never names one: its Runs on says only Cloud sandbox ([Worker environments](worker-environments.md#cloud-sandboxes)).

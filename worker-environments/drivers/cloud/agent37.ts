@@ -55,6 +55,7 @@ export class Agent37 implements Provider {
   readonly platform = { os: "linux", arch: "amd64" } as const;
   readonly isolation = "container";
   readonly lease = "environment";
+  readonly tags = true;
   readonly longestLeaseSeconds = 24 * 60 * 60;
   readonly #api: Api;
   readonly #withKey: WithKey;

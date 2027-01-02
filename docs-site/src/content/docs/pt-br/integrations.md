@@ -355,7 +355,7 @@ O que um servidor em um endereço responde chega ao seu imediato e à sua tripul
 
 ## Sandboxes na nuvem {#cloud-sandboxes}
 
-E2B, boat.dev e Agent37 alugam computadores que podem rodar os comandos da sua tripulação.
+E2B, boat.dev, Agent37 e DigitalOcean alugam computadores que podem rodar os comandos da sua tripulação.
 Conecte um aqui uma única vez e depois escolha **Sandbox na nuvem** em **Roda em** para cada projeto que deve usá-lo, ou peça ao seu imediato para rodar uma tarefa lá (veja [Sandboxes na nuvem](/pt-br/projects/#cloud-sandboxes)).
 
 1. Em **Conexões**, aperte o nome do provedor.
@@ -370,7 +370,7 @@ Abra a nova linha para definir o que os sandboxes dela podem fazer:
   Ele conta os preços de tabela do provedor, então impostos e outras cobranças da sua conta ficam de fora.
 - **Para depois de** é por quanto tempo um sandbox continua rodando depois que o tripulante trabalhou nele pela última vez.
   Ele volta a rodar quando o trabalho continua, e é excluído quando a tarefa é fechada.
-  O E2B e o Agent37 também excluem um sandbox 14 dias depois que ele parou.
+  O E2B e o Agent37 também excluem um sandbox 14 dias depois que ele parou, e o DigitalOcean exclui um um dia depois da última vez que foi mantido.
 - **Rodando agora** lista as tarefas que têm um sandbox lá.
 
 O menu no fim da linha tem:

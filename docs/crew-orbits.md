@@ -267,7 +267,7 @@ By computer,
 a crewmate whose task works in a cloud sandbox ([Cloud sandboxes](worker-environments.md#cloud-sandboxes)) sits in its provider's group,
 under the provider's own name (`CLOUD_NAMES`:
 E2B,
-boat.dev or Agent37),
+boat.dev, Agent37 or DigitalOcean),
 and nobody else sits there.
 
 - Two accounts at one provider share its group.

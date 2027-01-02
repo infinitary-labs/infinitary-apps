@@ -355,7 +355,7 @@ What a server at an address answers reaches your first mate and crew marked as i
 
 ## Cloud sandboxes
 
-E2B, boat.dev and Agent37 rent out computers that can run your crew's commands.
+E2B, boat.dev, Agent37 and DigitalOcean rent out computers that can run your crew's commands.
 Connect one here once, then choose **Cloud sandbox** under **Runs on** for each project that should use it, or tell your first mate to run one task there (see [Cloud sandboxes](/projects/#cloud-sandboxes)).
 
 1. Under **Connections**, press the provider's name.
@@ -370,7 +370,7 @@ Open the new row to set what its sandboxes may do:
   It counts the provider's list prices, so taxes and other charges on your account are not in it.
 - **Stops after** is how long a sandbox runs on after the crewmate last worked in it.
   It starts again when the work goes on, and it is deleted when its task closes.
-  E2B and Agent37 also delete a sandbox 14 days after it stopped.
+  E2B and Agent37 also delete a sandbox 14 days after it stopped, and DigitalOcean deletes one a day after it was last held.
 - **Running now** lists the tasks with a sandbox there.
 
 The menu at the end of the row has:

@@ -355,7 +355,7 @@ Những gì một máy chủ tại một địa chỉ trả lời sẽ đến th
 
 ## Sandbox đám mây {#cloud-sandboxes}
 
-E2B, boat.dev và Agent37 cho thuê máy tính có thể chạy các lệnh của thủy thủ đoàn.
+E2B, boat.dev, Agent37 và DigitalOcean cho thuê máy tính có thể chạy các lệnh của thủy thủ đoàn.
 Kết nối một nhà cung cấp ở đây một lần, rồi chọn **Sandbox đám mây** ở mục **Chạy trên** cho từng dự án cần dùng, hoặc bảo thuyền phó chạy một tác vụ ở đó (xem [Sandbox đám mây](/vi/projects/#cloud-sandboxes)).
 
 1. Bên dưới **Kết nối**, nhấn tên nhà cung cấp.
@@ -370,7 +370,7 @@ Mở hàng mới để đặt những gì các sandbox của nó được làm:
   Mức này tính theo giá niêm yết của nhà cung cấp, nên không gồm thuế và các khoản phí khác trên tài khoản của bạn.
 - **Dừng sau** là thời gian một sandbox còn chạy sau lần cuối thành viên thủy thủ đoàn làm việc trong đó.
   Nó chạy lại khi công việc tiếp tục, và bị xóa khi tác vụ của nó đóng.
-  E2B và Agent37 cũng xóa sandbox sau 14 ngày kể từ khi nó dừng.
+  E2B và Agent37 cũng xóa sandbox sau 14 ngày kể từ khi nó dừng, còn DigitalOcean xóa nó sau một ngày kể từ lần giữ gần nhất.
 - **Đang chạy** liệt kê các tác vụ có sandbox ở đó.
 
 Menu ở cuối hàng có:

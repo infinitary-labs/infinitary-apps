@@ -20,7 +20,7 @@ A project or one task can also run them in a cloud sandbox ("Cloud sandboxes").
 - `worker-environments/helpers/`: the scripts an orchestrator copies inside, in shell and one in Perl, for the journal, for a carried service and for one connection to a port inside.
 - `worker-environments/drivers/container/`: the driver for the `docker`, `podman` and Apple `container` command lines.
 - `worker-environments/drivers/tart/`: Tart's virtual machines behind that same driver, which reaches a runtime only through the `Runtime` type in `container/runtimes.ts`.
-- `worker-environments/drivers/cloud/`: the driver for E2B, boat.dev and Agent37, one file for each provider.
+- `worker-environments/drivers/cloud/`: the driver for E2B, boat.dev, Agent37 and DigitalOcean, one file for each provider.
 - `worker-environments/drivers/windows/`: WSL and Hyper-V behind it too (below, "A Linux on Windows").
 - `worker-environments/drivers/exec-face.sh`: what the exec faces of the container and Tart drivers share.
 - `worker-environments/drivers/exec-arguments.sh`: how every exec face reads its arguments.
@@ -371,7 +371,7 @@ A command the app starts for a task, such as a page's saved start, fails while t
 Runs on can name a cloud sandbox,
 for a project or for one task:
 a machine at E2B,
-boat.dev or Agent37,
+boat.dev, Agent37 or DigitalOcean,
 on the person's own account,
 where the task's commands run ([The home and its helpers](helper.md#runs-on)).
 Everything in "In the app" and "The copy inside" holds there too, and this section says what differs.
@@ -435,6 +435,7 @@ A machine starts from the provider's own template, with the size the project's `
 At E2B a machine has its template's size, and only some accounts may ask for another as it is made.
 So the driver builds a template for each size it is first asked for, named such as `workenv-base-2x4096`, and leaves it in the person's account for the next machine.
 
+At DigitalOcean a machine starts from the template `base` and a size slug chosen for the size asked, and every size is one of the provider's slugs.
 The app's own views learn only the provider of a task's sandbox and whether it stands still (`sandboxOf`, `TaskView.sandbox`), from the choice of an account until the provider lets the machine go.
 Each change, a lease that runs out included, sends the task's row again, and the crew animation groups the crew by it (`docs/crew-orbits.md`, "Crew in cloud sandboxes").
 
@@ -451,6 +452,8 @@ Each change, a lease that runs out included, sends the task's row again, and the
 - **A machine ends without the app**, so one whose app is closed, asleep or gone stops too.
   E2B and boat.dev end it by their own clock.
   Agent37 has only a sleep after five minutes without traffic, so a program the driver leaves inside ends every command when the lease is over, and the price counts those minutes.
+  DigitalOcean has no timer for a lease either, so a program the driver leaves inside ends every command when the lease is over, and the driver pauses the sandbox when it sees that.
+  DigitalOcean deletes a sandbox a day after it was last held, running or paused, so its stopped time is at most a day.
 - **Only the crewmate's work earns more time.**
   `work` moves the end to one lease after the last command, once half of the lease is over.
   `look`, the app's reading of what is inside, starts a stopped machine and earns it nothing, and `quiet`, such as git's relay, does neither.
@@ -461,36 +464,38 @@ Each change, a lease that runs out included, sends the task's row again, and the
   with what no reading carries ([Off a cloud sandbox](helper/off-a-cloud-sandbox.md)).
   Until a command runs again, the app reads the task here and leaves the machine stopped.
 - **The next command starts a stopped machine again**, with its files.
-  What was running in it can be gone, or can still be running with nobody reading it: E2B and Agent37 freeze a machine with its programs, and boat.dev often does.
+  What was running in it can be gone, or can still be running with nobody reading it: E2B, Agent37 and DigitalOcean freeze a machine with its programs, and boat.dev often does.
   One its provider stopped early ends git's relay, and the app then asks the provider before the next command.
-  A crewmate's own command can run on so too, but at Agent37 the driver has ended it when the lease was over.
+  A crewmate's own command can run on so too, but at Agent37 and DigitalOcean the driver has ended it when the lease was over.
   Git's relay is the app's to replace: a new one ends the one from before, and counts as ready once a connection inside reaches the app through it.
   When the limit has no room, the command fails and says so.
 
 ### How each is reached
 
-| | E2B | boat.dev | Agent37 |
-| --- | --- | --- | --- |
-| Commands | its own process stream | SSH | SSH over a WebSocket |
-| A stopped machine | paused | stopped | asleep |
-| Costs while stopped | no | no | yes, for its disk |
-| Deleted by the provider | 14 days after it stopped | not before 14 days | 14 days after it slept |
-| Kept apart by | a virtual machine | a virtual machine | a container |
+| | E2B | boat.dev | Agent37 | DigitalOcean |
+| --- | --- | --- | --- | --- |
+| Commands | its own process stream | SSH | SSH over a WebSocket | its own exec stream |
+| A stopped machine | paused | stopped | asleep | paused |
+| Costs while stopped | no | no | yes, for its disk | yes, for its storage |
+| Deleted by the provider | 14 days after it stopped | not before 14 days | 14 days after it slept | a day after it was last held |
+| Kept apart by | a virtual machine | a virtual machine | a container | a virtual machine |
 
 A destroy is done once the provider takes it, which ends the billing. boat.dev erases the data behind it afterwards, for up to six hours.
 
 The driver runs inside the app, which alone holds the key, and each command's shell reaches it by a socket only this user can open (`ExecGate`).
 The driver makes an SSH key of its own for boat.dev and for Agent37, in the app's folder. boat.dev names each machine's host key, and Agent37's is kept from its first answer.
-A session needs no journal where its stream lives as long as the command, as all three do; the kit checks the journal over each of them.
+DigitalOcean needs no SSH key.
+A DigitalOcean sandbox carries no tags, so the driver keeps its owner and its facts in its own ledger, and lists an account's machines by the ids it made there.
+A session needs no journal where its stream lives as long as the command, as all four do; the kit checks the journal over each of them.
 A page a crewmate starts inside opens in the task's browser over the same stream, and no driver asks a provider for a public address.
 E2B gives every port inside one by default, so the driver makes each machine there with `allowPublicTraffic` off.
-At boat.dev a port has none until somebody inside opens it, and at Agent37 one answers only to the account's key.
+At boat.dev a port has none until somebody inside opens it, at Agent37 one answers only to the account's key, and at DigitalOcean a preview URL needs a request that carries the account's token.
 
 ### How it ends
 
 Closing a task destroys its machine as it does a container, after its work is home.
 A machine whose destroy did not reach the provider is destroyed by the next `sweep`, which asks each provider for this app's own machines.
-Until then it stops by its lease, and E2B and Agent37 delete it `KEPT_SECONDS` later.
+Until then it stops by its lease, and E2B and Agent37 delete it `KEPT_SECONDS` later; DigitalOcean deletes a sandbox a day after it was last held.
 Without a working key nothing can be destroyed: a close waits for one, and the lease still ends the machine.
 A first mate that steps down for one that took over leaves its machines to their leases, since only a computer with the key can ask.
 

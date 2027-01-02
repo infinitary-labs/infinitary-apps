@@ -57,6 +57,8 @@ export interface Provider {
   readonly isolation: Isolation;
   /** Who ends a lease when nothing outside is alive: the provider, or a program inside and then the provider. */
   readonly lease: "provider" | "environment";
+  /** Whether the provider keeps an environment's owner and facts in tags on its machines. One that has no tags leaves them in the driver's ledger. */
+  readonly tags: boolean;
   readonly longestLeaseSeconds: number;
   /** The machine that holds what is asked, which can be larger; throws for one it does not have. */
   size(asked: EnvironmentSpec["resources"]): Size;
@@ -79,7 +81,7 @@ export interface Provider {
   forget?(handle: string): Promise<void>;
 }
 
-export type ProviderName = "e2b" | "boat" | "agent37";
+export type ProviderName = "e2b" | "boat" | "agent37" | "digitalocean";
 
 /**
  * Applies the person's key to one use of it. The key goes nowhere else, and no

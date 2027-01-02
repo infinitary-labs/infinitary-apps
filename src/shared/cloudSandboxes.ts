@@ -5,7 +5,7 @@ import { z } from "zod";
  * "Cloud sandboxes"), and what they allow at each. Only a click in Settings
  * writes a yes, a limit or a key; no file of a project and no agent can.
  */
-export const cloudProviderSchema = z.enum(["e2b", "boat", "agent37"]);
+export const cloudProviderSchema = z.enum(["e2b", "boat", "agent37", "digitalocean"]);
 export type CloudProvider = z.infer<typeof cloudProviderSchema>;
 export const CLOUD_PROVIDERS = cloudProviderSchema.options;
 
@@ -15,6 +15,7 @@ export const CLOUD_NAMES: Readonly<Record<CloudProvider, string>> = {
   e2b: "E2B",
   boat: "boat.dev",
   agent37: "Agent37",
+  digitalocean: "DigitalOcean",
 };
 
 /** The provider a task's row names, or none for one only a newer home knows (`TaskSandbox`). */

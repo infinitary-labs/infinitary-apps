@@ -56,7 +56,7 @@ Infinitary 仍會顯示 Claude 工作的費用：Claude Code 只把它回報給�
 
 ## 雲端沙盒中的程式碼 {#code-in-a-cloud-sandbox}
 
-讓專案的全部任務或其中一個在雲端沙盒中執行時，專案的程式碼、任務的檔案和指令會傳送到你允許的供應商：E2B、boat.dev 或 Agent37。
+讓專案的全部任務或其中一個在雲端沙盒中執行時，專案的程式碼、任務的檔案和指令會傳送到你允許的供應商：E2B、boat.dev、Agent37 或 DigitalOcean。
 它們只會進入你在那裡的帳號，而且只在你為這個專案允許之後才會傳送。
 你的登入資訊留在你的電腦上，機密只會在你允許的那次執行中進入沙盒。
 請看 [雲端沙盒](/zh-hant/projects/#cloud-sandboxes)。

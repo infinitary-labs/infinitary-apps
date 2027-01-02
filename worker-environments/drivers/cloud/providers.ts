@@ -1,5 +1,6 @@
 import { Agent37 } from "./agent37.ts";
 import { Boat } from "./boat.ts";
+import { DigitalOcean } from "./digitalocean.ts";
 import { E2b } from "./e2b.ts";
 import type { Provider, ProviderName, WithKey } from "./provider.ts";
 import { type ChildEnv, Ssh } from "./ssh.ts";
@@ -18,6 +19,7 @@ export const ORIGINS: Readonly<Record<ProviderName, string>> = {
   e2b: "https://api.e2b.app",
   boat: "https://boat.dev",
   agent37: "https://api.agent37.com",
+  digitalocean: "https://api.digitalocean.com",
 };
 
 const ssh = ({ folder, env }: Setting) => new Ssh(folder, env);
@@ -35,4 +37,5 @@ export const PROVIDERS: Record<ProviderName, (setting: Setting) => Provider> = {
         ? { api: setting.address, machine: (handle) => `${setting.address}/ssh/${handle}` }
         : {},
     ),
+  digitalocean: ({ withKey, address }) => new DigitalOcean(withKey, address),
 };

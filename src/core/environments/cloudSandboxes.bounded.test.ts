@@ -30,7 +30,15 @@ vi.mock("../../../worker-environments/drivers/cloud/providers.ts", async (import
       typeof import("../../../worker-environments/drivers/cloud/providers.ts")
     >();
   const of = (name: string) => () => (accounts.now.get(name) as MemoryCloud).provider("app");
-  return { ...real, PROVIDERS: { e2b: of("e2b"), boat: of("boat"), agent37: of("agent37") } };
+  return {
+    ...real,
+    PROVIDERS: {
+      e2b: of("e2b"),
+      boat: of("boat"),
+      agent37: of("agent37"),
+      digitalocean: of("digitalocean"),
+    },
+  };
 });
 
 const MINUTE = 60_000;
@@ -62,7 +70,7 @@ class World {
 
   constructor(db: AppDatabase) {
     db.exec("DELETE FROM cloud_spending; DELETE FROM cloud_connections; DELETE FROM cloud_yes");
-    for (const name of ["e2b", "boat", "agent37"])
+    for (const name of ["e2b", "boat", "agent37", "digitalocean"])
       accounts.now.set(name, new MemoryCloud(Date.now));
     this.cloud = cloudSandboxes({
       db,

@@ -209,6 +209,23 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
   const [discordSetup, setDiscordSetup] = useState<{ connected?: string } | null>(null);
   /** A cloud sandbox provider's form, in the form's place as Discord's is (docs/integrations.md, "Cloud sandboxes"). */
   const [cloudSetup, setCloudSetup] = useState<CloudProvider | null>(null);
+  /** Whether the home lists DigitalOcean as a cloud provider (`cloud-provider-digitalocean.md`); the home itself does. */
+  const homeIsElsewhere = isView(thisMac);
+  const [homeListsDigitalOcean, setHomeListsDigitalOcean] = useState(!homeIsElsewhere);
+  useEffect(() => {
+    if (!homeIsElsewhere) return;
+    let live = true;
+    void window.infinitary.app
+      .healthcheck()
+      .then((home) => {
+        if (!live) return;
+        setHomeListsDigitalOcean(home.changes?.includes("cloud-provider-digitalocean") ?? false);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [homeIsElsewhere]);
   /** The cloud row just connected, or whose Use on was just saved: projects already in cloud sandboxes are asked about. */
   const [cloudAllowing, setCloudAllowing] = useState<string | null>(null);
   const cloudAllowed = useCallback(() => setCloudAllowing(null), []);
@@ -631,8 +648,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
     useShellStore.getState().clearSettingsItem();
     const asked = new URLSearchParams(cloudArrival.slice("cloud-sandboxes".length));
     const provider = cloudProviderSchema.safeParse(asked.get("provider"));
-    if (provider.success) openCloudSetup(provider.data);
-  }, [cloudArrival, loaded, openCloudSetup]);
+    if (provider.success && (provider.data !== "digitalocean" || homeListsDigitalOcean))
+      openCloudSetup(provider.data);
+  }, [cloudArrival, loaded, openCloudSetup, homeListsDigitalOcean]);
   // A card's MCP server (`settingsItem` "mcp?name=…&runs=…") opens the form
   // filled in; connecting stays the captain's press.
   const mcpArrival = useShellStore((s) =>
@@ -1576,7 +1594,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
                   data-connect-chips="cloud"
                   aria-labelledby={`${ids}-cloud`}
                 >
-                  {CLOUD_PROVIDERS.map((provider) => (
+                  {CLOUD_PROVIDERS.filter(
+                    (provider) => provider !== "digitalocean" || homeListsDigitalOcean,
+                  ).map((provider) => (
                     <button
                       key={provider}
                       type="button"

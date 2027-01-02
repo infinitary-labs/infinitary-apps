@@ -355,7 +355,7 @@ Lo que responde un servidor en una dirección llega a tu primer oficial y a tu t
 
 ## Sandboxes en la nube {#cloud-sandboxes}
 
-E2B, boat.dev y Agent37 alquilan computadoras que pueden ejecutar los comandos de tu tripulación.
+E2B, boat.dev, Agent37 y DigitalOcean alquilan computadoras que pueden ejecutar los comandos de tu tripulación.
 Conecta uno aquí una sola vez y luego elige **Sandbox en la nube** en **Se ejecuta en** para cada proyecto que deba usarlo, o pide a tu primer oficial que ejecute una tarea allí (consulta [Sandboxes en la nube](/es/projects/#cloud-sandboxes)).
 
 1. En **Conexiones**, presiona el nombre del proveedor.
@@ -370,7 +370,7 @@ Abre la nueva fila para decidir lo que pueden hacer sus sandboxes:
   Cuenta los precios de lista del proveedor, así que no incluye impuestos ni otros cargos de tu cuenta.
 - **Se detiene tras** es cuánto sigue en marcha un sandbox después de que el tripulante trabajó en él por última vez.
   Vuelve a empezar cuando el trabajo sigue, y se elimina cuando se cierra su tarea.
-  E2B y Agent37 también eliminan un sandbox 14 días después de que se detuvo.
+  E2B y Agent37 también eliminan un sandbox 14 días después de que se detuvo, y DigitalOcean elimina uno un día después de la última vez que se mantuvo.
 - **En marcha ahora** muestra las tareas que tienen un sandbox allí.
 
 El menú al final de la fila tiene:

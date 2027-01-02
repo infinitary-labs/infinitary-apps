@@ -180,7 +180,7 @@ A task that has started stays where it is when you change this.
 ### Cloud sandboxes
 
 A cloud sandbox runs your crew's commands on a provider's computers, through your own account there.
-Connect E2B, boat.dev or Agent37 once in **Settings → Integrations**, and any of your projects can use it (see [how to connect one](/integrations/#cloud-sandboxes)).
+Connect E2B, boat.dev, Agent37 or DigitalOcean once in **Settings → Integrations**, and any of your projects can use it (see [how to connect one](/integrations/#cloud-sandboxes)).
 
 To send all of a project's new tasks there, choose **Cloud sandbox** under **Runs on**, on the project's page in **Settings → Projects**.
 To send one task, tell your first mate before it starts, such as "run the docs fix in a cloud sandbox".

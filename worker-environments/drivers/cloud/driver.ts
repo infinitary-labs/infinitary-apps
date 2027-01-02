@@ -166,6 +166,7 @@ export class CloudDriver {
     if (holder.owner !== facts.owner) throw refused("id", "another owner has this id");
     await this.#refuseDestroyed(id);
     if (holder.digest !== facts.specDigest) throw refused("id", "this id has a different spec");
+    if (!provider.tags) await this.#ledger.mark(id, "facts", JSON.stringify(facts));
     try {
       const found = await this.#make(facts, spec.base.template as string, size);
       if ((await this.#ledger.marked(id, "destroyed")) !== undefined) {
@@ -209,12 +210,26 @@ export class CloudDriver {
   async #find(id: string, owner?: string): Promise<Found | undefined> {
     const handle = await this.#ledger.marked(id, "made");
     if (handle) return this.provider.inspect(handle);
+    // A provider with no tags cannot list by owner, so a handle the ledger did not write cannot be found again.
+    if (!this.provider.tags) return undefined;
     const holder = owner ?? (await this.#ledger.read(id))?.owner;
     if (holder === undefined) return undefined;
     const all = await this.provider.list(OWNER, sha256(holder));
     const found = all.find((one) => factsOf(one)?.id === id);
     if (found) await this.#ledger.mark(id, "made", found.handle);
     return found;
+  }
+
+  /** An environment's facts: in the provider's tags, or for a provider without them, in the driver's ledger. */
+  async #factsFor(id: string, found?: Found): Promise<Facts | undefined> {
+    if (this.provider.tags) return found && factsOf(found);
+    const kept = await this.#ledger.marked(id, "facts");
+    if (kept === undefined) return undefined;
+    try {
+      return JSON.parse(kept) as Facts;
+    } catch {
+      return undefined;
+    }
   }
 
   async #prepare({ id, workspace, leaseSeconds }: Facts, handle: string, spec: EnvironmentSpec) {
@@ -267,11 +282,10 @@ export class CloudDriver {
     throw new EnvironmentError(failure);
   }
 
-  async #environment(found: Found): Promise<Environment | undefined> {
-    const facts = factsOf(found);
+  async #environment(found: Found, id: string): Promise<Environment | undefined> {
+    const facts = await this.#factsFor(id, found);
     if (!facts) return undefined;
     const { leaseSeconds: _, ...given } = facts;
-    const { id } = facts;
     const failed = await this.#ledger.marked(id, "failed");
     // Another computer's ledger has no such id, and there a running machine is all it can tell.
     const known = (await this.#ledger.read(id)) !== undefined;
@@ -301,19 +315,33 @@ export class CloudDriver {
   async get(id: string): Promise<Environment> {
     await this.#refuseDestroyed(id);
     const found = await this.#find(id);
-    const environment = found && (await this.#environment(found));
+    const environment = found && (await this.#environment(found, id));
     if (!environment) throw refused("id", "no such environment");
     return environment;
   }
 
   async list(owner: string): Promise<Environment[]> {
-    return this.#told(owner, await this.provider.list(OWNER, sha256(owner)));
+    const tagged = this.provider.tags ? await this.provider.list(OWNER, sha256(owner)) : [];
+    return this.#told(owner, tagged);
   }
 
   /** The whole account: the owner's environments, and of every other machine only its name and whether it runs. */
   async account(owner: string): Promise<Account> {
     const mine = sha256(owner);
     const all = await this.provider.all();
+    if (!this.provider.tags) {
+      const known = new Set<string>();
+      for (const { id } of await this.#ledger.claimsOf(owner)) {
+        const handle = await this.#ledger.marked(id, "made");
+        if (handle) known.add(handle);
+      }
+      return {
+        environments: await this.#told(owner, []),
+        others: all
+          .filter(({ handle }) => !known.has(handle))
+          .map(({ handle, running }) => ({ handle, running })),
+      };
+    }
     return {
       environments: await this.#told(
         owner,
@@ -326,20 +354,39 @@ export class CloudDriver {
   }
 
   async #told(owner: string, tagged: readonly Found[]): Promise<Environment[]> {
-    const all = [...tagged, ...(await this.#unlisted(owner, tagged))];
+    const entries = this.provider.tags
+      ? [...tagged, ...(await this.#unlisted(owner, tagged))].flatMap((found) => {
+          const facts = factsOf(found);
+          return facts ? [{ found, id: facts.id }] : [];
+        })
+      : await this.#fromLedger(owner);
     const listed = await Promise.all(
-      all.map(async (found) => {
-        const facts = factsOf(found);
+      entries.map(async ({ found, id }) => {
+        const facts = await this.#factsFor(id, found);
         if (facts?.owner !== owner) return undefined;
         // Left by a create that was killed while its environment was being destroyed.
-        if ((await this.#ledger.marked(facts.id, "destroyed")) !== undefined) {
+        if ((await this.#ledger.marked(id, "destroyed")) !== undefined) {
           await this.#remove(found);
           return undefined;
         }
-        return this.#environment(found);
+        return this.#environment(found, id);
       }),
     );
     return listed.filter((one) => one !== undefined);
+  }
+
+  /** The machines the ledger knows by id, for a provider whose own list cannot say whose they are. */
+  async #fromLedger(owner: string): Promise<{ found: Found; id: string }[]> {
+    const claims = await this.#ledger.claimsOf(owner);
+    const found = await Promise.all(
+      claims.map(async ({ id }) => {
+        const handle = await this.#ledger.marked(id, "made");
+        if (!handle) return undefined;
+        const one = await this.provider.inspect(handle);
+        return one && { found: one, id };
+      }),
+    );
+    return found.filter((one) => one !== undefined);
   }
 
   /** Machines this ledger knows by name and the provider's list leaves out: E2B lists a new one only some moments after it made it. */
@@ -373,7 +420,7 @@ export class CloudDriver {
   async #owned(id: string, owner: string): Promise<{ found: Found; facts: Facts }> {
     await this.#refuseDestroyed(id);
     const found = await this.#find(id, owner);
-    const facts = found && factsOf(found);
+    const facts = found && (await this.#factsFor(id, found));
     if (!facts) throw refused("id", "no such environment");
     if (facts.owner !== owner) throw refused("owner", "this environment has another owner");
     return { found, facts };
@@ -452,8 +499,8 @@ export class CloudDriver {
   async #workspace(id: string, handle: string): Promise<string> {
     let path = this.#workspaces.get(id);
     if (path === undefined) {
-      const found = await this.provider.inspect(handle);
-      const facts = found && factsOf(found);
+      const found = this.provider.tags ? await this.provider.inspect(handle) : undefined;
+      const facts = await this.#factsFor(id, found);
       if (!facts) throw refused("id", "no such environment");
       path = facts.workspace.path;
       this.#workspaces.set(id, path);

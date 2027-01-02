@@ -37,6 +37,7 @@ An older build, which refuses the profile only for its migrations, reads that pl
 the account its machine is in,
 and `home` from when the files and commits a reading carries are on the computer until a command runs in it again (`left-cloud-sandboxes.md`).
 The driver keeps its record of each id, and an SSH key of its own for boat.dev and Agent37, in the app's `environments` folder.
+DigitalOcean needs no SSH key: its sandboxes carry no tags, so the driver keeps each environment's owner and facts in that record, and an account's machines are listed by the handles kept there.
 The machines themselves are at the provider, and end by their lease whatever becomes of this data.
 
 An older build refuses the profile, because its migration history names a migration it does not know (`docs/saved-data-compatibility.md`, "Before services start").

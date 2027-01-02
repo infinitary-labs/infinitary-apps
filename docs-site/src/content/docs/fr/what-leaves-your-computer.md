@@ -56,7 +56,7 @@ Voir [Génération de vidéos](/fr/subscriptions-and-quota/#video-generation).
 
 ## Le code dans une sandbox cloud {#code-in-a-cloud-sandbox}
 
-Quand vous laissez les tâches d’un projet, ou l’une d’elles, s’exécuter dans une sandbox cloud, le code du projet, les fichiers de la tâche et les commandes vont au fournisseur que vous avez autorisé : E2B, boat.dev ou Agent37.
+Quand vous laissez les tâches d’un projet, ou l’une d’elles, s’exécuter dans une sandbox cloud, le code du projet, les fichiers de la tâche et les commandes vont au fournisseur que vous avez autorisé : E2B, boat.dev, Agent37 ou DigitalOcean.
 Ils vont dans votre propre compte chez lui, et seulement après votre autorisation pour ce projet.
 Vos connexions restent sur votre ordinateur, et un secret n’entre dans une sandbox que pour une exécution que vous autorisez.
 Voir [Sandbox cloud](/fr/projects/#cloud-sandboxes).

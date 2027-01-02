@@ -180,7 +180,7 @@ Une tâche déjà commencée reste où elle est quand vous changez ce réglage.
 ### Sandbox cloud {#cloud-sandboxes}
 
 Une sandbox cloud exécute les commandes de votre équipage sur les ordinateurs d’un fournisseur, avec votre propre compte chez lui.
-Connectez E2B, boat.dev ou Agent37 une seule fois dans **Réglages → Intégrations**, et n’importe lequel de vos projets peut l’utiliser (voir [comment en connecter un](/fr/integrations/#cloud-sandboxes)).
+Connectez E2B, boat.dev, Agent37 ou DigitalOcean une seule fois dans **Réglages → Intégrations**, et n’importe lequel de vos projets peut l’utiliser (voir [comment en connecter un](/fr/integrations/#cloud-sandboxes)).
 
 Pour y envoyer toutes les nouvelles tâches d’un projet, choisissez **Sandbox cloud** sous **S’exécute sur**, sur la page du projet dans **Réglages → Projets**.
 Pour envoyer une seule tâche, dites-le à votre second avant qu’elle commence, par exemple « exécute la correction de la doc dans une sandbox cloud ».

@@ -152,6 +152,7 @@ jobs:
           - { provider: e2b, template: base }
           - { provider: boat, template: boat }
           - { provider: agent37, template: agent37-base }
+          - { provider: digitalocean, template: base }
     # The kit's reason.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -184,6 +185,7 @@ jobs:
           E2B_API_KEY: stand-in-key
           BOAT_API_KEY: stand-in-key
           AGENT37_API_KEY: stand-in-key
+          DIGITALOCEAN_TOKEN: stand-in-key
         run: |
           node tests/worker-environments/cloudStandIn.ts docker "$RUNNER_TEMP/bin" > "$RUNNER_TEMP/address" &
           for _ in $(seq 1 40); do [ -s "$RUNNER_TEMP/address" ] && break; sleep 0.5; done

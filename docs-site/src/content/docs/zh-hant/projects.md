@@ -180,7 +180,7 @@ Claude 自己的工具處理的是電腦上的檔案，所以也不會接手那�
 ### 雲端沙盒 {#cloud-sandboxes}
 
 雲端沙盒透過你自己的帳號，在供應商的電腦上執行船員的指令。
-在**設定 → 整合**連結一次 E2B、boat.dev 或 Agent37，你的任何專案就都可以使用它（請參閱[如何連結](/zh-hant/integrations/#cloud-sandboxes)）。
+在**設定 → 整合**連結一次 E2B、boat.dev、Agent37 或 DigitalOcean，你的任何專案就都可以使用它（請參閱[如何連結](/zh-hant/integrations/#cloud-sandboxes)）。
 
 要把一個專案的所有新任務都送到那裡，請在**設定 → 專案**的專案頁面上，把**執行於**設為**雲端沙盒**。
 要只送一個任務，請在它開始之前告訴你的大副，例如「在雲端沙盒裡執行文件修正」。

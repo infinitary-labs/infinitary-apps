@@ -166,6 +166,10 @@ export const DISCORD_UNREAD = "discord";
 export const CLOUD_INTEGRATION = contractChange("cloud-sandboxes");
 /** What `unreadLook` names for a view without `cloud-sandboxes`. */
 export const CLOUD_UNREAD = "cloudSandboxes";
+/** DigitalOcean as a fourth cloud provider, which a view from before knows not (`cloud-provider-digitalocean.md`). */
+export const CLOUD_PROVIDER_DIGITALOCEAN = contractChange("cloud-provider-digitalocean");
+/** What `unreadLook` names for a view without `cloud-provider-digitalocean`. */
+export const CLOUD_PROVIDER_DIGITALOCEAN_UNREAD = "cloudDigitalOcean";
 /** A panel's kind, the rows of the panels that offer actions (`panel-offers.md`). */
 export const PANEL_OFFERS = contractChange("panel-offers");
 /** What `unreadLook` names for a view without `panel-offers`. */
@@ -580,7 +584,10 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     const view = value as Partial<Listed> & { view?: Listed };
     const strip = (whole: Listed): object => {
       const plain = unread.includes(CLOUD_UNREAD) ? withoutKind(whole, "cloud-sandboxes") : whole;
-      const known = unread.includes(DISCORD_UNREAD) ? withoutKind(plain, "discord") : plain;
+      const providers = unread.includes(CLOUD_PROVIDER_DIGITALOCEAN_UNREAD)
+        ? withoutCloudProvider(plain, "digitalocean")
+        : plain;
+      const known = unread.includes(DISCORD_UNREAD) ? withoutKind(providers, "discord") : providers;
       const read = unread.includes(PANEL_OFFERS_UNREAD) ? withoutKind(known, "panel") : known;
       const accounts = unread.includes(GOOGLE_ACCOUNTS_UNREAD) ? firstGoogleOnly(read) : read;
       const listed = unread.includes(GOOGLE_CHAT_UNREAD) ? withoutGoogleChat(accounts) : accounts;
@@ -712,6 +719,20 @@ function firstGoogleOnly<
  * chip of that kind, since its strict view knows no such kind and could not
  * set one up.
  */
+/**
+ * The integrations view as a view from before a cloud provider reads it: no
+ * row of an account there, since its strict provider list knows no such
+ * provider.
+ */
+function withoutCloudProvider<T extends { integrations: object[] }>(
+  listed: T,
+  provider: string,
+): T {
+  const other = (entry: object) =>
+    (entry as { cloud?: { provider?: unknown } }).cloud?.provider !== provider;
+  return { ...listed, integrations: listed.integrations.filter(other) };
+}
+
 function withoutKind<T extends { integrations: object[]; addable?: object[] }>(
   listed: T,
   kind: IntegrationKind,
@@ -751,6 +772,7 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
       unread.includes(DISCORD_UNREAD) ||
       unread.includes(GOOGLE_CHAT_UNREAD) ||
       unread.includes(CLOUD_UNREAD) ||
+      unread.includes(CLOUD_PROVIDER_DIGITALOCEAN_UNREAD) ||
       unread.includes(PANEL_OFFERS_UNREAD) ||
       unread.includes("runsRevision") ||
       unread.includes("runsAt") ||

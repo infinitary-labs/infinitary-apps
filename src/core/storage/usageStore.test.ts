@@ -1238,7 +1238,10 @@ it("keeps a Claude turn's cause on one row and moves no figure", () => {
   expect(named.causes).toEqual(["checks-finished", null]);
   expect(unnamed.causes).toEqual([null, null]);
   expect(named.figures).toEqual(unnamed.figures);
-  expect(named.figures.settings.total).toMatchObject({ input: 42, output: 9, cost: 0.5 });
+  expect(named.figures.settings.total).toMatchObject({
+    tokens: { input: 42, output: 9 },
+    cost: 0.5,
+  });
   // No kind is still "not recorded" in Observe.
   expect(named.figures.requests?.kinds.map(({ kind }) => kind)).toEqual(["unmarked"]);
 });

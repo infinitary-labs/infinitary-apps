@@ -16,7 +16,8 @@ type SeedAsk = (order: SeedOrder) => Promise<WorkOrderResponse<"inf:working-copy
 
 /**
  * Sends this Mac's default workspace to that computer, or with `repoId`
- * the project kept on this Mac alone, as a bundle of only the commits it
+ * the project kept on this Mac alone, or with `clone` too this Mac's branch
+ * of a project that computer clones, as a bundle of only the commits it
  * lacks, and answers the commit it now holds for the task to start from
  * (`inf:working-copy:seed`). A project's commit is the branch a local merge
  * lands in here (`landingBranch`), so the task's work merges back where it
@@ -31,6 +32,7 @@ export async function seedProject(
   taskId: string,
   repoId: string | undefined,
   ask: SeedAsk,
+  clone?: { origin: string; account?: string },
 ): Promise<string> {
   const name = options.deviceName(deviceId);
   // i18n-exempt: error text the first mate words for the captain, as the seed's others.
@@ -56,7 +58,11 @@ export async function seedProject(
     const ref = branch ? `refs/heads/${branch}` : "HEAD";
     const sha = repoDir ? await commitOf(repoDir, ref) : null;
     if (!repoDir || !sha) throw new Error(`${HERE.This} has no workspace to send.`);
-    const project = repoId && branch ? { project: { local: repoId, branch } } : {};
+    const project = !(repoId && branch)
+      ? {}
+      : clone
+        ? { clone: { ...clone, branch } }
+        : { project: { local: repoId, branch } };
     await sendSeed({
       repoDir,
       ref,

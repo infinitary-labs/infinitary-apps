@@ -1295,6 +1295,7 @@ A failed batch still needs a repair.
   The hold lives on the task (`TaskDelivery.localConflict`), not on an open decision.
   Activity names the landing branch and files.
   The author gets `merge-card-behind` once per card and conflicted commit, not a separate first mate refusal wake.
+  An author on another computer is sent the landing branch first, and both that wake and a refused story name the commit it got (`docs/helper/landing-branch-on-other-computers.md`).
   It brings its branch up to date, resolves the clash, validates and commits again, declares `conflictRepair` on a Careful task and shows a fresh card.
   Automatic approval does not establish the Careful decision a repair declaration needs; without one the repaired version needs its own review and proof.
   Neither the rejected version nor a version `git merge-tree` finds in conflict can be prepared or shown.

@@ -240,6 +240,8 @@ export class WorkingCopies {
   private readonly freeBytes: (dir: string) => number;
   /** One clone of a project at a time. */
   private readonly cloning = new Map<string, Promise<{ dir: string; cloned: boolean }>>();
+  /** Tasks whose seed cloned the project, which their preparation then answers as `cloned`. */
+  private readonly clonedBySeed = new Set<string>();
   /** One change to a task's working copy at a time, in order. */
   private readonly chains = new KeyedTurns();
   private readonly arriving = new Map<string, Arriving>();
@@ -621,15 +623,19 @@ export class WorkingCopies {
             ? { dir: await this.localProject(local, seed), cloned: false }
             : undefined;
       if (repo) await this.forgetSavedNames(repo.dir);
+      if (project && !base && seed && repo && !(await commitOf(repo.dir, seed)))
+        throw new Error("The home's version of the project did not arrive here first.");
       // Ordinary projectless work starts from the home's seeded workspace,
       // and a project the home keeps on itself from the commit it sent.
       // A review instead uses its builder's local repository and exact commit.
       const startAt =
         local && seed && repo
           ? await this.seededProjectBase(repo.dir, seed)
-          : !base && !project && seed
-            ? await this.seededBase(seed)
-            : undefined;
+          : project
+            ? { local: seed ?? null }
+            : !base && seed
+              ? await this.seededBase(seed)
+              : undefined;
       this.notCopies.delete(task);
       const made = await this.workspace.createTaskWorktree(
         checked(task),
@@ -640,6 +646,7 @@ export class WorkingCopies {
         workingBranch,
       );
       const host = project ? forgeOf(project.origin).host : null;
+      const cloned = this.clonedBySeed.delete(task) || (repo?.cloned ?? false);
       if (made.branch)
         await this.noteBranch(task, {
           branch: made.branch,
@@ -651,8 +658,8 @@ export class WorkingCopies {
         dir: made.cwd,
         branch: made.branch,
         ...(base ? { headSha: await git(made.cwd, ["rev-parse", "HEAD"]) } : {}),
-        cloned: repo?.cloned ?? false,
-        ...(repo?.cloned && host && this.signedInTo(host) ? { signedIn: true } : {}),
+        cloned,
+        ...(cloned && host && this.signedInTo(host) ? { signedIn: true } : {}),
         ...(made.acquired ? { acquired: made.acquired } : {}),
       };
     });
@@ -679,18 +686,30 @@ export class WorkingCopies {
    * own default workspace, never its checked-out branch. That workspace is
    * kept in the object format the commit is written in, which the home's
    * git chose and this computer's may not have.
+   *
+   * A project's commit goes into its own repository here instead: the one
+   * the home keeps it in alone (`project`), or its clone (`clone`).
    */
   seed(
     request: WorkOrderRequest<"inf:working-copy:seed">[0],
   ): Promise<WorkOrderResponse<"inf:working-copy:seed">> {
-    const { task, sha, piece, project } = request;
+    const { task, sha, piece, project, clone } = request;
     return this.serial(`${task}:seed`, async () => {
-      const repo = project
-        ? await this.localProject(project.local, sha)
-        : await this.workspace.ensureDefaultRepo(objectFormatOf(sha));
-      if (project) await git(repo, ["check-ref-format", "--branch", project.branch]);
+      const repo = clone
+        ? await this.seededClone(task, clone)
+        : project
+          ? await this.localProject(project.local, sha)
+          : await this.workspace.ensureDefaultRepo(objectFormatOf(sha));
+      const branch = (clone ?? project)?.branch;
+      if (branch) await git(repo, ["check-ref-format", "--branch", branch]);
       const settle = async () => {
-        if (project) await this.seedBranch(repo, project.branch, sha);
+        if (branch) await this.seedBranch(repo, branch, sha);
+        // A copy in a container reads its own clone's objects, never this repository's.
+        const copy = await this.workspaceOf(task).catch(() => null);
+        if (copy?.repoDir !== repo) return;
+        await giveToClone(copy.cwd, [sha]);
+        // Git refuses to move a branch the crewmate has checked out; the commit is there either way.
+        if (branch) await giveToClone(copy.cwd, [branch]).catch(() => undefined);
       };
       if (!piece) {
         const seeded = await commitOf(repo, SEEDED_REF);
@@ -708,7 +727,7 @@ export class WorkingCopies {
         }
         // A project's repository here also holds its tasks' branches, whose
         // commits a task merged there already holds, so it names them too.
-        if (project) return { outcome: "need" as const, have: await this.tips(repo) };
+        if (branch) return { outcome: "need" as const, have: await this.tips(repo) };
         return { outcome: "need" as const, ...(held ? { have: [held] } : {}) };
       }
       const file = join(this.bundlesDir, `${checked(task)}-seed.bundle`);
@@ -723,7 +742,7 @@ export class WorkingCopies {
           repo,
           file,
           { size: piece.size, sha256: piece.sha256 },
-          project ? `refs/heads/${project.branch}` : "HEAD",
+          branch ? `refs/heads/${branch}` : "HEAD",
           SEEDED_REF,
           sha,
         );
@@ -733,6 +752,24 @@ export class WorkingCopies {
       await settle();
       return { outcome: "ready" as const };
     });
+  }
+
+  /**
+   * The repository a seed of a cloned project goes into: the one the task's
+   * working copy is of, which stays the former address's clone after the
+   * project moved, else the project's clone, made now when there is none.
+   */
+  private async seededClone(
+    task: string,
+    project: { origin: string; account?: string },
+  ): Promise<string> {
+    this.requireAccount(project);
+    const existing = await this.workspaceOf(task);
+    if (existing && (await this.isCopyOf(task, existing.repoDir, project.origin)))
+      return existing.repoDir;
+    const { dir, cloned } = await this.cloneOf(project.origin);
+    if (cloned) this.clonedBySeed.add(task);
+    return dir;
   }
 
   /** The newest commits this repository's branches and seed stand at, as many as an answer holds. */
@@ -926,6 +963,23 @@ export class WorkingCopies {
     }
   }
 
+  /**
+   * The ref a review here measures from: what the home sent where `head`
+   * meets it later than its origin's branch, else the working branch,
+   * brought up to date first when `fresh`, or undefined for the default one.
+   */
+  private async sentReviewBase(
+    repoDir: string,
+    head: string,
+    workingBranch: string | undefined,
+    fresh: boolean,
+  ): Promise<string | undefined> {
+    const own = workingBranch
+      ? await this.workspace.workingReviewBase(repoDir, workingBranch, fresh)
+      : undefined;
+    return (await seededReviewBase(repoDir, head, workingBranch)) ?? own;
+  }
+
   /** A named commit, or the task branch's head, read where the working copy lives. */
   async revision(
     task: string,
@@ -954,13 +1008,7 @@ export class WorkingCopies {
     // no project reads the commit the home sent.
     const base =
       (await this.workspace.routedReviewBase(workspace.repoDir, workspace.branch, workingBranch)) ??
-      (workingBranch
-        ? await this.workspace.workingReviewBase(
-            workspace.repoDir,
-            workingBranch,
-            freshReading === true,
-          )
-        : await seededReviewBase(workspace.repoDir, head));
+      (await this.sentReviewBase(workspace.repoDir, head, workingBranch, freshReading === true));
     if (fileStats) {
       const files = await changeFileStats(workspace.repoDir, base, head, batchBases);
       return { headSha: head, changedFiles: files.map((f) => f.path), fileStats: files };

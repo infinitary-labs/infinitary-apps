@@ -18,7 +18,7 @@ import { SETTLE_FOLD } from "../tasks/taskFeed";
 import type { SettleRefusal } from "../tasks/taskGraph";
 import { taskHolds } from "../tasks/taskHolds";
 import { TaskService } from "../tasks/taskService";
-import { LocalMergeConflict } from "../workspace/localLand";
+import { LocalMergeConflict, sentLanding } from "../workspace/localLand";
 import { MergeNotSigned } from "../workspace/signedMerge";
 import { type MergeGuard, mergedNote, mergedReceipt, type PrOutcome } from "./changeMerge";
 import { afterMergeWords } from "./deliveryWakes";
@@ -424,7 +424,9 @@ export class SettleService {
       return { ok: true, text: `Merged "${record.title}" into ${into}.${pullText}` };
     } catch (caught) {
       if (caught instanceof LocalMergeConflict && this.host.localRepair) {
-        this.host.localRepair(taskId, caught.clash, actor);
+        // Sent before the author hears of the repair, which starts from it.
+        const sent = await sentLanding(() => this.host.placed?.sendLandingBranch?.(taskId));
+        this.host.localRepair(taskId, caught.clash, actor, sent);
         return {
           ok: false,
           stop: "conflict",

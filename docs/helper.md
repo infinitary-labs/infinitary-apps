@@ -1533,7 +1533,20 @@ The home's own working copies and each computer's that runs work go by the same 
   Its git answers GitHub with this computer's own sign-in in `forges/` when it has one (above, "Running"); a GitHub refusal reads as GitHub's sign-in being needed (`forgeAuthRequired`), and git never waits on a terminal.
   The app saves no commit name in a clone, so each time it prepares a working copy it drops any `user`, `author` or `committer` name or email a task saved there (`forgetSavedNames`): every working copy reads its clone's settings, so a stand-in name one task saved with a plain `git config` would otherwise sign every later task's commits, and the batch merge would carry it to the project's main.
 - **The working copy.**
-  `inf:working-copy:prepare` makes the task's working copy exactly as the home makes one (`WorkspaceService`): on the branch this computer already marks as the task's, else the branch the request names (`branch`, the task record's, or the name the home chose for a new task, `docs/architecture.md`, "A task's branch"), `fm/task-<task>` without one, marked as the task's, from the working branch the request names when the project has one (`workingBranch`, `working-branch-prepare.md`) and otherwise from `origin`'s default branch, fetched first, or from a warm working copy in the pool.
+  `inf:working-copy:prepare` makes the task's working copy exactly as the home makes one (`WorkspaceService`):
+  on the branch this computer already marks as the task's,
+  else the branch the request names (`branch`,
+  the task record's,
+  or the name the home chose for a new task,
+  `docs/architecture.md`,
+  "A task's branch"),
+  `fm/task-<task>` without one,
+  marked as the task's,
+  from the working branch the request names when the project has one (`workingBranch`,
+  `working-branch-prepare.md`) and otherwise from `origin`'s default branch,
+  fetched first,
+  or the home's own while that is ahead (`docs/helper/landing-branch-on-other-computers.md`),
+  or from a warm working copy in the pool.
   Asked again it answers the working copy that is there.
   A task with no project gets one of this computer's own default workspace, started at the commit of the home's that it was sent first (below, "Seeding").
   A task of a project the home keeps on itself, with no origin (`local`, `local-project-seed.md`), gets one of that project's own repository here, `repos/local-<project id>`, started at the commit of the home's that it was sent first the same way; it never clones and never fetches.

@@ -78,6 +78,7 @@ import type { EmittedCardInput } from "../session/tools";
 import { currentChange, currentReceipt, mergingClose } from "../storage/changeProjection";
 import type { RunWatch, TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
+import type { LandingSent } from "../workspace/localLand";
 import { escapeCardText } from "./cardText";
 import { ChangeBase } from "./changeBase";
 import { checkVerdicts } from "./checkVerdicts";
@@ -147,7 +148,8 @@ export type MergeBehind = {
    * than the card's version (#483), which no push ever names.
    */
   why: "conflict" | "pushed" | "other" | "earlier" | "unpushed" | "committed" | "story";
-  conflict?: { into: string; files: string[] };
+  /** `sent`: whether the computer the change is on was sent the branch it conflicts with. */
+  conflict?: { into: string; files: string[]; sent?: LandingSent };
   /** The version the card showed. */
   shown?: string;
   /** The change's version now, when the record names one. */

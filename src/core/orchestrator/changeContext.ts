@@ -171,6 +171,11 @@ export type ChangeDeliveryOptions = {
     branch?: string,
   ) => Promise<string | undefined>;
   /**
+   * Sends a placed task's computer the branch its work merges into here and
+   * answers the commit (`PlacedCopies.sendLandingBranch`); throws in words.
+   */
+  sendLandingBranch?: (taskId: string) => Promise<string | undefined>;
+  /**
    * The branch a placed task's working copy has checked out there, null
    * when detached, its commit (INF-2490), and whether it holds work left to
    * commit; null when that computer is out of reach or cannot say.

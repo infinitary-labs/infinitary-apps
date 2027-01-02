@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { type ComputerReach, deviceRunsWork } from "@shared/devices";
+import { deliveryForRecord } from "@shared/repos";
 import { devicePlace } from "@shared/signIns";
 import type { EnabledClaudePlugins } from "../../src/core/claude/claudePlugins";
 import { signInsNowOf } from "../../src/core/computers/deviceComputer";
@@ -402,6 +403,12 @@ export function startPlacedHome(options: {
     homeRepo: async (repoId) =>
       repoId ? repos.get(repoId)?.path : await workspace.ensureDefaultRepo(),
     refreshDefaultBranch: (repoDir) => workspace.dispatchBase(repoDir),
+    mergesHere: (repoId, taskId) => {
+      const repo = repos.get(repoId);
+      return deliveryForRecord(tasks.get(taskId) ?? {}, repo?.delivery, repo) === "local-only";
+    },
+    startsHere: (repoDir, branch) =>
+      workspace.dispatchBase(repoDir, "origin", { fetch: false, named: branch }),
     // A branch never comes into a missing folder: the refusal names it and
     // the repair that brings it back (INF-572). Late-bound: the crew is set up below.
     folderMissing: (repoId, taskId): string =>
@@ -446,6 +453,7 @@ export function startPlacedHome(options: {
         repos,
         forgeFor,
         bringBranchHome: (taskId, strict, branch) => placed.bringBranchHome(taskId, strict, branch),
+        sendLandingBranch: (taskId) => placed.sendLandingBranch(taskId),
         checkedOut: (taskId) => placed.checkedOut(taskId),
         adoptBranch: (taskId, from, to, restore) => placed.adoptBranch(taskId, from, to, restore),
         presentations: new ChangePresentations({

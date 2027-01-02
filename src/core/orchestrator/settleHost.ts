@@ -206,6 +206,8 @@ export type SettleServiceHost = {
     /** The commits its checkout there holds past `pushed` (`unpushedCommits`). */
     unpushed?(taskId: string, pushed: string): Promise<Unpushed | undefined | null>;
     bringBranchHome(taskId: string): Promise<string | undefined>;
+    /** The branch its work merges into here, sent to that computer (`PlacedCopies.sendLandingBranch`). */
+    sendLandingBranch?(taskId: string): Promise<string | undefined>;
     retireClosedCopy?(
       taskId: string,
       options?: { discard?: boolean },
@@ -233,6 +235,7 @@ export type SettleServiceHost = {
     taskId: string,
     clash: import("../workspace/localLand").LocalConflict,
     actor: MergeActor,
+    sent?: import("../workspace/localLand").LandingSent,
   ) => void;
   validateLocalStory?: (taskId: string) => Promise<string>;
   /**

@@ -78,6 +78,7 @@ import {
   type WorktreeAcquisition,
 } from "../workspace/workspaceService";
 import { AwayCopies } from "./awayCopies";
+import { LandingSeeds } from "./landingSeeds";
 import { PlacedArtifactWrites } from "./placedArtifactWrites";
 import { PlacedMoves } from "./placedMoves";
 import type { MoveCheckInput } from "./placedRehearsal";
@@ -137,6 +138,17 @@ export type PlacedCopiesOptions = {
    * task is named, else the project's working branch; a local copy there starts on it.
    */
   workingBranch?: (repoId: string, taskId?: string) => string | null | undefined;
+  /**
+   * Whether the task's finished work merges into its project here
+   * (`deliveryForRecord`), so its branch here may hold merges the project's
+   * origin never got; absent, no task's does.
+   */
+  mergesHere?: (repoId: string, taskId: string) => boolean;
+  /**
+   * Where work on `branch` starts in the repository here, as last fetched
+   * (`WorkspaceService.dispatchBase`).
+   */
+  startsHere?: (repoDir: string, branch: string) => Promise<{ sha: string; ref: string }>;
   /** Every project's id, to find the one a leftover working copy there was cloned from. */
   projects: () => readonly string[];
   /** A paired computer's name, as Devices lists it. */
@@ -196,8 +208,6 @@ const OWN_EARLIER_LINE_COUNT = contractChange("own-earlier-line-count");
 const WORKING_COPY_SHAPE = contractChange("working-copy-shape");
 /** A retire there answers a copy in use as a fact (`working-copy-in-use.md`). */
 const WORKING_COPY_IN_USE = contractChange("working-copy-in-use");
-/** A computer takes a task of a project the home keeps on itself, from a seed (`local-project-seed.md`). */
-const LOCAL_PROJECT_SEED = contractChange("local-project-seed");
 
 export class PreparationUnknown extends Error {}
 /** A project with no origin another computer could clone (`originOf`): its history crosses as a seed. */
@@ -227,6 +237,7 @@ export class PlacedCopies {
 
   private readonly moves: PlacedMoves;
   private readonly away: AwayCopies;
+  private readonly landingSeeds: LandingSeeds;
   private readonly artifacts: PlacedArtifactWrites;
 
   constructor(private readonly options: PlacedCopiesOptions) {
@@ -244,6 +255,10 @@ export class PlacedCopies {
       take: (deviceId, taskId, repoDir, ref, to) => this.take(deviceId, taskId, repoDir, ref, to),
       retireThere: (deviceId, order) => this.retireThere(deviceId, order),
       listInUse: (deviceId, taskIds) => this.listInUse(deviceId, taskIds),
+    });
+    this.landingSeeds = new LandingSeeds(options, {
+      seed: (deviceId, taskId, repoId, clone) => this.seed(deviceId, taskId, repoId, clone),
+      clonedFrom: (repoId) => this.clonedFrom(repoId),
     });
     this.artifacts = new PlacedArtifactWrites(options, (deviceId, channel, args) =>
       this.ask(deviceId, channel, args),
@@ -273,22 +288,21 @@ export class PlacedCopies {
             name: this.options.projectName(repoId ?? "") ?? "the project",
           }
         : repoId && !base
-          ? await this.originOf(repoId).catch((caught: unknown) => {
-              if (caught instanceof NoOriginError) return undefined;
-              throw caught;
-            })
+          ? await this.clonedFrom(repoId)
           : undefined;
     // A project kept on this Mac alone, with no origin there to clone: its
     // history crosses as a seed, as the default workspace's does, into a
     // repository there kept for the project (docs/helper.md, "Its working copies").
     const local = repoId && !base && !project ? repoId : undefined;
-    if (local && !listsChange(this.options.devices.version(deviceId)?.changes, LOCAL_PROJECT_SEED))
-      throw new ComputerBehindError(
-        // i18n-exempt: served to the first mate, which words it for the captain.
-        `${name} must be updated before it can run tasks of ${this.options.projectName(local) ?? "a project"}, which is kept on ${HERE.this} only.`,
-        deviceId,
-        LOCAL_PROJECT_SEED,
-      );
+    if (local) this.landingSeeds.needLocalProject(deviceId, local);
+    // A project whose work merges here while its origin is behind: that
+    // computer would clone the older version, and its work could conflict
+    // with merges it has no way to see.
+    const ahead =
+      repoId && project && !delivery?.publicationOrigin
+        ? await this.landingSeeds.ahead(repoId, taskId)
+        : undefined;
+    if (ahead && repoId) this.landingSeeds.needLandingBranch(deviceId, repoId, taskId);
     const moved = committed?.origin && project && committed.origin !== project.origin;
     const orderId = committed?.orderId ?? `prepare:${taskId}:${this.options.now()}`;
     // A preparation receipt for the former address must not answer this request.
@@ -313,6 +327,7 @@ export class PlacedCopies {
       : repoId || base
         ? undefined
         : await this.seed(deviceId, taskId);
+    let seedFailure: unknown;
     // The name the task's record holds, else the one this start chose; a
     // computer from before names were sent makes `fm/task-<id>`, and the
     // answer's branch is saved (docs/architecture.md, "A task's branch").
@@ -327,6 +342,16 @@ export class PlacedCopies {
       () => !!(repoId && this.options.workingBranch?.(repoId, taskId)?.trim()),
     );
     const account = project ? workingCopyAccount(this.options, deviceId, repoId) : {};
+    // The preparation is asked for even when this fails: its clone may need
+    // a sign-in there, which only the preparation's refusal names, and it
+    // starts nothing from an older version while the commit is missing.
+    if (ahead && repoId && project)
+      await this.seed(deviceId, taskId, repoId, { origin: project.origin, ...account }).catch(
+        (caught: unknown) => {
+          seedFailure = caught;
+        },
+      );
+    const starts = seed ?? ahead;
     const runsIn = workingCopyRunsIn(this.options, deviceId, taskId);
     let answer: WorkOrderResponse<"inf:working-copy:prepare">;
     try {
@@ -344,7 +369,7 @@ export class PlacedCopies {
               }
             : {}),
           ...(base ? { base } : {}),
-          ...(seed ? { seed } : {}),
+          ...(starts ? { seed: starts } : {}),
           ...(local ? { local } : {}),
           ...(branch ? { branch } : {}),
           ...(from ? { workingBranch: from } : {}),
@@ -369,7 +394,7 @@ export class PlacedCopies {
       const notReady = answer.runtime && runtimeRefusal(answer.runtime, name);
       if (notReady) throw new SaidError(notReady);
       if (answer.block) throw new OrganizationBlocksError(answer.block);
-      throw new PreparationFailed(answer.message);
+      throw new PreparationFailed(seedFailure ? messageOf(seedFailure) : answer.message);
     }
     if ("refused" in answer) {
       if (committed)
@@ -523,10 +548,25 @@ export class PlacedCopies {
   }
 
   /** `seedProject` through this Mac's options and connection to that computer. */
-  private seed(deviceId: string, taskId: string, repoId?: string): Promise<string> {
-    return seedProject(this.options, deviceId, taskId, repoId, (order) =>
-      this.ask(deviceId, "inf:working-copy:seed", [order]),
+  private seed(
+    deviceId: string,
+    taskId: string,
+    repoId?: string,
+    clone?: { origin: string; account?: string },
+  ): Promise<string> {
+    return seedProject(
+      this.options,
+      deviceId,
+      taskId,
+      repoId,
+      (order) => this.ask(deviceId, "inf:working-copy:seed", [order]),
+      clone,
     );
+  }
+
+  /** `LandingSeeds.send`. */
+  sendLandingBranch(taskId: string): Promise<string | undefined> {
+    return this.landingSeeds.send(taskId);
   }
 
   /**
@@ -1630,6 +1670,14 @@ export class PlacedCopies {
           names: fresh.map(({ name }) => name).join(", "),
         }),
       ),
+    });
+  }
+
+  /** `originOf`, undefined for a project kept on this Mac alone. */
+  private clonedFrom(repoId: string): Promise<{ origin: string; name: string } | undefined> {
+    return this.originOf(repoId).catch((caught: unknown) => {
+      if (caught instanceof NoOriginError) return undefined;
+      throw caught;
     });
   }
 

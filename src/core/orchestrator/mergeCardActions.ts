@@ -30,7 +30,7 @@ import { wordsCardFact } from "../storage/choiceLine";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
-import type { LocalConflict } from "../workspace/localLand";
+import type { LandingSent, LocalConflict } from "../workspace/localLand";
 import { branchCheckTarget, currentChecksPassed } from "./branchCheckException";
 import type { CardActionUndone } from "./captainWakes";
 import { FIRSTMATE_CARD_PREFIX } from "./cardIds";
@@ -77,7 +77,7 @@ export class MergeCardActions {
     return opensPullRequest(this.core.facts.taskDelivery(taskId)) ? "merge-pr" : "land";
   }
 
-  localRepair(taskId: string, clash: LocalConflict, actor: MergeActor): void {
+  localRepair(taskId: string, clash: LocalConflict, actor: MergeActor, sent?: LandingSent): void {
     const record = this.core.options.tasks.get(taskId);
     if (!record || TaskService.isClosed(record)) return;
     const delivery = record.delivery;
@@ -100,7 +100,11 @@ export class MergeCardActions {
       if (card.id === cardId || offers.some((o) => o.cardId === card.id))
         this.core.cards.takeDown(card.id, "local-conflict");
     }
-    this.mergeFellBehind(cardId, { why: "conflict", shown: clash.head, conflict: clash }, record);
+    this.mergeFellBehind(
+      cardId,
+      { why: "conflict", shown: clash.head, conflict: { ...clash, ...(sent ? { sent } : {}) } },
+      record,
+    );
   }
 
   /**

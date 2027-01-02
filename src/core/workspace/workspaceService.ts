@@ -778,7 +778,10 @@ export class WorkspaceService {
   async createTaskWorktree(
     taskId: string,
     repoDir?: string,
-    startAt?: DispatchBase | { headSha: string; previousHead?: string; copy?: string },
+    startAt?:
+      | DispatchBase
+      | { headSha: string; previousHead?: string; copy?: string }
+      | Required<Pick<DispatchBaseOptions, "local">>,
     remote?: { origin: string; pushOrigin?: string },
     named?: string | TaskBranchStem | MovingTaskBranch | PushedTaskBranch,
     fromBranch?: string,
@@ -879,6 +882,7 @@ export class WorkspaceService {
             : await this.dispatchBase(repo, remote ? taskRemoteName(branch) : "origin", {
                 // A task's own branch, by its id, before the project's working branch.
                 named: fromBranch || this.options.workingBranch?.(repo, taskId) || undefined,
+                ...(startAt && "local" in startAt ? startAt : {}),
               });
       if (ownClone) {
         if (!existing) await git(repo, ["branch", "--no-track", branch, base.sha]);

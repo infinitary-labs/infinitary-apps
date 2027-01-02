@@ -111,6 +111,9 @@ export const workingCopyOrders = {
       /**
        * With no project: the commit of the home's default workspace the
        * working copy starts from, sent first (`inf:working-copy:seed`).
+       * Beside `project`, the commit of the home's branch its work merges
+       * into, started from while the origin's is behind it
+       * (`landing-branch-seed.md`); an older computer never receives the two.
        * With `local`: that project's commit, sent the same way.
        */
       seed: commitSchema.optional(),
@@ -200,6 +203,20 @@ export const workingCopyOrders = {
          * never receives it.
          */
         project: z.object({ local: localProjectSchema, branch: taskBranchSchema }).optional(),
+        /**
+         * A project with an origin whose work merges on the home, in place of
+         * the default workspace: this computer's clone of it takes the commit,
+         * and its `branch`, which the origin may hold older, is set to it
+         * (`landing-branch-seed.md`). An older computer never receives it.
+         */
+        clone: z
+          .object({
+            origin: z.string().min(1),
+            branch: taskBranchSchema,
+            /** The account the project uses, as `inf:working-copy:prepare` names it. */
+            account: z.string().min(1).max(100).optional(),
+          })
+          .optional(),
         piece: z
           .object({
             size: z.number().int().positive(),

@@ -29,17 +29,19 @@ export async function reviewDiffBase(
  * commit of its own, may share no history with it (#3354) or stand behind it.
  * Tasks of a local project that go into different branches move the one ref
  * between them, so where the own branch meets the commit later, that serves.
+ * A clone's own branch is its origin's, which the home's may be ahead of.
  */
 export async function seededReviewBase(
   repoDir: string,
   headSha: string,
+  workingBranch?: string,
 ): Promise<string | undefined> {
   const forkFrom = (ref: string) =>
     git(repoDir, ["merge-base", ref, headSha], { env: NO_LAZY_FETCH }).catch(() => null);
   for (const ref of [SEEDED_REF, OLDER_SEEDED_REF]) {
     const fork = await forkFrom(ref);
     if (!fork) continue;
-    const own = await forkFrom(await reviewDiffBase(repoDir));
+    const own = await forkFrom(await reviewDiffBase(repoDir, undefined, workingBranch));
     return own && (await isAncestor(repoDir, fork, own)) ? undefined : ref;
   }
   return undefined;

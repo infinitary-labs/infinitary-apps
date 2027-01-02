@@ -257050,6 +257050,29 @@
                     "branch"
                   ]
                 },
+                "clone": {
+                  "type": "object",
+                  "properties": {
+                    "origin": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "branch": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    }
+                  },
+                  "required": [
+                    "origin",
+                    "branch"
+                  ]
+                },
                 "piece": {
                   "type": "object",
                   "properties": {

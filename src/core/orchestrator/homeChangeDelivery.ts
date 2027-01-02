@@ -75,7 +75,7 @@ export function startHomeChangeDelivery({
   directions: Pick<StandingDirections, "standing">;
   placed: Pick<
     PlacedSessions,
-    "copies" | "bringBranchHome" | "checkedOut" | "unpushed" | "adoptBranch"
+    "copies" | "bringBranchHome" | "sendLandingBranch" | "checkedOut" | "unpushed" | "adoptBranch"
   >;
   paths: AppPaths;
   workspace: ChangeDeliveryOptions["workspace"];
@@ -193,6 +193,7 @@ export function startHomeChangeDelivery({
     },
     commentsWatched: () => runbooks.wakes().has(PULL_REQUEST_COMMENTS_WAKE),
     bringBranchHome: (taskId, strict, branch) => placed.bringBranchHome(taskId, strict, branch),
+    sendLandingBranch: (taskId) => placed.sendLandingBranch(taskId),
     checkedOut: (taskId) => placed.checkedOut(taskId),
     unpushed: (taskId, pushed) => placed.unpushed(taskId, pushed),
     adoptBranch: (taskId, from, to, restore) => placed.adoptBranch(taskId, from, to, restore),

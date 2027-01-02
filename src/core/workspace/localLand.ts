@@ -18,11 +18,41 @@ export type LocalLanding = { sha: string; from: string };
 
 export type LocalConflict = { into: string; target: string; head: string; files: string[] };
 
+/**
+ * Whether the computer a task's working copy is on holds the branch its
+ * change conflicts with: the commit it was sent, or why it was not.
+ */
+export type LandingSent = { at: string } | { unsent: string };
+
+/** Sends that branch through `send`; undefined for a working copy here, which has it already. */
+export async function sentLanding(
+  send: () => Promise<string | undefined> | undefined,
+): Promise<LandingSent | undefined> {
+  try {
+    const at = await send();
+    return at ? { at } : undefined;
+  } catch (caught) {
+    return { unsent: caught instanceof Error ? caught.message : String(caught) };
+  }
+}
+
+/** What the agent repairing the change is told of that branch. */
+export function landingSentWords(into: string, sent: LandingSent): string {
+  return "at" in sent
+    ? // i18n-exempt: served to the crewmate, not shown to a person
+      `Your work merges on the first mate's computer, where ${into} stands at ${sent.at}. That commit is in your working copy's repository now: bring your branch onto it by its id, since origin's ${into} may be older.`
+    : // i18n-exempt: served to the crewmate, not shown to a person
+      `Your work merges on the first mate's computer, and its ${into}, which your working copy may not hold, could not be sent: ${sent.unsent} Prepare the story again to have it sent.`;
+}
+
 export class LocalMergeConflict extends Error {
-  constructor(readonly clash: LocalConflict) {
+  constructor(
+    readonly clash: LocalConflict,
+    sent?: LandingSent,
+  ) {
     super(
       // i18n-exempt: instructions for the agent preparing the story, never the Activity line.
-      `Local merge conflict with ${clash.into} in ${JSON.stringify(clash.files)}. Bring the task branch up to date, resolve the conflict and commit before showing the merge card.`,
+      `Local merge conflict with ${clash.into} in ${JSON.stringify(clash.files)}. Bring the task branch up to date, resolve the conflict and commit before showing the merge card.${sent ? ` ${landingSentWords(clash.into, sent)}` : ""}`,
     );
   }
 }

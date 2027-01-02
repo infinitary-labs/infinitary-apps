@@ -1,0 +1,230 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import type { ChangePresentationDraft } from "@shared/changePresentation";
+import { RISK_DIMENSIONS } from "@shared/risk";
+import { describe, expect, it, vi } from "vitest";
+import {
+  adoptHere,
+  api,
+  commit,
+  gitProject,
+  model,
+  placedWorldHooks,
+  said,
+  world,
+} from "../../../tests/helpers/placedWorld";
+import { CONTRACT_CHANGES, ComputerBehindError } from "../connection/contractChanges";
+import { git } from "../workspace/git";
+
+/**
+ * A task on a computer that runs work, in a project that has an origin and
+ * whose finished work merges on the home (`tests/helpers/placedWorld.ts`;
+ * docs/helper/landing-branch-on-other-computers.md): the home's branch holds merges its
+ * origin never got, so that computer gets them from the home, when the task
+ * starts and when its change conflicts with a later one.
+ */
+
+// Integration budget (docs/test-cohorts.md, "Budgets"): real git on the
+// computer and here, as `placedLocalProject.test.ts`, whose budget this is.
+vi.setConfig({ testTimeout: 25_000 });
+
+// This file is about the landing branch crossing, not the clamp below the UI
+// (utilityQos.test.ts holds it), so its git runs at this run's own priority.
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
+);
+
+placedWorldHooks({ now: () => Date.now(), reset: () => {} });
+
+const STORY: ChangePresentationDraft = {
+  title: "docs: name the website",
+  why: ["The page had no name."],
+  whatChanged: ["The page names the website."],
+  before: ["There was no name."],
+  after: ["The name is there."],
+  noPicture: "A text file has no screen.",
+  checked: [{ check: "Read the page", result: "It names the website." }],
+  verification: [],
+  risk: Object.fromEntries(
+    RISK_DIMENSIONS.map((dimension) => [dimension, { level: "low", why: "One line of text." }]),
+  ) as ChangePresentationDraft["risk"],
+  unfinished: [],
+};
+
+/** A home whose project has an origin, with one merge on its main that the origin never got. */
+async function homeAheadOfOrigin(options?: Parameters<typeof world>[1]) {
+  const project = await gitProject();
+  const at = await world(() => project.forge(Buffer.alloc(0)), options);
+  const home = at.home();
+  const { repo } = await adoptHere(home.repos, project.home);
+  home.repos.configure(repo.id, { delivery: "local-only" });
+  writeFileSync(join(project.home, "design.md"), "first design\n");
+  const merged = await commit(project.home, "docs: a first design");
+  const start = async (taskId: string) => {
+    model([{ text: "Started." }]);
+    await at.start(taskId, "Work on the website.", repo.id);
+    await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+    return at.folders(taskId).work;
+  };
+  /** The crewmate there prepares its story; answers what its tool told it. */
+  const prepareStory = async (taskId: string) => {
+    model([
+      { tools: [{ name: "prepare_change", args: { story: STORY } }] },
+      { text: `Read the answer ${api.requests.length}.` },
+    ]);
+    const done = `Read the answer ${api.requests.length}.`;
+    await home.supervisor.steer.steerCrewmate(taskId, "Prepare the story.");
+    await expect.poll(() => home.tasks.get(taskId)?.outcome).toBe(done);
+    return said(api.requests.at(-1));
+  };
+  return { project, at, home, repo, merged, start, prepareStory };
+}
+
+describe("a task on another computer whose work merges on the home", () => {
+  it("starts from the home's main, ahead of its origin", async () => {
+    const { project, home, merged, start } = await homeAheadOfOrigin();
+
+    const work = await start("t-first");
+
+    expect(await git(work, ["rev-parse", "HEAD"])).toBe(merged);
+    expect(readFileSync(join(work, "design.md"), "utf8")).toBe("first design\n");
+    expect(await git(work, ["rev-parse", "main"])).toBe(merged);
+    expect(home.tasks.timeline("t-first").map((event) => event.text)).toContain(
+      "a new working copy was made on Mac mini, starting from the latest main",
+    );
+    expect(home.events).toContainEqual(expect.objectContaining({ text: "Mac mini cloned home." }));
+
+    // Its origin moves past the home's main, and a start follows whichever is ahead.
+    await git(project.home, ["push", "--quiet", "origin", "main"]);
+    const seed = join(project.home, "..", "seed");
+    await git(seed, ["pull", "--quiet", "origin", "main"]);
+    writeFileSync(join(seed, "about.md"), "about\n");
+    const pushed = await commit(seed, "docs: about");
+    await git(seed, ["push", "--quiet", "origin", "HEAD:main"]);
+    expect(await git(await start("t-second"), ["rev-parse", "HEAD"])).toBe(pushed);
+  });
+
+  it("is sent the version its change conflicts with, resolves it there and prepares its story", async () => {
+    const { project, home, start, prepareStory } = await homeAheadOfOrigin();
+    const work = await start("t-name");
+    writeFileSync(join(work, "design.md"), "first design\nnamed by the crewmate\n");
+    const before = await commit(work, "docs: name the website");
+
+    writeFileSync(join(project.home, "design.md"), "first design\nnamed on the home\n");
+    const target = await commit(project.home, "docs: another name");
+    const refused = await prepareStory("t-name");
+
+    expect(refused).toContain("Local merge conflict with main in");
+    expect(refused).toContain("design.md");
+    expect(refused).toContain(target);
+    expect(home.tasks.delivery.changePresentation("t-name")).toBeUndefined();
+    expect(await git(work, ["rev-parse", "HEAD"])).toBe(before);
+    expect(await git(work, ["rev-parse", "main"])).toBe(target);
+
+    // The crewmate there meets the same conflict, which it could not see before.
+    const identity = ["-c", "user.name=Crewmate", "-c", "user.email=crew@localhost"];
+    await expect(git(work, [...identity, "rebase", target])).rejects.toThrow();
+    expect(await git(work, ["diff", "--name-only", "--diff-filter=U"])).toBe("design.md");
+    writeFileSync(join(work, "design.md"), "first design\nboth names\n");
+    await git(work, ["add", "design.md"]);
+    await git(work, [...identity, "-c", "core.editor=true", "rebase", "--continue"]);
+
+    expect(await prepareStory("t-name")).toContain("Prepared presentation 1");
+    expect(home.tasks.delivery.changePresentation("t-name")?.revisions[0]).toMatchObject({
+      base: target,
+      head: await git(work, ["rev-parse", "HEAD"]),
+    });
+  });
+
+  it("is sent the version a merge here met a conflict with before its crewmate is asked to repair it", async () => {
+    const { project, home, start } = await homeAheadOfOrigin();
+    const work = await start("t-click");
+    writeFileSync(join(work, "design.md"), "first design\nnamed by the crewmate\n");
+    await commit(work, "docs: name the website");
+    writeFileSync(join(project.home, "design.md"), "first design\nnamed on the home\n");
+    const target = await commit(project.home, "docs: another name");
+
+    const told = new Promise<string>((resolve) =>
+      model((request) => {
+        resolve(said(request));
+        return { text: "Repairing." };
+      }),
+    );
+    const settled = await home.supervisor.settling.settle.settleTaskDetailed(
+      "t-click",
+      "land",
+      undefined,
+      undefined,
+      "captain",
+    );
+
+    expect(settled.ok).toBe(false);
+    expect(settled.text).toContain("The app handed this repair to the author.");
+    expect(await told).toContain(`where main stands at ${target}`);
+    expect(await git(work, ["rev-parse", "main"])).toBe(target);
+  });
+
+  it("tells the crewmate there when the version could not be sent", async () => {
+    const { project, at, home, start, prepareStory } = await homeAheadOfOrigin();
+    const work = await start("t-behind");
+    writeFileSync(join(work, "design.md"), "first design\nnamed by the crewmate\n");
+    await commit(work, "docs: name the website");
+    writeFileSync(join(project.home, "design.md"), "first design\nnamed on the home\n");
+    await commit(project.home, "docs: another name");
+    await at.restartComputer({
+      changes: CONTRACT_CHANGES.names.filter((change) => change !== "landing-branch-seed"),
+    });
+    await expect
+      .poll(() => home.devices.version(at.deviceId)?.changes?.includes("landing-branch-seed"))
+      .toBe(false);
+    await at.inReach("t-behind");
+
+    const refused = await prepareStory("t-behind");
+
+    expect(refused).toContain("Local merge conflict with main in");
+    expect(refused).toContain("could not be sent: Mac mini must be updated before");
+  });
+
+  it("prepares the story of a change that merges cleanly, naming no conflict", async () => {
+    const { project, home, merged, start, prepareStory } = await homeAheadOfOrigin();
+    const work = await start("t-clean");
+    writeFileSync(join(work, "design.md"), "first design\nnamed by the crewmate\n");
+    await commit(work, "docs: name the website");
+    writeFileSync(join(project.home, "about.md"), "about\n");
+    await commit(project.home, "docs: about");
+
+    const answer = await prepareStory("t-clean");
+
+    expect(answer).toContain("Prepared presentation 1");
+    expect(answer).not.toContain("conflict");
+    expect(home.tasks.delivery.changePresentation("t-clean")?.revisions[0]?.base).toBe(merged);
+  });
+
+  it("starts a task that opens a pull request from its origin, sending none of the home's unpushed work", async () => {
+    const { project, at, home, repo, start } = await homeAheadOfOrigin();
+    await start("t-local");
+    home.repos.configure(repo.id, { delivery: "direct-pr" });
+    at.ordered.length = 0;
+
+    const work = await start("t-pull");
+
+    expect(await git(work, ["rev-parse", "HEAD"])).toBe(project.main);
+    expect(existsSync(join(work, "design.md"))).toBe(false);
+    expect(at.ordered).not.toContain("inf:working-copy:seed");
+  });
+
+  it("waits for a computer from before the home's main could cross to update, making nothing there", async () => {
+    const { at, home, repo } = await homeAheadOfOrigin({
+      changes: CONTRACT_CHANGES.names.filter((change) => change !== "landing-branch-seed"),
+    });
+
+    const refused = await home.placed.prepare(at.deviceId, "t-old", repo.id).catch((e) => e);
+
+    expect(refused).toBeInstanceOf(ComputerBehindError);
+    expect(refused.message).toBe(
+      "Mac mini must be updated before it can start from home's newest version, which is on this computer and not at its origin.",
+    );
+    expect(at.ordered.filter((channel) => channel.startsWith("inf:working-copy:"))).toEqual([]);
+    expect(at.holds()).toEqual({ tasks: [], workingCopies: [] });
+  });
+});

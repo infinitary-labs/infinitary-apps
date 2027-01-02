@@ -201,6 +201,8 @@ export type PlacedSessionsOptions = {
   projectOrigin?: (repoId: string) => string | null | undefined;
   workingBranch?: PlacedCopiesOptions["workingBranch"];
   projectAccount?: PlacedCopiesOptions["projectAccount"];
+  mergesHere?: PlacedCopiesOptions["mergesHere"];
+  startsHere?: PlacedCopiesOptions["startsHere"];
   /** Every project's id, to find the one a leftover working copy there was cloned from. */
   projects?: () => readonly string[];
   /**
@@ -362,6 +364,8 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       projectOrigin: options.projectOrigin,
       workingBranch: options.workingBranch,
       ...(options.projectAccount ? { projectAccount: options.projectAccount } : {}),
+      ...(options.mergesHere ? { mergesHere: options.mergesHere } : {}),
+      ...(options.startsHere ? { startsHere: options.startsHere } : {}),
       projects: options.projects ?? (() => []),
       deviceName: (deviceId) => this.nameOf(deviceId),
       projectName: options.projectName,
@@ -823,6 +827,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
 
   bringBranchHome(taskId: string, strict?: boolean, branch?: string): Promise<string | undefined> {
     return this.copies.bringBranchHome(taskId, strict, branch);
+  }
+
+  sendLandingBranch(taskId: string): Promise<string | undefined> {
+    return this.copies.sendLandingBranch(taskId);
   }
 
   checkedOut(taskId: string): Promise<CheckedOut | null> {

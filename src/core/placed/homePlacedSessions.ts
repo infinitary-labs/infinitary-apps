@@ -1,4 +1,5 @@
 import { deviceRunsWork } from "@shared/devices";
+import { deliveryForRecord } from "@shared/repos";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/antigravitySession";
@@ -101,6 +102,12 @@ export function startHomePlacedSessions({
     homeRepo: async (repoId) =>
       repoId ? repos.get(repoId)?.path : await workspace.ensureDefaultRepo(),
     refreshDefaultBranch: (repoDir) => workspace.dispatchBase(repoDir),
+    mergesHere: (repoId, taskId) => {
+      const repo = repos.get(repoId);
+      return deliveryForRecord(tasks.get(taskId) ?? {}, repo?.delivery, repo) === "local-only";
+    },
+    startsHere: (repoDir, branch) =>
+      workspace.dispatchBase(repoDir, "origin", { fetch: false, named: branch }),
     folderMissing,
     projectOrigin: (repoId) => repos.get(repoId)?.origin,
     projectAccount: (repoId) => repos.get(repoId)?.forgeAccount,

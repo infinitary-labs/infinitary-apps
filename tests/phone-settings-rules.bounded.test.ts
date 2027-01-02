@@ -20,6 +20,10 @@ import {
  * 2. A typed key never enters the script's state, nor anything it answers.
  * 3. A locked or read-only row sends nothing.
  *
+ * It also holds the first rule's other half: the owner's yes to a change the
+ * page still offers does send it, though a phone hands the script's state
+ * back with its keys in another order.
+ *
  * It runs every order of the moves below, of any length, in which the person
  * starts at most CHANGES changes, on the step that ships (`settingsPageOf`).
  * The page is this test's own, one row for each way a change is confirmed;
@@ -172,6 +176,17 @@ const START_FACTS: PhonePageFacts = {
 
 const it_ = (world: World) => world.facts.answers.it as { on: boolean; locked: boolean };
 
+/** The state as a phone hands it back: the same values, with every object's keys in another order. */
+function handedBack<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(handedBack) as T;
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([key, held]) => [key, handedBack(held)]),
+  ) as T;
+}
+
 /** One event through the real step, with each effect held against the rules. */
 function happen(
   world: World,
@@ -184,7 +199,7 @@ function happen(
   const fresh = `n${world.used + 1}`;
   const before = world.state;
   const out: PhonePageOutput = step({
-    state: world.state,
+    state: handedBack(world.state),
     event: { fresh, ...event } as PhonePageEvent,
     facts: world.facts,
   });
@@ -224,6 +239,24 @@ function happen(
     const asked = event.row === "ask:question" || next.asks.some((ask) => ask.id === effect.id);
     if (!asked) next.started += 1;
   }
+  const stands =
+    event.row === "ask:question" ? before.asking : before.pending && before.pending.id === event.id;
+  const offered = [
+    wanted("question", [it_(world).on]),
+    wanted("owner", [it_(world).on]),
+    SEALED_CHANGE,
+  ];
+  if (
+    yes &&
+    yeses > 0 &&
+    stands &&
+    offered.some(({ request }) => request === yes.request) &&
+    world.facts.canChange &&
+    world.facts.reached &&
+    !it_(world).locked &&
+    world.flight.length === 0
+  )
+    next.broken.push("a yes to a change still offered sent nothing");
   if (out.state.asking && !before.asking) next.started += 1;
   // Pressed again while it stands, a question asks about what the page offers by then.
   if (event.row === "question" && pressed && out.state.asking) next.asked = pressed.request;

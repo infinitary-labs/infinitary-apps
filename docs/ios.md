@@ -2736,6 +2736,7 @@ From a keyboard the arrows and Tab walk every control, Return presses it, and Es
 The subscription steps ("Subscriptions from the phone") keep their own script and sheet.
 
 `tests/phone-settings-rules.bounded.test.ts` runs the three rules through every order of events up to its bound on the real step,
+with the script's state handed back in another key order as an iPhone may, and holds that a yes to a change still offered sends it,
 and `PhoneRowPagesTests` holds what the app adds to it.
 
 ## Models from the phone

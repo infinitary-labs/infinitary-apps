@@ -527,8 +527,17 @@ function notSent(facts: PhonePageFacts): string {
   return m.settingsPhoneConnectNotSent({ computer: facts.home });
 }
 
+/** Whether two requests ask the same: an iPhone hands the state back with its keys in any order. */
 function same(one: PhoneRequestOf | null, other: PhoneRequestOf): boolean {
-  return one !== null && JSON.stringify(one) === JSON.stringify(other);
+  return one !== null && inKeyOrder(one) === inKeyOrder(other);
+}
+
+function inKeyOrder(request: PhoneRequestOf): string {
+  return JSON.stringify(request, (_key, held: unknown) =>
+    held && typeof held === "object" && !Array.isArray(held)
+      ? Object.fromEntries(Object.entries(held).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : held,
+  );
 }
 
 function rowOf(page: PhoneDescription | null, row: string): PhoneDescribed | undefined {

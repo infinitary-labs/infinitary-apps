@@ -127,7 +127,7 @@ export function QueuedNotes({ cardId }: { cardId: string }) {
   useEffect(() => {
     if (!sending) forgetMarked(cardId, writing ? [...notes, writing] : notes);
   }, [cardId, notes, writing, sending]);
-  const drawn = useAsStood(notes);
+  const drawn = notes;
   const marks = markNumbers(drawn);
   return (
     <>

@@ -147,6 +147,10 @@ extension EnvironmentValues {
     var bodyTyping = false
     /// INF-1208's direction C: the message box holds the keyboard's focus.
     var composerFocused = false
+    /// The message box listens, in a row that stands in its place.
+    var messageListens = false
+    /// The message box takes the whole bottom row, beside no pager.
+    var composerTakesRow: Bool { composerFocused || messageListens }
     /// INF-7417: the widget's message box asked for the message box, ready to type.
     var focusComposer = false
     /// INF-1208's direction C: a panel's own text field holds the keyboard's focus on a foldable's pages.
@@ -773,8 +777,9 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         // The first reading is the layout the workspace opens in, so the bar starts there.
         .onChange(of: paged, initial: true) { old, paged in if old == paged { wideBar = paged } else { settle(paged) } }
         .onChange(of: shown == .home, initial: true) { _, visible in messageContext.cardsVisible = visible; panels.homeVisible = visible }
-        .modifier(PhoneCallInWorkspace(call: session.call, context: messageContext, offered: session.offersCall && !callCovered,
+        .modifier(PhoneCallInWorkspace(call: session.call, context: messageContext, offered: session.offersCall && !callCovered && session.dictation.listening == nil,
                                        canChange: session.canChange))
+        .modifier(PhoneDictationInWorkspace(dictation: session.dictation, context: messageContext))
         .onChange(of: session.projectFocus, initial: true) { _, focus in messageContext.projectFocus = focus; panels.focus = focus }
         // The message box is Home's alone, so a keyboard typing into it closes with the tab it leaves.
         .onChange(of: shown) { _, tab in if tab != .home { dismissPhoneKeyboard() } }
@@ -942,7 +947,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         PhonePagesLayout(pages: pages, composerUnderPanel: composerUnderPanel, composerOnTop: composerOnTop, maximized: maximized,
                          folds: heeded(room).folds, panelsFolded: panelsFolded, openDuo: openDuo,
                          cardWidth: openDuo && !wide ? nil : PhoneLayout.readingWidth(messageContext.cardWidth),
-                         besideRow: besideRow && !messageContext.composerFocused, call: session.call.onAnywhere,
+                         besideRow: besideRow && !messageContext.composerTakesRow, call: session.call.onAnywhere,
                          chromeHidden: besideRow && messageContext.chromeHidden, chromeRide: messageContext.chromeRide,
                          chromeSpan: messageContext.chromeSpan, slides: !reduceMotion) {
             if paged {
@@ -984,7 +989,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
                     .phoneWaits(pages.homeWaits || maximized)
                     // The bottom row's height, which the card's end zone rides over.
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-                        if !messageContext.chromeHidden && !messageContext.composerFocused && height > 0 { messageContext.rowHeight = height }
+                        if !messageContext.chromeHidden && !messageContext.composerTakesRow && height > 0 { messageContext.rowHeight = height }
                     }
                     // Reduce Motion: the row fades where it would slide.
                     .opacity(besideRow && reduceMotion && messageContext.chromeHidden ? messageContext.chromeRide : 1)

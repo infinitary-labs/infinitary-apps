@@ -595,7 +595,7 @@ private struct PhoneBrowserCardSheet: View {
                 TextField(PhoneCardWords.replyHint, text: words, axis: .vertical).lineLimit(1...5)
                     .textFieldStyle(.phone).focused($typing).accessibilityIdentifier("browser-card-reply")
                 Button(PhoneMessages.phoneCommonSend(), action: send).buttonStyle(PhoneChoiceStyle(.primary))
-                    .disabled(sending || !session.canChange || words.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(sending || !session.canChange || session.dictation.waits(card: card.id) || words.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .keyboardShortcut(.return, modifiers: .command).accessibilityIdentifier("browser-card-send")
             }
         }.padding(PhoneTheme.space4).background(PhoneTheme.panel)

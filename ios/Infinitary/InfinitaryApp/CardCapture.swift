@@ -332,6 +332,7 @@ import SwiftUI
     private func woke(_ awake: Bool) {
         guard awake != self.awake else { return }
         self.awake = awake
+        if !awake { asleep?() }
         for body in bodies.values { body.capture?.awake(awake) }
     }
 
@@ -341,9 +342,15 @@ import SwiftUI
         calling = on
         for body in bodies.values { await body.capture?.call(on) }
     }
-    /// The screen stays on during a call and while a card watches or listens, since nobody touches it then.
-    func stayAwake() { UIApplication.shared.isIdleTimerDisabled = onCall || running != nil }
+    /// The screen stays on during a call, while a field listens and while a card watches or listens, since nobody touches it then.
+    func stayAwake() { UIApplication.shared.isIdleTimerDisabled = onCall || dictating || running != nil }
     @ObservationIgnored var onCall = false { didSet { stayAwake() } }
+
+    /// A field's microphone takes the sound as a call does.
+    private(set) var dictating = false { didSet { stayAwake() } }
+    func dictates(_ on: Bool) async { dictating = on; await call(on) }
+    /// What else ends as the app leaves the screen or the phone locks.
+    @ObservationIgnored var asleep: (@MainActor () -> Void)?
 }
 
 /// Tells the app of a press in a card's body or a panel's page that no finger's lift on the view shows: a key, words that

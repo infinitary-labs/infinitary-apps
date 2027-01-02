@@ -9,6 +9,8 @@ import SwiftUI
 extension PhoneCall {
     /// Calls the first mate with the phone's own sound.
     func dial(card: String?) {
+        // The microphone listens for a field: Call stands by until it ends.
+        guard !PhoneCaptures.shared.dictating else { return }
         if audio == nil {
             #if targetEnvironment(simulator)
             audio = PhoneCallStandInSound.asked ?? PhoneCallSound()
@@ -178,14 +180,30 @@ private struct PhoneCallTimer: View {
     }
 }
 
-/// The levels as drawn: up fast, down slowly, kept across frames.
+/// A level as drawn: up fast, down slowly, kept across frames.
+@MainActor final class PhoneDrawnLevel {
+    private var drawn = 0.0
+    func step(_ now: Double) -> Double { drawn += (now - drawn) * (now > drawn ? 0.35 : 0.1); return drawn }
+}
+
+/// Both sides of a call as drawn.
 @MainActor final class PhoneCallLevels {
-    private var captain = 0.0, mate = 0.0
-    func step(_ call: PhoneCall) -> (captain: Double, mate: Double) {
-        captain = Self.ease(captain, call.captainLevel); mate = Self.ease(mate, call.mateLevel)
-        return (captain, mate)
+    private let captain = PhoneDrawnLevel(), mate = PhoneDrawnLevel()
+    func step(_ call: PhoneCall) -> (captain: Double, mate: Double) { (captain.step(call.captainLevel), mate.step(call.mateLevel)) }
+}
+
+/// The captain's voice as bars, on a call and while a field listens.
+enum PhoneVoiceBars {
+    static func draw(_ context: GraphicsContext, _ size: CGSize, _ now: Double, _ level: Double) {
+        let count = Int(size.width / 5), middle = Double(count) / 2
+        for index in 0..<max(0, count) {
+            let taper = exp(-pow((Double(index) - middle) / (Double(count) / 2.6), 2))
+            let swing = sin(now / 180 + Double(index) * 0.9) * 0.5 + 0.5
+            let height = max(2, swing * (0.1 + 0.9 * level) * size.height * taper)
+            let bar = CGRect(x: Double(index) * 5, y: (size.height - height) / 2, width: 2.5, height: height)
+            context.fill(Path(bar), with: .color(PhoneTheme.accent.opacity(0.4 + 0.6 * taper)))
+        }
     }
-    private static func ease(_ from: Double, _ to: Double) -> Double { from + (to - from) * (to > from ? 0.35 : 0.1) }
 }
 
 /// Who speaks now: the first mate's smooth line, the captain's bars, or the flat ember line of work under way. Under
@@ -206,24 +224,13 @@ private struct PhoneCallWave: View {
             Canvas { context, size in
                 if speaking { Self.voice(context, size, now, level.mate) }
                 else if working && (still || level.captain < Self.heard) { Self.work(context, size, now, still) }
-                else { Self.bars(context, size, now, still ? 0 : level.captain) }
+                else { PhoneVoiceBars.draw(context, size, now, still ? 0 : level.captain) }
             }
         }
         .frame(height: 24)
         .accessibilityElement().accessibilityLabel(PhoneMessages.phoneCallLevel())
         .accessibilityValue(working ? PhoneMessages.phoneComposerWorking() : "")
         .accessibilityIdentifier("call-level")
-    }
-
-    private static func bars(_ context: GraphicsContext, _ size: CGSize, _ now: Double, _ level: Double) {
-        let count = Int(size.width / 5), middle = Double(count) / 2
-        for index in 0..<max(0, count) {
-            let taper = exp(-pow((Double(index) - middle) / (Double(count) / 2.6), 2))
-            let swing = sin(now / 180 + Double(index) * 0.9) * 0.5 + 0.5
-            let height = max(2, swing * (0.1 + 0.9 * level) * size.height * taper)
-            let bar = CGRect(x: Double(index) * 5, y: (size.height - height) / 2, width: 2.5, height: height)
-            context.fill(Path(bar), with: .color(PhoneTheme.accent.opacity(0.4 + 0.6 * taper)))
-        }
     }
 
     private static func voice(_ context: GraphicsContext, _ size: CGSize, _ now: Double, _ level: Double) {

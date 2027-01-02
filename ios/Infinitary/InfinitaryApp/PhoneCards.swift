@@ -85,7 +85,7 @@ struct PhoneCards<Content: View>: View {
     private var hasPager: Bool {
         (!visibleStack.isEmpty || deck.heldEntry != nil || deck.notSent != nil) && !messageContext.composerAside && !(messageContext.keyboardUp && phoneOnItsSide(verticalSize))
             // The captain's full-screen cards: the message box takes the whole row while it holds the keyboard.
-            && !(messageContext.besideRow && messageContext.composerFocused)
+            && !(messageContext.besideRow && messageContext.composerTakesRow)
     }
 
     /// The pager as the bottom row's pill (`PhoneMessageContext.besideRow`): its chevrons close around the count on the

@@ -168,6 +168,7 @@ struct PhoneCardPane: View {
     @State var quoteFocus = false
     /// INF-2568: where the face's field sits in the pane, read in the pane's own space before the lift moves it.
     @State var faceReplyFrame: CGRect?
+    @State var spoken = PhoneSpokenTops()
     /// Counts the moments the face's scroller follows its focused field's caret: the field taking the focus or growing,
     /// and the keyboard shortening the scroller.
     @State var replyGrew = 0
@@ -262,13 +263,24 @@ struct PhoneCardPane: View {
     var replyTyping: Bool {
         replyFocus != nil && messageContext.keyboardUp && (!replyWords.isEmpty || !photos.isEmpty)
     }
+    /// Spoken words of this card are still on their way, or it listens: its sends and choices wait for them.
+    var awaitsSpeech: Bool { !card.isPast && session.dictation.waits(card: card.id) }
+    /// The choices draw quiet while the reply is typed or spoken, since a choice takes its words along.
+    var choicesRest: Bool { replyTyping || awaitsSpeech }
+    /// A press that would send while the card listens only ends the listening; one while words are on their way waits.
+    func endsSpeechInstead() -> Bool {
+        guard awaitsSpeech else { return false }
+        session.dictation.finish()
+        return true
+    }
     /// A choice's tap while the reply types: the keyboard goes down, the choices light, and nothing is sent or chosen.
     func endsTypingInstead() -> Bool {
+        if endsSpeechInstead() { return true }
         guard replyTyping else { return false }
         replyFocus = nil; dismissPhoneKeyboard()
         return true
     }
-    var canSendReply: Bool { !host.changing && session.canChange && host.drawn && replyFits }
+    var canSendReply: Bool { !host.changing && session.canChange && host.drawn && replyFits && !awaitsSpeech }
     /// The words, photos or notes alone, which the send checks again once its change has begun and the card counts as changing.
     var replyFits: Bool {
         reply.utf16.count <= PhoneLimits.reply && (!replyWords.isEmpty || !photos.isEmpty || !notes.isEmpty)
@@ -335,7 +347,7 @@ struct PhoneCardPane: View {
         // The shape is the rest layout's: measured in the taller room of reading, a foot that rest leaves after the words was
         // pinned, drawn over them part way up the card's edge, and moved back at the end.
         if tucked && (messageContext.chromeHidden || messageContext.chromeEndRoom) { return }
-        guard desk.built == .whole, paneHeight > 0, replyFocus == nil, secretFocus == nil, pick == nil else { return }
+        guard desk.built == .whole, paneHeight > 0, session.dictation.listening == nil, replyFocus == nil, secretFocus == nil, pick == nil else { return }
         let pins = barHeight + footHeight <= paneHeight * Self.pinShare
         let measured = [paneHeight, barHeight, footHeight].map { $0.rounded() }
         guard pins != pinsFrame, !shapedAt.contains(measured) else { return }
@@ -395,6 +407,7 @@ struct PhoneCardPane: View {
         })
         // INF-3110: every card in the row leans about its own foot; INF-3460: the one the finger took leans furthest.
         .modifier(PhoneCardRowLean(row: row, card: card.id))
+        .overlay(alignment: .top) { PhoneCardListening(pane: self) }
         .coordinateSpace(.named(Self.paneSpace))
         .offset(y: -lift)
         // INF-2568: the pane is the room the stage offers, never the card's own height, so a card taller than the room the
@@ -408,6 +421,7 @@ struct PhoneCardPane: View {
         .onChange(of: replyFocus == nil) { _, unfocused in if unfocused { shapeFrame() } }
         .onChange(of: secretFocus == nil) { _, unfocused in if unfocused { shapeFrame() } }
         .onChange(of: pick == nil) { _, closed in if closed { shapeFrame() } }
+        .onChange(of: session.dictation.listening == nil) { _, ended in if ended { shapeFrame() } }
         // Only the shown card speaks for the reply's focus; one that slides aside lets its field go.
         // INF-3427: a text box in the body that holds the keyboard counts as the card's own field here too.
         // INF-3746: the note editor's comment counts too, so the pager and the message box step aside for it.
@@ -420,7 +434,7 @@ struct PhoneCardPane: View {
         .onChange(of: typesHere, initial: true) { was, types in if types || was { followTyping(types) } }
         // Another screen's words wait while this card's field is typed in, so they never move the caret.
         .onChange(of: replyFocus != nil) { _, typing in if !card.isPast { session.cardDrafts.typing(card.id, typing) } }
-        .onChange(of: shown) { _, shown in connectHost(); if !shown { replyFocus = nil; pointAt = false; pick = nil } }
+        .onChange(of: shown) { _, shown in connectHost(); if !shown { keepSpokenNote(); replyFocus = nil; pointAt = false; pick = nil } }
         .onDisappear {
             atRest.visible = false
             if shown && (replyFocus != nil || noteFocus || host.typing) { messageContext.replyFocused = false }
@@ -565,7 +579,7 @@ struct PhoneCardPane: View {
 
     /// The one note editor, under the part or in the foot, with the place the card's scroller keeps in view.
     var noteEditor: some View {
-        PhoneNoteEditor(pick: $pick, focused: $noteFocus, compact: noteInFoot, onQueue: queueNote, onCancel: cancelNote)
+        PhoneNoteEditor(session: session, cardID: card.id, spoken: spoken, pick: $pick, focused: $noteFocus, compact: noteInFoot, onQueue: queueNote, onCancel: cancelNote)
             .background(alignment: .top) {
                 Color.clear.frame(height: noteEditorHeight + PhoneTyping.margin).allowsHitTesting(false).id(Self.noteRest)
             }

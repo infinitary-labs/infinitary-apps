@@ -154,6 +154,7 @@ extension PhoneCardPane {
     /// `answers` sends the card's picks even with no words, photos or notes beside them (Send my answers), which ends the
     /// card, so a choice still waiting goes first; a reply ends no wait.
     func sendReply(answers: Bool = false) {
+        if endsSpeechInstead() { return }
         if answers { deckBridge?.flushBeforeTap?() }
         perform {
             let text = reply, held = PhoneCardHeld(photos: photos, notes: notes)
@@ -317,6 +318,12 @@ extension PhoneCardPane {
         // loading hears it when it draws.
         syncNotes()
     }
+    /// A card that leaves the front closes its note editor; a comment spoken there is queued, its last words too.
+    func keepSpokenNote() {
+        guard let picked = pick, picked.spoken || session.dictation.waits(.note(picked.note, on: card.id)) else { return }
+        queueNote(send: false)
+    }
+
     /// INF-3296's phone piece: tells the body how the notes stand, which it lights: Point at, every queued note and the
     /// one being written. The body never hears a comment.
     func syncNotes() {
@@ -329,6 +336,8 @@ extension PhoneCardPane {
         guard let picked = pick, !host.changing else { return }
         let queue = PhoneCardNotes.queuing(picked.written, in: notes)
         notes = queue
+        // Words of the comment still on their way go into the queued note.
+        session.dictation.leaves(.note(picked.note, on: card.id))
         noteFailures[PhoneQueuedNotes.id(picked.note)] = nil
         pick = nil
         if picked.note["span"] != .null { host.annotate(mode: pointAt && shown, queued: queue, current: nil, clearsSelection: true) }
@@ -338,6 +347,7 @@ extension PhoneCardPane {
     /// they stayed tinted under the next note's editor, and a long press beside them opened no menu (INF-19379).
     func cancelNote() {
         guard let picked = pick else { return }
+        session.dictation.forget(.note(picked.note, on: card.id))
         pick = nil
         if picked.note["span"] != .null { host.annotate(mode: pointAt && shown, queued: notes, current: nil, clearsSelection: true) }
     }
@@ -398,7 +408,7 @@ extension PhoneCardPane {
         deckBridge.readState = {
             PhoneSwipeCardState(
                 canChange: session.canChange,
-                changing: host.changing || discardOffer != nil || carefulOffer != nil,
+                changing: host.changing || awaitsSpeech || discardOffer != nil || carefulOffer != nil,
                 revealed: host.cardReady,
                 showsBack: showsBack,
                 requiredUnanswered: unanswered,

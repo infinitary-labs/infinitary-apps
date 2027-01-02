@@ -49,16 +49,28 @@ struct MessageComposer: View {
     }
 
     private var canSend: Bool {
-        session.canMessage && connectFirst == nil && !loading && !(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && photos.isEmpty)
+        session.canMessage && connectFirst == nil && !loading && !session.dictation.waits(.message) && !(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && photos.isEmpty)
             && (session.canChange || photos.isEmpty)
     }
 
     /// With no subscription to answer with, the box takes nothing and says what comes first, as the computer's does.
     private var connectFirst: String? { subscriptions.flatMap { $0.leadsHome ? $0.home?.box : nil } }
 
-    /// Call stands where Send does while there is nothing to send.
+    /// Call stands where Send does while there is nothing to send and no field listens.
     private var callInSendsPlace: Bool {
-        session.offersCall && connectFirst == nil && !session.call.onAnywhere && !loading && photos.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        session.offersCall && session.dictation.listening == nil && connectFirst == nil && !session.call.onAnywhere && !session.dictation.waits(.message) && !loading && photos.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// The microphone stands by while the keyboard is down, before Call or Send, or in dim Send's place. The small box
+    /// beside the pill holds one button, so there it stands only where neither Call nor words to send do.
+    private var offersMicrophone: Bool {
+        session.offersDictation && session.canMessage && connectFirst == nil && !session.call.on && !(focused && messageContext.keyboardUp)
+            && (!besideRest || restsEmpty && !callInSendsPlace)
+    }
+    private var listens: Bool { session.dictation.listening == .message }
+    /// Nothing to send and no words on their way: dim Send gives its place to the microphone.
+    private var microphoneForSend: Bool {
+        offersMicrophone && !session.dictation.waits(.message) && !loading && photos.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     /// At rest beside the pill with nothing to send, Send would only take the short placeholder's room.
@@ -72,12 +84,12 @@ struct MessageComposer: View {
         session.canChange && !besideRest ? session.firstmateTurn.flatMap { $0.offered ? $0 : nil } : nil
     }
 
-    /// The empty box's hint; beside Interrupt, which takes the field's end, shorter words where those would not fit whole.
+    /// The empty box's hint, and the shorter words that stand where it would not fit whole.
     private var hints: [String] {
         if let connectFirst { return [connectFirst] }
         let hint = session.call.on ? PhoneMessages.phoneCallPlaceholder()
             : besideRest ? PhoneMessages.phoneComposerAskPlaceholder() : PhoneMessages.phoneComposerPlaceholder()
-        return interruptible == nil ? [hint] : [hint, PhoneMessages.shellPromptMessageShortest()]
+        return [hint, PhoneMessages.shellPromptMessageShortest()]
     }
 
     private func dial() { session.call.dial(card: messageContext.cardInFront) }
@@ -113,7 +125,7 @@ struct MessageComposer: View {
     /// The captain's full-screen cards: beside the pager's pill and not focused, the box is the narrow field of the bottom
     /// row, with the short placeholder, no photo glyph and no last turn; a tap focuses it where it stands, and focused it
     /// takes the whole row, the glyph and the last turn back.
-    private var besideRest: Bool { messageContext.besideRow && !focused }
+    private var besideRest: Bool { messageContext.besideRow && !focused && !listens }
 
     var body: some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
@@ -149,6 +161,9 @@ struct MessageComposer: View {
                 // the words 52 points in, and send a 32-point circle 8 points from the end, each in a 44-point touch area.
                 // A call grows the box by one row under the words; on its side, where height is short, the row stands beside them.
                 (compact ? AnyLayout(HStackLayout(alignment: .bottom, spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))) {
+                if listens {
+                    PhoneListeningRow(dictation: session.dictation, send: { session.dictation.finish(sending: true) }).frame(minHeight: 48)
+                } else {
                 HStack(alignment: .bottom, spacing: 0) {
                     if !besideRest {
                         Button { libraryOpen = true } label: {
@@ -178,9 +193,10 @@ struct MessageComposer: View {
                         .interruptsFirstmate(session)
                         .disabled(connectFirst != nil)
                     if let interruptible { PhoneInterruptButton(session: session, stopping: interruptible.isStopping) }
+                    if offersMicrophone { PhoneDictateButton(session: session, field: .message, text: text, height: 48, trailing: microphoneForSend && !callInSendsPlace ? 2 : 0, keys: enabled) }
                     if callInSendsPlace {
                         PhoneCallButton(press: dial).hidesKeyboardBefore(focused && messageContext.keyboardUp, diameter: 32, height: 48)
-                    } else if !restsEmpty {
+                    } else if !restsEmpty && !microphoneForSend {
                     Button { send() } label: {
                         Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(PhoneTheme.onAccent)
@@ -198,6 +214,7 @@ struct MessageComposer: View {
                         .hidesKeyboardBefore(focused && messageContext.keyboardUp, diameter: 32, height: 48)
                     }
                 }
+                }
                     if session.call.on { PhoneCallRow(call: session.call).frame(maxWidth: compact ? 260 : .infinity) }
                     else if let other = session.call.elsewhere {
                         PhoneOtherCallRow(other: other, session: session).frame(maxWidth: compact ? 260 : .infinity)
@@ -206,11 +223,12 @@ struct MessageComposer: View {
                     // INF-589 item 11: out of reach, the input dims; a draft stays typeable and is kept. INF-3462: only what
                     // the box holds dims, so its glass keeps blurring the crew scene that passes behind it.
                     .opacity(session.canMessage ? 1 : 0.5)
-                    .phoneInput(floating: true, lit: session.call.on)
+                    .phoneInput(floating: true, lit: session.call.on || listens)
             }
             .alignmentGuide(.capsuleFoot) { $0[.bottom] }
             .frame(maxWidth: besideRest ? PhoneColumn.inside : .infinity).frame(maxWidth: .infinity)
             .padding(.leading, besideRest ? messageContext.pillInset : 0)
+            PhoneDictationLines(session: session, field: .message)
             if let problem = session.call.problem {
                 PhoneCallNotice(problem: problem, computer: session.mac.name, onDevice: session.call.elsewhere?.device, again: dial) { session.call.dismissProblem() }
             }
@@ -249,6 +267,11 @@ struct MessageComposer: View {
             // An emptied box replaces nothing: the next words are a new message, as on the Mac.
             .onChange(of: text) { _, text in if text.isEmpty && photos.isEmpty { replacing = nil } }
             .onDisappear { if focused { messageContext.composerFocused = false } }
+            .takesSpeech(session.dictation, .message, text: $text, send: send)
+            // Words spoken into a field that is gone since, such as a card that ended, wait here unsent.
+            .onChange(of: session.dictation.loose, initial: true) { _, loose in
+                if !loose.isEmpty { text = PhoneMessageContext.ahead(session.dictation.takeLoose().trimmingCharacters(in: .whitespacesAndNewlines), of: text) }
+            }
             // INF-1524: a card's draft button puts its words at the start of the box, unsent, for the captain to finish.
             .onChange(of: messageContext.draft, initial: true) { _, draft in
                 guard let draft else { return }

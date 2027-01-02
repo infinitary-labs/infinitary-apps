@@ -719,11 +719,18 @@ struct PhoneTaskRecord: View {
         let working = PhoneRecord.crewState(task, live: live) == .working
         let photosOffered = session.homeTakesCrewmateFiles
         let sizes = steerPhotos.map(\.data.count)
+        let place = PhoneSpokenField.steer(task: task.id)
+        let listens = session.dictation.listening == place, awaits = session.dictation.waits(place)
+        let offers = session.offersDictation && !session.call.on && !(steerFocused && messageContext.keyboardUp)
         let sendable = !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (photosOffered && !steerPhotos.isEmpty)
         return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             if photosOffered && !steerPhotos.isEmpty {
                 PhonePhotoChips(photos: $steerPhotos, look: $steerLook, identifier: "steer-photo-chip", typing: steerFocused) { steerFocused = true }
             }
+            if listens {
+                PhoneListeningRow(dictation: session.dictation, send: { session.dictation.finish(sending: true) })
+                    .background(PhoneTheme.surface, in: Capsule()).overlay { Capsule().strokeBorder(PhoneTheme.accent.opacity(0.5)) }
+            } else {
             HStack(alignment: .center, spacing: PhoneTheme.space2) {
                 if photosOffered {
                     Button { steerLibraryOpen = true } label: {
@@ -743,20 +750,26 @@ struct PhoneTaskRecord: View {
                         Task { await pasteSteerPhotos(pictures) }
                     }
                     .tabReachesPhotos(photosOffered ? steerPhotos : [], $steerLook) { steerFocused = false }
+                if offers { PhoneDictateButton(session: session, field: place, text: draft) }
+                if !offers || sendable || awaits {
                 Button { steer(photosOffered: photosOffered) } label: {
                     Label(PhoneMessages.phoneRecordSteer(), systemImage: "arrow.up.circle.fill").labelStyle(.iconOnly)
                         .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-                }.disabled(!sendable || steerLoading || busy || !session.canChange)
+                }.disabled(!sendable || awaits || steerLoading || busy || !session.canChange)
                     // In the panel's place Home's message box shares the window, so Steer takes the key only while its box
                     // holds focus; a sheet's record keeps it throughout.
                     .keyboardShortcut(steerFocused || !inPlace ? KeyboardShortcut(.return, modifiers: .command) : nil)
                     .accessibilityIdentifier("steer-task")
+                }
             }.font(PhoneFont.callout)
                 // The photo glyph, about 22 points wide in its 44, sits 16 points in, as in the message box.
                 .padding(.leading, photosOffered ? 5 : PhoneTheme.space4).padding(.trailing, PhoneTheme.space2)
                 .background(PhoneTheme.surface, in: Capsule())
                 .overlay { Capsule().strokeBorder(PhoneTheme.line) }
-        }.photoLibrary(isPresented: $steerLibraryOpen,
+            }
+            PhoneDictationLines(session: session, field: place)
+        }.takesSpeech(session.dictation, place, text: $draft) { steer(photosOffered: session.homeTakesCrewmateFiles) }
+        .photoLibrary(isPresented: $steerLibraryOpen,
                        maxSelectionCount: PhonePictureBudget.selectionLimit(held: sizes, sets: session.homeTakesPictureSets)) {
             steerSelection = $0
         }

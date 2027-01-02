@@ -10,6 +10,8 @@ struct PhoneNotePick: Equatable {
     var comment: String
     /// The pick opened a note already queued, whose place in the queue a Queue keeps.
     var queued: Bool
+    /// The comment holds spoken words, which leaving the card keeps.
+    var spoken = false
 
     init(note: PhoneJSON, box: CGRect, queued: [PhoneJSON]) {
         self.note = note; self.box = box
@@ -56,6 +58,9 @@ enum PhoneCardNotes {
 /// card's foot instead. It holds what is picked, a comment that may stay empty, Cancel and Queue. Return in the comment
 /// queues it, Command-Return queues it and sends every queued note, and Escape closes it while the comment is empty.
 struct PhoneNoteEditor: View {
+    let session: ReadOnlySession
+    let cardID: String
+    let spoken: PhoneSpokenTops
     @Binding var pick: PhoneNotePick?
     /// The card's own focus for the comment, which counts as a card text box under the keyboard rules (INF-3468).
     var focused: FocusState<Bool>.Binding
@@ -65,6 +70,7 @@ struct PhoneNoteEditor: View {
     let onQueue: (_ send: Bool) -> Void
     let onCancel: () -> Void
     @State private var hint = false
+    @Environment(PhoneMessageContext.self) private var messageContext
 
     var body: some View {
         let comment = Binding(get: { pick?.comment ?? "" }, set: { words in
@@ -89,6 +95,7 @@ struct PhoneNoteEditor: View {
                 excerpt
                 field(comment)
             }
+            if let place { PhoneDictationLines(session: session, field: place) }
             if hint {
                 Text(PhoneCardWords.noteDiscardHint).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                     .accessibilityIdentifier("note-hint")
@@ -121,13 +128,29 @@ struct PhoneNoteEditor: View {
             .accessibilityIdentifier("note-excerpt")
     }
 
+    private var place: PhoneSpokenField? { pick.map { .note($0.note, on: cardID) } }
+
     // The app's plain field: the control radius of the buttons beside it, with its words 12 points in.
-    private func field(_ comment: Binding<String>) -> some View {
-        TextField(PhoneCardWords.notePlaceholder, text: comment, axis: .vertical).lineLimit(compact ? 1...1 : 1...4)
-            .textFieldStyle(.phone)
-            .focused(focused)
-            .accessibilityLabel(PhoneCardWords.noteCommentLabel)
-            .accessibilityIdentifier("note-comment")
+    @ViewBuilder private func field(_ comment: Binding<String>) -> some View {
+        if let place {
+            // A stack, so the field's hold stays as the row takes the field's place.
+            ZStack {
+                if session.dictation.listening == place { PhoneSpokenBlank(spoken: spoken, back: false, note: true) } else {
+                    let offers = session.offersDictation && !session.call.on && !(focused.wrappedValue && messageContext.keyboardUp)
+                    TextField(PhoneCardWords.notePlaceholder, text: comment, axis: .vertical).lineLimit(compact ? 1...1 : 1...4)
+                        .padding(.trailing, offers ? 32 : 0)
+                        .textFieldStyle(.phone)
+                        .focused(focused)
+                        .accessibilityLabel(PhoneCardWords.noteCommentLabel)
+                        .accessibilityIdentifier("note-comment")
+                        .overlay(alignment: .bottomTrailing) {
+                            if offers { PhoneDictateButton(session: session, field: place, text: comment.wrappedValue) }
+                        }
+                }
+            }.takesSpeech(session.dictation, place, text: Binding(get: { pick?.comment ?? "" }, set: { words in
+                pick?.comment = String(words.prefix(PhoneLimits.reply)); pick?.spoken = true
+            }))
+        }
     }
 
     @ViewBuilder private var buttons: some View {

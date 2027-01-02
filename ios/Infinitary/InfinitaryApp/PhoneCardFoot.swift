@@ -176,13 +176,13 @@ extension PhoneCardPane {
                             if pending == Self.noteDoneID { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneCommonSending()) }
                         }
                     }
-                    .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : sendsAnswers ? .secondary : .primary))
+                    .buttonStyle(PhoneChoiceStyle(choicesRest ? .muted : sendsAnswers ? .secondary : .primary))
                     .disabled(host.changing || !session.canChange || !host.cardReady || carry.holds)
                     .accessibilityHint(rest(noteDone.rest))
                     .accessibilityIdentifier("note-done")
                     if sendsAnswers {
                         Button { if !endsTypingInstead() { sendReply(answers: true) } } label: { Text(PhoneMessages.cardEndedSendAnswers()) }
-                            .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : .primary))
+                            .buttonStyle(PhoneChoiceStyle(choicesRest ? .muted : .primary))
                             .disabled(host.changing || !session.canChange || !host.cardReady)
                             .accessibilityIdentifier("card-send-answers")
                     }
@@ -221,7 +221,7 @@ extension PhoneCardPane {
                         } else if !card.isPast, session.cardDrafts.takesBuildSettings, PhoneBuildMenu.offers(action) {
                             buildChoice(action, armed: lit, keys: shown && back == showsBack)
                         } else if let allow, action["id"] == allow.drawn["id"] {
-                            allowChoice(allow, identifier: "card-action-\(action["id"].text ?? "")", kind: replyTyping ? .muted : footerKind(action), armed: lit, keys: shown && back == showsBack) {
+                            allowChoice(allow, identifier: "card-action-\(action["id"].text ?? "")", kind: choicesRest ? .muted : footerKind(action), armed: lit, keys: shown && back == showsBack) {
                                 if !endsTypingInstead() { choose(action) }
                             }
                             .disabled(host.changing || !session.canChange || !host.cardReady || carry.holds)
@@ -232,7 +232,7 @@ extension PhoneCardPane {
                                     if pending != nil && pending == action["id"].text { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneCommonSending()) }
                                 }
                             }
-                            .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : footerKind(action), chosen: chosenID == action["id"], armed: lit))
+                            .buttonStyle(PhoneChoiceStyle(choicesRest ? .muted : footerKind(action), chosen: chosenID == action["id"], armed: lit))
                             .disabled(card.isPast || host.changing || !session.canChange || !host.cardReady || carry.holds || bringsNothing(action))
                             .accessibilityValue(lit ? PhoneMessages.uiCallArmed() : chosenID == action["id"] ? PhoneMessages.phoneCardsChosen() : "")
                             .accessibilityHint(card.follows(of: action) ?? "")
@@ -272,7 +272,7 @@ extension PhoneCardPane {
         let id = action["id"].text ?? ""
         return PhoneReviewSplit(
             id: id, label: card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback(), follows: card.follows(of: action),
-            kind: replyTyping ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys,
+            kind: choicesRest ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys,
             pick: reviewPick(action),
             reader: session.cardDrafts.menus.reader(card: card.id, button: id) { try await session.ask(.reviewModels, [.string(card.id), .string(id)]) },
             choose: { session.cardDrafts.pick(card.id, reviewModel: $0) },
@@ -292,7 +292,7 @@ extension PhoneCardPane {
         let picks = buildPicks(action)
         return PhoneBuildSplit(
             id: id, label: card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback(), follows: card.follows(of: action),
-            kind: replyTyping ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys,
+            kind: choicesRest ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys,
             picks: picks,
             reader: session.cardDrafts.menus.reader(card: card.id, button: id, about: picks?.computer ?? "") {
                 try await session.ask(.buildMenu, [.string(card.id), .string(id), picks?.computer.map { .string($0) } ?? .null])
@@ -405,15 +405,22 @@ extension PhoneCardPane {
     /// INF-1524, the captain's picks: the reply field pinned above the choices, its words also going with a choice, and
     /// photos from the library or the camera. INF-1919: the face and the back each draw it, with one draft and photos.
     func replyField(_ side: CardSide) -> some View {
-        VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+        let field = PhoneSpokenField.reply(card: card.id)
+        let typing = replyFocus == side && messageContext.keyboardUp
+        let offers = session.offersDictation && !session.call.on && !typing && !host.changing
+        return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             if !notes.isEmpty {
                 PhoneQueuedNotes(notes: notes, disabled: host.changing, onEdit: editNote,
-                                 onRemove: { note in notes.removeAll { PhoneCardNotes.same($0, note) } }, failures: noteFailures)
+                                 onRemove: { note in
+                                     notes.removeAll { PhoneCardNotes.same($0, note) }
+                                     session.dictation.forget(.note(note, on: card.id))
+                                 }, failures: noteFailures)
             }
             if !photos.isEmpty {
                 PhonePhotoChips(photos: $desk.photos, look: $look, identifier: "reply-photo-chip", typing: replyFocus != nil,
                                 here: shown && visible && showsBack == (side == .back)) { replyFocus = side }
             }
+            if session.dictation.listening == field { PhoneSpokenBlank(spoken: spoken, back: side == .back) } else {
             HStack(alignment: .bottom, spacing: 0) {
                 // INF-3296's phone piece: Point at, at the field's leading edge as on the Mac; while it is on, a tap on a
                 // part of the body opens its note. Words selected in the body offer Annotate in their menu either way.
@@ -455,7 +462,11 @@ extension PhoneCardPane {
                     // A copied picture goes in as Add photos' do, and not while the card is changing.
                     .pastesPhotos(when: !host.changing) { pictures in Task { await pastePhotos(pictures) } }
                     .tabReachesPhotos(photos, $look) { replyFocus = nil }
+                if offers {
+                    PhoneDictateButton(session: session, field: field, text: reply, keys: shown && visible && showsBack == (side == .back))
+                }
                 // INF-3746: the message box's own 32-point send circle, in a 44-point touch area.
+                if !offers || replyFits || !replyWords.isEmpty || awaitsSpeech {
                 Button { sendReply() } label: {
                     Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(PhoneTheme.onAccent)
@@ -464,10 +475,13 @@ extension PhoneCardPane {
                         .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                 }.accessibilityLabel(PhoneMessages.phoneCardsSendReply()).accessibilityIdentifier("send-reply")
                     .disabled(!canSendReply)
-                    .hidesKeyboardBefore(replyFocus == side && messageContext.keyboardUp, diameter: 32)
+                    .hidesKeyboardBefore(typing, diameter: 32)
+                }
             }.phoneInput()
                 // INF-589 item 11: the line under the composer says why; the reply row only dims.
                 .opacity(session.canChange ? 1 : 0.5)
+            }
+            PhoneDictationLines(session: session, field: field)
             if reply.utf16.count > PhoneLimits.reply { Text(PhoneMessages.phoneCardsReplyTooLong(count: PhoneLimits.reply)).foregroundStyle(PhoneTheme.warning) }
         }
     }
@@ -531,7 +545,7 @@ extension PhoneCardPane {
     /// A press on one of a use card's own choices, from its foot or the deck's menu: decided here, sent as the card's own
     /// choice, or answered with where to make it (`PhoneSecrets.press`).
     func pressUse(_ action: PhoneJSON, _ secrets: PhoneSecrets) {
-        guard host.cardReady else { return }
+        guard host.cardReady, !endsSpeechInstead() else { return }
         let answers = host.reading["answers"].list
         switch secrets.press(action["id"].text, card: card.id, answers: answers, computer: session.mac.name) {
         case .says(let words): if let words { host.notice = words }

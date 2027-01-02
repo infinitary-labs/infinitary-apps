@@ -11,13 +11,13 @@ private extension CardCapture.Kinds {
 }
 
 private extension CardCapture.On {
-    var words: String {
+    @MainActor var words: String {
         if opening { return PhoneMessages.captureOpening() }
         guard kinds.microphone else { return PhoneMessages.captureOnCamera() }
         return switch microphone {
         case .on: kinds.camera ? PhoneMessages.captureOnBoth() : PhoneMessages.captureOnMicrophone()
-        case .call: kinds.camera ? PhoneMessages.captureCallBoth() : PhoneMessages.captureCallMicrophone()
-        case .dictation: kinds.camera ? PhoneMessages.captureDictationBoth() : PhoneMessages.captureDictationMicrophone()
+        case .call where !PhoneCaptures.shared.dictating: kinds.camera ? PhoneMessages.captureCallBoth() : PhoneMessages.captureCallMicrophone()
+        case .call, .dictation: kinds.camera ? PhoneMessages.captureDictationBoth() : PhoneMessages.captureDictationMicrophone()
         case .offered: kinds.camera ? PhoneMessages.captureFreeBoth() : PhoneMessages.captureFreeMicrophone()
         }
     }

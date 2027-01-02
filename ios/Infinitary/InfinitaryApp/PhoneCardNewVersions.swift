@@ -43,7 +43,7 @@ extension PhoneCardPane {
                     if pending == newVersionID(offer) { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneCommonSending()) }
                 }
             }
-            .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : .secondary))
+            .buttonStyle(PhoneChoiceStyle(choicesRest ? .muted : .secondary))
             .disabled(host.changing || !session.canChange || !host.cardReady)
             .accessibilityLabel(PhoneMessages.communityShareNewVersionNamed(name: offer.name))
             .accessibilityIdentifier("card-new-version-\(offer.item)")

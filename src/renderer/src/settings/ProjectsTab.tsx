@@ -137,6 +137,9 @@ export function ProjectsTab() {
   const pagePanel = useRef<HTMLDivElement>(null);
   const previousBack = useRef<HTMLButtonElement | null>(null);
   const list = useRef<HTMLDivElement>(null);
+  // Add project stays on screen through both first reads, so either Try again hands it the focus.
+  const addProjectButton = () =>
+    list.current?.querySelector<HTMLButtonElement>("[data-add-project-open]");
   // Eligible projects expose Automatic even before another computer is added.
   const computers = useWorkComputers();
   const folder = useProjectsFolder();
@@ -401,23 +404,13 @@ export function ProjectsTab() {
           overflow: "hidden",
         }}
       >
-        {listing.error && (
-          <div style={{ padding: "0 18px 12px", borderBottom: "1px solid var(--line-1)" }}>
-            <SettingError error={listing.error} surface="projects" />
-          </div>
-        )}
-        {repos.length === 0 && !listing.error && (
-          <div
-            style={{
-              padding: "12px 18px",
-              borderBottom: "1px solid var(--line-1)",
-              fontSize: "var(--text-sm)",
-              color: "var(--fg-3)",
-            }}
-          >
-            {m.settingsProjectsEmpty()}
-          </div>
-        )}
+        <ProjectsListStatus
+          listed={listing.value !== null}
+          empty={repos.length === 0}
+          error={listing.error}
+          onReadAgain={listing.refresh}
+          focusTo={addProjectButton}
+        />
         {entries.map((entry) => (
           <ProjectLine
             key={entry.kind === "several" ? entry.project.id : entry.repo.id}
@@ -438,9 +431,90 @@ export function ProjectsTab() {
           repos={repos}
           first={listing.value !== null && repos.every((repo) => repo.kind === "personal")}
           onAdded={added}
-          foot={<ProjectsFolderLine folder={folder} />}
+          folder={folderPath}
+          foot={<ProjectsFolderLine folder={folder} focusTo={addProjectButton} />}
         />
       </div>
+    </div>
+  );
+}
+
+const quietLine = {
+  padding: "12px 18px",
+  borderBottom: "1px solid var(--line-1)",
+  fontSize: "var(--text-sm)",
+  color: "var(--fg-3)",
+} as const;
+
+/**
+ * What the list says above its lines: that it is still reading until the
+ * first answer, why that first read failed with Try again, and "No projects
+ * yet" only once an answer said there are none. A press's own refusal shows
+ * on its project's line or page, never here.
+ */
+export function ProjectsListStatus({
+  listed,
+  empty,
+  error,
+  onReadAgain,
+  focusTo,
+}: {
+  /** Whether the list has been read at least once. */
+  listed: boolean;
+  empty: boolean;
+  error: string | null;
+  onReadAgain: () => Promise<unknown>;
+  /** Where Try again hands the keyboard's focus as it turns pending. */
+  focusTo?: () => HTMLElement | null | undefined;
+}) {
+  if (error)
+    return (
+      <div style={{ padding: "0 18px 12px", borderBottom: "1px solid var(--line-1)" }}>
+        <SettingError error={error} surface="projects" />
+        {!listed && (
+          <ReadAgain marker="data-projects-retry" onPress={onReadAgain} focusTo={focusTo} />
+        )}
+      </div>
+    );
+  if (!listed)
+    return (
+      <div data-projects-reading style={quietLine}>
+        {m.settingsSharingReading()}
+      </div>
+    );
+  return empty ? <div style={quietLine}>{m.settingsProjectsEmpty()}</div> : null;
+}
+
+/**
+ * Try again for a first read that failed, pending while the read is under way.
+ * A pending button is disabled and would drop the keyboard's focus, so the
+ * press hands it on first, as Community's Try again does.
+ */
+function ReadAgain({
+  marker,
+  onPress,
+  focusTo,
+}: {
+  marker: string;
+  onPress: () => Promise<unknown>;
+  focusTo?: () => HTMLElement | null | undefined;
+}) {
+  const [reading, setReading] = useState(false);
+  return (
+    <div style={{ marginTop: "var(--space-2)" }} {...{ [marker]: "" }}>
+      <Button
+        variant="secondary"
+        size="sm"
+        pending={reading}
+        onClick={() => {
+          const to = focusTo?.();
+          if (to) focusWithRing(to);
+          setReading(true);
+          void onPress().finally(() => setReading(false));
+        }}
+      >
+        {m.shellTryAgain()}
+      </Button>
     </div>
   );
 }
@@ -586,7 +660,14 @@ function ProjectLine({
  * the line and the line reads the saved folder again. Projects already set
  * up never move.
  */
-function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsFolder> }) {
+function ProjectsFolderLine({
+  folder,
+  focusTo,
+}: {
+  folder: ReturnType<typeof useProjectsFolder>;
+  /** Where Try again hands the keyboard's focus as it turns pending. */
+  focusTo?: () => HTMLElement | null | undefined;
+}) {
   const { save } = folder;
   // The button whose folder the first mate's computer is judging, while it does.
   const [pressed, setPressed] = useState<"choose" | "default">("choose");
@@ -663,6 +744,14 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
           <span style={{ color: "var(--fg-3)", whiteSpace: "nowrap" }}>
             {m.settingsProjectsFolderLine()}
           </span>
+          {!folder.value && !folder.error && (
+            <span
+              data-projects-folder-reading
+              style={{ color: "var(--fg-3)", whiteSpace: "nowrap" }}
+            >
+              {m.settingsSharingReading()}
+            </span>
+          )}
           {folder.value && (
             <>
               <span
@@ -713,6 +802,9 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
         </div>
       )}
       <SettingError error={pickError ?? folder.error} />
+      {!folder.value && folder.error && (
+        <ReadAgain marker="data-projects-folder-retry" onPress={folder.refresh} focusTo={focusTo} />
+      )}
     </div>
   );
 }
@@ -725,6 +817,10 @@ function useProjectsFolder() {
   // whether its folder sits outside this one.
   useEffect(() => {
     void refresh();
+    // The first mate can change the folder; Add project's words read it from here.
+    return window.infinitary.events.on((event) => {
+      if (event.type === "personalized") void refresh();
+    });
   }, [refresh]);
   return folder;
 }

@@ -57,9 +57,15 @@ export function AddProject({
   into,
   notice,
   foot,
+  folder: given,
   first = false,
 }: {
   repos: RepoView[];
+  /**
+   * The projects folder as Settings -> Projects read it, null while that read
+   * has no answer. Without it the row reads the folder itself.
+   */
+  folder?: string | null;
   /** The projects folder's line, shown with the choices it applies to. */
   foot?: ReactNode;
   /** No project is listed yet, so its choices show at once. */
@@ -104,7 +110,8 @@ export function AddProject({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(notice ?? null);
-  const [folder, setFolder] = useState("");
+  const [ownFolder, setOwnFolder] = useState("");
+  const folder = given === undefined ? ownFolder : (given ?? "");
   // The task key the next added project takes; empty, it comes from the name.
   const [taskKey, setTaskKey] = useState("");
   const [accountChoices, setAccountChoices] = useState<ProjectAccountChoice[]>([]);
@@ -156,6 +163,7 @@ export function AddProject({
   const ownComputer = folderComputers.find((computer) => computer.here);
   const typedComputer = folderComputers.find((computer) => folderModeOn(computer.id) === mode);
   const offersChoices = !into && (!there || homeTakesChoices);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: whether the folder is given is fixed by where the row sits.
   useEffect(() => {
     const refresh = () =>
       void window.infinitary.forges
@@ -163,10 +171,14 @@ export function AddProject({
         .then(setForges)
         .catch(() => undefined);
     refresh();
-    const refreshFolder = () =>
-      void window.infinitary.repos.folder().then((value) => setFolder(value.path));
-    refreshFolder();
     const offForges = window.infinitary.forges.onChange(setForges);
+    if (given !== undefined) return offForges;
+    const refreshFolder = () =>
+      void window.infinitary.repos
+        .folder()
+        .then((value) => setOwnFolder(value.path))
+        .catch(() => undefined);
+    refreshFolder();
     const offEvents = window.infinitary.events.on((event) => {
       if (event.type === "personalized") refreshFolder();
     });

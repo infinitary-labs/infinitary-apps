@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "projects-list-waits-for-answer",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Settings > Projects no longer says you have no projects while it is still reading them",
+      "body": "When the first mate's computer is slow to answer, Settings > Projects now says it is reading instead of No projects yet, and New projects go in does the same for its folder. If reading fails, each says so with Try again, and No projects yet shows only once an answer confirms there are none.",
+      "picture": {
+        "dark": "projects-list-waits-for-answer-dark.webp",
+        "light": "projects-list-waits-for-answer-light.webp",
+        "alt": "Settings, Projects: the project list says it could not load, with a Try again button above Add project"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

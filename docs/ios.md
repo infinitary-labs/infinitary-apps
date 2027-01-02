@@ -2243,11 +2243,17 @@ The small box beside a card's pager has room for one button, Call, or this micro
 A hint too long for what is left takes its shorter form.
 
 A press listens, and the field's row becomes cancel, a waveform and a check, with Send after them in the message boxes.
-The row stays on screen while the card scrolls or turns over, the bars stay, the screen stays awake, and a card's choices draw quiet as while typing: a tap on one only ends the listening.
-⌥⌘D starts and finishes it, and Escape cancels.
+The row stays on screen while the card scrolls or turns over,
+the bars stay,
+the screen stays awake,
+and a card's choices draw quiet as while typing:
+a tap on one only ends the listening. ⌥⌘D starts and finishes it,
+and Escape cancels.
 The check keeps what was said, cancel drops what has no words yet and keeps the words already in the field, and that row's Send sends once the last words are in.
-Another card in front, leaving the app, a lock, or a phone call ends it as the check does, and the words stay with the field they were spoken for;
-words whose field is gone go to Home's message box.
+Another card in front, a field that goes out of sight, another computer's workspace, leaving the app, a lock, or a phone call ends it as the check does, and the words stay with the field they were spoken for.
+Words whose field is gone start a paragraph at the end of Home's message box, and until they are written their line stands under that box;
+a queued note's stands on its row.
+A card's sound played meanwhile leaves the microphone its sound, as during a call.
 
 `PhoneRecordingPieces` cuts the recording at the first pause after 20 seconds, or at 30 seconds with none, and one recording lasts at most 20 minutes.
 The first mate's computer writes each piece's words (`docs/composer.md`, "Words spoken on a phone"), and `PhoneDictation` puts them in at the cursor, moved by whatever was typed meanwhile.

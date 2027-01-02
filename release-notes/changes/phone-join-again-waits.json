@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-join-again-waits",
+      "reason": "Test-only: the iPhone and iPad checks that join a computer while one is already connected wait for the new connection before they read that the out-of-reach line is gone, so they no longer fail when the old connection is read instead; no app behavior changes."
+    }
+  ]
+}

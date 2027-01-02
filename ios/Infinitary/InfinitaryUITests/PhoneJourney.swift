@@ -282,9 +282,19 @@ import XCTest
         tapOnPhone(confirm)
     }
 
+    /// A phone already Live goes on reading Live from the connection it has until the join opens its own, which shows the
+    /// line under the bar while it opens, so the reach is read only once the home has heard from the new connection.
     func join(typed: Bool = false) async throws {
+        let before = try await connectionsOpened()
         try await submitLink(typed: typed)
+        let opened = try await readPhoneUntil(20, read: { try await self.connectionsOpened() }) { $0 > before }
+        XCTAssertGreaterThan(opened, before, "The join never opened its own connection: \(app.debugDescription)")
         reach("Live", timeout: 20)
+    }
+
+    private func connectionsOpened() async throws -> Int {
+        let state = try await home("routing-state", method: "GET")
+        return try XCTUnwrap((state["readings"] as? [String: Any])?["connections"] as? Int, "\(state)")
     }
 
     // INF-662 piece 2 (the captain's "Both at once, journey in parts"): the journey's parts are tests, each run from

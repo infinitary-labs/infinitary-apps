@@ -62,9 +62,10 @@ extension PhoneJourney {
         let confirm = app.buttons["confirm-join"].firstMatch
         XCTAssertTrue(confirm.waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(confirm)
-        reach("Live", timeout: 30)
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value BEGINSWITH %@", secondName + "\u{2003}"), object: computer, timeout: 10),
+        // The first computer reads Live until the join shows the second, so the name is waited for before the reach.
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value BEGINSWITH %@", secondName + "\u{2003}"), object: computer, timeout: 30),
                        .completed, "The bar names the computer shown: \(app.debugDescription)")
+        reach("Live", timeout: 30)
         XCTAssertFalse(app.alerts["Get a notification for each card?"].waitForPresence(timeout: 3), "The question is asked once")
         // The second computer gets its own registration under a key of its own, with no second ask of the relay.
         let secondPushes = try await homeAt(secondControl, "push-registered", budget: 90)

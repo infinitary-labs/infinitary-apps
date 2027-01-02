@@ -9,11 +9,13 @@
  * a live-proof gap and a check's approval - left unasked where its kind
  * records a request first, asked and left open, set aside, answered yes or
  * no, put off, a marked yes pressed by the card's own script, taken off its card, closed by
- * its crewmate or by the app, put off and back again by a button or in words,
+ * its crewmate or by the app, put off and back again by a button or in words
+ * and then left, answered yes or no, or taken off its card,
  * and a marked yes or a check's taken back; an effect answered yes before its
  * version moved or its scenario was reworded, and a request put off and then
  * dropped from the plan or answered yes on another card; then every pair of
- * those ends on two effects, but for a moved version, which moves both. Every case goes through the crew's and the
+ * those ends on two effects, but for a moved version, which moves both, and an
+ * answer after a put-off in words. Every case goes through the crew's and the
  * captain's own doors and is read back through the task read, the card read
  * and the words the crewmate's next turn is served.
  */
@@ -54,6 +56,11 @@ const ENDS = {
   "taken back": ["taken-back", "captain", false],
   back: ["waiting", "nobody yet", true],
   "back in words": ["waiting", "nobody yet", true],
+  "back, then yes": ["not-kept", "captain", false],
+  "back, then no": ["declined", "captain", false],
+  "back, then note": ["withdrawn", "crewmate", true],
+  "back in words, then yes": ["not-kept", "captain", false],
+  "back in words, then no": ["declined", "captain", false],
   "yes, then moved": ["lapsed", "captain", false],
   "yes, then reworded": ["lapsed", "captain", false],
   "later, then dropped": ["put-off", "captain", false],
@@ -63,22 +70,22 @@ type End = keyof typeof ENDS;
 type Kind = "marked" | "effect" | "gap" | "check";
 type Consent = { kind: Kind; end: End };
 
-/** The ends a kind can reach: a marked yes is its card, so it never waits unasked and a closed or emptied card ends it. The app refuses a script's press of a validation card's yes. */
+/** The ends a kind can reach: a marked yes is its card, so it never waits unasked and a closed or emptied card ends it. The app refuses a script's press of a validation card's yes, and any press on one that came back after a put-off in words. */
 const endsOf = (kind: Kind): End[] =>
   (Object.keys(ENDS) as End[]).filter((end) => {
     if (end === "taken back") return kind === "marked" || kind === "check";
-    if (end === "script") return kind === "marked";
+    if (end === "script" || end.startsWith("back in words, then")) return kind === "marked";
     if (end === "yes, then moved" || end === "yes, then reworded") return kind === "effect";
     if (end === "later, then dropped") return kind !== "marked";
     if (end === "later, then answered") return kind === "check" || kind === "gap";
-    return kind !== "marked" || (end !== "unasked" && end !== "note");
+    return kind !== "marked" || (end !== "unasked" && !end.endsWith("note"));
   });
 const waits = ({ kind, end }: Consent) =>
   ENDS[end][2] && (kind !== "marked" || ENDS[end][0] !== "withdrawn");
 /** These consents as they end: the app closes every card of a task still up, an earlier one included. */
 const ended = (consents: readonly Consent[]): Consent[] =>
   consents.map((consent, at) =>
-    ["open", "aside", "note", "back", "back in words"].includes(consent.end) &&
+    ["open", "aside", "note", "back", "back in words", "back, then note"].includes(consent.end) &&
     consents.slice(at + 1).some((later) => later.end === "app's close")
       ? { ...consent, end: "app's close" }
       : consent,
@@ -87,7 +94,9 @@ const ended = (consents: readonly Consent[]): Consent[] =>
 const EACH = (["marked", "effect", "gap", "check"] as const).flatMap((kind) =>
   endsOf(kind).map((end): Consent[] => [{ kind, end }]),
 );
-const PAIRED = endsOf("effect").filter((end) => end !== "yes, then moved");
+const PAIRED = endsOf("effect").filter(
+  (end) => end !== "yes, then moved" && !end.startsWith("back in words, then"),
+);
 const PAIRS = PAIRED.map((first) =>
   PAIRED.map((second): Consent[] => [
     { kind: "effect", end: first },
@@ -214,7 +223,7 @@ async function played(consents: readonly Consent[]) {
     else if (end === "crewmate's close")
       await spec.onCloseCard({ cardId: id, reason: "Not needed." });
     else if (end === "app's close") h.supervisor.cards.retireTaskCards(taskId, "the work changed");
-    else if (end === "back in words") {
+    else if (end.startsWith("back in words")) {
       h.supervisor.cardActions.replyToCard(id, "Ask me again when I say so.");
       await tick();
       const answersMessage = askedOn(h.supervisor, id);
@@ -227,13 +236,18 @@ async function played(consents: readonly Consent[]) {
       expect(told).toContain("puts the card off");
     } else if (end === "taken back" || end.startsWith("yes"))
       h.supervisor.cardActions.act(id, "yes", "chrome");
-    else if (end === "back" || end.startsWith("later"))
+    else if (end.startsWith("back") || end.startsWith("later"))
       h.supervisor.cardActions.act(id, "later", "chrome");
     else if (end === "no") h.supervisor.cardActions.act(id, "no", "chrome");
     await tick();
-    if (end === "back" || end === "back in words") {
+    if (end.startsWith("back")) {
       expect(h.supervisor.cards.get(id)).toBeUndefined();
       expect(h.supervisor.cards.putOffs.raiseCard(id)).toBe(true);
+      if (end.endsWith("then yes")) h.supervisor.cardActions.act(id, "yes", "chrome");
+      if (end.endsWith("then no")) h.supervisor.cardActions.act(id, "no", "chrome");
+      if (end.endsWith("then note"))
+        await spec.onCard({ id: ask.id, title: "Noted", body: "<p>Noted.</p>", actions: [] });
+      await tick();
     }
     if (end === "yes, then moved") {
       vi.mocked(h.workspace.branchHead).mockResolvedValue(NEXT_HEAD);
@@ -301,6 +315,7 @@ async function holds(consents: readonly Consent[]) {
       ids[at] ? one.card === ids[at] : one.request === `ask-${at}`,
     );
     expect([told, at, standing?.state, standing?.by]).toEqual([told, at, state, by]);
+    if (state === "declined") expect(standing?.words).toContain('they chose "Not now" and not');
     const card = reads[at];
     if (card) expect([told, card.consent]).toEqual([told, standing]);
     for (const words of [standing?.words, ...(card ? [card.body] : [])]) {
@@ -324,7 +339,7 @@ async function holds(consents: readonly Consent[]) {
 
 describe("each consent a task asks for, over every way it can stand", () => {
   it("covers each kind's ends and every pair of two effects' ends", () => {
-    expect([EACH.length, PAIRS.flat().length]).toEqual([52, 169]);
+    expect([EACH.length, PAIRS.flat().length]).toEqual([65, 256]);
   });
 
   it.each(EACH.map((consents) => [consents[0]?.kind, consents[0]?.end, consents] as const))(

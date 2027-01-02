@@ -213,23 +213,32 @@ type RequestCard = {
   putOff: boolean;
   /** The answer on the request is a choice that puts the card off, which says no to nothing. */
   setAside: boolean;
+  /** The captain's own choice that closed it while it offered the request's yes, when that was no put-off. */
+  chose?: { yes: boolean; label: string } | undefined;
   /** Who wrote the card, and so who took the question off one still up. */
   author: ConsentBy;
 };
 
-/** Where a request nobody answered stands, from the card it was asked on. */
-function unansweredState(card: RequestCard | undefined): { state: OneState; by: ConsentBy } {
+/** Where one request stands; `chose` is the button that turned it down, when its own record holds another. */
+type RequestStands = { state: OneState; by: ConsentBy; chose?: string };
+
+/** Where a request with no answer on its record stands, from the card it was asked on. */
+function unansweredState(card: RequestCard | undefined): RequestStands {
   if (!card || card.asks)
     // i18n-exempt: served to the model, never shown.
     return { state: card ? "waiting" : "unasked", by: "nobody yet" };
   if (card.putOff) return { state: "put-off", by: "captain" };
+  if (card.chose)
+    return card.chose.yes
+      ? { state: "not-kept", by: "captain" }
+      : { state: "declined", by: "captain", chose: card.chose.label };
   if (!card.ending) return { state: "withdrawn", by: card.author };
   return { state: "withdrawn", by: card.ending.by ? ENDED_BY[card.ending.by] : "unknown" };
 }
 
 /**
- * Where one recorded request stands, from its own state and, while nobody
- * answered it, the card it was asked on. `kept` says whether the yes an
+ * Where one recorded request stands, from its own state and, while that holds
+ * no answer to it, the card it was asked on. `kept` says whether the yes an
  * approved check rests on is still on the task's list, and `acts` whether an
  * approved effect could still start on its yes (`approvalStillActs`).
  */
@@ -237,18 +246,13 @@ export function requestState(
   permission: Pick<ValidationPermission, "state" | "answer" | "request">,
   card: RequestCard | undefined,
   { kept, acts }: { kept: boolean; acts: boolean },
-): { state: OneState; by: ConsentBy } {
+): RequestStands {
   switch (permission.state) {
     case "requested":
       return unansweredState(card);
-    case "declined": {
-      // A button that puts the card off records its request declined, so unless a
-      // later choice ended the card, the request stands as an unanswered one.
-      const chose = card?.ending?.how === "chose" && card.ending.by === "captain";
-      return card?.setAside && (card.putOff || !chose)
-        ? unansweredState(card)
-        : { state: "declined", by: "captain" };
-    }
+    case "declined":
+      // A button that puts the card off records its request declined, yet says no to nothing.
+      return card?.setAside ? unansweredState(card) : { state: "declined", by: "captain" };
     case "expired":
       return permission.answer
         ? { state: "lapsed", by: "captain" }
@@ -297,7 +301,7 @@ function requestYes(
 
 /** The words for a card's requests that stand alike. */
 function requestsWords(
-  { state, by }: { state: OneState; by: ConsentBy },
+  { state, by, chose }: RequestStands,
   alike: readonly ValidationPermission[],
   label: string,
   listed: boolean,
@@ -315,9 +319,9 @@ function requestsWords(
     asked: `What it ${state === "waiting" || state === "unasked" ? "asks" : "asked"} for: ${alike.map((one) => requestAsks(one, mark)).join("; ")}.`,
     kept: `"${mark(answer?.label ?? "")}", for ${alike.map((one) => requestYes(one, mark)).join("; ")}.`,
     chose:
-      answer?.action === approval
+      chose === undefined && answer?.action === approval
         ? `${button} without ticking this`
-        : `"${mark(answer?.label ?? "")}" and not ${button}`,
+        : `"${mark(chose ?? answer?.label ?? "")}" and not ${button}`,
   });
 }
 
@@ -370,7 +374,7 @@ type ConsentCard = Pick<Card, "id" | "taskId" | "author">;
 
 export type ConsentHost = {
   tasks: Pick<TaskService, "get" | "eventsOfKindBetween">;
-  cardStore: Pick<CardStore, "get" | "past" | "lastEmittedOfferAt" | "observations">;
+  cardStore: Pick<CardStore, "get" | "past" | "lastEmittedOfferAt" | "observations" | "offer">;
   /** The card as the captain's stack holds it; undefined once it closed. */
   openCard(cardId: string): Card | undefined;
   /** The author's own words inside a line, marked when an unsafe data reader wrote them. */
@@ -462,7 +466,7 @@ export class ConsentCards {
     const requested = this.permissions(record).flatMap((one): OpenConsent[] => {
       if (one.state !== "requested" && one.state !== "declined") return [];
       const { state } = requestState(one, this.requestCard(one), this.yesOf(record, one));
-      if (state === "declined") return [];
+      if (state === "declined" || state === "not-kept") return [];
       // A put-off by a button is recorded as declined, yet it asks as any unanswered request does.
       if (state !== "waiting" && !this.stillAsks(record, { ...one, state: "requested" })) return [];
       // i18n-exempt: served to the model, never shown.
@@ -531,7 +535,8 @@ export class ConsentCards {
       : "";
     return [...groups.values()].map(({ stands, alike }, at, all) => ({
       card: id,
-      ...stands,
+      state: stands.state,
+      by: stands.by,
       words: `${requestsWords(stands, alike, label, asked.length > 1, mark)}${at === all.length - 1 ? still : ""}`,
     }));
   }
@@ -562,14 +567,25 @@ export class ConsentCards {
     const { card } = decision;
     const open = this.host.openCard(card);
     const past = open ? undefined : this.host.cardStore.past(card);
-    const actions = (past ?? open)?.actions ?? [];
+    // Its author may have taken the buttons off since, so the version it was asked on says what the answer chose.
+    const asked = answer && this.host.cardStore.offer(card, decision.offer)?.payload.actions;
+    const putOff = past !== undefined && putsOff(past.actions, past.ending.actionId);
+    const { how, by, actionId, label } = past?.ending ?? {};
+    const chose =
+      !putOff &&
+      how === "chose" &&
+      by === "captain" &&
+      past?.actions.some((action) => action.id === decision.action) === true;
     return {
       asks:
         stackAsks({ get: (id) => this.host.openCard(id) })(decision) ||
         (open !== undefined && this.cameBack(decision, open)),
       ending: past?.ending,
-      putOff: past !== undefined && putsOff(actions, past.ending.actionId),
-      setAside: putsOff(actions, answer?.action),
+      putOff,
+      setAside: putsOff(asked ?? (past ?? open)?.actions ?? [], answer?.action),
+      ...(chose
+        ? { chose: { yes: actionId === decision.action, label: label ?? actionId ?? "" } }
+        : {}),
       // i18n-exempt: served to the model, never shown.
       author: this.saved(card)?.author === "firstmate" ? "first mate" : "crewmate",
     };

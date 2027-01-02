@@ -26,8 +26,8 @@ export class HomePersonalSet {
   private readonly digests: PersonalDigests = new Map();
   /** The skills and hook copies last left out for their size, named in the log once each time they change. */
   private left = "";
-  /** The plugin setting as last read, kept when a later read fails. */
-  private pluginSetting: EnabledClaudePlugins | undefined;
+  /** Coalesces concurrent `current()` calls for the same view so a burst runs one scan. */
+  private readonly pendingCurrent = new Map<string, Promise<{ version: PersonalVersion }>>();
 
   constructor(
     private readonly options: {
@@ -59,11 +59,14 @@ export class HomePersonalSet {
     return hooks && this.options.hooks?.enabled() ? this.options.hooks.files() : [];
   }
 
+  /** The plugin setting as last read, kept when a later read fails. */
+  private pluginSetting: EnabledClaudePlugins | undefined;
+
   /** The set's version from what it holds: the person's own files only while their switch is on. */
-  private versionOf(
+  private async versionOf(
     enabled: EnabledClaudePlugins | undefined,
     extra: readonly PersonalFile[],
-  ): { version: string; files: number; left: string[] } {
+  ): Promise<{ version: string; files: number; left: string[] }> {
     if (this.options.enabled())
       return personalSetVersion(this.home(), this.digests, enabled, extra);
     const fit = extraWithinBudget(extra);
@@ -86,12 +89,23 @@ export class HomePersonalSet {
    * no hook copies (`personal-hooks`), since when the home has had its set.
    */
   async current(plugins = true, hooks = true): Promise<{ version: PersonalVersion }> {
-    const enabled = await this.plugins();
-    const { version, files, left } = this.versionOf(enabled, this.hookFiles(true));
-    const seen = this.seen(version, files, left);
-    if (plugins && hooks) return { version: seen };
-    const part = this.versionOf(plugins ? enabled : undefined, this.hookFiles(hooks));
-    return { version: { ...seen, version: part.version, files: part.files } };
+    const key = `${plugins}:${hooks}`;
+    const existing = this.pendingCurrent.get(key);
+    if (existing) return existing;
+    const promise = (async () => {
+      const enabled = await this.plugins();
+      const { version, files, left } = await this.versionOf(enabled, this.hookFiles(true));
+      const seen = this.seen(version, files, left);
+      if (plugins && hooks) return { version: seen };
+      const part = await this.versionOf(plugins ? enabled : undefined, this.hookFiles(hooks));
+      return { version: { ...seen, version: part.version, files: part.files } };
+    })();
+    this.pendingCurrent.set(key, promise);
+    try {
+      return await promise;
+    } finally {
+      if (this.pendingCurrent.get(key) === promise) this.pendingCurrent.delete(key);
+    }
   }
 
   /** The set now, read whole, with the version its bytes make: what is sent. */

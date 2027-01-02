@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import {
+import fs, {
   closeSync,
   constants,
   fstatSync,
@@ -19,8 +19,15 @@ import {
   insidePlugin,
   PLUGIN_MANIFEST,
   PLUGIN_SET_ROOT,
+  turnedOnClaudePlugins,
 } from "../claude/claudePlugins";
-import { personalResources } from "./personalResources";
+import { INFINITARY_COMMAND } from "../integrations/commandWords";
+import {
+  PERSONAL_FILE_BYTES,
+  PERSONAL_INSTRUCTION_FILES,
+  personalResources,
+} from "./personalResources";
+import { skillFoldersAsync } from "./projectResources";
 
 /**
  * The home's personal instructions and skills as one set (docs/personal-resources.md,
@@ -353,41 +360,266 @@ export function extraWithinBudget(extra: readonly PersonalFile[]): {
   return { files, bytes, left };
 }
 
+const stampOf = (stat: Stats): string =>
+  `${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeMs}:${stat.ctimeMs}:${stat.mode}`;
+
 /**
  * Each file's own fingerprint by what its listing saw (`Listed.stamp`), so
  * the home reads again only a file that changed since it last asked.
  */
-export type PersonalDigests = Map<string, { stamp: string; sha: string }>;
+export type PersonalDigests = Map<string, { stamp: string; sha: string; bytes?: number }>;
+
+async function listAsync(
+  dir: string,
+  base: string,
+  out: Listed[],
+  budget: number,
+  seen: Set<string> = new Set(),
+  skip: ReadonlySet<string> = NEVER_SENT,
+  prefix = "",
+  within?: string,
+): Promise<number | undefined> {
+  let real: string;
+  try {
+    real = await fs.promises.realpath(dir);
+  } catch {
+    return 0;
+  }
+  if (seen.has(real)) return 0;
+  seen.add(real);
+  let bytes = 0;
+  let names: string[];
+  try {
+    names = (await fs.promises.readdir(dir)).sort();
+  } catch {
+    return 0;
+  }
+  for (const name of names) {
+    if (skip.has(name)) continue;
+    const path = join(dir, name);
+    if (within !== undefined && !insidePlugin(within, path)) continue;
+    let stat: Stats;
+    try {
+      stat = await fs.promises.stat(path);
+    } catch {
+      continue;
+    }
+    if (stat.isDirectory()) {
+      const inside = await listAsync(path, base, out, budget - bytes, seen, skip, prefix, within);
+      if (inside === undefined) return undefined;
+      bytes += inside;
+    } else if (stat.isFile()) {
+      bytes += stat.size;
+      if (bytes > budget) return undefined;
+      out.push({
+        path: prefix + posix(relative(base, path)),
+        abs: path,
+        exec: (stat.mode & 0o111) !== 0,
+        stamp: stampOf(stat),
+        size: stat.size,
+        ...(within !== undefined ? { within } : {}),
+      });
+    }
+  }
+  if (within !== undefined) seen.delete(real);
+  return bytes;
+}
+
+async function listPluginAsync(
+  plugin: { id: string; root: string },
+  out: Listed[],
+  budget: number,
+  prefix = `${PLUGIN_SET_ROOT}/${plugin.id}/`,
+): Promise<number | undefined> {
+  const own = Array.from(new Set([PLUGIN_MANIFEST, ...carriedPluginEntries(plugin.root)]));
+  const listed: Listed[] = [];
+  const seen = new Set<string>();
+  let bytes = 0;
+  for (const entry of own) {
+    const path = join(plugin.root, entry);
+    if (!insidePlugin(plugin.root, path)) continue;
+    let stat: Stats;
+    try {
+      stat = await fs.promises.stat(path);
+    } catch {
+      continue;
+    }
+    if (stat.isDirectory()) {
+      const inside = await listAsync(
+        path,
+        plugin.root,
+        listed,
+        budget - bytes,
+        seen,
+        NEVER_SENT_FROM_PLUGINS,
+        prefix,
+        plugin.root,
+      );
+      if (inside === undefined) return undefined;
+      bytes += inside;
+    } else if (stat.isFile()) {
+      bytes += stat.size;
+      if (bytes > budget) return undefined;
+      listed.push({
+        path: prefix + posix(entry),
+        abs: path,
+        exec: (stat.mode & 0o111) !== 0,
+        stamp: stampOf(stat),
+        size: stat.size,
+        within: plugin.root,
+      });
+    }
+  }
+  out.push(...listed);
+  return bytes;
+}
+
+async function readPluginFileAsync(
+  root: string,
+  path: string,
+  size: number,
+): Promise<{ data: Buffer; mode: number }> {
+  const own = await fs.promises.realpath(path);
+  if (!insidePlugin(root, own)) throw new Error(`${path} leads outside the plugin`);
+  const handle = await fs.promises.open(own, PLUGIN_FILE_OPEN);
+  try {
+    const opened = await handle.stat();
+    const named = await fs.promises.stat(own);
+    if (
+      !opened.isFile() ||
+      opened.size > size ||
+      opened.ino !== named.ino ||
+      opened.dev !== named.dev ||
+      (await fs.promises.realpath(own)) !== own ||
+      !insidePlugin(root, own)
+    )
+      throw new Error(`${path} changed while it was read`);
+    const data = Buffer.alloc(size + 1);
+    let read = 0;
+    while (read < data.length) {
+      const { bytesRead } = await handle.read(data, read, data.length - read, read);
+      if (bytesRead === 0) break;
+      read += bytesRead;
+    }
+    return { data: withinListing(path, data, read, size), mode: opened.mode };
+  } finally {
+    await handle.close();
+  }
+}
+
+const readListedAsync = async (file: Listed): Promise<Buffer> =>
+  file.within !== undefined
+    ? (await readPluginFileAsync(file.within, file.abs, file.size)).data
+    : fs.promises.readFile(file.abs);
+
+async function isSkillFile(dir: string): Promise<boolean> {
+  try {
+    const stat = await fs.promises.stat(join(dir, "SKILL.md"));
+    return stat.isFile() && stat.size <= PERSONAL_FILE_BYTES;
+  } catch {
+    return false;
+  }
+}
 
 /**
- * The home's set's fingerprint now, reading only the files whose listing
- * changed since `digests` saw them; `digests` keeps what it read for next time.
+ * The home's set's fingerprint now, running off the main thread and reading
+ * only the files whose listing stamp (`mtimeMs`, `size`, etc.) changed since
+ * `digests` saw them; `digests` keeps what it read for next time.
  * `enabled` is the plugin setting the home read (`claudePlugins.ts`); without
  * it, the set carries no plugin.
  */
-export function personalSetVersion(
+export async function personalSetVersion(
   home: string,
   digests: PersonalDigests,
   enabled: EnabledClaudePlugins | undefined,
   extra: readonly PersonalFile[] = [],
-): { version: string; files: number; left: string[] } {
+): Promise<{ version: string; files: number; left: string[] }> {
   const fit = extraWithinBudget(extra);
-  const { instructions, listed, left: skills } = listSet(home, enabled, fit.bytes);
-  const left = [...fit.left, ...skills];
+  let bytes = fit.bytes;
   const entries: [string, string, boolean][] = fit.files.map((file) => [
     file.path,
     sha(file.data),
     file.exec,
   ]);
-  if (instructions) entries.push([instructions.path, sha(instructions.data), false]);
   const kept = new Set<string>();
+
+  for (const name of PERSONAL_INSTRUCTION_FILES) {
+    const abs = join(home, name);
+    let stat: Stats;
+    try {
+      stat = await fs.promises.stat(abs);
+    } catch {
+      continue;
+    }
+    if (!stat.isFile() || stat.size > PERSONAL_FILE_BYTES) continue;
+    const stamp = stampOf(stat);
+    let known = digests.get(abs);
+    if (known?.stamp !== stamp || known.bytes === undefined) {
+      let raw: string;
+      try {
+        raw = await fs.promises.readFile(abs, "utf8");
+      } catch {
+        continue;
+      }
+      const data = Buffer.from(raw.replace(/^\uFEFF/, ""), "utf8");
+      known = { stamp, sha: sha(data), bytes: data.length };
+      digests.set(abs, known);
+    }
+    kept.add(abs);
+    entries.push([posix(relative(home, abs)), known.sha, false]);
+    bytes += known.bytes;
+    break;
+  }
+
+  const listed: Listed[] = [];
+  const skillsLeft: string[] = [];
+  const folders = await skillFoldersAsync([
+    join(home, ".agents", "skills"),
+    join(home, ".claude", "skills"),
+  ]);
+  const skillNames: string[] = [];
+  for (const skill of folders.filter((s) => s.name !== INFINITARY_COMMAND).slice(0, 256)) {
+    if (!(await isSkillFile(skill.dir))) continue;
+    skillNames.push(skill.name);
+    const own: Listed[] = [];
+    const size = await listAsync(skill.dir, home, own, PERSONAL_SET_BUDGET_BYTES - bytes);
+    if (size === undefined) {
+      skillsLeft.push(skill.name);
+      continue;
+    }
+    listed.push(...own);
+    bytes += size;
+  }
+
+  if (enabled) {
+    const taken = new Set([INFINITARY_COMMAND, ...skillNames]);
+    for (const plugin of turnedOnClaudePlugins(home, enabled)) {
+      const ownSkills: { name: string; dir: string }[] = [];
+      for (const skill of plugin.skills) {
+        if (taken.has(skill.name)) continue;
+        if (!(await isSkillFile(skill.dir))) continue;
+        taken.add(skill.name);
+        ownSkills.push(skill);
+      }
+      if (ownSkills.length === 0) continue;
+      const size = await listPluginAsync(
+        { ...plugin, skills: ownSkills },
+        listed,
+        PERSONAL_SET_BUDGET_BYTES - bytes,
+      );
+      if (size === undefined) skillsLeft.push(plugin.id);
+      else bytes += size;
+    }
+  }
+
+  const left = [...fit.left, ...skillsLeft];
   for (const file of listed) {
     kept.add(file.abs);
     let known = digests.get(file.abs);
     if (known?.stamp !== file.stamp) {
       let data: Buffer;
       try {
-        data = readListed(file);
+        data = await readListedAsync(file);
       } catch {
         continue;
       }

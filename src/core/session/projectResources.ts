@@ -1,4 +1,5 @@
 import { readdirSync, statSync } from "node:fs";
+import * as fsp from "node:fs/promises";
 import { join } from "node:path";
 import type { SkippedProjectFile } from "@shared/skippedProjectFiles";
 import { type InsideLimits, InsideReads } from "./insideReads";
@@ -199,6 +200,29 @@ export function skillFolders(roots: string[]): { name: string; dir: string }[] {
       const dir = join(root, name);
       try {
         if (statSync(join(dir, "SKILL.md")).isFile()) found.set(name, dir);
+      } catch {
+        // Not a skill folder.
+      }
+    }
+  }
+  return [...found].map(([name, dir]) => ({ name, dir }));
+}
+
+/** Async `skillFolders` for off-main-thread personal set version checks. */
+export async function skillFoldersAsync(roots: string[]): Promise<{ name: string; dir: string }[]> {
+  const found = new Map<string, string>();
+  for (const root of roots) {
+    let entries: string[];
+    try {
+      entries = await fsp.readdir(root);
+    } catch {
+      continue;
+    }
+    for (const name of entries.sort()) {
+      if (name.startsWith(".") || found.has(name)) continue;
+      const dir = join(root, name);
+      try {
+        if ((await fsp.stat(join(dir, "SKILL.md"))).isFile()) found.set(name, dir);
       } catch {
         // Not a skill folder.
       }

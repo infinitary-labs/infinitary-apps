@@ -208,7 +208,7 @@
   "cardBrowserBlockedLocalHeld": "Infinitary bloqueó {site}, un programa en la computadora del navegador. Devuelve el control y el tripulante podrá dejar que la página llegue a él.",
   "cardBrowserBlockedPolicy": "Tu organización bloqueó {site} en los navegadores de tareas.",
   "cardBrowserBlockedPrivate": "Infinitary bloqueó {site}, una dirección de una red privada. Un navegador de tarea llega a un sitio privado solo por su nombre, cuando permites ese nombre en Ajustes.",
-  "cardBrowserChromeAway": "Tu Chrome está abierto, pero la extensión de Infinitary no responde. Inténtalo de nuevo en un momento.",
+  "cardBrowserChromeAway": "Tu Chrome está abierto, pero la extensión de Infinitary no responde. Cuando responda, pide al tripulante que vuelva a preguntar.",
   "cardBrowserChromeClosed": "Tu Chrome está cerrado.",
   "cardBrowserChromeHeld": "Infinitary soltó la pestaña, así que nada de lo que hagas ahí se escucha ni se registra.",
   "cardBrowserChromeHeldPage": "Esta pestaña es tuya, en tu Chrome en {computer}.",

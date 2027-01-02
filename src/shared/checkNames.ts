@@ -81,6 +81,14 @@ function lastPart(name: string): string {
   return detail === undefined ? last : `${last} (${detail})`;
 }
 
+/**
+ * A check's own name: its last path part, without the " · " words before it. A check a project
+ * adds to run a failed one's tests again is often named by words before this.
+ */
+export function ownCheckName(name: string): string {
+  return lastPart(name).split(" · ").at(-1)?.trim() || name;
+}
+
 /** The leading " · " words every one of `parts` repeats, which name none of them; "" for one alone. */
 function repeatedLead(parts: readonly string[]): string {
   if (parts.length < 2) return "";

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "held-batch-checks-end",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A held batch no longer waits after its checks have finished",
+      "body": "When a check failed in a batch of your approved changes, the crewmate repairing it was told of the first failure only. If its own fix was already approved, nothing told it when the other checks finished, and the batch could sit ready while nobody came back to it. Now that crewmate hears once the last check ends, with every failed check and what its rerun showed. If a batch still has nothing moving it, your first mate is told.",
+      "noPicture": "No view changes: this is about when a crewmate and your first mate are told.",
+      "noDocsSite": "The Projects page already says your first mate hears once when nothing moves a held batch, and no page says when a crewmate is told of a batch's checks.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

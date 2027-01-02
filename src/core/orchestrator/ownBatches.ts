@@ -1,9 +1,11 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 import {
+  type BatchAsks,
   type BatchChange,
   type BatchesView,
   type BatchHoldRow,
   type BatchSendBack,
+  batchRepairOf,
   type OpenBatch,
   repairNow,
 } from "@shared/batches";
@@ -525,6 +527,46 @@ export function createOwnBatches(owners: {
           facts: { ...facts, fix: tasks.get(trial.task)?.key || trial.task },
         });
     },
+    checksEnded: ({ repo, open, trial, awaits, failed, cancelled, recovered }) => {
+      const head = trial?.head ?? open.head;
+      const repair = heldRepair(open, owners.repos.get(repo.id)?.batchAsks);
+      const label =
+        open.number === undefined
+          ? undefined
+          : forgeFor(repo).label({
+              number: open.number,
+              branch: open.branch,
+              headSha: head,
+              url: null,
+            });
+      for (const taskId of new Set([trial?.task, repair?.taskId])) {
+        const told = taskId ? tasks.get(taskId) : undefined;
+        if (!told || TaskService.isClosed(told)) continue;
+        owners.inbox.enqueue(told.id, {
+          facts: {
+            kind: "batch-checks-ended",
+            head,
+            ...(label ? { change: label } : {}),
+            ...(open.url ? { url: open.url } : {}),
+            failed,
+            ...(cancelled.length ? { cancelled } : {}),
+            ...(recovered.length ? { recovered } : {}),
+            ...(!trial && repair?.own ? { own: true as const } : {}),
+            ...(!trial && awaits ? { awaits } : {}),
+            ...(trial
+              ? {
+                  trial: {
+                    held: open.head,
+                    ...(told.id === trial.task
+                      ? {}
+                      : { fix: tasks.get(trial.task)?.key || trial.task }),
+                  },
+                }
+              : {}),
+          },
+        });
+      }
+    },
     confirmedFix: (repo, taskId) => {
       const record = tasks.get(taskId);
       if (!record?.branch || record.repoId !== repo.id || TaskService.isClosed(record))
@@ -855,6 +897,29 @@ function tellStalled(
       );
     }
   });
+}
+
+/** A held batch's repair, one filed since its record was saved included (`batchRepairOf`). */
+function heldRepair(
+  open: OpenBatch,
+  asks: BatchAsks | undefined,
+): ReturnType<typeof batchRepairOf> {
+  const repair = repairNow(open, asks);
+  return batchRepairOf(repair ? { ...open, repair } : open, undefined);
+}
+
+/**
+ * Whether `taskId` repairs the batch its project holds now: its recorded repair, or the crewmate
+ * of a batch of one. A run that task watches then bears on its answer, whatever branch it is on.
+ */
+export function repairsHeldBatch(
+  owners: Pick<Parameters<typeof runBatchFacts>[0], "tasks" | "repos" | "batches">,
+  taskId: string,
+): boolean {
+  const repoId = owners.tasks.get(taskId)?.repoId;
+  const repo = repoId ? owners.repos.get(repoId) : undefined;
+  const open = repo && owners.batches.record(repo.id).open;
+  return Boolean(open?.hold && heldRepair(open, repo?.batchAsks)?.taskId === taskId);
 }
 
 /**

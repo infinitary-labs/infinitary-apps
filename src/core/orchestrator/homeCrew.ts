@@ -89,7 +89,7 @@ import { CrewSupervisor } from "./crewSupervisor";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { GithubGatewayService } from "./githubGateway";
 import { unreadableDirectionLine } from "./mergeDirections";
-import { runBatchFacts } from "./ownBatches";
+import { repairsHeldBatch, runBatchFacts } from "./ownBatches";
 import { withPlaceQuestion } from "./placeQuestion";
 import { PurgedFolderHolds, removeLeftPurgedFolders } from "./purgedFolders";
 import { ReaderWebService } from "./readerWeb";
@@ -689,6 +689,7 @@ export function startHomeCrew({
     batchStanding: batches.standing.bind(batches),
     readBatches: (ask) => readBatches({ repos, batches, tasks, board: boardTasks }, ask),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),
+    repairsHeldBatch: (taskId) => repairsHeldBatch({ tasks, repos, batches }, taskId),
     killJobs: (taskId, also) => jobs.killForOwner(taskId, also),
     purgedFolders,
     leftovers: leftoverPrograms,

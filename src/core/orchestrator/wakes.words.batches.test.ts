@@ -560,6 +560,99 @@ const CASES: WordsCases<OwnBatchWakeKind> = {
         "MTR-14's declared fix at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c ran in its held batch #31 (https://github.com/acme/meter/pull/31) before approval, and the batch's checks at 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e, its held version 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0 plus the fix, failed: unit-tests. The batch stays held at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, and nothing merged. MTR-14's crewmate repairs the fix in a new version on 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0; account for these failures as the batch-repair skill says if they change your answer to the hold. An approval of 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c leaves the batch held.",
     },
   ],
+  "batch-checks-ended": [
+    {
+      // Batch #4073 sat ready for 51 minutes: the end of its checks only updated the record.
+      name: "the batch's repair hears what every check came to",
+      wake: {
+        facts: {
+          kind: "batch-checks-ended",
+          head: "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0",
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+          failed: [
+            {
+              name: "Desktop checks / unit-tests",
+              also: [{ name: "Desktop checks / Run again · unit-tests", state: "success" }],
+            },
+            { name: "journeys", also: [] },
+          ],
+          cancelled: ["lint"],
+          recovered: ["build"],
+        },
+      },
+      words:
+        'Every check has ended at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, where batch #31 (https://github.com/acme/meter/pull/31), which your task repairs, is held. Failed: "Desktop checks / unit-tests" ("Desktop checks / Run again · unit-tests", named after it, passed); "journeys". Cancelled: "lint". Did not pass at first and passed when run again: "build". A project may run failed tests again inside the failed check or in a check of its own, so read those results too. It stays held until you answer, and a fix of yours that waits in line for the next batch does not move it. Answer as the batch-repair skill says with infinitary-change-axi check batch: passed naming 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0 when every failed test passed on a rerun there, otherwise a fix, a send-back, or the failed checks run again.',
+    },
+    {
+      // Its version carries changes sent back, so it never merges.
+      name: "the repair hears it while the batch waits for its declared fix",
+      wake: {
+        facts: {
+          kind: "batch-checks-ended",
+          head: "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0",
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+          failed: [{ name: "unit-tests", also: [] }],
+          awaits: true,
+        },
+      },
+      words:
+        'Every check has ended at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, where batch #31 (https://github.com/acme/meter/pull/31), which your task repairs, is held. Failed: "unit-tests". A project may run failed tests again inside the failed check or in a check of its own, so read those results too. It waits for a declared fix after changes were sent back, so account for these results in that fix.',
+    },
+    {
+      // A batch of one has no repair but its own change's crewmate.
+      name: "a batch of one's own crewmate hears what ended after the failure it was told",
+      wake: {
+        facts: {
+          kind: "batch-checks-ended",
+          head: "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0",
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+          failed: [
+            { name: "unit-tests", also: [] },
+            { name: "lint", also: [{ name: "Run again · lint", state: "timed_out" }] },
+          ],
+          own: true,
+        },
+      },
+      words:
+        'Every check has ended at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, where batch #31 (https://github.com/acme/meter/pull/31), which carries only your change, is held. Failed: "unit-tests"; "lint" ("Run again · lint", named after it, timed out). A project may run failed tests again inside the failed check or in a check of its own, so read those results too. It stays held until you answer: fix a failure your change caused in a new version, or, when every failed test passed on a rerun at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, declare that version with infinitary-change-axi check batch passed.',
+    },
+    {
+      // The early run with the declared fix holds nothing of its own, and says the same.
+      name: "the fix's crewmate hears its early run's checks ended",
+      wake: {
+        facts: {
+          kind: "batch-checks-ended",
+          head: "9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e",
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+          failed: [{ name: "unit-tests", also: [] }],
+          trial: { held: "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0" },
+        },
+      },
+      words:
+        'Every check has ended at 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e, which is held batch #31 (https://github.com/acme/meter/pull/31) at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0 plus your declared fix. Failed: "unit-tests". The batch stays held at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0. A project may run failed tests again inside the failed check or in a check of its own, so read those results too. Then repair the fix in a new version, still built on 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, and confirm its story with infinitary-change-axi open again; or, when every failed test passed on a rerun at 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e, declare that version with infinitary-change-axi check batch passed.',
+    },
+    {
+      // The held batch's repair, another task, hears the same.
+      name: "the batch's repair hears the fix's early run ended, with no check failed any more",
+      wake: {
+        facts: {
+          kind: "batch-checks-ended",
+          head: "9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e",
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+          failed: [],
+          recovered: ["unit-tests"],
+          trial: { held: "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0", fix: "MTR-14" },
+        },
+      },
+      words:
+        "Every check has ended at 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e, which is held batch #31 (https://github.com/acme/meter/pull/31) at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0 plus MTR-14's declared fix. No check fails there now. Did not pass at first and passed when run again: \"unit-tests\". The batch stays held at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0. MTR-14's crewmate answers for that fix; account for these results as the batch-repair skill says if they change your answer to the hold.",
+    },
+  ],
   "batch-trial-not-started": [
     {
       // A confirmed fix whose combine left nothing out yet could not be the early run hears why.

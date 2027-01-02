@@ -145,6 +145,7 @@ export class CrewWatch {
           ...(options.readingTurns ? { turns: options.readingTurns } : {}),
           steer: (taskId, wake) => this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER),
           ...(options.readRunBatch ? { batchOf: options.readRunBatch } : {}),
+          ...(options.repairsHeldBatch ? { repairsHeld: options.repairsHeldBatch } : {}),
         })
       : undefined;
     const readCheckWatch = options.readCheckWatch;

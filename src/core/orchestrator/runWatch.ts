@@ -215,6 +215,8 @@ export class RunWatcher {
        * task is not one of its changes (INF-4574): absent where no batch is read.
        */
       batchOf?: (taskId: string, run: WorkflowRun) => RunBatchFacts | undefined;
+      /** Whether the task repairs a batch held now (`repairsHeldBatch`): absent, none is read. */
+      repairsHeld?: (taskId: string) => boolean;
       /**
        * Whether another run of the task's project runs now, not this one
        * (`CheckWatcherHost.othersRunning`): asked only while the watched run
@@ -397,6 +399,7 @@ export class RunWatcher {
       const firstFailure = !watch.failureSeen && failed.length > 0;
       // Read only for a wake: what the app knows of the batch this run checks.
       const batch = finished || firstFailure ? this.host.batchOf?.(taskId, read.run) : undefined;
+      const repairs = finished && this.host.repairsHeld?.(taskId) === true;
       const facts = {
         kind: "run-watch" as const,
         runId: read.run.id,
@@ -405,6 +408,7 @@ export class RunWatcher {
         jobs: failed,
         complete: read.list.complete,
         ...(batch ? { batch } : {}),
+        ...(repairs ? { repairs: true as const } : {}),
       };
       if (finished || timedOut || firstFailure) this.record(taskId, observed());
       if (finished) {

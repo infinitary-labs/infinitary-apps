@@ -58,8 +58,8 @@ export type BatchHoldFacts = {
    * read, when the app cannot say it stopped: its status, its crewmate's
    * activity, whether it waits on something that ends by itself (`waiting`:
    * a watched run or checks, background work, another task, a scheduled
-   * continuation or an allowance reset, never the captain's decision or
-   * Start), the card it waits on and whether that card merges, which for a
+   * continuation or an allowance reset, never the captain's decision, Start
+   * or its own fix's place in the batch line), the card it waits on and whether that card merges, which for a
    * repair is its fix waiting for approval. The board lists every open
    * task, so a repair it no longer lists reads as closed.
    */
@@ -92,9 +92,16 @@ export function batchHoldState(facts: BatchHoldFacts): BatchHoldState {
   return repair.own ? "own" : "repairing";
 }
 
-/** The standing waits on a task's board row that end by themselves, so its crewmate is waiting, not stopped. */
-export function waitsByItself(waits: readonly { kind: string }[] | undefined): boolean {
-  return (waits ?? []).some((wait) => wait.kind !== "decision" && wait.kind !== "backlog");
+/**
+ * The standing waits on a task's board row that end by themselves, so its crewmate is waiting, not
+ * stopped. A place in the batch line ends only with a batch, and a held one keeps it open.
+ */
+export function waitsByItself(
+  waits: readonly { kind: string; line?: true }[] | undefined,
+): boolean {
+  return (waits ?? []).some(
+    (wait) => wait.kind !== "decision" && wait.kind !== "backlog" && wait.line !== true,
+  );
 }
 
 /** What `batchHoldFactsOf` reads of an open batch in `batches.list`; `checks` null while unread. */
@@ -117,7 +124,7 @@ export type BatchHoldRow = {
   id: string;
   status: string;
   activity: string | null;
-  waits?: readonly { kind: string }[];
+  waits?: readonly { kind: string; line?: true }[];
   waitingCardId: string | null;
   waitingCardMerges?: true;
 };

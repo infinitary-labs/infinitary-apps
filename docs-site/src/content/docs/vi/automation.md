@@ -47,6 +47,8 @@ Không có gì được gửi đi.
 
 **Công việc đạt tới một tag** xảy ra khi một trong các tag của dự án chứa toàn bộ công việc đã gộp của các tác vụ bạn nêu tên, và nó cho biết đó là tag nào. Bạn có thể đưa ra một mẫu tên tag, chẳng hạn `^v[0-9]`, để chỉ những tag có tên khớp mới được tính. Infinitary kiểm tra mỗi 5 phút, và một tag được tạo khi ứng dụng đang đóng sẽ được tính ở lần kiểm tra tiếp theo.
 
+**Một tác vụ nó đang chờ mở pull request** xảy ra khi một tác vụ mở pull request trong lúc một tác vụ đang mở khác chờ nó, để tác vụ đang chờ có thể bắt đầu trên nhánh đó trước khi gộp. Nó cho biết tác vụ đang chờ, tác vụ được chờ và pull request. Bạn có thể nêu một tác vụ đang chờ theo khóa của nó, chẳng hạn `WEB-12`, để chỉ nghe về những gì nó chờ, hoặc để trống để nghe về mọi tác vụ đang chờ. Nó xảy ra ngay lập tức, và chỉ cho các pull request được mở sau khi bạn bật tự động hóa.
+
 **Câu trả lời của nó thay đổi** theo dõi một lần đọc từ thứ bạn đã kết nối, như một đường dẫn GitHub, một công cụ của máy chủ MCP hay một lần đọc Google, và chỉ chạy khi câu trả lời khác với lần xem trước. Mỗi lần chạy liệt kê các dòng được thêm và số dòng đã mất. **Báo khi** chọn mọi thay đổi hoặc chỉ dòng mới, và **Sau một lần chạy** chờ 15 phút trước lần xem tiếp theo hoặc báo mọi thay đổi. Infinitary xem mỗi phút trên GitHub và GitLab, mỗi 5 phút trên Bitbucket và Google, và chờ lâu như dịch vụ yêu cầu. Một lần đọc cần hỏi bạn trước chỉ được thực hiện khi bạn bật tự động hóa.
 
 Dưới **Khi nào**, Infinitary cho biết một tự động hóa tốn bao nhiêu.

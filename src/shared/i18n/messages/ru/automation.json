@@ -80,6 +80,7 @@
   "automationWhenEventTaskClosed": "Когда в {integration} закрывается задача",
   "automationWhenEventTaskTagged": "Когда работа в {integration} достигает тега",
   "automationWhenEventUnknown": "Когда что-то происходит в интеграции, которая сейчас не подключена",
+  "automationWhenEventWaitPrOpened": "Когда в {integration} задача, которую она ждёт, открывает пул-реквест",
   "automationWhenEventWorkflowRunFailed": "Когда в {integration} выполнение рабочего процесса завершается сбоем",
   "automationWhenEventWorkflowRunFinished": "Когда в {integration} выполнение рабочего процесса завершается",
   "automationWhenEventWorkflowRunSucceeded": "Когда в {integration} выполнение рабочего процесса завершается успешно",

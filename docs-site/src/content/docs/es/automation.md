@@ -47,6 +47,8 @@ No se envía nada.
 
 **El trabajo llega a un tag** ocurre cuando uno de los tags de tu proyecto contiene todo el trabajo fusionado de las tareas que nombras, y dice qué tag es. Puedes dar un patrón de nombre de tag, como `^v[0-9]`, para que solo cuenten los tags cuyo nombre coincide. Infinitary mira cada 5 minutos, y un tag creado mientras la app estaba cerrada cuenta en la siguiente revisión.
 
+**Una tarea a la que espera abre una solicitud de incorporación de cambios** ocurre cuando una tarea abre una solicitud de incorporación de cambios mientras otra tarea abierta la espera, para que la tarea que espera pueda empezar sobre esa rama antes de que se fusione. Nombra la tarea que espera, la tarea a la que espera y la solicitud de incorporación de cambios. Puedes nombrar una tarea que espera por su clave, como `WEB-12`, para enterarte solo de lo que ella espera, o dejarlo vacío para enterarte de cada tarea que espera. Ocurre al momento, y solo para solicitudes de incorporación de cambios abiertas después de que actives la automatización.
+
 **Su respuesta cambia** vigila una lectura de algo que conectaste, como una ruta de GitHub, una herramienta de un servidor MCP o una lectura de Google, y se ejecuta solo cuando su respuesta difiere de la última vez que miró. Cada ejecución lista las líneas añadidas y cuántas desaparecieron. **Avisar cuando** elige cualquier cambio o solo líneas nuevas, y **Tras una ejecución** espera 15 minutos antes de volver a mirar o avisa de cada cambio. Infinitary mira cada minuto en GitHub y GitLab y cada 5 minutos en Bitbucket y Google, y espera lo que el servicio pida. Una lectura que te pregunta antes solo se hace cuando activas la automatización.
 
 En **Cuándo**, Infinitary dice cuánto cuesta una automatización.

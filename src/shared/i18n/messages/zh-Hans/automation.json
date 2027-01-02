@@ -68,6 +68,7 @@
   "automationWhenEventTaskClosed": "{integration} 中有任务关闭时",
   "automationWhenEventTaskTagged": "{integration} 中的工作进入标签时",
   "automationWhenEventUnknown": "当前未连接的集成中发生某事时",
+  "automationWhenEventWaitPrOpened": "{integration} 中所等待的任务打开拉取请求时",
   "automationWhenEventWorkflowRunFailed": "{integration} 中工作流运行失败时",
   "automationWhenEventWorkflowRunFinished": "{integration} 中工作流运行结束时",
   "automationWhenEventWorkflowRunSucceeded": "{integration} 中工作流运行成功时",

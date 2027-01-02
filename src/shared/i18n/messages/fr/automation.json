@@ -76,6 +76,7 @@
   "automationWhenEventTaskClosed": "Quand une tâche se termine dans {integration}",
   "automationWhenEventTaskTagged": "Quand le travail atteint un tag dans {integration}",
   "automationWhenEventUnknown": "Quand quelque chose se produit dans une intégration non connectée pour l’instant",
+  "automationWhenEventWaitPrOpened": "Quand une tâche qu'elle attend ouvre une demande de tirage dans {integration}",
   "automationWhenEventWorkflowRunFailed": "Quand une exécution de workflow échoue dans {integration}",
   "automationWhenEventWorkflowRunFinished": "Quand une exécution de workflow se termine dans {integration}",
   "automationWhenEventWorkflowRunSucceeded": "Quand une exécution de workflow réussit dans {integration}",

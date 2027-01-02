@@ -88,6 +88,7 @@
   "automationWhenEventTaskClosed": "عند إغلاق مهمة في {integration}",
   "automationWhenEventTaskTagged": "عند وصول العمل إلى وسم في {integration}",
   "automationWhenEventUnknown": "عند حدوث شيء في تكامل غير متصل الآن",
+  "automationWhenEventWaitPrOpened": "عند فتح مهمة تنتظرها طلب سحب في {integration}",
   "automationWhenEventWorkflowRunFailed": "عند فشل تشغيل سير عمل في {integration}",
   "automationWhenEventWorkflowRunFinished": "عند انتهاء تشغيل سير عمل في {integration}",
   "automationWhenEventWorkflowRunSucceeded": "عند نجاح تشغيل سير عمل في {integration}",

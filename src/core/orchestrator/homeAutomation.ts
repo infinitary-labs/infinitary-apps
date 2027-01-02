@@ -24,7 +24,7 @@ import { type LetWait, letRowsWait } from "./heartbeatHandoffs";
 import type { OfferAnswers } from "./offerAnswers";
 import { waitThroughAutomation } from "./putOffs";
 import { Scheduler, type SchedulerOptions } from "./scheduler";
-import { integrationEvents, withTaskEvents } from "./taskEvents";
+import { integrationEvents, lookOnPullRequest, withTaskEvents } from "./taskEvents";
 import type { WatchGate } from "./watchGate";
 import type { WorkCapacityHost } from "./workCapacity";
 
@@ -166,6 +166,7 @@ export function startHomeAutomation({
     },
   });
   waitThroughAutomation(supervisor.cards.putOffs, scheduler, tasks);
+  lookOnPullRequest(tasks, scheduler);
   supervisor.holdRules.bindRules(scheduler);
   // A crewmate a rule's run started is handed the rule's notes as a file (docs/automation.md, "A rule's notes").
   supervisor.bindRuleNotes(scheduler);

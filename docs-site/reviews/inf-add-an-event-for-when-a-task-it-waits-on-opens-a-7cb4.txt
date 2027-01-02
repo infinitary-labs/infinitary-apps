@@ -1,0 +1,11 @@
+reviewed ar/automation.md #when-it-runs read=bcf8836cd6d980c0 lines=33b8cf6c
+reviewed de/automation.md #when-it-runs read=bcf8836cd6d980c0 lines=33b8cf6c
+reviewed es/automation.md #when-it-runs read=bcf8836cd6d980c0 lines=33b8cf6c
+reviewed fr/automation.md #when-it-runs read=bcf8836cd6d980c0 lines=33b8cf6c
+reviewed ja/automation.md #when-it-runs read=bcf8836cd6d980c0 lines=33b8cf6c
+reviewed ko/automation.md #when-it-runs read=bcf8836cd6d980c0 lines=33b8cf6c
+reviewed pt-br/automation.md #when-it-runs read=bcf8836cd6d980c0 lines=33b8cf6c
+reviewed ru/automation.md #when-it-runs read=bcf8836cd6d980c0 lines=33b8cf6c
+reviewed vi/automation.md #when-it-runs read=bcf8836cd6d980c0 lines=33b8cf6c
+reviewed zh-hans/automation.md #when-it-runs read=bcf8836cd6d980c0 lines=33b8cf6c
+reviewed zh-hant/automation.md #when-it-runs read=bcf8836cd6d980c0 lines=33b8cf6c

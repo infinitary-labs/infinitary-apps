@@ -72,6 +72,7 @@
   "automationWhenEventTaskClosed": "When a task closes in {integration}",
   "automationWhenEventTaskTagged": "When work reaches a tag in {integration}",
   "automationWhenEventUnknown": "When something happens in an integration not connected now",
+  "automationWhenEventWaitPrOpened": "When a task it waits on opens a pull request in {integration}",
   "automationWhenEventWorkflowRunFailed": "When a workflow run fails in {integration}",
   "automationWhenEventWorkflowRunFinished": "When a workflow run finishes in {integration}",
   "automationWhenEventWorkflowRunSucceeded": "When a workflow run succeeds in {integration}",

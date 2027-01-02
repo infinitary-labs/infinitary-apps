@@ -68,6 +68,7 @@
   "automationWhenEventTaskClosed": "Khi một tác vụ đóng lại trong {integration}",
   "automationWhenEventTaskTagged": "Khi công việc đạt tới một tag trong {integration}",
   "automationWhenEventUnknown": "Khi có sự kiện xảy ra trong một tích hợp hiện chưa kết nối",
+  "automationWhenEventWaitPrOpened": "Khi một tác vụ nó đang chờ mở pull request trong {integration}",
   "automationWhenEventWorkflowRunFailed": "Khi một lần chạy workflow thất bại trong {integration}",
   "automationWhenEventWorkflowRunFinished": "Khi một lần chạy workflow kết thúc trong {integration}",
   "automationWhenEventWorkflowRunSucceeded": "Khi một lần chạy workflow thành công trong {integration}",

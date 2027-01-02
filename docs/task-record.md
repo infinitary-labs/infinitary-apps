@@ -1022,6 +1022,7 @@ An event is written once, on its own task, and names the other tasks it concerns
 `TaskService` derives them in the transaction that writes the event, only from the typed links and the declared basis as they stand then, and keeps them in `task_event_concerns` (migration 71): the event, the other task, how the event's task stands to it, and the task a replacement carried it through (`via`).
 `TaskService.concerning` reads them, and that task's Activity shows each as a row naming the task that wrote it (`TaskActivityLine.from`), whose key at the line's end is a link to that task.
 Such a row takes no fold, and it never stands as the task's Now line ("The Now line" below).
+Automation's "A task it waits on opens a pull request" reads a `pr_opened` event's `blocker` concerns to tell each waiting task (`docs/automation.md`).
 
 | Event | Concerns | How it reads there |
 | --- | --- | --- |

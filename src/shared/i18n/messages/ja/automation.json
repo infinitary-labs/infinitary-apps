@@ -68,6 +68,7 @@
   "automationWhenEventTaskClosed": "{integration} でタスクが終了したとき",
   "automationWhenEventTaskTagged": "{integration} で作業がタグに含まれたとき",
   "automationWhenEventUnknown": "現在接続されていない連携で何かが起きたとき",
+  "automationWhenEventWaitPrOpened": "{integration} で待っているタスクがプルリクエストを開いたとき",
   "automationWhenEventWorkflowRunFailed": "{integration} でワークフローの実行が失敗したとき",
   "automationWhenEventWorkflowRunFinished": "{integration} でワークフローの実行が完了したとき",
   "automationWhenEventWorkflowRunSucceeded": "{integration} でワークフローの実行が成功したとき",

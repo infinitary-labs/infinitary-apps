@@ -4,9 +4,11 @@ import {
   TASK_CLOSED_EVENT as TASK_CLOSED_SPEC,
   TASK_EVENTS_ID,
   TASK_TAGGED_EVENT as TASK_TAGGED_SPEC,
+  WAIT_PR_OPENED_EVENT as WAIT_PR_OPENED_SPEC,
 } from "../integrations/appEvents";
 import type { IntegrationEventSpec } from "../integrations/binding";
 import type { IntegrationsService } from "../integrations/service";
+import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { closedIn } from "../tasks/taskCloses";
 import { TaskService } from "../tasks/taskService";
@@ -25,8 +27,14 @@ export { TASK_EVENTS_ID };
 export const TASK_CLOSED_EVENT = TASK_CLOSED_SPEC.name;
 /** One tag holds every merged part of the named tasks (docs/automation.md, "Work reaches a tag"). */
 export const TASK_TAGGED_EVENT = TASK_TAGGED_SPEC.name;
+/** A task another open task waits on opens a pull request (docs/automation.md, "A task it waits on opens a pull request"). */
+export const WAIT_PR_OPENED_EVENT = WAIT_PR_OPENED_SPEC.name;
 
-type TaskReader = { resolve(ref: string): TaskRecord | undefined };
+type TaskReader = {
+  resolve(ref: string): TaskRecord | undefined;
+  /** Offered only by the task record itself, so a reader without it tells no wait_pr_opened. */
+  openedOnWaits?: TaskService["openedOnWaits"];
+};
 
 /** The task keys a task_tagged rule's tasks filter names, split on commas and spaces. */
 export function taggedTaskRefs(filter: Record<string, string> | undefined): string[] {
@@ -60,10 +68,11 @@ function taskEvent(tasks: TaskReader, spec: IntegrationEventSpec): ListenedEvent
     atOnce: true,
     // One tag holding the work is the whole event: its rule completes once it ran.
     ...(spec === TASK_TAGGED_SPEC ? { once: true as const } : {}),
-    // A task key that names no task could only fire at once: refuse it.
+    // A task key that names no task could only fire at once, or never: refuse it.
     checkFilter: (filter) => {
       if (spec.name === TASK_TAGGED_SPEC.name) return taggedFilterRefusal(tasks, filter);
       const ref = filter?.task?.trim() ?? "";
+      if (spec.name === WAIT_PR_OPENED_SPEC.name && !ref) return undefined;
       return tasks.resolve(ref)
         ? undefined
         : `No task is named "${ref}". Name the task by its key.`;
@@ -71,7 +80,50 @@ function taskEvent(tasks: TaskReader, spec: IntegrationEventSpec): ListenedEvent
   };
 }
 
-const TASK_EVENT_SPECS = [TASK_CLOSED_SPEC, TASK_TAGGED_SPEC];
+const TASK_EVENT_SPECS = [TASK_CLOSED_SPEC, TASK_TAGGED_SPEC, WAIT_PR_OPENED_SPEC];
+
+/** What an opening did: opened the pull request, with its link, or pushed the branch that is a batched project's change. */
+function openedChange(event: TaskEvent): string {
+  const data = event.data ?? {};
+  const label = typeof data.changeLabel === "string" && data.changeLabel ? data.changeLabel : "";
+  const url = typeof data.prUrl === "string" ? ` ${data.prUrl}` : "";
+  // i18n-exempt: the event's item, served to the first mate in the rule's prompt
+  if (typeof data.prNumber === "number")
+    return `opened pull request ${label || `#${data.prNumber}`}${url}`;
+  // i18n-exempt: the event's item, served to the first mate in the rule's prompt
+  return label ? `pushed the branch ${label}` : `recorded ${event.text}`;
+}
+
+/**
+ * The pull requests opened since the cursor, the event id the last look
+ * read up to, each once for every open task its opener blocked when it
+ * opened, or only for the filter's waiting task.
+ */
+function openedOnWaitsLook(
+  tasks: TaskReader,
+  cursor: string | null,
+  filter: Record<string, string> | undefined,
+): EventLook {
+  const after = cursor === null ? null : Number(cursor);
+  const read = tasks.openedOnWaits?.(Number.isSafeInteger(after) ? after : null);
+  if (!read) return { cursor: cursor ?? "0", items: [] };
+  const ref = filter?.task?.trim();
+  const only = ref ? (tasks.resolve(ref)?.id ?? null) : undefined;
+  const items = read.opened.flatMap(({ event, waiterId }) => {
+    if (only !== undefined && waiterId !== only) return [];
+    const waiter = tasks.resolve(waiterId);
+    const opener = tasks.resolve(event.taskId);
+    if (!waiter || !opener || TaskService.isClosed(waiter)) return [];
+    return [
+      {
+        id: `opened:${event.id}:${waiter.id}`,
+        // i18n-exempt: the event's item, served to the first mate in the rule's prompt
+        summary: `${waiter.key || waiter.id} ${waiter.title} waits on ${opener.key || opener.id} ${opener.title}, which ${openedChange(event)}`,
+      },
+    ];
+  });
+  return { cursor: String(read.newest), items };
+}
 
 /**
  * The task events as an event rule reaches them. A close look answers the
@@ -82,15 +134,20 @@ const TASK_EVENT_SPECS = [TASK_CLOSED_SPEC, TASK_TAGGED_SPEC];
  * A tag look, offered only with the host's tag waits, answers once one tag
  * holds every merged part of the named tasks (`TagWaits.holding`), read
  * again from git on every look; its rule completes after that one run.
+ * An opened-on-wait look, offered only with the task record's own read,
+ * keeps the newest event id it read as its cursor and answers each pull
+ * request opened since, once for every open task its opener blocked.
  */
 export function taskEvents(tasks: TaskReader, tagged?: Pick<TagWaits, "holding">): SchedulerEvents {
   return {
     find: (integration, event) => {
       const spec = TASK_EVENT_SPECS.find((known) => known.name === event);
       if (spec === TASK_TAGGED_SPEC && !tagged) return undefined;
+      if (spec === WAIT_PR_OPENED_SPEC && !tasks.openedOnWaits) return undefined;
       return isTaskEvents(integration) && spec ? taskEvent(tasks, spec) : undefined;
     },
-    look: async (_integration, event, _cursor, filter): Promise<EventLook> => {
+    look: async (_integration, event, cursor, filter): Promise<EventLook> => {
+      if (event === WAIT_PR_OPENED_EVENT) return openedOnWaitsLook(tasks, cursor, filter);
       if (event === TASK_TAGGED_EVENT) {
         const named = taggedTaskRefs(filter).map((ref) => tasks.resolve(ref));
         const known = named.filter((task): task is TaskRecord => task !== undefined);
@@ -193,6 +250,21 @@ export function withTaskEvents(
       isTaskEvents(integration) ? undefined : others?.refused?.(integration),
     snapshot: () => across(others?.snapshot?.() ?? others),
   };
+}
+
+/**
+ * Every pull request a task opens looks at once at the task events' rules,
+ * as a close does (`lookOnClose`), so a task waiting on its opener hears of
+ * it before the next minute. Returns the unsubscribe.
+ */
+export function lookOnPullRequest(
+  tasks: Pick<TaskService, "onChange">,
+  scheduler: { lookNow(integration: string): void },
+): () => void {
+  return tasks.onChange((change) => {
+    if (change.events.some((event) => event.kind === "pr_opened"))
+      scheduler.lookNow(TASK_EVENTS_ID);
+  });
 }
 
 /**

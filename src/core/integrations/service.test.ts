@@ -18,7 +18,13 @@ import {
   IntegrationsService,
   PanelAsks,
 } from ".";
-import { APP_EVENTS, TASK_CLOSED_EVENT, TASK_EVENTS_ID, TASK_TAGGED_EVENT } from "./appEvents";
+import {
+  APP_EVENTS,
+  TASK_CLOSED_EVENT,
+  TASK_EVENTS_ID,
+  TASK_TAGGED_EVENT,
+  WAIT_PR_OPENED_EVENT,
+} from "./appEvents";
 import type { IntegrationActionSpec, IntegrationBinding } from "./binding";
 import { IntegrationOutcomeUnknown } from "./binding";
 import { OLDER_BUILD_OFF_MAX } from "./store";
@@ -299,7 +305,8 @@ describe("IntegrationsService", () => {
     // The captain's answer on the put-off review: declare "A task closes" in
     // the integrations listing, so Settings → Automation and the agents'
     // integrations tool read and name it, its Task field with it, and
-    // INF-7716's plan, Part 1, "Work reaches a tag" with its tasks and tag fields.
+    // INF-7716's plan, Part 1, "Work reaches a tag" with its tasks and tag fields,
+    // and "A task it waits on opens a pull request" with its optional waiting task.
     const dir = join(scratchDir("fm-integrations-"), "integrations");
     const service = new IntegrationsService({
       bindings: [mcpNames([{ id: "mcp-notes", name: "Notes" }])],
@@ -325,6 +332,12 @@ describe("IntegrationsService", () => {
               { name: "tag", label: "Tag" },
             ],
           },
+          {
+            name: WAIT_PR_OPENED_EVENT.name,
+            label: "A task it waits on opens a pull request",
+            every: 1,
+            filters: [{ name: "task", label: "Waiting task" }],
+          },
         ],
       },
     ]);
@@ -332,7 +345,7 @@ describe("IntegrationsService", () => {
       name: "Tasks",
       id: TASK_EVENTS_ID,
       kind: "app",
-      events: [TASK_CLOSED_EVENT.name, TASK_TAGGED_EVENT.name],
+      events: [TASK_CLOSED_EVENT.name, TASK_TAGGED_EVENT.name, WAIT_PR_OPENED_EVENT.name],
     });
     expect(service.show("tasks")).toMatchObject({
       integration: "Tasks",
@@ -345,6 +358,10 @@ describe("IntegrationsService", () => {
         expect.objectContaining({
           label: "Work reaches a tag",
           listen: expect.stringContaining(`"${TASK_EVENTS_ID}/${TASK_TAGGED_EVENT.name}"`),
+        }),
+        expect.objectContaining({
+          label: "A task it waits on opens a pull request",
+          listen: expect.stringContaining(`"${TASK_EVENTS_ID}/${WAIT_PR_OPENED_EVENT.name}"`),
         }),
       ],
     });

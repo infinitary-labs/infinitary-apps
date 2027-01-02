@@ -644,6 +644,72 @@ export class PhonePickerPreviews {
   }
 }
 
+/** How far back the kept log is read for a Face ID look: the journey asks right after the tap that opened the prompt. */
+const FACE_LOOK_BEFORE_MS = 60_000;
+
+/**
+ * INF-22671: whether the simulator's Face ID prompt is looking for a face now. iOS draws the prompt before it looks, and a
+ * face shown before then is lost: phone runs 52521357404 and 53259799422 showed the unknown face once, right after the
+ * tap, and the prompt never offered Cancel. coreauthd says when each look begins and ends.
+ */
+export class PhoneFaceLooks {
+  private newest = { at: 0, looking: false };
+  private listeners = new Set<() => void>();
+  private readonly recover?: (since: number, signal: AbortSignal) => Promise<object[]>;
+
+  constructor(recover?: (since: number, signal: AbortSignal) => Promise<object[]>) {
+    this.recover = recover;
+  }
+
+  receive(...records: { processImagePath?: string; eventMessage?: string; timestamp?: string }[]) {
+    for (const record of records) this.read(record);
+    // After the last record: an earlier look's beginning is not now when its end follows in the same batch.
+    if (this.newest.looking) for (const began of this.listeners) began();
+  }
+
+  private read(record: { processImagePath?: string; eventMessage?: string; timestamp?: string }) {
+    if (basename(record.processImagePath ?? "") !== "coreauthd") return;
+    const change =
+      /^MechanismPearl\S* (state has changed to 2 on|will stop biometric operation:) <BKMatchPearlOperation/.exec(
+        record.eventMessage ?? "",
+      );
+    const at = phoneLogMilliseconds(record.timestamp ?? "");
+    // A kept-log record older than the newest line heard says nothing of now.
+    if (!change || Number.isNaN(at) || at < this.newest.at) return;
+    this.newest = { at, looking: change[1] !== "will stop biometric operation:" };
+  }
+
+  /** Resolves once a prompt is looking, at once when one already is; a prompt that never looks rejects. */
+  async looking(): Promise<void> {
+    if (this.newest.looking) return;
+    const since = Date.now() - FACE_LOOK_BEFORE_MS;
+    const recovery = new AbortController();
+    let unread = "";
+    await new Promise<void>((resolve, reject) => {
+      const deadline = budgetTimer(
+        () => settle(() => reject(new Error(`No Face ID prompt started looking${unread}`))),
+        30_000,
+      );
+      const settle = (answer: () => void) => {
+        deadline.cancel();
+        this.listeners.delete(began);
+        recovery.abort();
+        answer();
+      };
+      const began = () => settle(resolve);
+      this.listeners.add(began);
+      // The live stream can drop the line, so the kept log is read beside it until the prompt looks.
+      const readKept = async () => {
+        while (this.recover && !recovery.signal.aborted)
+          this.receive(...(await this.recover(since, recovery.signal)));
+      };
+      readKept().catch((error: Error) => {
+        unread = `; the simulator's kept log could not be read: ${error.message}`;
+      });
+    });
+  }
+}
+
 export type PhoneDisplayOutcome =
   | { outcome: "applied" | "missed"; timestamp: string; proof: string }
   | { outcome: "unknown"; reason: string };
@@ -943,7 +1009,8 @@ const UNREADABLE_SHARED_MESSAGE = "<compose failure [shared UUID]>";
 /** Registration subset of INF-355's observe.sh, limited to the runner's own simulator,
  * INF-1477's touch screen attachments, touching contacts that name their screen and ignored touches,
  * INF-1109's registration warnings and unfinished-contact snapshots from the same backboardd,
- * the photo picker's press-and-hold, INF-1785's display changes, and INF-6074's caret taken back. */
+ * the photo picker's press-and-hold, INF-1785's display changes, INF-6074's caret taken back, and each Face ID look's
+ * beginning, misses, match and end (INF-22671). */
 const PHONE_KEYBOARD_LOG_PREDICATE =
   '(process == "backboardd" AND (composedMessage BEGINSWITH "new key command registrations for pid:"' +
   ` OR composedMessage BEGINSWITH "${KEY_EVENT_PREFIX}"` +
@@ -956,6 +1023,8 @@ const PHONE_KEYBOARD_LOG_PREDICATE =
   ` OR (process == "PhotosPicker" AND (composedMessage BEGINSWITH "${PICKER_PREVIEW_LINE}"` +
   ` OR (subsystem == "${PICKER_PREVIEW_SUBSYSTEM}" AND category == "${PICKER_PREVIEW_CATEGORY}")))` +
   ' OR (process == "SpringBoard" AND composedMessage BEGINSWITH "Arbiter changing style from")' +
+  ' OR (process == "coreauthd" AND composedMessage BEGINSWITH "MechanismPearl"' +
+  ' AND composedMessage CONTAINS " <BKMatchPearlOperation")' +
   ' OR (process == "CoreSimulatorBridge" AND composedMessage BEGINSWITH "Saved CategoryName: per-app = 0")' +
   ` OR (process == "${PHONE_APP_PROCESS}" AND (composedMessage BEGINSWITH "Read CategoryName: per-app = 0"` +
   ` OR (subsystem == "${CARET_FIELD_SUBSYSTEM}" AND category == "${CARET_FIELD_CATEGORY}"` +
@@ -987,6 +1056,7 @@ export async function observePhoneKeyboard(options: PhoneKeyboardOptions) {
       stream.keyOutcome(pid, since, until, deadline),
     caret: (pid: number, since: number, deadline: number) => stream.caret(pid, since, deadline),
     preview: (since: number) => stream.preview(since),
+    faceLooking: () => stream.faceLooking(),
     previewLine: (line: string) => stream.previewLine(line),
     appearance: (since: number, style: "light" | "dark", until?: number) =>
       stream.appearance(since, style, until),
@@ -1057,6 +1127,7 @@ async function openPhoneKeyboardStream(options: PhoneKeyboardOptions, append: bo
   const displays = new PhoneDisplayChanges((since) => keptPhoneLog(options, since));
   const keys = new PhoneKeyEvents((since, signal) => keptPhoneLog(options, since, signal));
   const carets = new PhoneCaretChanges((since, signal) => keptPhoneLog(options, since, signal));
+  const faces = new PhoneFaceLooks((since, signal) => keptPhoneLog(options, since, signal));
   const child = spawn(
     "xcrun",
     [
@@ -1155,6 +1226,7 @@ async function openPhoneKeyboardStream(options: PhoneKeyboardOptions, append: bo
           displays.receive(record);
           keys.receive(record);
           carets.receive(record);
+          faces.receive(record);
         } catch {
           /* Non-record log diagnostics are not witnesses. */
         }
@@ -1174,6 +1246,7 @@ async function openPhoneKeyboardStream(options: PhoneKeyboardOptions, append: bo
     // INF-6074: whether the system's keyboard took back the caret a text field took since `since`.
     caret: (pid: number, since: number, deadline: number) => carets.outcome(pid, since, deadline),
     preview: (since: number) => previews.preview(since),
+    faceLooking: () => faces.looking(),
     previewLine: (line: string) => previews.receiveLine(line),
     appearance: (since: number, style: "light" | "dark", until?: number) =>
       displays.appearance(since, style, until),

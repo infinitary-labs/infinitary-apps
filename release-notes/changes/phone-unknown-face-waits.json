@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-unknown-face-waits",
+      "reason": "The iPhone check shows its unknown face once the simulator's Face ID prompt is looking, so the browser part no longer fails when the prompt opens late; it changes only how the project is checked."
+    }
+  ]
+}

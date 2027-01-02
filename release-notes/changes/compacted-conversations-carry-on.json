@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "compacted-conversations-carry-on",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Long conversations on a custom Anthropic connection carry on after a compaction",
+      "body": "When a conversation on a custom Anthropic Messages connection grew long enough for its first automatic compaction, every turn after it failed, because the kept part of the conversation replayed signed reasoning notes the server no longer recognized. Your first mate now leaves those stale notes out of the request and the conversation carries on, as it does on the built-in Anthropic connection. A turn's own tool work still replays its note, so tool use keeps working.",
+      "noPicture": "What changes is that the turns after a compaction succeed again; the conversation reads the same as it did before.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

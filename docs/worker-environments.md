@@ -340,6 +340,7 @@ So a crewmate reads one form whether its commands run in Git Bash or inside, and
 
 `insidePaths.ts` is the one place that turns one form into the other, for the file tools, the files that cross and the words of the app's commands.
 It finds a task's folders in a text, in any form Windows writes them, and leaves every other path as its writer meant it.
+A command the app keeps and starts inside itself - a stop, a page's start or a protected run - names those folders as they are inside when it starts.
 Linux allows names that Windows refuses, such as `10:30.png` or `nul`.
 Such a file crosses under the name WSL and Cygwin give it on a Windows drive, with each refused letter 0xF000 higher, and goes back as it was.
 

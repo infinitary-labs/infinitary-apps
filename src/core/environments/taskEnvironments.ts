@@ -58,7 +58,7 @@ import { enterScript } from "./enterScript";
 import { foldersIn, KEPT_FILE } from "./environmentFolders";
 import { newEnvironmentId, taskOfEnvironment } from "./environmentId";
 import { gitCarrier } from "./gitCarrier";
-import { insidePath, pathHere } from "./insidePaths";
+import { insidePath, PathsInText, pathHere } from "./insidePaths";
 import { projectBase } from "./projectBase";
 import { RELAY_MISSING, RelayInside } from "./relayInside";
 import { runtimeFact, runtimeRefusal } from "./runtimeFacts";
@@ -129,6 +129,18 @@ export type StayingContainer = {
   /** The files or repositories it stays for (`Saved`), as a refusal names them; absent while its work could not be read. */
   holds?: string;
 };
+
+/** The app's commands hold a task's folders in this computer's form, and what one starts inside needs the other. */
+const pathsOf = ({ cwd, folders, lent = [] }: OpenTask) =>
+  new PathsInText([cwd, ...folders, ...lent]);
+
+/** The same from a task's record, for a close after a restart. */
+function wordsInside({ spec, entered }: Kept): (command: string) => string {
+  const cwd = entered && spec.workspace && pathHere(spec.workspace.path);
+  if (!cwd) return (command) => command;
+  const paths = new PathsInText([cwd, ...entered.kept, ...entered.lent]);
+  return (command) => paths.commandInside(command);
+}
 
 export type TaskEnvironmentsOptions = {
   /** The app's own folder for the driver's record, one for each profile. */
@@ -216,6 +228,8 @@ export type InsideTask = {
   guest?: true;
   provider?: string;
   exec: (command: readonly string[], values?: ExecValues) => Promise<Exec>;
+  /** A command's words as they are inside (`PathsInText.commandInside`). */
+  commandInside: (words: string) => string;
 };
 
 type Live = TaskEnvironment & {
@@ -784,6 +798,7 @@ export class TaskEnvironments {
     return {
       name: this.#nameOf(left),
       ...(enter ? { enter } : {}),
+      commandInside: wordsInside(left),
       close: () => this.deleteLeft(taskId),
     };
   }
@@ -979,6 +994,7 @@ export class TaskEnvironments {
     return {
       name: this.#nameOf(kept),
       ...(runs ? { enter } : {}),
+      commandInside: wordsInside(kept),
       close: () => this.close(taskId),
     };
   }
@@ -992,6 +1008,12 @@ export class TaskEnvironments {
     const live = this.#live.get(taskId);
     if (!live && this.#options.runsInside(taskId)) throw new Error(WORDS.gone);
     return live?.enter;
+  }
+
+  /** A command the app starts inside through `enterOf`, with the task's folders as they are there. */
+  commandInside(taskId: string, command: string): string {
+    const task = this.#live.get(taskId)?.task;
+    return task ? pathsOf(task).commandInside(command) : command;
   }
 
   /**
@@ -1009,6 +1031,7 @@ export class TaskEnvironments {
       ...(live.task.runtime !== CLOUD && isVirtualMachine(live.task.runtime) && { guest: true }),
       ...(provider === null ? {} : { provider }),
       exec: (command, values) => live.hosts.work.exec(live.id, command, values),
+      commandInside: (words) => pathsOf(live.task).commandInside(words),
     };
   }
 

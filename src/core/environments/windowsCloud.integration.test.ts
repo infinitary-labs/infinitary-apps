@@ -16,17 +16,20 @@ import type { Provider } from "../../../worker-environments/drivers/cloud/provid
 import { Ssh } from "../../../worker-environments/drivers/cloud/ssh.ts";
 import { WINDOWS_RUNTIMES } from "../../../worker-environments/drivers/windows/runtimes.ts";
 import type { Launcher } from "../../../worker-environments/lib/client.ts";
+import { PageStarts } from "../browser/pageStarts";
 import { configureGitRoute, hostEnv } from "../hostEnv";
 import { windowsBash } from "../pi/windowsBash";
 import { windowsJobs } from "../placed/windowsProcesses";
 import { CloudConnectionStore } from "../storage/cloudConnectionStore";
 import { CloudSpendingStore } from "../storage/cloudSpendingStore";
 import { type AppDatabase, openInMemoryDatabase } from "../storage/db";
+import { sweepLeftovers } from "../tasks/leftoverPrograms";
+import { taskStopsCommand } from "../tasks/taskStops";
 import { git } from "../workspace/git";
 import { configureInsideCopies } from "../workspace/insideCopy";
 import { makeTaskClone, syncTaskClone } from "../workspace/taskClone";
 import { cloudHosts } from "./cloudDriver";
-import { insidePath } from "./insidePaths";
+import { insidePath, PathsInText } from "./insidePaths";
 import { DEFAULT_IMAGE } from "./projectBase";
 import { type InsideTask, TaskEnvironments } from "./taskEnvironments";
 
@@ -309,7 +312,32 @@ describe.skipIf(!HERE)("a cloud sandbox from a Windows PC", () => {
     }
   }, 240_000);
 
-  it("brings the work home as a commit, and its machine goes with its close", async () => {
+  /** A command as the app keeps it: its crewmate wrote it for the inside, and the app's tools read this computer's form. */
+  const kept = (command: string) => new PathsInText([cwd, evidence]).here(command);
+
+  it("starts a page the app kept, with the task's folders as they are inside", async () => {
+    const starts = new PageStarts({
+      folderOf: (taskId) => join(root, "tasks", taskId),
+      enterOf: (taskId) => here.enterOf(taskId),
+      commandInside: (taskId, command) => here.commandInside(taskId, command),
+      inside: (taskId) => here.loopback(taskId),
+    });
+    const command = kept(
+      `echo up >"${insidePath(evidence)}/a\\b.txt"; exec python3 -m http.server 8125 --bind 127.0.0.1`,
+    );
+    expect(command).toContain("C:/");
+    const origin = "http://127.0.0.1:8125";
+    const start = { command, folder: cwd, origin, withinMs: 30_000 };
+    try {
+      const began = await starts.run(TASK, start, { host: "127.0.0.1", port: 8125 });
+      expect(began.kind, JSON.stringify(began)).toBe("answered");
+      expect(await run(`cat "${insidePath(evidence)}/a\\b.txt"`)).toBe("up\n");
+    } finally {
+      starts.stopAll();
+    }
+  });
+
+  it("brings the work home as a commit, and its machine goes with its close, after its stop ran there", async () => {
     await run(
       `echo '<p>After</p>' >page.html; git commit -qam inside; echo shot >"${insidePath(evidence)}/shot.png"`,
     );
@@ -318,7 +346,16 @@ describe.skipIf(!HERE)("a cloud sandbox from a Windows PC", () => {
     expect(await git(repo, ["log", "--format=%s by %an", "main..inf/task"])).toBe(
       'inside by Crew "one" $HOME',
     );
-    await here.close(TASK);
+    const taskFolder = join(root, "tasks", TASK);
+    taskStopsCommand(taskFolder, Date.now, undefined, undefined, true).add({
+      label: "keep the page",
+      command: kept(`cp page.html "${insidePath(evidence)}/stopped.html"`),
+    });
+    const environment = await here.closing(TASK);
+    if (!environment) throw new Error("no sandbox to close");
+    const { stops } = await sweepLeftovers({ taskFolder, folders: [], environment });
+    expect(stops).toEqual([{ label: "keep the page", outcome: "ran" }]);
+    expect(readFileSync(join(evidence, "stopped.html"), "utf8")).toBe("<p>After</p>\n");
     expect(readFileSync(join(evidence, "shot.png"), "utf8")).toBe("shot\n");
     expect(standIn.machines.size).toBe(0);
   });

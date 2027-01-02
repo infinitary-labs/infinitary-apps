@@ -694,7 +694,7 @@
     {
       "from": "settings",
       "to": "terminals",
-      "why": "opens a terminal from a computer’s row and names the ones an update ends"
+      "why": "opens a terminal from a computer’s row"
     },
     {
       "from": "terminals",

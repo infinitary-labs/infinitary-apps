@@ -14,6 +14,7 @@ import {
   whichIs,
 } from "../forge";
 import { currentChange } from "../storage/changeProjection";
+import { noteDraftAsk, readinessWords } from "./askedDraft";
 import { carefulRepairValidation, routineRepairReviewDeferred } from "./carefulRepair";
 import { type ChangeContext, changeWords, crewSignInText, numberLabel } from "./changeContext";
 import { batchConfirmNotes, type ChangePublication, LOCAL_BRANCH_WORDS } from "./changePublication";
@@ -128,21 +129,31 @@ export class MergeCardSteps {
     private readonly publication: ChangePublication,
   ) {}
 
-  async walk(taskId: string, given?: StagedChangePresentation): Promise<MergeCardWalk> {
+  async walk(
+    taskId: string,
+    given?: StagedChangePresentation,
+    draft?: boolean,
+  ): Promise<MergeCardWalk> {
     let staged = given;
+    // Kept before any step can stop, so a later call that leaves it out still opens a draft.
+    const keptDraft = noteDraftAsk(this.context.options.tasks, taskId, draft);
     const presentations = this.context.options.presentations;
     try {
-      const { branch, ...walk } = await this.steps(taskId, () => {
-        const taken = staged;
-        staged = undefined;
-        return taken;
-      });
+      const { branch, ...walk } = await this.steps(
+        taskId,
+        () => {
+          const taken = staged;
+          staged = undefined;
+          return taken;
+        },
+        draft === true,
+      );
       const story = this.context.options.tasks.delivery.changePresentation(taskId, branch);
       const off =
         walk.stop && branch ? await this.publication.earlyRunOff(taskId, branch) : undefined;
       return {
         ...walk,
-        did: [...walk.did, ...(off ? [off] : [])],
+        did: [...walk.did, ...(keptDraft ? [keptDraft] : []), ...(off ? [off] : [])],
         ...(branch && story?.revisions.length ? { branch } : {}),
       };
     } finally {
@@ -154,6 +165,7 @@ export class MergeCardSteps {
   private async steps(
     taskId: string,
     takeStory: () => StagedChangePresentation | undefined,
+    saysDraft: boolean,
   ): Promise<MergeCardWalk> {
     const did: string[] = [];
     let branch: string | undefined;
@@ -566,8 +578,11 @@ export class MergeCardSteps {
           ? `Recorded ${changeWords(forge, read)} as the change; ${forge.place ?? "where the project lives"} keeps no pull requests, so the story stays on the merge card.`
           : onBranch(read)
             ? [MERGE_CARD_WORDS.batchConfirmed(branch), ...(notes ? [notes] : [])].join(" ")
-            : `${open ? "Published the story on" : "Opened"} ${changeWords(forge, read)}${open ? "" : " with the story"} and read it back.`,
+            : `${open ? "Published the story on" : "Opened"} ${changeWords(forge, read)}${open ? "" : " with the story"} and read it back. ${readinessWords(options.tasks.get(taskId)?.delivery, read, !open)}`,
       );
+    } else if (saysDraft && hosted && open) {
+      const words = readinessWords(options.tasks.get(taskId)?.delivery, open, false);
+      if (words) did.push(words);
     }
     return { did, branch, ready: { revision: shown, title, head, ...target } };
   }

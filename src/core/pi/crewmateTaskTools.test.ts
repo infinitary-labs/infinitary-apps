@@ -366,6 +366,21 @@ describe("the crewmate tool spec", () => {
     }
   });
 
+  // Issue #4093: the draft choice reaches the host from either command, on both runtimes.
+  it("hands on the draft choice from both tools that open a pull request", async () => {
+    for (const name of ["open_change", "show_merge_card"]) {
+      const params = { ...CALLS[name]?.params, draft: true };
+      const pi = crewmateToolDelegate();
+      const claude = crewmateToolDelegate();
+      const named = <Tool extends { name: string }>(tools: Tool[]) =>
+        tools.find((tool) => tool.name === name) as Tool;
+      await runPi(named(createCrewmateTools(pi)) as PiTool, params);
+      await runClaude(named(claudeCrewmateTools(claude)) as ClaudeTool, params);
+      expect(JSON.stringify(pi.calls), name).toContain('"draft":true');
+      expect(claude.calls, name).toEqual(pi.calls);
+    }
+  });
+
   // Prompt-budget trim: referring to prepare_change must not let a malformed
   // story reach the host, even though the served object no longer repeats its shape.
   it("refuses an invalid merge story before either runtime reaches the host", async () => {

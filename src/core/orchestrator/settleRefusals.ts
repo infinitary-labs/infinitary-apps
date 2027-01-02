@@ -10,6 +10,7 @@ import { signInRefusal } from "../forge";
 import { answerAsks } from "../storage/decisionStore";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import type { SettleRefusal, SettleWay } from "../tasks/taskGraph";
+import { ASKED_DRAFT_WAY } from "./askedDraft";
 import { draftMergeHoldWords, mergeHandoff } from "./draftHandoff";
 import {
   approvableOffer,
@@ -225,6 +226,9 @@ export type MergeActor = "captain" | "firstmate" | "app";
  * pull request and version where the caller holds them; the rest is read
  * from the task's current change.
  *
+ * A draft the person asked for passes only on the captain's click
+ * (`askedDraft.ts`).
+ *
  * Sending an untracked draft for review never passes the first mate or the app.
  * The captain must make a separate merge decision after the handoff.
  *
@@ -278,8 +282,10 @@ export function mergeGate(
   }
   // His own words to the first mate are his consent too: an override on
   // asking first lets the first mate's merge through.
+  const asked = record.delivery?.draftAsked === true;
   if (
     actor === "firstmate" &&
+    !asked &&
     overridePasses(record.delivery, "asks-first", record.delivery?.headSha)
   )
     return undefined;
@@ -293,7 +299,7 @@ export function mergeGate(
     scope ? scope.review : currentReview(record),
     scope?.head,
   );
-  if (read === "checking")
+  if (read === "checking" && !asked)
     return {
       refused: "autonomy-off",
       task: { id: record.id, key: record.key || record.id, title: record.title },
@@ -307,7 +313,7 @@ export function mergeGate(
     (scope?.review
       ? record.delivery?.mergeReviews?.find((item) => item.id === scope.review)?.headSha
       : (record.delivery?.headSha ?? record.delivery?.presentation?.completion?.head));
-  const decision = read?.head === at ? read : undefined;
+  const decision = read !== "checking" && read?.head === at ? read : undefined;
   // A ban stops a merge set at start too, and names the direction that bans it, not the one cited.
   const ask =
     decision && answerAsks(decision)
@@ -324,7 +330,7 @@ export function mergeGate(
   const permitted = typeof scope?.decision === "number" ? grant : host.taskAutonomy(record.id);
   const unproved =
     byNumber(record, scope?.review, sends) && !proofPasses(host, record, sends?.head ?? at);
-  const passes = !hold && !asks && !open?.held && permitted;
+  const passes = !asked && !hold && !asks && !open?.held && permitted;
   if (passes && !unproved) return undefined;
   const task = { id: record.id, key: record.key || record.id, title: record.title };
   const verb = mode === "merge-pr" ? "Merging the pull request for" : "Merging";
@@ -338,12 +344,14 @@ export function mergeGate(
       : [];
   const why = hold
     ? `${approvalOwner(record.delivery?.mergeAuthorization?.issuer)} merge approval ended because ${hold}, so the captain decides the merge`
-    : asks
-      ? `its crewmate asked the captain to decide this merge: ${asks}`
-      : permitted && unproved
-        ? // i18n-exempt: part of a refusal served to the first mate, never shown to a person
-          "this Careful task merges a pull request named by its number, whose live proof is not accepted at this version"
-        : `autonomy is off for this task (${standing})`;
+    : asked
+      ? MERGE_HOLD_REFUSAL.draftAsked
+      : asks
+        ? `its crewmate asked the captain to decide this merge: ${asks}`
+        : permitted && unproved
+          ? // i18n-exempt: part of a refusal served to the first mate, never shown to a person
+            "this Careful task merges a pull request named by its number, whose live proof is not accepted at this version"
+          : `autonomy is off for this task (${standing})`;
   // The captain's click already approved this merge (INF-4525): the host
   // runs it, so no card is owed, and the click passes no hold.
   const kept = !hold && !open && actor === "firstmate" ? keptByCaptain(record, scope) : undefined;
@@ -369,7 +377,7 @@ export function mergeGate(
     task,
     tasks: [],
     ways,
-    text: `${verb} ${task.key} "${record.title}" is not yours to do: ${why}. ${pointer} ${inSeatCommands(softHoldWords(passes ? "proof" : "asks-first", "firstmate"))}`,
+    text: `${verb} ${task.key} "${record.title}" is not yours to do: ${why}. ${pointer} ${asked ? ASKED_DRAFT_WAY : inSeatCommands(softHoldWords(passes ? "proof" : "asks-first", "firstmate"))}`,
     ...(passes ? { unproved: true as const } : {}),
   };
 }

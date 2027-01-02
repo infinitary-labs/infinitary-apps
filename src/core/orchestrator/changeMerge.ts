@@ -41,6 +41,7 @@ import { currentChange, storyNumberOf } from "../storage/changeProjection";
 import { mergeResult } from "../storage/mergeReceipt";
 import type { QueueApprovalRemoval, TaskRecord } from "../storage/taskRecords";
 import type { SettleRefusal } from "../tasks/taskGraph";
+import { askedDraftHold } from "./askedDraft";
 import { batchChange, stackedOn, tryEarly } from "./batchEntry";
 import { batchPlaceAttempt, heldInLine, waitsItsTurn } from "./batchPlaceAttempt";
 import { branchCheckTarget } from "./branchCheckException";
@@ -401,6 +402,8 @@ export class ChangeMerge {
     if (handed) return handed;
     const draftHold = () => {
       const d = this.options.tasks.get(taskId)?.delivery;
+      const asked = (guard || boundary?.unattended) && askedDraftHold(d, guard?.approval);
+      if (asked) return asked;
       const h = mergeHandoff(d);
       if (!h || checked?.change.number !== h.number) return undefined;
       const approval = d?.mergeAuthorization;

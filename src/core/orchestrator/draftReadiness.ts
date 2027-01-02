@@ -31,6 +31,8 @@ export class DraftReadiness {
       const task = this.options.tasks.get(taskId);
       return (
         task?.branch === change.branch &&
+        // A draft the person asked for waits for their click, whatever its proof says.
+        !task.delivery?.draftAsked &&
         reviewCoversHead(task.delivery, change.headSha) &&
         acceptedValidation(
           task.delivery?.liveValidation,

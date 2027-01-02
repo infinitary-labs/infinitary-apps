@@ -8,6 +8,7 @@ import {
   isSignInForgeFailure,
   isTransientForgeFailure,
 } from "../forge";
+import { askedDraftHold } from "./askedDraft";
 import type { ChangeChecks } from "./changeChecks";
 import type { ChangeContext } from "./changeContext";
 import type { MergeAttempt } from "./changeMerge";
@@ -37,13 +38,14 @@ export async function sendForReview(
   if (!kept || change.number === undefined || kept.number !== change.number) return undefined;
   if (!forge.markReady || !forge.pull || !guard.approval) return undefined;
   const approval = guard.approval;
+  const askedHold = () => askedDraftHold(context.options.tasks.get(taskId)?.delivery, approval);
   const label = forge.label(change);
   const pull = await context.readPull(taskId, forge, change.number);
   checks.observeReview(taskId, pull);
   const sentHere = kept.sent?.approval === approval ? kept.sent : undefined;
   if (pull.readiness !== "draft") {
     // A send whose answer never came, and the host reads it ready: it went.
-    if (sentHere?.unanswered) noteSent(context, taskId, forge, label, kept.number, sentHere, pull);
+    if (sentHere?.unanswered) noteSent(context, taskId, forge, label, kept, sentHere, pull);
     return undefined;
   }
   if (sentHere)
@@ -62,10 +64,10 @@ export async function sendForReview(
   let held: string | undefined;
   try {
     await forge.markReady(change, () => {
-      held = guard.held?.() ?? guard.beforeDispatch(change.headSha, true);
+      held = askedHold() ?? guard.held?.() ?? guard.beforeDispatch(change.headSha, true);
       if (held) throw new Error(held);
       context.options.tasks.delivery.recordChangeEvidence(taskId, {
-        reviewDraft: { number: kept.number, draft: true, sent: attempt },
+        reviewDraft: { ...kept, draft: true, sent: attempt },
       });
     });
   } catch (caught) {
@@ -84,7 +86,7 @@ export async function sendForReview(
   }
   const after = await context.readPull(taskId, forge, change.number).catch(() => undefined);
   if (after) checks.observeReview(taskId, after);
-  noteSent(context, taskId, forge, label, kept.number, attempt, after);
+  noteSent(context, taskId, forge, label, kept, attempt, after);
   return "sent";
 }
 
@@ -122,7 +124,7 @@ function noteSent(
   taskId: string,
   forge: Forge,
   label: string,
-  number: number,
+  kept: ReviewDraft,
   attempt: NonNullable<ReviewDraft["sent"]>,
   after: ForgePull | undefined,
 ): void {
@@ -130,7 +132,7 @@ function noteSent(
   const { unanswered: _unanswered, asked: _asked, ...sent } = attempt;
   context.options.tasks.delivery.recordChangeEvidence(taskId, {
     reviewDraft: {
-      number,
+      ...kept,
       draft: after?.readiness === "draft",
       sent: { ...sent, ...(asked ? { asked } : {}) },
     },

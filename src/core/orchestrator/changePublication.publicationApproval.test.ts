@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { git } from "../workspace/git";
@@ -146,6 +147,34 @@ describe("open_change under a branch's publication approval", () => {
         ),
     ).toBe(true);
   });
+
+  // Issue #4093: "When the person asked for drafts only, an approved draft
+  // ... must not mark it ready without their click."
+  it.each([
+    { asked: false, readied: 1 },
+    { asked: true, readied: 0 },
+  ])(
+    "marks its draft ready on accepted proof only when no one asked for drafts only (asked: $asked)",
+    async ({ asked, readied }) => {
+      const { tasks, service, forge, task, first } = await approvedAtFirstVersion();
+      forge.opened = { ...forge.opened, headSha: first, draft: true };
+      await service.publication.open(task.id, { ...input, ...(asked ? { draft: true } : {}) });
+      expect(forge.drafts).toEqual([true]);
+      const permissions = tasks.get(task.id)!.delivery!.liveValidation!.permissions;
+      seedDelivery(tasks, task.id, {
+        reviewVerdict: "pass",
+        reviewSha: first,
+        liveValidation: { ...noSurfaceProof(first), permissions },
+      });
+      await service.checks.readWatched(task.id);
+      await service.checkTool.checkForCrew(task.id);
+      expect(forge.calls.filter((call) => call.startsWith("markReady"))).toHaveLength(readied);
+      // Kept as the draft the click marks ready.
+      expect(tasks.get(task.id)?.delivery?.reviewDraft).toEqual(
+        asked ? { number: 42, draft: true } : undefined,
+      );
+    },
+  );
 
   it("opens the draft from the branch open_change publishes when the approval names it and the record names another", async () => {
     // INF-10458's shape: its approvals name a narrower branch than its record's.

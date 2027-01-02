@@ -2421,10 +2421,15 @@ The app records it on its own, once, from either source, and a person's switch w
 
 - Before opening a pull request in a project with no record, the host's rules for the branch it merges into (`Forge.reviewRequired`): GitHub's rule sets with a pull request rule that requires an approval or a code owner's review, read from `rules/branches/{branch}`; GitLab's project approval rules with approvals required for every branch, every protected branch or that branch.
   A branch protection rule is readable only by an administrator, so it is found by the next source instead.
+  Two answers say the host has no such rules, and read as none: GitHub's refusal that the repository's plan has no rule sets, and a GitLab whose API has no approval rules address.
 - A reading of the task's own pull request that a review holds (`ChangeChecks.observeReview`), naming the task and number on the switch's line.
 
 An off the person set is kept: no reading turns it on again, and a switch set while the host's rules are read wins over what they said.
-A read that fails opens the pull request ready, as before.
+A read that fails, or stops before the last page, is never read as no rules (issue #4093):
+the pull request opens as a draft, its opening's answer says why, and the project keeps no record, so the next opening reads again.
+Where the host then refuses the draft, nothing opens, and the answer names the switch that opens it ready.
+`reviewDraft.rulesUnread` keeps the reason, and the draft is otherwise the same one the record gives.
+Bitbucket has no rules reading here, so its pull requests open ready until the switch is on or a first pull request shows the rule.
 
 While the record is on, `open_change` opens the crew's own new pull request as a draft (GitHub's draft, GitLab's `Draft:` title, Bitbucket's draft) and keeps `delivery.reviewDraft`: its number and whether its host last read it a draft (`observePullReview`).
 A branch renamed from the task's own with `git branch -m` counts as the task's own here; any other branch opens as it does without the record.
@@ -2548,6 +2553,31 @@ a reviewer the captain names in a reply,
 and the reviewer's approval to one merge of the approved version;
 `tests/e2e/request-merge.spec.ts` learns the record from the first pull request held for a review and merges an administrator's draft at once.
 The renamed-branch journey in `tests/e2e/review-draft.spec.ts` covers retained reviewers, sign-in bypass and the matching card action.
+
+### A draft the person asked for
+
+A person may say to open drafts only, or to wait for their yes before anyone is asked to review (issue #4093).
+The crew then passes `draft` to `open_change` or `show_merge_card`,
+and the pull request opens as the crew's review draft whatever Merges need a review says.
+The task keeps the choice as `delivery.draftAsked` before any step of the call can stop,
+so a later call that leaves it out still opens a draft.
+`draft: false` takes it back only while nothing is open.
+
+`askedDraft.ts` owns what the choice holds.
+Only the captain's own click on the merge card marks the draft ready or merges the pull request:
+a project that merges without asking, a direction, recorded words, an override,
+and the accepted proof that marks an approved early publication's draft ready ([delivery rigor](delivery-rigor.md)) never do.
+The merge gate, the approval's record, the ready request's last look and the merge's own dispatch each read it.
+A host that reads the pull request ready, such as after a person marked it, changes nothing about who merges it.
+
+Both calls say how the pull request stands: that it opened as a draft and what marks it ready, or that it opened ready for review.
+A pull request already open and ready stays ready, and the answer says the choice cannot undo that.
+
+Where the app has no click that could mark a draft ready, nothing opens and the answer says so:
+a contribution to a project upstream, a branch other than the task's own, another project, and a host that refuses drafts.
+A home too old to keep the choice is refused the call before anything is sent to it (`asked-draft.md` in `src/shared/contract-changes/`).
+A batched project's change has no pull request of its own to be a draft; it waits for the click to join a batch.
+`askedDraft.bounded.test.ts` checks the real opening, merge and merge gate over every grant, switch and rules reading.
 
 ### Sending an existing draft without approving its merge
 

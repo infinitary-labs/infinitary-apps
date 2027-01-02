@@ -95,6 +95,8 @@ export type KeptPullReview = z.infer<typeof keptPullReviewSchema>;
 export type ReviewDraft = {
   number: number;
   draft: boolean;
+  /** Why the rules of the branch it goes into could not be read, which alone made it a draft. */
+  rulesUnread?: string;
   sent?: {
     head: string;
     at: number;

@@ -260,6 +260,13 @@ describe("show_merge_card's card steps (INF-3717 piece 2)", () => {
     expect(at.mergeCardSteps).toHaveBeenCalledTimes(2);
   });
 
+  // Issue #4093: the draft choice reaches the step that opens the pull request.
+  it("hands the draft choice to the opening steps", async () => {
+    const at = await ready();
+    await at.specs[0]?.onShowMergeCard?.({ card: { id: "merge-meter" }, draft: true });
+    expect(at.mergeCardSteps).toHaveBeenCalledWith(at.taskId, undefined, true);
+  });
+
   it("uses a new id once the captain answered the card under the one given", async () => {
     const at = await ready();
     await at.specs[0]?.onCard?.({

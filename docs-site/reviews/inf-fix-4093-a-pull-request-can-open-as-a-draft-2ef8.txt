@@ -1,0 +1,11 @@
+reviewed ar/projects.md #how-changes-reach-your-project read=0ef5f7786ad8df0a lines=70cf2208
+reviewed de/projects.md #how-changes-reach-your-project read=0ef5f7786ad8df0a lines=70cf2208
+reviewed es/projects.md #how-changes-reach-your-project read=0ef5f7786ad8df0a lines=70cf2208
+reviewed fr/projects.md #how-changes-reach-your-project read=0ef5f7786ad8df0a lines=70cf2208
+reviewed ja/projects.md #how-changes-reach-your-project read=0ef5f7786ad8df0a lines=70cf2208
+reviewed ko/projects.md #how-changes-reach-your-project read=0ef5f7786ad8df0a lines=70cf2208
+reviewed pt-br/projects.md #how-changes-reach-your-project read=0ef5f7786ad8df0a lines=70cf2208
+reviewed ru/projects.md #how-changes-reach-your-project read=0ef5f7786ad8df0a lines=70cf2208
+reviewed vi/projects.md #how-changes-reach-your-project read=0ef5f7786ad8df0a lines=70cf2208
+reviewed zh-hans/projects.md #how-changes-reach-your-project read=0ef5f7786ad8df0a lines=70cf2208
+reviewed zh-hant/projects.md #how-changes-reach-your-project read=0ef5f7786ad8df0a lines=70cf2208

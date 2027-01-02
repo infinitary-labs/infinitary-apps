@@ -627,6 +627,8 @@ export class KeptApproval {
     const shown = record.delivery?.completionOffers?.find(
       (item) => item.cardId === approval.cardId && item.offerId === approval.offerId,
     );
+    if (record.delivery?.draftAsked && (declared.issuer !== undefined || declared.fromWords))
+      return undefined;
     const handoff =
       !review && shown?.prNumber === record.delivery?.prNumber && mergeHandoff(record.delivery);
     if (

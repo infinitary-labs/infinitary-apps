@@ -903,6 +903,7 @@ export type CrewSupervisorOptions = {
   mergeCardSteps?: (
     taskId: string,
     story?: import("@shared/changePresentation").StagedChangePresentation,
+    draft?: boolean,
   ) => Promise<import("./mergeCardSteps").MergeCardWalk>;
   /**
    * The saved story as its merge card shows it. `pictures` are the copies

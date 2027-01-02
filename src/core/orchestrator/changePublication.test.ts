@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type BatchChange, type BatchRecord, EMPTY_BATCH_RECORD } from "@shared/batches";
-import type { ChangePresentation } from "@shared/changePresentation";
+import type { ChangePresentation, OpenChangeInput } from "@shared/changePresentation";
 import { MERGE_REVIEW_CAP } from "@shared/mergeReview";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/risk";
 import { describe, expect, it, vi } from "vitest";
@@ -749,7 +749,7 @@ describe("the change delivery and the sign-in where the project lives", () => {
       body: "## Intent",
     });
     expect(text).toBe(
-      "Opened pull request #42 https://github.com/x/y/pull/42 for fm/task-ab12cd34. Read its checks with infinitary-change-axi check. If the rest of your work needs this merged first, list it in the story's afterMerge and end this task with the merge card after the checks pass.",
+      "Opened pull request #42 https://github.com/x/y/pull/42 for fm/task-ab12cd34. It opened ready for review, so its host may already have asked reviewers. Read its checks with infinitary-change-axi check. If the rest of your work needs this merged first, list it in the story's afterMerge and end this task with the merge card after the checks pass.",
     );
     expect(forge.calls).toEqual([
       "changeFor fm/task-ab12cd34",
@@ -1004,7 +1004,7 @@ describe("the crew's pull request in a project whose merges need a review", () =
     const harness = setup({ forge });
     await insertDirectPrTask(harness.tasks, harness.repos);
     const repoId = harness.tasks.get("ab12cd34")?.repoId as string;
-    const open = (extra: { branch?: string; base?: string } = {}) =>
+    const open = (extra: { branch?: string; base?: string; draft?: boolean } = {}) =>
       harness.service.publication.open("ab12cd34", {
         title: "fix: ship the meter",
         body: "b",
@@ -1059,22 +1059,44 @@ describe("the crew's pull request in a project whose merges need a review", () =
     expect(repos.get(repoId)?.reviewGate).toBeUndefined();
   });
 
-  it("opens it ready when the rules ask for none, the read fails, or the person turned it off", async () => {
+  it("opens it ready when the rules ask for none or the person turned it off", async () => {
     const none = await opening(false);
     await none.open();
     expect(none.forge.drafts).toEqual([false]);
     expect(none.repos.get(none.repoId)?.reviewGate).toBeUndefined();
     expect(none.tasks.get("ab12cd34")?.delivery?.reviewDraft).toBeUndefined();
 
-    const failed = await opening(new ForgeError("transient", "GitHub answered 502"));
-    await failed.open();
-    expect(failed.forge.drafts).toEqual([false]);
-
     const off = await opening(true);
     off.repos.configure(off.repoId, { reviewGate: false });
     await off.open();
     expect(off.forge.drafts).toEqual([false]);
     expect(off.forge.ruleReads).toEqual([]);
+  });
+
+  // Issue #4093: "a failed read of a branch's rules must no longer count as
+  // no rules: open a draft or stop".
+  it("opens a draft when the rules could not be read, says why, and records nothing of the project", async () => {
+    const failed = await opening(new ForgeError("transient", "GitHub answered 502"));
+    const answer = await failed.open();
+    expect(failed.forge.drafts).toEqual([true]);
+    expect(answer).toContain("It opened as a draft; its approved merge marks it ready.");
+    expect(answer).toContain("could not be read (GitHub answered 502)");
+    expect(failed.repos.get(failed.repoId)?.reviewGate).toBeUndefined();
+    expect(failed.tasks.get("ab12cd34")?.delivery?.reviewDraft).toEqual({
+      number: 42,
+      draft: true,
+      rulesUnread: "GitHub answered 502",
+    });
+  });
+
+  it("opens nothing ready when the rules could not be read and the host refuses drafts", async () => {
+    const refused = await opening(new ForgeError("transient", "GitHub answered 502"));
+    refused.forge.fail.openChange = new ForgeError("refused", "Draft pull requests are off");
+    const answer = await refused.open();
+    expect(refused.forge.drafts).toEqual([true]);
+    expect(answer).toContain("Draft pull requests are off");
+    expect(answer).toContain("It opens only as a draft because the rules");
+    expect(answer).toContain("turning off Merges need a review in Settings, Projects");
   });
 
   // Review finding project-review-switch-race: the person's switch set while
@@ -1089,6 +1111,100 @@ describe("the crew's pull request in a project whose merges need a review", () =
     await racing.open();
     expect(racing.forge.drafts).toEqual([false]);
     expect(racing.repos.get(racing.repoId)?.reviewGate).toMatchObject({ state: "off" });
+  });
+});
+
+// Issue #4093: "Give open and merge-card a draft choice that holds until the
+// person's click, whatever Merges need a review says; have both commands say
+// whether the pull request opened ready or as a draft".
+describe("a draft the person asked for", () => {
+  class PlainForge extends FakeForge {
+    reviewRequired = async () => false;
+    override async openChange(input: Parameters<FakeForge["openChange"]>[0]) {
+      const change = await super.openChange(input);
+      this.change = { ...change, draft: input.draft === true };
+      return this.change;
+    }
+  }
+  async function opening(options: Parameters<typeof setup>[0] = {}) {
+    const forge = new PlainForge();
+    forge.change = null;
+    const harness = setup({ forge, ...options });
+    await insertDirectPrTask(harness.tasks, harness.repos);
+    const delivery = () => harness.tasks.get("ab12cd34")?.delivery;
+    const open = (extra: Partial<OpenChangeInput> = {}) =>
+      harness.service.publication.open("ab12cd34", {
+        title: "fix: ship the meter",
+        body: "b",
+        ...extra,
+      });
+    return { ...harness, forge, delivery, open };
+  }
+
+  it("opens as a draft with the review switch off, and says only the click marks it ready", async () => {
+    const { forge, repos, tasks, delivery, open } = await opening();
+    repos.configure(tasks.get("ab12cd34")?.repoId as string, { reviewGate: false });
+    expect(await open({ draft: true })).toContain(
+      "It opened as a draft; only the captain's merge click marks it ready.",
+    );
+    expect(forge.drafts).toEqual([true]);
+    expect(delivery()).toMatchObject({
+      draftAsked: true,
+      reviewDraft: { number: 42, draft: true },
+    });
+  });
+
+  it("says a pull request opened ready when nothing asked for a draft", async () => {
+    const { forge, open } = await opening();
+    expect(await open()).toContain("It opened ready for review");
+    expect(forge.drafts).toEqual([false]);
+  });
+
+  it("keeps the choice for a later call that leaves it out, until it is taken back before opening", async () => {
+    const kept = await opening();
+    kept.forge.fail.openChange = new ForgeError("transient", "GitHub answered 502");
+    await kept.open({ draft: true });
+    delete kept.forge.fail.openChange;
+    await kept.open();
+    expect(kept.forge.drafts).toEqual([true, true]);
+    // Once it is open, taking it back changes nothing and says so.
+    expect(await kept.open({ draft: false })).toContain("The draft choice stays");
+    expect(kept.delivery()?.draftAsked).toBe(true);
+
+    const back = await opening();
+    back.forge.fail.openChange = new ForgeError("transient", "GitHub answered 502");
+    await back.open({ draft: true });
+    delete back.forge.fail.openChange;
+    await back.open({ draft: false });
+    expect(back.forge.drafts).toEqual([true, false]);
+  });
+
+  it("stops and says why when the host refuses a draft", async () => {
+    const { forge, open } = await opening();
+    forge.fail.openChange = new ForgeError("refused", "Draft pull requests are not supported");
+    const answer = await open({ draft: true });
+    expect(forge.drafts).toEqual([true]);
+    expect(answer).toContain("Draft pull requests are not supported");
+    expect(answer).toContain("never open it ready instead");
+  });
+
+  it("opens nothing on another branch, which has no click that could mark a draft ready", async () => {
+    const { forge, open } = await opening();
+    expect(await open({ draft: true, branch: "bugfix/abo/other-change" })).toContain(
+      "Nothing was opened: the person asked for drafts only",
+    );
+    expect(forge.drafts).toEqual([]);
+  });
+
+  it("says a pull request already ready is ready, and that the choice cannot undo it", async () => {
+    const { forge, open } = await opening();
+    await open();
+    const answer = await open({ draft: true });
+    expect(answer).toContain(
+      "It is ready for review, so its host may already have asked reviewers.",
+    );
+    expect(answer).toContain("The draft choice cannot undo that");
+    expect(forge.drafts).toEqual([false]);
   });
 });
 

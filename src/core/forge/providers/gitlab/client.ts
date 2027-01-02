@@ -46,6 +46,9 @@ export type GitLabOptions = {
   onSignInRejected?: () => void;
 };
 
+/** This GitLab's API has no such address: its edition or version lacks the feature asked for. */
+export class GitLabNoSuchAddress extends ForgeError {}
+
 /** The most a delivery read (a merge request, a pipeline's jobs) may answer. */
 export const GITLAB_READ_MAX_BYTES = 4 * 1024 * 1024;
 
@@ -140,8 +143,10 @@ export class GitLabClient {
     }
     const total = totalOf(response.headers.get("x-total"));
     if (!response.ok) {
+      const unrouted = response.status === 404 && (await this.noSuchAddress(response.clone()));
       const said = await this.words(response);
       const what = `${this.place} answered ${response.status} to ${method} ${path.split("?")[0]}${said ? `: ${said}` : ""}`;
+      if (unrouted) throw new GitLabNoSuchAddress("not-found", what);
       if (response.status === 401) {
         const failure = path === "/user" ? "sign-in" : await this.whoAmI(token);
         if (failure === "sign-in") this.options.onSignInRejected?.();
@@ -483,6 +488,20 @@ export class GitLabClient {
       return response.ok ? "permission" : "sign-in";
     } catch {
       return "sign-in";
+    }
+  }
+
+  /**
+   * Whether a 404 is the API's own for an address it does not have,
+   * `{"error":"404 Not Found"}`, rather than a project or record this key
+   * cannot find, which it answers under `message`.
+   */
+  private async noSuchAddress(response: Response): Promise<boolean> {
+    try {
+      const json = JSON.parse(await this.bounded(response, 16 * 1024)) as Record<string, unknown>;
+      return json.error === "404 Not Found" && json.message === undefined;
+    } catch {
+      return false;
     }
   }
 

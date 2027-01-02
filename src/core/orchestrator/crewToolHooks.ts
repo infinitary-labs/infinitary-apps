@@ -1000,7 +1000,7 @@ export class CrewToolHooks {
                       // so a stuck gate never stops the app's redraws.
                       untilLimit(() =>
                         withCopyReadings(async () => {
-                          const steps = await mergeCardSteps(task.id, input.story);
+                          const steps = await mergeCardSteps(task.id, input.story, input.draft);
                           // A card written after the home gave up would race the redraw the mark kept apart.
                           throwIfGivenUp();
                           return {

@@ -404,6 +404,12 @@ export const openChangeInputSchema = z.object({
    * "No-mistakes' attestation"); the records must still cover the version.
    */
   record: z.literal(true).optional(),
+  /**
+   * The person asked for drafts only (docs/forge.md, "A draft the person asked
+   * for"): true opens the change as a draft that only the captain's click marks
+   * ready; false takes that back while nothing is open.
+   */
+  draft: z.boolean().optional(),
 });
 export type OpenChangeInput = z.infer<typeof openChangeInputSchema>;
 
@@ -432,6 +438,8 @@ export type MergeCardRequest = z.infer<typeof mergeCardRequestSchema>;
 export const showMergeCardInputSchema = z.object({
   story: stagedChangePresentationSchema.optional(),
   card: mergeCardRequestSchema,
+  /** As `openChangeInputSchema`'s `draft`. */
+  draft: z.boolean().optional(),
 });
 export type ShowMergeCardInput = z.infer<typeof showMergeCardInputSchema>;
 

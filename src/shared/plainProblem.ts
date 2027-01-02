@@ -338,6 +338,8 @@ export const MERGE_HOLD_REFUSAL = {
   crewmateWorking: "its crewmate is still working",
   crewmateWorkingWait: "the crewmate is still working; wait for its report or interrupt it first.",
   offerChecking: "The current merge offer is being checked.",
+  draftAsked:
+    "the person asked for drafts only, so only the captain's merge click marks this pull request ready or merges it",
   /** After whose approval it was, such as "the captain's". */
   approvalEnded: "merge approval ended",
   otherVersion: "the pull request is not at the version the approval covers",
@@ -394,6 +396,10 @@ const MERGE_HOLD_RULES: readonly FixedRule[] = [
   {
     test: opensWith(MERGE_HOLD_REFUSAL.crewmateWorking, MERGE_HOLD_REFUSAL.crewmateWorkingWait),
     line: saidPart("settleHoldCrewmateWorking"),
+  },
+  {
+    test: (error) => error.includes(MERGE_HOLD_REFUSAL.draftAsked),
+    line: saidPart("settleHoldAsksFirst"),
   },
   { test: opensWith(MERGE_HOLD_REFUSAL.offerChecking), line: saidPart("settleHoldOfferChecking") },
   {

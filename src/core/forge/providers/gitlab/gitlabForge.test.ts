@@ -1051,6 +1051,31 @@ describe("GitLabForge", () => {
 // INF-8759 piece 2: a project records that its merges need a review from
 // its rules.
 describe("whether a project's approval rules ask for a review", () => {
+  // Issue #4093: a failed read never counts as no rules.
+  const answering = (answer: () => Response) =>
+    forgeAnswering((_method, path) =>
+      path === `/api/v4${PROJECT}/approval_rules`
+        ? answer()
+        : Response.json({ message: "404 Project Not Found" }, { status: 404 }),
+    ).forge;
+
+  it("reads none where this GitLab has no approval rules at all", async () => {
+    // The API's own answer for an address its edition does not have.
+    const free = answering(() => Response.json({ error: "404 Not Found" }, { status: 404 }));
+    expect(await free.reviewRequired("main")).toBe(false);
+  });
+
+  it.each([
+    ["a project this key cannot see", { message: "404 Project Not Found" }, 404],
+    ["a refused key", { message: "403 Forbidden" }, 403],
+    ["a failing server", { message: "500 Internal Server Error" }, 500],
+    ["an answer that is no list", { rules: [] }, 200],
+  ])("fails for %s", async (_name, body, status) => {
+    await expect(
+      answering(() => Response.json(body, { status })).reviewRequired("main"),
+    ).rejects.toThrow();
+  });
+
   const ruled = (rules: unknown) =>
     forgeAnswering((_method, path) =>
       path === `/api/v4${PROJECT}/approval_rules`

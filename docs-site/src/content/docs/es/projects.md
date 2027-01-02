@@ -326,6 +326,7 @@ La fusión espera entonces hasta que Infinitary lea una aprobación, aunque el h
 Si el servicio del proyecto rechaza los borradores, la solicitud no se abre hasta que desactives esta opción.
 
 Con este ajuste desactivado, puedes enviar a revisión un borrador existente de la tarea sin aprobar su fusión.
+Para que las solicitudes sigan como borradores diga lo que diga este ajuste, pide a tu primer oficial que abra solo borradores: cada una espera como borrador hasta tu clic, incluso en un proyecto que fusiona sin preguntarte.
 
 **Tarjetas de decisión** decide quién responde las tarjetas de decisión de un tripulante en este repositorio.
 **Preguntarme**, la opción predeterminada, te espera en cada tarjeta.

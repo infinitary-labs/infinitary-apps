@@ -30,7 +30,12 @@ import {
 } from "../../forge";
 import { gitLabReleaseUpload, nextGitLabPagePath, parseGitLabApiRequest } from "./api";
 import { GitLabAttachments, gitlabStoryDestination } from "./attachments";
-import { GITLAB_READ_MAX_BYTES, GitLabClient, type GitLabOptions } from "./client";
+import {
+  GITLAB_READ_MAX_BYTES,
+  GitLabClient,
+  GitLabNoSuchAddress,
+  type GitLabOptions,
+} from "./client";
 import { GitLabContributions } from "./contributions";
 import { GitLabProjects } from "./projects";
 import { gitlabApprovals, gitlabDraftAsks, gitlabReview, gitlabRulesRequire } from "./reviews";
@@ -814,10 +819,28 @@ export class GitLabForge implements Forge {
   /**
    * Whether one of the project's approval rules asks for an approval before
    * a change merges into `branch`: a rule for every branch, for every
-   * protected branch, or naming this one.
+   * protected branch, or naming this one. A GitLab whose edition has no
+   * approval rules answers that the address itself does not exist, which is
+   * none; every other failed or unfinished read throws, never read as none.
    */
   async reviewRequired(branch: string): Promise<boolean> {
-    return gitlabRulesRequire(await this.read(`${this.projectPath()}/approval_rules`), branch);
+    const perPage = 100;
+    for (let page = 1; page <= 5; page++) {
+      let rules: unknown;
+      try {
+        rules = await this.read(
+          `${this.projectPath()}/approval_rules?per_page=${perPage}&page=${page}`,
+        );
+      } catch (caught) {
+        if (caught instanceof GitLabNoSuchAddress) return false;
+        throw caught;
+      }
+      if (!Array.isArray(rules))
+        throw new ForgeError("transient", `${this.place}'s approval rules could not be read.`);
+      if (gitlabRulesRequire(rules, branch)) return true;
+      if (rules.length < perPage) return false;
+    }
+    throw new ForgeError("refused", `${this.place} holds more approval rules than the app reads.`);
   }
 
   async close(change: ForgeChange): Promise<void> {

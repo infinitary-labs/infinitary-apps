@@ -1,0 +1,2 @@
+`inf:work:open-change` and `inf:work:show-merge-card` accept `draft`: true when the person asked for drafts only, so the pull request opens as a draft that only their own merge click marks ready or merges; false takes that back while nothing is open.
+A computer running work sends true only to a home listing `asked-draft`, and refuses the call before sending anything to an older one, which would drop the field and open the pull request ready.

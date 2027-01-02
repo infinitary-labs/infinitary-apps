@@ -2340,6 +2340,7 @@ Existing write-approval and browser-handoff boundaries still apply.
 The task's own pull request, ordinary checks and attachments are delivery rather than validation.
 A prerequisite publication uses its own exact-action card, not an `allowance`, and names this task's project and branch, the one its version is published from when the request names none; the opening guard consumes its permission and opens a draft where supported, without granting final proof or merge.
 After proof a review accepted at the current head and a passed review cover it, the host marks that draft ready through the forge owner: GitHub's private GraphQL mutation or GitLab's removal of the `Draft: ` title prefix, never `github_write`.
+A draft the person asked for is not marked ready then; it waits for their merge click ([docs/forge.md](forge.md), "A draft the person asked for").
 The prerequisite publication permission remains tied to the task's project and branch; later commits need their proof accepted at their own version, not another publication permission.
 A later version of that branch publishes under the same permission once the independent review clears its code at that version, with no new request or card (`branchPublicationRefusal`).
 The current branch is the one the version is published from: the branch the task's working copy has checked out, read beside its head, or the branch `open_change` publishes, not only the task record's branch.

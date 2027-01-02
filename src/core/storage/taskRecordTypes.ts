@@ -604,12 +604,19 @@ export type TaskDelivery = {
   pullReview?: import("@shared/pullReview").KeptPullReview;
   /**
    * The task's own pull request, opened as a draft because its project's
-   * merges need a review (docs/forge.md, "A project whose merges need a
+   * merges need a review, its branch's rules could not be read or the person
+   * asked for a draft (docs/forge.md, "A project whose merges need a
    * review"): whether its host last read it a draft, and the one time the
    * captain's approved merge marked it ready, so the app never marks it
    * ready again under that approval once a person returns it to a draft.
    */
   reviewDraft?: import("@shared/pullReview").ReviewDraft;
+  /**
+   * The person asked for drafts only (docs/forge.md, "A draft the person asked
+   * for"): the task's pull request opens as a draft, and nothing but the
+   * captain's own click marks it ready or merges it.
+   */
+  draftAsked?: true;
   /** Publication, not a branch lookup, establishes ownership of a review-only handoff. */
   ownPublishedPull?: { origin: string; branch: string; number: number; head: string; url: string };
   draftHandoff?: {

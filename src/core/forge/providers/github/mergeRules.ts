@@ -5,6 +5,9 @@ import { waysUnderRules } from "../../mergeWays";
 /** The most pages of a branch's rules a reading follows (100 a page). */
 const MAX_RULE_PAGES = 5;
 
+/** GitHub's refusal where a private repository's plan has no rule sets, so none can hold a branch. */
+const PLAN_WITHOUT_RULES = /\bUpgrade to GitHub \S+ or make this repository public\b/i;
+
 /**
  * What a project's own settings and its branches' rule sets say of a merge:
  * the ways it allows, what this sign-in may skip and whether a review comes
@@ -92,9 +95,25 @@ export class GitHubMergeRules {
    * Whether a rule set's pull request rule on `branch` asks for an approval
    * or a code owner's review (`GET /rules/branches/{branch}`). A branch
    * protection rule is readable only by an administrator, so a project held
-   * only by one is found from its first pull request instead.
+   * only by one is found from its first pull request instead. A plan without
+   * rule sets says so in its refusal, which answers none; every other failed
+   * or unfinished read throws, never read as no rules.
    */
   async reviewRequired(branch: string): Promise<boolean> {
+    try {
+      return await this.rulesAskReview(branch);
+    } catch (caught) {
+      if (
+        caught instanceof ForgeError &&
+        caught.failure === "permission" &&
+        PLAN_WITHOUT_RULES.test(caught.message)
+      )
+        return false;
+      throw caught;
+    }
+  }
+
+  private async rulesAskReview(branch: string): Promise<boolean> {
     const path = `${this.calls.repoPath()}/rules/branches/${branch.split("/").map(encodeURIComponent).join("/")}`;
     for (let page = 1; page <= MAX_RULE_PAGES; page++) {
       const rules = (await this.calls.read(`${path}?per_page=100&page=${page}`)) as {
@@ -115,7 +134,10 @@ export class GitHubMergeRules {
         return true;
       if (rules.length < 100) return false;
     }
-    return false;
+    throw new ForgeError(
+      "refused",
+      `${this.calls.place} holds this branch to more rules than the app reads.`,
+    );
   }
 
   /** The repository's own merge buttons, narrowed by its default branch's rules. */

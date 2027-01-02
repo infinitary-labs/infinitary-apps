@@ -326,6 +326,7 @@ Das Zusammenführen wartet dann, bis Infinitary eine Genehmigung liest, auch wen
 Wo der Host des Projekts Entwürfe ablehnt, öffnet sich der Pull Request erst, wenn du dies ausschaltest.
 
 Auch bei ausgeschalteter Einstellung kannst du einen bestehenden Entwurf der Aufgabe zum Review senden, ohne das Zusammenführen zu genehmigen.
+Damit Pull Requests unabhängig von dieser Einstellung Entwürfe bleiben, sag deinem ersten Offizier, dass nur Entwürfe geöffnet werden sollen: Jeder wartet dann als Entwurf auf deinen Klick, auch in einem Projekt, das ohne Rückfrage zusammenführt.
 
 **Entscheidungskarten** legt fest, wer in diesem Repository die Entscheidungskarten eines Crewmitglieds beantwortet.
 **Mich fragen**, die Voreinstellung, wartet bei jeder Karte auf dich.

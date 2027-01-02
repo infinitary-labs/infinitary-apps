@@ -326,6 +326,7 @@ Sau đó việc gộp chờ đến khi Infinitary đọc được một phê duy
 Nơi máy chủ dự án từ chối bản nháp, pull request sẽ không mở cho đến khi bạn tắt tùy chọn này.
 
 Khi tắt tùy chọn này, bạn vẫn có thể gửi bản nháp hiện có của tác vụ để rà soát mà không phê duyệt việc gộp.
+Để giữ các pull request ở dạng bản nháp bất kể tùy chọn này, hãy bảo thuyền phó chỉ mở bản nháp: mỗi pull request chờ ở dạng bản nháp đến khi bạn nhấp, kể cả trong dự án tự gộp mà không hỏi bạn.
 
 **Thẻ quyết định** quyết định ai trả lời các thẻ quyết định của thủy thủ trong kho lưu trữ này.
 **Hỏi tôi**, lựa chọn mặc định, chờ bạn trên mọi thẻ.

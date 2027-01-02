@@ -326,6 +326,7 @@ La fusion attend ensuite qu’Infinitary lise une approbation, même si l’héb
 Si l’hébergeur du projet refuse les brouillons, la demande de tirage ne s’ouvre pas tant que vous ne désactivez pas cette option.
 
 Même si ce réglage est désactivé, vous pouvez envoyer un brouillon existant de la tâche en revue sans approuver sa fusion.
+Pour garder les demandes de tirage en brouillon quel que soit ce réglage, demandez à votre second de n’ouvrir que des brouillons : chacune attend en brouillon jusqu’à votre clic, même dans un projet qui fusionne sans vous demander.
 
 **Cartes de décision** décide qui répond aux cartes de décision d’un équipier dans ce dépôt.
 **Me demander**, le réglage par défaut, vous attend sur chaque carte.

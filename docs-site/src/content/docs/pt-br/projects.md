@@ -326,6 +326,7 @@ A mesclagem então espera até o Infinitary ler uma aprovação, mesmo quando o 
 Se o serviço do projeto recusa rascunhos, a solicitação de pull não abre até você desligar esta opção.
 
 Mesmo com esta opção desativada, você pode enviar um rascunho existente da tarefa para revisão sem aprovar a mesclagem.
+Para manter as solicitações de pull como rascunhos seja qual for esta opção, peça ao seu imediato que abra apenas rascunhos: cada uma espera como rascunho até o seu clique, mesmo em um projeto que mescla sem perguntar a você.
 
 **Cartões de decisão** decide quem responde aos cartões de decisão de um tripulante neste repositório.
 **Me perguntar**, o padrão, espera por você em cada cartão.

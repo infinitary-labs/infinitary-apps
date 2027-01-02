@@ -1338,6 +1338,7 @@ export class CrewmateCards {
         !owner ||
         !owner.decides(current) ||
         declaredMerge.asksFirst ||
+        current.delivery?.draftAsked ||
         (!declaredMerge.review && mergeHandoff(current.delivery)) ||
         mergeHold(current.delivery) ||
         (declaredMerge.review && this.mergeReviewOf(task.id, declaredMerge.review)?.skips)

@@ -326,6 +326,7 @@ The merge then waits until Infinitary reads an approval, even where the project'
 Where the project's host refuses drafts, the pull request does not open until you turn this off.
 
 With this setting off, a task can still send its existing draft for review without approving a merge.
+To keep pull requests as drafts whatever this setting says, tell your first mate to open drafts only: each one waits as a draft until your click, even in a project that merges without asking you.
 
 **Decision cards** decides who answers a crewmate's decision cards in this repository.
 **Ask me**, the default, waits for you on every card.

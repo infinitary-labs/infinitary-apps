@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "asked-draft-choice",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Ask for drafts only, and reviewers wait for your click",
+      "body": "Tell your first mate to open drafts only, and each pull request opens as a draft and stays one until you click its merge card, even in a project that merges without asking you. Infinitary also opens a draft when it cannot read whether your project asks for a review, instead of asking reviewers at once.",
+      "noPicture": "The pull request opens as a draft where the project lives; the merge card looks as it already does for a draft.",
+      "docsSite": [
+        "projects"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -19,6 +19,7 @@ import { noteStep } from "../session/requestLimit";
 import { currentChange } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { git, gitFailure } from "../workspace/git";
+import { ASKED_DRAFT_STOPS, readinessWords } from "./askedDraft";
 import type { ChangeChecks } from "./changeChecks";
 import {
   type ChangeContext,
@@ -58,34 +59,45 @@ export abstract class ChangeRequestPublication {
   /**
    * Whether the project's merges need a review: its record, or else its
    * host's rules for the branch the change merges into, which the project
-   * then keeps. A read that fails opens the pull request ready, as before.
+   * then keeps. Rules that could not be read are `unread`, never none, so the
+   * pull request opens as a draft; the project keeps no record of them.
    */
   protected async reviewGated(
     record: TaskRecord,
     repo: RepoView | undefined,
     forge: Forge,
     base: string | undefined,
-  ): Promise<boolean> {
-    if (!repo || repo.kind === "personal") return false;
-    const kept = this.options.repos.get(repo.id)?.reviewGate;
-    if (kept) return kept.state === "on";
-    if (!forge.reviewRequired) return false;
+  ): Promise<{ gated: boolean; unread?: string }> {
+    if (!repo || repo.kind === "personal") return { gated: false };
+    const kept = () => this.options.repos.get(repo.id)?.reviewGate;
+    const before = kept();
+    if (before) return { gated: before.state === "on" };
+    if (!forge.reviewRequired) return { gated: false };
+    const unread = (why: string) => {
+      // A switch the person set while the read ran wins over what it could not say.
+      const now = kept();
+      return now ? { gated: now.state === "on" } : { gated: true, unread: why };
+    };
     try {
       const branch = base?.trim() || (await this.context.workBranch(repo, forge, record));
-      if (!branch || !(await forge.reviewRequired(branch))) return false;
+      // i18n-exempt: served to the crewmate in the opening's answer
+      if (!branch) return unread("the branch it goes into is not known");
+      if (!(await forge.reviewRequired(branch))) return { gated: false };
     } catch (caught) {
       if (isSignInForgeFailure(caught)) throw caught;
-      return false;
+      return unread(caught instanceof Error ? caught.message : String(caught));
     }
     // The project as it stands once the reads answered: a switch the person
     // set while they ran wins over the rules.
-    return reviewGateOn(
-      this.options.repos.recordReviewGate(repo.id, {
-        at: this.context.now(),
-        from: "rules",
-        ...(record.key ? { task: record.key } : {}),
-      }),
-    );
+    return {
+      gated: reviewGateOn(
+        this.options.repos.recordReviewGate(repo.id, {
+          at: this.context.now(),
+          from: "rules",
+          ...(record.key ? { task: record.key } : {}),
+        }),
+      ),
+    };
   }
 
   /**
@@ -175,6 +187,8 @@ export abstract class ChangeRequestPublication {
         ({ change, said: described } = await this.redescribe(forge, branch, existing, input));
       } else {
         if (input.body === undefined) return "The pull request description is missing.";
+        if (this.options.tasks.get(record.id)?.delivery?.draftAsked)
+          return ASKED_DRAFT_STOPS.branch;
         change = await forge.openChange({
           branch,
           title: input.title,
@@ -185,7 +199,11 @@ export abstract class ChangeRequestPublication {
       await this.selectOpened(record, forge, change, input.base, repo);
       this.checks.noteChange(record.id, { change, forge });
       const next = `Read its checks with ${appTool("check_change")}; they are read there, and the merge goes there. Show its outcome on the merge card after they pass.`;
-      const said = described ? ` ${described}` : "";
+      const said = [
+        "",
+        ...(described ? [described] : []),
+        readinessWords(this.options.tasks.get(record.id)?.delivery, change, !existing),
+      ].join(" ");
       return existing
         ? `A pull request for ${branch} in ${repo.name} is already open: ${changeWords(forge, change)}.${said} ${next}`
         : `Opened ${changeWords(forge, change)} in ${repo.name} for ${branch}.${said} ${next}`;

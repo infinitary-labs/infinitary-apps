@@ -194,6 +194,10 @@ export const PREPARE_CHANGE_TOOL = crewmateTool({
   },
 });
 
+/** The draft choice both commands that open a change take (docs/forge.md, "A draft the person asked for"). */
+export const DRAFT_CHOICE_DESCRIPTION =
+  "true when the captain's words or a direction ask for drafts only, or to wait for their yes before reviewers are asked: the pull request opens as a draft whatever the project's settings say, and only the captain's merge click marks it ready. Kept for the task; false takes it back on their words, while nothing is open.";
+
 export const OPEN_CHANGE_TOOL = crewmateTool({
   name: OPEN_CHANGE_TOOL_NAME,
   label: "Open change",
@@ -247,6 +251,7 @@ export const OPEN_CHANGE_TOOL = crewmateTool({
           "On GitHub, add the review record to the end of the saved story when a failed check asks for it and the project's own workflow files do not name it. It is written only while a passed review and accepted live validation cover the version.",
       }),
     ),
+    draft: Type.Optional(Type.Boolean({ description: DRAFT_CHOICE_DESCRIPTION })),
   }),
   // The served schema leaves the owner's limits out (`zodParameter`); its parse refuses them.
   bind: ({ onOpenChange }) =>
@@ -321,6 +326,7 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
         description: `As ${appTool("emit_card")}'s since_seen.`,
       }),
     ),
+    draft: Type.Optional(Type.Boolean({ description: DRAFT_CHOICE_DESCRIPTION })),
   }),
   // Work begun before the one form still ends its change with the old words (`retiredStorySchema`).
   validationFields: {
@@ -331,7 +337,18 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
     return (
       show &&
       (async (
-        { id, story, reply, interim, answers_message, after, asks_first, since_seen, ...unserved },
+        {
+          id,
+          story,
+          reply,
+          interim,
+          answers_message,
+          after,
+          asks_first,
+          since_seen,
+          draft,
+          ...unserved
+        },
         signal,
       ) => {
         let staged: Awaited<ReturnType<typeof stageChangePresentation>> | undefined;
@@ -361,7 +378,13 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
         return {
           text: await callWithSignal(
             show,
-            [{ ...(staged ? { story: staged } : {}), card }],
+            [
+              {
+                ...(staged ? { story: staged } : {}),
+                card,
+                ...(draft === undefined ? {} : { draft }),
+              },
+            ],
             signal,
           ),
         };

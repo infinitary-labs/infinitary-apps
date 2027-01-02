@@ -112,6 +112,39 @@ describe("toolCallbacks", () => {
     expect(asked.map((fields) => fields.input)).toEqual([story]);
   });
 
+  // asked-draft.md: an older home drops the draft choice and would open the
+  // pull request ready (issue #4093), so nothing goes to one.
+  it("sends a draft choice only to a home that keeps it", async () => {
+    const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
+    const folders = tasks.ensure(TASK);
+    const asked: unknown[] = [];
+    const asks: TaskAsks = {
+      task: TASK,
+      call: async (_channel, fields) => {
+        asked.push((fields as { input?: unknown }).input);
+        return { text: "opened" };
+      },
+      withDeadline: (_channel, run, toolSignal) => run(toolSignal ?? new AbortController().signal),
+      log: () => {},
+    };
+    const input = { title: "fix: ship the meter", body: "b", draft: true };
+    const shown = { card: { id: "merge-meter" }, draft: true };
+    const older = toolCallbacks(asks, folders, { tasks, homeChanges: () => [] });
+    for (const answer of [await older.onOpenChange?.(input), await older.onShowMergeCard?.(shown)])
+      expect(answer).toContain(
+        "must be updated before it can keep a pull request a draft until the captain's click. Nothing was sent",
+      );
+    expect(asked).toEqual([]);
+
+    const newer = toolCallbacks(asks, folders, { tasks, homeChanges: () => ["asked-draft"] });
+    await newer.onOpenChange?.(input);
+    await newer.onShowMergeCard?.(shown);
+    expect(asked).toEqual([
+      expect.objectContaining({ draft: true }),
+      expect.objectContaining({ draft: true }),
+    ]);
+  });
+
   // story-map-packing.md (INF-16025): an older home's strict story schema
   // refuses a map's packing, so its story's map goes deflated raw, as that
   // home's merge card reads it, and a home that lists the change gets it as packed.

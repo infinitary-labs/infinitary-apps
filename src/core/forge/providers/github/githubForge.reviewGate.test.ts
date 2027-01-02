@@ -135,6 +135,33 @@ describe("GitHubForge in a project whose merges need a review", () => {
     expect(await noReview.forge.reviewRequired("main")).toBe(false);
   });
 
+  // Issue #4093: a failed read of a branch's rules never counts as no rules.
+  it("fails when the branch's rules could not be read, or were not read to their end", async () => {
+    const page = Array.from({ length: 100 }, () => ({ type: "deletion" }));
+    const answers: Route[] = [
+      () => ({ status: 403, json: { message: "Resource not accessible by integration" } }),
+      () => ({ status: 404, json: { message: "Not Found" } }),
+      () => ({ status: 500, json: { message: "Server Error" } }),
+      () => ({ json: page }),
+    ];
+    for (const answer of answers) {
+      const { forge } = await stub({ "GET /repos/octo/meter/rules/branches/main": answer });
+      await expect(forge.reviewRequired("main")).rejects.toThrow();
+    }
+  });
+
+  it("reads none where the repository's plan has no rule sets", async () => {
+    const { forge } = await stub({
+      "GET /repos/octo/meter/rules/branches/main": () => ({
+        status: 403,
+        json: {
+          message: "Upgrade to GitHub Pro or make this repository public to enable this feature.",
+        },
+      }),
+    });
+    expect(await forge.reviewRequired("main")).toBe(false);
+  });
+
   // The captain's answer on the review of INF-8763: a refused draft stops
   // "without opening ready or asking reviewers".
   it("opens nothing when the repository's plan refuses a review draft", async () => {

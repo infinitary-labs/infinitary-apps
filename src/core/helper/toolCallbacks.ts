@@ -136,6 +136,18 @@ const STORY_SECTIONS = contractChange("story-sections");
 /** A story's map packed with brotli (`story-map-packing.md`). */
 const STORY_MAP_PACKING = contractChange("story-map-packing");
 const STORY_SQUASH_TEXT = contractChange("story-squash-text");
+/** A draft the person asked for (`asked-draft.md`). */
+const ASKED_DRAFT = contractChange("asked-draft");
+
+/** An older home would drop the draft choice and open the pull request ready, so nothing goes. */
+function olderHomeDraftRefusal(
+  draft: boolean | undefined,
+  homeChanges: readonly string[] | null,
+): string | undefined {
+  if (!draft || listsChange(homeChanges, ASKED_DRAFT)) return undefined;
+  // i18n-exempt: compatibility refusal served only to the crewmate
+  return `Refused: ${HOME.the} must be updated before it can keep a pull request a draft until the captain's click. Nothing was sent; do not open it without the draft choice, report this as a blocker.`;
+}
 /** A story marked as written in the retired six-field form (`short-story.md`). */
 const SHORT_STORY = contractChange("short-story");
 /** A story whose base the app measured (`story-base-measured.md`). */
@@ -660,7 +672,9 @@ export function toolCallbacks(
     // puts on this major; the story's code libraries and pictures travel first.
     onShowMergeCard: (asked, toolSignal) => {
       const homeChanges = options.homeChanges?.() ?? null;
-      const refused = olderHomeStoryRefusal(asks.task, asked.story, homeChanges);
+      const refused =
+        olderHomeDraftRefusal(asked.draft, homeChanges) ??
+        olderHomeStoryRefusal(asks.task, asked.story, homeChanges);
       if (refused) return Promise.resolve(refused);
       const input = asked.story
         ? { ...asked, story: storyForHome(asked.story, homeChanges) }
@@ -677,6 +691,8 @@ export function toolCallbacks(
     onOpenChange: async (input, signal) => {
       // An older home would drop around and answer as if nothing was asked.
       const home = options.homeVersion?.() ?? null;
+      const refused = olderHomeDraftRefusal(input.draft, options.homeChanges?.() ?? null);
+      if (refused) return refused;
       if (
         input.recovery?.squash &&
         !listsChange(options.homeChanges?.() ?? null, STORY_SQUASH_TEXT)

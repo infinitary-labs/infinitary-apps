@@ -34,6 +34,13 @@ import { copyReading } from "../workspace/copyReadings";
 import { git, NO_LAZY_FETCH, renamedFrom } from "../workspace/git";
 import { checkLocalMergeTree, LocalMergeConflict, landingBranch } from "../workspace/localLand";
 import { checkedOutRefFor } from "../workspace/workspaceService";
+import {
+  ASKED_DRAFT_IN_BATCH,
+  ASKED_DRAFT_STOPS,
+  draftRefusedWords,
+  noteDraftAsk,
+  readinessWords,
+} from "./askedDraft";
 import type { ChangeChecks } from "./changeChecks";
 import {
   type ChangeContext,
@@ -754,6 +761,7 @@ export class ChangePublication extends ChangeRequestPublication {
         return `Could not publish the contributor review story: ${caught instanceof Error ? caught.message : String(caught)}`;
       }
     }
+    const keptDraft = noteDraftAsk(this.options.tasks, taskId, input.draft);
     noteStep(OPEN_STEPS.contribution);
     const contribution = await this.options.prepareContribution?.(taskId);
     if (contribution) return contribution;
@@ -801,6 +809,8 @@ export class ChangePublication extends ChangeRequestPublication {
       const refused = await this.batchBranchRefusal(taskId, branch);
       if (refused) return refused;
     }
+    // What an opening sent as a draft adds to its failure.
+    let draftFailure = "";
     try {
       if (own) await this.context.branchHome(record);
       const batched = own && !base ? this.context.ownBatch(taskId, "own") : undefined;
@@ -1123,7 +1133,11 @@ export class ChangePublication extends ChangeRequestPublication {
               : []),
           ...(revised?.noRun ? [BATCH_OPEN_WORDS.noRun(revised.noRun)] : []),
         ];
-        return [BATCH_OPEN_WORDS.confirmed(branch), ...notes].join("\n\n");
+        return [
+          BATCH_OPEN_WORDS.confirmed(branch),
+          ...(this.options.tasks.get(taskId)?.delivery?.draftAsked ? [ASKED_DRAFT_IN_BATCH] : []),
+          ...notes,
+        ].join("\n\n");
       }
       // A project whose merges need a review gets the crew's own pull request
       // as a draft, so no teammate is asked before the captain's click
@@ -1138,17 +1152,28 @@ export class ChangePublication extends ChangeRequestPublication {
         ledger.publication.state !== "confirmed" &&
         ledger.publication.number === undefined &&
         !ledger.published;
-      const reviewDraft =
-        (own || (await this.renamedTaskBranch(current, branch))) &&
-        (!existing || unansweredOpening) &&
-        !prerequisite &&
-        !contributesUpstream(current.delivery?.contribution) &&
-        hasChangeRequests(forge.kind) &&
-        (await this.reviewGated(current, located.repo, forge, base));
+      const asked = this.options.tasks.get(taskId)?.delivery?.draftAsked === true;
+      const opensNew = (!existing || unansweredOpening) && hasChangeRequests(forge.kind);
+      const upstream = contributesUpstream(current.delivery?.contribution);
+      const ownBranch = own || (await this.renamedTaskBranch(current, branch));
+      if (asked && !existing && opensNew && (upstream || !ownBranch))
+        return upstream ? ASKED_DRAFT_STOPS.contribution : ASKED_DRAFT_STOPS.branch;
+      // Read for a draft the person asked for too: a rule found is the project's to keep.
+      const gate =
+        opensNew && ownBranch && !prerequisite && !upstream
+          ? await this.reviewGated(current, located.repo, forge, base)
+          : { gated: false };
+      const reviewDraft = opensNew && ownBranch && !upstream && (asked || gate.gated);
+      const rulesUnread = asked ? undefined : gate.unread;
+      if (reviewDraft && !existing) draftFailure = draftRefusedWords(asked, rulesUnread);
       const keepReviewDraft = (opened: ForgeChange) => {
         if (opened.number !== undefined)
           this.options.tasks.delivery.recordChangeEvidence(taskId, {
-            reviewDraft: { number: opened.number, draft: opened.draft === true },
+            reviewDraft: {
+              number: opened.number,
+              draft: opened.draft === true,
+              ...(rulesUnread ? { rulesUnread } : {}),
+            },
           });
       };
       let change: ForgeChange;
@@ -1282,12 +1307,21 @@ export class ChangePublication extends ChangeRequestPublication {
       ]
         .filter(Boolean)
         .join(" ");
-      const said = described ? ` ${described}` : "";
+      const said = [
+        "",
+        ...(described ? [described] : []),
+        ...(hasChangeRequests(forge.kind)
+          ? [readinessWords(this.options.tasks.get(taskId)?.delivery, change, !existing)]
+          : []),
+        ...(keptDraft ? [keptDraft] : []),
+      ].join(" ");
       return existing
         ? `A pull request for ${branch} is already open: ${changeWords(forge, change)}.${said} ${next}`
         : `Opened ${changeWords(forge, change)} for ${branch}.${said} ${next}`;
     } catch (caught) {
-      return this.openFailure(record, forge, located.repo, caught);
+      return [this.openFailure(record, forge, located.repo, caught), draftFailure]
+        .filter(Boolean)
+        .join(" ");
     }
   }
 

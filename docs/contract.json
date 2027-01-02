@@ -210478,6 +210478,9 @@
                   "record": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "draft": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -211794,6 +211797,9 @@
                     "required": [
                       "id"
                     ]
+                  },
+                  "draft": {
+                    "type": "boolean"
                   }
                 },
                 "required": [

@@ -14,7 +14,7 @@ import { passesHold } from "@shared/cards";
 import { MERGE_WORDS } from "@shared/vocabulary";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
-import { APPROVED, approved } from "../../../tests/helpers/crewHarnessGit";
+import { APPROVED, approved, editPolicies } from "../../../tests/helpers/crewHarnessGit";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -83,6 +83,25 @@ describe("a review draft the captain's click sends for review (INF-8759 piece 2)
       draft: false,
       sent: { head: APPROVED, asked: [alice, owners] },
     });
+    await h.supervisor.disposeAll();
+  });
+
+  // Issue #4093: "When the person asked for drafts only, ... a project that
+  // merges without asking, must not mark it ready without their click."
+  it("leaves a draft the person asked for to their click when the project merges without asking", async () => {
+    const h = await drafted();
+    h.tasks.delivery.recordChangeEvidence(h.taskId, { draftAsked: true });
+    await editPolicies(h, { autonomy: true });
+    await h.supervisor.settling.settle.settleTaskDetailed(h.taskId, "merge-pr");
+    await tick();
+    expect(h.readied).toEqual([]);
+    expect(h.forge.merges).toEqual([]);
+    expect(h.authorization()).toBeUndefined();
+    expect(h.merge()?.label).toBe(MERGE_WORDS.sendForReview);
+
+    h.supervisor.cardActions.act(h.card.id, "merge");
+    await vi.waitFor(() => expect(h.readied).toEqual([APPROVED]));
+    expect(h.authorization()).toMatchObject({ status: "standing", issuer: "captain" });
     await h.supervisor.disposeAll();
   });
 

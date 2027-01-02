@@ -275,8 +275,10 @@ function shellName(program: string): string {
 }
 
 function runningIn(process: PtyProcess, shell: string): string | undefined {
-  if (hostPlatform() === "win32" || !process.process) return undefined;
-  const name = shellName(process.process.split(" ")[0] ?? "");
+  // Asked once: each look asks the system, which names nothing as the program in front goes.
+  const title = hostPlatform() === "win32" ? undefined : process.process;
+  if (!title) return undefined;
+  const name = shellName(title.split(" ")[0] ?? "");
   return name === shell || name === "spawn-helper" ? "" : name;
 }
 

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "terminal-command-ends-link-stays",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A terminal no longer says its link was lost as a command ends",
+      "body": "On a Mac, a terminal could say for about a second that it had lost its link just as a command ended, and it ignored what you typed meanwhile. It now keeps going.",
+      "noPicture": "The terminal looks as it always does; only a wrong message no longer shows.",
+      "noDocsSite": "The pages already describe terminals as they work with this fix.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

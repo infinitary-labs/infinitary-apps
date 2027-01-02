@@ -344,9 +344,7 @@ export class FirstmateAgent {
       openingMoved: () => this.stop.offer.look(),
       tools: (writingModel, over) => buildFirstmateTools(this.toolHost(over), writingModel),
       waitingOn: () => this.commandWaits.waitingOn(),
-      onCut: (facts) => {
-        this.turn.cut = facts;
-      },
+      onCut: (cut) => Object.assign(this.turn, { cut }),
       startOver: () => this.tries.startOver(),
       sequences: () => this.context.servedSequences(),
       ...this.context.conversationHost(() => this.disposed || this.running),
@@ -358,7 +356,7 @@ export class FirstmateAgent {
       now: () => this.now(),
       busy: () => this.disposed || this.engaged(),
       seat: this.seat,
-      drain: () => void this.drainInbox(),
+      drain: () => this.drainInbox(),
     });
     this.decisions = new DecisionCapture(options.tasks);
     this.quiet = new FirstmateQuiet(options.supervisor.cards.hostCards, options.broadcastEvent);

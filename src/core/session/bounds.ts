@@ -1,5 +1,6 @@
 import { isProgressTool, PROGRESS_TOOL_NAMES } from "@shared/events";
 import type { Reasoning } from "@shared/reasoning";
+import { background } from "../background";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
 import type {
@@ -334,7 +335,7 @@ class Watch {
     if (this.asking) return;
     this.asking = true;
     const prompt = this.prompts;
-    void reachable()
+    const asked = reachable()
       .catch(() => true)
       .then((reached) => {
         this.asking = false;
@@ -346,6 +347,7 @@ class Watch {
           this.reached = undefined;
         }
       });
+    background.start("check-model-address", asked);
   }
 
   private facts(): CutFacts {

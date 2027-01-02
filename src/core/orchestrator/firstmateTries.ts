@@ -1,5 +1,6 @@
 import type { CutOff } from "@shared/authFailure";
 import { commandWaitedOn } from "@shared/plainProblem";
+import { background } from "../background";
 import { isOutputCapError } from "../session/bounds";
 import type { CutFacts } from "../session/session";
 import { FIRSTMATE_RECIPIENT, type InboxRow } from "../storage/inboxStore";
@@ -18,7 +19,7 @@ export type FirstmateTriesHost = {
   busy(): boolean;
   /** A paused seat's card and its way back decide, never this wait. */
   seat: Pick<FirstmateSeat, "paused" | "choiceWaits" | "name" | "reaches">;
-  drain(): void;
+  drain(): Promise<void>;
 };
 
 /**
@@ -174,7 +175,7 @@ export class FirstmateTries {
     if (!this.waiting()) return;
     if (this.checking) return;
     this.checking = true;
-    void this.host.seat
+    const checked = this.host.seat
       .reaches()
       .catch(() => undefined)
       .then((reached) => {
@@ -189,7 +190,8 @@ export class FirstmateTries {
             Math.max(this.host.now(), triedAt + inboxBackoffMs(1), this.awakeBy),
           );
         }
-        this.host.drain();
+        background.start("try-again-when-reached", this.host.drain());
       });
+    background.start("check-model-address", checked);
   }
 }

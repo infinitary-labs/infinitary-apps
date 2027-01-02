@@ -118,6 +118,10 @@ import { z } from "zod";
 import { runbookStateSchema } from "../../shared/runbooks";
 import { type LeftCommand, leftCommandSchema } from "../orchestrator/commandWakes";
 import { type InterruptedRun, interruptedRunSchema } from "../orchestrator/firstmateInterrupt";
+import {
+  type FirstmateTriesRecord,
+  firstmateTriesSchema,
+} from "../orchestrator/firstmateTriesRecord";
 import { readSavedAsks, type SavedAsk } from "../orchestrator/savedAskRecord";
 import { type SeatDigestEntry, seatDigestEntrySchema } from "../orchestrator/seatDigest";
 import { noteSave } from "./changeTurns";
@@ -174,14 +178,6 @@ const firstmatePausedSchema = z.object({
   budget: accountBudgetSchema.optional(),
 });
 export type FirstmatePaused = z.infer<typeof firstmatePausedSchema>;
-
-const firstmateTriesSchema = z.object({
-  unfinished: z.number().int().nonnegative(),
-  /** The account and model that left them unfinished: another one starts its own count. */
-  of: z.string().optional(),
-  triedAt: z.number().optional(),
-});
-export type FirstmateTriesRecord = z.infer<typeof firstmateTriesSchema>;
 
 const preferredSwitchesSchema = z.record(
   z.string(),

@@ -6,6 +6,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Configurator
 import org.json.JSONObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -51,7 +52,12 @@ class CardsChangeJourney : CardBodyJourney() {
         assertTrue("The count takes a whole finger: ${count().bounds}", count().bounds.height() >= dp(44) - 1)
         picture("change-count")
         val totals = listOf("added", "deleted").map { "%,d $it".format(Locale.US, fixture.getInt(it)) }
-        assertTrue("The card counts $totals: ${count().label}", totals.all { it in count().label })
+        // The card counts the generated files apart, so all it says adds up to the change.
+        val counted = listOf("added", "deleted").map { what ->
+            val said = Regex("([\\d,]+) $what").findAll(count().label).sumOf { it.groupValues[1].replace(",", "").toInt() }
+            "%,d $what".format(Locale.US, said)
+        }
+        assertEquals("The card's counts add up: ${count().label}", totals, counted)
         openChange()
         val first = requireVisible(file(files, "picture"), "the change's first file", REACH_MS)
         assertTrue("The list names its files\n${dump()}", first.hasObject(By.textContains("art/logo.png")) || first.text.orEmpty().contains("art/logo.png"))

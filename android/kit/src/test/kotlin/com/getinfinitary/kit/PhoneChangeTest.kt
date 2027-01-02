@@ -3,6 +3,7 @@ package com.getinfinitary.kit
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Before
 import org.junit.Test
 
 /**
@@ -10,6 +11,8 @@ import org.junit.Test
  * which is all a read of its lines may name, and says what the change did to it, as the iPhone's PhoneChangeTests reads it.
  */
 class PhoneChangeTest {
+    @Before fun words() = EnglishWords.use()
+
     private fun answer(text: String) = PhoneChangeAnswer.of(Json.parseToJsonElement(text))
 
     @Test fun theFilesKeepTheirPlacesAndSayWhatTheChangeDid() {

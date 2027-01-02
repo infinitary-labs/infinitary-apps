@@ -61,7 +61,7 @@ test("the phone's card page opens its change from the count on a press alone, an
   // The body's own script asks for another card's change, with no press, as the bridge asks for its own.
   const forged = `<script>addEventListener("message", function (event) {
     if (event.data.type !== "initialize") return;
-    parent.postMessage({ fm: 2, type: "request", document: event.data.document, id: 7001, request: { verb: "action", action: "inf-read-change", value: { cardId: "another-card", version: 1 } } }, "*");
+    parent.postMessage({ fm: 2, type: "request", document: event.data.document, id: 7001, verb: "action", action: "inf-read-change", value: { cardId: "another-card", version: 1 } }, "*");
   });</script>`;
   let asked = 0;
   window.addEventListener("message", ({ data }) => {
@@ -70,6 +70,8 @@ test("the phone's card page opens its change from the count on a press alone, an
   void mount(`<p>Ready.</p>${forged}${facts(' data-inf-change=""')}`, true);
   await expect.poll(counts).toEqual(opens);
   await expect.poll(() => asked).toBe(1);
+  // The page settles whether a person pressed in promises alone, so one turn of its loop later it has told all it will.
+  await new Promise((resolve) => setTimeout(resolve));
   expect(changes()).toEqual([]);
 
   await commands.clickInFrame("Card body", '[data-fact="lines"] button', { x: 0.5, y: 0.5 });

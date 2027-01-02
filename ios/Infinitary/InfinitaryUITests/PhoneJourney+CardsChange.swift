@@ -40,10 +40,14 @@ extension PhoneJourney {
         XCTAssertTrue(first.waitForPresence(timeout: 20), app.debugDescription)
         let beside = changePart("change-lines").exists
         XCTAssertTrue(size.label.contains(try XCTUnwrap(fixture["count"] as? String)), "The list must say how many files: \(size.label)")
-        for (many, what) in [("added", "added"), ("deleted", "deleted")] {
-            let total = "\(try XCTUnwrap(fixture[many] as? Int).formatted(.number.locale(Locale(identifier: "en_US")))) \(what)"
-            XCTAssertTrue(spoken.contains(total), "The card counts \(total): \(spoken)")
-            XCTAssertTrue(size.label.contains(total), "The files must add up to the card's \(total): \(size.label)")
+        for what in ["added", "deleted"] {
+            let total = try XCTUnwrap(fixture[what] as? Int)
+            // The card counts the generated files apart, so all it says adds up to the change.
+            let said = spoken.matches(of: try Regex("([0-9,]+) \(what)", as: (Substring, Substring).self))
+                .compactMap { Int($0.output.1.replacing(",", with: "")) }.reduce(0, +)
+            XCTAssertEqual(said, total, "The card's \(what) lines must add up: \(spoken)")
+            let listed = "\(total.formatted(.number.locale(Locale(identifier: "en_US")))) \(what)"
+            XCTAssertTrue(size.label.contains(listed), "The files must add up to the card's \(listed): \(size.label)")
         }
         XCTAssertTrue(first.label.contains("art/logo.png"), first.label)
         try await appearances("change-files", showing: first)

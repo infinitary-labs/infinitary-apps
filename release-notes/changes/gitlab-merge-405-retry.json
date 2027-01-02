@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "gitlab-merge-405-retry",
+      "kind": "fix",
+      "area": "projects",
+      "title": "GitLab merges try again only when the request is ready",
+      "body": "If GitLab turns down a merge without explaining why, the app checks the same merge request again. It tries again at most twice, only while the request is open, ready, and still at the version the app first tried to merge. If the request or version changes in between, it stops and says why it cannot merge. This applies to direct and reviewed merges.",
+      "noPicture": "This changes how a refused GitLab merge is retried, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

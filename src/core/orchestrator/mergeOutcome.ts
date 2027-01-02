@@ -1,5 +1,6 @@
 import { englishOf, type Said, type SaidPart, saidPart } from "@shared/i18n/said";
 import type { SkippedRule } from "@shared/mergeReview";
+import { ForgeError } from "../forge";
 import type { MergeResult } from "../storage/mergeReceipt";
 import type { SettleRefusal } from "../tasks/taskGraph";
 import type { SignInFact } from "./changeContext";
@@ -85,6 +86,32 @@ export type PrOutcome = {
 };
 
 /**
+ * A merge attempt with what decides whether it is tried again: `transient`
+ * for a hiccup, `dispatched` for a request that went out, and `baseMoved` for
+ * a typed refusal whose fresh state allows the bounded retry. GitLab requires
+ * the same request to read clean at the head of the refused send; a kept
+ * approval makes that the approved head. Preserve that target across tries
+ * because a later check read alone must not authorize a newer direct merge.
+ */
+export type MergeAttempt = PrOutcome & {
+  transient?: boolean;
+  dispatched?: string;
+  baseMoved?: boolean;
+  retryTarget?: { head: string; prNumber?: number | undefined };
+};
+
+export function stripAttempt(attempt: MergeAttempt): PrOutcome {
+  const {
+    transient: _transient,
+    dispatched: _dispatched,
+    baseMoved: _baseMoved,
+    retryTarget: _retryTarget,
+    ...outcome
+  } = attempt;
+  return outcome;
+}
+
+/**
  * Why a merge under the captain's kept approval stopped (FI3-304):
  * `conflict` / `behind` need the change brought up to date; `moved` is a
  * head the approval does not cover; `checks` the checks on the head;
@@ -148,6 +175,28 @@ export type GateHold = {
 
 /** What the last look before a merge answers when it stops the merge. */
 export type LastLookRefusal = string | SettleRefusal | GateHold;
+
+/**
+ * An approval that ended, newer guidance that held it (`guidance`), or a
+ * merge sent earlier whose outcome is unread (`outcome`), at its last check
+ * before the merge request left: nothing was sent.
+ */
+export class MergeWithdrawn extends ForgeError {
+  readonly refusal?: SettleRefusal;
+  /** A hold that ends without a new version, so the merge waits on it rather than ending as withdrawn. */
+  readonly held?: GateHold;
+  constructor(
+    why: LastLookRefusal,
+    readonly stop: "withdrawn" | "guidance" | "outcome" = "withdrawn",
+  ) {
+    super("refused", typeof why === "string" ? why : why.text, true);
+    if (typeof why !== "string") {
+      if ("wait" in why) this.held = why;
+      else this.refusal = why;
+    }
+    this.name = "MergeWithdrawn";
+  }
+}
 
 /**
  * What a merge under the captain's kept approval holds to (FI3-304): the one

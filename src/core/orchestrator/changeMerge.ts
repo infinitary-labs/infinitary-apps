@@ -40,7 +40,6 @@ import { type MergeSend, sendMerge } from "../forge/sendMerge";
 import { currentChange, storyNumberOf } from "../storage/changeProjection";
 import { mergeResult } from "../storage/mergeReceipt";
 import type { QueueApprovalRemoval, TaskRecord } from "../storage/taskRecords";
-import type { SettleRefusal } from "../tasks/taskGraph";
 import { batchChange, stackedOn, tryEarly } from "./batchEntry";
 import { batchPlaceAttempt, heldInLine, waitsItsTurn } from "./batchPlaceAttempt";
 import { branchCheckTarget } from "./branchCheckException";
@@ -71,14 +70,16 @@ import {
 } from "./mergeHostState";
 import { approvalOwner, mergeApprover } from "./mergeIssuerWords";
 import {
-  type GateHold,
   guidanceOutcome,
   type LastLookRefusal,
+  type MergeAttempt,
   type MergeBoundary,
   type MergeGuard,
   type MergeStop,
+  MergeWithdrawn,
   type PrOutcome,
   reasonOf,
+  stripAttempt,
   withdrawnOutcome,
 } from "./mergeOutcome";
 import { goesElsewhere, isOwnRequest, mergeElsewhereWords } from "./otherBranch";
@@ -107,58 +108,31 @@ export {
   readinessStops,
   sleep,
 } from "./mergeHostState";
-export type { MergeBoundary, MergeGuard, MergeStop, PrOutcome } from "./mergeOutcome";
+export type {
+  MergeAttempt,
+  MergeBoundary,
+  MergeGuard,
+  MergeStop,
+  PrOutcome,
+} from "./mergeOutcome";
 
 /**
  * Backoff between put-in attempts retried for a transient host/network
- * failure, or for a refusal because the main branch moved while it merged.
+ * failure, or for a typed refusal that may pass once the host has read the
+ * change again (`ForgeBaseMoved`).
  */
 export const MERGE_RETRY_DELAYS_MS = [300, 900];
 
 /**
  * The gaps between reads of a pull request while GitHub has not decided
  * whether it can merge (INF-457): after the captain's click on a pull
- * request the task did not open, and before a merge GitHub refused because
- * the main branch moved is sent again. GitHub answers `mergeable: null`
+ * request the task did not open, and before a merge refused with a
+ * `ForgeBaseMoved` is sent again. GitHub answers `mergeable: null`
  * while a check it has just started works out a test merge, often just
  * after the default branch moved, and asks to be read again shortly. Half a
  * minute in all; still undecided after the last read, nothing is sent.
  */
 export const UNDECIDED_REREAD_MS = [1_000, 2_000, 3_000, 5_000, 8_000, 11_000];
-
-/**
- * A merge attempt with what decides whether it is tried again: `transient`
- * a hiccup, `dispatched` the version a request that went out sent,
- * `baseMoved` a refusal because the main branch moved while it merged, with
- * nothing else read that stops it. None of them leaves the merge.
- */
-export type MergeAttempt = PrOutcome & {
-  transient?: boolean;
-  dispatched?: string;
-  baseMoved?: boolean;
-};
-
-/**
- * An approval that ended, newer guidance that held it (`guidance`), or a
- * merge sent earlier whose outcome is unread (`outcome`), at its last check
- * before the merge request left: nothing was sent.
- */
-export class MergeWithdrawn extends ForgeError {
-  readonly refusal?: SettleRefusal;
-  /** A hold that ends without a new version, so the merge waits on it rather than ending as withdrawn. */
-  readonly held?: GateHold;
-  constructor(
-    why: LastLookRefusal,
-    readonly stop: "withdrawn" | "guidance" | "outcome" = "withdrawn",
-  ) {
-    super("refused", typeof why === "string" ? why : why.text, true);
-    if (typeof why !== "string") {
-      if ("wait" in why) this.held = why;
-      else this.refusal = why;
-    }
-    this.name = "MergeWithdrawn";
-  }
-}
 
 /**
  * The approval's last checks before a merge, and the attempt it records
@@ -248,13 +222,14 @@ export class ChangeMerge {
    *
    * A network/host hiccup on either the recheck or the put-in itself is not
    * a verdict about the change - it is retried a couple of times with a
-   * short backoff before giving up. So is a refusal because the main branch
-   * moved while the host merged: each try after it reads the pull request
+   * short backoff before giving up. So is a `ForgeBaseMoved` refusal (GitHub's
+   * moved base, or GitLab's bare 405): each try after it reads the pull request
    * until the host has decided, and sends only where it says the change may
-   * merge. A durable refusal (checks actually failed, a stale head, branch
-   * protection, a conflict) is never retried here: it returns straight away
-   * so the captain's own retry - after fixing whatever is wrong - is the one
-   * that runs next.
+   * merge. A GitLab retry stays on the refused request and head, even if the
+   * next check read sees a later push. A durable refusal (failed checks, a
+   * stale head, branch protection or a conflict) is never retried here: it
+   * returns straight away so the captain's own retry after fixing the problem
+   * is the one that runs next.
    */
   async merge(taskId: string, guard?: MergeGuard, boundary?: MergeBoundary): Promise<PrOutcome> {
     const record = this.options.tasks.get(taskId);
@@ -272,10 +247,12 @@ export class ChangeMerge {
     let attempt: MergeAttempt = { ok: false, text: "" };
     let settle = false;
     let sent: string | undefined;
+    let retryTarget: MergeAttempt["retryTarget"];
     for (let i = 0; i < MERGE_RETRY_DELAYS_MS.length + 1; i++) {
-      attempt = await this.mergeOnce(taskId, guard, boundary, settle, sent);
+      attempt = await this.mergeOnce(taskId, guard, boundary, settle, sent, retryTarget);
       if (attempt.ok || !(attempt.transient || attempt.baseMoved)) break;
       settle ||= attempt.baseMoved === true;
+      retryTarget ??= attempt.retryTarget;
       if (attempt.dispatched && attempt.transient) sent = attempt.dispatched;
       // A request that went out and whose answer never came may have merged:
       // read the pull request back before anything is sent again (FI3-304).
@@ -304,7 +281,7 @@ export class ChangeMerge {
   }
 
   /**
-   * One try. `settle` follows a refusal because the main branch moved: the
+   * One try. `settle` follows a `ForgeBaseMoved` refusal: the
    * pull request is read until the host decides, and only a change it says
    * may merge is sent, the captain's own click included.
    */
@@ -314,6 +291,7 @@ export class ChangeMerge {
     boundary?: MergeBoundary,
     settle = false,
     previousSend?: string,
+    retryTarget?: MergeAttempt["retryTarget"],
   ): Promise<MergeAttempt> {
     const batched = await this.mergeInBatch(taskId, guard, boundary);
     if (batched) return batched;
@@ -389,6 +367,26 @@ export class ChangeMerge {
       const words = mergeElsewhereWords(elsewhere, checked.forge.label(checked.change));
       return { ok: false, text: inSeatCommands(words.text), ...reasonOf(words.said) };
     }
+    if (retryTarget && checked) {
+      if (checked.change.number !== retryTarget.prNumber) {
+        return {
+          ok: false,
+          // i18n-exempt: served to the crewmate in the merge answer, stays English
+          text: "Cannot merge: the pull request named by the refused send is no longer the selected request.",
+          ...reasonOf(saidPart("settleHoldOtherPull")),
+          stop: "identity",
+        };
+      }
+      if (checked.change.headSha !== retryTarget.head) {
+        return {
+          ok: false,
+          // i18n-exempt: served to the crewmate in the merge answer, stays English
+          text: `Cannot merge: GitLab refused the send at ${retryTarget.head}, and the pull request has moved to ${checked.change.headSha}. No retry was sent.`,
+          ...reasonOf(saidPart("settleHoldMoved")),
+          stop: "moved",
+        };
+      }
+    }
     // Every merge reads it, an unapproved one sent on the captain's words included.
     const unpushed =
       checked && (await this.unpushedPast(taskId, guard?.head ?? checked.change.headSha, guard));
@@ -432,7 +430,8 @@ export class ChangeMerge {
             guard,
           )
         : undefined;
-    if (sent === "sent") return this.mergeOnce(taskId, guard, boundary, settle, previousSend);
+    if (sent === "sent")
+      return this.mergeOnce(taskId, guard, boundary, settle, previousSend, retryTarget);
     if (sent) return sent;
     // An approval the project asks for is read before every merge, the
     // captain's own click included, since the host may hold nothing for it, or
@@ -683,9 +682,14 @@ export class ChangeMerge {
     const message = await failureWithBlock(forge, caught);
     const repoId = this.options.tasks.get(taskId)?.repoId;
 
-    const stop = guard ? await this.refusalStop(forge, guard, caught, message, taskId) : undefined;
-    // The main branch moved while the host merged: tried again unless the
-    // pull request's own state already says why it cannot merge.
+    const refusalTarget = {
+      head: guard?.head ?? change.headSha,
+      prNumber: guard?.prNumber ?? change.number,
+    };
+    const stop =
+      guard || (caught instanceof ForgeBaseMoved && !caught.holdsApproval)
+        ? await this.refusalStop(forge, { ...guard, ...refusalTarget }, caught, message, taskId)
+        : undefined;
     const baseMoved =
       caught instanceof ForgeBaseMoved && (stop === undefined || stop === "computing");
     return {
@@ -695,6 +699,7 @@ export class ChangeMerge {
       ...(isTransientForgeFailure(caught) ? { transient: true } : {}),
       ...(send.sent ? { dispatched: change.headSha } : {}),
       ...(baseMoved ? { baseMoved: true } : {}),
+      ...(baseMoved && !caught.holdsApproval ? { retryTarget: refusalTarget } : {}),
       ...(stop ? { stop } : {}),
       ...(isSignInForgeFailure(caught) ? { signIn: this.context.signInFact(forge, repoId) } : {}),
     };
@@ -1599,15 +1604,16 @@ export class ChangeMerge {
   }
 
   /**
-   * Why GitHub refused a guarded merge request, read from its typed answer
-   * and the pull request's own state - never from the words, but for the
-   * merge endpoint's conflict refusal the feed already recognizes. A refusal
-   * because the main branch moved, with nothing in the pull request's state
-   * that stops it, waits on the host: the app reads it again on its own.
+   * The stop a refused merge waits on, from its typed error and the request's
+   * fresh state; only GitHub's 409 Head branch was modified and the conflict
+   * answers isMergeConflict recognizes are read from their words. GitLab's bare
+   * 405 names no cause, so it retries only after the same open request reads
+   * clean at the head of the refused send (the approved head when an approval
+   * is kept); a computing or unreadable read leaves it refused.
    */
   async refusalStop(
     forge: Forge,
-    guard: MergeGuard,
+    guard: Pick<MergeGuard, "head" | "prNumber" | "withoutApproval">,
     caught: unknown,
     message: string,
     /** The task whose pull request it is, which keeps the review the read carries. */
@@ -1623,6 +1629,7 @@ export class ChangeMerge {
     ) {
       return "moved";
     }
+    let readReady = false;
     try {
       if (guard.prNumber !== undefined) {
         const pull =
@@ -1634,11 +1641,15 @@ export class ChangeMerge {
           taskId === undefined ? undefined : this.options.tasks.get(taskId)?.delivery?.pullReview;
         const held = readinessStop(forge, pull, guard, kept);
         if (held?.stop && held.stop !== "computing") return held.stop;
+        readReady = held === undefined;
       }
     } catch {
-      // The read is evidence only; the refusal itself still speaks.
+      // A failed read cannot establish the state that would authorize a retry.
     }
-    if (caught instanceof ForgeBaseMoved) return "computing";
+    if (caught instanceof ForgeBaseMoved) {
+      if (caught.holdsApproval) return "computing";
+      if (!readReady) return "refused";
+    }
     return isMergeConflict(message) ? "conflict" : undefined;
   }
 
@@ -1757,14 +1768,4 @@ export class ChangeMerge {
       return { ok: false, text: englishOf(textSaid), textSaid, problem: message };
     }
   }
-}
-
-export function stripAttempt(attempt: MergeAttempt): PrOutcome {
-  const {
-    transient: _transient,
-    dispatched: _dispatched,
-    baseMoved: _baseMoved,
-    ...outcome
-  } = attempt;
-  return outcome;
 }

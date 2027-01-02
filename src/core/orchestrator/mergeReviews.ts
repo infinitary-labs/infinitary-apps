@@ -50,19 +50,17 @@ import {
   type MergeAttempt,
   type MergeGuard,
   type MergeStop,
-  MergeWithdrawn,
   otherMergedFacts,
   type PrOutcome,
   readDecided,
   readinessStop,
   sleep,
-  stripAttempt,
   UNDECIDED_REREAD_MS,
 } from "./changeMerge";
 import { MERGE_CHECKS_HOLD_REASON, standingAuthorization } from "./mergeAuthorization";
 import { guardedSend, mergedReceipt } from "./mergeHostState";
 import { approvalOwner } from "./mergeIssuerWords";
-import { reasonOf, withdrawnOutcome } from "./mergeOutcome";
+import { MergeWithdrawn, reasonOf, stripAttempt, withdrawnOutcome } from "./mergeOutcome";
 import { goesElsewhere, isOwnRequest } from "./otherBranch";
 import { mergedPastRulesLine } from "./settleWords";
 import { samePull } from "./theirChange";
@@ -474,9 +472,9 @@ export class MergeReviews {
       };
     }
     if (review.skips) return this.mergeSkippingRules(taskId, review, guard);
-    // A merge GitHub refused because the main branch moved is tried again
-    // as the task's own merge is (`ChangeMerge.merge`): each try reads the
-    // pull request until GitHub decides, and sends only where it may merge.
+    // GitLab's bare 405 reaches the retry loop only after a fresh read of
+    // this exact request says it is open, clean and still at the reviewed head.
+    // A computing or failed read leaves that 405 as a refusal.
     let attempt = await this.mergeNamed(taskId, review, guard);
     for (const delay of MERGE_RETRY_DELAYS_MS) {
       if (!attempt.baseMoved) break;
@@ -774,8 +772,8 @@ export class MergeReviews {
 
   /**
    * Re-read a review's pull request. `ok` means it still matches and may
-   * merge. At the captain's click, or before a merge GitHub refused because
-   * the main branch moved is sent again (`click`), a pull request GitHub has
+   * merge. At the captain's click, or before a merge refused with a
+   * `ForgeBaseMoved` is sent again (`click`), a pull request GitHub has
    * not decided on yet is read again until it decides (`readDecided`).
    */
   private async readReviewTarget(
@@ -904,7 +902,7 @@ export class MergeReviews {
    * names, read again by its number, sent once at the reviewed version (or
    * the version a declared repair carried the approval to). A story
    * published on that pull request must still be the published one.
-   * `settle` follows a refusal because the main branch moved.
+   * `settle` follows a `ForgeBaseMoved` refusal.
    */
   private async mergeNamed(
     taskId: string,
@@ -1135,13 +1133,32 @@ export class MergeReviews {
         ? withdrawnOutcome(caught.held)
         : { ok: false, stop: caught.stop, text: caught.message, refusal: caught.refusal };
     const message = caught instanceof Error ? caught.message : String(caught);
-    const refusal = guard
-      ? await this.merges.refusalStop(forge, guard, caught, message, taskId)
-      : /Head branch was modified/i.test(message)
-        ? "moved"
-        : undefined;
+    const refusalTarget = {
+      head: guard?.head ?? review.headSha,
+      prNumber: review.number,
+    };
+    const refusal =
+      guard || (caught instanceof ForgeBaseMoved && !caught.holdsApproval)
+        ? await this.merges.refusalStop(
+            forge,
+            { ...guard, ...refusalTarget },
+            caught,
+            message,
+            taskId,
+          )
+        : /Head branch was modified/i.test(message)
+          ? "moved"
+          : undefined;
     const stop = guard
-      ? (refusal ?? (sent ? "outcome" : isTransientForgeFailure(caught) ? "transient" : undefined))
+      ? (refusal ??
+        // `ForgeBaseMoved` is a typed refusal after dispatch, not an unknown outcome.
+        (caught instanceof ForgeBaseMoved
+          ? undefined
+          : sent
+            ? "outcome"
+            : isTransientForgeFailure(caught)
+              ? "transient"
+              : undefined))
       : refusal;
     return {
       ok: false,

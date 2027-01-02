@@ -524,6 +524,145 @@ describe("the captain's click on a pull request the task did not open, while Git
       `putIn ${PR94.branch} ${PR94.headSha}`,
     ]);
   });
+
+  const gitlab405 = () =>
+    new ForgeBaseMoved(
+      "GitLab answered 405 to PUT /projects/x/merge_requests/94/merge: 405 Method Not Allowed",
+      false,
+    );
+
+  // Intent: issue #3047's maintainer requires the reviewed path to retry a clean same-head 405.
+  it("merges a reviewed GitLab request after one clean same-head 405 retry", async () => {
+    const { forge, click } = await adopted(
+      Array.from({ length: 40 }, () => ({ readiness: "clean" })),
+    );
+    const putIn = forge.putIn.bind(forge);
+    let refuseOnce = true;
+    forge.putIn = async (change, head) => {
+      if (refuseOnce) {
+        refuseOnce = false;
+        forge.calls.push(`putIn ${change.branch} ${head}`);
+        throw gitlab405();
+      }
+      return putIn(change, head);
+    };
+
+    const outcome = await click();
+
+    expect(outcome).toMatchObject({ ok: true, receipt: { head: PR94.headSha } });
+    expect(forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([
+      `putIn ${PR94.branch} ${PR94.headSha}`,
+      `putIn ${PR94.branch} ${PR94.headSha}`,
+    ]);
+  });
+
+  // Intent: issue #3047's maintainer requires a reviewed retry to stop if the request moves after the fresh clean read.
+  it("does not retry a reviewed GitLab request after it moves between tries", async () => {
+    const nextHead = "9d3c0f1e2b4a5968778695a4b3c2d1e0f9a8b7c6";
+    const { forge, click } = await adopted([
+      { readiness: "clean" },
+      { readiness: "clean" },
+      { readiness: "clean" },
+      { readiness: "clean", headSha: nextHead },
+    ]);
+    forge.putIn = async (change, head) => {
+      forge.calls.push(`putIn ${change.branch} ${head}`);
+      throw gitlab405();
+    };
+
+    const outcome = await click();
+
+    expect(outcome).toMatchObject({ ok: false, stop: "moved" });
+    expect(forge.reads).toBe(4);
+    expect(forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([
+      `putIn ${PR94.branch} ${PR94.headSha}`,
+    ]);
+  });
+
+  // Intent: issue #3047's maintainer requires exactly three sends when all reviewed retries read clean and still meet 405.
+  it("reports a refusal after exactly three same-head reviewed 405 sends", async () => {
+    const { forge, click } = await adopted(
+      Array.from({ length: 40 }, () => ({ readiness: "clean" })),
+    );
+    forge.putIn = async (change, head) => {
+      forge.calls.push(`putIn ${change.branch} ${head}`);
+      throw gitlab405();
+    };
+    const outcome = await click({
+      head: PR94.headSha,
+      prNumber: PR94.number,
+      unattended: true,
+      beforeDispatch: () => undefined,
+    });
+    expect(outcome.ok).toBe(false);
+    expect(outcome.stop).toBeUndefined();
+    expect(outcome.problem).toContain("405 Method Not Allowed");
+    expect(forge.calls.filter((call) => call.startsWith("putIn"))).toEqual(
+      Array.from({ length: 3 }, () => `putIn ${PR94.branch} ${PR94.headSha}`),
+    );
+  });
+
+  // Intent: issue #3047's maintainer request requires a clean fresh read at
+  // the approved head before a GitLab 405 retry.
+  it("keeps a reviewed GitLab 405 as a refusal when the fresh readiness read is computing", async () => {
+    const { forge, click } = await adopted(
+      Array.from({ length: 40 }, () => ({ readiness: "clean" })),
+    );
+    const pull = forge.pull.bind(forge);
+    let sent = false;
+    let afterSendReads = 0;
+    forge.pull = async (number) => {
+      const observed = await pull(number);
+      if (!sent) return observed;
+      afterSendReads += 1;
+      return { ...observed, readiness: afterSendReads <= 2 ? "computing" : "clean" };
+    };
+    forge.putIn = async (change, head) => {
+      sent = true;
+      forge.calls.push(`putIn ${change.branch} ${head}`);
+      throw gitlab405();
+    };
+
+    const outcome = await click();
+
+    expect(afterSendReads).toBeGreaterThan(0);
+    expect(outcome).toMatchObject({ ok: false, stop: "refused" });
+    expect(outcome.problem).toContain("405 Method Not Allowed");
+    expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(1);
+  });
+
+  it("keeps a reviewed GitLab 405 as a refusal when its fresh pull read fails", async () => {
+    const { forge, click } = await adopted(
+      Array.from({ length: 40 }, () => ({ readiness: "clean" })),
+    );
+    const pull = forge.pull.bind(forge);
+    let sent = false;
+    let failedReads = 0;
+    forge.pull = async (number) => {
+      if (sent && failedReads < 2) {
+        failedReads += 1;
+        throw new ForgeError("transient", "GitLab pull request read failed.");
+      }
+      return pull(number);
+    };
+    forge.putIn = async (change, head) => {
+      sent = true;
+      forge.calls.push(`putIn ${change.branch} ${head}`);
+      throw gitlab405();
+    };
+
+    const outcome = await click({
+      head: PR94.headSha,
+      prNumber: PR94.number,
+      unattended: true,
+      beforeDispatch: () => undefined,
+    });
+
+    expect(failedReads).toBeGreaterThan(0);
+    expect(outcome).toMatchObject({ ok: false, stop: "refused" });
+    expect(outcome.problem).toContain("405 Method Not Allowed");
+    expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(1);
+  });
 });
 
 describe("a review's click on a project that gets batches of the person's own (docs/forge.md, \"Batches of your own\")", () => {

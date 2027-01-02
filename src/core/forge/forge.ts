@@ -521,14 +521,24 @@ export class ForgeAllowanceSpent extends ForgeError {
 }
 
 /**
- * The host refused a merge because the branch it merges into moved while it
- * merged (GitHub's 405 "Base branch was modified"): a fact about when the
- * request went out, not a verdict on the change. Its failure stays
- * `refused`, so nothing treats it as a hiccup; the merge reads the pull
- * request again and sends once more only where the host says it may merge.
+ * The host refused a merge in a way that may pass once it reads the request
+ * again: GitHub's 405 "Base branch was modified" names a moved base, while
+ * GitLab's bare 405 gives no cause. Neither says the change is at fault, and
+ * only GitHub's answer says the target moved. The failure stays `refused`, so
+ * it is not treated as a hiccup.
+ *
+ * GitLab's 405 starts a bounded retry only after a fresh read of the same open
+ * request is clean at the head of the refused send; a kept approval makes that
+ * the approved head. A computing, unreadable or other state leaves that
+ * response as a refusal. `holdsApproval` distinguishes GitLab's bare 405 from
+ * GitHub's moved-base answer and Bitbucket's 409, which can hold a kept
+ * approval on `computing`.
  */
 export class ForgeBaseMoved extends ForgeError {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    readonly holdsApproval = true,
+  ) {
     super("refused", message);
     this.name = "ForgeBaseMoved";
   }

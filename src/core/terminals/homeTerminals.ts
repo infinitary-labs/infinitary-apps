@@ -30,6 +30,7 @@ import type {
   TerminalTyped,
 } from "@shared/terminals";
 import { askingView } from "../askedFromAView";
+import { background, runsWithTheApp } from "../background";
 import { listsChange } from "../connection/contractChanges";
 import { OPEN_TERMINAL } from "../connection/openTerminalCompatibility";
 import { askedInFrontOf } from "../devices/askedInFrontOf";
@@ -85,7 +86,11 @@ export class HomeTerminals {
       else this.follow(terminal);
     }
     this.stopHearing = options.work.onWorkDevice(({ deviceId, contact }) => {
-      if (contact === "in-reach") void this.adopt(deviceId).catch(() => undefined);
+      if (contact === "in-reach")
+        background.start(
+          "adopt-terminals",
+          this.adopt(deviceId).catch(() => undefined),
+        );
       options.changed();
     });
   }
@@ -259,7 +264,10 @@ export class HomeTerminals {
     if (!this.options.off()) return;
     for (const terminal of this.options.file.open())
       if (terminal.computer !== TERMINAL_HOME_ID && which(terminal))
-        void this.endOn(terminal, true).catch(() => undefined);
+        background.start(
+          "end-terminal",
+          this.endOn(terminal, true).catch(() => undefined),
+        );
   }
 
   private know(run: string, computer: string): void {
@@ -275,12 +283,15 @@ export class HomeTerminals {
     if (this.following.has(run)) return;
     this.following.add(run);
     this.know(run, computer);
-    void this.ended(computer, run).then((end) => {
-      this.following.delete(run);
-      // Another computer hears only End from this home's policy, and calls it closed.
-      const policy = end.how === "closed" && this.options.off();
-      if (!this.stopped) this.finish(terminal, policy ? { how: "policy" } : end);
-    });
+    runsWithTheApp(
+      "follow-terminal",
+      this.ended(computer, run).then((end) => {
+        this.following.delete(run);
+        // Another computer hears only End from this home's policy, and calls it closed.
+        const policy = end.how === "closed" && this.options.off();
+        if (!this.stopped) this.finish(terminal, policy ? { how: "policy" } : end);
+      }),
+    );
   }
 
   private async ended(computer: string, run: string): Promise<PersonTerminalEnd> {

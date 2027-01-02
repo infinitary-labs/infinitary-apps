@@ -21,6 +21,7 @@ import {
   type TerminalPlaceFacts,
   type TerminalProjectAsk,
 } from "@shared/personTerminals";
+import { runsWithTheApp } from "../background";
 import { getWorkDisplay } from "../helper/workDisplay";
 import { hostEnv, personEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
@@ -120,7 +121,10 @@ export class PersonTerminals {
     };
     this.held.set(ask.run, { terminal, process: process as PtyProcess });
     this.starting.delete(ask.run);
-    void this.terminals.ended(ask.run).then((end) => this.gone(ask.run, end));
+    runsWithTheApp(
+      "follow-terminal",
+      this.terminals.ended(ask.run).then((end) => this.gone(ask.run, end)),
+    );
     // A policy or a stop that came while the shell started.
     if (this.disposed || this.options.off()) {
       this.close(ask.run, this.options.off() ? "policy" : "closed");

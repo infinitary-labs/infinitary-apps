@@ -11,6 +11,7 @@ This matches the iPhone's `CardWebView`, which turns the web view's own scrollin
 
 The pin lives on `CardBody`, not `PressWebView`,
 because `SharePreview` extends `PressWebView` and is meant to scroll inside itself.
-`CardBody`'s other callers (`CardDiagramCover`, `CardFactsStrip`, `PhoneBrowserScreen`) size it to its drawn height or fill a cover whose frame handles pan and zoom internally.
+Both Home's card page and `BrowserCardSheet` in `PhoneBrowserScreen` wire `CardBody.Events.focus` to `RestsTypedBox` while the keyboard is up.
+`CardBody`'s other two callers (`CardDiagramCover` and `CardFactsStrip`) fill a cover whose frame handles pan and zoom internally or draw a read-only strip sized to its height.
 
 `CardBodyHoldsStillTest` holds the invariant on the JVM with Robolectric.

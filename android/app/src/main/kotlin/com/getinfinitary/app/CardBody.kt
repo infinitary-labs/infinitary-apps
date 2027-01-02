@@ -289,7 +289,7 @@ class CardBody(
 
     /**
      * The card's scroller moves the body, never the page inside it: newer System WebViews shrink the page's visible
-     * area by the keypad and any part below the window and pan the page to the focused box (#3867), leaving the box
+     * area by the keyboard and any part below the window and pan the page to the focused box (#3867), leaving the box
      * off screen and the card's top unreachable.
      */
     override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {

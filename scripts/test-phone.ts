@@ -473,13 +473,16 @@ const recording = {
   },
   // INF-1109's phone approvals: the owned simulator's Face ID, through its own enrollment and match signals.
   // A face stays in view while the system's prompt looks for it, so the match signal repeats until the
-  // journey looks away; one signal sent before the prompt opens would be a face the prompt never saw.
+  // journey looks away; one signal sent before the prompt opens would be a face the prompt never saw. An unknown face
+  // is shown once, when the prompt is looking: each further miss is another failed try, which changes what iOS shows.
   biometry: async (step: "enroll" | "face-in-view" | "face-unknown" | "face-away") => {
     if (!simulator) throw new Error("No owned simulator exists");
     const owned = simulator;
     if (step === "enroll") {
       await faceEnrolled(owned, true);
     } else if (step === "face-unknown") {
+      if (!keyboard) throw new Error("No owned simulator keyboard observer exists");
+      await keyboard.faceLooking();
       await run("xcrun", ["simctl", "spawn", owned, "notifyutil", "-p", "com.apple.BiometricKit_Sim.pearl.nomatch"]);
     } else if (step === "face-in-view") {
       if (faceInView) return;

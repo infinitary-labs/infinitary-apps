@@ -194,15 +194,17 @@ export class ProjectSetups {
 
   constructor(private readonly options: ProjectSetupsOptions) {}
 
-  /** The projects waiting for a sign-in, by the host each waits on. */
+  /** The projects waiting for a sign-in, by the host each waits on; one being added again waits for none. */
   waiting(): ForgeWaitingProject[] {
-    return [...this.waitingForSignIn.values()].map(({ host, choice, card, since, block }) => ({
-      host,
-      project: choice.name.slice(0, 200),
-      card,
-      since,
-      ...(block ? { block } : {}),
-    }));
+    return [...this.waitingForSignIn.values()]
+      .filter((entry) => !entry.retrying)
+      .map(({ host, choice, card, since, block }) => ({
+        host,
+        project: choice.name.slice(0, 200),
+        card,
+        since,
+        ...(block ? { block } : {}),
+      }));
   }
 
   private keepWaiting(entry: Omit<WaitingProjectSetup, "since" | "retrying">): void {
@@ -684,6 +686,7 @@ export class ProjectSetups {
     );
     if (matched.length === 0) return 0;
     for (const entry of matched) entry.retrying = true;
+    this.options.onWaiting?.();
     const dispatch = this.dispatch;
     if (!dispatch) {
       for (const entry of matched) {

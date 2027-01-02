@@ -379,6 +379,7 @@ GitHub, each GitLab host and each GitHub Enterprise host are shown in Settings -
   `ProjectSetups` keeps the offer with the captain's chosen settings and `work` in memory and,
   when that host's sign-in reaches `ok` or renews,
   drops any entry already added another way and retries the rest at most once,
+  none of them listed as waiting (`ForgesView.waiting`) while its retry runs,
   waking the first mate with the follow-up `project-setup` outcome;
   one that an organization stops ("An organization that blocks the app") waits on for the next sign-in,
   and the same organization stopping it again wakes nobody;

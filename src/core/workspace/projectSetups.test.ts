@@ -246,7 +246,9 @@ describe("batch project-setup proposals", () => {
     const cards: RaisedCard[] = [];
     const wakes: ProjectSetupFacts[] = [];
     const notes: FmEvent[] = [];
-    const setups = new ProjectSetups({
+    /** What a phone was last told waits. */
+    const shown: { waiting: ReturnType<ProjectSetups["waiting"]> } = { waiting: [] };
+    const setups: ProjectSetups = new ProjectSetups({
       repos: {
         check: checkFn,
         batchesOffered: () => false,
@@ -257,8 +259,11 @@ describe("batch project-setup proposals", () => {
       tell: (facts) => wakes.push(facts),
       broadcast: (event) => notes.push(event),
       home,
+      onWaiting: () => {
+        shown.waiting = setups.waiting();
+      },
     });
-    return { setups, cards, wakes, notes, home };
+    return { setups, cards, wakes, notes, shown, home };
   };
 
   it("accepts 2 to 24 projects and rejects 0, 1 or 25", () => {
@@ -1076,12 +1081,14 @@ describe("batch project-setup proposals", () => {
     });
 
     /**
-     * Formal verification (bounded check, 2 * 2 * 4 * 2 * 2 * 2 = 128 cases):
+     * Formal verification (bounded check, 2 * 2 * 4 * 2 * 3 * 2 = 192 cases):
      * Rule: A project-setup clone (single or batch) that fails because the host
      * is not signed in is retried at most once when that host's sign-in becomes
      * ready, keeping its chosen settings and work, and is never retried if
      * declined, superseded, already added another way, or for another host or a
-     * non-sign-in failure.
+     * non-sign-in failure. One an organization stops waits on, tried once at
+     * each later sign-in until it is added. None is listed as waiting while its
+     * retry runs.
      */
     it("bounded check: sign-in resume retries at most once across single and batch cards and all 192 cases, and an organization keeps one waiting", async () => {
       const cardKinds = ["single", "batch"] as const;
@@ -1100,7 +1107,7 @@ describe("batch project-setup proposals", () => {
                 for (const secondTrigger of secondTriggers) {
                   checkedCases++;
                   let addedElsewhere = false;
-                  const { setups, cards, wakes } = makeHarness(async (spec) => {
+                  const { setups, cards, wakes, shown } = makeHarness(async (spec) => {
                     if (spec.kind === "clone" && addedElsewhere) {
                       return {
                         existing: repoView(
@@ -1145,6 +1152,7 @@ describe("batch project-setup proposals", () => {
                   let cloneCalls = 0;
                   let phase: "first" | "second-add" | "resume" | "approved" = "first";
                   let lastPatch: Record<string, unknown> | undefined;
+                  const listedInRetry: unknown[] = [];
                   setups.bindDispatch((async (channel: string, args: unknown[]) => {
                     if (channel === "inf:repos:setup") {
                       const spec = args[0] as RepoSetupSpec;
@@ -1155,6 +1163,8 @@ describe("batch project-setup proposals", () => {
                         };
                       }
                       cloneCalls++;
+                      if (phase === "resume" || phase === "approved")
+                        listedInRetry.push(...shown.waiting);
                       if (phase === "first") {
                         if (failure === "sign-in") {
                           const refusal = signInRefusal({ host: "github.com", name: "GitHub" });
@@ -1279,6 +1289,7 @@ describe("batch project-setup proposals", () => {
                     expect(resumedAgain).toBe(0);
                     expect(cloneCalls).toBe(callsBeforeSecond);
                   }
+                  expect(listedInRetry).toEqual([]);
                 }
               }
             }
@@ -1304,11 +1315,12 @@ describe("batch project-setup proposals", () => {
       if (add?.kind !== "host" || decline?.kind !== "host")
         throw new Error("expected host effects");
       let refusals = 0;
+      let resumedMeanwhile: number | undefined;
       setups.bindDispatch((async () => {
         refusals += 1;
         if (refusals === 2) {
           // A second sign-in meanwhile starts no second retry.
-          expect(await setups.resumeAfterSignIn("github.com")).toBe(0);
+          resumedMeanwhile = await setups.resumeAfterSignIn("github.com");
           setups.decline(decline.arg);
         }
         const refusal =
@@ -1320,6 +1332,7 @@ describe("batch project-setup proposals", () => {
       await setups.add(add.arg);
       await setups.resumeAfterSignIn("github.com");
       expect(refusals).toBe(2);
+      expect(resumedMeanwhile).toBe(0);
       expect(setups.waiting()).toEqual([]);
     });
   });

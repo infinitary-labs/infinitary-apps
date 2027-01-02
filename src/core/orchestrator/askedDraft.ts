@@ -43,10 +43,18 @@ export function askedDraftHoldWords(): string {
  * Whether the task's pull request may still be open, by the newest reading of
  * it. An opening whose answer was lost kept only the draft's number, and a
  * change that moved on to its pushed branch names that branch in its place.
+ * While another pull request is selected, the reading is that one's; a draft
+ * opened on the task's renamed branch is selected and still its own.
  */
-function mayBeOpen(delivery: TaskDelivery): boolean {
-  if (delivery.checkTarget) return true;
-  if (delivery.prNumber === undefined)
+function mayBeOpen(delivery: TaskDelivery, repoId: string | null | undefined): boolean {
+  const selected = delivery.checkTarget;
+  if (
+    selected &&
+    (selected.number !== delivery.reviewDraft?.number ||
+      (selected.repoId !== undefined && selected.repoId !== repoId))
+  )
+    return true;
+  if (!selected && delivery.prNumber === undefined)
     return delivery.reviewDraft !== undefined && delivery.changeLabel === undefined;
   return delivery.ci !== "no-pr" && delivery.ci !== "merged";
 }
@@ -63,12 +71,13 @@ export function noteDraftAsk(
   draft: boolean | undefined,
 ): string | undefined {
   if (draft === undefined) return undefined;
-  const delivery = tasks.get(taskId)?.delivery;
+  const record = tasks.get(taskId);
+  const delivery = record?.delivery;
   if (!draft) {
     if (!delivery?.draftAsked) return undefined;
-    if (mayBeOpen(delivery))
+    if (mayBeOpen(delivery, record?.repoId))
       // i18n-exempt: served to the crewmate in the opening's answer
-      return `The draft choice stays: the pull request is open, and only the captain's merge click ends it. If it closed without merging, read it with ${appTool("check_change")} and take the choice back again.`;
+      return `The draft choice stays: the pull request is open, and only the captain's merge click ends it. If it closed or merged, read it with ${appTool("check_change")} and take the choice back again.`;
     tasks.delivery.recordChangeEvidence(taskId, { draftAsked: undefined });
     return undefined;
   }

@@ -2566,7 +2566,7 @@ The crew then passes `draft` to `open_change` or `show_merge_card`,
 and the pull request opens as the crew's review draft whatever Merges need a review says.
 The task keeps the choice as `delivery.draftAsked` before any step of the call can stop,
 so a later call that leaves it out still opens a draft.
-`draft: false` takes it back only while nothing is open, such as after a check reading found the draft closed.
+`draft: false` takes it back only while nothing is open, such as after a check reading found the draft closed or merged.
 
 `askedDraft.ts` owns what the choice holds.
 Only the captain's own click on the merge card marks the draft ready or merges the pull request:
@@ -2582,6 +2582,7 @@ Where the app has no click that could mark a draft ready, nothing opens and the 
 a contribution to a project upstream, a branch other than the task's own, another project, and a host that refuses drafts.
 A home too old to keep the choice is refused the call before anything is sent to it (`asked-draft.md` in `src/shared/contract-changes/`).
 A batched project's change has no pull request of its own to be a draft; it waits for the click to join a batch, and one already in line on another approval leaves it.
+An approval the choice holds covers no version any more (`coveringApproval`), so the crew puts up a new merge card, which ends that approval and takes the click.
 `askedDraft.bounded.test.ts` checks the real opening, merge and merge gate over every grant, switch and rules reading.
 
 ### Sending an existing draft without approving its merge

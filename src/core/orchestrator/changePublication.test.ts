@@ -26,6 +26,7 @@ import {
 } from "../forge";
 import { openedByTask } from "../storage/changeProjection";
 import { seedProject } from "../workspace/seedProject";
+import { noteDraftAsk } from "./askedDraft";
 import { ChangeContext } from "./changeContext";
 import { BATCH_OPEN_WORDS } from "./changePublication";
 
@@ -1126,11 +1127,14 @@ describe("a draft the person asked for", () => {
       return this.change;
     }
   }
-  async function opening(options: Parameters<typeof setup>[0] = {}) {
+  async function opening(
+    options: Parameters<typeof setup>[0] = {},
+    task: Parameters<typeof insertDirectPrTask>[2] = {},
+  ) {
     const forge = new PlainForge();
     forge.change = null;
     const harness = setup({ forge, ...options });
-    await insertDirectPrTask(harness.tasks, harness.repos);
+    await insertDirectPrTask(harness.tasks, harness.repos, task);
     const delivery = () => harness.tasks.get("ab12cd34")?.delivery;
     const open = (extra: Partial<OpenChangeInput> = {}) =>
       harness.service.publication.open("ab12cd34", {
@@ -1188,6 +1192,45 @@ describe("a draft the person asked for", () => {
     expect(forge.drafts).toEqual([true, false]);
     expect(delivery()?.draftAsked).toBeUndefined();
   });
+
+  it.each([false, true])(
+    "takes the choice back on the task's renamed branch only once its own draft ended (merged: %s)",
+    async (merged) => {
+      const branch = "fix/meter";
+      const { forge, tasks, service, delivery, open } = await opening(
+        {
+          checkedOut: async () => ({
+            branch,
+            head: "cafe0042",
+            dirty: false,
+            renamedFrom: ["fm/task-ab12cd34"],
+          }),
+        },
+        { deviceId: "remote" },
+      );
+      await open({ draft: true });
+      const own = delivery()?.checkTarget;
+      if (!own) throw new Error("The renamed branch's draft is not selected");
+      expect(own).toMatchObject({ number: 42, branch });
+      expect(await open({ draft: false })).toContain("The draft choice stays");
+
+      forge.change = null;
+      if (merged)
+        Object.assign(forge, {
+          pull: async () => ({ number: 42, state: "closed", merged: true, headSha: "cafe0042" }),
+        });
+      await service.checks.run("ab12cd34");
+      // While another pull request is selected, its end says nothing of this draft.
+      tasks.delivery.recordPermissionRecords("ab12cd34", { checkTarget: { ...own, number: 7 } });
+      noteDraftAsk(tasks, "ab12cd34", false);
+      expect(delivery()?.draftAsked).toBe(true);
+
+      tasks.delivery.recordPermissionRecords("ab12cd34", { checkTarget: own });
+      expect(await open({ draft: false })).toContain("It opened ready for review");
+      expect(forge.drafts).toEqual([true, false]);
+      expect(delivery()?.draftAsked).toBeUndefined();
+    },
+  );
 
   it("keeps the choice when the opening's answer named the draft and nothing else was saved", async () => {
     const { forge, tasks, delivery, open } = await opening();

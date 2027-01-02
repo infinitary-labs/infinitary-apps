@@ -15,6 +15,8 @@ import { MERGE_WORDS } from "@shared/vocabulary";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
 import { APPROVED, approved, editPolicies } from "../../../tests/helpers/crewHarnessGit";
+import { standingApproval } from "../../../tests/helpers/settleHarness";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -102,6 +104,44 @@ describe("a review draft the captain's click sends for review (INF-8759 piece 2)
     h.supervisor.cardActions.act(h.card.id, "merge");
     await vi.waitFor(() => expect(h.readied).toEqual([APPROVED]));
     expect(h.authorization()).toMatchObject({ status: "standing", issuer: "captain" });
+    await h.supervisor.disposeAll();
+  });
+
+  // Issue #4093: "a draft choice that holds until the person's click". An
+  // approval from their recorded words took its merge card down, so the click
+  // needs a new one at the same version.
+  it("puts up a new merge card over an approval from recorded words once the person asked for drafts only", async () => {
+    const h = await drafted();
+    const task = h.tasks.get(h.taskId);
+    h.supervisor.cards.takeDown(h.card.id, "approved-by-captain-words");
+    seedDelivery(h.tasks, h.taskId, {
+      mergeAuthorization: standingApproval({
+        card: { id: h.card.id, offerId: h.card.offerId ?? "", actionId: "merge-pr" },
+        target: {
+          ...standingApproval().target,
+          repoId: task?.repoId ?? "",
+          name: "r",
+          branch: task?.branch ?? "",
+        },
+        approvedHead: APPROVED,
+        fromWords: true,
+      }),
+    });
+    const again = async () => h.emit("Ready again");
+    await expect(again()).rejects.toThrow("merge approval is kept and covers");
+
+    h.tasks.delivery.recordChangeEvidence(h.taskId, { draftAsked: true });
+    await again();
+    expect(h.authorization()?.status).toBe("superseded");
+    expect(h.readied).toEqual([]);
+    const card = h.cards().find((entry) => entry.title === "Ready again");
+    if (!card) throw new Error("No new merge card");
+    h.crewmate.finishPrompt();
+    await tick();
+    h.supervisor.cardActions.act(card.id, "merge-pr");
+    await vi.waitFor(() => expect(h.readied).toEqual([APPROVED]));
+    expect(h.authorization()).toMatchObject({ status: "standing", issuer: "captain" });
+    expect(h.authorization()?.fromWords).toBeUndefined();
     await h.supervisor.disposeAll();
   });
 

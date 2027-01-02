@@ -31,6 +31,7 @@ import type {
 } from "../storage/taskRecords";
 import { type SettleRefusal, TaskGraph } from "../tasks/taskGraph";
 import type { TaskService } from "../tasks/taskService";
+import { askedDraftHold } from "./askedDraft";
 import { BATCH_SENT_BACK_WORDS } from "./batchSentBackWords";
 import {
   carefulRepairFrom,
@@ -514,7 +515,8 @@ export function currentVersions(
  * merge card names, or the task's own change when `review` is undefined,
  * whose candidate head - the approved head or its newest accepted repair -
  * is that version. A merge card, a check-watch wake and the status line all
- * read this one fact.
+ * read this one fact. An approval a draft the person asked for holds covers
+ * nothing: only their click on a new merge card merges that version.
  */
 export function coveringApproval(
   record: TaskRecord | undefined,
@@ -528,7 +530,8 @@ export function coveringApproval(
     (kept) =>
       kept.review?.id === review &&
       (own === undefined || own === kept.target.prNumber) &&
-      candidateHead(kept) === head,
+      candidateHead(kept) === head &&
+      !askedDraftHold(record.delivery, kept.id),
   );
 }
 

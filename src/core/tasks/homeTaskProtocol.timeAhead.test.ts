@@ -6,6 +6,7 @@ import { appPathsFor, crewmateSessionsDir } from "../paths";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
+import { SettingsStore } from "../storage/settingsStore";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { startHomeCrewRecords } from "./homeCrewRecords";
 import { startHomeTaskProtocol } from "./homeTaskProtocol";
@@ -46,7 +47,7 @@ function home() {
     cardStore,
     crewRecords,
     ledger: new DecisionStore(db),
-    settings: { getRoutingSettings: () => ({ pins: [] }) } as never,
+    settings: new SettingsStore(db),
     recordReader: undefined,
     modelLabel: () => undefined,
     step: (name, run) => {

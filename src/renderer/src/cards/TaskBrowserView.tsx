@@ -18,7 +18,6 @@ import {
   STALE_ATTACHMENT_WORDS,
   signInCaption,
   signInPlace,
-  signInRuleLegend,
   stopViewWords,
   TASK_BROWSER_PAGE,
   TASK_BROWSER_PAGE_MAX,
@@ -47,7 +46,6 @@ import {
 } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { pressesSoFar } from "../app/presses";
-import { openSavedSignIns } from "../app/shellCommands";
 import { useShellStore } from "../app/store";
 import { useModelNames } from "../app/useModelNames";
 import { Button, IconButton, RowMenu, StatusDot } from "../design";
@@ -85,6 +83,7 @@ import { type AddressRefusal, TaskBrowserAddress } from "./TaskBrowserAddress";
 import { TaskBrowserDialog } from "./TaskBrowserDialog";
 import { TaskBrowserHttpOffer } from "./TaskBrowserHttpOffer";
 import { OwnChromeHeld, OwnChromeRule } from "./TaskBrowserOwnChrome";
+import { TaskBrowserSignInRule } from "./TaskBrowserSignInRule";
 import { TaskTabStrip } from "./TaskTabStrip";
 import { NO_TAB_FACTS, taskTabFactsOf } from "./taskTabs";
 import { usePlacesHome } from "./useAnnotationHome";
@@ -1530,62 +1529,17 @@ export function TaskBrowserView({
                   : `${m.cardBrowserCrewmateCannotSee()} ${m.cardBrowserReturnNotice()}`}
               </p>
               {signInRows.map((row) => (
-                <fieldset
+                <TaskBrowserSignInRule
                   key={row.site}
-                  data-browser-rule=""
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "var(--space-3)",
-                    flexWrap: "wrap",
-                    margin: 0,
-                    padding: 0,
-                    border: "none",
-                    minWidth: 0,
-                    fontSize: "var(--text-xs)",
-                    color: "var(--fg-2)",
-                  }}
-                >
-                  <legend style={{ ...LINE, float: "inline-start", padding: 0, maxWidth: "100%" }}>
-                    {signInRuleLegend(row.site, signInPlace(fact, place))}
-                  </legend>
-                  {(
-                    [
-                      [true, m.cardBrowserRuleAutomatic()],
-                      [false, m.cardBrowserRuleAsk()],
-                    ] as const
-                  ).map(([value, label]) => (
-                    <label
-                      key={label}
-                      data-browser-rule-option={value ? "automatic" : "ask"}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "var(--space-1)",
-                        color: row.automatic === value ? "var(--fg-1)" : "var(--fg-2)",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <input
-                        type="radio"
-                        name={`browser-rule-${taskId}-${row.site}`}
-                        checked={row.automatic === value}
-                        onChange={() =>
-                          setPicks((all) =>
-                            withPick(all, row.site, { hold, site: row.picked, automatic: value }),
-                          )
-                        }
-                        style={{ margin: 0, flex: "none", accentColor: "var(--accent)" }}
-                      />
-                      {label}
-                    </label>
-                  ))}
-                  {row.listed && (
-                    <Button variant="ghost" size="sm" onClick={openSavedSignIns}>
-                      {m.cardBrowserManage()}
-                    </Button>
-                  )}
-                </fieldset>
+                  {...row}
+                  name={`browser-rule-${taskId}-${row.site}`}
+                  place={signInPlace(fact, place)}
+                  onPick={(automatic) =>
+                    setPicks((all) =>
+                      withPick(all, row.site, { hold, site: row.picked, automatic }),
+                    )
+                  }
+                />
               ))}
               {canHide && (
                 <label

@@ -18,8 +18,9 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { inspect } from "node:util";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { useRealTestDate } from "../../../tests/helpers/useRealTestDate";
 import type { ForgeSignInRecord } from "./signInStore";
 
 vi.mock("node:fs", { spy: true });
@@ -27,6 +28,10 @@ vi.mock("node:fs", { spy: true });
 // The test setup loads these modules before the mock above, so they are loaded again here.
 vi.resetModules();
 const { ForgeSignInStore, ForgeSignIns, SIGN_IN_FILE } = await import("./signIns");
+
+beforeEach(() =>
+  useRealTestDate("The store compares its calendar with timestamps written by the filesystem."),
+);
 
 type Store = InstanceType<typeof ForgeSignInStore>;
 

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "test-calendar-default",
+      "reason": "Test only: runner-side unit tests use a mid-month calendar instead of the host's date. App, browser and journey clocks are unchanged."
+    }
+  ]
+}

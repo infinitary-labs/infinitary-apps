@@ -1,4 +1,4 @@
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { IntegrationYeses } from "../yeses/integrationYeses";
 import type { IntegrationBinding } from "./binding";
 

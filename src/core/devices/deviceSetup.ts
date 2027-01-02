@@ -27,7 +27,7 @@ import type { RepoView } from "@shared/repos";
 import { CLOUD } from "@shared/runsIn";
 import { type ComputerSignIns, signInPlace } from "@shared/signIns";
 import { workSetupWordsInEnglish } from "@shared/workSetupWords";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { WorkDeviceContact } from "../connection/connection";
 
 /**

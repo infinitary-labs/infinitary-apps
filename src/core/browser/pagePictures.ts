@@ -3,7 +3,7 @@ import {
   type TaskBrowserWatch,
   taskBrowserFrameSchema,
 } from "@shared/taskBrowser";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { HostBrowserFrame, HostBrowserPage } from "../host";
 
 /**

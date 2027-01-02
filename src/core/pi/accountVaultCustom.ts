@@ -8,7 +8,7 @@ import type {
   CustomHomeDefinition,
 } from "@shared/customApiFile";
 import type { AccountRef, AccountStatus } from "../accounts/accountBackend";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { AccountRecord } from "./accountRecord";
 import type { PiAccountBackend } from "./piAccountBackend";
 

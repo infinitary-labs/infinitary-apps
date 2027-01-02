@@ -1,5 +1,5 @@
 import { settingFrom } from "@shared/envSettings";
-import { background } from "./background";
+import { background } from "./background.ts";
 // The Diagnostics wire (decision D-12, revised 2026-09-22; `docs/sharing.md`
 // is the one home). It carries only the events `src/shared/diagnostics.ts`
 // declares - each with its declared enum/boolean/number fields, the app

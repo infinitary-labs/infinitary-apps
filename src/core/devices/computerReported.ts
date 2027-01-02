@@ -1,6 +1,6 @@
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { ComputerSignIns } from "@shared/signIns";
-import { background } from "../background";
+import { background } from "../background.ts";
 
 /** What the home reacts with when a computer that runs work says its sign-ins (`computerReported`). */
 export type ComputerReportedSteps = {

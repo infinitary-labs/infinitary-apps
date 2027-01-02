@@ -1,6 +1,6 @@
 import { parse } from "node:path";
 import type { AssistantMessage, Usage } from "@earendil-works/pi-ai";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { ModelSession, SessionFactory, SessionImage, SessionSpec } from "../session/session";
 import type { ModelRuntime } from "./types";
 

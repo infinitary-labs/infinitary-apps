@@ -3,7 +3,7 @@ import { escapeHtml } from "@shared/cardBodyMarkup";
 import * as m from "@shared/i18n/messages.generated";
 import { SIGN_IN_RETURN_HEADER_BYTES } from "@shared/signInAddress";
 import { cutText } from "@shared/textCut";
-import { runsWithTheApp } from "../background";
+import { runsWithTheApp } from "../background.ts";
 
 /**
  * The browser's way back to a sign-in an installed app started

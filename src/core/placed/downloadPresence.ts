@@ -1,6 +1,6 @@
 import { mkdir, rename, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { background } from "../background";
+import { background } from "../background.ts";
 
 /**
  * The files this app and a download's relay meet in, in one folder

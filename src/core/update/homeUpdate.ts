@@ -6,7 +6,7 @@ import {
 } from "@shared/homeUpdate";
 import * as m from "@shared/i18n/messages.generated";
 import type { UpdateChannel, UpdateStatus } from "@shared/update";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { UpdateChecker } from "./updateChecker";
 
 /**

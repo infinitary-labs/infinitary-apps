@@ -1,4 +1,4 @@
-import { runsWithTheApp } from "../background";
+import { runsWithTheApp } from "../background.ts";
 import type { InboxStore } from "../storage/inboxStore";
 import type { TaskRuntime } from "./crewRuntime";
 

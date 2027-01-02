@@ -1,4 +1,4 @@
-import { background } from "../background";
+import { background } from "../background.ts";
 
 type Sharer<T> = { resolve: (answer: T) => void; reject: (reason: unknown) => void };
 type Shared<T> = { sharers: Set<Sharer<T>> };

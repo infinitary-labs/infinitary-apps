@@ -1,6 +1,6 @@
 import type { DiskObservation, DiskReceipt, DiskResources } from "@shared/diskResources";
 import type { ComputerResourcesView } from "@shared/resources";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { TypedWake } from "../orchestrator/wakes";
 import type { LargestTasks } from "./lowDiskTasks";
 

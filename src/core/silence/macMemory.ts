@@ -1,6 +1,6 @@
 import { statfs } from "node:fs/promises";
 import koffi from "koffi";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { Program, ProgramKey } from "./memoryRule";
 
 /**

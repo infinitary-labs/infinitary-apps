@@ -1,5 +1,5 @@
 import type { Server as NetServer, Socket } from "node:net";
-import { runsWithTheApp } from "../background";
+import { runsWithTheApp } from "../background.ts";
 import type { TailnetDoor } from "../browsers/builtInTailscale";
 import type { DoorCertificate } from "../browsers/tailscaleApp";
 

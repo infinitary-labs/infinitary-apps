@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { background } from "../background";
+import { background } from "../background.ts";
 
 /**
  * What one crewmate call read of a working copy, kept for the rest of that

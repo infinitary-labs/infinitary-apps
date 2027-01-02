@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import * as m from "@shared/i18n/messages.generated";
-import { background } from "../background";
+import { background } from "../background.ts";
 
 /**
  * One Agent Client Protocol connection: JSON-RPC 2.0, one message per line,

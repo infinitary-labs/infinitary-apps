@@ -7,7 +7,7 @@ import {
   signInServingProject,
 } from "@shared/forgeAccounts";
 import * as m from "@shared/i18n/messages.generated";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { ForgeSignInFacts } from "./signInStore";
 import type { ForgeSignInsOptions } from "./signIns";
 

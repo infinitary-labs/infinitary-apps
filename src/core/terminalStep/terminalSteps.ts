@@ -13,7 +13,7 @@ import {
   terminalStepPressSchema,
 } from "@shared/terminalStep";
 import type { TerminalStart, TerminalStepStart, TerminalStepStarted } from "@shared/terminals";
-import { runsWithTheApp } from "../background";
+import { runsWithTheApp } from "../background.ts";
 import type { TypedWake } from "../orchestrator/wakes";
 
 /** Why a press opens nothing: not the step its card shows now, or words naming what to do instead. */

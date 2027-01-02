@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { MacMemory } from "./macMemory";
 
 /** Well inside the second between two of the guard's looks. */

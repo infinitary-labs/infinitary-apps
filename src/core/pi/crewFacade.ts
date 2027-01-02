@@ -3,7 +3,7 @@ import {
   type AssistantMessageEvent,
   createAssistantMessageEventStream,
 } from "@earendil-works/pi-ai";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { ModelRuntime } from "./types";
 
 /** What one attempt of a request has seen so far. */

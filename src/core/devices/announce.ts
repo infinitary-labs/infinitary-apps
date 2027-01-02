@@ -1,6 +1,6 @@
 import { type DeviceView, isPhone } from "@shared/devices";
 import { type RemoteAllows, remoteMayConnect } from "@shared/remoteAccess";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { DnsSdRun } from "./dnsSd";
 
 /**

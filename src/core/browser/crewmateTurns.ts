@@ -1,4 +1,4 @@
-import { background } from "../background";
+import { background } from "../background.ts";
 /**
  * One command a task's crewmate asked of its browser, until it is answered.
  * `ends` marks one a stop may cut short, since it leaves nothing behind: an

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import type { AuthNotice } from "@shared/providers";
-import { background, runsWithTheApp } from "../background";
+import { background, runsWithTheApp } from "../background.ts";
 import type { AuthInteractionBridge } from "./piAuth";
 
 export type AuthInteractionOptions = {

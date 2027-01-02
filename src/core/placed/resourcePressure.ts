@@ -14,7 +14,7 @@ import type {
 import { FSEVENTSD_NOTICE_BYTES, memoryHeld, taskResourceWords } from "@shared/resources";
 import type { TaskActivity, TaskStatus } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { TypedWake } from "../orchestrator/wakes";
 import type { LeftBehindFacts } from "./leftBehindNotices";
 

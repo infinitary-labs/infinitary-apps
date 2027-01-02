@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { z } from "zod";
-import { background } from "../background";
+import { background } from "../background.ts";
 
 /** Beside the home's own line files (`holds.json`), in its `load` folder. */
 export const SCHEDULER_FILE = "scheduler.json";

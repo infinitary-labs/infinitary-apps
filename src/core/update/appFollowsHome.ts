@@ -2,7 +2,7 @@ import type { AppFollowReport } from "@shared/appFollow";
 import * as m from "@shared/i18n/messages.generated.ts";
 import { isNewerVersion, isStableVersion } from "@shared/semver";
 import { updateWorded } from "@shared/updateWords";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { UpdateChecker } from "./updateChecker";
 
 /**

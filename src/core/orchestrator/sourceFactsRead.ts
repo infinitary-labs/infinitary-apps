@@ -1,4 +1,4 @@
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { SelfSourceFacts } from "../selfSource/resolve";
 
 /**

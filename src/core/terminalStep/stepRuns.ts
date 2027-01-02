@@ -1,5 +1,5 @@
 import type { TerminalStepOpened, TerminalStepResult, TerminalStepRun } from "@shared/terminalStep";
-import { runsWithTheApp } from "../background";
+import { runsWithTheApp } from "../background.ts";
 
 /** Ended runs whose result waits for a first mate out of reach; the newest this many stay. */
 const KEPT = 50;

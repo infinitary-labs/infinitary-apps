@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { basename } from "node:path";
 import type { AuditBody } from "@shared/auditEvents";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { HostDownloadOffer, HostDownloadTarget } from "../host";
 import type { SavedDownload } from "./evidenceFiles";
 

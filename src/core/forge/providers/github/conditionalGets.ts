@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { background } from "../../../background";
+import { background } from "../../../background.ts";
 
 /**
  * Conditional reads of GitHub's REST API (INF-2149, `docs/forge.md`,

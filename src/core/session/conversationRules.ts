@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { JobExit } from "../jobs/jobManager";
 import type { ClientBackgroundTask, ClientTaskEnd } from "./session";
 

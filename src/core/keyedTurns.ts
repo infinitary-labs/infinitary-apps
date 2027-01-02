@@ -1,4 +1,4 @@
-import { runsWithTheApp } from "./background";
+import { runsWithTheApp } from "./background.ts";
 /**
  * One operation per key at a time, in the order asked: each runs after
  * everything queued under its key settles, whether that settled or failed,

@@ -4,7 +4,7 @@ import {
   isContextOverflow,
 } from "@earendil-works/pi-ai";
 import { isMessageTooBig } from "@shared/plainProblem";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { ObservedRequest } from "./piEvents";
 import type { ModelRuntime } from "./types";
 

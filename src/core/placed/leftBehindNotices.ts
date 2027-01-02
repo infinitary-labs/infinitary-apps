@@ -1,7 +1,7 @@
 import { LEFT_BEHIND_ORDER, type LeftBehind, leftBehindSchema } from "@shared/leftoverPrograms";
 import type { LoadDemand } from "@shared/load";
 import { type ComputerResourcesView, RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { TypedWake } from "../orchestrator/wakes";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { LeftBehindHere } from "../tasks/leftBehind";

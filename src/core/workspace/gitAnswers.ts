@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { background } from "../background";
+import { background } from "../background.ts";
 
 /** The commands a sharing read asks of commits and refs alone, so the same words get the same answer. */
 const SHARED = new Set([

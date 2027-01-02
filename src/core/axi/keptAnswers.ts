@@ -1,4 +1,4 @@
-import { runsWithTheApp } from "../background";
+import { runsWithTheApp } from "../background.ts";
 import type { AxiCallMessage } from "./protocol";
 
 export const TIMEOUT = Symbol("timeout");

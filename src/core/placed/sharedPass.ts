@@ -1,4 +1,4 @@
-import { background } from "../background";
+import { background } from "../background.ts";
 /**
  * One reading shared by every caller that asks while it waits to begin
  * (docs/helper.md, "Running tasks’ resource use").

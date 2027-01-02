@@ -9,7 +9,7 @@ import {
 } from "@shared/connection";
 import { COMPUTER } from "@shared/deviceNames";
 import { deviceRunsWork } from "@shared/devices";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { PairedDevice } from "./connection";
 
 /** What a home run from source sends of itself (`ConnectionOptions.source`). */

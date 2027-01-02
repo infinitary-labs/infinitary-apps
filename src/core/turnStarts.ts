@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
 import { setImmediate } from "node:timers";
-import { background } from "./background";
+import { background } from "./background.ts";
 
 export type TurnStartsOptions = {
   /** How long one turn may spend starting work; 0 starts one piece of work a turn. */

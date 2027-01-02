@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { background } from "../background";
+import { background } from "../background.ts";
 import type { ClaudeCallCost } from "./claudeCallUsage";
 import type { ForwardAnswer, ReportingSignal } from "./claudeReporting";
 

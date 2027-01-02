@@ -1,5 +1,5 @@
 import type { Said } from "@shared/i18n/said";
-import { background } from "../background";
+import { background } from "../background.ts";
 
 /**
  * Crew work on a Claude account that ran out moves by itself

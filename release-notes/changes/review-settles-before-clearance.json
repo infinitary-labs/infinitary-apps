@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "review-settles-before-clearance",
+      "reason": "Internal crew bookkeeping: a reviewer's typed review counts toward the crew's own validation checks only once its turn's verdict is written, which a person does not notice beyond a wait of a few seconds."
+    }
+  ]
+}

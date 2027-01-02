@@ -518,7 +518,7 @@ export const PROVIDER_FAILED_RETRY_LINE =
  * effect and reports again instead of redoing the work.
  */
 export function keptReportNote(summary: string): string {
-  return `Your last turn called report and then stopped before it finished, so that report is kept on your task's record but did not count as your turn's result, and the first mate has not acted on it. It said: "${summary}". Before you repeat any step, check what already took effect - your working copy and branch, a push, a pull request, a job or workflow you started, a card you showed. If that report still stands, report it again so it counts, rather than doing the work twice.`;
+  return `Your last turn called report and then stopped before it finished, so that report is kept on your task's record but did not count as your turn's result, and the first mate has not acted on it. It said: "${summary}". Before you repeat any step, check what already took effect - your working copy and branch, a push, a pull request, a job or workflow you started, a card you showed. If that report still stands, report it again so it counts, rather than doing the work twice; if it carried a typed record, such as a review, record it again with the report, since words alone record no verdict.`;
 }
 
 /**

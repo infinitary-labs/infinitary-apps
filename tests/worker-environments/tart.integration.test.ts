@@ -13,9 +13,9 @@ import { scratchDir } from "../helpers/scratchDirs";
  * in the machine's name", and a request for no network that the computer's
  * Tart cannot meet is one "the driver refuses ... by name".
  *
- * The real driver over a `tart` whose machines are folders and whose guests
- * are this computer. Its answers are Tart 2.43.0's own, as read from it. The
- * kit holds the rest against real guests.
+ * The real driver over a `tart` whose machines are folders and whose guest
+ * commands are simulated. Its answers are Tart 2.43.0's own, as read from it.
+ * The kit holds the rest against real guests.
  */
 
 const TART = `#!/bin/sh
@@ -60,8 +60,30 @@ case $verb in
   exec)
     [ "$(cat "$machines/$1/state")" = running ] || { echo "VM is not running" >&2; exit 1; }
     [ ! -e "$FAKE_TART/booting" ] || { echo "the agent does not answer" >&2; exit 1; }
+    guest=$machines/$1
     shift
-    exec "$@"
+    [ "$#" = 1 ] && [ "$1" = /usr/bin/true ] && exit 0
+    if [ "$#" -ge 4 ] && [ "$1" = /bin/sh ] && [ "$2" = -c ] && [ "$4" = workenv ]; then
+      script=$3
+      shift 4
+      case $script in 'PATH=$1; export PATH; shift'*) shift ;; esac
+      case $script in
+        *'behind=$(('*)
+          if [ "$#" = 2 ]; then
+            printf '%s\\n' "$1" >"$guest/clock" && cat "$guest/clock"
+            exit $?
+          fi
+          ;;
+        *'if [ ! -d "$1" ]; then'*)
+          if [ "$#" = 1 ]; then
+            mkdir -p -- "$1" && printf '%s\\n' /usr/bin:/bin
+            exit $?
+          fi
+          ;;
+      esac
+    fi
+    echo "unexpected guest command" >&2
+    exit 1
     ;;
   stop) echo stopped 2>/dev/null >"$machines/$3/state" ;;
   delete)
@@ -114,6 +136,34 @@ afterEach(async () => {
 });
 
 describe.skipIf(process.platform === "win32")("the Tart driver", () => {
+  // A guest command sent to the Tart stand-in must never execute on the host.
+  it("answers only simulated guest commands without executing their scripts", async () => {
+    const machine = join(root, "machines", "guest");
+    const records = join(root, "records");
+    const kept = join(records, "one");
+    mkdirSync(machine);
+    mkdirSync(kept, { recursive: true });
+    writeFileSync(join(machine, "state"), "running\n");
+    writeFileSync(join(kept, "machine"), "guest");
+    const tart = new Tart(records, OWNER);
+    const workspace = join(root, "a workspace");
+    const seconds = "1797422400";
+    for (const withPath of [false, true]) {
+      if (withPath) writeFileSync(join(kept, "path"), "/usr/bin:/bin");
+      for (const { marker, args, reply } of [
+        { marker: "behind=$((", args: [seconds, "121612002026.00"], reply: `${seconds}\n` },
+        { marker: 'if [ ! -d "$1" ]; then', args: [workspace], reply: "/usr/bin:/bin\n" },
+        { marker: "unknown command", args: [], reply: "" },
+      ]) {
+        const script = `printf 'ran on the host\\n'\n# ${marker}`;
+        expect(await tart.run("one", script, args)).toMatchObject({
+          stdout: reply,
+          code: reply ? 0 : 1,
+        });
+      }
+    }
+  });
+
   it("knows its machines by the owner in their names, and removes nobody else's", async () => {
     mkdirSync(join(root, "machines", "a-persons-own"));
     await driver.create("one", spec("mine"));

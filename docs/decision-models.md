@@ -307,7 +307,14 @@ reads line and disclosure are the same catalog messages in English.
 Each entry has a kind:
 
 - `always-on`: Infinitary needs it to work; its switch shows on and locked (task classification).
-- `default-on`: on until the person turns it off (reply checks, which Settings names Propose standing direction, the computer question, the awake question, the reviewer question, the saved-reset question, Merge under your directions and the action review).
+- `default-on`:
+  on until the person turns it off (reply checks,
+  which Settings names Propose standing direction,
+  the computer question,
+  the awake question,
+  the reviewer question,
+  the saved-reset question,
+  Merge under your directions and the action review).
 - `needs-ok`: off until the person agrees to its own disclosure in the consent dialog, once (the event screen, the reader check and requests inside a job, below).
 
 The person's switches are their own settings row, `decision-uses`, holding only the uses they switched.
@@ -367,7 +374,11 @@ The listed uses are:
   the declared risk and the current directions with their origins and confirmation marks.
   With no applicable direction and none cited at start, the project setting decides without an author recommendation, even when the files are outside this checkout or a rating is high.
   With a direction to check, a missing file list requires a click.
-  Only the first mate can mark an exact First mate only revision unrelated to all merges. The first mate can correct that mark on the current revision. While a mark is missing a new offer asks, but a waiting approval pauses until the first mate answers. A possible restriction requires a click. The direction’s words and existence stay private.
+  Only the first mate can mark an exact First mate only revision unrelated to all merges.
+  The first mate can correct that mark on the current revision.
+  While a mark is missing a new offer asks, but a waiting approval pauses until the first mate answers.
+  A possible restriction requires a click.
+  The direction’s words and existence stay private.
   The home also names the destination and how the change would merge, including possible methods, the sign-in and what is unknown about whose account it is.
   The author must consider every restriction, not combine partial permissions, and leave the merge to the person when unsure.
   A ban, a request to ask first or an exception wins even in a project that merges on its own.

@@ -1,4 +1,5 @@
 import type { AuthorMerge } from "@shared/authorMerge";
+import { EMPTY_BATCH_RECORD } from "@shared/batches";
 import { directionAsksIn } from "@shared/knowledge";
 import { describe, expect, it, vi } from "vitest";
 import { CONFIRMED } from "../../../tests/helpers/confirmedDirections";
@@ -17,6 +18,7 @@ import {
 import { APPROVED, approved, gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { recommend } from "../../../tests/helpers/mergeAuthor";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { declared, withdrawnFix } from "../batches/repairSet";
 import type { ComputerCopiesSide } from "../computers/copies";
 import { type MergeDirection, mergeDirectionOf } from "../decisions/mergeQuestion";
 import { KnowledgeService } from "../knowledge/knowledgeService";
@@ -58,12 +60,19 @@ function directionsRead() {
     ...(knowledge?.directions.forMerges(repo).map(mergeDirectionOf) ?? []),
   ];
   let on = false;
+  let changed: (() => void) | undefined;
   const decide = vi.fn(async () => {
     throw new Error("Unexpected model call");
   });
   const extras = {
     mergeDecision: (db) => ({
       models: { allowsUse: () => on, switchMark: () => 0, decide },
+      onUsesChanged: (listener) => {
+        changed = listener;
+        return () => {
+          changed = undefined;
+        };
+      },
       ledger: new DecisionStore(db),
       words: () => "Repair the held batch",
       directions,
@@ -91,8 +100,9 @@ function directionsRead() {
       },
       CONFIRMED,
     );
-  const turnOn = () => {
-    on = true;
+  const turnOn = (enabled = true) => {
+    on = enabled;
+    changed?.();
   };
   const rows = () => {
     if (!knowledge) throw new Error("Missing directions store");
@@ -106,6 +116,7 @@ async function offered({
   project = false,
   alone = false,
   scheduled = false,
+  enabled = true,
   cited = FIXES.revision,
   under = project ? "project" : `d:${FIXES.id}`,
 }: {
@@ -113,6 +124,7 @@ async function offered({
   project?: boolean;
   alone?: boolean;
   scheduled?: boolean;
+  enabled?: boolean;
   cited?: number;
   under?: string;
 } = {}) {
@@ -131,6 +143,7 @@ async function offered({
       "firstmate",
     );
   if (alone) read.active.length = 0;
+  if (project) h.tasks.delivery.recordChangeEvidence(h.taskId, { prBase: "main" });
   let changeSchedule: (() => void) | undefined;
   if (scheduled) {
     const scheduler = new Scheduler({
@@ -151,7 +164,7 @@ async function offered({
       scheduler.update(rule.id, { spec: { ...daily, hour: 4 } }, {});
     };
   }
-  read.turnOn();
+  read.turnOn(enabled);
   // The fixture's first card went up before the task was set to merge by
   // itself; an open merge card for the same pull request would supersede the
   // app's approval of the new one.
@@ -171,8 +184,14 @@ async function offered({
   return { h, card, record, settling, read, changeSchedule };
 }
 
-async function waiting(project: boolean, alone = false, under?: string, scheduled = false) {
-  const at = await offered({ waiting: true, project, alone, under, scheduled });
+async function waiting(
+  project: boolean,
+  alone = false,
+  under?: string,
+  scheduled = false,
+  enabled = true,
+) {
+  const at = await offered({ waiting: true, project, alone, under, scheduled, enabled });
   const { h } = at;
   h.forge.states = ["pending"];
   at.settling?.release();
@@ -276,6 +295,86 @@ it.each(["care", "review", "account", "schedule", "retire", "pending", "update"]
     await vi.waitFor(() => expect(h.forge.merges).toEqual([APPROVED]));
   },
 );
+
+it.each(["declare and withdraw", "select another pull", "turn on", "turn off"])(
+  "keeps the project’s waiting version: %s",
+  async (change) => {
+    const { h, read, run, task } = await waiting(
+      true,
+      change !== "turn off",
+      "project",
+      false,
+      change !== "turn on",
+    );
+    const id = h.authorization()?.id;
+    const repo = task().repoId;
+    if (!repo) throw new Error("Missing project");
+    if (change === "declare and withdraw") {
+      const batch = declared(EMPTY_BATCH_RECORD, h.taskId, APPROVED);
+      h.repos.recordBatch(repo, batch);
+      expect(h.repos.get(repo)?.batch?.repairSet?.fixes).toContainEqual({
+        taskId: h.taskId,
+        boundCommit: APPROVED,
+      });
+      await run();
+      expect(h.authorization()).toMatchObject({ id, status: "standing" });
+      h.repos.recordBatch(repo, withdrawnFix(batch, h.taskId).record);
+    } else if (change === "select another pull") {
+      h.forge.referencedBranch = "inf/another";
+      h.forge.headSha = "another001";
+      const changeFor = h.forge.changeFor.bind(h.forge);
+      h.forge.changeFor = async (branch) => {
+        const pull = await changeFor(branch);
+        return pull && branch === "inf/another"
+          ? { ...pull, number: 8, url: "https://github.com/o/r/pull/8", base: "main" }
+          : pull;
+      };
+      await h.checkService.checkTool.checkForCrew(h.taskId, { pull: 8 });
+      expect(task().delivery?.checkTarget).toMatchObject({ number: 8, headSha: "another001" });
+      await h.checkService.checkTool.checkForCrew(h.taskId, {});
+      expect(task().delivery).toMatchObject({
+        checkTarget: { number: 8 },
+        prNumber: 8,
+        headSha: "another001",
+      });
+      h.forge.referencedBranch = undefined;
+      h.forge.headSha = APPROVED;
+    } else if (change === "turn on") {
+      expect(h.authorization()?.questionHead).toBeUndefined();
+      read.turnOn();
+    } else {
+      read.facts.login = "replacement";
+      await run();
+      await tick();
+      expect(h.authorization()?.reassess).toBeDefined();
+      read.turnOn(false);
+      await endTurn(h.crewmate, h.taskId);
+    }
+    await run();
+    await tick();
+    expect(h.authorization()).toMatchObject({
+      id,
+      status: "standing",
+      issuer: "autonomy",
+      approvedHead: APPROVED,
+      target: { prNumber: 7 },
+    });
+    expect(h.authorization()?.reassess).toBeUndefined();
+    expect(h.forge.merges).toEqual([]);
+    h.forge.states = ["success"];
+    await run();
+    await vi.waitFor(() => expect(h.forge.merges).toEqual([APPROVED]));
+    expect(task().delivery).toMatchObject({ prNumber: 7, prBase: "main" });
+  },
+);
+
+it("ends a direction grant as soon as the merge use turns off", async () => {
+  const { h, read } = await waiting(true, false, `d:${FIXES.id}`);
+  expect(h.authorization()?.issuer).toBe("direction");
+  read.turnOn(false);
+  await vi.waitFor(() => expect(h.authorization()?.status).toBe("invalidated"));
+  expect(h.forge.merges).toEqual([]);
+});
 
 it.each(["yes", "no", "other", "paused", "retired"])(
   "reassesses only the original start direction at its new revision: %s",

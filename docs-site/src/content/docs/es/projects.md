@@ -313,7 +313,7 @@ Cuando una reparación cambia trabajo que ya aprobaste, como el arreglo de un lo
 Si ninguna directriz decide, se aplica el ajuste del proyecto.
 El primer oficial también puede configurar una tarea al iniciarla para que se fusione sola si una directriz cubre ese tipo de trabajo, como corregir un lote retenido.
 Esa misma directriz debe seguir cubriendo el cambio cuando el tripulante proponga la fusión.
-Si la fusión ya está aprobada, la aplicación espera a que el primer oficial compruebe cada directriz privada nueva o modificada. Solo sigue sin tu clic si la directriz no afecta a la fusión.
+Si la aplicación aprobó la fusión, espera a que el primer oficial compruebe cada directriz privada nueva o modificada. Solo sigue sin tu clic si la directriz no afecta a la fusión.
 Si cambian las circunstancias durante la espera y sigue aplicándose una directriz, la aplicación vuelve a consultar al tripulante sobre la misma versión. Puede fusionarse si la nueva recomendación cumple tus reglas.
 Desactívalo, y el trabajo que supera las comprobaciones puede fusionarse sin preguntarte.
 

@@ -428,15 +428,20 @@ The host checks every dimension and the review covering the offered head (`revie
 The author's reading of prose is a judgment, not permission: the app checks the direction's scope, confirmation and revision, or the project's actual setting, before recording a decision.
 A direction cannot pass asks-first, pending checks, review, proof or other holds.
 Changed facts, including withdrawal of a pass, stop that recommendation from authorizing a merge.
-If the same version is waiting and a direction can still apply, the host asks the crewmate again about the saved card. Only a fresh yes that passes the same checks keeps it moving; a no returns the card for a click.
-This also applies after an update: a pre-update answer never counts as a recommendation. The same rated card can be assessed again at the same version.
-A new offer needs the original start revision. Only a reassessment can use the same start direction at its current confirmed revision; another direction, a pause or retirement cannot stand in.
-A private revision awaiting its first mate's mark pauses an existing approval. An unrelated mark releases that hold, while a possible restriction ends the approval.
+If the same version is waiting and a direction can still apply, the host asks the crewmate again about the saved card.
+Only a fresh yes that passes the same checks keeps it moving; a no returns the card for a click.
+This also applies after an update: a pre-update answer never counts as a recommendation.
+The same rated card can be assessed again at the same version.
+A new offer needs the original start revision.
+Only a reassessment can use the same start direction at its current confirmed revision; another direction, a pause or retirement cannot stand in.
+A private revision awaiting its first mate's mark pauses an existing app approval.
+An unrelated mark releases that hold, while a possible restriction ends the approval.
 When the last applicable direction goes away and none set autonomy at start, the project setting decides again, including for an approval already in line.
 For a standing project approval with no applicable direction,
 marked replies follow the [guidance hold](saved-data/project-merge-guidance.md):
 a declaration of unchanged work covers only the words at that mark,
-never later words. A change of care, review, account or automation schedule alone does not cancel that project approval.
+never later words.
+A change of care, review, account or automation schedule alone does not cancel that project approval.
 A new offer under a direction needs its own recommendation; a captain's own approval follows its existing rules.
 
 ### Raising care from a merge card

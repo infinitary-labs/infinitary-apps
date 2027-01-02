@@ -227,16 +227,13 @@ export class MergeDirections {
   enabled() {
     return this.input.models.allowsUse("merge");
   }
-  /**
-   * Hears the merge use turned on, until the answer is called: no direction
-   * is read while it is off, so it may then meet a ban nobody read.
-   */
-  onTurnedOn(listener: () => void): (() => void) | undefined {
+  /** Enabling may reveal a restriction; disabling withdraws direction authority and open requests. */
+  onUseChanged(listener: () => void): (() => void) | undefined {
     let on = this.enabled();
     return this.input.onUsesChanged?.(() => {
       const was = on;
       on = this.enabled();
-      if (on && !was) listener();
+      if (on !== was) listener();
     });
   }
 
@@ -357,12 +354,7 @@ export class MergeDirections {
     return {
       parts: {
         words: short(facts.captainWords),
-        route: short([
-          project?.origin,
-          record.shape?.into ?? project?.workingBranch,
-          facts.batchDelivery,
-          facts.batchFix,
-        ]),
+        route: short([project?.origin, record.shape?.into ?? project?.workingBranch]),
         rigor: short(facts.care),
         review: short(facts.reviewAtHead),
         account: short(
@@ -382,13 +374,35 @@ export class MergeDirections {
     };
   }
 
+  /** A by-number look moves the delivery slot, not the approval of the task's own branch. */
+  private forApproval(record: TaskRecord, review?: string, at?: string): TaskRecord {
+    if (!at || review || !record.delivery?.checkTarget) return record;
+    const own = this.host.tasks.changeFor(record.id);
+    if (!own || own.repoId !== record.repoId || own.head.branch !== record.branch) return record;
+    const covered = {
+      ...record,
+      delivery: {
+        ...record.delivery,
+        checkTarget: undefined,
+        headSha: own.versions.at(-1)?.head,
+        prNumber: own.handle?.number,
+        prBase: own.base ?? undefined,
+      },
+    };
+    const kept = coveringApproval(covered, at);
+    return kept?.target.branch === record.branch && kept.target.prNumber === own.handle?.number
+      ? covered
+      : record;
+  }
+
   /** The change `current` reads the ledger for, as the ledger names it; undefined where it reads nothing. */
-  ledgerTarget(record: TaskRecord, review?: string): string | undefined {
-    return target(record, review)?.key;
+  ledgerTarget(record: TaskRecord, review?: string, at?: string): string | undefined {
+    return target(this.forApproval(record, review, at), review)?.key;
   }
 
   current(record: TaskRecord, review?: string, at?: string): MergeReceipt | "checking" | undefined {
     if (!this.decides(record)) return undefined;
+    record = this.forApproval(record, review, at);
     const t = target(record, review);
     if (!t && !at) return undefined;
     // Never let an absent, unreadable or superseded answer fall through to an automatic setting.
@@ -404,11 +418,22 @@ export class MergeDirections {
     if (this.pending.get(`${record.id}:${t.key}`)?.head === t.head) return "checking";
     try {
       const receipt = this.input.ledger.merge(record.id, t.key);
-      if (!receipt || receipt.head !== t.head) return ask;
       const kept = coveringApproval(record, t.head, review);
       const facts = this.facts(record, t.head, t.repo, !t.pull);
       if (facts?.scopePending && kept && kept.issuer !== "captain") return "checking";
       if (!facts || facts.unread || kept?.reassess) return ask;
+      if (!receipt || receipt.head !== t.head) {
+        // An approval given with the use off had no question and no receipt for this version.
+        return kept?.issuer === "autonomy" &&
+          !kept.questionHead &&
+          kept.approvedHead === t.head &&
+          kept.target.repoId === t.repo &&
+          facts.projectMerges &&
+          !facts.start &&
+          !facts.directions.length
+          ? undefined
+          : ask;
+      }
       if (
         receipt.version !== AUTHOR_VERSION ||
         receipt.contextSha !== this.context(record, t.repo, facts)
@@ -492,7 +517,17 @@ export class MergeDirections {
     kept?: MergeAuthorization,
   ): MergeRecheck {
     const invalidated = { ends: englishOf(said("mergeDirectionInvalidated")) };
-    if (!this.enabled()) return { ends: englishOf(said("mergeDirectionUseOff")) };
+    if (!this.enabled()) {
+      const autonomy = this.host.tasks.policiesOf(record)?.autonomy;
+      const ends = englishOf(said("mergeDirectionUseOff"));
+      return kept?.issuer === "autonomy" &&
+        kept.reassess &&
+        autonomy?.source === "project" &&
+        autonomy.value
+        ? { ends, project: true }
+        : { ends };
+    }
+    record = this.forApproval(record, review, kept?.approvedHead);
     const t = target(record, review);
     if (!t) return invalidated;
     if (t.head !== (approval?.head ?? kept?.questionHead))
@@ -549,6 +584,7 @@ export class MergeDirections {
     author: AuthorMerge,
   ) {
     const review = kept.review?.id;
+    record = this.forApproval(record, review, kept.approvedHead);
     const t = target(record, review);
     const receipt = t && this.input.ledger.merge(record.id, t.key);
     if (!receipt?.card || !this.requestCurrent(record, kept, id)) return undefined;
@@ -556,6 +592,7 @@ export class MergeDirections {
   }
 
   private requestCurrent(record: TaskRecord, kept: MergeAuthorization, id: string) {
+    record = this.forApproval(record, kept.review?.id, kept.approvedHead);
     const now = coveringApproval(record, kept.approvedHead, kept.review?.id);
     return (
       now?.reassess?.id === id &&
@@ -640,7 +677,8 @@ export class MergeDirections {
         this.goesInto(record, review, requestBase, project),
       ]);
       const current = this.host.tasks.get(record.id);
-      const now = current && target(current, review);
+      const now =
+        current && target(this.forApproval(current, review, again?.kept.approvedHead), review);
       if (this.pending.get(key) !== token || now?.head !== t.head || now.key !== t.key || !current)
         // i18n-exempt: the merge tool tells the crewmate to replace a stale offer
         throw new SupersededMergeOffer(

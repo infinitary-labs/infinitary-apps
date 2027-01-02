@@ -276,13 +276,20 @@ export class StandingDirections {
     });
   }
 
-  unmarkedPrivate(rows: readonly KnowledgeDirectionRow[]): string[] {
-    const privateRows = rows.filter((row) => row.scope === PRIVATE_SCOPE);
-    if (!privateRows.length) return [];
-    const store = this.handle.open();
-    return privateRows
-      .filter((row) => store.privateMergeMark(row.id, row.revision) === undefined)
-      .map((row) => `d:${row.id} revision ${row.revision}`);
+  unmarkedPrivate(rows?: readonly KnowledgeDirectionRow[]): string[] {
+    // The startup check must not create an empty collection.
+    const pending = this.handle.browsing((store) => {
+      if (!store) return [];
+      const standing = rows ?? store.directions().filter((row) => !row.retired);
+      return standing
+        .filter(
+          (row) =>
+            row.scope === PRIVATE_SCOPE &&
+            store.privateMergeMark(row.id, row.revision) === undefined,
+        )
+        .map((row) => `d:${row.id} revision ${row.revision}`);
+    });
+    return Array.isArray(pending) ? pending : [];
   }
 
   markPrivateMerge(cited: string, revision: number, unrelated: boolean): void {
@@ -290,6 +297,7 @@ export class StandingDirections {
     const id = cited.replace(/^d:/, "");
     const row = store.directions().find((row) => row.id === id);
     if (!row || row.retired || row.scope !== PRIVATE_SCOPE || row.revision !== revision)
+      // i18n-exempt: a refusal served only to the first mate
       refuse("Read the current First mate only direction before marking it.");
     this.write(store, row, id, () => {
       store.markPrivateMerge(id, revision, unrelated);

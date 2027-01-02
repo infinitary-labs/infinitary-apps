@@ -439,9 +439,10 @@ export class KeptApproval {
     const record = this.host.tasks.get(taskId);
     if (!record) return;
     const target = authorization.target;
+    const changes = authorization.review ? [] : this.host.tasks.changesFor(taskId);
     const review =
       authorization.review ??
-      taskPull(record, this.host.tasks.changesFor(taskId), target.prNumber, {
+      taskPull(record, changes, target.prNumber, {
         repoId: target.repoId,
         branch: target.branch,
       })?.review;
@@ -456,7 +457,17 @@ export class KeptApproval {
     if (target.branch === record.branch)
       this.host.tasks.delivery.selectOwnChange(
         taskId,
-        review ?? { number: target.prNumber, headSha: candidateHead(authorization) },
+        review ?? {
+          number: target.prNumber,
+          headSha: candidateHead(authorization),
+          base:
+            changes.find(
+              (item) =>
+                item.repoId === target.repoId &&
+                item.head.branch === target.branch &&
+                item.handle?.number === target.prNumber,
+            )?.base ?? undefined,
+        },
       );
     else if (review?.branch === target.branch)
       this.host.tasks.delivery.recordPermissionRecords(taskId, { checkTarget: review });

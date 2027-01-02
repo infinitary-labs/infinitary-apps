@@ -786,7 +786,7 @@ export class CrewSupervisor {
           this.directionsChanged();
         }),
       ) ?? (() => {});
-    this.stopMergeUseWatch = this.mergeDirections?.onTurnedOn(() => this.directionsChanged());
+    this.stopMergeUseWatch = this.mergeDirections?.onUseChanged(() => this.directionsChanged());
     this.briefs = new CrewBrief(options, {
       cards: this.cards,
       machineOf: (taskId) => this.facts.machineOf(taskId),
@@ -1088,8 +1088,7 @@ export class CrewSupervisor {
       this.settling.kept.directionsChanged();
       const directions = this.options.knowledge?.directions;
       if (directions && this.mergeDirections?.enabled()) {
-        const rows = directions.standing({ kind: "firstmate", origin: "agent", canCreate: false });
-        const unmarked = directions.unmarkedPrivate(rows);
+        const unmarked = directions.unmarkedPrivate();
         if (unmarked.length)
           this.hooks.notifyOp(
             {

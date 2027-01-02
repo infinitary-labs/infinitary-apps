@@ -891,7 +891,7 @@ export class KeptMerge {
           }
           return entry.direction
             ? reading?.row !== entry.direction.row
-            : entry.issuer === "autonomy" && !!reading && answerAsks(reading);
+            : entry.issuer === "autonomy" && (reading ? answerAsks(reading) : !!entry.reassess);
         });
       }),
     );

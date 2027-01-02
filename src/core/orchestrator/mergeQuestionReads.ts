@@ -77,8 +77,8 @@ export class MergeQuestionReads {
     for (let from = 0; from < asked.length; from += QUESTIONS_PER_READ) {
       const group = asked.slice(from, from + QUESTIONS_PER_READ);
       const rows = rowsAhead?.({
-        tasks: group.map(({ record, review }) => {
-          const target = this.question.ledgerTarget(record, review);
+        tasks: group.map(({ record, review, head }) => {
+          const target = this.question.ledgerTarget(record, review, head);
           return { taskId: record.id, targets: target ? [target] : [] };
         }),
         runKey: STARTED_RUN_KEY,

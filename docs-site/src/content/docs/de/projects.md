@@ -313,7 +313,7 @@ Gilt eine Vorgabe und ist sich das Crewmitglied unsicher, wartet die Zusammenfü
 Entscheidet keine Anweisung, gilt die Projekteinstellung.
 Dein erster Offizier kann eine Aufgabe auch beim Start auf automatisches Zusammenführen einstellen, wenn eine Vorgabe diese Art von Arbeit abdeckt, etwa die Korrektur eines angehaltenen Bündels.
 Dieselbe Vorgabe muss die Änderung noch abdecken, wenn das Crewmitglied sie zum Zusammenführen vorschlägt.
-Ist die Zusammenführung schon genehmigt, wartet die App, bis der erste Offizier jede neue oder geänderte private Vorgabe geprüft hat. Nur wenn sie dafür unerheblich ist, geht es ohne deinen Klick weiter.
+Hat die App die Zusammenführung genehmigt, wartet sie, bis der erste Offizier jede neue oder geänderte private Vorgabe geprüft hat. Nur wenn sie dafür unerheblich ist, geht es ohne deinen Klick weiter.
 Ändern sich während der Wartezeit die Umstände und gilt weiterhin eine Vorgabe, fragt die App das Crewmitglied erneut zur selben Version. Sie kann zusammengeführt werden, wenn die neue Empfehlung deine Vorgaben erfüllt.
 Schalte es aus, und Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.
 

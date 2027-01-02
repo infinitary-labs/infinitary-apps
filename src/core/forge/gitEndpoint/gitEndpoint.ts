@@ -266,6 +266,8 @@ export class GitEndpoint {
     readonly address: string,
     private readonly server: Server,
     keys: GitKeys,
+    /** The key every child that is no task's shell carries, written before the endpoint opens. */
+    private readonly fetchFile: string,
   ) {
     this.keys = keys;
     this.created = this.readCreated();

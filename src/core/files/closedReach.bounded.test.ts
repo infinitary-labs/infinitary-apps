@@ -27,9 +27,13 @@ const REFUSED_WORDS =
 const DOOR_ADDRESS = "127.0.0.1:47623";
 
 /** The endpoint's three kinds of key, each minted as the endpoint mints it. */
-function mintKeys(endpointDir: string): string[] {
+async function mintKeys(endpointDir: string): Promise<string[]> {
   const keys = new GitKeys(join(endpointDir, "keys"));
-  return [keys.task("t1"), keys.fetchOnly(), keys.operation("any", "push").file];
+  return [
+    await keys.task("t1"),
+    await keys.fetchOnly(),
+    (await keys.operation("any", "push")).file,
+  ];
 }
 
 // Approved files guard (docs/files.md): only active task and project data and the
@@ -140,7 +144,7 @@ describe("files command: closed app and work roots", () => {
       const readable: string[] = [];
       for (const app of apps) {
         const paths = appPathsFor(app);
-        guardedFiles.push(...mintKeys(paths.gitEndpointDir));
+        guardedFiles.push(...(await mintKeys(paths.gitEndpointDir)));
         openLocalDoor(paths.localDoorDir, DOOR_ADDRESS, cert, {
           pid: process.pid,
           startedAt: "2026-12-20T17:00:00.000Z",
@@ -167,7 +171,7 @@ describe("files command: closed app and work roots", () => {
         for (const move of moves) closed.add(join(app, move));
       }
       for (const work of [...apps.map((app) => join(app, "work")), workDir]) {
-        guardedFiles.push(...mintKeys(join(work, "git-endpoint")));
+        guardedFiles.push(...(await mintKeys(join(work, "git-endpoint"))));
         closed.add(work);
         guardedFiles.push(
           write(join(work, "new-store", "settings.json")),

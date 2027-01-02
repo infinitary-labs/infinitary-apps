@@ -1166,6 +1166,7 @@ saving its work and removing the copy can take minutes on a busy computer.
   A retry is filed without waiting,
   and its brief names the earlier attempt's work only when that attempt's record says it was saved (`CrewBrief.carryPreviousWork`).
 - **A quit forgets nothing.**
+  The quit waits, at most `QUIT_SETTLE_MS`, for each copy still being saved and removed, then closes the database (`CrewSupervisor.disposeAll`).
   The record names the copy until it is gone, and the next start saves and removes each one left (`TaskClosing.retireLeftCopies`).
   A first mate's move and a reset wait for the copies still going.
 

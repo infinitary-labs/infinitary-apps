@@ -168,6 +168,14 @@ export function eventType(event: unknown): string | undefined {
  * delivered when Pi moves on without one (nothing to compact, a failed or
  * cancelled compaction, or a second overflow after the one retry).
  *
+ * A reply cut for room that held a tool call is different: Pi answers its
+ * calls and goes on in the same run, so no retry follows and a summary on
+ * the way ends with none. Its failure waits for the run's next turn_end,
+ * whose own outcome replaces it, whether that summary was written, failed or
+ * was cancelled, and is delivered if the prompt settles first (#3323). A
+ * summary that fails at the limit has the run's next request refused as the
+ * limit (`guardSummaries`), so a real limit is still reported, once.
+ *
  * Any other provider error: Pi emits the failed turn_end, then agent_end
  * with willRetry, and retries inside the same prompt. The turn_end waits.
  * It is dropped when that retry succeeds, delivered when Pi will not retry
@@ -183,7 +191,10 @@ export function holdingRecoverableAttempt(
   let heldRetry: unknown;
   return (event) => {
     const type = eventType(event);
-    if (heldOverflow !== undefined && type === "compaction_end") {
+    const goesOn = callsAnswered(heldOverflow);
+    if (goesOn && (type === "message_start" || isRetrylessSummaryEnd(event))) {
+      // The run's next turn_end decides.
+    } else if (heldOverflow !== undefined && type === "compaction_end") {
       const end = event as { willRetry?: unknown; errorMessage?: unknown };
       if (end.willRetry !== true || end.errorMessage) deliver(heldOverflow);
       else preserveMeasuredUsage(deliver, heldOverflow);
@@ -192,7 +203,8 @@ export function holdingRecoverableAttempt(
       heldOverflow !== undefined &&
       (type === "message_start" || type === "turn_end" || type === "agent_settled")
     ) {
-      deliver(heldOverflow);
+      if (goesOn && type === "turn_end") preserveMeasuredUsage(deliver, heldOverflow);
+      else deliver(heldOverflow);
       heldOverflow = undefined;
     }
     if (heldRetry !== undefined && type === "agent_end") {
@@ -250,6 +262,19 @@ function isOverflowTurnEnd(event: unknown): boolean {
     message.stopReason === "error" &&
     typeof message.errorMessage === "string" &&
     isContextOverflow(message)
+  );
+}
+
+/** Pi answered this turn's tool calls, so its run goes on to another reply. */
+function callsAnswered(turnEnd: unknown): boolean {
+  const results = (turnEnd as { toolResults?: unknown } | undefined)?.toolResults;
+  return Array.isArray(results) && results.length > 0;
+}
+
+/** A summary that retries nothing, as Pi's before a run's next request ends whether or not it was written. */
+function isRetrylessSummaryEnd(event: unknown): boolean {
+  return (
+    eventType(event) === "compaction_end" && (event as { willRetry?: unknown }).willRetry !== true
   );
 }
 

@@ -33,11 +33,13 @@ export type CodexRequest = {
  * service still reading a long request does, until the client gives up;
  * `refused` fails it with the service's HTTP status, error message and code;
  * `broken` starts the reply, then ends it with that error event;
- * `call` ends it with one call of the named tool, as the model asks for one.
+ * `call` ends it with one call of the named tool, as the model asks for one,
+ * or with `stop: "length"` reaches the allowance once that call is written.
  */
 export type CodexAnswer =
   | { text: string; stop: "complete" }
   | { call: { name: string; arguments: object } }
+  | { call: { name: string; arguments: object }; stop: "length"; output: number }
   | { text: string; stop: "length"; output: number }
   | { silent: true }
   | { refused: { status: number; message: string; code?: string } }
@@ -78,14 +80,26 @@ function writeAnswer(res: ServerResponse, answer: CodexAnswer, inputTokens: numb
       arguments: JSON.stringify(answer.call.arguments),
       status: "completed",
     };
-    const usage = { input_tokens: inputTokens, output_tokens: 8, total_tokens: inputTokens + 8 };
+    const cut = "stop" in answer;
+    const output = cut ? answer.output : 8;
+    const usage = {
+      input_tokens: inputTokens,
+      output_tokens: output,
+      total_tokens: inputTokens + output,
+    };
     const events = [
       { type: "response.created", response: { id: "resp_1", status: "in_progress" } },
       { type: "response.output_item.added", output_index: 0, item: call },
       { type: "response.output_item.done", output_index: 0, item: call },
       {
-        type: "response.completed",
-        response: { id: "resp_1", status: "completed", output: [call], usage },
+        type: cut ? "response.incomplete" : "response.completed",
+        response: {
+          id: "resp_1",
+          status: cut ? "incomplete" : "completed",
+          ...(cut ? { incomplete_details: { reason: "max_output_tokens" } } : {}),
+          output: [call],
+          usage,
+        },
       },
     ];
     res.writeHead(200, { "content-type": "text/event-stream" });

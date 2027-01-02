@@ -7,9 +7,14 @@
  * room, and naming its allowance when it had all of it (B of the #984 plan).
  * A reply cut at its allowance that called a tool keeps its words, since Pi
  * fails those calls back to the model and the turn goes on.
+ * A reply cut for room that called a tool goes on the same way (issue #3323):
+ * its failure is dropped, keeping its usage, once the turn's next reply ends
+ * or a summary retries, and reaches the listener when the prompt settles
+ * before that. A summary that retries nothing settles neither, even one that
+ * failed or was cancelled.
  *
  * A bounded check: every sequence of up to four Pi events after a prompt
- * starts (7,381 sequences), then the prompt's settling, through the real
+ * starts (16,105 sequences), then the prompt's settling, through the real
  * rewrite (`cutShortTurn`), hold (`holdingRecoverableAttempt`) and translation
  * (`seatEventsFromPiEvent`) a Pi session delivers its events through. The
  * hold reads one event stream in order and keeps one held reply, so its hard
@@ -32,22 +37,26 @@ const STOP_OUTPUT = 2;
 
 type Kind =
   | "cut"
+  | "cut-tool"
   | "length-full"
   | "length-tool"
   | "stop"
   | "summary-retries"
   | "summary-ends"
   | "summary-fails"
+  | "summary-cancelled"
   | "reply-starts"
   | "agent-end";
 const KINDS: readonly Kind[] = [
   "cut",
+  "cut-tool",
   "length-full",
   "length-tool",
   "stop",
   "summary-retries",
   "summary-ends",
   "summary-fails",
+  "summary-cancelled",
   "reply-starts",
   "agent-end",
 ];
@@ -80,7 +89,18 @@ function turnEnd(
         cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
       },
     },
-    toolResults: [],
+    // Pi answers every call of a reply that stopped for length with an error.
+    toolResults: toolCall
+      ? [
+          {
+            role: "toolResult",
+            toolCallId: call.id,
+            toolName: call.name,
+            content: [],
+            isError: true,
+          },
+        ]
+      : [],
   };
 }
 
@@ -99,6 +119,9 @@ function piEvent(kind: Kind, at: number, requests: ObservedRequest[]): unknown {
     case "cut":
       keep(true, "length");
       return turnEnd(CUT_WORDS, "length", CUT_OUTPUT, at);
+    case "cut-tool":
+      keep(true, "length");
+      return turnEnd(CUT_WORDS, "length", CUT_OUTPUT, at, true);
     case "length-full":
       keep(false, "length");
       return turnEnd(FULL_WORDS, "length", FULL_OUTPUT, at);
@@ -121,6 +144,8 @@ function piEvent(kind: Kind, at: number, requests: ObservedRequest[]): unknown {
         errorMessage:
           "Summarization failed: generation hit the token cap and the summary is incomplete",
       };
+    case "summary-cancelled":
+      return { type: "compaction_end", reason: "threshold", aborted: true, willRetry: false };
     case "reply-starts":
       return { type: "message_start", message: { role: "assistant", content: [] } };
     case "agent-end":
@@ -139,17 +164,30 @@ function* sequences(length: number): Generator<Kind[]> {
 /** Pi's next decision about a held reply: the first summary end, reply, turn end or settling after it. */
 const DECIDES: ReadonlySet<Kind | "settled"> = new Set([
   "cut",
+  "cut-tool",
   "length-full",
   "length-tool",
   "stop",
   "summary-retries",
   "summary-ends",
   "summary-fails",
+  "summary-cancelled",
   "reply-starts",
   "settled",
 ]);
 
-it("drops a reply cut short exactly when Pi's next summary retries, and otherwise fails it as the context limit or its allowance", () => {
+/** What settles a cut reply whose tool calls Pi answered: the run goes on past the other events. */
+const SETTLES_CALLS: ReadonlySet<Kind | "settled"> = new Set([
+  "cut",
+  "cut-tool",
+  "length-full",
+  "length-tool",
+  "stop",
+  "summary-retries",
+  "settled",
+]);
+
+it("drops a reply cut short exactly when Pi's next summary retries or its answered tool calls lead to another reply, and otherwise fails it as the context limit or its allowance", () => {
   let cases = 0;
   for (let length = 0; length <= BOUND; length++) {
     for (const kinds of sequences(length)) {
@@ -172,12 +210,17 @@ it("drops a reply cut short exactly when Pi's next summary retries, and otherwis
             kind === cut &&
             settled.slice(at + 1).find((next) => DECIDES.has(next)) !== "summary-retries",
         ).length;
+      const failingCalls = kinds.filter((kind, at) => {
+        if (kind !== "cut-tool") return false;
+        const next = settled.slice(at + 1).find((each) => SETTLES_CALLS.has(each));
+        return next === "settled";
+      }).length;
       const count = (kind: Kind) => kinds.filter((each) => each === kind).length;
       const label = kinds.join(" > ") || "(nothing)";
 
       const failures = delivered.flatMap((event) => (event.type === "turn_failed" ? [event] : []));
       const limits = failures.filter((failure) => failure.contextOverflow === true);
-      expect(limits, label).toHaveLength(failing("cut"));
+      expect(limits, label).toHaveLength(failing("cut") + failingCalls);
       for (const failure of limits) expect(failure.error, label).toBe(ROOM_CUT_TEXT);
       const capped = failures.filter((failure) => failure.contextOverflow !== true);
       expect(capped, label).toHaveLength(failing("length-full"));
@@ -200,7 +243,7 @@ it("drops a reply cut short exactly when Pi's next summary retries, and otherwis
       const cutUsage = delivered.filter(
         (event) => event.type === "turn_end" && event.usage?.output === CUT_OUTPUT,
       );
-      expect(cutUsage, label).toHaveLength(count("cut"));
+      expect(cutUsage, label).toHaveLength(count("cut") + count("cut-tool"));
       const fullUsage = delivered.filter(
         (event) => event.type === "turn_end" && event.usage?.output === FULL_OUTPUT,
       );
@@ -209,3 +252,72 @@ it("drops a reply cut short exactly when Pi's next summary retries, and otherwis
   }
   expect(cases).toBe((KINDS.length ** (BOUND + 1) - 1) / (KINDS.length - 1));
 });
+
+const OVERLOADED = "The provider is overloaded.";
+const overloaded = (at: number) => ({
+  type: "turn_end",
+  message: {
+    role: "assistant",
+    content: [],
+    stopReason: "error",
+    errorMessage: OVERLOADED,
+    timestamp: at,
+  },
+  toolResults: [],
+});
+
+// Issue #3323: once the turn has gone on past the cut, a provider error is that error alone. Pi
+// ends a retry that worked before its turn_end, and one that failed after its agent_end.
+it.each([
+  {
+    retry: "succeeds",
+    ending: (requests: ObservedRequest[]) => [
+      { type: "auto_retry_end", success: true, attempt: 1 },
+      piEvent("stop", 3, requests),
+      { type: "agent_end", messages: [], willRetry: false },
+    ],
+    failures: [],
+    closings: [STOP_WORDS],
+  },
+  {
+    retry: "fails too",
+    ending: () => [
+      overloaded(3),
+      { type: "agent_end", messages: [], willRetry: false },
+      { type: "auto_retry_end", success: false, attempt: 1, finalError: OVERLOADED },
+    ],
+    failures: [{ error: OVERLOADED, limit: undefined }],
+    closings: [],
+  },
+])(
+  "leaves no context limit behind when the reply after an answered tool call errors and its retry $retry",
+  ({ ending, failures, closings }) => {
+    const requests: ObservedRequest[] = [];
+    const delivered: ReturnType<typeof seatEventsFromPiEvent> = [];
+    const deliver = holdingRecoverableAttempt((event) =>
+      delivered.push(...seatEventsFromPiEvent(event, "firstmate", "openai-codex")),
+    );
+    for (const event of [
+      piEvent("cut-tool", 1, requests),
+      piEvent("summary-ends", 1, requests),
+      piEvent("reply-starts", 2, requests),
+      overloaded(2),
+      { type: "agent_end", messages: [], willRetry: true },
+      { type: "auto_retry_start", attempt: 1, maxAttempts: 1, errorMessage: OVERLOADED },
+      piEvent("reply-starts", 3, requests),
+      ...ending(requests),
+      { type: "agent_settled" },
+    ])
+      deliver(cutShortTurn(event, requests));
+    expect(
+      delivered.flatMap((event) =>
+        event.type === "turn_failed" ? [{ error: event.error, limit: event.contextOverflow }] : [],
+      ),
+    ).toEqual(failures);
+    expect(
+      delivered.flatMap((event) =>
+        event.type === "turn_closed" && event.text ? [event.text] : [],
+      ),
+    ).toEqual(closings);
+  },
+);

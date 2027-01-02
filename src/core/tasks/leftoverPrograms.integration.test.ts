@@ -2,8 +2,6 @@ import { execFile } from "node:child_process";
 import {
   appendFileSync,
   chmodSync,
-  constants,
-  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -16,6 +14,7 @@ import { promisify } from "node:util";
 import { englishOf, type Said } from "@shared/i18n/said";
 import { LEFTOVERS_DATA_KEY, leftoversOf } from "@shared/leftoverPrograms";
 import { describe, expect, it, vi } from "vitest";
+import { copyNode } from "../../../tests/helpers/copyNode";
 import { fakeCrewmate, intentOf, setup } from "../../../tests/helpers/crewHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PlacedTasks } from "../helper/placedTasks";
@@ -568,11 +567,10 @@ class MachineWorld {
     this.outside = join(root, "outside");
     mkdirSync(this.outside);
     writeFileSync(join(folder, "mounted.txt"), "a file a container reads");
-    copyFileSync(process.execPath, join(this.outside, MACHINE), constants.COPYFILE_FICLONE);
-    chmodSync(join(this.outside, MACHINE), 0o755);
   }
 
   async start() {
+    await copyNode(join(this.outside, MACHINE));
     // Keeps its disk in the folder, so only its age keeps it.
     const older = await this.machine("older", this.folder);
     // Birth stamps count whole seconds: the task starts two seconds later.

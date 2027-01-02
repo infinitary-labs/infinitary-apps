@@ -14,6 +14,10 @@ A computer that does not list `landing-branch-seed.md` waits for its update,
 saying "Mac mini must be updated before it can start from website's newest version,
 which is on this computer and not at its origin."
 
+When the home's branch and the origin's have each moved on, neither is ahead, so the task starts at the origin's, as a task at the home does, and the home's version reaches it at a conflict.
+A working branch the home does not have yet starts at the origin's too.
+A home that cannot read its branch, because the project's folder is missing or has no branch to merge into, refuses the start and says so, so no task starts from an older version unnoticed.
+
 A task that opens a pull request, and one whose project at the home is level with its origin or behind it, sends nothing and starts at the origin's branch.
 A `prepare` with no `seed` does so whatever an earlier seed left on the clone's own branch, so a pull request never carries merges its origin does not have.
 
@@ -27,6 +31,7 @@ A working copy in a container gets the commit in its own clone.
 The crewmate is told the commit, and to bring its branch onto it by its id, since the origin's branch of that name may be older (`landingSentWords`, `src/core/workspace/localLand.ts`).
 Where it could not be sent, because that computer is out of reach or older than the change, the crewmate is told why, and preparing the story again sends it.
 
+A story prepared at the home for work that merges there keeps the later of the two starts: where the change meets the home's branch, or the origin's (`builtOnBranch`).
 A review there measures the change from the sent commit where the change meets it later than the origin's branch (`seededReviewBase`).
 
 `src/core/placed/placedLandingBranch.test.ts` drives both computers through each of these.

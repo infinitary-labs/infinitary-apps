@@ -1,8 +1,10 @@
 import { HERE } from "@shared/deviceNames";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError, contractChange, listsChange } from "../connection/contractChanges";
+import { git } from "../workspace/git";
 import { landingBranch } from "../workspace/localLand";
 import type { PlacedCopiesOptions } from "./placedCopies";
+import { seededFolder } from "./placedSeed";
 import { workingCopyAccount } from "./workingCopyAccount";
 
 /** A computer takes a task of a project the home keeps on itself, from a seed (`local-project-seed.md`). */
@@ -35,20 +37,29 @@ export class LandingSeeds {
   /**
    * The commit of the branch the task's work merges into here, when a start
    * here would take it over the project's origin; undefined for a task that
-   * merges elsewhere, and where that branch cannot be read.
+   * merges elsewhere, and where the home has no such working branch yet.
+   * Throws where that branch cannot be read, since a start from the origin
+   * could silently be from an older version.
    */
   async ahead(repoId: string, taskId: string): Promise<string | undefined> {
-    const { mergesHere, startsHere, homeRepo, workingBranch } = this.options;
+    const { mergesHere, startsHere, workingBranch } = this.options;
     if (!startsHere || !mergesHere?.(repoId, taskId)) return undefined;
-    const repoDir = await homeRepo(repoId);
+    const repoDir = await seededFolder(this.options, repoId, taskId);
     if (!repoDir) return undefined;
-    try {
-      const into = await landingBranch(repoDir, workingBranch?.(repoId, taskId));
-      const start = into ? await startsHere(repoDir, into) : undefined;
-      return start?.ref === into ? start?.sha : undefined;
-    } catch {
-      return undefined;
+    const working = workingBranch?.(repoId, taskId)?.trim();
+    if (working) {
+      // Empty for a branch that is not there; a repository git cannot read throws.
+      const ref = `refs/heads/${working}`;
+      if (!(await git(repoDir, ["for-each-ref", "--format=%(refname)", ref]))) return undefined;
     }
+    const into = await landingBranch(repoDir, working);
+    if (!into)
+      // i18n-exempt: error text the first mate words for the captain.
+      throw new Error(
+        `${this.options.projectName(repoId) ?? "The project"} has no branch to start from on ${HERE.this}.`,
+      );
+    const start = await startsHere(repoDir, into);
+    return start.ref === into ? start.sha : undefined;
   }
 
   needLocalProject(deviceId: string, repoId: string): void {

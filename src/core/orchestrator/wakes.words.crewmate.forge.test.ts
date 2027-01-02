@@ -388,6 +388,46 @@ const CASES: WordsCases<CrewmateForgeWakeKind> = {
         'Your merge card card-0a1b2c3d-merge-round-meter-totals: Local merge of 87218b0c4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b conflicts with "main" in ["src/meter.ts"]. No merge approval carries over. Bring your branch up to date with the landing branch the way your instructions say, resolve the named files, validate again and commit the repair. On a Careful task declare it with infinitary-change-axi check conflictRepair from 87218b0c4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b. An automatic merge without a captain decision establishes no Careful approval: if the declaration cannot record review history, get a fresh review and proof before offering the repair. Show a fresh merge card with infinitary-change-axi merge-card at the new commit.',
     },
     {
+      name: "a local-only change on another computer that clashes, sent the landing branch",
+      wake: {
+        facts: {
+          kind: "merge-card-behind",
+          lane: "crewmate",
+          card: "card-0a1b2c3d-merge-round-meter-totals",
+          task: { id: "0a1b2c3d", title: "Round the meter's totals" },
+          why: "conflict",
+          shown: "87218b0c4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b",
+          conflict: {
+            into: "main",
+            files: ["src/meter.ts"],
+            sent: { at: "732a709d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b" },
+          },
+        },
+      },
+      words:
+        'Your merge card card-0a1b2c3d-merge-round-meter-totals: Local merge of 87218b0c4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b conflicts with "main" in ["src/meter.ts"]. No merge approval carries over. Bring your branch up to date with the landing branch the way your instructions say, resolve the named files, validate again and commit the repair. Your work merges on the first mate\'s computer, where main stands at 732a709d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b. That commit is in your working copy\'s repository now: bring your branch onto it by its id, since origin\'s main may be older. On a Careful task declare it with infinitary-change-axi check conflictRepair from 87218b0c4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b. An automatic merge without a captain decision establishes no Careful approval: if the declaration cannot record review history, get a fresh review and proof before offering the repair. Show a fresh merge card with infinitary-change-axi merge-card at the new commit.',
+    },
+    {
+      name: "the first mate's own card for a change on another computer that clashes",
+      wake: {
+        facts: {
+          kind: "merge-card-behind",
+          lane: "firstmate",
+          card: "card-fm-17",
+          task: { id: "0a1b2c3d", title: "Round the meter's totals" },
+          why: "conflict",
+          shown: "87218b0c4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b",
+          conflict: {
+            into: "main",
+            files: ["src/meter.ts"],
+            sent: { at: "732a709d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b" },
+          },
+        },
+      },
+      words:
+        '[fm-op] Your merge card card-fm-17 for task 0a1b2c3d: Local merge of 87218b0c4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b conflicts with "main" in ["src/meter.ts"]. No merge approval carries over. Have its crewmate update and revalidate the branch, telling it: "Your work merges on the first mate\'s computer, where main stands at 732a709d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b. That commit is in your working copy\'s repository now: bring your branch onto it by its id, since origin\'s main may be older." Then revise your card with infinitary-card-axi emit at the repaired version.',
+    },
+    {
       name: "the first mate's own card after a push",
       wake: {
         facts: {

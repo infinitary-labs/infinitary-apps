@@ -1,9 +1,11 @@
 import { type SaidPart, saidPart } from "@shared/i18n/said";
 
 /**
- * Where a computer that runs work keeps the home's default workspace in its
- * own (docs/helper.md, "Its working copies"): the commit a task with no
- * project there starts from.
+ * Where a computer that runs work keeps the newest commit the home sent it,
+ * in each repository a seed goes into: its own default workspace, for tasks
+ * with no project, a project's the home keeps on itself (docs/helper.md, "Its
+ * working copies"), and its clone of a project whose work merges on the home
+ * (docs/helper/landing-branch-on-other-computers.md).
  */
 export const SEEDED_REF = "refs/infinitary/home-main";
 /** Where Firstmate 3000 kept it, read beside `SEEDED_REF` (the Infinitary rename). */

@@ -22,6 +22,26 @@ export async function reviewDiffBase(
 }
 
 /**
+ * The commit `head` was built on, where its work goes into `branch`:
+ * `reviewDiffBase`'s, or for work that merges here (`landsHere`) the later of
+ * that and this repository's own branch, whose merges the origin may lack and
+ * the change must not claim. Undefined when neither meets it.
+ */
+export async function builtOnBranch(
+  repoDir: string,
+  head: string,
+  branch: string,
+  landsHere: boolean,
+): Promise<string | undefined> {
+  const fork = (ref: string) =>
+    git(repoDir, ["merge-base", ref, head], { env: NO_LAZY_FETCH }).catch(() => "");
+  const usual = await fork(await reviewDiffBase(repoDir, undefined, branch));
+  const here = landsHere ? await fork(`refs/heads/${branch}`) : "";
+  if (!here) return usual || undefined;
+  return usual && (await isAncestor(repoDir, here, usual)) ? usual : here;
+}
+
+/**
  * The commit the home sent a computer that runs work, by its ref, where a
  * commit there is measured from it; undefined where the repository's own
  * branch (`reviewDiffBase`) serves. A task with no project starts at that

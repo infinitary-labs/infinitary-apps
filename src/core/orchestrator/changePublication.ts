@@ -35,9 +35,9 @@ import { noteStep } from "../session/requestLimit";
 import { currentChange, storyNeverSent } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { earlyPublication, unresolvedPublication } from "../tasks/liveValidation";
-import { isAncestor, resolveCommit, reviewDiffBase } from "../workspace/changeReading";
+import { builtOnBranch, isAncestor, resolveCommit } from "../workspace/changeReading";
 import { copyReading } from "../workspace/copyReadings";
-import { git, gitFailure, NO_LAZY_FETCH, renamedFrom } from "../workspace/git";
+import { git, gitFailure, renamedFrom } from "../workspace/git";
 import { checkedOutRefFor } from "../workspace/workspaceService";
 import type { ChangeChecks } from "./changeChecks";
 import {
@@ -390,10 +390,8 @@ export class ChangePublication {
     const repo = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
     const goesInto = branchWorkGoesInto(record, repo);
     if (!repo || !goesInto) return base;
-    const measured = await reviewDiffBase(repo.path, undefined, goesInto)
-      .then((onto) => git(repo.path, ["merge-base", onto, head], { env: NO_LAZY_FETCH }))
-      .catch(() => "");
-    return measured.trim() || base;
+    const landsHere = this.localStoryDestination(taskId) !== undefined;
+    return (await builtOnBranch(repo.path, head, goesInto, landsHere)) ?? base;
   }
 
   /**

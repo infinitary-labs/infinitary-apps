@@ -1114,7 +1114,7 @@ function renderMergeCardBehind(facts: Extract<WakeFacts, { kind: "merge-card-beh
     const reason = `Local merge of ${facts.shown} conflicts with ${JSON.stringify(into)} in ${JSON.stringify(files)}. No merge approval carries over.`;
     if (facts.lane === "firstmate")
       // i18n-exempt: sent only in the first mate’s wake.
-      return `[fm-op] Your merge card ${facts.card} for task ${facts.task.id}: ${reason} Have its crewmate update and revalidate the branch, then revise your card with ${seatTool("emit_card")} at the repaired version.`;
+      return `[fm-op] Your merge card ${facts.card} for task ${facts.task.id}: ${reason} Have its crewmate update and revalidate the branch${sent ? `, telling it: "${landingSentWords(into, sent)}" Then` : ", then"} revise your card with ${seatTool("emit_card")} at the repaired version.`;
     // i18n-exempt: sent only in the crewmate’s wake.
     return `Your merge card ${facts.card}: ${reason} Bring your branch up to date with the landing branch the way your instructions say, resolve the named files, validate again and commit the repair.${sent ? ` ${landingSentWords(into, sent)}` : ""} On a Careful task declare it with ${appTool("check_change")} conflictRepair from ${facts.shown}. An automatic merge without a captain decision establishes no Careful approval: if the declaration cannot record review history, get a fresh review and proof before offering the repair. Show a fresh merge card with ${appTool("show_merge_card")} at the new commit.`;
   }

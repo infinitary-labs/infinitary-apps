@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ChangePresentationDraft } from "@shared/changePresentation";
 import { RISK_DIMENSIONS } from "@shared/risk";
@@ -211,6 +211,47 @@ describe("a task on another computer whose work merges on the home", () => {
     expect(await git(work, ["rev-parse", "HEAD"])).toBe(project.main);
     expect(existsSync(join(work, "design.md"))).toBe(false);
     expect(at.ordered).not.toContain("inf:working-copy:seed");
+  });
+
+  it("measures its story from the home's working branch, not the origin's older one", async () => {
+    const { project, home, repo, merged, start, prepareStory } = await homeAheadOfOrigin({
+      workingBranch: () => "staging",
+    });
+    home.repos.configure(repo.id, { workingBranch: "staging" });
+    await git(project.home, ["push", "--quiet", "origin", `${project.main}:refs/heads/staging`]);
+    await git(project.home, ["fetch", "--quiet", "origin"]);
+
+    // Before the home has the branch, its origin's is the newest there is.
+    expect(await git(await start("t-early"), ["rev-parse", "HEAD"])).toBe(project.main);
+
+    await git(project.home, ["branch", "--no-track", "staging", merged]);
+    const work = await start("t-staged");
+    expect(await git(work, ["rev-parse", "HEAD"])).toBe(merged);
+    writeFileSync(join(work, "name.md"), "the name\n");
+    await commit(work, "docs: name the website");
+
+    expect(await prepareStory("t-staged")).toContain("Prepared presentation 1");
+    expect(home.tasks.delivery.changePresentation("t-staged")?.revisions[0]?.base).toBe(merged);
+  });
+
+  it("does not start from the origin's older version when the home's cannot be read", async () => {
+    const { project, at, home, repo } = await homeAheadOfOrigin();
+    at.ordered.length = 0;
+    const refusal = () =>
+      home.placed.prepare(at.deviceId, "t-unread", repo.id).then(
+        () => "started",
+        (caught: Error) => caught.message,
+      );
+
+    await git(project.home, ["checkout", "--quiet", "--detach"]);
+    await git(project.home, ["branch", "-D", "main"]);
+    expect(await refusal()).toBe("home has no branch to start from on this computer.");
+
+    renameSync(project.home, `${project.home}-moved`);
+    expect(await refusal()).toMatch(/folder .*(missing|gone|not there)/i);
+
+    expect(at.ordered.filter((channel) => channel.startsWith("inf:working-copy:"))).toEqual([]);
+    expect(at.holds()).toEqual({ tasks: [], workingCopies: [] });
   });
 
   it("waits for a computer from before the home's main could cross to update, making nothing there", async () => {

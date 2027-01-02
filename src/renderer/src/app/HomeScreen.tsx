@@ -1,5 +1,6 @@
 import { showsStageGreeting } from "@shared/firstRun";
 import { memo, useCallback, useRef, useState } from "react";
+import { useFollowPointedCard, usePointedCard } from "../plugins/point/pointedCard";
 import { FirstRunGate, useGateUp } from "./FirstRunGate";
 import { useListening } from "./HomeMate";
 import { useCardUp } from "./LastTurn";
@@ -22,6 +23,9 @@ export const HomeScreen = memo(function HomeScreen() {
   const [layerUp, setLayerUp] = useState(showCards);
   if (showCards && !layerUp) setLayerUp(true);
   const emptied = useCallback(() => setLayerUp(false), []);
+  // The layer also stands, unseen, while it prepares the card pointed at on an empty stage.
+  const pointed = usePointedCard() !== null;
+  useFollowPointedCard();
   // A press can wait with the stage empty all along, every card put aside: the layer draws its Undo.
   const undoes = useShellStore((s) => s.waitingPress !== null);
   const listening = useListening();
@@ -33,7 +37,7 @@ export const HomeScreen = memo(function HomeScreen() {
     >
       {!showCards && !greetingShown && <GateLayer open={gateUp} />}
       {greetingShown && <StageGreeting />}
-      {(showCards || layerUp || undoes) && <CardLayer onEmptied={emptied} />}
+      {(showCards || layerUp || pointed || undoes) && <CardLayer onEmptied={emptied} />}
     </div>
   );
 });

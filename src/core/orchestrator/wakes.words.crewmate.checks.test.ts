@@ -368,6 +368,21 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
   ],
   "run-watch": [
     {
+      // Batch #4073: the repair's own rerun passed while its approved fix waited, and nobody heard.
+      name: "a passed run while the task repairs a held batch",
+      wake: {
+        facts: {
+          kind: "run-watch",
+          outcome: "passed",
+          runId: 19_022_431_877,
+          name: "batch",
+          repairs: true,
+        },
+      },
+      words:
+        "batch (run 19022431877) passed. Carry on from where you stopped. This is a run outcome, not a pull request check reading or merge approval. Your task repairs a held batch, which stays held until you answer it: read its checks, then answer as the batch-repair skill says.",
+    },
+    {
       name: "the first failure in an incomplete list",
       wake: {
         facts: {

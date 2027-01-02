@@ -1,3 +1,4 @@
+import { waitsOnlyForBatch } from "@shared/checkSnapshot";
 import type { TaskDelivery } from "../storage/taskRecords";
 
 /**
@@ -20,4 +21,15 @@ export function checksFollowed(
   if (delivery.ci === "merged" || delivery.ci === "no-pr" || delivery.checks?.problem)
     return undefined;
   return (delivery.ciAt ?? 0) >= told.at ? { head: told.head, since: told.since } : undefined;
+}
+
+/**
+ * Whether a followed version waits only for its place in the project's batch line, its own checks
+ * done (`waitsOnlyForBatch`). A reading that misses checks cannot say so.
+ */
+export function onlyLineOpen(delivery: TaskDelivery | null | undefined): boolean {
+  const reading = delivery?.checks;
+  if (!reading || reading.headSha !== delivery.headSha) return false;
+  if (reading.problem || reading.complete === false) return false;
+  return waitsOnlyForBatch(reading.items);
 }

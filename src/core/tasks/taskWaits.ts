@@ -7,7 +7,7 @@ import type { CrewStop } from "@shared/tasks";
 import type { TaskWait } from "@shared/taskWaits";
 import type { AccountHold, WorkPosture } from "@shared/workPosture";
 import type { TaskRecord } from "../storage/taskRecords";
-import { checksFollowed } from "./checksFollowed";
+import { checksFollowed, onlyLineOpen } from "./checksFollowed";
 import { askingDecision, liveGates } from "./taskHolds";
 
 /** The posture owner supplies these from the same snapshot, including simultaneous jobs and holds. */
@@ -123,6 +123,7 @@ export function taskWaitsOf(input: {
         id: `checks:${watch.head}`,
         kind: "checks",
         label: "Checks",
+        ...(onlyLineOpen(delivery) ? { line: true as const } : {}),
         since: watch.since,
       });
     for (const run of delivery?.runWatches ?? [])

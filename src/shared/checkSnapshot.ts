@@ -210,7 +210,9 @@ export function checksWaitingForBatchWords(): string {
  * Whether the batch check is the reading's only check still queued or
  * running: the change waits for its batch, with nothing of its own running.
  */
-function waitsOnlyForBatch(items: readonly { name: string; state: ForgeCheckState }[]): boolean {
+export function waitsOnlyForBatch(
+  items: readonly { name: string; state: ForgeCheckState }[],
+): boolean {
   const pending = items.filter((item) => item.state === "pending");
   return pending.length > 0 && pending.every((item) => item.name === BATCH_CHECK);
 }

@@ -105,6 +105,7 @@ export function laneOnSend(lane: ConversationLane, sender: Sender): Conversation
  * heavy run or download it ran, a workflow run it started, reran or watched, a check-back or timed
  * wait it set, a change of priority it may ask for that work again at, a
  * write, secret use, program or browser handoff it asked for, or a change to a task a card it put up names.
+ * So does the end of a held batch's checks, which the task's repair of it waits for.
  * With none open they reopen the conversation the record names, as a row
  * with one open goes to the open one, never a fresh repair, which would read
  * a result without the work that asked for it.
@@ -126,6 +127,7 @@ export const OWN_WORK_ROWS: ReadonlySet<WakeFacts["kind"]> = new Set<WakeFacts["
   "quiet-look",
   "task-priority-changed",
   "run-watch",
+  "batch-checks-ended",
   "write-answered",
   "secrets-use-started",
   "secrets-use-ended",

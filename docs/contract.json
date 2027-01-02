@@ -5402,6 +5402,18 @@
                         "firstFailed": {
                           "type": "string"
                         },
+                        "told": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "everRed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
                         "notStarted": {
                           "type": "object",
                           "properties": {
@@ -5968,6 +5980,18 @@
                         },
                         "firstFailed": {
                           "type": "string"
+                        },
+                        "told": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "everRed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         },
                         "passed": {
                           "type": "boolean",
@@ -6892,6 +6916,18 @@
                               },
                               "firstFailed": {
                                 "type": "string"
+                              },
+                              "told": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "everRed": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
                               },
                               "passed": {
                                 "type": "boolean",
@@ -9537,6 +9573,18 @@
                           "firstFailed": {
                             "type": "string"
                           },
+                          "told": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "everRed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
                           "notStarted": {
                             "type": "object",
                             "properties": {
@@ -10103,6 +10151,18 @@
                           },
                           "firstFailed": {
                             "type": "string"
+                          },
+                          "told": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "everRed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           },
                           "passed": {
                             "type": "boolean",
@@ -11027,6 +11087,18 @@
                                 },
                                 "firstFailed": {
                                   "type": "string"
+                                },
+                                "told": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "everRed": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
                                 },
                                 "passed": {
                                   "type": "boolean",
@@ -14102,6 +14174,18 @@
                       "firstFailed": {
                         "type": "string"
                       },
+                      "told": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "everRed": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
                       "notStarted": {
                         "type": "object",
                         "properties": {
@@ -14668,6 +14752,18 @@
                       },
                       "firstFailed": {
                         "type": "string"
+                      },
+                      "told": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "everRed": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       },
                       "passed": {
                         "type": "boolean",
@@ -15592,6 +15688,18 @@
                             },
                             "firstFailed": {
                               "type": "string"
+                            },
+                            "told": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "everRed": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "passed": {
                               "type": "boolean",
@@ -18191,6 +18299,18 @@
                       "firstFailed": {
                         "type": "string"
                       },
+                      "told": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "everRed": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
                       "notStarted": {
                         "type": "object",
                         "properties": {
@@ -18757,6 +18877,18 @@
                       },
                       "firstFailed": {
                         "type": "string"
+                      },
+                      "told": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "everRed": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       },
                       "passed": {
                         "type": "boolean",
@@ -19681,6 +19813,18 @@
                             },
                             "firstFailed": {
                               "type": "string"
+                            },
+                            "told": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "everRed": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "passed": {
                               "type": "boolean",
@@ -35762,6 +35906,18 @@
                       "firstFailed": {
                         "type": "string"
                       },
+                      "told": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "everRed": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
                       "notStarted": {
                         "type": "object",
                         "properties": {
@@ -36328,6 +36484,18 @@
                       },
                       "firstFailed": {
                         "type": "string"
+                      },
+                      "told": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "everRed": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
                       },
                       "passed": {
                         "type": "boolean",
@@ -37252,6 +37420,18 @@
                             },
                             "firstFailed": {
                               "type": "string"
+                            },
+                            "told": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "everRed": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
                             },
                             "passed": {
                               "type": "boolean",
@@ -119732,6 +119912,10 @@
                           "type": "string"
                         }
                       },
+                      "line": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "since": {
                         "type": "number"
                       },
@@ -122948,6 +123132,10 @@
                     "type": "string"
                   }
                 },
+                "line": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "since": {
                   "type": "number"
                 },
@@ -126071,6 +126259,10 @@
                           "type": "string"
                         }
                       },
+                      "line": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "since": {
                         "type": "number"
                       },
@@ -129166,6 +129358,10 @@
                         "items": {
                           "type": "string"
                         }
+                      },
+                      "line": {
+                        "type": "boolean",
+                        "const": true
                       },
                       "since": {
                         "type": "number"
@@ -143615,6 +143811,10 @@
                       "type": "string"
                     }
                   },
+                  "line": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "since": {
                     "type": "number"
                   },
@@ -146759,6 +146959,10 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "line": {
+                    "type": "boolean",
+                    "const": true
                   },
                   "since": {
                     "type": "number"
@@ -149906,6 +150110,10 @@
                         "items": {
                           "type": "string"
                         }
+                      },
+                      "line": {
+                        "type": "boolean",
+                        "const": true
                       },
                       "since": {
                         "type": "number"
@@ -238540,6 +238748,10 @@
                           "type": "string"
                         }
                       },
+                      "line": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "since": {
                         "type": "number"
                       },
@@ -241706,6 +241918,10 @@
                         "items": {
                           "type": "string"
                         }
+                      },
+                      "line": {
+                        "type": "boolean",
+                        "const": true
                       },
                       "since": {
                         "type": "number"

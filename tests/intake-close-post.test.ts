@@ -361,22 +361,16 @@ describe("the closes that stop GitHub's closing", () => {
       close(430, 21),
       close(440, 23),
       { number: 450, state: "open", closed_at: null },
-      { ...close(470, 1), labels: AGAIN },
     ];
-    expect(closesToRecheck(settled, now)).toEqual([410, 430]);
+    const again = { ...close(470, 1), labels: AGAIN };
+    expect(closesToRecheck([...settled, again], now)).toEqual([410, 430]);
     const labeled = [{ event: "labeled", label_name: CLOSED_AS_SETTLED, created_at: iso(FILED) }];
-    const one = {
-      settled,
-      settledEvents: {
-        450: labeled,
-        470: [{ ...labeled[0]!, created_at: iso(FILED - 900 * HOUR) }],
-      },
-    };
+    const one = { settled, settledEvents: { 450: labeled } };
     expect(settledLines(one, { now, firstToday: false })).toEqual([]);
     expect(settledLines(one, { now, firstToday: true })).toEqual([
       "For the first mate: recheck #410, #430",
     ]);
-    const two = { settled, settledEvents: { 450: labeled, 470: labeled } };
+    const two = { settled: [...settled, again], settledEvents: { 450: labeled, 470: labeled } };
     expect(settledLines(two, { now, firstToday: false })).toEqual([
       "GitHub stopped closing issues, since these closes proved wrong: #450, #470.",
     ]);

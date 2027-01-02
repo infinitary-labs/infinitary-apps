@@ -299,6 +299,64 @@ describe("the docs site's languages check", () => {
     expect(problemsOf(folded, name)).toEqual([]);
   });
 
+  // A bold button name with a letter outside ASCII, which a wrong reading changes.
+  const BOLD_WORD = /\*\*[^*\n]*\P{ASCII}[^*\n]*\*\*/u;
+  // What a tool that reads UTF-8 bytes as Latin-1 or Windows-1252 writes back.
+  // TextDecoder's "latin1" is Windows-1252, so Latin-1 itself comes from Buffer.
+  const readAs = (encoding: "latin1" | "windows-1252", text: string) =>
+    encoding === "latin1"
+      ? Buffer.from(text, "utf8").toString("latin1")
+      : new TextDecoder("windows-1252").decode(new TextEncoder().encode(text));
+
+  it("refuses a translated page whose words were read as Latin-1 or Windows-1252, naming the line", () => {
+    const name = pageWith(BOLD_WORD);
+    expect(problemsOf(site, name)).toEqual([]);
+    for (const encoding of ["latin1", "windows-1252"] as const) {
+      let line = 0;
+      const changed = withPage(name, (text) => {
+        const lines = text.split("\n");
+        line = lines.findIndex((each) => BOLD_WORD.test(each));
+        lines[line] = (lines[line] ?? "").replace(
+          /\*\*([^*]*)\*\*/,
+          (_, word: string) => `**${readAs(encoding, word)}**`,
+        );
+        return lines.join("\n");
+      });
+      expect(problemsOf(changed, name).join("\n")).toContain(
+        `${language?.segment}/${name} holds UTF-8 text read as Latin-1 at line ${line + 1}`,
+      );
+    }
+  });
+
+  it("refuses an English page and a word holding such text", () => {
+    const english = new Map(site.english).set(
+      "install.md",
+      `${site.english.get("install.md")}\nIt${readAs("windows-1252", "’")}s ready.\n`,
+    );
+    expect(languageProblems({ ...site, english }).join("\n")).toContain(
+      "install.md holds UTF-8 text read as Latin-1",
+    );
+    const words = new Map(site.words).set(tag ?? "", {
+      ...site.words.get(tag ?? ""),
+      [SIDEBAR_WORDS[0]]: readAs("latin1", "Trò chuyện"),
+    });
+    expect(languageProblems({ ...site, words }).join("\n")).toContain(
+      `words/${tag}.json's "${SIDEBAR_WORDS[0]}" holds UTF-8 text read as Latin-1`,
+    );
+  });
+
+  it("keeps letters that only look like such text", () => {
+    const english = new Map(site.english).set(
+      "install.md",
+      `${site.english.get("install.md")}\nNgã, Âm, Ô trả, « à\u00a0», Über and Ça.\n`,
+    );
+    expect(
+      languageProblems({ ...site, english }).filter((problem) =>
+        problem.includes("read as Latin-1"),
+      ),
+    ).toEqual([]);
+  });
+
   it("holds a page in a folder as it holds the rest", () => {
     const english = new Map(site.english).set(
       "guides/one.md",

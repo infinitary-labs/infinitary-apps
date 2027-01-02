@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "vietnamese-docs-chat-word",
+      "reason": "Docs only: the Vietnamese docs site pages name the Chat button as the app does, and the docs site's languages check refuses UTF-8 text read as Latin-1 or Windows-1252 on any page or word. Nothing in the app changes."
+    }
+  ]
+}

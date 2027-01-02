@@ -714,7 +714,8 @@ A line names only keys kept for its own server: adding a server whose line names
 A start Secrets cannot serve, because it is locked or a key is gone, leaves the server unstarted with why, and adding a server whose start fails keeps neither the row nor its keys.
 At launch, `mcpProgramKeys.ts` moves a line an earlier version saved with values into Secrets once, onto references written in the line's own order, and forgets a server key no saved line names; removing a server forgets the keys only its line named.
 A key is forgotten for seeming unnamed only when `mcp.json` reads whole and every line in it is understood: a damaged file, or one a newer build wrote, forgets nothing.
-Settings -> Secrets lists each such key as kept for a server added here and given to it at each start, with Manage in Integrations in place of Replace and Forget.
+Each key on a line is the copy of a secret, whose row in Settings -> Secrets names the server and offers Replace and Forget;
+until it has one, Secrets lists the key as kept for a server added here and given to it at each start, with Manage in Integrations in their place.
 Where Secrets is not offered, a line keeps its values as written, as before, and a line naming a reference cannot start and says so.
 A program starts as a child on this computer with `hostEnv()` below the window (`atUtilityQos`), in the person's home folder, on the first call or when a rule listens to it, and stops after five minutes with no call and no look from a rule; every program stops when the app does.
 An address is reached the way a custom API is (`guardedFetch.ts`): its network class - this computer, a private network or the public internet - is read when it is added and held on every request, which resolves the name again, connects only to checked addresses with the normal certificate roots, and refuses a redirect or another origin; plain http is only for a server on this computer.
@@ -752,7 +753,8 @@ Every page of the tool and resource lists is kept, without a total-action row cu
 Existing tools keep their action names and approval rules when the list grows; new actions start by asking.
 The list is read again each time the program starts, and Check now starts it again.
 The menu at the end of a local server’s row offers Edit command, which checks the new program and lists its actions before replacing the old command.
-The connection keeps its row ID, name, pause state, action switches, Use on and saved keys; a new value for a variable goes to Secrets and replaces its earlier key's secret.
+The connection keeps its row ID, name, pause state, action switches, Use on and saved keys; a new value for a variable goes to Secrets and replaces its earlier key's secret,
+or gets a secret of its own where another connection uses that one ([One key for a connection](secrets.md#one-key-for-a-connection-and-your-crewmates)).
 A successful edit rotates the connection authority reference, which ends the old program's Always allow grants, place and task allowances, and waiting approvals, even on an older build.
 A Settings draft and a queued first mate edit are tied to the saved command and its key assignments when the request was prepared.
 Event rules and holds cannot follow a replacement without permission.

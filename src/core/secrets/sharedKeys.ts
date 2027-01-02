@@ -130,8 +130,13 @@ export class SharedKeys {
    * that had to start with it first. `replaces` is the key it took the place
    * of, whose secret then takes this value, unless another connection uses
    * that secret too: what a person edits on one server changes that server alone.
+   * `keys` are every typed key in use, as `settle` takes them.
    */
-  async share(key: NamedKey & { replaces?: string }, reference: Reference): Promise<void> {
+  async share(
+    key: NamedKey & { replaces?: string },
+    keys: readonly NamedKey[],
+    reference: Reference,
+  ): Promise<void> {
     await this.turn(async (vault) => {
       const entries = await vault.list();
       const copy = entries.find((entry) => entry.ref === key.ref);
@@ -142,7 +147,7 @@ export class SharedKeys {
       );
       const others =
         secret && copiesOf(entries, secret.ref).some(({ ref }) => ref !== key.replaces);
-      if (!secret || others) return this.link(vault, copy, key.name, entries, reference);
+      if (!secret || others) return this.link(vault, copy, key.name, entries, keys, reference);
       await opened(vault, copy.ref, async (value) => {
         const saved = await this.replace(vault, secret, value, entries, [key.replaces ?? ""]);
         if (saved) await this.follow(vault, copy, saved, value);
@@ -162,7 +167,7 @@ export class SharedKeys {
         const entries = await vault.list();
         const copy = entries.find((entry) => entry.ref === ref);
         if (!copy || copy.discoverable || sourceOf(entries, copy)) continue;
-        await this.link(vault, copy, name, entries, reference).catch(() => undefined);
+        await this.link(vault, copy, name, entries, keys, reference).catch(() => undefined);
       }
     });
   }
@@ -234,6 +239,7 @@ export class SharedKeys {
     copy: VaultEntry,
     name: string,
     entries: readonly VaultEntry[],
+    keys: readonly NamedKey[],
     reference: Reference,
   ): Promise<void> {
     await opened(vault, copy.ref, async (value) => {
@@ -241,6 +247,7 @@ export class SharedKeys {
         ? entries.filter(({ ref }) => !copiesOf(entries, ref).some((each) => each.forProgram))
         : entries;
       let secret = await holding(vault, open, value);
+      await this.renameLeft(vault, name, entries, keys, secret?.ref);
       if (!secret) {
         const ref = await reference(name);
         secret = await this.host.writing([ref], () =>
@@ -249,6 +256,30 @@ export class SharedKeys {
       }
       await this.follow(vault, copy, secret, value);
     });
+  }
+
+  /**
+   * A secret still called `name` that only other connections use now takes the
+   * name one of them gives it, so no two read the same. One the person named
+   * otherwise keeps its name, and no connection starts again: its value stays.
+   */
+  private async renameLeft(
+    vault: SecretVault,
+    name: string,
+    entries: readonly VaultEntry[],
+    keys: readonly NamedKey[],
+    joined: string | undefined,
+  ): Promise<void> {
+    for (const left of entries) {
+      if (!left.discoverable || left.label !== name || left.ref === joined) continue;
+      const copies = copiesOf(entries, left.ref).map(({ ref }) => ref);
+      const users = keys.filter(({ ref }) => copies.includes(ref));
+      const [user] = users;
+      if (!user || users.some((one) => one.name === name)) continue;
+      await opened(vault, left.ref, (value) =>
+        this.replace(vault, { ...left, label: user.name }, value, entries, copies),
+      );
+    }
   }
 
   private async follow(

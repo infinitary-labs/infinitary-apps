@@ -4,6 +4,7 @@ import type { SecretAppServices } from "./appServices";
 import type { PlacedKey } from "./keyPlaces";
 import type { ProtectedSecrets } from "./protected";
 import { copiesOf, sourceOf } from "./secretGiveCopies";
+import type { NamedKey } from "./sharedKeys";
 import type { VaultEntry } from "./vault";
 
 type Owner = { protected: ProtectedSecrets };
@@ -59,7 +60,8 @@ export class TypedKeys
 
   async shareTyped(key: { ref: string; name: string; replaces?: string }): Promise<void> {
     const owner = await this.host.ready().catch(() => undefined);
-    if (owner) await this.step(owner, (fresh) => owner.protected.shared.share(key, fresh));
+    if (owner)
+      await this.step(owner, (fresh) => owner.protected.shared.share(key, this.named(), fresh));
   }
 
   async settleTyped(): Promise<void> {
@@ -70,10 +72,14 @@ export class TypedKeys
   /** What an opening makes whole: each copy level with its secret, and each typed key with one. */
   async settle(owner: Owner): Promise<void> {
     if (owner.protected.availability !== "available") return;
-    const keys = this.host
+    await this.step(owner, (fresh) => owner.protected.shared.settle(this.named(), fresh));
+  }
+
+  /** Every typed key in use, with the name its secret takes. */
+  private named(): NamedKey[] {
+    return this.host
       .keys()
       .flatMap(({ ref, secret }) => (secret === undefined ? [] : [{ ref, name: secret }]));
-    await this.step(owner, (fresh) => owner.protected.shared.settle(keys, fresh));
   }
 
   /** A step an opening repeats, so one that fails now leaves each key working as it was. */

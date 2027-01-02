@@ -897,6 +897,7 @@ On a computer that only runs work, a connection's key stays there.
   A new value on a server's Runs line changes that server alone (`SharedKeys.share`):
   it replaces the server's own secret, or gets a new one where another connection uses that secret too.
   Replace on a shared secret's row still changes every connection on it.
+  A secret left to the other connections takes the name one of them gives it (`SharedKeys.renameLeft`), unless the person named it otherwise.
 - **Forget** asks, naming the connections, and then ends both uses: the copies go first, then the secret.
   Each connection stays, says its key was forgotten (the view's `missingKeys`) and asks for another.
 - **Removing a connection** forgets its copy and keeps the secret,

@@ -63,7 +63,7 @@ export function mcpProgramKeys({
   /**
    * Once a line is saved, each key typed on it is a secret the person sees
    * (docs/secrets.md, "One key for a connection and your crewmates"); one
-   * that took an earlier key's place, by its variable, replaces that secret.
+   * that took an earlier key's place, by its variable, replaces that secret unless another connection uses it.
    */
   const shareKept = async (
     keys: IntegrationKeys,

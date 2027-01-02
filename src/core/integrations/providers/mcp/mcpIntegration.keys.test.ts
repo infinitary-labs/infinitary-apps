@@ -605,10 +605,15 @@ await import(${JSON.stringify(pathToFileURL(STAND_IN).href)});
       (await f.settings.view()).entries
         .filter(({ usedBy }) => usedBy?.some((use) => use.name === name))
         .map(({ ref }) => ref);
+    const namesOf = async (name: string) => {
+      const refs = await secretsOf(name);
+      return (await f.entries()).filter(({ ref }) => refs.includes(ref)).map(({ label }) => label);
+    };
     return {
       f,
       add,
       secretsOf,
+      namesOf,
       edit: async () => {
         writeFileSync(starts, "");
         await home.service.editRuns(notes, line("Notes", SECOND));
@@ -623,11 +628,11 @@ await import(${JSON.stringify(pathToFileURL(STAND_IN).href)});
         await f.click(SECRET_GIVE_WORDS.allow, f.up().at(-1));
         await vi.waitFor(() => expect(given).toEqual(["given"]));
       },
-      replace: async (ref: string, value: string) => {
+      replace: async (ref: string, value: string, label?: string) => {
         const kept = (await f.entries()).find((entry) => entry.ref === ref);
         await f.settings.put({
           ref,
-          label: kept?.label ?? "",
+          label: label ?? kept?.label ?? "",
           value,
           expectedVersion: kept?.version ?? 0,
           expectedRevision: kept?.revision ?? null,
@@ -660,9 +665,22 @@ await import(${JSON.stringify(pathToFileURL(STAND_IN).href)});
     await world.edit();
     expect(await world.secretsOf("Mail")).toEqual(shared);
     expect(await world.secretsOf("Notes")).not.toEqual(shared);
+    expect(await world.namesOf("Mail")).toEqual([`Mail: ${NOTES_KEY_VARIABLE}`]);
+    expect(await world.namesOf("Notes")).toEqual([`Notes: ${NOTES_KEY_VARIABLE}`]);
     await world.replace(shared[0] ?? "", THIRD);
     await vi.waitFor(() => expect(world.started()).toContain(`Mail ${THIRD}`));
     expect(world.started()).toEqual(new Set([`Notes ${SECOND}`, `Mail ${THIRD}`]));
+  });
+
+  it("leave a shared secret the name a person gave it", async () => {
+    const world = await servers();
+    await world.add("Mail");
+    const shared = await world.secretsOf("Notes");
+    await world.replace(shared[0] ?? "", FIRST, "Team key");
+    await world.give(shared[0] ?? "");
+    await world.edit();
+    expect(await world.namesOf("Mail")).toEqual(["Team key"]);
+    expect(await world.namesOf("Notes")).toEqual([`Notes: ${NOTES_KEY_VARIABLE}`]);
   });
 
   it("stay each server's own when the app stops between an edited line's save and its secret's", async () => {

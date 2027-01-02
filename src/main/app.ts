@@ -69,7 +69,7 @@ import { macVersionArgument, majorVersion, platformArgument } from "@shared/plat
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { remoteAllowed } from "@shared/remoteAccess";
-import { app, BrowserWindow, Menu, nativeTheme, session } from "electron";
+import { app, BrowserWindow, dialog, Menu, nativeTheme, session } from "electron";
 import { hostDesktop, hostPlatform, hostSystemVersion } from "../core/platform";
 import { giveProgramsOnlyTheirDescriptors } from "../core/programDescriptors";
 import { nameAppMenu } from "./appMenu";

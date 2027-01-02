@@ -8,15 +8,9 @@ import {
   insidePlugin,
   PLUGIN_MANIFEST,
   PLUGIN_SET_ROOT,
-  turnedOnClaudePlugins,
 } from "../claude/claudePlugins";
-import { INFINITARY_COMMAND } from "../integrations/commandWords";
-import {
-  PERSONAL_FILE_BYTES,
-  PERSONAL_INSTRUCTION_FILES,
-  personalResources,
-} from "./personalResources";
-import { skillFoldersAsync } from "./projectResources";
+import { PERSONAL_FILE_BYTES, type PersonalRead, personalResources } from "./personalResources";
+import { ownFile } from "./stagedPlugins";
 
 /**
  * The home's personal instructions and skills as one set (docs/personal-resources.md,
@@ -70,14 +64,6 @@ type Listed = {
   within?: string;
 };
 
-/**
- * Every regular file under a folder, following links, by its path from
- * `base`, listed by its size alone; once the listing passes `budget` bytes it
- * stops and answers `undefined`, so a skill too large to send (one holding
- * its own packages, say) is never read whole. With `within`, a plugin's
- * folder, an entry whose link leads outside it is left out, and a folder
- * is skipped only inside itself, so two paths to one folder both list it.
- */
 const toListed = (
   base: string,
   path: string,
@@ -117,6 +103,14 @@ function assertSamePluginFile(
     throw new Error(`${path} changed while it was read`);
 }
 
+/**
+ * Every regular file under a folder, following links, by its path from
+ * `base`, listed by its size alone; once the listing passes `budget` bytes it
+ * stops and answers `undefined`, so a skill too large to send (one holding
+ * its own packages, say) is never read whole. With `within`, a plugin's
+ * folder, an entry whose link leads outside it is left out, and a folder
+ * is skipped only inside itself, so two paths to one folder both list it.
+ */
 function list(
   dir: string,
   base: string,
@@ -290,12 +284,6 @@ export function withinListing(path: string, data: Buffer, read: number, size: nu
   return data.subarray(0, read);
 }
 
-/** A listed file's bytes: a plugin's through its checked read, anything else as it is. */
-const readListed = (file: Listed): Buffer =>
-  file.within !== undefined
-    ? readPluginFile(file.within, file.abs, file.size).data
-    : fs.readFileSync(file.abs);
-
 /**
  * The set as the reader would pick it from a home folder, listed and not yet
  * read: the instruction file's text, which the reader reads anyway, each
@@ -304,28 +292,33 @@ const readListed = (file: Listed): Buffer =>
  * and named in `left`, so a large plugin never crowds out the person's own
  * skill folders.
  */
-function listSet(
+async function listSet(
   home: string,
   enabled: EnabledClaudePlugins | undefined,
   extraBytes = 0,
-): {
-  instructions: PersonalFile | undefined;
+  readFileFn?: PersonalRead,
+): Promise<{
+  instructions: { path: string; content: string; sha: string; bytes: number } | undefined;
   listed: Listed[];
   left: string[];
-} {
-  const read = personalResources(home, new Set(), { enabled });
+}> {
+  const read = await personalResources(home, new Set(), { enabled }, readFileFn);
   let bytes = extraBytes;
-  let instructions: PersonalFile | undefined;
-  if (read.instructions) {
-    const data = Buffer.from(read.instructions.content, "utf8");
-    instructions = { path: posix(relative(home, read.instructions.path)), data, exec: false };
-    bytes += data.length;
+  let instructions: { path: string; content: string; sha: string; bytes: number } | undefined;
+  if (read.instructions && read.instructionMeta) {
+    instructions = {
+      path: posix(relative(home, read.instructions.path)),
+      content: read.instructions.content,
+      sha: read.instructionMeta.sha,
+      bytes: read.instructionMeta.bytes,
+    };
+    bytes += instructions.bytes;
   }
   const listed: Listed[] = [];
   const left: string[] = [];
   for (const skill of read.skills) {
     const own: Listed[] = [];
-    const size = list(skill.dir, home, own, PERSONAL_SET_BUDGET_BYTES - bytes);
+    const size = await listAsync(skill.dir, home, own, PERSONAL_SET_BUDGET_BYTES - bytes);
     if (size === undefined) {
       left.push(skill.name);
       continue;
@@ -334,7 +327,7 @@ function listSet(
     bytes += size;
   }
   for (const plugin of read.plugins) {
-    const size = listPlugin(plugin, listed, PERSONAL_SET_BUDGET_BYTES - bytes);
+    const size = await listPluginAsync(plugin, listed, PERSONAL_SET_BUDGET_BYTES - bytes);
     if (size === undefined) left.push(plugin.id);
     else bytes += size;
   }
@@ -465,44 +458,10 @@ async function listPluginAsync(
   return bytes;
 }
 
-async function readPluginFileAsync(
-  root: string,
-  path: string,
-  size: number,
-): Promise<{ data: Buffer; mode: number }> {
-  const own = await fs.promises.realpath(path);
-  if (!insidePlugin(root, own)) throw new Error(`${path} leads outside the plugin`);
-  const handle = await fs.promises.open(own, PLUGIN_FILE_OPEN);
-  try {
-    const opened = await handle.stat();
-    const named = await fs.promises.stat(own);
-    assertSamePluginFile(opened, named, own, await fs.promises.realpath(own), root, path, size);
-    const data = Buffer.alloc(size + 1);
-    let read = 0;
-    while (read < data.length) {
-      const { bytesRead } = await handle.read(data, read, data.length - read, read);
-      if (bytesRead === 0) break;
-      read += bytesRead;
-    }
-    return { data: withinListing(path, data, read, size), mode: opened.mode };
-  } finally {
-    await handle.close();
-  }
-}
-
 const readListedAsync = async (file: Listed): Promise<Buffer> =>
   file.within !== undefined
-    ? (await readPluginFileAsync(file.within, file.abs, file.size)).data
+    ? (await ownFile(file.within, file.abs, file.size)).data
     : fs.promises.readFile(file.abs);
-
-async function isSkillFile(dir: string): Promise<boolean> {
-  try {
-    const stat = await fs.promises.stat(join(dir, "SKILL.md"));
-    return stat.isFile() && stat.size <= PERSONAL_FILE_BYTES;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * The home's set's fingerprint now, scanning instruction and non-plugin skill
@@ -519,80 +478,50 @@ export async function personalSetVersion(
   extra: readonly PersonalFile[] = [],
 ): Promise<{ version: string; files: number; left: string[] }> {
   const fit = extraWithinBudget(extra);
-  let bytes = fit.bytes;
   const entries: [string, string, boolean][] = fit.files.map((file) => [
     file.path,
     sha(file.data),
     file.exec,
   ]);
   const kept = new Set<string>();
-
-  for (const name of PERSONAL_INSTRUCTION_FILES) {
-    const abs = join(home, name);
+  const cachedRead: PersonalRead = async (abs, stripBom = true) => {
     let stat: Stats;
     try {
       stat = await fs.promises.stat(abs);
     } catch {
-      continue;
+      return undefined;
     }
-    if (!stat.isFile() || stat.size > PERSONAL_FILE_BYTES) continue;
+    if (!stat.isFile() || stat.size > PERSONAL_FILE_BYTES) return undefined;
     const stamp = stampOf(stat);
     const existing = digests.get(abs);
     let resolved: { stamp: string; sha: string; bytes: number };
     if (existing?.stamp === stamp && existing.bytes !== undefined) {
       resolved = { stamp, sha: existing.sha, bytes: existing.bytes };
     } else {
-      let raw: string;
+      let data: Buffer;
       try {
-        raw = await fs.promises.readFile(abs, "utf8");
+        if (stripBom) {
+          const raw = await fs.promises.readFile(abs, "utf8");
+          data = Buffer.from(raw.replace(/^\uFEFF/, ""), "utf8");
+        } else {
+          data = await fs.promises.readFile(abs);
+        }
       } catch {
-        continue;
+        return undefined;
       }
-      const data = Buffer.from(raw.replace(/^\uFEFF/, ""), "utf8");
       resolved = { stamp, sha: sha(data), bytes: data.length };
       digests.set(abs, resolved);
     }
     kept.add(abs);
-    entries.push([posix(relative(home, abs)), resolved.sha, false]);
-    bytes += resolved.bytes;
-    break;
-  }
+    return { sha: resolved.sha, bytes: resolved.bytes };
+  };
 
-  const listed: Listed[] = [];
-  const skillsLeft: string[] = [];
-  const folders = await skillFoldersAsync(
-    [join(home, ".agents", "skills"), join(home, ".claude", "skills")],
-    PERSONAL_FILE_BYTES,
-  );
-  const skillNames: string[] = [];
-  for (const skill of folders.filter((s) => s.name !== INFINITARY_COMMAND).slice(0, 256)) {
-    skillNames.push(skill.name);
-    const own: Listed[] = [];
-    const size = await listAsync(skill.dir, home, own, PERSONAL_SET_BUDGET_BYTES - bytes);
-    if (size === undefined) {
-      skillsLeft.push(skill.name);
-      continue;
-    }
-    listed.push(...own);
-    bytes += size;
-  }
-
-  if (enabled) {
-    const taken = new Set([INFINITARY_COMMAND, ...skillNames]);
-    for (const plugin of turnedOnClaudePlugins(home, enabled)) {
-      const ownSkills: { name: string; dir: string }[] = [];
-      for (const skill of plugin.skills) {
-        if (taken.has(skill.name)) continue;
-        if (!(await isSkillFile(skill.dir))) continue;
-        taken.add(skill.name);
-        ownSkills.push(skill);
-      }
-      if (ownSkills.length === 0) continue;
-      const size = await listPluginAsync(plugin, listed, PERSONAL_SET_BUDGET_BYTES - bytes);
-      if (size === undefined) skillsLeft.push(plugin.id);
-      else bytes += size;
-    }
-  }
+  const {
+    instructions,
+    listed,
+    left: skillsLeft,
+  } = await listSet(home, enabled, fit.bytes, cachedRead);
+  if (instructions) entries.push([instructions.path, instructions.sha, false]);
 
   const left = [...fit.left, ...skillsLeft];
   for (const file of listed) {
@@ -620,21 +549,26 @@ export async function personalSetVersion(
  * would pick it with no project's skills beside it: what the home sends,
  * with plugins only to a computer that keeps them (`personal-plugins`).
  */
-export function personalSetFiles(
+export async function personalSetFiles(
   home: string,
   enabled: EnabledClaudePlugins | undefined,
   extra: readonly PersonalFile[] = [],
-): {
+): Promise<{
   files: PersonalFile[];
   left: string[];
-} {
+}> {
   const fit = extraWithinBudget(extra);
-  const { instructions, listed, left: skills } = listSet(home, enabled, fit.bytes);
+  const { instructions, listed, left: skills } = await listSet(home, enabled, fit.bytes);
   const left = [...fit.left, ...skills];
-  const files: PersonalFile[] = [...fit.files, ...(instructions ? [instructions] : [])];
+  const files: PersonalFile[] = [
+    ...fit.files,
+    ...(instructions
+      ? [{ path: instructions.path, data: Buffer.from(instructions.content, "utf8"), exec: false }]
+      : []),
+  ];
   for (const file of listed) {
     try {
-      files.push({ path: file.path, data: readListed(file), exec: file.exec });
+      files.push({ path: file.path, data: await readListedAsync(file), exec: file.exec });
     } catch {}
   }
   return { files, left };

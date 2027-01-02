@@ -12,9 +12,9 @@ function put(path: string, content: string) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, content);
 }
-it("reads only the chosen local file and skill folders, honoring order, links, caps and project names", () => {
+it("reads only the chosen local file and skill folders, honoring order, links, caps and project names", async () => {
   const home = scratchDir("fm-personal-home-");
-  const empty = personalResources(home);
+  const empty = await personalResources(home);
   expect(empty.instructions).toBeUndefined();
   expect(empty.skills).toEqual([]);
   put(join(home, ".codex", "AGENTS.md"), "codex fallback");
@@ -27,37 +27,37 @@ it("reads only the chosen local file and skill folders, honoring order, links, c
   put(join(home, ".claude", "skills", "unique", "SKILL.md"), "unique body");
   put(join(home, ".agents", "skills", "oversize", "SKILL.md"), "x".repeat(PERSONAL_FILE_BYTES + 1));
   put(join(home, ".claude", "settings.json"), "not JSON, never read");
-  const first = personalResources(home);
+  const first = await personalResources(home);
   expect(first.instructions).toEqual({ path: join(home, "AGENTS.md"), content: "home winner" });
   expect(first.skills).toEqual([
     { name: "same", dir: join(home, ".agents", "skills", "same") },
     { name: "unique", dir: join(home, ".claude", "skills", "unique") },
   ]);
-  expect(personalResources(home).digests).toEqual(first.digests);
+  expect((await personalResources(home)).digests).toEqual(first.digests);
   put(join(home, ".agents", "skills", "same", "SKILL.md"), "updated body");
-  expect(personalResources(home).digests.skills).not.toBe(first.digests.skills);
-  expect(personalResources(home, new Set(["same"])).skills.map((skill) => skill.name)).toEqual([
-    "unique",
-  ]);
+  expect((await personalResources(home)).digests.skills).not.toBe(first.digests.skills);
+  expect(
+    (await personalResources(home, new Set(["same"]))).skills.map((skill) => skill.name),
+  ).toEqual(["unique"]);
   put(join(home, "shared.md"), "x".repeat(PERSONAL_FILE_BYTES + 1));
-  expect(personalResources(home).instructions?.content).toBe("claude fallback");
+  expect((await personalResources(home)).instructions?.content).toBe("claude fallback");
   rmSync(join(home, ".claude", "CLAUDE.md"));
-  expect(personalResources(home).instructions?.content).toBe("codex fallback");
+  expect((await personalResources(home)).instructions?.content).toBe("codex fallback");
   const otherHome = scratchDir("fm-personal-other-user-");
   put(join(otherHome, "AGENTS.md"), "other Mac's rules");
-  expect(personalResources(otherHome).instructions?.content).toBe("other Mac's rules");
-  expect(personalResources(otherHome).skills).toEqual([]);
+  expect((await personalResources(otherHome)).instructions?.content).toBe("other Mac's rules");
+  expect((await personalResources(otherHome)).skills).toEqual([]);
 });
 
 // The captain's answer on the review of INF-1894: "Keep the skill in your skills
 // folder, but never hand it to crewmates".
-it("never hands a crewmate the skill infinitary-axi setup writes, in either skills folder", () => {
+it("never hands a crewmate the skill infinitary-axi setup writes, in either skills folder", async () => {
   const home = scratchDir("infinitary-personal-command-skill-");
   for (const root of [".agents", ".claude"]) {
     put(join(home, root, "skills", INFINITARY_COMMAND, "SKILL.md"), SKILL_TEXT);
   }
   put(join(home, ".claude", "skills", "unique", "SKILL.md"), "unique body");
-  expect(personalResources(home).skills.map((skill) => skill.name)).toEqual(["unique"]);
+  expect((await personalResources(home)).skills.map((skill) => skill.name)).toEqual(["unique"]);
 });
 
 // The captain's feature request: crew sessions load the skills of the Claude
@@ -71,9 +71,11 @@ describe("the skills of the person's turned-on Claude Code plugins", () => {
     const security = installClaudePlugin(home, { name: "claude-security" });
     const design = installClaudePlugin(home, { name: "frontend-design" });
     const plugins = async (own: Record<string, unknown>, organization?: Record<string, unknown>) =>
-      personalResources(home, new Set(), {
-        enabled: await readEnabledClaudePlugins(pluginSettings(own, organization)),
-      }).plugins.map((plugin) => plugin.id);
+      (
+        await personalResources(home, new Set(), {
+          enabled: await readEnabledClaudePlugins(pluginSettings(own, organization)),
+        })
+      ).plugins.map((plugin) => plugin.id);
     expect(await plugins({ [security.id]: true, [design.id]: false })).toEqual([security.id]);
     expect(await plugins({ [design.id]: false })).toEqual([security.id]);
     expect(await plugins({ [security.id]: true }, { [security.id]: false })).toEqual([design.id]);
@@ -84,7 +86,7 @@ describe("the skills of the person's turned-on Claude Code plugins", () => {
       security.id,
       design.id,
     ]);
-    const read = personalResources(home, new Set(), on({ [security.id]: true }));
+    const read = await personalResources(home, new Set(), on({ [security.id]: true }));
     expect(read.plugins).toEqual([
       {
         id: security.id,
@@ -96,29 +98,29 @@ describe("the skills of the person's turned-on Claude Code plugins", () => {
       },
     ]);
     // Unknown is never on.
-    expect(personalResources(home, new Set(), { enabled: undefined }).plugins).toEqual([]);
+    expect((await personalResources(home, new Set(), { enabled: undefined })).plugins).toEqual([]);
   });
 
-  it("follows an update to the new folder, its digest moving only with a skill's text", () => {
+  it("follows an update to the new folder, its digest moving only with a skill's text", async () => {
     const home = scratchDir("infinitary-personal-plugin-update-");
     const old = installClaudePlugin(home, { name: "claude-security", version: "0.12.0" });
     const turned = on({ [old.id]: true });
-    const before = personalResources(home, new Set(), turned);
+    const before = await personalResources(home, new Set(), turned);
     const moved = installClaudePlugin(home, { name: "claude-security", version: "0.13.0" });
-    const after = personalResources(home, new Set(), turned);
+    const after = await personalResources(home, new Set(), turned);
     expect(after.plugins[0]?.root).toBe(moved.root);
     expect(after.digests).toEqual(before.digests);
     installClaudePlugin(home, { name: "claude-security", version: "0.14.0", skillText: "New." });
-    expect(personalResources(home, new Set(), turned).digests.skills).not.toBe(
+    expect((await personalResources(home, new Set(), turned)).digests.skills).not.toBe(
       before.digests.skills,
     );
     // A plugin turned off leaves the digest a home without plugins has.
-    expect(personalResources(home, new Set(), on({ [old.id]: false })).digests).toEqual(
-      personalResources(scratchDir("infinitary-personal-no-plugins-")).digests,
+    expect((await personalResources(home, new Set(), on({ [old.id]: false }))).digests).toEqual(
+      (await personalResources(scratchDir("infinitary-personal-no-plugins-"))).digests,
     );
   });
 
-  it("counts a plugin folder saved under ~/.claude/skills and ranks plugin skills below the person's own", () => {
+  it("counts a plugin folder saved under ~/.claude/skills and ranks plugin skills below the person's own", async () => {
     const home = scratchDir("infinitary-personal-plugin-saved-");
     const saved = join(home, ".claude", "skills", "rivets-plugin");
     put(join(saved, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "rivets" }));
@@ -127,7 +129,7 @@ describe("the skills of the person's turned-on Claude Code plugins", () => {
     put(join(home, ".agents", "skills", "shared", "SKILL.md"), "own shared");
     const plugin = installClaudePlugin(home, { name: "tools" });
     put(join(plugin.root, "skills", "rivets", "SKILL.md"), "a later plugin's rivets");
-    const read = personalResources(home, new Set(["tools"]), on({ [plugin.id]: true }));
+    const read = await personalResources(home, new Set(["tools"]), on({ [plugin.id]: true }));
     expect(read.skills.map((skill) => skill.name)).toEqual(["shared"]);
     expect(read.plugins).toEqual([
       {
@@ -138,7 +140,7 @@ describe("the skills of the person's turned-on Claude Code plugins", () => {
       },
     ]);
     expect(
-      personalResources(home, new Set(), on({ "rivets@skills-dir": false })).plugins.map(
+      (await personalResources(home, new Set(), on({ "rivets@skills-dir": false }))).plugins.map(
         (each) => each.id,
       ),
     ).toEqual([plugin.id]);
@@ -151,9 +153,11 @@ describe("the skills of the person's turned-on Claude Code plugins", () => {
     put(join(saved, "skills", "rivets", "SKILL.md"), "rivets body");
     const github = { source: "github", repo: "example/marketplace" };
     const ids = async (policy?: Record<string, unknown>) =>
-      personalResources(home, new Set(), {
-        enabled: await readEnabledClaudePlugins(pluginSettings({}, undefined, policy)),
-      }).plugins.map((plugin) => plugin.id);
+      (
+        await personalResources(home, new Set(), {
+          enabled: await readEnabledClaudePlugins(pluginSettings({}, undefined, policy)),
+        })
+      ).plugins.map((plugin) => plugin.id);
     expect(await ids()).toEqual(["rivets@skills-dir"]);
     expect(await ids({ strictKnownMarketplaces: [github] })).toEqual([]);
     expect(await ids({ allowedMarketplaces: [github] })).toEqual([]);

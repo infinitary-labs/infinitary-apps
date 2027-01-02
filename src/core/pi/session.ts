@@ -394,7 +394,11 @@ async function openCoding(
   // root alone (FI3-789).
   const projectNames = spec.personalResources ? await projectSkillNames(spec) : undefined;
   const read = projectNames
-    ? personalResources(spec.personalRoot, projectNames.names, await personalPluginSource(spec))
+    ? await personalResources(
+        spec.personalRoot,
+        projectNames.names,
+        await personalPluginSource(spec),
+      )
     : undefined;
   // A plugin is served from its own files alone, staged beside the record;
   // with nowhere to stage them, or a stage that fails, no plugin is served.

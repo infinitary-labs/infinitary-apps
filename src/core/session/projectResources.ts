@@ -37,18 +37,8 @@ export type ProjectInstructions = { path: string; content: string };
 
 async function instructionsOf(reads: InsideReads): Promise<ProjectInstructions | undefined> {
   for (const name of PROJECT_INSTRUCTION_FILES) {
-<<<<<<< HEAD
     const file = await reads.file(name);
     if (file) return { path: name, content: file.text };
-=======
-    const path = join(cwd, name);
-    try {
-      if (!fs.statSync(path).isFile()) continue;
-      return { path, content: fs.readFileSync(path, "utf8").replace(/^﻿/, "") };
-    } catch {
-      // Absent or unreadable: the next name, or none.
-    }
->>>>>>> ccd9f2d5e4 (fix(personal): address Careful review findings on personalSet and tests)
   }
   return undefined;
 }
@@ -219,10 +209,7 @@ export function skillFolders(roots: string[]): { name: string; dir: string }[] {
 }
 
 /** Async `skillFolders` for off-main-thread personal set version checks. */
-export async function skillFoldersAsync(
-  roots: string[],
-  maxSkillFileBytes?: number,
-): Promise<{ name: string; dir: string }[]> {
+export async function skillFoldersAsync(roots: string[]): Promise<{ name: string; dir: string }[]> {
   const found = new Map<string, string>();
   for (const root of roots) {
     let entries: string[];
@@ -235,9 +222,7 @@ export async function skillFoldersAsync(
       if (name.startsWith(".") || found.has(name)) continue;
       const dir = join(root, name);
       try {
-        const stat = await fsp.stat(join(dir, "SKILL.md"));
-        if (stat.isFile() && (maxSkillFileBytes === undefined || stat.size <= maxSkillFileBytes))
-          found.set(name, dir);
+        if ((await fsp.stat(join(dir, "SKILL.md"))).isFile()) found.set(name, dir);
       } catch {
         // Not a skill folder.
       }

@@ -12,13 +12,15 @@ import {
 
 /**
  * The home's personal instructions and skills as one versioned set
- * (docs/personal-resources.md, "One set, kept on each computer"): listed
- * again from this user's home folder whenever it is asked, so an edit counts
- * from the next time anything asks, and read only where a file changed since
- * it last looked. A new fingerprint is a new version, since the moment it
- * was first seen, kept in Settings so a restart keeps it. Which Claude Code
- * plugins are on is read again with every version, before it is taken, so no
- * version is ever taken without that setting.
+ * (docs/personal-resources.md, "One set, kept on each computer"): scanned
+ * off the main thread whenever it is asked (coalescing calls that arrive
+ * during a scan into one follow-up scan, and never recording an older scan
+ * over a newer one), so an edit counts from the next time anything asks,
+ * and read only where a file changed since it last looked. A new fingerprint
+ * is a new version, since the moment it was first seen, kept in Settings so
+ * a restart keeps it. Which Claude Code plugins are on is read again with
+ * every version, before it is taken, so no version is ever taken without
+ * that setting.
  */
 export class HomePersonalSet {
   private readonly listeners = new Set<() => void>();
@@ -26,8 +28,13 @@ export class HomePersonalSet {
   private readonly digests: PersonalDigests = new Map();
   /** The skills and hook copies last left out for their size, named in the log once each time they change. */
   private left = "";
-  /** Coalesces concurrent `current()` calls for the same view so a burst runs one scan. */
-  private readonly pendingCurrent = new Map<string, Promise<{ version: PersonalVersion }>>();
+  /** Active `current()` scans by view key, and one queued follow-up scan shared by callers arriving mid-scan. */
+  private readonly activeCurrent = new Map<string, Promise<{ version: PersonalVersion }>>();
+  private readonly queuedCurrent = new Map<string, Promise<{ version: PersonalVersion }>>();
+  /** Monotonic scan counter so an older slow scan never records over a newer look. */
+  private lookSeq = 0;
+  private recordedLook = 0;
+  private recorded: PersonalVersion | undefined;
 
   constructor(
     private readonly options: {
@@ -73,10 +80,10 @@ export class HomePersonalSet {
     return { version: personalFingerprint(fit.files), files: fit.files.length, left: fit.left };
   }
 
-  private filesOf(
+  private async filesOf(
     enabled: EnabledClaudePlugins | undefined,
     extra: readonly PersonalFile[],
-  ): { files: PersonalFile[]; left: string[] } {
+  ): Promise<{ files: PersonalFile[]; left: string[] }> {
     if (this.options.enabled()) return personalSetFiles(this.home(), enabled, extra);
     const fit = extraWithinBudget(extra);
     return { files: fit.files, left: fit.left };
@@ -87,24 +94,45 @@ export class HomePersonalSet {
    * listeners hear. Without `plugins`, the version of the set as a computer
    * that keeps no plugins is sent it, and without `hooks` as one that keeps
    * no hook copies (`personal-hooks`), since when the home has had its set.
+   * A call arriving while a scan is in flight waits for one follow-up scan
+   * that starts after it, which all such calls share.
    */
   async current(plugins = true, hooks = true): Promise<{ version: PersonalVersion }> {
     const key = `${plugins}:${hooks}`;
-    const existing = this.pendingCurrent.get(key);
-    if (existing) return existing;
+    const active = this.activeCurrent.get(key);
+    if (active) {
+      const queued = this.queuedCurrent.get(key);
+      if (queued) return queued;
+      const next = active.then(
+        () => this.runCurrent(key, plugins, hooks),
+        () => this.runCurrent(key, plugins, hooks),
+      );
+      this.queuedCurrent.set(key, next);
+      return next;
+    }
+    return this.runCurrent(key, plugins, hooks);
+  }
+
+  private async runCurrent(
+    key: string,
+    plugins: boolean,
+    hooks: boolean,
+  ): Promise<{ version: PersonalVersion }> {
+    this.queuedCurrent.delete(key);
+    const look = ++this.lookSeq;
     const promise = (async () => {
       const enabled = await this.plugins();
       const { version, files, left } = await this.versionOf(enabled, this.hookFiles(true));
-      const seen = this.seen(version, files, left);
+      const seen = this.seen(look, version, files, left);
       if (plugins && hooks) return { version: seen };
       const part = await this.versionOf(plugins ? enabled : undefined, this.hookFiles(hooks));
       return { version: { ...seen, version: part.version, files: part.files } };
     })();
-    this.pendingCurrent.set(key, promise);
+    this.activeCurrent.set(key, promise);
     try {
       return await promise;
     } finally {
-      if (this.pendingCurrent.get(key) === promise) this.pendingCurrent.delete(key);
+      if (this.activeCurrent.get(key) === promise) this.activeCurrent.delete(key);
     }
   }
 
@@ -115,7 +143,7 @@ export class HomePersonalSet {
   ): Promise<{ version: PersonalVersion; files: PersonalFile[] }> {
     if (!plugins || !hooks) {
       const { since } = (await this.current()).version;
-      const { files } = this.filesOf(
+      const { files } = await this.filesOf(
         plugins ? await this.plugins() : undefined,
         this.hookFiles(hooks),
       );
@@ -124,8 +152,9 @@ export class HomePersonalSet {
         files,
       };
     }
-    const { files, left } = this.filesOf(await this.plugins(), this.hookFiles(true));
-    return { version: this.seen(personalFingerprint(files), files.length, left), files };
+    const look = ++this.lookSeq;
+    const { files, left } = await this.filesOf(await this.plugins(), this.hookFiles(true));
+    return { version: this.seen(look, personalFingerprint(files), files.length, left), files };
   }
 
   /** A new version was read; the computers are sent it. */
@@ -143,7 +172,9 @@ export class HomePersonalSet {
     return this.options.home ?? homedir();
   }
 
-  private seen(version: string, files: number, left: string[]): PersonalVersion {
+  private seen(look: number, version: string, files: number, left: string[]): PersonalVersion {
+    if (look < this.recordedLook && this.recorded) return this.recorded;
+    this.recordedLook = look;
     const saved = this.options.saved.get();
     const changed = saved?.version !== version;
     const since = !changed && saved ? saved.since : this.options.now();
@@ -154,8 +185,9 @@ export class HomePersonalSet {
         `personal skills or hook copies too large to send to other computers: ${named}`,
       );
     this.left = named;
+    this.recorded = { version, since, files };
     if (changed) for (const listener of [...this.listeners]) listener();
-    return { version, since, files };
+    return this.recorded;
   }
 }
 

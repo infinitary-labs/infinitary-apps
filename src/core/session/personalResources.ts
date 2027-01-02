@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import {
@@ -10,7 +10,7 @@ import {
   turnedOnClaudePlugins,
 } from "../claude/claudePlugins";
 import { INFINITARY_COMMAND } from "../integrations/commandWords";
-import { type ProjectInstructions, skillFolders } from "./projectResources";
+import { type ProjectInstructions, skillFoldersAsync } from "./projectResources";
 import type { SessionSpec } from "./session";
 
 export const PERSONAL_INSTRUCTION_FILES = [
@@ -77,12 +77,22 @@ export function personalResourcesChanged(
   return before.skills !== null && now.skills !== null && before.skills !== now.skills;
 }
 
-const sha = (text: string) => createHash("sha256").update(text).digest("hex");
-function read(path: string): string | undefined {
+export type PersonalRead = (
+  path: string,
+  stripBom?: boolean,
+) => Promise<{ text?: string; sha: string; bytes: number } | undefined>;
+
+const sha = (data: Buffer | string) => createHash("sha256").update(data).digest("hex");
+async function read(
+  path: string,
+  stripBom = true,
+): Promise<{ text: string; sha: string; bytes: number } | undefined> {
   try {
-    const stat = statSync(path);
-    if (!stat.isFile() || stat.size > PERSONAL_FILE_BYTES) return undefined;
-    return readFileSync(path, "utf8").replace(/^﻿/, "");
+    const info = await stat(path);
+    if (!info.isFile() || info.size > PERSONAL_FILE_BYTES) return undefined;
+    const raw = await readFile(path, "utf8");
+    const text = stripBom ? raw.replace(/^﻿/, "") : raw;
+    return { text, sha: sha(text), bytes: Buffer.byteLength(text, "utf8") };
   } catch {
     return undefined;
   }
@@ -92,50 +102,58 @@ function read(path: string): string | undefined {
  * Read only this running user's home. Of settings, only which Claude Code
  * plugins are on; never hooks, MCP configuration or any other plugin part.
  */
-export function personalResources(
+export async function personalResources(
   home: string = homedir(),
   excluded: ReadonlySet<string> = new Set(),
   // Unknown is never on: a caller that read no setting serves no plugin.
   source: PersonalPluginSource = { enabled: undefined },
-): PersonalResources {
+  readFileFn: PersonalRead = read,
+): Promise<PersonalResources & { instructionMeta?: { sha: string; bytes: number } }> {
   let instructions: ProjectInstructions | undefined;
+  let instructionMeta: { sha: string; bytes: number } | undefined;
   for (const name of PERSONAL_INSTRUCTION_FILES) {
     const path = join(home, name);
-    const content = read(path);
-    if (content === undefined) continue;
-    instructions = { path, content };
+    const got = await readFileFn(path, true);
+    if (got === undefined) continue;
+    instructions = { path, content: got.text ?? "" };
+    instructionMeta = { sha: got.sha, bytes: got.bytes };
     break;
   }
-  const folders = skillFolders([join(home, ".agents", "skills"), join(home, ".claude", "skills")]);
-  const skills = folders
+  const folders = await skillFoldersAsync([
+    join(home, ".agents", "skills"),
+    join(home, ".claude", "skills"),
+  ]);
+  const skills: { name: string; dir: string; digest: string }[] = [];
+  for (const skill of folders
     // The skill `infinitary-axi setup` writes is the person's own: it points
     // their agents at a command that reads Infinitary as them, so it stays in
     // their folder and is never handed to a crewmate.
     .filter((skill) => skill.name !== INFINITARY_COMMAND && !excluded.has(skill.name))
-    .slice(0, 256)
-    .flatMap((skill) => {
-      const content = read(join(skill.dir, "SKILL.md"));
-      return content === undefined ? [] : [{ ...skill, digest: sha(content) }];
-    });
+    .slice(0, 256)) {
+    const got = await readFileFn(join(skill.dir, "SKILL.md"), false);
+    if (got !== undefined) skills.push({ ...skill, digest: got.sha });
+  }
   // A name already taken - the project's, the person's own skill folders,
   // an earlier plugin's - wins over a plugin's skill, on every provider.
   const taken = new Set([...excluded, INFINITARY_COMMAND, ...skills.map((skill) => skill.name)]);
-  const plugins = (
-    "none" in source
-      ? []
-      : "kept" in source
-        ? keptClaudePlugins(home)
-        : turnedOnClaudePlugins(home, source.enabled)
-  ).flatMap((plugin) => {
-    const own = plugin.skills.flatMap((skill) => {
-      if (taken.has(skill.name)) return [];
-      const content = read(join(skill.dir, "SKILL.md"));
-      if (content === undefined) return [];
+  const plugins: (ClaudePlugin & {
+    skills: { name: string; dir: string; digest: string }[];
+  })[] = [];
+  for (const plugin of "none" in source
+    ? []
+    : "kept" in source
+      ? keptClaudePlugins(home)
+      : turnedOnClaudePlugins(home, source.enabled)) {
+    const own: { name: string; dir: string; digest: string }[] = [];
+    for (const skill of plugin.skills) {
+      if (taken.has(skill.name)) continue;
+      const got = await readFileFn(join(skill.dir, "SKILL.md"), false);
+      if (got === undefined) continue;
       taken.add(skill.name);
-      return [{ ...skill, digest: sha(content) }];
-    });
-    return own.length > 0 ? [{ ...plugin, skills: own }] : [];
-  });
+      own.push({ ...skill, digest: got.sha });
+    }
+    if (own.length > 0) plugins.push({ ...plugin, skills: own });
+  }
   const listed = skills.map(({ name, dir, digest }) => ({ name, dir, digest }));
   // By plugin id, skill name and text, never the versioned folder: an update
   // that leaves a skill's text alone leaves the digest alone.
@@ -144,14 +162,14 @@ export function personalResources(
     skills: plugin.skills.map(({ name, digest }) => ({ name, digest })),
   }));
   return {
-    ...(instructions ? { instructions } : {}),
+    ...(instructions ? { instructions, instructionMeta } : {}),
     skills: skills.map(({ name, dir }) => ({ name, dir })),
     plugins: plugins.map((plugin) => ({
       ...plugin,
       skills: plugin.skills.map(({ name, dir }) => ({ name, dir })),
     })),
     digests: {
-      instructions: instructions ? sha(instructions.content) : null,
+      instructions: instructionMeta ? instructionMeta.sha : null,
       skills: sha(
         JSON.stringify(
           pluginDigests.length > 0 ? { skills: listed, plugins: pluginDigests } : listed,

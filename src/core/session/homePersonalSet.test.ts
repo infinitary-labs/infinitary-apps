@@ -1,10 +1,12 @@
-import fs, { mkdirSync, writeFileSync } from "node:fs";
+import fs, { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { HOOK_FILE_MAX_BYTES } from "@shared/hooks";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { installClaudePlugin } from "../../../tests/helpers/claudePluginHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { HomePersonalSet } from "./homePersonalSet";
 import { PERSONAL_SET_BUDGET_BYTES, type PersonalFile, personalFingerprint } from "./personalSet";
+import { PERSONAL_FILE_BYTES } from "./personalResources";
 
 /**
  * INF-11292's plan, part personal-hooks: the approved copies of a person's
@@ -59,9 +61,9 @@ describe("hook copies in the personal set", () => {
 });
 
 /**
- * INA-12 cause two: `HomePersonalSet.current()` checks file stamps (mtime and
- * size) off the main thread before reading `SKILL.md` contents, so unchanged
- * real skill folders are never re-read.
+ * `HomePersonalSet.current()` checks file stamps (mtime and size) off the main
+ * thread before reading `SKILL.md` contents, so unchanged real skill folders
+ * are never re-read, and `current()`/`read()` agree across edge cases.
  */
 describe("stamp-checked off-main-thread version reads with real skill folders", () => {
   afterEach(() => {
@@ -124,32 +126,198 @@ describe("stamp-checked off-main-thread version reads with real skill folders", 
     expect(third.version.version).toBe(personalFingerprint((await set.read()).files));
   });
 
-  it("coalesces concurrent current() calls and runs off the main thread", async () => {
+  it("queues a shared follow-up scan when calls arrive mid-scan and sees edits/hooks made during the first scan", async () => {
     const home = scratchDir("infinitary-personal-concurrent-");
-    plantRealSkill(home, ".agents", "gamma", "---\nname: gamma\n---\nGamma v1.\n");
+    const gammaDir = plantRealSkill(home, ".agents", "gamma", "---\nname: gamma\n---\nGamma v1.\n");
+
+    let hookOn = false;
+    let pluginCalls = 0;
 
     const set = new HomePersonalSet({
       enabled: () => true,
       saved: { get: () => undefined, set: () => {} },
       now: () => 200,
       home,
+      plugins: async () => {
+        pluginCalls += 1;
+        return undefined;
+      },
+      hooks: {
+        enabled: () => hookOn,
+        files: () => [
+          { path: ".infinitary-hooks/abc/hook.sh", data: Buffer.from("echo hi"), exec: true },
+        ],
+      },
     });
 
-    const readSpy = vi.spyOn(fs.promises, "readFile");
     const syncReadSpy = vi.spyOn(fs, "readFileSync");
     const syncStatSpy = vi.spyOn(fs, "statSync");
     const syncReaddirSpy = vi.spyOn(fs, "readdirSync");
 
-    const p1 = set.current();
-    const p2 = set.current();
-    // Neither call has read synchronously before yielding.
-    expect(readSpy).not.toHaveBeenCalled();
+    let notifyReadStarted!: () => void;
+    const readStarted = new Promise<void>((resolve) => {
+      notifyReadStarted = resolve;
+    });
+    let releaseFirstRead!: () => void;
+    const firstReadGate = new Promise<void>((resolve) => {
+      releaseFirstRead = resolve;
+    });
 
-    const [v1, v2] = await Promise.all([p1, p2]);
+    const origReadFile = fs.promises.readFile.bind(fs.promises);
+    let intercepted = false;
+    vi.spyOn(fs.promises, "readFile").mockImplementation((async (
+      ...args: Parameters<typeof fs.promises.readFile>
+    ) => {
+      if (!intercepted && String(args[0]) === join(gammaDir, "SKILL.md")) {
+        intercepted = true;
+        notifyReadStarted();
+        await firstReadGate;
+        return Buffer.from("---\nname: gamma\n---\nGamma v1.\n");
+      }
+      return origReadFile(...args);
+    }) as typeof fs.promises.readFile);
+
+    // Start scan 1 and wait until it is mid-scan inside readFile (after hookFiles(true) ran).
+    const p1 = set.current();
+    await readStarted;
+
+    // Edit the skill and turn on a hook while scan 1 is in flight, then issue two calls.
+    writeFileSync(join(gammaDir, "SKILL.md"), "---\nname: gamma\n---\nGamma v2.\n");
+    hookOn = true;
+    const p2 = set.current();
+    const p3 = set.current();
+
+    releaseFirstRead();
+    const [v1, v2, v3] = await Promise.all([p1, p2, p3]);
     expect(syncReadSpy).not.toHaveBeenCalled();
     expect(syncStatSpy).not.toHaveBeenCalled();
     expect(syncReaddirSpy).not.toHaveBeenCalled();
-    expect(v1.version.version).toBe(v2.version.version);
-    expect(readSpy).toHaveBeenCalledTimes(2);
+    // p2 and p3 share one follow-up scan (pluginCalls === 2) and both see the new version.
+    expect(pluginCalls).toBe(2);
+    expect(v2.version.version).toBe(v3.version.version);
+    expect(v2.version.version).toBe((await set.read()).version.version);
+    expect(v1.version.version).not.toBe(v2.version.version);
+  });
+
+  it("never records an older slow scan over a newer read()", async () => {
+    const home = scratchDir("infinitary-personal-stale-");
+    const dir = plantRealSkill(home, ".agents", "delta", "---\nname: delta\n---\nDelta v1.\n");
+
+    let releaseSlowScan!: () => void;
+    const slowGate = new Promise<void>((resolve) => {
+      releaseSlowScan = resolve;
+    });
+    let pluginCalls = 0;
+
+    let saved: { version: string; since: number } | undefined;
+    const seenVersions: string[] = [];
+    const set = new HomePersonalSet({
+      enabled: () => true,
+      saved: {
+        get: () => saved,
+        set: (seen) => {
+          saved = seen;
+          seenVersions.push(seen.version);
+        },
+      },
+      now: () => 300,
+      home,
+      plugins: async () => {
+        pluginCalls += 1;
+        if (pluginCalls === 1) await slowGate;
+        return undefined;
+      },
+    });
+
+    const slowCurrent = set.current();
+    writeFileSync(join(dir, "SKILL.md"), "---\nname: delta\n---\nDelta v2.\n");
+    const newerRead = await set.read();
+    releaseSlowScan();
+    const slowResult = await slowCurrent;
+
+    expect(saved?.version).toBe(newerRead.version.version);
+    expect(seenVersions).toEqual([newerRead.version.version]);
+    expect(slowResult.version.version).toBe(newerRead.version.version);
+  });
+
+  it("matches read() when ~/.agents/skills has an oversized SKILL.md shadowed by ~/.claude/skills", async () => {
+    const home = scratchDir("infinitary-personal-oversized-shadow-");
+    plantRealSkill(home, ".agents", "dup", "x".repeat(PERSONAL_FILE_BYTES + 1));
+    plantRealSkill(home, ".claude", "dup", "---\nname: dup\n---\nClaude dup.\n");
+
+    const set = new HomePersonalSet({
+      enabled: () => true,
+      saved: { get: () => undefined, set: () => {} },
+      now: () => 400,
+      home,
+    });
+
+    const cur = await set.current();
+    const full = await set.read();
+    expect(full.files).toEqual([]);
+    expect(cur.version.version).toBe(full.version.version);
+  });
+
+  it("matches read() across 257 skills when the first skill's SKILL.md is oversized", async () => {
+    const home = scratchDir("infinitary-personal-257-");
+    plantRealSkill(home, ".agents", "skill-000", "x".repeat(PERSONAL_FILE_BYTES + 1));
+    for (let i = 1; i <= 256; i++) {
+      const name = `skill-${String(i).padStart(3, "0")}`;
+      const dir = join(home, ".agents", "skills", name);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, "SKILL.md"), `---\nname: ${name}\n---\n`);
+    }
+
+    const set = new HomePersonalSet({
+      enabled: () => true,
+      saved: { get: () => undefined, set: () => {} },
+      now: () => 500,
+      home,
+    });
+
+    const cur = await set.current();
+    const full = await set.read();
+    expect(full.files.length).toBe(255);
+    expect(cur.version.version).toBe(full.version.version);
+  });
+
+  it("matches read() when SKILL.md is unreadable while sibling files in its folder are readable", async () => {
+    const home = scratchDir("infinitary-personal-unreadable-");
+    const dir = plantRealSkill(home, ".agents", "locked", "---\nname: locked\n---\n");
+    chmodSync(join(dir, "SKILL.md"), 0o000);
+    try {
+      const set = new HomePersonalSet({
+        enabled: () => true,
+        saved: { get: () => undefined, set: () => {} },
+        now: () => 600,
+        home,
+      });
+
+      const cur = await set.current();
+      const full = await set.read();
+      expect(full.files).toEqual([]);
+      expect(cur.version.version).toBe(full.version.version);
+    } finally {
+      chmodSync(join(dir, "SKILL.md"), 0o644);
+    }
+  });
+
+  it("matches read() with a turned-on Claude Code plugin", async () => {
+    const home = scratchDir("infinitary-personal-with-plugin-");
+    plantRealSkill(home, ".agents", "alpha", "---\nname: alpha\n---\nAlpha.\n");
+    const plugin = installClaudePlugin(home, { name: "claude-security" });
+
+    const set = new HomePersonalSet({
+      enabled: () => true,
+      saved: { get: () => undefined, set: () => {} },
+      now: () => 700,
+      home,
+      plugins: async () => ({ plugins: { [plugin.id]: true }, skillsDir: true }),
+    });
+
+    const cur = await set.current();
+    const full = await set.read();
+    expect(full.files.some((file) => file.path.includes(plugin.id))).toBe(true);
+    expect(cur.version.version).toBe(full.version.version);
   });
 });

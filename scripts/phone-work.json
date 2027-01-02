@@ -139,7 +139,7 @@
   },
   "cards-revise": {
     "iphone": {
-      "reads": 132,
+      "reads": 665,
       "launches": 1
     }
   },
@@ -369,17 +369,17 @@
       "launches": 1
     },
     "ipad": {
-      "reads": 2023,
+      "reads": 2077,
       "launches": 1
     }
   },
   "code-hosts-manage": {
     "iphone": {
-      "reads": 1256,
+      "reads": 1447,
       "launches": 1
     },
     "ipad": {
-      "reads": 1944,
+      "reads": 2059,
       "launches": 1
     }
   },

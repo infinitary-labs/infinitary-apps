@@ -540,6 +540,9 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   - **The record.**
     The client writes its transcript on its own schedule (at `idle` its file can still be empty; the rest lands a moment later, and on exit).
     The session copies it into the app's store (`SessionRecordStore`, `src/core/storage/sessionRecordStore.ts`; the seat's is `userData/firstmate/claude/<id>.jsonl`, byte for byte, never spliced when the client's file stops extending the copy) at every boundary where it can grow: idle, reattach, exit, each host tick while its client is attached, and a copy order's refresh from the home (`docs/helper.md`, "The record's copy").
+    Each of these copies is followed by one of the helpers the session started,
+    whose conversations the client keeps beside the transcript and can remove after 30 days (`docs/task-retention.md`,
+    "Helpers' conversations").
     A pass reads only what the copy gained (the tail it compares is read in place), and the copy's entries are kept and extended rather than re-read at each turn.
     It is read 4 MB at a time,
     and each entry is held as its ids and its place in the file,

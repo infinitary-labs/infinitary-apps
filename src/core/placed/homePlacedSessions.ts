@@ -7,6 +7,7 @@ import { reachedByCaptainKey } from "../orchestrator/computerFacts";
 import type { SaidPolicies } from "../policy/computerPolicies";
 import type { HomePersonalSet } from "../session/homePersonalSet";
 import type { SessionFactories } from "../session/session";
+import type { SettingsStore } from "../storage/settingsStore";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import { PlacedSessions, type PlacedSessionsOptions } from "./placedSessions";
@@ -36,6 +37,7 @@ export function startHomePlacedSessions({
   selectors,
   policyOf,
   saidPolicies,
+  settings,
 }: Pick<
   PlacedSessionsOptions,
   | "tasks"
@@ -49,6 +51,7 @@ export function startHomePlacedSessions({
 > & {
   /** What each computer said of its policy: the personal set waits for this contact's report. */
   saidPolicies?: Pick<SaidPolicies, "reportedInContact" | "subscribe">;
+  settings: Pick<SettingsStore, "getHeldHelpersKept" | "noteHeldHelpersKept">;
   beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
   homeDevices: PlacementDevices;
   sessionFactories: SessionFactories;
@@ -81,6 +84,10 @@ export function startHomePlacedSessions({
     },
     browsers,
     copyReturnedRecord,
+    heldHelpers: {
+      kept: () => settings.getHeldHelpersKept(),
+      note: (deviceId) => settings.noteHeldHelpersKept(deviceId),
+    },
     profiles: {
       pi: sessionFactories.pi.controlProfile,
       ...(sessionFactories.antigravity ? { antigravity: ANTIGRAVITY_CONTROL_PROFILE } : {}),

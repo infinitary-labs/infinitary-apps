@@ -1,8 +1,10 @@
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { startHomeAccountCards } from "./accounts/homeAccountCards";
 import { startHomeAccountUpkeep } from "./accounts/homeAccountUpkeep";
 import type { OwnAccounts } from "./accounts/ownAccounts";
 import type { BackgroundWork } from "./background";
 import { afterDueTimers, recoverAtBoot } from "./bootRecovery";
+import { HeldHelpers } from "./claude/heldHelpers";
 import type { ComputerPort } from "./computers/computers";
 import { startHomeComputerPort } from "./computers/homeComputerPort";
 import { bindHomeFolders } from "./computers/homeFolders";
@@ -18,6 +20,7 @@ import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
 import { startHomeObserve } from "./observe/homeObserve";
 import { startHomeAsks } from "./orchestrator/homeAsks";
 import type { UnaskedStopNotice } from "./orchestrator/unaskedStopNotice";
+import { crewmateSessionsDir } from "./paths";
 import { startHomeComputerWatches } from "./placed/homeComputerWatches";
 import type { PlacedSessions } from "./placed/placedSessions";
 import { startHomeCredits } from "./quota/homeCredits";
@@ -424,6 +427,25 @@ export async function endHomeStart({
     quota.start();
   }
   presentation.startEnded();
+  // The helpers earlier versions left to Claude Code alone come into the
+  // record once, in the background (docs/task-retention.md, "Helpers' conversations").
+  if (!options.paused) {
+    const log = (line: string) => console.warn(`[infinitary] ${line}`);
+    void new HeldHelpers({
+      tasks: () => tasks.liveOrClosedSinceIds(0),
+      sessionsOf: (task) => crewmateSessionsDir(paths, task),
+      claudeDirs: claudeLoginFolders,
+      done: () => settings.getHeldHelpersKept().includes(RUNS_ON_THIS_MAC),
+      finished: () => settings.noteHeldHelpersKept(RUNS_ON_THIS_MAC),
+      // What the client still holds can hold words from outside that were
+      // due while it was being copied: the next sweep reads the task again.
+      copied: (task) => savedOutsideData.readAgain(task),
+      log,
+    })
+      .run()
+      // i18n-exempt: a line in the app's own log, read in English like its others
+      .catch((error: unknown) => log(`could not keep the helpers held: ${String(error)}`));
+  }
   startTimings.mark("firstmate-wiring");
   startTimings.finish();
   return {

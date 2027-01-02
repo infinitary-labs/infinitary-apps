@@ -1,5 +1,5 @@
 import { appendFileSync } from "node:fs";
-import { rm } from "node:fs/promises";
+import { rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { UseOnLeftOut, usedOn } from "@shared/accountUseOn";
@@ -18,6 +18,7 @@ import { resolvePlacedClaudePolicyFixture } from "../claude/claudeAccess";
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { claudePersonSetupDeps } from "../claude/claudePersonEnv";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
+import { HeldHelpers } from "../claude/heldHelpers";
 import { createClaudeSessionFactory } from "../claude/session";
 import { computerEnvironments } from "../environments/computerEnvironments";
 import { protectedPlaces } from "../files/fileReach";
@@ -33,6 +34,7 @@ import type { AccountVault } from "../pi/accountVault";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import { diskPausesAt } from "../placed/diskPauses";
+import { pathExists } from "../plainFs";
 import { type AccountPool, AccountSelector } from "../routing/accountRouter";
 import { exaFreeUrl } from "../search/exaSearch";
 import { workSecretRunsDir, workSecretRunsLeft } from "../secrets/runFolder";
@@ -633,6 +635,7 @@ export async function startConversations(options: {
         }
       : {}),
     claudeConfigDirs: claudeFolders.all,
+    heldHelpers: (task) => heldHelpers.keep(task),
     // What a closed task left running here stops before its folders go
     // (docs/leftover-programs.md, "On a computer that runs work").
     ...(environments ? { environments } : {}),
@@ -644,6 +647,20 @@ export async function startConversations(options: {
     log,
   });
   const held = host;
+  const helpersKept = join(options.dataDir, "helpers-kept.json");
+  const heldHelpers = new HeldHelpers({
+    tasks: () => tasks.list(),
+    sessionsOf: (task) => tasks.folders(task).sessions,
+    claudeDirs: claudeFolders.all,
+    done: () => pathExists(helpersKept),
+    finished: () => writeFile(helpersKept, "{}\n", { mode: 0o600 }),
+    inTurn: (task, work) => held.betweenOrders(task, work),
+    log,
+  });
+  void heldHelpers
+    .run()
+    // i18n-exempt: a line in this computer's own log, read in English like its others
+    .catch((error: unknown) => log(`could not keep the helpers held: ${messageOf(error)}`));
   const restingTaskFiles = new RestingTaskFiles({
     tasks: () =>
       tasks
@@ -670,6 +687,7 @@ export async function startConversations(options: {
     ...(environments ? { containerAsks: environments.questions } : {}),
     close: async () => {
       droppingPersonal?.stop();
+      heldHelpers.stop();
       const closing = held.close();
       // Every browser goes with this computer's run, and every key with it,
       // and every job: at once, as a session that does not let go may hold

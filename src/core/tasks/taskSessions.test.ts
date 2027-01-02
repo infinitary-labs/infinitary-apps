@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -168,6 +168,41 @@ describe("task conversation associations (INF-1288)", () => {
       "By-key task read with one recorded and one historical conversation:\n" +
         renderTaskOverview(query()),
     );
+    db.close();
+  });
+
+  it("names how many helpers a session started and their folder, and none for one without a conversation (#2867)", () => {
+    const { db, tasks, task } = setup();
+    const dir = scratchDir("infinitary-task-helpers-");
+    const withTwo = "5f0c2a4e-1111-4222-8333-944455556666";
+    const factsOnly = "6a1d3b5f-2222-4333-9444-a55566667777";
+    const alone = "7b2e4c60-3333-4444-a555-b66677778888";
+    for (const session of [withTwo, factsOnly, alone])
+      writeFileSync(
+        join(dir, `${session}.jsonl`),
+        `${JSON.stringify({ type: "user", sessionId: session, uuid: "u1", timestamp: "2026-09-26T10:00:00.000Z", message: { role: "user", content: "Count" } })}\n`,
+      );
+    for (const [session, names] of [
+      [withTwo, ["agent-a1.jsonl", "agent-a1.meta.json", "agent-a2.jsonl", "agent-a2.meta.json"]],
+      [factsOnly, ["agent-a1.meta.json"]],
+    ] as const) {
+      mkdirSync(join(dir, session, "subagents"), { recursive: true });
+      for (const name of names) writeFileSync(join(dir, session, "subagents", name), "{}\n");
+    }
+    tasks.turns.setSessionFile(
+      task.id,
+      withTwo,
+      facts(`/work/crewmates/crew/sessions/${withTwo}.jsonl`),
+    );
+    const reach = { sessionFolderOf: () => ({ dir, computer: "Home computer" }) };
+    const read = queryTasks(tasks, { key: task.key }, undefined, undefined, undefined, reach);
+    const folder = join(dir, withTwo, "subagents");
+    expect(
+      Object.fromEntries(
+        read.rows[0]?.sessions?.map((row) => [row.conversation, row.helpers]) ?? [],
+      ),
+    ).toEqual({ [withTwo]: { count: 2, folder }, [factsOnly]: undefined, [alone]: undefined });
+    expect(renderTaskOverview(read)).toContain(folder);
     db.close();
   });
 

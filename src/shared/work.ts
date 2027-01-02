@@ -1449,11 +1449,30 @@ export const workOrders = {
          * computer that lists `record-copy-leaves-staged` (#1997).
          */
         withoutStaged: z.literal(true).optional(),
+        /**
+         * Answer the helpers' conversations and facts files instead of the
+         * rest of the record, sent only to a computer that lists
+         * `record-copy-helpers`: those past the name `after`, up to `through`,
+         * both in the order of their names' code units.
+         */
+        helpers: z
+          .object({
+            after: z.string().min(1).max(1024).optional(),
+            through: z.string().min(1).max(1024).optional(),
+            /** Copy what Claude Code still holds of them into the record first. */
+            held: z.literal(true).optional(),
+          })
+          .optional(),
         from: z
           .array(
             z.object({
               name: z.string().min(1).max(1024),
               offset: z.number().int().nonnegative(),
+              /** A helper's facts file, by the SHA-256 of what the home holds: sent whole when it differs. */
+              digest: z
+                .string()
+                .regex(/^[0-9a-f]{64}$/)
+                .optional(),
             }),
           )
           .max(SESSION_COPY_FROM_MAX),
@@ -1470,6 +1489,8 @@ export const workOrders = {
         }),
       ),
       more: z.boolean(),
+      /** The record holds helpers' files, which this answer left out. */
+      helpers: z.literal(true).optional(),
     }),
   },
   ...workingCopyOrders,

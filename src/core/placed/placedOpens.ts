@@ -318,6 +318,7 @@ export class PlacedOpens {
         takesFirstSteer: () => this.reach.listsChange(deviceId, STEER_FIRST),
         takesBackgroundCommands: () => this.reach.listsChange(deviceId, BACKGROUND_COMMANDS),
         copy: () => placed.record.copy(),
+        helpersHome: () => placed.record.helpersHome(),
         interrupted: () =>
           `${this.reach.nameOf(deviceId)} quit before this turn finished, so its messages go again.`,
         unheard: () =>

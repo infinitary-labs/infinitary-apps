@@ -45,7 +45,9 @@ it("purges every other task, every row and the first mate's transcripts past a f
     writeFileSync(join(evidence, "footer.png"), Buffer.from("89504e470d0a1a0a", "hex"));
     giveToAnother(evidence);
     const rivets = join(paths.crewmatesDir, "t-rivets", "sessions");
-    mkdirSync(rivets, { recursive: true });
+    // Its session's helper too (#2867).
+    mkdirSync(join(rivets, "s1", "subagents"), { recursive: true });
+    writeFileSync(join(rivets, "s1", "subagents", "agent-a1.jsonl"), '{"agentId":"a1"}\n');
     writeFileSync(join(rivets, "s1.jsonl"), `${JSON.stringify({ type: "user", uuid: "a" })}\n`);
     mkdirSync(paths.firstmateSessionsDir, { recursive: true });
     const firstmate = join(paths.firstmateSessionsDir, "seat.jsonl");

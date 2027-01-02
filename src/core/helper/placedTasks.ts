@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -40,6 +41,7 @@ import { type JobRowStore, keptExitSchema } from "../session/conversationRules";
 import { isStaging, removeStaging } from "../session/stagingFolders";
 import { AppendLog } from "../storage/appendLog";
 import type { Scrubbed } from "../storage/outsideDataScrub";
+import { helperFile, helperNames, inHelpersFolder } from "../storage/sessionHelpers";
 import { receiveEvidenceFile } from "../tasks/evidenceFile";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { COMMAND_OUTPUT_DIR_NAME, KeptFilesStore } from "../tasks/keptFilesStore";
@@ -741,7 +743,8 @@ export class PlacedTasks {
    * Antigravity program's own folder is never listed (`isCrewStore`): its
    * databases change in place, so a copy from where each file ends is no
    * conversation, words from outside in it would outlast this one, and it
-   * may hold the account's sign-in.
+   * may hold the account's sign-in. The helpers' files are left out too
+   * and only said to be there: they go in orders of their own (`copyHelpers`).
    */
   async copy(
     task: string,
@@ -750,12 +753,68 @@ export class PlacedTasks {
   ): Promise<WorkOrderResponse<"inf:session:copy">> {
     const dir = this.folders(task).sessions;
     const offsets = new Map(from.map((entry) => [entry.name, entry.offset]));
+    let helpers = false;
     const names = (
-      await plainFiles(
-        dir,
-        (name) => isCrewStore(name) || (withoutStaged && !name.includes("/") && isStaging(name)),
-      )
+      await plainFiles(dir, (name) => {
+        if (inHelpersFolder(name)) {
+          helpers = true;
+          return true;
+        }
+        return isCrewStore(name) || (withoutStaged && !name.includes("/") && isStaging(name));
+      })
     ).sort();
+    const answer = await this.pieces(dir, names, (name, size) => {
+      const offset = Math.min(offsets.get(name) ?? 0, size);
+      return offset === size && offsets.has(name) ? undefined : offset;
+    });
+    return { ...answer, ...(helpers ? { helpers: true as const } : {}) };
+  }
+
+  /**
+   * The helpers' files of the record (`sessionHelpers.ts`), as `copy`
+   * answers the rest of it: those whose path is past `after`, up to
+   * `through`. A conversation goes on from where the home's copy ends; a
+   * facts file, which is written again whole, goes whole when the home's
+   * is another (`digest`).
+   */
+  async copyHelpers(
+    task: string,
+    from: WorkOrderRequest<"inf:session:copy">[0]["from"],
+    { after = "", through }: { after?: string; through?: string },
+  ): Promise<WorkOrderResponse<"inf:session:copy">> {
+    const dir = this.folders(task).sessions;
+    const held = new Map(from.map((entry) => [entry.name, entry]));
+    const names = (await helperNames(dir))
+      .filter((name) => name > after && (through === undefined || name <= through))
+      .sort();
+    return this.pieces(dir, names, async (name, size, read) => {
+      const home = held.get(name);
+      if (helperFile(name)?.kind === "facts")
+        return home?.digest ===
+          createHash("sha256")
+            .update(await read())
+            .digest("hex")
+          ? undefined
+          : 0;
+      const offset = Math.min(home?.offset ?? 0, size);
+      return offset === size && home ? undefined : offset;
+    });
+  }
+
+  /**
+   * The next pieces of these files of `dir`, at most
+   * `PLACED_COPY_CHUNK_BYTES` in all, each from where `start` says it goes
+   * on; one it names no start for is left out.
+   */
+  private async pieces(
+    dir: string,
+    names: readonly string[],
+    start: (
+      name: string,
+      size: number,
+      read: () => Promise<Buffer>,
+    ) => number | undefined | Promise<number | undefined>,
+  ): Promise<WorkOrderResponse<"inf:session:copy">> {
     let budget = PLACED_COPY_CHUNK_BYTES;
     let more = false;
     const files: WorkOrderResponse<"inf:session:copy">["files"] = [];
@@ -764,8 +823,12 @@ export class PlacedTasks {
       if (!handle) continue;
       try {
         const size = (await handle.stat()).size;
-        const offset = Math.min(offsets.get(name) ?? 0, size);
-        if (offset === size && offsets.has(name)) continue;
+        const offset = await start(name, size, async () => {
+          const whole = Buffer.alloc(size);
+          const { bytesRead } = await handle.read(whole, 0, size, 0);
+          return whole.subarray(0, bytesRead);
+        });
+        if (offset === undefined) continue;
         const length = Math.min(size - offset, budget);
         if (length < size - offset) more = true;
         const bytes = Buffer.alloc(length);

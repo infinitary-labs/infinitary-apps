@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "helpers-in-the-record",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "A task's record keeps the conversations of its helpers",
+      "body": "When a crewmate on Claude hands work to a helper of its own, the helper's conversation is now saved with the task, on every computer that runs your work. Before, only Claude Code kept it and could remove it after 30 days. What Claude Code still holds for your tasks is copied once after the update. Purge task data removes these copies too.",
+      "noPicture": "Nothing new is on screen; the conversations are files in the task's record.",
+      "noDocsSite": "No page says where a conversation's files are kept or that a crewmate has helpers of its own.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

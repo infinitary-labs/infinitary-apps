@@ -621,8 +621,14 @@ export type ModelSession = {
   resume(): SessionResume | undefined;
   /** The app-owned transcript's path, undefined for a one-shot. */
   recordPath(): string | undefined;
-  /** A refresh finishes discovering and copying the client-owned tail before answering. */
-  recordPath(options: { refresh?: boolean }): string | undefined | Promise<string | undefined>;
+  /**
+   * A refresh finishes discovering and copying the client-owned tail before
+   * answering, and with `helpers` the conversations of the helpers it started too.
+   */
+  recordPath(options: {
+    refresh?: boolean;
+    helpers?: boolean;
+  }): string | undefined | Promise<string | undefined>;
   modelRef(): { provider: string; id: string } | undefined;
   modelLabel(): string | undefined;
   /** The request executing a tool on this attachment, where the backend can identify it. */

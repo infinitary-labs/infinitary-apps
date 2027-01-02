@@ -101,6 +101,7 @@ export class ClaudeTranscriptLookup {
  * other folders' files are left alone. It answers whether `transcripts`
  * then has a transcript to resume. The app's copy can trail a client by
  * its final lines, so its write time never competes with a client file.
+ * `left` hears each file found in another folder, for the helpers beside it.
  */
 export async function carryTranscript(
   transcripts: ClaudeTranscriptLookup,
@@ -108,6 +109,7 @@ export async function carryTranscript(
   cwd: string,
   sessionId: string,
   saved?: string,
+  left?: (transcript: string) => void,
 ): Promise<boolean> {
   const own = await transcripts.find(sessionId);
   let newest = own === null ? undefined : { path: own, at: writtenAt(own) };
@@ -115,6 +117,7 @@ export async function carryTranscript(
     if (folder === transcripts.configDir) continue;
     const source = await new ClaudeTranscriptLookup(folder, cwd).find(sessionId);
     if (!source) continue;
+    left?.(source);
     const at = writtenAt(source);
     if (!newest || at > newest.at) newest = { path: source, at };
   }

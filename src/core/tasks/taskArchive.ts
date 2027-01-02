@@ -1,4 +1,6 @@
+import { join } from "node:path";
 import { conversationOf } from "../session/tokenFile";
+import { helpersOf } from "../storage/sessionHelpers";
 import { sessionFilesIn } from "../storage/sessionReader";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -59,7 +61,10 @@ export class TaskArchive {
     return this.writer.references.list(id);
   }
 
-  /** Recorded conversations plus unlabelled files retained before the association existed. */
+  /**
+   * Recorded conversations plus unlabelled files retained before the
+   * association existed, each with the helpers it started (`helpersOf`).
+   */
   sessions(id: string, folder?: { dir: string; computer: string }) {
     const task = this.writer.mustGet(id);
     // The resume binding names the conversation it resumes (INF-1296 piece
@@ -72,6 +77,8 @@ export class TaskArchive {
       opened_at: number | null;
       last_at: number | null;
       current: boolean;
+      /** The helpers it started whose conversations are in the record, and where. */
+      helpers?: { count: number; folder: string };
     })[] = this.writer.conversations.list(id).map(({ resume_token, ...session }) => ({
       ...session,
       current: resumes !== null && resumes === conversationOf(resume_token),
@@ -94,7 +101,10 @@ export class TaskArchive {
         current: resumes === conversation,
       });
     }
-    return rows;
+    return rows.map((row) => {
+      const helpers = folder && helpersOf(join(folder.dir, `${conversationOf(row.file)}.jsonl`));
+      return helpers ? { ...row, helpers } : row;
+    });
   }
 
   /** A spawn that failed before its crewmate ever ran leaves nothing behind. */

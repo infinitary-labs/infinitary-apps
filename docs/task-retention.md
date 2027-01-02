@@ -251,7 +251,8 @@ a turn the purge cuts adds no line to the digest of recent turns,
 and the line about a turn its time limit cut goes unsaid.
 `src/core/orchestrator/firstmateOwnTurns.bounded.test.ts` runs the purge against every place such a message can be,
 and `src/core/orchestrator/commandWaits.test.ts` against every point of a command's run.
-The Claude client's own copies under `~/.claude/projects/`, and under `projects/` in each Claude account's own folder, stay; the client sweeps those after 30 days (`docs/claude-client.md`).
+The Claude client's own copies under `~/.claude/projects/`, and under `projects/` in each Claude account's own folder, stay until the client removes them.
+It can remove any file there older than 30 days ("Helpers' conversations" below).
 `src/core/tasks/closedTaskFiles.test.ts` holds the rule over a scratch userData.
 
 ## A resting task's files
@@ -528,7 +529,14 @@ The measurement below deletes and rewrites nothing.
 
 ### The measurement
 
-`pnpm measure:sessions [--user-data <dir>] [--out footprint.json] [--older-than-days N]` (`scripts/measure-session-footprint.ts`) walks every session file the app keeps - `crewmates/<taskId>/sessions/`, `firstmate/sessions/`, `firstmate/claude/`, `supervision/sessions/` - joins each crewmate directory to its task row (status, close time; the database is opened read-only, so it runs beside a live app), and attributes every byte of every line to one class.
+`pnpm measure:sessions [--user-data <dir>] [--out footprint.json] [--older-than-days N]` (`scripts/measure-session-footprint.ts`) walks every session file the app keeps - `crewmates/<taskId>/sessions/` with its sessions' helpers,
+`firstmate/sessions/`,
+`firstmate/claude/`,
+`supervision/sessions/` - joins each crewmate directory to its task row (status,
+close time;
+the database is opened read-only,
+so it runs beside a live app),
+and attributes every byte of every line to one class.
 The first mate total combines its Pi sessions with its app-owned Claude transcript copies and `.served.jsonl` sidecars; Claude's own original files are outside this walk.
 The classifier reads both writers' lines: Pi's message and compaction entries, and the Claude client's `user`, `assistant` and `attachment` lines with its queued prompts.
 It reads a `queued_command` attachment as a steer and an `isMeta` user line as the client's own, the way `src/core/storage/sessionReader.ts` does.
@@ -547,6 +555,7 @@ The byte classes are:
 | `images` | base64 image data, in user turns and tool results | candidate |
 | `attachments` | what the Claude client attached to a turn besides the conversation: its prompt and tool snapshots, reminders, listings, file snippets and its own `isMeta` lines | kept |
 | `compaction` | summaries Pi or the Claude client wrote when it compacted context | kept |
+| `helpers` | the helpers' conversations and facts files, whole and not told apart by what their lines hold | kept |
 | `framing` | session/model entries, ids, timestamps, token usage, JSON structure | kept |
 
 The captain's own accepted pictures are kept apart from this table: each has a message-owned copy under `<userData>/attachments/` (`docs/composer.md`, "Files"), referenced by its inbox row, its thread and the ask row of the tasks it came with, with no automatic expiry and no pruning here.
@@ -558,6 +567,43 @@ Fixture-tested (`tests/measure-session-footprint.test.ts`) in Pi's format and th
 Sessions are never pruned automatically.
 The one automatic rewrite is words from outside (next section), which replaces passages and deletes no file.
 A scrub of closed crewmate sessions, if the captain asks for one, rewrites tool results and the Claude client's copies of them, images and thinking in place and never deletes a session file.
+
+## Helpers' conversations
+
+A Claude session can hand work to helpers of its own, the client's subagents.
+The client keeps each one's conversation beside the session's transcript, `<session>/subagents/agent-<id>.jsonl`, with a small facts file, `agent-<id>.meta.json`.
+The app copies both into the task's record under the same names,
+`crewmates/<taskId>/sessions/<session>/subagents/`,
+each time it copies the session's own conversation (#2867; `src/core/storage/sessionHelpers.ts` names the files).
+
+Claude's client can remove its own files once they are older than its `cleanupPeriodDays`, 30 days unless the person set another number.
+A session the app starts removes none.
+A session that reads the person's settings,
+or a `claude` command a crewmate runs in its shell,
+removes every older file in that Claude folder,
+the app's sessions' included (measured on client versions 2.1.234,
+2.1.346 and 2.1.358).
+So a file there is never the only copy the app relies on.
+
+- **A copy only grows.**
+  A helper's conversation is copied as a session's is, by what the client appended since, and a file that no longer extends its copy leaves the copy as it was.
+  Neither the client's cleanup,
+  a move to another account nor a restart shortens or changes a copy;
+  the removal of words from outside and a purge are the two that may (`src/core/storage/sessionHelpers.test.ts` runs every order of four such steps).
+  A facts file is small and the client writes it again whole, so its copy is replaced whole.
+- **It holds up nothing.**
+  The copies run on the thread that copies conversations, behind every conversation's own copy, one helper at a time.
+  A look at a session's helpers reads only names, sizes and times until one grew.
+  A helper that could not be copied is a line in the log and is tried at the next copy.
+- **What is not copied.**
+  Other files the client keeps there, such as its log of model calls, and a session's long outputs under `tool-results/`, stay with the client alone.
+- **What earlier versions left.**
+  Once on each computer after the update, a pass in the background copies what its Claude folders still hold for the tasks in the record (`HeldHelpers`, `src/core/claude/heldHelpers.ts`).
+  It reads only sessions the record has and whose transcript the client still holds, and a pass cut short runs again at the next start.
+  The home then asks each computer that runs work, once, for the helpers of the tasks it holds there, closed ones included (`PlacedSessions.bringHeldHelpers`).
+- **With the record.**
+  The files come home and move with the record (`docs/helper.md`, "The record's copy"), lose words from outside with the conversation ("Words from outside"), and go with Purge task data.
+  A task read names, on each session's row, how many helpers' conversations the record holds and their folder (`helpersOf`).
 
 ## Crew status report files
 
@@ -817,7 +863,7 @@ A place no conversation keeps must be given a pass of its own, or the app does n
 
 | Place | What it keeps | When its words go |
 | --- | --- | --- |
-| `crew-conversation` | A crewmate's saved conversation, `crewmates/<taskId>/sessions/`. | With its task's visit. |
+| `crew-conversation` | A crewmate's saved conversation and its helpers', `crewmates/<taskId>/sessions/`. | With its task's visit. |
 | `claude-transcript` | The Claude client's transcript and the outputs it saved beside it, under `projects/` in each login's own folder, every copy a move between accounts left included. | With the visit of the conversation it belongs to. |
 | `firstmate-conversation` | `firstmate/sessions/`, `firstmate/claude/` and a retired `supervision/sessions/`. | With the first mate's visit. |
 | `command-output`, `long-answer`, `client-output` | The outputs saved apart from a conversation, below. | With its task's visit. |

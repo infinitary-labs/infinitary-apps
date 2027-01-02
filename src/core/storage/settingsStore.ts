@@ -1429,6 +1429,20 @@ export class SettingsStore {
   }
 
   /**
+   * The computers whose Claude Code folders were read once for the helpers
+   * earlier versions kept nowhere else, this one as `RUNS_ON_THIS_MAC`
+   * (docs/task-retention.md, "Helpers' conversations").
+   */
+  getHeldHelpersKept(): string[] {
+    const parsed = z.array(z.string()).safeParse(this.get("held-helpers-kept"));
+    return parsed.success ? parsed.data : [];
+  }
+
+  noteHeldHelpersKept(computer: string): void {
+    this.set("held-helpers-kept", [...new Set([...this.getHeldHelpersKept(), computer])]);
+  }
+
+  /**
    * The purged tasks whose folder a session the purge let go of may still
    * write into (`PurgedFolderHolds`). Each entry is read on its own, and only
    * a task id that names a folder inside `crewmates/` counts, since a start

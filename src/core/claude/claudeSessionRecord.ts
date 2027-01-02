@@ -41,6 +41,7 @@ export class ClaudeSessionRecord {
   private readonly mirrors = new BackgroundWork(background);
   /** The client's transcript stopped extending the app's copy, and the log says so. */
   private divergedNoted = false;
+  private helpersDivergedNoted = false;
 
   constructor(
     readonly store: SessionRecordStore,
@@ -121,11 +122,50 @@ export class ClaudeSessionRecord {
     return this.mirrors.begunSettled();
   }
 
+  /**
+   * Resolves, never rejecting, once the session's copy and its helpers' are
+   * brought up by passes that started after the call: for a read that
+   * sends the helpers on, and before the client's files can go.
+   */
+  async bringUpWhole(sessionId: string): Promise<void> {
+    await this.refreshMirror(sessionId);
+    const source = this.clientTranscript(sessionId);
+    if (source) await this.keepHelpers(sessionId, source);
+  }
+
+  /**
+   * Copies the session's helpers from beside `transcript`, one of the
+   * client's files of it. Each look is told from the session's own copy, so
+   * none that fails or takes long holds that one up.
+   */
+  keepHelpers(sessionId: string, transcript: string): Promise<void> {
+    return this.tracked(
+      this.store.mirrorHelpers(sessionId, transcript).then(
+        ({ diverged, failed, error }) => {
+          // i18n-exempt: a line in the app's log
+          if (failed > 0) this.helpersFailed(`${failed} of them: ${error}`);
+          if (diverged > 0 && !this.helpersDivergedNoted) {
+            this.helpersDivergedNoted = true;
+            // i18n-exempt: a line in the app's log
+            this.note(`${diverged} helper files no longer extend the app's copies, which are kept`);
+          }
+        },
+        (caught: unknown) => this.helpersFailed(String(caught)),
+      ),
+    );
+  }
+
+  private helpersFailed(why: string): void {
+    // i18n-exempt: a line in the app's log
+    this.note(`the copy of the session's helpers failed: ${why}`);
+  }
+
   /** A session id is done with: its parsed entries are never read again, and its copy on disk stays. */
   release(sessionId: string): void {
     this.store.release(sessionId);
     this.prefix.release();
     this.divergedNoted = false;
+    this.helpersDivergedNoted = false;
   }
 
   /**
@@ -413,6 +453,7 @@ export class ClaudeSessionRecord {
     } catch (caught) {
       this.copyFailed(caught);
     }
+    if (source) background.start("copy-session-helpers", this.keepHelpers(sessionId, source));
   }
 
   private copyFailed(caught: unknown): void {

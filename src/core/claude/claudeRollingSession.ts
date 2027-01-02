@@ -278,15 +278,24 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
 
   /** The app's copy of the client's transcript: the session's durable record. */
   recordPath(): string;
-  recordPath(options: { refresh?: boolean }): string | Promise<string>;
-  recordPath(options?: { refresh?: boolean }): string | Promise<string> {
+  recordPath(options: { refresh?: boolean; helpers?: boolean }): string | Promise<string>;
+  recordPath(options?: { refresh?: boolean; helpers?: boolean }): string | Promise<string> {
     const path = this.config.store.transcriptPath(this.sessionId);
     if (!options?.refresh) return path;
     // A retired session's final copy is its last: a pass after it could
     // run on the copy thread while the words-from-outside pass rewrites
     // the copy, which it does only once the session is closed.
     if (this.life === "retired") return this.retirement.promise.then(() => path);
-    return this.record.bringUp(this.connection?.sessionId ?? this.id).then(() => path);
+    const sessionId = this.connection?.sessionId ?? this.id;
+    const brought = options.helpers
+      ? this.record.bringUpWhole(sessionId)
+      : this.record.bringUp(sessionId);
+    return brought.then(() => path);
+  }
+
+  /** Copies this session's helpers from a folder it ran in before, beside its `transcript` there. */
+  keepHelpers(transcript: string): void {
+    void this.record.keepHelpers(this.id, transcript);
   }
 
   isStreaming(): boolean {
@@ -731,7 +740,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         this.close(connection);
         background.start(
           "save-detached-session",
-          connection.done.then(() => this.record.refreshMirror(connection.sessionId)).then(resolve),
+          connection.done.then(() => this.record.bringUpWhole(connection.sessionId)).then(resolve),
         );
       };
       if (this.isStreaming()) this.afterSettle.push(end);
@@ -849,7 +858,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     // refreshes its own login inside the run, and the refresh token behind
     // it is single use. A sign-in in progress is waited out first.
     const lease = await acquireSessionLease(configDirFor(this.deps, this.config.accountId), () =>
-      this.record.refreshMirror(this.connection?.sessionId ?? this.id),
+      this.record.bringUpWhole(this.connection?.sessionId ?? this.id),
     );
     let flags: HandedSettings | undefined;
     // Every exit before the connection holds the lease hands it back: a
@@ -1106,7 +1115,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       "save-ended-session",
       this.record
         .settled()
-        .then(() => this.record.refreshMirror(this.id))
+        .then(() => this.record.bringUpWhole(this.id))
+        .then(() => this.record.settled())
         .then(() => {
           // The session's record is final: its parsed entries are no longer read.
           this.record.release(this.id);

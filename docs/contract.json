@@ -259395,6 +259395,25 @@
                   "type": "boolean",
                   "const": true
                 },
+                "helpers": {
+                  "type": "object",
+                  "properties": {
+                    "after": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    },
+                    "through": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    },
+                    "held": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  }
+                },
                 "from": {
                   "maxItems": 1024,
                   "type": "array",
@@ -259410,6 +259429,10 @@
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 9007199254740991
+                      },
+                      "digest": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
                       }
                     },
                     "required": [
@@ -259466,6 +259489,10 @@
             },
             "more": {
               "type": "boolean"
+            },
+            "helpers": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [

@@ -304,8 +304,14 @@ class WatchedSession implements ModelSession {
   }
 
   recordPath(): string | undefined;
-  recordPath(options: { refresh?: boolean }): string | undefined | Promise<string | undefined>;
-  recordPath(options?: { refresh?: boolean }): string | undefined | Promise<string | undefined> {
+  recordPath(options: {
+    refresh?: boolean;
+    helpers?: boolean;
+  }): string | undefined | Promise<string | undefined>;
+  recordPath(options?: {
+    refresh?: boolean;
+    helpers?: boolean;
+  }): string | undefined | Promise<string | undefined> {
     return options ? this.inner.recordPath(options) : this.inner.recordPath();
   }
 

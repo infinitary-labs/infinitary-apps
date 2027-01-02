@@ -416,7 +416,17 @@ export class SessionHost {
       await heldStay(this.stayHost, this.hold(fields.task), fields.stay);
     if (channel === "inf:session:copy") {
       const [copy] = request as WorkOrderRequest<"inf:session:copy">;
-      if (copy.refresh) await this.held.get(copy.task)?.session?.recordPath({ refresh: true });
+      if (copy.helpers?.held) await this.options.heldHelpers?.(copy.task);
+      if (copy.refresh)
+        await this.held
+          .get(copy.task)
+          ?.session?.recordPath({ refresh: true, helpers: copy.helpers !== undefined });
+      if (copy.helpers)
+        return (await this.options.tasks.copyHelpers(
+          copy.task,
+          copy.from,
+          copy.helpers,
+        )) as WorkOrderResponse<C>;
       return (await this.options.tasks.copy(copy.task, copy.from, {
         withoutStaged: copy.withoutStaged === true,
       })) as WorkOrderResponse<C>;
@@ -964,6 +974,14 @@ export class SessionHost {
       ...(held.skippedProjectFiles ? { skippedProjectFiles: [...held.skippedProjectFiles] } : {}),
       ...(held.runbookSkillsUnstaged ? { runbookSkillsUnstaged: held.runbookSkillsUnstaged } : {}),
     };
+  }
+
+  /** Runs `work` on a task's record between its orders, so none that rewrites it runs beside. */
+  betweenOrders(task: string, work: () => Promise<void>): Promise<void> {
+    const held = this.hold(task);
+    const run = held.chain.then(work);
+    held.chain = run.catch(() => undefined);
+    return run;
   }
 
   private hold(task: string): Held {

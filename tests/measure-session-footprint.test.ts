@@ -422,6 +422,7 @@ describe("measure-session-footprint (task-system P5)", () => {
         assistantText: file.classes.assistantText,
         toolCalls: file.classes.toolCalls,
         attachments: file.classes.attachments,
+        helpers: 0,
         framing: file.classes.framing + file.classes.compaction,
       },
     });
@@ -434,6 +435,29 @@ describe("measure-session-footprint (task-system P5)", () => {
     expect(text).toContain("candidates (closed >= 30 days): 1 tasks");
     expect(text).toContain("nothing was changed");
     expect(text).not.toContain("flaky meter");
+  });
+
+  it("counts a session's helpers as a class of their own (#2867)", () => {
+    root = scratchDir("infinitary-footprint-helpers-");
+    const sessions = join(root, "crewmates", "x", "sessions");
+    const helpers = join(sessions, "s", "subagents");
+    mkdirSync(join(helpers, "model-calls"), { recursive: true });
+    writeFileSync(join(sessions, "s.jsonl"), crewmateSession());
+    const conversation = '{"agentId":"a1","type":"user"}\n{"agentId":"a1","type":"assistant"}\n';
+    const facts = '{"agentType":"general-purpose"}';
+    writeFileSync(join(helpers, "agent-a1.jsonl"), conversation);
+    writeFileSync(join(helpers, "agent-a1.meta.json"), facts);
+    writeFileSync(join(helpers, "model-calls", "calls.jsonl"), "{}\n");
+    const report = measureSessionFootprint({ userDataDir: root, now: NOW });
+    const main = measureFile(join(sessions, "s.jsonl"));
+    expect(report.crewmates[0]).toMatchObject({
+      files: 3,
+      helpers: 1,
+      bytes: main.bytes + conversation.length + facts.length,
+      lines: main.lines + 3,
+      classes: { ...main.classes, helpers: conversation.length + facts.length },
+    });
+    expect(summarize(report)).toContain("1 helpers' conversations among them");
   });
 
   it("runs without a database and reports statuses unknown", () => {

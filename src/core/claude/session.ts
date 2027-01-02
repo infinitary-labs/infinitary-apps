@@ -195,6 +195,7 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
     const requested = record.resume?.backend === "claude" ? record.resume.sessionId : undefined;
     const transcripts = new ClaudeTranscriptLookup(configDirFor(deps, accountId), spec.cwd);
     const store = records(record.dir);
+    const left: string[] = [];
     const recorded =
       requested !== undefined &&
       (await carryTranscript(
@@ -203,6 +204,7 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
         spec.cwd,
         requested,
         spec.builtins === "coding" ? store.transcriptPath(requested) : undefined,
+        (transcript) => left.push(transcript),
       ));
     if (requested !== undefined && !recorded) {
       noteTo(deps)(`the client has no transcript for session ${requested}; starting fresh`);
@@ -230,6 +232,7 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
       session.renewIfChanged();
       await session.renewPersonalIfChanged();
       void session.readAhead();
+      for (const transcript of left) session.keepHelpers(transcript);
     }
     await session.stampContract();
     track(clock, session);

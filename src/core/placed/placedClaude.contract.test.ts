@@ -1,5 +1,14 @@
 import { createHash, randomUUID } from "node:crypto";
-import { chmodSync, cpSync, lstatSync, readdirSync, readFileSync } from "node:fs";
+import {
+  appendFileSync,
+  chmodSync,
+  cpSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { join, sep } from "node:path";
 import { Type } from "typebox";
 import { afterEach, expect, it, vi } from "vitest";
@@ -1181,6 +1190,49 @@ it("keeps a placed record's copy home up to date however many files the home's c
     session.dispose();
     await session.closed();
     sent.mockRestore();
+  }
+});
+
+// Outside issue #2867: Claude Code alone kept the conversations of the helpers a session started.
+it("brings home the conversations of a placed session's helpers, and what one writes later", async () => {
+  const inner = await scriptedClaudeWorld();
+  const world = await placedContractWorld(inner);
+  const { tasks, paths } = world.placement;
+  const session = await world.factory.open(
+    crewmateSessionSpec(
+      paths,
+      { taskId: CREWMATE_TASK, machineId: world.machine, cwd: world.homeDir, model: world.model },
+      world.binding,
+    ),
+  );
+  tasks.turns.setSessionFile(CREWMATE_TASK, session.sessionId);
+  try {
+    inner.answer({ text: "Surveyed." });
+    await session.prompt("Survey the hatch on Mac mini.");
+    const projects = join(inner.clientDir, "claude-config", "projects");
+    const transcript = readdirSync(projects, { recursive: true, encoding: "utf8" }).find(
+      (name) => name.endsWith(".jsonl") && !name.includes("subagents"),
+    );
+    if (!transcript) throw new Error("The client keeps no transcript.");
+    const theirs = join(projects, transcript.replace(/\.jsonl$/, ""), "subagents");
+    mkdirSync(theirs, { recursive: true });
+    const line = (text: string) =>
+      `${JSON.stringify({ agentId: "a1", type: "assistant", text })}\n`;
+    writeFileSync(join(theirs, "agent-a1.jsonl"), line("Forty rivets on the port hatch."));
+    writeFileSync(join(theirs, "agent-a1.meta.json"), '{"agentType":"general-purpose"}');
+    const home = join(
+      crewmateSessionsDir(paths, CREWMATE_TASK),
+      theirs.split(sep).at(-2) ?? "",
+      "subagents",
+    );
+    for (const next of ["Two are loose.", "One is missing."]) {
+      await session.prompt("Look again.");
+      await expect.poll(() => filesOf(home), { timeout: 5_000 }).toEqual(filesOf(theirs));
+      appendFileSync(join(theirs, "agent-a1.jsonl"), line(next));
+    }
+  } finally {
+    session.dispose();
+    await session.closed();
   }
 });
 

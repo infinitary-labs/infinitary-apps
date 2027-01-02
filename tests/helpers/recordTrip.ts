@@ -1,5 +1,6 @@
 import { join } from "node:path";
-import type { WorkOrderRequest, WorkOrderResponse } from "@shared/work";
+import { PROTOCOL_VERSION } from "@shared/ipc";
+import { type WorkOrderRequest, type WorkOrderResponse, workOrders } from "@shared/work";
 import { PlacedTasks } from "../../src/core/helper/placedTasks";
 import { RecordCopy } from "../../src/core/placed/recordCopy";
 import { WorkDevices } from "../../src/core/placed/workDevices";
@@ -9,10 +10,13 @@ const COMPUTER = "work-mini";
 
 export type Answer = WorkOrderResponse<"inf:session:copy">;
 
-/** The home's copy of the task's record at `recordDir`, fed by `answer`. */
+type Order = WorkOrderRequest<"inf:session:copy">[0];
+
+/** The home's copy of the task's record at `recordDir`, fed by `answer`; `changes` are what that computer lists. */
 export function homeCopy(
   recordDir: string,
-  answer: (order: WorkOrderRequest<"inf:session:copy">[0]) => Promise<Answer>,
+  answer: (order: Order) => Promise<Answer>,
+  changes?: readonly string[],
 ): RecordCopy {
   const devices = new WorkDevices();
   devices.attach({
@@ -22,6 +26,15 @@ export function homeCopy(
     },
     onWorkDevice: () => () => {},
     onViewDevice: () => () => {},
+    ...(changes
+      ? {
+          welcomedNow: () => ({
+            versions: [[COMPUTER, { contract: PROTOCOL_VERSION, takesWork: true, changes }]],
+            work: [COMPUTER],
+            views: [],
+          }),
+        }
+      : {}),
   });
   return new RecordCopy(
     {
@@ -37,18 +50,33 @@ export function homeCopy(
   );
 }
 
-/** A work computer holding the task, the home's copy answered by it, and every file name it sent. */
-export function trip(root: string) {
+/**
+ * A work computer holding the task, the home's copy answered by it over the wire's own shapes, and
+ * every order and file name sent.
+ */
+export function trip(root: string, changes?: readonly string[]) {
   const tasks = new PlacedTasks(join(root, "work"));
   const sessions = tasks.ensure(TASK).sessions;
   const recordDir = join(root, "home", "sessions");
   const sent: string[] = [];
-  const copy = homeCopy(recordDir, async (order) => {
-    const answer = await tasks.copy(order.task, order.from, {
-      withoutStaged: order.withoutStaged === true,
-    });
-    sent.push(...answer.files.map((file) => file.name));
-    return answer;
-  });
-  return { sessions, recordDir, copy, sent };
+  const orders: Order[] = [];
+  const wire = workOrders["inf:session:copy"];
+  const copy = homeCopy(
+    recordDir,
+    async (asked) => {
+      const [order] = wire.request.parse([asked]);
+      orders.push(order);
+      const answer = wire.response.parse(
+        order.helpers
+          ? await tasks.copyHelpers(order.task, order.from, order.helpers)
+          : await tasks.copy(order.task, order.from, {
+              withoutStaged: order.withoutStaged === true,
+            }),
+      );
+      sent.push(...answer.files.map((file) => file.name));
+      return answer;
+    },
+    changes,
+  );
+  return { sessions, recordDir, copy, sent, orders };
 }

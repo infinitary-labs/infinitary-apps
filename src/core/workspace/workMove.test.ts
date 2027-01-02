@@ -71,6 +71,8 @@ async function startedWork() {
   const sessions = join(root, "sessions-here");
   mkdirSync(sessions);
   writeFileSync(join(sessions, "s1.jsonl"), '{"type":"message"}\n');
+  mkdirSync(join(sessions, "s1", "subagents"), { recursive: true });
+  writeFileSync(join(sessions, "s1", "subagents", "agent-a1.jsonl"), '{"agentId":"a1"}\n');
   return { root, project, cwd, folders: { evidence, sessions } };
 }
 
@@ -121,6 +123,9 @@ describe("moving a started task's work to another computer (INF-1713)", () => {
     expect(manifest.entries.map((entry) => entry.path)).not.toContain("dist/bundle.js");
     expect([...readFileSync(join(folders.evidence, "shots", "before.png"))]).toEqual([1, 2, 3]);
     expect(readFileSync(join(folders.sessions, "s1.jsonl"), "utf8")).toBe('{"type":"message"}\n');
+    expect(readFileSync(join(folders.sessions, "s1", "subagents", "agent-a1.jsonl"), "utf8")).toBe(
+      '{"agentId":"a1"}\n',
+    );
     expect(await git(there, ["status", "--porcelain", "--untracked-files=all"])).toBe(
       await git(w.cwd, ["status", "--porcelain", "--untracked-files=all"]),
     );

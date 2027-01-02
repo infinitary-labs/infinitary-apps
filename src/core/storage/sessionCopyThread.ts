@@ -6,6 +6,7 @@ import {
   type Transferable,
   Worker,
 } from "node:worker_threads";
+import { HELPER_CONVERSATION, HELPER_FACTS } from "./sessionHelpers";
 
 /**
  * The thread that brings the app's copies of the Claude client's
@@ -22,6 +23,9 @@ import {
  *   the order asked, so the one pass the main thread waits for (the seat's
  *   turn close) runs behind one other pass at most, never behind every
  *   crewmate's copy asked before it.
+ * - The copies of a session's helpers wait behind every other pass, each
+ *   helper a pass of its own, so a session with hundreds of them never
+ *   holds up a conversation's copy for longer than one helper's.
  * - The thread calls the file system itself, never through Node's shared
  *   file pool, so a copy waiting on the disk holds up no other file read.
  * - A pass appends only to the copy it measured: one written again whole
@@ -43,9 +47,33 @@ export type SessionMirrorOutcome =
   /** The client's file no longer extends the copy; the copy is left as it was. */
   | { kind: "diverged" };
 
+/** The helpers' files one look found to copy: conversations that grew, and facts files written since. */
+type HelpersGrown = { conversations: string[]; facts: string[] };
+
+/** What a look at a session's helpers came to. */
+export type HelpersOutcome = {
+  /** Files brought up to the client's. */
+  copied: number;
+  /** Conversations whose file no longer extends their copy, which was left as it was. */
+  diverged: number;
+  /** Files that could not be copied, each tried again at the next look. */
+  failed: number;
+  /** Why the first of those failed. */
+  error?: string;
+};
+
 /** Runs copy passes for the stores of this process. */
 export type SessionCopier = {
   pass(source: string, target: string): Promise<SessionMirrorOutcome>;
+  /**
+   * Brings the copies of a session's helpers in the folder `target` up to
+   * the client's in `source`: each conversation that grew by a pass of its
+   * own, each facts file written since its copy whole. It reads no file of
+   * a helper that did not change, and copies nothing while the session's
+   * own copy, `main`, is not there, so a record removed meanwhile is not
+   * made again.
+   */
+  helpers(source: string, target: string, main: string): Promise<HelpersOutcome>;
   /**
    * The same pass, with the main thread waiting for it: only for a read
    * that must see the copy whole at once and cannot wait (the seat's turn
@@ -70,7 +98,7 @@ const MEASURES = 3;
  * needs no built file of its own, and a test can run it on its own thread.
  */
 const CORE = `
-function sessionCopier(fs, path, prefixBytes, measures) {
+function sessionCopier(fs, path, prefixBytes, measures, helperNames) {
   function readAt(fd, position, length) {
     const buffer = Buffer.alloc(length);
     let read = 0;
@@ -103,7 +131,52 @@ function sessionCopier(fs, path, prefixBytes, measures) {
       fs.closeSync(fd);
     }
   }
-  function pass(source, target) {
+  function statOf(file) {
+    try {
+      return fs.lstatSync(file);
+    } catch (error) {
+      if (error && error.code === "ENOENT") return undefined;
+      throw error;
+    }
+  }
+  function grown(source, target, main) {
+    const found = { conversations: [], facts: [] };
+    if (!statOf(main)) return found;
+    let names;
+    try {
+      names = fs.readdirSync(source);
+    } catch (error) {
+      if (error && (error.code === "ENOENT" || error.code === "ENOTDIR")) return found;
+      throw error;
+    }
+    for (const name of names.sort()) {
+      const conversation = new RegExp(helperNames.conversation).test(name);
+      if (!conversation && !new RegExp(helperNames.facts).test(name)) continue;
+      const theirs = statOf(path.join(source, name));
+      if (!theirs || !theirs.isFile()) continue;
+      const ours = statOf(path.join(target, name));
+      if (conversation) {
+        if (theirs.size > (ours ? ours.size : 0)) found.conversations.push(name);
+      } else if (!ours || theirs.mtimeMs > ours.mtimeMs + 1) found.facts.push(name);
+    }
+    return found;
+  }
+  // A facts file is small and the client replaces it whole, so its copy is
+  // replaced whole too, and carries the time of the file it was read from:
+  // one the client writes again while it is read is newer and copied next.
+  function facts(source, target, main) {
+    const theirs = statOf(source);
+    if (!theirs) return { kind: "no-source" };
+    const bytes = fs.readFileSync(source);
+    if (!statOf(main)) return { kind: "no-source" };
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    const part = target + ".part";
+    fs.writeFileSync(part, bytes);
+    fs.utimesSync(part, theirs.mtimeMs / 1000, theirs.mtimeMs / 1000);
+    fs.renameSync(part, target);
+    return { kind: "copied", bytes: bytes.length };
+  }
+  function pass(source, target, main) {
     for (let measure = 0; measure < measures; measure++) {
       let input;
       try {
@@ -125,6 +198,7 @@ function sessionCopier(fs, path, prefixBytes, measures) {
         }
         if (available === copied) return { kind: "copied", bytes: copied };
         const fresh = readAt(input, copied, available - copied);
+        if (main !== undefined && !statOf(main)) return { kind: "no-source" };
         fs.mkdirSync(path.dirname(target), { recursive: true });
         const output = fs.openSync(target, "a");
         try {
@@ -145,17 +219,17 @@ function sessionCopier(fs, path, prefixBytes, measures) {
     }
     throw new Error("the copy was written again whole during every measure of the pass");
   }
-  return { pass };
+  return { pass, grown, facts };
 }
 `;
 
 const THREAD = `
 const { parentPort, workerData } = require("node:worker_threads");
-const copier = sessionCopier(require("node:fs"), require("node:path"), workerData.prefixBytes, workerData.measures);
+const copier = sessionCopier(require("node:fs"), require("node:path"), workerData.prefixBytes, workerData.measures, workerData.helperNames);
 parentPort.on("message", (ask) => {
   let answer;
   try {
-    answer = { id: ask.id, outcome: copier.pass(ask.source, ask.target) };
+    answer = { id: ask.id, outcome: copier[ask.run || "pass"](ask.source, ask.target, ask.main) };
   } catch (error) {
     answer = { id: ask.id, error: error && error.message ? error.message : String(error) };
   }
@@ -175,12 +249,20 @@ export type CopyAsk = {
   id: number;
   source: string;
   target: string;
+  /** What the thread runs for it, a copy pass unless named. */
+  run?: "grown" | "facts";
+  /** The session's own copy, which must be there for a helper's to be written. */
+  main?: string;
   port?: MessagePort;
   signal?: Int32Array;
 };
 
 /** The thread's answer to a pass. */
-export type CopyAnswer = { id: number; outcome?: SessionMirrorOutcome; error?: string };
+export type CopyAnswer = {
+  id: number;
+  outcome?: SessionMirrorOutcome | HelpersGrown;
+  error?: string;
+};
 
 /** What the copier hears from its thread. */
 export type CopyThreadEvents = {
@@ -193,22 +275,36 @@ export type CopyWorker = { post(ask: CopyAsk, transferList?: readonly Transferab
 
 /** A pass asked without waiting, until the thread answers it. */
 type Ask = CopyAsk & {
-  resolve: (outcome: SessionMirrorOutcome) => void;
+  resolve: (outcome: SessionMirrorOutcome | HelpersGrown) => void;
   reject: (error: Error) => void;
 };
 
+const HELPER_NAMES = { conversation: HELPER_CONVERSATION.source, facts: HELPER_FACTS.source };
+
 /** The pass run in place, on the calling thread: for a test that steps it with the real file system. */
 export function sessionCopierCore(fs: typeof import("node:fs")): {
-  pass(source: string, target: string): SessionMirrorOutcome;
+  pass(source: string, target: string, main?: string): SessionMirrorOutcome;
+  grown(source: string, target: string, main: string): HelpersGrown;
+  facts(source: string, target: string, main: string): SessionMirrorOutcome;
 } {
   // i18n-exempt: the copier's own source, which no person reads
-  return new Function(`${CORE}\nreturn sessionCopier;`)()(fs, path, PREFIX_CHECK_BYTES, MEASURES);
+  return new Function(`${CORE}\nreturn sessionCopier;`)()(
+    fs,
+    path,
+    PREFIX_CHECK_BYTES,
+    MEASURES,
+    HELPER_NAMES,
+  );
 }
 
 function startCopyWorker(events: CopyThreadEvents): CopyWorker {
   const worker = new Worker(`${CORE}\n${THREAD}`, {
     eval: true,
-    workerData: { prefixBytes: PREFIX_CHECK_BYTES, measures: MEASURES },
+    workerData: {
+      prefixBytes: PREFIX_CHECK_BYTES,
+      measures: MEASURES,
+      helperNames: HELPER_NAMES,
+    },
   });
   // Passes handed on that answer through the "message" event; a waiting
   // pass answers on its own port, to a main thread held until it does.
@@ -238,12 +334,43 @@ export class SessionCopyThread implements SessionCopier {
   private inHand: Ask | undefined;
   /** Passes asked without waiting and not yet handed to the thread, oldest first. */
   private readonly queued: Ask[] = [];
+  /** The helpers' passes among them, handed on only while no other waits. */
+  private readonly helpersQueued: Ask[] = [];
 
   constructor(private readonly start: (events: CopyThreadEvents) => CopyWorker = startCopyWorker) {}
 
   pass(source: string, target: string): Promise<SessionMirrorOutcome> {
+    return this.ask(this.queued, { source, target }) as Promise<SessionMirrorOutcome>;
+  }
+
+  async helpers(source: string, target: string, main: string): Promise<HelpersOutcome> {
+    const helper = (ask: Omit<CopyAsk, "id">) => this.ask(this.helpersQueued, { ...ask, main });
+    const grown = (await helper({ run: "grown", source, target })) as HelpersGrown;
+    const outcome: HelpersOutcome = { copied: 0, diverged: 0, failed: 0 };
+    const copy = async (name: string, run?: "facts") => {
+      const ask = { source: path.join(source, name), target: path.join(target, name) };
+      try {
+        const copied = (await helper({
+          ...ask,
+          ...(run ? { run } : {}),
+        })) as SessionMirrorOutcome;
+        if (copied.kind === "copied") outcome.copied += 1;
+        else if (copied.kind === "diverged") outcome.diverged += 1;
+      } catch (caught) {
+        outcome.failed += 1;
+        outcome.error ??= caught instanceof Error ? caught.message : String(caught);
+      }
+    };
+    await Promise.all([
+      ...grown.conversations.map((name) => copy(name)),
+      ...grown.facts.map((name) => copy(name, "facts")),
+    ]);
+    return outcome;
+  }
+
+  private ask(line: Ask[], ask: Omit<CopyAsk, "id">): Promise<SessionMirrorOutcome | HelpersGrown> {
     return new Promise((resolve, reject) => {
-      this.queued.push({ id: ++this.id, source, target, resolve, reject });
+      line.push({ ...ask, id: ++this.id, resolve, reject });
       // Asks queue only while one is in hand, so with none in hand this
       // hands on the ask just made, and a thread that cannot start
       // rejects it here.
@@ -268,14 +395,15 @@ export class SessionCopyThread implements SessionCopier {
     }
   }
 
-  /** Hand the thread the oldest pass asked without waiting, once it holds none. */
+  /** Hand the thread the oldest pass asked without waiting, a helper's last, once it holds none. */
   private handOn(): void {
     if (this.inHand) return;
-    const next = this.queued.shift();
+    const next = this.queued.shift() ?? this.helpersQueued.shift();
     if (!next) return;
     const worker = this.started();
     this.inHand = next;
-    worker.post({ id: next.id, source: next.source, target: next.target });
+    const { resolve: _resolve, reject: _reject, ...ask } = next;
+    worker.post(ask);
   }
 
   private started(): CopyWorker {
@@ -293,7 +421,11 @@ export class SessionCopyThread implements SessionCopier {
       lost: (why) => {
         if (this.worker !== worker) return;
         this.worker = undefined;
-        const asked = [...(this.inHand ? [this.inHand] : []), ...this.queued.splice(0)];
+        const asked = [
+          ...(this.inHand ? [this.inHand] : []),
+          ...this.queued.splice(0),
+          ...this.helpersQueued.splice(0),
+        ];
         this.inHand = undefined;
         // Every pass asked before the thread stopped fails with it, as one
         // already handed to it would; the next pass starts another thread.

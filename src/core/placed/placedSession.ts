@@ -87,6 +87,8 @@ export type PlacedSessionLink = {
   takesBackgroundCommands(): boolean;
   /** Brings the record's copy home up to the computer's. */
   copy(): Promise<void>;
+  /** Resolves once the helpers' files that copy found there are home too, or failed. */
+  helpersHome?(): Promise<void>;
   /** What a turn the computer quit in the middle of failed with, in the person's words. */
   interrupted(): string;
   /** What a prompt's turn whose end never arrived failed with, in the person's words. */
@@ -526,6 +528,7 @@ export class PlacedSession implements ModelSession {
     // progress or carried on by itself is never stopped.
     void this.detachThere(why === "move")
       .then(() => (this.link.inReach() ? this.link.copy() : undefined))
+      .then(() => this.link.helpersHome?.())
       .catch(() => undefined)
       .finally(() => this.retire());
   }

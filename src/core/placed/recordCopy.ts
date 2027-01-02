@@ -12,7 +12,9 @@ import { errorText } from "../personal/errorText";
 import { lstat } from "../plainFs";
 import { removeTreeSync } from "../removeWhole";
 import { removeStaging, SHARED_STAGING, STAGED_FOLDER } from "../session/stagingFolders";
+import { helperFile, inHelpersFolder } from "../storage/sessionHelpers";
 import { claudeCallsBetween } from "../storage/sessionReader";
+import { RecordHelpers } from "./recordHelpers";
 import type { WorkDevices } from "./workDevices";
 
 /**
@@ -27,7 +29,8 @@ import type { WorkDevices } from "./workDevices";
  * one order forgets the staged skills that computer no longer holds
  * (INF-4240). A computer whose copy leaves staged skills out
  * (`record-copy-leaves-staged.md`) has this Mac's staged copies removed
- * instead, and none named (#1997).
+ * instead, and none named (#1997). The helpers a session started come home
+ * after the rest, in orders of their own (`RecordHelpers`).
  */
 
 /** Computers whose copy leaves staged skills out (`record-copy-leaves-staged.md`, #1997). */
@@ -112,11 +115,15 @@ export class RecordCopy {
   /** The record folder whose staged copies went, for a computer that sends none. */
   private droppedStaged: string | undefined;
 
+  private readonly helpers: RecordHelpers;
+
   /** `dir` is where this Mac keeps the copy: its open session's record folder. */
   constructor(
     private readonly options: RecordCopyOptions,
     public dir: string,
-  ) {}
+  ) {
+    this.helpers = new RecordHelpers(options, () => this.dir);
+  }
 
   /** Claude may announce a call before its refreshable transcript has reached disk. */
   growing(): boolean {
@@ -203,7 +210,7 @@ export class RecordCopy {
     );
     this.timer = (this.options.schedule ?? scheduleCopy)(delay, () => {
       this.timer = undefined;
-      this.live = this.copy()
+      this.live = this.copy({ live: true })
         .catch(() => undefined) // copy() records the failure; turn end, reconnect and release retry.
         .finally(() => {
           this.live = undefined;
@@ -221,9 +228,11 @@ export class RecordCopy {
   /**
    * Brings this Mac's copy of the conversation's record up to the
    * computer's, from where each file's copy ends; a file the computer
-   * rewrote shorter is rewritten from where it differs.
+   * rewrote shorter is rewritten from where it differs. What that computer
+   * says it holds of helpers follows on its own, never with a live copy, and
+   * the answer does not wait for it (`helpersHome`).
    */
-  copy(): Promise<void> {
+  copy({ live = false }: { live?: boolean } = {}): Promise<void> {
     this.cancelLive();
     const { task, deviceId, devices } = this.options;
     const recordDir = this.dir;
@@ -232,6 +241,7 @@ export class RecordCopy {
       const withoutStaged = await this.dropStaged(recordDir);
       let refresh = speaksRecordRefresh(devices.version(deviceId)?.contract ?? "");
       const naming = new CopyNames();
+      let helpers = false;
       try {
         let more = true;
         while (more) {
@@ -246,6 +256,7 @@ export class RecordCopy {
           for (const file of answer.files)
             if (!(await this.write(recordDir, file))) naming.refuse(file);
           naming.took(answer);
+          helpers ||= answer.helpers === true;
           refresh = false;
           more = answer.more && answer.files.length > 0;
         }
@@ -255,11 +266,27 @@ export class RecordCopy {
       }
       this.failed = false;
       this.forget(recordDir, naming.gone());
+      // `bring` logs what fails, and the next copy that is not live brings it.
+      if (helpers && !live) void this.helpers.bring().catch(() => undefined);
     });
     this.copying = run.catch((caught: unknown) =>
       this.options.log(`could not copy ${task}'s record home: ${errorText(caught)}`),
     );
     return run;
+  }
+
+  /** Resolves, never rejecting, once the helpers' files asked for so far are here or failed. */
+  helpersHome(): Promise<void> {
+    return this.helpers.settled();
+  }
+
+  /**
+   * Brings the helpers Claude Code still holds there for this record, which
+   * that computer copies into its own first; nothing of a computer that
+   * keeps none.
+   */
+  async bringHeldHelpers(): Promise<void> {
+    if (this.helpers.apart()) await this.helpers.bring({ held: true });
   }
 
   /** Stage the returned record so neither a failed copy nor a restart can put due words back in the live record. */
@@ -268,9 +295,13 @@ export class RecordCopy {
     const sessions = join(incoming, "sessions");
     await rm(incoming, { recursive: true, force: true });
     try {
-      await new RecordCopy(this.options, sessions).copy();
+      const returned = new RecordCopy(this.options, sessions);
+      await returned.copy();
+      if (returned.helpers.apart()) await returned.helpers.bring();
       await prepare?.(incoming);
-      const names = await plainFiles(sessions, isCrewStore);
+      const names: string[] = [];
+      for (const name of await plainFiles(sessions, isCrewStore))
+        if (!(await outgrown(sessions, this.dir, name))) names.push(name);
       const strayLogs = await clearOlderPieces(names, this.dir);
       for (const name of names.filter((each) => !strayLogs.has(each)))
         if (!(await moveInside(join(sessions, ...name.split("/")), this.dir, name)))
@@ -299,7 +330,14 @@ export class RecordCopy {
       if (await dueIn(file, rule, legacy, undefined).catch(() => true))
         names.add(relative(recordDir, file).split(sep).join("/"));
     if (names.size === 0) return { any: false, short: false };
-    const copied = await this.copyWhole([...names]);
+    const apart = (name: string) => this.helpers.apart() && helperFile(name) !== undefined;
+    const copied = await this.copyWhole([...names].filter((name) => !apart(name)));
+    const helpers = [...names].filter(apart);
+    if (helpers.length > 0) {
+      const replaced = await this.helpers.replace(helpers);
+      copied.absent.push(...replaced.absent);
+      copied.short.push(...replaced.short);
+    }
     for (const name of copied.absent)
       await rewriteOutsideData(join(recordDir, ...name.split("/")), rule, legacy);
     return { any: true, short: copied.short.length > 0 };
@@ -385,8 +423,11 @@ export class RecordCopy {
    * from what the copy already knows it holds of each session's folder.
    */
   private async held(dir: string): Promise<HeldFile[]> {
+    // Named in orders of their own, but to a computer that knows none such.
+    const apart = this.helpers.apart() ? inHelpersFolder : () => false;
+    const own = () => copiedFiles(dir, (name) => name === STAGED_FOLDER || apart(name));
     if (this.droppedStaged === dir)
-      return (await copiedFiles(dir, STAGED_FOLDER))
+      return (await own())
         .filter((file) => stagedSet(file.name) === undefined)
         .map((file) => ({ ...file, set: undefined }));
     if (this.staged?.dir !== dir) this.staged = { dir, folders: new Map() };
@@ -415,7 +456,7 @@ export class RecordCopy {
       );
     }
     return [
-      ...(await copiedFiles(dir, STAGED_FOLDER)).map((file) => ({
+      ...(await own()).map((file) => ({
         ...file,
         set: stagedSet(file.name),
       })),
@@ -533,6 +574,17 @@ function stagedSet(name: string): string | undefined {
   return SHARED_STAGING.includes(top) ? top : undefined;
 }
 
+/**
+ * A helper's conversation this Mac's copy holds more of than the one that
+ * came back, which then stays: the copy there stopped when the task left.
+ */
+async function outgrown(from: string, to: string, name: string): Promise<boolean> {
+  if (helperFile(name)?.kind !== "conversation") return false;
+  const sizeOf = async (dir: string) =>
+    (await lstat(join(dir, ...name.split("/"))).catch(() => undefined))?.size ?? 0;
+  return (await sizeOf(to)) > (await sizeOf(from));
+}
+
 function transcripts(dir: string): { path: string; offset: number }[] {
   let entries: Dirent[];
   try {
@@ -553,15 +605,15 @@ function transcripts(dir: string): { path: string; offset: number }[] {
 
 /**
  * Every plain file under `dir`, by its path there, with where it ends; a
- * folder at its top named `skip` is left out. A link is none of this Mac's
+ * folder `skip` answers true for is left out. A link is none of this Mac's
  * copy: the computer sends the file anew, `writeAt` refuses it, and the copy
  * names it from then on at the size sent (`CopyNames.refuse`).
  */
 async function copiedFiles(
   dir: string,
-  skip?: string,
+  skip: (name: string) => boolean = () => false,
 ): Promise<{ name: string; offset: number }[]> {
-  const names = await plainFiles(dir, (name) => name === skip);
+  const names = await plainFiles(dir, skip);
   const files: { name: string; offset: number }[] = [];
   for (const name of names)
     for (const offset of await fileEnd(join(dir, ...name.split("/")))) files.push({ name, offset });

@@ -356,6 +356,7 @@ async function buildServices(
     selectors: () => homeRouting.selectors,
     policyOf: devicePolicy,
     saidPolicies,
+    settings,
   });
   homeRouting.attachComputerSignIns(deviceSignIns);
   /**

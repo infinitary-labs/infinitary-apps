@@ -434,6 +434,7 @@ describe("the Claude seat's transcript copy", () => {
           passWaiting: () => {
             throw new Error("not asked here");
           },
+          helpers: async () => ({ copied: 0, diverged: 0, failed: 0 }),
         };
         const transcripts = new SessionRecordStore(scratchDir("infinitary-copy-queue-"), copier);
         const asks: { at: number; answer: SessionMirrorOutcome | undefined }[] = [];

@@ -12,13 +12,15 @@ import { join } from "node:path";
 import { background } from "../background";
 import { afterLine, type LineScan, lineScanStart, type ScannedLine, takeBytes } from "./lineScan";
 import {
+  type HelpersOutcome,
   type SessionCopier,
   type SessionMirrorOutcome,
   sessionCopyThread,
 } from "./sessionCopyThread";
+import { helpersFolder } from "./sessionHelpers";
 import { sidecarPathOf } from "./sessionReader";
 
-export type { SessionMirrorOutcome } from "./sessionCopyThread";
+export type { HelpersOutcome, SessionMirrorOutcome } from "./sessionCopyThread";
 
 /**
  * A Claude-served rolling session's durable record (W1 S6): the app's own
@@ -27,13 +29,18 @@ export type { SessionMirrorOutcome } from "./sessionCopyThread";
  * `crewmates/<task>/sessions/` - and beside each one a sidecar
  * `<sessionId>.served.jsonl` carrying what the transcript cannot: the
  * contract that served the session, when its spec stamps one, and where
- * each prompt landed.
+ * each prompt landed. The helpers a session started have their conversations
+ * and facts files copied the same way, into `<sessionId>/subagents/`
+ * (`sessionHelpers.ts`).
  *
- * Why a copy at all: Claude's client keeps its own transcript under its
- * config dir and sweeps it after `cleanupPeriodDays` (30 by default), and
- * every session runs with `settingSources: []`, so no person's longer
- * setting is ever read. "Sessions are durable and nothing prunes them"
- * (AGENTS.md) therefore needs a copy the app owns. The session copies the
+ * Why a copy at all: Claude's client keeps its own transcript, and each
+ * helper's, under its config dir, and can remove any of them once it is
+ * older than `cleanupPeriodDays` (30 by default). A session the app starts
+ * removes none, but one that reads the person's settings, or a `claude`
+ * command a crewmate runs in its shell, removes every older file in that
+ * folder, this app's sessions' included (measured on 2.1.234, 2.1.346 and
+ * 2.1.358). "Nothing prunes a session" (AGENTS.md)
+ * therefore needs a copy the app owns. The session copies the
  * client's file here at every boundary (`mirror`): the copy is the client's
  * file, byte for byte, so it grows only by what the client appended since.
  * The passes run on a thread of their own (`sessionCopyThread`), one at a
@@ -104,10 +111,47 @@ const SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9-]*$/;
  * A copy's passes: the one asked and not yet started, which every later ask
  * joins, and the end of the last one asked.
  */
-type CopyQueue = {
-  waiting: { source: string; outcome: Promise<SessionMirrorOutcome> } | undefined;
+type CopyQueue<T> = {
+  waiting: { source: string; outcome: Promise<T> } | undefined;
   done: Promise<void>;
 };
+
+/**
+ * Runs `run` for `key` from `source` once every run of it asked before is
+ * done: an ask while one waits to start joins it.
+ */
+function queuedCopy<T>(
+  copies: Map<string, CopyQueue<T>>,
+  key: string,
+  source: string,
+  run: (source: string) => Promise<T>,
+): Promise<T> {
+  const queue = copies.get(key) ?? { waiting: undefined, done: Promise.resolve() };
+  if (queue.waiting) {
+    // The newest source wins: a session moved to another login folder reads from there.
+    queue.waiting.source = source;
+    return queue.waiting.outcome;
+  }
+  const outcome: Promise<T> = queue.done.then(() => {
+    queue.waiting = undefined;
+    return run(waiting.source);
+  });
+  const waiting: NonNullable<CopyQueue<T>["waiting"]> = { source, outcome };
+  queue.waiting = waiting;
+  const done = outcome.then(
+    () => {},
+    () => {},
+  );
+  queue.done = done;
+  copies.set(key, queue);
+  background.start(
+    "save-session-copy",
+    done.then(() => {
+      if (copies.get(key)?.done === done) copies.delete(key);
+    }),
+  );
+  return outcome;
+}
 
 /** How much of a copy one read takes: a whole copy can be longer than a string may be. */
 const READ_BYTES = 4 * 1024 * 1024;
@@ -143,7 +187,9 @@ export class SessionRecordStore {
   /** Each copy's read in progress (`catchUp`), so two never parse the same lines. */
   private readonly reading = new Map<string, Promise<void>>();
   /** Each copy's passes asked and not yet done. */
-  private readonly copies = new Map<string, CopyQueue>();
+  private readonly copies = new Map<string, CopyQueue<SessionMirrorOutcome>>();
+  /** Each client folder's looks for helpers asked and not yet done. */
+  private readonly helperCopies = new Map<string, CopyQueue<HelpersOutcome>>();
 
   constructor(
     private readonly dir: string,
@@ -177,31 +223,24 @@ export class SessionRecordStore {
   mirror(sessionId: string, source: string | null): Promise<SessionMirrorOutcome> {
     if (!source) return Promise.resolve({ kind: "no-source" });
     const target = this.transcriptPath(sessionId);
-    const queue = this.copies.get(target) ?? { waiting: undefined, done: Promise.resolve() };
-    if (queue.waiting) {
-      // The newest source wins: a session moved to another login folder reads from there.
-      queue.waiting.source = source;
-      return queue.waiting.outcome;
-    }
-    const outcome: Promise<SessionMirrorOutcome> = queue.done.then(() => {
-      queue.waiting = undefined;
-      return this.copier.pass(waiting.source, target);
-    });
-    const waiting: NonNullable<CopyQueue["waiting"]> = { source, outcome };
-    queue.waiting = waiting;
-    const done = outcome.then(
-      () => {},
-      () => {},
+    return queuedCopy(this.copies, target, source, (from) => this.copier.pass(from, target));
+  }
+
+  /**
+   * Bring the copies of the session's helpers up to the client's, found
+   * beside `transcript`, the client's own file of the session. Every copy
+   * keeps the same rule as the session's: it grows only by what the client
+   * appended, and stays when the client's file is gone. Each folder of the
+   * client's the session ran in is looked at on its own, so one it left
+   * still gives its last lines.
+   */
+  mirrorHelpers(sessionId: string, transcript: string): Promise<HelpersOutcome> {
+    const main = this.transcriptPath(sessionId);
+    const target = helpersFolder(main);
+    const source = helpersFolder(transcript);
+    return queuedCopy(this.helperCopies, source, source, (from) =>
+      this.copier.helpers(from, target, main),
     );
-    queue.done = done;
-    this.copies.set(target, queue);
-    background.start(
-      "save-session-copy",
-      done.then(() => {
-        if (this.copies.get(target)?.done === done) this.copies.delete(target);
-      }),
-    );
-    return outcome;
   }
 
   /**

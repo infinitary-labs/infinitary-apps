@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import { join } from "node:path";
 import { query } from "@anthropic-ai/claude-agent-sdk";
@@ -26,7 +26,7 @@ import {
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { crewmateJobEndWake } from "../jobs/jobManager";
 import { CrewSupervisor } from "../orchestrator/crewSupervisor";
-import { appPathsFor } from "../paths";
+import { appPathsFor, crewmateSessionsDir } from "../paths";
 import type { Router } from "../routing/router";
 import { JobEnds } from "../session/conversationRules";
 import type {
@@ -491,7 +491,7 @@ function crewOn(b: ReturnType<typeof box>, limit?: number, onUsage?: () => void)
     }[];
   /** The next start tells each job end this run left, onto the same lanes (`recoverAtBoot`). */
   const nextStart = () => jobEnds().recover();
-  return { supervisor, tasks, inbox, rows, toolAnnounced, opened, nextStart };
+  return { supervisor, tasks, inbox, rows, toolAnnounced, opened, nextStart, paths };
 }
 
 /** The text a subagent's prompt carries, which tells its requests from its crewmate's. */
@@ -613,6 +613,49 @@ describe("background work an update ends with its client, on the real client (#2
     expect(readFileSync(told["Count the rivets"]?.output?.path ?? "", "utf8")).toContain(
       "counting\n",
     );
+  });
+
+  // Outside issue #2867: the client alone kept the subagent's conversation, and can remove it.
+  it("keeps a subagent's conversation and facts in the task's record after the client's own are gone", async () => {
+    const b = box(crewApi);
+    const { surveying } = startsBackgroundWork(crewApi, "true", (request, res) =>
+      answerText(request, res, "Both run in the background."),
+    );
+    const crew = crewOn(b);
+    const { taskId } = await crew.supervisor.intake.commission({
+      title: "Count the rivets",
+      intent: { goal: "Count the rivets on the hatch.", userWords: "count the rivets" },
+    });
+    await surveying;
+    await vi.waitFor(
+      () =>
+        expect(JSON.stringify(crewApi.requests.at(-1)?.body.messages)).toContain("Forty rivets"),
+      { timeout: 15_000 },
+    );
+    await crew.supervisor.disposeAll();
+
+    const projects = join(b.configDir, "projects");
+    const files = () => globSync("*/*/subagents/agent-*", { cwd: projects }).sort();
+    const names = files();
+    expect(names.map((name) => name.replace(/^.*agent-[^.]+/, ""))).toEqual([
+      ".jsonl",
+      ".meta.json",
+    ]);
+    const sessions = crewmateSessionsDir(crew.paths, taskId);
+    // The client files a session under its project; the record holds the session alone.
+    const copyOf = (name: string) => join(sessions, name.slice(name.search(/[\\/]/) + 1));
+    const written = names.map((name) => readFileSync(join(projects, name)));
+    expect(written[0]?.toString()).toContain("Forty rivets on the port hatch.");
+    expect(names.map((name) => readFileSync(copyOf(name)))).toEqual(written);
+
+    for (const name of names) rmSync(join(projects, name));
+    const [session] = names[0]?.split(/[\\/]/).slice(1) ?? [];
+    const again = await new SessionRecordStore(sessions).mirrorHelpers(
+      session ?? "",
+      join(projects, names[0]?.split(/[\\/]/)[0] ?? "", `${session}.jsonl`),
+    );
+    expect(again).toEqual({ copied: 0, diverged: 0, failed: 0 });
+    expect(names.map((name) => readFileSync(copyOf(name)))).toEqual(written);
   });
 
   // The pause's interrupt kills the subagent and the client never tells its

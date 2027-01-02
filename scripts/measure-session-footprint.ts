@@ -10,7 +10,9 @@
  * the proposal): an OFFLINE, read-only walk of every session file the app
  * keeps - each crewmate's `crewmates/<taskId>/sessions/`, the Firstmate's
  * `firstmate/sessions/` and `firstmate/claude/` (copies and served sidecars),
- * and the supervision session's rolling dir - joined to the `tasks` table
+ * and the supervision session's rolling dir, with the helpers a crewmate's
+ * sessions started (`sessions/<session>/subagents/`) as a class of their
+ * own - joined to the `tasks` table
  * (status, close time) and broken down by what each byte IS: a captain or
  * brief turn, assistant text, thinking, a tool call, a tool result, the
  * Claude client's copy of a tool result, an image, an attachment the client
@@ -68,6 +70,11 @@ export const BYTE_CLASSES = [
   "attachments",
   /** Compaction summaries Pi or the Claude client wrote. */
   "compaction",
+  /**
+   * The conversations of the helpers a Claude session started and their
+   * small facts files, whole: their own classes are not told apart.
+   */
+  "helpers",
   /** Session, model and thinking-level entries, ids, timestamps, usage, JSON framing. */
   "framing",
 ] as const;
@@ -85,6 +92,7 @@ export function emptyBreakdown(): ByteBreakdown {
     images: 0,
     attachments: 0,
     compaction: 0,
+    helpers: 0,
     framing: 0,
   };
 }
@@ -254,6 +262,31 @@ function jsonlFilesIn(dir: string): string[] {
     .map((name) => join(dir, name));
 }
 
+/** The app's names for a helper's two files (`src/core/storage/sessionHelpers.ts`). */
+const HELPER_FILE = /^agent-[\w-]+\.(?:jsonl|meta\.json)$/;
+
+/** Each helper's file in a record's folder, counted whole as its own class. */
+function helperFilesIn(sessions: string): FileFootprint[] {
+  if (!existsSync(sessions)) return [];
+  return readdirSync(sessions, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => join(sessions, entry.name, "subagents"))
+    .filter((dir) => existsSync(dir))
+    .flatMap((dir) =>
+      readdirSync(dir)
+        .filter((name) => HELPER_FILE.test(name))
+        .sort()
+        .map((name) => {
+          const path = join(dir, name);
+          const raw = readFileSync(path, "utf8");
+          const bytes = bytesOf(raw);
+          const lines = raw.split("\n").filter((line) => line.trim()).length;
+          const classes = { ...emptyBreakdown(), helpers: bytes };
+          return { path, bytes, lines, modifiedAt: statSync(path).mtimeMs, classes };
+        }),
+    );
+}
+
 export type TaskRowLite = {
   id: string;
   key: string | null;
@@ -297,6 +330,8 @@ export type CrewmateFootprint = {
   files: number;
   bytes: number;
   lines: number;
+  /** The helpers' conversations among the files. */
+  helpers: number;
   classes: ByteBreakdown;
 };
 
@@ -332,6 +367,7 @@ export type FootprintReport = {
       assistantText: number;
       toolCalls: number;
       attachments: number;
+      helpers: number;
       framing: number;
     };
   };
@@ -383,8 +419,9 @@ export function measureSessionFootprint(options: MeasureOptions): FootprintRepor
         .sort()
     : [];
   for (const taskId of dirs) {
-    const files = jsonlFilesIn(join(crewmatesDir, taskId, "sessions")).map(measureFile);
-    const totals = totalsOf(files);
+    const sessions = join(crewmatesDir, taskId, "sessions");
+    const helpers = helperFilesIn(sessions);
+    const totals = totalsOf([...jsonlFilesIn(sessions).map(measureFile), ...helpers]);
     const row = tasks.get(taskId);
     const closedAt = row?.closed_at ?? null;
     crewmates.push({
@@ -396,6 +433,7 @@ export function measureSessionFootprint(options: MeasureOptions): FootprintRepor
       files: totals.files,
       bytes: totals.bytes,
       lines: totals.lines,
+      helpers: helpers.filter((file) => file.path.endsWith(".jsonl")).length,
       classes: totals.classes,
     });
   }
@@ -447,6 +485,7 @@ export function measureSessionFootprint(options: MeasureOptions): FootprintRepor
         assistantText: candidateClasses.assistantText,
         toolCalls: candidateClasses.toolCalls,
         attachments: candidateClasses.attachments,
+        helpers: candidateClasses.helpers,
         framing: candidateClasses.framing + candidateClasses.compaction,
       },
     },
@@ -505,7 +544,7 @@ export function summarize(report: FootprintReport): string {
   const lines = [
     `sessions under ${report.userData}${report.database ? "" : " (no database found; statuses unknown)"}`,
     `  ${totals.files} files, ${totals.lines} lines, ${human(totals.bytes)}`,
-    `  firstmate ${human(report.singletons.firstmate.bytes)} · supervision ${human(report.singletons.supervision.bytes)} · crewmates ${human(report.crewmates.reduce((n, c) => n + c.bytes, 0))} across ${report.crewmates.length} tasks`,
+    `  firstmate ${human(report.singletons.firstmate.bytes)} · supervision ${human(report.singletons.supervision.bytes)} · crewmates ${human(report.crewmates.reduce((n, c) => n + c.bytes, 0))} across ${report.crewmates.length} tasks, ${report.crewmates.reduce((n, c) => n + c.helpers, 0)} helpers' conversations among them`,
     "  by class:",
     ...BYTE_CLASSES.map(
       (key) => `    ${key.padEnd(16)} ${human(totals.classes[key]).padStart(10)}  ${share(totals.classes[key], totals.bytes)}`,
@@ -516,7 +555,7 @@ export function summarize(report: FootprintReport): string {
       .map(([status, entry]) => `    ${status.padEnd(10)} ${String(entry.tasks).padStart(5)} tasks  ${human(entry.bytes).padStart(10)}`),
     `  candidates (closed >= ${candidates.olderThanDays} days): ${candidates.tasks} tasks, ${human(candidates.bytes)}`,
     `    droppable: tool results ${human(candidates.droppable.toolResults)} · their copies ${human(candidates.droppable.toolResultCopies)} · images ${human(candidates.droppable.images)} · thinking ${human(candidates.droppable.thinking)}`,
-    `    kept:      user text ${human(candidates.kept.userText)} · assistant text ${human(candidates.kept.assistantText)} · tool calls ${human(candidates.kept.toolCalls)} · attachments ${human(candidates.kept.attachments)} · framing ${human(candidates.kept.framing)}`,
+    `    kept:      user text ${human(candidates.kept.userText)} · assistant text ${human(candidates.kept.assistantText)} · tool calls ${human(candidates.kept.toolCalls)} · attachments ${human(candidates.kept.attachments)} · helpers ${human(candidates.kept.helpers)} · framing ${human(candidates.kept.framing)}`,
     "  nothing was changed: this is a measurement (docs/task-retention.md).",
   ];
   return lines.join("\n");

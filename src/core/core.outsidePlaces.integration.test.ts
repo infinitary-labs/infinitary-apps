@@ -125,6 +125,7 @@ const FLOWS = [
   "media",
   "claude",
   "claudelong",
+  "claudehelper",
   "gemini",
   "error",
   "xerror",
@@ -528,6 +529,7 @@ describe("the live places that keep Google and X content", () => {
       sh(call("google", ...search("claude"))),
       sh(long(call("google", ...search("claudelong")))),
     ]);
+    helperReads(round);
     await crew(
       `Reads on Antigravity, round ${round}`,
       `${ANTIGRAVITY_PROVIDER_ID}/${AGY_MODEL?.id}`,
@@ -539,6 +541,10 @@ describe("the live places that keep Google and X content", () => {
         args: { task_id: closes, mode: "done", why: "answered" },
       } as ScriptedCall,
     ]);
+    const helpers = join(core.services.paths.crewmatesDir, closes, "sessions");
+    await until("the copy of its helper's conversation", () =>
+      scanFor([helpers], [of("claudehelper")]).some(({ words }) => words.length > 0),
+    );
 
     google.knobs.quoting = `It named ${of("fmerror")}.`;
     await say(`Open this one, round ${round}`, [
@@ -644,6 +650,42 @@ describe("the live places that keep Google and X content", () => {
     } as Partial<BoundTool> as BoundTool;
     await serveAnswerFiles([tool], crewmateTempDir(services.paths, reads))[0]?.run({});
     await until("the first mate's rest", () => !services.firstmate.isBusy());
+  }
+
+  /** A helper of this round's Claude crewmate read mail, kept where the client keeps its helpers' (#2867). */
+  function helperReads(round: number) {
+    const clients = readdirSync(home).filter((name) => name.startsWith(".claude"));
+    const transcript = clients
+      .map((name) => join(home, name, "projects"))
+      .filter((dir) => existsSync(dir))
+      .flatMap((dir) =>
+        readdirSync(dir, { recursive: true, encoding: "utf8" }).map((name) => join(dir, name)),
+      )
+      .find(
+        (file) =>
+          file.endsWith(".jsonl") && readFileSync(file, "utf8").includes(word("claude", round)),
+      );
+    if (!transcript) throw new Error("No Claude client keeps this round's conversation.");
+    const folder = join(transcript.replace(/\.jsonl$/, ""), "subagents");
+    mkdirSync(folder, { recursive: true });
+    const content = fencedAnswer(`The body says ${word("claudehelper", round)}.`, {
+      label: GOOGLE_DATA_FENCE,
+      value: "3b9d2e7c1a5f4088",
+      at: Date.now(),
+    });
+    writeFileSync(
+      join(folder, `agent-a${round}.jsonl`),
+      `${JSON.stringify({
+        isSidechain: true,
+        agentId: `a${round}`,
+        type: "user",
+        message: {
+          role: "user",
+          content: [{ type: "tool_result", tool_use_id: "toolu_01Helper", content }],
+        },
+      })}\n`,
+    );
+    writeFileSync(join(folder, `agent-a${round}.meta.json`), '{"agentType":"general-purpose"}');
   }
 
   /** Where this round's words are now, in everything the app and its programs saved. */

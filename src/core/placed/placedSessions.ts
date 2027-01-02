@@ -33,6 +33,7 @@ import type { OutsideDue, PlacedOutsideVisit } from "../integrations";
 import type { SaveThere } from "../orchestrator/crewUpdates";
 import { type AppPaths, crewmatePlacedDir, crewmateSessionsDir } from "../paths";
 import { errorText } from "../personal/errorText";
+import { pathExists } from "../plainFs";
 import type { ServedPool } from "../routing/computerPool";
 import type { PersonalVersion } from "../session/personalSet";
 import type {
@@ -88,6 +89,7 @@ import {
 } from "./placedState";
 import type { PlacedWork } from "./placedWork";
 import { RecordCopy } from "./recordCopy";
+import { RECORD_COPY_HELPERS } from "./recordHelpers";
 import { sendSourceFile } from "./sourceFiles";
 import { rosterRowOfStay, rosterStays, STAY_NUMBERS } from "./stays";
 import type { WorkDevices } from "./workDevices";
@@ -157,6 +159,11 @@ export type PlacedSessionsOptions = {
    * for it. Absent, nothing is waited for.
    */
   onDisk?: () => Promise<void>;
+  /**
+   * The computers whose Claude Code folders gave once the helpers earlier
+   * versions kept nowhere else (`bringHeldHelpers`); absent, none is asked.
+   */
+  heldHelpers?: { kept: () => readonly string[]; note: (deviceId: string) => void };
   tasks: TaskService;
   paths: AppPaths;
   devices: WorkDevices;
@@ -1205,6 +1212,32 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
         if (!device.roster.tasks.has(taskId)) this.copies.forget(taskId);
     await Promise.all(adopting);
     if (device.contact === contact) this.release(device.id, ahead);
+    void this.bringHeldHelpers(device, contact, [...records.values()]).catch((caught: unknown) =>
+      // i18n-exempt: a line in the app's own log, read in English like its others
+      this.log(`could not bring the helpers ${device.id} holds home: ${errorText(caught)}`),
+    );
+  }
+
+  /**
+   * Once for each computer after both sides have the change: the helpers of
+   * every task it records, closed ones included, since those are copied home
+   * at no turn's end again (#2867). One at a time, behind the other copies;
+   * one cut short is asked again at the next contact.
+   */
+  private async bringHeldHelpers(
+    device: Device,
+    contact: number,
+    records: readonly { id: string; deviceId: string | null }[],
+  ): Promise<void> {
+    const { heldHelpers, devices, paths } = this.options;
+    if (!heldHelpers || heldHelpers.kept().includes(device.id)) return;
+    if (!listsChange(devices.version(device.id)?.changes, RECORD_COPY_HELPERS)) return;
+    for (const { id, deviceId } of records) {
+      if (deviceId !== device.id || !(await pathExists(crewmateSessionsDir(paths, id)))) continue;
+      if (this.stoppingCopies || device.contact !== contact) return;
+      await (this.placed.get(id)?.record ?? this.recordThere(device.id, id)).bringHeldHelpers();
+    }
+    heldHelpers.note(device.id);
   }
 
   /**
@@ -1576,7 +1609,16 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
    * nothing of it there, and none that left this Mac's copy comes back.
    */
   private copyRecordThere(deviceId: string, task: string): Promise<void> {
-    const record = new RecordCopy(
+    const record = this.recordThere(deviceId, task);
+    const { copyReturnedRecord } = this.options;
+    return copyReturnedRecord
+      ? copyReturnedRecord((prepare) => record.copyAgain(prepare))
+      : record.copyAgain();
+  }
+
+  /** This Mac's copy of a record on a computer, for a conversation it does not follow there. */
+  private recordThere(deviceId: string, task: string): RecordCopy {
+    return new RecordCopy(
       {
         task,
         deviceId,
@@ -1588,10 +1630,6 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       },
       crewmateSessionsDir(this.options.paths, task),
     );
-    const { copyReturnedRecord } = this.options;
-    return copyReturnedRecord
-      ? copyReturnedRecord((prepare) => record.copyAgain(prepare))
-      : record.copyAgain();
   }
 
   /**

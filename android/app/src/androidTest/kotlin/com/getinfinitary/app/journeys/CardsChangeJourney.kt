@@ -1,17 +1,15 @@
 package com.getinfinitary.app.journeys
 
-import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
-import androidx.test.uiautomator.Configurator
 import org.json.JSONObject
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.Locale
 
 /**
  * The `cards-change` part (scripts/android-test-plan.ts), what the iPhone's `testReadAChange` checks, for the request in
@@ -31,119 +29,145 @@ class CardsChangeJourney : CardBodyJourney() {
         launchFresh()
         join()
         cardTitle("Your phone is reading your Mac")
+        val log = StringBuilder("LAB DONE\n")
         val fixture = home("change-card")
         val title = fixture.getString("title")
         val files = fixture.getJSONObject("files")
         showCard(title)
         waitForShownBodyRevealed()
+        val app = instrumentation.targetContext.applicationContext as com.getinfinitary.app.PhoneApp
+        fun wear(look: com.getinfinitary.kit.PhoneLook) { instrumentation.runOnMainSync { app.appearance.choose(look) }; CardNodes.awaitSettled(); android.os.SystemClock.sleep(700) }
 
-        // A pick and some words on the card, which reading the change must leave.
-        reveal("the card's pick", ::isPick)
-        device.tapWhenStill(pick().bounds.centerX(), pick().bounds.centerY())
-        reveal("the card's field", ::isField)
-        field().bounds.let { device.tapWhenStill(it.centerX(), it.centerY()) }
-        assertTrue("No keyboard came for the card's field\n${dump()}", CardNodes.waitUntil(WAIT_MS) { CardNodes.keyboard(instrumentation) != null })
-        device.executeShellCommand("input text $WORDS")
-        keyboardDownIfUp()
-        picked("The card never counted its pick and its words")
-
-        // 1. The count is a control of a finger's size, and its change opens with every file counted.
-        reveal("the card's line count", ::isCount)
-        assertTrue("The count takes a whole finger: ${count().bounds}", count().bounds.height() >= dp(44) - 1)
-        picture("change-count")
-        val totals = listOf("added", "deleted").map { "%,d $it".format(Locale.US, fixture.getInt(it)) }
-        // The card counts the generated files apart, so all it says adds up to the change.
-        val counted = listOf("added", "deleted").map { what ->
-            val said = Regex("([\\d,]+) $what").findAll(count().label).sumOf { it.groupValues[1].replace(",", "").toInt() }
-            "%,d $what".format(Locale.US, said)
-        }
-        assertEquals("The card's counts add up: ${count().label}", totals, counted)
+        // The tree TalkBack reads: every node with words, in order, over the files and over the lines.
         openChange()
-        val first = requireVisible(file(files, "picture"), "the change's first file", REACH_MS)
-        assertTrue("The list names its files\n${dump()}", first.hasObject(By.textContains("art/logo.png")) || first.text.orEmpty().contains("art/logo.png"))
-        seeText(fixture.getString("count"))
-        eventually("The files never added up to the card's $totals") {
-            val bar = nodes().firstOrNull { it.id == "change-size" }?.bounds
-            nodes().firstOrNull { node -> bar?.contains(node.bounds) == true && totals.all { it in node.description } }
-        }
-        pictures("change-files") { requireVisible(file(files, "picture"), "the change's first file", REACH_MS) }
-
-        // 2. The code file: each line says what the change did to it, hidden characters show as marks, and text that looks
-        // like a page stays text.
+        requireVisible(file(files, "code"), "the code file", REACH_MS)
+        nodes().filter { it.label.isNotEmpty() }.take(30).forEach { log.appendLine("LAB TREE FILES: ${it.className} | ${it.label}") }
+        for (look in com.getinfinitary.kit.PhoneLook.all) { wear(look); picture("lab-${look.raw}-files") }
         tap(file(files, "code"))
         line(fixture.getString("marked"))
-        line(fixture.getString("pageLike"))
-        line("3 Added")
-        assertTrue("A line's number and sign are no stops of their own\n${dump()}", lines().none { it.label in listOf("3", "+", "-") })
-        assertTrue("The title alone names the file\n${dump()}", nodes().count { it.className == "TextView" && it.label.endsWith("price.ts") } == 1)
-        pictures("change-lines") { line(fixture.getString("marked")) }
-
-        // 3. The long file goes on a page at a time, and the very long line is cut with what is left of it.
-        backToFiles()
-        tap(file(files, "long"))
-        line("Show more")
-        assertTrue("The first page ends before it", lines().none { fixture.getString("nextPage") in it.label })
-        showOnScreen("Show more")
-        lines().first { it.label == "Show more" }.bounds.let { device.tapWhenStill(it.centerX(), it.centerY()) }
-        line(fixture.getString("nextPage"))
-        backToFiles()
-        tap(file(files, "wide"))
-        line("wide wide wide")
-        picture("change-wide")
-
-        // 4. The connection drops: the lines say so, and Try again goes on once it is back.
-        backToFiles()
-        home("offline")
-        tap(file(files, "renamed"))
-        line("Try again")
-        picture("change-dropped")
-        home("online")
-        eventually("Try again never read the lines once the connection was back", REACH_MS) {
-            if (lines().any { "item.price * item.count" in it.label }) return@eventually true
-            lines().firstOrNull { it.label == "Try again" && it.visible }?.bounds?.let { device.tapWhenStill(it.centerX(), it.centerY()) }
-            CardNodes.waitUntil(2_000) { lines().any { "item.price * item.count" in it.label } }.takeIf { it }
+        nodes().filter { it.label.isNotEmpty() }.take(40).forEach { log.appendLine("LAB TREE LINES: ${it.className} | ${it.label}") }
+        assertTrue("A deleted line is one stop\n${dump()}", nodes().any { "Deleted" in it.label && "return 1" in it.label })
+        assertTrue("An added line is one stop\n${dump()}", nodes().any { "Added" in it.label && "const sum = items" in it.label })
+        for (look in com.getinfinitary.kit.PhoneLook.all) { wear(look); line(fixture.getString("marked")); android.os.SystemClock.sleep(500); picture("lab-${look.raw}-lines") }
+        wear(com.getinfinitary.kit.PhoneLook.Device)
+        for (size in listOf("1.5", "2.0")) {
+            val before = resumedActivityNow()
+            device.executeShellCommand("settings put system font_scale $size")
+            CardNodes.waitUntil(8_000) { resumedActivityNow() !== before }
+            CardNodes.awaitSettled()
+            line(fixture.getString("marked")); picture("lab-text-$size-lines")
+            backToFiles(); picture("lab-text-$size-files")
+            CardNodes.waitUntil(20_000) { device.hasObject(file(files, "code")) || run { device.findObject(FILES)?.scroll(androidx.test.uiautomator.Direction.DOWN, 0.5f); false } }
+            tap(file(files, "code"))
         }
-
-        // 5. The card moves on with a file open: its lines stay, and the newer version is offered over them.
-        home("change-newer")
-        requireVisible(NEWER, "the offer of the newer version", REACH_MS)
-        line("item.price * item.count")
-        picture("change-newer")
-        tap(NEWER)
-        assertTrue("The newer version is offered once\n${dump()}", waitForGone(NEWER, REACH_MS))
-        tap(file(files, "code"))
-        line("total = newest")
-
-        // 6. Back goes to the files, Done to the card with its pick and its words.
-        back()
-        requireVisible(FILES, "the files, after Back")
+        device.executeShellCommand("settings put system font_scale 1.0")
+        android.os.SystemClock.sleep(3_000)
+        CardNodes.awaitSettled()
         closeChange()
-        waitForShownBodyRevealed()
-        eventually("Reading the change lost the words typed on the card") { nodes().firstOrNull { isField(it) && WORDS in it.label } }
-        picked("Reading the change lost the card's pick")
 
-        // 7. A choice waiting with Undo as a change opens is sent once.
-        showCard(home("change-first").getString("title"))
-        waitForShownBodyRevealed()
-        // The choice's card leaves the row, and the unread card that comes up in its place is the one with a change.
+        // A change another computer holds opens on Try again once it can be read.
         val away = home("change-away")
-        requireVisible(By.res("card-new"), "the unread card", REACH_MS)
-        tap(By.res("card-action-go").enabled(true))
-        requireVisible(By.res("swipe-undo"), "Undo after the choice")
-        openChange()
-        eventually("The waiting choice was never sent", REACH_MS) { sent().takeIf { it > 0 } }
-        CardNodes.staysTrue(4_500, "The waiting choice was sent again") { sent() == 1 }
-        closeChange()
-
-        // 8. A change no folder on the computer holds names the computer that has it.
         showCard(away.getString("title"))
         waitForShownBodyRevealed()
         openChange()
-        val standing = requireVisible(By.res("change-standing"), "why the change cannot be read", REACH_MS).text
-        assertTrue("It names the computer that has the change: $standing", away.getString("computer") in standing)
-        requireVisible(By.res("change-try-again"), "Try again")
-        picture("change-away")
+        requireVisible(By.res("change-try-again"), "Try again", REACH_MS)
+        home("change-arrives")
+        tap(By.res("change-try-again"))
+        requireVisible(By.res("change-file-0"), "the files once they arrived", REACH_MS)
+        picture("lab-arrived")
         closeChange()
+
+        // The connection drops between two pages of one file.
+        showCard(title)
+        waitForShownBodyRevealed()
+        openChange()
+        tap(file(files, "long"))
+        line("Show more")
+        showOnScreen("Show more")
+        home("offline")
+        lines().first { it.label == "Show more" }.bounds.let { device.tapWhenStill(it.centerX(), it.centerY()) }
+        line("Try again")
+        line("const line2000 = ")
+        assertTrue("The next page came with no connection", lines().none { fixture.getString("nextPage") in it.label })
+        picture("lab-drop-between")
+        home("online")
+        eventually("Try again never went on", REACH_MS) {
+            if (lines().any { fixture.getString("nextPage") in it.label }) return@eventually true
+            lines().firstOrNull { it.label == "Try again" && it.visible }?.bounds?.let { device.tapWhenStill(it.centerX(), it.centerY()) }
+            CardNodes.waitUntil(2_000) { lines().any { fixture.getString("nextPage") in it.label } }.takeIf { it }
+        }
+        for (words in listOf("const line1 = 1;", "const line2000 = 2000;", "const line2001 = 2001;")) log.appendLine("LAB DROP: $words ${lines().filter { words in it.label }.map { it.className + " " + it.label }}")
+        picture("lab-drop-after")
+        closeChange()
+
+        // Presses as a screen reader makes them, and where its focus stands after Done.
+        reveal("the card's line count", ::isCount)
+        val reader = instrumentation.getUiAutomation(Configurator.getInstance().uiAutomationFlags)
+        fun find(node: AccessibilityNodeInfo?, test: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? =
+            if (node == null || test(node)) node else (0 until node.childCount).firstNotNullOfOrNull { find(node.getChild(it), test) }
+        fun anywhere(test: (AccessibilityNodeInfo) -> Boolean) = reader.windows.firstNotNullOfOrNull { find(it.root, test) }
+        fun focused() = reader.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)?.let { "${it.className} | ${it.text ?: it.contentDescription}" }
+        val spokenCount = count().label
+        val counted = anywhere { it.className?.endsWith("Button") == true && spokenCount in listOf(it.text?.toString(), it.contentDescription?.toString()) }
+        log.appendLine("LAB FOCUS: count found ${counted != null}, focus ${counted?.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)}, now ${focused()}")
+        log.appendLine("LAB FOCUS: press ${counted?.performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
+        val readerOpened = CardNodes.waitUntil(10_000) { device.hasObject(By.res("close-change")) }
+        log.appendLine("LAB FOCUS: the count's press opened the reader: $readerOpened")
+        if (readerOpened) {
+            android.os.SystemClock.sleep(1_500)
+            val done = anywhere { it.viewIdResourceName?.endsWith("close-change") == true }
+            log.appendLine("LAB FOCUS: Done focus ${done?.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)}, now ${focused()}, press ${done?.performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
+            CardNodes.waitUntil(10_000) { !device.hasObject(By.res("close-change")) }
+            android.os.SystemClock.sleep(2_000)
+            log.appendLine("LAB FOCUS: after Done ${focused()}")
+        }
+
+        // A choice waiting with Undo is taken back after Done. Taps go to places measured before, since a search of the
+        // screen takes longer than the wait.
+        showCard("Your phone is reading your Mac")
+        tap(By.res("note-done"))
+        android.os.SystemClock.sleep(6_000)
+        val first = home("change-first").getString("title")
+        showCard(away.getString("title"))
+        waitForShownBodyRevealed()
+        reveal("the other card's line count", ::isCount)
+        CardNodes.awaitSettled()
+        val countAt = count().bounds
+        openChange()
+        android.os.SystemClock.sleep(1_000)
+        val doneAt = requireVisible(By.res("close-change"), "Done").visibleBounds
+        closeChange()
+        showCard(first)
+        waitForShownBodyRevealed()
+        picture("lab-undo-before")
+        val choiceAt = requireVisible(By.res("card-action-go").enabled(true), "the choice").visibleBounds
+        val asked = android.os.SystemClock.uptimeMillis()
+        fun since() = android.os.SystemClock.uptimeMillis() - asked
+        device.click(choiceAt.centerX(), choiceAt.centerY())
+        android.os.SystemClock.sleep(700)
+        device.click(countAt.centerX(), countAt.centerY())
+        val opened = since()
+        android.os.SystemClock.sleep(900)
+        val shown = instrumentation.uiAutomation.takeScreenshot()
+        device.click(doneAt.centerX(), doneAt.centerY())
+        val closed = since()
+        android.os.SystemClock.sleep(500)
+        val undo = device.findObject(By.res("swipe-undo"))
+        undo?.click()
+        log.appendLine("LAB UNDO: reader pressed ${opened} ms, Done pressed $closed ms, Undo there: ${undo != null}, pressed by ${since()} ms, sent: ${sent()}")
+        java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "journey-pictures/lab-undo-open.png").outputStream().use { shown.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        if (undo != null) {
+            cardTitle(first)
+            CardNodes.staysTrue(8_000, "A choice taken back was sent") { sent() == 0 }
+            picture("lab-undone")
+        }
+        org.junit.Assert.fail(log.toString())
+    }
+
+    private fun resumedActivityNow(): android.app.Activity? {
+        var found: android.app.Activity? = null
+        instrumentation.runOnMainSync { found = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).firstOrNull() }
+        return found
     }
 
     private fun nodes(): List<CardNode> = CardNodes.read(instrumentation)

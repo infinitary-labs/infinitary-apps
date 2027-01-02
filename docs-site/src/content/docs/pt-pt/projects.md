@@ -172,6 +172,7 @@ Instale a app de contentores e mantenha-a aberta em cada computador que executa 
 O Antigravity executa os comandos no próprio computador, por isso não aceita tarefas num projeto destes.
 Num Mac com processador Apple, a lista também oferece uma máquina virtual com Linux ou com macOS no **Tart**, cuja instalação fica a seu cargo. A de macOS já traz o Xcode.
 A primeira máquina virtual de um computador descarrega o respetivo sistema, muitas vezes com dezenas de gigabytes, e o macOS permite no máximo duas máquinas virtuais com macOS ao mesmo tempo em cada Mac.
+Num computador com Linux e KVM, oferece uma máquina virtual com Linux no **Lima**. Se faltar alguma coisa, **Executa dentro de** diz o que é, com o comando a executar.
 Num PC com Windows, o **WSL** e o **Hyper-V** dão antes a cada tarefa um Linux próprio, com a cópia da tarefa lá dentro.
 Se o Windows ainda não tiver um deles ativado, ou ainda não deixar a sua conta usar o Hyper-V, a tarefa não começa e indica o comando a executar no PowerShell.
 O Claude também não aceita tarefas aí, porque as ferramentas dele trabalham nos ficheiros do computador.

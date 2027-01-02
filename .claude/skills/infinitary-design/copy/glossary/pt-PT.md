@@ -370,7 +370,7 @@ Words that mark Brazilian Portuguese stay out: "arquivo", "tela", "usuário", "e
 | user (another user account on this computer) | utilizador | "as {user}" is "como {user}", as in "A executar como outro utilizador". |
 | version (replaces SHA, hash) | versão | Feminine, and a bare {version} takes the article: "a {version}", "uma versão mais nova". |
 | video generation, video (Settings > Intelligence list) | geração de vídeos, vídeo | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
-| virtual machine (Runs in) | máquina virtual | Tart and its systems keep their own names. |
+| virtual machine (Runs in) | máquina virtual | Tart, its systems and Lima keep their own names. |
 | vote (on a shared card's options) | voto, votar | Voting is "a votação". |
 | waiting on others (sub-line under Working) | à espera de outras pessoas |  |
 | warm working copy | cópia de trabalho já preparada |  |

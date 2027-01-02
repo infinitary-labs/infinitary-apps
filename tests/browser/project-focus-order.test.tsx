@@ -80,7 +80,7 @@ test("an open row keeps every pill still while the board changes, and the next o
   // Still folding: the row never left the bar before it opened again.
   expect(document.querySelector("[data-project-focus-row]")).not.toBeNull();
   projectFocus.setOpen(true);
-  await rowOpen().not.toBeNull();
+  await rowOpen();
   expect(order().slice(0, 3)).toEqual(["all", "DOC", "HAR"]);
 
   expect([...new Set(bridge.unanswered)]).toEqual([]);

@@ -125,8 +125,10 @@ export async function openBoard(prepare?: (bridge: FakeBridge) => void) {
   return { bridge, push };
 }
 
-export const rowOpen = () =>
-  expect.poll(() => document.querySelector('[data-project-focus="open"]'));
+/** Once the desktop's row reads as open. */
+export async function rowOpen(): Promise<void> {
+  await expect.poll(() => document.querySelector('[data-project-focus="open"]')).not.toBeNull();
+}
 
 /** Once the row's own motion has ended. */
 async function atRest(): Promise<void> {
@@ -137,7 +139,7 @@ async function atRest(): Promise<void> {
 /** The desktop's row, open with its +N menu. */
 export async function openRow(): Promise<void> {
   await userEvent.click(part("[data-project-focus-pill]"));
-  await rowOpen().not.toBeNull();
+  await rowOpen();
   await userEvent.click(part("[data-project-focus-more]"));
   await expect.poll(() => document.querySelector("[data-project-focus-menu]")).not.toBeNull();
   await atRest();

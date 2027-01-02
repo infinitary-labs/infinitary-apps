@@ -415,7 +415,8 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   ]) {
     if (!back()) await userEvent.click(button("Chat"));
     await turnedTo("back");
-    await userEvent.click(press());
+    // Pressed as an element: the browser's tool waits for a held button to be released.
+    press().click();
     await turnedTo("face");
   }
   // The held default also moves focus into the body, to the question.

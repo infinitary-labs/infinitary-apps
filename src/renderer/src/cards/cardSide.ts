@@ -4,9 +4,10 @@ import { secretKeepFields } from "@shared/secrets";
 /**
  * Which side of a card a phone's screen shows, and what came while the other
  * one faced (docs/browser-door.md, "On a phone's screen"): the phone apps'
- * `PhoneCardSide`. Only the person's own act turns a card, so an arriving
- * reply goes through `threadHeard`, which never does, and a revision through
- * nothing here: what it changed is read off the card (`changedBehind`).
+ * `PhoneCardSide`. Only the person's own act turns a card, but for a refused
+ * reply that leaves it no back: an arriving reply goes through `threadHeard`,
+ * which turns a card for nothing else, and a revision through nothing here:
+ * what it changed is read off the card (`changedBehind`).
  */
 export type CardSide = {
   /** The thread shows, on the card's back. */

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "crew-stage-negative-radius",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "The crew stage no longer stops on a glow sized below zero",
+      "body": "The drawing behind the crew ring could hand the canvas a glow radius below zero, which the canvas refuses with an error and stops that frame's drawing. Every glow and ring radius it derives from a crewmate's size, spark, flicker or breath now stops at zero, so a frame with a shrunken or folded glyph paints nothing for that glow instead of throwing. Nothing changes when the numbers are ordinarily positive, as they are on screen today.",
+      "noPicture": "No screen changes: positive sizes paint exactly as before; only a radius that would have thrown is now kept at zero.",
+      "noDocsSite": "No page describes glow radii on the crew stage.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

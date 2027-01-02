@@ -1,5 +1,5 @@
 import { BATCH_GATE } from "@shared/batchGate";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   type CrewColors,
   crewmateLight,
@@ -8,6 +8,7 @@ import {
   solidFor,
   TIER_SOLIDS,
 } from "./crewmate";
+import { drawWebCrewmate } from "./crewWebPaint";
 import type { CrewmateFrame } from "./orbit";
 
 const colors: CrewColors = { accent: [127, 220, 255], hot: [255, 162, 87], boost: 1 };
@@ -123,6 +124,8 @@ function recordingContext() {
   const dashes: number[][] = [];
   let dash: number[] = [];
   const fills: { style: string; alpha: number }[] = [];
+  /** Every radial gradient's outer radius: a real canvas throws on a negative one. */
+  const gradients: number[] = [];
   /** Every call in order, with its arguments: two identical logs paint identical pixels. */
   const log: string[] = [];
   const ctx = {
@@ -131,7 +134,20 @@ function recordingContext() {
     globalAlpha: 1,
     lineWidth: 1,
     lineCap: "butt",
-    createRadialGradient: () => ({ addColorStop: () => {} }),
+    createRadialGradient: (
+      _x: number,
+      _y: number,
+      _r0: number,
+      _x2: number,
+      _y2: number,
+      r1: number,
+    ) => {
+      gradients.push(r1);
+      return { addColorStop: () => {} };
+    },
+    createLinearGradient: () => ({ addColorStop: () => {} }),
+    closePath: () => {},
+    drawImage: () => {},
     save: () => {},
     restore: () => {},
     beginPath: () => {},
@@ -155,7 +171,15 @@ function recordingContext() {
       log.push(`S${String(ctx.strokeStyle)}@${ctx.globalAlpha}/${ctx.lineWidth}`);
     },
   };
-  return { ctx: ctx as unknown as CanvasRenderingContext2D, strokes, fills, log, dashes, arcs };
+  return {
+    ctx: ctx as unknown as CanvasRenderingContext2D,
+    strokes,
+    fills,
+    log,
+    dashes,
+    arcs,
+    gradients,
+  };
 }
 
 const settled: CrewmateFrame = {
@@ -325,6 +349,78 @@ describe("a crewmate's solid follows the slot it is served on", () => {
       expect(lit.strokes.some((s) => whiteHot(s.style))).toBe(true);
       expect(new Set(lit.strokes.map((s) => s.style)).size).toBeGreaterThan(2);
       expect(sum(lit.strokes)).toBeGreaterThan(sum(rest.strokes) * 1.5);
+    }
+  });
+});
+
+// A real canvas throws an IndexSizeError on a negative radius, in
+// createRadialGradient and in arc alike. Every radius the painter derives
+// from a frame's size, spark, flicker or breath is kept at zero or above,
+// whatever those numbers hold: a negative glyph size, a spark on a shrunken
+// glyph, a flicker past -4.75 (its spill turns the work halo inside out) or
+// a breath below -16 (its swell turns the captain ring) must never throw.
+describe("no radius the crewmate painter hands the canvas is negative", () => {
+  it("keeps every gradient and arc radius at zero or above for hostile frames", () => {
+    for (const size of [-30, 0, 30])
+      for (const spark of [0, 1])
+        for (const flicker of [0, -50])
+          for (const captainBreath of [-100, 0.5]) {
+            const rec = recordingContext();
+            const frame: CrewmateFrame = {
+              ...settled,
+              size,
+              spark,
+              flicker,
+              captainBreath,
+              captain: 1,
+              star: 1,
+              twinkle: 1,
+              wait: 1,
+              work: 1,
+              trail: [
+                { x: 100, y: 0 },
+                { x: 90, y: 0 },
+              ],
+            };
+            drawCrewmate(rec.ctx, frame, 0, 0, colors, 5_000);
+            const where = `size ${size}, spark ${spark}, flicker ${flicker}, breath ${captainBreath}`;
+            expect(rec.gradients.length, where).toBeGreaterThan(0);
+            for (const r of rec.gradients)
+              expect(r, `gradient radius (${where})`).toBeGreaterThanOrEqual(0);
+            for (const arc of rec.arcs)
+              expect(arc.r, `arc radius (${where})`).toBeGreaterThanOrEqual(0);
+          }
+  });
+
+  // The web painter (./crewWebPaint.ts) draws the same glyphs as points of
+  // light: its inspected disc and its captain ring take their radii from the
+  // frame's size and breath too, and a negative one throws the same way.
+  it("keeps the web painter's disc and captain-ring radii at zero or above", () => {
+    // The glow sprite is a real canvas in the app; a context-less stand-in paints nothing.
+    vi.stubGlobal("document", { createElement: () => ({ getContext: () => null }) });
+    try {
+      for (const [where, frame, inspected] of [
+        [
+          "inspected disc, negative size",
+          { ...settled, size: -30, web: { blend: 1, flash: 0 } },
+          true,
+        ],
+        [
+          "captain ring, breath -100",
+          { ...settled, captain: 1, captainBreath: -100, web: { blend: 1, flash: 0 } },
+          false,
+        ],
+      ] as const) {
+        const rec = recordingContext();
+        drawWebCrewmate(rec.ctx, frame, 0, 0, colors, 5_000, inspected);
+        expect(rec.arcs.length, where).toBeGreaterThan(0);
+        for (const arc of rec.arcs)
+          expect(arc.r, `arc radius (${where})`).toBeGreaterThanOrEqual(0);
+        for (const r of rec.gradients)
+          expect(r, `gradient radius (${where})`).toBeGreaterThanOrEqual(0);
+      }
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });

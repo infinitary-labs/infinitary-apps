@@ -86,6 +86,8 @@ export type Solid = {
 };
 
 const dist = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+/** A radius handed to the canvas: a real canvas throws on a negative one, in createRadialGradient and arc alike, so every derived radius stops at zero. */
+export const canvasRadius = (value: number): number => Math.max(0, value);
 const onSphere = ([x, y, z]: Vec3): Vec3 => {
   const n = Math.hypot(x, y, z);
   return [x / n, y / n, z / n];
@@ -297,7 +299,7 @@ function drawCaptainRing(
   const k = (f.captain ?? 0) * f.alpha * f.unfold;
   if (k <= 0.01) return;
   const b = f.captainBreath ?? 0.5;
-  const haloR = f.size * CAPTAIN_LIGHT.haloReach;
+  const haloR = canvasRadius(f.size * CAPTAIN_LIGHT.haloReach);
   const haloA = CAPTAIN_LIGHT.halo * (0.4 + 0.6 * b) * k;
   if (haloA > 0.005) {
     const g = ctx.createRadialGradient(px, py, 0, px, py, haloR);
@@ -308,7 +310,7 @@ function drawCaptainRing(
     ctx.arc(px, py, haloR, 0, TAU);
     ctx.fill();
   }
-  const r = f.size * CAPTAIN_LIGHT.ring * (1 + CAPTAIN_LIGHT.swell * (b - 0.5));
+  const r = canvasRadius(f.size * CAPTAIN_LIGHT.ring * (1 + CAPTAIN_LIGHT.swell * (b - 0.5)));
   ctx.globalAlpha = 1;
   ctx.lineCap = "round";
   ctx.strokeStyle = rgba(
@@ -345,12 +347,18 @@ function drawWaitRing(
     ctx.strokeStyle = rgba(colors.accent, BATCH_GATE.alpha * k * colors.boost);
     for (const center of [0, Math.PI]) {
       ctx.beginPath();
-      ctx.arc(px, py, f.size * BATCH_GATE.ring, center - half + turn, center + half + turn);
+      ctx.arc(
+        px,
+        py,
+        canvasRadius(f.size * BATCH_GATE.ring),
+        center - half + turn,
+        center + half + turn,
+      );
       ctx.stroke();
     }
     return;
   }
-  const r = f.size * WAIT_LIGHT.ring;
+  const r = canvasRadius(f.size * WAIT_LIGHT.ring);
   const dash = (TAU * r) / WAIT_LIGHT.dashes;
   ctx.lineCap = "butt";
   ctx.globalAlpha = 1;
@@ -395,7 +403,7 @@ function drawGlint(
   const tw = f.twinkle ?? 0;
   const color = starColor(f, colors);
   const a = on * (FIXED_STARS.light + FIXED_STARS.twinkleLight * tw) * colors.boost;
-  const s = f.size;
+  const s = canvasRadius(f.size);
   const long = FIXED_STARS.rays * s * (1 + FIXED_STARS.twinkleLength * tw);
   ctx.globalAlpha = 1;
   const glow = ctx.createRadialGradient(px, py, 0, px, py, s);
@@ -445,7 +453,7 @@ export function drawGalaxyDust(
     if (mote.alpha <= 0.005) continue;
     ctx.fillStyle = rgba(mixRgb(colors.accent, quiet, mote.tint), mote.alpha * colors.boost);
     ctx.beginPath();
-    ctx.arc(cx + mote.x, cy + mote.y, mote.size, 0, TAU);
+    ctx.arc(cx + mote.x, cy + mote.y, canvasRadius(mote.size), 0, TAU);
     ctx.fill();
   }
 }
@@ -546,10 +554,10 @@ export function drawCrewmate(
       if (!ghost) continue;
       ctx.fillStyle = rgba(bright, (0.55 - g * 0.15) * f.spark * f.alpha);
       ctx.beginPath();
-      ctx.arc(cx + ghost.x, cy + ghost.y, (2.2 - g * 0.4) * (s / 30), 0, TAU);
+      ctx.arc(cx + ghost.x, cy + ghost.y, canvasRadius((2.2 - g * 0.4) * (s / 30)), 0, TAU);
       ctx.fill();
     }
-    const sr = 2.8 * f.spark * (s / 30) + 0.6;
+    const sr = canvasRadius(2.8 * f.spark * (s / 30) + 0.6);
     const halo = ctx.createRadialGradient(px, py, 0, px, py, sr * 4);
     halo.addColorStop(0, rgba(colors.accent, 0.35 * f.spark * f.alpha));
     halo.addColorStop(1, rgba(colors.accent, 0));
@@ -575,7 +583,7 @@ export function drawCrewmate(
   // whisper of it spills here (../flicker `glowSpill`).
   const spill = flick * FLICKER_TUNING.glowSpill;
   const haloA = (0.14 * work + 0.5 * spill) * f.alpha * f.unfold;
-  const haloR = s * (0.95 + 0.2 * spill);
+  const haloR = canvasRadius(s * (0.95 + 0.2 * spill));
   if (haloA > 0.005) {
     const g = ctx.createRadialGradient(px, py, 0, px, py, haloR);
     g.addColorStop(0, rgba(light.color, haloA));
@@ -670,7 +678,7 @@ export function drawCrewmate(
     }
     ctx.globalAlpha = Math.min(1, alpha);
     ctx.beginPath();
-    ctx.arc(P[0], P[1], 1.2 * (s / 28) * pulseK * (0.4 + 0.6 * u) * inkNode, 0, TAU);
+    ctx.arc(P[0], P[1], canvasRadius(1.2 * (s / 28) * pulseK * (0.4 + 0.6 * u) * inkNode), 0, TAU);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -795,7 +803,7 @@ export function drawConstellation(
   const r = CONSTELLATION.rootMarkPx;
   const gem = program.gem > 0;
   if (program.lit > 0.01) {
-    const reach = gem ? CONSTELLATION.gemPx * 2.6 : r * 3;
+    const reach = canvasRadius(gem ? CONSTELLATION.gemPx * 2.6 : r * 3);
     const glow = ctx.createRadialGradient(x, y, 0, x, y, reach);
     glow.addColorStop(0, rgba(colors.accent, 0.3 * program.lit));
     glow.addColorStop(1, rgba(colors.accent, 0));

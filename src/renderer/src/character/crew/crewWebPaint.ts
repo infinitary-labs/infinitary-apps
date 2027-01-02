@@ -2,6 +2,7 @@ import { clamp01, TAU } from "../face";
 import {
   CAPTAIN_LIGHT,
   type CrewColors,
+  canvasRadius,
   crewmateLight,
   drawCrewmate,
   mixRgb,
@@ -266,7 +267,7 @@ export function drawWebCrewmate(
   if (inspected && web > 0.5 && f.unfold > 0.5) {
     ctx.fillStyle = rgba(colors.bg ?? [5, 7, 13], 0.55);
     ctx.beginPath();
-    ctx.arc(px, py, f.size * 0.62, 0, TAU);
+    ctx.arc(px, py, canvasRadius(f.size * 0.62), 0, TAU);
     ctx.fill();
     drawCrewmate(
       ctx,
@@ -333,7 +334,7 @@ export function drawWebCrewmate(
     ctx.strokeStyle = rgba(colors.accent, alpha * captain * shown * colors.boost);
     ctx.lineWidth = Math.max(0.8, 1.1 * k);
     ctx.beginPath();
-    ctx.arc(px, py, n.captainRingPx * k * (1 + 0.06 * (breath - 0.5)), 0, TAU);
+    ctx.arc(px, py, canvasRadius(n.captainRingPx * k * (1 + 0.06 * (breath - 0.5))), 0, TAU);
     ctx.stroke();
   }
   const flash = flashOf(f);

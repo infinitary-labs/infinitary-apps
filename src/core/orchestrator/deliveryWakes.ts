@@ -23,6 +23,7 @@ import type { SecretAskEnded } from "../secrets/asks";
 import type { SecretBringEnded } from "../secrets/bring";
 import { failureWords, SECRETS_FILES_WORDS } from "../secrets/commandWords";
 import type { SecretGiveEnded } from "../secrets/give";
+import type { FailedModel } from "../secrets/keyPlaces";
 import type { SecretAnswerFacts } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
@@ -1669,6 +1670,58 @@ function secretsAskEndedWords(ended: SecretAskEnded): string {
 // i18n-exempt: served to the asking agent, which reads English
 export const SECRETS_GIVE_ENDED_LEAD = "Your give of a secret";
 
+/** Why a model's test with a given key failed, and what that says to change. */
+function modelTestWords({ category, status }: FailedModel): string {
+  const http = status === undefined ? "" : ` (HTTP ${status})`;
+  // i18n-exempt: served to the asking agent, which reads English
+  switch (category) {
+    case "key-rejected":
+      return `key refused${http}`;
+    case "access-refused":
+      return `access refused${http}: the key may not be allowed to use it`;
+    case "rate-limit":
+      return `rate limit${http}: the service takes no more requests for now, which is no fault of the key or the model`;
+    case "timeout":
+    case "stalled":
+      return "timeout: it took too long to answer";
+    case "network":
+    case "address":
+    case "destination":
+    case "redirect":
+    case "certificate":
+    case "certificate-policy":
+      return "unreachable: no trusted connection to the service's address";
+    case "incompatible":
+    case "malformed":
+    case "oversized":
+      return "incompatible: it did not complete the test's chat and tool call, which an unreliable model can also fail now and then";
+    case "not-found":
+      return `not found${http}: the service has no such model or address`;
+    case "server":
+      return status !== undefined && status >= 400 && status < 500
+        ? `request refused${http}: check the model's exact name`
+        : `service error${http}`;
+    case "limits":
+    case "context-limit":
+      return "token limits: state context and output that fit it";
+    case "credential":
+    case "header":
+      return "key not sent: a request cannot carry it as it is";
+    case "cancelled":
+    case "closed":
+      return "the test was stopped";
+  }
+}
+
+function failedModelsWords(failed: readonly FailedModel[]): string {
+  const byWhy = new Map<string, string[]>();
+  for (const one of failed) {
+    const why = modelTestWords(one);
+    byWhy.set(why, [...(byWhy.get(why) ?? []), one.model]);
+  }
+  return [...byWhy].map(([why, models]) => `${models.join(", ")} - ${why}`).join("; ");
+}
+
 /** How a give ended, in its asker's words, never a value nor what the program printed. */
 function secretsGiveEndedWords(ended: SecretGiveEnded): string {
   const lead = `[fm-op] ${SECRETS_GIVE_ENDED_LEAD} ${ended.give}`;
@@ -1682,6 +1735,9 @@ function secretsGiveEndedWords(ended: SecretGiveEnded): string {
     // i18n-exempt: served to the asking agent, which reads English
     if (ended.state === "given")
       return `${lead}: ${where} took ${named} as its ${ended.variable} and uses it with no further question. You never receive the value.`;
+    // i18n-exempt: served to the asking agent, which reads English
+    if (ended.state === "failed" && ended.failedModels?.length)
+      return `${lead}: the captain allowed it, but ${where} did not take ${named} as its ${ended.variable}, because the test of its models failed: ${failedModelsWords(ended.failedModels)}. The test stops at a failure, so a model not named here may be untested. ${kept} Settle what each one says before asking again with a new id.`;
     // i18n-exempt: served to the asking agent, which reads English
     if (ended.state === "failed")
       return `${lead}: the captain allowed it, but ${where} did not take ${named} as its ${ended.variable}: the service refused it or could not be reached, or something changed first. ${kept} Check which secret it needs and the settings you named before asking again with a new id.`;

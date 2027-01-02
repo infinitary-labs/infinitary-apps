@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "give-names-failed-model",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A failed key test names the model and why",
+      "body": "When a crewmate gives a kept key to a custom API connection and the test fails, it now hears which model failed and whether the key was refused, the service was unreachable or limiting requests, or the model was too slow or incompatible. It can drop or correct that model instead of sending you to Settings.",
+      "noPicture": "The cause is in the message the crewmate reads, not in a view or control.",
+      "noDocsSite": "No docs site page says what a crewmate hears when a key it gives to a connection fails its test.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

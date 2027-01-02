@@ -1018,6 +1018,9 @@ It also says whether the press adds the service or replaces a key.
 The card names the secret, what gets it, the key's name there, every address it is sent to and the reason, and says the place keeps it and uses it with no further question.
 Allow tries the key with the service first.
 A service that refuses it, or cannot be reached, leaves the place as it was with no copy kept, and the give answers `failed`.
+A `custom-api` give also names each model its test failed on, with the check's failure category and HTTP status (`failedModels`, thrown as `KeyTestFailed`).
+The asker's wake puts them in words; the service's own words stay out, since they can echo the key.
+A computer that runs work reads those models in the wake alone: `withoutFailedModels` keeps them from its status answer, whose schema is closed.
 One that takes it gets a hidden copy marked with its own `consumer`, which only that service's broker opens, and its uses ask nothing, as a typed key's do ("App services").
 While the card waits, a place that changed ends the give with nothing given: `at()` says what the target is, and a different answer means the card no longer tells the truth.
 Replace on the kept secret writes the new value into these copies too, and `replaced` lets a place forget a value it holds in memory; Forget names each place that keeps a copy.

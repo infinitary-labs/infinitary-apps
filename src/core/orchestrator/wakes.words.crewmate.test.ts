@@ -252,6 +252,33 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       words:
         "[fm-op] Your give of a secret search-key: the captain allowed it, but Brave Search did not take reference s-4f2a as its API key: the service refused it or could not be reached, or something changed first. Nothing was given, and what it was for is as it was. Check which secret it needs and the settings you named before asking again with a new id.",
     },
+    // Intent: a failed give names each model its test failed on and why, so the asker can drop
+    // an unreliable model, correct a name or wait out a rate limit.
+    {
+      name: "a give whose models failed their test",
+      wake: {
+        facts: {
+          kind: "secrets-give-ended",
+          ended: {
+            ...placed,
+            place: "custom-api",
+            connection: "Team gateway",
+            state: "failed",
+            failedModels: [
+              { model: "kimi-k3.1-pro", category: "rate-limit", status: 429 },
+              { model: "glm-5.3-flash", category: "incompatible" },
+              { model: "ergo", category: "rate-limit", status: 429 },
+              { model: "qwen4-35b-a3b", category: "server", status: 400 },
+              { model: "gemma4", category: "stalled" },
+              { model: "glm-5.4", category: "network" },
+              { model: "gpt-oss-120b", category: "key-rejected", status: 401 },
+            ],
+          },
+        },
+      },
+      words:
+        "[fm-op] Your give of a secret search-key: the captain allowed it, but Team gateway did not take reference s-4f2a as its API key, because the test of its models failed: kimi-k3.1-pro, ergo - rate limit (HTTP 429): the service takes no more requests for now, which is no fault of the key or the model; glm-5.3-flash - incompatible: it did not complete the test's chat and tool call, which an unreliable model can also fail now and then; qwen4-35b-a3b - request refused (HTTP 400): check the model's exact name; gemma4 - timeout: it took too long to answer; glm-5.4 - unreachable: no trusted connection to the service's address; gpt-oss-120b - key refused (HTTP 401). The test stops at a failure, so a model not named here may be untested. Nothing was given, and what it was for is as it was. Settle what each one says before asking again with a new id.",
+    },
     {
       name: "a give the app's close cut off at a service",
       wake: { facts: { kind: "secrets-give-ended", ended: { ...placed, state: "unknown" } } },

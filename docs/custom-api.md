@@ -482,6 +482,9 @@ The give names a saved connection, or adds one by its address, protocol, models 
 Plain `http` is taken only for an address on this computer, since sending a key over it elsewhere is the person's own approval in the form.
 A new connection's models take the token limits its server's list states; the give states `context` and `output` for a server that lists none, and a model with neither fails its check, as in the form.
 It runs the check Save runs, with every model of the connection, and saves only when each passes.
+One that fails tells its asker which models failed and why, such as a refused name or a tool call left undone.
+A rate limit is named once the model's second try met it too, or when another model's failure ended the run.
+The run stops at a failure, so the other models may be untested.
 A connection whose key comes from a token command, or that waits to be approved again, takes none, and one that follows another computer's settings takes no new header.
 
 A give keeps the connection's current name and does not wait for the crew.

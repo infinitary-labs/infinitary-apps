@@ -1,3 +1,4 @@
+import type { CustomApiFailureCategory } from "@shared/customApi";
 import type { SecretConsumer } from "@shared/secrets";
 import type { IntegrationCaller } from "../integrations/binding";
 import type { BrokerInput } from "./brokers";
@@ -42,7 +43,8 @@ export type KeyPlaceTarget = {
   at(): BrokerInput;
   /**
    * Try the key with the service, then keep it and save its reference; throws
-   * with nothing changed when the service refuses it or cannot be reached.
+   * with nothing changed when the service refuses it or cannot be reached,
+   * as `KeyTestFailed` where the place can name the models that failed.
    */
   give(key: GivenKey): Promise<void>;
 };
@@ -57,6 +59,16 @@ export type GivenKey = {
    */
   keep(label: string, consumer?: SecretConsumer): Promise<string>;
 };
+
+/** A model that failed its test with the key: closed facts only, since a service's own words could echo the key. */
+export type FailedModel = { model: string; category: CustomApiFailureCategory; status?: number };
+
+export class KeyTestFailed extends Error {
+  constructor(readonly models: readonly FailedModel[]) {
+    // i18n-exempt: never shown; the asker reads the models it names
+    super("The key's test failed.");
+  }
+}
 
 /** Why a place takes no key as asked: what passes, in words served to the asking agent. */
 export type KeyPlaceRefused = { refused: string };

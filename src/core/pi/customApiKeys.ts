@@ -10,7 +10,12 @@ import type { SecretConsumer } from "@shared/secrets";
 import type { IntegrationKeys } from "../integrations/secrets";
 import type { SecretBroker } from "../secrets/brokers";
 import { canonical, sha256 } from "../secrets/custody";
-import type { KeyPlace, KeyPlaceRefused, KeyPlaceTarget } from "../secrets/keyPlaces";
+import {
+  type KeyPlace,
+  type KeyPlaceRefused,
+  type KeyPlaceTarget,
+  KeyTestFailed,
+} from "../secrets/keyPlaces";
 import type { AccountRecord } from "./accountRecord";
 import type { CustomApiAccountOwner } from "./customApiAccounts";
 import { assertCustomHeaders } from "./customApiPolicy";
@@ -138,7 +143,15 @@ function place(deps: CustomApiKeysDeps): KeyPlace {
     // i18n-exempt: never shown; a give that throws says only that the connection did not take the key
     if (!draftId) throw new Error("The connection did not take the key.");
     try {
-      await custom.checkAll(draftId);
+      const failed = await custom.checkAll(draftId);
+      if (failed.length)
+        throw new KeyTestFailed(
+          failed.map(({ model, failure: { category, status } }) => ({
+            model,
+            category,
+            ...(status === undefined ? {} : { status }),
+          })),
+        );
       custom.keepIn(draftId, header, await keep());
       await deps.save(draftId);
     } catch (error) {

@@ -31,7 +31,7 @@ export function startPairedBrowsers(
     dir: join(input.paths.userData, "browsers"),
     computer: notify.computer,
     tailscaleCommand: tailscaleAppCommand(input.app.packaged, process.env),
-    tailscaleHelper: resolveTailscaleBinary(input.app),
+    tailscaleHelper: () => resolveTailscaleBinary(input.app),
     ...(standIns.browserDoorPort !== undefined ? { port: standIns.browserDoorPort } : {}),
     ...(standIns.browserPushService ? { pushService: standIns.browserPushService } : {}),
     allows: windowsAllowed,

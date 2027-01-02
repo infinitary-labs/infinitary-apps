@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "tailscale-helper-written-late",
+      "kind": "fix",
+      "title": "Built-in Tailscale starts after a Windows update",
+      "body": "An update could open Infinitary before its Tailscale program was in place, leaving built-in Tailscale off until you restarted. Infinitary now looks for the program again and starts it.",
+      "area": "devices",
+      "noPicture": "A reliability fix: the Tailscale row looks as it does on any working start.",
+      "noDocsSite": "No steps or settings change; built-in Tailscale behaves as the pages already describe.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

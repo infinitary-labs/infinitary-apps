@@ -16,6 +16,17 @@ export interface TailscaleBinaryLocation {
   readonly projectRoot?: string;
 }
 
+/**
+ * The helper's path, or null when there is none. A function is asked again at
+ * each use: an update on Windows can start the app before its installer has
+ * written the helper.
+ */
+export type TailscaleBinary = string | null | (() => string | null);
+
+export function tailscaleBinaryNow(binary: TailscaleBinary): string | null {
+  return typeof binary === "function" ? binary() : binary;
+}
+
 function isExecutable(filePath: string, platform: NodeJS.Platform): boolean {
   if (!existsSync(filePath)) return false;
   if (platform === "win32") return true;

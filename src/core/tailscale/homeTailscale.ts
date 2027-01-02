@@ -1,10 +1,9 @@
 import { someRemoteAllowed } from "@shared/remoteAccess";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
-import type { HostCapabilities } from "../host";
 import type { AppPaths } from "../paths";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
-import { resolveTailscaleBinary } from "./binary";
+import { resolveTailscaleBinary, type TailscaleBinaryLocation } from "./binary";
 import { TailscaleService } from "./tailscaleService";
 
 /**
@@ -21,7 +20,7 @@ export function startHomeTailscale({
 }: {
   policy: Pick<ManagedPolicyOwner, "current" | "subscribe">;
   paths: Pick<AppPaths, "userData">;
-  host: Pick<HostCapabilities, "app">;
+  host: { readonly app: TailscaleBinaryLocation };
   devices: Pick<HomeDevices["pairing"], "port" | "offerTailscale" | "notifyAddressesChanged">;
   computerName: () => string;
   emit: CoreEventSink;
@@ -31,7 +30,7 @@ export function startHomeTailscale({
   const tailscale = new TailscaleService({
     remoteAccessDisabled,
     userDataDir: paths.userData,
-    binaryPath: resolveTailscaleBinary(host.app),
+    binaryPath: () => resolveTailscaleBinary(host.app),
     listenPort: devices.port,
     role: "home",
     computerName,

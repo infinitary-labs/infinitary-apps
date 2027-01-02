@@ -13,6 +13,7 @@ import {
 } from "@shared/browsers";
 import type { FrameMountAnswer, FrameMountRequest } from "@shared/plugins/frameDocument";
 import { TAILSCALE_CONSOLE_ACCESS_URL, TAILSCALE_CONSOLE_DNS_URL } from "@shared/tailscale";
+import { type TailscaleBinary, tailscaleBinaryNow } from "../tailscale/binary";
 import { AnyDeviceSwitch } from "./anyDeviceSwitch";
 import { listenThroughApp } from "./appAnyDevice";
 import { BrowserPairing } from "./browserPairing";
@@ -80,7 +81,7 @@ export type HomeBrowserDoorOptions = {
   /** The Tailscale app's command on this computer, or null where none is installed, looked for off the main thread. */
   tailscaleCommand: Promise<string | null>;
   /** Infinitary's own Tailscale helper, which ends what it has the app open (`appAnyDevice.ts`), or null where there is none. */
-  tailscaleHelper?: string | null;
+  tailscaleHelper?: TailscaleBinary;
   /** Whether the organization's policy allows other computers' windows, which a browser is, here or over Tailscale. */
   allows: () => boolean;
   emit: (view: BrowsersView) => void;
@@ -286,7 +287,7 @@ export class HomeBrowserDoor {
             return device.listen(TAILNET_DOOR_PORT, accept, { anyDevice: true, signal });
           }
           const command = await this.options.tailscaleCommand;
-          const holder = this.options.tailscaleHelper;
+          const holder = tailscaleBinaryNow(this.options.tailscaleHelper ?? null);
           if (!command || !holder) throw new Error("no Tailscale app to ask");
           return listenThroughApp({ command, holder, name, accept, signal });
         }, signal),

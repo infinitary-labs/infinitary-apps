@@ -226,4 +226,109 @@ describe("DeviceTailscaleHub", () => {
     hub.devicesChanged();
     expect(hub.list()).toEqual([]);
   });
+
+  // An update on Windows can start a computer's app before its installer has written the helper.
+  it("asks again for a switch that was off without its helper when Settings reads the rows", async () => {
+    const devices: DeviceView[] = [
+      makeDevice({ id: "work-1", name: "Linux Box", kind: "work" }),
+      makeDevice({ id: "view-1", name: "Air", kind: "view" }),
+    ];
+    const missing: TailscaleStatus = { ...OFF, available: false };
+    const workAsk = vi.fn(async () => OFF);
+    const viewAsk = vi.fn(async () => ({ result: OFF }));
+    const emitted: DeviceTailscale[][] = [];
+    const hub = new DeviceTailscaleHub({
+      devices: () => devices,
+      work: {
+        ask: workAsk,
+        inReach: (id) => id === "work-1",
+        version: (id) => (id === "work-1" ? VERSION_WITH_TAILNET : undefined),
+        viewSupports: (id) => id === "view-1",
+      },
+      hasView: (id) => id === "view-1",
+      viewWindows: { ask: viewAsk },
+      emit: (_channel, payload) => emitted.push(payload as DeviceTailscale[]),
+    });
+    hub.reportedFromWork("work-1", missing);
+    hub.reportedFromView("view-1", missing);
+
+    hub.read();
+    await vi.waitFor(() =>
+      expect(emitted.at(-1)).toEqual([
+        { deviceId: "work-1", status: OFF },
+        { deviceId: "view-1", status: OFF },
+      ]),
+    );
+    expect(workAsk).toHaveBeenCalledWith("work-1", "inf:tailscale:status", []);
+    expect(viewAsk).toHaveBeenCalledWith(
+      { deviceId: "view-1", name: "Air" },
+      "inf:devices:local-tailscale:get",
+      [],
+    );
+
+    // A row that has its helper is not asked about again.
+    hub.read();
+    expect(workAsk).toHaveBeenCalledTimes(1);
+    expect(viewAsk).toHaveBeenCalledTimes(1);
+  });
+
+  /** A hub whose computers answer a read of their status only once the test says so. */
+  function heldHub(devices: DeviceView[], windowOpen: (id: string) => boolean) {
+    let release: (status: TailscaleStatus) => void = () => {};
+    const held = new Promise<TailscaleStatus>((resolve) => {
+      release = resolve;
+    });
+    const hub = new DeviceTailscaleHub({
+      devices: () => devices,
+      work: {
+        ask: async () => held,
+        inReach: (id) => devices.some((device) => device.id === id && device.kind !== "view"),
+        version: () => VERSION_WITH_TAILNET,
+        viewSupports: () => true,
+      },
+      hasView: windowOpen,
+      viewWindows: { ask: async () => ({ result: await held }) },
+      emit: () => {},
+    });
+    const answer = async (status: TailscaleStatus) => {
+      release(status);
+      await new Promise((next) => setImmediate(next));
+    };
+    return { hub, answer };
+  }
+
+  it.each([
+    { route: "window", kind: "view" as const, window: true },
+    { route: "work helper", kind: "work" as const, window: false },
+  ])(
+    "keeps a status that arrived while its $route was still answering an earlier read",
+    async ({ kind, window }) => {
+      const { hub, answer } = heldHub([makeDevice({ id: "air", name: "Air", kind })], () => window);
+      const report = (status: TailscaleStatus) =>
+        window ? hub.reportedFromView("air", status) : hub.reportedFromWork("air", status);
+      report({ ...OFF, available: false });
+      hub.read();
+
+      report(RUNNING);
+      await answer(OFF);
+      expect(hub.list()).toEqual([{ deviceId: "air", status: RUNNING }]);
+    },
+  );
+
+  it("does not take the answer of a window that has closed since the read", async () => {
+    let open = false;
+    const missing: TailscaleStatus = { ...OFF, available: false };
+    const { hub, answer } = heldHub(
+      [makeDevice({ id: "mac-1", name: "Studio", kind: "mac" })],
+      () => open,
+    );
+    hub.reportedFromWork("mac-1", missing);
+    open = true;
+    hub.read();
+
+    open = false;
+    hub.devicesChanged();
+    await answer(RUNNING);
+    expect(hub.list()).toEqual([{ deviceId: "mac-1", status: missing }]);
+  });
 });

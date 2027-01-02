@@ -15,6 +15,7 @@ import {
   tailscaleTargetsOf,
 } from "@shared/tailscale";
 import { hostEnv } from "../hostEnv";
+import { type TailscaleBinary, tailscaleBinaryNow } from "./binary";
 import { tagTailscaleCaller } from "./callerTag";
 
 const HEADER_MAX_BYTES = 4096;
@@ -118,8 +119,8 @@ export interface TailscaleServiceOptions {
   readonly remoteAccessDisabled?: () => boolean;
   /** App userData directory; private Tailscale state lives under `<userDataDir>/tailscale` (0700). */
   readonly userDataDir: string;
-  /** Path to the `infinitary-tailscale` binary, or null when unavailable. */
-  readonly binaryPath: string | null;
+  /** The `infinitary-tailscale` binary. */
+  readonly binaryPath: TailscaleBinary;
   /** Port the built-in Tailscale device listens on (0 for dial-only mode). */
   readonly listenPort: number;
   /** Returns this computer's display name (used for `infinitary-<name>`). */
@@ -491,7 +492,7 @@ export class TailscaleService {
       options.writeEnabled ??
       ((enabled) => writeTailscaleEnabledFile(options.userDataDir, enabled));
     const enabled = !this.options.remoteAccessDisabled?.() && this.readEnabledFn();
-    const available = this.options.binaryPath !== null;
+    const available = this.available();
     this.current = {
       ...DEFAULT_TAILSCALE_STATUS,
       enabled,
@@ -512,6 +513,10 @@ export class TailscaleService {
 
   /** Current snapshot of the built-in Tailscale device. */
   status(): TailscaleStatus {
+    // While off nothing retries, and Settings disables the switch without a helper, so each read looks again.
+    if (!this.current.enabled && !this.current.available && this.available()) {
+      this.updateStatus({ ...this.current, available: true });
+    }
     return this.current;
   }
 
@@ -553,7 +558,7 @@ export class TailscaleService {
       this.updateStatus({
         ...DEFAULT_TAILSCALE_STATUS,
         enabled: false,
-        available: this.options.binaryPath !== null,
+        available: this.available(),
         state: "off",
       });
       if (this.role === "work" && !this.closing) {
@@ -561,11 +566,12 @@ export class TailscaleService {
       }
       return;
     }
+    const available = this.available();
     this.updateStatus({
       ...this.current,
       enabled: true,
-      available: this.options.binaryPath !== null,
-      state: this.options.binaryPath ? "starting" : "error",
+      available,
+      state: available ? "starting" : "error",
       error: undefined,
     });
     await this.startHelper();
@@ -581,7 +587,7 @@ export class TailscaleService {
       this.updateStatus({
         ...DEFAULT_TAILSCALE_STATUS,
         enabled: false,
-        available: this.options.binaryPath !== null,
+        available: this.available(),
         state: "off",
       });
       await stopped;
@@ -593,7 +599,7 @@ export class TailscaleService {
     this.updateStatus({
       ...this.current,
       enabled: true,
-      available: this.options.binaryPath !== null,
+      available: this.available(),
       state: "starting",
       error: undefined,
     });
@@ -684,7 +690,7 @@ export class TailscaleService {
       const stopped = this.stopHelper(true);
       this.updateStatus({
         ...DEFAULT_TAILSCALE_STATUS,
-        available: this.options.binaryPath !== null,
+        available: this.available(),
       });
       await stopped;
     } else {
@@ -697,6 +703,10 @@ export class TailscaleService {
   async close(immediately = false): Promise<void> {
     this.closing = true;
     await this.stopHelper(immediately);
+  }
+
+  private available(): boolean {
+    return tailscaleBinaryNow(this.options.binaryPath) !== null;
   }
 
   private async startHelper(): Promise<void> {
@@ -716,18 +726,17 @@ export class TailscaleService {
 
   private async doStartHelper(): Promise<void> {
     if (this.closing || this.options.remoteAccessDisabled?.()) return;
-    if (!this.options.binaryPath) {
-      this.updateStatus({
-        ...this.current,
-        enabled: true,
-        available: false,
-        state: "error",
-      });
-      return;
-    }
-
     await this.stopHelper();
     if (this.closing || !this.current.enabled || this.options.remoteAccessDisabled?.()) return;
+
+    const binary = tailscaleBinaryNow(this.options.binaryPath);
+    // The look that picks the program answers for it: an earlier look may have missed it, and a
+    // caller refuses a helper the status calls unavailable.
+    this.updateStatus({ ...this.current, available: binary !== null });
+    if (!binary) {
+      this.helperDown();
+      return;
+    }
 
     const stateDir = join(this.options.userDataDir, "tailscale");
     try {
@@ -747,7 +756,7 @@ export class TailscaleService {
         this.updateStatus({
           ...DEFAULT_TAILSCALE_STATUS,
           enabled: true,
-          available: this.options.binaryPath !== null,
+          available: this.available(),
           state: "off",
         });
         this.startWorkYieldWatch();
@@ -800,7 +809,7 @@ export class TailscaleService {
     }
 
     const env = hostEnv({ TS_NO_LOGS_NO_SUPPORT: "true" });
-    const child = spawn(this.options.binaryPath, [], {
+    const child = spawn(binary, [], {
       stdio: ["pipe", "pipe", "pipe"],
       env,
     });
@@ -1060,7 +1069,7 @@ export class TailscaleService {
         this.updateStatus({
           ...DEFAULT_TAILSCALE_STATUS,
           enabled: false,
-          available: this.options.binaryPath !== null,
+          available: this.available(),
           state: "off",
         });
         void this.stopHelper().then(() => {
@@ -1075,7 +1084,7 @@ export class TailscaleService {
         this.updateStatus({
           ...DEFAULT_TAILSCALE_STATUS,
           enabled: true,
-          available: this.options.binaryPath !== null,
+          available: this.available(),
           state: "off",
         });
         void this.stopHelper().then(() => {
@@ -1103,7 +1112,7 @@ export class TailscaleService {
           this.updateStatus({
             ...DEFAULT_TAILSCALE_STATUS,
             enabled: false,
-            available: this.options.binaryPath !== null,
+            available: this.available(),
             state: "off",
           });
         }

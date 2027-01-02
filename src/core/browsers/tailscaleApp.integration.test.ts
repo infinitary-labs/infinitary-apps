@@ -305,12 +305,17 @@ ANSWER`,
   });
 
   /** A first mate whose address is the app's, with the real door behind it. */
-  async function homeAtTheApp(command: string) {
+  async function homeAtTheApp(
+    command: string,
+    helper: HomeBrowserDoorOptions["tailscaleHelper"] = writeTailscaleStandIn(
+      scratchDir("browser-door-helper-"),
+    ),
+  ) {
     const home = new HomeBrowserDoor({
       dir: scratchDir("browser-door-home-"),
       computer: "harbour",
       tailscaleCommand: Promise.resolve(command),
-      tailscaleHelper: writeTailscaleStandIn(scratchDir("browser-door-helper-")),
+      tailscaleHelper: helper,
       allows: () => true,
       emit: () => {},
       port: await claimedPort(),
@@ -436,6 +441,32 @@ ANSWER`,
         .toEqual({ state: "open" });
     } finally {
       theirs.kill();
+      await close();
+      await expect.poll(funnel).toBeNull();
+    }
+  }, 30_000);
+
+  // An update on Windows can start the app before its installer has written the helper.
+  it("opens through the app once a helper written after the app started is there", async () => {
+    const { command, says, funnel } = tailscaleApp();
+    says(status({ funnel: true }));
+    let helper: string | null = null;
+    const { home, close } = await homeAtTheApp(command, () => helper);
+    try {
+      await home.invite();
+      await home.read();
+      await home.fetchTailscaleCertificate();
+      await home.setAnyDevice({ on: true, name: NAME });
+      await expect
+        .poll(() => home.view().anyDevice, { timeout: 10_000 })
+        .toEqual({ state: "failed" });
+      expect(funnel()).toBeNull();
+
+      helper = writeTailscaleStandIn(scratchDir("browser-door-late-helper-"));
+      await expect
+        .poll(() => home.view().anyDevice, { timeout: 10_000 })
+        .toEqual({ state: "open" });
+    } finally {
       await close();
       await expect.poll(funnel).toBeNull();
     }

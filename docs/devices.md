@@ -3841,7 +3841,9 @@ A person away from home may have no other way to reach that computer.
 The tries wait 1, 2, 5, 15 and 30 seconds, then a minute each, and start over from 1 second once a helper ran for a minute.
 Its row reads as failed during each wait and as starting during each try.
 Turning it off, a policy that refuses remote access and closing the app each end the wait.
-A computer without the helper's program has nothing to try.
+A missing helper program is looked for again at the same waits, since an update on Windows can start the app before its installer has written the program.
+While Tailscale is off, Settings looks again each time it reads the status, of its own computer or of another one, so the switch can be turned on once the program is there.
+A dial through a helper already running needs no program, so it keeps working while an update replaces the file.
 The app reads the helper's error output and drops it, since a crash of the helper writes more than a pipe holds and one left unread hangs instead of ending.
 `src/core/tailscale/tailscaleRestart.bounded.test.ts` runs every short order of these events on the real service, and `tailscaleRestart.test.ts` ends real processes.
 Any process on that computer may also listen on the device through the dial proxy: a listen ask holds a tailnet port while its connection stays open and forwards each connection to the asker's loopback channel with the proxy's token, so a work helper that only dials still takes a move's reach check there ("The Ready list").

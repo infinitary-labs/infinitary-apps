@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { createConnection } from "node:net";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { createConnection, createServer } from "node:net";
 import { join } from "node:path";
 import type { TailscaleState } from "@shared/tailscale";
 import { afterEach, expect, it } from "vitest";
@@ -8,6 +8,7 @@ import {
   type StandInTailscaleConfig,
   writeTailscaleStandIn,
 } from "../../../tests/helpers/tailscaleStandIn";
+import { createClientTailscaleDialer } from "./clientDialer";
 import { TailscaleService, writeTailscaleEnabledFile } from "./tailscaleService";
 
 /**
@@ -20,7 +21,7 @@ import { TailscaleService, writeTailscaleEnabledFile } from "./tailscaleService"
 /** Five times the slowest case, 1.3 s on a Mac (docs/test-cohorts.md, "Budgets"). */
 const BUDGET_MS = 10_000;
 
-const services: TailscaleService[] = [];
+const services: { close: () => Promise<unknown> }[] = [];
 afterEach(async () => {
   for (const service of services.splice(0)) await service.close();
 });
@@ -100,6 +101,75 @@ it(
     writeFileSync(triggerFile, "");
     await expect.poll(() => states).toEqual(["error", "starting", "running"]);
     expect(helperPid()).not.toBe(crashed);
+  },
+  BUDGET_MS,
+);
+
+/**
+ * A window's or a work computer's Tailscale in an installed app, the helper at the path an update
+ * replaces, and a computer on the network that answers "reached".
+ */
+async function dialingComputer(work: boolean) {
+  const dir = scratchDir("tailscale-dialing-");
+  const resourcesDir = join(dir, "resources");
+  const arch = process.arch === "arm64" ? "arm64" : "x64";
+  const folder = join(resourcesDir, "tailscale", `${process.platform}-${arch}`);
+  const helper = join(folder, "infinitary-tailscale");
+  const answering = createServer((socket) => socket.end("reached"));
+  await new Promise<void>((resolve) => answering.listen(0, "127.0.0.1", resolve));
+  const { port } = answering.address() as { port: number };
+  writeTailscaleEnabledFile(dir, true);
+  const dialer = createClientTailscaleDialer({
+    userDataDir: dir,
+    binaryLocation: { packaged: true, resourcesDir },
+    computerName: () => "Studio",
+    preferExistingProxy: work,
+  });
+  services.push(dialer, { close: async () => answering.close() });
+
+  return {
+    writeHelper: () => {
+      mkdirSync(folder, { recursive: true });
+      const written = writeTailscaleStandIn(dir, {
+        dialMap: { "100.64.0.99:47623": `127.0.0.1:${port}` },
+      });
+      renameSync(written, helper);
+    },
+    removeHelper: () => renameSync(helper, `${helper}.old`),
+    dials: async () => {
+      const socket = await dialer.dial("100.64.0.99:47623", 3_000);
+      let heard = "";
+      for await (const words of socket) heard += words;
+      return heard;
+    },
+  };
+}
+
+// An update on Windows replaces the helper while the one it started may still run.
+it(
+  "dials through the running helper while its program is being replaced",
+  async () => {
+    const computer = await dialingComputer(false);
+    computer.writeHelper();
+    expect(await computer.dials()).toBe("reached");
+
+    computer.removeHelper();
+    expect(await computer.dials()).toBe("reached");
+  },
+  BUDGET_MS,
+);
+
+// An update on Windows can start the app before its installer has written the helper.
+it(
+  "dials from a computer that runs work once a helper written late is there",
+  async () => {
+    const computer = await dialingComputer(true);
+    await expect(computer.dials()).rejects.toThrow(
+      "Built-in Tailscale helper is not available on this computer.",
+    );
+
+    computer.writeHelper();
+    expect(await computer.dials()).toBe("reached");
   },
   BUDGET_MS,
 );

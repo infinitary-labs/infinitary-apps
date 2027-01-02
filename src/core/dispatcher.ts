@@ -465,7 +465,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       ),
     ...deviceReachHandlers(services),
     "inf:devices:tailscale:get": () => services.tailscale.status(),
-    "inf:devices:tailscale:devices": () => deviceTailscale.list(),
+    "inf:devices:tailscale:devices": () => deviceTailscale.read(),
     "inf:devices:tailscale:set": ({ enabled, deviceId }) => {
       refuseUnless(policyNow(), ["phones", "work-computers"]);
       return deviceTailscale.setEnabled(deviceId, enabled);

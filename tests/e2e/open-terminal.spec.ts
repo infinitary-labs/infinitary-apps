@@ -151,7 +151,7 @@ const kept = (page: Page, run: string) =>
 
 /** The numbers its loop printed so far, in order. */
 const counted = async (page: Page, run: string) =>
-  [...(await kept(page, run)).matchAll(/line-(\d+)/g)].map(([, number]) => Number(number));
+  [...(await kept(page, run)).matchAll(/kestrel-(\d+)/g)].map(([, number]) => Number(number));
 
 const typeTo = (page: Page, run: string, data: string) =>
   page.evaluate((typed) => window.infinitary.terminal.type(typed), { run, data });
@@ -643,7 +643,7 @@ test("terminals on two computers run on through a restart of each, and one that 
         await typeTo(
           launched.page,
           run,
-          "n=0; while :; do n=$((n+1)); echo line-$n; sleep 0.2; done\r",
+          "n=0; while :; do n=$((n+1)); echo kestrel-$n; sleep 0.2; done\r",
         );
         await expect
           .poll(async () => (await counted(launched.page, run)).length)
@@ -666,7 +666,7 @@ test("terminals on two computers run on through a restart of each, and one that 
       }
       await open(launched);
       await expect(tabs(page)).toHaveCount(2);
-      await expect(screen(page)).toContainText("line-");
+      await expect(screen(page)).toContainText("kestrel-");
     });
 
     await test.step("how the command ends reaches the window once", async () => {
@@ -698,7 +698,7 @@ test("terminals on two computers run on through a restart of each, and one that 
     await launched.close();
     for (const gone of killed) await gone.close();
   }
-  for (const dir of [userDataDir, dataDir]) expect(holding(dir, "line-1")).toEqual([]);
+  for (const dir of [userDataDir, dataDir]) expect(holding(dir, "kestrel-")).toEqual([]);
 });
 
 const ownName = (page: Page) =>

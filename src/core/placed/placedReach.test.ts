@@ -814,6 +814,79 @@ describe("a task that runs on a computer that runs work", () => {
     },
   );
 
+  // #1852: a Claude crewmate's report command outlived its own stretch there,
+  // so the report reached the home after the home took that stretch's end.
+  // The turn the report opened here never ended, and every message after it
+  // went as a steer the computer could not deliver. The home now asks that
+  // computer at once, the captain's pick "Ask the work computer at once, as a
+  // stop already does", and its answer that it is not working ends the turn.
+  // When that first answer never comes, a later ask ends it the same way: the
+  // twenty-minute check, or a stop.
+  it.each(["at once", "quiet", "stop"] as const)(
+    "ends the turn a report that came after its crewmate's stretch opened, once its computer says it is not working, and the waiting message reaches the crewmate: %s (#1852)",
+    async (trigger) => {
+      const claude = await scriptedClaudeWorld();
+      stops.push(scriptedClaudeCleanup);
+      const at = await world(undefined, { claude });
+      const home = at.home();
+      const taskId = `t-late-report-${trigger.replace(" ", "-")}`;
+      const reported = "The check passed at the pushed commit.";
+      const firstAnswer = gate();
+      claude.answer({ text: "The background check started." });
+      try {
+        await at.start(taskId);
+        await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+        claude.answer({ text: "The check passed." });
+        claude.continueTurn();
+        await expect
+          .poll(() =>
+            new PlacedTasks(at.dataDir)
+              .outbox(taskId, 0)
+              .some(({ event }) => event.type === "continuation_ended"),
+          )
+          .toBe(true);
+        await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+        let holding = trigger !== "at once";
+        const ask = home.devices.ask.bind(home.devices);
+        const asked = vi
+          .spyOn(home.devices, "ask")
+          .mockImplementation(async (device, channel, args) => {
+            if (channel !== "inf:session:roster" || !holding) return ask(device, channel, args);
+            holding = false;
+            await firstAnswer.held;
+            throw new Error("The computer did not answer.");
+          });
+        await home.placed.answer(at.deviceId, "inf:work:report", {
+          task: taskId,
+          callId: "late-report",
+          text: reported,
+        });
+        await expect
+          .poll(() => asked.mock.calls.some(([, channel]) => channel === "inf:session:roster"))
+          .toBe(true);
+        if (trigger === "at once")
+          await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+        else expect(home.tasks.get(taskId)?.activity).toBe("running");
+        const served = claude.served().length;
+        claude.answer({ text: "Header checked." });
+        await home.supervisor.steer.steerCrewmate(taskId, "Check the header too.");
+        firstAnswer.open();
+        if (trigger === "quiet") home.supervisor.watch.checkQuietTasks(now() + QUIET_CARD_MS);
+        else if (trigger === "stop")
+          await home.supervisor.sessions.interruptCrewmate(taskId, "interrupt");
+        await expect.poll(() => claude.served().length).toBeGreaterThan(served);
+        expect(claude.served().at(-1)?.said).toContain("Check the header too.");
+        await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+        const timeline = home.tasks.timeline(taskId).map((event) => event.text);
+        expect(timeline.filter((text) => text === reported)).toHaveLength(1);
+        expect(timeline).not.toContain(UNHEARD_END_NOTE);
+      } finally {
+        firstAnswer.open();
+        claude.endClient();
+      }
+    },
+  );
+
   // INF-2332 leaves alone: a turn that is really running is never stopped.
   // The captain's "Ask first, then alert": the twenty-minute pass asks the
   // computer first, and raises the quiet alert only on its answer that the

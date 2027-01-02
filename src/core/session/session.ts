@@ -680,6 +680,15 @@ export type ModelSession = {
   /** Steers accepted that no turn took in, taken idle at a turn's end. */
   takeUndeliveredSteers(): string[];
   /**
+   * A session on another computer, which hears a turn only from that
+   * computer's events: it holds the turn its owner opened for a report that
+   * came with nothing running as working there, so that computer's answer
+   * that nothing works ends it (`continuation_ended`). Absent on a session
+   * here: when its client never ends that turn, the quiet check reads the
+   * session itself and ends it (`CrewTurns.confirmTurn`).
+   */
+  followLateReport?(): void;
+  /**
    * The steers a turn's end left with a live client that may still take each
    * in a turn it starts by itself (Claude). Asking takes them out of
    * `takeUndeliveredSteers`; `taken` then settles once for each: true when

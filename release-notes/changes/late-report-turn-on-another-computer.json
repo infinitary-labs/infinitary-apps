@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "late-report-turn-on-another-computer",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A crewmate on another computer no longer stays working after a late report",
+      "body": "When a crewmate on another of your computers reported after it had already stopped there, its task could stay working, and your messages to it were never read. Now Infinitary asks that computer right away, the task returns to idle once it says nothing runs there, and your waiting messages reach the crewmate.",
+      "noPicture": "No view changes: the task's existing status returns to idle.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

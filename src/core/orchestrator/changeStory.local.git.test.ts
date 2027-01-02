@@ -7,9 +7,15 @@ import type { RetiredStory } from "@shared/retiredStory";
 import { RISK_DIMENSIONS } from "@shared/risk";
 import { describe, expect, it, vi } from "vitest";
 import { AUTHOR_MEDIA } from "../../../tests/helpers/authorStory";
-import { endTurn, fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
+import {
+  endTurn,
+  fakeCrewmate,
+  fakeCrewTimersEachTest,
+  tick,
+} from "../../../tests/helpers/crewHarness";
 import { ACCEPTED_ROW, acceptedReading } from "../../../tests/helpers/liveValidation";
 import { type LocalTask, localTask } from "../../../tests/helpers/localMergeTask";
+import { CLAUDE_CONTROL_PROFILE } from "../claude/claudeQueryCore";
 import { stageChangePresentation } from "../pi/changePresentation";
 import type { MergeCardStop } from "./mergeCardSteps";
 import { reportFromStory } from "./storyReport";
@@ -234,6 +240,33 @@ describe("a change ended with its story", () => {
       expect(lab.crewmate.promptCalls.filter((prompt) => prompt.includes("j7"))).toHaveLength(1);
     },
   );
+
+  // The review of #1852's fix: a Claude crewmate's session on another computer follows a late
+  // report's turn until that computer says nothing works there. This command ends that turn
+  // itself, so it is never followed. The stand-in follows as that session does: it reads as
+  // working from then on.
+  it("ends the turn of a command that finished between turns for a Claude crewmate on another computer", async () => {
+    const crewmate = fakeCrewmate({
+      controlProfile: { ...CLAUDE_CONTROL_PROFILE, backgroundWork: "client" },
+      resume: { backend: "claude", sessionId: "s1" },
+    });
+    let followed = false;
+    const streaming = crewmate.isStreaming;
+    Object.assign(crewmate, {
+      followLateReport: () => {
+        followed = true;
+      },
+      isStreaming: () => followed || streaming(),
+    });
+    const lab = await localTask(false, "quick", undefined, crewmate);
+    await endTurn(lab.crewmate, lab.taskId);
+
+    await lab.showMergeCard("merge-meter", await stage(lab));
+    expect(reports(lab)).toHaveLength(1);
+    commandEnds(lab);
+    await tick();
+    expect(lab.crewmate.promptCalls.filter((prompt) => prompt.includes("j7"))).toHaveLength(1);
+  });
 
   // The scripted crewmate of tests/e2e/change-story-card.spec.ts ends so: its command runs in the
   // background, and it says one line once it hears the end.

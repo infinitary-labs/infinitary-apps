@@ -23,8 +23,8 @@ export async function localTask(
   automatic = false,
   rigor: "quick" | "reviewed" = "quick",
   into?: string,
+  crewmate = fakeCrewmate(),
 ) {
-  const crewmate = fakeCrewmate();
   const media = scratchDir("local-rebuild-media-");
   let delivery: ChangeDelivery | undefined;
   const service = () => {

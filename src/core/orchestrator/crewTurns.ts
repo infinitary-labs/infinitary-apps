@@ -113,6 +113,7 @@ export class CrewTurns {
       startAutonomousTurn: (task) => this.startAutonomousTurn(task),
       endAutonomousTurn: (task) => this.endAutonomousTurn(task),
       endQuietTurn: (task, rows) => this.endQuietTurn(task, rows),
+      confirmTurn: (task) => this.confirmTurn(task),
     });
     this.renewals = new CrewRenewals(core);
     this.serving = new CrewServing(core);

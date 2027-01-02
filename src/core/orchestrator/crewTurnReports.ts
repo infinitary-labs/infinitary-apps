@@ -28,6 +28,7 @@ export class CrewTurnReports {
       startAutonomousTurn(task: TaskRuntime): void;
       endAutonomousTurn(task: TaskRuntime): void;
       endQuietTurn(task: TaskRuntime, rows: number[]): void;
+      confirmTurn(task: TaskRuntime): void;
     },
   ) {}
 
@@ -40,12 +41,18 @@ export class CrewTurnReports {
    * command outlived the turn that ran it, so no event would ever end the turn
    * opened here, the report would never count and the lane would wait behind it.
    * That turn is the report alone, and ends once the report is recorded or refused.
+   * Claude's client on another computer may have ended its turn before the
+   * report reached this Mac, so its session follows that turn and the computer
+   * is asked at once, as a stop asks it: its answer that nothing works there
+   * ends the turn (#1852). A caller that ends the turn itself
+   * (`recordReportFromCommand`) passes `follow` false.
    */
   recordReportFromSession(
     task: TaskRuntime,
     text: string,
     summary?: string,
     declared?: ReportDeclaration,
+    follow = true,
   ): string | Promise<string> {
     // A finished turn that waits to be saved keeps its own report: this one is the next turn's.
     this.core.unsaved.saveTurnEnd(task.id);
@@ -53,8 +60,12 @@ export class CrewTurnReports {
     this.turn.startAutonomousTurn(task);
     const endLate = () => {
       const { session } = task;
-      if (session && session.resume()?.backend !== "claude" && !session.isStreaming())
-        this.turn.endAutonomousTurn(task);
+      if (!session || session.isStreaming() || task.turn.stage !== "continuation") return;
+      if (session.resume()?.backend !== "claude") this.turn.endAutonomousTurn(task);
+      else if (follow && session.followLateReport) {
+        session.followLateReport();
+        this.turn.confirmTurn(task);
+      }
     };
     let receipt: string | Promise<string>;
     try {
@@ -115,7 +126,7 @@ export class CrewTurnReports {
     this.core.unsaved.saveTurnEnd(task.id);
     const betweenTurns = !task.turn.busy;
     try {
-      return await this.recordReportFromSession(task, text, summary, declared);
+      return await this.recordReportFromSession(task, text, summary, declared, false);
     } finally {
       if (betweenTurns && task.session && !task.session.isStreaming())
         this.turn.endAutonomousTurn(task);

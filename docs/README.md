@@ -74,6 +74,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `lessons.md`: the teach kind, the lessons guide, learner and progress files and the lesson card.
 - `knowledge.md`: what the captain keeps for later work: personal context and saved references.
 - `personal-resources.md`: the personal instructions and skills switch.
+- `named-skills.md`: the skills the person names as `/name` or `$name`, served whole in a crewmate's turn.
 - `automation.md`: Automation rules the first mate runs: schedules and events.
 - `project-files.md`: Automation rules a repository declares in its own `.infinitary` folder, read from its default branch and run only as text the captain approved.
 - `integrations.md`: integrations, how every surface reaches a service outside the person's projects, and GitHub's events.

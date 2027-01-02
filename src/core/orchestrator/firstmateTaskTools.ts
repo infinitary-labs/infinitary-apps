@@ -41,6 +41,7 @@ import { RepositoryMoves } from "./repositoryMoves";
 import { questionsNaming } from "./reviewCard";
 import { intoChecker } from "./taskInto";
 import type { ActionAuthority } from "./turnSources";
+import { captainTypedWords, withTypedSkills } from "./typedSkills";
 import { gapAcceptanceRoute, stackAsks } from "./validationQuestion";
 import { handOffShape, mergeFromWaits, UNSAFE_DATA_READER_ANSWERS } from "./workShape";
 
@@ -305,6 +306,14 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         const origin = host.asks.startOrigin();
         record = supervisor.intake.plan({
           ...input,
+          intent: withTypedSkills(
+            input.intent,
+            captainTypedWords(
+              () => host.authority(),
+              host.asks.actionAsks(),
+              (id) => tasks.capture.captainAskText(id),
+            ),
+          ),
           ...(waitsFor ? { gate: { kind: "at-time" as const, reason: waitsFor.why } } : {}),
           ...(origin ? { origin } : {}),
         });

@@ -100,6 +100,7 @@ export const LEDGER: Ledger = {
       stands("older", "a crewmate is told of the app's own search tool, a story's sections and the written-out story only where its computer's contract has the change that adds each", 1),
       stands("link", "a moved task's new conversation is told what the crossing map leaves on the computer it left, which reads whether it left this Mac", 1),
       stands("older", "a computer sends Persistent only where its contract lists the change that adds it, so another computer's version is weighed before its conversation opens", 1),
+      stands("owns", "a skill the person names is read from the working copy and personal set on the computer that runs the task, which the home cannot read, so a task elsewhere is told its named skills are not served", 1),
     ],
     "src/core/orchestrator/customConnection.ts": [
       stands("owns", "a custom connection lives on the computer that runs the task, so its removal is read from that computer's own accounts", 1),

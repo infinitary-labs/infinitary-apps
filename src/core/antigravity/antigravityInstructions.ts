@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ServedInstructions } from "../orchestrator/seat";
 import { hostPlatform } from "../platform";
+import { isUserOnly } from "../session/namedSkills";
 import {
   PERSONAL_RESOURCE_RULES,
   personalInstructionsText,
@@ -77,7 +78,8 @@ export async function antigravityInstructionsText(
   for (const skill of [...projectSkills, ...(personal?.skills ?? []), ...c.runbookSkills]) {
     if (taken.has(skill.name)) continue;
     taken.add(skill.name);
-    lines.push(skillLine(skill));
+    const line = skillLine(skill);
+    if (line) lines.push(line);
   }
   if (lines.length > 0) {
     parts.push(
@@ -89,8 +91,13 @@ export async function antigravityInstructionsText(
   return `The task's instructions follow. They hold for every turn until new ones arrive.\n<instructions>\n${parts.join("\n\n")}\n</instructions>`;
 }
 
-/** A skill as its model reads it: its name, where its SKILL.md is, and its description. */
-function skillLine(skill: { name: string; dir: string; text?: string }): string {
+/**
+ * A skill as its model reads it: its name, where its SKILL.md is, and its
+ * description. A user-only skill (`disable-model-invocation: true`) is left
+ * out, as Claude and Pi leave it out, so the model never starts it unasked;
+ * the captain still runs it by name (`namedSkills.ts`).
+ */
+function skillLine(skill: { name: string; dir: string; text?: string }): string | undefined {
   const file = join(skill.dir, "SKILL.md");
   let head = skill.text ?? "";
   if (skill.text === undefined) {
@@ -100,6 +107,7 @@ function skillLine(skill: { name: string; dir: string; text?: string }): string 
       // Unreadable: listed by its name and file alone.
     }
   }
+  if (isUserOnly(head)) return undefined;
   const description = /^description:\s*(.+)$/m.exec(head)?.[1]?.trim();
   return `- ${skill.name} (${file})${description ? `: ${description}` : ""}`;
 }

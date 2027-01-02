@@ -26,6 +26,7 @@ import { type MessageFile, rebindTextPointers, type TextHandover } from "../over
 import { crewmateSourceCardsDir } from "../paths";
 import { startDirectionCrewWords } from "../prompts/startDirection";
 import { type CrewServing, crewServing } from "../runbooks/runbooks";
+import type { ServedSkillPlace } from "../session/namedSkills";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { currentReceipt } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -86,6 +87,7 @@ import {
   handoverHost,
 } from "./pictureHandover";
 import { withReaderDataReminder } from "./readerData";
+import { briefSkillsText } from "./servedSkills";
 import { renderSideEffectSection } from "./sideEffectBrief";
 import { type SourceCommit, sourceCommitHere } from "./sourceCommit";
 import { renderIntoLine } from "./taskInto";
@@ -209,6 +211,8 @@ export type CrewBriefHost = {
   ruleNotesSection?(taskId: string): Promise<string | undefined>;
   /** Resolves once the retire under way for a closed task has settled (`TaskClosing.workspaceRetired`). */
   workspaceRetired(taskId: string): Promise<void>;
+  /** Where the task's open session finds the skills it is served (`TaskRuntime.skillPlace`). */
+  skillPlaceOf?(taskId: string): ServedSkillPlace | undefined;
 };
 
 /**
@@ -351,6 +355,12 @@ export class CrewBrief {
     const sections: BriefPart[][] = [];
     // The captain's pictures sit right under the captain's words.
     if (attachments.section) sections.push([attachments.section]);
+    // Then the skills those words named, read against what the open session is served.
+    const skills = await briefSkillsText(
+      this.options.tasks.get(taskId),
+      this.host.skillPlaceOf?.(taskId),
+    );
+    if (skills) sections.push([skills]);
     const rigor = this.deriveRigor(taskId);
     if (rigor) sections.push([renderRigorSection(rigor)]);
     this.stampAutonomy(taskId, repoId);

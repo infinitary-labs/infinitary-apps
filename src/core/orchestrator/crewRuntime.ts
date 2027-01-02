@@ -7,6 +7,7 @@ import type { SpentHold } from "@shared/modelSwitch";
 import type { InterruptEventData, SteerEventData } from "@shared/provenance";
 import type { OrderTooLongError } from "../connection/orderFrame";
 import type { CrewFolders } from "../prompts/crewGuides";
+import type { ServedSkillPlace } from "../session/namedSkills";
 import type { OpenReads } from "../session/openReads";
 import type { BackgroundJobName, ModelSession } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -19,6 +20,7 @@ import type { CrewmateSpec } from "./crewSession";
 import type { CrewTurn } from "./crewTurn";
 import type { WakeWithdrawn } from "./reportWakes";
 import type { ReviewRead } from "./reviewHandoff";
+import type { NamedSkillReads } from "./servedSkills";
 import type { ModelWaitCause } from "./taskMoves";
 
 /**
@@ -93,6 +95,8 @@ export type SteerSource = {
   captainWords?: boolean;
   /** Private original input for its task record, never part of public steer data. */
   captainText?: string;
+  /** The captain's own command sent the Crewmate tab line it carries. */
+  through?: SteerEventData["through"];
   /** The kept copies of the pictures it carries, which its timeline event names. */
   pictures?: readonly AttachmentRef[];
   /**
@@ -258,6 +262,18 @@ export type TaskRuntime = {
   crewmate: string;
   /** The backend serving the open conversation, a fact the runbook selectors read. */
   backend?: string;
+  /**
+   * Where the open conversation's session finds the skills it is served, as
+   * its spec held them at the open, so a skill the captain names is matched
+   * against those alone (`namedSkills.ts`).
+   */
+  skillPlace?: ServedSkillPlace;
+  /**
+   * Each skill the task's Crewmate tab lines named, read from `skillPlace`
+   * when the conversation opened or when the line naming it was sent, so a
+   * turn composes its text without reading a file (`servedSkills.ts`).
+   */
+  namedSkills?: NamedSkillReads;
   /**
    * The open conversation was served a builder's short text (`builderText.ts`), and whether its
    * runbooks hold the bundled risk radar section, whose guide its directions then name.

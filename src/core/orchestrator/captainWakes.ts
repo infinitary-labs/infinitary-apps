@@ -23,7 +23,7 @@ import {
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import type { ProjectSetupOutcome, ProjectSetupRowOutcome } from "@shared/projectSetup";
 import { SAVED_SIGN_IN_FAILED_WORDS, UNKNOWN_OUTCOME_WORDS } from "@shared/taskBrowser";
-import type { MarkedThrough } from "@shared/through";
+import type { MarkedThrough, Through } from "@shared/through";
 import type { WriteAskOutcome } from "@shared/writeAsk";
 import { browserCommand } from "../browser/commandWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
@@ -320,6 +320,10 @@ export type CaptainFacts =
        * the record cite as theirs, so a file's content is never quoted as something they typed.
        */
       files?: string;
+      /** The captain's own command or a call's voice sent the reply, so its words name no skill (issue 1387). */
+      through?: MarkedThrough;
+      /** The text of the skills the reply names, as a Crewmate tab line's `skills`. */
+      skills?: string;
       /**
        * The files `files` still waits for while they cross into the task's hand-over folder, and
        * the block that names them, kept until `files` carries them, so a launch after a quit
@@ -364,6 +368,17 @@ export type CaptainFacts =
        * the record cite as theirs, so a file's content is never quoted as something they typed.
        */
       files?: string;
+      /**
+       * The captain's own command sent the line (`askedFromTheCommand.ts`). A script or an
+       * agent of theirs may run that command, so its words name no skill (issue 1387).
+       */
+      through?: Through;
+      /**
+       * The text of the skills the line names (`namedSkills.ts`), read when the line is sent or
+       * its conversation opens (`servedSkills.ts`) and put on the row as the turn serving it is
+       * composed (`CrewSessions.withStandingNow`); never queued or saved.
+       */
+      skills?: string;
     }
   | {
       /**
@@ -1222,10 +1237,11 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
       CREWMATE_TAB_STEER_LEAD,
       typedWords(crewmateTabLine(facts)),
       ...(facts.files ? [facts.files] : []),
+      ...(facts.skills ? [facts.skills] : []),
     ].join("\n"),
   "thread-reply": (facts) => {
     const card: QuotedCard = { id: facts.card.id, reader: facts.readerCard === true };
-    return withReaderDataReminder(
+    const reply = withReaderDataReminder(
       [
         threadReplyLead(facts),
         typedWords(facts.words),
@@ -1236,6 +1252,7 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
           : []),
       ].join("\n"),
     );
+    return facts.skills ? `${reply}\n${facts.skills}` : reply;
   },
   "browser-returned": (facts) => renderBrowserReturned(facts),
   "page-unanswered": (facts) => pageUnansweredWords(facts),

@@ -13,7 +13,7 @@ import { computerTaskChannel } from "./computerTaskChannel";
 import { waitForFirstmateIdle } from "./crew";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
-import type { LaunchedApp } from "./launch";
+import { type LaunchedApp, launchApp } from "./launch";
 import { MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
 import type { Scenario } from "./mockProvider";
 import { promptInput } from "./prompt";
@@ -133,14 +133,18 @@ export function seedGrokQuota(userDataDir: string): Record<string, string> {
  * The home, launched with `scenarios`, and the Mac mini joined to it as a
  * computer that runs work, in reach. The Mac mini's data folder is a real
  * path, as an app's own folder is, so the folder its roster names for its
- * working copies is where their files really are.
+ * working copies is where their files really are. With `secrets` false the
+ * home is the built app alone, without Secrets' disposable custody, whose
+ * entry module does not load on Windows.
  */
-export async function homeAndComputer(scenarios: Scenario[]) {
+export async function homeAndComputer(scenarios: Scenario[], options: { secrets?: false } = {}) {
   process.env.PI_OFFLINE = "1";
   const userDataDir = scratchDir("infinitary-e2e-work-computer-secrets-home-");
   seedGrokKey(userDataDir);
-  const app = await launchSecrets({
+  const launch = options.secrets === false ? launchApp : launchSecrets;
+  const app = await launch({
     userDataDir,
+    withMockProvider: true,
     scenarios,
     modelsJson: grokModels,
     env: seedGrokQuota(userDataDir),

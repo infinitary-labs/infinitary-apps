@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "named-user-skills",
+      "kind": "feature",
+      "title": "Crewmates run the skills you name as /name or $name",
+      "body": "Start a line in a task's Crewmate tab, a reply under a crewmate's card or a message asking the first mate for new work, with /skill-name to run one of your skills, the words after it as input, or name several as $skill-name1 $skill-name2. The crewmate follows each skill whole, even one kept for you alone, on every model. It covers a project's skills and, with Global instructions and skills on, your own, for tasks on the first mate's computer; a task on another computer reports them not served. Unknown names are reported. Antigravity crewmates no longer see skills kept for you alone.",
+      "area": "crewmates",
+      "noPicture": "Nothing new on screen: the crewmate's turn carries the skills you named, and its report says which it ran.",
+      "noDocsSite": "No docs site page describes the project or personal skills a crewmate is served, beyond the administrator switches that turn them off.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

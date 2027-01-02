@@ -53,6 +53,7 @@ import { markNoticesRead } from "./priorityNotice";
 import { foldersBlock } from "./promptContext";
 import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
+import { readTabLineSkills, tabLineNow, tabLineTyped, withTabLineSkills } from "./servedSkills";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
 import { moveWaitingCommands } from "./waitingCommands";
@@ -909,12 +910,6 @@ export class CrewSteer {
     let message = renderWake(body);
     // A reply the captain typed under a card: the record reads the captain's words in the message.
     const words = replyWordsSpan(body);
-    const captainText =
-      given.actor === "captain" &&
-      typeof body !== "string" &&
-      body.facts.kind === "crewmate-tab-line"
-        ? body.facts.captainText
-        : undefined;
     const filesBlock =
       typeof body !== "string" &&
       (body.facts.kind === "crewmate-tab-line" || body.facts.kind === "thread-reply")
@@ -925,7 +920,7 @@ export class CrewSteer {
       ...given,
       ...(words ? { words } : {}),
       ...(handoff ? { handoff } : {}),
-      ...(captainText !== undefined ? { captainText } : {}),
+      ...tabLineTyped(body, given.actor === "captain"),
       ...(attachments?.length ? { pictures: attachments } : {}),
       ...(filesBlock ? { filesBlock } : {}),
     };
@@ -1183,7 +1178,9 @@ export class CrewSteer {
         }
         this.core.options.inbox.markDelivered([id]);
         this.announceReach(taskId);
-        const text = message + notice + this.core.sessions.recordBeside(taskId, id);
+        // The lane's `withStandingNow` serves a tab line's or card reply's skills; this skips it.
+        const served = withTabLineSkills(message, body, task.namedSkills);
+        const text = served + notice + this.core.sessions.recordBeside(taskId, id);
         // Handled when the turn it landed in ends: ack rides turnComplete.
         const steered = this.steerIntoTurn(task, task.session, text, [id], liveImages)
           .then((): SteerDelivery => {
@@ -1547,6 +1544,7 @@ export class CrewSteer {
         ...(source.panel ? { panel: source.panel } : {}),
         ...(source.words ? { words: source.words } : {}),
         ...(source.captainText !== undefined ? { captainText: source.captainText } : {}),
+        ...(source.through ? { through: source.through } : {}),
         ...(source.pictures?.length ? { pictures: [...source.pictures] } : {}),
         ...(source.files?.length ? { files: [...source.files] } : {}),
         ...(source.handoff ? { handoff: source.handoff } : {}),
@@ -1713,13 +1711,15 @@ export class CrewSteer {
       const given = kept.length
         ? await crewmateFiles(this.core, taskId, textBlock, kept)
         : undefined;
+      const line = tabLineNow(text, words);
+      const reading = readTabLineSkills(this.core.tasks.get(taskId), line);
+      if (reading) await reading;
       await this.steerCrewmate(
         taskId,
         {
           facts: {
             kind: "crewmate-tab-line",
-            words: text,
-            captainText: words,
+            ...line,
             ...(notes ? { notes } : {}),
             ...(given ? { files: given } : {}),
           },

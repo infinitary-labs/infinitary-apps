@@ -89,6 +89,7 @@ export const LASTING_KEYS: Readonly<Record<string, Keeps>> = {
   inboxId: "steered",
   outcome: "steered",
   prompts: "steered",
+  through: "steered",
   via: "steered",
   words: "steered",
   fromId: "unlinked",

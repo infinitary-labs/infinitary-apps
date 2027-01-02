@@ -255,6 +255,12 @@ export type TurnFacts =
       now?: RestartStanding;
       /** The goal now and what the task was told since its brief, read and kept as `now` is. */
       told?: RestartTold;
+      /**
+       * The skills the captain named in the Crewmate tab, which the brief does
+       * not hold, as the turn serving this row is composed
+       * (`CrewSessions.withStandingNow`); never queued or saved.
+       */
+      skills?: string;
     };
 
 /**
@@ -492,6 +498,7 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
       ...(facts.earlier ? { earlier: facts.earlier } : {}),
       ...(facts.now ? { now: facts.now } : {}),
       ...(facts.told ? { told: facts.told } : {}),
+      ...(facts.skills ? { skills: facts.skills } : {}),
     }),
   "turn-resumed": (facts) =>
     facts.stopped === "time-limit"

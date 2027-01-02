@@ -241,6 +241,7 @@ export const DESKTOP_SUITES = [
   "model-menu.spec.ts",
   "model-switch.spec.ts",
   "move-undo-refusal.spec.ts",
+  "named-skills.spec.ts",
   "no-checks-project.spec.ts",
   "not-typing-keys.spec.ts",
   "now-changes.spec.ts",

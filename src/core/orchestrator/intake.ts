@@ -430,10 +430,21 @@ export class TaskIntake {
     );
     // A retry of the same work keeps the words it was asked with when the
     // spawn carries none (INF-1939 friction 5).
-    const intent: SpawnIntent =
+    const retried: SpawnIntent =
       escalation && !input.intent.userWords
         ? { ...input.intent, userWords: escalation.previous.intent?.userWords ?? "" }
         : input.intent;
+    // The skills the captain named for the same work ride the retry too (issue 1387).
+    const previous = escalation?.previous.intent;
+    const kept = previous?.skills;
+    const intent: SpawnIntent =
+      kept?.length && !retried.skills?.length
+        ? {
+            ...retried,
+            skills: kept,
+            ...(previous?.skillsFrom ? { skillsFrom: previous.skillsFrom } : {}),
+          }
+        : retried;
     const inheritedDeliveryAsk =
       input.shape?.delivery_ask ?? escalation?.previous.shape?.delivery_ask;
     // A fresh attempt goes into the branch the one it replaces went into.

@@ -91,6 +91,7 @@ import { noteOpenedAt, openOnLane } from "./repairConversations";
 import { foldStandingWords, restartStanding, rowsWithStanding } from "./restartStanding";
 import { restartTold } from "./restartTold";
 import { restBuilder } from "./restingBuilder";
+import { mayNameSkills, openSkillPlace, rowsWithNamedSkills } from "./servedSkills";
 import { noteSkippedProjectFiles } from "./skippedProjectFiles";
 import { ModelWaitError, NotAcceptedError, notAccepted, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
@@ -353,6 +354,19 @@ export class CrewSessions {
     const optedIn = this.core.options.personalResourcesEnabled?.() === true;
     spec.personalResources = !spec.fenced && !policy.disablePersonalResources && optedIn;
     if (policy.disableClaudePluginSkills) spec.noClaudePluginSkills = true;
+    await openSkillPlace(
+      task,
+      crewmate.machineId === LOCAL_MACHINE_ID
+        ? {
+            cwd: spec.cwd,
+            ...(spec.noRepositorySkills ? { noRepositorySkills: true as const } : {}),
+            ...(spec.personalResources ? { personalResources: true } : {}),
+            ...(spec.personalRoot !== undefined ? { personalRoot: spec.personalRoot } : {}),
+          }
+        : { elsewhere: true },
+      () => this.core.options.tasks.turns.crewmateTabWords(task.id),
+      () => this.core.options.inbox.allFor(task.id),
+    );
     const summaryPoint = this.core.options.summaryPoint;
     if (summaryPoint) {
       // Automatic stays the spec's own rule, read from what it was served.
@@ -761,8 +775,10 @@ export class CrewSessions {
    * task's list and policies (`restartStanding`), its goal and what it was
    * told since its brief (`restartTold`) read at this moment, so the
    * conversation that replaced the earlier one reads them after its brief;
-   * and each hand-off and first mate message with the record of the task's
-   * unanswered consents (`onRecord`). The copies are never written back.
+   * each hand-off and first mate message with the record of the task's
+   * unanswered consents (`onRecord`); and the skills the captain named as
+   * the open session read them (`servedSkills.ts`). The copies are never
+   * written back.
    */
   withStandingNow<Row extends Pick<InboxRow, "facts" | "fromFirstmate" | "onRecord">>(
     taskId: string,
@@ -772,16 +788,24 @@ export class CrewSessions {
     const rows = onRecord
       ? given.map((row) => (passesAgentWords(row) ? { ...row, onRecord } : row))
       : given;
-    if (!rows.some((row) => row.facts?.kind === "conversation-restart")) return [...rows];
+    if (!rows.some((row) => mayNameSkills(row.facts))) return [...rows];
     const { tasks, inbox } = this.core.options;
-    const record = tasks.get(taskId);
-    // No conversation has read these: a waiting one arrives by itself, and the
-    // first mate was woken to send one set aside again.
-    const unread = [...inbox.allFor(taskId), ...inbox.inFlight(taskId)];
-    return rowsWithStanding(
-      rows,
-      this.standingNow(taskId),
-      restartTold(tasks, record, new Set(unread.map((row) => row.id))),
+    let standing = [...rows];
+    if (rows.some((row) => row.facts?.kind === "conversation-restart")) {
+      const record = tasks.get(taskId);
+      // No conversation has read these: a waiting one arrives by itself, and the
+      // first mate was woken to send one set aside again.
+      const unread = [...inbox.allFor(taskId), ...inbox.inFlight(taskId)];
+      standing = rowsWithStanding(
+        rows,
+        this.standingNow(taskId),
+        restartTold(tasks, record, new Set(unread.map((row) => row.id))),
+      );
+    }
+    return rowsWithNamedSkills(
+      standing,
+      () => tasks.turns.crewmateTabWords(taskId),
+      this.core.tasks.get(taskId)?.namedSkills,
     );
   }
 

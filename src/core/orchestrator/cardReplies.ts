@@ -20,7 +20,9 @@ import {
 import { isFeedbackRequest } from "@shared/feedback";
 import { isTurnReferencedFile, type TurnFile } from "@shared/pictureSets";
 import { unknownOpenCardRefusal } from "@shared/refusalList";
+import { throughNow } from "../askedFromTheCommand";
 import { keepFiles, keepImages } from "../attachments";
+import { background } from "../background";
 import { type MessageFile, withKeptFiles, withPastedFiles } from "../overflow";
 import { TaskService } from "../tasks/taskService";
 import { chromeValue, type NotePress, placedNotes } from "./cardSubmissionValue";
@@ -28,6 +30,7 @@ import type { CrewCore } from "./crewCore";
 import { pictureSetRefusal, filesRefusal as taskFilesRefusal } from "./messageHandover";
 import type { ProjectFilter } from "./projectFilter";
 import { readerWroteCard } from "./readerData";
+import { readTabLineSkills } from "./servedSkills";
 import { askedUnderCardLine } from "./threadWords";
 import type { TypedWake } from "./wakes";
 
@@ -209,6 +212,9 @@ export class CardReplies {
         type: "firstmate_note",
         text: askedUnderCardLine(crewmate, card.title),
       });
+      // A reply a call's voice gave carries the words the voice model wrote, so like one the
+      // captain's own command sent it names no skill.
+      const through = throughNow();
       const reply = (given?: string): TypedWake => ({
         facts: {
           kind: "thread-reply",
@@ -219,6 +225,7 @@ export class CardReplies {
             ...(card.lifecycleId ? { lifecycle: card.lifecycleId } : {}),
           },
           words: typed,
+          ...(through ? { through } : {}),
           answers,
           notes,
           ...(readerWroteCard(this.core.options.tasks, card) ? { readerCard: true as const } : {}),
@@ -231,25 +238,32 @@ export class CardReplies {
         },
       });
       const failed = (message: string) => this.replyNotDelivered(taskId, card.title, message);
-      void this.core.steer
-        .steerReplyWithFiles(
-          taskId,
-          reply,
-          attached,
-          messageFiles,
-          {
-            via: "thread",
-            cardId: id,
-            images: hasImages ? images : undefined,
-            attachments: kept,
-            // The Crewmate tab draws each file as a row beside their words, never its preview.
-            ...(messageFiles.length ? { files: messageFiles } : {}),
-          },
-          failed,
-        )
-        .catch((caught: unknown) =>
-          failed(caught instanceof Error ? caught.message : String(caught)),
-        );
+      const send = () =>
+        this.core.steer
+          .steerReplyWithFiles(
+            taskId,
+            reply,
+            attached,
+            messageFiles,
+            {
+              via: "thread",
+              cardId: id,
+              images: hasImages ? images : undefined,
+              attachments: kept,
+              // The Crewmate tab draws each file as a row beside their words, never its preview.
+              ...(messageFiles.length ? { files: messageFiles } : {}),
+            },
+            failed,
+          )
+          .catch((caught: unknown) =>
+            failed(caught instanceof Error ? caught.message : String(caught)),
+          );
+      // The skills the reply names are read before it reaches the lane, as a Crewmate tab line's.
+      const reading = readTabLineSkills(this.core.tasks.get(taskId), {
+        words: typed,
+        ...(through ? { through } : {}),
+      });
+      background.start("send-card-reply", reading ? reading.then(send, send) : send());
     }
     return this.core.cards.thread(id);
   }

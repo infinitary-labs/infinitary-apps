@@ -1134,6 +1134,32 @@ describe("an Antigravity crewmate", () => {
     expect(head).not.toContain("Kept somewhere else.");
   });
 
+  // Intent: issue 1387. A skill kept for the user alone runs only when the
+  // person names it, so its model is never told it exists, as Claude and Pi
+  // never tell theirs.
+  it("leaves a user-only skill out of the skills it lists", async () => {
+    const run = setUp({ turns: [[{ say: "One." }]] });
+    const skills = join(run.cwd, ".claude", "skills");
+    for (const [name, head] of [
+      [
+        "deploy",
+        "name: deploy\ndescription: Deploy the application to production\ndisable-model-invocation: true",
+      ],
+      [
+        "print-layout",
+        "name: print-layout\ndescription: Lay out a print sheet.\ndisable-model-invocation: false",
+      ],
+    ] as const) {
+      mkdirSync(join(skills, name), { recursive: true });
+      writeFileSync(join(skills, name, "SKILL.md"), `---\n${head}\n---\n\nFollow the steps.\n`);
+    }
+    const session = await run.start();
+    await session.prompt("Begin.");
+    const head = run.prompts()[0]?.[0];
+    expect(head).toContain(`- print-layout (${join(skills, "print-layout", "SKILL.md")})`);
+    expect(head).not.toContain("deploy");
+  });
+
   it("keeps a steer for the next turn, never sending it into the running one", async () => {
     // The program was never shown to take a steer into a running turn.
     const run = setUp({

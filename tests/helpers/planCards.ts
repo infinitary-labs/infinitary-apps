@@ -4,7 +4,9 @@
  */
 import type { Card } from "@shared/cards";
 import type { RequiredAction } from "@shared/requiredActions";
+import { expect, vi } from "vitest";
 import type { CrewmateSpec } from "../../src/core/orchestrator/crewSession";
+import type { SpawnIntent } from "../../src/core/orchestrator/intentBrief";
 import { EMIT_CARD_TOOL } from "../../src/core/pi/cardTool";
 import { bindTool } from "../../src/core/session/tools";
 import type { StartedPlan } from "../../src/core/tasks/planChain";
@@ -130,6 +132,8 @@ export async function plannerWithPlanCard(
     h: ReturnType<typeof setup>,
   ) => Record<string, unknown> | undefined | Promise<Record<string, unknown> | undefined>,
   extras: SetupExtras = {},
+  /** What the planning task's intent holds beyond its words, such as the skills its ask named. */
+  more: Pick<SpawnIntent, "skills"> = {},
 ) {
   const crewmate = fakeCrewmate();
   const h = setup(crewmate, {
@@ -145,9 +149,11 @@ export async function plannerWithPlanCard(
     intent: {
       ...intentOf("plan a Google sign-in for Gemini plans"),
       constraints: [{ kind: "read-only" }],
+      ...more,
     },
   });
-  await tick();
+  // The brief reads the skills its ask named from disk, which the fake clock does not move.
+  await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
   const emitCard = bindTool(EMIT_CARD_TOOL, h.specs.at(-1) as CrewmateSpec);
   const planCard = (fields: Record<string, unknown>) =>
     emitCard.run({

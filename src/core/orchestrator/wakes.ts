@@ -34,6 +34,7 @@ import { appTool, seatTool } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { FROM_THE_COMMAND } from "../integrations/commandWords";
 import type { MessageFile } from "../overflow";
+import { skillNamesIn } from "../session/namedSkills";
 import type { InboxRow, WAKE_ENVELOPE_VERSION } from "../storage/inboxStore";
 import {
   CAPTAIN_WORDS,
@@ -106,6 +107,15 @@ export function spokenOnACallNote(): string {
  */
 export const FEEDBACK_REQUEST_NOTE =
   "[feedback request] The captain's message starts with /feedback: a report of a problem or an idea for Infinitary's maker, to become an issue on Infinitary's own public project after the captain reviews it. Follow the Feedback runbook now. Where they typed it is the visible card or open task in your context; with neither, it came from the message box.";
+
+/**
+ * What a captain turn that names skills adds (issue 1387): the app serves a
+ * crewmate only the skills its ask names that the captain typed too
+ * (`typedSkills.ts`), so the ask keeps their names as written.
+ */
+// i18n-exempt: a note served to the first mate, never shown to a person
+export const SKILL_NAMES_NOTE =
+  "[skill names] The captain's message names skills as /name or $name. If you start or file work from it, keep each of those names in user_words exactly as they typed it: the app serves the crewmate the skills its ask names that the captain typed too, and no others.";
 
 function guidanceMarkNote(mark: number, issuer: MergeIssuer | undefined): string {
   // i18n-exempt: guidance attached to a crewmate’s wake
@@ -391,8 +401,10 @@ const CARRIER_WORDS: KindWords<CarrierFacts> = {
     `[user]\n${typedWords(facts.words)}${facts.imagesDropped ? `\n\n${ATTACHMENTS_DROPPED_NOTE}` : ""}${
       facts.through ? `\n\n(${CAPTAIN_WORDS_FROM_THE_COMMAND})` : ""
     }${facts.spoken ? `\n\n(${spokenOnACallNote()})` : ""}${isFeedbackRequest(facts.words) ? `\n\n${FEEDBACK_REQUEST_NOTE}` : ""}${
-      facts.tagSuggestion ? `\n\n${tagSuggestionNote(facts.tagSuggestion)}` : ""
-    }${
+      !facts.spoken && !facts.through && skillNamesIn(facts.words).length > 0
+        ? `\n\n${SKILL_NAMES_NOTE}`
+        : ""
+    }${facts.tagSuggestion ? `\n\n${tagSuggestionNote(facts.tagSuggestion)}` : ""}${
       (facts.attachments?.length ?? 0) > TURN_IMAGES_MAX
         ? `\n\n${morePicturesFirstmateHint((facts.attachments?.length ?? 0) - TURN_IMAGES_MAX)}`
         : ""

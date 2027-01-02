@@ -39,6 +39,7 @@ import type { CrewCore } from "./crewCore";
 import { SUPERVISOR_STEER } from "./crewRuntime";
 import { mergeCardBehindWake } from "./deliveryWakes";
 import { offeredHandoff } from "./draftHandoff";
+import type { SpawnIntent } from "./intentBrief";
 import { approvableOffer, matchesOfferDestination, taskPull } from "./mergeAuthorization";
 import { publicationRepo } from "./publicationRepo";
 import { offeredDraftReview, offeredPullReview, owedProjectReview } from "./pullReviews";
@@ -536,7 +537,7 @@ export class MergeCardActions {
       const { taskId: reviewId, review: assigned } = await this.core.intake.commissionReview(
         {
           title: `Review: ${builder.title}`,
-          intent: builder.intent ?? { goal: builder.goal?.trim() || builder.title, userWords: "" },
+          intent: reviewIntent(builder),
           ...(builder.repoId ? { repoId: builder.repoId } : {}),
           ...(target && "named" in target ? { named: target.named } : {}),
           ...(target && "level" in target ? { level: target.level } : {}),
@@ -695,4 +696,15 @@ export class MergeCardActions {
     );
     this.core.overrides.overrideNoticed(taskId, override);
   }
+}
+
+/**
+ * The builder's intent as a review started from its card reads it, without
+ * the skills its ask named (issue 1387): the captain typed those for the
+ * build, and a review is no message of theirs that names one.
+ */
+function reviewIntent(builder: TaskRecord): SpawnIntent {
+  if (!builder.intent) return { goal: builder.goal?.trim() || builder.title, userWords: "" };
+  const { skills: _built, ...intent } = builder.intent;
+  return intent;
 }

@@ -109,6 +109,7 @@ import type { SavingSteps } from "./savedAsks";
 import { writeStartedLine } from "./startedFromCard";
 import { takenBackOf, takenBackRefusalText } from "./takeBack";
 import { intoChecker } from "./taskInto";
+import { captainTypedWords, withTypedSkills } from "./typedSkills";
 import { unheardDirectionNotice } from "./unheardDirection";
 
 // i18n-exempt: ends a refusal served to the first mate, never shown to a person
@@ -593,6 +594,14 @@ export function buildFirstmateTools(
       const origin = host.asks.startOrigin();
       const handle = await supervisor.intake.commission({
         ...input,
+        intent: withTypedSkills(
+          input.intent,
+          captainTypedWords(
+            () => host.authority(),
+            host.asks.actionAsks(),
+            (id) => host.options.tasks.capture.captainAskText(id),
+          ),
+        ),
         merging: given.leaveMergingToProject ? "project" : "unsaid",
         ...(origin ? { origin } : {}),
         messageFiles: host.asks.current()?.messageFiles ?? [],

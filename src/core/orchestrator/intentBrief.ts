@@ -14,6 +14,7 @@ import { appTool } from "../axi/appToolWords";
 import { ANSWER_CARD_AUTHORING, ANSWER_HANDOFF, BASIS_HANDOFF } from "../prompts/cardContract";
 import { BRIEF_CARRIED_LEAD } from "../prompts/choiceCarried";
 import { localTimeZoneName } from "../prompts/timeZone";
+import type { NamedSkill } from "../session/namedSkills";
 import { RESULT_WORDS, resultText } from "../tasks/taskResult";
 import {
   CONSTRAINT_TEXT,
@@ -81,12 +82,24 @@ export type SpawnConstraint = {
  */
 export type SpawnIntentKind = "personal-ui";
 
+/**
+ * A skill the captain's message named and the task's ask kept (issue 1387,
+ * `namedSkills.ts`), served with the brief.
+ */
+export type IntentSkill = NamedSkill;
+
 export type SpawnIntent = {
   goal: string;
   userWords: string;
   constraints?: SpawnConstraint[];
   deliveryNote?: string;
   kind?: SpawnIntentKind;
+  skills?: IntentSkill[];
+  /**
+   * `plan`: `skills` were named for the whole plan this task is a part of, so
+   * every part carries them and each follows only those its own goal calls for.
+   */
+  skillsFrom?: "plan";
 };
 
 /** A constraint of a retired kind as the free constraint saying the same; undefined for any other. */

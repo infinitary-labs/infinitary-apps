@@ -947,6 +947,12 @@ export function startPlan(
             intent: {
               goal: part.goal,
               userWords: plan.intent?.userWords ?? "",
+              // Each part is served every skill the plan's ask named (issue 1387): the plan's
+              // parts name no skills of their own, so a part's brief says the skills were named
+              // for the whole plan and it follows only those its own goal calls for.
+              ...(plan.intent?.skills?.length
+                ? { skills: plan.intent.skills, skillsFrom: "plan" as const }
+                : {}),
               constraints: [
                 ...(isAnswerPart(part) ? [{ kind: "read-only" as const }] : []),
                 {

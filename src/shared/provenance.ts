@@ -2,6 +2,7 @@ import { z } from "zod";
 import { attachmentRefSchema, sentFileSchema } from "./attachments";
 import { SERVED_ORIGINS } from "./servedFrame";
 import { taskEventActorSchema } from "./tasks";
+import { markedThroughSchema } from "./through";
 
 /**
  * Prospective provenance (R2 of the model-training plan): what the task
@@ -262,6 +263,11 @@ export const steerEventDataSchema = z.object({
   typed: z.string().optional(),
   /** A review handoff's typed facts, when the host sent one. */
   handoff: reviewHandoffDataSchema.optional(),
+  /**
+   * The captain's own command or a call's voice sent it (`askedFromTheCommand.ts`); a Crewmate
+   * tab line the command sent names no skill on a restart (`TaskTurns.crewmateTabWords`).
+   */
+  through: markedThroughSchema.optional(),
 });
 export type SteerEventData = z.infer<typeof steerEventDataSchema>;
 

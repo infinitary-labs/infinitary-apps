@@ -10,7 +10,12 @@ import {
   type TypedFailure,
   typedFailureOf,
 } from "@shared/plainProblem";
-import type { DecisionRecord, InterruptEventData, SteerEventData } from "@shared/provenance";
+import {
+  CREWMATE_TAB_VIA,
+  type DecisionRecord,
+  type InterruptEventData,
+  type SteerEventData,
+} from "@shared/provenance";
 import type { IntelligenceBucket } from "@shared/quota";
 import { type KeptRecoveryWay, recoveryWay, type WorkWait } from "@shared/recovery";
 import type { HandoverFile } from "@shared/work";
@@ -20,6 +25,7 @@ import { capWithOverflow, MESSAGE_EXCERPT_LIMIT } from "../overflow";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import { conversationOf } from "../session/tokenFile";
 import { recordedSteerText } from "../storage/outsideDataScrub";
+import { spanWords } from "../storage/sentFiles";
 import type { TaskEvent, TaskEventActor, TurnEnd } from "../storage/taskEventStore";
 import type { AppUpdateWait, TaskActivity, TaskRecord } from "../storage/taskRecords";
 import type { TaskSession } from "../storage/taskSessionStore";
@@ -1008,6 +1014,7 @@ export class TaskTurns {
           : {}),
         ...(head !== undefined ? { filesAt: head.length } : {}),
         ...(input.handoff ? { handoff: input.handoff } : {}),
+        ...(input.through ? { through: input.through } : {}),
         ...(typeof input.inboxId === "number" ? { prompts: [] } : {}),
         ...(input.actor === "captain" && input.files?.length
           ? {
@@ -1037,6 +1044,22 @@ export class TaskTurns {
       });
     });
     return run();
+  }
+
+  /**
+   * The words the captain typed on each of the task's Crewmate tab lines and
+   * card replies, in the order sent: their original input where the record
+   * keeps it, else the span of the steer's text that holds them.
+   */
+  crewmateTabWords(id: string): string[] {
+    return this.writer.events.listOfKinds(id, ["steered"]).flatMap((event) => {
+      const via = event.data?.via;
+      if (event.actor !== "captain" || (via !== CREWMATE_TAB_VIA && via !== "thread")) return [];
+      // A line the captain's own command or a call's voice sent names no skill (issue 1387).
+      if (event.data?.through) return [];
+      const words = this.writer.events.captainText(id, event.id) ?? spanWords(event);
+      return words ? [words] : [];
+    });
   }
 
   /**

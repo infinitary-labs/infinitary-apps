@@ -1442,7 +1442,13 @@ export class WorkingCopies {
       });
       if (files.bundle) await rm(files.bundle, { force: true });
       await rm(pack, { force: true });
-      return { outcome: "ready" as const, dir, branch };
+      const lfsPointers = await lfsPointersIn(dir);
+      return {
+        outcome: "ready" as const,
+        dir,
+        branch,
+        ...(lfsPointers ? { lfsPointers } : {}),
+      };
     });
   }
 

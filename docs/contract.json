@@ -258751,6 +258751,27 @@
                 },
                 "branch": {
                   "type": "string"
+                },
+                "lfsPointers": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "files": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "count",
+                    "files"
+                  ]
                 }
               },
               "required": [

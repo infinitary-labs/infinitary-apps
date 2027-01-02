@@ -941,6 +941,7 @@ export class CrewSessions {
             changed: "computer",
             to: this.core.moves.computerName(this.core.moves.computerOf(record)),
             ...(moved?.joined ? { joined: true as const } : {}),
+            ...(moved?.lfsPointers ? { lfsPointers: moved.lfsPointers } : {}),
             ...(moved && !moved.away && !moved.joined
               ? {
                   // The crewmate now runs elsewhere, so the first mate's computer is never "this computer" to it.
@@ -1371,7 +1372,7 @@ export class CrewSessions {
     }
     const movedThere = this.core.options.tasks.get(record.id)?.shape?.computer_move;
     if (movedThere?.restartFrom !== undefined) {
-      const { restartFrom: _told, ...rest } = movedThere;
+      const { restartFrom: _told, lfsPointers: _toldToo, ...rest } = movedThere;
       this.core.options.tasks.placement.setComputerMove(record.id, rest);
     }
     livePersonal?.beginLiveTask(record.id);

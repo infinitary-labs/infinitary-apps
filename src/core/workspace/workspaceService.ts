@@ -124,7 +124,13 @@ import {
   workTips,
   worktreeTree,
 } from "./unmergedWork";
-import { awayCopyRefFor, type KeptWork, keptRefFor, keptRefsFor } from "./workspaceRefs";
+import {
+  awayCopyRefFor,
+  type KeptWork,
+  keptRefFor,
+  keptRefsFor,
+  SEEDED_REF,
+} from "./workspaceRefs";
 import { pathExists } from "./worktreeLink";
 import { isMatchingWorktree, pruneWorktrees, worktreePlace } from "./worktreePlace";
 import {
@@ -825,7 +831,7 @@ export class WorkspaceService {
     if (standing && (await git(cwd, ["status", "--porcelain"])))
       throw new Error("The working copy has edits; nothing was replaced.");
     if (place.place === "reuse" && !standing) {
-      if (place.moveTo) await giveToClone(cwd, [place.moveTo]);
+      if (place.moveTo) await giveToClone(cwd, [place.moveTo, SEEDED_REF]);
       // Only an idle copy still at its assigned base may move. A checkout reads
       // a file whose details git saved are stale, as a resting pass leaves every
       // file it shares again (`shareFiles`), where `reset --keep` refuses it

@@ -4,6 +4,7 @@ import {
   validationStateRevision,
 } from "@shared/liveValidation";
 import { isHostAssessment } from "@shared/planCritique";
+import type { LfsPointers } from "@shared/workCopies";
 import { renderSavedAppToolMentions } from "../axi/appToolWords";
 import { NotOpenThere } from "../placed/crewMachines";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -13,6 +14,7 @@ import { currentCarefulApproval, routineRepairReviewDeferred } from "./carefulRe
 import type { CrewFacts } from "./crewFacts";
 import type { PlacementRecord, TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { renderLfsPointersLine } from "./intentBrief";
 import { lostComputer } from "./lostStarts";
 import type { WakeOpenReview } from "./reportWakes";
 import { type ReviewBriefFacts, reviewBriefParts } from "./reviewBrief";
@@ -49,6 +51,12 @@ function keepsFirstAssignment(review: TaskRecord): boolean {
 export class ReviewReads {
   /** Reviews whose last turn lost its computer: their lanes wait for the next sweep. */
   private readonly lostTurns = new Set<string>();
+  /**
+   * The Git LFS files each review's computer could not get the content of at
+   * the version it was last moved to. Kept past the turn that moved it, since
+   * one whose prompt came back unread moves nothing when it goes again.
+   */
+  private readonly lfsPointers = new Map<string, LfsPointers>();
 
   constructor(private readonly host: ReviewReadsHost) {}
 
@@ -227,7 +235,10 @@ export class ReviewReads {
         ...(previousHead ? { previousHead } : {}),
       };
       if (review.deviceId) {
-        await this.host.options.machines?.prepare(review.deviceId, review.id, review.repoId, base);
+        const { machines } = this.host.options;
+        const copy = await machines?.prepare(review.deviceId, review.id, review.repoId, base);
+        if (copy?.lfsPointers) this.lfsPointers.set(review.id, copy.lfsPointers);
+        else this.lfsPointers.delete(review.id);
       } else {
         const copy = review.workspaceState === "present" ? review.worktreeDir : undefined;
         task.workspace = await this.host.options.workspace.createTaskWorktree(
@@ -258,6 +269,9 @@ export class ReviewReads {
     // A review assigned at a repair's version its crewmate declared unknown settles that repair.
     if (facts.repair) this.host.claimRepair(builder.id, review.id, facts.headSha);
     const built = this.briefParts(review, builder, facts);
+    const pointers = this.lfsPointers.get(review.id);
+    const unreadPointers =
+      pointers && read?.head !== facts.headSha ? [renderLfsPointersLine(pointers)] : [];
     if (read) {
       // The same conversation read an earlier assignment: only what changed since.
       const text = renderReviewHandoff({
@@ -272,13 +286,16 @@ export class ReviewReads {
       });
       return text === undefined
         ? undefined
-        : { text, read: reviewRead(built, this.scoped(review, facts), read) };
+        : {
+            text: [text, ...unreadPointers].join("\n\n"),
+            read: reviewRead(built, this.scoped(review, facts), read),
+          };
     }
     // The whole assignment, on every turn of a conversation that holds none of it: the turn
     // leaves it out only when its conversation already read this very one (`CrewTurns.runTurn`,
     // `heldAssignment`), so a prompt that failed before the model read it sends it again.
     return {
-      text: built.parts.flatMap((part) => part.lines).join("\n"),
+      text: [...built.parts.flatMap((part) => part.lines), ...unreadPointers].join("\n"),
       read: reviewRead(built, this.scoped(review, facts)),
     };
   }

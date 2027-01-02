@@ -31,6 +31,7 @@ import { WorkingCopies } from "../helper/workingCopies";
 import { appPathsFor } from "../paths";
 import { seedTask } from "../tasks/seedTask";
 import { git } from "../workspace/git";
+import { SEEDED_REF } from "../workspace/workspaceRefs";
 import { seedProject } from "./placedSeed";
 
 /**
@@ -67,6 +68,12 @@ const STORY: ChangePresentationDraft = {
   ) as ChangePresentationDraft["risk"],
   unfinished: [],
 };
+
+/** What the newest turn handed the model, without the turns before it. */
+function heardLast(): string {
+  const heard = api.requests.at(-1)?.body.messages ?? [];
+  return JSON.stringify(heard.filter(({ role }) => role === "user").at(-1) ?? "");
+}
 
 /** Merges a logo its origin gets whole, then art whose content stays on the home; answers that merge. */
 async function artOnlyAtHome(home: string): Promise<string> {
@@ -375,12 +382,35 @@ describe("a task on another computer whose work merges on the home", () => {
   );
 
   it.runIf(hasLfs)(
+    "moves a review in a container, made before the home first sent its branch, past a Git LFS file only the home has",
+    async () => {
+      withGitLfs();
+      const { project } = await homeAheadOfOrigin();
+      const there = containedCopies(project);
+      await there.prepare("t-contained");
+      const first = { task: "t-contained", headSha: project.main };
+      const review = await there.prepare("t-review", undefined, first);
+      expect(await git(review.dir, ["for-each-ref", SEEDED_REF])).toBe("");
+
+      const merged = await artOnlyAtHome(project.home);
+      expect(await there.seed("t-contained")).toBe(merged);
+      const next = { task: "t-contained", headSha: merged, previousHead: project.main };
+      const moved = await there.prepare("t-review", undefined, next);
+
+      expect(moved.dir).toBe(review.dir);
+      expect(await git(moved.dir, ["rev-parse", "HEAD"])).toBe(merged);
+      expect(await git(moved.dir, ["status", "--porcelain"])).toBe("");
+      expect(moved.lfsPointers).toEqual({ count: 1, files: ["art.psd"] });
+    },
+  );
+
+  it.runIf(hasLfs)(
     "starts a review of a change that holds a Git LFS file only the home has, and moves it to a newer version",
     async () => {
       withGitLfs();
       const { project, at, home, repo, start } = await homeAheadOfOrigin();
       const merged = await artOnlyAtHome(project.home);
-      await start("t-lfs");
+      const built = await start("t-lfs");
       seedTask(home.tasks, {
         id: "t-review",
         title: "review",
@@ -406,13 +436,21 @@ describe("a task on another computer whose work merges on the home", () => {
         "origin did not give the content of these Git LFS files: art.psd.",
       );
 
-      writeFileSync(join(project.home, "art.psd"), "a later picture\n");
-      const later = await commit(project.home, "feat: later art");
-      await home.placed.sendLandingBranch("t-lfs");
-      const next = { task: "t-lfs", headSha: later, previousHead: merged };
-      await home.placed.prepare(at.deviceId, "t-review", repo.id, next);
+      // The first newer version is assigned whole, the next as what changed since.
+      for (const picture of ["a later picture", "the last picture"]) {
+        writeFileSync(join(project.home, "art.psd"), `${picture}\n`);
+        const later = await commit(project.home, `feat: ${picture}`);
+        await home.placed.sendLandingBranch("t-lfs");
+        await git(built, ["rebase", later], { env: { GIT_LFS_SKIP_DOWNLOAD_ERRORS: "1" } });
+        model([{ text: `Read ${picture}.` }]);
+        await home.supervisor.steer.steerCrewmate("t-review", "Review the newer version.");
+        await expect.poll(() => home.tasks.get("t-review")?.outcome).toBe(`Read ${picture}.`);
 
-      expect(await git(work, ["rev-parse", "HEAD"])).toBe(later);
+        expect(await git(work, ["rev-parse", "HEAD"])).toBe(later);
+        expect(heardLast()).toContain(
+          "origin did not give the content of these Git LFS files: art.psd.",
+        );
+      }
     },
   );
 
@@ -439,13 +477,18 @@ describe("a task on another computer whose work merges on the home", () => {
       await at.start("t-moves", "Work on the website.", repo.id, "here");
       await expect.poll(() => home.tasks.get("t-moves")?.activity).toBe("idle");
 
+      model([{ text: "Went on there." }]);
       await home.supervisor.moves.requestComputerMove("t-moves", at.deviceId, "captain");
-      await expect.poll(() => home.tasks.get("t-moves")?.deviceId).toBe(at.deviceId);
+      await expect.poll(() => home.tasks.get("t-moves")?.outcome).toBe("Went on there.");
+      expect(home.tasks.get("t-moves")?.deviceId).toBe(at.deviceId);
 
       const { work } = at.folders("t-moves");
       expect(await git(work, ["rev-parse", "HEAD"])).toBe(merged);
       expect(await git(work, ["status", "--porcelain"])).toBe("");
       expect(readFileSync(join(work, "art.psd"), "utf8")).toContain("git-lfs.github.com/spec/");
+      expect(heardLast()).toContain(
+        "origin did not give the content of these Git LFS files: art.psd.",
+      );
     },
   );
 

@@ -27,6 +27,7 @@ where git would otherwise stop (`checkoutEnv`,
 The repository on that computer says which checkouts those are, by the commit the home sent, so a task's start, a review's, a later part's, a moved task's and a container's copy all do the same.
 A task that moves there is sent the home's branch before its work for that reason.
 The brief of a crewmate that starts on such a copy, a reviewer's included, names the first 20 such files and counts the rest, and the feed names them as a task starts.
+A crewmate whose task moved there reads the same line in the message that says it moved, and a reviewer given a newer version reads it with that assignment.
 Bringing a branch onto a later version stops the same way, so the crewmate is told how git goes on there.
 Any other checkout still fails on a file its origin cannot give, as one in a project the home keeps on itself does.
 The content itself does not cross between the computers.

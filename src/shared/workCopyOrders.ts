@@ -658,7 +658,13 @@ export const workingCopyOrders = {
     }),
     response: z.discriminatedUnion("outcome", [
       z.object({ outcome: z.literal("need"), have: z.array(commitSchema).max(64) }),
-      z.object({ outcome: z.literal("ready"), dir: z.string(), branch: z.string() }),
+      z.object({
+        outcome: z.literal("ready"),
+        dir: z.string(),
+        branch: z.string(),
+        /** As `inf:working-copy:prepare` answers it. */
+        lfsPointers: lfsPointersSchema.optional(),
+      }),
     ]),
   },
   /**

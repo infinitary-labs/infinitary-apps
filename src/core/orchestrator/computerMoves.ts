@@ -836,6 +836,7 @@ export class ComputerMoves {
       const toName = this.computerName(move.to);
       let cwd: string;
       let branch = out.branch;
+      let lfsPointers: ComputerMove["lfsPointers"];
       let accountId: string | undefined;
       if (move.to === RUNS_ON_THIS_MAC) {
         const model = this.eligibility.modelOfTask(record);
@@ -878,6 +879,7 @@ export class ComputerMoves {
         });
         cwd = copy.cwd;
         branch = copy.branch || out.branch;
+        lfsPointers = copy.lfsPointers;
       }
       // Its conversation starts over wherever it lands, in the stay the
       // commit begins: a conversation still held here refuses the commit.
@@ -896,6 +898,7 @@ export class ComputerMoves {
             ? { fromDir: record.worktreeDir }
             : {}),
           restartFrom: conversationOf(record.sessionFile ?? ""),
+          ...(lfsPointers ? { lfsPointers } : {}),
           preparing: true,
         },
         ...((move.hours || move.waited !== undefined) && !away

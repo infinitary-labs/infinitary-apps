@@ -211,7 +211,12 @@ export class PlacedMoves {
           },
         ]);
         if (ready.outcome !== "ready") throw new Error("The moved work was not taken there.");
-        return { cwd: ready.dir, branch: ready.branch };
+        const { lfsPointers } = ready;
+        return {
+          cwd: ready.dir,
+          branch: ready.branch,
+          ...(lfsPointers ? { lfsPointers } : {}),
+        };
       } finally {
         await rm(bundleFile, { force: true });
       }

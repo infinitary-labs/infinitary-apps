@@ -253,29 +253,18 @@ export function withTaskEvents(
 }
 
 /**
- * Every pull request a task opens looks at once at the task events' rules,
- * as a close does (`lookOnClose`), so a task waiting on its opener hears of
- * it before the next minute. Returns the unsubscribe.
- */
-export function lookOnPullRequest(
-  tasks: Pick<TaskService, "onChange">,
-  scheduler: { lookNow(integration: string): void },
-): () => void {
-  return tasks.onChange((change) => {
-    if (change.events.some((event) => event.kind === "pr_opened"))
-      scheduler.lookNow(TASK_EVENTS_ID);
-  });
-}
-
-/**
- * Every close looks at once at the rules waiting for one, rather than at
- * the next minute. Returns the unsubscribe.
+ * Every close, and every pull request a task opens, looks at once at the
+ * task events' rules, rather than at the next minute, so a rule waiting on
+ * a close or on a task it waits on opening a pull request hears at once;
+ * one listener, so a change that does both looks once. Returns the
+ * unsubscribe.
  */
 export function lookOnClose(
   tasks: Pick<TaskService, "onChange">,
   scheduler: { lookNow(integration: string): void },
 ): () => void {
   return tasks.onChange((change) => {
-    if (closedIn(change).length > 0) scheduler.lookNow(TASK_EVENTS_ID);
+    if (closedIn(change).length > 0 || change.events.some((event) => event.kind === "pr_opened"))
+      scheduler.lookNow(TASK_EVENTS_ID);
   });
 }

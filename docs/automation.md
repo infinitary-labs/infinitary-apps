@@ -312,7 +312,7 @@ A project whose changes go in batches pushes branches with no pull request of th
 Its optional `task` filter, "Waiting task", names one waiting task by key or id, so the rule tells only what that task waits on; empty, it tells every waiting task.
 A key that names no task is refused when the rule is saved.
 Its cursor is the newest task event id its last look read, so its first look only finds its place and each opening is read once; a pull request opened before that first look never fires it.
-It declares `atOnce`, and every `pr_opened` looks at once at the rules listening to the app's task events (`lookOnPullRequest`), as a close does, so nothing waits for the next minute.
+It declares `atOnce`, and every `pr_opened` looks at once at the rules listening to the app's task events through the same listener as a close (`lookOnClose`), so nothing waits for the next minute.
 
 ## The automation's page
 

@@ -179,7 +179,7 @@
   "settingsAutomationEventSlackThreadReplied": "誰かがスレッドに返信する",
   "settingsAutomationEventTaskClosed": "タスクが終了する",
   "settingsAutomationEventTaskTagged": "作業がタグに含まれる",
-  "settingsAutomationEventWaitPrOpened": "待っているタスクがプルリクエストを開く",
+  "settingsAutomationEventWaitPrOpened": "待たれているタスクがプルリクエストを開く",
   "settingsAutomationEventWorkflowRunFailed": "ワークフローの実行が失敗",
   "settingsAutomationEventWorkflowRunFinished": "ワークフローの実行が完了",
   "settingsAutomationEventWorkflowRunSucceeded": "ワークフローの実行が成功",

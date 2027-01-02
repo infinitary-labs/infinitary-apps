@@ -305,8 +305,7 @@ describe("IntegrationsService", () => {
     // The captain's answer on the put-off review: declare "A task closes" in
     // the integrations listing, so Settings → Automation and the agents'
     // integrations tool read and name it, its Task field with it, and
-    // INF-7716's plan, Part 1, "Work reaches a tag" with its tasks and tag fields,
-    // and "A task it waits on opens a pull request" with its optional waiting task.
+    // INF-7716's plan, Part 1, "Work reaches a tag" with its tasks and tag fields.
     const dir = join(scratchDir("fm-integrations-"), "integrations");
     const service = new IntegrationsService({
       bindings: [mcpNames([{ id: "mcp-notes", name: "Notes" }])],

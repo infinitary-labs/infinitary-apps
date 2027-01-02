@@ -16,12 +16,7 @@ import { ScheduleStore } from "../storage/scheduleStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { Scheduler } from "./scheduler";
-import {
-  lookOnPullRequest,
-  TASK_EVENTS_ID,
-  WAIT_PR_OPENED_EVENT,
-  withTaskEvents,
-} from "./taskEvents";
+import { lookOnClose, TASK_EVENTS_ID, WAIT_PR_OPENED_EVENT, withTaskEvents } from "./taskEvents";
 import type { TypedWake } from "./wakes";
 
 const PROMPT = "Start the waiting task on the branch it waits on: {{events}}";
@@ -41,7 +36,7 @@ function setup() {
     now: () => Date.UTC(2027, 0, 2, 10, 0),
     events: withTaskEvents(tasks),
   });
-  lookOnPullRequest(tasks, scheduler);
+  lookOnClose(tasks, scheduler);
   const parser = seedTask(tasks, { id: "parser", title: "Split the parser", status: "running" });
   /** The rule as Settings or `schedule_prompt` saves it, once it found its place. */
   const listen = async (filter?: Record<string, string>) => {

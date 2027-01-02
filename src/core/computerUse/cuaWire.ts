@@ -48,11 +48,11 @@ function record(value: unknown): Wire {
 
 /**
  * A tool call's facts, from whichever of its two refusals the driver gave:
- * its own, before the tool ran, or the tool's. `effect` says whether
- * anything was sent: a refusal that may have done its work is no refusal
- * but an unknown outcome.
+ * its own, before the tool ran, or the tool's. An error of a call that
+ * `changes` something is a refusal only where the driver says that nothing
+ * was done; any other is an unknown outcome.
  */
-export function factsOf(answer: Wire): Wire {
+export function factsOf(answer: Wire, changes = false): Wire {
   const result = record(answer.result);
   const facts = record(result.structuredContent);
   const error = record(facts.error ?? facts.refusal);
@@ -65,8 +65,13 @@ export function factsOf(answer: Wire): Wire {
       throw new ToolRefused(refusalWords(code, words), front(code, facts));
     return facts;
   }
-  if (facts.effect === "unknown" || facts.effect === "partial")
-    throw new ToolGone(words || "the outcome is unknown");
+  const nothingDone =
+    facts.effect === "refused" ||
+    facts.effect === "none" ||
+    (facts.effect === undefined && facts.status === "refused") ||
+    // The daemon's own codes for a request it could not read or a tool it does not have.
+    (answer.ok !== true && (answer.exit_code === 64 || answer.exit_code === 65));
+  if (changes && !nothingDone) throw new ToolGone(words || "the outcome is unknown");
   throw new ToolRefused(refusalWords(code, words), front(code, facts));
 }
 
@@ -78,7 +83,7 @@ function textOf(result: Wire): string | undefined {
 function front(code: string, facts: Wire): boolean {
   return (
     ["background_unavailable", "target_occluded"].includes(code) ||
-    record(facts.escalation).target === "foreground"
+    record(facts.escalation).recommended === "foreground"
   );
 }
 

@@ -45,13 +45,21 @@ or any app while the policy is on.
 
 - Infinitary in every flavor and older name, its helpers, and any window of its own running programs;
 - macOS's permission and password questions;
-- the lock screen, and every action while the screen is locked;
+- the lock screen, and every command that opens, reads or works an app while the screen is locked;
+- password managers, whose windows show the person's passwords;
 - a shortcut or a menu item that pastes, since it reads the clipboard;
 - a shortcut that pictures the screen, switches apps or belongs to macOS.
 
+One list names these apps, and the same list goes to the tool, which leaves them out too.
+
 No command reads the clipboard or the whole screen.
+A menu item is known as Paste by its words, in every language of macOS.
+An app can still paste through a control of its own, such as a toolbar's Paste button or the menu a right click opens.
+It can also paste through a menu item with words this list does not hold.
+In a few languages Insert is the same word, so an Insert item inside a menu is refused there too.
 
 Which app a window belongs to is Infinitary's own reading of the running programs (`src/core/computerUse/macApps.ts`), never the tool's word: a window of any other program is left out.
+A program is known by the file it runs, as macOS says it (`src/core/runningFile.ts`), never by the name it was started with.
 An Open or Save panel that macOS draws in a program of its own is therefore out of reach.
 
 ## Who allows what
@@ -60,7 +68,8 @@ An Open or Save panel that macOS draws in a program of its own is therefore out 
 The owner asks right before each call, so a yes taken back stops the next one.
 
 `disableComputerUse` in the administrator policy turns computer use off (`docs/managed-policy.md`).
-While it is on, every command is refused with `POLICY_LOCKED`, what runs is stopped, and Infinitary's copy of the tool is deleted. macOS's own permissions for the tool stay as the person set them.
+While it is on, every command of every task is refused with `POLICY_LOCKED` and what runs is stopped.
+Infinitary's copy of the tool is deleted; what the person set for it in macOS's own permissions stays.
 
 ## The adapter contract
 
@@ -72,6 +81,7 @@ It places one pinned version, starts a program for one task and one app, and say
 - `ToolGone`: the tool ended or never answered, so what it was asked may have happened.
 
 An adapter that cannot tell the last two apart says `ToolGone`.
+A start takes a signal: once it is given up, whatever it started ends.
 
 ## The copy
 
@@ -89,9 +99,17 @@ Its policy file leaves Infinitary's apps and programs out of every reading.
 Its usage reports are off, and it is never asked to update itself.
 Infinitary speaks to its socket (`cuaWire.ts`) and never starts its MCP server.
 It asks macOS for Accessibility and Screen Recording under its own name, not Infinitary's.
+The first command names whichever of the two is off.
+On a picture, macOS also asks a third time: whether a program may see a window without macOS's own picker.
+The driver refuses a picture until the person has answered that, and nothing in the app raises the question yet.
+
+The driver runs as a child of the program Infinitary starts, so the two have a process group of their own and are ended together.
+An error of an action counts as a refusal only when the driver says that nothing was done; any other is an unknown outcome.
 
 ## The watch
 
 `startComputerUse` (`src/core/computerUse/homeComputerUse.ts`) looks every five seconds, and at once when the policy changes.
 It ends computer use for a task that closed, lost its yes or came under the policy, and ends any running program of Infinitary's copy that the owner did not start.
-Quitting Infinitary ends every tool it started.
+An unknown outcome it finds on the way is still told to the task.
+`stop` and the policy end a download or a start under way at once.
+Quitting Infinitary ends every tool it started, one still starting too, and waits up to five seconds for them.

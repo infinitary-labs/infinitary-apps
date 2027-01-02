@@ -1,6 +1,6 @@
 import type { ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync } from "node:fs";
 import { createServer, type Server } from "node:net";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
@@ -38,6 +38,7 @@ function world(
   const started: { file: string; args: string[]; env: NodeJS.ProcessEnv }[] = [];
   const asked: Ask[] = [];
   const killed: number[] = [];
+  let ends = () => {};
   let programs: MacProgram[] = [];
   const app = join(dir, "copy", CUA_RELEASE.version, CUA_RELEASE.app);
   mkdirSync(app, { recursive: true });
@@ -48,18 +49,18 @@ function world(
       verify: async () => undefined,
     },
     processes: async () => programs,
-    kill: (pid) => void killed.push(pid),
+    kill: (pid) => {
+      killed.push(pid);
+      if (pid === -500) ends();
+    },
     spawn: (file, args, env) => {
       started.push({ file, args, env });
       const child = Object.assign(new EventEmitter(), {
         pid: 500,
         exitCode: null,
         signalCode: null,
-        kill: () => {
-          child.emit("exit", 0);
-          return true;
-        },
       });
+      ends = () => child.emit("exit", 0);
       const server = createServer((line) => {
         line.on("error", () => undefined);
         line.on("data", (chunk) => {
@@ -153,7 +154,25 @@ it("reads the daemon's answers, and tells a refusal from an unknown outcome", as
   expect(await click()).toEqual({ effect: "unconfirmed", note: "posted" });
   answer = {
     ok: true,
-    result: { isError: true, structuredContent: { code: "background_unavailable" } },
+    result: {
+      isError: true,
+      structuredContent: { code: "background_unavailable", effect: "refused" },
+    },
+  };
+  await expect(click()).rejects.toMatchObject({ name: "ToolRefused", needsFront: true });
+  // Any other refusal says the way on beside itself, as 0.91.1 publishes it.
+  answer = {
+    ok: true,
+    result: {
+      isError: true,
+      structuredContent: {
+        code: "operation_failed",
+        effect: "none",
+        status: "failed",
+        refusal: { code: "operation_failed", message: "the field took no focus" },
+        escalation: { recommended: "foreground", reason: "it takes keys only in front" },
+      },
+    },
   };
   await expect(click()).rejects.toMatchObject({ name: "ToolRefused", needsFront: true });
   // The driver's own limits refuse in a shape of their own, as 0.91.1 answers.
@@ -168,9 +187,19 @@ it("reads the daemon's answers, and tells a refusal from an unknown outcome", as
     },
   };
   await expect(click()).rejects.toThrow("macOS is asking a permission or password question");
-  answer = { ok: false, error: "not in the manifest" };
+  answer = { ok: false, error: "Unknown tool: click", exit_code: 64 };
   await expect(click()).rejects.toThrow(ToolRefused);
-  answer = { ok: true, result: { isError: true, structuredContent: { effect: "unknown" } } };
+  // An error that does not say nothing was done: the driver's own mismatch says it in words alone.
+  for (const structuredContent of [
+    { effect: "unknown" },
+    { code: "typed_output_mismatch", execution_state: "unknown" },
+  ]) {
+    answer = { ok: true, result: { isError: true, structuredContent } };
+    await expect(click()).rejects.toThrow(ToolGone);
+    // A read changes nothing, so its error is only an error.
+    await expect(session.windows(10)).rejects.toThrow(ToolRefused);
+  }
+  answer = { ok: false, error: "the runtime failed", exit_code: 1 };
   await expect(click()).rejects.toThrow(ToolGone);
   // The line closed with no answer: it may have happened.
   answer = undefined;
@@ -181,7 +210,7 @@ it("reads the daemon's answers, and tells a refusal from an unknown outcome", as
 it("ends a running copy nobody here started, and neither its own nor the person's", async () => {
   const { driver, killed, app, run, dir } = world(() => facts({}));
   const session = await driver.start(use(join(dir, "evidence")), new AbortController().signal);
-  const ours = join(app, "Contents", "MacOS", "cua-driver");
+  const ours = join(realpathSync(app), "Contents", "MacOS", "cua-driver");
   run([
     { pid: 500, parent: 1, path: ours },
     { pid: 501, parent: 500, path: ours },

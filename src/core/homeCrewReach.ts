@@ -260,9 +260,10 @@ export async function openHomeCrewReach({
   });
   late.browsersThere = browserData?.there;
   // One app on this Mac for a task the person allows it (docs/computer-use.md).
+  const computerUseDisabled = () => policy.current().effective.disableComputerUse === true;
   const computerUse = startComputerUse({
     dir: paths.computerUseDir,
-    policyOff: () => policy.current().effective.disableComputerUse === true,
+    policyOff: computerUseDisabled,
     onPolicy: (listener) => policy.subscribe(listener),
     open: (taskId) => {
       const task = tasks.get(taskId);
@@ -299,6 +300,7 @@ export async function openHomeCrewReach({
     readBrowsers,
     browserDisabled,
     computerUse: computerUse?.owner,
+    computerUseDisabled,
     services: {
       cloudSandboxes: cloud,
       integrations,

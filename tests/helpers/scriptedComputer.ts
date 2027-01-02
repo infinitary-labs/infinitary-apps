@@ -60,7 +60,10 @@ export class ScriptedComputer implements ComputerUseAdapter {
   constructor(public apps: ScriptedApp[]) {}
 
   present = async () => this.copy;
+  /** Runs before the copy is in place; a promise holds the download. */
+  placing: () => void | Promise<void> = () => undefined;
   async install() {
+    await this.placing();
     this.copy = true;
   }
   async remove() {
@@ -74,8 +77,9 @@ export class ScriptedComputer implements ComputerUseAdapter {
     return this.calls.filter(({ tool }) => tool === "act");
   }
 
-  async start(use: ToolUse): Promise<ToolSession> {
+  async start(use: ToolUse, signal: AbortSignal): Promise<ToolSession> {
     await this.called({ task: use.task, app: use.app, tool: "start" });
+    signal.throwIfAborted();
     let finish = () => {};
     const ended = new Promise<void>((done) => {
       finish = done;

@@ -23,6 +23,7 @@ import { browserPolicyRefusal } from "../browser/browserPolicy";
 import { BROWSER_COMMAND } from "../browser/commandWords";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { TaskComputer } from "../computerUse/owner";
+import { COMPUTER_USE_POLICY_OFF } from "../computerUse/rules";
 import type { FeedbackAnswer, TaskFeedback } from "../feedback/feedbackCommand";
 import type { TaskFiles } from "../files/taskFiles";
 import { getWorkDisplay } from "../helper/workDisplay";
@@ -221,6 +222,8 @@ export type CaptainTool = {
 export type AxiChannelOptions = {
   /** A stale browser command must refuse even if the rest of its shell still has a key. */
   browserDisabled?: (taskId: string) => boolean;
+  /** The same for computer use, whose refusal names the organization's policy to every task. */
+  computerUseDisabled?: () => boolean;
   /** Starts the process commands run in: a utility process in the app, a fork in tests. */
   spawner: HostChildSpawner;
   /** The folder holding the launcher and its `infinitary-<tool>-axi` names (`resources/axi-bin`). */
@@ -294,6 +297,20 @@ const OPS: ReadonlySet<BrowserOp> = new Set([
 
 /** The browser operations a stop ends, as `TaskBrowsers.forTask` ends them: an open and a read. */
 const STOP_ENDS: ReadonlySet<string> = new Set<BrowserOp>(["navigate", "inspect", "pages"]);
+
+const COMPUTER_ACTIONS: ReadonlySet<string> = new Set<ComputerOp>([
+  "computer.open",
+  "computer.act",
+  "computer.front",
+]);
+
+/** Whether an answer of computer use says what happened in an app, which its task must hear. */
+function tellsWhatWasDone(op: string, said: OpAnswer | undefined): boolean {
+  return (
+    COMPUTER_ACTIONS.has(op) ||
+    (said !== undefined && "refused" in said && said.refused === "unknown")
+  );
+}
 
 function stopsBrowser(message: AxiCallMessage): boolean {
   if (message.op !== "close") return false;
@@ -697,8 +714,14 @@ export class AxiChannel {
     const deadline = shellDeadline(received, form.get("cap"), form.get("started"));
     const appSpecs = isAppToolCommand(tool) ? this.appSpecsFor(grant, tool) : undefined;
     if (tool === BROWSER_COMMAND && this.options.browserDisabled?.(grant.taskId)) {
-      grant.kept.forget(tool);
+      await grant.kept.forget(tool);
       answer(failed(browserPolicyRefusal().text, "REFUSED"));
+      return;
+    }
+    if (tool === COMPUTER_COMMAND && this.options.computerUseDisabled?.()) {
+      // What was read is not handed out under the policy; what was done still is, once it ends.
+      await grant.kept.forget(tool, (op, said) => !tellsWhatWasDone(op, said));
+      answer(failed(COMPUTER_USE_POLICY_OFF, "POLICY_LOCKED"));
       return;
     }
     const has =
@@ -873,7 +896,7 @@ export class AxiChannel {
           ? (op) => STOP_ENDS.has(op)
           : // A stop of computer use never waits: its own answer names an action it cut off.
             message.op === "computer.stop"
-            ? () => true
+            ? (op, said) => said === undefined || !tellsWhatWasDone(op, said)
             : undefined,
       );
       if (!earlier) break;

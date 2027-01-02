@@ -4,7 +4,8 @@ import { channelFixture, shell } from "../../../tests/helpers/axiChannelFixture"
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { computerCommands, computerOutput } from "./computerCommands";
 
-const { openChannel } = channelFixture(bundleAxiProcess);
+const fixture = channelFixture(bundleAxiProcess);
+const { openChannel } = fixture;
 
 async function asked(
   name: string,

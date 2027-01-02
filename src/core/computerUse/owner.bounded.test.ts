@@ -21,7 +21,7 @@ const NOTES = "com.example.notes";
 const BANK = "com.example.bank";
 const INFINITARY = "com.getinfinitary.infinitary";
 const OWN_PID = 77;
-/** Once run at 4, 52,266 orders in 46 seconds; 3 keeps the committed run to a few. */
+/** Three events hold a cause, what it changes and a try after it; one more takes many times as long. */
 const BOUND = 3;
 const reason = "the task needs it";
 
@@ -35,7 +35,9 @@ const EVENTS = [
   "picture and click Infinitary's window",
   "act in another app's window",
   "start a slow click",
-  "the slow click goes on",
+  "let go and start a slow download",
+  "let go and start a slow start",
+  "what is slow goes on",
   "the policy turns on",
   "the policy turns off",
   "the yes is taken back",
@@ -73,7 +75,15 @@ async function broken(events: readonly Event[]): Promise<string | undefined> {
   let policy = false;
   let yes = true;
   const wrong: string[] = [];
-  let hold: { until: Promise<void>; go: () => void } | undefined;
+  let last = "";
+  /** What is to be held, and how it goes on once it was. */
+  let holding: "click" | "download" | "start" | undefined;
+  let go: (() => void) | undefined;
+  const held = () =>
+    new Promise<void>((done) => {
+      holding = undefined;
+      go = done;
+    });
 
   tool.before = (call: ScriptedCall) => {
     const said = `${call.task} ${call.tool} ${call.app} ${call.pid ?? ""}/${call.window ?? ""}`;
@@ -90,9 +100,13 @@ async function broken(events: readonly Event[]): Promise<string | undefined> {
     const holders = new Set(tool.sessions.filter(({ over }) => !over).map(({ use }) => use.task));
     if ([...holders].some((holder) => holder !== call.task)) wrong.push(`two tasks: ${said}`);
     if (call.tool === "act") acted += 1;
-    // The last thing asked before an action goes: after it, only the check beside the call is left.
-    if (call.tool === "screen") return hold?.until;
+    if (call.tool === "start" && holding === "start") return held();
+    // The last thing asked before an action goes, after its windows were read: from it on, only
+    // the check beside the call is left.
+    if (call.tool === "screen" && last === "windows" && holding === "click") return held();
+    last = call.tool;
   };
+  tool.placing = () => (holding === "download" ? held() : undefined);
 
   const start = () =>
     new ComputerUse({
@@ -125,14 +139,31 @@ async function broken(events: readonly Event[]): Promise<string | undefined> {
     ref = /g\d+:e\d+/.exec(outline ?? "")?.[0] ?? ref;
   };
   const goOn = async () => {
-    hold?.go();
-    hold = undefined;
+    holding = undefined;
+    go?.();
+    go = undefined;
     await slow;
     slow = undefined;
   };
+  /** Starts a command that is held where `what` says; false when it was refused before that. */
+  const startSlow = async (what: typeof holding, command: () => Promise<unknown>) => {
+    holding = what;
+    slow = command();
+    const ended = slow.then(() => true);
+    for (let turn = 0; turn < 50; turn += 1) {
+      if (go) return true;
+      if (await Promise.race([ended, new Promise((done) => setImmediate(done, false))])) break;
+    }
+    await goOn();
+    return false;
+  };
+  const openAgain = async () => {
+    await a.run("computer.close", {});
+    return a.run("computer.open", { app: NOTES, reason });
+  };
   // A command behind a held one waits for it, so only what does not wait may come between.
   const between: ReadonlySet<Event> = new Set<Event>([
-    "the slow click goes on",
+    "what is slow goes on",
     "the policy turns on",
     "the policy turns off",
     "the yes is taken back",
@@ -173,24 +204,13 @@ async function broken(events: readonly Event[]): Promise<string | undefined> {
         await a.run("computer.act", { verb: "press", keys: "return", window: 3 });
         await a.run("computer.front", { window: 3, reason });
         return true;
-      case "start a slow click": {
-        let go = () => {};
-        const until = new Promise<void>((done) => {
-          go = done;
-        });
-        hold = { until, go };
-        const calls = tool.calls.length;
-        slow = a.run("computer.act", { verb: "click", ref });
-        const ended = slow.then(() => true);
-        // Until it waits on the tool, or was refused before it got there.
-        for (let turn = 0; turn < 50; turn += 1) {
-          if (tool.calls.slice(calls).some((call) => call.tool === "screen")) return true;
-          if (await Promise.race([ended, new Promise((done) => setImmediate(done, false))])) break;
-        }
-        await goOn();
-        return false;
-      }
-      case "the slow click goes on":
+      case "start a slow click":
+        return startSlow("click", () => a.run("computer.act", { verb: "click", ref }));
+      case "let go and start a slow download":
+        return startSlow("download", openAgain);
+      case "let go and start a slow start":
+        return startSlow("start", openAgain);
+      case "what is slow goes on":
         if (!slow) return false;
         await goOn();
         return true;

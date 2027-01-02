@@ -4,6 +4,7 @@ import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { promisify } from "node:util";
 import { hostEnv } from "../hostEnv";
+import { REMOVED_PROGRAM, runningFile } from "../runningFile";
 
 /**
  * The apps on this Mac and the programs running them, read by Infinitary
@@ -27,20 +28,18 @@ const FOLDERS = [
 /** An app a person uses that sits in no folder of apps. */
 const ELSEWHERE = ["/System/Library/CoreServices/Finder.app"];
 
-/** Every running program with its parent and full path; throws when the system does not say. */
+/** Every running program with its parent and the file it runs; throws when the system does not say. */
 export async function readPrograms(): Promise<MacProgram[]> {
-  const { stdout } = await exec("/bin/ps", ["-axo", "pid=,ppid=,comm="], {
+  const { stdout } = await exec("/bin/ps", ["-axo", "pid=,ppid="], {
     env: hostEnv({ LC_ALL: "C" }),
     timeout: READ_MS,
     maxBuffer: 16 * 1024 * 1024,
   });
-  return programsFrom(stdout);
-}
-
-export function programsFrom(text: string): MacProgram[] {
-  return text.split("\n").flatMap((line) => {
-    const match = /^\s*(\d+)\s+(\d+)\s+(.+)$/.exec(line);
-    return match ? [{ pid: Number(match[1]), parent: Number(match[2]), path: match[3] ?? "" }] : [];
+  return stdout.split("\n").flatMap((line) => {
+    const [pid, parent] = line.trim().split(/\s+/).map(Number);
+    if (!pid || parent === undefined) return [];
+    const file = runningFile(pid);
+    return [{ pid, parent, path: file === null || file === REMOVED_PROGRAM ? "" : file }];
   });
 }
 
@@ -51,6 +50,24 @@ export function appOfProgram(path: string): string | undefined {
   const app = path.slice(0, at + ".app".length);
   // Apps macOS keeps in a sealed image run under the image's own path.
   return app.replace("/System/Volumes/Preboot/Cryptexes/App/", "/System/Cryptexes/App/");
+}
+
+/** Whether an app is a part of another one, such as its updater. */
+export function isInsideApp(path: string): boolean {
+  return path.slice(0, -".app".length).includes(".app/");
+}
+
+/** The apps in a folder, and in the folders right inside it, where some makers keep theirs. */
+export async function appsIn(folder: string, inside = true): Promise<string[]> {
+  const names = await readdir(folder).catch(() => [] as string[]);
+  const found = await Promise.all(
+    names.map((name) => {
+      const path = join(folder, name);
+      if (name.endsWith(".app")) return [path];
+      return inside ? appsIn(path, false) : [];
+    }),
+  );
+  return found.flat();
 }
 
 const identities = new Map<string, { changed: number; id?: { bundleId: string; name: string } }>();
@@ -86,12 +103,7 @@ async function identityOf(app: string): Promise<{ bundleId: string; name: string
 export async function readMacApps(): Promise<MacApp[]> {
   const [programs, ...listed] = await Promise.all([
     readPrograms(),
-    ...FOLDERS.map((folder) =>
-      readdir(folder).then(
-        (names) => names.filter((name) => name.endsWith(".app")).map((name) => join(folder, name)),
-        () => [] as string[],
-      ),
-    ),
+    ...FOLDERS.map((folder) => appsIn(folder)),
   ]);
   const running = new Map<string, number[]>();
   for (const { pid, path } of programs) {

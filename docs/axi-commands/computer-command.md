@@ -18,6 +18,8 @@
 | `close`, `stop` | Let the app go once what runs is done, or end computer use at once. |
 
 A refusal exits 1 with `REFUSED`, one of the organization's with `POLICY_LOCKED`, and an action whose outcome nobody knows with `OUTCOME_UNKNOWN`; a malformed ask exits 2.
-An action may outlast its command, so its answer is kept for the next one as a copy's is, and `stop` never waits for it.
+An action may outlast its command, so its answer is kept for the next one as a copy's is.
+`stop` never waits for what still runs, and its own answer names an action it cut off; an action that finished unread is read back first.
+While the organization's policy has computer use off, every task hears `POLICY_LOCKED`, and what was read before is not handed out.
 Only a task on this Mac that the person allowed computer use is given it, and nothing in the app asks for that yet.
 It has no Windows `.cmd` launcher.

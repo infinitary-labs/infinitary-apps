@@ -5,36 +5,56 @@ import { APP_IDENTITIES } from "@shared/codeNames";
  * "What is refused by name").
  */
 
-const INFINITARY_APPS = Object.values(APP_IDENTITIES).map(({ bundleId }) => bundleId.toLowerCase());
+/** What a command reads under the policy `disableComputerUse`, in its task's shell. */
+// i18n-exempt: read by a crewmate's command, in English
+export const COMPUTER_USE_POLICY_OFF =
+  "Your organization turned computer use off with the disableComputerUse policy. Nothing was read or used.";
 
-/** macOS's own questions and its lock screen, by the apps that draw them. */
-const SYSTEM_QUESTIONS: ReadonlySet<string> = new Set([
-  "com.apple.usernotificationcenter",
-  "com.apple.securityagent",
+const INFINITARY_APPS = Object.values(APP_IDENTITIES).map(({ bundleId }) => bundleId);
+
+/** macOS's own questions, by the apps that draw them. */
+const SYSTEM_QUESTIONS = [
+  "com.apple.UserNotificationCenter",
+  "com.apple.SecurityAgent",
   "com.apple.coreservices.uiagent",
-  "com.apple.accessibility.universalaccessauthwarn",
+  "com.apple.accessibility.universalAccessAuthWarn",
   "com.apple.authorizationhost",
-  "com.apple.localauthentication.uiagent",
-]);
-const LOCK_SCREEN: ReadonlySet<string> = new Set([
-  "com.apple.loginwindow",
-  "com.apple.screensaver.engine",
-]);
+  "com.apple.LocalAuthentication.UIAgent",
+  "com.apple.CoreLocationAgent",
+];
+const LOCK_SCREEN = ["com.apple.loginwindow", "com.apple.ScreenSaver.Engine"];
+/** Apps that show a person's passwords, each with every app under its id. */
+const PASSWORD_MANAGERS = [
+  ...["com.apple.Passwords", "com.apple.keychainaccess", "com.1password", "com.onepassword"],
+  ...["com.agilebits", "2BUA8C4S2C.com.agilebits", "2BUA8C4S2C.com.1password"],
+  ...["com.bitwarden", "com.dashlane", "com.lastpass", "com.nordsec.nordpass", "com.nordpass"],
+  ...["me.proton.pass", "ch.protonmail.pass", "org.keepassxc", "org.keepassx"],
+  ...["com.onekeepass.onekeepass", "com.hicknhacksoftware.MacPass", "net.antelle.keeweb"],
+  ...["com.markmcguill.strongbox", "in.sinew.Enpass", "in.sinew.Enpass-Desktop"],
+  ...["com.keepersecurity.passwordmanager", "com.callpod.keepermac", "com.sibersystems.roboform"],
+  ...["com.sibersystems.RoboFormMac", "pw.buttercup.desktop", "app.elpass.macos"],
+  ...["app.authpass.authpass", "org.pwsafe.pwsafe"],
+];
+
+function isOneOf(ids: readonly string[], bundleId: string): boolean {
+  const id = bundleId.toLowerCase();
+  return ids.some((each) => id === each.toLowerCase() || id.startsWith(`${each.toLowerCase()}.`));
+}
 
 /** Infinitary in any flavor or older name, with every helper under its id. */
 export function isInfinitaryApp(bundleId: string): boolean {
-  const id = bundleId.toLowerCase();
-  return INFINITARY_APPS.some((own) => id === own || id.startsWith(`${own}.`));
+  return isOneOf(INFINITARY_APPS, bundleId);
 }
 
 /** Why an app is never used, or undefined when the person's yes decides. */
 // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
 export function refusedApp(bundleId: string): string | undefined {
-  const id = bundleId.toLowerCase();
-  if (isInfinitaryApp(id)) return "Infinitary's own windows are never read or used.";
-  if (SYSTEM_QUESTIONS.has(id))
+  if (isInfinitaryApp(bundleId)) return "Infinitary's own windows are never read or used.";
+  if (isOneOf(SYSTEM_QUESTIONS, bundleId))
     return "macOS's own permission and password questions are the person's to answer.";
-  if (LOCK_SCREEN.has(id)) return "The lock screen is never used.";
+  if (isOneOf(LOCK_SCREEN, bundleId)) return "The lock screen is never used.";
+  if (isOneOf(PASSWORD_MANAGERS, bundleId))
+    return "A password manager is never read or used: what it shows is the person's alone.";
   return undefined;
 }
 
@@ -46,11 +66,9 @@ export const EXCLUDED_APPS: readonly string[] = [
     `${bundleId}.helper`,
     `${bundleId}.dev.helper`,
   ]),
-  "com.apple.UserNotificationCenter",
-  "com.apple.SecurityAgent",
-  "com.apple.coreservices.uiagent",
-  "com.apple.accessibility.universalAccessAuthWarn",
-  "com.apple.loginwindow",
+  ...SYSTEM_QUESTIONS,
+  ...LOCK_SCREEN,
+  ...PASSWORD_MANAGERS,
 ];
 
 const MODIFIERS: Readonly<Record<string, string>> = {
@@ -125,7 +143,43 @@ export function refusedKeys({ key, modifiers }: Keys): string | undefined {
   return undefined;
 }
 
-/** An app menu's own Paste reads the clipboard as its shortcut does. */
+/**
+ * Paste as macOS writes it in each of its languages, and as browsers and
+ * office apps do where they say it another way.
+ */
+// i18n-exempt: words read from other apps' menus
+const PASTE_WORDS = [
+  ...["paste", "coller", "einsetzen", "einfügen", "incolla", "pegar", "colar", "plak", "plakken"],
+  ...[
+    "klistra in",
+    "sæt ind",
+    "indsæt",
+    "lim inn",
+    "sijoita",
+    "liitä",
+    "wklej",
+    "vložit",
+    "vložiť",
+  ],
+  ...["beillesztés", "lipiți", "lipire", "zalijepi", "prilepi", "enganxa", "yapıştır", "dán"],
+  ...["tempel", "tampal", "επικόλληση", "вставить", "вставити", "הדבק", "הדבקה", "لصق"],
+  ...["पेस्ट", "วาง", "粘贴", "貼上", "ペースト", "貼り付け", "붙여넣"],
+];
+/** Scripts that write words with no space between them, where a paste word may go straight on. */
+const UNSPACED = /^[\p{scx=Thai}\p{scx=Han}\p{scx=Kana}\p{scx=Hang}]/u;
+
+/**
+ * An app menu's own Paste reads the clipboard as its shortcut does, and so
+ * does an item of a Paste submenu. The first name is the menu itself, which
+ * in some languages is the word for Insert and pastes nothing.
+ */
 export function pastes(path: readonly string[]): boolean {
-  return /^paste\b/i.test(path.at(-1)?.trim() ?? "");
+  return path.slice(path.length > 1 ? 1 : 0).some((name) => {
+    const said = name.normalize("NFC").trim().toLowerCase();
+    return PASTE_WORDS.some(
+      (word) =>
+        said.startsWith(word) &&
+        (UNSPACED.test(word) || !/^[\p{L}\p{M}]/u.test(said.slice(word.length))),
+    );
+  });
 }

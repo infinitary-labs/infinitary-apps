@@ -1,5 +1,5 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
@@ -62,6 +62,14 @@ export const CUA_TOOLS = [
 ] as const;
 type CuaTool = (typeof CUA_TOOLS)[number];
 
+/** The calls that only read, whose error leaves nothing in doubt. */
+const READS: ReadonlySet<CuaTool> = new Set([
+  "check_permissions",
+  "list_windows",
+  "get_window_state",
+  "screen_lock",
+]);
+
 const START_MS = 15_000;
 const CALL_MS = 40_000;
 const END_MS = 2_000;
@@ -85,7 +93,6 @@ export function manifestFor(use: ToolUse): Record<string, unknown> {
 export function exclusionsFor(use: ToolUse): Record<string, unknown> {
   return {
     excluded_apps: {
-      password_managers: true,
       exclude_bundle_ids: [...use.excludedApps],
       exclude_pids: [...use.excludedPids],
     },
@@ -113,6 +120,7 @@ export type CuaPrograms = {
   copy?: CopyPrograms;
   processes?: () => Promise<MacProgram[]>;
   spawn?: (file: string, args: string[], env: NodeJS.ProcessEnv) => ChildProcess;
+  /** A negative number is a whole process group, as `process.kill` takes it. */
   kill?: (pid: number, signal: NodeJS.Signals) => void;
 };
 
@@ -181,14 +189,27 @@ export class CuaDriver implements ComputerUseAdapter {
     if (pid !== undefined) this.own.add(pid);
     const ended = new Promise<void>((done) => {
       const over = () => {
-        if (pid !== undefined) this.own.delete(pid);
+        if (pid !== undefined) {
+          this.own.delete(pid);
+          // The driver runs as a child of the program started here, which can end before it.
+          this.kill(-pid, "SIGKILL");
+        }
         removeAll(run);
         done();
       };
       child.once("exit", over);
       child.once("error", over);
     });
-    const session = new CuaSession(files.socket, ended, () => endChild(child, ended));
+    const session = new CuaSession(files.socket, ended, async () => {
+      if (pid === undefined || child.exitCode !== null || child.signalCode !== null) return;
+      for (const signal of ["SIGTERM", "SIGKILL"] as const) {
+        this.kill(-pid, signal);
+        const late = pause(END_MS, false, { ref: false });
+        if (await Promise.race([ended.then(() => true), late])) return;
+      }
+    });
+    // A driver told to end drops what it was asked, so a start given up ends at once.
+    signal.addEventListener("abort", () => void session.stop(), { once: true });
     try {
       await this.answers(files.socket, ended, signal);
       return session;
@@ -238,7 +259,9 @@ export class CuaDriver implements ComputerUseAdapter {
       ),
     );
     const off = [
+      // i18n-exempt: macOS's own names for its switches, read in English
       ...(facts.accessibility === true ? [] : ["Accessibility"]),
+      // i18n-exempt: as above
       ...(facts.screen_recording === true ? [] : ["Screen Recording"]),
     ];
     if (off.length)
@@ -248,7 +271,17 @@ export class CuaDriver implements ComputerUseAdapter {
       );
   }
 
+  private kill(pid: number, signal: NodeJS.Signals): void {
+    try {
+      (this.programs.kill ?? process.kill)(pid, signal);
+    } catch {
+      // It ended by itself.
+    }
+  }
+
   async sweep(): Promise<number> {
+    // The system names a program's file by its real path.
+    const copy = await realpath(this.copy.dir).catch(() => this.copy.dir);
     const programs = await (this.programs.processes ?? readPrograms)();
     const byPid = new Map(programs.map((program) => [program.pid, program]));
     // The daemon starts itself again under its own name, so a child of ours is ours too.
@@ -265,31 +298,17 @@ export class CuaDriver implements ComputerUseAdapter {
       return false;
     };
     const strays = programs.filter(
-      (program) => program.path.startsWith(`${this.copy.dir}/`) && !started(program),
+      (program) => program.path.startsWith(`${copy}/`) && !started(program),
     );
-    for (const { pid } of strays) {
-      try {
-        // Killed, not asked: nothing here started it, so nothing of it is waited for.
-        (this.programs.kill ?? process.kill)(pid, "SIGKILL");
-      } catch {
-        // It ended by itself.
-      }
-    }
+    // Killed, not asked: nothing here started it, so nothing of it is waited for.
+    for (const { pid } of strays) this.kill(pid, "SIGKILL");
     return strays.length;
   }
 }
 
 function spawnDaemon(file: string, args: string[], env: NodeJS.ProcessEnv): ChildProcess {
-  return spawn(file, args, { env, stdio: "ignore", cwd: env.HOME });
-}
-
-async function endChild(child: ChildProcess, ended: Promise<void>): Promise<void> {
-  if (child.pid === undefined || child.exitCode !== null || child.signalCode !== null) return;
-  child.kill("SIGTERM");
-  const gone = await Promise.race([ended.then(() => true), pause(END_MS, false, { ref: false })]);
-  if (gone) return;
-  child.kill("SIGKILL");
-  await Promise.race([ended, pause(END_MS, undefined, { ref: false })]);
+  // A process group of its own, so that ending it ends the child it runs the driver in.
+  return spawn(file, args, { env, stdio: "ignore", cwd: env.HOME, detached: true });
 }
 
 class CuaSession implements ToolSession {
@@ -303,7 +322,10 @@ class CuaSession implements ToolSession {
     name: CuaTool,
     args: Record<string, unknown>,
   ): Promise<Record<string, unknown>> {
-    return factsOf(await askDaemon(this.socket, { method: "call", name, args }, CALL_MS));
+    return factsOf(
+      await askDaemon(this.socket, { method: "call", name, args }, CALL_MS),
+      !READS.has(name),
+    );
   }
 
   async launch(app: string): Promise<void> {

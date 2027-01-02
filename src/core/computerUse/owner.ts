@@ -23,10 +23,17 @@ import {
   type ToolWindow,
   type WindowTarget,
 } from "./adapter";
-import type { MacApp } from "./macApps";
+import { isInsideApp, type MacApp } from "./macApps";
 import type { ComputerUsePermission } from "./permission";
 import { ComputerUseRecord } from "./record";
-import { EXCLUDED_APPS, pastes, readKeys, refusedApp, refusedKeys } from "./rules";
+import {
+  COMPUTER_USE_POLICY_OFF,
+  EXCLUDED_APPS,
+  pastes,
+  readKeys,
+  refusedApp,
+  refusedKeys,
+} from "./rules";
 
 /**
  * The one owner of computer use on this computer (docs/computer-use.md).
@@ -69,6 +76,8 @@ const LIMITS = {
   installMs: 25_000,
   pointerIdleMs: 60_000,
   pollMs: 1_000,
+  /** How long a quit waits for the tools it ended. */
+  quitMs: 5_000,
 };
 
 /** One task's command, as `infinitary-computer-axi` reaches it. */
@@ -115,6 +124,10 @@ export class ComputerUse {
   private readonly record: ComputerUseRecord;
   private readonly live = new Map<string, Live>();
   private readonly starts = new Map<string, { abort: AbortController; done: Promise<unknown> }>();
+  /** Tools whose start was given up, until each has ended. */
+  private readonly leaving = new Set<Promise<unknown>>();
+  /** An unknown outcome the watch let go with its app, until the task has been told. */
+  private readonly untold = new Map<string, string>();
   private readonly turns = new Map<string, number>();
   private readonly queue = new KeyedTurns();
   private readonly limits: typeof LIMITS;
@@ -129,9 +142,13 @@ export class ComputerUse {
     this.now = options.now ?? Date.now;
   }
 
-  /** The task's command, or nothing while the person has not turned computer use on for it. */
+  /**
+   * The task's command, or nothing while the person has not turned computer
+   * use on for it. Under the policy it is given too, and every command names
+   * the policy.
+   */
   forTask(task: string): TaskComputer | undefined {
-    if (this.options.policyOff() || !this.options.permission.available(task)) return undefined;
+    if (!this.options.permission.available(task)) return undefined;
     return { run: (op, input) => this.run(task, op, input) };
   }
 
@@ -201,10 +218,7 @@ export class ComputerUse {
   private allowed(ask: Ask): void {
     if (this.closed) throw new Refusal("Infinitary is closing.");
     if (this.options.policyOff())
-      throw new PolicyLocked(
-        "disableComputerUse",
-        "Your organization turned computer use off with the disableComputerUse policy. Nothing was read or used.",
-      );
+      throw new PolicyLocked("disableComputerUse", COMPUTER_USE_POLICY_OFF);
     if (!this.options.permission.available(ask.task))
       throw new Refusal("Computer use is not on for this task.");
     if (!this.options.open(ask.task)) throw new Refusal("This task is closed.");
@@ -279,8 +293,10 @@ export class ComputerUse {
       live.session.ended.then(() => "ended" as const),
       seconds(act ? this.limits.actMs : this.limits.readMs),
     ]);
+    // A rule that said no beside the call kept it from being sent.
     const lost =
-      typeof first === "string" || ("error" in first && !(first.error instanceof ToolRefused));
+      typeof first === "string" ||
+      ("error" in first && !(first.error instanceof ToolRefused || first.error instanceof Refusal));
     if (lost) {
       // Nothing more reaches a tool that lost an answer: the next command starts a new one.
       this.live.delete(ask.task);
@@ -318,7 +334,8 @@ export class ComputerUse {
   }
 
   private async tellUnknown(task: string): Promise<void> {
-    const act = this.record.get(task)?.unknown;
+    const act = this.record.get(task)?.unknown ?? this.untold.get(task);
+    this.untold.delete(task);
     if (!act) return;
     const told = await this.unknown(task, act);
     throw new Refusal(`${told.message} This command was not run.`, "unknown", told.next);
@@ -338,6 +355,7 @@ export class ComputerUse {
   private async windowsOf(ask: Ask): Promise<ToolWindow[]> {
     const app = this.held(ask);
     await this.ready(ask, app);
+    await this.unlocked(ask);
     const found: ToolWindow[] = [];
     for (const pid of await this.programsOf(app)) {
       const windows = await this.send(ask, (session) => session.windows(pid));
@@ -383,7 +401,7 @@ export class ComputerUse {
   private async ready(ask: Ask, app: App): Promise<void> {
     if (this.live.has(ask.task)) return;
     const abort = new AbortController();
-    const starting = this.start(ask, app, abort.signal);
+    const starting = this.start(ask, app, abort);
     this.starts.set(ask.task, { abort, done: starting.catch(() => undefined) });
     try {
       await starting;
@@ -392,11 +410,16 @@ export class ComputerUse {
     }
   }
 
-  private async start(ask: Ask, app: App, signal: AbortSignal): Promise<void> {
+  private async start(ask: Ask, app: App, abort: AbortController): Promise<void> {
     const { adapter } = this.options;
+    const { signal } = abort;
+    const stopped = new Promise<"stopped">((done) => {
+      signal.addEventListener("abort", () => done("stopped"), { once: true });
+    });
     const installed = adapter.install();
     installed.catch(() => undefined);
-    if ((await Promise.race([installed, seconds(this.limits.installMs)])) === "late")
+    const placed = await Promise.race([installed, stopped, seconds(this.limits.installMs)]);
+    if (placed === "late")
       throw new Refusal(
         `${adapter.name} is still being downloaded; nothing was opened. Run the command again in a minute.`,
       );
@@ -414,11 +437,14 @@ export class ComputerUse {
       },
       signal,
     );
-    // A start that answers after its time, or after a stop, is ended at once.
-    const late = () => void starting.then((session) => session.stop()).catch(() => undefined);
-    const session = await Promise.race([starting, seconds(this.limits.startMs)]);
-    if (session === "late") {
-      late();
+    const session = await Promise.race([starting, stopped, seconds(this.limits.startMs)]);
+    if (session === "late" || session === "stopped") {
+      // It is told to end, and ended at once if it answers all the same.
+      abort.abort();
+      const gone = starting.then((late) => late.stop()).catch(() => undefined);
+      this.leaving.add(gone);
+      void gone.then(() => this.leaving.delete(gone));
+      if (session === "stopped") throw new Refusal("Computer use was stopped.");
       throw new ToolGone(`${adapter.name} did not start in time. Run the command again.`);
     }
     try {
@@ -447,7 +473,8 @@ export class ComputerUse {
 
   private async stopNow(task: string): Promise<ComputerAnswer> {
     const use = this.record.get(task);
-    const cut = use?.sent ?? use?.unknown;
+    const cut = use?.sent ?? use?.unknown ?? this.untold.get(task);
+    this.untold.delete(task);
     await this.release(task);
     return {
       text: cut
@@ -491,8 +518,12 @@ export class ComputerUse {
         permission.available(task) &&
         app !== undefined &&
         permission.app(task, app.bundleId);
-      if (!keeps) await this.release(task);
+      if (keeps) continue;
+      const unknown = this.record.get(task)?.unknown;
+      if (unknown && open(task)) this.untold.set(task, unknown);
+      await this.release(task);
     }
+    for (const task of this.untold.keys()) if (!open(task)) this.untold.delete(task);
     if (!(await adapter.present())) return;
     await adapter.sweep();
     if (off) await adapter.remove();
@@ -502,8 +533,15 @@ export class ComputerUse {
   async shutdown(): Promise<void> {
     this.closed = true;
     for (const { abort } of this.starts.values()) abort.abort();
-    await Promise.all([...this.live.values()].map(({ session }) => session.stop()));
+    const ending = [
+      ...[...this.live.values()].map(({ session }) => session.stop()),
+      // A start given up here joins those leaving as it ends.
+      Promise.all([...this.starts.values()].map(({ done }) => done)).then(() =>
+        Promise.all(this.leaving),
+      ),
+    ];
     this.live.clear();
+    await Promise.race([Promise.all(ending), seconds(this.limits.quitMs)]);
     await this.record.written();
   }
 
@@ -536,7 +574,12 @@ export class ComputerUse {
     const apps = await this.options.apps();
     this.allowed(ask);
     const rows = [...new Map(apps.map((app) => [app.bundleId.toLowerCase(), app])).values()]
-      .filter((app) => !refusedApp(app.bundleId) && (app.pids.length === 0 || !isPartOfMacos(app)))
+      .filter(
+        (app) =>
+          !refusedApp(app.bundleId) &&
+          !isInsideApp(app.path) &&
+          (app.pids.length === 0 || !isPartOfMacos(app)),
+      )
       .map((app) => ({
         name: app.name,
         id: app.bundleId,
@@ -583,8 +626,11 @@ export class ComputerUse {
         [`Run \`${COMPUTER_COMMAND} close\` first`],
       );
     if (!use) await this.record.set(ask.task, { app });
+    let reached = false;
     try {
       await this.ready(ask, app);
+      await this.unlocked(ask);
+      reached = true;
       if ((await this.programsOf(app)).length === 0) {
         await this.send(ask, (session) => session.launch(app.bundleId), `open ${app.name}`);
         await this.appeared(ask, app);
@@ -592,7 +638,7 @@ export class ComputerUse {
       return { ...(await this.windows(ask)), text: `Opened ${app.name}.` };
     } catch (error) {
       // An app that never opened is not held from the other tasks.
-      if (!use && !this.live.has(ask.task) && this.record.get(ask.task)) {
+      if (!use && !(reached && this.live.has(ask.task)) && this.record.get(ask.task)) {
         const mine = this.turns.get(ask.task) ?? 0;
         if (mine === ask.turn) await this.release(ask.task);
       }
@@ -788,6 +834,13 @@ export class ComputerUse {
     return this.pointer?.task === task && this.pointer.until > this.now();
   }
 
+  private mayPoint(task: string): void {
+    if (!this.options.permission.pointer(task))
+      throw new Refusal(
+        "You may not use the pointer and keyboard: the person has not allowed it for this task.",
+      );
+  }
+
   /** Keeps the pointer with a task that holds it and may; otherwise its action stays behind other windows. */
   private holdPointer(task: string): boolean {
     if (!this.holdsPointer(task) || !this.options.permission.pointer(task)) return false;
@@ -803,17 +856,18 @@ export class ComputerUse {
     const app = this.held(ask);
     const window = await this.windowFor(ask, asked);
     await this.unlocked(ask);
-    if (!this.options.permission.pointer(ask.task))
-      throw new Refusal(
-        "You may not use the pointer and keyboard: the person has not allowed it for this task.",
-      );
+    this.mayPoint(ask.task);
     if (this.pointer && this.pointer.task !== ask.task && this.pointer.until > this.now())
       throw new Refusal("Another task has the pointer and keyboard. Try again in a minute.");
     this.pointer = { task: ask.task, until: this.now() + this.limits.pointerIdleMs };
     try {
       await this.send(
         ask,
-        (session) => session.front({ pid: window.pid, window: window.id }),
+        // The write of the record took a moment, in which the yes may have been taken back.
+        async (session) => {
+          this.mayPoint(ask.task);
+          return session.front({ pid: window.pid, window: window.id });
+        },
         `front ${app.name}`,
       );
     } catch (error) {

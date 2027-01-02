@@ -168,12 +168,27 @@ it("does nothing on a ref from an older outline, or on a row that came with the 
 });
 
 it("does nothing while the screen is locked", async () => {
+  tool.locked = true;
+  tool.apps[0] = scriptedApp(NOTES, "Notes", 0);
+  expect((await open()).text).toContain("locked");
+  // Nothing was opened, so the app is not held either.
+  expect((await task().run("computer.status", {})).data).toEqual({ app: "none open" });
+  tool.apps[0] = scriptedApp(NOTES, "Notes", 10, 1, 2);
+  tool.locked = false;
   await open();
   await task().run("computer.snapshot", {});
   tool.locked = true;
   expect((await click()).text).toContain("locked");
-  expect((await task().run("computer.screenshot", why)).text).toContain("locked");
-  expect(tool.calls.filter(({ tool: name }) => name === "act" || name === "picture")).toEqual([]);
+  const sent = tool.calls.length;
+  for (const answer of [
+    await task().run("computer.windows", {}),
+    await task().run("computer.snapshot", {}),
+    await task().run("computer.wait", { seconds: 1, text: "Save" }),
+    await task().run("computer.screenshot", why),
+  ])
+    expect(answer.text).toContain("locked");
+  expect(tool.calls.slice(sent).every(({ tool: name }) => name === "screen")).toBe(true);
+  expect(tool.calls.some(({ tool: name }) => name === "act" || name === "launch")).toBe(false);
 });
 
 it("refuses a sandboxed task by name", async () => {
@@ -247,7 +262,6 @@ it("refuses every command under the policy, ends what runs and deletes the copy"
   await owner.tend();
   expect(tool.sessions.map(({ over }) => over)).toEqual([true]);
   expect(tool.copy).toBe(false);
-  expect(owner.forTask("a")).toBeUndefined();
   const sent = tool.calls.length;
   const asks = [
     mine.run("computer.status", {}),
@@ -267,6 +281,8 @@ it("refuses every command under the policy, ends what runs and deletes the copy"
       refused: "locked",
       text: expect.stringContaining("disableComputerUse"),
     });
+  // A task opened under the policy hears it too, not that there is no such command.
+  expect(await task("new").run("computer.apps", {})).toMatchObject({ refused: "locked" });
   expect(tool.calls).toHaveLength(sent);
 });
 
@@ -286,6 +302,94 @@ it("stops at once while an action runs, and says its outcome is unknown", async 
   // A command given before the stop does not start the work again.
   expect((await queued).text).toContain("stopped before this command ran");
   expect(tool.sessions).toHaveLength(1);
+});
+
+it.each(["download", "start"])(
+  "stops at once during a slow %s, and a quit leaves no tool",
+  async (slow) => {
+    // Longer than the test may take, so only a stop ends the wait.
+    owner = start({ limits: { installMs: 60_000, startMs: 60_000 } });
+    let goOn = () => {};
+    let waits = () => {};
+    const waiting = new Promise<void>((done) => {
+      waits = done;
+    });
+    const held = () =>
+      new Promise<void>((done) => {
+        goOn = done;
+        waits();
+      });
+    if (slow === "download") tool.placing = held;
+    else tool.before = ({ tool: name }) => (name === "start" ? held() : undefined);
+    const opening = open();
+    await waiting;
+    expect((await task().run("computer.stop", {})).text).toContain("stopped");
+    expect((await opening).refused).toBe("refused");
+    let quit = false;
+    const quitting = owner.shutdown().then(() => {
+      quit = true;
+    });
+    await new Promise((done) => setImmediate(done));
+    // A download runs in this program and ends with it; a tool that starts is waited for.
+    expect(quit).toBe(slow === "download");
+    goOn();
+    await quitting;
+    expect(tool.sessions.every(({ over }) => over)).toBe(true);
+  },
+);
+
+it("ends a tool that starts after it was given up", async () => {
+  owner = start({ limits: { startMs: 5 } });
+  let signal: AbortSignal | undefined;
+  let goOn = () => {};
+  const real = tool.start.bind(tool);
+  tool.start = async (use, given) => {
+    signal = given;
+    await new Promise<void>((done) => {
+      goOn = done;
+    });
+    // A tool that answers all the same.
+    return real(use, new AbortController().signal);
+  };
+  expect((await open()).text).toContain("did not start in time");
+  expect(signal?.aborted).toBe(true);
+  goOn();
+  await owner.shutdown();
+  expect(tool.sessions.map(({ over }) => over)).toEqual([true]);
+});
+
+it("still tells of an unknown outcome when the watch lets the app go first", async () => {
+  writeFileSync(
+    join(dir, "record.json"),
+    JSON.stringify({
+      version: 1,
+      uses: { a: { app: { bundleId: NOTES, name: "Notes" }, sent: "click @g1:e1" } },
+    }),
+  );
+  allowed = new Set();
+  await owner.tend();
+  expect(await task().run("computer.apps", {})).toMatchObject({ refused: "unknown" });
+  expect((await task().run("computer.apps", {})).refused).toBeUndefined();
+});
+
+it("leaves the window behind when the pointer's yes is taken back as the record is written", async () => {
+  await open();
+  let asked = 0;
+  owner = start({
+    permission: { available: () => true, app: () => true, pointer: () => ++asked === 1 },
+  });
+  expect((await task().run("computer.front", why)).text).toContain("has not allowed it");
+  expect(tool.calls.some(({ tool: name }) => name === "front")).toBe(false);
+  // Nothing was sent, so nothing is unknown.
+  expect((await task().run("computer.windows", {})).refused).toBeUndefined();
+});
+
+it("lists no app that is a part of another one", async () => {
+  tool.apps.push({
+    ...scriptedApp("com.example.notes.updater", "Updater", 30),
+    path: "/Applications/Notes.app/Contents/Updater.app",
+  });
+  expect(JSON.stringify(await task().run("computer.apps", {}))).not.toContain("Updater");
 });
 
 it("gives the pointer to one task at a time, and only with the person's yes", async () => {

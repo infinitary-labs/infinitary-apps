@@ -102,7 +102,7 @@ export function modelsPage(at: PhonePageAt): PhoneDescription | null {
     const waiting: PhoneDescribed = why
       ? { id: "refused", kind: "note", text: why, tone: "warn" }
       : facts.reached
-        ? { id: "reading", kind: "progress", label: m.phoneRecordReading() }
+        ? { id: "reading", kind: "progress", label: m.recordModelMenuReading() }
         : {
             id: "away",
             kind: "note",

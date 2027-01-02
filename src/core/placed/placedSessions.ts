@@ -941,7 +941,8 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     // The roster is read once per contact, and a move off that computer since
     // then ended the stay its row names: that row holds nothing still to hear
     // (`rosterRowOfStay`). On a computer the task holds nothing on now, no words
-    // wait there either, so the task may move back at once (INF-20430).
+    // wait there either, so the task may move back at once
+    // (docs/helper/a-row-of-an-ended-stay.md).
     const facts = {
       stay: this.options.tasks.placement.stayOf(taskId),
       move: record?.shape?.computer_move,

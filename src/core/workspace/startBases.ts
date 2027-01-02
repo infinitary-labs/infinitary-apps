@@ -30,6 +30,13 @@ export type DispatchBaseOptions = {
   named?: string;
   /** Read the host default even when a working branch is set, as project files are. */
   hostDefault?: boolean;
+  /**
+   * The commit compared with the remote's branch in place of the local
+   * branch's own, null for none. In a clone on a computer that runs work the
+   * local branch holds what the home sent for the tasks that merge there,
+   * which a task that opens a pull request must not start from.
+   */
+  local?: string | null;
 };
 
 /** A fetch overtaken by another fetch of the same ref runs again, this many times in all. */
@@ -140,7 +147,7 @@ export class StartBases {
   async dispatchBase(
     repo: string,
     remoteName = "origin",
-    { fetch: fetchFirst = true, named, hostDefault = false }: DispatchBaseOptions = {},
+    { fetch: fetchFirst = true, named, hostDefault = false, local: sent }: DispatchBaseOptions = {},
   ): Promise<DispatchBase> {
     const configured =
       named?.trim() ||
@@ -170,8 +177,11 @@ export class StartBases {
       fetch = "failed";
       fetchError = gitFailure(caught);
     }
-    const local = await resolveCommit(repo, `refs/heads/${name}`);
     const remote = await resolveCommit(repo, `refs/remotes/${remoteName}/${name}`);
+    const local =
+      sent === undefined || (sent === null && !remote)
+        ? await resolveCommit(repo, `refs/heads/${name}`)
+        : sent;
     const failure = fetchError ? { fetchError } : {};
     // The local branch wins only when it is strictly ahead of origin's.
     const pushOrigin = await git(repo, ["config", "--get", `remote.${remoteName}.pushurl`]).catch(

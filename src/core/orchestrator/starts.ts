@@ -530,6 +530,7 @@ export class CrewStarts {
     // failed start could remove here.
     let cwd: string | undefined;
     let elsewhere: PlacedCopy | undefined;
+    let lfsPointers: PlacedCopy["lfsPointers"];
     let minted: BriefPart[];
     let briefRowId: number;
     let pictures: Awaited<ReturnType<CrewBrief["briefPictures"]>>;
@@ -659,7 +660,7 @@ export class CrewStarts {
         this.core.options.tasks.placement.beginPlacementPreparation(taskId);
         step = "working-copy";
         elsewhere = await machines.prepare(machine, taskId, spec.repoId, reads ?? approved, branch);
-        cwd = elsewhere.cwd;
+        ({ cwd, lfsPointers } = elsewhere);
       } else if ((live || inPlace) && repoDir) {
         // The personal workspace (Step 4), or a folder repair: the crewmate
         // works in the repository itself. No worktree, no branch; the record's
@@ -891,6 +892,7 @@ export class CrewStarts {
         pictures,
         fromSource,
         restart,
+        lfsPointers,
       );
       if (this.core.tasks.get(taskId) !== task)
         throw new Error("The task closed while its source work was being copied.");

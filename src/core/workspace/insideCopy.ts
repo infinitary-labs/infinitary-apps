@@ -8,6 +8,7 @@ import {
 import { cloneSettingsDir, ownGitDir } from "./cloneSettings";
 import { git, gitConfigValue } from "./git";
 import { OPERATION_UNDER_WAY } from "./operationUnderWay";
+import { checkoutEnv } from "./sentLfsFiles";
 import { stashesOf } from "./stashes";
 import { checkOutSubmodules, UnsupportedWork } from "./workMove";
 import { pathExists } from "./worktreeLink";
@@ -318,7 +319,8 @@ export async function enterInside(cwd: string, copy: InsideCopy): Promise<void> 
     (await read(["symbolic-ref", "--quiet", "HEAD"])) || (await read(["rev-parse", "HEAD"]));
   const origin = await read(["symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"]);
   const exclude = await readFile(join(gitDir, "info/exclude")).catch(() => "");
-  await scriptInside(copy.start, SETTLE, [copy.path, head, origin, tree], exclude);
+  const script = withSettings(await checkoutEnv(cwd, "HEAD"), SETTLE);
+  await scriptInside(copy.start, script, [copy.path, head, origin, tree], exclude);
 }
 
 /** What each copy last said it holds, so that a reading with nothing new fetches nothing. */
@@ -368,7 +370,8 @@ export async function bringOut(cwd: string, copy: InsideCopy): Promise<void> {
   await rm(`${index}.lock`, { force: true });
   const env = { GIT_INDEX_FILE: index };
   if (!took) await seedMirrorIndex(cwd, env);
-  await git(cwd, ["read-tree", "--reset", "-u", tree], { env });
+  const checkout = { ...env, ...(await checkoutEnv(cwd, "HEAD")) };
+  await git(cwd, ["read-tree", "--reset", "-u", tree], { env: checkout });
   await git(cwd, ["read-tree", ...(head ? [head] : ["--empty"])]);
   // It says with its exit code that files differ from the index, as edits do.
   await git(cwd, ["update-index", "-q", "--refresh"]).catch(() => "");
@@ -441,10 +444,27 @@ export async function giveInside(
   given.set(copy.id, at);
 }
 
-/** Checks a branch inside out, moved to `at` when that is given and is a commit the copy holds. */
-export async function checkOutInside(copy: InsideCopy, branch: string, at?: string): Promise<void> {
-  if (at) await scriptInside(copy.start, MOVE, [copy.path, branch, at]);
-  else await scriptInside(copy.start, CHECKOUT, [copy.path, branch]);
+/**
+ * Checks a branch inside out, moved to `at` when that is given and is a commit
+ * the copy holds. The clone at `cwd` holds the same commits, so it says what
+ * the checkout runs with.
+ */
+export async function checkOutInside(
+  cwd: string,
+  copy: InsideCopy,
+  branch: string,
+  at?: string,
+): Promise<void> {
+  const script = withSettings(await checkoutEnv(cwd, at ?? branch), at ? MOVE : CHECKOUT);
+  await scriptInside(copy.start, script, [copy.path, branch, ...(at ? [at] : [])]);
+}
+
+/** A script inside gets no environment of the app's, so it sets what it needs itself. */
+function withSettings(env: NodeJS.ProcessEnv, script: string): string {
+  return Object.entries(env)
+    .map(([name, value]) => `export ${name}=${value}\n`)
+    .concat(script)
+    .join("");
 }
 
 /** Gives the copy inside what the clone here says of the settings `sections`. */

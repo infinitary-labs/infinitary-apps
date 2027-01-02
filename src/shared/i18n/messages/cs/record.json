@@ -632,6 +632,7 @@
   "recordNoteCrewGuidanceDropped": "První důstojník zahodil usměrnění čekající na člena posádky: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "usměrnění nebylo doručeno – {why}: {guidance}",
   "recordNoteCrewHooksMissing": "v této pracovní kopii chybí Git hooky projektu, takže commit nebo pushnutí tu jejich kontroly přeskočí; člen posádky dostane pokyn je nastavit",
+  "recordNoteCrewLfsFilesMissing": "Práce na počítači {computer} začala od nejnovější verze projektu {project}. Na originu chybí obsah těchto souborů Git LFS: {files}",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "one": "lint při commitu: {count} nález – {summary}",

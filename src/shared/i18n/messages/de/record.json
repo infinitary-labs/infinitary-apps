@@ -590,6 +590,7 @@
   "recordNoteCrewGuidanceDropped": "Der erste Offizier hat wartende Hinweise für ihr Crewmitglied verworfen: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "Hinweise nie zugestellt – {why}: {guidance}",
   "recordNoteCrewHooksMissing": "Git-Hooks des Projekts fehlen in dieser Arbeitskopie, deshalb laufen ihre Prüfungen hier bei einem Commit oder beim Pushen nicht; das Crewmitglied wird angewiesen, sie einzurichten",
+  "recordNoteCrewLfsFilesMissing": "{computer} hat die Arbeit mit der neuesten Version von {project} begonnen. Im origin fehlt der Inhalt dieser Git-LFS-Dateien: {files}",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "one": "Lint beim Commit: {count} Befund – {summary}",

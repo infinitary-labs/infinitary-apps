@@ -35,10 +35,9 @@ import { noteStep } from "../session/requestLimit";
 import { currentChange, storyNeverSent } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { earlyPublication, unresolvedPublication } from "../tasks/liveValidation";
-import { isAncestor, resolveCommit, reviewDiffBase } from "../workspace/changeReading";
+import { builtOnBranch, isAncestor, resolveCommit } from "../workspace/changeReading";
 import { copyReading } from "../workspace/copyReadings";
-import { git, gitFailure, NO_LAZY_FETCH, renamedFrom } from "../workspace/git";
-import { checkLocalMergeTree, LocalMergeConflict, landingBranch } from "../workspace/localLand";
+import { git, gitFailure, renamedFrom } from "../workspace/git";
 import { checkedOutRefFor } from "../workspace/workspaceService";
 import type { ChangeChecks } from "./changeChecks";
 import {
@@ -59,6 +58,7 @@ import {
   storyAudience,
 } from "./changePublicationWords";
 import type { DraftReadiness } from "./draftReadiness";
+import { checkLocalMerge } from "./localMergeCheck";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords";
 import { goesElsewhere, openElsewhereWords } from "./otherBranch";
@@ -390,10 +390,8 @@ export class ChangePublication {
     const repo = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
     const goesInto = branchWorkGoesInto(record, repo);
     if (!repo || !goesInto) return base;
-    const measured = await reviewDiffBase(repo.path, undefined, goesInto)
-      .then((onto) => git(repo.path, ["merge-base", onto, head], { env: NO_LAZY_FETCH }))
-      .catch(() => "");
-    return measured.trim() || base;
+    const landsHere = this.localStoryDestination(taskId) !== undefined;
+    return (await builtOnBranch(repo.path, head, goesInto, landsHere)) ?? base;
   }
 
   /**
@@ -572,18 +570,8 @@ export class ChangePublication {
     return checkedOut && checkedOut !== own ? { own, checkedOut } : undefined;
   }
 
-  async checkLocalMerge(taskId: string, head: string): Promise<void> {
-    const record = this.options.tasks.get(taskId);
-    if (!record?.branch) return;
-    const previous = record.delivery?.localConflict;
-    if (previous?.head === head) throw new LocalMergeConflict(previous);
-    const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
-    // presentationHead brought a placed branch home before this read.
-    const dir = this.context.projectDir(record.repoId, record.repoDir);
-    const into = await landingBranch(dir, branchWorkGoesInto(record, repo));
-    if (!into) throw new Error("Check out the landing branch before showing the merge card.");
-    const target = await git(dir, ["rev-parse", `refs/heads/${into}^{commit}`]);
-    await checkLocalMergeTree(dir, into, target, head);
+  checkLocalMerge(taskId: string, head: string): Promise<void> {
+    return checkLocalMerge(this.options, this.context, taskId, head);
   }
 
   /**

@@ -30,6 +30,7 @@ import {
   uncarriedInside,
 } from "./insideCopy";
 import { lacking, localFetch } from "./localFetch";
+import { checkoutEnv } from "./sentLfsFiles";
 import { stashesOf } from "./stashes";
 import {
   keptCloneAt,
@@ -38,7 +39,13 @@ import {
   taskCloneAt,
   taskCloneFile,
 } from "./taskCloneFile";
-import { cloneRefPrefix, cloneTreeRefFor, copyMarkFor, PROJECT_BRANCH_REF } from "./workspaceRefs";
+import {
+  cloneRefPrefix,
+  cloneTreeRefFor,
+  copyMarkFor,
+  PROJECT_BRANCH_REF,
+  SEEDED_REF,
+} from "./workspaceRefs";
 import { pathExists, worktreeAdmin } from "./worktreeLink";
 
 /**
@@ -128,6 +135,8 @@ async function placeClone(
     await localFetch(gitDir, repoDir, [
       "+refs/remotes/*:refs/remotes/*",
       `^refs/remotes/${taskRemoteName("*")}`,
+      // What the home sent, which tells its work from the origin's here too; a pattern, as most repositories have none.
+      `+${SEEDED_REF}*:${SEEDED_REF}*`,
     ]);
     await carryOriginHead(repoDir, gitDir);
     await carrySettings(repoDir, gitDir);
@@ -138,7 +147,9 @@ async function placeClone(
     }
     await checkOut(gitDir);
     await git(gitDir, ["config", "core.bare", "false"]);
-    await git(making, ["reset", "--quiet", "--hard"]);
+    await git(making, ["reset", "--quiet", "--hard"], {
+      env: await checkoutEnv(gitDir, "HEAD"),
+    });
     // Git makes these as it first needs them, but never through the app's links to them.
     for (const name of ["info", "logs"]) await mkdir(join(gitDir, name), { recursive: true });
     await settle(gitDir);
@@ -448,11 +459,13 @@ async function give(
  * command works there and can hold an edit that refuses it.
  */
 export async function checkOutClone(cwd: string, branch: string, at?: string): Promise<void> {
-  const here = () =>
-    git(cwd, ["checkout", "--quiet", ...(at ? ["-B", branch, at] : [branch])]).then(() => {});
+  const here = async () => {
+    const env = await checkoutEnv(cwd, at ?? branch);
+    await git(cwd, ["checkout", "--quiet", ...(at ? ["-B", branch, at] : [branch])], { env });
+  };
   if (!taskCloneAt(cwd)) return here();
   await withCloneTurn(cwd, async (_, inside) => {
-    if (inside) await checkOutInside(inside, branch, at);
+    if (inside) await checkOutInside(cwd, inside, branch, at);
     // The next sync brings what the copy inside holds now, the branch included.
     else await here();
   });

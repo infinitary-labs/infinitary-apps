@@ -1533,7 +1533,20 @@ The home's own working copies and each computer's that runs work go by the same 
   Its git answers GitHub with this computer's own sign-in in `forges/` when it has one (above, "Running"); a GitHub refusal reads as GitHub's sign-in being needed (`forgeAuthRequired`), and git never waits on a terminal.
   The app saves no commit name in a clone, so each time it prepares a working copy it drops any `user`, `author` or `committer` name or email a task saved there (`forgetSavedNames`): every working copy reads its clone's settings, so a stand-in name one task saved with a plain `git config` would otherwise sign every later task's commits, and the batch merge would carry it to the project's main.
 - **The working copy.**
-  `inf:working-copy:prepare` makes the task's working copy exactly as the home makes one (`WorkspaceService`): on the branch this computer already marks as the task's, else the branch the request names (`branch`, the task record's, or the name the home chose for a new task, `docs/architecture.md`, "A task's branch"), `fm/task-<task>` without one, marked as the task's, from the working branch the request names when the project has one (`workingBranch`, `working-branch-prepare.md`) and otherwise from `origin`'s default branch, fetched first, or from a warm working copy in the pool.
+  `inf:working-copy:prepare` makes the task's working copy exactly as the home makes one (`WorkspaceService`):
+  on the branch this computer already marks as the task's,
+  else the branch the request names (`branch`,
+  the task record's,
+  or the name the home chose for a new task,
+  `docs/architecture.md`,
+  "A task's branch"),
+  `fm/task-<task>` without one,
+  marked as the task's,
+  from the working branch the request names when the project has one (`workingBranch`,
+  `working-branch-prepare.md`) and otherwise from `origin`'s default branch,
+  fetched first,
+  or the home's own while that is ahead (`docs/helper/landing-branch-on-other-computers.md`),
+  or from a warm working copy in the pool.
   Asked again it answers the working copy that is there.
   A task with no project gets one of this computer's own default workspace, started at the commit of the home's that it was sent first (below, "Seeding").
   A task of a project the home keeps on itself, with no origin (`local`, `local-project-seed.md`), gets one of that project's own repository here, `repos/local-<project id>`, started at the commit of the home's that it was sent first the same way; it never clones and never fetches.
@@ -1547,7 +1560,14 @@ The home's own working copies and each computer's that runs work go by the same 
   Both discard and a `settle_task` done close ask this computer to inspect its working copy; a missing copy or an unreachable computer is an unknown result, never a clean copy.
   A done close records what the copy holds, saves its edits and commits as every close does, and records a copy it cannot read as unread rather than refusing; it does not merge a branch or a pull request.
 - **Seeding.**
-  `inf:working-copy:seed` keeps the home's default workspace, which only a task with no project works in, in this computer's own: the commit is asked for first, answered `have` when this computer holds it, else `need` with the commits it holds that the bundle may leave out, and the bundle then arrives in pieces the way an artifact does.
+  `inf:working-copy:seed` keeps the home's default workspace,
+  which only a task with no project works in,
+  in this computer's own,
+  and with `clone` the home's branch of a project in its clone here (`docs/helper/landing-branch-on-other-computers.md`):
+  the commit is asked for first,
+  answered `have` when this computer holds it,
+  else `need` with the commits it holds that the bundle may leave out,
+  and the bundle then arrives in pieces the way an artifact does.
   Once whole and matching its digest it is fetched into `refs/infinitary/home-main` (`SEEDED_REF`), never this computer's checked-out branch, so a default workspace made here before shares no history with it and is left alone.
   This computer keeps its default workspace in the object format the home's commit id is written in, SHA-256 for 64 hex digits and SHA-1 otherwise, whatever format its own git makes, as a bundle fetches only into a repository of its own format.
   One in the other format, as an earlier version made it in this computer's own, is made again while it holds only its first commit and a commit a home sent before (`clearOtherFormat`, `src/core/workspace/objectFormat.ts`); one holding a task's work is kept, and the seed is refused in words, "The default workspace here holds work in SHA-1, and the home's is SHA-256; git moves commits only between repositories of one object format."
@@ -1591,7 +1611,15 @@ The home's own working copies and each computer's that runs work go by the same 
   The first time a computer clones a project the feed says "Mac mini cloned website with its own GitHub sign-in.", or "Mac mini cloned website." when it holds no sign-in for where the project lives.
   A task with no project first sends this Mac's default workspace there (`PlacedCopies.seed`): a bundle of only the commits that computer lacks, from this Mac's current commit, the timeline naming it, "a new working copy was made on Mac mini, starting from main (905ff75)".
   The record's repository is this Mac's default workspace, where its branch comes home and merges.
-  A project without an origin sends its history there the same way (`PlacedCopies.seed` with the project): a bundle of only the commits that computer lacks, from the commit of the branch a local merge lands in here (`landingBranch`, the project's working branch when it names one), into that project's own repository there, the timeline naming it, "a new working copy was made on Mac mini, starting from main (905ff75)".
+  A project with an origin whose work merges here sends the branch it merges into while that is ahead (`docs/helper/landing-branch-on-other-computers.md`),
+  and a project without an origin sends its history there the same way (`PlacedCopies.seed` with the project):
+  a bundle of only the commits that computer lacks,
+  from the commit of the branch a local merge lands in here (`landingBranch`,
+  the project's working branch when it names one),
+  into that project's own repository there,
+  the timeline naming it,
+  "a new working copy was made on Mac mini,
+  starting from main (905ff75)".
   The record's repository is the project's folder here, where its branch comes home and merges as any project's does (`bringBranchHome`), and where a closed task's kept work lands.
   A computer that does not list `local-project-seed.md` is sent none of it: the start waits for that computer's update, saying "Mac mini must be updated before it can run tasks of notes, which is kept on this computer only."
   An origin's address crosses with any name or password in it taken out.
@@ -2877,7 +2905,11 @@ A source in another repository crosses no code: its branch stays where it is and
 Starting branches and kept work cross to the destination as verified git bundles over the paired connection, into private `refs/infinitary/sources/<destination>-<source>` refs in the destination repository.
 A bundle carries only the commits the destination lacks: the home first asks the destination's working copy which commit it has checked out (`inf:working-copy:status`) and leaves that commit and everything before it out.
 When the destination holds the starting commit already, the bundle carries that one commit, leaving out its parents, so its ref is still named.
-That computer's new working copy starts from the branch work goes into, the project's working branch when one is set and otherwise the default branch, which it has just fetched, so when the home lacks that commit it first fetches that same branch from where the project lives, bounded and never prompting (`WorkspaceService.dispatchBase`).
+That computer's new working copy starts from the branch work goes into,
+the project's working branch when one is set and otherwise the default branch,
+which it has just fetched or the home has just sent (`docs/helper/landing-branch-on-other-computers.md`),
+so when the home lacks that commit it first fetches that same branch from where the project lives,
+bounded and never prompting (`WorkspaceService.dispatchBase`).
 A computer that does not list `working-branch-prepare` is asked to update before new work in a project with a working branch starts there, and is not sent the field.
 A destination that cannot say, such as one on an older contract, or a commit the home still lacks, as when that fetch failed, means the whole history crosses as before.
 A destination computer on a contract before 8.4 (`INFINITARY_NAMES_SINCE`) takes only Firstmate 3000's names, so the home names `refs/fm3000/sources/` to it and bundles kept work under a stand-in `refs/fm3000/kept/for-older/` ref it removes after.

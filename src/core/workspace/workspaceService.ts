@@ -83,6 +83,7 @@ import {
 import { ReviewBases } from "./reviewBases";
 import { changedPaths, readBranchHead, readSince } from "./reviewRevision";
 import { type ScriptShell, scriptShell } from "./scriptShell";
+import { checkoutEnv } from "./sentLfsFiles";
 import { MergeSigner } from "./signedMerge";
 import { type ApprovedVersion, stackedBase } from "./stackedBase";
 import { type DispatchBase, type DispatchBaseOptions, StartBases } from "./startBases";
@@ -123,7 +124,13 @@ import {
   workTips,
   worktreeTree,
 } from "./unmergedWork";
-import { awayCopyRefFor, type KeptWork, keptRefFor, keptRefsFor } from "./workspaceRefs";
+import {
+  awayCopyRefFor,
+  type KeptWork,
+  keptRefFor,
+  keptRefsFor,
+  SEEDED_REF,
+} from "./workspaceRefs";
 import { pathExists } from "./worktreeLink";
 import { isMatchingWorktree, pruneWorktrees, worktreePlace } from "./worktreePlace";
 import {
@@ -778,7 +785,10 @@ export class WorkspaceService {
   async createTaskWorktree(
     taskId: string,
     repoDir?: string,
-    startAt?: DispatchBase | { headSha: string; previousHead?: string; copy?: string },
+    startAt?:
+      | DispatchBase
+      | { headSha: string; previousHead?: string; copy?: string }
+      | Required<Pick<DispatchBaseOptions, "local">>,
     remote?: { origin: string; pushOrigin?: string },
     named?: string | TaskBranchStem | MovingTaskBranch | PushedTaskBranch,
     fromBranch?: string,
@@ -821,7 +831,7 @@ export class WorkspaceService {
     if (standing && (await git(cwd, ["status", "--porcelain"])))
       throw new Error("The working copy has edits; nothing was replaced.");
     if (place.place === "reuse" && !standing) {
-      if (place.moveTo) await giveToClone(cwd, [place.moveTo]);
+      if (place.moveTo) await giveToClone(cwd, [place.moveTo, SEEDED_REF]);
       // Only an idle copy still at its assigned base may move. A checkout reads
       // a file whose details git saved are stale, as a resting pass leaves every
       // file it shares again (`shareFiles`), where `reset --keep` refuses it
@@ -879,7 +889,9 @@ export class WorkspaceService {
             : await this.dispatchBase(repo, remote ? taskRemoteName(branch) : "origin", {
                 // A task's own branch, by its id, before the project's working branch.
                 named: fromBranch || this.options.workingBranch?.(repo, taskId) || undefined,
+                ...(startAt && "local" in startAt ? startAt : {}),
               });
+      const env = await checkoutEnv(repo, base.sha);
       if (ownClone) {
         if (!existing) await git(repo, ["branch", "--no-track", branch, base.sha]);
         await markTaskBranch(repo, branch, taskId);
@@ -901,7 +913,7 @@ export class WorkspaceService {
       if (arrived) {
         try {
           if (unindexed) await finishIndex(cwd);
-          await git(cwd, ["checkout", "--quiet", ...checkout]);
+          await git(cwd, ["checkout", "--quiet", ...checkout], { env });
           source = arrived;
           switched = true;
         } catch (caught) {
@@ -917,7 +929,7 @@ export class WorkspaceService {
       let cloned = false;
       if (!switched && base.sha && (await this.seeds?.addDetached(repo, cwd, base.sha))) {
         try {
-          await git(cwd, ["checkout", "--quiet", ...checkout]);
+          await git(cwd, ["checkout", "--quiet", ...checkout], { env });
           cloned = true;
         } catch (caught) {
           console.warn(`[workspace] a cloned tree could not take ${branch}:`, caught);
@@ -925,7 +937,7 @@ export class WorkspaceService {
           await git(repo, ["worktree", "prune"]);
         }
       }
-      if (!switched && !cloned) await git(repo, ["worktree", "add", ...add]);
+      if (!switched && !cloned) await git(repo, ["worktree", "add", ...add], { env });
       await markCopy(cwd, taskId);
       if (switched) await finishHandover(cwd);
       if (remote) await inheritWorktreeRemotes(repo, cwd, remote);

@@ -573,6 +573,11 @@ export type CrewMachines = {
    */
   bringBranchHome(taskId: string, strict?: boolean, branch?: string): Promise<string | undefined>;
   /**
+   * The branch the task's work merges into here, sent to the computer its
+   * working copy is on; answers the commit (`PlacedCopies.sendLandingBranch`).
+   */
+  sendLandingBranch?(taskId: string): Promise<string | undefined>;
+  /**
    * What this Mac holds of the task's branch, read without its computer
    * (`PlacedCopies.homeCopy`): the commit, when it was brought here when
    * known, the branch and the repository here. Undefined when this Mac

@@ -26,6 +26,7 @@ import { projectBlockSchema } from "./projectBlocks";
 import { computerResourceReadingSchema, RESOURCE_READ_TIMEOUT_MS } from "./resources";
 import { CLOUD } from "./runsIn";
 import { computerSignInsSchema } from "./signIns";
+import { lfsPointersSchema } from "./workCopies";
 
 /** How long a crewmate's words on what its sandbox lacks may be: they are quoted inside one line. */
 export const SANDBOX_LACKS_MAX = 300;
@@ -1012,6 +1013,8 @@ export function placementCandidateLines(snapshot: PlacementSnapshot): string[] {
  * `to` is being removed; the task stays on `from`. `restartFrom`: written
  * with the commit, the conversation the task left on `from`; until a new
  * conversation opens on `to`, told of it, nothing resumes that one there.
+ * `lfsPointers`: written and told with `restartFrom`, the Git LFS files
+ * `to` could not get the content of.
  * `preparing`: written with the commit too, and cleared once the new
  * conversation's dependencies installed on `to`; until then nothing on its
  * lane starts a turn, and a restart installs them again first.
@@ -1058,6 +1061,7 @@ export const computerMoveSchema = z.object({
   phase: z.enum(["waiting", "moving", "retiring", "undoing"]),
   fromDir: z.string().optional(),
   restartFrom: z.string().optional(),
+  lfsPointers: lfsPointersSchema.optional(),
   preparing: z.literal(true).optional(),
   keep: z.array(z.string().min(1).max(4096)).max(256).optional(),
   away: z.object({ head: z.string().min(1), at: z.number().optional() }).optional(),

@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -16,6 +17,7 @@ import { text } from "node:stream/consumers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apartExec } from "../../../tests/helpers/apartExec";
 import { freePort, gitRouteHere } from "../../../tests/helpers/containersHere";
+import { hasLfs, logoAtOrigin, withGitLfs } from "../../../tests/helpers/gitLfs";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { settleWorld, TASK } from "../../../tests/helpers/settleHarness";
 import { MemoryComputer } from "../../../tests/worker-environments/memoryRuntime";
@@ -35,10 +37,12 @@ import { markCopy } from "../workspace/ownCopy";
 import {
   bringTaskBranch,
   CopyHoldsRepositories,
+  checkOutClone,
+  giveToClone,
   makeTaskClone,
   syncTaskClone,
 } from "../workspace/taskClone";
-import { keptRefFor } from "../workspace/workspaceRefs";
+import { keptRefFor, SEEDED_REF } from "../workspace/workspaceRefs";
 import { WorkspaceService } from "../workspace/workspaceService";
 import { inProcess } from "./containerDriver";
 import { DriverHost } from "./driverHost";
@@ -148,7 +152,7 @@ function environments({ copyInside = true } = {}): TaskEnvironments {
 }
 
 /** A project, and a task's clone of it with the folders the app keeps beside it. */
-async function project(taskId = TASK) {
+async function project(taskId = TASK, more?: (repo: string) => Promise<unknown>) {
   const repo = join(root, "projects", taskId, "website");
   mkdirSync(repo, { recursive: true });
   await git(repo, ["init", "--quiet", "-b", "main"]);
@@ -156,6 +160,7 @@ async function project(taskId = TASK) {
   writeFileSync(join(repo, ".gitignore"), "build/\n");
   await git(repo, ["add", "-A"]);
   await git(repo, [...ME, "commit", "--quiet", "-m", "base"]);
+  await more?.(repo);
   await git(repo, ["branch", "inf/task"]);
   const folder = join(home, "tasks", taskId);
   const cwd = join(home, "worktrees", taskId);
@@ -250,6 +255,59 @@ describe.skipIf(process.platform === "win32")("a working copy inside its contain
     // What is not committed is read in the clone here, as any task's is.
     expect(await git(cwd, ["status", "--porcelain"])).toBe("?? note.txt");
   });
+
+  it.runIf(hasLfs)(
+    "goes in, moves and comes back without a Git LFS file its origin never got",
+    async () => {
+      withGitLfs();
+      // Git inside reads none of this run's own settings, so it finds the same ones as an image's.
+      const image = join(root, "image");
+      mkdirSync(join(image, "git"), { recursive: true });
+      copyFileSync(process.env.GIT_CONFIG_GLOBAL ?? "", join(image, "git/config"));
+      vi.stubEnv("XDG_CONFIG_HOME", image);
+      const save = async (at: string, message: string) => {
+        await git(at, ["add", "-A"]);
+        await git(at, [...ME, "commit", "--quiet", "-m", message]);
+      };
+      /** A merge only the home has, as its seed brings it. */
+      const sent = async (at: string, art: string) => {
+        writeFileSync(join(at, "art.psd"), art);
+        await save(at, art);
+        const store = await git(at, ["rev-parse", "--path-format=absolute", "--git-path", "lfs"]);
+        rmSync(join(store, "objects"), { recursive: true });
+        await git(at, ["update-ref", SEEDED_REF, "HEAD"]);
+        return git(at, ["rev-parse", "HEAD"]);
+      };
+      const { repo, base, task, cwd } = await project(TASK, async (made) => {
+        const origin = join(root, "origin.git");
+        await git(root, ["clone", "--quiet", "--bare", made, origin]);
+        await git(made, ["remote", "add", "origin", origin]);
+        await logoAtOrigin(made, save);
+        await git(made, ["remote", "set-head", "origin", "main"]);
+        await sent(made, "a picture");
+      });
+      const { enter } = await environments().open(task);
+      const art = () => readFileSync(join(cwd, "art.psd"), "utf8");
+      expect(await run(enter, "git rev-parse HEAD; cat art.psd", cwd)).toContain(
+        `${base}\nversion https://git-lfs.github.com/spec/`,
+      );
+
+      // The clone here is made again from the project and what is inside.
+      rmSync(cwd, { recursive: true });
+      await syncTaskClone(cwd);
+      expect(art()).toContain("git-lfs.github.com/spec/");
+
+      const later = await sent(repo, "a later picture");
+      await giveToClone(cwd, [later, SEEDED_REF]);
+      await checkOutClone(cwd, "inf/task", later);
+      await syncTaskClone(cwd);
+      expect(await run(enter, "git rev-parse HEAD; git status --porcelain", cwd)).toBe(
+        `${later}\n`,
+      );
+      expect(await git(cwd, ["rev-parse", "HEAD"])).toBe(later);
+      expect(art()).toContain("size 15");
+    },
+  );
 
   it("gives an app command the files it names, and gives back what it writes", async () => {
     const { task, cwd, evidence, temp } = await project();

@@ -632,6 +632,7 @@
   "recordNoteCrewGuidanceDropped": "Pierwszy oficer usunął wskazówki czekające na członka załogi: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "wskazówki nie dotarły – {why}: {guidance}",
   "recordNoteCrewHooksMissing": "w tej kopii roboczej brakuje hooków Git projektu, więc commit lub wypchnięcie pomija tu ich kontrole; członek załogi dostaje polecenie, by je skonfigurować",
+  "recordNoteCrewLfsFilesMissing": "Praca na komputerze {computer} zaczęła się od najnowszej wersji projektu {project}. W origin brakuje zawartości tych plików Git LFS: {files}",
   "recordNoteCrewLintAtCommit": {
     "plural": "count",
     "one": "lint przy commicie: {count} problem – {summary}",

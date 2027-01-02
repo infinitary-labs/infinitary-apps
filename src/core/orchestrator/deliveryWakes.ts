@@ -27,6 +27,7 @@ import type { SecretAnswerFacts } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import type { SettleRefusal } from "../tasks/taskGraph";
+import { type LandingSent, landingSentWords } from "../workspace/localLand";
 import { BATCH_SENT_BACK_WORDS, projectBranchStopped } from "./batchSentBackWords";
 import { bringAnsweredWords } from "./bringWakes";
 import {
@@ -293,7 +294,7 @@ export type DeliveryFacts =
        * `conflict`: the local landing stopped at `shown`; no approval survives.
        */
       why: "conflict" | "pushed" | "other" | "earlier" | "unpushed" | "committed";
-      conflict?: { into: string; files: string[] };
+      conflict?: { into: string; files: string[]; sent?: LandingSent };
       /** The version the card shows. */
       shown?: string;
       /** The change's version now. */
@@ -1108,14 +1109,14 @@ function renderDependencyClosed(facts: Extract<WakeFacts, { kind: "dependency-cl
 /** A merge card behind its change, in its author's words (INF-4031). */
 function renderMergeCardBehind(facts: Extract<WakeFacts, { kind: "merge-card-behind" }>): string {
   if (facts.conflict) {
-    const { into, files } = facts.conflict;
+    const { into, files, sent } = facts.conflict;
     // i18n-exempt: repair instructions sent only to the author’s agent.
     const reason = `Local merge of ${facts.shown} conflicts with ${JSON.stringify(into)} in ${JSON.stringify(files)}. No merge approval carries over.`;
     if (facts.lane === "firstmate")
       // i18n-exempt: sent only in the first mate’s wake.
-      return `[fm-op] Your merge card ${facts.card} for task ${facts.task.id}: ${reason} Have its crewmate update and revalidate the branch, then revise your card with ${seatTool("emit_card")} at the repaired version.`;
+      return `[fm-op] Your merge card ${facts.card} for task ${facts.task.id}: ${reason} Have its crewmate update and revalidate the branch${sent ? `, telling it: "${landingSentWords(into, sent)}" Then` : ", then"} revise your card with ${seatTool("emit_card")} at the repaired version.`;
     // i18n-exempt: sent only in the crewmate’s wake.
-    return `Your merge card ${facts.card}: ${reason} Bring your branch up to date with the landing branch the way your instructions say, resolve the named files, validate again and commit the repair. On a Careful task declare it with ${appTool("check_change")} conflictRepair from ${facts.shown}. An automatic merge without a captain decision establishes no Careful approval: if the declaration cannot record review history, get a fresh review and proof before offering the repair. Show a fresh merge card with ${appTool("show_merge_card")} at the new commit.`;
+    return `Your merge card ${facts.card}: ${reason} Bring your branch up to date with the landing branch the way your instructions say, resolve the named files, validate again and commit the repair.${sent ? ` ${landingSentWords(into, sent)}` : ""} On a Careful task declare it with ${appTool("check_change")} conflictRepair from ${facts.shown}. An automatic merge without a captain decision establishes no Careful approval: if the declaration cannot record review history, get a fresh review and proof before offering the repair. Show a fresh merge card with ${appTool("show_merge_card")} at the new commit.`;
   }
   if (facts.why === "earlier") {
     const shows = facts.shown ? ` at ${facts.shown.slice(0, 7)}` : "";
@@ -1157,7 +1158,7 @@ export function mergeCardBehindWake(
   card: { id: string },
   task: { id: string; title: string },
   behind: {
-    conflict?: { into: string; files: string[] };
+    conflict?: { into: string; files: string[]; sent?: LandingSent };
     why: "conflict" | "pushed" | "other" | "earlier" | "unpushed" | "committed" | "story";
     shown?: string;
     current?: string;

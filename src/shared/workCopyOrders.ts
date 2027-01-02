@@ -19,6 +19,7 @@ import {
   copyHooksSchema,
   dispatchBaseSchema,
   keptWorkSchema,
+  lfsPointersSchema,
   ownEarlierAtSchema,
   readableRefSchema,
   sinceReadSchema,
@@ -111,6 +112,9 @@ export const workingCopyOrders = {
       /**
        * With no project: the commit of the home's default workspace the
        * working copy starts from, sent first (`inf:working-copy:seed`).
+       * Beside `project`, the commit of the home's branch its work merges
+       * into, started from while the origin's is behind it
+       * (`landing-branch-seed.md`); an older computer never receives the two.
        * With `local`: that project's commit, sent the same way.
        */
       seed: commitSchema.optional(),
@@ -154,6 +158,8 @@ export const workingCopyOrders = {
         cloned: z.boolean(),
         /** It cloned it with this computer's own sign-in where the project lives. */
         signedIn: z.boolean().optional(),
+        /** Files whose content did not come with the home's commit (`landing-branch-seed.md`); an older home ignores them. */
+        lfsPointers: lfsPointersSchema.optional(),
         /** How it got the working copy, absent when it was already there. */
         acquired: z
           .object({
@@ -200,6 +206,20 @@ export const workingCopyOrders = {
          * never receives it.
          */
         project: z.object({ local: localProjectSchema, branch: taskBranchSchema }).optional(),
+        /**
+         * A project with an origin whose work merges on the home, in place of
+         * the default workspace: this computer's clone of it takes the commit,
+         * and its `branch`, which the origin may hold older, is set to it
+         * (`landing-branch-seed.md`). An older computer never receives it.
+         */
+        clone: z
+          .object({
+            origin: z.string().min(1),
+            branch: taskBranchSchema,
+            /** The account the project uses, as `inf:working-copy:prepare` names it. */
+            account: z.string().min(1).max(100).optional(),
+          })
+          .optional(),
         piece: z
           .object({
             size: z.number().int().positive(),
@@ -638,7 +658,13 @@ export const workingCopyOrders = {
     }),
     response: z.discriminatedUnion("outcome", [
       z.object({ outcome: z.literal("need"), have: z.array(commitSchema).max(64) }),
-      z.object({ outcome: z.literal("ready"), dir: z.string(), branch: z.string() }),
+      z.object({
+        outcome: z.literal("ready"),
+        dir: z.string(),
+        branch: z.string(),
+        /** As `inf:working-copy:prepare` answers it. */
+        lfsPointers: lfsPointersSchema.optional(),
+      }),
     ]),
   },
   /**

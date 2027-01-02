@@ -22,6 +22,26 @@ export async function reviewDiffBase(
 }
 
 /**
+ * The commit `head` was built on, where its work goes into `branch`:
+ * `reviewDiffBase`'s, or for work that merges here (`landsHere`) the later of
+ * that and this repository's own branch, whose merges the origin may lack and
+ * the change must not claim. Undefined when neither meets it.
+ */
+export async function builtOnBranch(
+  repoDir: string,
+  head: string,
+  branch: string,
+  landsHere: boolean,
+): Promise<string | undefined> {
+  const fork = (ref: string) =>
+    git(repoDir, ["merge-base", ref, head], { env: NO_LAZY_FETCH }).catch(() => "");
+  const usual = await fork(await reviewDiffBase(repoDir, undefined, branch));
+  const here = landsHere ? await fork(`refs/heads/${branch}`) : "";
+  if (!here) return usual || undefined;
+  return usual && (await isAncestor(repoDir, here, usual)) ? usual : here;
+}
+
+/**
  * The commit the home sent a computer that runs work, by its ref, where a
  * commit there is measured from it; undefined where the repository's own
  * branch (`reviewDiffBase`) serves. A task with no project starts at that
@@ -29,17 +49,19 @@ export async function reviewDiffBase(
  * commit of its own, may share no history with it (#3354) or stand behind it.
  * Tasks of a local project that go into different branches move the one ref
  * between them, so where the own branch meets the commit later, that serves.
+ * A clone's own branch is its origin's, which the home's may be ahead of.
  */
 export async function seededReviewBase(
   repoDir: string,
   headSha: string,
+  workingBranch?: string,
 ): Promise<string | undefined> {
   const forkFrom = (ref: string) =>
     git(repoDir, ["merge-base", ref, headSha], { env: NO_LAZY_FETCH }).catch(() => null);
   for (const ref of [SEEDED_REF, OLDER_SEEDED_REF]) {
     const fork = await forkFrom(ref);
     if (!fork) continue;
-    const own = await forkFrom(await reviewDiffBase(repoDir));
+    const own = await forkFrom(await reviewDiffBase(repoDir, undefined, workingBranch));
     return own && (await isAncestor(repoDir, fork, own)) ? undefined : ref;
   }
   return undefined;

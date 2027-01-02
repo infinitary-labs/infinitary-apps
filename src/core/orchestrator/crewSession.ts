@@ -5,6 +5,7 @@ import { type Said, said, saidLine } from "@shared/i18n/said";
 import { type CrewSearch, crewSearchFor } from "@shared/providers";
 import type { SourceIdentity } from "@shared/selfSource";
 import { ROUTED_SEARCH } from "@shared/webSearch";
+import type { LfsPointers } from "@shared/workCopies";
 import { appTool } from "../axi/appToolWords";
 import {
   CREW_COMMAND_TOOL,
@@ -54,6 +55,7 @@ import {
 } from "../session/session";
 import { isFileToken } from "../session/tokenFile";
 import { type BoundTool, bindTools, type CrewmateToolDelegate } from "../session/tools";
+import { renderLfsPointersLine } from "./intentBrief";
 import { approvalOwner, type MergeIssuer, mergeApprover } from "./mergeIssuerWords";
 import { crossingTold, type MovePath } from "./moveCrossing";
 import { type RestartStanding, restartStandingWords } from "./restartStanding";
@@ -362,6 +364,8 @@ export type CrewmateRestart =
       left?: { on: string; home?: true; inContainer?: true };
       /** The first mate arrived on the computer whose work service ran it, and took the work over (docs/devices.md, "The work already there"). */
       joined?: true;
+      /** The Git LFS files its new computer could not get the content of. */
+      lfsPointers?: LfsPointers;
     };
 
 const UNSAVED = "unsaved:";
@@ -490,6 +494,9 @@ export function crewmateRestartText(input: {
   return [
     `Your conversation has restarted: ${why} Your earlier conversation is not in this one.`,
     `You are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with ${appTool("tasks")} (key ${input.taskKey}) before you act, and do not redo work it shows done.${input.earlier ? ` If you need more, the transcript of your earlier conversation is saved at ${input.earlier}; read only the parts you need.` : ""}`,
+    ...(restart.changed === "computer" && restart.lfsPointers
+      ? [renderLfsPointersLine(restart.lfsPointers)]
+      : []),
     ...(restart.changed === "repair"
       ? [repairRules(restart.head, restart.issuer, restart.exactOffer)]
       : []),

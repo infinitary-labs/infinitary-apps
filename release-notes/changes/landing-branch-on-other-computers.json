@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "landing-branch-on-other-computers",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Work on your other computers starts from your newest version",
+      "body": "When a project's finished work merges on the computer your first mate lives on, a task on another computer now starts from that version, even if the project's GitHub copy is older. If a later merge conflicts with the task's change, that computer is sent the version it conflicts with, so the crewmate there can see the conflict and resolve it. Tasks that open pull requests start where they did before.",
+      "noPicture": "The change is in which version a task starts from; no screen changes.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

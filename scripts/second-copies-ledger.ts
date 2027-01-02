@@ -462,7 +462,7 @@ export const LEDGER: Ledger = {
     "src/core/integrations/homeSavedOutsideData.ts": [stands("link", HANDS_IN_ADAPTER, 3)],
     "src/core/orchestrator/hoursEndHost.ts": [stands("one record", NULL_IS_HOME, 1)],
     "src/core/orchestrator/crewSupervisorOptions.ts": [merges("secrets-there", 1)],
-    "src/core/orchestrator/homeChangeDelivery.ts": [stands("one record", BRANCH_HOME, 10), stands("link", HANDS_IN_ADAPTER, 1)],
+    "src/core/orchestrator/homeChangeDelivery.ts": [stands("one record", BRANCH_HOME, 10), stands("one record", "merges happen only at the home, so the branch they go into is sent to the computer whose work conflicts with it", 1), stands("link", HANDS_IN_ADAPTER, 1)],
     "src/core/orchestrator/homeCrew.ts": [stands("link", HANDS_IN_ADAPTER, 6)],
     "src/core/orchestrator/homeCrewDevices.ts": [stands("link", HANDS_IN_ADAPTER, 2), stands("one record", NULL_IS_HOME, 1)],
     "src/core/orchestrator/homeCrewTools.ts": [stands("link", HANDS_IN_ADAPTER, 2)],

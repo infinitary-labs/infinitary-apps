@@ -16,6 +16,7 @@ import { isReviewAdvice } from "@shared/reviewAdvice";
 import type { Rigor } from "@shared/rigor";
 import type { RunbookFacts } from "@shared/runbooks";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
+import type { LfsPointers } from "@shared/workCopies";
 import { goesIntoOwnBranch } from "@shared/workingBranch";
 import { attachmentPath, loadImages } from "../attachments";
 import { appTool, renderSavedAppToolMentions } from "../axi/appToolWords";
@@ -64,6 +65,7 @@ import {
   renderBuiltOnLine,
   renderFiledAtLine,
   renderLeftQuestions,
+  renderLfsPointersLine,
   renderMergeFromLine,
   renderOperationShapeSection,
   renderPicturesSection,
@@ -346,6 +348,7 @@ export class CrewBrief {
     // the base the start chose: an approved base or a review's version wins.
     fromSource = false,
     restart?: { id: string; ref: string },
+    lfsPointers?: LfsPointers,
   ): Promise<BriefPart[]> {
     const sections: BriefPart[][] = [];
     // The captain's pictures sit right under the captain's words.
@@ -490,6 +493,7 @@ export class CrewBrief {
         }),
       ]);
     }
+    if (lfsPointers) sections.push([renderLfsPointersLine(lfsPointers)]);
     const into = record?.shape?.into?.trim();
     if (record && into && deliverable === "change") {
       const project = record.repoId ? this.options.repos.get(record.repoId) : undefined;

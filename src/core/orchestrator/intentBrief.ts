@@ -10,6 +10,7 @@ import {
 } from "@shared/routingPolicy";
 import type { TaskClosedReason, TaskStatus } from "@shared/tasks";
 import { RIGOR_WORDS } from "@shared/vocabulary";
+import { type LfsPointers, lfsFileNames } from "@shared/workCopies";
 import { appTool } from "../axi/appToolWords";
 import { ANSWER_CARD_AUTHORING, ANSWER_HANDOFF, BASIS_HANDOFF } from "../prompts/cardContract";
 import { BRIEF_CARRIED_LEAD } from "../prompts/choiceCarried";
@@ -1016,6 +1017,11 @@ export function renderBuiltOnLine(base: {
   head: string;
 }): string {
   return `Your working copy starts at ${base.head}, the version of ${base.key} "${base.title}" (branch ${base.branch}) whose merge the captain approved; it is not merged yet. Its commits are already on your branch: build on them, never change them, and do not bring your branch up to date onto the branch work goes into while ${base.key} waits to merge. Your change is your own difference against ${base.head}: give that commit as your story's base. Your merge waits in line behind ${base.key}: it joins a batch right behind ${base.key}'s change, or a later one once ${base.key} merged. If ${base.key} loses its approval, you are told once, and your merge waits until it is approved again.`;
+}
+
+/** Files a start on another computer could not get the content of (docs/helper/landing-branch-on-other-computers.md). */
+export function renderLfsPointersLine(pointers: LfsPointers): string {
+  return `Your working copy holds work from the first mate's computer that origin does not have, and origin did not give the content of these Git LFS files: ${lfsFileNames(pointers)}. A pointer stands in place of each. Leave the pointers as they are; if your task needs their content, report that as a blocker naming the files. If git stops on one, run that command with GIT_LFS_SKIP_DOWNLOAD_ERRORS=1.`;
 }
 
 /**

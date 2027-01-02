@@ -43,6 +43,13 @@ export type PlacedMovesHost = {
     file: string,
   ): Promise<void>;
   seed(deviceId: string, taskId: string): Promise<string>;
+  /** `LandingSeeds.sendBeforeMove`. */
+  sendLandingBranch(
+    deviceId: string,
+    taskId: string,
+    repoId: string,
+    origin: string,
+  ): Promise<void>;
   movingOrigin(
     deviceId: string,
     taskId: string,
@@ -147,6 +154,8 @@ export class PlacedMoves {
       // this one's branch at the commit the task's branch left it at.
       const { prepared, origin } = await this.host.movingOrigin(deviceId, taskId, input.repoId);
       const seed = input.repoId ? undefined : await this.host.seed(deviceId, taskId);
+      if (origin && input.repoId)
+        await this.host.sendLandingBranch(deviceId, taskId, input.repoId, origin);
       const account = origin ? workingCopyAccount(this.options, deviceId, input.repoId) : {};
       const base = {
         task: taskId,
@@ -202,7 +211,12 @@ export class PlacedMoves {
           },
         ]);
         if (ready.outcome !== "ready") throw new Error("The moved work was not taken there.");
-        return { cwd: ready.dir, branch: ready.branch };
+        const { lfsPointers } = ready;
+        return {
+          cwd: ready.dir,
+          branch: ready.branch,
+          ...(lfsPointers ? { lfsPointers } : {}),
+        };
       } finally {
         await rm(bundleFile, { force: true });
       }

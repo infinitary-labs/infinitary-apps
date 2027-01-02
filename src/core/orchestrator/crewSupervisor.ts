@@ -642,8 +642,8 @@ export class CrewSupervisor {
         : {}),
       ...(options.validateLocalStory ? { validateLocalStory: options.validateLocalStory } : {}),
       ...(options.mergeReview ? { mergeReview: options.mergeReview } : {}),
-      localRepair: (taskId, clash, actor) =>
-        this.cardActions.merges.localRepair(taskId, clash, actor),
+      localRepair: (taskId, clash, actor, sent) =>
+        this.cardActions.merges.localRepair(taskId, clash, actor, sent),
       answerDoneHeld: (card, stillAsks) => this.cardActions.tellAnswerDone(card, stillAsks),
       appApprovalEnded: (...ended) => this.crewmateCards.giveBack(...ended),
       keptStopped: (taskId, wake) => {

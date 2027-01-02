@@ -1195,7 +1195,7 @@ describe("a draft the person asked for", () => {
       draftAsked: true,
       reviewDraft: { number: 42, draft: true },
     });
-    forge.change = { ...forge.opened, draft: true };
+    forge.change = { ...forge.opened, branch: "fm/task-ab12cd34", draft: true };
     expect(await open({ draft: false })).toContain("The draft choice stays");
     expect(delivery()?.draftAsked).toBe(true);
   });

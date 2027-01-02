@@ -71,9 +71,10 @@ vi.setConfig({ testTimeout: 25_000 });
  */
 const COLD_VITEST_BUDGET_MS = 90_000;
 /**
- * Each detached nested-hold case runs Playwright against the repository's own
- * config and one spec (no tests executed, ~4.5 s on a Mac); 45 s gives room
- * for a cold transform cache on the 2-core Linux runner (docs/test-cohorts.md).
+ * The detached nested-hold run-alone case runs `scripts/e2e-alone.ts` against
+ * the repository's config (`--project=application` and one spec, no tests
+ * executed; 12.8 s on the 2-core Linux check); 45 s leaves room under the 85%
+ * near-limit rule (docs/test-cohorts.md).
  */
 const NESTED_JOURNEY_BUDGET_MS = 45_000;
 
@@ -1372,12 +1373,11 @@ process.stdin.once("data", () => console.log("runner went on"));
   // refuses Playwright's nested journeys hold. Calling Playwright's CLI and
   // Vitest directly through Node keeps rounds, run-alone, and unit-repeats in
   // the outer hold's group.
-  it("journey rounds stay in an outer load hold's group under a detached session", {
-    timeout: NESTED_JOURNEY_BUDGET_MS,
-  }, async () => {
+  it("journey rounds stay in an outer load hold's group under a detached session", async () => {
     const { line, shell, runs } = await computerLine();
     line.observe(reading, null);
     const { processors, memoryMib } = HEAVY_RUN_NEEDS.journeys;
+    const fixtureConfig = join(__dirname, "fixtures", "run-evidence", "playwright.config.ts");
     const rounds = start(
       join(axiBin, LOAD_COMMAND),
       [
@@ -1394,6 +1394,8 @@ process.stdin.once("data", () => console.log("runner went on"));
         "--files",
         "tests/e2e/macos-privacy.spec.ts",
         "--",
+        "--config",
+        fixtureConfig,
         "--grep",
         "__no_such_test__",
         "--pass-with-no-tests",

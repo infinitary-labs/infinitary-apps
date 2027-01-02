@@ -292,10 +292,10 @@ const savedLiveVoiceKeySchema = z.looseObject({ ref: z.string().min(1) });
 const LIVE_VOICE_KEY_ROWS = ["live-voice-key", "live-voice-openai-key"] as const;
 /**
  * The `forgotten-keys` row: each setting whose key went with its forgotten
- * secret, with the reference it had, until it gets another key or is removed.
+ * secret, until it gets another key.
  * A row apart, so an older build reads the setting as one with no key.
  */
-const forgottenKeysSchema = z.record(z.string(), z.string());
+const forgottenKeysSchema = z.array(z.string());
 type KeyedSetting = `decision-${DecisionModelId}` | (typeof LIVE_VOICE_KEY_ROWS)[number];
 
 /** The `own-color-themes` row: the person's own color themes (docs/themes.md, "Your own themes"). */
@@ -604,23 +604,24 @@ export class SettingsStore {
       ...(parsed.success ? parsed.data : {}),
       keys: ref ? { ...others, [id]: ref } : others,
     });
-    this.setForgottenKey(`decision-${id}`, undefined);
+    this.setKeyForgotten(`decision-${id}`, false);
   }
 
-  /** The reference a setting's key had before its secret was forgotten, while it has no other. */
-  getForgottenKey(setting: KeyedSetting): string | undefined {
-    return this.forgottenKeys()[setting];
+  /** Whether the setting's key went with its forgotten secret, and it has no other. */
+  isKeyForgotten(setting: KeyedSetting): boolean {
+    return this.forgottenKeys().includes(setting);
   }
 
   /** Call once the setting's own reference is cleared, which clears this too. */
-  setForgottenKey(setting: KeyedSetting, ref: string | undefined): void {
-    const { [setting]: was, ...others } = this.forgottenKeys();
-    if (was !== ref) this.set("forgotten-keys", ref ? { ...others, [setting]: ref } : others);
+  setKeyForgotten(setting: KeyedSetting, forgotten: boolean): void {
+    if (this.isKeyForgotten(setting) === forgotten) return;
+    const others = this.forgottenKeys().filter((each) => each !== setting);
+    this.set("forgotten-keys", forgotten ? [...others, setting] : others);
   }
 
-  private forgottenKeys(): Record<string, string> {
+  private forgottenKeys(): string[] {
     const parsed = forgottenKeysSchema.safeParse(this.get("forgotten-keys"));
-    return parsed.success ? parsed.data : {};
+    return parsed.success ? parsed.data : [];
   }
 
   /**
@@ -652,7 +653,7 @@ export class SettingsStore {
   setLiveVoiceKey(ref: string | undefined): void {
     if (ref) this.set("live-voice-key", { ref });
     else this.remove("live-voice-key");
-    this.setForgottenKey("live-voice-key", undefined);
+    this.setKeyForgotten("live-voice-key", false);
   }
 
   /** The Secrets reference of the OpenAI key kept for Live voice, when one is named. */
@@ -663,7 +664,7 @@ export class SettingsStore {
   setLiveVoiceOpenAiKey(ref: string | undefined): void {
     if (ref) this.set("live-voice-openai-key", { ref });
     else this.remove("live-voice-openai-key");
-    this.setForgottenKey("live-voice-openai-key", undefined);
+    this.setKeyForgotten("live-voice-openai-key", false);
   }
 
   private liveVoiceKeyIn(row: (typeof LIVE_VOICE_KEY_ROWS)[number]): string | undefined {

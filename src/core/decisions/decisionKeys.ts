@@ -67,11 +67,7 @@ export type DecisionKeysDeps = {
   files: Pick<DecisionKeyStore, "has" | "read" | "set" | "remove">;
   settings: Pick<
     SettingsStore,
-    | "getDecisionKeys"
-    | "readDecisionKeys"
-    | "setDecisionKey"
-    | "getForgottenKey"
-    | "setForgottenKey"
+    "getDecisionKeys" | "readDecisionKeys" | "setDecisionKey" | "isKeyForgotten" | "setKeyForgotten"
   >;
   /** The address a model's client posts to, which its key is sent to alone. */
   endpoint: (row: DecisionModelCatalogRow) => string;
@@ -317,17 +313,20 @@ function decisionPlace(
     },
     keys: () =>
       DECISION_MODEL_CATALOG.flatMap((row) => {
-        const ref = refOf(row.id) ?? deps.settings.getForgottenKey(`decision-${row.id}`);
+        const ref = refOf(row.id);
         return ref ? [{ ref, id: row.id, name: row.name, secret: keyLabel(row.id) }] : [];
       }),
+    unkeyed: () =>
+      DECISION_MODEL_CATALOG.map((row) => row.id).filter((id) =>
+        deps.settings.isKeyForgotten(`decision-${id}`),
+      ),
     replaced: (refs) => {
       for (const row of held(refs)) gives.replaced(row.id);
     },
     forgotten: (refs) => {
       for (const row of held(refs)) {
-        const ref = refOf(row.id);
         deps.settings.setDecisionKey(row.id, undefined);
-        deps.settings.setForgottenKey(`decision-${row.id}`, ref);
+        deps.settings.setKeyForgotten(`decision-${row.id}`, true);
         gives.replaced(row.id);
       }
     },

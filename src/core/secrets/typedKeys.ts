@@ -26,6 +26,8 @@ export class TypedKeys
       services: Pick<SecretAppServices, "freshReference" | "written">;
       /** Every key a connection or service uses now, by what its saved settings name. */
       keys: () => PlacedKey[];
+      /** Each whose typed key went with its forgotten secret and that names no other. */
+      unkeyed: () => Pick<PlacedKey, "place" | "id">[];
     },
   ) {}
 
@@ -122,6 +124,8 @@ export class TypedKeys
     for (const { ref, place, id, secret } of this.host.keys())
       if (secret !== undefined && !kept.has(ref))
         missing.set(JSON.stringify([place, id]), { place, id });
+    for (const { place, id } of this.host.unkeyed())
+      missing.set(JSON.stringify([place, id]), { place, id });
     return [...missing.values()];
   }
 

@@ -1,6 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
 import { type LiveVoiceView, OPENAI_VOICE_ADDRESS } from "@shared/liveVoice";
 import { BEDROCK_PROVIDER_ID } from "@shared/providers";
+import { KEY_PLACE, type SecretsView } from "@shared/secrets";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test } from "vitest";
@@ -228,6 +229,29 @@ test("OpenAI's ready row says when a connection stands in for a key OpenAI refus
     false,
     false,
   ]);
+});
+
+// Forgetting the key's secret leaves calls on a saved connection, as removing the key does.
+test("OpenAI's row asks for a forgotten key only while nothing else makes it ready", async () => {
+  bridge.answer("inf:secrets:view", {
+    ...(freshHome()["inf:secrets:view"] as SecretsView),
+    missingKeys: [{ place: KEY_PLACE.liveVoice, id: "openai" }],
+  } satisfies SecretsView);
+  const openai = (state: "locked" | "ready"): LiveVoiceView => ({
+    ...GROK_ONLY,
+    openAiKey: "none",
+    sources: GROK_ONLY.sources?.map((entry) =>
+      entry.source === "openai" && state === "ready"
+        ? { source: "openai", state, voices: entry.voices }
+        : entry,
+    ),
+  });
+  redrawn(openai("locked"));
+  const line = '[data-live-voice-source="openai"] [data-key-missing="openai"]';
+  expect((await shown(line)).textContent).toBe(m.secretsKeyMissing());
+  redrawn(openai("ready"));
+  await shown('[data-live-voice-voice="openai/gpt-live-1.2"]');
+  expect(document.querySelector(line)).toBeNull();
 });
 
 test("the Gemini key dialog stays open with what went wrong until the key is kept", async () => {

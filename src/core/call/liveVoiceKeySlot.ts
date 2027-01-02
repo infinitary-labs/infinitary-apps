@@ -23,10 +23,10 @@ export type VoiceKeySlot = {
   url: string;
   kept(): string | undefined;
   save(ref: string | undefined): void;
-  /** The reference it had before its secret was forgotten, while it has no other. */
-  forgotten(): string | undefined;
+  /** Whether its key went with its forgotten secret, and it has no other. */
+  forgotten(): boolean;
   /** Its secret was forgotten: it holds no key, and says so until it gets another. */
-  forget(ref: string): void;
+  forget(): void;
   /** Whether the provider takes this key now. */
   takes(key: string): Promise<boolean>;
   /** A kept secret given here, or its Replace, changed the key. */
@@ -112,17 +112,17 @@ export function voiceKeyPlace(secrets: Hidden, slots: readonly VoiceKeySlot[]): 
     },
     keys: () =>
       slots.flatMap((slot) => {
-        const ref = slot.kept() ?? slot.forgotten();
+        const ref = slot.kept();
         const name = m.settingsLiveVoiceHeading();
         return ref ? [{ ref, id: slot.provider, name, secret: slot.label() }] : [];
       }),
+    unkeyed: () => slots.filter((slot) => slot.forgotten()).map((slot) => slot.provider),
     replaced(refs) {
       for (const slot of holding(refs)) slot.given?.();
     },
     forgotten(refs) {
       for (const slot of holding(refs)) {
-        const ref = slot.kept();
-        if (ref) slot.forget(ref);
+        slot.forget();
         slot.gone?.();
         slot.given?.();
       }

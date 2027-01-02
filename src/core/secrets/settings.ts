@@ -327,6 +327,7 @@ export class SecretsSettings {
       changed: () => this.options.changed(),
       services: this.appServices,
       keys: () => this.gives.keys(),
+      unkeyed: () => this.gives.unkeyed(),
     });
     this.enrollments = new SecretEnrollments({
       owner: async () => (await this.ready())?.protected,

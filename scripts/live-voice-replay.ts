@@ -386,8 +386,8 @@ function geminiKeys(key: string): LiveVoiceKeys {
       getLiveVoiceKey: () => "replay",
       readLiveVoiceKeys: () => ["replay"],
       setLiveVoiceKey: () => {},
-      getForgottenKey: () => undefined,
-      setForgottenKey: () => {},
+      isKeyForgotten: () => false,
+      setKeyForgotten: () => {},
     },
     url: GEMINI_API_URL,
   });

@@ -405,8 +405,8 @@ describe("the move, stopped at any step", () => {
           halt("name");
           base.settings.setDecisionKey(id, ref);
         },
-        getForgottenKey: (setting) => base.settings.getForgottenKey(setting),
-        setForgottenKey: (setting, ref) => base.settings.setForgottenKey(setting, ref),
+        isKeyForgotten: (setting) => base.settings.isKeyForgotten(setting),
+        setKeyForgotten: (setting, forgotten) => base.settings.setKeyForgotten(setting, forgotten),
       },
       endpoint: () => url,
     });

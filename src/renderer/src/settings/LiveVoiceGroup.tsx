@@ -639,7 +639,10 @@ export function LiveVoiceGroup({
                   data={{ "data-live-voice-locked": entry.reason }}
                 />
               )}
-              {keyed && <KeyLine use={keyUse(keyed)} />}
+              {/* A row ready with no key kept here runs on a saved connection, and needs no other. */}
+              {keyed && (entry.state !== "ready" || keysKept.includes(keyed)) && (
+                <KeyLine use={keyUse(keyed)} />
+              )}
               {keyed && (
                 <SettingError error={errors?.[removeKeyAt(keyed)]} surface="live-voice-key" />
               )}

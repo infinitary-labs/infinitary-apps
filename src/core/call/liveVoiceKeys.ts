@@ -51,8 +51,8 @@ export type LiveVoiceKeysDeps = {
     | "getLiveVoiceKey"
     | "readLiveVoiceKeys"
     | "setLiveVoiceKey"
-    | "getForgottenKey"
-    | "setForgottenKey"
+    | "isKeyForgotten"
+    | "setKeyForgotten"
   >;
   /** Google's address, which the key is sent to alone. */
   url: string;
@@ -120,10 +120,10 @@ function geminiSlot(deps: LiveVoiceKeysDeps): VoiceKeySlot {
     url: deps.url,
     kept: () => deps.settings.getLiveVoiceKey(),
     save: (ref) => deps.settings.setLiveVoiceKey(ref),
-    forgotten: () => deps.settings.getForgottenKey("live-voice-key"),
-    forget: (ref) => {
+    forgotten: () => deps.settings.isKeyForgotten("live-voice-key"),
+    forget: () => {
       deps.settings.setLiveVoiceKey(undefined);
-      deps.settings.setForgottenKey("live-voice-key", ref);
+      deps.settings.setKeyForgotten("live-voice-key", true);
     },
     takes: async (key) => (await run(deps, "models", key)).ok,
     given: deps.given,

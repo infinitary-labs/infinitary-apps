@@ -76,6 +76,8 @@ export type KeyPlace = {
   ): KeyPlaceTarget | KeyPlaceRefused | Promise<KeyPlaceTarget | KeyPlaceRefused>;
   /** Every key the place's saved settings use now; it opens nothing. */
   keys(): PlaceKey[];
+  /** The ids, as `keys` names them, whose key went with its forgotten secret, where the place no longer names one. */
+  unkeyed?(): string[];
   /** These copies hold a new value: forget any the place keeps in memory. */
   replaced?(refs: readonly string[]): void;
   /** These copies went with their forgotten secret: what used one asks for another key. */
@@ -156,6 +158,12 @@ export class KeyPlaces {
   keys(): PlacedKey[] {
     return [...this.places.values()].flatMap((place) =>
       place.keys().map((key) => ({ ...key, place: place.id })),
+    );
+  }
+
+  unkeyed(): Pick<PlacedKey, "place" | "id">[] {
+    return [...this.places.values()].flatMap((place) =>
+      (place.unkeyed?.() ?? []).map((id) => ({ place: place.id, id })),
     );
   }
 

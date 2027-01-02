@@ -20,7 +20,7 @@ as that build always did.
 The next newer build gives each such entry a visible secret at its opening,
 so a secret forgotten in an older build while a connection still used it is listed again.
 Forget clears a decision model's and a Live voice source's reference,
-and the settings row `forgotten-keys` keeps it by setting until that setting gets another key (`SettingsStore.setForgottenKey`),
+and the settings row `forgotten-keys` lists the setting until it gets another key (`SettingsStore.setKeyForgotten`),
 so its row goes on saying the key was forgotten.
 An older build ignores that row and shows a setting with no key;
 a missing or unreadable one only leaves that line unsaid.

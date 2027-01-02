@@ -349,6 +349,11 @@ export class SecretGives {
     ];
   }
 
+  /** What lost its key with a forgotten secret and names no other. */
+  unkeyed(): Pick<PlacedKey, "place" | "id">[] {
+    return this.places.unkeyed();
+  }
+
   /** What holds any of these copies, by name, each name once. */
   holding(refs: readonly string[]): string[] {
     const held = this.keys().filter((key) => refs.includes(key.ref));

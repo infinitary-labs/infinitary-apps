@@ -40,6 +40,7 @@ A call can be the first to find that out, since nothing asks OpenAI between one 
 So a session refused on the kept key asks OpenAI about the key again, and once OpenAI refuses it there too, opens on the connection (`openOpenAi`, `src/core/call/liveVoiceModels.ts`).
 The key then reads as refused, and calls go straight to the connection until it is replaced, Settings finds it taken again or the app restarts.
 Removing one leaves the other in use.
+So does forgetting the key's secret: the row stays ready on the connection, and asks for another key only once the connection is gone too.
 
 A computer that cannot keep a key, or a first mate's computer from before this one, has no key of its own to offer, so **Add an OpenAI key** opens the custom API form there, filled in for OpenAI.
 

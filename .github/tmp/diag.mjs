@@ -21,7 +21,7 @@ edit("src/renderer/src/app/stackActions.ts", [
   ],
 ]);
 edit("src/renderer/src/plugins/point/openTask.ts", [
-  ["type TaskCards = ", `for (const kind of ["focus", "blur", "keydown"]) window.addEventListener(kind, (e) => { if (e.target === window || kind === "keydown") console.log("DIAG window", kind, (e as KeyboardEvent).key ?? "", document.activeElement?.tagName, document.hasFocus()); }, true);\nnew MutationObserver((list) => { for (const r of list) for (const n of r.addedNodes) if (n instanceof HTMLElement) for (const f of n.matches("iframe") ? [n] : n.querySelectorAll("iframe")) console.log("DIAG iframe added", (f as HTMLIFrameElement).name, document.activeElement?.tagName); }).observe(document, { childList: true, subtree: true });\ntype TaskCards = `],
+  ["export type OpenTaskValue = ", `for (const kind of ["focus", "blur", "keydown"]) window.addEventListener(kind, (e) => { if (e.target === window || kind === "keydown") console.log("DIAG window", kind, (e as KeyboardEvent).key ?? "", document.activeElement?.tagName, document.hasFocus()); }, true);\nnew MutationObserver((list) => { for (const r of list) for (const n of r.addedNodes) if (n instanceof HTMLElement) for (const f of n.matches("iframe") ? [n] : n.querySelectorAll("iframe")) console.log("DIAG iframe added", (f as HTMLIFrameElement).name, document.activeElement?.tagName); }).observe(document, { childList: true, subtree: true });\nexport type OpenTaskValue = `],
   ["\n  openTaskOn(\n", `\n  console.log("DIAG open", waitingCardId, JSON.stringify(useShellStore.getState().cards.map((c) => [c.id, c.minimized ?? false])));\n  openTaskOn(\n`],
 ]);
 edit("src/panels/now/panel.tsx", [

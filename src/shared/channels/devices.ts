@@ -70,6 +70,7 @@ import { macPromptSchema, macQuestionSchema } from "../macosQuestions";
 import { managedPolicySchema } from "../managedPolicy";
 import { memoryStoppedSchema } from "../memoryStopped";
 import { nearbyMacsViewSchema } from "../nearbyMacs";
+import { terminalSwitchAnswerSchema } from "../personTerminals";
 import { phonePushAnswerSchema, phonePushRegistrationSchema } from "../phonePush";
 import { computerDirectedSchema } from "../placement";
 import {
@@ -93,6 +94,7 @@ import { repoViewSchema } from "../repos";
 import { computerResourcesSchema, RESOURCE_TASK_USE_DEMAND } from "../resources";
 import { guestsTooSchema, runtimeFactSchema } from "../runsIn";
 import { remoteProofSchema } from "../secrets";
+import { setUpAskSchema, setUpRunSchema } from "../setUpRun";
 import {
   deviceSignInsSchema,
   forgeHostSchema,
@@ -201,9 +203,10 @@ export const deviceChannels = {
     request: z.tuple([remoteLoginAddressSchema, remoteLoginAddOptionsSchema.optional()]),
     response: remoteLoginAddAnswerSchema,
   },
-  // Setting the first mate up on another computer over SSH, from the
-  // welcome screen's Another computer (docs/first-launch.md, "Setting it up
-  // from here"): one step each call - its key line, the password once, the
+  // Setting a first mate up on another computer over SSH
+  // (docs/first-launch.md, "Setting it up from here"), asked by a window's
+  // program for the one run it holds, never by its page
+  // (`PROGRAM_ONLY_CHANNELS`): one step each call - its key line, the password once, the
   // question before making an account, the offer to connect where it already
   // runs - until the first mate there started. `home-at-cancel` stops the
   // one under way at its next step.
@@ -420,6 +423,15 @@ export const deviceChannels = {
     request: z.tuple([z.string().min(1).max(64).nullable(), z.boolean(), z.boolean().optional()]),
     response: schedulerAnswerSchema,
   },
+  // The captain turning a computer's Terminal from your other devices on or
+  // off (docs/terminals.md, "Who may use one"): null is the first mate's own.
+  "inf:devices:set-terminal": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64).nullable(), z.boolean()]),
+    response: terminalSwitchAnswerSchema,
+  },
   // The hours a computer takes work the app places on its own, or the first
   // mate's own computer's as "this"; null is any time (docs/devices.md,
   // "Work hours"). Refused with words for an id that runs no work or a zone
@@ -454,8 +466,9 @@ export const deviceChannels = {
     response: ownComputerNamesSchema,
   },
   // Built-in Tailscale device (INF-9620 part 1): off by default, toggled from
-  // Settings -> Devices (for the home or any connected computer) or via the
-  // first mate's consent card.
+  // Settings -> Devices (for the home or any connected computer), by
+  // `infinitary tailscale on` in its terminal (docs/run.md, "Tailscale by
+  // command") or via the first mate's consent card.
   "inf:devices:tailscale:get": {
     effect: "read",
     surface: "core",
@@ -1061,6 +1074,22 @@ export const deviceChannels = {
     request: z.tuple([z.enum(["join", "forget"])]),
     response: joinOutcomeSchema,
   },
+  // The one setup of a first mate on another computer this app runs, which
+  // its program holds (docs/first-launch.md, "Setting it up from here"):
+  // read as a window starts, and each press on it, false when it no longer
+  // applies. Every change is pushed as `inf:devices:set-up`.
+  "inf:devices:set-up-run": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: setUpRunSchema.nullable(),
+  },
+  "inf:devices:set-up-do": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([setUpAskSchema]),
+    response: z.strictObject({ ok: z.boolean() }),
+  },
   // Set up from your first mate's computer, at this app's first launch
   // (docs/view.md, "Joining"): this computer's addresses, its Remote Login
   // state and its check line, read without an administrator; its Sharing
@@ -1140,6 +1169,14 @@ export const deviceChannels = {
   // "A Mac that runs work"): the window checks its work half and sets it up
   // again now, as it does at each welcomed connection.
   "inf:devices:set-up-work": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
+  },
+  // Try again on the notice of a computer whose first mate moved away and left
+  // its record in place (docs/devices.md, "The computer it leaves").
+  "inf:devices:set-record-aside": {
     effect: "change",
     surface: "host",
     request: z.tuple([]),

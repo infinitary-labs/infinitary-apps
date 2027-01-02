@@ -264,6 +264,8 @@ export type TaskRuntime = {
    */
   builderText?: { radar: boolean };
   workspace?: TaskWorkspace;
+  /** Settles once the copy of its project being made now has ended; absent, none is (`copyRunOf`). */
+  copying?: Promise<void> | undefined;
   session?: ModelSession;
   /** Why the current conversation opened, including ids minted on its first turn. */
   conversationBegan?: string;
@@ -309,6 +311,13 @@ export type TaskRuntime = {
    * that named it and was never read clears it (`tellAgain`).
    */
   keptReportTold?: number;
+  /**
+   * What the working copy's install left undone (`recordInstall`), for the
+   * next turn to tell once. It goes with this runtime: a quit, a switch of
+   * account, model or effort, or another move before that turn leaves it on
+   * the timeline alone.
+   */
+  installLeft?: string;
   /**
    * The version a Careful builder's branch held commits of its own at when
    * it last reported, and when (`ReportIntake.noteCommittedVersion`,
@@ -513,6 +522,8 @@ export type TaskRuntime = {
    * without this the failure would report as an empty "(no report)".
    */
   lastTurnError?: string;
+  /** Steers the session handed back unheard as the turn ended, until that end is saved (`UnsavedWrites.saveEnd`). */
+  unheardSteers?: readonly string[];
   lastTurnCutOff?: CutOff;
   /** `lastTurnError` is the model's context limit, as the backend typed it. */
   lastTurnContextOverflow?: true;

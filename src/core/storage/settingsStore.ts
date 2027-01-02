@@ -6,6 +6,7 @@ import {
 import { ownStylesSchema } from "@shared/ambientOwn";
 import { type ApprovalMode, approvalModeSchema, DEFAULT_APPROVAL_MODE } from "@shared/approvalMode";
 import { accountBudgetSchema } from "@shared/budget";
+import { type AutomaticCloudAsks, automaticCloudAsksSchema } from "@shared/cloudSandboxes";
 import { colorThemeSchema } from "@shared/colorThemes";
 import { type CostLimit, costLimitSchema, DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import {
@@ -117,6 +118,7 @@ import { z } from "zod";
 import { runbookStateSchema } from "../../shared/runbooks";
 import { type LeftCommand, leftCommandSchema } from "../orchestrator/commandWakes";
 import { type InterruptedRun, interruptedRunSchema } from "../orchestrator/firstmateInterrupt";
+import { readSavedAsks, type SavedAsk } from "../orchestrator/savedAskRecord";
 import { type SeatDigestEntry, seatDigestEntrySchema } from "../orchestrator/seatDigest";
 import { noteSave } from "./changeTurns";
 import { ComputerDictation } from "./computerDictation";
@@ -1722,6 +1724,15 @@ export class SettingsStore {
     this.set("firstmate-left-commands", commands);
   }
 
+  /** The first mate's asks saved to be carried out behind their answers (`savedAsks.ts`), oldest first. */
+  getFirstmateSavedAsks(): SavedAsk[] {
+    return readSavedAsks(this.get("firstmate-saved-asks"));
+  }
+
+  setFirstmateSavedAsks(asks: readonly SavedAsk[]): void {
+    this.set("firstmate-saved-asks", asks);
+  }
+
   /** What the person interrupted, until the next turn is served its line (`firstmateInterrupt.ts`). */
   getFirstmateInterrupted(): InterruptedRun | null {
     const parsed = interruptedRunSchema.safeParse(this.get("firstmate-interrupted"));
@@ -1753,5 +1764,15 @@ export class SettingsStore {
 
   setOfferDeclines(entries: readonly OfferDecline[]): void {
     this.set("app-offer-declines", entries);
+  }
+
+  /** What Automatic asks of a project it would send to a cloud sandbox (`AutomaticCloudAsks`). An unreadable record is empty. */
+  getAutomaticCloudAsks(): AutomaticCloudAsks {
+    const parsed = automaticCloudAsksSchema.safeParse(this.get("cloud-automatic-asks"));
+    return parsed.success ? parsed.data : { asking: [], stopped: [] };
+  }
+
+  setAutomaticCloudAsks(asks: AutomaticCloudAsks): void {
+    this.set("cloud-automatic-asks", asks);
   }
 }

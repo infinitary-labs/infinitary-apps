@@ -19,11 +19,13 @@ Cada ajuste é um interruptor: `true` desativa a parte dele, e `false`, ou deix�
 | `disableCardSharing` | O compartilhamento de cartões como links. Nenhum cartão oferece **Compartilhar**, e os links abertos continuam listados nos Ajustes para copiar ou encerrar. |
 | `disableUsageConnection` | Os relatórios de uso próprios da pessoa. Nenhuma conexão de relatórios pode ser adicionada ou editada nos Ajustes, e uma já salva não envia nada, enquanto **Remover** continua disponível. Uma configuração de relatórios da empresa nos ajustes gerenciados do Claude Code não é essa conexão e continua enviando relatórios. |
 | `disableSecretsWithoutAsking` | **Sempre permitida** e **Permitir neste projeto** para segredos guardados. Ajustes → **Segredos** mostra a opção desativada, o cartão de um segredo não oferece nenhuma das duas, e cada segredo em Sempre permitida ou permitido em um projeto volta a perguntar antes de cada uso. As duas continuam salvas e voltam a valer quando a política é retirada. |
+| `disableTerminal` | Os terminais da própria pessoa. Nenhum abre nesse computador, e os abertos são encerrados. |
 
 Cada computador lê a própria política.
 Quando uma tarefa roda em outro dos computadores da pessoa, ela segue a mais rígida das políticas dos dois computadores, então uma política no computador onde o imediato mora também vale para o trabalho que ele manda para outro lugar.
 O Diagnóstico, a conexão de relatórios de uso e os cartões compartilhados enviam só do computador onde o imediato mora, então `disableDiagnostics`, `disableUsageConnection` e `disableCardSharing` valem lá.
 Segredos também decide cada uso nesse computador, então `disableSecretsWithoutAsking` vale lá.
+No computador onde o imediato mora, `disableTerminal` vale para todos os computadores acessados por ele; em qualquer outro, só para aquele computador.
 
 Uma versão do Infinitary que não conhece uma chave a lista nos Ajustes e não desativa nada por ela.
 
@@ -58,7 +60,7 @@ No Windows, definir essa política como **Desabilitado**, ou habilitá-la sem ne
 Mais um interruptor, `requireLocalApproval`, mantém o acesso remoto ativado, mas pergunta antes.
 Em um computador cuja própria política o define como `true`, nenhum outro dispositivo controla o Infinitary ali até a pessoa diante desse computador permitir:
 
-- o imediato de outro computador abrindo ali uma conversa da tripulação, enviando mensagens a ela, copiando um arquivo dele ou atualizando o Infinitary ali;
+- o imediato de outro computador abrindo ali uma conversa da tripulação, enviando mensagens a ela, copiando um arquivo dele, abrindo ou usando um terminal ali ou atualizando o Infinitary ali;
 - uma janela em outro computador, ou um celular ou tablet, controlando o imediato que vive ali.
 
 A pessoa responde na janela do Infinitary nesse computador, em uma notificação do sistema com **Permitir** e **Agora não**, ou, em um computador sem tela, com `work allow` e `work end` em um terminal.
@@ -201,12 +203,13 @@ O Slack, os serviços do Google e as opções Notion, Linear e Atlassian dos Aju
 | Google Drive | `https://drivemcp.googleapis.com/mcp/v1` |
 | Google Docs | `https://docsmcp.googleapis.com/mcp/v1` |
 | Google Sheets | `https://sheetsmcp.googleapis.com/mcp/v1` |
+| Google Chat | `https://chatmcp.googleapis.com/mcp/v1` |
 | Notion | `https://mcp.notion.com/mcp` |
 | Linear | `https://mcp.linear.app/mcp` |
 | Atlassian | `https://mcp.atlassian.com/v2/mcp` |
 
-`https://*mcp.googleapis.com/*` cobre os cinco serviços do Google e nenhum outro endereço do Google.
-Um login do Google sem o Drive alcança só o Gmail e o Calendar, e a linha dele continua utilizável enquanto a lista permitir um dos dois.
+`https://*mcp.googleapis.com/*` cobre os seis serviços do Google e nenhum outro endereço do Google.
+Um login do Google sem o Drive e o Google Chat alcança só o Gmail e o Calendar, e a linha dele continua utilizável enquanto a lista permitir um dos dois.
 
 ### Servidores MCP neste computador {#mcp-servers-on-this-computer}
 
@@ -244,6 +247,7 @@ Uma tarefa em outro dos computadores da pessoa segue também para essas chaves a
 | `browserRequestHeaders` | Cabeçalhos que o navegador adiciona a cada requisição aos endereços que cada regra cita. |
 | `disableBrowserDownloads` | `true` impede o navegador de salvar qualquer arquivo que um site ofereça. |
 | `disableBrowserHttpOverride` | `true` remove **Abrir por http**, então o navegador nunca abre um site público por http simples. |
+| `disableOwnChrome` | `true` desativa o Chrome da própria pessoa: toda página que uma tarefa abre fica no navegador do Infinitary, seja qual for a configuração dela. |
 
 Escreva cada endereço como a política `URLBlocklist` do Chrome faz, assim uma lista que você mantém para o Chrome pode ser colada como está:
 

@@ -97,6 +97,11 @@ English is the source and keeps every address it has.
 Each other language lives under its catalog tag in lowercase, such as `/ar/` or `/zh-hans/`, with its pages in `docs-site/src/content/docs/<tag in lowercase>/`.
 A language ships when that folder exists; its pages carry the catalog tag as their `lang`, and Arabic runs right to left.
 A language appears only with every page translated, so no reader gets a translated frame around English words.
+A translated page's link to the website's downloads page goes to that language's own downloads page,
+`https://getinfinitary.com/<segment>/downloads/`,
+which the website serves in every shipped language;
+English's link to `/downloads/` compares as that address,
+so a translation that returns to English's page is refused.
 
 A catalog language that has not shipped yet answers its addresses with a temporary redirect to the same English page, written by the build to `dist/_redirects`, so a link to it never leads nowhere.
 Every page names itself as its canonical address and its version in each shipped language, with English as `x-default`, as alternates, and the sitemap carries the same, its `x-default` added by the build since Starlight's sitemap names only the languages; the language menu names each shipped language in itself.
@@ -147,7 +152,7 @@ folders included,
 or holds one English lacks,
 a translated page whose recorded fingerprints do not match every part of the English page,
 naming each part that moved,
-a translated page whose links (its language's segment aside),
+a translated page whose links (its language's segment aside on the docs site; on getinfinitary.com, its downloads link at its own language's segment, as English's is at the root),
 pictures and videos (a video's file and poster),
 code,
 keys,
@@ -168,7 +173,11 @@ has a blank one or one the site does not use.
 Add `docs-site/src/content/docs/<tag in lowercase>/` with every hand-written page translated and stamped, the language's words in `docs-site/words/<tag>.json`, and run `node scripts/docs-site-keyboard.ts` for its Keyboard page.
 The redirect for it goes away, its menu entry, alternates and search appear, and the site and live checks open its pages, with no other change.
 Its pages' wordmark leads to `getinfinitary.com/<tag in lowercase>/`, so the landing page adds the language first ("The look").
+When a language has help but no landing page yet, list its tag in `NO_LANDING_PAGE` (`docs-site/languages.ts`).
+Its wordmark then leads to the English landing page.
+Remove the tag once its landing page answers.
 Copy the landing page's share JPEG into `docs-site/public/share/<tag in lowercase>.jpg` and its alt text into `words/<tag>.json`.
+A language on that list takes the English JPEG.
 Its file under `docs-site/src/content/i18n/` holds its search window's words, and the words Starlight brings none for.
 
 ## Build and check
@@ -211,7 +220,7 @@ a translated What's new that does not show the English notes,
 marked English,
 under Starlight's notice in its language and marked so,
 and a wordmark drawn in anything but the text color at weight 500,
-or leading anywhere but `getinfinitary.com`'s landing page in the page's language.
+or leading anywhere but `getinfinitary.com`'s landing page in the page's language, or its English one for a language on `NO_LANDING_PAGE`.
 Starlight builds the search box only when the browser next has idle time, and headless Chromium on a busy computer can stop drawing without ever having it, so the check waits for the box while asking the page for animation frames, as a visitor's pointer would.
 Each search opens in a fresh tab, because a tab that walked page after page keeps those pages in its browser's memory, and on a busy computer such a tab sometimes never gets that idle time.
 It also opens the home page with the system asking for dark and then for light, and fails unless the site follows.
@@ -246,13 +255,16 @@ Dark is the default; light follows the visitor's system or their choice in the t
 
 The header draws the wordmark as `getinfinitary.com` and the design skill draw it (`docs-site/src/components/SiteTitle.astro`): the name in Space Grotesk 500 in the text color (`--fg-1`), never the accent, beside the app icon reduced to its two hexagons, without the icon's dark tile.
 The wordmark leads to `getinfinitary.com`'s landing page, never to the site's own home, in the page's language: the landing page serves each language under the same segment the site does, so a French page's wordmark leads to `https://getinfinitary.com/fr/` and an English page's to `https://getinfinitary.com/`.
+A language on `NO_LANDING_PAGE` ("Adding a language") leads to the English landing page too.
 The built site's `favicon.svg` is the skill's `assets/app-icon.svg`, copied at build time.
 
 ## What a page may say
 
 - Write for someone who has never opened a terminal, in the project's vocabulary (`docs/vocabulary.md` and the design skill's `copy/Vocabulary.prompt.md`), one sentence per line.
 - Check every claim against the app and the project page that owns the subject.
-- Link to the [public downloads page](https://getinfinitary.com/downloads/) for stable desktop releases, not directly to versioned files or to the private alpha page.
+- Link to the [public downloads page](https://getinfinitary.com/downloads/) for stable desktop releases,
+  not directly to versioned files or to the private alpha page;
+  a translated page links to the same page in its language's segment (`/ru/downloads/`, `/de/downloads/`) where the landing page serves it.
 - Link to the App Store listing for Infinitary on iPhone and iPad (`APP_STORE_PAGE` in `src/shared/sitePages.ts`),
   offer the public no way to join TestFlight,
   which is kept for internal development,

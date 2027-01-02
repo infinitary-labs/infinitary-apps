@@ -5,6 +5,7 @@ import { writePrivate } from "../devices/identity";
 import { pathExists, readFile } from "../plainFs";
 import type { CopyingGit } from "./copyingGit";
 import type { HandOverStep } from "./handOverJournal";
+import type { WorkLeft } from "./leftToTell";
 import { HOME_ARRIVING_DIR } from "./record";
 
 /** A move's arrival in its folder, which every later ask of it answers (`arrived`). */
@@ -56,6 +57,8 @@ export type Arriving = {
    * `steps` holds only what an earlier version noted here, or an undo left.
    */
   handOver?: { steps: HandOverStep[] };
+  /** What a takeover could not bring back, which its answer names after a restart too. */
+  left?: WorkLeft;
 };
 
 /** Writes how far the arrive in the move folder `dir` went, where a power cut cannot take it: it is known nowhere else. */

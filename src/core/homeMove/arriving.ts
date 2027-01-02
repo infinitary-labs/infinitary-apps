@@ -82,6 +82,7 @@ import {
   undoHandOver,
 } from "./handOverJournal";
 import { heldFile, heldIn } from "./heldFile";
+import { forgetLeft, keepLeftToTell, type WorkLeft } from "./leftToTell";
 import { forgetMoved, keepMovedToTell } from "./movedToTell";
 import {
   type ManifestReader,
@@ -108,6 +109,7 @@ import {
 } from "./record";
 import { keepSignInsToAsk, SIGN_IN_AGAIN_FILE } from "./signInAgain";
 import { type FreeBytes, freeAt, oneDisk } from "./space";
+import { bringBackStartedWork, leftAtFirst } from "./startedWork";
 import { clearCutWrites, setFileAside, setProjectAside } from "./undoPlaced";
 
 export { ARRIVED_FILE, ARRIVING_FILE, arriveNeeds, arriveUnderWay } from "./arrivingState";
@@ -261,7 +263,7 @@ function keepsSecrets(homeData: string): boolean {
 }
 
 /** As `inf:home:arrive` answers: an arrival is only kept once its first mate started. */
-type Arrived = { addresses: string[]; started: true };
+type Arrived = { addresses: string[]; started: true; left?: WorkLeft };
 
 /**
  * A computer that runs work taking the first mate in (docs/devices.md,
@@ -449,7 +451,7 @@ export class IncomingHomeMove {
   async recover(
     move: string,
     signal?: AbortSignal,
-  ): Promise<{ addresses: string[]; homeNumber: number } | null> {
+  ): Promise<{ addresses: string[]; homeNumber: number; left?: WorkLeft } | null> {
     signal?.throwIfAborted();
     const dir = this.dirOf(move);
     const arrivedFile = join(dir, ARRIVED_FILE);
@@ -460,6 +462,7 @@ export class IncomingHomeMove {
       return {
         addresses: settled.addresses,
         homeNumber: readHomeNumber(join(this.options.homeData, "devices")),
+        ...(settled.left ? { left: settled.left } : {}),
       };
     signal?.throwIfAborted();
     if (!(await this.undo(move)).done) return null;
@@ -612,7 +615,11 @@ export class IncomingHomeMove {
     if (!started) return null;
     return this.arrived(
       move,
-      { addresses: state.addresses, started: true },
+      {
+        addresses: state.addresses,
+        started: true,
+        ...(state.left ? { left: state.left } : {}),
+      },
       state.handOver !== undefined,
       fromMove ? readHomeNumber(join(this.options.homeData, "devices")) : null,
     );
@@ -1064,6 +1071,7 @@ export class IncomingHomeMove {
       void this.setAtLogin(state.login.was);
       forgetMoved(homeData);
     }
+    if (state.left) await forgetLeft(homeData);
     // What a first mate wrote here is nowhere else; what only the move wrote, the old home still has.
     const written = mayBeWrittenOn(state);
     // Its database first: one a first mate still has open stays, and then so does all it works on.
@@ -1390,30 +1398,58 @@ export class IncomingHomeMove {
       }
       // The old home's paths in its own form: a Windows home's on Linux or a Mac, or back (#1550).
       const fromSep = pathRulesOf(manifest.from.userData).sep;
-      rewriteDatabases(homeData, [manifest.from.userData], homeData, fromSep);
+      const projectPaths = new Map<string, string>();
       // The new home asks for each sign-in the old one had: none crossed.
       if (manifest.signIns) keepSignInsToAsk(homeData, manifest.name, manifest.signIns);
+      const projects: Parameters<typeof bringBackStartedWork>[0]["projects"][number][] = [];
+      const made = (dir: string) => {
+        state.clones.push(dir);
+        keep();
+      };
+      const copying = (pid: number) => {
+        state.copying = { pid, at: Date.now() };
+        keep();
+      };
       for (const [index, project] of manifest.projects.entries()) {
         this.steps.set(order.move, {
           phase: "clone",
           done: index + 1,
           total: manifest.projects.length,
         });
-        const to = await this.cloneProject(
+        const { to, cloned } = await this.cloneProject(
           project,
           manifest,
           files,
-          (clone) => {
-            state.clones.push(clone);
-            keep();
-          },
-          (pid) => {
-            state.copying = { pid, at: Date.now() };
-            keep();
-          },
+          made,
+          copying,
           this.fromCopy.has(order.move),
         );
-        if (to !== project.path) rewriteDatabases(homeData, [project.path], to, fromSep);
+        projectPaths.set(project.path, to);
+        projects.push({
+          path: to,
+          name: pathRulesOf(project.path).basename(project.path),
+          cloned,
+          remotes: project.remotes,
+        });
+      }
+      // Resolve the original values: translating the data root first would lose the project
+      // path, and applying each clone in turn could mistake its suffix for another project.
+      rewriteDatabases(homeData, [manifest.from.userData], homeData, fromSep, projectPaths);
+      if (this.fromCopy.has(order.move)) {
+        state.left = await bringBackStartedWork({
+          homeData,
+          move: order.move,
+          manifest,
+          projects,
+          made,
+          copying,
+          log: this.options.log,
+        }).catch((caught: unknown) => {
+          // i18n-exempt: a line of the work log, never shown
+          this.options.log(`could not bring back the started work: ${String(caught)}`);
+          return leftAtFirst({ manifest, projects });
+        });
+        keep();
       }
       const devices = join(homeData, "devices");
       writeHomeNumber(devices, order.homeNumber);
@@ -1430,6 +1466,8 @@ export class IncomingHomeMove {
         added.add(checked.at, checked.by, Date.now(), ownAddresses);
       }
       await this.handOver(order.move, state, keep);
+      // Before any start, this one or the one after a restart: whichever comes first says it.
+      if (state.left) keepLeftToTell(homeData, state.left);
       state.starting = true;
       const atLogin = this.options.homeAtLogin;
       // A takeover asks nothing of Start at login, and is no move to tell.
@@ -1451,7 +1489,7 @@ export class IncomingHomeMove {
     this.options.log(`the first mate moved here from ${manifest.name}`);
     return this.arrived(
       order.move,
-      { addresses, started: true },
+      { addresses, started: true, ...(state.left ? { left: state.left } : {}) },
       state.handOver !== undefined,
       this.fromCopy.has(order.move) ? null : order.homeNumber,
     );
@@ -1509,13 +1547,14 @@ export class IncomingHomeMove {
     made: (clone: string) => void,
     copying: (pid: number) => void,
     fromRemotes = false,
-  ): Promise<string> {
+  ): Promise<{ to: string; cloned: boolean }> {
     let to = this.landingOfProject(project.path, manifest);
     // A folder already there is never written over: the project lands beside it.
     for (let n = 2; existsSync(to); n++)
       to = `${this.landingOfProject(project.path, manifest)}-${n}`;
     made(to);
     mkdirSync(dirname(to), { recursive: true });
+    let whole = true;
     if (project.bundle) {
       const bundle = join(files, ...project.bundle.split("/"));
       await git(dirname(to), ["clone", bundle, to], {
@@ -1539,6 +1578,7 @@ export class IncomingHomeMove {
     ) {
       // Taking over: cloned again from where it lives, with this computer's own sign-in.
     } else {
+      whole = false;
       if (fromRemotes && project.remotes.length)
         this.options.log(`could not clone ${project.path} again; it starts empty`);
       mkdirSync(to, { recursive: true });
@@ -1565,7 +1605,7 @@ export class IncomingHomeMove {
         else if (!(await git(to, ["symbolic-ref", "--quiet", ref]).catch(() => "")))
           await git(to, ["update-ref", "--no-deref", "-d", ref]).catch(() => "");
       }
-    return to;
+    return { to, cloned: whole };
   }
 }
 

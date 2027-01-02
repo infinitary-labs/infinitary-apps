@@ -1,8 +1,10 @@
 import { writeFile } from "node:fs/promises";
+import { availableParallelism } from "node:os";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION, requireShape } from "../lib/protocol.ts";
 import { Bench, expect } from "./bench.ts";
 import { ALL, APART, type Check, FIRST, LAST, type Level, SHARED } from "./checks.ts";
+import { IMAGE } from "./images.ts";
 
 const USAGE = `node kit/run.ts [--image REFERENCE | --template NAME | --vm-image REFERENCE]
   [--os linux|macos] [--one-by-one] [--beside-vm-image REFERENCE]
@@ -14,10 +16,8 @@ time: the checks then run one by one, and the one check that needs two at once
 makes its second, a Linux guest, from it.
 --open-network is for a guest that waits long for a network when it starts: only
 the check of no network then goes without one.`;
-/** Has git, a shell and BusyBox's nc, which the checks run inside. Pinned, so a run tests the driver alone. */
-const IMAGE =
-  "docker.io/alpine/git@sha256:9715cfe170c5ace9f686bf65e325bca30296b8ad7ba20a910e4db2df17a224d5";
-const CHECK_SECONDS = 180;
+/** Only ends a check that hangs: a driver's own limits judge its starts, and a check can hold two, of four minutes each on Hyper-V. */
+const CHECK_SECONDS = 600;
 
 type Outcome = {
   id: string;
@@ -116,7 +116,13 @@ try {
         await perform(check);
         await bench.cleanUp();
       }
-    } else await Promise.all(APART.map(perform));
+    } else {
+      const left = [...APART];
+      const next = async () => {
+        for (let check = left.shift(); check; check = left.shift()) await perform(check);
+      };
+      await Promise.all(Array.from({ length: availableParallelism() }, next));
+    }
   }
 } finally {
   await bench.cleanUp();

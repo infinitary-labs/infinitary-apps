@@ -22,6 +22,8 @@ so a secret forgotten in an older build while a connection still used it is list
 Forget clears a decision model's and a Live voice source's reference,
 and the settings row `forgotten-keys` lists the setting until it gets another key (`SettingsStore.setKeyForgotten`),
 so its row goes on saying the key was forgotten.
-An older build ignores that row and shows a setting with no key;
+An older build ignores that row and shows a setting with no key.
+A key typed there leaves the setting in the row,
+and a newer build passes over a listed setting that names a key again (`KeyPlaces.unkeyed`);
 a missing or unreadable one only leaves that line unsaid.
 No database migration or saved-data format revision is needed.

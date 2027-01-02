@@ -161,10 +161,14 @@ export class KeyPlaces {
     );
   }
 
+  /** An older build saves a key without clearing its setting's mark, so one that names a key again is passed over. */
   unkeyed(): Pick<PlacedKey, "place" | "id">[] {
-    return [...this.places.values()].flatMap((place) =>
-      (place.unkeyed?.() ?? []).map((id) => ({ place: place.id, id })),
-    );
+    return [...this.places.values()].flatMap((place) => {
+      const keyed = new Set(place.keys().map(({ id }) => id));
+      return (place.unkeyed?.() ?? [])
+        .filter((id) => !keyed.has(id))
+        .map((id) => ({ place: place.id, id }));
+    });
   }
 
   replaced(refs: readonly string[]): void {

@@ -56,6 +56,8 @@ export async function stopPlaces(): Promise<void> {
   while (stops.length) await stops.pop()?.();
 }
 
+const MARK_ROW = "forgotten-keys";
+
 export function home() {
   const heard: SecretGiveEnded[] = [];
   const failures: string[] = [];
@@ -76,6 +78,15 @@ export function home() {
     failures,
     settings,
     root: scratchDir("give-places-"),
+    /** The saved row of settings whose key was forgotten; `back` puts an earlier one in its place. */
+    mark: (back?: string): string | undefined => {
+      // i18n-exempt: SQL
+      const write = "INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)";
+      // i18n-exempt: SQL
+      const read = "SELECT value FROM settings WHERE key = ?";
+      if (back !== undefined) db.prepare(write).run(MARK_ROW, back);
+      return db.prepare(read).pluck().get(MARK_ROW) as string | undefined;
+    },
     /** Every byte of the home's database. */
     saved: () => db.serialize().toString("latin1"),
     give: (to: SecretGiveRequest["to"], id = "give", secret = SECRET) =>
@@ -537,11 +548,15 @@ export function placeCases(place: string, join: (h: GiveHome) => Promise<Joined>
     expect(using).toHaveLength(1);
     await h.f.owner().forgetSecret(SECRET);
     expect((await view()).missingKeys).toEqual(using.map(({ id }) => ({ place, id })));
+    const marked = h.mark();
     joined.takes(`invented-${OTHER}`);
     await h.give(joined.saved ?? joined.to, "another", OTHER);
     await h.f.click(SECRET_GIVE_WORDS.allow, h.card());
     await h.ended(2);
     expect(h.heard[1]?.state).toBe("given");
+    expect((await view()).missingKeys).toEqual([]);
+    // A key typed in a build from before the mark leaves the mark behind.
+    h.mark(marked);
     expect((await view()).missingKeys).toEqual([]);
   });
 }

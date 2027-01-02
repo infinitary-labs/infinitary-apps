@@ -9,3 +9,4 @@ reviewed ru/the-first-mate.md #talk-instead-of-typing read=40b6fb320dd841e4 line
 reviewed vi/the-first-mate.md #talk-instead-of-typing read=40b6fb320dd841e4 lines=3e3572b9
 reviewed zh-hans/the-first-mate.md #talk-instead-of-typing read=40b6fb320dd841e4 lines=3e3572b9
 reviewed zh-hant/the-first-mate.md #talk-instead-of-typing read=40b6fb320dd841e4 lines=3e3572b9
+reviewed pt-pt/the-first-mate.md #talk-instead-of-typing read=40b6fb320dd841e4 lines=3e3572b9

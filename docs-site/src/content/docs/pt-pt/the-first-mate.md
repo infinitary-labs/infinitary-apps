@@ -85,6 +85,7 @@ Prima ou mantenha premida a tecla de ditado para falar.
 A sugestão na caixa de mensagem indica qual é: “escreva, ou prima/mantenha premido o ⌥ direito para falar”.
 No Linux e no Windows, a tecla é o Ctrl direito.
 O que diz é transformado em texto no seu computador, e pode editá-lo antes de enviar.
+Para enviar sem esperar, prima Enter enquanto as suas palavras ainda estão a ser transcritas: a mensagem é enviada sozinha assim que chegarem, e premir Esc antes disso mantém-na na caixa.
 Pode falar o tempo que precisar: mais ou menos a cada dois minutos, as palavras ditas até aí entram na mensagem enquanto o Infinitary continua a ouvir. Ao fim de 20 minutos deixa de ouvir, mantém todas as palavras e avisa por baixo da caixa de mensagem; se nesse momento premir a tecla para parar, não começa nada de novo.
 Para mudar a tecla ou desativar o ditado, use **Ditado** em [Definições → Geral](/pt-pt/settings/#general).
 

@@ -39,7 +39,7 @@ import { ARCHIVE_END } from "./tar.ts";
 export const OUTER =
   "docker.io/library/debian@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979";
 /** Gives an environment a network of its own. Version 1.3.8, by its project's own checksums. */
-const NETWORK: Record<Platform["arch"], { url: string; digest: string }> = {
+export const NETWORK: Record<Platform["arch"], { url: string; digest: string }> = {
   amd64: {
     url: "https://github.com/rootless-containers/slirp4netns/releases/download/v1.3.8/slirp4netns-x86_64",
     digest: "sha256:ceb1be636223078d3f7bac59ac65dc316b4d8b04291ba2781553c52b8199309a",

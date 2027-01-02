@@ -8,9 +8,9 @@ name: check-images
 # download. Here each system's image is filled once, with the package lists and every package its check installs
 # already in it, and kept in the Actions cache as android-cache.yml keeps Gradle's. A check restores it, and installs
 # from those lists and files alone, so dependency resolution is still checked and no mirror, retry or registry is
-# asked. The Android SDK packages the emulator installs are kept the same way, and so are the pinned images the worker
-# environments' kit starts from (docs/worker-environments.md, "The checks' images"), whose entry changes only with a pin
-# or the code that reads them; the day's run fills the new one.
+# asked. The Android SDK packages the emulator installs are kept the same way, and so are the pinned images and files the
+# worker environments' kit starts from (docs/worker-environments.md, "The checks' images"), whose two entries change only
+# with a pin or the code that reads them; the day's run fills a new one.
 #
 # It runs on main, where every branch's checks can read the entries (GitHub lets a run restore a cache from its own
 # branch or the default branch alone). A fill that fails keeps the entry it was to replace, since an entry is deleted
@@ -207,3 +207,6 @@ jobs:
         with:
           node-version: 24
       - uses: ./.github/actions/environment-images
+      - uses: ./.github/actions/environment-images
+        with:
+          of: disk

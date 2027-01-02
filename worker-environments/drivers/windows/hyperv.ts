@@ -40,6 +40,12 @@ const SYSTEM: Record<Platform["arch"], string> = {
   arm64:
     "d9edec26f04bb196caa6d49e351be5b2b1e34db01cfb954b4a70da605b4c64e2128b7520c8ca25e226da2c504ca56c35df186c3ee62368aa62b5a615c283135c",
 };
+/** Where Debian's project keeps that system, for one kind of processor. */
+export function systemImage(of: Platform["arch"]): { name: string; url: string; digest: string } {
+  const name = `debian-13-genericcloud-${of}-${BUILD}`;
+  const url = `https://cloud.debian.org/images/cloud/trixie/${BUILD}/${name}.qcow2`;
+  return { name, url, digest: `sha512:${SYSTEM[of]}` };
+}
 /** The switch every Windows that is no server makes with Hyper-V, whose network reaches the world and hands out addresses. */
 const DEFAULT_SWITCH = "c08cb7b8-9b3c-408e-8e30-5e16a3aeb444";
 /** What the machine's own Linux needs beside an environment's memory. */
@@ -263,10 +269,9 @@ export class HyperV implements WindowsRuntime {
   }
 
   #systemDisk(of: Platform["arch"]): Promise<string> {
-    const file = `debian-13-genericcloud-${of}-${BUILD}`;
-    return this.#disk(file, async (path) => {
-      const url = `https://cloud.debian.org/images/cloud/trixie/${BUILD}/${file}.qcow2`;
-      const image = await this.#images.file(url, `sha512:${SYSTEM[of]}`);
+    const { name, url, digest } = systemImage(of);
+    return this.#disk(name, async (path) => {
+      const image = await this.#images.file(url, digest);
       await qcow2ToVhd(image, path);
       await rm(image, { force: true });
     });

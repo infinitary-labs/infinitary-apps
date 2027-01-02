@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "environment-kit-windows-files",
+      "reason": "Only where the project's own checks get two files changes: the slirp4netns program and the Debian disk the Windows drivers start from are on the check's machine before its first check, and the drivers still download the same files from the same addresses for anyone using the app."
+    }
+  ]
+}

@@ -337,6 +337,11 @@ jobs:
       - uses: ./.github/actions/environment-images
         with:
           into: ${{ runner.temp }}\state\${{ matrix.runtime }}\images
+      - if: ${{ matrix.runtime == 'hyperv' }}
+        uses: ./.github/actions/environment-images
+        with:
+          of: disk
+          into: ${{ runner.temp }}\state\hyperv\images
       - name: Run the kit
         run: node worker-environments/kit/run.ts --report "$env:RUNNER_TEMP/report.json" -- node "$pwd/worker-environments/drivers/windows/main.ts" --runtime $env:RUNTIME
         env:

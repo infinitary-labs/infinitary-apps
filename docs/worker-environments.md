@@ -603,17 +603,23 @@ The kit makes its environments under an owner of its own, and destroys them when
 
 The kit starts from two Docker Hub images pinned by digest (`worker-environments/kit/images.ts`),
 and the WSL driver makes each Linux from a third (`OUTER` in `worker-environments/drivers/windows/wsl.ts`).
+The Windows drivers also download one pinned file each from its own project:
+WSL's takes `slirp4netns` from GitHub releases (`NETWORK` in the same file),
+and Hyper-V's takes Debian's cloud disk from cloud.debian.org (`systemImage` in `worker-environments/drivers/windows/hyperv.ts`).
 On CI all are on the runner before its first check,
-so Docker Hub refusing one request fails no check,
+so one of those servers refusing a request fails no check,
 and a check that fails is the driver's own.
 `.github/actions/environment-images` restores them from the Actions cache,
-where `check-images.yml` keeps them for every branch and refills them once a day when the entry is missing:
-about 70 MB, one entry for Linux and Windows (`docs/testing.md`, "One cache path on every runner").
+where `check-images.yml` keeps them for every branch and refills them once a day when an entry is missing:
+one entry for Linux and Windows with the images and `slirp4netns`, about 70 MB,
+and one with the disk, about 340 MB, which only the Hyper-V job restores (`docs/testing.md`, "One cache path on every runner").
 Without an entry for these pins the action downloads them itself:
-from Docker Hub,
+an image from Docker Hub,
 else from Amazon's copy of Docker's official images or Google's cache of Docker Hub,
 asking each again for ten minutes before it fails the job (`scripts/environment-images.ts`).
-Each file is checked against its digest, whichever registry served it.
+It asks for `slirp4netns` and the disk the same way, but only at the address the driver has,
+so a fault in that address still fails the job.
+Each file is checked against its digest as it is downloaded, whichever server gave it.
 
 Docker and Podman keep an image's digest only when they pull it.
 So the action serves the files on the runner as Docker Hub's mirror for the length of two pulls,

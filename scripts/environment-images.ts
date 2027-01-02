@@ -1,13 +1,14 @@
 /**
- * Puts the Docker Hub images the worker environments' checks start from on a CI runner before the checks start, so an
- * answer Docker Hub fails to give part way fails none of them (docs/worker-environments.md, "The checks' images"):
+ * Puts the Docker Hub images the worker environments' checks start from, and the two files the Windows drivers download
+ * beside them, on a CI runner before the checks start, so an answer one of their servers fails to give part way fails
+ * none of them (docs/worker-environments.md, "The checks' images"):
  *
- *   node scripts/environment-images.ts keep <folder>
+ *   node scripts/environment-images.ts keep <images or disk> <folder>
  *   node scripts/environment-images.ts load <folder> <docker, podman or a driver's images folder>
  *   node scripts/environment-images.ts pull <docker, podman or a driver's images folder> <image>
  *
- * `keep` downloads the pinned images into a folder the Actions cache holds, `load` takes them from there under the names
- * the kit asks for (.github/actions/environment-images), and `pull` gets an image no cache holds.
+ * `keep` downloads what is pinned into a folder the Actions cache holds, `load` takes it from there under the names the
+ * kit and the drivers ask for (.github/actions/environment-images), and `pull` gets an image no cache holds.
  */
 import { execFile } from "node:child_process";
 import { cp, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -17,17 +18,26 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { promisify } from "node:util";
+import { systemImage } from "../worker-environments/drivers/windows/hyperv.ts";
 import { Images } from "../worker-environments/drivers/windows/registry.ts";
-import { OUTER } from "../worker-environments/drivers/windows/wsl.ts";
+import { NETWORK, OUTER } from "../worker-environments/drivers/windows/wsl.ts";
 import { IMAGE, OWN_USER_IMAGE } from "../worker-environments/kit/images.ts";
 
 const run = promisify(execFile);
 
 const KIT_IMAGES = [IMAGE, OWN_USER_IMAGE];
-/** The WSL driver asks for one more with each environment it makes. */
-const KEPT_IMAGES = [...KIT_IMAGES, OUTER];
 /** Every runner that starts an environment is an x64 one. */
 const ARCH = "amd64";
+/**
+ * What each of the cache's entries holds. The WSL driver asks for one image more and for slirp4netns with each
+ * environment it makes, and the Hyper-V driver for a system disk of 340 MB, which no other job has to wait for.
+ */
+const KEPT = {
+  images: { images: [...KIT_IMAGES, OUTER], file: NETWORK[ARCH] },
+  disk: { images: [], file: systemImage(ARCH) },
+};
+type Kept = keyof typeof KEPT;
+const isKept = (what: string): what is Kept => Object.hasOwn(KEPT, what);
 const isEngine = (into: string) => into === "docker" || into === "podman";
 
 /**
@@ -57,23 +67,26 @@ async function fromAny(names: string[], take: (name: string) => Promise<unknown>
         console.log(`${name}: here`);
         return;
       } catch (error) {
-        console.log(`::warning title=An image's registry did not serve it::${name}: ${(error as Error).message}`);
+        console.log(`::warning title=A download's server did not serve it::${name}: ${(error as Error).message}`);
       } finally {
         stalled.abort();
       }
     }
     const left = end - Date.now();
-    if (left <= 0) throw new Error(`no registry served ${names[0]} for ${patience.all / 1000} s`);
+    if (left <= 0) throw new Error(`no server gave ${names[0]} for ${patience.all / 1000} s`);
     await sleep(Math.min(left, patience.pause));
   }
 }
 
-/** The pinned images as the files `Images` keeps, each checked against its digest. */
-export async function keep(folder: string, patience = PATIENCE): Promise<void> {
-  for (const image of KEPT_IMAGES) {
+/** What is pinned as the files `Images` keeps, each checked against its digest. */
+export async function keep(what: Kept, folder: string, patience = PATIENCE): Promise<void> {
+  const { images, file } = KEPT[what];
+  for (const image of images) {
     // A reader of its own for each try, which waits for no download that stalled in the one before.
     await fromAny(sources(image), (name) => new Images(folder).get(name, ARCH), patience);
   }
+  // From the driver's own address alone, so a fault in it still shows.
+  await fromAny([file.url], (url) => new Images(folder).file(url, file.digest), patience);
   for (const name of await readdir(folder)) {
     if (name.startsWith("draft-")) await rm(join(folder, name), { force: true });
   }
@@ -178,10 +191,10 @@ async function pull(into: string, image: string): Promise<void> {
 
 if (import.meta.main) {
   const [command, first = "", second = ""] = process.argv.slice(2);
-  if (command === "keep" && first) await keep(first);
+  if (command === "keep" && isKept(first) && second) await keep(first, second);
   else if (command === "load" && first && second) await load(first, second);
   else if (command === "pull" && first && second) await pull(first, second);
-  else throw new Error("usage: environment-images.ts keep FOLDER | load FOLDER INTO | pull INTO IMAGE");
+  else throw new Error("usage: environment-images.ts keep images|disk FOLDER | load FOLDER INTO | pull INTO IMAGE");
   // A download that stalled would hold the process open.
   process.exit();
 }

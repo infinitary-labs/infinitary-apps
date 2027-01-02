@@ -19,6 +19,7 @@ export const PANEL_SETTING_NAMES = [
   "notifications",
   "cost-limit",
   "summary-point",
+  "firstmate-summary-point",
   "personal-resources",
   "panels-switch",
 ] as const;

@@ -220,6 +220,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:settings:cost-limit:set": SAVED_VIEW,
   "inf:settings:personal-resources:set": SAVED_VIEW,
   "inf:settings:summary-point:set": SAVED_VIEW,
+  "inf:settings:firstmate-summary-point:set": SAVED_VIEW,
   "inf:settings:usage-connection:remove": SAVED_VIEW,
   "inf:settings:usage-connection:save": CHECKED_FIRST,
 

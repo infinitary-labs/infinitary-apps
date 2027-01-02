@@ -12,7 +12,12 @@ import { PolicyLocked } from "@shared/managedPolicy";
 import { projectPanelItemOf } from "@shared/projectPanels";
 import { projectRunbookOf } from "@shared/runbooks";
 import type { CopyChangeRequest } from "@shared/sharedCopies";
-import type { SummaryPoint, SummaryPointView } from "@shared/summaryPoint";
+import type {
+  FirstmateSummaryPoint,
+  FirstmateSummaryPointView,
+  SummaryPoint,
+  SummaryPointView,
+} from "@shared/summaryPoint";
 import type { VideoGenerationChoice } from "@shared/videoGeneration";
 import {
   type SearchService,
@@ -154,6 +159,11 @@ export function plainSettingsChannels(
       services.settings.setSummaryPoint(point);
       return summaryPointView(services);
     },
+    "inf:settings:firstmate-summary-point:get": () => firstmateSummaryPointView(services),
+    "inf:settings:firstmate-summary-point:set": (point: FirstmateSummaryPoint) => {
+      services.settings.setFirstmateSummaryPoint(point);
+      return firstmateSummaryPointView(services);
+    },
     "inf:settings:web-search:get": () => webSearchSettingsView(services),
     "inf:settings:web-search:set": (row: WebSearchRow, allowed: boolean) => {
       services.settings.setWebSearchRow(row, allowed);
@@ -197,14 +207,22 @@ function crewActionsView(services: Pick<CoreServices, "settings" | "policy">): C
 function summaryPointView(
   services: Pick<CoreServices, "settings" | "auth" | "availableModels" | "slots">,
 ): SummaryPointView {
+  return { point: services.settings.getSummaryPoint(), steps: accountPriceSteps(services) };
+}
+
+function firstmateSummaryPointView(
+  services: Pick<CoreServices, "settings" | "auth" | "availableModels" | "slots">,
+): FirstmateSummaryPointView {
   return {
-    point: services.settings.getSummaryPoint(),
-    steps: priceSteps(
-      services.availableModels(),
-      modelLookup(services.auth.modelRuntime),
-      (model) => services.slots.nameOf(model),
-    ),
+    point: services.settings.getFirstmateSummaryPoint(),
+    steps: accountPriceSteps(services),
   };
+}
+
+function accountPriceSteps(services: Pick<CoreServices, "auth" | "availableModels" | "slots">) {
+  return priceSteps(services.availableModels(), modelLookup(services.auth.modelRuntime), (model) =>
+    services.slots.nameOf(model),
+  );
 }
 
 /**

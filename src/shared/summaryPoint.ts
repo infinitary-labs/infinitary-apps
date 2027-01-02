@@ -25,6 +25,16 @@ export type SummaryPoint = "automatic" | "model" | (typeof SUMMARY_POINT_TOKENS)
 
 export const DEFAULT_SUMMARY_POINT: SummaryPoint = "automatic";
 
+/**
+ * The first mate's own choice, which wins over the shared point for its
+ * conversation alone; `shared` follows the shared point, so nothing moves
+ * until the person picks.
+ */
+export const firstmateSummaryPointSchema = z.union([z.literal("shared"), summaryPointSchema]);
+export type FirstmateSummaryPoint = z.infer<typeof firstmateSummaryPointSchema>;
+
+export const DEFAULT_FIRSTMATE_SUMMARY_POINT: FirstmateSummaryPoint = "shared";
+
 /** A model on the person's accounts whose input price rises past `tokens`. */
 export const priceStepSchema = z.strictObject({
   name: z.string().min(1).max(256),
@@ -38,6 +48,12 @@ export const summaryPointViewSchema = z.strictObject({
   steps: z.array(priceStepSchema).max(256),
 });
 export type SummaryPointView = z.infer<typeof summaryPointViewSchema>;
+
+export const firstmateSummaryPointViewSchema = z.strictObject({
+  point: firstmateSummaryPointSchema,
+  steps: z.array(priceStepSchema).max(256),
+});
+export type FirstmateSummaryPointView = z.infer<typeof firstmateSummaryPointViewSchema>;
 
 /**
  * The models a choice lets reach their price step, where every input token
@@ -58,3 +74,13 @@ export const placedCompactionSchema = z.strictObject({
   maxContextTokens: z.number().int().positive().max(100_000_000).optional(),
   belowPriceStep: z.literal(true).optional(),
 });
+
+/** The window's calls for both points (`FirstmateApi.settings`). */
+export type SummaryPointApi = {
+  /** Where long conversations summarize (Settings → Intelligence; INF-6693). */
+  getSummaryPoint: () => Promise<SummaryPointView>;
+  setSummaryPoint: (point: SummaryPoint) => Promise<SummaryPointView>;
+  /** The first mate's own summary point; a home without it refuses both. */
+  getFirstmateSummaryPoint: () => Promise<FirstmateSummaryPointView>;
+  setFirstmateSummaryPoint: (point: FirstmateSummaryPoint) => Promise<FirstmateSummaryPointView>;
+};

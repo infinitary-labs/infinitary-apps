@@ -47,7 +47,7 @@ import { ModelsSection } from "./ModelsSection";
 import { checkModels, offersModelCheck, useModelChecks } from "./modelChecks";
 import { DECISION_DRAWS, MODEL_DRAWS } from "./modelPresses";
 import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
-import { SummaryPointRow } from "./SummaryPointRow";
+import { SummaryPointRows } from "./SummaryPointRow";
 import { ROW_GAP, SECTION_GAP, SettingError } from "./settingRows";
 import { rowAt, type SettingDraw } from "./settingSave";
 import { PERSONAL_RESOURCES_WORDS } from "./subscriptionsWords";
@@ -1036,7 +1036,7 @@ export function SubscriptionsTab() {
             <>
               <CostLimitRow />
               <UsageConnectionRow />
-              <SummaryPointRow />
+              <SummaryPointRows />
               <SettingRow
                 id="personal-resources"
                 error={personalSave.error}

@@ -204,7 +204,7 @@ import type { SharingAskAnswer, SharingChannel, SharingPreview, SharingView } fr
 import type { DeviceSignInEvent, DeviceSignIns } from "./signIns";
 import type { SignInsApi } from "./signInsWindowApi";
 import type { StandbyReady, StandbyViews } from "./standby";
-import type { SummaryPoint, SummaryPointView } from "./summaryPoint";
+import type { SummaryPointApi } from "./summaryPoint";
 import type { TagCheckChange, TagCheckRead, TagCheckView } from "./tagCheck";
 import type { TagSuggestionRequest, TagSuggestionResult } from "./tagSuggestion";
 import type { ProjectTagChange, ProjectTagChangeResult } from "./tags";
@@ -264,6 +264,8 @@ import type {
 } from "./voice";
 import type { SearchService, WebSearchAdded, WebSearchRow, WebSearchView } from "./webSearch";
 import type { WorkHours } from "./workHours";
+
+type SettingsCalls = GenerationSettingsApi & SummaryPointApi;
 
 /** The one frozen API surface the preload exposes as `window.infinitary`. */
 export type FirstmateApi = SignInsApi & {
@@ -1194,7 +1196,7 @@ export type FirstmateApi = SignInsApi & {
     models: () => Promise<ModelsCatalogView | null>;
     onSnapshot: (listener: (snapshot: QuotaSnapshotView) => void) => () => void;
   };
-  settings: GenerationSettingsApi & {
+  settings: SettingsCalls & {
     getRouting: () => Promise<RoutingSettings>;
     setRouting: (settings: RoutingSettings) => Promise<RoutingSettings>;
     getFirstmateModel: () => Promise<PiModelRefView | null>;
@@ -1259,9 +1261,6 @@ export type FirstmateApi = SignInsApi & {
     changeHooks: (change: HooksChange) => Promise<HooksView>;
     /** A file a listed hook names, by the hook's id and the file's fingerprint. */
     readHookFile: (id: string, sha256: string) => Promise<HookFileText>;
-    /** Where long conversations summarize (Settings → Intelligence; INF-6693). */
-    getSummaryPoint: () => Promise<SummaryPointView>;
-    setSummaryPoint: (point: SummaryPoint) => Promise<SummaryPointView>;
     getWebSearch: () => Promise<WebSearchView>;
     setWebSearch: (row: WebSearchRow, allowed: boolean) => Promise<WebSearchView>;
     /** Keeps the key in Secrets and adds the service to the Web search list. */

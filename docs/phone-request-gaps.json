@@ -212,6 +212,8 @@
   "inf:settings:firstmate-account:set": "task: INF-24990 — Plans phone Settings coverage for the rest of subscription management.",
   "inf:settings:firstmate-model:get": "first-mate: Ask the first mate to change the model, routing, crew defaults or spending limits.",
   "inf:settings:firstmate-model:set": "first-mate: Ask the first mate to change the model, routing, crew defaults or spending limits.",
+  "inf:settings:firstmate-summary-point:get": "task: INF-24990 — Plans phone Settings coverage for appearance, tools and remaining home settings.",
+  "inf:settings:firstmate-summary-point:set": "task: INF-24990 — Plans phone Settings coverage for appearance, tools and remaining home settings.",
   "inf:settings:hooks:change": "task: INF-24990 — Plans phone Settings coverage for local orchestration and hook configuration.",
   "inf:settings:hooks:file": "task: INF-24990 — Plans phone Settings coverage for local orchestration and hook configuration.",
   "inf:settings:hooks:get": "task: INF-24990 — Plans phone Settings coverage for local orchestration and hook configuration.",

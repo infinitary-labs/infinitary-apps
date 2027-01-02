@@ -344,7 +344,7 @@ Prima a tecla outra vez para arrumar os terminais, e mais uma vez para os trazer
 - É executado como o seu utilizador, na sua shell habitual, ou no PowerShell no Windows.
 - Continua em execução quando o arruma ou fecha a janela, e todos os seus computadores o mostram.
   Um terminal aberto num computador que só controla termina quando sair do Infinitary nesse computador.
-- Atualizar o Infinitary num computador termina os terminais que lá estão, e a atualização indica-os primeiro.
+- Continua em execução enquanto o Infinitary é atualizado ou reiniciado nesse computador, e termina quando esse computador reinicia ou quando termina lá a sua sessão.
 - Para mostrar algo ao seu imediato, selecione as linhas e escolha **Enviar a seleção ao imediato**.
   Juntam-se à sua mensagem, sem o que pareça ser uma palavra-passe ou uma chave.
   O seu imediato e a sua tripulação não veem mais nada num terminal, nem podem escrever nele.

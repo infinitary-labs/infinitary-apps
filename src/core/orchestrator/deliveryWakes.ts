@@ -27,6 +27,7 @@ import type { SecretAnswerFacts } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import type { SettleRefusal } from "../tasks/taskGraph";
+import { type BatchChecksEndedFacts, renderBatchChecksEnded } from "./batchChecksEndedWake";
 import { BATCH_SENT_BACK_WORDS, projectBranchStopped } from "./batchSentBackWords";
 import { bringAnsweredWords } from "./bringWakes";
 import {
@@ -389,6 +390,7 @@ export type DeliveryFacts =
       /** The fix's task, by key, when the reader is the batch's repair and not the fix's crewmate. */
       fix?: string;
     }
+  | BatchChecksEndedFacts
   | {
       /**
        * A held batch's early run with its declared fix did not start though the
@@ -523,6 +525,11 @@ export type DeliveryFacts =
       problem?: string;
       /** The run checks a batch of the captain's approved changes the watcher is not part of (INF-4574). */
       batch?: RunBatchFacts;
+      /**
+       * The watcher's task repairs a batch held as the run ended (`repairsHeldBatch`), which waits
+       * for its answer: a pass bears on it, whatever that task's own approved fix waits for.
+       */
+      repairs?: true;
       /** The cancelled run the crewmate asked about, whose place this run took. */
       replaced?: number;
       /** timed-out: how long the app watched the run. */
@@ -937,8 +944,13 @@ function renderRunWatch(facts: Extract<WakeFacts, { kind: "run-watch" }>): strin
       if (batch)
         return `The first failed job in ${run} was seen while the run is still going: ${jobs}.${incomplete} ${runBatchOwnerWords(batch)} The app wakes you again when the run ends; end your turn instead of sleeping or looping on reads.`;
       return `The first failed job in ${run} was seen while the run is still going: ${jobs}.${incomplete} Read its log with ${appTool("read_workflow")} and diagnose it. The app wakes you again when the run ends; end your turn instead of sleeping or looping on reads.`;
-    case "passed":
-      return `${run} passed. Carry on from where you stopped. This is a run outcome, not a pull request check reading or merge approval.`;
+    case "passed": {
+      // i18n-exempt: served to the crewmate, never shown to a person
+      const held = facts.repairs
+        ? " Your task repairs a held batch, which stays held until you answer it: read its checks, then answer as the batch-repair skill says."
+        : "";
+      return `${run} passed. Carry on from where you stopped. This is a run outcome, not a pull request check reading or merge approval.${held}`;
+    }
     case "failed":
       if (batch)
         return `${run} ended (${facts.state ?? "failed"})${jobs ? `: ${jobs}` : ". No failed job was named"}.${incomplete} ${runBatchOwnerWords(batch)}`;
@@ -1613,6 +1625,7 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
   "batch-sent-back": (facts) => renderBatchSentBack(facts),
   "batch-rebuild": (facts) => renderBatchRebuild(facts),
   "batch-trial-failed": (facts) => renderBatchTrialFailed(facts),
+  "batch-checks-ended": (facts) => renderBatchChecksEnded(facts),
   "batch-trial-not-started": (facts) => renderBatchTrialNotStarted(facts),
   "batch-repair-refused": (facts) => renderBatchRepairRefused(facts),
   "batch-fix-stopped": (facts) => renderBatchFixStopped(facts),

@@ -12,16 +12,27 @@ import {
   repairTrialOf,
 } from "@shared/batches";
 
+/** What a version's readings say of the checks that did not pass there. */
+type HeldChecks = Pick<
+  BatchHold,
+  "checks" | "notRun" | "skipped" | "firstFailed" | "told" | "everRed"
+>;
+
 /**
- * Whether two readings say the same of the checks that did not pass: which, how each ended and
- * which failed first. A later one that differs in any of these is the one to keep.
+ * Whether two readings say the same of the checks that did not pass: which, how each ended, which
+ * failed first, and what was told of their end. A later one that differs in any of these is the
+ * one to keep.
  */
-export function sameHeldChecks(
-  one: Pick<BatchHold, "checks" | "notRun" | "skipped" | "firstFailed">,
-  other: Pick<BatchHold, "checks" | "notRun" | "skipped" | "firstFailed">,
-): boolean {
-  const said = ({ checks, notRun, skipped, firstFailed }: typeof one) =>
-    JSON.stringify([checks, notRun ?? null, skipped ?? null, firstFailed ?? null]);
+export function sameHeldChecks(one: HeldChecks, other: HeldChecks): boolean {
+  const said = ({ checks, notRun, skipped, firstFailed, told, everRed }: HeldChecks) =>
+    JSON.stringify([
+      checks,
+      notRun ?? null,
+      skipped ?? null,
+      firstFailed ?? null,
+      told ?? null,
+      everRed ?? null,
+    ]);
   return said(one) === said(other);
 }
 

@@ -94,9 +94,16 @@ export function crewHolds(state: HoldState): boolean {
   );
 }
 
-/** The standing waits on a task's board row that end by themselves, so its crewmate is waiting, not stopped. */
-export function waitsByItself(waits: readonly { kind: string }[] | undefined): boolean {
-  return (waits ?? []).some((wait) => wait.kind !== "decision" && wait.kind !== "backlog");
+/**
+ * The standing waits on a task's board row that end by themselves, so its crewmate is waiting, not
+ * stopped. A place in the batch line ends only with a batch, and a held one keeps it open.
+ */
+export function waitsByItself(
+  waits: readonly { kind: string; line?: true }[] | undefined,
+): boolean {
+  return (waits ?? []).some(
+    (wait) => wait.kind !== "decision" && wait.kind !== "backlog" && wait.line !== true,
+  );
 }
 
 /**

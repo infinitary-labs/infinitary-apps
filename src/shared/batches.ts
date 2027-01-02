@@ -227,6 +227,17 @@ export const batchHoldSchema = z.object({
    */
   firstFailed: z.string().optional(),
   /**
+   * The failed checks the batch's repair was told of when the held version's checks last ended
+   * (`afterReading`, `src/core/batches/checksEnd.ts`). Absent until their first end, while one
+   * runs again, and on a hold kept before it was recorded.
+   */
+  told: z.array(z.string()).optional(),
+  /**
+   * Every check that did not pass at some reading of the held version, where `checks` no longer
+   * names them all: one that passed when run again is still told of.
+   */
+  everRed: z.array(z.string()).optional(),
+  /**
    * What the last finished batch ran and this one, the first under another batch branch name, did
    * not (docs/forge.md, "A project's batch branch name"): each workflow or job that never
    * started and each check that was skipped, by its name. `branch` is the held
@@ -274,9 +285,11 @@ export const batchTrialSchema = z.object({
   pushed: z.number().optional(),
   /** The checks that failed at `head` as last read; gone once they read otherwise. */
   failed: z.array(z.string()).optional(),
-  /** Beside `failed`, what a hold's own say (`BatchHold.notRun`, `firstFailed`). */
+  /** Beside `failed`, what a hold's own say (`BatchHold.notRun`, `firstFailed`, `told`, `everRed`). */
   notRun: z.array(z.string()).optional(),
   firstFailed: z.string().optional(),
+  told: z.array(z.string()).optional(),
+  everRed: z.array(z.string()).optional(),
   /** Whether checks at `head` last read green (including a declared pass); gone when red, pending or replaced. */
   passed: z.literal(true).optional(),
   /**

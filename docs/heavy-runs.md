@@ -672,6 +672,8 @@ A run that is really stuck brings no notice then either,
 so the words that offer the option say to use it only for such work and to check on the run.
 A crewmate on a computer whose app does not list the `heavy-run-work-elsewhere` change is not told of the option,
 since the load command there refuses it.
+An Antigravity crewmate is never told of it,
+since its words stay as they were ("Asking and running").
 The stretch lives in memory, so a restart starts it again, and it rides the run as `quietMs`.
 The home reads it from the resource feed (`QuietRun`, `src/core/placed/quietRun.ts`): once a fresh line reading shows a running run quiet for `QUIET_RUN_BOUND_MS` (10 minutes) and at least one run waiting there, the run's open or active task hears a `heavy-run-quiet` wake through its own lane, once per run, remembered across restarts by `heavy-run-quiet:<computer or home>:<hold>`.
 It names the computer, the run's hold, its declaration, how long it has been quiet and has run, and how many runs wait, and tells the crewmate to cancel the run with its own command if its program is stuck, or leave it if it is still working.

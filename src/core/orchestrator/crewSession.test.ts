@@ -853,7 +853,8 @@ it.each(
 )(
   "a $backend session (Windows: $loadOnWindows) reads of --work-elsewhere only where its load command takes it",
   ({ backend, loadOnWindows }) => {
-    // #1905: the option's sentence is all that an older computer's crewmate reads less.
+    // #1905: the option's sentence is all that an older computer's crewmate reads less;
+    // Antigravity's words stay as they were (docs/heavy-runs.md, "A quiet run").
     const root = scratchDir("crew-work-elsewhere-");
     const open = (noWorkElsewhere?: true) =>
       crewmateSessionSpec(
@@ -869,7 +870,8 @@ it.each(
         backend === "pi" ? fakeBinding("test-account") : { backend, accountId: "test-account" },
       ).instructions.base;
     const sentence = / Add `--work-elsewhere`[^.]*\./;
-    expect(open()).toMatch(sentence);
+    if (backend === "antigravity") expect(open()).not.toContain("--work-elsewhere");
+    else expect(open()).toMatch(sentence);
     expect(open(true)).toContain("infinitary-load-axi run --processors");
     expect(open(true)).toBe(open().replace(sentence, ""));
     expect(open(true)).not.toContain("--work-elsewhere");

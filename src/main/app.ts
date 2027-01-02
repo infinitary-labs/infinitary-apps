@@ -161,7 +161,12 @@ import {
   windowStaysHidden,
 } from "./userDataDir";
 import { otherCardEnv } from "./voice/graphicsCard";
-import { createVoiceHelper, endsOnDictationOff, speechPlace } from "./voice/voiceHelper";
+import {
+  createVoiceHelper,
+  endsOnDictationOff,
+  speechPlace,
+  withFailuresLogged,
+} from "./voice/voiceHelper";
 import { VoiceModelService } from "./voice/voiceModelService";
 import { windowStartsRun } from "./windowStartsRun";
 import { wireWindowSurfaces } from "./windowSurfaces";

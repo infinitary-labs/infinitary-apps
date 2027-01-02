@@ -1,0 +1,17 @@
+Infinitary Chrome extension privacy policy
+
+Infinitary Labs, Inc. operates the Infinitary extension for Google Chrome. Contact us at help@getinfinitary.com. This policy supplements the desktop app privacy policy at https://getinfinitary.com/privacy/.
+
+What the extension handles
+
+The extension connects Chrome to the Infinitary desktop app on the same computer. The feature is off until you turn on Use my own Chrome for tasks in the app. The extension opens tabs for tasks and does not attach to tabs you opened. It cannot run in incognito. It does not browse your existing Chrome history or read your saved passwords or the browser's cookie store. The extension handles sign-in headers within Chrome to preserve a site’s session and strips them before sending network events to the app. Chrome uses its own sign-ins when it loads sites; task pages appear in its normal browsing history.
+
+To carry out a task, the extension handles the addresses, content and interactions of its tabs. This can include text, images, screenshots, files and form content, which may contain sensitive or personal information, including from signed-in websites. That can include authentication information a site displays on the page, such as a recovery code. It does not use this information to track your browsing outside these tabs. The extension keeps local identity and trust information in its Chrome profile to recognize the desktop app. It does not add a separate record of task pages to that storage.
+
+Where the information goes
+
+The extension sends task information over a local connection to the Infinitary desktop app, not to Infinitary Labs. Your task’s pages and results can appear on computers and phones you pair with Infinitary. The desktop app can retain task history and results locally and sends material needed for the task directly to the AI provider you choose under your account with that provider. That provider's own terms and privacy policy apply. Websites receive their normal requests and any information you or a task submit to them. We do not sell extension data or use it for advertising, profiling or credit decisions. Use and transfer of information received from Chrome APIs adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.
+
+Your choices
+
+Use Infinitary Settings → Integrations → Your own Chrome to choose where tasks can use Chrome or turn the feature off. Use Chrome's Cancel or Infinitary's Stop browser to stop a task. Removing the extension removes its local extension storage. You can clear Chrome's browsing history in Chrome and delete Infinitary's local task data separately in the app. Turning off the extension does not undo actions already taken on a website or erase data sent to the AI provider you chose.

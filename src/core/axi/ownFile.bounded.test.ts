@@ -11,7 +11,8 @@ import { runTaskAxiCli } from "./cli";
 // Rule: a command that publishes reads a file only from its task's own folders and working copy,
 // in whatever form the file is named, and reads each of those.
 // Bound: every flag of the six commands below, given a path bare and as @path, with each of the
-// fifteen paths below. A form reads a file when it says it cannot read one that is missing.
+// fifteen paths below. A form reads a file when it says it cannot read one that is missing, and
+// says so of none that is there.
 const PUBLISHING = [
   ["infinitary-card-axi", "emit"],
   ["infinitary-change-axi", "prepare"],
@@ -109,7 +110,10 @@ it("reads what it publishes from the task's own folders and working copy alone, 
       ["", "@"].map((mark) => (path: string) => [flag, `${mark}${path}`]),
     );
     for (const form of forms) {
-      if (!(await run(form("missing.json"), at.folders)).said.includes("Cannot read")) continue;
+      const unread = async (path: string) =>
+        (await run(form(path), at.folders)).said.includes("Cannot read");
+      // `--x-file @path` names a file called `@path`, so it reads none of the paths below.
+      if (!(await unread("missing.json")) || (await unread("story.json"))) continue;
       reading[verb] = (reading[verb] ?? 0) + 1;
       for (const path of at.own) {
         const { said } = await run(form(path), at.folders);
@@ -125,5 +129,6 @@ it("reads what it publishes from the task's own folders and working copy alone, 
       }
     }
   }
-  expect(reading).toEqual({});
+  // Each command was seen to read a file in several forms: `--input` bare and with @, and more.
+  for (const [, verb] of PUBLISHING) expect(reading[verb], verb).toBeGreaterThanOrEqual(4);
 });

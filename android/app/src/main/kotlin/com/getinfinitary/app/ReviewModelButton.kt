@@ -50,6 +50,8 @@ internal fun ReviewModelButton(
     enabled: Boolean,
     armed: Boolean,
     follows: String?,
+    /** Why the button and its menu are off now. */
+    off: String?,
     onPress: () -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -63,7 +65,7 @@ internal fun ReviewModelButton(
     } ?: AnnotatedString(label)
     MenuSplitButton(
         id, words, PhoneMessages.`cardReviewModelChevron`(label), pick?.shown ?: PhoneMessages.`recordModelMenuAuto`(), "review-model-$id",
-        primary = primary, danger = danger, muted = muted, enabled = enabled, armed = armed, follows = follows, onPress = onPress,
+        primary = primary, danger = danger, muted = muted, enabled = enabled, armed = armed, follows = follows, onPress = onPress, off = off,
     ) { close -> ReviewModelMenu(id, label, choices, pick, close) }
 }
 

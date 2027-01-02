@@ -218,7 +218,7 @@ extension PhoneCardPane {
                         let lit = armed(action)
                         if !card.isPast, session.cardDrafts.takesReviewModels, PhoneReviewModels.offers(action) {
                             reviewChoice(action, armed: lit, keys: shown && back == showsBack)
-                        } else if !card.isPast, session.cardDrafts.takesBuildSettings, PhoneBuildMenu.offers(action) {
+                        } else if !card.isPast, session.cardDrafts.takesBuildSettings, PhoneBuildMenu.shows(action) {
                             buildChoice(action, armed: lit, keys: shown && back == showsBack)
                         } else if let allow, action["id"] == allow.drawn["id"] {
                             allowChoice(allow, identifier: "card-action-\(action["id"].text ?? "")", kind: replyTyping ? .muted : footerKind(action), armed: lit, keys: shown && back == showsBack) {
@@ -272,6 +272,7 @@ extension PhoneCardPane {
         let id = action["id"].text ?? ""
         return PhoneReviewSplit(
             id: id, label: card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback(), follows: card.follows(of: action),
+            off: PhoneOffButton.words(action),
             kind: replyTyping ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys,
             pick: reviewPick(action),
             read: { try await session.ask(.reviewModels, [.string(card.id), .string(id)]) },
@@ -292,6 +293,7 @@ extension PhoneCardPane {
         let picks = buildPicks(action)
         return PhoneBuildSplit(
             id: id, label: card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback(), follows: card.follows(of: action),
+            menuOff: PhoneOffButton.menuWords(action),
             kind: replyTyping ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys,
             picks: picks,
             read: { try await session.ask(.buildMenu, [.string(card.id), .string(id), picks?.computer.map { .string($0) } ?? .null]) },

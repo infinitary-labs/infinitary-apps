@@ -64,6 +64,7 @@ Ab zwei Projekten konzentriert **Filter** rechts in der oberen Leiste das Telefo
   Beantworte eine Karte auf dem Telefon, wie du es auf deinem Computer tun würdest.
   Nach einem Tippen, das eine Karte schließt, wartet **Rückgängig** auch hier 4 Sekunden, und das Verlassen der App sendet deine Auswahl sofort; siehe [Eine Auswahl zurücknehmen](/de/cards-and-decisions/#taking-back-a-choice).
   **Kritik**, **Beraten** und **Sorgfältig prüfen** haben ihren kleinen Pfeil auch dort: Tipp darauf oder halte die Taste gedrückt, um das Modell zu wählen.
+  Bei einem Plan tut eine abgeblendete Taste oder ein abgeblendeter Pfeil gerade nichts: Tipp darauf, um den Grund zu lesen.
   Wenn eine Karte dich bittet, dich im Browser einer Aufgabe anzumelden, geht auch das auf dem Telefon; siehe [Auf deinem Telefon oder Tablet](/de/the-crews-browser/#from-your-phone-or-tablet).
 - **Aufgaben** listet deine Aufgaben in denselben Gruppen wie dein Computer auf, etwa **Wartet auf dich**, **Arbeitet** und **Eingereiht**.
   Tipp auf eine Aufgabe, um ihre Karte oder ihr Protokoll zu öffnen, wo du sie starten oder fortsetzen kannst.

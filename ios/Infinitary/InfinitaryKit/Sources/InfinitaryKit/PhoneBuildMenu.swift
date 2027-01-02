@@ -107,6 +107,10 @@ public enum PhoneBuildMenu {
     /// Only the approval the computer marked (`hasBuildMenu`, src/shared/buildMenu.ts).
     public static func offers(_ action: PhoneJSON) -> Bool { action["builds"].flag }
 
+    /// Whether the button draws its menu's arrow: where it offers the menu, or where the arrow stays only to say why it is
+    /// off (`showsBuildMenu`).
+    public static func shows(_ action: PhoneJSON) -> Bool { offers(action) || PhoneOffButton.menuWords(action) != nil }
+
     /// The picks the line shows and the button's press carries: those kept for that button, on a computer that reads them.
     public static func picks(_ kept: PhoneJSON?, for action: PhoneJSON, homeTakes: Bool) -> PhoneBuildPicks? {
         guard homeTakes, offers(action), let picks = kept.flatMap(PhoneBuildPicks.init), picks.actionID == action["id"].text else { return nil }

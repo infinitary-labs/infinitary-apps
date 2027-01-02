@@ -1,0 +1,205 @@
+{
+  "description": "A plan card as the first mate's computer sends it, each time with the four buttons the app draws (planCardActions): one ready for an answer, one whose critique runs, and one that files only the person's own steps. planCards.test.ts holds its buttons to what the computer sends.",
+  "ready": {
+    "id": "plan-ready",
+    "lifecycleId": "life-1",
+    "offerId": "offer-1",
+    "title": "Plan: read the meter as the page opens",
+    "author": "crewmate",
+    "body": "<p>The harbour's water meter shows a dash until its first reading, because that reading waits for a timer.</p><p>The plan reads the meter as the page opens, then keeps the timer as it is.</p>",
+    "createdAt": 1798270492922,
+    "actions": [
+      {
+        "id": "save-and-defer",
+        "label": "Save and defer",
+        "labelSaid": {
+          "m": "cardPlanSaveAndDefer"
+        },
+        "follows": "Moves this plan to the backlog and keeps your picks. Its card comes back when you start it again.",
+        "followsSaid": {
+          "m": "cardFollowsPlanSave"
+        },
+        "variant": "secondary",
+        "until": {
+          "kind": "word",
+          "backlog": true
+        }
+      },
+      {
+        "id": "abandon",
+        "label": "Abandon",
+        "labelSaid": {
+          "m": "cardPlanAbandon"
+        },
+        "follows": "Closes this plan. None of its tasks is filed or started.",
+        "followsSaid": {
+          "m": "cardFollowsPlanAbandon"
+        },
+        "variant": "secondary",
+        "declines": true
+      },
+      {
+        "id": "critique",
+        "label": "Critique",
+        "labelSaid": {
+          "m": "cardPlanCritique"
+        },
+        "follows": "Another model looks for problems in this plan. The card comes back with what it finds. Nothing is approved.",
+        "followsSaid": {
+          "m": "cardFollowsCritique"
+        },
+        "variant": "secondary",
+        "critique": true
+      },
+      {
+        "id": "approve",
+        "label": "Approve and build",
+        "labelSaid": {
+          "m": "cardPlanApproveAndBuild"
+        },
+        "follows": "Files the tasks listed here and starts each as soon as it can.",
+        "followsSaid": {
+          "m": "cardFollowsPlanApprove"
+        },
+        "variant": "primary",
+        "default": true,
+        "builds": true
+      }
+    ]
+  },
+  "critiquing": {
+    "id": "plan-critiquing",
+    "lifecycleId": "life-1",
+    "offerId": "offer-1",
+    "title": "Plan: read the meter as the page opens",
+    "author": "crewmate",
+    "body": "<p>The harbour's water meter shows a dash until its first reading, because that reading waits for a timer.</p><p>The plan reads the meter as the page opens, then keeps the timer as it is.</p>",
+    "createdAt": 1798270492922,
+    "actions": [
+      {
+        "id": "save-and-defer",
+        "label": "Save and defer",
+        "labelSaid": {
+          "m": "cardPlanSaveAndDefer"
+        },
+        "follows": "Moves this plan to the backlog and keeps your picks. Its card comes back when you start it again.",
+        "followsSaid": {
+          "m": "cardFollowsPlanSave"
+        },
+        "variant": "secondary",
+        "until": {
+          "kind": "word",
+          "backlog": true
+        }
+      },
+      {
+        "id": "abandon",
+        "label": "Abandon",
+        "labelSaid": {
+          "m": "cardPlanAbandon"
+        },
+        "follows": "Closes this plan. None of its tasks is filed or started.",
+        "followsSaid": {
+          "m": "cardFollowsPlanAbandon"
+        },
+        "variant": "secondary",
+        "declines": true
+      },
+      {
+        "id": "critique",
+        "label": "Critique",
+        "labelSaid": {
+          "m": "cardPlanCritique"
+        },
+        "follows": "Another model looks for problems in this plan. The card comes back with what it finds. Nothing is approved.",
+        "followsSaid": {
+          "m": "cardFollowsCritique"
+        },
+        "variant": "secondary",
+        "critique": true,
+        "off": "critique-running"
+      },
+      {
+        "id": "approve",
+        "label": "Approve and build",
+        "labelSaid": {
+          "m": "cardPlanApproveAndBuild"
+        },
+        "follows": "Files the tasks listed here and starts each as soon as it can.",
+        "followsSaid": {
+          "m": "cardFollowsPlanApprove"
+        },
+        "variant": "primary",
+        "default": true,
+        "builds": true
+      }
+    ]
+  },
+  "steps": {
+    "id": "plan-steps",
+    "lifecycleId": "life-1",
+    "offerId": "offer-1",
+    "title": "Plan: turn on the harbour page's address",
+    "author": "crewmate",
+    "body": "<p>The harbour page waits for its new address. Only the owner of the address can turn it on.</p><p>The plan files that one step for you and builds nothing.</p>",
+    "createdAt": 1798270492922,
+    "actions": [
+      {
+        "id": "save-and-defer",
+        "label": "Save and defer",
+        "labelSaid": {
+          "m": "cardPlanSaveAndDefer"
+        },
+        "follows": "Moves this plan to the backlog and keeps your picks. Its card comes back when you start it again.",
+        "followsSaid": {
+          "m": "cardFollowsPlanSave"
+        },
+        "variant": "secondary",
+        "until": {
+          "kind": "word",
+          "backlog": true
+        }
+      },
+      {
+        "id": "abandon",
+        "label": "Abandon",
+        "labelSaid": {
+          "m": "cardPlanAbandon"
+        },
+        "follows": "Closes this plan. None of its tasks is filed or started.",
+        "followsSaid": {
+          "m": "cardFollowsPlanAbandon"
+        },
+        "variant": "secondary",
+        "declines": true
+      },
+      {
+        "id": "critique",
+        "label": "Critique",
+        "labelSaid": {
+          "m": "cardPlanCritique"
+        },
+        "follows": "Another model looks for problems in this plan. The card comes back with what it finds. Nothing is approved.",
+        "followsSaid": {
+          "m": "cardFollowsCritique"
+        },
+        "variant": "secondary",
+        "critique": true
+      },
+      {
+        "id": "approve",
+        "label": "Start the next step",
+        "labelSaid": {
+          "m": "cardPlanStartNextStep"
+        },
+        "follows": "Files the tasks listed here and starts each as soon as it can.",
+        "followsSaid": {
+          "m": "cardFollowsPlanApprove"
+        },
+        "variant": "primary",
+        "default": true,
+        "menuOff": "no-crewmate"
+      }
+    ]
+  }
+}

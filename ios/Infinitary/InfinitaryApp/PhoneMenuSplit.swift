@@ -13,7 +13,8 @@ import UIKit
 }
 
 /// A card's button with a menu, the Mac's `MenuSplit`: one pill whose border wraps the words and a chevron, parted by a
-/// hairline. A tap on the words presses the button; the chevron, and a long press on the words, open the menu.
+/// hairline. A tap on the words presses the button; the chevron, and a long press on the words, open the menu. A half that
+/// is off is dimmed, and its tap only says why.
 /// `PhoneReviewSplit` picks a model, `PhoneBuildSplit` settings for the builds an approval files, `PhoneAllowSplit` which yes.
 struct PhoneMenuSplit: View {
     struct Chevron {
@@ -21,6 +22,8 @@ struct PhoneMenuSplit: View {
         /// What the menu holds now; nil where the label says it.
         let value: String?
         let identifier: String
+        /// Why it opens nothing now.
+        var off: String?
     }
     /// The keyboard's ⌥⌘ key that opens the menu, and the words the iPad's key list names it by.
     struct Chord {
@@ -34,6 +37,8 @@ struct PhoneMenuSplit: View {
     var reach: String?
     /// What follows the press, a screen reader's hint on the words' half.
     let follows: String?
+    /// Why the button does nothing now, its chevron included.
+    var off: String?
     let identifier: String
     let kind: PhoneChoiceStyle.Kind
     let armed: Bool
@@ -43,12 +48,16 @@ struct PhoneMenuSplit: View {
     let menu: any PhoneSplitMenu
     let press: @MainActor () -> Void
     @State private var pressed = false
+    @State private var saysWhy = false
+    @State private var chevronSaysWhy = false
     @State private var opener = PhoneMenuPress.Handle()
     @Environment(\.isEnabled) private var enabled
 
     /// The chevron's drawn half, inside a touch area of 44 points.
     private static let chevronWidth: CGFloat = 34
     private static let hairlineInset: CGFloat = 8
+
+    private var chevronOff: String? { off ?? chevron.off }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -59,6 +68,7 @@ struct PhoneMenuSplit: View {
             .padding(.leading, PhoneTheme.space4).padding(.trailing, PhoneTheme.space3).padding(.vertical, PhoneTheme.space2)
             Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(kind == .secondary ? PhoneTheme.secondary : PhoneChoiceFace.words(kind))
+                .opacity(off == nil && chevron.off != nil ? 0.4 : 1)
                 .frame(width: Self.chevronWidth).frame(maxHeight: .infinity)
                 .overlay(alignment: .leading) {
                     Rectangle().fill(kind == .primary ? PhoneTheme.onAccent.opacity(0.35) : PhoneTheme.line)
@@ -66,14 +76,17 @@ struct PhoneMenuSplit: View {
                 }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .modifier(PhoneChoiceFace(kind: kind, armed: armed, pressed: pressed))
+        .modifier(PhoneChoiceFace(kind: kind, armed: armed, pressed: pressed, off: off != nil))
         .accessibilityHidden(true)
         .overlay {
             HStack(spacing: 0) {
                 PhoneMenuPress(label: spoken, value: armed ? PhoneMessages.uiCallArmed() : sending ? PhoneMessages.phoneCommonSending() : reach,
-                               hint: follows, identifier: identifier, menu: menu, press: press) { pressed = $0 }
-                PhoneMenuPress(label: chevron.label, value: chevron.value, identifier: chevron.identifier, menu: menu, handle: opener) { _ in }
+                               hint: follows, identifier: identifier, off: off, menu: menu, press: off == nil ? press : { saysWhy = true }) { pressed = $0 }
+                    .phoneOffReason(off, shown: $saysWhy)
+                PhoneMenuPress(label: chevron.label, value: chevron.value, identifier: chevron.identifier, off: chevronOff, menu: menu,
+                               press: chevronOff == nil ? nil : { chevronSaysWhy = true }, handle: opener) { _ in }
                     .frame(width: 44)
+                    .phoneOffReason(chevronOff, shown: $chevronSaysWhy)
             }
         }
         .background {
@@ -99,6 +112,9 @@ struct PhoneMenuPress: UIViewRepresentable {
     let value: String?
     var hint: String?
     let identifier: String
+    /// Why this half is off: a screen reader hears it in place of the value and the hint, and no menu opens. The button
+    /// stays enabled, so its press, which says why, is still reached.
+    var off: String?
     let menu: any PhoneSplitMenu
     var press: (@MainActor () -> Void)?
     var handle: Handle?
@@ -111,12 +127,12 @@ struct PhoneMenuPress: UIViewRepresentable {
         button.isEnabled = context.environment.isEnabled
         button.accessibilityIdentifier = identifier
         button.accessibilityLabel = label
-        button.accessibilityValue = value
-        button.accessibilityHint = hint
+        button.accessibilityValue = off ?? value
+        button.accessibilityHint = off == nil ? hint : nil
         button.press = press
         button.onHighlight = highlighted
         button.showsMenuAsPrimaryAction = press == nil
-        button.show(menu)
+        button.show(off == nil ? menu : nil)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView button: Button, context: Context) -> CGSize? {
@@ -142,8 +158,9 @@ struct PhoneMenuPress: UIViewRepresentable {
         }
 
         /// Sets a new menu only when what it draws changes, so a redraw around an open menu leaves it open.
-        func show(_ next: any PhoneSplitMenu) {
+        func show(_ next: (any PhoneSplitMenu)?) {
             latest = next
+            guard let next else { drawn = nil; menu = nil; return }
             guard drawn != next.drawn else { return }
             drawn = next.drawn
             preferredMenuElementOrder = next.order

@@ -345,8 +345,8 @@ public enum PhoneSwipeDecision {
         let hiddenOnBack: Set<String> = state.showsBack
             ? Set([PhoneSecretAsk.of(card)?.pass, PhoneSecretBring.of(card)?.pass].compactMap { $0 })
             : []
-        // A throw only decides: Critique and Advise take a tap, so neither side nor the menu ever offers it.
-        let ordered = footerOrder(of: card).filter { !hiddenOnBack.contains($0["id"].text ?? "") && !asksSecondRead($0) }
+        // A throw only decides: Critique and Advise take a tap, so neither side nor the menu ever offers it, nor a button that is off.
+        let ordered = footerOrder(of: card).filter { !hiddenOnBack.contains($0["id"].text ?? "") && !asksSecondRead($0) && PhoneOffButton.words($0) == nil }
 
         switch side {
         case .towardMain:

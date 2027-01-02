@@ -64,6 +64,7 @@ Khi có từ hai dự án trở lên, **Lọc** ở bên phải thanh trên cùn
   Trả lời thẻ trên điện thoại như bạn làm trên máy tính.
   Ở đây, sau khi bạn chạm một lựa chọn đóng thẻ, **Hoàn tác** cũng chờ 4 giây, còn rời ứng dụng sẽ gửi ngay lựa chọn đó; xem [Hoàn tác một lựa chọn](/vi/cards-and-decisions/#taking-back-a-choice).
   **Phản biện**, **Tư vấn** và **Rà soát kỹ** ở đó cũng có mũi tên nhỏ: chạm vào mũi tên, hoặc nhấn giữ nút, để chọn mô hình.
+  Trên một kế hoạch, nút hoặc mũi tên bị làm mờ hiện không làm gì: chạm vào để đọc lý do.
   Khi một thẻ nhờ bạn đăng nhập trong trình duyệt của tác vụ, bạn cũng làm được trên điện thoại; xem [Từ điện thoại hoặc máy tính bảng của bạn](/vi/the-crews-browser/#from-your-phone-or-tablet).
 - **Tác vụ** liệt kê tác vụ của bạn theo cùng các nhóm như trên máy tính, chẳng hạn **Đang chờ bạn**, **Đang làm** và **Đang xếp hàng**.
   Chạm vào một tác vụ để mở thẻ hoặc hồ sơ của nó, nơi bạn có thể bắt đầu hoặc tiếp tục tác vụ.

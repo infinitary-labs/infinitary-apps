@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "id": "phone-plan-button-says-why",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Dimmed plan buttons say why on your phone",
+      "body": "On iPhone, iPad and Android, a plan's Critique button is dimmed while a critique runs, and the small arrow on its main button is dimmed when there is nothing to set. Tap either one to read why. Nothing is sent, and a swipe never picks a dimmed button.",
+      "picture": {
+        "dark": "phone-plan-button-says-why-dark.webp",
+        "light": "phone-plan-button-says-why-light.webp",
+        "alt": "A plan card on a phone whose Critique button is dimmed, with a small panel beside it saying a critique is running and the card comes back with what it finds"
+      },
+      "docsSite": [
+        "iphone-and-ipad"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

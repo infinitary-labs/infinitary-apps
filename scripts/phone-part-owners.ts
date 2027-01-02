@@ -85,6 +85,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     // The model menu on a card's review buttons, which every card's foot draws (PhoneCardFoot.swift) and every card's
     // draft keeps (PhoneCardDrafts.swift).
     "ios/Infinitary/InfinitaryApp/PhoneMenuSplit.swift",
+    // Why one of a plan card's buttons or arrows is off, which a tap on it shows, and a throw skips that button.
+    "ios/Infinitary/InfinitaryApp/PhoneOffReason.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneOffButton.swift",
     "ios/Infinitary/InfinitaryApp/PhoneReviewSplit.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneReviewModels.swift",
     // The menu on an approval's Allow button (PhoneCardFoot.swift).

@@ -116,6 +116,7 @@ import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneNewVersion
 import com.getinfinitary.kit.PhoneNewWalk
 import com.getinfinitary.kit.PhonePictureBudget
+import com.getinfinitary.kit.PhoneOffButton
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneRefusedPress
 import com.getinfinitary.kit.PhoneRequest
@@ -1477,16 +1478,16 @@ internal fun CardChoices(
                 ReviewModelButton(
                     id, label, review, review.pick(action),
                     primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),
-                    enabled = enabled && id !in waiting, armed = armed != null && id == armed, follows = card.follows(action),
+                    enabled = enabled && id !in waiting, armed = armed != null && id == armed, follows = card.follows(action), off = PhoneOffButton.words(action),
                 ) { onChoose(action) }
                 continue
             }
-            if (build != null && !card.isPast && PhoneBuildMenu.offers(action)) {
+            if (build != null && !card.isPast && PhoneBuildMenu.shows(action)) {
                 val choices = BuildSettingsChoices(build.picks, build.read) { on, change -> build.choose(on, change); picksHere += 1 }
                 BuildSettingsButton(
                     id, label, choices, build.picks(action),
                     primary = default, danger = action["danger"].flag, muted = quiet || (default && waits),
-                    enabled = enabled && id !in waiting, armed = armed != null && id == armed, follows = card.follows(action),
+                    enabled = enabled && id !in waiting, armed = armed != null && id == armed, follows = card.follows(action), menuOff = PhoneOffButton.menuWords(action),
                 ) { onChoose(action) }
                 continue
             }

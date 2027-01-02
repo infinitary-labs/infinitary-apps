@@ -64,6 +64,7 @@ With two projects or more, **Filter** at the right of the top bar focuses the ph
   Answer a card on the phone as you would on your computer.
   After a tap that closes a card, **Undo** waits 4 seconds there too, and leaving the app sends your choice at once; see [Taking back a choice](/cards-and-decisions/#taking-back-a-choice).
   **Critique**, **Advise** and **Review carefully** have their small arrow there too: tap it, or hold the button, to choose the model.
+  On a plan, a button or arrow that is dimmed does nothing for now: tap it to read why.
   When a card asks you to sign in on a task's browser, you can do that on the phone too; see [From your phone or tablet](/the-crews-browser/#from-your-phone-or-tablet).
 - **Tasks** lists your tasks in the same groups as your computer, such as **Waiting on you**, **Working** and **Queued**.
   Tap a task to open its card or its record, where you can start or continue it.

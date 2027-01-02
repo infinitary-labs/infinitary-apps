@@ -9,6 +9,8 @@ struct PhoneReviewSplit: View {
     let label: String
     /// What follows the press, a screen reader's hint on the button's own half.
     let follows: String?
+    /// Why the button and its menu are off now.
+    var off: String?
     let kind: PhoneChoiceStyle.Kind
     let armed: Bool
     let sending: Bool
@@ -34,7 +36,7 @@ struct PhoneReviewSplit: View {
 
     var body: some View {
         PhoneMenuSplit(
-            words: words, spoken: spoken, follows: follows, identifier: "card-action-\(id)", kind: kind, armed: armed, sending: sending,
+            words: words, spoken: spoken, follows: follows, off: off, identifier: "card-action-\(id)", kind: kind, armed: armed, sending: sending,
             chevron: .init(label: PhoneMessages.cardReviewModelChevron(button: label), value: pick?.shown ?? PhoneMessages.recordModelMenuAuto(),
                            identifier: "review-model-\(id)"),
             chord: keys ? .init(words: PhoneMessages.commandCardsReviewModel(), key: "2") : nil,

@@ -69,6 +69,8 @@ internal fun BuildSettingsButton(
     enabled: Boolean,
     armed: Boolean,
     follows: String?,
+    /** Why the menu is off now, while the button still presses. */
+    menuOff: String?,
     onPress: () -> Unit,
 ) {
     /** The clock reading the time picker opened at, while it is open. */
@@ -76,7 +78,7 @@ internal fun BuildSettingsButton(
     MenuSplitButton(
         id, AnnotatedString(label), PhoneMessages.`buildMenuChevron`(label),
         picks?.let { PhoneWords.list(it.words) } ?: PhoneMessages.`buildMenuUsual`(), "build-menu-$id",
-        primary = primary, danger = danger, muted = muted, enabled = enabled, armed = armed, follows = follows, onPress = onPress,
+        primary = primary, danger = danger, muted = muted, enabled = enabled, armed = armed, follows = follows, onPress = onPress, menuOff = menuOff,
     ) { close -> BuildSettingsMenu(id, label, choices, picks, { timing = it }, close) }
     timing?.let { at ->
         StartTimeDialog(at) { time ->

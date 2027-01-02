@@ -64,6 +64,7 @@ Con dos proyectos o más, **Filtro** a la derecha de la barra superior centra el
   Responde una tarjeta en el teléfono como lo harías en tu computadora.
   Después de un toque que cierra una tarjeta, **Deshacer** también espera 4 segundos aquí, y salir de la app envía tu elección enseguida; consulta [Deshacer una elección](/es/cards-and-decisions/#taking-back-a-choice).
   **Criticar**, **Aconsejar** y **Revisar con cuidado** también tienen allí su pequeña flecha: tócala, o mantén presionado el botón, para elegir el modelo.
+  En un plan, un botón o una flecha atenuados no hacen nada por ahora: tócalos para leer por qué.
   Cuando una tarjeta te pide iniciar sesión en el navegador de una tarea, también puedes hacerlo en el teléfono; consulta [Desde tu teléfono o tableta](/es/the-crews-browser/#from-your-phone-or-tablet).
 - **Tareas** enumera tus tareas en los mismos grupos que tu computadora, como **Esperándote**, **Trabajando** y **En cola**.
   Toca una tarea para abrir su tarjeta o su registro, donde puedes iniciarla o continuarla.

@@ -120,6 +120,12 @@ object PhoneBuildMenu {
     /** Only the approval the computer marked (`hasBuildMenu`, src/shared/buildMenu.ts). */
     fun offers(action: JsonElement): Boolean = action["builds"].flag
 
+    /**
+     * Whether the button draws its menu's arrow: where it offers the menu, or where the arrow stays only to say why it is
+     * off (`showsBuildMenu`).
+     */
+    fun shows(action: JsonElement): Boolean = offers(action) || PhoneOffButton.menuWords(action) != null
+
     /** The picks the line shows and the button's press carries: those kept for that button, on a computer that reads them. */
     fun picks(kept: JsonElement?, action: JsonElement, homeTakes: Boolean): PhoneBuildPicks? {
         if (!homeTakes || !offers(action)) return null

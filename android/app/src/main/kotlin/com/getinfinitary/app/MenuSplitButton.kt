@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -28,16 +30,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
@@ -51,7 +57,8 @@ private val HAIRLINE_INSET = 8.dp
 
 /**
  * A card's button with a menu, the Mac's `MenuSplit`: one pill whose border wraps the words and a chevron, parted by a
- * hairline. A tap on the words presses the button; the chevron, and a long press on the words, open the menu.
+ * hairline. A tap on the words presses the button; the chevron, and a long press on the words, open the menu. A half that
+ * is off is dimmed and only says why: it stays enabled, so TalkBack and a tap still reach it.
  * [ReviewModelButton] picks a model, [BuildSettingsButton] settings for the builds an approval files, [AllowButton] which yes.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -71,19 +78,25 @@ internal fun MenuSplitButton(
     /** What follows the press or how far it reaches, which a screen reader hears on the words' half. */
     follows: String?,
     onPress: () -> Unit,
+    /** Why the button does nothing now, its chevron included. */
+    off: String? = null,
+    /** Why the chevron opens nothing now, while the words still press. */
+    menuOff: String? = off,
     /** The words' half to a test; a use of a secret names its own. */
     tag: String = "card-action-$id",
     menu: @Composable (close: () -> Unit) -> Unit,
 ) {
     val palette = LocalPalette.current
-    var open by remember(id) { mutableStateOf(false) }
+    var open by remember(id, menuOff) { mutableStateOf(false) }
+    var why by remember(id, off, menuOff) { mutableStateOf<String?>(null) }
+    val openMenu = { if (menuOff != null) why = menuOff else open = true }
     val color = choiceWords(palette, primary, danger, muted)
     val hairline = if (primary && !muted) palette.onAccent.copy(alpha = 0.35f) else palette.line
     val wordsTouch = remember { MutableInteractionSource() }
     val chevronTouch = remember { MutableInteractionSource() }
     Box(Modifier.sizeIn(minHeight = 48.dp), contentAlignment = Alignment.Center) {
         Row(
-            Modifier.choiceFace(palette, primary, danger, muted, chosen = false, armed = armed, enabled = enabled)
+            Modifier.choiceFace(palette, primary, danger, muted, chosen = false, armed = armed, enabled = enabled && off == null)
                 .drawBehind {
                     val x = if (layoutDirection == LayoutDirection.Ltr) size.width - CHEVRON.toPx() else CHEVRON.toPx()
                     drawLine(hairline, Offset(x, HAIRLINE_INSET.toPx()), Offset(x, size.height - HAIRLINE_INSET.toPx()), 1.dp.toPx())
@@ -97,24 +110,38 @@ internal fun MenuSplitButton(
                     modifier = Modifier.padding(start = PhoneTheme.space4, end = PhoneTheme.space3, top = PhoneTheme.space2, bottom = PhoneTheme.space2))
             }
             Box(Modifier.width(CHEVRON).fillMaxHeight().indication(chevronTouch, ripple()), contentAlignment = Alignment.Center) {
-                Icon(PhoneIcons.chevronDown, contentDescription = null, tint = if (primary || danger || muted) color else palette.secondary, modifier = Modifier.size(16.dp))
+                Icon(PhoneIcons.chevronDown, contentDescription = null, tint = if (primary || danger || muted) color else palette.secondary,
+                    modifier = Modifier.size(16.dp).alpha(if (off == null && menuOff != null) 0.4f else 1f))
             }
         }
         // The touch halves stand over the drawn pill, each a button of its own to a finger, a keyboard and TalkBack. They are
         // taller than the pill, so the pill's own halves draw their presses, inside its border.
         Row(Modifier.matchParentSize()) {
             Box(Modifier.weight(1f).fillMaxHeight().testTag(tag)
-                .then(described(if (armed) PhoneMessages.`uiCallArmed`() else null, follows))
+                .then(if (off != null) described(off, null) else described(if (armed) PhoneMessages.`uiCallArmed`() else null, follows))
                 .semantics { text = words }
-                .combinedClickable(wordsTouch, indication = null, enabled = enabled, role = Role.Button, onLongClickLabel = chevronLabel, onLongClick = { open = true }, onClick = onPress))
+                .combinedClickable(wordsTouch, indication = null, enabled = enabled, role = Role.Button, onLongClickLabel = chevronLabel.takeIf { menuOff == null }, onLongClick = openMenu,
+                    onClick = { if (off != null) why = off else onPress() }))
             Box(Modifier.width(CHEVRON_TOUCH).fillMaxHeight().testTag(chevronTag)
                 .semantics {
                     contentDescription = chevronLabel
-                    chevronState?.let { stateDescription = it }
+                    (menuOff ?: chevronState)?.let { stateDescription = it }
                 }
-                .clickable(chevronTouch, indication = null, enabled = enabled, role = Role.DropdownList) { open = true })
+                .clickable(chevronTouch, indication = null, enabled = enabled, role = Role.DropdownList, onClick = openMenu))
         }
         if (open) menu { open = false }
+        why?.let { OffReason(it) { why = null } }
+    }
+}
+
+/** Why a dimmed button does nothing now, in words beside it after a tap, where a computer's pointer reads them at rest. */
+@Composable
+private fun OffReason(words: String, close: () -> Unit) {
+    val palette = LocalPalette.current
+    DropdownMenu(true, onDismissRequest = close, containerColor = palette.panel, modifier = Modifier.semantics { testTagsAsResourceId = true }) {
+        Text(words, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.text,
+            modifier = Modifier.widthIn(max = 280.dp).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2)
+                .semantics { liveRegion = LiveRegionMode.Polite }.testTag("button-off-reason"))
     }
 }
 

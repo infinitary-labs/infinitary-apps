@@ -5,12 +5,15 @@
  * version", so settings picked on the older approval stay picked, and the
  * redraw is no news while a question revised into a plan is. Beside it, what
  * the approval says of steps that wait on an answer, and which cards still
- * owe each button its line.
+ * owe each button its line, and the saved cards both phones' tests read.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { withFollows } from "@shared/cardFollows";
 import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { asksTheSame } from "@shared/quietRevision";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -18,6 +21,8 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { GOOGLE_REQUEST, GUARD, plannerWithPlanCard } from "../../../tests/helpers/planCards";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { initOverflowDir } from "../overflow";
 import { cardChanges } from "./cardChanges";
 import { planCardActions } from "./planCards";
 
@@ -116,6 +121,39 @@ it("the approval says it files what the answers pick when only a step waits on o
     planCardActions({ parts: [GUARD], steps, designOnly: false }, undefined).at(-1)?.follows;
   expect(line([{}])).toBe(m.cardFollowsPlanApprove());
   expect(line([{}, { when }])).toBe(m.cardFollowsPlanApprovePicked());
+});
+
+describe("the saved plan cards both phones' tests read", () => {
+  const saved: Record<string, Card> = JSON.parse(
+    readFileSync(
+      resolve(
+        import.meta.dirname,
+        "../../../ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhonePlanCards.json",
+      ),
+      "utf8",
+    ),
+  );
+
+  // A critique's brief is long enough to overflow into a file.
+  beforeEach(() => initOverflowDir(scratchDir("infinitary-overflow-")));
+
+  it.each([
+    ["ready", { parts: [GUARD] }, false],
+    ["critiquing", { parts: [GUARD] }, true],
+    ["steps", { required_actions: [GOOGLE_REQUEST] }, false],
+  ])("carry the buttons this computer sends: %s", async (name, declares, critiquing) => {
+    const h = await plannerWithPlanCard({ parts: [GUARD] });
+    h.tasks.placement.recordShape(h.taskId, { kind: "plan" }, null);
+    await h.planCard(declares);
+    if (critiquing) {
+      expect(h.supervisor.cardActions.act(h.plan.id, "critique", "chrome")).toEqual({});
+      await tick();
+    }
+    const newest = h.supervisor.cards.get(h.plan.id);
+    if (!newest) throw new Error("the plan card is not up");
+    // `withFollows` is what the stage adds to a card as it sends it (`CardStageView`).
+    expect(saved[name]?.actions).toEqual(withFollows(newest).actions);
+  });
 });
 
 describe("a button with no line of its own", () => {

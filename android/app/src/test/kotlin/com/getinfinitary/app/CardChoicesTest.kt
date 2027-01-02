@@ -1,6 +1,7 @@
 package com.getinfinitary.app
 
 import android.app.Application
+import android.view.KeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,12 +15,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -382,6 +385,75 @@ class CardChoicesTest {
             }
         }
         return { kept }
+    }
+
+    /** A saved plan card as its computer sends it (`PhonePlanCards.json`), its foot drawn on a phone that reads both menus. */
+    private fun savedPlanFoot(name: String, dark: () -> Boolean, chosen: (JsonElement) -> Unit) {
+        val card = PhoneCard.read(PhoneJson.parse(File(System.getProperty("infinitary.iosFixtures"), "PhonePlanCards.json").readText())[name]!!)
+        val review = ReviewModelChoices(pick = { null }, read = { models }, choose = { error("A button that is off picks nothing") })
+        val build = BuildSettingsChoices(picks = { null }, read = { settings }, choose = { _, _ -> error("An arrow that is off sets nothing") })
+        compose.setContent {
+            PhoneLook(dark = dark()) {
+                Box(Modifier.fillMaxSize().background(LocalPalette.current.raised), contentAlignment = Alignment.BottomCenter) {
+                    Column { CardChoices(card, null, enabled = true, onChoose = chosen, onNoteDone = {}, review = review, build = build) }
+                }
+            }
+        }
+    }
+
+    /** A tap on the dimmed `half` shows `why`, which TalkBack reads on the half too, and leaves it taking taps. */
+    private fun saysWhy(half: String, why: String, tap: () -> Unit) {
+        compose.onNodeWithTag(half).assertIsEnabled().assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, why))
+        tap()
+        compose.onNodeWithTag("button-off-reason").assertIsDisplayed().assertTextEquals(why)
+        compose.onAllNodesWithTag("review-model-menu").assertCountEquals(0)
+        compose.onAllNodesWithTag("build-menu").assertCountEquals(0)
+    }
+
+    private fun closeReason() {
+        val popup = (compose.onNodeWithTag("button-off-reason").fetchSemanticsNode().root as ViewRootForTest).view.rootView
+        compose.runOnIdle { for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) popup.dispatchKeyEvent(KeyEvent(action, KeyEvent.KEYCODE_BACK)) }
+        compose.onAllNodesWithTag("button-off-reason").assertCountEquals(0)
+    }
+
+    /** "a tap shows the reason and sends nothing", on both halves of Critique while one runs, and after a long press. */
+    @Test fun critiqueIsOffWithItsReasonWhileOneRuns() {
+        val pressed = mutableListOf<JsonElement>()
+        var dark by mutableStateOf(false)
+        savedPlanFoot("critiquing", { dark }) { pressed += it }
+        val why = "A critique is running. This card comes back with what it finds."
+        captureScreenRoboImage(File(pictures, "plan-critique-off.png").path)
+        saysWhy("review-model-critique", why) { compose.onNodeWithTag("review-model-critique").performClick() }
+        closeReason()
+        saysWhy("card-action-critique", why) { compose.onNodeWithTag("card-action-critique").performTouchInput { longClick() } }
+        closeReason()
+        saysWhy("card-action-critique", why) { compose.onNodeWithTag("card-action-critique").performClick() }
+        captureScreenRoboImage(File(pictures, "plan-critique-off-why.png").path)
+        dark = true
+        compose.waitForIdle()
+        captureScreenRoboImage(File(pictures, "plan-critique-off-why-dark.png").path)
+        closeReason()
+        captureScreenRoboImage(File(pictures, "plan-critique-off-dark.png").path)
+        assertEquals(emptyList<JsonElement>(), pressed)
+    }
+
+    /** An approval that starts no crewmate has nothing to set: its arrow says so, and its words still approve. */
+    @Test fun anApprovalStillPressesBesideItsDimmedArrow() {
+        val pressed = mutableListOf<JsonElement>()
+        var dark by mutableStateOf(false)
+        savedPlanFoot("steps", { dark }) { pressed += it }
+        val why = "This starts no crewmate, so there is nothing to set."
+        captureScreenRoboImage(File(pictures, "plan-arrow-off.png").path)
+        saysWhy("build-menu-approve", why) { compose.onNodeWithTag("build-menu-approve").performClick() }
+        captureScreenRoboImage(File(pictures, "plan-arrow-off-why.png").path)
+        dark = true
+        compose.waitForIdle()
+        captureScreenRoboImage(File(pictures, "plan-arrow-off-why-dark.png").path)
+        closeReason()
+        captureScreenRoboImage(File(pictures, "plan-arrow-off-dark.png").path)
+        assertEquals(emptyList<JsonElement>(), pressed)
+        compose.onNodeWithTag("card-action-approve").performClick()
+        assertEquals(listOf("approve"), pressed.map { it["id"].text })
     }
 
     private fun pickBuildSetting(row: String, choice: String) {

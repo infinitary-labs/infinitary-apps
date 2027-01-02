@@ -268,6 +268,8 @@ struct PhoneChoiceFace: ViewModifier {
     var chosen = false
     var armed = false
     var pressed = false
+    /// Off with a reason a tap shows, so it is dimmed while its touch area stays enabled.
+    var off = false
     @Environment(\.isEnabled) private var enabled
 
     static func words(_ kind: PhoneChoiceStyle.Kind) -> Color {
@@ -296,7 +298,7 @@ struct PhoneChoiceFace: ViewModifier {
                         .strokeBorder(PhoneTheme.accent, lineWidth: 2).padding(-3)
                 }
             }
-            .opacity(chosen || armed ? 1 : !enabled ? 0.5 : pressed ? 0.7 : 1)
+            .opacity(off ? 0.5 : chosen || armed ? 1 : !enabled ? 0.5 : pressed ? 0.7 : 1)
             .padding(.vertical, (44 - PhoneChoiceRow.drawnHeight) / 2)
             .contentShape(Rectangle())
     }

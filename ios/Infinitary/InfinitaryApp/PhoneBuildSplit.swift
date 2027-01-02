@@ -10,6 +10,8 @@ struct PhoneBuildSplit: View {
     let label: String
     /// What follows the press, a screen reader's hint on the button's own half.
     let follows: String?
+    /// Why the menu is off now, while the button still presses.
+    var menuOff: String?
     let kind: PhoneChoiceStyle.Kind
     let armed: Bool
     let sending: Bool
@@ -28,7 +30,7 @@ struct PhoneBuildSplit: View {
             words: Text(label), spoken: label, follows: follows, identifier: "card-action-\(id)", kind: kind, armed: armed, sending: sending,
             chevron: .init(label: PhoneMessages.buildMenuChevron(button: label),
                            value: picks.map { PhoneFormats.list($0.words) } ?? PhoneMessages.buildMenuUsual(),
-                           identifier: "build-menu-\(id)"),
+                           identifier: "build-menu-\(id)", off: menuOff),
             chord: keys ? .init(words: PhoneMessages.commandCardsBuildSettings(), key: "1") : nil,
             menu: PhoneBuildMenuRows(label: label, picks: picks, read: read, choose: choose) { timing = $0 }, press: press)
             .popover(isPresented: Binding { timing != nil } set: { if !$0 { timing = nil } }) {

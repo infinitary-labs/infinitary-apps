@@ -1172,7 +1172,7 @@ The `cards-swipe` part picks a model on each of the three buttons and reads the 
 A ready plan's approval carries the settings menu the computer's does (`docs/task-graph.md`,
 "Settings picked at approval"),
 on Android too,
-while the computer's welcome lists `build-menu` and marks the action `builds`;
+while the computer's welcome lists `build-menu` and marks the action `builds`, or `menuOff` where the arrow only says why it is off ("A dimmed button" below);
 with an older computer it is a plain button and approves with the usual settings.
 
 - `PhoneBuildSplit` draws it on the same pill as the review button's, as the card's primary button.
@@ -1194,6 +1194,22 @@ The `cards-build` part (`PhoneJourney+CardsBuild.swift`) approves one plan with 
 a start time,
 a priority and merging picked,
 and reads both plans' builds on the computer.
+
+### A dimmed button
+
+A plan card always holds its four buttons, and the computer marks one that does nothing now with a typed reason (`planCardActions`, `src/core/orchestrator/planCards.ts`), on Android too.
+
+- `off` is why the whole button is off: Critique while a critique runs.
+  Both its halves are dimmed, and neither opens the menu.
+- `menuOff` is why only the arrow is off: the approval of a plan that starts no crewmate has nothing to set.
+  The words still approve.
+- A dimmed half stays enabled: a tap shows the reason beside it (`button-off-reason`) and sends nothing, and VoiceOver and TalkBack read the reason as the half's value or state.
+  The iPad's chord for the menu shows the reason too.
+- No throw presses a button that is off or lists it in the throw's menu ("Cards on the phone").
+- A reason the phone does not know reads as none, so the button draws as usual (`PhoneOffButton` in each kit).
+
+`PhonePlanCards.json` beside the kit's tests holds plan cards as the computer sends them.
+`planCards.test.ts` keeps its buttons the same as the computer's, and both phones' `PhoneOffButtons` tests, `PhonePlanButtonsTests` and Android's `CardChoicesTest` read it.
 
 ### The Allow button's menu
 

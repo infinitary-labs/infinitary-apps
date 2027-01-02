@@ -885,15 +885,14 @@ export class WorkspaceService {
                 named: fromBranch || this.options.workingBranch?.(repo, taskId) || undefined,
                 ...(startAt && "local" in startAt ? startAt : {}),
               });
-      const sent = startAt && "local" in startAt ? startAt.local : undefined;
-      const env = await checkoutEnv(repo, base.sha, sent);
+      const env = await checkoutEnv(repo, base.sha);
       if (ownClone) {
         if (!existing) await git(repo, ["branch", "--no-track", branch, base.sha]);
         await markTaskBranch(repo, branch, taskId);
         if (unindexed) await clearCutMarks(cwd);
         if (leftover || standing) await this.discardDir(cwd);
         await git(repo, ["worktree", "prune"]);
-        await makeTaskClone({ cwd, taskId, repoDir: repo, branch, env });
+        await makeTaskClone({ cwd, taskId, repoDir: repo, branch });
         await markCopy(cwd, taskId);
         await bindCloneRemote(cwd, remote, branch);
         const acquired = { source: "new" as const, base, ms: Date.now() - started };

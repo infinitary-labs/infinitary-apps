@@ -90,6 +90,26 @@ export class LandingSeeds {
   }
 
   /**
+   * Sends that branch to a computer a task moves to, where it is ahead of the
+   * origin: the work itself crosses in its own bundle, and by this commit that
+   * computer tells which of it the origin lacks (`checkoutEnv`). A branch that
+   * cannot be read, or a computer from before this, stops no move.
+   */
+  async sendBeforeMove(
+    deviceId: string,
+    taskId: string,
+    repoId: string,
+    origin: string,
+  ): Promise<void> {
+    if (!listsChange(this.options.devices.version(deviceId)?.changes, LANDING_BRANCH_SEED)) return;
+    if (!(await this.ahead(repoId, taskId).catch(() => undefined))) return;
+    await this.host.seed(deviceId, taskId, repoId, {
+      origin,
+      ...workingCopyAccount(this.options, deviceId, repoId),
+    });
+  }
+
+  /**
    * Sends that branch, as it stands now, to the computer the task's working
    * copy is on, and answers the commit, which that copy's repository then
    * holds. Undefined for a task whose working copy is here. Throws, saying

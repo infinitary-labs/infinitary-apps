@@ -1,16 +1,26 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, lstatSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  lstatSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import type { ChangePresentationDraft } from "@shared/changePresentation";
 import { RISK_DIMENSIONS } from "@shared/risk";
+import type { WorkingCopyBase } from "@shared/workIdentity";
 import { describe, expect, it, vi } from "vitest";
-import { cleanGitEnv } from "../../../tests/helpers/gitHttpHost";
+import { hasLfs, logoAtOrigin, withGitLfs } from "../../../tests/helpers/gitLfs";
 import {
   adoptHere,
   api,
   commit,
+  computerAccount,
   gitProject,
+  MODEL,
   model,
+  PROVIDER,
   placedWorldHooks,
   said,
   world,
@@ -19,6 +29,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CONTRACT_CHANGES, ComputerBehindError } from "../connection/contractChanges";
 import { WorkingCopies } from "../helper/workingCopies";
 import { appPathsFor } from "../paths";
+import { seedTask } from "../tasks/seedTask";
 import { git } from "../workspace/git";
 import { seedProject } from "./placedSeed";
 
@@ -57,83 +68,63 @@ const STORY: ChangePresentationDraft = {
   unfinished: [],
 };
 
-const hasLfs = (() => {
-  try {
-    execFileSync("git", ["lfs", "version"], { stdio: "ignore", env: cleanGitEnv() });
-    return true;
-  } catch {
-    return false;
-  }
-})();
-
-/** This run's git fills in Git LFS files, by settings of its own. */
-function withGitLfs(): void {
-  const settings = join(scratchDir("infinitary-placed-lfs-"), "gitconfig");
-  writeFileSync(
-    settings,
-    [
-      '[filter "lfs"]',
-      "\tclean = git-lfs clean -- %f",
-      "\tsmudge = git-lfs smudge -- %f",
-      "\tprocess = git-lfs filter-process",
-      "\trequired = true",
-      "",
-    ].join("\n"),
-  );
-  vi.stubEnv("GIT_CONFIG_GLOBAL", settings);
-  vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
-}
-
 /** Merges a logo its origin gets whole, then art whose content stays on the home; answers that merge. */
 async function artOnlyAtHome(home: string): Promise<string> {
-  writeFileSync(join(home, ".gitattributes"), "*.psd filter=lfs diff=lfs merge=lfs -text\n");
-  writeFileSync(join(home, "logo.psd"), "the logo itself\n");
-  await commit(home, "feat: logo");
-  await git(home, ["lfs", "push", "--all", "origin", "main"]);
-  await git(home, ["push", "--quiet", "origin", "main"]);
+  await logoAtOrigin(home, commit);
   writeFileSync(join(home, "art.psd"), "the picture itself\n");
   return commit(home, "feat: art");
 }
 
-/**
- * A working copy for a task whose commands run in a container, on a computer
- * whose container app is ready, started from the branch the home has.
- */
-async function startContained(project: Awaited<ReturnType<typeof gitProject>>, sha: string) {
+/** A computer whose container app is ready, where each task's commands run in a container. */
+function containedCopies(project: Awaited<ReturnType<typeof gitProject>>) {
   const copies = new WorkingCopies(scratchDir("infinitary-placed-contained-"), {
     pool: false,
     runtimeFact: async (runtime) => ({ runtime, state: "ready" }),
   });
   const origin = join(project.home, "..", "origin.git");
-  const sent = await seedProject(
-    {
-      deviceName: () => "Mac mini",
-      projectName: () => "home",
-      homeRepo: async () => project.home,
-      paths: appPathsFor(scratchDir("infinitary-placed-contained-home-")),
-    },
-    "mac-mini",
-    "t-contained",
-    "repo",
-    (order) => copies.seed(order),
-    { origin },
-  );
-  expect(sent).toBe(sha);
-  return copies.prepare(
-    "t-contained",
-    { origin },
-    sent,
-    undefined,
-    undefined,
-    undefined,
-    undefined,
-    "podman",
-  );
+  const paths = appPathsFor(scratchDir("infinitary-placed-contained-home-"));
+  return {
+    /** Sends the home's branch there, as a start and a conflict do. */
+    seed: (task: string) =>
+      seedProject(
+        {
+          deviceName: () => "Mac mini",
+          projectName: () => "home",
+          homeRepo: async () => project.home,
+          paths,
+        },
+        "mac-mini",
+        task,
+        "repo",
+        (order) => copies.seed(order),
+        { origin },
+      ),
+    prepare: (task: string, seed?: string, base?: WorkingCopyBase) =>
+      copies.prepare(
+        task,
+        base ? undefined : { origin },
+        seed,
+        base,
+        undefined,
+        undefined,
+        undefined,
+        "podman",
+      ),
+  };
 }
 
-/** A home whose project has an origin, with one merge on its main that the origin never got. */
-async function homeAheadOfOrigin(options?: Parameters<typeof world>[1]) {
+/**
+ * A home whose project has an origin, with one merge on its main that the
+ * origin never got. With `address` the project's origin is that one, which
+ * git reads as the folder here through the settings `withGitLfs` made.
+ */
+async function homeAheadOfOrigin(options?: Parameters<typeof world>[1], address?: string) {
   const project = await gitProject();
+  if (address) {
+    const settings = process.env.GIT_CONFIG_GLOBAL ?? "";
+    appendFileSync(settings, `[url "file://${project.origin}"]\n\tinsteadOf = ${address}\n`);
+    await git(project.home, ["remote", "set-url", "origin", address]);
+  }
   const at = await world(() => project.forge(Buffer.alloc(0)), options);
   const home = at.home();
   const { repo } = await adoptHere(home.repos, project.home);
@@ -341,7 +332,11 @@ describe("a task on another computer whose work merges on the home", () => {
   it("starts a task whose commands run in a container from the home's main, in a clone of its own", async () => {
     const { project, merged } = await homeAheadOfOrigin();
 
-    const { dir, lfsPointers } = await startContained(project, merged);
+    const there = containedCopies(project);
+    const { dir, lfsPointers } = await there.prepare(
+      "t-contained",
+      await there.seed("t-contained"),
+    );
 
     expect(lstatSync(join(dir, ".git")).isDirectory()).toBe(true);
     expect(await git(dir, ["rev-parse", "HEAD"])).toBe(merged);
@@ -350,17 +345,107 @@ describe("a task on another computer whose work merges on the home", () => {
   });
 
   it.runIf(hasLfs)(
-    "starts one in a container without a Git LFS file only the home has",
+    "starts one in a container, and its review, without a Git LFS file only the home has",
     async () => {
       withGitLfs();
       const { project } = await homeAheadOfOrigin();
       const merged = await artOnlyAtHome(project.home);
+      const there = containedCopies(project);
 
-      const { dir, lfsPointers } = await startContained(project, merged);
+      const started = await there.prepare("t-contained", await there.seed("t-contained"));
+      const at = { task: "t-contained", headSha: merged };
+      const review = await there.prepare("t-review", undefined, at);
 
-      expect(await git(dir, ["rev-parse", "HEAD"])).toBe(merged);
-      expect(readFileSync(join(dir, "logo.psd"), "utf8")).toBe("the logo itself\n");
-      expect(lfsPointers).toEqual({ count: 1, files: ["art.psd"] });
+      for (const { dir, lfsPointers } of [started, review]) {
+        expect(await git(dir, ["rev-parse", "HEAD"])).toBe(merged);
+        expect(readFileSync(join(dir, "logo.psd"), "utf8")).toBe("the logo itself\n");
+        expect(lfsPointers).toEqual({ count: 1, files: ["art.psd"] });
+      }
+
+      writeFileSync(join(project.home, "art.psd"), "a later picture\n");
+      const later = await commit(project.home, "feat: later art");
+      expect(await there.seed("t-contained")).toBe(later);
+      const next = { task: "t-contained", headSha: later, previousHead: merged };
+      const moved = await there.prepare("t-review", undefined, next);
+
+      expect(moved.dir).toBe(review.dir);
+      expect(await git(moved.dir, ["rev-parse", "HEAD"])).toBe(later);
+      expect(await git(moved.dir, ["status", "--porcelain"])).toBe("");
+    },
+  );
+
+  it.runIf(hasLfs)(
+    "starts a review of a change that holds a Git LFS file only the home has, and moves it to a newer version",
+    async () => {
+      withGitLfs();
+      const { project, at, home, repo, start } = await homeAheadOfOrigin();
+      const merged = await artOnlyAtHome(project.home);
+      await start("t-lfs");
+      seedTask(home.tasks, {
+        id: "t-review",
+        title: "review",
+        prompt: `Review the change at ${merged}.`,
+        intent: { goal: "The change is reviewed.", userWords: "Review the change." },
+        status: "queued",
+        deviceId: at.deviceId,
+        repoId: repo.id,
+        parentId: "t-lfs",
+        shape: { kind: "review", kind_source: "host:review" },
+      });
+      home.tasks.delivery.recordChangeEvidence("t-review", { headSha: merged });
+
+      model([{ text: "Read." }]);
+      await home.supervisor.starts.dispatchQueuedTask("t-review");
+      await expect.poll(() => home.tasks.get("t-review")?.activity).toBe("idle");
+
+      const { work } = at.folders("t-review");
+      expect(await git(work, ["rev-parse", "HEAD"])).toBe(merged);
+      expect(readFileSync(join(work, "logo.psd"), "utf8")).toBe("the logo itself\n");
+      expect(readFileSync(join(work, "art.psd"), "utf8")).toContain("git-lfs.github.com/spec/");
+      expect(said(api.requests.at(-1))).toContain(
+        "origin did not give the content of these Git LFS files: art.psd.",
+      );
+
+      writeFileSync(join(project.home, "art.psd"), "a later picture\n");
+      const later = await commit(project.home, "feat: later art");
+      await home.placed.sendLandingBranch("t-lfs");
+      const next = { task: "t-lfs", headSha: later, previousHead: merged };
+      await home.placed.prepare(at.deviceId, "t-review", repo.id, next);
+
+      expect(await git(work, ["rev-parse", "HEAD"])).toBe(later);
+    },
+  );
+
+  // A move clones only from where projects live, not from a folder.
+  it.runIf(hasLfs)(
+    "takes a task that moves there with a Git LFS file only the home has",
+    async () => {
+      withGitLfs();
+      const { project, at, home, repo } = await homeAheadOfOrigin(
+        {
+          forges: () => ({
+            hosts: [{ host: "github.com", name: "GitHub" }],
+            signIns: [{ host: "github.com", name: "GitHub", login: "crew", state: "ok", since: 1 }],
+          }),
+          runsHere: true,
+          leftovers: true,
+          signedInTo: [computerAccount("acct_placed_there", PROVIDER)],
+          served: [{ accountId: "acct_placed_there", models: [{ provider: PROVIDER, id: MODEL }] }],
+        },
+        "https://github.com/examples/website.git",
+      );
+      const merged = await artOnlyAtHome(project.home);
+      model([{ text: "Started." }]);
+      await at.start("t-moves", "Work on the website.", repo.id, "here");
+      await expect.poll(() => home.tasks.get("t-moves")?.activity).toBe("idle");
+
+      await home.supervisor.moves.requestComputerMove("t-moves", at.deviceId, "captain");
+      await expect.poll(() => home.tasks.get("t-moves")?.deviceId).toBe(at.deviceId);
+
+      const { work } = at.folders("t-moves");
+      expect(await git(work, ["rev-parse", "HEAD"])).toBe(merged);
+      expect(await git(work, ["status", "--porcelain"])).toBe("");
+      expect(readFileSync(join(work, "art.psd"), "utf8")).toContain("git-lfs.github.com/spec/");
     },
   );
 

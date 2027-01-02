@@ -21,10 +21,14 @@ A home whose folder is there but whose branch cannot be read, or that has no bra
 
 **Files kept with Git LFS.**
 A bundle holds a Git LFS file's pointer and not its content, and the origin may not have the content of a file merged only at the home.
-A start that holds the sent commit therefore takes what the origin has and leaves a pointer in place of each other file, where git would otherwise stop (`src/core/workspace/sentLfsFiles.ts`).
-The crewmate's brief and the feed name the first 20 such files and count the rest.
+A checkout of work that holds sent commits no branch of the origin has therefore takes what the origin has and leaves a pointer in place of each other file,
+where git would otherwise stop (`checkoutEnv`,
+`src/core/workspace/sentLfsFiles.ts`).
+The repository on that computer says which checkouts those are, by the commit the home sent, so a task's start, a review's, a later part's, a moved task's and a container's copy all do the same.
+A task that moves there is sent the home's branch before its work for that reason.
+The brief of a crewmate that starts on such a copy, a reviewer's included, names the first 20 such files and counts the rest, and the feed names them as a task starts.
 Bringing a branch onto a later version stops the same way, so the crewmate is told how git goes on there.
-Every other start still fails on a file its origin cannot give.
+Any other checkout still fails on a file its origin cannot give, as one in a project the home keeps on itself does.
 The content itself does not cross between the computers.
 
 A task that opens a pull request, and one whose project at the home is level with its origin or behind it, sends nothing and starts at the origin's branch.

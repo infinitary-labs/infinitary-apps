@@ -611,7 +611,7 @@ export class WorkingCopies {
               ...(workingBranch ? { workingBranch } : {}),
               ...(project.account ? { account: project.account } : {}),
             });
-          const lfsPointers = seed && (await lfsPointersIn(existing.cwd));
+          const lfsPointers = await lfsPointersIn(existing.cwd);
           return {
             dir: existing.cwd,
             branch: existing.branch,
@@ -653,7 +653,7 @@ export class WorkingCopies {
         workingBranch,
       );
       const host = project ? forgeOf(project.origin).host : null;
-      const lfsPointers = project && !base && seed ? await lfsPointersIn(made.cwd) : undefined;
+      const lfsPointers = await lfsPointersIn(made.cwd);
       const cloned = this.clonedBySeed.delete(task) || (repo?.cloned ?? false);
       if (made.branch)
         await this.noteBranch(task, {
@@ -716,7 +716,7 @@ export class WorkingCopies {
         // A copy in a container reads its own clone's objects, never this repository's.
         const copy = await this.workspaceOf(task).catch(() => null);
         if (copy?.repoDir !== repo) return;
-        await giveToClone(copy.cwd, [sha]);
+        await giveToClone(copy.cwd, [sha, SEEDED_REF]);
         // Git refuses to move a branch the crewmate has checked out; the commit is there either way.
         if (branch) await giveToClone(copy.cwd, [branch]).catch(() => undefined);
       };

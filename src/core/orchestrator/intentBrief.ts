@@ -1021,7 +1021,7 @@ export function renderBuiltOnLine(base: {
 
 /** Files a start on another computer could not get the content of (docs/helper/landing-branch-on-other-computers.md). */
 export function renderLfsPointersLine(pointers: LfsPointers): string {
-  return `Your working copy starts from the newest version on the first mate's computer, and origin did not give the content of these Git LFS files: ${lfsFileNames(pointers)}. A pointer stands in place of each. Leave the pointers as they are; if your task needs their content, report that as a blocker naming the files. If git stops on one, run that command with GIT_LFS_SKIP_DOWNLOAD_ERRORS=1.`;
+  return `Your working copy holds work from the first mate's computer that origin does not have, and origin did not give the content of these Git LFS files: ${lfsFileNames(pointers)}. A pointer stands in place of each. Leave the pointers as they are; if your task needs their content, report that as a blocker naming the files. If git stops on one, run that command with GIT_LFS_SKIP_DOWNLOAD_ERRORS=1.`;
 }
 
 /**

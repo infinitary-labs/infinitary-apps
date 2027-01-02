@@ -1,8 +1,8 @@
 import { lstat, open } from "node:fs/promises";
 import { join } from "node:path";
 import type { LfsPointers } from "@shared/workCopies";
-import { isAncestor } from "./changeReading";
-import { git } from "./git";
+import { reviewDiffBase, seededReviewBase } from "./changeReading";
+import { git, NO_LAZY_FETCH } from "./git";
 
 /**
  * Git LFS files of a commit the home sent (docs/helper/landing-branch-on-other-computers.md):
@@ -22,22 +22,34 @@ const POINTER_BYTES = 1024;
 const POINTER_START = "version https://git-lfs.github.com/spec/";
 
 /**
- * What a checkout of `start` in `repo` runs with. Only a start that holds the
- * commit the home sent goes on past a failed download: any other has every
- * file at its origin, where a failure is one to hear of.
+ * Whether `start` holds work the home sent that no branch of the origin has.
+ * The repository says so, whoever asks for the checkout: a task's first
+ * start, a review's, a moved task's and a copy made again all stop at the
+ * same file. A project with no origin is not one: nothing there can say
+ * which of its files were ever anywhere but the home.
  */
-export async function checkoutEnv(
-  repo: string,
-  start: string,
-  sent: string | null | undefined,
-): Promise<NodeJS.ProcessEnv> {
-  return sent && start && (await isAncestor(repo, sent, start)) ? KEEP_POINTERS : {};
+async function holdsUnpushedWork(repo: string, start: string): Promise<boolean> {
+  const sent = await seededReviewBase(repo, start);
+  if (!sent || !(await reviewDiffBase(repo)).startsWith("refs/remotes/")) return false;
+  const held = await git(repo, ["merge-base", sent, start], { env: NO_LAZY_FETCH });
+  const unpushed = ["rev-list", "--max-count=1", held, "--not", "--remotes=origin"];
+  return Boolean(await git(repo, unpushed, { env: NO_LAZY_FETCH }));
+}
+
+/**
+ * What a checkout of `start` in `repo` runs with: it goes on past a failed
+ * download only where the origin may never have had the file. Anywhere else
+ * a failure is one to hear of.
+ */
+export async function checkoutEnv(repo: string, start: string): Promise<NodeJS.ProcessEnv> {
+  return (await holdsUnpushedWork(repo, start)) ? KEEP_POINTERS : {};
 }
 
 /**
  * The Git LFS files whose pointers stand in the working copy in place of
- * their content; undefined with none, and where no Git LFS is set up, which
- * leaves every pointer as it is.
+ * their content, where a checkout may have left them (`checkoutEnv`);
+ * undefined with none, and where no Git LFS is set up, which leaves every
+ * pointer as it is.
  */
 export async function lfsPointersIn(cwd: string): Promise<LfsPointers | undefined> {
   const filter = await git(cwd, [
@@ -45,7 +57,7 @@ export async function lfsPointersIn(cwd: string): Promise<LfsPointers | undefine
     "--get-regexp",
     "^filter\\.lfs\\.(process|smudge)$",
   ]).catch(() => "");
-  if (!filter) return undefined;
+  if (!filter || !(await holdsUnpushedWork(cwd, "HEAD"))) return undefined;
   const tracked = await git(cwd, ["ls-files", "-z", "--", ":(attr:filter=lfs)"], { trim: false });
   const files: string[] = [];
   let count = 0;

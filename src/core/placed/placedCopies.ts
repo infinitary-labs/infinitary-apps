@@ -252,6 +252,7 @@ export class PlacedCopies {
       download: (deviceId, taskId, ref, size, dir, file) =>
         this.download(deviceId, taskId, ref, size, dir, file),
       seed: (deviceId, taskId) => this.seed(deviceId, taskId),
+      sendLandingBranch: (...moving) => this.landingSeeds.sendBeforeMove(...moving),
       movingOrigin: (deviceId, taskId, repoId) => this.movingOrigin(deviceId, taskId, repoId),
     });
     this.away = new AwayCopies(options, {

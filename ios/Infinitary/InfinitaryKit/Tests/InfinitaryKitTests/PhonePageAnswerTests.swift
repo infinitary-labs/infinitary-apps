@@ -16,6 +16,11 @@ import Testing
         var answer = "null"
         init() { socket = home.connect() }
 
+        /// The first push after the welcome.
+        func push(_ channel: String, _ payload: String) {
+            socket.deliver("{\"t\":\"push\",\"seq\":1,\"channel\":\"\(channel)\",\"payload\":\(payload)}")
+        }
+
         func send(_ message: URLSessionWebSocketTask.Message) async throws {
             guard case .string(let text) = message,
                   let frame = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else { return }
@@ -72,17 +77,43 @@ import Testing
         })
         """
 
-    @Test(.timeLimit(.minutes(1))) func aPageIsHandedExactlyWhatTheComputerAnswered() async throws {
-        let computer = Computer()
+    /// A phone in reach of `computer`, which serves it its panels.
+    private func joined(_ computer: Computer) async throws -> ReadOnlySession {
         let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "Studio"),
                                       phone: nil, sampleHome: nil, dialer: { computer })
         session.start()
-        defer { session.stop() }
+        try await until("the computer in reach") { session.servesPanels && session.contact == "in-reach" }
+        return session
+    }
+
+    private func until(_ what: String, _ done: () -> Bool) async throws {
         let deadline = ContinuousClock.now + .seconds(20)
-        while !(session.servesPanels && session.contact == "in-reach") {
-            try #require(ContinuousClock.now < deadline, "The phone never reached the computer: \(session.contact), panels \(session.servesPanels)")
+        while !done() {
+            try #require(ContinuousClock.now < deadline, "Never saw \(what)")
             try await Task.sleep(for: .milliseconds(1))
         }
+    }
+
+    /// One update reaches the panels and every open card that reads live as one push, whose text is then written once for
+    /// them all: the same bytes in memory, not equal ones.
+    @Test(.timeLimit(.minutes(1))) func anUpdateIsOnePushForEveryPageThatHearsIt() async throws {
+        let computer = Computer()
+        let session = try await joined(computer)
+        defer { session.stop() }
+        var heard: [PhonePanelPush] = []
+        session.onPanelPush = { heard += $0 }
+        for _ in 0..<2 { _ = session.hearReads(push: { heard.append($0) }, resync: {}) }
+        computer.push("inf:cards", #"[{"id":"card-1","title":"Chart the sounding","body":"<p>Twelve fathoms.</p>","actions":[]}]"#)
+        try await until("the card list") { !heard.isEmpty }
+        #expect(heard.count == 3)
+        let places = heard.map { push in push.written.utf8.withContiguousStorageIfAvailable { $0.baseAddress } }
+        #expect(places.allSatisfy { $0 != nil && $0 == places[0] })
+    }
+
+    @Test(.timeLimit(.minutes(1))) func aPageIsHandedExactlyWhatTheComputerAnswered() async throws {
+        let computer = Computer()
+        let session = try await joined(computer)
+        defer { session.stop() }
         let page = try #require(JSContext())
         let same = try #require(page.evaluateScript(Self.same))
         let parse = try #require(page.evaluateScript("JSON.parse"))

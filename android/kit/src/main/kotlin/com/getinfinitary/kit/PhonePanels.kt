@@ -75,12 +75,12 @@ data class PhonePanel(
     val actsOutOfSight: Boolean get() = ownPresence || cardViews.isNotEmpty()
 
     /**
-     * Whether its page has a use for this push: one of the reads it declares hears it ([PhonePanelRequest.readPushes]), or
-     * it is a change to the panel's own store. A page is handed no other.
+     * Whether its page has a use for this push: one of the reads it declares hears it, or it is a change to the panel's
+     * own store. A page is handed no other.
      */
     fun hears(push: PhonePanelPush): Boolean {
         if (push.channel == PhonePanelPush.STORE) return push.payload["extensionId"].text == id
-        return (if (sql.isEmpty()) reads else reads + "sql").any { push.channel in PhonePanelRequest.readPushes[it].orEmpty() }
+        return push.serves(reads, sql)
     }
 
     /** One of the app's own panels, whose files come from `inf:plugins:app-panel-files`. */
@@ -378,6 +378,18 @@ data class PhonePanelPush(val channel: String, val payload: JsonElement) {
      * the UI thread ([PhonePanelHandover]).
      */
     internal val written: String by lazy { PhoneJson.write(PhoneJson.obj("channel" to JsonPrimitive(channel), "payload" to payload)) }
+
+    /** Whether one of these declared reads, or a declared view of the record, hears it ([PhonePanelRequest.readPushes]). */
+    fun serves(reads: List<String>, sql: List<String>): Boolean =
+        (if (sql.isEmpty()) reads else reads + "sql").any { channel in PhonePanelRequest.readPushes[it].orEmpty() }
+
+    /**
+     * Whether a card's page hears it: [grant] is what its body's script may read now ([PhoneCardReads.granted]), and
+     * [followsDirections] says the page follows the standing directions the body names.
+     */
+    fun serves(grant: JsonObject, followsDirections: Boolean): Boolean =
+        serves(grant["reads"].list.mapNotNull { it.text }, grant["sql"].list.mapNotNull { it.text }) ||
+            followsDirections && channel in PhoneCardDirection.pushes
 
     companion object {
         /** The channel of a change to a panel's store, which names its panel (`extensionId`). */

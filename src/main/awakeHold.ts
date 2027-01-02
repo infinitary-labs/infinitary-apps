@@ -59,6 +59,12 @@ export function electronAwakePort(options: {
   };
   const hear = () => {
     ready = true;
+    // The first powerMonitor listener asks logind for a sleep lock. A normal
+    // user without polkit is refused, and Chromium logs that refusal on
+    // stderr once the app is ready, while a work join is still asking
+    // (infinitary-labs/infinitary-apps#2496). Electron's Linux typings list
+    // neither event.
+    if (platform === "linux") return;
     electron.powerMonitor.on("on-ac", tell);
     electron.powerMonitor.on("on-battery", tell);
   };

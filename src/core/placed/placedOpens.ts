@@ -176,6 +176,7 @@ export class PlacedOpens {
       takes: this.reach.takes,
       project: this.options.tasks.get(spec.owner)?.projectId ?? null,
       taskKey: this.options.tasks.get(spec.owner)?.key,
+      taskName: this.options.tasks.get(spec.owner)?.shortTitle ?? undefined,
     });
     // The home's set reaches it before a conversation that reads it opens (a failed send keeps it).
     if (spec.personalResources) await this.reach.personal?.bring(deviceId);
@@ -196,7 +197,8 @@ export class PlacedOpens {
       task,
       refresh ? { ...placedSpec, fresh: true } : placedSpec,
     );
-    if ("notOpened" in outcome) throw new NothingOpenedThere(outcome.notOpened, outcome.leftOut);
+    if ("notOpened" in outcome)
+      throw new NothingOpenedThere(outcome.notOpened, outcome.leftOut, outcome.folderMissing);
     if (!("state" in outcome)) throw new NeedsNewConversation(task);
     const { state } = outcome;
     placed.reopening = undefined;

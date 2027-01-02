@@ -20,6 +20,7 @@ import {
   type QuotaProviderView,
   type QuotaSnapshotView,
 } from "@shared/quota";
+import { type SignInState, signInStates } from "@shared/signInState";
 import type { LimitRefusal } from "@shared/signIns";
 import { claudeFolderOf, type OwnAccounts } from "../accounts/ownAccounts";
 import { ANTIGRAVITY_MODELS } from "../antigravity/antigravityModels";
@@ -44,7 +45,7 @@ import {
   effectiveFromProvider,
   heldReadingNote,
   limitingResetOf,
-  modelGroupRooms,
+  modelGroupLimits,
 } from "./catalog";
 import { stampSnapshot } from "./creditsSwitch";
 import { createFixtureRefresh } from "./fixture";
@@ -555,6 +556,7 @@ export function startHomeQuota(options: {
       allowance: quota.latest(),
       limitRefused: allowance.refusedForLimit(),
       readerless: customTokenConnectionsWithoutReader(vault),
+      signIns: signInStates(vault.viewsNow(), quota.latest()?.providers, Date.now()),
     },
     ...allowanceOfComputers(options.computers?.() ?? []),
   ];
@@ -672,8 +674,10 @@ export function allowanceLine(
 
 /**
  * What `allowanceLine` says as typed state, one entry per subject it names:
- * whether it has run out, is held or keeps going on credits, and an unread
- * account's limit refusal and reader offer. A percentage or a reading's age
+ * its sign-in, whether its allowance could be read, has run out, is held or
+ * keeps going on credits, and an unread account's limit refusal and reader offer. An account whose limits each name
+ * their models also says which limits it still has a current reading of, so one
+ * that ends its cycle leaves the held line too. A percentage or a reading's age
  * is not state, so the first mate's context sends the line again only when
  * one of these moves (INF-16819).
  */
@@ -697,6 +701,7 @@ function allowanceParts(
         limitRefusedAt: (accountId) =>
           computer.limitRefused.find((refusal) => refusal.accountId === accountId)?.at,
         customTokenConnections: computer.readerless,
+        signIns: computer.signIns,
       },
       zone,
       computer.where,
@@ -710,6 +715,8 @@ export type ReaderFacts = {
   limitRefusedAt: (accountId: string) => number | undefined;
   /** Enabled custom connections on that computer with a token command and no allowance reader. */
   customTokenConnections?: readonly CustomTokenConnection[];
+  /** Each account's sign-in on that computer, by its id. */
+  signIns?: ReadonlyMap<string, SignInState> | undefined;
 };
 
 /**
@@ -734,6 +741,15 @@ export function quotaContextLine(
 /** One subject of the allowance line: its words, and the typed state they say. */
 type LinePart = { text: string; state: Record<string, unknown> };
 
+/** The rows a reading was tried for: a paused account's (`skipped`) and one nothing reads are neither. */
+const TRIED: readonly QuotaProviderView["status"][] = [
+  "ok",
+  "auth_required",
+  "rate_limited",
+  "unavailable",
+  "error",
+];
+
 /** One computer's part of the allowance line, its subjects followed by `where` when it is given. */
 function lineParts(
   snapshot: QuotaSnapshotView | undefined,
@@ -744,29 +760,54 @@ function lineParts(
   const now = Date.now();
   const on = where ? ` ${where}` : "";
   const providers = snapshot?.providers ?? [];
+  const signInOf = (provider: QuotaProviderView) =>
+    provider.accountId === undefined ? undefined : readers?.signIns?.get(provider.accountId);
   const parts = providers
-    .filter((provider) => provider.status === "ok")
+    .filter((provider) => TRIED.includes(provider.status))
     .flatMap((provider): LinePart[] => {
+      const signIn = signInOf(provider);
+      const signedState = signIn ? { signIn } : {};
+      const readAt =
+        provider.measuredAt === undefined
+          ? undefined
+          : // i18n-exempt: the first mate's context, read by its model, never shown as is.
+            `read ${formatServedLocalTime(provider.measuredAt, zone)}`;
+      // Two facts, never one: a reading that failed says nothing of the sign-in.
+      const facts = (read = readAt) => {
+        const said = [signIn, read].filter(Boolean);
+        return signIn ? ` (${said.join(", ")})` : "";
+      };
       const effective = effectiveFromProvider(provider, now);
       const subject = `${
         provider.accountLabel ? `${provider.provider}/${provider.accountLabel}` : provider.provider
       }${on}`;
       if (typeof effective.effectivePercentRemaining !== "number") {
-        // Every limit names its models, so each group's room stands alone.
-        const groups = modelGroupRooms(provider, now).map(({ group, percent, resetsAtMs }) => {
+        // Every limit names its models, so each stands alone under its own label.
+        const limits = modelGroupLimits(provider, now);
+        const words = limits.map(({ label, percent, resetsAtMs }) => {
           const reset =
             percent <= 0 && resetsAtMs !== undefined
               ? // i18n-exempt: the first mate's context, read by its model, never shown as is.
                 ` (resets ${formatServedLocalTime(resetsAtMs, zone)})`
               : "";
-          // i18n-exempt: the first mate's context, read by its model, never shown as is.
-          return `${group} models ${Math.round(percent)}%${reset}`;
+          return `${label} ${Math.round(percent)}%${reset}`;
         });
-        const out = modelGroupRooms(provider, now)
-          .filter(({ percent }) => percent <= 0)
-          .map(({ group }) => group);
-        return groups.length > 0
-          ? [{ text: `${subject} ${groups.join(", ")}`, state: { subject, out } }]
+        const out = limits.filter(({ percent }) => percent <= 0).map(({ id }) => id);
+        if (words.length > 0)
+          return [
+            {
+              text: `${subject} ${words.join(", ")}${facts()}`,
+              state: { subject, ...signedState, limits: limits.map(({ id }) => id), out },
+            },
+          ];
+        return signIn
+          ? [
+              {
+                // i18n-exempt: the first mate's context, read by its model, never shown as is.
+                text: `${subject} unknown${facts(readAt ? `last ${readAt}` : "never read")}`,
+                state: { subject, ...signedState, unread: true },
+              },
+            ]
           : [];
       }
       const priority =
@@ -784,9 +825,10 @@ function lineParts(
         resetAt === undefined ? "" : ` (resets ${formatServedLocalTime(resetAt, zone)})`;
       return [
         {
-          text: `${subject} ${Math.round(effective.effectivePercentRemaining)}%${priority}${credits}${held}${reset}`,
+          text: `${subject} ${Math.round(effective.effectivePercentRemaining)}%${priority}${credits}${held}${reset}${facts(held ? "" : readAt)}`,
           state: {
             subject,
+            ...signedState,
             out: effective.effectivePercentRemaining <= 0,
             credits: effective.onCredits === true,
             held: effective.heldReadingAt !== undefined,
@@ -794,12 +836,17 @@ function lineParts(
         },
       ];
     });
-  const formatUnread = (subject: string, id: string, detail: string): LinePart => {
+  const formatUnread = (
+    subject: string,
+    id: string,
+    detail: string,
+    signIn?: SignInState,
+  ): LinePart => {
     const refused = readers?.limitRefusedAt(id);
     const offer = readers?.offers[id];
     // i18n-exempt: the first mate's context, read by its model, never shown as is.
     const text = [
-      `${subject} not measured (account ${id}: ${detail}`,
+      `${subject} not measured (account ${id}: ${detail}${signIn ? `, ${signIn}` : ""}`,
       // A time, never an age, so the line changes with the fact and not the clock.
       refused !== undefined ? `, refused for its limit at ${new Date(refused).toISOString()}` : "",
       `, reader offer ${offer ? offer.state : "none"}; ${inSeatCommands(READER_OFFER_WHEN)})`,
@@ -809,6 +856,7 @@ function lineParts(
       state: {
         subject,
         account: id,
+        ...(signIn ? { signIn } : {}),
         detail,
         refused: refused ?? null,
         offer: offer?.state ?? null,
@@ -828,7 +876,12 @@ function lineParts(
         provider.accountLabel ? `${provider.provider}/${provider.accountLabel}` : provider.provider
       }${on}`;
       // i18n-exempt: the first mate's context, read by its model, never shown as is.
-      return formatUnread(subject, id, "Claude Code access with no allowance reader");
+      return formatUnread(
+        subject,
+        id,
+        "Claude Code access with no allowance reader",
+        signInOf(provider),
+      );
     });
   const unreadCustom = (readers?.customTokenConnections ?? []).map((connection) => {
     const subject = `${

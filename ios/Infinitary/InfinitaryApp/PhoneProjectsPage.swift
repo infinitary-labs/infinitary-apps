@@ -70,15 +70,15 @@ struct PhoneProjectsView: View {
                                 .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space3)
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
                             }
-                            .buttonStyle(PhoneRowStyle()).allowsHitTesting(places.add != nil).phoneStop(Self.stop(group, row), ring)
-                            .accessibilityIdentifier(Self.stop(group, row))
+                            .buttonStyle(PhoneRowStyle()).allowsHitTesting(places.add != nil)
+                            .accessibilityIdentifier(Self.stop(group, row)).phoneStop(Self.stop(group, row), ring)
                         }
                     }
                 }
                 if let add = places.add {
                     PhoneChoiceRow {
-                        Button(add) { signIn(group) }.buttonStyle(PhoneChoiceStyle(.secondary)).phoneStop(Self.add(group), ring)
-                            .accessibilityIdentifier(Self.add(group))
+                        Button(add) { signIn(group) }.buttonStyle(PhoneChoiceStyle(.secondary))
+                            .accessibilityIdentifier(Self.add(group)).phoneStop(Self.add(group), ring)
                     }
                 }
             }

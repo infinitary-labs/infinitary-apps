@@ -802,7 +802,7 @@ struct PhoneSettingsSheet: View {
                     if let terminal = secrets.approvals?.terminal {
                         Text(PhoneMessages.phoneSettingsApprovalRunThere(computer: session.mac.name))
                             .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
-                        ApprovalCommand(command: terminal.command)
+                        PhoneCommandLine(command: terminal.command, tag: "approval-command", copyTag: "approval-copy")
                         Text(PhoneMessages.phoneSettingsApprovalSameCode())
                             .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
                     } else {
@@ -860,40 +860,6 @@ struct PhoneSettingsSheet: View {
             .disabled(secrets.busy || !session.canChange)
             .accessibilityIdentifier("approval-set-up")
     }
-}
-
-/// The line to run in the computer's terminal, drawn as a card's text to take out is: in a box, wrapping beside a small
-/// Copy in its top corner, which reads Copied for a moment (`docs/card-authoring.md`, "Text to take out").
-private struct ApprovalCommand: View {
-    let command: String
-    @State private var copied = false
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            Text(command).font(PhoneFont.data).foregroundStyle(PhoneTheme.text)
-                .textSelection(.enabled).environment(\.layoutDirection, .leftToRight)
-                .accessibilityIdentifier("approval-command")
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, PhoneTheme.space3)
-            Button { UIPasteboard.general.string = command; copied = true } label: {
-                Text(copied ? PhoneMessages.cardNoteCopied() : PhoneMessages.cardNoteCopy())
-                    .font(PhoneFont.caption).foregroundStyle(copied ? PhoneTheme.ok : PhoneTheme.secondary)
-                    .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 2)
-                    .background(PhoneTheme.raised, in: shape).overlay { shape.strokeBorder(PhoneTheme.line) }
-                    .padding(.horizontal, PhoneTheme.space2).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.borderless).accessibilityIdentifier("approval-copy")
-        }
-        .padding(.leading, PhoneTheme.space3)
-        .background(PhoneTheme.panel, in: shape).overlay { shape.strokeBorder(PhoneTheme.line) }
-        .task(id: copied) {
-            guard copied else { return }
-            try? await Task.sleep(for: .seconds(1.5))
-            copied = false
-        }
-    }
-
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: PhoneTheme.controlRadius, style: .continuous) }
 }
 
 /// Offers its one view at most `most` points across, so a toolbar item, which offers any width, still cuts a long word off.

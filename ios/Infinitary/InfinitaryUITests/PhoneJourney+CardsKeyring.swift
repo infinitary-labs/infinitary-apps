@@ -22,6 +22,7 @@ extension PhoneJourney {
         XCTAssertTrue(state.waitForPresence(timeout: 20), app.debugDescription)
         XCTAssertEqual(state.label, "Test Mac mini has no secret store. Install GNOME Keyring there with this line:")
         let line = app.staticTexts["keyring-install"].label
+        XCTAssertTrue(app.buttons["keyring-copy"].exists, app.debugDescription)
         picture("0-keyring-no-store")
         let installed = try await home("keyring-install", budget: 300)
         XCTAssertEqual(installed["ran"] as? String, line, "\(installed)")

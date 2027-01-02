@@ -1,6 +1,8 @@
 package com.getinfinitary.app
 
 import android.app.Application
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,6 +32,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.test.core.app.ApplicationProvider
 import com.getinfinitary.kit.ApprovalKey
 import com.getinfinitary.kit.ApprovalKeys
 import com.getinfinitary.kit.JoinedMac
@@ -341,6 +344,18 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("keyring-password").assertDoesNotExist()
         compose.onNodeWithTag("approval-switch").assertDoesNotExist()
         picture("keyring-install-line-$look")
+
+        // One press copies the line, and the word it shows for a moment takes no room from the line beside it.
+        val copy = compose.onNodeWithTag("keyring-copy").assertTextEquals(PhoneMessages.`cardNoteCopy`())
+        val room = copy.fetchSemanticsNode().boundsInRoot
+        compose.mainClock.autoAdvance = false
+        copy.performClick()
+        val copied = frames(60) { compose.onAllNodesWithText(PhoneMessages.`cardNoteCopied`()).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("The press never read Copied", copied)
+        assertEquals(room, copy.fetchSemanticsNode().boundsInRoot)
+        compose.mainClock.autoAdvance = true
+        val clipboard = ApplicationProvider.getApplicationContext<Context>().getSystemService(ClipboardManager::class.java)
+        assertEquals("sudo apt install gnome-keyring libsecret-1-0", clipboard.primaryClip?.getItemAt(0)?.text?.toString())
 
         // Once the line ran there, Check again reads what the store needs next.
         val noStore = store

@@ -55,10 +55,7 @@ struct PhoneKeyringForm: View {
     }
 
     @ViewBuilder private func installLine(_ line: String, restarts: Bool) -> some View {
-        Text(line).font(PhoneFont.data).foregroundStyle(PhoneTheme.text).textSelection(.enabled)
-            .environment(\.layoutDirection, .leftToRight)
-            .padding(PhoneTheme.space3).frame(maxWidth: .infinity, alignment: .leading).phoneInput()
-            .accessibilityIdentifier("keyring-install")
+        PhoneCommandLine(command: line, tag: "keyring-install", copyTag: "keyring-copy")
         if restarts {
             Text(PhoneMessages.phoneSecretsKeyringInstallRestart(computer: session.mac.name))
                 .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)

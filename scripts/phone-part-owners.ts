@@ -101,6 +101,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneCardBring.swift",
     // The keyring password's form, on an ask's face, in Settings and under the message box (PhoneCardFoot.swift).
     "ios/Infinitary/InfinitaryApp/PhoneKeyringForm.swift",
+    // Its install line, and the approvals page's line, each with Copy.
+    "ios/Infinitary/InfinitaryApp/PhoneCommandLine.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneKeyring.swift",
     // Share new version sits on every card's face beside its buttons too (PhoneCardFoot.swift).
     "ios/Infinitary/InfinitaryApp/PhoneCardNewVersions.swift",

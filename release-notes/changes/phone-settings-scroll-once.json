@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-settings-scroll-once",
+      "reason": "Tests only: the phone journeys' scroll steps in Settings stop reading the screen once the row they look for shows, and a control under the title bar is scrolled clear before it is pressed; nothing a person sees changes."
+    }
+  ]
+}

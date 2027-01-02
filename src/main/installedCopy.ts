@@ -1,4 +1,5 @@
 import { setTimeout as pause } from "node:timers/promises";
+import { keepTerminals } from "@core/terminals/leaving";
 import { app } from "electron";
 import { hostPlatform } from "../core/platform";
 import { REMOVED_PROGRAM, runningFile } from "../core/runningFile";
@@ -48,6 +49,7 @@ export function runsReplacedCopy(): boolean {
 /** Starts the installed copy once this process ended, which the caller does next. */
 export function startInstalledCopy(args: readonly string[]): void {
   console.warn("[app] another copy is installed in place of this one; starting it");
+  keepTerminals(true);
   app.relaunch({ args: [...args.filter((arg) => arg !== FROM_INSTALLED_ARG), FROM_INSTALLED_ARG] });
 }
 

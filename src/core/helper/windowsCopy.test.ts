@@ -1,9 +1,10 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { accessLists, WINDOWS_USER, windowsZip, zipTar } from "../../../tests/helpers/windowsZip";
 import type { AccessRun } from "../storage/ownerOnly";
+import { holderRecordPath, SERVICE_HOLDERS } from "../terminals/holder/holderLine";
 import {
   isWindowsCopy,
   startOutsideTask,
@@ -95,6 +96,25 @@ describe("a Windows PC's own copy", () => {
     expect(existsSync(dirname(old))).toBe(false);
     expect(existsSync(kept)).toBe(true);
     expect(existsSync(others)).toBe(true);
+  });
+
+  it("keeps the copy open terminals still run from, until the program that holds them has gone", async () => {
+    const copies = copiesAt(accessLists(OWNER_ONLY));
+    const work = join(scratchDir("work-"), "work");
+    const held = await unpackWindowsCopy(copies, "release", work, windowsZip("0.1.20"));
+    const kept = await unpackWindowsCopy(copies, "release", work, windowsZip("0.1.29"));
+    const record = holderRecordPath(join(work, SERVICE_HOLDERS), "0a1b2c3d");
+    mkdirSync(dirname(record), { recursive: true });
+    const holder = { protocol: 1, build: "0.1.20", port: 1, key: "k".repeat(32), program: held };
+    writeFileSync(record, JSON.stringify({ ...holder, pid: process.pid }));
+
+    await sweepWindowsCopies(copies, "release", work, kept);
+    expect(existsSync(held)).toBe(true);
+
+    rmSync(record);
+    await sweepWindowsCopies(copies, "release", work, kept);
+    expect(existsSync(dirname(held))).toBe(false);
+    expect(existsSync(kept)).toBe(true);
   });
 });
 

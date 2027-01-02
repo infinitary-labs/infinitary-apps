@@ -1,14 +1,19 @@
 import { homedir } from "node:os";
+import { join } from "node:path";
 import { hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
-import type { HolderHost } from "@core/terminals/holder/heldShells";
+import { HeldShells, type HolderHost } from "@core/terminals/holder/heldShells";
 import { HOLDER_LEAVE_MS, holdTerminals } from "@core/terminals/holder/holder";
+import { WINDOW_HOLDERS } from "@core/terminals/holder/holderLine";
 import { type HolderStart, holderHost } from "@core/terminals/holder/startHolder";
+import { keepTerminals, terminalsKept } from "@core/terminals/leaving";
 import { loadTerminalParts } from "@core/terminals/terminals";
 import { findOnPath } from "@core/userBin";
 import { settingFrom } from "@shared/envSettings";
 import { app } from "electron";
 import { envForReplacedAppImage } from "./appImageRestart";
+import type { UpdateRestart } from "./host/macUpdates";
+import type { Shell } from "./shell";
 import { onStopSignals } from "./stopSignals";
 import { type WorkContext, workContext } from "./workContext";
 
@@ -46,6 +51,42 @@ export function terminalHolderHost(
     env: () => envForReplacedAppImage(hostEnv(), process.env.APPDIR),
     ...(found ? { outside: found } : {}),
   });
+}
+
+/** The shells a window opens beside the first mate it controls. */
+export const windowShells = (dataDir: string, work: WorkContext): HeldShells =>
+  new HeldShells(join(dataDir, WINDOW_HOLDERS), terminalHolderHost(dataDir, work));
+
+/**
+ * What this computer's terminals run in, and the shell's ends for an update,
+ * which leave them running; an update let go puts back what a quit does to them.
+ */
+export function terminalsThroughUpdate(
+  shell: () => Pick<Shell, "quitForUpdate" | "updateNotReplaced">,
+  dataDir: string,
+  work: WorkContext,
+): { terminals: HolderHost; updateRestart: UpdateRestart } {
+  let before = terminalsKept();
+  return {
+    terminals: terminalHolderHost(dataDir, work),
+    updateRestart: {
+      prepare: async (stillWanted) => {
+        before = terminalsKept();
+        keepTerminals(true);
+        let ended = false;
+        try {
+          ended = await shell().quitForUpdate(stillWanted);
+        } finally {
+          if (!ended) keepTerminals(before);
+        }
+        return ended;
+      },
+      notReplaced: () => {
+        keepTerminals(before);
+        return shell().updateNotReplaced();
+      },
+    },
+  };
 }
 
 /** This app as the holder itself, until its last terminal is over. */

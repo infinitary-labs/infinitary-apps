@@ -229,6 +229,8 @@ export class RunLife {
       privacy,
       readers,
     } = deps;
+    // Its service manager or its person starts it again; a window the person quits is over.
+    keepTerminals(true);
     const observed = (keychain: RunEnvironment["keychain"]) =>
       runEnvironment({
         platform: hostPlatform(),

@@ -1040,7 +1040,7 @@ export class ChangeChecks {
       !pinned &&
       contributesUpstream(record.delivery?.contribution) &&
       record.delivery?.checkTarget?.opened === true &&
-      record.delivery.contributionState?.number === record.delivery.checkTarget.number &&
+      record.delivery.checkTarget.repoId === undefined &&
       pull?.number === record.delivery.checkTarget.number;
     if (!pinned && !openedOther) return pull;
     if (pinned && forge.kind === "github") {

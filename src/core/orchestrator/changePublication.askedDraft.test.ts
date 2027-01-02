@@ -308,7 +308,9 @@ describe("an upstream contribution asked for as a draft", () => {
       base: "main",
       updatedAt: "2026-12-30T12:00:00Z",
     });
-    await service.checkTool.checkForCrew(task.id);
+    const otherCheck = await service.checkTool.checkForCrew(task.id);
+    const otherChangeId = otherCheck.match(/"change":\{"id":"([^"]+)"/)?.[1];
+    if (!otherChangeId) throw new Error(`Missing change_id in check output: ${otherCheck}`);
     const afterOtherReadied = tasks.get(task.id);
     if (!afterOtherReadied) throw new Error("The task record was lost.");
     expect(afterOtherReadied.delivery?.contributionState?.draft).toBeUndefined();
@@ -362,6 +364,52 @@ describe("an upstream contribution asked for as a draft", () => {
     await service.checkTool.checkForCrew(task.id);
     expect(forge.calls.filter((call) => call.startsWith("markReady"))).toHaveLength(1);
     expect((forge.change as ForgeChange | null)?.draft).toBe(false);
+
+    // Re-selecting the first draft via check_change refreshes contributionState back to #42 (draft)
+    // even though contributionState held #43 from the task's own branch.
+    forge.change = {
+      number: 42,
+      url: "https://github.com/examples/project/pull/42",
+      branch: otherBranch,
+      headSha: head,
+      title: "fix: open from another branch",
+      draft: true,
+    };
+    forge.pull = async (number) => ({
+      number,
+      url: "https://github.com/examples/project/pull/42",
+      state: "open",
+      merged: false,
+      readiness: "draft",
+      headSha: head,
+      base: "main",
+      updatedAt: "2026-12-30T12:05:00Z",
+    });
+    await service.checkTool.checkForCrew(task.id, { change: otherChangeId });
+    seedDelivery(tasks, task.id, {
+      checks: {
+        headSha: head,
+        prNumber: 42,
+        items: [{ name: "test", state: "success" }],
+        complete: true,
+        absenceDeclared: false,
+      },
+    });
+    const reselected = tasks.get(task.id);
+    if (!reselected) throw new Error("The task record was lost.");
+    expect(reselected.delivery?.contributionState).toMatchObject({
+      number: 42,
+      state: "open",
+      draft: true,
+    });
+    expect(deriveWorkPosture(reselected, () => idleFacts)).toEqual({
+      state: "idle",
+      reason: "captain",
+      contributionDraft: true,
+    });
+    expect(contributionStatusLine(reselected)).toContain(
+      saidMark(said("taskPostureContributionDraft"), "strong"),
+    );
   });
 
   it("saves askedDraft when updating an already-open draft without a saved story", async () => {

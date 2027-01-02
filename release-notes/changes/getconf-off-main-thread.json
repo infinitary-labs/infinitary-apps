@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "getconf-off-main-thread",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Infinitary no longer pauses once as it starts on a busy Linux computer",
+      "body": "On a Linux computer with many programs running, Infinitary could stop answering for as long as about a second soon after it started, while it first checked which programs were running. It now does that step of the check in the background, so starting no longer holds the app up.",
+      "noPicture": "Nothing on screen changed; the app only stops pausing once as it starts.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

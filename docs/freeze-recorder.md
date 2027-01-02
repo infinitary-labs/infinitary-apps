@@ -478,6 +478,11 @@ Two kinds of program still start on the main thread, so the wait stays possible 
   These are the model clients, crew background commands, hooks and links to other computers.
   The folder watch and the git that streams a project or a large file are here too.
 - One that runs once in a while, such as a version check or an installer.
+  Linux's `getconf` is the exception:
+  the first program scan starts it on the program thread twice,
+  once for the page size and once for the clock ticks,
+  and a later scan starts it again only for a read that failed.
+  Its cost was the start, not the end: on a busy Linux computer, starting it held the main thread 27 to 798 ms (issue 3167).
 
 INF-19722 measured what that leaves, over 24 minutes on a busy Mac where the main thread still ran everything.
 Of about 44,000 programs it could name, 42,000 were gits: 240 took 50 ms or more to finish ending, the slowest 502 ms.

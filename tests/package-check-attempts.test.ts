@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { hostEnv } from "../src/core/hostEnv";
+import { packageTimeoutPath } from "./helpers/packageTimeout";
 import { scratchDir } from "./helpers/scratchDirs";
 
 const outcomes = { success: 0, failure: 42, stall: 124 } as const;
@@ -40,7 +41,7 @@ it.for(names.flatMap((first) => names.map((second) => [first, second] as const))
         first,
         second,
       ],
-      { encoding: "utf8", env: hostEnv(), timeout: 4000 },
+      { encoding: "utf8", env: { ...hostEnv(), PATH: packageTimeoutPath() }, timeout: 4000 },
     );
     expect(result.error).toBeUndefined();
     expect(result.stdout.trim().split("\n")).toEqual(
@@ -133,7 +134,7 @@ it("retries a failed zypper call from the host that serves openSUSE's files itse
       encoding: "utf8",
       env: {
         ...hostEnv(),
-        PATH: `${bin}:${hostEnv().PATH}`,
+        PATH: packageTimeoutPath(bin),
         READINGS: readings,
         PACKAGE_CHECK_ROOT: root,
       },
@@ -218,7 +219,7 @@ it("retries a pacman call the limit ended past the database lock it left", () =>
       encoding: "utf8",
       env: {
         ...hostEnv(),
-        PATH: `${bin}:${hostEnv().PATH}`,
+        PATH: packageTimeoutPath(bin),
         READINGS: readings,
         PACKAGE_CHECK_ROOT: root,
       },
@@ -279,7 +280,7 @@ it("retries a pacman call after syncing the databases a replaced package left st
       encoding: "utf8",
       env: {
         ...hostEnv(),
-        PATH: `${bin}:${hostEnv().PATH}`,
+        PATH: packageTimeoutPath(bin),
         READINGS: readings,
         PACKAGE_CHECK_ROOT: root,
       },
@@ -371,7 +372,7 @@ it("retries a pacman call the limit ended from the fastest listed mirror", async
       {
         env: {
           ...hostEnv(),
-          PATH: `${bin}:${hostEnv().PATH}`,
+          PATH: packageTimeoutPath(bin),
           READINGS: readings,
           PACKAGE_CHECK_ROOT: root,
         },
@@ -423,7 +424,7 @@ it("retries a dnf call with a floor that moves a slow download to the next mirro
     ["scripts/package-check-attempts.sh", "0.5s", "dnf", "install", "-y", rpm],
     {
       encoding: "utf8",
-      env: { ...hostEnv(), PATH: `${bin}:${hostEnv().PATH}`, READINGS: readings },
+      env: { ...hostEnv(), PATH: packageTimeoutPath(bin), READINGS: readings },
       timeout: 4000,
     },
   );

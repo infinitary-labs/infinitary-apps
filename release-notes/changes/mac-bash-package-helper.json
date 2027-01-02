@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "mac-bash-package-helper",
+      "reason": "Repository's own scripts and tests: the package install helper of the Linux check machines and five test files that failed on a Mac now run there; nothing in the app changes."
+    }
+  ]
+}

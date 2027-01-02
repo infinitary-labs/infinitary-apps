@@ -63,7 +63,7 @@ import { cardReadyForCommands, cardStage } from "./cardStage";
 import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
 import { callRefusal, mainMessageRefusal } from "./composer";
 import { landLostFocus, typingWhereFocusRested } from "./focusLanding";
-import { available, modalOpen } from "./focusRecovery";
+import { available, drawn, modalOpen } from "./focusRecovery";
 import { checkHomeUpdate, homeLeads, useHomeUpdateState } from "./homeUpdateState";
 import { pressInterrupt } from "./interrupt";
 import { sendForAnswer } from "./predictedCards";
@@ -179,10 +179,11 @@ function whenReady(ready: () => boolean, then: () => void, frames = 30): void {
   if (frames > 0) requestAnimationFrame(() => whenReady(ready, then, frames - 1));
 }
 
+const inShown = (entryId: string, selector: string) =>
+  `[data-card-layer] [data-stage-entry="shown"][data-stage-entry-id="${CSS.escape(entryId)}"] ${selector}`;
+
 function shownPart(entryId: string, selector: string): HTMLElement | null {
-  const part = document.querySelector<HTMLElement>(
-    `[data-card-layer] [data-stage-entry="shown"][data-stage-entry-id="${CSS.escape(entryId)}"] ${selector}`,
-  );
+  const part = document.querySelector<HTMLElement>(inShown(entryId, selector));
   return part && available(part) ? part : null;
 }
 
@@ -318,6 +319,8 @@ const cardButton = (cardId: string) =>
   shownPart(cardId, `${CARD_BUTTONS} button:enabled`) ??
   answerDoneButton(cardId);
 
+const CHOICE_BARS = `:is(${CARD_BUTTONS}, [data-record-footer])`;
+
 /**
  * Presses the shown card's nth choice (`choiceOrder`), the click the pointer
  * would make, saying that `command` pressed it and how it came (./pressInput).
@@ -326,8 +329,9 @@ function pressCardChoice(index: number, command: ShellCommandId, via: CommandVia
   const s = useShellStore.getState();
   const entryId = shownEntry(s)?.id;
   if (!entryId || !cardReadyForCommands(s, entryId)) return;
-  // Decline may stand beside the field (`useFooterLift`).
-  const button = shownPart(entryId, `${CARD_BUTTONS} [data-card-choice="${index}"]`);
+  // Decline may stand beside the field (`useFooterLift`); a task record's
+  // buttons are its own bar's.
+  const button = shownPart(entryId, `${CHOICE_BARS} [data-card-choice="${index}"]`);
   if (button) pressForCommand(button, command, via);
 }
 
@@ -1000,6 +1004,15 @@ function windowFacts(s: ShellState): WindowFacts {
     cardsBuildSettings: (() => {
       const id = shownEntry(useShellStore.getState())?.id;
       return !!id && buildMenuChevron(id) !== null;
+    })(),
+    // A disabled button keeps its place and key, as a card's action does.
+    recordChoices: (() => {
+      const id = shownEntry(useShellStore.getState())?.id;
+      if (!id) return 0;
+      const buttons = document.querySelectorAll(
+        inShown(id, "[data-record-footer] [data-card-choice]"),
+      );
+      return [...buttons].filter(drawn).length;
     })(),
     taskCloseDone: (() => {
       const id = shownEntry(useShellStore.getState())?.id;

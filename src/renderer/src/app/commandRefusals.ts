@@ -143,6 +143,8 @@ export type WindowFacts = {
   cardsBuildSettings?: boolean;
   /** The shown record offers Close as done (INF-3169's plan, piece 3). */
   taskCloseDone?: boolean;
+  /** How many of the shown task record's buttons a choice key presses. */
+  recordChoices?: number;
   /**
    * Edit tags can run: the shown record, card or task tab belongs to a task
    * whose project has tags or that carries tags.
@@ -277,11 +279,13 @@ function choiceRefusal(s: RefusalState, facts: WindowFacts, index: number): stri
   if (s.recording) return m.refuseARecordingIsRunning();
   const entry = shownEntry(s);
   if (!entry) return m.refuseNoCardIsShown();
-  // A live note's one button counts as its only choice (INF-2794).
-  const choices =
-    entry.actions.length ||
-    ("noteDone" in entry && entry.noteDone ? 1 + (facts.answersToSend ? 1 : 0) : 0);
-  if (isHeldEntry(entry) || choices === 0) return m.refuseThisCardHasNoButtons();
+  // A held entry's only choices are its task record's buttons; a live note's
+  // one button counts as its only choice (INF-2794).
+  const choices = isHeldEntry(entry)
+    ? (facts.recordChoices ?? 0)
+    : entry.actions.length ||
+      ("noteDone" in entry && entry.noteDone ? 1 + (facts.answersToSend ? 1 : 0) : 0);
+  if (choices === 0) return m.refuseThisCardHasNoButtons();
   if (index >= choices) return m.refuseThisCardHasNoSuchChoice();
   if (s.pendingCardActions[entry.id]) return m.refuseThisCardIsWorking();
   if (changesOff(s.thisMac) && isView(s.thisMac)) return changesOffWords(s.thisMac);

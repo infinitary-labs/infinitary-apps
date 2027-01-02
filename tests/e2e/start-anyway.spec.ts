@@ -1,6 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
+import { CARD_CHOICE_COMMANDS } from "../../src/shared/keyboard";
 import { startAnywayAsk } from "../../src/shared/recordBar";
 import type { TaskDetail } from "../../src/shared/tasks";
+import { hintOf } from "./desktop";
 import type { LaunchedApp } from "./launch";
 import { homeReading } from "./placementCpu";
 import { openRecord, recordCard } from "./rails";
@@ -56,6 +58,21 @@ async function readings(app: LaunchedApp): Promise<number> {
 async function focusedOn(page: Page, control: ReturnType<typeof boardTile>): Promise<void> {
   await expect.poll(() => boardFocusOn(page, control)).toBe(true);
 }
+
+/**
+ * Enter as a keyboard sends it to the app's window. A button is pressed by the
+ * character event, which `pressWindowKey` leaves out, and Playwright's
+ * keyboard does not pass through the app's main process.
+ */
+const pressEnterOnFocused = (app: LaunchedApp) =>
+  app.app.evaluate(({ BrowserWindow }) => {
+    const contents = BrowserWindow.getAllWindows().find((win) =>
+      win.webContents.getURL().startsWith("file:"),
+    )?.webContents;
+    if (!contents) throw new Error("App window missing");
+    for (const type of ["keyDown", "char", "keyUp"] as const)
+      contents.sendInputEvent({ type, keyCode: type === "char" ? "\r" : "Enter" });
+  });
 
 test("the captain starts a task that waits for room from its menu with the keyboard", {
   tag: MAC_ONLY_TAG,
@@ -140,14 +157,23 @@ test("the captain starts a task from its record at critical memory pressure, onc
     await openRecord(page, task.key, detail.id);
     const card = recordCard(page);
     await expect(card.locator('[data-record-next="start-anyway"]')).toBeVisible();
-    await card.locator('[data-record-slot="next"] button').click();
+    const next = card.locator('[data-record-slot="next"] button');
+    await expect(next.locator("[data-button-key]")).toHaveText(hintOf(CARD_CHOICE_COMMANDS[0]));
+    await pressWindowKey(app.app, "1", ["meta"]);
     const asking = card.locator('[data-record-confirm="start-anyway"]');
     await expect(asking).toHaveText(ask);
     expect(ask).toContain("is critically low on memory.");
 
+    // No number key answers the ask (docs/keyboard.md): neither starts the task or dismisses it.
+    await expect(next).toBeFocused();
+    await expect(card.locator("[data-card-choice]")).toHaveCount(0);
+    await pressWindowKey(app.app, "1", ["meta"]);
+    await pressWindowKey(app.app, "2", ["meta"]);
+    await expect(asking).toHaveText(ask);
+    await waitsForRoom(task, "critical");
+
     // Cancel, where Start now was pressed, starts nothing and puts the button back,
     // so a double click never passes the ask unread.
-    const next = card.locator('[data-record-slot="next"] button');
     await next.click();
     await expect(asking).toHaveCount(0);
     await next.dblclick();
@@ -169,8 +195,13 @@ test("the captain starts a task from its record at critical memory pressure, onc
     await expect(card).toHaveCount(0);
     await openRecord(page, task.key, detail.id);
     await expect(card.locator('[data-record-next="start-anyway"]')).toBeVisible();
-    await next.click();
-    await card.locator("[data-record-start-anyway-confirm]").click();
+    await pressWindowKey(app.app, "1", ["meta"]);
+    await expect(next).toBeFocused();
+    // Native keys from where the ask left focus: a helper that focuses the button would not
+    // show a keyboard can reach it.
+    await pressWindowKey(app.app, "Tab", ["shift"]);
+    await expect(card.locator("[data-record-start-anyway-confirm]")).toBeFocused();
+    await pressEnterOnFocused(app);
     await expectState(task, "started");
     expect((await task.detail()).placement).toMatchObject({ computerId: null, anyway: true });
     await endOneTurn(app);

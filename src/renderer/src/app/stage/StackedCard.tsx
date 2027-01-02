@@ -26,7 +26,6 @@ import { FSEVENTSD_RESTART_OP } from "@shared/hostOps";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { wordedCardText } from "@shared/i18n/said";
-import { CARD_CHOICE_COMMANDS } from "@shared/keyboard";
 import type { FrameAnswers } from "@shared/plugins/bridge";
 import type { Theme } from "@shared/preferences";
 import { hasModelMenu } from "@shared/reviewModels";
@@ -114,7 +113,7 @@ import { homeTakesBuildMenu, homeTakesBuildWaits } from "../buildSettings";
 import type { CardMount } from "../cardActions";
 import { endedUnsent } from "../cardDrafts";
 import { mainMessageRefusal } from "../composer";
-import { useCommandKeys } from "../keyHints";
+import { useChoiceKeys, useCommandKeys } from "../keyHints";
 import { pressInputOf } from "../pressInput";
 import {
   folderAddedWords,
@@ -276,12 +275,7 @@ export function StackedCard({
   const thereWords = (action: CardAction) =>
     isView(thisMac) ? doneThereWords(thisMac, action) : null;
   const noticeCovers = useConnectionNoticeCovers(offWords);
-  const choiceKeys = [
-    useCommandKeys(CARD_CHOICE_COMMANDS[0]),
-    useCommandKeys(CARD_CHOICE_COMMANDS[1]),
-    useCommandKeys(CARD_CHOICE_COMMANDS[2]),
-    useCommandKeys(CARD_CHOICE_COMMANDS[3]),
-  ];
+  const choiceKeys = useChoiceKeys();
   // Yeses that differ only in reach stand as one button and its menu, at the
   // default's place (primitives/cards-and-consent.md, "One Allow button with a
   // menu"). A yes a call's voice got ready is the one the button names until

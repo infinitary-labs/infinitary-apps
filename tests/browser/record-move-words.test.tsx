@@ -1,8 +1,11 @@
 import type { InvokeResponse } from "@shared/ipc";
+import { DEFAULT_SAVED_KEYMAP } from "@shared/keymap";
+import { PLATFORM_ATTRIBUTE } from "@shared/platform";
 import type { TaskDetail } from "@shared/tasks";
 import type { ThisMac } from "@shared/thisMac";
 import { beforeAll, beforeEach, expect, test } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
+import { InstalledKeymap } from "../../src/main/keyboard";
 import { type FakeBridge, fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import { openSize, openWindow } from "./window";
@@ -288,4 +291,162 @@ test("the Runs on row reads in the window's language", async () => {
 
   await openRecord("chart-older", { runsOn: { label: "Automatic", source: "project" } });
   await expect.poll(runsOn).toContain("Automatic");
+});
+
+/**
+ * No number key answers what a button of the bar asks (docs/keyboard.md), and
+ * the ask keeps both its buttons. The app's own journey for Start now's ask
+ * (`start-anyway.spec.ts`) needs a Mac short of memory, so it is held here too.
+ */
+test("Start now's ask keeps its confirm button and gives no button a number key", async () => {
+  await openRecord("chart-room", {
+    kind: "work",
+    status: "open",
+    startPolicy: "when-ready",
+    queueWait: {
+      line: "Waits for a computer with room.",
+      startNow: { computer: "Mac mini", short: "memory" },
+    },
+  });
+  const bar = () => inRecord("[data-record-footer]");
+  await expect.poll(() => bar()?.getAttribute("data-record-next")).toBe("start-anyway");
+  const start = inRecord('[data-record-slot="next"] button') as HTMLElement;
+  expect(start.getAttribute("data-card-choice")).toBe("0");
+  await userEvent.click(start);
+  await expect
+    .poll(() => inRecord("[data-record-confirm]")?.getAttribute("data-record-confirm"))
+    .toBe("start-anyway");
+  expect(inRecord('[data-record-slot="end"] [data-record-start-anyway-confirm]')).not.toBeNull();
+  expect(slot("next")).toEqual(["Abbrechen"]);
+  expect(bar()?.querySelectorAll("[data-card-choice]")).toHaveLength(0);
+});
+
+/**
+ * #2997 gives a record's buttons a card's number keys, which Linux and Windows
+ * write out as "Ctrl+1". Those words widen every button, and the card hides
+ * what runs past its edge. 568 px is the record beside one side panel at the
+ * window's first size (`threadGeometry.test.ts`).
+ */
+test("a narrow record with Ctrl keys keeps every footer button inside its card", async () => {
+  document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "linux");
+  const keymap = new InstalledKeymap(
+    {
+      keymap: () => ({ saved: DEFAULT_SAVED_KEYMAP, unreadable: false }),
+      setKeymap: () => {},
+      subscribe: () => () => {},
+    },
+    "ctrl",
+  );
+  // A window keeps the newest map it has, and it booted on version 1.
+  bridge.push("inf:keyboard:keymap", { ...keymap.current(), version: 2 });
+  // Under the first size, with the side panels folded, the record narrows with the window.
+  await page.viewport(600, 800);
+  const fields = { kind: "work", status: "active" } as const;
+  for (const [id, move] of [
+    ["chart-narrow", { ...fields, movable: true }],
+    [
+      "chart-narrow-waiting",
+      {
+        ...fields,
+        computerMove: {
+          from: "Mac mini",
+          to: "this computer",
+          state: "waiting",
+          waitingFor: ["Mac mini is in reach"],
+          toId: "this-mac",
+          leftBehind: "It continues from commit 9f3c2ab.",
+        },
+      },
+    ],
+  ] as const) {
+    await openRecord(id, move as Partial<TaskDetail>);
+    const record = () => document.querySelector<HTMLElement>(`[data-task-record="${id}"]`);
+    await expect
+      .poll(() => record()?.querySelector("[data-button-key]")?.textContent)
+      .toMatch("Ctrl");
+    // The stage brings the record it was just given to the front before it has its size.
+    await expect
+      .poll(
+        () => {
+          // A point in the record's head, which stays on screen however tall the footer grows.
+          const at = record()?.getBoundingClientRect();
+          const front =
+            at && record()?.contains(document.elementFromPoint(at.left + 40, at.top + 20));
+          return front && at?.width;
+        },
+        { timeout: 5000 },
+      )
+      .toBe(568);
+    const card = record()?.getBoundingClientRect() as DOMRect;
+    const buttons = [...(record()?.querySelectorAll("[data-record-footer] button") ?? [])];
+    const boxes = buttons.map((button) => button.getBoundingClientRect());
+    expect(boxes.filter((box) => box.left < card.left || box.right > card.right)).toEqual([]);
+    // ⌘1's button, the next step or else Close as done, ends the last row at its right edge.
+    const main = buttons.at(-1) as Element;
+    const last = main.getBoundingClientRect();
+    expect(last.top).toBe(Math.max(...boxes.map((box) => box.top)));
+    expect(last.right).toBe(Math.max(...boxes.map((box) => box.right)));
+    // A sentence squeezed between the buttons breaks into a word a line.
+    const sentence = main
+      .closest("[data-record-footer]")
+      ?.querySelector("[data-record-move], [data-record-start-notice]");
+    if (sentence) expect(sentence.getBoundingClientRect().width).toBeGreaterThan(160);
+  }
+});
+
+/**
+ * docs/named-lists.md: "A question whose list opens keeps its buttons in view".
+ * 568 px is the narrow record above.
+ */
+test("Drop task's question with every list opened keeps both buttons inside its card", async () => {
+  await page.viewport(600, 600);
+  const tasks = (from: number) =>
+    Array.from({ length: 8 }, (_, at) => ({
+      key: `H-${from + at}`,
+      title: "Chart the harbour's soundings",
+    }));
+  await openRecord("chart-drop", {
+    kind: "work",
+    status: "open",
+    dropEffects: {
+      parts: [
+        ...tasks(10).map((task) => ({ ...task, started: false })),
+        ...tasks(20).map((task) => ({ ...task, started: true })),
+      ],
+      waiting: tasks(30),
+      underway: tasks(40),
+    },
+    openQuestions: tasks(50).map(({ key, title }) => ({ id: key, title: `${title} ${key}` })),
+  });
+  const footer = () => inRecord("[data-record-footer]") as HTMLElement;
+  const drop = () => inRecord('[data-record-slot="end"] button') as HTMLElement;
+  await expect.poll(() => drop()?.textContent).toBeTruthy();
+  await userEvent.click(drop());
+  await expect.poll(() => footer().getAttribute("data-record-footer")).toBe("confirm");
+  const lists = () => [...footer().querySelectorAll<HTMLElement>("[data-names-more]")];
+  expect(lists()).toHaveLength(5);
+  for (const list of lists()) await userEvent.click(list);
+  await expect.poll(() => footer().querySelectorAll("[data-name-rows] li").length).toBe(40);
+  const card = document
+    .querySelector<HTMLElement>('[data-task-record="chart-drop"]')
+    ?.getBoundingClientRect() as DOMRect;
+  const buttons = ["next", "end"].map((at) => {
+    const button = inRecord(`[data-record-slot="${at}"] button`) as HTMLElement;
+    return button.getBoundingClientRect();
+  });
+  expect(buttons.filter((box) => box.top < card.top || box.bottom > card.bottom)).toEqual([]);
+  const question = inRecord("[data-record-confirm]") as HTMLElement;
+  // One scroll area: no list scrolls inside the question's.
+  const rows = [...question.querySelectorAll("[data-name-rows]")];
+  expect(rows.filter((list) => list.scrollHeight > list.clientHeight)).toEqual([]);
+  // The focus ring is drawn 1 px outside a button, so none sits against the clipping edge.
+  const clip = question.getBoundingClientRect();
+  const edges = lists().map((list) => list.getBoundingClientRect());
+  expect(edges.filter((box) => box.left - clip.left < 1)).toEqual([]);
+  // The last row is still reached, by scrolling the question.
+  const last = [...footer().querySelectorAll<HTMLElement>("[data-name-rows] li")].at(-1);
+  last?.scrollIntoView({ block: "nearest" });
+  expect((last as HTMLElement).getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    question.getBoundingClientRect().bottom + 1,
+  );
 });

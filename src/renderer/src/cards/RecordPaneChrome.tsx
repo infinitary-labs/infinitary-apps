@@ -23,8 +23,8 @@ import type {
   TaskDetail,
 } from "@shared/tasks";
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
-import { useCommandKeys } from "../app/keyHints";
+import { cloneElement, useEffect, useRef, useState } from "react";
+import { useChoiceKeys, useCommandKeys } from "../app/keyHints";
 import { Badge, Button, IconButton, NamedLines, PinGlyph, pinActionLabel } from "../design";
 import { useCardFindField } from "../design/cards/CardFind";
 import { CardCorner } from "../design/cards/CardSize";
@@ -32,6 +32,7 @@ import { useCutWords } from "../design/core/overflowTitle";
 import { TaskStatusMark } from "../design/core/TaskStatusMark";
 import { useFirstMateName, useHereAs, useSaidAs } from "../devices/useFirstMatePlace";
 import { retryFailedReads } from "../plugins/reads/resync";
+import { choiceOrder } from "./footerGroups";
 import {
   EffortSwitchLine,
   ModelSwitchLine,
@@ -277,6 +278,10 @@ export type RecordMove = {
   move: (to: string | null, leaveBehind?: boolean) => Promise<MoveAnswer>;
 };
 
+type FooterButton = React.ReactElement<
+  React.ComponentProps<typeof Button> & { "data-card-choice"?: number }
+>;
+
 /**
  * The record's action bar (FI3-565 direction A, piece 4; FI3-948 layout B):
  * the host's own row of buttons, read only from the task's typed state
@@ -294,7 +299,9 @@ export type RecordMove = {
  * competing buttons disable immediately. A refusal is an inline error and
  * writes nothing. Enter does not approve a drop: Cancel takes focus, and
  * both buttons are type="button". Show the card only points at the waiting
- * decision. Tab reaches the buttons in the order shown.
+ * decision. Tab reaches the buttons in the order shown. At rest the buttons
+ * take a decision card's number keys, the next slot as its default; an ask
+ * in the bar takes none, so no key confirms it.
  *
  * Close as done (INF-3169's plan, piece 3) sits in its own slot just left
  * of the next slot on started work, and asks once the same way: Cancel
@@ -365,6 +372,7 @@ export function RecordPaneFooter({
   const moveKeys = useCommandKeys("task.move-computer");
   const doneKeys = useCommandKeys("cards.done");
   const closeDoneKeys = useCommandKeys("task.close-done");
+  const choiceKeys = useChoiceKeys();
   const hereAs = useHereAs();
   const sentence = useMoveSentence();
   const slots = JSON.stringify([taskKey, bar?.end, bar?.next, closeDone?.offered, effects]);
@@ -501,16 +509,21 @@ export function RecordPaneFooter({
   const askingRoom =
     confirming === "start-anyway" && bar.next === "start-anyway" && startNow !== undefined;
   const choosing = !asking && !askingDone && !askingRoom && picking !== null;
+  // What the footer shows now. Only "bar" numbers its buttons and draws the move,
+  // model and effort lines.
+  const mode = asking || askingDone || askingRoom ? "confirm" : choosing ? "move" : "bar";
   let confirmLine: React.ReactNode = "";
   if (askingDone) confirmLine = closeDoneConfirm(taskKey);
   else if (asking)
-    confirmLine = <NamedLines lines={dropQuestionOf(taskKey, end, effects, questions)} scroll />;
+    confirmLine = <NamedLines lines={dropQuestionOf(taskKey, end, effects, questions)} />;
   else if (askingRoom) confirmLine = startAnywayAsk(startNow);
 
   let endButton: React.ReactNode = null;
-  let nextButton: React.ReactNode = null;
-  let doneButton: React.ReactNode = null;
-  let between = confirmLine;
+  let nextButton: FooterButton | null = null;
+  let doneButton: FooterButton | null = null;
+  /** The end slot's buttons at rest, left to right. */
+  let endAtRest: FooterButton[] = [];
+  let between: React.ReactNode = confirmLine;
   if (askingDone) {
     // Its own key: the end slot's Drop task must not be reused, or autoFocus never runs.
     endButton = (
@@ -608,11 +621,11 @@ export function RecordPaneFooter({
       </Button>
     );
   } else if (end === "dismiss-question") {
-    endButton = (
-      <Button variant="secondary" pending={pending === end} onClick={() => run(end)}>
+    endAtRest = [
+      <Button key="decline" variant="secondary" pending={pending === end} onClick={() => run(end)}>
         {m.cardDecline()}
-      </Button>
-    );
+      </Button>,
+    ];
     nextButton = (
       <Button variant="primary" onClick={onShowCard}>
         {RECORD_NEXT_LABELS["show-card"]}
@@ -634,9 +647,16 @@ export function RecordPaneFooter({
       move?.computerMove?.state === "waiting" && !move.computerMove.cancelling
         ? move.computerMove
         : undefined;
-    const moveButton = waiting ? (
-      <>
+    if (end)
+      endAtRest.push(
+        <Button key="drop" variant="secondary" disabled={busy} onClick={beginDrop}>
+          {m.recordDropTask()}
+        </Button>,
+      );
+    if (waiting) {
+      endAtRest.push(
         <Button
+          key="move-cancel"
           variant="secondary"
           data-record-move-cancel=""
           pending={moving === "cancel"}
@@ -644,10 +664,13 @@ export function RecordPaneFooter({
           onClick={() => ask(null)}
         >
           {MOVE_LABELS.cancelMove}
-        </Button>
-        {/* A move waiting on a computer gone out of reach may go without it. */}
-        {waiting.leftBehind && waiting.toId && (
+        </Button>,
+      );
+      // A move waiting on a computer gone out of reach may go without it.
+      if (waiting.leftBehind && waiting.toId)
+        endAtRest.push(
           <Button
+            key="move-without"
             variant="secondary"
             data-record-move-without=""
             pending={moving === "without"}
@@ -655,31 +678,21 @@ export function RecordPaneFooter({
             onClick={() => waiting.toId && ask(waiting.toId, true, "waiting")}
           >
             {MOVE_LABELS.moveWithout}
-          </Button>
-        )}
-      </>
-    ) : move?.movable && !move.computerMove ? (
-      <Button
-        variant="secondary"
-        data-record-move-open=""
-        {...moveKeys}
-        pending={moving === "open"}
-        disabled={busy || moving !== null}
-        onClick={openPicker}
-      >
-        {MOVE_LABELS.open}
-      </Button>
-    ) : null;
-    if (end || moveButton) {
-      endButton = (
-        <>
-          {end && (
-            <Button variant="secondary" disabled={busy} onClick={beginDrop}>
-              {m.recordDropTask()}
-            </Button>
-          )}
-          {moveButton}
-        </>
+          </Button>,
+        );
+    } else if (move?.movable && !move.computerMove) {
+      endAtRest.push(
+        <Button
+          key="move-open"
+          variant="secondary"
+          data-record-move-open=""
+          {...moveKeys}
+          pending={moving === "open"}
+          disabled={busy || moving !== null}
+          onClick={openPicker}
+        >
+          {MOVE_LABELS.open}
+        </Button>,
       );
     }
     if (move?.computerMove)
@@ -778,11 +791,33 @@ export function RecordPaneFooter({
     }
   }
 
+  if (mode === "bar") {
+    // Move without it takes no key: it appears while the record is open, when the
+    // computer goes out of reach, and a key would pass from Cancel move to it.
+    const drawn = [...endAtRest, doneButton, nextButton].filter(
+      (button) => button !== null && button.key !== "move-without",
+    );
+    const order = choiceOrder(
+      drawn.map((button) => ({ button, default: button === nextButton })),
+    ).map(({ button }) => button);
+    const keyed = (button: FooterButton) => {
+      const at = order.indexOf(button);
+      const choiceKey = choiceKeys[at];
+      if (!choiceKey) return button;
+      // A key the person gave the button's own command stays the one it shows.
+      return cloneElement(button, {
+        "data-card-choice": at,
+        ...(button.props.keys || !choiceKey.keys ? {} : choiceKey),
+      });
+    };
+    endButton = endAtRest.map(keyed);
+    doneButton = doneButton && keyed(doneButton);
+    nextButton = nextButton && keyed(nextButton);
+  }
+
   return (
     <div
-      data-record-footer={
-        asking || askingDone || askingRoom ? "confirm" : choosing ? "move" : "bar"
-      }
+      data-record-footer={mode}
       data-record-end={end ?? "none"}
       data-record-next={bar.next ?? "none"}
       style={{
@@ -795,10 +830,19 @@ export function RecordPaneFooter({
         flexShrink: 0,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+      {/* Ctrl keys and longer words can outgrow the card, which hides what
+          runs past its edge, so the slots wrap. */}
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: "var(--space-2) var(--space-3)",
+        }}
+      >
         <div
           data-record-slot="end"
-          style={{ display: "flex", flexShrink: 0, gap: "var(--space-2)" }}
+          style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", maxWidth: "100%" }}
         >
           {endButton}
         </div>
@@ -809,26 +853,51 @@ export function RecordPaneFooter({
           {...(asking ? { "data-record-confirm": end } : {})}
           {...(askingDone ? { "data-record-confirm": "close-done" } : {})}
           {...(askingRoom ? { "data-record-confirm": "start-anyway" } : {})}
-          {...(!asking && !askingDone && !askingRoom && !choosing && move?.computerMove
+          {...(mode === "bar" && move?.computerMove
             ? { "data-record-move": move.computerMove.state }
             : {})}
           style={{
-            flex: "1 1 0",
+            // A sentence with less room than this beside the buttons takes its own row.
+            flex: between ? "1 1 14em" : "1 1 0",
             minWidth: 0,
             fontSize: "var(--text-sm)",
             color: "var(--fg-2)",
             whiteSpace: "normal",
+            // An ask's opened lists scroll here, so its buttons stay inside the card
+            // (docs/named-lists.md).
+            ...(mode === "confirm"
+              ? {
+                  maxBlockSize: "min(240px, 30vh)",
+                  overflowY: "auto" as const,
+                  // Room inside the clip for a list button's focus ring.
+                  padding: "var(--space-1) var(--space-2)",
+                  scrollPaddingBlock: "var(--space-1)",
+                }
+              : {}),
           }}
         >
           {between}
         </div>
-        {doneButton && (
-          <div data-record-slot="done" style={{ display: "flex", flexShrink: 0 }}>
-            {doneButton}
+        {/* One group, so the main button keeps the right edge of the last row
+            and never sits there without the button before it. */}
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "flex-end",
+            gap: "var(--space-2) var(--space-3)",
+            maxWidth: "100%",
+            marginInlineStart: "auto",
+          }}
+        >
+          {doneButton && (
+            <div data-record-slot="done" style={{ display: "flex" }}>
+              {doneButton}
+            </div>
+          )}
+          <div data-record-slot="next" style={{ display: "flex" }}>
+            {nextButton}
           </div>
-        )}
-        <div data-record-slot="next" style={{ display: "flex", flexShrink: 0 }}>
-          {nextButton}
         </div>
       </div>
       {error && (
@@ -839,12 +908,8 @@ export function RecordPaneFooter({
       {/* A switch to another model, and a change of effort, each have their
           own line under the slots, beside whatever a move to another computer
           says between them. */}
-      {modelSwitch && !asking && !askingDone && !askingRoom && !choosing && (
-        <ModelSwitchLine change={modelSwitch} />
-      )}
-      {effortSwitch && !asking && !askingDone && !askingRoom && !choosing && (
-        <EffortSwitchLine change={effortSwitch} />
-      )}
+      {modelSwitch && mode === "bar" && <ModelSwitchLine change={modelSwitch} />}
+      {effortSwitch && mode === "bar" && <EffortSwitchLine change={effortSwitch} />}
     </div>
   );
 }

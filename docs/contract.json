@@ -130511,6 +130511,16 @@
                     "source": {
                       "type": "string"
                     },
+                    "card": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "runs": {
                       "type": "number"
                     }
@@ -209445,6 +209455,16 @@
                             "source": {
                               "type": "string"
                             },
+                            "card": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "runs": {
                               "type": "number"
                             }
@@ -210896,6 +210916,16 @@
                                 },
                                 "source": {
                                   "type": "string"
+                                },
+                                "card": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 },
                                 "runs": {
                                   "type": "number"

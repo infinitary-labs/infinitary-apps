@@ -10,6 +10,7 @@ import { INTEGRATION_KIND_NAMES, mcpOwnAppReturn } from "@shared/integrations";
 import { isSlackAddress, SLACK_USER_SCOPES } from "@shared/slack";
 import { isXAddress, X_SCOPES } from "@shared/x";
 import { type HttpCredential, httpSecretBroker } from "../../../secrets/httpBroker";
+import { oauthBasic } from "../../../secrets/oauthBasic";
 import type { IntegrationSignInHandle } from "../../binding";
 import { forgetEnded } from "../../endingKeys";
 import type { IntegrationKeys } from "../../secrets";
@@ -650,7 +651,7 @@ export function mcpSignIns(
           clientKey,
           `${name} sign-in app`,
           issued.facts.clientAuth === "client_secret_basic"
-            ? Buffer.from(`${issued.facts.clientId}:${clientSecret}`, "utf8").toString("base64")
+            ? oauthBasic(issued.facts.clientId, clientSecret)
             : clientSecret,
         );
       if (refreshToken) {

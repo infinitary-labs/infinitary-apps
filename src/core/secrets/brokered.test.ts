@@ -768,3 +768,59 @@ describe("protected brokered delivery", () => {
     expect(f.received).toHaveLength(1);
   });
 });
+
+// Issue 3976, and its constraint that only OAuth clients are encoded: HTTP Basic
+// (RFC 7617) sends the pair as it is. An OAuth client's ID and secret are encoded
+// first (RFC 6749 §2.3.1) only when the ID holds a colon, which would read as the
+// join; with any other ID both go as they are, so a server that decodes nothing
+// still takes them (pull request #3985).
+it.each([
+  {
+    caller: "not an OAuth client",
+    user: "https://notes.example/%41",
+    client: false,
+    sent: "https://notes.example/%41:pa+ss:%41",
+  },
+  {
+    caller: "an OAuth client whose ID holds a colon",
+    user: "https://notes.example/%41",
+    client: true,
+    sent: "https%3A%2F%2Fnotes.example%2F%2541:pa%2Bss%3A%2541",
+  },
+  {
+    caller: "an OAuth client whose ID holds no colon",
+    user: "notes/%41+app",
+    client: true,
+    sent: "notes/%41+app:pa+ss:%41",
+  },
+])("sends the Basic pair of $caller", async ({ user, client, sent }) => {
+  let authorization: string | null = null;
+  const broker = httpSecretBroker({
+    id: "basic",
+    label: "Basic",
+    resolve: () => ({
+      url: "https://service.example/token",
+      method: "POST",
+      credentials: {
+        key: {
+          ref: "secret-ref-1",
+          delivery: {
+            kind: "basic",
+            user,
+            ...(client ? { oauthClient: true as const } : {}),
+          },
+        },
+      },
+      operation: "Send a key",
+      read: false,
+      result: "The service's answer",
+    }),
+    send: async (_url, init) => {
+      authorization = new Headers(init.headers).get("authorization");
+      return new Response();
+    },
+  });
+  const prepared = await broker.prepare({});
+  await prepared?.run({ key: Buffer.from("pa+ss:%41", "utf8") });
+  expect(authorization).toBe(`Basic ${Buffer.from(sent, "utf8").toString("base64")}`);
+});

@@ -1,13 +1,17 @@
 import type { BrokerInput, SecretBroker } from "./brokers";
 import { canonical, sha256 } from "./custody";
+import { oauthBasic } from "./oauthBasic";
 
 export type HttpCredential = {
   ref: string;
   delivery:
     | { kind: "header"; name: string; prefix?: string }
     | { kind: "form"; name: string }
-    /** HTTP Basic, whose password is the key, kept as itself so Replace can change it. */
-    | { kind: "basic"; user: string };
+    /**
+     * HTTP Basic, whose password is the key, kept as itself so Replace can change it.
+     * `oauthClient` says the pair is an OAuth client's ID and secret (`oauthBasic`).
+     */
+    | { kind: "basic"; user: string; oauthClient?: true };
 };
 
 /**
@@ -103,7 +107,13 @@ export function httpSecretBroker(options: {
               sentHeaders.set(
                 "authorization",
                 // i18n-exempt: an HTTP header, never shown to a person
-                `Basic ${Buffer.from(`${delivery.user}:${value.toString("utf8")}`, "utf8").toString("base64")}`,
+                `Basic ${
+                  delivery.oauthClient
+                    ? oauthBasic(delivery.user, value.toString("utf8"))
+                    : Buffer.from(`${delivery.user}:${value.toString("utf8")}`, "utf8").toString(
+                        "base64",
+                      )
+                }`,
               );
             else form.set(delivery.name, value.toString("utf8"));
           }

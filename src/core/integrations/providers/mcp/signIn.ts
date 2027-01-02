@@ -9,11 +9,13 @@ import {
   RegistrationRejectedError,
   registerClient,
   resourceUrlFromServerUrl,
+  selectClientAuthMethod,
   startAuthorization,
 } from "@modelcontextprotocol/client";
 import type { CustomNetworkMode } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
 import { mcpOwnAppReturn } from "@shared/integrations";
+import { oauthBasic } from "../../../secrets/oauthBasic";
 import type { SignInReturnTo } from "../../../signInReturns";
 import { LoopbackError, listenOnLoopback } from "../../loopback";
 import {
@@ -214,6 +216,13 @@ export async function signInToServer(options: {
     );
     const answer = await loopback.answered;
     const kept = app?.kept;
+    // The library's own Basic header joins the ID and secret unencoded.
+    const basic =
+      client.client_secret &&
+      selectClientAuthMethod(client, metadata.token_endpoint_auth_methods_supported ?? []) ===
+        "client_secret_basic"
+        ? oauthBasic(client.client_id, client.client_secret)
+        : undefined;
     const tokens = await exchangeAuthorization(info.authorizationServerUrl, {
       metadata,
       clientInformation: client,
@@ -231,7 +240,14 @@ export async function signInToServer(options: {
                 params.set("client_id", client.client_id);
             },
           }
-        : {}),
+        : basic
+          ? {
+              addClientAuthentication: (headers: Headers) => {
+                // i18n-exempt: an HTTP header, never shown to a person
+                headers.set("authorization", `Basic ${basic}`);
+              },
+            }
+          : {}),
       fetchFn: kept
         ? (url, init) =>
             init?.body instanceof URLSearchParams

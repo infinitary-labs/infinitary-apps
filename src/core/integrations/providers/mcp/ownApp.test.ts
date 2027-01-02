@@ -37,6 +37,9 @@ vi.mock("../../../utilityQos", async (importOriginal) =>
 const task = { kind: "task", taskId: "task-1" } as const;
 const APP_ID = "1234567890.0987654321";
 const APP_SECRET = "own-app-secret-5f1c9e";
+/** A client ID that is a web address, and a made-up secret of characters RFC 6749 §2.3.1 encodes. */
+const URL_ID = "https://notes.example/mcp";
+const RESERVED_SECRET = "made-up:s+cret %41/=";
 const closing: (() => Promise<void> | void)[] = [];
 
 afterEach(async () => {
@@ -45,14 +48,17 @@ afterEach(async () => {
 
 async function ownAppWorld(
   app: {
+    id?: string;
     secret?: string;
     clientAuth?: "client_secret_basic" | "client_secret_post";
     token?: string;
     tokenElsewhere?: boolean;
+    headerAsSent?: boolean;
     /** Secrets gave the app's secret to this server's address before any sign-in there. */
     given?: boolean;
   } = {},
 ) {
+  const id = app.id ?? APP_ID;
   const port = await claimedPort();
   const root = scratchDir("mcp-own-app-");
   const secrets = integrationKeys();
@@ -61,8 +67,9 @@ async function ownAppWorld(
     ...(app.clientAuth ? { clientAuth: app.clientAuth } : {}),
     ...(app.token ? { endpoints: { token: app.token } } : {}),
     ...(app.tokenElsewhere ? { tokenElsewhere: true } : {}),
+    ...(app.headerAsSent ? { headerAsSent: true } : {}),
     ownApp: {
-      id: APP_ID,
+      id,
       redirect: mcpOwnAppReturn(port),
       ...(app.secret ? { secret: app.secret } : {}),
     },
@@ -81,7 +88,7 @@ async function ownAppWorld(
         issuer: standIn.issuer,
         resource: new URL(standIn.url).href,
         token: standIn.tokenAddress,
-        clientId: APP_ID,
+        clientId: id,
         clientAuth: app.clientAuth ?? "none",
         clientKey,
         givenAt: Date.now(),
@@ -240,6 +247,50 @@ describe("an MCP server that signs in only with the person's own app", () => {
       await world.service.remove("mcp-notes");
       expect(await world.secrets.entries()).toEqual([]);
       expect(existsSync(join(world.root, "mcp-sign-in-apps.json"))).toBe(false);
+    },
+  );
+
+  // Issue 3976: the ID and secret joined with a colon as they were read as another
+  // app's by a server that splits at the first colon, which answered invalid_client.
+  // A typed secret's first trade is the OAuth library's; one given through Secrets
+  // is traded, renewed and revoked by the Secrets broker.
+  // Pull request #3985: a sign-in that works today keeps working, so an ID with
+  // no colon reaches a server that decodes nothing as it is, whatever the secret holds.
+  const webAddress = { id: URL_ID, secret: RESERVED_SECRET, headerAsSent: false };
+  const asSent = { id: APP_ID, secret: RESERVED_SECRET, headerAsSent: true };
+  it.each([
+    { app: "a web address as ID", how: "typed", given: false, ...webAddress },
+    { app: "a web address as ID", how: "given through Secrets", given: true, ...webAddress },
+    { app: "a server that decodes nothing", how: "typed", given: false, ...asSent },
+    { app: "a server that decodes nothing", how: "given through Secrets", given: true, ...asSent },
+  ])(
+    "is taken at every use of the Basic header: $app, the secret $how",
+    async ({ id, secret, headerAsSent, given }) => {
+      const world = await ownAppWorld({
+        id,
+        secret,
+        headerAsSent,
+        clientAuth: "client_secret_basic",
+        given,
+      });
+      await world.add(given ? undefined : { clientId: id, clientSecret: secret });
+      expect(world.row()?.health).toBe("ok");
+
+      allowIntegrationReads(world.service);
+      world.standIn.expireAccess();
+      expect((await world.list()).refused).toBeUndefined();
+      expect(world.standIn.renewals).toHaveLength(1);
+
+      world.standIn.signOutThere();
+      expect((await world.list()).refused).toBe("refused");
+      await world.service.signInAgain("mcp-notes");
+      expect(await world.browsed()).toContain("Signed in to Notes.");
+      expect(world.row()?.health).toBe("ok");
+
+      expect(world.standIn.lasting.size).toBe(1);
+      await world.service.remove("mcp-notes");
+      expect(world.standIn.lasting.size).toBe(0);
+      expect(await world.secrets.entries()).toEqual([]);
     },
   );
 

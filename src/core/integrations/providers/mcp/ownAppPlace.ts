@@ -1,6 +1,7 @@
 import type { CustomNetworkMode } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
 import type { GivenKey, KeyPlaceRefused } from "../../../secrets/keyPlaces";
+import { oauthBasic } from "../../../secrets/oauthBasic";
 import type { IntegrationKeyField, IntegrationKeyTarget } from "../../binding";
 import type { McpGivenApps } from "./givenApps";
 import type { McpFetch } from "./guardedFetch";
@@ -42,7 +43,7 @@ async function takesApp(
   };
   if (to.clientAuth === "client_secret_basic")
     // i18n-exempt: an HTTP header, never shown to a person
-    headers.authorization = `Basic ${Buffer.from(`${clientId}:${secret}`, "utf8").toString("base64")}`;
+    headers.authorization = `Basic ${oauthBasic(clientId, secret)}`;
   else {
     form.set("client_id", clientId);
     form.set("client_secret", secret);

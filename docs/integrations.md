@@ -834,7 +834,16 @@ A sign-in that lets no app register itself, such as Slack's, Asana's, HubSpot's 
 The MCP form's "Use an app of your own", offered for an address on a home that lists the `mcp-own-app` change (`thisMac.mcpOwnApps`), shows the one return address such an app names, `http://localhost:47613/callback` (`mcpOwnAppReturn`), with Copy, and takes the app's ID and its secret if it has one, sent as `app` on `inf:integrations:add`.
 Its sign-in page and token address may be on different hosts, as X's, Box's and Google's are; since the person approves the app on the page's site while the code and secret go to the token address, the form's wait for the browser names the token address's host beside the page's whenever the two differ (`tokenHostToName`, `signingIn.tokenHost`, the `mcp-own-app-token-host` change), and a view without that change reads the wait as before.
 That sign-in registers nothing; its loopback listens at port 47613 on 127.0.0.1 and ::1, since services differ on which `localhost` they send the browser to, and a port another program holds is refused before the browser opens, naming the port.
-The secret goes to the sign-in the way the server's documents offer: in the form when they offer `client_secret_post` and not `client_secret_basic`, otherwise as Basic; the code is still tied by PKCE, so an app the sign-in lets go without a secret signs in with its ID alone, while Slack's sign-in refuses a code trade without the app's secret.
+The secret goes to the sign-in the way the server's documents offer:
+in the form when they offer `client_secret_post` and not `client_secret_basic`,
+otherwise as Basic,
+for a client the sign-in registered itself too,
+with the ID and the secret percent-encoded (RFC 6749 §2.3.1) when the ID holds a colon, as a web address does,
+and both as they are when it does not,
+since some servers decode nothing;
+the code is still tied by PKCE,
+so an app the sign-in lets go without a secret signs in with its ID alone,
+while Slack's sign-in refuses a code trade without the app's secret.
 The secret is kept as the "<name> sign-in app" entry, and `mcp-sign-in-apps.json`, 0600 beside `mcp-sign-ins.json`, names the servers that signed in with an own app, so `mcp-sign-ins.json` keeps its shape.
 An app's secret already kept in Secrets is given with one Allow and its client ID, to a saved server or to an address not added yet (`docs/secrets.md`, "The other places a key goes").
 It waits in `mcp-given-apps.json`, 0600 beside `mcp-sign-ins.json` (`McpGivenApps`), and the next sign-in to that server uses it with nothing typed and then owns it.

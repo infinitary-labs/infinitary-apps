@@ -8,7 +8,7 @@
  * Bound: one consent of each kind - a card's marked yes, a validation effect,
  * a live-proof gap and a check's approval - left unasked where its kind
  * records a request first, asked and left open, set aside, answered yes or
- * no, put off, pressed by the card's own script, taken off its card, closed by
+ * no, put off, a marked yes pressed by the card's own script, taken off its card, closed by
  * its crewmate or by the app, and a marked yes or a check's taken back; then every pair
  * of those ends on two effects. Every case goes through the crew's and the
  * captain's own doors and is read back through the task read, the card read
@@ -48,10 +48,11 @@ type End = keyof typeof ENDS;
 type Kind = "marked" | "effect" | "gap" | "check";
 type Consent = { kind: Kind; end: End };
 
-/** The ends a kind can reach: a marked yes is its card, so it never waits unasked and a closed or emptied card ends it. */
+/** The ends a kind can reach: a marked yes is its card, so it never waits unasked and a closed or emptied card ends it. The app refuses a script's press of a validation card's yes. */
 const endsOf = (kind: Kind): End[] =>
   (Object.keys(ENDS) as End[]).filter((end) => {
     if (end === "taken back") return kind === "marked" || kind === "check";
+    if (end === "script") return kind === "marked";
     return kind !== "marked" || (end !== "unasked" && end !== "note");
   });
 const waits = ({ kind, end }: Consent) =>
@@ -137,6 +138,7 @@ async function played(consents: readonly Consent[]) {
   });
   await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1), { interval: 1 });
   vi.mocked(h.workspace.branchHead).mockResolvedValue(HEAD);
+  vi.mocked(h.workspace.reviewChangedFiles).mockResolvedValue([]);
   const spec = h.specs[0];
   if (!spec?.onCard || !spec.onCloseCard || !spec.onReport)
     throw new Error("the crewmate has no doors");
@@ -205,7 +207,12 @@ async function played(consents: readonly Consent[]) {
   );
   await h.supervisor.steer.steerCrewmate(taskId, LINE);
   await tick();
-  return { row, reads, ids, line: crewmate.promptCalls.at(-1) ?? "" };
+  // A choice that left its turn running reads the line in the middle of it.
+  const served = [
+    ...crewmate.promptCalls,
+    ...crewmate.steer.mock.calls.map(([text]) => String(text)),
+  ];
+  return { row, reads, ids, line: served.findLast((text) => text.includes(LINE)) ?? "" };
 }
 
 async function holds(consents: readonly Consent[]) {
@@ -242,7 +249,7 @@ async function holds(consents: readonly Consent[]) {
 
 describe("each consent a task asks for, over every way it can stand", () => {
   it("covers each kind's ends and every pair of two effects' ends", () => {
-    expect([EACH.length, PAIRS.flat().length]).toEqual([40, 100]);
+    expect([EACH.length, PAIRS.flat().length]).toEqual([37, 81]);
   });
 
   it.each(EACH.map((consents) => [consents[0]?.kind, consents[0]?.end, consents] as const))(

@@ -11,7 +11,7 @@ import { seedDelivery } from "../taskDelivery";
 import notes, { asked as threads } from "./focus-recovery-stack";
 
 const CARD_ID = "phone-merge";
-const TASK_ID = "phone-merge-task";
+export const TASK_ID = "phone-merge-task";
 
 /** The cards' threads, and what the phone's Settings pages read. */
 export const asked: HomeRead[] = [...threads, ["inf:cards:thread", [CARD_ID]]];

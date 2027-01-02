@@ -82,7 +82,8 @@ import { type ProcessReading, readProcesses } from "./processResources";
 import { processRoots } from "./processRoots";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
-import { heldGroups, RunStretches } from "./runStretches";
+import { RunPrograms } from "./runPrograms";
+import { RunStretches } from "./runStretches";
 import { windowsJobs } from "./windowsProcesses";
 
 export { PASSING_WINDOW_MS } from "./loadFront";
@@ -225,9 +226,12 @@ export class LoadLine {
   private cpuEnd = -Infinity;
   private cpuSequence = -Infinity;
   private readonly retiredEpochs = new Set<string>();
-  /** Each held group's memory in the newest reading: resident against free memory, committed against the ceiling. */
+  private readonly programs = new RunPrograms();
+  /** The memory of each hold's programs in the newest reading (`RunPrograms`). */
   private measuredMemory = new Map<string, MemorySize>();
-  /** Whether the newest sampled reading came with a process table to measure groups by. */
+  /** Each held group's memory in the newest reading, for the room alone (docs/heavy-runs.md, "Which programs are a run's"). */
+  private groupMemory = new Map<string, MemorySize>();
+  /** Whether the newest sampled reading came with a process table to measure programs by. */
   private memoryMeasured = false;
   /**
    * Memory counted as used outside every held group, read when each running run was
@@ -651,8 +655,8 @@ export class LoadLine {
     // An unreadable table leaves no older one to verify callers by.
     this.table = processes ? { rows: processes, at: this.latest.at } : undefined;
     try {
+      const byPid = new Map((processes ?? []).map((row) => [row.pid, row]));
       if (processes) {
-        const byPid = new Map(processes.map((row) => [row.pid, row]));
         const app = appGroupsOf(processes, this.options.owners);
         const possible = this.held.filter((held) => !neverATasks(held.pid, app));
         this.commit(possible, NEVER_A_TASKS_WHY, false, null);
@@ -705,12 +709,15 @@ export class LoadLine {
         }
       }
       this.measuredMemory.clear();
+      this.groupMemory.clear();
       this.memoryMeasured = !!processes && observation.status === "sampled";
       if (processes && observation.status === "sampled") {
         // Memory is a reading of this table alone; processor use needs a window.
-        const groups = heldGroups(this.held, processes);
-        for (const [id, rows] of groups) this.measuredMemory.set(id, groupSize(rows));
-        this.measureStretches(groups, this.latest.at, observation);
+        const programs = this.programs.read(this.held, processes, byPid);
+        for (const [id, rows] of programs) this.measuredMemory.set(id, groupSize(rows));
+        for (const { id, pid } of this.held)
+          this.groupMemory.set(id, groupSize(processes.filter((row) => row.group === pid)));
+        this.measureStretches(programs, this.latest.at, observation);
         for (const held of this.held) {
           const size = this.measuredMemory.get(held.id);
           if (held.state !== "running" || this.uncollected.has(held.id) || size === undefined)
@@ -760,30 +767,30 @@ export class LoadLine {
   }
 
   /**
-   * Moves each running hold's stretches on by one reading, or, with no groups, by one that measured
+   * Moves each running hold's stretches on by one reading, or, with no programs, by one that measured
    * none. A hold not shown to be its task's counts no program as that task's, so it has none.
    */
   private measureStretches(
-    groups: Map<string, ProcessReading[]> | undefined,
+    programs: Map<string, ProcessReading[]> | undefined,
     at: number,
     observation?: Extract<ResourceObservation, { status: "sampled" }>,
   ): void {
     const running = this.held.filter(
       (held) => held.state === "running" && shownTheTasks(held, this.options.owners),
     );
-    if (groups) {
+    if (programs) {
       const working = running.filter((held) => !this.exited.has(held.id));
-      this.stretches.readQuiet(working, groups, at);
+      this.stretches.readQuiet(working, programs, at);
     }
     // A run that left what its program started still counts: those processes hold the
-    // memory and use the graphics chip, and its cancel stops them.
+    // memory and use the graphics chip.
     const collected = running.filter((held) => !this.uncollected.has(held.id));
-    this.stretches.readOver(collected, groups && { groups, memory: this.measuredMemory }, at);
+    this.stretches.readOver(collected, programs && { programs, memory: this.measuredMemory }, at);
     this.stretches.readGraphics(
       collected,
-      groups &&
+      programs &&
         observation && {
-          groups,
+          programs,
           busyFraction: observation.graphics?.busyFraction,
           someoneUsing: observation.someoneUsing,
         },
@@ -1080,7 +1087,7 @@ export class LoadLine {
     const used = memoryUsedBytes(current.value.memory);
     if (used === undefined) return undefined;
     let resident = 0;
-    for (const size of this.measuredMemory.values()) resident += size.residentBytes;
+    for (const size of this.groupMemory.values()) resident += size.residentBytes;
     return used - resident;
   }
 
@@ -1141,7 +1148,7 @@ export class LoadLine {
         // Its program has exited: what its surviving processes use is already in
         // the reading, so nothing more is reserved and it no longer counts as admitted.
         // Windows' ceiling still holds what they committed, which that reading does not show.
-        const size = this.measuredMemory.get(held.id);
+        const size = this.groupMemory.get(held.id);
         if (this.exited.has(held.id)) {
           reserved += size?.committedBytes ?? 0;
           continue;

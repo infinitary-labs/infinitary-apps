@@ -69,6 +69,11 @@ function setup() {
       const row = rows.find((each) => each.pid === pid);
       if (row) Object.assign(row, size);
     },
+    /** The run's program starts another that is in no job of the app's. */
+    startOutside: (parent: number, size: Size) => {
+      const pid = parent + 2;
+      rows.push({ pid, group: 0, parent, started: `win:${pid}`, ...size });
+    },
     /** The run's program ends; with `helper`, a process it started runs on in its group. */
     end: (pid: number, helper?: Size) => {
       const at = rows.findIndex((row) => row.pid === pid);
@@ -126,6 +131,21 @@ describe("the line on a Windows PC, whose ceiling counts committed memory (#3556
     // 5,266 MiB are left under the ceiling, and the PC has far more free: were the 7,836 MiB
     // taken off the free reading too, which still shows them free, this run would wait.
     expect((await f.claim(5_260 * MIB)).state).toBe("running");
+  });
+
+  // #1763: an app execution alias starts its program outside the run's job, so that program is in
+  // the run's peak, while the room for the next run is judged by the job alone.
+  it("counts a program started outside the run's job in its peak, and no less room for the next run", async () => {
+    const f = setup();
+    f.observe();
+    const first = await f.claim(TOO_LITTLE);
+    f.startOutside(first.pid, WHOLE);
+    f.observe();
+    expect((await f.claim(HONEST)).state).toBe("running");
+    f.end(first.pid);
+    f.observe();
+    const release = (await f.journal()).find((entry) => entry.event === "release");
+    expect(release).toMatchObject({ peakBytes: 7_845 * MIB, peakCommitted: true });
   });
 
   // Formal verification, bounded check. The rule: whenever the line starts a run beside others

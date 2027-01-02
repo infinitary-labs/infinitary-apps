@@ -62,6 +62,8 @@ const LONG =
 /** Holds about 300 MiB of touched memory for 3 seconds, then prints and exits 3. */
 const HOLDS =
   "const b=Buffer.alloc(300*1024*1024,7);console.log('holding');setTimeout(()=>{console.log('done',b[0]);process.exit(3)},3000)";
+/** Starts HOLDS leading a process group of its own, as pnpm 12 starts a script, and exits as it does. */
+const HOLDS_APART = `require('node:child_process').spawn(process.execPath,['-e',${JSON.stringify(HOLDS)}],{detached:true,stdio:'inherit'}).on('exit',(code)=>process.exit(code))`;
 
 async function setup(readings: boolean) {
   const dir = scratchDir("infinitary-load-peak-");
@@ -184,27 +186,34 @@ const COUNTED =
 /** What the end line names as left out: compressed or swapped memory only where resident memory is read. */
 const LEFT_OUT =
   process.platform === "darwin"
-    ? "not in this figure: programs outside that group, such as a simulator the run booted or a virtual machine or container the system started for it; a later declaration of the same work must cover them too"
-    : "not in this figure: programs outside that group, such as a simulator the run booted or a virtual machine or container the system started for it, and memory the system compressed or swapped out; a later declaration of the same work must cover them too";
+    ? "not in this figure: programs the run did not start itself, such as a simulator, virtual machine or container the system started for it; a later declaration of the same work must cover them too"
+    : "not in this figure: programs the run did not start itself, such as a simulator, virtual machine or container the system started for it, and memory the system compressed or swapped out; a later declaration of the same work must cover them too";
 
 describe("a declared run's end line", () => {
-  it("prints the measured peak after the program's output, as the release entry writes it", async () => {
-    const f = await setup(true);
-    const program = run(f.shell, f.dir, [process.execPath, "-e", HOLDS]);
-    program.child.stdin.end();
-    expect(await program.ended).toBe(3);
-    expect(program.output()).toBe("holding\ndone 7\n");
-    const release = (await f.journal()).find((each) => each.event === "release");
-    expect(release?.readings).toBeGreaterThan(0);
-    const peakMiB = Math.ceil((release?.peakBytes ?? 0) / MIB);
-    // The 300 MiB buffer is touched, so every reading after it lists at least that much.
-    expect(peakMiB).toBeGreaterThanOrEqual(300);
-    expect(program.errors()).toMatch(
-      new RegExp(
-        `peak memory ${peakMiB} MiB measured of 1024 MiB declared \\(${COUNTED} of the run's own process group, highest of ${release?.readings} readings?, one every 2 seconds\\); ${LEFT_OUT}\\n$`,
-      ),
-    );
-  });
+  // The second program holds its memory outside the run's process group (#1763).
+  it.each([
+    ["in the run's process group", HOLDS],
+    ["in a process group of its own", HOLDS_APART],
+  ])(
+    "prints the measured peak of a program %s after its output, as the release entry writes it",
+    async (_where, holds) => {
+      const f = await setup(true);
+      const program = run(f.shell, f.dir, [process.execPath, "-e", holds]);
+      program.child.stdin.end();
+      expect(await program.ended).toBe(3);
+      expect(program.output()).toBe("holding\ndone 7\n");
+      const release = (await f.journal()).find((each) => each.event === "release");
+      expect(release?.readings).toBeGreaterThan(0);
+      const peakMiB = Math.ceil((release?.peakBytes ?? 0) / MIB);
+      // The 300 MiB buffer is touched, so every reading after it lists at least that much.
+      expect(peakMiB).toBeGreaterThanOrEqual(300);
+      expect(program.errors()).toMatch(
+        new RegExp(
+          `peak memory ${peakMiB} MiB measured of 1024 MiB declared \\(${COUNTED} of the run's processes, highest of ${release?.readings} readings?, one every 2 seconds\\); ${LEFT_OUT}\\n$`,
+        ),
+      );
+    },
+  );
 
   it("prints the peak after the ended line when its task cancels the run", async () => {
     const f = await setup(true);
@@ -213,7 +222,7 @@ describe("a declared run's end line", () => {
     expect(release?.readings).toBeGreaterThan(0);
     expect(errors).toMatch(
       new RegExp(
-        `^${ENDED}peak memory ${Math.ceil((release?.peakBytes ?? 0) / MIB)} MiB measured of 1024 MiB declared \\(${COUNTED} of the run's own process group, highest of ${release?.readings} readings?, one every 2 seconds\\); ${LEFT_OUT}\\n$`,
+        `^${ENDED}peak memory ${Math.ceil((release?.peakBytes ?? 0) / MIB)} MiB measured of 1024 MiB declared \\(${COUNTED} of the run's processes, highest of ${release?.readings} readings?, one every 2 seconds\\); ${LEFT_OUT}\\n$`,
       ),
     );
   });

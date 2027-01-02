@@ -479,6 +479,18 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     expect(browser.act).toHaveBeenCalledTimes(1);
   });
 
+  // #1763: `run --help` never reaches the app; the native wrapper prints a usage of its own,
+  // which says what a run's peak counts as well as what it leaves out.
+  it("says in the native wrapper's run help that the peak counts the run's processes", async () => {
+    const channel = await openChannel();
+    const granted = channel.grant("run-help", { browser: standIn("Sign up") });
+    const help = await shell(granted, ["run", "--help"], {}, "infinitary-load-axi");
+    expect(help.exitCode).toBe(0);
+    expect(help.stdout).toContain(
+      "Its last line names the peak memory the line measured for the run’s processes, which leaves out such programs when the system starts them for it.",
+    );
+  });
+
   // INF-2004: curl's documented timeout exit is a lost answer, not a refusal.
   // Inject that transport result at curl's executable seam while running the
   // real launcher; no real task key, network destination or app state is used.
@@ -761,17 +773,17 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     });
     expect(claims).toHaveLength(1);
     // INF-10486 run-peak-line: every started run asks for its peak as it ends. The line
-    // measures the run's own process group alone, and a simulator the run boots runs
-    // outside that group, so the line names what a later declaration must still cover.
+    // measures the programs the run started (#1763), and the system starts a simulator the
+    // run boots, so the line names what a later declaration must still cover.
     const peak = await load(["peak", "--caller", "4242"]);
     expect(peak.exitCode).toBe(0);
     expect(peak.stdout).toBe(
-      "peak memory 3994 MiB measured of 512 MiB declared (summed resident memory of the run's own process group, highest of 41 readings, one every 2 seconds); not in this figure: programs outside that group, such as a simulator the run booted or a virtual machine or container the system started for it, and memory the system compressed or swapped out; a later declaration of the same work must cover them too\n",
+      "peak memory 3994 MiB measured of 512 MiB declared (summed resident memory of the run's processes, highest of 41 readings, one every 2 seconds); not in this figure: programs the run did not start itself, such as a simulator, virtual machine or container the system started for it, and memory the system compressed or swapped out; a later declaration of the same work must cover them too\n",
     );
     // INF-17878's plan: a peak that counts graphics and compressed memory says so.
     const heldPeak = await load(["peak", "--caller", "4243"]);
     expect(heldPeak.stdout).toBe(
-      "peak memory 3994 MiB measured of 512 MiB declared (summed memory, graphics and compressed memory included, of the run's own process group, highest of 41 readings, one every 2 seconds); not in this figure: programs outside that group, such as a simulator the run booted or a virtual machine or container the system started for it; a later declaration of the same work must cover them too\n",
+      "peak memory 3994 MiB measured of 512 MiB declared (summed memory, graphics and compressed memory included, of the run's processes, highest of 41 readings, one every 2 seconds); not in this figure: programs the run did not start itself, such as a simulator, virtual machine or container the system started for it; a later declaration of the same work must cover them too\n",
     );
     expect(peaks).toEqual([4242, 4243]);
     expect(spawns).toBe(0);

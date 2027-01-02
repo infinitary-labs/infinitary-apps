@@ -764,6 +764,41 @@ Approving it again at a new address saves a separate connection there, as on thi
 A save there applies the home's last send again only to the connections that send names, so one approved since waits for the home's next send rather than reading as gone.
 Its row there says **From this computer** (the first mate's computer, by name on a window that controls it) and why it is paused.
 
+## Linked connections
+
+A custom connection added separately on a computer that runs work has its own random `fm-custom-…` provider id.
+The first mate's computer records a link between one of its own connections and one on a work computer so later work can translate between them; the links live only there.
+A link is `{deviceId, remoteProviderId, homeProviderId, models: [{homeModelId, remoteModelId}]}`,
+stored in this computer's settings under `custom-links` (`SettingsStore.getCustomLinks`) and read through `CustomLinks`.
+No work computer stores or reports a link copy, and no sign-in order sends one.
+A work computer's connections come from its sign-ins report (`ComputerSignIns.custom` and its accounts); an older work computer needs no update to be linked.
+The IPC channels `inf:accounts:custom-link:view`, `:save` and `:remove` (`src/shared/channels/signIns.ts`) read, save and remove links.
+When the first mate moves to another computer, its settings go along but its sign-ins stay behind, so no link matches there; links have to be made again after that move.
+
+A candidate home connection must match the work connection's canonical base address (`normalizeCustomApiBase`) and protocol; a different address or protocol is never listed or saved.
+Each link pairs models one-to-one: a model pairs with at most one model on the other connection, and an unpaired model stays out of the link.
+A link holds up to `CUSTOM_API_MODELS_MAX` (100) pairs, the same limit a custom connection has for its models.
+No key, secret header, model check or saved provider id changes: each computer keeps its own key, checks and model-board placements, and the first mate's model keeps each computer's own provider id.
+
+One link is allowed per connection and work computer: a work connection can be in at most one link on that computer, and a home connection can link to at most one connection on a given work computer.
+The same home connection may link to a connection on each of several work computers.
+Saving a link that would break this is refused with words saying a connection is already linked;
+when every matching home connection is already linked on that work computer,
+`CustomLinkView.alreadyLinked` is true so a reader can say so instead of saying no connection matches.
+
+A work connection that follows a home connection by its account id (`CustomApiView.home.name` equals the home connection's `accountId`) and still matches its address and protocol counts as linked without a stored link,
+paired with the same model ids present on both connections.
+It is not offered for pairing and has no stored link to remove; if it no longer follows or matches, it stops counting as linked.
+
+`CustomLinks.links()` returns only stored links whose computer is paired and whose home and work connections exist and match now;
+a stored link that does not match now, or whose home or work connection list could not be read, is left out of `links()` but kept.
+A stored link is deleted only when its computer is no longer paired, when it is unlinked, or when a save replaces a stored link of either connection on that computer;
+a save keeps every other stored link on that computer.
+Provider ids are random, so a kept link cannot match another connection, and the link counts again if both connections exist and match later.
+A computer that has not reported since the home started keeps its link until it reports or is unpaired.
+Editing a home connection to a new address or protocol saves a second connection and leaves the original connection and its link in place while both old connections still exist and match.
+Removing or disconnecting either connection leaves the link out of `links()` while it is gone.
+
 ## Lifecycle
 
 - Rename preserves identity and use choices.

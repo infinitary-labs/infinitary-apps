@@ -546,6 +546,7 @@ export const LEDGER: Ledger = {
       },
       reads: {
         "src/core/accounts/homeAccountUpkeep.ts": [stands("owns", OWN_WIRING, 1)],
+        "src/core/customLinks/homeCustomLinks.ts": [stands("owns", OWN_WIRING, 1)],
         "src/core/dispatcher.ts": [
           stands("owns", SETTINGS_ROWS, 4),
           stands(

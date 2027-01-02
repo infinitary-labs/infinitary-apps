@@ -532,6 +532,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/customApi.ts": {
     CUSTOM_API_REASON_MAX: physical("a longer refusal reason is cut and marked beside Save; the provider's console has the rest"),
+    // One connection and one link hold the same number of models (docs/custom-api.md, "Linked connections").
+    CUSTOM_API_MODELS_MAX: record(
+      "a custom connection or link holds at most 100 models; saving a longer list or pair set is refused, and the person removes models or unlinks pairs",
+    ),
   },
   // INF-8364's approved plan names the minute.
   "src/shared/customCheckPool.ts": {

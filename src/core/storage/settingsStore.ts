@@ -9,6 +9,7 @@ import { accountBudgetSchema } from "@shared/budget";
 import { type AutomaticCloudAsks, automaticCloudAsksSchema } from "@shared/cloudSandboxes";
 import { colorThemeSchema } from "@shared/colorThemes";
 import { type CostLimit, costLimitSchema, DEFAULT_COST_LIMIT } from "@shared/costLimit";
+import { type CustomLink, customLinkSchema } from "@shared/customLink";
 import {
   DEFAULT_DECISIONS,
   type DecisionModelId,
@@ -480,6 +481,18 @@ export class SettingsStore {
 
   setModelSlots(state: ModelSlotsState): void {
     this.set("model-slots", state);
+  }
+
+  /** Links between this computer's custom connections and a work computer's (`docs/custom-api.md`, "Linked connections"). */
+  getCustomLinks(): CustomLink[] {
+    return this.projected("custom-links", () => {
+      const parsed = customLinkSchema.array().safeParse(this.get("custom-links"));
+      return parsed.success ? parsed.data : [];
+    });
+  }
+
+  setCustomLinks(links: CustomLink[]): void {
+    this.set("custom-links", links);
   }
 
   /** The last successful catalog read per account (docs/model-lists.md). */

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "linked-custom-connections-store",
+      "reason": "Part 1 stores and validates links between this computer's custom connections and a work computer's, with no Settings control, public page or release note yet; the visible feature and its release note arrive with part 2 beside Move."
+    }
+  ]
+}

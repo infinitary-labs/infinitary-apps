@@ -849,3 +849,14 @@ it("reads a SHA-256 project's 64-digit commit in both Apply lines", () => {
     commit,
   });
 });
+
+it("gives linking and unlinking a custom-link action with words true for both and no Settings hand-over", () => {
+  const link = ACTIONS["custom-link"];
+  expect(link.channels).toEqual([
+    "inf:accounts:custom-link:save",
+    "inf:accounts:custom-link:remove",
+  ]);
+  expect(link.done({})).toBe("custom connection link changed");
+  expect(link.handover).toBeUndefined();
+  expect(ACTIONS["custom-connection"].channels).not.toContain("inf:accounts:custom-link:remove");
+});

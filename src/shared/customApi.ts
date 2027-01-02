@@ -11,6 +11,9 @@ export const CUSTOM_TOKEN_FAILURE = {
   status: "Token command failed",
 } as const;
 
+/** The most models one custom connection, and one link between connections, may hold. */
+export const CUSTOM_API_MODELS_MAX = 100;
+
 export const customNetworkModeSchema = z.enum(["public", "private", "local"]);
 export type CustomNetworkMode = z.infer<typeof customNetworkModeSchema>;
 /**
@@ -371,7 +374,7 @@ export const customApiInputSchema = z.object({
   allowStorageDefault: z.boolean(),
   storageApproved: z.boolean(),
   /** May be empty while a draft reads the server's model list; saving needs one. */
-  models: z.array(customModelInputSchema).max(100),
+  models: z.array(customModelInputSchema).max(CUSTOM_API_MODELS_MAX),
   /** Same-address candidate only. A changed address creates a new connection. */
   replaceAccountId: z.string().optional(),
   /** Re-edit a private draft without returning its literal key to the UI. */
@@ -417,7 +420,7 @@ export const customApiConnectInputSchema = customApiInputSchema.omit({ mode: tru
     .array(
       customModelInputSchema.extend({ readsPictures: z.boolean(), reasonsOnItsOwn: z.boolean() }),
     )
-    .max(100)
+    .max(CUSTOM_API_MODELS_MAX)
     .optional(),
 });
 export type CustomApiConnectInput = z.infer<typeof customApiConnectInputSchema>;

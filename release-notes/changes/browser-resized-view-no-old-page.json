@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "browser-resized-view-no-old-page",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A task's browser no longer shows a resized page at its old layout",
+      "body": "When you maximize or restore a task's browser, the page no longer flashes its old layout at the new size. A click made in that moment could land in the wrong place.",
+      "noPicture": "The old layout showed for a moment as the view changed size; the page at rest looks as it did.",
+      "noDocsSite": "The docs site does not describe how a task's browser draws the page while its view changes size.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

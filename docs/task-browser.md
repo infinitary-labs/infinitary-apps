@@ -1255,8 +1255,13 @@ After it the field draws the page's host in mono, the rest of its address quiete
 
 The page reaches the view as pictures, never as itself.
 While a view watches (`inf:browser:watch`, a core request every view may ask), the host streams the hidden page's own pictures over the browser's protocol - one when watching starts and one each time the page changes - and sends each to that viewer alone on `inf:browser:frame`; the view draws the newest on a canvas, fitted to its width or at the page's own size.
-Chrome may send a picture at the old size last when a page is resized as it loads,
-so while the newest is not the page's size the host asks for the stream again,
+Around a resize Chrome may send the page as it was before, fitted into the new size and said to be at it, also after a right picture,
+since it encodes up to three at once and sends each as it is done.
+So the host reads each picture's own size from its header and passes over one that was not drawn at the size Chrome says.
+The header tells nothing of an old page that fills the new size: one of the same shape, or one the built-in engine cuts as its window takes the size first.
+So the host also stops the stream before the page takes its size, and starts it once the page has drawn at it (`takeSize`).
+Chrome may also send a picture at the old size last when a page is resized as it loads,
+so while the newest is not the page at its size the host asks for the stream again,
 a quarter second apart and at most eight times (`keepToSize`,
 `src/main/host/pageProtocol.ts`).
 The core keeps each viewer's watches (`BrowserViews`, `src/core/browser/browserViews.ts`): a window on the first mate's computer, or the connection of a computer that controls it, which gets its pictures as `live` frames (`docs/connection.md`, "Live pushes") and hands them to its own windows that watch (`docs/view.md`, "A task's browser on a view").
@@ -2131,7 +2136,11 @@ The host makes each page (`src/main/host/taskBrowser.ts`, behind `HostTaskBrowse
   It also reads a time element's `datetime` and a title tooltip off the page, and the core names them on the outline line, and where each element sits, so the core knows which lines the window shows.
   A whole-page picture is at least as wide as the window, so the scrollbar is not left out of its width.
   A watched page asks for its picture stream again once each new document is in, since a stream asked for while one commits may go with the old one.
-  A watched page given a new size, as a maximized view gives it, stops its stream and asks for it again at that size (`restream` in `src/main/host/pageProtocol.ts`), on both engines: Chrome refuses a second stream while one runs and keeps drawing at the old size.
+  A watched page given a new size,
+  as a maximized view gives it,
+  stops its stream and asks for it again at that size (`takeSize` in `src/main/host/pageProtocol.ts`),
+  on both engines:
+  Chrome refuses a second stream while one runs and keeps drawing at the old size.
   A same-document move is told to the core, the same as a new document, so a ref from before it is refused.
   The crewmate never sends a protocol command or runs script of its own in the page.
 

@@ -43,7 +43,7 @@ import { type ActionCover, coverReviewed, MODE_WORDS, modeKeepOf } from "../yese
 import { markShared, sharedServiceRefusal } from "./accounts";
 import { APP_EVENTS } from "./appEvents";
 import { AHEAD_WORDS, type AheadAnswer, askAhead } from "./askAhead";
-import type { IntegrationAskSent, IntegrationAskTaken } from "./askStore";
+import type { CallWait, IntegrationAskSent, IntegrationAskTaken } from "./askStore";
 import {
   type AnsweredMail,
   type EmailFacts,
@@ -371,8 +371,13 @@ export class IntegrationsService {
     const passed = named && "direction" in named ? named : undefined;
     const no = named && "no" in named ? directionNoWords(allowance ?? "", named.no) : undefined;
     // A panel's held or declined ask answers as it does with no direction named (`keepAsk`).
-    if (named && "waits" in named && caller.kind !== "panel")
-      return audit(alreadyWaits(view.name, spec.name, named.waits), checked, "none", "refused");
+    if (named && "waits" in named && (caller.kind !== "panel" || named.waits.runs))
+      return audit(
+        alreadyWaits(caller, view.name, spec.name, named.waits),
+        checked,
+        "none",
+        "refused",
+      );
     // The reading takes seconds: what is asked now is the action as it stood when it began.
     if (named && !passed && spec.effect !== "reads" && !sameAction(this.rows(), checked, parsed))
       return audit(actionChanged(view.name, spec.name), checked, "none", "refused");
@@ -468,7 +473,7 @@ export class IntegrationsService {
     covered: ActionCover,
     allowance: string,
   ): Promise<
-    (DirectionPass & { view: IntegrationView }) | { no: DirectionNo } | { waits: string }
+    (DirectionPass & { view: IntegrationView }) | { no: DirectionNo } | { waits: CallWait }
   > {
     const { jobs, named, asks, projectOf } = this.options;
     if (!jobs || !named) return { no: "off" };

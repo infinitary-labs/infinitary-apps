@@ -39,6 +39,8 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { PanelAsks } from "../integrations/panelAsks";
 import { CardStore } from "../storage/cardStore";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import { TaskService } from "../tasks/taskService";
@@ -167,9 +169,9 @@ describe("the first mate's integration approval card (INF-1108)", () => {
     const call = { ...like({ text: "Books", at: { day: 1, hour: 9 } }), id: "ia0000000003" };
     expect(integrationAsks.waits(undefined, call)).toBeUndefined();
     const cardId = integrationAsks.askIntegrationForFirstmate(call);
-    expect(integrationAsks.waits(undefined, like({ at: { hour: 9, day: 1 }, text: "Books" }))).toBe(
-      call.id,
-    );
+    expect(
+      integrationAsks.waits(undefined, like({ at: { hour: 9, day: 1 }, text: "Books" })),
+    ).toEqual({ ask: call.id, runs: false });
     expect(integrationAsks.waits(undefined, like({ text: "Books" }))).toBeUndefined();
     const { by: _by, ...crew } = call;
     expect(integrationAsks.waits(undefined, crew)).toBeUndefined();
@@ -177,6 +179,52 @@ describe("the first mate's integration approval card (INF-1108)", () => {
     await tick();
     expect(integrationAsks.waits(undefined, call)).toBeUndefined();
   });
+
+  it.each(["first mate", "panel"])(
+    "counts the %s's call as running from the click until its outcome is kept, though the click closed its row",
+    async (asker) => {
+      const holds = new PanelAsks(scratchDir("panel-asks-"));
+      let end = () => {};
+      const ending = new Promise<void>((resolve) => {
+        end = resolve;
+      });
+      const h = setup(fakeCrewmate(), {
+        panelAskAnswered: (askId, declined) => holds.answered(askId, declined),
+        panelAskHeld: (ask) =>
+          ask.panel && holds.held(ask.panel.key, ask.integration, ask.action)?.ask.id,
+        sendTakenIntegrationAsk: async (rowId, taken) => {
+          if (!("ask" in taken)) throw new Error("nothing was taken");
+          await ending;
+          h.tasks.delivery.recordWriteAskOutcome(rowId, taken.ask.id, { kind: "ran" });
+          const { ask } = taken;
+          return { ok: true, ask, call: "add_note", place: "Notes", outcome: { kind: "ran" } };
+        },
+      });
+      const { integrationAsks } = h.supervisor;
+      const waits = () => integrationAsks.waits(undefined, { ...call, id: "ia-again" });
+      const call: IntegrationAsk =
+        asker === "panel"
+          ? { ...heldCall("ia0000000004"), by: "panel", panel: { key: "mail", title: "Mail" } }
+          : heldCall("ia0000000004");
+      let cardId: string;
+      if (asker === "panel") {
+        cardId = integrationAsks.askIntegrationForPanel(call).card;
+        holds.asking(call, cardId);
+      } else cardId = integrationAsks.askIntegrationForFirstmate(call);
+      expect(waits()).toEqual({ ask: call.id, runs: false });
+
+      h.supervisor.cardActions.act(cardId, "once", "chrome", undefined, {
+        id: "gesture-once-0001",
+        offerId: h.supervisor.cards.get(cardId)?.offerId,
+      });
+      await tick();
+      expect(h.tasks.capture.openCardTaskFor(cardId)).toBeUndefined();
+      expect(waits()).toEqual({ ask: call.id, runs: true });
+      end();
+      await tick();
+      expect(waits()).toBeUndefined();
+    },
+  );
 
   it("INF-1879: putting consent away waits; only Not now refuses it", async () => {
     const { supervisor, tasks, sent, wakes, press } = firstmateSetup();
@@ -1150,14 +1198,14 @@ describe("a place's own question on its confirmation card", () => {
       h.supervisor.integrationAsks.askIntegration(taskId, held);
     };
     raise({ ...ask("ia-question", 1), confirm: question });
-    expect(waits()).toBe("ia-question");
+    expect(waits()).toEqual({ ask: "ia-question", runs: false });
     h.tasks.delivery.takeWriteAsk(taskId, "ia-question");
-    expect(waits()).toBe("ia-question");
+    expect(waits()).toEqual({ ask: "ia-question", runs: true });
     h.tasks.delivery.recordWriteAskOutcome(taskId, "ia-question", { kind: "ran" });
     expect(waits()).toBeUndefined();
 
     raise(ask("ia-plain", 2));
-    expect(waits()).toBe("ia-plain");
+    expect(waits()).toEqual({ ask: "ia-plain", runs: false });
     h.supervisor.closeCard("integration-ask-ia-plain", { kind: "crewmate", taskId }, "Not needed.");
     expect(waits()).toBeUndefined();
   });

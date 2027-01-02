@@ -524,9 +524,9 @@ A crewmate's `github_write` names one through its own path ([`primitives/cards-a
 A call that already waits comes before all of them (`IntegrationAskStore.waits`),
 read again once the model answered,
 so none runs under a direction beside its own ask.
-A task's or the first mate's same action with the same input,
-on a card or running on its click,
-answers that it already waits,
+The same action with the same input,
+running on the captain's click for any caller or on a card of a task or the first mate,
+answers that it already runs or waits,
 with no second card;
 a panel's action on a card,
 or turned down with Not now,

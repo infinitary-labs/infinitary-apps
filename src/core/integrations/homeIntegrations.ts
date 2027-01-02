@@ -316,10 +316,7 @@ export function startHomeIntegrations(options: {
         panelAsks.asking(kept.ask, kept.card);
         return { card: kept.card };
       },
-      waits: (taskId, ask) =>
-        ask.panel
-          ? panelAsks.held(ask.panel.key, ask.integration, ask.action)?.ask.id
-          : options.crew().integrationAsks.waits(taskId, ask),
+      waits: (taskId, ask) => options.crew().integrationAsks.waits(taskId, ask),
       take: (taskId, askId) => tasks.delivery.takeWriteAsk(taskId, askId, askId),
       record: (taskId, askId, outcome, given) =>
         tasks.delivery.recordWriteAskOutcome(taskId, askId, outcome, given),

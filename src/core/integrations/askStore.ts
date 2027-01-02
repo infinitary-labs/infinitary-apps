@@ -41,11 +41,11 @@ export type IntegrationAskStore = {
   keepForPanel?: (ask: IntegrationAsk) => PanelAskKept;
   /**
    * The ask on which this same call of the same asker already waits for the
-   * captain, or runs on their click with no outcome yet; for a panel, its
-   * ask of this action, which waits or was declined. `taskId` is absent for
-   * an asker with no task. Absent, no call is known to wait.
+   * captain, or runs on their click with no outcome yet; for a panel, also
+   * its ask of this action, which waits or was declined. `taskId` is absent
+   * for an asker with no task. Absent, no call is known to wait.
    */
-  waits?: (taskId: string | undefined, ask: IntegrationAsk) => string | undefined;
+  waits?: (taskId: string | undefined, ask: IntegrationAsk) => CallWait | undefined;
   take: (taskId: string, askId: string) => IntegrationAskTaken;
   /** `given` marks a yes that covered this one call (`IntegrationAsk.given`). */
   record: (taskId: string, askId: string, outcome: WriteAskOutcome, given?: "once") => void;
@@ -65,6 +65,9 @@ export type IntegrationAskStore = {
   /** What a card's Why it asks reads (`whyActionAsks`); absent, it counts no other task. */
   past?: (taskId: string, since: number) => PastAsks;
 };
+
+/** The ask that holds a call already, and whether the captain's click runs it now. */
+export type CallWait = { ask: string; runs: boolean };
 
 /** The integration asks of a task, and of each other task in its project live since a time. */
 export type PastAsks = {

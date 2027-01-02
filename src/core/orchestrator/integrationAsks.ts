@@ -16,7 +16,7 @@ import {
   type WriteAsk,
   withWriteAsk,
 } from "@shared/writeAsk";
-import { type IntegrationAskTaken, replacedWhy, withRan } from "../integrations";
+import { type CallWait, type IntegrationAskTaken, replacedWhy, withRan } from "../integrations";
 import type { TaskRecord } from "../storage/taskRecords";
 import { liveGates } from "../tasks/taskHolds";
 import { TaskService } from "../tasks/taskService";
@@ -135,18 +135,27 @@ export class IntegrationAsks {
   /**
    * The ask on which this same call already waits - a place's own question
    * included - or runs on the captain's click with no outcome yet: on its
-   * task, or, for the first mate, on the rows its cards gate. A card its
-   * crewmate withdrew holds none.
+   * task, or, for an asker with no task, on the rows its cards gate. The
+   * click closes such a row before the call runs, so one whose press is
+   * still untold counts too. A panel's ask of the action holds its every
+   * call, also once declined (`PanelAsks`). A card its crewmate withdrew
+   * holds none.
    */
-  waits(taskId: string | undefined, ask: IntegrationAsk): string | undefined {
-    const { tasks } = this.options;
-    const rows = taskId === undefined ? tasks.listLive() : [tasks.get(taskId)];
+  waits(taskId: string | undefined, ask: IntegrationAsk): CallWait | undefined {
+    const { tasks, panelAskHeld } = this.options;
+    const rows =
+      taskId === undefined
+        ? [...tasks.listLive(), ...tasks.delivery.withUntoldPresses()]
+        : [tasks.get(taskId)];
     const same = rows.flatMap((row) =>
       (row?.delivery?.writeAsks ?? []).filter(
         (kept) => kept.outcome === undefined && sameCall(kept, ask),
       ),
     );
-    return (same.find((kept) => kept.sentAt !== undefined) ?? this.live(same)[0])?.id;
+    const runs = same.find((kept) => kept.sentAt !== undefined);
+    if (runs) return { ask: runs.id, runs: true };
+    const waiting = ask.by === "panel" ? panelAskHeld?.(ask) : this.live(same)[0]?.id;
+    return waiting === undefined ? undefined : { ask: waiting, runs: false };
   }
 
   /**

@@ -6,6 +6,7 @@
  */
 
 export type {
+  CallWait,
   IntegrationAskSent,
   IntegrationAskStore,
   IntegrationAskTaken,

@@ -537,6 +537,7 @@ export type SetupExtras = {
   folderRemotes?: CrewSupervisorOptions["folderRemotes"];
   /** A panel's held call was answered: the panel hears the choice (`HomeIntegrations`). */
   panelAskAnswered?: CrewSupervisorOptions["panelAskAnswered"];
+  panelAskHeld?: CrewSupervisorOptions["panelAskHeld"];
   checkCi?: CrewSupervisorOptions["checkCi"];
   /** The reader check on a crewmate's own card (docs/card-authoring.md, "The reader check"). */
   readerCheck?: CrewSupervisorOptions["readerCheck"];
@@ -983,6 +984,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.captainPlaces ? { captainPlaces: extras.captainPlaces } : {}),
     ...(extras.captainTimeZone ? { captainTimeZone: extras.captainTimeZone } : {}),
     ...(extras.panelAskAnswered ? { panelAskAnswered: extras.panelAskAnswered } : {}),
+    ...(extras.panelAskHeld ? { panelAskHeld: extras.panelAskHeld } : {}),
     ...(extras.checkCi ? { checkCi: extras.checkCi } : {}),
     ...(extras.runbooks ? { runbooks: extras.runbooks } : {}),
     ...(extras.policyOf ? { policyOf: extras.policyOf } : {}),

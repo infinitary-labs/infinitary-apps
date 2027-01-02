@@ -18,6 +18,7 @@ import type {
   TaskBrowserHandle,
   TaskBrowserRequest,
 } from "@shared/taskBrowser";
+import type { IntegrationAsk } from "@shared/writeAsk";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { ComputerCopiesSide } from "../computers/copies";
 import type { TaskFiles } from "../files/taskFiles";
@@ -841,6 +842,8 @@ export type CrewSupervisorOptions = {
    * panel's next call hears it, never the first mate.
    */
   panelAskAnswered?: (askId: string, declined: boolean) => void;
+  /** The ask of this panel and action that waits or was declined (`PanelAsks.held`). */
+  panelAskHeld?: (ask: IntegrationAsk) => string | undefined;
   /**
    * The pinned pull request by its number, for a kept approval's reconcile,
    * in the repository it pinned (`place`) when named. `mergeTask` asks the

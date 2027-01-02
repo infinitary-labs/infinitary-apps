@@ -61,6 +61,8 @@ export type GoogleWorld = {
   setup: ReturnType<typeof googleSetup>;
   /** The first mate's held asks, as the host keeps them for its own card. */
   firstmateAsks: IntegrationAsk[];
+  /** Asks a click took whose call still runs, which the test sets. */
+  running: IntegrationAsk[];
   /** Tasks the host runs as unsafe data readers (docs/agents-reach.md, "An unsafe data reader"). */
   readers: Set<string>;
   /** A panel's held asks, as the host keeps them for its approval card. */
@@ -139,6 +141,7 @@ export async function googleWorld(
   // Whether the first mate's conversation is kept where deletion cannot reach it, as on Antigravity.
   // The first mate's asks the host would put on its own row and card.
   const firstmateAsks: IntegrationAsk[] = [];
+  const running: IntegrationAsk[] = [];
   const readers = new Set<string>();
   const panelAsks: IntegrationAsk[] = [];
   const panelHolds = new PanelAsks(dir);
@@ -215,13 +218,18 @@ export async function googleWorld(
           panelHolds.asking(ask, card);
           return { card };
         },
-        waits: (taskId, ask) =>
-          ask.panel
-            ? panelHolds.held(ask.panel.key, ask.integration, ask.action)?.ask.id
+        // A stand-in for the crew's own look (`IntegrationAsks.waits`), which its own tests hold.
+        waits: (taskId, ask) => {
+          const runs = running.find((kept) => sameCall(kept, ask));
+          if (runs) return { ask: runs.id, runs: true };
+          const held = ask.panel
+            ? panelHolds.held(ask.panel.key, ask.integration, ask.action)?.ask
             : (taskId === undefined
                 ? firstmateAsks
                 : (tasks.get(taskId)?.delivery?.writeAsks ?? [])
-              ).find((kept) => kept.outcome === undefined && sameCall(kept, ask))?.id,
+              ).find((kept) => kept.outcome === undefined && sameCall(kept, ask));
+          return held && { ask: held.id, runs: false };
+        },
         take: (taskId, askId) => tasks.delivery.takeWriteAsk(taskId, askId),
         record: (taskId, askId, outcome) =>
           tasks.delivery.recordWriteAskOutcome(taskId, askId, outcome),
@@ -274,6 +282,7 @@ export async function googleWorld(
     binding,
     setup,
     firstmateAsks,
+    running,
     readers,
     panelAsks,
     panelHolds,

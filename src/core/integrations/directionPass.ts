@@ -9,6 +9,7 @@ import {
 } from "../yeses/directionPasses";
 import { scopeOf } from "../yeses/integrationYeses";
 import type { ActionCover, OutsideCaller } from "../yeses/outsideYeses";
+import type { CallWait } from "./askStore";
 import type { AnsweredMail, EmailFacts, IntegrationActionSpec, IntegrationCaller } from "./binding";
 import type { CallConsent } from "./callConsent";
 import type { IntegrationRow as Row } from "./connectionNames";
@@ -38,7 +39,7 @@ export type DirectionHost = {
   projectOf?: ((taskId: string) => string | null) | undefined;
   declined: (taskId: string, ref: string, action: string) => boolean;
   /** The ask on which this same call already waits for the person or runs on their click; for a panel, its held or declined one. */
-  waits: () => string | undefined;
+  waits: () => CallWait | undefined;
   /** The connection and action as the caller reaches them now, or undefined once either changed. */
   now: () => Promise<{ row: Row; spec: IntegrationActionSpec } | undefined>;
   /** Read the email a reply answers through the connection's own read, or undefined when it cannot be without asking. */
@@ -142,7 +143,7 @@ export function emailStanding(
 export async function passOnDirection(
   host: DirectionHost,
   call: NamedCall,
-): Promise<DirectionPass | { no: DirectionNo } | { waits: string }> {
+): Promise<DirectionPass | { no: DirectionNo } | { waits: CallWait }> {
   const { spec, input, covered } = call;
   const held = host.waits();
   if (held !== undefined) return { waits: held };

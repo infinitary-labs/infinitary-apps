@@ -399,6 +399,37 @@ describe("a call that names a confirmed direction", () => {
     expect(f.world.google.sent).toHaveLength(1);
   });
 
+  it("answers a panel's or the first mate's repeat as running while the click's own call sends", async () => {
+    const f = await mailbox();
+    f.direct("rates", REPLY);
+    const input = replyInput(f.world.google.deliver(ASKING));
+    const panel = ownPanel(f.world);
+    await panel.call("Google", "send_message", input);
+    const ask = f.world.panelAsks[0];
+    if (!ask) throw new Error("the panel's call was not held");
+    f.world.panelHolds.answered(ask.id, false);
+    f.world.running.push(ask);
+    const { by: _by, panel: _panel, ...same } = ask;
+    f.world.running.push({ ...same, id: "ia-firstmate", by: "firstmate" });
+
+    const again = await panel.call("Google", "send_message", input, "d:rates");
+    expect(again).toMatchObject({ text: expect.stringContaining(`click as ask ${ask.id}`) });
+    const firstmate = await f.world.integrations.call(
+      { kind: "firstmate" },
+      "Google",
+      "send_message",
+      input,
+      REASON,
+      undefined,
+      undefined,
+      undefined,
+      "d:rates",
+    );
+    expect(firstmate.text).toContain("click as ask ia-firstmate");
+    expect(f.world.panelAsks).toHaveLength(1);
+    expect(f.world.google.sent).toEqual([]);
+  });
+
   it("sends one of two emails that reach the day's last place at the same moment, and asks for the other", async () => {
     const f = await mailbox();
     f.direct("rates", REPLY);

@@ -162,7 +162,7 @@ async function passes(
       ],
     },
     personal: () => "0a1b2c3d",
-    waits: () => (more.waits?.[answered ? 1 : 0] ? "ia1" : undefined),
+    waits: () => (more.waits?.[answered ? 1 : 0] ? { ask: "ia1", runs: false } : undefined),
     emails: {
       left: () => more.left ?? 1,
       take: () => more.takes ?? (more.left ?? 1) > 0,
@@ -272,7 +272,7 @@ describe("a confirmed direction as a call's yes", () => {
 
   it("D6: lets nothing run, and asks no model, once the switch was touched", async () => {
     const standing: Standing = { own: true, confirmed: true, paused: false, retired: false };
-    const reply = {
+    const reply: Partial<IntegrationActionSpec> = {
       removes: false,
       effect: "sends",
       email: () => ({ to: [SENDER], answers: "m1" }),
@@ -280,7 +280,7 @@ describe("a confirmed direction as a call's yes", () => {
     for (const caller of CALLERS.filter(mayName))
       for (const switched of [undefined, ...MOMENTS]) {
         let asked = 0;
-        const ran = await passes(caller, standing, reply as Partial<IntegrationActionSpec>, {
+        const ran = await passes(caller, standing, reply, {
           mail: MAIL,
           switched,
           asked: () => asked++,

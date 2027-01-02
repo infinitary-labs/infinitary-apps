@@ -657,6 +657,8 @@ export function startHomeCrew({
           ? githubGateway.sendTaken(rowId, taken, choice)
           : integrations.sendTaken(rowId, taken, choice, picked),
     panelAskAnswered: (askId, declined) => panelAsks.answered(askId, declined),
+    panelAskHeld: (ask) =>
+      ask.panel && panelAsks.held(ask.panel.key, ask.integration, ask.action)?.ask.id,
     reviewGate: (taskId, reviewId) => changeDelivery.reviews.reviewGate(taskId, reviewId),
     readPull: (taskId, prNumber, mergeTask, place) =>
       changeDelivery.merges.pullState(taskId, prNumber, mergeTask, place),

@@ -1,4 +1,4 @@
-import type { ForgeKind } from "@shared/forge";
+import type { SignInKind } from "@shared/forgeKinds";
 import { describe, expect, it } from "vitest";
 import { removes } from "./directionPass";
 import { DISCORD_ACTIONS } from "./providers/discord/discordActions";
@@ -9,11 +9,14 @@ import { DOCS_ACTIONS } from "./providers/google/docs";
 import { DRIVE_ACTIONS } from "./providers/google/drive";
 import { GMAIL_ACTIONS } from "./providers/google/gmail";
 import { SHEETS_ACTIONS } from "./providers/google/sheets";
+import { actionsOf, type McpKnownService, savedLists } from "./providers/mcp/mcpActions";
+import type { McpSavedServer } from "./providers/mcp/store";
 
 /**
  * "No deletion" on the real actions (docs/integrations.md, "A direction as
  * the yes"): every change and send the built-in services declare, each with
- * inputs that delete and inputs that do not. Whether an input deletes is
+ * inputs that delete and inputs that do not, and what an MCP server's tools
+ * become, Slack's and X's included. Whether an input deletes is
  * written out here by hand, never read from the declaration; `directionPass.bounded.test.ts`
  * holds that nothing marked as deleting passes.
  */
@@ -23,10 +26,10 @@ const FORGES = {
   GitLab: ["gitlab", "gitlab.com"],
   Bitbucket: ["bitbucket", "bitbucket.org"],
   "Bitbucket Data Center": ["bitbucket", "bitbucket.example.com"],
-} as const satisfies Record<string, readonly [ForgeKind, string]>;
+} as const satisfies Record<string, readonly [SignInKind, string]>;
 
 /** One forge's real actions, as its binding hands them out for a signed-in account. */
-function forgeActions([kind, host]: readonly [ForgeKind, string]) {
+function forgeActions([kind, host]: readonly [SignInKind, string]) {
   const unreached = () => Promise.reject(new Error("no call runs in this test"));
   const binding = githubIntegration(
     {
@@ -190,6 +193,51 @@ describe("what each built-in action says it deletes", () => {
       };
       for (const input of keeps) expect(read(input), JSON.stringify(input)).toBe(false);
       for (const input of deletes) expect(read(input), JSON.stringify(input)).toBe(true);
+    },
+  );
+});
+
+/** A tool as its server lists it, marked as deleting, as not, or not at all. */
+type Marked = { server?: McpKnownService; tool: string; mark?: boolean; deletes: boolean };
+
+const TOOLS: Marked[] = [
+  // The app's own table says what these do, whatever the server leaves unsaid.
+  { server: "slack", tool: "slack_send_message", deletes: false },
+  { server: "slack", tool: "slack_schedule_message", deletes: false },
+  { server: "slack", tool: "slack_complete_file_upload", deletes: false },
+  { server: "x", tool: "createPosts", deletes: false },
+  { server: "slack", tool: "slack_send_message", mark: true, deletes: true },
+  // A tool the table does not name rests on the server's mark, and one with none may delete.
+  { server: "slack", tool: "slack_delete_message", deletes: true },
+  { server: "slack", tool: "slack_update_canvas", deletes: true },
+  { server: "slack", tool: "slack_update_canvas", mark: true, deletes: true },
+  { server: "slack", tool: "slack_add_reaction", mark: false, deletes: false },
+  { tool: "add_note", deletes: true },
+  { tool: "add_note", mark: true, deletes: true },
+  { tool: "add_note", mark: false, deletes: false },
+  // Slack's table speaks for Slack's own address alone.
+  { tool: "slack_send_message", deletes: true },
+];
+
+describe("what an MCP server's tool says it deletes", () => {
+  it.each(TOOLS)(
+    "$tool at $server, marked $mark: counts as deleting is $deletes",
+    ({ server, tool, mark, deletes }) => {
+      const lists = savedLists({
+        tools: [
+          {
+            name: tool,
+            inputSchema: { type: "object" },
+            ...(mark === undefined ? {} : { annotations: { destructiveHint: mark } }),
+          },
+        ],
+        resources: [],
+        declared: false,
+        subscribe: false,
+      });
+      const [action] = actionsOf(lists as McpSavedServer, server);
+      if (!action) throw new Error(`${tool} is not offered`);
+      expect(removes(action, {})).toBe(deletes);
     },
   );
 });

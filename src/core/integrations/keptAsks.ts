@@ -9,7 +9,7 @@ import {
   type WriteAskOutcome,
 } from "@shared/writeAsk";
 import { ANSWERS_WORDS, MODE_WORDS, type ModeKeep } from "../yeses/outsideYeses";
-import type { IntegrationAskStore } from "./askStore";
+import type { CallWait, IntegrationAskStore } from "./askStore";
 import type {
   IntegrationActionSpec,
   IntegrationAnswer,
@@ -165,11 +165,16 @@ export function keepAsk(
   };
 }
 
-/** A call whose very twin already waits on ask `askId`: nothing ran and no other card was raised. */
-export function alreadyWaits(name: string, action: string, askId: string): IntegrationAnswer {
+/** A call whose very twin already waits, or runs on the captain's click: nothing more ran and no other card was raised. */
+export function alreadyWaits(
+  caller: IntegrationCaller,
+  name: string,
+  action: string,
+  { ask, runs }: CallWait,
+): IntegrationAnswer {
   return {
     // i18n-exempt: served to the agent as a tool answer
-    text: `Not run: this same call of ${name}'s ${action} already waits for the captain as ask ${askId}, so no direction lets it run beside that ask. Do not emit another card or repeat the call. You will hear the outcome once through write-answered.`,
+    text: `Not run: this same call of ${name}'s ${action} already ${runs ? "runs on the captain's click" : "waits for the captain"} as ask ${ask}, so no direction lets it run beside that ask.${caller.kind === "panel" ? "" : " Do not emit another card or repeat the call. You will hear the outcome once through write-answered."}`,
     refused: "refused",
   };
 }

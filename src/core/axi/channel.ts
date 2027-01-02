@@ -1540,11 +1540,12 @@ export class AxiChannel {
     const computer = grant.tools.computer;
     if (!computer) return { text: "This task has no computer command.", refused: "refused" }; // i18n-exempt: served to a crewmate in English
     // A Mac with no graphical session, and Linux or Windows, answer a Platform refusal.
+    // i18n-exempt: served to a crewmate in English
     if ((this.options.platform ?? hostPlatform()) !== "darwin")
       return {
         text: "Platform refusal: no graphical session on this computer.",
         refused: "platform",
-      }; // i18n-exempt: served to a crewmate in English
+      };
     const op = message.op;
     if (op !== "computer.list" && op !== "computer.click" && op !== "computer.set-value") {
       return { text: "That is not a computer operation.", refused: "invalid" }; // i18n-exempt: served to a crewmate in English

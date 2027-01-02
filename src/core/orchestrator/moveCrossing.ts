@@ -205,6 +205,29 @@ export const MOVE_CROSSING = {
         "brought whole to the same paths, where the first mate's computer keeps them already",
     },
   },
+  computerAllows: {
+    store: "Apps this task may drive on its computer",
+    where: { taskFolder: ["allowed-apps.json"] },
+    computer: {
+      staysBehind:
+        "each computer has its own apps, and the allow names one on that computer, so where the task lands it asks again on a card (docs/axi-commands.md, The computer command)",
+      told: "the apps you were allowed to drive there, which this computer does not hold",
+    },
+    home: {
+      staysBehind:
+        "each computer has its own apps, and the allow names one on that computer, so where the task lands it asks again on a card (docs/axi-commands.md, The computer command)",
+      told: "the apps you were allowed to drive there, which this computer does not hold",
+    },
+    away: {
+      staysBehind: "the task's folder kept there holds it",
+      told: "the apps you were allowed to drive there",
+    },
+    cloud: {
+      staysBehind:
+        "the sandbox has no Mac apps to drive, and the allow names one on a computer, so on the first mate's computer it asks again on a card",
+      told: "the apps you were allowed to drive, which this computer does not hold",
+    },
+  },
   temp: {
     store: "Temporary folder and other files in the task's folder",
     where: { taskFolder: ["temp", "command-output"] },

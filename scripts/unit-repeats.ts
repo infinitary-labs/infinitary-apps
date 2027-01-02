@@ -79,6 +79,24 @@ import {
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
+/**
+ * Invoke Vitest directly through Node rather than `pnpm exec`: without a
+ * controlling terminal (such as a detached session), a global pnpm 12 on PATH
+ * starts its child in a new process group (even when package.json pins pnpm
+ * 11.1.2), hiding worker CPU and memory from an outer load hold and putting
+ * workers out of cancel's reach.
+ */
+export function runVitest(
+  command: readonly string[],
+  { cwd = ROOT, env = process.env }: { cwd?: string; env?: NodeJS.ProcessEnv } = {},
+): number | null {
+  return spawnSync(process.execPath, [join(cwd, "node_modules", "vitest", "vitest.mjs"), ...command], {
+    cwd,
+    stdio: "inherit",
+    env,
+  }).status;
+}
+
 const MAC_LISTED: ReadonlySet<string> = new Set(MAC_UNIT_FILES);
 const PROBE_LISTED: ReadonlySet<string> = new Set(PROBE_FILES);
 
@@ -285,8 +303,6 @@ export function reachArgs(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): string[] {
   return [
-    "exec",
-    "vitest",
     "run",
     "--retry",
     "0",
@@ -695,8 +711,6 @@ export function repetitionArgs(
     if (count > 1) split = ["--shard", `${index}/${count}`];
   }
   return [
-    "exec",
-    "vitest",
     "run",
     "--retry",
     "0",
@@ -931,7 +945,7 @@ async function main(): Promise<void> {
     if (!args.includes("--run")) return;
     process.exitCode = runMacRounds(
       files,
-      (command) => spawnSync("pnpm", command, { cwd: ROOT, stdio: "inherit" }).status,
+      (command) => runVitest(command, { cwd: ROOT }),
       report,
     );
     return;
@@ -1077,8 +1091,7 @@ async function main(): Promise<void> {
     report(lines);
     if (!args.includes("--run")) return;
     if (args.includes("--end-history")) endHistoryAtHead(root);
-    const vitest = (command: string[]) =>
-      spawnSync("pnpm", command, { cwd: root, stdio: "inherit" }).status;
+    const vitest = (command: string[]) => runVitest(command, { cwd: root });
     const edited = new Set(repeat);
     process.exitCode = runReach(
       { run: mine.filter((file) => !edited.has(file)), repeat: mine.filter((file) => edited.has(file)) },
@@ -1139,7 +1152,7 @@ async function main(): Promise<void> {
     process.exitCode = runKeepingPass(
       selection,
       shard,
-      (command) => spawnSync("pnpm", command, { cwd: ROOT, stdio: "inherit", env: childEnv }).status,
+      (command) => runVitest(command, { cwd: ROOT, env: childEnv }),
       report,
       keep,
       effectiveWorkers,

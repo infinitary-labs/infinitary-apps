@@ -141,9 +141,21 @@ process.exit(steps("docs-site/install.md") === steps("docs-site/de/install.md") 
       write(root, "docs-site/install.md", "1. Download the app.\n2. Open it.\n");
     const head = commit("feat(forge): the change on the version");
 
-    // Vitest, however pnpm starts it: the reader's comparison, in its exit status and JSON report. It notes what the
-    // tests see of the checkout's history.
+    // Vitest stand-in: scripts/unit-repeats.ts starts <root>/node_modules/vitest/vitest.mjs directly through Node,
+    // while the browser step invokes bin/pnpm. Both run the reader's comparison, write its JSON report, and note what
+    // the tests see of the checkout's history.
     const tries = join(dir, "tries");
+    const vitestBody = `const main = spawnSync("git", ["rev-parse", "--verify", "--quiet", "refs/remotes/origin/main"]).status === 0;
+const commits = execFileSync("git", ["rev-list", "--count", "HEAD"], { encoding: "utf8" }).trim();
+appendFileSync(${JSON.stringify(tries)}, \`\${commits} commit, \${main ? "main" : "no main"}\\n\`);
+const { CARD_AUTHORING } = JSON.parse(readFileSync(${JSON.stringify(WORDING_FILE)}, "utf8"));
+const now = createHash("sha256").update(readFileSync(${JSON.stringify(TEXT)}, "utf8")).digest("hex").slice(0, 16);
+const passed = CARD_AUTHORING === now && !readFileSync(${JSON.stringify(RESOURCES)}, "utf8").includes("broken");
+const report = process.argv.find((arg) => arg.startsWith("--outputFile.json="));
+const status = passed ? "passed" : "failed";
+if (report) writeFileSync(report.split("=")[1], JSON.stringify({ testResults: [{ name: resolve(${JSON.stringify(READER)}), status, assertionResults: [{ status }] }] }));
+process.exit(passed ? 0 : 1);
+`;
     write(
       dir,
       "bin/pnpm",
@@ -152,19 +164,19 @@ const { execFileSync, spawnSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const { appendFileSync, readFileSync, writeFileSync } = require("node:fs");
 const { resolve } = require("node:path");
-const main = spawnSync("git", ["rev-parse", "--verify", "--quiet", "refs/remotes/origin/main"]).status === 0;
-const commits = execFileSync("git", ["rev-list", "--count", "HEAD"], { encoding: "utf8" }).trim();
-appendFileSync(${JSON.stringify(tries)}, \`\${commits} commit, \${main ? "main" : "no main"}\n\`);
-const { CARD_AUTHORING } = JSON.parse(readFileSync(${JSON.stringify(WORDING_FILE)}, "utf8"));
-const now = createHash("sha256").update(readFileSync(${JSON.stringify(TEXT)}, "utf8")).digest("hex").slice(0, 16);
-const passed = CARD_AUTHORING === now && !readFileSync(${JSON.stringify(RESOURCES)}, "utf8").includes("broken");
-const report = process.argv.find((arg) => arg.startsWith("--outputFile.json="));
-const status = passed ? "passed" : "failed";
-if (report) writeFileSync(report.split("=")[1], JSON.stringify({ testResults: [{ name: resolve(${JSON.stringify(READER)}), status, assertionResults: [{ status }] }] }));
-process.exit(passed ? 0 : 1);
-`,
+${vitestBody}`,
     );
     chmodSync(join(dir, "bin/pnpm"), 0o755);
+    write(root, ".git/info/exclude", "node_modules/\n");
+    write(
+      root,
+      "node_modules/vitest/vitest.mjs",
+      `import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+${vitestBody}`,
+    );
     provideSetsid(join(dir, "bin"));
 
     const noted = (log: string) =>

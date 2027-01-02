@@ -88,8 +88,6 @@ describe("a change's local unit-file rounds", () => {
         "src/core/placed/placedSessions.test.ts",
       ];
       expect(repetitionArgs(files, shard)).toEqual([
-        "exec",
-        "vitest",
         "run",
         "--retry",
         "0",
@@ -105,7 +103,7 @@ describe("a change's local unit-file rounds", () => {
     expect(runRepetitions([file], undefined, run, () => {}, "2")).toBe(0);
     expect(run).toHaveBeenCalledTimes(3);
     for (const [args] of run.mock.calls)
-      expect(args).toEqual(["exec", "vitest", "run", "--retry", "0", "--maxWorkers", "2", file]);
+      expect(args).toEqual(["run", "--retry", "0", "--maxWorkers", "2", file]);
     expect(() => repetitionArgs([file], undefined, "0")).toThrow("Invalid worker count");
   });
 

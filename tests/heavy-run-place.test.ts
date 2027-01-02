@@ -1,6 +1,14 @@
 import { execFile, execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { delimiter, dirname, join } from "node:path";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { describe, expect, it, vi } from "vitest";
@@ -1310,6 +1318,304 @@ process.stdin.once("data", () => console.log("runner went on"));
       expect(run.output()).toContain("runner went on");
     } finally {
       run.child.kill("SIGKILL");
+    }
+  });
+
+  const nestedJourneyEnv = (shell: (task: string) => NodeJS.ProcessEnv): NodeJS.ProcessEnv => {
+    const env: NodeJS.ProcessEnv = {
+      ...shell("nested-journeys"),
+      TMPDIR: scratchDir("infinitary-nested-journeys-tmp-"),
+      INFINITARY_CHECKS: "local",
+      [MIC_PREFLIGHT]: "0",
+    };
+    delete env.INFINITARY_UNIT_TEMP_ROOT_OWNED;
+    delete env.INFINITARY_E2E_RUN;
+    delete env.PLAYWRIGHT_LAST_RUN_OUTPUT_FILE;
+    return env;
+  };
+
+  const cleanupJourneyEvidence = (output: string) => {
+    for (const match of output.matchAll(/This run's evidence: (.+)\/\n/g)) {
+      const dir = match[1];
+      if (dir) rmSync(join(repoRoot, dir), { recursive: true, force: true });
+    }
+  };
+
+  const stopDetached = async (run: ReturnType<typeof start>) => {
+    if (run.child.exitCode !== null || run.child.signalCode !== null) return;
+    // SIGTERM first so infinitary-load-run's trap stops its child _group cleanly.
+    run.child.kill("SIGTERM");
+    const timer = setTimeout(() => {
+      if (run.child.pid) {
+        try {
+          process.kill(-run.child.pid, "SIGKILL");
+        } catch {}
+      }
+      run.child.kill("SIGKILL");
+    }, 2_000);
+    try {
+      await run.exited;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  // In a detached session with no controlling terminal (as a crewmate's shell
+  // starts commands), a global pnpm 12 on PATH spawns its child in a new
+  // process group (even when package.json pins pnpm 11.1.2), so the load line
+  // refuses Playwright's nested journeys hold. Calling Playwright's CLI and
+  // Vitest directly through Node keeps rounds, run-alone, and unit-repeats in
+  // the outer hold's group.
+  it("journey rounds stay in an outer load hold's group under a detached session", async () => {
+    const { line, shell, runs } = await computerLine();
+    line.observe(reading, null);
+    const { processors, memoryMib } = HEAVY_RUN_NEEDS.journeys;
+    const fixtureConfig = join(__dirname, "fixtures", "run-evidence", "playwright.config.ts");
+    const rounds = start(
+      join(axiBin, LOAD_COMMAND),
+      [
+        "run",
+        "--processors",
+        `${processors}`,
+        "--memory-mib",
+        `${memoryMib}`,
+        "--",
+        process.execPath,
+        join(repoRoot, "scripts", "journey-runs.ts"),
+        "--base",
+        "HEAD",
+        "--files",
+        "tests/e2e/macos-privacy.spec.ts",
+        "--",
+        "--config",
+        fixtureConfig,
+        "--grep",
+        "__no_such_test__",
+        "--pass-with-no-tests",
+        "--workers",
+        "2",
+      ],
+      nestedJourneyEnv(shell),
+      true,
+    );
+    try {
+      expect(await rounds.exited).toBe(0);
+      expect(rounds.output()).toContain(heavyRunWords.admitted("journeys"));
+      expect(rounds.output()).not.toContain("The inherited hold does not belong");
+      await expect.poll(runs).toEqual([]);
+    } finally {
+      await stopDetached(rounds);
+      cleanupJourneyEvidence(rounds.output());
+    }
+  });
+
+  // Pair a renderer-lane spec with the application project so Playwright loads
+  // no spec from a cold transform cache while still running globalSetup's nested
+  // journeys hold.
+  it("run-alone stays in an outer load hold's group under a detached session", async () => {
+    const { line, shell, runs } = await computerLine();
+    line.observe(reading, null);
+    const { processors, memoryMib } = HEAVY_RUN_NEEDS.journeys;
+    const aloneOut = scratchDir("infinitary-nested-alone-");
+    const aloneLogPath = join(aloneOut, "crew-orbit-24-application", "output.log");
+    const e2eAloneModule = pathToFileURL(join(repoRoot, "scripts", "e2e-alone.ts")).href;
+    const alone = start(
+      join(axiBin, LOAD_COMMAND),
+      [
+        "run",
+        "--processors",
+        `${processors}`,
+        "--memory-mib",
+        `${memoryMib}`,
+        "--",
+        process.execPath,
+        "--input-type=module",
+        "-e",
+        `
+import { runAlone } from ${JSON.stringify(e2eAloneModule)};
+const result = await runAlone(
+  { file: "crew-orbit.spec.ts", line: 24, lane: "application", title: "nested hold", tags: ["@mac-only"] },
+  ${JSON.stringify(aloneOut)},
+  "__no_such_test__",
+);
+console.log(JSON.stringify(result));
+`,
+      ],
+      nestedJourneyEnv(shell),
+      true,
+    );
+    try {
+      expect(await alone.exited).toBe(0);
+      const aloneLog = readFileSync(aloneLogPath, "utf8");
+      expect(aloneLog).toContain(heavyRunWords.admitted("journeys"));
+      expect(aloneLog).not.toContain("The inherited hold does not belong");
+      await expect.poll(runs).toEqual([]);
+    } finally {
+      await stopDetached(alone);
+      if (existsSync(aloneLogPath)) cleanupJourneyEvidence(readFileSync(aloneLogPath, "utf8"));
+    }
+  });
+
+  it("unit-repeats Vitest stays in an outer load hold's group under a detached session", {
+    timeout: COLD_VITEST_BUDGET_MS,
+  }, async () => {
+    const { line, shell, runs } = await computerLine();
+    line.observe(reading, null);
+    const { processors, memoryMib } = vitestRunNeeds(1, 1).needs;
+    const unitRepeatsModule = pathToFileURL(join(repoRoot, "scripts", "unit-repeats.ts")).href;
+    const env: NodeJS.ProcessEnv = {
+      ...shell("unit-repeats-detached"),
+      TMPDIR: scratchDir("infinitary-nested-vitest-tmp-"),
+    };
+    delete env.INFINITARY_UNIT_TEMP_ROOT_OWNED;
+    const vitestIn = (group: number) =>
+      processTable().some(
+        (row) =>
+          row.pgid === group &&
+          row.command.startsWith(`${process.execPath} `) &&
+          row.command.includes("vitest.mjs run"),
+      );
+    const repeat = start(
+      join(axiBin, LOAD_COMMAND),
+      [
+        "run",
+        "--processors",
+        `${processors}`,
+        "--memory-mib",
+        `${memoryMib}`,
+        "--",
+        process.execPath,
+        "--input-type=module",
+        "-e",
+        `
+import { passHold } from ${JSON.stringify(module)};
+import { repetitionArgs, runVitest } from ${JSON.stringify(unitRepeatsModule)};
+const hold = process.env.INFINITARY_LOAD_HOLD;
+const args = repetitionArgs(["tests/job-cores.test.ts"], undefined, "1");
+if (!args) process.exit(1);
+process.exit(runVitest(args, { env: hold ? { ...process.env, ...passHold(hold) } : process.env }) ?? 1);
+`,
+      ],
+      env,
+      true,
+    );
+    try {
+      let seen = false;
+      let exited = false;
+      void repeat.exited.then(() => {
+        exited = true;
+      });
+      await expect
+        .poll(
+          () => {
+            const [held] = line.forTask("unit-repeats-detached").groups();
+            seen ||= held !== undefined && vitestIn(held.pid);
+            return seen || exited;
+          },
+          { interval: 50, timeout: 60_000 },
+        )
+        .toBe(true);
+      expect(await repeat.exited).toBe(0);
+      expect(seen).toBe(true);
+      expect(repeat.output()).not.toContain("The inherited hold does not belong");
+      await expect.poll(runs).toEqual([]);
+    } finally {
+      await stopDetached(repeat);
+    }
+  });
+
+  it("focused-rounds main() invokes Vitest directly through Node rather than pnpm", () => {
+    const dir = realpathSync(scratchDir("infinitary-focused-main-"));
+    const checkout = join(dir, "work");
+    const bin = join(dir, "bin");
+    const sample = "src/shared/sample.test.ts";
+    const vitestLog = join(dir, "vitest-calls.log");
+    const pnpmLog = join(dir, "pnpm-calls.log");
+    const env = {
+      PATH: [bin, dirname(process.execPath), process.env.PATH].filter(Boolean).join(delimiter),
+      HOME: dir,
+      GIT_CONFIG_GLOBAL: "/dev/null",
+      GIT_CONFIG_NOSYSTEM: "1",
+    };
+    mkdirSync(join(checkout, dirname(sample)), { recursive: true });
+    mkdirSync(join(checkout, "tests"), { recursive: true });
+    writeFileSync(join(checkout, sample), "export {};\n");
+    const git = (...args: string[]) =>
+      execFileSync(
+        "git",
+        ["-c", "user.name=focused", "-c", "user.email=focused@localhost", ...args],
+        {
+          cwd: checkout,
+          env,
+          encoding: "utf8",
+        },
+      ).trim();
+    git("init", "-q", "-b", "main");
+    git("add", "-A");
+    git("commit", "-q", "-m", "chore: sample test");
+    const head = git("rev-parse", "HEAD");
+
+    mkdirSync(join(checkout, "node_modules", "vitest"), { recursive: true });
+    writeFileSync(
+      join(checkout, "node_modules", "vitest", "vitest.mjs"),
+      `import { appendFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+appendFileSync(${JSON.stringify(vitestLog)}, JSON.stringify(process.argv.slice(2)) + "\\n");
+const report = process.argv.find((arg) => arg.startsWith("--outputFile.json="));
+if (report) {
+  writeFileSync(
+    report.slice("--outputFile.json=".length),
+    JSON.stringify({
+      testResults: [
+        {
+          name: resolve(${JSON.stringify(sample)}),
+          status: "passed",
+          assertionResults: [{ status: "passed", fullName: "a case" }],
+        },
+      ],
+    }),
+  );
+}
+process.exit(0);
+`,
+    );
+
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(
+      join(bin, "pnpm"),
+      `#!${process.execPath}
+const { appendFileSync } = require("node:fs");
+appendFileSync(${JSON.stringify(pnpmLog)}, JSON.stringify(process.argv.slice(2)) + "\\n");
+process.exit(1);
+`,
+    );
+    chmodSync(join(bin, "pnpm"), 0o755);
+
+    const run = spawnSync(
+      process.execPath,
+      [
+        resolve(repoRoot, "scripts/focused-rounds.ts"),
+        "--root",
+        checkout,
+        "--version",
+        head,
+        "--files",
+        sample,
+      ],
+      { cwd: repoRoot, env, encoding: "utf8" },
+    );
+
+    expect(existsSync(pnpmLog), run.stdout + run.stderr).toBe(false);
+    expect(run.status, run.stdout + run.stderr).toBe(0);
+    expect(run.stdout).toContain(`- \`${sample}\`: passed 3 of 3 rounds`);
+    const calls = readFileSync(vitestLog, "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as string[]);
+    expect(calls).toHaveLength(3);
+    for (const args of calls) {
+      expect(args[0]).toBe("run");
+      expect(args.at(-1)).toBe(sample);
     }
   });
 });

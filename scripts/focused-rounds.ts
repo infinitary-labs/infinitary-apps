@@ -1,8 +1,13 @@
-import { spawnSync } from "node:child_process";
 import { appendFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readRequest, refuse } from "./focused-files.ts";
-import { endHistoryAtHead, linuxCannotProve, REPEATS, runEditedRounds } from "./unit-repeats.ts";
+import {
+  endHistoryAtHead,
+  linuxCannotProve,
+  REPEATS,
+  runEditedRounds,
+  runVitest,
+} from "./unit-repeats.ts";
 
 /**
  * A held batch's focused check (docs/testing/first-repair.md): ci.yml's `focused_files` request runs the unit test
@@ -54,7 +59,7 @@ function main(): void {
   endHistoryAtHead(root);
   const results = runFocused(
     files,
-    (command) => spawnSync("pnpm", command, { cwd: root, stdio: "inherit" }).status,
+    (command) => runVitest(command, { cwd: root }),
     (lines) => console.log(lines.join("\n")),
     root,
   );

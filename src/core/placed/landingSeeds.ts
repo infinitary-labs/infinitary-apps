@@ -1,10 +1,10 @@
+import { access } from "node:fs/promises";
 import { HERE } from "@shared/deviceNames";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError, contractChange, listsChange } from "../connection/contractChanges";
 import { git } from "../workspace/git";
 import { landingBranch } from "../workspace/localLand";
 import type { PlacedCopiesOptions } from "./placedCopies";
-import { seededFolder } from "./placedSeed";
 import { workingCopyAccount } from "./workingCopyAccount";
 
 /** A computer takes a task of a project the home keeps on itself, from a seed (`local-project-seed.md`). */
@@ -37,15 +37,21 @@ export class LandingSeeds {
   /**
    * The commit of the branch the task's work merges into here, when a start
    * here would take it over the project's origin; undefined for a task that
-   * merges elsewhere, and where the home has no such working branch yet.
+   * merges elsewhere, and where the home holds no version of it: its folder is
+   * gone, which stops no task elsewhere, or it has no such working branch yet.
    * Throws where that branch cannot be read, since a start from the origin
    * could silently be from an older version.
    */
   async ahead(repoId: string, taskId: string): Promise<string | undefined> {
-    const { mergesHere, startsHere, workingBranch } = this.options;
+    const { mergesHere, startsHere, homeRepo, workingBranch } = this.options;
     if (!startsHere || !mergesHere?.(repoId, taskId)) return undefined;
-    const repoDir = await seededFolder(this.options, repoId, taskId);
+    const repoDir = await homeRepo(repoId);
     if (!repoDir) return undefined;
+    const gone = await access(repoDir).then(
+      () => false,
+      (caught: NodeJS.ErrnoException) => caught.code === "ENOENT",
+    );
+    if (gone) return undefined;
     const working = workingBranch?.(repoId, taskId)?.trim();
     if (working) {
       // Empty for a branch that is not there; a repository git cannot read throws.

@@ -14,27 +14,6 @@ import type { PlacedCopiesOptions } from "./placedCopies";
 type SeedOrder = WorkOrderRequest<"inf:working-copy:seed">[0];
 type SeedAsk = (order: SeedOrder) => Promise<WorkOrderResponse<"inf:working-copy:seed">>;
 
-/** The project's folder here, the default workspace's without a project; a missing one is refused in words. */
-export async function seededFolder(
-  options: Pick<PlacedCopiesOptions, "homeRepo" | "folderMissing">,
-  repoId: string | undefined,
-  taskId: string,
-): Promise<string | undefined> {
-  const repoDir = await options.homeRepo(repoId ?? null);
-  if (
-    repoId &&
-    repoDir &&
-    !(await access(repoDir).then(
-      () => true,
-      () => false,
-    ))
-  )
-    throw new Error(
-      options.folderMissing?.(repoId, taskId) ?? `The project's folder ${repoDir} is missing.`,
-    );
-  return repoDir;
-}
-
 /**
  * Sends this Mac's default workspace to that computer, or with `repoId`
  * the project kept on this Mac alone, or with `clone` too this Mac's branch
@@ -59,7 +38,18 @@ export async function seedProject(
   // i18n-exempt: error text the first mate words for the captain, as the seed's others.
   const what = repoId ? (options.projectName(repoId) ?? "the project") : `${HERE.this}'s workspace`;
   try {
-    const repoDir = await seededFolder(options, repoId, taskId);
+    const repoDir = await options.homeRepo(repoId ?? null);
+    if (
+      repoId &&
+      repoDir &&
+      !(await access(repoDir).then(
+        () => true,
+        () => false,
+      ))
+    )
+      throw new Error(
+        options.folderMissing?.(repoId, taskId) ?? `The project's folder ${repoDir} is missing.`,
+      );
     const branch =
       repoId && repoDir
         ? await landingBranch(repoDir, options.workingBranch?.(repoId, taskId))

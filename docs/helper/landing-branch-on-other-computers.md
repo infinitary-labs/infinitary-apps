@@ -15,8 +15,8 @@ saying "Mac mini must be updated before it can start from website's newest versi
 which is on this computer and not at its origin."
 
 When the home's branch and the origin's have each moved on, neither is ahead, so the task starts at the origin's, as a task at the home does, and the home's version reaches it at a conflict.
-A working branch the home does not have yet starts at the origin's too.
-A home that cannot read its branch, because the project's folder is missing or has no branch to merge into, refuses the start and says so, so no task starts from an older version unnoticed.
+Where the home holds no version, because the project's folder is gone or it does not have the working branch yet, the task starts at the origin's too.
+A home whose folder is there but whose branch cannot be read, or that has no branch to merge into, refuses the start and says so, so no task starts from an older version unnoticed.
 
 A task that opens a pull request, and one whose project at the home is level with its origin or behind it, sends nothing and starts at the origin's branch.
 A `prepare` with no `seed` does so whatever an earlier seed left on the clone's own branch, so a pull request never carries merges its origin does not have.

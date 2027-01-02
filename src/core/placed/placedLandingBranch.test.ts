@@ -235,7 +235,7 @@ describe("a task on another computer whose work merges on the home", () => {
   });
 
   it("does not start from the origin's older version when the home's cannot be read", async () => {
-    const { project, at, home, repo } = await homeAheadOfOrigin();
+    const { project, at, home, repo, start } = await homeAheadOfOrigin();
     at.ordered.length = 0;
     const refusal = () =>
       home.placed.prepare(at.deviceId, "t-unread", repo.id).then(
@@ -247,11 +247,12 @@ describe("a task on another computer whose work merges on the home", () => {
     await git(project.home, ["branch", "-D", "main"]);
     expect(await refusal()).toBe("home has no branch to start from on this computer.");
 
-    renameSync(project.home, `${project.home}-moved`);
-    expect(await refusal()).toMatch(/folder .*(missing|gone|not there)/i);
-
     expect(at.ordered.filter((channel) => channel.startsWith("inf:working-copy:"))).toEqual([]);
     expect(at.holds()).toEqual({ tasks: [], workingCopies: [] });
+
+    // A folder that is gone holds no version at all, so the origin's is the newest.
+    renameSync(project.home, `${project.home}-moved`);
+    expect(await git(await start("t-gone"), ["rev-parse", "HEAD"])).toBe(project.main);
   });
 
   it("waits for a computer from before the home's main could cross to update, making nothing there", async () => {

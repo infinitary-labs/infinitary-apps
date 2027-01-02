@@ -1,11 +1,4 @@
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import * as m from "@shared/i18n/messages.generated";
@@ -19,11 +12,7 @@ import { readLocalYes } from "../../src/core/policy/localYes";
 import { askDoor } from "../../src/core/policy/localYesDoor";
 import { createManagedPolicy } from "../../src/core/policy/managedPolicy";
 import { stopHolders } from "../../src/core/terminals/holder/heldShells";
-import {
-  holderRecordSchema,
-  SERVICE_HOLDERS,
-  WINDOW_HOLDERS,
-} from "../../src/core/terminals/holder/holderLine";
+import { WINDOW_HOLDERS } from "../../src/core/terminals/holder/holderLine";
 import { holderHost } from "../../src/core/terminals/holder/startHolder";
 import { MAXIMIZE_LABEL, RESTORE_LABEL } from "../../src/renderer/src/design/cards/cardSizeWords";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -34,6 +23,7 @@ import { builtAppDir, type LaunchedApp, launchApp } from "./launch";
 import { promptInput } from "./prompt";
 import { feedLine } from "./rails";
 import { shownEntry } from "./stack";
+import { holders } from "./terminalHolders";
 import { HOME_NAME, inReach, twoComputers } from "./twoComputers";
 import {
   commandSearch,
@@ -110,15 +100,6 @@ function holding(dir: string, words: string): string[] {
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath, entry.name))
     .filter((path) => readFileSync(path).includes(words));
-}
-
-/** What holds a data folder's terminals now, by its records (docs/terminals.md, "The holder"). */
-function holders(dataDir: string, folder = SERVICE_HOLDERS): number[] {
-  const at = join(dataDir, folder);
-  if (!existsSync(at)) return [];
-  return readdirSync(at)
-    .filter((name) => name.endsWith(".json"))
-    .map((name) => holderRecordSchema.parse(JSON.parse(readFileSync(join(at, name), "utf8"))).pid);
 }
 
 /** Ends a program as a crash or the computer's own stop does, and waits until it is gone. */

@@ -8,6 +8,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { startHelper } from "./helperRun";
 import { type LaunchedApp, launchApp } from "./launch";
+import { holders } from "./terminalHolders";
 import { keyboard, openHere, pane, screen, seed, showStep, thread } from "./terminalStepCard";
 import { HOME_NAME, inReach, twoComputers } from "./twoComputers";
 import { focusOn, pressKey, pressWindowKey, typeInto, untilFocused } from "./windowKeys";
@@ -155,9 +156,9 @@ test("a window elsewhere loses its link, then closes, and the command runs on", 
     await openHere(page);
     await page.keyboard.press("Enter");
     await expect(screen(page)).toContainText("ready");
-    // The named computer's service started the shell, not the one in front of the person.
-    const service = await two.home.app.evaluate(() => process.pid);
-    expect(readFileSync(join(folder, "receipt"), "utf8")).toBe(`${service}\n${folder}\n`);
+    // What the named computer holds its terminals in started the shell, not the one in front of the person.
+    const [holder] = holders(userDataDir);
+    expect(readFileSync(join(folder, "receipt"), "utf8")).toBe(`${holder}\n${folder}\n`);
     await typeInto(keyboard(page), `one${end}`);
     await page.keyboard.press("Enter");
     await expect(screen(page)).toContainText(got("one"));

@@ -5,6 +5,7 @@ import { chromiumLaunchOptions } from "../helpers/browserChromiumTemp";
 import { claimedPort } from "../helpers/claimedPort";
 import { launchApp } from "./launch";
 import { pairTab } from "./pairedBrowser";
+import { holders } from "./terminalHolders";
 import { typeInto, untilFocused } from "./windowKeys";
 
 /** The person's own terminals in a paired browser page (docs/terminals.md, "Your own terminals"). */
@@ -35,7 +36,7 @@ test("a paired browser page opens the first mate's computer by key, and no compu
     await typeInto(keyboard, 'echo "there $PPID"');
     await tab.keyboard.press("Enter");
     await expect(shown.locator("[data-terminal-rows]")).toContainText(
-      `there ${await launched.app.evaluate(() => process.pid)}`,
+      `there ${holders(launched.userDataDir)[0]}`,
     );
     const { terminals } = await launched.page.evaluate(() => window.infinitary.terminal.list());
     expect(terminals).toMatchObject([{ computer: TERMINAL_HOME_ID }]);

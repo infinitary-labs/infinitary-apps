@@ -11,6 +11,7 @@ import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { FACT_GAP } from "../../shared/factGap";
 import { inLanguage } from "../../shared/i18n/current";
 import { wordSaidMarks } from "../../shared/i18n/said";
+import { withChangeMark } from "../../shared/settleFacts";
 import { changeLinesShortWords } from "../../shared/vocabulary";
 import { type Forge, ForgeError, type ForgePull } from "../forge";
 import { InboxStore } from "../storage/inboxStore";
@@ -1011,6 +1012,10 @@ describe("approved contribution totals through checks, storage and rendered fact
     expect(w.strip()).toMatch(/data-fact="lines"[^>]* data-inf-change=""/);
     seedDelivery(w.tasks, "ab12cd34", { changeLines: { ...local, head: "b".repeat(40) } });
     expect(w.strip()).not.toContain("data-inf-change");
+    // The card keeps that once it has closed, where a strip with a count made here opens its change.
+    expect(withChangeMark(w.strip())).toBe(w.strip());
+    const ours = '<div class="inf-facts" data-facts><span data-fact="lines">+1 −1</span></div>';
+    expect(withChangeMark(ours)).toContain('<span data-fact="lines" data-inf-change="">');
   });
 
   it("keeps local figures for non-contributions", async () => {

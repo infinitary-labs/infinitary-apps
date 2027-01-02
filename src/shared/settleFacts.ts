@@ -55,13 +55,18 @@ export const SETTLE_CHANGE_MARK = "data-inf-change";
 /** How the host opens a settle card's fact strip; its cells hold no `div`, so the next `</div>` closes it. */
 export const SETTLE_FACTS_OPEN = '<div class="inf-facts" data-facts>';
 
-/** A saved body whose lines open the change, as a strip written before they did is read again. */
+/**
+ * A saved body whose lines open the change, as a strip written before they did
+ * is read again. GitHub's own count, which alone names its files, stays as its
+ * home wrote it: unmarked, its change may not add up to it.
+ */
 export function withChangeMark(body: string): string {
   const strip = splitSettleFacts(body);
   if (!strip || strip.facts.includes(SETTLE_CHANGE_MARK)) return body;
   const marked = strip.facts.replace(
-    /<span data-fact="lines"[^>]*(?=>)/,
-    (open) => `${open} ${SETTLE_CHANGE_MARK}=""`,
+    /(<span data-fact="lines"[^>]*)(>(?:(?! data-fact=).)*)/s,
+    (fact, open: string, rest: string) =>
+      rest.includes("cardFilesAll") ? fact : `${open} ${SETTLE_CHANGE_MARK}=""${rest}`,
   );
   return `${strip.body.slice(0, strip.at)}${marked}${strip.body.slice(strip.at)}`;
 }

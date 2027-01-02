@@ -63,8 +63,15 @@ export class ClaudeCallUsage {
    * since a gateway can answer under a name of its own.
    */
   private opening:
-    | { jobEnded: () => boolean; asked?: { models: Set<string>; jobEnded: boolean } }
+    | {
+        jobEnded: () => boolean;
+        /** The turn has its first record: only a job's end opens it again. */
+        again?: true;
+        asked?: { models: Set<string>; jobEnded: boolean };
+      }
     | undefined;
+  /** While a turn runs: whether a job ended that the client has still to tell its model. */
+  private endUntold: (() => boolean) | undefined;
   private readonly streams = new Map<
     string,
     {
@@ -88,18 +95,35 @@ export class ClaudeCallUsage {
   ) {}
 
   /**
-   * A turn of the session began: its own first record opens it. `jobEnded`
-   * is asked as the turn's first request starts, which is when the client
-   * hands its model every job end so far.
+   * A turn of the session began: its own first record opens it. `endUntold`
+   * is asked as a request starts, which is when the client hands its model
+   * every job end so far. It names what began a turn the client began by
+   * itself, never one a prompt began.
    */
-  turnBegan(jobEnded: () => boolean = () => false): void {
+  turnBegan(endUntold: () => boolean, byClient: boolean): void {
     this.turnOver();
-    this.opening = { jobEnded };
+    this.endUntold = endUntold;
+    this.opening = { jobEnded: byClient ? endUntold : () => false };
+  }
+
+  /**
+   * The model gave its answer and the turn is not over: a background
+   * subagent keeps the client running, and its end makes the client ask its
+   * model again by itself. The record of that opens as a job's end does.
+   */
+  private answered(): void {
+    const { endUntold, opening } = this;
+    if (!endUntold || (opening && !opening.asked)) return;
+    const unrecorded = opening?.asked?.jobEnded;
+    this.opening = opening
+      ? { jobEnded: () => endUntold() || unrecorded === true }
+      : { jobEnded: endUntold, again: true };
   }
 
   /** The turn is over: whatever is still recorded of it opens no later turn. */
   turnOver(): void {
     this.opening = undefined;
+    this.endUntold = undefined;
     this.own.clear();
     for (const queued of this.queued) queued.own = false;
   }
@@ -108,6 +132,10 @@ export class ClaudeCallUsage {
   private asked(...models: unknown[]): void {
     if (!this.opening) return;
     this.opening.asked ??= { models: new Set(), jobEnded: this.opening.jobEnded() };
+    if (this.opening.again && !this.opening.asked.jobEnded) {
+      this.opening = undefined;
+      return;
+    }
     for (const model of models)
       if (typeof model === "string") this.opening.asked.models.add(this.modelId(model));
   }
@@ -306,6 +334,7 @@ export class ClaudeCallUsage {
     this.live.clear();
     this.queued.length = 0;
     this.own.clear();
+    this.answered();
     return [...queued, ...settled];
   }
 }

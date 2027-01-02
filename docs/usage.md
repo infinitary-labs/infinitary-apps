@@ -145,6 +145,9 @@ A custom connection's own usage, price and context size come from its earlier pr
   A result cannot tell a subagent's share on the turn's own model from the turn's, so there the share takes the wake when the turn's own requests left no usage.
   When that record splits into one row per model, only the first row, the turn's own model's, names the wake.
   A turn the client begins by itself because a background job ended has no inbox row, so the client's typed `task_notification` names it: `job-exit`, the kind a Pi crewmate's job end carries.
+  A background subagent keeps the client running,
+  so when it ends after the model gave its answer the client goes on inside the same turn:
+  the first record of that is `job-exit` too.
   A turn the client begins for any other reason, such as a monitor's event, keeps null, and so does one from a computer whose app sends no mark.
   Agents read the column as `v_usage_v1.woken_by` (`docs/ui-plugins.md`).
 

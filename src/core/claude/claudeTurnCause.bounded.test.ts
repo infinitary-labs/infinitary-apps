@@ -7,7 +7,8 @@ import { ClaudeCallUsage } from "./claudeCallUsage";
  * A bounded check of the rule in docs/usage.md, "What woke it": what woke a
  * Claude turn is recorded once, on the first record of that turn's own
  * conversation, never on a subagent's record or another turn's, in whatever
- * order the client's cost reports arrive.
+ * order the client's cost reports arrive. A turn whose client goes on by
+ * itself after its answer, because a job ended, names that end the same way.
  *
  * It runs every order of up to `STEPS` events after a first turn began
  * through the real accounting and the host's real rule. Each request counts a
@@ -26,7 +27,8 @@ const MAIN = "claude-opus-5-5";
  * `sub`: a request of the turn or of a background subagent completes;
  * `bare`: one of the turn completes and leaves no usage anywhere;
  * `first` and `last`: the oldest or newest cost report still out arrives;
- * `result`: the client's result; `over`: the turn is over, cut when its
+ * `job`: a background job ends, which the client tells its model with the
+ * next request; `result`: the client's result; `over`: the turn is over, cut when its
  * requests had no result yet.
  */
 const EVENTS = [
@@ -37,6 +39,7 @@ const EVENTS = [
   "sub",
   "first",
   "last",
+  "job",
   "result",
   "over",
 ] as const;
@@ -44,11 +47,26 @@ type Event = (typeof EVENTS)[number];
 type Request = { id: string; bit: number; model: string; turn?: number };
 
 class World {
-  private readonly records: { bits: number; cause: string | undefined; running?: number }[] = [];
+  private readonly records: { bits: number; cause: string | undefined; due: string | undefined }[] =
+    [];
+  /** The requests of the running turn's own conversation, by their bits. */
+  private own = 0;
+  /** What the running turn's next own record must name. */
+  private due: string | undefined;
+  /** The model has not been asked since the turn began or its last result. */
+  private fresh = false;
+  /** A job ended and the model has not been told. */
+  private untold = false;
+  /** The running turn has a record of its own. */
+  private named = false;
+  /** How many turns had a record of their own, and how many went on after one as a job ended. */
+  readonly seen = { opened: 0, wentOn: 0 };
   private calls = this.newCalls();
   private wokenBy: string | undefined;
   private turn = 0;
   private stage: "idle" | "hosted" | "running" = "idle";
+  /** The running turn's own answers so far. */
+  private answers = 0;
   private cut = false;
   private bits = 1;
   private unsettled: Request[] = [];
@@ -68,11 +86,23 @@ class World {
   private record(usage: FmUsage): void {
     const cause = wakeTakenBy(usage, this.wokenBy);
     if (cause !== undefined) this.wokenBy = undefined;
-    this.records.push({
-      bits: (usage.models ?? []).reduce((sum, part) => sum + (part.input ?? 0), 0),
-      cause,
-      ...(this.stage === "running" ? { running: this.turn } : {}),
-    });
+    const bits = (usage.models ?? []).reduce((sum, part) => sum + (part.input ?? 0), 0);
+    const takes = this.stage === "running" && (bits & this.own) !== 0;
+    this.records.push({ bits, cause, due: takes ? this.due : undefined });
+    if (!takes) return;
+    if (!this.named) this.seen.opened += 1;
+    this.named = true;
+    this.due = undefined;
+  }
+
+  /** The turn's own model is asked, and told of every job's end so far. */
+  private ask(): void {
+    if (this.fresh && this.untold && this.answers > 0) {
+      if (this.due === undefined) this.seen.wentOn += 1;
+      this.due = "job-exit";
+    }
+    this.fresh = false;
+    this.untold = false;
   }
 
   can(event: Event): boolean {
@@ -93,6 +123,8 @@ class World {
         return this.unreported.length > 1;
       case "result":
         return this.unsettled.length > 0;
+      case "job":
+        return this.stage === "running" && !this.untold;
       case "sub":
         return this.turn > 0;
     }
@@ -115,14 +147,26 @@ class World {
         }
         this.stage = "running";
         const byJob = this.startedByJob(this.turn);
-        this.calls.turnBegan(() => byJob);
+        if (byJob) this.untold = true;
+        this.due = byJob ? "job-exit" : `cause-${this.turn}`;
+        this.own = 0;
+        this.named = false;
+        this.answers = 0;
+        this.fresh = true;
+        this.calls.turnBegan(() => this.untold, byJob);
         return;
       }
       case "own":
+        this.own |= this.bits;
         this.request({ model: MAIN, turn: this.turn });
+        this.ask();
         return;
       case "bare":
         this.send({ id: "req-bare", model: MAIN, turn: this.turn });
+        this.ask();
+        return;
+      case "job":
+        this.untold = true;
         return;
       case "sub":
         this.request({ model: this.subModel });
@@ -135,6 +179,9 @@ class World {
         return;
       case "result":
         this.result();
+        // A result before the model was asked answers nothing of this turn's.
+        if (!this.fresh) this.answers += 1;
+        this.fresh = true;
         return;
       case "over":
         this.cut = this.unsettled.some((request) => request.turn === this.turn);
@@ -193,58 +240,32 @@ class World {
       if (event.type === "turn_end" && event.usage) this.record(event.usage);
   }
 
-  /**
-   * The rule, from which requests each record covers and which turn ran as it
-   * was recorded. Answers how many turns a record opened.
-   */
-  check(own: ReadonlyMap<number, number>, trace: () => string): number {
-    const opened = new Set<number>();
-    for (const { bits, cause, running } of this.records) {
-      const opens =
-        running !== undefined && !opened.has(running) && (bits & (own.get(running) ?? 0)) !== 0;
-      if (opens) opened.add(running);
-      const expected = !opens
-        ? undefined
-        : this.startedByJob(running)
-          ? "job-exit"
-          : `cause-${running}`;
-      if (cause !== expected) expect.fail(`${trace()}: ${bits} got ${cause}, not ${expected}`);
-    }
-    return opened.size;
-  }
-
-  get nextBit(): number {
-    return this.bits;
-  }
-
-  get current(): number {
-    return this.turn;
+  check(trace: () => string): void {
+    for (const { bits, cause, due } of this.records)
+      if (cause !== due) expect.fail(`${trace()}: ${bits} got ${cause}, not ${due}`);
   }
 }
 
 /** The first two events of every order: nothing else can happen before them. */
 const BEGUN = ["host", "session"] as const satisfies readonly Event[];
 
-function run(subModel: string, replyModel: string): { orders: number; opened: number } {
-  let orders = 0;
-  let opened = 0;
+function run(subModel: string, replyModel: string) {
+  const reached = { orders: 0, twoTurns: 0, wentOn: 0 };
   const walk = (events: readonly Event[]) => {
     const world = new World(subModel, replyModel);
-    const own = new Map<number, number>();
-    for (const event of events) {
-      if (event === "own") own.set(world.current, (own.get(world.current) ?? 0) | world.nextBit);
-      world.apply(event);
-    }
+    for (const event of events) world.apply(event);
     // A whole order's check covers each of its beginnings.
     if (events.length === BEGUN.length + STEPS) {
-      orders += 1;
-      if (world.check(own, () => events.join(" ")) > 1) opened += 1;
+      world.check(() => events.join(" "));
+      reached.orders += 1;
+      if (world.seen.opened > 1) reached.twoTurns += 1;
+      if (world.seen.wentOn > 0) reached.wentOn += 1;
       return;
     }
     for (const event of EVENTS) if (world.can(event)) walk([...events, event]);
   };
   walk(BEGUN);
-  return { orders, opened };
+  return reached;
 }
 
 it.each([
@@ -254,10 +275,12 @@ it.each([
 ])(
   "records a turn's cause once, on its own first record, with %s",
   (_, subModel, replyModel) => {
-    const { orders, opened } = run(subModel, replyModel);
+    const { orders, twoTurns, wentOn } = run(subModel, replyModel);
     expect(orders).toBeGreaterThan(10_000);
-    // The walk reached orders in which two turns each had a record of their own.
-    expect(opened).toBeGreaterThan(0);
+    // The walk reached orders in which two turns each had a record of their
+    // own, and ones in which a job's end made a turn go on.
+    expect(twoTurns).toBeGreaterThan(0);
+    expect(wentOn).toBeGreaterThan(0);
   },
   30_000,
 );

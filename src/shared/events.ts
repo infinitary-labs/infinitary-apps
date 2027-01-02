@@ -126,7 +126,7 @@ export const usageSchema = usageCountsSchema.extend({
    * The first record of a Claude turn's own conversation, never a
    * subagent's: the one that takes what woke the turn (docs/usage.md, "What
    * woke it"). `jobEnded`: the client began the turn by itself as a
-   * background job of its own ended.
+   * background job of its own ended, or went on with one it had answered.
    */
   opensTurn: z.object({ jobEnded: z.literal(true).optional() }).optional(),
   /**

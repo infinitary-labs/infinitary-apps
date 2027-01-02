@@ -1207,6 +1207,7 @@ export function createTaskBrowserHost(
       folder: join(app.getPath("userData"), ownChromeFolder),
       keyStore: ownChromeKeyStore,
       packaged: app.isPackaged,
+      version: app.getVersion(),
       platform: hostPlatform(),
       appDir: app.getAppPath(),
       clipboard: systemClipboard,

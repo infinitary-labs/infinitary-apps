@@ -2471,7 +2471,7 @@ Nothing of it crosses to another computer, and moving the home leaves it where i
   The rows show once there are two profiles, or none is on.
 - Until the extension is in the Chrome Web Store (`STORE_LISTED`,
   `src/shared/ownChrome/wire.ts`),
-  a packaged app shows the switch off with that reason;
+  a packaged app other than an alpha shows the switch off with that reason;
   a build of the source can turn it on once `INFINITARY_OWN_CHROME_PROGRAM` names a Chrome to use (`ownChromeWay.ts`).
 - Off is on disk before anything else happens: every task there stops, its tabs stay open as the person's, the extension takes itself out of Chrome and the relay's registration goes.
   With Chrome closed the extension stays in it, where it finds no app, and the row says so.

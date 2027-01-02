@@ -1,0 +1,65 @@
+name: tmp-kit-stall
+on:
+  push:
+    branches: [tmp/kit-wsl-stall]
+permissions:
+  contents: read
+jobs:
+  kit:
+    name: wsl ${{ matrix.code }} ${{ matrix.round }}
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        code: [old, new]
+        round: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    runs-on: windows-2025
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      WSL_UTF8: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ matrix.code == 'old' && '6cd1074db350b4514950f59bd0434649f6ffbe16' || 'e83966a43409ce9501283e1bdd88a190c2108183' }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: { node-version: 24 }
+      - name: Update WSL
+        run: |
+          wsl --update --web-download
+          wsl --version
+      - run: '"WORKENV_DRIVER_STATE=$env:RUNNER_TEMP\state" >> $env:GITHUB_ENV'
+      - uses: ./.github/actions/environment-images
+        with:
+          into: ${{ runner.temp }}\state\wsl\images
+      - name: Run the kit under a watchdog
+        run: |
+          $out = "$env:RUNNER_TEMP\kit"; New-Item -ItemType Directory $out | Out-Null
+          $words = @('worker-environments/kit/run.ts', '--report', "$out\report.json", '--', 'node', "$pwd\worker-environments\drivers\windows\main.ts", '--runtime', 'wsl')
+          $kit = Start-Process node -ArgumentList $words -PassThru -WindowStyle Hidden -RedirectStandardOutput "$out\out.txt" -RedirectStandardError "$out\err.txt"
+          $null = $kit.Handle
+          $end = (Get-Date).AddMinutes(5)
+          while (!$kit.HasExited -and (Get-Date) -lt $end) { Start-Sleep 2 }
+          Get-Content "$out\err.txt"
+          if ($kit.HasExited) { "the kit ended with $($kit.ExitCode)"; exit $kit.ExitCode }
+          "STALLED after 5 minutes"
+          Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(node|wsl|wslhost|wslservice|wslrelay|vmmem.*|vmwp|reg|powershell|pwsh|git|bash|sh)(\.exe)?$' } | Sort-Object CreationDate | ForEach-Object { "$($_.CreationDate.ToString('HH:mm:ss')) $($_.ProcessId) <$($_.ParentProcessId) $($_.Name) $($_.CommandLine)" } | Tee-Object "$out\processes.txt"
+          exit 1
+      - if: ${{ failure() }}
+        name: What WSL says
+        timeout-minutes: 1
+        continue-on-error: true
+        run: |
+          $ask = Start-Process wsl.exe -ArgumentList '--list','--verbose' -PassThru -WindowStyle Hidden -RedirectStandardOutput "$env:RUNNER_TEMP\kit\list.txt"
+          if (!$ask.WaitForExit(20000)) { "wsl --list gave no answer in 20 s" }
+          Get-Content "$env:RUNNER_TEMP\kit\list.txt"
+          Get-WinEvent -FilterHashtable @{ LogName = 'System','Application'; Level = 1,2,3; StartTime = (Get-Date).AddMinutes(-10) } -ErrorAction SilentlyContinue | Select-Object -First 40 TimeCreated, ProviderName, Id, Message | Format-List | Out-String -Width 300
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: stall-${{ matrix.code }}-${{ matrix.round }}
+          path: ${{ runner.temp }}/kit
+          retention-days: 7

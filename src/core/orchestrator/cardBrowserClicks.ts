@@ -1,6 +1,7 @@
 import { CARD_REPLY_MAX_CHARS, type Card, type ShellEffect } from "@shared/cards";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
+import { said, saidLine } from "@shared/i18n/said";
 import {
   attachmentStanding,
   type TaskBrowserCommandResult,
@@ -97,9 +98,11 @@ export class CardBrowserClicks {
     // A recorded wake means the browser ended on its own and its crewmate already has the instruction.
     this.core.options.broadcastEvent({
       type: "firstmate_note",
-      text: toldAlready
-        ? m.cardBrowserGoneToldAlready({ title: this.host.taskTitle(taskId) })
-        : `The card's browser for "${this.host.taskTitle(taskId)}" had stopped${gone === "quit" ? " when Infinitary quit" : ""}, so its crewmate is told to open the site again and ask you anew.`,
+      ...(toldAlready
+        ? saidLine(said("cardBrowserGoneToldAlready", { title: this.host.taskTitle(taskId) }))
+        : {
+            text: `The card's browser for "${this.host.taskTitle(taskId)}" had stopped${gone === "quit" ? " when Infinitary quit" : ""}, so its crewmate is told to open the site again and ask you anew.`,
+          }),
       taskId,
     });
     this.host.steerChoice(taskId, card, "chrome", told, gone, toldAlready || undefined);

@@ -6,6 +6,7 @@
  * (tests/helpers/crewHarness.ts) and reads what it answers, the cards and the record.
  */
 
+import { InboxStore } from "@core/storage/inboxStore";
 import type { Card } from "@shared/cards";
 import {
   SAVED_SIGN_IN_FAILED_LABEL,
@@ -941,12 +942,35 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
           },
         }),
       );
-      // The feed says the crewmate already had the instruction, and blames no quit for a closure already recorded.
+      // The feed says the crewmate already had the instruction, and keeps its fact for a reader in another language.
       expect(h.events).toContainEqual({
         type: "firstmate_note",
         text: `The card's browser for "Help me book a flight to Lisbon" had already ended, and its crewmate was already told to open the site again, so it now hears only your choice.`,
+        said: { m: "cardBrowserGoneToldAlready", a: { title: "Help me book a flight to Lisbon" } },
         taskId: expect.any(String),
       });
+      // The wake is kept in the inbox: a reader opened afresh on the same record sees it.
+      expect(new InboxStore(h.db).woken(h.taskId, gone(h.taskId).once)).toBe(true);
+    });
+
+    it("blames no app quit for a browser whose closure was already recorded, after a restart", async () => {
+      const h = await withCard();
+      h.supervisor.cardActions.browserGoneWhileWaiting(h.taskId, gone(h.taskId));
+      await tick();
+      await h.endTurn();
+      // A restart leaves the browser unseen, which a click reads as the app's quit.
+      h.shown.fact = undefined;
+      h.browsers.takeControl.mockResolvedValueOnce({
+        ok: false,
+        text: "This browser is no longer running, so there is nothing to take.",
+      });
+      h.supervisor.cardActions.act(h.card?.id ?? "", "sign-in");
+      await tick();
+      await tick();
+      const steer = h.crewmate.promptCalls.at(-1) ?? "";
+      expect(steer).toContain("but the browser that card named had stopped,");
+      expect(steer).not.toContain("Infinitary quit");
+      expect(steer).toContain("You were already told to open the page again.");
     });
 
     it("keeps the saved sign-in unnamed when a later saved sign-in click finds the browser gone", async () => {

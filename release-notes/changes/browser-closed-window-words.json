@@ -9,7 +9,7 @@
       "picture": {
         "dark": "browser-closed-window-words-dark.webp",
         "light": "browser-closed-window-words-light.webp",
-        "alt": "A task's activity list, its last line reading its browser's window was closed"
+        "alt": "A task's activity list, one row reading its browser's window was closed"
       },
       "noDocsSite": "No docs site page describes why a task's browser stopped or what its crewmate is told about it.",
       "provenance": { "origin": "change" }

@@ -83,7 +83,9 @@ describe("a task browser that ends while its hand-off card waits", () => {
     h.pages[0]?.opened.onGone("closed");
     expect(h.waitingGone).toHaveLength(1);
     load.resolve({ ok: true });
-    await Promise.all([running, asking, taking]);
+    const [, , taken] = await Promise.all([running, asking, taking]);
+    // The captain never gets the page: the take refuses once the browser has gone.
+    expect(taken.ok).toBe(false);
   });
 
   it("wakes nobody when the captain holds the browser", async () => {

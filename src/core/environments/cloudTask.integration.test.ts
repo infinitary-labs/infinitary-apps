@@ -122,7 +122,8 @@ afterEach(async () => {
  * The stand-in's container runtime, whose machines are folders here
  * (`apartExec`). The driver's words come through the stream and not on the
  * command line, so they are turned as they are read. A machine has a loopback
- * of its own, so the app's `port` is `inside` there.
+ * of its own, so the app's `port` is `inside` there, in an address or as a
+ * whole word alone: a commit's name can hold the same digits.
  */
 function machinesHere(port: string, inside: string): string {
   const outside = join(root, "tasks");
@@ -130,7 +131,12 @@ function machinesHere(port: string, inside: string): string {
   apartExec(exec, outside);
   const runtime = join(root, "runtime");
   // The bracket keeps apartExec from turning this name too.
-  const read = `base64 -d | sed 's#${outside.slice(0, -1)}[s]#${outside}#g; s#:${port}/#:${inside}/#g; s#'${port}'#'${inside}'#g')`;
+  const turned = [
+    `s#${outside.slice(0, -1)}[s]#${outside}#g`,
+    `s#:${port}/#:${inside}/#g`,
+    `s#${quoted(port)}#${quoted(inside)}#g`,
+  ].join("; ");
+  const read = `base64 -d | sed ${quoted(turned)})`;
   const lines = [
     "#!/bin/sh",
     '[ "$1" = exec ] || exit 0',
@@ -164,6 +170,7 @@ function environments(): TaskEnvironments {
     cloud: {
       connections: () => ACCOUNTS,
       name: () => "E2B",
+      forgets: () => "E2B",
       refusal: () => undefined,
       choose: () => {
         if (barred) throw new Error(barred);
@@ -227,8 +234,9 @@ async function taskOf(repo: string, taskId: string, branch: string) {
 }
 
 /** The app's own record of the task's machine and of the account it is in. */
+const recordFile = () => join(root, "tasks", TASK, "environment.json");
 const record = () =>
-  JSON.parse(readFileSync(join(root, "tasks", TASK, "environment.json"), "utf8")) as {
+  JSON.parse(readFileSync(recordFile(), "utf8")) as {
     id: string;
     connection: string;
   };
@@ -294,6 +302,30 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
 
     await next.close(TASK);
     expect(machineStarts()).toEqual([]);
+    expect(standIn.machines.size).toBe(0);
+  });
+
+  it("has its work made good here before it stops or goes, though its clone's folder is gone", async () => {
+    const { task, cwd, commits } = await project();
+    const app = environments();
+    const { enter } = await app.open(task);
+    await run(enter, "git commit -q --allow-empty -m inside; echo edited >page.html", cwd);
+    const edit = () => readFileSync(join(cwd, "page.html"), "utf8");
+    await syncTaskClone(cwd);
+    rmSync(cwd, { recursive: true });
+    await leaseEnds();
+    expect(edit()).toBe("edited\n");
+    expect(record()).toHaveProperty("home");
+
+    // The edit is on no commit, so with the folder gone again only the sandbox has it.
+    rmSync(cwd, { recursive: true });
+    mkdirSync(cwd);
+    await expect(app.close(TASK)).rejects.toThrow("it is not marked as a task's own working copy");
+    expect(standIn.machines.size).toBe(1);
+    rmSync(cwd, { recursive: true });
+    await app.close(TASK);
+    expect(edit()).toBe("edited\n");
+    expect(await commits()).toBe("inside");
     expect(standIn.machines.size).toBe(0);
   });
 
@@ -440,6 +472,71 @@ describe.skipIf(process.platform === "win32")("a task at a cloud provider", () =
     key = KEY;
     expect(await environments().sweep(() => false)).toEqual([]);
     expect(await commits()).toBe("inside");
+    expect(standIn.machines.size).toBe(0);
+  });
+
+  /** What the app knows of a sandbox that is to go, and how often it starts one to learn the rest. */
+  const SAID: [string, number, ((home: unknown) => unknown)?][] = [
+    ["still runs", 0],
+    ["stopped after it was asked", 0, (home) => home],
+    ["stopped before it answered", 1, () => true],
+    [
+      "stopped under a version that asked for a move alone",
+      1,
+      () => ({ stays: "its working copy holds kit, a repository of its own" }),
+    ],
+  ];
+  // The ask: "When a cloud provider account is removed, or a task … closes, a git repository of its own …
+  // is not deleted without a word: … the container or sandbox stays and the reason names the path."
+  it.each(SAID)(
+    "stays for a repository of its own, by its path, however it is to go, when it %s",
+    async (_, starts, noted) => {
+      const { task, cwd } = await project();
+      const { enter } = await environments().open(task);
+      await run(enter, "git init -q kit; echo plan >kit/plan.md", cwd);
+      if (noted) {
+        await leaseEnds();
+        const kept = JSON.parse(readFileSync(recordFile(), "utf8")) as { home: unknown };
+        writeFileSync(recordFile(), JSON.stringify({ ...kept, home: noted(kept.home) }));
+        if (!starts) barred = "the account is paused";
+      }
+
+      const ways = [
+        (app: TaskEnvironments) => app.close(TASK),
+        (app: TaskEnvironments) =>
+          app.leave("e2b", [TASK], false).catch((error: TasksStay) => {
+            expect(error).toBeInstanceOf(TasksStay);
+            expect([...error.repositories]).toEqual([[TASK, ["kit"]]]);
+            throw new Error("cannot come home with the work: kit.");
+          }),
+      ];
+      for (const way of ways)
+        await expect(way(environments())).rejects.toThrow("cannot come home with the work: kit.");
+      // The provider's own limit is part of the reason, since no other word comes when it ends.
+      await expect(environments().close(TASK)).rejects.toThrow(
+        "E2B deletes it 14 days after it stops",
+      );
+      expect(await environments().sweep(() => false)).toEqual(["cloud"]);
+      expect(standIn.machines.size).toBe(1);
+      expect(machineStarts()).toHaveLength(starts);
+
+      barred = undefined;
+      const last = environments();
+      await run((await last.open(task)).enter, "rm -rf kit", cwd);
+      await last.close(TASK);
+      expect(standIn.machines.size).toBe(0);
+    },
+  );
+
+  // A link in the task's folders and a repository with nothing in it stop a move alone.
+  it("goes without starting again when it said that no repository's work would go with it", async () => {
+    const { task, cwd, evidence } = await project();
+    const { enter } = await environments().open(task);
+    await run(enter, `git init -q kit; ln -s shot.png '${evidence}/latest.png'`, cwd);
+    await leaseEnds();
+    barred = "the account is paused";
+    await environments().leave("e2b", [TASK], false);
+    expect(machineStarts()).toEqual([]);
     expect(standIn.machines.size).toBe(0);
   });
 });

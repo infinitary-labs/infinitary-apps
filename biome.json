@@ -1320,7 +1320,8 @@
         "!src/core/orchestrator/crewStop.keptMerge.test.ts",
         "!tests/phone-chooser-earlier-batch.test.ts",
         "!src/core/terminals/terminals.integration.test.ts",
-        "!src/core/terminals/holder/holder.integration.test.ts"
+        "!src/core/terminals/holder/holder.integration.test.ts",
+        "!src/core/terminals/holder/holderCrew.windows.integration.test.ts"
       ],
       "plugins": ["./tests/lint/unit-cohort.grit"]
     }

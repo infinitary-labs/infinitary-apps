@@ -1,0 +1,7 @@
+# The terminals' holder and the crew's programs on Windows (docs/terminals.md,
+# "The holder"): the real holder on loopback, a real job another Node program
+# made for a shell, and a Node program that shell left running, which reads
+# the holder's key and is refused. It writes only throwaway folders under the
+# runner account's temporary folder and ends every program it starts.
+name: Refuse the crew's programs at the terminals' holder on Windows
+test: src/core/terminals/holder/holderCrew.windows.integration.test.ts

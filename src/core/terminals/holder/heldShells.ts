@@ -4,6 +4,7 @@ import { connect } from "node:net";
 import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import type { HeldPersonTerminal } from "@shared/personTerminals";
+import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import type { TerminalStepResult } from "@shared/terminalStep";
 import type { TerminalChunk, TerminalRead, TerminalSize, TerminalStart } from "@shared/terminals";
 import { background, runsWithTheApp } from "../../background";
@@ -40,8 +41,14 @@ export type HolderHost = {
 /** How long a holder just started may take to write its record: a slow disk loads the app first. */
 const START_MS = 45_000;
 const LOOK_MS = 50;
-/** How long a holder has to answer a connection. */
+/** How long a holder has to answer a connection, beside what it reads first. */
 const REACH_MS = 5000;
+/**
+ * How long a holder may read which program connected before it answers: the
+ * connection's own end, a reading of every program already under way, and the
+ * next one. Hanging up sooner would throw each slow reading away.
+ */
+const CALLER_READ_MS = 3 * RESOURCE_READ_TIMEOUT_MS;
 /** How long a start tries a holder that runs and does not answer, as on a busy computer, and how often. */
 const FIND_MS = 60_000;
 const AGAIN_MS = 500;
@@ -96,7 +103,11 @@ class HolderLink {
   }
 
   /** Connects, and hands it nothing before it proved it wrote the record. */
-  static reach(id: string, record: HolderRecord): Promise<HolderLink | "late" | "foreign"> {
+  static reach(
+    id: string,
+    record: HolderRecord,
+    readMs: number,
+  ): Promise<HolderLink | "late" | "foreign"> {
     return new Promise((resolve) => {
       const socket = connect(record.port, "127.0.0.1");
       const give = (up: "late" | "foreign") => {
@@ -105,7 +116,7 @@ class HolderLink {
         resolve(up);
       };
       const unanswered = () => give("late");
-      const late = setTimeout(unanswered, REACH_MS);
+      let late = setTimeout(unanswered, REACH_MS);
       socket.once("close", unanswered);
       const own = freshNonce();
       let theirs: string | undefined;
@@ -114,6 +125,8 @@ class HolderLink {
           theirs = String(said.nonce);
           const given = proof(record.key, "service", theirs, own);
           line.say({ nonce: own, proof: given, pid: process.pid });
+          clearTimeout(late);
+          late = setTimeout(unanswered, REACH_MS + readMs);
           return;
         }
         if (!proves(said.proof, proof(record.key, "holder", theirs, own))) return give("foreign");
@@ -413,12 +426,15 @@ export async function stopHolders(dataDir: string, host?: Partial<HolderHost>): 
   }
 }
 
-/** Ends each holder in `folder`: as asked over its link, `reached` already or not, and otherwise its program. */
+/**
+ * Ends each holder in `folder`: as asked over its link, `reached` already or
+ * not, and otherwise its program, which a slow reading is not waited for.
+ */
 async function endHolders(folder: string, reached: ReadonlyMap<string, HolderLink>): Promise<void> {
   const ids = new Set([...(await holderIds(folder)), ...reached.keys()]);
   await Promise.all(
     [...ids].map(async (id) => {
-      const link = reached.get(id) ?? (await reachHolder(folder, id));
+      const link = reached.get(id) ?? (await reachHolder(folder, id, 0));
       if (typeof link !== "string") {
         const left = link.ask("leave", { now: true }).then(() => link.closed);
         await within(ENDS_MS, left);
@@ -496,13 +512,14 @@ async function holderGone(folder: string, id: string): Promise<boolean> {
 async function reachHolder(
   folder: string,
   id: string,
+  readMs = CALLER_READ_MS,
 ): Promise<HolderLink | "gone" | "late" | "foreign"> {
   if (await holderGone(folder, id)) {
     await rm(holderRecordPath(folder, id), { force: true });
     return "gone";
   }
   const record = await readRecord(folder, id);
-  return record?.protocol === HOLDER_PROTOCOL ? HolderLink.reach(id, record) : "foreign";
+  return record?.protocol === HOLDER_PROTOCOL ? HolderLink.reach(id, record, readMs) : "foreign";
 }
 
 /** The program each live holder of a data folder runs from, whose folder must stay while it does. */

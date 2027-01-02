@@ -8,6 +8,7 @@ import { ownBirth } from "../../helper/runHolder";
 import { loadGroupExists } from "../../placed/loadGroup";
 import { loopbackCaller } from "../../placed/loopbackCaller";
 import type { ShellGroup } from "../../placed/shellGroups";
+import { windowsJobs } from "../../placed/windowsProcesses";
 import { hostPlatform } from "../../platform";
 import type { PtyProgram } from "../pty";
 import { Terminals } from "../terminals";
@@ -108,6 +109,11 @@ export async function holdTerminals({
     for (const [run] of ended.slice(0, -ENDED_LISTED)) runs.delete(run);
   };
 
+  const forgetCrew = (group: number) => {
+    crewShells.delete(group);
+    if (hostPlatform() === "win32") windowsJobs.letGo(group);
+  };
+
   const asks: HolderAsks = {
     list: () =>
       [...runs].map(([run, { person, ended }]) => ({ run, ended, ...(person ? { person } : {}) })),
@@ -139,8 +145,10 @@ export async function holdTerminals({
     ended: (run) => terminals.ended(run),
     inFront: (run) => terminals.inFront(run),
     crew: ({ group, shell }) => {
-      if (shell) crewShells.set(group, shell);
-      else crewShells.delete(group);
+      if (!shell) return forgetCrew(group);
+      crewShells.set(group, shell);
+      // A Windows group is a job its service made: opened here too, it is read after that service went.
+      if (hostPlatform() === "win32" && shell.started) windowsJobs.adopt(group, shell.started);
     },
     leave: ({ now }) => {
       if (now) go();
@@ -155,13 +163,15 @@ export async function holdTerminals({
     const ends = { clientPort: Number(remotePort), serverPort: Number(localPort) };
     const shells = (group: number) => crewShells.get(group);
     // No process is number 0, so with no service here the shells' groups alone tell.
-    for (const appPid of apps.length > 0 ? apps : [0]) {
-      const reading = await caller(ends, { appPid, shells });
-      if (reading.status === "checked" && reading.crew) return true;
-      // Where Linux hides callers every reading fails, a service's own too, so what can be seen decides.
-      if (reading.status === "unreadable" && !reading.hidden) return true;
-    }
-    return false;
+    const readings = await Promise.all(
+      (apps.length > 0 ? apps : [0]).map((appPid) => caller(ends, { appPid, shells })),
+    );
+    return readings.some(
+      (reading) =>
+        (reading.status === "checked" && reading.crew) ||
+        // Where Linux hides callers every reading fails, a service's own too, so what can be seen decides.
+        (reading.status === "unreadable" && !reading.hidden),
+    );
   };
 
   const server = createServer((socket) => {
@@ -224,7 +234,7 @@ export async function holdTerminals({
       away = services.size > 0 ? 0 : away + 1;
       idle = quiet() ? idle + 1 : 0;
       // The system gives an empty group's number to another program.
-      for (const group of crewShells.keys()) if (!loadGroupExists(group)) crewShells.delete(group);
+      for (const group of crewShells.keys()) if (!loadGroupExists(group)) forgetCrew(group);
       if (away >= LOOKS || idle >= LOOKS) go();
     },
     Math.ceil(leaveMs / LOOKS),

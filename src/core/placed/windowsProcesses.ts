@@ -1083,7 +1083,7 @@ export class WindowsJobs {
   }
 
   /** Closes the job kept under `pid`, keeping its peak for whoever asks after its programs ended. */
-  private letGo(pid: number): void {
+  letGo(pid: number): void {
     const held = this.jobs.get(pid);
     if (!held) return;
     const peak = this.peakBytes(pid, held.started);

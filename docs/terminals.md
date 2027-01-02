@@ -76,6 +76,7 @@ so the holder also reads which program connected and refuses the crew's,
 as the local door does (`docs/axi-commands.md`,
 "Never the crew's").
 Its service tells it which shells it started for the crew, and it remembers them while no service is there.
+On Windows, where a shell's group is a job the service made, the holder opens that job too.
 The same ways round stay open as at that door:
 a program in a group of its own,
 as `setsid` and tmux make,
@@ -97,7 +98,8 @@ The earlier holder goes once nothing has run in it for 15 minutes.
 - a policy turns the terminal off, or the computer is removed or reset, which ends every shell and every holder, of any version (`stopHolders`);
 - no service has come back to it for 15 minutes, or nothing has run in it for 15 minutes, neither counting time the computer sleeps (`HOLDER_LEAVE_MS`);
 - a service that starts cannot use it: it runs and answers nothing for a minute, or it speaks another version of the line (`HOLDER_PROTOCOL`).
-  Nothing could reach its terminals any more, so its program is ended;
+  Nothing could reach its terminals any more, so its program is ended.
+  A try waits longer than the holder may take to read who connected (`CALLER_READ_MS`), so a busy computer loses nothing by being slow;
 - the computer restarts or its account signs out.
   On Linux an account set to keep running with nobody signed in keeps its service, and so its terminals, through a sign-out.
 
@@ -117,6 +119,7 @@ After a restart or a sign-out Activity says that each of the person's terminals 
 its real link and the real owner over every order of three steps,
 with only the shells stood in,
 and `holder.integration.test.ts` runs a holder with real shells.
+`holderCrew.windows.integration.test.ts` has a program an ended crew shell left running ask the holder on Windows, in the Windows check's tests job.
 A development run may shorten the 15 minutes with `INFINITARY_TERMINALS_LEAVE_MS`; an installed app reads no such setting.
 
 ## Your own terminals

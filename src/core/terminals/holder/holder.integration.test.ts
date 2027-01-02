@@ -28,7 +28,7 @@ afterEach(async () => {
 });
 
 /** A computer's data folder, and the services that come and go on it. */
-function computer(leaveMs?: number) {
+function computer(options: Partial<Parameters<typeof holdTerminals>[0]> = {}) {
   const dataDir = scratchDir("infinitary-holder-");
   const folder = join(dataDir, SERVICE_HOLDERS);
   const holding: Promise<void>[] = [];
@@ -52,7 +52,7 @@ function computer(leaveMs?: number) {
         {
           build,
           start: async (at, id) => {
-            holding.push(holdTerminals({ folder: at, id, build, ...(leaveMs ? { leaveMs } : {}) }));
+            holding.push(holdTerminals({ folder: at, id, build, ...options }));
           },
         },
         crew,
@@ -169,6 +169,24 @@ describe("the terminals' holder", () => {
     expect(next.person.list().map(({ run }) => run)).toEqual(["run"]);
   });
 
+  it("waits out a slow reading of who connected, rather than lose what runs", async () => {
+    let readings = 0;
+    const at = computer({
+      caller: async () => {
+        if (++readings === 1) await new Promise((read) => setTimeout(read, 6000));
+        return { status: "checked", crew: false };
+      },
+    });
+    const service = at.service();
+    await service.open("run");
+    at.crew.add(process.pid, "task");
+    await service.shells.dispose({ ends: false });
+    const next = at.service();
+    await next.person.ready;
+    expect(next.person.list().map(({ run }) => run)).toEqual(["run"]);
+    expect(readings).toBe(1);
+  }, 20_000);
+
   it.skipIf(process.platform === "win32")(
     "ends a holder it cannot speak to by its own program, as the computer is removed and as a start finds it",
     async () => {
@@ -267,7 +285,7 @@ describe("the terminals' holder", () => {
   });
 
   it("ends its shells and goes once no service came back, or once nothing runs in it", async () => {
-    const at = computer(600);
+    const at = computer({ leaveMs: 600 });
     const service = at.service();
     await service.open("run");
     await service.shells.type("run", "echo pid=$$\n");

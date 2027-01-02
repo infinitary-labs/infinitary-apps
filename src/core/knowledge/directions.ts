@@ -287,7 +287,7 @@ export class StandingDirections {
             row.scope === PRIVATE_SCOPE &&
             store.privateMergeMark(row.id, row.revision) === undefined,
         )
-        .map((row) => `d:${row.id} revision ${row.revision}`);
+        .map((row) => `d:${row.id} revision ${row.revision}`); // i18n-exempt: served only to the first mate
     });
     return Array.isArray(pending) ? pending : [];
   }

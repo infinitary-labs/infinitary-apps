@@ -277,7 +277,7 @@ const MEMORY_WAIT = placementWait(
 test("a Mac short on memory starts one Automatic task at a time and says so", {
   tag: MAC_ONLY_TAG,
 }, async () => {
-  test.skip(process.platform !== "darwin", "only a Mac reads a memory pressure level");
+  test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
   test.setTimeout(240_000);
   const app = await launchShortOnMemory(
     "infinitary-one-task-",
@@ -314,7 +314,7 @@ test("a Mac short on memory starts one Automatic task at a time and says so", {
 test("a Mac short on memory counts a task its project names it for", {
   tag: MAC_ONLY_TAG,
 }, async () => {
-  test.skip(process.platform !== "darwin", "only a Mac reads a memory pressure level");
+  test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
   test.setTimeout(240_000);
   const app = await launchShortOnMemory("infinitary-one-task-named-", "warning", [heldCrewReport]);
   const runsOn = (computer: string | null) =>
@@ -345,7 +345,7 @@ test("a Mac short on memory counts a task its project names it for", {
 test("a Mac at critical memory pressure starts no Automatic task", {
   tag: MAC_ONLY_TAG,
 }, async () => {
-  test.skip(process.platform !== "darwin", "only a Mac reads a memory pressure level");
+  test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
   test.setTimeout(180_000);
   const app = await launchShortOnMemory("infinitary-critical-", "critical", [heldCrewReport]);
   try {
@@ -668,9 +668,11 @@ test("upgrading Dynamic routing off keeps work at home on its signed-in account 
     expect(prior.dormantPins).toEqual([{ provider: "xai", id: "alternate" }]);
     await pressKey(savedPins.getByRole("button", { name: m.settingsModelsRestorePins() }), "Enter");
     await expect(savedPins).toHaveCount(0);
-    expect((await app.page.evaluate(() => window.infinitary.settings.getRouting())).pins).toEqual(
-      prior.dormantPins,
-    );
+    await expect
+      .poll(
+        async () => (await app.page.evaluate(() => window.infinitary.settings.getRouting())).pins,
+      )
+      .toEqual(prior.dormantPins);
     await test.info().attach("routing-off-startup.json", {
       body: JSON.stringify({ model: detail.model, accountId, report: reportText, detail }, null, 2),
       contentType: "application/json",

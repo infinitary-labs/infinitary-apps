@@ -73,12 +73,28 @@ import Testing
             if case .object(let fields) = asked, let pick = fields["reviewModel"], current("reviewModel") {
                 revisions["reviewModel"] = draft.revision; draft.reviewModel = pick
             }
+            if case .object(let fields) = asked, let pick = fields["allow"], current("allow") { revisions["allow"] = draft.revision; draft.allow = pick }
+            if case .object(let fields) = asked, let picks = fields["buildSettings"], current("buildSettings") {
+                revisions["buildSettings"] = draft.revision; draft.buildSettings = picks
+            }
             return .object(["draft": draft.json])
         }
 
         /// Another screen's model pick, `.null` for Auto, taken as `elsewhere` takes its answers.
         func elsewhere(pick: PhoneJSON) -> PhoneCardDraft {
             _ = change(.object(["since": .number(Double(draft.revision)), "reviewModel": pick]))
+            return draft
+        }
+
+        /// Another screen's pick on the Allow menu, `.null` for the button's start.
+        func elsewhere(allow: PhoneJSON) -> PhoneCardDraft {
+            _ = change(.object(["since": .number(Double(draft.revision)), "allow": allow]))
+            return draft
+        }
+
+        /// Another screen's picked build settings, `.null` for as usual, taken the same way.
+        func elsewhere(build picks: PhoneJSON) -> PhoneCardDraft {
+            _ = change(.object(["since": .number(Double(draft.revision)), "buildSettings": picks]))
             return draft
         }
 
@@ -196,13 +212,17 @@ import Testing
         func set() { happened = true }
     }
 
-    static func draft(_ card: String, revision: Int, answers: [PhoneJSON] = [], words: String = "", notes: [PhoneJSON] = [])
-        -> PhoneCardDraft {
-        PhoneCardDraft(cardID: card, lifecycle: "open-1", revision: revision, answers: answers, words: words, notes: notes)
+    static func draft(_ card: String, revision: Int, answers: [PhoneJSON] = [], words: String = "", notes: [PhoneJSON] = [],
+                      unsentPicks: Int? = nil, broughtOver: [String] = []) -> PhoneCardDraft {
+        PhoneCardDraft(cardID: card, lifecycle: "open-1", revision: revision, answers: answers, words: words, notes: notes,
+                       unsentPicks: unsentPicks, broughtOver: broughtOver)
     }
-    static func card(_ id: String, opening: String = "open-1") -> PhoneCard {
-        PhoneCard(trusted: .object(["id": .string(id), "lifecycleId": .string(opening), "title": .string("Pick one"),
-                                    "author": .string("firstmate"), "body": .string("<p>Pick one</p>"), "actions": .array([])]))
+    static func card(_ id: String, opening: String = "open-1", ended: Bool = false) -> PhoneCard {
+        let ending: PhoneJSON = ended ? .object(["by": .string("firstmate"), "at": .number(2000),
+                                                 "line": .string("Your first mate ended this card. Nothing on it waits on you.")]) : .null
+        return PhoneCard(trusted: .object(["id": .string(id), "lifecycleId": .string(opening), "title": .string("Pick one"),
+                                           "author": .string("firstmate"), "body": .string("<p>Pick one</p>"), "actions": .array([]),
+                                           "ended": ending]))
     }
     /// A pick as a card body reads it (`cardAnswerSchema` in src/shared/cardAnswers.ts).
     static func answer(_ name: String, _ value: String) -> PhoneJSON {
@@ -753,6 +773,107 @@ import Testing
         #expect(home.drafts.reviewModels["card-2"].flatMap(PhoneReviewPick.init) == medium)
     }
 
+    /// The approved plan: "The pick stays in the card's shared draft" and "a pick made in one window shows in another". A
+    /// computer from before the menu is sent none, since one part it does not read has it refuse the whole change.
+    @Test func anAllowPickIsTheOneBothScreensHold() async {
+        for takes in [true, false] {
+            let home = Home(), kept = Kept(Self.draft("card-1", revision: 1))
+            home.answer = { _, change in kept.change(change) }
+            home.drafts.takesAllow = takes
+            home.drafts.cards([Self.card("card-1")])
+            home.drafts.welcome([kept.draft])
+            await home.settle()
+
+            home.drafts.pick("card-1", allow: "task")
+            await home.quiet()
+            #expect(kept.draft.allow == (takes ? .string("task") : .null))
+            #expect(home.sent.count == (takes ? 1 : 0))
+
+            home.drafts.heard(kept.elsewhere(allow: .string("project")))
+            await home.settle()
+            #expect(home.drafts.allows["card-1"] == (takes ? "project" : nil))
+
+            home.drafts.pick("card-1", allow: nil)
+            await home.quiet()
+            #expect(kept.draft.allow == (takes ? .null : .string("project")))
+            #expect(home.drafts.allows["card-1"] == nil)
+        }
+    }
+
+    /// Formal verification, bounded check (docs/card-authoring.md, "Unsent picks follow you"; the ask, a menu on Approve
+    /// and build for what a person "may want to override", whose picks every window shows): the phone and the computer end
+    /// on the same picked settings, those of the last change, where a pick here goes onto what the phone shows then, one
+    /// not yet sent counts as later than one another screen makes meanwhile, and Usual settings is a pick like any other;
+    /// and a computer without the menu is sent none and shows none here. Every run of one to three picks, each a setting
+    /// or Usual settings, made here or elsewhere, each with or without a pause past the quiet window before it, on a
+    /// computer that has the menu and one that does not, runs on the real `PhoneCardDrafts` and `PhoneDraftSync`.
+    @Test func theLastBuildSettingsPickedAreTheOnesBothScreensHoldInEveryOrder() async {
+        let high: [String: PhoneJSON] = ["priority": .string("high")]
+        let opus: [String: PhoneJSON] = ["model": .string("anthropic-claude/claude-opus-5-6")]
+        let own: [String: PhoneJSON] = ["merging": .string("own")]
+        enum Step: String, CaseIterable { case highHere, opusHere, usualHere, ownElsewhere, usualElsewhere }
+        var runs: [[Step]] = [[]]
+        for length in 1...3 { runs += runs.filter { $0.count == length - 1 }.flatMap { run in Step.allCases.map { run + [$0] } } }
+        runs.removeFirst()
+        func settings(_ kept: PhoneJSON?) -> [String: PhoneJSON] {
+            guard case .object(let fields) = kept?["settings"] ?? .null else { return [:] }
+            return fields
+        }
+        var failures: [String] = []
+        var cases = 0
+        for takes in [true, false] {
+            for run in runs {
+                for mask in 0..<(1 << run.count) {
+                    cases += 1
+                    let home = Home()
+                    let kept = Kept(Self.draft("card-1", revision: 1))
+                    home.answer = { _, change in kept.change(change) }
+                    home.drafts.takesBuildSettings = takes
+                    home.drafts.cards([Self.card("card-1")])
+                    home.drafts.welcome([kept.draft])
+                    await home.settle()
+                    // What the rule says: the settings the phone shows, those the computer holds, and whether one here waits.
+                    var shown: [String: PhoneJSON] = [:], held: [String: PhoneJSON] = [:], waits = false
+                    func here(_ change: PhoneBuildPicks.Change, _ next: [String: PhoneJSON]) {
+                        home.drafts.pick("card-1", build: change, actionID: "approve")
+                        if shown != next { shown = next; waits = shown != held }
+                    }
+                    func elsewhere(_ next: [String: PhoneJSON]) {
+                        let picks: PhoneJSON = next.isEmpty ? .null : .object(["actionId": .string("approve"), "settings": .object(next)])
+                        home.drafts.heard(kept.elsewhere(build: picks))
+                        held = next
+                        if !waits { shown = held }
+                    }
+                    for (at, step) in run.enumerated() {
+                        if mask & (1 << at) != 0 {
+                            await home.quiet()
+                            if waits { held = shown; waits = false }
+                        }
+                        switch step {
+                        case .highHere: here(.priority(.high), shown.merging(high) { $1 })
+                        case .opusHere: here(.model(key: "anthropic-claude/claude-opus-5-6", name: "Opus 5.6"), shown.merging(opus) { $1 })
+                        case .usualHere: here(.usual, [:])
+                        case .ownElsewhere: elsewhere(own)
+                        case .usualElsewhere: elsewhere([:])
+                        }
+                        await home.settle()
+                    }
+                    await home.quiet()
+                    if waits { held = shown }
+                    if !takes { shown = [:]; held = run.last { $0 == .ownElsewhere || $0 == .usualElsewhere } == .ownElsewhere ? own : [:] }
+                    let got = (settings(home.drafts.buildSettings["card-1"]), settings(kept.draft.buildSettings))
+                    if got != (shown, held) || !takes && !home.sent.isEmpty {
+                        let words = run.indices.map { (mask & (1 << $0) != 0 ? "pause " : "") + run[$0].rawValue }
+                        failures.append("\(takes ? "reads" : "older"), \(words.joined(separator: ", ")): \(got), not \((shown, held)), sent \(home.sent.count)")
+                    }
+                }
+            }
+        }
+        #expect(failures == [])
+        // 5 runs of one pick, 25 of two and 125 of three, each with a pause or none before every pick, on both computers.
+        #expect(cases == 2 * (5 * 2 + 25 * 4 + 125 * 8))
+    }
+
     @Test func aCardClosedElsewhereLetsItsDraftGo() async {
         let home = await joined()
         home.answer = { _, _ in .object(["refused": .string("closed")]) }
@@ -765,6 +886,114 @@ import Testing
         #expect(home.sent.count == 1)
         #expect(home.drafts.cards([]) == false)
         #expect(home.drafts.words["card-1"] == nil)
+    }
+
+    /// Intent (docs/card-authoring.md, "What you left on a card that ended"): words typed as the card ends go to its draft,
+    /// and the phone offers Send my answers while a pick, words or a note is not sent, on an ended card only.
+    @Test func anEndedCardKeepsWhatWasTypedAsItEndedAndOffersToSendIt() async {
+        let home = await joined()
+        home.answer = { _, change in
+            .object(["draft": Self.draft("card-1", revision: 2, answers: [Self.south], words: change["words"].text ?? "", unsentPicks: 1).json])
+        }
+        home.drafts.heard(Self.draft("card-1", revision: 1, answers: [Self.south]))
+        #expect(!home.drafts.sendsAnswers("card-1"))
+        home.drafts.type("card-1", words: "After the morning tide")
+        home.drafts.cards([Self.card("card-1", ended: true)])
+        home.drafts.welcome([Self.draft("card-1", revision: 1, answers: [Self.south], unsentPicks: 1)])
+        #expect(home.drafts.words["card-1"] == "After the morning tide")
+        await home.pause()
+        #expect(home.sent.last?.change["words"].text == "After the morning tide")
+        #expect(home.drafts.unsentPicks["card-1"] == 1)
+        #expect(home.drafts.sendsAnswers("card-1"))
+        // The reply took the words, and then the computer counts its picks as sent.
+        home.drafts.type("card-1", words: "")
+        #expect(home.drafts.sendsAnswers("card-1"))
+        home.drafts.heard(Self.draft("card-1", revision: 3, answers: [Self.south], unsentPicks: 0))
+        #expect(!home.drafts.sendsAnswers("card-1"))
+        // Close takes the card from the computer's cards, and all it held here goes with it.
+        home.drafts.cards([])
+        #expect(home.drafts.answers["card-1"] == nil)
+        #expect(home.drafts.unsentPicks["card-1"] == nil)
+    }
+
+    /// Intent (the same section): a computer that keeps no ended card's draft leaves the phone's own picks and words as they
+    /// are, and the phone offers Close alone.
+    @Test func anEndedCardWithNoDraftOnTheComputerKeepsWhatThePhoneHolds() async {
+        let home = await joined()
+        home.drafts.heard(Self.draft("card-1", revision: 1, answers: [Self.south], words: "After the morning tide"))
+        home.drafts.cards([Self.card("card-1", ended: true)])
+        home.drafts.welcome([])
+        await home.pause()
+        #expect(home.drafts.answers["card-1"] == .array([Self.south]))
+        #expect(home.drafts.words["card-1"] == "After the morning tide")
+        #expect(!home.drafts.sendsAnswers("card-1"))
+    }
+
+    /// Intent (the same section): such a computer refuses words typed after the card ended, and the phone keeps them.
+    @Test func wordsTypedAfterACardEndedStayWhenTheComputerKeepsNoDraftForIt() async {
+        let home = await joined()
+        home.answer = { _, _ in .object(["refused": .string("closed")]) }
+        home.drafts.cards([Self.card("card-1", ended: true)])
+        home.drafts.type("card-1", words: "After the morning tide")
+        home.drafts.read("card-1", answers: .array([Self.south]))
+        await home.pause()
+        #expect(home.sent.count == 1)
+        home.drafts.welcome([])
+        await home.pause()
+        #expect(home.drafts.words["card-1"] == "After the morning tide")
+        #expect(home.drafts.answers["card-1"] == .array([Self.south]))
+    }
+
+    /// Intent (the same section, and the captain's pick "Put the card aside with its picks; Close stays below"): an ended
+    /// card's minus puts it aside while anything is unsent. A pick made just before the press goes to the computer first,
+    /// whose count is the phone's only word that it is unsent.
+    @Test func anEndedCardsMinusPutsItAsideWhileAPickJustMadeIsUnsentAndClosesItOnceNothingIs() async {
+        let home = await joined()
+        home.answer = { _, change in
+            .object(["draft": Self.draft("card-1", revision: 2, answers: change["answers"].list, unsentPicks: 1).json])
+        }
+        home.drafts.cards([Self.card("card-1", ended: true)])
+        home.drafts.read("card-1", answers: .array([Self.south]))
+        #expect(home.sent.isEmpty)
+        #expect(await home.drafts.minusPutsAside("card-1"))
+        #expect(home.sent.map { $0.change["answers"] } == [.array([Self.south])])
+        home.drafts.heard(Self.draft("card-1", revision: 3, answers: [Self.south], unsentPicks: 0))
+        #expect(await !home.drafts.minusPutsAside("card-1"))
+        #expect(home.sent.count == 1)
+    }
+
+    /// Intent (docs/card-authoring.md, "A question asked again", and the captain's answer to its plan: "Filled with your
+    /// earlier picks, marked as brought over"): the phone says which picks were brought over, and Clear empties those
+    /// questions alone and sends that.
+    @Test func picksBroughtOverFromAnEndedCardAreMarkedUntilTheyAreCleared() async throws {
+        let home = await joined()
+        let pilot = Self.answer("boat", "pilot")
+        home.answer = { _, change in
+            .object(["draft": Self.draft("card-1", revision: 2, answers: change["answers"].list + [pilot]).json])
+        }
+        let brought = Self.draft("card-1", revision: 1, answers: [Self.south, pilot], broughtOver: ["harbour"])
+        home.drafts.heard(try #require(PhoneCardDraft(brought.json)))
+        #expect(home.drafts.broughtOver["card-1"] == ["harbour"])
+        var filled: [PhoneJSON] = []
+        let detach = home.drafts.attach("card-1") { filled.append($0); return true }
+        defer { detach() }
+        home.drafts.clearBroughtOver("card-1")
+        // The body hears that this is the captain's Clear, which applies even with the caret in that question.
+        #expect(filled == [.array([.object([
+            "name": .string("harbour"), "values": .array([]), "changed": .bool(false), "skipped": .bool(true), "cleared": .bool(true),
+        ])])])
+        #expect(home.drafts.broughtOver["card-1"] == nil)
+        let none = PhoneJSON.object(["name": .string("harbour"), "values": .array([]), "changed": .bool(false)])
+        // A draft's questions reach the body by name, in no set order.
+        let left = home.drafts.answers["card-1"]?.list ?? []
+        #expect(left.count == 2 && left.contains(none) && left.contains(pilot))
+        await home.pause()
+        #expect(home.sent.map { $0.change["answers"] } == [.array([none])])
+        #expect(home.drafts.broughtOver["card-1"] == nil)
+        // A card that leaves takes its mark along.
+        home.drafts.heard(Self.draft("card-1", revision: 3, answers: [Self.south, pilot], broughtOver: ["harbour"]))
+        home.drafts.cards([])
+        #expect(home.drafts.broughtOver["card-1"] == nil)
     }
 
     @Test func aChangeRefusedForItsSizeIsNotSentAgainUnchanged() async {
@@ -805,7 +1034,11 @@ private extension PhoneCardDraft {
         var fields: [String: PhoneJSON] = ["cardId": .string(cardID), "revision": .number(Double(revision)),
                                            "answers": .array(answers), "words": .string(words), "notes": .array(notes)]
         if reviewModel != .null { fields["reviewModel"] = reviewModel }
+        if allow != .null { fields["allow"] = allow }
+        if buildSettings != .null { fields["buildSettings"] = buildSettings }
         if let lifecycle { fields["lifecycle"] = .string(lifecycle) }
+        if let unsentPicks { fields["unsentPicks"] = .number(Double(unsentPicks)) }
+        if !broughtOver.isEmpty { fields["broughtOver"] = .array(broughtOver.map { .string($0) }) }
         return .object(fields)
     }
 }

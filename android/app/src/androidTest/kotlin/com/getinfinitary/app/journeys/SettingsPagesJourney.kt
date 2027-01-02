@@ -19,9 +19,10 @@ import java.util.regex.Pattern
 /**
  * The `settings-pages` part (scripts/android-test-plan.ts), what the iPhone's `testSettingsPages` checks: Settings shows
  * the computer's Projects, Intelligence, Runbooks, Usage and Automation in the computer's own words (docs/android.md,
- * "Settings pages in the computer's words"), with the changes the phone may make, and signing in, making, changing and
- * deleting stay on the computer. Community is the `settings-community` part's; here it is read only as one of the pages a
- * phone that may only read, larger text and Arabic reach.
+ * "Settings pages in the computer's words"), with the changes the phone may make. Each account opens what the phone may
+ * do with it, which the `subscriptions-manage` part drives; making, changing and deleting anything else stay on the
+ * computer. Community is the `settings-community` part's; here it is read only as one of the pages a phone that may
+ * only read, larger text and Arabic reach.
  *
  * Data: the test home starts on the Settings data (`tests/helpers/phoneSettings.ts`): four accounts, the allowance
  * readings of three, two projects, a few weeks of recorded usage and four automations, each written by the app's own
@@ -72,10 +73,10 @@ class SettingsPagesJourney : SettingsJourney() {
             requireThat(!exists(By.res("settings-appearance")), "Appearance shows on the First mate side")
         }
         rowSays("projects", "2 projects")
-        rowSays("intelligence", "4 accounts · 1 needs a sign-in")
-        rowSays("runbooks", "$on on · ${books.length() - on} off")
-        rowSays("usage", "19.00M tokens · Last 30 days")
-        rowSays("automation", "1 active · 1 paused")
+        rowSays("intelligence", "4 accounts\u20031 needs a sign-in")
+        rowSays("runbooks", "$on on\u2003${books.length() - on} off")
+        rowSays("usage", "19.00M tokens\u2003Last 30 days")
+        rowSays("automation", "1 active\u20031 paused")
         rowSays("community", "Runbooks and panels people share")
         settingsToTop()
         appearances("settings-pages", By.res("settings-computer"), "the Settings list")
@@ -134,7 +135,7 @@ class SettingsPagesJourney : SettingsJourney() {
     private fun intelligence() {
         pressRow("intelligence")
         val summary = settingsReveal(By.res("intelligence-summary"), "Intelligence's summary")
-        requireThat(summary.text == "4 accounts · 1 needs a sign-in", "Intelligence's summary reads \"${summary.text}\"")
+        requireThat(summary.text == "4 accounts\u20031 needs a sign-in", "Intelligence's summary reads \"${summary.text}\"")
         val accounts = listOf("personal", "work", "team", "metered").map { By.res("intelligence-account-acct_phone_$it") }
         fact("Intelligence lists the accounts in the computer's order") {
             // The sheet lists its parts in the order it draws them, but leaves out a part scrolled wholly out of sight,
@@ -149,7 +150,7 @@ class SettingsPagesJourney : SettingsJourney() {
         }
         settingsToTop()
         fact("An account names its provider, its plan and its sign-in") {
-            requireSoon("The personal account's words") { wordsIn(settingsReveal(accounts[0], "the personal account")).let { "Personal" in it && "Plus · ada@example.com" in it } }
+            requireSoon("The personal account's words") { wordsIn(settingsReveal(accounts[0], "the personal account")).let { "Personal" in it && "Plus\u2003ada@example.com" in it } }
         }
         fact("A meter names its window and how much is left") {
             requireThat(meter("session").startsWith("session, 74%"), "The session meter says \"${meter("session")}\"")
@@ -158,16 +159,16 @@ class SettingsPagesJourney : SettingsJourney() {
             requireThat(meter("credits").startsWith("credits, 57%"), "The credits meter says \"${meter("credits")}\"")
         }
         fact("The account's one verdict shows") { settingsReveal(By.res("intelligence-verdict-acct_phone_personal"), "the personal account's verdict") }
-        fact("Signing in stays on the computer") {
+        fact("An account signs in from its own row, and the sign-in stays on the computer") {
             val signIn = settingsReveal(By.res("intelligence-sign-in-acct_phone_work"), "the work account's sign-in line")
-            requireThat(signIn.text == "Sign in on Test Mac mini.", "The sign-in line reads \"${signIn.text}\"")
-            requireThat(count(By.clazz("android.widget.Switch")) == 0, "Nothing on Intelligence changes an account")
-            for (account in accounts) requireThat(settingsReveal(account, "$account").findObjects(By.clickable(true)).isEmpty(), "$account has something to press")
+            requireThat(signIn.text == "Sign in", "The sign-in line reads \"${signIn.text}\"")
+            requireThat(count(By.clazz("android.widget.Switch")) == 0, "Nothing on Intelligence itself changes an account")
+            for (account in accounts) requireThat(settingsReveal(account, "$account").isClickable, "$account opens nothing")
             requireWordsIn(By.res("intelligence-foot"), "Sign-ins stay on Test Mac mini.", whole = false)
         }
         // INF-10022: a pay-per-use account with no allowance reader says what it spent this month.
         fact("A pay-per-use account says what it spent this month") {
-            requireWordsIn(By.res("intelligence-state-acct_phone_metered"), "About $0.0036 this month, estimated · 1 reply had no price", whole = false)
+            requireWordsIn(By.res("intelligence-state-acct_phone_metered"), "About $0.0036 this month, estimated\u20031 reply had no price", whole = false)
         }
         settingsToTop()
         appearances("settings-intelligence", By.res("intelligence-summary"), "Intelligence's summary")
@@ -201,7 +202,7 @@ class SettingsPagesJourney : SettingsJourney() {
             val other = settingsReveal(By.res("intelligence-computers-dev_phone_builder"), "Builder Mac's pick")
             requireThat(home.visibleBounds.left < other.visibleBounds.left, "The first mate's computer comes first")
             requireThat(home.isChecked, "Intelligence opened on another computer")
-            requireThat(home.spoken == "Test Mac mini: 4 accounts · 1 needs a sign-in", "The first mate's computer reads \"${home.spoken}\"")
+            requireThat(home.spoken == "Test Mac mini: 4 accounts\u20031 needs a sign-in", "The first mate's computer reads \"${home.spoken}\"")
             // Never reached since its computer started, Builder Mac reads connecting or out of reach.
             requireThat(other.spoken?.startsWith("Builder Mac: ") == true, "Builder Mac reads \"${other.spoken}\"")
             requireThat(!device.hasObject(group), "Another computer's accounts show before it is picked")
@@ -210,8 +211,18 @@ class SettingsPagesJourney : SettingsJourney() {
             device.findObject(By.res("intelligence-computers-dev_phone_builder")).tapWhenStill()
             settingsReveal(group, "Builder Mac's accounts")
             requireSoon("The first mate's computer's accounts still show") { !device.hasObject(first) }
-            val away = settingsReveal(By.res("intelligence-away-dev_phone_builder"), "Builder Mac's away note").text
-            val spoken = device.findObject(By.res("intelligence-computers-dev_phone_builder"))?.spoken
+            val note = By.res("intelligence-away-dev_phone_builder")
+            settingsReveal(note, "Builder Mac's away note")
+            // Builder Mac can go from connecting to out of reach at any moment, and UiAutomator reads one node at a time. A
+            // pick that says the same before and after the note was read makes the two one state.
+            fun pick() = device.findObject(By.res("intelligence-computers-dev_phone_builder"))?.spoken
+            var spoken: String? = null
+            var away: String? = null
+            requireSoon("Builder Mac's pick never read the same on both sides of its note") {
+                spoken = pick()
+                away = device.findObject(note)?.text
+                spoken != null && away != null && pick() == spoken
+            }
             requireThat(spoken == "Builder Mac: $away", "Builder Mac reads \"$spoken\" beside its note \"$away\"")
         }
         still("settings-intelligence-computers")
@@ -251,22 +262,38 @@ class SettingsPagesJourney : SettingsJourney() {
         fact("The arrows reach a rule's Pause and Enter presses it") {
             keyTo(By.res("automation-rule-$morning"), KeyEvent.KEYCODE_DPAD_DOWN)
             keyTo(By.res("automation-pause-$morning"), KeyEvent.KEYCODE_DPAD_RIGHT)
-            key(KeyEvent.KEYCODE_ENTER)
-            settingsReveal(By.res("automation-resume-$morning"), "Resume after Pause", 20_000)
+            whileHeld("inf:automation:state", press = { key(KeyEvent.KEYCODE_ENTER) }) {
+                settingsReveal(By.res("automation-resume-$morning"), "Resume at the tap on Pause")
+            }
             keeps("rules.morning.state", "paused")
         }
 
-        pressWhenOn(By.res("automation-resume-$weekly"))
-        settingsReveal(By.res("automation-pause-$weekly"), "Pause after Resume", 20_000)
+        // INF-20467's plan: the page shows a pressed resume while the computer still holds it, and a refused one goes back
+        // to the computer's own with its words.
+        val resume = By.res("automation-resume-$weekly")
+        val pause = By.res("automation-pause-$weekly")
+        val refusal = "This automation changed on your computer."
+        whileHeld("inf:automation:state", refusedWith = refusal, press = { pressWhenOn(resume) }) {
+            settingsReveal(pause, "Pause at the tap on Resume")
+        }
+        settingsReveal(resume, "Resume again after a refusal")
+        settingsReveal(By.text(refusal), "why the resume was taken back")
+        keeps("rules.weekly.state", "paused")
+        whileHeld("inf:automation:state", press = { pressWhenOn(resume) }) {
+            settingsReveal(pause, "Pause at the tap on Resume")
+            picture("settings-automation-at-tap")
+        }
         keeps("rules.weekly.state", "enabled")
+        settingsReveal(pause, "Pause once the computer answered")
 
         // Pause all asks first; nothing changes until the question's own Pause all.
         pressWhenOn(pauseAll)
         val confirm = requireVisible(By.res("automation-pause-all-confirm"), "Pause all's question")
         keeps("rules.weekly.state", "enabled")
         still("settings-pause-all")
-        confirm.tapWhenStill()
-        settingsReveal(By.res("automation-resume-$weekly"), "Resume after Pause all", 20_000)
+        whileHeld("inf:automation:pause-all", press = { confirm.tapWhenStill() }) {
+            settingsReveal(resume, "Resume at the tap on Pause all")
+        }
         keeps("rules.weekly.state", "paused")
         keeps("rules.morning.state", "paused")
 
@@ -381,17 +408,26 @@ class SettingsPagesJourney : SettingsJourney() {
             keeps("projects.phone-website.rigor", "reviewed")
         }
 
-        // Every control of a project waits while one of its changes waits for the computer's answer, so each tap after a
-        // change waits for its control to take input.
+        // INF-20467's plan: a project's change shows at the tap and its other controls take presses at once, so two presses
+        // both show while the computer still holds the first.
         val asks = By.res("project-asks")
         settingsReveal(asks, "Ask before merging")
         requireSoon("It asks before merging") { device.findObject(asks)?.isChecked == true }
-        pressWhenOn(asks)
-        requireSoon("Ask before merging never turned off", 20_000) { device.findObject(asks)?.isChecked == false }
+        val notes = By.res("project-merge-notes")
+        whileHeld("inf:repos:configure", press = { pressWhenOn(asks) }) {
+            requireSoon("Ask before merging never turned off at the tap") { device.findObject(asks)?.isChecked == false }
+            pressWhenOn(notes)
+            requireSoon("Merge notes never turned off at the tap") { device.findObject(notes)?.isChecked == false }
+            settingsReveal(asks, "Ask before merging")
+            requireThat(device.findObject(asks)?.isChecked == false, "The first press stays drawn beside the second")
+            picture("settings-project-at-tap")
+        }
         keeps("projects.phone-website.autonomy", "true")
+        keeps("projects.phone-website.mergeNotes", "false")
+        pressWhenOn(notes)
+        keeps("projects.phone-website.mergeNotes", "true")
 
         // Issue #1391's approved plan: one switch a project, and what on and off do behind its info mark.
-        val notes = By.res("project-merge-notes")
         settingsReveal(notes, "the merge notes switch")
         requireSoon("Merge notes start on") { device.findObject(notes)?.isChecked == true }
         pressWhenOn(By.res("project-merge-notes-info"))

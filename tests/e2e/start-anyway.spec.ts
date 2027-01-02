@@ -60,7 +60,7 @@ async function focusedOn(page: Page, control: ReturnType<typeof boardTile>): Pro
 test("the captain starts a task that waits for room from its menu with the keyboard", {
   tag: MAC_ONLY_TAG,
 }, async () => {
-  test.skip(process.platform !== "darwin", "only a Mac reads a memory pressure level");
+  test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
   test.setTimeout(240_000);
   const app = await launchShortOnMemory(
     "infinitary-start-anyway-",
@@ -93,7 +93,7 @@ test("the captain starts a task that waits for room from its menu with the keybo
 
     const asking = boardConfirm(page, second.key);
     await expect(asking.card).toHaveAttribute("data-board-confirm", "start-anyway");
-    await expect(asking.card.locator("p")).toHaveText(ask);
+    await expect(asking.text).toHaveText(ask);
     expect(ask).toContain("is low on memory.");
     await focusedOn(page, asking.cancel);
     // Esc lets go of the ask: the task still waits, and nothing starts before a confirm.
@@ -125,7 +125,7 @@ test("the captain starts a task that waits for room from its menu with the keybo
 test("the captain starts a task from its record at critical memory pressure, once told", {
   tag: MAC_ONLY_TAG,
 }, async () => {
-  test.skip(process.platform !== "darwin", "only a Mac reads a memory pressure level");
+  test.skip(process.platform !== "darwin", "replays a Mac's recorded memory reading");
   test.setTimeout(240_000);
   const app = await launchShortOnMemory(
     "infinitary-start-critical-",

@@ -41,8 +41,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.kit.FACT_GAP
 import com.getinfinitary.kit.PhoneAsked
 import com.getinfinitary.kit.PhoneCard
+import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneFormats
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneRecord
@@ -51,6 +53,7 @@ import com.getinfinitary.kit.flag
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.isNull
 import com.getinfinitary.kit.list
+import com.getinfinitary.kit.PhoneCardDirection
 import com.getinfinitary.kit.numeric
 import com.getinfinitary.kit.text
 import kotlinx.serialization.json.JsonElement
@@ -66,9 +69,14 @@ internal class CardOpeners(
     /** Words a past card's part hands the message box, as From the link's Use in my reply, which a past card has no reply for. */
     val quote: ((String) -> Unit)? = null,
     val browser: (PhoneBrowserOpening) -> Unit = {},
+    /** Opens a direction in Knowledge, or null while the computer serves no Knowledge panel. */
+    val direction: () -> ((PhoneCardDirection) -> Unit)? = { null },
 )
 
 internal val LocalCardOpeners = compositionLocalOf<CardOpeners?> { null }
+
+/** The cards the computer is bringing forward (`PhoneSession.bringing`): the line that asked shows it working. */
+internal val LocalBringing = compositionLocalOf<Set<String>> { emptySet() }
 
 /**
  * What happens after the merge, as the iPhone's `PhoneAfterMerge` and the Mac's AfterMergeStrip (INF-3149): the person's
@@ -94,7 +102,7 @@ internal fun CardSteps(card: PhoneCard, beforeBody: Boolean) {
         if (actions.isNotEmpty()) {
             StepGroup(if (merges) PhoneCardWords.requiredActionsLead else PhoneCardWords.captainStepsLead, palette.warning, "card-required-actions") {
                 for (action in actions) {
-                    StepEntry("${action["title"].text ?: ""} · ${action["target"].text ?: ""}", listOfNotNull(
+                    StepEntry("${action["title"].text ?: ""}${FACT_GAP}${action["target"].text ?: ""}", listOfNotNull(
                         action["consequence"].text,
                         action["whyOnlyYou"].text?.let { PhoneMessages.`cardWhyOnlyYou`(reason = it) },
                     ) + stepMomentLines(action))
@@ -108,8 +116,7 @@ internal fun CardSteps(card: PhoneCard, beforeBody: Boolean) {
                     StepEntry((step["key"].text?.let { "$it " } ?: "") + (step["title"].text ?: ""), listOfNotNull(
                         step["goal"].text,
                         waits.takeIf { it.isNotEmpty() }?.let(PhoneCardWords::afterMergeWait),
-                        PhoneCardWords.afterMergeDoer[step["doer"].text ?: "crewmate"],
-                    ))
+                    ), waits.takeIf { it.size > PhoneContract.namesInSentence }.orEmpty(), PhoneCardWords.afterMergeDoer[step["doer"].text ?: "crewmate"])
                 }
             }
         }
@@ -124,12 +131,15 @@ private fun StepGroup(lead: String, color: Color, tag: String, rows: @Composable
     }
 }
 
+/** `waits` are the keys the wait line, the last of `lines`, leaves some of out; `last` follows them. */
 @Composable
-private fun StepEntry(title: String, lines: List<String>) {
+private fun StepEntry(title: String, lines: List<String>, waits: List<String> = emptyList(), last: String? = null) {
     val palette = LocalPalette.current
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(title, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.text)
         for (line in lines) Text(line, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.secondary)
+        if (waits.isNotEmpty()) NamesMore(waits, "after-merge-waits")
+        last?.let { Text(it, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.secondary) }
     }
 }
 
@@ -179,7 +189,7 @@ internal fun CardRiskDots(declared: JsonElement) {
                 ) {
                     Box(Modifier.padding(top = 7.dp).size(8.dp).background(riskColor(level), CircleShape))
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("${dimension.label} · ${level?.let { dimension.levels[it] } ?: ""}", style = PhoneFonts.callout, color = LocalPalette.current.text)
+                        Text("${dimension.label}${FACT_GAP}${level?.let { dimension.levels[it] } ?: ""}", style = PhoneFonts.callout, color = LocalPalette.current.text)
                         Text(declared[dimension.id]["why"].text ?: "", style = PhoneFonts.caption.ownDirectionFromLeading(), color = LocalPalette.current.secondary)
                     }
                 }
@@ -214,11 +224,14 @@ internal fun CardAskedLine(card: PhoneCard, asked: PhoneAsked) {
         val label = asked.label()
         val source = asked.cardId
         if (source != null && openCard != null) {
-            Text(
-                label, style = PhoneFonts.micro.copy(textDecoration = TextDecoration.Underline), color = palette.muted,
-                modifier = Modifier.clickable(role = Role.Button) { openCard(source) }.testTag("card-asked-label"),
-            )
-        } else Text(label, style = PhoneFonts.micro, color = palette.muted, modifier = Modifier.testTag("card-asked-label"))
+            Row(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+                Text(
+                    label, style = PhoneFonts.caption.copy(textDecoration = TextDecoration.Underline), color = palette.muted,
+                    modifier = Modifier.weight(1f, fill = false).clickable(role = Role.Button) { openCard(source) }.testTag("card-asked-label"),
+                )
+                if (source in LocalBringing.current) WorkingMark()
+            }
+        } else Text(label, style = PhoneFonts.caption, color = palette.muted, modifier = Modifier.testTag("card-asked-label"))
         if (asked.inBubble) {
             QuestionBubble(asked.shown, open, onToggle = { open = !open }, tag = "card-asked-toggle")
         } else if (asked.text.isNotBlank()) {
@@ -280,12 +293,12 @@ internal fun CardBrowserStrip(session: PhoneSession, card: PhoneCard, attachment
     val gap = PhoneTheme.space3
     Layout(
         content = {
-            Text(PhoneMessages.`phoneCardBrowser`().uppercase(), style = PhoneFonts.micro, color = palette.secondary, maxLines = 1)
+            Text(PhoneMessages.`phoneCardBrowser`(), style = PhoneFonts.caption, color = palette.secondary, maxLines = 1)
             Text(
                 buildAnnotatedString {
                     if (site != null) {
                         withStyle(SpanStyle(fontFamily = PhoneFonts.mono.fontFamily, color = palette.text)) { append(site) }
-                        append(" · ")
+                        append(FACT_GAP)
                     }
                     append(words)
                 },

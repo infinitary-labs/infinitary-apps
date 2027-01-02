@@ -32,6 +32,8 @@ export type SignInStandInOptions = {
    * it gets no lasting key, as an OpenID provider's does (#799).
    */
   offline?: boolean;
+  /** Where the sign-in refuses an app that asks `offline_access`, and what it answers there. */
+  refusesOffline?: { at: "register" | "token"; status: number; error: string };
   /** The `prompt` the sign-in page's address already carries, written as in its query. */
   prompt?: string;
   /** Seconds an access key lasts. */
@@ -233,6 +235,13 @@ export async function serveSignIn<Server extends SignedInServer>(
     };
   };
 
+  const refusesOffline = (at: "register" | "token", scope: unknown, reply: ServerResponse) => {
+    const refusal = options.refusesOffline;
+    if (refusal?.at !== at || !String(scope).split(" ").includes("offline_access")) return false;
+    json(reply, refusal.status, { error: refusal.error });
+    return true;
+  };
+
   const answer = (side: "page" | "token") => (request: IncomingMessage, reply: ServerResponse) => {
     void (async () => {
       const url = new URL(request.url ?? "/", issuer);
@@ -257,7 +266,8 @@ export async function serveSignIn<Server extends SignedInServer>(
         return;
       }
       if (request.method === "POST" && url.pathname === "/register" && options.register !== false) {
-        const asked = JSON.parse(raw) as { redirect_uris?: unknown };
+        const asked = JSON.parse(raw) as { redirect_uris?: unknown; scope?: unknown };
+        if (refusesOffline("register", asked.scope, reply)) return;
         const redirects = Array.isArray(asked.redirect_uris)
           ? asked.redirect_uris.filter((entry): entry is string => typeof entry === "string")
           : [];
@@ -355,6 +365,7 @@ export async function serveSignIn<Server extends SignedInServer>(
             json(reply, 400, { error: "invalid_grant" });
             return;
           }
+          if (refusesOffline("token", code.scope, reply)) return;
           json(reply, 200, issue(code));
           return;
         }

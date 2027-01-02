@@ -6,6 +6,7 @@ import {
   exchangeAuthorization,
   type OAuthClientInformationFull,
   OAuthError,
+  OAuthErrorCode,
   RegistrationRejectedError,
   registerClient,
   resourceUrlFromServerUrl,
@@ -122,9 +123,9 @@ type SignInOptions = {
 /**
  * Sign in to the server at `server` in the person's browser and answer what
  * it issued; throws words when it cannot, and ends when `signal` aborts.
- * `open` opens the page and says the port the browser comes back to. A page
- * that refuses the app the `offline_access` this added is opened once more
- * without it, since that app signed in before and would not at all now.
+ * `open` opens the page and says the port the browser comes back to. A sign-in
+ * that refuses the `offline_access` this added, wherever it says so, runs
+ * once more without it, since it worked before and would not at all now.
  */
 export async function signInToServer(options: SignInOptions): Promise<McpIssued> {
   try {
@@ -189,26 +190,18 @@ async function signInOnce(options: SignInOptions, lasting: boolean): Promise<Mcp
     let client: OAuthClientInformationFull;
     if (app) client = ownClient(app, redirectUri, metadata);
     else
-      try {
-        client = await registerClient(info.authorizationServerUrl, {
-          metadata,
-          clientMetadata: {
-            client_name: "Infinitary",
-            redirect_uris: [redirectUri],
-            grant_types: ["authorization_code", "refresh_token"],
-            response_types: ["code"],
-            token_endpoint_auth_method: "none",
-          },
-          ...(scope ? { scope } : {}),
-          fetchFn,
-        });
-      } catch (error) {
-        if (error instanceof RegistrationRejectedError)
-          throw new McpSignInError(
-            m.integrationsMcpRegistrationRejected({ name, status: String(error.status) }),
-          );
-        throw error;
-      }
+      client = await registerClient(info.authorizationServerUrl, {
+        metadata,
+        clientMetadata: {
+          client_name: "Infinitary",
+          redirect_uris: [redirectUri],
+          grant_types: ["authorization_code", "refresh_token"],
+          response_types: ["code"],
+          token_endpoint_auth_method: "none",
+        },
+        ...(scope ? { scope } : {}),
+        fetchFn,
+      });
     const clientAuth = app
       ? (client.token_endpoint_auth_method as McpSavedSignIn["clientAuth"])
       : clientAuthOf(client, metadata);
@@ -275,8 +268,7 @@ async function signInOnce(options: SignInOptions, lasting: boolean): Promise<Mcp
     };
   } catch (error) {
     if (signal.aborted) throw new McpSignInError("The sign-in was cancelled.");
-    if (added && error instanceof LoopbackError && error.refused === "invalid_scope")
-      throw new OfflineAccessRefused(error.message);
+    if (added && mayRefuseScope(error)) throw new OfflineAccessRefused();
     throw signInError(error, name);
   } finally {
     ended.abort();
@@ -474,8 +466,34 @@ function clipAddress(address: string): string {
   return address.length <= 120 ? address : `${address.slice(0, 119)}…`;
 }
 
+/** Refusals of a key trade that are about the app, the code or the service's own trouble, never a scope. */
+const NOT_ABOUT_SCOPE: readonly string[] = [
+  OAuthErrorCode.InvalidClient,
+  OAuthErrorCode.InvalidGrant,
+  OAuthErrorCode.ServerError,
+  OAuthErrorCode.TemporarilyUnavailable,
+  OAuthErrorCode.TooManyRequests,
+];
+
+/**
+ * Whether a sign-in's refusal may be of a scope it was asked: the page says
+ * so itself, while a registration and a key trade have no code they agree on
+ * for it. Trouble that passes is none, since a sign-in without the scope
+ * would then end early for no reason the person sees.
+ */
+function mayRefuseScope(error: unknown): boolean {
+  if (error instanceof LoopbackError) return error.refused === "invalid_scope";
+  if (error instanceof RegistrationRejectedError)
+    return error.status >= 400 && error.status < 500 && error.status !== 429;
+  return error instanceof OAuthError && !NOT_ABOUT_SCOPE.includes(error.code);
+}
+
 function signInError(error: unknown, name: string): McpSignInError {
   if (error instanceof McpSignInError) return error;
+  if (error instanceof RegistrationRejectedError)
+    return new McpSignInError(
+      m.integrationsMcpRegistrationRejected({ name, status: String(error.status) }),
+    );
   if (error instanceof McpAddressError || error instanceof LoopbackError)
     return new McpSignInError(error.message);
   if (error instanceof OAuthError)

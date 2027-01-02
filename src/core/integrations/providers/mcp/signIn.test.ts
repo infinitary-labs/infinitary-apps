@@ -84,6 +84,37 @@ describe("the offline_access an MCP sign-in asks", () => {
     ]);
   });
 
+  it("is left out once the sign-in refuses to register an app that asks it", async () => {
+    const { pages, signedIn } = await signIn({
+      offline: true,
+      refusesOffline: { at: "register", status: 403, error: "insufficient_scope" },
+    });
+    expect((await signedIn).accessToken).toEqual(expect.any(String));
+    expect(pages.map((page) => page.get("scope"))).toEqual(["notes:read"]);
+  });
+
+  it("is left out once the sign-in refuses to trade the code for a lasting key", async () => {
+    const { pages, signedIn } = await signIn({
+      offline: true,
+      refusesOffline: { at: "token", status: 400, error: "not_allowed" },
+    });
+    expect((await signedIn).accessToken).toEqual(expect.any(String));
+    expect(pages.map((page) => page.get("scope"))).toEqual([
+      "notes:read offline_access",
+      "notes:read",
+    ]);
+  });
+
+  it.each([
+    { at: "register", status: 503, error: "temporarily_unavailable", says: "503", pages: 0 },
+    { at: "token", status: 503, error: "temporarily_unavailable", says: "unavailable", pages: 1 },
+    { at: "token", status: 400, error: "invalid_grant", says: "invalid_grant", pages: 1 },
+  ] as const)("is not given up for $error at $at", async ({ says, pages: opened, ...refusal }) => {
+    const { pages, signedIn } = await signIn({ offline: true, refusesOffline: refusal });
+    await expect(signedIn).rejects.toThrow(says);
+    expect(pages).toHaveLength(opened);
+  });
+
   it("opens the page once when it refuses the server's own scopes", async () => {
     const { pages, signedIn } = await signIn({}, ["notes:write"]);
     await expect(signedIn).rejects.toThrow("Notes did not sign in (invalid_scope).");

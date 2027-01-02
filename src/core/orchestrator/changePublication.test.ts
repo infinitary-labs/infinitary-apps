@@ -1121,6 +1121,21 @@ describe("the crew's pull request in a project whose merges need a review", () =
 describe("a draft the person asked for", () => {
   class PlainForge extends FakeForge {
     reviewRequired = async () => false;
+    /** The pull request it opened no longer reads open: it closed, or its host merged it. */
+    ends(merged: boolean) {
+      const { change } = this;
+      if (!change?.number) throw new Error("No pull request is open");
+      const pull: ForgePull = {
+        ...change,
+        url: change.url ?? undefined,
+        number: change.number,
+        base: "main",
+        state: "closed",
+        merged,
+        readiness: "computing",
+      };
+      Object.assign(this, { change: null, pull: async () => pull });
+    }
     override async openChange(input: Parameters<FakeForge["openChange"]>[0]) {
       const change = await super.openChange(input);
       this.change = { ...change, draft: input.draft === true };
@@ -1186,7 +1201,7 @@ describe("a draft the person asked for", () => {
   it("takes the choice back once the draft closed without merging", async () => {
     const { forge, service, delivery, open } = await opening();
     await open({ draft: true });
-    forge.change = null;
+    forge.ends(false);
     await service.checks.run("ab12cd34");
     expect(await open({ draft: false })).toContain("It opened ready for review");
     expect(forge.drafts).toEqual([true, false]);
@@ -1197,7 +1212,7 @@ describe("a draft the person asked for", () => {
     "takes the choice back on the task's renamed branch only once its own draft ended (merged: %s)",
     async (merged) => {
       const branch = "fix/meter";
-      const { forge, tasks, service, delivery, open } = await opening(
+      const { forge, tasks, repos, service, delivery, open } = await opening(
         {
           checkedOut: async () => ({
             branch,
@@ -1208,17 +1223,16 @@ describe("a draft the person asked for", () => {
         },
         { deviceId: "remote" },
       );
-      await open({ draft: true });
+      repos.configure(tasks.get("ab12cd34")?.repoId as string, {
+        origin: "https://github.com/x/y.git",
+      });
+      await open({ draft: true, branch });
       const own = delivery()?.checkTarget;
       if (!own) throw new Error("The renamed branch's draft is not selected");
       expect(own).toMatchObject({ number: 42, branch });
-      expect(await open({ draft: false })).toContain("The draft choice stays");
+      expect(await open({ draft: false, branch })).toContain("The draft choice stays");
 
-      forge.change = null;
-      if (merged)
-        Object.assign(forge, {
-          pull: async () => ({ number: 42, state: "closed", merged: true, headSha: "cafe0042" }),
-        });
+      forge.ends(merged);
       await service.checks.run("ab12cd34");
       // While another pull request is selected, its end says nothing of this draft.
       tasks.delivery.recordPermissionRecords("ab12cd34", { checkTarget: { ...own, number: 7 } });
@@ -1226,7 +1240,7 @@ describe("a draft the person asked for", () => {
       expect(delivery()?.draftAsked).toBe(true);
 
       tasks.delivery.recordPermissionRecords("ab12cd34", { checkTarget: own });
-      expect(await open({ draft: false })).toContain("It opened ready for review");
+      expect(await open({ draft: false, branch })).toContain("It opened ready for review");
       expect(forge.drafts).toEqual([true, false]);
       expect(delivery()?.draftAsked).toBeUndefined();
     },

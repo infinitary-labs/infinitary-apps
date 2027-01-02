@@ -14,7 +14,12 @@ import { passesHold } from "@shared/cards";
 import { MERGE_WORDS } from "@shared/vocabulary";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
-import { APPROVED, approved, editPolicies } from "../../../tests/helpers/crewHarnessGit";
+import {
+  APPROVED,
+  approved,
+  editPolicies,
+  repairTurn,
+} from "../../../tests/helpers/crewHarnessGit";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 
@@ -121,6 +126,7 @@ describe("a review draft the captain's click sends for review (INF-8759 piece 2)
           ...standingApproval().target,
           repoId: task?.repoId ?? "",
           name: "r",
+          prNumber: 7,
           branch: task?.branch ?? "",
         },
         approvedHead: APPROVED,
@@ -128,17 +134,16 @@ describe("a review draft the captain's click sends for review (INF-8759 piece 2)
       }),
     });
     const again = async () => h.emit("Ready again");
-    await expect(again()).rejects.toThrow("merge approval is kept and covers");
-
-    h.tasks.delivery.recordChangeEvidence(h.taskId, { draftAsked: true });
-    await again();
+    await repairTurn(h, async () => {
+      await expect(again()).rejects.toThrow("merge approval is kept and covers");
+      h.tasks.delivery.recordChangeEvidence(h.taskId, { draftAsked: true });
+      await again();
+    });
     expect(h.authorization()?.status).toBe("superseded");
     expect(h.readied).toEqual([]);
     const card = h.cards().find((entry) => entry.title === "Ready again");
     if (!card) throw new Error("No new merge card");
-    h.crewmate.finishPrompt();
-    await tick();
-    h.supervisor.cardActions.act(card.id, "merge-pr");
+    h.supervisor.cardActions.act(card.id, "merge");
     await vi.waitFor(() => expect(h.readied).toEqual([APPROVED]));
     expect(h.authorization()).toMatchObject({ status: "standing", issuer: "captain" });
     expect(h.authorization()?.fromWords).toBeUndefined();

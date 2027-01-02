@@ -1383,7 +1383,7 @@ describe("shared story delivery boundaries", () => {
       seedDelivery(at.tasks, "ab12cd34", { override: { ...override, head: original } });
       expect(await at.service.mergeCard.walk("ab12cd34")).toEqual({
         branch: phone,
-        did: [],
+        did: ["It is ready for review, so its host may already have asked reviewers."],
         ready: { revision: 1, title: story.title, head: original },
       });
       const card = await at.presentations.completion("ab12cd34", 1, original, phone, 1413);

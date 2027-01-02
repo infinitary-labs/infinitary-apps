@@ -52,6 +52,7 @@ type Asked = { use: DecisionUseId; state: DecisionState };
 /** A signed-in Google, a knowledge store holding `directions`, and a decision model with the use on. */
 async function mailbox(withMcp = false) {
   const world = await googleWorld(cleanup, undefined, withMcp);
+  world.oneAskPerPanel.on = true;
   await world.integrations.signIn("google", NOTICE_ACCEPTED);
   const knowledge = new KnowledgeService({
     projects: {

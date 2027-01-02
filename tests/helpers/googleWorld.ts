@@ -69,6 +69,8 @@ export type GoogleWorld = {
   panelAsks: IntegrationAsk[];
   /** What holds them, one per panel and action, where a test answers one. */
   panelHolds: PanelAsks;
+  /** Whether a held ask answers the panel's next call, as the host does; off, each call raises its own. */
+  oneAskPerPanel: { on: boolean };
   /** The administrator's MCP limits every call reads as it is sent, which the test sets. */
   policy: { mcp: McpPolicy };
   /** The decision models a call may ask, none on until the test sets one. */
@@ -145,6 +147,7 @@ export async function googleWorld(
   const readers = new Set<string>();
   const panelAsks: IntegrationAsk[] = [];
   const panelHolds = new PanelAsks(dir);
+  const oneAskPerPanel = { on: false };
   const policy: { mcp: McpPolicy } = { mcp: NO_MCP_POLICY };
   const decides: GoogleWorld["decides"] = {
     models: {
@@ -209,9 +212,10 @@ export async function googleWorld(
           firstmateAsks.push(ask);
           return `integration-ask-${ask.id}`;
         },
-        // One ask per panel and action, as the host keeps it (homeIntegrations.ts).
+        // One ask per panel and action, as the host keeps it (homeIntegrations.ts), where the test says so.
         keepForPanel: (ask) => {
-          const held = panelHolds.held(ask.panel?.key ?? "", ask.integration, ask.action);
+          const held =
+            oneAskPerPanel.on && panelHolds.held(ask.panel?.key ?? "", ask.integration, ask.action);
           if (held) return { held: held.state };
           panelAsks.push(ask);
           const card = `integration-ask-${ask.id}`;
@@ -286,6 +290,7 @@ export async function googleWorld(
     readers,
     panelAsks,
     panelHolds,
+    oneAskPerPanel,
     policy,
     decides,
     named,

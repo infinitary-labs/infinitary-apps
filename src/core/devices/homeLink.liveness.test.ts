@@ -195,15 +195,20 @@ describe("what a ping's interval brought", () => {
     vi.useRealTimers();
   });
 
-  // Rule (docs/connection.md, "Pacing and liveness"): a link is cut at the first ping before which a whole interval
-  // after an earlier ping brought nothing at all, and at no other.
-  it(`cuts the link at the first silent one, in every order of ${INTERVALS} intervals`, async () => {
+  // Rule (docs/connection.md, "Pacing and liveness"): a view is cut at the first ping before which a whole interval
+  // after an earlier ping brought nothing at all, a work connection at the first before which three in a row did
+  // (issue #3553), and neither at any other.
+  it.each([
+    ["view", 1],
+    ["work", 3],
+  ] as const)("cuts a %s link at %i silent in a row, in every order", async (as, silentPings) => {
     vi.useFakeTimers();
     let orders = 0;
     for (const order of everyOrder(INTERVALS)) {
       const wire = new Wire();
       const link = new HomeLink({
         grant: GRANT,
+        as,
         dial: async () => wire as unknown as WebSocket,
         onPush: () => {},
         onState: () => {},
@@ -237,7 +242,11 @@ describe("what a ping's interval brought", () => {
         }
       }
       // The first ping goes out as the first interval ends, so no interval before it can leave one unanswered.
-      const silent = order.findIndex((brought, n) => n > 0 && brought === "nothing");
+      const silent = order.findIndex(
+        (_, n) =>
+          n >= silentPings &&
+          order.slice(n + 1 - silentPings, n + 1).every((brought) => brought === "nothing"),
+      );
       expect(cutAt, order.join(", ")).toBe(silent === -1 ? null : silent);
       link.close(true);
       orders += 1;

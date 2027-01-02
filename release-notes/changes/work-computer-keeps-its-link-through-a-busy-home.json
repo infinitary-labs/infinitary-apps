@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "work-computer-keeps-its-link-through-a-busy-home",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Work computers stay connected while your first mate's computer is busy",
+      "body": "A computer that runs your work used to drop its connection when your first mate's computer was too busy, or the network too slow, to send it anything for 10 seconds. It now waits 30 seconds. Update the computer that runs the work to get this.",
+      "noPicture": "No view changes: the connection stays up where it used to drop and come back.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

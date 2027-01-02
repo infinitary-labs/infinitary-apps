@@ -558,6 +558,8 @@ At 1 KB/s that is about 8 seconds.
 That window was measured on the link as it was: when a link slows, the home has already sent what the faster one carried ahead of an answer, so the pong to the Mac's next ping waits behind all of it, for longer than a ping.
 So the Mac counts every byte its socket reads, not only the pong, as the home heard (`bytesRead`, a message still arriving included), and cuts the link only when a whole interval after a ping brought none.
 Its count moves as each TLS record, at most 16 KiB, is read whole, so the Mac can still cut a link that slowed below about 1.6 KB/s.
+The connection of a computer that runs work waits for three such intervals in a row, 30 seconds, since a home busy with its own work can send nothing for longer than one ping and is still there.
+It still pings every 10 seconds, so the home hears it in every heartbeat.
 The home's own heartbeat hears every byte a device sends, not only its pongs, so the Mac's pings keep the link up at the home's end while the pieces drain, and the home cuts it only when a whole heartbeat brought nothing.
 Whichever end cuts it, what it was reading is read again once it is back (`docs/view.md`, "The window on the first mate's own computer").
 A device that stops reading and sends nothing is still cut within two heartbeats.
@@ -765,7 +767,9 @@ The names are open strings: a client ignores one it does not know, and a newer h
   and,
   in every order of seven ping intervals that brought nothing,
   some bytes or a pong,
-  the link cut at the first silent one after a ping and at no other;
+  a view cut at the first silent one after a ping,
+  a work connection at the third silent one in a row,
+  and neither at any other;
   and a file whose upload outlasts many pings arriving whole on one connection.
 - `src/core/connection/requestOutcomes.bounded.test.ts`:
   in every order of five steps - a frame landing on the oldest or the newest connection,

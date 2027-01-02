@@ -395,7 +395,7 @@ export type HomeLinkOptions = {
   slowAnswers?: SlowAnswers;
   /** Waits between attempts while the home is out of reach; the last repeats. */
   retryMs?: readonly number[];
-  /** How often the device pings the home; nothing arriving from one ping to the next drops it. */
+  /** How often the device pings the home; nothing arriving from one ping to the next drops it, for `work` over three pings in a row. */
   pingMs?: number;
   /** How long a message whose connection dropped waits for the next connection, to ask whether it arrived. */
   outcomeWaitMs?: number;
@@ -491,6 +491,7 @@ export class HomeLink {
   private readonly now: () => number;
   private readonly retryMs: readonly number[];
   private readonly pingMs: number;
+  private readonly silentPings: number;
   private readonly welcomeTimeoutMs: number;
   private current: HomeLinkState = {
     contact: "reaching",
@@ -569,6 +570,7 @@ export class HomeLink {
     this.now = options.now ?? Date.now;
     this.retryMs = options.retryMs?.length ? options.retryMs : DEFAULT_RETRY_MS;
     this.pingMs = options.pingMs ?? 10_000;
+    this.silentPings = options.as === "work" ? 3 : 1;
     this.welcomeTimeoutMs = options.welcomeTimeoutMs ?? HOME_WELCOME_TIMEOUT_MS;
     this.homeNumber = options.homeNumber ?? FIRST_HOME_NUMBER;
     this.heardTakeOver = options.heardTakeOver ?? null;
@@ -879,10 +881,12 @@ export class HomeLink {
           clearTimeout(timer);
           this.welcome(socket, frame);
           let read: number | undefined;
+          let silent = 0;
           heartbeat = setInterval(() => {
             // The pong to the last ping waits behind what the home had sent
             // when the link slowed, so bytes still arriving count as its answer.
-            if (wire?.bytesRead === read) {
+            silent = wire?.bytesRead === read ? silent + 1 : 0;
+            if (silent === this.silentPings) {
               endedHere = "silent";
               socket.terminate();
               return;
@@ -998,7 +1002,7 @@ export class HomeLink {
           console.warn(
             `[home-link] connection ${this.welcomes} closed after ${((this.now() - welcomedAt) / 1000).toFixed(1)} s: ${closeWords(
               endedHere,
-              this.pingMs,
+              this.pingMs * this.silentPings,
               code,
               String(reason ?? ""),
             )}; ${refused} requests in flight refused${unsure ? `, ${unsure} to ask about` : ""}`,
@@ -1628,7 +1632,7 @@ type EndedHere = "parts" | "silent" | "ping" | "hole" | "moved" | "unpaired";
  */
 function closeWords(
   endedHere: EndedHere | undefined,
-  pingMs: number,
+  silentMs: number,
   code: number,
   reason: string,
 ): string {
@@ -1637,7 +1641,7 @@ function closeWords(
     case "parts":
       return "this link could not read a frame's parts";
     case "silent":
-      return `this link heard nothing for ${pingMs / 1000} s`;
+      return `this link heard nothing for ${silentMs / 1000} s`;
     case "ping":
       return "this link could not ping";
     case "hole":

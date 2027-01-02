@@ -102,6 +102,9 @@ const isolatedUnit = [
   // Stand a provider kept in memory in for the real ones by mocking the drivers' providers.ts,
   // which a shared worker may already hold; its key would then be sent to the provider itself.
   "src/core/environments/cloudSandboxes.bounded.test.ts",
+  // Stands in for a computer with and without KVM by mocking node:fs/promises, which a shared
+  // worker may already hold through lima.ts's other importers.
+  "tests/worker-environments/lima.integration.test.ts",
   "src/core/integrations/providers/cloud/cloudIntegration.test.ts",
   // Reads as a Mac by mocking @core/platform, which a shared worker may
   // already hold through another file's import.

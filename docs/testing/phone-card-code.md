@@ -1,6 +1,9 @@
 # What the phone's card bundles may carry
 
-The phone apps' card and panel hosts (`CardHost.generated.js`, `PanelHost.generated.js`) carry card code only: what a card or panel page runs.
+The phone apps' card and panel hosts (`CardHost.generated.js`,
+`PanelHost.generated.js`) and the page that draws a change's lines (`ChangeLines.generated.js`),
+carry card code only:
+what such a page runs.
 `scripts/phone-card-modules.ts` holds the one list of it, folders and single files of `src/shared`.
 
 `scripts/generate-phone-cards.ts`, which `pnpm check` and `pnpm check:quick` run, refuses a host that would carry a repository file outside the list, and names the import chain that brings it in.

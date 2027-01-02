@@ -201,6 +201,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/ExportOptions.plist",
     "ios/Infinitary/InfinitaryApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
     "ios/Infinitary/InfinitaryApp/Assets.xcassets/AppIcon.appiconset/Contents.json",
+    "ios/Infinitary/InfinitaryApp/CardAssets/pierre-diffs-LICENSE.generated.txt",
+    "ios/Infinitary/InfinitaryApp/CardAssets/pierre-diffs-OTHER-LICENSES.generated.txt",
     "ios/Infinitary/InfinitaryApp/Fonts/Font-licenses.txt",
     "ios/Infinitary/InfinitaryApp/Notices/",
     "ios/Infinitary/InfinitaryWidget/",
@@ -375,6 +377,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "tests/helpers/changeToRead.ts",
     "tests/helpers/phoneChange.ts",
   ] },
+  // The page itself, whose code colors the rest part's app-hosted test reads in the phone's own web view.
+  { parts: ["cards-change", "rest"], files: ["ios/Infinitary/InfinitaryApp/CardAssets/ChangeLines.generated.js"] },
   // INF-14427's share-phones part: the test home's card to share and the person who votes on its link.
   { parts: ["cards-share"], files: [
     "tests/helpers/phoneShareCard.ts", "tests/helpers/shareViewer.ts",

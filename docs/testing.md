@@ -1879,7 +1879,8 @@ Every part also owns the phone's generated messages and their string files (`Pho
 `Resources/*.lproj/Localizable.strings` and `.stringsdict`),
 and the card parts own the card host (`CardHost.generated.js`) and the panels parts,
 `project-filter` and `languages` the panel host (`PanelHost.generated.js`),
-and both own the card catalog file both hosts read the whole catalog from (`CardCatalog.generated.js`);
+`cards-change` and `rest` the page that draws a change's lines (`ChangeLines.generated.js`),
+and the card and panel parts own the card catalog file all three read the whole catalog from (`CardCatalog.generated.js`);
 a change to these reaches only the parts whose code calls a changed message (`wordsReach`,
 INF-6223):
 the owners of each Swift file naming it through `PhoneMessages`,

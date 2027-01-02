@@ -2,16 +2,21 @@
   "id": "task-cards",
   "kind": "panel",
   "name": "Task cards",
-  "description": "Each live task as a card in its computer's colour with its recorded steps; open it, or start backlog work. Ship status gives task counts; this shows the tasks themselves and their progress.",
+  "description": "Each live task as a card in its computer's colour with its steps; open it or start backlog work. Search reads your whole task and card record, including older finished tasks.",
   "author": "leo1oel",
   "repository": "https://github.com/leo1oel/task-cards",
+  "repositoryId": 1516064201,
   "license": "MIT",
   "versions": [
     {
       "version": "1.0.0",
       "commit": "e501bbb0d2a08a7f3be3376c8c434286841638cb",
       "listedOn": "2026-12-29"
+    },
+    {
+      "version": "2.0.1",
+      "commit": "3fc268dcd7e655a6845ecdcef23f2354f0fcab64",
+      "listedOn": "2027-01-02"
     }
-  ],
-  "repositoryId": 1516064201
+  ]
 }

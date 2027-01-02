@@ -8,6 +8,8 @@ Of the 1,652 tokens cut, 1,111 are schema shapes. A nested shape that a field's 
 
 The first mate gains two guides, `knowledge` and `secrets`. Four existing guides take more of its rules, and three new sentences in the guide list name their moments.
 
+One tool answer gains words. When `start_plan` files a plan and older work on it stays open, its answer now says to drop what the plan replaces with “a reason and replaced_by naming a part that does its work”; before, it named only the drop. In live runs of that moment the first mate recorded the replacement in 17 of 20 before the trim, 9 of 20 after it, and 20 of 20 with these words. A tool answer is not fixed text, so the budget reading stays at 27,728.
+
 ## Marked served text
 
 - **Moved** to the delivery guide, word for word, from `update_task`'s description: “Project resets overrides, omission keeps them. Policy edits never start/restart work. Local Careful = Default; keep request. No silent PR close or fallback without access.”

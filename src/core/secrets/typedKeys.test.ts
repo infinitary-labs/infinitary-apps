@@ -1,9 +1,10 @@
 import { SECRET_GIVE_WORDS } from "@shared/secretGive";
 import { KEY_PLACE, SECRET_APPROVAL_CARD_WORDS, SECRET_QUESTION_WORDS } from "@shared/secrets";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { forgeIntegrationId } from "../forge/integrationRow";
 import { searchKeys } from "../search/searchKeys";
 import { home, PLACES, SECRET, stopPlaces, TASK } from "./givePlacesTestKit";
+import { SecretVault } from "./vault";
 
 // Intent: a key a person types for a connection is an ordinary secret the
 // connection and the crew both use, never one the crew is told it cannot have
@@ -50,12 +51,22 @@ describe("a key typed for a connection", () => {
 
   it("never takes the name a copy left by an earlier version follows, so Replace reaches its own use alone", async () => {
     const { h, search } = searching();
-    await h.f.settings.view();
-    await h.f.put(SECRET);
+    await h.f.put("brave-search-api-key");
     await h.f.owner().putSecret("left-over", "Left over", Buffer.from("an-earlier-key"), {
       discoverable: false,
       source: { ref: "brave-search-api-key", version: 1 },
     });
+    // That version's Forget removed the secret alone.
+    const { remove } = SecretVault.prototype;
+    const earlier = vi.spyOn(SecretVault.prototype, "remove").mockImplementation(function (
+      this: SecretVault,
+      ref,
+    ) {
+      return ref === "left-over" ? Promise.resolve() : remove.call(this, ref);
+    });
+    await h.f.owner().forgetSecret("brave-search-api-key");
+    earlier.mockRestore();
+    expect((await h.f.entries()).map(({ ref }) => ref)).toEqual(["left-over"]);
     await search.add("brave", "a-typed-key");
     await search.add("brave", "a-newer-key");
     const entries = await h.f.entries();
@@ -146,7 +157,9 @@ describe("the connection a secret's row names", () => {
   };
 
   it("has a place for every connection a key goes to", () => {
-    expect([...Object.keys(PLACES), KEY_PLACE.mcp].sort()).toEqual(Object.values(KEY_PLACE).sort());
+    // An MCP server's and a custom API's are given in tests of their own.
+    const places = [...Object.keys(PLACES), KEY_PLACE.mcp, KEY_PLACE.customApi];
+    expect(places.sort()).toEqual(Object.values(KEY_PLACE).sort());
   });
 
   it.each(Object.keys(PLACES))("is the one %s shows in Settings", async (place) => {

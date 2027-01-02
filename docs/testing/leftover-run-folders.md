@@ -16,6 +16,12 @@ After an uncatchable stop, the test runner's ordinary recovery clears those new 
   On a Mac Node's `rmSync` then reports ENOTEMPTY on the whole run folder, though nothing still writes there.
 - A folder that still cannot be cleared stops no run: the run prints `Could not clear <folder> (<error>); kept it for the next run.` and starts its tests.
 - The run whose own test left a folder read-only names it as its leftover and clears it, as it does any other.
+- A run that fails on a leftover entry says under its name what became of its removal and what it holds, latest write first.
+  `Its removal failed at <time>: <error>` is a removal that `tests/helpers/scratchDirs.ts` asked for and could not finish.
+  `It was removed at <time>, then something made it again` is work that outlived its test and wrote there late, which the newest path names.
+  `No removal through tests/helpers/scratchDirs.ts reached it` is an entry made some other way, or one whose process ended before its cleanup.
+  The helper notes each removal in the run folder's `.scratch-removals.jsonl`, which goes with the folder.
+  Of several entries with one prefix, the first three are described.
 - Runs started together clear the same folder safely, and one whose shared `infinitary-runs` another run has just removed makes it again.
 - A run renames an ended run's folder to `swept-<its own process number>-<the folder's name>` before it clears it.
   Clearing holds the folder open, which is how a run finds a program left there and ends it, so without the new name a second run ended the first with its tests unfinished.
@@ -39,6 +45,14 @@ After an uncatchable stop, the test runner's ordinary recovery clears those new 
 On Linux one `rmSync` can also return with most of a folder still there and throw nothing:
 it stops at a file another program took away first, such as git's lock as its background upkeep ends.
 So a run's folder and a test's own go through `removeFolder` (`tests/helpers/removeFolder.ts`), which asks again until the folder is gone.
+
+A test's home ends with its test, but the process it ran in goes on.
+A turn's end it is still taking from a computer then copies the task's record and saves its place, and each of those makes its folders first,
+so one that lands after the home's folder was removed brings the folder back and fails a run whose tests all passed.
+So a test that builds a home for a computer's work hands its answers through `HomeAnswers` (`tests/helpers/homeAnswers.ts`),
+and its quit waits for `finished()` once the connection is closed; `startPlacedHome` and `placedContractWorld` do it for the tests over them.
+Putting away a closed task's working copy on the home makes folders there too, so `startPlacedHome`'s quit also waits for `workspacesRetired()`.
+The app needs no such wait: its process ends with its quit and its folder stays.
 
 `rmSync` waits between its `maxRetries` tries only for whole seconds: with the default `retryDelay` of 100 ms it tries again at once.
 

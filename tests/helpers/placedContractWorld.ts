@@ -30,6 +30,7 @@ import { computerSelectors } from "./accountSelectors";
 import { claimedPort } from "./claimedPort";
 import { freshDatabase } from "./database";
 import { heldTools } from "./fakeSession";
+import { HomeAnswers } from "./homeAnswers";
 import { scratchDir } from "./scratchDirs";
 import {
   CONTRACT_TOOL,
@@ -60,9 +61,10 @@ const BUILDER = { name: "builder", uid: 502 };
 const started: {
   runs: HelperRun[];
   connections: HomeConnection[];
+  answers: HomeAnswers[];
   pairings: DevicePairing[];
   closes: (() => void)[];
-} = { runs: [], connections: [], pairings: [], closes: [] };
+} = { runs: [], connections: [], answers: [], pairings: [], closes: [] };
 
 /**
  * The contract tool on the computer: it asks the home through a crewmate
@@ -178,7 +180,9 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
     jobExit: () => {},
     reopened: () => {},
   });
-  const dispatch = (async (channel, rawArgs, actor) => {
+  const answers = new HomeAnswers(placed);
+  started.answers.push(answers);
+  const dispatch = answers.followed((async (channel, rawArgs, actor) => {
     if (channel === "inf:app:healthcheck")
       return {
         ok: true,
@@ -191,7 +195,7 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
       throw new Error(`Rejected ${channel}`);
     const [request] = parseInvokeRequest(channel, rawArgs);
     return placed.answer(actor.deviceId, channel, request);
-  }) as CoreDispatch;
+  }) as CoreDispatch);
   const port = await claimedPort();
   const connection = startConnection({
     dispatch,
@@ -290,6 +294,7 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
 export async function placedContractCleanup(): Promise<void> {
   await Promise.all(started.runs.splice(0).map((run) => run.stop()));
   await Promise.all(started.connections.splice(0).map((connection) => connection.close()));
+  await Promise.all(started.answers.splice(0).map((answers) => answers.finished()));
   for (const pairing of started.pairings.splice(0)) pairing.dispose();
   for (const close of started.closes.splice(0)) close();
 }

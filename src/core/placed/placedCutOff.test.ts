@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { computerSelectors, homeAttachment } from "../../../tests/helpers/accountSelectors";
 import { startStubApi } from "../../../tests/helpers/anthropicDialect";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
+import { HomeAnswers } from "../../../tests/helpers/homeAnswers";
 import { manualClock } from "../../../tests/helpers/manualClock";
 import { piStubRuntime } from "../../../tests/helpers/piStubRuntime";
 import { homeWorkspace } from "../../../tests/helpers/placedHome";
@@ -391,7 +392,8 @@ function startHome(options: {
     reopened: (taskId) => supervisor.placedReopened(taskId),
     toolsNow: (taskId) => supervisor.toolsNow(taskId),
   });
-  const dispatch = (async (channel, rawArgs, actor) => {
+  const answers = new HomeAnswers(placed);
+  const dispatch = answers.followed((async (channel, rawArgs, actor) => {
     if (channel === "inf:app:healthcheck")
       return {
         ok: true,
@@ -408,7 +410,7 @@ function startHome(options: {
     if (channel === "inf:work:sign-ins")
       return signIns.changed(actor.deviceId, request as InvokeRequest<"inf:work:sign-ins">[0]);
     return placed.answer(actor.deviceId, channel, request as InvokeRequest<typeof channel>[0]);
-  }) as CoreDispatch;
+  }) as CoreDispatch);
   let connection: HomeConnection | undefined;
   return {
     settings,
@@ -443,6 +445,7 @@ function startHome(options: {
       await supervisor.disposeAll();
       signIns.dispose();
       await connection?.close();
+      await answers.finished();
       db.close();
     },
   };

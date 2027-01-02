@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PROTOCOL_VERSION } from "@shared/ipc";
+import { type InvokeRequest, PROTOCOL_VERSION } from "@shared/ipc";
 import { browserRuleValues, NO_POLICY } from "@shared/managedPolicy";
 import { describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
@@ -20,6 +20,7 @@ import {
   MODEL,
   model,
   PROVIDER,
+  placeAtHome,
   placedWorldHooks,
   said,
   world,
@@ -47,7 +48,7 @@ import { handoverFileName } from "../tasks/handoverFiles";
 import { seedTask } from "../tasks/seedTask";
 import { TaskTimeline } from "../tasks/taskTimeline";
 import { git } from "../workspace/git";
-import { keptRefFor } from "../workspace/workspaceService";
+import { keptRefFor, WorkspaceService } from "../workspace/workspaceService";
 import { NO_PLACED_TASK } from "./placedWork";
 
 /**
@@ -85,6 +86,13 @@ placedWorldHooks({
     ahead = 0;
   },
 });
+
+/** Whether `work` ended although what it should wait for is still held. */
+const endsSoon = (work: Promise<void>): Promise<boolean> =>
+  Promise.race([
+    work.then(() => true),
+    new Promise<boolean>((resolve) => setTimeout(resolve, 200, false)),
+  ]);
 
 describe("a task that runs on a computer that runs work", () => {
   // INF-40: the captain saw Working beside an empty Crewmate tab on a placed task.
@@ -832,6 +840,78 @@ describe("a task that runs on a computer that runs work", () => {
       await quitting;
       closeDb.mockRestore();
       orders.mockRestore();
+    }
+  });
+
+  // Either, still under way after the quit, made the home's removed folder
+  // again and failed a run whose tests all passed.
+  it("quits only once the turn's end it was still taking is saved", async () => {
+    const at = await world();
+    const home = at.home();
+    const copy = gate();
+    const askCopy = home.devices.askCopy.bind(home.devices);
+    const copies = vi.spyOn(home.devices, "askCopy").mockImplementation(async (...args) => {
+      const answer = await askCopy(...args);
+      await copy.held;
+      return answer;
+    });
+    const heard = vi.spyOn(home.placed, "answer");
+    const endHeard = () =>
+      heard.mock.calls.some(
+        ([, channel, request]) =>
+          channel === "inf:work:events" &&
+          (request as InvokeRequest<"inf:work:events">[0]).events.some(
+            ({ event }) => event.type === "turn_ended",
+          ),
+      );
+    try {
+      model([{ text: "Done." }]);
+      await at.start("t-quit-at-end");
+      await expect.poll(endHeard).toBe(true);
+      await at.stopComputer();
+
+      const quitting = home.quit();
+      expect(await endsSoon(quitting)).toBe(false);
+      copy.open();
+      await quitting;
+      expect(placeAtHome(home, "t-quit-at-end").ended).toBeGreaterThan(0);
+    } finally {
+      copy.open();
+      heard.mockRestore();
+      copies.mockRestore();
+    }
+  });
+
+  it("quits only once a closed task's copy on the home is put away", async () => {
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.alloc(0)), { runsHere: true });
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    const save = gate();
+    const retire = WorkspaceService.prototype.retireTaskWorktree;
+    const retiring = vi
+      .spyOn(WorkspaceService.prototype, "retireTaskWorktree")
+      .mockImplementation(async function (this: WorkspaceService, ...args) {
+        await save.held;
+        return retire.apply(this, args);
+      });
+    try {
+      model([{ text: "Done." }]);
+      await at.start("t-quit-at-close", "Fix the footer.", repo.id, "here");
+      await expect.poll(() => home.tasks.get("t-quit-at-close")?.activity).toBe("idle");
+      const copy = home.tasks.get("t-quit-at-close")?.worktreeDir ?? "";
+      expect(existsSync(copy)).toBe(true);
+      await home.supervisor.sessions.interruptCrewmate("t-quit-at-close", "cancel");
+      await expect.poll(() => retiring.mock.calls.length).toBe(1);
+
+      const quitting = home.quit();
+      expect(await endsSoon(quitting)).toBe(false);
+      save.open();
+      await quitting;
+      expect(existsSync(copy)).toBe(false);
+    } finally {
+      save.open();
+      retiring.mockRestore();
     }
   });
 

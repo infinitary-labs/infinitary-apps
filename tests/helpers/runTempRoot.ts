@@ -1,11 +1,18 @@
-import { chmodSync, type Dirent, readdirSync, renameSync, rmdirSync } from "node:fs";
+import { chmodSync, type Dirent, lstatSync, readdirSync, renameSync, rmdirSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { makeRunScratch, RUNS_DIR_NAME } from "../../scripts/command-scratch.ts";
 import type { FolderHolder } from "../../src/core/placed/folderHolders";
 import type { ProgramOutcome } from "../../src/shared/leftoverPrograms";
 import { removeFolder } from "./removeFolder.ts";
-import { RUN_ROOT_ENV, readScratchFolders, SCRATCH_FOLDERS_FILE } from "./runScratchFolders.ts";
+import {
+  RUN_ROOT_ENV,
+  readScratchFolders,
+  readScratchRemovals,
+  SCRATCH_FOLDERS_FILE,
+  SCRATCH_REMOVALS_FILE,
+  type ScratchRemoval,
+} from "./runScratchFolders.ts";
 
 /**
  * One private temp root per test run (vitest and Playwright alike).
@@ -41,6 +48,9 @@ const PLAYWRIGHT_TRANSFORM_CACHE = join(
  */
 const TOOL_CACHES = [/^node-compile-cache$/];
 
+/** The run's own notes on its scratch, which go with the root, unreported. */
+const RUN_NOTES: readonly string[] = [SCRATCH_FOLDERS_FILE, SCRATCH_REMOVALS_FILE];
+
 export type RunTempRoot = {
   /** The private root this run's TMPDIR points at. */
   root: string;
@@ -53,8 +63,11 @@ export type RunTempRoot = {
 /** A leftover program, and for one not seen to end, why its last reading failed, if it did. */
 export type LeftProgram = ProgramOutcome & { unread?: string };
 
+/** A leftover entry, and what tells who left it: what it holds, and what became of its removal. */
+export type LeftEntry = { name: string; details: string[] };
+
 export type RunLeaks = {
-  entries: string[];
+  entries: LeftEntry[];
   programs: LeftProgram[];
   /** Each root whose holders could not be read, and which reading failed and why. */
   unreadable: { root: string; why: string }[];
@@ -234,13 +247,58 @@ export async function openRunTempRoot(kind: string): Promise<RunTempRoot> {
 function remaining(root: string): string[] {
   try {
     return readdirSync(root)
-      .filter(
-        (name) => name !== SCRATCH_FOLDERS_FILE && !TOOL_CACHES.some((cache) => cache.test(name)),
-      )
+      .filter((name) => !RUN_NOTES.includes(name) && !TOOL_CACHES.some((cache) => cache.test(name)))
       .sort();
   } catch {
     return []; // Already gone: nothing is left in it.
   }
+}
+
+/** How many paths of one leftover entry, and how many entries of one maker, a report describes. */
+const MOST_HELD = 12;
+const MOST_DESCRIBED = 3;
+
+/** What `entry` holds, latest write first: a late write names who left the entry behind. */
+function heldIn(entry: string): string[] {
+  const held: { at: number; line: string }[] = [];
+  const look = (path: string) => {
+    const shown = relative(entry, path) || ".";
+    try {
+      const stat = lstatSync(path);
+      const size = stat.isDirectory() ? "folder" : `${stat.size} bytes`;
+      held.push({
+        at: stat.mtimeMs,
+        line: `      ${shown} (${size}, written ${stat.mtime.toISOString()})`,
+      });
+      if (stat.isDirectory()) for (const name of readdirSync(path)) look(join(path, name));
+    } catch (error) {
+      held.push({ at: Date.now(), line: `      ${shown} (could not be read: ${String(error)})` });
+    }
+  };
+  look(entry);
+  const lines = held.sort((a, b) => b.at - a.at).map(({ line }) => line);
+  return [
+    "    What it holds, latest write first:",
+    ...lines.slice(0, MOST_HELD),
+    ...(lines.length > MOST_HELD ? [`      and ${lines.length - MOST_HELD} more`] : []),
+  ];
+}
+
+/** What became of the last removal asked of an entry, by the run's own notes. */
+function removalSaid(removal: ScratchRemoval | undefined): string {
+  if (!removal) return "    No removal through tests/helpers/scratchDirs.ts reached it.";
+  const at = new Date(removal.at).toISOString();
+  return removal.error === undefined
+    ? `    It was removed at ${at}, then something made it again.`
+    : `    Its removal failed at ${at}: ${removal.error}`;
+}
+
+function describeEntries(root: string, names: string[]): LeftEntry[] {
+  const removals = new Map(readScratchRemovals(root).map((removal) => [removal.name, removal]));
+  return names.map((name) => ({
+    name,
+    details: [removalSaid(removals.get(name)), ...heldIn(join(root, name))],
+  }));
 }
 
 /**
@@ -270,6 +328,11 @@ export async function closeRunTempRoot(
     // Vitest's browser closes after global teardown. Its known profiles and
     // artifacts still have a live owner; no other scratch folder is exempt.
     const ignored = leaked.filter((name) => ignoredEntries.some((pattern) => pattern.test(name)));
+    // Described as found: what follows ends programs there and removes it all.
+    const entries = describeEntries(
+      root,
+      leaked.filter((name) => !ignored.includes(name)),
+    );
     const found = await endPrograms(
       root,
       ignored.map((name) => join(root, name)),
@@ -280,7 +343,7 @@ export async function closeRunTempRoot(
     for (const { root: kept, why } of unreadable)
       console.warn(`Could not check programs holding ${kept} (${why}); kept it for the next run.`);
     return {
-      entries: leaked.filter((name) => !ignored.includes(name)),
+      entries,
       programs: [...abandoned.programs, ...found.programs],
       unreadable,
     };
@@ -300,20 +363,28 @@ export async function closeRunTempRoot(
 /**
  * The failure message for a run that left entries or programs behind: every
  * entry is named, grouped by its prefix (the name without mkdtemp's random
- * suffix) so the creator is easy to find.
+ * suffix) so the creator is easy to find, with what the first few hold and why
+ * they are still there.
  */
 export function leakReport(kind: string, leaks: RunLeaks): string {
   const leaked = leaks.entries;
   // A program that had ended on its own before its stop reached it was not left
   // running: whether the scan listed it at all turned only on when the scan read.
   const programs = leaks.programs.filter((program) => program.outcome !== "gone");
-  const groups = new Map<string, string[]>();
-  for (const name of leaked) {
-    const prefix = name.replace(/[A-Za-z0-9]{6}$/, "");
-    groups.set(prefix, [...(groups.get(prefix) ?? []), name]);
+  const groups = new Map<string, LeftEntry[]>();
+  for (const entry of leaked) {
+    const prefix = entry.name.replace(/[A-Za-z0-9]{6}$/, "");
+    groups.set(prefix, [...(groups.get(prefix) ?? []), entry]);
   }
-  const lines = [...groups].map(([prefix, names]) =>
-    names.length === 1 ? `  ${names[0]}` : `  ${prefix}* x${names.length}: ${names.join(", ")}`,
+  const lines = [...groups].flatMap(([prefix, entries]) =>
+    entries.length === 1
+      ? entries.flatMap(({ name, details }) => [`  ${name}`, ...details])
+      : [
+          `  ${prefix}* x${entries.length}: ${entries.map(({ name }) => name).join(", ")}`,
+          ...entries
+            .slice(0, MOST_DESCRIBED)
+            .flatMap(({ name, details }) => [`   ${name}`, ...details]),
+        ],
   );
   return [
     ...(leaked.length

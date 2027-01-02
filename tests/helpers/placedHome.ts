@@ -90,6 +90,7 @@ import {
 import type { CatalogModelView } from "../../src/shared/quota";
 import { computerSelectors } from "./accountSelectors";
 import { STAND_IN_CLIENT_ID, STAND_IN_CLIENT_SECRET } from "./googleStandIn";
+import { HomeAnswers } from "./homeAnswers";
 import { integrationKeys } from "./integrationKeys";
 import { outsidePlaces } from "./outsidePlaces";
 
@@ -822,7 +823,8 @@ export function startPlacedHome(options: {
     letGoUpdate: (deviceId) =>
       supervisor.updates.letGoReturned(deviceId, saveThereFor(devices, deviceId)),
   });
-  const dispatch = (async (channel, rawArgs, actor) => {
+  const answers = new HomeAnswers(placed);
+  const dispatch = answers.followed((async (channel, rawArgs, actor) => {
     if (channel === "inf:app:healthcheck")
       return {
         ok: true,
@@ -840,7 +842,7 @@ export function startPlacedHome(options: {
     if (channel === "inf:work:sign-ins")
       return signIns.changed(actor.deviceId, request as InvokeRequest<"inf:work:sign-ins">[0]);
     return placed.answer(actor.deviceId, channel, request as InvokeRequest<typeof channel>[0]);
-  }) as CoreDispatch;
+  }) as CoreDispatch);
   let connection: HomeConnection | undefined;
   const listen = async () => {
     connection = startConnection({
@@ -864,10 +866,13 @@ export function startPlacedHome(options: {
     if (quitted) return;
     quitted = true;
     await Promise.all([supervisor.disposeAll(), placed.stopCopies()]);
-    await placed.answersWritten();
+    // A closed task's copy here goes on being put away, as when the first mate moves (`quiesce`).
+    await leftovers?.allSettled();
+    await supervisor.settling.closing.workspacesRetired();
     signIns.dispose();
     await integrations?.dispose();
     await drop();
+    await answers.finished();
     knowledge?.close();
     db.close();
   };

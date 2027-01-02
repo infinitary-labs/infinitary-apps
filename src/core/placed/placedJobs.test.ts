@@ -1,4 +1,12 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it, vi } from "vitest";
@@ -18,6 +26,8 @@ import {
   scriptedClaudeCleanup,
   scriptedClaudeWorld,
 } from "../../../tests/helpers/scriptedClaudeContract";
+import { CONTRACT_CHANGES, changesWithout } from "../connection/contractChanges";
+import { PlacedTasks } from "../helper/placedTasks";
 import { renderDirections } from "../knowledge/directions";
 import { crewmateRenewedNote, crewmateRestartText } from "../orchestrator/crewSession";
 import { JOB_ASK_MS, JOB_BOUND_MS } from "../orchestrator/jobBound";
@@ -27,10 +37,12 @@ import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { crewmateComputersNote } from "../pi/piResources";
 import { crewmateFoldersNote } from "../prompts/crewGuides";
 import type { CrewmateTool } from "../session/tools";
+import { seedTask } from "../tasks/seedTask";
 
 /**
  * A task that runs on a computer that runs work (`tests/helpers/placedWorld.ts`):
- * background jobs there, renewal and the record moved by an update.
+ * background jobs there, renewal, the record moved by an update, and what an
+ * update brings home once.
  */
 
 // Integration budget (docs/test-cohorts.md): real git on the computer and
@@ -598,3 +610,89 @@ describe("a task that runs on a computer that runs work", () => {
     );
   });
 });
+
+// Outside issue #2867: "once per computer after the update, copy what Claude Code still holds for
+// tasks in the record", closed ones included, and one that cannot be read holds back no other.
+// Windows holds a file with no permission bits to take away.
+it.skipIf(process.platform === "win32")(
+  "brings home once what Claude Code there still holds of closed tasks' helpers, asking again until none failed",
+  async () => {
+    const claude = join(scratchDir("infinitary-placed-claude-"), ".claude");
+    const at = await world(undefined, {
+      claudeDirs: [claude],
+      changes: changesWithout("record-copy-helpers") ?? [],
+    });
+    const home = at.home();
+    const mark = join(at.dataDir, "helpers-kept.json");
+    await expect.poll(() => existsSync(mark)).toBe(true);
+    await at.stopComputer();
+    rmSync(mark);
+
+    // Three closed tasks from before the update; the first's first session has a file that cannot be read.
+    const there = new PlacedTasks(at.dataDir);
+    const line = (text: string) => `${JSON.stringify({ agentId: "a1", text })}\n`;
+    const rows = [
+      ["t-hull", "10000000-0000-4000-8000-000000000001"],
+      ["t-hull", "10000000-0000-4000-8000-000000000002"],
+      ["t-rivets", "20000000-0000-4000-8000-000000000001"],
+      ["t-deck", "30000000-0000-4000-8000-000000000001"],
+    ] as const;
+    const helperOf = (session: string, name = "agent-a1.jsonl") => join(session, "subagents", name);
+    for (const id of new Set(rows.map(([task]) => task))) {
+      seedTask(home.tasks, { id, title: id, status: "completed", deviceId: at.deviceId });
+      there.writeState(id, { turn: 1, seq: 1, kept: 1, closed: true });
+    }
+    const project = join(claude, "projects", "-work");
+    for (const [task, session] of rows) {
+      for (const dir of [
+        project,
+        at.folders(task).sessions,
+        crewmateSessionsDir(home.paths, task),
+      ]) {
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, `${session}.jsonl`), line("The main conversation."));
+      }
+      mkdirSync(join(project, session, "subagents"), { recursive: true });
+      writeFileSync(join(project, helperOf(session)), line(`Surveyed for ${task}.`));
+    }
+    const [hull] = rows[0];
+    const locked = join(project, helperOf(rows[0][1]));
+    chmodSync(locked, 0o000);
+    // The record there holds this one already.
+    const earlier = helperOf(rows[0][1], "agent-a0.jsonl");
+    mkdirSync(dirname(join(at.folders(hull).sessions, earlier)), { recursive: true });
+    writeFileSync(join(at.folders(hull).sessions, earlier), line("Surveyed before."));
+
+    const asked = vi.spyOn(home.devices, "ask");
+    const heldAsks = () =>
+      asked.mock.calls.flatMap(([, channel, args]) => {
+        const [order] = args as [{ task: string; helpers?: { held?: true } }?];
+        return channel === "inf:session:copy" && order?.helpers?.held ? [order.task] : [];
+      });
+    const here = (task: string, name: string) => {
+      const file = join(crewmateSessionsDir(home.paths, task), name);
+      return existsSync(file) ? readFileSync(file, "utf8") : undefined;
+    };
+    await at.restartComputer({ changes: CONTRACT_CHANGES.names });
+    await expect.poll(() => new Set(heldAsks()).size).toBe(3);
+    for (const [task, session] of rows.slice(1))
+      await expect.poll(() => here(task, helperOf(session))).toBe(line(`Surveyed for ${task}.`));
+    await expect.poll(() => here(hull, earlier)).toBe(line("Surveyed before."));
+    expect(here(hull, helperOf(rows[0][1]))).toBeUndefined();
+    expect(existsSync(mark)).toBe(false);
+
+    chmodSync(locked, 0o600);
+    asked.mockClear();
+    await at.restartComputer();
+    await expect.poll(() => new Set(heldAsks()).size).toBe(3);
+    await expect.poll(() => here(hull, helperOf(rows[0][1]))).toBe(line(`Surveyed for ${hull}.`));
+    await expect.poll(() => existsSync(mark)).toBe(true);
+
+    asked.mockClear();
+    await at.restartComputer();
+    await at.inReach();
+    await home.devices.ask(at.deviceId, "inf:session:roster", []);
+
+    expect(heldAsks()).toEqual([]);
+  },
+);

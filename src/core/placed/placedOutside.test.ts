@@ -1384,6 +1384,49 @@ describe("Google content on a computer that runs work", () => {
     expect(existsSync(outside)).toBe(false);
   });
 
+  // Outside issue #2867: a helper's conversation "loses Google's and X's words by the same rule".
+  it("replaces them in a helper's conversation there and in this Mac's copy, which a drop leaves whole until the next pass", async () => {
+    const { at, home, outsideData, there, here } = await readThere();
+    const conversation = filesHolding(there, LENA.subject).find((name) => name.endsWith(".jsonl"));
+    if (!conversation) throw new Error("No conversation there holds the words.");
+    const helper = join(conversation.replace(/\.jsonl$/, ""), "subagents", "agent-a1.jsonl");
+    mkdirSync(dirname(join(there, helper)), { recursive: true });
+    cpSync(join(there, conversation), join(there, helper));
+    model([{ text: "Lena's invoice is filed." }]);
+    await home.supervisor.steer.steerCrewmate("t-lena", "File Lena's invoice.");
+    await expect.poll(() => filesHolding(here, LENA.subject)).toContain(helper);
+    const held = readFileSync(join(here, helper), "utf8");
+
+    const ask = home.devices.ask.bind(home.devices);
+    let cut = 0;
+    const asked = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
+      const answer = await ask(...args);
+      const [order] = args[2] as [{ helpers?: unknown }?];
+      if (args[1] !== "inf:session:copy" || !order?.helpers) return answer;
+      const copy = answer as { files: { data: string }[] };
+      return {
+        ...copy,
+        more: false,
+        files: copy.files.map((file) => {
+          cut++;
+          const bytes = Buffer.from(file.data, "base64");
+          return { ...file, data: bytes.subarray(0, bytes.length >> 1).toString("base64") };
+        }),
+      };
+    });
+    expect(await outsideData.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+    asked.mockRestore();
+    expect(cut).toBeGreaterThan(0);
+    expect(filesHolding(there, LENA.subject)).toEqual([]);
+    expect(filesHolding(there, NOTE)).toContain(helper);
+    expect(readFileSync(join(here, helper), "utf8")).toBe(held);
+
+    await expect.poll(() => home.placed.ready(at.deviceId, "t-lena")).toBe(true);
+    expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
+    expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
+    expect(readFileSync(join(here, helper))).toEqual(readFileSync(join(there, helper)));
+  });
+
   const lock = (root: string, files: readonly string[], mode: number) => {
     for (const file of files) chmodSync(join(root, file), mode);
   };

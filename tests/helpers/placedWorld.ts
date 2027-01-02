@@ -11,6 +11,7 @@ import type { QuotaSnapshotView } from "@shared/quota";
 import type { ComputerForges } from "@shared/signIns";
 import { type PlacedSpec, placedTaskFolders } from "@shared/work";
 import { afterAll, afterEach, beforeAll, TestRunner, vi } from "vitest";
+import type { HeldHelpers } from "../../src/core/claude/heldHelpers";
 import { DevicePairing } from "../../src/core/devices/pairing";
 import { createForgeResolver, type Forge } from "../../src/core/forge";
 import type { ComputerAccounts } from "../../src/core/helper/accounts";
@@ -18,6 +19,7 @@ import type { BackgroundContext } from "../../src/core/helper/background";
 import { ComputerBrowsers } from "../../src/core/helper/browsers";
 import { cleanUp } from "../../src/core/helper/cleanUp";
 import { computerKnownHosts, type HeldForges } from "../../src/core/helper/forges";
+import { startHeldHelpersThere } from "../../src/core/helper/heldHelpersThere";
 import { joinHome } from "../../src/core/helper/join";
 import { PersonalCopy } from "../../src/core/helper/personalCopy";
 import type { PlacedTasks } from "../../src/core/helper/placedTasks";
@@ -319,6 +321,7 @@ export function startHome(
     | "build"
     | "pictures"
     | "leftovers"
+    | "heldHelpers"
   > & {
     /** A task that moves home runs its conversation here on real Pi. */
     runsHere?: boolean;
@@ -365,6 +368,7 @@ export function startHome(
     ...(extra.build ? { build: extra.build } : {}),
     ...(extra.pictures ? { pictures: true } : {}),
     ...(extra.leftovers ? { leftovers: true } : {}),
+    ...(extra.heldHelpers ? { heldHelpers: true } : {}),
     ...(extra.runsHere
       ? {
           here:
@@ -548,6 +552,12 @@ export async function world(
      */
     leftovers?: boolean;
     /**
+     * The computer's Claude Code folders, whose helpers it copies into its
+     * tasks' records once as the work mode does (`startHeldHelpersThere`),
+     * and the home asks it for; otherwise neither side looks for any.
+     */
+    claudeDirs?: readonly string[];
+    /**
      * The home's personal set, read from this folder as the home's home
      * folder, which the computer keeps as the work mode does (`PersonalCopy`).
      */
@@ -591,6 +601,7 @@ export async function world(
   const homeOptions = {
     ...options,
     ...(options.ubuntu ? { build: options.ubuntu.build } : {}),
+    heldHelpers: options.claudeDirs !== undefined,
     homeLog: (line: string) => {
       stall.said("home", line);
       options.homeLog?.(line);
@@ -713,6 +724,7 @@ export async function world(
           };
         }
         let host: SessionHost | undefined;
+        let heldHelpers: HeldHelpers | undefined;
         const jobs = options.jobs
           ? new JobManager({
               rows: tasks.jobRowStore,
@@ -805,6 +817,9 @@ export async function world(
               }
             : {}),
           ...(options.leftovers ? { leftovers: placedLeftovers(tasks) } : {}),
+          ...(options.claudeDirs
+            ? { heldHelpers: async (task) => (await heldHelpers?.keep(task)) ?? true }
+            : {}),
           ...(channel
             ? {
                 commands: {
@@ -825,6 +840,11 @@ export async function world(
           },
         });
         const held = host;
+        const log = (line: string) => options.computerLog?.(line);
+        const claudeDirs = options.claudeDirs;
+        heldHelpers =
+          claudeDirs &&
+          startHeldHelpersThere({ dataDir: dir, tasks, claudeDirs: () => claudeDirs, host, log });
         // The orders the computer is still answering when it stops, such as a
         // keep running git in a working copy, whose answer is then written to
         // its task's folder. Its own process ends with them; here that process
@@ -844,6 +864,7 @@ export async function world(
           host: held,
           ...(options.taskBrowserOrders && channel ? { browsers: channel } : {}),
           close: async () => {
+            heldHelpers?.stop();
             await stall.close(() => held.close());
             channel?.closeAll();
             jobs?.disposeAll();

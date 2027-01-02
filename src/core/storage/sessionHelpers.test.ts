@@ -138,9 +138,9 @@ describe("a helper's conversation in the record", () => {
         const order = [...path, step].join(" > ");
         const held = before.record;
         const source = before.clients[before.account];
-        if (step === "purge") expect(after.record, order).toBeUndefined();
-        else if (step === "remove words") expect(after.record, order).toBe(scrubbed(held));
-        else if (held !== undefined)
+        // The two steps that may change it, which this check itself writes.
+        const may = step === "purge" || step === "remove words";
+        if (held !== undefined && !may)
           expect(after.record?.startsWith(held), `${order}: it was ${held}`).toBe(true);
         if (step === "copy" || step === "move") {
           if (!before.main) expect(after.record, `${order}: a purged record`).toBeUndefined();

@@ -48,14 +48,17 @@ export class RecordHelpers {
 
   /**
    * Brings the helpers' files up to that computer's. With `held`, it first
-   * copies what Claude Code there still holds of them into its record.
+   * copies what Claude Code there still holds of them into its record, and
+   * rejects once the rest is here when that computer could not copy it all.
    */
   bring({ held = false }: { held?: boolean } = {}): Promise<void> {
     if (this.waiting && !held) return this.waiting;
     const dir = this.dir();
     const run = this.running.then(async () => {
       if (this.waiting === run) this.waiting = undefined;
-      await this.copy(dir, new Map(), held);
+      if (await this.copy(dir, new Map(), held))
+        // i18n-exempt: a line in the app's own log, read in English like its others
+        throw new Error("that computer could not read all that Claude Code holds of them");
     });
     if (!held) this.waiting = run;
     this.running = run.catch((caught: unknown) =>
@@ -98,15 +101,17 @@ export class RecordHelpers {
     return run;
   }
 
+  /** Answers whether that computer could not copy all Claude Code holds there, asked with `held`. */
   private async copy(
     dir: string,
     whole: ReadonlyMap<string, WholeCopy>,
     held: boolean,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const { task, deviceId, devices } = this.options;
     const staging = `${dir}.helpers`;
     let refresh = speaksRecordRefresh(devices.version(deviceId)?.contract ?? "");
     let first = held;
+    let heldShort = false;
     // What this Mac would not write, named as held so it is sent once: at the size and digest sent.
     const refused = new Map<string, { offset: number; digest: string }>();
     let after: string | undefined;
@@ -150,6 +155,7 @@ export class RecordHelpers {
         });
         refresh = false;
         first = false;
+        heldShort ||= answer.heldShort === true;
         let news = false;
         for (const file of answer.files) {
           const again = whole.get(file.name);
@@ -168,7 +174,7 @@ export class RecordHelpers {
         }
         // An order that brought only what was refused before would be answered the same again.
         if (answer.more && news) continue;
-        if (through === undefined) return;
+        if (through === undefined) return heldShort;
         after = through;
       }
     } finally {

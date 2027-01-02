@@ -1222,7 +1222,8 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
    * Once for each computer after both sides have the change: the helpers of
    * every task it records, closed ones included, since those are copied home
    * at no turn's end again (#2867). One at a time, behind the other copies;
-   * one cut short is asked again at the next contact.
+   * one that fails holds back no other, and each contact asks again until
+   * none does.
    */
   private async bringHeldHelpers(
     device: Device,
@@ -1232,12 +1233,17 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     const { heldHelpers, devices, paths } = this.options;
     if (!heldHelpers || heldHelpers.kept().includes(device.id)) return;
     if (!listsChange(devices.version(device.id)?.changes, RECORD_COPY_HELPERS)) return;
+    let whole = true;
     for (const { id, deviceId } of records) {
       if (deviceId !== device.id || !(await pathExists(crewmateSessionsDir(paths, id)))) continue;
       if (this.stoppingCopies || device.contact !== contact) return;
-      await (this.placed.get(id)?.record ?? this.recordThere(device.id, id)).bringHeldHelpers();
+      const record = this.placed.get(id)?.record ?? this.recordThere(device.id, id);
+      // The copy logs why it failed.
+      await record.bringHeldHelpers().catch(() => {
+        whole = false;
+      });
     }
-    heldHelpers.note(device.id);
+    if (whole) heldHelpers.note(device.id);
   }
 
   /**

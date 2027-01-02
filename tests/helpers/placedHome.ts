@@ -184,6 +184,8 @@ export function startPlacedHome(options: {
   /** The pairing the connection follows; a restart gets a new one over the same folder. */
   pairing: () => DevicePairing;
   now: () => number;
+  /** Asks each computer once for the helpers its Claude Code still holds, as `startHomePlacedSessions` does. */
+  heldHelpers?: boolean;
   /** The live-copy clock's cancellable scheduler, for deterministic lifecycle checks. */
   scheduleCopy?: (ms: number, run: () => void) => () => void;
   /** The home's limit on crewmate requests runs on this timer (`RequestLimit`). */
@@ -419,6 +421,14 @@ export function startPlacedHome(options: {
     ...(options.reachOf ? { reachOf: options.reachOf } : {}),
     ...(options.policyOf ? { policyOf: options.policyOf } : {}),
     ...(options.updatingOf ? { updatingOf: options.updatingOf } : {}),
+    ...(options.heldHelpers
+      ? {
+          heldHelpers: {
+            kept: () => settings.getHeldHelpersKept(),
+            note: (deviceId) => settings.noteHeldHelpersKept(deviceId),
+          },
+        }
+      : {}),
     ...(options.browsers ? { browsers: options.browsers } : {}),
     // Late-bound, as `createServices` binds it: the pass is set up below.
     copyReturnedRecord: (copy) =>

@@ -190,8 +190,11 @@ export type SessionHostOptions = {
    * (`inf:session:delete-outside`). Absent, only its record is read.
    */
   claudeConfigDirs?: () => string[];
-  /** Copies what Claude Code still holds of a task's helpers into its record (`HeldHelpers.keep`). */
-  heldHelpers?: (task: string) => Promise<void>;
+  /**
+   * Copies what Claude Code still holds of a task's helpers into its record
+   * (`HeldHelpers.keep`); false when some of it could not be.
+   */
+  heldHelpers?: (task: string) => Promise<boolean>;
   /**
    * A task began a later stay here (`SessionHost`, docs/helper.md "A task's
    * stay"): this computer's heavy-run line lets go of the places it kept for

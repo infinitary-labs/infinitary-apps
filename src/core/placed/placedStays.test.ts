@@ -1,3 +1,5 @@
+import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { describe, expect, it, vi } from "vitest";
 import type { StubRequest } from "../../../tests/helpers/anthropicDialect";
@@ -17,7 +19,7 @@ import {
 } from "../../../tests/helpers/placedWorld";
 import { changesWithout } from "../connection/contractChanges";
 import { PlacedTasks } from "../helper/placedTasks";
-import { crewmatePlacedDir } from "../paths";
+import { crewmatePlacedDir, crewmateSessionsDir } from "../paths";
 import { seedTask } from "../tasks/seedTask";
 import { PlacedLedger } from "./placedLedger";
 
@@ -186,6 +188,38 @@ describe("a task's stay (INF-15979)", () => {
     await vi.waitFor(() =>
       expect(place.place().kept).toBe(new PlacedTasks(at.dataDir).state(TASK).kept),
     );
+  });
+
+  // Outside issue #2867: a helper's conversation "comes home and moves with the record".
+  it("takes the conversations of a session's helpers along there and back, with what one added there", async () => {
+    const { at, home, repo } = await startedHere();
+    model(answering);
+    await at.start(TASK, "Make the footer blue.", repo.id, "here");
+    await expect.poll(() => home.tasks.get(TASK)?.activity).toBe("idle");
+    const here = crewmateSessionsDir(home.paths, TASK);
+    const session = readdirSync(here).find((name) => name.endsWith(".jsonl"));
+    if (!session) throw new Error("The task keeps no conversation here.");
+    const helpersIn = (record: string) =>
+      join(record, session.replace(/\.jsonl$/, ""), "subagents");
+    const contents = (record: string) =>
+      Object.fromEntries(
+        readdirSync(helpersIn(record))
+          .sort()
+          .map((name) => [name, readFileSync(join(helpersIn(record), name), "utf8")]),
+      );
+    mkdirSync(helpersIn(here), { recursive: true });
+    writeFileSync(join(helpersIn(here), "agent-a1.jsonl"), '{"text":"The footer is grey."}\n');
+    writeFileSync(join(helpersIn(here), "agent-a1.meta.json"), '{"agentType":"general-purpose"}');
+    const before = contents(here);
+
+    await moveTo(home, at.deviceId);
+    const there = at.folders(TASK).sessions;
+    expect(contents(there)).toEqual(before);
+    appendFileSync(join(helpersIn(there), "agent-a1.jsonl"), '{"text":"It is blue now."}\n');
+    const grown = contents(there);
+
+    await moveTo(home, RUNS_ON_THIS_MAC);
+    expect(contents(here)).toEqual(grown);
   });
 
   it("begins the stay of a task numbered on another computer before its start there opens the conversation, and hears its first turn end", async () => {

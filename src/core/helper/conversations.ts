@@ -1,5 +1,5 @@
 import { appendFileSync } from "node:fs";
-import { rm, writeFile } from "node:fs/promises";
+import { rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { UseOnLeftOut, usedOn } from "@shared/accountUseOn";
@@ -18,7 +18,6 @@ import { resolvePlacedClaudePolicyFixture } from "../claude/claudeAccess";
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { claudePersonSetupDeps } from "../claude/claudePersonEnv";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
-import { HeldHelpers } from "../claude/heldHelpers";
 import { createClaudeSessionFactory } from "../claude/session";
 import { computerEnvironments } from "../environments/computerEnvironments";
 import { protectedPlaces } from "../files/fileReach";
@@ -34,7 +33,6 @@ import type { AccountVault } from "../pi/accountVault";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import { diskPausesAt } from "../placed/diskPauses";
-import { pathExists } from "../plainFs";
 import { type AccountPool, AccountSelector } from "../routing/accountRouter";
 import { exaFreeUrl } from "../search/exaSearch";
 import { workSecretRunsDir, workSecretRunsLeft } from "../secrets/runFolder";
@@ -50,6 +48,7 @@ import type { ComputerAccounts } from "./accounts";
 import { ComputerBrowsers, type ComputerBrowsersOptions } from "./browsers";
 import { claudeFoldersHere } from "./claudeFolders";
 import { computerForgesDir, computerKnownHosts } from "./forges";
+import { startHeldHelpersThere } from "./heldHelpersThere";
 import type { OwnAccounts } from "./ownAccounts";
 import { followPersonalPolicy, PersonalCopy } from "./personalCopy";
 import type { PlacedTasks } from "./placedTasks";
@@ -647,20 +646,13 @@ export async function startConversations(options: {
     log,
   });
   const held = host;
-  const helpersKept = join(options.dataDir, "helpers-kept.json");
-  const heldHelpers = new HeldHelpers({
-    tasks: () => tasks.list(),
-    sessionsOf: (task) => tasks.folders(task).sessions,
+  const heldHelpers = startHeldHelpersThere({
+    dataDir: options.dataDir,
+    tasks,
     claudeDirs: claudeFolders.all,
-    done: () => pathExists(helpersKept),
-    finished: () => writeFile(helpersKept, "{}\n", { mode: 0o600 }),
-    inTurn: (task, work) => held.betweenOrders(task, work),
+    host: held,
     log,
   });
-  void heldHelpers
-    .run()
-    // i18n-exempt: a line in this computer's own log, read in English like its others
-    .catch((error: unknown) => log(`could not keep the helpers held: ${messageOf(error)}`));
   const restingTaskFiles = new RestingTaskFiles({
     tasks: () =>
       tasks

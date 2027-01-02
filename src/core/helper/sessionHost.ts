@@ -416,17 +416,17 @@ export class SessionHost {
       await heldStay(this.stayHost, this.hold(fields.task), fields.stay);
     if (channel === "inf:session:copy") {
       const [copy] = request as WorkOrderRequest<"inf:session:copy">;
-      if (copy.helpers?.held) await this.options.heldHelpers?.(copy.task);
+      const heldShort =
+        copy.helpers?.held === true && (await this.options.heldHelpers?.(copy.task)) === false;
       if (copy.refresh)
         await this.held
           .get(copy.task)
           ?.session?.recordPath({ refresh: true, helpers: copy.helpers !== undefined });
       if (copy.helpers)
-        return (await this.options.tasks.copyHelpers(
-          copy.task,
-          copy.from,
-          copy.helpers,
-        )) as WorkOrderResponse<C>;
+        return {
+          ...(await this.options.tasks.copyHelpers(copy.task, copy.from, copy.helpers)),
+          ...(heldShort ? { heldShort: true as const } : {}),
+        } as WorkOrderResponse<C>;
       return (await this.options.tasks.copy(copy.task, copy.from, {
         withoutStaged: copy.withoutStaged === true,
       })) as WorkOrderResponse<C>;

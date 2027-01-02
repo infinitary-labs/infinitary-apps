@@ -1,4 +1,11 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -103,3 +110,53 @@ it("goes on past a task it could not copy, and runs again at the next start", as
   expect(existsSync(w.kept("rivets", RIVETS))).toBe(true);
   expect(w.done()).toBe(true);
 });
+
+// Windows holds a file with no permission bits to take away.
+it.skipIf(process.platform === "win32")(
+  "copies a task's other sessions when one file cannot be read, and that one once it can",
+  async () => {
+    const w = held();
+    // Read before the task's other session, by its name.
+    const earlier = "0a1b2c3d-4e5f-4a6b-8c7d-e8f9a0b1c2d3";
+    const project = join(w.claude, "projects", "-work-rivets");
+    const locked = join(project, earlier, "subagents", "agent-a1.jsonl");
+    mkdirSync(join(project, earlier, "subagents"), { recursive: true });
+    writeFileSync(join(project, `${earlier}.jsonl`), "{}\n");
+    writeFileSync(locked, '{"agentId":"a1"}\n', { mode: 0o000 });
+    writeFileSync(join(w.sessionsOf("rivets"), `${earlier}.jsonl`), "{}\n");
+
+    await w.pass().run();
+    expect(existsSync(w.kept("rivets", earlier))).toBe(false);
+    expect(existsSync(w.kept("rivets", RIVETS))).toBe(true);
+    expect(w.copied).toEqual(["rivets", "hull"]);
+    expect(w.done()).toBe(false);
+
+    chmodSync(locked, 0o600);
+    await w.pass().run();
+    expect(readFileSync(w.kept("rivets", earlier), "utf8")).toBe('{"agentId":"a1"}\n');
+    expect(w.done()).toBe(true);
+  },
+);
+
+it.skipIf(process.platform === "win32")(
+  "copies what the other folders hold when one cannot be read, and looks in it again later",
+  async () => {
+    const w = held();
+    const locked = join(w.claude, "projects", "-work-hull");
+    chmodSync(locked, 0o000);
+    const pass = w.pass();
+    try {
+      await pass.run();
+      expect(existsSync(w.kept("rivets", RIVETS))).toBe(true);
+      expect(w.log).toEqual([expect.stringContaining(`could not look for helpers in ${locked}`)]);
+      expect(w.done()).toBe(false);
+      expect(await pass.keep("hull")).toBe(false);
+    } finally {
+      chmodSync(locked, 0o700);
+    }
+    expect(await pass.keep("hull")).toBe(true);
+    expect(existsSync(w.kept("hull", HULL))).toBe(true);
+    await pass.run();
+    expect(w.done()).toBe(true);
+  },
+);

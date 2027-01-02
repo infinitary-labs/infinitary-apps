@@ -259493,6 +259493,10 @@
             "helpers": {
               "type": "boolean",
               "const": true
+            },
+            "heldShort": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [

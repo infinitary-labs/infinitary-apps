@@ -1491,6 +1491,8 @@ export const workOrders = {
       more: z.boolean(),
       /** The record holds helpers' files, which this answer left out. */
       helpers: z.literal(true).optional(),
+      /** Some of what `helpers.held` asked for could not be read or copied there; the rest follows. */
+      heldShort: z.literal(true).optional(),
     }),
   },
   ...workingCopyOrders,

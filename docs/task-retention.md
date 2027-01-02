@@ -599,8 +599,9 @@ So a file there is never the only copy the app relies on.
   Other files the client keeps there, such as its log of model calls, and a session's long outputs under `tool-results/`, stay with the client alone.
 - **What earlier versions left.**
   Once on each computer after the update, a pass in the background copies what its Claude folders still hold for the tasks in the record (`HeldHelpers`, `src/core/claude/heldHelpers.ts`).
-  It reads only sessions the record has and whose transcript the client still holds, and a pass cut short runs again at the next start.
-  The home then asks each computer that runs work, once, for the helpers of the tasks it holds there, closed ones included (`PlacedSessions.bringHeldHelpers`).
+  It reads only sessions the record has and whose transcript the client still holds, and goes on past a file or folder it cannot read.
+  A pass cut short, or one that could not read or copy everything, runs again at the next start.
+  The home then asks each computer that runs work for the helpers of the tasks it holds there, closed ones included, at each contact until one ask brought them all (`PlacedSessions.bringHeldHelpers`).
 - **With the record.**
   The files come home and move with the record (`docs/helper.md`, "The record's copy"), lose words from outside with the conversation ("Words from outside"), and go with Purge task data.
   A task read names, on each session's row, how many helpers' conversations the record holds and their folder (`helpersOf`).

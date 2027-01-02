@@ -3,6 +3,7 @@ import { readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { type SecretConsumer, secretConsumerSchema, secretRefSchema } from "@shared/secrets";
 import { canonical, type RootKeys, sha256, writePrivateFile } from "./custody";
+import { isBrowserTokenRef } from "./pageTokens";
 
 /** Metadata only. A label is the captain's own words; `version` rises on every replacement. */
 export type VaultEntry = {
@@ -279,4 +280,63 @@ async function recordFiles(dir: string): Promise<string[]> {
   } catch {
     return [];
   }
+}
+
+/** Discoverable vault entries for non-token references in `env`; undefined if any is absent or hidden. */
+export async function discoverableEntries(
+  vault: Pick<SecretVault, "entry">,
+  env: Readonly<Record<string, string>>,
+): Promise<VaultEntry[] | undefined> {
+  const entries: VaultEntry[] = [];
+  for (const ref of [...new Set(Object.values(env))].sort()) {
+    if (isBrowserTokenRef(ref)) continue;
+    const entry = await vault.entry(ref);
+    if (!entry?.discoverable) return undefined;
+    entries.push(entry);
+  }
+  return entries;
+}
+
+/** Verify every bound vault entry still exists, stays discoverable, and matches its exact version and revision. */
+export async function boundVersionsCurrent(
+  vault: Pick<SecretVault, "entry">,
+  versions: readonly { ref: string; version: number; revision: string }[],
+  authorized: () => boolean,
+): Promise<boolean> {
+  for (const { ref, version, revision } of versions) {
+    const entry = await vault.entry(ref);
+    if (
+      !authorized() ||
+      !entry?.discoverable ||
+      entry.version !== version ||
+      entry.revision !== revision
+    )
+      return false;
+  }
+  return true;
+}
+
+/** Open non-token vault entries for `env` into `values`, checking exact bound version and revision. */
+export async function openBoundSecrets(
+  vault: Pick<SecretVault, "open">,
+  env: Readonly<Record<string, string>>,
+  versions: readonly { ref: string; version: number; revision: string }[],
+  values: Record<string, Buffer>,
+): Promise<boolean> {
+  for (const [name, ref] of Object.entries(env)) {
+    if (isBrowserTokenRef(ref)) continue;
+    const opened = await vault.open(ref);
+    const bound = versions.find((one) => one.ref === ref);
+    if (
+      !opened ||
+      !bound ||
+      opened.entry.version !== bound.version ||
+      opened.entry.revision !== bound.revision
+    ) {
+      opened?.value.fill(0);
+      return false;
+    }
+    values[name] = opened.value;
+  }
+  return true;
 }

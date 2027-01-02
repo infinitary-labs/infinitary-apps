@@ -26,6 +26,13 @@ import {
 } from "../secrets/give";
 import { prepareInside, type RunEnvironment } from "../secrets/insideRecipient";
 import {
+  type BoundToken,
+  consumeEnvTokens,
+  isBrowserTokenRef,
+  peekEnvTokens,
+  type TaskPageTokens,
+} from "../secrets/pageTokens";
+import {
   copiedSlots,
   type LaunchResult,
   type PreparedRecipient,
@@ -76,6 +83,10 @@ export type SecretUsesThereOptions = {
   environmentOf?: () => Promise<RunEnvironment | undefined>;
   /** Whether the home names a run's environment and decides by it (`secret-runs-inside`); without that no run starts in one. */
   takesEnvironment?: () => boolean;
+  /** Whether the home reads ephemeral browser token metadata (`secret-browser-tokens`). */
+  takesBrowserTokens?: () => boolean;
+  /** Ephemeral challenge tokens bound by this task's own browser on this computer. */
+  pageTokens?: () => TaskPageTokens | undefined;
   /** Infinitary's own command folders here, which a protected run may never name (`task-command`). */
   commandFolders?: readonly string[];
   /**
@@ -270,6 +281,8 @@ export class SecretUsesThere implements SecretsCommand {
     if (!copied.cwd) return { problem: "folder" };
     const runDir = join(this.options.runsDir, `check-${randomUUID()}`);
     try {
+      const tokens = this.peekTokens(copied.env);
+      if (!tokens) return { problem: "secret" };
       const recipient = await this.bind(copied, runDir);
       if (!recipient) return { problem: "unavailable" };
       if ("refused" in recipient) return { problem: recipient.refused };
@@ -278,6 +291,7 @@ export class SecretUsesThere implements SecretsCommand {
         op: "check",
         facts,
         ...this.checkedAgain(recipient),
+        ...(tokens.length > 0 ? { tokens } : {}),
       });
       if (!("check" in answer)) return { problem: "unavailable" };
       if ("problem" in answer.check) return { problem: answer.check.problem };
@@ -358,6 +372,8 @@ export class SecretUsesThere implements SecretsCommand {
 
   private async askHome(input: Injection): Promise<InjectAnswer> {
     if (!input.cwd) return { request: input.id, state: "unavailable" };
+    const tokens = this.peekTokens(input.env);
+    if (!tokens) return { request: input.id, state: "unavailable" };
     const runDir = join(this.options.runsDir, randomUUID());
     const recipient = await this.bind(input, runDir).catch(() => undefined);
     if (!recipient || "refused" in recipient) {
@@ -372,6 +388,7 @@ export class SecretUsesThere implements SecretsCommand {
         reason: input.reason,
         facts: recipient.facts,
         ...this.checkedAgain(recipient),
+        ...(tokens.length > 0 ? { tokens } : {}),
       });
     } catch (error) {
       await recipient.dispose().catch(() => undefined);
@@ -459,6 +476,11 @@ export class SecretUsesThere implements SecretsCommand {
       const values = Object.fromEntries(
         Object.entries(taken.values).map(([name, value]) => [name, Buffer.from(value, "base64")]),
       );
+      if (!consumeEnvTokens(recipient.facts.env, this.options.pageTokens?.(), values)) {
+        for (const value of Object.values(values)) value.fill(0);
+        await this.end(request, { outcome: "changed" });
+        return;
+      }
       this.seen({ request, state: "executing" });
       let ended: Ended;
       try {
@@ -493,6 +515,13 @@ export class SecretUsesThere implements SecretsCommand {
       if (recipient !== asked) await asked.dispose().catch(() => undefined);
       await this.status(request).catch(() => undefined);
     }
+  }
+
+  private peekTokens(env: Record<string, string>): BoundToken[] | undefined {
+    const hasToken = Object.values(env).some(isBrowserTokenRef);
+    if (!hasToken) return [];
+    if (this.options.takesBrowserTokens && !this.options.takesBrowserTokens()) return undefined;
+    return peekEnvTokens(env, this.options.pageTokens?.());
   }
 
   private async end(request: string, result: Ended): Promise<void> {

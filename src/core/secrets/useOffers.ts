@@ -26,6 +26,7 @@ import {
 } from "./approvalCard";
 import { secretGiveBody } from "./giveCard";
 import type { SecretOffers } from "./offers";
+import { boundTokenLabel } from "./pageTokens";
 import type { ProtectedSecrets } from "./protected";
 import { receiptView } from "./receiptView";
 import type { SecretUseConsent, UseRequesters } from "./requesters";
@@ -278,13 +279,23 @@ export class SecretUseOffers {
       // Each lasting button shows only when every row offers it.
       const offers = {
         where,
-        forTask: rows.every((one) => owner.protected.describe(one)?.forTask !== undefined),
-        forProject: rows.every((one) => owner.protected.offersProject(one) !== undefined),
+        forTask: rows.every((one) => {
+          const d = owner.protected.describe(one);
+          return d?.forTask !== undefined && d.secrets.length > 0;
+        }),
+        forProject: rows.every(
+          (one) =>
+            (owner.protected.describe(one)?.secrets.length ?? 0) > 0 &&
+            owner.protected.offersProject(one) !== undefined,
+        ),
         always:
           !options.alwaysOff?.() &&
           drawn.every(
             ({ ask, use }) =>
-              ask.run.kind === "program" && !ask.run.inside?.provider && !use.shortReadEligible,
+              use.secrets.length > 0 &&
+              ask.run.kind === "program" &&
+              !ask.run.inside?.provider &&
+              !use.shortReadEligible,
           ),
       };
       const actions = answersForRows({
@@ -335,15 +346,22 @@ export class SecretUseOffers {
     const ask = this.ask(owner, request);
     const words = SECRET_APPROVAL_CARD_WORDS;
     const identities = withUse(saved, use.secrets);
-    const names = use.secrets.map((secret) => nameOf(identities, secret.ref));
+    const tokens = ask.tokens ?? [];
+    const names = [
+      ...use.secrets.map((secret) => nameOf(identities, secret.ref)),
+      ...tokens.map((token) => boundTokenLabel(token)),
+    ];
     const named = secretsNamedWords(names);
     // Allow for this task is offered only where the protected owner marked the
     // use as eligible: a task's ask, here or on a computer that runs a covered
     // run in place, under no saved rule.
-    const forTask = owner.protected.describe(request)?.forTask !== undefined;
-    const project = owner.protected.offersProject(request);
+    const forTask =
+      use.secrets.length > 0 && owner.protected.describe(request)?.forTask !== undefined;
+    const project = use.secrets.length > 0 ? owner.protected.offersProject(request) : undefined;
     const always =
-      !options.alwaysOff?.() && !(ask.run.kind === "program" && ask.run.inside?.provider);
+      use.secrets.length > 0 &&
+      !options.alwaysOff?.() &&
+      !(ask.run.kind === "program" && ask.run.inside?.provider);
     const give = owner.protected.describeBrokered(request)?.facts.give;
     const actions = answersForUse({
       owner,

@@ -160,6 +160,8 @@ export type BrowserAnswer = {
   diagnostics?: DiagnosticsList;
   /** Every page the browser holds, for a crewmate that lists them. */
   pages?: { place: number; title: string; url: string; current: boolean }[];
+  /** Metadata of an ephemeral challenge token bound for protected Secrets handoff, never the value. */
+  token?: { ref: string; field: string; site: string; expiresInSeconds: number };
 };
 
 /** A refusal: the words say why nothing was done, and what to do instead. */
@@ -262,6 +264,8 @@ export type BrowserCaptureInput = {
  * keep the browser as it is (docs/task-browser.md, "Asking for help").
  */
 export type BrowserCloseInput = { page?: number; withdraw?: true };
+
+export type BrowserTokenInput = { field?: string };
 
 class BoundExceeded extends Error {}
 

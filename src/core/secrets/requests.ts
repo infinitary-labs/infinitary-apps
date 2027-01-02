@@ -3,6 +3,7 @@ import type { SecretUseFailure } from "@shared/secretUseFailure";
 import type { SecretAskAnswer, SecretAskInput, SecretAskStatus } from "./asks";
 import { type BrokeredUse, brokerInputDigest, validBrokeredUse } from "./brokers";
 import { CustodyWait } from "./custodyWait";
+import type { BoundToken } from "./pageTokens";
 import {
   type CopiedSlot,
   keepsHostVariable,
@@ -145,6 +146,8 @@ export type ElsewhereUse = {
   id: string;
   reason: string;
   facts: RecipientFacts;
+  /** Ephemeral browser challenge token metadata bound on that computer, never values. */
+  tokens?: BoundToken[];
   /** The programs and interpreters that computer runs in place although they could change (`PreparedRecipient.checkedAgain`). */
   checkedAgain?: string[];
   computer: UseComputer;
@@ -252,6 +255,7 @@ export interface SecretsBackend {
     asker?: UseAsker,
     checkedAgain?: readonly string[],
     leave?: AbortSignal,
+    tokens?: readonly BoundToken[],
   ): Promise<ElsewhereCheck>;
   /** A registered trusted adapter, not an arbitrary value getter. */
   prepareBrokered?(
@@ -448,6 +452,7 @@ export class SecretRequests {
           computer: copied.computer.id,
           reason: copied.reason,
           facts: copied.facts,
+          ...(copied.tokens?.length ? { tokens: copied.tokens } : {}),
         }),
       )
       .digest("hex");
@@ -471,6 +476,7 @@ export class SecretRequests {
     asker?: UseAsker,
     checkedAgain: readonly string[] = [],
     leave?: AbortSignal,
+    tokens: readonly BoundToken[] = [],
   ): Promise<ElsewhereCheck> {
     if (this.paused || !this.backend.checkElsewhere) return { problem: "unavailable" };
     try {
@@ -480,6 +486,7 @@ export class SecretRequests {
         asker ? { task: asker.task } : undefined,
         [...checkedAgain],
         leave,
+        tokens.length > 0 ? structuredClone([...tokens]) : undefined,
       );
     } catch {
       // Backend errors may contain values; never serialize their text.

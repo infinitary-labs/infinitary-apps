@@ -909,6 +909,26 @@ These are refused or never read as a hidden key, and the crewmate asks the capta
 
 A style that draws letters in another case than the page holds, such as small letters shown as capitals, may give the key as drawn; no check tells the two apart.
 
+#### Passing a solved challenge token to a protected process
+
+A webpage's freshly solved human-check challenge token,
+such as Cloudflare Turnstile's `cf-turnstile-response`,
+is single-use and short-lived,
+so it is never saved in Secrets' vault or returned to the crewmate.
+The crewmate runs `infinitary-browser-axi token [--field <name>]` (`EphemeralTokens`,
+`src/core/browser/ephemeralTokens.ts`),
+which reads the non-empty value from an eligible hidden challenge field on the current page via the DOM snapshot,
+notes it in `HiddenValues` so later browser answers redact it,
+and returns an opaque single-use `browser-token:<id>` handle with a five-minute lifetime.
+Visible typed inputs and `type="password"` fields are always refused.
+Passing that `browser-token:` handle in `infinitary-secrets-axi inject --env` (or `check --env`) alongside any kept vault secrets binds the token's site and field onto the approval card (`UseDescription.tokens`),
+re-checks validity before launch,
+consumes and zeroes the host buffer once right as the protected process starts,
+and refuses any replay.
+On a computer that runs work,
+`SecretUsesThere` sends only the token's metadata (`secret-browser-tokens`) to the home's approval card and consumes the token locally right before launching the recipient,
+so the token value never leaves that computer.
+
 #### How a move starts
 
 A move starts from the captain's words to the first mate, or from Settings → Secrets' Move from another tool, beside Add secret, and the command of the same name (`secrets.move`), which go home and start the ask in the message box for the captain to name the tool (`startSecretsMove`, `src/renderer/src/settings/secretsMove.ts`; INF-4718's plan, piece 2).

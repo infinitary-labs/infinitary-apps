@@ -993,14 +993,17 @@ export function outlinePage(
     onScreen: boolean | undefined,
     full?: string,
   ): OutlineLine => {
-    const text = `${"  ".repeat(depth)}${line}`;
+    const safeLine = !options.hideKeys && known.hasValues() ? known.hide(line) : line;
+    const safeFull =
+      full !== undefined && !options.hideKeys && known.hasValues() ? known.hide(full) : full;
+    const text = `${"  ".repeat(depth)}${safeLine}`;
     const emitted: OutlineLine = {
       text,
       depth,
       role,
       ...(onScreen !== undefined ? { onScreen } : {}),
-      words: full ? `${line}\n${full}` : line,
-      ...(full && role === CLICKABLE ? { full } : {}),
+      words: safeFull ? `${safeLine}\n${safeFull}` : safeLine,
+      ...(safeFull && role === CLICKABLE ? { full: safeFull } : {}),
     };
     lines.push(emitted);
     return emitted;

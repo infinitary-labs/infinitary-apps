@@ -715,6 +715,7 @@ async function buildServices(
     broadcastEvent,
     alwaysOff: () => policy.current().effective.disableSecretsWithoutAsking === true,
     pageKeys: () => readBrowsers()?.pageKeys,
+    pageTokens: () => readBrowsers()?.pageTokens,
     integrations,
     rules: () => automationScheduler?.rules(),
   });

@@ -16,6 +16,7 @@ import type { PageKeys } from "./bringSource";
 import { secretChangeLine } from "./fromAWindow";
 import type { GiveConnections } from "./give";
 import type { RunEnvironment } from "./insideRecipient";
+import type { PageTokens } from "./pageTokens";
 import { ProtectedSecrets } from "./protected";
 import type { WorkingCopy } from "./recipient";
 import { recoverSeal } from "./recoverSeal";
@@ -156,6 +157,8 @@ export function startSecrets(options: {
   computerName?: (device: string) => string | undefined;
   /** This computer's task browsers, for a key a page shows (`SecretBringsOptions.pageKeys`). */
   pageKeys?: () => PageKeys | undefined;
+  /** Ephemeral challenge tokens bound by task browsers. */
+  pageTokens?: () => PageTokens | undefined;
   /** The connections a kept secret can be handed to (docs/secrets.md, "Handing a kept secret to a connection"). */
   connections?: GiveConnections;
   listening?: (connection: string) => string[];
@@ -215,6 +218,7 @@ export function startSecrets(options: {
               ...(options.commandFolders
                 ? { commandFolders: () => options.commandFolders ?? [] }
                 : {}),
+              ...(options.pageTokens ? { pageTokens: options.pageTokens } : {}),
               initialize,
               standing: () => options.alwaysOff?.() !== true,
               copiesReplaced: (refs) => secrets.copiesReplaced(refs),

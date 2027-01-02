@@ -38,6 +38,8 @@ const SECRET_LIBRARY_NOT_LOADED = contractChange("secret-library-not-loaded");
 
 /** A home that names a run's environment and decides by it (`secret-runs-inside.md`). */
 const SECRET_RUNS_INSIDE = contractChange("secret-runs-inside");
+/** A home that reads ephemeral browser token metadata (`secret-browser-tokens.md`). */
+const SECRET_BROWSER_TOKENS = contractChange("secret-browser-tokens");
 
 /** What the uses lean on of `SessionHost`, which holds the tasks. */
 type SecretsHost = {
@@ -80,6 +82,9 @@ export class SessionHostSecrets {
         takesFailure: () => listsChange(this.options.homeChanges?.() ?? null, SECRET_USE_FAILURE),
         takesLibraryNotLoaded: () =>
           listsChange(this.options.homeChanges?.() ?? null, SECRET_LIBRARY_NOT_LOADED),
+        takesBrowserTokens: () =>
+          listsChange(this.options.homeChanges?.() ?? null, SECRET_BROWSER_TOKENS),
+        pageTokens: () => this.options.commands?.pageTokens?.forTask(held.task),
         kept: {
           read: () => this.options.tasks.secretReceipts(held.task),
           write: (receipts) => this.options.tasks.keepSecretReceipts(held.task, receipts),

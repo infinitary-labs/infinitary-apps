@@ -631,7 +631,9 @@ export function signedIn(browser: Browser): boolean {
  * next read comes after the return, so this one reads as that one will.
  */
 export function shown(browser: Browser, url: string, held = false): string {
-  return held || signedIn(browser) ? browser.hiddenValues.hideAddress(bareAddress(url)) : url;
+  return held || signedIn(browser)
+    ? browser.hiddenValues.hideAddress(bareAddress(url))
+    : browser.hiddenValues.hide(url);
 }
 
 /** An address up to its fragment: a move that changes only the fragment stays on the page. */
@@ -641,7 +643,7 @@ export function withoutFragment(url: string): string {
 
 /** Words the page shows, as the crewmate reads them: with a key, in a known format or shaped like one, hidden once signed in (`held`: see `shown`). */
 export function pageWords(browser: Browser, text: string, held = false): string {
-  if (!held && !signedIn(browser)) return text;
+  if (!held && !signedIn(browser)) return browser.hiddenValues.hide(text);
   const { hiddenValues } = browser;
   return hiddenValues.hide(
     hidePageKeys(text, false, undefined, (value) => hiddenValues.note(value)),

@@ -44,3 +44,27 @@ export function countedCustody<T>(read: () => Promise<T>): Promise<T> {
   const use = using.getStore();
   return use ? use.counting(read) : read();
 }
+
+/**
+ * Wait boundedly while a silent keyring answers, stopping immediately when
+ * retired, recovering, aborted, or when not waiting for a use.
+ */
+export async function waitForCustody(options: {
+  now: () => number;
+  deadlineMs: number;
+  retryMs: number;
+  waits: boolean;
+  silent: () => boolean;
+  stopped: () => boolean;
+  read: () => Promise<boolean>;
+}): Promise<boolean> {
+  return countedCustody(async () => {
+    const until = options.now() + options.deadlineMs;
+    while (!(await options.read())) {
+      const over = options.stopped() || options.now() >= until;
+      if (!options.waits || !options.silent() || over) return false;
+      await new Promise((resolve) => setTimeout(resolve, options.retryMs));
+    }
+    return true;
+  });
+}

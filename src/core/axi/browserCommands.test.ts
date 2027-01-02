@@ -209,6 +209,7 @@ describe("infinitary-browser-axi's commands", () => {
         "selectpage",
         "snapshot",
         "stop",
+        "token",
         "typeat",
         "upload",
         "wait",
@@ -462,5 +463,49 @@ describe("infinitary-browser-axi's commands", () => {
       { command: "snapshot", op: "inspect", input: {} },
       { command: "snapshot", op: "inspect", input: {} },
     ]);
+  });
+
+  it("binds a challenge token without printing a secret value and supports --field", async () => {
+    const answer = await run(["token"], () => ({
+      kind: "answer",
+      answer: {
+        text: "Bound cf-turnstile-response from example.com as browser-token:abc.",
+        token: {
+          ref: "browser-token:abc",
+          field: "cf-turnstile-response",
+          site: "example.com",
+          expiresInSeconds: 300,
+        },
+      },
+    }));
+    expect(answer.exitCode).toBe(0);
+    expect(decode(answer.stdout)).toMatchObject({
+      token: "browser-token:abc",
+      field: "cf-turnstile-response",
+      site: "example.com",
+      expiresInSeconds: 300,
+    });
+    expect(answer.calls).toEqual([{ command: "token", op: "token", input: {} }]);
+
+    const custom = await run(["token", "--field", "custom-token"], () => ({
+      kind: "answer",
+      answer: {
+        text: "Bound custom-token from example.com as browser-token:def.",
+        token: {
+          ref: "browser-token:def",
+          field: "custom-token",
+          site: "example.com",
+          expiresInSeconds: 300,
+        },
+      },
+    }));
+    expect(custom.exitCode).toBe(0);
+    expect(custom.calls).toEqual([
+      { command: "token", op: "token", input: { field: "custom-token" } },
+    ]);
+
+    const bad = await run(["token", "extra"], () => ({ kind: "answer", answer: PAGE }));
+    expect(bad.exitCode).toBe(2);
+    expect(bad.calls).toEqual([]);
   });
 });

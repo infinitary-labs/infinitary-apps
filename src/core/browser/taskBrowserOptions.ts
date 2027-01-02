@@ -15,6 +15,7 @@ import type {
   BrowserCloseInput,
   BrowserInspectInput,
   BrowserNavigateInput,
+  BrowserTokenInput,
 } from "./crewmateCommands";
 import type { KeptPages } from "./keptPages";
 import type { OwnChromeChoice } from "./ownChrome";
@@ -36,6 +37,8 @@ export type CrewmateBrowser = {
   close: (input?: BrowserCloseInput) => Promise<BrowserAnswer>;
   /** Every page the browser holds, or that no browser is open; reads nothing on a page. */
   pages: () => Promise<BrowserAnswer>;
+  /** Bind a freshly solved challenge token from the current page for protected Secrets handoff. */
+  token?: (input?: BrowserTokenInput) => Promise<BrowserAnswer>;
 };
 
 export type TaskBrowsersOptions = {

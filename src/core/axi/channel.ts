@@ -294,10 +294,16 @@ const OPS: ReadonlySet<BrowserOp> = new Set([
   "capture",
   "close",
   "pages",
+  "token",
 ]);
 
 /** The browser operations a stop ends, as `TaskBrowsers.forTask` ends them: an open and a read. */
-const STOP_ENDS: ReadonlySet<string> = new Set<BrowserOp>(["navigate", "inspect", "pages"]);
+const STOP_ENDS: ReadonlySet<string> = new Set<BrowserOp>([
+  "navigate",
+  "inspect",
+  "pages",
+  "token",
+]);
 
 const COMPUTER_ACTIONS: ReadonlySet<string> = new Set<ComputerOp>([
   "computer.open",
@@ -1597,7 +1603,13 @@ export class AxiChannel {
     try {
       const { image: _image, ...answer } = await (op === "pages"
         ? browser.pages()
-        : browser[op](input));
+        : op === "token"
+          ? (browser.token?.(input) ?? {
+              // i18n-exempt: served to the crewmate in English
+              text: "This task's browser does not bind challenge tokens.",
+              refused: "refused" as const,
+            })
+          : browser[op](input));
       return answer;
     } catch (error) {
       return {

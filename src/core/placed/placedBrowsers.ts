@@ -55,6 +55,7 @@ import { signInSite } from "../browser/webSignIns";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError, contractChange, listsChange } from "../connection/contractChanges";
 import type { PageKeys } from "../secrets/bringSource";
+import type { PageTokens } from "../secrets/pageTokens";
 import { NotOpenThere, type PlacedBrowserSink } from "./crewMachines";
 import type { BrowserRevocation, PlacedLedger } from "./placedLedger";
 import type { WorkDevices } from "./workDevices";
@@ -1477,6 +1478,11 @@ export class HomeBrowsers {
   /** The keys this computer's own task browsers hide; one on another computer is asked there (`SecretBringsThere`). */
   get pageKeys(): PageKeys {
     return this.local.pageKeys;
+  }
+
+  /** Ephemeral challenge tokens bound from this computer's task browsers. */
+  get pageTokens(): PageTokens {
+    return this.local.pageTokens;
   }
 
   isOpen(taskId: string): boolean {

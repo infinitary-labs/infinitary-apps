@@ -140,6 +140,15 @@ function messageOutput(answer: ChannelAnswer, rules: readonly string[]): string 
       help: [`\`${BROWSER_COMMAND} selectpage <n>\` makes a page current`, ...rules],
     });
   }
+  if (answer.token) {
+    return encode({
+      token: answer.token.ref,
+      field: answer.token.field,
+      site: answer.token.site,
+      expiresInSeconds: answer.token.expiresInSeconds,
+      ...(rules.length > 0 ? { help: rules } : {}),
+    });
+  }
   return encode({ browser: answer.text, ...(rules.length > 0 ? { help: rules } : {}) });
 }
 
@@ -526,6 +535,27 @@ export function browserCommands(): Record<string, AxiCommand<BrowserConnection>>
         none(args, "pages", "pages");
         return ask(browser, "pages", "pages", {}, []);
       },
+    ),
+    token: command(
+      // i18n-exempt: served to the crewmate in English
+      "token [--field <name>]",
+      // i18n-exempt: served to the crewmate in English
+      "Bind a freshly solved challenge token (default: cf-turnstile-response) from the current page as an ephemeral reference for infinitary-secrets-axi inject, without exposing the token value.",
+      async (args, browser) => {
+        // i18n-exempt: served to the crewmate in English
+        const spec = "token [--field <name>]";
+        if (args.positional.length > 0)
+          // i18n-exempt: served to the crewmate in English
+          invalid("token takes no positional arguments", usage("token", spec));
+        const field = args.flags["--field"];
+        if (field !== undefined && (typeof field !== "string" || !field.trim()))
+          // i18n-exempt: served to the crewmate in English
+          invalid("token --field needs a field name", usage("token", spec));
+        return ask(browser, "token", "token", typeof field === "string" ? { field } : {}, [
+          `Pass this reference in \`infinitary-secrets-axi inject --env '{"TURNSTILE_TOKEN":"<ref>",...}'\`: it is single-use, stays in host memory, and is never returned to your output or saved in Secrets`,
+        ]);
+      },
+      { "--field": "value" },
     ),
     selectpage: command(
       "selectpage <n>",

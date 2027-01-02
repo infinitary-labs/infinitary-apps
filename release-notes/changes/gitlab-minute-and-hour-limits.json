@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "gitlab-minute-and-hour-limits",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Infinitary stays under both of GitLab's limits on your account",
+      "body": "On gitlab.com your account may make only so many calls a minute and so many an hour. Infinitary watched only the limit GitLab named in each answer, so its checks on your merge requests and pipelines could use up the hour and go past the minute, and your own deploys and scripts on the same account were refused. It now keeps both limits once GitLab has named each, which for the hour is near the end of the first hour after Infinitary starts, counts your other computers' calls as GitLab reports them, and leaves room in each for your deploys, merges and other calls.",
+      "noPicture": "No screen changes: Infinitary makes fewer calls to GitLab when the account's limits are near.",
+      "noDocsSite": "No docs site page describes how Infinitary paces its calls to where projects live.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

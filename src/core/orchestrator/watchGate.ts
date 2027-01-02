@@ -143,9 +143,14 @@ export class WatchGate {
   }
 }
 
-/** A round at the last one's cost no longer fits: its sign-in waits for the reset. */
+/**
+ * A round at the last one's cost no longer fits: its sign-in waits for the
+ * reset. A round dearer than the whole limit, as one can be of GitLab's
+ * minute, fits no window, and waiting would stop the watches for good: it goes
+ * at the slow pace instead (`roundAfter`).
+ */
 function spentAt({ used, cost, limit }: RoundLimit): boolean {
-  return used + cost > limit;
+  return cost <= limit && used + cost > limit;
 }
 
 /** When the round after the one at `last` is due, by the limit that has the least room. */

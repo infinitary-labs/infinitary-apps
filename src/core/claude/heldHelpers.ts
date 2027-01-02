@@ -38,9 +38,9 @@ type Held = { transcripts: ReadonlyMap<string, readonly string[]>; whole: boolea
  * and a copy already whole costs it no read.
  */
 export class HeldHelpers {
+  /** Listed once a start: an ask for each of a computer's tasks would list every folder anew. */
   private held: Promise<Held> | undefined;
   private readonly kept = new Map<string, Promise<boolean>>();
-  private passing = false;
   private stopped = false;
 
   constructor(private readonly options: HeldHelpersOptions) {}
@@ -49,13 +49,10 @@ export class HeldHelpers {
   async run(): Promise<void> {
     if (await this.options.done()) return;
     let whole = true;
-    this.passing = true;
     for (const id of this.options.tasks()) {
       if (this.stopped) return;
       if (!(await this.keep(id))) whole = false;
     }
-    this.passing = false;
-    this.held = undefined;
     this.kept.clear();
     if (whole && !this.stopped) await this.options.finished();
   }
@@ -89,8 +86,6 @@ export class HeldHelpers {
     const sessions = this.options.sessionsOf(task);
     this.held ??= this.transcriptsHeld();
     const held = await this.held;
-    // A folder that could not be read is looked at again once the pass is over.
-    if (!held.whole && !this.passing) this.held = undefined;
     const found = (await entriesOf(sessions)).flatMap(({ name }) =>
       name.endsWith(".jsonl")
         ? (held.transcripts.get(name) ?? []).map((transcript) => ({

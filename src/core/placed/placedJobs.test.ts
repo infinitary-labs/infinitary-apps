@@ -37,6 +37,7 @@ import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { crewmateComputersNote } from "../pi/piResources";
 import { crewmateFoldersNote } from "../prompts/crewGuides";
 import type { CrewmateTool } from "../session/tools";
+import { SettingsStore } from "../storage/settingsStore";
 import { seedTask } from "../tasks/seedTask";
 
 /**
@@ -669,6 +670,7 @@ it.skipIf(process.platform === "win32")(
         const [order] = args as [{ task: string; helpers?: { held?: true } }?];
         return channel === "inf:session:copy" && order?.helpers?.held ? [order.task] : [];
       });
+    const noted = () => new SettingsStore(home.db).getHeldHelpersKept();
     const here = (task: string, name: string) => {
       const file = join(crewmateSessionsDir(home.paths, task), name);
       return existsSync(file) ? readFileSync(file, "utf8") : undefined;
@@ -680,6 +682,7 @@ it.skipIf(process.platform === "win32")(
     await expect.poll(() => here(hull, earlier)).toBe(line("Surveyed before."));
     expect(here(hull, helperOf(rows[0][1]))).toBeUndefined();
     expect(existsSync(mark)).toBe(false);
+    expect(noted()).toEqual([]);
 
     chmodSync(locked, 0o600);
     asked.mockClear();
@@ -687,10 +690,13 @@ it.skipIf(process.platform === "win32")(
     await expect.poll(() => new Set(heldAsks()).size).toBe(3);
     await expect.poll(() => here(hull, helperOf(rows[0][1]))).toBe(line(`Surveyed for ${hull}.`));
     await expect.poll(() => existsSync(mark)).toBe(true);
+    await expect.poll(noted).toEqual([at.deviceId]);
 
     asked.mockClear();
+    const looked = vi.spyOn(SettingsStore.prototype, "getHeldHelpersKept");
     await at.restartComputer();
-    await at.inReach();
+    // The home chooses whether to ask by that row alone, as it reads it.
+    await expect.poll(() => looked.mock.calls.length).toBeGreaterThan(0);
     await home.devices.ask(at.deviceId, "inf:session:roster", []);
 
     expect(heldAsks()).toEqual([]);

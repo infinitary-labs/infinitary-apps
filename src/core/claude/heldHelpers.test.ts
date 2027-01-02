@@ -139,7 +139,7 @@ it.skipIf(process.platform === "win32")(
 );
 
 it.skipIf(process.platform === "win32")(
-  "copies what the other folders hold when one cannot be read, and looks in it again later",
+  "copies what the other folders hold when one cannot be read, and looks in it again at the next start",
   async () => {
     const w = held();
     const locked = join(w.claude, "projects", "-work-hull");
@@ -148,15 +148,15 @@ it.skipIf(process.platform === "win32")(
     try {
       await pass.run();
       expect(existsSync(w.kept("rivets", RIVETS))).toBe(true);
-      expect(w.log).toEqual([expect.stringContaining(`could not look for helpers in ${locked}`)]);
       expect(w.done()).toBe(false);
-      expect(await pass.keep("hull")).toBe(false);
+      // Asked for each task after the pass, it does not list the folders again.
+      for (const task of ["rivets", "hull"]) expect(await pass.keep(task)).toBe(false);
+      expect(w.log).toEqual([expect.stringContaining(`could not look for helpers in ${locked}`)]);
     } finally {
       chmodSync(locked, 0o700);
     }
-    expect(await pass.keep("hull")).toBe(true);
+    await w.pass().run();
     expect(existsSync(w.kept("hull", HULL))).toBe(true);
-    await pass.run();
     expect(w.done()).toBe(true);
   },
 );

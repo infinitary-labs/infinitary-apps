@@ -92,6 +92,7 @@ describe.runIf(runsOnLinux(userSystemd))("the close of a task with real Linux gr
       systemdRun: "/usr/bin/systemd-run",
       runtimeDir,
       oomPolicy: false,
+      expandOption: false,
       ...crewCeiling(totalmem()),
     };
     resetCrewGroups(on);
@@ -214,7 +215,10 @@ describe.runIf(runsOnLinux(userSystemd))("the close of a task with real Linux gr
           ["--user", "show", "--property=ControlGroup", "--value"],
           { env: { ...hostEnv(), XDG_RUNTIME_DIR: runtimeDir } },
         );
-        return { ok: true, out: args.includes("--property=ControlGroup") ? out.stdout : "" };
+        if (args.includes("--property=ControlGroup")) return { ok: true, out: out.stdout };
+        // The trial scope prints its words back, one on each line.
+        const words = args.includes("printf") ? args.slice(args.indexOf("printf") + 2) : [];
+        return { ok: true, out: words.map((word) => `${word}\n`).join("") };
       },
     });
     const report = await task.close();

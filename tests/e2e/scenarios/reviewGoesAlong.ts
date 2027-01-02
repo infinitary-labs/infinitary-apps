@@ -99,6 +99,7 @@ function reviewerMove(body: string): ScenarioAnswer {
           risk: { level: "low", why: "One line of the meter moves." },
           coverage: "complete",
           coverageReason: "The check covers the captain's words.",
+          effects: [],
           omitted: [],
           verdict: "inconclusive",
           reason: "Proof runs after the code passes.",

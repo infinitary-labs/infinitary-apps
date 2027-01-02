@@ -27,6 +27,7 @@
   "refuseNoCardsAreOpen": "開いているカードはありません",
   "refuseNoChoiceToUndo": "送信を待っている選択はありません",
   "refuseNoMessageToRevert": "取り消せるメッセージがありません。送信から 1 分を過ぎたか、すでに取り消しています",
+  "refuseNoNoteIsWaiting": "「了解」だけを待っているマージのお知らせはありません",
   "refuseNoOtherCardIsNew": "ほかに新着カードはありません",
   "refuseNoPageToPointAt": "指し示せるページが表示されていません",
   "refuseNoPictureIsOpen": "まずカードの画像かファイルを開いてください",

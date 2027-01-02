@@ -27,6 +27,7 @@
   "refuseNoCardsAreOpen": "Không có thẻ nào đang mở",
   "refuseNoChoiceToUndo": "Không có lựa chọn nào đang chờ gửi",
   "refuseNoMessageToRevert": "Không có tin nhắn nào để hoàn tác: tin nhắn đã quá một phút hoặc đã được hoàn tác rồi",
+  "refuseNoNoteIsWaiting": "Không có ghi chú gộp nào chỉ chờ Đã hiểu",
   "refuseNoOtherCardIsNew": "Không có thẻ mới nào khác",
   "refuseNoPageToPointAt": "Không có trang nào đang hiển thị để chỉ vào",
   "refuseNoPictureIsOpen": "Hãy mở một ảnh hoặc tệp trong thẻ trước",

@@ -70,7 +70,13 @@ import { readCardsAgain } from "./cardsReadAgain";
 import { picturesRefusal, takePictures, takesAnyFiles, takesPictureSets } from "./composer";
 import { withDraftAnswers } from "./draftSync";
 import type { WaitingForCard } from "./filesWaiting";
-import { homeCardsOf, type PressAnswer, type PressHold, sendPress } from "./predictedCards";
+import {
+  homeCardsOf,
+  type PressAnswer,
+  type PressHold,
+  saidOnCard,
+  sendPress,
+} from "./predictedCards";
 import { pressesSoFar } from "./presses";
 import type { ThreadLine } from "./pressLedger";
 import { choiceWaits, type WaitCard } from "./pressWait";
@@ -321,7 +327,7 @@ export async function leaveSaying(
     await sendPress(send);
   } catch (error) {
     const words = error instanceof Error ? error.message : String(error);
-    set((s) => ({ cardActionErrors: { ...s.cardActionErrors, [cardId]: words } }));
+    set((s) => saidOnCard(s, cardId, words));
   }
 }
 
@@ -955,9 +961,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       const thisMac = get().thisMac;
       if (isView(thisMac) && changesOff(thisMac)) {
         // The card stays, and says why nothing happened.
-        set((s) => ({
-          cardActionErrors: { ...s.cardActionErrors, [cardId]: changesOffWords(thisMac) },
-        }));
+        set((s) => saidOnCard(s, cardId, changesOffWords(thisMac)));
         return;
       }
       noteCardPress([cardId]);
@@ -996,9 +1000,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     pressNote: async (cardId, mounted, input) => {
       const thisMac = get().thisMac;
       if (isView(thisMac) && changesOff(thisMac)) {
-        set((s) => ({
-          cardActionErrors: { ...s.cardActionErrors, [cardId]: changesOffWords(thisMac) },
-        }));
+        set((s) => saidOnCard(s, cardId, changesOffWords(thisMac)));
         return;
       }
       noteCardPress([cardId]);
@@ -1058,7 +1060,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         const message = caught instanceof Error ? caught.message : String(caught);
         if (await refusedAway(cardId, opening, { words: typed, held, marked }, message)) return;
         if (held && taken) restoreHeld(cardId, held);
-        set((s) => ({ cardActionErrors: { ...s.cardActionErrors, [cardId]: message } }));
+        set((s) => saidOnCard(s, cardId, message));
       } finally {
         if (get().pendingCardActions[cardId] === request)
           set((s) => ({ pendingCardActions: withoutKey(s.pendingCardActions, cardId) }));

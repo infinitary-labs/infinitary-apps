@@ -50,6 +50,14 @@ function installedKeysOf(command: AnyCommandId): string[] {
   return keysOf(installedBindings(), command).map((binding) => bindingLabel(binding, system));
 }
 
+/** What a window command's press is recorded as: the command, and its keys when a key ran it. */
+export function commandInput(command: AnyCommandId, via: CommandVia): CardPressInput | null {
+  // The voice's moves (VOICE_MOVES) press no button, so a press record has no kind for it.
+  if (via === "voice") return null;
+  const keys = via === "key" ? installedKeysOf(command) : [];
+  return { kind: via, command, ...(keys.length > 0 ? { keys } : {}) };
+}
+
 /**
  * Presses `button` for a window command: the click a pointer would make,
  * through the button's own checks, saying which command pressed it and how
@@ -57,16 +65,7 @@ function installedKeysOf(command: AnyCommandId): string[] {
  */
 export function pressForCommand(button: HTMLElement, command: AnyCommandId, via: CommandVia): void {
   const before = commanded;
-  const keys = via === "key" ? installedKeysOf(command) : [];
-  // The voice's moves (VOICE_MOVES) press no button, so a press record has no kind for it.
-  commanded =
-    via === "voice"
-      ? null
-      : {
-          kind: via,
-          command,
-          ...(keys.length > 0 ? { keys } : {}),
-        };
+  commanded = commandInput(command, via);
   try {
     button.click();
   } finally {

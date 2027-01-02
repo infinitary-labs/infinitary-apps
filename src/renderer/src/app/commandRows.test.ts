@@ -186,6 +186,13 @@ describe("command search's list", () => {
         keys: undefined,
         refusal: null,
       },
+      // Issue #3258: searching for cards finds the way to close every merge note at once.
+      {
+        id: "cards.got-it-all",
+        label: "Got it on every merge note",
+        keys: undefined,
+        refusal: null,
+      },
       // The approved plan: a finished change's Share new version is a command too.
       {
         id: "cards.share-version",
@@ -308,6 +315,7 @@ describe("command search's list", () => {
       ["cards.minimize", "⇧⌘M"],
       ["cards.minimize-all", "⌥⇧⌘M"],
       ["cards.done", undefined],
+      ["cards.got-it-all", undefined],
       ["cards.share-version", undefined],
       ["cards.decline", undefined],
       ["cards.maximize", undefined],

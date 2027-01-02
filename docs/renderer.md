@@ -262,6 +262,7 @@ The pager updates its position at the press and dims that numeral to 40% opacity
 While a choice waits for Undo,
 the pill stands between the arrows in the page number's place (`UndoPress` in `src/renderer/src/app/stage/UndoPress.tsx`),
 and alone in the pager's place once fewer than two cards are left.
+It stands there too when the stage was already empty at the press, as when **Got it on every merge note** runs with every card put aside: `HomeScreen` keeps the card layer mounted while a press waits.
 The unread dots, New badge and New jump use the held entry’s position until reveal; repeated New jumps keep their one-pass order and undrawn return.
 Arrows still step from the latest selection and the total updates immediately.
 A card that leaves the stack starts its drop immediately, independently of the next body’s readiness; choices, confirmed closes and withdrawals share this path.
@@ -593,7 +594,9 @@ When asked, the first mate changes `card-view` on the computer the captain uses 
 In one view after the initial read, a changed view in the core's look takes the same `switchCardView` step as the switch, closing the conversation and revealing the list over a focused card when there are enough entries, without saving again.
 Side by side, the change keeps the choice for a narrower window and leaves the columns in place, except that asking for the list in two columns replaces the conversation when the list fits.
 An unchanged view leaves an open card alone, and the card overlay always keeps the stack.
-The list (`stage/CardList.tsx`) draws a fixed 48 px head ("Open cards" and a top-right Put every card aside minus that runs `putEveryCardAside` with `cards.minimize-all`'s key hint and reminder),
+The list (`stage/CardList.tsx`) draws a fixed 48 px head ("Open cards",
+Got it on N merge notes while one waits for it,
+and a top-right Put every card aside minus that runs `putEveryCardAside` with `cards.minimize-all`'s key hint and reminder),
 then `listLines`: the entries `stackOf` returns, in its order (scrolling under the head), then the cards put aside (`cardsPutAside`) folded at its foot, newest first,
 scrolling past four rows when open.
 On a surface too short for all of them,
@@ -623,6 +626,30 @@ The resting list is never maximized and folds no rail, and a card opened from it
 Opening a row and Esc back to the list are Depth: the list and the presentation shell trade `--scale-stack` and opacity over `--dur-page`, the shell held at its own width and centre so the card comes forward where it was; nothing waits for a move.
 The switch and its keys slide instead ("The center views").
 When the list returns because its open entry left, the shell already holds the next entry, so it leaves at once instead of fading a card nobody opened over the list.
+
+### Got it on every merge note
+
+The list's head and the `cards.got-it-all` command press Got it on every waiting note about merged work that needs nothing else, in one press (issue #3258).
+The core decides which notes those are and marks their button, `noteDone.together` (`CardStageView.readsTogether`), so every window reads one rule; the phones ignore the mark.
+A marked note tells of work that already merged: its task closed by that merge, or it is the story note of a merge that kept its task open (`StoryNoteReads.aboutMergedWork`).
+Nothing is in its thread, whoever wrote there, its author owes no answer, and it lists no step or question for the captain; a saved answer, whose Done closes its open task, is never marked.
+Every other note keeps its own Got it, and so does every note from a core older than the mark.
+`readsTogether.bounded.test.ts` runs that rule over every combination on a real `CrewSupervisor`.
+
+`notesToGotIt` (`stackActions.ts`) reads the marked notes again at the press:
+those on the stack and those put aside,
+within the project focus,
+so the count in the button's words is what the press takes.
+`gotItAll.ts` leaves out a note this window holds something unsent for: a typed reply, a comment, a paste, a file or a picture, an answer picked in its body, a reply on its way or a press on its way.
+Each note goes through `pressNote`, the press its own Got it makes, so the computer records each one alone and a refusal brings only that note back.
+The presses go together (`pressTogether`), so the stage moves once.
+They wait 4 seconds for Undo as one press, and the pill names it in the button's own words ([the wait before a send](../primitives/predicted-changes.md#the-wait-before-a-send)).
+Undo brings every note back in one move: the put-aside ones to the put-aside fold, and the shown entry stays the one that was shown before the press.
+A note that changes while it waits comes back alone with the reason, and the others go on time.
+A refused note from the stage comes back behind the card being read, with the reason on it.
+One that was put aside goes back to the put-aside fold, and the reason stands in the line above the message box.
+The press asks nothing first: it closes no task, sends no words and approves nothing, and each note stays in the conversation.
+`gotItAll.test.ts` runs the window's part over every combination of these facts.
 
 ## Long lists
 

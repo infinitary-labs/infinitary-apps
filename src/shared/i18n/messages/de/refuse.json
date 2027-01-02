@@ -28,6 +28,7 @@
   "refuseNoCardsAreOpen": "Keine Karten sind offen",
   "refuseNoChoiceToUndo": "Keine Auswahl wartet darauf, gesendet zu werden",
   "refuseNoMessageToRevert": "Keine Nachricht zum Zurücknehmen: Sie ist älter als eine Minute oder schon zurückgenommen",
+  "refuseNoNoteIsWaiting": "Keine Zusammenführungsnotiz wartet nur auf „Verstanden“",
   "refuseNoOtherCardIsNew": "Keine andere Karte ist neu",
   "refuseNoPageToPointAt": "Es wird keine Seite angezeigt, auf die du zeigen kannst",
   "refuseNoPictureIsOpen": "Öffne zuerst ein Bild oder eine Datei in einer Karte",

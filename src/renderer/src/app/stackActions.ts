@@ -1,5 +1,6 @@
-import { type Card, onStage } from "@shared/cards";
+import { type Card, type CardPressInput, onStage } from "@shared/cards";
 import type { RestartLock } from "@shared/channels/secrets";
+import * as m from "@shared/i18n/messages.generated";
 import type { PanelCardEmit, StoreValue } from "@shared/personal/contracts";
 import {
   DEFAULT_PANEL_CARD_HEIGHT,
@@ -17,6 +18,7 @@ import { leaveCard, leaveSaying } from "./cardActions";
 import { endedUnsent, onceDraftsSettle } from "./cardDrafts";
 import { readCardsAgain } from "./cardsReadAgain";
 import { forgetConversationVisit } from "./conversationVisit";
+import { type UnsentState, unsentInCard } from "./gotItAll";
 import { pressTogether, sendPress } from "./predictedCards";
 import { pressesSoFar } from "./presses";
 import { focusHoldsBack, heldProjectFocus } from "./projectFocus";
@@ -269,6 +271,8 @@ export type StackSlice = {
    * hides - in one move. Cards the project focus holds back stay as they are.
    */
   putEveryCardAside: () => void;
+  /** Got it on every merge note in `notesToGotIt`, each through its own press (issue #3258). */
+  pressEveryGotIt: (input?: CardPressInput) => Promise<void>;
   /** Brings back every card put aside that the project focus lets through (INF-4002). */
   bringBackEveryCard: () => void;
   /** Brings these cards put aside back in one move; false when none came back, which the window then says why. */
@@ -544,6 +548,21 @@ function asideCards(s: AsideState, held: boolean): Card[] {
     letThroughFocus: s.letThroughFocus ?? null,
   });
   return s.cards.filter((card) => card.minimized && onStage(card) && holds(card) === held);
+}
+
+/**
+ * The notes Got it on every merge note presses now (issue #3258): on the stage or
+ * put aside, within the project focus, with nothing unsent in this window. The
+ * core marks which notes may go together (`NoteDone.together`); one older than
+ * the mark sends none, so its notes are left alone.
+ */
+export function notesToGotIt(
+  s: AsideState & UnsentState & Pick<ShellState, "heldBackCardIds" | "records">,
+): Card[] {
+  const waiting = stackOf(s).filter((entry): entry is Card => !isHeldEntry(entry));
+  return [...waiting, ...cardsPutAside(s)].filter(
+    (card) => card.noteDone?.together === true && !unsentInCard(s, card.id),
+  );
 }
 
 export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
@@ -985,6 +1004,19 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
             ? onceDraftsSettle(() => putEndedAside(set, get, card))
             : leaveSaying(set, card.id, () => leaveCard(card, card.id, card)));
       });
+    },
+    pressEveryGotIt: async (input) => {
+      const s = get();
+      if (changesOff(s.thisMac)) return;
+      // Judged at the press, not from the count drawn before it.
+      const pressed: Promise<void>[] = [];
+      pressTogether(
+        () => {
+          for (const card of notesToGotIt(s)) pressed.push(s.pressNote(card.id, card, input));
+        },
+        (count) => m.uiCardGotItAll({ count }),
+      );
+      await Promise.all(pressed);
     },
     bringBackEveryCard: () => {
       const s = get();

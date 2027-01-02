@@ -28,6 +28,7 @@
   "refuseNoCardsAreOpen": "No cards are open",
   "refuseNoChoiceToUndo": "No choice is waiting to be sent",
   "refuseNoMessageToRevert": "No message to revert: it is past a minute old or already reverted",
+  "refuseNoNoteIsWaiting": "No merge note is waiting for just a Got it",
   "refuseNoOtherCardIsNew": "No other card is new",
   "refuseNoPageToPointAt": "No page is shown to point at",
   "refuseNoPictureIsOpen": "Open a picture or a file in a card first",

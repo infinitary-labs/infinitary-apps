@@ -30,6 +30,7 @@
   "refuseNoCardsAreOpen": "Nejsou otevřené žádné karty",
   "refuseNoChoiceToUndo": "Žádná volba nečeká na odeslání",
   "refuseNoMessageToRevert": "Není co vzít zpět: zpráva je starší než minuta, nebo už byla vzata zpět",
+  "refuseNoNoteIsWaiting": "Žádné oznámení o sloučení nečeká jen na „Rozumím“",
   "refuseNoOtherCardIsNew": "Žádná jiná karta není nová",
   "refuseNoPageToPointAt": "Není zobrazena žádná stránka, na kterou by šlo ukázat",
   "refuseNoPictureIsOpen": "Nejdřív otevřete obrázek nebo soubor v kartě",

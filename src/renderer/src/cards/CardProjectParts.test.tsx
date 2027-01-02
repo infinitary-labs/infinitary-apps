@@ -88,6 +88,8 @@ describe("a first mate card's row in the Cards list", () => {
         onOpen={() => {}}
         onPutAside={() => {}}
         onPutAllAside={() => {}}
+        gotItCount={0}
+        onGotItAll={() => {}}
         onDone={() => {}}
         onBringBack={() => {}}
       />,

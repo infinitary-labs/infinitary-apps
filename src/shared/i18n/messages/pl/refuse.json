@@ -30,6 +30,7 @@
   "refuseNoCardsAreOpen": "Żadna karta nie jest otwarta",
   "refuseNoChoiceToUndo": "Żaden wybór nie czeka na wysłanie",
   "refuseNoMessageToRevert": "Nie ma wiadomości do cofnięcia: ma ponad minutę albo już ją cofnięto",
+  "refuseNoNoteIsWaiting": "Żadna notatka o scaleniu nie czeka tylko na „Rozumiem”",
   "refuseNoOtherCardIsNew": "Żadna inna karta nie jest nowa",
   "refuseNoPageToPointAt": "Nie jest pokazana żadna strona, na której można coś wskazać",
   "refuseNoPictureIsOpen": "Najpierw otwórz obraz lub plik na karcie",

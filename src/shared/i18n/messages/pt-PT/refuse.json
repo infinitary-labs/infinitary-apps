@@ -29,6 +29,7 @@
   "refuseNoCardsAreOpen": "Não há cartões abertos",
   "refuseNoChoiceToUndo": "Não há nenhuma escolha à espera de ser enviada",
   "refuseNoMessageToRevert": "Não há mensagem para reverter: já passou mais de um minuto ou já foi revertida",
+  "refuseNoNoteIsWaiting": "Nenhuma nota de merge espera apenas por um Percebi",
   "refuseNoOtherCardIsNew": "Nenhum outro cartão é novo",
   "refuseNoPageToPointAt": "Não há nenhuma página à vista para apontar",
   "refuseNoPictureIsOpen": "Abra primeiro uma imagem ou um ficheiro num cartão",

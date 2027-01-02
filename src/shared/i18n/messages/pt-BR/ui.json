@@ -19,6 +19,13 @@
   "uiCardFindNext": "Próximo resultado",
   "uiCardFindNone": "Nenhum resultado",
   "uiCardFindPrevious": "Resultado anterior",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "one": "Entendi em {count} mesclagem",
+    "many": "Entendi em {count} de mesclagens",
+    "other": "Entendi em {count} mesclagens"
+  },
+  "uiCardGotItAllRest": "Fecha estas notas sobre trabalho mesclado, inclusive as deixadas de lado. Todos os outros cartões ficam, assim como as notas com uma conversa ou com texto não enviado.",
   "uiCardKindAttention": "Atenção",
   "uiCardKindDecision": "Decisão",
   "uiCardKindEnded": "Encerrado",

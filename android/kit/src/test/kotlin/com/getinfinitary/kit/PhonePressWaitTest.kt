@@ -35,7 +35,10 @@ class PhonePressWaitTest {
         assertEquals(PhoneSwipeDecideMotion.UNDO_HOLD_MS, fixture["waitMs"].numeric?.toLong())
         val cases = fixture["cases"].list
         assertEquals(notOnAPhone, cases.mapNotNull { it["name"].text }.filter { it in notOnAPhone }.toSet())
-        val played = cases.filter { it["name"].text !in notOnAPhone }
+        // No phone presses several cards as one.
+        val played = cases.filter { shared ->
+            shared["name"].text !in notOnAPhone && shared["steps"].list.none { it["presses"].list.isNotEmpty() }
+        }
         assertTrue(played.isNotEmpty())
         for (shared in played) {
             val name = shared["name"].text

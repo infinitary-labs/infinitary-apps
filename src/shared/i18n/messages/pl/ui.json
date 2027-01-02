@@ -19,6 +19,14 @@
   "uiCardFindNext": "Następne wystąpienie",
   "uiCardFindNone": "Brak wystąpień",
   "uiCardFindPrevious": "Poprzednie wystąpienie",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "one": "Rozumiem: {count} scalenie",
+    "few": "Rozumiem: {count} scalenia",
+    "many": "Rozumiem: {count} scaleń",
+    "other": "Rozumiem: {count} scalenia"
+  },
+  "uiCardGotItAllRest": "Zamyka te notatki o scalonej pracy, także odłożone na bok. Każda inna karta zostaje, podobnie jak notatki z wątkiem lub niewysłanym tekstem.",
   "uiCardKindAttention": "Wymaga uwagi",
   "uiCardKindDecision": "Decyzja",
   "uiCardKindEnded": "Zakończona",

@@ -26,9 +26,14 @@ export type WaitCard = {
   ended?: true | undefined;
 };
 
+/** One card's own part of a press: what is sent for it, by its number. */
+export type CardPress = { press: string; card: WaitCard };
+
 export type WaitingPress = {
+  /** Names this wait as long as it lasts, also once the card it is named for was dropped. */
   press: string;
-  card: WaitCard;
+  /** What waits: one card's press, or several made as one, which share the time, the send and Undo. */
+  presses: readonly CardPress[];
   /** Milliseconds left when the time last started or stopped. */
   left: number;
   /** When the time last started, or null while it stands still. */
@@ -36,8 +41,8 @@ export type WaitingPress = {
 };
 
 export type WaitEvent =
-  /** A press on a card; one that does not wait is sent right after what it lets go. */
-  | { kind: "press"; press: string; card: WaitCard; waits: boolean }
+  /** One press, on a card or on several; one that does not wait is sent right after what it lets go. */
+  | { kind: "press"; presses: readonly CardPress[]; waits: boolean }
   | { kind: "undo" }
   /** The pointer or the keyboard came to Undo, or left it. */
   | { kind: "rest"; on: boolean }
@@ -73,31 +78,34 @@ function goneFrom(card: WaitCard, cards: readonly WaitCard[]): DropReason | unde
   return card.offer !== undefined && now.offer !== card.offer ? "changed" : undefined;
 }
 
+const sends = (presses: readonly CardPress[]): WaitOutput[] =>
+  presses.map(({ press }) => ({ do: "send", press }));
+
 export function stepWait(waiting: WaitingPress | null, event: WaitEvent, now: number): WaitStep {
   if (event.kind === "press") {
-    // Its card is off the stage until it is sent or comes back, so a second press on it is a late echo.
-    if (waiting?.card.id === event.card.id) return { waiting, out: [] };
-    const out: WaitOutput[] = waiting ? [{ do: "send", press: waiting.press }] : [];
-    if (!event.waits) return { waiting: null, out: [...out, { do: "send", press: event.press }] };
-    return {
-      waiting: { press: event.press, card: event.card, left: UNDO_MS, since: now },
-      out,
-    };
+    // A waiting card is off the stage until it is sent or comes back, so a second press on it is a late echo.
+    const waits = new Set(waiting?.presses.map(({ card }) => card.id));
+    const presses = event.presses.filter(({ card }) => !waits.has(card.id));
+    const [first] = presses;
+    if (!first) return { waiting, out: [] };
+    const out = waiting ? sends(waiting.presses) : [];
+    if (!event.waits) return { waiting: null, out: [...out, ...sends(presses)] };
+    return { waiting: { press: first.press, presses, left: UNDO_MS, since: now }, out };
   }
   if (!waiting) return { waiting, out: [] };
-  const { press } = waiting;
+  const { presses } = waiting;
   const drop = (why: DropReason): WaitStep => ({
     waiting: null,
-    out: [{ do: "drop", press, why }],
+    out: presses.map(({ press }) => ({ do: "drop", press, why })),
   });
   switch (event.kind) {
     case "undo":
-      return { waiting: null, out: [{ do: "back", press }] };
+      return { waiting: null, out: presses.map(({ press }) => ({ do: "back", press })) };
     case "leave":
-      return { waiting: null, out: [{ do: "send", press }] };
+      return { waiting: null, out: sends(presses) };
     case "time":
       return waiting.since !== null && waitLeft(waiting, now) === 0
-        ? { waiting: null, out: [{ do: "send", press }] }
+        ? { waiting: null, out: sends(presses) }
         : { waiting, out: [] };
     case "rest": {
       if (event.on === (waiting.since === null)) return { waiting, out: [] };
@@ -105,8 +113,14 @@ export function stepWait(waiting: WaitingPress | null, event: WaitEvent, now: nu
       return { waiting: { ...waiting, left, since: event.on ? null : now }, out: [] };
     }
     case "cards": {
-      const why = goneFrom(waiting.card, event.cards);
-      return why ? drop(why) : { waiting, out: [] };
+      // A card that changed leaves the press alone; the others keep their time.
+      const gone = presses.flatMap(({ press, card }) => {
+        const why = goneFrom(card, event.cards);
+        return why ? [{ do: "drop" as const, press, why }] : [];
+      });
+      if (gone.length === 0) return { waiting, out: [] };
+      const left = presses.filter(({ press }) => !gone.some((one) => one.press === press));
+      return { waiting: left.length > 0 ? { ...waiting, presses: left } : null, out: gone };
     }
     case "unreachable":
       return drop("unreachable");

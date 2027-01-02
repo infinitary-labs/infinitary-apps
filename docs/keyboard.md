@@ -119,6 +119,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `cards.minimize`, Put card aside | window, run by the shell page | ⇧⌘M |
 | `cards.minimize-all`, Put every card aside or bring them back | window, run by the shell page | ⌥⇧⌘M |
 | `cards.done`, Press the note's Done or Got it | window, run by the shell page | none: chosen by name |
+| `cards.got-it-all`, Got it on every merge note | window, run by the shell page | none: chosen by name (clear, all, every, merged, close, dismiss and acknowledge find it too) |
 | `cards.share-version`, Share a new version of what this card changed | window, run by the shell page | none: chosen by name |
 | `cards.decline`, End the card with none of its choices | window, run by the shell page | none: chosen by name (decline, no, not now, none, reject, dismiss, close, settled and no longer needed find it too) |
 | `cards.maximize`, Maximize or restore card | window, run by the shell page | none: chosen by name (full, screen, enlarge, expand and bigger find it too) |
@@ -418,6 +419,13 @@ The main process's own commands, the size keys, are never refused by the page.
   When the only cards put aside are ones the project focus holds back, its words say how many are put aside in other projects (#1690).
   A ⌥-click on a card's minus or a click on the resting list title bar's minus puts every card aside too, and the minus's label says so.
 - `cards.done`, Press the note's Done or Got it, presses the shown note's footer button, or the host’s Done in an answer's record, and refuses when the card has neither.
+- `cards.got-it-all`,
+  Got it on every merge note,
+  presses Got it on each waiting note about merged work that needs nothing else,
+  put-aside ones included (#3258,
+  `docs/renderer.md`,
+  "Got it on every merge note");
+  it refuses when no merge note is waiting for just a Got it.
 - `cards.share-version`,
   Share a new version of what this card changed,
   presses the shown note's Share new version (`docs/listing-share.md`,

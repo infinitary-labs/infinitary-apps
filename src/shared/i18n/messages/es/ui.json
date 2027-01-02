@@ -19,6 +19,13 @@
   "uiCardFindNext": "Siguiente coincidencia",
   "uiCardFindNone": "Sin coincidencias",
   "uiCardFindPrevious": "Coincidencia anterior",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "one": "Entendido en {count} fusión",
+    "many": "Entendido en {count} de fusiones",
+    "other": "Entendido en {count} fusiones"
+  },
+  "uiCardGotItAllRest": "Cierra estas notas sobre trabajo fusionado, incluidas las apartadas. Se quedan todas las demás tarjetas y las notas con un hilo o con texto sin enviar.",
   "uiCardKindAttention": "Atención",
   "uiCardKindDecision": "Decisión",
   "uiCardKindEnded": "Terminada",

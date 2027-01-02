@@ -19,6 +19,12 @@
   "uiCardFindNext": "Nächster Treffer",
   "uiCardFindNone": "Keine Treffer",
   "uiCardFindPrevious": "Vorheriger Treffer",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "one": "Verstanden: {count} zusammengeführt",
+    "other": "Verstanden: {count} zusammengeführt"
+  },
+  "uiCardGotItAllRest": "Schließt diese Notizen zu zusammengeführter Arbeit, auch die beiseitegelegten. Jede andere Karte bleibt, ebenso Notizen mit einem Verlauf oder ungesendetem Text.",
   "uiCardKindAttention": "Achtung",
   "uiCardKindDecision": "Entscheidung",
   "uiCardKindEnded": "Beendet",

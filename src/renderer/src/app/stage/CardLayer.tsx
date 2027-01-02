@@ -129,6 +129,7 @@ import { LoneUndoPress, UndoPress } from "./UndoPress";
 import { useCardFocusRequest } from "./useCardFocusRequest";
 import { useColumnBand, useColumnFocusRequest } from "./useColumnFocus";
 import { useEntryToPrepare } from "./useEntryToPrepare";
+import { useGotItAll } from "./useGotItAll";
 import {
   CARD_COLUMN,
   CONVERSATION_COLUMN,
@@ -230,6 +231,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const conversationKeys = useCommandKeys("firstmate.reply");
   const finding = useCardFind((s) => s.open);
   const putEveryCardAside = useShellStore((s) => s.putEveryCardAside);
+  const headPresses = { onPutAllAside: putEveryCardAside, ...useGotItAll() };
   const cards = useShellStore((s) => s.cards);
   const replyNotes = useShellStore((s) => s.replyNotes);
   const entrancesReady = useShellStore((s) => s.cardsSnapshotLoaded);
@@ -1481,7 +1483,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
               if (isHeldEntry(entry)) closeHeldEntry(entry.id);
               else closeCard(entry.id, entry);
             }}
-            onPutAllAside={putEveryCardAside}
+            {...headPresses}
             onDone={(row) => void pressNote(row.id, row)}
             onBringBack={(row) => void focusCard(row.id)}
           />
@@ -1581,7 +1583,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                   if (isHeldEntry(entry)) closeHeldEntry(entry.id);
                   else closeCard(entry.id, entry);
                 }}
-                onPutAllAside={putEveryCardAside}
+                {...headPresses}
                 onDone={(row) => void pressNote(row.id, row)}
                 onBringBack={(row) => void focusCard(row.id)}
               />

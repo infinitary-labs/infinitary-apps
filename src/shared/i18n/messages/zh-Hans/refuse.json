@@ -27,6 +27,7 @@
   "refuseNoCardsAreOpen": "没有打开的卡片",
   "refuseNoChoiceToUndo": "没有等待发送的选择",
   "refuseNoMessageToRevert": "没有可撤回的消息：已超过一分钟或已经撤回",
+  "refuseNoNoteIsWaiting": "没有只等“知道了”的合并便笺",
   "refuseNoOtherCardIsNew": "没有其他新卡片",
   "refuseNoPageToPointAt": "没有可指向的页面",
   "refuseNoPictureIsOpen": "请先打开卡片中的图片或文件",

@@ -691,7 +691,7 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   useShellStore.setState({
     waitingPress: {
       press: "harbour",
-      card: { id: "answered" },
+      presses: [{ press: "harbour", card: { id: "answered" } }],
       since: null,
       left: 4_000,
       label: "Got it",

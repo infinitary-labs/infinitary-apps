@@ -1,3 +1,4 @@
+import { noteDoneOf } from "@shared/cardLeave";
 import type { Card, CardMessage } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { panelCommandId } from "@shared/keyboard";
@@ -769,6 +770,21 @@ describe("why a window command cannot run now", () => {
     expect(commandRefusal("cards.maximize", { ...HOME, cards: [] }, CLEAR)).toBe(
       "No card is shown",
     );
+  });
+
+  // Issue #3258: one press for every note about merged work that only waits to be read.
+  it("runs Got it on every merge note while one waits, put aside or not, and otherwise says why", () => {
+    const other = card("other", { noteDone: noteDoneOf(undefined, false) });
+    const note = card("note", { noteDone: { ...noteDoneOf(undefined, false), together: true } });
+    const run = (over: Partial<RefusalState>) =>
+      commandRefusal("cards.got-it-all", { ...HOME, ...over }, CLEAR);
+    expect(run({ cards: [note] })).toBeNull();
+    expect(run({ cards: [{ ...note, minimized: true }] })).toBeNull();
+    expect(run({ cards: [other] })).toBe("No merge note is waiting for just a Got it");
+    expect(run({ cards: [note], replyDrafts: { note: "Which release is this in?" } })).toBe(
+      "No merge note is waiting for just a Got it",
+    );
+    expect(run({ cards: [note], view: "settings" })).toBe("Settings is open");
   });
 
   // INF-4002: one key both ways - every card aside, or on an empty stage every card put aside back.

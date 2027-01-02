@@ -76,7 +76,7 @@ import { checkHomeUpdate, homeLeads, useHomeUpdateState } from "./homeUpdateStat
 import { pressInterrupt } from "./interrupt";
 import { sendForAnswer } from "./predictedCards";
 import { noteNativeFocusPress, pressesSoFar } from "./presses";
-import { type CommandVia, pressForCommand } from "./pressInput";
+import { type CommandVia, commandInput, pressForCommand } from "./pressInput";
 import { projectFocus } from "./projectFocus";
 import { enterCard, moveToRegion, moveToRegionToward } from "./regions";
 import {
@@ -552,6 +552,11 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   },
   "cards.done": (via) =>
     toShownPart(answerDoneButton, (button) => pressForCommand(button, "cards.done", via)),
+  "cards.got-it-all": (via) => {
+    void useShellStore
+      .getState()
+      .pressEveryGotIt(commandInput("cards.got-it-all", via) ?? undefined);
+  },
   "cards.share-version": (via) =>
     toShownPart(shareVersionButton, (button) =>
       pressForCommand(button, "cards.share-version", via),

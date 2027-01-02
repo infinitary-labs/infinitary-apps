@@ -56,6 +56,8 @@
   "commandCardsFindWords": "pesquisar, procurar, encontrar, palavras, texto, resultado, destacar",
   "commandCardsGoTo": "Ir para um cartão",
   "commandCardsGoToWords": "alternar, abrir, ir, listar",
+  "commandCardsGotItAll": "Premir Percebi em todas as notas de merge",
+  "commandCardsGotItAllWords": "cartão, limpar, todas, cada, nota, merge, fechar, dispensar, percebi, tomar conhecimento",
   "commandCardsLinkInput": "Mostrar o que chegou pelo link",
   "commandCardsLinkInputWords": "votos, notas, pessoas, comentários, link, web",
   "commandCardsMaximize": "Maximizar ou restaurar o cartão",

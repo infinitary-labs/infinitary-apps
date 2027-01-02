@@ -498,6 +498,19 @@ export const KEYBOARD_COMMANDS = {
     risk: "close",
     keys: [],
   },
+  "cards.got-it-all": {
+    get label() {
+      return m.commandCardsGotItAll();
+    },
+    get searchWords() {
+      return searchWords(m.commandCardsGotItAllWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "close",
+    keys: [],
+  },
   "cards.share-version": {
     get label() {
       return m.commandCardsShareVersion();

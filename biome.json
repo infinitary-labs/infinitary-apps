@@ -957,6 +957,7 @@
         "!src/core/taskKeeper.integration.test.ts",
         "!src/core/programDescriptors.integration.test.ts",
         "!src/core/taskPrograms.integration.test.ts",
+        "!src/core/tasks/closedTaskGroup.linux.integration.test.ts",
         "!src/core/workspace/repoRegistry.test.ts",
         "!src/core/workspace/repoRegistry.addBack.test.ts",
         "!src/core/workspace/projectContributions.test.ts",

@@ -869,6 +869,14 @@
   "recordNoteTaskLeftBacklogFirstmate": "Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ. Thủy thủ của nó tiếp tục trong cùng cuộc trò chuyện.",
   "recordNoteTaskLeftBacklogYou": "Bạn đã bắt đầu lại tác vụ này từ Kho chờ. Thủy thủ của nó tiếp tục trong cùng cuộc trò chuyện.",
   "recordNoteTaskLeftoverFoldersUnread": "không thể kiểm tra các thư mục của nó để tìm chương trình",
+  "recordNoteTaskLeftoverGroupEnded": {
+    "plural": "count",
+    "other": "{count} chương trình nó đã khởi động đã kết thúc ({names})"
+  },
+  "recordNoteTaskLeftoverGroupSurvived": {
+    "plural": "count",
+    "other": "{count} chương trình nó đã khởi động vẫn đang chạy ({names})"
+  },
   "recordNoteTaskLeftoverJobKept": "công việc nền “{label}” vẫn tiếp tục chạy",
   "recordNoteTaskLeftoverJobLeftWith": "công việc nền “{label}” vẫn ở trên {computer}, máy mà thuyền phó đã tiếp quản",
   "recordNoteTaskLeftoverJobNotRemoved": "không thể gỡ bỏ công việc nền “{label}”",

@@ -237,6 +237,21 @@ export const PROBES = [
     ],
   },
   {
+    why: "a closed task's programs ended in real Linux groups: the user's own systemd, which the probe turns on on a throwaway GitHub-hosted runner",
+    files: ["src/core/tasks/closedTaskGroup.linux.integration.test.ts"],
+    paths: [
+      "src/core/crewGroups.ts",
+      "src/core/taskPrograms.ts",
+      "src/core/placed/folderHolders.ts",
+      "src/core/placed/sharedRuntimes.ts",
+      "src/core/placed/taskScopes.ts",
+      "src/core/tasks/leftoverPrograms.ts",
+      "src/core/tasks/taskStops.ts",
+      "scripts/task-keeper.c",
+      "tests/helpers/linuxSession.ts",
+    ],
+  },
+  {
     why: "the Claude client against a stand-in API, under the Firstmate's seat",
     files: ["src/core/claude/claudeFirstmateSession.integration.test.ts"],
     paths: [

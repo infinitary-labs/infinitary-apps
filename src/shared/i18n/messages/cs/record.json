@@ -950,6 +950,20 @@
   "recordNoteTaskLeftBacklogFirstmate": "Váš první důstojník znovu spustil tento úkol z backlogu. Jeho člen posádky pokračuje ve stejné konverzaci.",
   "recordNoteTaskLeftBacklogYou": "Tento úkol byl vámi znovu spuštěn z backlogu. Jeho člen posádky pokračuje ve stejné konverzaci.",
   "recordNoteTaskLeftoverFoldersUnread": "jeho složky nebylo možné zkontrolovat, zda v nich neběží programy",
+  "recordNoteTaskLeftoverGroupEnded": {
+    "plural": "count",
+    "one": "skončil {count} program, který spustil ({names})",
+    "few": "skončily {count} programy, které spustil ({names})",
+    "many": "skončilo {count} programu, které spustil ({names})",
+    "other": "skončilo {count} programů, které spustil ({names})"
+  },
+  "recordNoteTaskLeftoverGroupSurvived": {
+    "plural": "count",
+    "one": "stále běží {count} program, který spustil ({names})",
+    "few": "stále běží {count} programy, které spustil ({names})",
+    "many": "stále běží {count} programu, které spustil ({names})",
+    "other": "stále běží {count} programů, které spustil ({names})"
+  },
   "recordNoteTaskLeftoverJobKept": "úloha „{label}“ dál běží",
   "recordNoteTaskLeftoverJobLeftWith": "úloha „{label}“ zůstává na počítači {computer}, od kterého váš první důstojník převzal roli",
   "recordNoteTaskLeftoverJobNotRemoved": "úlohu „{label}“ se nepodařilo odebrat",

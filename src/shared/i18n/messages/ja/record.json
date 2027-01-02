@@ -869,6 +869,14 @@
   "recordNoteTaskLeftBacklogFirstmate": "一等航海士がこのタスクをバックログから再開しました。担当の乗組員が同じ会話で続けます。",
   "recordNoteTaskLeftBacklogYou": "あなたがこのタスクをバックログから再開しました。担当の乗組員が同じ会話で続けます。",
   "recordNoteTaskLeftoverFoldersUnread": "タスクのフォルダを使っているプログラムを確認できませんでした",
+  "recordNoteTaskLeftoverGroupEnded": {
+    "plural": "count",
+    "other": "タスクが起動したプログラム{count}件が終了しました（{names}）"
+  },
+  "recordNoteTaskLeftoverGroupSurvived": {
+    "plural": "count",
+    "other": "タスクが起動したプログラム{count}件がまだ実行中です（{names}）"
+  },
   "recordNoteTaskLeftoverJobKept": "ジョブ「{label}」は実行を続けます",
   "recordNoteTaskLeftoverJobLeftWith": "ジョブ「{label}」は、一等航海士の引き継ぎ元である {computer} に残ります",
   "recordNoteTaskLeftoverJobNotRemoved": "ジョブ「{label}」を削除できませんでした",

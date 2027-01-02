@@ -896,6 +896,16 @@
   "recordNoteTaskLeftBacklogFirstmate": "Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet. Ihr Crewmitglied macht in derselben Unterhaltung weiter.",
   "recordNoteTaskLeftBacklogYou": "Du hast diese Aufgabe wieder aus dem Backlog gestartet. Ihr Crewmitglied macht in derselben Unterhaltung weiter.",
   "recordNoteTaskLeftoverFoldersUnread": "ihre Ordner ließen sich nicht auf Programme prüfen",
+  "recordNoteTaskLeftoverGroupEnded": {
+    "plural": "count",
+    "one": "{count} von ihr gestartetes Programm hat sich beendet ({names})",
+    "other": "{count} von ihr gestartete Programme haben sich beendet ({names})"
+  },
+  "recordNoteTaskLeftoverGroupSurvived": {
+    "plural": "count",
+    "one": "{count} von ihr gestartetes Programm läuft noch ({names})",
+    "other": "{count} von ihr gestartete Programme laufen noch ({names})"
+  },
   "recordNoteTaskLeftoverJobKept": "Job „{label}“ läuft weiter",
   "recordNoteTaskLeftoverJobLeftWith": "Job „{label}“ bleibt auf {computer}, von dem dein erster Offizier übernommen hat",
   "recordNoteTaskLeftoverJobNotRemoved": "Job „{label}“ ließ sich nicht entfernen",

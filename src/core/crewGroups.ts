@@ -249,6 +249,16 @@ export function crewGroups(): CrewGroups {
   return current;
 }
 
+/**
+ * The groups once a start under way has finished, for a reader that must not
+ * take "not known yet" for off. It begins no start, since a launch on
+ * stand-ins keeps the groups off (`startCrewWatch`).
+ */
+export async function settledCrewGroups(): Promise<CrewGroups> {
+  await starting;
+  return crewGroups();
+}
+
 /** The crew's memory ceiling where the groups are on. */
 export function crewCeilingBytes(): number | undefined {
   const groups = crewGroups();

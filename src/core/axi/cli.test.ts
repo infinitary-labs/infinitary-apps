@@ -203,7 +203,7 @@ describe("the isolated task AXI runtime", () => {
           ? parsed.commands?.find((entry) => entry.command === "add")?.description
           : parsed.description;
       for (const sentence of [
-        "On task close, the app runs stops newest first, then ends programs still holding your working copy or temp folder.",
+        "On task close, the app runs stops newest first, then ends programs still holding your working copy or temp folder and, on Linux, whatever else you started that still runs, except a kept job or a machine other work may share.",
         "Keep disks, PID files and logs in your temp folder where allowed.",
         "Before waiting on the captain, stop what rework will not need, run its stop yourself and drop it with `infinitary-stops-axi drop <id>` (the bare command lists ids).",
         "A browser server saved with `infinitary-browser-axi open <url> --start` needs no registered stop.",

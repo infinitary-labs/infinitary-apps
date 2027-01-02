@@ -923,6 +923,18 @@
   "recordNoteTaskLeftBacklogFirstmate": "O seu imediato voltou a iniciar esta tarefa a partir do backlog. O tripulante continua na mesma conversa.",
   "recordNoteTaskLeftBacklogYou": "Voltou a iniciar esta tarefa a partir do backlog. O tripulante continua na mesma conversa.",
   "recordNoteTaskLeftoverFoldersUnread": "não foi possível verificar se havia programas nas pastas da tarefa",
+  "recordNoteTaskLeftoverGroupEnded": {
+    "plural": "count",
+    "one": "{count} programa iniciado pela tarefa terminou ({names})",
+    "many": "{count} de programas iniciados pela tarefa terminaram ({names})",
+    "other": "{count} programas iniciados pela tarefa terminaram ({names})"
+  },
+  "recordNoteTaskLeftoverGroupSurvived": {
+    "plural": "count",
+    "one": "{count} programa iniciado pela tarefa continua em execução ({names})",
+    "many": "{count} de programas iniciados pela tarefa continuam em execução ({names})",
+    "other": "{count} programas iniciados pela tarefa continuam em execução ({names})"
+  },
   "recordNoteTaskLeftoverJobKept": "a rotina “{label}” continua em execução",
   "recordNoteTaskLeftoverJobLeftWith": "a rotina “{label}” fica em {computer}, onde o seu imediato estava antes de assumir noutro computador",
   "recordNoteTaskLeftoverJobNotRemoved": "não foi possível remover a rotina “{label}”",

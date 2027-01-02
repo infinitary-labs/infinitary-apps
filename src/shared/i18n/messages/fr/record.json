@@ -923,6 +923,18 @@
   "recordNoteTaskLeftBacklogFirstmate": "Votre second a redémarré cette tâche depuis la réserve. Son équipier poursuit dans la même conversation.",
   "recordNoteTaskLeftBacklogYou": "Vous avez redémarré cette tâche depuis la réserve. Son équipier poursuit dans la même conversation.",
   "recordNoteTaskLeftoverFoldersUnread": "ses dossiers n’ont pas pu être examinés pour y chercher des programmes",
+  "recordNoteTaskLeftoverGroupEnded": {
+    "plural": "count",
+    "one": "{count} programme qu’elle a lancé s’est terminé ({names})",
+    "many": "{count} de programmes qu’elle a lancés se sont terminés ({names})",
+    "other": "{count} programmes qu’elle a lancés se sont terminés ({names})"
+  },
+  "recordNoteTaskLeftoverGroupSurvived": {
+    "plural": "count",
+    "one": "{count} programme qu’elle a lancé tourne toujours ({names})",
+    "many": "{count} de programmes qu’elle a lancés tournent toujours ({names})",
+    "other": "{count} programmes qu’elle a lancés tournent toujours ({names})"
+  },
   "recordNoteTaskLeftoverJobKept": "le travail en arrière-plan « {label} » continue de tourner",
   "recordNoteTaskLeftoverJobLeftWith": "le travail en arrière-plan « {label} » reste sur {computer}, dont votre second a pris le relais",
   "recordNoteTaskLeftoverJobNotRemoved": "le travail en arrière-plan « {label} » n’a pas pu être retiré",

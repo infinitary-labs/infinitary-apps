@@ -869,6 +869,14 @@
   "recordNoteTaskLeftBacklogFirstmate": "你的大副从待办列表中重新开始了这个任务。它的船员在同一个对话中继续。",
   "recordNoteTaskLeftBacklogYou": "你从待办列表中重新开始了这个任务。它的船员在同一个对话中继续。",
   "recordNoteTaskLeftoverFoldersUnread": "无法检查是否有程序占用它的文件夹",
+  "recordNoteTaskLeftoverGroupEnded": {
+    "plural": "count",
+    "other": "它启动的 {count} 个程序已结束（{names}）"
+  },
+  "recordNoteTaskLeftoverGroupSurvived": {
+    "plural": "count",
+    "other": "它启动的 {count} 个程序仍在运行（{names}）"
+  },
   "recordNoteTaskLeftoverJobKept": "作业“{label}”继续运行",
   "recordNoteTaskLeftoverJobLeftWith": "作业“{label}”留在 {computer} 上，你的大副是从这台电脑接手的",
   "recordNoteTaskLeftoverJobNotRemoved": "无法移除作业“{label}”",

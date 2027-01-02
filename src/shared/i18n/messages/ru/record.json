@@ -950,6 +950,20 @@
   "recordNoteTaskLeftBacklogFirstmate": "Ваш старпом снова запустил эту задачу из бэклога. Член экипажа продолжает в том же разговоре.",
   "recordNoteTaskLeftBacklogYou": "Вы снова запустили эту задачу из бэклога. Член экипажа продолжает в том же разговоре.",
   "recordNoteTaskLeftoverFoldersUnread": "не удалось проверить её папки на наличие программ",
+  "recordNoteTaskLeftoverGroupEnded": {
+    "plural": "count",
+    "one": "завершилась {count} запущенная ею программа ({names})",
+    "few": "завершились {count} запущенные ею программы ({names})",
+    "many": "завершилось {count} запущенных ею программ ({names})",
+    "other": "завершилось {count} запущенной ею программы ({names})"
+  },
+  "recordNoteTaskLeftoverGroupSurvived": {
+    "plural": "count",
+    "one": "всё ещё работает {count} запущенная ею программа ({names})",
+    "few": "всё ещё работают {count} запущенные ею программы ({names})",
+    "many": "всё ещё работает {count} запущенных ею программ ({names})",
+    "other": "всё ещё работает {count} запущенной ею программы ({names})"
+  },
   "recordNoteTaskLeftoverJobKept": "задание «{label}» продолжает работать",
   "recordNoteTaskLeftoverJobLeftWith": "задание «{label}» остаётся на компьютере {computer}, от которого старпом принял роль",
   "recordNoteTaskLeftoverJobNotRemoved": "задание «{label}» не удалось удалить",

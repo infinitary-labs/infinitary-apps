@@ -26,6 +26,13 @@ const RUNTIMES = [
   "krunkit",
   "dockerd",
   "containerd-shim-runc-v2",
+  "conmon",
+  "slirp4netns",
+  "podman pause",
+  "fuse-overlayfs",
+  "passt.avx2",
+  "swtpm",
+  "VBoxXPCOMIPCD",
 ];
 const PROGRAMS = ["node", "sleep", "zsh", "tart", "docker", "com.docker.cli", "Code Helper"];
 

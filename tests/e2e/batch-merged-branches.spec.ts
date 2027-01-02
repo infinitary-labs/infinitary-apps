@@ -5,7 +5,7 @@ import { hostRepo, seedGitHubSignIn, seedRepo, startGitHubStub } from "./githubS
 import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
-import { openGroup, openRecord, recordFrame, taskFact } from "./rails";
+import { openGroup, openRecord, recordCard } from "./rails";
 import { ownBatch, ownBatchPrompt, ownBatchTask, ownBatchTitle } from "./scenarios/ownBatch";
 import { completionAction, showCard } from "./stack";
 import { pressKey } from "./windowKeys";
@@ -21,8 +21,9 @@ const ID = "repo-meterlab";
  * branch's compare page".
  *
  * Crewmates' moves are scripted (`scenarios/ownBatch.ts`); real git supplies their commits, the
- * app's combine and its deletes, and a disposable GitHub serves the project. The app looks once
- * as it starts and then hourly, so a restart brings the next look. The completion signal is the
+ * app's combine and its deletes, and a disposable GitHub serves the project. The app looks at
+ * the project's first pass and then hourly: that pass can end before the task closes or after it,
+ * so a restart brings a look that is surely after. The completion signal is the
  * hosted repository's own branches. Requires desktop Electron and local git, and shares nothing
  * with another test.
  */
@@ -90,7 +91,6 @@ test("a merged change's branch is deleted once its task closed, and an open chan
     await showCard(page(), ownBatchTitle("legend"));
     await pressKey(await completionAction(page(), ownBatchTitle("legend")), "Enter");
     await expect.poll(async () => (await task("legend"))?.status, { timeout: 60_000 }).toBe("done");
-    expect(branches()).toContain(merged);
 
     await launched.close();
     launched = undefined;
@@ -103,7 +103,7 @@ test("a merged change's branch is deleted once its task closed, and an open chan
     await openGroup(page(), "landed");
     await openRecord(page(), done?.key ?? "", done?.id ?? "");
     await expect(
-      taskFact(recordFrame(page()).locator("body"), "change").getByRole("link"),
+      recordCard(page()).locator("[data-record-context]").getByRole("link"),
     ).toHaveAttribute(
       "href",
       `https://github.com/o/meterlab/commit/${hosted("rev-parse", "main")}`,

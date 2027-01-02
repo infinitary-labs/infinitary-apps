@@ -13,6 +13,7 @@ import {
 } from "../../src/shared/i18n/messages.generated";
 import { INTEGRATION_APPROVAL_WORDS } from "../../src/shared/integrations";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
+import { pressAllow } from "./allowMenu";
 import {
   PAGED_REPOSITORY,
   READS_ANYWHERE_MARKER,
@@ -31,6 +32,7 @@ import {
   WRITE_ASK_REASON,
   writeAskCall,
 } from "./apiWriteCases";
+import { reportedTask } from "./crewReport";
 import {
   type ArrangeOptions,
   arrangeSignin,
@@ -75,7 +77,7 @@ import { forgeSigninReads } from "./scenarios/forgeSigninReads";
 import { githubChange } from "./scenarios/githubChange";
 import { mergeWriteGuard } from "./scenarios/mergeWriteGuard";
 import { unsafeDataReader } from "./scenarios/unsafeDataReader";
-import { showCard, shownCard } from "./stack";
+import { expectNoCard, showCard, shownCard } from "./stack";
 import { pressKey, typeInto } from "./windowKeys";
 
 /**
@@ -131,22 +133,7 @@ test("a crewmate on a project kept on this computer reads past the old list thro
   await arrange({ signedIn: true, keptHere: true });
   const title = `notebook ${READS_ANYWHERE_MARKER}`;
   await send(launched.page, `${SPAWN_PROMPT_MARKER} ${title}`);
-  let id = "";
-  await expect
-    .poll(
-      async () => {
-        const task = (
-          await launched.page.evaluate(() => window.infinitary.tasks.board())
-        ).tasks.find((row) => row.title === title);
-        id = task?.id ?? "";
-        return task?.activity;
-      },
-      { timeout: 45_000 },
-    )
-    .toBe("idle");
-  const outcome =
-    (await launched.page.evaluate((taskId) => window.infinitary.tasks.detail(taskId), id))
-      ?.outcome ?? "";
+  const { outcome } = await reportedTask(launched.page, title, STUB_NOTIFICATION_TITLE);
   // The person's notifications, which the old list kept closed, come back as GitHub answered.
   expect(outcome).toContain(STUB_NOTIFICATION_TITLE);
   // A repository listing's next page by repository id is a path the crewmate reads.
@@ -204,10 +191,7 @@ async function writeAskJourney(title: string, evidenceName: string): Promise<str
     await resizeWindow(launched.app, page, { width: 1100, height: 860 });
     await page.screenshot({ path: join(evidence, `${evidenceName}.png`) });
   }
-  await pressKey(
-    card.getByRole("button", { name: INTEGRATION_APPROVAL_WORDS.once, exact: true }),
-    "Enter",
-  );
+  await pressAllow(card, "once");
   await expect.poll(sent, { timeout: 20_000 }).toEqual([request]);
   let id = "";
   await expect
@@ -465,7 +449,8 @@ for (const runtime of READER_RUNTIMES) {
       }),
       "Enter",
     );
-    await expect(readerCard).toBeHidden();
+    // The press leaves the screen at once and is sent only after its time to Undo.
+    await expectNoCard(page, UNSAFE_DATA_READER_CARD.title);
     const followup = (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
       (row) => row.title === UNSAFE_DATA_READER_FOLLOWUP.title,
     );
@@ -551,24 +536,12 @@ for (const signedIn of [true, false]) {
     await arrange({ signedIn });
     const title = `meterlab ${WORKFLOW_DISPATCH_MARKER}`;
     await send(launched.page, `${SPAWN_PROMPT_MARKER} ${title}`);
-    let id = "";
-    await expect
-      .poll(
-        async () => {
-          const task = (
-            await launched.page.evaluate(() => window.infinitary.tasks.board())
-          ).tasks.find((row) => row.title === title);
-          id = task?.id ?? "";
-          return task?.activity;
-        },
-        { timeout: 45_000 },
-      )
-      .toBe("idle");
-    const detail = await launched.page.evaluate(
-      (taskId) => window.infinitary.tasks.detail(taskId),
-      id,
+    const detail = await reportedTask(
+      launched.page,
+      title,
+      signedIn ? '"conclusion": "cancelled"' : "(sign-in)",
     );
-    const outcome = detail?.outcome ?? "";
+    const { id, outcome } = detail;
     // The account-level write is kept for the captain's click, never sent:
     // with the sign-in, as an ask on its connection's approval card; without
     // it, as the crewmate's own write ask.
@@ -595,7 +568,7 @@ for (const signedIn of [true, false]) {
       expect(outcome).toContain('"status": "queued"');
       expect(outcome).toContain('"status": 202');
       expect(outcome).toContain('"conclusion": "cancelled"');
-      expect(detail?.delivery?.ci).not.toBe("green");
+      expect(detail.delivery?.ci).not.toBe("green");
     } else {
       expect(outcome).toContain("(sign-in)");
       expect(github.requests().some((request) => request.includes("/actions/"))).toBe(false);
@@ -622,27 +595,11 @@ test("a crewmate reads a failed job and downloads measurement evidence with the 
   github.serveWorkflowEvidence(headSha);
   const title = `meterlab ${WORKFLOW_EVIDENCE_MARKER}`;
   await send(launched.page, `${SPAWN_PROMPT_MARKER} ${title}`);
-  let id = "";
-  await expect
-    .poll(
-      async () => {
-        const task = (
-          await launched.page.evaluate(() => window.infinitary.tasks.board())
-        ).tasks.find((row) => row.title === title);
-        id = task?.id ?? "";
-        return task?.activity;
-      },
-      { timeout: 45_000 },
-    )
-    .toBe("idle");
-  const detail = await launched.page.evaluate(
-    (taskId) => window.infinitary.tasks.detail(taskId),
-    id,
-  );
-  expect(detail?.outcome).toContain(STUB_JOB_FAILURE_LINE);
-  expect(detail?.outcome).toContain(headSha);
-  expect(detail?.outcome).toContain('"controlSeconds":88.41,"candidateSeconds":86.41,"pairs":5');
-  expect(detail?.outcome).not.toMatch(/gho_|signed=disposable/);
+  const { id, outcome } = await reportedTask(launched.page, title, STUB_JOB_FAILURE_LINE);
+  expect(outcome).toContain(STUB_JOB_FAILURE_LINE);
+  expect(outcome).toContain(headSha);
+  expect(outcome).toContain('"controlSeconds":88.41,"candidateSeconds":86.41,"pairs":5');
+  expect(outcome).not.toMatch(/gho_|signed=disposable/);
   const row = readSavedData(
     userDataDir,
     (db) =>
@@ -663,7 +620,7 @@ test("a crewmate reads a failed job and downloads measurement evidence with the 
     ]),
   );
   await testInfo.attach("workflow-evidence-transcript", {
-    body: `${detail?.outcome}\n\nRequests:\n${github.requests().join("\n")}`,
+    body: `${outcome}\n\nRequests:\n${github.requests().join("\n")}`,
     contentType: "text/plain",
   });
   expect(

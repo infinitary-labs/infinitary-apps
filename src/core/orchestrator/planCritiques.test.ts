@@ -1,15 +1,19 @@
 /**
- * Critique on a ready plan card (#426's plan, part critique-button;
- * docs/delivery-rigor.md, "Critiquing a plan"). The captain's words: the app
- * adds Critique to a ready plan card while no critique is open on the version
- * shown, left of the default so it takes the 2 key, and Critique again once
- * the plan changed; the press closes, approves and files nothing; it starts
+ * Critique on a plan card (#426's plan, part critique-button;
+ * docs/delivery-rigor.md, "Critiquing a plan"). The captain's words: Critique
+ * sits left of the default so it takes the 2 key; it stays on every plan
+ * card, off while a critique runs and Critique again once one finished
+ * (INF-24993's approved plan); the press closes, approves and files nothing; it starts
  * a review child of the planner; the findings go to the planner once; and
- * the card carries one Critique line. INF-16580's part
+ * the card says what the critique found. INF-16580's part
  * critique-sends-card-away, the captain's words: "dismiss the plan card and
  * let it come back when critique is done" - the press takes the card off
  * the stack, says so in its thread and on the feed, and the card comes back
- * once the critique is in.
+ * once the critique is in. INF-22242, the captain's words: "make it more
+ * clear what the outcome of the advise is" - a block opens the card with how
+ * many problems are serious, each in one sentence, what the critic would do
+ * instead, and whether the plan was revised since, on every later version;
+ * running, not run and clear critiques get their own headline.
  */
 
 import { randomBytes } from "node:crypto";
@@ -49,7 +53,8 @@ import { taskResultResponse } from "./answerTaskResponse";
 import { automaticChoice } from "./automaticChoice";
 import { cardChanges } from "./cardChanges";
 import { JOB_BOUND_MS } from "./idleLadder";
-import { critiqueActionFor, critiqueLine, withCritiqueLine } from "./planCritiques";
+import { planCritiqueAction } from "./planCards";
+import { drawnWithCritique } from "./planCritiqueDraw";
 import { PLAN_CRITIQUE_FINDINGS_OPENING } from "./planCritiqueWords";
 
 /** A task view with none of the live facts a board push adds. */
@@ -66,18 +71,38 @@ fakeCrewTimersEachTest();
 // The plan card a critique reads is kept where pasted files are.
 initOverflowDir(scratchDir("plan-critique-overflow-"));
 
-/** The model routing gives the critique; the line names a model without a display name by its id. */
+/** The model routing gives the critique; the block names a model without a display name by its id. */
 const CRITIC_MODEL = "mock-1";
 
 const PLAN = {
   id: "meter-plan",
   title: "Plan: read the meter on its first paint",
   body: "<p>The plan reads the meter once on the first paint.</p>",
+  planParts: [
+    {
+      id: "first-paint",
+      title: "Read the meter on the first paint",
+      goal: "The meter shows its reading on the first paint.",
+      kind: "implement" as const,
+      needs: [],
+    },
+  ],
+  actions: [],
+};
+/** A later version that is no plan: it lists nothing to file and only asks. */
+const QUESTION = {
+  id: PLAN.id,
+  title: PLAN.title,
+  body: "<p>Is the page wanted?</p>",
+  asking: true,
   actions: [
-    { id: "build", label: "Build it", default: true },
-    { id: "later", label: "Save and defer" },
+    { id: "wanted", label: "Add the page", default: true },
+    { id: "unwanted", label: "Leave it out" },
   ],
 };
+/** The plan as it is drawn, with Critique to press, and a version with none. */
+const DRAWN = { ...PLAN, actions: [{ critique: true as const }] };
+const UNOFFERED = { ...PLAN, actions: [] as { critique?: true }[] };
 
 const VERDICT: PlanCritiqueVerdict = {
   verdict: "findings",
@@ -188,25 +213,29 @@ function stacked(card: Parameters<typeof onStage>[0] | undefined): boolean {
   return onStage(card);
 }
 
-describe("Critique on a ready plan card", () => {
-  it("is offered after the plan's own choices, so the footer puts it left of the default", async () => {
-    const h = await planned();
-    const actions = h.shown()?.actions ?? [];
-    // The footer draws the app's ghost Decline first, then the rest in order with the default last.
-    expect(
-      actions.filter((action) => action.variant !== "ghost" && !action.default).at(-1),
-    ).toMatchObject({
-      id: PLAN_CRITIQUE_ACTION,
-      label: m.cardPlanCritique(),
-      critique: true,
+describe("Critique on a plan card", () => {
+  it("sits left of the approval, in the row the app draws whatever the planner wrote", async () => {
+    const h = await planned({
+      ...PLAN,
+      actions: [
+        { id: "build", label: "Build it", default: true },
+        { id: "later", label: "Not now" },
+      ],
     });
-    expect(actions.filter((action) => action.critique)).toHaveLength(1);
-    expect(actions.find((action) => action.default)?.id).toBe("build");
+    expect(h.shown()?.actions.map((action) => action.label)).toEqual([
+      m.cardPlanSaveAndDefer(),
+      m.cardPlanAbandon(),
+      m.cardPlanCritique(),
+      m.cardPlanApproveAndBuild(),
+    ]);
+    expect(h.shown()?.actions.at(-1)).toMatchObject({ id: "approve", default: true, builds: true });
   });
 
-  it("is not offered on a plan card that still asks a question", async () => {
-    const h = await planned({ ...PLAN, asking: true });
-    expect(h.shown()?.actions.some((action) => action.critique)).toBe(false);
+  it("is offered on a plan that also asks a question, and on no card that only asks one", async () => {
+    const offered = async (card: Record<string, unknown>) =>
+      (await planned(card)).shown()?.actions.some((action) => action.critique);
+    expect(await offered({ ...PLAN, asking: true })).toBe(true);
+    expect(await offered(QUESTION)).toBe(false);
   });
 
   it("takes the card off the stack, resolves nothing and starts one critique child of the planner", async () => {
@@ -226,9 +255,14 @@ describe("Critique on a ready plan card", () => {
     expect(critique?.parentId).toBe(h.taskId);
     // The words sent with the press reach the critic's brief.
     expect(critique?.prompt ?? "").toContain("Look hard at part two");
-    // While it runs, the card offers no Critique and says it runs.
-    expect(h.shown()?.actions.some((action) => action.critique)).toBe(false);
-    expect(h.shown()?.body).toContain("data-inf-plan-critique");
+    // While it runs, Critique keeps its place, off with why, and a second press starts nothing.
+    expect(h.shown()?.actions.at(-2)).toMatchObject({ critique: true, off: "critique-running" });
+    h.supervisor.cards.showOpenCard(cardId as string);
+    await tick();
+    expect(h.press()).toEqual({});
+    await tick();
+    expect(h.critiques()).toHaveLength(1);
+    expect(h.shown()?.body).toContain("data-inf-plan-critique-block");
   });
 
   it("writes one started line, with the press's words, in the card's thread and on the feed", async () => {
@@ -423,7 +457,8 @@ describe("Critique on a ready plan card", () => {
       const { posts, back, leave } = await awayOnceRead(async (h) => {
         await h.specs[0]?.onCard?.({ ...PLAN, width: "wide" } as never);
         // The planner's turn has not ended, so the stage still shows the version that was read.
-        expect(h.shown()).toMatchObject({ width: "regular", currentUpdateSeen: true });
+        expect(h.shown()?.width).not.toBe("wide");
+        expect(h.shown()?.currentUpdateSeen).toBe(true);
       });
       leave();
       await back();
@@ -488,7 +523,7 @@ describe("Critique on a ready plan card", () => {
     );
     const card = again.cards.snapshot().find((entry) => entry.taskId === h.taskId);
     expect(stacked(card)).toBe(true);
-    expect(card?.body).toContain(m.cardPlanCritiqueStopped());
+    expect(card?.body).toContain(m.cardCritiqueStopped());
     expect(card?.actions.filter((action) => action.critique)).toHaveLength(1);
   });
 
@@ -593,7 +628,7 @@ describe("Critique on a ready plan card", () => {
     expect(view().flags.needsYou).toBe(false);
   });
 
-  it("opened early, shows its running line and its default still answers the plan", async () => {
+  it("opened early, shows its running block and its default still answers the plan", async () => {
     const h = await planned();
     h.press();
     await briefed(h.critic);
@@ -601,10 +636,31 @@ describe("Critique on a ready plan card", () => {
     h.supervisor.cards.showOpenCard(cardId);
     await tick();
     expect(stacked(h.shown())).toBe(true);
-    expect(h.shown()?.body).toContain(m.cardPlanCritiqueRunning({ model: CRITIC_MODEL }));
-    await h.supervisor.cardActions.act(cardId, "build", "chrome");
+    expect(h.shown()?.body).toContain(m.cardCritiqueRunning({ model: CRITIC_MODEL }));
+    await h.supervisor.cardActions.act(cardId, "approve", "chrome");
     await tick();
     expect(h.resolved()).toBe(1);
+  });
+
+  it("saved to the backlog while its critique runs, stays there and comes back with what the critique found", async () => {
+    const h = await planned();
+    h.press();
+    await briefed(h.critic);
+    const cardId = h.shown()?.id as string;
+    h.supervisor.cards.showOpenCard(cardId);
+    await tick();
+    h.supervisor.cardActions.act(cardId, "save-and-defer", "chrome");
+    await tick();
+    expect(h.tasks.get(h.taskId)?.backlogSince).toEqual(expect.any(Number));
+    await h.verdict();
+    expect(h.tasks.get(h.taskId)?.backlogSince).toEqual(expect.any(Number));
+    expect(h.shown()).toBeUndefined();
+    h.supervisor.hostOps.runTaskOp(h.taskId, "start-task");
+    await tick();
+    expect(h.shown()?.id).toBe(cardId);
+    expect(h.shown()?.body).toContain(
+      m.cardCritiqueFoundBoth({ model: CRITIC_MODEL, serious: 1, worthRaising: "1" }),
+    );
   });
 
   it("keeps the planner's report in the critic's basis, with no review assignment named", async () => {
@@ -649,7 +705,7 @@ describe("Critique on a ready plan card", () => {
     expect(h.critic.promptCalls[0]).not.toContain("the first mate started this critique with");
   });
 
-  it("draws its line and hides Critique without the card reading as revised", async () => {
+  it("draws its block and marks Critique off without the card reading as revised", async () => {
     const h = await planned();
     const before = h.shown();
     if (!before) throw new Error("no plan card");
@@ -662,7 +718,7 @@ describe("Critique on a ready plan card", () => {
     expect(asksTheSame(before, after)).toBe(true);
   });
 
-  it("sends the verdict to the planner once, counts it on the line and closes the critique", async () => {
+  it("sends the verdict to the planner once, says what it found on the card and closes the critique", async () => {
     const h = await planned();
     h.press();
     await briefed(h.critic);
@@ -682,10 +738,12 @@ describe("Critique on a ready plan card", () => {
     expect(told[0]).toContain("F2 (worth-raising");
     expect(h.tasks.get(critique.id)?.status).toBe("done");
     expect(h.shown()?.body).toContain(
-      m.cardPlanCritiqueDone({ model: CRITIC_MODEL, serious: "1", worthRaising: "1" }),
+      m.cardCritiqueFoundBoth({ model: CRITIC_MODEL, serious: 1, worthRaising: "1" }),
     );
-    // A finished critique at this very version offers no Critique until the plan changes.
-    expect(h.shown()?.actions.some((action) => action.critique)).toBe(false);
+    // A finished critique leaves Critique again on the card, at this very version too.
+    const again = h.shown()?.actions.filter((action) => action.critique);
+    expect(again).toMatchObject([{ label: m.cardPlanCritiqueAgain() }]);
+    expect(again?.[0]?.off).toBeUndefined();
     const done = h.shown();
     if (!done) throw new Error("no plan card");
     expect(asksTheSame(running, done)).toBe(true);
@@ -699,7 +757,7 @@ describe("Critique on a ready plan card", () => {
     expect(
       taskResultResponse(card, record, { how: "chose", action: PLAN_CRITIQUE_ACTION }, "captain"),
     ).toBe(false);
-    expect(taskResultResponse(card, record, { how: "chose", action: "build" }, "captain")).toBe(
+    expect(taskResultResponse(card, record, { how: "chose", action: "approve" }, "captain")).toBe(
       true,
     );
     const choice = automaticChoice(card, {
@@ -708,7 +766,7 @@ describe("Critique on a ready plan card", () => {
       allowance: false,
       validationDecision: false,
     });
-    expect(choice?.action.id).toBe("build");
+    expect(choice?.action.id).toBe("approve");
   });
 
   it("is not counted among the plan's own choices by the card lint", () => {
@@ -721,7 +779,7 @@ describe("Critique on a ready plan card", () => {
     expect(lintCardShape({ title: PLAN.title, body: PLAN.body, actions })).toBeUndefined();
   });
 
-  it("offers Critique again once the planner revises the card, and says the critique read an earlier version", async () => {
+  it("offers Critique again once the planner revises the card, and still says what the critique found", async () => {
     const h = await planned();
     h.press();
     await briefed(h.critic);
@@ -734,6 +792,7 @@ describe("Critique on a ready plan card", () => {
     if (!critiqued) throw new Error("no plan card");
     await h.specs[0]?.onCard?.({
       ...PLAN,
+      title: "Plan: read the meter and poll it at once",
       body: "<p>The plan starts the poll at once.</p><details><summary>Critique findings</summary><p>F1 taken.</p></details>",
     } as never);
     await endTurn(h.planner, h.taskId, "Revised the plan.");
@@ -743,50 +802,108 @@ describe("Critique on a ready plan card", () => {
     const revised = h.shown();
     if (!revised) throw new Error("no plan card");
     expect(asksTheSame(critiqued, revised)).toBe(false);
-    expect(h.shown()?.body).toContain(m.cardPlanCritiqueEarlier({ model: CRITIC_MODEL }));
+    const body = h.shown()?.body ?? "";
+    expect(body).toContain("A second read path beside the poll can disagree with it.");
+    expect(body).toContain("Start the poll at once.");
+    expect(body).toContain("The ask names only the dash, not a docs page.");
+    expect(body).toContain(m.cardCritiqueRevised());
     expect(h.resolved()).toBe(0);
   });
 
-  it("draws the line last in the body, just above the reply field, with a dot for its state", () => {
-    const run = { cardId: PLAN.id, version: "v1", at: 0, model: CRITIC_MODEL };
-    const running = critiqueLine({ ...run, state: "running" }, "v1");
-    expect(running).toContain('data-state="running"');
-    expect(running).toContain('class="inf-fact-dot"');
-    const done = critiqueLine(
-      { ...run, state: "done", counts: { serious: 1, worthRaising: 0 } },
-      "v1",
-    );
-    expect(done).toContain('data-state="warn"');
-    expect(
-      critiqueLine({ ...run, state: "done", counts: { serious: 0, worthRaising: 2 } }, "v1"),
-    ).toContain('data-state="ok"');
-    expect(
-      critiqueLine({ ...run, state: "done", counts: { serious: 1, worthRaising: 0 } }, "v0"),
-    ).toContain('data-state="idle"');
-    // A line drawn after the plan's parts before moves to the end, and is drawn once.
-    const parts = "<details><summary>Parts</summary><p>Part one.</p></details>";
-    const body = `<p>The plan.</p>${running}${parts}\n`;
-    expect(withCritiqueLine(body, done)).toBe(`<p>The plan.</p>${parts}${done}`);
+  it("keeps what the critique found when the planner answers by asking a question, with no Critique to press", async () => {
+    const h = await planned();
+    h.press();
+    await briefed(h.critic);
+    await h.verdict();
+    await h.specs[0]?.onCard?.(QUESTION as never);
+    await endTurn(h.planner, h.taskId, "Asked about the page.");
+    await tick();
+    expect(h.shown()?.body).toContain("A second read path beside the poll can disagree with it.");
+    expect(h.shown()?.actions.some((action) => action.critique)).toBe(false);
+    // The captain answers, and the next ready version carries it too and offers Critique again.
+    const cardId = h.shown()?.id as string;
+    h.supervisor.cardActions.replyToCard(cardId, "No, drop the page.");
+    await tick();
+    await h.specs[0]?.onCard?.({
+      ...PLAN,
+      body: "<p>The plan drops the page.</p>",
+      reply: "The plan has no page now.",
+      answersMessage: askedOn(h.supervisor, cardId),
+    } as never);
+    await endTurn(h.planner, h.taskId, "Revised the plan.");
+    await tick();
+    expect(h.shown()?.body).toContain("The plan drops the page.");
+    expect(h.shown()?.body).toContain("A second read path beside the poll can disagree with it.");
+    expect(h.shown()?.actions.filter((action) => action.critique)).toMatchObject([
+      { label: m.cardPlanCritiqueAgain() },
+    ]);
   });
 
-  it("says on the line why a critique did not run, and offers Critique again at once", () => {
+  it("follows a critique still running onto a version that asks a question", async () => {
+    const h = await planned();
+    h.press();
+    await briefed(h.critic);
+    await h.specs[0]?.onCard?.(QUESTION as never);
+    await tick();
+    expect(h.shown()?.body).toContain(m.cardCritiqueRunning({ model: CRITIC_MODEL }));
+    await h.verdict();
+    expect(h.shown()?.body).toContain("A second read path beside the poll can disagree with it.");
+    expect(h.shown()?.body).toContain(m.cardCritiqueChangedWhileRead());
+  });
+
+  it("opens the card, above the planner's words, and takes off what the app drew before", () => {
+    const run = { cardId: PLAN.id, version: "v1", at: 0, model: CRITIC_MODEL };
+    const card = { ...DRAWN, body: "<p>The plan.</p>" };
+    const running = drawnWithCritique(card, { ...run, state: "running" }, "v1").body;
+    expect(running).toMatch(/^<section [^>]*data-state="running">/);
+    expect(running.endsWith("</section><p>The plan.</p>")).toBe(true);
+    // A card saved before the block carries the old line at its end.
+    const saved = `${running}<p class="inf-plan-critique" data-inf-plan-critique data-state="ok">Critique: done.</p>`;
+    const found = { ...run, state: "done" as const, findings: VERDICT.findings };
+    const done = drawnWithCritique({ ...card, body: saved }, found, "v1").body;
+    expect(done.match(/<section/g)).toHaveLength(1);
+    expect(done).not.toContain(m.cardCritiqueRunning({ model: CRITIC_MODEL }));
+    expect(done.endsWith("</section><p>The plan.</p>")).toBe(true);
+  });
+
+  it("shows a long finding's first sentence and folds the rest with what the critic would do instead", () => {
+    const [first] = VERDICT.findings;
+    if (!first) throw new Error("no finding");
+    const rest = `The poll starts after the window shows, ${"and the read waits for it, ".repeat(8)}so both run.`;
     const run = {
       cardId: PLAN.id,
       version: "v1",
-      state: "not-run" as const,
+      state: "done" as const,
       at: 0,
+      findings: [{ ...first, sentence: `${first.sentence} ${rest}` }],
     };
-    expect(critiqueLine({ ...run, notRun: "no-model" }, "v1")).toContain(
-      m.cardPlanCritiqueNoModel(),
+    const { body } = drawnWithCritique({ ...DRAWN, body: "" }, run, "v1");
+    const [open = "", fold = ""] = body.split("<details>");
+    expect(open).toContain(first.sentence);
+    expect(open).not.toContain("The poll starts after");
+    expect(fold).toContain(rest);
+    expect(fold).toContain(first.instead);
+    // No model on the record: the sentence names the critic.
+    expect(open).toContain(`${m.cardCritiqueCritic()} found 1 serious problem`);
+  });
+
+  it("says why a critique did not run, and offers Critique again at once", () => {
+    const run = { cardId: PLAN.id, version: "v1", state: "not-run" as const, at: 0 };
+    const drawn = (more: object, card: typeof UNOFFERED = DRAWN) =>
+      drawnWithCritique(card, { ...run, ...more }, "v1").body;
+    const noModel = drawn({ notRun: "no-model" });
+    expect(noModel).toContain(m.cardCritiqueNotRun());
+    expect(noModel).toContain(m.cardCritiqueNoModel());
+    expect(noModel).toContain(m.cardCritiquePressAgain());
+    expect(drawn({ notRun: "stopped" })).toContain(m.cardCritiqueStopped());
+    expect(drawn({ notRun: "blocked", why: "the card file was empty" })).toContain(
+      m.cardCritiqueBlocked({ reason: "the card file was empty." }),
     );
-    expect(critiqueLine({ ...run, notRun: "stopped" }, "v1")).toContain(
-      m.cardPlanCritiqueStopped(),
-    );
-    expect(
-      critiqueLine({ ...run, notRun: "blocked", why: "the card file was empty" }, "v1"),
-    ).toContain(m.cardPlanCritiqueBlocked({ reason: "the card file was empty" }));
-    expect(critiqueActionFor({ ...run, notRun: "failed" }, "v1")?.label).toBe(m.cardPlanCritique());
-    expect(critiqueActionFor({ ...run, state: "running" }, "v1")).toBeUndefined();
+    // A version that is no plan has no Critique to press.
+    expect(drawn({ notRun: "no-model" }, UNOFFERED)).not.toContain(m.cardCritiquePressAgain());
+    const offer = planCritiqueAction({ ...run, notRun: "failed" });
+    expect(offer.label).toBe(m.cardPlanCritique());
+    expect(offer.off).toBeUndefined();
   });
 
   it("closes a critique that reports no verdict as not run, and offers Critique again", async () => {
@@ -805,7 +922,7 @@ describe("Critique on a ready plan card", () => {
       notRun: "failed",
     });
     expect(h.tasks.get(critique.id)?.status).toBe("done");
-    expect(h.shown()?.body).toContain(m.cardPlanCritiqueFailed());
+    expect(h.shown()?.body).toContain(m.cardCritiqueFailed());
     expect(h.shown()?.actions.filter((action) => action.critique)).toHaveLength(1);
     // A critique that did not run brings the card back at once.
     expect(stacked(h.shown())).toBe(true);
@@ -835,20 +952,24 @@ describe("Critique on a ready plan card", () => {
   });
 
   it("keeps the card's marked yes on the offer the redrawn card shows", async () => {
-    const h = await planned({
-      ...PLAN,
-      allows: { action: "build", covers: "Build the plan's parts." },
-    });
+    const h = await planned();
+    h.press();
+    await briefed(h.critic);
+    // A plan card asks no consent of its own, so the yes is on a question the critique still follows.
+    await h.specs[0]?.onCard?.({
+      ...QUESTION,
+      allows: { action: "wanted", covers: "Add the page." },
+    } as never);
+    await tick();
     const offerOf = () =>
       h.tasks
         .get(h.taskId)
         ?.delivery?.allowanceOffers?.find((entry) => entry.card === h.shown()?.id);
     expect(offerOf()?.offer).toBe(h.shown()?.offerId);
     const before = h.shown()?.offerId;
-    h.press();
-    await briefed(h.critic);
+    await h.verdict();
     expect(h.shown()?.offerId).not.toBe(before);
-    expect(offerOf()).toMatchObject({ offer: h.shown()?.offerId, action: "build" });
+    expect(offerOf()).toMatchObject({ offer: h.shown()?.offerId, action: "wanted" });
   });
 
   it("starts no critique on a model no sign-in serves", async () => {
@@ -933,7 +1054,7 @@ describe("Critique on a ready plan card", () => {
       reviewId: h.critiques()[0]?.id,
       model: CRITIC_MODEL,
     });
-    expect(h.shown()?.body).toContain(m.cardPlanCritiqueRunning({ model: CRITIC_MODEL }));
+    expect(h.shown()?.body).toContain(m.cardCritiqueRunning({ model: CRITIC_MODEL }));
   });
 
   // Issue #2004's accepted fix: "receipt and sort must agree in every case". The
@@ -967,7 +1088,7 @@ describe("Critique on a ready plan card", () => {
       state: "not-run",
       notRun: "no-model",
     });
-    expect(h.shown()?.body).toContain(m.cardPlanCritiqueNoModel());
+    expect(h.shown()?.body).toContain(m.cardCritiqueNoModel());
     expect(h.shown()?.actions.filter((action) => action.critique)).toHaveLength(1);
     expect(stacked(h.shown())).toBe(true);
   });
@@ -984,7 +1105,7 @@ describe("Critique on a ready plan card", () => {
       state: "not-run",
       notRun: "no-model",
     });
-    expect(h.shown()?.body).toContain(m.cardPlanCritiqueNoModel());
+    expect(h.shown()?.body).toContain(m.cardCritiqueNoModel());
   });
 
   it("names the model the critique ran on when routing chose none", async () => {
@@ -1001,7 +1122,7 @@ describe("Critique on a ready plan card", () => {
     await reportTurn(h.critic, critique.id, "Critiqued the plan.");
     await tick();
     expect(h.shown()?.body).toContain(
-      m.cardPlanCritiqueDone({ model: CRITIC_MODEL, serious: "1", worthRaising: "1" }),
+      m.cardCritiqueFoundBoth({ model: CRITIC_MODEL, serious: 1, worthRaising: "1" }),
     );
   });
 });

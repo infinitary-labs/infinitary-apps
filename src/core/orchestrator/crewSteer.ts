@@ -18,6 +18,7 @@ import type { LiveRunFacts } from "../placed/graphicsRunNotice";
 import type { SecretAnswerFacts, SecretUseConsent } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { LOCAL_MACHINE_ID, type ModelSession, type SessionEvent } from "../session/session";
+import { FROM_FIRSTMATE } from "../storage/inboxStore";
 import { withoutOutsideWords } from "../storage/outsideDataScrub";
 import type { TaskRecord } from "../storage/taskRecords";
 import { entryNote, inputNote } from "../tasks/crewTranscript";
@@ -45,6 +46,7 @@ import {
 } from "./handedPictures";
 import { isCaptainGuidance } from "./mergeAuthorization";
 import { crewmateFiles, filesRefusal, pictureHost, pictureSetRefusal } from "./messageHandover";
+import { folderGone, folderGoneText } from "./missingFolder";
 import type { CardAuthorLane } from "./namedTaskWakes";
 import { HANDOVER_UPDATE_REFUSED, handOverFiles, handOverMore } from "./pictureHandover";
 import { markNoticesRead } from "./priorityNotice";
@@ -225,8 +227,9 @@ export class CrewSteer {
   }
 
   /**
-   * A task's running heavy run is far over its ask or fills the graphics chip
-   * (docs/heavy-runs.md, "A run past its ask"): its crewmate hears each name once.
+   * A task's running heavy run is far over its ask or fills the graphics chip, or
+   * its download fills the link (docs/heavy-runs.md, "A run past its ask";
+   * docs/helper/network-use.md): its crewmate hears each name once.
    */
   async heavyRunOverAsk(taskId: string, wake: TypedWake & { facts: LiveRunFacts }): Promise<void> {
     if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
@@ -554,7 +557,8 @@ export class CrewSteer {
    * conversation to resume, but its brief is moments away, so a message
    * waits on its lane like one to a task that waits to start. A start that
    * fails leaves it open for its retry, the lane kept; one cut short by a
-   * quit is returned at the next launch (`releaseUnstartedDispatches`).
+   * quit is returned at the next launch (`releaseUnstartedDispatches`). One left
+   * running with no crewmate keeps its message the same way (`UnsavedWrites`).
    * Kept apart from `waitsToStart`, whose hand-over waits on `nextStart`,
    * which a start not run by `dispatchQueuedTask` or `runBehind` never
    * ends.
@@ -563,8 +567,8 @@ export class CrewSteer {
     return (
       record.kind === "work" &&
       record.status === "active" &&
-      record.activity === "starting" &&
-      !record.sessionFile
+      ((record.activity === "starting" && !record.sessionFile) ||
+        this.core.unsaved.leftRunning(record))
     );
   }
 
@@ -589,6 +593,8 @@ export class CrewSteer {
       return `Task ${taskId} has no session to resume. Spawn a follow-up instead.`;
     const retired = this.core.sessions.retiredProviderOf(taskId);
     if (retired) return retiredResumeText(taskId, retired);
+    if (folderGone(record, this.core.options.tasks))
+      return folderGoneText(record, actor === "captain" ? "captain" : "tool");
     return undefined;
   }
 
@@ -612,6 +618,7 @@ export class CrewSteer {
     source: Parameters<CrewSteer["steerCrewmate"]>[3] = {},
   ): Promise<void> {
     const checked = this.checkSteer(taskId, "firstmate", source);
+    this.settleRecord(taskId);
     const refused = this.steerRefusal(taskId, "firstmate");
     if (refused) throw new Error(refused);
     // What only the source task decides answers now, even while the target
@@ -866,6 +873,14 @@ export class CrewSteer {
     });
   }
 
+  /** What a refused write left waiting is tried first; a task that waits to close takes nothing. */
+  private settleRecord(taskId: string): void {
+    const { unsaved } = this.core;
+    unsaved.retry(taskId);
+    if (unsaved.waits(taskId, "close"))
+      throw new Error(`Task ${taskId} is closing. Spawn a follow-up crewmate instead.`);
+  }
+
   /** A steer recorded on the task's lane, its pictures past those that ride counted on its row as still crossing. */
   private async steerRecorded(
     taskId: string,
@@ -890,6 +905,7 @@ export class CrewSteer {
     attachments: readonly AttachmentRef[] | undefined,
     onRecorded?: (inboxId: number, durable: WakeBody) => void,
   ): Promise<SteerDelivery> {
+    this.settleRecord(taskId);
     let message = renderWake(body);
     // A reply the captain typed under a card: the record reads the captain's words in the message.
     const words = replyWordsSpan(body);
@@ -1073,7 +1089,13 @@ export class CrewSteer {
         message = renderWake(durable);
         notice = "";
       }
-      if (response?.mode !== "expected") return this.enqueueSteer(taskId, durable);
+      // A card's outcome steered as the first mate's is no message of theirs.
+      if (response?.mode !== "expected")
+        return this.enqueueSteer(
+          taskId,
+          durable,
+          given.actor === "firstmate" && given.via !== "card",
+        );
       const requested = this.core.options.inbox.requestResponse(
         taskId,
         renderWake(body),
@@ -1119,7 +1141,8 @@ export class CrewSteer {
         if (sentByHost) this.tellBacklogNews(taskId, message);
         return "recorded-held";
       }
-      if (task.turn.busy && !task.turn.running) {
+      // Before its prompt, or after a turn whose end waits to be saved, nothing reads a steer.
+      if (task.turn.busy && (!task.turn.running || this.core.unsaved.waits(taskId, "end"))) {
         const id = enqueue();
         task.queuedSteers.push({ inboxId: id, since: this.core.now() });
         this.recordSteer(taskId, message, source, "queued-next-turn", id);
@@ -1160,8 +1183,9 @@ export class CrewSteer {
         }
         this.core.options.inbox.markDelivered([id]);
         this.announceReach(taskId);
+        const text = message + notice + this.core.sessions.recordBeside(taskId, id);
         // Handled when the turn it landed in ends: ack rides turnComplete.
-        const steered = this.steerIntoTurn(task, task.session, message + notice, [id], liveImages)
+        const steered = this.steerIntoTurn(task, task.session, text, [id], liveImages)
           .then((): SteerDelivery => {
             this.recordSteer(taskId, message, source, "mid-turn", id);
             this.noteRead(task, [id]);
@@ -1281,6 +1305,8 @@ export class CrewSteer {
     if (record?.status !== "active" || record.backlogSince == null) return;
     const once = `backlog-news:${record.backlogSince}`;
     if (this.core.options.inbox.woken(taskId, once)) return;
+    // A saved plan waits for the captain alone; its crewmate reads the news once it reopens.
+    if (this.core.cards.putOffs.savedOn(taskId).length > 0) return;
     this.core.routeCrewEvent(
       taskId,
       {
@@ -1301,12 +1327,15 @@ export class CrewSteer {
 
   /**
    * A steer's durable row. A host steer that goes out once per fact (the
-   * check watch's) records its name with the row (`enqueueSteerOnce`).
+   * check watch's) records its name with the row (`enqueueSteerOnce`), and
+   * so does one the app sends for the first mate (a kept direction): that is
+   * no question of theirs, so it never carries their mark.
    */
-  private enqueueSteer(taskId: string, body: WakeBody): number {
+  private enqueueSteer(taskId: string, body: WakeBody, fromFirstmate: boolean): number {
+    const { inbox } = this.core.options;
     return typeof body !== "string" && body.once !== undefined
-      ? this.core.options.inbox.enqueueSteerOnce(taskId, { ...body, once: body.once })
-      : this.core.options.inbox.enqueue(taskId, body);
+      ? inbox.enqueueSteerOnce(taskId, { ...body, once: body.once })
+      : inbox.enqueue(taskId, body, undefined, fromFirstmate ? FROM_FIRSTMATE : undefined);
   }
 
   /**
@@ -1367,8 +1396,8 @@ export class CrewSteer {
     const input = candidates.length === 1 ? candidates[0] : undefined;
     if (!input) return;
     task.turn.noteHeard(input);
-    task.heardRows ??= new Set();
-    for (const row of input.rows) task.heardRows.add(row);
+    task.heardRows ??= new Map();
+    for (const row of input.rows) task.heardRows.set(row, this.core.now());
     markNoticesRead(this.core.options.inbox, input.rows);
     input.taken?.();
     // A prompt an earlier run handed has no words here: its read places it by its entry alone, and
@@ -1422,8 +1451,7 @@ export class CrewSteer {
     task.handedInputs = [...(task.handedInputs ?? []), input];
     for (const id of ids) this.steeringRows.add(id);
     try {
-      if (images) await session.steer(text, images, order);
-      else if (order) await session.steer(text, undefined, order);
+      if (images || order) await session.steer(text, images, order);
       else await session.steer(text);
     } catch (caught) {
       // A kept steer still reaches this turn once its computer is back: its rows stay the turn's.
@@ -1726,7 +1754,8 @@ export class CrewSteer {
     also: Pick<InterruptSource, "switching"> = {},
   ): Promise<CrewSendResult> {
     const task = this.core.tasks.get(taskId);
-    if (!task?.turn.busy) {
+    // The tab offers Stop by the record, which can say it runs with no crewmate behind it.
+    if (!(task ? task.turn.busy : this.core.unsaved.saysRunning(taskId))) {
       return { ok: false, text: "Its turn is not running." };
     }
     try {

@@ -16,6 +16,7 @@ import { type ClientClaudeAccess, carriedAccess } from "./claudeAccess";
 import { claudeEnvFor, compareVersions } from "./claudeCli";
 import { type ClaudeClientExit, claudeClientSpawn } from "./claudeClientProcess";
 import {
+  CLAUDE_HIDDEN_BUNDLED_SKILLS,
   CLAUDE_REMOVED_CLIENT_TOOLS,
   CLAUDE_WEB_SEARCH_TOOL,
   claudeKeptClientSkills,
@@ -24,6 +25,11 @@ import {
   claudeWebSearchResults,
 } from "./claudeClientTools";
 import { CLAUDE_FENCED_TOOLS, claudeFenceHook } from "./claudeFence";
+import {
+  type ClaudeHelperRulesHooks,
+  claudeHelperRulesHooks,
+  claudeNamesFolds,
+} from "./claudeHelperRules";
 import {
   asClientHook,
   asClientPrompt,
@@ -95,9 +101,9 @@ export const CLAUDE_SESSION_ENV = {
  * with a "Generated with Claude Code" line; empty text hides both
  * (`claudeAttribution.integration.test.ts`). Flag settings are the app's
  * own layer, so the person's own Claude settings stay unread, but for the
- * token command, address and gateway headers a session is handed
- * (`claudeAccess.ts`) and the proxy and certificate authority in its
- * environment (`claudeNetwork.ts`).
+ * keys a session is handed (`ClaudeAccessSettings` in `claudeAccess.ts`) and
+ * the proxy, certificate authority and privacy choices in its environment
+ * (`claudePersonEnv.ts`).
  */
 export const CLAUDE_CODING_SETTINGS = { attribution: { commit: "", pr: "" } } as const;
 
@@ -234,7 +240,7 @@ type ClaudeSessionOptionsInput = {
   /** The account's config folder, which the client's environment names (`claudeEnvFor`). */
   configDir?: string;
   executable: string | undefined;
-  /** The client's version, where it was read (`claudeFreesTurn`). */
+  /** The client's version, where it was read (`claudeFreesTurn`, `claudeNamesFolds`). */
   clientVersion?: string;
   stderr: (data: string) => void;
   /**
@@ -243,9 +249,10 @@ type ClaudeSessionOptionsInput = {
    */
   exit?: ClaudeClientExit;
   /**
-   * The person's own Claude Code token command, address and gateway headers,
-   * the only keys of their settings a session is handed (`claudeAccess.ts`);
-   * their usage reporting setup goes to the app's receiver instead
+   * The keys of the person's own Claude Code settings a session is handed
+   * (`ClaudeAccessSettings` in `claudeAccess.ts`). Their proxy, certificate
+   * authority and other privacy choices come in `env` (`claudePersonEnv.ts`),
+   * and their usage reporting setup goes to the app's receiver
    * (`claudeReporting.ts`).
    */
   access?: ClientClaudeAccess;
@@ -347,7 +354,8 @@ function toolServer(
  * of one by its own name (`claudeToolNameHint`), and, while hooks are on
  * beside a staged skill, the gate that refuses a skill declaring hooks
  * (`claudeSkillHooksGate`), and the session's own summary instructions
- * before each fold (`claudeSummaryInstructions`). The client asks the app's
+ * before each fold (`claudeSummaryInstructions`), and the rules each helper
+ * is given as it starts and keeps when its own conversation folds (`claudeHelperRulesHooks`). The client asks the app's
  * own hooks even with `disableAllHooks`: that switch turns off the hooks
  * settings, plugins and skills declare.
  */
@@ -384,6 +392,7 @@ function sessionHooks(
   afterGate?: HookCallback,
   summaryInstructions?: string,
   inside?: Pick<ClaudeInsideTools, "before" | "answered">,
+  helperRules?: ClaudeHelperRulesHooks,
 ): Pick<Options, "hooks"> {
   // Every hook hears a call the app's tools run as the client's own, so none judges a name it does not know.
   const heard = (hook: HookCallback) =>
@@ -395,9 +404,14 @@ function sessionHooks(
     ...(toolGate ? [toolGate] : []),
     ...(actionGate ? [actionGate] : []),
     ...(shellFolder ? [shellFolder] : []),
+    ...(helperRules?.calls ?? []),
   ].map(heard);
   // These two read the name as it came, which says whether the client sent the call inside.
   if (inside) gates.unshift(claudeInsideGate, inside.before);
+  const folds = [
+    ...(summaryInstructions ? [claudeSummaryInstructions(summaryInstructions)] : []),
+    ...(helperRules?.folds ?? []),
+  ];
   const hooks: NonNullable<Options["hooks"]> = {
     ...(gates.length > 0
       ? { PreToolUse: [{ hooks: gates, timeout: GATE_HOOK_TIMEOUT_SECONDS }] }
@@ -408,9 +422,8 @@ function sessionHooks(
     ...(afterGate
       ? { PostToolUse: [{ hooks: [heard(afterGate)], timeout: GATE_HOOK_TIMEOUT_SECONDS }] }
       : {}),
-    ...(summaryInstructions
-      ? { PreCompact: [{ hooks: [claudeSummaryInstructions(summaryInstructions)] }] }
-      : {}),
+    ...(folds.length > 0 ? { PreCompact: [{ hooks: folds }] } : {}),
+    ...(helperRules?.starts.length ? { SubagentStart: [{ hooks: helperRules.starts }] } : {}),
   };
   return Object.keys(hooks).length > 0 ? { hooks } : {};
 }
@@ -475,11 +488,12 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         ...(input.exit ? { exit: input.exit } : {}),
       }),
       // The account's own login and nothing ambient, the person's own token
-      // command, address and gateway headers, none of their Claude notes,
-      // plus the session state events the settle rule reads, the output
-      // bound, for the seat none of the client's per-turn extras, and for a
-      // coding session the longest command time limit and, on a client that
-      // keeps it, the time a command may hold the turn.
+      // command, address, its key, gateway headers, proxy, certificate
+      // authority and privacy choices, none of their Claude notes, plus the
+      // session state events the settle rule reads, the output bound, for the
+      // seat none of the client's per-turn extras, and for a coding session
+      // the longest command time limit and, on a client that keeps it, the
+      // time a command may hold the turn.
       env: {
         ...claudeSessionEnv(input.env, input.configDir),
         ...access.env,
@@ -494,12 +508,13 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       },
       // The person's own Claude configuration is not the app's: a session
       // imports no settings source on any machine. Of the person's own
-      // settings only the token command, address and gateway headers reach
-      // it (`carriedAccess`), a company's usage reporting setup is passed on
-      // by the app's receiver (`claudeReporting.ts`), their proxy and
-      // certificate authority come through `claudeNetwork.ts`, and an
-      // organization's
-      // managed settings reach the client whatever this says. Nor is a
+      // settings only the token command, address, its key, gateway headers and
+      // choice about the check of each site it reads reach it
+      // (`carriedAccess`), a company's usage reporting setup is passed on by
+      // the app's receiver (`claudeReporting.ts`), their proxy, certificate
+      // authority and other privacy choices come through
+      // `claudePersonEnv.ts`, and an organization's managed settings reach
+      // the client whatever this says. Nor is a
       // project's configuration the app's: its settings
       // file would bring its hooks, permission rules and environment, so a
       // coding session is handed its working copy's instructions and skills
@@ -612,6 +627,10 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         ...claudeCompactionSettings(compactionNow(spec.compaction) ?? SESSION_COMPACTION),
         ...(coding ? CLAUDE_CODING_SETTINGS : {}),
         ...(hooksOff ? { disableAllHooks: true } : {}),
+        // The `skills` list above reaches the crewmate alone; this reaches its helpers too.
+        ...(coding && !fenced && !project?.keepAllSkills
+          ? { skillOverrides: CLAUDE_HIDDEN_BUNDLED_SKILLS }
+          : {}),
         ...(input.mode === "auto" && input.autoReview ? autoModeSettings(input.autoReview) : {}),
       },
       // The app's tools are its own and typed, and a coding session works
@@ -656,6 +675,9 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         attachment.actionGate?.after,
         spec.summaryInstructions,
         inside,
+        coding && !fenced
+          ? claudeHelperRulesHooks(spec.helpers, project, claudeNamesFolds(input.clientVersion))
+          : undefined,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }
@@ -675,8 +697,9 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       ...(input.exit ? { exit: input.exit } : {}),
     }),
     // The account's own login and nothing ambient, the person's own token
-    // command, address and gateway headers, none of their Claude notes, plus
-    // the output bound.
+    // command, address, its key, gateway headers, proxy, certificate
+    // authority and privacy choices, none of their Claude notes, plus the
+    // output bound.
     env: {
       ...claudeSessionEnv(input.env, input.configDir),
       ...access.env,
@@ -689,8 +712,9 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
     },
     settings: { ...access.settings, ...CLAUDE_COMPACTION_SETTINGS },
     // The person's own Claude configuration is not the app's, but for the
-    // token command, address and gateway headers above and the proxy and
-    // certificate authority in the environment (`claudeNetwork.ts`).
+    // access settings above (`carriedAccess`) and the proxy, certificate
+    // authority and privacy choices in the environment
+    // (`claudePersonEnv.ts`).
     settingSources: [],
     // The spec's instruction is the only system prompt the app supplies: no
     // preset (the client still adds its identity line).

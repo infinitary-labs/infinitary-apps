@@ -12,6 +12,7 @@ import {
   type PastedText,
   typingSlashCommand,
 } from "@shared/composer";
+import { FACT_GAP } from "@shared/factGap";
 import { currentDirection } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { cutText } from "@shared/textCut";
@@ -47,6 +48,8 @@ import {
   CallRow,
   type ControlKeys,
   InterruptButton,
+  type OtherCallFace,
+  OtherCallRow,
 } from "./CallControls";
 
 const vicoS = {
@@ -250,14 +253,16 @@ export type VoiceInputProps = {
   files?: FileIntake;
   /**
    * Calls with the first mate (docs/live-voice.md): the Call button at the
-   * end of the empty box and, while `face` is on, the row the box grows by.
-   * Absent, the input offers no call.
+   * end of the empty box and, while `face` or `other` is on, the row the box
+   * grows by in the button's place. Absent, the input offers no call.
    */
   call?: {
     /** Null while no call may start, as during any field's recording: the button is not drawn. */
     onCall: (() => void) | null;
     keys?: ControlKeys;
     face: CallFace | null;
+    /** A call on another device, null while none is or `face` is on. */
+    other: OtherCallFace | null;
     /** What the row says while muted: how the captain opens the microphone again. */
     mutedWords: string;
   };
@@ -267,6 +272,11 @@ export type VoiceInputProps = {
    * one to interrupt and no room is kept for it.
    */
   interrupt?: { onInterrupt: () => void; stopping: boolean } | undefined;
+  /**
+   * At rest beside a card on a phone: one line whatever the draft holds, with
+   * no Add files and no row above or below the text but its attachments.
+   */
+  oneLine?: boolean;
 };
 
 /** The field stops growing here and scrolls inside (design skill, "Shape"). */
@@ -302,13 +312,21 @@ function HintLine({ id, hint }: { id: string; hint: ComposerHint }) {
         color: hint === "too-long" ? "var(--fg-2)" : "var(--fg-3)",
       }}
     >
-      {composerHint(hint, thisDesktop().keys).map((part, i) =>
+      {composerHint(hint, thisDesktop().keys).map((part, i, parts) =>
         "key" in part ? (
           // biome-ignore lint/suspicious/noArrayIndexKey: a fixed sentence, never reordered
           <KeyCap key={i}>{part.key}</KeyCap>
         ) : (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed sentence, never reordered
-          <span key={i}>{part.words}</span>
+          <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: a fixed sentence, never reordered
+            key={i}
+            // Room after a key's own words, so the next key reads as another choice.
+            style={
+              i > 0 && i < parts.length - 1 ? { marginInlineEnd: "var(--space-2)" } : undefined
+            }
+          >
+            {part.words}
+          </span>
         ),
       )}
     </span>
@@ -487,7 +505,7 @@ export function PastedTextChip({
         </span>
       }
       name={name}
-      meta={paste.name ? `${fileSizeWords(bytes)} · ${FILE_WORDS.ready}` : pasteMeta}
+      meta={paste.name ? `${fileSizeWords(bytes)}${FACT_GAP}${FILE_WORDS.ready}` : pasteMeta}
       removeLabel={PASTED_TEXT_WORDS.remove(lines, paste.name)}
       removeOff={sending}
       onRemove={onRemove}
@@ -508,7 +526,7 @@ export function PastedTextChip({
           name={openedName}
           size={
             paste.name
-              ? `${m.composerLines({ count: lines })} · ${fileSizeWords(bytes)}`
+              ? `${m.composerLines({ count: lines })}${FACT_GAP}${fileSizeWords(bytes)}`
               : pasteMeta
           }
           // A lone carriage return draws as a space, so the reader breaks lines where the chip
@@ -569,7 +587,7 @@ export function AttachedFileChip({ file, onRemove }: { file: AttachedFile; onRem
         </span>
       }
       name={file.name}
-      meta={`${fileSizeWords(file.bytes)} · ${file.reference ? FILE_WORDS.staysOnComputer : FILE_WORDS.ready}`}
+      meta={`${fileSizeWords(file.bytes)}${FACT_GAP}${file.reference ? FILE_WORDS.staysOnComputer : FILE_WORDS.ready}`}
       removeLabel={PASTED_TEXT_WORDS.remove(0, file.name)}
       onRemove={onRemove}
     />
@@ -617,6 +635,7 @@ export function VoiceInput({
   files,
   call,
   interrupt,
+  oneLine = false,
 }: VoiceInputProps) {
   const recording = mode === "recording";
   const text = value ?? "";
@@ -646,10 +665,11 @@ export function VoiceInput({
   const multiLine = text.includes("\n") || wrapped || hasChips;
   // A slash command being typed shows the foot row, whose hint names it.
   const slash = typingSlashCommand(text);
-  const foot = multiLine || recording || slash || replacing;
+  const foot = recording || (!oneLine && (multiLine || slash || replacing));
   const onCall = call?.face != null;
+  const callAnywhere = onCall || call?.other != null;
   // The Call button stands where Submit does, while there is nothing to send.
-  const startCall = !onCall && !foot && !disabled && !sendable ? call?.onCall : null;
+  const startCall = !callAnywhere && !foot && !disabled && !sendable ? call?.onCall : null;
   const rightToLeft = currentDirection() === "rtl";
   const column = SEND_SIZE + ROW_GAP;
   // The text keeps the clear width at every height, so no line re-wraps when
@@ -658,7 +678,7 @@ export function VoiceInput({
   // placeholder centers on the input; the Call button fills that column itself.
   const endPad = foot
     ? FIELD_PAD + column * (interrupt ? 2 : 1)
-    : files && !disabled && text === "" && !startCall
+    : files && !disabled && !oneLine && text === "" && !startCall
       ? FIELD_PAD + column
       : FIELD_PAD;
   // Over the empty field's end, the button moves nothing as it comes and goes.
@@ -756,7 +776,7 @@ export function VoiceInput({
       data-file-drop={drop.over ? "over" : files ? "ready" : undefined}
       {...drop.handlers}
     >
-      {replacing && !recording && (
+      {replacing && !recording && !oneLine && (
         <div
           data-voice-input-replaces=""
           style={{
@@ -816,7 +836,7 @@ export function VoiceInput({
           padding: "var(--space-3) 0",
         }}
       >
-        {files && !recording && !disabled ? (
+        {files && !recording && !disabled && !oneLine ? (
           // Held to the line's height, so the one-line pill never grows.
           <span style={{ display: "flex", margin: "calc(-1 * var(--space-1)) 0" }}>
             <AddFilesButton intake={files} />
@@ -836,7 +856,7 @@ export function VoiceInput({
           disabled={disabled}
           value={text}
           onChange={onChange}
-          lineCap={LINE_CAP}
+          lineCap={oneLine ? 1 : LINE_CAP}
           frame={shellEl}
           frameMaxHeight={maxHeight}
           recording={recording}
@@ -957,6 +977,8 @@ export function VoiceInput({
           mutedWords={call.mutedWords}
           leavesFocusTo={() => fieldRef.current}
         />
+      ) : call?.other ? (
+        <OtherCallRow call={call.other} leavesFocusTo={() => fieldRef.current} />
       ) : null}
       <ComposerCountAnnouncer length={length} max={CONVERSE_TEXT_MAX_CHARS} />
       <FilesStatus intake={files} />

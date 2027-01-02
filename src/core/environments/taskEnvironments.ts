@@ -403,7 +403,7 @@ export class TaskEnvironments {
   }
 
   async #open(task: OpenTask): Promise<TaskEnvironment> {
-    const route = environmentGitRoute(task.taskId);
+    const route = await environmentGitRoute(task.taskId);
     if (!route) throw new Error(WORDS.noGitRoute);
     this.#letGo(task.taskId);
     const file = this.#keptFile(task.taskId);
@@ -793,7 +793,7 @@ export class TaskEnvironments {
     const hosts = left.home || !left.entered ? undefined : this.#hostOf(left);
     let enter: string | undefined;
     if (hosts && (await found(hosts.work, left).catch(() => undefined))) {
-      const { parameters = [] } = environmentGitRoute(taskId) ?? {};
+      const { parameters = [] } = (await environmentGitRoute(taskId)) ?? {};
       enter = await this.#writeEnter(leftName(taskId), left, parameters);
     }
     return {
@@ -862,7 +862,7 @@ export class TaskEnvironments {
   async #woke(id: string): Promise<void> {
     const taskId = taskOfEnvironment(id);
     const live = this.#live.get(taskId);
-    const route = environmentGitRoute(taskId);
+    const route = await environmentGitRoute(taskId);
     if (live?.id !== id || !route) return;
     live.stopRelay();
     live.stopRelay = await this.#carryGit(live.hosts.quiet, id, route).catch((error: unknown) => {
@@ -989,7 +989,7 @@ export class TaskEnvironments {
     if (runs && kept.runtime === CLOUD && !this.#live.has(taskId)) {
       // The file names a gate that ended with the app that wrote it, and a gate opens with the driver's first answer.
       await this.#host(kept).work.facts();
-      const { parameters = [] } = environmentGitRoute(taskId) ?? {};
+      const { parameters = [] } = (await environmentGitRoute(taskId)) ?? {};
       await this.#writeEnter(taskId, kept, parameters);
     }
     return {

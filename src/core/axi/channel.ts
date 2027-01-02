@@ -1,13 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import {
-  chmodSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  unlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, rmSync, statSync, unlinkSync } from "node:fs";
+import { writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { isAbsolute, join, resolve } from "node:path";
@@ -19,6 +12,7 @@ import { SHARE_COMMAND } from "@shared/listingShare";
 import { LOAD_COMMAND } from "@shared/load";
 import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { HERE } from "../../shared/deviceNames";
+import { background } from "../background";
 import { browserPolicyRefusal } from "../browser/browserPolicy";
 import { BROWSER_COMMAND } from "../browser/commandWords";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
@@ -325,6 +319,14 @@ type Grant = {
   digest: string;
   tools: TaskTools;
   kept: KeptAnswers<OpAnswer>;
+  /**
+   * The key file's write, off the main thread, since a new file can wait on
+   * the disk for as long as the system holds it (a swap file growing). Its
+   * session opens only after it (`written`); a failed one fails that open.
+   */
+  written: Promise<void>;
+  /** The write ended: done, or failed and the key opens nothing. */
+  ended?: "done" | "failed";
 };
 
 /** `cut`: the command was ended before it answered, so nothing it had read back was printed. */
@@ -332,6 +334,14 @@ type Outcome = { exitCode: number; stdout: string; cut?: true };
 
 function digestOf(key: string): string {
   return createHash("sha256").update(key).digest("hex");
+}
+
+function removeKeyFile(file: string): void {
+  try {
+    unlinkSync(file);
+  } catch {
+    // Already gone with the folder, or never written.
+  }
 }
 
 /**
@@ -493,17 +503,33 @@ export class AxiChannel {
   grant(taskId: string, tools: TaskTools): { env: Record<string, string>; path: string[] } {
     if (this.closed) throw new Error("The task channel is closed.");
     let grant = this.grants.get(taskId);
-    if (!grant) {
+    // A key whose file could not be written opens nothing: the next grant writes a new one.
+    if (!grant || grant.ended === "failed") {
       const key = randomBytes(32).toString("hex");
       const keyFile = join(this.dir, `${randomBytes(9).toString("hex")}.key`);
-      writeFileSync(keyFile, `${KEY_HEADER}: ${key}\n`, { mode: 0o600, flag: "wx" });
-      grant = {
+      const made: Grant = {
         taskId,
         keyFile,
         digest: digestOf(key),
         tools,
         kept: new KeptAnswers(),
+        written: writeFile(keyFile, `${KEY_HEADER}: ${key}\n`, { mode: 0o600, flag: "wx" }),
       };
+      background.start(
+        "note-task-key-file-written",
+        made.written.then(
+          () => {
+            made.ended = "done";
+            // Revoked while it was written: its file goes now.
+            if (this.grants.get(taskId) !== made) removeKeyFile(made.keyFile);
+          },
+          () => {
+            made.ended = "failed";
+            if (this.byDigest.get(made.digest) === made) this.byDigest.delete(made.digest);
+          },
+        ),
+      );
+      grant = made;
       this.grants.set(taskId, grant);
       this.byDigest.set(grant.digest, grant);
     } else {
@@ -606,6 +632,7 @@ export class AxiChannel {
           digest: "",
           tools,
           kept: new KeptAnswers(),
+          written: Promise.resolve(),
         },
         {
           tool,
@@ -622,6 +649,15 @@ export class AxiChannel {
     return this.grants.has(taskId);
   }
 
+  /**
+   * Resolves once the task's key file is on the disk, and rejects when it
+   * could not be written; its session opens only after, so a shell never
+   * starts before the file its commands read. Resolves for a task not granted.
+   */
+  written(taskId: string): Promise<void> {
+    return this.grants.get(taskId)?.written ?? Promise.resolve();
+  }
+
   /** The task closed: its key answers nothing from now on, and its file goes. */
   revoke(taskId: string): void {
     const grant = this.grants.get(taskId);
@@ -629,11 +665,8 @@ export class AxiChannel {
     this.grants.delete(taskId);
     this.byDigest.delete(grant.digest);
     for (const [controller, owner] of this.hostAnswered) if (owner === grant) controller.abort();
-    try {
-      unlinkSync(grant.keyFile);
-    } catch {
-      // Already gone with the folder.
-    }
+    // One still being written goes as its write ends.
+    if (grant.ended !== undefined) removeKeyFile(grant.keyFile);
   }
 
   /** The app quits: nothing more is answered, every running command stops, the keys go. */

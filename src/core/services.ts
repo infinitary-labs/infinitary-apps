@@ -1124,8 +1124,8 @@ async function buildServices(
       // Each container's relay carries to that endpoint, so it goes first.
       const asksEnded = environments.dispose();
       cloud.dispose();
-      gitRoute.close();
-      return asksEnded;
+      const kept = gitRoute.close();
+      return Promise.all([asksEnded, kept]).then(() => {});
     },
     supervisor,
     firstmate,

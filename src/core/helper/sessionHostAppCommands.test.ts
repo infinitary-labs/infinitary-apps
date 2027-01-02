@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
 import { placed, sessionHostHooks } from "../../../tests/helpers/sessionHostWorld";
 import { isBridgedAppTool } from "../axi/appToolRegistry";
 import { READER_RECORD_REFUSAL, sandboxedCrewSpec } from "../axi/crewCommandTool";
@@ -79,6 +80,25 @@ describe("a conversation on a computer that runs work", () => {
     expect(await asks({})).toContain(older);
     expect(await asks({ appCommands: true, fenced: true })).toContain(older);
     expect(await asks({ appCommands: true }, false)).toContain("has no task channel");
+  });
+
+  // Intent: its shell's key file is written off the main thread, and the conversation opens only
+  // once it is there: a write that fails fails the open, as it did when it was written in place.
+  it("opens nothing until its key file is written, and nothing when it could not be", async () => {
+    const held = deferred<void>();
+    const at = await placed({ commands: { ...channel().commands, written: () => held.promise } });
+    const opening = at.open();
+    for (let turn = 0; turn < 20; turn += 1) await new Promise((next) => setImmediate(next));
+    expect(at.opened).toEqual([]);
+    held.resolve();
+    await opening;
+    expect(at.opened).toHaveLength(1);
+    const lost = async () => {
+      throw new Error("could not write the key file");
+    };
+    const failing = await placed({ commands: { ...channel().commands, written: lost } });
+    await expect(failing.open()).rejects.toThrow("could not write the key file");
+    expect(failing.opened).toEqual([]);
   });
 
   // Intent: INF-16001's approved plan, answer `rules`: a builder opens the moved rules on every

@@ -832,7 +832,9 @@ async function startGit(
   // Checkouts and removals can touch tens of thousands of files: below the UI wherever one is drawn.
   const command = atWorkPriority(app?.binary ?? "git", ["-C", repoDir, ...args], options.belowUi);
   // A push carries a key for itself alone; any other command fetches with the key every child carries.
-  const key = gitOperationKey(operationRefs(args), args.join(" ").slice(0, 120));
+  const refs = operationRefs(args);
+  const key =
+    refs === undefined ? undefined : await gitOperationKey(refs, args.join(" ").slice(0, 120));
   // Worktree/commit plumbing must not stall on user hooks or signing (a local
   // merge and a new project's first commit sign by asking for it, under their
   // own time limit: `signedMerge.ts`, `firstCommit.ts`),

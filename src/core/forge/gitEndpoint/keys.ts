@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import { chmodSync, mkdirSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, rmSync, unlinkSync } from "node:fs";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 /**
@@ -46,6 +47,9 @@ function digestOf(key: string): string {
 export class GitKeys {
   private readonly byDigest = new Map<string, Held>();
   private readonly byName = new Map<string, string>();
+  /** A kept key whose file is still being written, so a second ask waits for the same one. */
+  private readonly writing = new Map<string, Promise<string>>();
+  private closed = false;
 
   constructor(
     private readonly dir: string,
@@ -57,40 +61,65 @@ export class GitKeys {
     chmodSync(dir, 0o700);
   }
 
-  private mint(owner: KeyOwner, expires?: number): { digest: string; file: string } {
+  /**
+   * Written off the main thread, since a new file can wait on the disk for
+   * as long as the system holds it (a swap file growing); the key opens
+   * nothing until its file is there, and a failed write is the caller's.
+   */
+  private async mint(owner: KeyOwner, expires?: number): Promise<{ digest: string; file: string }> {
     const key = randomBytes(32).toString("hex");
     const file = join(this.dir, `${randomBytes(9).toString("hex")}.key`);
-    writeFileSync(file, `${key}\n`, { mode: 0o600, flag: "wx" });
+    await writeFile(file, `${key}\n`, { mode: 0o600, flag: "wx" });
+    if (this.closed) {
+      rmSync(file, { force: true });
+      throw new Error("The git endpoint is closed.");
+    }
     const digest = digestOf(key);
     this.byDigest.set(digest, { owner, file, expires });
     return { digest, file };
   }
 
   /** A task's key file, made once and kept while the task runs here. */
-  task(taskId: string): string {
+  task(taskId: string): Promise<string> {
     return this.kept(`task:${taskId}`, { kind: "task", taskId });
   }
 
   /** The key that fetches and pushes nothing, kept while the endpoint is open. */
-  fetchOnly(): string {
+  fetchOnly(): Promise<string> {
     return this.kept("fetch", { kind: "fetch" });
   }
 
-  private kept(name: string, owner: KeyOwner): string {
+  private kept(name: string, owner: KeyOwner): Promise<string> {
     const known = this.byName.get(name);
     const held = known ? this.byDigest.get(known) : undefined;
-    if (held) return held.file;
-    const { digest, file } = this.mint(owner);
-    this.byName.set(name, digest);
-    return file;
+    if (held) return Promise.resolve(held.file);
+    const written = this.writing.get(name);
+    if (written) return written;
+    const minted: Promise<string> = this.mint(owner).then(
+      ({ digest, file }) => {
+        // Revoked while its file was written: it opens nothing, as a revoked key does.
+        if (this.writing.get(name) !== minted) this.drop(digest);
+        else {
+          this.writing.delete(name);
+          this.byName.set(name, digest);
+        }
+        return file;
+      },
+      (error: unknown) => {
+        if (this.writing.get(name) === minted) this.writing.delete(name);
+        throw error;
+      },
+    );
+    this.writing.set(name, minted);
+    return minted;
   }
 
   /** A key for one operation of the app's own git; `done` closes it, and it closes by itself after `APP_KEY_LIFETIME_MS`. */
-  operation(
+  async operation(
     refs: ReadonlySet<string> | "any",
     operation: string,
-  ): { file: string; done: () => void } {
-    const { digest, file } = this.mint(
+  ): Promise<{ file: string; done: () => void }> {
+    const { digest, file } = await this.mint(
       { kind: "app", refs, operation },
       this.now() + APP_KEY_LIFETIME_MS,
     );
@@ -103,13 +132,13 @@ export class GitKeys {
    * closes it and answers the refs refused under it; it closes by itself
    * after `lifetimeMs`.
    */
-  cleanup(
+  async cleanup(
     taskId: string,
     branches: CreatedBranches,
     lifetimeMs: number,
-  ): { file: string; done: () => string[] } {
+  ): Promise<{ file: string; done: () => string[] }> {
     const owner: KeyOwner = { kind: "cleanup", taskId, branches, refused: [] };
-    const { digest, file } = this.mint(owner, this.now() + lifetimeMs);
+    const { digest, file } = await this.mint(owner, this.now() + lifetimeMs);
     return {
       file,
       done: () => {
@@ -138,6 +167,7 @@ export class GitKeys {
   }
 
   private revokeName(name: string): void {
+    this.writing.delete(name);
     const digest = this.byName.get(name);
     if (!digest) return;
     this.byName.delete(name);
@@ -156,8 +186,10 @@ export class GitKeys {
   }
 
   close(): void {
+    this.closed = true;
     this.byDigest.clear();
     this.byName.clear();
+    this.writing.clear();
     rmSync(this.dir, { recursive: true, force: true });
   }
 }

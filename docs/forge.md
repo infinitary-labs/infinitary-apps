@@ -534,6 +534,14 @@ No crewmate holds a code host's sign-in: every child the app starts, a crewmate'
   or gives the project its `https://` address,
   which the app's sign-in serves.
 - **Keys** (`keys.ts`): 32 random bytes in a 0600 file in the endpoint's 0700 folder, which each start empties.
+  Each file is written off the main thread,
+  and the shell,
+  hook,
+  stop or git that carries it waits for it (`withTaskGitKey`,
+  `gitOperationKey` and `gitCleanupKey` answer once it is there);
+  a write that fails fails that start,
+  and the key opens nothing.
+  The key that only fetches is written as the endpoint opens.
   A task's key is made when its shell is (`withTaskGitKey`, inside `withTaskShell`, so every crewmate client gets it) and opens nothing once the task is done, dropped or gone.
   A stop a closed task left (`docs/leftover-programs.md`,
   "At the close") gets a key of its own for each run (`gitCleanupKey`,
@@ -565,7 +573,7 @@ No crewmate holds a code host's sign-in: every child the app starts, a crewmate'
   It never moves the default branch (read from the host before the push), a project's working branch, a tag, or a ref outside `refs/heads/`, and a key that only fetches pushes nothing, uploads no Git LFS object and makes or removes no Git LFS lock.
   A closed task's stop's key only deletes branches that task created, and uploads and locks nothing.
   A push moves nothing unless every ref it names may: git prints `! [remote rejected]` for each refused ref with the way that passes - the merge card for the default and working branches, a write the person approves for a tag, a new branch or the app's open change for someone else's - and "another ref in this push was refused" for the rest.
-  Each endpoint keeps the branches each task created through it (`git-endpoint/created.json`).
+  Each endpoint keeps the branches each task created through it (`git-endpoint/created.json`), written off the main thread, one write after another, and waited for as the app quits.
   A move of a started task carries that list to the endpoint where the task lands, in its pack's manifest (`created`, `src/core/workspace/workMove.ts`),
   so the task can still push to and delete them there; a move off a computer out of reach carries none.
   On a computer that runs work, a task owns the branch the home named for its working copy there, and the project's working branch is the one the home named with it, both kept in that computer's own data (`WorkingCopies`), never read from the repository, whose branch mark the crew can write.

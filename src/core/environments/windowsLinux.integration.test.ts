@@ -116,9 +116,9 @@ describe.skipIf(process.platform !== "win32" || !RUNTIME)("a task in a Windows P
       helper: "/unused",
       hosts: () => ["github.com"],
       resetHosts: () => ["github.com"],
-      taskKey: () => join(root, "key"),
+      taskKey: async () => join(root, "key"),
       fetchKey: () => join(root, "key"),
-      operationKey: () => ({ file: "", done: () => {} }),
+      operationKey: async () => ({ file: "", done: () => {} }),
     });
     here = new TaskEnvironments({
       stateDir: process.env.WORKENV_DRIVER_STATE || join(root, "state"),

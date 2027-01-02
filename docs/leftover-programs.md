@@ -83,6 +83,11 @@ Such a machine holds a task's folder from the moment a container or guest mounts
 
 - **What it is.**
   The program's name is one of the virtual machine programs and container runtimes that file lists.
+  A name Nix gave a program it wraps, such as `.limactl-wrapped`, counts as the program's own, also where the system cut its `-wrapped` off.
+  Linux lists only the first 15 characters,
+  so a dotted name there is read whole from the program's file,
+  also when it is a link to a listed program,
+  and counts as cut only when that file cannot be read.
 - **Where it writes.**
   It is the task's own,
   and ended as any holder is,

@@ -1,4 +1,5 @@
 import { readFile, readlink } from "node:fs/promises";
+import { basename } from "node:path";
 import type { ProgramOutcome } from "@shared/leftoverPrograms";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import { cutText } from "@shared/textCut";
@@ -10,7 +11,7 @@ import {
   readProcesses,
   readProcessPass,
 } from "./processResources";
-import { isRuntime, mayBeShared } from "./sharedRuntimes";
+import { isRuntime, mayBeShared, type NameReading } from "./sharedRuntimes";
 import { programName, readWindowsPlaces } from "./windowsProcesses";
 import { prefixesOf, under } from "./workingFolders";
 
@@ -75,7 +76,7 @@ export function holdersFromLsof(
   let holds = false;
   let writes = { inside: false, outside: false };
   const settle = () => {
-    if (pid > 0 && holds) holders.set(pid, { name, shared: mayBeShared(name, writes) });
+    if (pid > 0 && holds) holders.set(pid, { name, shared: mayBeShared(name, writes, "lsof") });
   };
   for (const line of text.split("\n")) {
     const field = line[0];
@@ -120,6 +121,23 @@ async function lsofHolders(
   return listed === null ? { failed: why } : holdersFromLsof(listed, prefixes, excluded);
 }
 
+/**
+ * A program's name from /proc, whole where a dotted one may be cut: only a
+ * whole name tells Nix's `.limactl-wrapped` from another dotted program. The
+ * program file holds it, with two exceptions. A program started through a link
+ * lists the link's name, so a runtime's file decides over it. A script's file
+ * is its interpreter, so its listed name stands; no listed runtime is a script.
+ */
+async function procName(pid: number): Promise<{ name: string; reading: NameReading }> {
+  const name = (await readFile(`/proc/${pid}/comm`, "utf8").catch(() => "")).trim();
+  if (!name.startsWith(".")) return { name, reading: "proc" };
+  const image = await readlink(`/proc/${pid}/exe`).catch(() => undefined);
+  if (image === undefined) return { name, reading: "proc" };
+  const file = basename(image.replace(/ \(deleted\)$/, ""));
+  const decides = file.startsWith(name) || isRuntime(file, "whole");
+  return { name: decides ? file : name, reading: "whole" };
+}
+
 /** Each of this user's programs' working folder and open files, read from /proc on Linux. */
 async function procHolders(
   prefixes: readonly string[],
@@ -136,11 +154,11 @@ async function procHolders(
     names.push(...(await procOpenFiles(pid)));
     const held = names.map((name) => name.replace(/ \(deleted\)$/, ""));
     if (!held.some((name) => under(name, prefixes) && !under(name, excluded))) continue;
-    const name = (await readFile(`/proc/${pid}/comm`, "utf8").catch(() => "")).trim();
-    const written = isRuntime(name) ? await procWrittenFiles(pid) : [];
+    const { name, reading } = await procName(pid);
+    const written = isRuntime(name, reading) ? await procWrittenFiles(pid) : [];
     const inside = written.filter((file) => under(file, prefixes)).length;
     const writes = { inside: inside > 0, outside: inside < written.length };
-    holders.set(pid, { name, shared: mayBeShared(name, writes) });
+    holders.set(pid, { name, shared: mayBeShared(name, writes, reading) });
   }
   return holders;
 }
@@ -167,7 +185,11 @@ function windowsHolders(
         name: image ? programName(image) : "",
         shared:
           image !== undefined &&
-          mayBeShared(programName(image), { inside: under(image, prefixes), outside: false }),
+          mayBeShared(
+            programName(image),
+            { inside: under(image, prefixes), outside: false },
+            "whole",
+          ),
       });
   }
   return holders;

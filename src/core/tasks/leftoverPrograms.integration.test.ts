@@ -9,6 +9,7 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -307,6 +308,64 @@ describe("a closed task's leftover programs", () => {
       expect(endedPids(leftoversOf(notes[0])?.programs)).toEqual(Object.values(end).sort());
     } finally {
       world.end();
+    }
+  });
+
+  /**
+   * The project's review of the fix for a Colima installed with Nix: Linux
+   * lists 15 characters of a program's name, and an ordinary program whose
+   * dotted name fills them must still end with its task, while a machine
+   * program Nix wrapped, whose name is cut there too, keeps running, also when
+   * its wrapped name is a link to the program.
+   */
+  it("tells a machine program Nix wrapped from another dotted one, however Linux cuts it", async () => {
+    const root = scratchDir("infinitary-leftover-dotted-");
+    const taskFolder = join(root, "task-closed");
+    const temp = join(taskFolder, TEMP_DIR_NAME);
+    mkdirSync(temp, { recursive: true });
+    const held = join(temp, "mounted.txt");
+    writeFileSync(held, "a file a machine or a helper reads");
+    const outside = join(root, "outside");
+    mkdirSync(outside);
+    const pids: number[] = [];
+    const start = async (name: string, ...args: string[]) => {
+      const ready = join(outside, `${name}.ready`);
+      const pidFile = join(outside, `${name}.pid`);
+      const script = `(exec "$@" </dev/null >/dev/null 2>&1 & echo $! >"$PID_FILE")`;
+      await exec("/bin/sh", ["-c", script, "sh", join(outside, name), ...args, held, ready], {
+        cwd: outside,
+        env: { ...process.env, PID_FILE: pidFile },
+        timeout: 2_000,
+      });
+      const pid = Number(readFileSync(pidFile, "utf8").trim());
+      pids.push(pid);
+      await vi.waitFor(() => expect(existsSync(ready)).toBe(true), WAIT);
+      return pid;
+    };
+    // A copy of Node, named by its title on Linux, as MachineWorld's machines are.
+    const program = async (name: string, file = name) => {
+      copyFileSync(process.execPath, join(outside, file), constants.COPYFILE_FICLONE);
+      chmodSync(join(outside, file), 0o755);
+      if (file !== name) symlinkSync(file, join(outside, name));
+      const hold = `const fs = require("node:fs"); process.title = ${JSON.stringify(name)}; fs.openSync(process.argv[1], "r"); fs.writeFileSync(process.argv[2], ""); setTimeout(() => {}, 300_000);`;
+      return start(name, "-e", hold);
+    };
+    try {
+      const machine = await program(".limactl-wrapped");
+      const linked = await program(".qemu-system-x86_64-wrapped", "qemu-system-x86_64");
+      const helper = await program(".colima-watcher");
+      const scripted = ".colima-watcher-script";
+      // Waits on a pipe nobody writes to, since a sleep of its own would outlive it.
+      const wait = `#!/bin/sh\nmkfifo "$2.wait"\nexec 3<"$1" 4<>"$2.wait"\n: >"$2"\nread -r _ <&4\n`;
+      writeFileSync(join(outside, scripted), wait, { mode: 0o755 });
+      const script = await start(scripted);
+
+      const report = await sweepLeftovers({ taskFolder, folders: [temp], graceMs: 2000 });
+
+      expect(await alive({ machine, linked, helper, script })).toEqual({ machine, linked });
+      expect(endedPids(report.programs)).toEqual([helper, script].sort());
+    } finally {
+      killAll(pids);
     }
   });
 

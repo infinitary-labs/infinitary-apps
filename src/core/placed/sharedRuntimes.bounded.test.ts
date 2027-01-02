@@ -5,10 +5,14 @@
  * piece 1). The rule: a runtime counts as the task's own, and may be ended,
  * only when it writes under the task's folders and nowhere else; a program
  * that is no runtime is never spared (docs/leftover-programs.md, "A shared
- * machine"). Every case below runs through the reader of a Mac's listing.
+ * machine"). The cases run through the reader of a Mac's listing, except the
+ * last, which holds names as Linux and Windows list them.
+ * A close ended a Colima installed with Nix, whose programs the system lists
+ * under Nix's wrapped names, so those names follow the same rule.
  */
 import { describe, expect, it } from "vitest";
 import { holdersFromLsof } from "./folderHolders";
+import { mayBeShared } from "./sharedRuntimes";
 
 const TASK = "/Users/ada/infinitary/crewmates/1f2e3d4c/temp";
 const HOME = "/Users/ada";
@@ -26,8 +30,22 @@ const RUNTIMES = [
   "krunkit",
   "dockerd",
   "containerd-shim-runc-v2",
+  // As Nix names a program it wraps, whole and cut.
+  ".limactl-wrapped",
+  ".qemu-system-microblazeel-wrapp",
 ];
-const PROGRAMS = ["node", "sleep", "zsh", "tart", "docker", "com.docker.cli", "Code Helper"];
+const PROGRAMS = [
+  "node",
+  "sleep",
+  "zsh",
+  "tart",
+  "docker",
+  // Dotted names Nix does not give, the second as long as Linux's cut, not a Mac's.
+  ".colima-watch",
+  ".colima-watcher",
+  "com.docker.cli",
+  "Code Helper",
+];
 
 // Each file as lsof lists it, in the fields a real machine's listing had.
 const held = (access: string, type: string, name: string) => [
@@ -92,5 +110,16 @@ describe("whether a holder may be shared", () => {
 
   it("spares the server of a machine's mounted folders whatever it writes", () => {
     for (const files of SETS) expect(sharedIn(listing("virtiofsd", files))).toBe(true);
+  });
+
+  it("takes a dotted name as cut only at the limit of the system that listed it", () => {
+    const elsewhere = { inside: false, outside: true };
+    // Linux cuts a name to 15 characters, so one read there alone can have lost Nix's ending.
+    expect(mayBeShared(".limactl-wrappe", elsewhere, "proc")).toBe(true);
+    expect(mayBeShared(".qemu-system-x8", elsewhere, "proc")).toBe(true);
+    expect(mayBeShared(".colima-watch", elsewhere, "proc")).toBe(false);
+    // Windows lists a name whole, however long, and Linux's program file holds it whole.
+    expect(mayBeShared(".colima-run.exe", elsewhere, "whole")).toBe(false);
+    expect(mayBeShared(".colima-folder-watch-helper.exe", elsewhere, "whole")).toBe(false);
   });
 });

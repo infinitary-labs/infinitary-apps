@@ -7,7 +7,7 @@
  * the task's folders. Docker Desktop's or Colima's keeps it elsewhere.
  */
 
-/** How the names of these programs begin, in lower case. Linux cuts a name to 15 characters and a Mac to 31. */
+/** How the names of these programs begin, in lower case. */
 const RUNTIMES = [
   "com.apple.virtualization.",
   "com.docker.",
@@ -49,8 +49,25 @@ const CLIENT = "com.docker.cli";
 /** Serves a machine's mounted folders and writes nothing else, so what it writes never shows whose it is. */
 const FOLDER_SERVER = "virtiofsd";
 
-export function isRuntime(name: string): boolean {
+/** How long a name each reading lists before it cuts it: a Mac's lsof, Linux's /proc, and one known to be whole. */
+const CUT_AT = { lsof: 31, proc: 15, whole: Number.POSITIVE_INFINITY } as const;
+export type NameReading = keyof typeof CUT_AT;
+
+/**
+ * A name as `RUNTIMES` spells it. Nix keeps a program it wraps as
+ * `.limactl-wrapped`, or with `_` after it when wrapped again, and runs that
+ * file, so the system lists that name. A name as long as its reading's cut can
+ * have lost its `-wrapped`, so it counts too; any other dotted name is a
+ * program of its own.
+ */
+function plainName(name: string, reading: NameReading): string {
   const lower = name.toLowerCase();
+  const nix = /^\..+-wrapped_*$/.test(lower) || name.length >= CUT_AT[reading];
+  return nix ? lower.replace(/^\./, "") : lower;
+}
+
+export function isRuntime(name: string, reading: NameReading): boolean {
+  const lower = plainName(name, reading);
   if (lower.startsWith(CLIENT)) return false;
   return lower.startsWith(FOLDER_SERVER) || RUNTIMES.some((known) => lower.startsWith(known));
 }
@@ -64,8 +81,8 @@ export type Writes = { inside: boolean; outside: boolean };
  * stops other work's containers, while leaving a task's own costs memory, so
  * one that cannot be told counts as shared.
  */
-export function mayBeShared(name: string, writes: Writes): boolean {
-  if (!isRuntime(name)) return false;
-  if (name.toLowerCase().startsWith(FOLDER_SERVER)) return true;
+export function mayBeShared(name: string, writes: Writes, reading: NameReading): boolean {
+  if (!isRuntime(name, reading)) return false;
+  if (plainName(name, reading).startsWith(FOLDER_SERVER)) return true;
   return writes.outside || !writes.inside;
 }

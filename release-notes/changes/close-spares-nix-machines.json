@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "close-spares-nix-machines",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Finishing a task leaves a Colima installed with Nix running",
+      "body": "Closing a task, or moving it to another computer, could still shut down Colima or another shared virtual machine installed with Nix, because its programs run under different names there. Infinitary now recognizes those names and leaves the machine running.",
+      "noPicture": "This changes what keeps running after a task closes; no screen looks different.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

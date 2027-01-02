@@ -11,6 +11,7 @@ import { resolvedWorkBranch } from "@shared/workingBranch";
 import type { Forge, ForgeChange, ForgeCheck, ForgeChecks, ForgePull } from "../forge";
 import { gitFailure } from "../workspace/git";
 import type { BatchesOptions } from "./batches";
+import { afterReading } from "./checksEnd";
 import { batchVersionIn, combine as combineChanges, pushBatch } from "./combine";
 import { batchCombineInput } from "./combineInput";
 import { sameCommitWords } from "./commitWords";
@@ -513,7 +514,8 @@ async function runTrial(
  *   conflicting, or another fix approved: the run is dropped and the held changes combine
  *   with the approved fixes alone, as without a run; the line forms the next batch.
  * - Failed: the hold stays at its version, approved or not, and the fix's crewmate and the
- *   batch's repair hear it once; an approval meanwhile goes in line, so Try again takes it.
+ *   batch's repair hear it once, and once more when checks that still ran then have ended; an
+ *   approval meanwhile goes in line, so Try again takes it.
  *   Checks that then read otherwise end the failure, as they end a held version's hold.
  * - The project's checks added a generated commit on the run: it is written again and stands
  *   as the run's commit, as on any batch.
@@ -560,7 +562,7 @@ export async function followTrial(
       if (written === null) return record;
       if (written) {
         const taken = { ...trial, head: written, generated: written, pushed: options.now() };
-        const { failed: _failed, passed: _passed, ...run } = taken;
+        const { failed: _failed, passed: _passed, told: _told, everRed: _everRed, ...run } = taken;
         return owner.save(repo.id, {
           ...setTrial(record, repair, run),
           regenerated: options.now(),
@@ -622,25 +624,32 @@ export async function followTrial(
     const { checks: failed, skipped: _skipped, ...found } = heldChecks(items, checks);
     const inLine = approvedFixInLine(options, repo, record);
     const current = inLine === record ? record : owner.save(repo.id, inLine);
-    const { passed: _passed, failed: before, notRun, firstFailed, ...run } = trial;
+    const { passed: _passed, failed: before, notRun, firstFailed, told, everRed, ...run } = trial;
     const kept = before && {
       checks: before,
       ...(notRun ? { notRun } : {}),
       ...(firstFailed !== undefined ? { firstFailed } : {}),
+      ...(told ? { told } : {}),
+      ...(everRed ? { everRed } : {}),
     };
-    if (!trial.passed && kept && sameHeldChecks(kept, { checks: failed, ...found })) return current;
-    const saved = owner.save(repo.id, setTrial(current, repair, { ...run, failed, ...found }));
+    const read = afterReading(kept, { checks: failed, ...found }, items, checks);
+    const now = { ...found, ...read.kept };
+    if (!trial.passed && kept && sameHeldChecks(kept, { checks: failed, ...now })) return current;
+    const failing: BatchTrial = { ...run, failed, ...now };
+    const saved = owner.save(repo.id, setTrial(current, repair, failing));
     if (!trial.failed) {
       options.note(
         BATCH_WORDS.trialFailed(repo.name, owner.label(repo, open), { checks: failed, ...found }),
       );
-      options.trialFailed?.({
+      options.trialFailed?.({ repo, open: saved.open as OpenBatch, trial: failing });
+      if (approved) options.settle([trial.task]);
+    } else if (read.end)
+      options.checksEnded?.({
         repo,
         open: saved.open as OpenBatch,
-        trial: { ...run, failed, ...found },
+        trial: failing,
+        ...read.end,
       });
-      if (approved) options.settle([trial.task]);
-    }
     return saved;
   }
   // A reading where no check ran passes only where the rule above counts it as no checks.
@@ -650,6 +659,8 @@ export async function followTrial(
       failed: _failed,
       notRun: _notRun,
       firstFailed: _first,
+      told: _told,
+      everRed: _everRed,
       passed: _passed,
       ...run
     } = trial;

@@ -21,7 +21,7 @@ export const WIRE_VERSION = 2;
 /** The native messaging host's name, which the extension asks Chrome for and the app registers. */
 export const RELAY_NAME = "com.getinfinitary.own_chrome";
 
-/** The id from the unpacked manifest's public key. Before the first activation, replace both with the Store draft's identity. */
+/** The id from the unpacked manifest's public key. Before submitting the Store item for review, replace both with the draft's identity. */
 export const EXTENSION_ID = "npgekppfdahbpgdcnhmbijpoafkpfloi";
 
 /** The extension's page in the Chrome Web Store, which the person's own Chrome adds it from. */

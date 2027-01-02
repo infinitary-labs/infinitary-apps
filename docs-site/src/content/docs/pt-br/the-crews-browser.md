@@ -186,7 +186,8 @@ Um link para um site da lista em um cartão ou na conversa dele também abre no 
 
 As tarefas podem abrir sites no Google Chrome que você já usa, com o seu login, em vez de em um navegador só delas.
 Cada computador tem o próprio interruptor, desativado até você ativar, em **Seu próprio Chrome**, em Ajustes → **Integrações**.
-O interruptor poderá ser usado quando a extensão do Infinitary estiver na Chrome Web Store; até lá, a caixa diz que ainda não está disponível.
+Nas versões estáveis, você pode usar o interruptor quando a extensão do Infinitary estiver na Chrome Web Store.
+Nas versões alfa, você pode ativá-lo antes, mas a página da loja talvez ainda não ofereça a instalação.
 
 1. Ative **Usar o meu próprio Chrome para tarefas** e leia o que isso alcança e o que o Infinitary não consegue garantir.
 2. Aperte **Adicionar ao Chrome** e adicione a extensão na página que abre no seu Chrome.

@@ -2,9 +2,10 @@ import { contributesUpstream } from "@shared/contributions";
 import { type ForgeChange, isTransientForgeFailure } from "../forge";
 import type { TaskDelivery } from "../storage/taskRecords";
 
-/** A reading another one overtook: the newer facts stand, and a fresh read sees them. */
-export class SupersededReading extends Error {}
+/** A reading another one overtook: the newer facts stand, and the watch reads again past its bound too. */
 export class SupersededCheckError extends Error {}
+/** One a newer commit overtook: an explicit read is told to ask again. */
+export class SupersededReading extends SupersededCheckError {}
 export class OvertakenByWatch extends SupersededCheckError {}
 // i18n-exempt: a diagnostic returned to the model that requested the check
 const CONTRIBUTION_SUPERSEDED = "A newer contribution observation superseded this check reading.";

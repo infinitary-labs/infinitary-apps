@@ -4,7 +4,13 @@ import { describe, expect, it } from "vitest";
 import { FakeForge, insertTask, setup } from "../../../tests/helpers/prCiHarness";
 import type { Forge, ForgePull } from "../forge";
 import { seedProject } from "../workspace/seedProject";
-import { CHECK_WATCH_SLOW_MS, CHECK_WATCH_WHOLE_AFTER_MS } from "./checkWatch";
+import {
+  CHECK_WATCH_BOUND_MS,
+  CHECK_WATCH_SLOW_MS,
+  CHECK_WATCH_WHOLE_AFTER_MS,
+  CheckWatcher,
+} from "./checkWatch";
+import type { TypedWake } from "./wakes";
 
 const id = "ab12cd34";
 const githubOrigin = "https://github.com/x/y.git";
@@ -235,11 +241,11 @@ describe("a draft opened on the task's branch outside the app", () => {
   const reads = {
     "an explicit check": {
       read: (h: Fixture) => h.service.checks.run(id),
-      reselected: { transient: false },
+      overtaken: (again: boolean) => ({ transient: again }),
     },
     "a watch read": {
       read: (h: Fixture) => h.service.checks.readWatched(id, true),
-      reselected: { kind: "superseded" },
+      overtaken: () => ({ kind: "superseded" }),
     },
   };
   const races = [
@@ -248,12 +254,12 @@ describe("a draft opened on the task's branch outside the app", () => {
     { newer: "a newer commit already checked out", number: 23, copyAt: newer, again: true },
   ];
   it.each(
-    Object.entries(reads).flatMap(([name, { read, reselected }]) =>
-      races.map((race) => ({ name, read, reselected, ...race })),
+    Object.entries(reads).flatMap(([name, { read, overtaken }]) =>
+      races.map((race) => ({ name, read, overtaken, ...race })),
     ),
   )(
     "$name leaves $newer as another check recorded it",
-    async ({ read, reselected, number, copyAt, again }) => {
+    async ({ read, overtaken, number, copyAt, again }) => {
       const h = fixture();
       h.copy.at = { branch, head: copyAt, dirty: false };
       let recorded: unknown;
@@ -265,7 +271,7 @@ describe("a draft opened on the task's branch outside the app", () => {
         await h.service.checks.run(id);
         recorded = h.delivery();
       };
-      expect(await read(h)).toMatchObject(again ? { transient: true } : reselected);
+      expect(await read(h)).toMatchObject(overtaken(again));
       expect(recorded).toMatchObject({
         prNumber: number,
         headSha: newer,
@@ -274,6 +280,58 @@ describe("a draft opened on the task's branch outside the app", () => {
         ownPublishedPull: { number, head: newer },
       });
       expect(h.delivery()).toEqual(recorded);
+    },
+  );
+
+  it.each([
+    { during: "its checks read", copyAt: head },
+    { during: "its checkout read", copyAt: head },
+    { during: "its checkout read, already at that commit", copyAt: newer },
+  ])(
+    "keeps a watch at its time limit when a newer commit finishes during $during",
+    async ({ during, copyAt }) => {
+      const h = fixture();
+      h.copy.at = { branch, head: copyAt, dirty: false };
+      const now = Date.now();
+      const watch = { head, since: now - CHECK_WATCH_BOUND_MS - 1, nextAt: now, tries: 0 };
+      h.tasks.delivery.recordChangeEvidence(id, { ciWatch: watch });
+      let overtook = 0;
+      const overtake = async () => {
+        if (overtook++) return;
+        h.copy.at = { branch, head: newer, dirty: false };
+        h.forge.change = { ...h.forge.change!, headSha: newer };
+        await h.service.checks.readForOffer(id);
+      };
+      if (during === "its checks read") {
+        const checks = h.forge.checks.bind(h.forge);
+        h.forge.checks = async (...asked) => {
+          const answer = await checks(...asked);
+          await overtake();
+          return answer;
+        };
+      } else h.copy.onRead = overtake;
+      const wakes: TypedWake[] = [];
+      const watcher = new CheckWatcher({
+        tasks: h.tasks,
+        inbox: { woken: () => false },
+        read: (taskId, afterTurn) => h.service.checks.readWatched(taskId, afterTurn),
+        steer: async (_taskId, wake) => {
+          wakes.push(wake);
+        },
+      });
+
+      await watcher.poll(now);
+      expect(overtook).toBeGreaterThan(0);
+      expect(wakes).toEqual([]);
+      expect(h.delivery()).toMatchObject({
+        headSha: newer,
+        checks: { headSha: newer },
+        ciWatch: { head, since: watch.since, tries: 1 },
+      });
+
+      await watcher.poll(h.delivery().ciWatch!.nextAt);
+      expect(wakes).toMatchObject([{ facts: { outcome: "finished", head: newer } }]);
+      expect(h.delivery().ciWatch).toBeUndefined();
     },
   );
 

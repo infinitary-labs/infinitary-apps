@@ -199,13 +199,10 @@ export function startHomeForges(options: {
   // The projects a sign-in serves: each on its host whose account it holds (`keyServing`).
   const projectsServedBy = (key: string) => {
     const forgeHost = hostOfSignInKey(key);
+    const serving = forgeSignIns.servingOn(forgeHost);
     return repos
       .list()
-      .filter(
-        (repo) =>
-          repo.host?.name === forgeHost &&
-          forgeSignIns.keyServing({ host: forgeHost, account: repo.forgeAccount }) === key,
-      );
+      .filter((repo) => repo.host?.name === forgeHost && serving(repo.forgeAccount) === key);
   };
   const projectsOnForge = (key: string) => projectsServedBy(key).length;
   const forgeSignIns = new ForgeSignIns({

@@ -18,6 +18,7 @@ import {
 import { SettingsStore } from "../storage/settingsStore";
 import { forgeAuthRequired } from "../workspace/forgeAuth";
 import { accountOpening, startHomeForges } from "./homeForges";
+import { ForgeSignInStore } from "./signInStore";
 
 fakeCrewTimersEachTest();
 
@@ -252,5 +253,47 @@ describe("the account a pasted project is added with, read from the host", () =>
       kind: "use",
       account: users[FIRST_KEY]?.uuid,
     });
+  });
+});
+
+// Each look at the connections counts every sign-in's projects, and a task about to start looks several times.
+describe("the projects a sign-in's row counts", () => {
+  it("come from one read of the host's sign-ins, however many projects live there", async () => {
+    vi.stubEnv("INFINITARY_BITBUCKET_API_URL", API);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>(async () =>
+        Response.json({ type: "user", nickname: "octo", uuid: "{5f1c2a3b-0000-4000-8000-1}" }),
+      ),
+    );
+    const ctx = setup(fakeCrewmate());
+    const forges = startHomeForges({
+      host: {
+        app: { packaged: false, appDir: ctx.paths.fleetDir, resourcesDir: ctx.paths.fleetDir },
+      } as unknown as Pick<HostCapabilities, "app">,
+      paths: ctx.paths,
+      repos: ctx.repos,
+      push: () => {},
+    });
+    await forges.signIns.signInWithKey({ kind: "bitbucket", address: HOST, key: FIRST_KEY });
+    const addProject = (id: string, account: string | null) =>
+      ctx.db
+        .prepare(
+          "INSERT INTO repos (id, path, name, added_at, forge_kind, forge_host, forge_account) VALUES (?, ?, ?, 1, 'bitbucket', ?, ?)",
+        )
+        .run(id, `/unused/${id}`, id, HOST, account);
+    const reads = vi.spyOn(ForgeSignInStore.prototype, "facts");
+    const look = () => {
+      reads.mockClear();
+      const projects = forges.signIns.view().signIns.map((row) => row.projects);
+      return { projects, reads: reads.mock.calls.length };
+    };
+    addProject("notes", null);
+    const one = look();
+    expect(one.projects).toEqual([1]);
+    for (const id of ["shop", "site", "docs"]) addProject(id, null);
+    // A project that records another account is not this one's.
+    addProject("theirs", "{5f1c2a3b-0000-4000-8000-2}");
+    expect(look()).toEqual({ projects: [4], reads: one.reads });
   });
 });

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "cloud-check-reads-once",
+      "reason": "Internal: checking whether a waiting task could go to a cloud sandbox reads each sign-in's file and each connection once instead of once per project and per question, so it holds the app up for less time; what it answers is unchanged."
+    }
+  ]
+}

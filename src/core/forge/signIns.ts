@@ -487,7 +487,13 @@ export class ForgeSignIns {
    * host (`signInServingProject`).
    */
   keyServing(project: ProjectAccount): string | undefined {
-    return signInServingProject(project, this.accounts(project.host));
+    return this.servingOn(project.host)(project.account);
+  }
+
+  /** `keyServing` for many projects on one host in one go: the sign-ins on file are read once, now. */
+  servingOn(host: string): (account: ProjectAccount["account"]) => string | undefined {
+    const held = this.accounts(host);
+    return (account) => signInServingProject({ host, account }, held);
   }
 
   /** The sign-in work with no project uses on a host (`firstAccountOn`). */

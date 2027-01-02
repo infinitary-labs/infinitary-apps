@@ -216,12 +216,16 @@ export function cloudSandboxes(options: {
     return price;
   };
 
+  /** One ask of `standing` for a whole check, since each lists every connection. */
+  const lookAt = (one: CloudConnection, taskId?: string) => {
+    const task = taskId === undefined ? undefined : taskOf(taskId);
+    const row = standing(one.id, task?.projectId ?? null);
+    return { task, row, provider: row?.name ?? one.name ?? CLOUD_NAMES[one.provider] };
+  };
+  type Look = ReturnType<typeof lookAt>;
   /** Why a project's code may not go there, or go on there; undefined when it may. */
-  const barred = (one: CloudConnection, taskId: string): SaidPart | undefined => {
-    const provider = nameOf(one);
-    const task = taskOf(taskId);
-    if (!task || !standing(one.id, task.projectId)?.served)
-      return saidPart("crewmateCloudNotServed", { provider });
+  const barred = (one: CloudConnection, { task, row, provider }: Look): SaidPart | undefined => {
+    if (!task || !row?.served) return saidPart("crewmateCloudNotServed", { provider });
     if (task.repoId === undefined || !store.allows(one.id, task.repoId))
       return saidPart("crewmateCloudNotAllowed", { provider });
     return undefined;
@@ -233,20 +237,18 @@ export function cloudSandboxes(options: {
       ? undefined
       : saidPart("crewmateContainerNeedsGitHere", { runtime: nameOf(one) });
   /** Why the account starts no machine now, whoever's it is. */
-  const idle = (one: CloudConnection): SaidPart | undefined => {
-    const provider = nameOf(one);
+  const idle = (one: CloudConnection, { row, provider }: Look): SaidPart | undefined => {
     // A row that is not there says nothing of a pause, so nothing starts.
-    if (standing(one.id, null)?.paused !== false)
-      return saidPart("crewmateCloudPaused", { provider });
+    if (row?.paused !== false) return saidPart("crewmateCloudPaused", { provider });
     if (one.refused) return saidPart("crewmateCloudKeyRefused", { provider });
     return unreached(one);
   };
-  const full = (one: CloudConnection): SaidPart | undefined => {
+  const full = (one: CloudConnection, { provider }: Look): SaidPart | undefined => {
     const { hour, afterLease } = priceOf(one.provider);
     const hours = (one.leaseMinutes * 60_000 + GRANT_MS) / 3_600_000;
     if (spending.usedUsd(one.id) + hour * hours + afterLease <= one.limitUsd) return undefined;
     return saidPart("crewmateCloudLimit", {
-      provider: nameOf(one),
+      provider,
       limit: formatUsd(one.limitUsd),
     });
   };
@@ -261,8 +263,9 @@ export function cloudSandboxes(options: {
     const connected = store.all().filter(({ id }) => !leaving.has(id));
     let refused: { said: SaidPart; near: number; asks?: CloudConnection } | undefined;
     for (const one of connected) {
-      const no = barred(one, taskId);
-      const later = idle(one) ?? full(one);
+      const look = lookAt(one, taskId);
+      const no = barred(one, look);
+      const later = idle(one, look) ?? full(one, look);
       const why = no ?? later;
       if (!why) return { id: one.id };
       const unasked = no?.m === "crewmateCloudNotAllowed";
@@ -284,7 +287,8 @@ export function cloudSandboxes(options: {
     const one = store.get(connection);
     if (!one || (time === "create" && leaving.has(connection)))
       return englishOf(saidPart("crewmateCloudNone"));
-    const why = barred(one, taskOfEnvironment(id)) ?? (time === "renew" ? undefined : idle(one));
+    const look = lookAt(one, taskOfEnvironment(id));
+    const why = barred(one, look) ?? (time === "renew" ? undefined : idle(one, look));
     return why && englishOf(why);
   };
 
@@ -311,7 +315,10 @@ export function cloudSandboxes(options: {
       }
       // A machine that runs goes on until its lease ends, whatever the settings say since.
       const runs = spending.running(one.id).some(({ environment }) => environment === at.id);
-      if (!runs) return barred(one, taskId) ?? idle(one) ?? full(one);
+      if (!runs) {
+        const look = lookAt(one, taskId);
+        return barred(one, look) ?? idle(one, look) ?? full(one, look);
+      }
       return one.refused
         ? saidPart("crewmateCloudKeyRefused", { provider: nameOf(one) })
         : unreached(one);
@@ -401,7 +408,7 @@ export function cloudSandboxes(options: {
       if (standing(one.id, null)?.paused) return m.integrationsCloudRemoveStuckPaused(words);
       if (stopped.some((task) => !standing(one.id, taskOf(task)?.projectId ?? null)?.served))
         return m.integrationsCloudRemoveStuckNotServed(words);
-      if (full(one)) return m.integrationsCloudRemoveStuckLimit(words);
+      if (full(one, lookAt(one))) return m.integrationsCloudRemoveStuckLimit(words);
     }
     return m.integrationsCloudRemoveStuck(words);
   };

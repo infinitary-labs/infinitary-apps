@@ -55,6 +55,8 @@ let environments: TaskEnvironments;
 /** What the integrations' own settings say, by connection. */
 let paused: Set<string>;
 let served: Set<string>;
+/** Each connection whose standing was asked for, in order. */
+let asked: string[];
 /** Each batch of tasks the accounts said to read again. */
 let moved: string[][];
 
@@ -78,11 +80,14 @@ const open = () => {
     dataDir,
     resourcesDir: ".",
     taskOf: (taskId) => tasks[taskId],
-    standing: (id) => ({
-      name: id === "e2b" ? "E2B" : id,
-      paused: paused.has(id),
-      served: served.has(id),
-    }),
+    standing: (id) => {
+      asked.push(id);
+      return {
+        name: id === "e2b" ? "E2B" : id,
+        paused: paused.has(id),
+        served: served.has(id),
+      };
+    },
     environments: () => environments,
     now: () => Date.now(),
     changed: () => {},
@@ -106,6 +111,7 @@ beforeEach(async () => {
   secrets = integrationKeys();
   db = openInMemoryDatabase();
   paused = new Set();
+  asked = [];
   moved = [];
   served = new Set(["e2b", "e2b-2"]);
   cloud = open();
@@ -303,6 +309,17 @@ describe("a task that no cloud provider can take", () => {
     expect(refused()).toBe(
       "E2B’s monthly limit of $1 has no room for another cloud sandbox. Raise it in Settings → Integrations, or wait for next month.",
     );
+  });
+
+  // Each ask lists every connection, and every waiting task is checked each time one could start.
+  it("asks once how each account stands to say whether a task can start", async () => {
+    await cloud.add(e2b);
+    await cloud.add({ ...e2b, name: "Client work" });
+    cloud.setLimits("e2b", { limitUsd: 1, leaseMinutes: 60 });
+    spend("e2b", 5);
+    asked = [];
+    expect(refused()).toContain("may not go to");
+    expect(asked).toEqual(["e2b", "e2b-2"]);
   });
 
   // INF-24121's approved plan: the ask names the account, and comes only where a yes starts the task.

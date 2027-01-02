@@ -1186,11 +1186,9 @@ export class CrewSteer {
         this.announceReach(taskId);
         // The record of the task's open consents stands beside another agent's words as they
         // are served; the timeline keeps the words as they were sent.
+        const recorded = this.core.options.inbox.get(id);
         const onRecord =
-          (given.actor === "firstmate" && given.via !== "card") ||
-          passesAgentWords({ facts: typeof durable === "string" ? undefined : durable.facts })
-            ? this.core.sessions.onRecord(taskId)
-            : undefined;
+          recorded && passesAgentWords(recorded) ? this.core.sessions.onRecord(taskId) : undefined;
         const text = `${message}${notice}${onRecord ? `\n\n${onRecord}` : ""}`;
         // Handled when the turn it landed in ends: ack rides turnComplete.
         const steered = this.steerIntoTurn(task, task.session, text, [id], liveImages)

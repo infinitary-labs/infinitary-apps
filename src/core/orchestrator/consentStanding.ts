@@ -11,7 +11,12 @@ import type { CardStore } from "../storage/cardStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
-import { requestStillAsks, stackAsks } from "./validationQuestion";
+import {
+  approvalStillActs,
+  requestStillAsks,
+  type ShownDecision,
+  stackAsks,
+} from "./validationQuestion";
 
 /**
  * Where a consent a task asks the captain for stands, the one owner these
@@ -200,49 +205,56 @@ export function consentStanding(
 
 /** How the card a request was asked on stands now, each fact typed. */
 type RequestCard = {
-  /** It is up, with the offer and the button the request was bound to (`stackAsks`). */
+  /** It is up and asks the request: with the offer it was bound to (`stackAsks`), or again after a put-off (`cameBack`). */
   asks: boolean;
   /** How it closed; undefined while it is up. */
   ending?: PastCard["ending"] | undefined;
   /** It closed because the captain put it off. */
   putOff: boolean;
+  /** The answer on the request is a choice that puts the card off, which says no to nothing. */
+  setAside: boolean;
   /** Who wrote the card, and so who took the question off one still up. */
   author: ConsentBy;
 };
 
+/** Where a request nobody answered stands, from the card it was asked on. */
+function unansweredState(card: RequestCard | undefined): { state: OneState; by: ConsentBy } {
+  if (!card || card.asks)
+    // i18n-exempt: served to the model, never shown.
+    return { state: card ? "waiting" : "unasked", by: "nobody yet" };
+  if (card.putOff) return { state: "put-off", by: "captain" };
+  if (!card.ending) return { state: "withdrawn", by: card.author };
+  return { state: "withdrawn", by: card.ending.by ? ENDED_BY[card.ending.by] : "unknown" };
+}
+
 /**
  * Where one recorded request stands, from its own state and, while nobody
  * answered it, the card it was asked on. `kept` says whether the yes an
- * approved check rests on is still on the task's list.
+ * approved check rests on is still on the task's list, and `acts` whether an
+ * approved effect could still start on its yes (`approvalStillActs`).
  */
 export function requestState(
   permission: Pick<ValidationPermission, "state" | "answer" | "request">,
   card: RequestCard | undefined,
-  kept: boolean,
+  { kept, acts }: { kept: boolean; acts: boolean },
 ): { state: OneState; by: ConsentBy } {
   switch (permission.state) {
-    case "requested": {
-      if (!card || card.asks)
-        // i18n-exempt: served to the model, never shown.
-        return { state: card ? "waiting" : "unasked", by: "nobody yet" };
-      if (card.putOff) return { state: "put-off", by: "captain" };
-      if (!card.ending) return { state: "withdrawn", by: card.author };
-      return { state: "withdrawn", by: card.ending.by ? ENDED_BY[card.ending.by] : "unknown" };
+    case "requested":
+      return unansweredState(card);
+    case "declined": {
+      // A button that puts the card off records its request declined, so unless a
+      // later choice ended the card, the request stands as an unanswered one.
+      const chose = card?.ending?.how === "chose" && card.ending.by === "captain";
+      return card?.setAside && (card.putOff || !chose)
+        ? unansweredState(card)
+        : { state: "declined", by: "captain" };
     }
-    case "declined":
-      // A button that puts the card off records its request declined, yet says no to nothing.
-      return {
-        state:
-          card?.putOff && card.ending?.actionId === permission.answer?.action
-            ? "put-off"
-            : "declined",
-        by: "captain",
-      };
     case "expired":
       return permission.answer
         ? { state: "lapsed", by: "captain" }
         : { state: "withdrawn", by: "app" };
     case "approved":
+      if (!acts) return { state: "lapsed", by: "captain" };
       return {
         state: permission.request.kind !== "check" || kept ? "yes" : "taken-back",
         by: "captain",
@@ -358,7 +370,7 @@ type ConsentCard = Pick<Card, "id" | "taskId" | "author">;
 
 export type ConsentHost = {
   tasks: Pick<TaskService, "get" | "eventsOfKindBetween">;
-  cardStore: Pick<CardStore, "get" | "past" | "lastEmittedOfferAt">;
+  cardStore: Pick<CardStore, "get" | "past" | "lastEmittedOfferAt" | "observations">;
   /** The card as the captain's stack holds it; undefined once it closed. */
   openCard(cardId: string): Card | undefined;
   /** The author's own words inside a line, marked when an unsafe data reader wrote them. */
@@ -367,12 +379,17 @@ export type ConsentHost = {
   yeses(record: TaskRecord): readonly ValidationAllowance[];
 };
 
-/** Whether the captain closed this card by putting it off. */
-function putsOff({ actions, ending }: PastCard): boolean {
+/** Whether this choice on a card puts it off: a Not until button, or its author's reply on the captain's words. */
+function putsOff(actions: Card["actions"], chosen: string | undefined): boolean {
   return (
-    ending.actionId === PUT_OFF_BY_REPLY_ACTION_ID ||
-    actions.some((action) => action.id === ending.actionId && action.until !== undefined)
+    chosen === PUT_OFF_BY_REPLY_ACTION_ID ||
+    actions.some((action) => action.id === chosen && action.until !== undefined)
   );
+}
+
+/** The version the record last read the task's work at, which its requests are held against. */
+function recordedHead(record: TaskRecord | undefined): string {
+  return record?.delivery?.validationHead ?? record?.delivery?.headSha ?? "";
 }
 
 /** Where an unanswered consent is, for the line that names it. */
@@ -415,7 +432,7 @@ export class ConsentCards {
       ...permissions
         .filter((one) => one.state === "requested" && !one.decision && this.stillAsks(record, one))
         .map((one): ConsentStanding => {
-          const stands = requestState(one, undefined, false);
+          const stands = requestState(one, undefined, this.yesOf(record, one));
           return {
             request: one.request.id,
             ...stands,
@@ -426,10 +443,10 @@ export class ConsentCards {
   }
 
   /**
-   * Each consent of a task the captain has not answered: one a card asks or
-   * they put off, and a request that would still act if they said yes, its
-   * card closed or none put up. A yes that already covers a request leaves
-   * it out.
+   * Each consent of a task the captain has not answered: one a card asks, a
+   * marked yes they put off, and a request that would still act if they said
+   * yes, put off, its card closed or none put up. A yes that already covers
+   * a request no card asks leaves it out.
    */
   openFor(taskId: string): OpenConsent[] {
     const record = this.host.tasks.get(taskId);
@@ -444,8 +461,10 @@ export class ConsentCards {
     });
     const requested = this.permissions(record).flatMap((one): OpenConsent[] => {
       if (one.state !== "requested" && one.state !== "declined") return [];
-      const { state } = requestState(one, this.requestCard(one), false);
-      if (state !== "waiting" && state !== "put-off" && !this.stillAsks(record, one)) return [];
+      const { state } = requestState(one, this.requestCard(one), this.yesOf(record, one));
+      if (state === "declined") return [];
+      // A put-off by a button is recorded as declined, yet it asks as any unanswered request does.
+      if (state !== "waiting" && !this.stillAsks(record, { ...one, state: "requested" })) return [];
       // i18n-exempt: served to the model, never shown.
       const where = `request ${one.request.id}, ${placeWords(state, one.decision?.card)}`;
       return [{ asks: requestAsks(one, this.marks(record)), where }];
@@ -495,8 +514,7 @@ export class ConsentCards {
       { stands: ReturnType<typeof requestState>; alike: ValidationPermission[] }
     >();
     for (const one of asked) {
-      const kept = this.keeps(record, one);
-      const stands = requestState(one, this.requestCard(one), kept);
+      const stands = requestState(one, this.requestCard(one), this.yesOf(record, one));
       const key = `${stands.state} ${stands.by}`;
       const group = groups.get(key) ?? { stands, alike: [] };
       group.alike.push(one);
@@ -505,7 +523,7 @@ export class ConsentCards {
     const earlier = bound.filter(
       (one) =>
         !asked.includes(one) &&
-        requestState(one, undefined, this.keeps(record, one)).state === "yes",
+        requestState(one, undefined, this.yesOf(record, one)).state === "yes",
     );
     // i18n-exempt: served to the model, never shown.
     const still = earlier.length
@@ -518,37 +536,73 @@ export class ConsentCards {
     }));
   }
 
-  /** Whether the yes an approval rests on is still on the task's list; one saved with none named rests on its own. */
-  private keeps(record: TaskRecord | undefined, { yes }: ValidationPermission): boolean {
-    const given = record?.delivery?.captainAllowances;
-    return yes === undefined || given?.some((entry) => entry.card === yes) === true;
+  /**
+   * What is left of the yes an approval rests on: whether it is still on the
+   * task's list, where one saved with none named rests on its own, and
+   * whether it still lets the request act.
+   */
+  private yesOf(
+    record: TaskRecord | undefined,
+    permission: ValidationPermission,
+  ): { kept: boolean; acts: boolean } {
+    const { yes } = permission;
+    const delivery = record?.delivery;
+    const state = delivery?.liveValidation;
+    return {
+      kept:
+        yes === undefined ||
+        delivery?.captainAllowances?.some((entry) => entry.card === yes) === true,
+      acts: state !== undefined && approvalStillActs(state, permission, recordedHead(record)),
+    };
   }
 
   /** How the card a request was asked on stands now; undefined when none asked it. */
-  private requestCard({ decision }: ValidationPermission): RequestCard | undefined {
+  private requestCard({ decision, answer }: ValidationPermission): RequestCard | undefined {
     if (!decision) return undefined;
     const { card } = decision;
     const open = this.host.openCard(card);
     const past = open ? undefined : this.host.cardStore.past(card);
+    const actions = (past ?? open)?.actions ?? [];
     return {
-      asks: stackAsks({ get: (id) => this.host.openCard(id) })(decision),
+      asks:
+        stackAsks({ get: (id) => this.host.openCard(id) })(decision) ||
+        (open !== undefined && this.cameBack(decision, open)),
       ending: past?.ending,
-      putOff: past !== undefined && putsOff(past),
+      putOff: past !== undefined && putsOff(actions, past.ending.actionId),
+      setAside: putsOff(actions, answer?.action),
       // i18n-exempt: served to the model, never shown.
       author: this.saved(card)?.author === "firstmate" ? "first mate" : "crewmate",
     };
+  }
+
+  /**
+   * Whether the card a request was asked on is up again as it was asked,
+   * after the captain put it off: the app raises the same card under a new
+   * offer (`PutOffs`), which the request is not bound to.
+   */
+  private cameBack({ card, offer, action }: ShownDecision, up: Card): boolean {
+    if (!up.actions.some((item) => item.id === action)) return false;
+    const seen = this.host.cardStore.observations(card);
+    const asked = seen.find((entry) => entry.kind === "offer" && entry.id === offer);
+    return (
+      asked?.kind === "offer" &&
+      asked.payload.title === up.title &&
+      asked.payload.body === up.body &&
+      seen.some(
+        (entry) =>
+          entry.kind === "action" &&
+          entry.lifecycleId === asked.lifecycleId &&
+          entry.payload.closes &&
+          putsOff(asked.payload.actions, entry.payload.actionId),
+      )
+    );
   }
 
   private stillAsks(record: TaskRecord, permission: ValidationPermission): boolean {
     const state = record.delivery?.liveValidation;
     return (
       state !== undefined &&
-      requestStillAsks(
-        state,
-        permission,
-        record.delivery?.validationHead ?? record.delivery?.headSha ?? "",
-        this.host.yeses(record),
-      )
+      requestStillAsks(state, permission, recordedHead(record), this.host.yeses(record))
     );
   }
 
@@ -587,7 +641,7 @@ export class ConsentCards {
         ?.delivery?.captainAllowances?.find((entry) => entry.card === id),
       offeredAt,
       ending: past?.ending,
-      putOff: past !== undefined && putsOff(past),
+      putOff: past !== undefined && putsOff(past.actions, past.ending.actionId),
       takenBack: chosen === offer.action && this.takenBack(taskId, id, offeredAt),
     };
   }

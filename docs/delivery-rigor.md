@@ -1897,7 +1897,7 @@ so there a card saved before the owner existed reads the same as one shown today
 | `withdrawn` | It closed with no choice of the captain's: its author withdrew it, its own script pressed a button, or the app closed it | crewmate or app, else whom the record names |
 | `taken-back` | They gave the yes and took it back since | captain |
 | `unasked` | A recorded request that no card has asked yet | nobody yet |
-| `lapsed` | They gave the yes to a request, and what it covered changed or ended since | captain |
+| `lapsed` | They gave the yes to a request, and what it covered changed or ended since, such as an effect whose version moved or whose scenario was reworded (`approvalStillActs`) | captain |
 | `mixed` | One card's asks ended differently; its words say how each stands | whoever gave them all, else unknown |
 
 The by-key read lists each in `consents`, a request on no card by its own id, the card read carries its own in `consent`,
@@ -1927,8 +1927,9 @@ each consent of the task that still waits, what it asks for, the request and the
   whether it starts a turn or is steered into a running one.
   The captain's own words carry none.
 - **Which consents.**
-  One a card asks or the captain put off,
-  and a recorded request whose card closed,
+  One a card asks, a card that came back after a put-off included,
+  a marked yes the captain put off,
+  and a recorded request they put off, whose card closed,
   or that no card has asked yet,
   while a yes would still let it act (`requestStillAsks`,
   `src/core/orchestrator/validationQuestion.ts`).

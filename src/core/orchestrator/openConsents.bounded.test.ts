@@ -9,14 +9,22 @@
  * a live-proof gap and a check's approval - left unasked where its kind
  * records a request first, asked and left open, set aside, answered yes or
  * no, put off, a marked yes pressed by the card's own script, taken off its card, closed by
- * its crewmate or by the app, and a marked yes or a check's taken back; then every pair
- * of those ends on two effects. Every case goes through the crew's and the
+ * its crewmate or by the app, put off and back again by a button or in words,
+ * and a marked yes or a check's taken back; an effect answered yes before its
+ * version moved or its scenario was reworded, and a request put off and then
+ * dropped from the plan or answered yes on another card; then every pair of
+ * those ends on two effects, but for a moved version, which moves both. Every case goes through the crew's and the
  * captain's own doors and is read back through the task read, the card read
  * and the words the crewmate's next turn is served.
  */
-import type { ValidationScenario } from "@shared/liveValidation";
+import type {
+  LiveValidation,
+  ValidationPermission,
+  ValidationScenario,
+} from "@shared/liveValidation";
 import { describe, expect, it, vi } from "vitest";
 import {
+  askedOn,
   endTurn,
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -27,6 +35,7 @@ import {
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedProject } from "../workspace/seedProject";
 import type { CardRead } from "./cardThreads";
+import { approvalStillActs } from "./validationQuestion";
 
 fakeCrewTimersEachTest();
 
@@ -43,6 +52,12 @@ const ENDS = {
   "crewmate's close": ["withdrawn", "crewmate", true],
   "app's close": ["withdrawn", "app", true],
   "taken back": ["taken-back", "captain", false],
+  back: ["waiting", "nobody yet", true],
+  "back in words": ["waiting", "nobody yet", true],
+  "yes, then moved": ["lapsed", "captain", false],
+  "yes, then reworded": ["lapsed", "captain", false],
+  "later, then dropped": ["put-off", "captain", false],
+  "later, then answered": ["put-off", "captain", false],
 } as const;
 type End = keyof typeof ENDS;
 type Kind = "marked" | "effect" | "gap" | "check";
@@ -53,6 +68,9 @@ const endsOf = (kind: Kind): End[] =>
   (Object.keys(ENDS) as End[]).filter((end) => {
     if (end === "taken back") return kind === "marked" || kind === "check";
     if (end === "script") return kind === "marked";
+    if (end === "yes, then moved" || end === "yes, then reworded") return kind === "effect";
+    if (end === "later, then dropped") return kind !== "marked";
+    if (end === "later, then answered") return kind === "check" || kind === "gap";
     return kind !== "marked" || (end !== "unasked" && end !== "note");
   });
 const waits = ({ kind, end }: Consent) =>
@@ -60,7 +78,7 @@ const waits = ({ kind, end }: Consent) =>
 /** These consents as they end: the app closes every card of a task still up, an earlier one included. */
 const ended = (consents: readonly Consent[]): Consent[] =>
   consents.map((consent, at) =>
-    ["open", "aside", "note"].includes(consent.end) &&
+    ["open", "aside", "note", "back", "back in words"].includes(consent.end) &&
     consents.slice(at + 1).some((later) => later.end === "app's close")
       ? { ...consent, end: "app's close" }
       : consent,
@@ -69,14 +87,16 @@ const ended = (consents: readonly Consent[]): Consent[] =>
 const EACH = (["marked", "effect", "gap", "check"] as const).flatMap((kind) =>
   endsOf(kind).map((end): Consent[] => [{ kind, end }]),
 );
-const PAIRS = endsOf("effect").map((first) =>
-  endsOf("effect").map((second): Consent[] => [
+const PAIRED = endsOf("effect").filter((end) => end !== "yes, then moved");
+const PAIRS = PAIRED.map((first) =>
+  PAIRED.map((second): Consent[] => [
     { kind: "effect", end: first },
     { kind: "effect", end: second },
   ]),
 );
 
 const HEAD = "a".repeat(40);
+const NEXT_HEAD = "b".repeat(40);
 const LINE = "Go on with the steps you were told of.";
 const scenarioOf = ({ kind }: Consent, at: number): ValidationScenario => ({
   id: `step-${at}`,
@@ -142,14 +162,17 @@ async function played(consents: readonly Consent[]) {
   const spec = h.specs[0];
   if (!spec?.onCard || !spec.onCloseCard || !spec.onReport)
     throw new Error("the crewmate has no doors");
-  await spec.onReport("The plan.", undefined, {
-    validation: {
-      kind: "plan",
-      previousRevision: 0,
-      reason: "The steps need answers.",
-      scenarios: consents.map(scenarioOf),
-    },
-  });
+  let scenarios = consents.map(scenarioOf);
+  const plan = () =>
+    spec.onReport?.("The plan.", undefined, {
+      validation: {
+        kind: "plan",
+        previousRevision: h.tasks.get(taskId)?.delivery?.liveValidation?.scenarioRevision ?? 0,
+        reason: "The steps need answers.",
+        scenarios,
+      },
+    });
+  await plan();
   const ids: (string | undefined)[] = [];
   for (const [at, consent] of consents.entries()) {
     vi.setSystemTime(Date.now() + 60_000);
@@ -164,7 +187,7 @@ async function played(consents: readonly Consent[]) {
       await endTurn(crewmate, taskId, "The step waits.");
       continue;
     }
-    const card = {
+    const ask = {
       id: `step-${at}`,
       title: `Take step ${at}?`,
       body: "<p>Nothing runs before you answer.</p>",
@@ -177,12 +200,12 @@ async function played(consents: readonly Consent[]) {
         ? { allows: { action: "yes", covers: `Step ${at} of the work` } }
         : { validationDecision: { request: `ask-${at}`, action: "yes" } }),
     };
-    await spec.onCard(card);
+    await spec.onCard(ask);
     if (end === "note")
-      await spec.onCard({ id: card.id, title: "Noted", body: "<p>Noted.</p>", actions: [] });
+      await spec.onCard({ id: ask.id, title: "Noted", body: "<p>Noted.</p>", actions: [] });
     await endTurn(crewmate, taskId, "The step waits on your answer.");
     vi.setSystemTime(Date.now() + 60_000);
-    const id = `card-${taskId}-${card.id}`;
+    const id = `card-${taskId}-${ask.id}`;
     ids.push(id);
     const up = h.supervisor.cards.get(id);
     if (!up) throw new Error(`the ask did not go up: ${JSON.stringify(consent)}`);
@@ -191,11 +214,63 @@ async function played(consents: readonly Consent[]) {
     else if (end === "crewmate's close")
       await spec.onCloseCard({ cardId: id, reason: "Not needed." });
     else if (end === "app's close") h.supervisor.cards.retireTaskCards(taskId, "the work changed");
-    else if (end === "taken back") h.supervisor.cardActions.act(id, "yes", "chrome");
-    else if (end !== "open" && end !== "note") h.supervisor.cardActions.act(id, end, "chrome");
+    else if (end === "back in words") {
+      h.supervisor.cardActions.replyToCard(id, "Ask me again when I say so.");
+      await tick();
+      const answersMessage = askedOn(h.supervisor, id);
+      const told = h.supervisor.cards.threads.replyFromCrewmate(taskId, {
+        cardId: id,
+        text: "I put it off until you ask.",
+        ...(answersMessage === undefined ? {} : { answersMessage }),
+        putsOff: { kind: "word" },
+      });
+      expect(told).toContain("puts the card off");
+    } else if (end === "taken back" || end.startsWith("yes"))
+      h.supervisor.cardActions.act(id, "yes", "chrome");
+    else if (end === "back" || end.startsWith("later"))
+      h.supervisor.cardActions.act(id, "later", "chrome");
+    else if (end === "no") h.supervisor.cardActions.act(id, "no", "chrome");
     await tick();
+    if (end === "back" || end === "back in words") {
+      expect(h.supervisor.cards.get(id)).toBeUndefined();
+      expect(h.supervisor.cards.putOffs.raiseCard(id)).toBe(true);
+    }
+    if (end === "yes, then moved") {
+      vi.mocked(h.workspace.branchHead).mockResolvedValue(NEXT_HEAD);
+      await plan();
+    }
+    if (end === "yes, then reworded") {
+      scenarios = scenarios.map((one) =>
+        one.id === `step-${at}` ? { ...one, expected: "The step ends twice." } : one,
+      );
+      await plan();
+    }
+    if (end === "later, then dropped") {
+      scenarios = scenarios.filter((one) => one.id !== `step-${at}`);
+      await plan();
+    }
+    if (end === "later, then answered") {
+      await spec.onReport("The ask again.", undefined, {
+        validation: {
+          kind: "request",
+          request: { ...requestOf(consent, at), id: `again-${at}` },
+        },
+      });
+      await spec.onCard({
+        ...ask,
+        id: `again-${at}`,
+        validationDecision: { request: `again-${at}`, action: "yes" },
+      });
+      await endTurn(crewmate, taskId, "The step waits on your answer.");
+      h.supervisor.cardActions.act(`card-${taskId}-again-${at}`, "yes", "chrome");
+      await tick();
+      const again = h.tasks
+        .get(taskId)
+        ?.delivery?.liveValidation?.permissions.find((one) => one.request.id === `again-${at}`);
+      expect(again?.state).toBe("approved");
+    }
     if (end === "taken back") h.supervisor.overrides.withdrawAllowance(taskId, id);
-    if (["yes", "no", "taken back"].includes(end))
+    if (!["open", "aside", "note", "script", "crewmate's close", "app's close"].includes(end))
       await endTurn(crewmate, taskId, "I read the answer.");
   }
   const key = h.tasks.get(taskId)?.key ?? taskId;
@@ -249,7 +324,7 @@ async function holds(consents: readonly Consent[]) {
 
 describe("each consent a task asks for, over every way it can stand", () => {
   it("covers each kind's ends and every pair of two effects' ends", () => {
-    expect([EACH.length, PAIRS.flat().length]).toEqual([37, 81]);
+    expect([EACH.length, PAIRS.flat().length]).toEqual([52, 169]);
   });
 
   it.each(EACH.map((consents) => [consents[0]?.kind, consents[0]?.end, consents] as const))(
@@ -263,4 +338,53 @@ describe("each consent a task asks for, over every way it can stand", () => {
       for (const consents of pairs) await holds(consents);
     },
   );
+});
+
+/**
+ * Bound: an effect of each kind the start gate tells apart - one tied to its
+ * version, a validation write and a prerequisite publication - at the version
+ * it was asked at and a later one, with its scenario as asked, reworded and
+ * dropped.
+ */
+describe("a yes to an effect, over what can change after it", () => {
+  const consent: Consent = { kind: "effect", end: "yes" };
+  const asked = scenarioOf(consent, 0);
+  const KINDS = {
+    "tied to its version": {},
+    "a validation write": {
+      preChange: false,
+      forgeWrite: { host: "github.com", method: "POST" as const, path: "/repos/octo/steps/issues" },
+    },
+    "a prerequisite publication": {
+      preChange: false,
+      prerequisitePublication: true,
+      publication: { repoId: "steps", branch: "steps" },
+    },
+  };
+  const PLANS = {
+    "as asked": [asked],
+    reworded: [{ ...asked, expected: "The step ends twice." }],
+    dropped: [],
+  };
+  const acts = (kind: string, head: string, plan: string) =>
+    head === HEAD || kind === "a validation write"
+      ? plan === "as asked"
+      : kind === "a prerequisite publication";
+
+  it.each(
+    Object.entries(KINDS).flatMap(([kind, fields]) =>
+      [HEAD, NEXT_HEAD].flatMap((head) =>
+        Object.entries(PLANS).map(([plan, scenarios]) => ({ kind, fields, head, plan, scenarios })),
+      ),
+    ),
+  )("$kind at $head, its scenario $plan", ({ kind, fields, head, plan, scenarios }) => {
+    const permission = {
+      request: { ...requestOf(consent, 0), ...fields },
+      scenario: asked,
+      state: "approved",
+      at: 1,
+    } as ValidationPermission;
+    const state = { scenarios, permissions: [permission] } as unknown as LiveValidation;
+    expect(approvalStillActs(state, permission, head)).toBe(acts(kind, head, plan));
+  });
 });

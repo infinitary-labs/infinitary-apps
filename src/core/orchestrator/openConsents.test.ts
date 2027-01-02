@@ -324,6 +324,28 @@ describe("#4042: a first mate line says which consents still wait", () => {
     waits(last(crewmate));
   });
 
+  // The app passes a kept direction on once for the first mate: its own notice, no agent's words.
+  it.each([
+    ["starts a turn", true],
+    ["is steered into a running turn", false],
+  ])("adds nothing to a kept direction that %s", async (_, idle) => {
+    const { supervisor, crewmate, taskId } = await started(true);
+    if (idle) await endTurn(crewmate, taskId, "The emulator waits on your answer.");
+    const text = "Check both tablet sizes.";
+    await supervisor.steer.steerInternal(
+      taskId,
+      {
+        facts: { kind: "kept-project-direction", id: "sizes", revision: 1, text },
+        once: "kept-direction:sizes:1",
+      },
+      { actor: "firstmate", via: "tool", decision: null, cardId: "card-sizes" },
+    );
+    await tick();
+    const heard = (idle ? crewmate.promptCalls : crewmate.steer.mock.calls.map(String)).at(-1);
+    expect(heard).toContain(text);
+    expect(heard).not.toContain("On the record");
+  });
+
   it("adds nothing when nothing waits, nor to the captain's own words", async () => {
     const none = await started(false);
     await endTurn(none.crewmate, none.taskId, "Done with the phone.");

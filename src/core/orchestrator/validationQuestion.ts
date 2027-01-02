@@ -105,6 +105,30 @@ export function requestStillAsks(
   );
 }
 
+/**
+ * Whether the captain's yes to a request could still start what it covered,
+ * as the start gate reads it (`recordValidation`, `effect-state`): an effect
+ * only at a version it acts at and while its scenario reads as it was asked.
+ * A prerequisite publication's yes carries to later versions of its branch,
+ * whatever the plan then says. A gap's and a check's yes end in their own
+ * recorded states, so neither is read here.
+ */
+export function approvalStillActs(
+  state: LiveValidation,
+  permission: ValidationPermission,
+  head: string,
+): boolean {
+  const { request } = permission;
+  if (request.kind !== "effect") return true;
+  if (request.prerequisitePublication && request.publication && request.head !== head) return true;
+  const scenario = state.scenarios.find((item) => item.id === request.scenario);
+  return (
+    scenario !== undefined &&
+    sameScenario(permission.scenario, scenario) &&
+    validationEffectActsAt(permission, head)
+  );
+}
+
 /** Requests as a refusal names them, such as `check request ask-1`. */
 export function requestNames(waiting: readonly ValidationPermission[]): string {
   // i18n-exempt: served only to the agent whose card is refused

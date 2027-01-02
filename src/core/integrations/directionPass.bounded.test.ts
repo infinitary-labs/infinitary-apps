@@ -275,7 +275,10 @@ describe("a confirmed direction as a call's yes", () => {
     const reply: Partial<IntegrationActionSpec> = {
       removes: false,
       effect: "sends",
-      email: () => ({ to: [SENDER], answers: "m1" }),
+      email: () => ({
+        to: [SENDER],
+        answers: { action: "read", input: {}, read: () => undefined },
+      }),
     };
     for (const caller of CALLERS.filter(mayName))
       for (const switched of [undefined, ...MOMENTS]) {

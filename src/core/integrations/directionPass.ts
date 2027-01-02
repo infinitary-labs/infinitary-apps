@@ -38,7 +38,7 @@ export type DirectionHost = {
   /** The project a task is in; null or absent for work tied to none. */
   projectOf?: ((taskId: string) => string | null) | undefined;
   declined: (taskId: string, ref: string, action: string) => boolean;
-  /** The ask on which this same call already waits for the person or runs on their click; for a panel, its held or declined one. */
+  /** The ask on which this same call already waits for the person or runs on their click; for a panel, also its held or declined one. */
   waits: () => CallWait | undefined;
   /** The connection and action as the caller reaches them now, or undefined once either changed. */
   now: () => Promise<{ row: Row; spec: IntegrationActionSpec } | undefined>;

@@ -308,12 +308,12 @@ A recommendation to merge never counts as your permission.
 A direction that lets changes merge only into a branch it names, such as staging, approves no merge into any other branch, and none into that branch either unless it is main, master, trunk or develop.
 If a direction that lets changes merge without you covers this change, the app merges the offered version and shows you which direction it followed.
 If your directions say to ask, or forbid the app to merge this change, the merge waits for your click.
-Even in a project that merges on its own, the change waits for your click if the crewmate is unsure or cannot read every direction, including one kept for your first mate only.
+If a direction applies and the crewmate is unsure, the merge waits for your click. Your first mate keeps private directions to itself. Each one requires your click unless your first mate marks it unrelated to merging.
 When a repair changes work you already approved, such as a held batch's fix rebuilt on newer work, its new merge card is checked against your directions the same way, so a fix they cover still merges without your click.
 When no direction decides, the project setting applies.
 Your first mate can also set a task to merge on its own at the start under a direction that covers that kind of work, such as a fix for a held batch.
 That same direction must still cover the change when the crewmate offers it.
-If the directions or review change while an automatic merge waits, the old recommendation no longer applies.
+If the directions or review change while a merge waits, the app asks the crewmate again about the same version. It can still merge if the new recommendation meets your rules.
 Turn it off, and work that passes the checks may merge without asking you.
 
 **Show a note when work merges on its own** is on for every project.

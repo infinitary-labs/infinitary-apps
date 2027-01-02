@@ -36,7 +36,7 @@ export type WarmTableAnswer = {
 export type CostLimitRecentInput = { limitUsd: number | null; since: number };
 
 /**
- * What the merge question reads of these tasks (`MergeDirections.current`): the ledger's answer
+ * What the merge check reads of these tasks (`MergeDirections.current`): the ledger's answer
  * for each target, the notes holding an object under `runKey` or saving an automation run, and
  * the events of `kinds`. The answer is how many it read, never the rows: main reads them itself,
  * from the system's file cache this read filled.

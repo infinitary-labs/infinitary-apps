@@ -1,9 +1,9 @@
 # Comparing merge models
 
-`pnpm score:merge --study` compares models on the merge question, not the separate question that reads a direction's risk condition.
+`pnpm score:merge --study` compares models on the retired merge question, not the separate question that reads a direction's risk condition.
 It uses the saved risk readings for every model,
 counts every direction's words as permitting merges since it scores the answer alone,
-the app's `mergeChoice` and the ordinary [merge scorer's metrics](decision-models.md).
+the offline scorer's `mergeChoice` and the ordinary [merge scorer's metrics](decision-models.md).
 It never substitutes another model after a failed call.
 It runs behind Observe's development gate and writes new files outside the checkout, including a Markdown results page.
 No app code loads the adapters, predictions or calibration files.

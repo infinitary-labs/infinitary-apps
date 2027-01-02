@@ -316,7 +316,7 @@ export class TaskCapture {
   }
 
   private startedRun(id: string): AutomationOrigin | undefined {
-    // The merge question reads this for every approved change on each pass: only the notes that
+    // The merge check reads this for every approved change on each pass: only the notes that
     // hold a started run are decoded, never the task's whole history.
     for (const event of this.writer.events.newestWithObject(id, "note", STARTED_RUN_KEY)) {
       const run = startedRunOf(event);

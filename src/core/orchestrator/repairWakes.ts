@@ -39,8 +39,8 @@ export type RepairFacts =
        */
       selfMerging?: true;
       /**
-       * The project asks before merging and the merge question decides its
-       * merges, so no hold was set and the new card is asked (INF-15301).
+       * The project asks first but allows a new recommendation under a
+       * confirmed direction, so the repair sets no hold (INF-15301).
        * Absent on a wake saved before it: held.
        */
       directionsDecide?: true;
@@ -66,8 +66,8 @@ const ASSESSED_FINDING: Record<
  * The end of a kept approval its independent repair assessment brought
  * (FI3-663), in the crewmate's words: a new completion card for the change
  * as it is now, which the captain decides, the app approves at green on
- * a task that merges on its own (INF-9847), or the merge question decides
- * on a project that asks before merging (INF-15301). The words name whose approval
+ * a task that merges on its own (INF-9847), or approves under a confirmed
+ * direction on a project that asks before merging (INF-15301). The words name whose approval
  * ended: the captain's click, or the app's own.
  */
 export function renderRepairAssessed(

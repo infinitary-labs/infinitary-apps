@@ -239,7 +239,7 @@ export class CrewTranscripts {
    * task against each session file as it stands on disk and the record's own marks, never against
    * a follower, in memory and in the task's kept words file (`keptWordsOf`). Once one moved, only
    * its new lines are read, for its prompts alone (`captainLines`). A reader that needs
-   * only these - the merge question's current answer, read for every approved change on each pass
+   * only these - the saved merge recommendation, read for every approved change on each pass
    * over a project's batch - then reads and redacts no session, and none of the record's events,
    * while none moved, however many other tasks' transcripts pushed this one out of the followers
    * and transcripts this reader keeps, and after a start.

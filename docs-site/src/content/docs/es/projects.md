@@ -308,12 +308,12 @@ Una recomendación de fusión no equivale a tu permiso.
 Una directriz que permite fusionar cambios solo en una rama que nombra, como staging, no aprueba ninguna fusión en otra rama, y tampoco en esa rama salvo que sea main, master, trunk o develop.
 Si una directriz que permite fusionar cambios sin ti abarca este cambio, la aplicación fusiona la versión propuesta e indica qué directriz siguió.
 Si tus directrices dicen que se te pregunte, o prohíben a la aplicación fusionar este cambio, la fusión espera tu clic.
-Incluso si el proyecto fusiona por su cuenta, el cambio espera tu clic si el tripulante tiene dudas o no puede leer alguna directriz, por ejemplo una reservada al primer oficial.
+Si se aplica una directriz y el tripulante tiene dudas, la fusión espera tu clic. El primer oficial no comparte las directrices privadas. Cada una requiere tu clic, salvo que la marque como ajena a las fusiones.
 Cuando una reparación cambia trabajo que ya aprobaste, como el arreglo de un lote detenido reconstruido sobre trabajo más reciente, su nueva tarjeta de fusión se compara con tus directrices de la misma forma, así que un arreglo que cubren se fusiona sin tu clic.
 Si ninguna directriz decide, se aplica el ajuste del proyecto.
 El primer oficial también puede configurar una tarea al iniciarla para que se fusione sola si una directriz cubre ese tipo de trabajo, como corregir un lote retenido.
 Esa misma directriz debe seguir cubriendo el cambio cuando el tripulante proponga la fusión.
-Si las directrices o la revisión cambian mientras la fusión automática está pendiente, la recomendación anterior deja de ser válida.
+Si cambian las directrices o la revisión mientras la fusión espera, la aplicación vuelve a consultar al tripulante sobre la misma versión. Puede fusionarse si la nueva recomendación cumple tus reglas.
 Desactívalo, y el trabajo que supera las comprobaciones puede fusionarse sin preguntarte.
 
 **Mostrar una nota cuando el trabajo se fusiona por su cuenta** está activado en todos los proyectos.

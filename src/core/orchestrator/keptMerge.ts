@@ -206,26 +206,43 @@ export class KeptMerge {
       this.putOff.add(taskId);
       return true;
     }
+    const staleProject =
+      authorization.issuer === "autonomy" &&
+      authorization.questionHead &&
+      (authorization.reassess || (reading?.choice === "ask:author" && !reading.row));
     if (
-      authorization.issuer === "direction" &&
-      (!authorization.direction ||
-        authorization.approvedHead !== candidateHead(authorization) ||
-        reading?.row !== authorization.direction.row)
+      staleProject ||
+      (authorization.issuer === "direction" &&
+        (!authorization.direction ||
+          authorization.approvedHead !== candidateHead(authorization) ||
+          reading?.row !== authorization.direction.row))
     ) {
       const recheck =
-        authorization.direction && authorization.approvedHead === candidateHead(authorization)
-          ? await this.host.recheckMergeDecision?.(
+        (staleProject || authorization.direction) &&
+        authorization.approvedHead === candidateHead(authorization)
+          ? this.host.recheckMergeDecision?.(
               record,
               authorization.review?.id,
               authorization.direction,
+              authorization,
             )
           : undefined;
       const now = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
-      // The approval moved on while the question was out: the next pass reads it afresh.
+      // A newer approval supersedes the one we just checked.
       if (now?.id !== authorization.id || now.generation !== authorization.generation) return true;
+      if (recheck?.request && this.host.keptStopped) {
+        const { id } = recheck.request;
+        if (now.reassess?.id !== id)
+          this.approvals.patchStanding(taskId, { reassess: recheck.request });
+        this.host.keptStopped(taskId, {
+          facts: { kind: "merge-recommendation", head: now.approvedHead, request: id },
+          once: `merge-recommendation:${id}`,
+        });
+        return true;
+      }
       this.approvals.endAuthorization(
         taskId,
-        "invalidated",
+        staleProject ? "revoked" : "invalidated",
         recheck?.ends ?? saidPart("mergeDirectionInvalidated"),
         {
           newerVersion: recheck?.newerVersion,
@@ -827,11 +844,8 @@ export class KeptMerge {
   }
 
   /**
-   * A standing direction was recorded, revised, retired or first read: each
-   * approval a direction issued whose answer no longer matches runs now, so
-   * its question is asked again before its batch or a tick reads it, and so
-   * does each the setting issued that a direction now leaves to the person,
-   * and each a run put off while what it rests on was still being read.
+   * Recheck approvals affected by a change in directions, including those
+   * from the project setting, and resume any checks that had to wait.
    */
   directionsChanged(): void {
     const reading = this.host.approvalsRead?.();
@@ -846,7 +860,7 @@ export class KeptMerge {
       });
   }
 
-  /** Tasks whose approval's last run found its answer or a direction still being read. */
+  /** Tasks whose approval check was still pending on the last pass. */
   private readonly putOff = new Set<string>();
 
   private runStale(): void {
@@ -913,7 +927,7 @@ export class KeptMerge {
 
   /**
    * Each resumed run starts on a main thread turn of its own: started together, every one of them
-   * reads its merge question, with its project's row and directions, in one stretch.
+   * checks its recommendation, project and directions in one stretch.
    */
   private async resumeInTurns(taskIds: readonly string[]): Promise<void> {
     await this.host.approvalsRead?.();

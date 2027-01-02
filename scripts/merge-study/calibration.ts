@@ -1,4 +1,4 @@
-import { mergeChoice } from "@core/decisions/mergeQuestion";
+import { mergeChoice } from "./mergeQuestion";
 import type { DecisionOutcome } from "@shared/decisions";
 import { median } from "../test-workload";
 import type { Example } from "./inputs";

@@ -7,7 +7,7 @@ import {
   RADAR_READING,
   WORDS_READING,
   wordsSha,
-} from "@core/decisions/mergeReadings";
+} from "./mergeReadings";
 import {
   MERGE_DECISION_DEADLINE_MS,
   MERGE_QUESTION_VERSION,
@@ -16,7 +16,7 @@ import {
   type MergeChoice,
   type MergeDirection,
   type MergeFacts,
-} from "@core/decisions/mergeQuestion";
+} from "./mergeQuestion";
 import { defaultClaudeConfigDir } from "@core/claude/claudeQuota";
 import { createClaudeSessionFactory } from "@core/claude/session";
 import { DEFAULT_DECISIONS } from "@shared/decisions";

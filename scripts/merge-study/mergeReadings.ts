@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { DecisionAnswer, DecisionQuestion } from "@shared/decisions";
-import type { EventScreenModels } from "./eventScreen";
+import type { EventScreenModels } from "@core/decisions/eventScreen";
 import {
   type MergeDirection,
   type RadarReading,

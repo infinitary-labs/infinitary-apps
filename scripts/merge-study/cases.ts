@@ -6,7 +6,7 @@ import {
   type MergeChoice,
   type MergeDirection,
   type MergeFacts,
-} from "@core/decisions/mergeQuestion";
+} from "./mergeQuestion";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/cards";
 import { pool, other } from "./directions";
 import { history, cutoff, type Change } from "./history";

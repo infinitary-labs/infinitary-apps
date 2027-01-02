@@ -390,7 +390,7 @@ Three things are never kept:
   `stops.json`,
   the stops set aside for a home taken over from,
   `stops-left-with.json`,
-  and the captain's words the merge question last read,
+  and the captain's words the merge check last read,
   `captain-words.json` with its `captain-words.json.next` (`NEVER_KEPT_PARTS`),
   which go at that moment as today;
 - words from outside:

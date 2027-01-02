@@ -167,8 +167,11 @@ export function createOwnBatches(owners: {
     if (!record || (pinned && pinned !== head)) return false;
     const reading = owners.mergeDecision?.(record, kept.review?.id, head);
     if (reading === "checking") return reading;
+    if (kept.reassess) return recheck(record, `${kept.id}:${kept.reassess.id}`);
     if (kept.issuer !== "direction") {
       if (!reading || !answerAsks(reading)) return true;
+      if (kept.issuer === "autonomy" && kept.questionHead && !reading.row)
+        return recheck(record, `${kept.id}:${head}`);
       return false;
     }
     if (!kept.direction || kept.direction.head !== head) return false;
@@ -207,7 +210,7 @@ export function createOwnBatches(owners: {
         }
       : {}),
     request: currentRequest,
-    // A pass asks the merge question for every approved change, and each answer reads the
+    // A pass checks every approved change’s recommendation. Each check reads the
     // project, whose row holds the whole batch, and its standing directions: one projection
     // reads each once for the pass.
     readApprovals: (read) => tasks.readProjection(read),

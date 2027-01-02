@@ -3,7 +3,7 @@ import type { ChangeTestCounts } from "@shared/changeFileStat";
 /**
  * How many tests one changed test file gained, lost and newly skipped, read
  * from its declarations before and after the change. Only these counts leave
- * the host: the merge question may weigh "tests added, never weakened,
+ * the host: the merge author can weigh "tests added, never weakened,
  * skipped or deleted" without any line of the code (docs/decision-models.md,
  * "merge"). Declarations are matched by name, so a renamed test counts as one
  * added and one removed; a skip decided at run time, such as a platform

@@ -1,7 +1,8 @@
+// Reproduces the offline scorer, not the live merge gate.
 import { readFileSync } from "node:fs";
 import { rigorSchema } from "@shared/rigor";
 import { expect, it } from "vitest";
-import { type MergeFacts, mergeState } from "./mergeQuestion";
+import { type MergeFacts, mergeState } from "../../../scripts/merge-study/mergeQuestion";
 
 /**
  * INF-16228's finding, left by the INF-16129 review as care-served-as-internal-name:

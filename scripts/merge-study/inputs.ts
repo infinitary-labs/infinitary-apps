@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
-import { wordsSha } from "@core/decisions/mergeReadings";
+import { wordsSha } from "./mergeReadings";
 import {
   mergeQuestion,
   mergeState,
   type RadarReading,
   READING_QUESTION_VERSION,
-} from "@core/decisions/mergeQuestion";
+} from "./mergeQuestion";
 import { fenced } from "@shared/outsideData";
 import { fixtures, sha, type Split, voted } from "./cases";
 import type { Manifest as E4bManifest } from "./datasets";

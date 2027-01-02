@@ -221,6 +221,7 @@ export type CrewmateForgeWakeKind = Extract<
   | "wait-moved"
   | "contribution-updated"
   | "pull-comments"
+  | "merge-recommendation"
   | "merge-continued"
   | "merge-card-behind"
   | "external-merge"

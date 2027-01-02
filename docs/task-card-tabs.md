@@ -123,7 +123,7 @@ It reads three things and stores nothing:
   The revision names each session by its file's name and its follower's generation, which no other follower shares, because the client's own file and the app's copy share a name: when one stands in for the other, the transcript moves too, and never keeps lines from before the swap.
   It also carries a digest of the task's working copy path,
   since a call names its file by its place there and a move between computers changes that path alone.
-  The merge question reads only the words of the lines the captain sent (`captainSent`), from the task's steer, interrupt and brief events alone (`TaskService.eventsOfKinds`), which the reader keeps per task with each session file's path, inode, size and last write and the record's own part of the revision; while none of them moved, a read takes those words without reading or redacting a session, even after other tasks' reads pushed the task out of the followers and transcripts the reader keeps.
+  The merge check reads only the words of the lines the captain sent (`captainSent`), from the task's steer, interrupt and brief events alone (`TaskService.eventsOfKinds`), which the reader keeps per task with each session file's path, inode, size and last write and the record's own part of the revision; while none of them moved, a read takes those words without reading or redacting a session, even after other tasks' reads pushed the task out of the followers and transcripts the reader keeps.
   The record's part of the revision is read without the events' words (`TaskService.transcriptMarks`):
   the steers,
   the newest one's id and the inputs that carried them from the `task_events_steer_reads` index,

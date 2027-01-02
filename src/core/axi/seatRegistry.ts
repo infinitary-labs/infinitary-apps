@@ -205,6 +205,7 @@ export const SEAT_COMMANDS = [
   seatCommand(KNOWLEDGE_AXI_COMMAND, {
     search: "knowledge",
     record: "record_knowledge",
+    "merge-scope": "mark_merge_scope",
   }),
   seatCommand(APP_AXI_COMMAND, {
     state: "app_state",

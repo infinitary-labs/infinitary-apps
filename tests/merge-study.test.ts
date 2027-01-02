@@ -7,7 +7,7 @@ import {
   type MergeFacts,
   mergeQuestion,
   mergeState,
-} from "../src/core/decisions/mergeQuestion";
+} from "../scripts/merge-study/mergeQuestion";
 
 // The merge study requires two matching votes, including when the first two disagree.
 it("keeps only a repeated answer across every possible three-vote equality pattern", () => {

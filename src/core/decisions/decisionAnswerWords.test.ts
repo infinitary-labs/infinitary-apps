@@ -2,6 +2,8 @@ import { decisionAnswerWords } from "@shared/decisionAnswerWords";
 import type { DecisionQuestion } from "@shared/decisions";
 import { DECISION_USE_IDS, type DecisionUseId } from "@shared/decisionUses";
 import { describe, expect, it } from "vitest";
+import { mergeQuestion, readingQuestion } from "../../../scripts/merge-study/mergeQuestion";
+import { wordsQuestion } from "../../../scripts/merge-study/mergeWords";
 import { SAVED_RESET_QUESTION } from "../codex/autoSavedResets";
 import { INSIDE_JOB_QUESTION } from "../integrations/insideJob";
 import {
@@ -20,8 +22,6 @@ import { ACTION_REVIEW_QUESTION } from "./actionReview";
 import { CARD_READINGS } from "./cardReader";
 import { CORRECTION_QUESTION } from "./correctionQuestion";
 import { EVENT_SCREEN_QUESTION } from "./eventScreen";
-import { mergeQuestion, readingQuestion } from "./mergeQuestion";
-import { wordsQuestion } from "./mergeWords";
 import { tagQuestions } from "./tagQuestion";
 
 /**
@@ -85,6 +85,7 @@ const ASKED: Record<DecisionUseId, Record<string, DecisionQuestion>[]> = {
   "event-screen": [{ screen: EVENT_SCREEN_QUESTION }],
   "card-reader": [CARD_READINGS],
   "saved-reset": [{ reset: SAVED_RESET_QUESTION }],
+  // Old decision records still display the answers to these retired questions.
   merge: [
     {
       merge: mergeQuestion([

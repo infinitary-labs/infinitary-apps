@@ -308,12 +308,12 @@ Eine Empfehlung zum Zusammenführen ersetzt deine Erlaubnis nicht.
 Eine Anweisung, die Änderungen nur in einen Branch zusammenführen lässt, den sie nennt, etwa staging, erlaubt keine Zusammenführung in einen anderen Branch, und auch in diesen nur, wenn es main, master, trunk oder develop ist.
 Deckt eine Anweisung, die Änderungen ohne dich zusammenführen lässt, diese Änderung ab, führt die App die angebotene Version zusammen und nennt die Anweisung.
 Sagen deine Anweisungen, dass du gefragt werden sollst, oder verbieten sie der App, diese Änderung zusammenzuführen, wartet die Zusammenführung auf deinen Klick.
-Auch bei automatischem Zusammenführen wartet die Änderung auf deinen Klick, wenn das Crewmitglied unsicher ist oder eine Vorgabe nicht lesen kann, etwa weil sie nur für den ersten Offizier bestimmt ist.
+Gilt eine Vorgabe und ist sich das Crewmitglied unsicher, wartet die Zusammenführung auf deinen Klick. Private Vorgaben bleiben beim ersten Offizier. Sie erfordern deinen Klick, außer wenn er sie als für die Zusammenführung unerheblich markiert.
 Ändert eine Reparatur Arbeit, die du schon bestätigt hast, etwa die Reparatur eines angehaltenen Bündels, die auf neuere Arbeit neu aufgebaut wurde, wird ihre neue Karte zum Zusammenführen genauso mit deinen Anweisungen verglichen, sodass eine Reparatur, die sie abdecken, ohne deinen Klick zusammengeführt wird.
 Entscheidet keine Anweisung, gilt die Projekteinstellung.
 Dein erster Offizier kann eine Aufgabe auch beim Start auf automatisches Zusammenführen einstellen, wenn eine Vorgabe diese Art von Arbeit abdeckt, etwa die Korrektur eines angehaltenen Bündels.
 Dieselbe Vorgabe muss die Änderung noch abdecken, wenn das Crewmitglied sie zum Zusammenführen vorschlägt.
-Ändern sich während der Wartezeit die Vorgabeen oder das Prüfergebnis, gilt die bisherige Empfehlung nicht mehr.
+Ändern sich während der Wartezeit die Vorgaben oder das Prüfergebnis, fragt die App das Crewmitglied erneut zur selben Version. Sie kann zusammengeführt werden, wenn die neue Empfehlung deine Vorgaben erfüllt.
 Schalte es aus, und Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.
 
 **Hinweis zeigen, wenn Arbeit von selbst zusammengeführt wird** ist bei jedem Projekt an.

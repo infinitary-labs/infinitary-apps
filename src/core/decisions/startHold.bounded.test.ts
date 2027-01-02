@@ -1,3 +1,4 @@
+// Reproduces the offline scorer, not the live merge gate.
 /**
  * INF-15301's approved plan, part start-merge-setting, the captain's pick
  * "Set at start; only a named exception or risk rule holds it": the merge
@@ -17,8 +18,12 @@
 import { RISK_DIMENSIONS, type RiskDeclaration, type RiskLevel } from "@shared/cards";
 import type { DecisionAnswer } from "@shared/decisions";
 import { expect, it } from "vitest";
-import { type MergeDirection, type RadarReading, startHold } from "./mergeQuestion";
-import type { MergeWords } from "./mergeWords";
+import {
+  type MergeDirection,
+  type RadarReading,
+  startHold,
+} from "../../../scripts/merge-study/mergeQuestion";
+import type { MergeWords } from "../../../scripts/merge-study/mergeWords";
 
 const CITED = { id: "d-meter-fixes", revision: 3 };
 const WORDS =

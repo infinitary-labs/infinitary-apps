@@ -1,8 +1,8 @@
 import {
   READING_QUESTION_VERSION,
   type MergeChoice,
-} from "@core/decisions/mergeQuestion";
-import { wordsSha } from "@core/decisions/mergeReadings";
+} from "./mergeQuestion";
+import { wordsSha } from "./mergeReadings";
 import { model, sha, splits, targets, type Split, voted } from "./cases";
 import { freshTarget, group, through, type Original, type Row, type Source } from "./cohorts";
 import { snapshot } from "./history";

@@ -254,6 +254,15 @@ const MIGRATIONS: readonly string[] = [
     PRIMARY KEY (id, words, kind)
   );
   `,
+  // i18n-exempt: SQL, never shown to a person
+  `
+  CREATE TABLE direction_merge_scope (
+    id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    unrelated INTEGER NOT NULL CHECK (unrelated IN (0, 1)),
+    PRIMARY KEY (id, revision)
+  );
+  `,
 ];
 
 export const KNOWLEDGE_DB_FILE = "knowledge.db";
@@ -587,6 +596,21 @@ export class KnowledgeStore {
 
   transaction<T>(run: () => T): T {
     return this.db.transaction(run)();
+  }
+
+  privateMergeMark(id: string, revision: number): boolean | undefined {
+    const row = this.db
+      // i18n-exempt: SQL, never shown to a person
+      .prepare("SELECT unrelated FROM direction_merge_scope WHERE id = ? AND revision = ?")
+      .get(id, revision) as { unrelated: number } | undefined;
+    return row && row.unrelated === 1;
+  }
+
+  markPrivateMerge(id: string, revision: number, unrelated: boolean): void {
+    // i18n-exempt: SQL, never shown to a person
+    this.db
+      .prepare("INSERT INTO direction_merge_scope (id, revision, unrelated) VALUES (?, ?, ?)")
+      .run(id, revision, Number(unrelated));
   }
 
   /**

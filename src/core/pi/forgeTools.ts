@@ -313,6 +313,13 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
       }),
     ),
     ...authorMergeParams,
+    // i18n-exempt: served to the crewmate
+    recheck: Type.Optional(
+      Type.String({
+        description:
+          "Only on the app's request to reassess a kept approval: its exact request id, without a story.",
+      }),
+    ),
     asks_first: Type.Optional(
       Type.String({
         description: "As a merge effect's asks_first.",
@@ -342,6 +349,7 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
           after,
           asks_first,
           since_seen,
+          recheck,
           auto_merge,
           merge_source,
           ...unserved
@@ -369,6 +377,7 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
           ...(interim !== undefined ? { interim } : {}),
           ...(answers_message !== undefined ? { answersMessage: answers_message } : {}),
           ...(after !== undefined ? { after } : {}),
+          ...(recheck !== undefined ? { recheck } : {}),
           ...authorMergeOf({ auto_merge, merge_source }),
           ...(asks_first !== undefined ? { asksFirst: asks_first } : {}),
           ...(since_seen !== undefined ? { sinceSeen: since_seen } : {}),

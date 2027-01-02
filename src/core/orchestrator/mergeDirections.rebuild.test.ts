@@ -136,11 +136,9 @@ it("retains the green batch during a recheck and sends only after its answer", a
   expect(at.forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(1);
 });
 
-// INF-14302: a new direction made every waiting direction approval read as
-// no longer covered, and the batch left those changes out before anything
-// asked the merge question again. The batch waits for the kept merge's run,
-// which asks again at the same version, and goes on once the answer is read.
-it("keeps a direction-approved change in its batch while its question is asked again, starting that run once", async () => {
+// The same approval row becomes readable again after two passes. Neither
+// pass may drop the change, merge it early or start a second recheck.
+it("keeps the change in its batch during a single recheck of its direction approval", async () => {
   const direction = {
     id: "d-meter",
     revision: 1,

@@ -11,7 +11,7 @@ import { MergeDirections } from "./mergeDirections";
 
 const HEAD = "3379ba48f52c7bb148dec39110463c4d0b280d09";
 
-it("ends the old approval and names every change across all nonempty combinations of four fact changes", async () => {
+it("stops the old recommendation and names every change across all nonempty combinations of four fact changes", async () => {
   const h = setup(fakeCrewmate());
   const project = seedProject(h.db, {
     id: "meter",

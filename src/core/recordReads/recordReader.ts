@@ -164,7 +164,7 @@ export class RecordReader {
     return this.read({ kind: "windowUsage", input }) as Promise<WindowUsage>;
   }
 
-  /** Reads what the merge question reads of these tasks, so main's own read waits on no disk (`MergeQuestionReads`). */
+  /** Reads what the merge check reads of these tasks, so main's own read waits on no disk (`MergeQuestionReads`). */
   mergeQuestion(input: MergeQuestionInput): Promise<MergeQuestionAnswer> {
     return this.read({ kind: "mergeQuestion", input }) as Promise<MergeQuestionAnswer>;
   }

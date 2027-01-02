@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, rmdirSync } from "node:fs";
 import { join } from "node:path";
-import { wordsSha } from "@core/decisions/mergeReadings";
+import { wordsSha } from "./mergeReadings";
 import { direction, fixtures, model, splits, voted } from "./cases";
 import { freshTarget, group, publicSources, through, type Original, type Source } from "./cohorts";
 import {

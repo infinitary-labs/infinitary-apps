@@ -662,7 +662,10 @@ export function toolCallbacks(
     // puts on this major; the story's code libraries and pictures travel first.
     onShowMergeCard: (asked, toolSignal) => {
       const homeChanges = options.homeChanges?.() ?? null;
-      if (asked.card.autoMerge !== undefined && !listsChange(homeChanges, MERGE_AUTHOR))
+      if (
+        (asked.card.autoMerge !== undefined || asked.card.recheck !== undefined) &&
+        !listsChange(homeChanges, MERGE_AUTHOR)
+      )
         return Promise.resolve(MERGE_AUTHOR_REFUSAL);
       const refused = olderHomeStoryRefusal(asks.task, asked.story, homeChanges);
       if (refused) return Promise.resolve(refused);

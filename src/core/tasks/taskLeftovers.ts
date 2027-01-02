@@ -39,7 +39,7 @@ export const APP_KEPT_PARTS: ReadonlySet<string> = new Set([
  * What the app itself derives in a task's folder and never keeps past the
  * week, whatever the person chose: the completions journal its follower
  * reads (with SQLite's sidecars), the task browser's last page, the
- * registered stops and those set aside for a home taken over from, and the captain's words the merge question last read
+ * registered stops and those set aside for a home taken over from, and the captain's words the merge check last read
  * (with the file their next words are written to).
  * Nobody reads them as working files.
  */

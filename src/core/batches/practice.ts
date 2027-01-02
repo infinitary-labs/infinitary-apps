@@ -331,7 +331,7 @@ export class BatchPractice {
 
   /**
    * One synchronous reading of a project's approvals: several keys may read every waiting change,
-   * and each version's merge question is asked once for them all. Nothing may write inside it, and
+   * and each version’s recommendation is checked once for them all. Nothing may write inside it, and
    * the next reading asks again.
    */
   private reading<T>(read: () => T): T {

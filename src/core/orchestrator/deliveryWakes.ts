@@ -39,6 +39,7 @@ import { type RepairFacts, renderRepairAssessed, renderRepairEndedLate } from ".
 import type { KindWords, TypedWake, WakeFacts, WakeTask } from "./wakes";
 
 export type DeliveryFacts =
+  | { kind: "merge-recommendation"; head: string; request: string }
   | {
       /**
        * The captain's kept merge stopped on something only a new version
@@ -1574,6 +1575,9 @@ function webAnsweredWords(facts: Omit<WriteAnswered, "kind" | "also">): string {
 }
 
 export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
+  // i18n-exempt: a private request for the task’s crewmate
+  "merge-recommendation": ({ head, request }) =>
+    `[fm-op] The app’s merge approval at ${head} is waiting because the facts changed. Reassess that version with ${appTool("show_merge_card")} --id kept-merge --recheck ${request}. Repeat that same call with your recommendation as instructed. Do not submit a story, report again or show a new card. The app checks all gates again and gives the card back to the captain if you say no. End your turn after answering.`,
   "kept-merge-stopped": (facts) => renderKeptMergeStopped(facts),
   // i18n-exempt: served to the crewmate as its steer, stays English
   "secrets-use-started": (facts) =>

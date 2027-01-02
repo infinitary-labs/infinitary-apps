@@ -1,4 +1,4 @@
-import { recommend } from "../../../tests/helpers/mergeAuthor";
+import { answerFor, recommend } from "../../../tests/helpers/mergeAuthor";
 /**
  * show_merge_card's last three steps as `CrewmateCards` takes them
  * (INF-3717 piece 2, the captain's direction A: "One call that shows the
@@ -1051,7 +1051,7 @@ describe("the merge question's answer on a merge card the captain clicks", () =>
       });
       at.repos.configure("meter", { autonomy: true });
       vi.mocked(at.supervisor.facts.taskAutonomy).mockReturnValue(true);
-      await recommend((input) => at.call({ id: "merge-meter", ...input }), "project");
+      await at.call({ id: "merge-meter", requestMergeFacts: true });
       await tick();
       await endTurn(at.crewmate, at.taskId);
       const approval = () => at.tasks.get(at.taskId)?.delivery?.mergeAuthorization;
@@ -1084,6 +1084,13 @@ describe("the merge question's answer on a merge card the captain clicks", () =>
       green = true;
       await kept.runMergeAuthorization(at.taskId);
       await tick();
+      if (caseName === "new direction") {
+        const request = approval()?.reassess;
+        if (!request) throw new Error("No recheck for the new direction");
+        await at.call({ id: "kept-merge", recheck: request.id, autoMerge: false });
+        await endTurn(at.crewmate, at.taskId);
+        await kept.runMergeAuthorization(at.taskId);
+      }
       expect(approval()?.status).toBe(expected);
       expect(at.tasks.get(at.taskId)?.closedReason === "merged").toBe(caseName === "unchanged");
     },
@@ -1164,24 +1171,69 @@ describe("a merge the app took under a direction when the directions change", ()
   });
 
   it("does not invent a fresh author flag after a direction changes", async () => {
-    const { at, directions, decide, approval, activity } = await offerUnderDirection([]);
+    const { at, directions, decide, approval, activity, mergeNow } = await approvedThenPushed([]);
     expect(approval()).toMatchObject({ status: "standing", issuer: "direction" });
-    await endTurn(at.crewmate, at.taskId);
     directions.push(SWEEP_DIRECTION);
     at.supervisor.settling.kept.directionsChanged();
     await tick();
     expect(decide).not.toHaveBeenCalled();
     expect(activity()).toEqual(["Version 5ca2d466ee21: Under your direction d:d-meter-tests."]);
-    expect(approval()?.status).toBe("invalidated");
+    const waiting = approval();
+    expect(waiting?.status).toBe("standing");
+    if (!waiting?.reassess) throw new Error("The approval never asked for a fresh recommendation");
+    expect(heard(at.crewmate)).toContain(waiting.reassess.id);
+    const recheck = { id: "kept-merge", recheck: waiting.reassess.id };
+    const stale = await at.call({ ...recheck, requestMergeFacts: true });
+    expect(JSON.parse(stale.split("\n").at(-1) ?? "").directions).toContainEqual(
+      expect.objectContaining({ id: `d:${SWEEP_DIRECTION.id}`, text: SWEEP_DIRECTION.text }),
+    );
+    directions.pop();
+    await endTurn(at.crewmate, at.taskId);
+    await at.supervisor.settling.kept.runMergeAuthorization(at.taskId);
+    expect(approval()?.status).toBe("standing");
+    expect(approval()?.reassess?.id).not.toBe(recheck.recheck);
+    expect(await at.call({ ...recheck, ...answerFor(stale, "d:d-meter-tests") })).toContain(
+      "no longer current",
+    );
+    expect(approval()?.direction?.row).toBe(waiting?.direction?.row);
+    // A later return to the same facts must not revive an earlier request or suppress its wake.
+    directions.push(SWEEP_DIRECTION);
+    await endTurn(at.crewmate, at.taskId);
+    await at.supervisor.settling.kept.runMergeAuthorization(at.taskId);
+    const fresh = approval()?.reassess?.id;
+    if (!fresh) throw new Error("The later facts have no request");
+    expect(fresh).not.toBe(recheck.recheck);
+    expect(await at.call({ ...recheck, ...answerFor(stale, "d:d-meter-tests") })).toContain(
+      "no longer current",
+    );
+    const reply = await recommend(
+      (input) => at.call({ id: "kept-merge", recheck: fresh, ...input }),
+      "d:d-meter-tests",
+    );
+    expect(reply).toContain("Recommendation recorded");
+    expect(approval()).toMatchObject({ status: "standing", id: waiting.id, approvedHead: HEAD });
+    expect(approval()?.direction?.row).not.toBe(waiting?.direction?.row);
+    expect(approval()?.reassess).toBeUndefined();
+    expect(await at.call({ id: "kept-merge", recheck: fresh, autoMerge: false })).toContain(
+      "no longer current",
+    );
+    await endTurn(at.crewmate, at.taskId);
+    await mergeNow();
+    expect(approval()?.status).toBe("consumed");
   });
 
-  it("ends the approval naming the added direction without silently asking again", async () => {
+  it("ends the approval naming the added direction after a fresh no", async () => {
     const { at, directions, decide, approval } = await offerUnderDirection([]);
     await endTurn(at.crewmate, at.taskId);
     directions.push(SWEEP_DIRECTION);
     await at.supervisor.settling.kept.runMergeAuthorization(at.taskId);
     await tick();
     expect(decide).not.toHaveBeenCalled();
+    const recheck = approval()?.reassess?.id;
+    if (!recheck) throw new Error("No recheck for the new direction");
+    await at.call({ id: "kept-merge", recheck, autoMerge: false });
+    await endTurn(at.crewmate, at.taskId);
+    await at.supervisor.settling.kept.runMergeAuthorization(at.taskId);
     expect(approval()).toMatchObject({
       status: "invalidated",
       reason: "direction d:d-meter-sweep was added",
@@ -1288,6 +1340,12 @@ describe("a merge the app took under a direction when the directions change", ()
       if (given.end === "a withdrawal")
         supervisor.settling.approvals.revokeMergeAuthorization(taskId, "the captain withdrew it");
       await h.run();
+      const request = h.approval()?.reassess;
+      if (request) {
+        await h.at.call({ id: "kept-merge", recheck: request.id, autoMerge: false });
+        await endTurn(h.at.crewmate, h.at.taskId);
+        await h.run();
+      }
       expect(["invalidated", "revoked"]).toContain(h.approval()?.status);
       if (given.when === "after") change();
       await h.turn();

@@ -118,7 +118,7 @@ export type ChangeDeliveryOptions = {
   guidanceChangedWork?: (taskId: string) => void;
   guidanceWordsSha?: (record: TaskRecord) => string | undefined;
   /**
-   * Whether the decision model's merge question is on now, which decides who
+   * Whether Merge under your directions is on, which decides who
    * takes a new merge card after a repair changed the approved work
    * (`changedWorkDecider`). Read late, since the crew is built after the owners
    * that use it; absent, it reads as off.

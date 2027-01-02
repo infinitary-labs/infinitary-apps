@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, sep } from "node:path";
-import { wordsSha } from "@core/decisions/mergeReadings";
+import { wordsSha } from "./mergeReadings";
 import { hostEnv } from "@core/hostEnv";
 import { isDevObserveEnabled } from "@core/observe/gate";
 import {

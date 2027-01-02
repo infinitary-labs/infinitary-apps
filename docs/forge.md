@@ -2602,7 +2602,7 @@ It names red checks only for the approved change and version.
 The wake carries the delivery guide's way out without requiring a guide read: if only the captain can pass the hold, the first mate sets this task to ask first and steers its crewmate to revise the same note as the usual Merge card.
 The wake itself changes no policy and passes no checks.
 Its immutable review snapshot lives on `delivery.mergeAuthorization`, independently of the capped review list, and the existing repair declarations, guidance hold, revocation and restart reconciliation apply.
-A behavior-preserving repair merges only at the accepted head after checks pass; changed work needs a new offer, which the captain clicks unless the task merges on its own, or the merge question names a standing direction of the captain's that covers it, and the offer does not ask the captain first ([delivery rigor](delivery-rigor.md), "A kept merge approval").
+A behavior-preserving repair merges only at the accepted head after checks pass; changed work needs a new offer, which the captain clicks unless the task merges on its own, or the app accepts the author's recommendation under a confirmed standing direction, and the offer does not ask the captain first ([delivery rigor](delivery-rigor.md), "A kept merge approval").
 Both merges read the change's saved story through one owner (`withPublishedStory`), so a kept approval on a story whose repair the host accepted refreshes the story to the repaired version before either merge goes.
 A sent write whose response identifies another request records its typed uncertainty through the ordinary and numbered merge guards on the original dispatch token (`unbound`).
 The guard records this fact before diagnostic reads, even if an interruption ended its approval while the write awaited a reply.
@@ -4093,12 +4093,13 @@ A change waiting in line, left out, or in a batch held for its checks declares i
 
 Evidence: `src/core/orchestrator/ownBatches.carriedRepair.test.ts` (a rebuild of a carried version refused with the approval and the batch's members and version kept across a pass, `changed-work` still ending the approval, and a change in line repaired as before).
 
-### A direction approval asked again
+### Rechecking a direction approval
 
-When the answer an approval the app took under a direction rests on no longer matches the merge question's current reading at its version, as after a direction is added, revised or retired, the batch neither carries the change nor leaves it out: it reads the change as still checking, and starts that approval's kept merge once for that answer, which asks the question again ([delivery rigor](delivery-rigor.md), "Changing policy on open work").
-An approval that stands on the new answer carries the change again at the same version, and one that ends takes it out of the line as above, its ended words naming what changed (`covers` in `src/core/orchestrator/ownBatches.ts`).
+When a change's current recommendation no longer matches its approval, the batch waits and runs the kept merge once for that approval (`covers` in `src/core/orchestrator/ownBatches.ts`).
+The change keeps its place during the check. A matching approval lets the batch continue; an invalidated approval takes the change out of the line and names what changed.
+When the facts change, the app asks the author again about the same saved card. A fresh yes that passes every gate keeps the approval; a no returns the card to the captain ([delivery rigor](delivery-rigor.md), "Changing policy on open work").
 
-Evidence: `src/core/orchestrator/mergeDirections.rebuild.test.ts` ("keeps a direction-approved change in its batch while its question is asked again, starting that run once").
+Evidence: `src/core/orchestrator/mergeDirections.rebuild.test.ts` ("keeps the change in its batch during a single recheck of its direction approval").
 
 ### A batch whose checks passed
 

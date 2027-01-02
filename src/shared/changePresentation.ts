@@ -416,6 +416,7 @@ export type OpenChangeInput = z.infer<typeof openChangeInputSchema>;
  */
 export const mergeCardRequestSchema = z.object({
   ...authorMergeSchema.shape,
+  recheck: z.string().min(1).optional(),
   id: z.string(),
   reply: z.string().optional(),
   interim: z.boolean().optional(),

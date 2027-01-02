@@ -12,8 +12,8 @@ import { rigorFor, rigorSchema } from "./rigor";
 /**
  * The standing direction the captain confirmed, and its numbered item when it lists
  * several, that the first mate cited to set a task to merge by itself as it
- * starts (INF-15301): its merge card is still held when that direction's risk
- * rule or the merge question says to ask (`startHold`). Kept at the revision
+ * starts (INF-15301). The recommendation must still meet that direction’s
+ * risk and review conditions. Kept at the revision
  * cited, so a revised or retired direction holds the merge for the captain.
  */
 export const startDirectionSchema = z.object({
@@ -77,9 +77,8 @@ export const effectiveTaskPoliciesSchema = z.object({
 export type EffectiveTaskPolicies = z.infer<typeof effectiveTaskPoliciesSchema>;
 
 /**
- * Whether the decision model's merge question decides a task's merges: the
- * merge use is on and the task's autonomy comes from its project's setting.
- * One reading for the merge card, the question's facts and a changed repair's end.
+ * The merge card, its facts and a changed repair all use the author's
+ * recommendation when the switch is on and the project sets autonomy.
  */
 export function mergeQuestionDecides(
   policies: Pick<EffectiveTaskPolicies, "autonomy"> | null | undefined,
@@ -91,8 +90,7 @@ export function mergeQuestionDecides(
 /**
  * Whether a task merges by itself from a standing direction the first mate
  * cited at its start, rather than the captain's own words or the project's
- * setting: the merge question then reads its merge card only to hold it
- * (`startHold`), never to grant it.
+ * setting. Only the cited direction can support that recommendation.
  */
 export function startSetDirection(
   policies: Pick<EffectiveTaskPolicies, "autonomy"> | null | undefined,
@@ -107,8 +105,8 @@ export function startSetDirection(
  * Whether a task's merge asks the captain less under `after` than under
  * `before`, so an edit between them needs their yes. From most asking to
  * least: it waits for their click each time, as a task's own ask-first
- * always does; the merge question may approve it on a direction of theirs;
- * it merges on its own unless that question or its start direction holds
+ * always does; the app may approve a recommendation under their direction;
+ * it merges on its own unless the recommendation or start direction holds
  * it; it asks nothing.
  */
 export function mergeAsksLess(

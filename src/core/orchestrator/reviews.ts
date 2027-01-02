@@ -171,7 +171,7 @@ export type ReviewsHost = {
   heldModel(deviceId: string, bucket: Slot): string | undefined;
   /** The runbook sections for the files the builder's change touches (`CrewBrief.reviewSections`). */
   reviewSections(builderId: string, changes: readonly string[]): Promise<string[]>;
-  /** Whether the decision model's merge question is on now (`changedWorkDecider`); absent, off. */
+  /** Whether Merge under your directions is on (`changedWorkDecider`); absent, off. */
   mergeQuestionOn?(): boolean;
 };
 
@@ -852,7 +852,7 @@ export class Reviews {
    * (FI3-663). Accepted, the kept merge runs again under every gate; any
    * other verdict ended the approval, and the builder is told so once, to
    * put up a new completion card, which the captain decides unless the task
-   * merges on its own (INF-9847) or the merge question decides its merges
+   * merges on its own (INF-9847) or the app accepts the author’s recommendation
    * (INF-15301, `changedWorkDecider`).
    */
   private repairDecided(

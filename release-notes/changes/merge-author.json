@@ -6,7 +6,7 @@
       "area": "projects",
       "title": "A merge direction can give two ways to qualify",
       "body": "Your crewmate now checks the change against your directions when offering a merge. For example, you can allow low risk, or up to medium risk if a Careful review passed for that version. The app checks the ratings and review before using that permission.",
-      "noPicture": "The change decides whether the existing merge card waits for your click.",
+      "noPicture": "Which merges qualify and when the app asks again depend on the saved directions, risk and review, not the appearance of the card.",
       "docsSite": ["projects"],
       "provenance": { "origin": "change" }
     }

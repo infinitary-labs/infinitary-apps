@@ -3,7 +3,7 @@ import {
   nativeChoiceAnswer,
   nativeServing,
 } from "@core/decisions/decisionModel";
-import { MERGE_DECISION_DEADLINE_MS } from "@core/decisions/mergeQuestion";
+import { MERGE_DECISION_DEADLINE_MS } from "./mergeQuestion";
 import { classifyTypeSafe } from "@core/pi/decisionModels";
 import { createQuotaHttp } from "@core/quota/http";
 import { DECISION_MODEL_CATALOG } from "@shared/decisions";

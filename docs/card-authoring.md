@@ -2082,12 +2082,12 @@ and the direction approves the change again only once its crewmate offers that v
 The note stays off the stack through that gap too (INF-17450):
 the ended approval keeps that a newer version ended it,
 and `MergeDirections.mayApproveAgain` reads whether that direction may still approve the change:
-the merge question still decides the task,
+the task still allows an author recommendation,
 and the direction still applies in the captain's words.
 In every other case the note reaches the captain at its crewmate's next close-out:
 another end,
 a direction retired or no longer in the captain's words,
-a merge question turned off,
+Merge under your directions turned off,
 or a task set to ask first.
 When such an end leaves the version on offer to the captain,
 the note gets its merge card's buttons back and ends with why the app's approval ended,

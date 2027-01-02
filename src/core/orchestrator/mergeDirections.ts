@@ -165,9 +165,13 @@ export class MergeFactsNeeded extends CardRefusedError {
   }
 }
 
-export type MergeRecheck = { ends: string; newerVersion?: true };
+export type MergeRecheck = {
+  ends: string;
+  newerVersion?: true;
+  request?: MergeAuthorization["reassess"];
+};
 
-/** Each change between two digests of what the merge question read, in the catalog's words. */
+/** Changes to the facts behind a recommendation, in the catalog's words. */
 export function mergeFactChanges(
   was: MergeFactsDigest | undefined,
   now: MergeFactsDigest | undefined,
@@ -386,7 +390,8 @@ export class MergeDirections {
       contextSha: "",
       choice: "ask:author",
     };
-    if (!t || (at && t.head !== at)) return ask;
+    if (!t || (at && t.head !== at) || coveringApproval(record, t.head, review)?.reassess)
+      return ask;
     if (this.pending.get(`${record.id}:${t.key}`)?.head === t.head) return "checking";
     try {
       const receipt = this.input.ledger.merge(record.id, t.key);
@@ -412,6 +417,7 @@ export class MergeDirections {
         if (kept.guidance.wordsSha !== sha(facts.captainWords)) return ask;
       }
       if (answerAsks(receipt)) return receipt;
+      if (!facts.start && !facts.directions.length && receipt.choice === "none") return receipt;
       const accepted = authorChoice(
         { autoMerge: true, mergeSource: receipt.source },
         receipt.stateSha,
@@ -452,29 +458,71 @@ export class MergeDirections {
     );
   }
 
-  /** A changed fact requires a new author decision, not a fresh prediction on the old card. */
-  async recheck(
+  /** Only the saved card can be assessed again, never a new story or a different pull request. */
+  recheck(
     record: TaskRecord,
     review: string | undefined,
-    approval: DirectionApproval,
-  ): Promise<MergeRecheck> {
+    approval: DirectionApproval | undefined,
+    kept?: MergeAuthorization,
+  ): MergeRecheck {
     const invalidated = { ends: englishOf(said("mergeDirectionInvalidated")) };
     if (!this.enabled()) return { ends: englishOf(said("mergeDirectionUseOff")) };
     const t = target(record, review);
     if (!t) return invalidated;
-    if (t.head !== approval.head) return { ...invalidated, newerVersion: true };
+    if (t.head !== (approval?.head ?? kept?.questionHead))
+      return { ...invalidated, newerVersion: true };
     try {
       const receipt = this.input.ledger.merge(record.id, t.key);
-      if (!receipt || receipt.row !== approval.row || receipt.head !== t.head) return invalidated;
+      if (!receipt || receipt.head !== t.head || receipt.version !== AUTHOR_VERSION)
+        return invalidated;
+      if (kept?.reassess && kept.reassess.row !== receipt.row)
+        return { ends: kept.reassess.reason };
+      if (approval && receipt.row !== approval.row) return invalidated;
       const facts = this.facts(record, t.head, t.repo, !t.pull);
-      if (!facts || receipt.contextSha === this.context(record, t.repo, facts)) return invalidated;
-      const changes = changeList(
-        mergeFactChanges(receipt.digest, this.digest(record, t.repo, facts)),
-      );
-      return { ends: changes };
+      if (!facts || facts.unread || answerAsks(receipt)) return invalidated;
+      const context = this.context(record, t.repo, facts);
+      if (!kept?.reassess && receipt.contextSha === context) return invalidated;
+      const ends = changeList(mergeFactChanges(receipt.digest, this.digest(record, t.repo, facts)));
+      if (
+        !kept ||
+        kept.issuer === "captain" ||
+        kept.approvedHead !== t.head ||
+        kept.target.repoId !== t.repo ||
+        !receipt.card?.risk ||
+        !facts.directions.length ||
+        (!facts.projectMerges && !facts.directions.some(permitsMerges))
+      )
+        return { ends };
+      const basis = sha([record.id, t.key, t.head, kept.id, kept.generation, receipt.row, context]);
+      // Returning to earlier facts needs a fresh wake, not a replay of an old request.
+      const id =
+        kept.reassess?.basis === basis ? kept.reassess.id : sha([basis, kept.reassess?.id]);
+      return { ends, request: { id, basis, row: receipt.row, reason: ends } };
     } catch {
       return invalidated;
     }
+  }
+
+  async answerRecheck(
+    record: TaskRecord,
+    kept: MergeAuthorization,
+    id: string,
+    author: AuthorMerge,
+  ) {
+    const review = kept.review?.id;
+    const t = target(record, review);
+    const receipt = t && this.input.ledger.merge(record.id, t.key);
+    if (!receipt?.card || !this.requestCurrent(record, kept, id)) return undefined;
+    return this.assess(record, review, receipt.card, author, { kept, id });
+  }
+
+  private requestCurrent(record: TaskRecord, kept: MergeAuthorization, id: string) {
+    const now = coveringApproval(record, kept.approvedHead, kept.review?.id);
+    return (
+      now?.reassess?.id === id &&
+      !now.attempt &&
+      this.recheck(record, now.review?.id, now.direction, now).request?.id === id
+    );
   }
 
   /** The branch this merge goes into, as its card names it; null where it cannot be read, never a guess. */
@@ -507,15 +555,26 @@ export class MergeDirections {
     risk?: RiskDeclaration,
     author: AuthorMerge = {},
   ): Promise<MergeReceipt | undefined> {
+    return this.assess(
+      record,
+      review,
+      { title: card.title, text: cardWords(card.body), ...(risk ? { risk } : {}) },
+      author,
+    );
+  }
+
+  private async assess(
+    record: TaskRecord,
+    review: string | undefined,
+    offeredCard: OfferedCard,
+    author: AuthorMerge,
+    again?: { kept: MergeAuthorization; id: string },
+  ): Promise<MergeReceipt | undefined> {
     const t = target(record, review);
     if (!t) return undefined;
     const facts = this.facts(record, t.head, t.repo, !t.pull);
     if (!facts) return undefined;
-    const offeredCard: OfferedCard = {
-      title: card.title,
-      text: cardWords(card.body),
-      ...(risk ? { risk } : {}),
-    };
+    const { risk } = offeredCard;
     const contextSha = this.context(record, t.repo, facts);
     const mark = this.input.models.switchMark();
     const token = { head: t.head },
@@ -551,6 +610,7 @@ export class MergeDirections {
       const latest = this.facts(current, t.head, t.repo, !t.pull);
       if (
         !latest ||
+        (again && !this.requestCurrent(current, again.kept, again.id)) ||
         this.input.models.switchMark() !== mark ||
         this.context(current, t.repo, latest) !== contextSha
       )
@@ -568,18 +628,12 @@ export class MergeDirections {
         offeredCard,
         files,
         goesInto,
+        ...(again ? [again.id] : []),
       ]);
       const carefulPass = facts.care === "reviewed" && facts.reviewAtHead === "pass";
-      // Another branch may not be in this checkout. No file-based permission or veto can
-      // be ruled out from a missing list, even in a project that merges on its own.
-      const projectOnly =
-        t.pull &&
-        t.repo === record.repoId &&
-        t.pull.branch !== record.branch &&
-        facts.projectMerges &&
-        !facts.start &&
-        !facts.directions.length;
-      const canAssess = !facts.unread && (files !== undefined || projectOnly);
+      // With no direction to apply, project policy decides even outside this checkout.
+      const projectOnly = !facts.unread && !facts.start && !facts.directions.length;
+      const canAssess = !facts.unread && !projectOnly && files !== undefined;
       if (
         canAssess &&
         author.requestMergeFacts &&
@@ -599,6 +653,7 @@ export class MergeDirections {
               JSON.stringify({ facts: stateSha, under: "d:<id>", max: "low", review: "none" }),
             JSON.stringify({
               ...rest,
+              ...(again ? { offeredCard } : {}),
               head: t.head,
               carefulPass,
               risk,
@@ -615,15 +670,12 @@ export class MergeDirections {
           ].join("\n"),
         );
       }
-      const answer = canAssess
-        ? authorChoice(author, stateSha, { ...facts, risk, carefulPass })
-        : "unsure";
-      const choice =
-        answer === "unsure"
-          ? !facts.unread && !facts.directions.length && !facts.start && !facts.projectMerges
-            ? "none"
-            : "ask:author"
-          : answer;
+      const answer = projectOnly
+        ? "none"
+        : canAssess
+          ? authorChoice(author, stateSha, { ...facts, risk, carefulPass })
+          : "unsure";
+      const choice = answer === "unsure" ? "ask:author" : answer;
       const direction = facts.directions.find((d) => choice === `merge:d:${d.id}`);
       const start = facts.start;
       const hold =
@@ -647,8 +699,8 @@ export class MergeDirections {
           contextSha,
           choice,
           outcome: "answered",
-          ...(answer !== "unsure" ? { source: author.mergeSource } : {}),
-          ...(answer === "none" && !facts.directions.length
+          ...(!projectOnly && answer !== "unsure" ? { source: author.mergeSource } : {}),
+          ...(projectOnly && facts.projectMerges
             ? { projectGuidanceSha: this.context(current, t.repo, { ...latest, captainWords: "" }) }
             : {}),
           ...(start ? { start: { ...start, ...(hold ? { hold } : {}) } } : {}),

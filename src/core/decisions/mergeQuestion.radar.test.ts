@@ -1,3 +1,4 @@
+// Reproduces the offline scorer, not the live merge gate.
 import { RISK_DIMENSIONS, RISK_LEVELS, type RiskDeclaration } from "@shared/cards";
 import type { DecisionAnswer } from "@shared/decisions";
 import { expect, it } from "vitest";
@@ -7,7 +8,7 @@ import {
   mergeChoice,
   mergeState,
   type RadarReading,
-} from "./mergeQuestion";
+} from "../../../scripts/merge-study/mergeQuestion";
 
 const READINGS: RadarReading[] = [
   "none",

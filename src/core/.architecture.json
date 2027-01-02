@@ -4150,9 +4150,15 @@
     {
       "name": "a kept merge approval",
       "in": "orchestrator",
-      "about": "The captain's merge click, kept while checks finish",
+      "about": "A click or app approval, kept while checks finish",
       "states": ["standing", "consumed", "revoked", "invalidated", "superseded"],
       "moves": [
+        {
+          "from": "standing",
+          "to": "standing",
+          "why": "changed facts hold this version until a fresh recommendation passes",
+          "by": "orchestrator"
+        },
         {
           "from": "standing",
           "to": "consumed",
@@ -4168,7 +4174,7 @@
         {
           "from": "standing",
           "to": "invalidated",
-          "why": "the approved version or pull request changed, or the facts behind the author’s recommendation no longer match",
+          "why": "the approved version or pull request changed, or the author’s recommendation no longer passes",
           "by": "orchestrator"
         },
         {

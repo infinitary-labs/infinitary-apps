@@ -8,6 +8,7 @@ import type { HostReplyEmote } from "@shared/emotes";
 import { cardWordsMark, said, saidMark } from "@shared/i18n/said";
 import { isSettingPress } from "@shared/settingPress";
 import { shortTaskTitle } from "@shared/taskTitle";
+import { Type } from "typebox";
 import { loadImages } from "../attachments";
 import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import type { CoreDispatch } from "../dispatcher";
@@ -53,7 +54,7 @@ import { QUIET_MERGE_WORDS } from "../prompts/quietMergeWords";
 import { START_DIRECTION_NOT_SPAWNED } from "../prompts/startDirection";
 import { secretAskCardId } from "../secrets/askCard";
 import { LOCAL_MACHINE_ID, type WritingModel } from "../session/session";
-import { type BoundTool, bindTool } from "../session/tools";
+import { type BoundTool, bindTool, boundTool } from "../session/tools";
 import { wordsCardFact } from "../storage/choiceLine";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import type { SettleRefusal } from "../tasks/taskGraph";
@@ -1043,6 +1044,24 @@ export function buildFirstmateTools(
           },
         )
       : []),
+    boundTool({
+      name: "mark_merge_scope",
+      label: "Mark a private direction’s merge scope",
+      // i18n-exempt: only the first mate receives this command
+      description:
+        "For an unmarked First mate only revision, unrelated true only when it cannot affect any merge. A mark never gives permission or changes the direction.",
+      parameters: Type.Object({
+        id: Type.String(),
+        revision: Type.Integer({ minimum: 1 }),
+        unrelated: Type.Boolean(),
+      }),
+      run: async ({ id, revision, unrelated }) => {
+        // i18n-exempt: private command result for the first mate
+        if (!host.options.knowledge) throw new Error("Knowledge is unavailable.");
+        host.options.knowledge.directions.markPrivateMerge(id, revision, unrelated);
+        return { text: "Marked." };
+      },
+    }),
     // Knowledge is the single owner of directions and personal context.
     ...(knowledge
       ? filingOperations(

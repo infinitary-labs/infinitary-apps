@@ -9,9 +9,7 @@ import { git } from "./git";
 
 // Larger files are left uncounted rather than read whole into memory.
 const MAX_TEST_FILE_BYTES = 2 * 1024 * 1024;
-// A change touching more test files than this is counted for none: the
-// merge question has a 20 s deadline (MERGE_DECISION_DEADLINE_MS) and
-// each file takes up to four git reads.
+// Bound the cost of preparing the offer: each test file takes up to four git reads.
 const MAX_TEST_FILES = 100;
 const READS_AT_ONCE = 8;
 

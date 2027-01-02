@@ -976,6 +976,23 @@ export class CrewToolHooks {
                   onShowMergeCard: async (
                     input: import("@shared/changePresentation").ShowMergeCardInput,
                   ) => {
+                    const { recheck } = input.card;
+                    if (recheck !== undefined) {
+                      if (
+                        input.story ||
+                        input.card.asksFirst ||
+                        input.card.reply ||
+                        input.card.interim ||
+                        input.card.answersMessage !== undefined ||
+                        input.card.after ||
+                        input.card.sinceSeen
+                      )
+                        // i18n-exempt: served to the merge author
+                        return "A recheck takes only the request and your recommendation. Nothing was shown.";
+                      return untilLimit(() =>
+                        this.core.crewmateCards.recommendAgain(task.id, recheck, input.card),
+                      );
+                    }
                     const shown = await this.core.crewmateCards.whileShowing(task.id, () =>
                       // The showing mark is let go at the request's limit,
                       // so a stuck gate never stops the app's redraws.

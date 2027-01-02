@@ -308,12 +308,12 @@ Ví dụ, bạn có thể cho phép gộp khi mọi rủi ro đều thấp hoặ
 Một chỉ dẫn chỉ cho phép gộp thay đổi vào một nhánh mà nó nêu tên, chẳng hạn staging, không cho phép lần gộp nào vào nhánh khác, và cũng không cho phép gộp vào nhánh đó, trừ khi đó là main, master, trunk hoặc develop.
 Nếu một chỉ dẫn cho phép gộp thay đổi mà không cần bạn bao gồm thay đổi này, ứng dụng gộp phiên bản được đề nghị và cho biết đã làm theo chỉ dẫn nào.
 Nếu các chỉ dẫn của bạn bảo hỏi bạn, hoặc cấm ứng dụng gộp thay đổi này, việc gộp chờ bạn nhấn.
-Ngay cả khi dự án tự gộp, thay đổi vẫn chờ bạn nhấp nếu thủy thủ không chắc chắn hoặc không đọc được một chỉ dẫn, chẳng hạn như chỉ dẫn dành riêng cho thuyền phó.
+Nếu có chỉ dẫn áp dụng mà thủy thủ không chắc, việc gộp sẽ chờ bạn nhấp. Thuyền phó không chia sẻ chỉ dẫn riêng tư. Mỗi chỉ dẫn đó đều cần bạn nhấp, trừ khi thuyền phó đánh dấu là không liên quan đến việc gộp.
 Khi một bản sửa thay đổi phần việc bạn đã phê duyệt, chẳng hạn bản sửa của một lô bị dừng được dựng lại trên phần việc mới hơn, thẻ gộp mới của nó cũng được đối chiếu với các chỉ dẫn của bạn theo cách đó, nên bản sửa mà chỉ dẫn áp dụng sẽ được gộp mà không cần bạn nhấn.
 Nếu không có chỉ dẫn nào quyết định, cài đặt của dự án được áp dụng.
 Thuyền phó cũng có thể đặt cho tác vụ tự gộp ngay khi bắt đầu nếu một chỉ dẫn áp dụng cho loại công việc đó, chẳng hạn như sửa một lô bị tạm giữ.
 Chỉ dẫn đó vẫn phải áp dụng cho thay đổi khi thủy thủ đề nghị gộp.
-Nếu chỉ dẫn hoặc kết quả rà soát thay đổi trong lúc chờ tự gộp, đề nghị trước đó không còn hiệu lực.
+Nếu chỉ dẫn hoặc kết quả rà soát thay đổi trong lúc chờ, ứng dụng hỏi lại thủy thủ về chính phiên bản đó. Vẫn có thể gộp nếu đề xuất mới đáp ứng quy tắc của bạn.
 Tắt nó đi, và công việc vượt qua các kiểm tra có thể được gộp mà không hỏi bạn.
 
 **Hiện ghi chú khi công việc tự động gộp** được bật cho mọi dự án.

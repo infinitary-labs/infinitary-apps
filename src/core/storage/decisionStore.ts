@@ -119,11 +119,8 @@ const mergeReceiptSchema = z.object({
 export type MergeReceipt = z.infer<typeof mergeReceiptSchema> & { row: number };
 
 /**
- * Whether a merge answer leaves the merge to the person. On a task set at its
- * start to merge by itself, only a hold does (`startHold`), whatever the
- * question chose; otherwise any ask answer does. The merge gate,
- * the batch's coverage and the dispatch read it alike, so a card the app
- * takes is never one they refuse.
+ * A start direction can only hold the task's existing permission. Otherwise
+ * a recorded ask holds the merge at the card, in the batch and at dispatch.
  */
 export function answerAsks(receipt: Pick<MergeReceipt, "choice" | "start">): boolean {
   return receipt.start ? receipt.start.hold !== undefined : receipt.choice.startsWith("ask:");
@@ -504,73 +501,6 @@ export class DecisionStore {
     if (!row) return undefined;
     const facts = mergeReceiptSchema.safeParse(JSON.parse(row.facts_json));
     return facts.success ? { ...facts.data, row: row.id } : undefined;
-  }
-
-  /**
-   * A direction's reading kept for its words (`MergeReadings`): one row per
-   * answer, under kind `merge-reading`, its direction's id as `wake`, the
-   * words' digest and the asking question's version as `rule`, and the reading
-   * as `verdict`, which only that question's owner can tell from an option it
-   * no longer offers. Turning the merge use off keeps it, since it reads no change.
-   */
-  recordMergeReading(
-    at: number,
-    kept: { directionId: string; wordsSha: string; version: string; reading: string },
-    answeredVersion: string,
-    model?: string,
-  ): void {
-    prepared(
-      this.db,
-      // i18n-exempt: the decision ledger’s prepared SQL
-      `INSERT INTO decisions (kind,task_id,at,wake,rule,verdict,model,facts_json) VALUES ('merge-reading','',?,?,?,?,?,?)`,
-    ).run(
-      at,
-      kept.directionId,
-      `${kept.wordsSha}:${kept.version}`,
-      kept.reading,
-      model ?? null,
-      JSON.stringify({ ...kept, answeredVersion }),
-    );
-  }
-
-  mergeReading(
-    directionId: string,
-    wordsSha: string,
-    version: string,
-  ): { directionId: string; wordsSha: string; version: string; reading: string } | undefined {
-    const row = prepared(
-      this.db,
-      // i18n-exempt: the decision ledger’s prepared SQL
-      `SELECT verdict FROM decisions WHERE kind='merge-reading' AND wake=? AND rule=? ORDER BY id DESC LIMIT 1`,
-    ).get(directionId, `${wordsSha}:${version}`) as { verdict: string | null } | undefined;
-    return row?.verdict ? { directionId, wordsSha, version, reading: row.verdict } : undefined;
-  }
-
-  /**
-   * That the person was told a direction's words could not be read
-   * (`MergeReadings`): one row under kind `merge-reading-told`, keyed as a
-   * kept reading is, so the feed tells once per words and reading question
-   * version across restarts.
-   */
-  recordMergeReadingTold(
-    at: number,
-    told: { directionId: string; wordsSha: string; version: string },
-  ): void {
-    prepared(
-      this.db,
-      // i18n-exempt: the decision ledger’s prepared SQL
-      `INSERT INTO decisions (kind,task_id,at,wake,rule,facts_json) VALUES ('merge-reading-told','',?,?,?,?)`,
-    ).run(at, told.directionId, `${told.wordsSha}:${told.version}`, JSON.stringify(told));
-  }
-
-  mergeReadingTold(directionId: string, wordsSha: string, version: string): boolean {
-    return (
-      prepared(
-        this.db,
-        // i18n-exempt: the decision ledger’s prepared SQL
-        `SELECT 1 FROM decisions WHERE kind='merge-reading-told' AND wake=? AND rule=? LIMIT 1`,
-      ).get(directionId, `${wordsSha}:${version}`) !== undefined
-    );
   }
 
   /** Run a decision + its effect atomically (the store-first guarantee). */

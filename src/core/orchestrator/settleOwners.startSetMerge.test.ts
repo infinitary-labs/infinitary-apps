@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CONFIRMED } from "../../../tests/helpers/confirmedDirections";
 import {
   completionBody,
+  endTurn,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
@@ -176,6 +177,16 @@ describe("a task set at its start to merge by itself under a direction", () => {
       expect(card()?.actions).toEqual([]);
       expect(card()?.body).toContain("Merges on its own");
       record();
+      await vi.waitFor(() => expect(h.authorization()?.reassess).toBeDefined());
+      expect(h.forge.merges).toEqual([]);
+      const request = h.authorization()!.reassess!.id;
+      const facts = await h.supervisor.crewmateCards.recommendAgain(h.taskId, request, {
+        requestMergeFacts: true,
+      });
+      expect(facts).toContain(NEW.text);
+      await h.supervisor.crewmateCards.recommendAgain(h.taskId, request, { autoMerge: false });
+      await endTurn(h.crewmate, h.taskId);
+      await h.supervisor.settling.kept.runMergeAuthorization(h.taskId);
       await vi.waitFor(() => expect(h.authorization()).toMatchObject({ status: "revoked" }));
       await vi.waitFor(() =>
         expect(card()?.actions.some((action) => action.effect?.kind === "merge")).toBe(true),

@@ -973,18 +973,16 @@ export function unaccountedPaths(
  * Who decides a new merge card after a repair changed the approved work.
  * `self`: the task merges on its own, so the app approves the card at green
  * through the one merge gate (INF-9847). `directions`: the project asks
- * before merging and the merge question decides its merges, so the card is
- * asked and the app approves it only on an answer naming a current heard
- * direction of the captain's (INF-15301). `captain`: anything else, which
+ * before merging but allows the app to approve the new offer on the
+ * author's recommendation under a current direction the captain confirmed (INF-15301). `captain`: anything else, which
  * holds the merge for the captain's click. Their withdrawal, an interruption
  * and their newer guidance hold whatever this says.
  */
 export type ChangedWorkDecider = "captain" | "self" | "directions";
 
 /**
- * `mergeQuestion` is whether the decision model's merge use is on now. The
- * question decides only an autonomy the project set: a task-set one skips it
- * at the card (`CrewmateCards` `decideThenPublish`), so the captain decides.
+ * A project that asks first can still accept a recommendation when Merge
+ * under your directions is on. A task's own ask-first always requires a click.
  */
 function changedWorkDecider(
   tasks: TaskService,
@@ -1091,7 +1089,7 @@ function keptApprovalCoversSaid(
  * A repair declaration, checked as closed facts and recorded on the task
  * (FI3-304 section 3). `read` says whether check_change goes on to read
  * the checks at the new head, as a repair declaration's reading does.
- * `mergeQuestion` is whether the merge question is on (`changedWorkDecider`).
+ * `mergeQuestion` is whether Merge under your directions is on (`changedWorkDecider`).
  */
 export function declareMergeRepair(
   tasks: TaskService,

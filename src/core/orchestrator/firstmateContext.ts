@@ -931,6 +931,7 @@ export class FirstmateContext {
       origin: "agent",
       canCreate: false,
     });
+    const unmarked = standing && this.options.knowledge?.directions.unmarkedPrivate(standing);
     const surfaces = this.renderSurfaces();
     const integrations = this.options.integrations?.rosterLine();
     const { lines: captainResolutions, told } = this.renderCaptainResolutions(Date.now());
@@ -945,8 +946,17 @@ export class FirstmateContext {
     const compact = this.delivery.compact;
     // Each in one form for as long as the conversation builds on a compact context, so a
     // section that did not change never reads as changed.
+    const rendered = standing && (compact ? directionsTable(standing) : renderDirections(standing));
+    // i18n-exempt: private direction assessment served only to the first mate
+    const mark = unmarked?.length
+      ? `For each of these First mate only directions, use ${seatTool("mark_merge_scope")} this turn: ${unmarked.join(", ")}. Mark unrelated true only when its words cannot affect any merge, including holds, asks, exceptions, account and delivery limits. For any possible connection or doubt use false. Never tell the crew about a private direction or its mark.`
+      : undefined;
     const directions =
-      standing && (compact ? directionsTable(standing) : renderDirections(standing));
+      !mark || !rendered
+        ? rendered
+        : typeof rendered === "string"
+          ? `${rendered}\n${mark}`
+          : { ...rendered, note: `${rendered.note}\n${mark}` };
     // Lines are read only for the one context that carries them.
     const lines = this.linesNext;
     const openAsks = ahead?.asks ?? this.openAskRows(stage);

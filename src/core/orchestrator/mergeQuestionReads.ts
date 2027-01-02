@@ -10,7 +10,7 @@ import { askedHead } from "./mergeIssuerWords";
 
 /** What a start reads ahead with, where the host has it; without either, each change is read in its turn. */
 export type MergeReadsAhead = {
-  /** The rows the question reads, read in the record's own process (`RecordReader.mergeQuestion`). */
+  /** The rows for approval checks, read in the record's own process (`RecordReader.mergeQuestion`). */
   rowsAhead?(input: MergeQuestionInput): Promise<MergeQuestionAnswer>;
   /** The files the captain's words are read from, read off the main thread (`CrewTranscripts.readAhead`). */
   wordsAhead?(record: TaskRecord): Promise<void>;
@@ -25,12 +25,9 @@ const QUESTIONS_PER_READ = 8;
 const TURN_MS = 10;
 
 /**
- * The merge question's reads for every approval standing at a start, taken before anything reads
- * the question for all of them at once. After a restart of the computer nothing the question reads
- * is in the system's file cache, and one pass over the approved changes would hold the main thread
- * for each disk read in turn. The record's own process and the file system's threads read them
- * first, then the question is asked for each change over as many turns as that takes, so a change
- * neither of them could read costs its own turn rather than the pass's.
+ * At startup, warm the record and transcript caches off the main thread
+ * before checking every standing approval. Spread the remaining reads over
+ * separate turns so a cold cache cannot stall an entire batch pass.
  */
 export class MergeQuestionReads {
   private reading: Promise<void> | undefined;
@@ -44,7 +41,7 @@ export class MergeQuestionReads {
 
   /**
    * The read while it is out, started by the first caller; undefined once it is over, and where
-   * the merge use is off or no standing approval asks the question. It never rejects: what it
+   * the merge use is off or no standing approval needs a recommendation. It never rejects: what it
    * could not read, the pass reads.
    */
   out(): Promise<void> | undefined {

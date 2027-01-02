@@ -341,7 +341,7 @@ export type SettleServiceHost = {
   mergeDecision?: import("./mergeDirections").MergeDirections["current"];
   /** The read ahead every reading of all the kept approvals waits for, while it is out. */
   approvalsRead?: import("./mergeDirections").MergeDirections["approvalsRead"];
-  /** Why a direction-issued approval is no longer current. */
+  /** Reassess an app approval when the facts behind it change. */
   recheckMergeDecision?: import("./mergeDirections").MergeDirections["recheck"];
   resolveTaskRef(ref: string, param: string): TaskRecord;
   notifyOp(wake: TypedWake, origin: ServedWakeOrigin, ref?: string): void;

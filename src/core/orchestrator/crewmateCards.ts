@@ -92,6 +92,7 @@ import {
   coveringApproval,
   keptApprovalLine,
   mergeHold,
+  standingApprovals,
 } from "./mergeAuthorization";
 import { type MergeCardShown, type MergeCardWalk, mergeCardShown } from "./mergeCardSteps";
 import { MergeFactsNeeded, mergeAnswerLine } from "./mergeDirections";
@@ -1326,6 +1327,33 @@ export class CrewmateCards {
       ? paused.then(() => show())
       : show(riskDeclaration ? { declared: riskDeclaration } : undefined);
     return typeof result === "string" ? answer(result) : result.then(answer);
+  }
+
+  /** This private continuation neither publishes a story nor answers a card. */
+  async recommendAgain(
+    taskId: string,
+    request: string,
+    author: import("@shared/authorMerge").AuthorMerge,
+  ) {
+    const record = this.options.tasks.get(taskId);
+    const kept = standingApprovals(record?.delivery).find(
+      (entry) => entry.reassess?.id === request,
+    );
+    // i18n-exempt: served to the crewmate only
+    const stale = "This request is no longer current. Nothing was shown or approved.";
+    if (!record || !kept || !this.host.mergeDirections) return stale;
+    try {
+      const answer = await this.host.mergeDirections.answerRecheck(record, kept, request, author);
+      if (!answer) return stale;
+      const accepted = this.host.settling.approvals.acceptRecommendation(taskId, request, answer);
+      // i18n-exempt: served to the crewmate only
+      return accepted
+        ? "Recommendation recorded. The approval still waits for all gates. End your turn."
+        : "No approval renewed. End your turn; the app returns the merge to the captain.";
+    } catch (error) {
+      if (error instanceof MergeFactsNeeded) return error.message;
+      throw error;
+    }
   }
 
   /** The cards the app merges from itself once a task merges on its own (`CrewmateCardMerges`). */

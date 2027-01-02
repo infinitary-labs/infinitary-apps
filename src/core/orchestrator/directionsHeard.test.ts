@@ -23,12 +23,13 @@ import {
   toolsOf,
 } from "../../../tests/helpers/firstmateHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { mergeDirectionOf, mergeQuestion } from "../decisions/mergeQuestion";
+import { mergeDirectionOf } from "../decisions/mergeQuestion";
 import { KnowledgeService } from "../knowledge/knowledgeService";
 import { openInMemoryDatabase } from "../storage/db";
 import { keptYeses } from "../tasks/alreadyAllowed";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { permitsMerges } from "./authorMerge";
 import { DIRECTION_REFUSED } from "./captainOverrides";
 
 fakeClockEachTest();
@@ -65,6 +66,56 @@ function card(h: Harness, title: string, body = "<p>Shall I keep this as a rule?
 }
 
 describe("where the captain's words for a direction were heard", () => {
+  it("only the first mate’s unrelated mark on the exact private revision removes its hold", async () => {
+    const h = setup({ silent: true, crewKnowledge: true });
+    const knowledge = h.knowledge as KnowledgeService;
+    bindDirections(h.agent, knowledge);
+    const rows = knowledge.directions;
+    const actor = { kind: "firstmate", origin: "agent", canCreate: false } as const;
+    const crew = { kind: "crewmate", taskId: "task", repoId: "harbor" } as const;
+    rows.change(
+      {
+        op: "add",
+        id: "quiet",
+        scope: "captain",
+        text: "Use a short greeting.",
+        reason: "Greeting",
+      },
+      CONFIRMED,
+    );
+    rows.change(
+      { op: "add", id: "hold", scope: "captain", text: "Never merge on Fridays.", reason: "Hold" },
+      CONFIRMED,
+    );
+    const ids = () =>
+      rows
+        .forMerges("harbor")
+        .map((row) => row.id)
+        .sort();
+    expect(ids()).toEqual(["hold", "quiet"]);
+    await h.agent.converse("Check my directions.");
+    const tool = toolsOf(h.specs).get("mark_merge_scope");
+    expect(tool).toBeDefined();
+    for (const [id, unrelated] of [
+      ["quiet", true],
+      ["hold", false],
+    ] as const) {
+      await tool?.execute(`scope-${id}`, { id: `d:${id}`, revision: 1, unrelated });
+      expect(rows.standing(crew)).toEqual([]);
+      expect(ids()).toEqual(["hold"]);
+    }
+    expect(rows.unmarkedPrivate(rows.standing(actor))).toEqual([]);
+    expect(() => rows.markPrivateMerge("hold", 1, true)).toThrow();
+    rows.change(
+      { op: "revise", id: "quiet", text: "Ask before merging.", reason: "Changed rule" },
+      CONFIRMED,
+    );
+    expect(() => rows.markPrivateMerge("quiet", 1, true)).toThrow();
+    expect(ids()).toEqual(["hold", "quiet"]);
+    expect(rows.unmarkedPrivate(rows.standing(actor))).toEqual(["d:quiet revision 2"]);
+    expect(rows.standing(crew)).toEqual([]);
+  });
+
   it("marks each revision heard where its cited words are: this turn, a card and a task's Crewmate tab", async () => {
     const h = setup({
       silent: true,
@@ -459,11 +510,12 @@ describe("only a confirmed current revision is a yes", () => {
     if (!record) throw new Error("No task.");
     const yeses = () =>
       keptYeses(tasks, record, undefined, knowledge.directions).map((y) => y.card);
-    /** The directions the merge question offers as permitting a merge. */
     const merges = () =>
-      Object.keys(
-        mergeQuestion(knowledge.directions.applying(HARBOR.id).map(mergeDirectionOf)).criteria,
-      ).filter((choice) => choice.startsWith("merge:"));
+      knowledge.directions
+        .applying(HARBOR.id)
+        .map(mergeDirectionOf)
+        .filter(permitsMerges)
+        .map((d) => `merge:d:${d.id}`);
     const add = (id: string, text: string, by = {}) =>
       knowledge.directions.change(
         { op: "add", id, scope: HARBOR.id, text, reason: "Kept.", heard: { from: "turn" } },

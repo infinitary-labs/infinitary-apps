@@ -61,7 +61,7 @@ export const RUN_NOTE_KEY = "run";
  * The automation run that started a task whose origin was already saved,
  * such as a backlog task a nightly sweep starts: kept on a note of its own
  * each time, since the first saved origin stands (`TaskCapture.saveOrigin`).
- * It names what started the work, read by the merge question's facts.
+ * It names what started the work, one of the facts given to the merge author.
  */
 export const STARTED_RUN_KEY = "startedRun";
 

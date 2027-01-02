@@ -41,7 +41,7 @@ import {
  *   `DecisionAnswer` interface (the captain's call). It is used here, and
  *   only here, to decide when the answer becomes the question's declared
  *   abstention, and it is written to the record as free-text `detail`.
- * - **Abstention.** Questions normally withhold it. The merge question serves
+ * - **Abstention.** Questions normally withhold it. The offline merge scorer serves
  *   it explicitly so Jev may decline even with high confidence. A reply
  *   below the floor still returns the abstention.
  *

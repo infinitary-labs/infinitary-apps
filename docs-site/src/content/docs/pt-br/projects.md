@@ -308,12 +308,12 @@ Uma recomendação de mesclagem não substitui sua permissão.
 Uma diretriz que permite mesclar mudanças apenas em um branch que ela nomeia, como staging, não aprova nenhuma mesclagem em outro branch, nem nesse branch, a menos que ele seja main, master, trunk ou develop.
 Se uma diretriz que permite mesclar mudanças sem você abranger esta mudança, o aplicativo mescla a versão proposta e informa qual diretriz seguiu.
 Se as suas diretrizes disserem para perguntar, ou proibirem o aplicativo de mesclar esta mudança, a mesclagem espera seu clique.
-Mesmo se o projeto mesclar por conta própria, a alteração aguarda seu clique se o tripulante tiver dúvidas ou não puder ler alguma diretriz, por exemplo uma reservada ao imediato.
+Se uma diretriz se aplica e o tripulante tem dúvidas, a mesclagem aguarda seu clique. O imediato não compartilha diretrizes privadas. Cada uma exige seu clique, a menos que ele a marque como alheia à mesclagem.
 Quando um reparo muda um trabalho que você já aprovou, como a correção de um lote parado refeita sobre um trabalho mais novo, o novo cartão de mesclagem é comparado às suas diretrizes da mesma forma, então uma correção que elas abrangem é mesclada sem o seu clique.
 Se nenhuma diretriz decidir, vale a configuração do projeto.
 O imediato também pode configurar uma tarefa para mesclar por conta própria ao iniciá-la se uma diretriz cobrir esse tipo de trabalho, como corrigir um lote retido.
 A mesma diretriz ainda precisa cobrir a alteração quando o tripulante propuser a mesclagem.
-Se as diretrizes ou a revisão mudarem enquanto a mesclagem automática aguarda, a recomendação anterior deixa de valer.
+Se as diretrizes ou a revisão mudarem durante a espera, o app consulta o tripulante de novo sobre a mesma versão. Ela pode ser mesclada se a nova recomendação atender às suas regras.
 Desligue-o, e o trabalho que passa nas verificações pode ser mesclado sem perguntar a você.
 
 **Mostrar uma nota quando o trabalho é mesclado por conta própria** fica ligado em todo projeto.

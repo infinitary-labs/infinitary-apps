@@ -308,12 +308,12 @@ Une recommandation de fusion ne vaut pas autorisation de votre part.
 Une directive qui laisse fusionner des changements uniquement dans une branche qu’elle nomme, comme staging, n’autorise aucune fusion dans une autre branche, ni dans cette branche, sauf s’il s’agit de main, master, trunk ou develop.
 Si une directive qui laisse fusionner des changements sans vous couvre ce changement, l’application fusionne la version proposée et indique la directive suivie.
 Si vos directives disent de vous demander, ou interdisent à l’application de fusionner ce changement, la fusion attend votre clic.
-Même si le projet fusionne automatiquement, la modification attend votre clic si l’équipier hésite ou ne peut pas lire une consigne, par exemple une consigne réservée au second.
+Si une consigne s’applique et que l’équipier hésite, la fusion attend votre clic. Le second garde les consignes privées pour lui. Chacune exige votre clic, sauf s’il indique qu’elle n’a aucun rapport avec les fusions.
 Quand une réparation modifie un travail que vous avez déjà approuvé, comme le correctif d’un lot bloqué reconstruit sur un travail plus récent, sa nouvelle carte de fusion est comparée à vos directives de la même façon, si bien qu’un correctif qu’elles couvrent fusionne sans votre clic.
 Si aucune directive ne tranche, le réglage du projet s’applique.
 Le second peut aussi régler une tâche dès le départ pour qu’elle fusionne automatiquement si une consigne couvre ce type de travail, par exemple la correction d’un lot en attente.
 Cette même consigne doit toujours couvrir la modification quand l’équipier propose la fusion.
-Si les consignes ou la revue changent pendant l’attente, la recommandation de fusion automatique n’est plus valable.
+Si les consignes ou la revue changent pendant l’attente, l’application interroge de nouveau l’équipier sur la même version. La fusion reste possible si la nouvelle recommandation respecte vos règles.
 Désactivez-le, et le travail qui réussit les vérifications peut fusionner sans vous demander.
 
 **Afficher une note quand un travail fusionne seul** est activé pour chaque projet.

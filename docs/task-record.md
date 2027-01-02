@@ -18,7 +18,7 @@ The task row no longer has the specification, shape, delivery or superseded exec
 The typed scheduling columns and the existing activity/assignment/outcome indexes remain on the task row; they are not a generic operational payload.
 `TaskService` coordinates all writes in the existing transaction, through named evidence, permission, validation, execution and task operations.
 `TaskService.readProjection` shares composed task records and relationship reads within one synchronous board, presentation, roster or context read.
-The host joins the same projection with settings, project, device, narrowed sign-in and declared-run facts and each project's applying standing directions through their existing owners; the merge question's pass over a project's approved changes is one such read (`BatchesOptions.readApprovals`), and a committed knowledge write in it reads the directions anew (`StandingDirections.readProjection`).
+The host joins the same projection with settings, project, device, narrowed sign-in and declared-run facts and each project's applying standing directions through their existing owners; the check of merge recommendations for a project's approved changes is one such read (`BatchesOptions.readApprovals`), and a committed knowledge write in it reads the directions anew (`StandingDirections.readProjection`).
 A board's current cached record can seed that read, so its posture witnesses do not decode the record again.
 The open messages' read (`AskEnding.openThreads`) reads ahead into the projection what each message's thread walk reads, one statement per kind for each level of work instead of one per task (`AskThreads.readAhead`); the walk reads anything not read ahead itself, so each thread is the one it walks alone.
 The first mate's context lists only the newest few open messages, so it picks those by id first and walks their threads alone (`AskEnding.threadsFor`).
@@ -1570,7 +1570,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   so an app at rest holds no memory for it,
   and while the word index has work its steps keep it running;
   the next read starts it again and waits for it to start and open the record.
-  A start reads there first what the merge question reads for every kept approval that asks it (`RecordReader.mergeQuestion`,
+  A start reads there first the facts needed to recheck each kept approval (`RecordReader.mergeQuestion`,
   through the stores the question itself reads with),
   so the main process then finds those pages in the system's file cache,
   which holds none of them after the computer itself restarts (`docs/delivery-rigor.md`,

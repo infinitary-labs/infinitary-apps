@@ -1,4 +1,4 @@
-import type { MergeChoice, MergeFacts } from "@core/decisions/mergeQuestion";
+import type { MergeChoice, MergeFacts } from "./mergeQuestion";
 import type { DecisionOutcome } from "@shared/decisions";
 
 export type MergeCase = {

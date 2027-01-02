@@ -273,14 +273,12 @@ it("only the project without directions can cover another branch not in the chec
     seedDelivery(h.tasks, record().id, { headSha: HEAD, checkTarget });
     at.directions = [];
     if (setting === "merges by itself") {
-      const { facts, yes } = await forAuthor(directions, record(), CARD);
-      expect(facts.files).toBeNull();
       for (const autoMerge of [undefined, false, true]) {
         await directions.offer(record(), undefined, CARD, METER_RISK, {
-          ...yes("project"),
           autoMerge,
+          requestMergeFacts: true,
         });
-        expect(merges(directions, record)).toBe(autoMerge === true);
+        expect(merges(directions, record)).toBe(true);
       }
       at.directions = [TESTS];
       expect(merges(directions, record)).toBe(false);
@@ -292,4 +290,34 @@ it("only the project without directions can cover another branch not in the chec
     expect(merges(directions, record)).toBe(false);
   }
   await h.supervisor.disposeAll();
+});
+
+it("uses project policy without directions across ratings, recommendations and file availability", async () => {
+  for (const files of [true, false]) {
+    const { h, at, owner, task, merges } = harness(files);
+    const high = {
+      ...METER_RISK,
+      behavior: { level: "high", why: "Changes the default." },
+    } as const;
+    for (const setting of SETTINGS) {
+      const record = task(setting);
+      for (const risk of [METER_RISK, high, undefined])
+        for (const autoMerge of [true, false, undefined]) {
+          at.directions = [];
+          await owner().offer(record(), undefined, CARD, risk, {
+            autoMerge,
+            requestMergeFacts: true,
+          });
+          expect(
+            merges(owner(), record),
+            `${setting} files=${files} risk=${risk?.behavior.level} auto=${autoMerge}`,
+          ).toBe(setting === "merges by itself");
+          at.directions = [TESTS];
+          expect(merges(owner(), record)).toBe(false);
+          await owner().offer(record(), undefined, CARD, risk, { autoMerge });
+          expect(merges(owner(), record)).toBe(false);
+        }
+    }
+    await h.supervisor.disposeAll();
+  }
 });

@@ -404,7 +404,7 @@ export function startHomeCrew({
         ),
       ...(host.recordProcess ? { rowsAhead: (input) => recordReader.mergeQuestion(input) } : {}),
       wordsAhead: (record) => crewRecords.crewTranscripts.readAhead(record.id),
-      directions: (repo) => knowledge.directions.applying(repo).map(mergeDirectionOf),
+      directions: (repo) => knowledge.directions.forMerges(repo).map(mergeDirectionOf),
       mergingLogin: (project) => {
         const key =
           project.host?.name &&

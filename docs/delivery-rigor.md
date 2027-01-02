@@ -419,19 +419,22 @@ Queued or waiting work does not start merely because a policy changed, and activ
 `tests/e2e/task-policies.spec.ts` exercises keyboard edits, sources, Activity, reset/restart and an already-ready result under passing and failed checks; the supervisor and workspace tests cover the asynchronous cancellation boundaries.
 
 The merge gate checks direction-issued approvals at the offered version, not at Start.
-The merge card's author recommends whether the change qualifies under one confirmed direction or, when none decides, the project setting.
+With no applicable direction and no direction cited at start, the project setting decides as before, regardless of ratings or a recommendation.
+Where directions apply, the merge card's author recommends whether the change qualifies under one confirmed direction or, when none decides, the project setting.
 The host compares the returned facts identifier against the target, head, card, files, destination, account, directions, captain's words, automation and review facts of the current offer.
 The author supplies the applicable maximum rating and review requirement with the citation (`auto_merge` and `merge_source` on the crewmate's card call).
 For example, a direction allowing all low, or up to medium with a Careful pass, has a maximum of medium and requires review when any rating is medium.
 The host checks every dimension and the review covering the offered head (`reviewCoversHead`); high or missing ratings never pass on a recommendation.
 The author's reading of prose is a judgment, not permission: the app checks the direction's scope, confirmation and revision, or the project's actual setting, before recording a decision.
 A direction cannot pass asks-first, pending checks, review, proof or other holds.
-Changed facts, including withdrawal of a pass, invalidate that recommendation rather than triggering another model call.
+Changed facts, including withdrawal of a pass, stop that recommendation from authorizing a merge.
+If the same version is waiting and a direction can still apply, the host asks the crewmate again about the saved card. Only a fresh yes that passes the same checks keeps it moving; a no returns the card for a click.
+This keeps the choice to keep merging when the new facts still allow it, without another decision model.
 For a standing project approval with no applicable direction,
 marked replies follow the [guidance hold](saved-data/project-merge-guidance.md):
 a declaration of unchanged work covers only the words at that mark,
 never another change of facts.
-A new offer needs its own recommendation; a captain's own approval follows its existing rules.
+A new offer under a direction needs its own recommendation; a captain's own approval follows its existing rules.
 
 ### Raising care from a merge card
 
@@ -1539,9 +1542,9 @@ A failed batch still needs a repair.
   A repair that changed the approved work, declared by its crewmate or found by the independent assessment, holds only when the captain decides the new merge card at that moment (`changedWorkDecider`), whoever approved the earlier version.
   On a task that merges on its own (INF-9847), the new merge card goes through the one merge gate, so the app approves it once its checks pass unless the card asks the captain first, as it would a new card put up with no declaration.
   Where the project asks before merging and Merge under your directions is on, the author assesses the new offer like any other:
-  the app approves it at green only on an answer naming a current direction the captain confirmed whose kept reading allows it (`mergeChoice`),
+  the app approves it at green only if the author cites a current direction the captain confirmed and the offer meets the cited risk and review conditions (`authorChoice`),
   and any other answer leaves the card asking the captain.
-  A task whose own setting asks before merging, or where Merge under your directions is off, holds the merge for the captain, since its new card is not asked.
+  A task whose own setting asks before merging, or where Merge under your directions is off, holds the merge for the captain, since the new offer cannot rely on a direction.
   The task's note and the crewmate's answer name whose approval ended, the captain's or the app's, and who decides the new card: the captain, the app on its own, or the captain's standing directions.
   Contract 4.66's unversioned `delivery.mergeOrder` names no approved head, so the boot retires it and says so rather than carrying it forward.
 - **Many merges on one task (INF-2746).**
@@ -1650,8 +1653,8 @@ only when the edit leaves the merge asking the captain less than before where th
 a move in the same call included (`mergeAsksLess`, `src/shared/taskPolicies.ts`).
 From most asking to least, a merge waits for their click each time;
 may be approved at the offer under a direction they confirmed,
-as under a project that asks first while the merge decision use is on;
-runs on its own unless that question or its start direction holds it;
+as under a project that asks first while Merge under your directions is on;
+runs on its own unless the recommendation check or the direction cited at the start holds it;
 or asks nothing.
 A task's own ask-first is always the first of these,
 so taking it back to the project's setting can need a quote even where the project asks first.

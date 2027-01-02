@@ -305,9 +305,11 @@ export type MergeAuthorization = {
    * An app approval must still pass the current gate at dispatch.
    */
   issuer: "captain" | "autonomy" | "direction";
-  /** Even a project-policy fallback from the merge question covers only the offered version. */
+  /** Even an approval under project policy alone covers only the offered version. */
   questionHead?: string;
   direction?: DirectionApproval;
+  /** An outstanding request holds this approval even if the facts change back before the reply. */
+  reassess?: { id: string; basis: string; row: number; reason: string };
   /** Only a fresh merge click made after this review-only handoff. */
   afterDraft?: string;
   /**

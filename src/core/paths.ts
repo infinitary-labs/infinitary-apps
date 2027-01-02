@@ -357,7 +357,7 @@ export const CAPTAIN_WORDS_FILE = "captain-words.json";
 export const CAPTAIN_WORDS_NEXT_FILE = `${CAPTAIN_WORDS_FILE}.next`;
 
 /**
- * The captain's words the merge question last read from a task's sessions, with the revision of
+ * The captain's words the merge check last read from a task's sessions, with the revision of
  * the files and record they were read at (`CrewTranscripts.captainSent`):
  * `crewmates/<taskId>/captain-words.json`, 0600. The app derives it and reads it again whenever a
  * session moves, so it goes with the task's leftover files and is never kept longer

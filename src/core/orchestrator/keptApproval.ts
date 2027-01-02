@@ -726,6 +726,45 @@ export class KeptApproval {
     });
   }
 
+  /** Refresh the exact approval that asked, even if another pull request has since moved in front. */
+  acceptRecommendation(
+    taskId: string,
+    request: string,
+    answer: import("../storage/decisionStore").MergeReceipt,
+  ): boolean {
+    const top = this.host.tasks.get(taskId)?.delivery?.mergeAuthorization;
+    if (!top || answerAsks(answer)) return false;
+    const kept = [top, ...(top.queued ?? [])].find(
+      (entry) => entry.status === "standing" && entry.reassess?.id === request,
+    );
+    if (
+      !kept ||
+      kept.issuer === "captain" ||
+      kept.attempt ||
+      kept.approvedHead !== answer.head ||
+      candidateHead(kept) !== answer.head
+    )
+      return false;
+    const direction =
+      answer.direction && !answer.start
+        ? { ...answer.direction, head: answer.head, row: answer.row, cardId: kept.card.id }
+        : undefined;
+    const refreshed: MergeAuthorization = {
+      ...kept,
+      issuer: direction ? "direction" : "autonomy",
+      direction,
+      questionHead: answer.head,
+      reassess: undefined,
+    };
+    this.host.tasks.delivery.recordPermissionRecords(taskId, {
+      mergeAuthorization:
+        top === kept
+          ? refreshed
+          : { ...top, queued: top.queued?.map((entry) => (entry === kept ? refreshed : entry)) },
+    });
+    return true;
+  }
+
   /** The merge happened under the standing approval: it is spent. */
   consumeStanding(taskId: string, receipt: PrOutcome["receipt"]): void {
     const now = this.host.now();
@@ -1049,6 +1088,7 @@ export class KeptApproval {
             : undefined;
         if (
           reading === "checking" ||
+          now.reassess ||
           (reading && answerAsks(reading)) ||
           (now.questionHead && now.questionHead !== dispatchHead)
         )

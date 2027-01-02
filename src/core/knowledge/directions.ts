@@ -166,7 +166,7 @@ export class StandingDirections {
 
   /**
    * One synchronous read shares each project's applying directions, as the
-   * merge question reads them once for every approved change in a pass
+   * merge check reads them once for every approved change in a pass
    * (`TaskService.readProjection`).
    */
   readProjection<T>(read: () => T): T {
@@ -262,6 +262,38 @@ export class StandingDirections {
       .map((row) => this.row(row));
     this.projection?.set(repoId, rows);
     return [...rows];
+  }
+
+  /** Only a mark on the exact words can rule out a private veto. */
+  forMerges(repoId: string): KnowledgeDirectionRow[] {
+    const rows = this.applying(repoId);
+    if (!rows.some((row) => row.scope === PRIVATE_SCOPE)) return rows;
+    const store = this.handle.open();
+    return rows.filter(
+      (row) => row.scope !== PRIVATE_SCOPE || store.privateMergeMark(row.id, row.revision) !== true,
+    );
+  }
+
+  unmarkedPrivate(rows: readonly KnowledgeDirectionRow[]): string[] {
+    const privateRows = rows.filter((row) => row.scope === PRIVATE_SCOPE);
+    if (!privateRows.length) return [];
+    const store = this.handle.open();
+    return privateRows
+      .filter((row) => store.privateMergeMark(row.id, row.revision) === undefined)
+      .map((row) => `d:${row.id} revision ${row.revision}`);
+  }
+
+  markPrivateMerge(cited: string, revision: number, unrelated: boolean): void {
+    const store = this.handle.open();
+    const id = cited.replace(/^d:/, "");
+    const row = store.directions().find((row) => row.id === id);
+    if (!row || row.retired || row.scope !== PRIVATE_SCOPE || row.revision !== revision)
+      refuse("Read the current First mate only direction before marking it.");
+    this.write(store, row, id, () => {
+      if (store.privateMergeMark(id, revision) !== undefined)
+        refuse("This revision already has a mark.");
+      store.markPrivateMerge(id, revision, unrelated);
+    });
   }
 
   /** A paged browser view of the authoritative directions. */

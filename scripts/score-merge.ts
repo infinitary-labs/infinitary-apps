@@ -61,9 +61,9 @@ if (!chosen.length || new Set(all.map((row) => row.id)).size !== all.length) thr
 const runner = await openModuleRunner();
 const home = mkdtempSync(join(tmpdir(), "merge-score-"));
 try {
-  const { mergeQuestion, readMergeQuestion, readingState, startHold, MERGE_DECISION_DEADLINE_MS } = await runner.import<typeof import("../src/core/decisions/mergeQuestion.ts")>("/src/core/decisions/mergeQuestion.ts");
-  const { MergeReadings, RADAR_READING, WORDS_READING } = await runner.import<typeof import("../src/core/decisions/mergeReadings.ts")>("/src/core/decisions/mergeReadings.ts");
-  const { heldByBan, permitsMerging } = await runner.import<typeof import("../src/core/decisions/mergeWords.ts")>("/src/core/decisions/mergeWords.ts");
+  const { mergeQuestion, readMergeQuestion, readingState, startHold, MERGE_DECISION_DEADLINE_MS } = await runner.import<typeof import("./merge-study/mergeQuestion.ts")>("/scripts/merge-study/mergeQuestion.ts");
+  const { MergeReadings, RADAR_READING, WORDS_READING } = await runner.import<typeof import("./merge-study/mergeReadings.ts")>("/scripts/merge-study/mergeReadings.ts");
+  const { heldByBan, permitsMerging } = await runner.import<typeof import("./merge-study/mergeWords.ts")>("/scripts/merge-study/mergeWords.ts");
   const { AdaptedDecisionModel, DecisionModels } = await runner.import<typeof import("../src/core/decisions/decisionModel.ts")>("/src/core/decisions/decisionModel.ts");
   const { DEFAULT_DECISIONS } = await runner.import<typeof import("../src/shared/decisions.ts")>("/src/shared/decisions.ts");
   const { DECISION_APPROVAL_VERSION } = await runner.import<typeof import("../src/shared/decisionUses.ts")>("/src/shared/decisionUses.ts");

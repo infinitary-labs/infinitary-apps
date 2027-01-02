@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "move-back-to-connected-computer",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A task moved off a computer can move straight back to it",
+      "body": "After you moved a started task off one of your other computers, moving it back was refused with that computer named as out of reach, even though it was connected and running other work. The move back now goes through at once, without restarting Infinitary on that computer. A computer on a version from before v0.8.21 still needs to connect again first.",
+      "noPicture": "The change is that a move goes through instead of being refused; no screen looks different.",
+      "noDocsSite": "Your other computers already says a started task can move to any connected computer; this makes that true.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

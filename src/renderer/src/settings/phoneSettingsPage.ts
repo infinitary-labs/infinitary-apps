@@ -321,15 +321,15 @@ function turn(
 ): PhonePageState {
   switch (event.type) {
     case "open":
-      return { ...NONE, page: event.page, path: event.path ?? [] };
+      return { ...shut(state), page: event.page, path: event.path ?? [] };
     case "press":
       return state.page === null
         ? state
         : press(state, event.row, event.value ?? "", event.fresh, facts, described, effects);
     case "back":
-      return state.path.length > 0 ? at(state, state.path.slice(0, -1)) : closed(effects);
+      return state.path.length > 0 ? at(state, state.path.slice(0, -1)) : closed(state, effects);
     case "close":
-      return closed(effects);
+      return closed(state, effects);
     case "confirmed":
       return confirmed(state, event, facts, described, effects);
     case "sent":
@@ -347,9 +347,14 @@ function at(state: PhonePageState, path: string[]): PhonePageState {
   return { ...without(state, "asking", "pending", "problem"), path, typed: {} };
 }
 
-function closed(effects: PhonePageEffect[]): PhonePageState {
+function closed(state: PhonePageState, effects: PhonePageEffect[]): PhonePageState {
   effects.push({ do: "close" });
-  return NONE;
+  return shut(state);
+}
+
+/** No page, with a change still on its way kept, so the next page to open waits for its answer too. */
+function shut({ sending }: PhonePageState): PhonePageState {
+  return sending ? { ...NONE, sending } : NONE;
 }
 
 function press(
@@ -497,7 +502,7 @@ function settle(
     next = at(next, next.path.slice(0, -1));
     page = described(next);
   }
-  if (!page) return next.page === null ? next : NONE;
+  if (!page) return next.page === null ? next : shut(next);
   const wanted = page.reads.filter((read) => !next.asked.includes(readKey(read)));
   if (wanted.length === 0) return next;
   effects.push({ do: "read", reads: wanted });
@@ -681,14 +686,9 @@ function draw(
     rows.push({ id: "why", kind: "note", text: facts.why, tone: "warn" });
   for (const described of page.rows) {
     const { does: _does, lockedBy: _by, ...row } = described;
-    const drawn =
-      !CONTROLS.has(row.kind) || acts(described, facts)
-        ? inFlight(row as PhoneRow, state)
-        : asLine(described);
-    if (!drawn) continue;
-    rows.push(drawn);
     const confirm = described.does && "request" in described.does ? described.does.confirm : null;
-    if (state.asking?.row === row.id && confirm?.by === "question" && acts(described, facts))
+    // A question stands in its row's place, so one button at a time does the thing.
+    if (state.asking?.row === row.id && confirm?.by === "question" && acts(described, facts)) {
       rows.push({
         id: questionId(row.id),
         kind: "question",
@@ -697,6 +697,13 @@ function draw(
         no: confirm.no,
         tone: confirm.tone,
       });
+      continue;
+    }
+    const drawn =
+      !CONTROLS.has(row.kind) || acts(described, facts)
+        ? inFlight(row as PhoneRow, state)
+        : asLine(described);
+    if (drawn) rows.push(drawn);
   }
   const { problem } = state;
   return {

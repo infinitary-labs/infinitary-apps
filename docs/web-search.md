@@ -22,7 +22,7 @@ A plan row shows for an account only a computer that runs work holds, since a cr
 Each row is a Settings row with a switch, so Tab reaches every switch and Space turns it on or off.
 The list's rows, their order and what a row shown means are one function, `webSearchView` (`src/shared/webSearch.ts`).
 
-The phone shows no Web search list: its Intelligence page lists accounts only, and turning a source on or off stays on the computer (`docs/ios.md`).
+The phone shows no Web search list: its Intelligence page holds the accounts and the models, and turning a source on or off stays on the computer (`docs/ios.md`).
 
 ## Which source a search uses
 

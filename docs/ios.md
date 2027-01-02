@@ -2724,7 +2724,7 @@ Three rules hold across every order of presses, answers, drops and replies:
   The app holds it from the field to its one request, and the script's request carries an empty hole for it.
 - A row an organization's policy locks, and every row on a phone that may only read, shows its value with no control and sends nothing; a locked row names who set it (`docs/managed-policy.md`).
 
-One change is under way at a time.
+One change is under way at a time, whichever page is open: one still unanswered as its page closes holds back the next page's changes until its answer comes.
 Out of reach nothing is sent and nothing is kept to send later.
 A change whose answer is lost says it could not be confirmed, is never sent again by itself, and the page reads what the computer holds once it is back.
 A setting the computer is too old to answer names that computer as the one to update.
@@ -2749,7 +2749,8 @@ and `PhoneRowPagesTests` holds what the app adds to it.
 
 Every change but the reset is a tap, as it is a click in the window, and work under way is treated as the window treats it.
 Development builds' local first mate stays at the computer.
-A computer from before `crew-approval` shows its models and names itself as the one to update in place of Crew actions.
+A computer from before `crew-approval` shows its models and is named as the one to update in place of Crew actions, and one from before `model-check` in place of the check for new models.
+A phone that may only read has no way in to the check, to adding a model or to finding one by name, since each leads only to changes.
 
 `phoneModelsPage.test.ts` owns the page's rows,
 `tests/phone-models.test.ts` makes the changes on a real home as a paired phone and reads them back,
@@ -2785,7 +2786,7 @@ From a keyboard the pick is the page's first stop, and the left and right arrows
 A reading the computer could not refresh is drawn dim, and a computer out of reach keeps its last reading under its out-of-reach note.
 On a phone that may change things, pressing a row opens what the phone may do with that account, and **Connect another subscription** under the rows adds one on the computer the page shows.
 On a phone that only reads, a row that waits for a sign-in says where to sign in, by the computer's name; on a computer from before `named-sign-ins`, the page's last line says to update that computer.
-The computer's Web search list (`docs/web-search.md`) is not on it: the page lists accounts only.
+The computer's Web search list (`docs/web-search.md`) is not on it: the page holds the accounts and the **Models** row.
 
 Automation lists each rule with its name and two lines: its schedule, then its next run in the rule's own time zone (`automationNextWords`) beside its term, or its state where it has none (Paused, Draft, Done).
 A row's one button is what the phone may do to it: Pause, Resume, or Turn on… on a draft; Pause all asks once and names how many it pauses.

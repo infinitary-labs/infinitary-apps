@@ -68,6 +68,9 @@ import { speedChoice } from "./speedWords";
 
 /** The contract change that brought Crew actions (`crew-approval.md`). */
 const CREW_APPROVAL = "crew-approval";
+/** The ones that brought the check for new models (`model-check.md`), and for another computer's account. */
+const MODEL_CHECK = "model-check";
+const MODEL_CHECK_ON_COMPUTERS = "model-check-on-computers";
 
 const READS = {
   slots: "inf:models:slots",
@@ -128,7 +131,7 @@ function pageAt(at: PhonePageAt, board: Board): Page | null {
     case "account":
       return accountPage(at);
     case "level":
-      return levelPage(board, key as Slot);
+      return levelPage(at, board, key as Slot);
     case "off":
       return offPage(board);
     case "add":
@@ -217,7 +220,7 @@ function root(at: PhonePageAt, board: Board): Page {
           takes: "slots",
         },
       },
-      opens("checks", m.settingsSubscriptionsMenuCheckModels()),
+      ...checksWay(at),
       ...crewRows(at),
       ...costRows(at),
     ],
@@ -233,7 +236,8 @@ function firstmateRows(at: PhonePageAt): PhoneDescribed[] {
     {
       id: "seat",
       kind: "group",
-      label: seat ? m.settingsGeneralFirstMateModelAccount() : m.settingsGeneralFirstMateModel(),
+      // Alone, the row under it says the same words.
+      ...(seat ? { label: m.settingsGeneralFirstMateModelAccount() } : {}),
       note: firstmateSeatDescription(seat?.provider),
     },
     opens(
@@ -274,8 +278,15 @@ function crewRows(at: PhonePageAt): PhoneDescribed[] {
   const from = setters ? policyLockedWords(setters) : undefined;
   // One mode left to run in is the organization's choice, not the person's.
   const locked = view.allowed.length === 1 && view.pick === view.mode ? from : undefined;
+  // A value with no control names itself, so the heading leaves its name out.
+  const named = at.facts.canChange && !locked;
   return [
-    { ...head, note: m.settingsCrewActionsDescription() } as PhoneDescribed,
+    {
+      id: "crew",
+      kind: "group",
+      note: m.settingsCrewActionsDescription(),
+      ...(named ? { label: title } : {}),
+    },
     {
       id: "crew-actions",
       kind: "pick",
@@ -316,7 +327,8 @@ function costRows(at: PhonePageAt): PhoneDescribed[] {
     takes: "cost",
   });
   return [
-    { id: "cost", kind: "group", label: COST_LIMIT_WORDS.title, note: costLimitDescription(view) },
+    // The switch under it says what it is.
+    { id: "cost", kind: "group", note: costLimitDescription(view) },
     {
       id: "cost-limit",
       kind: "switch",
@@ -404,7 +416,7 @@ function firstmatePage(at: PhonePageAt, { slots }: Board): Page | null {
         ],
         does: does(unlisted ? [unlisted, ...choices] : choices),
       },
-      ...(nameable.length > 0
+      ...(at.facts.canChange && nameable.length > 0
         ? [
             { id: "by-name", kind: "group" as const, label: m.settingsGeneralModelByName() },
             finds(at, m.settingsGeneralModelByNameLabel()),
@@ -486,7 +498,7 @@ function accountPage(at: PhonePageAt): Page | null {
 
 /* Levels and models */
 
-function levelPage({ slots, routing }: Board, slot: Slot): Page | null {
+function levelPage(at: PhonePageAt, { slots, routing }: Board, slot: Slot): Page | null {
   if (!SLOTS.includes(slot)) return null;
   const held = slots.models.filter((model) => model.slots.includes(slot));
   return {
@@ -501,7 +513,7 @@ function levelPage({ slots, routing }: Board, slot: Slot): Page | null {
       ),
       ...(held.length === 0 ? [note("empty", EMPTY_HINT[slot]())] : []),
       ...held.map((model) => modelRow(model, routing, reasoningNow(model, slot))),
-      ...(slots.byName.length > 0 || held.length < slots.models.length
+      ...(at.facts.canChange && (slots.byName.length > 0 || held.length < slots.models.length)
         ? [opens(`add:${slot}`, m.settingsLevelsAddModel())]
         : []),
     ],
@@ -527,7 +539,7 @@ function offPage({ slots, routing }: Board): Page {
 }
 
 function addPage(at: PhonePageAt, { slots }: Board, slot: Slot): Page | null {
-  if (!SLOTS.includes(slot)) return null;
+  if (!SLOTS.includes(slot) || !at.facts.canChange) return null;
   const query = at.typed("find").trim();
   const level = levelList([slot]);
   const listed = slots.models.filter(
@@ -575,7 +587,7 @@ function modelPage({ slots, routing }: Board, key: string): Page | null {
     rows: [
       note(
         "used",
-        [model.providerLabel, model.place].filter(Boolean).join(FACT_GAP) + `\n${usedLine(model)}`,
+        `${[model.providerLabel, model.place].filter(Boolean).join(FACT_GAP)}\n${usedLine(model)}`,
       ),
       { id: "use", kind: "group", label: m.settingsLevelsPanelLevels() },
       ...SLOTS.map(
@@ -682,8 +694,19 @@ function reasoningPage({ slots }: Board, slot: Slot, key: string): Page | null {
 
 /* Check for new models */
 
-function checksPage(at: PhonePageAt): Page {
-  const { home } = at.facts;
+/** The way in, on a phone that may check: a computer from before the check is named as the one to update. */
+function checksWay(at: PhonePageAt): PhoneDescribed[] {
+  if (!at.facts.canChange) return [];
+  return at.has(MODEL_CHECK)
+    ? [opens("checks", m.settingsSubscriptionsMenuCheckModels())]
+    : [note("checks-older", updateToCheck(at.facts.home), "warn")];
+}
+
+const updateToCheck = (mac: string) => m.viewModelCheckUpdateThere({ mac });
+
+function checksPage(at: PhonePageAt): Page | null {
+  const { home, canChange } = at.facts;
+  if (!canChange || !at.has(MODEL_CHECK)) return null;
   const devices = read<DeviceSignIns[]>(at, "devices") ?? [];
   const rowsOf = (
     accounts: readonly AccountView[],
@@ -695,11 +718,14 @@ function checksPage(at: PhonePageAt): Page {
       if (!offered) return [];
       const provider = catalogEntry(account.providerId)?.name ?? account.providerId;
       const id = `check:${account.id}${deviceId ? `@${deviceId}` : ""}`;
-      const row = { id, kind: "action" as const, label: account.label, tone: "plain" as const };
-      if ("off" in offered) return [{ ...row, note: offered.off, off: true }];
+      const { label } = account;
+      if ("off" in offered) return [{ id, kind: "line", label, note: offered.off }];
       return [
         {
-          ...row,
+          id,
+          kind: "action",
+          label,
+          tone: "plain",
           note: provider,
           does: {
             request: () => ({
@@ -730,7 +756,12 @@ function checksPage(at: PhonePageAt): Page {
         place.label,
         rowsOf(
           device.signIns?.accounts ?? [],
-          (account) => computerModelCheck({ ...device, who: place.who }, account),
+          (account) => {
+            const offer = computerModelCheck({ ...device, who: place.who }, account);
+            return offer && !at.has(MODEL_CHECK_ON_COMPUTERS)
+              ? { off: updateToCheck(home) }
+              : offer;
+          },
           device.deviceId,
         ),
       );

@@ -2,6 +2,7 @@ package com.getinfinitary.app.journeys
 
 import android.graphics.Rect
 import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
@@ -42,7 +43,9 @@ class SettingsModelsJourney : SettingsJourney() {
             requireSoon("$model is not the choice", 20_000) { reveal(By.res("row-firstmate-model=$model"), model).chosen }
         }
         still("settings-models-first-mate")
-        press("row-page-back")
+        // Escape from a keyboard goes back a page, as Back does, and leaves the sheet up.
+        device.pressKeyCode(KeyEvent.KEYCODE_ESCAPE)
+        titled("Models")
 
         val started = held("models", "levels", "low")
         press("row-level:low")
@@ -114,6 +117,8 @@ class SettingsModelsJourney : SettingsJourney() {
         backInReach { home("models-older-home") }
         openModels()
         fact("An older computer is named as the one to update") {
+            says("row-checks-older", "Update Infinitary on Test Mac mini before checking for new models here.")
+            requireThat(!exists(By.res("row-checks")), "A computer that has no check for new models offers one")
             says("row-crew-older", "Update Infinitary on Test Mac mini to make changes.")
             requireThat(!exists(By.res("row-crew-actions=full")), "Crew actions can be chosen on a computer that has none")
         }
@@ -126,6 +131,7 @@ class SettingsModelsJourney : SettingsJourney() {
             reveal(By.res("row-crew-actions"), "what Crew actions is set to")
             requireThat(!exists(By.res("row-crew-actions=full")), "A reading phone can choose Crew actions")
             requireThat(!exists(By.res("row-reset")), "A reading phone can reset the levels")
+            requireThat(!exists(By.res("row-checks")), "A reading phone can check for new models")
             requireThat(!reveal(By.res("row-cost-limit"), "the cost limit").isCheckable, "A reading phone can turn the cost limit")
         }
         still("settings-models-read-only")

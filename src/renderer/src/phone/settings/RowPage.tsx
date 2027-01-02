@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import { Fragment, type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Button, Switch } from "../../design";
 import type { PhonePageView, PhoneRow } from "../../settings/phoneSettingsPage";
 import { CHECK, CHEVRON } from "../icons";
@@ -27,6 +27,18 @@ export function RowPage({ page, pages }: { page: PhonePageView; pages: RowPages 
     if (last?.[0] && isListed(last[0]) && isListed(row)) last.push(row);
     else blocks.push([row]);
   }
+  const question = page.rows.find((row) => row.kind === "question")?.id ?? null;
+  const asked = useRef(question);
+  // A question takes its button's place, so the keys go with it: to No, and back to the button.
+  useLayoutEffect(() => {
+    const was = asked.current;
+    asked.current = question;
+    if (was === question) return;
+    const to = question
+      ? '[data-phone-answer="no"]'
+      : `[data-phone-row="${CSS.escape((was ?? "").replace(/^ask:/, ""))}"]`;
+    document.querySelector<HTMLElement>(`[data-phone-settings] ${to}`)?.focus();
+  }, [question]);
   const at = page.problem?.row;
   const problem = (rows: PhoneRow[]) => (
     <Problem words={rows.some((row) => row.id === at) ? page.problem?.text : null} />

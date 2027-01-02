@@ -38,6 +38,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -85,7 +88,11 @@ internal fun RowPageSteps(session: PhoneSession, pages: PhoneRowPages, frosted: 
  */
 @Composable
 private fun RowPageSheet(page: PhoneRowPage, pages: PhoneRowPages, frosted: Boolean) {
-    PhoneSheet(frosted, onClose = pages::close, tall = true) {
+    // Escape goes back a page before it closes the sheet, as Back does, and so does Ctrl+[.
+    val keys = { event: KeyEvent, _: Boolean ->
+        (page.under && (event.key == Key.Escape || PhoneKeyCommand.Back.matches(event))).also { if (it) pages.back() }
+    }
+    PhoneSheet(frosted, onClose = pages::close, tall = true, onKey = keys) {
         // The sheet's own Back puts it away; a page under another goes back to it first.
         BackHandler(enabled = page.under, onBack = pages::back)
         RowPageBody(page, pages::press, pages::seal, pages::back)
@@ -116,7 +123,7 @@ internal fun ColumnScope.RowPageBody(page: PhoneRowPage, onPress: (String, Strin
         ) {
             if (page.under) Row(
                 Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onBack).testTag("row-page-back"),
-                horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space1), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically,
             ) {
                 BackChevron(16.dp, palette.accent)
                 Text(PhoneMessages.`shellTopBarBack`(), style = PhoneFonts.body, color = palette.accent)

@@ -1,3 +1,4 @@
+import type { AppCostLimitView } from "@shared/costLimit";
 import { modelSlotsViewSchema } from "@shared/modelSlots";
 import { describe, expect, it } from "vitest";
 import { settingsPage } from "./phonePages";
@@ -32,6 +33,22 @@ const slots = modelSlotsViewSchema.parse({
   usingDefaults: false,
 });
 
+const cost: AppCostLimitView = {
+  limit: { usd: 25 },
+  recent: { asked: 0, tasks: 0, days: 30 },
+};
+
+const account = (id: string, label: string) => ({
+  id,
+  providerId: "openai-codex",
+  kind: "subscription_oauth",
+  label,
+  enabled: true,
+  connected: true,
+  pinned: false,
+  createdAt: 1,
+});
+
 const ANSWERS = {
   slots,
   routing: { dynamicRouting: true, pins: [] },
@@ -41,7 +58,7 @@ const ANSWERS = {
   accounts: [],
   providers: [],
   quota: null,
-  cost: { limit: { usd: 25 } },
+  cost,
   policy: null,
   shown: { shown: false },
   crew: { pick: "full", mode: "full", allowed: ["full", "auto", "ask"] },
@@ -52,17 +69,28 @@ const FACTS: PhonePageFacts = {
   canChange: true,
   reached: true,
   asksOwner: true,
-  changes: ["crew-approval"],
+  changes: ["crew-approval", "model-check", "model-check-on-computers"],
   answers: ANSWERS,
   refused: {},
   now: 1,
 };
 
-/** Runs each press from a page just opened, and answers what stands after the last. */
-function shows(facts: Partial<PhonePageFacts>, ...presses: [row: string, value?: string][]) {
+type Press = [row: string, value?: string];
+
+/** Runs each press from a page just opened, then `then`, and answers what stands after the last. */
+function shows(facts: Partial<PhonePageFacts>, ...presses: Press[]) {
+  return after(facts, presses);
+}
+
+function after(
+  facts: Partial<PhonePageFacts>,
+  presses: readonly Press[],
+  ...then: Record<string, unknown>[]
+) {
   const events = [
     { type: "open", page: "models" },
     ...presses.map(([row, value]) => ({ type: "press", row, value })),
+    ...then,
   ];
   let out: PhonePageOutput | null = null;
   for (const [index, event] of events.entries())
@@ -94,6 +122,14 @@ describe("Models on a phone", () => {
       );
       expect(controls).toEqual([]);
     }
+    // A value with no control needs no way to a page that only changes it.
+    const ways = pages.flatMap((presses) =>
+      shows(
+        { canChange: false, why, answers: { ...ANSWERS, accounts: [account("a1", "Personal")] } },
+        ...presses.map(([row]) => [row] as [string]),
+      ).view.rows.map((row) => row.id),
+    );
+    expect(ways.filter((id) => /^(checks|add:|by-name|find)/.test(id))).toEqual([]);
     const { row } = shows({ canChange: false, why });
     expect(row("crew-actions")).toMatchObject({ kind: "line", value: "Full access" });
     expect(row("cost-amount")).toMatchObject({ kind: "line", value: "$25" });
@@ -139,6 +175,10 @@ describe("Models on a phone", () => {
     expect(out.view?.rows.find((row) => row.id === "crew-older")).toMatchObject({
       text: "Update Infinitary on harbor to make changes.",
     });
+    expect(out.view?.rows.find((row) => row.id === "checks-older")).toMatchObject({
+      text: "Update Infinitary on harbor before checking for new models here.",
+    });
+    expect(out.view?.rows.some((row) => row.id === "checks")).toBe(false);
     expect(out.view?.rows.some((row) => row.id === "level:high")).toBe(true);
   });
 
@@ -168,24 +208,20 @@ describe("Models on a phone", () => {
     const asking = shows({}, ["reset"]);
     expect(asking.row("ask:reset")).toMatchObject({ kind: "question", tone: "danger" });
     expect(asking.sends).toEqual([]);
+    // The question stands in its button's place, so one button at a time starts the levels over.
+    expect(asking.row("reset")).toBeUndefined();
     const no = shows({}, ["reset"], ["ask:reset", "no"]);
     expect([no.row("ask:reset"), no.sends]).toEqual([undefined, []]);
-    expect(shows({}, ["reset"], ["ask:reset", "yes"]).sends).toMatchObject([
-      { channel: "inf:models:slots:reset", args: [] },
-    ]);
+    expect(no.row("reset")).toBeDefined();
+    const yes: Press[] = [["reset"], ["ask:reset", "yes"]];
+    const [sent] = shows({}, ...yes).sends;
+    expect(sent).toMatchObject({ channel: "inf:models:slots:reset", args: [] });
+    const refused = after({}, yes, { type: "sent", id: sent?.id, ok: false, error: "Not now." });
+    expect(refused.row("reset")).toBeDefined();
+    expect(refused.view.problem).toEqual({ row: "reset", text: "Not now." });
   });
 
   it("checks one account for new models at a time", () => {
-    const account = (id: string, label: string) => ({
-      id,
-      providerId: "openai-codex",
-      kind: "subscription_oauth",
-      label,
-      enabled: true,
-      connected: true,
-      pinned: false,
-      createdAt: 1,
-    });
     const { row } = shows({ answers: { ...ANSWERS, accounts: [account("a1", "Personal")] } }, [
       "checks",
     ]);
@@ -197,5 +233,39 @@ describe("Models on a phone", () => {
         ["check:a1"],
       ).sends,
     ).toMatchObject([{ channel: "inf:models:check", args: ["a1"], long: true }]);
+  });
+
+  it("shows the account of a computer too old to check, and what to update", () => {
+    const answers = {
+      ...ANSWERS,
+      shown: { shown: true },
+      devices: [
+        {
+          deviceId: "d1",
+          name: "dock",
+          onThisMac: false,
+          reach: "in-reach",
+          signIns: { accounts: [account("a2", "Work")] },
+        },
+      ],
+    };
+    const check = (facts: Partial<PhonePageFacts>) => shows(facts, ["checks"], ["check:a2@d1"]);
+    const old = check({ answers });
+    expect(old.row("check:a2@d1")).toMatchObject({
+      kind: "line",
+      label: "Work",
+      note: "Update Infinitary on dock before checking for new models here.",
+    });
+    expect(old.sends).toEqual([]);
+    const [device] = answers.devices;
+    const able = { ...answers, devices: [{ ...device, modelCheck: true }] };
+    expect(check({ answers: able }).sends).toMatchObject([{ args: ["a2", "d1"] }]);
+    // A first mate's computer that checks only its own accounts is the one to update.
+    const own = check({ answers: able, changes: ["crew-approval", "model-check"] });
+    expect(own.row("check:a2@d1")).toMatchObject({
+      kind: "line",
+      note: "Update Infinitary on harbor before checking for new models here.",
+    });
+    expect(own.sends).toEqual([]);
   });
 });

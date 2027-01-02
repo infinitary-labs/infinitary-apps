@@ -139,12 +139,14 @@ const MOVES = [
 ] as const;
 type Move = (typeof MOVES)[number];
 
-type Ask = { id: string; request: string; answered: boolean };
+type Ask = { id: string; request: string | null; answered: boolean };
 type World = {
   state: PhonePageState;
   facts: PhonePageFacts;
   started: number;
-  /** What the lock was asked, newest last. */
+  /** The change the last question was pressed for, as the page offered it then: never read from the step. */
+  asked: string | null;
+  /** What the lock was asked, newest last, each for the change that was pressed. */
   asks: Ask[];
   /** Sends on their way, and the last one answered. */
   flight: string[];
@@ -173,7 +175,9 @@ function happen(
   world: World,
   event: Omit<PhonePageEvent, "fresh"> & Record<string, unknown>,
   /** The change this very event is the owner's yes to, if it is one. */
-  yes: { request: string } | null = null,
+  yes: Wanted | null = null,
+  /** The change this event presses, which a lock asked for now is asked about. */
+  pressed: Wanted | null = null,
 ): World {
   const fresh = `n${world.started + 1}`;
   const before = world.state;
@@ -195,7 +199,7 @@ function happen(
     if (effect.do === "confirm") {
       next.asks.push({
         id: effect.id,
-        request: JSON.stringify(out.state.pending?.request),
+        request: pressed?.request ?? null,
         answered: false,
       });
       next.started += 1;
@@ -207,7 +211,7 @@ function happen(
     if (yes && yes.request !== request) next.broken.push("the yes was to another change");
     if (["question", "owner"].includes(effect.channel) && effect.args[0] !== it_(world).on)
       next.broken.push("a change left that the page no longer offers");
-    if (before.sending) next.broken.push("a change left while another was on its way");
+    if (world.flight.length > 0) next.broken.push("a change left while another was on its way");
     if (!world.facts.canChange) next.broken.push("a phone that only reads sent a change");
     if (!world.facts.reached) next.broken.push("a change left for a computer out of reach");
     if (it_(world).locked) next.broken.push("a locked row sent a change");
@@ -216,6 +220,8 @@ function happen(
     if (!next.asks.some((ask) => ask.id === effect.id)) next.started += 1;
   }
   if (out.state.asking && !before.asking) next.started += 1;
+  // Pressed again while it stands, a question asks about what the page offers by then.
+  if (event.row === "question" && pressed && out.state.asking) next.asked = pressed.request;
   if (JSON.stringify(out).includes(KEY)) next.broken.push("the script held what was typed");
   if (!world.facts.canChange || it_(world).locked) {
     const drawn = next.rows.filter(
@@ -227,14 +233,18 @@ function happen(
   return next;
 }
 
-const wanted = (channel: string, args: unknown[]) => ({
+type Wanted = { request: string | null };
+const wanted = (channel: string, args: unknown[]): Wanted => ({
   request: JSON.stringify({ channel, args } satisfies PhoneRequestOf),
 });
 
+const SEALED_CHANGE = wanted("sealed", ["service", { [SEALED]: "sealed" }]);
+
 /** Runs one move, or answers null where it cannot happen now. */
 function move(world: World, name: Move): World | null {
-  const press = (row: string, value?: string, yes: { request: string } | null = null) =>
-    happen(world, { type: "press", row, ...(value === undefined ? {} : { value }) }, yes);
+  const press = (row: string, value?: string, yes: Wanted | null = null, pressed = yes) =>
+    happen(world, { type: "press", row, ...(value === undefined ? {} : { value }) }, yes, pressed);
+  const asks = world.rows.some((row) => row.id === "ask:question");
   const starts = world.started < CHANGES;
   const { on } = it_(world);
   const changed = (facts: Partial<PhonePageFacts>) =>
@@ -246,20 +256,24 @@ function move(world: World, name: Move): World | null {
     case "tap":
       // A tap is the yes to what the switch is turned to.
       return starts ? press("tap", on ? "off" : "on", wanted("tap", [on ? "off" : "on"])) : null;
-    case "question":
+    case "question": {
+      // A row drawn with neither its button nor its question, as a locked one is, asks nothing.
+      const drawn = asks || world.rows.some((row) => row.id === "question");
+      return starts ? press(name, undefined, null, drawn ? wanted(name, [on]) : null) : null;
+    }
     case "owner":
+      return starts ? press(name, undefined, null, wanted(name, [on])) : null;
     case "sealed":
-      return starts ? press(name) : null;
+      return starts ? press(name, undefined, null, SEALED_CHANGE) : null;
     case "sealed-words":
-      return starts ? press("sealed", KEY) : null;
+      return starts ? press("sealed", KEY, null, SEALED_CHANGE) : null;
     case "signed":
       return press("signed");
     case "question-yes":
-      return world.state.asking
-        ? press("ask:question", "yes", { request: JSON.stringify(world.state.asking.request) })
-        : press("ask:question", "yes");
+      // Only a yes to a question that stands on the page is the owner's.
+      return press("ask:question", "yes", asks ? { request: world.asked } : null);
     case "question-no":
-      return world.state.asking ? press("ask:question", "no") : null;
+      return asks ? press("ask:question", "no") : null;
     case "yes":
     case "stale-yes":
     case "no":
@@ -321,6 +335,7 @@ function start(): World {
     state: { page: null, path: [], typed: {}, heard: {}, asked: [] },
     facts: START_FACTS,
     started: 0,
+    asked: null,
     asks: [],
     flight: [],
     last: null,

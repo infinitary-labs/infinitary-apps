@@ -99,7 +99,7 @@ A page that changes things, Models the first, is drawn from rows the shared scri
 Rows that open, switch or state a value share one card in the shared list shape; a choice lists its options in one card with a check on the one in use, since a model's name needs its whole line; a field stands with its name over it and its own Save.
 A question takes its row's place with its words and two buttons, the one that acts in the danger tone where it undoes something.
 A locked or read-only row states its value with no control, and a caption under it says who set it or why.
-A page under another goes back to it, and lands on the row that opened it.
+A page under another goes back to it: both apps show that page from its top, and the browser lands on the row that opened it.
 
 Automation leads with what an automation is, then each rule as a row: its dot and name across the row's width with the chevron opposite, then two caption lines under the name, its schedule and its next run.
 The next run is the computer's own words for it, in the rule's time zone, beside its term in the muted color (Next run), and under the term when a date with its zone is too long for the line; a rule with none says its state there instead (Paused, Draft, Done).

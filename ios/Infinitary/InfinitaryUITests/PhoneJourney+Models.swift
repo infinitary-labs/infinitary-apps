@@ -103,6 +103,10 @@ extension PhoneJourney {
 
         _ = try await home("models-older-home")
         openModels()
+        let unchecked = settingsPart("row-checks-older")
+        revealModelsRow(unchecked)
+        settingsShows(unchecked, "Update Infinitary on Test Mac mini before checking for new models here.")
+        XCTAssertFalse(app.buttons["row-checks"].exists, app.debugDescription)
         let older = settingsPart("row-crew-older")
         revealModelsRow(older)
         settingsShows(older, "Update Infinitary on Test Mac mini to make changes.")
@@ -116,6 +120,7 @@ extension PhoneJourney {
         revealModelsRow(mode)
         XCTAssertFalse(app.buttons["row-crew-actions=full"].exists, "A phone that may only read has nothing to choose\n\(app.debugDescription)")
         XCTAssertFalse(app.buttons["row-reset"].exists, app.debugDescription)
+        XCTAssertFalse(app.buttons["row-checks"].exists, app.debugDescription)
         revealModelsRow(settingsPart("row-cost-limit"))
         XCTAssertFalse(app.switches["row-cost-limit"].exists, app.debugDescription)
         picture("settings-models-read-only")

@@ -136,7 +136,7 @@ describe("a phone sets the first mate's and the crew's models", () => {
 
   const asPhone = (work: (phone: Phone) => Promise<void>) =>
     home.asPhone(async (ask) => {
-      const phone = new Phone(ask, ["crew-approval"]);
+      const phone = new Phone(ask, ["crew-approval", "model-check"]);
       await work(phone);
       for (const channel of phone.asked) asked.add(channel);
     });

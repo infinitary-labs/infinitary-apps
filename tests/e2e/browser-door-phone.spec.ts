@@ -7,9 +7,11 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { chromiumLaunchOptions } from "../helpers/browserChromiumTemp";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
+import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
 import { cardBody, panelBody } from "./frames";
 import { launchApp } from "./launch";
 import { type Point, settled, within } from "./layout";
+import { MOCK_MODEL_ID, MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
 import { pairTab } from "./pairedBrowser";
 import { readSavedData } from "./savedData";
 import { shownCard, shownEntry } from "./stack";
@@ -22,7 +24,9 @@ import { pressKey } from "./windowKeys";
  * finger on a card's body, which the door's frame keeps from the page, turns
  * the card under the door's own policy; Tasks shows the captain's tasks, with
  * search as its only button; Settings says the first mate's computer is live, and its Models page
- * changes what that computer keeps (docs/ios.md, "Models from the phone"); and a choice pressed on
+ * changes what that computer keeps, by touch and by key: the first mate's model, a level's model with its
+ * reasoning and speed, the model tried first, Crew actions and the cost limit (docs/ios.md, "Models from
+ * the phone"); and a choice pressed on
  * the phone is taken back by Undo beside the message box (outside issue #2904's approved plan), and
  * reaches the first mate's computer once left alone. A finger that starts on any
  * part of a long card moves its words, up to its last button (INF-24186's
@@ -42,6 +46,9 @@ const LONG_BODY = Array.from(
     `<p>Rule ${n + 1}. A boat over nine metres takes the outer wall from October to March, and its owner tells the harbour office the day before it leaves.</p>`,
 ).join("");
 const STAYS = "Log the winter storms";
+/** An invented Grok account, whose models offer reasoning and speed from the app's own catalog. */
+const GROK = { provider: "xai", account: "acct_phone_grok" };
+const NEXT_MODEL = "mock-next";
 /** Long enough together, in the reply box's column, that the footer comes after the words. */
 const LONG_CHOICES = ["Agree every rule", "Ask the boat owners", "Leave them for spring"];
 
@@ -140,13 +147,37 @@ test("a paired phone shows the iPhone app's screens, and a finger on a card's bo
     startPolicy: "on-request",
   });
   db.close();
+  seedAccountStore(userDataDir, GROK.provider, GROK.account);
+  seedAccountAuth(userDataDir, GROK.provider, GROK.account, {
+    [GROK.provider]: { type: "api_key", key: "disposable-key" },
+  });
+  seedAccountRegistry(userDataDir, [
+    {
+      id: GROK.account,
+      providerId: GROK.provider,
+      kind: "api_key",
+      label: "Personal",
+      enabled: true,
+      createdAt: 1,
+    },
+  ]);
   const launched = await launchApp({
     userDataDir,
     withMockProvider: true,
+    modelsJson: (port) => {
+      const config = JSON.parse(mockModelsJson(port));
+      config.providers[MOCK_PROVIDER_ID].models.push({ id: NEXT_MODEL, name: "Next mock model" });
+      return JSON.stringify(config);
+    },
     env: { INFINITARY_BROWSER_DOOR_PORT: String(await claimedPort()) },
   });
   let browser: Browser | undefined;
   try {
+    // The seeded account is for Settings, never the first mate's answering session.
+    await launched.page.evaluate((model) => window.infinitary.settings.setFirstmateModel(model), {
+      provider: MOCK_PROVIDER_ID,
+      id: MOCK_MODEL_ID,
+    });
     browser = await chromium.launch(chromiumLaunchOptions({}));
     const tab = await browser.newPage({
       viewport: { width: 393, height: 852 },
@@ -208,6 +239,76 @@ test("a paired phone shows the iPhone app's screens, and a finger on a card's bo
       }));
     await settings.locator("[data-phone-open=intelligence]").tap();
     await settings.locator("[data-phone-open=models]").tap();
+    const row = (id: string) => settings.locator(`[data-phone-row="${id}"]`);
+    const back = settings.locator("[data-phone-back]");
+
+    await row("firstmate").tap();
+    const nextMate = { provider: MOCK_PROVIDER_ID, id: NEXT_MODEL };
+    await pressKey(
+      row("firstmate-model").locator(`input[value="${MOCK_PROVIDER_ID}/${NEXT_MODEL}"]`),
+      "Space",
+    );
+    await expect
+      .poll(() => launched.page.evaluate(() => window.infinitary.settings.getFirstmateModel()))
+      .toEqual(nextMate);
+    await back.tap();
+
+    const grok = await launched.page.evaluate(async (provider) => {
+      const { models } = await window.infinitary.models.slots();
+      return models.find(
+        (one) =>
+          one.provider === provider &&
+          !one.slots.includes("low") &&
+          one.reasoningCapabilities?.levels.includes("low"),
+      )?.id;
+    }, GROK.provider);
+    if (!grok) throw new Error("The Grok account has no model to add to a level");
+    const key = `${GROK.provider}/${grok}`;
+    /** What the computer keeps of the chosen model. */
+    const kept = () =>
+      launched.page.evaluate(
+        async ({ provider, id }) => {
+          const { models } = await window.infinitary.models.slots();
+          const model = models.find((one) => one.provider === provider && one.id === id);
+          const { pins } = await window.infinitary.settings.getRouting();
+          return {
+            low: model?.slots.includes("low"),
+            reasoning: model?.reasoning?.low?.chosen,
+            speed: model?.speed ?? "standard",
+            first: pins.some((pin) => pin.provider === provider && pin.id === id),
+          };
+        },
+        { provider: GROK.provider, id: grok },
+      );
+    const plain = { low: false, reasoning: undefined, speed: "standard", first: false };
+    expect(await kept()).toEqual(plain);
+    await row("level:low").tap();
+    await pressKey(row("add:low"), "Enter");
+    await row(`take:${key}`).tap();
+    await expect.poll(kept).toEqual({ ...plain, low: true });
+    await pressKey(row(`model:${key}`), "Enter");
+    await row(`reasoning:low:${key}`).tap();
+    await pressKey(row("pick").locator("input[value=low]"), "Space");
+    await expect.poll(kept).toEqual({ ...plain, low: true, reasoning: "low" });
+    await pressKey(back, "Enter");
+    await row("speed").locator("label:has(input[value=fast])").tap();
+    await expect.poll(kept).toEqual({ ...plain, low: true, reasoning: "low", speed: "fast" });
+    const first = row("always").getByRole("switch");
+    await pressKey(first, "Space");
+    await expect.poll(kept).toEqual({ low: true, reasoning: "low", speed: "fast", first: true });
+    await expect(first).toBeChecked();
+    await back.tap();
+    await back.tap();
+
+    // A question takes its button's place and the keys with it: to No, and back to the button.
+    await pressKey(row("reset"), "Enter");
+    await expect(row("reset")).toHaveCount(0);
+    const no = settings.locator("[data-phone-answer=no]");
+    await expect(no).toBeFocused();
+    await pressKey(no, "Enter");
+    await expect(row("reset")).toBeFocused();
+    expect((await kept()).low).toBe(true);
+
     await settings.locator("[data-phone-row=crew-actions] label:has(input[value=ask])").tap();
     await expect.poll(async () => (await saved()).crew).toBe("ask");
     const limit = settings.locator("[data-phone-row=cost-limit]").getByRole("switch");

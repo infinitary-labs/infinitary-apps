@@ -111,7 +111,7 @@ import kotlinx.serialization.json.JsonPrimitive
 /**
  * Settings → Intelligence: every account, grouped by the computer it is on. With more than one computer, a pick above
  * shows one computer's accounts at a time, as the computer's tabs do, the first mate's computer first, with the warn dot
- * on a computer whose accounts wait for a sign-in or that is out of reach. It only shows.
+ * on a computer whose accounts wait for a sign-in or that is out of reach. Its Models row opens what the computer's models are set to.
  */
 @Composable
 internal fun IntelligencePage(page: PhoneIntelligencePage, subscriptions: PhoneSubscriptions?, rowPages: PhoneRowPages?) {

@@ -84,7 +84,8 @@ final class ShownPlan {
     }
 
     func close() {
-        window.isHidden = true; window.rootViewController = nil
+        // Out of the scene too, or the next window test fails with an InvalidTransition (PhoneCardDeckPlaceTests).
+        window.isHidden = true; window.rootViewController = nil; window.windowScene = nil
         session.stop()
         reader.turn(on: false)
     }

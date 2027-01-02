@@ -618,6 +618,7 @@
       {
         "name": "a Try again stays drawn over the turn that still holds its message set aside, until a turn that does not",
         "steps": [
+          {"do": "see", "read": "push", "turn": {"you": "Has the survey boat left?", "askId": "ask-boat", "reply": {"text": "Interrupted", "interrupted": true}, "previous": null}},
           {"do": "press", "press": "try", "intent": {"kind": "tryAgain", "ask": "ask-boat"}, "pending": ["try"]},
           {"do": "see", "read": "push", "turn": {"you": "Has the survey boat left?", "askId": "ask-boat", "reply": {"text": "Interrupted", "interrupted": true}, "previous": null}, "pending": ["try"]},
           {"do": "accept", "press": "try", "pending": ["try"]},
@@ -627,6 +628,7 @@
       {
         "name": "a refused Try again is taken back and told",
         "steps": [
+          {"do": "see", "read": "push", "turn": {"you": "Has the survey boat left?", "askId": "ask-boat", "reply": {"text": "Interrupted", "interrupted": true}, "previous": null}},
           {"do": "press", "press": "try", "intent": {"kind": "tryAgain", "ask": "ask-boat"}, "pending": ["try"]},
           {"do": "refuse", "press": "try", "pending": [], "told": ["try"]}
         ]
@@ -634,6 +636,7 @@
       {
         "name": "a lost Try again the next turn read does not show is taken back and told",
         "steps": [
+          {"do": "see", "read": "push", "turn": {"you": "Has the survey boat left?", "askId": "ask-boat", "reply": {"text": "Interrupted", "interrupted": true}, "previous": null}},
           {"do": "press", "press": "try", "intent": {"kind": "tryAgain", "ask": "ask-boat"}, "pending": ["try"]},
           {"do": "lose", "press": "try", "pending": ["try"]},
           {"do": "see", "read": "after", "turn": {"you": "Has the survey boat left?", "askId": "ask-boat", "reply": {"text": "Interrupted", "interrupted": true}, "previous": null}, "pending": [], "told": ["try"]}
@@ -642,6 +645,7 @@
       {
         "name": "a lost Try again the next turn read shows was made",
         "steps": [
+          {"do": "see", "read": "push", "turn": {"you": "Has the survey boat left?", "askId": "ask-boat", "reply": {"text": "Interrupted", "interrupted": true}, "previous": null}},
           {"do": "press", "press": "try", "intent": {"kind": "tryAgain", "ask": "ask-boat"}, "pending": ["try"]},
           {"do": "lose", "press": "try", "pending": ["try"]},
           {"do": "see", "read": "after", "turn": {"you": "Has the survey boat left?", "askId": "ask-boat", "reply": null, "previous": null}, "pending": [], "told": []}

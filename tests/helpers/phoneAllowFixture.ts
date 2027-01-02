@@ -15,10 +15,10 @@ const LEDGER = { id: "phone-harbour-ledger", limitUsd: 5, spentUsd: 5.25 };
 const LABELS_CARD = `integration-ask-${LABELS.ask}`;
 
 /** The home's record on a connection of its own, since the core keeps these two stores to itself. */
-function withRecord<T>(core: Core, use: (db: ReturnType<typeof openDatabase>) => T): T {
+function withRecord<T>(core: Core, visit: (db: ReturnType<typeof openDatabase>) => T): T {
   const db = openDatabase(core.paths.userData);
   try {
-    return use(db);
+    return visit(db);
   } finally {
     db.close();
   }

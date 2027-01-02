@@ -739,7 +739,7 @@ test("a task browser's buttons read as working within a tenth of a second on a d
   try {
     const browser = await holdBrowser(two, site.url);
     const mark = { selector: `${SHOWN_ENTRY} [data-task-browser] [data-working]` };
-    for (const round of Array(ROUNDS).keys()) {
+    for (const round of new Array(ROUNDS).keys()) {
       await time(asWorking, "browser reload", mark, () =>
         round === 1 ? pressKey(reload(browser), "Enter") : reload(browser).click(),
       );

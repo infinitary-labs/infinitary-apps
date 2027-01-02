@@ -749,6 +749,14 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   each file stating a budget sized to its measured work),
   whose largest files run one at a time as `integration-alone` and whose probes run as `probe`,
   both after it.
-  The integration list is ONE list, the exclusions of `.oxlintrc.json`'s unit-cohort override: that override runs `project/unit-cohort` (no `child_process` or `timers/promises` import in a unit test, and none of the product's spawn-only modules, `workspace/git`, `sql/forkChildProcess`, `devices/ssh`, `devices/relay` and `devices/dnsSd`; type-only imports pass) and `vitest.config.ts` reads the same list.
+  The integration list is ONE list,
+  the exclusions of `.oxlintrc.json`'s unit-cohort override:
+  that override runs `project/unit-cohort` (no `child_process` or `timers/promises` import in a unit test,
+  and none of the product's spawn-only modules,
+  `workspace/git`,
+  `sql/forkChildProcess`,
+  `devices/ssh`,
+  `devices/relay` and `devices/dnsSd`;
+  type-only imports pass) and `vitest.config.ts` reads the same list.
   A new test that spawns fails `pnpm check` until it is listed there with a measured budget; never raise a unit test's timeout instead.
   `pnpm test --project <name> <files>` runs one cohort's files.

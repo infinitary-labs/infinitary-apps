@@ -735,6 +735,7 @@ function cloneWithWork(dir: string): string {
 
 /** A host's own git over SSH: none of the variables here reach it, and it runs nothing but a plain receiving end. */
 let ssh = "";
+// oxlint-disable-next-line jest/no-duplicate-hooks -- The SSH receiver setup stays separate from the local Git fixtures.
 beforeAll(() => {
   const at = scratchDir("infinitary-cleanup-beside-host-");
   configureReceiverSettings(join(at, "push-receiver.gitconfig"));

@@ -18,7 +18,6 @@ import {
   combine as combineChanges,
   deleteRef,
   LEFT_OUT_WORDS,
-  mergedBaseIn,
   PRACTICE_REF_PREFIX,
   pushRef,
   readable,
@@ -39,6 +38,7 @@ import {
   toldPractice,
 } from "./line";
 import { freeOf, goesBehind, waitingOn, without } from "./lineBehind";
+import { letsGo, mergedBaseOf, mergedVersionOf, ownFrom } from "./mergedTask";
 import { OwnEdits } from "./ownEdits";
 import { unanswered } from "./pushing";
 import { tellStackMain } from "./rebuild";
@@ -166,6 +166,7 @@ export type PracticeOwner = {
     | "live"
     | "merged"
     | "mergedBase"
+    | "newestApproved"
     | "now"
     | "parentVersions"
     | "readApprovals"
@@ -310,7 +311,7 @@ export class BatchPractice {
       repo.path,
       repo.origin,
       earlyRunOf(record)?.head ?? null,
-      this.reading(() => stackPracticeKey(record, this.reads(repo))),
+      this.reading(() => stackPracticeKey(record, this.reads(repo, record))),
     ]);
   }
 
@@ -354,11 +355,11 @@ export class BatchPractice {
     );
   }
 
-  private reads(repo: RepoView): PracticeReads {
+  private reads(repo: RepoView, record: BatchRecord): PracticeReads {
     return {
       replay: (child, parent) => this.host.options.stackReplay?.(repo, child, parent),
       approved: (c) => this.approved(repo, c.taskId, c.head),
-      merged: (taskId) => this.host.options.merged?.(taskId),
+      merged: this.merged(record),
     };
   }
 
@@ -555,7 +556,10 @@ export class BatchPractice {
     return state;
   }
 
-  private merged = (taskId: string): string | undefined => this.host.options.merged?.(taskId);
+  private merged =
+    (record: BatchRecord) =>
+    (taskId: string): string | undefined =>
+      mergedVersionOf(this.host.options, record, taskId);
 
   /**
    * What the record asks of the tip now, with every approval read in one go; undefined while
@@ -569,8 +573,9 @@ export class BatchPractice {
     const trial = earlyRunOf(record);
     if (!this.host.options.rebuild || (open?.stale && !trial)) return undefined;
     if (open?.hold && open.hold.head !== open.head) return undefined;
+    const gone = letsGo(this.host.options, record);
     const closed = (taskId: string) =>
-      open?.members.some((m) => m.taskId === taskId) || !this.host.options.live(taskId);
+      open?.members.some((m) => m.taskId === taskId) || gone(taskId);
     // Without a declared fix, which is never tried here, whichever batch takes it.
     const coming = carried({ ...record, open: undefined }, "none", closed).filter(
       (change) => declarationsOf(record, change).length === 0,
@@ -600,13 +605,13 @@ export class BatchPractice {
         waiting: new Map(
           line.map((change) => [
             change.taskId,
-            { change, key: triedKey(record, change, this.merged) },
+            { change, key: triedKey(record, change, this.merged(record)) },
           ]),
         ),
         early: new Map(
           this.earlyOf(repo, record, line, closed).map((change) => [
             change.taskId,
-            { change, key: triedKey(record, change, this.merged) },
+            { change, key: triedKey(record, change, this.merged(record)) },
           ]),
         ),
         heldBack: standing(record, closed).practice(line),
@@ -966,7 +971,7 @@ export class BatchPractice {
   private baseMerged(plan: Plan, taskId: string): boolean {
     return (
       !plan.open?.members.some((member) => member.taskId === taskId) &&
-      this.merged(taskId) !== undefined
+      this.merged(plan.record)(taskId) !== undefined
     );
   }
 
@@ -997,7 +1002,7 @@ export class BatchPractice {
       merged: mergedWith,
       versions: recordedVersions(record),
       ...(options.unmergedBase ? { unmergedBase: options.unmergedBase } : {}),
-      ...(options.mergedBase ? { mergedBase: options.mergedBase } : {}),
+      mergedBase: (change) => mergedBaseOf(options, record, change),
       ...(options.parentVersions ? { parentVersions: options.parentVersions } : {}),
       mergedWith,
     };
@@ -1083,7 +1088,7 @@ export class BatchPractice {
     const outside = left.change.fork !== undefined && left.reason === LEFT_OUT_WORDS.conflict;
     if (left.ahead || left.holdsVersion || (plan.trial ? !outside : !left.clash && !outside))
       return {};
-    const from = await this.ownFrom(repo, left);
+    const from = await ownFrom(this.host.options, plan.record, repo.path, left);
     const chain = [...plan.onMembers, ...membersOf(tip)];
     const partner = await this.partnerIn(repo, plan, ground, left, from, chain, edits);
     if (partner) return { partner: partner.taskId };
@@ -1091,19 +1096,6 @@ export class BatchPractice {
     return (await versionsClash(repo.path, ground.main, left.change.head, from, regenerates))
       ? { clashesBranch: true }
       : {};
-  }
-
-  /** Tried as the combine carries it: a part whose base merged, as its own difference from it. */
-  private async ownFrom(
-    repo: RepoView,
-    { change, stackFrom }: Combined["leftOut"][number],
-  ): Promise<string | undefined> {
-    return (
-      stackFrom ??
-      (change.after
-        ? await mergedBaseIn(repo.path, change.head, this.merged(change.after))
-        : undefined)
-    );
   }
 
   private partnerIn(
@@ -1243,7 +1235,7 @@ export class BatchPractice {
     )
       return settle("told");
     const regenerates = record.regenerated !== undefined;
-    const from = await this.ownFrom(repo, left);
+    const from = await ownFrom(this.host.options, plan.record, repo.path, left);
     const { onBatch } = left.change;
     // The version told is a commit of the tip, so it carries the changes up to the first that
     // would wait for this one.

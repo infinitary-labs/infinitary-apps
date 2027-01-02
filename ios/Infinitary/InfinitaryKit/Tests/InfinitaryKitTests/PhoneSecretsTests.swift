@@ -625,9 +625,9 @@ import Testing
     }
 
     /// INF-9917, grown from outside report #347 ("on the phone without naming which device"): a computer that cannot
-    /// confirm the person can neither allow nor set this phone up, so the line under a use and a press of Allow once
-    /// name the phones and Macs that can, never that computer; with none, the computer's card says so and the phone
-    /// adds no line. The use is as SecretsSettings raises a deploy script's use card for it.
+    /// confirm the person, in its window or its terminal, can neither allow nor set this phone up, so the line under a
+    /// use and a press of Allow once name the phones and Macs that can, never that computer; with none, the computer's
+    /// card says so and the phone adds no line. The use is as SecretsSettings raises a deploy script's use card for it.
     @Test func aComputerThatCannotConfirmNamesTheDevicesThatCan() async throws {
         let card = "card-secrets-use-36a7854d-5203-4c4f-ac9a-9d93b7ddcbab"
         let home = Home()

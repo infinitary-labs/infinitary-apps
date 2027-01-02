@@ -72,8 +72,8 @@ extension PhoneCardPane {
             Text(PhoneMessages.secretsBringNote()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             // A bring that gives kept keys to its program asks this phone's confirmation, in Only this time's words; a
-            // computer that cannot confirm the person names the devices that can, and with none the phone adds no line,
-            // as a window does.
+            // computer that cannot confirm the person names the devices that can. With none, the line says to turn
+            // approvals on here where the computer's administrator can confirm this phone, and is left out elsewhere.
             if let secrets, let keyed = secrets.keyBring(card: card.id),
                let note = secrets.allows(keyed) ? PhoneMessages.phoneCardsApprovalAsks(confirmation: ApprovalKey.confirmation)
                    : secrets.notice(.setUpFirst, computer: session.mac.name) {

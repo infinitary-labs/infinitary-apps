@@ -75,3 +75,14 @@ reviewed zh-hant/settings.md #appearance read=0dae63bedf60e217 lines=8b7a7d95,87
 reviewed zh-hant/settings.md #language read=f15e166776720f31 lines=5591be31,0e759962
 reviewed zh-hant/settings.md #sound read=982c8b07c084e83b lines=d5a7d149,dc063edb
 reviewed zh-hant/settings.md #community read=bd7829487c9e8cfd lines=a0a05daf,3977c5f5,7c8a9fb3,593c2000,c5f8c00f,b36dbd94,b6024f77,6bb53ef3,da5f4fdd,a5b4a66c,4f57c056,efe0a64e,54a86751,666c77ef,e4bd8568,c0856c27,e0d0f0dd,c45a9b64,2fad0f52,36134c04,4ed446b7,a5b0eb8a,e4122347,24eaf5f0,0f604d7a,ba999702,df3d2acb,de46d57f
+reviewed ar/settings.md #appearance read=dd3c6a64025c3da0 lines=8b7a7d95,872e9c95,94435559,957f25af,e8afa6a3
+reviewed de/settings.md #appearance read=dd3c6a64025c3da0 lines=8b7a7d95,872e9c95,94435559,957f25af,e8afa6a3
+reviewed es/settings.md #appearance read=dd3c6a64025c3da0 lines=8b7a7d95,872e9c95,94435559,957f25af,e8afa6a3
+reviewed fr/settings.md #appearance read=dd3c6a64025c3da0 lines=8b7a7d95,872e9c95,94435559,957f25af,e8afa6a3
+reviewed ja/settings.md #appearance read=dd3c6a64025c3da0 lines=8b7a7d95,872e9c95,94435559,957f25af,e8afa6a3
+reviewed ko/settings.md #appearance read=dd3c6a64025c3da0 lines=8b7a7d95,872e9c95,94435559,957f25af,e8afa6a3
+reviewed pt-br/settings.md #appearance read=dd3c6a64025c3da0 lines=8b7a7d95,872e9c95,94435559,957f25af,e8afa6a3
+reviewed ru/settings.md #appearance read=dd3c6a64025c3da0 lines=8b7a7d95,872e9c95,94435559,957f25af,e8afa6a3
+reviewed vi/settings.md #appearance read=dd3c6a64025c3da0 lines=8b7a7d95,872e9c95,94435559,957f25af,e8afa6a3
+reviewed zh-hans/settings.md #appearance read=dd3c6a64025c3da0 lines=8b7a7d95,872e9c95,94435559,957f25af,e8afa6a3
+reviewed zh-hant/settings.md #appearance read=dd3c6a64025c3da0 lines=8b7a7d95,872e9c95,94435559,957f25af,e8afa6a3

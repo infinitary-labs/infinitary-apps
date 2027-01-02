@@ -1,3 +1,4 @@
+import { crewMoveWords } from "@shared/crewMoveWords";
 import { HERE } from "@shared/deviceNames";
 import {
   memo,
@@ -112,7 +113,8 @@ const readKick = () => useShellStore.getState().kick;
 export const HomeMate = memo(function HomeMate() {
   const orbit = crewOrbit();
   const thisMac = useShellStore((s) => s.thisMac);
-  const homeName = thisMac?.role === "view" ? thisMac.name : HERE.This;
+  const viewedHome = thisMac?.role === "view" ? thisMac.name : null;
+  const homeName = viewedHome ?? HERE.This;
   useSyncExternalStore(orbit.subscribe, () => orbit.version);
   // The switch that hides the crew (docs/crew-orbits.md, "Showing and hiding
   // the crew"): off, no ring is mounted; on, the ring is drawn and the first
@@ -256,6 +258,7 @@ export const HomeMate = memo(function HomeMate() {
         names={names}
         labelsInMono={crewLabels === "key"}
         facts={facts}
+        moveWords={(id) => facts[id] && crewMoveWords(facts[id].task, viewedHome)}
         onOpen={openRecord}
         summaryRoom={crewSummaryRoom}
         observeSummaryRoom={observeCrewSummaryRoom}
@@ -278,7 +281,7 @@ export const HomeMate = memo(function HomeMate() {
         style={{
           position: "absolute",
           left: "50%",
-          top: `var(--crew-camera-top, ${STAGE_TOP})`,
+          top: `var(--crew-camera-top, calc(${STAGE_TOP} - var(--stage-greeting-lift, 0px)))`,
           transform: "translate(-50%,-50%)",
           opacity: showCards ? 0 : 1,
           visibility: showCards ? "hidden" : "visible",

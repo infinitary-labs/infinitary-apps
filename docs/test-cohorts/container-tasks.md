@@ -18,6 +18,9 @@ It starts the container driver's exec script over a stand-in runtime, about 15 s
 `tests/worker-environments/cloudExecFace.integration.test.ts` keeps the runner's 5 s.
 It starts the cloud driver's exec script once or twice a case, about 25 short programs each time.
 
+`src/core/environments/copyInside.integration.test.ts` has a budget of 60 s.
+It works in copies inside stand-in containers with real git; its longest case takes 36 tasks, four at a time, through a clone's folder that is gone, in about 40 s on a busy Mac, and has 180 s.
+
 `src/core/environments/cloudTask.integration.test.ts` has a budget of 60 s.
 It takes a task through a cloud machine's life with the real driver, gate and git over a stand-in for E2B's requests, some hundred processes a case.
 
@@ -37,6 +40,7 @@ It lays out a work service's folder with real git and hands it over; its one cas
 It starts a task over a stand-in session and container, with real git for its project and its clone; its one case took 0.3 s on a Mac.
 
 `src/core/environments/windowsLinux.integration.test.ts` has a budget of 60 s a case and 8 minutes for its first opening.
-It skips everywhere but on a Windows computer that names its runtime in `INFINITARY_WINDOWS_RUNTIME`.
+`src/core/environments/windowsCloud.integration.test.ts` has 90 s a case, 4 minutes for the one that installs an SSH server, and the same 8 minutes.
+Both skip everywhere but on a Windows computer that names its runtime in `INFINITARY_WINDOWS_RUNTIME`, and the second only where that is WSL.
 There the opening unpacks the default image, which its workflow downloads beforehand since a test run is closed to the network.
 Each case starts commands through the real runtime and Git Bash.

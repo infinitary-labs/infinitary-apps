@@ -126,7 +126,7 @@ import {
   nativeApproverForView,
   nativeSecrets,
   nativeStandbyLock,
-  ownChromeKeyStore,
+  ownChromeKeyStoreForApp,
 } from "./host/nativeSecrets";
 import { openWindowStandIn } from "./host/openWindowStandIn";
 import { followWindowHiding } from "./host/outsideWords";
@@ -1062,11 +1062,7 @@ export async function startApp(
         // one), else this platform's native custody on the person's own data
         // folder only (./host/nativeSecrets.ts, docs/secrets.md).
         ...(secrets ? { secrets } : {}),
-        ownChromeKeyStore: ownChromeKeyStore({
-          platform: hostPlatform(),
-          flavor: userDataChoice.kind === "flavor" ? userDataChoice.flavor : undefined,
-          screen: desktopScreen,
-        }),
+        ownChromeKeyStore: ownChromeKeyStoreForApp(userDataChoice, desktopScreen),
         isolatedUserDataDir,
         ...(userDataChoice.kind === "flavor"
           ? { autostartName: basename(userDataChoice.dir) }

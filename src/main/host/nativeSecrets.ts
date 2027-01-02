@@ -150,6 +150,14 @@ export function ownChromeKeyStore(input: {
   return undefined;
 }
 
+/** That store for the window's own app, whose data folder `choice` names. */
+export const ownChromeKeyStoreForApp = (choice: UserDataChoice, screen: () => Promise<boolean>) =>
+  ownChromeKeyStore({
+    platform: hostPlatform(),
+    flavor: choice.kind === "flavor" ? choice.flavor : undefined,
+    screen,
+  });
+
 /**
  * What a Mac approves with: its own custody for its key and its own fresh
  * confirmation; or what a Windows PC approves with: Windows Hello's signer.

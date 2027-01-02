@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import type { BrowserKey } from "@core/browser/keys";
+import { applyClickable } from "@core/browser/clickable";
 import {
   applyDrawn,
+  applyEditors,
   applyMarks,
   applyScreen,
   applyTextLayout,
@@ -9,8 +10,6 @@ import {
   drawnText,
   fullPageClip,
   marksFromSnapshot,
-  type PageSnapshot,
-  SNAPSHOT_STYLES,
   screenFromSnapshot,
   unreadTyped,
 } from "@core/browser/reading";
@@ -23,6 +22,7 @@ import {
   type HostBrowserInputAnswer,
   type HostBrowserOpen,
   type HostBrowserPage,
+  type HostBrowserPoint,
   type HostBrowserViewport,
   type HostCookie,
   type HostDialogAnswer,
@@ -30,12 +30,15 @@ import {
   type HostPageStorage,
 } from "@core/host";
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
-import { CHOOSE_OPTION, chosenWords } from "./pageChoose";
+import { namedScript } from "./namedScripts";
+import { chosenWords } from "./pageChoose";
 import { furnishDocument, guardDocument, prepareDocument } from "./pageDocument";
+import { pageElements, snapshotOf } from "./pageElements";
 import { focusedField } from "./pageField";
-import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
+import { type Holding, holdPage, newHolding } from "./pageHold";
 import { leaveAsked } from "./pageLeaving";
 import { inputsBesideStill, takeStill, WATCH_QUALITY } from "./pageStill";
+import { focusElement, KEYS, keyInputs, type PageElement, typeKeys } from "./pageTyping";
 import { cropPng } from "./pngCrop";
 import { POINTER_BUTTONS } from "./pointerArrival";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
@@ -51,34 +54,6 @@ import { type ProtocolSend, wheelScroll } from "./wheelScroll";
 
 /** The tallest whole-page picture, so one long page cannot make an unreadable one. */
 const FULL_PAGE_MAX_HEIGHT = 8_000;
-type KeyDef = { key: string; code: string; keyCode: number; text?: string };
-
-const KEYS: Record<BrowserKey, KeyDef> = {
-  Enter: { key: "Enter", code: "Enter", keyCode: 13, text: "\r" },
-  Tab: { key: "Tab", code: "Tab", keyCode: 9 },
-  Escape: { key: "Escape", code: "Escape", keyCode: 27 },
-  Backspace: { key: "Backspace", code: "Backspace", keyCode: 8 },
-  Delete: { key: "Delete", code: "Delete", keyCode: 46 },
-  Space: { key: " ", code: "Space", keyCode: 32, text: " " },
-  ArrowUp: { key: "ArrowUp", code: "ArrowUp", keyCode: 38 },
-  ArrowDown: { key: "ArrowDown", code: "ArrowDown", keyCode: 40 },
-  ArrowLeft: { key: "ArrowLeft", code: "ArrowLeft", keyCode: 37 },
-  ArrowRight: { key: "ArrowRight", code: "ArrowRight", keyCode: 39 },
-  PageUp: { key: "PageUp", code: "PageUp", keyCode: 33 },
-  PageDown: { key: "PageDown", code: "PageDown", keyCode: 34 },
-  Home: { key: "Home", code: "Home", keyCode: 36 },
-  End: { key: "End", code: "End", keyCode: 35 },
-};
-
-/** Select what a field holds, so the text typed next replaces it. */
-const SELECT_ALL = `function () {
-  if (typeof this.select === "function") { this.select(); return; }
-  const range = document.createRange();
-  range.selectNodeContents(this);
-  const selection = getSelection();
-  selection.removeAllRanges();
-  selection.addRange(range);
-}`;
 
 /** The engine's own permissions a yes to each ask grants: none for a passkey, which the page's call itself asks. */
 const ASK_PERMISSIONS: Record<HostAskKind, readonly AskPermission[]> = {
@@ -262,7 +237,19 @@ export type ProtocolPage = {
    * that asks the core about them over the protocol.
    */
   framesOnly?: true;
+  /**
+   * The page may open no window and save no file by itself, in the person's own
+   * Chrome: hears what its guard tells of each (`TELLS_SEALED` in pageGuard.ts).
+   */
+  sealed?: {
+    tell: (told: SealedTold, url: string, sessionId: string | undefined) => void;
+    /** The names its pages open no socket to (`socketGuard`). */
+    keepsFrom: readonly string[];
+  };
 };
+
+/** What a sealed page's guard tells: a link that gives a file, a form sent to a new window, a click that asks for a tab. */
+export type SealedTold = "file" | "post" | "tab";
 
 /** What a clipboard holds, in the forms a page pastes and copies: the picture is a PNG in base64, and an absent form is empty. */
 export type ClipboardForms = { text: string; html: string; png: string };
@@ -488,6 +475,9 @@ export function protocolMessage(
       // A move to another app the guard cancelled: the core's no is already the page's.
       const [, where = "", maker = "", ...address] = payload.split(" ");
       page.allow({ url: address.join(" "), topLevel: where === "top" && !sessionId, page: maker });
+    } else if (/^(?:file|post|tab) /.test(payload)) {
+      const [told = "", ...address] = payload.split(" ");
+      page.sealed?.tell(told as SealedTold, address.join(" "), sessionId);
     } else if (payload.startsWith("ask ")) {
       pageAsked(page, state, payload, Number(params.executionContextId), sessionId);
     } else if (payload.startsWith("opened ")) {
@@ -613,7 +603,7 @@ function answerPage(
   contextId: number,
   sessionId: string | undefined,
 ): Promise<unknown> {
-  const expression = answerScript(page.grants.answerName, state.holding.key, n, allow);
+  const expression = namedScript("answer", page.grants.answerName, state.holding.key, n, allow);
   return page
     .sendTo("Runtime.evaluate", { expression, contextId }, sessionId)
     .catch(() => undefined);
@@ -865,9 +855,7 @@ const AIM_WAIT_MS = 1_000;
 export function pageDrawn(send: ProtocolSend, bound = FRAME_WAIT_MS): Promise<unknown> {
   return Promise.race([
     send("Runtime.evaluate", {
-      // i18n-exempt: a script the page runs
-      expression:
-        "new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))",
+      expression: namedScript("twoFrames"),
       awaitPromise: true,
     }).catch(() => undefined),
     new Promise((resolve) => setTimeout(resolve, bound)),
@@ -971,18 +959,18 @@ async function streamPicture(
  */
 export const CAPTURE_MS = 5_000;
 
-/** Run one picture within `CAPTURE_MS`; its signal aborts once the picture ends either way. */
-export async function withinCapture<T>(action: (signal: AbortSignal) => Promise<T>): Promise<T> {
+/** Run one picture within `CAPTURE_MS`, or refuse it as `late` says; its signal aborts once the picture ends either way. */
+export async function withinCapture<T>(
+  action: (signal: AbortSignal) => Promise<T>,
+  late = "the browser window did not answer the screenshot",
+): Promise<T> {
   const abort = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
       action(abort.signal),
       new Promise<never>((_, reject) => {
-        timer = setTimeout(
-          () => reject(new Error("the browser window did not answer the screenshot")),
-          CAPTURE_MS,
-        );
+        timer = setTimeout(() => reject(new Error(late)), CAPTURE_MS);
       }),
     ]);
   } finally {
@@ -1045,7 +1033,7 @@ async function wholePage(
     // picture's cap would keep its scroll inside the larger layout.
     if (scrolled.x !== 0 || scrolled.y !== 0) {
       await send("Runtime.evaluate", {
-        expression: 'window.scrollTo({ left: 0, top: 0, behavior: "instant" })',
+        expression: namedScript("scrollTo", 0, 0),
       });
     }
     state.size = whole;
@@ -1062,7 +1050,7 @@ async function wholePage(
     await layOut(send, state).catch(() => undefined);
     if (scrolled.x !== 0 || scrolled.y !== 0) {
       await send("Runtime.evaluate", {
-        expression: `window.scrollTo({ left: ${scrolled.x}, top: ${scrolled.y}, behavior: "instant" })`,
+        expression: namedScript("scrollTo", scrolled.x, scrolled.y),
       }).catch(() => undefined);
     }
   }
@@ -1073,12 +1061,14 @@ export type ProtocolCommands = Pick<
   HostBrowserPage,
   | "nodes"
   | "box"
+  | "clearPoint"
   | "setFiles"
   | "click"
   | "hover"
   | "drag"
   | "focus"
   | "insertText"
+  | "typeKeys"
   | "press"
   | "scroll"
   | "choose"
@@ -1089,6 +1079,10 @@ export type ProtocolCommands = Pick<
   | "allowCopies"
   | "revokeAsks"
 >;
+
+function middleOf(box: HostBrowserBox | null): HostBrowserPoint | undefined {
+  return box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : undefined;
+}
 
 export function protocolCommands(page: ProtocolPage, state: ProtocolState): ProtocolCommands {
   const sendTo = inputsBesideStill(page.sendTo, state);
@@ -1112,42 +1106,23 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     return resolved.object?.objectId;
   };
 
-  const boxOf = async (target: number, scroll = true): Promise<HostBrowserBox | null> => {
-    try {
-      const at = frames.placeOf(target);
-      if (!at) return null;
-      // A frame from another site measures in its own viewport: moved by
-      // where it sits on the page, and cut to the part of it the page shows.
-      const frame = at.chain.length > 0 ? await frames.offset(at.chain, scroll) : undefined;
-      if (frame === null) return null;
-      if (scroll) {
-        await sendTo("DOM.scrollIntoViewIfNeeded", { backendNodeId: at.node }, at.sessionId);
-      } else {
-        await frames.layOut(at.node, at.sessionId);
-      }
-      const { quads } = await sendTo<{ quads?: number[][] }>(
-        "DOM.getContentQuads",
-        { backendNodeId: at.node },
-        at.sessionId,
-      );
-      const quad = quads?.[0];
-      if (!quad || quad.length < 8) return null;
-      const dx = frame?.x ?? 0;
-      const dy = frame?.y ?? 0;
-      const xs = [quad[0], quad[2], quad[4], quad[6]].map((x) => (x ?? 0) + dx);
-      const ys = [quad[1], quad[3], quad[5], quad[7]].map((y) => (y ?? 0) + dy);
-      const { size } = state;
-      const clip = frame?.clip ?? { x: 0, y: 0, width: size.width, height: size.height };
-      // The part of it the window shows: a click lands there, never off the page.
-      const left = Math.max(0, clip.x, Math.min(...xs));
-      const top = Math.max(0, clip.y, Math.min(...ys));
-      const right = Math.min(size.width, clip.x + clip.width, Math.max(...xs));
-      const bottom = Math.min(size.height, clip.y + clip.height, Math.max(...ys));
-      if (right - left < 1 || bottom - top < 1) return null;
-      return { x: left, y: top, width: right - left, height: bottom - top };
-    } catch {
-      return null;
-    }
+  const { boxOf, clearPoint } = pageElements(sendTo, state);
+
+  const elementOf = (target: number): PageElement => {
+    const { sessionId, node } = placed(target);
+    return {
+      focus: () => sendTo("DOM.focus", { backendNodeId: node }, sessionId),
+      call: async (functionDeclaration) => {
+        const objectId = await objectOf(target);
+        if (!objectId) return undefined;
+        const { result } = await sendTo<{ result?: { value?: unknown } }>(
+          "Runtime.callFunctionOn",
+          { objectId, functionDeclaration, returnByValue: true },
+          sessionId,
+        );
+        return result?.value;
+      },
+    };
   };
 
   /** The captain's mouse buttons held now. */
@@ -1176,7 +1151,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       sendTo<{ result?: { value?: unknown } }>(
         "Runtime.evaluate",
         {
-          expression: "document.querySelector(':hover') !== null", // i18n-exempt: a script the page runs
+          expression: namedScript("pointerIsOver"),
           returnByValue: true,
         },
         under,
@@ -1249,23 +1224,23 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       // frame's read as where their frame is.
       return frames.nodes(async (nodes, sessionId, placed) => {
         try {
-          const snapshot = await sendTo<PageSnapshot>(
-            "DOMSnapshot.captureSnapshot",
-            { computedStyles: [...SNAPSHOT_STYLES], includeDOMRects: false },
-            sessionId,
-          );
-          const drawn = applyDrawn(applyTyped(nodes, snapshot), {
+          const snapshot = await snapshotOf(sendTo, sessionId);
+          const drawn = applyDrawn(applyTyped(applyEditors(nodes, snapshot), snapshot), {
             drawnTyped: unreadTyped(snapshot, placed ? nodes : []),
             drawnText: drawnText(snapshot, placed ? nodes : []),
           });
-          const marked = applyMarks(applyTextLayout(drawn, snapshot), marksFromSnapshot(snapshot));
+          const rows = applyClickable(applyTextLayout(drawn, snapshot), snapshot, state.size);
+          const marked = applyMarks(rows, marksFromSnapshot(snapshot));
           return sessionId ? marked : applyScreen(marked, screenFromSnapshot(snapshot, state.size));
         } catch {
-          return applyDrawn(applyTyped(nodes, undefined), { drawnTyped: ["unknown"] });
+          return applyDrawn(applyTyped(applyEditors(nodes, undefined), undefined), {
+            drawnTyped: ["unknown"],
+          });
         }
       });
     },
     box: boxOf,
+    clearPoint: (target) => clearPoint(target),
     setFiles: async (target, paths) => {
       const { sessionId, node } = placed(target);
       await sendTo("DOM.setFileInputFiles", { backendNodeId: node, files: [...paths] }, sessionId);
@@ -1281,21 +1256,23 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     hover: async ({ x, y }) => {
       await aim({ x, y });
     },
-    drag: async (source, destination) => {
+    drag: async (source, destination, options) => {
+      const hold = async (): Promise<HostBrowserPoint | undefined> => {
+        if (!options?.clear) return middleOf(await boxOf(source, false));
+        const point = await clearPoint(source, false);
+        return point && point !== "covered" ? point : undefined;
+      };
       // Scroll first, then measure both without moving the viewport again.
       await boxOf(destination);
-      let from = await boxOf(source, false);
-      let to = await boxOf(destination, false);
-      if (!from || !to) return false;
-      let a = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+      let a = await hold();
+      let b = middleOf(await boxOf(destination, false));
+      if (!a || !b) return false;
       await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...a });
       // Hover can close a menu and move both elements. Measure after moving
       // the pointer, before pressing, rather than dragging from an old box.
-      from = await boxOf(source, false);
-      to = await boxOf(destination, false);
-      if (!from || !to) return false;
-      a = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
-      const b = { x: to.x + to.width / 2, y: to.y + to.height / 2 };
+      a = await hold();
+      b = middleOf(await boxOf(destination, false));
+      if (!a || !b) return false;
       const under = await aim(a);
       const held = { button: "left", buttons: 1 };
       const moves = Array.from({ length: 12 }, (_, step) => ({
@@ -1326,34 +1303,29 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       }
       return true;
     },
-    focus: async (target, options) => {
-      // Typing then goes to the page's own session, which sends it to the focused frame.
-      const { sessionId, node } = placed(target);
-      await sendTo("DOM.focus", { backendNodeId: node }, sessionId);
-      if (!options?.selectAll) return;
-      const objectId = await objectOf(target);
-      if (objectId) {
-        await sendTo(
-          "Runtime.callFunctionOn",
-          { objectId, functionDeclaration: SELECT_ALL },
-          sessionId,
-        );
-      }
-    },
+    // Typing then goes to the page's own session, which sends it to the focused frame.
+    focus: async (target, options) => focusElement(elementOf(target), options),
     insertText: async (text) => {
       await act("Input.insertText", [{ text }]);
     },
-    press: async (key) => {
-      const def = KEYS[key];
-      const base = { key: def.key, code: def.code, windowsVirtualKeyCode: def.keyCode };
-      await act("Input.dispatchKeyEvent", [
+    typeKeys: async (target, text, withinMs) => {
+      const until = Date.now() + withinMs;
+      const { sessionId, node } = placed(target);
+      const objectId = await objectOf(target);
+      return typeKeys(
         {
-          ...base,
-          type: def.text ? "keyDown" : "rawKeyDown",
-          ...(def.text ? { text: def.text } : {}),
+          sendTo: (method, params) => sendTo(method, params, sessionId),
+          // Keys go to the page's own session, which sends them to the focused frame.
+          strike: (half) => act("Input.dispatchKeyEvent", [half]),
+          alive: page.alive,
         },
-        { ...base, type: "keyUp" },
-      ]);
+        { node, objectId },
+        text,
+        until,
+      );
+    },
+    press: async (key) => {
+      await act("Input.dispatchKeyEvent", keyInputs(KEYS[key]));
     },
     scroll: async (direction) => {
       if (direction === "top" || direction === "bottom") {
@@ -1392,7 +1364,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
         "Runtime.callFunctionOn",
         {
           objectId,
-          functionDeclaration: CHOOSE_OPTION,
+          functionDeclaration: namedScript("chooseOption"),
           arguments: [{ value: option }, { value: options?.orType === true }],
         },
         sessionId,
@@ -1521,7 +1493,9 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
           const sessions = rightUp ? [undefined, ...frames.sessions()] : [undefined];
           await Promise.all(
             sessions.map((sessionId) =>
-              sendTo("Runtime.evaluate", { expression: "0" }, sessionId).catch(() => undefined),
+              sendTo("Runtime.evaluate", { expression: namedScript("roundTrip") }, sessionId).catch(
+                () => undefined,
+              ),
             ),
           );
         }

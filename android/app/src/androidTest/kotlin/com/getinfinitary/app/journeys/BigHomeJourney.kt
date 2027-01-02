@@ -171,11 +171,15 @@ class BigHomeJourney : TalkJourney() {
      * longest hold is read from [TAB_DRAWN_MS] after the tab is pressed, so drawing the tab is left out.
      */
     private fun timeTabsAsUsed(): List<Pair<String, Long>> {
+        // Off the link while the home writes the tasks, so the phone always comes back to a fresh copy. One that stayed
+        // joined would still be taking each task's updates over the slowed link, with the Panels tab's reads behind them.
+        home("relay-offline")
         val board = homeFor("big-home-tabs", "{}", SEED_MS)
         requireThat(board.getInt("bytes") >= 10_000_000, "The board is short: $board")
         // A whole board, packed as it crosses, is on its way for four seconds, so a task changes meanwhile.
         val packed = board.getInt("packed")
         home("relay-shape", body = "{\"bytesPerSec\":${packed / 4},\"delayMs\":20}")
+        home("relay-online")
         home("big-home-tab-updates")
         fun carried(): Long = home("relay-readings", method = "GET").getJSONArray("dials").let { dials ->
             (0 until dials.length()).sumOf { dials.getJSONObject(it).getLong("down") }

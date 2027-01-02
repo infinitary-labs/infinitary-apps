@@ -347,6 +347,10 @@ export function firstmateConversationDirs(
   return [paths.firstmateSessionsDir, paths.firstmateClaudeDir, paths.supervisionSessionsDir];
 }
 
+export function crewmateComputerAllowsFile(paths: Pick<AppPaths, "crewmatesDir">, taskId: string): string {
+  return join(paths.crewmatesDir, taskId, "allowed-apps.json");
+}
+
 export function crewmateSessionsDir(paths: Pick<AppPaths, "crewmatesDir">, taskId: string): string {
   return join(paths.crewmatesDir, taskId, "sessions");
 }

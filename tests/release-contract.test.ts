@@ -554,6 +554,7 @@ describe("electron-builder configuration", () => {
       // INF-1894's command, which the person runs from any shell of theirs.
       "infinitary-axi",
       "infinitary-browser-axi",
+      "infinitary-computer-axi",
       "infinitary-integrations-axi",
       // INF-2468's files command, which reads a file on another of the captain's computers.
       "infinitary-files-axi",
@@ -591,6 +592,7 @@ describe("electron-builder configuration", () => {
       "infinitary-browser-axi",
       "infinitary-card-axi",
       "infinitary-change-axi",
+      "infinitary-computer-axi",
       "infinitary-feedback-axi",
       "infinitary-files-axi",
       "infinitary-forge-axi",

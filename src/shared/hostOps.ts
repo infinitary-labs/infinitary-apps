@@ -117,6 +117,8 @@ export const HOST_OPS = [
   "secrets-bring",
   CHANGE_SETTING_OP,
   "answer-run-card",
+  /** Allow one app for a task's computer command (`arg` = `taskId\napp`; docs/axi-commands.md). */
+  "computer-allow",
   // Run in Terminal on a step's card (`arg` = `TerminalStepPress` as JSON; docs/required-actions.md).
   TERMINAL_STEP_OP,
   // Run here on a step's card (`arg` = `TerminalHerePress` as JSON; docs/terminals.md).

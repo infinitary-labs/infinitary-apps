@@ -4,6 +4,7 @@ import { INBOX_COMMAND, INFINITARY_COMMAND } from "../integrations/commandWords"
 import { type AppToolOp, appToolAxi } from "./appToolCommands";
 import { isAppToolCommand } from "./appToolRegistry";
 import { browserAxi } from "./browserCommands";
+import { computerAxi } from "../computer/computerCommands";
 import { captainAxi, withRenamedNotice } from "./captainCommands";
 import { runTaskAxiCli, type TaskAxiCli } from "./cli";
 import { type FeedbackOp, feedbackAxi } from "./feedbackCommands";

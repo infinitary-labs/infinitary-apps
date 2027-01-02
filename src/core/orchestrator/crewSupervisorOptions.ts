@@ -1095,15 +1095,6 @@ export type CrewSupervisorOptions = {
    * on this Mac with a task channel gets `infinitary-stops-axi`. Absent, none does.
    */
   stops?: { forTask: (taskId: string) => import("../tasks/taskStops").TaskStopsCommand };
-  /**
-   * The files on the captain's other computers (docs/files.md): every
-   * crewmate reads them through `infinitary-files-axi`, the home answering
-   * each list and copy. Absent, no crewmate has the command.
-   */
-  computer?: {
-    forTask: (taskId: string) => ComputerConnection;
-  };
-
   files?: { forTask: (taskId: string) => TaskFiles };
   /**
    * Integrations (docs/integrations.md): a crewmate on this Mac reaches them

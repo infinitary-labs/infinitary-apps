@@ -341,6 +341,9 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/axi/runCommands.ts": 2,
   "src/core/axi/secretsCommands.ts": 15,
   "src/core/axi/stopCommands.ts": 26,
+  "src/core/computer/computerCommands.ts": 3,
+  "src/core/computer/computerConnection.ts": 18,
+  "src/core/computer/driver.ts": 6,
   "src/core/batches/batches.ts": 14,
   "src/core/batches/description.ts": 5,
   // Split out of combine.ts with the words it held.

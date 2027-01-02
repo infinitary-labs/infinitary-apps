@@ -5,6 +5,7 @@ import {
   authDecisionCard,
   claudeBypassThereCard,
   claudeBypassWithheldCard,
+  computerAllowCard,
   FIRSTMATE_DOWN_CARD_IDS,
   FIRSTMATE_FAILURE_CARD_ID,
   FIRSTMATE_MOVE_BACK_CARD_ID,
@@ -291,6 +292,17 @@ export class HostCardStack {
     const card = there ? claudeBypassThereCard(there.id, there.name) : claudeBypassWithheldCard();
     if (this.bypassNoticed.has(card.id) || this.cards.has(card.id)) return;
     this.bypassNoticed.add(card.id);
+    this.put({ ...card, createdAt: this.host.now() });
+  }
+
+  /**
+   * The card asking the captain to allow one app for a task's computer
+   * command (docs/axi-commands.md): one allow per app, even under Full
+   * access. A card already up under its id is left as it is.
+   */
+  addComputerAllowCard(taskId: string, app: string): void {
+    const card = computerAllowCard({ taskId, app });
+    if (this.cards.has(card.id)) return;
     this.put({ ...card, createdAt: this.host.now() });
   }
 

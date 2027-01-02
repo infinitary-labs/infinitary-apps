@@ -13,6 +13,7 @@ import { speedOfferFor } from "@shared/providers";
 import { compareSemver } from "@shared/semver";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import type { EffectiveTaskPolicies, TaskPolicyEdits } from "@shared/taskPolicies";
+import { computerAllowsFor } from "../computer/allows";
 import { notInPlace } from "../computers/copyClose";
 import { resolveFirstmateCardId } from "../pi/cardTool";
 import type { PlacedHost } from "../placed/crewMachines";
@@ -405,6 +406,9 @@ export class CrewSupervisor {
     this.watch = watch;
     this.cardActions = cardActions;
     this.hostOps = hostOps;
+    // The captain's yes on a computer command's allow card is what lets a
+    // crewmate drive that app (docs/axi-commands.md, "The computer command").
+    hostOps.setComputerAllow((taskId, app) => computerAllowsFor(options.paths).allow(taskId, app));
     this.facts = facts;
     this.toolHooks = toolHooks;
     this.restarts = new RestartWatch(options, { now: this.now });

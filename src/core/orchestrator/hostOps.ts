@@ -185,11 +185,17 @@ export class HostOps {
     | ((offer: string, answers?: readonly CardAnswer[]) => Promise<void>)
     | undefined;
   private eventScreen: ((arg: string | undefined) => void) | undefined;
+  private computerAllow: ((taskId: string, app: string) => void) | undefined;
   private declineOffer: ((arg: string | undefined) => void) | undefined;
 
   /** The event screen's offer card turns the screen on (docs/automation.md, "Offering the screen"). */
   setEventScreen(turnOn: (arg: string | undefined) => void): void {
     this.eventScreen = turnOn;
+  }
+
+  /** The computer command's per-app allow, kept where the channel reads it. */
+  setComputerAllow(allow: (taskId: string, app: string) => void): void {
+    this.computerAllow = allow;
   }
 
   /** App-raised offer cards record a no across restarts (`OfferAnswers`, INF-9313 part 2). */
@@ -386,6 +392,12 @@ export class HostOps {
       case "answer-run-card":
         // Answered in `CardActions`, which holds the clicked card's offer.
         return {};
+      case "computer-allow": {
+        // One allow per app for a task's computer command (docs/axi-commands.md).
+        const [id, app] = (effect.arg ?? "").split("\n");
+        if (id && app) this.computerAllow?.(id, app);
+        return {};
+      }
       case "confirm-required-action": {
         const [id] = (effect.arg ?? "").split(":");
         if (id && this.core.options.tasks.get(id)?.status === "open")

@@ -1200,6 +1200,36 @@ export function claudeBypassThereCard(computerId: string, name: string | undefin
   );
 }
 
+/** The card asking one allow per app for a task's computer command (`computerAllowCard`). */
+export function computerAllowCardId(taskId: string, app: string): string {
+  return `card-computer-allow-${taskId}-${app.replace(/[^A-Za-z0-9]+/g, "-").toLowerCase()}`;
+}
+
+/**
+ * The card asking the captain to allow one app for a task's computer command
+ * (docs/axi-commands.md, "The computer command"): one allow per app, even
+ * under Full access, so the crewmate can drive that app in the background.
+ * Until they say yes, nothing is sent to it.
+ */
+export function computerAllowCard(input: { taskId: string; app: string }): HostCard {
+  const app = input.app;
+  return hostCard({
+    id: computerAllowCardId(input.taskId, app),
+    title: m.cardComputerAllowTitle({ app }),
+    meta: FIRSTMATE_CARD_META,
+    body: `<p>${escapeHtml(m.cardComputerAllowBody({ app }))}</p>`,
+    actions: [
+      {
+        id: "allow-app",
+        label: m.cardComputerAllowAction({ app }),
+        variant: "primary",
+        default: true,
+        effect: { kind: "host", op: "computer-allow", arg: `${input.taskId}\n${input.app}` },
+      },
+    ],
+  });
+}
+
 export function systemNoteCard(id: string, title: string, body: string): HostCard {
   return hostCard({ id, title, meta: FIRSTMATE_CARD_META, body, actions: [] }, { note: true });
 }

@@ -1,6 +1,6 @@
 # Task AXI commands
 
-A crewmate reaches some of its task's tools as commands in its own shell rather than as tools in its model's tool list: its task's browser, as `infinitary-browser-axi`, the integrations, as `infinitary-integrations-axi` (`docs/integrations.md`), and the files on the captain's other computers, as `infinitary-files-axi` (`docs/files.md`) (the captain's approved design on FI3-1429, after the captain's AXI principles and chrome-devtools-axi).
+A crewmate reaches some of its task's tools as commands in its own shell rather than as tools in its model's tool list: its task's browser, as `infinitary-browser-axi`, the integrations, as `infinitary-integrations-axi` (`docs/integrations.md`), the files on the captain's other computers, as `infinitary-files-axi` (`docs/files.md`), and another app on this Mac, as `infinitary-computer-axi` (the captain's approved design on FI3-1429, after the captain's AXI principles and chrome-devtools-axi).
 A command costs a crewmate nothing until it runs one, so the tools it replaces leave every crewmate's standing context.
 Every command answers in its task alone, through the app, and every rule its tool keeps stays with that tool's owner: the browser's with `TaskBrowsers` (`docs/task-browser.md`).
 
@@ -10,6 +10,7 @@ A crewmate gets a command where the tool it replaces would bind: `infinitary-bro
 That computer runs its own channel and command process, the same way, for the tasks it holds: its keys live in its work folder's `task-channel/` (`docs/helper.md`), and its commands reach only the browsers there.
 `infinitary-integrations-axi` goes to every task on this Mac when the host has a command process, and to a task on a computer that runs work whose channel there carries it, where each call is asked of this Mac (`docs/integrations.md`, "On a computer that runs work").
 `infinitary-files-axi` goes the same way, to a task on a computer that runs work (`docs/files.md`, "The command").
+`infinitary-computer-axi` goes to every task on a Mac with a graphical session and a command process, the only computer that runs one of its apps.
 `infinitary-feedback-axi` and `infinitary-share-axi` go to every task on this Mac when the host has a command process (`docs/feedback.md` and `docs/listing-share.md`, "The command").
 The crewmate's instructions carry one line for it, `CREWMATE_BROWSER_LINE` (`src/core/pi/piResources.ts`), the captain's approved words: "This task has its own browser: run `infinitary-browser-axi` to see or use a web page.
 Never press the last step of a purchase or booking; ask the captain on a card."
@@ -226,6 +227,24 @@ Every decision stays the home's `FileRouter`: a refused path, a computer out of 
 A copy's help tells the crewmate to read it where it is and never to print, quote or paste its content.
 Its kept answers follow the shell's limit as the browser's do, and a later command that finds an earlier copy finished says so before its answer, with the words "this command was not run".
 On a computer that runs work, a call waits on this Mac at most until 750 milliseconds before the command would be given up, as the integrations command's does.
+
+## The computer command
+
+`infinitary-computer-axi` (`src/core/computer/computerCommands.ts`) drives another app on this Mac in the background, on the accessibility tree (`MacComputerDriver`, `src/core/computer/driver.ts`), reached through osascript's JavaScript for Automation against the Accessibility API.
+It exists on a Mac with a graphical session, and only there: a computer with no graphical session, and Linux or Windows, answer a Platform refusal.
+`list <app>` prints that app's controls with stable refs, `click <app> <ref>` presses one, and `set-value <app> <ref> <value>` writes one and reads it back.
+`<app>` is the app's name as its process carries it, the same in all three commands.
+
+Every decision stays the driver's:
+- One allow per app for that task, even under Full access, and the host raises the card that asks; until the captain's yes the command refuses, naming the card as what passes.
+- A ref whose control now holds another role is stale, refused by its parameter name, and nothing is sent: read a fresh `list` first.
+- An action that does not verify is never a success; the next action on that app is refused until a fresh `list` is read, and `set-value` answers `verified` only when the value read back.
+- Infinitary's own windows, terminals, and the operating system's permission windows and login screen are refused, as are shortcuts that quit, lock or log out; nothing is sent.
+- A website is refused, naming `infinitary-browser-axi`, which is where a page goes.
+- Actions stay in the background: a pointer or key action the session cannot deliver there is refused, nothing is sent, and the refusal names a card yes for foreground as what passes.
+
+Its words are served to a crewmate in English and never shown to a person, so the catalog holds none of them.
+The served text asks a crewmate to prefer a shell, files or an integration, then the task browser, then this command.
 
 ## The feedback command
 

@@ -15,6 +15,7 @@ import type { ConversationWindowInput, ConversationWindowPage } from "@shared/re
 import { planOf } from "@shared/taskPlan";
 import { branchWorkGoesInto, goesIntoOwnBranch } from "@shared/workingBranch";
 import { CARD_AXI_COMMAND, CHANGE_AXI_COMMAND, TASK_AXI_COMMAND } from "../axi/appToolRegistry";
+import { MacComputerConnection } from "../computer/computerConnection";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import { protectedPlaces } from "../files/fileReach";
 import type {
@@ -25,7 +26,6 @@ import type {
 } from "../forge";
 import { unstepped } from "../freeze/passSteps";
 import { hostEnv, withTaskGitKey } from "../hostEnv";
-import { MacComputerConnection } from "../computer/computerConnection";
 import { knowledgeBinding } from "../knowledge/knowledgeTools";
 import {
   crewmateCardBodiesDir,
@@ -37,6 +37,7 @@ import {
 } from "../paths";
 import type { PanelPlaceResult } from "../personal/personalExtensions";
 import { renderPlaceText } from "../pi/panelTools";
+import { hostPlatform } from "../platform";
 import { tasksReadWords } from "../pi/taskTools";
 import type { CrewFolders } from "../prompts/crewGuides";
 import {
@@ -550,9 +551,17 @@ export class CrewToolHooks {
     const taskFeedback = feedback?.forTask(task.id);
     // And can share a panel or runbook of the captain's (docs/listing-share.md).
     const taskShare = share?.forTask(task.id);
-    // Mac computer driver (INA-7 part 1): only on a Mac with a graphical session.
+    // Mac computer driver (docs/axi-commands.md): only on a Mac with a
+    // graphical session, and only through the per-app allow this task's card raised.
     const taskComputer =
-      hostPlatform() === "darwin" ? new MacComputerConnection() : undefined;
+      hostPlatform() === "darwin"
+        ? new MacComputerConnection({
+            taskId: task.id,
+            paths: this.core.options.paths,
+            ask: (taskId, app) => this.core.cards.hostCards.addComputerAllowCard(taskId, app),
+            asking: (cardId) => this.core.cards.get(cardId) !== undefined,
+          })
+        : undefined;
     if (
       !browserRoute &&
       !reach &&
@@ -561,7 +570,8 @@ export class CrewToolHooks {
       !secretRequests &&
       !taskStops &&
       !taskFeedback &&
-      !taskShare
+      !taskShare &&
+      !taskComputer
     )
       return {};
     return {

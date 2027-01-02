@@ -1,9 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import type {
-  IntegrationSettingsPatch,
-  IntegrationsView,
-  IntegrationView,
-} from "@shared/integrations";
+import type { IntegrationSettingsPatch, IntegrationsView } from "@shared/integrations";
 import type { IntegrationActionSpec } from "./binding";
 import type { IntegrationConnectionNames, IntegrationRow as Row } from "./connectionNames";
 import { commandRevision, replaceCommand } from "./connectionRows";
@@ -15,7 +11,6 @@ import type { ConnectionUseOnGate } from "./useOn";
 /** What an edit reads and tells of the integrations service, which owns the rows. */
 export type ConnectionEditsHost = {
   byId: (id: string) => Row;
-  viewOf: (row: Row) => IntegrationView;
   grant: (row: Row, spec: IntegrationActionSpec, allowed: boolean) => IntegrationsView;
   changed: () => IntegrationsView;
 };
@@ -80,7 +75,7 @@ export class ConnectionEdits {
       const unknown = Object.keys(patch.actions).filter((name) => !known.has(name));
       if (unknown.length > 0)
         throw new IntegrationRefusal(
-          `${this.host.viewOf(row).name} has no action ${unknown.join(", ")}. Its actions: ${[...known].join(", ")}.`,
+          `${this.names.rowName(row)} has no action ${unknown.join(", ")}. Its actions: ${[...known].join(", ")}.`,
         );
       const off = new Set(next.off ?? []);
       for (const [name, on] of Object.entries(patch.actions)) {

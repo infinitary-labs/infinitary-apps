@@ -1,5 +1,4 @@
 import * as m from "@shared/i18n/messages.generated";
-import type { IntegrationView } from "@shared/integrations";
 import type { McpPolicy } from "@shared/mcpPolicy";
 import type { IntegrationActionSpec, IntegrationAnswer, IntegrationCaller } from "./binding";
 import type { CallConsent } from "./callConsent";
@@ -19,13 +18,12 @@ export type CallReachHost = {
     pinning?: boolean,
     caller?: IntegrationCaller,
   ) => Row | IntegrationAnswer;
-  viewOf: (row: Row) => IntegrationView;
   mcpPolicy: (caller: IntegrationCaller) => McpPolicy;
   redact: (text: string) => string;
 };
 
 /** The connection and action a caller may call now. */
-export type ReachedAction = { row: Row; view: IntegrationView; spec: IntegrationActionSpec };
+export type ReachedAction = { row: Row; view: { name: string }; spec: IntegrationActionSpec };
 
 /** Which connection and action a caller's call reaches, before any rule or yes is read. */
 export class CallReach {
@@ -64,36 +62,38 @@ export class CallReach {
     if (outside) return outside;
     if (row.settings.paused)
       return {
-        text: `${this.host.viewOf(row).name} is paused. The captain resumes it in Settings → Integrations.`,
+        text: `${this.names.rowName(row)} is paused. The captain resumes it in Settings → Integrations.`,
         refused: "refused",
       };
     // Before the kind prepares it, so a server this caller's policy blocks is never started for it.
-    const blocked = mcpRefusal(
-      this.host.mcpPolicy(caller),
-      row.connection,
-      this.names.rowName(row),
-    );
+    let policy = this.host.mcpPolicy(caller);
+    const blocked = mcpRefusal(policy, row.connection, this.names.rowName(row));
     if (blocked) return { text: blocked, refused: "refused" };
     const ref = row.ref;
-    try {
-      await row.binding.prepare?.(row.connection.id);
-    } catch (error) {
-      const text = this.host.redact(String(error));
-      panelRead(caller, row, this.names.rowName(row), action, text);
-      return { text, refused: "refused" };
+    if (row.binding.prepare) {
+      try {
+        await row.binding.prepare(row.connection.id);
+      } catch (error) {
+        const text = this.host.redact(String(error));
+        panelRead(caller, row, this.names.rowName(row), action, text);
+        return { text, refused: "refused" };
+      }
+      row = this.host.find(
+        name,
+        caller.kind === "panel" ? this.host.rowsForPanels() : undefined,
+        false,
+        caller,
+      );
+      policy = this.host.mcpPolicy(caller);
+    } else if (caller.kind === "panel") {
+      row = this.host.find(name, rows, false, caller);
     }
-    row = this.host.find(
-      name,
-      caller.kind === "panel" ? this.host.rowsForPanels() : undefined,
-      false,
-      caller,
-    );
     if (!("connection" in row)) return row;
     if (row.ref !== ref) return { text: m.integrationsMcpEditChanged(), refused: "refused" };
     const limited = this.useOn.refused(caller, row);
     if (limited) return limited;
-    const view = this.host.viewOf(row);
-    if (view.paused)
+    const view = { name: this.names.rowName(row) };
+    if (row.settings.paused)
       return {
         text: `${view.name} is paused. The captain resumes it in Settings → Integrations.`,
         refused: "refused",
@@ -110,12 +110,7 @@ export class CallReach {
         refused: "refused",
       };
     if (spec.unavailable) return { text: spec.unavailable, refused: "refused" };
-    const denied = mcpRefusal(
-      this.host.mcpPolicy(caller),
-      row.connection,
-      this.names.rowName(row),
-      spec,
-    );
+    const denied = mcpRefusal(policy, row.connection, view.name, spec);
     if (denied) return { text: denied, refused: "refused" };
     return { row, view, spec };
   }

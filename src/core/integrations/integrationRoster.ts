@@ -1,8 +1,4 @@
-import {
-  type IntegrationView,
-  integrationRenameWords,
-  integrationRule,
-} from "@shared/integrations";
+import { integrationRenameWords, integrationRule } from "@shared/integrations";
 import type { McpPolicy } from "@shared/mcpPolicy";
 import { SEVERAL_WORDS } from "./accounts";
 import { APP_EVENTS, appEventSource } from "./appEvents";
@@ -12,7 +8,7 @@ import {
   type IntegrationCaller,
   listedAction,
 } from "./binding";
-import type { IntegrationRow as Row } from "./connectionNames";
+import type { IntegrationConnectionNames, IntegrationRow as Row } from "./connectionNames";
 import { eventShown } from "./eventViews";
 import { DENIED_TOOL_WORDS, heldFacts } from "./heldWords";
 import { mcpToolDenied } from "./mcpLimits";
@@ -21,7 +17,7 @@ import type { IntegrationsServiceOptions } from "./serviceTypes";
 import { type ConnectionUseOnGate, USE_ON_ROSTER_WORDS } from "./useOn";
 
 /** The store's type by the method that makes it: an import of `ruleReads.ts` here would stop it inheriting the store's tests (docs/testing/integrations-service-owners.md). */
-type RuleReads = ReturnType<IntegrationsServiceOptions["store"]["ruleReads"]>;
+export type RuleReads = ReturnType<IntegrationsServiceOptions["store"]["ruleReads"]>;
 
 /** What the roster reads of the integrations service, which owns the rows. */
 export type RosterHost = {
@@ -32,7 +28,6 @@ export type RosterHost = {
     pinning?: boolean,
     caller?: IntegrationCaller,
   ) => Row | IntegrationAnswer;
-  viewOf: (row: Row, reads?: RuleReads) => IntegrationView;
   allowed: (row: Row, spec: IntegrationActionSpec, reads?: RuleReads) => boolean;
   mcpPolicy: () => McpPolicy;
 };
@@ -46,6 +41,7 @@ export type RosterHost = {
 export class IntegrationRoster {
   constructor(
     private readonly options: Pick<IntegrationsServiceOptions, "store">,
+    private readonly names: IntegrationConnectionNames,
     private readonly useOn: ConnectionUseOnGate,
     private readonly host: RosterHost,
   ) {}
@@ -58,26 +54,27 @@ export class IntegrationRoster {
   rosterLine(): string | undefined {
     const rows = this.host.rows();
     if (rows.length === 0) return undefined;
-    const views = rows.map((row) => this.host.viewOf(row));
+    const useOns = rows.map((row) => this.useOn.view(row));
     const line = rows
       .map((row, index) => {
-        const view = views[index] as IntegrationView;
+        const name = this.names.rowName(row);
+        const useOn = useOns[index];
         const facts = [
-          view.account ? `signed in as ${view.account}` : undefined,
+          row.connection.account ? `signed in as ${row.connection.account}` : undefined,
           row.shared ? `connection ${row.ref}` : undefined,
           // i18n-exempt: words served to the first mate, which stay English
-          view.useOn || view.useOnUnread ? "limited by Use on" : undefined,
-          view.paused ? "paused" : undefined,
-          heldFacts(view).heldWhy,
-          view.renamed ? integrationRenameWords(view.renamed) : undefined,
-          view.health === "needs_reauth" ? "needs a sign-in again" : undefined,
+          useOn?.useOn || useOn?.useOnUnread ? "limited by Use on" : undefined,
+          row.settings.paused === true ? "paused" : undefined,
+          heldFacts(row.connection).heldWhy,
+          row.settings.renamed ? integrationRenameWords(row.settings.renamed) : undefined,
+          row.connection.health === "needs_reauth" ? "needs a sign-in again" : undefined,
         ].filter(Boolean);
-        return facts.length > 0 ? `${view.name} (${facts.join(", ")})` : view.name;
+        return facts.length > 0 ? `${name} (${facts.join(", ")})` : name;
       })
       .join("; ");
     const notes = [
       rows.some((row) => row.shared) ? SEVERAL_WORDS : undefined,
-      views.some((view) => view.useOn || view.useOnUnread) ? USE_ON_ROSTER_WORDS : undefined,
+      useOns.some((useOn) => useOn.useOn || useOn.useOnUnread) ? USE_ON_ROSTER_WORDS : undefined,
     ].filter(Boolean);
     return notes.length > 0 ? `${line}. ${notes.join(" ")}` : line;
   }
@@ -88,11 +85,10 @@ export class IntegrationRoster {
    * rows out of the one read, since each read of the rows tidies the rule files.
    */
   roster(keep: (row: Row) => boolean = () => true): Record<string, unknown>[] {
+    const rows = this.host.rows().filter(keep);
+    const [reads, policy] = [this.options.store.ruleReads(), this.host.mcpPolicy()];
     return [
-      ...this.host
-        .rows()
-        .filter(keep)
-        .map((row) => this.rosterEntry(row)),
+      ...rows.map((row) => this.rosterEntry(row, reads, policy)),
       ...APP_EVENTS.map((source) => ({
         name: source.name,
         id: source.id,
@@ -102,22 +98,25 @@ export class IntegrationRoster {
     ];
   }
 
-  rosterEntry(row: Row): Record<string, unknown> {
-    const [reads, policy] = [this.options.store.ruleReads(), this.host.mcpPolicy()];
-    const view = this.host.viewOf(row, reads);
+  rosterEntry(
+    row: Row,
+    reads: RuleReads = this.options.store.ruleReads(),
+    policy: McpPolicy = this.host.mcpPolicy(),
+  ): Record<string, unknown> {
+    const useOn = this.useOn.view(row);
     return {
-      name: view.name,
-      id: view.id,
+      name: this.names.rowName(row),
+      id: row.connection.id,
       connection: row.ref,
-      kind: view.kind,
-      ...(view.renamed ? { renamed: view.renamed } : {}),
-      ...(view.account ? { account: view.account } : {}),
+      kind: row.binding.kind,
+      ...(row.settings.renamed ? { renamed: row.settings.renamed } : {}),
+      ...(row.connection.account ? { account: row.connection.account } : {}),
       ...(row.shared ? { several: SEVERAL_WORDS } : {}),
-      ...(view.useOn || view.useOnUnread ? { useOn: USE_ON_ROSTER_WORDS } : {}),
-      ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
-      health: view.health,
-      ...(view.paused ? { paused: true } : {}),
-      ...heldFacts(view),
+      ...(useOn.useOn || useOn.useOnUnread ? { useOn: USE_ON_ROSTER_WORDS } : {}),
+      ...(row.binding.asksItself ? { asks: placeAsksWords(row.binding.asksItself.name) } : {}),
+      health: row.connection.health,
+      ...(row.settings.paused === true ? { paused: true } : {}),
+      ...heldFacts(row.connection),
       actions: row.connection.actions.map((spec) => ({
         ...listedAction(
           spec,
@@ -128,7 +127,9 @@ export class IntegrationRoster {
         ),
         ...(mcpToolDenied(policy, row.connection, spec) ? { denied: DENIED_TOOL_WORDS } : {}),
       })),
-      ...(view.events ? { events: view.events.map((event) => event.name) } : {}),
+      ...(row.connection.events?.length
+        ? { events: row.connection.events.map((event) => event.name) }
+        : {}),
     };
   }
 
@@ -152,19 +153,18 @@ export class IntegrationRoster {
     const outside = caller && this.useOn.refused(caller, row);
     if (outside) return outside;
     const [reads, policy] = [this.options.store.ruleReads(), this.host.mcpPolicy()];
-    const view = this.host.viewOf(row, reads);
     return {
-      integration: view.name,
-      id: view.id,
+      integration: this.names.rowName(row),
+      id: row.connection.id,
       connection: row.ref,
-      kind: view.kind,
-      ...(view.renamed ? { renamed: view.renamed } : {}),
-      ...(view.account ? { account: view.account } : {}),
+      kind: row.binding.kind,
+      ...(row.settings.renamed ? { renamed: row.settings.renamed } : {}),
+      ...(row.connection.account ? { account: row.connection.account } : {}),
       ...(row.shared ? { several: SEVERAL_WORDS } : {}),
-      health: view.health,
-      ...(view.paused ? { paused: true } : {}),
-      ...heldFacts(view),
-      ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
+      health: row.connection.health,
+      ...(row.settings.paused === true ? { paused: true } : {}),
+      ...heldFacts(row.connection),
+      ...(row.binding.asksItself ? { asks: placeAsksWords(row.binding.asksItself.name) } : {}),
       ...(row.connection.about ? { about: row.connection.about } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);
@@ -179,7 +179,7 @@ export class IntegrationRoster {
       }),
       ...(row.connection.events?.length
         ? {
-            events: row.connection.events.map((spec) => eventShown(view.id, spec)),
+            events: row.connection.events.map((spec) => eventShown(row.connection.id, spec)),
           }
         : {}),
     };

@@ -6,7 +6,6 @@ import {
   type IntegrationSignInConsent,
   type IntegrationSignInTarget,
   type IntegrationsView,
-  type IntegrationView,
   integrationIdSchema,
   integrationNoticeRefusal,
 } from "@shared/integrations";
@@ -20,7 +19,6 @@ import { IntegrationRefusal, type IntegrationsServiceOptions } from "./serviceTy
 /** What an addition reads of the integrations service, which owns the rows. */
 export type ConnectionAddsHost = {
   rows: () => Row[];
-  viewOf: (row: Row) => IntegrationView;
   changed: () => IntegrationsView;
 };
 
@@ -120,12 +118,12 @@ export class ConnectionAdds {
     // browser opens and before any key is kept.
     const kindName = INTEGRATION_KIND_NAMES[kind];
     const own = signInRow(this.host.rows(), kind, target);
-    const name = own ? this.host.viewOf(own).name : kindName;
+    const name = own ? this.names.rowName(own) : kindName;
     const holder = this.names.holder(name, { kind });
     if (holder && "row" in holder) {
       const held = INTEGRATION_KIND_NAMES[holder.row.binding.kind];
       throw new IntegrationRefusal(
-        `The ${held} named ${this.host.viewOf(holder.row).name} already uses that name, so ${kindName} cannot be added beside it. Remove that ${held} in Settings → Integrations, or ask your first mate to rename it, then sign in to ${kindName} again.`,
+        `The ${held} named ${this.names.rowName(holder.row)} already uses that name, so ${kindName} cannot be added beside it. Remove that ${held} in Settings → Integrations, or ask your first mate to rename it, then sign in to ${kindName} again.`,
       );
     }
     if (holder)

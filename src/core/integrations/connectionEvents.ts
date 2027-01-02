@@ -1,4 +1,3 @@
-import type { IntegrationView } from "@shared/integrations";
 import type { McpPolicy } from "@shared/mcpPolicy";
 import { ANSWER_CHANGED } from "./answerWatch";
 import {
@@ -25,7 +24,6 @@ export type ConnectionEventsHost = {
   rows: () => Row[];
   find: (name: string, rows: Row[]) => Row | IntegrationAnswer;
   byId: (id: string, rows?: Row[]) => Row;
-  viewOf: (row: Row) => IntegrationView;
   mcpPolicy: () => McpPolicy;
   keysReady: () => Promise<boolean>;
 };
@@ -139,24 +137,22 @@ export class ConnectionEvents {
   ): Promise<IntegrationLook> {
     if (!(await this.host.keysReady())) throw new IntegrationRefusal(KEYS_NOT_READY_WORDS);
     const row = this.host.byId(id, rows);
-    const view = this.host.viewOf(row);
+    const name = this.names.rowName(row);
     if (connection !== undefined && connection !== row.ref)
-      throw new IntegrationRefusal(
-        `${view.name} was removed or replaced since the rule was saved.`,
-      );
+      throw new IntegrationRefusal(`${name} was removed or replaced since the rule was saved.`);
     const outside = this.useOn.refused(
       reader,
       row,
       reader.kind === "firstmate" ? project : undefined,
     );
     if (outside) throw new IntegrationRefusal(outside.text);
-    if (view.paused) throw new IntegrationRefusal(`${view.name} is paused.`);
+    if (row.settings.paused) throw new IntegrationRefusal(`${name} is paused.`);
     const names = (row.connection.events ?? []).map((spec) => spec.name);
     if (!row.binding.look || !names.includes(event))
       throw new IntegrationRefusal(
         names.length > 0
-          ? `${view.name} has no event "${event}". Its events: ${names.join(", ")}.`
-          : `${view.name} tells of nothing.`,
+          ? `${name} has no event "${event}". Its events: ${names.join(", ")}.`
+          : `${name} tells of nothing.`,
       );
     const fields = row.connection.events?.find((spec) => spec.name === event)?.filters ?? [];
     if (Object.keys(filter ?? {}).some((key) => !fields.some((field) => field.name === key)))

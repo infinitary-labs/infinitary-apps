@@ -436,6 +436,10 @@ A press shows its new choice at once while the core keeps it, the newest of seve
 A server can list hundreds of actions, so drawing a connection's actions reads each rule file once however many there are (`RuleReads`), a press answers with the one view it pushed, and only an action line whose content changed draws again.
 A crewmate's list and show of a connection read its rule files the same way,
 and signing a connection in again ends every yes on it with one write of each rule file and one pushed view (`IntegrationYeses.endAll`).
+Across connections,
+`view` and `roster` share one `RuleReads` and policy read,
+`rosterLine` and call checks read connection metadata directly instead of building an action view,
+and pruning or listing saved places reads `rule-marks.json` once per pass rather than once per grant.
 Under each action it lists the places Always allow here keeps, each with a Remove button, and under the actions each open task's Allow for this task, by task (`inf:integrations:places`, `inf:integrations:forget-place`, `IntegrationPlaces.tsx`).
 On a forge connection with a `write` action it then lists where directions the captain confirmed let a crewmate's write go when it names one:
 one line per project with how many,

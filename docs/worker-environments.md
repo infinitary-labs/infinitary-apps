@@ -107,7 +107,7 @@ and Vagrant is not free software.
 QEMU alone would leave the boot, the keys and the disk downloads to the driver.
 
 A machine's name holds digests of its owner and its id, as Tart's does, and its labels are in the driver's folder for the id.
-One caller at a time makes or starts a machine, under a lock that ends with the caller.
+One caller at a time makes, starts or stops a machine, under a lock that ends with the caller.
 
 - **Plain machines.**
   Lima shares no folder with them, installs nothing in them and opens none of their ports on the computer, whatever the person's settings for their own machines say.
@@ -122,6 +122,9 @@ One caller at a time makes or starts a machine, under a lock that ends with the 
   Lima would start a machine without it too, many times slower, so the driver refuses first.
   Listing and deleting need neither KVM nor QEMU, so clean-up asks for neither.
   Once Lima itself is gone, its machines count as left behind only while one is still in Lima's own folder (`holdsMachines`).
+- **A stop.**
+  Lima asks the guest to turn itself off, and cuts one off that takes too long.
+  So the guest writes out its files first, and a guest that cannot is left running and the stop fails.
 - **Lima 2.1 or newer.**
   Lima 2.0 answers a command sent to a stopped machine with success and runs nothing.
 - **Never `network: none`, pause or a lease**, which the driver does not claim.

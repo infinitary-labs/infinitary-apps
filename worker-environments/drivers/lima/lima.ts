@@ -98,10 +98,12 @@ sync
 `;
 
 /**
- * <folder> <machine> <make or start>: one caller at a time, whose lock ends
+ * <folder> <machine> <make, start or stop>: one caller at a time, whose lock ends
  * with it and is not left to the machine. A machine whose making was cut short
  * is made again. Destroy marks first and deletes second, and this looks for the
  * mark after it made or started one, so that whichever comes last deletes it.
+ * A stop has the guest write out its files first: Lima asks it to turn itself
+ * off, but cuts one that takes too long as a power cut does.
  */
 const TURN = `
 exec 9>"$1/lock" && flock 9 || exit 1
@@ -113,6 +115,22 @@ refuse_destroyed() {
   exit 1
 }
 refuse_destroyed "$@"
+state() { limactl list --format '{{.Status}}' "$1" 9>&-; }
+if [ "$3" = stop ]; then
+  case $(state "$2") in
+    Running)
+      timeout 300 limactl --log-level=error shell --tty=false --workdir=/ "$2" sync 9>&- || {
+        echo "the guest did not write out its files" >&2
+        exit 1
+      }
+      lima stop "$2"
+      ;;
+    Stopped) ;;
+    Broken) lima stop --force "$2" ;;
+    *) exit 1 ;;
+  esac
+  exit
+fi
 if [ ! -e "$1/created" ]; then
   lima delete --force "$2" >/dev/null 2>&1
   lima create --name "$2" "$1/lima.yaml" || {
@@ -124,7 +142,7 @@ if [ ! -e "$1/created" ]; then
 fi
 refuse_destroyed "$@"
 [ "$3" = start ] || exit 0
-case $(limactl list --format '{{.Status}}' "$2" 9>&-) in
+case $(state "$2") in
   Running) exit 0 ;;
   Stopped) ;;
   # Half of it has ended, and a start refuses what is left.
@@ -227,7 +245,7 @@ export class Lima implements Runtime {
         folders: false,
         egress: ["open"],
         lease: "none",
-        methods: ["environment/start"],
+        methods: ["environment/stop", "environment/start"],
       },
     };
   }
@@ -330,8 +348,12 @@ export class Lima implements Runtime {
     await this.#turn(handle, "start");
   }
 
+  async stop(handle: string): Promise<void> {
+    await this.#turn(handle, "stop");
+  }
+
   /** The machine's own programs stay after this one, and no driver's end may end them. */
-  async #turn(handle: string, step: "make" | "start"): Promise<void> {
+  async #turn(handle: string, step: "make" | "start" | "stop"): Promise<void> {
     const machine = await this.#machine(handle);
     const labels = JSON.parse((await this.#read(handle, "kept")) ?? "{}") as Record<string, string>;
     const words = ["-c", TURN, "workenv", join(this.#folder, handle), machine, step];
@@ -351,6 +373,7 @@ export class Lima implements Runtime {
       });
       if (code === 0) return;
       const why = saidBy(await readFile(said, "utf8"));
+      if (step === "stop") throw providerFailed(`limactl stop: ${why}`, true);
       const made = (await this.#read(handle, "created")) !== undefined;
       if (made)
         throw providerFailed(`limactl start: ${await this.#whyNotStarted(machine, why)}`, true);

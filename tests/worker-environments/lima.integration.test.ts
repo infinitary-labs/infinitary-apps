@@ -63,7 +63,11 @@ case $verb in
     for one in "$machines"/*; do [ ! -d "$one" ] || say "\${one##*/}"; done
     ;;
   start) echo Running >"$machines/$1/state" ;;
-  stop) echo Stopped >"$machines/$2/state" ;;
+  stop)
+    for one in "$@"; do :; done
+    [ "$1" = --force ] || [ "$(cat "$machines/$one/state")" = Running ] || exit 1
+    echo Stopped >"$machines/$one/state"
+    ;;
   delete)
     [ ! -e "$FAKE_LIMA/deletes-nothing" ] || exit 1
     rm -rf "$machines/$2"
@@ -99,12 +103,16 @@ shift
 exec "$@"
 `;
 const SYNC = `#!/bin/sh
-: >"$FAKE_LIMA/written-out"
+cat "$FAKE_LIMA"/machines/*/state >>"$FAKE_LIMA/written-out"
 `;
 const PERSON_SHELL = `#!/bin/sh
 echo "$PATH"
 `;
-/** For a Mac, which has no such program. */
+/** For a Mac, which has neither program. */
+const TIMEOUT = `#!/bin/sh
+shift
+exec "$@"
+`;
 const FLOCK = `#!/usr/bin/perl
 use Fcntl ":flock";
 open(my $held, ">&=", $ARGV[0]) or exit 1;
@@ -153,7 +161,8 @@ beforeEach(() => {
     sync: SYNC,
     "person-shell": PERSON_SHELL,
   };
-  const all = process.platform === "linux" ? programs : { ...programs, flock: FLOCK };
+  const all =
+    process.platform === "linux" ? programs : { ...programs, flock: FLOCK, timeout: TIMEOUT };
   for (const [name, text] of Object.entries(all))
     writeFileSync(join(root, "bin", name), text, { mode: 0o755 });
   writeFileSync(join(root, "version"), "limactl version 2.3.2\n");
@@ -282,6 +291,30 @@ describe.skipIf(process.platform === "win32")("the Lima driver", () => {
   it("says a machine is ready only once what its first boot wrote is on its disk", async () => {
     await driver.create("one", spec("mine"));
     expect(readdirSync(root)).toContain("written-out");
+  });
+
+  // INF-24289: "Files stay when a container stops". Lima cuts off a guest that is slow to turn itself off.
+  it("writes out what a guest holds in memory before it stops the machine, and starts it again", async () => {
+    const { capabilities } = await driver.initialize();
+    expect(capabilities.methods).toContain("environment/stop");
+    await driver.create("one", spec("mine"));
+    rmSync(join(root, "written-out"));
+    const stopped = await Promise.all([1, 2].map(() => driver.stop("one", "mine")));
+    expect(stopped).toMatchObject([{ state: "stopped" }, { state: "stopped" }]);
+    expect(readFileSync(join(root, "written-out"), "utf8")).toBe("Running\n");
+    expect(states()).toEqual(["Stopped"]);
+    expect(await driver.stop("one", "mine")).toMatchObject({ state: "stopped" });
+    expect(await driver.start("one", "mine")).toMatchObject({ state: "ready" });
+  });
+
+  it("leaves a machine running whose guest could not write out its files", async () => {
+    await driver.create("one", spec("mine"));
+    set("booting");
+    expect(await refusal(driver.stop("one", "mine"))).toMatchObject({
+      retry: true,
+      message: expect.stringContaining("did not write out its files"),
+    });
+    expect(states()).toEqual(["Running"]);
   });
 
   it("makes a machine again whose making was cut short, and says what was wrong with its disk", async () => {

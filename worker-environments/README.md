@@ -522,7 +522,7 @@ It needs Node 24 and no package, Lima 2.1 or later, QEMU with its network boot f
 | Isolation | `vm` |
 | Workspace | `inside` |
 | Network | `open` |
-| Optional methods | start |
+| Optional methods | stop, start |
 | Refused | a lease, `folders`, `diskMiB`, no network, a list of hosts, every base but `vmImage`, another architecture |
 
 `vmImage` is the https address of a disk image, and nothing on the computer.

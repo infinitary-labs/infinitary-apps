@@ -13,8 +13,12 @@ const ignore = () => {};
 export class BackgroundWork {
   private readonly pieces = new Set<Running>();
 
+  private readonly within: BackgroundWork | undefined;
+
   /** `within` also holds every piece started here, so its `settled` waits for them too. */
-  constructor(private readonly within?: BackgroundWork) {}
+  constructor(within?: BackgroundWork) {
+    this.within = within;
+  }
 
   /**
    * Keeps `work`, already begun by the call that made it, until it ends. A

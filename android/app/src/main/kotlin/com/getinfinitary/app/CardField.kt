@@ -248,6 +248,7 @@ internal fun CardField(
         }
         speech?.lines?.invoke()
         line?.let { Text(it, style = PhoneFonts.caption.ownDirectionFromLeading(), color = if (lineWarns) palette.warning else palette.secondary, modifier = Modifier.padding(top = 4.dp).testTag("reply-line")) }
-        refusal?.let { Text(it, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.secondary, modifier = Modifier.padding(top = 4.dp).testTag("changes-off")) }
+        // Spoken words that wait for the computer go to it later, as their own line says.
+        refusal?.takeUnless { speech?.waits == true }?.let { Text(it, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.secondary, modifier = Modifier.padding(top = 4.dp).testTag("changes-off")) }
     }
 }

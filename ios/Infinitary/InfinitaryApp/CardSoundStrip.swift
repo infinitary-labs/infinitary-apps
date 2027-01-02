@@ -66,7 +66,7 @@ import SwiftUI
 
     /// A press on a clip's Listen button: it replaces any sound before it and plays once its bytes are in.
     func play(card: String, payload: PhoneJSON, session: ReadOnlySession) {
-        play(card: card, payload: payload, onCall: { [call = session.call] in call.on }, load: { url in
+        play(card: card, payload: payload, onCall: session.soundTaken, load: { url in
             try await CardAssets(session: session).load(url)
         })
     }

@@ -410,7 +410,7 @@ extension PhoneCardPane {
         let offers = session.offersDictation && !session.call.on && !typing && !host.changing
         return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             if !notes.isEmpty {
-                PhoneQueuedNotes(notes: notes, disabled: host.changing, onEdit: editNote,
+                PhoneQueuedNotes(session: session, cardID: card.id, notes: notes, disabled: host.changing, onEdit: editNote,
                                  onRemove: { note in
                                      notes.removeAll { PhoneCardNotes.same($0, note) }
                                      session.dictation.forget(.note(note, on: card.id))

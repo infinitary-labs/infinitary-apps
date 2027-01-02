@@ -135,6 +135,7 @@ import com.getinfinitary.kit.PhoneTyping
 import com.getinfinitary.kit.PhoneVoiceMoveRefusal
 import com.getinfinitary.kit.PhoneVoiceMoved
 import com.getinfinitary.kit.PhoneVoiceMoves
+import com.getinfinitary.kit.soundTaken
 import com.getinfinitary.kit.keyringFirst
 import com.getinfinitary.kit.replaces
 import com.getinfinitary.kit.takesPress
@@ -1207,7 +1208,7 @@ internal fun CardPage(
         above = if (queuedNotes.isEmpty()) null else {
             {
                 QueuedNotes(queuedNotes, if (face) notes.joined else 0, fieldInView.takeIf { face }, enabled = refusal == null && !busy,
-                    failures = notes.failures, onEdit = { note -> turnOver(false); scope.launch { notes.edit(note, bodyWidth) } }, onRemove = notes::remove,
+                    failures = notes.failures, lines = { PhoneDictationLines(session, PhoneSpokenField.Note(card.id, it)) }, onEdit = { note -> turnOver(false); scope.launch { notes.edit(note, bodyWidth) } }, onRemove = notes::remove,
                     onFollowed = notes::followed)
             }
         },
@@ -1294,7 +1295,7 @@ internal fun CardPage(
                             override fun notice(words: String) { session.say(words, card.id) }
                             override fun present(presentation: JsonElement) { opens(presentation) }
                             override fun sound(clip: JsonElement) {
-                                if (front && !card.isPast) CardSound.play(context, card.id, clip, CardBody.assets(context, session)) { session.call.on }
+                                if (front && !card.isPast) CardSound.play(context, card.id, clip, CardBody.assets(context, session), session.soundTaken)
                             }
                             override fun expand(place: PhoneCardPlace) { expands(place) }
                             override fun questioned(top: Double, height: Double) { showInBody(top, height) }

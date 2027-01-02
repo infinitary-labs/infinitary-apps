@@ -166,9 +166,11 @@ enum PhoneTyping {
 }
 
 struct PhoneFieldStyle: TextFieldStyle {
+    /// The room a control in the field's end takes.
+    var trailing = PhoneTheme.space3
     func _body(configuration: TextField<Self._Label>) -> some View {
         configuration
-            .padding(.horizontal, PhoneTheme.space3).padding(.vertical, PhoneTheme.space2)
+            .padding(.leading, PhoneTheme.space3).padding(.trailing, trailing).padding(.vertical, PhoneTheme.space2)
             .frame(minHeight: 44)
             .background(PhoneTheme.panel, in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius))
             .overlay(RoundedRectangle(cornerRadius: PhoneTheme.controlRadius).strokeBorder(PhoneTheme.line))

@@ -3,13 +3,9 @@ package com.getinfinitary.app
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 
 import android.os.Build
@@ -204,6 +200,8 @@ fun PhoneField(
     trailing: Dp = 0.dp,
     /** The placeholder keeps one line, cut with an ellipsis where the field is narrower, as the message box's does. */
     hintOnOneLine: Boolean = false,
+    /** The placeholder in fewer words, for where the whole one does not fit on one line. */
+    shorterHint: String? = null,
     /**
      * Where pictures pasted into the field go, for a field that takes them (`takePictures`), while `pastes` holds; the rest
      * of a paste goes in as words. Compose hands a paste's pictures only to a field that keeps its words in a
@@ -225,7 +223,8 @@ fun PhoneField(
                 .padding(start = maxOf(PhoneTheme.space3, leading), end = maxOf(PhoneTheme.space3, trailing), top = 13.dp, bottom = 13.dp),
             contentAlignment = if (minLines > 1) Alignment.TopStart else Alignment.CenterStart,
         ) {
-            if (value.isEmpty()) Text(
+            if (value.isEmpty() && shorterHint != null) FittingHint(listOf(placeholder, shorterHint), PhoneFonts.callout)
+            else if (value.isEmpty()) Text(
                 placeholder, style = PhoneFonts.callout, color = palette.muted,
                 maxLines = if (hintOnOneLine) 1 else Int.MAX_VALUE, overflow = if (hintOnOneLine) TextOverflow.Ellipsis else TextOverflow.Clip,
             )
@@ -235,7 +234,7 @@ fun PhoneField(
     val fieldModifier = modifier.then(if (singleLine) Modifier else Modifier.tabLeavesField()).fillMaxWidth().heightIn(min = 48.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier)
         .stylusField(LocalStylus.current)
         .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier)
-    if ((onPastePictures != null || selected) && !secret) {
+    if ((onPastePictures != null || selected || caret != null) && !secret) {
         val state = rememberFieldState(value, selected, onValue)
         val watched = (caret?.watch { state.text.toString() to state.selection.max } ?: Modifier).then(fieldModifier)
         BasicTextField(
@@ -248,23 +247,13 @@ fun PhoneField(
         )
         return
     }
-    // The field keeps its own cursor beside words held elsewhere.
-    var typed by remember { mutableStateOf(TextFieldValue(value)) }
-    val now = typed.copy(text = value)
-    SideEffect { if (typed.selection != now.selection || typed.composition != now.composition) typed = now }
-    var told by remember(value) { mutableStateOf(value) }
     BasicTextField(
-        value = now,
-        onValueChange = { new ->
-            typed = new
-            if (told != new.text) { told = new.text; onValue(new.text) }
-        },
-        enabled = enabled, singleLine = singleLine, minLines = if (singleLine) 1 else minLines,
+        value = value, onValueChange = onValue, enabled = enabled, singleLine = singleLine, minLines = if (singleLine) 1 else minLines,
         keyboardOptions = if (secret) keyboard.copy(keyboardType = KeyboardType.Password, autoCorrectEnabled = false) else keyboard,
         keyboardActions = if (onDone != null) KeyboardActions(onAny = { onDone() }) else actions,
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         textStyle = PhoneFonts.callout.copy(color = palette.text).let { if (secret) it else it.ownDirectionFromLeading() }, cursorBrush = SolidColor(palette.accent),
-        modifier = (caret?.watch { typed.text to typed.selection.max } ?: Modifier).then(fieldModifier),
+        modifier = fieldModifier,
         decorationBox = { inner -> decoration(inner) },
     )
 }

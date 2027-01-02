@@ -247,20 +247,26 @@ extension View {
 }
 
 /// What the microphone needs of the whole workspace: its keys, one owner of the sound at a time, a screen that stays on,
-/// and the endings that keep what was heard: another card, leaving the app and locking it.
+/// and the endings that keep what was heard: another card, a field out of sight, another computer's workspace in this
+/// one's place, leaving the app and locking it.
 struct PhoneDictationInWorkspace: ViewModifier {
     let dictation: PhoneDictation
     let context: PhoneMessageContext
+    /// What waits out of sight now: Home whole, its message box alone, and the panel beside them.
+    var hidden = Hidden()
+    struct Hidden: Equatable { var home = false, box = false, panel = false }
     func body(content: Content) -> some View {
         content
             .background { PhoneDictationKeys(dictation: dictation, listens: dictation.listening != nil).frame(width: 0, height: 0) }
             .onChange(of: context.cardInFront) { _, card in dictation.shows(card: card) }
+            .onChange(of: hidden) { _, hidden in dictation.hides(home: hidden.home, box: hidden.box, panel: hidden.panel) }
             .onChange(of: dictation.listening == .message, initial: true) { _, listens in context.messageListens = listens }
             .onAppear {
                 _ = PhoneCaret.shared
                 dictation.owns = { on in await PhoneCaptures.shared.dictates(on) }
                 PhoneCaptures.shared.asleep = { [weak dictation] in dictation?.finish() }
             }
+            .onDisappear { dictation.finish() }
     }
 }
 
@@ -313,7 +319,7 @@ extension UIApplication {
 }
 
 /// Marks a microphone on screen, for the key to find.
-private struct PhoneDictationKey: UIViewRepresentable {
+struct PhoneDictationKey: UIViewRepresentable {
     let dictation: PhoneDictation
     let field: PhoneSpokenField
     let text: String
@@ -323,17 +329,23 @@ private struct PhoneDictationKey: UIViewRepresentable {
     final class Anchor: UIView {
         private static let all = NSHashTable<Anchor>.weakObjects()
         /// A record's box covers the card, a note's comment stands in it, and the message box is under both.
-        static var top: Anchor? { all.allObjects.filter { $0.window != nil && $0.drawn }.max { $0.rank < $1.rank } }
+        static var top: Anchor? { all.allObjects.filter { $0.uncovered && $0.drawn }.max { $0.rank < $1.rank } }
         var listen: (() -> Void)?
         var rank = 0
         func press() { listen?() }
+        /// No sheet or screen stands over the one that holds this microphone.
+        private var uncovered: Bool {
+            guard var front = window?.rootViewController else { return false }
+            while let over = front.presentedViewController { front = over }
+            return isDescendant(of: front.view)
+        }
         /// A box that waits under a maximized card or behind another tab is drawn hidden.
         private var drawn: Bool { sequence(first: self as UIView, next: \.superview).allSatisfy { !$0.isHidden && $0.alpha > 0.01 } }
         override func didMoveToWindow() { super.didMoveToWindow(); if window != nil { Self.all.add(self) } else { Self.all.remove(self) } }
     }
 }
 
-private extension PhoneSpokenField {
+extension PhoneSpokenField {
     var rank: Int {
         switch self { case .message: 1; case .reply: 2; case .note: 3; case .steer: 4 }
     }

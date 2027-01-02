@@ -229,12 +229,15 @@ struct MessageComposer: View {
             .frame(maxWidth: besideRest ? PhoneColumn.inside : .infinity).frame(maxWidth: .infinity)
             .padding(.leading, besideRest ? messageContext.pillInset : 0)
             PhoneDictationLines(session: session, field: .message)
+            // Words spoken into a field that is gone since, such as an ended card's, come here unsent.
+            ForEach(session.dictation.adrift, id: \.self) { PhoneDictationLines(session: session, field: $0) }
             if let problem = session.call.problem {
                 PhoneCallNotice(problem: problem, computer: session.mac.name, onDevice: session.call.elsewhere?.device, again: dial) { session.call.dismissProblem() }
             }
             if loading { ProgressView(PhoneMessages.phoneComposerAddingPhotos()) }
+            // Spoken words that wait for the computer go to it later, so their own line says so instead.
             // INF-4012 piece 2: reading only, the first mate still hears plain words, and the line says so.
-            if let words = session.messageLine ?? session.changesOffLine {
+            if let words = session.messageLine ?? (session.dictation.waits ? nil : session.changesOffLine) {
                 Text(words).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                     .frame(maxWidth: .infinity).multilineTextAlignment(.center)
                     .accessibilityIdentifier("connection-refusal")
@@ -268,10 +271,6 @@ struct MessageComposer: View {
             .onChange(of: text) { _, text in if text.isEmpty && photos.isEmpty { replacing = nil } }
             .onDisappear { if focused { messageContext.composerFocused = false } }
             .takesSpeech(session.dictation, .message, text: $text, send: send)
-            // Words spoken into a field that is gone since, such as a card that ended, wait here unsent.
-            .onChange(of: session.dictation.loose, initial: true) { _, loose in
-                if !loose.isEmpty { text = PhoneMessageContext.ahead(session.dictation.takeLoose().trimmingCharacters(in: .whitespacesAndNewlines), of: text) }
-            }
             // INF-1524: a card's draft button puts its words at the start of the box, unsent, for the captain to finish.
             .onChange(of: messageContext.draft, initial: true) { _, draft in
                 guard let draft else { return }

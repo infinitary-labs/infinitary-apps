@@ -144,6 +144,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
     val changesOff by session.changesOff.collectAsState()
     val notice by session.changeNotice.collectAsState()
     var opened by rememberSaveable { mutableStateOf(id) }
+    val speechWaits by session.dictation.shown.collectPart { it.waits(PhoneSpokenField.Steer(opened)) }
     LaunchedEffect(id) { opened = id }
     DisposableEffect(opened) {
         shows(opened)
@@ -328,7 +329,8 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
         ) {
             Head(task, now)
             if (tabs.size > 1) Tabs(tabs, shown) { tab = it }
-            changesOff?.let { Text(it, style = PhoneFonts.callout, color = palette.secondary) }
+            // Words spoken for its box wait for the computer, as the box's own line says.
+            changesOff?.takeUnless { speechWaits }?.let { Text(it, style = PhoneFonts.callout, color = palette.secondary) }
             readProblem?.let { Text(it, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.warning) }
             val openKey = { key: String ->
                 val linked = board?.tasks?.firstOrNull { it.key == key }

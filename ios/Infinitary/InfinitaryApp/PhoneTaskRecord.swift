@@ -69,7 +69,7 @@ struct PhoneTaskRecord: View {
                     TimelineView(.periodic(from: .now, by: 60)) { clock in head(now: clock.date.timeIntervalSince1970 * 1000) }
                     if !tabs.isEmpty { tabStrip(tabs, shown: shown) }
                     // INF-589 item 11: the reach line says out of reach; this one says only that changes are off.
-                    if let words = session.changesOffLine { Text(words).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary) }
+                    if !session.dictation.waits(.steer(task: task.id)), let words = session.changesOffLine { Text(words).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary) }
                     if let readProblem { Text(readProblem).foregroundStyle(PhoneTheme.warning) }
                     switch shown {
                     case "timeline": if let time = task.timeRead { PhoneTaskTimelineView(time: time) }

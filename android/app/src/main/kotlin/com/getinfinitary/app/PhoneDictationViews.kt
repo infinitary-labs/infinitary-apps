@@ -65,7 +65,7 @@ import com.getinfinitary.kit.PhoneRecordingPieces
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneSpokenField
 
-// The phone's microphone in a field (docs/android.md, "Dictation that keeps listening"; the iPhone's
+// The phone's microphone in a field (docs/android/dictation.md; the iPhone's
 // PhoneDictationViews.swift): the button that stands by while the keyboard is down, the row that stands in the field's
 // place while it listens, and the line under the field. Each field draws these with its own shape; `PhoneDictation` holds
 // all they show.

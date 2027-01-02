@@ -254,7 +254,7 @@ internal fun NoteEditor(
                 if (words.endsWith("\n")) { onComment(words.dropLast(1).take(PhoneLimits.reply)); onQueue(false) }
                 else { hint = false; onComment(words.take(PhoneLimits.reply)) }
             },
-            PhoneCardWords.notePlaceholder, tag = "note-comment", enabled = enabled, label = PhoneCardWords.noteCommentLabel,
+            PhoneCardWords.notePlaceholder, shorterHint = PhoneCardWords.noteCommentLabel, tag = "note-comment", enabled = enabled, label = PhoneCardWords.noteCommentLabel,
             singleLine = compact, keyboard = KeyboardOptions(imeAction = ImeAction.Done), onDone = { onQueue(false) },
             trailing = if (microphone != null) 44.dp else 0.dp, caret = speech?.caret,
             modifier = Modifier.onFocusChanged { focused = it.isFocused; onFocus(it.isFocused) },
@@ -328,6 +328,8 @@ internal fun QueuedNotes(
     field: BringIntoViewRequester?,
     enabled: Boolean,
     failures: Map<String, String>,
+    /** What stands under a note about its speech, which Send and the choices wait for. */
+    lines: @Composable (JsonElement) -> Unit,
     onEdit: (JsonElement) -> Unit,
     onRemove: (JsonElement) -> Unit,
     onFollowed: () -> Unit = {},
@@ -358,6 +360,7 @@ internal fun QueuedNotes(
                 failures[PhoneCardNotes.id(note)]?.let {
                     Text(it, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.warning, modifier = Modifier.testTag("queued-note-status"))
                 }
+                lines(note)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End)) {
                     NoteLink(PhoneCardWords.noteEdit, enabled, "queued-note-edit") { onEdit(note) }
                     NoteLink(PhoneCardWords.noteRemove, enabled, "queued-note-remove") { onRemove(note) }

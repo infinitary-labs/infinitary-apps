@@ -6,6 +6,10 @@ extension ReadOnlySession: PhoneDictationLink {
     /// Whether the message boxes and a card's reply offer the microphone now; one field listens at a time.
     public var offersDictation: Bool { dictation.view.offered && takesSpeech && dictation.listening == nil }
     public var takesSpeech: Bool { canChange && contact == "in-reach" && !isSample }
+    /// A call or a listening field has the phone's sound now, for a card's clip or recording to ask as it plays.
+    public var soundTaken: @MainActor () -> Bool {
+        { [call, dictation] in call.on || dictation.listening != nil }
+    }
 
     public func startDictation() async throws {
         if let view = PhoneDictationView.read(try await request(.phoneDictationStart, as: PhoneJSON.self, waits: false)) { dictation.heard(view) }

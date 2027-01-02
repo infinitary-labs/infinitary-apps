@@ -153,8 +153,8 @@ struct PhoneSpokenPieces {
     /// The field that listens now, from the press on, while the microphone still opens too.
     public private(set) var listening: PhoneSpokenField?
     public private(set) var notices: [PhoneSpokenField: Notice] = [:]
-    /// Words no field was there for, which the message box takes.
-    public private(set) var loose = ""
+    /// Words that came while neither their field nor the message box was there; they go in as one of them opens.
+    private var late: [(field: PhoneSpokenField, words: String)] = []
     private(set) var pieces = PhoneSpokenPieces()
     /// The field whose Send was pressed while it listened: it goes once its last words are in.
     private(set) var sends: PhoneSpokenField?
@@ -167,10 +167,12 @@ struct PhoneSpokenPieces {
     /// The wait before a piece goes again on a connection that stands.
     @ObservationIgnored var again: @MainActor () async -> Void = { try? await Task.sleep(for: .seconds(1)) }
     @ObservationIgnored private var audio: (any PhoneCallAudio)?
-    @ObservationIgnored private var open: [PhoneSpokenField: (id: Int, place: Place)] = [:]
+    private var open: [PhoneSpokenField: (id: Int, place: Place)] = [:]
     @ObservationIgnored private var opened = 0
     /// Where each field's next words go, and the text that place was read in.
     @ObservationIgnored private var carets: [PhoneSpokenField: (at: Int, text: String)] = [:]
+    /// The same in the message box for the field whose words went there last, once that field was gone.
+    @ObservationIgnored private var stray: (field: PhoneSpokenField, at: Int, text: String)?
     @ObservationIgnored var cutter: @MainActor () -> PhoneRecordingPieces = { PhoneRecordingPieces() }
     @ObservationIgnored private var cuts = PhoneRecordingPieces()
     @ObservationIgnored private var sound: [Float] = []
@@ -183,24 +185,43 @@ struct PhoneSpokenPieces {
     /// A view that keeps a field's text holds it open; the answer names this hold for `closes`.
     public func opens(_ field: PhoneSpokenField, _ place: Place) -> Int {
         opened += 1
-        open[field] = (opened, place)
-        return opened
+        let hold = opened
+        open[field] = (hold, place)
+        let waiting = late
+        late = []
+        for one in waiting { put(one.words, in: one.field) }
+        return hold
     }
     /// The view leaves: its field stops listening, and words still on their way go where the session keeps its text.
     public func closes(_ field: PhoneSpokenField, _ hold: Int) { if open[field]?.id == hold { leaves(field) } }
     /// The same for whoever gives the field's text to the session, before its view goes.
     public func leaves(_ field: PhoneSpokenField) {
         if listening == field { finish() }
-        open[field] = nil; carets[field] = nil
+        open[field] = nil
         if sends == field { sends = nil }
     }
     /// The card in front, if any: a field of another card stops listening and its words stay with that card.
     public func shows(card: String?) { if let on = listening?.card, on != card { finish() } }
+    /// Home, its message box alone or the panel beside them goes out of sight with its drafts kept: a field there stops
+    /// listening.
+    public func hides(home: Bool, box: Bool, panel: Bool) {
+        switch listening {
+        case .reply, .note: if home { finish() }
+        case .message: if home || box { finish() }
+        case .steer: if panel { finish() }
+        case nil: break
+        }
+    }
     private func place(_ field: PhoneSpokenField) -> Place? { open[field]?.place ?? link?.spokenPlace(field) }
-    public func takeLoose() -> String { defer { loose = "" }; return loose }
+    /// The fields that are gone while their sound still waits for its words, whose line the message box shows.
+    public var adrift: [PhoneSpokenField] {
+        pieces.kept.map(\.field).reduce(into: []) { if $1 != .message, !$0.contains($1), place($1) == nil { $0.append($1) } }
+    }
 
+    /// Spoken words of any field are still on their way.
+    public var waits: Bool { !pieces.kept.isEmpty }
     /// Spoken words of this field are still on their way, or it listens: its Send waits.
-    public func waits(_ field: PhoneSpokenField) -> Bool { listening == field || pieces.waits(field) }
+    public func waits(_ field: PhoneSpokenField) -> Bool { listening == field || pieces.waits(field) || late.contains { $0.field == field } }
     /// The same for the card's reply and every note on it, which a choice or a reply would take along.
     public func waits(card: String) -> Bool { listening?.card == card || pieces.kept.contains { $0.field.card == card } }
     public func refusal(_ field: PhoneSpokenField) -> PhoneDictationAnswer.Failure? { pieces.refusal(field) }
@@ -306,7 +327,7 @@ struct PhoneSpokenPieces {
     public func forget(_ field: PhoneSpokenField) {
         if listening == field { cancel() }
         pieces.drop { $0.field == field }
-        notices[field] = nil
+        notices[field] = nil; carets[field] = nil
         pump()
     }
 
@@ -342,7 +363,14 @@ struct PhoneSpokenPieces {
             if now.text != text { place.write(now.text) }
             carets[field] = (now.caret, now.text)
         } else if !words.isEmpty {
-            loose = PhoneSpokenWords.put(words, in: loose, at: .max).text
+            guard let box = place(.message) else { late.append((field, words)); return }
+            let text = box.read()
+            // The first words of a field that is gone start a paragraph after what the box holds, and the next follow them.
+            let now = if let stray, stray.field == field {
+                PhoneSpokenWords.put(words, in: text, at: PhoneSpokenWords.moved(stray.at, from: stray.text, to: text))
+            } else { PhoneSpokenWords.put(words, in: text.isEmpty ? "" : text + "\n\n", at: .max) }
+            box.write(now.text)
+            stray = (field, now.caret, now.text)
         }
         sendIfWritten(field)
     }

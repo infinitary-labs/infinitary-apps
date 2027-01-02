@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
-import java.util.Base64
 
 /** Whether the first mate's computer writes a phone's words now (`phoneDictationViewSchema`, `src/shared/phoneDictation.ts`). */
 data class PhoneDictationView(
@@ -123,8 +122,7 @@ interface PhoneDictationLink {
 }
 
 /**
- * The phone's microphone for a field, the iPhone's `PhoneDictation` (docs/android.md, "Dictation that keeps listening"):
- * it listens while the person scrolls, cuts the recording at pauses, and puts each piece's words in at the cursor. It
+ * The phone's microphone for a field, the iPhone's `PhoneDictation` (docs/android/dictation.md): it listens while the person scrolls, cuts the recording at pauses, and puts each piece's words in at the cursor. It
  * never sends the field by itself, and the field's Send waits for every piece (`Shown.waits`). The phone alone tracks
  * the recording. Every call into it is on the session's thread.
  */
@@ -146,10 +144,10 @@ class PhoneDictation internal constructor(
         /** The field that listens now, from the press on, while the microphone still opens too. */
         val listening: PhoneSpokenField? = null,
         val notices: Map<PhoneSpokenField, Notice> = emptyMap(),
-        /** Words no field was there for, which the message box takes. */
-        val loose: String = "",
         /** The fields whose words are still on their way, each with why it stands still, if it does. */
         val onTheirWay: Map<PhoneSpokenField, PhoneDictationAnswer.Failure?> = emptyMap(),
+        /** The fields whose view is there. */
+        val open: Set<PhoneSpokenField> = emptySet(),
     ) {
         /** Spoken words of this field are still on their way, or it listens: its Send waits. */
         fun waits(field: PhoneSpokenField): Boolean = listening == field || field in onTheirWay
@@ -173,30 +171,49 @@ class PhoneDictation internal constructor(
     private val open = mutableMapOf<PhoneSpokenField, Place>()
     /** Where each field's next words go, and the text that place was read in. */
     private val carets = mutableMapOf<PhoneSpokenField, Pair<Int, String>>()
+    /** Words that came while neither their field nor the message box was there; they go in as one of them opens. */
+    private var late = listOf<Pair<PhoneSpokenField, String>>()
+    /** The field whose words went to the message box last, once that field was gone, and where its next ones go there. */
+    private var stray: Pair<PhoneSpokenField, Pair<Int, String>>? = null
     private var cuts = cutter()
     private val sound = mutableListOf<FloatArray>()
     private var recording = 0
 
     private fun put(change: (Shown) -> Shown) { _shown.value = change(_shown.value) }
     /** The view hears of every change to the pieces. */
-    private fun tell() = put { shown -> shown.copy(onTheirWay = pieces.kept.map { it.field }.distinct().associateWith(pieces::refusal)) }
+    private fun tell() = put { shown -> shown.copy(onTheirWay = (pieces.kept.map { it.field } + late.map { it.first }).distinct().associateWith(pieces::refusal)) }
 
     // fields
 
     /** A view that keeps a field's text holds it open. */
-    fun opens(field: PhoneSpokenField, place: Place) { open[field] = place }
+    fun opens(field: PhoneSpokenField, place: Place) {
+        open[field] = place
+        put { it.copy(open = open.keys.toSet()) }
+        val waiting = late
+        late = emptyList()
+        for ((of, words) in waiting) put(words, of)
+    }
     /** That view leaves: its field stops listening, and words still on their way go where the session keeps its text. */
     fun closes(field: PhoneSpokenField, place: Place) { if (open[field] === place) leaves(field) }
     /** The same for whoever gives the field's text to the session, before its view goes. */
     fun leaves(field: PhoneSpokenField) {
         if (listening == field) finish()
-        open.remove(field); carets.remove(field)
+        open.remove(field)
+        put { it.copy(open = open.keys.toSet()) }
         if (sends == field) sends = null
     }
     /** The card in front, if any: a field of another card stops listening and its words stay with that card. */
     fun shows(card: String?) { listening?.card?.let { if (it != card) finish() } }
     private fun place(field: PhoneSpokenField): Place? = open[field] ?: link.spokenPlace(field)
-    fun takeLoose(): String = _shown.value.loose.also { put { it.copy(loose = "") } }
+    /** Home, its message box alone or the panel beside them goes out of sight with its drafts kept: a field there stops listening. */
+    fun hides(home: Boolean, box: Boolean, panel: Boolean) = when (listening) {
+        is PhoneSpokenField.Reply, is PhoneSpokenField.Note -> if (home) finish() else Unit
+        PhoneSpokenField.Message -> if (home || box) finish() else Unit
+        is PhoneSpokenField.Steer -> if (panel) finish() else Unit
+        null -> Unit
+    }
+    /** The fields that are gone while their sound still waits for its words, whose line the message box shows. */
+    fun adrift(): List<PhoneSpokenField> = pieces.kept.map { it.field }.distinct().filter { it != PhoneSpokenField.Message && place(it) == null }
 
     // listening
 
@@ -305,7 +322,7 @@ class PhoneDictation internal constructor(
     fun forget(field: PhoneSpokenField) {
         if (listening == field) cancel()
         pieces.drop { it.field == field }
-        dismiss(field)
+        dismiss(field); carets.remove(field)
         tell()
         pump()
     }
@@ -346,7 +363,17 @@ class PhoneDictation internal constructor(
             val now = PhoneSpokenWords.put(words, text, at)
             if (now.text != text) place.write(now.text)
             carets[field] = now.caret to now.text
-        } else if (words.isNotEmpty()) put { it.copy(loose = PhoneSpokenWords.put(words, it.loose, it.loose.length).text) }
+        } else if (words.isNotEmpty()) {
+            val box = place(PhoneSpokenField.Message)
+            if (box == null) late = late + (field to words) else {
+                val text = box.read()
+                // The first words of a field that is gone start a paragraph after what the box holds, and the next follow them.
+                val now = stray?.takeIf { it.first == field }?.second?.let { (at, old) -> PhoneSpokenWords.put(words, text, PhoneSpokenWords.moved(at, old, text)) }
+                    ?: (if (text.isEmpty()) "" else text + "\n\n").let { PhoneSpokenWords.put(words, it, it.length) }
+                box.write(now.text)
+                stray = field to (now.caret to now.text)
+            }
+        }
         tell()
         sendIfWritten(field)
     }
@@ -355,34 +382,5 @@ class PhoneDictation internal constructor(
         if (sends != field || _shown.value.waits(field)) return
         sends = null
         place(field)?.send?.invoke()
-    }
-}
-
-/** The phone's spoken words over the paired connection. */
-internal class PhoneSessionDictationLink(
-    private val ask: suspend (PhoneRequest, List<JsonElement>, Boolean) -> JsonElement,
-    private val takes: () -> Boolean,
-    private val heard: (PhoneDictationView) -> Unit,
-    private val cards: () -> List<PhoneCard>,
-    private val drafts: PhoneCardDrafts,
-) : PhoneDictationLink {
-    override val takesSpeech: Boolean get() = takes()
-    // A piece stays unanswered until its words are written, through the model's first download too, so it is never a home
-    // that stopped answering.
-    override suspend fun startDictation() { PhoneDictationView.read(ask(PhoneRequest.`phoneDictationStart`, emptyList(), false))?.let(heard) }
-    override suspend fun writeSpeech(pcm: ByteArray): PhoneDictationAnswer =
-        PhoneDictationAnswer.read(ask(PhoneRequest.`phoneDictationPiece`, listOf(PhoneJson.obj("pcm" to JsonPrimitive(Base64.getEncoder().encodeToString(pcm)))), false))
-            ?: PhoneDictationAnswer.Refused(PhoneDictationAnswer.Failure.Failed)
-
-    /** A card's reply and its queued notes are its draft's, which outlasts the card's own view; a card that is gone has no field left. */
-    override fun spokenPlace(field: PhoneSpokenField): PhoneDictation.Place? {
-        val card = field.card ?: return null
-        if (cards().none { it.id == card && !it.isPast }) return null
-        fun queued() = drafts.notes.value[card].orEmpty()
-        if (field is PhoneSpokenField.Note && queued().any { PhoneCardNotes.id(it) == field.part }) return PhoneDictation.Place(
-            read = { queued().firstOrNull { PhoneCardNotes.id(it) == field.part }["comment"].text.orEmpty() },
-            write = { words -> drafts.note(card, queued().map { if (PhoneCardNotes.id(it) == field.part) PhoneCardNotes.written(it, words) else it }) },
-        )
-        return PhoneDictation.Place(read = { drafts.words.value[card].orEmpty() }, write = { drafts.type(card, it) })
     }
 }

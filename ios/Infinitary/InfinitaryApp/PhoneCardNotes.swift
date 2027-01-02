@@ -70,6 +70,8 @@ struct PhoneNoteEditor: View {
     let onQueue: (_ send: Bool) -> Void
     let onCancel: () -> Void
     @State private var hint = false
+    /// The field's hint, in the longest words that fit.
+    @State private var placeholder: String?
     @Environment(PhoneMessageContext.self) private var messageContext
 
     var body: some View {
@@ -137,9 +139,10 @@ struct PhoneNoteEditor: View {
             ZStack {
                 if session.dictation.listening == place { PhoneSpokenBlank(spoken: spoken, back: false, note: true) } else {
                     let offers = session.offersDictation && !session.call.on && !(focused.wrappedValue && messageContext.keyboardUp)
-                    TextField(PhoneCardWords.notePlaceholder, text: comment, axis: .vertical).lineLimit(compact ? 1...1 : 1...4)
-                        .padding(.trailing, offers ? 32 : 0)
-                        .textFieldStyle(.phone)
+                    let hints = [PhoneCardWords.notePlaceholder, PhoneCardWords.noteCommentLabel]
+                    TextField(placeholder ?? hints[0], text: comment, axis: .vertical).lineLimit(compact ? 1...1 : 1...4)
+                        .fittingHint(hints) { placeholder = $0 }
+                        .textFieldStyle(PhoneFieldStyle(trailing: offers ? 44 : PhoneTheme.space3))
                         .focused(focused)
                         .accessibilityLabel(PhoneCardWords.noteCommentLabel)
                         .accessibilityIdentifier("note-comment")
@@ -192,6 +195,8 @@ struct PhoneNoteRow<Head: View, Below: View>: View {
 /// The notes waiting for the reply, above the card's field: how many, then each with what it points at on one line,
 /// its comment on at most two, and Edit and Remove. The field's send takes them all.
 struct PhoneQueuedNotes: View {
+    let session: ReadOnlySession
+    let cardID: String
     let notes: [PhoneJSON]
     let disabled: Bool
     let onEdit: (PhoneJSON) -> Void
@@ -208,6 +213,8 @@ struct PhoneQueuedNotes: View {
                     if let failure = failures[Self.id(note)] {
                         Text(failure).font(PhoneFont.caption).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("queued-note-status")
                     }
+                    // Its last words may still be on their way, which Send and the choices wait for.
+                    PhoneDictationLines(session: session, field: .note(note, on: cardID))
                     HStack(spacing: PhoneTheme.space4) {
                         Spacer(minLength: 0)
                         Button(PhoneCardWords.noteEdit) { onEdit(note) }

@@ -779,7 +779,9 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         .onChange(of: shown == .home, initial: true) { _, visible in messageContext.cardsVisible = visible; panels.homeVisible = visible }
         .modifier(PhoneCallInWorkspace(call: session.call, context: messageContext, offered: session.offersCall && !callCovered && session.dictation.listening == nil,
                                        canChange: session.canChange))
-        .modifier(PhoneDictationInWorkspace(dictation: session.dictation, context: messageContext))
+        .modifier(PhoneDictationInWorkspace(dictation: session.dictation, context: messageContext,
+                                            hidden: .init(home: shown != .home || pages.homeWaits, box: maximized || messageContext.composerAside,
+                                                          panel: paged && (maximized || panelsFolded || pages.panelWaits))))
         .onChange(of: session.projectFocus, initial: true) { _, focus in messageContext.projectFocus = focus; panels.focus = focus }
         // The message box is Home's alone, so a keyboard typing into it closes with the tab it leaves.
         .onChange(of: shown) { _, tab in if tab != .home { dismissPhoneKeyboard() } }

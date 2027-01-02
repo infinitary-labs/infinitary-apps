@@ -176,6 +176,9 @@ fun MessageBox(
     val changesOff by session.changesOff.collectAsState()
     val canMessage by session.canMessage.collectAsState()
     val messageLine by session.messageLine.collectAsState()
+    val speaks by session.dictation.shown.collectPart { it.onTheirWay.isNotEmpty() }
+    val cardsUp by session.cards.collectPart { all -> all.filterNot { it.isPast }.map { it.id } }
+    val gone by session.dictation.shown.collectPart(cardsUp) { session.dictation.adrift() }
     val intents by session.intents.collectAsState()
     val takesBack by session.homeTakesBack.collectAsState()
     val field = draft.text
@@ -477,12 +480,15 @@ fun MessageBox(
             if (!onItsSide) CallRow(session, onCall)
         }
         PhoneDictationLines(session, PhoneSpokenField.Message)
+        // Words spoken into a field that is gone since, such as an ended card's, come here unsent.
+        for (field in gone) key(field) { PhoneDictationLines(session, field) }
         onCall.problem?.let { PhoneCallNotice(it, session.mac.collectAsState().value.name, onCall.elsewhere?.device, call, session.call::dismissProblem) }
         val line = when {
             loading -> PhoneMessages.`phoneComposerAddingPhotos`()
             problem != null -> problem
             // Reading only, the first mate still hears plain words, and the line says so rather than that changes are off.
-            else -> messageLine ?: changesOff
+            // Spoken words that wait for the computer go to it later, so their own line says so instead.
+            else -> messageLine ?: changesOff.takeUnless { speaks }
         }
         line?.let { Text(it, style = PhoneFonts.caption, color = if (problem != null) palette.warning else palette.secondary, modifier = Modifier.testTag("message-line")) }
         // The computer's own update, while the versions differ or it moves on (docs/android.md, "Updating the computer").

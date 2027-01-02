@@ -142,7 +142,7 @@ struct CardMediaView: View {
             try Task.checkCancellation()
             guard type == "video/mp4" || type == "image/gif" else { throw PhoneError.invalidReply }
             if type == "video/mp4" {
-                let loaded = MemoryCardRecording(bytes: bytes, onCall: { [call = session.call] in call.on })
+                let loaded = MemoryCardRecording(bytes: bytes, onCall: session.soundTaken)
                 await loaded.readySound()
                 try Task.checkCancellation()
                 recording = loaded

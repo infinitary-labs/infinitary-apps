@@ -47,6 +47,7 @@ import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneTask
 import com.getinfinitary.kit.PhoneTaskFiles
+import com.getinfinitary.kit.soundTaken
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -166,7 +167,7 @@ private fun SoundRow(session: PhoneSession, soundKey: String, clip: PhoneTaskFil
             PhoneButton(PhoneMessages.`taskFilesListen`(), tag = "task-files-listen") {
                 CardSound.play(context, soundKey, PhoneJson.obj(
                     "src" to JsonPrimitive(clip.src), "caption" to JsonPrimitive(clip.caption), "durationMs" to JsonPrimitive(clip.durationMs),
-                ), CardBody.assets(context, session)) { session.call.on }
+                ), CardBody.assets(context, session), session.soundTaken)
             }
         }
         val playing = CardSound.clip

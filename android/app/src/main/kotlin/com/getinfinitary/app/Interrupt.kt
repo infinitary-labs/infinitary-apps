@@ -98,10 +98,9 @@ internal fun interruptFromField(event: KeyEvent, session: PhoneSession, field: T
     return true
 }
 
-/** The empty box's hint: the first of [hints] that fits whole, or the last, cut, when none does. */
+/** An empty field's hint: the first of [hints] that fits whole, or the last, cut, when none does. */
 @Composable
-internal fun FittingHint(hints: List<String>) {
-    val style = PhoneFonts.body
+internal fun FittingHint(hints: List<String>, style: TextStyle = PhoneFonts.body) {
     val measurer = rememberTextMeasurer()
     BoxWithConstraints {
         val hint = hints.firstOrNull { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width <= constraints.maxWidth } ?: hints.last()

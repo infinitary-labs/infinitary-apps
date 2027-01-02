@@ -217,10 +217,6 @@ fun PhoneWorkspace(
     val typing = remember { CardTyping() }
     val draft = rememberMessageDraft()
     val fieldPhotos = remember(session, draft) { CardFieldPhotos { words, photos -> draft.takeBack(words, photos, session.homeTakesPictureSets.value) } }
-    // Words spoken into a field that is gone since, such as a card that ended, wait in the message box unsent.
-    LaunchedEffect(session, draft) {
-        session.dictation.shown.collect { if (it.loose.isNotEmpty()) draft.takeBack(session.dictation.takeLoose().trim(), emptyList(), session.homeTakesPictureSets.value) }
-    }
     LaunchedEffect(session) { session.cards.collect { cards -> fieldPhotos.keepOnly(cards.filterNot { it.isPast }.mapTo(mutableSetOf()) { it.id }) } }
     val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
     DisposableEffect(scene) { onDispose { scene.release() } }
@@ -707,6 +703,9 @@ fun PhoneWorkspace(
             val homeShown = wide || shown == PhoneTab.Home
             val cardTyping = imeUp && typing.card != null
             val homeWaits = pages is PhonePages.Pages.PanelTyping
+            val boxWaits = maximized || cardTyping
+            val panelWaits = wide && (maximized || folded || pages is PhonePages.Pages.Typing)
+            LaunchedEffect(homeWaits, boxWaits, panelWaits) { session.dictation.hides(home = homeWaits, box = boxWaits, panel = panelWaits) }
             // The focused project's row and the sample's line belong to the bar and step aside with it.
             Column(Modifier.fillMaxWidth().stepAside(barAside || barStepsAside).onSizeChanged { underBar = with(density) { it.height.toDp() } }) {
                 SideEffect { if (!barStepsAside) chrome.topLift = (TOP_BAR + underBar).value }

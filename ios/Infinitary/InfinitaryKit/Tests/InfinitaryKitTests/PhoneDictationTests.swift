@@ -43,15 +43,21 @@ import Testing
         private var woken = 0
         private var resting: [CheckedContinuation<Void, Never>] = []
         let field: PhoneSpokenField
+        private(set) var hold: Int?
         init(_ field: PhoneSpokenField = .message) {
             self.field = field
             dictation.link = home
             // Four samples are a piece, and no stretch is a pause.
             dictation.cutter = { PhoneRecordingPieces(pauseFrom: 4, longest: 4) }
             dictation.again = { await withCheckedContinuation { self.resting.append($0) }; self.woken -= 1 }
-            _ = dictation.opens(field, .init(read: { self.text }, write: { self.text = $0 }, send: { self.sent.append(self.text); self.text = "" }))
+            come()
             dictation.heard(PhoneDictationView(offered: true, modelReady: true))
         }
+        /// The view that keeps the field comes, and leaves with the field's text kept.
+        func come() {
+            hold = dictation.opens(field, .init(read: { self.text }, write: { self.text = $0 }, send: { self.sent.append(self.text); self.text = "" }))
+        }
+        func leave() { if let hold { dictation.closes(field, hold) }; hold = nil }
         /// The dictation's own tasks have run until each waits for the test.
         func settle() async {
             for turn in 0..<10_000 {
@@ -77,8 +83,8 @@ import Testing
         func end() async { dictation.forget(field); home.takesSpeech = false; await lose(); await rest() }
     }
 
-    enum Event: String { case speak, check, send, write, fail, drop, hang, back, rest, off, on, tryAgain }
-    struct Budget { var pieces = 3, drops = 1, hangs = 1, fails = 2, offs = 1 }
+    enum Event: String { case speak, check, send, write, fail, drop, hang, back, rest, off, on, tryAgain, leave, come }
+    struct Budget { var pieces = 3, drops = 1, hangs = 1, fails = 2, offs = 1, leaves = 1 }
 
     /// Plays `trace` from the start and says the state it reaches and what can happen there.
     private func play(_ trace: [Event]) async -> (state: String, can: [Event], done: Bool) {
@@ -100,6 +106,9 @@ import Testing
             case .off: left.offs -= 1; dictation.heard(PhoneDictationView(offered: false)); if !home.asked.isEmpty { await bench.answer(.failed(.off)) }
             case .on: dictation.heard(PhoneDictationView(offered: true, modelReady: true))
             case .tryAgain: dictation.tryAgain(bench.field)
+            // A press of Send whose words had not all come goes with the view.
+            case .leave: left.leaves -= 1; bench.leave(); if bench.sent.isEmpty { pressed = false }
+            case .come: bench.come()
             }
             await bench.settle()
             if pressed, dictation.refusal(bench.field) != nil { refusedSincePress = true }
@@ -120,6 +129,7 @@ import Testing
         if bench.rests > 0 { can.append(.rest) }
         if !dictation.view.offered { can.append(.on) }
         if refused { can.append(.tryAgain) }
+        if bench.hold == nil { can.append(.come) }
         #expect(missing == 0 || !can.isEmpty, "a piece nobody sends again \(after)")
         if dictation.listening != nil {
             if spoken < left.pieces { can.append(.speak) }
@@ -129,7 +139,8 @@ import Testing
         if left.drops > 0, home.takesSpeech { can.append(.drop) }
         if left.hangs > 0, !home.asked.isEmpty { can.append(.hang) }
         if left.offs > 0, dictation.view.offered { can.append(.off) }
-        let state = "\(left) \(spoken) \(pressed) \(refusedSincePress) \(bench.text)|\(bench.sent)|\(home.takesSpeech) \(bench.rests) "
+        if left.leaves > 0 { can.append(.leave) }
+        let state = "\(left) \(bench.hold != nil) \(spoken) \(pressed) \(refusedSincePress) \(bench.text)|\(bench.sent)|\(home.takesSpeech) \(bench.rests) "
             + "\(home.asked.map { Bench.piece($0.pcm) }) \(dictation.view.offered) \(dictation.listening != nil) \(dictation.sends != nil) "
             + "\(dictation.pieces.kept.map { "\($0.number)\($0.refused?.rawValue ?? "")\($0.tried)" })"
         let done = missing == 0 && dictation.listening == nil
@@ -202,17 +213,44 @@ import Testing
         #expect(bench.text == "word0 " && !bench.dictation.waits(.message) && bench.home.asked.isEmpty)
     }
 
-    /// A card that left the screen takes its words in the draft the session keeps; a field that is gone leaves them to the
-    /// message box.
+    /// A card that left the screen takes its words in the draft the session keeps. The message box takes its own at its
+    /// cursor once it is back, and those of a field that is gone after what it holds.
     @Test func wordsOutliveTheirFieldsView() async {
-        for kept in [true, false] {
-            let bench = Bench(.reply(card: "a"))
-            if kept { bench.home.kept[bench.field] = "Yes." }
-            await bench.listen()
-            bench.speak(0, samples: 2)
-            bench.dictation.closes(bench.field, 1); await bench.settle(); await bench.answer()
-            #expect(bench.home.kept[bench.field] == (kept ? "Yes. word0 " : nil))
-            #expect(bench.dictation.takeLoose() == (kept ? "" : "word0 ") && bench.dictation.takeLoose().isEmpty)
+        for (field, kept) in [(PhoneSpokenField.reply(card: "a"), true), (.reply(card: "a"), false), (.message, false)] {
+            let bench = Bench(field)
+            var box = "Hello"
+            if field != .message { _ = bench.dictation.opens(.message, .init(read: { box }, write: { box = $0 })) }
+            if kept { bench.home.kept[field] = "Yes." }
+            bench.text = "Ship on Friday"
+            await bench.listen(caret: kept ? nil : 4)
+            bench.speak(0); await bench.settle()
+            bench.speak(1, samples: 2)
+            bench.leave(); await bench.settle()
+            #expect(bench.dictation.listening == nil && bench.dictation.adrift == (kept || field == .message ? [] : [field]))
+            await bench.answer(); await bench.answer()
+            #expect(bench.home.kept[field] == (kept ? "Yes. word0 word1 " : nil))
+            #expect(box == (kept || field == .message ? "Hello" : "Hello\n\nword0 word1 ") && bench.text == "Ship on Friday")
+            #expect(bench.dictation.waits(field) == (field == .message))
+            bench.come()
+            #expect(bench.text == (field == .message ? "Ship word0 word1 on Friday" : "Ship on Friday") && !bench.dictation.waits(field))
+            await bench.end()
+        }
+    }
+
+    /// Home, its message box alone or the panel goes out of sight: a field there ends and keeps its words, and others go on.
+    @Test func aFieldOutOfSightStopsListening() async {
+        for (field, home, box, panel) in [(PhoneSpokenField.reply(card: "a"), true, false, false), (.message, true, true, false),
+                                          (.steer(task: "t"), false, false, true)] {
+            for (hides, ends) in [(0, home), (1, box), (2, panel)] {
+                let bench = Bench(field)
+                await bench.listen()
+                bench.speak(0, samples: 2)
+                bench.dictation.hides(home: false, box: false, panel: false)
+                #expect(bench.dictation.listening == field)
+                bench.dictation.hides(home: hides == 0, box: hides == 1, panel: hides == 2); await bench.settle()
+                #expect((bench.dictation.listening == nil) == ends && bench.dictation.pieces.waits(field) == ends, "\(field) \(hides)")
+                await bench.end()
+            }
         }
     }
 

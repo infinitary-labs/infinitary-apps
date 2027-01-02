@@ -17,8 +17,7 @@ import kotlin.math.roundToInt
 
 /**
  * Outside request #3449, the iPhone's `PhoneDictationTests`: answers spoken on a phone lost words and said things twice.
- * Each piece of a recording gives its words once and in order, and Send waits for them all (docs/android.md, "Dictation
- * that keeps listening").
+ * Each piece of a recording gives its words once and in order, and Send waits for them all (docs/android/dictation.md).
  */
 class PhoneDictationTest {
     @Before fun words() = EnglishWords.use()
@@ -68,8 +67,12 @@ class PhoneDictationTest {
         // Four samples are a piece, and no stretch is a pause.
         val dictation = PhoneDictation(scope, home, again = { CompletableDeferred<Unit>().also(resting::add).await() }, cutter = { PhoneRecordingPieces(4, 4) })
         val place = PhoneDictation.Place({ text }, { text = it }, { sent += text; text = "" })
+        /** The view that keeps the field is there; it leaves with the field's text kept. */
+        var here = false; private set
+        fun come() { here = true; dictation.opens(field, place); settle() }
+        fun leave() { here = false; dictation.closes(field, place); settle() }
         init {
-            dictation.opens(field, place)
+            come()
             dictation.heard(PhoneDictationView(offered = true, modelReady = true))
         }
         fun settle() = scheduler.runCurrent()
@@ -89,8 +92,8 @@ class PhoneDictationTest {
         }
     }
 
-    private enum class Event { Speak, Check, Send, Write, Fail, Drop, Hang, Back, Rest, Off, On, TryAgain }
-    private data class Budget(val pieces: Int = 3, val drops: Int = 1, val hangs: Int = 1, val fails: Int = 2, val offs: Int = 1)
+    private enum class Event { Speak, Check, Send, Write, Fail, Drop, Hang, Back, Rest, Off, On, TryAgain, Leave, Come }
+    private data class Budget(val pieces: Int = 3, val drops: Int = 1, val hangs: Int = 1, val fails: Int = 2, val offs: Int = 1, val leaves: Int = 1)
     private class Reached(val state: String, val can: List<Event>, val done: Boolean)
 
     /** Plays `trace` from the start and says the state it reaches and what can happen there. */
@@ -117,6 +120,9 @@ class PhoneDictationTest {
                 }
                 Event.On -> dictation.heard(PhoneDictationView(offered = true, modelReady = true))
                 Event.TryAgain -> dictation.tryAgain(bench.field)
+                // A press of Send whose words had not all come goes with the view.
+                Event.Leave -> { left = left.copy(leaves = left.leaves - 1); bench.leave(); if (bench.sent.isEmpty()) pressed = false }
+                Event.Come -> bench.come()
             }
             bench.settle()
             if (pressed && dictation.shown.value.refusal(bench.field) != null) refusedSincePress = true
@@ -137,14 +143,16 @@ class PhoneDictationTest {
             if (bench.rests > 0) add(Event.Rest)
             if (!shown.view.offered) add(Event.On)
             if (shown.refusal(bench.field) != null) add(Event.TryAgain)
+            if (!bench.here) add(Event.Come)
             assertTrue("a piece nobody sends again $after", missing == 0 || isNotEmpty())
             if (shown.listening != null) { if (spoken < left.pieces) add(Event.Speak); add(Event.Check); add(Event.Send) }
             if (left.fails > 0 && home.asked.isNotEmpty()) add(Event.Fail)
             if (left.drops > 0 && home.takesSpeech) add(Event.Drop)
             if (left.hangs > 0 && home.asked.isNotEmpty()) add(Event.Hang)
             if (left.offs > 0 && shown.view.offered) add(Event.Off)
+            if (left.leaves > 0) add(Event.Leave)
         }
-        val state = "$left $spoken $pressed $refusedSincePress ${bench.text}|${bench.sent}|${home.takesSpeech} ${bench.rests} " +
+        val state = "$left ${bench.here} $spoken $pressed $refusedSincePress ${bench.text}|${bench.sent}|${home.takesSpeech} ${bench.rests} " +
             "${home.asked.map { Bench.piece(it.pcm) }} ${shown.view.offered} ${shown.listening != null} ${dictation.sends != null} " +
             "${dictation.pieces.kept.map { "${it.number}${it.refused}${it.tried}" }}"
         bench.end()
@@ -213,18 +221,50 @@ class PhoneDictationTest {
         assertTrue(bench.text == "word0 " && !bench.dictation.shown.value.waits(PhoneSpokenField.Message) && bench.home.asked.isEmpty())
     }
 
-    /** A card that left the screen takes its words in the draft the session keeps; a field that is gone leaves them to the message box. */
+    /**
+     * A card that left the screen takes its words in the draft the session keeps. The message box takes its own at its
+     * cursor once it is back, and those of a field that is gone after what it holds.
+     */
     @Test fun wordsOutliveTheirFieldsView() {
-        for (kept in listOf(true, false)) {
-            val bench = Bench(PhoneSpokenField.Reply("a"))
-            if (kept) bench.home.kept[bench.field] = "Yes."
-            bench.listen()
-            bench.speak(0, samples = 2)
-            bench.dictation.closes(bench.field, bench.place); bench.settle(); bench.answer()
-            assertEquals(if (kept) "Yes. word0 " else null, bench.home.kept[bench.field])
-            assertEquals(if (kept) "" else "word0 ", bench.dictation.takeLoose())
-            assertEquals("", bench.dictation.takeLoose())
+        val reply = PhoneSpokenField.Reply("a")
+        for ((field, kept) in listOf(reply to true, reply to false, PhoneSpokenField.Message to false)) {
+            val bench = Bench(field)
+            val own = field == PhoneSpokenField.Message
+            var box = "Hello"
+            if (!own) bench.dictation.opens(PhoneSpokenField.Message, PhoneDictation.Place({ box }, { box = it }))
+            if (kept) bench.home.kept[field] = "Yes."
+            bench.text = "Ship on Friday"
+            bench.listen(caret = if (kept) null else 4)
+            bench.speak(0)
+            bench.speak(1, samples = 2)
+            bench.leave()
+            assertEquals(null, bench.dictation.shown.value.listening)
+            assertEquals(if (kept || own) emptyList() else listOf(field), bench.dictation.adrift())
+            bench.answer(); bench.answer()
+            assertEquals(if (kept) "Yes. word0 word1 " else null, bench.home.kept[field])
+            assertEquals(if (kept || own) "Hello" else "Hello\n\nword0 word1 ", box)
+            assertTrue(bench.text == "Ship on Friday" && bench.dictation.shown.value.waits(field) == own)
+            bench.come()
+            assertEquals(if (own) "Ship word0 word1 on Friday" else "Ship on Friday", bench.text)
+            assertTrue(!bench.dictation.shown.value.waits(field))
         }
+    }
+
+    /** Home, its message box alone or the panel goes out of sight: a field there ends and keeps its words, and others go on. */
+    @Test fun aFieldOutOfSightStopsListening() {
+        // Which of Home, its box and the panel going out of sight ends each.
+        for ((field, by) in listOf(PhoneSpokenField.Reply("a") to setOf(0), PhoneSpokenField.Message to setOf(0, 1), PhoneSpokenField.Steer("t") to setOf(2)))
+            for (hides in 0..2) {
+                val ends = hides in by
+                val bench = Bench(field)
+                bench.listen()
+                bench.speak(0, samples = 2)
+                bench.dictation.hides(home = false, box = false, panel = false)
+                assertEquals(field, bench.dictation.shown.value.listening)
+                bench.dictation.hides(home = hides == 0, box = hides == 1, panel = hides == 2); bench.settle()
+                assertEquals("$field $hides", ends, bench.dictation.shown.value.listening == null)
+                assertEquals("$field $hides", ends, bench.home.asked.isNotEmpty())
+            }
     }
 
     @Test fun aMicrophoneThatStaysShutSaysWhyAndGivesItBack() {

@@ -28,6 +28,8 @@ extension PhoneLayout {
 
         /// Whether Home's card and message box wait under the keyboard, hidden, while a panel's field types.
         var homeWaits: Bool { if case .panelTyping = self { true } else { false } }
+        /// Whether the panel waits there while Home types.
+        var panelWaits: Bool { if case .typing = self { true } else { false } }
     }
 
     /// The fold that runs across a window regular both ways and taller than wide, as on a Duo open on its side, inside

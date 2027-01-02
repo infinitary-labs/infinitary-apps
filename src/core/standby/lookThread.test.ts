@@ -1,10 +1,17 @@
 import { mkdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { countTurns } from "../../../tests/helpers/countTurns";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { listRecord } from "../homeMove/record";
-import { LookThread, recordLooksHere, recordPlaces, type SeenFile } from "./lookThread";
+import {
+  CHANGED_PER_MESSAGE,
+  LookThread,
+  recordLooksHere,
+  recordPlaces,
+  type SeenFile,
+} from "./lookThread";
 
 /**
  * A record shaped as a home's: its databases with their sidecars, a task's
@@ -121,6 +128,28 @@ describe("the record's thread", () => {
       await looks.look(PAGES, (paths) => found.push(...paths));
       expect(found).toEqual(["fleet/personal/notes.md"]);
     } finally {
+      looks.close();
+    }
+  });
+
+  // Every message already there is read in one turn: a tree's files, sent all at once, held the main thread.
+  it("hands over what a look found a part a turn, never the next before the main thread's other work had its turn", async () => {
+    const { userData, claudeDir } = record();
+    const world = join(userData, "crewmates", "t1", "evidence", "world");
+    mkdirSync(world, { recursive: true });
+    const looks = new LookThread(recordPlaces(userData, claudeDir), () => {});
+    const turns = countTurns();
+    try {
+      await looks.list(PAGES);
+      const made = CHANGED_PER_MESSAGE * 4 + 1;
+      for (let file = 0; file < made; file++) writeFileSync(join(world, `${file}.ts`), "");
+      const parts: { turn: number; paths: string[] }[] = [];
+      await looks.look(PAGES, (paths) => parts.push({ turn: turns.now(), paths }));
+      expect(new Set(parts.flatMap((part) => part.paths)).size).toBe(made);
+      expect(Math.max(...parts.map((part) => part.paths.length))).toBe(CHANGED_PER_MESSAGE);
+      expect(new Set(parts.map((part) => part.turn)).size).toBe(parts.length);
+    } finally {
+      turns.stop();
       looks.close();
     }
   });

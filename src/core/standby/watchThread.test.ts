@@ -1,8 +1,10 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { countTurns } from "../../../tests/helpers/countTurns";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { SKIPPED_IN_TASK } from "../homeMove/record";
+import { CHANGED_PER_MESSAGE } from "./lookThread";
 import { type WatchHeard, type WatchPlace, WatchThread, watchHere } from "./watchThread";
 
 /**
@@ -128,3 +130,82 @@ describe.each(ways)("the watch on tasks' folders %s", (_way, open) => {
     expect(opened.failed).toEqual([]);
   });
 });
+
+describe.skipIf(process.platform !== "linux")(
+  "the watch's own thread, which only a Linux home opens",
+  () => {
+    // Every message already there is read in one turn: a removed tree's names, sent all at once, held the main thread.
+    it.each([
+      ["files in the watched folder", false],
+      ["the watched folder itself, which ends the thread", true],
+    ])(
+      "names a large removal a part a turn, never the next before the main thread's other work had its turn: %s",
+      async (_what, whole) => {
+        const crewmates = tasksFolder();
+        const files: string[] = [];
+        // Few enough that Linux keeps every event of the removal, up to four a file, until the thread reads it.
+        for (let file = 0; file < CHANGED_PER_MESSAGE * 3; file++)
+          files.push(join(crewmates, "t1", "evidence", `run-${file}.log`));
+        for (const abs of files) writeFileSync(abs, "ok\n");
+        const opened: Opened = { heard: new Set(), lost: 0, failed: [] };
+        const turns = countTurns();
+        closing.push(turns.stop);
+        const parts: { turn: number; paths: number }[] = [];
+        let removed = false;
+        let held = false;
+        const into = heardInto(opened);
+        const thread = new WatchThread(
+          [{ dir: crewmates, recursive: true, inTasks: true }],
+          [...SKIPPED_IN_TASK],
+          {
+            ...into,
+            touched: (paths) => {
+              parts.push({ turn: turns.now(), paths: paths.length });
+              into.touched(paths);
+              if (!removed || held) return;
+              // Held once while the thread runs on: a part it sent unasked is then there for this same turn, however the two happen to run.
+              held = true;
+              Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
+            },
+          },
+          (why) => opened.failed.push(why),
+        );
+        closing.push(() => thread.close());
+        await heardWrite(opened, join(crewmates, "t1", "evidence", "first.log"));
+        opened.heard.clear();
+        if (whole) rmSync(crewmates, { recursive: true });
+        else for (const abs of files) rmSync(abs);
+        removed = true;
+        await vi.waitFor(
+          () => expect(files.filter((abs) => !opened.heard.has(abs))).toHaveLength(0),
+          {
+            interval: 10,
+          },
+        );
+        expect(Math.max(...parts.map((part) => part.paths))).toBeLessThanOrEqual(
+          CHANGED_PER_MESSAGE,
+        );
+        expect(new Set(parts.map((part) => part.turn)).size).toBe(parts.length);
+        await vi.waitFor(() =>
+          expect(opened.failed).toEqual(whole ? ["the watch thread ended (0)"] : []),
+        );
+      },
+    );
+
+    it("ends once none of its folders could be watched, so the stream opens it again", async () => {
+      const opened: Opened = { heard: new Set(), lost: 0, failed: [] };
+      const gone = join(scratchDir("infinitary-watch-thread-gone-"), "crewmates");
+      const ended = new Promise<string>((resolve) => {
+        const thread = new WatchThread(
+          [{ dir: gone, recursive: true, inTasks: true }],
+          [...SKIPPED_IN_TASK],
+          heardInto(opened),
+          resolve,
+        );
+        closing.push(() => thread.close());
+      });
+      expect(await ended).toContain("ended");
+      expect(opened.failed).toHaveLength(1);
+    });
+  },
+);

@@ -1,12 +1,16 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { StandbyOrderChannel, StandbyView } from "@shared/standby";
-import { expect, it, onTestFinished, vi } from "vitest";
+import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { openDatabase } from "../storage/db";
 import { keptJobsAt, readKeptJobs } from "../tasks/keptJobs";
 import { STANDBY_COPY, STANDBY_DIR, StandbyKeeper } from "./keeper";
 import { StandbyStream } from "./stream";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 /**
  * Kept running lists every kept job under the computer it runs on, after a
@@ -112,28 +116,43 @@ it("carries the record of kept jobs in a copy, in its full copy and as it change
   });
 }, 20_000);
 
-it("keeps the record of kept jobs off a copy on a computer from before, until it lists the change", async () => {
-  let speaks = false;
-  const { stream, task, keep, holds, inSync, copiedLabels, comesBack } = homeWithCopy(() => speaks);
-  stream.start();
-  stream.name("mac-mini", true);
-  await inSync();
-  expect(holds("crewmates", "t1", "transcript.jsonl")).toBe(true);
-  expect(holds("kept", "jobs.json")).toBe(false);
+it.each([
+  ["a moment ago", 0],
+  // Longer than a tick of the disk's clock, so the home knows the record as one that stands unchanged.
+  ["long ago", 10_000],
+])(
+  "keeps the record of kept jobs off a copy on a computer from before, until it lists the change, the last job kept %s",
+  async (_when, aheadMs) => {
+    const now = Date.now.bind(Date);
+    vi.spyOn(Date, "now").mockImplementation(() => now() + aheadMs);
+    let speaks = false;
+    const { stream, task, keep, holds, inSync, copiedLabels, comesBack } = homeWithCopy(
+      () => speaks,
+    );
+    stream.start();
+    stream.name("mac-mini", true);
+    await inSync();
+    expect(holds("crewmates", "t1", "transcript.jsonl")).toBe(true);
+    expect(holds("kept", "jobs.json")).toBe(false);
 
-  keep("t2", "weekly sync");
-  writeFileSync(join(task, "card.html"), "<p>after the keep</p>");
-  await stream.rescan();
-  stream.flush();
-  await vi.waitFor(() => expect(holds("crewmates", "t1", "card.html")).toBe(true), {
-    timeout: 8_000,
-  });
-  expect(holds("kept", "jobs.json")).toBe(false);
+    keep("t2", "weekly sync");
+    writeFileSync(join(task, "card.html"), "<p>after the keep</p>");
+    await stream.rescan();
+    stream.flush();
+    await vi.waitFor(() => expect(holds("crewmates", "t1", "card.html")).toBe(true), {
+      timeout: 8_000,
+    });
+    expect(holds("kept", "jobs.json")).toBe(false);
 
-  // Updated, it lists the change at its next hello, and its copy takes the record then.
-  speaks = true;
-  await comesBack();
-  await vi.waitFor(() => expect(copiedLabels()).toEqual(["nightly photo backup", "weekly sync"]), {
-    timeout: 8_000,
-  });
-}, 30_000);
+    // Updated, it lists the change at its next hello, and its copy takes the record then.
+    speaks = true;
+    await comesBack();
+    await vi.waitFor(
+      () => expect(copiedLabels()).toEqual(["nightly photo backup", "weekly sync"]),
+      {
+        timeout: 8_000,
+      },
+    );
+  },
+  30_000,
+);

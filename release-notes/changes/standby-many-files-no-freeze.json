@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "standby-many-files-no-freeze",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Your first mate no longer freezes while a task makes or deletes many files and another computer keeps a copy",
+      "body": "When another computer keeps a copy of your first mate and a task makes or deletes many thousands of files, such as whole copies of a project, your first mate now keeps answering. Before, it could freeze for seconds at a time until the copy had caught up.",
+      "noPicture": "No screen changes: your first mate keeps answering while the copy catches up.",
+      "noDocsSite": "The docs site's page on keeping a copy says it takes each change your first mate saves; this fix makes that hold without freezing your first mate, and docs/devices.md records how.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

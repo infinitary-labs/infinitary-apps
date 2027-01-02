@@ -164,21 +164,31 @@ function recordLooks(fs, path, places) {
 }
 `;
 
-/** How many changed paths cross in one message, so a look that found many never holds the main thread to read them all. */
-export const CHANGED_PER_MESSAGE = 4096;
+/**
+ * How many changed paths cross in one message, and how many the main thread
+ * reads in one turn: a thread sends the next message only once the last was
+ * read, since every message already there is read in the same turn.
+ */
+export const CHANGED_PER_MESSAGE = 1024;
 
 const THREAD = `
 const { parentPort, workerData } = require("node:worker_threads");
 const looks = recordLooks(require("node:fs"), require("node:path"), workerData);
+const found = new Map();
+function tell(id) {
+  const changed = found.get(id).splice(-${CHANGED_PER_MESSAGE});
+  if (changed.length) return parentPort.postMessage({ id, changed });
+  found.delete(id);
+  parentPort.postMessage({ id, files: looks.size() });
+}
 parentPort.on("message", (order) => {
+  if (order.kind === "more") return tell(order.id);
   if (order.kind === "seen") return looks.seen(order.files);
   if (order.kind === "list") return parentPort.postMessage({ id: order.id, files: looks.list(order.pages) });
   if (order.kind === "bytes") return parentPort.postMessage({ id: order.id, bytes: looks.bytes() });
   if (order.kind === "look") {
-    const changed = looks.look(order.pages);
-    for (let at = 0; at < changed.length; at += ${CHANGED_PER_MESSAGE})
-      parentPort.postMessage({ id: order.id, changed: changed.slice(at, at + ${CHANGED_PER_MESSAGE}) });
-    parentPort.postMessage({ id: order.id, files: looks.size() });
+    found.set(order.id, looks.look(order.pages));
+    tell(order.id);
   }
 });
 `;
@@ -222,6 +232,9 @@ export class LookThread {
         if (!waiting) return;
         if (message.changed) {
           waiting.changed?.(message.changed);
+          setImmediate(() => {
+            if (!this.ended) this.thread.postMessage({ kind: "more", id: message.id });
+          });
           return;
         }
         this.waiting.delete(message.id);

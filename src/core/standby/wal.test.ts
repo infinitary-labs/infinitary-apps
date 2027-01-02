@@ -61,6 +61,23 @@ it("reads a few new frames of a log that was large once, not its whole file", ()
   db.close();
 });
 
+it("looks at a log with nothing new again and again without taking memory for each look", () => {
+  const { db, wal } = database(4096);
+  db.prepare("INSERT INTO notes (text) VALUES (?)").run("one note");
+  const first = readWal(wal, null);
+  if (first.kind !== "frames") throw new Error(first.kind);
+
+  const asked = [vi.spyOn(Buffer, "allocUnsafe"), vi.spyOn(Buffer, "alloc")];
+  asked.push(vi.spyOn(Buffer, "allocUnsafeSlow"));
+  for (let look = 0; look < 100; look++)
+    expect(readWal(wal, first.place)).toMatchObject({ kind: "frames", written: 0 });
+  const bytes = asked.flatMap((each) => each.mock.calls).reduce((sum, [size]) => sum + size, 0);
+  for (const each of asked) each.mockRestore();
+  expect(bytes).toBeGreaterThan(0);
+  expect(bytes).toBeLessThan(100_000);
+  db.close();
+});
+
 // The rule (docs/devices.md, "One numbered stream"): a read gives each page
 // the whole commits after its place wrote, as the last of them left it, and
 // nothing of a commit that is not whole; it ends at the first frame that is

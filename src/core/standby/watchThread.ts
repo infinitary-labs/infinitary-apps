@@ -71,43 +71,63 @@ function openWatches(fs, path, places, skipped, persistent, heard) {
 }
 `;
 
-/** How long names gather while the watch's thread still reads what the system named; the next name after that sends them. */
+/** How long names gather while the watch's thread still reads what the system named; the next name after that sends some. */
 const TELL_MS = 100;
 
 /**
- * Names each touched path once per turn of the thread's loop, in messages
- * of at most \`CHANGED_PER_MESSAGE\` paths: a removal of a large folder names
- * every entry in it, and one message per entry, or one with all of them,
- * would hold the main thread to read it.
+ * Names each touched path once per message, at most \`CHANGED_PER_MESSAGE\`
+ * in one, and the next only once the main thread read the last: a removal of
+ * a large folder names every entry in it, and one message per entry, or all
+ * of them at once, would hold the main thread to read them.
  *
- * A turn ends only once the system has nothing more to name, and Node goes
- * over every entry it tracks for each one removed, so a removal of 20,000
- * entries is one turn of 4 s on a quiet computer and 30 on a busy one. The
- * thread's timers and immediates wait for its end, but a message leaves at
- * once, so names that gathered for \`TELL_MS\` are sent inside the turn.
+ * A turn of this thread ends only once the system has nothing more to name,
+ * and Node goes over every entry it tracks for each one removed, so a removal
+ * of 20,000 entries is one turn of 4 s on a quiet computer and 30 on a busy
+ * one. The thread's timers, immediates and listeners wait for its end, but a
+ * message leaves at once, so each \`TELL_MS\` within a turn the thread looks
+ * itself whether the last was read, and sends the next.
  */
 const THREAD = `
-const { parentPort, workerData } = require("node:worker_threads");
-let batch = new Set();
+const { parentPort, receiveMessageOnPort, workerData } = require("node:worker_threads");
+const batch = new Set();
 let since = 0;
+let unread = false;
 let ending = false;
 function send() {
-  const paths = [...batch];
-  batch = new Set();
-  for (let at = 0; at < paths.length; at += ${CHANGED_PER_MESSAGE})
-    parentPort.postMessage({ kind: "touched", paths: paths.slice(at, at + ${CHANGED_PER_MESSAGE}) });
+  if (unread) return;
+  if (batch.size === 0) return parentPort.unref();
+  const paths = [];
+  for (const abs of batch) {
+    batch.delete(abs);
+    if (paths.push(abs) === ${CHANGED_PER_MESSAGE}) break;
+  }
+  unread = true;
+  parentPort.ref();
+  parentPort.postMessage({ kind: "touched", paths });
+}
+function read() {
+  unread = false;
+  send();
 }
 function turnEnded() {
   ending = false;
   send();
 }
+parentPort.on("message", read);
+// A listener keeps the thread alive, and one whose watches are all gone must end to be opened again.
+// Only a part not yet read holds it, since the names still here would end with the thread.
+parentPort.unref();
 // Persistent: the thread's own loop lives only as long as its watches keep it, and the main thread unrefs the thread.
 openWatches(require("node:fs"), require("node:path"), workerData.places, workerData.skipped, true, {
   touched(abs) {
     const now = performance.now();
     if (batch.size === 0) since = now;
     batch.add(abs);
-    if (now - since >= ${TELL_MS}) send();
+    if (now - since >= ${TELL_MS}) {
+      since = now;
+      if (unread && receiveMessageOnPort(parentPort)) unread = false;
+      send();
+    }
     if (ending) return;
     ending = true;
     setImmediate(turnEnded);
@@ -186,8 +206,12 @@ export class WatchThread {
           | { kind: "failed" | "broke"; dir: string; why: string },
       ) => {
         if (this.ended) return;
-        if (message.kind === "touched") heard.touched(message.paths);
-        else if (message.kind === "lost") heard.lost();
+        if (message.kind === "touched") {
+          heard.touched(message.paths);
+          setImmediate(() => {
+            if (!this.ended) this.thread.postMessage("read");
+          });
+        } else if (message.kind === "lost") heard.lost();
         else if (message.kind === "broke") heard.broke?.(message.dir, message.why);
         else heard.failed(message.dir, message.why);
       },

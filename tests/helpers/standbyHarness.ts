@@ -113,6 +113,7 @@ export function stream(
 ) {
   const listeners = new Set<(deviceId: string) => void>();
   let views: StandbyView[] = [];
+  let told = 0;
   let gone = false;
   const underWay = new Set<Promise<unknown>>();
   const stagingDir = join(scratchDir("infinitary-standby-staging-"), "standby-stream");
@@ -177,6 +178,7 @@ export function stream(
     },
     emit: (next) => {
       views = next;
+      told += 1;
     },
     log: (line) => process.env.STANDBY_DEBUG && console.log(line),
     // The record's thread of watches loads its own `node:fs`, which `unwatched` never reaches, so it runs only where a test asks for it.
@@ -195,6 +197,8 @@ export function stream(
       there.reach = reach;
       for (const listener of listeners) listener(there.id);
     },
+    /** How many times the stream told every window how its copies stand. */
+    told: () => told,
     /** The home stops as one that dies does: nothing more reaches a copy once each order under way has landed. */
     stop: async () => {
       gone = true;

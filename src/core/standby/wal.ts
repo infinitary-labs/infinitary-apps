@@ -31,6 +31,13 @@ const MAGIC_BIG = 0x377f0683;
  */
 const PIECE_BYTES = 256 * 1024;
 
+/**
+ * The one piece every reading fills in turn: a burst of files has the logs
+ * looked at thousands of times in seconds, and a piece of its own for each
+ * look keeps the engine cleaning up memory in the home's main thread.
+ */
+const sharedPiece = Buffer.allocUnsafeSlow(PIECE_BYTES);
+
 /** Where a reading of one log stopped: the next read starts there. */
 export type WalPlace = {
   salt1: number;
@@ -108,7 +115,7 @@ function readAt(fd: number, offset: number, into: Buffer): Buffer {
 
 /** The bytes from `offset` to the file's end, cut into whole frames; each is good until the next is asked for. */
 function* framesFrom(fd: number, offset: number, frameBytes: number): Generator<Buffer> {
-  const piece = Buffer.allocUnsafe(Math.floor(PIECE_BYTES / frameBytes) * frameBytes);
+  const piece = sharedPiece.subarray(0, Math.floor(PIECE_BYTES / frameBytes) * frameBytes);
   for (let from = offset; ; from += piece.length) {
     const read = readAt(fd, from, piece);
     for (let at = 0; at + frameBytes <= read.length; at += frameBytes)

@@ -10,6 +10,7 @@ import { ANSWER_CHANGED, answerChangedEvent, lookAtAnswer } from "../answerWatch
 import type { IntegrationActionSpec, IntegrationBinding } from "../binding";
 import { forgeScope } from "../scopes";
 import { forgeWatchAnswer, forgeWatchFilters, forgeWatchRead } from "./forgeWatch";
+import { COMMENT_RECEIVED, GITHUB_COMMENT_EVENTS, lookForComments } from "./githubComments";
 import { GITHUB_RELEASE_EVENTS, lookForReleases, RELEASE_PUBLISHED } from "./githubReleases";
 import { GITHUB_RUN_EVENTS, lookForRuns, type MovedRepositories } from "./githubRuns";
 
@@ -297,7 +298,9 @@ export function githubIntegration(
             ...(readForLook || watch
               ? {
                   events: [
-                    ...(readForLook ? [...GITHUB_RUN_EVENTS, ...GITHUB_RELEASE_EVENTS] : []),
+                    ...(readForLook
+                      ? [...GITHUB_RUN_EVENTS, ...GITHUB_RELEASE_EVENTS, ...GITHUB_COMMENT_EVENTS]
+                      : []),
                     ...(watch ? [watch] : []),
                   ],
                 }
@@ -329,9 +332,12 @@ export function githubIntegration(
             const read = (input: GithubReadInput) => readForLook(input, signIn(key));
             const seen = moved.get(key) ?? new Map();
             moved.set(key, seen);
-            return event === RELEASE_PUBLISHED
-              ? lookForReleases(read, cursor, filter, now, seen)
-              : lookForRuns(read, event, cursor, filter, now, seen);
+            const viewer = options.signIns.loginOf(key) ?? "";
+            if (event === RELEASE_PUBLISHED)
+              return lookForReleases(read, cursor, filter, now, seen);
+            if (event === COMMENT_RECEIVED)
+              return lookForComments(read, cursor, filter, now, viewer, seen);
+            return lookForRuns(read, event, cursor, filter, now, seen);
           },
         }
       : {}),

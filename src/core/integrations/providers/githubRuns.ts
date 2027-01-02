@@ -90,7 +90,12 @@ export const REPOSITORY = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
 export async function get(read: GithubLookRead, path: string) {
   const text = await read({ path });
-  let answer: { status?: number; body?: unknown; nextPath?: string | null };
+  let answer: {
+    status?: number;
+    body?: unknown;
+    nextPath?: string | null;
+    pollIntervalSeconds?: number;
+  };
   try {
     answer = JSON.parse(text);
   } catch {
@@ -98,18 +103,20 @@ export async function get(read: GithubLookRead, path: string) {
   }
   if (typeof answer.status !== "number" || answer.status >= 300)
     throw new Error(`GitHub answered ${answer.status ?? "nothing"} for ${path}.`);
-  return answer as { status: number; body: unknown; nextPath?: string | null };
+  return { ...answer, status: answer.status };
 }
 
-async function every<T>(
+export async function every<T>(
   read: GithubLookRead,
   path: string,
   items: (body: unknown) => T[] | undefined,
+  observed?: (page: Awaited<ReturnType<typeof get>>) => void,
 ): Promise<T[]> {
   const all: T[] = [];
   let next: string | null | undefined = path;
   while (next) {
     const page = await get(read, next);
+    observed?.(page);
     all.push(...(items(page.body) ?? []));
     next = page.nextPath;
   }

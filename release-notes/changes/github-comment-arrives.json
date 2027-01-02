@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "github-comment-arrives",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Start an automation when a GitHub comment arrives",
+      "body": "An automation can now listen for a comment on an issue or pull request you take part in. Choose When something happens, then A comment arrives. Name a repository to narrow the rule to threads you take part in there. Leave it blank to hear from all repositories. The rule tells you about new conversation comments, review bodies and line comments when their reviews are submitted. It skips comments you wrote.",
+      "picture": {
+        "dark": "github-comment-arrives-dark.webp",
+        "light": "github-comment-arrives-light.webp",
+        "alt": "Settings, Automation, a new automation set to When something happens and A comment arrives in GitHub, with an empty repository field that says the rule listens only to threads you take part in."
+      },
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

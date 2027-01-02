@@ -139,6 +139,7 @@ export {
 } from "./presentation";
 export type { RemoteHost } from "./projects";
 export { remoteProjectsText } from "./projects";
+export { isEmptyCommentedShell } from "./providers/github/comments";
 export { conditionalGets } from "./providers/github/conditionalGets";
 export { githubLimitOf } from "./providers/github/failures";
 export { githubApiBaseUrl } from "./providers/github/githubForge";

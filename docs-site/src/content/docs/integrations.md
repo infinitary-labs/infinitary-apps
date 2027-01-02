@@ -471,6 +471,7 @@ Some connections tell when something happens, and an automation can wait for it.
 An open row lists these marked **tells**.
 
 - GitHub: **A workflow run fails**, **A workflow run finishes** and **A workflow run succeeds**, in a repository you name, and **A release is published** there, from a version you name or any new one.
+- GitHub: **A comment arrives** starts a rule when someone else comments on an issue or pull request you take part in. Name a repository to limit the rule to threads you take part in there, or leave the field blank to listen across repositories.
 - Gmail: **A message arrives**.
 - Calendar: **A calendar event changes**.
 - An MCP server that offers it: **A resource changed**.

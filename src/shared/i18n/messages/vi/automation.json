@@ -53,6 +53,7 @@
   "automationWhenDaily": "Hằng ngày lúc {times}",
   "automationWhenEventAnswerChanged": "Khi câu trả lời của nó thay đổi trong {integration}",
   "automationWhenEventCalendarChanged": "Khi một sự kiện lịch thay đổi trong {integration}",
+  "automationWhenEventCommentReceived": "Khi có bình luận đến trong {integration}",
   "automationWhenEventDiscordDirectMessage": "Khi bạn nhắn tin trực tiếp cho bot trong {integration}",
   "automationWhenEventDiscordMentioned": "Khi có người nhắc đến bạn hoặc bot trong {integration}",
   "automationWhenEventDiscordMessagePosted": "Khi một tin nhắn được đăng trong một kênh, luồng hoặc diễn đàn trong {integration}",

@@ -53,6 +53,7 @@
   "automationWhenDaily": "每天 {times}",
   "automationWhenEventAnswerChanged": "{integration} 中其回答有所變化時",
   "automationWhenEventCalendarChanged": "{integration} 中行事曆活動變更時",
+  "automationWhenEventCommentReceived": "{integration} 中收到評論時",
   "automationWhenEventDiscordDirectMessage": "你在 {integration} 中私訊機器人時",
   "automationWhenEventDiscordMentioned": "{integration} 中有人提及你或機器人時",
   "automationWhenEventDiscordMessagePosted": "{integration} 中有訊息發到頻道、討論串或論壇時",

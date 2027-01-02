@@ -471,6 +471,7 @@ Manche Verbindungen melden, wenn etwas passiert, und eine Automatisierung kann d
 Eine geöffnete Zeile listet diese mit der Markierung **meldet**.
 
 - GitHub: **Ein Workflow-Lauf schlägt fehl**, **Ein Workflow-Lauf endet** und **Ein Workflow-Lauf ist erfolgreich**, in einem Repository, das du nennst, und dort **Ein Release wird veröffentlicht**, ab einer Version, die du nennst, oder jedes neue.
+- GitHub: **Ein Kommentar trifft ein** startet eine Regel, wenn jemand anderes ein Issue oder einen Pull Request kommentiert, an dem du teilnimmst. Gib ein Repository an, um die Regel auf deine Threads dort zu beschränken, oder lass das Feld leer, um alle Repositories einzubeziehen.
 - Gmail: **Eine Nachricht kommt an**.
 - Kalender: **Ein Kalendertermin ändert sich**.
 - Ein MCP-Server, der es anbietet: **Eine Ressource hat sich geändert**.

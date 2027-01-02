@@ -57,6 +57,7 @@
   "automationWhenDaily": "Every day at {times}",
   "automationWhenEventAnswerChanged": "When its answer changes in {integration}",
   "automationWhenEventCalendarChanged": "When a calendar event changes in {integration}",
+  "automationWhenEventCommentReceived": "When a comment arrives in {integration}",
   "automationWhenEventDiscordDirectMessage": "When you message the bot directly in {integration}",
   "automationWhenEventDiscordMentioned": "When someone mentions you or the bot in {integration}",
   "automationWhenEventDiscordMessagePosted": "When a message is posted in a channel, thread or forum in {integration}",

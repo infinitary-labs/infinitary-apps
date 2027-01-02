@@ -471,6 +471,7 @@ Một số kết nối báo khi có điều gì đó xảy ra, và một tự đ
 Một hàng đang mở liệt kê những mục này, được đánh dấu **báo**.
 
 - GitHub: **Một lần chạy workflow thất bại**, **Một lần chạy workflow kết thúc** và **Một lần chạy workflow thành công**, trong một kho lưu trữ bạn nêu tên, và **Có bản phát hành mới** ở đó, từ một phiên bản bạn nêu tên hoặc bất kỳ phiên bản mới nào.
+- GitHub: Sự kiện **Một bình luận đến** chạy quy tắc khi người khác bình luận trên một issue hoặc pull request mà bạn tham gia. Chỉ định một kho lưu trữ để giới hạn quy tắc ở các luồng bạn tham gia trong kho đó, hoặc để trống để theo dõi trên mọi kho lưu trữ.
 - Gmail: **Có thư mới**.
 - Lịch: **Một sự kiện lịch thay đổi**.
 - Máy chủ MCP có hỗ trợ: **Một tài nguyên đã thay đổi**.

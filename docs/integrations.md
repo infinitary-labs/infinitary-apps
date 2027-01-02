@@ -110,10 +110,11 @@ A connection may declare events (`IntegrationEventSpec`): a name, a few plain wo
 An event marked `shared` splits that `every` among all its turned-on rules that look, each looking every `every` times n minutes, for an event whose looks spend one daily allowance at the service (Gmail's `message_received`).
 Events are per connection, since an MCP server's differ from server to server.
 Its binding's `look` answers what arrived since a cursor and the cursor to look from next; with no cursor it answers where now is and nothing else, and a cursor it lost answers `resynced`.
-Each item is its id there and the kind's one-line typed summary, never its body.
+Each item is its id there and the kind's one-line typed summary, not its full body.
+GitHub's comment event includes a short excerpt marked as outside data.
 Automation reads these to fire a rule (`docs/automation.md`, "Events"); `show` lists them, and the integrations view carries them for the When choice.
-GitHub declares three,
-about its workflow runs and its releases ("GitHub's events"),
+GitHub declares five,
+about its workflow runs, releases and comments ("GitHub's events"),
 a Slack row three,
 about its messages ("Slack's events"),
 an X row one,
@@ -633,7 +634,7 @@ Pull requests, checks and merges stay the forge's and the project's.
 
 GitHub's row tells three events about GitHub Actions runs (`providers/githubRuns.ts`), "A workflow run fails" (`workflow_run_failed`), "A workflow run finishes" (`workflow_run_finished`) and "A workflow run succeeds" (`workflow_run_succeeded`), and one about releases (`providers/githubReleases.ts`), "A release is published" (`release_published`).
 Each run event takes three filters: the repository as owner/name, which is required; the workflow, by its name, its file or its file without `.yml`, empty for every one; and the branch, empty for every one.
-A GitHub Enterprise row tells the same four events; GitLab's tells none of them.
+A GitHub Enterprise row tells the same five events; GitLab's tells none of them.
 Every forge row also tells a watch ("A watch").
 A rule on a run event looks every two minutes through the app's GitHub sign-in (`GithubGatewayService.readForLook`),
 the host's own read on its tick as the run watch's is,
@@ -660,6 +661,39 @@ A rule looks every five minutes and lists the repository's newest 30 releases, l
 Its cursor is the newest published release it has seen, so each release is told once, when it is published; a release at or above the lowest version is told, comparing versions with a leading v left off.
 Its first look places the cursor: with no lowest version, at that moment, so only a later release is told; with one, before every release, so a release already out is told on the next look, which is how a plan's part waiting for another project's release still starts when that release came before its rule did.
 Each item's summary carries the release's tag, name, repository, whether it is a pre-release, when it was published and its page; it never carries the release notes.
+
+The comment event (`providers/githubComments.ts`),
+"A comment arrives" (`comment_received`),
+takes an optional repository as owner/name.
+Both a named repository and an empty field listen only to threads the signed-in person takes part in.
+A rule looks every minute unless GitHub's `X-Poll-Interval` asks it to wait longer, starting up to one second early so a slightly early tick does not skip a minute.
+An empty repository lists `/notifications?participating=true&all=true&since=...`; a named one lists that repository's participating notifications the same way.
+Each updated issue or pull request is read at `/issues/{n}/comments`, and a pull request also at `/pulls/{n}/reviews` and `/pulls/{n}/comments`.
+An empty review submitted as COMMENTED is left out; a review with words, and an approval with none, is told.
+A conversation comment uses its creation time; a review and its line comments use the review's submission time.
+A line comment without a review uses its creation time.
+An edit or a dismissal does not make an earlier comment new.
+The rule reads up to ten minutes before the newest comment it has seen, never before its first look.
+It remembers the ids in that window, so late notifications do not repeat comments already delivered.
+The issue-comments endpoint includes the second named in `since`.
+An unreadable thread keeps its own place for up to ten failed tries while other threads move on.
+A later notification update lets the rule try that thread again.
+A rate-limit refusal still keeps the whole rule's place.
+Comments by the signed-in login are left out.
+A comment by someone else is still told if it carries an app marker.
+A repository that moved is read at its new address the same way a run event's is, and the item names that new address.
+Each item is one comment,
+`comment:<id>`,
+`review:<id>` or `line:<id>`,
+and its summary carries the repository,
+whether it is an issue or a pull request,
+its number,
+title,
+author,
+time,
+page and a short excerpt.
+The title and excerpt are words anyone can write, so they sit between marks as data from outside.
+Only a comment after the rule's first look is told.
 
 ## MCP servers
 

@@ -161,6 +161,7 @@ type EventSentence = (inputs: { integration: string }) => string;
 const EVENT_SENTENCES: Readonly<Record<string, EventSentence | undefined>> = {
   "tasks/task_closed": m.automationWhenEventTaskClosed,
   "tasks/task_tagged": m.automationWhenEventTaskTagged,
+  "github/comment_received": m.automationWhenEventCommentReceived,
   "github/release_published": m.automationWhenEventReleasePublished,
   "github/workflow_run_failed": m.automationWhenEventWorkflowRunFailed,
   "github/workflow_run_finished": m.automationWhenEventWorkflowRunFinished,

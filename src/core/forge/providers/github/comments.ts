@@ -111,6 +111,14 @@ async function pages(
 }
 
 /**
+ * A review submitted as COMMENTED with no words. GitHub still lists that
+ * shell; it is not a comment someone wrote.
+ */
+export function isEmptyCommentedShell(row: { state?: string; body?: string | null }): boolean {
+  return row.state === "COMMENTED" && !(row.body ?? "").trim();
+}
+
+/**
  * A pull request's conversation comments, line comments and reviews changed
  * at or after `since`, oldest first by id within each kind (docs/forge.md,
  * "Comments on a pull request"). The words are read only to tell the app's

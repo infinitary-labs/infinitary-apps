@@ -65,6 +65,7 @@
   "automationWhenDaily": "Каждый день в {times}",
   "automationWhenEventAnswerChanged": "Когда в {integration} меняется его ответ",
   "automationWhenEventCalendarChanged": "Когда в {integration} меняется событие календаря",
+  "automationWhenEventCommentReceived": "Когда в {integration} приходит комментарий",
   "automationWhenEventDiscordDirectMessage": "Когда вы пишете боту в {integration} напрямую",
   "automationWhenEventDiscordMentioned": "Когда кто-то в {integration} упоминает вас или бота",
   "automationWhenEventDiscordMessagePosted": "Когда в {integration} в канале, треде или на форуме публикуется сообщение",

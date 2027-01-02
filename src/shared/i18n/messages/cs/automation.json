@@ -65,6 +65,7 @@
   "automationWhenDaily": "Každý den v {times}",
   "automationWhenEventAnswerChanged": "Když se v integraci {integration} změní jeho odpověď",
   "automationWhenEventCalendarChanged": "Když se v integraci {integration} změní událost v kalendáři",
+  "automationWhenEventCommentReceived": "Když v integraci {integration} přijde komentář",
   "automationWhenEventDiscordDirectMessage": "Když v integraci {integration} napíšete botovi přímou zprávu",
   "automationWhenEventDiscordMentioned": "Když vás nebo bota v integraci {integration} někdo zmíní",
   "automationWhenEventDiscordMessagePosted": "Když se v integraci {integration} zveřejní zpráva v kanálu, vlákně nebo fóru",

@@ -779,6 +779,11 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a due file past it is read and replaced again when the pass writes it, as it was before the pass kept any",
     ),
   },
+  "src/core/integrations/providers/githubComments.ts": {
+    MAX_MISSED_TRIES: physical(
+      "an unreadable thread stops retrying after ten failed looks so it cannot hold the cursor or grow seen ids forever; a newer notification tries it again",
+    ),
+  },
   "src/core/integrations/providers/panelOffers.ts": {
     ID_MAX: physical("an integration's id holds no more; a longer panel's id is cut and ends in a mark of its own"),
   },

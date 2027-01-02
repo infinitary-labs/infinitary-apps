@@ -179,6 +179,7 @@ const WATCH_CHOICES: Record<string, (() => { value: string; label: string }[]) |
  */
 const APP_EVENT_LABELS: Record<string, (() => string) | undefined> = {
   "tasks/task_closed": m.settingsAutomationEventTaskClosed,
+  "github/comment_received": m.settingsAutomationEventCommentReceived,
   "github/release_published": m.settingsAutomationEventReleasePublished,
   "github/workflow_run_failed": m.settingsAutomationEventWorkflowRunFailed,
   "github/workflow_run_finished": m.settingsAutomationEventWorkflowRunFinished,
@@ -199,6 +200,7 @@ const APP_EVENT_LABELS: Record<string, (() => string) | undefined> = {
  */
 const FILTER_LABELS: Record<string, (() => string) | undefined> = {
   "google/message_received/search": m.settingsAutomationFilterGmailSearch,
+  "github/comment_received/repository": m.settingsAutomationFilterCommentRepository,
   "github/release_published/repository": m.settingsAutomationFilterRepository,
   "github/release_published/at_least": m.settingsAutomationFilterReleaseAtLeast,
   "github/workflow_run_failed/repository": m.settingsAutomationFilterRepository,

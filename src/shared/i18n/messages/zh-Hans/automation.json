@@ -53,6 +53,7 @@
   "automationWhenDaily": "每天 {times}",
   "automationWhenEventAnswerChanged": "{integration} 中其回答发生变化时",
   "automationWhenEventCalendarChanged": "{integration} 中日历活动变更时",
+  "automationWhenEventCommentReceived": "{integration} 中收到评论时",
   "automationWhenEventDiscordDirectMessage": "你在 {integration} 中私信机器人时",
   "automationWhenEventDiscordMentioned": "{integration} 中有人提及你或机器人时",
   "automationWhenEventDiscordMessagePosted": "{integration} 中有消息发到频道、话题或论坛时",

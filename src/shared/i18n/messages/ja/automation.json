@@ -53,6 +53,7 @@
   "automationWhenDaily": "毎日 {times}",
   "automationWhenEventAnswerChanged": "{integration} で応答が変わったとき",
   "automationWhenEventCalendarChanged": "{integration} でカレンダーの予定が変わったとき",
+  "automationWhenEventCommentReceived": "{integration} でコメントが届いたとき",
   "automationWhenEventDiscordDirectMessage": "{integration} であなたがボットにダイレクトメッセージを送ったとき",
   "automationWhenEventDiscordMentioned": "{integration} で誰かがあなたかボットをメンションしたとき",
   "automationWhenEventDiscordMessagePosted": "{integration} でチャンネル、スレッド、フォーラムのいずれかにメッセージが投稿されたとき",

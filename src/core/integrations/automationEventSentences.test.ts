@@ -9,6 +9,7 @@ import { answerChangedEvent } from "./answerWatch";
 import { APP_EVENTS } from "./appEvents";
 import type { IntegrationEventSpec } from "./binding";
 import { DISCORD_EVENTS } from "./providers/discord/discordEvents";
+import { GITHUB_COMMENT_EVENTS } from "./providers/githubComments";
 import { GITHUB_RELEASE_EVENTS } from "./providers/githubReleases";
 import { GITHUB_RUN_EVENTS } from "./providers/githubRuns";
 import { CALENDAR_CHANGED_EVENT } from "./providers/google/calendar";
@@ -32,8 +33,8 @@ const WATCH = answerChangedEvent({
 });
 const TOLD: (readonly [string, readonly IntegrationEventSpec[]])[] = [
   ...APP_EVENTS.map((source) => [source.id, source.events] as const),
-  ["github", [...GITHUB_RUN_EVENTS, ...GITHUB_RELEASE_EVENTS, WATCH]],
-  ["github-enterprise", [...GITHUB_RUN_EVENTS, ...GITHUB_RELEASE_EVENTS]],
+  ["github", [...GITHUB_RUN_EVENTS, ...GITHUB_RELEASE_EVENTS, ...GITHUB_COMMENT_EVENTS, WATCH]],
+  ["github-enterprise", [...GITHUB_RUN_EVENTS, ...GITHUB_RELEASE_EVENTS, ...GITHUB_COMMENT_EVENTS]],
   ["google", [GMAIL_MESSAGE_EVENT, CALENDAR_CHANGED_EVENT, WATCH]],
   ["mcp", [...SLACK_EVENTS, ...X_EVENTS, WATCH]],
   ["discord", DISCORD_EVENTS],

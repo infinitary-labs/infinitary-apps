@@ -73,6 +73,7 @@
   "automationWhenDaily": "كل يوم الساعة {times}",
   "automationWhenEventAnswerChanged": "عند تغيّر إجابته في {integration}",
   "automationWhenEventCalendarChanged": "عند تغيّر حدث في التقويم في {integration}",
+  "automationWhenEventCommentReceived": "عند وصول تعليق في {integration}",
   "automationWhenEventDiscordDirectMessage": "عندما ترسل رسالة مباشرة إلى البوت في {integration}",
   "automationWhenEventDiscordMentioned": "عندما يذكرك أحدهم أو يذكر البوت في {integration}",
   "automationWhenEventDiscordMessagePosted": "عند نشر رسالة في قناة أو سلسلة أو منتدى في {integration}",

@@ -53,6 +53,7 @@
   "automationWhenDaily": "매일 {times}",
   "automationWhenEventAnswerChanged": "{integration}에서 응답이 바뀔 때",
   "automationWhenEventCalendarChanged": "{integration}에서 캘린더 일정이 바뀔 때",
+  "automationWhenEventCommentReceived": "{integration}에 댓글이 도착할 때",
   "automationWhenEventDiscordDirectMessage": "{integration}에서 내가 봇에게 직접 메시지를 보낼 때",
   "automationWhenEventDiscordMentioned": "{integration}에서 누군가 나나 봇을 멘션할 때",
   "automationWhenEventDiscordMessagePosted": "{integration}에서 채널, 스레드 또는 포럼에 메시지가 게시될 때",

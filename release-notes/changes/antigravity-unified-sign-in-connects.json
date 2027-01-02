@@ -4,9 +4,9 @@
       "id": "antigravity-unified-sign-in-connects",
       "kind": "fix",
       "area": "subscriptions",
-      "title": "Infinitary finds the Antigravity sign-in you already have",
-      "body": "When Antigravity CLI was signed in through the Google sign-in it shares with Google's desktop app, Infinitary could read it as signed out, and signing in again failed with \"unified Google session is active\". Connecting Antigravity, its crewmates, its model list and its allowance now use that sign-in, with no second one.",
-      "noPicture": "Settings and the sign-in step look the same as before; the step now ends connected instead of refused.",
+      "title": "Antigravity runs carry the marks of a sign-in shared with Google's desktop app",
+      "body": "Antigravity CLI marks a sign-in it shares with Google's desktop app with small files in its own folder. Infinitary ran it in folders that lacked them, which could make it read as signed out. Connecting, crewmates, the model list and the allowance now carry those marks.",
+      "noPicture": "Settings and the sign-in step look the same as before; only what the program finds in its folder changes.",
       "provenance": { "origin": "change" }
     }
   ],

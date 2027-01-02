@@ -188,21 +188,21 @@ The sign-in check, the offer check, a crewmate and the allowance read each run i
 Each of those folders also carries the program's two markers of a unified sign-in,
 each only while the person's own home holds it:
 an empty `antigravity-unified-session` of its own,
-and a link to `antigravity-cli/antigravity-oauth-token-unified-session`.
-Without the marker it looks for,
-the program answers as signed out there while `agy acp --login` refuses a second sign-in,
-so nothing connects (#2565);
-which marker the program looks for is not established,
-so the app carries both.
+and a link to `antigravity-cli/antigravity-oauth-token-unified-session`. #2565 reported the sign-in check answering signed out while `agy acp --login` refused a second sign-in, so nothing connected.
+A stand-in that looks for a marker in the folder it is given shows the same, and the markers end it there.
+Which marker the program looks for, and whether it looks in the `--gemini-dir` folder at all, is not established:
+agy 1.6.4 on a Mac, its own home holding the first marker, opened a session in a folder with neither.
+So the app carries both.
 The links and the markers go when their run ends (`dropAgyOwnSignInLink`):
 on every system,
 a link on Windows being a hard link that would otherwise keep the token's bytes in the app's folder after the program signs out or replaces its file.
 Every session of a task shares its folder, and a renewal starts the next program before the last has exited, so a crewmate's link goes only when the last program running in that folder ends (`programsOnLink` in `antigravitySession.ts`).
-A run the app did not see end leaves its link,
+A run the app did not see end leaves its links and markers,
 so each start clears the sign-in from every open task's folder before any program opens,
 following no link,
 and the next run makes its own again (`clearHomeSignIns`,
 `src/core/homeMove/ownSignIns.ts`).
+That clearing leaves the empty `antigravity-unified-session`, which carries no sign-in, until the next run in that folder writes or removes it.
 A start clears it from a copy of the first mate's record kept on that computer,
 and from a move's files there,
 the same way (`clearSignInsIn`,

@@ -57,8 +57,9 @@ export const ANTIGRAVITY_UNIFIED_SESSION_FILE = "antigravity-unified-session";
 
 /**
  * The second marker agy may keep of a unified sign-in, in `antigravity-cli`
- * beside its token names. Which of the two agy looks for is not established,
- * so a run's folder carries each one the person's own home holds (#2565).
+ * beside its token names. Which of the two agy looks for, and whether it
+ * looks in `--gemini-dir`, is not established, so a run's folder carries each
+ * one the person's own home holds (#2565).
  */
 export const ANTIGRAVITY_UNIFIED_TOKEN_SESSION_FILE_NAME =
   "antigravity-oauth-token-unified-session";
@@ -240,7 +241,7 @@ export function agyOwnTokenFile(
  * name links to it (a symlink, a hard link on Windows), never reading or
  * copying it; with the sign-in in the system keyring, agy finds it there.
  * The folder also carries agy's unified session marker while agy's own home
- * holds one (`markUnifiedSession`), without which agy answers as signed out.
+ * holds one (`markUnifiedSession`), in case agy looks for it there.
  */
 export function linkAgyOwnSignIn(
   geminiDir: string,

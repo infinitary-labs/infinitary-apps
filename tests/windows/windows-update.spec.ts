@@ -50,7 +50,7 @@ import {
 } from "../e2e/scenarios/updateResume";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type InstalledApp, launchInstalled } from "../installed/installedApp";
-import { countsOn, terminalHolders } from "../installed/throughUpdate";
+import { countsOn, keptText, terminalHolders } from "../installed/throughUpdate";
 import {
   makeFeedCertificate,
   readThroughTaskScheduler,
@@ -685,17 +685,7 @@ test("Infinitary on Windows updates itself from its channel, refusing a wrong ch
         run: THROUGH,
         data: '\u0003"took-$PID"\r',
       });
-      const text = () =>
-        after.evaluate(async (run) => {
-          const read = await window.infinitary.terminal.read({
-            run,
-            after: 0,
-            waitMs: 0,
-            cols: 80,
-            rows: 16,
-          });
-          return "data" in read ? read.data : "";
-        }, THROUGH);
+      const text = () => keptText(after, THROUGH);
       await expect.poll(text, { timeout: 60_000 }).toMatch(/took-\d+/);
       const shell = /shell-(\d+)/.exec(await text())?.[1];
       expect(/took-(\d+)/.exec(await text())?.[1]).toBe(shell);

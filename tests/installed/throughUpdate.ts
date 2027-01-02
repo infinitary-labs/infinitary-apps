@@ -43,16 +43,30 @@ export function terminalHolders(dataDir: string) {
     }));
 }
 
-/** The numbers the shell's loop printed, in order, as a window that just came reads them. */
-export async function countedLines(page: Page, run: string): Promise<number[]> {
-  const text = await page.evaluate(
+/**
+ * Everything a terminal kept, read on to its end as a window that just came reads it: one answer
+ * stops where the terminal took another size.
+ */
+export function keptText(page: Page, run: string): Promise<string> {
+  return page.evaluate(
     async (ask) => {
-      const read = await window.infinitary.terminal.read(ask);
-      return "data" in read ? read.data : "";
+      let text = "";
+      for (let after = 0; ; ) {
+        const read = await window.infinitary.terminal.read({ ...ask, after });
+        if (!("data" in read) || (!read.data && read.to === after)) return text;
+        text += read.data;
+        after = read.to;
+      }
     },
-    { run, after: 0, waitMs: 0, ...SIZE },
+    { run, waitMs: 0, ...SIZE },
   );
-  return [...text.matchAll(/line-(\d+)/g)].map(([, number]) => Number(number));
+}
+
+/** The numbers the shell's loop printed, in order. */
+export async function countedLines(page: Page, run: string): Promise<number[]> {
+  return [...(await keptText(page, run)).matchAll(/line-(\d+)/g)].map(([, number]) =>
+    Number(number),
+  );
 }
 
 /** Every number once and in order, with more coming than `seen`: the same loop still runs. */
@@ -160,14 +174,7 @@ export async function terminalOutlivesInstalledApp(): Promise<void> {
         run,
         data: "\u0003echo took-$((40+2))-$$\r",
       });
-      const text = () =>
-        app.page.evaluate(
-          async (ask) => {
-            const read = await window.infinitary.terminal.read(ask);
-            return "data" in read ? read.data : "";
-          },
-          { run, after: 0, waitMs: 0, ...SIZE },
-        );
+      const text = () => keptText(app.page, run);
       await expect.poll(text, { timeout: 30_000 }).toMatch(/took-42-\d+/);
       const shell = /shell-(\d+)/.exec(await text())?.[1];
       expect(/took-42-(\d+)/.exec(await text())?.[1]).toBe(shell);

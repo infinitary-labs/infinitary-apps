@@ -192,6 +192,7 @@ describe("a pushed branch with no merge request on GitLab", () => {
           },
           { id: 5502, name: "lint", status: "success", allow_failure: false },
         ]);
+      if (path === "/api/v4/projects/7/pipelines/8841/bridges") return Response.json([]);
       if (path === `${API}/repository/commits/${head}/statuses`) return Response.json([]);
       return notFound();
     });
@@ -235,6 +236,21 @@ describe("a pushed branch with no merge request on GitLab", () => {
         ]);
       if (path === `${API}/pipelines/62/jobs`)
         return Response.json([{ id: 4, name: "lint", status: "failed", allow_failure: false }]);
+      // 61 starts a child pipeline in the same project through a trigger; 62 has no trigger.
+      if (path === `${API}/pipelines/61/bridges`)
+        return Response.json([
+          {
+            id: 5,
+            name: "deploy-child",
+            status: "success",
+            allow_failure: false,
+            downstream_pipeline: { id: 63 },
+          },
+        ]);
+      if (path === `${API}/pipelines/62/bridges`) return Response.json([]);
+      if (path === `${API}/pipelines/63/jobs`)
+        return Response.json([{ id: 6, name: "smoke", status: "success", allow_failure: false }]);
+      if (path === `${API}/pipelines/63/bridges`) return Response.json([]);
       return notFound();
     });
     const read = await forge.checks({ ...branch, number: 4, batch: true });
@@ -243,6 +259,8 @@ describe("a pushed branch with no merge request on GitLab", () => {
       { name: "unit", state: "success" },
       { name: "release", state: "pending" },
       { name: "preview", state: "skipped" },
+      { name: "deploy-child", state: "success" },
+      { name: "deploy-child › smoke", state: "success" },
       { name: "lint", state: "failure" },
     ]);
     expect((await forge.checks({ ...branch, number: 4 })).jobs).toBeUndefined();

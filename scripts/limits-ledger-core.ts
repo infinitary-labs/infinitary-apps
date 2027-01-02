@@ -688,6 +688,7 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/forge/providers/gitlab/gitlabForge.ts": {
     MAX_JOB_PAGES: physical("a pending item says more jobs than the app reads; never reads green"),
+    MAX_CHILD_PIPELINE_LEVELS: physical("the reading is marked incomplete when deeper child pipelines went unread; never reads green"),
     MAX_MERGE_COMMIT_READS: physical("none yet: later merged-result pipelines go uncounted, silently"),
   },
   "src/core/forge/providers/gitlab/oauth.ts": {

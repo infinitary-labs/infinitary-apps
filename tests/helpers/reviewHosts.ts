@@ -226,6 +226,7 @@ export function gitlabReviewHost(rules: GitLabRules): ScriptedHost {
               },
             ],
           };
+        if (path === "/projects/41/pipelines/900/bridges") return { json: [] };
         if (path === "/projects/41/pipelines/900/jobs")
           return {
             json: [{ id: 1, name: "unit", status: "success", web_url: "https://gitlab.com/j/1" }],

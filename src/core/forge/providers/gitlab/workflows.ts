@@ -111,17 +111,34 @@ export class GitLabWorkflows implements ForgeWorkflows {
 
   /**
    * The pipeline's jobs, retried ones left out (GitLab's default), 100 a page,
-   * up to ten pages. `X-Total` is the count the short read uses when it stops early.
+   * up to ten pages, then its trigger jobs, which GitLab lists apart and pages
+   * the same way: a trigger that could not start its child fails with no
+   * failed job beside it. `X-Total` is the count the short read uses when it
+   * stops early.
    */
   async jobs(runId: number): Promise<WorkflowJobList> {
+    const read = await this.jobPages(runId, "jobs");
+    const triggers = await this.jobPages(runId, "bridges");
+    return {
+      jobs: [...read.jobs, ...triggers.jobs],
+      total: read.total === null || triggers.total === null ? null : read.total + triggers.total,
+      complete: read.complete && triggers.complete,
+    };
+  }
+
+  private async jobPages(runId: number, list: "jobs" | "bridges"): Promise<WorkflowJobList> {
     const jobs: WorkflowJobLine[] = [];
     let total: number | null = null;
     for (let page = 1; page <= WORKFLOW_JOB_PAGES; page++) {
       const answer = await this.client.list<JobJson[] | null>(
-        `${this.projectPath()}/pipelines/${runId}/jobs?per_page=${WORKFLOW_JOBS_PER_PAGE}&page=${page}`,
+        `${this.projectPath()}/pipelines/${runId}/${list}?per_page=${WORKFLOW_JOBS_PER_PAGE}&page=${page}`,
       );
       if (!Array.isArray(answer.body)) {
-        throw unreadable(this.client.place, `pipeline #${runId}'s jobs`);
+        // i18n-exempt: read by the app's log and by the crewmate that asked, never shown on screen
+        throw unreadable(
+          this.client.place,
+          list === "jobs" ? `pipeline #${runId}'s jobs` : `pipeline #${runId}'s triggers`,
+        );
       }
       if (answer.total !== null) total = answer.total;
       jobs.push(...answer.body.map((job) => lineOf(job, this.client.place)));

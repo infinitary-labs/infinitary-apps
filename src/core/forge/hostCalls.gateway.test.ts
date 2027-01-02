@@ -565,6 +565,7 @@ const BULK_HOSTS: Record<keyof typeof HOSTS, BulkHost> = {
         pipeline: { id: run, sha: HEAD },
       });
       if (path.endsWith("/jobs")) return [job(id)];
+      if (path.endsWith("/bridges")) return [];
       if (path.includes("/jobs/")) return job(id - 100_000);
       return path.includes("/pipelines/") ? { id, sha: HEAD, ref: "main", status } : [];
     },

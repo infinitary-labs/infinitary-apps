@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "gitlab-trigger-job-failures",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A failed GitLab trigger job now wakes the task",
+      "body": "When a job failed in a child pipeline that a GitLab trigger job started, the app did not show that job. The task woke only once the whole pipeline ended, and read every check as passed when the trigger did not wait for its child. The app now reads trigger jobs and the jobs of the child pipelines they start, so the failure shows in the checks and wakes the task.",
+      "noPicture": "Nothing on screen changes; the task simply wakes when a child pipeline fails.",
+      "noDocsSite": "No page describes which GitLab jobs the app reads.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

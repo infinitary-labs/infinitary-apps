@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
+import { ForgeError } from "../../forge";
 import { GitLabForge } from "./gitlabForge";
 
 /**
@@ -985,6 +986,339 @@ describe("GitLabForge", () => {
       { id: 83, name: "build", status: "running", started_at: "2026-12-22T07:09:40Z" },
     ];
     expect((await read())[0]?.queued).toBeUndefined();
+  });
+
+  // GitLab lists trigger jobs apart from /jobs, so a failed fan-out trigger and the
+  // failed jobs of its child pipeline left a failed pipeline reading as all-passing jobs.
+  it("reads a failed trigger job and its child pipeline's failed jobs as failures", async () => {
+    const head = request().sha;
+    const { forge } = forgeAnswering((_method, path) => {
+      if (path.endsWith("/merge_requests/4/pipelines"))
+        return Response.json([
+          {
+            id: 3240958948,
+            project_id: 7,
+            sha: head,
+            ref: "fm/task-1",
+            status: "failed",
+            source: "merge_request_event",
+          },
+        ]);
+      if (path.endsWith("/pipelines/3240958948/jobs"))
+        return Response.json([{ id: 1, name: "lint", status: "success", allow_failure: false }]);
+      if (path.endsWith("/pipelines/3240958948/bridges"))
+        return Response.json([
+          {
+            id: 2,
+            name: "validate",
+            status: "failed",
+            allow_failure: false,
+            downstream_pipeline: { id: 3240963470, project_id: 7, status: "failed" },
+          },
+        ]);
+      if (path.endsWith("/pipelines/3240963470/jobs"))
+        return Response.json([
+          { id: 3, name: "check: [merge-request] 4/8", status: "failed", allow_failure: false },
+          { id: 4, name: "check: [merge-request] 5/8", status: "success", allow_failure: false },
+        ]);
+      return Response.json([]);
+    });
+    const items = (await forge.checks({ number: 4, branch: "fm/task-1", headSha: head, url: null }))
+      .items;
+    expect(items.map((item) => [item.name, item.state])).toEqual([
+      ["pipeline #3240958948 (branch)", "failure"],
+      ["lint", "success"],
+      ["validate", "failure"],
+      ["validate › check: [merge-request] 4/8", "failure"],
+      ["validate › check: [merge-request] 5/8", "success"],
+    ]);
+  });
+
+  // The trigger-job reading's cases and their adverse paths.
+  describe("trigger jobs", () => {
+    const readTriggers = async (bridges: (path: string) => Response, childJobs: unknown[] = []) => {
+      const head = request().sha;
+      const { forge } = forgeAnswering((_method, path) => {
+        if (path.endsWith("/merge_requests/4/pipelines"))
+          return Response.json([
+            { id: 10, project_id: 7, sha: head, ref: "fm/task-1", status: "failed" },
+          ]);
+        if (path.endsWith("/pipelines/10/bridges")) return bridges(path);
+        if (path.endsWith("/pipelines/20/jobs")) return Response.json(childJobs);
+        return Response.json([]);
+      });
+      return forge.checks({ number: 4, branch: "fm/task-1", headSha: head, url: null });
+    };
+    const trigger = (fields: Record<string, unknown>) => ({
+      id: 2,
+      name: "validate",
+      allow_failure: false,
+      ...fields,
+    });
+
+    it("carries each child job's own pipeline as its run, so its log can be read", async () => {
+      const read = await readTriggers(
+        () =>
+          Response.json([
+            trigger({ status: "failed", downstream_pipeline: { id: 20, project_id: 7 } }),
+          ]),
+        [{ id: 3, name: "check", status: "failed", allow_failure: false }],
+      );
+      expect(read.items.map((item) => [item.name, item.run])).toEqual([
+        ["pipeline #10 (branch)", 10],
+        ["validate", 10],
+        ["validate › check", 20],
+      ]);
+    });
+
+    it("keeps a failed trigger with no child pipeline as one failed check", async () => {
+      const read = await readTriggers(() => Response.json([trigger({ status: "failed" })]));
+      expect(read.complete).toBe(true);
+      expect(read.items.map((item) => [item.name, item.state])).toEqual([
+        ["pipeline #10 (branch)", "failure"],
+        ["validate", "failure"],
+      ]);
+    });
+
+    // A child in another project is neither read nor counted: with trigger:strategy the
+    // trigger's own status already carries that pipeline's result.
+    it.each([
+      ["readable", 200],
+      ["unreadable", 404],
+    ])(
+      "keeps only the trigger when its child is in another project that is %s",
+      async (_kind, status) => {
+        const head = request().sha;
+        const { forge, fetcher } = forgeAnswering((_method, path) => {
+          if (path.endsWith("/merge_requests/4/pipelines"))
+            return Response.json([
+              { id: 10, project_id: 7, sha: head, ref: "fm/task-1", status: "failed" },
+            ]);
+          if (path.endsWith("/pipelines/10/bridges"))
+            return Response.json([
+              trigger({ status: "failed", downstream_pipeline: { id: 20, project_id: 55 } }),
+            ]);
+          if (path.startsWith("/api/v4/projects/55/"))
+            return status === 200
+              ? Response.json([{ id: 3, name: "deploy", status: "manual", allow_failure: false }])
+              : new Response("{}", { status, statusText: "Not Found" });
+          return Response.json([]);
+        });
+        const read = await forge.checks({
+          number: 4,
+          branch: "fm/task-1",
+          headSha: head,
+          url: null,
+        });
+        expect(read.complete).toBe(true);
+        expect(read.items.map((item) => [item.name, item.state])).toEqual([
+          ["pipeline #10 (branch)", "failure"],
+          ["validate", "failure"],
+        ]);
+        expect(fetcher.mock.calls.some(([url]) => String(url).includes("/projects/55/"))).toBe(
+          false,
+        );
+      },
+    );
+
+    it("fails the reading rather than reading green when the triggers cannot be read", async () => {
+      await expect(
+        readTriggers(() => new Response("{}", { status: 500, statusText: "Server Error" })),
+      ).rejects.toBeInstanceOf(ForgeError);
+    });
+
+    it("reads a failed trigger the project allows to fail as neutral", async () => {
+      const read = await readTriggers(() =>
+        Response.json([trigger({ status: "failed", allow_failure: true })]),
+      );
+      expect(read.items[1]).toMatchObject({
+        name: "validate",
+        state: "neutral",
+        failureAllowed: true,
+      });
+    });
+
+    it("keeps a running child pipeline pending", async () => {
+      const read = await readTriggers(
+        () =>
+          Response.json([
+            trigger({ status: "running", downstream_pipeline: { id: 20, project_id: 7 } }),
+          ]),
+        [{ id: 3, name: "check", status: "running", allow_failure: false }],
+      );
+      expect(read.items.slice(1).map((item) => item.state)).toEqual(["pending", "pending"]);
+    });
+
+    it("reads a failed child job red under a trigger that passed", async () => {
+      const read = await readTriggers(
+        () =>
+          Response.json([
+            trigger({ status: "success", downstream_pipeline: { id: 20, project_id: 7 } }),
+          ]),
+        [{ id: 3, name: "check", status: "failed", allow_failure: false }],
+      );
+      expect(read.items.map((item) => [item.name, item.state])).toEqual([
+        ["pipeline #10 (branch)", "failure"],
+        ["validate", "success"],
+        ["validate › check", "failure"],
+      ]);
+    });
+  });
+
+  describe("a child's jobs under the trigger that starts them", () => {
+    const readChild = async (trigger: Record<string, unknown>, childJobs: unknown[]) => {
+      const head = request().sha;
+      const { forge } = forgeAnswering((_method, path) => {
+        if (path.endsWith("/merge_requests/4/pipelines"))
+          return Response.json([
+            { id: 10, project_id: 7, sha: head, ref: "fm/task-1", status: "success" },
+          ]);
+        if (path.endsWith("/pipelines/10/bridges"))
+          return Response.json([
+            {
+              id: 2,
+              name: "validate",
+              downstream_pipeline: { id: 20, project_id: 7 },
+              ...trigger,
+            },
+          ]);
+        if (path.endsWith("/pipelines/20/jobs")) return Response.json(childJobs);
+        if (path.endsWith("/pipelines/20/bridges"))
+          return Response.json([
+            {
+              id: 5,
+              name: "inner",
+              status: "failed",
+              allow_failure: false,
+              downstream_pipeline: { id: 30, project_id: 7 },
+            },
+          ]);
+        if (path.endsWith("/pipelines/30/jobs"))
+          return Response.json([{ id: 6, name: "leaf", status: "failed", allow_failure: false }]);
+        return Response.json([]);
+      });
+      const read = await forge.checks({ number: 4, branch: "fm/task-1", headSha: head, url: null });
+      return read.items.slice(1).map((item) => [item.name, item.state]);
+    };
+
+    it("reads failures at every level as allowed when the trigger may fail", async () => {
+      expect(
+        await readChild({ status: "failed", allow_failure: true }, [
+          { id: 3, name: "check", status: "failed", allow_failure: false },
+          { id: 4, name: "other", status: "canceled", allow_failure: false },
+        ]),
+      ).toEqual([
+        ["validate", "neutral"],
+        ["validate › check", "neutral"],
+        ["validate › other", "neutral"],
+        ["validate › inner", "neutral"],
+        ["validate › inner › leaf", "neutral"],
+      ]);
+    });
+
+    it("reads a manual child job as skipped under a trigger that already passed", async () => {
+      expect(
+        await readChild({ status: "success", allow_failure: false }, [
+          { id: 3, name: "deploy", status: "manual", allow_failure: false },
+        ]),
+      ).toContainEqual(["validate › deploy", "skipped"]);
+    });
+
+    it("reads the jobs behind a skipped manual job as skipped when the child pipeline is manual", async () => {
+      const head = request().sha;
+      const read = async (triggerStatus: string, childStatus: string) => {
+        const { forge } = forgeAnswering((_method, path) => {
+          if (path.endsWith("/merge_requests/4/pipelines"))
+            return Response.json([
+              { id: 10, project_id: 7, sha: head, ref: "fm/task-1", status: "success" },
+            ]);
+          if (path.endsWith("/pipelines/10/bridges"))
+            return Response.json([
+              {
+                id: 2,
+                name: "validate",
+                status: triggerStatus,
+                allow_failure: false,
+                downstream_pipeline: { id: 20, project_id: 7, status: childStatus },
+              },
+            ]);
+          if (path.endsWith("/pipelines/20/jobs"))
+            return Response.json([
+              { id: 3, name: "deploy", status: "manual", allow_failure: false },
+              { id: 4, name: "smoke", status: "created", allow_failure: false },
+            ]);
+          // A trigger that already ran inside the child: its own child is mid-run.
+          if (path.endsWith("/pipelines/20/bridges"))
+            return Response.json([
+              {
+                id: 5,
+                name: "inner",
+                status: "success",
+                allow_failure: false,
+                downstream_pipeline: { id: 30, project_id: 7, status: "running" },
+              },
+            ]);
+          if (path.endsWith("/pipelines/30/jobs"))
+            return Response.json([
+              { id: 6, name: "late", status: "created", allow_failure: false },
+            ]);
+          return Response.json([]);
+        });
+        const checks = await forge.checks({
+          number: 4,
+          branch: "fm/task-1",
+          headSha: head,
+          url: null,
+        });
+        return checks.items.map((item) => [item.name, item.state]);
+      };
+      const unstarted = await read("success", "manual");
+      expect(unstarted).toContainEqual(["validate › deploy", "skipped"]);
+      expect(unstarted).toContainEqual(["validate › smoke", "skipped"]);
+      // The grandchild is mid-run on its own, so its waiting stages are still waiting.
+      expect(unstarted).toContainEqual(["validate › inner › late", "pending"]);
+      expect(await read("success", "running")).toContainEqual(["validate › smoke", "pending"]);
+      expect(await read("running", "manual")).toContainEqual(["validate › smoke", "pending"]);
+    });
+
+    it("keeps a manual child job waiting under a trigger that has not passed", async () => {
+      const read = await readChild({ status: "running", allow_failure: false }, [
+        { id: 3, name: "deploy", status: "manual", allow_failure: false },
+      ]);
+      expect(read).toContainEqual(["validate › deploy", "neutral"]);
+    });
+  });
+
+  it("follows two levels of child pipelines, leaves a third unread and reads the result as incomplete", async () => {
+    const head = request().sha;
+    const { forge, fetcher } = forgeAnswering((_method, path) => {
+      if (path.endsWith("/merge_requests/4/pipelines"))
+        return Response.json([
+          { id: 10, project_id: 7, sha: head, ref: "fm/task-1", status: "success" },
+        ]);
+      const next = /\/pipelines\/(\d+)\/bridges/.exec(path);
+      if (next) {
+        const id = Number(next[1]);
+        return Response.json([
+          {
+            id: id * 10,
+            name: `trigger-${id}`,
+            status: "success",
+            downstream_pipeline: { id: id + 1, project_id: 7 },
+          },
+        ]);
+      }
+      return Response.json([]);
+    });
+    const read = await forge.checks({ number: 4, branch: "fm/task-1", headSha: head, url: null });
+    expect(read.complete).toBe(false);
+    expect(read.items.map((item) => item.name)).toEqual([
+      "pipeline #10 (branch)",
+      "trigger-10",
+      "trigger-10 › trigger-11",
+      "trigger-10 › trigger-11 › trigger-12",
+    ]);
+    expect(fetcher.mock.calls.some(([url]) => String(url).includes("/pipelines/13/"))).toBe(false);
   });
 
   it("lists the project's running pipelines in one read", async () => {

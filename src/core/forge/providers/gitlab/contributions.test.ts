@@ -184,6 +184,7 @@ describe("approved fork contribution route on GitLab", () => {
     response.set("/projects/examples%2Fhello/merge_requests/4/pipelines?per_page=100", [pipeline]);
     response.set(`/projects/${fork.id}/pipelines?sha=${head}&per_page=100`, []);
     response.set(`/projects/${fork.id}/pipelines/${pipeline.id}/jobs?per_page=100&page=1`, [job]);
+    response.set(`/projects/${fork.id}/pipelines/${pipeline.id}/bridges?per_page=100&page=1`, []);
     response.set(
       `/projects/examples%2Fhello/repository/commits/${head}/statuses?name=${encodeURIComponent(BATCH_CHECK)}&all=true&per_page=100`,
       [],

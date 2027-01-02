@@ -139,6 +139,17 @@ async function fixture(
       json([JOB]);
       return;
     }
+    if (url.pathname === `${prefix}/pipelines/10/bridges`) {
+      json([
+        {
+          id: 21,
+          name: "validate",
+          status: "failed",
+          failure_reason: "downstream_pipeline_creation_failed",
+        },
+      ]);
+      return;
+    }
     if (url.pathname === `${prefix}/jobs/20`) {
       json({ ...JOB, ...options.job });
       return;
@@ -254,7 +265,7 @@ describe("GitLab pipeline evidence through crewmate tools and the key made there
       `${PREFIX}/pipelines/${PIPELINE.id}`,
     ]);
     expect(seen.filter(({ path }) => path.startsWith(forkPrefix)).map(({ key }) => key)).toEqual(
-      new Array(8).fill(KEY),
+      new Array(9).fill(KEY),
     );
   });
 
@@ -262,6 +273,11 @@ describe("GitLab pipeline evidence through crewmate tools and the key made there
   it("reads several pipelines one at a time, each as it reads alone", async () => {
     const { read, seen } = await fixture({
       route: (req, res) => {
+        if (req.url?.startsWith(`${PREFIX}/pipelines/11/bridges`)) {
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end("[]");
+          return true;
+        }
         if (!req.url?.startsWith(`${PREFIX}/pipelines/11/jobs`)) return false;
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify([{ ...JOB, id: 21, name: "publish", status: "success" }]));
@@ -348,6 +364,34 @@ describe("GitLab pipeline evidence through crewmate tools and the key made there
     ]);
     expect(JSON.stringify(receipt)).not.toMatch(/glpat-|signed=/);
     expect(tasks.get("task-1")?.delivery).toEqual(before);
+  });
+
+  it("lists a pipeline's trigger jobs beside its jobs, with the reason one failed", async () => {
+    const { read } = await fixture();
+    const text = (await read.run({ runId: 10 })).text;
+    expect(text).toContain("validate");
+    expect(text).toContain("downstream pipeline creation failed");
+  });
+
+  it("marks a run read incomplete when its triggers run past the pages read", async () => {
+    const triggers = (page: number) =>
+      Array.from({ length: 100 }, (_, index) => ({
+        id: 1000 + page * 100 + index,
+        name: `trigger-${page}-${index}`,
+        status: "success",
+      }));
+    const { read } = await fixture({
+      route: (req, res) => {
+        const page = /\/pipelines\/10\/bridges.*[?&]page=(\d+)/.exec(req.url ?? "")?.[1];
+        if (!page) return false;
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify(triggers(Number(page))));
+        return true;
+      },
+    });
+    const text = (await read.run({ runId: 10 })).text;
+    expect(text).toContain("trigger-1-0");
+    expect(text).toMatch(/left out/);
   });
 
   // INF-18500's approved plan, part logs-once, "the same for GitLab's and Bitbucket's log readers".

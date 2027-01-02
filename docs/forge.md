@@ -944,7 +944,20 @@ A GitLab project's direct-pr task delivers the way a GitHub one does: the crewma
     the project's later one sets aside every earlier one there;
   - an outside service's pass alone never stands for the project's own checks ("An outside service's pass on GitLab" below);
   - a reading opens at most six merged-result commits, newest first; a merged-results or merge-train pipeline of the merge request left unopened past them, not set aside, might be the head's, so it marks the reading incomplete; pipelines that need no such read - on the head, for an earlier head on the branch or the merge request's head ref, or set aside - never do, however many the merge request has run;
-  - each counted pipeline is one check and each of its jobs another; pagination limits mark the reading incomplete rather than inventing a pending check;
+  - each counted pipeline is one check and each of its jobs another,
+    its trigger jobs included,
+    and the jobs of the child pipelines they start,
+    labelled `trigger › job` and carrying their own pipeline as the run,
+    two levels of child pipelines deep and in the same project only;
+    a deeper child marks the reading incomplete;
+    a child in another project keeps only its trigger's own check,
+    which carries that pipeline's result under `trigger:strategy`;
+    a trigger allowed to fail makes its child's failed and cancelled jobs allowed to fail at every level,
+    and under a trigger that already passed a manual child job reads `skipped`,
+    and so do the child's `created` jobs and triggers when GitLab marks that child pipeline `manual`,
+    since nothing in it is running or waiting for a runner;
+    any other failed child job stays red under a passed trigger, as a child pipeline counts beside its parent;
+    and pagination limits mark the reading incomplete rather than inventing a pending check;
   - a running, created, pending, scheduled or waiting job or pipeline is `pending`; a failed one is `failure`, a cancelled one `cancelled`, a skipped one `skipped`;
   - a manual job a person must start, and a pipeline GitLab marks `manual`, carries `manual`: it waits to be started, and holds the change as GitLab refuses to merge a blocked pipeline when pipelines must succeed, with nothing running for a wake (INF-4552);
   - a manual job the project marks optional reads `skipped`, because GitLab leaves it out of the pipeline's status;
@@ -1111,6 +1124,11 @@ A short read does keep the run's failed jobs on the repair ledger, so `check_cha
   A named run's jobs are the short read below, not a jobs page the crewmate has to page itself.
   The log and the artifact ZIP stay on these two tools, because GitHub answers both with a redirect to signed storage, which the gateway never follows, and neither is JSON.
 - `read_workflow({ runId })`, with no job, answers a short read: the run's name, state, version, link and attempt, then one line per job of the latest attempt, with that job's number, name, state, and where a failed job failed.
+  On GitLab the lines also list the pipeline's trigger jobs (`/bridges`,
+  paged like the jobs,
+  each with GitLab's failure reason);
+  triggers past the pages read leave the read incomplete,
+  and an unreadable trigger list fails the read rather than reading as passed.
   `ForgeWorkflows.jobs(runId)` reads `GET /repos/{owner}/{repo}/actions/runs/{id}/jobs?filter=latest`, 100 jobs a page, up to ten pages.
   A remainder past those pages, or past the answer's length, is named as how many jobs were left out.
 - `read_workflow({ runId: [...] })` answers up to 50 runs in one call, each as it reads alone ("Reading many runs together" below).
@@ -4809,7 +4827,11 @@ and to declare the version passed where its changes rightly leave a check out (`
 **Where no check names its workflow, jobs are compared by name.**
 The record also keeps the names of the jobs the last finished batch ran (`BatchRecord.jobs`), from the names a reading of a batch gives (`ForgeChecks.jobs`):
 
-- On GitLab, each job of the version's pipelines, without the kind of pipeline its check's name may carry, such as `[branch]`.
+- On GitLab,
+  each job of the version's pipelines,
+  its trigger jobs and the jobs of the child pipelines they start (named `trigger › job`) included,
+  without the kind of pipeline its check's name may carry,
+  such as `[branch]`.
 - On Bitbucket Cloud, each step of the version's pipelines in this repository, read once no check is running.
   The build statuses themselves name the pipeline's number and branch, so no two batches share one.
   Where Bitbucket refuses a finished pipeline for good, such as a deleted one, no name is known: nothing holds for it, and the record keeps what it had.

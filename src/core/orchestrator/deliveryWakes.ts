@@ -27,7 +27,7 @@ import type { SecretAnswerFacts } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import type { SettleRefusal } from "../tasks/taskGraph";
-import { BATCH_SENT_BACK_WORDS, projectBranchStopped } from "./batchSentBackWords";
+import { BATCH_SENT_BACK_WORDS } from "./batchSentBackWords";
 import { bringAnsweredWords } from "./bringWakes";
 import {
   approvalOwner,
@@ -35,6 +35,7 @@ import {
   mergeApprover,
   NEW_MERGE_OFFER,
 } from "./mergeIssuerWords";
+import { REBUILD_CHECKS, renderKeptMergeStopped } from "./mergeRepairWake";
 import { type RepairFacts, renderRepairAssessed, renderRepairEndedLate } from "./repairWakes";
 import type { KindWords, TypedWake, WakeFacts, WakeTask } from "./wakes";
 
@@ -245,6 +246,9 @@ export type DeliveryFacts =
       /** How the change is named: "PR #23 <link>", or the sent-up branch. */
       change?: string;
       head?: string;
+      /** A conflict discovered by a finished checks reading, not by waiting for a run. */
+      conflictChecksFinished?: true;
+      projectBranchConflict?: true;
       /** passed: how many checks completed. */
       count?: number;
       /** failed: the red checks; not-green: the ones that did not pass; timed-out: the ones still running. */
@@ -578,33 +582,6 @@ export function sentBackLine(entry: Omit<SentBackFacts, "head"> & { head?: strin
       ? ` (never ran there: ${entry.notRun.join(", ")})`
       : "";
   return `${where ? `${where}: ` : ""}"${entry.reason.trim().replace(/[.]+$/, "")}"${never}`;
-}
-
-/**
- * What a crewmate runs before it pushes an approved change brought onto a newer version, in every
- * wake that asks for that. A project can ask for less than its whole validation there, even for no
- * check before the push, and those rules win; the whole validation is only for a project that says
- * nothing about such a change.
- */
-// i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-const REBUILD_CHECKS =
-  "run what your project's rules ask of a change rebuilt or brought up to date like this, which can be nothing before the push, or your validation again if no rule covers it";
-
-function renderKeptMergeStopped(facts: Extract<WakeFacts, { kind: "kept-merge-stopped" }>): string {
-  if (facts.projectBranch && facts.wait !== "host-removed") return projectBranchStopped(facts);
-  const declare =
-    facts.exactOffer || facts.issuer === "direction"
-      ? NEW_MERGE_OFFER
-      : `When you push a new version, declare it with ${appTool("check_change")} conflictRepair from ${facts.head}: impact none keeps ${approvalOwner(facts.issuer)} approval and the app merges once its checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card.`;
-  // i18n-exempt: served to the crewmate, never shown to a person
-  const ask =
-    facts.wait === "conflict"
-      ? `${facts.place} cannot merge ${facts.head}: it conflicts with, or is behind, the branch work goes into. Bring the branch up to date with that branch, ${REBUILD_CHECKS}, push, and read the current check facts.`
-      : facts.wait === "repair"
-        ? `The pull request is past the version the approval covers (${facts.head}), or your branch holds commits past it that were never pushed. Push any such commits and say what changed.`
-        : `${facts.place} removed ${facts.head} from the merge queue of its branch without merging it. Read why on the pull request's page (failed checks of the queue's group, a conflict with the branch, or someone removed it). Fix a fault in the change in a new version; with nothing left to change, answer the removal with ${appTool("check_change")}'s answered verdict at ${facts.head}, and the app sends that version to the queue once more when your turn ends.`;
-  // i18n-exempt: served to the crewmate, never shown to a person
-  return `[fm-op] ${approvalOwner(facts.issuer, true)} kept merge of your approved change stopped: ${ask} ${declare} The host's words: ${facts.text}`;
 }
 
 function renderBatchSentBack(facts: Extract<WakeFacts, { kind: "batch-sent-back" }>): string {
@@ -1058,9 +1035,20 @@ function renderChecksSettled(facts: ChecksSettledFacts): string {
         return `The checks on ${change}${head} have not started after ${formatDurationShort(facts.waitedMs ?? 0)}: ${queueWords(facts.waitedMs ?? 0, facts.queuedMs ?? 0)}${named ? `; ${named}` : ""}.${facts.batch ? ` ${facts.batch}` : ""} ${facts.stillRead ? `${stillReadWords(facts.branch === true, "you")} Read the project's runs and runners with ${appTool("read_workflow")}. ${neverFinishWords()}` : `The app stopped watching them: read the project's runs and runners with ${appTool("read_workflow")}, and report a blocker if no machine takes them.`}`;
       // i18n-exempt: a wake served to the crewmate, never shown to a person
       return `The checks on ${change}${head} are still running after ${formatDurationShort(facts.waitedMs ?? 0)}${facts.queuedMs ? ` (${queueWords(facts.waitedMs ?? 0, facts.queuedMs)})` : ""}${named ? `: ${named}` : ""}.${facts.batch ? ` ${facts.batch}` : ""} ${facts.stillRead ? `${stillReadWords(facts.branch === true, "you")} ${neverFinishWords()}` : `The app stopped watching them: read them with ${appTool("check_change")}, and report a blocker if they never finish.`}`;
-    case "conflict":
+    case "conflict": {
       // i18n-exempt: a wake served to the crewmate, never shown to a person
-      return `${change.charAt(0).toUpperCase()}${change.slice(1)} conflicts with its base${head}, so it cannot merge, and its checks do not read passed${named ? ` (${named})` : "; no check started"}. On GitHub a pull request gets no pull_request workflow while it conflicts, so the missing checks will not start. The app stopped watching it. Bring the branch up to date with its base, resolve the conflict and push; the app watches the new version's checks. Offer no merge card before a pushed version reads as mergeable, with its checks passed.`;
+      const checks = facts.conflictChecksFinished
+        ? `. Reported checks: ${named || "none"}.`
+        : `, and its checks do not read passed${named ? ` (${named})` : "; no check started"}. On GitHub a pull request gets no pull_request workflow while it conflicts, so the missing checks will not start. The app stopped watching it.`;
+      // i18n-exempt: a wake served to the crewmate's model
+      const summary = `${change.charAt(0).toUpperCase()}${change.slice(1)} conflicts with its base${head}, so it cannot merge${checks}`;
+      if (facts.projectBranchConflict) return summary;
+      // i18n-exempt: repair instructions served to the crewmate's model
+      const repair = facts.approval
+        ? `Bring the branch up to date with its base, resolve the conflict, ${REBUILD_CHECKS}, and push.`
+        : "Bring the branch up to date with its base, resolve the conflict and push; the app watches the new version's checks. Offer no merge card before a pushed version reads as mergeable, with its checks passed.";
+      return `${summary} ${repair}`;
+    }
     case "gone":
       if (facts.branch)
         // i18n-exempt: a wake served to the crewmate, never shown to a person

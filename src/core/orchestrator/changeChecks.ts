@@ -346,7 +346,7 @@ export class ChangeChecks {
         // The reading's record writes run as one step, after every read came back.
         const observationId = (this.options.step ?? unstepped)("evidence-record", () => {
           if (reviewed) this.observeReview(taskId, reviewed);
-          const observed = this.observeChecks(taskId, change.headSha, checks, false);
+          const observed = this.observeChecks(taskId, change.headSha, checks, conflict, false);
           // The watch's own reading leaves the watch as it is (`watchAfter`),
           // whether its checks still run or not.
           this.record(
@@ -782,8 +782,8 @@ export class ChangeChecks {
         this.observeContribution(record, forge, mergeability);
         this.observeReview(taskId, mergeability);
       }
-      this.observeChecks(taskId, change.headSha, checks, audience === "crewmate");
       const conflict = conflictsAt(mergeability, change.headSha);
+      this.observeChecks(taskId, change.headSha, checks, conflict, audience === "crewmate");
       const checked: CheckedChange = {
         change,
         forge,
@@ -1292,14 +1292,22 @@ export class ChangeChecks {
     taskId: string,
     head: string,
     checks: { items: readonly ForgeCheck[]; complete?: boolean; problem?: string },
+    conflict: boolean,
     forwarded: boolean,
   ): string {
     const previous = this.options.tasks.get(taskId)?.delivery?.ciObservation;
-    const signature = createHash("sha256").update(JSON.stringify({ head, checks })).digest("hex");
+    const checksSignature = createHash("sha256")
+      .update(JSON.stringify({ head, checks }))
+      .digest("hex");
+    const conflictSignature = `${checksSignature}:conflict`;
+    const signature = conflict ? conflictSignature : checksSignature;
+    // Losing the conflict reading alone is not news about the checks.
+    const alreadyForwarded =
+      !conflict && previous?.signature === conflictSignature && previous.forwarded;
     let observation =
       previous?.signature === signature
         ? previous
-        : { id: randomUUID(), signature, forwarded: false };
+        : { id: randomUUID(), signature, forwarded: alreadyForwarded };
     if (forwarded && !observation.forwarded) observation = { ...observation, forwarded: true };
     if (observation !== previous)
       this.options.tasks.delivery.recordChangeEvidence(taskId, { ciObservation: observation });
@@ -1499,7 +1507,7 @@ export function conflictWords(
   const passes = `a pushed version ${host} reads as mergeable, with its checks passed`;
   if (audience === "card")
     // i18n-exempt: a card refusal served to the crew
-    return `${Host} reads this pull request as conflicting with ${onto}, so it cannot merge.${github} Bring the branch up to date with ${onto}, resolve the conflict and push; what passes is ${passes}. No wake comes for this conflict, since nothing runs for it.`;
+    return `${Host} reads this pull request as conflicting with ${onto}, so it cannot merge.${github} Bring the branch up to date with ${onto}, resolve the conflict and push; what passes is ${passes}.`;
   if (audience === "firstmate")
     // i18n-exempt: served to the first mate
     return `Conflict: ${host} reads this pull request as conflicting with ${onto}, so it cannot merge and its checks do not read passed.${github} Its crewmate brings the branch up to date and pushes; what passes is ${passes}.`;

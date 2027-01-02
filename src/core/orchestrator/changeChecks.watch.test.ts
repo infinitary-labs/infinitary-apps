@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { FakeForge, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
-import { ForgeAllowanceSpent, type ForgeChange, ForgeError } from "../forge";
+import { ForgeAllowanceSpent, type ForgeChange, ForgeError, type ForgePull } from "../forge";
 import { InboxStore } from "../storage/inboxStore";
 import { git } from "../workspace/git";
-import { CheckWatcher } from "./checkWatch";
+import { CHECK_REFRESH_MS, CheckWatcher } from "./checkWatch";
 import { renderWake, type TypedWake } from "./wakes";
 
 // Integration cohort (docs/test-cohorts.md): real git at the run's own
@@ -66,6 +66,170 @@ describe('the check watch\'s side of a reading (docs/forge.md, "The check watch"
     expect(wake).toContain("project true");
     expect(wake).not.toContain("still running");
   });
+
+  // Outside issue #3334: the base can move without changing the head or starting a run.
+  it.each(["clean", "conflict", "computing", "pull read failure"] as const)(
+    "wakes once per conflicted head after the watch ends, through a %s refresh",
+    async (interveningReadiness) => {
+      const taskId = "ab12cd34";
+      const first = "3e8fdfad466147f516ac0043382a74004dc2bf29";
+      const next = "96c639ed2070d9488d68382db34e63b58afc18e7";
+      let now = 1_000_000;
+      let readiness: ForgePull["readiness"] | "pull read failure" = "clean";
+      class PullForge extends FakeForge {
+        async pull(number: number): Promise<ForgePull> {
+          const headSha = this.change?.headSha ?? first;
+          this.calls.push(`pull ${number}`);
+          if (readiness === "pull read failure")
+            throw new ForgeError("transient", "GitHub answered 502 while reading the pull request");
+          return { number, state: "open", merged: false, headSha, base: "main", readiness };
+        }
+      }
+      const forge = new PullForge();
+      const pull = forge.change;
+      if (!pull) throw new Error("Expected an open pull request fixture");
+      forge.change = { ...pull, headSha: first };
+      forge.states = ["pending"];
+      const { tasks, repos, service, db } = setup({ forge, now: () => now });
+      await insertDirectPrTask(tasks, repos);
+      await service.checkTool.checkForCrew(taskId);
+
+      const inbox = new InboxStore(db, { now: () => now });
+      const watcher = () =>
+        new CheckWatcher({
+          tasks,
+          inbox,
+          read: (id) => service.checks.readWatched(id),
+          steer: async (id, wake) => {
+            if (!wake.once) throw new Error("Expected a wake with an inbox receipt");
+            inbox.enqueueSteerOnce(id, { ...wake, once: wake.once });
+          },
+        });
+      const running = watcher();
+      const tick = async (reader: CheckWatcher) => {
+        now += CHECK_REFRESH_MS;
+        expect(await reader.poll(now)).toContain(taskId);
+      };
+      forge.states = ["success"];
+      await tick(running);
+      expect(tasks.get(taskId)?.delivery?.ciWatch).toBeUndefined();
+      const finished = { kind: "checks-settled", outcome: "finished", head: first };
+      const firstConflict = { kind: "checks-settled", outcome: "conflict", head: first };
+      const wakeFacts = () => inbox.allFor(taskId).map(({ facts }) => facts);
+      expect(wakeFacts()).toMatchObject([finished]);
+      forge.calls.length = 0;
+      readiness = "conflict";
+      await tick(running);
+      expect(wakeFacts()).toMatchObject([finished, firstConflict]);
+      expect(forge.calls.filter((call) => call.startsWith("pull "))).toEqual(["pull 23"]);
+      expect(forge.calls.filter((call) => call.startsWith("checks "))).toEqual([`checks ${first}`]);
+
+      const restarted = watcher();
+      readiness = interveningReadiness;
+      await tick(restarted);
+      expect(wakeFacts()).toMatchObject([finished, firstConflict]);
+      readiness = "conflict";
+      forge.states = ["success", "success"];
+      await tick(restarted);
+      expect(wakeFacts()).toMatchObject([finished, firstConflict]);
+
+      forge.change = { ...pull, headSha: next };
+      await tick(restarted);
+      const nextConflict = { kind: "checks-settled", outcome: "conflict", head: next };
+      expect(wakeFacts()).toMatchObject([finished, firstConflict, nextConflict]);
+
+      readiness = "clean";
+      forge.states = ["success", "success", "success"];
+      await tick(restarted);
+      expect(wakeFacts()).toMatchObject([
+        finished,
+        firstConflict,
+        nextConflict,
+        { kind: "checks-settled", outcome: "observed", head: next },
+      ]);
+    },
+  );
+
+  // PR #3448: an earlier conflict alert must not consume a later check failure.
+  it.each(["settled refresh", "awaited-run refresh", "rearmed watch"] as const)(
+    "delivers a later failure on the same conflicted head via %s",
+    async (path) => {
+      const taskId = "ab12cd34";
+      let now = 1_000_000;
+      let readiness: ForgePull["readiness"] = "clean";
+      let awaitingRun = false;
+      class PullForge extends FakeForge {
+        async checks(change: ForgeChange, movedPast?: string) {
+          const { items } = await super.checks(change, movedPast);
+          return {
+            items: items.map((item) =>
+              awaitingRun && item.state === "pending" ? { ...item, awaited: true } : item,
+            ),
+          };
+        }
+
+        async pull(number: number): Promise<ForgePull> {
+          return {
+            number,
+            state: "open",
+            merged: false,
+            headSha: "feedbeef",
+            base: "main",
+            readiness,
+          };
+        }
+      }
+      const forge = new PullForge();
+      const { tasks, repos, service, db } = setup({ forge, now: () => now });
+      await insertDirectPrTask(tasks, repos);
+      await service.checkTool.checkForCrew(taskId);
+      const inbox = new InboxStore(db, { now: () => now });
+      const watcher = new CheckWatcher({
+        tasks,
+        inbox,
+        read: (id) => service.checks.readWatched(id),
+        steer: async (id, wake) => {
+          if (!wake.once) throw new Error("Expected an inbox receipt");
+          inbox.enqueueSteerOnce(id, { ...wake, once: wake.once });
+        },
+      });
+      const tick = async () => {
+        now += CHECK_REFRESH_MS;
+        expect(await watcher.poll(now)).toContain(taskId);
+      };
+      const facts = () => inbox.allFor(taskId).map(({ facts }) => facts);
+      readiness = "conflict";
+      await tick();
+      const conflict = { kind: "checks-settled", outcome: "conflict", head: "feedbeef" };
+      expect(facts()).toMatchObject([conflict]);
+
+      if (path === "rearmed watch") {
+        readiness = "clean";
+        forge.states = ["pending", "pending"];
+        await tick();
+        expect(tasks.get(taskId)?.delivery?.ciWatch?.head).toBe("feedbeef");
+        readiness = "conflict";
+      }
+      awaitingRun = path !== "settled refresh";
+      forge.states = path === "settled refresh" ? ["failure"] : ["failure", "pending"];
+      await tick();
+      const failure = {
+        kind: "checks-settled",
+        outcome: "observed",
+        head: "feedbeef",
+        checks: expect.arrayContaining([{ name: "linux-checks", state: "failure" }]),
+      };
+      expect(facts()).toMatchObject([conflict, failure]);
+      await tick();
+      if (path !== "settled refresh") {
+        forge.states = ["failure", "success"];
+        await tick();
+      }
+      readiness = "clean";
+      await tick();
+      expect(facts()).toMatchObject([conflict, failure]);
+    },
+  );
 
   it("arms on checks still running, keeps its start on the same head, and restarts on a new one", async () => {
     let now = 1_000_000;

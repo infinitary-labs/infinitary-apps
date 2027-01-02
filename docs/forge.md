@@ -1964,6 +1964,8 @@ or where only a run not created yet is waited for,
 arms no watch,
 and the check watch reads the pull request beside such readings as well as beside finished checks,
 so a conflict ends a standing watch at once with a `conflict` wake ("The check watch").
+After the watch clears, the existing five-minute refresh also wakes for a conflict at the checked commit, even when the checks have not changed.
+Both paths share one conflict wake per commit and use the pull request reading they already make.
 A pull request also waits for a test run GitHub has not created yet ("A test run not created yet").
 No observed checks or workflow runs yields an empty list.
 A later run of the same workflow and event at the version decides each check of the same name an earlier run left, whatever that earlier check read (`withoutSupersededRuns`), as a rerun's newest attempt decides inside one run.
@@ -2339,10 +2341,13 @@ Once the builder rested, a host row that asks for work - a failed own check, a b
 A row that answers what the rested conversation started itself - its background job's exit, a run it started or reran, a check-back or timed wait it set, a write, secret use, program or browser handoff it asked for, or a change to a task a card it put up names - or that tells it its task's priority changed reopens the conversation the record names instead, even beside a row asking for work, since a repair would read the result without the work that asked for it (`OWN_WORK_ROWS`).
 It routes as a grounded fix of the approved version (rule R6, Normal; `TaskMoves.planRepair`, `repairShape`), the captain's named model, premium ask and escalation floor still winning, and opens through the renewal seam told why (`CrewmateRestart` `repair`): the task's key, the earlier transcript, its first brief, the approved version, that the saved story stands, and the `conflictRepair` rules that keep or end the approval (`docs/claude-client.md`).
 A change its batch sent back and a held batch of one (the batch's own check failed on a batch of that change alone) open their repair at the builder's own model and effort instead, since they repair the change's own fault.
-A kept merge that stops on a conflict, a version past the approved one, or a removal from the host's merge queue sends the task one typed row per stop and version (`kept-merge-stopped`), which opens that repair; the first mate hears once that it was sent and steers nothing (`keptStopSentNote`).
+A kept merge that stops on a conflict, a version past the approved one, or a removal from the host's merge queue sends the task a `kept-merge-stopped` wake to open the repair.
+The kept merge shares its conflict receipt with the check reader, so it does not send another wake for a conflict the crewmate already heard at that version.
+The other stops send one wake per stop and version.
+The first mate hears once that the crewmate has been told and does not steer them (`keptStopSentNote`).
 For a reviewed pull request on a branch of the project,
 a conflict or a moved version asks for an ordinary merge commit or a new review instead,
-and never a rebase or a force-push (`projectBranchStopped`,
+and never a rebase or a force-push, whichever reader sends the notice (`projectBranchRepair`,
 `batchSentBackWords.ts`).
 A task has one conversation open at most: a row that arrives while one is open goes to it.
 The repair ends like the builder once its version waits again (`restBuilder`).
@@ -3452,10 +3457,7 @@ The app keeps what it told on the project's batch record (`BatchRebuild`, `toldR
 Its crewmate hears it once for each approved version, batch branch and ordered set of member versions.
 For an excluded candidate with an exact approval, a rewrite that keeps those members preserves a target still fetchable through the batch branch and replaces a target that branch no longer contains once.
 The `batch-rebuild` wake tells the crewmate which version to rebuild its own commits on and asks for what its project's rules ask of a change rebuilt or brought up to date like this, which can be nothing before the push, or its validation again where no rule covers it.
-The wakes that ask for the same work with no batch version to build on,
-a left-out change whose clash merged and a kept merge stopped on a conflict,
-ask for the same in the same words (`REBUILD_CHECKS`,
-`deliveryWakes.ts`),
+The wakes for a left-out change whose clash merged and for a kept merge stopped on a conflict use the same rebuild instructions (`REBUILD_CHECKS`, `mergeRepairWake.ts`),
 except on a branch of the project that is not the task's own.
 When the approval is bound to its offer, the rebuilt commit needs a new merge offer after its checks pass.
 For an approval that can carry to a repair, the wake names the batch and its members and asks for `conflictRepair` with the batch's version as `newBase` (`deliveryWakes.ts`).
@@ -5329,6 +5331,9 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   a rate limit refusal or a merge confirmation alone) backs off from when it ran.
   Changed raw readings retain a durable `ciObservation` identity until a crew tool response or the existing inbox forwards them.
   The quiet reader forwards changed observations once, including across a restart; only the crew's declaration changes readiness.
+  A standing watch and the quiet refresh share one conflict alert per head commit.
+  Later check failures at that head still get a check notice, even while the pull request conflicts.
+  If a pull request no longer reads as conflicting, the quiet reader does not forward the same checks again just because the conflict is no longer reported.
   Unchanged readings start no model turn.
   A reading of finished checks also carries how GitHub reads the open pull request at that version (`WatchedReading.readiness`); when it reads clean at the version a kept approval waits on GitHub's branch rules (`protected`), the reader runs that approval at once, with no turn of the crewmate's (issue #1170, `waitsOnRulesAt`).
   GitHub announces nothing when its rules let go, which can be moments after the checks pass, so the read on the tick after the watch's end, or the next quiet refresh, sends the merge without waiting for the rules' next timed try ([delivery rigor](delivery-rigor.md), "Waits").
@@ -5407,18 +5412,18 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   the same pacing as a draft's read,
   never every round);
   when the host reads it as conflicting with its base at the watched version,
-  the watch ends at once with a `conflict` wake naming the checks read,
-  that GitHub starts no `pull_request` workflow while it conflicts,
-  and that the crewmate brings the branch up to date and pushes,
-  rather than waiting out the two-hour bound or reporting the checks finished.
-  At a version a kept approval covers, that wake carries the approval's line, as any wake that is not a pass does.
+  the watch ends at once with a `conflict` wake naming the checks read and asking the crewmate to bring the branch up to date and push.
+  A wake about unfinished checks explains that GitHub starts no `pull_request` workflow while the conflict lasts.
+  At a version a kept approval covers, the wake gives the approval's repair instructions.
 - **Bound to the head**: a new head where the project lives re-arms the watch for it, and only the head it last saw is woken about.
   A reading the crewmate takes itself that finds the checks finished ends the watch (it already knows); the merge card gate's does not, so the crewmate still hears.
 - **Two wakes at most** for one head, each a `checks-settled` steer on the crewmate's own lane, the supervisor's, through the ordinary steer path (it resumes an idle task).
   The first is `first-failure`, naming each red check, while others are still running.
   A read that first sees a failure and also sees the checks finished sends only the end wake.
-  At a version the captain's standing approval covers, a finish with every check passed sends no wake and runs the approval instead, and any other wake carries the approval's line (INF-4018, `docs/delivery-rigor.md` "No second card for an approved version").
-  A `gone` wake after the pull request read merged outside the app carries no approval line, since nothing is left for the approval to merge or repair (INF-4161).
+  At a version the captain's standing approval covers, a finish with every check passed sends no wake and runs the approval instead.
+  See `docs/delivery-rigor.md`, "No second card for an approved version" (INF-4018).
+  A `conflict` wake carries the approved merge's repair instructions in place of the approval's line.
+  Other wakes carry the approval's line, except for a `gone` wake after the pull request reads merged outside the app (INF-4161).
   The end wake carries the finished check states without a passing verdict; `timed-out`, still running after `CHECK_WATCH_BOUND_MS` (two hours, not counting time held in its CI's queue) or 24 hours after it began, waiting in its CI's queue with nothing else running (`notStarted`, with `queuedMs`), or with no check started in that time (`noneStarted`), when it names the absence declaration instead; `gone` (no open change for the branch); `unreadable` (a sign-in, permission or other refusal; a transient failure reads again inside the bound).
   A pushed branch with no pull request ends as `gone` only when the host says on two reads, with no found branch between them, that the branch does not exist (`ForgeBranchMissing`, which every host's `branchHead` throws for that answer alone); any other failed read of the branch, a refusal included, reads again inside the bound, and only a refused sign-in ends the watch at once (INF-17480).
   Its `gone` and `unreadable` wakes name the pushed branch, never a pull request.
@@ -5435,7 +5440,11 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   so the next read that answers decides (`waitsOutRefusal`,
   INF-18500);
   the quiet refresh and the merge read wait the same.
-  Each wake is named by the watch and the event (`check-watch:<head>:<since>:failure` or `:end`), and the inbox records the name with the row it queues (`InboxStore.enqueueSteerOnce`), so a restart between the wake and the clear never sends it again.
+  Failure and end wakes are named by the watch and the event (`check-watch:<head>:<since>:failure` or `:end`).
+  The watch, quiet refresh and kept merge share a conflict receipt named by the head (`check-conflict:<head>`), so whichever reads the conflict first sends the one wake.
+  A conflict receipt from an earlier kept merge still counts after an update.
+  A check that newly fails at that head gets its own observation wake.
+  The inbox records each name with the row it queues (`InboxStore.enqueueSteerOnce`), so a restart between the wake and the clear never sends it again.
   A wake recorded before the early wake existed, named `check-watch:<head>:<since>`, still counts as the end wake.
   The watch relays failure states without deciding readiness; the fact reader retains any explicit allowed-to-fail metadata.
   The early wake spends no repair round and does not change how a pull request goes green.

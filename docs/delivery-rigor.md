@@ -1600,7 +1600,9 @@ A failed batch still needs a repair.
   Under autonomy, the crewmate fixes its own failures and reports `needs_firstmate` with the checks and diagnoses when only the captain can pass what remains, asking for the task to ask first.
   With none of these holds, end the turn, since the app runs the merge once nothing holds it.
   A card after a choice other than Merge under the same id still goes up with a new id, its answer naming the earlier choice; a card after the approval ended, or for a pull request merged outside the app, goes up as before.
-  The check watch sends no wake for a version the approval covers once every check passed there, and runs the approval in its place, since that wake's turn was what ran it (`CheckWatcher.withApproval`, `runKept`); any other check-watch wake at that version carries the approval's line and the refusal's next step.
+  When the checks finish and every check passes at a version the approval covers, the check watch runs the approval without waking the crewmate (`CheckWatcher.withApproval`, `runKept`).
+  If that version conflicts with its base, the conflict wake carries the approved merge's repair instructions instead of the approval's line and the refusal's next step.
+  Other check-watch wakes at that version still carry the approval's line and the refusal's next step.
   Once the approval's own pull request reads merged outside the app, neither the crewmate's `check_change` reading nor a check-watch wake carries the approval's line: nothing is left for it to merge or repair, and the reading's merged words say what follows (INF-4161).
   Closing a card, a merge card or any other, leaves an approval as it was.
   An approval still standing keeps the task open after another merge that declared it closes the task.

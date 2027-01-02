@@ -3,12 +3,11 @@ import { mergeEffectOf } from "@shared/cards";
 import { currentCheckStatus } from "@shared/checkSnapshot";
 import { forgePlace } from "@shared/forge";
 import { englishOf, type Said, type SaidPart, said, saidPart } from "@shared/i18n/said";
-import { isForkReview } from "@shared/mergeReview";
 import type { ForgePull } from "../forge";
 import { answerAsks } from "../storage/decisionStore";
 import type { MergeAuthorization, MergeWait } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
-import { approvalReview } from "./batchMembership";
+import { isProjectBranchApproval } from "./batchMembership";
 import { adoptCarefulHistory, detachedRepairAssessment } from "./carefulRepair";
 import { mergedReceipt, otherMergedFacts } from "./changeMerge";
 import type { KeptApproval } from "./keptApproval";
@@ -22,6 +21,7 @@ import {
   standingAuthorization,
 } from "./mergeAuthorization";
 import { approvalOwner, askedHead, offerHead } from "./mergeIssuerWords";
+import { conflictWakeOnce, conflictWakeWasSent } from "./mergeRepairWake";
 import { retryAfter, wakesFirstmate } from "./mergeWaits";
 import { pinnedRequestRepo } from "./publicationRepo";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
@@ -413,21 +413,23 @@ export class KeptMerge {
     // and the first mate hears that it did (INF-10951 part 2).
     const standing = standingAuthorization(record?.delivery);
     const exactOffer = Boolean(offerHead(standing));
-    const review = record && standing && approvalReview(this.host.tasks, record, standing);
+    const projectBranch =
+      record && standing && isProjectBranchApproval(this.host.tasks, record, standing);
     const sent = isRepairStop(wait) && this.host.keptStopped !== undefined;
-    if (sent)
+    const conflict = wait === "conflict";
+    if (sent && (!conflict || !conflictWakeWasSent(this.host.inbox, taskId, head)))
       this.host.keptStopped?.(taskId, {
         facts: {
           kind: "kept-merge-stopped",
           issuer,
           ...(exactOffer ? { exactOffer: true as const } : {}),
-          ...(review?.batch && !isForkReview(review) ? { projectBranch: true as const } : {}),
+          ...(projectBranch ? { projectBranch: true as const } : {}),
           wait,
           head,
           place,
           text: result.text,
         },
-        once: `kept-merge-stopped:${wait}:${head}`,
+        once: conflict ? conflictWakeOnce(head) : `kept-merge-stopped:${wait}:${head}`,
       });
     this.settle.settleLine(
       taskId,

@@ -70,6 +70,17 @@ export const REMOTE_TIMEOUT_MS = 30 * 1000;
 /** Reads what a repository holds itself: a partial clone asks its remote for nothing. */
 export const NO_LAZY_FETCH = { GIT_NO_LAZY_FETCH: "1" };
 
+/**
+ * Lets a fetch pass a ref it cannot read. Git lists every ref of the
+ * repository and then opens each, to check that what it fetched is whole. One
+ * removed in between, as a closing task's branch is, reads as broken, and git
+ * fails the whole fetch with "bad object" though nothing is missing. Passing
+ * one leaves git more to check, never less. Git stops at a broken ref to
+ * protect what a cleanup would delete, and no fetch of the app's starts one
+ * (`maintenance.auto` below), so this is for a fetch alone.
+ */
+const SKIP_UNREADABLE_REFS = { GIT_REF_PARANOIA: "0" };
+
 const usualPriority = new AsyncLocalStorage<boolean>();
 
 /**
@@ -175,7 +186,8 @@ async function askGit(
     );
   if (commandOf(args) === "push") return push(repoDir, args, options);
   if (commandOf(args) !== "fetch") return runGit(repoDir, args, options);
-  const fetch = () => runGit(repoDir, args, options);
+  const fetch = () =>
+    runGit(repoDir, args, { ...options, env: { ...SKIP_UNREADABLE_REFS, ...options.env } });
   const said = await fetch().catch(async (caught: unknown) => {
     // An empty lock a stopped git left beside a ref fails every fetch that
     // writes or prunes it (`gitLeftOverLocks.ts`), and no lock makes git

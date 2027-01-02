@@ -1,9 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, realpathSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { git } from "./git";
+import { localFetch } from "./localFetch";
 
 // This file chains real git and is not about the utility-QoS clamp (tests/helpers/unclampedQos.ts).
 vi.mock("../utilityQos", async (importOriginal) =>
@@ -87,3 +88,38 @@ it("prunes a branch deleted on its host, past an empty lock a stopped git left b
   ]);
   expect(existsSync(lock)).toBe(false);
 });
+
+/**
+ * Tasks share one project, so one task's refs go while another's work is
+ * fetched. Git lists the refs and then opens each: one gone by then reads as
+ * broken and with no commit, exactly as a ref file holding no commit's id
+ * does, which stands in for it here. Every set of four refs, each of another
+ * kind the app removes, goes during both kinds of fetch: a task's work from
+ * its clone, and a branch from the project's host.
+ */
+it("brings what it was asked for, whichever of the project's other refs go meanwhile", async () => {
+  const { host, project } = clonedProject();
+  const others = [
+    "refs/heads/inf/other",
+    "refs/infinitary/clone/other/work",
+    "refs/infinitary/kept/other",
+    "refs/remotes/origin/other",
+  ];
+  const noCommit = "0".repeat(40);
+  for (let set = 0; set < 2 ** others.length; set++) {
+    for (const [at, ref] of others.entries()) {
+      byHand(project, "update-ref", ref, "HEAD");
+      if (set & (1 << at)) writeFileSync(join(project, ".git", ref), `${noCommit}\n`);
+    }
+    byHand(host, "commit", "--quiet", "--allow-empty", "-m", `work ${set}`);
+    const work = byHand(host, "rev-parse", "HEAD");
+    await localFetch(project, host, [`+${work}:refs/infinitary/clone/own/${work}`]);
+    byHand(host, "commit", "--quiet", "--allow-empty", "-m", `newer ${set}`);
+    await git(project, ["fetch", "--quiet", "--no-tags", "origin"]);
+    expect(byHand(project, "rev-parse", `refs/infinitary/clone/own/${work}`)).toBe(work);
+    expect(byHand(project, "rev-parse", "refs/remotes/origin/main")).toBe(
+      byHand(host, "rev-parse", "HEAD"),
+    );
+    for (const ref of others) rmSync(join(project, ".git", ref), { force: true });
+  }
+}, 30_000);

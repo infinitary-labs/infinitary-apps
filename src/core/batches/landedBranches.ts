@@ -41,8 +41,6 @@ export type LandedInput = {
   openVersions: () => readonly OpenVersion[];
   /** A read or a delete that got no answer: the branch stays, and the next look tries again. */
   failed: (caught: unknown) => void;
-  /** Bound on each command that reaches the host; a test shortens it. */
-  timeoutMs?: number;
 };
 
 export type LandedAnswer = {
@@ -67,7 +65,7 @@ export async function removeLanded(input: LandedInput): Promise<LandedAnswer> {
   if (!due.length) return answer;
   const network = {
     env: { GIT_TERMINAL_PROMPT: "0" },
-    timeoutMs: input.timeoutMs ?? REMOTE_TIMEOUT_MS,
+    timeoutMs: REMOTE_TIMEOUT_MS,
   };
   const heads = async (branches: readonly string[]): Promise<Map<string, string>> => {
     const refs = branches.map((branch) => `refs/heads/${branch}`);

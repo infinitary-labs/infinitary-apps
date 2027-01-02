@@ -1694,8 +1694,9 @@ export class CrewSupervisor {
    * The quit: every crewmate is let go of, a running turn cut, and nothing
    * more starts. The returned promise waits, at most `QUIT_SETTLE_MS`, for
    * the cut turns to settle so their usage is kept, and for a ready sweep, a
-   * start behind an answer and moves already in flight to end, so their
-   * writes land before the database closes.
+   * start behind an answer and moves already in flight to end, and then for
+   * each closed task's copy still being saved and removed, so their writes
+   * land before the database closes.
    */
   disposeAll(): Promise<void> {
     this.disposed = true;
@@ -1743,8 +1744,11 @@ export class CrewSupervisor {
   /**
    * Resolves once every session let go of mid-turn is gone and every ready
    * sweep, start behind an answer and computer move has ended, or `boundMs`,
-   * when given, has passed. A failed operation is its caller's to hear,
-   * never the quit's.
+   * when given, has passed; then once every closed task's copy being saved
+   * and removed is gone, within `boundMs` as well, or `QUIT_SETTLE_MS` when
+   * none is given: a removal the database closes under leaves its record
+   * naming the copy, and git may still write in its folder after the quit.
+   * A failed operation is its caller's to hear, never the quit's.
    */
   private settled(boundMs?: number): Promise<void> {
     const pending = [
@@ -1753,14 +1757,24 @@ export class CrewSupervisor {
       ...this.starts.runningBehind(),
       ...this.moves.operations(),
     ];
-    if (pending.length === 0) return Promise.resolve();
-    if (boundMs === undefined) return Promise.allSettled(pending).then(() => {});
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const bound = new Promise<void>((resolve) => {
-      timer = setTimeout(resolve, boundMs);
-    });
-    return Promise.race([Promise.allSettled(pending).then(() => {}), bound]).finally(() =>
-      clearTimeout(timer),
+    const closing = this.settling.closing;
+    // A cut turn may close its task as it settles, which begins its copy's
+    // removal, so the removals are read once the rest has ended.
+    const ended = Promise.allSettled(pending).then(() => {});
+    if (boundMs === undefined)
+      return ended.then(() => within(QUIT_SETTLE_MS, closing.workspacesRetired()));
+    return within(
+      boundMs,
+      ended.then(() => closing.workspacesRetired()),
     );
   }
+}
+
+/** Resolves once `work` settles or `ms` has passed, whichever is first. */
+function within(ms: number, work: Promise<unknown>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const bound = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, ms);
+  });
+  return Promise.race([work.then(() => {}), bound]).finally(() => clearTimeout(timer));
 }

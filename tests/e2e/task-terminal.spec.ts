@@ -19,6 +19,7 @@ import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { providerMessages } from "./providerRequest";
 import {
+  expandDock,
   feedLine,
   noteLines,
   openRecord,
@@ -29,7 +30,14 @@ import {
 } from "./rails";
 import { shownEntry } from "./stack";
 import { filesHolding, showTabByKeys } from "./taskBrowser";
-import { pressKey, pressWindowKey, runFromSearch, typeInto, untilFocused } from "./windowKeys";
+import {
+  focusOn,
+  pressKey,
+  pressWindowKey,
+  runFromSearch,
+  typeInto,
+  untilFocused,
+} from "./windowKeys";
 
 /**
  * A terminal in a task's working copy (docs/terminals.md, "In a task's working
@@ -187,7 +195,7 @@ test("with a task shown, the key opens its working copy, and its close ends the 
       await expect(taskRow(page, tide.id)).toContainText(tide.worktreeDir);
       await expect(taskRow(page, chart.id)).toBeVisible();
       await expect(taskRows(page)).toHaveCount(2);
-      await page.evaluate((id) => window.infinitary.tasks.closeDone(id), tide.id);
+      await page.evaluate((id) => window.infinitary.task.closeDone(id), tide.id);
       await expect(taskRows(page)).toHaveCount(1);
       await openRow(page, chart.id);
       await expect
@@ -205,6 +213,7 @@ test("with a task shown, the key opens its working copy, and its close ends the 
         })
         .toEqual([{ computer: TERMINAL_HOME_ID, home: true }]);
       const computer = (await listed(page))[0]?.name ?? "";
+      await expandDock(page, "activity");
       await expect(
         feedLine(page, m.feedTaskTerminalsClosed({ count: 2, task: chart.key, computer })),
       ).toHaveCount(1);
@@ -304,7 +313,9 @@ test("the task's Activity says one opened, and its crewmate reads that at its ne
       const line = "Name the wall's mason too";
       await openRecord(page, key, task.id);
       await showTabByKeys(page, "crewmate");
-      await typeInto(crewComposer(crewmateView(page, task.id)), line);
+      const field = crewComposer(crewmateView(page, task.id));
+      await focusOn(field);
+      await typeInto(field, line);
       await page.keyboard.press("Enter");
       await expect.poll(() => crewmates().at(-1), { timeout: 30_000 }).toContain(line);
       const told = providerMessages(crewmates().at(-1) as string)
@@ -352,6 +363,7 @@ test("a task on another computer opens its terminal there, and none here while t
         deviceId: box,
         branch: "afar",
         worktreeDir: folder,
+        sessionFile: "placed-afar.jsonl",
       }),
     );
     launched = await launchApp({ userDataDir, withMockProvider: true });

@@ -65,8 +65,9 @@ export function TerminalPlaces({ back }: { back: boolean }) {
 
   // A task that starts, closes or moves while the list is up changes its rows.
   const working = useBoardRows()
-    ?.flatMap(({ id, executionDeviceId, startedAt }) =>
-      startedAt ? `${id}@${executionDeviceId ?? ""}` : [],
+    ?.flatMap(({ id, executionDeviceId, startedAt, closedAt }) =>
+      // A close drawn at the press has the press's time and then the home's, whose answer drops the row.
+      startedAt ? `${id}@${executionDeviceId ?? ""}@${closedAt ?? ""}` : [],
     )
     .join();
   const listedWith = useRef(working);

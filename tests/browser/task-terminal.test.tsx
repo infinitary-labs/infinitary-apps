@@ -1,7 +1,7 @@
 import type { ThisMac } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import type { PersonTerminal, TerminalPlace } from "@shared/personTerminals";
-import type { TaskDetail } from "@shared/tasks";
+import type { TaskBoard, TaskDetail, TaskView } from "@shared/tasks";
 import { TERMINAL_HOME_ID } from "@shared/terminalStep";
 import { beforeAll, beforeEach, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -45,6 +45,7 @@ const PLACES: TerminalPlace[] = [
 ];
 
 let bridge: FakeBridge;
+let board: TaskBoard;
 let held: PersonTerminal[];
 /** Every key that reached a shell, and which. */
 const typed: [string, string][] = [];
@@ -60,6 +61,7 @@ beforeAll(async () => {
   const home = subscribed(await seededHome({ tags: [] }));
   const detailOf = home["inf:tasks:detail"];
   if (typeof detailOf !== "function") throw new Error("The seeded home answers its task's record");
+  board = home["inf:tasks:board"] as TaskBoard;
   bridge = fakeBridge(home);
   bridge.answer("inf:tasks:detail", async (id) => ({
     ...(await detailOf(id)),
@@ -291,6 +293,30 @@ test("keys typed while the shell starts reach nothing, and the terminal has the 
     .toBe(true);
   await userEvent.keyboard("k");
   await expect.poll(() => typed.map(([, data]) => data)).toEqual(["k"]);
+});
+
+test("a task that closes while the places are up has them read again", async () => {
+  let latest = board;
+  const taskReads = (change: Partial<TaskView>) => {
+    latest = {
+      ...latest,
+      seq: latest.seq + 1,
+      tasks: latest.tasks.map((task) => (task.id === TASK ? { ...task, ...change } : task)),
+    };
+    bridge.push("inf:tasks", latest);
+  };
+  const reads = () => bridge.requests("inf:terminal:places").length;
+  taskReads({ status: "active", startedAt: 1_798_000_000_000 });
+  const { pickPlace } = await import("../../src/renderer/src/terminals/personTerminals");
+  await pickPlace();
+  await expect.poll(() => drawn(`[data-terminal-place-task="${TASK}"]`)).not.toBeNull();
+  await new Promise((done) => setTimeout(done, 100));
+  // Drawn as closed at the press, before the home has closed it, and then as the home closed it.
+  for (const closedAt of [1_798_000_001_000, 1_798_000_001_200]) {
+    const earlier = reads();
+    taskReads({ status: "done", closedReason: "finished", closedAt });
+    await expect.poll(reads).toBe(earlier + 1);
+  }
 });
 
 test("a task with no working copy, and a home from before this, open the places as with no task shown", async () => {

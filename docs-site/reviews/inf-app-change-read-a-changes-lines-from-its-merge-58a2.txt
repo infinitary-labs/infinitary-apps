@@ -9,3 +9,4 @@ reviewed ru/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa
 reviewed vi/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2
 reviewed zh-hans/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2
 reviewed zh-hant/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2
+reviewed pt-pt/cards-and-decisions.md #merge-cards read=3cf31e454fd9a665 lines=19aa27b8,f67c933a,6251042f,cfc53c8f,2465c362,95d0f95a,47491269,3b899cf2

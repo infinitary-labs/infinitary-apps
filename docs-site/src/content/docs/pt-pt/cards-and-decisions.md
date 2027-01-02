@@ -335,6 +335,15 @@ Pare o ponteiro num ponto para ler a razão do tripulante.
 Não há uma pontuação global.
 As suas diretrizes permanentes podem usar estas avaliações para definir o [Rigor](/pt-pt/tasks-and-crewmates/#rigor) de uma tarefa ou [quem faz o merge](/pt-pt/projects/).
 
+**Os ficheiros alterados.**
+Prima o número de linhas no fundo do cartão para ler a própria alteração, sobre toda a janela.
+Abre numa lista de todos os ficheiros, com as linhas que cada um adiciona e apaga; os ficheiros escritos por um programa esperam no fim, num grupo fechado.
+Prima um ficheiro para ler as linhas dele e use as setas para a esquerda e para a direita para passar de ficheiro em ficheiro.
+**Todos os ficheiros** volta à lista, e Esc volta ao cartão.
+Um cartão sem esse número mostra aí **Ficheiros alterados**.
+A vista é só para leitura e fica na versão que abriu: quando o cartão tem uma mais recente, **Ler a versão mais recente** abre-a.
+Abre na janela da app e num navegador; as apps do telemóvel mostram apenas o número.
+
 **Ficheiros para guardar.**
 Uma alteração pode trazer ficheiros para guardar, como um documento que edita ou uma imagem feita a partir dela.
 Cada um tem uma linha com **Guardar**, e nada chega ao seu computador até premir esse botão.

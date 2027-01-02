@@ -78,6 +78,7 @@
   "settleChangeDraft": "rascunho, o seu clique marca-o como pronto",
   "settleChangeDraftAgain": "o pull request dela voltou a ser um rascunho",
   "settleChangeDraftUnanswered": "o pedido para o marcar como pronto ficou sem resposta, e continua a aparecer como rascunho",
+  "settleChangedFiles": "Ficheiros alterados",
   "settleChecksLabel": "Verificações",
   "settleChecksNotRead": "ainda não lidas",
   "settleChecksQueuedFor": "à espera na fila do seu CI há {duration}",

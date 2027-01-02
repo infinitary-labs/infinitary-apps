@@ -1,0 +1,64 @@
+name: tmp-put-aside-press
+on:
+  push:
+    branches: [tmp/put-aside-press-77b3]
+permissions:
+  contents: read
+jobs:
+  press:
+    name: Press on a put-aside card's row (${{ matrix.arm.name }}, ${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        arm:
+          - { name: with the batch, ref: a89b6b8ee69fd26f13452d51c870c8b491a83fcf }
+          - { name: before the batch, ref: 876de52395a5b6b5390521976bf85e5f03f31c55 }
+        part: [1, 2, 3, 4, 5]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: Application Support/firstmate
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: diag
+          sparse-checkout: .github/tmp
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ matrix.arm.ref }}
+          path: Application Support/firstmate
+      - uses: ./Application Support/firstmate/.github/actions/pnpm
+        with:
+          working-directory: Application Support/firstmate
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: Application Support/firstmate/pnpm-lock.yaml
+      - uses: ./Application Support/firstmate/.github/actions/node-headers
+      - uses: ./Application Support/firstmate/.github/actions/electron-download
+        with:
+          working-directory: Application Support/firstmate
+      - run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      - uses: ./Application Support/firstmate/.github/actions/linux-desktop
+        with:
+          working-directory: Application Support/firstmate
+      - uses: ./Application Support/firstmate/.github/actions/window-recorder
+        with:
+          working-directory: Application Support/firstmate
+      - uses: ./Application Support/firstmate/.github/actions/demo-encoder
+        with:
+          working-directory: Application Support/firstmate
+      - run: node "$GITHUB_WORKSPACE/diag/.github/tmp/diag.mjs"
+      - run: pnpm build
+      - name: Repeat the one journey
+        run: scripts/on-screen.sh pnpm exec playwright test tests/e2e/card-minimize.spec.ts -g "minimize preserves the decision" --project=desktop --no-deps --workers=1 --retries=0 --repeat-each=25
+        env:
+          SCREEN: 2560x1600x24
+          DIAG_KEEP: '1'
+          INFINITARY_E2E_RUN_MINUTES: '40'

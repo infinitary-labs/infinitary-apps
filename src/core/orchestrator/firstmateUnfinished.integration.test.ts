@@ -191,9 +191,11 @@ async function world(client: () => Promise<Client>) {
     await vi.waitFor(() => expect(f.turns).toHaveLength(turns), { timeout: 20_000, interval: 10 });
     await vi.waitFor(() => expect(f.agent.isBusy()).toBe(false), { timeout: 5_000, interval: 10 });
   };
-  /** Time passes until the lane's wait ends and its try starts. */
+  /** Time passes until the lane's wait ends and its try starts; a refused one can also end within a step. */
   const untilTry = async () => {
-    for (let waited = 0; !f.agent.isBusy(); waited += TICK_PERIOD_MS / 2) {
+    const before = f.turns.length;
+    const started = () => f.agent.isBusy() || f.turns.length > before;
+    for (let waited = 0; !started(); waited += TICK_PERIOD_MS / 2) {
       if (waited > 20 * MIN) throw new Error("no try started in 20 minutes");
       await pass(TICK_PERIOD_MS / 2);
     }

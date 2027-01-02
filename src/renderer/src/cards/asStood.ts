@@ -11,6 +11,6 @@ export const CardTurnsAway = createContext(false);
 export function useAsStood<T>(now: T, live = false): T {
   const turnsAway = useContext(CardTurnsAway);
   const stood = useRef(now);
-  stood.current = now;
+  if (live || !turnsAway) stood.current = now;
   return stood.current;
 }

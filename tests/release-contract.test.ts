@@ -725,6 +725,20 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     );
   });
 
+  it("opts out of macOS automatic and sudden termination in the release and the local app", () => {
+    const release = loadYamlFile("electron-builder.yml").mac as Record<string, unknown>;
+    const info = release.extendInfo as Record<string, unknown>;
+    expect(info.NSSupportsAutomaticTermination).toBe(false);
+    expect(info.NSSupportsSuddenTermination).toBe(false);
+    expect(dev.extends).toBe("./electron-builder.yml");
+    expect(mac.extendInfo as Record<string, unknown>).not.toHaveProperty(
+      "NSSupportsAutomaticTermination",
+    );
+    expect(mac.extendInfo as Record<string, unknown>).not.toHaveProperty(
+      "NSSupportsSuddenTermination",
+    );
+  });
+
   it("signs after the fuse flip rather than in an earlier hook", () => {
     expect(dev.afterPack).toBeUndefined();
     expect(mac.afterPack).toBeUndefined();
@@ -885,6 +899,8 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
 <key>CFBundleExecutable</key><string>Infinitary</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>1.2.3</string>
+<key>NSSupportsAutomaticTermination</key><false/>
+<key>NSSupportsSuddenTermination</key><false/>
 </dict></plist>
 `,
     );
@@ -967,6 +983,25 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
       "the background file (Contents/MacOS/Infinitary Background) is missing or not executable",
     );
   });
+
+  it.skipIf(!darwin)(
+    "fails a bundle whose Info.plist does not opt out of automatic and sudden termination",
+    () => {
+      for (const key of ["NSSupportsAutomaticTermination", "NSSupportsSuddenTermination"]) {
+        const app = fixtureApp();
+        const plist = join(app, "Contents/Info.plist");
+        execFileSync("/usr/libexec/PlistBuddy", ["-c", `Delete :${key}`, plist]);
+        const missing = verifyApp(app);
+        expect(missing.status, key).toBe(1);
+        expect(missing.stderr, key).toContain(`${key} is '', expected false`);
+
+        execFileSync("/usr/libexec/PlistBuddy", ["-c", `Add :${key} bool true`, plist]);
+        const enabled = verifyApp(app);
+        expect(enabled.status, key).toBe(1);
+        expect(enabled.stderr, key).toContain(`${key} is 'true', expected false`);
+      }
+    },
+  );
 
   it.skipIf(!darwin)(
     "fails a bundle without the automatic fseventsd restart program, naming it",
@@ -1215,6 +1250,8 @@ describe("verify-app and the git helper", () => {
 <key>CFBundleExecutable</key><string>Infinitary</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>1.2.3</string>
+<key>NSSupportsAutomaticTermination</key><false/>
+<key>NSSupportsSuddenTermination</key><false/>
 </dict></plist>
 `,
       );

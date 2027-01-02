@@ -62,6 +62,10 @@ plist_get() {
   || fail "CFBundleExecutable mismatch"
 [[ "$(plist_get CFBundlePackageType)" == "APPL" ]] \
   || fail "CFBundlePackageType is not APPL"
+[[ "$(plist_get NSSupportsAutomaticTermination)" == "false" ]] \
+  || fail "NSSupportsAutomaticTermination is '$(plist_get NSSupportsAutomaticTermination)', expected false"
+[[ "$(plist_get NSSupportsSuddenTermination)" == "false" ]] \
+  || fail "NSSupportsSuddenTermination is '$(plist_get NSSupportsSuddenTermination)', expected false"
 [[ -x "$APP_DIR/Contents/MacOS/$EXPECTED_EXECUTABLE" ]] \
   || fail "main executable missing or not executable"
 [[ -x "$APP_DIR/Contents/MacOS/$BACKGROUND_EXECUTABLE" ]] \

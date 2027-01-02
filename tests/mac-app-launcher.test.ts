@@ -287,6 +287,31 @@ describe.skipIf(process.platform !== "darwin")("the app's own executables on a M
     expect(identifier(background)).toBe(`Identifier=${BUNDLE_ID}`);
   });
 
+  it("embeds automatic and sudden termination opt-outs in the background file's own Info.plist", () => {
+    const dir = scratchDir("infinitary-bg-plist-");
+    for (const arch of ["arm64", "x86_64"]) {
+      const slice = join(dir, `bg-${arch}`);
+      const plist = join(dir, `info-${arch}.plist`);
+      execFileSync("/usr/bin/lipo", ["-thin", arch, background, "-output", slice]);
+      execFileSync("/usr/bin/xcrun", [
+        "segedit",
+        slice,
+        "-extract",
+        "__TEXT",
+        "__info_plist",
+        plist,
+      ]);
+      const parsed = JSON.parse(
+        execFileSync("/usr/bin/plutil", ["-convert", "json", "-o", "-", plist], {
+          encoding: "utf8",
+        }),
+      ) as Record<string, unknown>;
+      expect(parsed.CFBundleIdentifier, arch).toBe(BUNDLE_ID);
+      expect(parsed.NSSupportsAutomaticTermination, arch).toBe(false);
+      expect(parsed.NSSupportsSuddenTermination, arch).toBe(false);
+    }
+  });
+
   it(
     "runs as Node.js where Electron's run-as-Node fuse allows it, as Electron's executable does",
     () => {

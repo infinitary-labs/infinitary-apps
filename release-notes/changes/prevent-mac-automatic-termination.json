@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "prevent-mac-automatic-termination",
+      "kind": "fix",
+      "title": "Keep the Mac background run from being stopped automatically",
+      "body": "The Mac app and its windowless background executable now tell macOS they do not support automatic or sudden termination, preventing repeated force-quits from stopping a running background Infinitary.",
+      "area": "other",
+      "noPicture": "This changes macOS app metadata only; the screens look the same.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "link-out-large-folder",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A huge test cache in a finished task's working copy no longer freezes Infinitary",
+      "body": "When a task closes, Infinitary checks its working copy before keeping it for the next one. If a folder in there held more than about a million files, such as a test cache under node_modules, that check froze Infinitary for minutes, your other devices showed this computer as out of reach, and restarting it froze it again. The check now passes over the files and follows only folders and links, so it ends in seconds.",
+      "noPicture": "The check runs in the background and shows nothing of its own.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

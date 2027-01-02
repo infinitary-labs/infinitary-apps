@@ -437,7 +437,6 @@ export class CardActions {
       this.core.hostOps.checkFseventsdPress(card, chosen.effect, source);
       this.core.hostOps.checkSettingPress(card, chosen.effect, source, chromeValue(value)?.answers);
     }
-    this.core.hostOps.checkTerminalStep(chosen, source, card.taskId);
     // A frame value belongs only to a frame reply, never a host effect; a
     // footer click's value is only ever its answers.
     let valueJson: string | undefined;
@@ -648,6 +647,8 @@ export class CardActions {
         throw new CardChoiceUnavailableError(merge ? "merge-redrawn" : "action-changed");
       }
     }
+    // Sets the run's computer aside, which only its start clears, so a stale press is refused first.
+    this.core.hostOps.checkTerminalStep(chosen, source, card.taskId);
     if (effect?.kind === "host" && effect.op === "confirm-required-action") {
       if (this.core.cards.get(card.id)?.awaiting === "answer")
         throw new CardChoiceUnavailableError("not-ready");

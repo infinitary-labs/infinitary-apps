@@ -21,9 +21,10 @@ import { startTerminalSteps } from "./startTerminalSteps";
 fakeCrewTimersEachTest();
 
 const BUILD_BOX = { id: "dev-1", name: "Build box", kind: "work", system: "macos" };
+const LAPTOP = { ...BUILD_BOX, id: "dev-2", name: "Laptop" };
 const COMMAND: RequiredActionTerminal = {
   command: "rebuild --flake .#studio",
-  on: [BUILD_BOX.id, TERMINAL_HOME_ID],
+  on: [BUILD_BOX.id, TERMINAL_HOME_ID, LAPTOP.id],
   anywhere: true,
 };
 const REBUILD: RequiredAction = {
@@ -40,17 +41,17 @@ const REBUILD: RequiredAction = {
 
 it.each<{ corrected: string; terminal: RequiredActionTerminal }>([
   { corrected: "command", terminal: { ...COMMAND, command: "rebuild --flake .#build-box" } },
-  { corrected: "computers", terminal: { ...COMMAND, on: [BUILD_BOX.id] } },
+  { corrected: "computers", terminal: { ...COMMAND, on: [BUILD_BOX.id, TERMINAL_HOME_ID] } },
 ])(
   "Run in Terminal pressed on the card from before its $corrected changed runs nothing",
   async ({ terminal }) => {
     const h = setup(fakeCrewmate());
     const sent: unknown[] = [];
-    startTerminalSteps({
+    const steps = startTerminalSteps({
       homeName: () => "Studio",
       tasks: h.tasks,
       supervisor: h.supervisor,
-      devices: { list: () => [BUILD_BOX as unknown as DeviceView] },
+      devices: { list: () => [BUILD_BOX, LAPTOP] as unknown as DeviceView[] },
       workDevices: {
         ask: (_computer, _order, args) => {
           sent.push(args);
@@ -113,6 +114,16 @@ it.each<{ corrected: string; terminal: RequiredActionTerminal }>([
     );
     expect(sent).toEqual([]);
     expect(shown().status).toBe("ready");
+    // The refused press sets no computer aside, so the corrected card still opens its SSH review.
+    const review = () =>
+      steps.remote({
+        kind: "terminal",
+        task: before.taskId ?? "",
+        card: before.id,
+        generation: 2,
+      })?.terminal;
+    const { anywhere: _said, ...reviewed } = terminal;
+    expect(review()).toEqual(reviewed);
 
     await press(shown(), "press-after");
     expect(sent).toEqual([[expect.objectContaining({ command: terminal.command, generation: 2 })]]);

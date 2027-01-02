@@ -8,11 +8,13 @@ import type { StandbyLockHost } from "../../core/standby/lock";
 import { accountKeychainPath } from "../runEnvironment";
 import type { UserDataChoice } from "../userDataDir";
 import { createDarwinFreshAuthentication } from "./darwinFreshAuthentication";
+import { checkOwnCopy, type OwnCopyCheck, saysDamaged } from "./darwinOwnCopy";
 import { createDarwinSecretCustody, loadDarwinCustodyApi } from "./darwinSecretCustody";
 import type { KeychainFile } from "./keychainProcess";
 import { createLinuxFreshAuthentication, linuxDesktop } from "./linuxFreshAuthentication";
 import { linuxSealedCustody } from "./linuxSealedCustody";
 import { createLinuxSecretCustody, loadLibsecretApi } from "./linuxSecretCustody";
+import { linuxStoreInstall } from "./linuxStoreInstall";
 import { createWindowsFreshAuthentication, type WindowHandle } from "./windowsFreshAuthentication";
 import { createWindowsHelloSigner, loadWindowsHelloApi } from "./windowsHelloKey";
 import { createWindowsSecretCustody, loadWindowsCustodyApi } from "./windowsSecretCustody";
@@ -109,6 +111,52 @@ export function nativeStandbyLock(input: {
   }
   return undefined;
 }
+
+/**
+ * The name the app's key to its extension in the person's own Chrome is kept
+ * under (docs/task-browser.md, "The app's key"): one per flavor, apart from
+ * that flavor's Secrets, so turning Chrome on never reads them.
+ */
+export const OWN_CHROME_KEY_NAMES: Readonly<Record<BuildFlavor, string>> = {
+  // i18n-exempt: a secret store item's name, which finds it again in every language
+  release: "Infinitary Chrome Key",
+  // i18n-exempt: a secret store item's name, which finds it again in every language
+  dev: "Infinitary Chrome Key (development)",
+};
+
+/** The store for that key, its one item in `root`; on the person's own data folder alone, as Secrets are. */
+export function ownChromeKeyStore(input: {
+  platform: NodeJS.Platform;
+  flavor: BuildFlavor | undefined;
+  /** Linux only: `sessionScreen`'s reading, made before the run opens a display of its own. */
+  screen: () => Promise<boolean>;
+}): SecretCustody | undefined {
+  if (!input.flavor) return undefined;
+  const name = OWN_CHROME_KEY_NAMES[input.flavor];
+  if (input.platform === "darwin")
+    return createDarwinSecretCustody(loadDarwinCustodyApi(accountKeychainPath()), {
+      service: name,
+    });
+  if (input.platform === "linux")
+    return linuxSealedCustody({
+      name,
+      // No copy for a recovery: a lost key is made again, and the extension added again.
+      standby: true,
+      screen: input.screen,
+      keyring: createLinuxSecretCustody(loadLibsecretApi(), { store: name }),
+    });
+  if (input.platform === "win32")
+    return createWindowsSecretCustody(loadWindowsCustodyApi(), { name });
+  return undefined;
+}
+
+/** That store for the window's own app, whose data folder `choice` names. */
+export const ownChromeKeyStoreForApp = (choice: UserDataChoice, screen: () => Promise<boolean>) =>
+  ownChromeKeyStore({
+    platform: hostPlatform(),
+    flavor: choice.kind === "flavor" ? choice.flavor : undefined,
+    screen,
+  });
 
 /**
  * What a Mac approves with: its own custody for its key and its own fresh
@@ -309,6 +357,9 @@ function whyNotUnlocked(
     : "helper-failed";
 }
 
+/** The ways to stay locked in which no dialog is known to have shown, so a damaged copy may be why. */
+const NO_DIALOG_SEEN = new Set<SecretsUnlock>(["refused-silently", "no-dialog", "helper-failed"]);
+
 /**
  * The macOS Unlock gesture: a fresh Keychain process unlocks the custody's own
  * keychain file by its path, with macOS's own dialog, then the slots' answers
@@ -320,11 +371,17 @@ function whyNotUnlocked(
  * only. A read with dialogs allowed can open the unlock dialog here too, inside
  * securityd's access list request, and an answer to it, or the end of the asking
  * process, can abort securityd and leave the login keychain locked.
+ *
+ * Where storage stays locked and no dialog is known to have shown, `checkCopy`
+ * decides whether the app's own copy is why: macOS shows no dialog to a copy
+ * that fails its signature, so no other Unlock can work in that copy. After a
+ * dialog the person answered, that answer is the reason, whatever the copy.
  */
 export function darwinUnlock(
   keychainPath: string,
   file: KeychainFile,
   readItems: (mayAsk: boolean) => Promise<ItemsReading>,
+  checkCopy: OwnCopyCheck,
   log: (line: string) => void = (line) => console.info(line),
 ): () => Promise<SecretsUnlock> {
   return async () => {
@@ -333,10 +390,12 @@ export function darwinUnlock(
       state === "locked" || state === "unknown" ? await file.unlock(keychainPath) : undefined;
     const failed = unlock?.kind === "failed" ? unlock : undefined;
     const items = await readItems(!(failed && state === "locked"));
-    const outcome =
+    const came =
       failed && items.outcome !== "opened" && items.outcome !== "refused-asks"
         ? whyNotUnlocked(failed)
         : items.outcome;
+    const copy = came === "opened" ? undefined : await checkCopy();
+    const outcome = NO_DIALOG_SEEN.has(came) && saysDamaged(copy) ? "app-damaged" : came;
     const child = failed
       ? failed.timedOut
         ? "timeout"
@@ -345,7 +404,9 @@ export function darwinUnlock(
         ? 0
         : "-";
     // i18n-exempt: a log line's fields, never shown
-    log(`[secrets] unlock outcome=${outcome} keychain=${state} child=${child} ${items.codes}`);
+    log(
+      `[secrets] unlock outcome=${outcome} copy=${copy ?? "-"} keychain=${state} child=${child} ${items.codes}`,
+    );
     return outcome;
   };
 }
@@ -375,6 +436,7 @@ export const NATIVE_SECRETS: NativeSecretsPlatforms = {
           createDarwinSecretCustody(api, { service: name, interactive: true }),
           custody,
         ),
+        checkOwnCopy,
       ),
     };
   },
@@ -388,6 +450,7 @@ export const NATIVE_SECRETS: NativeSecretsPlatforms = {
       ...(authentication ? { authentication } : {}),
       unlock: async () => ((await keyring.unlock()) ? "opened" : "locked"),
       keyringPassword: keyring.keyringPassword,
+      storeInstall: () => linuxStoreInstall(api !== undefined),
       screen: host.screen,
       desktop: linuxDesktop(),
     };

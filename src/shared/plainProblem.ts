@@ -179,6 +179,8 @@ const OPENROUTER_LINES: Record<Exclude<OpenRouterRefusalKind, "sign_in">, SaidPa
 };
 
 const PROVIDER_REFUSED_LINE = "the provider refused the crewmate's request";
+/** Pi's own refusal before any request: this model's provider has no account here to run on. */
+const NO_ACCOUNT = /^No API key (?:found )?for /m;
 const SIGN_IN_LINE = "the provider did not accept your sign-in - sign in again";
 
 /** The ones no later try of the same request can pass. */
@@ -269,6 +271,10 @@ const GIT_RULES: readonly WordedRule[] = [
   {
     test: (error) => /^The repository is on a detached HEAD/m.test(error),
     line: saidPart("settleProblemDetachedHead"),
+  },
+  {
+    test: (error) => /^The branch \S+ is not in .+\.$/m.test(error),
+    line: saidPart("settleProblemBranchGone"),
   },
   {
     test: (error) => /hit a conflict; resolve it manually/.test(error),
@@ -461,7 +467,12 @@ const RULES: readonly Rule[] = [
   ...GIT_RULES,
   ...REVIEW_COPY_RULES,
   {
-    test: (error) => isAuthFailureMessage(error) || error.includes("No signed-in model"),
+    test: (error) => NO_ACCOUNT.test(error) || error.includes("No signed-in model"),
+    line: saidPart("feedNoSubscription"),
+    readsClass: true,
+  },
+  {
+    test: isAuthFailureMessage,
     line: SIGN_IN_LINE,
     readsClass: true,
   },

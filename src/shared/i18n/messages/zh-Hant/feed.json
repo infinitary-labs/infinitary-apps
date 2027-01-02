@@ -42,6 +42,7 @@
     "plural": "count",
     "other": "{project}：{label} 已暫緩：{check} 最先失敗，之後還有 {count} 項失敗。期間核准的變更會等它。"
   },
+  "feedBatchHeldMergedUnknown": "{project}：{label} 合併的版本是 Infinitary 不認識的，因此無法判斷哪些變更已進入。不會再向它傳送任何內容：再試一次會讓它的變更重新排隊，等待新的 pull request。",
   "feedBatchHeldNoWay": "{project}：專案不允許每項變更保留一個提交的合併方式，{label} 已暫緩。",
   "feedBatchHeldNotPassed": {
     "plural": "count",
@@ -66,6 +67,7 @@
     "other": "{project}：{label} 已連同 {count} 項變更合併，每項變更一個提交。"
   },
   "feedBatchMergedOne": "{project}：{label} 已合併。",
+  "feedBatchMergedUnknownBack": "{project}：{label} 的變更已帶著批准重新排隊，會透過新的 pull request 提交。",
   "feedBatchNoStory": "{project}：{label} 已開啟，但缺少 {titles} 的變更說明，無法加入它的描述。一有可能就會加入。",
   "feedBatchQueued": "{project}：{place} 已把 {label} 排入主分支的合併佇列。佇列的檢查通過後，它就會在那裡合併。",
   "feedBatchQueuedHost": "{project}：專案的主機已把 {label} 排入主分支的合併佇列。佇列的檢查通過後，它就會在那裡合併。",
@@ -244,6 +246,7 @@
   "feedMovedOnTier": "已改用更強的模型：{tier}；由 {key} 接續",
   "feedNoChecksEnded": "專案 {name}：重新要求 pull request 檢查：{check} 在 {change} 上執行了。",
   "feedNoChecksRecorded": "專案 {name}：不執行 pull request 檢查，這是 {task} 的船員發現的。它的變更不等檢查就會合併。",
+  "feedNoSubscription": "沒有已連結的訂閱方案可以執行它，請先連結一個",
   "feedNoted": "已記下：{text}",
   "feedOpenRouterBusy": "你的 OpenRouter 金鑰上的其他請求暫時占用了剩餘的支出上限",
   "feedOpenRouterCredits": "你的 OpenRouter 帳號點數不足 - 請在 OpenRouter 加值",

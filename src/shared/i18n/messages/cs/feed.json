@@ -51,6 +51,7 @@
     "many": "{project}: dávka {label} je zadržena: jako první selhala kontrola {check} a po ní {count} další. Změny schválené mezitím na ni čekají.",
     "other": "{project}: dávka {label} je zadržena: jako první selhala kontrola {check} a po ní {count} dalších. Změny schválené mezitím na ni čekají."
   },
+  "feedBatchHeldMergedUnknown": "{project}: dávka {label} se sloučila ve verzi, kterou Infinitary nezná, takže nedokáže určit, které změny se dostaly dovnitř. Nic dalšího se do ní neodešle: „Zkusit znovu“ vrátí její změny do řady pro nový pull request.",
   "feedBatchHeldNoWay": "{project}: dávka {label} je zadržena, protože projekt nepovoluje žádný způsob sloučení, který zachová jeden commit pro každou změnu.",
   "feedBatchHeldNotPassed": {
     "plural": "count",
@@ -84,6 +85,7 @@
     "other": "{project}: dávka {label} je sloučena: {count} změn, každá ve vlastním commitu."
   },
   "feedBatchMergedOne": "{project}: dávka {label} je sloučena.",
+  "feedBatchMergedUnknownBack": "{project}: změny z dávky {label} jsou zpět v řadě se svými schváleními a půjdou v novém pull requestu.",
   "feedBatchNoStory": "{project}: dávka {label} je otevřená bez příběhů těchto změn: {titles}. Do jejího popisu je nebylo možné přidat; přidají se, jakmile to půjde.",
   "feedBatchQueued": "{project}: služba {place} zařadila dávku {label} do fronty sloučení hlavní větve. Sloučí se tam, jakmile projdou kontroly fronty.",
   "feedBatchQueuedHost": "{project}: hostitel projektu zařadil dávku {label} do fronty sloučení hlavní větve. Sloučí se tam, jakmile projdou kontroly fronty.",
@@ -277,6 +279,7 @@
   "feedMovedOnTier": "Přesunuto na silnější model: {tier}; pokračuje jako {key}",
   "feedNoChecksEnded": "Projekt {name}: znovu vyžaduje kontroly pull requestů: kontrola {check} proběhla na změně {change}.",
   "feedNoChecksRecorded": "Projekt {name}: nespouští žádné kontroly pull requestů, jak zjistil člen posádky úkolu {task}. Jeho změny se slučují bez čekání na kontroly.",
+  "feedNoSubscription": "žádné připojené předplatné to nemůže spustit – nejdřív nějaké připojte",
   "feedNoted": "Poznamenáno: {text}",
   "feedOpenRouterBusy": "zbytek limitu útraty vašeho klíče OpenRouter teď drží jiné požadavky",
   "feedOpenRouterCredits": "váš účet OpenRouter má málo kreditů – dobijte kredity u OpenRouteru",

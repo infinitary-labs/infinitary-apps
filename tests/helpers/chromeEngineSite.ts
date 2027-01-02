@@ -130,6 +130,11 @@ document.getElementById('facts').textContent = JSON.stringify({
 const say = () => { if (navigator.serviceWorker.controller) document.getElementById("said").textContent = "the worker answers"; };
 navigator.serviceWorker.addEventListener("controllerchange", say);
 navigator.serviceWorker.register("/answers.js").then(say);</script>`,
+  // The same, with navigation preload, which the guard's 407 reached as a failed load of the first page (MEB-277).
+  "/worker-preloads": `<!doctype html><title>Worker</title><p id="said">waiting</p><script>
+const say = () => { if (navigator.serviceWorker.controller) document.getElementById("said").textContent = "the worker answers"; };
+navigator.serviceWorker.addEventListener("controllerchange", say);
+navigator.serviceWorker.register("/preloads.js").then(say);</script>`,
   "/second": `<!doctype html><title>Second</title><p>second page</p>`,
   "/new-tab": `<!doctype html><title>New tab</title><a id="to" href="/sent">Sent</a><button onclick="document.getElementById('to').dispatchEvent(new MouseEvent('click', { metaKey: true, ctrlKey: true, bubbles: true, cancelable: true }))">New tab</button>`,
   "/audit": `<!doctype html><title>Audit</title><iframe src="/second"></iframe>`,
@@ -360,6 +365,13 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
     response.writeHead(200, { "content-type": "text/javascript" });
     response.end(
       `addEventListener("activate", (event) => event.waitUntil(clients.claim())); addEventListener("fetch", (event) => event.respondWith(fetch(event.request)));`,
+    );
+    return;
+  }
+  if (path === "/preloads.js") {
+    response.writeHead(200, { "content-type": "text/javascript" });
+    response.end(
+      `addEventListener("activate", (event) => event.waitUntil(registration.navigationPreload.enable().then(() => clients.claim()))); addEventListener("fetch", (event) => event.respondWith(event.preloadResponse.then((preloaded) => preloaded || fetch(event.request))));`,
     );
     return;
   }

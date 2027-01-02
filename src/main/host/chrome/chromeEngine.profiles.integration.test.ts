@@ -403,20 +403,25 @@ describe.skipIf(!chrome)("Chrome's sign-in to its connection guard", () => {
     },
   );
 
-  // Outside issue #2334: a kept site's service worker answered the browser's
-  // first page, and a worker's request answers no sign-in challenge.
-  it("loads a first page a kept site's service worker answers", async () => {
-    const dir = scratchDir("chrome-worker-");
-    const before = engine(dir, { kept: true });
-    const first = await opening();
-    const page = await before.open({ ...first.open, kept: true });
-    await page.load(local("/worker-answers"));
-    await until(() => textOf(page, "the worker answers"));
-    await before.stop();
-    const { open } = await opening();
-    const again = await engine(dir, { kept: true }).open({ ...open, kept: true });
-    expect(await again.load(local("/worker-answers"))).toMatchObject({ ok: true });
-  });
+  // Outside issue #2334 and MEB-277: a kept site's service worker answered the
+  // browser's first page after Chrome restarted, and a worker's request
+  // answers no sign-in challenge. A worker with navigation preload made the
+  // guard's 407 the page itself.
+  it.each(["/worker-answers", "/worker-preloads"])(
+    "loads a first page a kept site's service worker answers at %s",
+    async (path) => {
+      const dir = scratchDir("chrome-worker-");
+      const before = engine(dir, { kept: true });
+      const first = await opening();
+      const page = await before.open({ ...first.open, kept: true });
+      await page.load(local(path));
+      await until(() => textOf(page, "the worker answers"));
+      await before.stop();
+      const { open } = await opening();
+      const again = await engine(dir, { kept: true }).open({ ...open, kept: true });
+      expect(await again.load(local(path))).toMatchObject({ ok: true });
+    },
+  );
 });
 
 /**

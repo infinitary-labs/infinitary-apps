@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "kept-preload-worker-test",
+      "reason": "Adds a journey check that a kept profile's first page loads when a service worker with navigation preload answers it after a Chrome restart; no app behavior changes."
+    }
+  ]
+}

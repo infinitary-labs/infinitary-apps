@@ -40,6 +40,7 @@ final class PhonePlanButtonsTests: XCTestCase {
         XCTAssertNotEqual(approve.accessibilityValue, why)
         XCTAssertNil(approve.menu, "A long press on the words opens no menu")
         let words = try XCTUnwrap(approve as? PhoneMenuPress.Button)
+        XCTAssertTrue(words.gestureRecognizers?.contains(words.holding) == true, "A finger on the words reaches the long press")
         XCTAssertTrue(words.holding.isEnabled && words.holding.cancelsTouchesInView, "A long press never presses as it lifts")
         words.holds(BegunHold())
         try await plan.says(why, picture: "card-action-approve-held")

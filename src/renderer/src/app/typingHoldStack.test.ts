@@ -233,6 +233,38 @@ describe("a card a refused press returns while the person types", () => {
   });
 });
 
+// A card the person's own press brings is never held (docs/typing-hold.md,
+// "What it holds"), and Undo on a press that closed a card is such a press
+// (primitives/predicted-changes.md, "The wait before a send").
+describe("a card taken back with Undo while the person types", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    { stage: "an empty stage", cards: [ready("only")] },
+    // Behind a shown card the hold only ever takes a declared card.
+    { stage: "the card behind it", cards: [ready("first", { holdsPlace: true }), ready("second")] },
+  ])("comes back in front of $stage, and nothing is sent", async ({ cards }) => {
+    const act = vi.fn(async () => ({}));
+    vi.stubGlobal("window", {
+      infinitary: throughDoor({ cards: { act, list: async () => cards } }),
+    });
+    state().applyCards(cards);
+    const pressedId = cards[0]?.id ?? "";
+    typing.now = true;
+    const pressed = state().actOnCard(pressedId, "go");
+    await settle();
+    expect(stackIds()).not.toContain(pressedId);
+
+    state().undoPress();
+    await pressed;
+    expect(shownId()).toBe(pressedId);
+    expect(stackIds()).toEqual(cards.map((one) => one.id));
+    expect(state().typingHeldCardIds).toEqual([]);
+    expect(act).not.toHaveBeenCalled();
+  });
+});
+
 /**
  * The rule issue #1801 sets for typing, checked over every order of events
  * up to a bound rather than by examples (docs/typing-hold.md): while the

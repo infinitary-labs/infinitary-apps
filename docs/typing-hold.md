@@ -28,8 +28,9 @@ or the stage stays empty,
 until typing stops.
 A declared card arriving while the person types in the shown card is not held: it waits as new, one page away, as "Declared continuity" says.
 A card the person's own press brings is never held:
-a card a refused or lost press returns comes back with the reason the press failed,
+a card a refused, lost or dropped press returns comes back with the reason the press failed,
 in front unless the person pressed something since (`primitives/predicted-changes.md`, "Operations and lifecycle"),
+a card the person takes back with Undo comes back in front ("The wait before a send"),
 and the cards brought back from aside come at the press.
 Typing is the window having focus with the caret in a text field of the page,
 such as the main message box or a card's reply field,

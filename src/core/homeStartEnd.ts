@@ -2,7 +2,7 @@ import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { startHomeAccountCards } from "./accounts/homeAccountCards";
 import { startHomeAccountUpkeep } from "./accounts/homeAccountUpkeep";
 import type { OwnAccounts } from "./accounts/ownAccounts";
-import type { BackgroundWork } from "./background";
+import { type BackgroundWork, background } from "./background";
 import { afterDueTimers, recoverAtBoot } from "./bootRecovery";
 import { HeldHelpers } from "./claude/heldHelpers";
 import type { ComputerPort } from "./computers/computers";
@@ -431,7 +431,7 @@ export async function endHomeStart({
   // record once, in the background (docs/task-retention.md, "Helpers' conversations").
   if (!options.paused) {
     const log = (line: string) => console.warn(`[infinitary] ${line}`);
-    void new HeldHelpers({
+    const held = new HeldHelpers({
       tasks: () => tasks.liveOrClosedSinceIds(0),
       sessionsOf: (task) => crewmateSessionsDir(paths, task),
       claudeDirs: claudeLoginFolders,
@@ -441,10 +441,12 @@ export async function endHomeStart({
       // due while it was being copied: the next sweep reads the task again.
       copied: (task) => savedOutsideData.readAgain(task),
       log,
-    })
-      .run()
+    });
+    background.start(
+      "keep-held-helpers",
       // i18n-exempt: a line in the app's own log, read in English like its others
-      .catch((error: unknown) => log(`could not keep the helpers held: ${String(error)}`));
+      held.run().catch((error) => log(`could not keep the helpers held: ${String(error)}`)),
+    );
   }
   startTimings.mark("firstmate-wiring");
   startTimings.finish();

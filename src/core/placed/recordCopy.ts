@@ -4,6 +4,7 @@ import { dirname, join, relative, sep } from "node:path";
 import { speaksRecordRefresh } from "@shared/contractFeatures";
 import { SESSION_COPY_FROM_MAX, type WorkOrderResponse } from "@shared/work";
 import { isCrewSignIn, isCrewStore } from "../antigravity/antigravityHomes";
+import { background } from "../background";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { clearOlderPieces, completeGitFolders } from "../files/heldTogether";
 import { kindAt, moveInside, plainFiles, writeInside } from "../files/noFollow";
@@ -267,7 +268,11 @@ export class RecordCopy {
       this.failed = false;
       this.forget(recordDir, naming.gone());
       // `bring` logs what fails, and the next copy that is not live brings it.
-      if (helpers && !live) void this.helpers.bring().catch(() => undefined);
+      if (helpers && !live)
+        background.start(
+          "bring-session-helpers",
+          this.helpers.bring().catch(() => undefined),
+        );
     });
     this.copying = run.catch((caught: unknown) =>
       this.options.log(`could not copy ${task}'s record home: ${errorText(caught)}`),

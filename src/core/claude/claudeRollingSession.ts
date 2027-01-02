@@ -295,7 +295,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
 
   /** Copies this session's helpers from a folder it ran in before, beside its `transcript` there. */
   keepHelpers(transcript: string): void {
-    void this.record.keepHelpers(this.id, transcript);
+    background.start("copy-session-helpers", this.record.keepHelpers(this.id, transcript));
   }
 
   isStreaming(): boolean {

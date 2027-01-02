@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { background } from "../background";
 import { HeldHelpers } from "../claude/heldHelpers";
 import { errorText } from "../personal/errorText";
 import { pathExists } from "../plainFs";
@@ -29,9 +30,10 @@ export function startHeldHelpersThere(options: {
     inTurn: (task, work) => host.betweenOrders(task, work),
     log,
   });
-  void held
-    .run()
+  background.start(
+    "keep-held-helpers",
     // i18n-exempt: a line in this computer's own log, read in English like its others
-    .catch((error: unknown) => log(`could not keep the helpers held: ${errorText(error)}`));
+    held.run().catch((error) => log(`could not keep the helpers held: ${errorText(error)}`)),
+  );
   return held;
 }

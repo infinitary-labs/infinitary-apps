@@ -21,6 +21,7 @@ import {
 } from "@shared/work";
 import type { CheckedOut, OwnEarlierAt, Unpushed } from "@shared/workCopies";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
+import { background } from "../background";
 import type { WorkDeviceContact } from "../connection/connection";
 import {
   type ContractChangeName,
@@ -1212,9 +1213,12 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
         if (!device.roster.tasks.has(taskId)) this.copies.forget(taskId);
     await Promise.all(adopting);
     if (device.contact === contact) this.release(device.id, ahead);
-    void this.bringHeldHelpers(device, contact, [...records.values()]).catch((caught: unknown) =>
-      // i18n-exempt: a line in the app's own log, read in English like its others
-      this.log(`could not bring the helpers ${device.id} holds home: ${errorText(caught)}`),
+    background.start(
+      "bring-held-helpers",
+      this.bringHeldHelpers(device, contact, [...records.values()]).catch((caught: unknown) =>
+        // i18n-exempt: a line in the app's own log, read in English like its others
+        this.log(`could not bring the helpers ${device.id} holds home: ${errorText(caught)}`),
+      ),
     );
   }
 

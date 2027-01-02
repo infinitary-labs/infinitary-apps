@@ -35,8 +35,31 @@ export const heldSchema = z.object({
   owned: z.literal(true).optional(),
   /** It holds room for a task's open container (`holdRoom`), so its group runs no command. */
   container: z.literal(true).optional(),
+  /**
+   * Wall-clock ms when `attach(pid)` ran against an unreadable process table; the first readable
+   * table listing a leader of that group born no later than this (within 1 s stamp rounding) fills
+   * in `started` and clears this mark. A leader born later is a reused number and is never adopted.
+   */
+  startedUnknownBefore: z.number().int().nonnegative().optional(),
 });
 export type Held = z.infer<typeof heldSchema>;
+
+/** Whole-second rounding slack for `ps` birth stamps (`processResources.ts`). */
+const UNKNOWN_START_PRECISION_MS = 1_000;
+
+/**
+ * Whether a process table's leader row matches `held`: by exact `started` stamp when known, or by
+ * group leadership born no later than `startedUnknownBefore` (allowing 1 s stamp rounding) when
+ * attached while the process table was unreadable. A leader born later is a reused number.
+ */
+export function matchesHeldLeader(held: Held, leader: ProcessReading): boolean {
+  if (held.startedUnknownBefore === undefined) return leader.started === held.started;
+  return (
+    leader.group === held.pid &&
+    leader.bornMs !== undefined &&
+    leader.bornMs <= held.startedUnknownBefore + UNKNOWN_START_PRECISION_MS
+  );
+}
 
 /**
  * Whether a hold's group was shown to be its task's: as it joined, or, for one an app before
@@ -182,6 +205,10 @@ export type LoadRunHost = {
     caller?: { pid: number; started: string };
     until: number;
   })[];
+  /** Cancels a task's waiting in-memory host reservation, if any; undefined if not found. */
+  cancelHost?: (taskId: string, hold: string) => LoadCancel | undefined;
+  /** Waits for an in-flight host `attach(pid)` to promote into `held`, if any. */
+  awaitHostAttach?: (taskId: string, hold: string) => Promise<void>;
 };
 
 export class LoadRunCalls {
@@ -198,12 +225,20 @@ export class LoadRunCalls {
   async cancel(taskId: string, hold: string): Promise<LoadCancel> {
     this.host.check();
     const find = () => this.host.held().find((held) => held.id === hold && held.taskId === taskId);
-    const held = find();
-    // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
-    if (!held)
+    let held = find();
+    if (!held) {
+      await this.host.awaitHostAttach?.(taskId, hold);
+      this.host.check();
+      held = find();
+    }
+    if (!held) {
+      const hostCancelled = this.host.cancelHost?.(taskId, hold);
+      if (hostCancelled) return hostCancelled;
+      // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
       throw new Error(
         `This task has no run ${hold} in this computer's line; nothing was stopped. Run infinitary-load-axi to list this task's runs.`,
       );
+    }
     const rows = await this.host.processes();
     this.host.check();
     if (rows === null)
@@ -220,17 +255,18 @@ export class LoadRunCalls {
     const members = rows.filter((row) => row.group === held.pid);
     // The leader's birth is the group's identity: a reused number is another program's.
     // A group of exited processes alone has already ended (`noneLiving`, #1139).
+    const sameLeader = (row: ProcessReading | undefined) =>
+      row !== undefined && matchesHeldLeader(held, row);
     const same =
       !(members.length && members.every((row) => row.exited === true)) &&
-      (leader ? leader.started === held.started : members.length > 0 || this.host.groupLives(held));
+      (leader ? sameLeader(leader) : members.length > 0 || this.host.groupLives(held));
     const current = find();
     if (!current) throw new Error(`The run ${hold} has already ended; nothing was stopped.`);
     const state = current.state;
     let signal: LoadCancel["signal"] = "none";
     // The group leader is the supervisor, or on Windows the wrapper, that waits
     // for the program, so a living leader means the cancel ends a running program.
-    const running =
-      state === "running" && leader?.started === held.started && leader.exited !== true;
+    const running = state === "running" && sameLeader(leader) && leader?.exited !== true;
     this.host.cancelling.set(hold, running);
     // A held claim from the ended wrapper may wake on a table read before the
     // signal and would join the line again, as a caller-ended group's would;

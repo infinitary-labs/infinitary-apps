@@ -1273,6 +1273,44 @@ Closed tasks remain eligible because a declared process group can survive its ta
 Every computer that takes work runs the home's contract major, so the home asks each one for its load and grants it the load capability, except an older one whose switch reads off ("When the scheduler is off").
 The iPhone and iPad app retains its existing surface and ignores these optional facts.
 
+### Host-side admission
+
+`LoadLine` exposes a host-side admission seam for runs launched outside a task's shell.
+`checkDemand(taskId, demand)` is pure and read-only:
+it reports `ready`,
+`would-wait` (`line`,
+`capacity` or `disk`),
+`pressure`,
+`readings-unavailable`,
+`exceeds-computer`,
+`moving` or `unavailable` against the same capacity,
+pressure,
+disk-floor,
+moving-task,
+scheduler-off and override rules without mutating line state or `holds.json`.
+`reserveHost(taskId, demand, signal?)` queues an in-memory `HostReservation` that participates in admission order,
+task holdings,
+priorities,
+passing windows,
+overrides,
+scheduler-off admission,
+snapshots and `cancel` without writing to `holds.json` while waiting or before spawn,
+so a crash before launch leaves no phantom hold.
+When admitted,
+the reservation reserves its CPU and memory in memory immediately and returns a `HostAdmission` handle:
+`attach(pid)` binds the spawned POSIX process group (`pgid === pid`) or Windows job (`windowsJobs.lead`) into a persisted `Held` in `holds.json` and `ProcessRoots`,
+waiting for the save to land:
+it rejects whenever the program may still run uncounted (non-leader POSIX group,
+Windows job attachment failure,
+unreadable table with no POSIX group,
+or pre-attach cancellation unless `exited()` was called),
+marks an unreadable process table's start with `startedUnknownBefore` so the first readable table fills it in only for a leader born no later than attach time (allowing whole-second stamp rounding) and never adopts or signals a reused process number,
+and keeps a running hold counted in memory across a failed save until recovery,
+`exited()` marks the direct child's exit and triggers immediate re-observation for surviving descendants,
+`cancelled()` reports whether the unattached reservation was cancelled before launch,
+and `release(why, ending?)` frees unattached capacity when a run is cancelled,
+fails pre-launch checks or is refused by the operating system before spawn.
+
 ## Checks
 
 `src/core/placed/loadLine.integration.test.ts` runs real native wrappers through the task channel with a recorded ordinary-use Mac reading and explicitly supplied pressure states.

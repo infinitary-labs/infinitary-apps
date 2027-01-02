@@ -100,7 +100,7 @@ extension PhoneJourney {
     /// run 52967479997).
     func settingsUp(to element: XCUIElement) {
         let bar = app.navigationBars.containing(.button, identifier: "close-phone-settings").firstMatch
-        for _ in 0..<12 where !(element.exists && element.isHittable && element.frame.midY > bar.frame.maxY) { app.swipeDown(velocity: .slow) }
+        settingsSwipe(until: { element.exists && element.isHittable && element.frame.midY > bar.frame.maxY }) { app.swipeDown(velocity: .slow) }
         waitForSteadyTarget(element)
     }
 
@@ -176,8 +176,7 @@ extension PhoneJourney {
 
     private func pressInMine(_ control: XCUIElement) {
         settingsScroll(to: control)
-        if !control.isHittable { settingsUp(to: control) }
-        waitForSteadyTarget(control)
+        settingsUp(to: control)
         tapOnPhone(control, repeatDiscarded: false)
     }
 

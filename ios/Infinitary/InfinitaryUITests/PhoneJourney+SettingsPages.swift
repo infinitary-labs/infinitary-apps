@@ -466,8 +466,17 @@ extension PhoneJourney {
         return page.exists ? min(screen, page.frame.maxY) : screen
     }
 
+    /// Swipes until `shows` holds, 12 times at most, and reads the screen no more once it does. A loop's `where` only
+    /// skips the rounds left and still reads the screen for each, which took 5 to 9 seconds a call.
+    func settingsSwipe(until shows: () -> Bool, _ swipe: () -> Void) {
+        for _ in 0..<12 {
+            if shows() { return }
+            swipe()
+        }
+    }
+
     func settingsScroll(to element: XCUIElement) {
-        for _ in 0..<12 where !element.exists || element.frame.maxY > settingsFoot(over: element) { app.swipeUp(velocity: .slow) }
+        settingsSwipe(until: { element.exists && element.frame.maxY <= settingsFoot(over: element) }) { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(element.waitForPresence(timeout: 10), app.debugDescription)
     }
 

@@ -473,6 +473,7 @@ Each change, a lease that runs out included, sends the task's row again, and the
   `reserve` writes the lease's whole cost, and `GRANT_MS` more for a request that is slow to arrive, or refuses.
   `settle` trims it to the end the provider answered.
   A request that may have arrived keeps its cost, so the record is never behind the bill.
+  One the provider refused, or was never asked, leaves no record once no machine came of it, so a task Automatic sent there goes on to a computer.
   A price is the provider's list price in its driver's file, so tax, traffic and a change of price are not in it.
 - **What a stopped machine still costs counts whole**, in each month it can reach into.
 - **A machine ends without the app**, so one whose app is closed, asleep or gone stops too.

@@ -434,6 +434,8 @@ describe("an account whose provider tells its plan", () => {
     ["boat", LIMITS, { canStart: false, checkoutRequired: true }],
     ["agent37", BILLING, { past_due: true, balance_usd: 12 }],
     ["agent37", BILLING, { past_due: false, balance_usd: 0, auto_top_up: null }],
+    // Its billing page: a create needs "one day of the instance's running rate", $0.1552 at this size.
+    ["agent37", BILLING, { past_due: false, balance_usd: 0.155, auto_top_up: null }],
   ] as const)(
     "is marked as it is connected at %s, by %s saying %j",
     async (provider, path, body) => {
@@ -452,6 +454,7 @@ describe("an account whose provider tells its plan", () => {
     ["boat", LIMITS, 200, { canStart: false, checkoutRequired: false }],
     ["boat", LIMITS, 404, { message: "Not found" }],
     ["agent37", BILLING, 200, { past_due: false, balance_usd: 12 }],
+    ["agent37", BILLING, 200, { past_due: false, balance_usd: 0.1552, auto_top_up: null }],
     ["agent37", BILLING, 200, { past_due: false, balance_usd: 0, auto_top_up: { enabled: true } }],
   ] as const)(
     "is connected unmarked at %s when %s answers %i %j",

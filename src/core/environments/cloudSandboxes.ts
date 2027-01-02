@@ -354,6 +354,7 @@ export function cloudSandboxes(options: {
         refusal: (environment, time) => timeRefusal(id, environment, time),
         leaseMinutes: () => store.get(id)?.leaseMinutes ?? 0,
         hooks,
+        unmade: (environment) => picked.delete(taskOfEnvironment(environment)),
         changed,
         log,
         ...(address ? { address } : {}),

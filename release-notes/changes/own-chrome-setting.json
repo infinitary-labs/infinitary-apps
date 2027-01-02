@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "settings",
       "title": "Let tasks browse in your own Chrome, signed in as you",
-      "body": "Settings → Integrations has a new box, Your own Chrome, with one switch per computer, off until you turn it on. With it on, a task opens its pages in your Chrome, in a tab group of its own, and you choose which projects use it, which sites ask you first and which of your Chrome profiles they use. Pressing Cancel in Chrome, closing the tab or group, or Stop browser ends that task's use at once, and it returns only on your yes. The switch opens once the Infinitary extension is in the Chrome Web Store; until then its box says it is not available yet.",
+      "body": "Settings → Integrations has a new box, Your own Chrome, with one switch per computer, off until you turn it on. With it on, a task opens its pages in your Chrome, in a tab group of its own, and you choose which projects use it, which sites ask you first and which of your Chrome profiles they use. Pressing Cancel in Chrome, closing the tab or group, or Stop browser ends that task's use at once, and it returns only on your yes. In stable releases, the switch opens once the Infinitary extension is in the Chrome Web Store. Alpha releases can show it before the Store page offers installation.",
       "picture": {
         "dark": "own-chrome-setting-dark.webp",
         "light": "own-chrome-setting-light.webp",

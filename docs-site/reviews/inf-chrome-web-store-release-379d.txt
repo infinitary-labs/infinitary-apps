@@ -1,0 +1,11 @@
+reviewed ar/the-crews-browser.md #your-own-chrome read=065112f9cb9eb991 lines=249648ef,b2ca8429,81710990
+reviewed de/the-crews-browser.md #your-own-chrome read=065112f9cb9eb991 lines=249648ef,b2ca8429,81710990
+reviewed es/the-crews-browser.md #your-own-chrome read=065112f9cb9eb991 lines=249648ef,b2ca8429,81710990
+reviewed fr/the-crews-browser.md #your-own-chrome read=065112f9cb9eb991 lines=249648ef,b2ca8429,81710990
+reviewed ja/the-crews-browser.md #your-own-chrome read=065112f9cb9eb991 lines=249648ef,b2ca8429,81710990
+reviewed ko/the-crews-browser.md #your-own-chrome read=065112f9cb9eb991 lines=249648ef,b2ca8429,81710990
+reviewed pt-br/the-crews-browser.md #your-own-chrome read=065112f9cb9eb991 lines=249648ef,b2ca8429,81710990
+reviewed ru/the-crews-browser.md #your-own-chrome read=065112f9cb9eb991 lines=249648ef,b2ca8429,81710990
+reviewed vi/the-crews-browser.md #your-own-chrome read=065112f9cb9eb991 lines=249648ef,b2ca8429,81710990
+reviewed zh-hans/the-crews-browser.md #your-own-chrome read=065112f9cb9eb991 lines=249648ef,b2ca8429,81710990
+reviewed zh-hant/the-crews-browser.md #your-own-chrome read=065112f9cb9eb991 lines=249648ef,b2ca8429,81710990

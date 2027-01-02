@@ -186,7 +186,8 @@ A link to a listed site in a card or its thread opens in your default browser to
 
 Tasks can open websites in the Google Chrome you already use, signed in as you, in place of a browser of their own.
 Each computer has its own switch, off until you turn it on, under **Your own Chrome** in Settings → **Integrations**.
-The switch opens once the Infinitary extension is in the Chrome Web Store; until then, the box says it is not available yet.
+In stable releases, the switch becomes available when the Infinitary extension is in the Chrome Web Store.
+In alpha releases, you can turn it on sooner, but the Store page may not offer installation yet.
 
 1. Turn on **Use my own Chrome for tasks**, and read what it reaches and what Infinitary cannot hold.
 2. Press **Add to Chrome**, and add the extension on the page that opens in your Chrome.

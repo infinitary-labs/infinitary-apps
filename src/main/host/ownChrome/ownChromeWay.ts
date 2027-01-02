@@ -8,6 +8,7 @@ import { hostEnv } from "@core/hostEnv";
 import type { SecretCustody } from "@core/secrets/custody";
 import { settingFrom } from "@shared/envSettings";
 import { STORE_LISTED, STORE_PAGE } from "@shared/ownChrome/wire";
+import { isAlphaVersion } from "@shared/semver";
 import { findChrome, ownBrowserArguments } from "../chrome/findChrome";
 import type { PageClipboard } from "../pageProtocol";
 import { appIdentity, keyFile } from "./appIdentity";
@@ -32,6 +33,7 @@ export type OwnChromeWayOptions = {
   /** This computer's secret store for the app's key; undefined on a run that reaches none of the person's. */
   keyStore: SecretCustody | undefined;
   packaged: boolean;
+  version: string;
   platform: NodeJS.Platform;
   /** The checkout's folder, which an unpackaged run loads. */
   appDir: string;
@@ -108,7 +110,8 @@ export function ownChromeWay(options: OwnChromeWayOptions): HostOwnChrome {
     keyOpen: platform !== "darwin" || !options.keyStore,
     cannot: () => {
       if (!executable()) return "no-chrome";
-      return STORE_LISTED || program ? undefined : "not-listed";
+      const reviewerAlpha = packaged && isAlphaVersion(options.version);
+      return STORE_LISTED || reviewerAlpha || program ? undefined : "not-listed";
     },
     start: async (by) => {
       asked = by;

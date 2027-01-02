@@ -346,10 +346,13 @@ test("a card's replies are on its back on a phone, and only the person turns it"
     await expect.poll(() => end() - scroller().scrollTop).toBeLessThan(2);
   }
   await stageAtRest();
+  // A field being typed in holds the bars shown.
+  (document.activeElement as HTMLElement | null)?.blur();
   await scrolledTo(0);
   await barsStill();
   expect(reading()).toBe(false);
   const atRest = cardEdges();
+  await scrolledTo(4);
   await scrolledTo(300);
   await barsStill();
   expect(reading()).toBe(true);

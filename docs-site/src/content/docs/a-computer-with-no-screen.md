@@ -179,8 +179,8 @@ For now, one step still needs another computer's window, once: connecting a subs
 6. Back on your phone, message your first mate with what you want done and the address of your project's repository.
    It adds the project and starts your first task.
 
-Once a subscription is connected, your phone sends messages, answers cards, approves merges, follows tasks and connects Google.
-These still need a computer's window: adding or renewing a subscription, signing in to GitHub or another code host, connecting the other integrations, and confirming the first device that may approve secrets.
+Once a subscription is connected, your phone sends messages, answers cards, approves merges, follows tasks and connects integrations such as Google, Notion and Slack.
+These still need a computer's window: adding or renewing a subscription, signing in to GitHub or another code host, and confirming the first device that may approve secrets.
 
 On a Mac or a Windows PC nobody sits at, the same commands work with the app's full path in place of `infinitary`:
 

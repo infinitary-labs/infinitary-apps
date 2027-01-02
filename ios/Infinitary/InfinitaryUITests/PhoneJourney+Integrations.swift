@@ -78,7 +78,7 @@ extension PhoneJourney {
         }
         picture("integrations-store-checking")
         _ = try await home("integrations-store-answers")
-        settingsShows(blocked, "The secret store on Test Mac mini has no keyring yet, so it cannot keep a sign-in. Choose Set up keyring")
+        settingsShows(blocked, "The secret store on Test Mac mini has no keyring yet, so it cannot keep a sign-in. Set one up in Settings → Secrets approvals.")
         settingsShows(settingsPart("google-not-yet"), "Test Mac mini cannot keep a sign-in yet")
         XCTAssertFalse(app.buttons["google-set-up"].isEnabled, "Google is not offered yet")
         let notion = app.buttons["connection-add-notion"]

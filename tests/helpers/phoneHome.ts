@@ -55,7 +55,7 @@ import { startStunStandIn } from "../e2e/stunStandIn";
 import { fillMapPart, MAP_DATA } from "./architectureMap";
 import { budgetTimer, type DeadlineTimer, keepControlConnection } from "./budgets";
 import { claimedPort } from "./claimedPort";
-import { disposableCustody } from "./disposableCustody";
+import { disposableCustody, standInKeyring } from "./disposableCustody";
 import { raiseAskedCard, raiseAskedOriginCards } from "./phoneAskedCards";
 import { phoneBackgroundWaits } from "./phoneBackgroundWaits";
 import { phoneBigHome } from "./phoneBigHome";
@@ -227,7 +227,10 @@ export async function startPhoneHome(
     ...phoneHomeStandIns,
     // INF-1109's phone approvals: real Secrets over disposable custody; this computer's confirmation counts each ask.
     secrets: {
-      ...(keyring?.secrets ?? { custody }),
+      ...(keyring?.secrets ?? {
+        custody,
+        ...(integrations ? { keyringPassword: standInKeyring(custody, "") } : {}),
+      }),
       authentication: phoneSecretsElsewhere.authentication(() => {
         secretConfirms += 1;
       }),

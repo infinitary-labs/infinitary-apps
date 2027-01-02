@@ -179,8 +179,8 @@ Vorerst braucht ein Schritt noch einmal das Fenster eines anderen Computers: das
 6. Zurück auf deinem Telefon schreibst du deinem ersten Offizier, was er tun soll, und die Adresse des Repositorys deines Projekts.
    Er fügt das Projekt hinzu und startet deine erste Aufgabe.
 
-Sobald ein Abo verbunden ist, sendet dein Telefon Nachrichten, beantwortet Karten, genehmigt Merges, verfolgt Aufgaben und verbindet Google.
-Das braucht noch das Fenster eines Computers: ein Abo hinzufügen oder erneuern, dich bei GitHub oder einem anderen Code-Host anmelden, die übrigen Integrationen verbinden und das erste Gerät bestätigen, das Geheimnisse freigeben darf.
+Sobald ein Abo verbunden ist, sendet dein Telefon Nachrichten, beantwortet Karten, genehmigt Merges, verfolgt Aufgaben und verbindet Integrationen wie Google, Notion und Slack.
+Das braucht noch das Fenster eines Computers: ein Abo hinzufügen oder erneuern, dich bei GitHub oder einem anderen Code-Host anmelden und das erste Gerät bestätigen, das Geheimnisse freigeben darf.
 
 Auf einem Mac oder Windows-PC, an dem niemand sitzt, funktionieren dieselben Befehle mit dem vollen Pfad der App statt `infinitary`:
 

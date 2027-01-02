@@ -86,6 +86,29 @@ afterEach(() => {
 // a Linux home whose store is GNOME Keyring says what it needs, takes its password once, and never
 // keeps it; a home whose TPM keeps the key asks nothing (docs/secrets.md, "From a phone").
 describe("the keyring password from a phone", () => {
+  it("says with the form itself whether a sign-in can be kept, and what this phone can do about it", async () => {
+    const f = fixture();
+    const store = (from = f.settings) => asAView(() => from.signInStore(), PHONE);
+    expect(await store()).toBe("ready");
+    f.custody.lacks = "no-keyring";
+    expect(await store()).toBe("no-keyring-typed");
+    // A keyring that holds nothing of Infinitary's yet, locked by a restart.
+    f.custody.lacks = undefined;
+    f.custody.state = "locked";
+    expect(await store()).toBe("locked-typed");
+    expect((await f.read()).store).toMatchObject({ state: "locked", takesPassword: true });
+    f.keyring.gnome = false;
+    expect(await store()).toBe("locked");
+    f.keyring.gnome = true;
+    expect(await f.open(PASSWORD)).toEqual({ answer: "unlocked" });
+    expect(await store()).toBe("ready");
+
+    const mac = fixture({ linux: false });
+    await mac.keepOne();
+    mac.custody.state = "locked";
+    expect(await store(mac.start())).toBe("locked");
+  });
+
   it("opens a keyring locked since the restart, and a wrong password changes nothing", async () => {
     const f = fixture();
     await f.keepOne();

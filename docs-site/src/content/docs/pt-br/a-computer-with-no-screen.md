@@ -179,8 +179,8 @@ Por enquanto, um passo ainda precisa uma vez da janela de outro computador: cone
 6. De volta ao celular, envie ao seu imediato o que você quer fazer e o endereço do repositório do seu projeto.
    Ele adiciona o projeto e inicia sua primeira tarefa.
 
-Com uma assinatura conectada, o celular envia mensagens, responde cartões, aprova merges, acompanha tarefas e conecta o Google.
-Isto ainda precisa da janela de um computador: adicionar ou renovar uma assinatura, entrar no GitHub ou em outro serviço de código, conectar as outras integrações e confirmar o primeiro dispositivo que pode aprovar segredos.
+Com uma assinatura conectada, o celular envia mensagens, responde cartões, aprova merges, acompanha tarefas e conecta integrações como Google, Notion e Slack.
+Isto ainda precisa da janela de um computador: adicionar ou renovar uma assinatura, entrar no GitHub ou em outro serviço de código e confirmar o primeiro dispositivo que pode aprovar segredos.
 
 Em um Mac ou PC com Windows em que ninguém se senta, os mesmos comandos funcionam com o caminho completo do app no lugar de `infinitary`:
 

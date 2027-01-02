@@ -4,6 +4,7 @@ import type { Card } from "@shared/cards";
 import type { RestartLock } from "@shared/channels/secrets";
 import { HOME } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
+import type { SignInStore } from "@shared/integrations";
 import { type RecoveryAnswer, type RecoveryAsk, recoveryOperation } from "@shared/recoveryWindow";
 import { SECRET_GIVE_WORDS } from "@shared/secretGive";
 import { secretName as nameOf } from "@shared/secretNames";
@@ -86,6 +87,7 @@ import {
   openFromPhone,
   restartDetails,
   sealReading,
+  storeNeeds,
   unlockStorage,
 } from "./keyringFromAWindow";
 import { type Offer, SecretOffers } from "./offers";
@@ -120,6 +122,7 @@ import {
 import { copiesOf } from "./secretGiveCopies";
 import { type SealHost, SecretsRecovery } from "./settingsRecovery";
 import { identitiesOf, savedIdentities } from "./settingsUseView";
+import { signInStoreOf } from "./signInStore";
 import { SecretUseOffers } from "./useOffers";
 import type { VaultEntry } from "./vault";
 
@@ -1480,6 +1483,14 @@ export class SecretsSettings {
 
   resumeAsks(): Promise<void> {
     return this.asks.resumeAsks();
+  }
+
+  /** Whether a new sign-in can be kept now (docs/integrations.md, "From a phone"). */
+  async signInStore(): Promise<SignInStore> {
+    const view = await this.view();
+    const needs =
+      this.owner && (await storeNeeds(this.options, this.owner.protected, view.availability));
+    return signInStoreOf(view, needs);
   }
 
   /**

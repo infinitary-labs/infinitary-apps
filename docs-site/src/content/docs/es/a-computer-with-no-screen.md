@@ -179,8 +179,8 @@ Por ahora, un paso todavía necesita una vez la ventana de otra computadora: con
 6. De vuelta en tu teléfono, envía a tu primer oficial un mensaje con lo que quieres que haga y la dirección del repositorio de tu proyecto.
    Él añade el proyecto e inicia tu primera tarea.
 
-Con una suscripción conectada, tu teléfono envía mensajes, responde tarjetas, aprueba fusiones, sigue las tareas y conecta Google.
-Esto todavía necesita la ventana de una computadora: añadir o renovar una suscripción, iniciar sesión en GitHub u otro servicio de código, conectar las demás integraciones y confirmar el primer dispositivo que puede aprobar secretos.
+Con una suscripción conectada, tu teléfono envía mensajes, responde tarjetas, aprueba fusiones, sigue las tareas y conecta integraciones como Google, Notion y Slack.
+Esto todavía necesita la ventana de una computadora: añadir o renovar una suscripción, iniciar sesión en GitHub u otro servicio de código y confirmar el primer dispositivo que puede aprobar secretos.
 
 En una Mac o una PC con Windows frente a la que no se sienta nadie, los mismos comandos funcionan con la ruta completa de la app en lugar de `infinitary`:
 

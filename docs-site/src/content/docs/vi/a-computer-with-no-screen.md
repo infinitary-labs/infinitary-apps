@@ -179,8 +179,8 @@ Hiện tại, một bước vẫn cần cửa sổ của một máy tính khác,
 6. Trở lại điện thoại, nhắn cho thuyền phó việc bạn muốn làm và địa chỉ kho mã của dự án.
    Thuyền phó thêm dự án và bắt đầu nhiệm vụ đầu tiên của bạn.
 
-Khi đã kết nối gói đăng ký, điện thoại của bạn gửi tin nhắn, trả lời thẻ, duyệt hợp nhất, theo dõi nhiệm vụ và kết nối Google.
-Những việc này vẫn cần cửa sổ của máy tính: thêm hoặc gia hạn gói đăng ký, đăng nhập GitHub hoặc dịch vụ lưu mã khác, kết nối các tích hợp khác, và xác nhận thiết bị đầu tiên được phép duyệt bí mật.
+Khi đã kết nối gói đăng ký, điện thoại của bạn gửi tin nhắn, trả lời thẻ, duyệt hợp nhất, theo dõi nhiệm vụ và kết nối các tích hợp như Google, Notion và Slack.
+Những việc này vẫn cần cửa sổ của máy tính: thêm hoặc gia hạn gói đăng ký, đăng nhập GitHub hoặc dịch vụ lưu mã khác, và xác nhận thiết bị đầu tiên được phép duyệt bí mật.
 
 Trên máy Mac hoặc PC Windows không có ai ngồi trước, các lệnh này vẫn dùng được khi thay `infinitary` bằng đường dẫn đầy đủ của ứng dụng:
 

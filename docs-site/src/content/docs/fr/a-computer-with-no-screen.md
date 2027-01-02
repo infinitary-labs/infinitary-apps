@@ -179,8 +179,8 @@ Pour l’instant, une étape demande encore, une fois, la fenêtre d’un autre 
 6. De retour sur votre téléphone, envoyez à votre second ce que vous voulez faire et l’adresse du dépôt de votre projet.
    Il ajoute le projet et lance votre première tâche.
 
-Une fois un abonnement connecté, votre téléphone envoie des messages, répond aux cartes, approuve les fusions, suit les tâches et connecte Google.
-Ceci demande encore la fenêtre d’un ordinateur : ajouter ou renouveler un abonnement, se connecter à GitHub ou à un autre hébergeur de code, connecter les autres intégrations et confirmer le premier appareil autorisé à approuver des secrets.
+Une fois un abonnement connecté, votre téléphone envoie des messages, répond aux cartes, approuve les fusions, suit les tâches et connecte des intégrations comme Google, Notion et Slack.
+Ceci demande encore la fenêtre d’un ordinateur : ajouter ou renouveler un abonnement, se connecter à GitHub ou à un autre hébergeur de code et confirmer le premier appareil autorisé à approuver des secrets.
 
 Sur un Mac ou un PC Windows devant lequel personne ne s’assoit, les mêmes commandes fonctionnent avec le chemin complet de l’app à la place de `infinitary` :
 

@@ -1683,6 +1683,7 @@ A request whose answer was lost is never sent again: once the computer is back i
 
 Before a sign-in starts, the phone asks whether that computer can keep one (`inf:integrations:sign-in-store`, `signInStoreOf` in `src/core/secrets/signInStore.ts`).
 Where it cannot, the page leads with why and what fixes it, and every choice but an MCP server, which may need no sign-in, is off, Google's sign-ins and setup among them.
+A keyring whose password the phone can type is fixed on the phone itself, in Settings → Secrets approvals (`docs/secrets.md`, "From a phone"), and both read the store through `storeNeeds`.
 Until it answers,
 which a server's keyring can take half a minute to do,
 the page shows the connections,

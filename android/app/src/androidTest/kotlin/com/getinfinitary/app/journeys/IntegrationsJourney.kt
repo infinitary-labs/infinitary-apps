@@ -48,7 +48,7 @@ class IntegrationsJourney : ConnectionStepsJourney() {
         home("integrations-store-answers")
         settingsReveal(By.res("google-not-yet").text("Test Mac mini cannot keep a sign-in yet"), "that Google waits for that", 20_000)
         assertFalse("Google is not offered yet", settingsReveal(By.res("google-set-up"), "Google's setup").isEnabled)
-        settingsReveal(By.res("connections-blocked").textContains("The secret store on Test Mac mini has no keyring yet, so it cannot keep a sign-in. Choose Set up keyring"), "why no sign-in can be kept", 20_000)
+        settingsReveal(By.res("connections-blocked").textContains("The secret store on Test Mac mini has no keyring yet, so it cannot keep a sign-in. Set one up in Settings → Secrets approvals."), "why no sign-in can be kept", 20_000)
         val notion = settingsReveal(By.res("connection-add-notion").hasDescendant(By.text("Test Mac mini cannot keep a sign-in yet")), "that Notion waits for that")
         assertFalse("Notion is not offered yet", notion.isEnabled)
         picture("integrations-no-keyring")

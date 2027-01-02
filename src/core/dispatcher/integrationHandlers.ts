@@ -1,6 +1,5 @@
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
 import type { CoreServices } from "../coreServices";
-import { signInStoreOf } from "../secrets/signInStore";
 import { SIGN_IN_RETURN_WORDS, type SignInReturns } from "../signInReturns";
 
 type IntegrationHandlers = {
@@ -56,7 +55,7 @@ export function integrationHandlers(
     "inf:integrations:sign-in-again": (id, only) =>
       services.integrations.signInAgain(id, only?.attempt),
     "inf:integrations:sign-in-store": async () => ({
-      store: signInStoreOf(await services.secrets.view()),
+      store: await services.secrets.signInStore(),
     }),
     "inf:integrations:sign-in-page": (only) => services.integrations.openSignInPage(only?.attempt),
     "inf:integrations:sign-in": async (kind, consent, target) => {

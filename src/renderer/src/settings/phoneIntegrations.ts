@@ -338,8 +338,12 @@ function blockedBy(facts: PhoneConnectionFacts): string | undefined {
       return m.settingsPhoneConnectionStoreOff({ computer });
     case "locked":
       return m.settingsPhoneConnectionStoreLocked({ computer });
+    case "locked-typed":
+      return m.settingsPhoneConnectionStoreLockedTyped({ computer });
     case "no-keyring":
       return m.settingsPhoneConnectionStoreNoKeyring({ computer });
+    case "no-keyring-typed":
+      return m.settingsPhoneConnectionStoreNoKeyringTyped({ computer });
     case "no-store":
       return m.settingsPhoneConnectionStoreNone({ computer });
     case "unanswered":

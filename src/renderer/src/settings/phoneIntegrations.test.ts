@@ -158,6 +158,16 @@ describe("the rows", () => {
     expect(page.blocked).toBe(
       "The secret store on harbor has no keyring yet, so it cannot keep a sign-in. Choose Set up keyring in Settings → Secrets, in Infinitary on a computer.",
     );
+    // Where the phone itself can type the keyring's password, the page sends the person there.
+    const typed = (store: "locked-typed" | "no-keyring-typed") =>
+      connectionsPage({ facts: new Phone({ store }).facts });
+    expect(typed("no-keyring-typed").blocked).toBe(
+      "The secret store on harbor has no keyring yet, so it cannot keep a sign-in. Set one up in Settings → Secrets approvals.",
+    );
+    expect(typed("locked-typed").blocked).toBe(
+      "The keyring on harbor is locked, so it cannot keep a sign-in. Unlock it with its password in Settings → Secrets approvals.",
+    );
+    expect(typed("locked-typed").notYet).toBe("harbor cannot keep a sign-in yet");
     // Google's own row says it too, in the words each row that waits carries.
     expect(page.notYet).toBe("harbor cannot keep a sign-in yet");
     expect(connectionsPage({ facts: new Phone({ store: "ready" }).facts }).notYet).toBeUndefined();

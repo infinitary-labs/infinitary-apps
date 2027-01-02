@@ -410,14 +410,17 @@ export const SIGN_IN_WAIT_MS = 15 * 60_000;
  * Whether the home can keep a new sign-in (`inf:integrations:sign-in-store`):
  * `ready`, or the one thing in the way, by what fixes it. `off` is a home that
  * keeps no Secrets, `repair` one whose saved Secrets were lost or changed,
- * and `unavailable` a failure with no closer name.
+ * and `unavailable` a failure with no closer name. `locked-typed` and
+ * `no-keyring-typed` are a store whose password a phone can type.
  */
 export const signInStoreSchema = z.strictObject({
   store: z.enum([
     "ready",
     "off",
     "locked",
+    "locked-typed",
     "no-keyring",
+    "no-keyring-typed",
     "no-store",
     "unanswered",
     "restart",

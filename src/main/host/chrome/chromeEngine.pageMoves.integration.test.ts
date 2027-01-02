@@ -48,6 +48,8 @@ const WAYS = [
 ];
 /** What only the other site's own worker says, in every way a page tells its host something. */
 const OWN = "Sam's account";
+/** Links to a file of the other site's: one its worker answers with, and one the page it answers with builds. */
+const FILES = ["Sent file", "Built file"];
 
 const sites = { server: undefined as Server | undefined, site: "", other: "" };
 const named = (url: string): string =>
@@ -56,6 +58,9 @@ const named = (url: string): string =>
 beforeAll(async () => {
   const account = `<!doctype html><title>${OWN}</title><style>html{background:#e5484d}</style><h1>${OWN}</h1><script>
 console.error("${OWN}"); fetch("/heard?${encodeURIComponent(OWN)}"); addEventListener("load", () => alert("${OWN}"));</script>`;
+  const builds = `<!doctype html><title>Builds</title><script>
+const href = URL.createObjectURL(new Blob(["${OWN}"]));
+Object.assign(document.createElement("a"), { href, download: "built.txt" }).click();</script>`;
   const server = createServer((request, response) => {
     const path = request.url ?? "/";
     const { other } = sites;
@@ -64,16 +69,21 @@ console.error("${OWN}"); fetch("/heard?${encodeURIComponent(OWN)}"); addEventLis
     } else if (path === "/worker.js") {
       response
         .writeHead(200, { "content-type": "text/javascript" })
-        .end(`addEventListener("fetch", (event) => {
-  if (event.request.mode !== "navigate") return;
-  event.respondWith(new URL(event.request.url).pathname === "/sent-on" ? Response.redirect("${other}/account")
-    : new Response(${JSON.stringify(account)}, { headers: { "content-type": "text/html" } }));
+        .end(`const html = { headers: { "content-type": "text/html" } };
+const answers = {
+  "/account": () => new Response(${JSON.stringify(account)}, html),
+  "/sent-on": () => Response.redirect("${other}/account"),
+  "/builds": () => new Response(${JSON.stringify(builds)}, html),
+  "/sends": () => new Response("${OWN}", { headers: { "content-disposition": "attachment; filename=sent.txt" } }),
+};
+addEventListener("fetch", (event) => {
+  if (event.request.mode === "navigate") event.respondWith(answers[new URL(event.request.url).pathname]());
 });`);
     } else if (path === "/registers") {
       response
         .writeHead(200, { "content-type": "text/html" })
         .end(`<!doctype html><title>Registers</title><p id="said">waiting</p><script>(async () => {
-  for (const scope of ["/account", "/sent-on"]) {
+  for (const scope of ["/account", "/sent-on", "/builds", "/sends"]) {
     const { installing } = await navigator.serviceWorker.register("/worker.js", { scope });
     await new Promise((done) => { installing.onstatechange = () => installing.state === "activated" && done(); });
   }
@@ -92,7 +102,9 @@ console.error("${OWN}"); fetch("/heard?${encodeURIComponent(OWN)}"); addEventLis
 <a href="${other}/account" target="_blank" rel="noopener">Window</a>
 <button onclick="window.open('${other}/account')">Opened window</button>
 <a href="/redirects" target="_blank" rel="noopener">Redirected window</a>
-<a href="/sent-on" target="_blank" rel="noopener">Worker window</a>`);
+<a href="/sent-on" target="_blank" rel="noopener">Worker window</a>
+<a href="${other}/sends">Sent file</a>
+<a href="${other}/builds">Built file</a>`);
     }
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
@@ -122,6 +134,7 @@ async function moving(refuses: (url: string) => boolean) {
   const asked: string[] = [];
   const told: string[] = [];
   const failed: string[] = [];
+  const files: string[] = [];
   let ruled = false;
   const hears = {
     onConsole: (_level: string, text: string) => told.push(text),
@@ -148,13 +161,17 @@ async function moving(refuses: (url: string) => boolean) {
       asked.push(named(request.url));
       return !refuses(request.url) && open.allow(request);
     },
+    onDownload: (offer) => {
+      files.push(offer.name);
+      return open.onDownload(offer);
+    },
   });
   for (const at of [sites.site, sites.other]) {
     await page.load(`${at}/registers`);
     await until(() => textOf(page, "registered"));
   }
   ruled = true;
-  return { page, asked, told, failed };
+  return { page, asked, told, failed, files };
 }
 
 describe.skipIf(!chrome)("where a Chrome page's moves land", () => {
@@ -218,5 +235,29 @@ describe.skipIf(!chrome)("where a Chrome page's moves land", () => {
       if (window) moved.close();
     }
     expect(wrong).toEqual({});
+  });
+
+  it("a refused address gives the task no file, and an allowed one does", async () => {
+    const given: Record<string, string[]> = {};
+    for (const rule of ["refused", "allowed"]) {
+      const { page, failed, files } = await moving(
+        (url) => rule === "refused" && url.startsWith(sites.other),
+      );
+      for (const name of FILES) {
+        await page.load(`${sites.site}/`);
+        for (const list of [failed, files]) list.length = 0;
+        await press(page, name, "link");
+        await until(() => (rule === "refused" ? failed : files)[0]);
+        // Chrome tells of a page's own file ahead of the next page's load.
+        await page.load(`${sites.site}/`);
+        given[`${name}, ${rule}`] = [...files];
+      }
+    }
+    expect(given).toEqual({
+      "Sent file, refused": [],
+      "Built file, refused": [],
+      "Sent file, allowed": ["sent.txt"],
+      "Built file, allowed": ["built.txt"],
+    });
   });
 });

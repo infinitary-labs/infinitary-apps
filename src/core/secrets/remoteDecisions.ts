@@ -213,7 +213,8 @@ export class SecretRemoteDecisions {
     const terminal = shut ? undefined : await this.host.terminal.shown(owner?.protected);
     return {
       availability,
-      ...(store
+      // An open keyring with nothing kept asks for a first secret, which the terminal's way does not need.
+      ...(store && !terminal
         ? { store: { ...store, ...(restart && store.state !== "empty" ? { restart } : {}) } }
         : {}),
       home: authority?.home ?? null,

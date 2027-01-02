@@ -190,8 +190,13 @@ describe("a home no computer can confirm for", () => {
 
     f.keyring.locked = async () => false;
     const open = await read();
-    expect(open.store?.state).toBe("empty");
     expect(open.terminal).toEqual({ command: COMMAND });
+    // "Once a first secret is saved" is untrue beside a switch that works now, and true where a computer confirms.
+    expect(open.store).toBeUndefined();
+    f.computer(STUDIO);
+    expect(await read()).toMatchObject({ store: { state: "empty" } });
+    f.computer(undefined);
+    expect((await read()).terminal).toEqual({ command: COMMAND });
 
     vi.useFakeTimers();
     let answer = () => {};

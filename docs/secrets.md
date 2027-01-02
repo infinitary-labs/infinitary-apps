@@ -651,6 +651,7 @@ Settings → Secrets approvals shows there while the store keeps Secrets shut, w
 whether a typed password opens it,
 and `restart` while the computer waits locked since its start.
 A keyring that holds nothing of Infinitary's reads `uninitialized` even while it is locked, so custody's `keyringPassword.locked()` tells `locked` from `empty`.
+`empty` is left out where the phone can turn approvals on before any secret is kept ("Confirming a phone in the terminal").
 `no-store` carries the line that installs GNOME Keyring on that system (`linuxStoreInstall.ts`,
 read from `/etc/os-release`),
 and `installRestarts` where the store's library was missing when Infinitary started.
@@ -2083,6 +2084,7 @@ Pairing, the door's key, a file the home's own user can write and a request from
    Eight offers wait at once and twenty codes are drawn in ten minutes, so a program cannot draw codes until two agree.
    A home that kept no secret yet sets its storage up then.
    On Linux the keyring opens first ("From a phone"): while it is locked or missing, the phone shows its form and no switch.
+   Once it opens, `terminal` comes without `store`, whose `empty` says approvals wait for a first secret.
 2. `inf:secrets:approvals` answers `terminal` to that phone: the line to run and, while its offer waits, the nonce.
    Once approved, the phone shows no code here: the one compared in the terminal also covered the nonce, so the key's own code would read as a mismatch.
    Until then it shows the line and eight digits of SHA-256 over its public key and the nonce (`offerCode`; `ApprovalKey.code` on both phones), which it works out itself.

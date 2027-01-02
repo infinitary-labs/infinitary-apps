@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "closing-note-reference",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Closing notes open the pages they name",
+      "body": "When a finished task's closing note names an issue, pull request or other page, your first mate writes its full address, so you can open the page from the note or from the task's own card.",
+      "picture": {
+        "dark": "closing-note-reference-dark.webp",
+        "light": "closing-note-reference-light.webp",
+        "alt": "A finished feedback report note whose sentence ends in the issue's full address, shown as a link"
+      },
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

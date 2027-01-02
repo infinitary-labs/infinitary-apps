@@ -45,8 +45,12 @@ export const URL_CJK_MARKS =
 export const URL_IN_TEXT = `https?:\\/\\/[^\\s<>"'\`${URL_CJK_MARKS}]+`;
 const URL_RE = new RegExp(URL_IN_TEXT, "gi");
 
-/** Punctuation that ends a sentence around an address rather than the address itself. */
-export const URL_TRAILING_PUNCTUATION = ".,;:!?'";
+/**
+ * Punctuation that ends a sentence around an address rather than the address itself. It holds the closing
+ * typographic quotation marks “ ” and » too: a closed task's line on its card quotes the first mate's sentence
+ * in “”, „“ or «», which may end in an address (#492). An address keeps one written inside it, as in a path.
+ */
+export const URL_TRAILING_PUNCTUATION = ".,;:!?'\u201c\u201d\u00bb";
 /** Each closing bracket an address keeps only when the address opened it: "(see https://x.dev/a)". */
 export const URL_CLOSERS: Readonly<Record<string, string>> = { ")": "(", "]": "[", "}": "{" };
 /**

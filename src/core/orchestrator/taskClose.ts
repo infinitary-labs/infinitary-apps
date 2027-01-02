@@ -187,6 +187,9 @@ export class TaskClosing {
     sentence: string,
     run: () => Promise<T>,
   ): Promise<T> {
+    // A settle already holds the task: this one is refused, and setting its
+    // sentence would replace, then its `finally` clear, the running close's.
+    if (this.locks.holder(taskId)) return run();
     this.closingSentences.set(taskId, sentence);
     try {
       return await run();

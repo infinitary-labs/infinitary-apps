@@ -519,6 +519,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "asked-answer.spec.ts",
       "batch-panel-controls.spec.ts",
       "card-action-feedback.spec.ts",
+      "closing-note-link.spec.ts",
       "closing-note.spec.ts",
       "knowledge-direction-links.spec.ts",
       "memory-limit.spec.ts",

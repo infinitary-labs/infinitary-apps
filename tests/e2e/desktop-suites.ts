@@ -104,6 +104,7 @@ export const DESKTOP_SUITES = [
   "claude-own-folders.spec.ts",
   "claude-seat-runout.spec.ts",
   "close-as-done.spec.ts",
+  "closing-note-link.spec.ts",
   "closing-outcomes.spec.ts",
   "cloud-account-refusal.spec.ts",
   "cloud-runs-on.spec.ts",

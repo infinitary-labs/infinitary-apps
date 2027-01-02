@@ -26,6 +26,7 @@ import type { KindInput } from "../routing/kindClassifier";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { legacyStateOf, seedTask } from "../tasks/seedTask";
+import { isCloseLine } from "../tasks/taskCloses";
 import { taskFeedLine } from "../tasks/taskFeed";
 import type { TaskService } from "../tasks/taskService";
 import { FLEET_STARTED_CHANGE_WORDS } from "./crewStartedWords";
@@ -526,6 +527,53 @@ describe("CrewSupervisor", () => {
       expect(left(h.cards(), h.taskId)).toEqual([]);
       expect(left(h.cards(), h.carrier.id)).toEqual([closingNoteTitle(h.carrier.key, "merged")]);
       expect(h.cards().find((card) => card.taskId === h.carrier.id)?.body).toContain(merged);
+    });
+
+    // A refused second close must not replace or clear the running close's sentence (#492).
+    it("keeps the active finished close's sentence when another close is refused", async () => {
+      const h = await carriedWork();
+      const sentence =
+        "Published the feedback at https://github.com/infinitary-labs/infinitary-apps/issues/491.";
+      let resume!: () => void;
+      let entered!: () => void;
+      const started = new Promise<void>((resolve) => {
+        entered = resolve;
+      });
+      const waiting = new Promise<void>((resolve) => {
+        resume = resolve;
+      });
+      vi.spyOn(h.workspace, "taskWorkStatus").mockImplementation(async () => {
+        entered();
+        await waiting;
+        return { dirty: false, unlandedCommits: 0 };
+      });
+      const active = h.supervisor.settling.closing.withClosingSentence(h.taskId, sentence, () =>
+        h.supervisor.settling.done.close(h.taskId, { why: "finished", evidence: "Published." }),
+      );
+      await started;
+      const refused = await h.supervisor.settling.closing.withClosingSentence(
+        h.taskId,
+        "Another close.",
+        () =>
+          h.supervisor.settling.done.close(h.taskId, { why: "finished", evidence: "Published." }),
+      );
+      expect(refused.ok).toBe(false);
+      resume();
+      expect((await active).ok).toBe(true);
+      await tick();
+      expect(h.tasks.get(h.taskId)).toMatchObject({ status: "done", closedReason: "finished" });
+      expect(
+        h.tasks
+          .timeline(h.taskId)
+          .filter(isCloseLine)
+          .map((event) => event.data),
+      ).toEqual([
+        expect.objectContaining({ status: "done", reason: "finished", closingSentence: sentence }),
+      ]);
+      expect(left(h.cards(), h.taskId)).toEqual([
+        closingNoteTitle(h.tasks.get(h.taskId)?.key ?? "", "finished"),
+      ]);
+      expect(h.cards().find((card) => card.taskId === h.taskId)?.body).toContain(sentence);
     });
 
     it("closes unstarted work named by update_task drop with replaced_by as done, not dropped", async () => {

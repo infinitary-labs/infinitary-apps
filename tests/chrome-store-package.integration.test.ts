@@ -2,11 +2,13 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { chromium, type Worker } from "@playwright/test";
 import { expect, it } from "vitest";
 import manifest from "../src/chromeExtension/manifest.json";
 import { hostEnv } from "../src/core/hostEnv";
 import { EXTENSION_ID, STORE_PAGE } from "../src/shared/ownChrome/wire";
-import { ownChromeProgram, ownChromeRig, ownChromeRigs } from "./helpers/ownChromeRig";
+import { commandChromiumOptions } from "./helpers/browserChromiumTemp";
+import { ownChromeProgram } from "./helpers/ownChromeRig";
 import { type ChannelWorkflow, loadYamlFile } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -89,21 +91,45 @@ it("builds a Store upload without the unpacked key and checks the identity used 
 });
 
 // The normal release contract has no installed-browser dependency. The local Store proof names test Chrome explicitly.
-ownChromeRigs();
 if (ownChromeProgram) {
   it("starts the exact Store upload worker in a disposable Chrome profile", async () => {
     const { archive, env } = storeUpload();
     const extension = scratchDir("infinitary-unzipped-store-upload-");
     execFileSync("unzip", ["-q", archive, "-d", extension], { env });
-    const rig = await ownChromeRig();
-    await rig.startChrome({ extension, gap: "no-extension" });
-    const person = await rig.person();
-    await expect
-      .poll(() =>
-        person.inExtension(
-          '(async () => [chrome.runtime.getManifest().version, (await chrome.alarms.get("connect"))?.name])()',
-        ),
-      )
-      .toEqual([manifest.version, "connect"]);
+    const profile = scratchDir("infinitary-store-chrome-profile-");
+    // Observe Chrome's worker directly: a key-free upload cannot join the native relay.
+    const context = await chromium.launchPersistentContext(
+      profile,
+      commandChromiumOptions({
+        executablePath: ownChromeProgram,
+        headless: true,
+        timeout: 5_000,
+        ignoreDefaultArgs: ["--disable-extensions"],
+        args: [
+          `--load-extension=${extension}`,
+          "--use-mock-keychain",
+          "--password-store=basic",
+          "--host-resolver-rules=MAP * ~NOTFOUND",
+        ],
+      }),
+    );
+    try {
+      const storeWorker = (worker: Worker) =>
+        /^chrome-extension:\/\/[a-p]{32}\/worker\.js$/.test(worker.url());
+      const worker =
+        context.serviceWorkers().find(storeWorker) ??
+        (await context.waitForEvent("serviceworker", { predicate: storeWorker, timeout: 6_000 }));
+      await expect
+        .poll(
+          () =>
+            worker.evaluate(
+              '(async () => [chrome.runtime.getManifest().version, (await chrome.alarms.get("connect"))?.name])()',
+            ),
+          { timeout: 2_000 },
+        )
+        .toEqual([manifest.version, "connect"]);
+    } finally {
+      await context.close();
+    }
   }, 15_000);
 }

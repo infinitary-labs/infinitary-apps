@@ -62,7 +62,7 @@ import {
 import { MERGE_CHECKS_HOLD_REASON, standingAuthorization } from "./mergeAuthorization";
 import { guardedSend, mergedReceipt } from "./mergeHostState";
 import { approvalOwner } from "./mergeIssuerWords";
-import { reasonOf, withdrawnOutcome } from "./mergeOutcome";
+import { reasonOf, unnamedFailureStop, withdrawnOutcome } from "./mergeOutcome";
 import { goesElsewhere, isOwnRequest } from "./otherBranch";
 import { mergedPastRulesLine } from "./settleWords";
 import { samePull } from "./theirChange";
@@ -1141,7 +1141,7 @@ export class MergeReviews {
         ? "moved"
         : undefined;
     const stop = guard
-      ? (refusal ?? (sent ? "outcome" : isTransientForgeFailure(caught) ? "transient" : undefined))
+      ? (refusal ?? unnamedFailureStop(isTransientForgeFailure(caught), sent))
       : refusal;
     return {
       ok: false,

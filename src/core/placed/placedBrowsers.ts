@@ -4,7 +4,7 @@ import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { InvokeRequest, InvokeResponse } from "@shared/ipc";
 import { type BrowserRuleValues, browserRuleValues, NO_POLICY } from "@shared/managedPolicy";
-import type { OwnChromeAct } from "@shared/ownChrome/acts";
+import { ownBrowserFullName } from "@shared/ownChrome/browsers";
 import type {
   OwnChromeChange,
   OwnChromeChanged,
@@ -38,6 +38,7 @@ import { askedFromAView, askingView, askingViewLists } from "../askedFromAView";
 import { browserPolicyRefusal, browserPolicyResult } from "../browser/browserPolicy";
 import { siteNamed } from "../browser/browserRecord";
 import type { BrowserAnswer } from "../browser/crewmateCommands";
+import type { OwnChromeAsked } from "../browser/ownChrome";
 import type { OwnChromeHere } from "../browser/ownChromeHere";
 import { type BrowserWatchWants, PLAIN_WATCH, togetherWants } from "../browser/pagePictures";
 import type { PrivateSites } from "../browser/privateSites";
@@ -1141,7 +1142,7 @@ export class PlacedBrowsers implements PlacedBrowserSink {
   async grantOwnChrome(
     taskId: string,
     handle: TaskBrowserHandle,
-    asked: { site: string; act: OwnChromeAct },
+    asked: OwnChromeAsked,
   ): Promise<TaskBrowserCommandResult> {
     return this.command(taskId, "inf:task-browser:use-own-chrome", { handle, ...asked });
   }
@@ -1690,14 +1691,20 @@ export class HomeBrowsers {
   ): Promise<OwnChromeChanged> {
     const deviceId = where.taskId ? this.there.deviceOf(where.taskId) : where.deviceId;
     if (deviceId) return this.there.changeOwnChromeThere(deviceId, change);
-    return this.ownChrome?.change(change) ?? { ok: false, text: m.settingsOwnChromeNoChrome() };
+    const browser = ownBrowserFullName(change.kind === "on-edge" ? "edge" : "chrome");
+    return (
+      this.ownChrome?.change(change) ?? {
+        ok: false,
+        text: m.settingsOwnChromeNoChrome({ browser }),
+      }
+    );
   }
 
   /** The captain's click on a request card's button for their own Chrome, on the computer that runs the task. */
   grantOwnChrome(
     taskId: string,
     handle: TaskBrowserHandle,
-    asked: { site: string; act: OwnChromeAct },
+    asked: OwnChromeAsked,
   ): Promise<TaskBrowserCommandResult> {
     return this.there.holds(taskId)
       ? this.there.grantOwnChrome(taskId, handle, asked)

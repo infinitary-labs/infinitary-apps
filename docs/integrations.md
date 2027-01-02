@@ -1577,7 +1577,7 @@ Where your projects live,
 Connections,
 the Infinitary command,
 Private sites,
-Your own Chrome and Data,
+Your own Chrome or Edge and Data,
 and each connection draws in exactly one of them (`integrationSplit.ts`).
 The tab coordinates the connection state and requests.
 Its action rules and event rows draw in `IntegrationActions.tsx`, write-only key fields in `IntegrationKeys.tsx`, and sign-in notices and return paste in `IntegrationSignInAsides.tsx`.

@@ -77,7 +77,7 @@
     {
       "name": "Chrome extension",
       "path": "src/chromeExtension",
-      "about": "Runs in the person's own Chrome: opens tabs for a task and passes a fixed list of page commands to those tabs alone",
+      "about": "Runs in the person's own Chrome or Edge: opens tabs for a task and passes a fixed list of page commands to those tabs alone",
       "group": "Web"
     },
     {

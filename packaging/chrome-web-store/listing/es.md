@@ -8,4 +8,4 @@ Chrome puede mostrar un aviso de depuración mientras Infinitary controla una pe
 
 Las páginas de una tarea pueden contener información privada de sitios donde has iniciado sesión. La extensión envía los datos de esas páginas a Infinitary en esta computadora. La aplicación puede enviar el contenido necesario para la tarea directamente al proveedor de IA que elegiste, a través de tu cuenta. La extensión no envía datos de navegación a Infinitary Labs.
 
-Requiere la aplicación de escritorio de Infinitary y Google Chrome 125 o posterior.
+Requiere la aplicación de escritorio de Infinitary y Google Chrome 125 o posterior. Funciona igual en Microsoft Edge: activa allí «Usar mi propio Edge para las tareas».

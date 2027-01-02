@@ -701,6 +701,8 @@
   "recordNoteHostBrowserControlReturned": "вы вернули управление его браузером",
   "recordNoteHostBrowserControlTaken": "вы взяли на себя управление его браузером",
   "recordNoteHostBrowserDownloaded": "его браузер скачал {file} с сайта {site}",
+  "recordNoteHostBrowserEdgeAllowed": "вы разрешили ей использовать {site} в вашем собственном Edge",
+  "recordNoteHostBrowserEdgeUsed": "использовала {site} в вашем собственном Edge",
   "recordNoteHostBrowserFileAskedElsewhere": "его страница запросила файл, но к браузеру на другом компьютере вы не можете прикрепить файл; верните управление, и член экипажа сможет прикрепить файл из своей рабочей копии",
   "recordNoteHostBrowserGone": "его браузер перестал работать и был закрыт",
   "recordNoteHostBrowserKeptProfileFailed": "его браузеру не удалось открыть сохранённый профиль, поэтому этот вход не сохранится для следующих задач",

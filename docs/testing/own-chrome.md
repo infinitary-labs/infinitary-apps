@@ -6,9 +6,10 @@ side by side.
 The first holds the engine and the extension without the app's windows; the second starts the app, turns the switch on in Settings, and answers its cards with the extension joined.
 It starts Chrome for Testing,
 at the version Playwright installs,
-in a throwaway profile with its windows drawn, the extension built from the source and the built app's own `chrome-relay`,
-since Google's own Chrome loads no extension from a folder.
-On Windows Chrome reads the relay's place from the account's own registry, which the test writes and takes away, so it never runs on a fleet computer or a person's PC.
+and the same two suites then start the Microsoft Edge GitHub's image holds (`INFINITARY_TEST_OWN_BROWSER=edge`),
+each in a throwaway profile with its windows drawn, the extension built from the source and the built app's own `chrome-relay`,
+since Google's own Chrome loads no extension from a folder; Edge does.
+On Windows each browser reads the relay's place from the account's own registry, which the test writes and takes away, so it never runs on a fleet computer or a person's PC.
 A task whose change edits `src/chromeExtension/`,
 `src/main/host/ownChrome/`,
 `src/shared/ownChrome/` or a page script (`src/main/host/namedScripts.ts`,
@@ -23,6 +24,7 @@ on Windows the relay depends on the two bytes Electron writes as it starts (`chr
 and only that run sees them.
 
 On a Mac, both Chrome suites run from a working copy with the program’s path.
+With an installed Edge's path and `INFINITARY_TEST_OWN_BROWSER=edge` beside it they drive that Edge, in a profile of the run's own.
 The local Store package check also takes that path to start the worker from the unzipped release upload, with no Store account or native connection required:
 
 ```sh

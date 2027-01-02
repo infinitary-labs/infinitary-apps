@@ -1,12 +1,13 @@
 import { CARD_REPLY_MAX_CHARS, type Card, type ShellEffect } from "@shared/cards";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
-import type { OwnChromeAct } from "@shared/ownChrome/acts";
+import { ownBrowserName } from "@shared/ownChrome/browsers";
 import {
   attachmentStanding,
   type TaskBrowserCommandResult,
   type TaskBrowserHandle,
 } from "@shared/taskBrowser";
+import type { OwnChromeAsked } from "../browser/ownChrome";
 import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
 import type { WakeChoice } from "./captainWakes";
 import type { CrewCore } from "./crewCore";
@@ -195,16 +196,17 @@ export class CardBrowserClicks {
    */
   grantOwnChromeFromCard(
     card: Card,
-    asked: { site: string; act: OwnChromeAct },
+    asked: OwnChromeAsked,
     told?: WakeChoice,
   ): { effect?: ShellEffect } {
     const { browsers } = this.core.options;
+    const browser = ownBrowserName(asked.browser);
     return this.grantFromCard(
       card,
       told,
-      (title, text) => m.cardBrowserChromeNotUsed({ title, text }),
+      (title, text) => m.cardBrowserChromeNotUsed({ browser, title, text }),
       (taskId, handle) =>
-        browsers?.grantOwnChrome?.(taskId, handle, asked) ?? m.cardBrowserChromeOff(),
+        browsers?.grantOwnChrome?.(taskId, handle, asked) ?? m.cardBrowserChromeOff({ browser }),
     );
   }
 

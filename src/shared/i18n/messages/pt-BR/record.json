@@ -678,6 +678,8 @@
   "recordNoteHostBrowserControlReturned": "você devolveu o controle do navegador dela",
   "recordNoteHostBrowserControlTaken": "você assumiu o controle do navegador dela",
   "recordNoteHostBrowserDownloaded": "o navegador dela baixou {file} de {site}",
+  "recordNoteHostBrowserEdgeAllowed": "você deixou que ela usasse {site} no seu próprio Edge",
+  "recordNoteHostBrowserEdgeUsed": "usou {site} no seu próprio Edge",
   "recordNoteHostBrowserFileAskedElsewhere": "a página dela pediu um arquivo, mas você não pode anexar arquivos a um navegador em outro computador; devolva o controle e o tripulante pode anexar um da cópia de trabalho dele",
   "recordNoteHostBrowserGone": "o navegador dela parou de funcionar e foi fechado",
   "recordNoteHostBrowserKeptProfileFailed": "o navegador dela não conseguiu abrir o perfil guardado, então este login não vai ficar para as próximas tarefas",

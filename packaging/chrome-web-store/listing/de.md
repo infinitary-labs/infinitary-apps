@@ -8,4 +8,4 @@ Wenn Infinitary einen Tab steuert, kann Chrome einen Debugging-Hinweis anzeigen.
 
 Aufgabenseiten können private Informationen von Websites enthalten, auf denen du angemeldet bist. Die Erweiterung reicht Daten dieser Seiten an Infinitary auf diesem Computer weiter. Die App kann für die Aufgabe nötige Inhalte über dein Konto direkt an den ausgewählten KI-Anbieter senden. Die Erweiterung sendet keine Browserdaten an Infinitary Labs.
 
-Erfordert die Infinitary-Desktop-App und Google Chrome ab Version 125.
+Erfordert die Infinitary-Desktop-App und Google Chrome ab Version 125. In Microsoft Edge funktioniert sie genauso: Aktiviere dort stattdessen „Mein eigenes Edge für Aufgaben nutzen“.

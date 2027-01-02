@@ -40,6 +40,9 @@ public struct PhoneBrowserFact: Equatable, Sendable {
     public var letGo: Bool { control == "captain" && value["chrome"]["state"].text == "in" }
     /// The page takes this phone's touches, keys and answers.
     public var drives: Bool { held && !letGo }
+    /// What they call their own browser the page is, or would be, in (the desktop's `ownBrowserName`): Chrome where the fact names none.
+    // i18n-exempt: product names, the same in every language
+    public var ownBrowser: String { (value["chrome"]["browser"].text ?? value["ownBrowser"].text) == "edge" ? "Edge" : "Chrome" }
     /// A site that asks first, which their yes opened in their Chrome, and whether later tasks still ask for it.
     public struct ChromeRule: Equatable, Sendable { public let site: String; public let asks: Bool }
     public var chromeRule: ChromeRule? {
@@ -154,13 +157,13 @@ public enum PhoneBrowserWords {
     /// that is signed in some other way.
     private static func chrome(_ fact: PhoneBrowserFact, place: String) -> String? {
         let state = fact.value["chrome"]["state"].text
-        if state == "in" { return fact.letGo ? nil : PhoneMessages.cardBrowserChromeIn(computer: place) }
+        if state == "in" { return fact.letGo ? nil : PhoneMessages.cardBrowserChromeIn(browser: fact.ownBrowser, computer: place) }
         if fact.kept || !fact.value["saved"].list.isEmpty || fact.value["returned"].flag { return nil }
         switch state {
         case "asks": return PhoneMessages.cardBrowserChromeOutAsks(site: fact.site)
-        case "stopped": return PhoneMessages.cardBrowserChromeOutStopped()
-        case "closed": return PhoneMessages.cardBrowserChromeOutClosed(computer: place)
-        case "away": return PhoneMessages.cardBrowserChromeOutAway(computer: place)
+        case "stopped": return PhoneMessages.cardBrowserChromeOutStopped(browser: fact.ownBrowser)
+        case "closed": return PhoneMessages.cardBrowserChromeOutClosed(browser: fact.ownBrowser, computer: place)
+        case "away": return PhoneMessages.cardBrowserChromeOutAway(browser: fact.ownBrowser, computer: place)
         default: return nil
         }
     }
@@ -219,7 +222,7 @@ public enum PhoneBrowserWords {
     public static func stopped(_ fact: PhoneBrowserFact) -> (lead: String, detail: String) {
         let kept = PhoneMessages.cardBrowserStoppedKept()
         if fact.value["quit"].flag { return (PhoneMessages.cardBrowserQuitLead(), kept) }
-        if fact.value["chrome"].flag { return (PhoneMessages.cardBrowserStoppedCaptain(), PhoneMessages.cardBrowserChromeStopped()) }
+        if fact.value["chrome"].flag { return (PhoneMessages.cardBrowserStoppedCaptain(), PhoneMessages.cardBrowserChromeStopped(browser: fact.ownBrowser)) }
         switch fact.stopped {
         case "captain": return (PhoneMessages.cardBrowserStoppedCaptain(), kept)
         case "crewmate": return (PhoneMessages.cardBrowserStoppedCrewmate(), kept)

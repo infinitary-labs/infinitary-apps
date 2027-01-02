@@ -8,4 +8,4 @@ Chrome can show a debugging notice while Infinitary controls a tab. Use Cancel t
 
 Task pages can contain private information from signed-in sites. The extension passes task-page data to Infinitary on this computer. The app may send page content needed for the task directly to the AI provider you chose, through your own account. The extension does not send browsing data to Infinitary Labs.
 
-Requires the Infinitary desktop app and Google Chrome 125 or later.
+Requires the Infinitary desktop app and Google Chrome 125 or later. It works the same way in Microsoft Edge: turn on “Use my own Edge for tasks” instead.

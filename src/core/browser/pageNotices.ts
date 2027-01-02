@@ -64,7 +64,7 @@ const BLOCKED_WORDS: readonly [Blocked["kind"], readonly [string, string]][] = [
   [
     "asks-first",
     [
-      "Kept out of the captain's own Chrome, since they want to be asked about it first: ",
+      "Kept out of the captain's own browser, since they want to be asked about it first: ",
       "If the task needs one there, ask the captain on a card.",
     ],
   ],
@@ -175,13 +175,13 @@ export function refusalWords(refusal: HostBrowserRefusal): string {
       return `${site}: it asked for a passkey, which this browser does not have, so it told the site at once that none is available. Look on the page for another way, such as a password or a code; a sign-in is still the captain's to make ({{tool:emit_card}} browser_handoff).`;
     case "page-file":
       // i18n-exempt: served only to the crewmate's model
-      return `A file the page offered was not saved: it gave none at its address, or makes it itself, which a page in the captain's own Chrome cannot save. Read what you need from the page.`;
+      return `A file the page offered was not saved: it gave none at its address, or makes it itself, which a page in the captain's own browser cannot save. Read what you need from the page.`;
     case "form-window":
       // i18n-exempt: served only to the crewmate's model
-      return `${site}: a form on the page sends what it holds to a new window, which a page in the captain's own Chrome cannot do, so nothing was sent. Look for another way on the page.`;
+      return `${site}: a form on the page sends what it holds to a new window, which a page in the captain's own browser cannot do, so nothing was sent. Look for another way on the page.`;
     case "file-size":
       // i18n-exempt: served only to the crewmate's model
-      return `${site}: the file is over ${OWN_CHROME_FILE_MB} MB, the most a page in the captain's own Chrome gives, so it was not saved.`;
+      return `${site}: the file is over ${OWN_CHROME_FILE_MB} MB, the most a page in the captain's own browser gives, so it was not saved.`;
   }
 }
 

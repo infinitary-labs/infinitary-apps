@@ -8,4 +8,4 @@ Chrome może wyświetlać powiadomienie o debugowaniu, gdy Infinitary steruje ka
 
 Strony zadań mogą zawierać prywatne informacje z witryn, w których masz aktywną sesję. Rozszerzenie przekazuje dane tych stron do aplikacji Infinitary na tym komputerze. Aplikacja może przesłać treści potrzebne do zadania bezpośrednio do wybranego dostawcy AI za pośrednictwem twojego konta. Rozszerzenie nie wysyła danych przeglądania do Infinitary Labs.
 
-Wymaga aplikacji komputerowej Infinitary i Google Chrome w wersji 125 lub nowszej.
+Wymaga aplikacji komputerowej Infinitary i Google Chrome w wersji 125 lub nowszej. W Microsoft Edge działa tak samo: włącz wtedy „Używaj mojego własnego Edge do zadań”.

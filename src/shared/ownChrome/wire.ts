@@ -16,7 +16,10 @@
  * a script that no page may go on without. Any other change to a script's text
  * leaves it as it is.
  */
-export const WIRE_VERSION = 2;
+export const WIRE_VERSION = 3;
+
+/** Whether a browser whose own words about itself are these is Edge, which names Chrome in them too. */
+export const isEdge = (userAgent: string): boolean => /\bEdg\//.test(userAgent);
 
 /** The native messaging host's name, which the extension asks Chrome for and the app registers. */
 export const RELAY_NAME = "com.getinfinitary.own_chrome";
@@ -24,7 +27,7 @@ export const RELAY_NAME = "com.getinfinitary.own_chrome";
 /** The id from the unpacked manifest's public key. Before submitting the Store item for review, replace both with the draft's identity. */
 export const EXTENSION_ID = "npgekppfdahbpgdcnhmbijpoafkpfloi";
 
-/** The extension's page in the Chrome Web Store, which the person's own Chrome adds it from. */
+/** The extension's page in the Chrome Web Store, which the person's own Chrome or Edge adds it from. */
 export const STORE_PAGE = `https://chromewebstore.google.com/detail/${EXTENSION_ID}`;
 
 /** Set only after the Store listing for this id is public (packaging/chrome-web-store/README.md). */

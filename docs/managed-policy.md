@@ -23,7 +23,7 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | `disableBuiltInBrowserEngine` | switch | `true` turns off the crew's browser's built-in engine: it opens only in an installed Chrome or Edge, each browser in a fresh profile, under that browser's own managed policy (`docs/task-browser.md`, "Installed browser engines"). `disableBrowser` wins when both are set. |
 | `disableBrowserDownloads` | switch | `true` keeps the crew's browser from saving any file a page offers ("The crew's browser", below). |
 | `disableBrowserHttpOverride` | switch | `true` removes Open over http, so the crew's browser never opens a public website over plain http ("The crew's browser", below). |
-| `disableOwnChrome` | switch | `true` turns off the person's own Chrome for tasks: each task leaves it at once, every page opens in Infinitary's own browser, and Settings > Integrations shows the switch as Set by your organization ("The crew's browser", below). |
+| `disableOwnChrome` | switch | `true` turns off the person's own Chrome or Edge for tasks: each task leaves it at once, every page opens in Infinitary's own browser, and Settings > Integrations shows each switch as Set by your organization ("The crew's browser", below). |
 | `browserBlockedUrls` | block list of address filters | Addresses no page or frame of the crew's browser opens at ("The crew's browser", below). |
 | `browserAllowedUrls` | allow list of address filters | The only addresses a page or frame of the crew's browser opens at; a blocked one is still refused ("The crew's browser", below). |
 | `browserRequestHeaders` | records of `{urls, name, value}` | Headers the crew's browser adds to every request to the addresses each record names, such as a sign-in provider's tenant restriction ("The crew's browser", below). |
@@ -337,9 +337,9 @@ A host matches itself and every name under it, a leading `.` only itself, an IP 
 it is read by the owner of each computer's choice (`OwnChromeHere`,
 `docs/task-browser.md`,
 "The person's own Chrome"),
-and beats the switch and every task's yes.
+and beats both browsers' switches and every task's yes.
 A computer that runs work also takes its home's, in the same policy order as `disableBrowser`, and keeps it while the home is out of reach.
-The extension stays in the person's Chrome, where it reaches no tab, and the person's own choice comes back when the key goes.
+The extension stays in the person's browser, where it reaches no tab, and the person's own choice comes back when the key goes.
 
 Certificate errors are refused whatever the policy says: no key opens a website whose certificate does not verify.
 

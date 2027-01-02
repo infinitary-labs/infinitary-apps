@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { OWN_BROWSERS } from "./browsers";
 import {
   type ChannelInput,
   type ChannelRefusal,
@@ -45,6 +46,7 @@ async function joined(
     receive[end] = openChannel({
       end,
       identity: await newIdentity(),
+      browser: "chrome",
       trusts: () => true,
       post: (message) => carry(end, message),
       onOpen: ({ send }) => {
@@ -110,6 +112,34 @@ describe("the way between the app and its extension", () => {
   it("refuses an end whose commands are of another version", async () => {
     const { refused } = await joined({ extension: { version: 0 } });
     expect(refused).toMatchObject({ app: "other-version", extension: "other-version" });
+  });
+
+  // Edge finds what is registered for Chrome too, so each of the two may start the other's relay.
+  it.each(OWN_BROWSERS.flatMap((on) => OWN_BROWSERS.map((from) => [on, from] as const)))(
+    "with %s on, lets in only an extension in it: one in %s",
+    async (on, from) => {
+      const asked: string[] = [];
+      const { refused, say } = await joined({
+        app: { browser: on, trusts: (key) => asked.push(key) > 0 },
+        extension: { browser: from },
+      });
+      expect(refused.app).toBe(on === from ? undefined : "other-browser");
+      expect(Boolean(say.app)).toBe(on === from);
+      // One turned away is never learned as the person's.
+      expect(asked).toHaveLength(on === from ? 1 : 0);
+    },
+  );
+
+  it("refuses a relay that says the extension is in the other browser", async () => {
+    const { refused, say } = await joined({
+      extension: { browser: "edge" },
+      relay: (from, message) =>
+        from === "extension" && message.hello
+          ? [{ hello: { ...(message.hello as Words), browser: "chrome" } }]
+          : [message],
+    });
+    expect(refused.app).toBe("not-proved");
+    expect(say.app).toBeUndefined();
   });
 
   it.each(["hello", "proof"] as const)(

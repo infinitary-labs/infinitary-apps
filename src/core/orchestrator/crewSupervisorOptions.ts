@@ -8,7 +8,6 @@ import type { FmEvent } from "@shared/events";
 import type { IntegrationApprovalChoice, IntegrationRule } from "@shared/integrations";
 import type { LeftoversReport } from "@shared/leftoverPrograms";
 import type { LoadRun } from "@shared/load";
-import type { OwnChromeAct } from "@shared/ownChrome/acts";
 import type { RepoView } from "@shared/repos";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import type {
@@ -18,6 +17,7 @@ import type {
   TaskBrowserHandle,
   TaskBrowserRequest,
 } from "@shared/taskBrowser";
+import type { OwnChromeAsked } from "../browser/ownChrome";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { ComputerCopiesSide } from "../computers/copies";
 import type { TaskFiles } from "../files/taskFiles";
@@ -1198,7 +1198,7 @@ export type CrewSupervisorOptions = {
         grantOwnChrome?: (
           taskId: string,
           handle: TaskBrowserHandle,
-          asked: { site: string; act: OwnChromeAct },
+          asked: OwnChromeAsked,
         ) => Promise<TaskBrowserCommandResult>;
       }
     | undefined;

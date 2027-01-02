@@ -74,18 +74,23 @@ it("writes a Windows launcher whose percent signs name no variable", () => {
 
 posix("the person's Chrome", () => {
   it.each([
-    ["darwin", ["Library", "Application Support", "Google", "Chrome"]],
-    ["linux", [".config", "google-chrome"]],
-  ] as const)("is open on %s while the process its lock names lives", async (platform, at) => {
-    const home = scratchDir("own-chrome-home-");
-    const data = join(home, ...at);
-    mkdirSync(data, { recursive: true });
-    const chrome = personsChrome({ platform, home, env: {} });
-    expect(chrome.manifests).toBe(join(data, "NativeMessagingHosts"));
-    expect(await chrome.runs()).toBe(false);
-    symlinkSync(`my-computer-${process.pid}`, join(data, "SingletonLock"));
-    expect(await chrome.runs()).toBe(true);
-  });
+    ["darwin", "chrome", ["Library", "Application Support", "Google", "Chrome"]],
+    ["linux", "chrome", [".config", "google-chrome"]],
+    ["darwin", "edge", ["Library", "Application Support", "Microsoft Edge"]],
+    ["linux", "edge", [".config", "microsoft-edge"]],
+  ] as const)(
+    "on %s, %s is open while the process its lock names lives",
+    async (platform, browser, at) => {
+      const home = scratchDir("own-chrome-home-");
+      const data = join(home, ...at);
+      mkdirSync(data, { recursive: true });
+      const chrome = personsChrome({ browser, platform, home, env: {} });
+      expect(chrome.manifests).toBe(join(data, "NativeMessagingHosts"));
+      expect(await chrome.runs()).toBe(false);
+      symlinkSync(`my-computer-${process.pid}`, join(data, "SingletonLock"));
+      expect(await chrome.runs()).toBe(true);
+    },
+  );
 
   it("is not open when a crash left its lock behind", async () => {
     const home = scratchDir("own-chrome-home-");
@@ -93,16 +98,22 @@ posix("the person's Chrome", () => {
     mkdirSync(data, { recursive: true });
     // Past any process number macOS or Linux gives.
     symlinkSync("my-computer-99999999", join(data, "SingletonLock"));
-    expect(await personsChrome({ platform: "linux", home, env: {} }).runs()).toBe(false);
+    expect(
+      await personsChrome({ browser: "chrome", platform: "linux", home, env: {} }).runs(),
+    ).toBe(false);
   });
 });
 
-it("is not open on Windows while no lock file of Chrome's is there", async () => {
-  const local = scratchDir("own-chrome-local-");
-  const chrome = personsChrome({
-    platform: "win32",
-    home: "C:\\Users\\a",
-    env: { LOCALAPPDATA: local },
-  });
-  expect(await chrome.runs()).toBe(false);
-});
+it.each(["chrome", "edge"] as const)(
+  "is not open on Windows while no lock file of %s's is there",
+  async (browser) => {
+    const local = scratchDir("own-chrome-local-");
+    const chrome = personsChrome({
+      browser,
+      platform: "win32",
+      home: "C:\\Users\\a",
+      env: { LOCALAPPDATA: local },
+    });
+    expect(await chrome.runs()).toBe(false);
+  },
+);

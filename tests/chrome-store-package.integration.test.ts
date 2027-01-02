@@ -54,7 +54,8 @@ it("builds a Store upload without the unpacked key and checks the identity used 
     for (const label of [
       words("shell").shellTopBarSettings,
       settings.settingsIntegrationsTitle,
-      settings.settingsOwnChromeUse,
+      settings.settingsOwnChromeUse.replace("{browser}", "Chrome"),
+      settings.settingsOwnChromeUse.replace("{browser}", "Edge"),
       browser.cardBrowserStop,
       browser.cardBrowserTakeControl,
     ]) {

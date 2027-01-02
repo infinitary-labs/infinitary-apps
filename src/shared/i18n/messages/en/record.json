@@ -655,6 +655,8 @@
   "recordNoteHostBrowserControlReturned": "you returned control of its browser",
   "recordNoteHostBrowserControlTaken": "you took control of its browser",
   "recordNoteHostBrowserDownloaded": "its browser downloaded {file} from {site}",
+  "recordNoteHostBrowserEdgeAllowed": "you let it use {site} in your own Edge",
+  "recordNoteHostBrowserEdgeUsed": "used {site} in your own Edge",
   "recordNoteHostBrowserFileAskedElsewhere": "its page asked for a file, which you cannot attach to a browser on another computer; return control and its crewmate can attach one from its working copy",
   "recordNoteHostBrowserGone": "its browser stopped working and was closed",
   "recordNoteHostBrowserKeptProfileFailed": "its browser could not open the kept profile, so this sign-in will not stay for later tasks",

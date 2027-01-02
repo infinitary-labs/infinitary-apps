@@ -157,6 +157,8 @@ export const openEffectSchema = z.object({
   savedSignIn: z.literal(true).optional(),
   savedSite: z.string().min(1).max(260).optional(),
   ownChrome: z.enum(OWN_CHROME_ACTS).optional(),
+  // With `ownChrome`, that it is the captain's own Edge (`own-edge`).
+  ownBrowser: z.literal("edge").optional(),
   signIn: z.string().min(1).max(253).optional(),
   make: deviceMakeSchema.optional(),
   remove: z.string().min(1).max(64).optional(),

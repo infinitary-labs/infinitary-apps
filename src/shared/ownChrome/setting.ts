@@ -2,12 +2,15 @@ import { z } from "zod";
 import { USE_ON_MAX } from "../accountUseOn";
 import * as m from "../i18n/messages.generated.ts";
 import { normalizePrivateSite } from "../privateSites";
+import type { OwnBrowser } from "./browsers";
 
 /**
- * What the person chose about their own Chrome on one computer
+ * What the person chose about their own Chrome or Edge on one computer
  * (docs/task-browser.md, "The person's own Chrome"), as Settings reads and
  * changes it. Each computer keeps its own record, so nothing here names a
- * default for another.
+ * default for another. Use on, the tabs and the list of sites are one choice
+ * for both browsers; the switch, its profiles and how it stands are each
+ * browser's own, and at most one of the two is on.
  */
 
 /** Where a task's tabs go in the person's Chrome: a group in the window they use, or a window of the task's own. */
@@ -18,8 +21,8 @@ export type OwnChromeTabs = (typeof OWN_CHROME_TABS)[number];
 export const PROFILE_NAME_MAX = 60;
 
 /**
- * One Chrome profile the person added the extension to. A task uses one
- * Chrome, so at most one is `on`; `open` says its extension is joined now.
+ * One browser profile the person added the extension to. A task uses one
+ * browser, so at most one is `on`; `open` says its extension is joined now.
  */
 export const ownChromeProfileSchema = z.object({
   id: z.number().int().positive(),
@@ -65,7 +68,9 @@ export const OWN_CHROME_LINKS = [
 ] as const;
 export type OwnChromeLinkState = (typeof OWN_CHROME_LINKS)[number];
 
-export const ownChromeViewSchema = ownChromeSettingSchema.extend({
+/** What each browser has of its own. */
+const standingSchema = z.object({
+  on: z.boolean(),
   link: z.enum(OWN_CHROME_LINKS).optional(),
   /** The Chrome profiles the extension joined from, in the order they did; absent for none. */
   profiles: z.array(ownChromeProfileSchema).optional(),
@@ -73,36 +78,78 @@ export const ownChromeViewSchema = ownChromeSettingSchema.extend({
   adding: z.literal(true).optional(),
   /** The connected Chrome's version. */
   version: z.string().max(40).optional(),
-  /** The organization turned it off there, whatever the switch says. */
+  /** It was turned off while Chrome was closed, so the extension is still in it, where it does nothing. */
+  left: z.literal(true).optional(),
+});
+
+/**
+ * Its own fields are Chrome's, so a window from before Edge reads Chrome as
+ * off where Edge is the one that is on, and offers only what is Chrome's.
+ */
+export const ownChromeViewSchema = ownChromeSettingSchema.extend(standingSchema.shape).extend({
+  /** The organization turned both off there, whatever a switch says. */
   organization: z.literal(true).optional(),
   /** Why it cannot be turned on there: no Google Chrome, or a build whose extension has no store page yet. */
   cannot: z.enum(["no-chrome", "not-listed"]).optional(),
   /** The person's other programs can read the app's key to the extension there, which the consent says. */
   keyOpen: z.literal(true).optional(),
-  /** It was turned off while Chrome was closed, so the extension is still in it, where it does nothing. */
-  left: z.literal(true).optional(),
+  /** Edge's; absent on a computer from before it (`own-edge.md`). */
+  edge: standingSchema.extend({ cannot: z.enum(["no-edge", "not-listed"]).optional() }).optional(),
 });
 export type OwnChromeView = z.infer<typeof ownChromeViewSchema>;
 
+/** One browser's part of the view. */
+export type OwnBrowserStanding = z.infer<typeof standingSchema> & {
+  cannot?: "not-installed" | "not-listed" | undefined;
+};
+
+/** How one browser stands on that computer; nothing for Edge on one from before it. */
+export function standingOf(
+  view: OwnChromeView,
+  browser: OwnBrowser,
+): OwnBrowserStanding | undefined {
+  const own = browser === "edge" ? view.edge : view;
+  if (!own) return undefined;
+  const { on, link, profiles, adding, version, left, cannot } = own;
+  return {
+    on,
+    link,
+    profiles,
+    adding,
+    version,
+    left,
+    cannot: cannot === undefined || cannot === "not-listed" ? cannot : "not-installed",
+  };
+}
+
+/** The one tasks there use, while the person has one on. */
+export const browserOn = (view: OwnChromeView): OwnBrowser | undefined =>
+  view.on ? "chrome" : view.edge?.on ? "edge" : undefined;
+
 const profileId = z.number().int().positive();
+/** Whose profile a press is about: Chrome's without it. */
+const profileOf = { id: profileId, browser: z.literal("edge").optional() };
 
 /** One press in the box, each naming only what it changes, so two windows never undo each other's. */
 export const ownChromeChangeSchema = z.discriminatedUnion("kind", [
   /** Add to Chrome: on, and the store's page in the person's Chrome; again while it waits. */
   z.object({ kind: z.literal("on") }),
   z.object({ kind: z.literal("off") }),
+  /** The same two for Edge: kinds of their own, so a computer from before it refuses them rather than turning Chrome on. */
+  z.object({ kind: z.literal("on-edge") }),
+  z.object({ kind: z.literal("off-edge") }),
   /** Lets one more profile's extension join, and opens the store's page in the person's Chrome. */
   z.object({ kind: z.literal("add-profile") }),
   /** On makes that profile the one tasks use. */
-  z.object({ kind: z.literal("use-profile"), id: profileId, on: z.boolean() }),
+  z.object({ kind: z.literal("use-profile"), ...profileOf, on: z.boolean() }),
   /** An empty name is none. */
   z.object({
     kind: z.literal("name-profile"),
-    id: profileId,
+    ...profileOf,
     name: z.string().max(PROFILE_NAME_MAX),
   }),
   /** Takes the extension out of that profile, and the profile off the list. */
-  z.object({ kind: z.literal("remove-profile"), id: profileId }),
+  z.object({ kind: z.literal("remove-profile"), ...profileOf }),
   z.object({ kind: z.literal("use-on"), projects: useOnSchema }),
   z.object({ kind: z.literal("tabs"), tabs: z.enum(OWN_CHROME_TABS) }),
   z.object({ kind: z.literal("ask-first"), site: z.string().min(1).max(2_048), ask: z.boolean() }),

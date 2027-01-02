@@ -79,7 +79,7 @@
     {
       "name": "Chrome extension",
       "path": "src/chromeExtension",
-      "about": "Opens a task's tabs in the person's own Chrome and passes page commands to them"
+      "about": "Opens a task's tabs in the person's own Chrome or Edge and passes page commands to them"
     }
   ],
   "links": [
@@ -201,7 +201,7 @@
     {
       "from": "host",
       "to": "Chrome extension",
-      "why": "drives a task's tabs in the person's own Chrome through a relay Chrome starts, once each end proved itself"
+      "why": "drives a task's tabs in the person's own Chrome or Edge, whichever is on, through a relay that browser starts, once each end proved itself"
     },
     {
       "from": "Chrome extension",

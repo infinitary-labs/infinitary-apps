@@ -2,12 +2,13 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { ownBrowserName } from "../../src/shared/ownChrome/browsers";
 import { scratchDir } from "../helpers/scratchDirs";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
 import { browser } from "./browserScript";
 import { launchApp } from "./launch";
 import { type Scenario, SPAWN_PROMPT_MARKER } from "./mockProvider";
-import { DRAWN, PERSONS_CHROME, personsOwnChrome } from "./ownChromePerson";
+import { DRAWN, PERSONS_BROWSER, PERSONS_CHROME, personsOwnChrome } from "./ownChromePerson";
 import { promptInput } from "./prompt";
 import { providerMessages } from "./providerRequest";
 import { settingsSection } from "./settings";
@@ -19,11 +20,12 @@ import { pressKey, pressWindowKey } from "./windowKeys";
  * "The person's own Chrome"): what the person presses in Settings, on a card
  * and in Chrome itself, and where each task's pages then open. Only the model
  * is scripted. It runs where `INFINITARY_TEST_OWN_CHROME` names Chrome for
- * Testing (docs/testing/own-chrome.md) and holds no test elsewhere, as no
+ * Testing, or Microsoft Edge (docs/testing/own-chrome.md), and holds no test elsewhere, as no
  * ordinary journey run has that program; what each end does by itself is
  * src/main/host/ownChrome/ownChrome.integration.test.ts's.
  */
 const it = PERSONS_CHROME ? test : () => undefined;
+const NAME = ownBrowserName(PERSONS_BROWSER);
 
 /** Each crewmate runs what the journey gives it, one call a turn, and looks again meanwhile. */
 function crew() {
@@ -114,7 +116,9 @@ it("tasks use the Chrome a person added the extension to, until the person stops
   });
   const { page } = launched;
   const view = () =>
-    page.evaluate(async () => (await window.infinitary.browser.ownChrome()).computers[0]?.view);
+    page
+      .evaluate(async () => (await window.infinitary.browser.ownChrome()).computers[0]?.view)
+      .then((all) => all && { ...all, ...(PERSONS_BROWSER === "edge" ? all.edge : {}) });
   const task = async (name: string) => {
     const found = await page.evaluate(async (wanted) => {
       const { tasks: all } = await window.infinitary.tasks.board();
@@ -166,11 +170,13 @@ it("tasks use the Chrome a person added the extension to, until the person stops
     await test.step("Add to Chrome joins the extension in the Chrome that is open", async () => {
       await settings();
       await pressKey(
-        box.getByRole("switch", { name: m.settingsOwnChromeUse(), exact: true }),
+        box.getByRole("switch", { name: m.settingsOwnChromeUse({ browser: NAME }), exact: true }),
         "Space",
       );
       await pressKey(
-        page.getByRole("dialog").getByRole("button", { name: m.settingsOwnChromeAdd() }),
+        page
+          .getByRole("dialog")
+          .getByRole("button", { name: m.settingsOwnChromeAdd({ browser: NAME }) }),
         "Enter",
       );
       await expect.poll(async () => (await view())?.link, { timeout: 60_000 }).toBe("connected");
@@ -209,7 +215,7 @@ it("tasks use the Chrome a person added the extension to, until the person stops
           ask: true,
         }),
       );
-      const use = m.cardBrowserChromeUse({ site: "bank.example" });
+      const use = m.cardBrowserChromeUse({ browser: NAME, site: "bank.example" });
       for (const [name, signIn] of [
         ["payments", false],
         ["balances", true],
@@ -244,7 +250,9 @@ it("tasks use the Chrome a person added the extension to, until the person stops
         await tasks.start(page, name);
         await tasks.open(name, `https://news.example/${name}`);
         const shown = await offers(await tasks.ask(name, "news.example", signIn));
-        expect(shown?.some((label) => label.startsWith(m.cardBrowserChromeOpen()))).toBe(signIn);
+        expect(
+          shown?.some((label) => label.startsWith(m.cardBrowserChromeOpen({ browser: NAME }))),
+        ).toBe(signIn);
       }
       expect(person.starts()).toBe(before);
       // The app's own start opens nothing in this journey on Windows (`ownChromePerson.ts`).
@@ -252,7 +260,9 @@ it("tasks use the Chrome a person added the extension to, until the person stops
         await close("weather", "letters");
         return person.open();
       }
-      await page.getByRole("button", { name: m.cardBrowserChromeOpen(), exact: true }).click();
+      await page
+        .getByRole("button", { name: m.cardBrowserChromeOpen({ browser: NAME }), exact: true })
+        .click();
       await expect
         .poll(() => person.reached("news.example/letters"), { timeout: 60_000 })
         .toBe(true);

@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type BrowserRules, NO_BROWSER_RULES } from "@shared/browserRules";
 import { type Said, said } from "@shared/i18n/said";
-import type { OwnChromeAct } from "@shared/ownChrome/acts";
 import { listsPrivateSite, privateSitesOnBoth } from "@shared/privateSites";
 import type {
   OfferedSignIn,
@@ -71,7 +70,7 @@ import { HiddenKeys } from "./hiddenKeys";
 import { HiddenValues } from "./hiddenValues";
 import { HomeAnswers } from "./homeAnswers";
 import { RefBook } from "./outline";
-import { OwnChromeUse } from "./ownChrome";
+import { type OwnChromeAsked, OwnChromeUse } from "./ownChrome";
 import { PageActions } from "./pageActions";
 import { answerProbeOf } from "./pageAnswers";
 import { PageDialogs } from "./pageDialogs";
@@ -421,7 +420,7 @@ export class TaskBrowsers {
   grantOwnChrome(
     taskId: string,
     handle: TaskBrowserHandle,
-    asked: { site: string; act: OwnChromeAct },
+    asked: OwnChromeAsked,
   ): Promise<TaskBrowserCommandResult> {
     return this.ownChrome.grant(taskId, handle, asked);
   }
@@ -1206,7 +1205,10 @@ export class TaskBrowsers {
       browser.passed = undefined;
     }
     if (place === "chrome") this.inOwnChrome(browser);
-    else browser.own = undefined;
+    else {
+      browser.own = undefined;
+      browser.ownBrowser = undefined;
+    }
     browser.feed?.end();
     browser.feed = undefined;
     this.watchers.follow(taskId, browser);

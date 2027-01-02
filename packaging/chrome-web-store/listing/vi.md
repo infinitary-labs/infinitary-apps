@@ -8,4 +8,4 @@ Chrome có thể hiện thông báo gỡ lỗi khi Infinitary điều khiển m�
 
 Trang của tác vụ có thể chứa thông tin riêng tư từ các trang bạn đã đăng nhập. Tiện ích chuyển dữ liệu của những trang này cho Infinitary trên máy tính này. Ứng dụng có thể gửi nội dung cần thiết cho tác vụ trực tiếp đến nhà cung cấp AI bạn chọn qua tài khoản của bạn. Tiện ích không gửi dữ liệu duyệt web cho Infinitary Labs.
 
-Yêu cầu ứng dụng Infinitary cho máy tính và Google Chrome 125 trở lên.
+Yêu cầu ứng dụng Infinitary cho máy tính và Google Chrome 125 trở lên. Tiện ích hoạt động tương tự trong Microsoft Edge: khi đó hãy bật “Dùng Edge của riêng tôi cho tác vụ”.

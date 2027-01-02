@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
+import type { OwnBrowser } from "@shared/ownChrome/browsers";
 import { ASKS_FIRST_MAX, type OwnChromeView } from "@shared/ownChrome/setting";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -21,6 +22,8 @@ import type { TaskBrowsers } from "./taskBrowsers";
  * steps are in `ownChromeHere.bounded.test.ts`.
  */
 
+const inEdge = (browser: OwnBrowser) => (browser === "edge" ? " in Edge" : "");
+
 function here(file = join(scratchDir("infinitary-own-chrome-"), "own-chrome.json")) {
   const asked: string[] = [];
   let trusts: ((key: string) => boolean) | undefined;
@@ -28,6 +31,8 @@ function here(file = join(scratchDir("infinitary-own-chrome-"), "own-chrome.json
   const world = {
     gap: "closed" as HostOwnChromeGap | undefined,
     cannot: undefined as ReturnType<HostOwnChromeWay["cannot"]>,
+    /** The one of the two that is not installed. */
+    missing: undefined as OwnBrowser | undefined,
     organization: false,
     removes: true,
     fails: false as boolean | "no-key",
@@ -45,9 +50,9 @@ function here(file = join(scratchDir("infinitary-own-chrome-"), "own-chrome.json
       joined: () => world.joined,
       version: () => "143.0.1",
       way: {
-        cannot: () => world.cannot,
+        cannot: (browser) => (browser === world.missing ? "not-installed" : world.cannot),
         start: async (by) => {
-          asked.push("start");
+          asked.push(`start${inEdge(by.browser)}`);
           world.fresh = by.fresh;
           if (world.fails === "no-key") world.gap = "no-key";
           if (world.fails)
@@ -57,16 +62,17 @@ function here(file = join(scratchDir("infinitary-own-chrome-"), "own-chrome.json
           trusts = by.trusts;
           uses = by.uses;
         },
-        stop: async ({ remove }) => {
-          asked.push(remove ? "stop and remove" : "stop");
+        stop: async ({ browser, remove }) => {
+          asked.push(`${remove ? "stop and remove" : "stop"}${inEdge(browser)}`);
+          if (remove) world.joined = [];
           return world.removes;
         },
         remove: async (key) => {
           asked.push(`remove ${key}`);
           world.joined = world.joined.filter((each) => each !== key);
         },
-        showStore: async () => {
-          asked.push("store");
+        showStore: async (browser) => {
+          asked.push(`store${inEdge(browser)}`);
         },
         openChrome: async () => {
           asked.push("open Chrome");
@@ -252,7 +258,7 @@ describe("the person's own Chrome on one computer", () => {
     expect(await one.choice.change({ kind: "on" })).toMatchObject({ ok: false });
     expect((await one.choice.view()).organization).toBe(true);
     one.world.organization = false;
-    for (const cannot of ["no-chrome", "not-listed"] as const) {
+    for (const cannot of ["not-installed", "not-listed"] as const) {
       one.world.cannot = cannot;
       expect(await one.choice.change({ kind: "on" })).toMatchObject({ ok: false });
     }
@@ -286,7 +292,7 @@ describe("the person's own Chrome on one computer", () => {
     one.world.fails = "no-key";
     expect(await one.choice.change({ kind: "on" })).toEqual({
       ok: false,
-      text: m.settingsOwnChromeNoKey(),
+      text: m.settingsOwnChromeNoKey({ browser: "Chrome" }),
     });
     expect(one.world.fresh).toBe(true);
     one.world.fails = false;
@@ -304,5 +310,105 @@ describe("the person's own Chrome on one computer", () => {
     await expect.poll(() => next.asked.length).toBeGreaterThan(tried);
     next.extensionSays("first");
     expect((await next.choice.view()).link).toBe("connected");
+  });
+
+  /** Chrome on and joined, as each case of both browsers begins. */
+  async function withChrome() {
+    const one = here();
+    await one.choice.change({ kind: "on" });
+    one.extensionSays("chrome key");
+    one.asked.length = 0;
+    return one;
+  }
+
+  // The captain's: if a person has both browsers set up, one rule says which a task uses.
+  it("uses the browser turned on last, and turns the other off as its own switch does", async () => {
+    const one = await withChrome();
+    const view = viewOf(await one.choice.change({ kind: "on-edge" }));
+    expect(one.asked).toEqual([
+      "tasks let go",
+      "stop and remove",
+      "start in Edge",
+      "store in Edge",
+    ]);
+    expect(view).toMatchObject({ on: false, edge: { on: true, link: "waiting" } });
+    expect(one.choice.choice.uses("t1")).toBe(false);
+    expect(one.extensionSays("edge key")).toBe(true);
+    expect(one.choice.choice.uses("t1")).toBe(true);
+    expect(one.choice.choice.browser()).toBe("edge");
+    expect((await one.choice.view()).edge).toMatchObject({ link: "connected" });
+
+    const next = here(one.file);
+    await next.choice.open();
+    expect(next.asked).toEqual(["start in Edge"]);
+    one.asked.length = 0;
+    // Chrome's switch is off already: turning it off again takes nothing from Edge.
+    await one.choice.change({ kind: "off" });
+    expect(one.asked).toEqual([]);
+    expect(viewOf(await one.choice.change({ kind: "on" }))).toMatchObject({
+      on: true,
+      edge: { on: false },
+    });
+    expect(one.asked).toEqual(["tasks let go", "stop and remove in Edge", "start", "store"]);
+  });
+
+  it("leaves Chrome on where Edge cannot be turned on, and says it is Edge that is missing", async () => {
+    const one = await withChrome();
+    one.world.missing = "edge";
+    expect(await one.choice.change({ kind: "on-edge" })).toEqual({
+      ok: false,
+      text: m.settingsOwnChromeNoChrome({ browser: "Microsoft Edge" }),
+    });
+    expect(one.asked).toEqual([]);
+    expect(await one.choice.view()).toMatchObject({
+      on: true,
+      edge: { on: false, cannot: "no-edge" },
+    });
+  });
+
+  it("keeps a yes to the browser it was given for, and a stop to both", async () => {
+    const one = await withChrome();
+    const { choice } = one.choice;
+    choice.allow("t1", ["harbor-bank.example"]);
+    choice.stop("t2");
+    await one.choice.change({ kind: "on-edge" });
+    expect(choice.allowed("t1", "harbor-bank.example")).toBe(false);
+    expect(choice.stopped("t2")).toBe(true);
+    choice.allow("t2", []);
+    expect(choice.stopped("t2")).toBe(false);
+    await one.choice.change({ kind: "on" });
+    expect(choice.allowed("t1", "harbor-bank.example")).toBe(true);
+    expect(choice.stopped("t2")).toBe(true);
+    choice.forget("t2");
+    expect(choice.stopped("t2")).toBe(false);
+  });
+
+  // docs/saved-data-compatibility.md: what an app from before Edge wrote, and what it reads of this one's.
+  it("reads a record from before Edge, and leaves one that such an app reads as off", async () => {
+    const one = here();
+    writeFileSync(
+      one.file,
+      JSON.stringify({
+        version: 1,
+        on: true,
+        useOn: null,
+        tabs: "window",
+        asksFirst: ["harbor-bank.example"],
+        profiles: [{ id: 1, key: "chrome key" }],
+        used: 1,
+        stopped: ["t2"],
+        allowed: { t1: ["harbor-bank.example"] },
+      }),
+    );
+    const next = here(one.file);
+    expect(await next.choice.view()).toMatchObject({ on: true, edge: { on: false } });
+    expect(next.choice.choice.stopped("t2")).toBe(true);
+    await next.choice.change({ kind: "on-edge" });
+    expect(JSON.parse(readFileSync(one.file, "utf8"))).toMatchObject({
+      version: 1,
+      on: false,
+      tabs: "window",
+      edge: { on: true },
+    });
   });
 });

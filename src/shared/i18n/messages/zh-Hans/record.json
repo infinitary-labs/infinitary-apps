@@ -632,6 +632,8 @@
   "recordNoteHostBrowserControlReturned": "你交还了它浏览器的控制",
   "recordNoteHostBrowserControlTaken": "你接管了它浏览器的控制",
   "recordNoteHostBrowserDownloaded": "它的浏览器从 {site} 下载了 {file}",
+  "recordNoteHostBrowserEdgeAllowed": "你允许它在你自己的 Edge 中使用 {site}",
+  "recordNoteHostBrowserEdgeUsed": "在你自己的 Edge 中使用了 {site}",
   "recordNoteHostBrowserFileAskedElsewhere": "它的页面要求一个文件，但你无法给另一台电脑上的浏览器附加文件；交还控制后，它的船员可以从它的工作副本中附加一个",
   "recordNoteHostBrowserGone": "它的浏览器停止工作，已被关闭",
   "recordNoteHostBrowserKeptProfileFailed": "它的浏览器无法打开保留的配置文件，因此这次登录不会为之后的任务保留",

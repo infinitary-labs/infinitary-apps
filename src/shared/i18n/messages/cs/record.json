@@ -701,6 +701,8 @@
   "recordNoteHostBrowserControlReturned": "ovládání jeho prohlížeče bylo vámi vráceno",
   "recordNoteHostBrowserControlTaken": "ovládání jeho prohlížeče bylo vámi převzato",
   "recordNoteHostBrowserDownloaded": "jeho prohlížeč stáhl {file} z webu {site}",
+  "recordNoteHostBrowserEdgeAllowed": "povolili jste mu použít {site} ve vašem vlastním prohlížeči Edge",
+  "recordNoteHostBrowserEdgeUsed": "použil {site} ve vašem vlastním prohlížeči Edge",
   "recordNoteHostBrowserFileAskedElsewhere": "jeho stránka požádala o soubor, který k prohlížeči na jiném počítači připojit nemůžete; vraťte ovládání a jeho člen posádky může připojit soubor ze své pracovní kopie",
   "recordNoteHostBrowserGone": "jeho prohlížeč přestal fungovat a byl zavřen",
   "recordNoteHostBrowserKeptProfileFailed": "jeho prohlížeč nemohl otevřít uložený profil, takže toto přihlášení pro pozdější úkoly nezůstane",

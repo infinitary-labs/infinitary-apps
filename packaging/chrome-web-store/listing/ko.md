@@ -8,4 +8,4 @@ Infinitary가 탭을 제어하는 동안 Chrome에 디버깅 알림이 표시될
 
 작업 페이지에는 로그인한 사이트의 비공개 정보가 포함될 수 있습니다. 확장 프로그램은 작업 페이지 데이터를 이 컴퓨터의 Infinitary 앱에 전달합니다. 앱은 작업에 필요한 내용을 사용자가 선택한 AI 제공자에 해당 계정을 통해 직접 보낼 수 있습니다. 확장 프로그램은 탐색 데이터를 Infinitary Labs에 보내지 않습니다.
 
-Infinitary 데스크톱 앱과 Google Chrome 125 이상이 필요합니다.
+Infinitary 데스크톱 앱과 Google Chrome 125 이상이 필요합니다. Microsoft Edge에서도 똑같이 작동합니다. 이때는 ‘작업에 내 Edge 사용’을 켜세요.

@@ -440,18 +440,21 @@ class PhoneBrowserTest {
     @Test fun aPageInTheirOwnChromeSaysSo() = runTest {
         fun said(fact: PhoneBrowserFact) = PhoneBrowserWords.notice(fact, "crewmate", "Studio")
         fun inState(state: String) = "chrome" to mapOf("state" to state)
-        assertEquals(PhoneMessages.cardBrowserChromeIn(computer = "Studio"), said(fact(null, inState("in"))))
+        assertEquals(PhoneMessages.cardBrowserChromeIn(browser = "Chrome", computer = "Studio"), said(fact(null, inState("in"))))
         assertEquals(PhoneMessages.cardBrowserChromeOutAsks(site = "accounts.example.com"), said(fact(null, inState("asks"))))
-        assertEquals(PhoneMessages.cardBrowserChromeOutStopped(), said(fact(null, inState("stopped"))))
-        assertEquals(PhoneMessages.cardBrowserChromeOutClosed(computer = "Studio"), said(fact(null, inState("closed"))))
-        assertEquals(PhoneMessages.cardBrowserChromeOutAway(computer = "Studio"), said(fact(null, inState("away"))))
+        assertEquals(PhoneMessages.cardBrowserChromeOutStopped(browser = "Chrome"), said(fact(null, inState("stopped"))))
+        assertEquals(PhoneMessages.cardBrowserChromeOutClosed(browser = "Chrome", computer = "Studio"), said(fact(null, inState("closed"))))
+        assertEquals(PhoneMessages.cardBrowserChromeOutAway(browser = "Chrome", computer = "Studio"), said(fact(null, inState("away"))))
         assertNull(said(fact(null, inState("out"))))
         assertNull(said(fact(null, inState("asks"), "kept" to true)))
         val held = fact("captain", inState("in"), "canHide" to true)
         assertTrue(held.letGo && held.held && !held.drives && !held.canHide)
         assertNull(said(held))
         val stopped = PhoneBrowserFact.read(json(mapOf("state" to "stopped", "stopped" to "captain", "chrome" to true)))!!
-        assertEquals(PhoneMessages.cardBrowserChromeStopped(), PhoneBrowserWords.stopped(stopped).second)
+        assertEquals(PhoneMessages.cardBrowserChromeStopped(browser = "Chrome"), PhoneBrowserWords.stopped(stopped).second)
+        val edge = PhoneBrowserFact.read(json(mapOf("state" to "stopped", "stopped" to "captain", "chrome" to true, "ownBrowser" to "edge")))!!
+        assertEquals(PhoneMessages.cardBrowserChromeStopped(browser = "Edge"), PhoneBrowserWords.stopped(edge).second)
+        assertEquals(PhoneMessages.cardBrowserChromeIn(browser = "Edge", computer = "Studio"), said(fact(null, "chrome" to mapOf("state" to "in", "browser" to "edge"))))
 
         val computer = Computer(detail(null, "chrome" to mapOf("state" to "in", "rule" to mapOf("site" to "bank.example", "asks" to true))))
         val page = shown(computer)

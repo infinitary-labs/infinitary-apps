@@ -284,6 +284,8 @@ export const browserOrders = {
       handle: taskBrowserHandleSchema,
       site: z.string().min(1).max(260),
       act: z.enum(OWN_CHROME_ACTS),
+      /** The browser the button named: Chrome without it. */
+      browser: z.literal("edge").optional(),
     }),
     response: taskBrowserCommandResultSchema,
   },

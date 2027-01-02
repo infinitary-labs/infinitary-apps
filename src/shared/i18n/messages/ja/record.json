@@ -632,6 +632,8 @@
   "recordNoteHostBrowserControlReturned": "あなたがタスクのブラウザーの操作を返しました",
   "recordNoteHostBrowserControlTaken": "あなたがタスクのブラウザーの操作を引き継ぎました",
   "recordNoteHostBrowserDownloaded": "タスクのブラウザーが {site} から {file} をダウンロードしました",
+  "recordNoteHostBrowserEdgeAllowed": "あなた自身の Edge で {site} を使うことを許可しました",
+  "recordNoteHostBrowserEdgeUsed": "あなた自身の Edge で {site} を使いました",
   "recordNoteHostBrowserFileAskedElsewhere": "ページがファイルを求めましたが、別のコンピューターにあるブラウザーにはファイルを添付できません。操作を返すと、担当の乗組員が作業コピーからファイルを添付できます",
   "recordNoteHostBrowserGone": "タスクのブラウザーが動作しなくなったため、閉じました",
   "recordNoteHostBrowserKeptProfileFailed": "タスクのブラウザーが保存済みのプロファイルを開けなかったため、このサインインは今後のタスクには残りません",

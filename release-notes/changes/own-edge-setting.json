@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "own-edge-setting",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Let tasks browse in your own Microsoft Edge, signed in as you",
+      "body": "If you browse in Microsoft Edge, tasks can now use it as they can your own Chrome. Settings → Integrations → Your own Chrome or Edge shows one switch for each of the two you have installed, off until you turn it on. Tasks use one browser at a time, so turning one on turns the other off. Your projects, the sites that ask first and where tabs open stay as you chose them, and what you allow on a card counts only in the browser it names. In stable releases, the switch opens once the Infinitary extension is in the Chrome Web Store, where Edge gets it too.",
+      "picture": {
+        "dark": "own-edge-setting-dark.webp",
+        "light": "own-edge-setting-light.webp",
+        "alt": "Settings, Integrations, the Your own Chrome or Edge box with the switch for Edge on and the one for Chrome off, and the choices tasks in Edge follow"
+      },
+      "docsSite": ["the-crews-browser", "integrations", "manage-in-your-organization"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

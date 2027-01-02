@@ -17,9 +17,9 @@ name: Installed browser policy
 
 # Beside it, a task's pages in the person's own Chrome (docs/task-browser.md,
 # "The person's own Chrome") on Linux and Windows:
-# ownChrome.integration.test.ts starts Chrome for Testing with the app's
-# extension, and on Windows names the relay in the account's own registry, so
-# it too runs only on a throwaway machine.
+# ownChrome.integration.test.ts starts Chrome for Testing, and then the
+# image's own Edge, with the app's extension, and on Windows names the relay in
+# the account's own registry, so it too runs only on a throwaway machine.
 
 # It checks the branch it is started on, as android.yml's request does, so it
 # never checks out a version no branch of the project holds.
@@ -157,7 +157,7 @@ jobs:
           - platform: Windows
             machine: windows-2025
     runs-on: ${{ matrix.machine }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
@@ -229,6 +229,38 @@ jobs:
           "${screen[@]}" pnpm exec vitest run src/main/host/ownChrome/ownChrome.integration.test.ts
       - name: Drive the whole app with it
         if: ${{ !cancelled() && steps.chrome.outcome == 'success' }}
+        run: |
+          screen=()
+          [ "$RUNNER_OS" = Windows ] || screen=(setsid --wait xvfb-run -a -s "-screen 0 1280x1024x24" bash -c 'openbox & exec "$@"' screen)
+          "${screen[@]}" pnpm exec playwright test tests/e2e/own-chrome-joined.spec.ts --no-deps
+      # As the policy job repairs it, and read in so its first start is not its slowest.
+      - name: Repair Edge
+        if: ${{ !cancelled() && steps.chrome.outcome == 'success' && matrix.platform == 'Linux' }}
+        timeout-minutes: 5
+        run: |
+          sudo chown root:root /opt/microsoft/msedge/msedge-sandbox
+          sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
+          find /opt/microsoft/msedge -type f -exec cat {} + > /dev/null
+      # Edge loads an extension from a folder itself, so the person's other browser is the one GitHub's image holds.
+      - id: edge
+        name: Name the Edge it drives
+        if: ${{ !cancelled() && steps.chrome.outcome == 'success' }}
+        run: |
+          edge=/opt/microsoft/msedge/msedge
+          [ "$RUNNER_OS" != Windows ] || edge='C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+          test -e "$edge"
+          {
+            echo "INFINITARY_TEST_OWN_CHROME=$edge"
+            echo "INFINITARY_TEST_OWN_BROWSER=edge"
+          } >> "$GITHUB_ENV"
+      - name: Drive a task's pages in Edge
+        if: ${{ !cancelled() && steps.edge.outcome == 'success' }}
+        run: |
+          screen=()
+          [ "$RUNNER_OS" = Windows ] || screen=(setsid --wait xvfb-run -a -s "-screen 0 1280x1024x24" bash -c 'openbox & exec "$@"' screen)
+          "${screen[@]}" pnpm exec vitest run src/main/host/ownChrome/ownChrome.integration.test.ts
+      - name: Drive the whole app with Edge
+        if: ${{ !cancelled() && steps.edge.outcome == 'success' }}
         run: |
           screen=()
           [ "$RUNNER_OS" = Windows ] || screen=(setsid --wait xvfb-run -a -s "-screen 0 1280x1024x24" bash -c 'openbox & exec "$@"' screen)

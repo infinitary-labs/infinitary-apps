@@ -55,7 +55,7 @@ export class CardBrowserActions {
     }
     if (actions.some((action) => action.effect?.kind === "open" && action.effect.ownChrome)) {
       throw new Error(
-        "Card refused: the choice of the captain's own Chrome is the host's to add, never a crewmate's. Declare only your own open-browser action; the host offers their Chrome beside it where they let tasks use it.",
+        "Card refused: the choice of the captain's own browser is the host's to add, never a crewmate's. Declare only your own open-browser action; the host offers their Chrome or Edge beside it where they let tasks use it.",
       );
     }
     const opens = actions.filter(
@@ -113,7 +113,7 @@ export class CardBrowserActions {
    * choice that says so. The crewmate never learns which sites are saved;
    * without one its actions stand as it declared them.
    *
-   * Where the captain lets tasks use their own Chrome and the page may open
+   * Where the captain lets tasks use their own Chrome or Edge and the page may open
    * there on their click ("The person's own Chrome"), Use <site> in my Chrome
    * leads instead, with the rest beside it. It opens the page afresh, so a
    * request that is no sign-in, such as a form filled for a final
@@ -132,13 +132,14 @@ export class CardBrowserActions {
     if (!offer) return signIns;
     const use = {
       id: USE_OWN_CHROME_ACTION,
-      label: ownChromeLabel(offer.act, offer.site),
+      label: ownChromeLabel(offer.act, offer.site, chrome.browser),
       effect: {
         kind: "open",
         target: "browser",
         savedSignIn: true,
         savedSite: offer.site,
         ownChrome: offer.act,
+        ...(chrome.browser ? { ownBrowser: chrome.browser } : {}),
       },
     } as const;
     if (!handoff.signIn)

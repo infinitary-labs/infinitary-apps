@@ -632,6 +632,8 @@
   "recordNoteHostBrowserControlReturned": "你交還了它瀏覽器的控制權",
   "recordNoteHostBrowserControlTaken": "你取得了它瀏覽器的控制權",
   "recordNoteHostBrowserDownloaded": "它的瀏覽器從 {site} 下載了 {file}",
+  "recordNoteHostBrowserEdgeAllowed": "你允許它在你自己的 Edge 中使用 {site}",
+  "recordNoteHostBrowserEdgeUsed": "在你自己的 Edge 中使用了 {site}",
   "recordNoteHostBrowserFileAskedElsewhere": "它的頁面要求提供檔案，但你無法把檔案附加到另一台電腦上的瀏覽器；交還控制權後，它的船員可以從它的工作副本附加檔案",
   "recordNoteHostBrowserGone": "它的瀏覽器停止運作，已關閉",
   "recordNoteHostBrowserKeptProfileFailed": "它的瀏覽器無法開啟保留的設定檔，所以這次登入不會留給之後的任務",

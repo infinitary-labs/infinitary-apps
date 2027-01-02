@@ -2,7 +2,7 @@
 
 ## Single purpose
 
-Connect the Infinitary desktop app to the person's opted-in Google Chrome profile so it can open and operate Chrome tabs for Infinitary tasks.
+Connect the Infinitary desktop app to the person's opted-in Google Chrome or Microsoft Edge profile so it can open and operate that browser's tabs for Infinitary tasks.
 
 ## Permission justifications
 
@@ -30,4 +30,4 @@ Privacy policy URL: <https://docs.getinfinitary.com/own-chrome-privacy.txt>.
 
 ## Reviewer notes
 
-Install Infinitary desktop alpha [ALPHA VERSION] from [ALPHA DOWNLOAD URL] and connect an AI provider in the app. Stable builds cannot use the draft item. Extract the matching unpacked extension from [UNPACKED EXTENSION DOWNLOAD URL]. In Chrome, open `chrome://extensions`, turn on Developer mode, and choose Load unpacked. Select the extracted folder that contains `manifest.json`. The file includes the draft’s public key so Chrome uses the draft’s ID; the Store upload ZIP is not a substitute. In the app, open Settings → Integrations → Your own Chrome and turn on “Use my own Chrome for tasks.” Once it says Chrome is connected, ask a task to open `https://example.com/` and read its heading. It opens a task tab in Chrome and Chrome shows its debugging notice. Press Cancel on the notice or Stop browser in the task; a later page can open in the app's separate browser. No site credentials are needed for this example.
+Install Infinitary desktop alpha [ALPHA VERSION] from [ALPHA DOWNLOAD URL] and connect an AI provider in the app. Stable builds cannot use the draft item. Extract the matching unpacked extension from [UNPACKED EXTENSION DOWNLOAD URL]. In Chrome, open `chrome://extensions`, turn on Developer mode, and choose Load unpacked. Select the extracted folder that contains `manifest.json`. The file includes the draft’s public key so Chrome uses the draft’s ID; the Store upload ZIP is not a substitute. In the app, open Settings → Integrations → Your own Chrome or Edge and turn on “Use my own Chrome for tasks.” Once it says Chrome is connected, ask a task to open `https://example.com/` and read its heading. It opens a task tab in Chrome and Chrome shows its debugging notice. Press Cancel on the notice or Stop browser in the task; a later page can open in the app's separate browser. No site credentials are needed for this example.

@@ -19,7 +19,7 @@ If the work computer is disconnected when the home turns task browsing off, it k
 
 The browser runs on the computer where the task runs, and belongs to that one task.
 It starts empty and signed out of everything, kept apart from your own browser, so it uses none of your own browser's sign-ins, history or saved passwords.
-Only when you turn on [Your own Chrome](#your-own-chrome) do tasks on that computer open websites in the Chrome you use, signed in as you.
+Only when you turn on [Your own Chrome or Edge](#your-own-chrome-or-edge) do tasks on that computer open websites in the Chrome or Edge you use, signed in as you.
 When Google Chrome or Microsoft Edge is installed on that computer, the task's browser runs in it, kept apart the same way; otherwise it uses Infinitary's own.
 Google refuses sign-in in a browser built into an app, so a Google sign-in in a task's browser needs Google Chrome on that computer; without it, the line under the address field says so.
 On a computer your organization manages, its administrator can require Chrome or Edge: then each browser starts with a fresh profile under the organization's browser policy, and with neither usable the browser does not open, and the crewmate and the Browser tab say why.
@@ -182,10 +182,10 @@ A listed site opens over https or http, from any page, as in an ordinary browser
 It never reaches a program that listens only inside the computer itself.
 A link to a listed site in a card or its thread opens in your default browser too, over https or http ([Links in a card](/cards-and-decisions/#links-in-a-card)).
 
-## Your own Chrome
+## Your own Chrome or Edge
 
-Tasks can open websites in the Google Chrome you already use, signed in as you, in place of a browser of their own.
-Each computer has its own switch, off until you turn it on, under **Your own Chrome** in Settings → **Integrations**.
+Tasks can open websites in the Google Chrome or Microsoft Edge you already use, signed in as you, in place of a browser of their own.
+Each computer has its own switch, off until you turn it on, under **Your own Chrome or Edge** in Settings → **Integrations**.
 In stable releases, the switch becomes available when the Infinitary extension is in the Chrome Web Store.
 In alpha releases, you can turn it on sooner, but the Store page may not offer installation yet.
 
@@ -200,6 +200,11 @@ While a task works there, every Chrome window shows a bar saying that Infinitary
 Pages a project serves, your private sites and websites without https stay in Infinitary's own browser.
 When Chrome is closed, tasks use Infinitary's own browser too.
 Infinitary never starts your Chrome by itself; a card that asks you to sign in offers **Open Chrome**.
+
+Where Microsoft Edge is installed, it has a switch of its own, **Use my own Edge for tasks**, and everything on this page about your own Chrome holds for it.
+It takes the extension from the Chrome Web Store too, and asks you in its own words.
+Tasks on a computer use one browser at a time: turning one on turns the other off, and every task at work there stops.
+What you allow on a card counts only in the browser it names.
 
 The same box holds your choices:
 

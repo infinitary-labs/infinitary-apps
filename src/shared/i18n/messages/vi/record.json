@@ -632,6 +632,8 @@
   "recordNoteHostBrowserControlReturned": "bạn đã trả lại quyền điều khiển trình duyệt của nó",
   "recordNoteHostBrowserControlTaken": "bạn đã tiếp quản trình duyệt của nó",
   "recordNoteHostBrowserDownloaded": "trình duyệt của nó đã tải {file} xuống từ {site}",
+  "recordNoteHostBrowserEdgeAllowed": "bạn đã cho phép nó dùng {site} trong Edge của riêng bạn",
+  "recordNoteHostBrowserEdgeUsed": "đã dùng {site} trong Edge của riêng bạn",
   "recordNoteHostBrowserFileAskedElsewhere": "trang của nó đã yêu cầu một tệp, nhưng bạn không thể đính kèm tệp vào trình duyệt trên một máy tính khác; hãy trả lại quyền điều khiển để thủy thủ của nó đính kèm tệp từ bản sao làm việc của nó",
   "recordNoteHostBrowserGone": "trình duyệt của nó đã ngừng hoạt động và đã được đóng",
   "recordNoteHostBrowserKeptProfileFailed": "trình duyệt của nó không mở được hồ sơ trình duyệt đã lưu, nên lần đăng nhập này sẽ không được giữ cho các tác vụ sau",

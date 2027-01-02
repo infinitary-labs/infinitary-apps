@@ -747,6 +747,8 @@
   "recordNoteHostBrowserControlReturned": "أعدتَ التحكم في متصفحها",
   "recordNoteHostBrowserControlTaken": "تولّيتَ التحكم في متصفحها",
   "recordNoteHostBrowserDownloaded": "نزّل متصفحها {file} من {site}",
+  "recordNoteHostBrowserEdgeAllowed": "سمحت لها باستخدام {site} في متصفح Edge الخاص بك",
+  "recordNoteHostBrowserEdgeUsed": "استخدمت {site} في متصفح Edge الخاص بك",
   "recordNoteHostBrowserFileAskedElsewhere": "طلبت صفحتها ملفًا، ولا يمكنك إرفاق ملف بمتصفح على حاسوب آخر؛ أعِد التحكم ليتمكن فرد طاقمها من إرفاق ملف من نسخة العمل الخاصة بها",
   "recordNoteHostBrowserGone": "توقف متصفحها عن العمل وأُغلق",
   "recordNoteHostBrowserKeptProfileFailed": "تعذّر على متصفحها فتح ملف التعريف المحفوظ، لذا لن يبقى تسجيل الدخول هذا للمهام اللاحقة",

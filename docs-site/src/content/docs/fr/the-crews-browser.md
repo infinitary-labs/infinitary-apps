@@ -19,7 +19,7 @@ Si l’ordinateur de travail est déconnecté quand l’ordinateur principal dé
 
 Le navigateur s’exécute sur l’ordinateur où s’exécute la tâche, et appartient à cette seule tâche.
 Il démarre vide et déconnecté de tout, séparé de votre propre navigateur, si bien qu’il n’utilise ni les connexions, ni l’historique, ni les mots de passe enregistrés de votre navigateur.
-Ce n’est que si vous activez [Votre propre Chrome](#your-own-chrome) que les tâches de cet ordinateur ouvrent des sites web dans le Chrome que vous utilisez, connectées en votre nom.
+Ce n’est que si vous activez [Votre propre Chrome ou Edge](#your-own-chrome-or-edge) que les tâches de cet ordinateur ouvrent des sites web dans le Chrome ou l’Edge que vous utilisez, connectées en votre nom.
 Quand Google Chrome ou Microsoft Edge est installé sur cet ordinateur, le navigateur de la tâche s’exécute dedans, séparé de la même façon ; sinon, il utilise celui d’Infinitary.
 Google refuse la connexion dans un navigateur intégré à une app : une connexion à Google dans le navigateur d’une tâche demande donc Google Chrome sur cet ordinateur ; sans lui, la ligne sous le champ d’adresse le dit.
 Sur un ordinateur géré par votre organisation, son administrateur peut imposer Chrome ou Edge : chaque navigateur démarre alors avec un profil neuf, sous la stratégie de navigateur de l’organisation, et si aucun n’est utilisable, le navigateur ne s’ouvre pas, et l’équipier et l’onglet Navigateur disent pourquoi.
@@ -182,10 +182,10 @@ Un site listé s’ouvre en https ou en http, depuis n’importe quelle page, co
 Il n’atteint jamais un programme qui n’écoute qu’à l’intérieur de l’ordinateur lui-même.
 Un lien vers un site listé dans une carte ou dans son fil s’ouvre aussi dans votre navigateur par défaut, en https ou en http ([Liens dans une carte](/fr/cards-and-decisions/#links-in-a-card)).
 
-## Votre propre Chrome {#your-own-chrome}
+## Votre propre Chrome ou Edge {#your-own-chrome-or-edge}
 
-Les tâches peuvent ouvrir des sites web dans le Google Chrome que vous utilisez déjà, connectées en votre nom, au lieu d’un navigateur à elles.
-Chaque ordinateur a son propre interrupteur, désactivé jusqu’à ce que vous l’activiez, sous **Votre propre Chrome** dans Réglages → **Intégrations**.
+Les tâches peuvent ouvrir des sites web dans le Google Chrome ou le Microsoft Edge que vous utilisez déjà, connectées en votre nom, au lieu d’un navigateur à elles.
+Chaque ordinateur a son propre interrupteur, désactivé jusqu’à ce que vous l’activiez, sous **Votre propre Chrome ou Edge** dans Réglages → **Intégrations**.
 Dans les versions stables, vous pouvez utiliser l’interrupteur lorsque l’extension Infinitary est disponible dans le Chrome Web Store.
 Dans les versions alpha, vous pouvez l’activer plus tôt, mais la page de la boutique ne propose pas forcément encore l’installation.
 
@@ -200,6 +200,11 @@ Tant qu’une tâche y travaille, chaque fenêtre de Chrome affiche une barre in
 Les pages que sert un projet, vos sites privés et les sites web sans https restent dans le navigateur d’Infinitary.
 Quand Chrome est fermé, les tâches utilisent aussi le navigateur d’Infinitary.
 Infinitary ne lance jamais votre Chrome de lui-même ; une carte qui vous demande de vous connecter propose **Ouvrir Chrome**.
+
+Si Microsoft Edge est installé, il a son propre interrupteur, **Utiliser mon propre Edge pour les tâches**, et tout ce que cette page dit de votre propre Chrome vaut aussi pour lui.
+Edge prend lui aussi l’extension dans le Chrome Web Store et vous demande votre accord avec ses propres mots.
+Les tâches d’un ordinateur utilisent un seul navigateur à la fois : activer l’un désactive l’autre, et chaque tâche qui y travaille s’arrête.
+Ce que vous autorisez sur une carte ne vaut que dans le navigateur qu’elle nomme.
 
 Le même cadre contient vos choix :
 

@@ -66,12 +66,13 @@ type PersonsChoice = Pick<OwnChromeChoice, "uses" | "asksFirst" | "allowed" | "t
 function stopsAndYeses() {
   const stopped = new Set<string>();
   return {
+    browser: () => "chrome" as const,
     profile: () => 1,
     ownWindow: () => false,
     stopped: (taskId: string) => stopped.has(taskId),
     stop: (taskId: string) => void stopped.add(taskId),
     allow: (taskId: string) => void stopped.delete(taskId),
-    refuse: (taskId: string, _sites: readonly string[], was: boolean) => {
+    refuse: (_browser: unknown, taskId: string, _sites: readonly string[], was: boolean) => {
       if (was) stopped.add(taskId);
     },
     forget: (taskId: string) => void stopped.delete(taskId),

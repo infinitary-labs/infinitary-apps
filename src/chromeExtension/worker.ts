@@ -1,5 +1,5 @@
 import { openChannel } from "@shared/ownChrome/channel";
-import { type FromExtension, RELAY_NAME, type ToExtension } from "@shared/ownChrome/wire";
+import { type FromExtension, isEdge, RELAY_NAME, type ToExtension } from "@shared/ownChrome/wire";
 import type { WorkerApi } from "./chromeApi";
 import { isTheApp, ownIdentity } from "./identity";
 import { OwnTabs } from "./ownTabs";
@@ -19,7 +19,9 @@ const TRY_EVERY_MINUTES = 0.5;
 
 let say: ((message: FromExtension) => void) | undefined;
 let connected = false;
-const version = /Chrome\/([\d.]+)/.exec(navigator.userAgent)?.[1] ?? "";
+const browser = isEdge(navigator.userAgent) ? "edge" : "chrome";
+const version =
+  (browser === "edge" ? /Edg\/([\d.]+)/ : /Chrome\/([\d.]+)/).exec(navigator.userAgent)?.[1] ?? "";
 const tabs = new OwnTabs(chrome, version, (message) => say?.(message));
 
 async function connect(): Promise<void> {
@@ -36,6 +38,7 @@ async function connect(): Promise<void> {
   const channel = openChannel({
     end: "extension",
     identity,
+    browser,
     trusts: isTheApp,
     post: (message) => port.postMessage(message),
     onOpen: ({ send }) => {

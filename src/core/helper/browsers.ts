@@ -717,9 +717,9 @@ export class ComputerBrowsers {
         return this.ownChrome.change(change);
       }
       case "inf:task-browser:use-own-chrome": {
-        const [{ task, handle, site, act }] =
+        const [{ task, handle, site, act, browser }] =
           request as BrowserOrderRequest<"inf:task-browser:use-own-chrome">;
-        return browsers.grantOwnChrome(task, handle, { site, act });
+        return browsers.grantOwnChrome(task, handle, { site, act, browser });
       }
       case "inf:task-browser:private-sites": {
         const [{ sites }] = request as BrowserOrderRequest<"inf:task-browser:private-sites">;

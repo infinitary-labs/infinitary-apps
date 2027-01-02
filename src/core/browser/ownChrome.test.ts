@@ -347,13 +347,18 @@ describe("a task's page, where the person lets tasks use their own Chrome", () =
   });
 
   /** A task's request at a page whose Chrome was closed as it opened, and the press of its Open Chrome. */
-  async function asked(starts: () => HostOwnChromeGap | undefined) {
+  async function asked(
+    starts: () => HostOwnChromeGap | undefined,
+    chose: Partial<OwnChromeChoice> = {},
+  ) {
     const chrome: { gap: HostOwnChromeGap | undefined } = { gap: "closed" };
     const openChrome = vi.fn(async () => {
       chrome.gap = starts();
     });
     const way = { openChrome } as unknown as HostOwnChrome["way"];
-    const h = harness({ ownChrome: { ...person({ gap: () => chrome.gap }).ownChrome, way } });
+    const h = harness({
+      ownChrome: { ...person({ gap: () => chrome.gap, ...chose }).ownChrome, way },
+    });
     await h.browsers.forTask("t1").navigate({ url: NEWS });
     const site = "news.example";
     await h.browsers.requestHelp("t1", {
@@ -363,7 +368,8 @@ describe("a task's page, where the person lets tasks use their own Chrome", () =
       signIn: true,
     });
     const handle = { session: h.browsers.session, generation: 1 };
-    const press = (act: "open" | "use") => h.browsers.grantOwnChrome("t1", handle, { site, act });
+    const press = (act: "open" | "use", named?: "edge") =>
+      h.browsers.grantOwnChrome("t1", handle, { site, act, browser: named });
     const shown = () => {
       const fact = h.browsers.fact("t1");
       return fact?.state === "open"
@@ -373,19 +379,23 @@ describe("a task's page, where the person lets tasks use their own Chrome", () =
     return { ...h, chrome, openChrome, press, shown };
   }
   const computer = HERE.this;
+  const browser = "Chrome";
 
   it("says one thing of a Chrome whose extension did not answer in time, and offers it again once it does", async () => {
     const { chrome, changes, openChrome, press, shown, pages } = await asked(() => "no-extension");
     expect(shown()).toEqual({
-      line: m.cardBrowserChromeOutClosed({ computer }),
+      line: m.cardBrowserChromeOutClosed({ browser, computer }),
       offer: { site: "news.example", act: "open" },
     });
     const told = changes.length;
-    expect(await press("open")).toEqual({ ok: false, text: m.cardBrowserChromeAway() });
-    expect(shown()).toEqual({ line: m.cardBrowserChromeOutAway({ computer }), offer: undefined });
+    expect(await press("open")).toEqual({ ok: false, text: m.cardBrowserChromeAway({ browser }) });
+    expect(shown()).toEqual({
+      line: m.cardBrowserChromeOutAway({ browser, computer }),
+      offer: undefined,
+    });
     expect(changes.length).toBeGreaterThan(told);
     // The button pressed before still waits for the extension, and starts no second Chrome.
-    expect(await press("open")).toEqual({ ok: false, text: m.cardBrowserChromeAway() });
+    expect(await press("open")).toEqual({ ok: false, text: m.cardBrowserChromeAway({ browser }) });
     expect(openChrome).toHaveBeenCalledTimes(1);
     chrome.gap = undefined;
     expect(shown()).toEqual({ line: undefined, offer: { site: "news.example", act: "use" } });
@@ -395,18 +405,61 @@ describe("a task's page, where the person lets tasks use their own Chrome", () =
 
   it("says Chrome is closed, in the notice and the line, where it closed again or never started", async () => {
     const { press, shown } = await asked(() => "closed");
-    expect(await press("open")).toEqual({ ok: false, text: m.cardBrowserChromeClosed() });
+    expect(await press("open")).toEqual({
+      ok: false,
+      text: m.cardBrowserChromeClosed({ browser }),
+    });
     expect(shown()).toEqual({
-      line: m.cardBrowserChromeOutClosed({ computer }),
+      line: m.cardBrowserChromeOutClosed({ browser, computer }),
       offer: { site: "news.example", act: "open" },
     });
   });
 
+  // The brief: a yes given for Chrome is never a yes for Edge.
+  it("speaks of Edge where that is the one, and takes no press of a button that named Chrome", async () => {
+    let on: "chrome" | "edge" = "edge";
+    const allow = vi.fn();
+    const edge = await asked(() => undefined, { browser: () => on, allow });
+    const named = { browser: "Edge", computer };
+    expect(edge.shown()?.line).toBe(m.cardBrowserChromeOutClosed(named));
+    expect(edge.browsers.fact("t1")).toMatchObject({ chrome: { browser: "edge" } });
+    expect(await edge.press("open")).toEqual({ ok: false, text: m.cardBrowserChromeMoved() });
+    expect(edge.openChrome).not.toHaveBeenCalled();
+
+    // It changes hands while Edge starts.
+    edge.openChrome.mockImplementationOnce(async () => {
+      on = "chrome";
+      edge.chrome.gap = undefined;
+    });
+    expect(await edge.press("open", "edge")).toEqual({
+      ok: false,
+      text: m.cardBrowserChromeMoved(),
+    });
+    expect(edge.openChrome).toHaveBeenCalledWith("edge");
+    on = "edge";
+    edge.chrome.gap = "no-extension";
+    expect(await edge.press("use", "edge")).toEqual({
+      ok: false,
+      text: m.cardBrowserChromeAway({ browser: "Edge" }),
+    });
+    expect(allow).not.toHaveBeenCalled();
+    edge.chrome.gap = undefined;
+    expect(await edge.press("use", "edge")).toEqual({ ok: true });
+    expect(places(edge.pages)).toEqual(["fresh closed", "own"]);
+    expect(allow).toHaveBeenCalledTimes(1);
+    const { text } = await edge.browsers.forTask("t1").inspect({});
+    expect(text).toContain("in their own Edge");
+    expect(text).not.toContain("Chrome");
+  });
+
   it("reads why Chrome takes no page at a press of Use, at Open again and at a tab's return", async () => {
-    const away = { line: m.cardBrowserChromeOutAway({ computer }), offer: undefined };
+    const away = { line: m.cardBrowserChromeOutAway({ browser, computer }), offer: undefined };
     const use = await asked(() => undefined);
     use.chrome.gap = "no-extension";
-    expect(await use.press("use")).toEqual({ ok: false, text: m.cardBrowserChromeAway() });
+    expect(await use.press("use")).toEqual({
+      ok: false,
+      text: m.cardBrowserChromeAway({ browser }),
+    });
     expect(use.shown()).toEqual(away);
     use.browsers.stopByCaptain("t1");
     expect(await use.browsers.reopen("t1")).toEqual({ ok: true });

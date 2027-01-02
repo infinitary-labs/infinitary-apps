@@ -2447,10 +2447,28 @@ An older computer that runs work never asks, so its browsers keep the built-in e
 ## The person's own Chrome
 
 A task's pages can open in the Google Chrome the person already has open, signed in wherever they are, through the same `infinitary-browser-axi` commands and the same owner, `TaskBrowsers`.
+Microsoft Edge works the same way, and everything this section says of Chrome holds for Edge but what "Chrome or Edge" below says.
 It is off until the person turns it on for a computer.
 
+**Chrome or Edge.**
+Each browser installed on a computer has its own switch there, and at most one of the two is on, so a task always uses one browser.
+The person's last press says which: turning one on turns the other off first, as that one's own switch does, and the dialog says so.
+
+- **One set of rules.**
+  The engine, the extension, the relay and the record's owner are the same for both, and Use on, the sites that ask first and where the tabs go are shared.
+- **A yes counts in one browser.**
+  Each browser keeps its own joined profiles and its own yeses (`own-chrome.json`; Edge's are under `edge`).
+  A yes on a card is for the browser its button named: pressed after the person changed browsers, it opens nothing and the notice says the page moved on.
+  A stop counts in both, and each waits for a yes of its own.
+- **The extension says which browser it is in.**
+  Edge also finds relays registered for Chrome, on Windows under Chrome's registry key too, so the relay that started proves nothing.
+  The extension names its browser in the words its key signs (`src/shared/ownChrome/channel.ts`), and the app lets in only one from the browser that is on, before its key is learned.
+- **Edge installs the extension from the Chrome Web Store**, in Edge's own dialog and with no other setting, so it has no listing of its own.
+  Its bar, Cancel, tab groups and policies work as Chrome's do.
+- **An app from before Edge** reads a record with Edge on as Chrome off.
+
 **The switch.**
-Settings, Integrations has a box, Your own Chrome, with one row group for each computer that runs tasks (`OwnChromeSection.tsx`).
+Settings, Integrations has a box, Your own Chrome or Edge, with one row group for each computer that runs tasks (`OwnChromeSection.tsx`).
 It is no integration: it has no actions, and no crewmate lists it.
 Each computer keeps one record of its own, `own-chrome.json` in its app folder, and one owner of it, `OwnChromeHere` (`src/core/browser/ownChromeHere.ts`):
 the switch, which projects' tasks may use it, where their tabs go, the sites that ask first, the Chrome profiles whose extension joined, and each task's stops and yeses.
@@ -2651,11 +2669,10 @@ What this leaves open:
 - A listed page Chrome still holds a copy of, such as by Back once a yes is taken away, may show in the tab for a moment before it leaves: the site is not asked, and the crewmate reads none of it.
 
 Only a task whose browser runs on the computer that Chrome is on can use it,
-and only Google Chrome in its standard folder is looked for:
-Edge,
-and Chrome as a Snap or Flatpak,
+and only Google Chrome and Microsoft Edge in their standard folders are looked for:
+either as a Snap or Flatpak,
 which cannot start the relay,
-are not.
+is not.
 
 ## The record and the evidence
 

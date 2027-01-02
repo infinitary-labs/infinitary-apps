@@ -5,6 +5,7 @@ import { HERE, hereWords } from "./deviceNames";
 import { FACT_GAP } from "./factGap.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { OWN_CHROME_ACTS, type OwnChromeAct } from "./ownChrome/acts.ts";
+import { type OwnBrowser, ownBrowserName } from "./ownChrome/browsers.ts";
 
 /**
  * The page's own size: every check's, and every view's while no maximized
@@ -124,7 +125,7 @@ export const offeredSignInSchema = z.object({
 export type OfferedSignIn = z.infer<typeof offeredSignInSchema>;
 
 /**
- * How a browser stands to the person's own Chrome, on a computer whose tasks
+ * How a browser stands to the person's own Chrome or Edge, on a computer whose tasks
  * use it (docs/task-browser.md, "The person's own Chrome"): `in` it, or in
  * Infinitary's own browser since its site asks first, the person stopped it
  * there, Chrome is closed, or the extension there does not answer; `out` for
@@ -132,6 +133,8 @@ export type OfferedSignIn = z.infer<typeof offeredSignInSchema>;
  */
 export const taskBrowserChromeSchema = z.object({
   state: z.enum(["in", "out", "asks", "stopped", "closed", "away"]),
+  /** Which of the person's own it is about: Chrome without it. */
+  browser: z.literal("edge").optional(),
   /** What a request card may offer for its page. */
   offer: z.object({ site: z.string(), act: z.enum(OWN_CHROME_ACTS) }).optional(),
   /** The ask-first site the person's yes opened there, and whether later tasks still ask for it. */
@@ -430,6 +433,8 @@ export const taskBrowserFactSchema = z.discriminatedUnion("state", [
     quit: z.literal(true).optional(),
     /** The person ended it in their own Chrome, where its tabs are now theirs. */
     chrome: z.literal(true).optional(),
+    /** With `chrome`, that it was their Edge. */
+    ownBrowser: z.literal("edge").optional(),
     ...browserIdentity,
   }),
 ]);
@@ -814,9 +819,12 @@ export const SIGN_IN_MYSELF_LABEL = "Sign in myself";
 /** The id the host gives the action for the person's own Chrome it adds to a request card. */
 export const USE_OWN_CHROME_ACTION = "use-own-chrome";
 /** The person's own Chrome on a request card, by what the click does there. */
-export function ownChromeLabel(act: OwnChromeAct, site: string): string {
-  if (act === "open") return m.cardBrowserChromeOpen();
-  return act === "use" ? m.cardBrowserChromeUse({ site }) : m.cardBrowserChromeOpenAndUse({ site });
+export function ownChromeLabel(act: OwnChromeAct, site: string, own?: OwnBrowser): string {
+  const browser = ownBrowserName(own);
+  if (act === "open") return m.cardBrowserChromeOpen({ browser });
+  return act === "use"
+    ? m.cardBrowserChromeUse({ browser, site })
+    : m.cardBrowserChromeOpenAndUse({ browser, site });
 }
 /** The id the host gives the saved sign-in action it adds to a request card. */
 export const USE_SAVED_SIGN_IN_ACTION = "use-saved-sign-in";
@@ -880,7 +888,10 @@ export function stopViewWords(fact: Extract<TaskBrowserFact, { state: "stopped" 
   detail: string;
 } {
   if (fact.chrome)
-    return { lead: m.cardBrowserStoppedCaptain(), detail: m.cardBrowserChromeStopped() };
+    return {
+      lead: m.cardBrowserStoppedCaptain(),
+      detail: m.cardBrowserChromeStopped({ browser: ownBrowserName(fact.ownBrowser) }),
+    };
   return fact.quit
     ? { lead: m.cardBrowserQuitLead(), detail: stoppedKeptWords() }
     : STOP_VIEW_WORDS[fact.stopped];
@@ -1124,18 +1135,19 @@ export function chromeWords(
 ): string | undefined {
   const computer = signInPlace(fact, place).this;
   const state = fact.chrome?.state;
+  const browser = ownBrowserName(fact.chrome?.browser);
   if (state === "in")
-    return chromeLetGo(fact, captain) ? undefined : m.cardBrowserChromeIn({ computer });
+    return chromeLetGo(fact, captain) ? undefined : m.cardBrowserChromeIn({ browser, computer });
   if (fact.kept || fact.saved?.length || fact.returned) return undefined;
   switch (state) {
     case "asks":
       return m.cardBrowserChromeOutAsks({ site: fact.site });
     case "stopped":
-      return m.cardBrowserChromeOutStopped();
+      return m.cardBrowserChromeOutStopped({ browser });
     case "closed":
-      return m.cardBrowserChromeOutClosed({ computer });
+      return m.cardBrowserChromeOutClosed({ browser, computer });
     case "away":
-      return m.cardBrowserChromeOutAway({ computer });
+      return m.cardBrowserChromeOutAway({ browser, computer });
     default:
       return undefined;
   }

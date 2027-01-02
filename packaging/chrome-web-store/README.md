@@ -16,6 +16,7 @@
 Store text files put the item name on the first line and the description after the blank line.
 The text uses catalog tags; Chrome calls `pt-BR`, `zh-Hans` and `zh-Hant` `pt_BR`, `zh_CN` and `zh_TW` in the package.
 The screenshots show the real desktop app with a disposable Chrome profile.
+Microsoft Edge installs the same Store item, after its own question, so it needs no listing in Microsoft's store; each description says it works there too.
 The privacy policy linked in the dashboard is published by the docs site; check that the public URL serves the policy before submitting.
 
 ## First publication
@@ -32,6 +33,6 @@ The privacy policy linked in the dashboard is published by the docs site; check 
 
 Increase `version` in `src/chromeExtension/manifest.json` above the last Store upload when the extension changes. It is Chrome's version, independent of desktop versions and `WIRE_VERSION`. Take the ZIP from a release built at the intended extension source, upload it to **Package** on the existing item, update disclosures and images if needed, and submit the new package for Google's review. Neither a push nor a desktop release sends an update to Chrome. After approval and publication, Chrome delivers it through its normal extension update mechanism. Desktop-only changes do not require a new Store upload.
 
-If the app and the extension still speak the same wire version, they can run at different release ages. If either speaks a different wire version, the app refuses the connection before sending task commands, shows the version mismatch, and tasks use Infinitary's separate task browser without the person's Chrome sign-ins. It does not weaken the check or downgrade. Coordinate a wire change with the Store review and desktop rollout; either version can arrive first, so a gap remains until both sides match.
+If the app and the extension still speak the same wire version, they can run at different release ages. If either speaks a different wire version, the app refuses the connection before sending task commands, shows the version mismatch, and tasks use Infinitary's separate task browser without the person's Chrome sign-ins. It does not weaken the check or downgrade. Wire version 3 is the first whose extension says which browser it is in, so upload a build of that version or later before people turn on Edge. Coordinate a wire change with the Store review and desktop rollout; either version can arrive first, so a gap remains until both sides match.
 
 To inspect the upload locally from a checkout with dependencies installed, run `node scripts/package-chrome-extension.ts <absolute-output.zip>`. The unpacked builder remains `node scripts/build-chrome-extension.ts --out <folder>` and uses the public key for the matching ID.

@@ -47247,6 +47247,10 @@
                               "open-and-use"
                             ]
                           },
+                          "ownBrowser": {
+                            "type": "string",
+                            "const": "edge"
+                          },
                           "signIn": {
                             "type": "string",
                             "minLength": 1,
@@ -50072,6 +50076,10 @@
                                 "open",
                                 "open-and-use"
                               ]
+                            },
+                            "ownBrowser": {
+                              "type": "string",
+                              "const": "edge"
                             },
                             "signIn": {
                               "type": "string",
@@ -59950,6 +59958,10 @@
                                   "open",
                                   "open-and-use"
                                 ]
+                              },
+                              "ownBrowser": {
+                                "type": "string",
+                                "const": "edge"
                               },
                               "signIn": {
                                 "type": "string",
@@ -135368,6 +135380,10 @@
                           "away"
                         ]
                       },
+                      "browser": {
+                        "type": "string",
+                        "const": "edge"
+                      },
                       "offer": {
                         "type": "object",
                         "properties": {
@@ -135457,6 +135473,10 @@
                   "chrome": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "ownBrowser": {
+                    "type": "string",
+                    "const": "edge"
                   },
                   "session": {
                     "type": "string"
@@ -152198,6 +152218,10 @@
                       "type": "string",
                       "maxLength": 40
                     },
+                    "left": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "organization": {
                       "type": "boolean",
                       "const": true
@@ -152213,9 +152237,77 @@
                       "type": "boolean",
                       "const": true
                     },
-                    "left": {
-                      "type": "boolean",
-                      "const": true
+                    "edge": {
+                      "type": "object",
+                      "properties": {
+                        "on": {
+                          "type": "boolean"
+                        },
+                        "link": {
+                          "type": "string",
+                          "enum": [
+                            "waiting",
+                            "connected",
+                            "closed",
+                            "no-extension",
+                            "other-version",
+                            "not-trusted",
+                            "other-profile",
+                            "no-profile",
+                            "no-key"
+                          ]
+                        },
+                        "profiles": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "name": {
+                                "type": "string",
+                                "maxLength": 60
+                              },
+                              "on": {
+                                "type": "boolean"
+                              },
+                              "open": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "on",
+                              "open"
+                            ]
+                          }
+                        },
+                        "adding": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "version": {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        "left": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "cannot": {
+                          "type": "string",
+                          "enum": [
+                            "no-edge",
+                            "not-listed"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "on"
+                      ]
                     }
                   },
                   "required": [
@@ -152278,6 +152370,30 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "on-edge"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "off-edge"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "add-profile"
                   }
                 },
@@ -152296,6 +152412,10 @@
                     "type": "integer",
                     "exclusiveMinimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "browser": {
+                    "type": "string",
+                    "const": "edge"
                   },
                   "on": {
                     "type": "boolean"
@@ -152319,6 +152439,10 @@
                     "exclusiveMinimum": 0,
                     "maximum": 9007199254740991
                   },
+                  "browser": {
+                    "type": "string",
+                    "const": "edge"
+                  },
                   "name": {
                     "type": "string",
                     "maxLength": 60
@@ -152341,6 +152465,10 @@
                     "type": "integer",
                     "exclusiveMinimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "browser": {
+                    "type": "string",
+                    "const": "edge"
                   }
                 },
                 "required": [
@@ -152538,6 +152666,10 @@
                     "type": "string",
                     "maxLength": 40
                   },
+                  "left": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "organization": {
                     "type": "boolean",
                     "const": true
@@ -152553,9 +152685,77 @@
                     "type": "boolean",
                     "const": true
                   },
-                  "left": {
-                    "type": "boolean",
-                    "const": true
+                  "edge": {
+                    "type": "object",
+                    "properties": {
+                      "on": {
+                        "type": "boolean"
+                      },
+                      "link": {
+                        "type": "string",
+                        "enum": [
+                          "waiting",
+                          "connected",
+                          "closed",
+                          "no-extension",
+                          "other-version",
+                          "not-trusted",
+                          "other-profile",
+                          "no-profile",
+                          "no-key"
+                        ]
+                      },
+                      "profiles": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "name": {
+                              "type": "string",
+                              "maxLength": 60
+                            },
+                            "on": {
+                              "type": "boolean"
+                            },
+                            "open": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "on",
+                            "open"
+                          ]
+                        }
+                      },
+                      "adding": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "version": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "left": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "cannot": {
+                        "type": "string",
+                        "enum": [
+                          "no-edge",
+                          "not-listed"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "on"
+                    ]
                   }
                 },
                 "required": [
@@ -205039,6 +205239,10 @@
                                     "open-and-use"
                                   ]
                                 },
+                                "ownBrowser": {
+                                  "type": "string",
+                                  "const": "edge"
+                                },
                                 "signIn": {
                                   "type": "string",
                                   "minLength": 1,
@@ -223381,6 +223585,10 @@
                                   "away"
                                 ]
                               },
+                              "browser": {
+                                "type": "string",
+                                "const": "edge"
+                              },
                               "offer": {
                                 "type": "object",
                                 "properties": {
@@ -223470,6 +223678,10 @@
                           "chrome": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "ownBrowser": {
+                            "type": "string",
+                            "const": "edge"
                           },
                           "session": {
                             "type": "string"
@@ -231273,6 +231485,10 @@
                               "open",
                               "open-and-use"
                             ]
+                          },
+                          "ownBrowser": {
+                            "type": "string",
+                            "const": "edge"
                           },
                           "signIn": {
                             "type": "string",
@@ -268911,6 +269127,10 @@
                                   "away"
                                 ]
                               },
+                              "browser": {
+                                "type": "string",
+                                "const": "edge"
+                              },
                               "offer": {
                                 "type": "object",
                                 "properties": {
@@ -269000,6 +269220,10 @@
                           "chrome": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "ownBrowser": {
+                            "type": "string",
+                            "const": "edge"
                           },
                           "session": {
                             "type": "string"
@@ -270987,6 +271211,10 @@
               "type": "string",
               "maxLength": 40
             },
+            "left": {
+              "type": "boolean",
+              "const": true
+            },
             "organization": {
               "type": "boolean",
               "const": true
@@ -271002,9 +271230,77 @@
               "type": "boolean",
               "const": true
             },
-            "left": {
-              "type": "boolean",
-              "const": true
+            "edge": {
+              "type": "object",
+              "properties": {
+                "on": {
+                  "type": "boolean"
+                },
+                "link": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "connected",
+                    "closed",
+                    "no-extension",
+                    "other-version",
+                    "not-trusted",
+                    "other-profile",
+                    "no-profile",
+                    "no-key"
+                  ]
+                },
+                "profiles": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 60
+                      },
+                      "on": {
+                        "type": "boolean"
+                      },
+                      "open": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "on",
+                      "open"
+                    ]
+                  }
+                },
+                "adding": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "version": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "left": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "cannot": {
+                  "type": "string",
+                  "enum": [
+                    "no-edge",
+                    "not-listed"
+                  ]
+                }
+              },
+              "required": [
+                "on"
+              ]
             }
           },
           "required": [
@@ -271051,6 +271347,30 @@
                   "properties": {
                     "kind": {
                       "type": "string",
+                      "const": "on-edge"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "off-edge"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
                       "const": "add-profile"
                     }
                   },
@@ -271069,6 +271389,10 @@
                       "type": "integer",
                       "exclusiveMinimum": 0,
                       "maximum": 9007199254740991
+                    },
+                    "browser": {
+                      "type": "string",
+                      "const": "edge"
                     },
                     "on": {
                       "type": "boolean"
@@ -271092,6 +271416,10 @@
                       "exclusiveMinimum": 0,
                       "maximum": 9007199254740991
                     },
+                    "browser": {
+                      "type": "string",
+                      "const": "edge"
+                    },
                     "name": {
                       "type": "string",
                       "maxLength": 60
@@ -271114,6 +271442,10 @@
                       "type": "integer",
                       "exclusiveMinimum": 0,
                       "maximum": 9007199254740991
+                    },
+                    "browser": {
+                      "type": "string",
+                      "const": "edge"
                     }
                   },
                   "required": [
@@ -271296,6 +271628,10 @@
                       "type": "string",
                       "maxLength": 40
                     },
+                    "left": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "organization": {
                       "type": "boolean",
                       "const": true
@@ -271311,9 +271647,77 @@
                       "type": "boolean",
                       "const": true
                     },
-                    "left": {
-                      "type": "boolean",
-                      "const": true
+                    "edge": {
+                      "type": "object",
+                      "properties": {
+                        "on": {
+                          "type": "boolean"
+                        },
+                        "link": {
+                          "type": "string",
+                          "enum": [
+                            "waiting",
+                            "connected",
+                            "closed",
+                            "no-extension",
+                            "other-version",
+                            "not-trusted",
+                            "other-profile",
+                            "no-profile",
+                            "no-key"
+                          ]
+                        },
+                        "profiles": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "name": {
+                                "type": "string",
+                                "maxLength": 60
+                              },
+                              "on": {
+                                "type": "boolean"
+                              },
+                              "open": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "on",
+                              "open"
+                            ]
+                          }
+                        },
+                        "adding": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "version": {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        "left": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "cannot": {
+                          "type": "string",
+                          "enum": [
+                            "no-edge",
+                            "not-listed"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "on"
+                      ]
                     }
                   },
                   "required": [
@@ -271391,6 +271795,10 @@
                     "open",
                     "open-and-use"
                   ]
+                },
+                "browser": {
+                  "type": "string",
+                  "const": "edge"
                 }
               },
               "required": [

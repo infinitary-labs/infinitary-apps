@@ -1,4 +1,5 @@
 import type { KeymapSnapshot } from "@shared/keymap";
+import type { OwnBrowser } from "@shared/ownChrome/browsers";
 import type { FrameLibPins } from "@shared/plugins/frameLib";
 import type { ResourceMemory, ResourceMemoryGate } from "@shared/resources";
 import type { SecretsDesktop } from "@shared/secrets";
@@ -842,12 +843,15 @@ export type HostOwnTab = {
 
 /** How this computer's way to the person's own Chrome is made and ended, by the owner of their choice alone. */
 export type HostOwnChromeWay = {
-  /** Why it cannot be made here: no Google Chrome, or a build whose extension has no store page yet. */
-  cannot: () => "no-chrome" | "not-listed" | undefined;
+  /** Why it cannot be made here: that browser is not installed, or this build's extension has no store page yet. */
+  cannot: (browser: OwnBrowser) => "not-installed" | "not-listed" | undefined;
   /** The person's other programs can read the app's key to the extension on this computer. */
   keyOpen?: boolean;
-  /** Lets the extension find this app; again while it does is nothing. Throws `HostOwnChromeRefused` for a key the secret store holds back. */
+  /**
+   * Lets the extension in one browser find this app, and none in another; again while it does is nothing. Throws `HostOwnChromeRefused` for a key the secret store holds back.
+   */
   start: (asked: {
+    browser: OwnBrowser;
     /** No extension joined yet, so even a key the store holds back may be made again. */
     fresh: boolean;
     /** Whether an extension that proved itself is one the person joined. */
@@ -860,28 +864,28 @@ export type HostOwnChromeWay = {
     onRemoved: (tasks: string[]) => void;
   }) => Promise<void>;
   /**
-   * Nothing finds this app from then on. With `remove`, a joined extension takes itself out of Chrome first;
+   * Nothing finds this app from that browser from then on. With `remove`, a joined extension takes itself out of it first;
    * answers whether one was there to.
    */
-  stop: (how: { remove: boolean }) => Promise<boolean>;
+  stop: (how: { browser: OwnBrowser; remove: boolean }) => Promise<boolean>;
   /** One joined extension takes itself out of its Chrome profile, where that is open. */
   remove: (key: string) => Promise<void>;
-  /** The extension's store page, in the person's Chrome, which starts if it does not run. */
-  showStore: () => Promise<void>;
-  /** Starts the person's Chrome, on their click alone. */
-  openChrome: () => Promise<void>;
+  /** The extension's store page, in that browser of the person's, which starts if it does not run. */
+  showStore: (browser: OwnBrowser) => Promise<void>;
+  /** Starts that browser of the person's, on their click alone. */
+  openChrome: (browser: OwnBrowser) => Promise<void>;
 };
 
 /**
- * The person's own Chrome, through Infinitary's extension in it: tabs it
+ * The person's own Chrome or Edge, the one they turned on, through Infinitary's extension in it: tabs it
  * opens in the background and no others. It never starts Chrome, and its
  * pages refuse every read of a cookie or of a page's storage.
  */
 export type HostOwnChrome = {
   /** Whether a tab can open now. */
   ready: () => boolean;
-  /** Why none can open now, or nothing when one can. */
-  gap: () => Promise<HostOwnChromeGap | undefined>;
+  /** Why none can open in that browser now, or nothing when one can. */
+  gap: (browser: OwnBrowser) => Promise<HostOwnChromeGap | undefined>;
   /** Throws `HostOwnChromeRefused` when none could open. */
   open: (input: HostOwnChromeOpen) => Promise<HostBrowserPage>;
   /** The key of each extension joined now. */

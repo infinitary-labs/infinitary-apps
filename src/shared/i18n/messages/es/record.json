@@ -678,6 +678,8 @@
   "recordNoteHostBrowserControlReturned": "devolviste el control de su navegador",
   "recordNoteHostBrowserControlTaken": "tomaste el control de su navegador",
   "recordNoteHostBrowserDownloaded": "su navegador descargó {file} de {site}",
+  "recordNoteHostBrowserEdgeAllowed": "le permitiste usar {site} en tu propio Edge",
+  "recordNoteHostBrowserEdgeUsed": "usó {site} en tu propio Edge",
   "recordNoteHostBrowserFileAskedElsewhere": "su página pidió un archivo, que no puedes adjuntar en un navegador de otra computadora; devuelve el control y su tripulante podrá adjuntar uno desde su copia de trabajo",
   "recordNoteHostBrowserGone": "su navegador dejó de funcionar y se cerró",
   "recordNoteHostBrowserKeptProfileFailed": "su navegador no pudo abrir el perfil guardado, así que este inicio de sesión no se conservará para tareas posteriores",

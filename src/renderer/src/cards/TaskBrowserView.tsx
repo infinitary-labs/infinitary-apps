@@ -1382,6 +1382,7 @@ export function TaskBrowserView({
           key={chromeRule.site}
           taskId={taskId}
           rule={chromeRule}
+          own={fact.chrome?.browser}
           computer={computer}
           height={ASK_HEIGHT}
           off={offWords}
@@ -1633,7 +1634,7 @@ export function TaskBrowserView({
                 outline: "none",
               }}
             >
-              {letGo && <OwnChromeHeld computer={computer} />}
+              {letGo && <OwnChromeHeld own={fact.chrome} computer={computer} />}
               <canvas
                 ref={canvas}
                 aria-hidden={letGo || undefined}

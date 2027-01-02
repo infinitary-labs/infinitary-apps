@@ -19,7 +19,7 @@ Si el ordenador de trabajo está desconectado cuando el ordenador de casa desact
 
 El navegador se ejecuta en la computadora donde se ejecuta la tarea, y pertenece solo a esa tarea.
 Empieza vacío y sin sesión iniciada en nada, separado de tu propio navegador, así que no usa los inicios de sesión, el historial ni las contraseñas guardadas de tu propio navegador.
-Solo si activas [Tu propio Chrome](#your-own-chrome), las tareas de esa computadora abren sitios web en el Chrome que usas, con tu sesión iniciada.
+Solo si activas [Tu propio Chrome o Edge](#your-own-chrome-or-edge), las tareas de esa computadora abren sitios web en el Chrome o Edge que usas, con tu sesión iniciada.
 Cuando Google Chrome o Microsoft Edge está instalado en esa computadora, el navegador de la tarea se ejecuta en él, separado de la misma forma; si no, usa el de Infinitary.
 Google rechaza el inicio de sesión en un navegador integrado en una app, así que iniciar sesión en Google en el navegador de una tarea necesita Google Chrome en esa computadora; sin él, la línea bajo el campo de dirección lo dice.
 En una computadora que administra tu organización, su administrador puede exigir Chrome o Edge: entonces cada navegador empieza con un perfil nuevo bajo la política de navegador de la organización y, si ninguno se puede usar, el navegador no se abre, y el tripulante y la pestaña Navegador dicen por qué.
@@ -182,10 +182,10 @@ Un sitio de la lista se abre por https o http, desde cualquier página, como en 
 Nunca alcanza un programa que solo escucha dentro de la propia computadora.
 Un enlace a un sitio de la lista en una tarjeta o en su hilo también se abre en tu navegador predeterminado, por https o http ([Enlaces en una tarjeta](/es/cards-and-decisions/#links-in-a-card)).
 
-## Tu propio Chrome {#your-own-chrome}
+## Tu propio Chrome o Edge {#your-own-chrome-or-edge}
 
-Las tareas pueden abrir sitios web en el Google Chrome que ya usas, con tu sesión iniciada, en lugar de un navegador propio.
-Cada computadora tiene su propio interruptor, desactivado hasta que lo actives, en **Tu propio Chrome**, en Configuración → **Integraciones**.
+Las tareas pueden abrir sitios web en el Google Chrome o Microsoft Edge que ya usas, con tu sesión iniciada, en lugar de un navegador propio.
+Cada computadora tiene su propio interruptor, desactivado hasta que lo actives, en **Tu propio Chrome o Edge**, en Configuración → **Integraciones**.
 En las versiones estables, puedes usar el interruptor cuando la extensión de Infinitary esté en la Chrome Web Store.
 En las versiones alfa, puedes activarlo antes, pero es posible que la página de la tienda aún no permita instalar la extensión.
 
@@ -200,6 +200,11 @@ Mientras una tarea trabaja ahí, todas las ventanas de Chrome muestran una barra
 Las páginas que sirve un proyecto, tus sitios privados y los sitios web sin https se quedan en el navegador de Infinitary.
 Cuando Chrome está cerrado, las tareas también usan el navegador de Infinitary.
 Infinitary nunca inicia tu Chrome por su cuenta; una tarjeta que te pide iniciar sesión ofrece **Abrir Chrome**.
+
+Si Microsoft Edge está instalado, tiene su propio interruptor, **Usar mi propio Edge para las tareas**, y todo lo que esta página dice de tu propio Chrome vale también para él.
+Edge también toma la extensión de Chrome Web Store y te pregunta con sus propias palabras.
+Las tareas de una computadora usan un navegador a la vez: al activar uno se desactiva el otro, y se detienen todas las tareas que trabajan allí.
+Lo que permites en una tarjeta vale solo en el navegador que nombra.
 
 En el mismo recuadro están tus opciones:
 

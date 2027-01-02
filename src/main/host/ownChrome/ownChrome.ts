@@ -10,6 +10,7 @@ import {
   HostOwnChromeRefused,
   type HostPageEvents,
 } from "@core/host";
+import type { OwnBrowser } from "@shared/ownChrome/browsers";
 import { type Identity, openChannel } from "@shared/ownChrome/channel";
 import { FILE_BYTES, type FromExtension } from "@shared/ownChrome/wire";
 import { type ChromePage, driveChromePage, pictureFromStream } from "../chrome/chromePage";
@@ -45,6 +46,8 @@ export type OwnChromeOptions = {
   socket: string;
   platform: NodeJS.Platform;
   identity: () => Promise<Identity>;
+  /** The one browser whose extension may join. */
+  browser: OwnBrowser;
   /** Whether an extension that proved itself is one the person joined to this app. */
   trusts: (key: string) => boolean | Promise<boolean>;
   /** Whether tabs open in this one, of those joined; the first to join without it. */
@@ -132,6 +135,7 @@ export function createOwnChrome(options: OwnChromeOptions): OwnChromeEngine {
     const channel = openChannel({
       end: "app",
       identity,
+      browser: options.browser,
       trusts: options.trusts,
       post: (message) => socket.write(nativeFrame(message)),
       onOpen: (open) => {
@@ -144,7 +148,8 @@ export function createOwnChrome(options: OwnChromeOptions): OwnChromeEngine {
       },
       onMessage: (message) => links.get(socket)?.receive(message as FromExtension),
       onRefused: ({ reason, message }) => {
-        if (reason !== "not-proved") {
+        // One in the person's other browser says nothing of this one.
+        if (reason !== "not-proved" && reason !== "other-browser") {
           turnedAway = reason;
           options.onChange?.();
         }
@@ -411,7 +416,7 @@ export function createOwnChrome(options: OwnChromeOptions): OwnChromeEngine {
         close();
         throw new Error("the tab closed as it opened");
       }
-      if (first) page.page.engine = { kind: "chrome", version };
+      if (first) page.page.engine = { kind: options.browser, version };
       page.page.storage = NO_STORAGE;
       page.page.session = NO_STORAGE;
       page.page.own = {

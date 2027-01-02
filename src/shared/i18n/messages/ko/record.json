@@ -632,6 +632,8 @@
   "recordNoteHostBrowserControlReturned": "선장님이 브라우저 제어를 돌려줬어요",
   "recordNoteHostBrowserControlTaken": "선장님이 브라우저 제어를 넘겨받았어요",
   "recordNoteHostBrowserDownloaded": "브라우저가 {site}에서 {file}을(를) 내려받았어요",
+  "recordNoteHostBrowserEdgeAllowed": "선장님의 Edge에서 {site} 사용을 허용했어요",
+  "recordNoteHostBrowserEdgeUsed": "선장님의 Edge에서 {site}을(를) 사용했어요",
   "recordNoteHostBrowserFileAskedElsewhere": "페이지가 파일을 요청했지만, 다른 컴퓨터의 브라우저에는 선장님이 파일을 첨부할 수 없어요. 제어를 돌려주면 선원이 작업 사본에서 파일을 첨부할 수 있어요",
   "recordNoteHostBrowserGone": "브라우저가 작동을 멈춰서 닫았어요",
   "recordNoteHostBrowserKeptProfileFailed": "브라우저가 보관된 프로필을 열지 못해서 이 로그인은 이후 작업에 남지 않아요",

@@ -1205,7 +1205,7 @@ export class CardActions {
           if (effect.ownChrome && effect.savedSite)
             return this.browsers.grantOwnChromeFromCard(
               card,
-              { site: effect.savedSite, act: effect.ownChrome },
+              { site: effect.savedSite, act: effect.ownChrome, browser: effect.ownBrowser },
               told,
             );
           return effect.savedSignIn

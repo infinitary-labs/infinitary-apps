@@ -137,7 +137,12 @@ export class EndedBrowsers {
       at: Date.now(),
       session: this.core.session,
       generation: browser.generation,
-      ...(browser.own && why === "captain" ? { chrome: true as const } : {}),
+      ...(browser.own && why === "captain"
+        ? {
+            chrome: true as const,
+            ...(browser.ownBrowser === "edge" ? { ownBrowser: browser.ownBrowser } : {}),
+          }
+        : {}),
     };
     this.ended.set(taskId, ended);
     // Kept with the task, so a restart can still open it again; never once it closed.

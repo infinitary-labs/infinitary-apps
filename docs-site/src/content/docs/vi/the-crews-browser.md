@@ -19,7 +19,7 @@ Nếu máy tính làm việc mất kết nối khi máy tính chính tắt trìn
 
 Trình duyệt chạy trên máy tính nơi tác vụ chạy, và thuộc về riêng tác vụ đó.
 Nó bắt đầu trống và chưa đăng nhập vào đâu cả, tách biệt với trình duyệt của bạn, nên không dùng các đăng nhập, lịch sử hay mật khẩu đã lưu của trình duyệt của bạn.
-Chỉ khi bạn bật [Chrome của riêng bạn](#your-own-chrome), các tác vụ trên máy tính đó mới mở trang web trong Chrome bạn đang dùng, với đăng nhập của bạn.
+Chỉ khi bạn bật [Chrome hoặc Edge của riêng bạn](#your-own-chrome-or-edge), các tác vụ trên máy tính đó mới mở trang web trong Chrome hoặc Edge bạn đang dùng, với đăng nhập của bạn.
 Khi Google Chrome hoặc Microsoft Edge được cài trên máy tính đó, trình duyệt của tác vụ chạy trong đó, cũng tách biệt như vậy; nếu không, nó dùng trình duyệt riêng của Infinitary.
 Google từ chối đăng nhập trong trình duyệt tích hợp vào ứng dụng, nên muốn đăng nhập Google trong trình duyệt của tác vụ thì máy tính đó cần có Google Chrome; nếu không có, dòng bên dưới ô địa chỉ sẽ cho biết.
 Trên máy tính do tổ chức của bạn quản lý, quản trị viên có thể yêu cầu dùng Chrome hoặc Edge: khi đó mỗi trình duyệt khởi động với một hồ sơ mới theo chính sách trình duyệt của tổ chức, và nếu không dùng được cái nào, trình duyệt không mở, đồng thời thủy thủ và thẻ Trình duyệt cho biết lý do.
@@ -182,10 +182,10 @@ Một trang đã liệt kê mở qua https hoặc http, từ bất kỳ trang n�
 Nó không bao giờ đến được một chương trình chỉ lắng nghe bên trong chính máy tính đó.
 Một liên kết đến trang đã liệt kê trong thẻ hoặc trong chuỗi trao đổi của thẻ cũng mở trong trình duyệt mặc định của bạn, qua https hoặc http ([Liên kết trong thẻ](/vi/cards-and-decisions/#links-in-a-card)).
 
-## Chrome của riêng bạn {#your-own-chrome}
+## Chrome hoặc Edge của riêng bạn {#your-own-chrome-or-edge}
 
-Các tác vụ có thể mở trang web trong Google Chrome bạn vẫn dùng, với đăng nhập của bạn, thay cho một trình duyệt của riêng chúng.
-Mỗi máy tính có công tắc riêng, tắt cho đến khi bạn bật, nằm dưới **Chrome của riêng bạn** trong Cài đặt → **Tích hợp**.
+Các tác vụ có thể mở trang web trong Google Chrome hoặc Microsoft Edge bạn vẫn dùng, với đăng nhập của bạn, thay cho một trình duyệt của riêng chúng.
+Mỗi máy tính có công tắc riêng, tắt cho đến khi bạn bật, nằm dưới **Chrome hoặc Edge của riêng bạn** trong Cài đặt → **Tích hợp**.
 Trong các bản ổn định, công tắc dùng được khi tiện ích Infinitary có trên Cửa hàng Chrome trực tuyến.
 Trong các bản alpha, bạn có thể bật công tắc sớm hơn, nhưng trang cửa hàng có thể chưa cho cài đặt tiện ích.
 
@@ -200,6 +200,11 @@ Khi một tác vụ làm việc ở đó, mọi cửa sổ Chrome hiện một t
 Các trang do dự án phục vụ, trang riêng tư của bạn và trang web không có https vẫn ở trong trình duyệt riêng của Infinitary.
 Khi Chrome đang đóng, các tác vụ cũng dùng trình duyệt riêng của Infinitary.
 Infinitary không bao giờ tự khởi động Chrome của bạn; thẻ nhờ bạn đăng nhập sẽ đưa ra **Mở Chrome**.
+
+Nếu Microsoft Edge đã được cài, nó có công tắc riêng, **Dùng Edge của riêng tôi cho tác vụ**, và mọi điều trang này nói về Chrome của riêng bạn cũng đúng với nó.
+Edge cũng lấy tiện ích từ Chrome Web Store và hỏi bạn bằng lời của chính nó.
+Các tác vụ trên một máy tính chỉ dùng một trình duyệt mỗi lúc: bật cái này thì cái kia tắt, và mọi tác vụ đang làm việc ở đó dừng lại.
+Điều bạn cho phép trên một thẻ chỉ có hiệu lực trong trình duyệt mà thẻ nêu tên.
 
 Cũng trong ô đó, bạn chọn:
 

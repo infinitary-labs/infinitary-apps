@@ -14,6 +14,7 @@ import { press, textOf, until } from "../../../../tests/helpers/chromeEngineSite
 import {
   builtExtension,
   ON_SCREEN,
+  OWN_BROWSER,
   type OwnChromeRig,
   ownChromeProgram,
   ownChromeRig,
@@ -32,6 +33,7 @@ import {
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
 import { harness } from "../../../../tests/helpers/taskBrowserStandIn";
 import type { HostBrowserPage, HostOwnChromeOpen } from "../../../core/host";
+import { otherOwnBrowser, ownBrowserName } from "../../../shared/ownChrome/browsers";
 import {
   type Identity,
   identityOf,
@@ -50,6 +52,9 @@ import { OwnChromeLink } from "./ownChromeLink";
  * asked. Infinitary's own browser is a stand-in, so whatever reaches the
  * site came from the person's Chrome.
  */
+
+/** What the task is told the person's browser is. */
+const NAME = ownBrowserName(OWN_BROWSER);
 
 vi.setConfig({ testTimeout: 60_000 });
 serveOwnChromeSite();
@@ -83,6 +88,7 @@ function tasks(rig: OwnChromeRig, workingCopy?: string, ownWindow = false) {
     ...(workingCopy ? { workingCopy } : {}),
     ownChrome: {
       uses: () => true,
+      browser: () => OWN_BROWSER,
       asksFirst: () => sites,
       allowed: (taskId, site) => yes.has(`${taskId} ${site}`),
       title: (taskId) => `${taskId} Read the news`,
@@ -303,7 +309,7 @@ describe.skipIf(!ownChromeProgram)("a task's pages in the person's own Chrome", 
     const { open, recorded } = await ownOpening({ popups: true, downloads });
     const page = await rig.app.open(open);
     await page.load(`${NEWS}/next`);
-    expect(page.engine).toMatchObject({ kind: "chrome" });
+    expect(page.engine).toMatchObject({ kind: OWN_BROWSER });
     await expect(page.storage.read()).rejects.toThrow("gives no cookie and no storage");
     await page.load(`${NEWS}/ways`);
     await press(page, "Blank", "link");
@@ -360,7 +366,7 @@ describe.skipIf(!ownChromeProgram)("a task's pages in the person's own Chrome", 
     for (const [name, text] of await Promise.all(routes)) {
       const stays = ["Blank", "Ping", "Window", "Form to a new window"].includes(name);
       // A page's own move goes on in Infinitary's own browser; anything else of it is refused where it is.
-      expect(text.includes("is kept out of the captain's own Chrome"), name).toBe(!stays);
+      expect(text.includes(`is kept out of the captain's own ${NAME}`), name).toBe(!stays);
     }
     await browsers.forTask("parts").navigate({ url: `${NEWS}/parts` });
     await until(() => ran("socket", "worker-socket"));
@@ -425,14 +431,14 @@ describe.skipIf(!ownChromeProgram)("a task's pages in the person's own Chrome", 
     const { browsers, fresh } = tasks(rig);
     const why = async (task: string) =>
       (await browsers.forTask(task).navigate({ url: `${NEWS}/next` })).text;
-    expect(await why("closed")).toContain("the captain's own Chrome is not open");
+    expect(await why("closed")).toContain(`the captain's own ${NAME} is not open`);
     // No try of a task's starts it.
     await expect(rig.person()).rejects.toThrow("is not open");
     await rig.startChrome({ extension: false, gap: "no-extension" });
     expect(await why("bare")).toContain("extension is not answering");
     await rig.quitChrome();
     await rig.startChrome();
-    expect(await why("ended")).toContain("in the captain's own Chrome");
+    expect(await why("ended")).toContain(`in the captain's own ${NAME}`);
     const person = await rig.person();
     await person.inExtension(
       "chrome.tabs.query({}).then((tabs) => chrome.tabs.remove(tabs.find(({ groupId }) => groupId >= 0).id))",
@@ -450,7 +456,7 @@ describe.skipIf(!ownChromeProgram)("a task's pages in the person's own Chrome", 
     await rig.quitChrome();
     expect((await sent).text).toContain("what it did is unknown");
     await until(() => browsers.fact("quits")?.state === "stopped" || undefined);
-    expect(await why("quits")).toContain("the captain's own Chrome is not open");
+    expect(await why("quits")).toContain(`the captain's own ${NAME} is not open`);
     expect(fresh).toHaveLength(4);
     expect(web.asked.filter((each) => each.includes("/never-answers"))).toHaveLength(1);
   });
@@ -587,6 +593,7 @@ describe.skipIf(!ownChromeProgram)("a task's pages in the person's own Chrome", 
       const posing = openChannel({
         end: "extension",
         identity: await identityOf(await newIdentityKeys(false)),
+        browser: OWN_BROWSER,
         trusts: () => true,
         post: say,
         onOpen: () => undefined,
@@ -659,6 +666,20 @@ describe.skipIf(!ownChromeProgram)("a task's pages in the person's own Chrome", 
     await expect(rig.app.open(open)).rejects.toThrow("not-trusted");
   });
 
+  // Edge reads what is registered for Chrome too, so what starts the relay may be the browser that is off.
+  it("open in no browser but the one the person turned on, whose relay the other found", async () => {
+    const asked: string[] = [];
+    const rig = await ownChromeRig({
+      on: otherOwnBrowser(OWN_BROWSER),
+      trusts: (key) => asked.push(key) > 0,
+    });
+    await rig.startChrome({ gap: "no-extension" });
+    await until(() => rig.log.some((line) => line.includes("other-browser")) || undefined);
+    const { open } = await ownOpening();
+    await expect(rig.app.open(open)).rejects.toThrow("no-extension");
+    expect(asked).toEqual([]);
+  });
+
   it("take no key that would let a page past a certificate Chrome refused", async () => {
     const rig = await ownChromeRig();
     await rig.startChrome();
@@ -721,6 +742,7 @@ async function ownEnd(rig: OwnChromeRig, identity: Identity) {
       const channel = openChannel({
         end: "app",
         identity,
+        browser: OWN_BROWSER,
         trusts: () => true,
         post: (message) => void (socket.writable && socket.write(nativeFrame(message))),
         onOpen: (way) => {

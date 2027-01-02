@@ -1,6 +1,7 @@
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { Said } from "@shared/i18n/said";
+import type { OwnBrowser } from "@shared/ownChrome/browsers";
 import type {
   TaskBrowserAskKind,
   TaskBrowserControl,
@@ -246,6 +247,8 @@ export type Browser = {
   kept?: true;
   /** Its pages are tabs in the person's own Chrome (docs/task-browser.md, "The person's own Chrome"). */
   own?: true;
+  /** Which of the person's own they are in, while `own`. */
+  ownBrowser?: OwnBrowser;
   /** What its crewmate was last told of why a page is, or is not, in the person's Chrome. */
   ownSaid?: string;
   /** Why the person's Chrome did not take its page as it last opened one. */

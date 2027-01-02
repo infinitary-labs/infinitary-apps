@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { expect } from "@playwright/test";
 import { buildChromeExtension } from "../../scripts/build-chrome-extension";
 import { hostEnv } from "../../src/core/hostEnv";
+import type { OwnBrowser } from "../../src/shared/ownChrome/browsers";
 import { EXTENSION_ID } from "../../src/shared/ownChrome/wire";
 import { chromiumTempEnv } from "../helpers/browserChromiumTemp";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -16,19 +17,32 @@ import { scratchDir } from "../helpers/scratchDirs";
  * the extension built from this source in every profile it opens, and the
  * websites it reaches. Nobody's own Chrome is touched, so the program is named by
  * `INFINITARY_TEST_OWN_CHROME`, and the journey holds no test without it.
+ * Where `INFINITARY_TEST_OWN_BROWSER` is `edge`, that program is Microsoft Edge.
  */
 export const PERSONS_CHROME = process.env.INFINITARY_TEST_OWN_CHROME;
+
+/** The browser that program is. */
+export const PERSONS_BROWSER: OwnBrowser =
+  process.env.INFINITARY_TEST_OWN_BROWSER === "edge" ? "edge" : "chrome";
 
 /** Whether its windows are drawn: Chrome opens a second profile only then. */
 export const DRAWN = process.env.INFINITARY_TEST_OWN_CHROME_WINDOW === "1";
 
 const WINDOWS = process.platform === "win32";
 
-/** Where Chrome keeps its profiles in a home, by system. */
-const PROFILES = {
-  darwin: "Library/Application Support/Google/Chrome",
-  win32: "Google/Chrome/User Data",
-} as Partial<Record<NodeJS.Platform, string>>;
+/** Where each keeps its profiles in a home, by system. */
+const PROFILES: Record<OwnBrowser, Partial<Record<NodeJS.Platform, string>> & { linux: string }> = {
+  chrome: {
+    darwin: "Library/Application Support/Google/Chrome",
+    win32: "Google/Chrome/User Data",
+    linux: ".config/google-chrome",
+  },
+  edge: {
+    darwin: "Library/Application Support/Microsoft Edge",
+    win32: "Microsoft/Edge/User Data",
+    linux: ".config/microsoft-edge",
+  },
+};
 
 type Target = { targetId: string; type: string; url: string; browserContextId?: string };
 
@@ -70,7 +84,8 @@ export async function personsOwnChrome() {
   const home = scratchDir("own-chrome-home-");
   const extension = join(home, "extension");
   await buildChromeExtension(extension);
-  const profiles = join(home, PROFILES[process.platform] ?? ".config/google-chrome");
+  const places = PROFILES[PERSONS_BROWSER];
+  const profiles = join(home, places[process.platform] ?? places.linux);
   mkdirSync(profiles, { recursive: true });
   const words = [
     `--user-data-dir=${profiles}`,

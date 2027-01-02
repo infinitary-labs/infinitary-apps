@@ -1,11 +1,12 @@
 import * as m from "@shared/i18n/messages.generated";
-import type { OwnChromeView } from "@shared/ownChrome/setting";
+import { OWN_CHROME_LINKS, type OwnChromeView } from "@shared/ownChrome/setting";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
   drawnChange,
   OwnChromeComputerView,
   ownChromeCannotHoldOf,
+  ownChromeChoiceOf,
   ownChromeLabelOf,
   ownChromeStatusOf,
 } from "./OwnChromeSection";
@@ -90,25 +91,33 @@ describe("the person's own Chrome, in Settings", () => {
   it("says in one line what the choice does now", () => {
     const say = (view: Partial<OwnChromeView>) =>
       ownChromeStatusOf({ ...ON, ...view }, "Kitchen Mac", NAMES);
-    expect(say({})).toBe(m.settingsOwnChromeAll({ computer: "Kitchen Mac" }));
+    expect(say({})).toBe(m.settingsOwnChromeAll({ browser: "Chrome", computer: "Kitchen Mac" }));
     expect(say({ asksFirst: ["a.example"] })).toBe(
-      m.settingsOwnChromeAskOne({ site: "a.example" }),
+      m.settingsOwnChromeAskOne({ browser: "Chrome", site: "a.example" }),
     );
-    expect(say({ asksFirst: ["a.example", "b.example"] })).toBe(m.settingsOwnChromeAskSome());
+    expect(say({ asksFirst: ["a.example", "b.example"] })).toBe(
+      m.settingsOwnChromeAskSome({ browser: "Chrome" }),
+    );
     expect(say({ useOn: ["web"] })).toBe(m.settingsOwnChromeProjects({ projects: "Web shop" }));
-    expect(say({ useOn: [] })).toBe(m.settingsOwnChromeProjectsNone());
-    expect(say({ link: "closed" })).toBe(m.settingsOwnChromeClosed({ computer: "Kitchen Mac" }));
-    expect(say({ link: "no-key" })).toBe(m.settingsOwnChromeNoKey());
-    expect(say({ on: false, left: true })).toBe(m.settingsOwnChromeLeft());
+    expect(say({ useOn: [] })).toBe(m.settingsOwnChromeProjectsNone({ browser: "Chrome" }));
+    expect(say({ link: "closed" })).toBe(
+      m.settingsOwnChromeClosed({ browser: "Chrome", computer: "Kitchen Mac" }),
+    );
+    expect(say({ link: "no-key" })).toBe(m.settingsOwnChromeNoKey({ browser: "Chrome" }));
+    expect(say({ on: false, left: true })).toBe(m.settingsOwnChromeLeft({ browser: "Chrome" }));
     expect(say({ on: false, cannot: "not-listed" })).toBe(m.settingsOwnChromeNotListed());
-    expect(ownChromeLabelOf(ON)).toBe(m.settingsOwnChromeLabelConnected({ version: "143" }));
+    expect(ownChromeLabelOf(ON)).toBe(
+      m.settingsOwnChromeLabelConnected({ browser: "Chrome", version: "143" }),
+    );
   });
 
   // docs/task-browser.md, "The app's key": where other programs can read the key, the consent says so.
   it("says in the consent where other programs can read the app's key", () => {
-    expect(ownChromeCannotHoldOf(OFF)).not.toContain(m.settingsOwnChromeCannotHoldKey());
+    expect(ownChromeCannotHoldOf(OFF)).not.toContain(
+      m.settingsOwnChromeCannotHoldKey({ browser: "Chrome" }),
+    );
     expect(ownChromeCannotHoldOf({ ...OFF, keyOpen: true })).toContain(
-      m.settingsOwnChromeCannotHoldKey(),
+      m.settingsOwnChromeCannotHoldKey({ browser: "Chrome" }),
     );
   });
 
@@ -120,5 +129,72 @@ describe("the person's own Chrome, in Settings", () => {
     expect(
       drawnChange(listed, { kind: "ask-first", site: "b.example", ask: false }).asksFirst,
     ).toEqual([]);
+  });
+
+  // docs/task-browser.md, "Chrome or Edge": one box, a switch for each that is installed there.
+  it("has a switch for each of the two that is installed there, and Chrome's where neither is", () => {
+    const switches = (view: OwnChromeView) =>
+      [
+        ...render(view).matchAll(
+          /role="switch"[^>]*aria-label="([^"]*)"|aria-label="([^"]*)"[^>]*role="switch"/g,
+        ),
+      ].map((found) => found[1] ?? found[2]);
+    const chrome = m.settingsOwnChromeUse({ browser: "Chrome" });
+    const edge = m.settingsOwnChromeUse({ browser: "Edge" });
+    expect(switches(OFF)).toEqual([chrome]);
+    expect(switches({ ...OFF, edge: { on: false } })).toEqual([chrome, edge]);
+    expect(switches({ ...OFF, edge: { on: false, cannot: "no-edge" } })).toEqual([chrome]);
+    expect(switches({ ...OFF, cannot: "no-chrome", edge: { on: false } })).toEqual([edge]);
+    const none: OwnChromeView = {
+      ...OFF,
+      cannot: "no-chrome",
+      edge: { on: false, cannot: "no-edge" },
+    };
+    expect(switches(none)).toEqual([chrome]);
+    expect(ownChromeStatusOf(none, "Kitchen Mac", NAMES)).toBe(
+      m.settingsOwnChromeNoChrome({ browser: "Google Chrome" }),
+    );
+  });
+
+  it("names Edge in every line while Edge is the one that is on", () => {
+    const view: OwnChromeView = {
+      ...OFF,
+      edge: { on: true, link: "connected", version: "159.0.4402.55", profiles: [] },
+    };
+    const say = (link: NonNullable<OwnChromeView["link"]>) =>
+      ownChromeStatusOf({ ...view, edge: { on: true, link } }, "Kitchen Mac", NAMES);
+    expect(ownChromeLabelOf(view, "edge")).toBe(
+      m.settingsOwnChromeLabelConnected({ browser: "Edge", version: "159" }),
+    );
+    expect(ownChromeLabelOf(view, "chrome")).toBe(m.settingsOwnChromeLabelOff());
+    expect(render(view)).toContain("data-own-chrome-tabs");
+    expect(say("waiting")).toBe(m.settingsOwnEdgeWaiting());
+    for (const link of OWN_CHROME_LINKS.filter((each) => each !== "waiting"))
+      expect(say(link), link).not.toContain("Chrome");
+  });
+
+  it("says in the consent that the other one goes off, only where it is on", () => {
+    const other = m.settingsOwnChromeInstead({ other: "Chrome" });
+    expect(ownChromeChoiceOf(ON, "edge")).toContain(other);
+    expect(ownChromeChoiceOf(OFF, "edge")).not.toContain(other);
+  });
+
+  it("draws a press about Edge on Edge's part alone", () => {
+    const profiles = [{ id: 1, on: true, open: true }];
+    const view: OwnChromeView = {
+      ...OFF,
+      left: true,
+      edge: { on: true, link: "connected", profiles },
+    };
+    expect(drawnChange(view, { kind: "off-edge" })).toEqual({
+      ...OFF,
+      left: true,
+      edge: { on: false },
+    });
+    expect(
+      drawnChange(view, { kind: "use-profile", id: 1, on: false, browser: "edge" }).edge?.profiles,
+    ).toEqual([{ id: 1, on: false, open: true }]);
+    expect(drawnChange(view, { kind: "add-profile" })).toMatchObject({ edge: { adding: true } });
+    expect(drawnChange(view, { kind: "on-edge" })).toEqual(view);
   });
 });

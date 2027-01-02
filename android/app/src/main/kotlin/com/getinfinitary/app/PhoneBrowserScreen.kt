@@ -317,7 +317,7 @@ internal fun PhoneBrowserScreen(opening: PhoneBrowserOpening, session: PhoneSess
                         page, held = state.drives && fact.dialog == null && !typing && !returning && !asking, keyboard = keyboard, zoomed = zoomed,
                         modifier = Modifier.fillMaxSize(), onKeyboard = { keyboard = it }, onZoomed = { zoomed = it }, onShortcut = ::keys,
                     )
-                    if (fact.letGo) LetGo(page.place, Modifier.align(Alignment.Center)) else Loading(page, session, Modifier.align(Alignment.Center))
+                    if (fact.letGo) LetGo(fact.ownBrowser, page.place, Modifier.align(Alignment.Center)) else Loading(page, session, Modifier.align(Alignment.Center))
                     val dialog = fact.dialog
                     if (state.drives && dialog != null) key(dialog.id) { PageDialog(dialog, page, session) }
                 }
@@ -513,7 +513,7 @@ private fun Lines(page: PhoneBrowserPage, fact: PhoneBrowserFact, state: PhoneBr
     if (fact.letGo) line(PhoneMessages.`cardBrowserChromeHeld`(), "browser-chrome-held")
     else if (fact.held && !fact.own) line(PhoneMessages.`cardBrowserCrewmateCannotSee`(), "browser-hidden")
     fact.chromeRule?.let { rule ->
-        Line(PhoneMessages.`cardBrowserChromeRule`(`computer` = page.place, `site` = rule.site), "browser-chrome-rule") {
+        Line(PhoneMessages.`cardBrowserChromeRule`(`browser` = fact.ownBrowser, `computer` = page.place, `site` = rule.site), "browser-chrome-rule") {
             val enabled = !state.busy && changes
             fun pick(ask: Boolean) { if (ask != rule.asks) session.launch { page.askFirst(rule.site, ask) } }
             Rule(PhoneMessages.`cardBrowserRuleAsk`(), rule.asks, "browser-chrome-rule-ask", enabled) { pick(true) }
@@ -524,8 +524,8 @@ private fun Lines(page: PhoneBrowserPage, fact: PhoneBrowserFact, state: PhoneBr
 
 /** What stands in the page's place while the person has its tab in their own Chrome. */
 @Composable
-private fun LetGo(computer: String, modifier: Modifier = Modifier) = Text(
-    PhoneMessages.`cardBrowserChromeHeldPage`(`computer` = computer), style = PhoneFonts.callout, color = LocalPalette.current.text, textAlign = TextAlign.Center,
+private fun LetGo(browser: String, computer: String, modifier: Modifier = Modifier) = Text(
+    PhoneMessages.`cardBrowserChromeHeldPage`(`browser` = browser, `computer` = computer), style = PhoneFonts.callout, color = LocalPalette.current.text, textAlign = TextAlign.Center,
     modifier = modifier.padding(PhoneTheme.space4).testTag("browser-chrome-page"),
 )
 
@@ -897,7 +897,7 @@ internal fun PhoneBrowserTab(session: PhoneSession, task: String, covered: Boole
                     factory = { PhoneBrowserGlassView(it, page, takesInput = false).apply { importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO } },
                     onRelease = { it.stop() }, modifier = Modifier.fillMaxSize(),
                 )
-                if (fact.letGo) LetGo(page.place) else Loading(page, session, Modifier)
+                if (fact.letGo) LetGo(fact.ownBrowser, page.place) else Loading(page, session, Modifier)
             }
         } else {
             state.refusal?.let { Text(it, style = quiet, color = palette.warning) }

@@ -19,7 +19,7 @@ Ist der Arbeitscomputer nicht verbunden, wenn der Heimcomputer die Aufgabenbrows
 
 Der Browser läuft auf dem Computer, auf dem die Aufgabe läuft, und gehört genau zu dieser einen Aufgabe.
 Er startet leer und bei nichts angemeldet und ist von deinem eigenen Browser getrennt, sodass er keine Anmeldungen, keinen Verlauf und keine gespeicherten Passwörter deines eigenen Browsers nutzt.
-Nur wenn du [Dein eigenes Chrome](#your-own-chrome) einschaltest, öffnen Aufgaben auf diesem Computer Websites in dem Chrome, das du nutzt, angemeldet als du.
+Nur wenn du [Dein eigenes Chrome oder Edge](#your-own-chrome-or-edge) einschaltest, öffnen Aufgaben auf diesem Computer Websites in dem Chrome oder Edge, das du nutzt, angemeldet als du.
 Ist auf diesem Computer Google Chrome oder Microsoft Edge installiert, läuft der Browser der Aufgabe darin, auf dieselbe Weise getrennt; sonst nutzt er den von Infinitary.
 Google lehnt die Anmeldung in einem Browser ab, der in eine App eingebaut ist; für eine Google-Anmeldung im Browser einer Aufgabe braucht dieser Computer daher Google Chrome, und ohne Chrome sagt das die Zeile unter dem Adressfeld.
 Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator Chrome oder Edge vorschreiben: Dann startet jeder Browser mit einem frischen Profil unter der Browserrichtlinie der Organisation, und ist keiner nutzbar, öffnet sich der Browser nicht, und das Crewmitglied und der Browser-Tab sagen, warum.
@@ -182,10 +182,10 @@ Eine eingetragene Website öffnet sich über https oder http, von jeder Seite au
 Sie erreicht nie ein Programm, das nur innerhalb des Computers selbst lauscht.
 Ein Link zu einer eingetragenen Website in einer Karte oder ihrem Verlauf öffnet sich ebenfalls in deinem Standardbrowser, über https oder http ([Links in einer Karte](/de/cards-and-decisions/#links-in-a-card)).
 
-## Dein eigenes Chrome {#your-own-chrome}
+## Dein eigenes Chrome oder Edge {#your-own-chrome-or-edge}
 
-Aufgaben können Websites in dem Google Chrome öffnen, das du ohnehin nutzt, angemeldet als du, statt in einem eigenen Browser.
-Jeder Computer hat seinen eigenen Schalter, der aus ist, bis du ihn einschaltest: unter **Dein eigenes Chrome** in den Einstellungen → **Integrationen**.
+Aufgaben können Websites in dem Google Chrome oder Microsoft Edge öffnen, das du ohnehin nutzt, angemeldet als du, statt in einem eigenen Browser.
+Jeder Computer hat seinen eigenen Schalter, der aus ist, bis du ihn einschaltest: unter **Dein eigenes Chrome oder Edge** in den Einstellungen → **Integrationen**.
 In stabilen Versionen kannst du den Schalter nutzen, sobald die Infinitary-Erweiterung im Chrome Web Store verfügbar ist.
 In Alpha-Versionen kannst du ihn schon vorher einschalten, aber die Store-Seite bietet die Installation möglicherweise noch nicht an.
 
@@ -200,6 +200,11 @@ Solange eine Aufgabe dort arbeitet, zeigt jedes Chrome-Fenster eine Leiste, dass
 Seiten, die ein Projekt bereitstellt, deine privaten Websites und Websites ohne https bleiben in Infinitarys eigenem Browser.
 Auch wenn Chrome geschlossen ist, nutzen Aufgaben Infinitarys eigenen Browser.
 Infinitary startet dein Chrome nie von selbst; eine Karte, die dich um eine Anmeldung bittet, bietet **Chrome öffnen** an.
+
+Ist Microsoft Edge installiert, hat es einen eigenen Schalter, **Mein eigenes Edge für Aufgaben nutzen**, und alles, was auf dieser Seite über dein eigenes Chrome steht, gilt auch dafür.
+Auch Edge holt die Erweiterung aus dem Chrome Web Store und fragt dich in eigenen Worten.
+Aufgaben auf einem Computer nutzen immer nur einen Browser: Schaltest du den einen ein, geht der andere aus, und jede Aufgabe, die dort arbeitet, stoppt.
+Was du auf einer Karte erlaubst, gilt nur in dem Browser, den sie nennt.
 
 Im selben Feld triffst du deine Auswahl:
 

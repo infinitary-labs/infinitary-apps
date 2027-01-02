@@ -478,17 +478,21 @@ import Testing
             return read
         }
         func said(_ fact: PhoneBrowserFact) -> String? { PhoneBrowserWords.notice(fact, driver: "crewmate", place: "Studio") }
-        #expect(said(try read(nil, "in")) == PhoneMessages.cardBrowserChromeIn(computer: "Studio"))
+        #expect(said(try read(nil, "in")) == PhoneMessages.cardBrowserChromeIn(browser: "Chrome", computer: "Studio"))
         #expect(said(try read(nil, "asks")) == PhoneMessages.cardBrowserChromeOutAsks(site: "accounts.example.com"))
-        #expect(said(try read(nil, "stopped")) == PhoneMessages.cardBrowserChromeOutStopped())
-        #expect(said(try read(nil, "closed")) == PhoneMessages.cardBrowserChromeOutClosed(computer: "Studio"))
-        #expect(said(try read(nil, "away")) == PhoneMessages.cardBrowserChromeOutAway(computer: "Studio"))
+        #expect(said(try read(nil, "stopped")) == PhoneMessages.cardBrowserChromeOutStopped(browser: "Chrome"))
+        #expect(said(try read(nil, "closed")) == PhoneMessages.cardBrowserChromeOutClosed(browser: "Chrome", computer: "Studio"))
+        #expect(said(try read(nil, "away")) == PhoneMessages.cardBrowserChromeOutAway(browser: "Chrome", computer: "Studio"))
         #expect(said(try read(nil, "out")) == nil)
         #expect(said(try read(nil, "asks", ["kept": .bool(true)])) == nil)
         let held = try read("captain", "in", ["canHide": .bool(true)])
         #expect(held.letGo && held.held && !held.drives && !held.canHide && said(held) == nil)
         let stopped = try #require(PhoneBrowserFact(.object(["state": .string("stopped"), "stopped": .string("captain"), "chrome": .bool(true)])))
-        #expect(PhoneBrowserWords.stopped(stopped).detail == PhoneMessages.cardBrowserChromeStopped())
+        #expect(PhoneBrowserWords.stopped(stopped).detail == PhoneMessages.cardBrowserChromeStopped(browser: "Chrome"))
+        let edge = try #require(PhoneBrowserFact(.object(["state": .string("stopped"), "stopped": .string("captain"), "chrome": .bool(true), "ownBrowser": .string("edge")])))
+        #expect(PhoneBrowserWords.stopped(edge).detail == PhoneMessages.cardBrowserChromeStopped(browser: "Edge"))
+        let there = try #require(PhoneBrowserFact(fact(nil, ["chrome": .object(["state": .string("in"), "browser": .string("edge")])])["browser"]))
+        #expect(said(there) == PhoneMessages.cardBrowserChromeIn(browser: "Edge", computer: "Studio"))
 
         let computer = Computer()
         computer.detail = fact(nil, ["chrome": .object(["state": .string("in"), "rule": .object(["site": .string("bank.example"), "asks": .bool(true)])])])

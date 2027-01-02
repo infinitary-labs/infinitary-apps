@@ -103,7 +103,7 @@ export const HIDDEN_PAGE_WORDS =
 export const hiddenWords = ({ hidden }: PageEntry): string =>
   hidden === "leaving"
     ? // i18n-exempt: a command answer served to the crewmate, not shown to a person
-      `This page is kept out of the captain's own Chrome, so it is opening again in Infinitary's own browser. Run ${browserCommand("snapshot")} to read it there.`
+      `This page is kept out of the captain's own browser, so it is opening again in Infinitary's own browser. Run ${browserCommand("snapshot")} to read it there.`
     : HIDDEN_PAGE_WORDS;
 
 /**
@@ -1009,7 +1009,7 @@ export class CrewmateCommands {
       if (error instanceof BoundExceeded) {
         // i18n-exempt: served to a crewmate model, not shown to a person
         const why = browser.own
-          ? "The page may still be busy, or the captain's own Chrome held it, as while their computer is busy or its display is asleep"
+          ? `The page may still be busy, or the captain's own ${this.core.ownChrome.name(browser)} held it, as while their computer is busy or its display is asleep`
           : "The page may still be busy";
         return refused(
           `The browser did not ${what} within ${TASK_BROWSER_COMMAND_MS / 1000} seconds. ${why}; run ${browserCommand("snapshot")} to see where it stands.`,

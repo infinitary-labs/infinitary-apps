@@ -655,6 +655,8 @@
   "recordNoteHostBrowserControlReturned": "du hast die Kontrolle über ihren Browser zurückgegeben",
   "recordNoteHostBrowserControlTaken": "du hast die Kontrolle über ihren Browser übernommen",
   "recordNoteHostBrowserDownloaded": "ihr Browser hat {file} von {site} heruntergeladen",
+  "recordNoteHostBrowserEdgeAllowed": "du hast sie {site} in deinem eigenen Edge nutzen lassen",
+  "recordNoteHostBrowserEdgeUsed": "hat {site} in deinem eigenen Edge genutzt",
   "recordNoteHostBrowserFileAskedElsewhere": "ihre Seite hat nach einer Datei gefragt, die du einem Browser auf einem anderen Computer nicht anhängen kannst; gib die Kontrolle zurück, dann kann ihr Crewmitglied eine aus ihrer Arbeitskopie anhängen",
   "recordNoteHostBrowserGone": "ihr Browser funktionierte nicht mehr und wurde geschlossen",
   "recordNoteHostBrowserKeptProfileFailed": "ihr Browser konnte das aufbewahrte Profil nicht öffnen, deshalb bleibt diese Anmeldung für spätere Aufgaben nicht erhalten",

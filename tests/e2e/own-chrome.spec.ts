@@ -22,6 +22,7 @@ import { focusOn, pressKey, pressWindowKey, typeInto } from "./windowKeys";
  */
 
 const SITE = "harbor-bank.example";
+const NAME = "Chrome";
 
 /** The files under a folder whose names say they are the app's registration with Chrome. */
 const registered = (folder: string) =>
@@ -51,7 +52,10 @@ test("the person's own Chrome is turned on with consent, narrowed, held by the o
     await pressWindowKey(launched.app, ",", ["meta"]);
     await pressKey(page.getByRole("tab", { name: "Integrations", exact: true }), "Enter");
     const box = settingsSection(page, "integrations").locator("[data-own-chrome]");
-    const use = box.getByRole("switch", { name: m.settingsOwnChromeUse(), exact: true });
+    const use = box.getByRole("switch", {
+      name: m.settingsOwnChromeUse({ browser: NAME }),
+      exact: true,
+    });
     const status = box.locator("[data-own-chrome-status]");
     const dialog = page.getByRole("dialog");
     const view = () =>
@@ -60,8 +64,8 @@ test("the person's own Chrome is turned on with consent, narrowed, held by the o
     await test.step("the switch asks first, and Escape changes nothing", async () => {
       await expect(use).not.toBeChecked();
       await pressKey(use, "Space");
-      await expect(dialog).toContainText(m.settingsOwnChromeReachesText());
-      await expect(dialog).toContainText(m.settingsOwnChromeCannotHoldText());
+      await expect(dialog).toContainText(m.settingsOwnChromeReachesText({ browser: NAME }));
+      await expect(dialog).toContainText(m.settingsOwnChromeCannotHoldText({ browser: NAME }));
       await expect(
         dialog.getByRole("button", { name: m.uiConsentNotNow(), exact: true }),
       ).toBeFocused();
@@ -76,7 +80,10 @@ test("the person's own Chrome is turned on with consent, narrowed, held by the o
     await test.step("Add to Chrome opens the extension's page and waits for it", async () => {
       await pressKey(use, "Space");
       await pressKey(
-        dialog.getByRole("button", { name: m.settingsOwnChromeAdd(), exact: true }),
+        dialog.getByRole("button", {
+          name: m.settingsOwnChromeAdd({ browser: NAME }),
+          exact: true,
+        }),
         "Enter",
       );
       await expect(dialog).toHaveCount(0);
@@ -115,6 +122,44 @@ test("the person's own Chrome is turned on with consent, narrowed, held by the o
       rmSync(file);
       await expect(use).toBeChecked();
       await expect.poll(view).toMatchObject({ asksFirst: [SITE], tabs: "window" });
+    });
+
+    await test.step("turning Edge on turns Chrome off, and its own Cancel leaves Chrome on", async () => {
+      const edge = box.getByRole("switch", {
+        name: m.settingsOwnChromeUse({ browser: "Edge" }),
+        exact: true,
+      });
+      await pressKey(edge, "Space");
+      await expect(dialog).toContainText(m.settingsOwnChromeInstead({ other: NAME }));
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await expect(use).toBeChecked();
+      await pressKey(edge, "Space");
+      await pressKey(
+        dialog.getByRole("button", {
+          name: m.settingsOwnChromeAdd({ browser: "Edge" }),
+          exact: true,
+        }),
+        "Enter",
+      );
+      await expect(edge).toBeChecked();
+      await expect(use).not.toBeChecked();
+      await expect(status).toContainText(m.settingsOwnEdgeWaiting());
+      await expect.poll(view).toMatchObject({ on: false, edge: { on: true }, asksFirst: [SITE] });
+      expect(registered(home)).toEqual([expect.stringMatching(/edge/i)]);
+      await focusOn(edge);
+      await pressKey(edge, "Space");
+      await expect(edge).not.toBeChecked();
+      await expect.poll(() => registered(home)).toEqual([]);
+      await pressKey(use, "Space");
+      await pressKey(
+        dialog.getByRole("button", {
+          name: m.settingsOwnChromeAdd({ browser: NAME }),
+          exact: true,
+        }),
+        "Enter",
+      );
+      await expect(use).toBeChecked();
     });
 
     await test.step("turning it off leaves nothing for Chrome to find", async () => {

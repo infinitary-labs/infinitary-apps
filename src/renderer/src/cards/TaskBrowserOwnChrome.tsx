@@ -1,16 +1,23 @@
 import * as m from "@shared/i18n/messages.generated";
+import { ownBrowserName } from "@shared/ownChrome/browsers";
 import type { TaskBrowserChrome } from "@shared/taskBrowser";
 import { useEffect } from "react";
 import { useSettingSave } from "../settings/useSettingSave";
 
 /**
- * The Browser tab's two pieces for the captain's own Chrome
+ * The Browser tab's two pieces for the captain's own Chrome or Edge
  * (docs/task-browser.md, "The person's own Chrome"): what stands in the
  * page's place while they hold its tab there, and whether later tasks ask
  * before they use a site that asks first.
  */
 
-export function OwnChromeHeld({ computer }: { computer: string }) {
+export function OwnChromeHeld({
+  own,
+  computer,
+}: {
+  own: TaskBrowserChrome | undefined;
+  computer: string;
+}) {
   return (
     <div
       data-browser-chrome-held=""
@@ -28,7 +35,7 @@ export function OwnChromeHeld({ computer }: { computer: string }) {
         background: "var(--bg-1)",
       }}
     >
-      {m.cardBrowserChromeHeldPage({ computer })}
+      {m.cardBrowserChromeHeldPage({ browser: ownBrowserName(own?.browser), computer })}
     </div>
   );
 }
@@ -36,6 +43,7 @@ export function OwnChromeHeld({ computer }: { computer: string }) {
 export function OwnChromeRule({
   taskId,
   rule,
+  own,
   computer,
   height,
   off,
@@ -44,7 +52,9 @@ export function OwnChromeRule({
 }: {
   taskId: string;
   rule: NonNullable<TaskBrowserChrome["rule"]>;
-  /** The computer whose Chrome it is, and which keeps the list. */
+  /** The browser it is in, where not their Chrome. */
+  own: TaskBrowserChrome["browser"];
+  /** The computer whose browser it is, and which keeps the list. */
   computer: string;
   height: number;
   /** Why changes are off. */
@@ -73,7 +83,11 @@ export function OwnChromeRule({
       () => ask,
     );
   };
-  const legend = m.cardBrowserChromeRule({ site: rule.site, computer });
+  const legend = m.cardBrowserChromeRule({
+    browser: ownBrowserName(own),
+    site: rule.site,
+    computer,
+  });
   return (
     <fieldset
       data-browser-chrome-rule={rule.site}

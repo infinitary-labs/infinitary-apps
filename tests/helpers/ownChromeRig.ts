@@ -17,6 +17,7 @@ import {
   type RelayRegistration,
   register,
 } from "../../src/main/host/ownChrome/registration";
+import type { OwnBrowser } from "../../src/shared/ownChrome/browsers";
 import { type Identity, identityOf, newIdentityKeys } from "../../src/shared/ownChrome/channel";
 import { EXTENSION_ID } from "../../src/shared/ownChrome/wire";
 import { chromiumTempEnv } from "./browserChromiumTemp";
@@ -30,8 +31,14 @@ import { scratchDir } from "./scratchDirs";
  * that profile alone, and the app's end of it. Branded Chrome loads no
  * unpacked extension, and nobody's own Chrome is ever touched, so the program
  * is named by `INFINITARY_TEST_OWN_CHROME` and the suites skip without it.
+ * Microsoft Edge loads one, so the same suites drive Edge itself where that
+ * names it and `INFINITARY_TEST_OWN_BROWSER` is `edge`.
  */
 export const ownChromeProgram = process.env.INFINITARY_TEST_OWN_CHROME;
+
+/** The browser that program is. */
+export const OWN_BROWSER: OwnBrowser =
+  process.env.INFINITARY_TEST_OWN_BROWSER === "edge" ? "edge" : "chrome";
 
 /** A person's window on a screen, where the computer has one; none is drawn without it. */
 export const ON_SCREEN = process.env.INFINITARY_TEST_OWN_CHROME_WINDOW === "1";
@@ -108,6 +115,8 @@ export async function ownChromeRig(
   options: {
     trusts?: (key: string) => boolean;
     uses?: (key: string) => boolean;
+    /** The one the person has on; the one this run drives without it. */
+    on?: OwnBrowser;
     /** The port of `ownChromeSite`, which every name under `.example` leads to, its certificate taken. */
     site?: number;
     /** A program in the relay's place: what goes on, for each message an end sends. */
@@ -119,13 +128,18 @@ export async function ownChromeRig(
   const folder = scratchDir("own-chrome-");
   // Where a person's own is, in a home of this run's.
   const own = personsChrome({
+    browser: OWN_BROWSER,
     platform: process.platform,
     home: folder,
     env: { ...hostEnv(), LOCALAPPDATA: folder, CHROME_CONFIG_HOME: "", XDG_CONFIG_HOME: "" },
   });
   const profile =
     process.platform === "win32"
-      ? join(folder, "Google", "Chrome", "User Data")
+      ? join(
+          folder,
+          ...(OWN_BROWSER === "edge" ? ["Microsoft", "Edge"] : ["Google", "Chrome"]),
+          "User Data",
+        )
       : dirname(own.manifests);
   const downloads = join(folder, "downloads");
   mkdirSync(downloads);
@@ -148,6 +162,7 @@ export async function ownChromeRig(
     socket,
     platform: process.platform,
     identity: () => identityOf(keys),
+    browser: options.on ?? OWN_BROWSER,
     trusts: options.trusts ?? (() => true),
     ...(options.uses ? { uses: options.uses } : {}),
     chromeRuns: own.runs,

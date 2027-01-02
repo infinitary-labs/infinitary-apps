@@ -8,4 +8,4 @@ Chrome peut afficher un avertissement de débogage lorsqu’Infinitary contrôle
 
 Les pages d’une tâche peuvent contenir des informations privées issues de sites où vous êtes connecté. L’extension transmet les données de ces pages à Infinitary sur cet ordinateur. L’application peut envoyer le contenu nécessaire à la tâche directement au fournisseur d’IA que vous avez choisi, via votre compte. L’extension n’envoie pas de données de navigation à Infinitary Labs.
 
-Nécessite l’application de bureau Infinitary et Google Chrome 125 ou une version ultérieure.
+Nécessite l’application de bureau Infinitary et Google Chrome 125 ou une version ultérieure. Elle fonctionne de la même façon dans Microsoft Edge : activez alors « Utiliser mon propre Edge pour les tâches ».

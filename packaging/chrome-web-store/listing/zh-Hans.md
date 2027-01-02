@@ -8,4 +8,4 @@ Infinitary 控制标签页时，Chrome 可能会显示调试提示。点击提�
 
 任务页面可能包含已登录网站上的私密信息。扩展会把任务页面的数据传给这台电脑上的 Infinitary。应用可能会通过你的账号，直接将完成任务所需的页面内容发送给你选择的 AI 服务商。扩展不会将浏览数据发送给 Infinitary Labs。
 
-需要 Infinitary 桌面应用和 Google Chrome 125 或更高版本。
+需要 Infinitary 桌面应用和 Google Chrome 125 或更高版本。在 Microsoft Edge 中的用法相同：改为开启「让任务使用我自己的 Edge」。

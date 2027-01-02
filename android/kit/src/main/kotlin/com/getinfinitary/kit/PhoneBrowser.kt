@@ -55,6 +55,9 @@ class PhoneBrowserFact private constructor(
     val letGo: Boolean get() = control == "captain" && value["chrome"]["state"].text == "in"
     /** The page takes this phone's touches, keys and answers. */
     val drives: Boolean get() = held && !letGo
+    /** What they call their own browser the page is, or would be, in (the desktop's `ownBrowserName`): Chrome where the fact names none. */
+    val ownBrowser: String get() = if ((value["chrome"]["browser"].text ?: value["ownBrowser"].text) == "edge") "Edge" else "Chrome"
+
     /** A site that asks first, which their yes opened in their Chrome, and whether later tasks still ask for it. */
     val chromeRule: ChromeRule?
         get() {
@@ -188,13 +191,13 @@ object PhoneBrowserWords {
      */
     private fun chrome(fact: PhoneBrowserFact, place: String): String? {
         val state = fact.value["chrome"]["state"].text
-        if (state == "in") return if (fact.letGo) null else PhoneMessages.cardBrowserChromeIn(computer = place)
+        if (state == "in") return if (fact.letGo) null else PhoneMessages.cardBrowserChromeIn(browser = fact.ownBrowser, computer = place)
         if (fact.kept || fact.value["saved"].list.isNotEmpty() || fact.value["returned"].flag) return null
         return when (state) {
             "asks" -> PhoneMessages.cardBrowserChromeOutAsks(site = fact.site)
-            "stopped" -> PhoneMessages.cardBrowserChromeOutStopped()
-            "closed" -> PhoneMessages.cardBrowserChromeOutClosed(computer = place)
-            "away" -> PhoneMessages.cardBrowserChromeOutAway(computer = place)
+            "stopped" -> PhoneMessages.cardBrowserChromeOutStopped(browser = fact.ownBrowser)
+            "closed" -> PhoneMessages.cardBrowserChromeOutClosed(browser = fact.ownBrowser, computer = place)
+            "away" -> PhoneMessages.cardBrowserChromeOutAway(browser = fact.ownBrowser, computer = place)
             else -> null
         }
     }
@@ -259,7 +262,7 @@ object PhoneBrowserWords {
     fun stopped(fact: PhoneBrowserFact): Pair<String, String> {
         val kept = PhoneMessages.cardBrowserStoppedKept()
         if (fact.value["quit"].flag) return PhoneMessages.cardBrowserQuitLead() to kept
-        if (fact.value["chrome"].flag) return PhoneMessages.cardBrowserStoppedCaptain() to PhoneMessages.cardBrowserChromeStopped()
+        if (fact.value["chrome"].flag) return PhoneMessages.cardBrowserStoppedCaptain() to PhoneMessages.cardBrowserChromeStopped(browser = fact.ownBrowser)
         return when (fact.stopped) {
             "captain" -> PhoneMessages.cardBrowserStoppedCaptain() to kept
             "crewmate" -> PhoneMessages.cardBrowserStoppedCrewmate() to kept

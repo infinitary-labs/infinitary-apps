@@ -678,6 +678,8 @@
   "recordNoteHostBrowserControlReturned": "vous avez rendu le contrôle de son navigateur",
   "recordNoteHostBrowserControlTaken": "vous avez pris le contrôle de son navigateur",
   "recordNoteHostBrowserDownloaded": "son navigateur a téléchargé {file} depuis {site}",
+  "recordNoteHostBrowserEdgeAllowed": "vous lui avez permis d’utiliser {site} dans votre propre Edge",
+  "recordNoteHostBrowserEdgeUsed": "a utilisé {site} dans votre propre Edge",
   "recordNoteHostBrowserFileAskedElsewhere": "sa page a demandé un fichier, que vous ne pouvez pas joindre à un navigateur sur un autre ordinateur ; rendez le contrôle, et son équipier pourra en joindre un depuis sa copie de travail",
   "recordNoteHostBrowserGone": "son navigateur a cessé de fonctionner et a été fermé",
   "recordNoteHostBrowserKeptProfileFailed": "son navigateur n’a pas pu ouvrir le profil conservé : cette connexion ne restera donc pas pour les tâches suivantes",

@@ -243,7 +243,7 @@ struct PhoneBrowserScreen: View {
         if fact.letGo { line(PhoneMessages.cardBrowserChromeHeld(), id: "browser-chrome-held") }
         else if fact.held && !fact.own { line(PhoneMessages.cardBrowserCrewmateCannotSee(), id: "browser-hidden") }
         if let rule = fact.chromeRule {
-            PhoneBrowserChromeRule(rule: rule, page: page).disabled(page.busy || !session.canChange).padding(.horizontal, PhoneTheme.space4)
+            PhoneBrowserChromeRule(rule: rule, browser: fact.ownBrowser, page: page).disabled(page.busy || !session.canChange).padding(.horizontal, PhoneTheme.space4)
         }
     }
 
@@ -270,7 +270,7 @@ struct PhoneBrowserScreen: View {
             PhoneBrowserSurface(page: page, takesInput: true, keysAway: fact.dialog != nil || typing || returning || asking || phase != .active,
                                 keyboard: $keyboard, zoomed: $zoomed)
                 .overlay {
-                    if fact.letGo { PhoneBrowserLetGo(computer: page.place) }
+                    if fact.letGo { PhoneBrowserLetGo(browser: fact.ownBrowser, computer: page.place) }
                     else if page.picture == nil && session.contact == "in-reach" { ProgressView().tint(PhoneTheme.secondary) }
                 }
                 .overlay(alignment: .top) {
@@ -460,11 +460,12 @@ private struct PhoneBrowserRulePick: View {
 /// Whether later tasks ask before they use a site that asks first, in the person's own Chrome.
 private struct PhoneBrowserChromeRule: View {
     let rule: PhoneBrowserFact.ChromeRule
+    let browser: String
     let page: PhoneBrowserPage
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(PhoneMessages.cardBrowserChromeRule(computer: page.place, site: rule.site)).font(PhoneFont.summary)
+            Text(PhoneMessages.cardBrowserChromeRule(browser: browser, computer: page.place, site: rule.site)).font(PhoneFont.summary)
                 .foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("browser-chrome-rule")
             PhoneBrowserRulePick(words: PhoneMessages.cardBrowserRuleAsk(), chosen: rule.asks, id: "browser-chrome-rule-ask") { pick(true) }
             PhoneBrowserRulePick(words: PhoneMessages.cardBrowserRuleAutomatic(), chosen: !rule.asks, id: "browser-chrome-rule-automatic") { pick(false) }
@@ -475,10 +476,11 @@ private struct PhoneBrowserChromeRule: View {
 
 /// What stands in the page's place while the person has its tab in their own Chrome.
 private struct PhoneBrowserLetGo: View {
+    let browser: String
     let computer: String
 
     var body: some View {
-        Text(PhoneMessages.cardBrowserChromeHeldPage(computer: computer)).font(PhoneFont.callout).foregroundStyle(PhoneTheme.text)
+        Text(PhoneMessages.cardBrowserChromeHeldPage(browser: browser, computer: computer)).font(PhoneFont.callout).foregroundStyle(PhoneTheme.text)
             .multilineTextAlignment(.center).padding(PhoneTheme.space4).accessibilityIdentifier("browser-chrome-page")
     }
 }
@@ -662,7 +664,7 @@ struct PhoneBrowserTab: View {
                         .aspectRatio(page.picture.map { $0.width / $0.height } ?? 1.6, contentMode: .fit)
                         .background(PhoneTheme.surface)
                         .overlay {
-                            if fact.letGo { PhoneBrowserLetGo(computer: page.place) }
+                            if fact.letGo { PhoneBrowserLetGo(browser: fact.ownBrowser, computer: page.place) }
                             else if page.picture == nil { ProgressView().tint(PhoneTheme.secondary) }
                         }
                         .clipShape(RoundedRectangle(cornerRadius: PhoneTheme.controlRadius, style: .continuous))

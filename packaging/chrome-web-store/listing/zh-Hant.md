@@ -8,4 +8,4 @@ Infinitary 控制分頁時，Chrome 可能會顯示偵錯通知。按一下通�
 
 任務頁面可能包含你已登入網站上的私人資訊。擴充功能會將任務頁面的資料傳送給這台電腦上的 Infinitary。應用程式可能透過你的帳戶，直接把完成任務所需的頁面內容傳送給你選擇的 AI 供應商。擴充功能不會將瀏覽資料傳送給 Infinitary Labs。
 
-需要 Infinitary 桌面應用程式和 Google Chrome 125 或更新版本。
+需要 Infinitary 桌面應用程式和 Google Chrome 125 或更新版本。在 Microsoft Edge 中的用法相同：改為開啟「讓任務使用我自己的 Edge」。

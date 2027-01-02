@@ -8,4 +8,4 @@ Když Infinitary ovládá kartu, Chrome může zobrazit upozornění na ladění
 
 Stránky úkolů mohou obsahovat soukromé informace z webů, na kterých jste přihlášeni. Rozšíření předává data stránek úkolů aplikaci Infinitary na tomto počítači. Aplikace může obsah potřebný k úkolu odeslat přímo vybranému poskytovateli AI prostřednictvím vašeho účtu. Rozšíření neodesílá údaje o prohlížení společnosti Infinitary Labs.
 
-Vyžaduje desktopovou aplikaci Infinitary a Google Chrome 125 nebo novější.
+Vyžaduje desktopovou aplikaci Infinitary a Google Chrome 125 nebo novější. Stejně funguje i v Microsoft Edge: tam zapněte „Používat můj vlastní Edge pro úkoly“.

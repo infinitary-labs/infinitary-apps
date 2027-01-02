@@ -701,6 +701,8 @@
   "recordNoteHostBrowserControlReturned": "sterowanie przeglądarką zadania oddane przez ciebie",
   "recordNoteHostBrowserControlTaken": "sterowanie przeglądarką zadania przejęte przez ciebie",
   "recordNoteHostBrowserDownloaded": "przeglądarka zadania pobrała plik {file} ze strony {site}",
+  "recordNoteHostBrowserEdgeAllowed": "zezwolono mu na użycie {site} w twoim własnym Edge",
+  "recordNoteHostBrowserEdgeUsed": "użyło {site} w twoim własnym Edge",
   "recordNoteHostBrowserFileAskedElsewhere": "strona w przeglądarce zadania poprosiła o plik, którego nie możesz dołączyć w przeglądarce na innym komputerze; oddaj sterowanie, a członek załogi będzie mógł dołączyć plik ze swojej kopii roboczej",
   "recordNoteHostBrowserGone": "przeglądarka zadania przestała działać i została zamknięta",
   "recordNoteHostBrowserKeptProfileFailed": "przeglądarka zadania nie mogła otworzyć zachowanego profilu, więc to logowanie nie zostanie zachowane dla kolejnych zadań",

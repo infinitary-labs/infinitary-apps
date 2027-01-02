@@ -10,6 +10,11 @@ const OWN_CHROME_FOLLOWS = {
   open: "cardFollowsChromeOpen",
   "open-and-use": "cardFollowsChromeOpen",
 } as const satisfies Record<OwnChromeAct, string>;
+const OWN_EDGE_FOLLOWS = {
+  use: "cardFollowsEdgeUse",
+  open: "cardFollowsEdgeOpen",
+  "open-and-use": "cardFollowsEdgeOpen",
+} as const satisfies Record<OwnChromeAct, string>;
 
 const UNTIL_FOLLOWS = {
   close: "cardFollowsUntilClose",
@@ -37,7 +42,9 @@ function appFollowsOf(action: CardAction): SaidPart | undefined {
   if (effect.target === "wrapped") return saidPart("cardFollowsOpenWrapped");
   if (effect.target === "browser")
     return effect.ownChrome
-      ? saidPart(OWN_CHROME_FOLLOWS[effect.ownChrome])
+      ? saidPart(
+          (effect.ownBrowser === "edge" ? OWN_EDGE_FOLLOWS : OWN_CHROME_FOLLOWS)[effect.ownChrome],
+        )
       : saidPart(effect.savedSignIn ? "cardFollowsSavedSignIn" : "cardFollowsOpenBrowser");
   return saidPart(effect.folder ? "cardFollowsChooseFolder" : "cardFollowsOpenSettings");
 }

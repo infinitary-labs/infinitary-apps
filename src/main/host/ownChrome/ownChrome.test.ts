@@ -38,6 +38,7 @@ async function appEnd(options: Partial<OwnChromeOptions> = {}) {
     socket,
     platform: process.platform,
     identity: async () => identity,
+    browser: "chrome",
     trusts: () => true,
     chromeRuns: async () => true,
     clipboard: {} as OwnChromeOptions["clipboard"],
@@ -63,6 +64,7 @@ async function extension(
   const channel = openChannel({
     end: "extension",
     identity,
+    browser: "chrome",
     trusts: () => true,
     post: (message) => void (socket.writable && socket.write(nativeFrame(message))),
     onOpen: (open) => {

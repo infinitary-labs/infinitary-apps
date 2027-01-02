@@ -1,3 +1,4 @@
+import type { OwnBrowser } from "./browsers";
 import { WIRE_VERSION } from "./wire";
 
 /**
@@ -32,6 +33,8 @@ export type ChannelRefusal =
   | "other-version"
   /** Its lasting key is not one this end was told to trust. */
   | "not-trusted"
+  /** It is in another browser than the one the person turned on. */
+  | "other-browser"
   /** What it sent is not what its key would have signed or sealed. */
   | "not-proved";
 
@@ -42,7 +45,8 @@ export class ChannelRefused extends Error {
   }
 }
 
-type Hello = { version: number; key: string; once: string };
+/** `browser` is the one the extension is in; the app says none. */
+type Hello = { version: number; key: string; once: string; browser?: string };
 
 export type Channel = {
   /** The other end's lasting key. */
@@ -53,6 +57,12 @@ export type Channel = {
 export type ChannelInput = {
   end: End;
   identity: Identity;
+  /**
+   * The browser the extension is in, as it says it, or the only one the app
+   * lets in: Edge finds what is registered for Chrome too, so which relay
+   * started is no answer.
+   */
+  browser: OwnBrowser;
   /** Stands in for `WIRE_VERSION` in a test. */
   version?: number;
   /** Whether the other end's lasting key is one this end knows. */
@@ -100,7 +110,8 @@ function isHello(value: unknown): value is Hello {
   return (
     typeof hello?.version === "number" &&
     typeof hello.key === "string" &&
-    typeof hello.once === "string"
+    typeof hello.once === "string" &&
+    (hello.browser === undefined || typeof hello.browser === "string")
   );
 }
 
@@ -132,6 +143,7 @@ export function openChannel(input: ChannelInput): { receive: (message: unknown) 
       version: input.version ?? WIRE_VERSION,
       key: input.identity.key,
       once: toText(new Uint8Array(await subtle.exportKey("raw", pair.publicKey))),
+      ...(end === "extension" ? { browser: input.browser } : {}),
     };
     post({ hello });
     return { pair, hello };
@@ -167,7 +179,11 @@ export function openChannel(input: ChannelInput): { receive: (message: unknown) 
     said = new Uint8Array(
       await subtle.digest(
         "SHA-256",
-        text.encode(JSON.stringify(both.map(({ version, key, once }) => [version, key, once]))),
+        text.encode(
+          JSON.stringify(
+            both.map(({ version, key, once, browser }) => [version, key, once, browser ?? ""]),
+          ),
+        ),
       ),
     );
     post({ proof: toText(await input.identity.sign(signedBy(end))) });
@@ -180,6 +196,9 @@ export function openChannel(input: ChannelInput): { receive: (message: unknown) 
     if (!(await subtle.verify(SIGNED, key, fromText(value), signedBy(other)))) {
       throw new ChannelRefused("not-proved");
     }
+    // Said in the words its key signed, so nothing on the way between them changed it.
+    if (end === "app" && theirs.browser !== input.browser)
+      throw new ChannelRefused("other-browser");
     // Asked only of a key that proved itself, so a store that learns a first key learns a real one.
     if (!(await input.trusts(theirs.key))) throw new ChannelRefused("not-trusted");
     const { pair } = await started;

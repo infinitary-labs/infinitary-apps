@@ -2707,6 +2707,8 @@ The kinds of row are a closed list (`PhoneRow`): line, note, group, switch, pick
 A page that needs another kind adds it to the list and to all three drawers in the same change: `PhoneRowPageSheet.swift`, `RowPageSheet.kt` and `RowPage.tsx` (`src/renderer/src/phone/settings/`).
 A page's words, limits and refusals come from the owners the computer's window reads, so nothing is worded twice and no page holds a setting the window lacks.
 
+A question takes its button's place, and a hardware keyboard goes with it: to No as the question appears, and back to the button after.
+
 How much of a yes a change needs is part of its row (`confirm`):
 
 | `by` | What happens before the request leaves |

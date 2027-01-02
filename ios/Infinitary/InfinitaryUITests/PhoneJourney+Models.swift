@@ -68,11 +68,15 @@ extension PhoneJourney {
         settingsShows(modelsTitle, "Models")
 
         let resets = "asked.inf:models:slots:reset", question = settingsPart("row-question")
-        pressModelsRow("row-reset")
+        // From a keyboard: the question takes the button's place, so the ring goes to its No, and back to the button after.
+        arrowTo(NSPredicate(format: "identifier == 'phone-settings-ring-reset'"), "the reset", within: 30)
+        app.typeKey("\n", modifierFlags: [])
         settingsShows(question, "Model pins stay as they are.")
+        XCTAssertTrue(settingsPart("phone-settings-ring-ask:reset-no").waitForPresence(timeout: 10), app.debugDescription)
         picture("settings-models-question")
-        pressModelsRow("row-question-no")
+        app.typeKey("\n", modifierFlags: [])
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in !question.exists }, object: nil, timeout: 10), .completed, app.debugDescription)
+        XCTAssertTrue(settingsPart("phone-settings-ring-reset").waitForPresence(timeout: 10), app.debugDescription)
         try await settingsHolds("models.levels.low", held)
         let unasked = try await settingsHeld(resets)
         XCTAssertNotEqual(unasked, "1", "No sends nothing")

@@ -17,6 +17,7 @@ import type { FmEvent } from "@shared/events";
 import type { Listing } from "@shared/listings";
 import { offeringKey, SLOTS } from "@shared/modelSlots";
 import { checkOwnTheme, type OwnThemeAsk } from "@shared/ownColorThemes";
+import { servedModelKey } from "@shared/quota";
 import type { WorkKind } from "@shared/routingPolicy";
 import { projectRunbookId } from "@shared/runbooks";
 import {
@@ -815,7 +816,7 @@ async function phoneModelsState(core: Core) {
       .filter((model) => model.speed === "fast")
       .map(offeringKey)
       .join(" "),
-    first: pins.map((pin) => `${pin.provider}/${pin.id}`).join(" "),
+    first: pins.map(servedModelKey).join(" "),
     crewActions: crew.pick,
     costLimit: "usd" in limit ? limit.usd : "none",
   };

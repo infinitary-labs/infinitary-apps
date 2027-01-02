@@ -144,6 +144,8 @@ type World = {
   state: PhonePageState;
   facts: PhonePageFacts;
   started: number;
+  /** How many of the ids the phone hands over with each event the step has used. */
+  used: number;
   /** The change the last question was pressed for, as the page offered it then: never read from the step. */
   asked: string | null;
   /** What the lock was asked, newest last, each for the change that was pressed. */
@@ -179,7 +181,7 @@ function happen(
   /** The change this event presses, which a lock asked for now is asked about. */
   pressed: Wanted | null = null,
 ): World {
-  const fresh = `n${world.started + 1}`;
+  const fresh = `n${world.used + 1}`;
   const before = world.state;
   const out: PhonePageOutput = step({
     state: world.state,
@@ -194,6 +196,7 @@ function happen(
     flight: [...world.flight],
     broken: [...world.broken],
   };
+  if (out.effects.some((effect) => "id" in effect && effect.id === fresh)) next.used += 1;
   let yeses = yes ? 1 : 0;
   for (const effect of out.effects) {
     if (effect.do === "confirm") {
@@ -217,7 +220,9 @@ function happen(
     if (it_(world).locked) next.broken.push("a locked row sent a change");
     next.flight.push(effect.id);
     next.sent += 1;
-    if (!next.asks.some((ask) => ask.id === effect.id)) next.started += 1;
+    // A change a question or the lock asked about was counted as it was asked.
+    const asked = event.row === "ask:question" || next.asks.some((ask) => ask.id === effect.id);
+    if (!asked) next.started += 1;
   }
   if (out.state.asking && !before.asking) next.started += 1;
   // Pressed again while it stands, a question asks about what the page offers by then.
@@ -335,6 +340,7 @@ function start(): World {
     state: { page: null, path: [], typed: {}, heard: {}, asked: [] },
     facts: START_FACTS,
     started: 0,
+    used: 0,
     asked: null,
     asks: [],
     flight: [],

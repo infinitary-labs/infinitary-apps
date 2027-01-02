@@ -1,5 +1,7 @@
 package com.getinfinitary.app.journeys
 
+import android.os.Build
+import android.view.KeyEvent
 import android.view.inspector.WindowInspector
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -71,6 +73,34 @@ abstract class SettingsJourney : TalkJourney() {
         device.findObject(selector).tapWhenStill()
     }
 
+    protected fun key(code: Int) {
+        device.pressKeyCode(code)
+        CardNodes.awaitSettled()
+    }
+
+    /** Presses `code` until `selector` holds the keyboard's focus, as a person steps with the arrows or Tab. */
+    protected fun keyTo(selector: BySelector, code: Int) {
+        val stops = mutableListOf<String>()
+        repeat(MOST_KEYS) {
+            if (runCatching { focusedIn(selector) }.getOrNull() == true) return
+            stops += runCatching { focusedStop() }.getOrElse { "a stop redrawn as it was read" }
+            key(code)
+        }
+        requireThat(focusedIn(selector), "${KeyEvent.keyCodeToString(code)} never reached $selector, only ${stops.distinct()}")
+    }
+
+    private fun focusedStop(): String = device.findObject(By.focused(true))?.let { stop ->
+        "${stop.resourceName ?: stop.contentDescription ?: stop.findObject(By.desc(Pattern.compile(".+")))?.contentDescription ?: stop.className} at ${stop.visibleBounds.toShortString()}"
+    } ?: "nothing focused"
+
+    // A switch's row is tagged around the switch, which is the part that takes the focus.
+    // Compose need not send a scroll event when instrumentation is the only accessibility listener, so a stop that a key
+    // scrolled into view can be missing from the cached nodes.
+    protected fun focusedIn(selector: BySelector): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) instrumentation.uiAutomation.clearCache()
+        return device.findObject(selector)?.let { it.isFocused || it.findObject(By.focused(true)) != null } == true
+    }
+
     /** What the computer holds at a dotted path of `settings-state`, null for nothing there, read once the page showed the change. */
     protected fun keeps(path: String, expected: String?) {
         var kept: String? = null
@@ -103,3 +133,6 @@ abstract class SettingsJourney : TalkJourney() {
         picture(name)
     }
 }
+
+/** More presses than any Settings page has stops. */
+private const val MOST_KEYS = 30

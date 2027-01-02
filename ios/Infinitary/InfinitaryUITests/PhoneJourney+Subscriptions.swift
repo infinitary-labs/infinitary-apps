@@ -245,9 +245,9 @@ extension PhoneJourney {
         app.typeKey("\n", modifierFlags: [])
     }
 
-    private func arrowTo(_ ring: NSPredicate, _ stop: String) {
+    func arrowTo(_ ring: NSPredicate, _ stop: String, within presses: Int = 12) {
         let drawn = app.descendants(matching: .any).matching(ring).firstMatch
-        for _ in 0..<12 {
+        for _ in 0..<presses {
             app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
             if drawn.waitForPresence(timeout: 1) { return }
         }

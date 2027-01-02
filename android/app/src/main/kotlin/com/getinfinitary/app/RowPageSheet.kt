@@ -4,6 +4,7 @@ import android.content.ClipData
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -25,8 +26,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -37,6 +40,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -111,12 +116,39 @@ private fun isListed(row: PhoneSettingRow) = when (row.kind) {
     else -> false
 }
 
+/** Where the keyboard goes as a question comes and goes: the row, and the focus it takes there. */
+private class RowLanding(val row: String?, val focus: FocusRequester)
+
+private val LocalRowLanding = compositionLocalOf<RowLanding?> { null }
+
+@Composable
+private fun Modifier.landsFor(row: PhoneSettingRow): Modifier {
+    val landing = LocalRowLanding.current
+    return if (landing != null && landing.row == row.id) focusRequester(landing.focus) else this
+}
+
+/** A question takes its button's place, so the keyboard goes with it: to No, and back to the button once it takes a press. */
+@Composable
+private fun rememberRowLanding(rows: List<PhoneSettingRow>): RowLanding {
+    val focus = remember { FocusRequester() }
+    val question = rows.firstOrNull { it.kind == Kind.Question }?.id
+    var last by remember { mutableStateOf<String?>(null) }
+    SideEffect { if (question != null) last = question }
+    val row = question ?: last?.removePrefix("ask:")
+    var due by remember { mutableStateOf(false) }
+    LaunchedEffect(question) { due = row != null }
+    val ready = rows.any { it.id == row && it.live }
+    // A button's answer on its way leaves it unable to hold focus, so this waits for it. In touch mode no button takes focus.
+    LaunchedEffect(due, ready) { if (due && ready) { runCatching { focus.requestFocus() }; due = false } }
+    return RowLanding(row, focus)
+}
+
 @Composable
 internal fun ColumnScope.RowPageBody(page: PhoneRowPage, onPress: (String, String) -> Unit, onSeal: (String, String) -> Unit, onBack: () -> Unit) {
     val palette = LocalPalette.current
     // A page under another starts at its own top, and keeps nothing typed on the last one.
     key(page.id) {
-        Column(
+        CompositionLocalProvider(LocalRowLanding provides rememberRowLanding(page.rows)) { Column(
             Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState().also { PhoneMotion.Scroll(it) })
                 .padding(horizontal = PhoneTheme.space5).padding(bottom = PhoneTheme.space5).testTag("row-page"),
             verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4),
@@ -137,7 +169,7 @@ internal fun ColumnScope.RowPageBody(page: PhoneRowPage, onPress: (String, Strin
                     if (problem != null && rows.any { it.id == problem.row }) Problem(problem.text)
                 }
             }
-        }
+        } }
     }
 }
 
@@ -165,7 +197,7 @@ private fun Listed(row: PhoneSettingRow, onPress: (String, String) -> Unit) {
             SettingsSwitch(row.on, row.live, row.label.orEmpty(), "row-${row.id}") { on -> onPress(row.id, if (on) "on" else "off") }
         }
         Kind.Action, Kind.Link -> Row(
-            full.clickable(enabled = row.live, role = Role.Button) { row.url?.let { openSignInPage(context, it) } ?: onPress(row.id, "") }
+            full.landsFor(row).clickable(enabled = row.live, role = Role.Button) { row.url?.let { openSignInPage(context, it) } ?: onPress(row.id, "") }
                 .then(inset).testTag("row-${row.id}"),
             horizontalArrangement = arranged, verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -218,9 +250,11 @@ private fun Alone(row: PhoneSettingRow, onPress: (String, String) -> Unit, onSea
         }
         Kind.Pick -> Options(row, onPress)
         Kind.Text, Kind.LongText, Kind.Sealed, Kind.Amount, Kind.Hours -> Field(row, onPress, onSeal)
-        Kind.Action -> PhoneButton(
-            row.label.orEmpty(), primary = row.tone == PhoneSettingRow.Tone.Primary, danger = danger, enabled = row.live, tag = "row-${row.id}",
-        ) { onPress(row.id, "") }
+        Kind.Action -> Box(Modifier.landsFor(row)) {
+            PhoneButton(
+                row.label.orEmpty(), primary = row.tone == PhoneSettingRow.Tone.Primary, danger = danger, enabled = row.live, tag = "row-${row.id}",
+            ) { onPress(row.id, "") }
+        }
         Kind.Question -> Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
             Text(
                 row.text.orEmpty(), style = PhoneFonts.callout, color = palette.text,
@@ -228,7 +262,7 @@ private fun Alone(row: PhoneSettingRow, onPress: (String, String) -> Unit, onSea
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
                 PhoneButton(row.yes.orEmpty(), primary = !danger, danger = danger, tag = "row-question-yes") { onPress(row.id, "yes") }
-                PhoneButton(row.no.orEmpty(), tag = "row-question-no") { onPress(row.id, "no") }
+                Box(Modifier.landsFor(row)) { PhoneButton(row.no.orEmpty(), tag = "row-question-no") { onPress(row.id, "no") } }
             }
         }
         Kind.Copy -> CopyRow(row)

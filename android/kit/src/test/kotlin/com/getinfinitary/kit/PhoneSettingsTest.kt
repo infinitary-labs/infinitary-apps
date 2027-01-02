@@ -44,7 +44,10 @@ class PhoneSettingsTest {
     /** Each page in its least shape, its summary naming the page, so a reading kept or lost shows on every page. */
     private val pages = mapOf(
         "automationRule" to draftPage,
-        "intelligence" to StandInComputer.json(mapOf("summary" to "Intelligence read", "groups" to emptyList<String>(), "marks" to emptyList<String>(), "foot" to "")),
+        "intelligence" to StandInComputer.json(mapOf(
+            "summary" to "Intelligence read", "groups" to emptyList<String>(), "marks" to emptyList<String>(), "foot" to "",
+            "models" to mapOf("label" to "Models", "line" to ""),
+        )),
         "automation" to StandInComputer.json(mapOf(
             "summary" to "Automation read", "lead" to "", "rules" to emptyList<String>(), "foot" to "",
             "pauseAll" to mapOf("label" to "Pause all", "ask" to "Pause all?", "enabled" to true),

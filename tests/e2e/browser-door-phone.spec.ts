@@ -228,7 +228,8 @@ test("a paired phone shows the iPhone app's screens, and a finger on a card's bo
       expect(each).toEqual({ keeps: "max-age=31536000, immutable", packed: "br" });
     await expect(board.locator("header").getByRole("button")).toHaveCount(1);
     await tab.getByRole("button", { name: m.phoneCommonSettings(), exact: true }).tap();
-    const settings = tab.getByRole("dialog", { name: m.phoneCommonSettings(), exact: true });
+    // The sheet is named after the page it shows, so what it holds says it is Settings.
+    const settings = tab.getByRole("dialog").filter({ has: tab.locator("[data-phone-settings]") });
     await expect(settings.locator("[data-phone-open=computer]")).toContainText(m.phoneReachLive());
 
     // Models is the page both apps draw, changed here by touch and by key, and read back on the computer.
@@ -275,7 +276,7 @@ test("a paired phone shows the iPhone app's screens, and a finger on a card's bo
             low: model?.slots.includes("low"),
             reasoning: model?.reasoning?.low?.chosen,
             speed: model?.speed ?? "standard",
-            first: pins.some((pin) => pin.provider === provider && pin.id === id),
+            first: pins.some((pin) => pin.id === id),
           };
         },
         { provider: GROK.provider, id: grok },

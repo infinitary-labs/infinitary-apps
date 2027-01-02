@@ -83,11 +83,15 @@ class SettingsModelsJourney : SettingsJourney() {
         titled("Models")
 
         fact("Reset asks first, and only Yes sends it") {
-            press("row-reset")
+            // From a keyboard: the question takes the button's place, so the keys go to its No, and back to the button after.
+            keyTo(By.res("row-reset"), KeyEvent.KEYCODE_DPAD_DOWN)
+            key(KeyEvent.KEYCODE_ENTER)
+            requireSoon("The keyboard is not on No", 10_000) { focusedIn(By.res("row-question-no")) }
             says("row-question", "Model pins stay as they are.")
             still("settings-models-question")
-            press("row-question-no")
+            key(KeyEvent.KEYCODE_ENTER)
             requireThat(waitForGone(By.res("row-question"), 10_000), "The question stayed after No")
+            requireSoon("The keyboard is not back on the button", 10_000) { focusedIn(By.res("row-reset")) }
             keeps("models.levels.low", holding)
             requireThat(held("asked", "inf:models:slots:reset").isEmpty(), "No sent the reset")
             press("row-reset")

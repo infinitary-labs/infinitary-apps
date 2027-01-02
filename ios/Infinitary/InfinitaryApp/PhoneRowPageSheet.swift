@@ -9,6 +9,8 @@ struct PhoneRowPageSheet: View {
     let page: PhoneRowPage
     /// What is typed and not sent yet, by row: in this view alone, and gone with the page.
     @State private var drafts: [String: String] = [:]
+    /// The keyboard's place: a question's No while it stands, then the row it took the place of.
+    @State private var lands: String?
     @FocusState private var typing: String?
     @Environment(\.openURL) private var openURL
 
@@ -45,11 +47,12 @@ struct PhoneRowPageSheet: View {
             }
         }
     }
+    private var question: String? { page.rows.first { $0.kind == .question }?.id }
     private static func stop(_ row: PhoneSettingRow, _ option: PhoneSettingRow.Option) -> String { "\(row.id)=\(option.id)" }
 
     var body: some View {
         NavigationStack {
-            PhoneStopsPage(stops: stops, active: typing == nil, back: pages.back) { ring in
+            PhoneStopsPage(stops: stops, active: typing == nil, lands: lands, back: pages.back) { ring in
                 Text(page.title).font(PhoneFont.title).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader).accessibilityIdentifier("row-page-title")
                 if let problem = page.problem, problem.row == nil { self.problem(problem.text) }
@@ -85,7 +88,10 @@ struct PhoneRowPageSheet: View {
                 }
             }
         }
-        .onChange(of: page.id) { drafts = [:]; typing = nil }
+        .onChange(of: page.id) { drafts = [:]; typing = nil; lands = nil }
+        .onChange(of: question) { was, asked in
+            lands = asked.map { $0 + "-no" } ?? was.map { String($0.trimmingPrefix("ask:")) }
+        }
         .onChange(of: page.problem) { _, problem in
             if let problem { AccessibilityNotification.Announcement(problem.text).post() }
         }

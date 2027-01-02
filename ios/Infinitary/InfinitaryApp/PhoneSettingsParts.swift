@@ -24,6 +24,8 @@ struct PhoneStopsPage<Content: View>: View {
     let stops: [PhoneStop]
     var active = true
     var uncovered: String?
+    /// The stop the ring goes to when this changes, such as a question's No where the question took its button's place.
+    var lands: String?
     let back: () -> Void
     @ViewBuilder let content: (PhoneStopRing) -> Content
     @State private var at: String?
@@ -47,6 +49,11 @@ struct PhoneStopsPage<Content: View>: View {
                 }
             })
             .onChange(of: uncovered) { _, stop in if let stop { show(stop, proxy) } }
+            .onChange(of: lands) { _, stop in
+                guard let stop else { return }
+                at = stop
+                if browsing { show(stop, proxy) }
+            }
         }
     }
 

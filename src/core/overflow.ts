@@ -185,8 +185,9 @@ export type MessageFile =
  * vocative keeps it harmless when it rides on into a crewmate's brief.
  * Served to a model, so English.
  */
+// i18n-exempt: served to a model, never shown to a person
 export const CUT_FILE_FIRSTMATE_HINT =
-  "[First mate: only the part above reached you. If the ask needs the rest, start a crewmate from this message; it gets the whole file. Do not ask for the text again.]";
+  "[First mate: only the part above reached you. Before choosing how to do the work or which model to use, start a crewmate to read the whole file and report the captain's complete instructions. Wait for that report, then decide and start the work. Do not ask for the text again.]";
 
 /**
  * The line under attached non-text or >5 MB files in the first mate's copy

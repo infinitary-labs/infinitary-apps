@@ -353,7 +353,10 @@ A round is one thing the captain did and what came back: a message and the reply
   the app copies the preview and pointer with the message into new work whose call leaves `user_words` out,
   the first mate keeps them verbatim in any `user_words` it writes,
   and it tells the crewmate to read the whole file.
-  When characters were cut, the first mate's copy carries one more line under the pointer (`CUT_FILE_FIRSTMATE_HINT` in `src/core/overflow.ts`): only the part above reached it, so when the ask needs the rest it starts a crewmate from the message and never asks for the text again.
+  When characters were cut,
+  the first mate's copy carries one more line under the pointer (`CUT_FILE_FIRSTMATE_HINT` in `src/core/overflow.ts`):
+  it starts a crewmate to read the whole file and report the captain's instructions before choosing the work or its model,
+  and never asks for the text again.
   That line is the rule's one home in what the first mate is served.
   The first mate's copy is a message from the main box, a reply on a card the first mate answers, and the files any choice carries to the first mate, including a choice on a crewmate's card that the app carries out or that closes an answer task; a crewmate's copy has no line, since a crewmate opens the file.
   Records display that text plainly, the line included; words the app copies into new work leave the line out.
@@ -442,7 +445,9 @@ A past card whose home kept no link to its pictures (`carried.sent` absent) name
 ## Files you sent
 
 A file the captain sends — pasted text, a dropped text file, or any kept file (PDF, office document, >5 MB text, etc.) — shows under their words as a row with its name and size, never its text or local path: "Pasted text" for a long paste, the file's own name for a dropped or chosen file, even one named like a paste.
-The first mate and the crewmate still read the preview, the pointer to the kept copy and, for the first mate, the hint to hand the whole file to a crewmate (`withPastedFiles`); none of that is shown to the captain.
+The first mate and the crewmate read the preview and pointer to the kept copy;
+the first mate gets a hint to have a crewmate read the whole file before it chooses the work (`withPastedFiles`).
+None of that is shown to the captain.
 The record that sent it keeps each file by name and size: a message's ask row beside its pictures (`captain_asks.images_json`), a card line's `card_messages.files_json` (name, size and `pasted` alone, never where the copy lives), a card choice's `carried.sentFiles` and a steer's `files`.
 A view reads them as `SentFile` (`src/shared/attachments.ts`: name, size and `pasted`) on `files`, with the captain's typed words apart on `words`: a card thread's captain line, a past card's carried choice and its conversation round, a message's round, its live `user_turn` and the strip's last turn, and a Crewmate tab line, whose steer keeps their words apart (`typed`), redacted as its text is, so they show however much redaction rewrote the text.
 A view that draws no row reads the line's text (`you` on a round): their words, then the files by name on one line (`wordsWithFiles`, `[attached pasted-text.txt]`), never the preview and never blank.

@@ -126,6 +126,17 @@ describe("capWithOverflow", () => {
     expect(short).not.toContain(CUT_FILE_FIRSTMATE_HINT);
   });
 
+  it("keeps the 2,000-character limit and asks for a full read before model choice", () => {
+    const full = `${"x".repeat(2000)}Use the requested model for this plan.`.padEnd(2069, "!");
+    const kept: MessageFile[] = [];
+    const shown = withPastedFiles("Plan this", [{ text: full }], kept, "firstmate");
+    expect(shown).toContain(`Plan this\n\n${full.slice(0, 2000)}\n[truncated 69 more characters;`);
+    expect(shown).not.toContain("Use the requested model");
+    expect(shown).toContain(CUT_FILE_FIRSTMATE_HINT);
+    expect(CUT_FILE_FIRSTMATE_HINT).toContain("Before choosing how to do the work or which model");
+    expect(readFileSync(kept[0]?.path ?? "", "utf8")).toBe(full);
+  });
+
   it("records typed full-file references for task hand-over, without reading pointers from prose", () => {
     // INF-1389 friction 3: the complete attached text follows its task.
     const kept: MessageFile[] = [];

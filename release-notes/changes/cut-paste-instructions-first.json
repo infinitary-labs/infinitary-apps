@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "cut-paste-instructions-first",
+      "kind": "fix",
+      "area": "message-box",
+      "title": "Long pasted instructions are read before work starts",
+      "body": "When a pasted message or text file is longer than the first mate's 2,000-character preview, the first mate is told to have a crewmate read the complete instructions before deciding how to do the work or which model to use.",
+      "noPicture": "The change is to the words the first mate receives, with no visible view to photograph.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

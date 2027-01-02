@@ -82,6 +82,8 @@ export type PrOutcome = {
    * task (`TaskDelivery.handedToQueue`).
    */
   queued?: { number: number; head: string };
+  /** Beside `stop: "host-queue"`: the host's queue already held the version, which the app did not hand over. */
+  held?: true;
 };
 
 /**
@@ -184,12 +186,13 @@ export type MergeGuard = {
   held?: () => string | undefined;
   /**
    * This version already went to the host's own merge queue under this
-   * approval: its place there is read before anything is sent. `removed`
+   * approval, or the queue already held it when the app read it (`observed`,
+   * never sent by the app): its place there is read before anything is sent. `removed`
    * says a read found the host took it out of the queue; `answered` is its
    * crewmate's answer to that removal, which sends that version once more;
    * without one only the captain's own click does.
    */
-  handed?: () => { answered: boolean; removed: boolean } | undefined;
+  handed?: () => { answered: boolean; removed: boolean; observed?: true } | undefined;
   /**
    * A merge of this pull request sent earlier, from this task or another,
    * whose outcome was never read back: nothing is sent until it is, and the
@@ -205,6 +208,13 @@ export type MergeGuard = {
    * same token, so no later open read of the pull request sends it again.
    */
   markUnconfirmed?: () => void;
+  /**
+   * The host refused the merge's train add for good, so that send took nothing: its attempt is
+   * settled by token wherever it now sits, and no later read credits a merge to it.
+   */
+  markRefused?: () => void;
+  /** The send that recorded the attempt has its answer (or threw): a read-back may take the attempt. */
+  sendEnded?: () => void;
   beforeDispatch: (head: string, mark?: boolean) => string | undefined;
 };
 

@@ -1230,6 +1230,8 @@
   "cardThreadWrittenBy": "Viết bởi {label}",
   "cardThreadWrittenByAfterClose": "Viết bởi {label}, sau khi thẻ đã đóng",
   "cardTradeoffTable": "Bảng so sánh đánh đổi",
+  "cardTrainCommitWords": "{place} hợp nhất dự án này qua merge train, vốn viết commit hợp nhất hoặc squash theo các mẫu của chính dự án. Tiêu đề và nội dung commit đã lưu cho thay đổi này sẽ không được gửi.",
+  "cardTrainCommitWordsMaybe": "Nếu {place} hợp nhất dự án này qua merge train, nó viết commit hợp nhất hoặc squash theo các mẫu của chính dự án, và tiêu đề cùng nội dung commit đã lưu cho thay đổi này sẽ không được gửi.",
   "cardUpdateChanges": "Những gì thay đổi",
   "cardUpdateFileCut": "Chỉ hiện phần đã thay đổi. Phần còn lại của tệp vẫn như cũ.",
   "cardUpdateFileUnshown": "Không phải văn bản, hoặc quá dài để hiện ở đây.",

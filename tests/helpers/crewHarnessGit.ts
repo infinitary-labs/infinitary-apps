@@ -191,19 +191,33 @@ export class KeptForge implements Forge {
   hostQueue = false;
   inQueue = false;
   queueReads = 0;
+  /** Runs while a request that has left waits for the host's answer. */
+  afterDispatch: () => Promise<void> = async () => {};
   /** Runs while the merge reads what it reads before its request leaves. */
   beforeLeaving: () => Promise<void> = async () => {};
+  /** The host's merge train takes a merge card's click (`Forge.mergesOnTrain`), as GitLab's does. */
+  onTrain = false;
+  async mergesOnTrain() {
+    return this.onTrain;
+  }
+  /** The train already held the request before the app's click, so the click sends nothing. */
+  heldBeforeClick = false;
   async putIn(
     _change: ForgeChange,
     headSha: string,
     _way?: unknown,
-    beforeSend?: () => void,
+    beforeSend?: (observing?: true) => void,
   ): Promise<MergeAnswer> {
+    if (this.onTrain && this.heldBeforeClick && this.inQueue) {
+      beforeSend?.(true);
+      return { queued: true, held: true };
+    }
     // A failure before the request leaves sends nothing, as the host says.
     await this.beforeLeaving();
     if (this.refuse && "beforeSend" in this.refuse && this.refuse.beforeSend) throw this.refuse;
     // A host whose merge names no version runs the caller's last check as the request leaves.
-    if (this.mergeNamesNoVersion) beforeSend?.();
+    if (this.mergeNamesNoVersion || this.onTrain) beforeSend?.();
+    await this.afterDispatch();
     this.sends += 1;
     if (this.refuse && "unconfirmed" in this.refuse) return this.refuse;
     if (this.refuse) throw this.refuse;
@@ -217,6 +231,14 @@ export class KeptForge implements Forge {
     return { sha: `squash-${headSha}` };
   }
   async inHostQueue() {
+    this.queueReads += 1;
+    return this.inQueue;
+  }
+  /** The host reads its queue as GitLab does: a merge train's car (`Forge.inMergeTrain`), not a host queue. */
+  readsMergeTrain() {
+    Object.defineProperty(this, "inHostQueue", { value: undefined });
+  }
+  async inMergeTrain() {
     this.queueReads += 1;
     return this.inQueue;
   }

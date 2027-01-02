@@ -27,7 +27,7 @@ import { pinnedRequestRepo } from "./publicationRepo";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
 import { describeStatus, type SettleService } from "./settleService";
-import { changeName, placeOf } from "./settleWords";
+import { changeName, placeOf, placeOfReview } from "./settleWords";
 import type { TaskClosing } from "./taskClose";
 
 /**
@@ -107,7 +107,7 @@ export class KeptMerge {
         const outcome = kept
           ? {
               ...result,
-              text: `${result.text}\n\n${keptNote(kept.issuer, kept.wait, kept.head, placeOf(this.host.repos, record), currentCheckStatus(this.host.tasks.get(taskId)?.delivery), this.approvals.batchWarning(taskId, kept.wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)), Boolean(approved?.questionHead), this.host.tasks.get(taskId)?.delivery?.pullReview)}`,
+              text: `${result.text}\n\n${keptNote(kept.issuer, kept.wait, kept.head, placeOfReview(this.host.repos, record, review), currentCheckStatus(this.host.tasks.get(taskId)?.delivery), this.approvals.batchWarning(taskId, kept.wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)), Boolean(approved?.questionHead), this.host.tasks.get(taskId)?.delivery?.pullReview)}`,
             }
           : result;
         if (kept?.changed && unattended)
@@ -117,7 +117,7 @@ export class KeptMerge {
             taskId,
             keptFeedSaid(
               kept.wait,
-              placeOf(this.host.repos, record, ""),
+              placeOfReview(this.host.repos, record, review, ""),
               currentCheckStatus(this.host.tasks.get(taskId)?.delivery),
               this.host.tasks.get(taskId)?.delivery?.pullReview,
               undefined,
@@ -320,7 +320,11 @@ export class KeptMerge {
             ok: false,
             text: keptFeedLine(
               checked.wait,
-              placeOf(this.host.repos, record),
+              placeOfReview(
+                this.host.repos,
+                record,
+                standingAuthorization(this.host.tasks.get(taskId)?.delivery)?.review,
+              ),
               currentCheckStatus(this.host.tasks.get(taskId)?.delivery),
               this.host.tasks.get(taskId)?.delivery?.pullReview,
             ),
@@ -408,7 +412,8 @@ export class KeptMerge {
     });
     if (!wakesFirstmate(wait)) return;
     const record = this.host.tasks.get(taskId);
-    const place = placeOf(this.host.repos, record);
+    const review = standingAuthorization(record?.delivery)?.review;
+    const place = placeOfReview(this.host.repos, record, review);
     // Only a new version clears these stops: the task itself hears it, once per stop and version,
     // and the first mate hears that it did (INF-10951 part 2).
     const standing = standingAuthorization(record?.delivery);
@@ -433,7 +438,7 @@ export class KeptMerge {
       taskId,
       keptFeedSaid(
         wait,
-        placeOf(this.host.repos, record, ""),
+        placeOfReview(this.host.repos, record, review, ""),
         currentCheckStatus(record?.delivery),
         record?.delivery?.pullReview,
         result.refusal,
@@ -608,7 +613,7 @@ export class KeptMerge {
       // The version it merged against the approved one, said as the merge
       // said it at once (INF-5193): a push after approval is told.
       const other = otherMergedFacts(
-        placeOf(this.host.repos, named, "") || null,
+        placeOfReview(this.host.repos, named, authorization?.review, "") || null,
         changeName(named, pull.number),
         pull.headSha,
         // The version the original send was approved at, not a later
@@ -622,7 +627,7 @@ export class KeptMerge {
         const then = authorization.after ?? "continue";
         const textSaid = mergedOnSaid(
           changeName(named, pull.number),
-          placeOf(this.host.repos, named, ""),
+          placeOfReview(this.host.repos, named, authorization.review, ""),
           other.toldSaid,
           then === "continue",
         );
@@ -758,6 +763,8 @@ export class KeptMerge {
         ...(top.unsettled ?? []),
       ];
       for (const send of sends) {
+        // A send still waiting for its host's answer is that answer's to settle.
+        if (this.approvals.sendInFlight(send.attempt.token)) continue;
         const key = `${record.id}:${send.attempt.token}`;
         const due = this.unsettledReads.get(key);
         if (due?.retryAt !== undefined && due.retryAt > now) continue;

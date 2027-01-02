@@ -905,6 +905,12 @@ export type CrewSupervisorOptions = {
     story?: import("@shared/changePresentation").StagedChangePresentation,
   ) => Promise<import("./mergeCardSteps").MergeCardWalk>;
   /**
+   * The line an explicit review's merge card opens with where its click may add
+   * the request to its host's merge train (`trainCommitWordsLine`); empty
+   * where it cannot or the review is not found.
+   */
+  trainCommitWords?: (taskId: string, reviewId: string) => Promise<string>;
+  /**
    * The saved story as its merge card shows it. `pictures` are the copies
    * minted for this card alone, the only files a refused card removes; the
    * body may also show the live proof the task's validation record keeps.

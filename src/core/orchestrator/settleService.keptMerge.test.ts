@@ -365,6 +365,36 @@ describe("a merge request's refusals", () => {
     expect(world.log).toEqual([]);
   });
 
+  // The task's project is on GitHub; the approved request is on gitlab.com and queued by its host.
+  it("names the reviewed request's own host in a kept queue outcome and its Activity line", async () => {
+    const world = settleWorld({ reviews: true });
+    const review = {
+      id: "review-1",
+      kind: "gitlab" as const,
+      host: "gitlab.com",
+      owner: "g",
+      name: "meter",
+      number: 9,
+      headSha: HEAD,
+      base: "main",
+      branch: "release",
+      method: "squash" as const,
+      title: "chore: release",
+      at: 1,
+    };
+    seedDelivery(world.tasks, TASK, {
+      mergeReviews: [review],
+      mergeAuthorization: standingApproval({ review }),
+    });
+    world.merge = async () => ({ ok: false, text: "Queued.", stop: "host-queue" });
+    const answer = await world.kept.requestMerge(TASK, "review-1");
+    expect(answer.text).toContain("GitLab");
+    expect(answer.text).not.toContain("GitHub");
+    const lines = settleLines(world.tasks, TASK).join("\n");
+    expect(lines).toContain("GitLab");
+    expect(lines).not.toContain("GitHub");
+  });
+
   it("refuses a request where the project lives cannot be reached", async () => {
     const world = settleWorld();
     const answer = await world.kept.requestMerge(TASK, "review-1");

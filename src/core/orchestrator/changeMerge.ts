@@ -165,7 +165,7 @@ export class MergeWithdrawn extends ForgeError {
  * (`held`, `check`, then `onSent`), at the moment the request leaves: on a
  * host whose merge names no version they run inside the merge as the request
  * leaves, after every read before it, and the hook is returned for
- * `Forge.putIn`; elsewhere they run now. Newer guidance (`held`) or a check
+ * `Forge.putIn`, as they do for a merge train's add; elsewhere they run now. Newer guidance (`held`) or a check
  * that answers why stops the merge (`MergeWithdrawn`), and so does a merge
  * of the pull request sent earlier whose outcome is unread (`unresolved`). On a
  * host whose merge names no version only a kept approval's merge (`guard`) is
@@ -174,10 +174,12 @@ export class MergeWithdrawn extends ForgeError {
 export function atDispatch(
   forge: Forge,
   guard: Pick<MergeGuard, "held" | "unresolved"> | undefined,
-  check: () => LastLookRefusal | undefined,
+  check: (observing?: true) => LastLookRefusal | undefined,
   onSent: () => void,
-): (() => void) | undefined {
-  const run = () => {
+  onTrain = false,
+): ((observing?: true) => void) | undefined {
+  // `observing`: the host already held the version and nothing leaves, so the look is not a send.
+  const run = (observing?: true) => {
     if (!guard && forge.mergeNamesNoVersion)
       // i18n-exempt: served to the first mate in the merge answer, stays English
       throw new MergeWithdrawn(
@@ -187,11 +189,11 @@ export function atDispatch(
     if (earlier) throw new MergeWithdrawn(earlier, "outcome");
     const hold = guard?.held?.();
     if (hold) throw new MergeWithdrawn(hold, "guidance");
-    const why = check();
+    const why = check(observing);
     if (why) throw new MergeWithdrawn(why);
-    onSent();
+    if (!observing) onSent();
   };
-  if (forge.mergeNamesNoVersion) return run;
+  if (forge.mergeNamesNoVersion || onTrain) return run;
   run();
   return undefined;
 }
@@ -624,20 +626,23 @@ export class ChangeMerge {
       const held = guard?.held?.();
       if (held) return guidanceOutcome(held);
       send = await sendMerge(forge, publishedChange, publishedChange.headSha, way, {
-        prepare: (sent) =>
+        prepare: (sent, onTrain) =>
           atDispatch(
             forge,
             guard,
-            () =>
+            (observing) =>
               draftHold() ??
-              guard?.beforeDispatch(change.headSha) ??
-              boundary?.beforeDispatch(change.headSha),
+              guard?.beforeDispatch(change.headSha, observing) ??
+              boundary?.beforeDispatch(change.headSha, observing),
             sent,
+            onTrain,
           ),
         markUnbound: guard?.markUnbound,
         markUnconfirmed: guard?.markUnconfirmed,
+        markRefused: guard?.markRefused,
+        ended: guard?.sendEnded,
       });
-      if (send.kind === "queued") return hostQueued(forge, change);
+      if (send.kind === "queued") return hostQueued(forge, change, send.held === true);
       if (send.kind === "merged") {
         const receipt = send.answer;
         // A host whose merge names no version says which one it merged: a
@@ -1332,12 +1337,13 @@ export class ChangeMerge {
   }
 
   /**
-   * A version the host's own merge queue took under this approval
-   * (docs/forge.md, "The host's merge queue"), read where it stands before
+   * A version the host's own merge queue took under this approval, or held when the
+   * app first read it (docs/forge.md, "The host's merge queue"), read where it stands before
    * anything is sent: still queued waits on; merged is the merge; out of
    * the queue and open, the host removed it, and it is sent again only on
    * its crewmate's answer to that removal or the captain's own click.
-   * Undefined when nothing was handed over, or it is to be sent again.
+   * Undefined when the approval tracks no entry for this version (nothing handed over or
+   * observed), when the request has moved past the approved head, or when it is to be sent again.
    */
   async handedOver(
     forge: Forge,
@@ -1345,8 +1351,17 @@ export class ChangeMerge {
     guard: MergeGuard,
   ): Promise<PrOutcome | undefined> {
     const handed = guard.handed?.();
-    if (!handed || !forge.inHostQueue || change.number === undefined) return undefined;
-    if (await forge.inHostQueue(change.number)) return hostQueued(forge, change);
+    const queue = forge.inHostQueue ?? forge.inMergeTrain;
+    if (!handed || !queue || change.number === undefined) return undefined;
+    // A train car names no head: a car for a request that has since moved on says nothing about
+    // the approved version, so only the caller's moved-version check may judge that request.
+    if (
+      !forge.inHostQueue &&
+      (await this.context.pullOf(forge, change.number)).headSha !== guard.head
+    )
+      return undefined;
+    if (await queue.call(forge, change.number))
+      return hostQueued(forge, change, handed.observed === true);
     // The host may have merged it between the two reads.
     const pull = await this.context.pullOf(forge, change.number);
     if (pull.merged) return alreadyMerged(forge, pull, guard.head, guardedSend(guard));

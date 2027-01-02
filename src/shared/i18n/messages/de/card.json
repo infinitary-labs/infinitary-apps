@@ -1292,6 +1292,8 @@
   "cardThreadWrittenBy": "Geschrieben von {label}",
   "cardThreadWrittenByAfterClose": "Geschrieben von {label}, nachdem die Karte geschlossen wurde",
   "cardTradeoffTable": "Die Abwägung als Tabelle",
+  "cardTrainCommitWords": "{place} führt dieses Projekt über eine Merge-Train-Warteschlange zusammen und schreibt den Merge- oder Squash-Commit aus den eigenen Vorlagen des Projekts. Ein für diese Änderung gespeicherter Commit-Betreff und -Text werden nicht gesendet.",
+  "cardTrainCommitWordsMaybe": "Falls {place} dieses Projekt über eine Merge-Train-Warteschlange zusammenführt, schreibt es den Merge- oder Squash-Commit aus den eigenen Vorlagen des Projekts, und ein für diese Änderung gespeicherter Commit-Betreff und -Text werden nicht gesendet.",
   "cardUpdateChanges": "Was sich ändert",
   "cardUpdateFileCut": "Nur der geänderte Teil wird gezeigt. Der Rest der Datei ist gleich.",
   "cardUpdateFileUnshown": "Kein Text oder zu lang, um hier gezeigt zu werden.",

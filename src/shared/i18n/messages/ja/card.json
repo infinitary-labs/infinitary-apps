@@ -1230,6 +1230,8 @@
   "cardThreadWrittenBy": "{label} が作成",
   "cardThreadWrittenByAfterClose": "{label} が作成（カードを閉じた後）",
   "cardTradeoffTable": "トレードオフを表で見る",
+  "cardTrainCommitWords": "{place} はこのプロジェクトをマージトレインで統合し、マージコミットまたはスカッシュコミットをプロジェクト自身のテンプレートから作成します。この変更に保存したコミットの件名と本文は送信されません。",
+  "cardTrainCommitWordsMaybe": "{place} がこのプロジェクトをマージトレインで統合する場合、マージコミットまたはスカッシュコミットはプロジェクト自身のテンプレートから作成され、この変更に保存したコミットの件名と本文は送信されません。",
   "cardUpdateChanges": "変更内容",
   "cardUpdateFileCut": "変更された部分だけを表示しています。ファイルの残りは同じです。",
   "cardUpdateFileUnshown": "テキストではないか、長すぎるためここには表示できません。",

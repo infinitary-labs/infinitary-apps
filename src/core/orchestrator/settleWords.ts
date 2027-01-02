@@ -8,6 +8,7 @@ import {
 import { forgePlace } from "@shared/forge";
 import { englishOf, type Said, type SaidPart, said, saidMark } from "@shared/i18n/said";
 import { DIRECTION_REVISION_MARK } from "@shared/knowledgeReadArgs";
+import type { MergeReview } from "@shared/mergeReview";
 import { autonomyDirectionOf, type StartDirection } from "@shared/taskPolicies";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -461,6 +462,22 @@ export function placeOf(
   const repo = record?.repoId ? repos.get(record.repoId) : undefined;
   return (
     (repo?.host ? forgePlace({ kind: repo.host.kind, host: repo.host.name }) : null) ?? unnamed
+  );
+}
+
+/**
+ * `placeOf` for a merge of an explicit review: the reviewed request's own host is authoritative,
+ * whether or not the request is in the task's project, since only it knows which forge merges.
+ */
+export function placeOfReview(
+  repos: RepoRegistry,
+  record: TaskRecord | undefined,
+  review: Pick<MergeReview, "kind" | "host"> | undefined,
+  unnamed?: string,
+): string {
+  return (
+    (review ? forgePlace({ kind: review.kind, host: review.host }) : null) ??
+    placeOf(repos, record, unnamed)
   );
 }
 

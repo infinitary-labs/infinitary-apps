@@ -414,9 +414,12 @@ export type MergeAuthorization = {
    * The version the host's own merge queue took under this approval: the
    * host merges or removes it, and no later run sends that version again
    * on its own, whatever it stopped on since. `removed` is when the app
-   * first read it out of the queue, still open.
+   * first read it out of the queue, still open. `observed` marks a version
+   * the queue already held when the app first read it: the app follows its
+   * place and never sends it again unasked, but did not hand it over, so its
+   * later merge is an outside one.
    */
-  handed?: { head: string; at: number; removed?: number };
+  handed?: { head: string; at: number; removed?: number; observed?: true };
   /**
    * A declared repair whose impact is unknown: not eligible until its
    * independent assessment decides it (FI3-663).

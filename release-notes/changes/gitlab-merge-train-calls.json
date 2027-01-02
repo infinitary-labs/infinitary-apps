@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "gitlab-merge-train-calls",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Merges work on a GitLab project that uses merge trains",
+      "body": "On a GitLab project with merge trains on, Merge the pull request adds your approved version to the train instead of merging directly, which GitLab refuses where trains are enforced. Activity says it is waiting in the merge queue. A request the train already holds stays in line, and Infinitary does not count it as its own handoff. The card says the train writes the commit from the project's templates, so a saved subject and body are not sent.",
+      "picture": {
+        "dark": "gitlab-merge-train-calls-dark.webp",
+        "light": "gitlab-merge-train-calls-light.webp",
+        "alt": "A GitLab merge request's approval card with a line above its story saying GitLab merges the project through a merge train, which writes the merge or squash commit from the project's own templates, so a saved commit subject and body are not sent, and the Merge button below"
+      },
+      "noDocsSite": "No docs site page describes how a GitLab merge is sent.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

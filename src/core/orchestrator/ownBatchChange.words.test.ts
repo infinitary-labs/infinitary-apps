@@ -70,3 +70,15 @@ describe("a new story of a change its batch already carries", () => {
     },
   );
 });
+
+describe("the merge card of a change that joins a batch of the person's own", () => {
+  // Intent: the merge-train commit-words warning belongs only to a standalone merge click; a
+  // batch merges directly, so its card says nothing of a train even where the project's is on.
+  it("carries no merge-train warning where the host's train is on", async () => {
+    const at = home();
+    Object.assign(at.forge, { mergesOnTrain: async () => true });
+    await at.confirmed();
+    const shown = await at.service.publication.completionPresentation(TASK, 1);
+    expect(shown.body).not.toContain("merge train");
+  });
+});

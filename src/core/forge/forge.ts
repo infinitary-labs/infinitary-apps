@@ -280,6 +280,8 @@ export type ForgePullOptions = {
   recipients?: true;
   /** Read who approved an open pull request (`ForgePull.approvals`), even one its host reads clean. */
   approvals?: true;
+  /** The merge read was sent directly, as a batch's is, so no merge train's receipt is looked up. */
+  direct?: true;
 };
 
 /** One pull request (a merge request on GitLab) read by its number, whatever its state (FI3-304). */
@@ -392,6 +394,11 @@ export type MergeAnswer = {
    */
   from?: string;
   queued?: true;
+  /**
+   * With `queued`: the host's merge queue already held the version, so nothing was sent and
+   * the app never handed it over. Its later merge is an outside one.
+   */
+  held?: true;
   /**
    * The full source version the host says it merged. A fallback reading or
    * a merge that takes no version can name a different one from the request;
@@ -813,16 +820,39 @@ export interface Forge {
      * On a host whose merge names no version (`mergeNamesNoVersion`), runs
      * once as the merge request leaves, after every read before it; a throw
      * stops the request with nothing sent. Other hosts never run it, so
-     * their caller runs its check before the call.
+     * their caller runs its check before the call. A train add, which is
+     * also a merge, runs it too. A look at a version the train already held
+     * runs it with `observing`: nothing leaves, so it records no send.
      */
-    beforeSend?: () => void,
+    beforeSend?: (observing?: true) => void,
+    /**
+     * Take the change onto the project's merge train instead of merging it
+     * (`mergesOnTrain`). Only a merge card's click asks for it; a batch never
+     * does, and a host without trains ignores it.
+     */
+    onTrain?: true,
   ): Promise<MergeAnswer | undefined>;
+  /**
+   * Whether a merge of this version goes through the project's merge train now,
+   * read from where it lives: the train must be on and take that version (GitLab's
+   * takes only a head with a pipeline), or already hold the request, which a direct merge
+   * would take past the train. Absent on a host with none.
+   */
+  mergesOnTrain?(version: { number: number; headSha: string }): Promise<boolean>;
   /**
    * Whether the host's own merge queue holds this change now. Read, never
    * written: a change the host removed from its queue is not sent again by
    * a retry. Absent on a host whose branches have no merge queue of their own.
    */
   inHostQueue?(number: number): Promise<boolean>;
+  /**
+   * Whether the project's merge train holds this change now, read by number
+   * only, since a car names no head. Read only for a merge card's click, never for a
+   * batch, which merges directly: before the add, where a held request at the checked
+   * head is followed and never sent (the preflight, whose last check runs as a look),
+   * and afterwards for a version the app handed over or found held.
+   */
+  inMergeTrain?(number: number): Promise<boolean>;
   /**
    * The merges the project allows, from its own settings and its default
    * branch's rules, as the host answers them now.

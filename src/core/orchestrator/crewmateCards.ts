@@ -644,13 +644,44 @@ export class CrewmateCards {
     presentationChecked?: { revision: number; head: string },
     drawnShare?: string,
     branches?: PlanBranches,
+    trained?: true,
   ): string | Promise<string> {
     const share = drawnShare === undefined ? this.shareAsked(task.id, input.actions) : undefined;
     if (share)
       // Its files are read off the card's own turn, then the card comes back here with them drawn.
       return shareStrip(share).then((drawn) =>
-        this.addCrewmateCard(task, input, checkedHead, presentationChecked, drawn, branches),
+        this.addCrewmateCard(
+          task,
+          input,
+          checkedHead,
+          presentationChecked,
+          drawn,
+          branches,
+          trained,
+        ),
       );
+    // An explicit review has no saved story to carry the line (`completionPresentation`), so it
+    // is read here, once, before the card is drawn.
+    const review = mergeOf(input.actions)?.review;
+    if (
+      review &&
+      input.presentationRevision === undefined &&
+      trained === undefined &&
+      this.options.trainCommitWords
+    )
+      return this.options
+        .trainCommitWords(task.id, review)
+        .then((line) =>
+          this.addCrewmateCard(
+            task,
+            line ? { ...input, body: `${line}${input.body}` } : input,
+            checkedHead,
+            presentationChecked,
+            drawnShare,
+            branches,
+            true,
+          ),
+        );
     reviewYesRefusal(input, this.options.tasks.get(task.id));
     const stopped = allowsStop(input, () => this.options.tasks.timeline(task.id));
     const asked = mergeOf(input.actions);

@@ -58,6 +58,27 @@ export type MergeApproval = {
   interactionId?: string;
 };
 
+/**
+ * What the approval keeps of the host's merge queue: the app's handoff of this version or its
+ * removal. A version the queue already held is kept as observed, never handed: the app follows its
+ * place and stops on its removal, but its later merge stays an outside one.
+ */
+export function queueHandoff(
+  kept: MergeAuthorization["handed"],
+  wait: MergeWait,
+  head: string,
+  held: boolean,
+  now: number,
+): MergeAuthorization["handed"] {
+  if (wait === "host-queue") {
+    if (kept?.head === head && kept.removed === undefined) return kept;
+    return held ? { head, at: now, observed: true } : { head, at: now };
+  }
+  if (wait === "host-removed" && kept?.head === head)
+    return { ...kept, removed: kept.removed ?? now };
+  return kept;
+}
+
 /** What a stopped merge means for a kept approval: the wait it now stands on. */
 function waitOf(result: SettleOutcome, undecided: boolean): MergeWait {
   switch (result.stop) {
@@ -1028,6 +1049,7 @@ export class KeptApproval {
         const handed = now?.id === authorization.id ? now.handed : undefined;
         if (handed?.head !== head) return undefined;
         return {
+          ...(handed.observed ? { observed: true as const } : {}),
           removed: handed.removed !== undefined,
           answered:
             handed.removed !== undefined &&
@@ -1036,6 +1058,10 @@ export class KeptApproval {
       },
       markUnbound: () => this.markAttempt(taskId, sent, "unbound"),
       markUnconfirmed: () => this.markAttempt(taskId, sent, "unconfirmed"),
+      markRefused: () => this.settleAttempt(taskId, sent),
+      sendEnded: () => {
+        if (sent) this.inFlight.delete(sent);
+      },
       beforeDispatch: (dispatchHead, mark) => {
         const record = this.host.tasks.get(taskId);
         const now = standingAuthorization(record?.delivery);
@@ -1074,6 +1100,7 @@ export class KeptApproval {
         }
         if (mark) return undefined;
         sent = randomUUID();
+        this.inFlight.add(sent);
         this.host.tasks.delivery.recordPermissionRecords(taskId, {
           mergeAuthorization: {
             ...now,
@@ -1117,6 +1144,38 @@ export class KeptApproval {
     const marked = mark(top);
     if (changed)
       this.host.tasks.delivery.recordPermissionRecords(taskId, { mergeAuthorization: marked });
+  }
+
+  /** Attempts whose send has not answered yet: a read-back leaves them to that answer. */
+  private readonly inFlight = new Set<string>();
+
+  sendInFlight(token: string): boolean {
+    return this.inFlight.has(token);
+  }
+
+  /**
+   * Drop the attempt this token recorded wherever it now sits (on the approval, carried past it,
+   * or on a queued one), for a send GitLab refused for good: it took nothing, so no read of a
+   * merge found later credits it, and it is written even after its approval ended or was replaced.
+   */
+  private settleAttempt(taskId: string, token: string | undefined): void {
+    const top = this.host.tasks.get(taskId)?.delivery?.mergeAuthorization;
+    if (!token || !top) return;
+    let changed = false;
+    const drop = (value: MergeAuthorization): MergeAuthorization => {
+      const unsettled = value.unsettled?.filter((send) => send.attempt.token !== token);
+      const hit = value.attempt?.token === token || unsettled?.length !== value.unsettled?.length;
+      if (hit) changed = true;
+      return {
+        ...value,
+        ...(value.attempt?.token === token ? { attempt: undefined } : {}),
+        ...(value.unsettled ? { unsettled: unsettled?.length ? unsettled : undefined } : {}),
+        ...(value.queued ? { queued: value.queued.map(drop) } : {}),
+      };
+    };
+    const settled = drop(top);
+    if (changed)
+      this.host.tasks.delivery.recordPermissionRecords(taskId, { mergeAuthorization: settled });
   }
 
   /** The forge kind a managed project configured for a host's address. */
@@ -1206,14 +1265,7 @@ export class KeptApproval {
     const retryAt = retryAfter(wait, retries, now);
     // The host's own merge queue took this version, or was read to have
     // removed it: kept apart from the wait, which any later stop replaces.
-    const handed =
-      wait === "host-queue"
-        ? current.handed?.head === head && current.handed.removed === undefined
-          ? current.handed
-          : { head, at: now }
-        : wait === "host-removed" && current.handed?.head === head
-          ? { ...current.handed, removed: current.handed.removed ?? now }
-          : current.handed;
+    const handed = queueHandoff(current.handed, wait, head, result.held === true, now);
     this.host.tasks.delivery.recordPermissionRecords(taskId, {
       mergeAuthorization: {
         ...current,

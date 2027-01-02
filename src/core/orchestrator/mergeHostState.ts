@@ -15,17 +15,22 @@ export const sleep = (ms: number): Promise<void> =>
 const HOST_QUEUE_WAITING = saidPart("settleHoldMergeQueue");
 export const HOST_QUEUE_WAITING_WORDS = englishOf(HOST_QUEUE_WAITING);
 
-/** The host's own merge queue took the change: nothing merged yet, and the host merges or removes it. */
-export function hostQueued(forge: Forge, change: ForgeChange): PrOutcome {
+/**
+ * The host's own merge queue holds the change: the app's handoff took it, or the queue already held
+ * it when the app read it (`held`, nothing sent). Nothing merged yet, and the host merges or removes it.
+ */
+export function hostQueued(forge: Forge, change: ForgeChange, held = false): PrOutcome {
   const place = forge.place ?? "the project's host";
   return {
     ok: false,
-    text: `Cannot merge yet - ${HOST_QUEUE_WAITING_WORDS}: ${place} took ${forge.label(change)} into the branch's merge queue at ${change.headSha}. It is queued, not merged: ${place} merges it once the queue's own checks pass, or removes it.`,
+    text: `Cannot merge yet - ${HOST_QUEUE_WAITING_WORDS}: ${place} ${held ? "held" : "took"} ${forge.label(change)} ${held ? "in" : "into"} the branch's merge queue at ${change.headSha}. It is queued, not merged: ${place} merges it once the queue's own checks pass, or removes it.`,
     ...reasonOf(HOST_QUEUE_WAITING),
     stop: "host-queue",
-    ...(change.number !== undefined
-      ? { queued: { number: change.number, head: change.headSha } }
-      : {}),
+    ...(held
+      ? { held: true as const }
+      : change.number !== undefined
+        ? { queued: { number: change.number, head: change.headSha } }
+        : {}),
   };
 }
 
@@ -118,7 +123,10 @@ export function guardedSend(guard?: MergeGuard, sent?: string): MergeAttemptSour
   const handoff = guard?.handed?.();
   return {
     sent,
-    queue: guard && handoff ? { head: guard.head, removed: handoff.removed } : undefined,
+    queue:
+      guard && handoff && !handoff.observed
+        ? { head: guard.head, removed: handoff.removed }
+        : undefined,
   };
 }
 

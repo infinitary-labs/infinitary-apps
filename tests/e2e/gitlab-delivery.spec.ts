@@ -5,11 +5,14 @@ import { expect, type Page, test } from "@playwright/test";
 import { presentationCommitMessage } from "../../src/core/forge";
 import { MERGE_WRITE_REFUSAL } from "../../src/core/forge/apiWriteGuard";
 import { presentationMarkdownText } from "../../src/core/forge/presentation";
+import { keptFeedLine } from "../../src/core/orchestrator/mergeAuthorization";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { checkSnapshotState, currentCheckSummary } from "../../src/shared/checkSnapshot";
+import { forgePlace } from "../../src/shared/forge";
+import { englishOf, said } from "../../src/shared/i18n/said";
 import type { TaskDetail } from "../../src/shared/tasks";
 import { MERGE_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -190,107 +193,144 @@ for (const host of HOSTS) {
     }
   });
 
-  test(`a crewmate opens a merge request on ${host}, its pipeline reads as the checks, and the captain's click squash-merges that version`, async () => {
-    const userDataDir = scratchDir("infinitary-gitlab-delivery-");
-    const { bare } = seedNotesProject(userDataDir, host);
-    seedGitLabSignIn(userDataDir, host);
-    const gitlab = await startGitLabStub(host);
-    gitlab.headOf(headIn(bare));
-    const launched = await launchApp({
-      withMockProvider: true,
-      scenarios: [githubChange, mergeWriteGuard],
-      userDataDir,
-      env: gitlab.env,
-    });
-    const pictures = process.env.INFINITARY_GITLAB_PICTURES;
-    try {
-      const { page } = launched;
-      await resizeWindow(launched.app, page, { width: 1280, height: 800 });
-      await expect
-        .poll(async () => (await addedProjects(page))[0]?.host)
-        .toEqual({ kind: "gitlab", name: host });
-      const title = `field-notes ${GITHUB_CHANGE_PROMPT_MARKER}`;
-      await send(page, `${SPAWN_PROMPT_MARKER} ${title}`);
-
-      // The completion card cleared the checks gate on GitLab's pipeline.
-      const cardTitle = MOCK_GITHUB_CHANGE_CARD_TITLE;
-      const card = shownCard(page, cardTitle);
-      await expect(card).toBeVisible({ timeout: 45_000 });
-      const task = (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
-        (row) => row.title === title,
-      );
-      if (!task) throw new Error("The crewmate's task is missing");
-      // The branch the app named, which the task's record keeps.
-      const branch = task.repo?.branch ?? "";
-      expect(branch).not.toBe("");
-      const sentUp = headIn(bare)(branch);
-      const project = encodeURIComponent(GITLAB_STUB_PROJECT);
-      expect(gitlab.requests()).toContain(`POST /api/v4/projects/${project}/merge_requests`);
-      // Approved contribution routing reads jobs under the pipeline's reported project identity.
-      expect(gitlab.requests()).toContain(
-        `GET /api/v4/projects/${GITLAB_STUB_PROJECT_ID}/pipelines/101/jobs`,
-      );
-      const webUrl = `https://${host}/${GITLAB_STUB_PROJECT}/-/merge_requests/1`;
-      const facts = factsStrip(cardBody(page, cardTitle));
-      await expect(facts.change.locator(`a[href="${webUrl}"]`)).toHaveText("!1");
-      // In the open the checks say their one state; the counts of the
-      // pipeline's reading are the state's words on rest (INF-3709's plan).
-      const reading = task.delivery?.checks;
-      await expect(facts.checks).toHaveText(
-        reading ? checkSnapshotState(reading) : "missing check reading",
-      );
-      await expect
-        .poll(() => facts.cell("checks").getAttribute("title"))
-        .toContain(currentCheckSummary(task.delivery ?? {})?.words ?? "missing check reading");
-      await expect(cardBody(page, cardTitle).locator('[data-inf-fact="crew-verdict"]')).toHaveCount(
-        0,
-      );
-      expect(
-        await page.evaluate((id) => window.infinitary.tasks.detail(id), task.id),
-      ).toMatchObject({
-        delivery: { changeLabel: "!1", prNumber: 1, prUrl: webUrl, ci: "green", headSha: sentUp },
+  for (const trains of [false, true]) {
+    test(`a crewmate opens a merge request on ${host}, its pipeline reads as the checks, and the captain's click ${trains ? "adds that version to the project's merge train, never merging it directly" : "squash-merges that version"}`, async () => {
+      const userDataDir = scratchDir("infinitary-gitlab-delivery-");
+      const { bare } = seedNotesProject(userDataDir, host);
+      seedGitLabSignIn(userDataDir, host);
+      const gitlab = await startGitLabStub(host);
+      gitlab.headOf(headIn(bare));
+      gitlab.setMergeTrains(trains);
+      const launched = await launchApp({
+        withMockProvider: true,
+        scenarios: [githubChange, mergeWriteGuard],
+        userDataDir,
+        env: gitlab.env,
       });
-      if (pictures) {
-        await regionShot(card, join(pictures, `${host}-completion-card-after.png`));
-        await regionShot(
-          card.locator("[data-card-facts]"),
-          join(pictures, `${host}-completion-facts-after.png`),
+      const pictures = process.env.INFINITARY_GITLAB_PICTURES;
+      try {
+        const { page } = launched;
+        await resizeWindow(launched.app, page, { width: 1280, height: 800 });
+        await expect
+          .poll(async () => (await addedProjects(page))[0]?.host)
+          .toEqual({ kind: "gitlab", name: host });
+        const title = `field-notes ${GITHUB_CHANGE_PROMPT_MARKER}`;
+        await send(page, `${SPAWN_PROMPT_MARKER} ${title}`);
+
+        // The completion card cleared the checks gate on GitLab's pipeline.
+        const cardTitle = MOCK_GITHUB_CHANGE_CARD_TITLE;
+        const card = shownCard(page, cardTitle);
+        await expect(card).toBeVisible({ timeout: 45_000 });
+        const task = (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
+          (row) => row.title === title,
         );
-        if (host === "gitlab.com") {
-          await heroShot(launched.app, page, { region: card, name: "gitlab-merge-requests" });
+        if (!task) throw new Error("The crewmate's task is missing");
+        // The branch the app named, which the task's record keeps.
+        const branch = task.repo?.branch ?? "";
+        expect(branch).not.toBe("");
+        const sentUp = headIn(bare)(branch);
+        const project = encodeURIComponent(GITLAB_STUB_PROJECT);
+        expect(gitlab.requests()).toContain(`POST /api/v4/projects/${project}/merge_requests`);
+        // Approved contribution routing reads jobs under the pipeline's reported project identity.
+        expect(gitlab.requests()).toContain(
+          `GET /api/v4/projects/${GITLAB_STUB_PROJECT_ID}/pipelines/101/jobs`,
+        );
+        const webUrl = `https://${host}/${GITLAB_STUB_PROJECT}/-/merge_requests/1`;
+        const facts = factsStrip(cardBody(page, cardTitle));
+        await expect(facts.change.locator(`a[href="${webUrl}"]`)).toHaveText("!1");
+        // In the open the checks say their one state; the counts of the
+        // pipeline's reading are the state's words on rest (INF-3709's plan).
+        const reading = task.delivery?.checks;
+        await expect(facts.checks).toHaveText(
+          reading ? checkSnapshotState(reading) : "missing check reading",
+        );
+        await expect
+          .poll(() => facts.cell("checks").getAttribute("title"))
+          .toContain(currentCheckSummary(task.delivery ?? {})?.words ?? "missing check reading");
+        await expect(
+          cardBody(page, cardTitle).locator('[data-inf-fact="crew-verdict"]'),
+        ).toHaveCount(0);
+        expect(
+          await page.evaluate((id) => window.infinitary.tasks.detail(id), task.id),
+        ).toMatchObject({
+          delivery: { changeLabel: "!1", prNumber: 1, prUrl: webUrl, ci: "green", headSha: sentUp },
+        });
+        if (pictures) {
+          await regionShot(card, join(pictures, `${host}-completion-card-after.png`));
+          await regionShot(
+            card.locator("[data-card-facts]"),
+            join(pictures, `${host}-completion-facts-after.png`),
+          );
+          if (host === "gitlab.com") {
+            await heroShot(launched.app, page, { region: card, name: "gitlab-merge-requests" });
+          }
         }
+
+        // INF-1965: both hosts carry the same generated story.
+        const description = gitlab.descriptions().get(1) ?? "";
+        // INF-7476: with no hidden lines, the description is the story alone.
+        expect(description.startsWith("## Why")).toBe(true);
+        expect(description).not.toContain("<!--");
+        expect(description).toContain(presentationMarkdownText(MOCK_GITHUB_STORY.noPicture ?? ""));
+        if (pictures)
+          writeFileSync(join(pictures, `${host}-merge-request-description.md`), description);
+
+        // The captain's click: one squash of that merge request at the version
+        // the crewmate pushed, under its title and the story's plain summary
+        // (INF-228 F2), including a server's own host (INF-1965).
+        // Before the click, the card says what a train does to the commit words, only where the
+        // project's train is on.
+        const place = forgePlace({ kind: "gitlab", host }) ?? host;
+        const trainWords = englishOf(said("cardTrainCommitWords", { place }));
+        if (trains) {
+          await expect(cardBody(page, cardTitle).locator("body")).toContainText(trainWords);
+          if (pictures && host === "gitlab.com")
+            await heroShot(launched.app, page, { region: card, name: "gitlab-merge-train-calls" });
+        } else
+          await expect(cardBody(page, cardTitle).locator("body")).not.toContainText("merge train");
+        await page.getByRole("button", { name: MERGE_WORDS["merge-pr"], exact: true }).click();
+        if (trains) {
+          // Intent: with merge trains on, the click adds the approved head once and merges nothing
+          // itself; GitLab's train merges it later (the offer to upstream, issue #2354).
+          await expect
+            .poll(() => gitlab.trainAdds())
+            .toEqual([{ iid: 1, sha: sentUp, squash: true, autoMerge: false }]);
+          expect(gitlab.merges()).toEqual([]);
+          expect(gitlab.requests().filter((request) => request.startsWith("PUT "))).toEqual([]);
+          // The approval now waits on the train, in the kept merge's own Activity line, with the
+          // task open and nothing more sent.
+          await expandDock(page, "activity");
+          await expect(
+            noteLines(page, task.key).filter({
+              hasText: keptFeedLine("host-queue", forgePlace({ kind: "gitlab", host }) ?? host),
+            }),
+          ).toBeVisible({ timeout: 30_000 });
+          expect(
+            await page.evaluate((id) => window.infinitary.tasks.detail(id), task.id),
+          ).toMatchObject({ status: "active", closedReason: null });
+          expect(gitlab.trainAdds()).toHaveLength(1);
+          expect(gitlab.merges()).toEqual([]);
+        } else {
+          await expect(putInLine(page, task.key)).toBeVisible({ timeout: 30_000 });
+          expect(gitlab.merges()).toEqual([
+            {
+              iid: 1,
+              sha: sentUp,
+              squash: true,
+              message: `${MOCK_GITHUB_CHANGE.title}\n\n${presentationCommitMessage(MOCK_GITHUB_STORY)}`,
+            },
+          ]);
+          await expect
+            .poll(() => page.evaluate((id) => window.infinitary.tasks.detail(id), task.id))
+            .toMatchObject({ status: "done", closedReason: "merged" });
+          expect(gitlab.trainAdds()).toEqual([]);
+        }
+      } finally {
+        await launched.close();
+        await gitlab.close();
       }
-
-      // INF-1965: both hosts carry the same generated story.
-      const description = gitlab.descriptions().get(1) ?? "";
-      // INF-7476: with no hidden lines, the description is the story alone.
-      expect(description.startsWith("## Why")).toBe(true);
-      expect(description).not.toContain("<!--");
-      expect(description).toContain(presentationMarkdownText(MOCK_GITHUB_STORY.noPicture ?? ""));
-      if (pictures)
-        writeFileSync(join(pictures, `${host}-merge-request-description.md`), description);
-
-      // The captain's click: one squash of that merge request at the version
-      // the crewmate pushed, under its title and the story's plain summary
-      // (INF-228 F2), including a server's own host (INF-1965).
-      await page.getByRole("button", { name: MERGE_WORDS["merge-pr"], exact: true }).click();
-      await expect(putInLine(page, task.key)).toBeVisible({ timeout: 30_000 });
-      expect(gitlab.merges()).toEqual([
-        {
-          iid: 1,
-          sha: sentUp,
-          squash: true,
-          message: `${MOCK_GITHUB_CHANGE.title}\n\n${presentationCommitMessage(MOCK_GITHUB_STORY)}`,
-        },
-      ]);
-      await expect
-        .poll(() => page.evaluate((id) => window.infinitary.tasks.detail(id), task.id))
-        .toMatchObject({ status: "done", closedReason: "merged" });
-    } finally {
-      await launched.close();
-      await gitlab.close();
-    }
-  });
+    });
+  }
 }
 
 /** A failed job's log as GitLab keeps it: colour codes and its own section markers. */

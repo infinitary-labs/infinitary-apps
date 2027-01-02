@@ -17,7 +17,7 @@ import {
 import { Batches } from "../batches/batches";
 import { LEFT_OUT_WORDS } from "../batches/combine";
 import { type LinePlace, placeOf } from "../batches/line";
-import { ForgeError } from "../forge";
+import { ForgeError, ForgeWriteError } from "../forge";
 import { pipelineAttestationSection } from "../forge/pipelineAttestation";
 import { captainMergeCommits } from "../projectFiles/captainMerges";
 import { seedTask } from "../tasks/seedTask";
@@ -638,5 +638,64 @@ describe("someone else's pull request read by check_change", () => {
     expect(await at.service.checkTool.checkForCrew(at.task.id, { pull: 23 })).toContain(
       "Its description carries no Infinitary Careful record.",
     );
+  });
+});
+
+// Intent: INA-3's review of the GitLab merge train offer: an explicit review's click whose train
+// add GitLab refuses for good (the car appeared after the last read) sent nothing that merged, so
+// a same-head merge found afterwards is another actor's. The answer stays a refusal and the
+// approval keeps no sent attempt for a later read to credit (docs/project-files.md, "Which text
+// runs": an outside merge waits for Apply).
+describe("an explicit review's train add that GitLab refuses for good", () => {
+  async function clicked(refusal: ForgeWriteError) {
+    const at = await onGitHub();
+    const attempts: string[] = [];
+    Object.assign(at.forge, {
+      mergesOnTrain: async () => true,
+      putIn: async (
+        _change: unknown,
+        _head: string,
+        _way: unknown,
+        beforeSend?: (observing?: true) => void,
+      ) => {
+        beforeSend?.();
+        // Another actor's merge of the same head lands as the add is refused.
+        at.host.pull = openPull({ state: "closed", merged: true, mergedSha: MERGED });
+        throw refusal;
+      },
+    });
+    at.host.pull = openPull();
+    await at.service.checkTool.checkForCrew(at.task.id, { pull: 23 });
+    const review = at.reviews().find((item) => !item.skips) as MergeReview;
+    const guard: MergeGuard = {
+      head: HEAD,
+      prNumber: 23,
+      unattended: false,
+      beforeDispatch: () => {
+        attempts.push(HEAD);
+        return undefined;
+      },
+    };
+    return { answer: await at.service.reviews.mergeReview(at.task.id, review.id, guard), attempts };
+  }
+
+  it("answers the refusal and credits no merge to the click", async () => {
+    const { answer, attempts } = await clicked(
+      new ForgeWriteError(
+        "failed",
+        "refused",
+        "GitLab answered 409 when adding !23 to the merge train.",
+      ),
+    );
+    expect(attempts).toEqual([HEAD]);
+    expect(answer).toMatchObject({ ok: false, problem: expect.stringContaining("409") });
+    expect(answer.stop).not.toBe("outcome");
+  });
+
+  it("still reads back a merge whose add answered with an unknown outcome", async () => {
+    const { answer } = await clicked(
+      new ForgeWriteError("uncertain", "transient", "GitLab answered 502 when adding !23."),
+    );
+    expect(answer).toMatchObject({ ok: true });
   });
 });

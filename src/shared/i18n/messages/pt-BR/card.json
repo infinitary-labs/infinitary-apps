@@ -1354,6 +1354,8 @@
   "cardThreadWrittenBy": "Escrito por {label}",
   "cardThreadWrittenByAfterClose": "Escrito por {label}, depois que o cartão foi fechado",
   "cardTradeoffTable": "A comparação em tabela",
+  "cardTrainCommitWords": "{place} faz o merge deste projeto por um merge train, que escreve o commit de merge ou de squash com os modelos do próprio projeto. O assunto e o corpo de commit salvos para esta mudança não são enviados.",
+  "cardTrainCommitWordsMaybe": "Se {place} faz o merge deste projeto por um merge train, ele escreve o commit de merge ou de squash com os modelos do próprio projeto, e o assunto e o corpo de commit salvos para esta mudança não são enviados.",
   "cardUpdateChanges": "O que muda",
   "cardUpdateFileCut": "Só a parte alterada aparece. O resto do arquivo é igual.",
   "cardUpdateFileUnshown": "Não é texto ou é longo demais para mostrar aqui.",

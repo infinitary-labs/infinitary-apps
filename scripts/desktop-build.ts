@@ -77,7 +77,7 @@ export const BUILD_SCRIPTS_THAT_SHIP_NOTHING: Readonly<Record<string, string>> =
   "scripts/refuse-build-during-e2e.ts": "it only refuses a build while journeys run",
   "scripts/heavy-run-place.ts": "it only runs the build in its place in this computer's load line",
   "scripts/prepare-local-codesign.mjs": "it prepares this computer's local signing, never the release's",
-  "scripts/bundle-catalog-fence.ts": "it only refuses a preload, panel library or silence guard build that keeps the whole message catalog",
+  "scripts/bundle-catalog-fence.ts": "it only refuses a preload, panel library, silence guard or phone Settings build that keeps the whole message catalog",
   "scripts/page-bundle-fence.ts": "it only refuses a page build that imports the message contract",
   "scripts/migration-list.ts":
     "it only completes a list of migrations that misses one, and main's list never does",

@@ -1,11 +1,11 @@
 # Bundles without the table
 
-The preload and the frame realm's lib never hold `MESSAGES`,
+The preload, the frame realm's lib and the phone apps' Settings script (`scripts/generate-phone-settings.ts`) never hold `MESSAGES`,
 the compiled catalog's table of every message by name:
 each build fails when its bundle keeps it,
 naming the imports from the entry and the names in the code that lead to the lookup (`scripts/bundle-catalog-fence.ts`,
 `tests/bundle-catalog-fence.test.ts`).
-Code either of them runs calls each message by its own function, as `stepWayBackWords` and `checksLeadWords` do beside the saved facts `stepWayBackSaid` and `checksLead`.
+Code any of them runs calls each message by its own function, as `stepWayBackWords`, `checksLeadWords` and `readsWords` do beside the saved facts `stepWayBackSaid`, `checksLead` and `readsSaid`.
 It does no work at load that reads a worded constant, since the bundler keeps a call it cannot prove idle and everything that call reads.
 
 The silence guard's process holds none of the catalog, though other entries of the main build do.

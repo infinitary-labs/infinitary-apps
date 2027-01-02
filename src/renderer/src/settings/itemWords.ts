@@ -1,10 +1,9 @@
 import { fileSizeWords } from "@shared/attachments";
 import { formatLanguageDate, formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { said, wordSaid, wordSentence } from "@shared/i18n/said";
 import type { ListedAbout, ListedLook, ListedOrder, ListedRow } from "@shared/listings";
-import { isPanelChange, panelChangeLabel } from "@shared/panelChanges";
-import { readsSaid } from "@shared/vocabulary";
+import { isPanelChange } from "@shared/panelChanges";
+import { changesWords, readsWords } from "@shared/panelReachWords";
 
 /**
  * What a shared item's page says and how much of it shows at first, for the
@@ -41,14 +40,13 @@ export type ReachFact = {
 
 /** What a panel reaches, in the words its consent card uses. */
 export function reachFacts(reach: Extract<ListedLook, { state: "panel" }>["reach"]): ReachFact[] {
-  const reads = readsSaid(reach.reads, reach.views);
   const changes = reach.actions.filter(isPanelChange);
   const nothing = [{ text: m.communityNothing() }];
   return [
     {
       id: "reads",
       term: m.cardConsentReads(),
-      lines: [{ text: (reads && wordSentence([reads])) ?? m.cardConsentNothingOfYours() }],
+      lines: [{ text: readsWords(reach.reads, reach.views) ?? m.cardConsentNothingOfYours() }],
     },
     {
       id: "uses",
@@ -75,16 +73,7 @@ export function reachFacts(reach: Extract<ListedLook, { state: "panel" }>["reach
           {
             id: "changes" as const,
             term: m.cardConsentChanges(),
-            lines:
-              changes.length === 0
-                ? nothing
-                : [
-                    {
-                      text: formatList(
-                        changes.map((name) => wordSaid(said(panelChangeLabel(name))) ?? name),
-                      ),
-                    },
-                  ],
+            lines: changes.length === 0 ? nothing : [{ text: changesWords(changes) }],
           },
         ]
       : []),

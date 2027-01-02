@@ -2726,6 +2726,14 @@ over channels a paired view may ask (`PhoneRequest`'s Settings entries in `scrip
 and hands the answers as they came to one script,
 `SettingsWords.generated.js`.
 `node scripts/generate-phone-settings.ts` bundles that script from `src/renderer/src/settings/phonePages.ts`, whose pure functions build each page's rows from the computer's own row rules and word owners: `rowView`, `accountsSummary` and `awayNote` (`accountRows.ts`), `quotaMicroMeterLook`, and the automation, usage, project and runbook words.
+The app loads that script once,
+as it makes its first connection,
+on a queue of its own,
+and every later connection shares the loaded copy (`PhoneModel`'s `settingsScript`);
+a page asked for sooner waits for what is left of the load.
+The script carries only the messages it calls,
+and its build refuses one that carries the whole catalog (`docs/i18n/bundles-without-the-table.md`) or weighs more than its limit (`docs/testing/phone-files.md`,
+"A script's size limit").
 The app runs it in JavaScriptCore (`PhoneSettingsWords`) with no page, network or timer, and draws the rows it answers, so no allowance rule, verdict or sentence is written a second time in Swift; `src/shared/quotaSignals.ts` stays the one home of quota math.
 A sentence the computer's own Settings says too has one owner both read, and the pages' own sentences are catalog messages (`settingsPhone…` in `docs/i18n.md`'s catalog); the phone sets the script's language to its own as it loads it, so the pages speak the phone's language, as the rest of the phone does.
 `pnpm install` and every phone build write the script from the current sources, so a change to a rule or a word on the computer reaches the phone with no file to commit.

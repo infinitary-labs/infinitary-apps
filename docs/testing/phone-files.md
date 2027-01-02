@@ -48,6 +48,15 @@ the checked-out version's in place,
 an earlier one's in a scratch checkout of it,
 and a version from before the files left git by the copies it holds.
 
+## A script's size limit
+
+A phone loads the whole Settings script as it connects, and a whole host for a card or a panel.
+So each has a limit in `scripts/phone-script-limit.ts`, about twice what it weighed when the limit was set,
+and its generator refuses a script over it, naming the file, its weight and the limit;
+`pnpm check`, and `pnpm check:quick` for a change that reaches the script, run the generators.
+Raise a limit only when the phone uses what was added.
+`CardCatalog.generated.js` has none, since it holds every message by design (`docs/i18n/phone-card-catalog-file.md`).
+
 ## A whole set
 
 A writing ends by recording every path it wrote in `.phone-files`,

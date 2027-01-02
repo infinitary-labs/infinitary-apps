@@ -4,13 +4,20 @@ import JavaScriptCore
 /// The computer's own Settings rules and words, run on the phone (docs/ios.md, "Settings pages in the computer's
 /// words"). The script is the code the computer's Settings runs, bundled by `scripts/generate-phone-settings.ts`:
 /// the phone hands it what the computer answered and draws the rows it hands back, so no rule or sentence is written
-/// a second time in Swift. JavaScriptCore runs it with no page, no network and no timers.
+/// a second time in Swift. JavaScriptCore runs it with no page, no network and no timers. It keeps nothing of a
+/// computer between pages, so the app loads it once for every connection.
 @MainActor public final class PhoneSettingsWords {
-    private let context: JSContext
-    private let function: JSValue
+    /// Reads and runs the script, so the main thread goes on drawing while it loads.
+    private let loading = DispatchQueue(label: "phone-settings-words", qos: .userInitiated)
+    /// The script's `page`, which keeps its context: written once, on `loading`, and nil when the script did not load.
+    private nonisolated(unsafe) var function: JSValue?
 
-    /// Nil when the script does not load: every page then stays unread, and its row stays off Settings.
-    public init?(script: String) {
+    /// Starts the load and returns. `script` is read on the loading queue.
+    public init(script: @autoclosure @escaping @Sendable () -> String?) {
+        loading.async { self.function = script().flatMap(Self.load) }
+    }
+
+    private nonisolated static func load(_ script: String) -> JSValue? {
         guard let context = JSContext() else { return nil }
         context.evaluateScript(script)
         guard context.exception == nil,
@@ -18,14 +25,14 @@ import JavaScriptCore
               !function.isUndefined else { return nil }
         // Every page speaks the phone's language, as the rest of the phone does (docs/i18n.md, "On the phone").
         context.objectForKeyedSubscript("PhoneSettingsWords")?.objectForKeyedSubscript("language")?.call(withArguments: [PhoneWords.language])
-        self.context = context
-        self.function = function
+        return function
     }
 
-    /// One page from the computer's raw answers. A page the script cannot build throws, and the caller keeps the
-    /// page it last drew.
+    /// One page from the computer's raw answers, waiting out what is left of the load. A page the script cannot build,
+    /// and every page of a script that did not load, throws, and the caller keeps the page it last drew.
     public func page<Page: Decodable>(_ name: String, _ input: [String: PhoneJSON], as: Page.Type = Page.self) throws -> Page {
         guard let json = String(data: try JSONEncoder().encode(input), encoding: .utf8) else { throw PhoneError.invalidReply }
+        guard let function = loading.sync(execute: { function }), let context = function.context else { throw PhoneError.invalidReply }
         context.exception = nil
         guard let answer = function.call(withArguments: [name, json]), context.exception == nil, answer.isString,
               let text = answer.toString() else {

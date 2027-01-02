@@ -6,6 +6,7 @@ import { printErrors, staleGeneratedFile } from "./github-errors.ts";
 import { COMPILED_PATH, inlineCatalogPlugin } from "./generate-messages.ts";
 import { HOST_MODULES, PHONE_CARD_CATALOG, PHONE_CARD_CATALOG_GLOBAL, strayModules } from "./phone-card-modules.ts";
 import { ANDROID_ASSETS, ANDROID_WEBVIEW_TARGET } from "./phone-android.ts";
+import { withinPhoneScriptLimit } from "./phone-script-limit.ts";
 
 /**
  * INF-64 piece 4: bundle the actual desktop bridge/styles, not a second form implementation.
@@ -61,7 +62,7 @@ const globals = Object.fromEntries(Object.values(SHARED_MODULES).map((name) => [
  * One page's script, bundled from its entry as one readable classic script. The catalog file carries the catalog whole
  * (docs/i18n.md, "The catalog"); a host takes it from the catalog file's global, which its page loads first.
  */
-async function bundle(entry: string, name: string, file: string, target = "safari18", into = directory) {
+async function bundle(entry: string, name: string, file: typeof PHONE_CARD_CATALOG | "CardHost.generated.js" | "PanelHost.generated.js", target = "safari18", into = directory) {
   const catalog = file === PHONE_CARD_CATALOG;
   const imports = new Map<string, readonly string[]>();
   const readImports: Plugin = {
@@ -94,7 +95,7 @@ async function bundle(entry: string, name: string, file: string, target = "safar
       throw new Error(`${file} would carry modules that are not card code`);
     }
   }
-  keep(file, chunk.code, into);
+  keep(file, file === PHONE_CARD_CATALOG ? chunk.code : withinPhoneScriptLimit(file, chunk.code), into);
   if (into === directory) modules[file] = carried;
 }
 for (const [target, into] of [["safari18", directory], [ANDROID_WEBVIEW_TARGET, androidDirectory]] as const) {

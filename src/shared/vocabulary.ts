@@ -470,7 +470,7 @@ export function reviewSameFilesWords(head?: string): string {
  * own reads a panel may declare, by catalog name. Each names its message, so
  * a saved card's line is worded in the language of whoever shows it.
  */
-const READ_MESSAGES: Readonly<Record<string, BareMessage>> = {
+const READ_MESSAGES = {
   "quota.snapshot": "panelReadsAllowance",
   "tasks.board": "panelReadsTasks",
   "tasks.detail": "panelReadsTaskDetail",
@@ -489,13 +489,13 @@ const READ_MESSAGES: Readonly<Record<string, BareMessage>> = {
   "knowledge.directions": "panelReadsDirections",
   "knowledge.direction": "panelReadsDirectionHistory",
   "settings.current": "panelReadsSettings",
-};
+} as const satisfies Readonly<Record<string, BareMessage>>;
 
 /**
  * The views of the app's record a plugin may query, by the name before the
  * version (`v_usage` for `v_usage_v1`), so a later `_v2` still reads.
  */
-const VIEW_MESSAGES: Readonly<Record<string, BareMessage>> = {
+const VIEW_MESSAGES = {
   v_version: "panelViewDataVersion",
   v_tasks: "panelReadsTasks",
   v_task_events: "panelViewTaskEvents",
@@ -509,23 +509,36 @@ const VIEW_MESSAGES: Readonly<Record<string, BareMessage>> = {
   v_card_answers: "panelViewCardAnswers",
   v_card_threads: "panelViewCardThreads",
   v_captain_messages: "panelViewCaptainMessages",
-};
+} as const satisfies Readonly<Record<string, BareMessage>>;
 
-/**
- * What a panel reads as one list, worded where it is shown (`saidList`); undefined
- * when it reads nothing. A name with no words of its own here is said as it is.
- */
+/** The message of each thing a panel can read. */
+export type ReadMessage =
+  | (typeof READ_MESSAGES)[keyof typeof READ_MESSAGES]
+  | (typeof VIEW_MESSAGES)[keyof typeof VIEW_MESSAGES];
+
+const messageOf = (messages: Readonly<Record<string, ReadMessage>>, name: string) =>
+  Object.hasOwn(messages, name) ? messages[name] : undefined;
+
+/** What a panel reads, each message once; a name with no words of its own here stands as it is. */
+export function readsNamed(
+  reads: readonly string[],
+  views: readonly string[],
+): (ReadMessage | { name: string })[] {
+  return [
+    ...new Set([
+      ...reads.map((name) => messageOf(READ_MESSAGES, name) ?? { name }),
+      ...views.map((name) => messageOf(VIEW_MESSAGES, name.replace(/_v[0-9]+$/, "")) ?? { name }),
+    ]),
+  ];
+}
+
+/** What a panel reads as one list, worded where it is shown (`saidList`); undefined when it reads nothing. */
 export function readsSaid(
   reads: readonly string[],
   views: readonly string[],
 ): SaidPart | undefined {
-  const messages = new Set([
-    ...reads.map((name) => READ_MESSAGES[name] ?? saidWords({ [SOURCE_LANGUAGE]: name })),
-    ...views.map(
-      (view) =>
-        VIEW_MESSAGES[view.replace(/_v[0-9]+$/, "")] ?? saidWords({ [SOURCE_LANGUAGE]: view }),
-    ),
-  ]);
-  const [first, ...rest] = messages;
+  const [first, ...rest] = readsNamed(reads, views).map((read) =>
+    typeof read === "string" ? read : saidWords({ [SOURCE_LANGUAGE]: read.name }),
+  );
   return first && saidList([first, ...rest]);
 }

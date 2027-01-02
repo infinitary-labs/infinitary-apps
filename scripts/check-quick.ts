@@ -40,7 +40,7 @@ const PHONE_GENERATORS: Record<string, RegExp> = {
   "generate-phone-conversation": /^(?:src\/(?:core|shared)\/|tests\/helpers\/|resources\/runbooks\/|packaging\/release-)/,
   "generate-phone-call-turns": /^(?:src\/(?:core|shared)\/|src\/renderer\/src\/(?:call\/|app\/|design\/core\/wholeWords)|tests\/helpers\/callTurnWorld)/,
   "generate-phone-cards": /^(?:ios\/Infinitary\/CardRuntime\/|src\/shared\/i18n\/|src\/renderer\/src\/(?:design\/assets\/fonts\/|plugins\/frames\/))/,
-  "generate-phone-settings": /^(?:ios\/Infinitary\/SettingsRuntime\/|src\/(?:renderer|shared)\/)/,
+  "generate-phone-settings": /^(?:ios\/Infinitary\/SettingsRuntime\/|src\/(?:renderer|shared)\/|scripts\/bundle-catalog-fence\.ts$)/,
 };
 
 // Read by every generator: what builds them, and their own output.

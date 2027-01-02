@@ -2,8 +2,10 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { build } from "vite";
 import { REPO_ROOT } from "./moduleRunner.ts";
+import { bundleCatalogFencePlugin } from "./bundle-catalog-fence.ts";
 import { inlineCatalogPlugin } from "./generate-messages.ts";
 import { ANDROID_ASSETS, ANDROID_WEBVIEW_TARGET, keepGenerated } from "./phone-android.ts";
+import { withinPhoneScriptLimit } from "./phone-script-limit.ts";
 
 /**
  * The phone's Settings pages run the computer's own row rules and words
@@ -29,8 +31,10 @@ export async function phoneSettingsScript(target = "safari18", led = true): Prom
     root: REPO_ROOT,
     logLevel: "error",
     // The phone has no module loader for one language at a time, so its
-    // Settings words carry every language inline (docs/i18n.md, "The catalog").
-    plugins: [inlineCatalogPlugin(REPO_ROOT, led)],
+    // Settings words carry every language inline (docs/i18n.md, "The catalog"),
+    // and only the messages they call: the fence refuses one looked up by its
+    // name, which would bring in the whole catalog.
+    plugins: [inlineCatalogPlugin(REPO_ROOT, led), bundleCatalogFencePlugin(REPO_ROOT)],
     resolve: { alias: { "@shared": join(REPO_ROOT, "src/shared") } },
     build: {
       write: false,
@@ -41,7 +45,7 @@ export async function phoneSettingsScript(target = "safari18", led = true): Prom
   });
   const chunk = Array.isArray(result) ? result[0]?.output[0] : undefined;
   if (chunk?.type !== "chunk") throw new Error("The phone Settings bundle produced no script");
-  return chunk.code;
+  return withinPhoneScriptLimit("SettingsWords.generated.js", chunk.code);
 }
 
 if (process.argv[1] && process.argv[1].endsWith("generate-phone-settings.ts")) {

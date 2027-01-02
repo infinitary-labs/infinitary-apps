@@ -52,9 +52,11 @@ struct AddressJoin: Equatable {
     /// Tells the computer shown whether this phone is on Tailscale, for its Settings → Devices (`phone-tailscale`).
     @ObservationIgnored private let tailscaleReport = PhoneTailscaleReporter()
     var canOfferTailscaleForJoin: Bool { failedTailscaleJoinLink != nil && !tailscale.state.isRunning }
-    /// The computer's row rules and words for those pages, built from its own code and carried in the app.
-    private static let settingsScript = Bundle.main.url(forResource: "SettingsWords.generated", withExtension: "js")
-        .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+    /// The computer's row rules and words for those pages, built from its own code and carried in the app: loaded once,
+    /// as the first connection is made, and shared by every one after it.
+    private static let settingsScript = PhoneSettingsWords(
+        script: Bundle.main.url(forResource: "SettingsWords.generated", withExtension: "js")
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) })
     var proposal: JoinLink?
     var problem: String?
     var busy = false

@@ -688,7 +688,7 @@ Once the device has seen a stylus, Appearance ends with Move the message box for
 
 Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages, as on the iPhone (`docs/ios.md`, "Settings pages in the computer's words"): each row's line is the page's state, and each page draws what the computer's own script, `SettingsWords.generated.js`, builds from the computer's raw answers (`PhoneSettings`, `SettingsPages.kt`).
 The phone asks what the computer's own Settings asks, over the channels a paired view may ask, and hands the answers to the script as they came; no rule, verdict or sentence of these pages is written in Kotlin.
-`SettingsScript` runs it in Android's JavaScriptSandbox, a process with no page, network or timer, where WebView offers one that takes a 1.5 MB script, checked when the script first runs.
+`SettingsScript` runs it in Android's JavaScriptSandbox, a process with no page, network or timer, where WebView offers one that takes a script of a few megabytes, checked when the script first runs.
 Where either is missing it runs the same script in a web view of its own that loads nothing, reaches no network and reads no file.
 A sandbox or renderer that dies is started again for the next page, and the page that met its death is built once more there.
 The script speaks the app's language (`catalog_language`), set before the first page and again after the person picks another.

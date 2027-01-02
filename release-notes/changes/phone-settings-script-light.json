@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "phone-settings-script-light",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "Your iPhone or iPad no longer pauses as it connects",
+      "body": "Each time Infinitary on your iPhone or iPad opened, joined a computer or switched to another one, the screen could stand still for a moment while it got its Settings pages ready. It now gets them ready once, in the background, and uses much less memory for them.",
+      "noPicture": "Every screen looks the same; only a pause is gone.",
+      "noDocsSite": "No page describes how the phone gets its Settings pages ready, and nothing a person does changes.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

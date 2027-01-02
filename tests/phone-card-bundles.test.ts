@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { strayModules } from "../scripts/phone-card-modules";
+import { withinPhoneScriptLimit } from "../scripts/phone-script-limit";
 import { phoneFile } from "./helpers/phoneFiles";
 
 /**
@@ -51,5 +52,17 @@ describe("a phone host's modules that are not card code", () => {
 
   it("are not looked for among what the bundler read and dropped", () => {
     expect(strayModules(host, cardOnly, imports)).toEqual([]);
+  });
+});
+
+// INF-26665: "Add a size limit that fails a check, so this cannot return unseen." The phone's Settings script had grown
+// from 1.7 MB to 19.7 MB in one change, and every connection waited for it. The limit counts bytes, as the file weighs.
+describe("a script the phone apps load as they connect", () => {
+  it("is refused over its limit, naming the file and its weight", () => {
+    const script = "é".repeat(2_500_000);
+    expect(withinPhoneScriptLimit("SettingsWords.generated.js", script)).toBe(script);
+    expect(() => withinPhoneScriptLimit("SettingsWords.generated.js", script.repeat(4))).toThrow(
+      "SettingsWords.generated.js weighs 20.0 MB, over its limit of 5 MB",
+    );
   });
 });

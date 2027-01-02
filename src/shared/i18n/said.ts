@@ -327,9 +327,12 @@ export function wordSentence(parts: readonly SentencePart[]): string | undefined
     words.push(worded);
   }
   // The space between facts stands alone, with no plain spaces around it.
-  const line = words.join(" ").replaceAll(` ${FACT_GAP} `, FACT_GAP);
-  return line.charAt(0).toLocaleUpperCase(languageLocale()) + line.slice(1);
+  return sentenceCase(words.join(" ").replaceAll(` ${FACT_GAP} `, FACT_GAP));
 }
+
+/** A line with its first letter a capital, as the process's language writes one. */
+export const sentenceCase = (line: string): string =>
+  line.charAt(0).toLocaleUpperCase(languageLocale()) + line.slice(1);
 
 /** A sentence's English, the words saved beside it. */
 function sentenceEnglish(parts: SaidSentence): string {

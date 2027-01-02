@@ -11,6 +11,7 @@ import {
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { isAbsolute, join, resolve } from "node:path";
+import { COMPUTER_COMMAND, type ComputerAnswer, type ComputerOp } from "@shared/computerUse";
 import { FEEDBACK_COMMAND, GITHUB_ISSUE_BODY_MAX } from "@shared/feedback";
 import { FILES_COMMAND, type FilesAnswer } from "@shared/files";
 import { STOPS_COMMAND } from "@shared/leftoverPrograms";
@@ -21,6 +22,7 @@ import { HERE } from "../../shared/deviceNames";
 import { browserPolicyRefusal } from "../browser/browserPolicy";
 import { BROWSER_COMMAND } from "../browser/commandWords";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
+import type { TaskComputer } from "../computerUse/owner";
 import type { FeedbackAnswer, TaskFeedback } from "../feedback/feedbackCommand";
 import type { TaskFiles } from "../files/taskFiles";
 import { getWorkDisplay } from "../helper/workDisplay";
@@ -171,6 +173,11 @@ export type TaskTools = {
    * docs/leftover-programs.md), kept on the computer that runs the task.
    */
   stops?: TaskStopsCommand;
+  /**
+   * One app on the computer that runs the task (`infinitary-computer-axi`,
+   * docs/computer-use.md), granted only once the person allows computer use.
+   */
+  computer?: TaskComputer;
   /**
    * A /feedback report's command (`infinitary-feedback-axi`,
    * docs/feedback.md), for a task on this Mac.
@@ -702,6 +709,7 @@ export class AxiChannel {
       (tool === LOAD_COMMAND && grant.tools.load !== undefined) ||
       (tool === FILES_COMMAND && grant.tools.files !== undefined) ||
       (tool === STOPS_COMMAND && grant.tools.stops !== undefined) ||
+      (tool === COMPUTER_COMMAND && grant.tools.computer !== undefined) ||
       (tool === FEEDBACK_COMMAND && grant.tools.feedback !== undefined) ||
       (tool === SHARE_COMMAND && grant.tools.share !== undefined) ||
       (appSpecs !== undefined && appSpecs.length > 0);
@@ -861,7 +869,12 @@ export class AxiChannel {
         keptFor,
         command.end,
         Math.min(deadline ?? processEnds, processEnds),
-        stopsBrowser(message) ? (op) => STOP_ENDS.has(op) : undefined,
+        stopsBrowser(message)
+          ? (op) => STOP_ENDS.has(op)
+          : // A stop of computer use never waits: its own answer names an action it cut off.
+            message.op === "computer.stop"
+            ? () => true
+            : undefined,
       );
       if (!earlier) break;
       const { one, answer } = earlier;
@@ -899,13 +912,15 @@ export class AxiChannel {
                 ? this.files(grant, message)
                 : tool === STOPS_COMMAND
                   ? this.stops(grant, message, command.cwd)
-                  : tool === FEEDBACK_COMMAND
-                    ? this.feedback(grant, message, command.cwd)
-                    : tool === SHARE_COMMAND
-                      ? this.share(grant, message)
-                      : isAppToolCommand(tool)
-                        ? this.appTool(grant, tool, message)
-                        : this.operate(grant, message, command.cwd)
+                  : tool === COMPUTER_COMMAND
+                    ? this.computer(grant, message)
+                    : tool === FEEDBACK_COMMAND
+                      ? this.feedback(grant, message, command.cwd)
+                      : tool === SHARE_COMMAND
+                        ? this.share(grant, message)
+                        : isAppToolCommand(tool)
+                          ? this.appTool(grant, tool, message)
+                          : this.operate(grant, message, command.cwd)
     ).then(async (answer) => {
       // An app tool's own answer waited already (`onceOnDisk`), and a refused
       // command saved nothing. Any other waits, a read too: nothing here says
@@ -921,13 +936,13 @@ export class AxiChannel {
       }
       return answer;
     });
-    // A copy or bridged app-tool verb may outlast its command: park it
+    // A copy, an action in an app or a bridged app-tool verb may outlast its command: park it
     // before the command's 60-second bound even on shells with no cap (such as
     // Claude's) so a slow write never loses its answer while its effect lands.
     const putBy = startedDeadline(deadline);
     const settled = await within(
       work,
-      tool === FILES_COMMAND || isAppToolCommand(tool)
+      tool === FILES_COMMAND || tool === COMPUTER_COMMAND || isAppToolCommand(tool)
         ? Math.min(putBy ?? processEnds, processEnds)
         : putBy,
     );
@@ -1314,6 +1329,14 @@ export class AxiChannel {
         refused: "refused",
       };
     }
+  }
+
+  /** One of the computer command's operations, for this task alone; its owner keeps every rule. */
+  private async computer(grant: Grant, message: AxiCallMessage): Promise<ComputerAnswer> {
+    const { computer } = grant.tools;
+    // i18n-exempt: read by a crewmate's command, in English
+    if (!computer) return { text: "This task has no computer command.", refused: "refused" };
+    return computer.run(message.op as ComputerOp, (message.input ?? {}) as never);
   }
 
   /** One of the captain's reads, as `CommandDoor` answers it. */

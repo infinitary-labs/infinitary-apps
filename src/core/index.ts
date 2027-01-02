@@ -537,6 +537,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       // the task channel with its keys.
       (services.browserData ?? services.browsers)?.closeAll();
       services.taskCommands?.close();
+      // And every computer use tool the app started.
+      const computerUse = services.computerUse?.close();
       // Every MCP server program the app started stops with it.
       void services.integrations.dispose();
       services.taskProtocol.dispose();
@@ -582,6 +584,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
         panels,
         lineWritten,
         freezeStopped,
+        computerUse,
       ])
         .then(() => services.placed.answersWritten())
         .then(() => services.stopGitRoute());

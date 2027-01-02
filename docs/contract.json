@@ -29440,6 +29440,9 @@
                         "disableBrowser": {
                           "type": "boolean"
                         },
+                        "disableComputerUse": {
+                          "type": "boolean"
+                        },
                         "disableRemoteAccess": {
                           "type": "boolean"
                         },
@@ -29753,6 +29756,9 @@
                         "disableBrowser": {
                           "type": "boolean"
                         },
+                        "disableComputerUse": {
+                          "type": "boolean"
+                        },
                         "disableRemoteAccess": {
                           "type": "boolean"
                         },
@@ -30054,6 +30060,10 @@
                 "type": "object",
                 "properties": {
                   "disableBrowser": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "disableComputerUse": {
                     "default": false,
                     "type": "boolean"
                   },
@@ -150604,6 +150614,9 @@
                     "disableBrowser": {
                       "type": "boolean"
                     },
+                    "disableComputerUse": {
+                      "type": "boolean"
+                    },
                     "disableRemoteAccess": {
                       "type": "boolean"
                     },
@@ -150918,6 +150931,9 @@
                     "disableBrowser": {
                       "type": "boolean"
                     },
+                    "disableComputerUse": {
+                      "type": "boolean"
+                    },
                     "disableRemoteAccess": {
                       "type": "boolean"
                     },
@@ -151223,6 +151239,10 @@
                 "default": false,
                 "type": "boolean"
               },
+              "disableComputerUse": {
+                "default": false,
+                "type": "boolean"
+              },
               "disableRemoteAccess": {
                 "default": false,
                 "type": "boolean"
@@ -151521,6 +151541,7 @@
             },
             "required": [
               "disableBrowser",
+              "disableComputerUse",
               "disableRemoteAccess",
               "requireLocalApproval",
               "restrictLoopbackMcp",
@@ -246623,6 +246644,9 @@
                     "disableBrowser": {
                       "type": "boolean"
                     },
+                    "disableComputerUse": {
+                      "type": "boolean"
+                    },
                     "disableRemoteAccess": {
                       "type": "boolean"
                     },
@@ -246937,6 +246961,9 @@
                     "disableBrowser": {
                       "type": "boolean"
                     },
+                    "disableComputerUse": {
+                      "type": "boolean"
+                    },
                     "disableRemoteAccess": {
                       "type": "boolean"
                     },
@@ -247242,6 +247269,10 @@
                 "default": false,
                 "type": "boolean"
               },
+              "disableComputerUse": {
+                "default": false,
+                "type": "boolean"
+              },
               "disableRemoteAccess": {
                 "default": false,
                 "type": "boolean"
@@ -247540,6 +247571,7 @@
             },
             "required": [
               "disableBrowser",
+              "disableComputerUse",
               "disableRemoteAccess",
               "requireLocalApproval",
               "restrictLoopbackMcp",

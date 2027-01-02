@@ -1064,6 +1064,7 @@ export type CrewSupervisorOptions = {
         load?: import("../placed/loadLine").TaskLoad;
         files?: TaskFiles;
         stops?: import("../tasks/taskStops").TaskStopsCommand;
+        computer?: import("../computerUse/owner").TaskComputer;
         feedback?: import("../feedback/feedbackCommand").TaskFeedback;
         share?: import("../listings/shareCommand").TaskShare;
       },
@@ -1093,6 +1094,13 @@ export type CrewSupervisorOptions = {
    * on this Mac with a task channel gets `infinitary-stops-axi`. Absent, none does.
    */
   stops?: { forTask: (taskId: string) => import("../tasks/taskStops").TaskStopsCommand };
+  /**
+   * Computer use (docs/computer-use.md): a crewmate on this Mac whose task
+   * the person allowed it gets `infinitary-computer-axi`; every other has no such command.
+   */
+  computerUse?: {
+    forTask: (taskId: string) => import("../computerUse/owner").TaskComputer | undefined;
+  };
   /**
    * The files on the captain's other computers (docs/files.md): every
    * crewmate reads them through `infinitary-files-axi`, the home answering

@@ -24,7 +24,7 @@ import type { MessageFile } from "../overflow";
 import { onceOnDisk } from "../session/onceOnDisk";
 import type { ModelSession, SessionEvent } from "../session/session";
 import { FIRSTMATE_RECIPIENT, INBOX_ATTEMPT_MAX } from "../storage/inboxStore";
-import type { DeliveryNote } from "./answerDelivery";
+import { appChangeNotes, type DeliveryNote } from "./answerDelivery";
 import { AnswerDeliveryCheck, cardLookups } from "./answerDeliveryCheck";
 import { callSource } from "./askAttribution";
 import { AskCapture } from "./askCapture";
@@ -212,7 +212,9 @@ export class FirstmateAgent {
   /** A change the first mate made through the catalog: a direction kept tucks, the rest tick. */
   appActionRecorded(id: string, action?: ActionName, value?: Record<string, unknown>): void {
     this.asks.attach(id, "app_change");
-    this.noteDelivery({ outcome: "action", kind: "record", tool: "app_change", ref: id });
+    const { cards } = this.options.supervisor;
+    for (const note of appChangeNotes(id, action, value, (card) => cards.place(card)))
+      this.noteDelivery(note);
     this.replyEmote(action === "direction" && value?.op !== "retire" ? "tuck" : "tick");
   }
 

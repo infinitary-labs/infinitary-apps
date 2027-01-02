@@ -473,12 +473,25 @@ export class AskEnding {
       ),
     );
     if (reacted) return { kind: "accepted", cardId: null };
+    const workStarted = () => this.ownWork(thread).some((task) => task.startedAt !== null);
+    // A card the first mate brought forward answers the message that asked to
+    // see it, whoever wrote the card; on a crewmate's card the first mate's
+    // own line is only a comment, so the reply check above never sees one.
+    // Once the message's own work started, the card was only that work's
+    // start, as spoken words are below. One brought forward before a later
+    // turn read an answer the message waited on was only that wait's start
+    // too; one brought forward in that turn still counts.
+    const answerRead = ask.deliveryFacts.answerReadAt ?? Number.NEGATIVE_INFINITY;
+    const shown = entries.findLast(
+      (entry) =>
+        entry.outcome === "action" && entry.kind === "shown" && entry.ref && entry.at >= answerRead,
+    );
+    if (shown?.ref && !workStarted()) return { kind: "accepted", cardId: shown.ref };
     // A reply a live call spoke to the captain answers a message whose own
     // work never ran. Once work ran, the spoken words were only its start,
     // so the first mate is still asked for what that work found.
     const spoken = entries.some((entry) => entry.outcome === "action" && entry.kind === "spoken");
-    if (spoken && !this.ownWork(thread).some((task) => task.startedAt !== null))
-      return { kind: "accepted", cardId: null };
+    if (spoken && !workStarted()) return { kind: "accepted", cardId: null };
     const quiet = this.quietAnswer(thread);
     if (quiet) return { kind: "accepted", cardId: quiet.cardId ?? null };
     return { kind: "missing" };

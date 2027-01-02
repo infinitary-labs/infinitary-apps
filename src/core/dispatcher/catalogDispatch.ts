@@ -646,8 +646,13 @@ export function createCatalogDispatch({
         if (scheduler.said) trail(name, { text: scheduler.said }, actor);
       } else if (name === "show-card") {
         // The captain's own click on the Cards row is not news; Firstmate's
-        // pointing is, as one feed line and never a card.
-        if (actor.kind === "firstmate") trail(name, { title: (result as PastCard).title }, actor);
+        // pointing is, as one feed line and never a card. The card's id rides
+        // the trail so the first mate's message can count that card, once it
+        // came forward, as its answer.
+        if (actor.kind === "firstmate") {
+          const card = result as PastCard;
+          trail(name, { title: card.title, cardId: card.id }, actor);
+        }
       } else if (name === "card-aside") {
         // Only the first mate's move runs this line (`FIRST_MATE_TRAILS`); its
         // line names the card that went aside, a row's automation card.

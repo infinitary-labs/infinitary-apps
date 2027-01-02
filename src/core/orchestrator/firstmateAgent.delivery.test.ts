@@ -9,6 +9,7 @@ import {
   states,
 } from "../../../tests/helpers/firstmateDeliveryHarness";
 import {
+  bindShowCard,
   crewCard,
   decodeContext,
   drained,
@@ -20,12 +21,15 @@ import {
   toolsOf,
 } from "../../../tests/helpers/firstmateHarness";
 import { jpegImage, pngImage } from "../../../tests/helpers/images";
+import { storyFixture } from "../../../tests/helpers/savedStory";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { attachmentPath } from "../attachments";
 import { inSeatCommands } from "../axi/appToolWords";
+import { presentationCardBody } from "../forge/presentation";
 import { IntegrationSettingsStore, IntegrationsService } from "../integrations";
 import { initOverflowDir, type MessageFile, withPastedFiles } from "../overflow";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
+import { seedTask } from "../tasks/seedTask";
 import { ANSWER_NOTICE_TITLE, ANSWER_ONLY_REFUSAL } from "./answerDelivery";
 import { ANSWER_MISSING_OPENING } from "./captainWakes";
 import { emoteMark } from "./emoteMarks";
@@ -538,6 +542,115 @@ describe("FirstmateAgent answer delivery", () => {
     expect(f.supervisor.cards.snapshot().map((card) => card.title)).toEqual(
       expect.arrayContaining(["Merge the staging sync fix?", "The protected test has not run"]),
     );
+  });
+
+  // A bug seen on stable 0.8.22: "bring up the card for <PR link>", typed in the
+  // main message box, brought a crewmate's card forward, and seconds later the
+  // app raised "Your first mate may have missed your message". The card brought
+  // forward is the answer the message asked for.
+  it("covers a message typed in the main input that the first mate answered by bringing a crewmate's card forward", async () => {
+    const card = crewCard("card-t915-merge", "t915", "Merge the upload retry fix?", "Merge it?");
+    const f = setup({
+      silent: true,
+      seedTasks: [{ id: "t915", title: "Fix the upload retry", status: "idle" }],
+      seedCards: [card],
+    });
+    bindShowCard(f.agent, f.supervisor, f.tasks);
+    vi.advanceTimersByTime(1_000);
+    await f.agent.converse("bring up the card for PR 915");
+    const moved = await toolsOf(f.specs)
+      .get("app_change")
+      ?.execute("c1", {
+        action: "show-card",
+        value: { cardId: card.id },
+        evidence: "bring up the card for PR 915",
+      });
+    expect(JSON.parse(moved?.content[0]?.text ?? "{}").action).toBe("show-card");
+    await finish(f, "Brought it up.");
+
+    expect(states(f)).toEqual(["covered"]);
+    expect(retries(f)).toEqual([]);
+    expect(new InboxStore(f.db).allFor(FIRSTMATE_RECIPIENT)).toEqual([]);
+    expect(noticeOf(f)).toBeUndefined();
+    expect(f.tasks.capture.listAsks()[0]?.answerCardId).toBe(card.id);
+  });
+
+  // The maintainers' review of that fix: a closed card counts too. It has no
+  // place on the stack, and bringing it forward opens it read-only from its
+  // past card, so the captain sees it as the message asked.
+  it("covers a message the first mate answered by bringing back a crewmate's closed card", async () => {
+    const card = crewCard("card-t915-merge", "t915", "Merge the upload retry fix?", "Merge it?");
+    const f = setup({
+      silent: true,
+      seedTasks: [{ id: "t915", title: "Fix the upload retry", status: "idle" }],
+      seedCards: [card],
+    });
+    f.supervisor.closeCard(card.id, { kind: "crewmate", taskId: "t915" }, "superseded");
+    expect(f.supervisor.cards.place(card.id)).toBeUndefined();
+    expect(f.supervisor.cards.past(card.id)?.id).toBe(card.id);
+    bindShowCard(f.agent, f.supervisor, f.tasks);
+    vi.advanceTimersByTime(1_000);
+    await f.agent.converse("bring up the card for PR 915");
+    const moved = await toolsOf(f.specs)
+      .get("app_change")
+      ?.execute("c1", {
+        action: "show-card",
+        value: { cardId: card.id },
+        evidence: "bring up the card for PR 915",
+      });
+    expect(JSON.parse(moved?.content[0]?.text ?? "{}").action).toBe("show-card");
+    await finish(f, "Brought it up.");
+
+    expect(states(f)).toEqual(["covered"]);
+    expect(retries(f)).toEqual([]);
+    expect(noticeOf(f)).toBeUndefined();
+    expect(f.tasks.capture.listAsks()[0]?.answerCardId).toBe(card.id);
+  });
+
+  // The maintainers' review of that fix: bringing forward a card that waits
+  // off the stack for its merge moves nothing, so the captain still has no
+  // answer, and the message keeps its one retry, where the first mate can
+  // say what the card waits for.
+  it("keeps the retry for a message whose card brought forward stays off the stack, waiting for its merge", async () => {
+    const f = setup({ silent: true });
+    seedTask(f.tasks, {
+      id: "t915",
+      title: "Fix the upload retry",
+      status: "idle",
+      shape: { autonomy_ask: true, rigor_ask: "quick", kind: "fix" },
+    });
+    const story = { ...storyFixture(), taskId: "t915" };
+    f.tasks.delivery.updateChangePresentation("t915", () => ({ revisions: [story], receipts: [] }));
+    const card = f.supervisor.cards.emitCrewmateCard(
+      "t915",
+      {
+        title: story.title,
+        body: presentationCardBody(story),
+        actions: [],
+        risk: { declared: story.risk },
+      },
+      "crew",
+    );
+    f.supervisor.cards.closeOut({ kind: "crewmate", taskId: "t915" }, "idle");
+    const waiting = { place: "waiting", wait: { for: "merge" } };
+    expect(f.supervisor.cards.place(card)).toEqual(waiting);
+    bindShowCard(f.agent, f.supervisor, f.tasks);
+    vi.advanceTimersByTime(1_000);
+    await f.agent.converse("bring up the card for PR 915");
+    const moved = await toolsOf(f.specs)
+      .get("app_change")
+      ?.execute("c1", {
+        action: "show-card",
+        value: { cardId: card },
+        evidence: "bring up the card for PR 915",
+      });
+    expect(JSON.parse(moved?.content[0]?.text ?? "{}").action).toBe("show-card");
+    expect(f.supervisor.cards.place(card)).toEqual(waiting);
+    await finish(f, "Brought it up.");
+
+    expect(states(f)).toEqual(["retrying"]);
+    expect(retries(f)).toHaveLength(1);
+    expect(f.tasks.capture.listAsks()[0]?.answerCardId).toBeNull();
   });
 
   it("sends the message again on Ask again as a fresh linked turn with the same hint, and Leave it runs nothing", async () => {

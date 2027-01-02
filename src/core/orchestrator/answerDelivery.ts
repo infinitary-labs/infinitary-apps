@@ -1,3 +1,5 @@
+import type { ActionName } from "@shared/actions";
+import { type CardPlace, shownToCaptain } from "@shared/cardPlace";
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
 import { cardWordsMark, englishOf, type Said, said, saidMark } from "@shared/i18n/said";
 import { cutText } from "@shared/textCut";
@@ -31,9 +33,10 @@ export const JUDGEABLE_DELIVERY: readonly AskDelivery[] = ["pending", "held", "r
  * What kind of action took effect: a card shown or revised, the first
  * mate's words written into a card's replies (its closing words, or a line
  * alone on someone else's card), work started, steered, stopped or settled,
- * a setting or operation recorded, a card closed, a reaction, or a reply
+ * a setting or operation recorded, a card closed, a reaction, a reply
  * the call bridge handed to a live voice session to speak (docs/live-voice.md,
- * "The bridge").
+ * "The bridge"), or a card already on the record that the first mate brought
+ * forward (`app_change` show-card), its id the entry's ref.
  */
 export type DeliveryActionKind =
   | "card"
@@ -42,7 +45,8 @@ export type DeliveryActionKind =
   | "record"
   | "close"
   | "reaction"
-  | "spoken";
+  | "spoken"
+  | "shown";
 
 /** Why a card was refused, when the refusal is typed. */
 export type DeliveryRefusal = "crewmate-owns" | "card-refused";
@@ -57,6 +61,13 @@ export type DeliveryFacts = {
   retryOf?: string;
   /** The readable receipt when the saved turn text also carries model-only detail. */
   receipt?: string;
+  /**
+   * When a later turn last read an answer the message waited on: a
+   * crewmate's answer to a question passed on for it, or a command's that
+   * outlived its turn (`AnswerDeliveryCheck.adopt`). A card brought forward
+   * before then stops counting as the message's answer.
+   */
+  answerReadAt?: number;
 };
 
 /** An entry as the recorder takes it: the check stamps `at`. */
@@ -66,6 +77,33 @@ export type DeliveryNote = DeliveryEntry extends infer E
     : never
   : never;
 
+/**
+ * What one change the first mate made through the catalog notes for the
+ * messages its turn read: always its record entry. A card it brought forward
+ * is also the message's answer, the one the captain asked to see, so the
+ * message ends answered on it, but only a card they can see after the move:
+ * one on the stack or ended, or a closed card, which has no place and opens
+ * read-only. One that waits off the stack for a merge or its author's answer
+ * came nowhere, so the message keeps its one retry, where the first mate can
+ * say what it waits for. `placeOf` reads the card's place after the move.
+ */
+export function appChangeNotes(
+  id: string,
+  action: ActionName | undefined,
+  value: Record<string, unknown> | undefined,
+  placeOf: (cardId: string) => CardPlace | undefined,
+): DeliveryNote[] {
+  const notes: DeliveryNote[] = [
+    { outcome: "action", kind: "record", tool: "app_change", ref: id },
+  ];
+  const cardId = action === "show-card" ? value?.cardId : undefined;
+  if (typeof cardId !== "string") return notes;
+  const place = placeOf(cardId);
+  if (place === undefined || shownToCaptain(place))
+    notes.push({ outcome: "action", kind: "shown", tool: "app_change", ref: cardId });
+  return notes;
+}
+
 const ACTION_KINDS: readonly string[] = [
   "card",
   "reply",
@@ -74,6 +112,7 @@ const ACTION_KINDS: readonly string[] = [
   "close",
   "reaction",
   "spoken",
+  "shown",
 ];
 const REFUSALS: readonly string[] = ["crewmate-owns", "card-refused"];
 
@@ -109,7 +148,12 @@ function entryOf(value: unknown): DeliveryEntry | undefined {
 export function parseDeliveryFacts(json: string | null | undefined): DeliveryFacts {
   if (!json) return { entries: [] };
   try {
-    const parsed = JSON.parse(json) as { entries?: unknown; retryOf?: unknown; receipt?: unknown };
+    const parsed = JSON.parse(json) as {
+      entries?: unknown;
+      retryOf?: unknown;
+      receipt?: unknown;
+      answerReadAt?: unknown;
+    };
     const entries = Array.isArray(parsed.entries)
       ? parsed.entries.flatMap((value) => entryOf(value) ?? [])
       : [];
@@ -117,6 +161,7 @@ export function parseDeliveryFacts(json: string | null | undefined): DeliveryFac
       entries,
       ...(typeof parsed.retryOf === "string" ? { retryOf: parsed.retryOf } : {}),
       ...(typeof parsed.receipt === "string" ? { receipt: parsed.receipt } : {}),
+      ...(typeof parsed.answerReadAt === "number" ? { answerReadAt: parsed.answerReadAt } : {}),
     };
   } catch {
     return { entries: [] };

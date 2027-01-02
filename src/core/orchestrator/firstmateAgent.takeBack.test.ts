@@ -2,6 +2,8 @@ import { setCurrentLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { describe, expect, it, vi } from "vitest";
 import {
+  bindShowCard,
+  crewCard,
   drained,
   fakeClockEachTest,
   setup,
@@ -250,6 +252,39 @@ describe("FirstmateAgent taking back a message", () => {
     expect(wake).not.toContain(unrelated?.id ?? "unfiled");
     expect(wake).not.toContain("Tidy the logs folder");
     await finish(f, "Dropped it.");
+  });
+
+  // A message answered by bringing a card forward also records that card as its
+  // answer (the missed-message notice seen on stable 0.8.22). Its undo lists the
+  // bring-up once, by its operation: the card's id beside "close a card it
+  // raised" would ask the first mate to close a crewmate's card it never raised.
+  it("lists a card the message brought forward once, by its operation, and never by the card's id", async () => {
+    const card = crewCard("card-t915-merge", "t915", "Merge the upload retry fix?", "Merge it?");
+    const f = setup({
+      silent: true,
+      seedTasks: [{ id: "t915", title: "Fix the upload retry", status: "idle" }],
+      seedCards: [card],
+    });
+    const filed = bindShowCard(f.agent, f.supervisor, f.tasks);
+    await f.agent.converse("bring up the card for PR 915");
+    const ask = newest(f);
+    await toolsOf(f.specs)
+      .get("app_change")
+      ?.execute("c1", {
+        action: "show-card",
+        value: { cardId: card.id },
+        evidence: "bring up the card for PR 915",
+      });
+    await finish(f, "Brought it up.");
+    expect(f.agent.takeBack(ask.id)).toEqual({ outcome: "undoing" });
+    await drained(f.session, 2);
+    const wake = f.session.prompts.find((prompt) => prompt.includes(TAKEN_BACK_OPENING)) ?? "";
+    const [operation] = filed;
+    expect(wake).toContain(
+      `What it already caused: app_change on task ${operation?.id} (${operation?.key || operation?.id}) "${operation?.title}". Undo each`,
+    );
+    expect(wake).not.toContain(card.id);
+    await finish(f, "Nothing to undo.");
   });
 
   it("lists an action for the message that took effect after the take back", async () => {

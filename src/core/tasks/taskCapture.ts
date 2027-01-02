@@ -1075,6 +1075,23 @@ export class TaskCapture {
     run();
   }
 
+  /**
+   * A turn reads an answer the message waited on: the message is judged
+   * again when that turn ends, a covered one pending once more, and the
+   * read's time is saved with its facts, in one write.
+   */
+  noteAnswerRead(askId: string, at: number): void {
+    const run = this.writer.write(() => {
+      const ask = this.writer.asks.get(askId);
+      if (!ask) return;
+      this.writer.asks.setDelivery(askId, ask.delivery === "covered" ? "pending" : ask.delivery, {
+        ...ask.deliveryFacts,
+        answerReadAt: at,
+      });
+    });
+    run();
+  }
+
   /** A message the turn never read: it waits for the turn that does, with no facts of this one. */
   releaseAskDelivery(askId: string): void {
     const run = this.writer.write(() => {

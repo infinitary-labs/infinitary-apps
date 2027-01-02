@@ -148,7 +148,7 @@ export class AnswerDeliveryCheck {
         // the one retry (docs/task-capture.md "How a message ends").
         for (const ask of this.waitingOn(row)) {
           this.answerTurn = true;
-          if (ask.delivery === "covered") this.host.tasks.capture.setAskDelivery(ask.id, "pending");
+          this.host.tasks.capture.noteAnswerRead(ask.id, this.host.now());
           this.adopted.add(ask.id);
         }
       }

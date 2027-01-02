@@ -100,7 +100,13 @@ function facts(tasks: TaskService, askId: string, replacement?: string) {
   const ask = tasks.capture.getAsk(askId);
   if (!ask) return undefined;
   const caused = ask.deliveryFacts.entries.flatMap((entry) => {
-    if (entry.outcome !== "action" || entry.kind === "reaction" || entry.kind === "spoken")
+    // Bringing a card forward is already listed once by its app_change record.
+    if (
+      entry.outcome !== "action" ||
+      entry.kind === "reaction" ||
+      entry.kind === "spoken" ||
+      entry.kind === "shown"
+    )
       return [];
     const task = entry.ref ? tasks.get(entry.ref) : undefined;
     return [

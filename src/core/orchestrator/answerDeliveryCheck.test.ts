@@ -421,3 +421,35 @@ describe("a reply spoken on a call", () => {
     expect(f.retryRows()).toEqual(["m1"]);
   });
 });
+
+/**
+ * A card the first mate brought forward answers the message that asked to see
+ * it (the missed-message notice seen on stable 0.8.22; firstmateAgent.delivery
+ * owns that case). A message whose own work also started is judged by that
+ * work's ending, so the first mate is still asked for what it found.
+ */
+describe("a card the first mate brought forward", () => {
+  const SHOWN = {
+    outcome: "action",
+    kind: "shown",
+    tool: "app_change",
+    ref: "card-t915-merge",
+  } as const;
+
+  it("still asks the first mate for what the message's work found once that work ends", () => {
+    const f = fixture();
+    seedTask(f.tasks, { id: "t915", title: "Rebase the upload retry fix", status: "running" });
+    f.ask("m1", "bring up the card for PR 915 and rebase it");
+    f.tasks.capture.attachAsk("m1", "t915", "tool:steer_crewmate");
+    f.tasks.capture.closeAsk("m1", "closed");
+    const check = f.boot();
+    check.note(SHOWN, ["m1"]);
+    check.endTurn({ asks: ["m1"], held: false, unread: [] });
+    expect(f.retryRows()).toEqual([]);
+
+    f.tasks.close("t915", { status: "done", reason: "answered", actor: "host" });
+    f.boot().sweep();
+    expect(f.retryRows()).toEqual(["m1"]);
+    expect(f.tasks.capture.getAsk("m1")?.answeredAt).toBeNull();
+  });
+});

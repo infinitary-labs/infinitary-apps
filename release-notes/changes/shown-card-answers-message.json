@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "shown-card-answers-message",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "No missed-message notice after your first mate brings up a crewmate's card",
+      "body": "When you ask your first mate to bring up a crewmate's card, the card it brings forward now counts as its answer. Before, the card came forward and seconds later the app showed \"Your first mate may have missed your message\".",
+      "noPicture": "No screen changes: a notice that went up by mistake no longer appears.",
+      "noDocsSite": "The docs site does not describe the missed-message notice; this fix makes it appear only when an answer is really missing.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

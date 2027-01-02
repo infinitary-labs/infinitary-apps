@@ -627,6 +627,8 @@
   "recordNoteCrewWhyTaskCancelled": "tác vụ đã bị hủy trước đó",
   "recordNoteCrewWhyTaskFailed": "tác vụ đã không thành công trước đó",
   "recordNoteCrewWhyTaskGone": "tác vụ không còn nữa",
+  "recordNoteDirectionYes": "Chỉ dẫn “{direction}” của bạn bao gồm {action} trên {connection} ({words}); {ended}",
+  "recordNoteDirectionYesPanel": "Chỉ dẫn “{direction}” của bạn bao gồm {action} trên {connection} ({words}) cho bảng {panel} của bạn; {ended}",
   "recordNoteHostBrowserChromeAllowed": "bạn đã cho phép nó dùng {site} trong Chrome của riêng bạn",
   "recordNoteHostBrowserChromeUsed": "đã dùng {site} trong Chrome của riêng bạn",
   "recordNoteHostBrowserControlReturned": "bạn đã trả lại quyền điều khiển trình duyệt của nó",

@@ -627,6 +627,8 @@
   "recordNoteCrewWhyTaskCancelled": "작업이 먼저 취소됨",
   "recordNoteCrewWhyTaskFailed": "작업이 먼저 실패함",
   "recordNoteCrewWhyTaskGone": "작업이 없어짐",
+  "recordNoteDirectionYes": "내 지침 “{direction}”에 {connection}의 {action}({words})이(가) 포함돼요. {ended}",
+  "recordNoteDirectionYesPanel": "내 지침 “{direction}”에 내 패널 {panel}이(가) 요청한 {connection}의 {action}({words})이(가) 포함돼요. {ended}",
   "recordNoteHostBrowserChromeAllowed": "선장님의 Chrome에서 {site} 사용을 허용했어요",
   "recordNoteHostBrowserChromeUsed": "선장님의 Chrome에서 {site}을(를) 사용했어요",
   "recordNoteHostBrowserControlReturned": "선장님이 브라우저 제어를 돌려줬어요",

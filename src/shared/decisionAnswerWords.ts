@@ -197,6 +197,13 @@ const USE_ANSWERS: Record<DecisionUseId, (answers: readonly Answer[]) => (string
       unsure,
     }),
   }),
+  "direction-yes": byQuestion({
+    direction: options({
+      covered: m.settingsDecisionsAnswerDirectionCovered,
+      "not-covered": m.settingsDecisionsAnswerDirectionUncovered,
+      unsure,
+    }),
+  }),
   "action-review": byQuestion({
     review: options({
       allow: m.settingsDecisionsAnswerActionAllow,

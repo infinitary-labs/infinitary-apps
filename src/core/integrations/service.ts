@@ -39,12 +39,14 @@ import {
   signatureHolds,
   type YesRow,
 } from "../yeses/integrationYeses";
-import { coverReviewed, MODE_WORDS, modeKeepOf } from "../yeses/outsideYeses";
+import { type ActionCover, coverReviewed, MODE_WORDS, modeKeepOf } from "../yeses/outsideYeses";
 import { markShared, sharedServiceRefusal } from "./accounts";
 import { APP_EVENTS } from "./appEvents";
 import { AHEAD_WORDS, type AheadAnswer, askAhead } from "./askAhead";
 import type { IntegrationAskSent, IntegrationAskTaken } from "./askStore";
 import {
+  type AnsweredMail,
+  type EmailFacts,
   type IntegrationActionSpec,
   type IntegrationAnswer,
   type IntegrationCaller,
@@ -82,6 +84,12 @@ import {
 } from "./connectionRows";
 import { connectionFacts } from "./connectionView";
 import { answerWithMedia, saveDeliveredFile } from "./deliveredFile";
+import {
+  type DirectionNo,
+  type DirectionPass,
+  directionNoWords,
+  passOnDirection,
+} from "./directionPass";
 import { eventView } from "./eventViews";
 import { IntegrationRoster } from "./integrationRoster";
 import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
@@ -112,7 +120,15 @@ import {
 } from "./readerReach";
 import { freshFence, keptLabelOf } from "./rowFence";
 import { grantRule, pressGroup } from "./rulePresses";
-import { type PlacedCall, placedLine, savedYesLine, screenCall, stillHeld } from "./screenCall";
+import {
+  declined,
+  directionLine,
+  type PlacedCall,
+  placedLine,
+  savedYesLine,
+  screenCall,
+  stillHeld,
+} from "./screenCall";
 import {
   type IntegrationListen,
   IntegrationRefusal,
@@ -304,6 +320,8 @@ export class IntegrationsService {
      * it would leave the earlier version waiting to run as well.
      */
     replaces?: string,
+    /** The confirmed direction the caller names as its yes, read only where no other yes runs the call. */
+    allowance?: string,
   ): Promise<IntegrationAnswer> {
     if (!(await this.keysReady())) return { text: KEYS_NOT_READY_WORDS, refused: "refused" };
     const checked = await this.checked(caller, name, action, input);
@@ -335,6 +353,18 @@ export class IntegrationsService {
       ("onlyAnswers" in covered && covered.onlyAnswers) ||
       instead.onlyAnswers === true ||
       handed?.onlyAnswers === true;
+    const yes = "goes" in covered && replaces === undefined ? covered.goes : undefined;
+    const named =
+      yes === undefined && allowance !== undefined
+        ? replaces === undefined
+          ? await this.named(caller, name, checked, covered, allowance)
+          : { no: "replaces" as const }
+        : undefined;
+    const passed = named && "direction" in named ? named : undefined;
+    const no = named && "no" in named ? directionNoWords(allowance ?? "", named.no) : undefined;
+    // The reading takes seconds: what is asked now is the action as it stood when it began.
+    if (no !== undefined && spec.effect !== "reads" && !sameAction(this.rows(), checked, parsed))
+      return audit(actionChanged(view.name, spec.name), checked, "none", "refused");
     const asks = (words?: string) =>
       keepAsk(
         {
@@ -348,26 +378,30 @@ export class IntegrationsService {
               : reason,
           ...(standing !== undefined ? { standing } : {}),
           ...(mode ? { mode } : {}),
+          ...(no !== undefined ? { named: no } : {}),
         },
         this.options.asks,
         replaces,
       );
-    const yes = "goes" in covered && replaces === undefined ? covered.goes : undefined;
-    const runs = yes !== undefined;
+    const runs = yes !== undefined || passed !== undefined;
     const placed =
-      replaces === undefined && "screen" in covered && covered.screen && caller.kind === "task"
+      !passed &&
+      replaces === undefined &&
+      "screen" in covered &&
+      covered.screen &&
+      caller.kind === "task"
         ? await this.insideJob(caller.taskId, row, view.name, spec, parsed, reason)
         : undefined;
     if (!runs && !placed) {
-      const named = await this.consent.scopeWords(caller, row, spec, parsed);
-      if ("refused" in named)
-        return audit(this.redacted(named.refused), checked, "none", "refused");
+      const scoped = await this.consent.scopeWords(caller, row, spec, parsed);
+      if ("refused" in scoped)
+        return audit(this.redacted(scoped.refused), checked, "none", "refused");
       // The place answers in its own time, in which the action may have changed.
-      if (named.words !== undefined && !sameAction(this.rows(), checked, parsed))
+      if (scoped.words !== undefined && !sameAction(this.rows(), checked, parsed))
         return audit(actionChanged(view.name, spec.name), checked, "none", "refused");
-      return audit(asks(named.words), checked, "none", "asked");
+      return audit(asks(scoped.words), checked, "none", "asked");
     }
-    const at = placed ?? { row, view, spec };
+    const at = placed ?? passed ?? { row, view, spec };
     const { answer: ended, unknown } = await this.run(
       at.row,
       at.view.name,
@@ -376,9 +410,14 @@ export class IntegrationsService {
       caller,
     );
     const { heldBack, ...answer } = ended;
-    audit(answer, at, yes ?? "job", callOutcome(answer, unknown));
+    audit(answer, at, yes ?? (passed ? "words" : "job"), callOutcome(answer, unknown));
     if (placed && caller.kind === "task")
       this.options.jobs?.note(caller.taskId, placedLine(placed, answer, unknown));
+    if (passed) {
+      const told = directionLine(caller, passed, parsed, answer, unknown);
+      if (caller.kind === "task") this.options.jobs?.note(caller.taskId, told, { news: true });
+      else this.options.named?.say(told);
+    }
     const line = yes && savedYesLine(yes, at, parsed, answer, unknown);
     if (line && caller.kind === "task")
       this.options.jobs?.note(caller.taskId, line, { news: true });
@@ -408,6 +447,63 @@ export class IntegrationsService {
     return caller.kind === "firstmate" && spec.effect !== "reads" && !answer.refused
       ? { ...answer, ran: spec.effect }
       : answer;
+  }
+
+  /** Whether the direction a call names lets it run (`passOnDirection`), on the call as it stands then. */
+  private async named(
+    caller: IntegrationCaller,
+    name: string,
+    checked: ReachedAction & { parsed: unknown },
+    covered: ActionCover,
+    allowance: string,
+  ): Promise<(DirectionPass & { view: IntegrationView }) | { no: DirectionNo }> {
+    const { jobs, named, asks, projectOf } = this.options;
+    if (!jobs || !named) return { no: "off" };
+    const { spec, parsed } = checked;
+    const pass = await passOnDirection(
+      {
+        ...named,
+        models: jobs.models,
+        consent: this.consent,
+        projectOf,
+        declined: (taskId, ref, action) => declined(asks, taskId, ref, action),
+        now: async () => {
+          const now = await this.checked(caller, name, spec.name, parsed);
+          return "spec" in now ? sameAction(this.rows(), checked, parsed) : undefined;
+        },
+        readMail: (answers) => this.answeredMail(caller, name, answers),
+      },
+      { ...checked, caller, name: checked.view.name, input: parsed, covered, allowance },
+    );
+    return "no" in pass ? pass : { ...pass, view: this.viewOf(pass.row) };
+  }
+
+  /**
+   * The email a reply answers, by the connection's own read, as the caller
+   * may make it with no card: none where the app or the place would ask
+   * first, and where it cannot be read.
+   */
+  private async answeredMail(
+    caller: IntegrationCaller,
+    name: string,
+    answers: NonNullable<EmailFacts["answers"]>,
+  ): Promise<AnsweredMail | undefined> {
+    const read = await this.checked(caller, name, answers.action, answers.input);
+    if (!("spec" in read) || read.spec.effect !== "reads") return undefined;
+    const { row, spec, parsed } = read;
+    const covered = this.consent.cover(this.consent.outside(caller), row, spec, parsed);
+    if (!("goes" in covered)) return undefined;
+    const audited = (outcome: CallOutcome) =>
+      this.options.audit?.(caller, callAudit(caller, read, parsed, covered.goes, outcome));
+    try {
+      const answer = await row.binding.call(row.connection.id, spec.name, parsed, caller);
+      audited(callOutcome(answer, undefined));
+      if (answer.confirm || answer.refused) return undefined;
+      return answers.read(answer.text, row.connection.account);
+    } catch {
+      audited("refused");
+      return undefined;
+    }
   }
 
   /** Where a task's kept github_write asks (`sendingRef`). */
@@ -904,7 +1000,18 @@ Do not repeat this call; read ${name} to check what happened first.`
       grants: this.grants,
       rosterEntry: (row) => this.rosters.rosterEntry(row),
       show: (name) => this.show(name),
-      call: (caller, name, action, input) => this.call(caller, name, action, input),
+      call: (caller, name, action, input, allowance) =>
+        this.call(
+          caller,
+          name,
+          action,
+          input,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          allowance,
+        ),
       look: (row, event, cursor, caller) =>
         this.look(row.connection.id, event, cursor, undefined, row.ref, caller),
       rowName: (row) => this.names.rowName(row),
@@ -984,8 +1091,8 @@ Do not repeat this call; read ${name} to check what happened first.`
       // Use on leaves out of the list every connection this task's project may not use.
       list: async () => this.roster((row) => !this.useOn.refused(caller, row)),
       show: async (name) => this.show(name, caller),
-      call: (name, action, input, _signal, reason, replaces) =>
-        this.call(caller, name, action, input, reason, undefined, undefined, replaces),
+      call: (name, action, input, _signal, reason, replaces, allowance) =>
+        this.call(caller, name, action, input, reason, undefined, undefined, replaces, allowance),
       ahead: (rows) => this.ahead(taskId, rows),
     };
   }

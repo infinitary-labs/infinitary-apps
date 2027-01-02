@@ -231,6 +231,7 @@ export async function answerCall(
         undefined,
         input.reason,
         input.replaces,
+        input.allowance,
       );
     }
     case "inf:work:ask-integrations-ahead": {

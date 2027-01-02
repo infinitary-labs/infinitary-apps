@@ -627,6 +627,8 @@
   "recordNoteCrewWhyTaskCancelled": "任務先被取消了",
   "recordNoteCrewWhyTaskFailed": "任務先失敗了",
   "recordNoteCrewWhyTaskGone": "任務已不存在",
+  "recordNoteDirectionYes": "你的指引「{direction}」涵蓋了 {connection} 上的 {action}（{words}）；{ended}",
+  "recordNoteDirectionYesPanel": "你的指引「{direction}」為你的面板 {panel} 涵蓋了 {connection} 上的 {action}（{words}）；{ended}",
   "recordNoteHostBrowserChromeAllowed": "你允許它在你自己的 Chrome 中使用 {site}",
   "recordNoteHostBrowserChromeUsed": "在你自己的 Chrome 中使用了 {site}",
   "recordNoteHostBrowserControlReturned": "你交還了它瀏覽器的控制權",

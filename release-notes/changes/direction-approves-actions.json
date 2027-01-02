@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "direction-approves-actions",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Your standing directions can approve integration actions",
+      "body": "A new switch, Approve actions by direction, under Settings, Intelligence, Models, Decisions lets a direction you confirmed be the yes for an integration's action, such as “When someone asks what a sponsorship costs, reply with our rates page.” When your first mate, a crewmate or one of your own panels names the direction, a decision model checks that its words plainly cover that exact action; then it runs without a card and the timeline quotes the direction. An email goes only to the person it answers or an address the direction names, at most 10 a day for each direction. Deletions, anything unsure, everything under Ask first and a service's own question, such as Google's before mail leaves your inbox, still ask you, and pausing the direction stops it at once. It is off until you turn it on.",
+      "picture": {
+        "dark": "direction-approves-actions-dark.webp",
+        "light": "direction-approves-actions-light.webp",
+        "alt": "The Uses list in the Decisions settings, with the new switch Approve actions by direction turned on and its explanation open"
+      },
+      "docsSite": [
+        "integrations"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type {
+  EmailFacts,
   IntegrationActionSpec,
   IntegrationAnswer,
   IntegrationEventSpec,
@@ -43,6 +44,23 @@ function ordered(value: { start?: z.infer<typeof moment>; end?: z.infer<typeof m
 }
 const destination = { calendar: calendarId.optional() };
 const notifications = z.enum(["none", "all", "externalOnly"]).optional();
+
+/**
+ * The invitations a write sends: none unless it notifies guests. A change
+ * notifies guests the event already has too, whom its input does not name.
+ */
+function guestsMailed(input: unknown): EmailFacts | undefined {
+  const { send_updates, event } = input as { send_updates?: string; event?: Details };
+  if ((send_updates ?? "none") === "none") return undefined;
+  if (!event) return { to: [], unread: true };
+  const to = (event.attendees ?? []).map((guest) => guest.email);
+  return to.length > 0 ? { to } : undefined;
+}
+
+/** Whether a patch empties a field: its words, its place or its guest list. */
+const emptied = (changes: Details): boolean =>
+  changes.description === "" || changes.location === "" || changes.attendees?.length === 0;
+
 export const CALENDAR_ACTIONS: readonly IntegrationActionSpec[] = [
   {
     name: "list_calendars",
@@ -98,6 +116,8 @@ export const CALENDAR_ACTIONS: readonly IntegrationActionSpec[] = [
     name: "create_event",
     label: "Create a calendar event",
     effect: "changes",
+    removes: false,
+    email: guestsMailed,
     scope: calendarScope,
     description:
       "Create an event in calendar (primary when omitted). event has summary, start and end, optional description, location and attendees. Use date for all-day events (end is exclusive), or dateTime with an explicit offset and optional IANA timeZone. send_updates is none by default, all to notify guests, or externalOnly. Its approval state controls whether the host asks before writing or notifying anyone.",
@@ -113,6 +133,8 @@ export const CALENDAR_ACTIONS: readonly IntegrationActionSpec[] = [
     name: "update_event",
     label: "Update a calendar event",
     effect: "changes",
+    removes: (input) => emptied((input as { changes: Details }).changes),
+    email: guestsMailed,
     scope: calendarScope,
     description:
       "Patch an event by id and calendar (primary when omitted). changes contains only fields to replace; omitted fields stay unchanged, attendees replaces the full guest list. Supply start and end together. send_updates has the same meaning as create_event. Its approval state controls whether the host asks. Does not delete events.",

@@ -177,8 +177,13 @@ function contextFor(id: string): unknown {
     integrations: Object.freeze({
       list: () => ask("integrations.list", []),
       show: (name: string) => ask("integrations.show", [String(name)]),
-      call: (name: string, action: string, input?: unknown) =>
-        ask("integrations.call", [String(name), String(action), input ?? {}]),
+      call: (name: string, action: string, input?: unknown, options?: { allowance?: string }) =>
+        ask("integrations.call", [
+          String(name),
+          String(action),
+          input ?? {},
+          ...(options?.allowance === undefined ? [] : [String(options.allowance)]),
+        ]),
       on: (integration: string, event: string, listener: EventListener) => {
         const key = eventKey(String(integration), String(event));
         const set = listeners.get(key) ?? new Set<EventListener>();

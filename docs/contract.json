@@ -203166,7 +203166,11 @@
                     "minLength": 1,
                     "maxLength": 200
                   },
-                  "input": {}
+                  "input": {},
+                  "allowance": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
                 },
                 "required": [
                   "op",
@@ -215081,6 +215085,9 @@
                     "type": "string"
                   },
                   "replaces": {
+                    "type": "string"
+                  },
+                  "allowance": {
                     "type": "string"
                   }
                 },

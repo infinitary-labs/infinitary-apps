@@ -58,7 +58,7 @@ export function integrationsAskedOfHome(
     },
     // A change of a waiting call is asked only of a home that reads `replaces`
     // (`integration-call-replaces.md`): an older one would keep both versions.
-    call: async (name, action, input, signal, reason, replaces) => {
+    call: async (name, action, input, signal, reason, replaces, allowance) => {
       if (replaces !== undefined && !homeReplaces())
         return { text: CALL_REPLACES_REFUSAL, refused: "refused" };
       return words(
@@ -70,6 +70,8 @@ export function integrationsAskedOfHome(
             input,
             ...(reason !== undefined ? { reason } : {}),
             ...(replaces !== undefined ? { replaces } : {}),
+            // An older home strips it and asks the captain (`integration-call-allowance.md`).
+            ...(allowance !== undefined ? { allowance } : {}),
           },
           signal,
         ),

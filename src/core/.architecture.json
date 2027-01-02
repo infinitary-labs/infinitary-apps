@@ -2224,6 +2224,11 @@
     },
     {
       "from": "integrations",
+      "to": "knowledge",
+      "why": "reads the confirmed directions a call may name as its yes"
+    },
+    {
+      "from": "integrations",
       "to": "forge",
       "why": "reads a host's API dialect, moved repositories and an answer's fields"
     },

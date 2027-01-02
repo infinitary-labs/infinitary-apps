@@ -671,6 +671,13 @@ export class PersonalExtensions {
       key: panelKey(entry),
       title: entry.manifest.title ?? entry.id,
       uses: entry.granted.integrations ?? [],
+      // A direction lets only a panel made here, in use, call without a card (docs/integrations.md).
+      ...(this.loaded.get(entry.id) === entry &&
+      entry.source === "yours" &&
+      !entry.runbook &&
+      !entry.project
+        ? { own: true as const }
+        : {}),
       ...this.reads.callerReads(entry),
     };
   }
@@ -711,7 +718,7 @@ export class PersonalExtensions {
     const panel = reach(this.panelCaller(entry));
     if (request.op === "list") return panel.list();
     if (request.op === "show") return panel.show(request.name);
-    return panel.call(request.name, request.action, request.input ?? {});
+    return panel.call(request.name, request.action, request.input ?? {}, request.allowance);
   }
 
   /**
@@ -1485,8 +1492,14 @@ export class PersonalExtensions {
       integrations: {
         list: async () => this.slicedIntegrations(slice, { op: "list" }),
         show: async (name) => this.slicedIntegrations(slice, { op: "show", name }),
-        call: async (name, action, input) =>
-          this.slicedIntegrations(slice, { op: "call", name, action, input }),
+        call: async (name, action, input, allowance) =>
+          this.slicedIntegrations(slice, {
+            op: "call",
+            name,
+            action,
+            input,
+            ...(allowance === undefined ? {} : { allowance }),
+          }),
       },
     });
   }

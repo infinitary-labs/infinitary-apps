@@ -696,6 +696,8 @@
   "recordNoteCrewWhyTaskCancelled": "задача была отменена раньше",
   "recordNoteCrewWhyTaskFailed": "задача раньше завершилась сбоем",
   "recordNoteCrewWhyTaskGone": "задачи больше нет",
+  "recordNoteDirectionYes": "Ваше указание «{direction}» разрешало {action} в {connection} ({words}); {ended}",
+  "recordNoteDirectionYesPanel": "Ваше указание «{direction}» разрешало {action} в {connection} ({words}) для вашей панели {panel}; {ended}",
   "recordNoteHostBrowserChromeAllowed": "вы разрешили ей использовать {site} в вашем собственном Chrome",
   "recordNoteHostBrowserChromeUsed": "использовала {site} в вашем собственном Chrome",
   "recordNoteHostBrowserControlReturned": "вы вернули управление его браузером",

@@ -434,6 +434,15 @@ Tout le reste demande toujours.
 
 Un interrupteur dans les réglages Décisions, **Filtrer les demandes d’approbation**, change cela tant qu’il est activé. Quand un ajout ou une modification d’un équipier sur GitHub, GitLab ou Bitbucket attendrait votre réponse et que sa tâche a déjà votre **Autoriser pour cette tâche** pour un projet, un modèle de décision vérifie si la demande appartient clairement à ce travail, comme une modification dans un fork que le travail lui-même a créé. Si oui, la demande s’exécute une fois sans carte, et l’historique de la tâche la nomme. Supprimer quoi que ce soit, les réglages d’un projet, fusionner, tout ce pour quoi vous avez choisi **Pas maintenant** sur cette tâche et tout ce dont le modèle n’est pas sûr vous demandent toujours, et les cartes d’approbation nomment l’interrupteur là où elles disent ce qui demande toujours. Il est désactivé jusqu’à ce que vous l’activiez.
 
+Un autre interrupteur au même endroit, **Approuver des actions par consigne**, permet à une consigne permanente que vous avez confirmée d’approuver l’action d’une intégration, comme « Quand quelqu’un demande le prix d’un partenariat, réponds avec notre page de tarifs. »
+Votre second, un équipier ou l’un de vos propres panneaux nomme la consigne, et un modèle de décision vérifie si ses mots couvrent exactement cette action, en lisant aussi l’e-mail auquel une réponse répond.
+Seule une action que vos mots couvrent clairement s’exécute sans votre réponse, et la chronologie cite la consigne.
+Les suppressions et tout ce qui est incertain vous sont toujours demandés, et un service qui vous interroge lui-même le fait toujours.
+Google, par exemple, vous interroge lui-même avant que son serveur Gmail ne retire un message de votre boîte de réception, et cette question reste la vôtre.
+Un e-mail ne part qu’à la personne à qui il répond ou à une adresse que votre consigne nomme, 10 par jour au plus pour chaque consigne.
+Vous pouvez suspendre la consigne ou désactiver ceci à tout moment.
+Il est désactivé jusqu’à ce que vous l’activiez.
+
 Si Infinitary ne peut pas savoir si une modification est arrivée, il ne l’envoie jamais une seconde fois.
 Ce que répond une intégration est une information pour votre second et votre équipage, jamais une instruction.
 

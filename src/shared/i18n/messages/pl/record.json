@@ -696,6 +696,8 @@
   "recordNoteCrewWhyTaskCancelled": "zadanie zostało wcześniej anulowane",
   "recordNoteCrewWhyTaskFailed": "zadanie wcześniej zakończyło się niepowodzeniem",
   "recordNoteCrewWhyTaskGone": "zadania już nie ma",
+  "recordNoteDirectionYes": "Twoja wytyczna „{direction}” objęła {action} w {connection} ({words}); {ended}",
+  "recordNoteDirectionYesPanel": "Twoja wytyczna „{direction}” objęła {action} w {connection} ({words}) dla twojego panelu {panel}; {ended}",
   "recordNoteHostBrowserChromeAllowed": "zezwolono mu na użycie {site} w twoim własnym Chrome",
   "recordNoteHostBrowserChromeUsed": "użyło {site} w twoim własnym Chrome",
   "recordNoteHostBrowserControlReturned": "sterowanie przeglądarką zadania oddane przez ciebie",

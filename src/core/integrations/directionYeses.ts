@@ -4,8 +4,8 @@ import { EVERYWHERE_SCOPE, PRIVATE_SCOPE } from "../knowledge/access";
 import type { StandingDirections } from "../knowledge/directions";
 
 /**
- * Where directions the captain confirmed can let a crewmate's outside write
- * go when it names one (INF-8232 part 3, Settings -> Integrations): each
+ * Where directions the captain confirmed can let an outside write go when it
+ * names one (docs/integrations.md, "A direction as the yes"): each
  * project with such directions, by name, then Everywhere, with how many.
  * The same directions a crewmate is served as already allowed
  * (`keptYeses`): each stands as their yes and is not First mate only.

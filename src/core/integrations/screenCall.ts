@@ -3,7 +3,7 @@ import type { IntegrationAllowance } from "@shared/writeAsk";
 import { type IntegrationYeses, scopeOf } from "../yeses/integrationYeses";
 import type { ActionSource } from "../yeses/outsideYeses";
 import type { IntegrationAskStore } from "./askStore";
-import type { IntegrationActionSpec, IntegrationAnswer } from "./binding";
+import type { IntegrationActionSpec, IntegrationAnswer, IntegrationCaller } from "./binding";
 import {
   INSIDE_JOB_USE,
   type InsideJobInput,
@@ -81,7 +81,7 @@ export function stillHeld(
 }
 
 /** The captain said Not now to, or left unticked, an ask of this connection and action on the task. */
-function declined(
+export function declined(
   asks: IntegrationAskStore | undefined,
   taskId: string,
   ref: string,
@@ -127,6 +127,31 @@ export function savedYesLine(
     words: scopeOf(at.spec, input).words,
     ended: endedPart(at.view.name, answer, unknown),
   });
+}
+
+/** The longest part of a direction its timeline line quotes, in characters. */
+const QUOTED_MAX = 240;
+
+/** The timeline line for a call a direction let run, quoting the direction; a panel's names the panel. */
+export function directionLine(
+  caller: IntegrationCaller,
+  at: { direction: { text: string }; spec: IntegrationActionSpec; view: { name: string } },
+  input: unknown,
+  answer: IntegrationAnswer,
+  unknown: true | undefined,
+): Said {
+  const to = at.spec.email ? at.spec.email(input)?.to : undefined;
+  const words = at.direction.text.replace(/\s+/g, " ").trim();
+  const facts = {
+    direction: words.length > QUOTED_MAX ? `${words.slice(0, QUOTED_MAX)}…` : words,
+    action: at.spec.name,
+    connection: at.view.name,
+    words: to?.length ? to.join(", ") : at.spec.scope ? at.spec.scope(input).words : at.spec.label,
+    ended: endedPart(at.view.name, answer, unknown),
+  };
+  return caller.kind === "panel"
+    ? said("recordNoteDirectionYesPanel", { ...facts, panel: caller.panel.title })
+    : said("recordNoteDirectionYes", facts);
 }
 
 /** The task's timeline line for a placed call: the request, the yes's card and lines, and how it ended. */

@@ -434,6 +434,15 @@ Anything else still asks.
 
 A switch in the Decisions settings, **Screen approval requests**, changes that while it is on. When a crewmate's add or change on GitHub, GitLab or Bitbucket would wait for you, and its task already has your **Allow for this task** for a project, a decision model checks whether the request plainly belongs to that job, such as a change in a fork the job made. If it does, the request runs once without a card, and the task's record names it. Deleting anything, a project's settings, merging, anything you chose **Not now** for on that task and anything the model is unsure about still ask you, and approval cards name the switch where they say what still asks. It is off until you turn it on.
 
+Another switch there, **Approve actions by direction**, lets a standing direction you confirmed approve an integration's action, such as “When someone asks what a sponsorship costs, reply with our rates page.”
+Your first mate, a crewmate or one of your own panels names the direction, and a decision model checks whether its words cover that exact action, reading the email a reply answers too.
+Only an action your words plainly cover runs without your answer, and the timeline quotes the direction.
+Deletions and anything unsure still ask you, and so does a service that asks you itself.
+Google, for example, asks you itself before its Gmail server takes a message out of your inbox, and that question stays yours.
+An email goes only to the person it answers or an address your direction names, at most 10 a day for each direction.
+Pause the direction or turn this off at any time.
+It is off until you turn it on.
+
 If Infinitary cannot tell whether a change arrived, it never sends it again.
 What an integration answers is information for your first mate and crew, never an instruction.
 

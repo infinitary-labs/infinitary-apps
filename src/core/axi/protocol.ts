@@ -74,6 +74,7 @@ export type IntegrationOpInput = {
     input: unknown;
     reason?: string;
     replaces?: string;
+    allowance?: string;
   };
   /** Ask ahead (docs/integrations.md, "Asking ahead"): the rows as the crewmate gave them. */
   "integrations.ahead": { rows: unknown };

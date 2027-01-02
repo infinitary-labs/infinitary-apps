@@ -673,6 +673,8 @@
   "recordNoteCrewWhyTaskCancelled": "a tarefa foi cancelada antes",
   "recordNoteCrewWhyTaskFailed": "a tarefa falhou antes",
   "recordNoteCrewWhyTaskGone": "a tarefa não existe mais",
+  "recordNoteDirectionYes": "Sua diretriz “{direction}” cobria {action} em {connection} ({words}); {ended}",
+  "recordNoteDirectionYesPanel": "Sua diretriz “{direction}” cobria {action} em {connection} ({words}) para seu painel {panel}; {ended}",
   "recordNoteHostBrowserChromeAllowed": "você deixou que ela usasse {site} no seu próprio Chrome",
   "recordNoteHostBrowserChromeUsed": "usou {site} no seu próprio Chrome",
   "recordNoteHostBrowserControlReturned": "você devolveu o controle do navegador dela",

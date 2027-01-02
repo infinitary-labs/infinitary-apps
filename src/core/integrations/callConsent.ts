@@ -108,7 +108,9 @@ export class CallConsent {
           mode: this.mode(caller.taskId),
           ...shapeFacts(this.options.shapeOf?.(caller.taskId)),
         }
-      : { kind: caller.kind };
+      : caller.kind === "panel"
+        ? { kind: "panel", ...(caller.panel.own ? { own: true as const } : {}) }
+        : { kind: caller.kind };
   }
 
   /** This connection's action as the one check reads it. */

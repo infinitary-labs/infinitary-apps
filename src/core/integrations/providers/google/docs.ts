@@ -24,6 +24,8 @@ export const DOCS_ACTIONS: readonly IntegrationActionSpec[] = [
     name: "create_document",
     label: "Create a Google Doc",
     effect: "changes",
+    removes: false,
+    email: false,
     scope: newGoogleFileScope("document"),
     // i18n-exempt: served to the crew, which stays English
     description: `Create a Google Doc named title from text written in Markdown (headings, lists, bold and links become the doc's own formatting), at the top of My Drive or in folder, a folder's id from search_files. text is up to ${servedNumber(DOC_WRITE_CHARS)} characters. The answer names the new doc's id and link; append_to_document and replace_in_document change it. Its approval state controls whether the host asks.`,
@@ -37,6 +39,8 @@ export const DOCS_ACTIONS: readonly IntegrationActionSpec[] = [
     name: "append_to_document",
     label: "Add to a Google Doc",
     effect: "changes",
+    removes: false,
+    email: false,
     scope: googleFileScope("document"),
     // i18n-exempt: served to the crew, which stays English
     description:
@@ -47,6 +51,8 @@ export const DOCS_ACTIONS: readonly IntegrationActionSpec[] = [
     name: "replace_in_document",
     label: "Replace text in a Google Doc",
     effect: "changes",
+    removes: (input) => (input as { replace: string }).replace === "",
+    email: false,
     scope: googleFileScope("document"),
     // i18n-exempt: served to the crew, which stays English
     description:

@@ -437,7 +437,7 @@ A server can list hundreds of actions, so drawing a connection's actions reads e
 A crewmate's list and show of a connection read its rule files the same way,
 and signing a connection in again ends every yes on it with one write of each rule file and one pushed view (`IntegrationYeses.endAll`).
 Under each action it lists the places Always allow here keeps, each with a Remove button, and under the actions each open task's Allow for this task, by task (`inf:integrations:places`, `inf:integrations:forget-place`, `IntegrationPlaces.tsx`).
-On a forge connection with a `write` action it then lists where directions the captain confirmed let a crewmate's write go when it names one:
+On a connection with a change or send it then lists where directions the captain confirmed can let a call go that names one ("A direction as the yes"):
 one line per project with how many,
 then one for Everywhere,
 each with a Show button opening those directions in Knowledge (`IntegrationPlacesView.directions`,
@@ -510,6 +510,89 @@ Then, before the call is sent, everything the captain's click would check is rea
 Only then the call runs, once, keeping no new yes, and one line on the task's timeline names the request, the card the captain said yes on (the shared card a grouped or asked-ahead row was on, with the row kept apart as the allowance's `ask`) and its lines, and how it ended: ran, refused with nothing run, or an unknown outcome that is never sent again.
 `outside`, `unsure`, a failed call, no answer in time, or any of those checks failing raise the card as before.
 A forge's approval card adds to its line on what still asks that, with Screen approval requests on, a decision model may run an add or change in another project that plainly belongs to the job (`screenedWords`); it names the switch rather than reading it, so a card that waits while the switch changes stays true.
+
+## A direction as the yes
+
+Any integration call may name one standing direction the captain confirmed as its yes,
+by its `d:` id (`--allowance`,
+or `allowance` on the first mate's tool and a panel's call),
+and then runs with no card when the direction's words plainly cover it (`passOnDirection`,
+`src/core/integrations/directionPass.ts`).
+It is read only where no other yes runs the call, so a call an Allow already covers asks no model, and a call that names none is unchanged.
+A crewmate's `github_write` names one through its own path ([`primitives/cards-and-consent.md`](../primitives/cards-and-consent.md), "What a yes covers").
+
+The app checks these facts first (`directionBar`, `src/core/yeses/directionPasses.ts`), before any model reads anything:
+
+- The direction is one the caller works under, and stands as the captain's yes (`standsAsYes`): their own words, confirmed with a click, not paused or retired.
+  A task reads Everywhere's and its project's directions, the first mate every one it is served, and a panel only Everywhere's.
+- The caller is the first mate,
+  an ordinary crewmate or a panel made here for the person (`PanelCaller.own`),
+  never an unsafe data reader,
+  a panel added from elsewhere,
+  one a runbook or a project brings,
+  or a draft.
+- The action is not Off,
+  the task was not told to change nothing,
+  the crew's mode does not keep the call (Ask first always asks,
+  and so does a call Automatic review blocked),
+  and the captain did not say Not now to that action on that task.
+- The call deletes nothing.
+  An action says so itself (`IntegrationActionSpec.removes`),
+  by its input where that decides,
+  such as an empty text that clears a cell or a Gmail label that puts mail in Trash or Spam;
+  an action that does not say is read as deleting.
+  An MCP tool counts as deleting nothing only when its server marks it so (`destructiveHint` false), which is the server's own word, kept in `mcp-keeps.json`.
+- An email goes only to the person who sent the email it answers, or to an address written whole in the direction (`emailStanding`).
+  It never goes to an automatic sender or a mailing list,
+  or answers one:
+  the app reads that from the address,
+  Gmail's own sorting,
+  and whether the mail was sent to the account by name,
+  since Google's server hands out no mailing-list header,
+  so a reply to mail that reached an alias asks.
+  An action that says nothing of email is searched for addresses anywhere in its input (`addressesOfInput`),
+  and a calendar change that notifies guests the event already has asks,
+  since its input does not name them.
+- A direction sends at most 10 emails a day (`DIRECTION_EMAILS_A_DAY_MAX`),
+  counted on the first mate's computer across restarts in `direction-emails.json`;
+  a place is taken before the email leaves and never given back.
+
+Then a decision model reads the call,
+where the person turned on Settings -> Intelligence -> Models -> Decisions,
+Approve actions by direction (the `direction-yes` use,
+off until they agree to its disclosure;
+[`docs/decision-models.md`](decision-models.md),
+"The uses").
+It reads the direction and where it applies,
+the connection,
+the action and the exact input,
+and,
+for a reply,
+the email it answers,
+read through the connection's own read and only where that asks nothing;
+it never reads the caller's reason (`src/core/integrations/directionYes.ts`).
+An email's words are handed over as that email's alone, and the question says that no fact but the direction can allow anything.
+It answers `covered`, `not-covered` or `unsure` within 15 seconds (`DIRECTION_YES_DEADLINE_MS`).
+Facts longer than 48,000 characters together are not judged, so the call asks.
+Only `covered` counts, and only while every fact above still holds when it arrives: the switch untouched, the direction at the same revision and not paused, the connection, action and mode unchanged.
+So pausing the direction or turning the switch off stops it at once.
+Every other answer, a late one and none ask as the call would have with no direction named, and the answer tells the caller why in one fixed sentence (`directionNoWords`).
+
+A place's own question stays standing.
+Where Google asks the person itself,
+such as before its Gmail server takes a message out of the inbox,
+the call still raises the card with Google's question,
+which no direction answers;
+a direction saves the card only where the place asks nothing ("Google").
+
+Each call that ran leaves one line quoting the direction,
+the action and,
+for an email,
+whom it went to:
+on the task's timeline,
+or for the first mate's and a panel's on the Firstmate timeline (`directionLine`).
+The audit stream records it as `words`.
+A call that takes the place of a waiting one (`--replaces`), and the rows of an ask ahead, take no direction.
 
 ## Data from outside
 
@@ -1555,6 +1638,7 @@ An open connection lists its actions under one line per effect they have, Reads,
 The button reads Asks you, Always allowed, or Mixed with how many of how many are allowed, counting only the group's actions that are on and that the place does not mark destructive, and one press sets every such action, those set on their own before included (`inf:integrations:group-rule`, `pressGroup` in `rulePresses.ts`); Mixed presses to Always allowed.
 A send reaches other people, so the Sends line only sets its actions to Asks you, and the home refuses a press that would allow them; a send is allowed only on its own line.
 An MCP tool the server marks destructive (`destructiveHint` and not read-only) shows a Destructive badge on its own line, the group's line counts it as keeping its own rule, and no press sets it; the mark lives in `mcp-destructive.json` beside `mcp.json`, which an older build reads unchanged.
+The mark that a tool deletes nothing, which only a direction named as a yes reads, lives the same way in `mcp-keeps.json`.
 A press checks a local MCP command's revision as a single rule does, writes `action-approvals.json`, `chosen-asks.json` and `rule-marks.json` once each however many actions it sets, pushes the view once, and adds one Activity line naming the count, such as Changed approval for Tracker's 112 reads to Always allowed.
 As a single rule's change does, it ends every task's Allow for this task on the actions it set.
 A press also keeps a standing group rule in `group-rules.json`, by connection reference: the effects set to Always allowed, and the actions whose own rule decides (`known`): every action of the pressed group, and every other action that does not follow its group's standing rule at that moment, so a tool that took its group's rule keeps it through a press on another line.
@@ -1744,6 +1828,9 @@ The service serves it through `IntegrationsService.forPanel` with a panel caller
 The core reads what a panel names from its own manifest at each call; the window's request names only the panel and the verb (`inf:plugins:integrations`), and a background call asks the core over the process's own lane (`docs/personal-panels.md`, "Background work runs apart").
 A call follows the action's rule in Settings, as every caller's does: Always allowed, or a place Always allow here kept, runs it, and Asks you keeps it and raises the app's approval card, naming the panel and giving its manifest's why as its reason (`integrationApprovalCard`).
 The panel has no task, so the card is a host card whose own row the host files and keeps the call on, as the first mate's is; the ask is marked `by: "panel"` and its click runs the call as that panel's, and nobody is woken with the outcome.
+A call of a panel made here for the person may name a confirmed direction for everywhere as its yes (`call(name, action, input, { allowance })`,
+"A direction as the yes");
+any other panel's asks as if it named none.
 Asks for a panel's different actions on one connection share its card, and two panels' never do.
 One ask stands per panel and action at a time (`PanelAsks`, `src/core/integrations/panelAsks.ts`, in `userData/integrations/panel-asks.json`): while its card is up, the panel's next calls answer that they wait on it, and once the captain chooses Not now, or Don't allow on Google's own question, they answer that the captain declined, without a card.
 Putting the card aside instead leaves the ask pending and the next calls waiting on it.
@@ -1778,6 +1865,12 @@ A panel's manifest naming the retired `net` or `secrets` is refused, saying to n
 Its INF-950 cases exercise missing reasons, all three choices, grants across restart, existing-connection defaults, Off, account and tool changes, and honest unknown outcomes without a card.
 Transport tests explicitly choose Always allowed for their read fixtures; they do not assume reads bypass approval, and Google's tests that follow a change's card set its changes to Asks you first (`askChanges`, `tests/helpers/integrationApprovals.ts`).
 `src/core/integrations/providers/google/googleAsks.test.ts` holds Google asks (INF-10361): a read and a change run with the agent's reason and no card while a send keeps one, a call with no reason is refused, the person's Asks you survives a new store and Always allowed drops it, an unreadable record asks, and an unsafe data reader's read keeps its card at Google asks yet runs once the captain saves it at Always allow, while its change keeps the card.
+`src/core/integrations/directionYes.test.ts` holds a direction as the yes on the stand-in Google and a stand-in tool server:
+a covered reply, calendar change, label and filter run with no card,
+Google's own question stays standing,
+and an uncovered, unsure, 11th, paused, wrong-address or automatic one asks;
+`directionPass.bounded.test.ts` beside it runs the real checks over every caller, direction state, kind of removal and one or two recipients with a model that always answers covered,
+and `tests/e2e/integration-direction-yes.spec.ts` turns the switch on in Settings and sends a reply with no card.
 `src/core/integrations/ruleReads.test.ts` holds a view of a connection with many actions, and a crewmate's list and show of it, reading the rule files a fixed number of times, a rule press answering with the view it pushed, and signing in again ending every Always allow with one write of each rule file and one pushed view, and `tests/browser/integrations-rule-press.test.tsx` shows a pressed rule at once, keeps the later of two presses whichever answers last, and puts a refused press back with its reason.
 `src/core/integrations/places.test.ts` holds Always allow here: a change's place runs another task's, the first mate's and a panel's later change there, another project, a removal, the project itself and a path outside one still ask, a request outside a project keeps only its exact method and path, a removal's ask refuses Always allow, a read's Always allow sets the whole action, Remove, Off, a rule change, a new account and a changed description each end the place, and Settings' list names each open task's yes.
 `src/core/integrations/askAhead.test.ts` holds asking ahead: rows kept on one card with no call run, a covered row answered at once, an Off action and a malformed list refused, a reader refused, the click refused with nothing kept or run once the action is turned Off or the row's example no longer names its scope, and the click keeping one allowance per ticked row whose later calls run with no card while a call outside them asks; `integrationAheadCard.test.ts` draws the card, folds the rows of a later request that cross eight and brings them up on the next card after one click, and `src/core/helper/toolCallbacks.test.ts` holds the work computer asking its home ahead only when the home lists `integrations-ask-ahead`.

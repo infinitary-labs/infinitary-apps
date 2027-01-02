@@ -673,6 +673,8 @@
   "recordNoteCrewWhyTaskCancelled": "la tâche a été annulée entre-temps",
   "recordNoteCrewWhyTaskFailed": "la tâche a échoué entre-temps",
   "recordNoteCrewWhyTaskGone": "la tâche n’existe plus",
+  "recordNoteDirectionYes": "Votre consigne « {direction} » couvrait {action} sur {connection} ({words}) ; {ended}",
+  "recordNoteDirectionYesPanel": "Votre consigne « {direction} » couvrait {action} sur {connection} ({words}) pour votre panneau {panel} ; {ended}",
   "recordNoteHostBrowserChromeAllowed": "vous lui avez permis d’utiliser {site} dans votre propre Chrome",
   "recordNoteHostBrowserChromeUsed": "a utilisé {site} dans votre propre Chrome",
   "recordNoteHostBrowserControlReturned": "vous avez rendu le contrôle de son navigateur",

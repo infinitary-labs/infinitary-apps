@@ -742,6 +742,8 @@
   "recordNoteCrewWhyTaskCancelled": "أُلغيت المهمة أولًا",
   "recordNoteCrewWhyTaskFailed": "فشلت المهمة أولًا",
   "recordNoteCrewWhyTaskGone": "لم تعد المهمة موجودة",
+  "recordNoteDirectionYes": "شمل توجيهك «{direction}» الإجراء {action} على {connection} ({words})؛ {ended}",
+  "recordNoteDirectionYesPanel": "شمل توجيهك «{direction}» الإجراء {action} على {connection} ({words}) للوحتك {panel}؛ {ended}",
   "recordNoteHostBrowserChromeAllowed": "سمحت لها باستخدام {site} في متصفح Chrome الخاص بك",
   "recordNoteHostBrowserChromeUsed": "استخدمت {site} في متصفح Chrome الخاص بك",
   "recordNoteHostBrowserControlReturned": "أعدتَ التحكم في متصفحها",

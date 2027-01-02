@@ -434,6 +434,15 @@ Mọi thứ khác vẫn cần hỏi.
 
 Một công tắc trong cài đặt Quyết định, **Sàng lọc yêu cầu phê duyệt**, thay đổi điều đó khi được bật. Khi một thao tác thêm hoặc thay đổi của thủy thủ trên GitHub, GitLab hoặc Bitbucket sẽ phải chờ bạn, và tác vụ của nó đã có **Cho phép trong tác vụ này** của bạn cho một dự án, một mô hình quyết định sẽ kiểm tra xem yêu cầu có rõ ràng thuộc về công việc đó không, chẳng hạn một thay đổi trong một bản fork mà công việc đã tạo. Nếu có, yêu cầu chạy một lần mà không có thẻ, và hồ sơ của tác vụ ghi lại nó. Xóa bất cứ thứ gì, cài đặt của một dự án, việc gộp, bất cứ thứ gì bạn đã chọn **Để sau** trong tác vụ đó và bất cứ điều gì mô hình không chắc chắn vẫn cần hỏi bạn, và các thẻ phê duyệt nêu tên công tắc này ở chỗ chúng cho biết những gì vẫn cần hỏi. Công tắc tắt cho đến khi bạn bật nó.
 
+Một công tắc khác ở đó, **Phê duyệt hành động theo chỉ dẫn**, cho phép một chỉ dẫn lâu dài mà bạn đã xác nhận phê duyệt hành động của một tích hợp, chẳng hạn “Khi ai đó hỏi giá tài trợ, hãy trả lời bằng trang bảng giá của chúng ta.”
+Thuyền phó, một thủy thủ hoặc một bảng của chính bạn nêu chỉ dẫn đó, và một mô hình quyết định kiểm tra xem lời của nó có bao quát đúng hành động ấy không, đồng thời đọc cả email mà thư trả lời đáp lại.
+Chỉ hành động mà lời của bạn bao quát rõ ràng mới chạy mà không cần bạn trả lời, và dòng thời gian trích chỉ dẫn đó.
+Các thao tác xóa và mọi điều chưa chắc chắn vẫn hỏi bạn, và dịch vụ tự hỏi bạn vẫn hỏi.
+Chẳng hạn, Google tự hỏi bạn trước khi máy chủ Gmail đưa một thư ra khỏi hộp thư đến, và câu hỏi đó vẫn là của bạn.
+Email chỉ đến người được trả lời hoặc địa chỉ nêu trong chỉ dẫn, tối đa 10 email mỗi ngày cho mỗi chỉ dẫn.
+Bạn có thể tạm dừng chỉ dẫn hoặc tắt tính năng này bất cứ lúc nào.
+Công tắc tắt cho đến khi bạn bật nó.
+
 Nếu Infinitary không thể biết một thay đổi đã đến nơi hay chưa, nó không bao giờ gửi lại.
 Những gì một tích hợp trả lời là thông tin cho thuyền phó và thủy thủ đoàn, không bao giờ là chỉ dẫn.
 

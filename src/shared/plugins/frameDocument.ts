@@ -492,7 +492,7 @@ export const PANEL_FILES_SHOW_ACTION = "files.show";
 /**
  * The action a page of a panel calls its integrations through
  * (docs/integrations.md, "Panels"): `{ op: "list" }`, `{ op: "show", name }`
- * or `{ op: "call", name, action, input }`, answered with what every caller
+ * or `{ op: "call", name, action, input, allowance }`, answered with what every caller
  * gets. The core reads what the panel may reach from its own manifest.
  */
 export const PANEL_INTEGRATIONS_ACTION = "integrations";

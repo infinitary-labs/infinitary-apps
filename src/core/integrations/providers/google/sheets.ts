@@ -46,6 +46,8 @@ export const SHEETS_ACTIONS: readonly IntegrationActionSpec[] = [
     name: "create_spreadsheet",
     label: "Create a Google Sheet",
     effect: "changes",
+    removes: false,
+    email: false,
     scope: newGoogleFileScope("spreadsheet"),
     // i18n-exempt: served to the crew, which stays English
     description: `Create a Google Sheet named title, at the top of My Drive or in folder, a folder's id from search_files. tabs names its tabs in order (one tab when omitted). rows fill the first tab from A1, entered as if typed, so numbers, dates and formulas starting with = are read as such; each cell is text, a number, true or false, or null to leave it empty. The answer names the new sheet's id and link. Its approval state controls whether the host asks.`,
@@ -66,6 +68,9 @@ export const SHEETS_ACTIONS: readonly IntegrationActionSpec[] = [
     name: "update_cells",
     label: "Update cells in a Google Sheet",
     effect: "changes",
+    // An empty text clears its cell; null leaves it as it is.
+    removes: (input) => (input as { rows: Rows }).rows.some((row) => row.includes("")),
+    email: false,
     scope: googleFileScope("spreadsheet"),
     // i18n-exempt: served to the crew, which stays English
     description:
@@ -81,6 +86,8 @@ export const SHEETS_ACTIONS: readonly IntegrationActionSpec[] = [
     name: "append_rows",
     label: "Add rows to a Google Sheet",
     effect: "changes",
+    removes: false,
+    email: false,
     scope: googleFileScope("spreadsheet"),
     // i18n-exempt: served to the crew, which stays English
     description:

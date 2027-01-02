@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Said } from "@shared/i18n/said";
 import { type McpPolicy, NO_MCP_POLICY } from "@shared/mcpPolicy";
 import type { IntegrationAsk } from "@shared/writeAsk";
 import type Database from "better-sqlite3";
@@ -14,8 +15,11 @@ import {
   mcpIntegration,
   OutsideReads,
 } from "../../src/core/integrations";
+import { DirectionEmails } from "../../src/core/integrations/directionEmails";
+import type { InsideJobModels } from "../../src/core/integrations/insideJob";
 import { CHAT_PROBE_SCOPE } from "../../src/core/integrations/providers/google/chat";
 import { DRIVE_SCOPE } from "../../src/core/integrations/providers/google/client";
+import type { StandingDirections } from "../../src/core/knowledge/directions";
 import { handoverFileName } from "../../src/core/tasks/handoverFiles";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
@@ -62,6 +66,10 @@ export type GoogleWorld = {
   panelAsks: IntegrationAsk[];
   /** The administrator's MCP limits every call reads as it is sent, which the test sets. */
   policy: { mcp: McpPolicy };
+  /** The decision models a call may ask, none on until the test sets one. */
+  decides: { models: InsideJobModels };
+  /** The directions a call may name as its yes, none until the test sets a store, and the lines the Firstmate timeline got. */
+  named: { directions: Pick<StandingDirections, "standing">; said: Said[] };
   /** The app quits and opens again on the same computer: `integrations` and `binding` are new ones over what was saved. */
   restart: () => Promise<void>;
 };
@@ -131,6 +139,14 @@ export async function googleWorld(
   const readers = new Set<string>();
   const panelAsks: IntegrationAsk[] = [];
   const policy: { mcp: McpPolicy } = { mcp: NO_MCP_POLICY };
+  const decides: GoogleWorld["decides"] = {
+    models: {
+      decide: () => Promise.reject(new Error("no decision model runs in this world")),
+      allowsUse: () => false,
+      switchMark: () => 0,
+    },
+  };
+  const named: GoogleWorld["named"] = { directions: { standing: () => [] }, said: [] };
   const openBinding = () =>
     googleIntegration({
       root: dir,
@@ -207,15 +223,16 @@ export async function googleWorld(
           return { file, path: join(folder, file) };
         },
       },
-      // The task's own timeline, as the host notes it (homeIntegrations.ts), with no decision model on.
+      // The task's own timeline, as the host notes it (homeIntegrations.ts).
       jobs: {
-        models: () => ({
-          decide: () => Promise.reject(new Error("no decision model runs in this world")),
-          allowsUse: () => false,
-          switchMark: () => 0,
-        }),
+        models: () => decides.models,
         note: (taskId, text, as) =>
           tasks.note(taskId, text, { news: as?.news ?? false, feed: true, actor: "host" }),
+      },
+      named: {
+        directions: { standing: (actor) => named.directions.standing(actor) },
+        emails: new DirectionEmails(dir, () => clock.now),
+        say: (line) => named.said.push(line),
       },
       now: () => clock.now,
       push: (view) => pushed.push(JSON.stringify(view)),
@@ -243,6 +260,8 @@ export async function googleWorld(
     readers,
     panelAsks,
     policy,
+    decides,
+    named,
     restart: async () => {
       await integrations?.dispose();
       keys.restart();

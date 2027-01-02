@@ -11,11 +11,13 @@ export type IntegrationCall = {
   input: Record<string, unknown>;
   /** A value of `input` no other call of the script holds, which tells this call was made. */
   mark: string;
+  /** The confirmed direction the call names as its yes, as `d:<id>`. */
+  allowance?: string;
 };
 
 /** The call's shell line; the input sits between single quotes, so it may hold none. */
 function commandOf(call: IntegrationCall, reason: string): string {
-  return `${INTEGRATIONS_COMMAND} call ${call.integration} ${call.action} '${JSON.stringify(call.input)}' --reason '${reason}'`;
+  return `${INTEGRATIONS_COMMAND} call ${call.integration} ${call.action} '${JSON.stringify(call.input)}' --reason '${reason}'${call.allowance ? ` --allowance ${call.allowance}` : ""}`;
 }
 
 /**

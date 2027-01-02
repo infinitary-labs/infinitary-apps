@@ -141,8 +141,8 @@ export function TaskYeses({
 }
 
 /**
- * Where directions the captain confirmed can let a crewmate's write on a
- * forge go (INF-8232 part 3): one line per project, then Everywhere, each
+ * Where directions the captain confirmed can let an outside write go
+ * (docs/integrations.md, "A direction as the yes"): one line per project, then Everywhere, each
  * opening those directions in Knowledge where the window has it.
  */
 export function DirectionYeses({
@@ -157,7 +157,9 @@ export function DirectionYeses({
       <div className="fm-integrations-keys-head">
         {m.settingsIntegrationsDirectionYeses()}
         {FACT_GAP}
-        {m.settingsIntegrationsDirectionYesesNote()}
+        {m.settingsIntegrationsDirectionYesesNote({
+          use: m.settingsDecisionUseDirectionYesName(),
+        })}
       </div>
       <ul>
         {directions.map((line) => {

@@ -1929,8 +1929,20 @@ declare module "@infinitary/contracts" {
     list: () => Promise<Record<string, unknown>[]>;
     /** One connection's actions it uses, what each does and its input's JSON Schema; a refusal when unnamed. */
     show: (name: string) => Promise<Record<string, unknown> | PanelIntegrationAnswer>;
-    /** Run one action it names; the answer or a refusal, never a throw for the place's own refusal. */
-    call: (name: string, action: string, input?: unknown) => Promise<PanelIntegrationAnswer>;
+    /**
+     * Run one action it names; the answer or a refusal, never a throw for the
+     * place's own refusal. \`allowance\` names a direction for everywhere the
+     * captain confirmed (\`d:\` and its id) as the call's yes: a call its words
+     * plainly cover runs with no card where they turned that on, for a panel
+     * of their own alone; any other asks as before (docs/integrations.md, "A
+     * direction as the yes").
+     */
+    call: (
+      name: string,
+      action: string,
+      input?: unknown,
+      options?: { allowance?: string },
+    ) => Promise<PanelIntegrationAnswer>;
     /**
      * Hear one event its manifest names, by the connection as the manifest
      * spells it: the app looks on the event's own cadence and hands over what

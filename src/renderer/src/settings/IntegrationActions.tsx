@@ -85,8 +85,7 @@ export function IntegrationActions({
         ))}
       </ul>
       <TaskYeses integration={integration} tasks={places.tasks} />
-      {integration.actions.some((action) => action.name === "write") &&
-      (integration.kind === "github" || integration.host) ? (
+      {integration.actions.some((action) => action.effect !== "reads") ? (
         <DirectionYeses directions={places.directions} />
       ) : null}
     </>

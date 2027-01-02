@@ -751,6 +751,8 @@ export const workRequests = {
         reason: z.string().optional(),
         /** The task's own waiting ask this call takes the place of (`integration-call-replaces.md`). */
         replaces: z.string().optional(),
+        /** The confirmed direction the call names as its yes (`integration-call-allowance.md`). */
+        allowance: z.string().optional(),
       }),
     }),
     response: integrationAnswerSchema,

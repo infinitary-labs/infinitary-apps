@@ -434,6 +434,15 @@ Todo lo demás sigue preguntando.
 
 Un interruptor en los ajustes de Decisiones, **Revisar solicitudes de aprobación**, cambia eso mientras está activado. Cuando una adición o un cambio de un tripulante en GitHub, GitLab o Bitbucket esperaría tu respuesta y su tarea ya tiene tu **Permitir para esta tarea** para un proyecto, un modelo de decisión comprueba si la solicitud pertenece claramente a ese trabajo, como un cambio en un fork que hizo el propio trabajo. Si es así, la solicitud se ejecuta una vez sin tarjeta y el registro de la tarea la nombra. Borrar cualquier cosa, los ajustes de un proyecto, fusionar, todo aquello para lo que elegiste **Ahora no** en esa tarea y todo lo que el modelo no tenga claro sigue preguntándote, y las tarjetas de aprobación nombran el interruptor donde dicen lo que sigue preguntando. Está desactivado hasta que lo actives.
 
+Otro interruptor de ese lugar, **Aprobar acciones por directriz**, permite que una directriz permanente que confirmaste apruebe la acción de una integración, como «Cuando alguien pregunte cuánto cuesta un patrocinio, responde con nuestra página de tarifas».
+Tu primer oficial, un tripulante o uno de tus propios paneles nombra la directriz, y un modelo de decisión comprueba si sus palabras cubren esa acción exacta, y lee también el correo al que contesta una respuesta.
+Solo una acción que tus palabras cubren claramente se ejecuta sin tu respuesta, y la cronología cita la directriz.
+Las eliminaciones y todo lo dudoso te siguen preguntando, igual que un servicio que te pregunta por su cuenta.
+Google, por ejemplo, te pregunta por su cuenta antes de que su servidor de Gmail saque un mensaje de tu bandeja de entrada, y esa pregunta sigue siendo tuya.
+Un correo va solo a la persona a la que responde o a una dirección que nombra tu directriz, como mucho 10 al día por directriz.
+Puedes pausar la directriz o desactivar esto en cualquier momento.
+Está desactivado hasta que lo actives.
+
 Si Infinitary no puede saber si un cambio llegó, nunca vuelve a enviarlo.
 Lo que responde una integración es información para tu primer oficial y tu tripulación, nunca una instrucción.
 

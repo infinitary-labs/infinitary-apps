@@ -52,6 +52,22 @@ function scopeOf(tool: McpSavedTool, service: McpKnownService | undefined) {
   return {};
 }
 
+/**
+ * What a direction named as a yes reads of a tool: that it deletes nothing,
+ * by the server's own mark or, for a Slack or X send, by the table here. A
+ * tool with no mark is one MCP itself reads as destructive.
+ */
+function deletesNothing(
+  tool: McpSavedTool,
+  service: McpKnownService | undefined,
+): Pick<IntegrationActionSpec, "removes" | "email"> {
+  const known = service !== undefined && effectOf(tool, service) === "sends";
+  return {
+    ...(known || tool.keeps ? { removes: false } : {}),
+    ...(service !== undefined ? { email: false } : {}),
+  };
+}
+
 /** What an MCP server's lists, tools and resources become as an integration's actions, events and answers. */
 
 export const MCP_RESOURCE_EVENT = "resource_changed";
@@ -135,6 +151,9 @@ export function savedLists(
         ...(tool.annotations?.readOnlyHint !== true && tool.annotations?.destructiveHint === true
           ? { destructive: true as const }
           : {}),
+        ...(tool.annotations?.readOnlyHint !== true && tool.annotations?.destructiveHint === false
+          ? { keeps: true as const }
+          : {}),
         schema: tool.inputSchema as Record<string, unknown>,
       }),
     ),
@@ -190,6 +209,7 @@ export function actionsOf(
       effect,
       description: tool.description ?? `The server's ${tool.tool} tool.`,
       ...(tool.destructive && effect !== "reads" ? { destructive: true as const } : {}),
+      ...deletesNothing(tool, service),
       input: looseInput,
       schema: tool.schema,
       mcpTool: tool.tool,

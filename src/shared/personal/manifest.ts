@@ -551,6 +551,8 @@ export const panelIntegrationsRequestSchema = z.discriminatedUnion("op", [
     name: z.string().min(1).max(200),
     action: z.string().min(1).max(200),
     input: z.unknown().optional(),
+    /** The confirmed direction it names as its yes, read only for the person's own panel. */
+    allowance: z.string().max(200).optional(),
   }),
 ]);
 export type PanelIntegrationsRequest = z.infer<typeof panelIntegrationsRequestSchema>;

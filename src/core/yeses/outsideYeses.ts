@@ -35,9 +35,12 @@ import type { TaskService } from "../tasks/taskService";
  *    the write would be kept softly: on the task's own project or through
  *    the github.com sign-in; a yes from the action gate passes none, and
  *    neither does any yes in words for a task that only answers;
- * 6. otherwise it asks, and a task's integration call may still be placed
- *    inside a job by the opt-in decision model (`screenCall`), except a
- *    task's that only answers.
+ * 6. otherwise it asks. An integration call that names a direction the
+ *    person confirmed may still go once the app's facts allow it
+ *    (`directionBar`, `./directionPasses.ts`) and the opt-in decision model
+ *    reads its words as covering the call; after that, a task's call may be
+ *    placed inside a job by another (`screenCall`), except a task's that
+ *    only answers.
  *
  * An API write it would keep becomes a request to the write action of the
  * connection its sign-in serves (`ApiWrite.connection`), which this check
@@ -68,7 +71,11 @@ export type CoverSource = ActionSource | ApiSource;
  */
 export type OutsideCaller =
   | { kind: "firstmate" }
-  | { kind: "panel" }
+  | {
+      kind: "panel";
+      /** The person's own, the only kind a named direction can pass (`directionBar`). */
+      own?: true;
+    }
   | {
       kind: "task";
       taskId: string;

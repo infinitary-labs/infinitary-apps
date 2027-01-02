@@ -67,7 +67,7 @@ export const PANEL_KILL_WAIT_MS = 2_000;
 export type PanelRuntimeIntegrations = {
   list: () => Promise<unknown>;
   show: (name: string) => Promise<unknown>;
-  call: (name: string, action: string, input: unknown) => Promise<unknown>;
+  call: (name: string, action: string, input: unknown, allowance?: string) => Promise<unknown>;
 };
 
 /**
@@ -458,7 +458,16 @@ class Runtime implements PanelRuntime {
           }
           if (op === "integrations.list") reply(true, await reach.list());
           else if (op === "integrations.show") reply(true, await reach.show(String(first)));
-          else reply(true, await reach.call(String(first), String(second), input[2] ?? {}));
+          else
+            reply(
+              true,
+              await reach.call(
+                String(first),
+                String(second),
+                input[2] ?? {},
+                typeof input[3] === "string" ? input[3] : undefined,
+              ),
+            );
           return;
         }
         case "files.keep": {

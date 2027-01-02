@@ -434,6 +434,15 @@ Alles andere fragt weiterhin.
 
 Ein Schalter in den Entscheidungs-Einstellungen, **Freigabeanfragen prüfen**, ändert das, solange er eingeschaltet ist. Wenn ein Hinzufügen oder Ändern eines Crewmitglieds auf GitHub, GitLab oder Bitbucket auf dich warten würde und seine Aufgabe bereits dein **Für diese Aufgabe erlauben** für ein Projekt hat, prüft ein Entscheidungsmodell, ob die Anfrage eindeutig zu diesem Auftrag gehört, etwa eine Änderung in einem Fork, den der Auftrag selbst angelegt hat. Wenn ja, läuft die Anfrage einmal ohne Karte, und der Verlauf der Aufgabe nennt sie. Etwas zu löschen, die Einstellungen eines Projekts, das Zusammenführen, alles, wofür du in dieser Aufgabe **Nicht jetzt** gewählt hast, und alles, worüber das Modell unsicher ist, fragt dich weiterhin, und Genehmigungskarten nennen den Schalter dort, wo sie sagen, was weiterhin fragt. Er ist aus, bis du ihn einschaltest.
 
+Ein weiterer Schalter dort, **Aktionen durch Vorgaben freigeben**, lässt eine von dir bestätigte dauerhafte Vorgabe die Aktion einer Integration freigeben, etwa „Wenn jemand fragt, was ein Sponsoring kostet, antworte mit unserer Preisseite.“
+Dein erster Offizier, ein Crewmitglied oder eines deiner eigenen Panels nennt die Vorgabe, und ein Entscheidungsmodell prüft, ob ihre Worte genau diese Aktion abdecken, und liest dabei auch die E-Mail, auf die eine Antwort antwortet.
+Nur eine Aktion, die deine Worte eindeutig abdecken, läuft ohne deine Antwort, und die Zeitachse zitiert die Vorgabe.
+Löschungen und alles Unsichere fragen dich weiterhin, ebenso ein Dienst, der selbst fragt.
+Google etwa fragt dich selbst, bevor sein Gmail-Server eine Nachricht aus deinem Posteingang nimmt, und diese Frage bleibt bei dir.
+Eine E-Mail geht nur an die Person, der sie antwortet, oder an eine Adresse, die deine Vorgabe nennt, höchstens 10 am Tag je Vorgabe.
+Du kannst die Vorgabe jederzeit pausieren oder das hier ausschalten.
+Er ist aus, bis du ihn einschaltest.
+
 Wenn Infinitary nicht sagen kann, ob eine Änderung angekommen ist, sendet es sie nie erneut.
 Was eine Integration antwortet, sind Informationen für deinen ersten Offizier und deine Crew, nie eine Anweisung.
 

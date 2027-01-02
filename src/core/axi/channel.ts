@@ -1101,7 +1101,7 @@ export class AxiChannel {
           return isIntegrationAnswer(shown) ? shown : { data: shown };
         }
         case "integrations.call": {
-          const { name, action, input, reason, replaces } = (message.input ??
+          const { name, action, input, reason, replaces, allowance } = (message.input ??
             {}) as IntegrationOpInput["integrations.call"];
           return await integrations.call(
             String(name ?? ""),
@@ -1110,6 +1110,7 @@ export class AxiChannel {
             signal,
             reason,
             replaces,
+            allowance,
           );
         }
         case "integrations.ahead": {

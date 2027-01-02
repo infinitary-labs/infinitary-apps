@@ -28,6 +28,7 @@ import type { TaskService } from "../tasks/taskService";
 import { atUtilityQos } from "../utilityQos";
 import type { IntegrationCaller } from "./binding";
 import { INFINITARY_COMMAND } from "./commandWords";
+import { DirectionEmails } from "./directionEmails";
 import type { InsideJobModels } from "./insideJob";
 import { integrationGateway } from "./integrationGateway";
 import { keptWriteHand } from "./keptWriteHand";
@@ -46,7 +47,11 @@ import { type OfferingPanels, panelOffersIntegration } from "./providers/panelOf
 import { standInIntegration } from "./providers/standIn";
 import type { IntegrationKeys } from "./secrets";
 import { IntegrationsService } from "./service";
-import type { CrewModeReach, IntegrationCallAudit } from "./serviceTypes";
+import type {
+  CrewModeReach,
+  IntegrationCallAudit,
+  IntegrationsServiceOptions,
+} from "./serviceTypes";
 import { IntegrationSettingsStore } from "./store";
 
 /**
@@ -137,6 +142,8 @@ export function startHomeIntegrations(options: {
   emit: CoreEventSink;
   /** Where confirmed directions can let a write go, for Settings (`directionYeses`). */
   directionYeses?: () => NonNullable<IntegrationPlacesView["directions"]>;
+  /** The directions a call may name as its yes, and where the first mate's and a panel's such calls are told. */
+  named?: Pick<NonNullable<IntegrationsServiceOptions["named"]>, "directions" | "say">;
   /** The computer port, read late because it starts after the integrations. */
   port: () => ComputerPort;
   /** The home's sender of the organization's audit events (`OrgTelemetry.audit`, docs/audit-stream.md). */
@@ -367,6 +374,9 @@ export function startHomeIntegrations(options: {
           : [];
       }),
     ...(options.directionYeses ? { directionYeses: options.directionYeses } : {}),
+    ...(options.named
+      ? { named: { ...options.named, emails: new DirectionEmails(paths.integrationsDir, now) } }
+      : {}),
     ...(options.crewMode ? { crew: options.crewMode } : {}),
     now,
     push: (view) => {

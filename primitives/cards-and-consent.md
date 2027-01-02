@@ -193,6 +193,10 @@ A write that goes names the one source that let it go,
 by the audit stream's approval names for an integration call,
 and `words` for a `github_write` a yes in words sent;
 a task's timeline names the saved yes each change or send went on (`savedYesLine`).
+An integration call it would keep may still go on a confirmed direction the caller names:
+the facts for that are decided in [`src/core/yeses/directionPasses.ts`](../src/core/yeses/directionPasses.ts),
+and a decision model the person turned on then reads whether the words cover the call ([`docs/integrations.md`](../docs/integrations.md),
+"A direction as the yes").
 A `github_write` it keeps asks through the connection that serves its sign-in, when one does (`through`): the integrations service answers it with the same typed yeses and approval card as that connection's `write` (`docs/forge.md`, "A write that asks").
 The other way round,
 a crewmate's integration call for a read or write its own tool makes at once is answered with that tool's call and raises no card,
@@ -205,7 +209,8 @@ Its rules are checked over every case in [`cover.bounded.test.ts`](../src/core/y
 [`oneCard.bounded.test.ts`](../src/core/forge/providers/github/oneCard.bounded.test.ts),
 [`sentOnce.bounded.test.ts`](../src/core/yeses/sentOnce.bounded.test.ts),
 [`lastingYes.bounded.test.ts`](../src/core/yeses/lastingYes.bounded.test.ts),
-[`answerKindWrites.bounded.test.ts`](../src/core/yeses/answerKindWrites.bounded.test.ts) and,
+[`answerKindWrites.bounded.test.ts`](../src/core/yeses/answerKindWrites.bounded.test.ts),
+[`directionPass.bounded.test.ts`](../src/core/integrations/directionPass.bounded.test.ts) and,
 for the reviews and critiques the app starts,
 [`hostReviewWrites.bounded.test.ts`](../src/core/orchestrator/hostReviewWrites.bounded.test.ts).
 

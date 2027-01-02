@@ -4,6 +4,7 @@ import type { AuditBody } from "@shared/auditEvents";
 import type { Said } from "@shared/i18n/said";
 import type { IntegrationPlacesView, IntegrationsView } from "@shared/integrations";
 import type { McpPolicy } from "@shared/mcpPolicy";
+import type { StandingDirections } from "../knowledge/directions";
 import type { OpenTaskAllowances } from "../yeses/integrationYeses";
 import type { WatchConsent } from "./answerWatch";
 import type { AheadAnswer } from "./askAhead";
@@ -16,6 +17,7 @@ import type {
   IntegrationEventSpec,
   IntegrationLook,
 } from "./binding";
+import type { DirectionEmails } from "./directionEmails";
 import type { InsideJobModels } from "./insideJob";
 import type { KeysReady } from "./keysReady";
 import type { IntegrationSettingsStore } from "./store";
@@ -115,6 +117,18 @@ export type IntegrationsServiceOptions = {
     note: (taskId: string, line: string | Said, as?: { news: true }) => void;
   };
   /**
+   * What a call naming a confirmed direction as its yes reads
+   * (docs/integrations.md, "A direction as the yes"): the standing
+   * directions, the count of emails each sent today, and the Firstmate
+   * timeline, where a call of the first mate's or a panel's leaves its line.
+   * Absent, no direction lets a call run.
+   */
+  named?: {
+    directions: Pick<StandingDirections, "standing">;
+    emails: DirectionEmails;
+    say: (line: Said) => void;
+  };
+  /**
    * The crew's mode on the computer a task runs on, and the action gate's
    * reviewer for a crewmate's write under Automatic review, which the one
    * check reads (`coverReviewed`, docs/action-gate.md). Absent, every
@@ -181,6 +195,8 @@ export type TaskIntegrations = {
     reason?: string,
     /** The task's own waiting ask this call takes the place of. */
     replaces?: string,
+    /** The confirmed direction it names as its yes (`passOnDirection`). */
+    allowance?: string,
   ) => Promise<IntegrationAnswer>;
   /** Ask ahead (docs/integrations.md, "Asking ahead"); absent where the computer holding the sign-ins predates it. */
   ahead?: (rows: unknown, signal?: AbortSignal) => Promise<AheadAnswer>;
@@ -194,7 +210,13 @@ export type TaskIntegrations = {
 export type PanelIntegrationsReach = {
   list: () => Record<string, unknown>[];
   show: (name: string) => Record<string, unknown> | IntegrationAnswer;
-  call: (name: string, action: string, input: unknown) => Promise<IntegrationAnswer>;
+  call: (
+    name: string,
+    action: string,
+    input: unknown,
+    /** The confirmed direction it names as its yes; only the person's own panel's counts. */
+    allowance?: string,
+  ) => Promise<IntegrationAnswer>;
   look: (
     name: string,
     event: string,

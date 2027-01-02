@@ -1041,6 +1041,16 @@ const USE_WORDS: Record<
       m.settingsDecisionUseInsideJobCost(),
     ],
   },
+  "direction-yes": {
+    name: m.settingsDecisionUseDirectionYesName,
+    does: m.settingsDecisionUseDirectionYesDoes,
+    reads: m.settingsDecisionUseDirectionYesReads,
+    disclosure: () => [
+      m.settingsDecisionUseDirectionYesShared(),
+      m.settingsDecisionUseDirectionYesChoice(),
+      m.settingsDecisionUseDirectionYesCost(),
+    ],
+  },
   merge: {
     name: m.settingsDecisionUseMergeName,
     does: m.settingsDecisionUseMergeDoes,

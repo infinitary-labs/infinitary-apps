@@ -434,6 +434,15 @@ Todo o resto continua perguntando.
 
 Um interruptor nas configurações de Decisões, **Triar pedidos de aprovação**, muda isso enquanto está ativado. Quando uma adição ou alteração de um tripulante no GitHub, GitLab ou Bitbucket esperaria sua resposta e a tarefa dele já tem seu **Permitir nesta tarefa** para um projeto, um modelo de decisão verifica se o pedido claramente pertence a esse trabalho, como uma alteração em um fork que o próprio trabalho criou. Se pertencer, o pedido é executado uma vez sem cartão, e o registro da tarefa o menciona. Apagar qualquer coisa, as configurações de um projeto, mesclar, tudo para o que você escolheu **Agora não** nessa tarefa e tudo de que o modelo não tem certeza continuam perguntando, e os cartões de aprovação citam o interruptor onde dizem o que continua perguntando. Ele fica desativado até você ativá-lo.
 
+Outro interruptor no mesmo lugar, **Aprovar ações por diretriz**, permite que uma diretriz permanente que você confirmou aprove a ação de uma integração, como “Quando alguém perguntar quanto custa um patrocínio, responda com nossa página de preços.”
+Seu imediato, um tripulante ou um dos seus próprios painéis cita a diretriz, e um modelo de decisão verifica se as palavras dela cobrem exatamente aquela ação, lendo também o e-mail que uma resposta responde.
+Só uma ação que suas palavras claramente cobrem roda sem sua resposta, e a linha do tempo cita a diretriz.
+Exclusões e tudo o que for incerto continuam perguntando a você, assim como um serviço que pergunta por conta própria.
+O Google, por exemplo, pergunta por conta própria antes que o servidor do Gmail tire uma mensagem da sua caixa de entrada, e essa pergunta continua sendo sua.
+Um e-mail vai só para a pessoa a quem responde ou para um endereço que sua diretriz cita, no máximo 10 por dia para cada diretriz.
+Você pode pausar a diretriz ou desligar isso a qualquer momento.
+Ele fica desativado até você ativá-lo.
+
 Se o Infinitary não conseguir saber se uma alteração chegou, ele nunca a envia de novo.
 O que uma integração responde é informação para seu imediato e sua tripulação, nunca uma instrução.
 

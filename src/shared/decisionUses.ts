@@ -49,6 +49,7 @@ export const DECISION_USE_IDS = [
   "saved-reset",
   "tags",
   "inside-job",
+  "direction-yes",
   "action-review",
   "merge",
 ] as const;
@@ -182,6 +183,24 @@ export const DECISION_USES: readonly DecisionUse[] = [
         englishOf(said("settingsDecisionUseInsideJobShared")),
         englishOf(said("settingsDecisionUseInsideJobChoice")),
         englishOf(said("settingsDecisionUseInsideJobCost")),
+      ],
+    },
+  },
+  {
+    id: "direction-yes",
+    // The window shows the catalog's words in the person's language (DecisionsGroup).
+    name: englishOf(said("settingsDecisionUseDirectionYesName")),
+    reads: englishOf(said("settingsDecisionUseDirectionYesReads")),
+    // An answer lets an integration's action run without the person's click,
+    // and the email a reply answers goes to the model, so it waits for their OK.
+    kind: "needs-ok",
+    approval: DECISION_APPROVAL_VERSION,
+    disclosure: {
+      version: 1,
+      text: [
+        englishOf(said("settingsDecisionUseDirectionYesShared")),
+        englishOf(said("settingsDecisionUseDirectionYesChoice")),
+        englishOf(said("settingsDecisionUseDirectionYesCost")),
       ],
     },
   },

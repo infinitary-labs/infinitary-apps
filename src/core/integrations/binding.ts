@@ -50,6 +50,12 @@ export type PanelCaller = {
   title: string;
   uses: readonly PanelIntegrationUse[];
   /**
+   * The person's own, made here for them and not added from elsewhere: only
+   * such a panel's call may name a confirmed direction as its yes
+   * (docs/integrations.md, "A direction as the yes").
+   */
+  own?: true;
+  /**
    * Hears whether each of its reads worked (docs/personal-panels.md, "Reads
    * that keep failing"): `failure` is the place's answer when the binding
    * refused or threw, null when it answered. An ask that waits on the
@@ -63,6 +69,34 @@ export type PanelCaller = {
 export type PanelReadOutcome =
   | { kind: "call"; integration: string; place: string; action: string }
   | { kind: "event"; integration: string; place: string; event: string };
+
+/** The email a reply answers, as its place gives it. */
+export type AnsweredMail = {
+  from: string;
+  /** Everyone it was sent to, copies included. */
+  to: string[];
+  subject: string;
+  date: string;
+  text: string;
+  /** A program sent it, a list carried it, or the place filed it among such mail. */
+  automatic?: true;
+  /** The person's own sent mail, whose sender is no one to answer. */
+  own?: true;
+};
+
+/** The email one call sends, read from its checked input. */
+export type EmailFacts = {
+  /** Every address it goes to, copies included. */
+  to: readonly string[];
+  /** It may reach addresses the input does not show. */
+  unread?: true;
+  /** The read of the same connection that gives the email it answers, and how its answer reads. */
+  answers?: {
+    action: string;
+    input: unknown;
+    read: (answer: string, account: string | null) => AnsweredMail | undefined;
+  };
+};
 
 export type IntegrationActionSpec = {
   name: string;
@@ -79,6 +113,20 @@ export type IntegrationActionSpec = {
    * app ask more, so trusting the place's word is safe.
    */
   destructive?: true;
+  /**
+   * Whether a change or send deletes something of the person's, by its
+   * checked input: false for an action known never to. Absent, the app
+   * cannot tell, so no confirmed direction lets the call run
+   * (docs/integrations.md, "A direction as the yes").
+   */
+  removes?: false | ((input: unknown) => boolean);
+  /**
+   * The email a change or send would send: false for an action known to send
+   * none, undefined from the function for an input that sends none. Absent,
+   * the app looks for addresses anywhere in the input
+   * (`addressesOfInput`).
+   */
+  email?: false | ((input: unknown) => EmailFacts | undefined);
   /**
    * What the place offers for this action right now (an MCP server's
    * resource addresses), read by the crew after `description`. No yes binds

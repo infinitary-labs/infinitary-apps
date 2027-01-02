@@ -49,6 +49,8 @@ export type AskedCall = {
    * its card offers Only this time alone (`IntegrationAsk.once`).
    */
   mode?: ModeKeep;
+  /** Why the direction the call named did not let it run (`directionNoWords`). */
+  named?: string;
   /** Why a task's call asks (`whyActionAsks`). */
   why?: AllowWhy;
   /** The caller is an unsafe data reader's task (docs/agents-reach.md, "An unsafe data reader"). */
@@ -108,7 +110,7 @@ export function keepAsk(
     };
   if (typeof reason !== "string" || !reason.trim())
     return {
-      text: `Not run: ${name}'s ${spec.name} asks the captain. Call again with ${firstmate || reader ? "reason" : "--reason"} explaining why this action is needed.`,
+      text: `Not run: ${name}'s ${spec.name} asks the captain. Call again with ${firstmate || reader ? "reason" : "--reason"} explaining why this action is needed.${call.named ?? ""}`,
       refused: "invalid",
     };
   const ask = replaces === undefined ? askOf(call) : { ...askOf(call), id: replaces };
@@ -130,7 +132,7 @@ export function keepAsk(
         };
       // i18n-exempt: what the panel's own code hears
       return {
-        text: `Not run: ${name}'s ${spec.name} asks the captain. ${kept && kept.card !== ownCardId(ask.id) ? `The app added ask ${ask.id} to the approval card already waiting for this panel's calls to ${name}` : `The app raised its approval card for ask ${ask.id}`}: allowing it runs this call.${panelLater(ask.always)}`,
+        text: `Not run: ${name}'s ${spec.name} asks the captain. ${kept && kept.card !== ownCardId(ask.id) ? `The app added ask ${ask.id} to the approval card already waiting for this panel's calls to ${name}` : `The app raised its approval card for ask ${ask.id}`}: allowing it runs this call.${panelLater(ask.always)}${call.named ?? ""}`,
         refused: "refused",
       };
     } else {
@@ -156,7 +158,7 @@ export function keepAsk(
       : "";
   // i18n-exempt: served to the agent as a tool answer
   return {
-    text: `Not run: ${name}'s ${spec.name} asks the captain.${mode} ${replaces !== undefined ? `The app put this call in the place of ask ${ask.id} on its approval card; the earlier version never runs.` : joined ? `The app added ask ${ask.id} to the approval card already waiting for your asks to ${name}.` : `The app raised its approval card for ask ${ask.id}.`} Do not emit another card or repeat the call. You will hear the outcome once through write-answered.`,
+    text: `Not run: ${name}'s ${spec.name} asks the captain.${mode}${call.named ?? ""} ${replaces !== undefined ? `The app put this call in the place of ask ${ask.id} on its approval card; the earlier version never runs.` : joined ? `The app added ask ${ask.id} to the approval card already waiting for your asks to ${name}.` : `The app raised its approval card for ask ${ask.id}.`} Do not emit another card or repeat the call. You will hear the outcome once through write-answered.`,
     refused: "refused",
     ...(caller.kind === "task" ? { asking: ask.id } : {}),
     ...(card ? { card } : {}),

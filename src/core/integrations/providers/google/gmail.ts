@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import {
+  type AnsweredMail,
+  type EmailFacts,
   type IntegrationActionSpec,
   type IntegrationAnswer,
   type IntegrationEventItem,
@@ -8,6 +10,7 @@ import {
   type IntegrationLook,
   IntegrationOutcomeUnknown,
 } from "../../binding";
+import { addressesIn, oneAddress } from "../../emailAddresses";
 import { recipientsScope } from "../../scopes";
 import {
   changeWords,
@@ -120,6 +123,67 @@ const linksWarn = (input: unknown) =>
 
 const labelSchema = z.string().min(1).max(225);
 
+/** Labels that put a message in Trash or Spam, which Gmail empties by itself. */
+const binned = (labels: readonly string[] | undefined): boolean =>
+  (labels ?? []).some((label) => /^(?:trash|spam)$/i.test(label.trim()));
+
+/** The labels Gmail itself puts on mail that programs and lists send. */
+const SORTED_AWAY = /^(?:CATEGORY_)?(?:PROMOTIONS|UPDATES|FORUMS|SOCIAL)$/i;
+
+const answeredSchema = z.object({
+  from: z.string(),
+  to: z.string().optional(),
+  cc: z.string().optional(),
+  subject: z.string().optional(),
+  date: z.string().optional(),
+  labels: z.array(z.string()).optional(),
+  text: z.string().optional(),
+});
+
+/**
+ * The email a reply answers, from `read_message`'s answer. Gmail's server
+ * hands no list or automatic-reply header, so mail not sent to the account
+ * by name, as a list's is not, counts as automatic, and so does what Gmail
+ * sorted among promotions, updates, forums, social mail or spam.
+ */
+export function answeredMail(text: string, account: string | null): AnsweredMail | undefined {
+  let read: z.infer<typeof answeredSchema>;
+  try {
+    read = answeredSchema.parse(JSON.parse(text));
+  } catch {
+    return undefined;
+  }
+  const to = [read.to, read.cc].filter((list) => list !== undefined);
+  const own = account?.trim().toLowerCase();
+  const mailed = to.flatMap((list) => [...addressesIn(list)]);
+  const labels = read.labels ?? [];
+  const automatic =
+    !own ||
+    !mailed.includes(own) ||
+    binned(labels) ||
+    labels.some((name) => SORTED_AWAY.test(name));
+  return {
+    from: read.from,
+    to,
+    subject: read.subject ?? "",
+    date: read.date ?? "",
+    text: read.text ?? "",
+    ...(automatic ? { automatic: true as const } : {}),
+    ...(own && oneAddress(read.from) === own ? { own: true as const } : {}),
+  };
+}
+
+/** Whom a send reaches and, for a reply, the message it answers. */
+function sentEmail(input: unknown): EmailFacts {
+  const { to, cc, reply_to } = input as Outgoing;
+  return {
+    to: [...to, ...(cc ?? [])].map(plainAddress),
+    ...(reply_to !== undefined
+      ? { answers: { action: "read_message", input: { id: reply_to }, read: answeredMail } }
+      : {}),
+  };
+}
+
 export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
   {
     name: "search_mail",
@@ -163,6 +227,8 @@ export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
     name: "label_message",
     label: "Label or archive a message",
     effect: "changes",
+    removes: (input) => binned((input as { add?: string[] }).add),
+    email: false,
     description:
       'Add or remove labels on one message by its id, naming each label as Gmail shows it (add: ["Receipts"], remove: ["UNREAD"]); removing INBOX archives it and adding INBOX brings it back. Its approval state controls whether the host asks.',
     input: z
@@ -179,6 +245,8 @@ export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
     name: "draft_message",
     label: "Draft a message",
     effect: "changes",
+    removes: false,
+    email: false,
     description:
       "Write a draft in the captain's Gmail; nothing is sent. to and cc are addresses (Ada Park <ada@example.com>), body is plain text, and reply_to, a message's id, makes it a reply in that message's thread; a reply names its subject too, Re: and the subject search_mail or read_message lists for that message. Write a website's name as it is: the app makes it a link with those words. The answer says whether Gmail kept your words, and which it changed. Its approval state controls whether the host asks.",
     earlier:
@@ -190,6 +258,8 @@ export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
     name: "send_message",
     label: "Send a message",
     effect: "sends",
+    removes: false,
+    email: sentEmail,
     scope: recipientsScope,
     description:
       "Send a message from the captain's Gmail, with the same input as draft_message, so a reply names its subject. The app saves a draft first and sends it only when Gmail kept your words; otherwise nothing is sent. Where Gmail's server offers no sending to the account, it writes the draft, sends nothing and says so. Its approval state controls whether the host asks before sending.",

@@ -892,6 +892,8 @@ const sendMessage: DiscordAction = {
     return m.integrationsDiscordActionSend();
   },
   effect: "sends",
+  removes: false,
+  email: false,
   description:
     "Posts a message under the bot's name to a channel or thread, or with direct: true to the person's direct messages with the bot; optionally as a reply. It pings only the members named in ping. A yes covers that one channel; for a forum's post, naming its forum as well makes the yes cover every post of that forum and nothing else.",
   earlier:
@@ -952,6 +954,8 @@ const startThread: DiscordAction = {
     return m.integrationsDiscordActionStartThread();
   },
   effect: "sends",
+  removes: false,
+  email: false,
   description:
     // i18n-exempt: words served to the crew, which stay English
     "Starts a public thread in a channel, from one of its messages or on its own, or a post in a forum channel, with an optional first message under the bot's name. It pings only the members named in ping. A yes covers that one channel.",
@@ -1098,6 +1102,8 @@ const addReaction: DiscordAction = {
     return m.integrationsDiscordActionReact();
   },
   effect: "changes",
+  removes: false,
+  email: false,
   // i18n-exempt: words served to the crew, which stay English
   description: "Adds the bot's reaction to a message.",
   input: reactionInput,
@@ -1130,6 +1136,8 @@ const editMessage: DiscordAction = {
     return m.integrationsDiscordActionEdit();
   },
   effect: "changes",
+  removes: false,
+  email: false,
   description:
     // i18n-exempt: words served to the crew, which stay English
     "Replaces the words of a message the bot sent. It pings only the members named in ping.",
@@ -1161,6 +1169,7 @@ const deleteMessage: DiscordAction = {
   },
   effect: "changes",
   destructive: true,
+  email: false,
   description:
     // i18n-exempt: words served to the crew, which stay English
     "Deletes a message the bot sent. It cannot be undone, and each delete asks on its own.",

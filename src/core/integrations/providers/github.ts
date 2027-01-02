@@ -241,6 +241,13 @@ export function githubIntegration(
       ? ACTIONS.map((action) => ({
           ...action,
           scope,
+          ...(action.effect === "reads"
+            ? {}
+            : {
+                // Only an ordinary add or change inside a project is known to delete nothing.
+                removes: (input: unknown) => scope(input).screen === undefined,
+                email: false as const,
+              }),
           label: action.label.replaceAll("GitHub", label),
           ...describedAction(action, api.description(action, label)),
         }))

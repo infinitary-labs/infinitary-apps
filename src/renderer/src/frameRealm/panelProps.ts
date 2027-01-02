@@ -125,12 +125,13 @@ function frameIntegrations(
       ),
     show: (name) =>
       ask({ op: "show", name }) as Promise<Record<string, unknown> | PanelIntegrationAnswer>,
-    call: (name, action, input) =>
+    call: (name, action, input, options) =>
       ask({
         op: "call",
         name,
         action,
         ...(input === undefined ? {} : { input }),
+        ...(options?.allowance === undefined ? {} : { allowance: options.allowance }),
       }) as Promise<PanelIntegrationAnswer>,
     on: (name, event, listener) => {
       const key = panelEventKey(name, event);

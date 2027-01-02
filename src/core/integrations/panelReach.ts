@@ -18,6 +18,7 @@ export type PanelDoor = {
     name: string,
     action: string,
     input: unknown,
+    allowance?: string,
   ) => Promise<IntegrationAnswer>;
   look: (
     row: Row,
@@ -86,7 +87,7 @@ export function panelReach(panel: PanelCaller, door: PanelDoor): PanelIntegratio
           : {}),
       };
     },
-    call: (name, action, input) => door.call(caller, name, action, input),
+    call: (name, action, input, allowance) => door.call(caller, name, action, input, allowance),
     look: async (name, event, cursor) => {
       const rows = door.rows();
       const row = door.grants.find(panel, name, rows);

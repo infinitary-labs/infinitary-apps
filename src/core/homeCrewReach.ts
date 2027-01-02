@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import type { CrewApproval } from "@shared/approvalMode";
+import { saidLine } from "@shared/i18n/said";
 import { startHomeBrowsers } from "./browser/homeBrowsers";
 import { startComputerUse } from "./computerUse/homeComputerUse";
 import type { CoreServices } from "./coreServices";
@@ -188,6 +189,10 @@ export async function openHomeCrewReach({
     emit,
     port: () => late.computerPort(),
     directionYeses: () => directionYeses(knowledge.directions, (repoId) => repos.get(repoId)?.name),
+    named: {
+      directions: knowledge.directions,
+      say: (line) => broadcastEvent({ type: "firstmate_note", ...saidLine(line) }),
+    },
     audit: (owner, call) => org.telemetry.audit(owner, call),
     // The one consent check reads the crew's mode where the task runs, and
     // under Automatic review the action gate's reviewer, built below.

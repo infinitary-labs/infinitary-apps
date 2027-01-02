@@ -771,6 +771,18 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "lines past the 500th are neither kept nor told, as the docs say; the person names fewer fields or a narrower read",
     },
   },
+  "src/core/integrations/directionEmails.ts": {
+    DIRECTION_EMAILS_A_DAY_MAX: {
+      rests: "consent",
+      way: "the 11th email in a day under one direction raises the ordinary card, as the approved plan says",
+    },
+  },
+  "src/core/integrations/directionYes.ts": {
+    DIRECTION_YES_MAX: physical("a longer direction, call and answered email is never judged, so the call raises the ordinary card"),
+  },
+  "src/core/integrations/screenCall.ts": {
+    QUOTED_MAX: record("the timeline line cuts the quoted direction with an ellipsis; the whole direction is in Knowledge"),
+  },
   "src/core/integrations/insideJob.ts": {
     JOB_REASON_MAX: physical("a yes with a longer reason is never screened against, so its call raises the ordinary card"),
   },

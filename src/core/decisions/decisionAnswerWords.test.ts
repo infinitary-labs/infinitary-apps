@@ -3,6 +3,7 @@ import type { DecisionQuestion } from "@shared/decisions";
 import { DECISION_USE_IDS, type DecisionUseId } from "@shared/decisionUses";
 import { describe, expect, it } from "vitest";
 import { SAVED_RESET_QUESTION } from "../codex/autoSavedResets";
+import { DIRECTION_YES_QUESTION } from "../integrations/directionYes";
 import { INSIDE_JOB_QUESTION } from "../integrations/insideJob";
 import {
   type ReviewerChoiceModel,
@@ -112,6 +113,7 @@ const ASKED: Record<DecisionUseId, Record<string, DecisionQuestion>[]> = {
     ]).questions,
   ],
   "inside-job": [{ job: INSIDE_JOB_QUESTION }],
+  "direction-yes": [{ direction: DIRECTION_YES_QUESTION }],
   "action-review": [{ review: ACTION_REVIEW_QUESTION }],
 };
 

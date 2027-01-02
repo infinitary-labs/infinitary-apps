@@ -43,6 +43,13 @@ const destructiveSchema = z
   })
   .strict();
 
+/**
+ * The tools each server marks as deleting nothing (`destructiveHint` false),
+ * kept as `DESTRUCTIVE_FILE` is. A missing or unreadable file marks none, so
+ * no direction lets such a tool run until the server's next listing.
+ */
+const KEEPS_FILE = "mcp-keeps.json";
+
 const networkSchema = z.enum(["public", "private", "local"]);
 
 const toolSchema = z
@@ -65,6 +72,11 @@ export type McpSavedTool = z.infer<typeof toolSchema> & {
    * Kept in `DESTRUCTIVE_FILE`, never in `mcp.json`.
    */
   destructive?: true;
+  /**
+   * The server marked it as deleting nothing (`destructiveHint` false) and
+   * not read-only. Kept in `KEEPS_FILE`, never in `mcp.json`.
+   */
+  keeps?: true;
 };
 
 const resourceSchema = z
@@ -122,17 +134,22 @@ export class McpServerStore {
       return undefined;
     }
     const marked = this.readNoResources();
-    const destructive = this.readDestructive();
+    const destructive = this.readMarks(DESTRUCTIVE_FILE);
+    const keeps = this.readMarks(KEEPS_FILE);
     return servers.map((server) => {
-      const tools = destructive.get(server.id);
-      const read = tools
-        ? {
-            ...server,
-            tools: server.tools.map((tool) =>
-              tools.has(tool.tool) ? { ...tool, destructive: true as const } : tool,
-            ),
-          }
-        : server;
+      const removing = destructive.get(server.id);
+      const keeping = keeps.get(server.id);
+      const read: McpSavedServer =
+        removing || keeping
+          ? {
+              ...server,
+              tools: server.tools.map((tool) => ({
+                ...tool,
+                ...(removing?.has(tool.tool) ? { destructive: true as const } : {}),
+                ...(keeping?.has(tool.tool) ? { keeps: true as const } : {}),
+              })),
+            }
+          : server;
       return marked.has(server.id) ? { ...read, noResources: true } : read;
     });
   }
@@ -152,10 +169,10 @@ export class McpServerStore {
     }
   }
 
-  /** Each server's destructive tools by its own names; a missing or unreadable file marks none. */
-  private readDestructive(): Map<string, Set<string>> {
+  /** Each server's tools a mark file names, by its own names; a missing or unreadable file marks none. */
+  private readMarks(file: string): Map<string, Set<string>> {
     try {
-      const raw = readSaved(this.root, DESTRUCTIVE_FILE);
+      const raw = readSaved(this.root, file);
       return new Map(
         destructiveSchema
           .parse(JSON.parse(raw))
@@ -167,7 +184,7 @@ export class McpServerStore {
   }
 
   /**
-   * Write the destructive mark file, then `mcp.json` whole, then the
+   * Write the destructive and the keeps mark files, then `mcp.json` whole, then the
    * no-resources mark file (or remove each mark file when nothing is
    * marked), each never readable by anyone else even mid-write. They are not
    * written as one: a stop between them leaves an earlier file, which the
@@ -177,15 +194,19 @@ export class McpServerStore {
    */
   write(servers: readonly McpSavedServer[]): void {
     const marked = servers.filter((server) => server.noResources).map((server) => server.id);
-    const destructive = servers.flatMap((server) => {
-      const tools = server.tools.filter((tool) => tool.destructive).map((tool) => tool.tool);
-      return tools.length > 0 ? [{ id: server.id, tools }] : [];
-    });
+    const naming = (mark: "destructive" | "keeps") =>
+      servers.flatMap((server) => {
+        const tools = server.tools.filter((tool) => tool[mark]).map((tool) => tool.tool);
+        return tools.length > 0 ? [{ id: server.id, tools }] : [];
+      });
+    const destructive = naming("destructive");
+    const keeps = naming("keeps");
     const kept = servers.map(({ noResources: _mark, ...server }) => ({
       ...server,
-      tools: server.tools.map(({ destructive: _destructive, ...tool }) => tool),
+      tools: server.tools.map(({ destructive: _destructive, keeps: _keeps, ...tool }) => tool),
     }));
     saveWhile(destructive.length > 0, this.root, DESTRUCTIVE_FILE, { servers: destructive });
+    saveWhile(keeps.length > 0, this.root, KEEPS_FILE, { servers: keeps });
     saveWhole(this.root, MCP_FILE, { servers: kept });
     saveWhile(marked.length > 0, this.root, NO_RESOURCES_FILE, { servers: marked });
   }

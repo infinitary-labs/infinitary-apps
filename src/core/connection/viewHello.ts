@@ -30,6 +30,7 @@ import {
   CARD_VIEW,
   CARD_VOICE_PRESSES,
   type CardReads,
+  CLOUD_ACCOUNT_UNABLE,
   CLOUD_INTEGRATION,
   CLOUD_UNREAD,
   COLOR_THEME,
@@ -55,6 +56,8 @@ import {
   FSEVENTSD_RESOURCE_READING,
   GOOGLE_ACCOUNTS,
   GOOGLE_ACCOUNTS_UNREAD,
+  GOOGLE_CHAT,
+  GOOGLE_CHAT_UNREAD,
   HOME_ADDED_ADDRESSES,
   INTEGRATION_RUNS_AT,
   INTEGRATION_USE_ON,
@@ -94,6 +97,7 @@ import {
 } from "./cardCompatibility";
 import { listsChange } from "./contractChanges";
 import { DEVICE_ABILITIES_CHANGE } from "./controlOff";
+import { OPEN_TERMINAL } from "./openTerminalCompatibility";
 
 /**
  * The additions major 16 folded in that a home and a view still check of
@@ -249,6 +253,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, COMPUTER_AWAKE) ? [] : ["awake"]),
     // A computer's scheduler switch, which an older view's strict device list and own names cannot read.
     ...(listsChange(hello.changes, LOAD_SCHEDULER) ? [] : ["scheduler"]),
+    // A computer's terminal switch, which an older view's strict device list and own names cannot read.
+    ...(listsChange(hello.changes, OPEN_TERMINAL) ? [] : ["opensTerminal"]),
     // A computer's work hours, which an older view's strict device list and own names cannot read.
     ...(listsChange(hello.changes, COMPUTER_WORK_HOURS) ? [] : ["workHours"]),
     // A work service that could not join its home, which an older view's strict device list cannot read.
@@ -276,12 +282,16 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, INTEGRATION_USE_ON) ? [] : INTEGRATION_USE_ON_FIELDS),
     // Further Google accounts, which an older view reads as one Google row.
     ...(listsChange(hello.changes, GOOGLE_ACCOUNTS) ? [] : [GOOGLE_ACCOUNTS_UNREAD]),
+    // Google Chat on the Google row, which an older view's strict integrations view cannot read.
+    ...(listsChange(hello.changes, GOOGLE_CHAT) ? [] : [GOOGLE_CHAT_UNREAD]),
     // A browser sign-in's attempt, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, SIGN_IN_ATTEMPTS) ? [] : ["signInAttempt"]),
     // The host an own app's secret goes to, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, MCP_OWN_APP_TOKEN_HOST) ? [] : ["signInTokenHost"]),
     // X's credits line, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, X_INTEGRATION) ? [] : ["outOfCredits"]),
+    // Why a cloud account makes no sandbox, which an older view's strict integrations view cannot read.
+    ...(listsChange(hello.changes, CLOUD_ACCOUNT_UNABLE) ? [] : ["noSandboxes"]),
     // Discord's rows and chip, a kind an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, DISCORD_INTEGRATION) ? [] : [DISCORD_UNREAD]),
     // The accounts at cloud sandbox providers, a kind an older view's strict integrations view cannot read.

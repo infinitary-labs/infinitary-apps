@@ -48,6 +48,7 @@
     "many": "{project}: {label} está retenido: {check} falló primero, y {count} más después. Los cambios aprobados mientras tanto lo esperan.",
     "other": "{project}: {label} está retenido: {check} falló primero, y {count} más después. Los cambios aprobados mientras tanto lo esperan."
   },
+  "feedBatchHeldMergedUnknown": "{project}: {label} se fusionó en una versión que Infinitary no conoce, así que no puede saber qué cambios entraron. No se le envía nada más: Volver a intentar devuelve sus cambios a la fila para una nueva solicitud de incorporación de cambios.",
   "feedBatchHeldNoWay": "{project}: {label} está retenido porque el proyecto no permite ninguna fusión que conserve una confirmación por cada cambio.",
   "feedBatchHeldNotPassed": {
     "plural": "count",
@@ -78,6 +79,7 @@
     "other": "{project}: se fusionó {label} con {count} cambios, una confirmación por cada uno."
   },
   "feedBatchMergedOne": "{project}: se fusionó {label}.",
+  "feedBatchMergedUnknownBack": "{project}: los cambios de {label} vuelven a la fila con sus aprobaciones y van en una nueva solicitud de incorporación de cambios.",
   "feedBatchNoStory": "{project}: {label} está abierto sin la historia de {titles}, que no se pudo añadir a su descripción. Se añadirá en cuanto se pueda.",
   "feedBatchQueued": "{project}: {place} puso {label} en la cola de fusión de la rama principal. Se fusiona allí cuando se superen las comprobaciones de la cola.",
   "feedBatchQueuedHost": "{project}: el sitio que aloja el proyecto puso {label} en la cola de fusión de la rama principal. Se fusiona allí cuando se superen las comprobaciones de la cola.",
@@ -182,6 +184,8 @@
   "feedComputerSchedulerOff": "El Programador de recursos del sistema de {name} está desactivado: sus ejecuciones pesadas empiezan de inmediato.{where}",
   "feedComputerSchedulerOn": "El Programador de recursos del sistema de {name} está activado: sus ejecuciones pesadas esperan su turno.{where}",
   "feedComputerSignedIn": "{who} tiene la sesión iniciada en {provider}.",
+  "feedComputerTerminalOff": "{name} ya no abre terminales desde tus otros dispositivos.{where}",
+  "feedComputerTerminalOn": "{name} ahora abre terminales desde tus otros dispositivos.{where}",
   "feedComputerWorkOff": "{name} no acepta trabajo nuevo.{where}",
   "feedComputerWorkOn": "{name} puede volver a aceptar trabajo.{where}",
   "feedContainerFinished": "Hecho: todo lo que contiene está terminado",
@@ -266,6 +270,7 @@
   "feedMovedOnTier": "Pasó a un modelo más potente: {tier}; continúa como {key}",
   "feedNoChecksEnded": "Proyecto {name}: vuelve a exigir comprobaciones: {check} se ejecutó en {change}.",
   "feedNoChecksRecorded": "Proyecto {name}: no ejecuta comprobaciones en las solicitudes de incorporación de cambios, según encontró el tripulante de {task}. Sus cambios se fusionan sin esperar comprobaciones.",
+  "feedNoSubscription": "ninguna suscripción conectada puede ejecutar esto: conecta una primero",
   "feedNoted": "Anotado: {text}",
   "feedOpenRouterBusy": "otras solicitudes con tu clave de OpenRouter ocupan por ahora el resto de su límite de gasto",
   "feedOpenRouterCredits": "tu cuenta de OpenRouter tiene muy pocos créditos - añade créditos en OpenRouter",
@@ -283,6 +288,7 @@
   "feedProblemCrewUnsummarizedStopped": "el proveedor rechazó resumir la conversación, así que se detuvo: un mensaje o Empujar inicia una nueva",
   "feedProblemCrewWindowTooSmall": "la ventana de contexto del modelo es demasiado pequeña para las instrucciones del tripulante: necesita un modelo con una ventana más grande",
   "feedProblemFirstMateTold": "algo salió mal: tu primer oficial ya lo sabe",
+  "feedProblemFolderMissing": "falta la carpeta en la que trabaja: seguirá cuando la carpeta vuelva a estar en {folder}",
   "feedProblemNamedFirstMateTold": "{problem}: tu primer oficial ya lo sabe",
   "feedProblemRetriedOnItsOwn": "{problem}: la app lo vuelve a intentar sola",
   "feedProblemRetryStopped": "{problem}: la app dejó de reintentarlo y tu primer oficial está decidiendo qué hacer",
@@ -371,6 +377,12 @@
     "many": "{project}: se revisaron {count} de tareas en busca de etiquetas; {missed} no recibieron respuesta y siguen sin revisar.",
     "other": "{project}: se revisaron {count} tareas en busca de etiquetas; {missed} no recibieron respuesta y siguen sin revisar."
   },
+  "feedTerminalClosed": "Terminaste el terminal en {name} en {folder}, abierto desde {since}.",
+  "feedTerminalExited": "El terminal en {name} en {folder}, abierto desde {since}, terminó con el estado de salida {exit}.",
+  "feedTerminalFrom": " Desde {name}.",
+  "feedTerminalLost": "El terminal en {name} en {folder}, abierto desde {since}, terminó cuando Infinitary se detuvo ahí.",
+  "feedTerminalOpened": "Se abrió un terminal en {name} en {folder}.{where}",
+  "feedTerminalPolicy": "Tu organización terminó el terminal en {name} en {folder}, abierto desde {since}.",
   "feedUndelivered": "Mensaje no entregado: {why}",
   "feedUnrecordedTaskJobs": "Los trabajos conservados de la tarea {task}, de la que tu primer oficial no tiene registro, siguen en marcha en {name} y aparecen en Sigue en marcha: {jobs}.",
   "feedUnrecordedTaskStops": "{name} ejecutó las detenciones de la tarea {task}, de la que tu primer oficial no tiene registro: {stops}.",

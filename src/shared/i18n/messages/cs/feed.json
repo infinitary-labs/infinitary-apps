@@ -51,6 +51,7 @@
     "many": "{project}: dávka {label} je zadržena: jako první selhala kontrola {check} a po ní {count} další. Změny schválené mezitím na ni čekají.",
     "other": "{project}: dávka {label} je zadržena: jako první selhala kontrola {check} a po ní {count} dalších. Změny schválené mezitím na ni čekají."
   },
+  "feedBatchHeldMergedUnknown": "{project}: dávka {label} se sloučila ve verzi, kterou Infinitary nezná, takže nedokáže určit, které změny se dostaly dovnitř. Nic dalšího se do ní neodešle: „Zkusit znovu“ vrátí její změny do řady pro nový pull request.",
   "feedBatchHeldNoWay": "{project}: dávka {label} je zadržena, protože projekt nepovoluje žádný způsob sloučení, který zachová jeden commit pro každou změnu.",
   "feedBatchHeldNotPassed": {
     "plural": "count",
@@ -84,6 +85,7 @@
     "other": "{project}: dávka {label} je sloučena: {count} změn, každá ve vlastním commitu."
   },
   "feedBatchMergedOne": "{project}: dávka {label} je sloučena.",
+  "feedBatchMergedUnknownBack": "{project}: změny z dávky {label} jsou zpět v řadě se svými schváleními a půjdou v novém pull requestu.",
   "feedBatchNoStory": "{project}: dávka {label} je otevřená bez příběhů těchto změn: {titles}. Do jejího popisu je nebylo možné přidat; přidají se, jakmile to půjde.",
   "feedBatchQueued": "{project}: služba {place} zařadila dávku {label} do fronty sloučení hlavní větve. Sloučí se tam, jakmile projdou kontroly fronty.",
   "feedBatchQueuedHost": "{project}: hostitel projektu zařadil dávku {label} do fronty sloučení hlavní větve. Sloučí se tam, jakmile projdou kontroly fronty.",
@@ -192,6 +194,8 @@
   "feedComputerSchedulerOff": "Plánovač systémových prostředků na počítači {name} je vypnutý: jeho náročné běhy se spouštějí hned.{where}",
   "feedComputerSchedulerOn": "Plánovač systémových prostředků na počítači {name} je zapnutý: jeho náročné běhy čekají, až na ně přijde řada.{where}",
   "feedComputerSignedIn": "{who} je přihlášen u poskytovatele {provider}.",
+  "feedComputerTerminalOff": "Počítač {name} už neotevírá terminály z vašich dalších zařízení.{where}",
+  "feedComputerTerminalOn": "Počítač {name} teď otevírá terminály z vašich dalších zařízení.{where}",
   "feedComputerWorkOff": "Počítač {name} nepřijímá novou práci.{where}",
   "feedComputerWorkOn": "Počítač {name} může znovu přijímat práci.{where}",
   "feedContainerFinished": "Hotovo: vše pod tím je dokončené",
@@ -277,6 +281,7 @@
   "feedMovedOnTier": "Přesunuto na silnější model: {tier}; pokračuje jako {key}",
   "feedNoChecksEnded": "Projekt {name}: znovu vyžaduje kontroly pull requestů: kontrola {check} proběhla na změně {change}.",
   "feedNoChecksRecorded": "Projekt {name}: nespouští žádné kontroly pull requestů, jak zjistil člen posádky úkolu {task}. Jeho změny se slučují bez čekání na kontroly.",
+  "feedNoSubscription": "žádné připojené předplatné to nemůže spustit – nejdřív nějaké připojte",
   "feedNoted": "Poznamenáno: {text}",
   "feedOpenRouterBusy": "zbytek limitu útraty vašeho klíče OpenRouter teď drží jiné požadavky",
   "feedOpenRouterCredits": "váš účet OpenRouter má málo kreditů – dobijte kredity u OpenRouteru",
@@ -294,6 +299,7 @@
   "feedProblemCrewUnsummarizedStopped": "poskytovatel odmítl konverzaci shrnout, a tak se zastavil – zpráva nebo „Nudge“ začne novou",
   "feedProblemCrewWindowTooSmall": "kontextové okno modelu je pro pokyny člena posádky příliš malé – potřebuje model s větším oknem",
   "feedProblemFirstMateTold": "něco se pokazilo – váš první důstojník o tom ví",
+  "feedProblemFolderMissing": "složka, ve které pracuje, chybí – bude pokračovat, až bude složka zpět na {folder}",
   "feedProblemNamedFirstMateTold": "{problem} – váš první důstojník o tom ví",
   "feedProblemRetriedOnItsOwn": "{problem} – aplikace to sama zkouší znovu",
   "feedProblemRetryStopped": "{problem} – aplikace přestala opakovat pokusy a váš první důstojník vybírá, co dál",
@@ -387,6 +393,12 @@
     "many": "{project}: zkontrolovány štítky u {count} úkolu; nezkontrolováno kvůli chybějící odpovědi: {missed}.",
     "other": "{project}: zkontrolovány štítky u {count} úkolů; nezkontrolováno kvůli chybějící odpovědi: {missed}."
   },
+  "feedTerminalClosed": "Ukončili jste terminál na počítači {name} ve složce {folder}, otevřený od {since}.",
+  "feedTerminalExited": "Terminál na počítači {name} ve složce {folder}, otevřený od {since}, skončil s návratovým kódem {exit}.",
+  "feedTerminalFrom": " Ze zařízení {name}.",
+  "feedTerminalLost": "Terminál na počítači {name} ve složce {folder}, otevřený od {since}, skončil, když se tam Infinitary zastavil.",
+  "feedTerminalOpened": "Na počítači {name} byl ve složce {folder} otevřen terminál.{where}",
+  "feedTerminalPolicy": "Vaše organizace ukončila terminál na počítači {name} ve složce {folder}, otevřený od {since}.",
   "feedUndelivered": "Zpráva nedoručena: {why}",
   "feedUnrecordedTaskJobs": "Ponechané úlohy na pozadí z úlohy {task}, o které váš první důstojník nemá záznam, dál běží na počítači {name} a jsou uvedeny v Běží dál: {jobs}.",
   "feedUnrecordedTaskStops": "Počítač {name} spustil příkazy k zastavení úlohy {task}, o které váš první důstojník nemá záznam: {stops}.",

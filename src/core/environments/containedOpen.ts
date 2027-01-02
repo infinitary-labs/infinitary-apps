@@ -4,11 +4,13 @@ import { CLOUD } from "@shared/runsIn";
 import { SaidError } from "../../shared/i18n/saidError";
 import { containedCrewSpec } from "../axi/crewCommandTool";
 import { APP_COMMAND_TOOL_NAME } from "../axi/names";
+import { hostPlatform } from "../platform";
 import type { SessionSpec } from "../session/session";
 import type { BoundTool, ToolOutput } from "../session/tools";
-import { type BranchApart, syncTaskClone } from "../workspace/taskClone";
+import { type BranchApart, type CopyRun, syncTaskClone } from "../workspace/taskClone";
 import { taskCloneAt } from "../workspace/taskCloneFile";
 import { PROJECT_BRANCH_REF } from "../workspace/workspaceRefs";
+import { PathsInText } from "./insidePaths";
 import { notEntered } from "./runtimeFacts";
 import type { InsideTaskFiles, TaskEnvironments } from "./taskEnvironments";
 
@@ -23,14 +25,17 @@ const NOT_HERE =
  * ever runs on the computer in its place.
  */
 export async function containedOpen(
-  environments: Pick<TaskEnvironments, "open" | "refusal"> | undefined,
+  environments: Pick<TaskEnvironments, "open" | "close" | "refusal"> | undefined,
   spec: SessionSpec,
   folders: readonly string[],
+  run?: () => CopyRun,
 ): Promise<SessionSpec> {
   const { runsIn: runtime } = spec;
   if (!runtime) return spec;
   if (!environments) throw new Error(NOT_HERE);
-  if (!backendEnters(spec.binding.backend)) throw new SaidError(notEntered(runtime));
+  const { backend } = spec.binding;
+  if (!backendEnters(backend, runtime, hostPlatform()))
+    throw new SaidError(notEntered(runtime, backend));
   // A runtime makes a missing shared folder itself, as root on some computers.
   for (const folder of folders) await mkdir(folder, { recursive: true, mode: 0o700 });
   const { name, enter, inside } = await environments
@@ -40,8 +45,19 @@ export async function containedOpen(
       cwd: spec.cwd,
       folders,
       ...(spec.scratch ? { lent: [spec.scratch] } : {}),
+      ...(run ? { run } : {}),
     })
     .catch(async (caught: unknown) => {
+      // A stopped copy of the project is no failure of the runtime's, and its environment is half-made.
+      if (caught instanceof Error && caught.name === "AbortError") {
+        await environments.close(spec.owner).catch((left: unknown) => {
+          console.warn(
+            "[environments] a stopped copy left its environment to a later close:",
+            left,
+          );
+        });
+        throw caught;
+      }
       // A runtime that stopped since the task began, as with its computer, is named with what helps.
       const refused = await environments.refusal(runtime, spec.owner);
       throw refused ? new SaidError(refused) : caught;
@@ -51,9 +67,13 @@ export async function containedOpen(
     ...(runtime === CLOUD ? { runtime, name } : { runtime }),
     ...(inside ? { inside: { start: inside.start, give: () => inside.files.give() } } : {}),
   });
-  const withFiles = (tool: BoundTool) => (inside ? aroundFiles(tool, inside.files) : tool);
+  const paths = new PathsInText([spec.cwd, ...folders]);
+  const withFiles = (tool: BoundTool) =>
+    inside ? aroundFiles(withPathsHere(tool, paths), inside.files) : tool;
+  const { instructions } = contained;
   return {
     ...contained,
+    instructions: { ...instructions, base: paths.inside(instructions.base) },
     tools: contained.tools.map((tool) => afterSync(withFiles(tool), spec.cwd)),
   };
 }
@@ -74,6 +94,17 @@ function afterSync(tool: BoundTool, cwd: string): BoundTool {
       const apart = await cloneApart(cwd);
       const output = await tool.run(params, signal);
       return apart ? withApartWords(output, apart) : output;
+    },
+  };
+}
+
+/** A crewmate names its files as they are inside, and the app's tools read them here, which on Windows is another path. */
+function withPathsHere(tool: BoundTool, paths: PathsInText): BoundTool {
+  return {
+    ...tool,
+    run: async (params, signal) => {
+      const output = await tool.run(paths.hereIn(params), signal);
+      return { ...output, text: paths.inside(output.text) };
     },
   };
 }

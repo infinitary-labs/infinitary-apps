@@ -113,6 +113,7 @@ Le tableau ne fusionne jamais rien : une fusion n’a lieu que sur la carte de 
 Un équipier peut arrêter sa propre tâche quand les instructions du projet, une vérification ou vos mots disent de faire une pause avant que sa revue continue.
 La tâche retourne dans Réserve, et son statut indique qui l’a arrêtée et pourquoi.
 Rien ne retourne en revue tant que vous n’appuyez pas sur **Démarrer**, ou que votre second ne la démarre pas sur vos mots ou une fois réglé ce qu’elle attendait.
+L’arrêt met aussi fin à toute approbation de fusion donnée avant lui : rien n’est fusionné tant que vous ne cliquez pas de nouveau sur Fusionner ; une fusion déjà envoyée à l’hébergeur de votre projet peut encore aboutir.
 Son **Activité** indique qui l’a redémarrée et sur quoi.
 
 ## La carte d’une tâche {#a-tasks-card}
@@ -121,6 +122,7 @@ Ouvrez une tâche pour voir sa carte.
 Sous son titre se trouve une rangée d’onglets :
 
 - **Infos** : ce que vous avez demandé, où elle en est, ses étiquettes et comment elle est livrée.
+  Quand la tâche s’appuie sur une autre, comme un plan que vous avez approuvé, **S’appuie sur** ouvre ce plan tel que vous y avez répondu.
 - **Chronologie** : où est passé le temps de la tâche, de sa création à sa clôture, ou jusqu’à maintenant. Chaque piste - Au travail, Vérifications, Revue, En attente de vous, En attente d’autres travaux, En attente de Démarrer, En file d’attente, Fusion et Rien d’enregistré - montre ses périodes sur une même horloge et son total. Les attentes avant le démarrage disent pourquoi la tâche n’avait pas commencé : elle avait d’abord besoin d’autres travaux, personne n’avait encore demandé son démarrage, ou elle attendait son tour. Les pistes peuvent se chevaucher, donc leurs totaux peuvent dépasser l’ensemble. Passez d’une piste à l’autre avec les flèches haut et bas pour entendre le total de chacune et voir ses périodes. Quand une tâche se clôt, l’app garde son temps total et le total de chaque piste : vous pouvez demander au second où est passé le temps des tâches d’une semaine, ou le représenter dans un panneau à vous.
 - **Cartes** : les cartes que la tâche vous a montrées, avec leur nombre.
 - **Fichiers** : chaque fichier, image, enregistrement et extrait sonore des cartes de la tâche, chacun une seule fois, avec leur nombre. Enregistrez ou ouvrez les fichiers, enregistrez-les tous d’un coup, et ouvrez les images et les enregistrements dans la visionneuse d’images. Un fichier qui est un PDF, un enregistrement, une image ou un son a **Voir**, qui l’ouvre dans la visionneuse de l’app.

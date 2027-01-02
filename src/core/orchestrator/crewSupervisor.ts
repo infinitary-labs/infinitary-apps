@@ -6,11 +6,14 @@ import { waitingForMaintainers } from "@shared/contributions";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { computerForgeName } from "@shared/deviceSetup";
 import { hasChangeRequests } from "@shared/forge";
+import * as m from "@shared/i18n/messages.generated";
 import { saidPart } from "@shared/i18n/said";
+import { failureOf, SaidError } from "@shared/i18n/saidError";
 import { speedOfferFor } from "@shared/providers";
 import { compareSemver } from "@shared/semver";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import type { EffectiveTaskPolicies, TaskPolicyEdits } from "@shared/taskPolicies";
+import { notInPlace } from "../computers/copyClose";
 import { resolveFirstmateCardId } from "../pi/cardTool";
 import type { PlacedHost } from "../placed/crewMachines";
 import type { HoursEnd } from "../placed/hoursEnd";
@@ -23,14 +26,17 @@ import type { DuplicateResult } from "../storage/cardStore";
 import { currentChange } from "../storage/changeProjection";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { CompletionOffer, TaskRecord } from "../storage/taskRecords";
+import { keptYeses } from "../tasks/alreadyAllowed";
 import { checksFollowed } from "../tasks/checksFollowed";
 import { TaskService } from "../tasks/taskService";
+import type { CopyRun } from "../workspace/taskClone";
 import { type AskEnding, askEndingOf } from "./askEnding";
 import { BuildRows } from "./buildRows";
 import { CaptainOverrides } from "./captainOverrides";
 import { CardActions } from "./cardActions";
 import { choiceLane, type OwnCardWrite } from "./cardEmit";
 import { CardService } from "./cardService";
+import { pressedBeforeItReopened } from "./cardSubmissionValue";
 import { CostLimits } from "./costLimits";
 import { CrewBrief } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
@@ -63,7 +69,7 @@ import { MergeDirections } from "./mergeDirections";
 import { approvalOwner } from "./mergeIssuerWords";
 import { momentsUnsaid } from "./momentsUnsaid";
 import { type OrganizationWaits, organizationWaitsOf } from "./organizationWaits";
-import { endCritiqueAway, PLAN_CRITIQUE } from "./planCritiques";
+import { endCritiqueAway, PLAN_CRITIQUE, redrawPlanCards } from "./planCritiques";
 import {
   checkPlanDeclaration,
   type PlanStartHost,
@@ -91,6 +97,7 @@ import { eventWatchGoneWake } from "./startWakes";
 import { heldMergeFact, StoryNoteReads } from "./storyNoteReads";
 import { TaskMoves } from "./taskMoves";
 import { TaskPlacement } from "./taskPlacement";
+import { UnsavedWrites } from "./unsavedWrites";
 import { firstmateGapQuestion } from "./validationQuestion";
 import type { TypedWake } from "./wakes";
 import { WorkPostures } from "./workPosture";
@@ -196,6 +203,7 @@ export class CrewSupervisor {
   readonly mergeDirections?: MergeDirections;
   /** What a crewmate's session calls back into: its tools' hooks and its session events. */
   readonly toolHooks: CrewToolHooks;
+  private readonly unsaved: UnsavedWrites;
   /** Every background job's end the crew waits on, and each Claude client's background tasks. */
   readonly jobEnds: JobEnds;
   /** The app is quitting: a turn that settles now is not the crew's to act on. */
@@ -302,6 +310,9 @@ export class CrewSupervisor {
       get toolHooks() {
         return toolHooks;
       },
+      get unsaved() {
+        return unsaved;
+      },
       get briefs() {
         return supervisor.briefs;
       },
@@ -394,6 +405,8 @@ export class CrewSupervisor {
     const hostOps = new HostOps(core);
     const facts = new CrewFacts(core);
     const toolHooks = new CrewToolHooks(core);
+    const unsaved = new UnsavedWrites(core);
+    this.unsaved = unsaved;
     this.sessions = sessions;
     this.turns = turns;
     this.steer = steer;
@@ -441,6 +454,13 @@ export class CrewSupervisor {
       now: this.now,
       ...(options.step ? { step: options.step } : {}),
       tasks: options.tasks,
+      keptYeses: (record) =>
+        keptYeses(
+          options.tasks,
+          record,
+          record.delivery?.validationHead,
+          options.knowledge?.directions,
+        ),
       cardStore: options.cardStore,
       cardSlices: options.cardSlices,
       syncCaptainGate: (taskId, at) => {
@@ -466,6 +486,7 @@ export class CrewSupervisor {
       mergeBehind: (card) => this.cardActions.merges.mergeBehind(card),
       mergeFellBehind: (cardId, behind) => this.cardActions.merges.mergeFellBehind(cardId, behind),
       holdsUntilMerge: (card) => this.storyNotes.holdsUntilMerge(card),
+      mergesAlone: (card) => this.storyNotes.mergesAlone(card),
       closesUnshown: (card) => this.storyNotes.closesUnshown(card),
       reworkHold: (card, waitedAt) =>
         reworkHold(
@@ -508,6 +529,7 @@ export class CrewSupervisor {
       chooseAutomatically: (card) => this.cardActions.chooseAutomatically(card.id),
       recommendAgain: (card) => this.cardActions.recommendAgain(card.id),
       ...(options.keptCardDraft ? { keptDraft: options.keptCardDraft } : {}),
+      ...(options.unsentCardWords ? { unsentWords: options.unsentCardWords } : {}),
       ...(options.endedCardDrafts ? { endedDrafts: options.endedCardDrafts } : {}),
       ...(options.giveBackCardDraft ? { giveBackDraft: options.giveBackCardDraft } : {}),
       checkCardResponse: (_taskId, response, card) =>
@@ -613,6 +635,8 @@ export class CrewSupervisor {
         options.hasRunningJobs?.(taskId) === true ||
         this.starts.clientJobStart(taskId) !== undefined,
       announceReach: (taskId) => this.steer.announceReach(taskId),
+      attempt: (taskId, what, write) => this.unsaved.attempt(taskId, what, write),
+      saveTurnEnd: (taskId) => this.unsaved.saveTurnEnd(taskId),
       ...(options.killJobs ? { killJobs: options.killJobs } : {}),
       ...(options.leftovers ? { leftovers: options.leftovers } : {}),
       ...(options.step ? { step: options.step } : {}),
@@ -691,6 +715,7 @@ export class CrewSupervisor {
       ...(options.openPulls ? { openPulls: options.openPulls } : {}),
       ...(options.mergedStory ? { mergedStory: options.mergedStory } : {}),
       assessRepair: (taskId) => this.reviews.assessRepair(taskId),
+      ...(options.askSaved ? { askSaved: options.askSaved } : {}),
       fileFolderRepair: (merged, refusal) => this.inPlaceWork.fileFolderRepair(merged, refusal),
       folderMissing: (repoId, noticed, by) => this.inPlaceWork.folderMissing(repoId, noticed, by),
       filePullRepair: (abandoned, problem) => this.inPlaceWork.filePullRepair(abandoned, problem),
@@ -721,14 +746,15 @@ export class CrewSupervisor {
         tasks: options.tasks,
         workspace: options.workspace,
         stopRuntime: (taskId) => this.sessions.stopRuntime(taskId),
+        saveTurnEnd: (taskId) => this.unsaved.saveTurnEnd(taskId),
         ...(options.killJobs ? { killJobs: options.killJobs } : {}),
         endLiveTask: (taskId) => options.personal?.endLiveTask(taskId),
         ...(machines ? { placedStatus: (taskId: string) => machines.workStatus(taskId) } : {}),
         ...(machines?.retireMoved
           ? {
-              retireThere: async (deviceId: string, taskId: string) => {
-                await machines.retireMoved?.(deviceId, taskId, this.now());
-              },
+              retireThere: async (deviceId: string, taskId: string) =>
+                (await machines.retireMoved?.(deviceId, taskId, this.now()))?.stands &&
+                notInPlace({ name: machines.nameOf(deviceId) ?? deviceId }),
             }
           : {}),
         moving: (taskId) => this.moves.isMoving(taskId),
@@ -885,6 +911,7 @@ export class CrewSupervisor {
       forgetRuntime: (taskId) => {
         this.tasks.delete(taskId);
       },
+      saveTurnEnd: (taskId) => this.unsaved.saveTurnEnd(taskId),
       recordInterrupt: (taskId, mode, source, effect) =>
         this.sessions.recordInterrupt(taskId, mode, source, effect),
       personalFacts: () => this.facts.personalFacts(),
@@ -948,7 +975,7 @@ export class CrewSupervisor {
         boundJob(this.starts.oldestJob(taskId), options.oldestLineJob?.(taskId, now)),
       crewJob: (taskId, now) =>
         crewJob(this.starts.oldestJob(taskId), options.oldestLineJob?.(taskId, now)),
-      lineWaiting: (taskId) => options.lineRun?.(taskId) !== undefined,
+      lineRun: (taskId) => options.lineRun?.(taskId),
       openCards: () => this.cards.values(),
       place: (id) => this.cards.place(id),
       heldMerge: (record) => heldMergeFact(record, this.cards, this.facts),
@@ -1020,6 +1047,7 @@ export class CrewSupervisor {
     this.holdReadable = true;
     this.starts.spent.withdrawLeftovers();
     endReadsCutOff(options.tasks, this.cards, [PLAN_CRITIQUE, REVIEW_ADVICE]);
+    redrawPlanCards(options.tasks, this.cards);
     this.cards.recheckHeld("restart");
   }
 
@@ -1059,6 +1087,7 @@ export class CrewSupervisor {
       // Before any approval runs again, so a ban not read yet holds it.
       this.readDirectionsAhead();
       this.settling.settle.resumePendingSettles();
+      this.overrides.resumeCrewStops();
       this.settling.kept.resumeMergeAuthorizations();
       // A direction revised or retired while the app was closed ends the
       // override that cited it now.
@@ -1328,12 +1357,15 @@ export class CrewSupervisor {
     const author = actor.kind === "crewmate" ? actor.taskId : undefined;
     const id = cardId.trim();
     const card = author ? this.cards.get(id) : undefined;
+    // Read before the close, which expires a check's own request on it.
+    const consent = card !== undefined && this.cards.threads.consentOn(card);
     const close = (within: () => void) => this.cards.close(cardId, actor, reason, within);
     const result = this.integrationAsks.closeUnchosen(author, id, "crewmate", close);
     if (author && card && card.actions.length > 0)
       this.tasks.get(author)?.withdrawnThisTurn.push({
         id: card.id,
         title: this.cards.threads.servedCardLine(card, card.title),
+        ...(consent ? { consent } : {}),
       });
     // Withdrawal can leave a message without its answering offer. Re-read
     // coverage through the existing sweep, never a captain acknowledgement.
@@ -1494,6 +1526,10 @@ export class CrewSupervisor {
     this.placedSessions.followFolder(taskIds, from, to);
   }
 
+  copyRun(taskId: string): CopyRun | undefined {
+    return this.placedSessions.copyRun(taskId);
+  }
+
   reportHeard(taskId: string): number | undefined {
     return this.placedSessions.reportHeard(taskId);
   }
@@ -1544,8 +1580,9 @@ export class CrewSupervisor {
   /**
    * The retention purge control (D-13): the one destructive control. Every
    * task, its worktree, its session JSONL, its cards, lane, timeline and
-   * links go; projects stay. A task folder that refused removal is the
-   * answer's `refusal`, once every task has gone (`removePurgedFolders`).
+   * links go; projects stay. A task folder that refused removal, or a folder
+   * in a copy's place that is not its task's (`folderAtCopy`), is named in
+   * the answer's `refusal`, once every task has gone (`removePurgedFolders`).
    */
   async purgeAllTasks(): Promise<{ purged: number; refusal?: unknown }> {
     const records = this.options.tasks.list();
@@ -1577,13 +1614,17 @@ export class CrewSupervisor {
       this.options.purgedFolders,
     );
     for (const record of records) {
-      if (record.worktreeDir && record.workspaceState !== "removed") {
+      const folder = record.worktreeDir;
+      if (folder && record.workspaceState !== "removed") {
         await this.options.workspace
           .removeTaskWorktree({
             taskId: record.id,
-            cwd: record.worktreeDir,
+            cwd: folder,
             branch: record.branch,
             repoDir: record.repoDir,
+          })
+          .then((left) => {
+            if (left) refusals.push(new SaidError(saidPart("recordFolderNotTaskCopy", { folder })));
           })
           .catch((refused: unknown) => refusals.push(refused));
       }
@@ -1603,7 +1644,10 @@ export class CrewSupervisor {
     this.options.tasks.archive.purge();
     this.cards.scheduleBroadcast();
     this.facts.broadcastCrewCounts();
-    return { purged: records.length, ...(refusals.length > 0 ? { refusal: refusals[0] } : {}) };
+    return {
+      purged: records.length,
+      ...(refusals.length > 0 ? { refusal: failureOf(refusals) } : {}),
+    };
   }
 
   /** The corner only puts a card aside (INF-2794); it never reaches the card's author. */
@@ -1619,6 +1663,9 @@ export class CrewSupervisor {
     // cannot take them is refused, so they stay in the field.
     // Its notes, files and pictures go with them (`choice-attachments.md`).
     const words = this.cardActions.notePress(value);
+    const standing = this.cards.ended.get(cardId) ?? this.cards.shown(cardId);
+    if (standing && pressedBeforeItReopened(standing, submission))
+      throw new Error(m.cardPressedSinceNew());
     // An ended card's one button is Close, which tells nobody (INF-3071): its
     // words go as the reply its field already sends, before it closes.
     if (this.cards.ended.has(cardId)) {
@@ -1636,8 +1683,7 @@ export class CrewSupervisor {
     const closesTask = card !== undefined && this.cards.doneClosesTask(card);
     const pressed = card ? this.cards.pressNote(card, submission) : undefined;
     if (!card || !pressed) {
-      if (words)
-        throw new Error("This card changed before your press went; your words stay in its field.");
+      if (words) throw new Error(card ? m.cardPressedSinceNew() : m.cardPressedClosed());
       return;
     }
     // A read that carries words is told in the same turn as the words.
@@ -1654,6 +1700,7 @@ export class CrewSupervisor {
    */
   disposeAll(): Promise<void> {
     this.disposed = true;
+    this.unsaved.flush();
     this.cards.dispose();
     this.stopAllowedLinks();
     this.stopReportsHeard();
@@ -1679,7 +1726,11 @@ export class CrewSupervisor {
         task.turn.pause?.row === undefined &&
         this.facts.machineOf(task.id) === LOCAL_MACHINE_ID
       )
-        this.options.inbox.enqueue(task.id, { facts: { kind: "turn-resumed", stopped: "quit" } });
+        this.unsaved.attempt(task.id, "quit-wake", () => {
+          this.options.inbox.enqueue(task.id, {
+            facts: { kind: "turn-resumed", stopped: "quit" },
+          });
+        });
       this.sessions.releaseSession(task);
     }
     this.tasks.clear();

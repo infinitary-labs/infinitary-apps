@@ -113,6 +113,7 @@ Das Board führt nie etwas zusammen: Ein Zusammenführen geschieht nur auf der K
 Ein Crewmitglied kann seine Aufgabe selbst stoppen, wenn die Anweisungen des Projekts, eine Prüfung oder deine Worte sagen, vor dem weiteren Review anzuhalten.
 Die Aufgabe geht zurück ins Backlog, und ihr Status nennt, wer sie gestoppt hat und warum.
 Nichts geht zurück ins Review, bis du **Starten** drückst oder dein erster Offizier sie auf deine Worte hin startet oder sobald erledigt ist, worauf sie gewartet hat.
+Der Stopp beendet auch jede zuvor gegebene Bestätigung zum Zusammenführen, also wird nichts zusammengeführt, bis du erneut auf Zusammenführen klickst; ein Zusammenführen, das schon an den Host deines Projekts gesendet wurde, kann noch durchgehen.
 Ihre **Aktivität** zeigt, wer sie wieder gestartet hat und worauf hin.
 
 ## Die Karte einer Aufgabe {#a-tasks-card}
@@ -121,6 +122,7 @@ Ihre **Aktivität** zeigt, wer sie wieder gestartet hat und worauf hin.
 Unter ihrem Titel steht eine Reihe von Tabs:
 
 - **Info**: worum du gebeten hast, wo sie steht, ihre Tags und wie sie geliefert wird.
+  Baut die Aufgabe auf einer anderen auf, etwa auf einem Plan, den du freigegeben hast, öffnet **Baut auf** diesen Plan so, wie du ihn beantwortet hast.
 - **Zeitleiste**: wohin die Zeit der Aufgabe ging, von ihrer Erstellung bis zu ihrem Abschluss oder bis jetzt. Jede Spur - Arbeitet, Überprüfungen, Review, Wartet auf dich, Wartet auf andere Arbeit, Wartet auf Starten, Wartet in der Schlange, Zusammenführen und Nichts aufgezeichnet - zeigt ihre Abschnitte auf einer gemeinsamen Uhr und ihre Summe. Die Wartezeiten vor dem Start sagen, warum die Aufgabe noch nicht begonnen hatte: Sie brauchte zuerst andere Arbeit, niemand hatte ihren Start verlangt, oder sie stand in der Schlange. Spuren können sich überschneiden, daher können ihre Summen mehr ergeben als das Ganze. Mit den Pfeiltasten nach oben und unten wechselst du zwischen den Spuren, hörst die Summe jeder Spur und siehst ihre Abschnitte. Sobald eine Aufgabe abgeschlossen ist, behält die App ihre ganze Zeit und die Summe jeder Spur, sodass du den ersten Offizier fragen kannst, wohin die Zeit der Aufgaben einer Woche ging, oder sie in einem eigenen Panel darstellen kannst.
 - **Karten**: die Karten, die dir die Aufgabe gezeigt hat, mit ihrer Anzahl.
 - **Dateien**: jede Datei, jedes Bild, jede Aufnahme und jeder Soundclip auf den Karten der Aufgabe, jedes einmal, mit ihrer Anzahl. Speichere oder öffne die Dateien, speichere alle auf einmal und öffne Bilder und Aufnahmen im Bildbetrachter. Eine Datei, die ein PDF, eine Aufnahme, ein Bild oder ein Ton ist, hat **Ansehen**, das sie im eigenen Betrachter der App öffnet.

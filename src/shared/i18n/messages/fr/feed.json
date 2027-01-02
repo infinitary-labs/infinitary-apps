@@ -48,6 +48,7 @@
     "many": "{project} : {label} est retenu : {check} a échoué en premier, puis {count} autres. Les modifications approuvées entre-temps l’attendent.",
     "other": "{project} : {label} est retenu : {check} a échoué en premier, puis {count} autres. Les modifications approuvées entre-temps l’attendent."
   },
+  "feedBatchHeldMergedUnknown": "{project} : {label} a été fusionné dans une version qu’Infinitary ne connaît pas ; impossible de savoir quelles modifications y sont entrées. Rien d’autre n’y est envoyé : Réessayer remet ses modifications dans la file pour une nouvelle demande de tirage.",
   "feedBatchHeldNoWay": "{project} : {label} est retenu, car le projet n’autorise aucune fusion qui garde un commit par modification.",
   "feedBatchHeldNotPassed": {
     "plural": "count",
@@ -78,6 +79,7 @@
     "other": "{project} : {label} a été fusionné avec {count} modifications, un commit chacune."
   },
   "feedBatchMergedOne": "{project} : {label} a été fusionné.",
+  "feedBatchMergedUnknownBack": "{project} : les modifications de {label} sont de retour dans la file avec leurs approbations et partent dans une nouvelle demande de tirage.",
   "feedBatchNoStory": "{project} : {label} est ouvert sans le récit de {titles}, qui n’a pas pu être ajouté à sa description. Il sera ajouté dès que possible.",
   "feedBatchQueued": "{project} : {place} a placé {label} dans la file de fusion de la branche principale. Il y sera fusionné une fois les vérifications de la file réussies.",
   "feedBatchQueuedHost": "{project} : l’hébergeur du projet a placé {label} dans la file de fusion de la branche principale. Il y sera fusionné une fois les vérifications de la file réussies.",
@@ -182,6 +184,8 @@
   "feedComputerSchedulerOff": "Le Planificateur de ressources système de {name} est désactivé : ses exécutions lourdes démarrent aussitôt.{where}",
   "feedComputerSchedulerOn": "Le Planificateur de ressources système de {name} est activé : ses exécutions lourdes attendent leur tour.{where}",
   "feedComputerSignedIn": "{who} est connecté à {provider}.",
+  "feedComputerTerminalOff": "{name} n’ouvre plus de terminal depuis vos autres appareils.{where}",
+  "feedComputerTerminalOn": "{name} ouvre maintenant des terminaux depuis vos autres appareils.{where}",
   "feedComputerWorkOff": "{name} ne prend plus de nouveau travail.{where}",
   "feedComputerWorkOn": "{name} peut de nouveau prendre du travail.{where}",
   "feedContainerFinished": "Terminée : tout ce qu’elle contient est fini",
@@ -266,6 +270,7 @@
   "feedMovedOnTier": "Passée à un modèle plus puissant : {tier} ; se poursuit en {key}",
   "feedNoChecksEnded": "Projet {name} : exige de nouveau les vérifications : {check} s’est exécutée sur {change}.",
   "feedNoChecksRecorded": "Projet {name} : n’exécute aucune vérification de demande de tirage, comme l’a constaté l’équipier de {task}. Ses modifications sont fusionnées sans attendre de vérifications.",
+  "feedNoSubscription": "aucun abonnement connecté ne peut exécuter cela – connectez-en d’abord un",
   "feedNoted": "Noté : {text}",
   "feedOpenRouterBusy": "d’autres requêtes sur votre clé OpenRouter occupent pour l’instant le reste de son plafond de dépenses",
   "feedOpenRouterCredits": "votre compte OpenRouter n’a pas assez de crédits - ajoutez des crédits chez OpenRouter",
@@ -283,6 +288,7 @@
   "feedProblemCrewUnsummarizedStopped": "le fournisseur a refusé de résumer la conversation, donc il s’est arrêté – un message ou Relancer en commence une nouvelle",
   "feedProblemCrewWindowTooSmall": "la fenêtre de contexte du modèle est trop petite pour les instructions de l’équipier – il lui faut un modèle avec une fenêtre plus grande",
   "feedProblemFirstMateTold": "un problème est survenu – votre second est prévenu",
+  "feedProblemFolderMissing": "le dossier dans lequel il travaille est introuvable – il reprendra une fois le dossier revenu à {folder}",
   "feedProblemNamedFirstMateTold": "{problem} – votre second est prévenu",
   "feedProblemRetriedOnItsOwn": "{problem} – l’app réessaie automatiquement",
   "feedProblemRetryStopped": "{problem} – l’app a cessé de réessayer, et votre second choisit quoi faire",
@@ -371,6 +377,12 @@
     "many": "{project} : {count} de tâches vérifiées pour les étiquettes ; {missed} sans réponse restent à vérifier.",
     "other": "{project} : {count} tâches vérifiées pour les étiquettes ; {missed} sans réponse restent à vérifier."
   },
+  "feedTerminalClosed": "Vous avez terminé le terminal sur {name} dans {folder}, ouvert depuis {since}.",
+  "feedTerminalExited": "Le terminal sur {name} dans {folder}, ouvert depuis {since}, s’est terminé avec le code de sortie {exit}.",
+  "feedTerminalFrom": " Depuis {name}.",
+  "feedTerminalLost": "Le terminal sur {name} dans {folder}, ouvert depuis {since}, s’est terminé quand Infinitary s’y est arrêté.",
+  "feedTerminalOpened": "Terminal ouvert sur {name} dans {folder}.{where}",
+  "feedTerminalPolicy": "Votre organisation a terminé le terminal sur {name} dans {folder}, ouvert depuis {since}.",
   "feedUndelivered": "Message non remis : {why}",
   "feedUnrecordedTaskJobs": "Les travaux conservés de la tâche {task}, dont votre second n’a aucune trace, tournent toujours sur {name} et figurent dans Toujours en marche : {jobs}.",
   "feedUnrecordedTaskStops": "{name} a exécuté les commandes d’arrêt de la tâche {task}, dont votre second n’a aucune trace : {stops}.",

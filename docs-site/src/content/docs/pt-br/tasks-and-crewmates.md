@@ -113,6 +113,7 @@ O quadro nunca mescla nada: uma mesclagem só acontece no cartão de mesclagem d
 Um tripulante pode parar a própria tarefa quando as instruções do projeto, uma verificação ou as suas palavras dizem para pausar antes que a revisão continue.
 A tarefa volta para o Backlog, e o status dela diz quem a parou e por quê.
 Nada volta para revisão até você pressionar **Iniciar**, ou seu imediato iniciá-la com base nas suas palavras ou quando o que ela aguardava se resolver.
+A parada também encerra qualquer aprovação de mesclagem dada antes dela, então nada é mesclado até você clicar em Mesclar de novo; uma mesclagem já enviada ao host do seu projeto ainda pode ser concluída.
 A **Atividade** dela diz quem a iniciou de novo e com base em quê.
 
 ## O cartão da tarefa {#a-tasks-card}
@@ -121,6 +122,7 @@ Abra uma tarefa para ver o cartão dela.
 Embaixo do título fica uma fileira de abas:
 
 - **Info**: o que você pediu, onde ela está, as etiquetas dela e como ela é entregue.
+  Quando a tarefa se baseia em outra, como um plano que você aprovou, **Baseia-se em** abre esse plano como você o respondeu.
 - **Linha do tempo**: para onde foi o tempo da tarefa, de quando ela foi criada até quando foi fechada, ou até agora. Cada faixa - Trabalhando, Verificações, Revisão, Aguardando você, Aguardando outro trabalho, Aguardando Iniciar, Esperando na fila, Mesclagem e Nada registrado - mostra seus trechos em um mesmo relógio e seu total. As esperas antes do início dizem por que a tarefa ainda não tinha começado: precisava antes de outro trabalho, ninguém tinha pedido o início dela ou ela esperava a vez na fila. As faixas podem se sobrepor, então os totais podem somar mais que o todo. Passe de uma faixa para outra com as setas para cima e para baixo para ouvir o total de cada uma e ver seus trechos. Quando uma tarefa é fechada, o app guarda o tempo total dela e o total de cada faixa, então você pode perguntar ao imediato para onde foi o tempo das tarefas de uma semana, ou mostrá-lo em um painel seu.
 - **Cartões**: os cartões que a tarefa mostrou a você, com a quantidade.
 - **Arquivos**: cada arquivo, imagem, gravação e clipe de som dos cartões da tarefa, cada um uma vez, com a quantidade. Salve ou abra os arquivos, salve todos de uma vez e abra as imagens e gravações no visualizador de imagens. Um arquivo que é um PDF, uma gravação, uma imagem ou um som tem **Ver**, que o abre no visualizador do próprio app.

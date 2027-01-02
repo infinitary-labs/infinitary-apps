@@ -51,6 +51,7 @@
     "many": "{project}: pakiet {label} jest wstrzymany: jako pierwsza nie powiodła się kontrola {check}, a po niej jeszcze {count}. Zmiany zatwierdzone w tym czasie czekają na niego.",
     "other": "{project}: pakiet {label} jest wstrzymany: jako pierwsza nie powiodła się kontrola {check}, a po niej jeszcze {count}. Zmiany zatwierdzone w tym czasie czekają na niego."
   },
+  "feedBatchHeldMergedUnknown": "{project}: pakiet {label} scalono w wersji, której Infinitary nie zna, więc nie wiadomo, które zmiany weszły. Nic więcej nie zostanie do niego wysłane: „Spróbuj ponownie” przywróci jego zmiany do kolejki na nowy pull request.",
   "feedBatchHeldNoWay": "{project}: pakiet {label} jest wstrzymany, bo projekt nie pozwala na żadne scalenie, które zachowuje osobny commit dla każdej zmiany.",
   "feedBatchHeldNotPassed": {
     "plural": "count",
@@ -84,6 +85,7 @@
     "other": "{project}: pakiet {label} scalono – {count} zmiany, każda w osobnym commicie."
   },
   "feedBatchMergedOne": "{project}: pakiet {label} scalono.",
+  "feedBatchMergedUnknownBack": "{project}: zmiany z pakietu {label} wróciły do kolejki ze swoimi zatwierdzeniami i trafią do nowego pull requesta.",
   "feedBatchNoStory": "{project}: pakiet {label} jest otwarty bez opisu zmiany {titles}, którego nie udało się dodać do jego opisu. Zostanie dodany, gdy tylko będzie to możliwe.",
   "feedBatchQueued": "{project}: {place} przyjmuje pakiet {label} do kolejki scalania gałęzi głównej. Pakiet zostanie tam scalony, gdy kontrole kolejki zostaną zaliczone.",
   "feedBatchQueuedHost": "{project}: hosting projektu przyjął pakiet {label} do kolejki scalania gałęzi głównej. Pakiet zostanie tam scalony, gdy kontrole kolejki zostaną zaliczone.",
@@ -192,6 +194,8 @@
   "feedComputerSchedulerOff": "Planista zasobów systemowych na komputerze {name} jest wyłączony: jego ciężkie uruchomienia zaczynają się od razu.{where}",
   "feedComputerSchedulerOn": "Planista zasobów systemowych na komputerze {name} jest włączony: jego ciężkie uruchomienia czekają na swoją kolej.{where}",
   "feedComputerSignedIn": "{who}: zalogowano do {provider}.",
+  "feedComputerTerminalOff": "Komputer {name} nie otwiera już terminali z twoich innych urządzeń.{where}",
+  "feedComputerTerminalOn": "Komputer {name} otwiera teraz terminale z twoich innych urządzeń.{where}",
   "feedComputerWorkOff": "Komputer {name} nie przyjmuje nowej pracy.{where}",
   "feedComputerWorkOn": "Komputer {name} może znów przyjmować pracę.{where}",
   "feedContainerFinished": "Gotowe: wszystko pod nim ukończono",
@@ -277,6 +281,7 @@
   "feedMovedOnTier": "Przeniesiono na mocniejszy model: {tier}; dalej jako {key}",
   "feedNoChecksEnded": "Projekt {name}: znów wymaga kontroli pull requestów: kontrola {check} uruchomiła się na zmianie {change}.",
   "feedNoChecksRecorded": "Projekt {name}: nie uruchamia kontroli pull requestów, co ustalił członek załogi zadania {task}. Jego zmiany są scalane bez czekania na kontrole.",
+  "feedNoSubscription": "żadna połączona subskrypcja nie może tego uruchomić – najpierw połącz jedną",
   "feedNoted": "Odnotowano: {text}",
   "feedOpenRouterBusy": "inne żądania na twoim kluczu OpenRouter zajmują na razie resztę jego limitu wydatków",
   "feedOpenRouterCredits": "twoje konto OpenRouter ma za mało kredytów – doładuj kredyty w OpenRouter",
@@ -294,6 +299,7 @@
   "feedProblemCrewUnsummarizedStopped": "dostawca odmówił streszczenia rozmowy, więc się zatrzymał – wiadomość lub „Ponaglij” zaczyna nową",
   "feedProblemCrewWindowTooSmall": "okno kontekstu modelu jest za małe na instrukcje członka załogi – potrzebny jest model z większym oknem",
   "feedProblemFirstMateTold": "coś poszło nie tak – twój pierwszy oficer już wie",
+  "feedProblemFolderMissing": "brakuje folderu, w którym pracuje – ruszy dalej, gdy folder wróci do {folder}",
   "feedProblemNamedFirstMateTold": "{problem} – twój pierwszy oficer już wie",
   "feedProblemRetriedOnItsOwn": "{problem} – aplikacja sama spróbuje ponownie",
   "feedProblemRetryStopped": "{problem} – aplikacja przestała ponawiać, a twój pierwszy oficer decyduje, co dalej",
@@ -387,6 +393,12 @@
     "many": "{project}: sprawdzono {count} zadań pod kątem etykiet; bez odpowiedzi i nadal niesprawdzone: {missed}.",
     "other": "{project}: sprawdzono {count} zadania pod kątem etykiet; bez odpowiedzi i nadal niesprawdzone: {missed}."
   },
+  "feedTerminalClosed": "Zakończono przez ciebie terminal na komputerze {name} w {folder}, otwarty od {since}.",
+  "feedTerminalExited": "Terminal na komputerze {name} w {folder}, otwarty od {since}, zakończył się z kodem wyjścia {exit}.",
+  "feedTerminalFrom": " Z urządzenia {name}.",
+  "feedTerminalLost": "Terminal na komputerze {name} w {folder}, otwarty od {since}, zakończył się, gdy Infinitary przestało tam działać.",
+  "feedTerminalOpened": "Otwarto terminal na komputerze {name} w {folder}.{where}",
+  "feedTerminalPolicy": "Twoja organizacja zakończyła terminal na komputerze {name} w {folder}, otwarty od {since}.",
   "feedUndelivered": "Wiadomość niedostarczona: {why}",
   "feedUnrecordedTaskJobs": "Zachowane procesy zadania {task}, o którym twój pierwszy oficer nie ma zapisu, nadal działają na komputerze {name} i są widoczne w Nadal działają: {jobs}.",
   "feedUnrecordedTaskStops": "Komputer {name} wykonał polecenia zatrzymania zadania {task}, o którym twój pierwszy oficer nie ma zapisu: {stops}.",

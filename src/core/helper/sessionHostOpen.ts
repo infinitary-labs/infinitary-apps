@@ -4,7 +4,13 @@ import { UseOnLeftOut } from "@shared/accountUseOn";
 import { crewSpeedSchema } from "@shared/crewSpeed";
 import * as m from "@shared/i18n/messages.generated";
 import { NO_POLICY } from "@shared/managedPolicy";
-import type { PlacedEvent, PlacedSpec, PlacedState, WorkOrderResponse } from "@shared/work";
+import {
+  type PlacedEvent,
+  type PlacedSpec,
+  type PlacedState,
+  type WorkOrderResponse,
+  workRequests,
+} from "@shared/work";
 import { heldCommandTool, READER_RECORD_REFUSALS } from "../axi/crewCommandTool";
 import { splitAppCommands } from "../axi/servedAppCommands";
 import { contractChange, listsChange } from "../connection/contractChanges";
@@ -24,6 +30,7 @@ import {
   type JobEnds,
 } from "../session/conversationRules";
 import { followCompletions } from "../session/followCompletions";
+import { missingFolder, withMissingFolder } from "../session/missingFolder";
 import {
   LOCAL_MACHINE_ID,
   type ModelSession,
@@ -34,6 +41,7 @@ import { APP_TOOL_REQUESTS } from "../session/toolCrossing";
 import { bindTools } from "../session/tools";
 import { sameNames } from "../session/workRecovery";
 import { withCommitName } from "../workspace/commitName";
+import type { CopyRun } from "../workspace/taskClone";
 import { conversationHostedTools } from "./besideHosted";
 import { homeActionGate, homeCrewHooks } from "./homeActionGate";
 import { heldAccountLeavesOut } from "./ownAccounts";
@@ -103,10 +111,12 @@ export class SessionHostOpen {
     } catch (caught) {
       // One that left no new conversation here says so, when asked, so
       // the home may pass its model over (`open-not-opened.md`).
-      if (spec.notOpened && caught instanceof NothingOpened)
-        return caught.cause instanceof UseOnLeftOut
-          ? { notOpened: caught.message, leftOut: true }
-          : { notOpened: caught.message };
+      if (spec.notOpened && caught instanceof NothingOpened) {
+        if (caught.cause instanceof UseOnLeftOut)
+          return { notOpened: caught.message, leftOut: true };
+        const folderMissing = missingFolder(this.options.tasks.folders(held.task).work);
+        return { notOpened: caught.message, ...(folderMissing ? { folderMissing } : {}) };
+      }
       throw caught instanceof NothingOpened ? caught.cause : caught;
     }
   }
@@ -317,9 +327,11 @@ export class SessionHostOpen {
           : undefined;
       // Its git reaches a code host only through this computer's endpoint,
       // with this task's own key (docs/forge.md, "Crew git through the app").
-      const baseShell = spec.fenced
+      let baseShell = spec.fenced
         ? (appShell ?? granted?.shell)
         : withTaskGitKey(appShell ?? granted?.shell, held.task);
+      const folderRemotes = this.options.folderRemotes;
+      if (folderRemotes && !spec.fenced) baseShell = await folderRemotes(baseShell, folders.work);
       const sessionSpec: SessionSpec = {
         machine: LOCAL_MACHINE_ID,
         owner: held.task,
@@ -363,6 +375,22 @@ export class SessionHostOpen {
           ...(spec.thinking.quick ? { quick: true } : {}),
         },
         instructions: { base: instructions },
+        ...(spec.helperRules !== undefined
+          ? {
+              helpers: {
+                rules: spec.helperRules,
+                directions: async (signal) =>
+                  workRequests["inf:work:helper-directions"].response.parse(
+                    await this.host.home.call(
+                      held,
+                      "inf:work:helper-directions",
+                      { callId: randomUUID() },
+                      signal,
+                    ),
+                  ).directions ?? undefined,
+              },
+            }
+          : {}),
         ...(spec.runbookSkills ? { runbookSkills: spec.runbookSkills } : {}),
         ...(personalResources !== undefined ? { personalResources } : {}),
         ...(personal ? { personalRoot: personal.root } : {}),
@@ -412,14 +440,22 @@ export class SessionHostOpen {
       held.skippedProjectFiles = undefined;
       held.runbookSkillsUnstaged = undefined;
       let session: ModelSession;
+      const entering = new AbortController();
+      const copyRun: CopyRun = {
+        signal: entering.signal,
+        during: (copy) => {
+          held.entering = entering;
+          return this.host.home.duringCopy(held, copy);
+        },
+      };
       try {
         session = await factory.open(
-          await containedOpen(this.options.environments, sessionSpec, [
-            folders.evidence,
-            folders.temp,
-            folders.cardBodies,
-            folders.sourceCards,
-          ]),
+          await containedOpen(
+            this.options.environments,
+            sessionSpec,
+            [folders.evidence, folders.temp, folders.cardBodies, folders.sourceCards],
+            () => copyRun,
+          ),
         );
       } catch (caught) {
         personal?.release();
@@ -429,6 +465,8 @@ export class SessionHostOpen {
       // it left nothing new here only once that let-go is over.
       try {
         if (this.host.stopped()) throw new Error("This computer is stopping.");
+        entering.signal.throwIfAborted();
+        held.entering = undefined;
         held.session = session;
         held.releasePersonal = personal?.release;
         held.opened = {
@@ -452,7 +490,11 @@ export class SessionHostOpen {
         held.heldRenewal = undefined;
         held.following = await followCompletions(
           session,
-          (event) => {
+          (heard) => {
+            const event =
+              heard.type === "turn_failed"
+                ? withMissingFolder(heard, folders.work, session.controlProfile)
+                : heard;
             if (event.type !== "tool_observation") held.endPending?.();
             // Work was admitted on this home's major, which includes folds:
             // its crewmate's directions go again.
@@ -516,6 +558,7 @@ export class SessionHostOpen {
       throw lingering ? caught : new NothingOpened(caught);
     } finally {
       held.opening = null;
+      held.entering = undefined;
     }
     return state as PlacedState;
   }

@@ -113,6 +113,7 @@ El tablero nunca fusiona nada: una fusión solo ocurre en la tarjeta de fusión 
 Un tripulante puede detener su propia tarea cuando las instrucciones del proyecto, una comprobación o tus palabras dicen que se pause antes de que siga su revisión.
 La tarea vuelve a Pendientes, y su estado dice quién la detuvo y por qué.
 Nada vuelve a revisión hasta que presiones **Iniciar**, o tu primer oficial la inicie por tus palabras o cuando se haya resuelto lo que esperaba.
+La detención también termina cualquier aprobación de fusión dada antes, así que nada se fusiona hasta que vuelvas a hacer clic en Fusionar; una fusión ya enviada al sitio que aloja tu proyecto aún puede completarse.
 Su **Actividad** dice quién la volvió a iniciar y por qué.
 
 ## La tarjeta de una tarea {#a-tasks-card}
@@ -121,6 +122,7 @@ Abre una tarea para ver su tarjeta.
 Debajo de su título hay una fila de pestañas:
 
 - **Info**: lo que pediste, en qué punto está, sus etiquetas y cómo se entrega.
+  Si la tarea se basa en otra, como un plan que aprobaste, **Se basa en** abre ese plan tal como lo respondiste.
 - **Cronología**: en qué se fue el tiempo de la tarea, desde que se creó hasta que se cerró, o hasta ahora. Cada carril - Trabajando, Comprobaciones, Revisión, Esperándote, Esperando otro trabajo, Esperando a Iniciar, Esperando turno, Fusión y Nada registrado - muestra sus tramos en un mismo reloj y su total. Las esperas antes del inicio dicen por qué la tarea no había empezado: necesitaba antes otro trabajo, nadie había pedido aún su inicio o esperaba su turno. Los carriles pueden solaparse, así que sus totales pueden sumar más que el conjunto. Muévete entre carriles con las flechas arriba y abajo para oír el total de cada uno y ver sus tramos. Cuando una tarea se cierra, la app guarda su tiempo total y el total de cada carril, así que puedes preguntar al primer oficial en qué se fue el tiempo de las tareas de una semana, o mostrarlo en un panel propio.
 - **Tarjetas**: las tarjetas que la tarea te ha mostrado, con cuántas son.
 - **Archivos**: cada archivo, imagen, grabación y clip de sonido de las tarjetas de la tarea, cada uno una vez, con cuántos son. Guarda o abre los archivos, guárdalos todos a la vez y abre las imágenes y grabaciones en el visor de imágenes. Un archivo que es un PDF, una grabación, una imagen o un sonido tiene **Ver**, que lo abre en el visor propio de la app.

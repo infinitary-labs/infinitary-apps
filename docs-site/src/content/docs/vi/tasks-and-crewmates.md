@@ -113,6 +113,7 @@ Bảng không bao giờ gộp gì cả: việc gộp chỉ diễn ra trên thẻ
 Một thủy thủ có thể tự dừng tác vụ của mình khi hướng dẫn của dự án, một lượt kiểm tra hoặc lời của bạn bảo tạm dừng trước khi lượt rà soát tiếp tục.
 Tác vụ trở lại Kho chờ, và trạng thái của nó cho biết ai đã dừng nó và vì sao.
 Không có gì quay lại rà soát cho đến khi bạn nhấn **Bắt đầu**, hoặc thuyền phó của bạn bắt đầu nó theo lời bạn hoặc khi điều nó chờ đã được giải quyết.
+Việc dừng cũng kết thúc mọi phê duyệt gộp đã có trước đó, nên không có gì được gộp cho đến khi bạn nhấp Gộp lần nữa; một lượt gộp đã gửi đến máy chủ của dự án vẫn có thể hoàn tất.
 Mục **Hoạt động** của nó cho biết ai đã bắt đầu lại và dựa trên điều gì.
 
 ## Thẻ của một tác vụ {#a-tasks-card}
@@ -121,6 +122,7 @@ Mở một tác vụ để xem thẻ của nó.
 Dưới tiêu đề là một hàng thẻ mục:
 
 - **Thông tin**: những gì bạn đã yêu cầu, tác vụ đang ở đâu, các nhãn của nó, và cách nó được bàn giao.
+  Khi tác vụ dựa trên một tác vụ khác, chẳng hạn một kế hoạch bạn đã duyệt, **Dựa trên** mở kế hoạch đó đúng như lúc bạn trả lời.
 - **Dòng thời gian**: thời gian của tác vụ đã đi đâu, từ lúc tạo đến lúc đóng, hoặc đến bây giờ. Mỗi làn - Đang làm, Các kiểm tra, Rà soát, Đang chờ bạn, Đang chờ công việc khác, Đang chờ Bắt đầu, Đang xếp hàng, Gộp và Không có ghi nhận - hiện các đoạn của nó trên cùng một đồng hồ và tổng của nó. Các khoảng chờ trước khi bắt đầu cho biết vì sao tác vụ chưa bắt đầu: nó cần công việc khác xong trước, chưa ai yêu cầu bắt đầu nó, hoặc nó đang xếp hàng đợi đến lượt. Các làn có thể chồng lên nhau, nên tổng của chúng có thể lớn hơn toàn bộ. Di chuyển giữa các làn bằng phím mũi tên lên và xuống để nghe tổng của từng làn và xem các đoạn của nó. Khi một tác vụ đóng, ứng dụng giữ lại toàn bộ thời gian của nó và tổng của từng làn, nên bạn có thể hỏi thuyền phó thời gian của các tác vụ trong một tuần đã đi đâu, hoặc vẽ biểu đồ trong một bảng của riêng bạn.
 - **Thẻ**: các thẻ mà tác vụ đã cho bạn xem, kèm số lượng.
 - **Tệp**: mọi tệp, ảnh, bản ghi và đoạn âm thanh trên các thẻ của tác vụ, mỗi thứ một lần, kèm số lượng. Lưu hoặc mở các tệp, lưu tất cả cùng lúc, và mở ảnh cùng bản ghi trong trình xem ảnh. Một tệp là PDF, bản ghi, ảnh hoặc âm thanh có **Xem**, mở tệp trong trình xem riêng của ứng dụng.

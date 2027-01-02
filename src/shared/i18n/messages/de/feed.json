@@ -45,6 +45,7 @@
     "one": "{project}: {label} ist angehalten: {check} ist zuerst fehlgeschlagen, danach {count} weitere. Inzwischen bestätigte Änderungen warten darauf.",
     "other": "{project}: {label} ist angehalten: {check} ist zuerst fehlgeschlagen, danach {count} weitere. Inzwischen bestätigte Änderungen warten darauf."
   },
+  "feedBatchHeldMergedUnknown": "{project}: {label} wurde in einer Version zusammengeführt, die Infinitary nicht kennt, daher ist unklar, welche Änderungen enthalten sind. Es wird nichts mehr dorthin gesendet: Erneut versuchen stellt die Änderungen für einen neuen Pull Request wieder in die Reihe.",
   "feedBatchHeldNoWay": "{project}: {label} ist angehalten, weil das Projekt kein Zusammenführen erlaubt, das einen Commit je Änderung behält.",
   "feedBatchHeldNotPassed": {
     "plural": "count",
@@ -72,6 +73,7 @@
     "other": "{project}: {label} wurde mit {count} Änderungen zusammengeführt, mit einem Commit je Änderung."
   },
   "feedBatchMergedOne": "{project}: {label} wurde zusammengeführt.",
+  "feedBatchMergedUnknownBack": "{project}: Die Änderungen von {label} sind mit ihren Genehmigungen wieder in der Reihe und kommen in einen neuen Pull Request.",
   "feedBatchNoStory": "{project}: {label} ist ohne die Geschichte von {titles} offen, die seiner Beschreibung nicht hinzugefügt werden konnte. Sie wird hinzugefügt, sobald es geht.",
   "feedBatchQueued": "{project}: {place} hat {label} in die Merge-Warteschlange des Hauptbranchs aufgenommen. Er wird dort zusammengeführt, sobald die Überprüfungen der Warteschlange erfolgreich sind.",
   "feedBatchQueuedHost": "{project}: Der Host des Projekts hat {label} in die Merge-Warteschlange des Hauptbranchs aufgenommen. Er wird dort zusammengeführt, sobald die Überprüfungen der Warteschlange erfolgreich sind.",
@@ -172,6 +174,8 @@
   "feedComputerSchedulerOff": "Der Systemressourcen-Planer von {name} ist aus: Seine aufwendigen Läufe starten sofort.{where}",
   "feedComputerSchedulerOn": "Der Systemressourcen-Planer von {name} ist an: Seine aufwendigen Läufe warten, bis sie an der Reihe sind.{where}",
   "feedComputerSignedIn": "{who} ist bei {provider} angemeldet.",
+  "feedComputerTerminalOff": "{name} öffnet kein Terminal mehr von deinen anderen Geräten aus.{where}",
+  "feedComputerTerminalOn": "{name} öffnet jetzt Terminals von deinen anderen Geräten aus.{where}",
   "feedComputerWorkOff": "{name} übernimmt keine neue Arbeit.{where}",
   "feedComputerWorkOn": "{name} kann wieder Arbeit übernehmen.{where}",
   "feedContainerFinished": "Erledigt: Alles darunter ist abgeschlossen",
@@ -255,6 +259,7 @@
   "feedMovedOnTier": "Zu einem stärkeren Modell gewechselt: {tier}; geht weiter als {key}",
   "feedNoChecksEnded": "Projekt {name}: verlangt wieder Überprüfungen für Pull Requests: {check} lief auf {change}.",
   "feedNoChecksRecorded": "Projekt {name}: führt keine Überprüfungen für Pull Requests aus, wie das Crewmitglied von {task} feststellte. Seine Änderungen werden ohne Warten auf Überprüfungen zusammengeführt.",
+  "feedNoSubscription": "kein verbundenes Abo kann das ausführen – verbinde zuerst eines",
   "feedNoted": "Notiert: {text}",
   "feedOpenRouterBusy": "andere Anfragen mit deinem OpenRouter-Schlüssel belegen gerade den Rest seines Ausgabenlimits",
   "feedOpenRouterCredits": "dein OpenRouter-Konto hat zu wenig Guthaben - lade bei OpenRouter Guthaben auf",
@@ -272,6 +277,7 @@
   "feedProblemCrewUnsummarizedStopped": "der Anbieter hat es abgelehnt, die Unterhaltung zusammenzufassen, deshalb hat es angehalten – eine Nachricht oder Anstoßen beginnt eine neue",
   "feedProblemCrewWindowTooSmall": "das Kontextfenster des Modells ist zu klein für die Anweisungen des Crewmitglieds – es braucht ein Modell mit größerem Fenster",
   "feedProblemFirstMateTold": "etwas ist schiefgelaufen – dein erster Offizier ist informiert",
+  "feedProblemFolderMissing": "der Ordner, in dem es arbeitet, fehlt – es geht weiter, sobald der Ordner wieder unter {folder} liegt",
   "feedProblemNamedFirstMateTold": "{problem} – dein erster Offizier ist informiert",
   "feedProblemRetriedOnItsOwn": "{problem} – die App versucht es automatisch erneut",
   "feedProblemRetryStopped": "{problem} – die App versucht es nicht mehr, und dein erster Offizier entscheidet, wie es weitergeht",
@@ -355,6 +361,12 @@
     "one": "{project}: eine Aufgabe auf Tags geprüft; {missed} bekamen keine Antwort und bleiben ungeprüft.",
     "other": "{project}: {count} Aufgaben auf Tags geprüft; {missed} bekamen keine Antwort und bleiben ungeprüft."
   },
+  "feedTerminalClosed": "Du hast das Terminal auf {name} in {folder} beendet, geöffnet seit {since}.",
+  "feedTerminalExited": "Das Terminal auf {name} in {folder}, geöffnet seit {since}, endete mit Exit-Status {exit}.",
+  "feedTerminalFrom": " Von {name} aus.",
+  "feedTerminalLost": "Das Terminal auf {name} in {folder}, geöffnet seit {since}, endete, als Infinitary dort beendet wurde.",
+  "feedTerminalOpened": "Terminal auf {name} in {folder} geöffnet.{where}",
+  "feedTerminalPolicy": "Deine Organisation hat das Terminal auf {name} in {folder} beendet, geöffnet seit {since}.",
   "feedUndelivered": "Nachricht nicht zugestellt: {why}",
   "feedUnrecordedTaskJobs": "Die behaltenen Jobs der Aufgabe {task}, über die dein erster Offizier keinen Eintrag hat, laufen auf {name} weiter und stehen unter Läuft weiter: {jobs}.",
   "feedUnrecordedTaskStops": "{name} hat die Stoppbefehle der Aufgabe {task} ausgeführt, über die dein erster Offizier keinen Eintrag hat: {stops}.",

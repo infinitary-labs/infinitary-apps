@@ -113,6 +113,7 @@ The board never merges anything: a merge happens only on the task's merge card.
 A crewmate can stop its own task when the project's instructions, a check or your words say to pause before its review goes on.
 The task goes back to the backlog, and its status names who stopped it and why.
 Nothing goes back to review until you press **Start**, or your first mate starts it on your words or once what it waited for has cleared.
+The stop also ends any merge approval given before it, so nothing merges until you click Merge again; a merge already sent to your project's host may still go in.
 Its **Activity** says who started it again and on what.
 
 ## A task's card
@@ -121,6 +122,7 @@ Open a task to see its card.
 Under its title is a row of tabs:
 
 - **Info**: what you asked, where it stands, its tags, and how it is delivered.
+  When the task builds on another, such as a plan you approved, **Builds on** opens that plan as you answered it.
 - **Timeline**: where the task's time went, from when it was created to when it closed, or to now. Each lane - Working, Checks, Review, Waiting on you, Waiting on other work, Waiting for Start, Waiting in line, Merging and Nothing recorded - shows its stretches on one clock and its total. The waits before a start say why the task had not begun: it needed other work first, nobody had asked for its start yet, or it stood in line for its turn. Lanes can overlap, so their totals can add up to more than the whole. Move between lanes with the up and down arrows to hear each one's total and see its stretches. Once a task closes, the app keeps its whole time and each lane's total, so you can ask the first mate where a week of tasks spent their time, or chart it in a panel of your own.
 - **Cards**: the cards the task has shown you, with how many.
 - **Files**: every file, picture, recording and sound clip on the task's cards, each once, with how many. Save or open the files, save them all at once, and open the pictures and recordings in the picture viewer. A file that is a PDF, a recording, a picture or a sound has **View**, which opens it in the app's own viewer.

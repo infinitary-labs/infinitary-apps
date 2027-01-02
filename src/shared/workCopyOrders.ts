@@ -16,6 +16,7 @@ import {
   COMMITS_UNDER_READ,
   changeOnBatchSchema,
   checkedOutSchema,
+  copyHooksSchema,
   dispatchBaseSchema,
   keptWorkSchema,
   ownEarlierAtSchema,
@@ -220,9 +221,18 @@ export const workingCopyOrders = {
     effect: "change",
     request: ordered({}),
     response: z.union([
-      z.object({ outcome: z.literal("skipped") }),
-      z.object({ outcome: z.enum(["offline", "online"]), ms: z.number().nonnegative() }),
-      z.object({ outcome: z.literal("failed"), ms: z.number().nonnegative(), error: z.string() }),
+      z.object({ outcome: z.literal("skipped"), hooks: copyHooksSchema.optional() }),
+      z.object({
+        outcome: z.enum(["offline", "online"]),
+        ms: z.number().nonnegative(),
+        hooks: copyHooksSchema.optional(),
+      }),
+      z.object({
+        outcome: z.literal("failed"),
+        ms: z.number().nonnegative(),
+        error: z.string(),
+        hooks: copyHooksSchema.optional(),
+      }),
     ]),
   },
   /** Reads a task's committed revision and complete changed-file list on this computer. */
@@ -455,6 +465,18 @@ export const workingCopyOrders = {
     ]),
     response: z.object({ sha: commitSchema.nullable(), bundle: bundleSchema.optional() }),
   },
+  /**
+   * Ends the `inf:working-copy:prepare` making the task's working copy there,
+   * which then answers `preparation-failed` and leaves nothing of it, or the
+   * copy `inf:session:open` makes into a new virtual machine or WSL, which
+   * then opens nothing and leaves neither; answered once it ended, and at once
+   * when none runs. Sent only to a computer that lists `stop-working-copy`.
+   */
+  "inf:working-copy:stop": {
+    effect: "change",
+    request: z.tuple([z.object({ task: placedTaskIdSchema })]),
+    response: doneSchema,
+  },
   /** The bundle (or move pack) made last for that ref, from `offset`: at most `PLACED_COPY_CHUNK_BYTES`. */
   "inf:working-copy:read": {
     effect: "read",
@@ -521,7 +543,9 @@ export const workingCopyOrders = {
    * copy that stays because something is mounted in it is answered with
    * `mounts`; without it, the order fails as any refusal does. `tellInUse`: a
    * copy a program is using, which stays whole, is answered as `refused`
-   * rather than as an error's words (`working-copy-in-use.md`).
+   * rather than as an error's words (`working-copy-in-use.md`). `left`: the
+   * folder there was not the task's copy and stands as it was
+   * (`folder-not-the-tasks.md`).
    */
   "inf:working-copy:retire": {
     effect: "change",
@@ -532,7 +556,10 @@ export const workingCopyOrders = {
       tellInUse: z.literal(true).optional(),
     }),
     response: z.union([
-      doneSchema.extend({ mounts: unremovedMountsSchema.optional() }),
+      doneSchema.extend({
+        mounts: unremovedMountsSchema.optional(),
+        left: z.literal(true).optional(),
+      }),
       z.object({ refused: z.literal("in-use"), reason: z.string() }),
     ]),
   },

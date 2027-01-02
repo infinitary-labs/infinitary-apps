@@ -47,7 +47,9 @@ import type { TaskRecord, TaskRetentionFields } from "../storage/taskRecords";
 import { type KeptJobs, keptJobsAt } from "../tasks/keptJobs";
 import { TaskService } from "../tasks/taskService";
 import type { LandingCheck } from "../workspace/landingRehearsal";
+import type { MovedCopyEnd } from "../workspace/ownCopy";
 import type { ApprovedVersion } from "../workspace/stackedBase";
+import type { CopyRun } from "../workspace/taskClone";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import {
   type AnsweredWait,
@@ -681,8 +683,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     repoId: string | null,
     base?: WorkingCopyBase,
     branch?: string,
+    run?: CopyRun,
   ): Promise<PlacedCopy> {
-    return this.copies.prepare(machine, taskId, repoId, base, branch);
+    return this.copies.prepare(machine, taskId, repoId, base, branch, run);
   }
 
   sourceFile(
@@ -802,7 +805,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return this.copies.removeAwayCopy(machine, taskId, this.folders(machine, taskId)?.work);
   }
 
-  retireMoved(machine: string, taskId: string, stay: number): Promise<string | undefined> {
+  retireMoved(machine: string, taskId: string, stay: number): Promise<MovedCopyEnd> {
     return this.copies.retireMoved(machine, taskId, stay);
   }
 

@@ -161,6 +161,8 @@ export type TypedFailure = {
    * (`ClientStartShortage`): no model read its words, and the app tries again.
    */
   startShortage?: true;
+  /** The folder the crewmate works in, when it was not at its place (`turn_failed`'s `folderMissing`): the app tries again. */
+  folderMissing?: string;
   /** The app itself refused a custom connection's reply, by the rule it names (`turn_failed`'s `replyRefused`). */
   replyRefused?: ReplyRefused;
 };
@@ -177,6 +179,8 @@ const OPENROUTER_LINES: Record<Exclude<OpenRouterRefusalKind, "sign_in">, SaidPa
 };
 
 const PROVIDER_REFUSED_LINE = "the provider refused the crewmate's request";
+/** Pi's own refusal before any request: this model's provider has no account here to run on. */
+const NO_ACCOUNT = /^No API key (?:found )?for /m;
 const SIGN_IN_LINE = "the provider did not accept your sign-in - sign in again";
 
 /** The ones no later try of the same request can pass. */
@@ -269,6 +273,10 @@ const GIT_RULES: readonly WordedRule[] = [
     line: saidPart("settleProblemDetachedHead"),
   },
   {
+    test: (error) => /^The branch \S+ is not in .+\.$/m.test(error),
+    line: saidPart("settleProblemBranchGone"),
+  },
+  {
     test: (error) => /hit a conflict; resolve it manually/.test(error),
     line: saidPart("settleProblemLocalConflict"),
   },
@@ -325,6 +333,7 @@ export const MERGE_HOLD_REFUSAL = {
   scheduled: "the task is waiting for its scheduled continuation",
   reviewQuestions: "the review's open ",
   closed: "the task closed",
+  crewStopped: "its crew stopped it, so only the captain's new click merges it",
   settingsChanged: "its policies changed; recheck the current requirements before trying again",
   destinationChanged: "the requested destination does not match its current delivery policy",
   crewmateWorking: "its crewmate is still working",
@@ -374,6 +383,10 @@ const MERGE_HOLD_RULES: readonly FixedRule[] = [
   {
     test: opensWith(MERGE_HOLD_REFUSAL.reviewQuestions),
     line: saidPart("settleHoldReviewQuestions"),
+  },
+  {
+    test: opensWith(MERGE_HOLD_REFUSAL.crewStopped),
+    line: saidPart("settleHoldApprovalEnded"),
   },
   {
     test: (error) => error.replace(/\.$/, "") === MERGE_HOLD_REFUSAL.closed,
@@ -459,7 +472,12 @@ const RULES: readonly Rule[] = [
   ...GIT_RULES,
   ...REVIEW_COPY_RULES,
   {
-    test: (error) => isAuthFailureMessage(error) || error.includes("No signed-in model"),
+    test: (error) => NO_ACCOUNT.test(error) || error.includes("No signed-in model"),
+    line: saidPart("feedNoSubscription"),
+    readsClass: true,
+  },
+  {
+    test: isAuthFailureMessage,
     line: SIGN_IN_LINE,
     readsClass: true,
   },
@@ -556,9 +574,11 @@ export function retriedProblemLine(
     : `Problem: ${what} - the app tries again on its own (${tries} failed since ${feedClock(retry.since)})`;
 }
 
-/** The feed line when the crewmate answers again after an outage, as a fact. */
-export function answeringAgainSaid(failures: number): Said {
-  return said("recordNoteCrewAnsweringAgain", { count: failures });
+/** The feed line when the crewmate answers again after an outage, as a fact; `folderBack` when its folder was what it waited for. */
+export function answeringAgainSaid(failures: number, folderBack = false): Said {
+  return said(folderBack ? "recordNoteCrewFolderBack" : "recordNoteCrewAnsweringAgain", {
+    count: failures,
+  });
 }
 
 /** The fallback when no known shape matches: plain, and still true. */
@@ -675,6 +695,11 @@ export function crewProblem(error: string | undefined, typed?: TypedFailure): st
   return typeof line === "string" ? line : englishOf(line);
 }
 
+/** Where a crewmate's missing folder belongs. */
+export function folderMissingSaid(folder: string): SaidPart {
+  return saidPart("feedProblemFolderMissing", { folder });
+}
+
 /** `crewProblem`'s line, a catalog line still a fact, for a saved fact to fill a blank with. */
 export function crewProblemSaid(
   error: string | undefined,
@@ -694,6 +719,7 @@ export function crewProblemSaid(
       ? saidPart("feedProblemCrewConversationStopped")
       : CREW_CONVERSATION_FULL_LINE;
   }
+  if (typed?.folderMissing) return folderMissingSaid(typed.folderMissing);
   if (typed?.startShortage) return saidPart("feedProblemClientStartShortage");
   if (typed?.refused && !typed.cutOff && !typed.bypassWithheld) return PROVIDER_REFUSED_LINE;
   const line = plainProblemSaid(error, typed);
@@ -872,6 +898,7 @@ export function typedFailureOf(
     // The full conversation's resume token, which `TaskTurns.conversationFull` compares.
     ...(typeof data.conversationSpent === "string" ? { conversationSpent: true as const } : {}),
     ...(data.startShortage === true ? { startShortage: true as const } : {}),
+    ...(typeof data.folderMissing === "string" ? { folderMissing: data.folderMissing } : {}),
   };
 }
 

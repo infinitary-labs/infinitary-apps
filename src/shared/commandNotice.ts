@@ -56,6 +56,14 @@ export const commandNoticeSchema = z.strictObject({
    */
   held: z.literal(true).optional(),
   /**
+   * Set on a waiting `updated` while a Windows update is being installed
+   * (docs/alpha.md, "While an update installs"): nothing can start the first
+   * mate until it is done, so Start it here is never offered with it.
+   */
+  installing: z.literal(true).optional(),
+  /** Set on `start-failed`: why, in the words the run ended with. */
+  reason: z.string().optional(),
+  /**
    * Set when this window started the program itself (docs/run.md, "The
    * window starts it"): the person never ran a command, so the line speaks
    * of their first mate. Start it here starts that program again, or runs
@@ -101,6 +109,8 @@ export type CommandNotice = z.infer<typeof commandNoticeSchema>;
  * catalog (docs/i18n.md).
  */
 function byWindowLine(notice: CommandNotice): string {
+  if (notice.state === "waiting" && notice.reason)
+    return m.commandNoticeStartFailedRetry({ reason: notice.reason });
   if (notice.state === "waiting")
     return notice.ending === "updated"
       ? m.commandNoticeWindowUpdating()
@@ -109,6 +119,7 @@ function byWindowLine(notice: CommandNotice): string {
   if (mac?.kind === "never-ran") return m.commandNoticeMacNeverRan();
   if (mac?.kind === "reason") return m.commandNoticeMacReason({ reason: mac.text });
   if (mac?.kind === "unreadable") return m.commandNoticeMacLogUnreadable();
+  if (notice.reason) return m.commandNoticeStartFailedReason({ reason: notice.reason });
   if (notice.background) return m.commandNoticeWindowBackground();
   if (notice.held) return m.commandNoticeWindowHeld();
   switch (notice.ending) {
@@ -146,7 +157,10 @@ export const COMMAND_NOTICE_WORDS = {
       return m.commandNoticeStopping();
     if (notice.ending === "not-answering" && notice.retries)
       return m.commandNoticeNotAnsweringRetry();
+    if (notice.installing) return m.commandNoticeInstalling();
     if (notice.byWindow) return byWindowLine(notice);
+    if (notice.state === "waiting" && notice.reason)
+      return m.commandNoticeStartFailedRetry({ reason: notice.reason });
     if (notice.state === "waiting")
       return notice.ending === "updated"
         ? "Infinitary started by a command is starting again on its new version. This window waits for it."
@@ -160,6 +174,7 @@ export const COMMAND_NOTICE_WORDS = {
       case "not-answering":
         return "Infinitary started by a command is running but not answering. Wait for it, or start it here to stop it and carry on in this window.";
       case "start-failed":
+        if (notice.reason) return m.commandNoticeStartFailedReason({ reason: notice.reason });
         return "Infinitary started by a command could not start. Start it here to carry on in this window.";
       default:
         return "Infinitary started by a command was stopped, so your first mate is not running. Start it here to carry on in this window.";

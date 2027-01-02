@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import type { BrowserViewer } from "@core/browser/browserViews";
 import { previewArgsFor } from "@core/connection/automationCompatibility";
 import { HOME_ADDED_ADDRESSES } from "@core/connection/cardCompatibility";
@@ -11,6 +12,7 @@ import { computerName } from "@core/devices/computerName";
 import { dialHome } from "@core/devices/dial";
 import { HomeLink, type HomeLinkOptions, type HomeLinkState } from "@core/devices/homeLink";
 import type { Joined, JoinedHome } from "@core/devices/joinedHome";
+import { KeptCopies } from "@core/files/keptCopies";
 import { answerReachAsk, pinnedReach, pinnedReachThrough } from "@core/homeMove/reach";
 import type { HostNotifications, HostSecretsRecovery } from "@core/host";
 import { hostPlatform } from "@core/platform";
@@ -29,6 +31,7 @@ import {
   APP_UPDATE_LIVE,
   appUpdateAskSchema,
 } from "@shared/appFollow";
+import type { CardFilePiece } from "@shared/cardFiles";
 import {
   type FoldedInto16,
   hasSince16,
@@ -39,6 +42,7 @@ import {
 import { HOME } from "@shared/deviceNames";
 import { type DeviceFold, splitDialAddress, type ThisMac } from "@shared/devices";
 import { replayedPointing } from "@shared/events";
+import { FILES_WAITING, type WaitingPage } from "@shared/filesWaiting";
 import { homeTakes } from "@shared/homeTakes";
 import { HOME_UPDATE_STATUS, homeUpdateSchema } from "@shared/homeUpdate";
 import * as m from "@shared/i18n/messages.generated";
@@ -78,6 +82,7 @@ import {
   WINDOW_ONLY_CHANNELS,
   type WindowDictationChannel,
 } from "@shared/windowAsks";
+import { placedTaskFolders } from "@shared/work";
 import {
   type DeviceWorkSetup,
   deviceWorkSetupSchema,
@@ -102,6 +107,7 @@ import { MacApprover } from "./macApprover";
 import { namedHere, namedHereError } from "./namedHere";
 import { refusedForOlderHome } from "./olderHomeRefusal";
 import { answerOwnApp, OWN_APP } from "./ownApp";
+import type { OwnTerminals, TerminalsLink } from "./ownTerminals";
 import { PairedClipboard } from "./pairedClipboard";
 import { PairedRecovery } from "./pairedRecovery";
 import { panelReadArgsFor } from "./panelReadNames";
@@ -185,6 +191,8 @@ export type ViewBackendOptions = ViewNetworkOptions & {
    */
   lookStore?: JoinedHome;
   record: Joined;
+  /** The terminals this computer runs for its own window, one owner for every first mate it shows. */
+  ownTerminals?: Pick<OwnTerminals, "answer">;
   /** Hands a push to this Mac's windows. */
   broadcast: (channel: PushChannel, payload: unknown) => void;
   /** This Mac's Notification Center, and whether its window is in front. */
@@ -262,8 +270,9 @@ export type ViewBackendOptions = ViewNetworkOptions & {
   from?: ViewBackend;
   /**
    * This Mac's own work folder, where it keeps a copy of the first mate's
-   * record when the captain named it (docs/devices.md, "Taking over"); none
-   * for a Mac that runs no work.
+   * record when the captain named it (docs/devices.md, "Taking over") and
+   * the card files made here (docs/card-authoring.md, "Files for the
+   * captain"); none for a Mac that runs no work.
    */
   workDir?: string;
   /**
@@ -328,6 +337,7 @@ const WINDOW_FRONT = contractChange("window-front");
 
 /** A window that says whether someone is at its computer (`someone-here.md`). */
 const SOMEONE_HERE = contractChange("someone-here");
+const WAITING = contractChange(FILES_WAITING);
 
 /** A Mac approver's own Touch ID or password; a Windows PC's signer lends no confirmation. */
 function macAuthentication(host: MacApproverHost | undefined) {
@@ -349,6 +359,8 @@ export class ViewBackend {
   private readonly pairedClipboard: PairedClipboard | undefined;
   private pairedCopyView: SecretsView | undefined;
   private readonly cardsHeard = new HeardCards((cards) => this.approver.shown(cards));
+  /** The card files this Mac's own work keeps; none for a Mac that runs no work. */
+  private readonly keptCopies: KeptCopies | undefined;
   private readonly joined: JoinedHome;
   private readonly record: Joined;
   /**
@@ -369,6 +381,12 @@ export class ViewBackend {
   /** The pushes a replaying welcome sent again are still arriving. */
   private replaying = false;
   private disposed = false;
+  private readonly terminalsLink: TerminalsLink = {
+    name: () => this.homeName(),
+    changes: () => this.link.state().homeChanges,
+    inReach: () => this.link.state().contact === "in-reach",
+    ask: (channel, args) => this.link.invoke(channel, args),
+  };
   private readonly unsubLocalTailscale?: () => void;
   private readonly unfollowNetwork?: () => void;
   private readonly privateNetwork: () => boolean;
@@ -376,6 +394,7 @@ export class ViewBackend {
   private inFront = false;
   /** Whether someone is at this Mac, as its program last read it (`here`). */
   private someoneHere: boolean | null = null;
+  private waitingPages: WaitingPage[] = [];
   /** The fold was asked on this view (`foldOnce`). */
   private folded = false;
   /**
@@ -396,6 +415,8 @@ export class ViewBackend {
   private heardListed = false;
   /** The link's last word was that Can control is off, so only a new refusal is heard. */
   private controlRefused = false;
+  /** The home was in reach at the last word, so a window hears when its terminals come or go. */
+  private reached = false;
   /** What the other Mac's list says of this Mac's work: whether it is in reach, and why not. */
   private workThere: { inReach: boolean; workSetup?: DeviceWorkSetup } | null = null;
   /** This app catching up with the other Mac's version (docs/view.md, "Following the home's version"). */
@@ -436,6 +457,10 @@ export class ViewBackend {
       },
       { background: () => this.background, disposed: () => this.disposed },
     );
+    const { workDir } = options;
+    this.keptCopies = workDir
+      ? new KeptCopies((task) => placedTaskFolders(join(workDir, "tasks"), task).cards)
+      : undefined;
     this.pictures = new HomePictures((channel, args) => this.link.invoke(channel, args));
     this.pages = new HomePages({
       invoke: async (channel, args) => {
@@ -703,6 +728,7 @@ export class ViewBackend {
         // The first mate there forgot it with the last connection.
         if (this.inFront) this.sayFront(true);
         if (this.someoneHere !== null) this.sayHere(this.someoneHere);
+        this.sayWaiting();
         this.followedLook.followLook();
         void this.followedLook.readPanels();
         void this.approver.refresh();
@@ -901,6 +927,12 @@ export class ViewBackend {
         (look) => this.followedLook.ownLook(look, []),
       )) as InvokeResponse<C>;
     if (OWN_APP.has(channel)) return (await this.ownApp(channel, rawArgs)) as InvokeResponse<C>;
+    // A computer that runs no work opens its own terminals in this window, whatever its link does.
+    const ownTerminal =
+      this.record.grant.kind === "mac"
+        ? undefined
+        : this.options.ownTerminals?.answer(channel, rawArgs, this.terminalsLink);
+    if (ownTerminal) return (await ownTerminal) as InvokeResponse<C>;
     if (viewer && isBrowserWatchChannel(channel))
       return (await this.browsers.view(channel, rawArgs, viewer)) as InvokeResponse<C>;
     if (channel === "inf:secrets:action" && this.pairedClipboard?.copied && this.pairedCopyView) {
@@ -925,6 +957,10 @@ export class ViewBackend {
     }
     if (!isViewInvokeChannel(channel))
       throw new Error(`${channel} is answered only on ${HOME.the}.`);
+    if (channel === "inf:cards:file") {
+      const kept = await this.keptHere(...parseInvokeRequest("inf:cards:file", rawArgs));
+      if (kept) return kept as InvokeResponse<C>;
+    }
     // An Allow on a Secrets use is this Mac's own signed answer, never a press there.
     if (
       channel === "inf:cards:act" &&
@@ -1092,6 +1128,7 @@ export class ViewBackend {
         if (copied) this.pairedCopyView = answer as SecretsView;
       }
       const named = namedHere(channel, answer, name);
+      this.cardsHeard.answered(channel, named);
       // The window's first drawing is shaped as a push's: a use card offers only this Mac's answers,
       // a setup card carries this Mac's code and Confirm here, a key bring card where to set it up.
       return (
@@ -1100,6 +1137,21 @@ export class ViewBackend {
     } catch (caught) {
       throw namedHereError(caught, name);
     }
+  }
+
+  /**
+   * A piece of a card's file from the copy this Mac's own work keeps, for a
+   * card that carries it as this window last heard: every Save and View reads
+   * through here, so none asks the home for bytes this Mac has. Undefined,
+   * and the home is asked.
+   */
+  private async keptHere(
+    cardId: string,
+    fileId: string,
+    offset: number,
+  ): Promise<CardFilePiece | undefined> {
+    const file = this.keptCopies && this.cardsHeard.file(cardId, fileId);
+    return file && this.keptCopies?.piece(file, offset);
   }
 
   /**
@@ -1241,6 +1293,25 @@ export class ViewBackend {
     });
   }
 
+  /**
+   * What waits in this program's reply fields (../filesWaiting.ts), nothing
+   * for a first mate the windows do not show. Said again at each welcome, an
+   * empty list included: this program may have started again without them.
+   */
+  waiting(pages: WaitingPage[]): void {
+    const nothingNew = pages.length === 0 && this.waitingPages.length === 0;
+    this.waitingPages = pages;
+    if (!nothingNew) this.sayWaiting();
+  }
+
+  /** A first mate from before the request is not told, and its other screens show no line. */
+  private sayWaiting(): void {
+    if (this.disposed || !listsChange(this.link.state().homeChanges, WAITING)) return;
+    this.link.invoke("inf:cards:waiting", [this.waitingPages]).catch(() => {
+      // Out of reach: the next welcome says it again.
+    });
+  }
+
   /** A first mate from before the request is not told, and its phone pushes as it did. */
   private sayFront(inFront: boolean): void {
     if (this.disposed || !listsChange(this.link.state().homeChanges, WINDOW_FRONT)) return;
@@ -1331,6 +1402,9 @@ export class ViewBackend {
       return;
     }
     if (state.contact === "in-reach") this.foldOnce(state);
+    const reached = state.contact === "in-reach";
+    if (reached !== this.reached) this.options.broadcast("inf:terminals", {});
+    this.reached = reached;
     // A replay cut short ends with the connection; the next welcome says again.
     if (state.contact === "lost" || state.contact === "closed") this.replaying = false;
     const refused = state.controlOff === true && !this.controlRefused;

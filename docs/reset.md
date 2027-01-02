@@ -47,6 +47,8 @@ A reset starts in three places, each confirmed by the person at this computer:
 - **Settings → General**, the row above.
 - **The screens shown when Infinitary cannot open**: the saved-data refusal, when the folder holds data from a newer version (`docs/saved-data-compatibility.md`), Windows' three owner-only refusals (others can read the folder, Windows could not check who can, or making it owner-only did not finish), and the could-not-start screen below.
   The refusals of a folder an older name left behind and of a move in progress offer no reset, since a reset there would delete what the person is still moving.
+  Neither does a start whose temporary folder does not work or that cannot read a saved file,
+  since the saved work may be healthy (`docs/saved-data/temporary-folder.md`).
 - **The reset command**, `<app> reset`, below.
 
 The screens and the command reset with no first mate running (`resetWithoutFirstMate`, `src/main/reset/withoutFirstMate.ts`): the program clears what it reaches outside the folder, writes the mark, ends every program still holding a file in the folder and restarts, so the next start wipes the folder as after the row.
@@ -57,7 +59,13 @@ A reset that is not confirmed goes back to the screen and says nothing was reset
 
 ### Infinitary could not start
 
-A window start on its own folder counts itself in `<folder>.start-attempts`, beside the folder and never in it (`src/main/reset/startAttempts.ts`), once it holds the folder's lock; the count goes once a window is ready to show or the first mate or the view started.
+A window start on its own folder counts itself in `<folder>.start-attempts`,
+beside the folder and never in it (`src/main/reset/startAttempts.ts`),
+once it holds the folder's lock;
+the count goes once a window is ready to show,
+the first mate or the view started,
+or the first mate a command runs welcomed the window.
+A start that fails before that says why and ends, which lets the folder go (`readyStartFailed`, `src/main/startFailed.ts`), and stays counted.
 A start that finds two earlier starts that never got that far shows Infinitary could not start instead of trying again (`showCouldNotStart`, `src/main/reset/couldNotStart.ts`), with Try again, which clears the count and starts the app once more, Reset Infinitary, and Quit, which leaves the count so the next start shows the screen again.
 A start with no window, a move and a run beside a command count nothing, a person's own Quit at a startup question (Linux git or sandbox, Windows Git setup) clears the count, and a reset deletes the count with the folder.
 
@@ -66,6 +74,7 @@ A start with no window, a move and a run beside a command count nothing, a perso
 `<app> reset` (`src/main/reset/command.ts`) resets this computer's Infinitary from a terminal, for a computer whose window never opens.
 It asks the system's own confirmation of the person at this computer and wipes the folder at once, then says Infinitary opens on the welcome screen next time.
 It refuses, changing nothing, where the system has no confirmation to ask, as on an isolated or chosen folder, so a shell an agent drives can never pass it; while Infinitary runs on the folder, whose own row resets it; and when the person does not confirm.
+Where no temporary folder works, so nothing can hold the folder's lock, it names the folder and the reason instead of saying Infinitary is open.
 
 ## Before it quits
 
@@ -173,6 +182,7 @@ Nothing answers a waiting computer while no first mate runs on this computer.
 Only a run on the person's own folder of a flavor reaches any of these, each by this flavor's own names (`src/main/reset/outside.ts`):
 
 - **The password store**: every slot of the flavor's Secrets, its standby lock (with the key a computer that runs work seals its code-host sign-ins with) and, on a Mac, its approval key, removed through the same native custody that keeps them (`SecretCustody.remove`).
+  So is the key to the person's own Chrome, which has a name of its own (`OWN_CHROME_KEY_NAMES`).
   On Linux this includes the flavor’s TPM credential files outside the data folder, the pending selection and any keyring copy, even one superseded while the keyring was locked.
   Left there, Secrets beside the fresh folder would open as tampered ("Starting over", `docs/secrets.md`).
   A locked or unreachable store is left for the next start.

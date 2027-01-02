@@ -30,6 +30,7 @@ import type {
   Unpushed,
 } from "@shared/workCopies";
 import { commitSchema } from "@shared/workIdentity";
+import { background } from "../background";
 import {
   type CheckedFile,
   type ComputerCopiesSide,
@@ -38,7 +39,12 @@ import {
   type FileCheck,
   retireCopy,
 } from "../computers/copies";
-import { type ClosedCopy, retireClosedCopy, type StayingCopy } from "../computers/copyClose";
+import {
+  type ClosedCopy,
+  notInPlace,
+  retireClosedCopy,
+  type StayingCopy,
+} from "../computers/copyClose";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError, contractChange, listsChange } from "../connection/contractChanges";
 import { runtimeRefusal } from "../environments/runtimeFacts";
@@ -46,6 +52,7 @@ import { writePiece } from "../files/pieces";
 import { mountsSaid } from "../folderMounts";
 import { KeyedTurns } from "../keyedTurns";
 import { type AppPaths, crewmatePlacedDir } from "../paths";
+import { noteProgress, noteStep } from "../session/requestLimit";
 import { TaskService } from "../tasks/taskService";
 import { bundleRef, commitOf, takeBundle } from "../workspace/bundles";
 import { CopyInUse } from "../workspace/copyInUse";
@@ -53,6 +60,7 @@ import { changingCopy, copyReading, knownCopyReading } from "../workspace/copyRe
 import { ForgeAuthRequiredError, OrganizationBlocksError } from "../workspace/forgeAuth";
 import { git } from "../workspace/git";
 import { arrivingBranchTaken, type LandingCheck } from "../workspace/landingRehearsal";
+import type { MovedCopyEnd } from "../workspace/ownCopy";
 import type { ApprovedVersion } from "../workspace/stackedBase";
 import {
   defaultTaskBranch,
@@ -60,6 +68,7 @@ import {
   taskOfBranch,
   unmarkTaskBranch,
 } from "../workspace/taskBranches";
+import type { CopyRun } from "../workspace/taskClone";
 import {
   checkedOutRefFor,
   type DependencyInstall,
@@ -191,6 +200,8 @@ const WORKING_COPY_SHAPE = contractChange("working-copy-shape");
 const WORKING_COPY_IN_USE = contractChange("working-copy-in-use");
 /** A computer takes a task of a project the home keeps on itself, from a seed (`local-project-seed.md`). */
 const LOCAL_PROJECT_SEED = contractChange("local-project-seed");
+/** It ends a container's copy it is making when the task is stopped (`stop-working-copy.md`). */
+const STOP_WORKING_COPY = contractChange("stop-working-copy");
 
 export class PreparationUnknown extends Error {}
 /** A project with no origin another computer could clone (`originOf`): its history crosses as a seed. */
@@ -213,6 +224,8 @@ export class PlacedCopies {
   private readonly saidLeftover = new Set<string>();
   /** Working copies the feed said a program there is using, by computer and task: said once. */
   private readonly saidInUse = new Set<string>();
+  /** Folders there the feed said are not their task's copy, by computer and task: said once. */
+  private readonly saidNotInPlace = new Set<string>();
   /** Closed tasks whose kept copy a contact listed: listed once while this Mac runs, as its own are at boot. */
   private readonly listedKept = new Set<string>();
 
@@ -244,7 +257,9 @@ export class PlacedCopies {
   /**
    * Asks the computer for the task's working copy: the project cloned there
    * once from where it lives, then a working copy on the task's branch. The
-   * feed says when it cloned the project.
+   * feed says when it cloned the project. A container's task is made a whole
+   * copy of the project there, which `run` ends and hears of as of one made
+   * here (docs/helper/a-stop-while-it-copies.md).
    */
   async prepare(
     deviceId: string,
@@ -252,6 +267,7 @@ export class PlacedCopies {
     repoId: string | null,
     base?: WorkingCopyBase,
     named?: string,
+    run?: CopyRun,
   ): Promise<PlacedCopy> {
     const name = this.options.deviceName(deviceId);
     const committed = this.options.tasks.get(taskId)?.placement?.snapshot;
@@ -319,9 +335,20 @@ export class PlacedCopies {
     );
     const account = project ? workingCopyAccount(this.options, deviceId, repoId) : {};
     const runsIn = workingCopyRunsIn(this.options, deviceId, taskId);
-    let answer: WorkOrderResponse<"inf:working-copy:prepare">;
-    try {
-      answer = await this.ask(deviceId, "inf:working-copy:prepare", [
+    const stops =
+      runsIn.runsIn &&
+      listsChange(this.options.devices.version(deviceId)?.changes, STOP_WORKING_COPY)
+        ? run
+        : undefined;
+    // A stopped preparation made nothing to answer for: the next Start asks for one anew.
+    const endIfStopped = () => {
+      if (!stops?.signal?.aborted) return;
+      if (committed)
+        this.options.tasks.placement.releasePlacement(taskId, committed.orderId, "ended");
+      throw stops.signal.reason;
+    };
+    const asked = () =>
+      this.ask(deviceId, "inf:working-copy:prepare", [
         {
           orderId: routeOrder,
           task: taskId,
@@ -342,12 +369,18 @@ export class PlacedCopies {
           ...runsIn,
         },
       ]);
+    let answer: WorkOrderResponse<"inf:working-copy:prepare">;
+    try {
+      stops?.signal?.throwIfAborted();
+      answer = await (stops ? this.untilStopped(deviceId, taskId, stops, asked) : asked());
     } catch (caught) {
+      endIfStopped();
       throw new PreparationUnknown(
         `${name} could not confirm this task's working copy: ${messageOf(caught)}`,
         { cause: caught },
       );
     }
+    if ("refused" in answer) endIfStopped();
     // The host where the project lives wants that computer's own sign-in:
     // the refusal stays typed, so the task waits for the sign-in there and
     // starts by itself once the computer reports it (docs/forge.md, "A
@@ -393,6 +426,35 @@ export class PlacedCopies {
       branch: answer.branch,
       ...(answer.acquired ? { acquired: answer.acquired } : {}),
     };
+  }
+
+  /**
+   * Runs `copy`, a preparation or an open there, and asks the computer to end it once `signal`
+   * aborts. Its own answer says how it ended, so one that finished first is the start's to go on with.
+   */
+  untilStopped<T>(
+    deviceId: string,
+    task: string,
+    { signal, during = (copy) => copy() }: CopyRun,
+    copy: () => Promise<T>,
+  ): Promise<T> {
+    return during(async () => {
+      const stop = () =>
+        background.start(
+          "stop-copy-there",
+          this.ask(deviceId, "inf:working-copy:stop", [{ task }]).catch((caught: unknown) =>
+            // i18n-exempt: the developer log
+            this.options.log(`no stop reached ${task}'s working copy there: ${messageOf(caught)}`),
+          ),
+        );
+      if (signal?.aborted) stop();
+      else signal?.addEventListener("abort", stop, { once: true });
+      try {
+        return await copy();
+      } finally {
+        signal?.removeEventListener("abort", stop);
+      }
+    });
   }
 
   /** Refresh an existing ordinary copy before a new turn, not a turn already running. */
@@ -666,6 +728,7 @@ export class PlacedCopies {
    * a stale or missing branch before briefing its successor.
    */
   bringBranchHome(taskId: string, strict = false, branch?: string): Promise<string | undefined> {
+    noteStep("waiting for the last read of the task's branch to end"); // i18n-exempt: a step served to the crew
     return this.serial(taskId, async () => {
       const record = this.options.tasks.get(taskId);
       const deviceId = record?.deviceId;
@@ -909,26 +972,29 @@ export class PlacedCopies {
       },
       retire: async (taskId, kept) => {
         let mounts: UnremovedMounts | undefined;
+        let left: true | undefined;
         try {
-          mounts = await this.retireThere(deviceId, {
+          ({ mounts, left } = await this.retireThere(deviceId, {
             orderId: `retire:${taskId}`,
             task: taskId,
             kept,
             sayMounts: true,
-          });
+          }));
         } catch (caught) {
           // A link that went proves nothing about the copy: the next contact tries again.
           if (caught instanceof DeviceOutOfReachError || caught instanceof CopyInUse) throw caught;
           throw new CopyKeptThere(messageOf(caught));
         }
         if (mounts) throw new CopyKeptThere(englishOf(mountsSaid(mounts)), mounts);
+        return left && "folder-left";
       },
       checkFiles: (taskId, files) => this.checkFiles(deviceId, taskId, files),
       discard: async (taskId) => {
         this.refuseDiscard(deviceId);
-        await this.ask(deviceId, "inf:working-copy:retire", [
+        const answer = await this.ask(deviceId, "inf:working-copy:retire", [
           { orderId: `discard:${taskId}`, task: taskId, kept: null, discard: true },
         ]);
+        return "left" in answer && answer.left ? "folder-left" : undefined;
       },
     };
   }
@@ -1266,7 +1332,7 @@ export class PlacedCopies {
   }
 
   /** Removes what a move left on the computer it left (`PlacedMoves.retireMoved`). */
-  retireMoved(deviceId: string, taskId: string, stay: number): Promise<string | undefined> {
+  retireMoved(deviceId: string, taskId: string, stay: number): Promise<MovedCopyEnd> {
     return this.moves.retireMoved(deviceId, taskId, stay);
   }
 
@@ -1316,6 +1382,7 @@ export class PlacedCopies {
     branch?: string,
     landed?: (sha: string) => Promise<void>,
   ): Promise<string | null> {
+    noteStep("asking the computer the task runs on for its commits"); // i18n-exempt: a step served to the crew
     const have = await this.haves(repoDir, taskId);
     const made = await this.ask(deviceId, "inf:working-copy:bundle", [
       { task: taskId, ref, have, ...(branch === undefined ? {} : { branch }) },
@@ -1379,6 +1446,7 @@ export class PlacedCopies {
         branch === undefined
           ? await bundledName(repoDir, file, taskId, ref, to)
           : `refs/heads/${branch}`;
+      noteStep("checking the commits that arrived"); // i18n-exempt: a step served to the crew
       await this.landing(taskId, async () => {
         await takeBundle(repoDir, file, bundle, from, receive, sha);
         await finish();
@@ -1408,6 +1476,7 @@ export class PlacedCopies {
       if (piece.size !== size || piece.offset !== held || piece.data.length === 0)
         throw new Error("The bundle changed there while it was being read.");
       ({ held } = await writePiece(file, piece, "bundle"));
+      noteProgress();
     }
   }
 
@@ -1498,6 +1567,16 @@ export class PlacedCopies {
     if (retired.outcome === "kept") throw new Error(retired.reason);
     if (retired.outcome === "removed" && retired.kept)
       this.options.log(`${taskId}'s leftover work there is saved here at ${keptRefFor(taskId)}`);
+    // The feed says it, since a leftover copy may have no task record here to note it on.
+    const place = `${deviceId}:${taskId}`;
+    if (retired.left && !this.saidNotInPlace.has(place)) {
+      this.saidNotInPlace.add(place);
+      this.options.broadcastEvent({
+        type: "firstmate_note",
+        ...saidLine(notInPlace({ name: this.options.deviceName(deviceId) })),
+        taskId,
+      });
+    }
     const placement = this.options.tasks.get(taskId)?.placement;
     if (placement)
       this.options.tasks.placement.releasePlacement(taskId, placement.snapshot.orderId, "ended");
@@ -1575,18 +1654,19 @@ export class PlacedCopies {
   /**
    * Has the working copy deleted there; throws `CopyInUse` while a program
    * there is using it, and answers its mounts when they keep it and
-   * `sayMounts` asked.
+   * `sayMounts` asked, and `left` when the folder there was not the task's
+   * copy.
    */
   private async retireThere(
     deviceId: string,
     order: { orderId: string; task: string; kept: string | null; sayMounts?: true },
-  ): Promise<UnremovedMounts | undefined> {
+  ): Promise<{ mounts?: UnremovedMounts; left?: true }> {
     const asks = listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_IN_USE);
     const answer = await this.ask(deviceId, "inf:working-copy:retire", [
       { ...order, ...(asks ? { tellInUse: true as const } : {}) },
     ]);
     if ("refused" in answer) throw new CopyInUse(answer.reason);
-    return answer.mounts;
+    return answer;
   }
 
   /** Says once while this Mac runs that programs there are using these copies, which stay whole. */

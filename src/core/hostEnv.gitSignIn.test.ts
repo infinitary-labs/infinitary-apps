@@ -122,12 +122,13 @@ async function setup(signedIn: Map<string, { user: string; token: string }>, por
   return { home, globalConfig };
 }
 
-function lsRemote(
+async function lsRemote(
   port: number,
   globalConfig: string,
   home: string,
-  key: NodeJS.ProcessEnv = withTaskGitKey(undefined, "task-1")?.env ?? {},
+  given?: NodeJS.ProcessEnv,
 ) {
+  const key = given ?? (await withTaskGitKey(undefined, "task-1"))?.env ?? {};
   return new Promise<{ code: number | null; stderr: string; env: NodeJS.ProcessEnv }>((resolve) => {
     const env = {
       // A host git reaches itself, unrouted, trusts the stand-in's certificate.
@@ -238,7 +239,7 @@ describe("a developer script started from a task's shell", () => {
         GIT_CONFIG_NOSYSTEM: "1",
         GIT_SSL_NO_VERIFY: "1",
       }),
-      withTaskGitKey(undefined, "task-1"),
+      await withTaskGitKey(undefined, "task-1"),
     );
     // The script is a process the shell started: it holds the shell's
     // environment and opens no route of its own.

@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { mkdir, rename, writeFile } from "node:fs/promises";
 import {
   createServer as createHttpServer,
   request as httpRequest,
@@ -255,6 +256,8 @@ export class GitEndpoint {
     { facts: RepositoryFacts["defaultBranch"]; at: number }
   >();
   private created: Created;
+  /** The last write of `created`, which the next one waits behind so the newest lands last. */
+  private saving: Promise<void> = Promise.resolve();
   private closed = false;
 
   private constructor(
@@ -263,6 +266,8 @@ export class GitEndpoint {
     readonly address: string,
     private readonly server: Server,
     keys: GitKeys,
+    /** The key every child that is no task's shell carries, written before the endpoint opens. */
+    private readonly fetchFile: string,
   ) {
     this.keys = keys;
     this.created = this.readCreated();
@@ -284,6 +289,7 @@ export class GitEndpoint {
     // A clone of a large repository keeps one request open for a long time.
     server.requestTimeout = 0;
     server.headersTimeout = 60_000;
+    let fetchFile: string;
     try {
       await new Promise<void>((resolve, reject) => {
         server.once("error", reject);
@@ -292,30 +298,32 @@ export class GitEndpoint {
           resolve();
         });
       });
+      fetchFile = await keys.fetchOnly();
     } catch (error) {
+      server.close();
       keys.close();
       throw error;
     }
     const { port } = server.address() as AddressInfo;
-    endpoint = new GitEndpoint(options, `http://${LOOPBACK}:${port}`, server, keys);
+    endpoint = new GitEndpoint(options, `http://${LOOPBACK}:${port}`, server, keys, fetchFile);
     return endpoint;
   }
 
-  /** A task's key file, which its shell names in `INFINITARY_GIT_KEY`. */
-  taskKey(taskId: string): string {
+  /** A task's key file, which its shell names in `INFINITARY_GIT_KEY`, once it is written. */
+  taskKey(taskId: string): Promise<string> {
     return this.keys.task(taskId);
   }
 
   /** The key every child that is no task's shell carries (`hostEnv`): it only fetches. */
   fetchKey(): string {
-    return this.keys.fetchOnly();
+    return this.fetchFile;
   }
 
-  /** A key for one operation of the app's own git, closed by `done`. */
+  /** A key for one operation of the app's own git, closed by `done`, once its file is written. */
   operationKey(
     refs: ReadonlySet<string> | "any",
     operation: string,
-  ): { file: string; done: () => void } {
+  ): Promise<{ file: string; done: () => void }> {
     return this.keys.operation(refs, operation);
   }
 
@@ -327,7 +335,7 @@ export class GitEndpoint {
     taskId: string,
     branches: CreatedBranches,
     lifetimeMs: number,
-  ): { file: string; done: () => string[] } {
+  ): Promise<{ file: string; done: () => string[] }> {
     return this.keys.cleanup(taskId, branches, lifetimeMs);
   }
 
@@ -418,18 +426,33 @@ export class GitEndpoint {
     }
   }
 
+  /**
+   * Keeps `created` on the disk off the main thread, since a new file can
+   * wait there for as long as the system holds it (a swap file growing).
+   * Only the next open reads the file; this run answers from memory. Each
+   * write takes the branches as they are when it is asked, behind the last.
+   */
   private writeCreated(): void {
-    try {
-      mkdirSync(dirname(this.options.createdFile), { recursive: true, mode: 0o700 });
-      const scratch = `${this.options.createdFile}.${randomBytes(4).toString("hex")}`;
-      writeFileSync(scratch, JSON.stringify(this.created), { mode: 0o600 });
-      renameSync(scratch, this.options.createdFile);
-    } catch (error) {
-      // i18n-exempt: git's own replies and the health log, read by crewmates and in English
-      this.options.log(
-        `git endpoint: could not keep the branches tasks created (${(error as Error).message})`,
-      );
-    }
+    const text = JSON.stringify(this.created);
+    const file = this.options.createdFile;
+    this.saving = this.saving.then(async () => {
+      const scratch = `${file}.${randomBytes(4).toString("hex")}`;
+      try {
+        await mkdir(dirname(file), { recursive: true, mode: 0o700 });
+        await writeFile(scratch, text, { mode: 0o600 });
+        await rename(scratch, file);
+      } catch (error) {
+        // i18n-exempt: git's own replies and the health log, read by crewmates and in English
+        this.options.log(
+          `git endpoint: could not keep the branches tasks created (${(error as Error).message})`,
+        );
+      }
+    });
+  }
+
+  /** Resolves once every write of the branches tasks created asked so far has ended. */
+  saved(): Promise<void> {
+    return this.saving;
   }
 
   private refuse(

@@ -558,6 +558,11 @@ export class ComputerBrowsers {
     return this.channel.grantAppTools(task, appTools, appHome);
   }
 
+  /** Resolves once the task's key file is written here, and rejects when it could not be. */
+  written(task: string): Promise<void> {
+    return this.channel.written(task);
+  }
+
   /** The task's conversation closed for good here: its browser goes, and its command answers nothing more. */
   close(task: string): void {
     this.unwatch(task);

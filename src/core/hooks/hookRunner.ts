@@ -113,7 +113,7 @@ export async function runHook(
   // A hook runs for its task, so its git pushes as the task's shell would.
   const env = hostEnv({
     CLAUDE_PROJECT_DIR: context.cwd,
-    ...withTaskGitKey(undefined, context.owner)?.env,
+    ...(await withTaskGitKey(undefined, context.owner))?.env,
   });
   let absent: string | undefined;
   if (windows && typeof run === "string")

@@ -692,14 +692,14 @@ async function byCrew(
     helper: "/unused",
     hosts: () => [],
     resetHosts: () => [],
-    taskKey: () => "/unused",
+    taskKey: async () => "/unused",
     fetchKey: () => "/unused",
-    operationKey: () => ({ file: "/unused", done: () => {} }),
+    operationKey: async () => ({ file: "/unused", done: () => {} }),
   });
   try {
-    const shell = await shellForFolderRemotes(withTaskGitKey(undefined, "task"), cwd);
+    const shell = await shellForFolderRemotes(await withTaskGitKey(undefined, "task"), cwd);
     since();
-    const inside = environmentGitRoute("task")?.parameters.join(" ");
+    const inside = (await environmentGitRoute("task"))?.parameters.join(" ");
     const env =
       where === "here"
         ? withTaskShell(hostEnv(), shell)

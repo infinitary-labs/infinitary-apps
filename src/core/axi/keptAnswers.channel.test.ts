@@ -49,6 +49,7 @@ async function copyPutBy(spawner: HostChildSpawner = forkChildProcess(fixture.en
       },
     },
   });
+  await channel.written("task-a");
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const copy = run(granted, ["get", "home:~/Documents/clips.csv"]);
   await copying.promise;

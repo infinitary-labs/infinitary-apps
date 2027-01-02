@@ -122,6 +122,7 @@ const PHONE_CARD_FILES = [
   "scripts/generate-phone-cards.ts",
   "scripts/phone-card-modules.ts",
   "scripts/phone-card-modules.generated.json",
+  "scripts/phone-script-limit.ts",
   "tsconfig*.json",
   "src",
   "ios/Infinitary/CardRuntime",

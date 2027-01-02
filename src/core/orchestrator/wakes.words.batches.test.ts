@@ -582,7 +582,7 @@ const CASES: WordsCases<OwnBatchWakeKind> = {
         },
       },
       words:
-        'Every check has ended at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, where batch #31 (https://github.com/acme/meter/pull/31), which your task repairs, is held. Failed: "Desktop checks / unit-tests" ("Desktop checks / Run again · unit-tests", named after it, passed); "journeys". Cancelled: "lint". Did not pass at first and passed when run again: "build". A project may run failed tests again inside the failed check or in a check of its own, so read those results too. It stays held until you answer, and a fix of yours that waits in line for the next batch does not move it. Answer as the batch-repair skill says with infinitary-change-axi check batch: passed naming 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0 when every failed test passed on a rerun there, otherwise a fix, a send-back, or the failed checks run again.',
+        'Every check has ended at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, where batch #31 (https://github.com/acme/meter/pull/31), which your task repairs, is held. Failed: "Desktop checks / unit-tests" (with a like name: "Desktop checks / Run again · unit-tests" passed); "journeys". Cancelled: "lint". Did not pass at first and passed when run again: "build". A project may run failed tests again inside the failed check or in a check of its own. A like name does not say which tests a check ran, so read what ran there before you count it as a rerun. It stays held until you answer, and a fix of yours that waits in line for the next batch does not move it. Answer as the batch-repair skill says with infinitary-change-axi check batch: passed naming 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0 when every failed test passed on a rerun there, otherwise a fix, a send-back, or the failed checks run again.',
     },
     {
       // Its version carries changes sent back, so it never merges.
@@ -598,7 +598,7 @@ const CASES: WordsCases<OwnBatchWakeKind> = {
         },
       },
       words:
-        'Every check has ended at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, where batch #31 (https://github.com/acme/meter/pull/31), which your task repairs, is held. Failed: "unit-tests". A project may run failed tests again inside the failed check or in a check of its own, so read those results too. It waits for a declared fix after changes were sent back, so account for these results in that fix.',
+        'Every check has ended at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, where batch #31 (https://github.com/acme/meter/pull/31), which your task repairs, is held. Failed: "unit-tests". A project may run failed tests again inside the failed check or in a check of its own. A like name does not say which tests a check ran, so read what ran there before you count it as a rerun. It waits for a declared fix after changes were sent back, so account for these results in that fix.',
     },
     {
       // A batch of one has no repair but its own change's crewmate.
@@ -617,7 +617,7 @@ const CASES: WordsCases<OwnBatchWakeKind> = {
         },
       },
       words:
-        'Every check has ended at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, where batch #31 (https://github.com/acme/meter/pull/31), which carries only your change, is held. Failed: "unit-tests"; "lint" ("Run again · lint", named after it, timed out). A project may run failed tests again inside the failed check or in a check of its own, so read those results too. It stays held until you answer: fix a failure your change caused in a new version, or, when every failed test passed on a rerun at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, declare that version with infinitary-change-axi check batch passed.',
+        'Every check has ended at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, where batch #31 (https://github.com/acme/meter/pull/31), which carries only your change, is held. Failed: "unit-tests"; "lint" (with a like name: "Run again · lint" timed out). A project may run failed tests again inside the failed check or in a check of its own. A like name does not say which tests a check ran, so read what ran there before you count it as a rerun. It stays held until you answer: fix a failure your change caused in a new version, or, when every failed test passed on a rerun at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, declare that version with infinitary-change-axi check batch passed.',
     },
     {
       // The early run with the declared fix holds nothing of its own, and says the same.
@@ -633,7 +633,7 @@ const CASES: WordsCases<OwnBatchWakeKind> = {
         },
       },
       words:
-        'Every check has ended at 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e, which is held batch #31 (https://github.com/acme/meter/pull/31) at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0 plus your declared fix. Failed: "unit-tests". The batch stays held at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0. A project may run failed tests again inside the failed check or in a check of its own, so read those results too. Then repair the fix in a new version, still built on 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, and confirm its story with infinitary-change-axi open again; or, when every failed test passed on a rerun at 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e, declare that version with infinitary-change-axi check batch passed.',
+        'Every check has ended at 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e, which is held batch #31 (https://github.com/acme/meter/pull/31) at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0 plus your declared fix. Failed: "unit-tests". The batch stays held at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0. A project may run failed tests again inside the failed check or in a check of its own. A like name does not say which tests a check ran, so read what ran there before you count it as a rerun. Then repair the fix in a new version, still built on 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, and confirm its story with infinitary-change-axi open again; or, when every failed test passed on a rerun at 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e, declare that version with infinitary-change-axi check batch passed.',
     },
     {
       // The held batch's repair, another task, hears the same.

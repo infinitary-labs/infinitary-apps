@@ -3,7 +3,7 @@
  * first failure while other checks still run, so what ends later is kept with it, and the batch's
  * repair hears once when none runs any more. Pure steps over one reading and the saved record.
  */
-import type { BatchHold, BatchRecord } from "@shared/batches";
+import type { BatchHold, BatchRecord, OpenBatch } from "@shared/batches";
 import { ownCheckName, redChecks } from "@shared/checkNames";
 import { type ForgeCheckState, isRedCheckState, waitsToStart } from "@shared/checkSnapshot";
 import type { ForgeCheck, ForgeChecks } from "../forge";
@@ -11,7 +11,7 @@ import { hold } from "./heldBatch";
 import { heldChecks, redNames } from "./redChecks";
 import { type BatchItem, notStartedOn } from "./workflows";
 
-/** A failed check, with each other check there whose name ends with its own. */
+/** A failed check, with each other check there that is like it in name (`alikeInName`). */
 export type EndedCheck = { name: string; also: { name: string; state: ForgeCheckState }[] };
 
 /** What the checks of one version came to once none of them ran any more. */
@@ -26,12 +26,21 @@ function stillRuns(items: readonly ForgeCheck[], checks: ForgeChecks): boolean |
   return checks.complete === false || checks.problem || checks.notStarted ? undefined : false;
 }
 
-/** Each other check whose name ends with a failed one's own, in its worst state there. */
-function namedAfter(name: string, items: readonly ForgeCheck[]): EndedCheck["also"] {
-  const own = ` ${ownCheckName(name)}`;
+/**
+ * Each other check whose name is a failed one's with words added before its own name, on the same
+ * path, in its worst state there. Only a likeness of names: it may have run the same tests again
+ * or others, which whoever reads it finds out.
+ */
+function alikeInName(name: string, items: readonly ForgeCheck[]): EndedCheck["also"] {
+  const own = ownCheckName(name);
+  const path = name.slice(0, -own.length);
+  const alike = (other: string) =>
+    other.startsWith(path) &&
+    other.endsWith(` ${own}`) &&
+    !other.slice(path.length, -own.length).includes(" / ");
   const also = new Map<string, ForgeCheckState>();
   for (const item of items) {
-    if (item.name === name || item.state === "skipped" || !item.name.endsWith(own)) continue;
+    if (item.name === name || item.state === "skipped" || !alike(item.name)) continue;
     if (!isRedCheckState(also.get(item.name) ?? "success")) also.set(item.name, item.state);
   }
   return [...also].map(([other, state]) => ({ name: other, state }));
@@ -77,7 +86,7 @@ export function afterReading(
     ...(ended
       ? {
           end: {
-            failed: names.map((name) => ({ name, also: namedAfter(name, items) })),
+            failed: names.map((name) => ({ name, also: alikeInName(name, items) })),
             cancelled,
             recovered: everRed.filter((name) => passed.has(name)),
           },
@@ -111,4 +120,16 @@ export function holdForChecks(
     ...hold(record, { ...found, ...kept, at, head: open.head, reason: "checks" }),
     ...(end ? { end } : {}),
   };
+}
+
+/** The record with its held version's last end not told, so the next reading there finds it again. */
+export function endUntold(record: BatchRecord): BatchRecord {
+  if (!record.open?.hold) return record;
+  const { told: _told, ...hold } = record.open.hold;
+  return { ...record, open: { ...record.open, hold } };
+}
+
+/** Whether a combine left the batch held at the version it had before, as one that stops does. */
+export function heldStill(record: BatchRecord, before: Pick<OpenBatch, "head">): boolean {
+  return record.open?.hold !== undefined && record.open.head === before.head;
 }

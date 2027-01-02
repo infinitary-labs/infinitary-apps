@@ -25,6 +25,14 @@ const EXPORT: BatchChange = {
   body: "- A report exports as CSV.",
   at: 2_000,
 };
+const OTHER: BatchChange = {
+  taskId: "t-chart",
+  branch: "fm/task-chart",
+  head: "b7c6d5e4f3a2918070f6e5d4c3b2a1908f7e6d5c",
+  title: "feat(chart): draw a report's totals",
+  body: "- A report's totals are drawn as bars.",
+  at: 3_000,
+};
 /** The repair's own change, declared the held batch's fix and built on its held version. */
 const FIX: BatchChange = {
   taskId: "t-fix",
@@ -121,6 +129,31 @@ describe("the end of a held batch's checks", () => {
     expect(names().slice(2)).toEqual([[["lint"], ["unit-tests"]]]);
   });
 
+  // Intent: the review of this change. "linux / test" and "windows / test" run different tests, so
+  // neither is listed beside the other; only a check on the same path that adds words is.
+  it("lists beside a failed check only those on its path whose names add words to its own", async () => {
+    const { home, read } = await batchOf(PARSER, EXPORT);
+    await read(
+      failed("linux / test"),
+      failed("lint"),
+      passed("linux / Run again · test"),
+      passed("windows / test"),
+      passed("windows / Run again · test"),
+      passed("windows / lint"),
+    );
+    expect(home.heard.checksEnded).toMatchObject([
+      {
+        failed: [
+          {
+            name: "linux / test",
+            also: [{ name: "linux / Run again · test", state: "success" }],
+          },
+          { name: "lint", also: [] },
+        ],
+      },
+    ]);
+  });
+
   it("waits for a whole reading, and a reading cut short later tells nothing twice", async () => {
     const { home, read } = await batchOf(PARSER, EXPORT);
     home.host.checksProblem = "GitHub could not provide all check runs: 502";
@@ -170,6 +203,45 @@ describe("the end of a held batch's checks", () => {
       { head, awaits: true, failed: [{ name: "unit-tests" }, { name: "lint" }] },
     ]);
     expect(home.open()).toMatchObject({ head, hold: { head } });
+  });
+
+  // Intent: the review of this change. An approved fix joins at the reading that ends the checks,
+  // so a combine that cannot go up must not take that end with it.
+  it.each([
+    { what: "its approved fix waits" },
+    { what: "its fix is approved after a send-back that waits for it", sends: FIX.taskId },
+    { what: "a change sent back without a fix leaves it to combine again", sends: null },
+  ])("is told when a combine stops because an approval ended: $what", async ({ sends }) => {
+    const { home, head, read } = await batchOf(PARSER, EXPORT, OTHER);
+    await read(failed("unit-tests"), running("lint"));
+    home.approvals.delete(EXPORT.taskId);
+    await home.pass();
+    if (sends !== undefined)
+      await home.batches.answer(
+        REPO,
+        { action: "send-back", head, changes: [{ taskId: OTHER.taskId, reason: "it fails" }] },
+        sends ?? undefined,
+        FIX.taskId,
+      );
+    if (sends !== null) {
+      await home.batches.declareFix(REPO, FIX.taskId, FIX.head);
+      home.approve(FIX);
+    }
+    await read(failed("unit-tests"), running("lint"));
+    expect(home.heard.checksEnded).toEqual([]);
+    const before = home.heard.pushes.length;
+    const ended = [failed("unit-tests"), failed("lint")];
+    await read(...ended);
+    await read(...ended);
+    expect(home.heard.checksEnded).toMatchObject([
+      { head, failed: [{ name: "unit-tests" }, { name: "lint" }] },
+    ]);
+    // Nothing went up: it is held where it was, with the fix still in line.
+    expect(home.heard.pushes).toHaveLength(before);
+    expect(home.open()).toMatchObject({ head, hold: { head, reason: "checks" } });
+    expect(home.record().line.map((entry) => entry.taskId)).toEqual(
+      sends === null ? [] : [FIX.taskId],
+    );
   });
 
   it("is told for the early run with the declared fix, once after its first failure was", async () => {

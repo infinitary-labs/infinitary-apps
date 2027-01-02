@@ -2,7 +2,8 @@
  * How a person reads a list of a project's checks (docs/forge.md, "The Batches panel"): short
  * names, checks of one kind together, and the red ones apart by how they ended. Everything here
  * works from the names a host gives, so no project's own words appear in it. Text served to a
- * model keeps every name whole and never comes through here.
+ * model keeps every name whole: it comes through here only to tell failed checks from cancelled
+ * ones and to find the checks alike in name (`redChecks`, `ownCheckName`).
  */
 
 /** More names than this are grouped by kind; up to it, each has a row of its own. */

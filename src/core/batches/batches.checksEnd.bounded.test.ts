@@ -18,7 +18,8 @@ import { type ChecksEnd, holdForChecks } from "./checksEnd";
 // (`holdForChecks`), for a batch that stays held whatever they read, and every sequence of up to
 // `PASSES` on the real `Batches` over its saved record and stand-in host, where a reading with
 // no failed check ends the hold. Each check reads running, failed or passed; a reading cut short
-// lists only the first.
+// lists only the first. The passes run twice more with a combine that stops after the first
+// reading, since a held change's approval ended: there nothing ends the hold, whatever is read.
 
 const STEPS = 5;
 const PASSES = 3;
@@ -78,6 +79,45 @@ const EXPORT: BatchChange = {
   at: 2_000,
 };
 
+/** The repair's own change, declared the held batch's fix. */
+const FIX: BatchChange = {
+  taskId: "t-fix",
+  branch: "fm/task-fix",
+  head: "3c2b1a0918f7e6d5c4b3a2918070f6e5d4c3b2a1",
+  title: "fix(export): read dates through the parser's new form",
+  body: "- The export reads dates as the parser now writes them.",
+  at: 7_000,
+};
+const CHART: BatchChange = {
+  taskId: "t-chart",
+  branch: "fm/task-chart",
+  head: "b7c6d5e4f3a2918070f6e5d4c3b2a1908f7e6d5c",
+  title: "feat(chart): draw a report's totals",
+  body: "- A report's totals are drawn as bars.",
+  at: 3_000,
+};
+
+/** What the batch's combines do after the first reading. */
+const COMBINES = [
+  "with no fix",
+  "with an approved fix no combine can carry",
+  "with the fix a send-back waits for, which no combine can carry",
+] as const;
+
+/** From now on a held change's approval has ended, so no combine goes up with the approved fix. */
+async function stopCombines(home: ReturnType<typeof setup>, head: string, sentBack: boolean) {
+  home.approvals.delete(EXPORT.taskId);
+  if (sentBack)
+    await home.batches.answer(
+      REPO,
+      { action: "send-back", head, changes: [{ taskId: CHART.taskId, reason: "it fails" }] },
+      FIX.taskId,
+      FIX.taskId,
+    );
+  await home.batches.declareFix(REPO, FIX.taskId, FIX.head);
+  home.approve(FIX);
+}
+
 describe("the end of a held batch's checks, in every order of readings", () => {
   it("is heard once for each end while the batch stays held", async () => {
     const home = setup();
@@ -110,9 +150,14 @@ describe("the end of a held batch's checks, in every order of readings", () => {
     expect(ends).toBeGreaterThan(0);
   });
 
-  it.each(HOLDING.map((first) => ({ name: words([first]), first })))(
-    "is heard on the batch's own passes after $name, and merges nothing a failed check holds",
-    async ({ first }) => {
+  it.each(
+    COMBINES.flatMap((combine) =>
+      HOLDING.map((first) => ({ name: words([first]), first, combine })),
+    ),
+  )(
+    "is heard on the batch's own passes after $name, $combine, and merges nothing a failed check holds",
+    async ({ first, combine }) => {
+      const stops = combine !== COMBINES[0];
       const broken: string[] = [];
       let cases = 0;
       const play = async (sequence: readonly Reading[]) => {
@@ -120,6 +165,7 @@ describe("the end of a held batch's checks, in every order of readings", () => {
         const home = setup();
         home.approve(PARSER);
         home.approve(EXPORT);
+        if (combine === COMBINES[2]) home.approve(CHART);
         await home.pass();
         home.host.ready("clean");
         const { head } = home.open();
@@ -131,7 +177,7 @@ describe("the end of a held batch's checks, in every order of readings", () => {
           home.host.checksProblem = reading.whole ? undefined : "GitHub answered 502";
           await home.pass();
           // With no failed check read, the hold ends; the next failed one holds it anew.
-          const red = named(reading.items, "failure").length > 0;
+          const red = stops || named(reading.items, "failure").length > 0;
           if (!red) told = undefined;
           seen = red ? [...seen, reading] : [];
           const expected = red ? heard(seen, told) : undefined;
@@ -139,12 +185,13 @@ describe("the end of a held batch's checks, in every order of readings", () => {
           const got = home.heard.checksEnded.map(said);
           if (JSON.stringify(got) !== JSON.stringify(expected ? [expected] : []))
             broken.push(`${words(sequence)}: heard ${JSON.stringify(got)}`);
-          const green = reading.whole && named(reading.items, "success").length === 2;
+          const green = !stops && reading.whole && named(reading.items, "success").length === 2;
           if (home.host.merges.length > 0 !== green) broken.push(`${words(sequence)}: merged`);
           const hold = home.batches.record(REPO).open?.hold;
           if (red && (hold?.head !== head || hold.reason !== "checks"))
             broken.push(`${words(sequence)}: no longer held`);
           if (green) return;
+          if (stops && seen.length === 1) await stopCombines(home, head, combine === COMBINES[2]);
         }
       };
       const all = (length: number): Reading[][] =>

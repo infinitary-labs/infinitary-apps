@@ -30,9 +30,9 @@ const ended = (state: string) => (state === "success" ? "passed" : state.replace
 
 function results({ failed, cancelled, recovered }: BatchChecksEndedFacts): string {
   const named = failed.map(({ name, also }) => {
+    const others = also.map((other) => `"${other.name}" ${ended(other.state)}`);
     // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-    const others = also.map((other) => `"${other.name}", named after it, ${ended(other.state)}`);
-    return `"${name}"${others.length ? ` (${others.join("; ")})` : ""}`;
+    return `"${name}"${others.length ? ` (with a like name: ${others.join("; ")})` : ""}`;
   });
   const quoted = (names: string[]) => names.map((name) => `"${name}"`).join(", ");
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
@@ -52,7 +52,7 @@ export function renderBatchChecksEnded(facts: BatchChecksEndedFacts): string {
   const answer = `${appTool("check_change")} batch`;
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
   const reruns =
-    "A project may run failed tests again inside the failed check or in a check of its own, so read those results too.";
+    "A project may run failed tests again inside the failed check or in a check of its own. A like name does not say which tests a check ran, so read what ran there before you count it as a rerun.";
   if (facts.trial) {
     const { held, fix } = facts.trial;
     // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")

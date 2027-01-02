@@ -4211,9 +4211,12 @@ when a whole reading shows no check running,
 and again only once a check ran again or came to another result (`afterReading`,
 `src/core/batches/checksEnd.ts`);
 a reading cut short tells nothing and forgets nothing.
-It names every failed check with each other check there named after it, such as one that ran its tests again, the cancelled ones, and those that failed earlier and passed since (`BatchHold.everRed`).
+It names every failed check, the cancelled ones, and those that failed earlier and passed since (`BatchHold.everRed`).
+Beside a failed check it names each check on the same path whose name adds words before the failed one's own, which a check that runs its tests again often does (`alikeInName`):
+a likeness of names, so the wake says to read what ran there before counting it as a rerun.
 It reaches the repair's crewmate also while its own approved fix waits in line,
 since the hold keeps that line closed,
+and while a combine that stops leaves the batch held at that version, as one does once a held change's approval ended (`heldStill`),
 and it answers and releases nothing:
 the batch stays held until the repair answers or its checks pass.
 For the same reason a run the repair watches wakes it when it passes, which any other resting crewmate reads as a timeline line (`repairsHeldBatch`, `src/core/orchestrator/ownBatches.ts`).

@@ -1,4 +1,5 @@
 import type { Card, CardMessage } from "@shared/cards";
+import { cardVersionOf } from "@shared/cardVersion";
 import * as m from "@shared/i18n/messages.generated";
 import { IN_BROWSER_ATTRIBUTE, PLATFORM_ATTRIBUTE } from "@shared/platform";
 import { SMALLEST_WINDOW } from "@shared/smallestWindow";
@@ -6,6 +7,7 @@ import { TERMINAL_HERE_OP, TERMINAL_HOME_ID } from "@shared/terminalStep";
 import { expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { useShellStore } from "../../src/renderer/src/app/store";
+import { showCardSection } from "../../src/renderer/src/cards/cardSection";
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import {
@@ -210,9 +212,9 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   expect(face().querySelector("iframe")).toBe(words);
 
   // Section: a turn is two halves of --dur-med, and turned again in either one it goes back from where it stands.
-  const whole = Number.parseFloat(
-    window.getComputedStyle(document.documentElement).getPropertyValue("--dur-med"),
-  );
+  // The page's packed styles write its 360ms as .36s (scripts/browser-copy.ts).
+  const whole = 360;
+  document.documentElement.style.setProperty("--dur-med", ".36s");
   const first = await heldTurn(line());
   expect(first.effect?.getTiming().duration).toBe(whole / 2);
   let stood = width();
@@ -242,6 +244,7 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   expect(width()).toBeCloseTo(stood, 2);
   await turnedTo("face");
   expect(back()).toBeNull();
+  document.documentElement.style.removeProperty("--dur-med");
 
   // Section: a reply that lands marks the line and never turns the card; the back shows it, and then nothing is new.
   says("crewmate", "Both rules are read whole now.");
@@ -422,6 +425,32 @@ test("a card's replies are on its back on a phone, and only the person turns it"
   }
   // The held default also moves focus into the body, to the question.
   await expect.poll(() => document.activeElement).toBe(face().querySelector("iframe"));
+
+  // Section: a question's step and Go to a section find their place on a card that stands edge-on as on a flat one.
+  const body = face().querySelector("[data-card-body]") as HTMLElement;
+  const asking = useShellStore.getState().cards.find((each) => each.id === merge.id) as Card;
+  for (const show of [
+    () => inShown('[data-card-back] [data-card-question-step="next"]').click(),
+    () =>
+      void showCardSection({
+        cardId: merge.id,
+        version: cardVersionOf(asking),
+        section: { kind: "question", name: "Where?", nth: 1, of: 1 },
+      }),
+  ]) {
+    await userEvent.click(button("Chat"));
+    await turnedTo("back");
+    body.scrollTop = 0;
+    show();
+    await Promise.resolve();
+    const turn = held(0.98);
+    expect(width()).toBeLessThan(0.1);
+    await expect
+      .poll(() => body.scrollTop / (body.scrollHeight - body.clientHeight))
+      .toBeGreaterThan(0.5);
+    turn.play();
+    await turnedTo("face");
+  }
 
   // Section: Run here opens its terminal on the face, with the keyboard in it.
   bridge.answer("inf:keyboard:terminal", { ok: true });

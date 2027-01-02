@@ -21,6 +21,7 @@ import { prefersReducedMotion } from "../character/reducedMotion";
 import { IconButton, useRestLabel } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useWholeWords } from "../design/core/wholeWords";
+import { motionEase, motionToken } from "../design/motion";
 import { SpokenMark } from "../design/voice/CallControls";
 import { useConversationReads } from "./conversationVisit";
 import { useCommandKeys } from "./keyHints";
@@ -241,12 +242,11 @@ export function MateMark({ working }: { working: boolean }) {
     const at = (((Number(turning.currentTime) || 0) % MARK_TURN_MS) / MARK_TURN_MS) * 360;
     turning.cancel();
     if (prefersReducedMotion()) return;
-    const style = getComputedStyle(mark);
     mark.animate(
       [{ rotate: `${at}deg` }, { rotate: `${Math.ceil(at / MARK_REST_DEG) * MARK_REST_DEG}deg` }],
       {
-        duration: Number.parseFloat(style.getPropertyValue("--dur-med")) || 0,
-        easing: style.getPropertyValue("--ease-out").trim() || "ease-out",
+        duration: motionToken(mark, "--dur-med"),
+        easing: motionEase(mark),
       },
     );
   }, [working]);
@@ -1004,10 +1004,9 @@ export function LastTurn() {
         );
       const was = tops.current.get(at);
       if (was === undefined || was === top || prefersReducedMotion()) continue;
-      const style = getComputedStyle(node);
       node.animate([{ translate: `0 ${was - top}px` }, { translate: "0 0" }], {
-        duration: Number.parseFloat(style.getPropertyValue("--dur-med")) || 0,
-        easing: style.getPropertyValue("--ease-out").trim() || "ease-out",
+        duration: motionToken(node, "--dur-med"),
+        easing: motionEase(node),
       });
     }
     earlierTops.current = tops.current;

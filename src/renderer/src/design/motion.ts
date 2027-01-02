@@ -4,10 +4,13 @@ import { type RefObject, useLayoutEffect, useRef, useState } from "react";
  * Reading the motion tokens where a move happens (design skill, Motion;
  * `tokens/effects.css`). Durations come back in ms, distances in px and
  * scales as plain numbers; an absent token reads 0. Under reduced motion the
- * shared rule zeroes every duration, so a move that reads 0 is a cut.
+ * shared rule zeroes every duration, so a move that reads 0 is a cut. The
+ * browser page's packed styles write 360ms as .36s, the same length.
  */
 export function motionToken(el: Element, name: string): number {
-  return Number.parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0;
+  const value = getComputedStyle(el).getPropertyValue(name).trim();
+  const amount = Number.parseFloat(value) || 0;
+  return /[\d.]s$/.test(value) ? amount * 1000 : amount;
 }
 
 /** The entrance curve, the glide (`--ease-out`). */

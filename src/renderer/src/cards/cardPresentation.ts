@@ -1,4 +1,5 @@
 import { type RefObject, useCallback, useLayoutEffect, useRef } from "react";
+import { motionToken } from "../design/motion";
 
 /** Retarget within the original entrance window, never add another full duration. */
 export function remainingEntrance(deadline: number, now: number): number {
@@ -254,7 +255,7 @@ export function useCardPresentation(
     }
     const wasWaiting = held.waiting;
     held.waiting = false;
-    const duration = Number.parseFloat(getComputedStyle(shell).getPropertyValue("--dur-med")) || 0;
+    const duration = motionToken(shell, "--dur-med");
     const now = performance.now();
     const remaining = remainingEntrance(held.deadline, now);
     const active = held.animation !== null && remaining > 0;

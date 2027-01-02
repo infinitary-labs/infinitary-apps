@@ -12,9 +12,11 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
+import { readFlat } from "../app/cardFace";
 import { useShellStore } from "../app/store";
 import { coveredEdges, moveWords } from "../design/cards/phoneCard";
 import { focusWithRing } from "../design/focus";
+import { motionToken } from "../design/motion";
 import { bringIntoView } from "./cardFind";
 
 export type RevealBody = (offer: string, start: number, keyboard: boolean) => Promise<boolean>;
@@ -42,8 +44,7 @@ function scrollRevision(
   settled: () => void = () => {},
 ): void {
   scrolling.get(scroller)?.();
-  const value = getComputedStyle(scroller).getPropertyValue("--dur-med").trim();
-  const duration = (Number.parseFloat(value) || 0) * (value.endsWith("ms") ? 1 : 1000);
+  const duration = motionToken(scroller, "--dur-med");
   const from = scroller.scrollTop;
   const to = Math.max(0, Math.min(top, scroller.scrollHeight - scroller.clientHeight));
   if (!duration) {
@@ -85,15 +86,14 @@ export function revealInCard(
   const card = element.closest<HTMLElement>("[data-response-card]");
   const scroll = card?.querySelector<HTMLElement>("[data-card-body]");
   if (!scroll) return false;
-  const rect = element.getBoundingClientRect();
+  const [rect, edge] = readFlat(element, () => [
+    element.getBoundingClientRect(),
+    scroll.getBoundingClientRect().top,
+  ]);
   const scale = element.offsetWidth ? rect.width / element.offsetWidth : 1;
   const context = Number.parseFloat(getComputedStyle(scroll).getPropertyValue("--space-6")) || 24;
   const y =
-    scroll.scrollTop +
-    rect.top -
-    (scroll.getBoundingClientRect().top + coveredEdges(scroll).above) +
-    top * scale -
-    context;
+    scroll.scrollTop + rect.top - (edge + coveredEdges(scroll).above) + top * scale - context;
   scrollRevision(scroll, y, admitted, settled);
   if (keyboard && !(element instanceof HTMLIFrameElement)) {
     element.tabIndex = -1;

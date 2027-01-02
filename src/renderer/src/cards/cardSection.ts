@@ -2,6 +2,7 @@ import type { CardSection } from "@shared/cardSectionName";
 import { drawnSection, matchInSection, sectionTop } from "@shared/cardSectionView";
 import type { Card } from "@shared/cards";
 import { cardVersionOf } from "@shared/cardVersion";
+import { readFlat, showCardFace } from "../app/cardFace";
 import { cardReadyForCommands } from "../app/cardStage";
 import { listRests, shownEntry } from "../app/stack";
 import { useShellStore } from "../app/store";
@@ -111,7 +112,7 @@ function sightOf(frame: HTMLIFrameElement): number {
   const scroller = frame.closest<HTMLElement>("[data-card-body]");
   if (!scroller) return 0;
   const scale = frame.offsetWidth
-    ? frame.getBoundingClientRect().width / frame.offsetWidth || 1
+    ? readFlat(frame, () => frame.getBoundingClientRect().width) / frame.offsetWidth || 1
     : 1;
   const margin = Number.parseFloat(getComputedStyle(scroller).getPropertyValue("--space-6")) || 24;
   const { above, below } = coveredEdges(scroller);
@@ -163,6 +164,8 @@ export async function showCardSection(wanted: SectionWanted): Promise<SectionSho
     await openOverList(wanted.cardId, entry);
     if (!here()) return CHANGED;
   }
+  // A phone's card turns to its face first, where its sections are.
+  showCardFace(wanted.cardId);
   const words = wanted.words?.trim();
   const read = words ? await controller.findRead() : undefined;
   if (!here()) return CHANGED;

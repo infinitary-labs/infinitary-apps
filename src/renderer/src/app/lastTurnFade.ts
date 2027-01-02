@@ -1,4 +1,5 @@
 import type { LastTurn } from "@shared/lastTurn";
+import { motionToken } from "../design/motion";
 
 /**
  * The last turn's reading clock (docs/composer.md "The last turn"). One
@@ -40,9 +41,10 @@ function clearTimer(): void {
 /** How long the dissolve takes: `--dur-slow`, which reduced motion cuts to zero. */
 export function fadeDurationMs(): number {
   if (typeof document === "undefined") return 700;
-  const raw = getComputedStyle(document.documentElement).getPropertyValue("--dur-slow").trim();
-  const ms = Number.parseFloat(raw);
-  return Number.isFinite(ms) ? ms : 700;
+  const root = document.documentElement;
+  return getComputedStyle(root).getPropertyValue("--dur-slow")
+    ? motionToken(root, "--dur-slow")
+    : 700;
 }
 
 function beginFade(): void {

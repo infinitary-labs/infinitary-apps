@@ -198,6 +198,13 @@ import Observation
     @ObservationIgnored private var homeSaysCalls = false
     /// The home tells every device which call is on (`call-on-another-device`).
     @ObservationIgnored private var homeSaysCallNow = false
+    /// The phone's microphone for the message boxes and a card's reply, whose words the first mate's computer writes
+    /// (docs/composer.md, "Words spoken on a phone").
+    public let dictation = PhoneDictation()
+    /// The home writes a phone's words (`phone-dictation`).
+    @ObservationIgnored private var homeWritesSpeech = false
+    /// The pushes of its state heard so far, as `callNowPushes` counts a call's.
+    @ObservationIgnored private var dictationPushes = 0
     /// The pushes of that call heard so far: an answer that left before one is older than it, and is dropped.
     @ObservationIgnored private var callNowPushes = 0
     /// The home keeps where a call's voice plays in its trace (`call-output`).
@@ -499,6 +506,7 @@ import Observation
         var firstmate: PhoneFirstmateWords?
         var computers: [PhoneComputerPresence]?
         var callNow: PhoneCallNow?
+        var dictation: PhoneDictationView?
         /// The replayed pushes panels hear, handed to them in one call once the replay is read.
         var panelPushes: [PhonePanelPush] = []
     }
@@ -586,6 +594,12 @@ import Observation
         call.heardNow(now)
     }
 
+    private func readDictation() async throws {
+        let heard = dictationPushes
+        guard let view = PhoneDictationView.read(try await request(.phoneDictation, as: PhoneJSON.self)), heard == dictationPushes else { return }
+        dictation.heard(view)
+    }
+
     /// A connection that ends while the computer is about to restart is the restart; one that comes back ends it, and
     /// the update is read again, so what the phone says next is what the computer answers.
     private func noteHomeContact(was: String) {
@@ -598,6 +612,7 @@ import Observation
             if homeWorksOutOwnThemes { Task { [weak self] in try? await self?.readOwnThemes() } }
             if homeSaysCalls { Task { [weak self] in try? await self?.readCallsOffered() } }
             if homeSaysCallNow { Task { [weak self] in try? await self?.readCallNow() } }
+            if homeWritesSpeech { dictation.reached(); Task { [weak self] in try? await self?.readDictation() } }
             if homeSharesCards || homeCountsLinkInput { Task { [weak self] in await self?.readCardLinks() } }
             return
         }
@@ -686,7 +701,7 @@ import Observation
     private func clearContent() {
         computers = []
         held = nil; boardAwaitsRead = false; _ = moving.drain()
-        asks.clear(); call.heardNow(nil)
+        asks.clear(); call.heardNow(nil); dictation.heard(PhoneDictationView())
         syncedCards = []; activity = []; syncedBoard = nil; syncedTurn = nil; notice = nil; firstmate = PhoneFirstmateWords(); firstmateFolding = false
         syncedThreads = [:]; pastCards = []; showCardID = nil; raisedCardID = nil; raisedTaskID = nil; threadRevisions = [:]; seenCards = []
         stripPage = nil; stripReadAt = nil; stripFocus = nil; conversationReadable = true
@@ -750,6 +765,7 @@ import Observation
         if let words = fold.firstmate { tell(words) }
         if let computers = fold.computers { self.computers = computers }
         if let now = fold.callNow { call.heardNow(now) }
+        if let view = fold.dictation { dictation.heard(view) }
         if !fold.panelPushes.isEmpty { onPanelPush?(fold.panelPushes) }
     }
 
@@ -789,7 +805,7 @@ import Observation
                 return try await self.ask(.draft, [.string(cardID), change])
             },
             canSend: { [weak self] in self?.homeKeepsDrafts == true && self?.canChange == true })
-        call.link = self
+        call.link = self; dictation.link = self
         call.recorded = { [weak self] in self?.recordedUntil ?? 0 }
         // An initializer's own writes run no observers, so the saved focus holds from the start (`PhoneProjectFocus.held`).
         settleHome()
@@ -1314,6 +1330,8 @@ import Observation
             if !homeSaysCalls { homeOffersCalls = false }
             homeSaysCallNow = homeChanges.contains(PhoneContract.callElsewhere)
             if !homeSaysCallNow { call.heardNow(nil) }
+            homeWritesSpeech = homeChanges.contains(PhoneContract.phoneDictation)
+            if !homeWritesSpeech { dictation.heard(PhoneDictationView()) }
             homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
             homeNamesSignIns = homeChanges.contains(PhoneContract.namedSignIns)
@@ -1407,6 +1425,11 @@ import Observation
                let now = (try? PhoneJSON.read(payload)).flatMap(PhoneCallNow.read) {
                 callNowPushes += 1
                 if holding { held?.callNow = now } else { call.heardNow(now) }
+            }
+            if homeWritesSpeech, frame["channel"] as? String == PhoneContract.phoneDictationPush, let payload = frame["payload"],
+               let view = (try? PhoneJSON.read(payload)).flatMap(PhoneDictationView.read) {
+                dictationPushes += 1
+                if holding { held?.dictation = view } else { dictation.heard(view) }
             }
             // The computer numbers its card link pushes like any other change (`src/core/cardLinks/homeCardLinks.ts`).
             if let channel = frame["channel"] as? String, channel == "inf:card-links" || channel == "inf:card-link-input",

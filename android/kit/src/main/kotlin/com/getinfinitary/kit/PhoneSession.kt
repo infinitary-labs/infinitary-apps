@@ -188,6 +188,10 @@ class PhoneSession(
     private val strip = PhoneSessionStrip(scope, { contact }, { generation }, { channel, args -> read(channel, args) },
         call::turned)
     init { call.recorded = { strip.recordedUntil } }
+    /** The phone's microphone for a field (docs/android.md, "Dictation that keeps listening"). */
+    val dictation: PhoneDictation by lazy {
+        PhoneDictation(scope, PhoneSessionDictationLink(::ask, { canChange && !isSample }, { dictation.heard(it) }, { _cards.value }, drafts))
+    }
     private val grouping = PhoneSessionCrewGrouping(scope, { contact }) { read(it) }
     private val sites = PhoneSessionPrivateSites(scope, { contact }) { read(it) }
     /**
@@ -321,6 +325,9 @@ class PhoneSession(
     private var homeSaysCallNow = false
     /** The pushes of that call heard so far: an answer that left before one is older than it, and is dropped. */
     private var callNowPushes = 0
+    /** The home writes the words this phone hears, and how many pushes of that were heard: an older answer is dropped. */
+    private var homeWritesSpeech = false
+    private var dictationPushes = 0
     /** The home keeps where a call's voice plays in its trace (`call-output`). */
     @Volatile private var homeTakesCallOutput = false
     /**
@@ -521,6 +528,7 @@ class PhoneSession(
         var firstmate: PhoneFirstmateWords? = null
         var computers: List<PhoneComputerPresence>? = null
         var callNow: PhoneCallNow? = null
+        var dictation: PhoneDictationView? = null
         /** Board deltas not yet applied: a run on one base folds with one sort (`PhoneBoard.applying(run)`). */
         val deltas = mutableListOf<PhoneBoardDelta>()
         /** The replay's panel pushes, which each page then hears in one call. */
@@ -827,6 +835,16 @@ class PhoneSession(
         }
         if (value == PhoneReach.InReach && was != value && homeSaysCallNow) scope.launch { readCallNow() }
         if (value == PhoneReach.InReach && was != value && (homeSharesCards || homeCountsLinkInput)) scope.launch { readCardLinks() }
+        if (value == PhoneReach.InReach && was != value) {
+            dictation.reached()
+            if (homeWritesSpeech) scope.launch { readDictation() }
+        }
+    }
+
+    private suspend fun readDictation() {
+        val heard = dictationPushes
+        val view = runCatching { PhoneDictationView.read(ask(PhoneRequest.`phoneDictation`)) }.onFailure { if (it is CancellationException) throw it }.getOrNull()
+        if (view != null && heard == dictationPushes) dictation.heard(view)
     }
 
     private suspend fun readCallNow() {
@@ -995,6 +1013,8 @@ class PhoneSession(
         if (!homeSaysCalls) _homeOffersCalls.value = false
         homeSaysCallNow = PhoneContract.callElsewhere in changes && !isSample
         if (!homeSaysCallNow) call.heardNow(null)
+        homeWritesSpeech = PhoneContract.phoneDictation in changes && !isSample
+        if (!homeWritesSpeech) dictation.heard(PhoneDictationView())
         _homeTakesChoiceAttachments.value = PhoneContract.choiceAttachments in changes
         _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
         homePreviewsRule = PhoneContract.automationPreviewRule in changes
@@ -1114,6 +1134,10 @@ class PhoneSession(
                 channel == PhoneRequest.`callNow`.raw && homeSaysCallNow -> PhoneCallNow.read(payload)?.let { now ->
                     callNowPushes += 1
                     if (holding) held?.callNow = now else call.heardNow(now)
+                }
+                channel == PhoneContract.phoneDictationPush && homeWritesSpeech -> PhoneDictationView.read(payload)?.let { view ->
+                    dictationPushes += 1
+                    if (holding) held?.dictation = view else dictation.heard(view)
                 }
                 channel == "inf:computers:presence" && sceneObservations -> PhoneComputerPresence.list(payload)?.let { list ->
                     if (holding) held?.computers = list else _computers.value = list
@@ -1279,6 +1303,7 @@ class PhoneSession(
         catchUp.firstmate?.let(::tell)
         catchUp.computers?.let { _computers.value = it }
         catchUp.callNow?.let(call::heardNow)
+        catchUp.dictation?.let(dictation::heard)
         if (catchUp.cardsChanged) {
             if (drafts.cards(syncedCards)) readDrafts()
             attention.observeCards(syncedCards)
@@ -1660,7 +1685,7 @@ class PhoneSession(
         waitingReads.wake()
         moving.drain()
         syncedCards = emptyList(); syncedThreads = emptyMap(); tapChanges.clear()
-        syncedBoard = null; asks.clear(); call.heardNow(null)
+        syncedBoard = null; asks.clear(); call.heardNow(null); dictation.heard(PhoneDictationView())
         attention.clear()
         _cards.value = emptyList(); _threads.value = emptyMap(); _pastCards.value = emptyList(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null; syncedTurn = null; _firstRun.value = null
         strip.clear()

@@ -34,6 +34,7 @@ describe("the first mate's computer writes words spoken on a phone", () => {
   let finishDownload = () => {};
   let downloads = 0;
   let refused = false;
+  let warmed = 0;
   const heard: number[] = [];
 
   /** A piece the stand-in helper hears as its number. */
@@ -66,7 +67,9 @@ describe("the first mate's computer writes words spoken on a phone", () => {
         },
         helper: {
           place: async () => "helper",
-          warmUp: async () => {},
+          warmUp: async () => {
+            warmed++;
+          },
           transcribe: async (sound) => {
             const number = Math.round((sound[0] ?? 0) * 32.768) - 1;
             heard.push(number);
@@ -121,6 +124,16 @@ describe("the first mate's computer writes words spoken on a phone", () => {
       offered: true,
       model: { ready: true },
     });
+  });
+
+  it("gets the speech helper ready when the phone's microphone opens, before any sound", async () => {
+    const before = heard.length;
+    expect(await phone.invoke("inf:phone-dictation:start", [])).toEqual({
+      offered: true,
+      model: { ready: true },
+    });
+    await waitFor(() => warmed === 1);
+    expect(heard).toHaveLength(before);
   });
 
   it("writes nothing with this computer's Dictation off, and says so", async () => {

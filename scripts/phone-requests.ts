@@ -81,6 +81,8 @@ export const requests = {
   callOutput: "inf:call:output",
   // The call that is on, whichever device holds it, which this phone shows and may end (docs/live-voice.md, "From a phone").
   callNow: "inf:call:now",
+  // Words the home writes from speech the phone heard, piece by piece (docs/composer.md, "Words spoken on a phone").
+  phoneDictation: "inf:phone-dictation:get", phoneDictationStart: "inf:phone-dictation:start", phoneDictationPiece: "inf:phone-dictation:piece",
   // A phone that has not chosen its own crew grouping starts from the computer's, once (docs/ios.md, "Grouping the crew").
   crewGrouping: "inf:settings:crew-grouping:get",
   // INF-6888's part 3: the person's own color themes worked out, which the phone draws under Yours (docs/themes.md).

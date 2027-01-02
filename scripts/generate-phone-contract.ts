@@ -130,6 +130,8 @@ try {
   const callsOfferedChange = "calls-offered";
   // The phone asks which call is on, and shows one on another device, only of a home that lists this change.
   const callElsewhereChange = "call-on-another-device";
+  // The phone asks whether its words can be written, and offers its microphone, only of a home that lists this change.
+  const phoneDictationChange = "phone-dictation";
   // The phone lists it, so its home says the picked voice is ready whichever provider it comes from.
   const liveVoiceSourcesChange = "live-voice-sources";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${liveVoiceSourcesChange}.md`))) throw new Error(`No contract change ${liveVoiceSourcesChange}`);
@@ -149,7 +151,7 @@ try {
   // The phone lists it, so its home names a call that ended on the account's limit as `limited`.
   const callEndLimitedChange = "call-end-limited";
   for (const change of [callVoiceMovesChange, callVoiceHeldPressesChange, callOutputChange, callVoiceCardIdsChange,
-    callVoiceSectionsChange, callBetweenPartsChange, callTurnsChange, callElsewhereChange, callEndLimitedChange])
+    callVoiceSectionsChange, callBetweenPartsChange, callTurnsChange, callElsewhereChange, callEndLimitedChange, phoneDictationChange])
     if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${change}.md`))) throw new Error(`No contract change ${change}`);
   const voiceMoves = await runner.import<typeof import("../src/shared/voiceMoves.ts")>(join(REPO_ROOT, "src/shared/voiceMoves.ts"));
   // The voice's English refusals: a word for each, and a function's sample words for its one argument. A refusal
@@ -165,7 +167,8 @@ try {
       : `    public static let ${name} = ${JSON.stringify(words)}`).join("\n")}\n}\n`;
   const { CALL_TURNS_KEPT } = await runner.import<typeof import("../src/shared/callShare.ts")>(join(REPO_ROOT, "src/shared/callShare.ts"));
   const callLive = "inf:call:live";
-  for (const push of [callLive, requests.callNow])
+  const phoneDictationPush = "inf:phone-dictation";
+  for (const push of [callLive, requests.callNow, phoneDictationPush])
     if (!contract.pushes[push]) throw new Error(`The home pushes no ${push}`);
   const firstmateTurn = "inf:firstmate:turn";
   if (!contract.pushes[firstmateTurn]) throw new Error(`The home pushes no ${firstmateTurn}`);
@@ -430,6 +433,8 @@ public enum PhoneContract {
     public static let changedCards = ${JSON.stringify(CARDS_DELTA_CHANNEL)}
     public static let callTurns = ${JSON.stringify(callTurnsChange)}
     public static let callElsewhere = ${JSON.stringify(callElsewhereChange)}
+    public static let phoneDictation = ${JSON.stringify(phoneDictationChange)}
+    public static let phoneDictationPush = ${JSON.stringify(phoneDictationPush)}
     public static let callTurnsKept = ${CALL_TURNS_KEPT}
     public static let callEndLimited = ${JSON.stringify(callEndLimitedChange)}
     public static let voiceCardActs: Set<String> = ${JSON.stringify(voiceMoves.VOICE_CARD_ACTS)}
@@ -738,7 +743,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     `    val cloudProviders = listOf(${CLOUD_PROVIDERS.map((id) => `${kt(id)} to ${kt(CLOUD_NAMES[id])}`).join(", ")})`,
     ...Object.entries({
       callsOffered: callsOfferedChange, liveVoiceSources: liveVoiceSourcesChange, callVoiceMoves: callVoiceMovesChange,
-      callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callVoiceSections: callVoiceSectionsChange, callBetweenParts: callBetweenPartsChange, cardsDelta: cardsDeltaChange, changedCards: CARDS_DELTA_CHANNEL, callTurns: callTurnsChange, callElsewhere: callElsewhereChange, callTurnsKept: CALL_TURNS_KEPT, callEndLimited: callEndLimitedChange, callLive, firstmateTurn, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
+      callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callVoiceSections: callVoiceSectionsChange, callBetweenParts: callBetweenPartsChange, cardsDelta: cardsDeltaChange, changedCards: CARDS_DELTA_CHANNEL, callTurns: callTurnsChange, callElsewhere: callElsewhereChange, phoneDictation: phoneDictationChange, phoneDictationPush, callTurnsKept: CALL_TURNS_KEPT, callEndLimited: callEndLimitedChange, callLive, firstmateTurn, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
       takeBackMessage: takeBackChange, ownThemesWorked: ownThemesChange, themeLooks: themeLooksChange, crewGrouping: crewGroupingChange, crewGroupingNone: crewGroupingNoneChange,
       automationSeveralTimes: automationSeveralTimesChange, automationPreviewRule: automationPreviewRuleChange, namedSignIns: namedSignInsChange,
       communityFind: communityFindChange, communityTabs: communityTabsChange,

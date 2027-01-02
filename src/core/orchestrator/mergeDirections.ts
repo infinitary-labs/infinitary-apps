@@ -426,7 +426,6 @@ export class MergeDirections {
         // An approval given with the use off had no question and no receipt for this version.
         return kept?.issuer === "autonomy" &&
           !kept.questionHead &&
-          kept.approvedHead === t.head &&
           kept.target.repoId === t.repo &&
           facts.projectMerges &&
           !facts.start &&
@@ -676,9 +675,9 @@ export class MergeDirections {
           : undefined,
         this.goesInto(record, review, requestBase, project),
       ]);
-      const current = this.host.tasks.get(record.id);
-      const now =
-        current && target(this.forApproval(current, review, again?.kept.approvedHead), review);
+      const latestTask = this.host.tasks.get(record.id);
+      const current = latestTask && this.forApproval(latestTask, review, again?.kept.approvedHead);
+      const now = current && target(current, review);
       if (this.pending.get(key) !== token || now?.head !== t.head || now.key !== t.key || !current)
         // i18n-exempt: the merge tool tells the crewmate to replace a stale offer
         throw new SupersededMergeOffer(

@@ -13,6 +13,7 @@ import { adoptCarefulHistory, detachedRepairAssessment } from "./carefulRepair";
 import { mergedReceipt, otherMergedFacts } from "./changeMerge";
 import type { KeptApproval } from "./keptApproval";
 import {
+  askedHead,
   candidateHead,
   isRepairStop,
   keptFeedLine,
@@ -21,7 +22,7 @@ import {
   keptStopSentNote,
   standingAuthorization,
 } from "./mergeAuthorization";
-import { approvalOwner, askedHead, offerHead } from "./mergeIssuerWords";
+import { approvalOwner, offerHead } from "./mergeIssuerWords";
 import { retryAfter, wakesFirstmate } from "./mergeWaits";
 import { pinnedRequestRepo } from "./publicationRepo";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
@@ -199,8 +200,9 @@ export class KeptMerge {
     // An approval the app kept from the merge card passes the one merge gate
     // again on every run (INF-2744): autonomy turned off, a crewmate's
     // asks-first or a hold ends it, and the merge is the captain's.
-    const reading = askedHead(authorization)
-      ? this.host.mergeDecision?.(record, authorization.review?.id, authorization.approvedHead)
+    const head = askedHead(authorization);
+    const reading = head
+      ? this.host.mergeDecision?.(record, authorization.review?.id, head)
       : undefined;
     if (reading === "checking") {
       this.putOff.add(taskId);
@@ -274,7 +276,7 @@ export class KeptMerge {
         undefined,
         {
           review: authorization.review?.id,
-          head: authorization.approvedHead,
+          head,
           decision: authorization.direction?.row,
         },
         { repoId, branch, head: candidateHead(authorization) },
@@ -291,11 +293,7 @@ export class KeptMerge {
         return true;
       }
       if (held) {
-        const now = this.host.mergeDecision?.(
-          record,
-          authorization.review?.id,
-          authorization.approvedHead,
-        );
+        const now = this.host.mergeDecision?.(record, authorization.review?.id, head);
         const asks = now && now !== "checking" && answerAsks(now) ? now : undefined;
         const { start } = asks ?? {};
         const permitsNone = start?.hold === "unpermitted" || start?.hold === "elsewhere";
@@ -884,7 +882,7 @@ export class KeptMerge {
         const front = standingAuthorization(record.delivery);
         return [...(front ? [front] : []), ...(front?.queued ?? [])].some((entry) => {
           if (entry.issuer === "captain") return false;
-          const reading = this.host.mergeDecision?.(record, entry.review?.id, entry.approvedHead);
+          const reading = this.host.mergeDecision?.(record, entry.review?.id, askedHead(entry));
           if (reading === "checking") {
             this.putOff.add(record.id);
             return false;

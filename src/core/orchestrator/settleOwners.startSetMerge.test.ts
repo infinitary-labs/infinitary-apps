@@ -15,7 +15,14 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
-import { APPROVED, approved, gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import {
+  APPROVED,
+  approved,
+  gitRepo,
+  REPAIRED,
+  repair,
+  repairTurn,
+} from "../../../tests/helpers/crewHarnessGit";
 import { recommend } from "../../../tests/helpers/mergeAuthor";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { declared, withdrawnFix } from "../batches/repairSet";
@@ -367,6 +374,43 @@ it.each(["declare and withdraw", "select another pull", "turn on", "turn off"])(
     expect(task().delivery).toMatchObject({ prNumber: 7, prBase: "main" });
   },
 );
+
+it("turns on the merge use at the covered repair, not the first approval or a later push", async () => {
+  const { h, read, task, run } = await waiting(true, true, "project", false, false);
+  const id = h.authorization()?.id;
+  expect(h.authorization()?.questionHead).toBeUndefined();
+  await repairTurn(h, async () => {
+    h.forge.headSha = REPAIRED;
+    await h.declare(repair("none"));
+  });
+  await vi.waitFor(() => expect(h.supervisor.settling.locks.holder(h.taskId)).toBeUndefined());
+  expect(h.authorization()).toMatchObject({
+    id,
+    status: "standing",
+    approvedHead: APPROVED,
+    lineage: [{ toHead: REPAIRED }],
+  });
+  const record = task();
+  if (!record.delivery) throw new Error("No delivery after the repair");
+  expect(record.delivery.headSha).toBe(REPAIRED);
+  read.turnOn();
+  const owner = h.supervisor.mergeDirections;
+  if (!owner) throw new Error("Missing merge use");
+  expect(owner.current(task(), undefined, APPROVED)).toMatchObject({ choice: "ask:author" });
+  expect(
+    owner.current(
+      { ...record, delivery: { ...record.delivery, headSha: "outside" } },
+      undefined,
+      "outside",
+    ),
+  ).toMatchObject({ choice: "ask:author" });
+  expect(owner.current(task(), undefined, REPAIRED)).toBeUndefined();
+  await run();
+  expect(h.authorization()).toMatchObject({ id, status: "standing" });
+  h.forge.states = ["success"];
+  await run();
+  await vi.waitFor(() => expect(h.forge.merges).toEqual([REPAIRED]));
+});
 
 it("ends a direction grant as soon as the merge use turns off", async () => {
   const { h, read } = await waiting(true, false, `d:${FIXES.id}`);

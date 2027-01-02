@@ -32,6 +32,7 @@ import type { RunBatchFacts } from "./deliveryWakes";
 import type { FirstmateAgent } from "./firstmateAgent";
 import type { KeptApproval } from "./keptApproval";
 import {
+  askedHead,
   candidateHead,
   coveredNextStep,
   outstandingGuidance,
@@ -40,7 +41,7 @@ import {
   standingApprovals,
   standingAuthorization,
 } from "./mergeAuthorization";
-import { approvalOwner, askedHead, NEW_MERGE_OFFER, offerHead } from "./mergeIssuerWords";
+import { approvalOwner, NEW_MERGE_OFFER, offerHead } from "./mergeIssuerWords";
 import type { PullComments } from "./pullComments";
 import { approvedWhere, stackReplayFor } from "./stackApproval";
 import { TICK_PERIOD_MS, type Ticker } from "./ticker";

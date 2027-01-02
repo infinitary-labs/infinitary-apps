@@ -4,9 +4,8 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { TRANSCRIPT_EVENT_KINDS } from "../tasks/crewTranscript";
 import { STARTED_RUN_KEY } from "../tasks/taskOrigin";
 import type { TaskService } from "../tasks/taskService";
-import { standingApprovals } from "./mergeAuthorization";
+import { askedHead, standingApprovals } from "./mergeAuthorization";
 import type { MergeDirections } from "./mergeDirections";
-import { askedHead } from "./mergeIssuerWords";
 
 /** What a start reads ahead with, where the host has it; without either, each change is read in its turn. */
 export type MergeReadsAhead = {

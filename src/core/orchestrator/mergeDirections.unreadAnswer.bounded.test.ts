@@ -7,7 +7,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
-import { recommend } from "../../../tests/helpers/mergeAuthor";
+import { forAuthor, recommend } from "../../../tests/helpers/mergeAuthor";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
@@ -161,6 +161,93 @@ it.each(["autonomy", "direction"] as const)(
 
 describe("upgrading a rated merge", () => {
   fakeCrewTimersEachTest();
+  it.each([true, false])(
+    "renews the batch change while another pull is selected: yes=%s",
+    async (yes) => {
+      const { h, owner, at, task, settle, status, crew } = meter();
+      try {
+        const record = task(false);
+        const { id, branch } = record();
+        h.tasks.turns.setSessionFile(id, `/tmp/${id}.jsonl`);
+        const offer = await forAuthor(owner, record(), CARD);
+        expect(offer.facts.batchDelivery).toBe(true);
+        const first = await owner.offer(
+          record(),
+          undefined,
+          CARD,
+          METER_RISK,
+          offer.yes(`d:${KINDS.id}`),
+        );
+        if (!first?.direction) throw new Error("Expected a direction grant");
+        const approval = standingApproval({
+          issuer: "direction",
+          approvedHead: HEAD,
+          target: {
+            ...standingApproval().target,
+            repoId: "meter",
+            owner: "octo",
+            branch,
+            prNumber: undefined,
+          },
+          direction: { ...first.direction, head: HEAD, row: first.row, cardId: "card-done" },
+        });
+        seedDelivery(h.tasks, id, { mergeAuthorization: approval });
+        const other = {
+          id: "batch",
+          number: 31,
+          host: "github.com",
+          kind: "github" as const,
+          owner: "octo",
+          name: "meter",
+          branch: "infinitary-batch/meter",
+          base: "main",
+          method: "squash" as const,
+          headSha: "another001",
+          title: "Batch",
+          at: Date.now(),
+        };
+        seedDelivery(h.tasks, id, {
+          mergeReviews: [other],
+          checkTarget: other,
+          prNumber: other.number,
+          prBase: other.base,
+          headSha: other.headSha,
+        });
+        at.direction = {
+          ...KINDS,
+          revision: KINDS.revision + 1,
+          text: `${KINDS.text} No skipped tests.`,
+        };
+        await settle(id);
+        await tick();
+        const request = record().delivery?.mergeAuthorization?.reassess?.id;
+        if (!request) throw new Error("Missing batch reassessment");
+        const answer = (a: import("@shared/authorMerge").AuthorMerge) =>
+          h.supervisor.crewmateCards.recommendAgain(id, request, a);
+        if (yes) {
+          await recommend(answer, `d:${KINDS.id}`);
+          expect(record().delivery?.mergeAuthorization).toMatchObject({
+            id: approval.id,
+            status: "standing",
+            direction: { revision: at.direction.revision, head: HEAD },
+          });
+          expect(record().delivery?.mergeAuthorization?.reassess).toBeUndefined();
+          expect(owner.current(record(), undefined, HEAD)).toMatchObject({
+            choice: `merge:d:${KINDS.id}`,
+          });
+          expect(record().delivery?.checkTarget?.number).toBe(other.number);
+        } else {
+          await answer({ autoMerge: false });
+          await endTurn(crew, id);
+          await settle(id);
+          expect(status(id)).toBe("invalidated");
+        }
+      } finally {
+        await h.supervisor.disposeAll();
+      }
+    },
+  );
+
   it.each(["autonomy", "direction"] as const)(
     "asks again on a rated %s approval across the update without accepting the old answer",
     async (issuer) => {

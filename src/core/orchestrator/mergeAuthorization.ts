@@ -293,6 +293,13 @@ export function candidateHead(authorization: MergeAuthorization): string {
   return TaskGraph.newestApproved(authorization);
 }
 
+/** The version a kept approval's directions are read at; none for one a person gave by their own click. */
+export function askedHead(approval: MergeAuthorization): string | undefined {
+  return (
+    offerHead(approval) ?? (approval.issuer === "captain" ? undefined : candidateHead(approval))
+  );
+}
+
 /**
  * Whether the approval's newest send-back still waits on its crewmate
  * (`MergeAuthorization.sentBack`): no repair was accepted after it and the

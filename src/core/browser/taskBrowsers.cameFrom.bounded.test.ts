@@ -1,3 +1,4 @@
+import type { TaskBrowserHandle } from "@shared/taskBrowser";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
@@ -282,7 +283,7 @@ describe("a kept sign-in is offered only where it covers the page and where the 
       expect(tab.inOwnChrome).toBeDefined();
       expect(factOf(h)).not.toHaveProperty("offer");
       if (!sentThrough) {
-        const { session, generation } = factOf(h);
+        const { session, generation } = factOf(h) as TaskBrowserHandle;
         await h.browsers.takeControl("t1", { session, generation });
         tab.current = login;
         await h.browsers.returnControl("t1", { session, generation });

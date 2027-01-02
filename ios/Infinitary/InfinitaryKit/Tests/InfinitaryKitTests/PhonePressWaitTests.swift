@@ -27,10 +27,12 @@ struct PhonePressWaitTests {
     @Test func everySharedCaseSendsWhatTheDesktopSends() throws {
         let fixture = try Self.fixture()
         #expect(fixture["waitMs"].numeric == PhoneSwipeDecideMotion.undoHoldSeconds * 1000)
-        var skipped: Set<String> = [], played = 0
+        var skipped: Set<String> = [], several = 0, played = 0
         for shared in fixture["cases"].list {
             let name = shared["name"].text ?? ""
             if Self.notOnAPhone.contains(name) { skipped.insert(name); continue }
+            // No phone presses several cards as one.
+            if shared["steps"].list.contains(where: { !$0["presses"].list.isEmpty }) { several += 1; continue }
             played += 1
             var hold = PhoneSwipeHold<String>()
             var rings: (token: UInt64, at: Double)?
@@ -72,7 +74,7 @@ struct PhonePressWaitTests {
             }
         }
         #expect(skipped == Self.notOnAPhone)
-        #expect(played == fixture["cases"].list.count - Self.notOnAPhone.count && played > 0)
+        #expect(played == fixture["cases"].list.count - Self.notOnAPhone.count - several && played > 0)
     }
 
     @Test func theSameChoicesWaitAsOnTheDesktop() throws {

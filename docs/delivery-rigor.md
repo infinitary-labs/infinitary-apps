@@ -1062,7 +1062,35 @@ The host never infers a stop from a wait on the captain and keeps no round count
    An effect's lifecycle records (started, succeeded, failed or unknown) are no new validation state, so they return nothing, while a new effect request, a new proof run and the captain's answer still return, except a run the proof read holds, which returns nothing at the version the reviewer already read unless an effect asked at that version waits for its clearance (`proofReadHold`).
    A report naming a check-back, or a turn's closing words while the builder's work still moves, returns nothing to the reviewer, even with a new commit, since its work still runs; the builder's next report without one returns its newest version once.
    So the builder puts progress in `note_progress` and reports a version ready without a check-back once it is committed, even while its own test run continues in the background (`REVIEW_HANDOFF_NEXT.fix`).
-   After a findings verdict, an unchanged report returns too, once per verdict, as the builder's answer at the same version, and the reviewer records a verdict on it (INF-9867), except while the decision is the captain's: the verdict holds an ask-user finding, the reviewer's question card is up, the builder's merge card is, the captain's merge click came after the verdict, or the builder closed, and the builder restates that answer after the captain's answer; `needs_firstmate` beside it still wakes the first mate for work only it routes.
+   After a findings verdict,
+   an unchanged report returns too,
+   once per verdict,
+   as the builder's answer at the same version,
+   and the reviewer records a verdict on it when it answers a finding (INF-9867),
+   except while the decision is the captain's:
+   the verdict holds an ask-user finding,
+   the reviewer's question card is up,
+   the builder's merge card is,
+   the captain's merge click came after the verdict,
+   or the builder closed,
+   and the builder restates that answer after the captain's answer;
+   `needs_firstmate` beside it still wakes the first mate for work only it routes.
+   A report that answers none of the findings,
+   such as a follow-up the builder filed or a status it was asked for,
+   says so with `leaves_findings`:
+   while the version,
+   evidence and validation state are the ones the verdict read and no answer of the captain's is new,
+   it returns to no reviewer,
+   the verdict and its routed fixes stand,
+   and the report does not count as the verdict's one returned answer.
+   New evidence at the same commit still goes to the reviewer with that field set, as a new commit does.
+   The builder makes that judgment, never the host, and a report without the field returns as an answer does.
+   A dispute marked that way by mistake still reaches the reviewer:
+   the first mate reads the report's words,
+   its wake asks it to steer the reviewer with an answer or dispute (`REVIEW_NEW_HEAD_NEXT.standing`),
+   and the reviewer's brief says that message takes a verdict.
+   Calls in one turn are one report, which holds the field only when each call passed it (`ReportIntake.recordExplicitReport`).
+   A reviewer that is handed such a report without the field records no review, and its verdict stands.
    A report answers only findings that had reached the builder when it wrote the report:
    one made earlier,
    such as mid-turn before the verdict or before the running turn read the fix handoff,
@@ -1083,10 +1111,9 @@ The host never infers a stop from a wait on the captain and keeps no round count
    The host matches findings by their typed id, so a reviewer that renames a finding it already sent is not caught; the served words name the rule instead.
    A later unchanged report against the same verdict,
    one written before that verdict's findings reached the builder,
+   one that says it answers none of them (`leaves_findings`),
    a blocked verdict's,
-   one naming a check-back,
-   or one closing a turn while the builder's work still moves,
-   at any version,
+   or, at any version, one naming a check-back or closing a turn while the builder's work still moves,
    starts no review turn and takes the ordinary report sort,
    whose wake says the host did not return it,
    so a dispute or prose blocker still reaches an owner;

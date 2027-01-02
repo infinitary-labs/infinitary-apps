@@ -209599,6 +209599,9 @@
                   "needsFirstmate": {
                     "type": "string"
                   },
+                  "leavesFindings": {
+                    "type": "boolean"
+                  },
                   "captainWordsFrom": {
                     "type": "string"
                   },

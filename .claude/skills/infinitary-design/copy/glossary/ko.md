@@ -334,7 +334,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | user (another user account on this computer) | 사용자 | "as {user}" is "{user}(으)로", as in "다른 사용자로 실행" |
 | version | 버전 | Replaces SHA and hash |
 | video generation, video (Settings > Intelligence list) | 동영상 생성, 동영상 | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
-| virtual machine (Runs in) | 가상 머신 | Tart and its systems keep their own names. |
+| virtual machine (Runs in) | 가상 머신 | Tart, its systems and Lima keep their own names. |
 | vote (on a shared card's options) | 투표, 표 | A count takes 표 with no space: "{count}표". |
 | waiting on others (sub-line under Working) | 다른 사람을 기다림 | |
 | Waiting on you (board lane) | 선장님을 기다림 | |

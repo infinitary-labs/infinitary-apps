@@ -22,10 +22,11 @@ const ANSWER_MS = FACT_MS + 5_000;
 /** How each app of this computer that the asker knows is now: the container apps, and `more`. */
 export function containerAppsHere(
   fact: (runtime: ContainerRuntime) => Promise<RuntimeFact>,
-  more?: GuestsToo,
+  more: GuestsToo | undefined,
 ): Promise<RuntimeFact[]> {
   const asked = CONTAINER_RUNTIMES.filter((runtime) => {
     if (isWindowsRuntime(runtime)) return more?.windows;
+    if (runtime === "lima") return more?.lima;
     return more || !isGuest(runtime);
   });
   return Promise.all(asked.map((runtime) => fact(runtime)));
@@ -41,7 +42,7 @@ export async function containerAppsOf(
   deviceId: string | null,
   options: {
     /** What the asker knows beside the container apps. */
-    more?: GuestsToo;
+    more?: GuestsToo | undefined;
     fact: (runtime: ContainerRuntime) => Promise<RuntimeFact>;
     work: Pick<WorkDevices, "ask" | "inReach" | "version">;
     timeoutMs?: number;
@@ -51,13 +52,15 @@ export async function containerAppsOf(
   if (deviceId === null) return containerAppsHere(fact, more);
   const changes = work.version(deviceId)?.changes;
   if (!work.inReach(deviceId) || !listsChange(changes, CONTAINER_APP_STATES)) return null;
-  // One that knows WSL and Hyper-V knows the guests too, which came first.
-  const asks =
-    more && listsChange(changes, runsInChange("tart-linux"))
+  const knows = (runtime: ContainerRuntime) => listsChange(changes, runsInChange(runtime));
+  // One that knows WSL and Hyper-V, or Lima, knows Tart's guests too, which came first.
+  const asks: GuestsToo[] =
+    more && knows("tart-linux")
       ? [
           {
-            guests: more.guests,
-            ...(listsChange(changes, WINDOWS_LINUX) && more.windows && { windows: more.windows }),
+            guests: true,
+            ...(more.windows && knows("wsl") && { windows: true }),
+            ...(more.lima && knows("lima") && { lima: true }),
           },
         ]
       : [];

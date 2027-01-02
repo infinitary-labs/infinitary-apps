@@ -3,12 +3,13 @@ name: worker-environments
 # The worker environments standard's check kit (docs/worker-environments.md,
 # "The kit on every change"): each pushed task branch and pull request that
 # touches the standard, the app's driver host or a driver runs it against the
-# container driver on Docker and on Podman, the Windows driver on WSL and on
-# Hyper-V, and the cloud driver over each provider's published requests
-# answered on the machine itself, and beside it a crewmate's journey through a
-# container of each ("The container journey") and a task's Linux on Windows
-# through the app's own code. It reaches no provider, holds no secret and
-# publishes nothing.
+# container driver on Docker and on Podman, the Lima driver in real virtual
+# machines, which GitHub's hosted Linux machines allow, the Windows driver on
+# WSL and on Hyper-V, and the cloud driver over each provider's published
+# requests answered on the machine itself, and beside it a crewmate's journey
+# through a container of each and through Lima's machines ("The container
+# journey") and a task's Linux on Windows through the app's own code. It
+# reaches no provider, holds no secret and publishes nothing.
 # A pushed task branch runs it through ci.yml, which calls it when the
 # branch's own files are on the list below (scripts/own-files-checks.ts).
 on:
@@ -46,6 +47,7 @@ on:
       - "tests/containers/**"
       - "tests/worker-environments/cloudStandIn.ts"
       - "playwright.containers.config.ts"
+      - ".github/actions/lima/**"
       - ".github/workflows/worker-environments.yml"
 
 permissions:
@@ -62,9 +64,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runtime: [docker, podman]
+        runtime: [docker, podman, lima]
     # GitHub's hosted machines have both runtimes; some of the project's own
-    # Linux machines are containers themselves.
+    # Linux machines are containers themselves. They offer KVM too, which
+    # Lima's machines need.
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -123,16 +126,23 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
+      - if: ${{ matrix.runtime == 'lima' }}
+        uses: ./.github/actions/lima
       - name: The runtime's version and limits
+        if: ${{ matrix.runtime != 'lima' }}
         run: |
           "$RUNTIME" version
           "$RUNTIME" info
         env:
           RUNTIME: ${{ matrix.runtime }}
       - name: Run the kit
+        if: ${{ matrix.runtime != 'lima' }}
         run: node worker-environments/kit/run.ts --report "$RUNNER_TEMP/report.json" -- node "$GITHUB_WORKSPACE/worker-environments/drivers/container/main.ts" --runtime "$RUNTIME"
         env:
           RUNTIME: ${{ matrix.runtime }}
+      - name: Run the kit in virtual machines
+        if: ${{ matrix.runtime == 'lima' }}
+        run: node worker-environments/kit/run.ts --vm-image https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img --report "$RUNNER_TEMP/report.json" -- node "$GITHUB_WORKSPACE/worker-environments/drivers/lima/main.ts"
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -204,7 +214,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runtime: [docker, podman]
+        runtime: [docker, podman, lima]
     # The kit's reason.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -239,7 +249,10 @@ jobs:
       - uses: ./.github/actions/window-recorder
       - uses: ./.github/actions/demo-encoder
       # The journey's time is the crewmate's, not the image's download.
+      - if: ${{ matrix.runtime == 'lima' }}
+        uses: ./.github/actions/lima
       - name: Download the container's image
+        if: ${{ matrix.runtime != 'lima' }}
         run: '"$RUNTIME" pull docker.io/library/node:24-bookworm'
         env:
           RUNTIME: ${{ matrix.runtime }}
@@ -248,13 +261,16 @@ jobs:
       - name: Work in a container, then close its task
         env:
           INFINITARY_CONTAINER_RUNTIME: ${{ matrix.runtime }}
+          # A virtual machine shares no folder, so it takes the journeys that share none.
+          JOURNEYS: ${{ matrix.runtime == 'lima' && 'inside-container secret-run' || '' }}
         # A session of its own (docs/testing/step-own-session.md).
         shell: setsid --wait bash --noprofile --norc -eo pipefail {0}
         run: |
           Xvfb :99 -screen 0 1920x1200x24 -ac -displayfd 1 > "$RUNNER_TEMP/xvfb-display" &
           export DISPLAY=:99
           for _ in $(seq 1 20); do [ -s "$RUNNER_TEMP/xvfb-display" ] && break; sleep 0.5; done
-          pnpm exec playwright test -c playwright.containers.config.ts
+          # shellcheck disable=SC2086
+          pnpm exec playwright test -c playwright.containers.config.ts $JOURNEYS
       - if: ${{ failure() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

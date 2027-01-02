@@ -1,0 +1,11 @@
+reviewed ar/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4
+reviewed de/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4
+reviewed es/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4
+reviewed fr/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4
+reviewed ja/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4
+reviewed ko/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4
+reviewed pt-br/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4
+reviewed ru/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4
+reviewed vi/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4
+reviewed zh-hans/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4
+reviewed zh-hant/projects.md #working-copies read=9b86e59beddaadb0 lines=7b008ad4

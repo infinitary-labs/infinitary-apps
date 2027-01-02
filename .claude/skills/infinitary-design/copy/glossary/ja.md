@@ -339,7 +339,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | user (another user account on this computer) | ユーザー | "as {user}" is 「{user} として」, as in 「別のユーザーとして実行」. |
 | version (for a SHA) | バージョン | Never ハッシュ or SHA in a sentence. |
 | video generation, video (Settings > Intelligence list) | 動画生成、動画 | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
-| virtual machine (Runs in) | 仮想マシン | Tart and its systems keep their own names. |
+| virtual machine (Runs in) | 仮想マシン | Tart, its systems and Lima keep their own names. |
 | vote (on a shared card's options) | 投票、票 | A count takes 票 with no space: 「{count}票」. |
 | waiting on others (sub-line under Working) | 他の人待ち | |
 | watch (on a crewmate's change while its checks run) | 見守り | 「見守りが終わる」. |

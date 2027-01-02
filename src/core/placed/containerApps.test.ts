@@ -15,6 +15,7 @@ const HOME_STATES: Record<ContainerRuntime, RuntimeFact["state"]> = {
   "tart-macos": "ready",
   wsl: "unsupported",
   hyperv: "unsupported",
+  lima: "ready",
 };
 const PC: RuntimeFact[] = [
   { runtime: "docker", state: "unsupported" },
@@ -40,7 +41,7 @@ function asked(
 ) {
   const asks: unknown[][] = [];
   const answer = containerAppsOf(deviceId, {
-    ...(there.more && { more: there.more }),
+    more: there.more,
     fact: async (runtime) => ({ runtime, state: HOME_STATES[runtime] }),
     work: {
       inReach: () => there.inReach ?? true,
@@ -100,6 +101,25 @@ describe("a computer's container apps", () => {
   it("carry what a Windows PC says of WSL and Hyper-V", async () => {
     const { answer } = asked("pc", { answer: async () => PC });
     expect(await answer).toEqual(PC);
+  });
+
+  // INF-25099, the same rule for Lima: whoever asks and whoever answers, a side from before never meets its name.
+  it("name Lima only between two sides that both know it, for every pair of them", async () => {
+    const askers = [undefined, { guests: true }, { guests: true, lima: true }] as const;
+    const knows = [[], ["tart-guests"], ["tart-guests", "lima-guests"]];
+    for (const more of askers) {
+      const home = await asked(null, more && { more }).answer;
+      expect(home?.some(({ runtime }) => runtime === "lima")).toBe(!!(more && "lima" in more));
+      for (const changes of knows) {
+        const { answer, asks } = asked("mini", {
+          ...(more && { more }),
+          changes: [CONTAINER_APP_STATES, ...changes],
+        });
+        await answer;
+        const both = more && "lima" in more && changes.includes("lima-guests");
+        expect(JSON.stringify(asks).includes("lima"), JSON.stringify([more, changes])).toBe(!!both);
+      }
+    }
   });
 
   it("are not asked of a computer out of reach or from before the read", async () => {

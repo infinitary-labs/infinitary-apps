@@ -18,6 +18,52 @@ function naming(image: unknown): string {
   return cwd;
 }
 
+/** A project whose devcontainer.json names this disk for Lima. */
+function namingDisk(lima: unknown): string {
+  const cwd = scratchDir("project-base-");
+  writeFileSync(
+    join(cwd, ".devcontainer.json"),
+    JSON.stringify({ hostRequirements: { cpus: 4 }, customizations: { infinitary: { lima } } }),
+  );
+  return cwd;
+}
+
+// The same rule for Lima, which also opens files of this computer and templates
+// that hold commands it runs here (docs/worker-environments.md).
+describe("the disk a project names for Lima", () => {
+  it("is taken as an https address, and Ubuntu's own where none is named", async () => {
+    const own = "https://example.com/images/team.qcow2";
+    const asked = await projectBase(namingDisk(own), "lima");
+    expect(asked).toMatchObject({ base: { vmImage: own }, resources: { cpus: 4 } });
+    const { base } = await projectBase(namingDisk(undefined), "lima");
+    expect(base).toEqual({
+      vmImage: expect.stringMatching(/^https:\/\/cloud-images\.ubuntu\.com\//),
+    });
+  });
+
+  it.each([
+    "template://docker",
+    "template:docker",
+    "ubuntu",
+    "/home/person/disk.img",
+    "~/disk.img",
+    "./disk.img",
+    "file:///home/person/disk.img",
+    "http://example.com/disk.img",
+    "https:/home/person/disk.img",
+    " https://example.com/disk.img",
+    "https://example.com/disk.img\n",
+    "",
+    7,
+    null,
+    { linux: "https://example.com/disk.img" },
+  ])("refuses %j", async (image) => {
+    await expect(projectBase(namingDisk(image), "lima")).rejects.toThrow(
+      "is not the https address of a disk image",
+    );
+  });
+});
+
 describe("the image a project names for its virtual machine", () => {
   it.each([
     "ghcr.io/cirruslabs/ubuntu:24.04",

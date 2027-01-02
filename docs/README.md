@@ -86,7 +86,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `worker-environments.md`:
   the draft standard for the places workers run,
   the app's driver host,
-  the container, Tart and cloud drivers and their check kit,
+  the container, Tart, Lima and cloud drivers and their check kit,
   and a project's Runs in:
   a task's container or cloud sandbox,
   its clone and what crosses.

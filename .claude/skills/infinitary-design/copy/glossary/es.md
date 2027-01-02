@@ -333,7 +333,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | user (another user account on this computer) | usuario | "as {user}" is "como {user}"; "Se ejecuta como {user}" for running as that user. |
 | version (replaces SHA, hash) | versión | Feminine: "la versión {version}", "una versión más nueva". |
 | video generation, video (Settings > Intelligence list) | generación de vídeos, vídeo | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
-| virtual machine (Runs in) | máquina virtual | Tart and its systems keep their own names. |
+| virtual machine (Runs in) | máquina virtual | Tart, its systems and Lima keep their own names. |
 | vote (on a shared card's options) | voto, votar | Voting is "la votación". |
 | waiting on others (sub-line under Working) | esperando a otros | |
 | warm working copy | copia de trabajo ya preparada |  |

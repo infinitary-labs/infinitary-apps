@@ -12,10 +12,13 @@ export const RUNTIME = containerRuntimeSchema
   .parse(process.env.INFINITARY_CONTAINER_RUNTIME ?? "docker");
 
 const GUEST = isGuest(RUNTIME);
+const LIMA = RUNTIME === "lima";
+/** The program each is asked through. */
+const PROGRAM = LIMA ? "limactl" : GUEST ? "tart" : RUNTIME;
 
 /** A runtime that never answers fails its step here, since a blocked worker can end no test. */
 const run = (...args: string[]) =>
-  execFileSync(GUEST ? "tart" : RUNTIME, args, {
+  execFileSync(PROGRAM, args, {
     encoding: "utf8",
     timeout: 60_000,
     killSignal: "SIGKILL",
@@ -32,19 +35,22 @@ const HOME_NAMES = ["HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME"
  * and then either Podman can wait for ever. Naming only the store's folder
  * (CONTAINERS_STORAGE_CONF) leaves the database behind, so the app finds a
  * `podman` that runs the real one with this process's own home, as in the app
- * a person starts. Tart finds its machines and images by a variable alone.
+ * a person starts. Lima keeps its machines and the images it downloaded there too,
+ * and a socket's path in a throwaway home would be too long for it. Tart finds its machines and images by a variable alone.
  */
 export function runtimeEnv(): Record<string, string> {
-  if (GUEST) return { TART_HOME: process.env.TART_HOME ?? join(homedir(), ".tart") };
-  if (RUNTIME !== "podman") return {};
-  const bin = scratchDir("infinitary-podman-");
+  if (GUEST && !LIMA) return { TART_HOME: process.env.TART_HOME ?? join(homedir(), ".tart") };
+  if (RUNTIME !== "podman" && !LIMA) return {};
+  const bin = scratchDir(`infinitary-${PROGRAM}-`);
   const lines = HOME_NAMES.map((name) => {
     const value = process.env[name];
     return value === undefined ? `unset ${name}` : `export ${name}=${shellQuote(value)}`;
   });
-  const real = execFileSync("/bin/sh", ["-c", "command -v podman"], { encoding: "utf8" }).trim();
+  const real = execFileSync("/bin/sh", ["-c", `command -v ${PROGRAM}`], {
+    encoding: "utf8",
+  }).trim();
   const script = ["#!/bin/sh", ...lines, `exec ${shellQuote(real)} "$@"`, ""].join("\n");
-  writeFileSync(join(bin, "podman"), script, { mode: 0o755 });
+  writeFileSync(join(bin, PROGRAM), script, { mode: 0o755 });
   return { PATH: `${bin}:${process.env.PATH ?? ""}` };
 }
 
@@ -54,6 +60,11 @@ export function runtimeEnv(): Record<string, string> {
  * tasks' machines, which come and go while a journey waits for its own to go.
  */
 export function containers(): string[] {
+  if (LIMA)
+    return run("list", "--quiet")
+      .split("\n")
+      .filter((name) => name.startsWith("workenv-"))
+      .sort();
   if (GUEST) {
     const machines = JSON.parse(run("list", "--source", "local", "--format", "json")) as {
       Name: string;
@@ -74,15 +85,22 @@ export function startBystander(name: string): () => void {
   return () => void run("rm", "-f", name);
 }
 
-export const readInside = (name: string, file: string): string => run("exec", name, "cat", file);
+const inside = (name: string, ...command: string[]) =>
+  LIMA
+    ? run("--log-level=error", "shell", "--tty=false", "--workdir=/", name, ...command)
+    : run("exec", name, ...command);
+
+/** As root, which a container's commands are and Lima's user becomes: the first process's files are root's. */
+export const readInside = (name: string, file: string): string =>
+  inside(name, ...(LIMA ? ["sudo", "cat", file] : ["cat", file]));
 
 /** How many folders of this computer a container has. */
 export function mountCount(name: string): number {
-  // Tart has no word on a machine's shared folders, and a guest mounts each as this file system.
+  // Neither app has a word on a machine's shared folders, and a guest mounts each as one of these.
   if (GUEST)
-    return run("exec", name, "mount")
+    return inside(name, "mount")
       .split("\n")
-      .filter((line) => /virtio-?fs/i.test(line)).length;
+      .filter((line) => /virtio-?fs|9p|sshfs/i.test(line)).length;
   const [found] = JSON.parse(run("inspect", name)) as {
     Mounts?: unknown[];
     configuration?: { mounts?: unknown[] };
@@ -92,8 +110,7 @@ export function mountCount(name: string): number {
 
 /** The files in a container's own folders that hold `text`, one to a line. */
 export const searchInside = (name: string, text: string): string =>
-  run(
-    "exec",
+  inside(
     name,
     "sh",
     "-c",

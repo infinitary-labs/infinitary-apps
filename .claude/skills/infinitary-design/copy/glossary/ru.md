@@ -365,7 +365,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | user (another user account on this computer) | пользователь | "как {user}"; "Работает как {user}" for running as that user. |
 | version (replaces SHA, hash) | версия | |
 | video generation, video (Settings > Intelligence list) | создание видео, видео | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
-| virtual machine (Runs in) | виртуальная машина | Tart and its systems keep their own names. |
+| virtual machine (Runs in) | виртуальная машина | Tart, its systems and Lima keep their own names. |
 | vote (on a shared card's options) | голос, голосование | "голоса", "голосов"; to vote is "проголосовать". |
 | waiting on others (sub-line under Working) | ждёт других | |
 | Waiting on you (board lane) | Ждёт вас | |

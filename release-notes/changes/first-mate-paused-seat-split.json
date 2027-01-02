@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "first-mate-paused-seat-split",
+      "reason": "Internal: what the first mate's seat does while its account cannot serve moves into its own file, unchanged; nothing a person sees changes."
+    }
+  ]
+}

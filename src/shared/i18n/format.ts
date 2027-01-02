@@ -26,6 +26,11 @@ export function formatNumberParts(
   return new Intl.NumberFormat(languageLocale(), options).formatToParts(value);
 }
 
+/** A share out of 100 as the language writes a percent: `40%` in English, `40 %` in German. */
+export function formatPercent(percent: number): string {
+  return formatNumber(percent / 100, { style: "percent" });
+}
+
 /**
  * US dollars in the language's own money form: `$12` for a whole amount
  * and `$12.50` otherwise in English, or always `fractionDigits` places when

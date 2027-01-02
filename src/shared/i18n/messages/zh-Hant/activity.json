@@ -4,5 +4,6 @@
   "activityMadePicture": "生成了圖片：{path}",
   "activityMadeVideo": "生成了影片：{path}",
   "activityPanelLinesLabel": "動態項目",
+  "activityPanelQuiet": "安靜",
   "activitySearchedWebWith": "用 {source} 在網路上搜尋了「{query}」"
 }

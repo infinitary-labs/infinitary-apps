@@ -5,7 +5,7 @@ import {
   type HomeMoveSteps,
   moveShare,
 } from "@shared/homeMove";
-import { formatNumber, formatTime } from "@shared/i18n/format";
+import { formatNumber, formatPercent, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { PlanItemState } from "@shared/taskPlan";
 import { type ReactNode, useEffect, useState } from "react";
@@ -237,7 +237,7 @@ export function MovePanel({
     >
       <div className="fm-move-panel-head">
         <span className="fm-move-panel-title">{title}</span>
-        {!stopped && <span className="fm-move-panel-pct">{shown}%</span>}
+        {!stopped && <span className="fm-move-panel-pct">{formatPercent(shown)}</span>}
       </div>
       <div
         className="fm-move-panel-bar"

@@ -1,5 +1,6 @@
 {
   "refuseACardCoversTheComputers": "カードがコンピューターの表示を覆っています",
+  "refuseACardCoversTheFirstMate": "カードが一等航海士を覆っています",
   "refuseACardCoversTheProjects": "カードがプロジェクトの表示を覆っています",
   "refuseARecordingIsRunning": "録音中です",
   "refuseBrowserTabCannotBeFound": "ブラウザタブはページの画像なので、その言葉は検索できません",
@@ -56,6 +57,8 @@
   "refuseTabIsOnComputer": "{tab} は {computer} にあります",
   "refuseThatTabIsAlreadyShown": "そのタブはすでに表示されています",
   "refuseTheCardDoesNotShowSection": "カードは今このセクションを表示していません",
+  "refuseTheFirstMateIsListening": "一等航海士は聞き取り中です",
+  "refuseTheFirstMateIsWorking": "一等航海士は作業中です",
   "refuseThereIsNoOtherTabToGo": "移動できる他のタブがありません",
   "refuseThereIsOnlyOneProject": "プロジェクトは1つだけです",
   "refuseTheseAreTheFirstComputers": "最初のコンピューターを表示しています",

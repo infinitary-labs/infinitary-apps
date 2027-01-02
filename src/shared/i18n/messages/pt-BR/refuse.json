@@ -1,5 +1,6 @@
 {
   "refuseACardCoversTheComputers": "Um cartão está cobrindo os computadores",
+  "refuseACardCoversTheFirstMate": "Um cartão está cobrindo seu imediato",
   "refuseACardCoversTheProjects": "Um cartão está cobrindo os projetos",
   "refuseARecordingIsRunning": "Há uma gravação em andamento",
   "refuseBrowserTabCannotBeFound": "A aba Navegador mostra uma imagem de uma página, então as palavras dela não podem ser buscadas",
@@ -58,6 +59,8 @@
   "refuseTabIsOnComputer": "{tab} está em {computer}",
   "refuseThatTabIsAlreadyShown": "Essa aba já está sendo mostrada",
   "refuseTheCardDoesNotShowSection": "O cartão não mostra esta seção agora",
+  "refuseTheFirstMateIsListening": "Seu imediato está ouvindo",
+  "refuseTheFirstMateIsWorking": "Seu imediato está trabalhando",
   "refuseThereIsNoOtherTabToGo": "Não há outra aba para onde ir",
   "refuseThereIsOnlyOneProject": "Há apenas um projeto",
   "refuseTheseAreTheFirstComputers": "Estes são os primeiros computadores",

@@ -1,5 +1,6 @@
 {
   "refuseACardCoversTheComputers": "Una tarjeta tapa las computadoras",
+  "refuseACardCoversTheFirstMate": "Una tarjeta tapa a tu primer oficial",
   "refuseACardCoversTheProjects": "Una tarjeta tapa los proyectos",
   "refuseARecordingIsRunning": "Hay una grabación en curso",
   "refuseBrowserTabCannotBeFound": "La pestaña Navegador muestra una imagen de una página, así que sus palabras no se pueden buscar",
@@ -58,6 +59,8 @@
   "refuseTabIsOnComputer": "{tab} está en {computer}",
   "refuseThatTabIsAlreadyShown": "Esa pestaña ya se muestra",
   "refuseTheCardDoesNotShowSection": "La tarjeta no muestra esta sección ahora",
+  "refuseTheFirstMateIsListening": "Tu primer oficial está escuchando",
+  "refuseTheFirstMateIsWorking": "Tu primer oficial está trabajando",
   "refuseThereIsNoOtherTabToGo": "No hay otra pestaña a la que ir",
   "refuseThereIsOnlyOneProject": "Solo hay un proyecto",
   "refuseTheseAreTheFirstComputers": "Estas son las primeras computadoras",

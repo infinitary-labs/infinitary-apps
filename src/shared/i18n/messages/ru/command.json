@@ -135,6 +135,8 @@
   "commandFirstmateInterruptWords": "прервать, остановить, стоп, отменить, завершить, завис, застрял, старпом",
   "commandFirstmateReply": "Открыть разговор",
   "commandFirstmateReplyWords": "разговор, чат, история, ответить, сообщение, карточки",
+  "commandFirstmateTap": "Коснуться старпома",
+  "commandFirstmateTapWords": "коснуться, нажать, тронуть, реакция, помахать, движение, старпом",
   "commandFocusCardActions": "Перейти к кнопкам карточки",
   "commandFocusCardBody": "Перейти к тексту карточки",
   "commandFocusCardReply": "Перейти к ответу в карточке",

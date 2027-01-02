@@ -34,6 +34,7 @@ import {
   tabTaskOf,
 } from "../cards/taskTabs";
 import { crewOrbit } from "../character/crew/crewSignal";
+import { requestCharacterTap } from "../character/emoteSignal";
 import { SAVE_PICTURE_EVENT } from "../design/cards/PictureViewer";
 import { focusWithRing } from "../design/focus";
 import { callFromOverlay } from "../overlay/overlayCall";
@@ -520,6 +521,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     if (moveToRegionToward("right") && via === "key") noteNativeFocusPress();
   },
   "computers.previous": () => crewOrbit().setPage(crewOrbit().page - 1),
+  "firstmate.tap": () => requestCharacterTap(),
   "crew.browse": () => window.dispatchEvent(new Event("inf:browse-crew")),
   "computers.next": () => crewOrbit().setPage(crewOrbit().page + 1),
   "project-focus.open": () => projectFocus.askOpen(),

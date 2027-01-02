@@ -307,6 +307,11 @@ export function whenOf(at: number): string {
   });
 }
 
+/** A share out of 100 as the frame's language writes a percent: `40 %` in German. */
+export function percentWords(percent: number): string {
+  return (percent / 100).toLocaleString(frameLocale(), { style: "percent" });
+}
+
 /** "21–40 of 52": the rows a list page shows, of how many. */
 export function rangeOf(page: number, size: number, shown: number, total: number): string {
   if (total === 0) return "0";

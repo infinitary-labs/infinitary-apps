@@ -135,6 +135,8 @@
   "commandFirstmateInterruptWords": "przerwij, zatrzymaj, anuluj, zakończ, utknął, zawieszony, odblokuj, pierwszy oficer",
   "commandFirstmateReply": "Otwórz rozmowę",
   "commandFirstmateReplyWords": "rozmowa, czat, historia, odpowiedź, wiadomość, karty",
+  "commandFirstmateTap": "Stuknij pierwszego oficera",
+  "commandFirstmateTapWords": "stuknij, dotknij, szturchnij, reakcja, pomachaj, ruch, pierwszy oficer",
   "commandFocusCardActions": "Przejdź do przycisków karty",
   "commandFocusCardBody": "Przejdź do treści karty",
   "commandFocusCardReply": "Przejdź do odpowiedzi na kartę",

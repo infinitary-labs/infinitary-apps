@@ -6,6 +6,7 @@ import {
   formatDaysAgo,
   formatLanguageDate,
   formatNumber,
+  formatPercent,
   formatTime,
   formatUsd,
   pluralCategory,
@@ -65,6 +66,12 @@ describe("in another language", () => {
       "other",
     ]);
     expect(currentDirection()).toBe("rtl");
+  });
+
+  it("writes a percent as the language does", () => {
+    expect(formatPercent(40)).toBe("40%");
+    setCurrentLanguage("de");
+    expect(formatPercent(40)).toBe("40\u00a0%");
   });
 
   it("keeps a count served to a model in English", () => {

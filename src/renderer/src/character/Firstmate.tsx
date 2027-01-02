@@ -13,6 +13,7 @@ import {
   takeCharacterNotice,
   takeCharacterReceive,
   takeCharacterSendoff,
+  takeCharacterTap,
   takeStageClearedFidget,
 } from "./emoteSignal";
 import {
@@ -235,6 +236,7 @@ export function Firstmate({
       }
       // A still frame plays nothing, so a stage-cleared fidget is let go.
       if (takeStageClearedFidget() && !prefersReducedMotion()) machine.stageCleared(now);
+      if (takeCharacterTap()) machine.tap(now);
       if (takeCharacterNotice()) simRef.current.noticeAt = now;
       const sendoff = takeCharacterSendoff();
       if (sendoff) {

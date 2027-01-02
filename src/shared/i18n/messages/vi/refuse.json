@@ -1,5 +1,6 @@
 {
   "refuseACardCoversTheComputers": "Một thẻ đang che danh sách máy tính",
+  "refuseACardCoversTheFirstMate": "Một thẻ đang che thuyền phó",
   "refuseACardCoversTheProjects": "Một thẻ đang che danh sách dự án",
   "refuseARecordingIsRunning": "Đang ghi âm",
   "refuseBrowserTabCannotBeFound": "Thẻ mục Trình duyệt hiển thị ảnh của một trang, nên không thể tìm từ trong đó",
@@ -56,6 +57,8 @@
   "refuseTabIsOnComputer": "{tab} nằm trên {computer}",
   "refuseThatTabIsAlreadyShown": "Thẻ mục đó đang hiển thị rồi",
   "refuseTheCardDoesNotShowSection": "Thẻ hiện không hiển thị phần này",
+  "refuseTheFirstMateIsListening": "Thuyền phó của bạn đang lắng nghe",
+  "refuseTheFirstMateIsWorking": "Thuyền phó của bạn đang làm việc",
   "refuseThereIsNoOtherTabToGo": "Không có thẻ mục nào khác để chuyển tới",
   "refuseThereIsOnlyOneProject": "Chỉ có một dự án duy nhất",
   "refuseTheseAreTheFirstComputers": "Đây là các máy tính đầu tiên",

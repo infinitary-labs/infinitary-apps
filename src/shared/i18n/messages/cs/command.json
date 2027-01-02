@@ -135,6 +135,8 @@
   "commandFirstmateInterruptWords": "přerušit, zastavit, zrušit, ukončit, zaseknutý, uvolnit, první důstojník",
   "commandFirstmateReply": "Otevřít konverzaci",
   "commandFirstmateReplyWords": "konverzace, chat, historie, odpověď, zpráva, karty",
+  "commandFirstmateTap": "Ťuknout na prvního důstojníka",
+  "commandFirstmateTapWords": "ťuknout, klepnout, šťouchnout, reagovat, zamávat, pohyb, první důstojník",
   "commandFocusCardActions": "Přejít na tlačítka karty",
   "commandFocusCardBody": "Přejít na obsah karty",
   "commandFocusCardReply": "Přejít na odpověď na kartě",

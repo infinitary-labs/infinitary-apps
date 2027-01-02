@@ -135,6 +135,8 @@
   "commandFirstmateInterruptWords": "ngắt, dừng, hủy, kết thúc, kẹt, treo, gỡ kẹt, thuyền phó",
   "commandFirstmateReply": "Mở cuộc trò chuyện",
   "commandFirstmateReplyWords": "cuộc trò chuyện, trò chuyện, lịch sử, trả lời, tin nhắn, thẻ",
+  "commandFirstmateTap": "Chạm vào thuyền phó của bạn",
+  "commandFirstmateTapWords": "chạm, nhấn, chọc, phản ứng, vẫy, cử động, thuyền phó",
   "commandFocusCardActions": "Đi tới các nút của thẻ",
   "commandFocusCardBody": "Đi tới nội dung của thẻ",
   "commandFocusCardReply": "Đi tới phần trả lời của thẻ",

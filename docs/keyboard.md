@@ -165,6 +165,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `settings.panels`, Arrange panels | window, run by the shell page | none: chosen by name (rails, layout, order, move, hide and show find it too) |
 | `settings.automation`, Open Automation | window, run by the shell page | none: chosen by name (schedule, recurring, reminder and pause find it too) |
 | `automation.pause-all`, Pause all automations | window, run by the shell page | none: chosen by name (schedule, recurring and stop find it too) |
+| `firstmate.tap`, Tap the first mate | window, run by the shell page | none: chosen by name (tap, poke, pat, react, wave, fidget and first mate find it too), or a press on the character; refused while a card or Settings covers it, or while the first mate listens or works; under Reduced motion it does nothing |
 | `ambient.toggle`, Play or stop ambient music | window, run by the shell page | ⌥⌘P |
 | `ambient.style`, Choose ambient music | window, run by the shell page | none: chosen by name (music, style, lofi, sound, ambience, pick and change find it too) |
 | `private.toggle`, Show or hide personal details | window, run by the shell page | ⌥⌘S |
@@ -769,7 +770,12 @@ A list is one Tab stop, and the arrows move through it, as lists do on a Mac.
 Every control the keyboard reaches draws the design system's `--focus-ring` on `:focus-visible`, never the browser's outline: the window's stylesheet (`design/styles.css`) and the panel stylesheet (`panelStylesheet`) carry the same rule, as the card frames' stylesheet already did.
 An input keeps its own focus style; a message textarea turns off its own shadow because its surrounding shell draws the ring.
 A pill draws its unseen radio's ring, and the Reduced motion badge, which unsets its own styles, draws the ring itself.
-What an edge would cut, a card's body, the Activity list, a Tasks row or group header and the Models heading, draws the hairline and its glow inside its own edge (`--focus-ring-inset`).
+What an edge would cut,
+a card's body,
+the Activity list,
+a Tasks row or group header,
+the Models heading and a collapsed panel's facts,
+draws the hairline and its glow inside its own edge (`--focus-ring-inset`).
 Focus is the ring, never the open task's tint: a Tasks row whose record is open keeps its accent tint, and the ring is drawn over it.
 An icon button the keyboard rests on shows its words and key as the pointer's rest does (`useRestLabel`, `restLabel.ts`).
 

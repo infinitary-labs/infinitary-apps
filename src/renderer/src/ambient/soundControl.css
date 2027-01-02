@@ -66,7 +66,7 @@
 }
 
 .ambient-volume-percent {
-  min-inline-size: 4ch;
+  min-inline-size: 5ch;
   text-align: end;
 }
 
@@ -75,6 +75,7 @@
   width: 64px;
   height: 20px;
   margin: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
   cursor: pointer;
 }

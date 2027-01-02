@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "id": "home-page-small-faults",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Small faults on the home page are fixed",
+      "body": "In Arabic, a shortened English name keeps its dots at its end. A quiet Activity panel says so in your language, and percentages are written the way your language writes them. The focus ring on a closed panel's counts is no longer cut off, and the volume slider's ring is round.",
+      "noPicture": "Each fault is a detail a few pixels wide that shows only in one language or with the keyboard on a control.",
+      "noDocsSite": "No page describes these details.",
+      "provenance": { "origin": "change" }
+    },
+    {
+      "id": "tap-first-mate-command",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "Tap your first mate from the keyboard",
+      "body": "Command search now has Tap the first mate, which does what a click on the character does. You can give it a key in Settings.",
+      "noPicture": "The reaction is an animation, which a still picture cannot show.",
+      "noDocsSite": "Only the generated Keyboard page describes what each command does.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

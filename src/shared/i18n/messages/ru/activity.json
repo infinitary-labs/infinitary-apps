@@ -4,5 +4,6 @@
   "activityMadePicture": "Создал изображение: {path}",
   "activityMadeVideo": "Создал видео: {path}",
   "activityPanelLinesLabel": "Строки активности",
+  "activityPanelQuiet": "тихо",
   "activitySearchedWebWith": "Искал в интернете с помощью {source}: «{query}»"
 }

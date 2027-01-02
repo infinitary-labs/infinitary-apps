@@ -1,3 +1,4 @@
+import { formatPercent } from "@shared/i18n/format";
 import { TERMINAL_OWN_ID } from "@shared/personTerminals";
 import type { UpdateStatus } from "@shared/update";
 import { UPDATE_WORDS, UPDATE_WORK_WORDS } from "@shared/updateWords";
@@ -143,7 +144,9 @@ export function UpdateStepText({
           {step.percent !== undefined && (
             <>
               {" "}
-              <span style={{ fontFamily: "var(--font-mono)" }}>{Math.round(step.percent)}%</span>
+              <span style={{ fontFamily: "var(--font-mono)" }}>
+                {formatPercent(Math.round(step.percent))}
+              </span>
             </>
           )}
         </div>

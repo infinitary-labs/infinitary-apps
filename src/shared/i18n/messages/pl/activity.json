@@ -4,5 +4,6 @@
   "activityMadePicture": "Utworzono obraz: {path}",
   "activityMadeVideo": "Utworzono film: {path}",
   "activityPanelLinesLabel": "Wiersze aktywności",
+  "activityPanelQuiet": "cisza",
   "activitySearchedWebWith": "Wyszukano w sieci przez {source}: „{query}”"
 }

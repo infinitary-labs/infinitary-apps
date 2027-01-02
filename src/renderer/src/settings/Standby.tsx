@@ -1,5 +1,6 @@
 import type { DeviceView } from "@shared/devices";
 import { wordedDeviceLabel } from "@shared/devices";
+import { formatPercent } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { StandbyReady, StandbyView, StandbyViews } from "@shared/standby";
 import { unreadNames } from "@shared/standbyUnread";
@@ -64,7 +65,7 @@ export function useStandbySave() {
 export function StandbyLine({ view, now }: { view: StandbyView; now: number }) {
   const count =
     view.state === "copying" && view.total && view.done !== undefined
-      ? `${Math.min(100, Math.floor((view.done / view.total) * 100))}%`
+      ? formatPercent(Math.min(100, Math.floor((view.done / view.total) * 100)))
       : null;
   const text = view.unread
     ? m.settingsDevicesStandbyUnread({ files: unreadNames(view.unread, 1) })

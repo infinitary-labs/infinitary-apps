@@ -1,4 +1,5 @@
 import type { FirstmateEmote } from "./machine";
+import { prefersReducedMotion } from "./reducedMotion";
 import { characterRequested } from "./requests";
 
 // Side channel from the store's event stream to the character, as a module
@@ -11,6 +12,7 @@ let noticePending = false;
 let sendoffPending: { dx: number; dy: number; strength: number } | null = null;
 let receivePending = false;
 let stageClearedPending = false;
+let tapPending = false;
 
 /** A moment the ambient music answers (../ambient/ambient.ts): a notice pulse, or a celebrate emote. */
 export type CharacterCue = "notice" | "celebrate";
@@ -111,5 +113,19 @@ export function requestStageClearedFidget(): void {
 export function takeStageClearedFidget(): boolean {
   const requested = stageClearedPending;
   stageClearedPending = false;
+  return requested;
+}
+
+/** The tap command (`firstmate.tap`): what a pointer's tap on the character does. */
+export function requestCharacterTap(): void {
+  // A still character takes no request, so a kept one would play when motion returns.
+  if (prefersReducedMotion()) return;
+  tapPending = true;
+  characterRequested();
+}
+
+export function takeCharacterTap(): boolean {
+  const requested = tapPending;
+  tapPending = false;
   return requested;
 }

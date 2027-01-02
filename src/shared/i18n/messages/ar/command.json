@@ -135,6 +135,8 @@
   "commandFirstmateInterruptWords": "مقاطعة, إيقاف, إلغاء, إنهاء, عالق, متوقف, نائب القبطان",
   "commandFirstmateReply": "فتح المحادثة",
   "commandFirstmateReplyWords": "محادثة, دردشة, سجل, رد, رسالة, بطاقات",
+  "commandFirstmateTap": "النقر على نائب القبطان",
+  "commandFirstmateTapWords": "نقر, لمس, تفاعل, حركة, تلويح, نائب القبطان",
   "commandFocusCardActions": "الانتقال إلى أزرار البطاقة",
   "commandFocusCardBody": "الانتقال إلى نص البطاقة",
   "commandFocusCardReply": "الانتقال إلى رد البطاقة",

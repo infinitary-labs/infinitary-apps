@@ -14,6 +14,7 @@ import { motionToken } from "../design/motion";
 import { useStageCovered } from "../phone/phoneStore";
 import { RAIL_CONTENTS_SELECTOR } from "../plugins/railRoom";
 import { useCardUp } from "./LastTurn";
+import { firstmateListens } from "./listening";
 import { useProjectFocus } from "./projectFocus";
 import { STAGE_LIFT_EASE, STAGE_TOP } from "./stage/entryView";
 import { cardPresses, clearedByPress } from "./stageCleared";
@@ -86,13 +87,10 @@ function observeCrewSummaryRoom(changed: () => void): () => void {
   };
 }
 
-/**
- * Whether the first mate listens: a call is on, hold-to-talk is recording,
- * or the main message has a draft. Only whether, so typing never re-renders the stage.
- */
+/** Whether the first mate listens. Only whether, so typing never re-renders the stage. */
 export const useListening = () => {
   const onCall = useAnyCallOn();
-  return useShellStore((s) => s.recording || s.inputText.length > 0) || onCall;
+  return useShellStore((s) => firstmateListens(s, onCall));
 };
 
 /** The keystroke count, read by the character's own frame: typing never renders the stage. */

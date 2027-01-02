@@ -4,5 +4,6 @@
   "activityMadePicture": "Đã tạo hình ảnh: {path}",
   "activityMadeVideo": "Đã tạo video: {path}",
   "activityPanelLinesLabel": "Các dòng hoạt động",
+  "activityPanelQuiet": "yên tĩnh",
   "activitySearchedWebWith": "Đã tìm trên web bằng {source}: \"{query}\""
 }

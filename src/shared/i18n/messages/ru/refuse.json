@@ -1,5 +1,6 @@
 {
   "refuseACardCoversTheComputers": "Карточка закрывает компьютеры",
+  "refuseACardCoversTheFirstMate": "Карточка закрывает старпома",
   "refuseACardCoversTheProjects": "Карточка закрывает проекты",
   "refuseARecordingIsRunning": "Идёт запись",
   "refuseBrowserTabCannotBeFound": "На вкладке «Браузер» показано изображение страницы, поэтому текст в ней не найти",
@@ -59,6 +60,8 @@
   "refuseTabIsOnComputer": "Раздел «{tab}» есть только на компьютере {computer}",
   "refuseThatTabIsAlreadyShown": "Эта вкладка уже показана",
   "refuseTheCardDoesNotShowSection": "Карточка сейчас не показывает этот раздел",
+  "refuseTheFirstMateIsListening": "Старпом слушает",
+  "refuseTheFirstMateIsWorking": "Старпом сейчас работает",
   "refuseThereIsNoOtherTabToGo": "Нет другой вкладки для перехода",
   "refuseThereIsOnlyOneProject": "Есть только один проект",
   "refuseTheseAreTheFirstComputers": "Это первые компьютеры",

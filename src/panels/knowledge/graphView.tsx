@@ -35,7 +35,7 @@ import {
 } from "./graph";
 import * as m from "./messages.generated";
 import type { Selection } from "./place";
-import { connectionKindLine } from "./words";
+import { connectionKindLine, percentWords } from "./words";
 
 /**
  * The knowledge browser's Graph tab (the design skill's
@@ -711,7 +711,7 @@ export function GraphView({
             onPress={() => step((from) => zoomStep(from, "out"), zoomWords)}
           />
           <span className="fm-kb-count" data-knowledge-zoom="">
-            {Math.round(camera.zoom * 100)}%
+            {percentWords(Math.round(camera.zoom * 100))}
           </span>
           <CameraButton
             label={m.knowledgePanelZoomIn()}

@@ -477,14 +477,6 @@ async function runTrial(
   // The story can be set aside while the combine runs, as while the start waited.
   if (!owner.stillAt(repo) || !confirmedNow(owner, repoId, fix)) return;
   if (!ready) return notStarted(owner, target, fix, BATCH_WORDS.trialStackMoved, true);
-  await (options.push ?? pushBatch)({
-    repoDir: repo.path,
-    branch: open.branch,
-    ...(repo.origin ? { remote: repo.origin } : {}),
-    head: result.head,
-    expected,
-  });
-  if (!owner.stillAt(repo)) return;
   const trial: BatchTrial = {
     task: fix.taskId,
     version: fix.head,
@@ -492,13 +484,71 @@ async function runTrial(
     base: result.base,
     members: result.members,
     at,
-    pushed: options.now(),
   };
+  // Kept before the push, as a batch's own combine is (`pushingOf`): a push whose answer is lost
+  // can still land, and a branch at a commit the record never kept reads as moved by someone
+  // else, so the next pass would end the hold and push the held changes again without the fix.
+  // `followTrial` reads the branch back and drops a run whose push never landed.
   owner.save(repoId, setTrial(withBases(record, result), repair, trial));
+  try {
+    await (options.push ?? pushBatch)({
+      repoDir: repo.path,
+      branch: open.branch,
+      ...(repo.origin ? { remote: repo.origin } : {}),
+      head: result.head,
+      expected,
+    });
+  } catch (caught) {
+    const there = await owner.pushedHead(forge, open.branch).catch(() => null);
+    if (there !== result.head) {
+      // Unread, the kept run stays for the next pass to read back.
+      if (there !== null) {
+        const now = owner.record(repoId);
+        const back = unpushed(now, record, result.head);
+        if (back !== now) owner.save(repoId, back);
+      }
+      throw caught;
+    }
+  }
+  if (!owner.stillAt(repo)) return;
+  const current = repairTrialOf(owner.record(repoId));
+  if (current?.head === result.head)
+    owner.save(
+      repoId,
+      setTrial(owner.record(repoId), repair, { ...current, pushed: options.now() }),
+    );
   owner.notStarted.delete(trialKey(repoId, fix.taskId));
   const label = owner.label(repo, open);
   options.note(BATCH_WORDS.trial(repo.name, label));
   options.taskNote(fix.taskId, BATCH_WORDS.trialTask(label));
+}
+
+/**
+ * `now` with the early runs, fix refusals and passed rerun of `before` back, once the run at
+ * `head` kept before its push is known never to have landed; one written since is kept.
+ */
+function unpushed(now: BatchRecord, before: BatchRecord, head: string): BatchRecord {
+  const rs = now.repairSet;
+  if (!rs || repairTrialOf(now)?.head !== head) return now;
+  const was = before.repairSet;
+  const { passed, ...rest } = rs;
+  const kept = passed ?? was?.passed;
+  return {
+    ...now,
+    repairSet: {
+      ...rest,
+      ...(kept ? { passed: kept } : {}),
+      fixes: rs.fixes.map(({ trial: _trial, refusal, ...fix }) => {
+        const old = was?.fixes.find((each) => each.taskId === fix.taskId);
+        const refused = refusal ?? old?.refusal;
+        return {
+          ...fix,
+          ...(old?.trial ? { trial: old.trial } : {}),
+          ...(refused ? { refusal: refused } : {}),
+        };
+      }),
+    },
+  };
 }
 
 /**

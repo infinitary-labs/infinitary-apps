@@ -492,6 +492,67 @@ describe("a held batch's early run with its declared fix", () => {
     expect(home.heard.trialFailed).toHaveLength(1);
   });
 
+  // INF-20514: a batch's early run was pushed, GitHub kept it, and the push's answer never came
+  // back. The batch must keep its hold and the run with the fix, and never push its held changes
+  // again without that fix.
+  it("keeps the run and the hold when its push lands but its answer is lost", async () => {
+    const { home, held } = await heldWithFix();
+    const pushes = home.heard.pushes.length;
+    home.silencePushes("https");
+    home.cutPushes("landed");
+
+    await confirm(home, FIX);
+    await home.pass();
+    await home.pass();
+
+    const trial = repairTrialOf(home.record());
+    expect(trial).toMatchObject({ task: FIX.taskId, version: FIX.head });
+    expect(home.host.branches.get(held.branch)).toBe(trial?.head);
+    expect(home.heard.pushes.slice(pushes).map((push) => push.head)).toEqual([trial?.head]);
+    expect(home.open()).toMatchObject({ head: held.head, hold: { head: held.head } });
+    expect(home.members()).toEqual(["t-parser", "t-export"]);
+    expect(home.heard.notes).toContainEqual(BATCH_WORDS.trial("meter", "#31"));
+
+    home.host.report([passed("build"), passed("unit-tests")]);
+    home.host.ready("clean");
+    await home.pass();
+    await home.approve(FIX);
+    await home.pass();
+    expect(home.host.merges.map((merge) => merge.head)).toEqual([trial?.head]);
+  });
+
+  it("starts the run again when its push got no answer and never landed, keeping the hold", async () => {
+    const { home, held } = await heldWithFix();
+    const tries = home.heard.pushTries.length;
+    home.cutPushes("lost");
+
+    await confirm(home, FIX);
+    await home.pass();
+    await home.pass();
+
+    const trial = repairTrialOf(home.record());
+    expect(trial).toMatchObject({ task: FIX.taskId, version: FIX.head });
+    expect(home.host.branches.get(held.branch)).toBe(trial?.head);
+    // The lost push was not kept, and the run was started again; nothing combined without it.
+    expect(home.heard.pushTries.length - tries).toBe(2);
+    expect(home.record().line.map((change) => change.taskId)).toEqual(["t-legend"]);
+    expect(home.open()).toMatchObject({ head: held.head, hold: { head: held.head } });
+  });
+
+  it("keeps the earlier run when the push of a new version's run got no answer and never landed", async () => {
+    const { home, held } = await heldWithFix();
+    await confirm(home, FIX);
+    const first = repairTrialOf(home.record());
+    home.cutPushes("lost");
+
+    await home.confirm(FIX_AGAIN);
+    await settle();
+
+    expect(repairTrialOf(home.record())).toEqual(first);
+    expect(home.host.branches.get(held.branch)).toBe(first?.head);
+    expect(home.open()).toMatchObject({ head: held.head, hold: { head: held.head } });
+  });
+
   // Intent: the approved plan's rule that each check that did not pass shows as failed or as
   // cancelled, and as failed when it did both. GitHub's reading can stop part way, and the next
   // pass reads the rest.

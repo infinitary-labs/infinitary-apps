@@ -25,5 +25,5 @@ so its row goes on saying the key was forgotten.
 An older build ignores that row and shows a setting with no key.
 A key typed there leaves the setting in the row,
 and a newer build passes over a listed setting that names a key again (`KeyPlaces.unkeyed`);
-a missing or unreadable one only leaves that line unsaid.
+a missing or unreadable row only leaves that line unsaid.
 No database migration or saved-data format revision is needed.

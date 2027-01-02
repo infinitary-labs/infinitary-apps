@@ -292,7 +292,7 @@ const savedLiveVoiceKeySchema = z.looseObject({ ref: z.string().min(1) });
 const LIVE_VOICE_KEY_ROWS = ["live-voice-key", "live-voice-openai-key"] as const;
 /**
  * The `forgotten-keys` row: each setting whose key went with its forgotten
- * secret, until it gets another key.
+ * secret, until this build saves it another; an older one leaves it listed.
  * A row apart, so an older build reads the setting as one with no key.
  */
 const forgottenKeysSchema = z.array(z.string());
@@ -607,7 +607,7 @@ export class SettingsStore {
     this.setKeyForgotten(`decision-${id}`, false);
   }
 
-  /** Whether the setting's key went with its forgotten secret, and it has no other. */
+  /** Whether `forgotten-keys` lists the setting; `KeyPlaces.unkeyed` passes over one that names a key again. */
   isKeyForgotten(setting: KeyedSetting): boolean {
     return this.forgottenKeys().includes(setting);
   }

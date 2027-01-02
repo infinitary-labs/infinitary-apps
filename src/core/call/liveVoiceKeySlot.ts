@@ -23,7 +23,7 @@ export type VoiceKeySlot = {
   url: string;
   kept(): string | undefined;
   save(ref: string | undefined): void;
-  /** Whether its key went with its forgotten secret, and it has no other. */
+  /** Whether its setting is marked as one whose key was forgotten (`SettingsStore.isKeyForgotten`). */
   forgotten(): boolean;
   /** Its secret was forgotten: it holds no key, and says so until it gets another. */
   forget(): void;

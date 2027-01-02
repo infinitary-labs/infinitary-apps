@@ -76,7 +76,7 @@ export type KeyPlace = {
   ): KeyPlaceTarget | KeyPlaceRefused | Promise<KeyPlaceTarget | KeyPlaceRefused>;
   /** Every key the place's saved settings use now; it opens nothing. */
   keys(): PlaceKey[];
-  /** The ids, as `keys` names them, whose key went with its forgotten secret, where the place no longer names one. */
+  /** The ids, as `keys` names them, marked as ones whose key went with its forgotten secret; `KeyPlaces.unkeyed` passes over one `keys` lists. */
   unkeyed?(): string[];
   /** These copies hold a new value: forget any the place keeps in memory. */
   replaced?(refs: readonly string[]): void;

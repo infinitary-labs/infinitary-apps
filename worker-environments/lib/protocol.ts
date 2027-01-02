@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mismatch } from "./schema.ts";
 
-export const PROTOCOL_VERSION = "0.1";
+export const PROTOCOL_VERSION = "0.2";
 
 export type Isolation = "none" | "container" | "vm";
 export type Platform = { os: "linux" | "macos" | "windows"; arch: "amd64" | "arm64" };
@@ -54,6 +54,8 @@ export type Capabilities = {
 export type DriverFacts = {
   protocolVersion: string;
   driver: { name: string; version: string };
+  /** Whose machines the environments run on, as a person knows them; null for the computer the driver runs on. */
+  provider: string | null;
   platforms: Platform[];
   isolation: Isolation;
   capabilities: Capabilities;
@@ -65,6 +67,10 @@ export type Methods = {
   "environment/get": { params: { id: string }; result: Environment };
   "environment/list": { params: { owner: string }; result: { environments: Environment[] } };
   "environment/destroy": { params: { id: string; owner: string }; result: Record<string, never> };
+  "environment/stop": { params: { id: string; owner: string }; result: Environment };
+  "environment/start": { params: { id: string; owner: string }; result: Environment };
+  "environment/pause": { params: { id: string; owner: string }; result: Environment };
+  "environment/resume": { params: { id: string; owner: string }; result: Environment };
   "lease/renew": { params: { id: string; owner: string }; result: Environment };
 };
 export type Method = keyof Methods;

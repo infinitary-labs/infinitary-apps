@@ -104,7 +104,9 @@ const mergeReceiptSchema = z.object({
       item: z.string().optional(),
       // An older build drops a hold it does not know, and `start` with it, so a
       // banned merge also carries its ban as the answer's `choice`.
-      hold: z.enum(["changed", "unread", "risk", "ask", "unpermitted", "banned"]).optional(),
+      hold: z
+        .enum(["changed", "unread", "risk", "ask", "unpermitted", "elsewhere", "banned"])
+        .optional(),
     })
     .optional()
     .catch(undefined),
@@ -773,6 +775,19 @@ export class DecisionStore {
       this.db
         .prepare("SELECT 1 FROM decisions WHERE kind = 'sort' AND task_id = ? AND wake = ? LIMIT 1")
         .get(taskId, wake) !== undefined
+    );
+  }
+
+  /** Whether a report sorted on the task since then answered its program and was held (`heldPart`). */
+  heldPartSince(taskId: string, since: number): boolean {
+    return (
+      this.db
+        .prepare(
+          // i18n-exempt: SQL, never shown to a person
+          `SELECT 1 FROM decisions WHERE kind = 'sort' AND task_id = ? AND at >= ?
+           AND json_extract(facts_json, '$.heldPart') = 1 LIMIT 1`,
+        )
+        .get(taskId, since) !== undefined
     );
   }
 

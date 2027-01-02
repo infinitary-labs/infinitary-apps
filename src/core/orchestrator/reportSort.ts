@@ -23,7 +23,7 @@ import type { CarefulReviewOwed, UnstartedReview } from "./carefulReview";
  *     the captain's reply is answered first; before every row that would
  *     otherwise hold the report quiet.
  *  0b. Started work waits on this task through a recorded wait, whoever
- *     recorded it (INF-735, INF-3167; `IdleLadder.heldOn`): wake, on any
+ *     recorded it (INF-735, INF-3167; `TaskWaits.heldOn`): wake, on any
  *     backend and whatever card is up or still moves. The report may carry
  *     what that work waits for - a finding, an answer - and only the
  *     Firstmate can judge it and pass it on, while the task's close, which
@@ -55,7 +55,7 @@ import type { CarefulReviewOwed, UnstartedReview } from "./carefulReview";
  *     may post an FYI and keep working), so only a card with actions
  *     counts - or a wait on the captain its crewmate declared in a report,
  *     which places the task's captain gate (FI3-435), while a card of the
- *     task is on his screen. A declared wait with none is step 4's: the
+ *     task is on his screen. A declared wait with none is step 2c's: the
  *     Firstmate owes the card (INF-11). Work its crewmate declared finished
  *     while a card of its own is still up holds the turn too (INF-731):
  *     the card or saved answer still owns its explicit ending. Putting it
@@ -65,8 +65,11 @@ import type { CarefulReviewOwed, UnstartedReview } from "./carefulReview";
  *     the task. The crewmate's declaration, never a reading of its words.
  *     Below row 1, so it wakes once per task: at the report after his close,
  *     never at each report his replies under its card bring.
- *  2. The report filed follow-ups this turn: wake, as before. The filings
- *     ride the report wake and are the Firstmate's to triage.
+ *  2. The report started a program, or filed a follow-up the Firstmate reads
+ *     unasked (`firstmateReadsFiling`): wake. Such a follow-up wakes past
+ *     every quiet row, rows 0 and 1 included: they say whose turn this task
+ *     is, not the one it filed. A normal filing alone is not read here; any
+ *     wake the report makes lists it.
  *  2a. The task waits on work nobody has started (FI3-671): a task its
  *     standing baseline wait names, or a blocker holding its close, that
  *     only a start begins. Wake on any backend: only the Firstmate (or the
@@ -76,15 +79,25 @@ import type { CarefulReviewOwed, UnstartedReview } from "./carefulReview";
  *     it declared no shape (INF-799 piece 2, docs/programs.md): the
  *     PROGRAM's turn. No wake; the runner reads the answer and closes the
  *     part. The runner's own typed fact, never a reading of the words.
+ *  2c. This report declares a wait on the captain and no card is up for him
+ *     to answer: the FIRSTMATE's turn, which owes that card. Wake, whatever
+ *     job, check watch, timer or other work still moves (#2004): none of
+ *     them puts the card up. Only guidance a turn would serve and a captured
+ *     settle keep it at step 3: either starts the crewmate's next turn,
+ *     which ends the wait it declared.
+ *  2d. The turn closed a consent card of its own that nobody had answered:
+ *     wake past every quiet row, whatever still runs. The work goes on with
+ *     no yes, or stops for want of one (the captain on outside #2906: "Tell
+ *     the first mate at once, whatever still runs").
  *  3. The crewmate is provably still moving - a job running inside its
  *     bound, guidance a turn would serve inside its bound, a captured settle, a
  *     timed wait on its gate, or a wait on work underway (FI3-250) whose
  *     close the sweep turns into its steer: the CREWMATE's turn. No wake;
  *     its next report runs this rule again.
- *  4. The task is held for the captain by its gate and no card is up (a
- *     round cap before the Firstmate's card, or a wait its crewmate
- *     declared with nothing on his screen to answer): the FIRSTMATE's turn,
- *     which owes that card. Wake. Never the crewmate's - it cannot act.
+ *  4. The gate holds the task for the captain with no card up, and this
+ *     report declares no wait itself, as while its reviewer's question card
+ *     is still being written: the FIRSTMATE's turn. Wake, but only once
+ *     nothing of step 3 moves, so a routine report stays quiet.
  *  4r. The turn left a typed work stall or read-only recovery findings
  *     (INF-1550), and no witness above owns the wait: the FIRSTMATE's
  *     turn, which takes the next consent-free way. Wake. A check-back
@@ -92,12 +105,13 @@ import type { CarefulReviewOwed, UnstartedReview } from "./carefulReview";
  *  4b. A declared internal step has reported its answer, with no witness
  *     holding its turn: the FIRSTMATE's turn. Wake on any backend so it
  *     can start the next step; the report is the step's deliverable.
- *  5. The crewmate is provably stopped: NOBODY's turn. Wake now, with the
- *     report's own words. This is the stuck, blocked, and
+ *  5. The crewmate is provably stopped: NOBODY's turn. Wake, with the
+ *     report's own words; one that asks nothing of a busy first mate rides
+ *     with its next turn (`./routineWakes`). This is the stuck, blocked, and
  *     finished-with-no-card case - the one the captain named.
  *  6. The host cannot tell, because the backend runs its own background
- *     work (Claude, or any crewmate on a computer that runs work): wake now
- *     too (INF-11). Its own count of that work, when it gives one, is
+ *     work (Claude, or any crewmate on a computer that runs work): wake
+ *     as at step 5 (INF-11). Its own count of that work, when it gives one, is
  *     already the job witness at step 3, so what is left is a crewmate that
  *     stopped as far as the host can see - and the one way a report that
  *     needs the captain or the Firstmate is never filed routine is that
@@ -137,6 +151,7 @@ export type ReportSortRule =
   | "in-backlog"
   | "waits-unstarted"
   | "program-part"
+  | "consent-closed"
   | "still-moving"
   | "captain-gate"
   | "step-answered"
@@ -194,6 +209,14 @@ export type Witnesses = {
    * (`browserWithCaptain`).
    */
   decisionCardOpen: boolean;
+  /**
+   * Every card behind `decisionCardOpen` is a merge card whose Merge the host
+   * holds behind its change (`mergeHeldOn`): its crewmate's next card brings
+   * the Merge back, so the captain has nothing to act on and the task's
+   * posture never reads it as theirs. The sort and the ladder still read
+   * `decisionCardOpen` as before.
+   */
+  mergeHeldOnly?: boolean;
   /** An explicit choice or acknowledgement still owed on a card the captain put aside. */
   captainAside?: boolean;
   /** The saved marked answer still offers Done in its record (INF-1879), even with no live card. */
@@ -230,7 +253,7 @@ export type Witnesses = {
    * Its crewmate's last report asked the Firstmate to act (`needs_firstmate`,
    * FI3-710), or declared its work finished with no card of its own up
    * (INF-1428), and the Firstmate has not acted on the task since
-   * (`IdleLadder.firstmateActedSince`; FI3-714). The idle ladder alone reads
+   * (`IdleRungs.firstmateActedSince`; FI3-714). The idle ladder alone reads
    * it: the report's sort reads the report's own declaration.
    */
   askedFirstmate?: boolean;
@@ -242,8 +265,7 @@ export type Witnesses = {
   browserWithCaptain?: boolean;
   /**
    * The task's gate holds it for the captain and no card is behind it: the
-   * Firstmate owes the card (a round cap before its decision card, or a
-   * wait its crewmate declared with no card up).
+   * Firstmate owes the card (a wait its crewmate declared with no card up).
    */
   captainGateOwed: boolean;
   /**
@@ -259,7 +281,7 @@ export type Witnesses = {
   /** A timed wait on the task's gate (`at-time`): the sweep clears it into a steer. */
   timedWait: boolean;
   /**
-   * The host is watching checks or a named run (`ciWatch` / `runWatches`):
+   * The host is watching checks or a named run (`checksFollowed` / `runWatches`):
    * its next named wake is the crewmate's next turn (docs/forge.md).
    */
   checksWatched: boolean;
@@ -279,9 +301,10 @@ export type Witnesses = {
    */
   mergeInLine?: boolean;
   /**
-   * A typed cut-off stands on the task's account (the cut-off contract):
-   * its lane waits on the account, which speaks for it, and goes on when
-   * the cut-off ends (`IdleLadder.cutOffHolds`).
+   * The task's account holds its work: a typed cut-off stands on it, or it
+   * is paused or used up (docs/quota.md, "An account that takes no turn").
+   * Its lane waits on the account, which speaks for it, and goes on when
+   * the hold ends (`IdleLadder.cutOffHolds`).
    */
   accountHeld: boolean;
   /**
@@ -294,13 +317,13 @@ export type Witnesses = {
   /**
    * The task waits on work only a start begins (FI3-671): a task its
    * standing baseline wait names, or a blocker holding its close
-   * (`IdleLadder.unstartedWaits`). The report's sort alone reads it; the
+   * (`TaskWaits.unstartedWaits`). The report's sort alone reads it; the
    * idle ladder's turn does not.
    */
   waitsOnUnstarted: boolean;
   /**
    * The task waits on work underway or queued to start by itself, and on
-   * nothing nobody has started (FI3-250; `IdleLadder.underwayWaits`): it
+   * nothing nobody has started (FI3-250; `TaskWaits.underwayWaits`): it
    * moves again when that work closes, whose close the ready sweep turns
    * into one steer on its lane.
    */
@@ -331,8 +354,10 @@ export type Witnesses = {
   /**
    * Careful work is committed at the version its last report read, no
    * passed review covers it and no review of the task is open (INF-7116
-   * fix 3; `IdleLadder.carefulUnreviewed`). Only the Firstmate starts the
-   * review; the report's sort reads it.
+   * fix 3; `IdleLadder.carefulUnreviewed`), or an exact effect asked at its
+   * version waits for a review there to clear it, which a carried pass
+   * never does (INF-15068). Only the Firstmate starts the review; the
+   * report's sort reads it.
    */
   carefulUnreviewed?: CarefulReviewOwed;
   /**
@@ -347,7 +372,7 @@ export type Witnesses = {
    * `TaskRecord.backlogSince`): it waits for a Start, so it is nobody's
    * turn to move it. The idle ladder never nudges, wakes or raises a card
    * for it, and its report wakes the first mate only to act on it, to close
-   * it or to triage what it filed.
+   * it or for a filing they read (`firstmateReadsFiling`).
    */
   inBacklog?: boolean;
   /**
@@ -367,8 +392,17 @@ export type Witnesses = {
 export type ReportSortFacts = Witnesses & {
   /** A typed stall or read-only recovery findings need the first mate, not a captain card. */
   recovery?: boolean;
-  /** The turn filed follow-ups (`filedThisTurn`). */
+  /** The turn filed follow-ups that wake the first mate, or started a program (`wakingFilings`). */
   filedFollowups: boolean;
+  /**
+   * One of them is a follow-up the first mate reads unasked
+   * (`firstmateReadsFiling`): a high or urgent one, or an unsafe data
+   * reader's. It wakes them past the captain's open card and unanswered
+   * reply, which speak for this task and not for the one it filed.
+   */
+  filedToRead?: boolean;
+  /** The turn closed a consent card of its own that nobody had answered (`consentClosed`). */
+  consentClosed?: boolean;
   /** The report declared its work finished (the report tool's `finished`). */
   finished?: boolean;
   /**
@@ -381,7 +415,7 @@ export type ReportSortFacts = Witnesses & {
   needsFirstmate?: boolean;
   /**
    * Started work waits on this task through a wait the Firstmate recorded
-   * (`IdleLadder.heldOn`, INF-735): its report may carry what that work
+   * (`TaskWaits.heldOn`, INF-735): its report may carry what that work
    * waits for.
    */
   waitedOn?: boolean;
@@ -405,6 +439,8 @@ export type ReportSortFacts = Witnesses & {
    * finding 1).
    */
   checkBack?: boolean;
+  /** This report itself declares a wait on the captain (`waiting_on_captain`). */
+  declaresWait?: boolean;
   /**
    * Whether every way this crewmate's work continues is visible to the
    * host (`ControlProfile.backgroundWork === "host"`). False for a
@@ -423,13 +459,51 @@ export type ReportSortFacts = Witnesses & {
 export type ReportSortResult = {
   rule: ReportSortRule;
   verdict: ReportVerdict;
-  /** Wake the Firstmate now, with the report's own words. */
+  /** Wake the Firstmate with the report's own words. */
   wake: boolean;
+  /** Only the last rows answered: no fact asks anything of the first mate (`stopped` on the wake). */
+  nothingElse?: true;
   /** The record's summary: why this report was sorted the way it was. */
   reason: string;
+  /** The quiet row a filing they read or a closed consent card woke past; it still holds the task itself. */
+  outranked?: ReportSortRule;
+};
+
+const FILED_FOLLOWUPS: ReportSortResult = {
+  rule: "filed-followups",
+  verdict: "captain",
+  wake: true,
+  reason:
+    "the report filed a high follow-up or a reader's, or started a program; the first mate reads it.",
+};
+
+const CONSENT_CLOSED: ReportSortResult = {
+  rule: "consent-closed",
+  verdict: "captain",
+  wake: true,
+  // i18n-exempt: the sort's record for the first mate and the replay scorer
+  reason:
+    "the crewmate closed its own consent card before the captain answered; the first mate reads it.",
+};
+
+const CARD_OWED: ReportSortResult = {
+  rule: "captain-gate",
+  verdict: "captain",
+  wake: true,
+  reason: "the task is held for the captain and no card is up; the first mate owes the card.",
 };
 
 export function sortReport(facts: ReportSortFacts): ReportSortResult {
+  const sorted = sortRows(facts);
+  const past = facts.consentClosed
+    ? CONSENT_CLOSED
+    : facts.filedToRead
+      ? FILED_FOLLOWUPS
+      : undefined;
+  return past && !sorted.wake ? { ...past, outranked: sorted.rule } : sorted;
+}
+
+function sortRows(facts: ReportSortFacts): ReportSortResult {
   if (facts.threadAwaitingAuthor) {
     return {
       rule: "thread-unanswered",
@@ -448,8 +522,8 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
         "the crewmate declared that the first mate must act on its report; the first mate's turn.",
     };
   }
-  // A started task in the backlog waits for a Start: only finished work and
-  // filed follow-ups still reach the first mate (INF-2062).
+  // A started task in the backlog waits for a Start: only finished work, a
+  // filing the first mate reads and a started program still reach them (INF-2062).
   if (facts.inBacklog && !facts.finished && !facts.filedFollowups) {
     return {
       rule: "in-backlog",
@@ -496,8 +570,9 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
       verdict: "captain",
       wake: true,
       // i18n-exempt: the sort's record for the first mate and the replay scorer
-      reason:
-        "its Careful work is committed with no review open and no pass covering it; the first mate starts its review.",
+      reason: facts.carefulUnreviewed.effects?.length
+        ? "its Careful work asks an exact effect no review at its version cleared, and no review of it is open; the first mate starts its review."
+        : "its Careful work is committed with no review open and no pass covering it; the first mate starts its review.",
     };
   }
   // A finished answer still waits on the captain, but its first mate reads
@@ -577,12 +652,7 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
     };
   }
   if (facts.filedFollowups) {
-    return {
-      rule: "filed-followups",
-      verdict: "captain",
-      wake: true,
-      reason: "the report filed follow-ups; they are the first mate's to triage.",
-    };
+    return FILED_FOLLOWUPS;
   }
   if (facts.waitsOnUnstarted) {
     return {
@@ -599,6 +669,13 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
       wake: false,
       reason: "a program's part reported the answer its program waits for; the program reads it.",
     };
+  }
+  // Before the moving witnesses: a job, a check watch or a timer can run for
+  // hours, and none of them puts the owed card up. Guidance and a settle start
+  // the crewmate's next turn, which ends the declared wait, so they come first.
+  // A gate this report did not ask for wakes only below the moving witnesses.
+  if (facts.captainGateOwed && facts.declaresWait && !facts.deliverable && !facts.pendingSettle) {
+    return CARD_OWED;
   }
   if (stillMoving(facts)) {
     return {
@@ -620,16 +697,9 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
                   : "a timed wait holds this task; the crewmate's turn continues when it ends.",
     };
   }
-  if (facts.captainGateOwed) {
-    return {
-      rule: "captain-gate",
-      verdict: "captain",
-      wake: true,
-      reason: "the task is held for the captain and no card is up; the first mate owes the card.",
-    };
-  }
   // A cut-off holds only the crewmate's own turn: a card the Firstmate owes
   // is still owed, so the gate is read first.
+  if (facts.captainGateOwed) return CARD_OWED;
   if (facts.accountHeld) {
     return {
       rule: "still-moving",
@@ -668,6 +738,7 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
       rule: "stopped",
       verdict: "captain",
       wake: true,
+      nothingElse: true,
       reason: "the crewmate stopped with nothing running and nothing queued; nobody's turn.",
     };
   }
@@ -675,6 +746,7 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
     rule: "cannot-tell",
     verdict: "captain",
     wake: true,
+    nothingElse: true,
     reason:
       "nothing the host sees holds its turn, though it cannot watch all of this backend's work.",
   };
@@ -750,6 +822,9 @@ export function workStillRuns(
  *  - `owed`: held for the captain with no card up - the Firstmate's turn,
  *    so the ladder's wakes and its card apply and its nudge never does.
  *    Before a cut-off on its account, which holds only the crewmate's turn.
+ *    The one place the order differs from the sort: a report declaring the
+ *    wait wakes past a moving witness (row 2c), while the ladder still reads
+ *    `moving` first, since that report's wake already asked for the card.
  *  - `nobody`: the ladder climbs from its nudge.
  *
  * A started task in the backlog (INF-2062) is the captain's before

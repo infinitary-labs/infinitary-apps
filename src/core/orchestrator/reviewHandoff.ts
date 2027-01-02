@@ -3,7 +3,9 @@ import { validationRevision, validationStateRevision } from "@shared/liveValidat
 import { roundLinesWords } from "@shared/vocabulary";
 import type { SinceRead } from "@shared/work";
 import { appTool } from "../axi/appToolWords";
+import { withoutReaderMarksIn } from "./readerData";
 import {
+  goneWithEarlier,
   type ReviewBriefFacts,
   type ReviewBriefPartKey,
   type reviewBriefParts,
@@ -21,6 +23,8 @@ import { historyLines } from "./reviewHistory";
  */
 export type ReviewRead = {
   head: string;
+  /** The change's own commits at `head`, for `git range-diff`: a later head may sit on another base. */
+  commits: string;
   parts: Partial<Record<ReviewBriefPartKey, string>>;
   checklist: readonly string[] | null;
   validation?: { stateRevision: number; entries: Record<string, string> };
@@ -29,16 +33,32 @@ export type ReviewRead = {
 
 type BuiltBrief = ReturnType<typeof reviewBriefParts>;
 
-const digest = (value: unknown) =>
-  createHash("sha256")
-    .update(typeof value === "string" ? value : JSON.stringify(value))
+/** What was read, without a reader's marks, which each start of the app draws anew. */
+const digest = (value: unknown) => {
+  const words = withoutReaderMarksIn(value);
+  return createHash("sha256")
+    .update(typeof words === "string" ? words : JSON.stringify(words))
     .digest("hex");
+};
 
-/** The read a conversation holds once it read this assignment. */
-export function reviewRead(built: BuiltBrief, facts: ReviewBriefFacts): ReviewRead {
+/**
+ * The read a conversation holds once it read this assignment, after `held`.
+ * A proof read is served no `changeSections`, so what the conversation read
+ * of them before still stands for the next code round to compare with.
+ */
+export function reviewRead(
+  built: BuiltBrief,
+  facts: ReviewBriefFacts,
+  held?: ReviewRead,
+): ReviewRead {
+  const sections = built.proofRead ? held?.parts.changeSections : undefined;
   return {
     head: facts.headSha,
-    parts: Object.fromEntries(built.parts.map((part) => [part.key, digest(part.lines.join("\n"))])),
+    commits: built.range.commits,
+    parts: {
+      ...Object.fromEntries(built.parts.map((part) => [part.key, digest(part.lines.join("\n"))])),
+      ...(sections ? { changeSections: sections } : {}),
+    },
     checklist: facts.changedFiles,
     ...(facts.validation
       ? {
@@ -75,8 +95,10 @@ export function validationChanges(
 // i18n-exempt: served to the reviewer crewmate in its handoff, stays English
 const LEFT_OUT_WORDS: Partial<Record<ReviewBriefPartKey, string>> = {
   words: "the user's words",
+  constraints: "the constraints and delivery note this review was started with",
   instruction: "the review instructions",
   coverage: "the checklist rules",
+  changeSections: "what to also check for the files the change touches",
   honor: "how to honor the captain's decisions",
   validationRules: "the live-validation rules",
   pushCondition: "the push condition",
@@ -106,7 +128,9 @@ export function renderReviewHandoff(input: {
   const { built, facts, read } = input;
   const part = (key: ReviewBriefPartKey) =>
     built.parts.find((entry) => entry.key === key)?.lines ?? [];
-  const changed = (key: ReviewBriefPartKey) => read.parts[key] !== digest(part(key).join("\n"));
+  const changed = (key: ReviewBriefPartKey) =>
+    !(built.proofRead && key === "changeSections") &&
+    read.parts[key] !== digest(part(key).join("\n"));
   const moved = facts.headSha !== read.head;
   const changedKeys = built.parts.map((entry) => entry.key).filter(changed);
   if (!moved && changedKeys.length === 0) return undefined;
@@ -116,9 +140,20 @@ export function renderReviewHandoff(input: {
     part("goal")[0] ?? "",
     `${built.target}.`,
   ];
+  if (changed("constraints")) lines.push("", ...part("constraints"));
   for (const key of ["scope", "outgrown", "coverage"] as const)
     if (changed(key)) lines.push(...part(key));
   if (moved || changed("checklist")) lines.push("", ...checklistLines(input));
+  if (changed("changeSections"))
+    lines.push(
+      "",
+      // Unsaid, a section a switched-off runbook served would stand by the handoff's first line.
+      // i18n-exempt: served to the reviewer crewmate in its handoff, stays English
+      ...(read.parts.changeSections === digest("")
+        ? []
+        : ['What an earlier "Also check this" part asked for no longer applies.']),
+      ...part("changeSections"),
+    );
   if (changed("verdict"))
     lines.push(
       "",
@@ -164,6 +199,7 @@ function checklistLines(input: {
     return built.parts.find((entry) => entry.key === "checklist")?.lines ?? [];
   const head = facts.headSha;
   const since = facts.sinceRead?.from === read.head ? facts.sinceRead : undefined;
+  const wholeRanges = `${built.from}..${read.head} ${built.from}..${head}`;
   const lines: string[] = [];
   if (facts.headSha !== read.head) {
     // i18n-exempt: served to the reviewer crewmate in its handoff, stays English
@@ -173,7 +209,11 @@ function checklistLines(input: {
       );
     else if (!since.ancestor)
       lines.push(
-        `The branch was rewritten since ${read.head}, which is not under ${head}, such as by bringing it up to date: git range-diff ${built.from}..${read.head} ${built.from}..${head} lines the two versions up commit by commit.`,
+        `The branch was rewritten since ${read.head}, which is not under ${head}, such as by bringing it up to date: git range-diff ${read.commits} ${built.range.commits} lines the two versions up commit by commit; ${goneWithEarlier(read.head)}.${
+          `${read.commits} ${built.range.commits}` === wholeRanges
+            ? ""
+            : ` If a commit it starts at is not in this working copy, git range-diff ${wholeRanges} does, with other changes' commits too.`
+        }`,
       );
     else
       lines.push(
@@ -189,7 +229,7 @@ function checklistLines(input: {
   const left = [...before].filter((path) => !now.has(path));
   // i18n-exempt: served to the reviewer crewmate in its handoff, stays English
   lines.push(
-    `The changed-file checklist at ${head} holds ${facts.changedFiles.length} committed paths against ${built.against}${built.passed ? `; compare each changed one with ${built.passed}` : ""}; git diff --name-only ${built.from}...${head} lists them all.`,
+    `The changed-file checklist at ${head} holds ${facts.changedFiles.length} committed paths against ${built.against}${built.passed ? `; compare each changed one with ${built.passed}` : ""}; git diff --name-only ${built.range.diff} lists them all.`,
     ...(read.checklist === null
       ? []
       : [

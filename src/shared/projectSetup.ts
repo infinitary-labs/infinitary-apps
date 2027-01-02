@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { HERE } from "./deviceNames";
+import { FACT_GAP } from "./factGap";
 import { englishOf, said } from "./i18n/said";
 import { AUTOMATIC_COMPUTER } from "./placement";
 import {
@@ -10,6 +11,7 @@ import {
   repoSetupSpecSchema,
 } from "./repos";
 import { rigorSchema } from "./rigor";
+import { CLOUD } from "./runsIn";
 import { devicePlace } from "./signIns";
 import {
   AUTONOMY_SWITCH_NAME,
@@ -50,6 +52,14 @@ const batchRowSuggestions = {
   note: z.string().trim().min(1).max(200).optional(),
 };
 
+/**
+ * The computer that runs work an adopted folder is on, by its name or
+ * device id: the home copies the folder into the projects folder
+ * (docs/fleet.md, "A folder on another computer"). Absent or naming the
+ * home, the folder is on the home.
+ */
+const proposedComputerSchema = z.string().trim().min(1).max(120);
+
 /** Bounds on how many projects one batch setup card may carry. */
 export const PROJECT_SETUP_BATCH_MIN = 2;
 export const PROJECT_SETUP_BATCH_MAX = 24;
@@ -76,6 +86,7 @@ export const batchProjectSetupItemSchema = z.discriminatedUnion("kind", [
     name: z.string().optional(),
     key: projectKeyChoiceSchema.optional(),
     project: projectJoinSchema.optional(),
+    computer: proposedComputerSchema.optional(),
     ...batchRowSuggestions,
   }),
 ]);
@@ -107,6 +118,7 @@ export const projectSetupProposalSchema = z.discriminatedUnion("kind", [
     name: z.string().optional(),
     key: projectKeyChoiceSchema.optional(),
     project: projectJoinSchema.optional(),
+    computer: proposedComputerSchema.optional(),
     ...suggestions,
   }),
   z.strictObject({
@@ -222,7 +234,7 @@ export const SETUP_CARD_WORDS = {
   key: "Task key",
   /** The fact naming the project a repository joins, and its key. */
   project: "Project",
-  projectFact: (name: string, key: string) => `${name} · ${key}`,
+  projectFact: (name: string, key: string) => `${name}${FACT_GAP}${key}`,
 } as const;
 
 /** How the captain answered a setup card, as Firstmate hears it once. */
@@ -240,7 +252,13 @@ export function setupSettingsWords(
   repo: RepoView,
   devices: Parameters<typeof devicePlace>[0],
 ): string {
-  const where = repo.runsOn ? devicePlace(devices, repo.runsOn).where : `on ${HERE.this}`;
+  const where =
+    repo.runsOn === CLOUD
+      ? // i18n-exempt: told only to the first mate, whose text stays English
+        "in a cloud sandbox"
+      : repo.runsOn
+        ? devicePlace(devices, repo.runsOn).where
+        : `on ${HERE.this}`;
   return [
     `changes go as ${PROJECT_DELIVERY_WORDS[repo.delivery]} (${repo.delivery})`,
     repo.autonomy

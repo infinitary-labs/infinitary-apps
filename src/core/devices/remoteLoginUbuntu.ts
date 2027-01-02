@@ -10,12 +10,13 @@ import {
   REMOTE_LOGIN_TIME_LIMIT_MS,
   type RemoteLoginAddAnswer,
   type RemoteLoginCopy,
+  type RemoteLoginLine,
   type RemoteLoginPasswordQuestion,
   type RemoteLoginReach,
   type RemoteLoginRefusal,
   type RemoteLoginStage,
   readWorkOutcome,
-  remoteLoginWords,
+  remoteLoginSaid,
 } from "@shared/remoteLogin";
 import { copyCount } from "./appArchive";
 import type { FarBuild, FarBuilds } from "./farBuilds";
@@ -65,10 +66,9 @@ import {
  * `RemoteLogin` composes it over its own SSH trust, builds and list.
  */
 
-/** What the package's install and update reach of `RemoteLogin`. */
-type UbuntuHost = {
+/** What the package's install reaches of whoever runs it. */
+type UbuntuInstallHost = {
   options: {
-    pairing: Pick<DevicePairing, "identity" | "noteSystem">;
     /** This app's version, which an Ubuntu package there is compared with. */
     version?: string;
     copyEveryMs?: number;
@@ -81,6 +81,11 @@ type UbuntuHost = {
     refusal: RemoteLoginRefusal,
     sending?: boolean,
   ) => Promise<{ refusal: RemoteLoginRefusal; reach?: RemoteLoginReach }>;
+};
+
+/** What its update reaches besides: the list of the home whose computer it updates. */
+type UbuntuHost = UbuntuInstallHost & {
+  options: { pairing: Pick<DevicePairing, "identity" | "noteSystem"> };
   device: (deviceId: string) => DeviceView;
 };
 
@@ -88,10 +93,10 @@ type UbuntuHost = {
 type UbuntuStep = {
   say: (
     stage: RemoteLoginStage,
-    text: string,
+    line: RemoteLoginLine,
     extra?: { name?: string; deviceId?: string; copy?: RemoteLoginCopy; run?: { id: string } },
   ) => unknown;
-  caution: (said: readonly string[], extra?: { name?: string; deviceId?: string }) => void;
+  caution: (said: readonly RemoteLoginLine[], extra?: { name?: string; deviceId?: string }) => void;
   /** The installer, or the restart, starts there: what each answers from then on is said as it is. */
   installing?: () => void;
   uncertain: (name: string) => never;
@@ -141,8 +146,9 @@ const SEND_TIMEOUT_MS = REMOTE_LOGIN_TIME_LIMIT_MS;
 /** The copy's count is said at most this often between its first bytes and its end. */
 const COPY_EVERY_MS = 1_000;
 
-export class RemoteLoginUbuntu {
-  constructor(private readonly host: UbuntuHost) {}
+/** The install alone, which a computer with no first mate of its own also runs (`shellHomeSetUp`). */
+export class UbuntuInstaller {
+  constructor(protected readonly host: UbuntuInstallHost) {}
 
   /**
    * Installs the Ubuntu package when it is missing or another version, with
@@ -189,7 +195,7 @@ export class RemoteLoginUbuntu {
     };
     at.step.say(
       at.stage === "updating" ? "updating" : at.stage,
-      remoteLoginWords.gettingBuild(at.name),
+      remoteLoginSaid.gettingBuild(at.name),
       said,
     );
     const linux = farSystemOf("Linux");
@@ -248,7 +254,7 @@ export class RemoteLoginUbuntu {
    * root removes what it received as its session ends, which nothing here
    * waits on, and a removal root could not confirm is logged.
    */
-  private async stageAndInstall(
+  protected async stageAndInstall(
     address: string,
     build: Exclude<FarBuild, { form: "bundle" }>,
     secret: Buffer | null,
@@ -277,7 +283,7 @@ export class RemoteLoginUbuntu {
     const run = { id: `copy-${randomUUID()}` };
     const copy = copyCount(
       (bytes) =>
-        at.step.say(stage, remoteLoginWords.sending(at.name, bytes), {
+        at.step.say(stage, remoteLoginSaid.sending(at.name, bytes), {
           ...named,
           copy: { state: "sending", sent: bytes },
           run,
@@ -338,7 +344,7 @@ export class RemoteLoginUbuntu {
         await at.beforeReplacing?.();
         // Nothing is awaited between the last check and the install line.
         if (!stillNeeded()) return;
-        at.step.say(stage, remoteLoginWords.installing(at.name), named);
+        at.step.say(stage, remoteLoginSaid.installing(at.name), named);
         installing = true;
         activity.end();
         sink.write(`${STAGE_INSTALL_LINE}\n`);
@@ -368,6 +374,12 @@ export class RemoteLoginUbuntu {
     if (ended.code === 0) return lingerOff(ended.stdout) ? "linger-off" : "ok";
     if (ended.code === 65) return "mismatch";
     return "failed";
+  }
+}
+
+export class RemoteLoginUbuntu extends UbuntuInstaller {
+  constructor(protected override readonly host: UbuntuHost) {
+    super(host);
   }
 
   /**
@@ -462,7 +474,7 @@ export class RemoteLoginUbuntu {
       step.installing?.();
       if (verifyReturn) {
         const name = deviceLabel(device);
-        step.say("updating", remoteLoginWords.starting(name), {
+        step.say("updating", remoteLoginSaid.starting(name), {
           deviceId: device.id,
           name,
           copy: { state: "starting" },
@@ -489,16 +501,16 @@ export class RemoteLoginUbuntu {
       if (outcome?.firstmate === "updated") {
         if (outcome.background === "unavailable" || outcome.background === "unknown") {
           this.host.options.pairing.noteSystem(device.id, { automaticStartup: outcome.background });
-          step.caution([remoteLoginWords.startup(device, outcome.background)], {
+          step.caution([remoteLoginSaid.startup(device, outcome.background)], {
             deviceId: device.id,
           });
         }
         if (!verifyReturn)
-          step.say("done", remoteLoginWords.updated(device, outcome.background), {
+          step.say("done", remoteLoginSaid.updated(device, outcome.background), {
             deviceId: device.id,
           });
         if (outcome.background === "failed")
-          step.caution(remoteLoginWords.notInBackground(device, "update"), { deviceId: device.id });
+          step.caution(remoteLoginSaid.notInBackground(device, "update"), { deviceId: device.id });
         if (installed === "linger-off")
           step.caution(afterLogoutLines(device, device.user ?? look.user, outcome.background), {
             deviceId: device.id,
@@ -530,9 +542,9 @@ export function afterLogoutLines(
   device: DeviceView,
   user: string | undefined,
   background: BackgroundState,
-): readonly string[] {
+): readonly RemoteLoginLine[] {
   if (!user || (background !== "running" && background !== "at-login")) return [];
-  return remoteLoginWords.afterLogout(device, user);
+  return remoteLoginSaid.afterLogout(device, user);
 }
 
 /** The session ended with no exit from the command there: SSH failed, or was ended by a signal. */

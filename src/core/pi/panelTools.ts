@@ -1,8 +1,9 @@
 import { Type } from "typebox";
-import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
+import { appTool } from "../axi/appToolWords";
+import type { PanelPreviewResult } from "../listings/panelPreview";
 import { mountLine } from "../personal/panelMounts";
 import type { PanelCaptureResult, PanelPlaceResult } from "../personal/personalExtensions";
-import { crewmateTool } from "../session/tools";
+import { callWithSignal, crewmateTool } from "../session/tools";
 
 /**
  * The live-build crewmate's three checks (talk-to-personalize Step 4, design
@@ -12,12 +13,16 @@ import { crewmateTool } from "../session/tools";
  * built on the captain's own rail and answers with what the window did
  * with it; `capture_panel` screenshots the panel in both themes at rail
  * width and hands the pictures back. All three are handed only to a
- * crewmate on the personal workspace, whichever backend runs it. Each is
+ * crewmate on the personal workspace, whichever backend runs it, except
+ * `capture_panel`'s made-up side, which on the first mate's own computer a
+ * task with no project gets as well: it
+ * draws a copied panel from answers the crewmate wrote, for a share
+ * (../listings/panelPreview.ts). Each is
  * one entry of the crewmate tool spec (`../session/tools.ts`), so the
  * Claude client's tool server serves the same names and descriptions.
  * None writes anything the crewmate did not: the lint rewrites nothing, the
  * placing commits nothing, the capture changes nothing but a file under
- * the task's own directory.
+ * the task's own directory, or the two pictures in the copied folder.
  */
 
 export const LINT_PANEL_TOOL_NAME = "lint_panel";
@@ -27,25 +32,51 @@ export const CAPTURE_PANEL_TOOL_NAME = "capture_panel";
 /** What each answer asks is the personal-panel skill's "Before you report", which a panel task opens first. */
 export const LINT_PANEL_TOOL_DESCRIPTION = [
   "Check a personal panel's files against the design rules and the compiler; it rewrites nothing.",
-  "Pass id to lint one extension; omit it to lint every one you changed this turn.",
   'Run it before your report and after fixing; the personal-panel skill\'s "Before you report" says what each finding asks.',
 ].join(" ");
 
-export function placePanelToolDescription(mode?: AppToolWordsMode): string {
-  return [
-    "Put the version of a personal panel you are building on the captain's rail, and read back what the window did.",
-    "Pass id (the extension's directory name) to place one; omit it to place every extension you changed. An id you did not change is only looked at.",
-    `Run it before every report, then ${appTool("capture_panel", mode)} to photograph the panel docked; the personal-panel skill's "Before you report" says what each answer asks.`,
-  ].join(" ");
-}
+export const PLACE_PANEL_TOOL_DESCRIPTION = [
+  "Put the version of a personal panel you are building on the captain's rail, and read back what the window did.",
+  "An id you did not change is only looked at.",
+  'Run it before every report; the personal-panel skill\'s "Before you report" says what each answer asks.',
+].join(" ");
 
-export function capturePanelToolDescription(mode?: AppToolWordsMode): string {
+export const CAPTURE_PANEL_TOOL_DESCRIPTION = [
+  "Screenshot a panel, dark and light: by `id` (compiled, presence rule met),",
+  "or a copy by `folder` and made-up `samples` (share-item skill).",
+].join(" ");
+
+/** Which of the two a call asks for, from its parameters. */
+// i18n-exempt: a tool's refusal, read by a crewmate in English
+const CAPTURE_ASKS = {
+  both: "Give either `id`, or `folder` and `samples`, never both.",
+  half: "Give `folder` and `samples` together, each a full path.",
+  live: "`id` photographs the captain's own panels, which only a task on those panels may do. Draw a copy with `folder` and `samples` instead.",
+  samples: "This task cannot draw a panel from made-up answers. Give `id` instead.",
+};
+
+export function renderPreviewText(result: PanelPreviewResult): string {
+  const unanswered = result.unanswered?.length
+    ? [
+        `The panel asked for what the samples do not answer, so it drew that part empty or failed: ${result.unanswered.join("; ")}. Add each read, stored value and integration call to the samples and draw again; no picture reaches the network.`,
+      ]
+    : [];
+  if (!result.ok)
+    return [`Nothing was saved: ${result.reason.replace(/\.$/, "")}.`, ...unanswered].join("\n");
   return [
-    "Screenshot a personal panel at rail width, in the dark theme and the light theme; returns both images and their files.",
-    `It photographs your version drawn out of sight until ${appTool("place_panel", mode)} puts it on the captain's rail, then the panel docked.`,
-    "The panel must be drawable: compiled, and its presence rule satisfied.",
-    "Pass id: the extension's directory name.",
-  ].join(" ");
+    result.same
+      ? "Drew the panel from your made-up answers alone. Both pictures came out as the folder already had them, so nothing was replaced."
+      : "Drew the panel from your made-up answers alone and saved both pictures in its folder. Look at each as someone choosing a panel would: it should look in use, and nothing in it may be real.",
+    ...(result.cut
+      ? [
+          "The panel is taller than a picture goes, so each is cut at the bottom; shorter samples show it whole.",
+        ]
+      : []),
+    ...unanswered,
+    ...result.images.map(
+      ({ theme, width, height, path }) => `${theme}: ${width}x${height} at ${path}`,
+    ),
+  ].join("\n");
 }
 
 export function renderCaptureText(result: PanelCaptureResult): string {
@@ -96,7 +127,8 @@ export const LINT_PANEL_TOOL = crewmateTool({
   parameters: Type.Object({
     id: Type.Optional(
       Type.String({
-        description: "The extension's directory name; omit to lint everything you changed",
+        description:
+          "The extension's directory name; omit to lint everything you changed this turn",
       }),
     ),
   }),
@@ -105,11 +137,11 @@ export const LINT_PANEL_TOOL = crewmateTool({
     (async (params) => ({ text: await onLintPanel(params.id ? { id: params.id } : {}) })),
 });
 
-export function placePanelToolFor(mode?: AppToolWordsMode) {
+export function placePanelToolFor() {
   return crewmateTool({
     name: PLACE_PANEL_TOOL_NAME,
     label: "Place panel",
-    description: placePanelToolDescription(mode),
+    description: PLACE_PANEL_TOOL_DESCRIPTION,
     parameters: Type.Object({
       id: Type.Optional(
         Type.String({
@@ -126,19 +158,34 @@ export function placePanelToolFor(mode?: AppToolWordsMode) {
 }
 
 /** A capture's images ride beside its text, on either runtime. */
-export function capturePanelToolFor(mode?: AppToolWordsMode) {
+export function capturePanelToolFor() {
   return crewmateTool({
     name: CAPTURE_PANEL_TOOL_NAME,
     label: "Capture panel",
-    description: capturePanelToolDescription(mode),
+    description: CAPTURE_PANEL_TOOL_DESCRIPTION,
     parameters: Type.Object({
-      id: Type.String({ description: "The extension's directory name" }),
+      id: Type.Optional(Type.String({ description: "Directory name of the extension" })),
+      folder: Type.Optional(
+        Type.String({ description: "The full path of a panel's folder that you copied" }),
+      ),
+      samples: Type.Optional(
+        Type.String({ description: "The full path of the JSON file with its made-up answers" }),
+      ),
     }),
-    bind: ({ onCapturePanel }) =>
-      onCapturePanel &&
-      (async (params) => {
-        const result = await onCapturePanel({ id: params.id });
-        const text = renderCaptureText(result);
+    bind: ({ onCapturePanel, onPreviewPanel }) =>
+      (onCapturePanel || onPreviewPanel) &&
+      (async ({ id, folder, samples }, signal) => {
+        if (folder === undefined && samples === undefined && id !== undefined) {
+          if (!onCapturePanel) throw new Error(CAPTURE_ASKS.live);
+          const result = await callWithSignal(onCapturePanel, [{ id }], signal);
+          const text = renderCaptureText(result);
+          return result.ok ? { text, images: result.images } : { text };
+        }
+        if (id !== undefined) throw new Error(CAPTURE_ASKS.both);
+        if (!folder || !samples) throw new Error(CAPTURE_ASKS.half);
+        if (!onPreviewPanel) throw new Error(CAPTURE_ASKS.samples);
+        const result = await callWithSignal(onPreviewPanel, [{ folder, samples }], signal);
+        const text = renderPreviewText(result);
         return result.ok ? { text, images: result.images } : { text };
       }),
   });

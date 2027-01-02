@@ -1,16 +1,11 @@
 package com.getinfinitary.app.journeys
 
 import android.graphics.Rect
+import android.os.Bundle
 import android.os.SystemClock
-import android.view.View
-import android.view.ViewGroup
+import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
-import androidx.compose.ui.platform.ViewRootForTest
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
-import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Configurator
@@ -55,11 +50,17 @@ abstract class SecretsJourney : Journey() {
      */
     protected fun answerScreenLock() {
         device.wait(Until.findObject(SYSTEM_FIELD), WAIT_MS) ?: fail("The system never asked for the screen lock\n${dump()}")
-        // The question focuses its own field and raises the keyboard, which then pushes the question up above it. A tap
-        // on the field where it stood before the keyboard showed lands on a key and types a digit of its own, and the
-        // wrong PIN keeps the question up; keys sent before the field holds input focus reach the app instead. So nothing
-        // taps the field, and the PIN goes in once the field holds input focus with the keyboard up.
-        eventually("The system's field never held input focus with the keyboard up") { focusedSystemField() != null }
+        // The question focuses its own field and asks for the keyboard, which then pushes the question up above it. At
+        // times the emulator's SystemUI starts the field's input but never asks for the keyboard, and the field waits,
+        // focused, with no keyboard until a person taps it. A tap where the field stood before the keyboard showed lands
+        // on a key and types a digit of its own, and the wrong PIN keeps the question up. So the journey clicks the field
+        // through accessibility, which raises the keyboard wherever the field stands and presses no key, until the field
+        // holds input focus with the keyboard up; keys sent before then reach the app instead.
+        var clicks = 0
+        eventually("The system's field never held input focus with the keyboard up") {
+            focusedSystemField() != null || false.also { if (clickSystemField()) clicks += 1 }
+        }
+        Log.i(TAG, "The system's field held input focus with the keyboard up after $clicks accessibility clicks")
         device.executeShellCommand("input text $PIN")
         var held = -1
         eventually("The system's field never held the PIN's ${PIN.length} digits", 5_000) {
@@ -79,6 +80,18 @@ abstract class SecretsJourney : Journey() {
             ?.takeIf { it.className?.toString() == "android.widget.EditText" && it.packageName?.toString() != PACKAGE }
     }
 
+    /**
+     * Clicks the system's field through accessibility, in whichever window holds it, and says whether the field took the
+     * click. A focused text field's accessibility click asks for the keyboard (TextView calls showSoftInput), as a tap does.
+     */
+    private fun clickSystemField(): Boolean {
+        val automation = instrumentation.getUiAutomation(Configurator.getInstance().uiAutomationFlags)
+        val field = automation.windows.firstNotNullOfOrNull { window ->
+            window.root?.let { root -> first(root) { it.className?.toString() == "android.widget.EditText" && it.packageName?.toString() != PACKAGE } }
+        }
+        return field?.tapWhenStill() == true
+    }
+
     /** How many characters the system's field holds: a password field reads as one dot a character, or as its hint when empty. */
     private fun heldCharacters(): Int {
         val field = focusedSystemField() ?: return -1
@@ -95,10 +108,14 @@ abstract class SecretsJourney : Journey() {
     /**
      * The control `selector` finds on the shown card, scrolled into view the way a person scrolls until `where` places it
      * inside the card: UiAutomator sees only what is on the screen, and the card's foot sits below the fold once its
-     * body, note and choices are drawn.
+     * body, note and choices are drawn. The card is drawn again as its body draws in and whenever the computer sends it
+     * again, and a redraw can replace a node the reveal found before it reads where that node stands; the reveal then
+     * starts again on the redrawn card.
      */
-    private fun reveal(selector: BySelector, why: String, where: () -> Rect?, whole: (Rect) -> Boolean): UiObject2 {
-        // A card redrawn as its body settles replaces the node just found, which then reads as stale.
+    private fun reveal(selector: BySelector, why: String, where: () -> Rect?, whole: (Rect) -> Boolean): UiObject2 =
+        withLatest(why, find = { scrollTo(selector, why, where, whole) }) { it }
+
+    private fun scrollTo(selector: BySelector, why: String, where: () -> Rect?, whole: (Rect) -> Boolean): UiObject2 {
         if (waitFor(selector, 2_000) != null) shown(selector)?.takeIf { whole(it.visibleBounds) }?.let { return it }
         // A node the card's foot clips reads with its clipped bounds, a few pixels inside the card, which the card's
         // scroll takes as already in view; bounds that short count as unknown, so the card scrolls on.
@@ -135,34 +152,7 @@ abstract class SecretsJourney : Journey() {
      * accessibility tree holds only what shows, so a node below the fold gives the scroll nothing to place it by; the
      * layout says which way to scroll and how far.
      */
-    private fun laidOut(tag: String): Rect? {
-        var found: Rect? = null
-        instrumentation.runOnMainSync {
-            val activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).firstOrNull() ?: return@runOnMainSync
-            val width = activity.window.decorView.width
-            composeRoots(activity.window.decorView).forEach { root ->
-                val origin = IntArray(2).also { root.view.getLocationOnScreen(it) }
-                semantics(root.semanticsOwner.unmergedRootSemanticsNode)
-                    .filter { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null } == tag }
-                    .map { node ->
-                        val x = origin[0] + node.positionInRoot.x.toInt()
-                        val y = origin[1] + node.positionInRoot.y.toInt()
-                        Rect(x, y, x + node.size.width, y + node.size.height)
-                    }
-                    // The pager composes its neighbours beside the shown card, at its sides.
-                    .firstOrNull { it.centerX() in 0 until width && it.left >= 0 && it.right <= width }
-                    ?.let { found = it }
-            }
-        }
-        return found
-    }
-
-    private fun composeRoots(view: View): List<ViewRootForTest> = buildList {
-        if (view is ViewRootForTest) add(view)
-        if (view is ViewGroup) for (index in 0 until view.childCount) addAll(composeRoots(view.getChildAt(index)))
-    }
-
-    private fun semantics(node: SemanticsNode): List<SemanticsNode> = listOf(node) + node.children.flatMap(::semantics)
+    private fun laidOut(tag: String): Rect? = CardNodes.layout(instrumentation, tag)?.bounds
 
     private fun tagOf(node: UiObject2): String? = node.resourceName?.takeIf { it.isNotEmpty() }
 
@@ -179,6 +169,11 @@ abstract class SecretsJourney : Journey() {
             shown(selector) != null || CardNodes.reveal(device) { shown(selector)?.visibleBounds } != null
         }
         return reveal(selector, why)
+    }
+
+    protected fun showDrawnCard(title: String) {
+        showCard(title)
+        waitForShownBodyRevealed()
     }
 
     /**
@@ -217,8 +212,8 @@ abstract class SecretsJourney : Journey() {
             if (before == title) return
             val chevrons = waitFor(By.res("card-pager"), 2_000)?.let { pager -> runCatching { pager.children.filter { it.isClickable } }.getOrNull() }
             val chevron = (if (forward) chevrons?.lastOrNull() else chevrons?.firstOrNull()) ?: return@repeat
-            runCatching { chevron.click() }
-            device.waitForIdle()
+            runCatching { chevron.tapWhenStill() }
+            CardNodes.awaitSettled()
             if (stageTitle() == before) forward = !forward
         }
     }
@@ -229,11 +224,10 @@ abstract class SecretsJourney : Journey() {
      * publishes none of its words; the scroll action moves the card's own scroller with no touch on the body.
      */
     private fun pageThrough(selector: BySelector) {
-        for (action in listOf(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)) {
-            repeat(MOST_PAGES) {
+        for (forward in listOf(true, false)) {
+            for (step in 0 until MOST_PAGES) {
                 val page = stagePage() ?: return
-                if (!page.performAction(action)) return@repeat
-                device.waitForIdle()
+                if (!CardNodes.scroll(page, forward)) break
                 if (shown(selector) != null) return
             }
         }
@@ -246,11 +240,8 @@ abstract class SecretsJourney : Journey() {
     private fun stagePage(): AccessibilityNodeInfo? {
         // UiDevice's own flags: asking for the automation with others connects it again, and UiDevice then reads one window.
         val root = instrumentation.getUiAutomation(Configurator.getInstance().uiAutomationFlags).rootInActiveWindow ?: return null
-        val bounds = Rect()
-        val page = first(root) { node ->
-            node.getBoundsInScreen(bounds)
-            node.viewIdResourceName?.startsWith("card-card-") == true && bounds.width() > device.displayWidth / 2
-        } ?: return null
+        val pages = outermost(root) { it.viewIdResourceName?.startsWith("card-card-") == true }
+        val page = shownOf(pages) { node -> Rect().also(node::getBoundsInScreen).width() } ?: return null
         return first(page) { it.viewIdResourceName == "card-scroll" } ?: page
     }
 
@@ -265,11 +256,27 @@ abstract class SecretsJourney : Journey() {
         return null
     }
 
+    /**
+     * Every node under `root` that `matches` with no match above it, read breadth first. A card's page holds its body's
+     * whole web tree, so the read stops at each page rather than walking every card's body.
+     */
+    private fun outermost(root: AccessibilityNodeInfo, matches: (AccessibilityNodeInfo) -> Boolean): List<AccessibilityNodeInfo> {
+        val found = mutableListOf<AccessibilityNodeInfo>()
+        val nodes = ArrayDeque(listOf(root))
+        while (nodes.isNotEmpty()) {
+            val node = nodes.removeFirst()
+            if (matches(node)) found += node else for (index in 0 until node.childCount) node.getChild(index)?.let(nodes::addLast)
+        }
+        return found
+    }
+
     /** Whether the node sits outside every card page, or inside the one the stage shows. */
     private fun onStage(node: UiObject2): Boolean {
         var page: UiObject2? = node
         while (page != null && page.resourceName?.startsWith("card-card-") != true) page = page.parent
-        return page == null || page.visibleBounds.width() > device.displayWidth / 2
+        if (page == null) return true
+        // Each card's page carries its own card's id, so the shown page is the one of that name.
+        return shownOf(device.findObjects(By.res(CARD_PAGE))) { it.visibleBounds.width() }?.resourceName == page.resourceName
     }
 
     /** The first match on screen on the shown card; a node a redraw replaced reads as stale and counts as none. */
@@ -282,33 +289,49 @@ abstract class SecretsJourney : Journey() {
     }
 
     /**
-     * Waits until the control `selector` finds takes a press while it shows on the shown card, revealing it again on
-     * each try. A card lays its foot out under the body's 48 dp placeholder until the body draws, and the drawn body then
-     * pushes the foot down, past the fold on a long body such as the three-row Secrets card; UiAutomator finds only what
-     * is on the screen, so a control revealed before that move reads as missing after it.
+     * Fills the masked field, its caret placed by a press, and returns to save unless told not to. The words go in whole,
+     * as the join screen's link does, since a password keyboard can repeat what `input text` types.
      */
-    protected fun waitUntilEnabled(selector: BySelector, why: String, timeout: Long = 20_000) {
-        eventually("$why never took a press", timeout) {
-            reveal(selector, why)
-            shown(selector)?.isEnabled == true
+    protected fun type(card: String, tag: String, words: String, enter: Boolean = true) {
+        onCard(card, tag, "the masked field $tag").tapWhenStill()
+        eventually("The masked field never took the caret") { device.findObject(By.res(tag))?.isFocused == true }
+        put(tag, words)
+        eventually("The masked field never held the typed words") { device.findObject(By.res(tag))?.text?.length == words.length }
+        if (enter) device.pressEnter()
+    }
+
+    /**
+     * Gives a field its words whole. Android can refuse the action while the app draws the field again, and UiAutomator's
+     * own `text` only logs that, so a refused one is sent again; one the field took never is.
+     */
+    protected fun put(tag: String, words: String) {
+        val given = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, words) }
+        eventually("The field $tag refused its words") {
+            val automation = instrumentation.getUiAutomation(Configurator.getInstance().uiAutomationFlags)
+            automation.windows.firstNotNullOfOrNull { window -> window.root?.let { root -> first(root) { it.viewIdResourceName == tag } } }
+                ?.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, given) == true
         }
+    }
+
+    protected fun waitUntilEnabled(selector: BySelector, why: String, timeout: Long = 20_000) {
+        waitForShownBodyRevealed(timeout)
+        reveal(selector, why)
+        eventually("$why never took a press", timeout) { shown(selector)?.isEnabled == true }
     }
 
     /** The words a control shows, its own or its first child's. */
     protected fun textOf(node: UiObject2): String? =
         node.text?.takeIf { it.isNotEmpty() } ?: node.findObject(By.text(ANY_WORDS))?.text
 
-    protected fun eventually(why: String, timeout: Long = WAIT_MS, check: () -> Boolean) {
-        val deadline = SystemClock.uptimeMillis() + timeout
-        while (SystemClock.uptimeMillis() < deadline) {
-            if (runCatching(check).getOrDefault(false)) return
-            SystemClock.sleep(200)
-        }
-        fail("$why\n${dump()}")
-    }
-
+    /**
+     * Waits for the card titled `title` to leave the row. While the keyboard is up a small phone's card scrolls its title
+     * out of sight, where UiAutomator finds none, so the app's own layout must hold no such title either: a card still
+     * waiting for the computer to finish its Keep has not gone.
+     */
     protected fun cardGone(title: String, timeout: Long = 20_000) {
-        if (!waitForGone(By.res("card-title").text(title), timeout)) fail("The card \"$title\" stayed\n${dump()}")
+        eventually("The card \"$title\" stayed", timeout) {
+            !exists(By.res("card-title").text(title)) && CardNodes.layout(instrumentation, "card-title")?.text != title
+        }
     }
 
     protected fun JSONObject.list(name: String): List<JSONObject> = optJSONArray(name)?.objects().orEmpty()
@@ -319,6 +342,7 @@ abstract class SecretsJourney : Journey() {
 
     companion object {
         const val PIN = "1234"
+        private const val TAG = "SecretsJourney"
         private const val MOST_PAGINGS = 3
         private const val MOST_CARDS = 12
         /** The fewest pixels of a node's height that count as showing it, rather than a sliver the card's edge clips. */
@@ -328,5 +352,6 @@ abstract class SecretsJourney : Journey() {
         /** The system's own password field, in whatever package shows it on this Android version. */
         private val SYSTEM_FIELD: BySelector = By.clazz("android.widget.EditText").pkg(Pattern.compile("^(?!com\\.getinfinitary\\.app$).+"))
         private val ANY_WORDS: Pattern = Pattern.compile(".+")
+        private val CARD_PAGE: Pattern = Pattern.compile("card-card-.+")
     }
 }

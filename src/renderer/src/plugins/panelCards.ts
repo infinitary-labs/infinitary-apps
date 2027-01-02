@@ -9,12 +9,13 @@ import {
   panelCardEmitSchema,
   panelCardIdSchema,
   panelCardKeptSchema,
-} from "@shared/plugins/panelCards";
-import { type PanelCardEntry, panelCardEntryId, shownEntry } from "../app/stack";
+} from "@shared/plugins/panelCardEmit";
+import { type EntryFrom, type PanelCardEntry, panelCardEntryId, shownEntry } from "../app/stack";
 import { useShellStore } from "../app/store";
 import { windowGesture } from "./frames/frameActivation";
 import { frameHoldsFocus } from "./frames/frameFocus";
 import { pluginHost } from "./host";
+import { holdTypedAhead } from "./typedAhead";
 
 /**
  * A panel's cards on the main card stack, the host's side (FI3-1014 piece
@@ -49,7 +50,12 @@ function refusal(error: { issues: { path: PropertyKey[]; message: string }[] }):
  * id. Checked like any input from a panel: the shape, its view among the
  * panel's card views, and the panel's bound of open cards.
  */
-export function emitPanelCard(panel: string, card: unknown, front: boolean): string {
+export function emitPanelCard(
+  panel: string,
+  card: unknown,
+  front: boolean,
+  from?: EntryFrom,
+): string {
   const contribution = pluginHost.sidePanels.get(panel);
   if (!contribution) throw new Error(`cards.emit: "${panel}" is not a panel the app has now`);
   const parsed = panelCardEmitSchema.safeParse(card);
@@ -60,7 +66,7 @@ export function emitPanelCard(panel: string, card: unknown, front: boolean): str
       `cards.emit: "${parsed.data.view}" is not one of this panel's card views; write cards/${parsed.data.view}.tsx`,
     );
   }
-  return useShellStore.getState().emitPanelCard(panel, parsed.data, front);
+  return useShellStore.getState().emitPanelCard(panel, parsed.data, front, from);
 }
 
 /** Takes one of `panel`'s cards off the stack; an id that is not open does nothing. */
@@ -106,9 +112,15 @@ export function openPanelCards(panel: string): PanelOpenCard[] {
  * A card a header button or a command names, put up by the app itself: the
  * captain's click or key, so it comes to the front. Its id is its name, so
  * a second press brings the same card forward; `data` stands in for the
- * card's own. Returns null when the panel or the card is not there.
+ * card's own, and `from` is the entry a link in it opened the card from.
+ * Returns null when the panel or the card is not there.
  */
-export function emitNamedCard(panel: string, name: string, data?: StoreValue): string | null {
+export function emitNamedCard(
+  panel: string,
+  name: string,
+  data?: StoreValue,
+  from?: EntryFrom,
+): string | null {
   const declared = pluginHost.sidePanels.get(panel)?.cards?.[name];
   if (!declared) return null;
   try {
@@ -127,6 +139,7 @@ export function emitNamedCard(panel: string, name: string, data?: StoreValue): s
             : {}),
       },
       true,
+      from,
     );
   } catch (error) {
     console.warn(`a header button or command of "${panel}" put up no card:`, error);
@@ -152,7 +165,7 @@ export function windowPanelCards(panel: string): PanelCards {
  * The host's answers to a frame's card actions (`PANEL_CARD_ACTIONS`): a
  * card a frame puts up comes to the front only while that frame holds the
  * window's focus, which only the captain's own click or key gives it
- * (`whenFrameHoldsFocus`); otherwise it waits behind, marked new.
+ * (`frameHoldsFocus`); otherwise it waits behind, marked new.
  */
 export function framePanelCardAction(
   panel: string,
@@ -232,6 +245,7 @@ export function pushPanelAsk(panel: string, button: string, via: PanelAskVia): v
   const listeners = askListeners.get(panel);
   if (!listeners || listeners.size === 0) {
     pendingAsks.set(panel, { button, via });
+    if (via === "key") holdTypedAhead(panel);
     return;
   }
   for (const listener of [...listeners]) listener(button, via);

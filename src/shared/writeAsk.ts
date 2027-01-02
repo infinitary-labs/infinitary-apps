@@ -1,4 +1,6 @@
+import type { AllowWhy } from "./allowMenu";
 import type { ChangeRequestKind } from "./forgeKinds";
+import type { ShareAskFacts } from "./listingShare";
 import { pickedChoice, type ReaderOfferChoice, type ReaderOfferRow } from "./readerOffers";
 
 /**
@@ -26,6 +28,19 @@ export type ForgeWriteAsk = {
   /** Whose sign-in sends it: the project's own host, or the github.com sign-in. */
   via: "project" | "account";
   /**
+   * The account a write through an account goes through, by its sign-in
+   * key (`@shared/forgeAccounts`), where it is not the host's first;
+   * absent on an ask kept before several accounts, which its host's first
+   * account sends.
+   */
+  signIn?: string;
+  /**
+   * The host's permanent number for the account a write through an account
+   * was asked through, where the host named one: the click sends it only
+   * through that same account, whichever key holds it then.
+   */
+  account?: string;
+  /**
    * It addresses the task's own repository where the project lives, as the
    * host's route reads its path, not merely through its sign-in: only such a
    * write may offer a standing yes (docs/forge.md, "A yes that still stands").
@@ -40,10 +55,21 @@ export type ForgeWriteAsk = {
   file?: string;
   validationEffect?: string;
   /**
+   * It asks only because its task was told to change nothing (`onlyAnswers`,
+   * src/core/yeses/outsideYeses.ts), which its strip says.
+   */
+  onlyAnswers?: true;
+  /**
    * A /feedback report's issue or comment (docs/feedback.md): the card's
    * strip draws its title and body as readable text, never JSON.
    */
   feedback?: FeedbackAskFacts;
+  /**
+   * A panel or runbook the captain shares (docs/listing-share.md): the click
+   * publishes these files and this listing by the app's own steps, of which
+   * the kept call, the listing's pull request, is the last.
+   */
+  share?: ShareAskFacts;
   /**
    * The host's approval card that lists it: an unsafe data reader's write
    * (docs/agents-reach.md, "An unsafe data reader") joins its task's card of
@@ -61,7 +87,7 @@ export type ForgeWriteAsk = {
   /**
    * The captain's yes the crewmate named as its allowance, which still stood
    * when it was sent without a click (`docs/forge.md`, "A write that asks"):
-   * a heard direction's `d:` id the task's crew is served (its project's or
+   * a confirmed direction's `d:` id the task's crew is served (its project's or
    * an everywhere one), a card on Already allowed, or `standing`. Absent on
    * a write the captain's click sent.
    */
@@ -69,6 +95,13 @@ export type ForgeWriteAsk = {
   at: number;
   /** When the captain's click took it, set before it was sent: it is never sent again. */
   sentAt?: number;
+  /**
+   * The first ask of the press on an approval card that took it, kept until
+   * the first mate or crewmate that asked was told what came of the press, or
+   * a panel's rows got their timeline lines: a start tells what a stop left
+   * untold (`CardWriteAsks.tellCutPresses`).
+   */
+  untold?: string;
   /** What came of the click: the host's answer, an outcome nobody knows, or nothing sent. */
   outcome?: WriteAskOutcome;
 };
@@ -91,6 +124,7 @@ export type WebReadAsk = {
   card?: string;
   at: number;
   sentAt?: number;
+  untold?: string;
   outcome?: WriteAskOutcome;
 };
 
@@ -125,6 +159,7 @@ export type BuildRowAsk = {
   card?: string;
   at: number;
   sentAt?: number;
+  untold?: string;
   outcome?: WriteAskOutcome;
 };
 
@@ -203,21 +238,47 @@ export type IntegrationAsk = {
   connection?: string;
   /** Its name when it was asked, as the card says it. */
   place: string;
+  /**
+   * Who the connection was signed in as when it was asked, kept only while
+   * another connection reached the same service (docs/integrations.md,
+   * "Several accounts"), so the card says which account would act.
+   */
+  account?: string;
   action: string;
   /** Facts shown on the host's approval card (absent on older kept asks). */
   label?: string;
   description?: string;
   effect?: "reads" | "changes" | "sends";
   reason?: string;
+  /**
+   * Words a crewmate's github_write offered to make standing with this yes
+   * (docs/forge.md, "A write that asks"): a one-row card draws Yes, and make
+   * it standing, which keeps them as the task's project direction. Only a
+   * write a yes in words could pass carries them.
+   */
+  standing?: string;
   signature?: string;
   /** The action's input as JSON text, after its schema checked it. */
   input: string;
+  /**
+   * What the click brings that the input does not show, by its kind, which
+   * the card says in the captain's language: `google-links`, a click on a
+   * link in the email opens Google's own notice page before its address.
+   */
+  warns?: "google-links";
+  /**
+   * How many times its asker changed this waiting call (`withWriteAsk`), as
+   * on a write where a project lives: the change keeps the ask's id, so its
+   * row's Allow box keeps its name and an untick holds, and a click on a
+   * drawing of an earlier revision takes nothing.
+   */
+  revision?: number;
   /**
    * What Allow for the rest of this task would cover for a crewmate's ask
    * (INF-2993), read from its input when it was asked; absent on the first
    * mate's, a panel's and older kept asks, whose cards offer no such choice.
    */
-  scope?: IntegrationScope;
+  scope?: SavedScope;
   /**
    * What Always allow saves on its card (INF-7339 piece 2): `place`, a
    * lasting yes for `scope` alone, offered as Always allow here; `none`, no
@@ -227,8 +288,22 @@ export type IntegrationAsk = {
    */
   always?: "place" | "none";
   /**
-   * The approval card that lists it (INF-2993 piece 2): a crewmate's ask
-   * that arrives while an unanswered card of its task waits for the same
+   * Asked under Ask first (the one consent check's step 3): the card offers
+   * Only this time alone, and no other choice runs it. A build that
+   * predates the field reads it as an ordinary ask.
+   */
+  once?: true;
+  /** Why the one consent check asked, as its card's Why it asks says it; absent on older kept asks. */
+  why?: AllowWhy;
+  /**
+   * The person's yes covered this one call, so a later ask of the task can
+   * say so. An ask that ran without it had a wider yes, or ran before this
+   * field.
+   */
+  given?: "once";
+  /**
+   * The approval card that lists it (INF-2993 piece 2): an ask that
+   * arrives while an unanswered card of the same asker waits for the same
    * connection joins that card. Absent on asks kept before cards listed
    * several, whose card is `integration-ask-<id>`.
    */
@@ -273,33 +348,61 @@ export type IntegrationAsk = {
   };
   at: number;
   sentAt?: number;
+  untold?: string;
   outcome?: WriteAskOutcome;
 };
 
 /**
  * The calls one allowance covers (`IntegrationActionSpec.scope`): `key`
  * compares two calls, and `words` say it to the captain and the crewmate,
- * such as "adds and changes in octo/repo". `forge` is a forge change's place
- * as typed facts, which the approval card words in the reader's language;
- * only `key` decides what an allowance covers.
+ * such as "adds and changes in octo/repo". `place` is where the call lands
+ * as typed facts any kind may declare, which the readers of a yes, the
+ * approval cards and Settings read without naming the kind; only `key`
+ * decides what an allowance covers. `screen` says a decision model may
+ * place the call in a job the captain allowed, as an ordinary add or
+ * change named by `method` (docs/integrations.md, "Inside a job you
+ * allowed"); it lives on the call alone and is never saved.
  */
-export type IntegrationScope = { key: string; words: string; forge?: ForgePlace };
+export type IntegrationScope = {
+  key: string;
+  words: string;
+  place?: PlaceFacts;
+  screen?: { method: string };
+};
 
 /**
- * Where a change through a forge's sign-in lands (INF-7339 piece 1):
- * `changes` is a POST, PATCH or PUT inside a project, `removals` a DELETE
- * inside it, `project` any change to the project's own path, and `outside`
- * a path in no project or one that could leave it, kept exact.
+ * Where a change through a connection lands (INF-7339 piece 1; INF-8231
+ * gap 4 made it any kind's): `changes` adds or changes something inside a
+ * container, such as a repository, `removals` removes something inside it,
+ * `container` changes or removes the container itself, and `outside` is
+ * an exact place in no container or one that could leave it.
  */
-export type ForgePlace = {
-  size: "changes" | "removals" | "project" | "outside";
-  /** The project as its host names it, such as `octo/meterlab`; absent outside one. */
-  project?: string;
-  /** The call's path inside the project, or the whole path outside one, without its query. */
+export type PlaceFacts = {
+  size: "changes" | "removals" | "container" | "outside";
+  /** The container as its host names it, such as `octo/meterlab`; absent outside one. */
+  container?: string;
+  /** The call's place inside the container, or the whole place outside one, without its query. */
   path: string;
-  /** A DELETE: the call removes rather than adds or changes. */
+  /** The call removes rather than adds or changes. */
   removes: boolean;
 };
+
+/**
+ * Place facts as a saved yes holds them, in the field `forge` with the
+ * container named `project`: the shape the first builds to keep places
+ * wrote, which an older build parses strictly (docs/saved-data-compatibility.md,
+ * "Always allow here"). `savedPlace` and `placeOfSaved` in
+ * `src/shared/placeFacts.ts` are the one mapping between the two.
+ */
+export type SavedPlace = {
+  size: "changes" | "removals" | "project" | "outside";
+  project?: string;
+  path: string;
+  removes: boolean;
+};
+
+/** A scope as a kept ask saves it (`IntegrationAsk.scope`): its place in the saved shape, and no `screen`. */
+export type SavedScope = { key: string; words: string; forge?: SavedPlace };
 
 /**
  * The captain's Always allow here (INF-7339 piece 2), kept by the
@@ -311,7 +414,7 @@ export type ForgePlace = {
 export type IntegrationPlaceGrant = {
   scope: string;
   words: string;
-  forge?: ForgePlace;
+  forge?: SavedPlace;
   signature: string;
   mark: string;
   at: number;
@@ -332,8 +435,8 @@ export type IntegrationAllowance = {
   signature: string;
   scope: string;
   words: string;
-  /** A forge change's place as typed facts, for Settings' words; absent on older allowances. */
-  forge?: ForgePlace;
+  /** Its place's facts in the saved shape (`SavedPlace`), for Settings' words and a decision model's screen; absent on older allowances. */
+  forge?: SavedPlace;
   /** The action's rule mark when it was chosen (`IntegrationSettingsStore.ruleMarks`). */
   mark: string;
   at: number;
@@ -368,8 +471,14 @@ export function withWriteAskOutcome(
   askId: string,
   outcome: WriteAskOutcome,
   at: number,
+  given?: "once",
 ): { writeAsks: WriteAsk[]; integrationDeclines?: IntegrationDecline[] } {
-  const writeAsks = asks.map((kept) => (kept.id === askId ? { ...kept, outcome } : kept));
+  const writeAsks = asks.map((kept) => {
+    if (kept.id !== askId) return kept;
+    return kept.kind === "integration" && given
+      ? { ...kept, outcome, given }
+      : { ...kept, outcome };
+  });
   const ask = asks.find((one) => one.id === askId);
   if (outcome.kind !== "refused" || outcome.declined !== true) return { writeAsks };
   if (ask?.kind !== "integration" || ask.by !== undefined || ask.connection === undefined)
@@ -436,27 +545,48 @@ export type WriteAskOutcome =
     };
 
 /**
- * How many rows one approval card shows. An ask that finds its task's newest
- * card full starts the next card, which comes up once the captain answers
- * the one before (`IntegrationAsks`). A task keeps every waiting ask: past
- * this many kept asks only the oldest answered ones drop.
+ * How many answered asks a task keeps beside its waiting ones, and how many
+ * rows one ask-ahead request may name. It never limits a card's rows
+ * (`APPROVAL_ROW_LIMIT`) and never drops an ask that still waits.
  */
 export const WRITE_ASK_CAP = 8;
 
 /**
- * Whether `old` is a kept ask the reword `ask` may replace
- * (`GithubWriteInput.replaces`): an unsafe data reader's write still waiting
- * on its approval card, and the same call to the same place whose JSON
- * changes only its words (`WORDING_FIELDS`). A release file, a /feedback
- * report or a validation effect is never reworded.
+ * How many rows one approval card lists, whoever asked. A click carries at
+ * most 256 answers (`cardAnswersSchema`), one per row's box, so a card stays
+ * under that with every row read. An ask that finds its asker's newest card
+ * full starts the next card (`IntegrationAsks`).
  */
-export function replaceableAsk(old: WriteAsk, ask: WriteAsk): old is ForgeWriteAsk {
+export const APPROVAL_ROW_LIMIT = 250;
+
+/**
+ * Whether two integration asks come from one asker: the first mate, the same
+ * panel, or a crewmate, whose asks one task keeps apart from every other's.
+ */
+export function sameAsker(
+  a: Pick<IntegrationAsk, "by" | "panel">,
+  b: Pick<IntegrationAsk, "by" | "panel">,
+): boolean {
+  return a.by === b.by && a.panel?.key === b.panel?.key;
+}
+
+/**
+ * Whether `old` is a kept ask that `ask` may replace: an asker's own waiting
+ * call of the same connection and action, whatever its input
+ * (`replaceableCall`), or an unsafe data reader's write still waiting on its
+ * approval card (`GithubWriteInput.replaces`), the same call to the same
+ * place whose JSON changes only its words (`WORDING_FIELDS`). A release
+ * file, a /feedback report or a validation effect is never reworded.
+ */
+export function replaceableAsk(old: WriteAsk, ask: WriteAsk): boolean {
+  if (old.kind === "integration" && ask.kind === "integration") return replaceableCall(old, ask);
   if (!isForgeWrite(old) || !isForgeWrite(ask)) return false;
   return (
     old.sentAt === undefined &&
     old.card !== undefined &&
     old.file === undefined &&
     old.feedback === undefined &&
+    old.share === undefined &&
     old.validationEffect === undefined &&
     old.kind === ask.kind &&
     old.host === ask.host &&
@@ -464,6 +594,26 @@ export function replaceableAsk(old: WriteAsk, ask: WriteAsk): old is ForgeWriteA
     old.method === ask.method &&
     callPath(old.path) === callPath(ask.path) &&
     sameButWording(old.body, ask.body)
+  );
+}
+
+/** The card an integration ask raises when no open one takes it. */
+export function ownCardId(askId: string): string {
+  return `integration-ask-${askId}`;
+}
+
+/** A place's own question and a row asked ahead run nothing of the asker's to change. */
+export function replaceableCall(
+  old: IntegrationAsk,
+  ask: Pick<IntegrationAsk, "by" | "panel" | "connection" | "action" | "confirm" | "ahead">,
+): boolean {
+  return (
+    old.sentAt === undefined &&
+    old.connection !== undefined &&
+    old.connection === ask.connection &&
+    old.action === ask.action &&
+    sameAsker(old, ask) &&
+    [old, ask].every((one) => one.confirm === undefined && one.ahead === undefined)
   );
 }
 
@@ -529,11 +679,13 @@ export function refuseWaiting(
 /**
  * A task's kept asks with one more, newest first. Past `WRITE_ASK_CAP` kept
  * asks the oldest answered ones drop; a waiting ask never drops, since the
- * captain has not answered it. With `replaces`, the captain asked to reword
- * that waiting write: the new words take its place under its id - its spot
- * in the list, its time and its card - with the next `revision`, and the old
- * words are never sent. Undefined when `replaces` names no write it may
- * replace.
+ * captain has not answered it, nor does one taken whose outcome is not kept
+ * yet, since that record is what says it ran or may have, nor one whose
+ * asker was not told of it yet. With `replaces`,
+ * the asker changes that waiting ask: the new one takes its place under its
+ * id - its spot in the list, its time and its card - with the next
+ * `revision`, and the old one is never sent. Undefined when `replaces` names
+ * no ask it may replace.
  */
 export function withWriteAsk(
   asks: readonly WriteAsk[],
@@ -550,16 +702,29 @@ export function withWriteAsk(
               ...ask,
               id: old.id,
               at: old.at,
-              card: old.card,
-              revision: (old.revision ?? 0) + 1,
+              ...(old.card === undefined ? {} : { card: old.card }),
+              revision: (revisionOf(old) ?? 0) + 1,
             } as WriteAsk)
           : one,
       )
     : [ask, ...asks.filter((one) => one.id !== ask.id)];
   for (let index = next.length - 1; index >= 0 && next.length > WRITE_ASK_CAP; index--) {
-    if ((next[index] as WriteAsk).sentAt !== undefined) next.splice(index, 1);
+    const { sentAt, outcome, untold } = next[index] as WriteAsk;
+    if (sentAt !== undefined && outcome !== undefined && untold === undefined)
+      next.splice(index, 1);
   }
   return next;
+}
+
+/** How many times a kept ask changed while it waited; only a write and an integration call can. */
+export function revisionOf(ask: WriteAsk): number | undefined {
+  return ask.kind === "web" || ask.kind === "build" ? undefined : ask.revision;
+}
+
+/** What the asker hears when `replaces` names no waiting call it may change. */
+export function replacesCallRefusal(askId: string): string {
+  // i18n-exempt: served to the agent as a tool answer
+  return `replaces names ask ${askId}, which is no call of yours still waiting on its approval card with this connection and action, so nothing was kept or sent. Leave replaces out to ask for this call as one more row.`;
 }
 
 /** What the crewmate hears when `replaces` names no waiting write of its task. */

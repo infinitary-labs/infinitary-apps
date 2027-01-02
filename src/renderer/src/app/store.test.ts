@@ -138,7 +138,11 @@ describe("the last turn above the input (./LastTurn, docs/composer.md)", () => {
     lastTurn.mockReset();
     vi.stubGlobal("window", {
       infinitary: {
-        conversation: { send: vi.fn(async () => ({ ok: true as const })), lastTurn },
+        conversation: {
+          send: vi.fn(async () => ({ ok: true as const })),
+          lastTurn,
+          tryAgain: vi.fn(async () => ({ outcome: "trying" as const })),
+        },
       },
     });
     resetShell();
@@ -247,6 +251,36 @@ describe("the last turn above the input (./LastTurn, docs/composer.md)", () => {
     expect(state().lastTurn).toBe(before);
   });
 
+  // The captain's choice on the review of a call's finished request
+  // (docs/live-voice.md, "The bridge"): words that finish a spoken request
+  // replace its message, which the receipt does not name, so only the
+  // core's read shows the whole request alone.
+  it("reads the last turn again after a spoken message, so the message it finished leaves", async () => {
+    const older = {
+      askId: "older",
+      you: "What is waiting for me?",
+      reply: { text: "Two cards are waiting." },
+      spoken: true as const,
+      sentAt: T0,
+    };
+    useShellStore.setState({
+      lastTurn: {
+        askId: "first",
+        you: "Show me the next.",
+        reply: null,
+        spoken: true,
+        sentAt: T0 + 1_000,
+        previous: older,
+      },
+    });
+    const text = "Show me the next important card.";
+    const receipt = { askId: "whole", sentAt: T0 + 3_000, spoken: true as const };
+    lastTurn.mockResolvedValueOnce({ you: text, reply: null, ...receipt, previous: older });
+    state().applyEvent({ type: "user_turn", text, ...receipt });
+    await vi.waitFor(() => expect(state().lastTurn?.previous?.askId).toBe("older"));
+    expect(state().lastTurn).toMatchObject({ askId: "whole", you: text });
+  });
+
   it("puts no reply up before any message, and leaves emote words to the reply line", () => {
     state().applyEvent({ type: "firstmate_reply", text: "Got it" });
     expect(state().lastTurn).toBeNull();
@@ -271,6 +305,25 @@ describe("the last turn above the input (./LastTurn, docs/composer.md)", () => {
     answer({ you: "An older message", reply: { text: "Got it" } });
     await reading;
     expect(state().lastTurn).toEqual({ you: "A newer message", reply: null, previous: null });
+  });
+
+  // INF-24704: after Try again on an interrupted message, the first mate's answer always appears
+  // beside it. The home reads the message before it is answered, and that read lands last.
+  it("keeps the answer to a message tried again when the read the press made lands after it", async () => {
+    const message = { askId: "ask-1", you: "What is left on the release branch?", sentAt: T0 };
+    const answer = { text: "The release branch has two commits left." };
+    useShellStore.setState({
+      lastTurn: { ...message, reply: { text: "Interrupted", interrupted: true } },
+    });
+    let land: (turn: LastTurn) => void = () => {};
+    lastTurn.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
+    lastTurn.mockResolvedValue({ ...message, reply: answer });
+    const pressed = state().tryAgain("ask-1");
+    await vi.waitFor(() => expect(lastTurn).toHaveBeenCalledTimes(1));
+    state().applyEvent({ type: "firstmate_reply", askId: "ask-1", ...answer });
+    land({ ...message, reply: null });
+    await pressed;
+    expect(state().lastTurn).toEqual({ ...message, reply: answer });
   });
 
   // INF-6337's plan, the captain's Approve and build: "clicking would open
@@ -401,7 +454,7 @@ describe("the last turn above the input (./LastTurn, docs/composer.md)", () => {
   it("keeps the conversation's visit through a card opened from it, until it closes or opens afresh", () => {
     useShellStore.setState({ cards: [], records: [], cardIndex: 0 });
     const visit = {
-      loaded: { rounds: [], more: true, fallback: false, focus: null },
+      loaded: { rounds: [], more: true, fallback: false, focus: null, seq: 0 },
       atFoot: false,
     };
     state().openConversation();

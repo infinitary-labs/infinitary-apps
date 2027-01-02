@@ -73,13 +73,26 @@ struct PhoneTaskFactsTests {
     @Test func aTaskHandedToTheFirstMateReadsWorking() throws {
         let cases = try fixture().cases
         let handed = try #require(cases.first { $0.name == "handed to the first mate" }).row
-        #expect(handed.state == "Working · With your first mate")
+        #expect(handed.state == "Working\u{2003}With your first mate")
         #expect(handed.group == .working)
         #expect(PhoneTaskList.word(handed) == "first mate")
         let assigned = try #require(cases.first { $0.name == "assigned to the first mate" }).row
         #expect(assigned.state == "Backlog")
         #expect(assigned.group == .backlog)
         #expect(PhoneTaskList.word(assigned) == "first mate")
+    }
+
+    /// INF-17456: in Arabic the summary read "8 من 23", a plan's done and total counts in Latin digits, beside its
+    /// skipped count in Arabic ones. Both are in the digits the phone's region writes: Egypt's Arabic ones and the
+    /// Emirates' Latin ones. The package's tests word them in English, so only the digits differ.
+    @Test func writesAPlansCountsInItsRegionsDigits() throws {
+        let row = try #require(fixture().cases.first { $0.name == "a long plan, folded and clipped" }).row
+        let counts = PhoneTaskFacts.planCounts(try #require(row.plan).items)
+        for (region, done, skipped) in [("ar_EG", "٨ of ٢٣", "١ skipped"), ("ar_AE", "8 of 23", "1 skipped")] {
+            let locale = Locale(identifier: region)
+            #expect(counts.countWords(locale: locale) == done)
+            #expect(PhoneWords.format("uiTaskFactsPlanSkipped", [counts.skipped], locale: locale) == skipped)
+        }
     }
 
     @Test func saysEachTaskAsTheDesktopSummaryDoes() throws {
@@ -135,7 +148,7 @@ struct PhoneTaskFactsTests {
                 continue
             }
             let counts = PhoneTaskFacts.planCounts(plan.items)
-            #expect("\(counts.done) of \(counts.total)" == want.planWords?.count, named)
+            #expect(counts.countWords(locale: Locale(identifier: "en_US")) == want.planWords?.count, named)
             #expect(counts.skipped == want.planWords?.skipped, named)
             #expect((counts.current ?? (counts.done == counts.total ? "All done" : "Between items")) == want.planWords?.current, named)
             #expect(plan.at.map { PhoneTaskFacts.relativeAge($0, now: sample.now) } == want.planAge, named)

@@ -26,14 +26,17 @@ import {
   powerMonitor,
   type Rectangle,
   screen,
+  systemPreferences,
   type WebContents,
 } from "electron";
+import { callShare } from "./callsShared";
 import {
   CardOverlayController,
   cardOverlayFile,
   carriedKeys,
   type OverlayPanel,
 } from "./cardOverlay";
+import { readDarwinFront } from "./host/darwinFront";
 import {
   followWindowCommands,
   type InstalledKeymap,
@@ -42,6 +45,8 @@ import {
 } from "./keyboard";
 import { onNoticedCard } from "./notifiedCard";
 import { DraftRelay } from "./overlayDraft";
+import { keepOverlayKeys, type OverlayKeys } from "./overlayKeys";
+import { pageLeft } from "./pageLeft";
 import { assertSecurityBaseline, REQUIRED_WEB_PREFERENCES } from "./security/baseline";
 import { lockdownNavigation } from "./security/navigation";
 import type { RendererSourceOptions } from "./security/rendererSource";
@@ -137,6 +142,9 @@ export function startCardOverlay(options: CardOverlayWindowOptions): CardOverlay
       alwaysOnTop: true,
       webPreferences: {
         preload: join(options.mainDir, "../preload/index.cjs"),
+        // As in the app window (src/main/mainWindow.ts): the page spends a
+        // press with empty share data (frameActivation.ts, src/preload/index.ts).
+        enableBlinkFeatures: "WebShare",
         additionalArguments: [...options.pageArguments(), cardOverlayArgument()],
         ...REQUIRED_WEB_PREFERENCES,
         devTools: options.devTools,
@@ -175,9 +183,18 @@ export function startCardOverlay(options: CardOverlayWindowOptions): CardOverlay
       pressed = false;
       behindWindow = null;
     };
+    const leaves = () => controller.blurred(panel);
+    let keys: OverlayKeys | undefined;
+    const keepNoKeys = () => {
+      keys?.stop();
+      keys = undefined;
+    };
     const panel: OverlayPanel = {
+      page: win.webContents,
       summoned: () => {
         if (win.isDestroyed()) return;
+        const front = windows ? undefined : readDarwinFront(systemPreferences);
+        keys = front && keepOverlayKeys(front, { takeKeys: () => win.focus(), leave: leaves });
         if (windows) behindWindow = frontWindow();
         else behind = frontApp();
         const workArea = displayNow().workArea;
@@ -196,6 +213,7 @@ export function startCardOverlay(options: CardOverlayWindowOptions): CardOverlay
       },
       hide: () => {
         if (win.isDestroyed()) return;
+        keepNoKeys();
         handBack();
         win.hide();
       },
@@ -212,9 +230,10 @@ export function startCardOverlay(options: CardOverlayWindowOptions): CardOverlay
     shown = { win, panel, workArea: display.workArea };
     win.on("closed", () => {
       if (shown?.win === win) shown = null;
+      keepNoKeys();
       gone();
     });
-    win.on("blur", () => controller.blurred(panel));
+    win.on("blur", () => (keys ? keys.lost() : leaves()));
     // Windows closes the front window on Alt+F4 itself, before any page or key handler hears it:
     // the overlay goes as by any other way out, its words settled. Quitting still closes it.
     if (windows)
@@ -261,6 +280,9 @@ export function startCardOverlay(options: CardOverlayWindowOptions): CardOverlay
       cancel: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
       now: () => performance.now(),
       ...(options.mark ? { mark: options.mark } : {}),
+      left: pageLeft,
+      // The page holding the call mutes it, whichever page that is.
+      mute: () => callShare.ask(null, { kind: "mute" }),
     },
     cardOverlayFile(options.file),
   );

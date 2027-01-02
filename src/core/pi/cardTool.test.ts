@@ -71,6 +71,8 @@ describe("EMIT_CARD_TOOL_DESCRIPTION", () => {
     expect(Object.keys(actions.items.properties)).toEqual([
       "id",
       "label",
+      // INF-22223: what follows the press, in the button's tooltip.
+      "follows",
       "default",
       "effect",
       "danger",
@@ -137,7 +139,7 @@ describe("createEmitCardTool", () => {
       tool.execute("t1", {
         title: "Pick a meter",
         body: "<p>Two meters read the line.</p>",
-        actions: [{ id: "left", default: true }],
+        actions: [{ id: "left", follows: "Its author takes it from here.", default: true }],
       }),
     ).rejects.toThrow(/Card refused: action "left" has no label/);
     expect(lint).not.toHaveBeenCalled();
@@ -153,6 +155,37 @@ describe("createEmitCardTool", () => {
       body: "old",
     });
     expect(result.content[0]?.text).toBe("Card shown: Stale preview (card-fm-1-abc)");
+  });
+
+  // A merge that files steps is no plan, so the app words none of its other buttons.
+  it("refuses a merge card that files steps with a button missing its line", async () => {
+    const onCard = vi.fn(() => "card-t1-1");
+    const tool = piToolOf(createEmitCardTool(onCard)) as unknown as AnyTool;
+    await expect(
+      tool.execute("t1", {
+        title: "Merge the meter fix",
+        body: "<p>The meter reads the line.</p>",
+        risk: RISK,
+        required_actions: [
+          {
+            id: "read-meter",
+            target: "The meter",
+            title: "Read the meter once",
+            consequence: "Until then the old reading stands.",
+            whyOnlyYou: "Only you can reach the meter.",
+            instructions: ["Read the meter."],
+            criterion: "The meter shows the new unit.",
+            prerequisites: [],
+            completion: { kind: "manual", label: "Done" },
+          },
+        ],
+        actions: [
+          { id: "merge", label: "Merge", default: true, effect: { kind: "merge" } },
+          { id: "hold", label: "Hold" },
+        ],
+      }),
+    ).rejects.toThrow('button "Hold" (hold) has no follows');
+    expect(onCard).not.toHaveBeenCalled();
   });
 
   it("forwards an optional id and mentions reuse in the description", async () => {
@@ -217,9 +250,15 @@ describe("createEmitCardTool", () => {
       "actions",
       "signs_off",
       "settles",
+      "puts_off",
       "task_id",
       "review_task_id",
       "related",
+      // INF-16652 part 1: "your cards should be able to, like, pretty much do
+      // everything the crewmate's cards can do".
+      "reads",
+      "sql",
+      "files",
       // INF-11899 part G: the first mate's card may ask about a task's gaps.
       "validation_request",
     ]);
@@ -245,8 +284,17 @@ describe("createEmitCardTool", () => {
     // forwarding this declaration grants nothing at the tool boundary.
     const request = { request: "shared-record", action: "approve-record" };
     const actions = [
-      { id: "hold", label: "Keep it held", default: true },
-      { id: request.action, label: "Approve this record" },
+      {
+        id: "hold",
+        label: "Keep it held",
+        follows: "Its author takes it from here.",
+        default: true,
+      },
+      {
+        id: request.action,
+        label: "Approve this record",
+        follows: "Its author takes it from here.",
+      },
     ];
     await tool.execute("t2", {
       title: "Approve one test record",
@@ -309,6 +357,32 @@ describe("createEmitCardTool", () => {
       expect.objectContaining({
         presentationRevision: 3,
         sinceSeen: "Review repairs grew this from 1,366 to 4,562 added lines.",
+      }),
+    );
+  });
+
+  // INF-20337: the saved-story branch hands on the thread and revision facts
+  // the ordinary branch does, so its answer can name the captain's message.
+  it("hands a saved-story merge card's answers_message, operation_id and read revision to the home", async () => {
+    const onCard = vi.fn(() => "card-task-story");
+    const tool = piToolOf(bindTool(EMIT_CARD_TOOL, { onCard })) as unknown as AnyTool;
+    await tool.execute("answer", {
+      id: "card-task-story",
+      title: "fix(cards): keep a replied card in place",
+      presentation: 4,
+      reply: " It reads true at night too. ",
+      answers_message: 12,
+      operation_id: " op-answer-12 ",
+      expected_revision: " r3 ",
+      actions: [{ id: "merge", default: true, effect: { kind: "merge", after: "close" } }],
+    });
+    expect(onCard).toHaveBeenCalledWith(
+      expect.objectContaining({
+        presentationRevision: 4,
+        reply: "It reads true at night too.",
+        answersMessage: 12,
+        operationId: "op-answer-12",
+        expectedRevision: "r3",
       }),
     );
   });
@@ -407,7 +481,7 @@ describe("createEmitCardTool", () => {
         actions: [{ id: "merge", default: true, effect: { kind: "merge", after: "close" } }],
       }),
     ).rejects.toThrow(
-      "Card refused: give exactly one of body or body_file. A saved-story merge card gives presentation: the newest revision prepare_change returned at the committed version. Publish it with open_change before the card, except on local-only work, which skips publication. After a push the host republishes the published story; a story whose words changed needs a new revision.",
+      "Card refused: give exactly one of body or body_file. A saved-story merge card gives presentation: the newest revision infinitary-change-axi prepare returned at the committed version. Publish it with infinitary-change-axi open before the card, except on local-only work, which skips publication. After a push the host republishes the published story; a story whose words changed needs a new revision.",
     );
     expect(onCard).not.toHaveBeenCalled();
   });
@@ -470,11 +544,12 @@ describe("createEmitCardTool", () => {
     expect(onCard).toHaveBeenCalledWith(expect.not.objectContaining({ riskDeclaration: RISK }));
   });
 
-  // INF-5531 piece 1 (docs/ui-plugins.md, "A card's reads"): a crewmate's
-  // card takes the reads a custom panel may name and the views the app
-  // publishes, as a panel's manifest declares them; anything else refuses it,
-  // and the first mate's cards stay static.
-  it("keeps a crewmate card's declared panel reads and published views, and refuses any other", async () => {
+  // INF-5531 piece 1 (docs/ui-plugins.md, "A card's reads"): a card takes
+  // the reads a custom panel may name and the views the app publishes, as a
+  // panel's manifest declares them; anything else refuses it. The first
+  // mate's card takes them as a crewmate's: the captain's "your cards should
+  // be able to, like, pretty much do everything the crewmate's cards can do".
+  it("keeps a card's declared panel reads and published views from either author, and refuses any other", async () => {
     const onCard = vi.fn(() => "card-t1-4");
     const tool = piToolOf(createEmitCardTool(onCard)) as unknown as AnyTool;
     const card = { title: "Allowance this week", body: "<p>Reading the meter.</p>" };
@@ -500,9 +575,17 @@ describe("createEmitCardTool", () => {
     const fmTool = piToolOf(
       createEmitCardTool(firstmate, undefined, { role: "firstmate" }),
     ) as unknown as AnyTool;
-    expect(fmTool.parameters.properties).not.toHaveProperty("reads");
     await fmTool.execute("f1", { ...card, reads: ["quota.snapshot"], sql: ["v_usage_v1"] });
-    expect(firstmate).toHaveBeenCalledWith({ ...card, actions: [] });
+    expect(firstmate).toHaveBeenCalledWith({
+      ...card,
+      actions: [],
+      reads: ["quota.snapshot"],
+      sql: ["v_usage_v1"],
+    });
+    await expect(fmTool.execute("f2", { ...card, reads: ["crew.counts"] })).rejects.toThrow(
+      /Card refused: reads names "crew\.counts", which is not a read a card may use/,
+    );
+    expect(firstmate).toHaveBeenCalledTimes(1);
   });
 
   it("forwards the author's width hint, which only names a wider card", async () => {
@@ -762,7 +845,7 @@ it('carries a crewmate\'s request that the captain take its browser over (docs/t
       after: "fill in the passenger details",
     },
     actions: [
-      { id: "leave", label: "Leave waiting" },
+      { id: "leave", label: "Leave waiting", follows: "Its author takes it from here." },
       {
         id: "sign-in",
         label: "Open browser and sign in",
@@ -788,7 +871,7 @@ it('carries a crewmate\'s request that the captain take its browser over (docs/t
   expect(onCard.mock.calls[0]?.[0]).toMatchObject({
     browserHandoff: request.browser_handoff,
     actions: [
-      { id: "leave", label: "Leave waiting" },
+      { id: "leave", label: "Leave waiting", follows: "Its author takes it from here." },
       {
         id: "sign-in",
         label: "Open browser and sign in",
@@ -799,7 +882,12 @@ it('carries a crewmate\'s request that the captain take its browser over (docs/t
   });
   const without = bindTool(EMIT_CARD_TOOL, { onCard, taskId: "t1" });
   expect(without.parameters.properties).not.toHaveProperty("browser_handoff");
-  await without.run({ ...request, actions: [{ id: "ok", label: "Looks right", default: true }] });
+  await without.run({
+    ...request,
+    actions: [
+      { id: "ok", label: "Looks right", follows: "Its author takes it from here.", default: true },
+    ],
+  });
   expect(onCard.mock.calls[1]?.[0]).not.toHaveProperty("browserHandoff");
   expect(
     lintFirstmateCard(
@@ -808,7 +896,7 @@ it('carries a crewmate\'s request that the captain take its browser over (docs/t
         body: "<p>The crewmate needs your sign-in.</p>",
         taskId: "t1",
         actions: [
-          { id: "leave", label: "Leave it" },
+          { id: "leave", label: "Leave it", follows: "Its author takes it from here." },
           {
             id: "open",
             label: "Open browser",
@@ -832,7 +920,7 @@ it("carries the first mate's folder flag on an open effect to projects, and refu
     title: "Which folder is meter?",
     body: "<p>No folder exists at ~/code/meter.</p>",
     actions: [
-      { id: "not-now", label: "Not now" },
+      { id: "not-now", label: "Not now", follows: "Its author takes it from here." },
       {
         id: "choose",
         label: "Choose folder",
@@ -862,7 +950,7 @@ it("sends a card's GitHub sign-in named by its kind as github.com, and refuses o
     title: "Sign in to GitHub",
     body: "<p>The crew needs your GitHub sign-in to open pull requests.</p>",
     actions: [
-      { id: "not-now", label: "Not now" },
+      { id: "not-now", label: "Not now", follows: "Its author takes it from here." },
       {
         id: "sign-in",
         label: "Sign in",
@@ -907,7 +995,7 @@ it("carries saved_failed inside browser_handoff, and browser_sign_in beside it, 
       after: "fill in the passenger details",
     },
     actions: [
-      { id: "leave", label: "Leave waiting" },
+      { id: "leave", label: "Leave waiting", follows: "Its author takes it from here." },
       {
         id: "sign-in",
         label: "Open browser and sign in",
@@ -949,7 +1037,12 @@ it("opens a crewmate's reader in its account's allowance reader sheet, and refus
     body: "<p>The reader I wrote read one weekly window, 62% left.</p>",
     actions: [
       { id: "review", label: "Review the reader", default: true, effect },
-      { id: "not-now", label: "Not now", declines: true },
+      {
+        id: "not-now",
+        label: "Not now",
+        follows: "Its author takes it from here.",
+        declines: true,
+      },
     ],
   });
   await tool.execute(
@@ -992,7 +1085,12 @@ it("carries a Settings row on a crewmate's and the first mate's open effect, and
     body: "<p>I need the Inbox switch on so your scripts can send me notes.</p>",
     actions: [
       { id: "open", label: "Open Settings", default: true, effect },
-      { id: "not-now", label: "Not now", declines: true },
+      {
+        id: "not-now",
+        label: "Not now",
+        follows: "Its author takes it from here.",
+        declines: true,
+      },
     ],
   });
   for (const role of ["crewmate", "firstmate"] as const) {
@@ -1016,12 +1114,12 @@ it("carries a Settings row on a crewmate's and the first mate's open effect, and
         card({ kind: "open", target: "settings", section: "integrations", item: "inbox-switch" }),
       ),
     ).rejects.toThrow(
-      'item "inbox-switch" names no row in integrations: give one of inbox, delete-inbox-notes.',
+      'item "inbox-switch" names no row in integrations: give one of inbox, own-chrome, delete-inbox-notes.',
     );
     await expect(
       tool.execute("t3", card({ kind: "open", target: "settings", section: "inbox" })),
     ).rejects.toThrow(
-      'section "inbox" names no Settings section: give one of general, appearance, panels, keyboard, projects, subscriptions, runbooks, usage, automation, integrations, secrets, devices, observe.',
+      'section "inbox" names no Settings section: give one of general, appearance, panels, keyboard, projects, subscriptions, runbooks, usage, automation, integrations, secrets, devices, community, observe.',
     );
     await expect(
       tool.execute(

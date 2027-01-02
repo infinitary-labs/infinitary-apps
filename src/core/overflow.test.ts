@@ -1,4 +1,4 @@
-import { readFileSync, rmSync } from "node:fs";
+import { chmodSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,8 +10,53 @@ import {
   initOverflowDir,
   type MessageFile,
   overflowFilePath,
+  rebindTextPointers,
+  removeOverflowFiles,
   withPastedFiles,
 } from "./overflow";
+
+// Start again must recover a verified file across computers without guessing between copies.
+describe("rebindTextPointers", () => {
+  it("replaces the exact saved path even without a generated spill name", () => {
+    const savedPath = "/Volumes/Survey archive/notes/harbour plan (west).txt";
+    const deliveredPath = "/work/temp/handover/harbour plan (west).txt";
+    expect(
+      rebindTextPointers(`full text: ${savedPath}`, [
+        { name: "harbour plan (west).txt", savedPath, deliveredPath },
+      ]),
+    ).toBe(`full text: ${deliveredPath}`);
+  });
+
+  it("leaves a retired pointer alone when different files share its generated name", () => {
+    const spill = "pasted-text-a21c87e4.txt";
+    const pointer = `[truncated 318 more characters; full text: /Volumes/Retired data/overflow/${spill}]`;
+    expect(
+      rebindTextPointers(pointer, [
+        {
+          name: "survey-north.txt",
+          savedPath: `/Volumes/North charts/overflow/${spill}`,
+          deliveredPath: "/work/temp/handover/survey-north.txt",
+        },
+        {
+          name: "survey-south.txt",
+          savedPath: `/Volumes/South charts/overflow/${spill}`,
+          deliveredPath: "/work/temp/handover/survey-south.txt",
+        },
+      ]),
+    ).toBe(pointer);
+  });
+
+  it("recognizes a generated pointer from a retired Windows overflow directory", () => {
+    const savedPath = "/var/infinitary/overflow/pasted-text-1b8c0e47.txt";
+    const deliveredPath = "/work/temp/handover/survey-notes.txt";
+    expect(
+      rebindTextPointers(
+        String.raw`[truncated 318 more characters; full text: D:\Survey archive\overflow\pasted-text-1b8c0e47.txt]`,
+        [{ name: "survey-notes.txt", savedPath, deliveredPath }],
+      ),
+    ).toBe(`[truncated 318 more characters; full text: ${deliveredPath}]`);
+  });
+});
 
 // INF-1767: a shared worker may already have run taskService.test.ts and wired
 // its overflow directory. Load an unconfigured module for this pre-boot case;
@@ -128,4 +173,25 @@ describe("appendOverflow / overflowFilePath", () => {
     appendOverflow(path, "second chunk\n");
     expect(readFileSync(path, "utf8")).toBe("first chunk\nsecond chunk\n");
   });
+});
+
+/**
+ * The ask (INF-17536): a purge leaves no task text here. As for a task's
+ * folder (INF-15303), what refuses removal leaves the rest to go.
+ */
+it("removes every other file past one that refuses, and answers its refusal", async () => {
+  const dir = scratchDir("fm-overflow-test-");
+  initOverflowDir(dir);
+  const held = join(dir, "job-output-held");
+  mkdirSync(held);
+  writeFileSync(join(held, "output.txt"), "48 rivets");
+  chmodSync(held, 0o500);
+  try {
+    capWithOverflow("48 rivets", "crew-status-report", { limit: 2 });
+    capWithOverflow("48 rivets", "task-report", { limit: 2 });
+    expect(await removeOverflowFiles()).toEqual([expect.objectContaining({ code: "EACCES" })]);
+    expect(readdirSync(dir)).toEqual(["job-output-held"]);
+  } finally {
+    chmodSync(held, 0o700);
+  }
 });

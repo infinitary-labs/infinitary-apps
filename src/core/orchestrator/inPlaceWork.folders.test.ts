@@ -1,8 +1,9 @@
 /**
  * The host's own work in a project's folder as `InPlaceWork` files it
- * (docs/task-record.md): a merge that leaves the folder behind, a folder that
- * is missing or behind, a discard that leaves its pull request open, and work
- * the first mate declares in the folder.
+ * (docs/task-record.md): a merge that leaves the folder behind, a project
+ * kept only on this computer, a folder that is missing or behind, a discard
+ * that leaves its pull request open, and work the first mate declares in the
+ * folder.
  * Each case drives a real CrewSupervisor through the crew harness
  * (tests/helpers/crewHarness.ts) and reads what it answers, the cards and the record.
  * The cases drive real git.
@@ -23,6 +24,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { closedCopiesParked, gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { type Forge, ForgeError, type ForgePull } from "../forge";
@@ -66,7 +68,7 @@ describe("a merge that leaves the project's folder behind (INF-549, real git)", 
   async function behindAfterMerge() {
     const crewmate = fakeCrewmate();
     let merged = "";
-    const mergePullRequest = vi.fn(async () => ({
+    const mergePullRequest = vi.fn(async (_taskId: string) => ({
       ok: true,
       text: "Change #2 is in on GitHub.",
       receipt: { head: merged, sha: merged },
@@ -99,12 +101,210 @@ describe("a merge that leaves the project's folder behind (INF-549, real git)", 
         repoId: repo.id,
         repoDir: folder,
       });
-    return { ...harness, crewmate, repo, folder, remote, merged, ship };
+    /** Another change merged where the project lives, which the next settle's receipt names. */
+    const mergeNext = async () => {
+      await run(other, "commit", "--allow-empty", "-m", "feat: a later change");
+      await run(other, "push", "origin", "main");
+      merged = await git(other, ["rev-parse", "HEAD"]);
+      return merged;
+    };
+    return {
+      ...harness,
+      crewmate,
+      mergePullRequest,
+      repo,
+      folder,
+      remote,
+      merged,
+      ship,
+      mergeNext,
+    };
   }
 
   function repairOf(tasks: TaskService, repoId: string) {
     return tasks.list().filter((row) => row.repoId === repoId && row.shape?.in_place);
   }
+
+  /**
+   * Outside issue #3276: "One deferred repair per unchanged blocker. Later
+   * merges would update the version that repair aims for, without filing
+   * another task", and the app looks again when the folder's branch or edits
+   * change, or a person asks for a retry.
+   */
+  describe("a cancelled repair whose folder is still held back (#3276)", () => {
+    /** `branch` is what the folder has checked out; "" is no branch. */
+    async function cancelledRepair(branch: string, failed = false) {
+      const h = await behindAfterMerge();
+      // Only the schedule is held, so the repair is cancelled before it starts, as reported.
+      vi.spyOn(h.supervisor.watch, "sweepGates").mockResolvedValue(undefined);
+      if (!branch) await run(h.folder, "switch", "--detach");
+      else if (branch !== "main") await run(h.folder, "switch", "-c", branch);
+      const merge = async (id: string) => {
+        h.ship(id, "Ship the shop");
+        await h.supervisor.settling.settle.settleTask(id, "merge-pr");
+      };
+      await merge("shipped1");
+      const [repair] = repairOf(h.tasks, h.repo.id);
+      if (!repair) throw new Error("no repair task was filed");
+      if (failed)
+        await h.supervisor.settling.closing.closeRecord(
+          repair.id,
+          "failed",
+          "It could not finish.",
+          "host",
+        );
+      else
+        await h.supervisor.settling.drops.drop(repair.id, {
+          actor: "captain",
+          reason: "cancelled",
+        });
+      const others = () => repairOf(h.tasks, h.repo.id).filter((row) => row.id !== repair.id);
+      return { ...h, repair, merge, others };
+    }
+
+    it.each([
+      { branch: "spike", cause: "other-branch" },
+      { branch: "main", cause: "dirty" },
+      { branch: "", cause: "detached" },
+    ])("stays the one repair and aims at the later merge ($cause)", async ({ branch, cause }) => {
+      const h = await cancelledRepair(branch);
+      const reach = await h.mergeNext();
+      await h.merge("shipped2");
+      expect(h.others()).toEqual([]);
+      expect(h.tasks.get(h.repair.id)).toMatchObject({
+        status: "dropped",
+        shape: { in_place: { cause, reach } },
+      });
+      expect(h.tasks.timeline("shipped2").map((event) => event.text)).toContainEqual(
+        expect.stringContaining("your project's folder was not brought up to date"),
+      );
+      expect(readFileSync(join(h.folder, "draft.txt"), "utf8")).toBe("the captain's draft\n");
+      expect(await git(h.folder, ["branch", "--show-current"])).toBe(branch);
+      await h.supervisor.disposeAll();
+    });
+
+    it("is not filed again at an app start for the same edits once the project moved on", async () => {
+      const h = await cancelledRepair("main");
+      const remote = await h.mergeNext();
+      await h.supervisor.inPlaceWork.checkFoldersAtStart();
+      expect(h.others()).toEqual([]);
+      // Start again still names the last merge, which an app start knows nothing of.
+      expect(h.tasks.get(h.repair.id)?.shape?.in_place).toMatchObject({
+        reach: h.merged,
+        after: h.tasks.get("shipped1")?.key,
+        remote,
+      });
+      await h.supervisor.disposeAll();
+    });
+
+    // #3276's review: a restart or an app update "does not ask the same thing again".
+    it("waits for the project to move on at an app start, then is filed for other edits", async () => {
+      const h = await cancelledRepair("main");
+      writeFileSync(join(h.folder, "draft.txt"), "the captain's other\n");
+      await h.supervisor.inPlaceWork.checkFoldersAtStart();
+      expect(h.others()).toEqual([]);
+      await h.mergeNext();
+      await h.supervisor.inPlaceWork.checkFoldersAtStart();
+      expect(h.others()).toMatchObject([
+        { status: "open", shape: { in_place: { cause: "dirty" } } },
+      ]);
+      await h.supervisor.disposeAll();
+    });
+
+    it("a repair that failed is filed again by the next merge, not by an app start before it", async () => {
+      const h = await cancelledRepair("main", true);
+      expect(h.tasks.get(h.repair.id)).toMatchObject({ status: "dropped", closedReason: "failed" });
+      await h.supervisor.inPlaceWork.checkFoldersAtStart();
+      expect(h.others()).toEqual([]);
+      await h.mergeNext();
+      await h.merge("shipped2");
+      expect(h.others()).toMatchObject([{ status: "open" }]);
+      await h.supervisor.disposeAll();
+    });
+
+    it("cannot start again beside a newer repair, and names that one", async () => {
+      const h = await cancelledRepair("spike");
+      writeFileSync(join(h.folder, "draft.txt"), "the captain's other\n");
+      await h.mergeNext();
+      await h.merge("shipped2");
+      const [newer] = h.others();
+      expect(h.supervisor.starts.startAgain(h.repair.id, "captain")).toEqual({
+        ok: false,
+        text: `${newer?.key} already replaces ${h.repair.key}. Open that task instead.`,
+      });
+      expect(h.others()).toHaveLength(1);
+      await h.supervisor.disposeAll();
+    });
+
+    it("starts again as ordinary work beside a newer repair when it names no blocker, as before", async () => {
+      const h = await behindAfterMerge();
+      vi.spyOn(h.supervisor.watch, "sweepGates").mockResolvedValue(undefined);
+      const older = seedTask(h.tasks, {
+        id: "older",
+        title: FOLDER_REPAIR_TITLE,
+        status: "cancelled",
+        repoId: h.repo.id,
+        shape: { kind: "chore", in_place: { cause: "diverged", branch: "main" } },
+      });
+      h.ship("shipped1", "Ship the shop");
+      await h.supervisor.settling.settle.settleTask("shipped1", "merge-pr");
+      expect(repairOf(h.tasks, h.repo.id).filter((row) => row.status === "open")).toHaveLength(1);
+      const again = h.supervisor.starts.startAgain(older.id, "captain");
+      if (!again.ok) throw new Error(again.text);
+      expect(again.task.shape?.in_place).toBeUndefined();
+      await again.started;
+      await h.supervisor.disposeAll();
+    });
+
+    it.each([
+      {
+        branch: "spike",
+        change: "a new edit to the file already changed",
+        make: async (folder: string) =>
+          writeFileSync(join(folder, "draft.txt"), "the captain's other\n"),
+      },
+      {
+        branch: "spike",
+        change: "another branch checked out",
+        make: (folder: string) => run(folder, "switch", "-c", "spike-2"),
+      },
+      {
+        branch: "",
+        change: "another commit checked out on no branch",
+        make: (folder: string) =>
+          run(folder, "commit", "--allow-empty", "-m", "wip: a rebased step"),
+      },
+      {
+        branch: "",
+        change: "a branch named for the commit checked out on no branch",
+        make: async (folder: string) =>
+          run(folder, "switch", "-c", await git(folder, ["rev-parse", "HEAD"])),
+      },
+    ])("a later merge files a repair after $change", async ({ branch, make }) => {
+      const h = await cancelledRepair(branch);
+      const status = await git(h.folder, ["status", "--porcelain"]);
+      await make(h.folder);
+      expect(await git(h.folder, ["status", "--porcelain"])).toBe(status);
+      await h.mergeNext();
+      await h.merge("shipped2");
+      expect(h.others()).toMatchObject([{ status: "open" }]);
+      await h.supervisor.disposeAll();
+    });
+
+    it("started again is a repair in the folder, which a later merge updates", async () => {
+      const h = await cancelledRepair("spike");
+      const again = h.supervisor.starts.startAgain(h.repair.id, "captain");
+      if (!again.ok) throw new Error(again.text);
+      await again.started;
+      const reach = await h.mergeNext();
+      await h.merge("shipped2");
+      expect(h.others()).toMatchObject([
+        { id: again.task.id, status: "active", shape: { in_place: { reach } } },
+      ]);
+      expect(h.sessions.open.mock.calls[0]?.[0].cwd).toBe(h.folder);
+      await h.supervisor.disposeAll();
+    });
+  });
 
   it("the first mate's own merge files and starts the repair in the folder, with no delivery line, and the repair closes once the folder is current", async () => {
     const h = await behindAfterMerge();
@@ -172,6 +372,122 @@ describe("a merge that leaves the project's folder behind (INF-549, real git)", 
         feed: true,
       }),
     );
+    await h.supervisor.disposeAll();
+  });
+
+  /**
+   * INF-14571: when the folder's fetch failed after a merge, the record kept
+   * only "fetch-failed", so the repair could not tell a timeout from a git
+   * error. The notice and the repair keep how the fetch failed, with git's
+   * own line.
+   */
+  it("a merge whose fetch failed keeps how it failed on the notice, the repair and its brief", async () => {
+    const h = await behindAfterMerge();
+    rmSync(join(h.folder, "draft.txt"));
+    const gone = join(scratchDir("infinitary-folder-gone-"), "gone.git");
+    await run(h.folder, "remote", "set-url", "origin", gone);
+    h.ship("shipped1", "Ship the shop");
+
+    await h.supervisor.settling.settle.settleTask("shipped1", "merge-pr");
+
+    const fetch = {
+      kind: "transport",
+      said: `fatal: '${gone}' does not appear to be a git repository`,
+    };
+    const note = h.tasks.timeline("shipped1").find((event) => event.data?.folderRefresh);
+    expect(note?.data?.folderRefresh).toMatchObject({ cause: "fetch-failed", fetch });
+    const [repair] = repairOf(h.tasks, h.repo.id);
+    expect(repair?.shape?.in_place).toMatchObject({ cause: "fetch-failed", fetch });
+    await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(1), REAL_GIT_WAIT);
+    expect(h.crewmate.promptCalls[0]).toContain(
+      `- How the fetch failed: git fetched nothing: it could not reach where the project lives, the sign-in was refused, the branch is not there, or the download broke; git said: ${fetch.said}`,
+    );
+    h.crewmate.finishPrompt();
+    await vi.waitFor(
+      () => expect(h.tasks.get(repair?.id ?? "")?.activity).toBe("idle"),
+      REAL_GIT_WAIT,
+    );
+    await h.supervisor.disposeAll();
+  });
+
+  /**
+   * INF-14995: a shared folder whose config said `core.bare=true` failed git
+   * status, and the merge's notice said it had uncommitted edits, which it
+   * did not. The notice says git could not read the folder, and the notice,
+   * the repair, its brief and the update a standing repair is told keep
+   * git's own line.
+   */
+  it("a merge whose folder git status cannot read says so, never edits, and keeps git's line", async () => {
+    const h = await behindAfterMerge();
+    rmSync(join(h.folder, "draft.txt"));
+    await run(h.folder, "config", "core.bare", "true");
+    h.ship("shipped1", "Ship the shop");
+
+    const reply = await h.supervisor.settling.settle.settleTask("shipped1", "merge-pr");
+
+    const said = "fatal: this operation must be run in a work tree";
+    expect(reply).toContain(
+      "Merged, but your project's folder was not brought up to date: git could not read it.",
+    );
+    expect(reply).not.toContain("edits");
+    const note = h.tasks.timeline("shipped1").find((event) => event.data?.folderRefresh);
+    expect(note?.data?.folderRefresh).toMatchObject({ cause: "unreadable", status: { said } });
+    const [repair] = repairOf(h.tasks, h.repo.id);
+    if (!repair) throw new Error("no repair task was filed");
+    expect(repair.shape?.in_place).toMatchObject({ cause: "unreadable", status: { said } });
+    await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(1), REAL_GIT_WAIT);
+    expect(h.crewmate.promptCalls[0]).toContain(
+      `- How reading the folder failed: git status failed; git said: ${said}`,
+    );
+    h.crewmate.finishPrompt();
+    await vi.waitFor(() => expect(h.tasks.get(repair.id)?.activity).toBe("idle"), REAL_GIT_WAIT);
+
+    h.ship("shipped2", "Ship the shop again");
+    await h.supervisor.settling.settle.settleTask("shipped2", "merge-pr");
+    await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(2), REAL_GIT_WAIT);
+    expect(h.crewmate.promptCalls[1]).toContain(
+      `could not bring the folder up to date either: git could not read it (git status failed; git said: ${said}).`,
+    );
+    h.crewmate.finishPrompt();
+    await vi.waitFor(() => expect(h.tasks.get(repair.id)?.activity).toBe("idle"), REAL_GIT_WAIT);
+    await h.supervisor.disposeAll();
+  });
+
+  /**
+   * INF-14571: a batch settles its changes one by one, and each asked for its
+   * own fetch of the same folder. Once the first brought the folder past the
+   * batch, the next fetches nothing: here where the project lives is gone
+   * before it settles, so a fetch would refuse.
+   */
+  it("a batch's later change finds the folder already holding it and fetches nothing", async () => {
+    const h = await behindAfterMerge();
+    rmSync(join(h.folder, "draft.txt"));
+    const clones = scratchDir("infinitary-folder-batch-");
+    const other = join(clones, "clone");
+    await git(clones, ["clone", h.remote, other]);
+    await run(other, "commit", "--allow-empty", "-m", "feat: the batch's second change (#3)");
+    await run(other, "push", "origin", "main");
+    const second = await git(other, ["rev-parse", "HEAD"]);
+    // Each change's receipt names its own commit on main, as a batch's does.
+    const commitOf: Record<string, string> = { shipped1: h.merged, shipped2: second };
+    h.mergePullRequest.mockImplementation(async (taskId: string) => ({
+      ok: true,
+      text: "Change is in on GitHub.",
+      receipt: { head: commitOf[taskId] ?? "", sha: commitOf[taskId] ?? "" },
+    }));
+    h.ship("shipped1", "Ship the shop");
+    h.ship("shipped2", "Ship the shop's second change");
+
+    expect(await h.supervisor.settling.settle.settleTask("shipped1", "merge-pr")).toContain(
+      "The managed checkout is up to date.",
+    );
+    await run(h.folder, "remote", "set-url", "origin", join(clones, "gone.git"));
+    expect(await h.supervisor.settling.settle.settleTask("shipped2", "merge-pr")).toContain(
+      "The managed checkout is up to date.",
+    );
+
+    expect(await git(h.folder, ["rev-parse", "HEAD"])).toBe(second);
+    expect(repairOf(h.tasks, h.repo.id)).toEqual([]);
     await h.supervisor.disposeAll();
   });
 
@@ -256,6 +572,174 @@ describe("a merge that leaves the project's folder behind (INF-549, real git)", 
       await h.supervisor.disposeAll();
     },
   );
+});
+
+/**
+ * Outside issues #1854 and #1978: a project kept only on this computer, with
+ * no remote on purpose, whose task the first mate closed as merged naming the
+ * commit already on the folder's main. The merge's folder refresh refused it
+ * for having no origin and filed a repair that asked for origin's HEAD and
+ * never closed. Expected, in the reporters' words as the intake read them: no
+ * repair when the clean local branch already holds the commit, and any such
+ * repair closing once it can see that.
+ */
+describe("a project kept only on this computer (#1854, #1978, real git)", {
+  timeout: 60_000,
+}, () => {
+  beforeEach(() => {
+    vi.useRealTimers();
+  });
+  const REAL_GIT_WAIT = { timeout: 20_000, interval: 25 };
+  const run = (dir: string, ...args: string[]) =>
+    git(dir, ["-c", "user.name=T", "-c", "user.email=t@l", ...args]);
+
+  /** A project adopted from a folder with no remote, so it has no address. */
+  async function localOnly() {
+    const crewmate = fakeCrewmate();
+    const h = setup(crewmate, { realWorkspace: true });
+    const project = gitRepo("notes");
+    const { repo } = await h.repos.setup({ kind: "adopt", path: project.dir, name: "notes" });
+    const repairs = () =>
+      h.tasks.list().filter((row) => row.repoId === repo.id && isFolderRepair(row.shape?.in_place));
+    return { ...h, crewmate, repo, folder: project.dir, repairs };
+  }
+
+  it("the first mate's merged close naming the commit on the folder's main leaves the folder as it is and files no repair", async () => {
+    const h = await localOnly();
+    expect(h.repo).toMatchObject({ origin: null, delivery: "local-only" });
+    const { taskId, started } = await h.supervisor.intake.commission({
+      title: "Write the first note",
+      intent: intentOf("Write the first note"),
+      repoId: h.repo.id,
+    });
+    await started;
+    await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(1), REAL_GIT_WAIT);
+    const task = h.tasks.get(taskId);
+    if (!task?.worktreeDir) throw new Error("the task has no working copy");
+    writeFileSync(join(task.worktreeDir, "first.md"), "The first note.\n");
+    await run(task.worktreeDir, "add", "-A");
+    await run(task.worktreeDir, "commit", "-q", "-m", "feat: write the first note");
+    const head = await git(task.worktreeDir, ["rev-parse", "HEAD"]);
+    h.crewmate.emit({ type: "assistant_delta", taskId, text: "Wrote first.md; it is committed." });
+    h.crewmate.emit({ type: "turn_end", taskId });
+    h.crewmate.finishPrompt();
+    await vi.waitFor(() => expect(h.tasks.get(taskId)?.activity).toBe("idle"), REAL_GIT_WAIT);
+    // The work reaches the folder's main outside the app's own land.
+    await run(h.folder, "merge", "-q", "--ff-only", task.branch);
+
+    const closed = await h.supervisor.settling.done.close(taskId, {
+      why: "merged",
+      deliveredIn: head,
+    });
+
+    expect(closed.ok).toBe(true);
+    expect(closed.text).not.toContain("folder was not brought up to date");
+    expect(h.tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "merged" });
+    expect(h.tasks.timeline(taskId).filter((event) => event.data?.folderRefresh)).toEqual([]);
+    expect(h.repairs()).toEqual([]);
+    expect(await git(h.folder, ["remote"])).toBe("");
+    expect(await git(h.folder, ["rev-parse", "main"])).toBe(head);
+    await closedCopiesParked(h);
+    await h.supervisor.disposeAll();
+  });
+
+  it("a repair an earlier version filed for it asks for no remote, and closes once the folder is clean on its branch at or past the merged version", async () => {
+    const h = await localOnly();
+    await run(h.folder, "commit", "--allow-empty", "-m", "feat: the merged change");
+    const merged = await git(h.folder, ["rev-parse", "HEAD"]);
+    seedTask(h.tasks, {
+      id: "merged1",
+      title: "Write the first note",
+      status: "completed",
+      repoId: h.repo.id,
+    });
+    const mergedTask = h.tasks.get("merged1");
+    if (!mergedTask) throw new Error("the merged task was not seeded");
+    // What a merged close filed before it skipped a project with no address.
+    h.supervisor.inPlaceWork.fileFolderRepair(mergedTask, {
+      refreshed: false,
+      cause: "no-origin",
+      reach: merged,
+    });
+    const [repair] = h.repairs();
+    if (!repair) throw new Error("no repair task was filed");
+
+    await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(1), REAL_GIT_WAIT);
+    const brief = h.crewmate.promptCalls[0] ?? "";
+    expect(brief).toContain("Where the project lives: nowhere; it is kept only on this computer");
+    expect(brief).toContain("Add no remote: a project kept only on this computer needs none.");
+    expect(brief).not.toContain("origin's HEAD");
+    expect(brief).not.toContain("set-head");
+    h.crewmate.finishPrompt();
+    await vi.waitFor(() => expect(h.tasks.get(repair.id)?.activity).toBe("idle"), REAL_GIT_WAIT);
+
+    writeFileSync(join(h.folder, "draft.md"), "the captain's draft\n");
+    await h.supervisor.inPlaceWork.closeCurrentFolders();
+    expect(h.tasks.get(repair.id)?.status).toBe("active");
+
+    rmSync(join(h.folder, "draft.md"));
+    await h.supervisor.inPlaceWork.closeCurrentFolders();
+    expect(h.tasks.get(repair.id)).toMatchObject({ status: "done", closedReason: "finished" });
+    expect(h.tasks.timeline(repair.id)).toContainEqual(
+      expect.objectContaining({ text: folderUpToDateLine("main", merged), feed: true }),
+    );
+    expect(await git(h.folder, ["remote"])).toBe("");
+    await h.supervisor.disposeAll();
+  });
+
+  // INF-15361: the repair a missing folder files compared the folder, once
+  // back, with origin's branch, which such a folder never has, so it stayed
+  // open, and its brief and closing line spoke of where the project lives.
+  it("a repair for its missing folder asks for no clone or remote, and closes once the folder is back clean on its branch", async () => {
+    const h = await localOnly();
+    seedTask(h.tasks, {
+      id: "second01",
+      title: "Write the second note",
+      status: "queued",
+      repoId: h.repo.id,
+    });
+    // The folder sits on a drive that is not connected.
+    const away = join(scratchDir("infinitary-unplugged-"), "notes");
+    renameSync(h.folder, away);
+
+    await h.supervisor.starts.dispatchQueuedTask("second01");
+    const [repair] = h.repairs();
+    if (!repair) throw new Error("no repair task was filed");
+    expect(repair.shape?.in_place).toMatchObject({ cause: "missing", noticed: "start" });
+
+    await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(1), REAL_GIT_WAIT);
+    const brief = h.crewmate.promptCalls[0] ?? "";
+    expect(brief).toContain(`Goal: bring back the folder of notes at ${h.folder}`);
+    expect(brief).toContain(
+      `This project is kept only on this computer, so there is nothing to clone it from: never create, initialize or clone a folder at ${h.folder}, and add no remote.`,
+    );
+    expect(brief).not.toContain("where the project lives, as last read");
+    expect(brief).not.toContain("level with");
+    expect(brief).not.toContain("clone it again");
+    h.crewmate.finishPrompt();
+    await vi.waitFor(() => expect(h.tasks.get(repair.id)?.activity).toBe("idle"), REAL_GIT_WAIT);
+
+    await h.supervisor.inPlaceWork.closeCurrentFolders();
+    expect(h.tasks.get(repair.id)?.status).toBe("active");
+
+    // The drive is connected again, with a stray edit in the folder.
+    writeFileSync(join(away, "draft.md"), "the captain's draft\n");
+    renameSync(away, h.folder);
+    await h.supervisor.inPlaceWork.closeCurrentFolders();
+    expect(h.tasks.get(repair.id)?.status).toBe("active");
+
+    rmSync(join(h.folder, "draft.md"));
+    await h.supervisor.inPlaceWork.closeCurrentFolders();
+    expect(h.tasks.get(repair.id)).toMatchObject({ status: "done", closedReason: "finished" });
+    expect(h.tasks.timeline(repair.id)).toContainEqual(
+      expect.objectContaining({
+        text: "The project's folder is back: on main, with no uncommitted edits.",
+        feed: true,
+      }),
+    );
+    expect(await git(h.folder, ["remote"])).toBe("");
+    await h.supervisor.disposeAll();
+  });
 });
 
 /**
@@ -884,9 +1368,9 @@ describe("work the first mate declares in a project's folder (INF-567, real git)
     // computers and that it runs there (INF-992: "make sure crewmates are
     // aware of the machines the user has").
     expect(h.specs.at(-1)?.computers).toEqual({ workers: [{ name: "Kun's Mac mini" }] });
-    expect(h.sessionSpecs.at(-1)?.instructions.base).toContain(
-      crewmateComputersNote({ workers: [{ name: "Kun's Mac mini" }] }),
-    );
+    // Its first turn carries them, outside its stamped prompt.
+    expect(brief).toContain(crewmateComputersNote({ workers: [{ name: "Kun's Mac mini" }] }));
+    expect(h.sessionSpecs.at(-1)?.instructions.base).not.toContain("The captain's computers");
     // The first mate reads each task's computer (INF-992), the one the
     // queued task waits for and this one for the folder work.
     expect(h.supervisor.facts.crewStatus(ordinary.taskId)[0]?.computer).toBe("Kun's Mac mini");

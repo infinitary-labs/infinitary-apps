@@ -13,7 +13,12 @@ const TAIL_BYTES = 4096;
 export const ENDINGS_KEPT = 1024;
 
 /** What a copy holds of one plain file, or what the home last read of it: its size and hash. */
-export type Known = { size: number; sha256: string };
+export type Known = {
+  size: number;
+  sha256: string;
+  /** The file's facts on disk before it was last compared, for a long file (`factsNow`). */
+  facts?: string;
+};
 
 /**
  * Where a file's content ends: its last bytes, and the hash's state at its
@@ -22,9 +27,16 @@ export type Known = { size: number; sha256: string };
  */
 type Ending = Known & { tail: Buffer; hash: Hash };
 
-/** A file's end after `chunk`, kept apart from the buffer it came in. */
-function tailAfter(tail: Buffer, chunk: Buffer): Buffer {
-  return Buffer.from(Buffer.concat([tail, chunk.subarray(-TAIL_BYTES)]).subarray(-TAIL_BYTES));
+/**
+ * A file's end after `chunk`, in memory of its own. `Buffer.from` would cut
+ * it from Node's shared pool, a 64 KB block in Electron, and a kept ending
+ * would keep that whole block alive.
+ */
+export function tailAfter(tail: Buffer, chunk: Buffer): Buffer {
+  const end = Buffer.concat([tail, chunk.subarray(-TAIL_BYTES)]).subarray(-TAIL_BYTES);
+  const own = Buffer.allocUnsafeSlow(end.length);
+  end.copy(own);
+  return own;
 }
 
 function endingOf(data: Buffer): Ending {
@@ -67,6 +79,11 @@ export function knownOf(data: Buffer): Known {
   return { size: data.length, sha256: createHash("sha256").update(data).digest("hex") };
 }
 
+/** Throws unless the file at `abs` opens for reading, before what is remembered of it is trusted. */
+export async function opensToRead(abs: string): Promise<void> {
+  await (await open(abs, "r")).close();
+}
+
 export async function knownFile(abs: string): Promise<Known> {
   const handle = await open(abs, "r");
   try {
@@ -107,7 +124,8 @@ export class Endings {
    * must still be there. With no ending kept for `before`, the file's start
    * is read and hashed once more and must be `before` whole, so a file the
    * home has not read since a full copy is still told by what it added. A
-   * file that cannot be read answers null too, and crosses whole or gone.
+   * file that cannot be read answers null too; the whole read after it
+   * leaves the copy's version as it is and the file is named.
    */
   async grown(
     abs: string,

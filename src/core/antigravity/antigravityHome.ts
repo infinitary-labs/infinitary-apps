@@ -1,12 +1,17 @@
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
-import type { ModelCheckOutcome } from "@shared/modelCheck";
+import type { ModelCheck, ModelCheckOutcome } from "@shared/modelCheck";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { AntigravityMoved } from "@shared/signIns";
 import type { ServedModels } from "../models/servedModels";
 import type { AccountVault } from "../pi/accountVault";
-import type { PushedQuotaStore } from "../quota/pushedQuota";
+import { quotaEntryForPiProvider } from "../quota/auth";
+import {
+  type PushedQuotaStore,
+  type PushedWindow,
+  pushedProviderViews,
+} from "../quota/pushedQuota";
 import type { QuotaService } from "../quota/quotaService";
 import type { SessionFactory } from "../session/session";
 import type { OfferedModel } from "./acpReading";
@@ -22,6 +27,7 @@ import {
 } from "./antigravityUsage";
 import { type AntigravitySettled, settleAntigravityAccounts } from "./oneAccount";
 import { createAntigravitySessionFactory } from "./session";
+import { groupOf, type UsageGroup } from "./usageReport";
 
 /**
  * How long an account's offers stay fresh enough that opening Subscriptions
@@ -50,11 +56,22 @@ export class AntigravityHome {
         refresh: Pick<QuotaService, "refresh">["refresh"];
       }
     | undefined;
+  /** The schedule's read of the allowance running now. */
+  private idleRead: Promise<void> | undefined;
+  /** The offer check's run of the program now. */
+  private offerRun: Promise<void> | undefined;
   private noteCutOff: ((accountId: string, cutOff: CutOff) => void) | undefined;
   private vault:
     | Pick<
         AccountVault,
-        "list" | "get" | "cutOff" | "health" | "binding" | "pinnedAccount" | "onCutOffChange"
+        | "list"
+        | "get"
+        | "cutOff"
+        | "health"
+        | "binding"
+        | "pinnedAccount"
+        | "onCutOffChange"
+        | "modelHolds"
       >
     | undefined;
   private stopCutOffWatch: (() => void) | undefined;
@@ -97,8 +114,8 @@ export class AntigravityHome {
       ...(options.clientVersion ? { clientVersion: options.clientVersion } : {}),
       ...(standIns.program ? { program: standIns.program } : {}),
       ...(standIns.checkTimeoutMs !== undefined ? { checkTimeoutMs: standIns.checkTimeoutMs } : {}),
-      onOffered: (accountId, models) => {
-        this.offers.note(accountId, models);
+      onOffered: (accountId, models, levels) => {
+        this.offers.note(accountId, models, levels);
       },
       // A check that failed before the sign-in says nothing about the new one,
       // so the next opening of Settings checks again unless the sign-in's own
@@ -111,10 +128,12 @@ export class AntigravityHome {
 
   connect(
     vault: AccountVault,
-    pushed: Pick<PushedQuotaStore, "record">,
+    pushed: Pick<PushedQuotaStore, "replace" | "windowsFor">,
     quota: {
       latest: () => QuotaSnapshotView | undefined;
       refresh: Pick<QuotaService, "refresh">["refresh"];
+      scheduledListeners?: QuotaService["scheduledListeners"];
+      lay?: Pick<QuotaService, "lay">["lay"];
     },
     noteCutOff: (accountId: string, cutOff: CutOff) => void,
     offers: { served: Pick<ServedModels, "refresh">; accountsDir: string },
@@ -135,6 +154,7 @@ export class AntigravityHome {
         this.movedNow = { label: settled.label, removed: settled.removed, at: Date.now() };
     });
     this.quota = quota;
+    quota.scheduledListeners?.push(() => void this.scheduled());
     this.noteCutOff = noteCutOff;
     this.allowance = new AntigravityAllowance({
       accounts: antigravityAccounts(
@@ -145,17 +165,35 @@ export class AntigravityHome {
           join(offers.accountsDir, ANTIGRAVITY_PROVIDER_ID, accountId, ANTIGRAVITY_READ_HOME),
       ),
       activeAccountId: () => vault.pinnedAccount(ANTIGRAVITY_PROVIDER_ID),
-      record: (accountId, window) => pushed.record(accountId, window),
-      onReading: (accountId, windows) => {
+      record: (accountId, windows) => pushed.replace(accountId, windows),
+      onReading: (accountId, windows, groups) => {
+        // Every limit the report names counts, one the meters leave off too:
+        // a hold on it must not end on another window's room. A limit the
+        // report leaves out cannot keep the hold.
         let lowest: number | undefined;
-        for (const window of windows) {
+        for (const limit of groups?.flatMap((group) => group.limits) ?? []) {
+          if (lowest === undefined || limit.leftPercent < lowest) lowest = limit.leftPercent;
+        }
+        for (const window of groups ? [] : windows) {
           if (window.utilization === undefined) continue;
           const left = Math.max(0, Math.min(100, 100 * (1 - window.utilization)));
           if (lowest === undefined || left < lowest) lowest = left;
         }
         if (lowest !== undefined) vault.noteReading(accountId, lowest);
+        if (groups) this.endRoomyHolds(accountId, groups);
       },
       onWorkingRead: () => void quota.refresh("pushed"),
+      // Built when laid, from the store: a press may have kept a newer
+      // reading while the lay waited for the sensor.
+      onIdleRead: (accountId) =>
+        void quota.lay?.((now) =>
+          readingRows({
+            account: vault.get(accountId),
+            windows: pushed.windowsFor(accountId),
+            now,
+          }),
+        ),
+      apartFromOfferChecks: (read) => this.apartFromOfferChecks(read),
       onSignedOut: (accountId) => noteCutOff(accountId, { class: "signed_out" }),
       ...(this.standIns.readUsage ? { read: this.standIns.readUsage } : {}),
     });
@@ -186,9 +224,68 @@ export class AntigravityHome {
       onOffered: (accountId: string, models: readonly OfferedModel[]) => {
         if (this.offers.note(accountId, models)) void served.refresh(accountId);
       },
+      onLevels: (accountId, modelId, capabilities) => {
+        if (this.offers.noteLevels(accountId, modelId, capabilities))
+          void served.refresh(accountId);
+      },
       onTurn: (running) => this.allowance?.onTurn(running),
+      spentUntil: async (accountId, model) => {
+        const held = await this.allowance?.spentUntil(accountId, model);
+        if (held?.limit) this.holdGroup(accountId, model, held);
+        return held;
+      },
       onCutOff: (accountId, cutOff) => this.noteCutOff?.(accountId, cutOff),
     });
+  }
+
+  /** The schedule's read, started once no offer check is running; a check waits for it in turn. */
+  private async apartFromOfferChecks<T>(read: () => Promise<T>): Promise<T> {
+    while (this.offerRun) await this.offerRun;
+    const run = read();
+    this.idleRead = Promise.allSettled([run]).then(() => {
+      this.idleRead = undefined;
+    });
+    return run;
+  }
+
+  /**
+   * A model group's limit is spent: every other model the account offers
+   * in that group is held with it until the same reset, so a crewmate on a
+   * model of the group does not spend a turn to find the same limit. The
+   * turn's own model is held by its cut-off (`recordCutOff`).
+   */
+  private holdGroup(
+    accountId: string,
+    model: { id: string } | undefined,
+    held: { resetsAt: number; limit?: string },
+  ): void {
+    const vault = this.vault;
+    const groups = this.allowance?.lastGroups(accountId);
+    if (!vault || !groups || !held.limit) return;
+    const group = groups.find((each) => each.name === held.limit);
+    if (!group) return;
+    for (const offered of this.offers.models(accountId)) {
+      if (offered.id === model?.id || groupOf(offered, groups) !== group) continue;
+      vault.modelHolds.hold(accountId, offered.id, { resetsAt: held.resetsAt, limit: held.limit });
+    }
+  }
+
+  /**
+   * A reading shows room again in every limit of a group whose spending
+   * held a model: that hold ends before its reset, as an account's does
+   * when a reading shows more left (`AccountVault.noteReading`).
+   */
+  private endRoomyHolds(accountId: string, groups: readonly UsageGroup[]): void {
+    const vault = this.vault;
+    if (!vault) return;
+    const ended: string[] = [];
+    for (const hold of vault.modelHolds.standing(accountId)) {
+      if (!hold.limit) continue;
+      const group = groups.find((each) => each.name === hold.limit);
+      if (group && group.limits.length > 0 && group.limits.every((limit) => limit.leftPercent > 0))
+        ended.push(hold.model);
+    }
+    if (ended.length > 0) vault.modelHolds.end(accountId, ended);
   }
 
   /**
@@ -199,6 +296,15 @@ export class AntigravityHome {
   async press(): Promise<boolean> {
     await this.settling;
     return (await this.allowance?.onPress()) ?? false;
+  }
+
+  /**
+   * The quota schedule asked for a reading, as it does of every provider the
+   * sensor reads: read the active account once, with no turn and no press.
+   */
+  async scheduled(): Promise<void> {
+    await this.settling;
+    this.allowance?.onSchedule();
   }
 
   /**
@@ -275,12 +381,12 @@ export class AntigravityHome {
    * is what its program offers, so its check is the offer check above; every
    * other account goes to `otherwise`, the account store's model-list read.
    */
-  checkModels(
+  async checkModels(
     accountId: string,
-    otherwise: (accountId: string) => Promise<ModelCheckOutcome>,
-  ): Promise<ModelCheckOutcome> {
+    otherwise: (accountId: string) => Promise<ModelCheck>,
+  ): Promise<ModelCheck> {
     return this.vault?.get(accountId)?.providerId === ANTIGRAVITY_PROVIDER_ID
-      ? this.checkAccount(accountId)
+      ? { outcome: await this.checkAccount(accountId) }
       : otherwise(accountId);
   }
 
@@ -294,6 +400,37 @@ export class AntigravityHome {
 
   /** One account's check, or `left` when the account is not one to check now. */
   private async checkOne(id: string): Promise<OfferCheck | "left"> {
+    // Nothing may await between this and the run's start, or a read could slip in.
+    while (this.idleRead) await this.idleRead;
+    const target = this.checkTarget(id);
+    if (typeof target === "string" || "outcome" in target) return target;
+    const { vault, ref } = target;
+    this.checkedAt.set(id, this.now());
+    let checked: OfferCheck;
+    try {
+      const run = this.backend.checkOffers(ref);
+      this.offerRun = Promise.allSettled([run]).then(() => {
+        this.offerRun = undefined;
+      });
+      checked = await run;
+    } catch (caught) {
+      this.logFailure(id, `other: ${caught instanceof Error ? caught.message : String(caught)}`);
+      return { outcome: "failed", why: "other" };
+    }
+    if (checked.outcome === "skipped") return checked;
+    if (checked.outcome === "failed") {
+      this.logFailure(id, checked.why);
+      return checked;
+    }
+    this.loggedFailure.delete(id);
+    if (this.offers.note(id, checked.offered, checked.levels))
+      await this.served?.refresh(id).catch(() => {});
+    if (checked.tierChanged) await vault.health(id, { refresh: true }).catch(() => {});
+    return checked;
+  }
+
+  /** What a check of the account runs against, or the answer when none runs. */
+  private checkTarget(id: string): CheckTarget | OfferCheck | "left" {
     const vault = this.vault;
     const accountsDir = this.accountsDir;
     if (!vault || !accountsDir) return "left";
@@ -306,23 +443,7 @@ export class AntigravityHome {
       accountId: id,
       dir: join(accountsDir, ANTIGRAVITY_PROVIDER_ID, id),
     };
-    this.checkedAt.set(id, this.now());
-    let checked: OfferCheck;
-    try {
-      checked = await this.backend.checkOffers(ref);
-    } catch (caught) {
-      this.logFailure(id, `other: ${caught instanceof Error ? caught.message : String(caught)}`);
-      return { outcome: "failed", why: "other" };
-    }
-    if (checked.outcome === "skipped") return checked;
-    if (checked.outcome === "failed") {
-      this.logFailure(id, checked.why);
-      return checked;
-    }
-    this.loggedFailure.delete(id);
-    if (this.offers.note(id, checked.offered)) await this.served?.refresh(id).catch(() => {});
-    if (checked.tierChanged) await vault.health(id, { refresh: true }).catch(() => {});
-    return checked;
+    return { vault, ref };
   }
 
   private folderOf(accountId: string): string | undefined {
@@ -349,6 +470,35 @@ export class AntigravityHome {
     // i18n-exempt: a log line for developers
     this.log(`${accountId}: the offer check kept the offers in hand (${why})`);
   }
+}
+
+type CheckTarget = {
+  vault: Pick<AccountVault, "health">;
+  ref: Parameters<AntigravityAuthBackend["checkOffers"]>[0];
+};
+
+type ReadingRow = {
+  account: { id: string; label: string } | undefined;
+  windows: PushedWindow[];
+  now: number;
+};
+
+/** The account's row from its saved reading, as the sensor builds a pushed row. */
+function readingRows({ account, windows, now }: ReadingRow) {
+  const entry = quotaEntryForPiProvider(ANTIGRAVITY_PROVIDER_ID);
+  if (!account || !entry) return [];
+  return pushedProviderViews(
+    [
+      {
+        accountId: account.id,
+        accountLabel: account.label,
+        quotaId: entry.quotaId,
+        providerLabel: entry.label,
+      },
+    ],
+    () => windows,
+    now,
+  );
 }
 
 /** How an offer check reads on the row that asked for it. */

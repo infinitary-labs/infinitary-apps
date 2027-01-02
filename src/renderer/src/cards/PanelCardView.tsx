@@ -1,12 +1,15 @@
+import * as m from "@shared/i18n/messages.generated";
 import type { FrameTheme } from "@shared/plugins/frameDocument";
 import { useContext, useEffect, useSyncExternalStore } from "react";
 import { cardReadyForCommands } from "../app/cardStage";
 import { escapeToMaximizedCard } from "../app/notTypingKeys";
-import { type PanelCardEntry, panelCardEntryId, shownEntry } from "../app/stack";
+import { type PanelCardEntry, panelCardEntryId, panelCardTitle, shownEntry } from "../app/stack";
 import { useShellStore } from "../app/store";
 import { CardCorner, CardSizeContext } from "../design/cards/CardSize";
 import { CARD_MAX_HEIGHT, ResponseCard } from "../design/cards/ResponseCard";
+import { StatusDot } from "../design/core/StatusDot";
 import { pluginHost } from "../plugins/host";
+import { panelAskPlace, usePanelAsksOut } from "../plugins/panelAsks";
 
 /**
  * One of a panel's cards on the stage (docs/ui-plugins.md, "A panel's
@@ -51,18 +54,28 @@ export function PanelCardView({
     if (!Body) onDrawn();
   }, [Body, onDrawn]);
   const fill = card.height === "fill";
+  const title = panelCardTitle(card);
+  const working = usePanelAsksOut(panelAskPlace(card.panel, card.id));
   return (
     <ResponseCard
       width="100%"
       minHeight={0}
-      title={card.title}
+      title={title}
       {...(fill
         ? {
             style: { height: CARD_MAX_HEIGHT },
-            bodyStyle: { marginTop: 0, padding: 0, overflow: "hidden", scrollbarGutter: "auto" },
+            bodyStyle: {
+              marginTop: 0,
+              paddingBlock: 0,
+              paddingInline: 0,
+              overflow: "hidden",
+              scrollbarGutter: "auto",
+            },
           }
         : {})}
-      chrome={<PanelCardChrome title={card.title} attribution={panel?.attribution ?? null} />}
+      chrome={
+        <PanelCardChrome title={title} attribution={panel?.attribution ?? null} working={working} />
+      }
     >
       <div
         data-panel-card={`${card.panel}/${card.id}`}
@@ -94,8 +107,16 @@ export function PanelCardView({
   );
 }
 
-/** The card's one row of chrome: its title, who made its panel, and Hide. */
-function PanelCardChrome({ title, attribution }: { title: string; attribution: string | null }) {
+/** The card's one row of chrome: its title, a dot while its panel works on a press, who made it, and Hide. */
+function PanelCardChrome({
+  title,
+  attribution,
+  working,
+}: {
+  title: string;
+  attribution: string | null;
+  working: boolean;
+}) {
   return (
     <div
       data-panel-card-chrome=""
@@ -123,12 +144,17 @@ function PanelCardChrome({ title, attribution }: { title: string; attribution: s
       >
         {title}
       </span>
+      {working && (
+        <span data-panel-card-working="" style={{ display: "inline-flex", flexShrink: 0 }}>
+          <StatusDot tone="busy" label={m.panelStillWorking()} focusable />
+        </span>
+      )}
       {attribution !== null && (
         <span
           data-panel-card-attribution=""
           style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "var(--text-xs)",
+            fontFamily: "var(--font-ui)",
+            fontSize: "var(--text-sm)",
             color: "var(--fg-3)",
             whiteSpace: "nowrap",
             flexShrink: 0,

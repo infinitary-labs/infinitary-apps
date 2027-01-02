@@ -147,7 +147,12 @@ test("F6 and Shift+F6 go round the window's parts, and the arrows move through t
       await expect.poll(() => focusedRowKey(page)).not.toBe(first);
       const second = await focusedRowKey(page);
       await expect(rowSummary(page)).toBeVisible();
+      // Issue 2211: Working closes, so its header is a stop, and the list's first.
       await page.keyboard.press("Home");
+      await expect(nowFrame(page).locator('[data-now-group-header="working"]:focus')).toHaveCount(
+        1,
+      );
+      await page.keyboard.press("ArrowDown");
       await expect.poll(() => focusedRowKey(page)).toBe(first);
       await page.keyboard.press("Escape");
       await expect(rowSummary(page)).toBeHidden();
@@ -278,7 +283,7 @@ test("Settings' tabs follow the arrow keys, and F6 moves between the tabs and th
   const launched = await launchApp();
   try {
     const { app, page } = launched;
-    await expect(promptInput(page)).toBeVisible();
+    await expect(page.locator('[data-first-run-gate="open"]')).toBeVisible();
     await pressWindowKey(app, ",", ["meta"]);
     const selected = page.getByRole("tab", { selected: true });
     await expect(selected).toBeVisible();

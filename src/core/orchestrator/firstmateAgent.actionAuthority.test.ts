@@ -149,6 +149,7 @@ describe("relayed words and a click keep their own authority beside another sour
       goal: "The integration list holds only servers in use.",
       user_words: earlierWords,
       ask_id: earlier,
+      kind: "fix",
     });
     await end(f);
     const inbox = new InboxStore(f.db);
@@ -191,10 +192,10 @@ describe("relayed words and a click keep their own authority beside another sour
     });
     const card = f.supervisor.addFirstmateCard({
       title: "The work is blocked",
-      body: "<p>Retry the work or use a premium model.</p>",
+      body: "<p>Retry the work or use an on demand model.</p>",
       actions: [
         { id: "retry", label: "Try again", default: true },
-        { id: "premium", label: "Try a premium model" },
+        { id: "premium", label: "Try an on demand model" },
       ],
     });
     f.supervisor.cardActions.act(card, "premium");

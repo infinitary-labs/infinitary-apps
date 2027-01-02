@@ -2,7 +2,7 @@
  * Renderer-only behavior: no native key hold, sign-in, permissions, restart,
  * containment, client boundary or worktree-settlement claim. These still use
  * real hidden Electron windows and isolated HOME/userData; only their lane is
- * shared. New suites default to the serial desktop lane until reviewed here.
+ * shared. Choose a lane when adding a spec (docs/testing.md).
  */
 export const RENDERER_SUITES = [
   "crew-orbit.spec.ts",
@@ -41,10 +41,62 @@ export const APPLICATION_SUITES = [
   "reply-progress.spec.ts",
   "row-press-card-appears.spec.ts",
   "self-merge-note.spec.ts",
+  "task-browser-client-certificate.spec.ts",
   "task-browser-form-reload.spec.ts",
   "task-browser-sign-ins.spec.ts",
   "task-browser-user-agent.spec.ts",
   "waiting-crewmate.spec.ts",
+
+  // Recent journeys with isolated fixtures and no dependency on a quiet host.
+  "address-key-note.spec.ts",
+  "batch-panel-controls.spec.ts",
+  "batch-panel-left-out.spec.ts",
+  "batch-panel-restart.spec.ts",
+  "card-button-lines.spec.ts",
+  "card-libraries.spec.ts",
+  "card-share.spec.ts",
+  "ci-queue.spec.ts",
+  "claude-seat-own-turn.spec.ts",
+  "computer-work-hours-row.spec.ts",
+  "continued-merge.spec.ts",
+  "conversation-new-card.spec.ts",
+  "build-menu.spec.ts",
+  "crew-review-window.spec.ts",
+  "discord-events-hold.spec.ts",
+  "firstmate-card-reach.spec.ts",
+  "firstmate-fold-context.spec.ts",
+  "firstmate-reopen-context.spec.ts",
+  "firstmate-summary-point.spec.ts",
+  "integrations-discord-forum.spec.ts",
+  "integrations-discord.spec.ts",
+  "listed-adds.spec.ts",
+  "named-task-wake.spec.ts",
+  "offer-new-version.spec.ts",
+  "pi-crew-commands.spec.ts",
+  "plan-card-row.spec.ts",
+  "plan-critique.spec.ts",
+  "priority-notice.spec.ts",
+  "project-folder-follow.spec.ts",
+  "review-model-menu.spec.ts",
+  "run-window.spec.ts",
+  "run-work-folder.spec.ts",
+  "runbook-rules.spec.ts",
+  "secret-bring-page.spec.ts",
+  "secrets-settings.spec.ts",
+  "secrets-task-yes-restart.spec.ts",
+  "setting-press-cards.spec.ts",
+  "settings-community.spec.ts",
+  "share-from-app.spec.ts",
+  "bring-shared-changes.spec.ts",
+  "share-new-version.spec.ts",
+  "shared-copies.spec.ts",
+  "task-browser-drawn-typed.spec.ts",
+  "task-browser-reach.spec.ts",
+  "task-browser-typed-names.spec.ts",
+  "thread-sign-off.spec.ts",
+  "unheard-reports.spec.ts",
+  "validation-planned-gap.spec.ts",
+  "view-home-only-cards.spec.ts",
 
   "activity-runs.spec.ts",
   "add-project.spec.ts",
@@ -52,6 +104,7 @@ export const APPLICATION_SUITES = [
   "allowance-pending-on-connect.spec.ts",
   "answer-delivery.spec.ts",
   "answer-task.spec.ts",
+  "answer-two-cards.spec.ts",
   "app-actions.spec.ts",
   "app-close.spec.ts",
   "automation-actions.spec.ts",
@@ -69,6 +122,7 @@ export const APPLICATION_SUITES = [
   "card-effect-gate.spec.ts",
   "card-evidence.spec.ts",
   "card-facts-link.spec.ts",
+  "card-kept-words.spec.ts",
   "card-keyboard.spec.ts",
   "card-local-links.spec.ts",
   "card-maximize.spec.ts",
@@ -88,11 +142,11 @@ export const APPLICATION_SUITES = [
   "computer-clusters.spec.ts",
   "create-panel-slot.spec.ts",
   "crew-hover.spec.ts",
-  "crew-idle-helper.spec.ts",
   "crew-model-labels.spec.ts",
   "custom-api.spec.ts",
   "custom-context-compaction.spec.ts",
   "custom-usage.spec.ts",
+  "device-custom-api.spec.ts",
   "device-setup.spec.ts",
   "device-sign-ins.spec.ts",
   "devices-reach-after-drop.spec.ts",
@@ -112,6 +166,7 @@ export const APPLICATION_SUITES = [
   "installed-devices.spec.ts",
   "integrations.spec.ts",
   "integrations-mcp.spec.ts",
+  "integrations-mcp-no-hints.spec.ts",
   "installed-panel-containment.spec.ts",
   "installed-panels.spec.ts",
   "keyboard-regions.spec.ts",
@@ -119,12 +174,11 @@ export const APPLICATION_SUITES = [
   "keyboard-settings.spec.ts",
   "knowledge-gate.spec.ts",
   "knowledge.spec.ts",
-  "layout-invariants.spec.ts",
+  "laptop-card-height.spec.ts",
   "lesson-loop.spec.ts",
   "login-search-path.spec.ts",
   "model-lists.spec.ts",
   "model-reasoning.spec.ts",
-  "observe-accounting.spec.ts",
   "observe-gate.spec.ts",
   "panel-cards.spec.ts",
   "panel-fractional-height.spec.ts",
@@ -151,6 +205,8 @@ export const APPLICATION_SUITES = [
   "frame-vehicle.spec.ts",
   "idle-ladder.spec.ts",
   "knowledge-browser.spec.ts",
+  "knowledge-direction-cards.spec.ts",
+  "knowledge-direction-links.spec.ts",
   "knowledge-directions.spec.ts",
   "knowledge-panel-refresh.spec.ts",
   "knowledge-references.spec.ts",
@@ -170,6 +226,7 @@ export const APPLICATION_SUITES = [
   "request-merge.spec.ts",
   "required-action-row.spec.ts",
   "retrieval-routing.spec.ts",
+  "runs-in.spec.ts",
   "runs-on.spec.ts",
   "saved-data-refusal.spec.ts",
   "multiline-composer.spec.ts",
@@ -266,12 +323,14 @@ export const APPLICATION_SUITES = [
  * (docs/testing.md, "Each Linux job's kind").
  */
 export const FAR_LINUX_JOURNEYS = [
+  "connect-first-mate.spec.ts",
   "devices-address.spec.ts",
   "devices-reach-after-drop.spec.ts",
   "devices-ssh.spec.ts",
   "join-by-address.spec.ts",
   "run-work-command.spec.ts",
   "run-work-ssh.spec.ts",
+  "set-up-first-mate.spec.ts",
 ];
 
 /**
@@ -288,7 +347,7 @@ export const FAR_LINUX_JOURNEYS = [
  *   journey on a guest that is not overloaded gets no load-clock allowance.
  * An outside contributor's pull request reaches none of the project's Macs, so
  * its run leaves that group to the batch its merge click puts it in
- * (contributors.yml).
+ * (contributors-mac.yml).
  */
 export const PROJECT_MAC_JOURNEYS = [
   "agent-hover-sidebar.spec.ts",
@@ -313,6 +372,7 @@ export const E2E_PROJECTS = [
     // A teardown lane runs after the parallel lanes even when one fails. This
     // keeps voice, paint budgets and demo recordings on a quiet host without
     // skipping the boundary workload on failure.
-    // New suites conservatively enter this serial lane.
+    // The journey lint requires an explicit choice in desktop-suites.ts.
+    // Keep the fallback here so a local draft spec still runs in isolation.
   },
 ];

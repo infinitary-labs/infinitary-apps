@@ -17,7 +17,8 @@
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type Card, mergeEffectOf } from "@shared/cards";
+import { mergeEffectOf } from "@shared/cardActionEffects";
+import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { REVIEW_EARLIER_WORDS } from "@shared/vocabulary";
 import { describe, expect, it, vi } from "vitest";
@@ -47,6 +48,10 @@ vi.mock("../utilityQos", async (importOriginal) =>
 vi.mock("../workspace/gitProcess", async (importOriginal) =>
   (await import("../../../tests/helpers/trackedGit")).trackedGitProcess(importOriginal),
 );
+
+// Five times the slowest case's fastest run on the Linux check machine
+// (2.2 s), rounded up (docs/test-cohorts.md, "Budgets").
+vi.setConfig({ testTimeout: 15_000 });
 
 fakeCrewTimersEachTest();
 

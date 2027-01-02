@@ -40,6 +40,7 @@ import {
   VIEW_FLOOR,
 } from "./ipc";
 import { VIEW_OPEN_LISTS } from "./openLists";
+import { SET_ASIDE_WORDS_CHANGE, setAsideWordsOrders } from "./outsideWordsSetAside";
 import { RESOURCE_OBSERVATIONS_SINCE, resourceOrders } from "./resources";
 import { SIGN_IN_ORDER_CHANNELS, signInOrders } from "./signIns";
 import { STANDBY_CHANGE, STANDBY_ORDER_CHANNELS, standbyOrders } from "./standby";
@@ -56,6 +57,7 @@ import {
 } from "./standbyPeers";
 import { COMPUTER_TAILNET_CHANGE, TAILSCALE_ORDER_CHANNELS, tailscaleOrders } from "./tailscale";
 import { terminalStepOrders } from "./terminalStep";
+import { terminalOrders } from "./terminals";
 import { WORK_ORDER_CHANNELS, workOrders } from "./work";
 import { BROWSER_ORDER_CHANNELS, browserOrders } from "./workBrowsers";
 import {
@@ -407,6 +409,33 @@ export function publishedContract() {
       change: "terminal-step",
       requests: Object.fromEntries(
         Object.entries(terminalStepOrders).map(([channel, declared]) => [
+          channel,
+          {
+            effect: declared.effect,
+            // i18n-exempt: descriptions in the published contract, never shown
+            request: received(`The ${channel} order`, declared.request),
+            // i18n-exempt: descriptions in the published contract, never shown
+            response: sent(`The ${channel} answer`, declared.response),
+          },
+        ]),
+      ),
+    },
+    // A home runs a step in a terminal a computer's own service holds, and its
+    // windows read and type in it, from `step-terminal-here` on (docs/terminals.md).
+    terminalOrders: {
+      change: "step-terminal-here",
+      requests: orderRequests(
+        Object.keys(terminalOrders) as (keyof typeof terminalOrders)[],
+        terminalOrders,
+      ),
+    },
+    // The order a home asks a computer that runs work about the task folders
+    // a move or join set aside there (`src/shared/outsideWordsSetAside.ts`),
+    // of one that lists `set-aside-words`.
+    setAsideWordsOrders: {
+      change: SET_ASIDE_WORDS_CHANGE,
+      requests: Object.fromEntries(
+        Object.entries(setAsideWordsOrders).map(([channel, declared]) => [
           channel,
           {
             effect: declared.effect,

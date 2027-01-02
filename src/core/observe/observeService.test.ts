@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
-import { FIRSTMATE_SESSION_ID } from "@shared/observe";
+import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import type { BackendId } from "@shared/providers";
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it } from "vitest";
@@ -269,6 +269,13 @@ describe("ObserveService", () => {
     usage.record({ taskId: "single", model: { provider: "xai", id: "grok" }, usage: {}, at: 4000 });
     seedTask(tasks, taskRow({ id: "single", title: "Single" }));
     expect((await service.detail("single")).model).toBe("xai/grok");
+    // A zero estimate from a turn that named no model is unknown usage, never free.
+    usage.record({ taskId: "unknown", usage: { cost: 0 }, at: 5000 });
+    seedTask(tasks, taskRow({ id: "unknown", title: "Unknown" }));
+    const unknown = await service.detail("unknown");
+    expect(unknown.model).toBeNull();
+    expect(unknown.usage).toMatchObject({ records: 1, priced: 0, reported: { input: 0 } });
+    expect(unknown.usage?.cost).toBeUndefined();
   });
 
   it("refuses list and detail when the gate is off", async () => {
@@ -567,7 +574,7 @@ describe("ObserveService", () => {
     const byId = Object.fromEntries((await service.list()).map((session) => [session.id, session]));
     expect(byId.bld1?.routing).toMatchObject({
       rigor: "reviewed",
-      review: "findings · risk medium",
+      review: "findings, risk medium",
       reviewOf: null,
     });
     expect(byId.rev1?.routing).toMatchObject({
@@ -621,18 +628,18 @@ describe("ObserveService", () => {
       reviewRisk: "medium",
       reviewedAt: now,
     });
-    expect(await reviewOf("rev1")).toBe("findings · risk medium");
+    expect(await reviewOf("rev1")).toBe("findings, risk medium");
     // A second review opened after the verdict has not answered: it claims
     // nothing, and the first keeps the verdict it returned.
     now += 1_000;
     review("rev2");
-    expect(await reviewOf("rev1")).toBe("findings · risk medium");
+    expect(await reviewOf("rev1")).toBe("findings, risk medium");
     expect(await reviewOf("rev2")).toBeNull();
     // Its own verdict moves the claim to it.
     now += 1_000;
     seedDelivery(tasks, "bld1", { reviewVerdict: "pass", reviewRisk: "low", reviewedAt: now });
     expect(await reviewOf("rev1")).toBeNull();
-    expect(await reviewOf("rev2")).toBe("pass · risk low");
+    expect(await reviewOf("rev2")).toBe("pass, risk low");
   });
 
   describe("crewmates on non-Pi backends", () => {

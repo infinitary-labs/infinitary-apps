@@ -26,8 +26,11 @@ function facts(over: Partial<SettingSearchFacts> = {}): SettingSearchFacts {
     dock: true,
     material: true,
     tmux: true,
-    projects: true,
+    grouping: true,
     presence: true,
+    severalProjects: [],
+    appWindow: true,
+    dictation: true,
     sectionLabel: (id) => SECTIONS[id],
     ...over,
   };
@@ -50,14 +53,50 @@ it("finds a row by the extra words its title lacks, naming its section", () => {
     },
   ]);
   expect(items("spending")).toEqual(["cost-limit"]);
+  expect(items("own chrome")).toEqual(["own-chrome"]);
   expect(items("voice")).toEqual(["dictation"]);
   expect(items("quantum")).toEqual([]);
+});
+
+// The approved plan names each word a person tries for another first mate.
+it("finds Add another first mate by every word for connecting to one", () => {
+  for (const word of [
+    "another",
+    "second",
+    "new",
+    "existing",
+    "set up",
+    "connect",
+    "join",
+    "switch",
+    "first mate",
+  ])
+    expect(items(word), word).toContain("add-first-mate");
+  // A paired web browser shows one first mate, and its Devices has no such row.
+  expect(items("another", facts({ appWindow: false }))).not.toContain("add-first-mate");
 });
 
 // #385's plan, part 3: found by its row's title and its section's name together.
 it("requires every typed word across the title and the section", () => {
   expect(items("appearance theme")).toEqual(["theme"]);
   expect(items("general theme")).toEqual([]);
+});
+
+// INF-17677, candidate 17: a project of several repositories keeps its name and tags in its Whole
+// project tab, which Find a setting must reach.
+it("finds a project's Whole project tab by the project's name, its tags or the tab's words", () => {
+  const several = facts({ severalProjects: [{ id: "p-wallet", name: "Wallet" }] });
+  expect(settingSearchRows("wallet", several)).toEqual([
+    {
+      setting: { section: "projects", item: "whole:p-wallet" },
+      label: "Wallet, whole project",
+      context: "Projects",
+      refusal: null,
+    },
+  ]);
+  expect(items("whole project", several)).toEqual(["whole:p-wallet"]);
+  expect(items("tags", several)).toContain("whole:p-wallet");
+  expect(items("whole project")).toEqual([]);
 });
 
 // #385's plan, part 3: a row this computer does not draw is not listed (Show in dock away from a Mac).
@@ -68,10 +107,12 @@ it("lists only the rows this kind of window draws", () => {
   expect(items("wash", facts({ material: false }))).toEqual([]);
   expect(items("prefix")).toEqual(["keyboard-prefix"]);
   expect(items("prefix", facts({ tmux: false }))).toEqual([]);
-  expect(items("crew animation by project")).toEqual(["crew-grouping"]);
-  expect(items("crew animation by project", facts({ projects: false }))).toEqual([]);
+  expect(items("group crew animation")).toEqual(["crew-grouping"]);
+  expect(items("group crew animation", facts({ grouping: false }))).toEqual([]);
   expect(items("away")).toEqual(["ambient-away"]);
   expect(items("away", facts({ presence: false }))).toEqual([]);
+  // A paired web browser has no dictation (docs/browser-door.md, "What stays with the app").
+  expect(items("voice", facts({ dictation: false }))).toEqual([]);
   // Drawn only while something Settings reads holds, which no window knows before Settings draws.
   for (const query of ["delete inbox notes", "contribution", "local model", "channel", "overlay"])
     expect(items(query)).toEqual([]);
@@ -82,7 +123,9 @@ it("lists only the rows this kind of window draws", () => {
   });
 
   const onAView = items("", facts({ thisMac: VIEW }));
-  for (const item of ["start-at-login", "show-in-dock", "dictation", "your-panels"])
+  // The dictation switch belongs to this computer even when it controls another (docs/view.md).
+  expect(onAView).toContain("dictation");
+  for (const item of ["start-at-login", "show-in-dock", "your-panels"])
     expect(onAView).not.toContain(item);
   expect(onAView).toContain("notifications");
   expect(onAView).not.toContain("reset-infinitary");

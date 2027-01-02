@@ -30,21 +30,16 @@ Từ điện thoại, bạn có thể:
 
 Công việc của bạn vẫn là của bạn. Tin nhắn và câu trả lời của bạn chỉ đến máy tính của chính bạn, qua một kết nối được mã hóa chỉ tin cậy khóa của máy tính đó. Để thẻ từ máy tính vẫn đến được với bạn khi ứng dụng đóng, điện thoại cũng đăng ký với dịch vụ chuyển tiếp thông báo của Infinitary, dịch vụ này chỉ chuyển đi những thẻ đã niêm phong mà nó không thể đọc. Ứng dụng không gửi gì đến nhà cung cấp AI, không cần tài khoản và không có quảng cáo.
 
+Một số thẻ có thể dùng camera hoặc micro của bạn khi thẻ đang mở, chẳng hạn một trò chơi nhỏ theo dõi chuyển động của bạn. Mỗi lần, bạn là người cho phép ngay trên thẻ, ứng dụng hiển thị suốt thời gian đang bật, và không có gì thẻ thấy hoặc nghe được gửi đi cho đến khi bạn nhấn vào thứ gì đó trong thẻ.
+
 Bắt đầu: cài Infinitary trên máy tính Mac, Windows hoặc Linux của bạn từ getinfinitary.com, rồi mở Cài đặt, Thiết bị, Một điện thoại, và quét mã bằng ứng dụng này.
 
 Chưa có máy tính? Chạm Xem thử bản mẫu để dùng thử ứng dụng với công việc giả lập.
 
 ## What's New
 
-- Ứng dụng và tiện ích trên Màn hình chính lại mở được trên iPhone và iPad chạy iOS 18 đến 25.
-- Tác vụ giờ có tab Dòng thời gian cho thấy thời gian đã đi đâu: đang làm, kiểm tra, rà soát, chờ bạn và hơn thế.
-- Thẻ kế hoạch đã sẵn sàng để duyệt giờ có nút Phản biện: một người rà soát độc lập đọc kế hoạch và kế hoạch được chỉnh lại trước khi bạn quyết định.
-- Khi không kết nối được với máy tính, mục Máy tính của bạn trong Cài đặt cho phép thử một địa chỉ khác.
-- Khi bạn tập trung vào một dự án, tab Bảng bỏ qua những bảng bạn đã dành cho dự án khác.
-- Thủy thủ đoàn giờ có thể tạo hình ảnh, như biểu tượng và hình minh họa, bằng gói Codex trả phí hoặc gói thuê bao Grok của bạn.
-- Vuốt trên các thẻ giờ chuyển được thẻ ngay cả khi điện thoại đang bận.
-
-Một số thay đổi cần phiên bản Infinitary mới nhất trên máy tính của bạn.
+- Cuộn nhanh giờ sẽ xuống đến tận cuối thẻ.
+- Khi bạn vuốt để trả lời một thẻ, thẻ tiếp theo sẽ mở từ đầu.
 
 ## URLs
 

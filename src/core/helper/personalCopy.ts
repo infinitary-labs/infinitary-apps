@@ -1,15 +1,16 @@
 import { randomUUID } from "node:crypto";
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   readlinkSync,
   renameSync,
-  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { rm } from "node:fs/promises";
 import { basename, dirname, join, posix } from "node:path";
 import { HOOK_SET_ROOT } from "@shared/hooks";
 import type { WorkOrderRequest, WorkOrderResponse } from "@shared/work";
@@ -18,6 +19,8 @@ import { PLUGIN_SET_ROOT, safePluginName } from "../claude/claudePlugins";
 import { listsChange } from "../connection/contractChanges";
 import { PERSONAL_SYNC } from "../placed/personalSync";
 import { folderLinkType } from "../platform";
+import type { ManagedPolicyOwner } from "../policy/managedPolicy";
+import { removeTreeSync } from "../removeWhole";
 import { PERSONAL_INSTRUCTION_FILES } from "../session/personalResources";
 import { type PersonalVersion, personalFingerprintOf } from "../session/personalSet";
 
@@ -121,7 +124,11 @@ export class PersonalCopy {
     return join(this.dir, "current");
   }
 
-  /** The version kept now, or none before the home first sent one. */
+  /**
+   * The version kept now, or none before the home first sent one. None too
+   * once the version's folder lost its files, so the home, which sends only a
+   * version this computer does not say it keeps, sends it again.
+   */
   held(): PersonalVersion | undefined {
     let name: string;
     try {
@@ -130,7 +137,10 @@ export class PersonalCopy {
       return undefined;
     }
     try {
-      return keptSchema.parse(JSON.parse(readFileSync(join(this.dir, `${name}.json`), "utf8")));
+      const kept = keptSchema.parse(
+        JSON.parse(readFileSync(join(this.dir, `${name}.json`), "utf8")),
+      );
+      return kept.files > 0 && readdirSync(join(this.dir, name)).length === 0 ? undefined : kept;
     } catch {
       return undefined;
     }
@@ -138,12 +148,17 @@ export class PersonalCopy {
 
   /**
    * Keeps the home's set in place of the one kept before, once what it wrote
-   * has the fingerprint the home named; a set already kept is left as it is.
+   * has the fingerprint the home named; a set already kept is left as it is,
+   * unless a file of it is gone from its folder.
    */
   keep(set: PersonalKeep): PersonalVersion {
     keptSchema.shape.version.parse(set.version);
     const held = this.held();
-    if (held?.version === set.version) return held;
+    if (
+      held?.version === set.version &&
+      set.files.every((file) => existsSync(join(this.root(), file.path)))
+    )
+      return held;
     for (const file of set.files)
       if (!allowedPersonalPath(file.path))
         throw new Error(`The personal set names a file outside its folders: ${file.path}`);
@@ -170,7 +185,7 @@ export class PersonalCopy {
         files: set.files.length,
       };
       writeFileSync(join(this.dir, `${name}.json`), JSON.stringify(kept), { mode: 0o600 });
-      rmSync(join(this.dir, name), { recursive: true, force: true });
+      removeTreeSync(join(this.dir, name));
       renameSync(incoming, join(this.dir, name));
       const link = join(this.dir, `.current-${randomUUID()}`);
       // On Windows a junction, which a standard account may make; it names
@@ -178,14 +193,24 @@ export class PersonalCopy {
       // the link before it goes first (`folderLinkType`).
       if (folderLinkType() === "junction") {
         symlinkSync(join(this.dir, name), link, "junction");
-        rmSync(this.root(), { force: true });
+        removeTreeSync(this.root());
       } else symlinkSync(name, link);
       renameSync(link, this.root());
       this.prune(name);
       return kept;
     } finally {
-      rmSync(incoming, { recursive: true, force: true });
+      removeTreeSync(incoming);
     }
+  }
+
+  /**
+   * Removes every version kept here, the one an open conversation reads
+   * included: under this computer's own `disablePersonalResources` none of
+   * the home's set stays on its disk (docs/managed-policy.md).
+   */
+  async clear(): Promise<void> {
+    this.readers.clear();
+    await rm(this.dir, { recursive: true, force: true });
   }
 
   /** Every version but the one kept now and those an open conversation reads, and anything an interrupted keep left. */
@@ -200,7 +225,7 @@ export class PersonalCopy {
       if (name === "current") continue;
       const version = name.replace(/\.json$/, "");
       if (version === keep || this.readers.has(version)) continue;
-      rmSync(join(this.dir, name), { recursive: true, force: true });
+      removeTreeSync(join(this.dir, name));
     }
   }
 
@@ -213,11 +238,42 @@ export class PersonalCopy {
   }
 }
 
-export function keepOrdered(
+/**
+ * Removes the kept set now and at each later change while this computer's
+ * own policy sets `disablePersonalResources`: a set the home sent before
+ * its administrator turned the key on does not stay on its disk.
+ */
+export function followPersonalPolicy(
+  copy: PersonalCopy,
+  policy: Pick<ManagedPolicyOwner, "current" | "subscribe">,
+  log: (line: string) => void,
+): { stop: () => void; cleared: () => Promise<void> } {
+  let last = Promise.resolve();
+  const follow = () => {
+    if (!policy.current().effective.disablePersonalResources) return;
+    last = last.then(() =>
+      copy.clear().catch((error: unknown) =>
+        // i18n-exempt: a line in this computer's own log, read in English like its others
+        log(`could not remove the personal set kept here: ${String(error)}`),
+      ),
+    );
+  };
+  follow();
+  return { stop: policy.subscribe(follow), cleared: () => last };
+}
+
+export async function keepOrdered(
   copy: PersonalCopy | undefined,
   request: WorkOrderRequest<"inf:session:personal">,
-): WorkOrderResponse<"inf:session:personal"> {
+  personalOff = false,
+): Promise<WorkOrderResponse<"inf:session:personal">> {
   if (!copy) throw new Error("This computer keeps no personal instructions.");
+  // The home may send before it has heard this computer's policy, or be too
+  // old to read it: this computer's own key refuses the set either way.
+  if (personalOff) {
+    await copy.clear();
+    throw new Error("This computer's administrator turned off personal instructions and skills.");
+  }
   const [set] = request;
   return { personal: copy.keep(set) };
 }

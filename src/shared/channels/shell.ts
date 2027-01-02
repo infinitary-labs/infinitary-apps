@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { CHOSEN_FILES_MAX, chosenFileSchema, droppedPathSchema } from "../attachments";
+import { callAskSchema, sharedCallSchema } from "../callShare";
+import { captureKindsSchema, captureStartedSchema } from "../capture";
 import {
   cardOverlaySchema,
   cardOverlaySetSchema,
@@ -12,11 +14,12 @@ import { offeredKeySchema } from "../keyboardOffer";
 import { keymapSnapshotSchema, panelCommandsSchema, savedKeymapSchema } from "../keymap";
 import { keyReminderChangeSchema, keyRemindersSchema } from "../keyReminders";
 import { OPEN_EXTERNAL_HREF_MAX } from "../linkify";
-import { keptDraftSchema, lentDraftSchema } from "../overlayDraft";
+import { keptDraftSchema, lentDraftSchema, mainDraftSchema } from "../overlayDraft";
 import { resetAnswerSchema } from "../reset";
 import { browserMenuPickSchema } from "../taskBrowser";
 import {
   micAccessSchema,
+  recognizerFailureSchema,
   recognizerPlaceSchema,
   voiceClipSchema,
   voiceStatusSchema,
@@ -31,6 +34,10 @@ export type WindowControl = z.infer<typeof windowControlSchema>;
 /** Whether the window fills the screen, so its middle button reads Restore. */
 export const windowStateSchema = z.strictObject({ maximized: z.boolean() });
 export type WindowState = z.infer<typeof windowStateSchema>;
+
+/** Whether no display shows more of the window than a thin strip (src/main/parkedWindow.ts). */
+export const parkedWindowSchema = z.strictObject({ parked: z.boolean() });
+export type ParkedWindow = z.infer<typeof parkedWindowSchema>;
 
 /**
  * Whether someone is at this computer (docs/ambient-music.md, "When nobody is
@@ -111,11 +118,26 @@ export const shellChannels = {
     request: z.tuple([]),
     response: z.boolean(),
   },
+  "inf:app:start-details": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.enum(["copy", "report"])]),
+    response: z.boolean(),
+  },
   // Restart it, on that notice over a command that runs and does not answer
   // (docs/run.md, "A command that runs and does not answer"): the command
   // this window started is ended by force and started again; false where
   // nothing offers it.
   "inf:app:restart-command": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: z.boolean(),
+  },
+  // Restart from this copy, beside a first mate that runs from the work's kept
+  // copy (docs/run.md, "A first mate on the work's kept copy"): false where
+  // nothing offers it.
+  "inf:app:restart-here": {
     effect: "change",
     surface: "host",
     request: z.tuple([]),
@@ -224,6 +246,14 @@ export const shellChannels = {
     request: z.tuple([]),
     response: keptDraftSchema,
   },
+  // Words a window could not take because words were typed in its box as they came back - the
+  // overlay's hand-back or kept words it asked for - go back to be kept, so neither is lost.
+  "inf:composer:keep": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([mainDraftSchema]),
+    response: okSchema,
+  },
   // The window answers the overlay's ask for its unsent message (`inf:composer:lend-ask`).
   "inf:composer:lent": {
     effect: "change",
@@ -266,6 +296,29 @@ export const shellChannels = {
     request: z.tuple([z.array(overlayBoxSchema)]),
     response: okSchema,
   },
+  // One call in every page of this program (docs/live-voice/one-call-in-every-page.md): the call
+  // another page holds now, if one does.
+  "inf:call:shared": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: sharedCallSchema.nullable(),
+  },
+  // The page holding a call tells how it stands, or that it holds none any more.
+  "inf:call:share": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([sharedCallSchema.nullable()]),
+    response: okSchema,
+  },
+  // A page that does not hold the call asks the one that does: mute, hold open, end, its card;
+  // the holder passes a voice move or browser hand-off on to the page naming its card.
+  "inf:call:ask": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([callAskSchema]),
+    response: okSchema,
+  },
   // The panels' commands the window has now (docs/keyboard.md, "A panel's
   // commands"): installed with the catalog's, each suggested key given only
   // where nothing else uses it. Answers the installed keys.
@@ -305,6 +358,14 @@ export const shellChannels = {
     request: z.tuple([z.boolean()]),
     response: okSchema,
   },
+  // The person types in a terminal (docs/keyboard.md, "In a terminal"): its
+  // Control keys reach the shell instead of running a command, until they leave it.
+  "inf:keyboard:terminal": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.boolean()]),
+    response: okSchema,
+  },
   // The window's own buttons where the app draws them (design skill readme,
   // "Linux desktop conventions"): minimize, maximize or restore - one button
   // that toggles - and close. Answers the asking window's state after it.
@@ -333,11 +394,29 @@ export const shellChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
+  // The page paints itself fully opaque, so the asking window's see-through
+  // material can go, or is about to let the desktop through again and needs it
+  // back first (docs/translucent-window.md, "Truly solid"). Answered once the
+  // window switched.
+  "inf:window:solid": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.boolean()]),
+    response: okSchema,
+  },
   "inf:window:state": {
     effect: "read",
     surface: "host",
     request: z.tuple([]),
     response: windowStateSchema,
+  },
+  // Whether the asking window is parked past a display's edge
+  // (src/main/parkedWindow.ts); its first mate and crew stop drawing while it is.
+  "inf:window:parked": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: parkedWindowSchema,
   },
   // Whether someone is at this computer, as its main process hears it
   // (src/main/presence.ts); the window pauses its ambient music while nobody is.
@@ -363,6 +442,14 @@ export const shellChannels = {
     effect: "read",
     surface: "host",
     request: z.tuple([windowFenceSchema.shape.token]),
+    response: okSchema,
+  },
+  // The window sent what it still held as the app quits or shows another first mate
+  // (`inf:window:leaving`, src/main/leavingWindows.ts).
+  "inf:window:left": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
     response: okSchema,
   },
   // The system's folder picker, opened at a starting folder when given:
@@ -437,6 +524,22 @@ export const shellChannels = {
     request: z.tuple([]),
     response: z.object({ access: micAccessSchema }),
   },
+  // A card's camera and microphone on the computer whose window the captain pressed Allow in
+  // (docs/live-prototype-security.md, "Camera and microphone"): the start and
+  // end of the one capture it lets the asking window open. The start's answer can wait for a
+  // person to answer macOS about the camera; an end from the same window ends that wait too.
+  "inf:capture:begin": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([captureKindsSchema]),
+    response: captureStartedSchema,
+  },
+  "inf:capture:end": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: okSchema,
+  },
   // The card a click on its notification asked this window to open, once:
   // taking it clears it (src/main/notifiedCard.ts). This computer's
   // notification, so the shell answers.
@@ -468,11 +571,26 @@ export const shellChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
-  // One recording as 16 kHz mono PCM, held in memory only (D-13), and its words.
+  // One recording as 16 kHz mono PCM, held in memory only (D-13), and its
+  // words, or the typed reason it has none that the window words itself.
   "inf:voice:transcribe": {
     effect: "change",
     surface: "host",
     request: z.tuple([voiceClipSchema]),
-    response: z.object({ text: z.string() }),
+    response: z.union([
+      z.object({ text: z.string() }),
+      z.object({ failure: recognizerFailureSchema }),
+    ]),
+  },
+  // A failure of the window's own recognizer, for the voice log
+  // (AppPaths.voiceLogPath): its request and the speech library's error,
+  // never audio or words heard.
+  "inf:voice:window-failure": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([
+      z.object({ request: z.enum(["warm-up", "transcription"]), message: z.string().max(4000) }),
+    ]),
+    response: okSchema,
   },
 } as const satisfies Record<string, ChannelDeclaration>;

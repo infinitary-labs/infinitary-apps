@@ -64,6 +64,7 @@ export async function fixture() {
     body: Record<string, unknown>;
   }[] = [];
   let status = 200;
+  let takes: string | undefined;
   let tools = false;
   let pictures = false;
   let workCallSent = false;
@@ -103,8 +104,9 @@ export async function fixture() {
       },
       body,
     });
-    if (status !== 200) {
-      res.writeHead(status);
+    const wrongKey = takes !== undefined && req.headers.authorization !== `Bearer ${takes}`;
+    if (status !== 200 || wrongKey) {
+      res.writeHead(wrongKey ? 401 : status);
       res.end("opaque-synthetic-secret");
       return;
     }
@@ -283,6 +285,10 @@ export async function fixture() {
     refuse: (code: number) => {
       status = code;
     },
+    /** The server takes this API key alone, and answers 401 to any other. */
+    takes: (key: string) => {
+      takes = key;
+    },
   };
 }
 export function input(
@@ -304,9 +310,12 @@ export function input(
     models: [{ id: "operator-model", context: 65536, output: 1024 }],
   };
 }
-export function vault() {
+/** `seed` writes accounts already saved into the store before the vault reads it. */
+export function vault(seed?: (userDataDir: string) => void) {
   requireOpened();
-  const paths = appPathsFor(scratchDir("custom-account-store-"));
+  const dir = scratchDir("custom-account-store-");
+  seed?.(dir);
+  const paths = appPathsFor(dir);
   const result = AccountVault.create(paths);
   vaults.push(result);
   return { vault: result, paths };

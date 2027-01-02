@@ -13,7 +13,10 @@ import {
   WATCH,
   watch,
 } from "../scripts/batch-stop.mjs";
+import { runJobs } from "./helpers/ciJobNames.ts";
+import { refusedOnRerun, withPagedJobs } from "./helpers/pagedJobs.ts";
 import {
+  firstTry,
   githubScript,
   loadYamlFile,
   root,
@@ -116,10 +119,13 @@ describe("the code checks' watch", () => {
     });
     expect(reads).toBe(4);
     expect(warnings).toHaveLength(1);
-    // Run 839's reading lists no steps, so the words name the job alone.
+    // Run 839's reading lists no steps, so the words name the job alone. The
+    // stops had nineteen jobs left to cancel: the three Mac lanes, queued,
+    // and seven Linux test groups and nine Linux journey groups, running.
     expect(outputs).toEqual({
       stop: "code-checks",
       failed: "Code checks and build (Linux) failed",
+      running: "19",
     });
   });
 });
@@ -252,10 +258,13 @@ describe("a confirm that failed again", () => {
   it("stops PR #1790's Mac and Windows checks once its first confirm failed again, with its journeys and Windows check still running", async () => {
     const { outputs, notices, logsRead, last } = await watchRun(run1790, "2026-11-19T05:18:00Z");
     expect(last).toBe("2026-11-19T05:40:00Z");
+    // Of the jobs still running, the stops cancel only the Mac desktop
+    // journeys and the Windows build; the Linux journeys and a confirm finish.
     expect(outputs).toEqual({
       stop: "confirm",
       failed:
         "Confirm failed Integration tests (Linux; group 1/2) failed again on tests/gitlabMergeReview.test.ts src/core/core.projects.test.ts src/core/placed/placedSignIns.test.ts",
+      running: "2",
     });
     expect(notices).toEqual([
       "A confirm failed again on the test files it named, so the stop jobs cancel the Mac and Windows checks while the Linux lanes finish.",
@@ -299,18 +308,32 @@ describe("releasing the batch watch runner", () => {
   const ended = (suffix: string) => recorded.find((job) => job.name.endsWith(suffix))!;
   const code = ended(CODE_CHECKS);
   const skipped = ended(" · Confirm failed ${{ matrix.group }}");
-  const installer = ended(" · Install and run the Windows app (fresh Windows 11)");
+  const recordedInstaller = ended(" · Install and run the Windows app (fresh Windows 11)");
+  // The recorded job under the name it carries now that it runs on hosted Windows Server; the runs further down keep
+  // the old name.
+  const installer = {
+    ...recordedInstaller,
+    name: recordedInstaller.name.replace("(fresh Windows 11)", "(fresh Windows)"),
+  };
   // Since the Windows check runs each journey in a job of its own, the card
   // overlay's job ends beside the installed app's: the same row under its name.
   const overlay = {
     ...installer,
     id: installer.id + 1,
     name: installer.name.replace(
-      " · Install and run the Windows app (fresh Windows 11)",
-      " · Show the card overlay over a game (fresh Windows 11)",
+      " · Install and run the Windows app (fresh Windows)",
+      " · Show the card overlay over a game (fresh Windows)",
     ),
   };
   const built = ended(" · Build the Windows installer");
+  // INF-14129: the Windows-only tests' job beside the build, as GitHub lists
+  // it under the same caller.
+  const tested = {
+    ...built,
+    id: built.id + 2,
+    name: built.name.replace(" · Build the Windows installer", " · Run the Windows-only tests"),
+  };
+  const testing = { ...tested, status: "in_progress", conclusion: null };
   const run = batchRun("batch-run-1768.json");
   const starting = watchedAt(run, "2026-11-17T02:02:00Z");
   const matrixSteps = (file: string, id: string, size: number) => {
@@ -338,6 +361,13 @@ describe("releasing the batch watch runner", () => {
       },
       { rows: [installer, overlay], settled: true },
       { rows: [{ ...built, conclusion: "failure" }], settled: true },
+      // A stop can still need to cancel the Windows-only tests while they run.
+      { rows: [built, testing], settled: false },
+      { rows: [installer, overlay, testing], settled: false },
+      { rows: [{ ...built, conclusion: "failure" }, testing], settled: false },
+      { rows: [tested, installer, overlay], settled: true },
+      { rows: [{ ...tested, conclusion: "failure" }, installer, overlay], settled: true },
+      { rows: [{ ...built, conclusion: "failure" }, tested], settled: true },
       { rows: [{ ...skipped, name: skippedWindows }], settled: true },
     ];
     for (const checks of [[], [{ ...code, status: "in_progress", conclusion: null }], [code]]) {
@@ -451,6 +481,17 @@ describe("batch-checks.yml stops at a failed code check", () => {
     watch: { result: "success", outputs: { stop, attempt: github.run_attempt } },
     stop: { result: "success" },
   });
+  /** The concurrency groups the stop jobs enter after the watch found `watched`. */
+  const stoppedFor = (watched: string) => {
+    const stop = jobs.stop!;
+    const raw = stop.strategy!.matrix.job;
+    const list = Array.isArray(raw)
+      ? (raw as string[])
+      : (workflowValue(String(raw), { inputs, github, needs: needsFor(watched) }) as string[]);
+    return list.map((job) =>
+      workflowString(stop.concurrency!.group, { github, inputs, matrix: { job } }),
+    );
+  };
 
   it("stops every sweep and Windows job on failed code checks, and only Mac and Windows jobs on a failed confirm", () => {
     const sweep = jobs.sweep!;
@@ -474,9 +515,10 @@ describe("batch-checks.yml stops at a failed code check", () => {
         strategy: { "job-index": index },
       }),
     );
-    expect(confirmGroups).toHaveLength(9);
+    const testGroups = groups(verify["linux-tests"]!, sweepInputs);
+    expect(confirmGroups).toHaveLength(testGroups.length);
     const linuxGroups = [
-      ...groups(verify["linux-tests"]!, sweepInputs),
+      ...testGroups,
       ...confirmGroups,
       ...groups(jobsOf("source-journeys.yml")["source-desktop"]!, {
         "artifact-suffix": "source",
@@ -490,6 +532,8 @@ describe("batch-checks.yml stops at a failed code check", () => {
     // The check is a job for each journey, each in a group of its own.
     const windowsGroups = [
       workflowString(windows.build!.concurrency!.group, { github, inputs, matrix: { round: 1 } }),
+      // INF-14129: the Windows-only tests run beside the build, and stop with it.
+      workflowString(windows.tests!.concurrency!.group, { github, inputs }),
       ...["installed-windows", "card-overlay-windows"].map((journey) =>
         workflowString(windows.check!.concurrency!.group, {
           github,
@@ -505,15 +549,6 @@ describe("batch-checks.yml stops at a failed code check", () => {
     expect(new Set(stoppable).size).toBe(stoppable.length);
     const stop = jobs.stop!;
     expect(stop.concurrency!["cancel-in-progress"]).toBe(true);
-    const stoppedFor = (watched: string) => {
-      const raw = stop.strategy!.matrix.job;
-      const list = Array.isArray(raw)
-        ? (raw as string[])
-        : (workflowValue(String(raw), { inputs, github, needs: needsFor(watched) }) as string[]);
-      return list.map((job) =>
-        workflowString(stop.concurrency!.group, { github, inputs, matrix: { job } }),
-      );
-    };
     expect(stoppedFor("code-checks").sort()).toEqual(
       stoppable.filter((group) => group !== `${lead}verify-lane-linux-checks`).sort(),
     );
@@ -525,6 +560,62 @@ describe("batch-checks.yml stops at a failed code check", () => {
     // cancelled, which is no verdict on it.
     for (const id of ["sweep", "critical-path", "startup", "windows"])
       expect(jobs[id]!.concurrency, id).toBeUndefined();
+  });
+
+  // INF-6177: the watch counts the jobs left for the stops to cancel by their
+  // names, and the stopped job says the stopped checks show as cancelled only
+  // when it counted one. Every job a batch shows, the hosted Mac allocation
+  // retry's and the Windows check's included, is counted exactly when a stop
+  // of that kind enters its group.
+  it("counts as left to stop exactly the jobs whose groups each kind of stop enters", () => {
+    const pass = { result: "success" };
+    for (const vars of placements) {
+      const listed = runJobs(
+        "batch-checks.yml",
+        {
+          github,
+          vars,
+          inputs,
+          needs: {
+            "windows-paths": { ...pass, outputs: { windows: "true" } },
+            "read-mac-retry": { ...pass, outputs: { lanes: '["mac"]' } },
+            build: {
+              ...pass,
+              outputs: {
+                rounds: "[1]",
+                round_count: "1",
+                checks: '["card-overlay-windows","installed-windows"]',
+              },
+            },
+          },
+        },
+        true,
+      ).filter(
+        (each) => !/ · (Watch for a stop|Stop after |Batch stopped because )/.test(each.name),
+      );
+      for (const kind of ["code-checks", "confirm"]) {
+        const groups = new Set(stoppedFor(kind));
+        const counted = listed.map((each) => {
+          const group = each.job.concurrency?.group;
+          const stopped =
+            group !== undefined && groups.has(workflowString(group, { ...each.contexts, github }));
+          const counts = batch.stops(kind, {
+            name: each.name,
+            status: "in_progress",
+            conclusion: null,
+          });
+          expect(counts, `${kind}: ${each.name}`).toBe(stopped);
+          return counts;
+        });
+        // Both kinds leave some running jobs to finish on their own, such as
+        // the critical-path journey, and stop others.
+        expect(counted).toContain(true);
+        expect(counted).toContain(false);
+      }
+      const names = listed.map((each) => each.name);
+      expect(names.some((name) => name.includes(" · Hosted Mac allocation retry / "))).toBe(true);
+      expect(names.some((name) => name.includes(" · Windows installer / "))).toBe(true);
+    }
   });
 
   it("stops only after failed code checks or a confirm that failed again", () => {
@@ -570,12 +661,70 @@ describe("batch-checks.yml stops at a failed code check", () => {
     const watcher = jobs.watch!;
     expect(watcher["continue-on-error"]).toBe(true);
     expect(workflowString(watcher.name!, { inputs }).endsWith(WATCH)).toBe(true);
-    expect(watcher.steps![0]!.with!["sparse-checkout"]).toBe("scripts/batch-stop.mjs");
+    expect(watcher.steps![0]!.with!["sparse-checkout"]).toBe(
+      "scripts/batch-stop.mjs\nscripts/github-patience.mjs\n",
+    );
     expect(watcher.outputs).toEqual({
       stop: "${{ steps.watch.outputs.stop }}",
       failed: "${{ steps.watch.outputs.failed }}",
+      running: "${{ steps.watch.outputs.running }}",
       attempt: "${{ steps.watch.outputs.attempt }}",
     });
+  });
+
+  /** The watch's own step in one attempt of a run whose jobs GitHub lists as `listed`: its outputs, and the pages it asked for. */
+  const watchStep = async (
+    listed: unknown[],
+    { attempt = "1", refuses = (_perPage: number): boolean => false } = {},
+  ) => {
+    const { github, asked } = withPagedJobs(
+      {
+        rest: {
+          actions: {
+            listJobsForWorkflowRun: "jobs",
+            downloadJobLogsForWorkflowRun: async ({ job_id }: { job_id: number }) => ({
+              data: confirmLogs[String(job_id)]!,
+            }),
+          },
+        },
+      },
+      listed,
+      refuses,
+    );
+    const steps: Record<string, string> = {};
+    await githubScript(firstTry(jobs.watch!.steps!)[1]!.with!.script!, [
+      "github",
+      "context",
+      "core",
+      "process",
+      "require",
+    ])(
+      github,
+      { repo: { owner: "infinitary-labs", repo: "infinitary-apps" }, runId: 1 },
+      {
+        setOutput: (name: string, value: string) => {
+          steps[name] = value;
+        },
+        notice: () => {},
+        warning: () => {},
+        info: () => {},
+      },
+      { ...process, env: { ...process.env, GITHUB_WORKSPACE: root, GITHUB_RUN_ATTEMPT: attempt } },
+      createRequire(import.meta.url),
+    );
+    return { steps, asked };
+  };
+
+  // The jobs of a run whose watch ran again, which GitHub refuses a hundred at
+  // a time (batch run 52654949307's second attempt): PR #1790's, as above.
+  it("reads a later attempt's jobs on in shorter pages when GitHub refuses a hundred at a time", async () => {
+    const listed = watchedAt(batchRun("batch-run-1790.json"), "2026-11-19T05:40:00Z");
+    const { steps, asked } = await watchStep(listed, { attempt: "2", refuses: refusedOnRerun });
+    expect(asked.slice(0, 2)).toEqual([
+      "/runs/1/jobs?filter=latest&per_page=100",
+      "/runs/1/jobs?filter=latest&per_page=50&page=1",
+    ]);
+    expect(steps).toMatchObject({ stop: "confirm", attempt: "2" });
   });
 
   // A held batch's repair reruns the failed checks for a flake, and the batch
@@ -588,38 +737,9 @@ describe("batch-checks.yml stops at a failed code check", () => {
   it("judges a rerun of a stopped batch's failed jobs by its own checks, never by the stop an earlier attempt's watch read", async () => {
     const watcher = jobs.watch!;
     const run1790 = batchRun("batch-run-1790.json");
-    const steps: Record<string, string> = {};
     // The watch's own step in the run's first attempt, on PR #1790's reading
     // once its first confirm failed again, so it stops on its first reading.
-    await githubScript(watcher.steps![1]!.with!.script!, [
-      "github",
-      "context",
-      "core",
-      "process",
-      "require",
-    ])(
-      {
-        rest: {
-          actions: {
-            listJobsForWorkflowRun: "jobs",
-            downloadJobLogsForWorkflowRun: async ({ job_id }: { job_id: number }) => ({
-              data: confirmLogs[String(job_id)]!,
-            }),
-          },
-        },
-        paginate: async () => watchedAt(run1790, "2026-11-19T05:40:00Z"),
-      },
-      { repo: { owner: "infinitary-labs", repo: "infinitary-apps" }, runId: 1 },
-      {
-        setOutput: (name: string, value: string) => {
-          steps[name] = value;
-        },
-        notice: () => {},
-        warning: () => {},
-      },
-      { ...process, env: { ...process.env, GITHUB_WORKSPACE: root, GITHUB_RUN_ATTEMPT: "1" } },
-      createRequire(import.meta.url),
-    );
+    const { steps } = await watchStep(watchedAt(run1790, "2026-11-19T05:40:00Z"));
     const outputs = Object.fromEntries(
       Object.entries(watcher.outputs!).map(([name, value]) => [
         name,
@@ -639,5 +759,53 @@ describe("batch-checks.yml stops at a failed code check", () => {
       // The rerun: a later attempt that GitHub started without the watch.
       expect(runs("2"), id).toBe(false);
     }
+  });
+});
+
+// The captain's pick on the Windows plan: "On each combined batch that touches
+// Windows-relevant files, and on every alpha".
+describe("the fresh Windows checks", () => {
+  const pass = { result: "success" };
+  const built = {
+    ...pass,
+    outputs: {
+      rounds: "[1]",
+      round_count: "1",
+      checks: '["card-overlay-windows","installed-windows"]',
+    },
+  };
+  const freshWindows = [
+    "Install and run the Windows app (fresh Windows)",
+    "Show the card overlay over a game (fresh Windows)",
+  ];
+  const ownNames = (names: string[]) => names.map((name) => name.split(" · ").at(-1)!).sort();
+
+  it("both run in a batch that reaches the Windows installer and in a release", () => {
+    const batchJobs = runJobs(
+      "batch-checks.yml",
+      {
+        github: {
+          ...github,
+          event_name: "pull_request",
+          event: { pull_request: { number: 3740 } },
+        },
+        vars: placements[0],
+        inputs: { trigger: "Merge batch" },
+        needs: { "windows-paths": { ...pass, outputs: { windows: "true" } }, build: built },
+      },
+      true,
+    ).map((job) => job.name);
+    expect(ownNames(batchJobs)).toEqual(expect.arrayContaining(freshWindows));
+
+    const release = runJobs(
+      "windows.yml",
+      {
+        github: { ...github, event_name: "workflow_dispatch", event: { inputs: {} } },
+        inputs: { trigger: "Alpha" },
+        needs: { build: built },
+      },
+      true,
+    ).map((job) => job.name);
+    expect(ownNames(release)).toEqual(expect.arrayContaining(freshWindows));
   });
 });

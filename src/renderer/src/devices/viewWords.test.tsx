@@ -19,8 +19,8 @@ import {
   firstMatePlace,
   fromHomeWords,
   googleUpdateThereWords,
-  JOIN_RUNS_WORK,
   joinRefusalWords,
+  joinRunsWorkWords,
   leftLine,
   namedNoticeWords,
   notSentWords,
@@ -72,20 +72,20 @@ describe("controlling another Mac", () => {
     });
     expect(topLine(PRO, "replay", NOW)).toMatchObject({
       tone: "ring",
-      tail: "· catching up",
+      tail: "catching up",
       freshness: "catching-up",
     });
     expect(topLine(PRO, "reload", NOW)).toMatchObject({
-      tail: "· catching up",
+      tail: "catching up",
       freshness: "catching-up",
     });
     expect(topLine({ ...PRO, contact: "reaching" }, null, NOW)).toMatchObject({
       tail: null,
       freshness: "reaching",
     });
-    expect(topLine({ ...PRO, readOnly: "newer-there" }, null, NOW).tail).toBe("· read only");
+    expect(topLine({ ...PRO, readOnly: "newer-there" }, null, NOW).tail).toBe("read only");
     const today = topLine(AWAY, null, NOW);
-    expect(today).toMatchObject({ tail: "is out of reach · since", freshness: "out-of-reach" });
+    expect(today).toMatchObject({ tail: "is out of reach since", freshness: "out-of-reach" });
     expect(today.when).not.toMatch(/Oct/);
     const yesterday = topLine(AWAY, null, new Date(2026, 9, 4, 9, 0).getTime());
     expect(yesterday.when).toContain("Oct 3");
@@ -143,6 +143,24 @@ describe("controlling another Mac", () => {
       notSentWords(AWAY),
     ])
       expect(words).not.toMatch(NEVER);
+  });
+
+  // Outside request #3018: a computer added to run work only read that it took work while nothing ran there.
+  it("says a computer that cannot control takes work only once its work is set up", () => {
+    const refused: ViewMac = { ...AWAY, controlOff: true };
+    const rest =
+      "To control it from here, turn on Can control your first mate for this computer in Settings → Devices on MacBook Pro.";
+    expect(pillWords({ ...refused, workSetup: { state: "starting" } })).toBe(
+      `This computer is getting ready to take work for your first mate on MacBook Pro. It cannot control it. ${rest}`,
+    );
+    expect(pillWords({ ...refused, takesWork: true })).toBe(
+      `This computer takes work for your first mate on MacBook Pro. It cannot control it. ${rest}`,
+    );
+    const neither = `This computer cannot control your first mate on MacBook Pro. ${rest}`;
+    expect(
+      pillWords({ ...refused, workSetup: { state: "blocked", reason: "background-off" } }),
+    ).toBe(neither);
+    expect(pillWords(refused)).toBe(neither);
   });
 
   it("says a file that cannot go to the Mac was not added, naming that Mac", () => {
@@ -218,10 +236,8 @@ describe("controlling another Mac", () => {
       expect(words).not.toMatch(NEVER);
   });
 
-  // INF-5355's review, the captain's answer share-checks-and-keep-card: a first mate's card for
-  // an act Settings shows only on its own computer - moving it, keeping a copy, keeping one of two,
-  // its Secrets - stays up on a computer that controls it and names where to choose it.
-  it("keeps a card for an act only the first mate's computer has, and names that computer", () => {
+  // Without move-from-a-view the handover must stay available on the first mate's computer.
+  it("names the first mate's computer for a Devices handover on an older pairing", () => {
     const fromHome = {
       effect: { kind: "open", target: "devices", item: "mini", fromHome: true } as const,
     };
@@ -245,7 +261,7 @@ describe("controlling another Mac", () => {
       />,
     );
     expect(row).toContain("What you do here happens on MacBook Pro.");
-    expect(row).toContain(`joined ${joinedWhen(PRO.joinedAt, NOW)} · 192.168.1.20`);
+    expect(row).toContain(`joined ${joinedWhen(PRO.joinedAt, NOW)}\u2003192.168.1.20`);
     expect(row).toContain('aria-label="Leave MacBook Pro"');
     const asking = renderToStaticMarkup(
       <ControllingTabView mac={AWAY} now={0} asking leaving={false} onAsk={noop} onLeave={noop} />,
@@ -343,9 +359,9 @@ describe("joining another Mac at first launch", () => {
       "To keep your first mate on this computer instead, cancel and set it up here.",
     );
     expect(confirm).toContain("Control it from here");
-    expect(confirm).not.toContain(JOIN_RUNS_WORK);
+    expect(confirm).not.toContain(joinRunsWorkWords());
     expect(render({ step: "confirm", address: "192.168.1.20", runsWork: true })).toContain(
-      JOIN_RUNS_WORK,
+      joinRunsWorkWords(),
     );
     expect(
       render({ step: "confirm", address: "192.168.1.20", runsWork: false, alsoPrivate: true }),
@@ -500,7 +516,7 @@ describe("joining another computer by its address at first launch", () => {
     expect(confirm).toContain(
       "Your first mate stays on the computer at <code>studio</code>. Control it from here?",
     );
-    expect(confirm).toContain(JOIN_RUNS_WORK);
+    expect(confirm).toContain(joinRunsWorkWords());
     const refused = render({
       step: "refused",
       refused: "unreachable",

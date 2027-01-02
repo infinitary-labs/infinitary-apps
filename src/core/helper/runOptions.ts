@@ -10,6 +10,7 @@ import type { SystemPackageKind } from "@shared/workUpdate";
 import type { WebSocket } from "ws";
 import type { HomeLinkOptions, HomeLinkState } from "../devices/homeLink";
 import type { MoveDeps } from "../folderMove/move";
+import type { HomeAtLogin } from "../homeMove/arriving";
 import type { ReachDial } from "../homeMove/reach";
 import type { FreeBytes } from "../homeMove/space";
 import type { HostCapabilities, HostChildSpawner, HostKeychain, HostNotifications } from "../host";
@@ -17,8 +18,11 @@ import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import type { DiskDiscovery } from "../placed/diskVolumes";
 import type { LoadLine } from "../placed/loadLine";
 import type { ShellGroups } from "../placed/shellGroups";
+import type { AwakePort } from "../placed/stayAwake";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
+import type { SecretCustody } from "../secrets/custody";
 import type { SessionFactories } from "../session/session";
+import type { SilenceGuardHost } from "../silence/serverSide";
 import type { StandbyLockHost } from "../standby/lock";
 import type { ClientTailscaleDialer } from "../tailscale/clientDialer";
 import type { LeftBehindHere } from "../tasks/leftBehind";
@@ -29,9 +33,11 @@ import type { BackgroundContext } from "./background";
 import type { CleanUpResult } from "./cleanUp";
 import type { ComputerBrowserParts, Conversations } from "./conversations";
 import type { PlacedTasks } from "./placedTasks";
+import type { ProjectAccounts } from "./projectAccounts";
 import type { HeldSignIns } from "./signIns";
 import type { SourceBuilt } from "./sourceBuild";
 import type { UpdatedHere } from "./update";
+import type { WorkingCopiesOptions } from "./workingCopies";
 
 /**
  * How a run ended: `removed` when the home took it off its list, `updated`
@@ -65,12 +71,13 @@ export type StartHelperOptions = {
   /** Whether it runs from a packaged app; the dev and test endpoint overrides are read only off one. */
   packaged?: boolean;
   /**
-   * The app's own git helper (`resources/git-askpass`), which every child
-   * it starts is given to answer a host with this computer's own sign-in.
+   * The app's own git credential helper (`resources/git-credential-infinitary`),
+   * which every child it starts names for this computer's git endpoint, so
+   * its git reaches a host with this computer's own sign-in (`openGitRoute`).
    * A test that starts no git leaves it out, and the process's git is left
    * as it is.
    */
-  gitAskpass?: string;
+  gitHelper?: string;
   /**
    * The app's own automatic fseventsd restart program on a Mac, which turning
    * the job on copies for root and every reading compares root's copy with.
@@ -78,6 +85,13 @@ export type StartHelperOptions = {
    * Mac as one built before the feature and offers no opt-in.
    */
   fseventsdHelper?: string;
+  /**
+   * Infinitary's own command folders here (`appCommandFolders`), which a
+   * protected run may never name (docs/secrets.md, "The crew's pre-check").
+   */
+  commandFolders?: string[];
+  /** The folder the app's own shipped scripts are in; absent, no task here runs in a container. */
+  resourcesDir?: string;
   /**
    * This Mac's saved passwords, where Claude Code keeps its login: a Claude
    * sign-in looks there for the login already here, and its allowance is
@@ -91,6 +105,10 @@ export type StartHelperOptions = {
   typefaceProbe?: TypefaceProbe;
   /** Host memory observations, independent of accounts and conversations. */
   resourceMemory?: (gate?: ResourceMemoryGate) => Promise<ResourceMemory | null>;
+  /** The program a paced download's relay runs in (`resolveTailscaleBinary`); absent, downloads here run at full speed. */
+  downloadRelay?: () => string | null;
+  /** Whether someone uses this computer now; undefined where it cannot tell. */
+  someoneUsing?: () => boolean | undefined;
   /**
    * This computer's browser engine and command process, which its tasks'
    * own browsers run on (docs/task-browser.md, "On another computer");
@@ -103,7 +121,17 @@ export type StartHelperOptions = {
    * (`FileReachOptions.setAsideProcess`).
    */
   setAsideProcess?: HostChildSpawner;
+  /**
+   * The guard outside this run (docs/run.md, "When the system pauses it"),
+   * and whether the background starts the run again once it is ended;
+   * absent, nothing guards it.
+   */
+  silenceGuard?: SilenceGuardHost & { startsAgain: boolean };
   diskDiscovery?: DiskDiscovery | undefined;
+  /** Starts the program that reads a Mac's graphics chip (`HostCapabilities.graphicsProcess`). */
+  graphicsProcess?: HostChildSpawner;
+  /** This system's own way to read its network's use (`HostCapabilities.networkReader`). */
+  networkReader?: HostCapabilities["networkReader"];
   interfaces?: () => NodeJS.Dict<NetworkInterfaceInfo[]>;
   /**
    * Where it listens for the other copies while it keeps one (docs/devices.md,
@@ -160,9 +188,14 @@ export type StartHelperOptions = {
   /**
    * Opens the WebSocket to the home: by default where the grant dials now,
    * read again on every dial (`homeDialOptions`), then every other address
-   * it keeps, then `findHome`, unless a test stands in its own.
+   * it keeps, then `findHome`, unless a test stands in its own. `signal`
+   * ends a dial still under way, as when the connection closes.
    */
-  dial?: (grant: DeviceGrant, reached: (at: string) => void) => Promise<WebSocket>;
+  dial?: (
+    grant: DeviceGrant,
+    reached: (at: string) => void,
+    signal?: AbortSignal,
+  ) => Promise<WebSocket>;
   /**
    * The addresses heard announcing Infinitary on the local network, the
    * dial's last way to the home (docs/helper.md, "Finding the home again"):
@@ -195,6 +228,8 @@ export type StartHelperOptions = {
     /** This computer's own session factories, each failed turn heard (`OrgTelemetry.factories`). */
     watchFactories?: (factories: Partial<SessionFactories>) => Partial<SessionFactories>;
     load?: LoadLine;
+    /** Takes a resource reading here, for a task container waiting in that line. */
+    sample?: () => Promise<unknown>;
     leftBehind?: LeftBehindHere;
     /** Where the crew's shells here are kept, which the yes door refuses (`ShellGroups`). */
     shellGroups?: ShellGroups;
@@ -203,6 +238,10 @@ export type StartHelperOptions = {
     browser?: ComputerBrowserParts;
     policy?: import("../policy/managedPolicy").ManagedPolicyOwner;
     accounts: () => Promise<ComputerAccounts>;
+    /** The work mode's record of the account each project uses. */
+    projectAccounts?: ProjectAccounts;
+    /** What a project's host names as stopping this computer's own sign-in from it. */
+    projectBlock?: WorkingCopiesOptions["projectBlock"];
     /** This computer's own sign-ins when it keeps or is making any, never loaded for nothing. */
     signedIn: () => Promise<ComputerAccounts> | undefined;
     mediaProbe?: MediaProbe;
@@ -210,8 +249,6 @@ export type StartHelperOptions = {
     source?: import("../selfSource/resolve").SelfSourceReader;
     homeVersion?: () => string | null;
     homeChanges?: () => readonly string[] | null;
-    /** Whether its crewmates' builds and tests stay below the UI: on the home's own Mac (`separateMac`). */
-    belowUi: boolean;
     /** Whether it runs from a packaged app: an unpackaged one may name its own Exa Free. */
     packaged?: boolean;
   }) => Promise<Conversations>;
@@ -226,6 +263,8 @@ export type StartHelperOptions = {
     log: (line: string) => void;
     keychain?: HostKeychain;
     homeChanges?: () => readonly string[] | null | undefined;
+    /** This computer's native custody, the standby lock's, which its sign-ins' sealing key lives in. */
+    custody?: SecretCustody;
   }) => Promise<HeldSignIns>;
   /**
    * This computer's own lock for the first mate's secrets kept with its copy
@@ -233,6 +272,11 @@ export type StartHelperOptions = {
    * and its own confirmation of the person; absent, it keeps no secrets.
    */
   standbyLock?: StandbyLockHost;
+  /**
+   * This computer's own way to stay awake while work runs there
+   * (docs/helper.md, "Staying awake while it works"); absent, it never holds.
+   */
+  awake?: AwakePort;
   /** Where notes about the work go; the folder's own `work.log` unless a test stands in its own. */
   log?: (line: string) => void;
   /**
@@ -310,6 +354,14 @@ export type StartHelperOptions = {
    * started; a computer that cannot start one takes no move.
    */
   startHome?: () => Promise<boolean>;
+  /**
+   * Whether the first mate started here could update itself, which the
+   * Ready list warns of when false (`homeSelfUpdate`, src/core/helper/homeCopy.ts);
+   * undefined, or absent, says nothing.
+   */
+  homeSelfUpdate?: () => Promise<boolean | undefined>;
+  /** Start at login for that first mate, which a move sets as the captain chose; absent where nothing starts one. */
+  homeAtLogin?: HomeAtLogin;
   /** Where a first mate here would answer; this computer's own offered addresses unless a test says. */
   homeAddresses?: () => string[];
   /** This user's home folder, where a moved first mate's projects and Claude conversations land; the real one unless a test says. */

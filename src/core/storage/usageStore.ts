@@ -11,6 +11,7 @@ import {
   type ObserveUsageModel,
 } from "@shared/observe";
 import type { AccountSpend } from "@shared/quota";
+import type { Reasoning } from "@shared/reasoning";
 import {
   addUsageAmounts,
   COST_WINDOW_DAYS,
@@ -22,23 +23,29 @@ import {
   type UsagePlace,
   type UsagePriceSource,
   type UsageProject,
-  type UsageQuery,
   type UsageSummary,
   type UsageTask,
   type UsageTaskCost,
   type UsageTaskCosts,
-  type UsageTaskCostsQuery,
   type UsageTasks,
-  type UsageTasksQuery,
   type UsageWhere,
   type UsageWorkKind,
   usageTokens,
 } from "@shared/usage";
-import type { UsageWrappedQuery } from "@shared/usageWrapped";
+import type {
+  UsageQuery,
+  UsageTaskCostsQuery,
+  UsageTasksQuery,
+  UsageWrappedQuery,
+} from "@shared/usageReadArgs";
 import type { AppDatabase } from "./db";
+import { indexedByBuilt } from "./indexReadiness";
 import { prepared } from "./statements";
 import { taskReadTable } from "./taskRecordFields";
-import { foldUsageDays, PRICED_RECORD, USAGE_DAY_SUMS } from "./usageDays";
+import { FIRSTMATE_USAGE_TASK_ID, foldUsageDays, PRICED_RECORD, USAGE_DAY_SUMS } from "./usageDays";
+import { type WindowUsage, type WindowUsageInput, windowUsage } from "./windowUsage";
+
+export { FIRSTMATE_USAGE_TASK_ID };
 
 /**
  * The per-account usage ledger (broker phase 2, D-18): one `usage_events`
@@ -75,6 +82,13 @@ export type UsageInput = {
   requestStartedAt?: number;
   /** The lane row of the quiet look whose turn made the request (`TaskRuntime.quietLook`). */
   quietLook?: number;
+  /**
+   * The decision question the request answered, by its caller's purpose
+   * (`DecisionCaller.purpose`, such as `action-review`). A question asked
+   * about a task is booked under that task's id beside its conversation's
+   * own requests, and this alone tells the two apart.
+   */
+  question?: string;
   at: number;
 };
 
@@ -115,11 +129,10 @@ export type UsageRow = {
   cacheRead: number | null;
   cacheWrite: number | null;
   cost: number | null;
+  /** Null on a row recorded before the column, or where the session could not tell. */
+  effort: Reasoning["level"] | null;
   at: number;
 };
-
-/** The Firstmate's own conversation keeps its usage under this task id (orchestrator/homeFirstmate.ts). */
-export const FIRSTMATE_USAGE_TASK_ID = "firstmate";
 
 /** How the summary names a model and a provider: the names Settings gives them. */
 export type UsageNames = {
@@ -136,6 +149,19 @@ const FINISHED_TASK =
   // i18n-exempt: SQL, never shown to a person
   "status = 'done' AND kind <> 'operation' AND assignee IS NOT NULL AND started_at IS NOT NULL AND closed_at IS NOT NULL";
 
+/** The last finished task a page read, in the order they closed. */
+export type FinishedCursor = { at: number; taskId: string };
+
+/**
+ * A ledger row of its task's own conversation. A decision question's row
+ * (`question`) shares the task's id, but its request read the question's
+ * own conversation, never the task's, and it can land after the task's last
+ * request, so every reading that stands for that conversation leaves it out.
+ */
+const OWN_CONVERSATION =
+  // i18n-exempt: SQL, never shown to a person
+  "question IS NULL";
+
 /** The largest tasks a summary names, per unit. */
 const LARGEST_TASKS = 3;
 
@@ -147,7 +173,7 @@ function periodStart(period: UsageQuery["period"], now: number): number | null {
 }
 
 /** Wrapped's periods: this calendar year from January 1, or the summary's own. */
-function wrappedStart(period: UsageWrappedQuery["period"], now: number): number | null {
+export function wrappedStart(period: UsageWrappedQuery["period"], now: number): number | null {
   return period === "year"
     ? new Date(new Date(now).getFullYear(), 0, 1).getTime()
     : periodStart(period, now);
@@ -276,16 +302,18 @@ export type UsageRollup = {
 };
 
 /**
- * Each account's month spend as folded through one ledger row
- * (`UsageStore.monthlySpend`): the sums over the rows up to `through` dated
- * from `first` to `until`.
+ * Each account's spend from one moment as folded through one ledger row
+ * (`UsageStore.foldedSpend`): the sums over the rows up to `through` dated
+ * from that moment to `until`.
  */
-type MonthFold = {
-  first: number;
+type SpendFold = {
   through: number;
   until: number;
   accounts: ReadonlyMap<string, AccountSpend>;
 };
+
+/** The periods read side by side: a day's, a week's and a month's. */
+const KEPT_FOLDS = 3;
 
 const UNCOUNTED = ["input", "output", "cache_read", "cache_write"]
   .map((column) => `${column} IS NULL`)
@@ -301,12 +329,12 @@ function spendOf(rows: string): string {
   GROUP BY account_id`;
 }
 
-/** The month up to `now`, through ledger row `through`. */
-const MONTH_ROWS = spendOf(
+/** A period up to `now`, through ledger row `through`. */
+const PERIOD_ROWS = spendOf(
   // i18n-exempt: SQL, never shown to a person
   "id <= @through AND account_id IS NOT NULL AND at >= @first AND at <= @now",
 );
-/** The month's rows written since the last read, whatever their date. */
+/** The period's rows written since the last read, whatever their date. */
 const NEW_ROWS = spendOf(
   // i18n-exempt: SQL, never shown to a person
   "id > @after AND id <= @through AND account_id IS NOT NULL AND at >= @first AND at <= @now",
@@ -315,11 +343,6 @@ const NEW_ROWS = spendOf(
 const DUE_ROWS = spendOf(
   // i18n-exempt: SQL, never shown to a person
   "id <= @after AND account_id IS NOT NULL AND at > @until AND at <= @now",
-);
-/** A spending budget's period up to `now`. */
-const PERIOD_ROWS = spendOf(
-  // i18n-exempt: SQL, never shown to a person
-  "account_id IS NOT NULL AND at >= @first AND at <= @now",
 );
 // i18n-exempt: SQL, never shown to a person
 const NEWEST_ROW = "SELECT COALESCE(MAX(id), 0) AS newest FROM usage_events";
@@ -362,8 +385,8 @@ export class UsageStore {
     if (this.options.folds) foldUsageDays(this.db);
   }
 
-  /** The month spend as `monthlySpend` last read it, which the next read adds to. */
-  private month: MonthFold | undefined;
+  /** Each period's spend as `foldedSpend` last read it, by its first moment, the newest read last. */
+  private readonly folds = new Map<number, SpendFold>();
 
   /**
    * Each account's spend this calendar month, local time, up to `now`
@@ -371,23 +394,38 @@ export class UsageStore {
    * reads it), null when none is priced, and how many records had no price or
    * no token counts, never read as free.
    *
-   * The quota stamp reads it on every allowance refresh, and a whole month's
-   * read holds the main thread for as long as the month's rows take to read
-   * from disk (docs/usage.md, "A pay-per-use account's month"). So a read
-   * adds to the last one only the rows written since and the rows it held
-   * that have come due since, and reads the whole month again only when the
-   * month's first moment moved (a new month or another time zone), the clock
-   * went back or the ledger lost rows. Each row counts once because `record` is
-   * the ledger's one writer and never changes or deletes a row, and
-   * `AUTOINCREMENT` ids only rise.
+   * The quota stamp reads it on every allowance refresh.
    */
   monthlySpend(now: number): AccountSpend[] {
     const date = new Date(now);
-    const first = new Date(date.getFullYear(), date.getMonth(), 1).getTime();
+    return this.foldedSpend(new Date(date.getFullYear(), date.getMonth(), 1).getTime(), now);
+  }
+
+  /**
+   * Each account's spend from `first` to `now`, both included, counted as
+   * `monthlySpend` counts its month: a spending budget's period
+   * (docs/quota.md, "A spending budget"), read again as each reply on a
+   * budgeted account is recorded.
+   */
+  spendBetween(first: number, now: number): AccountSpend[] {
+    return this.foldedSpend(first, now);
+  }
+
+  /**
+   * A whole month's read holds the main thread for as long as the month's
+   * rows take to read from disk (docs/usage.md, "A pay-per-use account's
+   * month"). So a read adds to the last one only the rows written since and
+   * the rows it held that have come due since, and reads the whole period
+   * again only when the period's first moment moved (a new one or another
+   * time zone), the clock went back or the ledger lost rows. Each row counts
+   * once because `record` is the ledger's one writer and never changes or
+   * deletes a row, and `AUTOINCREMENT` ids only rise.
+   */
+  private foldedSpend(first: number, now: number): AccountSpend[] {
     const { newest } = prepared(this.db, NEWEST_ROW).get() as { newest: number };
-    const kept = this.month;
+    const kept = this.folds.get(first);
     const accounts = new Map<string, AccountSpend>();
-    if (kept && kept.first === first && kept.until <= now && kept.through <= newest) {
+    if (kept && kept.until <= now && kept.through <= newest) {
       for (const [account, spend] of kept.accounts) accounts.set(account, spend);
       const since = { after: kept.through, through: newest, first, until: kept.until, now };
       for (const part of prepared(this.db, NEW_ROWS).all(since) as AccountSpend[])
@@ -395,28 +433,24 @@ export class UsageStore {
       for (const part of prepared(this.db, DUE_ROWS).all(since) as AccountSpend[])
         addSpend(accounts, part);
     } else {
-      const month = { through: newest, first, now };
-      for (const part of prepared(this.db, MONTH_ROWS).all(month) as AccountSpend[])
+      const period = { through: newest, first, now };
+      for (const part of prepared(this.db, PERIOD_ROWS).all(period) as AccountSpend[])
         addSpend(accounts, part);
     }
     // A read inside a transaction can see rows a rollback takes back, and a
     // later write takes their ids again: a fold kept from that read would
     // hold rows the ledger lost and pass over the rows that took their ids.
-    if (!this.db.inTransaction) this.month = { first, through: newest, until: now, accounts };
+    if (!this.db.inTransaction) {
+      this.folds.delete(first);
+      this.folds.set(first, { through: newest, until: now, accounts });
+      for (const oldest of this.folds.keys()) {
+        if (this.folds.size <= KEPT_FOLDS) break;
+        this.folds.delete(oldest);
+      }
+    }
     return [...accounts.values()]
       .sort((a, b) => (a.accountId < b.accountId ? -1 : a.accountId > b.accountId ? 1 : 0))
       .map((spend) => ({ ...spend }));
-  }
-
-  /**
-   * Each account's spend from `first` to `now`, both included, counted as
-   * `monthlySpend` counts its month: a spending budget's period
-   * (docs/quota.md, "A spending budget").
-   */
-  spendBetween(first: number, now: number): AccountSpend[] {
-    return (prepared(this.db, PERIOD_ROWS).all({ first, now }) as AccountSpend[])
-      .map((row) => ({ ...row, cost: row.cost ?? null }))
-      .sort((a, b) => (a.accountId < b.accountId ? -1 : a.accountId > b.accountId ? 1 : 0));
   }
 
   /** Writes one response's usage and answers the rows it wrote, one per served model. */
@@ -430,8 +464,8 @@ export class UsageStore {
          input, output, cache_read, cache_write, cost, cost_source,
          cost_input, cost_output, cost_cache_read, cost_cache_write, reasoning,
          request_kind, pause_ms, reread, assumed_lifetime, woken_by, measured_counts,
-         request_calls, cache_lifetime, request_started_at, quiet_look, at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         request_calls, cache_lifetime, request_started_at, quiet_look, question, effort, at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ));
     const request = input.usage.request;
     const turn = request?.kind === "turn" ? request : undefined;
@@ -453,6 +487,7 @@ export class UsageStore {
         cacheRead: counts.cacheRead ?? null,
         cacheWrite: counts.cacheWrite ?? null,
         cost: counts.cost ?? null,
+        effort: input.usage.effort ?? null,
         at: input.at,
       });
       insert().run(
@@ -482,6 +517,8 @@ export class UsageStore {
         input.usage.cacheLifetime ?? null,
         input.requestStartedAt ?? null,
         input.quietLook ?? null,
+        input.question ?? null,
+        input.usage.effort ?? null,
         input.at,
       );
     };
@@ -689,22 +726,15 @@ export class UsageStore {
   }
 
   /**
-   * What Usage's Wrapped numbers take from the ledger and the tasks
-   * (`usageWrapped.ts`), by the summary's own rules: the period's first day,
-   * the ledger's total over all work added as the summary adds it, the
-   * ledger's first day, and when each task finished in the period closed.
+   * What Usage's Wrapped numbers take from the ledger (`usageWrapped.ts`),
+   * by the summary's own rules: the total over all work since `since`, added
+   * as the summary adds it, and the first and last day with a record.
    */
-  wrappedBasis(
-    query: UsageWrappedQuery,
-    now: number,
-  ): {
-    since: number | null;
+  wrappedLedger(since: number | null): {
     total: UsageAmount;
     ledgerDays: { first: string | null; last: string | null };
-    closes: number[];
   } {
     this.fold();
-    const since = wrappedStart(query.period, now);
     const total = addUsageAmounts(this.ledgerGroups(since, "all").map(amountOf));
     // One subquery per end, so each reads an end of the day index instead of
     // walking it; all time reads from the empty day, before every date.
@@ -718,17 +748,33 @@ export class UsageStore {
       first: string | null;
       last: string | null;
     };
-    const closes = (
-      this.db
-        .prepare(
-          // i18n-exempt: SQL, never shown to a person
-          `SELECT closed_at FROM tasks
-           WHERE ${FINISHED_TASK} AND (@from IS NULL OR closed_at >= @from)
-           ORDER BY closed_at`,
-        )
-        .all({ from: since }) as { closed_at: number }[]
-    ).map((row) => row.closed_at);
-    return { since, total, ledgerDays, closes };
+    return { total, ledgerDays };
+  }
+
+  /**
+   * When each task finished at or after `from` closed, oldest first, by the
+   * summary's rule (`FINISHED_TASK`): at most `limit` of them past `after`,
+   * and where the page after them starts, or null once none is left. It names
+   * its index: SQLite would choose the one by status and read every done task
+   * for each page.
+   */
+  finishedPage(
+    from: number | null,
+    after: FinishedCursor | null,
+    limit: number,
+  ): { closes: number[]; next: FinishedCursor | null } {
+    const rows = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown to a person
+        `SELECT closed_at AS at, id AS taskId FROM tasks ${indexedByBuilt(this.db, "tasks_closed_at")}
+         WHERE ${FINISHED_TASK} AND (closed_at, id) > (@at, @taskId)
+         ORDER BY closed_at, id LIMIT @limit`,
+      )
+      .all({ ...(after ?? { at: from ?? 0, taskId: "" }), limit }) as FinishedCursor[];
+    return {
+      closes: rows.map((row) => row.at),
+      next: rows.length < limit ? null : (rows[rows.length - 1] ?? null),
+    };
   }
 
   private taskFactsOf(groups: readonly LedgerGroup[]): Map<string, TaskFacts> {
@@ -944,7 +990,11 @@ export class UsageStore {
     return { query, since, at: options.now, tasks };
   }
 
-  /** Latest available ledger reading, not a lifetime total or an inferred price. */
+  /**
+   * The newest ledger reading of a task's own conversation, not a lifetime
+   * total or an inferred price: the possible-repetition wake quotes it
+   * (docs/tool-repetition.md).
+   */
   latestForTask(taskId: string): {
     at: number;
     input: number | null;
@@ -956,7 +1006,8 @@ export class UsageStore {
     return (
       (this.db
         .prepare(`SELECT at, input, output, cache_read, cache_write, cost
-      FROM usage_events WHERE task_id = ? ORDER BY at DESC, id DESC LIMIT 1`)
+      FROM usage_events WHERE task_id = ? AND ${OWN_CONVERSATION}
+      ORDER BY at DESC, id DESC LIMIT 1`)
         .get(taskId) as ReturnType<UsageStore["latestForTask"]>) ?? null
     );
   }
@@ -980,9 +1031,10 @@ export class UsageStore {
   }
 
   /**
-   * One task's newest ledger rows, newest first, as the quiet look reads
-   * them (`quietLook.ts`): the newest is the conversation's last request,
-   * and the run of quiet looks before any other turn's row lies among them.
+   * One task's newest ledger rows of its own conversation, newest first, as
+   * the quiet look reads them (`quietLook.ts`): the newest is the
+   * conversation's last request, and the run of quiet looks before any other
+   * turn's row lies among them.
    */
   cacheReadings(taskId: string, limit: number): CacheReading[] {
     const rows = prepared(
@@ -991,7 +1043,8 @@ export class UsageStore {
       `SELECT provider, input, cache_read AS cacheRead, cache_write AS cacheWrite,
               cache_lifetime AS cacheLifetime, request_started_at AS requestStartedAt,
               quiet_look AS quietLook, at
-         FROM usage_events WHERE task_id = ? ORDER BY at DESC, id DESC LIMIT ?`,
+         FROM usage_events WHERE task_id = ? AND ${OWN_CONVERSATION}
+         ORDER BY at DESC, id DESC LIMIT ?`,
     ).all(taskId, limit) as (Omit<CacheReading, "cacheLifetime"> & {
       cacheLifetime: string | null;
     })[];
@@ -1001,6 +1054,20 @@ export class UsageStore {
         ? (row.cacheLifetime as CacheLifetime)
         : null,
     }));
+  }
+
+  /**
+   * When the first request of a task's own conversation ended after one moment, up to another.
+   * A look that left the work alone is not that work's first request.
+   */
+  firstReadingAt(taskId: string, after: number, until: number): number | undefined {
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT at FROM usage_events WHERE task_id = ? AND at > ? AND at <= ? AND ${OWN_CONVERSATION}
+       AND quiet_look IS NULL ORDER BY at LIMIT 1`,
+    ).get(taskId, after, until) as { at: number } | undefined;
+    return row?.at;
   }
 
   /** One task's newest reading: when its last request ended and which provider served it. */
@@ -1155,6 +1222,14 @@ export class UsageStore {
       rereadsBy: rereadsBy.map(judged),
       rereads: rereads.map(judged),
     };
+  }
+
+  /**
+   * A review window's token use (`windowUsage.ts`): a page's tasks by model,
+   * and the whole window's totals when asked.
+   */
+  windowUsage(input: WindowUsageInput): WindowUsage {
+    return windowUsage(this.db, input);
   }
 
   /**

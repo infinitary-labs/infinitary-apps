@@ -141,7 +141,7 @@ export function pnpmInstall(
   // Reuse the pinned pnpm that started the test, not a version manager that
   // would try to download pnpm itself from the stand-in registry.
   const execPath = process.env.npm_execpath;
-  const pinned = execPath && /pnpm(?:\.c?js)?$/i.test(execPath) ? execPath : "pnpm";
+  const pinned = execPath && /pnpm(?:\.[cm]?js)?$/i.test(execPath) ? execPath : "pnpm";
   const script = /\.[cm]?js$/i.test(pinned);
   const child = spawn(
     script ? process.execPath : pinned,

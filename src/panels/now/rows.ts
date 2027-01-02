@@ -1,4 +1,5 @@
 import type {
+  PanelFoundTask,
   PanelProject,
   PanelSummaryPart,
   PanelTaskBoard,
@@ -12,6 +13,7 @@ import {
   type NowGroup,
   nowGroupOf,
   nowGroupsOf,
+  REOPEN_PLAN_WORDS,
   TASK_PRIORITY_GROUPS,
   type TaskPriorityGroup,
   taskPriorityGroupOf,
@@ -23,14 +25,7 @@ import {
 } from "@infinitary/ui";
 import * as m from "./messages.generated";
 import type { NavGroup } from "./nav";
-import {
-  foundOnWords,
-  ROW_CATCHING_UP,
-  ROW_REACH_WORDS,
-  ROW_START_LABEL,
-  ROW_TRY_AGAIN_LABEL,
-  ROW_WORDS,
-} from "./words";
+import { foundOnWords, ROW_CATCHING_UP, ROW_REACH_WORDS, ROW_WORDS } from "./words";
 
 /**
  * What the Tasks panel lists, and how each row reads (task-system design
@@ -77,19 +72,41 @@ export const PANEL_GROUP_LABELS: Readonly<Record<PanelGroup, string>> = {
   },
 };
 
-export const OPEN_BY_DEFAULT: ReadonlySet<PanelGroup> = new Set([
-  "pinned",
-  "waiting",
-  "working",
-  "queued",
-  "earlier",
-]);
+/** The groups with a label and no control: they are open whenever they are listed. */
+export const ALWAYS_OPEN: ReadonlySet<PanelGroup> = new Set(["pinned", "waiting", "earlier"]);
+
+/** The groups that start open and collapse on a press; Backlog and Done start collapsed. */
+export const STARTS_OPEN: ReadonlySet<PanelGroup> = new Set(["working", "queued"]);
+
+/** The panel store's key for the groups of `STARTS_OPEN` left collapsed, so a restart finds them so. */
+export const CLOSED_GROUPS_KEY = "closedGroups";
+
+export function closedGroupsOf(value: unknown): PanelGroup[] {
+  return Array.isArray(value)
+    ? value.filter((group): group is PanelGroup => STARTS_OPEN.has(group as PanelGroup))
+    : [];
+}
+
+/**
+ * Whether a status group shows its rows, outside a search: `closed` holds the
+ * groups of `STARTS_OPEN` left collapsed, `expanded` the others opened by hand.
+ */
+export function groupOpen(
+  group: PanelGroup,
+  closed: ReadonlySet<PanelGroup>,
+  expanded: ReadonlySet<PanelGroup>,
+): boolean {
+  return (
+    ALWAYS_OPEN.has(group) || (STARTS_OPEN.has(group) ? !closed.has(group) : expanded.has(group))
+  );
+}
 
 /** How deep a child row indents at most. */
 export const MAX_DEPTH = 3;
 
 export type NowRow = {
-  task: PanelTaskRow;
+  /** Under `earlier`, with where the typed words matched it. */
+  task: PanelFoundTask;
   group: PanelGroup;
   depth: number;
   /** Where a row in Pinned would list otherwise (INF-3127): its Start and wait line follow it. */
@@ -121,6 +138,25 @@ function startMarks(task: PanelTaskRow): StartMarks {
 /** Whether the task's last start failed (Could not start), so it waits in Backlog for Try again. */
 export function startFailed(task: PanelTaskRow): boolean {
   return startMarks(task).startNotice != null;
+}
+
+/**
+ * The dated line under a row: what the app is doing to an open task on the
+ * first mate's ask, wherever it lists; else its wait, under a Queued row, a pinned one that would
+ * list there, and any row whose start failed, so a Backlog row says why too.
+ * The phones' fixture reads it, so both phone apps draw the same rows.
+ */
+export function rowWaitLine(
+  task: PanelTaskRow,
+  group: PanelGroup,
+  home: NowGroup | null | undefined,
+): string | undefined {
+  if (task.savedAsk && (task.status === "open" || task.status === "active"))
+    return task.savedAsk.line;
+  if (task.status !== "open" || !task.queueWait) return undefined;
+  return group === "queued" || home === "queued" || startFailed(task)
+    ? task.queueWait.line
+    : undefined;
 }
 
 /**
@@ -198,7 +234,11 @@ export function rowStartOf(task: PanelTaskRow): RowStart | null {
   const allowance = task.moves?.["start-task"];
   if (!allowance) return null;
   return {
-    label: startMarks(task).startNotice ? ROW_TRY_AGAIN_LABEL : ROW_START_LABEL,
+    label: startMarks(task).startNotice
+      ? m.nowPanelRowTryAgain()
+      : task.savedPlan
+        ? REOPEN_PLAN_WORDS.label
+        : m.nowPanelRowStart(),
     reason: allowance.ok ? null : allowance.text,
   };
 }
@@ -267,7 +307,7 @@ const groupsByBoard = new WeakMap<PanelTaskBoard, ReadonlyMap<string, NowGroup |
 function groupsOf(board: PanelTaskBoard): ReadonlyMap<string, NowGroup | null> {
   let groups = groupsByBoard.get(board);
   if (!groups) {
-    // Work closed before the board's week lists in no done · 7d group, such
+    // Work closed before the board's week lists in no done group, such
     // as a plan the board holds as the parent of open parts (`closedPastWeek`).
     const grouped = nowGroupsOf(board);
     for (const task of board.tasks)
@@ -286,12 +326,18 @@ export function carriesTag(task: PanelTaskRow, tag: TagFilter | undefined): bool
   return (task.tags ?? []).some((carried) => carried.id === tag);
 }
 
+/** Whether Find's words are in a task's key, title or short name; no words match every task. */
+export function wordsMatch(task: PanelTaskRow, query: string): boolean {
+  const q = foldForSearch(query.trim());
+  if (!q) return true;
+  return [task.key, task.title, task.shortTitle ?? ""].some((text) =>
+    foldForSearch(text).includes(q),
+  );
+}
+
 function matches(task: PanelTaskRow, filter: NowFilter): boolean {
   if (filter.projectId && task.projectId !== filter.projectId) return false;
-  if (!carriesTag(task, filter.tag)) return false;
-  const q = foldForSearch(filter.query.trim());
-  if (!q) return true;
-  return foldForSearch(task.title).includes(q) || foldForSearch(task.key).includes(q);
+  return carriesTag(task, filter.tag) && wordsMatch(task, filter.query);
 }
 
 export function isPinned(task: PanelTaskRow): boolean {
@@ -478,10 +524,11 @@ function pinnedRowsOf(
 /**
  * The `earlier` rows for typed words: what the app found (closed beyond the
  * board's window, or dropped), minus any row the panel already lists,
- * narrowed by the project chip, newest closed first. Nothing without words.
+ * narrowed by the project chip, in the search's own order, best first.
+ * Nothing without words.
  */
 export function earlierRowsOf(
-  found: readonly PanelTaskRow[],
+  found: readonly PanelFoundTask[],
   listed: ReadonlyMap<PanelGroup, NowRow[]>,
   filter: NowFilter,
 ): NowRow[] {
@@ -494,7 +541,6 @@ export function earlierRowsOf(
         (!filter.projectId || task.projectId === filter.projectId) &&
         carriesTag(task, filter.tag),
     )
-    .sort((a, b) => (b.closedAt ?? 0) - (a.closedAt ?? 0))
     .map((task) => ({ task, group: "earlier" as const, depth: 0 }));
 }
 

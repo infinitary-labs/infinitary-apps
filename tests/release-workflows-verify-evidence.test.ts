@@ -429,6 +429,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       "bundled-git": { lanes: native, inputs: ["package"] },
       "bundled-tailscale": { lanes: native, inputs: ["package"] },
       helper: { lanes: native, inputs: ["package"] },
+      "installed-terminal": { lanes: native, inputs: ["package"] },
     };
     const upstream = (id: string): string[] =>
       (needs[id]?.inputs ?? []).flatMap((input) => [input, ...upstream(input)]);
@@ -462,10 +463,12 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     const unitRed = Object.fromEntries(
       ids.map((id) => [id, id === "unit" ? "failure" : "success"]),
     );
-    // perf and an outside pull request's confirm-read run only for the call that asks for them.
-    const later = ids
-      .slice(ids.indexOf("unit") + 1)
-      .filter((id) => id !== "perf" && id !== "confirm-read");
+    // perf, a lane's own confirm (confirm-read, confirm), a merge batch's
+    // live-catalog and a request's chosen unit files (requested-unit,
+    // tests/release-workflows-journey-suites.test.ts) run only for the call
+    // that asks for them.
+    const asked = new Set(["perf", "confirm-read", "confirm", "live-catalog", "requested-unit"]);
+    const later = ids.slice(ids.indexOf("unit") + 1).filter((id) => !asked.has(id));
     expect(
       later.filter(
         (id) => !(needs[id]?.lanes ?? native).every((lane) => stepRuns(stage(id), unitRed, lane)),

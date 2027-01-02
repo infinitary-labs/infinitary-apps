@@ -1,8 +1,13 @@
+import { type Said, saidLine } from "@shared/i18n/said";
 import { storyLedgers } from "../storage/changeProjection";
 import { type TaskWriter, withShapeKey } from "./taskWriter";
 
-/** Where the task's work moved, the old branch's tip, and the timeline's line. */
-export type OwnBranchMove = { to: string; formerHead?: string; text: string };
+/**
+ * Where the task's work moved, the old branch's tip, and the timeline's
+ * line: a fact saves its English as the text and itself as `said`, which
+ * the record words in the reader's language (docs/i18n.md, "Saved facts").
+ */
+export type OwnBranchMove = { to: string; formerHead?: string; text: string | Said };
 
 /**
  * The builder rebuilt the task's work on another branch (docs/forge.md,
@@ -25,6 +30,24 @@ export function moveOwnBranch(writer: TaskWriter, id: string, move: OwnBranchMov
       ledger.branch ? ledger : { ...ledger, branch: from },
     );
     const received = record.shape?.home_copy;
+    // Each write saves the change of the branch it finds and never erases its number, so the
+    // facts go before the branch moves: the new branch's change names no earlier pull request.
+    writer.writeDeliveryRecords(id, {
+      prNumber: undefined,
+      prUrl: undefined,
+      changeLabel: undefined,
+      prBase: undefined,
+      headSha: undefined,
+      unpushed: undefined,
+      localTip: undefined,
+      checks: undefined,
+      ci: undefined,
+      ciAt: undefined,
+      ciStartedAt: undefined,
+      ciFinishedAt: undefined,
+      mainChecks: undefined,
+      handedToQueue: undefined,
+    });
     writer.patch(id, {
       branch: move.to,
       updatedAt: at,
@@ -42,31 +65,21 @@ export function moveOwnBranch(writer: TaskWriter, id: string, move: OwnBranchMov
       ],
       presentation: undefined,
       presentations: ledgers.length > 0 ? ledgers : undefined,
-      prNumber: undefined,
-      prUrl: undefined,
-      changeLabel: undefined,
-      prBase: undefined,
-      headSha: undefined,
-      unpushed: undefined,
-      localTip: undefined,
-      checks: undefined,
-      ci: undefined,
-      ciAt: undefined,
-      ciStartedAt: undefined,
-      ciFinishedAt: undefined,
-      mainChecks: undefined,
     });
     // Its own line: an observation would copy every story ledger onto the timeline.
+    const line: { text: string; said?: Said } =
+      typeof move.text === "string" ? { text: move.text } : saidLine(move.text);
     writer.addEvent({
       taskId: id,
       at,
       actor: "crewmate",
       kind: "note",
-      text: move.text,
+      text: line.text,
       data: {
         formerBranch: from,
         branch: move.to,
         ...(move.formerHead ? { formerHead: move.formerHead } : {}),
+        ...(line.said ? { said: line.said } : {}),
       },
       feed: false,
     });

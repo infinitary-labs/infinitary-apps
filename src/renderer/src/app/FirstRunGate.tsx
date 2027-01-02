@@ -3,6 +3,8 @@ import type { FreshCheck } from "@shared/firstRun";
 import * as m from "@shared/i18n/messages.generated";
 import type { AuthNotice, AuthPromptView, ProviderView } from "@shared/providers";
 import { catalogEntry } from "@shared/providers";
+import { allowsOf, type RemoteAllows } from "@shared/remoteAccess";
+import { remotePolicyLine } from "@shared/remoteAccessWords";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -25,11 +27,12 @@ import { codeRanOut } from "../accounts/signInFlow";
 import { Button } from "../design";
 import { focusWithRing } from "../design/focus";
 import { JoinAnotherMac } from "../devices/JoinAnotherMac";
-import { SetUpThere } from "../devices/SetUpThere";
+import { CommandsRoute } from "../devices/SetUpCommands";
+import { leaveSetUp, SetUpThere } from "../devices/SetUpThere";
 import { useFollowAdded } from "../devices/useFollowAdded";
 import { isView, leftLine, updateThereWords, waitsForUpdate } from "../devices/viewWords";
-import { useCopied } from "../settings/DevicesLinks";
-import { SettingError } from "../settings/settingRows";
+import { useManagedPolicyRead } from "../settings/useManagedPolicy";
+import { mainInputHeld } from "./composer";
 import {
   FRESH_CHECK_ACTION,
   FRESH_CHECK_PENDING,
@@ -37,23 +40,31 @@ import {
   freshCheckLine,
   freshCheckTitle,
   GATE_CHOICES,
-  GATE_COMMANDS,
   GATE_STILL_NEEDS,
   GATE_TITLE,
   type GateChoice,
   gateBack,
+  gateChoicesOpen,
   gateChoiceWords,
   gateHomeTitle,
   gateIntro,
   gateMoveLater,
+  gateMovesLater,
   gateRecoveryTitle,
   gateRunLine,
   gateStaysOn,
   gateWhere,
-  MAC_COMMAND,
 } from "./firstRunGateWords";
+import { useCardUp } from "./LastTurn";
 import { useShellStore } from "./store";
 import "./firstRunGate.css";
+
+/** Whether the gate stands open on the stage: a card takes the stage from it (./HomeScreen.tsx). */
+export function useGateUp(): boolean {
+  const open = useShellStore(mainInputHeld);
+  const cardUp = useCardUp();
+  return open && !cardUp;
+}
 
 /**
  * The first-launch gate (captain decisions 2026-09-19; docs/first-launch.md).
@@ -75,9 +86,12 @@ import "./firstRunGate.css";
  * join it, docs/view.md), with a line that moving it later stays possible.
  * No choice opens until a press; a subscription connected that cannot answer
  * yet opens on This computer, where it shows. After this app left a first
- * mate, a line under the choices says which. An app that controls another
- * computer shows that computer's gate with its chips, and the first mate
- * there signs in from here (docs/view.md).
+ * mate, a line under the choices says which. An organization's remote
+ * access policy leaves only the choices its kinds allow, and its line
+ * stands in for whatever it took away (docs/managed-policy.md, "Remote
+ * access by kind"). An app that controls another computer shows that
+ * computer's gate with its chips, and the first mate there signs in from
+ * here (docs/view.md).
  *
  * When the gate is open only because the custom connection the Firstmate
  * was chosen on needs one fresh check (`FreshCheck`, saved checks an earlier
@@ -101,6 +115,36 @@ export function FirstRunGate() {
   // Another computer: set up from here, or with commands; Set it up from here brings its address.
   const [byCommands, setByCommands] = useState(false);
   const [homeAddress, setHomeAddress] = useState<string | undefined>(undefined);
+  const policyRead = useManagedPolicyRead();
+  // Until the policy is read no choice shows, so none appears and goes. An
+  // unreadable one limits nothing here: the shell still refuses each join.
+  const policySettled = policyRead.policy !== null || policyRead.failed;
+  const allows: RemoteAllows = policyRead.policy
+    ? allowsOf(policyRead.policy.effective)
+    : () => true;
+  const choices = gateChoicesOpen(allows);
+  const movesLater = gateMovesLater(allows);
+  const runningOpen = choices.includes("running");
+  const policyLine =
+    policyRead.policy && (choices.length < GATE_CHOICES.length || !movesLater)
+      ? remotePolicyLine(policyRead.policy.effective)
+      : null;
+  const pickedClosed = picked !== null && picked !== "ask" && !choices.includes(picked);
+  useEffect(() => {
+    if (!pickedClosed) return;
+    // A policy that closes the opened choice while the gate is up brings back the choices left.
+    setPicked("ask");
+    setJoinOpens(null);
+    setByCommands(false);
+    setHomeAddress(undefined);
+    setJoining(false);
+  }, [pickedClosed]);
+  // The setup goes on while the window reloads or another screen shows, so a run under way opens its screen.
+  const settingUp = useShellStore((s) => s.setUpRun !== null);
+  const reopens = settingUp && picked === null && !view && choices.includes("another");
+  useEffect(() => {
+    if (reopens) setPicked("another");
+  }, [reopens]);
   const open = firstRun?.gateOpen === true;
   // A first mate on an older version answers no check from here: the update line says so.
   const waits = waitsForUpdate(thisMac);
@@ -217,7 +261,7 @@ export function FirstRunGate() {
   const cancel = () => {
     cancelled.current = true;
     if (busyProviderId) abandonAccountAdd(busyProviderId);
-    void window.infinitary.auth.cancel().catch(() => {});
+    return window.infinitary.auth.cancel().catch(() => {});
   };
 
   useEffect(() => {
@@ -286,7 +330,10 @@ export function FirstRunGate() {
     prompt !== null ||
     notice !== null ||
     expired !== null;
-  const followStatus = useFollowAdded(open && !view && !connecting, firstRun?.untouched === true);
+  const followStatus = useFollowAdded(
+    open && !view && !connecting && runningOpen,
+    firstRun?.untouched === true,
+  );
   if (!shown) return null;
   const connectingName =
     methodChoice?.name ??
@@ -296,8 +343,14 @@ export function FirstRunGate() {
   const busyProvider = providers.find((entry) => entry.id === busyProviderId);
   // The first mate's own computer asks where it lives; a view and a fresh check do not.
   const asks = !view && !fresh;
-  const choice = asks ? (picked ?? (accounts.length > 0 ? "here" : "ask")) : null;
+  const choice = asks
+    ? pickedClosed
+      ? "ask"
+      : (picked ?? (accounts.length > 0 ? "here" : "ask"))
+    : null;
   const pick = (next: GateChoice | "ask") => {
+    // The back above the setup stops one under way, as its Cancel does.
+    if (choice === "another") leaveSetUp();
     setJoinOpens(null);
     setByCommands(false);
     setHomeAddress(undefined);
@@ -365,20 +418,29 @@ export function FirstRunGate() {
                 <br />
                 {gateStaysOn()}
               </>
+            ) : choice === "here" ? (
+              GATE_TITLE()
             ) : (
               gateIntro()
             )}
           </p>
         )}
-        {!connecting && choice === "ask" && (
+        {!connecting && choice === "ask" && policySettled && (
           <>
             <p className="fm-gate-sub" data-gate-where="">
               {gateWhere()}
             </p>
-            <GateChoices onPick={pick} />
-            <p className="fm-gate-later" data-gate-later="">
-              {gateMoveLater()}
-            </p>
+            <GateChoices choices={choices} onPick={pick} />
+            {movesLater && (
+              <p className="fm-gate-later" data-gate-later="">
+                {gateMoveLater()}
+              </p>
+            )}
+            {policyLine && (
+              <p className="fm-gate-later" data-gate-policy="">
+                {policyLine}
+              </p>
+            )}
             {leftNote}
           </>
         )}
@@ -419,26 +481,33 @@ export function FirstRunGate() {
             }}
           />
         )}
-        {!connecting && (choice === "running" || (choice === null && !view)) && (
-          <JoinAnotherMac
-            followStatus={followStatus}
-            key={joinOpens?.opens ?? "chips"}
-            {...(joinOpens ?? {})}
-            {...(choice === "running"
-              ? {
-                  onSetUpFrom: (address: string) => {
-                    setPicked("another");
-                    setJoinOpens(null);
-                    setByCommands(false);
-                    setHomeAddress(address);
-                    setJoining(false);
-                  },
-                }
-              : {})}
-            onOpenChange={setJoining}
-            note={choice === null ? leftNote : undefined}
-          />
+        {/* A fresh check shows One already running's group unasked; the policy's line stands in for it. */}
+        {!connecting && choice === null && !view && !runningOpen && policyLine && (
+          <p className="fm-gate-later" data-gate-policy="">
+            {policyLine}
+          </p>
         )}
+        {!connecting &&
+          (choice === "running" || (choice === null && !view && policySettled && runningOpen)) && (
+            <JoinAnotherMac
+              followStatus={followStatus}
+              key={joinOpens?.opens ?? "chips"}
+              {...(joinOpens ?? {})}
+              {...(choice === "running"
+                ? {
+                    onSetUpFrom: (address: string) => {
+                      setPicked("another");
+                      setJoinOpens(null);
+                      setByCommands(false);
+                      setHomeAddress(address);
+                      setJoining(false);
+                    },
+                  }
+                : {})}
+              onOpenChange={setJoining}
+              note={choice === null ? leftNote : undefined}
+            />
+          )}
         {connecting && connectingName && !methodChoice && !prompt && !notice && !expired && (
           <>
             <p className="fm-gate-sub" data-connecting={connectingName}>
@@ -518,12 +587,18 @@ export function FirstRunGate() {
 }
 
 /**
- * The three choices of where the first mate lives (captain's approval of
- * INF-6207): equal cards in one row, each a button saying what happens
- * before it is pressed. Tab reaches each, the arrow keys move between them,
- * and Enter or Space opens one.
+ * The choices of where the first mate lives (captain's approval of
+ * INF-6207), those the organization's policy leaves open: equal cards in one
+ * row, each a button saying what happens before it is pressed. Tab reaches
+ * each, the arrow keys move between them, and Enter or Space opens one.
  */
-function GateChoices({ onPick }: { onPick: (choice: GateChoice) => void }) {
+function GateChoices({
+  choices,
+  onPick,
+}: {
+  choices: readonly GateChoice[];
+  onPick: (choice: GateChoice) => void;
+}) {
   const row = useRef<HTMLDivElement>(null);
   const move = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     const rtl = row.current ? getComputedStyle(row.current).direction === "rtl" : false;
@@ -543,7 +618,7 @@ function GateChoices({ onPick }: { onPick: (choice: GateChoice) => void }) {
   };
   return (
     <div ref={row} className="fm-gate-choices" data-gate-choices="">
-      {GATE_CHOICES.map((choice) => {
+      {choices.map((choice) => {
         const words = gateChoiceWords(choice);
         return (
           <button
@@ -560,52 +635,5 @@ function GateChoices({ onPick }: { onPick: (choice: GateChoice) => void }) {
         );
       })}
     </div>
-  );
-}
-
-/**
- * Another computer, by commands (docs/run.md): install Infinitary there,
- * start it at boot, make a link, and paste that link in One already
- * running's paste box, which the last step opens.
- */
-function CommandsRoute({ onPaste }: { onPaste: () => void }) {
-  return (
-    <div className="fm-connect-aside-frame fm-join-aside fm-gate-commands" data-gate-commands="">
-      <p className="fm-join-head">{m.shellGateCommandsHead()}</p>
-      <ol className="fm-gate-steps">
-        <li>{m.shellGateCommandsInstall()}</li>
-        <li>
-          <span>{m.shellGateCommandsStart()}</span>
-          <CommandLine text={GATE_COMMANDS.start} name="start" />
-        </li>
-        <li>
-          <span>{m.shellGateCommandsLink()}</span>
-          <CommandLine text={GATE_COMMANDS.link} name="link" />
-        </li>
-        <li>
-          <span>{m.shellGateCommandsPaste()}</span>
-          <Button variant="primary" size="sm" data-gate-paste="" onClick={onPaste}>
-            {m.devicesJoinPasteChip()}
-          </Button>
-        </li>
-      </ol>
-      <p className="fm-join-sub fm-gate-mac">{m.shellGateCommandsMac({ path: MAC_COMMAND })}</p>
-    </div>
-  );
-}
-
-/** One command to run on the other computer, with its own Copy. */
-function CommandLine({ text, name }: { text: string; name: string }) {
-  const [copied, copy] = useCopied();
-  return (
-    <>
-      <div className="fm-join-copy" data-gate-command={name}>
-        <code className="fm-devices-link">{text}</code>
-        <Button variant="secondary" size="sm" type="button" onClick={() => void copy(text)}>
-          {copied === "copied" ? m.settingsDevicesCopied() : m.devicesJoinSetUpCopy()}
-        </Button>
-      </div>
-      {copied === "failed" && <SettingError error={m.devicesJoinSetUpCopyFailed()} />}
-    </>
   );
 }

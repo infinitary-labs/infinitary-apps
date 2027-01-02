@@ -9,8 +9,9 @@ import { fileURLToPath } from "node:url";
  * what the runner has: SSH and Remote Login stand-ins, dns-sd, release
  * rehearsals, the connection listener, real Playwright runs and whole-core
  * command-line runs. They run as vitest's `probe` project, never in the
- * integration shards. This local chooser runs only affected probes; CI runs
- * every probe on main and on request, never on pull requests. The
+ * integration shards. This local chooser runs only affected probes; the
+ * branch check runs the ones a change edits or that read a changed file
+ * (scripts/unit-repeats.ts), and CI every probe on main and on request. The
  * verify.yml probe groups run them all before every alpha and on demand.
  *
  *   node scripts/affected-probes.ts [--base <ref>] [--head <ref>] [--run]
@@ -39,6 +40,7 @@ export const LANE = [
   ".github/workflows/ci.yml",
   "tests/helpers/vitestGlobalSetup.ts",
   "tests/helpers/scratchDirs.ts",
+  "tests/helpers/removeFolder.ts",
   "tests/helpers/scratchDirCleanup.ts",
   "tests/helpers/runTempRoot.ts",
 ] as const;
@@ -48,12 +50,14 @@ export const PROBES = [
   {
     why: "work on another Mac: SSH, Remote Login and dns-sd stand-ins, the relay and the connection listener",
     files: [
+      "src/core/devices/cardAdds.test.ts",
       "src/core/devices/computerUpdate.test.ts",
       "src/core/devices/computerUpdateDownload.test.ts",
       "src/core/devices/computerUpdateTrial.test.ts",
       "src/core/devices/packageWorkerUpdate.test.ts",
       "src/core/devices/computerUpdateLimit.test.ts",
       "src/core/devices/dnsSd.test.ts",
+      "src/core/devices/homeAt.test.ts",
       "src/core/devices/hostKey.test.ts",
       "src/core/devices/joinCommand.test.ts",
       "src/core/devices/relay.test.ts",
@@ -63,6 +67,7 @@ export const PROBES = [
       "src/core/devices/remoteLoginFound.test.ts",
       "src/core/devices/remoteLoginLink.test.ts",
       "src/core/devices/remoteLoginPassword.test.ts",
+      "src/core/devices/remoteLoginRestart.test.ts",
       "src/core/devices/remoteLoginUbuntu.test.ts",
       "src/core/devices/remoteLoginUpdate.test.ts",
       "src/core/devices/resetFarewellsRemoteLogin.test.ts",
@@ -71,11 +76,13 @@ export const PROBES = [
       "src/core/helper/connect.test.ts",
       "src/core/helper/fromHome.test.ts",
       "src/core/helper/workingCopies.test.ts",
+      "src/core/terminalStep/sshStepSignIn.integration.test.ts",
       "src/main/shell.signIn.test.ts",
     ],
     paths: [
       "src/core/devices/",
       "src/core/helper/",
+      "src/core/terminalStep/sshStep.ts",
       "src/core/connection/",
       "src/core/placed/workDevices.ts",
       "src/main/shell.ts",
@@ -113,6 +120,7 @@ export const PROBES = [
     paths: [
       ".github/workflows/release.yml",
       "packaging/",
+      "scripts/gh-patience.sh",
       "scripts/publish-release-asset.sh",
       "scripts/publish-tap.sh",
       "scripts/mark-mac-installation.mjs",
@@ -207,7 +215,26 @@ export const PROBES = [
   {
     why: "Secrets custody on a real Linux Secret Service: a private session bus and gnome-keyring, which the probe installs on a throwaway GitHub-hosted runner",
     files: ["src/main/host/linuxSecretCustody.test.ts"],
-    paths: ["src/core/secrets/", "src/main/host/linuxSecretCustody.ts"],
+    paths: [
+      "src/core/secrets/",
+      "src/main/host/linuxSecretCustody.ts",
+      "tests/helpers/linuxSession.ts",
+    ],
+  },
+  {
+    why: "Chromium's password store chosen on a real Linux Secret Service: a private session bus and gnome-keyring, which the probe installs on a throwaway GitHub-hosted runner",
+    files: ["src/main/host/linuxPasswordStore.test.ts"],
+    paths: ["src/main/host/linuxPasswordStore.ts", "tests/helpers/linuxSession.ts"],
+  },
+  {
+    why: "staying awake on real Linux services: GNOME's session manager and Xfce's power service, which the probe installs on a throwaway GitHub-hosted runner, and the machine's own systemd",
+    files: ["src/main/host/desktopSleepInhibit.linux.integration.test.ts"],
+    paths: [
+      "src/main/host/desktopSleepInhibit.ts",
+      "src/main/linuxAwakeHold.ts",
+      "src/main/awakeHold.ts",
+      "tests/helpers/linuxSession.ts",
+    ],
   },
   {
     why: "the Claude client against a stand-in API, under the Firstmate's seat",
@@ -222,12 +249,65 @@ export const PROBES = [
     ],
   },
   {
+    why: "the Claude client against a stand-in API, behind the evaluation's input gate",
+    files: ["tests/input-gate-claude-client.test.ts"],
+    paths: [
+      "scripts/evals/inputGate.ts",
+      "scripts/evals/inputAdmission.ts",
+      "tests/e2e/mockClaudeClient.ts",
+      "tests/helpers/anthropicDialect.ts",
+    ],
+  },
+  {
     why: "the installed Google Chrome as the task browser's second engine, which updates itself",
     files: [
+      "src/main/host/chrome/chromeEngine.clientCertificate.integration.test.ts",
       "src/main/host/chrome/chromeEngine.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.linuxDesktop.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.pageMoves.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
+      "src/main/host/chrome/chromeReach.integration.test.ts",
+      "src/main/host/chrome/chromeRows.integration.test.ts",
       "src/main/host/chrome/installedBrowserPolicy.integration.test.ts",
     ],
-    paths: ["src/main/host/chrome/", "src/main/host/pageProtocol.ts", "src/core/browser/connectionGuard.ts"],
+    paths: [
+      "src/main/host/chrome/",
+      "src/main/host/pageDocument.ts",
+      "src/main/host/pageElements.ts",
+      "src/main/host/pageProtocol.ts",
+      "src/core/browser/certificateAsk.ts",
+      "src/core/browser/clickable.ts",
+      "src/core/browser/connectionGuard.ts",
+      "src/core/browser/guardSignIn.ts",
+      "scripts/installed-browser.ts",
+      "tests/helpers/chromeEngineSite.ts",
+      "tests/helpers/clientCertificateSite.ts",
+      "tests/helpers/nssDatabase.ts",
+    ],
+  },
+  {
+    why: "a real Chrome with Infinitary's extension in it, named by INFINITARY_TEST_OWN_CHROME",
+    files: ["src/main/host/ownChrome/ownChrome.integration.test.ts"],
+    paths: [
+      "src/chromeExtension/",
+      "src/main/host/namedScripts.ts",
+      "src/main/host/ownChrome/",
+      "src/main/host/chrome/answerWhole.ts",
+      "src/main/host/chrome/chromePage.ts",
+      "src/main/host/pageChoose.ts",
+      "src/main/host/pageDocument.ts",
+      "src/main/host/pageGuard.ts",
+      "src/main/host/pageLeaving.ts",
+      "src/main/host/pageProtocol.ts",
+      "src/main/host/pageScripts.ts",
+      "src/main/host/wheelScroll.ts",
+      "src/shared/ownChrome/",
+      "scripts/build-chrome-extension.ts",
+      "tests/helpers/chromeEngineSite.ts",
+      "tests/helpers/ownChromeRig.ts",
+      "tests/helpers/ownChromeSite.ts",
+    ],
   },
 ] as const;
 
@@ -264,10 +344,10 @@ export function selectProbes(
 }
 
 /** The paths a change edits from its merge base, or undefined when that base cannot be read. */
-export function changedPaths(base: string, head: string): string[] | undefined {
+export function changedPaths(base: string, head: string, cwd = ROOT): string[] | undefined {
   try {
     return execFileSync("git", ["diff", "--name-only", `${base}...${head}`], {
-      cwd: ROOT,
+      cwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
       maxBuffer: 64 * 1024 * 1024,

@@ -3,79 +3,122 @@ import { isRepairAssessment } from "@shared/checkRepair";
 import { CONNECTION_MAX_FRAME_BYTES } from "@shared/connection";
 import type { ResponseRequest } from "@shared/crewResponses";
 import { HERE } from "@shared/deviceNames";
+import { formatDurationShort } from "@shared/durationWords";
 import type { CrewCounts } from "@shared/events";
 import { forgePlace } from "@shared/forge";
-import { holdNames, overrideSpan, standingOverride } from "@shared/holds";
+import { holdNames, overrideSpan } from "@shared/holds";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import type { LocalYesRefusalShape } from "@shared/localYes";
+import type { SpentHold } from "@shared/modelSwitch";
 import { isHostAssessment, isPlanCritique } from "@shared/planCritique";
 import type { RoundLines } from "@shared/provenance";
-import { formatDurationShort } from "@shared/quotaSignals";
 import {
   autonomyForRecord,
   deliveryForRecord,
   opensPullRequest,
   type RepoDelivery,
+  RUNS_ON_THIS_MAC,
 } from "@shared/repos";
+import { isReviewAdvice } from "@shared/reviewAdvice";
 import { SESSION_ORDER_ROOM } from "@shared/sessionOrders";
 import { cutText } from "@shared/textCut";
 import { roundLinesWords } from "@shared/vocabulary";
 import { AttachmentUnavailableError, loadImages } from "../attachments";
-import { capWithOverflow } from "../overflow";
+import { crewStatusReport } from "../crewReportFiles";
 import type { CrewStatusEntry } from "../pi/crewTools";
 import { LOCAL_MACHINE_ID } from "../session/session";
-import { INBOX_ATTEMPT_MAX, INBOX_PENDING_LIMIT, type InboxRow } from "../storage/inboxStore";
+import { INBOX_ATTEMPT_MAX, type InboxRow } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { alreadyAllowed } from "../tasks/alreadyAllowed";
-import { crewFilingStateOf, hasStartQueueWait, queueWaitOf } from "../tasks/queueWait";
+import { hasStartQueueWait } from "../tasks/queueWait";
 import { servedHoldWords } from "../tasks/servedHold";
+import { startQueueWait } from "../tasks/startQueueWait";
+import { liveGate } from "../tasks/taskHolds";
 import { TaskService } from "../tasks/taskService";
 import { crewTally } from "../tasks/workPresentation";
-import { unstartedReviewWords } from "./carefulReview";
+import { carefulReviewStatus } from "./carefulReview";
 import { ciFactOf } from "./ciFact";
 import { moveHoldsLane } from "./computerMoveEligibility";
 import { costCardId } from "./costLimits";
 import type { CrewCore } from "./crewCore";
 import type { LaneHold } from "./crewRuntime";
+import type { CrewmateRestart } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import type { CrewTurns } from "./crewTurns";
 import { premiumRetryPossible } from "./holds";
-import type { AccountServeability } from "./idleLadder";
+import type { AccountHoldFacts, AccountServeability, TaskAccount } from "./idleAccountHolds";
 import { blockedText, gateText } from "./intake";
 import type { PersonalBriefFacts } from "./intentBrief";
+import { crewJob } from "./jobWakes";
+import { type NewerMessages, newerMessagesOf } from "./keepsOpen";
+import { dueLaneRows, oneDelivery } from "./laneSelection";
 import { coveringApproval, keptMergeRestsNow } from "./mergeAuthorization";
+import { foldPriorityNotices, isPriorityNotice, withoutOlderNotices } from "./priorityNotice";
 import { candidateFrameBytes, overFrame, type Remark } from "./promptContext";
 import { type LaneRest, longChecksWake, quietRow, restingNotedLine } from "./restingBuilder";
 import { reviewCoversHead, reviewPassesUnpushed } from "./reviewCarry";
 import { grownFromRecord } from "./reviewHistory";
+import { describeStatus } from "./settleService";
+import { foldStandingNotices, isStandingNotice } from "./standingNotices";
 import {
   type GuidanceUnfit,
   guidanceMarkOf,
   guidanceOf,
   innerKindOf,
   laneTurnText,
-  oneRequestOfRows,
   rowAttachments,
   type WakeFacts,
 } from "./wakes";
 import { deliverableOf } from "./workShape";
 
 /**
- * A policy, override, allowance, kept-copy, quiet hand-over or Review carefully notice: guidance a turn
- * carries, never a reason to start or resume one, nor the task moving.
+ * A restart kept on its lane before its new conversation opens, so the lane's
+ * sweep can open and serve it (`CrewSessions.waitingRestart`). Each replaces a
+ * conversation that could not go on, or opens a repair.
  */
-export function isStandingNotice(row: InboxRow): boolean {
+export function waitsForItsOpen({ changed }: Pick<CrewmateRestart, "changed">): boolean {
   return (
-    row.facts?.kind === "task-policies-changed" ||
-    row.facts?.kind === "away-copy-kept" ||
-    (row.facts?.kind === "work-handed-over" && !row.facts.running) ||
-    row.facts?.kind === "task-override-changed" ||
-    row.facts?.kind === "task-allowed-changed" ||
-    row.facts?.kind === "review-from-card"
+    changed === "context" || changed === "refused" || changed === "crashed" || changed === "repair"
   );
 }
 
-/** Whether a lane row is due as `InboxStore.pending` selects one, its limit aside. */
+type CarryingFacts = Extract<
+  NonNullable<InboxRow["facts"]>,
+  { kind: "conversation-restart" | "task-priority-changed" }
+>;
+
+/** A row that can bring a cut crewmate back with nothing else to say its work goes on (`carriesWorkOn`). */
+export function mayCarryWorkOn(row: InboxRow): row is InboxRow & { facts: CarryingFacts } {
+  return row.facts?.kind === "conversation-restart" || row.facts?.kind === "task-priority-changed";
+}
+
+/**
+ * Whether the turn that reads this row may go on with work an earlier one was
+ * cut in, so its closing words must be heard. Saved on the row, since a retry,
+ * a relaunch or the lane's sweep may deliver it after whoever knew is gone.
+ */
+export function carriesWorkOn(row: InboxRow): boolean {
+  return mayCarryWorkOn(row) && row.facts.carriesOn === true;
+}
+
+/**
+ * The one owner of which rows move nothing by being read, so a turn of only
+ * these ends nothing its task waits for: a standing notice, the priority
+ * notice and the quiet look, which start turns of their own, and a new
+ * conversation's reason, which says how the crewmate reads on, never that its
+ * task moved. None does on a row that carries work on.
+ */
+export function leavesTaskAsItWas(row: InboxRow): boolean {
+  if (carriesWorkOn(row)) return false;
+  return (
+    isStandingNotice(row) ||
+    isPriorityNotice(row) ||
+    row.facts?.kind === "quiet-look" ||
+    row.facts?.kind === "conversation-restart"
+  );
+}
+
 /**
  * A review's version and the change's lines there, for a crew line (#411's
  * plan, part size-each-round): empty while either is unread, never a zero.
@@ -96,16 +139,6 @@ export function outgrownSteerWords(first: RoundLines | undefined): string {
   return first
     ? `; grown from ${roundLinesWords(first)} at its first review - before steering another repair or review of it, weigh its lines and what it builds against the plan it was built from, any size estimate and the captain's choices since, and once it has clearly outgrown them steer no more of that growth: an open review's reviewer asks the captain, and with none open steer the builder to ask on one decision card offering a smaller usable step, a simpler design keeping every guarantee, or going on as built; when the captain picks the simpler design, one builder owns it`
     : "";
-}
-
-function dueNow(row: InboxRow, now: number): boolean {
-  return (
-    row.deliveredAt === null &&
-    row.escalatedAt === null &&
-    row.stuckAt === null &&
-    (row.nextAttemptAt === null || row.nextAttemptAt <= now) &&
-    row.attempts < INBOX_ATTEMPT_MAX
-  );
 }
 
 function markOf(row: InboxRow): number {
@@ -207,18 +240,26 @@ export class CrewFacts {
   private readonly lineSince = new Map<string, { hold: string; since: number }>();
   private readonly sendBounds = new Map<string, number>();
 
-  constructor(private readonly core: CrewCore) {}
+  /** The messages that keep an answered task open, for its cards. */
+  readonly newerMessages: NewerMessages;
+
+  constructor(private readonly core: CrewCore) {
+    this.newerMessages = newerMessagesOf(core);
+  }
 
   deliverableRows(taskId: string, now: number, through = Number.POSITIVE_INFINITY): InboxRow[] {
     // Beside the backlog's hold: a resting builder's notices go to its timeline, never to a turn.
     this.keepRestingQuiet(taskId);
+    const priority = this.core.options.tasks.get(taskId)?.priority;
+    if (priority !== undefined) foldPriorityNotices(this.core.options.inbox, taskId, priority);
+    foldStandingNotices(this.core.options.inbox, taskId, through);
     // A row past the newest a send let through (`admit`) is not due to this delivery. A change its
     // crew stopped hears no review handoff until a recorded start, whatever a send let through (#357).
     const stopped = this.crewStopped(taskId);
     const stopHeld = (row: InboxRow) => stopped && reviewHandoff(row.facts);
-    const pending = this.core.options.inbox
-      .pending(taskId, now, { maxAttempts: INBOX_ATTEMPT_MAX })
-      .filter((row) => row.id <= through && !stopHeld(row));
+    const rows = dueLaneRows(this.core.options.inbox, taskId, now).filter(
+      (row) => row.id <= through && !stopHeld(row),
+    );
     // A captain's guidance mark is read in the order of its marks, which a declaration clears
     // through: marked rows wait behind a lower mark the conversation has not taken, so the
     // crewmate never declares a newer mark first and leaves an older one unread. A row the first
@@ -226,20 +267,11 @@ export class CrewFacts {
     // aside again included - and arrives behind it; other rows go their own way. The marked rows
     // go out in mark order in the places marked rows hold, and each message the first mate sent
     // after the rows it put back (`afterLeaders`), since a newer mark can sort one of those rows
-    // behind it. A due marked row past the pending selection's limit joins it, or higher marks
-    // filling the selection would hold it forever.
-    // One delivery takes what one prompt or steer carries - the selection's limit of rows, the
-    // pictures one model request takes, and for a computer that runs work the bytes one frame of
-    // its link takes - as a prefix of that order, so what is left stays due behind what it follows.
-    const marked = this.unreadMarks(taskId);
-    const listed = new Set(pending.map((row) => row.id));
+    // behind it.
+    // One delivery takes what one prompt or steer carries, rows that may start a turn first
+    // (`oneDelivery`); for a computer that runs work, the bytes one frame of its link takes too.
     // A marked row the stop holds stays in `marked`, so the marks after it wait behind it.
-    const rows = [
-      ...pending,
-      ...marked.filter(
-        (row) => !listed.has(row.id) && row.id <= through && dueNow(row, now) && !stopHeld(row),
-      ),
-    ];
+    const marked = this.unreadMarks(taskId);
     const due = new Set(rows.map((row) => row.id));
     const setAside = this.strandedRows(taskId);
     const stillLed = ledBy(setAside);
@@ -263,16 +295,11 @@ export class CrewFacts {
         ),
       ),
     );
-    const placed = this.machineOf(taskId) !== LOCAL_MACHINE_ID;
-    let bytes = 0;
-    const fits = served.findIndex((row, at) => {
-      if (at >= INBOX_PENDING_LIMIT) return true;
-      if (!placed) return false;
-      bytes += orderBytes(row, rowAttachments([row]));
-      return at > 0 && bytes > CONNECTION_MAX_FRAME_BYTES - SESSION_ORDER_ROOM;
+    if (this.machineOf(taskId) === LOCAL_MACHINE_ID) return oneDelivery(served);
+    return oneDelivery(served, {
+      bytes: CONNECTION_MAX_FRAME_BYTES - SESSION_ORDER_ROOM,
+      of: (row) => orderBytes(row, rowAttachments([row])),
     });
-    // As many of those as one model request's pictures allow (`oneRequestOfRows`).
-    return oneRequestOfRows(fits < 0 ? served : served.slice(0, fits));
   }
 
   /**
@@ -343,6 +370,16 @@ export class CrewFacts {
    * back on the lane instead (`KeptApproval.strandGuidance`).
    */
   private unreadMarks(taskId: string): InboxRow[] {
+    return this.unheardRows(taskId)
+      .filter((row) => guidanceMarkOf(row.facts) !== undefined)
+      .sort((a, b) => markOf(a) - markOf(b));
+  }
+
+  /**
+   * The lane's rows the conversation has still to take: those waiting, and those in flight on a
+   * steer the session has not read yet. A row set aside went to the first mate instead.
+   */
+  unheardRows(taskId: string): InboxRow[] {
     const inbox = this.core.options.inbox;
     return [
       ...inbox.allFor(taskId).filter((row) => row.escalatedAt === null),
@@ -353,9 +390,21 @@ export class CrewFacts {
             this.core.steer.steering(row.id) ||
             this.core.tasks.get(taskId)?.turn.carriesUnread(row.id) === true,
         ),
-    ]
-      .filter((row) => guidanceMarkOf(row.facts) !== undefined)
-      .sort((a, b) => markOf(a) - markOf(b));
+    ];
+  }
+
+  /** The task's last turn was stopped, before its model took it or while it ran, and no model request came since. */
+  stopped(taskId: string): boolean {
+    if (this.core.tasks.get(taskId)?.turn.stage === "stopped") return true;
+    // A turn stopped while it ran rests as idle, so only its timeline tells the stop from an
+    // ordinary end.
+    const { cacheReadings, tasks } = this.core.options;
+    const last = cacheReadings?.(taskId, 1)[0];
+    // A row saved before the app kept request starts, or whose start it did not hear, holds none.
+    const since = last ? (last.requestStartedAt ?? last.at) : 0;
+    return tasks
+      .eventsOfKindBetween(taskId, "interrupted", since, this.core.now())
+      .some((event) => event.data?.effect === "aborted-turn");
   }
 
   /**
@@ -381,8 +430,7 @@ export class CrewFacts {
   }
 
   private dueRows(taskId: string, now: number): InboxRow[] {
-    const rows = this.core.options.inbox.pending(taskId, now, { maxAttempts: INBOX_ATTEMPT_MAX });
-    return this.served(taskId, rows);
+    return this.served(taskId, dueLaneRows(this.core.options.inbox, taskId, now));
   }
 
   /**
@@ -392,6 +440,8 @@ export class CrewFacts {
    * `SERVABLE_BOUND_MS` is not one: the sweep serves a due row within a
    * tick, so one left that long is a leftover nothing is serving, and
    * counting it would hide idle work for as long as it stays (INF-7116).
+   * In the backlog a turn takes only the rows a send let through (`admit`),
+   * so what waits there for a Start is not one either.
    */
   servesTurn(taskId: string, now: number): boolean {
     const fresh = this.core.options.inbox.deliverable(
@@ -399,7 +449,27 @@ export class CrewFacts {
       INBOX_ATTEMPT_MAX,
       now - SERVABLE_BOUND_MS,
     );
-    return this.served(taskId, fresh).length > 0;
+    if (fresh.length === 0) return false;
+    const through = this.inBacklog(taskId)
+      ? (this.sendBounds.get(taskId) ?? -1)
+      : Number.POSITIVE_INFINITY;
+    const goes = fresh.filter((row) => row.id <= through && !this.stopHolds(taskId, row.facts));
+    return this.served(taskId, goes).length > 0;
+  }
+
+  /**
+   * Whether the lane holds anything a turn would serve once the app moved
+   * the task to an account that serves, however long it waited or however
+   * many attempts it spent on the spent one. A row set aside, and a lane
+   * held after crashes, stay as they are through that move
+   * (`LaneHolds.movedProvider`).
+   */
+  workWaits(taskId: string): boolean {
+    const rows = this.core.options.inbox
+      .allFor(taskId)
+      .filter(({ escalatedAt }) => escalatedAt === null);
+    if (rows.some((row) => row.stuckAt !== null && row.stuckCrashes !== null)) return false;
+    return this.served(taskId, rows).length > 0;
   }
 
   /** The rows of `rows` a turn would serve, or none when none may start or join one. */
@@ -415,16 +485,16 @@ export class CrewFacts {
     const sessionFile = task ? undefined : this.core.options.tasks.get(taskId)?.sessionFile;
     const waited = (row: InboxRow) =>
       row.facts?.kind === "conversation-restart" &&
-      (row.facts.restart.changed === "context" ||
-        row.facts.restart.changed === "refused" ||
-        row.facts.restart.changed === "crashed" ||
-        row.facts.restart.changed === "repair") &&
+      waitsForItsOpen(row.facts.restart) &&
       sessionFile !== undefined &&
       row.facts.restart.from === sessionFile;
-    const rest = rows.filter(
+    const rest = withoutOlderNotices(this.core.options.inbox, taskId, rows).filter(
       (row) =>
         (row.facts?.kind !== "conversation-restart" || waited(row)) &&
-        !(running && row.facts?.kind === "turn-resumed"),
+        !(running && row.facts?.kind === "turn-resumed") &&
+        // A steer cannot be taken back, so a priority notice waits for the
+        // turn's end, where every change before it is read still folds in.
+        !(running && isPriorityNotice(row)),
     );
     // A policy, override or kept-copy notice alone is guidance, not permission to resume or start.
     if (!this.core.tasks.get(taskId)?.turn.running && rest.every(isStandingNotice)) return [];
@@ -515,6 +585,19 @@ export class CrewFacts {
     inbox.ack(quiet.map((row) => row.id));
   }
 
+  /**
+   * Whether these rows ask for a crewmate by themselves: the task's brief, which is prose, words
+   * the captain or the first mate sent, or why a conversation started over. The host's own typed
+   * notices do not.
+   */
+  asksForCrewmate(taskId: string, rows: readonly Pick<InboxRow, "id" | "facts">[]): boolean {
+    return rows.some((row) => {
+      if (!row.facts || row.facts.kind === "conversation-restart") return true;
+      const sender = this.core.options.tasks.turns.steerSender(taskId, row.id);
+      return sender === "captain" || sender === "firstmate";
+    });
+  }
+
   /** Whether lane row `id` went to the timeline instead of a turn (`keepRestingQuiet`). */
   keptToTimeline(taskId: string, id: number): boolean {
     this.keepRestingQuiet(taskId);
@@ -532,8 +615,14 @@ export class CrewFacts {
     return record?.status === "active" && record.backlogSince != null;
   }
 
-  /** Whether a crew stop holds this message on the task's lane until a recorded start (#357). */
+  /**
+   * Whether a message waits on the task's lane until a recorded start: a
+   * review handoff a crew stop holds (#357), and the choice that saved a
+   * plan, which is no word to work on now.
+   */
   stopHolds(taskId: string, facts: WakeFacts | undefined): boolean {
+    if (facts?.kind === "card-choice")
+      return this.core.cards.putOffs.savedOn(taskId).some((card) => card.id === facts.card.id);
     return reviewHandoff(facts) && this.crewStopped(taskId);
   }
 
@@ -599,15 +688,17 @@ export class CrewFacts {
   }
 
   /**
-   * A task lane is held while a typed cut-off stands on its account (the
-   * cut-off contract, docs/inbox.md; `IdleLadder.cutOffHolds`, the one
-   * predicate the wakes read too): its rows are not attempted at all - no
-   * attempt spent, no backoff advanced, no session resumed - until the
-   * cut-off ends. A resumed task keeps its account even so
-   * (`reselectForResume`), so the record's account is read too. The idle
-   * ladder reads the hold as the task moving. A lane whose computer that
-   * runs work is out of reach, or back and not yet caught up, is held the
-   * same way (`outOfReach`).
+   * A task lane is held while a typed cut-off stands on its account, or the
+   * account takes no turn by its own settings or reading (docs/inbox.md, "A
+   * lane on a withheld account"; `IdleLadder.cutOffHolds`, the one predicate
+   * the wakes read too): its rows are not attempted at all - no attempt
+   * spent, no backoff advanced, no session resumed - until that ends. A
+   * resumed task keeps its account even so (`reselectForResume`), so the
+   * record's account is read too. The idle ladder reads the hold as the task
+   * moving. A lane whose computer that runs work is out of reach, or back
+   * and not yet caught up, is held the same way (`outOfReach`), and so is a
+   * review's until that computer caught up with its builder too
+   * (`ReviewReads.awaitsBuilder`).
    */
   laneHeld(taskId: string): boolean {
     return this.laneHold(taskId) !== undefined;
@@ -634,26 +725,40 @@ export class CrewFacts {
     // Its turn's words wait for the person at its computer to say yes (`waitForYes`).
     const yes = this.yesWaits.get(taskId);
     if (yes?.held) return { kind: "local-yes", computer: yes.computer };
-    if (moveHoldsLane(record?.shape?.computer_move, this.core.moves.isCrossing(taskId)))
-      return { kind: "move" };
+    // A move holds the stay: what waits on the lane stays there until the
+    // stay it lands or stays in is open (the `lane-turn` door, docs/helper/stay-holder.md).
+    const door = this.core.options.tasks.stays.door(taskId, "lane-turn");
+    const taken = door.kind === "wait" && door.hold.taker === "move";
+    if (moveHoldsLane(record?.shape?.computer_move, taken)) return { kind: "move" };
     // A cancelled move holds it until the computer it stays on confirmed the
     // cancel, so a heavy run the crewmate starts on hearing it is not refused.
     if (record?.shape?.move_cancel) return { kind: "move-cancel" };
+    // Paused for its computer's own work hours: nothing starts a turn until a
+    // computer may take it (docs/helper/computer-work-hours.md).
+    const paused = record?.shape?.hours_watch?.paused;
+    if (paused && !record?.shape?.computer_move)
+      return {
+        kind: "hours",
+        computer: this.core.moves.computerName(paused.on ?? RUNS_ON_THIS_MAC),
+      };
     // A hand-over of files still crossing: what is behind it waits for it (INF-3060).
     if (this.core.steer.handingOver(taskId)) return { kind: "hand-over" };
     // Its model left every level and no other can take it yet (docs/routing.md).
     const cause = this.core.moves.modelWaitCause(taskId);
     if (cause) return { kind: "model", cause };
-    const accountId = this.core.tasks.get(taskId)?.accountId ?? record?.accountId;
-    const held = this.core.ladder.heldBy({
-      id: taskId,
-      accountId: accountId ?? null,
-      deviceId: record?.deviceId ?? null,
-    });
+    const held = this.accountHeld(taskId);
     if (held)
       return held.cutOff.model
-        ? { kind: "account", model: held.cutOff.model }
-        : { kind: "account" };
+        ? {
+            kind: "account",
+            model: held.cutOff.model,
+            ...(held.cutOff.limit !== undefined ? { limit: held.cutOff.limit } : {}),
+          }
+        : {
+            kind: "account",
+            ...(held.cutOff.class === "paused" ? { paused: true as const } : {}),
+            ...(held.cutOff.budget ? { budget: true as const } : {}),
+          };
     // This computer's update, or the update of the computer the task runs on.
     if (this.core.updates.heldForUpdate(taskId)) return { kind: "update" };
     if (this.core.updates.waitsForUpdateThere(taskId)) return { kind: "update" };
@@ -662,7 +767,47 @@ export class CrewFacts {
         this.core.updates.lettingGoThere(this.machineOf(taskId))
         ? { kind: "update" }
         : { kind: "out-of-reach" };
+    if (this.core.reviewAwaitsBuilder(record)) return { kind: "out-of-reach" };
     return undefined;
+  }
+
+  /**
+   * The task's account takes no turn on its model, by its own settings and
+   * reading alone: a refusal is left out, since it ends its own turn.
+   */
+  accountStopped(taskId: string): boolean {
+    return this.core.ladder.stoppedByAccount(this.laneAccount(taskId));
+  }
+
+  /** What holds the account the task's lane runs on (`IdleLadder.heldBy`). */
+  private accountHeld(taskId: string) {
+    return this.core.ladder.heldBy(this.laneAccount(taskId));
+  }
+
+  private laneAccount(taskId: string): TaskAccount {
+    const record = this.core.options.tasks.get(taskId);
+    return {
+      id: taskId,
+      accountId: this.core.tasks.get(taskId)?.accountId ?? record?.accountId ?? null,
+      deviceId: record?.deviceId ?? null,
+    };
+  }
+
+  /**
+   * The spent allowance holding the task's lane, on its whole account or on
+   * its one model there, as its cut-off reads it; undefined while none does.
+   */
+  spentHold(taskId: string): SpentHold | undefined {
+    const held = this.accountHeld(taskId);
+    if (held?.cutOff.class !== "no_headroom") return undefined;
+    const { resetsAt, model, limit, budget } = held.cutOff;
+    return {
+      provider: this.serveability()?.providerName(held.account) ?? held.account,
+      ...(resetsAt !== undefined ? { resetsAt } : {}),
+      ...(model !== undefined ? { model } : {}),
+      ...(limit !== undefined ? { limit } : {}),
+      ...(budget ? { budget } : {}),
+    };
   }
 
   /**
@@ -709,8 +854,9 @@ export class CrewFacts {
    * the context block: the reviewer's own row names the builder; a builder
    * has a review open, a verdict short of a pass, or a pass. Careful work
    * committed with no review open and no pass covering it waits for the
-   * review only the first mate starts (INF-7116 fix 3); beyond that, what
-   * each care asks is the care runbook's.
+   * review only the first mate starts (INF-7116 fix 3), unless its newest
+   * report said its work still runs (INF-11989); beyond that, what each
+   * care asks is the care runbook's.
    */
   private reviewState(record: TaskRecord): string | undefined {
     const shape = record.shape;
@@ -718,17 +864,20 @@ export class CrewFacts {
       const builder = this.core.options.tasks.get(record.parentId);
       // i18n-exempt: served to the first mate in the crew facts, like the lines beside it
       if (isPlanCritique(shape)) return `critiques ${builder?.key || record.parentId}'s plan card`;
+      // i18n-exempt: served to the first mate in the crew facts, like the lines beside it
+      if (isReviewAdvice(shape))
+        return `advises on the findings of ${builder?.key || record.parentId}`;
       return isRepairAssessment(shape)
         ? `assesses ${builder?.key || record.parentId}'s repair`
         : `reviews ${builder?.key || record.parentId}${sizeAt(record.delivery?.headSha, record.delivery?.reviewLines)}`;
     }
-    const owed = this.core.ladder.carefulUnreviewed(record);
+    const {
+      carefulUnreviewed: owed,
+      unstartedReview: unstarted,
+      reviewHeld,
+    } = this.core.ladder.reviewHolds(record, this.core.now());
     if (owed) {
-      const unstarted = this.core.ladder.unstartedReview(record, this.core.now());
-      // i18n-exempt: crew status served to the first mate, stays English
-      return unstarted
-        ? `waiting for its Careful review: committed at ${owed.head.slice(0, 7)}, no pass covering it, and ${unstartedReviewWords(unstarted)}`
-        : `waiting for its Careful review: committed at ${owed.head.slice(0, 7)}, no review open and no pass covering it`;
+      return carefulReviewStatus(owed, unstarted, reviewHeld);
     }
     // A review happens at any care (INF-1875).
     const verdict = record.delivery?.reviewVerdict;
@@ -825,71 +974,91 @@ export class CrewFacts {
    * a runtime's live state when one exists, else the durable record's own
    * (an idle or interrupted crewmate a previous process left is still
    * steerable, and its last report rides the record across the restart).
-   * Closed rows (done, dropped) are history, not crew.
+   * Closed rows (done, dropped) are history, not crew. Only one task's read
+   * carries its `lastReport`: the crew's lines show none, and a long report's
+   * pointer needs a file (`crewStatusReport`).
    */
-  crewStatus(taskId?: string, options: { startedOnly?: boolean } = {}): CrewStatusEntry[] {
+  crewStatus(taskId?: string): CrewStatusEntry[] {
+    const tasks = this.core.options.tasks;
+    return tasks.readProjection(() => {
+      const record = taskId ? tasks.get(taskId) : undefined;
+      return this.readCrewStatus(
+        taskId ? (record ? [record] : []) : tasks.listLive(),
+        taskId !== undefined,
+      );
+    });
+  }
+
+  /**
+   * These started tasks' lines for the first mate's context, which shows no
+   * report, so `lastReport` is left out, as from the crew's lines above.
+   */
+  startedCrew(records: readonly TaskRecord[]): CrewStatusEntry[] {
     return this.core.options.tasks.readProjection(() =>
-      this.readCrewStatus(taskId, options.startedOnly),
+      this.readCrewStatus(
+        records.filter((record) => record.status === "active"),
+        false,
+      ),
     );
   }
 
-  private readCrewStatus(taskId?: string, startedOnly = false): CrewStatusEntry[] {
-    const records = taskId
-      ? [this.core.options.tasks.get(taskId)].flatMap((r) => (r ? [r] : []))
-      : startedOnly
-        ? this.core.options.tasks.listActive()
-        : this.core.options.tasks.listLive();
+  private readCrewStatus(records: readonly TaskRecord[], reports: boolean): CrewStatusEntry[] {
     // A decision row or a host card's row is its card, not crew work.
     const crew = records
-      .filter((record) => !startedOnly || record.status === "active")
       .filter((record) => record.kind !== "decision" && record.kind !== "operation")
       .filter(
         (record) =>
           this.core.tasks.has(record.id) || record.status === "open" || record.status === "active",
       );
     const threads = this.core.cards.threadFacts(crew.map((record) => record.id));
+    // A started task's line reads its report, restart, review and handover
+    // facts one task at a time; read them for every started row at once.
+    this.core.options.tasks.readAheadTaskFacts(
+      crew.filter((record) => record.status === "active").map((record) => record.id),
+    );
     return crew.map((record) => {
       const runtime = this.core.tasks.get(record.id);
       const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
-      const reportText = runtime?.lastCompleteText || record.outcome || "";
-      const lastReport = reportText ? capWithOverflow(reportText, "crew-status-report") : undefined;
+      const reportText = reports ? runtime?.lastCompleteText || record.outcome || "" : "";
+      const lastReport = reportText ? crewStatusReport(reportText) : undefined;
       const starting = this.core.options.tasks.starts.startAttemptOf(record.id);
+      const start =
+        !starting && (record.status === "open" || record.backlogSince != null)
+          ? this.core.options.tasks.graph.requestedStartHolds(record, "tool")
+          : undefined;
       const queueWait =
         starting || !hasStartQueueWait(record)
           ? undefined
-          : inLanguage(SOURCE_LANGUAGE, () =>
-              queueWaitOf(
-                record,
-                this.core.options.tasks.graph.blockers(record.id),
-                this.core.options.tasks.graph.linksTo(record.id),
-                this.core.options.tasks.graph.children(record.id),
-                this.core.options.tasks.graph.awaitsFirstmateGo(record),
-                this.core.options.tasks.graph.awaitingTag(record),
-                crewFilingStateOf(
-                  record,
-                  this.core.options.tasks.crewFilingOrigin(record.id) !== undefined,
-                  () => this.core.options.tasks.starts.stoppedByCaptain(record),
-                ),
-              ),
-            );
-      // A started task in the backlog (INF-2062) waits for start_now, with how long it has.
+          : inLanguage(SOURCE_LANGUAGE, () => startQueueWait(this.core.options.tasks, record));
       // A stop its crew declared (#357) names who, why and until, and what a start rests on.
       const stop = this.core.options.tasks.starts.crewStopOf(record);
-      // i18n-exempt: crew_status, served only to the first mate's model
+      const saved = this.core.cards.putOffs.savedOn(record.id).length > 0;
+      const dependency = !saved && start?.blockers.length ? blockedText(start.blockers) : undefined;
+      // crew_status says how long; the first mate's context says since when (`times.gate`).
+      const backlogWords = (how: string) =>
+        stop
+          ? // i18n-exempt: crew_status, served only to the first mate's model
+            `stopped by ${stop.by === "review" ? `its review ${stop.review ?? ""}` : "its crewmate"}, in the backlog ${how}: ${stop.why}; until ${stop.until}${dependency ? `; ${dependency}` : ""}`
+          : saved
+            ? // i18n-exempt: crew_status, served only to the first mate's model
+              `a plan the captain saved, in the backlog ${how}: its start brings the plan's card back and builds nothing`
+            : // i18n-exempt: crew_status, served only to the first mate's model
+              `started, in the backlog ${how}${dependency ? `; ${dependency}` : ""}`;
+      const backlogSince =
+        record.status === "active" && record.backlogSince != null ? record.backlogSince : undefined;
       const backlog =
-        record.status === "active" && record.backlogSince != null
-          ? stop
-            ? `stopped by ${stop.by === "review" ? `its review ${stop.review ?? ""}` : "its crewmate"}, in the backlog ${formatDurationShort(Math.max(0, this.core.now() - record.backlogSince))}: ${stop.why}; until ${stop.until}. start_now picks it up with from naming the captain's words to start it, or reason naming what cleared`
-            : `started, in the backlog ${formatDurationShort(Math.max(0, this.core.now() - record.backlogSince))}; start_now picks it up`
-          : undefined;
+        backlogSince === undefined
+          ? undefined
+          : backlogWords(formatDurationShort(Math.max(0, this.core.now() - backlogSince)));
+      const queuedGate = liveGate(record);
       const gate = starting
         ? undefined
         : (backlog ??
           queueWait?.line ??
           (record.status === "open"
-            ? record.gate
-              ? gateText(record.gate)
-              : (this.waitingOnBlockers(record) ??
+            ? queuedGate
+              ? gateText(queuedGate)
+              : (dependency ??
                 (record.startPolicy === "on-request" ? "starts on request" : undefined))
             : undefined));
       const hold = starting ? undefined : servedHoldWords(record);
@@ -910,8 +1079,7 @@ export class CrewFacts {
       const ci = this.core.options.tasks.projectedFact(record, this.ciFact, () =>
         ciFactOf(record.delivery, this.core.now()),
       );
-      const override = standingOverride(record.delivery, record.delivery?.headSha);
-      const allowed = alreadyAllowed(this.core.options.tasks, record).allowances;
+      const { override, allowances: allowed } = alreadyAllowed(this.core.options.tasks, record);
       // A personal task carries no delivery: it builds in place, and
       // saying "local-only" here would be a posture the Firstmate could
       // act on. The brief omits the line for the same reason.
@@ -934,7 +1102,7 @@ export class CrewFacts {
               ? "idle"
               : "running"
             : record.status === "open"
-              ? "queued"
+              ? describeStatus(record)
               : (record.activity ?? "idle"),
         ...(runtime ? { crewmate: runtime.crewmate } : {}),
         repoName: repo?.name ?? "default workspace",
@@ -952,11 +1120,20 @@ export class CrewFacts {
         ...(stalled ? { stalled } : {}),
         ...timing.words,
         ...(line ? { line: line.words } : {}),
-        ...(Object.keys(timing.times).length > 0 || stalledSince || line?.times
+        ...(Object.keys(timing.times).length > 0 ||
+        stalledSince ||
+        line?.times ||
+        (backlog && gate === backlog)
           ? {
               times: {
                 ...timing.times,
                 ...(line?.times ? { line: line.times } : {}),
+                ...(backlog && gate === backlog && backlogSince !== undefined
+                  ? {
+                      // i18n-exempt: crew_status, served only to the first mate's model
+                      gate: backlogWords(`since ${new Date(backlogSince).toISOString()}`),
+                    }
+                  : {}),
                 ...(stalledSince
                   ? { stalledSince: stalledSince.since, stalledWakes: stalledSince.wakes }
                   : {}),
@@ -1012,14 +1189,23 @@ export class CrewFacts {
       record.status === "active" &&
       (this.core.options.hasRunningJobs?.(record.id) === true ||
         this.core.starts.clientJobStart(record.id) !== undefined);
-    const job = running ? this.core.starts.oldestJob(record.id) : undefined;
+    const job = running
+      ? crewJob(
+          this.core.starts.oldestJob(record.id),
+          this.core.options.oldestLineJob?.(record.id, now),
+        )
+      : undefined;
     const reportedAt =
       record.status === "active" ? this.core.options.tasks.lastReportAt(record.id) : undefined;
     const back = record.delivery?.checkBack;
     const waiting = record.status === "active" ? this.core.watch.namedWait(record.id) : undefined;
     const times: NonNullable<CrewStatusEntry["times"]> = {
       ...(job
-        ? { jobSince: job.startedAt, job: cutText(job.command.replace(/\s+/g, " "), 80) }
+        ? {
+            jobSince: job.startedAt,
+            job: cutText(job.command.replace(/\s+/g, " "), 80),
+            ...(job.waiting ? { jobWaiting: true as const } : {}),
+          }
         : {}),
       ...(waiting?.calls.length ? { calls: waiting.calls } : {}),
       ...(waiting?.steers
@@ -1031,7 +1217,8 @@ export class CrewFacts {
     const words = {
       ...(job
         ? {
-            job: `running ${formatDurationShort(now - job.startedAt)}: ${cutText(job.command.replace(/\s+/g, " "), 80)}`,
+            // A job whose heavy run still waits in its line has not started its program (#516).
+            job: `${job.waiting ? "waiting in line" : "running"} ${formatDurationShort(now - job.startedAt)}: ${cutText(job.command.replace(/\s+/g, " "), 80)}`,
           }
         : {}),
       ...(waiting?.words ? { waiting: waiting.words } : {}),
@@ -1081,7 +1268,7 @@ export class CrewFacts {
     this.lineSince.set(record.id, { hold: run.id, since });
     // An age the schema accepts can still place the anchor outside the dates a clock can name.
     if (Number.isNaN(new Date(since).getTime())) return { words };
-    return { words, times: { since, computer, ahead: run.ahead } };
+    return { words, times: { since, computer } };
   }
 
   /**
@@ -1096,13 +1283,6 @@ export class CrewFacts {
     const place = this.core.placement.taskPlace(record);
     if (place) return place.name;
     return record.status === "open" ? undefined : HERE.this;
-  }
-
-  private waitingOnBlockers(record: TaskRecord): string | undefined {
-    const waiting = this.core.options.tasks.graph
-      .blockers(record.id)
-      .filter((blocker) => !TaskService.blockerCleared(blocker));
-    return waiting.length > 0 ? blockedText(waiting) : undefined;
   }
 
   /**
@@ -1153,6 +1333,17 @@ export class CrewFacts {
     else this.core.options.broadcastEvent({ type: "crew_counts", ...this.crewCounts() });
   }
 
+  /**
+   * Where a crewmate's background work runs now out of this home's own job
+   * list, as its Claude client or the computer running it last counted it:
+   * a device id, or null on this computer.
+   */
+  clientWorkDevices(): (string | null)[] {
+    return [...this.core.tasks.values()]
+      .filter((task) => task.session && (task.clientJobs ?? 0) > 0)
+      .map((task) => this.core.options.tasks.get(task.id)?.deviceId ?? null);
+  }
+
   /** When the crewmate's running turn began; null while none runs (the Crewmate tab's clock). */
   turnStartedAt(taskId: string): number | null {
     const task = this.core.tasks.get(taskId);
@@ -1173,6 +1364,7 @@ export function serveabilityOf(options: CrewSupervisorOptions): AccountServeabil
     cutOff: (account) => machines?.cutOffOf(account) ?? here?.cutOff(account),
     modelHeld: (account, model) =>
       machines?.modelHeldOf?.(account, model) ?? here?.modelHeld?.(account, model),
+    stop: (account, model) => machines?.stopOf?.(account, model) ?? here?.stop?.(account, model),
     providerName: (account) => {
       const place = machines?.accountPlace(account);
       return place
@@ -1181,6 +1373,20 @@ export function serveabilityOf(options: CrewSupervisorOptions): AccountServeabil
     },
     known: (account) => machines?.knows(account) ?? true,
     movesByItself: (taskId, account) => here?.movesByItself?.(taskId, account) ?? false,
+  };
+}
+
+/** What the idle ladder's account holds read of the crew (`AccountHoldFacts`), from the options and its turns. */
+export function accountHoldFacts(
+  options: CrewSupervisorOptions,
+  turns: () => Pick<CrewTurns, "spentMove" | "accountStops">,
+): Pick<AccountHoldFacts, "serveability" | "spentMove" | "accountHeld" | "stopHeldTurns"> {
+  const serveability = serveabilityOf(options);
+  return {
+    ...(serveability ? { serveability } : {}),
+    ...(options.router ? { spentMove: (taskId) => turns().spentMove(taskId) } : {}),
+    ...(options.accountHeld ? { accountHeld: options.accountHeld } : {}),
+    stopHeldTurns: () => turns().accountStops.check(),
   };
 }
 

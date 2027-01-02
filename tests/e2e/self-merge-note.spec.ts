@@ -8,23 +8,37 @@ import {
   mergedWords,
 } from "../../src/core/orchestrator/settleWords";
 import { openDatabase } from "../../src/core/storage/db";
+import { TaskService } from "../../src/core/tasks/taskService";
+import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import type { RiskDimension } from "../../src/shared/cards";
-import { RIGOR_WORDS } from "../../src/shared/vocabulary";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
-import { cardBody } from "./frames";
+import type { ScriptedCall } from "../helpers/scriptedCalls";
+import { seedDelivery } from "../helpers/taskDelivery";
+import { bodyIn, cardBody } from "./frames";
 import { type GitHubStub, seedGitHubSignIn, startGitHubStub } from "./githubStub";
-import { type LaunchedApp, launchApp } from "./launch";
+import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
 import { resizeWindow } from "./layout";
-import { MOCK_CLOSING_SENTENCES, MOCK_RISK, SPAWN_PROMPT_MARKER } from "./mockProvider";
-import { heroShot, regionShot } from "./pictures";
+import { MOCK_RISK } from "./mockCardFields";
+import { MOCK_CLOSING_SENTENCES, SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { heroShot, regionShot, windowShot } from "./pictures";
 import { seedProject } from "./projectSeed";
+import { projectLine, projectSettings } from "./projects";
 import { promptInput } from "./prompt";
+import { openGroup, openRecord, recordFrame, showRecordTab, taskKey, taskLine } from "./rails";
+import { readSavedData } from "./savedData";
+import { captainWords } from "./scenarios/agentsReach";
 import {
   MOCK_SELF_MERGE_CHANGE_TITLE,
+  MOCK_SELF_MERGE_FAILED_TITLE,
+  MOCK_SELF_MERGE_QUESTION_TITLE,
+  SELF_MERGE_ASKS_FIRST_MARKER,
   SELF_MERGE_NOTE_PROMPT_MARKER,
+  SELF_MERGE_QUESTION_MARKER,
   selfMergeNote,
 } from "./scenarios/selfMergeNote";
-import { factsStrip, riskChart, shownCard } from "./stack";
+import { factsStrip, riskChart, showCard, shownCard } from "./stack";
+import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
 
 /**
  * INF-1219, the captain's words: "this card UI in infinitary needs an UX
@@ -55,7 +69,7 @@ test.afterEach(async () => {
 });
 
 /** A project whose origin is on GitHub while every push lands on a bare repository here. */
-function seedMeterlab(userDataDir: string): string {
+function seedMeterlab(userDataDir: string, mergeNotes = true): string {
   const bare = join(userDataDir, "github-meterlab.git");
   git("init", "--bare", "--initial-branch=main", bare);
   const dir = join(userDataDir, "meterlab");
@@ -88,6 +102,7 @@ function seedMeterlab(userDataDir: string): string {
     rigor: "quick",
     addedAt: 1,
   });
+  if (!mergeNotes) new RepoRegistry(db, userDataDir).configure("repo-meterlab", { mergeNotes });
   db.close();
   return bare;
 }
@@ -162,7 +177,7 @@ test("a merge card the app merges on its own shows once, after the merge, with i
       );
     const facts = factsStrip(frame);
     await expect(facts.project).toHaveText("meterlab");
-    await expect(facts.care).toHaveText(RIGOR_WORDS.quick);
+    await expect(facts.care).toHaveText("Quick rigor");
     await expect(facts.change.locator("a")).toHaveAttribute("href", /\/pull\/\d+$/);
     // One note: no closing note of the first mate's beside it.
     expect(
@@ -178,5 +193,324 @@ test("a merge card the app merges on its own shows once, after the merge, with i
       name: "self-merge-note-once",
       dir: test.info().outputPath("hero"),
     });
+  });
+});
+
+/**
+ * The outside ask and the captain's plan for it: a person can turn these
+ * notes off fully, per project, and the info mark says what on and off do
+ * ("use the "!" tooltip to show this. and explain both on and off"). By
+ * keys alone they read the mark, turn the switch off and find it off after
+ * a restart; the next merge on its own then leaves no card, Activity and the
+ * task's record tell it, and the message it served is answered.
+ */
+test("with merge notes turned off by keys, a merge on its own shows no card and stays on its task's record", async () => {
+  test.setTimeout(3 * 60_000);
+  const userDataDir = scratchDir("infinitary-merge-notes-off-");
+  const bare = seedMeterlab(userDataDir);
+  seedGitHubSignIn(userDataDir);
+  github = await startGitHubStub();
+  github.headOf((branch) => git("-C", bare, "rev-parse", `refs/heads/${branch}`));
+  const start = { withMockProvider: true, scenarios: [selfMergeNote], userDataDir };
+  launched = await launchApp({ ...start, env: github.env });
+  await resizeWindow(launched.app, launched.page, { width: 1280, height: 1000 });
+  const pictures = process.env.INFINITARY_SELF_MERGE_PICTURES;
+  const notesSwitch = () =>
+    projectSettings(launched.page, "repo-meterlab").getByRole("switch", {
+      name: m.settingsProjectsMergeNotes(),
+      exact: true,
+    });
+  const openByKeys = async () => {
+    const { app, page } = launched;
+    await pressWindowKey(app, ",", ["meta"]);
+    const tab = page.locator('[role="tab"][id$="-tab-projects"]');
+    await focusOn(tab);
+    await pressKey(tab, "Enter");
+    await pressKey(projectLine(page, "repo-meterlab").getByRole("button"), "Enter");
+    await expect(notesSwitch()).toBeVisible();
+  };
+
+  await test.step("the info mark is the Tab stop before the switch and says what on and off do", async () => {
+    const { app, page } = launched;
+    await openByKeys();
+    await expect(notesSwitch()).toBeChecked();
+    await focusOn(notesSwitch());
+    await pressKey(notesSwitch(), "Shift+Tab");
+    const mark = page.locator("[data-info-mark]:focus");
+    // e2e-typed-words: the captain asked for both states here, so the words are stated apart from the catalog.
+    await expect(mark).toHaveAccessibleName(/^On, .* leaves you a note.* Off, it leaves none/);
+    const label = page.locator("[data-icon-label]");
+    await expect(label).toHaveText(m.settingsProjectsMergeNotesDescription());
+    if (pictures) await windowShot(page, join(pictures, "merge-notes-tooltip.png"));
+    await heroShot(app, page, {
+      region: projectSettings(page, "repo-meterlab"),
+      name: "merge-notes-switch",
+      dir: test.info().outputPath("hero"),
+    });
+    await pressKey(mark, "Tab");
+    await expect(notesSwitch()).toBeFocused();
+  });
+
+  await test.step("Space turns it off, and a restart keeps it off", async () => {
+    await pressKey(notesSwitch(), " ");
+    await expect(notesSwitch()).not.toBeChecked();
+    // The page saves a moment after the press; the record is what the restart reads.
+    await expect
+      .poll(
+        async () =>
+          (await launched.page.evaluate(() => window.infinitary.repos.list())).find(
+            (repo) => repo.id === "repo-meterlab",
+          )?.mergeNotes,
+      )
+      .toBe(false);
+    if (pictures) await windowShot(launched.page, join(pictures, "merge-notes-off.png"));
+    await launched.close();
+    launched = await launchApp({ ...start, homeDir: launched.homeDir, env: github.env });
+    await resizeWindow(launched.app, launched.page, { width: 1280, height: 1000 });
+    await openByKeys();
+    await expect(notesSwitch()).not.toBeChecked();
+    await pressKey(notesSwitch(), "Escape");
+    await pressKey(projectLine(launched.page, "repo-meterlab").getByRole("button"), "Escape");
+  });
+
+  const { page } = launched;
+  const title = `meterlab ${SELF_MERGE_NOTE_PROMPT_MARKER}`;
+  let taskId = "";
+  await test.step("the merge lands with no card, and the message it served is answered", async () => {
+    await send(`${SPAWN_PROMPT_MARKER} ${title}`);
+    await expect
+      .poll(
+        async () => {
+          const board = await page.evaluate(() => window.infinitary.tasks.board());
+          taskId = board.tasks.find((entry) => entry.title === title)?.id ?? "";
+          return taskId
+            ? await page.evaluate(
+                async (id) => (await window.infinitary.tasks.detail(id)).closedReason,
+                taskId,
+              )
+            : null;
+        },
+        { timeout: 60_000 },
+      )
+      .toBe("merged");
+    expect(github.merges()).toHaveLength(1);
+    await expect
+      .poll(
+        () =>
+          readSavedData(launched.userDataDir, (db) =>
+            db
+              .prepare("SELECT answered_at IS NOT NULL AS answered, delivery FROM captain_asks")
+              .all(),
+          ),
+        { timeout: 30_000 },
+      )
+      .toEqual([{ answered: 1, delivery: "covered" }]);
+    expect(await page.evaluate(() => window.infinitary.cards.list())).toEqual([]);
+    const key = await taskKey(page, title);
+    await expect(taskLine(page, key, "merged")).toHaveCount(1);
+    if (pictures) await windowShot(page, join(pictures, "merge-notes-no-card.png"));
+  });
+
+  await test.step("the task's record keeps the note, merged, and says why it did not show", async () => {
+    await openGroup(page, "landed");
+    await openRecord(page, await taskKey(page, title), taskId);
+    await showRecordTab(page, "cards");
+    const line = recordFrame(page).locator("[data-record-card]");
+    await expect(line).toHaveCount(1);
+    await expect(line).toContainText(MOCK_SELF_MERGE_CHANGE_TITLE);
+    await expect(line).toContainText(m.pastEndingQuietMerge());
+    await line.locator("button").evaluate((el) => (el as HTMLElement).click());
+    const past = page.locator("[data-past-card]");
+    await expect(past).toBeVisible();
+    await expect(bodyIn(past).locator(`[${MERGE_LINE_MARK}]`)).toContainText(
+      mergedWords("", true).trim(),
+    );
+    if (pictures) await windowShot(page, join(pictures, "merge-notes-past-card.png"));
+  });
+});
+
+/**
+ * The other half of the sentence the captain pointed at on the plan:
+ * "Anything that fails or needs you still comes as a card." With the switch
+ * off, a question open as its work merges stays up, a merge that waits for a
+ * yes shows its merge card, and a merge GitHub refuses reaches the first
+ * mate, whose card about it shows.
+ */
+const STILL_CARDS = {
+  question: {
+    needs: "a question on work that merged",
+    marker: SELF_MERGE_QUESTION_MARKER,
+    title: MOCK_SELF_MERGE_QUESTION_TITLE,
+  },
+  asks: {
+    needs: "a merge that waits for a yes",
+    marker: SELF_MERGE_ASKS_FIRST_MARKER,
+    title: MOCK_SELF_MERGE_CHANGE_TITLE,
+  },
+  refused: {
+    needs: "a merge GitHub refuses",
+    marker: "refused",
+    title: MOCK_SELF_MERGE_FAILED_TITLE,
+  },
+} as const;
+for (const [kind, { needs, marker, title }] of Object.entries(STILL_CARDS))
+  test(`with merge notes off, ${needs} still shows its card`, async () => {
+    test.setTimeout(3 * 60_000);
+    const userDataDir = scratchDir("infinitary-merge-notes-off-cards-");
+    const bare = seedMeterlab(userDataDir, false);
+    seedGitHubSignIn(userDataDir);
+    github = await startGitHubStub();
+    github.headOf((branch) => git("-C", bare, "rev-parse", `refs/heads/${branch}`));
+    if (kind === "refused") github.conflicts(() => true);
+    const start = {
+      withMockProvider: true,
+      scenarios: [selfMergeNote],
+      userDataDir,
+      env: { ...github.env, ...SHORT_TICK },
+    };
+    launched = await launchApp(start);
+    await resizeWindow(launched.app, launched.page, { width: 1280, height: 1000 });
+    const task = `meterlab ${SELF_MERGE_NOTE_PROMPT_MARKER} ${marker}`;
+    await send(`${SPAWN_PROMPT_MARKER} ${task}`);
+    await expect(shownCard(launched.page, title)).toBeVisible({ timeout: 60_000 });
+    expect(github.merges()).toEqual([]);
+    if (kind === "question") {
+      const id = await launched.page.evaluate(
+        async (name) =>
+          (await window.infinitary.tasks.board()).tasks.find((entry) => entry.title === name)?.id ??
+          "",
+        task,
+      );
+      const delivery = async () =>
+        (await launched.page.evaluate((taskId) => window.infinitary.tasks.detail(taskId), id))
+          .delivery;
+      await expect.poll(async () => (await delivery())?.prNumber ?? 0).toBeGreaterThan(0);
+      const change = await delivery();
+      // The person's merge on GitHub while the app is closed; its watch's next look is due at the start.
+      await launched.close();
+      github.mergeByHand(change?.prNumber ?? 0);
+      const db = openDatabase(userDataDir);
+      seedDelivery(new TaskService({ db, strict: true }), id, {
+        ciWatch: { head: change?.headSha ?? "", since: 0, nextAt: 0, tries: 0 },
+      });
+      db.close();
+      launched = await launchApp({ ...start, homeDir: launched.homeDir });
+      await resizeWindow(launched.app, launched.page, { width: 1280, height: 1000 });
+      await expect.poll(async () => (await delivery())?.ci, { timeout: 30_000 }).toBe("merged");
+    }
+    // It stands alone: no merge note shows beside it, held or not.
+    const shown = (await launched.page.evaluate(() => window.infinitary.cards.list())).filter(
+      (card) => card.awaiting === undefined,
+    );
+    expect(shown.map((card) => [card.title, card.actions.length > 0])).toEqual([[title, true]]);
+    const pictures = process.env.INFINITARY_SELF_MERGE_PICTURES;
+    if (pictures) await windowShot(launched.page, join(pictures, `merge-notes-off-${kind}.png`));
+  });
+
+/**
+ * The captain's words: "the short story thing should only be helping combine multiple steps into
+ * one, not affecting what the card shows compared to before". A card with a Merge button lists the
+ * tasks filed for what its change left open; the card of a change that merges on its own lists them
+ * too. A question holds the merge, so one task is filed while the card waits for it and one after it
+ * merged; both show on the one card, and each goes as it closes. The question's card, on the same
+ * task, lists nothing.
+ */
+test("a card that merges on its own lists the tasks filed from its change, before and after the merge", async () => {
+  test.setTimeout(4 * 60_000);
+  const userDataDir = scratchDir("infinitary-self-merge-filed-");
+  const bare = seedMeterlab(userDataDir);
+  seedGitHubSignIn(userDataDir);
+  github = await startGitHubStub();
+  github.headOf((branch) => git("-C", bare, "rev-parse", `refs/heads/${branch}`));
+  launched = await launchApp({
+    withMockProvider: true,
+    scenarios: [selfMergeNote],
+    userDataDir,
+    env: { ...github.env, ...SHORT_TICK },
+  });
+  const { page } = launched;
+  await resizeWindow(launched.app, page, { width: 1280, height: 1000 });
+  const pictures = process.env.INFINITARY_SELF_MERGE_PICTURES;
+  const title = `meterlab ${SELF_MERGE_NOTE_PROMPT_MARKER} ${SELF_MERGE_QUESTION_MARKER}`;
+
+  /** One first mate turn that makes this call, once it has ended. */
+  const firstmate = async (words: string, call: ScriptedCall): Promise<string> => {
+    const turn = launched.mockProvider?.scriptFirstmateTurn(captainWords(words), [call]);
+    if (!turn) throw new Error("The scripted first mate is missing.");
+    await send(words);
+    await expect
+      .poll(turn.outcome, { timeout: 30_000 })
+      .toMatchObject({ state: "closed", results: [expect.any(String)] });
+    return turn.outcome().results[0] ?? "";
+  };
+  const file = async (name: string, change: string) => {
+    const answer = await firstmate(`File ${name}.`, {
+      name: "create_task",
+      args: { title: name, goal: `${name}, done.`, user_words: `File ${name}.`, found_on: change },
+    });
+    const [, key, id] = /Planned (\S+) .*\(task_id ([^)]+)\)/.exec(answer) ?? [];
+    if (!key || !id) throw new Error(`No task was filed: ${answer}`);
+    return { key, id };
+  };
+  const drop = (name: string, id: string) =>
+    firstmate(`Drop ${name}.`, {
+      name: "settle_task",
+      args: { task_id: id, mode: "discard", closing_sentence: MOCK_CLOSING_SENTENCES.discard },
+    });
+  const cards = async (name: string) =>
+    (await page.evaluate(() => window.infinitary.cards.list())).filter(
+      (card) => card.title === name,
+    );
+  /** The keys each open card of this title lists: one entry a card. */
+  const listed = async (name: string) =>
+    (await cards(name)).map((card) =>
+      [...card.body.matchAll(/class="inf-followup-key">([^<]+)</g)].map((row) => row[1]).sort(),
+    );
+  let first = { key: "", id: "" };
+  let second = { key: "", id: "" };
+
+  await test.step("a task filed while the card waits for its merge joins that card alone", async () => {
+    await send(`${SPAWN_PROMPT_MARKER} ${title}`);
+    await expect
+      .poll(async () => (await cards(MOCK_SELF_MERGE_CHANGE_TITLE)).map((card) => card.actions), {
+        timeout: 60_000,
+      })
+      .toEqual([[]]);
+    await expect(shownCard(page, MOCK_SELF_MERGE_QUESTION_TITLE)).toBeVisible({ timeout: 30_000 });
+    first = await file("Free the needle", await taskKey(page, title));
+    await expect.poll(() => listed(MOCK_SELF_MERGE_CHANGE_TITLE)).toEqual([[first.key]]);
+    expect(await listed(MOCK_SELF_MERGE_QUESTION_TITLE)).toEqual([[]]);
+    expect(github.merges()).toEqual([]);
+  });
+
+  const note = shownCard(page, MOCK_SELF_MERGE_CHANGE_TITLE);
+  const rows = cardBody(page, MOCK_SELF_MERGE_CHANGE_TITLE).locator("[data-followup]");
+  await test.step("a task filed after the merge joins it too", async () => {
+    await showCard(page, MOCK_SELF_MERGE_QUESTION_TITLE);
+    await shownCard(page, MOCK_SELF_MERGE_QUESTION_TITLE)
+      .getByRole("button", { name: "Keep them", exact: true })
+      .click();
+    await expect.poll(() => github.merges().length, { timeout: 60_000 }).toBe(1);
+    await expect(note).toBeVisible({ timeout: 30_000 });
+    await expect(rows).toHaveCount(1);
+    second = await file("Stop the leak", await taskKey(page, title));
+    await showCard(page, MOCK_SELF_MERGE_CHANGE_TITLE);
+    await expect(rows).toHaveCount(2);
+    await expect(rows.filter({ hasText: "Free the needle" })).toContainText(first.key);
+    await expect(rows.filter({ hasText: "Stop the leak" })).toContainText(second.key);
+    await expect(note.getByRole("button", { name: "Merge", exact: true })).toHaveCount(0);
+    if (pictures) await regionShot(note, join(pictures, "self-merge-note-filed.png"));
+  });
+
+  await test.step("each task leaves the card as it closes, and the list goes with the last", async () => {
+    await drop("Free the needle", first.id);
+    await expect.poll(() => listed(MOCK_SELF_MERGE_CHANGE_TITLE)).toEqual([[second.key]]);
+    await drop("Stop the leak", second.id);
+    await expect.poll(() => listed(MOCK_SELF_MERGE_CHANGE_TITLE)).toEqual([[]]);
+    await showCard(page, MOCK_SELF_MERGE_CHANGE_TITLE);
+    await expect(
+      cardBody(page, MOCK_SELF_MERGE_CHANGE_TITLE).locator("[data-followups]"),
+    ).toHaveCount(0);
+    if (pictures) await regionShot(note, join(pictures, "self-merge-note-filed-closed.png"));
   });
 });

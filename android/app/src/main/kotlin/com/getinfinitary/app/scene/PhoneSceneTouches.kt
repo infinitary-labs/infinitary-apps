@@ -19,7 +19,8 @@ object PhoneSceneTouches {
         fun shifted(point: Pt) = Pt(point.x * scale + offset.width, point.y * scale + offset.height)
         val glyphs = frame.glyphs.map { glyph ->
             val computer = roster.computers.firstOrNull { it.id == glyph.group }
-            val words = computer?.let { PhoneSceneRoster.words(glyph.task, it) } ?: glyph.task.state
+            val state = computer?.let { PhoneSceneRoster.words(glyph.task, it) } ?: glyph.task.state
+            val words = listOfNotNull(state, glyph.task.crewMove?.words(roster.homeName)).joinToString(", ")
             Target(glyph.taskId, glyph.task, glyph.group, shifted(glyph.point), glyph.task.key + ", " + glyph.task.title, words) to
                 (roster.order[glyph.taskId] ?: roster.tasks.size)
         }
@@ -110,6 +111,13 @@ object PhoneSceneTouches {
     /** The plus and minus keys' zoom (1.25 and 0.8) about the window's middle: the new viewport and its scroll place. */
     fun zoom(factor: Double, viewport: PhoneSceneViewport, pan: Pt): Pair<PhoneSceneViewport, Pt> =
         viewport.zooming(factor, pan, Pt(viewport.size.width / 2, viewport.size.height / 2))
+
+    /**
+     * A mouse wheel's zoom about the pointer `at`: each notch toward the person (`notches` below zero) is 1.25 times
+     * nearer, each notch away 1.25 times farther, so a notch in and a notch out land where they began.
+     */
+    fun wheel(notches: Double, viewport: PhoneSceneViewport, pan: Pt, at: Pt): Pair<PhoneSceneViewport, Pt> =
+        viewport.zooming(Math.pow(1.25, -notches), pan, at)
 
     /** The 0 key: back to full size, home centered. */
     fun resetZoom(viewport: PhoneSceneViewport, pan: Pt): Pair<PhoneSceneViewport, Pt> {

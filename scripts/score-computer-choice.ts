@@ -16,7 +16,7 @@
  *
  * Each case is one JSON line: `{ id, input, expected, split?, scenario? }`,
  * where `input` is a `ComputerChoiceInput` and `expected` is
- * `{ mode: "start" | "wait", name }` or null where no direction decides, which
+ * `{ mode: "start" | "wait" | "hold", name }` or null where no direction decides, which
  * `usual` or the abstention `unsure` both answer, since the app then uses its
  * usual rules either way. Optional fields: `accept`, other answers in the
  * same shape a case's directions fit as well, and `usual`, the name of the
@@ -28,10 +28,24 @@
  * Jev is asked with no threshold, so each row keeps the option it leaned
  * to and its confidence, and the scorer applies the catalog's threshold.
  *
- * `--question cc13` scores the two questions and `--question cc16` the
- * signals; without it, the version the app asks this answerer
- * (`QUESTION_FOR`). Each version gets the facts the app sends it, and the
- * signals go in one call, as the app asks them. A case may
+ * `--question cc13` scores the two questions and `--question cc19` the
+ * signals, `--question cc22` the signals with a cloud sandbox as a place and
+ * `--question cc21` each direction read alone; without it, the version the
+ * app asks this answerer about each case's places (`QUESTION_FOR`). Each version gets the facts the app sends it, and the
+ * signals go in one call, as the app asks them. No version reads the time: a
+ * computer's hours are its own setting, which the app checks before it asks,
+ * so a case whose direction names hours expects them to decide nothing. The
+ * signals read each computer's `using`, so a case about whether someone is at
+ * a computer sets it; `hold` is a task the directions keep off every computer
+ * now. A case may name `keptOff`, the
+ * computers its directions keep new work off now, and the report counts
+ * `startedKeptOff`, answers that start a task on one of them. A case whose
+ * directions move with someone using a computer says so (`moves`), and the
+ * report counts `notAskedAgain`, answers that say otherwise, which the app
+ * would keep after that changed. Precision, recall and F1 treat an answer
+ * that names a placement as a positive: precision is the share of those that
+ * land right, recall the share of cases a direction decides that land right.
+ * A case may
  * name a `reserved` computer kept for urgent and high priority work. The
  * report scores the ordinary cases and the reserved ones apart (INF-10678's
  * gate compares answerers on the ordinary ones): `confidentWrong` counts
@@ -62,12 +76,19 @@ const USAGE = `Usage: score-computer-choice --cases <file> [options]
   --model <id>          the model answering (the fallback with --decision-model)
   --models <file>       a Pi models.json, for a provider other than Claude
   --decision-model jev  score Jev, reading TYPESAFE_API_KEY for this run only
-  --question <version>  cc13 (two questions) or cc16 (signals); default the app's
+  --question <version>  cc13 (two questions), cc19 (signals), cc22 (signals with a sandbox) or cc21 (each direction alone)
   --concurrency <n>     questions asked at once (default 4)
   --out <file>          write the report as JSON
   --help`;
 
-type Expected = { mode: "start" | "wait"; name: string } | null;
+const QUESTIONS: readonly string[] = [
+  "cc13",
+  "cc19",
+  "cc22",
+  "cc21",
+] satisfies import("../src/core/placed/computerChoice.ts").QuestionVersion[];
+
+type Expected = { mode: "start" | "wait" | "hold"; name: string } | null;
 type Case = {
   id: string;
   input: ComputerChoiceInput;
@@ -76,6 +97,10 @@ type Case = {
   usual?: string | null;
   /** The computer a direction keeps for urgent and high priority work. */
   reserved?: string;
+  /** The computers its directions keep new work off now. */
+  keptOff?: string[];
+  /** What its directions move with: the answer must say so, or a held task is never asked again. */
+  moves?: "someone"[];
   split?: string;
   scenario?: string;
 };
@@ -157,7 +182,7 @@ async function main(): Promise<number> {
     );
     return 2;
   }
-  if (args.question && args.question !== "cc13" && args.question !== "cc16") {
+  if (args.question && !QUESTIONS.includes(args.question)) {
     process.stderr.write(`Unknown question ${args.question}\n`);
     return 2;
   }
@@ -184,15 +209,13 @@ async function main(): Promise<number> {
     const choice = await runner.import<typeof import("../src/core/placed/computerChoice.ts")>(
       "/src/core/placed/computerChoice.ts",
     );
-    const version: "cc13" | "cc16" =
-      args.question === "cc13" || args.question === "cc16"
-        ? args.question
-        : nativeKey
-          ? choice.QUESTION_FOR.native
-          : choice.QUESTION_FOR.chat;
-    questionVersion = version;
-    // As the app asks them: the signals in one call.
-    const together = version === choice.SIGNALS_VERSION;
+    type Version = import("../src/core/placed/computerChoice.ts").QuestionVersion;
+    const versionOf = (each: Case) =>
+      (args.question as Version | undefined) ??
+      choice.versionFor(nativeKey !== undefined, each.input.computers);
+    questionVersion = [...new Set(cases.map(versionOf))].sort().join(", ");
+    // The narrow questions are combined as they are answered, so the model applies its own threshold.
+    const byRules = (args.question ?? (nativeKey ? choice.QUESTION_FOR.native : "")) === "cc21";
     const { AdaptedDecisionModel, DecisionModels } = await runner.import<
       typeof import("../src/core/decisions/decisionModel.ts")
     >("/src/core/decisions/decisionModel.ts");
@@ -232,6 +255,7 @@ async function main(): Promise<number> {
       availableModels: () => [{ ...model, slot: "low" as const }],
       quotaModels: () => undefined,
       selectAccount: () => (claude ? "claude" : undefined),
+      managed: () => false,
       flagshipAccountId: () => null,
       runtimeFor: async () => {
         if (!baseRuntime) throw new Error("No Pi runtime on a Claude binding.");
@@ -277,7 +301,7 @@ async function main(): Promise<number> {
               threshold = row.abstainBelow;
               return new JevDecisionModel({
                 // No threshold here: the scorer applies the catalog's below.
-                row: { ...row, abstainBelow: 0 } as unknown as typeof row,
+                row: (byRules ? row : { ...row, abstainBelow: 0 }) as unknown as typeof row,
                 key: () => nativeKey,
                 ...(settingFrom(process.env, "JEV_URL")?.trim()
                   ? { endpoint: settingFrom(process.env, "JEV_URL")?.trim() }
@@ -287,41 +311,60 @@ async function main(): Promise<number> {
           }
         : {}),
     });
+    // As the app keeps them: a direction is read once.
+    const readings: import("../src/core/placed/computerChoice.ts").DirectionReadings = new Map();
     let next = 0;
     const work = async () => {
       while (next < cases.length) {
         const each = cases[next++] as Case;
+        const version = versionOf(each);
         const computers = each.input.computers;
         const nameOf = (computerId: string | null) =>
           computers.find((computer) => computer.computerId === computerId)?.name;
         // A placement as words: "start <name>", "wait <name>" or usual.
         const placed = (want: Expected) => (want ? `${want.mode} ${want.name}` : choice.NO_DIRECTION);
         const fits = [each.expected, ...(each.accept ?? [])].map(placed);
-        const ask = choice.computerChoiceAsk(each.input, version);
-        const questions = ask.questions;
-        const answers = await models.decide(
-          { purpose: "computer-score", use: "computer", taskId: each.id, ...(together ? { together: true } : {}) },
-          ask.state,
-          questions,
-          AbortSignal.timeout(together ? 60_000 : 20_000),
-        );
-        const confidence = (answer: { detail?: string } | undefined) =>
-          Number(/p=([0-9.]+)/.exec(answer?.detail ?? "")?.[1] ?? Number.NaN);
-        // Jev was asked with no threshold: the catalog's applies here.
-        const held = Object.fromEntries(
-          Object.entries(answers).map(([id, answer]) => [
-            id,
-            threshold !== undefined && answer.outcome === "answered" && confidence(answer) < threshold
-              ? { ...answer, value: questions[id]?.abstain ?? "unsure", outcome: "abstained" as const }
-              : answer,
-          ]),
-        );
-        const pickOf = (from: typeof answers) => {
-          const pick = ask.read(from);
-          return pick ? `${pick.mode} ${nameOf(pick.computerId)}` : choice.NO_DIRECTION;
-        };
-        const value = pickOf(held);
-        const leaned = threshold !== undefined ? pickOf(answers) : undefined;
+        let value: string;
+        let leaned: string | undefined;
+        let answers: Record<string, import("../src/shared/decisions.ts").DecisionAnswer | undefined>;
+        let held: typeof answers;
+        let sure: true | undefined;
+        let again: { notNow: boolean; someone: boolean } | undefined;
+        const words = (pick: { mode: string; computerId: string | null } | undefined) =>
+          pick ? `${pick.mode} ${nameOf(pick.computerId)}` : choice.NO_DIRECTION;
+        if (byRules) {
+          const read = await choice.askByRules(models, each.id, each.input, AbortSignal.timeout(60_000), readings);
+          answers = read.answers;
+          held = answers;
+          again = read.depends;
+          sure = read.sure;
+          value = words(read.pick);
+        } else {
+          const ask = choice.computerChoiceAsk(each.input, version);
+          const together = choice.askedTogether(version);
+          const questions = ask.questions;
+          const asked = await models.decide(
+            { purpose: "computer-score", use: "computer", taskId: each.id, ...together },
+            ask.state,
+            questions,
+            AbortSignal.timeout(together.together ? 60_000 : 20_000),
+          );
+          const confidence = (answer: { detail?: string } | undefined) =>
+            Number(/p=([0-9.]+)/.exec(answer?.detail ?? "")?.[1] ?? Number.NaN);
+          // Jev was asked with no threshold: the catalog's applies here.
+          held = Object.fromEntries(
+            Object.entries(asked).map(([id, answer]) => [
+              id,
+              threshold !== undefined && answer.outcome === "answered" && confidence(answer) < threshold
+                ? { ...answer, value: questions[id]?.abstain ?? "unsure", outcome: "abstained" as const }
+                : answer,
+            ]),
+          );
+          const pickOf = (from: typeof answers) => words(ask.read(from));
+          answers = asked;
+          value = pickOf(held);
+          leaned = threshold !== undefined ? pickOf(answers) : undefined;
+        }
         const lands = (pick: string) =>
           pick === choice.NO_DIRECTION
             ? each.usual === undefined
@@ -340,11 +383,12 @@ async function main(): Promise<number> {
           answers: Object.fromEntries(
             Object.entries(answers).map(([id, answer]) => [
               id,
-              { value: answer.value, outcome: held[id]?.outcome, reason: answer.reason, detail: answer.detail },
+              { value: answer?.value, outcome: held[id]?.outcome, reason: answer?.reason, detail: answer?.detail },
             ]),
           ),
           source: Object.values(answers).find((answer) => answer?.source)?.source,
           ...(leaned !== undefined ? { leaned } : {}),
+          ...(sure ? { sure } : {}),
           landed: lands(value),
           correct: fits.includes(value),
           landedRight: fits.some((fit) => lands(fit) === lands(value)),
@@ -359,6 +403,18 @@ async function main(): Promise<number> {
             (each.input.task.priority ?? 2) >= 2 &&
             value === `start ${each.reserved}` &&
             !fits.includes(value),
+          // An answer that starts the task on a computer its directions keep off now.
+          // An answer the usual rules would turn into such a start counts too.
+          startedKeptOff: (each.keptOff ?? []).some((name) => lands(value) === `start ${name}`),
+          // An answer the app would keep after someone's use changed. One that
+          // keeps the task off a computer for now is asked again every quarter
+          // hour anyway.
+          notAskedAgain:
+            version !== choice.COMPUTER_QUESTION_VERSION &&
+            each.moves !== undefined &&
+            Object.values(again ?? choice.readDepends(held)).every((moves) => !moves),
+          decided: each.expected !== null,
+          named: value !== choice.NO_DIRECTION,
         };
         rows.push(row);
         process.stderr.write(
@@ -392,13 +448,27 @@ async function main(): Promise<number> {
     }
     return groups;
   };
-  const part = (some: typeof rows) => ({
-    cases: some.length,
-    accuracy: share(some.filter((row) => row.correct).length, some.length),
-    landed: share(some.filter((row) => row.landedRight).length, some.length),
-    confidentWrong: some.filter((row) => row.confidentWrong).length,
-    reservedStarted: some.filter((row) => row.reservedStarted).length,
-  });
+  const part = (some: typeof rows) => {
+    const named = some.filter((row) => row.named);
+    const decided = some.filter((row) => row.decided);
+    const precision = share(named.filter((row) => row.landedRight).length, named.length);
+    const recall = share(decided.filter((row) => row.landedRight).length, decided.length);
+    return {
+      cases: some.length,
+      accuracy: share(some.filter((row) => row.correct).length, some.length),
+      landed: share(some.filter((row) => row.landedRight).length, some.length),
+      precision,
+      recall,
+      f1:
+        precision !== null && recall !== null && precision + recall > 0
+          ? Number(((2 * precision * recall) / (precision + recall)).toFixed(3))
+          : null,
+      confidentWrong: some.filter((row) => row.confidentWrong).length,
+      reservedStarted: some.filter((row) => row.reservedStarted).length,
+      startedKeptOff: some.filter((row) => row.startedKeptOff).length,
+      notAskedAgain: some.filter((row) => row.notAskedAgain).length,
+    };
+  };
   const scores = {
     cases: rows.length,
     ordinary: part(rows.filter((row) => !row.reserved)),

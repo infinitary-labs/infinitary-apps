@@ -6,10 +6,14 @@ import {
 } from "./changePresentation";
 import { checkChangeInputSchema } from "./checkRepair";
 import { crewResponseSchema } from "./crewResponses";
+import { CREW_STOP_OWNERS } from "./crewStopOwners";
 import { keptValidationInputSchema } from "./liveValidation";
+import { putOffUntilSchema } from "./putOff";
 import { keptRecoveryWaySchema, workWaitSchema } from "./recovery";
 import { requiredActionRevisionInputSchema } from "./requiredActions";
+import { SQL_LIMITS, sqlAnswerSchema } from "./sql";
 import { placedCardAnswerSchema, placedCardSchema } from "./workCards";
+import { WORKFLOW_RUNS_A_READ } from "./workflowRuns";
 import { asked } from "./workIdentity";
 import { knowledgeReadInputSchema, recordKnowledgeInputSchema } from "./workKnowledge";
 
@@ -49,6 +53,33 @@ export const handoverFileSchema = z.object({
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
 });
 export type HandoverFile = z.infer<typeof handoverFileSchema>;
+
+/**
+ * A `tasks` read as its caller typed it, which the home reads and shortens
+ * itself (`read-tasks.md`). `card` stays out: `inf:work:read-card` reads one.
+ */
+export const tasksReadSchema = z.object({
+  project: z.string().optional(),
+  status: z.enum(["open", "active", "done", "dropped", "live", "closed"]).optional(),
+  key: z.string().optional(),
+  field: z.string().optional(),
+  offset: z.number().int().min(1).optional(),
+  text: z.string().optional(),
+  tag: z.string().optional(),
+  parent: z.string().optional(),
+  side_effect: z.boolean().optional(),
+  marker: z.string().optional(),
+  marker_prefix: z.string().optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+  // Moments, not days back or a bare date: those are the asking computer's clock and time zone.
+  since: z.string().optional(),
+  until: z.string().optional(),
+  projects: z.boolean().optional(),
+  batches: z.boolean().optional(),
+  skip: z.number().int().nonnegative().optional(),
+  next: z.string().optional(),
+});
+export type TasksRead = z.infer<typeof tasksReadSchema>;
 
 /** One tool's request, as `WORK_TOOL_REQUESTS` declares it. */
 export type WorkToolRequest = {
@@ -92,12 +123,16 @@ export const WORK_TOOL_REQUESTS = {
         goal: z.string(),
         why: z.string(),
         blocksMe: z.boolean().optional(),
+        // `followup-priority.md`
+        priority: z.enum(["high", "normal"]).optional(),
         testFailure: z.boolean().optional(),
         testPath: z.string().optional(),
         // An unsafe data reader's offer row (`followup-build-rows.md`, `followup-offer.md`).
         issue: z.number().int().optional(),
         offer: z.string().optional(),
         startAs: z.enum(["reproduce", "plan"]).optional(),
+        // Strings later work finds it by (`task-markers.md`).
+        markers: z.array(z.string()).optional(),
       }),
     }),
     response: toolTextSchema,
@@ -168,7 +203,16 @@ export const WORK_TOOL_REQUESTS = {
           /** The tasks its task waits on (`report-waits-on.md`); the home resolves and links them. */
           waitsOn: z.array(z.string()).optional(),
           /** A stop the crew declares (`crew-stop.md`); the home moves the task to the backlog. */
-          stop: z.object({ why: z.string(), until: z.string() }).optional(),
+          stop: z
+            .object({
+              why: z.string(),
+              until: z.string(),
+              /** Who ends the wait (`crew-stop-owner.md`); the home keeps it on the stop. */
+              owner: z.enum(CREW_STOP_OWNERS).optional(),
+            })
+            .optional(),
+          /** What its cloud sandbox is missing (`leave-sandbox.md`); the home refuses it for a task in none. */
+          sandboxLacks: z.string().optional(),
         })
         .optional(),
     }),
@@ -190,6 +234,8 @@ export const WORK_TOOL_REQUESTS = {
       signsOff: z.boolean().optional(),
       /** What the captain's message decided, settling the card (`reply-settles.md`). */
       settles: z.string().optional(),
+      /** When the captain's message asked to see the card again, putting it off (`reply-puts-off.md`). */
+      putsOff: putOffUntilSchema.optional(),
       operationId: z.string().optional(),
       response: crewResponseSchema.optional(),
     }),
@@ -213,6 +259,16 @@ export const WORK_TOOL_REQUESTS = {
     request: asked({ cardId: z.string().min(1) }),
     response: toolTextSchema,
   },
+  /** A `tasks` read answered in the words it shows (`read-tasks.md`); an older home lacks it. */
+  "inf:work:read-tasks": {
+    tool: "tasks",
+    slot: "onReadTasks",
+    carries: ["read"],
+    effect: "read",
+    request: asked({ read: tasksReadSchema }),
+    response: toolTextSchema,
+  },
+  /** The whole rows behind a read, for a side without `read-tasks.md`. */
   "inf:work:tasks": {
     tool: "tasks",
     slot: "onQueryTasks",
@@ -233,10 +289,18 @@ export const WORK_TOOL_REQUESTS = {
         ids: z.array(z.string()).max(100).optional(),
         // Every project and its folder instead of tasks (`project-folders.md`).
         projects: z.boolean().optional(),
+        // What the Batches panel shows instead of tasks (`tasks-batches.md`).
+        batches: z.boolean().optional(),
         // With key: which tag names first_tag counts (`tasks-tag.md`).
         tag: z.string().optional(),
         // Only side-effect tasks, or none of them (`tasks-side-effect.md`).
         side_effect: z.boolean().optional(),
+        // A review window, in milliseconds (`review-window-reads.md`).
+        since: z.number().optional(),
+        until: z.number().optional(),
+        // Only tasks a marker or a marker prefix finds (`task-markers.md`).
+        marker: z.string().optional(),
+        marker_prefix: z.string().optional(),
       }),
     }),
     response: z.object({
@@ -255,8 +319,52 @@ export const WORK_TOOL_REQUESTS = {
           }),
         )
         .optional(),
+      // A line per fact, under its project and part (`tasks-batches.md`).
+      batches: z
+        .array(z.object({ project: z.string(), part: z.string(), text: z.string() }))
+        .optional(),
       order: z.array(z.string()).optional(),
+      // A review window's first page (`review-window-reads.md`).
+      summary: z.record(z.string(), z.unknown()).optional(),
     }),
+  },
+  /** The captain's own rounds in a review window (`review-window-reads.md`); an older home lacks it. */
+  "inf:work:conversation": {
+    tool: "conversation",
+    slot: "onReadConversation",
+    carries: ["input"],
+    effect: "read",
+    request: asked({
+      input: z.object({
+        since: z.number(),
+        until: z.number(),
+        before: z.object({ at: z.number(), id: z.string().max(200) }).optional(),
+        limit: z.number().int().min(1).max(100),
+      }),
+    }),
+    response: z.object({
+      rounds: z.array(z.record(z.string(), z.unknown())),
+      more: z.boolean(),
+    }),
+  },
+  /**
+   * sql: the home runs a crewmate's read-only query over the record's views
+   * on its agents' query process and answers the engine's rows, which the
+   * computer that runs work shows or writes with `--out` itself
+   * (`agent-sql.md`; docs/ui-plugins.md, "Agents' queries").
+   */
+  "inf:work:sql": {
+    tool: "sql",
+    slot: "onSql",
+    carries: ["input"],
+    effect: "read",
+    request: asked({
+      input: z.object({
+        query: z.string().min(1),
+        param: z.array(z.string()).max(SQL_LIMITS.params).optional(),
+      }),
+    }),
+    response: sqlAnswerSchema,
   },
   "inf:work:read-workflow": {
     tool: "read_workflow",
@@ -266,10 +374,18 @@ export const WORK_TOOL_REQUESTS = {
     request: asked({
       input: z.object({
         runId: z.number().int().positive(),
-        // Omitted for the run's short read, which saves the home's run watch (since 8.5).
+        // Every run of a read of several, `runId` the first (`read-many-runs.md`).
+        runIds: z.array(z.number().int().positive()).min(1).max(WORKFLOW_RUNS_A_READ).optional(),
+        // Omitted for the run's short read, which may save the home's run watch (since 8.5).
         jobId: z.number().int().positive().optional(),
         offset: z.number().int().positive().optional(),
         limit: z.number().int().min(1).max(500).optional(),
+        // Saves the job's whole log into task evidence (`save-job-log.md`).
+        save: z.boolean().optional(),
+        // Watches a running run that is not the task's own (`read-workflow-watch.md`).
+        watch: z.boolean().optional(),
+        // The branches the task created through this computer's git endpoint (`read-workflow-watch.md`).
+        created: z.array(z.string()).optional(),
       }),
     }),
     response: toolTextSchema,
@@ -303,6 +419,9 @@ export const WORK_TOOL_REQUESTS = {
         allowance: z.string().optional(),
         // A reword of a waiting write (`github-write-replaces.md`).
         replaces: z.string().optional(),
+        // Why a kept write is needed, and words to make standing (`github-write-reason.md`).
+        reason: z.string().optional(),
+        standing: z.string().optional(),
       }),
     }),
     response: toolTextSchema,
@@ -425,6 +544,8 @@ export const WORK_TOOL_REQUESTS = {
         action: z.string().min(1),
         input: z.record(z.string(), z.unknown()).optional(),
         reason: z.string().optional(),
+        /** `integration-call-replaces.md`. */
+        replaces: z.string().optional(),
       }),
     }),
     response: toolTextSchema,

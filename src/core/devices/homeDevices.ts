@@ -1,6 +1,7 @@
 import { stat } from "node:fs/promises";
 import { hostname, userInfo } from "node:os";
 import { join } from "node:path";
+import type { AwakeLine } from "@shared/awake";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import { joinedWithOnly } from "@shared/deviceAbilities";
 import { COMPUTER, HERE } from "@shared/deviceNames";
@@ -23,6 +24,7 @@ import type { FmEvent } from "@shared/events";
 import { overridePasses } from "@shared/holds";
 import { saidLine } from "@shared/i18n/said";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import type { SchedulerAnswer } from "@shared/loadScheduler";
 import {
   inviteKinds,
   NETWORK_KINDS,
@@ -30,10 +32,12 @@ import {
   remoteAllowed,
   someRemoteAllowed,
 } from "@shared/remoteAccess";
-import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { ComputerResourcesView } from "@shared/resources";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import { interfacesFromAddresses } from "../connection/addresses";
+import { LOAD_SCHEDULER } from "../connection/cardCompatibility";
+import { listsChange } from "../connection/contractChanges";
+import type { CoreServices } from "../coreServices";
 import type { CoreEventSink } from "../events";
 import type { StepRunner } from "../freeze/passSteps";
 import { appLauncher } from "../helper/launcher";
@@ -42,41 +46,53 @@ import { joinFailedBeside } from "../homeMove/joinHere";
 import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
+import { owesRebuild } from "../orchestrator/owedRebuild";
+import { SettingPressCards } from "../orchestrator/settingPressCards";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
 import type { AppPaths } from "../paths";
-import { ComputerLoads, placedPriorities } from "../placed/computerLoads";
-import { ComputerResourceFeed } from "../placed/computerResourceFeed";
+import { ComputerLoads, placedPriorities, placedRebuilds } from "../placed/computerLoads";
+import { ComputerResourceFeed, crewAtWork } from "../placed/computerResourceFeed";
 import { ComputerResources } from "../placed/computerResources";
+import { guardsCrewPrograms } from "../placed/crewPrograms";
+import { startCrewWatch } from "../placed/crewWatch";
 import { diskPausesAt } from "../placed/diskPauses";
 import type { DiskComputerSample } from "../placed/diskWarning";
+import { downloadsFolder, nobodyHere } from "../placed/downloadPresence";
 import {
   fseventsdHelperPath,
   readAutoRestart,
   withAutomatic,
 } from "../placed/fseventsdAutoRestart";
 import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fseventsdReading";
+import { GraphicsReader } from "../placed/graphicsReader";
+import { type ProgramMemory, readLargestPrograms } from "../placed/largestPrograms";
 import { LoadLine } from "../placed/loadLine";
+import { placesDueOn, placesHeld, takesPlaces } from "../placed/movedPlaces";
+import { NetworkWatch } from "../placed/networkWatch";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { physicalComputerId } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { SCHEDULER_FILE, SchedulerSwitches } from "../placed/schedulerSwitches";
+import type { ShellGroups } from "../placed/shellGroups";
+import { stayOn } from "../placed/stays";
 import { WorkDevices } from "../placed/workDevices";
-import { hostPlatform, thisDeviceSystem } from "../platform";
+import { hostPlatform } from "../platform";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
-import {
-  AppDataWatch,
-  runPrivacyLog,
-  SYSTEM_LOG,
-  systemProcessReader,
-  taskOfProcess,
-} from "../privacy/appDataWatch";
+import { startCaptureWatch } from "../privacy/captureWatch";
+import { privacyLogHere, type TaskPlace } from "../privacy/privacyLog";
+import { startQuestionWatch } from "../privacy/questionWatch";
 import { restClock } from "../restClock";
+import { namedToKeepCopy } from "../standby/named";
 import type { StandIns } from "../standIns";
+import type { TaskRecord } from "../storage/taskRecords";
+import { resolveTailscaleBinary } from "../tailscale/binary";
 import { keptLoadRunOf } from "../tasks/keptLoadRuns";
-import { movingOffLine } from "../tasks/movingOffLine";
-import type { TaskService } from "../tasks/taskService";
+import type { KeptRunning } from "../tasks/keptRunning";
+import { homeLineLeaves, movingOffLine } from "../tasks/movingOffLine";
+import { TaskService } from "../tasks/taskService";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
-import { linuxUpdateCommand, readLinuxInstallation } from "../update/linuxInstall";
+import { linuxUpdateCommand } from "../update/linuxInstall";
 import { findOnPath } from "../userBin";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { announcedFor, dnsSdAnnounceArgs, HomeAnnouncement } from "./announce";
@@ -89,14 +105,15 @@ import { DeviceSignIns, type DeviceSignInsOptions } from "./deviceSignIns";
 import { DeviceUpdateNudge } from "./deviceUpdateNudge";
 import { thisDeviceUser } from "./deviceUser";
 import { runDnsSd, runDnsSdHeld, SYSTEM_DNS_SD } from "./dnsSd";
-import { type FarBuild, FarBuilds } from "./farBuilds";
+import type { FarBuild } from "./farBuilds";
+import { farBuildsHere } from "./farBuildsHere";
 import { farSystemNamed } from "./farSystems";
-import { ownFirewallLook } from "./firewall";
-import { appBundleOf, joinCommand } from "./joinCommand";
+import { ownBrowserFirewallLook, ownFirewallLook } from "./firewall";
+import { joinCommand } from "./joinCommand";
+import { MacQuestions } from "./macQuestions";
 import { NearbyMacs } from "./nearby";
 import { DevicePairing } from "./pairing";
-import { PhoneDoor } from "./phoneDoor";
-import { PublishedBuilds, standInTapFetch } from "./publishedBuilds";
+import { PhoneDoor, sayDoorClosed } from "./phoneDoor";
 import { RemoteLogin } from "./remoteLogin";
 import { ResetFarewells, removeThereOverSsh } from "./resetFarewells";
 import { pauseTasksFor } from "./saveThere";
@@ -115,6 +132,8 @@ import { runWindowsDnsSd } from "./windowsDnsSd";
  * (`attachCrew`).
  */
 export type HomeDevices = {
+  /** This computer's own identity, or its hostname where none is read; the paired browsers' record keeps the same. */
+  computer: string | null;
   /**
    * The computers that run work for this home (docs/helper.md, "Holding a
    * conversation"): the connection reaches them once the shell attaches it,
@@ -122,7 +141,37 @@ export type HomeDevices = {
    */
   work: WorkDevices;
   loadLine: LoadLine;
+  /** Takes a resource reading here, for a task container waiting in that line (`computerEnvironments`). */
+  sampleHere: () => Promise<unknown>;
+  /**
+   * Each computer's System resource scheduler (docs/heavy-runs.md, "When the
+   * scheduler is off"): null is this computer. `set` is the captain's click,
+   * refused as `waiting` while turning off finds runs waiting and
+   * `startWaiting` is not given.
+   */
+  scheduler: {
+    isOn: (computerId: string | null) => boolean;
+    /**
+     * Whether a task there may have the load command: always where the line is
+     * on, and where it is off only on a computer that reads the switch, since
+     * an older one would keep its line on (`load-scheduler.md`).
+     */
+    grantsLoad: (computerId: string) => boolean;
+    set: (
+      computerId: string | null,
+      on: boolean,
+      startWaiting?: boolean,
+    ) => Promise<SchedulerAnswer>;
+    /** Whether the switches could be read, so one may turn. */
+    canTurn: () => boolean;
+    /** How many runs wait in a computer's line now, as `set` counts them. */
+    waiting: (computerId: string | null) => number;
+  };
+  /** Stops the crew memory watch the line reads on Linux and Windows (`startCrewWatch`); the home calls it as it quits. */
+  stopCrewWatch: () => void;
   computerResources: ComputerResources;
+  /** The programs holding the most memory on this computer, for the freeze recorder's memory record. */
+  largestPrograms: () => Promise<ProgramMemory[] | null>;
   computerLoads: ComputerLoads;
   /** Pairing: the one writer over userData/devices, and the connection's pairing seam. */
   pairing: DevicePairing;
@@ -151,7 +200,7 @@ export type HomeDevices = {
   nearbyMacs: NearbyMacs;
   homeAnnouncement: HomeAnnouncement;
   stopPhoneDoor: () => void;
-  privacyWatch: AppDataWatch | null;
+  macQuestions: MacQuestions;
   /** Each computer that runs work signing in to its own subscriptions. */
   signIns: DeviceSignIns;
   /** A computer connected on an older Firstmate takes no new work: answered by Your devices. */
@@ -176,7 +225,11 @@ export type HomeDevices = {
     accountSignInEnded?: (deviceId: string, accountId: string) => void,
   ) => void;
   /** Your devices and each computer's setup and update cards, once the supervisor holds the stack. */
-  attachCrew: (crew: DevicesCrew) => { computers: Computers; setup: DeviceSetup };
+  attachCrew: (crew: DevicesCrew) => {
+    computers: Computers;
+    deviceSetup: DeviceSetup;
+    settingPress: SettingPressCards;
+  };
 };
 
 /** What Your devices and the devices' cards read of the crew. */
@@ -190,14 +243,35 @@ export type DevicesCrew = {
     | "moves"
     | "observeRequiredActionDevice"
     | "holdRules"
+    | "hostOps"
+    | "organizationWaits"
   >;
+  keptRunning: Pick<KeptRunning, "list">;
   placed: Pick<PlacedSessions, "bringHome">;
   repos: RepoRegistry;
   ticker: Ticker;
+  /**
+   * Staying awake: each computer's row line, and where crewmates work now,
+   * turns and background work (`crewWorkDevices`), which the resource feed follows.
+   */
+  awake?: {
+    line(deviceId: string): AwakeLine | undefined;
+    crewWork(): (string | null)[];
+  };
 };
 
 export async function startHomeDevices(options: {
-  host: Pick<HostCapabilities, "app" | "resourceMemory" | "diskDiscovery">;
+  /** This computer's own name (`ownComputerName`), which a name chosen for it in Devices replaces. */
+  ownName: string;
+  host: Pick<
+    HostCapabilities,
+    | "app"
+    | "resourceMemory"
+    | "someoneUsing"
+    | "diskDiscovery"
+    | "graphicsProcess"
+    | "networkReader"
+  >;
   paths: Pick<
     AppPaths,
     "userData" | "devicesDir" | "phoneDoorDir" | "crewmatesDir" | "worktreesDir"
@@ -209,6 +283,10 @@ export async function startHomeDevices(options: {
   /** Whether an enabled runbook offers the file change service watch (`FSEVENTSD_WATCH_OFFER`). */
   fseventsdWatched?: () => boolean;
   tasks: TaskService;
+  /** Each project's batch line, which says whose approved change waits for a rebuild (`owesRebuild`). */
+  repos: Pick<RepoRegistry, "get" | "onBatch">;
+  /** The crewmates' shells this Mac started, by process group (`shellGroupsOf`). */
+  shellGroups: Pick<ShellGroups, "of" | "follow">;
   emit: CoreEventSink;
   broadcastEvent: (event: FmEvent) => void;
   /** The ids this Mac's rail protects for a provider: a computer's Codex and Grok lists are judged by it. */
@@ -217,6 +295,8 @@ export async function startHomeDevices(options: {
   laid?: DeviceSignInsOptions["laid"];
   /** The board's presentation refresh, set up with the crew. */
   scheduleWorkPresentation: () => void;
+  /** Whether someone is at any connected window or phone (`SomeoneHere.anywhere`), which a download here gives way to. */
+  someoneAnywhere: () => boolean;
   /** Times the heavy-run line's and resource feed's timers for the freeze recorder (`PassSteps.run`). */
   step?: StepRunner;
   /** This run's build when `pnpm dev`'s starter started it (`starterBuild`); absent otherwise. */
@@ -231,65 +311,143 @@ export async function startHomeDevices(options: {
   const networkClosed = () => !someRemoteAllowed(options.policy.current().effective, NETWORK_KINDS);
   const workClosed = () => !remoteAllows("work-computers");
   const packaged = host.app.packaged;
-  const workDevices = new WorkDevices();
+  // Every order about a task names the stay it is about (docs/helper.md, "A task's stay").
+  const workDevices = new WorkDevices({
+    stayFor: (deviceId, task, landing) => stayOn(tasks, task, deviceId, landing),
+    door: (task) => tasks.stays.door(task, "working-copy-order"),
+  });
   const loadOverridden = (taskId: string): boolean => {
     const delivery = tasks.get(taskId)?.delivery;
     return overridePasses(delivery, "load-line", delivery?.headSha);
   };
   // A move waiting for its safe pause takes the task's waiting runs out of
   // the line it leaves (docs/heavy-runs.md, "A task that moves").
+  // Task programs under one memory ceiling: in groups on Linux (docs/helper.md), in
+  // one crew job on Windows (docs/windows.md).
+  const crewWatch = startCrewWatch({
+    isolated: standIns.isolatedResources === true,
+    crewFile: join(paths.userData, "load", "crew-jobs.json"),
+  });
+  const privacyLog = privacyLogHere(standIns.privacyLog);
+  /** The live tasks this Mac runs, by working copy. */
+  const taskPlaces = (): TaskPlace[] =>
+    tasks
+      .list()
+      .filter(
+        (record) =>
+          record.status === "active" &&
+          !record.deviceId &&
+          record.workspaceState === "present" &&
+          Boolean(record.worktreeDir),
+      )
+      .map((record) => ({ taskId: record.id, dir: record.worktreeDir }));
+  // Bound once the feed exists: with no crewmate mid-turn and no screen reading, nothing else would tell the task.
+  let tellWatched = () => {};
+  const captureWatch = privacyLog
+    ? startCaptureWatch({
+        log: privacyLog,
+        shellGroups: options.shellGroups,
+        places: taskPlaces,
+        onStop: () => tellWatched(),
+      })
+    : undefined;
+  const questionWatch = privacyLog
+    ? startQuestionWatch({
+        log: privacyLog,
+        shellGroups: options.shellGroups,
+        places: taskPlaces,
+        someoneUsing: host.someoneUsing,
+        changed: () => tellWatched(),
+      })
+    : undefined;
+  // Made once the list of computers is read, which the update rule reads (`SchedulerSwitches`).
+  let schedulerSwitches: SchedulerSwitches | undefined;
+  const rebuildOwed = (record: TaskRecord | undefined) =>
+    owesRebuild(record, (repoId) => options.repos.get(repoId)?.batch);
   const loadLine = new LoadLine({
     stateFile: join(paths.userData, "load", "holds.json"),
+    scheduler: () => schedulerSwitches?.isOn(null) ?? true,
+    crewCeiling: crewWatch.ceiling,
+    crew: crewWatch.crew,
+    ...(captureWatch ? { captureStops: captureWatch.reading } : {}),
+    ...(questionWatch ? { privacyWaits: questionWatch.reading } : {}),
     overridden: loadOverridden,
-    moving: (taskId) => movingOffLine(tasks, RUNS_ON_THIS_MAC).includes(taskId),
-    // Waiting runs start by their task's priority, then join time (docs/heavy-runs.md).
+    downloads: {
+      relay: () => resolveTailscaleBinary(host.app),
+      away: () => nobodyHere(host.someoneUsing?.(), options.someoneAnywhere()),
+    },
+    ...homeLineLeaves(tasks),
+    // Waiting runs start by their task's priority, an owed rebuild after urgent (docs/heavy-runs.md).
     priority: (taskId) => tasks.get(taskId)?.priority,
+    rebuildOwed: (taskId) => rebuildOwed(tasks.get(taskId)),
+    // A place an app restart ended goes when its task closes (docs/heavy-runs.md).
+    closed: (taskId) => {
+      const record = tasks.get(taskId);
+      return record !== undefined && TaskService.isClosed(record);
+    },
     changed: () => tasks.invalidatePresentation("load-line"),
+    owners: { shells: (group) => options.shellGroups.of(group) },
     ...(options.step ? { step: options.step } : {}),
+  });
+  guardsCrewPrograms({ shellGroups: options.shellGroups, loadLine });
+  const localResources = new ResourceSampler({
+    ...(host.someoneUsing ? { someoneUsing: host.someoneUsing } : {}),
+    ...(host.resourceMemory
+      ? { memory: () => host.resourceMemory?.({ lineHoldsRun: () => loadLine.active }) ?? null }
+      : {}),
+    fseventsd: standIns.fseventsdFixture
+      ? fseventsdFixture(standIns.fseventsdFixture)
+      : standIns.isolatedResources
+        ? undefined
+        : fseventsdSampler(
+            withAutomatic(readFseventsd, () => readAutoRestart(fseventsdHelperPath(host.app))),
+          ),
+    processes: readProcessPass,
+    ...(host.graphicsProcess ? { graphics: new GraphicsReader(host.graphicsProcess) } : {}),
+    ...(host.networkReader
+      ? {
+          network: new NetworkWatch({
+            reader: host.networkReader(),
+            relayFolder: downloadsFolder(join(paths.userData, "load", "holds.json")),
+            away: () => nobodyHere(host.someoneUsing?.(), options.someoneAnywhere()),
+          }),
+        }
+      : {}),
+    disk: {
+      pauses: diskPausesAt(paths.userData),
+      discovery: host.diskDiscovery,
+      freeBytes: standIns.diskFreeBytes,
+      roots: [
+        { path: paths.userData, location: { kind: "app-data" } },
+        { path: paths.crewmatesDir, location: { kind: "task-area" } },
+        { path: paths.worktreesDir, location: { kind: "work-area" } },
+      ],
+      tasks: () =>
+        tasks
+          .listActive()
+          .filter((record) => !record.deviceId)
+          .map((record) => {
+            const root = join(paths.crewmatesDir, record.id);
+            return {
+              taskId: record.id,
+              key: record.key,
+              root,
+              temp: join(root, TEMP_DIR_NAME),
+              evidence: join(root, "evidence"),
+              ...(record.worktreeDir && record.workspaceState === "present"
+                ? { work: record.worktreeDir }
+                : {}),
+            };
+          }),
+    },
+    repeat: restClock.every,
+    observed: (observation, processes, started, window, cpuWindow) =>
+      loadLine.observe(observation, processes, started, window, cpuWindow),
+    diskObserved: (disk) => loadLine.observeDisk(disk),
   });
   const computerResources = new ComputerResources({
     work: workDevices,
-    local: new ResourceSampler({
-      ...(host.resourceMemory
-        ? { memory: () => host.resourceMemory?.({ lineHoldsRun: () => loadLine.active }) ?? null }
-        : {}),
-      fseventsd: standIns.fseventsdFixture
-        ? fseventsdFixture(standIns.fseventsdFixture)
-        : standIns.isolatedResources
-          ? undefined
-          : fseventsdSampler(
-              withAutomatic(readFseventsd, () => readAutoRestart(fseventsdHelperPath(host.app))),
-            ),
-      processes: readProcessPass,
-      disk: {
-        pauses: diskPausesAt(paths.userData),
-        discovery: host.diskDiscovery,
-        roots: [
-          { path: paths.userData, location: { kind: "app-data" } },
-          { path: paths.crewmatesDir, location: { kind: "task-area" } },
-          { path: paths.worktreesDir, location: { kind: "work-area" } },
-        ],
-        tasks: () =>
-          tasks
-            .listActive()
-            .filter((record) => !record.deviceId)
-            .map((record) => {
-              const root = join(paths.crewmatesDir, record.id);
-              return {
-                taskId: record.id,
-                root,
-                temp: join(root, TEMP_DIR_NAME),
-                evidence: join(root, "evidence"),
-                ...(record.worktreeDir && record.workspaceState === "present"
-                  ? { work: record.worktreeDir }
-                  : {}),
-              };
-            }),
-      },
-      repeat: restClock.every,
-      observed: (observation, processes, started, window, cpuWindow) =>
-        loadLine.observe(observation, processes, started, window, cpuWindow),
-    }),
+    local: localResources,
     fseventsd: options.fseventsdWatched,
   });
   const computerLoads = new ComputerLoads({
@@ -300,14 +458,33 @@ export async function startHomeDevices(options: {
     overrides: (computerId) => tasks.passingOverridesForComputer(computerId, "load-line"),
     moving: (computerId) => movingOffLine(tasks, computerId),
     priority: (taskId) => tasks.get(taskId)?.priority,
-    priorities: (computerId) => placedPriorities(tasks.listLive(), computerId),
+    priorities: (computerId) => placedPriorities(tasks, computerId),
+    rebuildOwed: (taskId) => rebuildOwed(tasks.get(taskId)),
+    rebuilds: (computerId) => placedRebuilds(tasks, computerId, rebuildOwed),
     // A run that left any line is kept on its task once (docs/heavy-runs.md, "A run that ended").
     ended: (computerId, runs, at) =>
       tasks.keepLoadRuns(
         runs.map((run) => ({ taskId: run.taskId, run: keptLoadRunOf(run, computerId, at) })),
       ),
+    // A run that left a line for its task's move takes its place back where the
+    // move ended (docs/heavy-runs.md, "A task that moves").
+    places: {
+      due: (computerId) => placesDueOn(tasks, computerId, Date.now()),
+      held: (ids) => placesHeld(tasks, ids),
+      takes: (computerId) => takesPlaces(workDevices.version(computerId)?.changes),
+    },
+    scheduler: {
+      on: (computerId) =>
+        !schedulerSwitches || schedulerSwitches.undecided(computerId)
+          ? undefined
+          : schedulerSwitches.isOn(computerId),
+      heard: (computerId, holdsRun) => {
+        if (schedulerSwitches?.heard(computerId, holdsRun)) devicesChanged();
+      },
+    },
   });
   computerLoads.follow(tasks);
+  computerLoads.followBatches(options.repos);
   // Made once the supervisor holds the stack (`attachCrew`).
   let computers: Computers | undefined;
   let deviceSetup: DeviceSetup | undefined;
@@ -340,6 +517,7 @@ export async function startHomeDevices(options: {
     );
   const computer = (await physicalComputerId()) ?? (hostname() || null);
   const firewall = ownFirewallLook();
+  const browserFirewall = ownBrowserFirewallLook();
   const devices = new DevicePairing({
     dir: paths.devicesDir,
     remoteAccessDisabled,
@@ -363,6 +541,7 @@ export async function startHomeDevices(options: {
     // A Linux or Windows home says when its own firewall may keep devices
     // out (docs/devices.md, "A home's firewall"); a Mac's asks its person.
     ...(firewall ? { firewall } : {}),
+    ...(browserFirewall ? { browserFirewall } : {}),
     // A Windows PC's own ssh keeps no control connection, which adding by an address needs.
     ...(hostPlatform() === "win32" ? { addsByAddress: false as const } : {}),
     // One feed line when a device joins, or finds this Mac again; it names
@@ -391,6 +570,18 @@ export async function startHomeDevices(options: {
         kind: device.kind,
       }),
   });
+  schedulerSwitches = await SchedulerSwitches.open({
+    path: join(paths.userData, "load", SCHEDULER_FILE),
+    homeBusy: () => loadLine.holdsRun(),
+    computers: () =>
+      devices
+        .list()
+        .filter((device) => deviceRunsWork(device.kind))
+        .map((device) => device.id),
+  });
+  const switches = schedulerSwitches;
+  // Turns alone until the crew is attached, which adds its background work.
+  let crewWork: () => (string | null)[] = () => tasks.workingDevices();
   const computerResourceFeed = new ComputerResourceFeed({
     resources: computerResources,
     idleDisk: {
@@ -399,7 +590,8 @@ export async function startHomeDevices(options: {
       repeat: restClock.every,
     },
     computers: () => [
-      { computerId: null, label: HERE.This },
+      // Named on every screen, its own window's included: each window draws the same readings.
+      { computerId: null, label: devices.names.own() ?? options.ownName },
       ...devices
         .list()
         .filter((device) => deviceRunsWork(device.kind))
@@ -410,18 +602,19 @@ export async function startHomeDevices(options: {
     ],
     onComputers: (listener) => devices.subscribe(listener),
     onWork: (listener) => tasks.onChange(() => listener()),
-    // Asked on every resource tick and task change, so it never composes the
-    // whole task history to learn whether one task is active.
-    working: () => loadLine.active || tasks.hasStatus("active"),
+    // Asked on every resource tick and task change, so it reads where crew
+    // work goes on without composing a task record.
+    working: () => crewAtWork({ workDevices: () => crewWork() }, loadLine, computerLoads),
     load: (computerId) => computerLoads.read(computerId),
     refreshLoad: (computerId) => computerLoads.refresh(computerId),
     onContact: (listener) => workDevices.onWorkDevice(listener),
-    emit: (view) => {
-      emit("inf:computers:resources", view);
-      observePressure(view);
+    emit: (drawn, current) => {
+      emit("inf:computers:resources", drawn);
+      observePressure(current);
     },
     ...(options.step ? { step: options.step } : {}),
   });
+  tellWatched = () => void computerResourceFeed.read();
   if (standIns.networkName) {
     devices.noteNetworkName(standIns.networkName);
   } else {
@@ -432,39 +625,14 @@ export async function startHomeDevices(options: {
   }
   // The app a command on another Mac gets from this one, and how another
   // user on this Mac starts this one (docs/devices.md, "Joining by a command").
-  const appBundle = appBundleOf({
-    packaged,
-    executable: process.execPath,
-    env: process.env,
-    // An installed Linux app sends itself whole only as the AppImage it runs from.
-    appImage:
-      packaged && hostPlatform() === "linux"
-        ? (readLinuxInstallation({
-            chip: process.arch,
-            resourcesDir: host.app.resourcesDir,
-            execPath: process.execPath,
-            env: process.env,
-          }).appImage ?? null)
-        : null,
-  });
   const flavor = host.app.flavor ?? (packaged ? "release" : "dev");
-  // The Firstmate a computer of another system gets from this one
-  // (docs/devices.md, "Infinitary for another system"): this app's own when it
-  // suits, else the one published for that system at this version. Only an
-  // installed release reads the public tap; a development run reads a
-  // stand-in tap a test names, or none, and so keeps link pairing.
-  const tapStandIn = standIns.publishedTap;
-  const farBuilds = new FarBuilds({
-    own: () => appBundle,
-    published:
-      (packaged && flavor === "release") || tapStandIn
-        ? new PublishedBuilds({
-            version: host.app.version,
-            dir: join(paths.devicesDir, "builds"),
-            ...(tapStandIn ? { fetchImpl: standInTapFetch(tapStandIn) } : {}),
-          })
-        : null,
-    chip: thisDeviceSystem().chip ?? null,
+  const { appBundle, builds: farBuilds } = farBuildsHere({
+    packaged,
+    flavor,
+    version: host.app.version,
+    resourcesDir: host.app.resourcesDir,
+    standIns,
+    dir: join(paths.devicesDir, "builds"),
   });
   const farBuild: HomeDevices["farBuild"] = async (system, chip, kind) => {
     // A Windows PC whose work keeps its own copy asks for the Windows zip.
@@ -627,6 +795,7 @@ export async function startHomeDevices(options: {
     flavor,
     appBundle: () => appBundle,
     builds: farBuilds,
+    ...(standIns.farConnectionPort ? { farConnectionPort: standIns.farConnectionPort } : {}),
     version: host.app.version,
     listening: () => workDevices.settled(),
     inReach: (deviceId) => workDevices.inReach(deviceId),
@@ -653,6 +822,7 @@ export async function startHomeDevices(options: {
   const avahiBrowse =
     !dnsSd && hostPlatform() === "linux" ? findOnPath("avahi-browse", hostEnv()) : undefined;
   const nearbyMacs = new NearbyMacs({
+    macPermission: Boolean(dnsSd),
     remoteAccessDisabled: workClosed,
     run: dnsSd ? runDnsSd(dnsSd) : hostPlatform() === "win32" ? runWindowsDnsSd() : null,
     avahi: avahiBrowse ? runDnsSd(avahiBrowse) : null,
@@ -697,7 +867,18 @@ export async function startHomeDevices(options: {
   let phoneDoor: PhoneDoor | undefined;
   let opening: Promise<void> | undefined;
   let doorStopped = false;
+  // One write at a time, each reading the rule as it starts, so the last one leaves it as it is.
+  let saying = Promise.resolve();
+  const sayClosed = () => {
+    saying = saying
+      .then(() => sayDoorClosed(paths.phoneDoorDir, networkClosed() && !doorStopped))
+      .catch((error: unknown) => {
+        // Another computer that asks then hears only that Infinitary here is too old.
+        console.warn(`[devices] could not say the door is closed: ${String(error)}`);
+      });
+  };
   const followDoor = () => {
+    sayClosed();
     if (networkClosed() || doorStopped) {
       phoneDoor?.close();
       phoneDoor = undefined;
@@ -738,34 +919,16 @@ export async function startHomeDevices(options: {
     stopDiscoveryPolicy();
     void followDoor();
   };
-  // The privacy watch: macOS's own log reader, or a development run's
-  // stand-in for it, so a test never reads this Mac's own privacy log
-  // (docs/macos-privacy.md). It finds a task by the working copy its
-  // process works in, among the live tasks this Mac runs.
-  const privacyLog = standIns.privacyLog || (hostPlatform() === "darwin" ? SYSTEM_LOG : undefined);
-  const privacyWatch = privacyLog
-    ? new AppDataWatch({
-        run: runPrivacyLog(privacyLog),
-        self: process.pid,
-        findTask: (pid) =>
-          taskOfProcess(pid, {
-            reader: systemProcessReader,
-            self: process.pid,
-            places: tasks
-              .list()
-              .filter(
-                (record) =>
-                  record.status === "active" &&
-                  !record.deviceId &&
-                  record.workspaceState === "present" &&
-                  Boolean(record.worktreeDir),
-              )
-              .map((record) => ({ taskId: record.id, dir: record.worktreeDir })),
-          }),
-        note: (taskId, text, facts) => tasks.noteProgress(taskId, text, "host", undefined, facts),
-      })
-    : null;
-  privacyWatch?.start();
+  const macQuestions = new MacQuestions({
+    here: questionWatch,
+    ownLabel: () => devices.names.own() ?? options.ownName,
+    devices: () => devices.list(),
+    loads: computerLoads,
+    work: workDevices,
+    livePeer: (deviceId) => devices.packageUpdatePeer(deviceId),
+    task: (taskId) => tasks.get(taskId),
+    read: () => tellWatched(),
+  });
   // Each computer that runs work signing in to its own subscriptions: what
   // Settings -> Intelligence draws, and what a task there is routed among.
   const deviceSignIns = new DeviceSignIns({
@@ -782,10 +945,47 @@ export async function startHomeDevices(options: {
     updatingOf: (deviceId) => computers?.updatingOf(deviceId) === true,
     restartingOf: (deviceId) => computers?.restartingOf(deviceId) === true,
   });
+  const scheduler: HomeDevices["scheduler"] = {
+    isOn: (computerId) => switches.isOn(computerId),
+    canTurn: () => switches.canTurn(),
+    waiting: (computerId) => computerLoads.runsWaiting(computerId),
+    grantsLoad: (computerId) =>
+      switches.grantsLoad(
+        computerId,
+        listsChange(workDevices.version(computerId)?.changes, LOAD_SCHEDULER),
+      ),
+    set: async (computerId, on, startWaiting) => {
+      if (
+        computerId !== null &&
+        !devices.list().some((device) => device.id === computerId && deviceRunsWork(device.kind))
+      )
+        return { ok: false, refused: "unknown" };
+      if (!switches.canTurn()) return { ok: false, refused: "unreadable" };
+      if (!on && !startWaiting && switches.isOn(computerId)) {
+        const waiting = computerLoads.runsWaiting(computerId);
+        if (waiting > 0) return { ok: false, refused: "waiting", waiting };
+      }
+      await switches.set(computerId, on);
+      // Each waiting run's held claim hears its start from this pass, or from the order's answer there.
+      if (computerId === null) loadLine.reconsider();
+      else void computerLoads.refresh(computerId, true);
+      devicesChanged();
+      return { ok: true };
+    },
+  };
   return {
+    computer,
     work: workDevices,
     loadLine,
+    sampleHere: () => localResources.readAgain(),
+    scheduler,
+    stopCrewWatch: () => {
+      crewWatch.stop();
+      captureWatch?.stop();
+      questionWatch?.stop();
+    },
     computerResources,
+    largestPrograms: () => readLargestPrograms(() => localResources.programTasks()),
     computerLoads,
     pairing: devices,
     computerResourceFeed,
@@ -800,7 +1000,7 @@ export async function startHomeDevices(options: {
     nearbyMacs,
     homeAnnouncement,
     stopPhoneDoor,
-    privacyWatch,
+    macQuestions,
     signIns: deviceSignIns,
     takesNoWorkUntilUpdated: (deviceId) => computers?.takesNoWorkUntilUpdated(deviceId) === true,
     updatingOf: (deviceId) => computers?.updatingOf(deviceId) === true,
@@ -814,7 +1014,8 @@ export async function startHomeDevices(options: {
       onDeviceSignIns = changed;
       if (accountSignInEnded) onAccountSignInEnded = accountSignInEnded;
     },
-    attachCrew: ({ supervisor, placed, repos, ticker }) => {
+    attachCrew: ({ supervisor, placed, keptRunning, repos, ticker, awake }) => {
+      if (awake) crewWork = () => awake.crewWork();
       // Written only at the start, before the record opens (`joinWorkHere`), so read once.
       const joinFailedId = joinFailedBeside(paths.userData, (id) => devices.keyPinOf(id)) ?? null;
       // Your devices, and Remove for a computer that runs work (docs/devices.md).
@@ -825,6 +1026,9 @@ export async function startHomeDevices(options: {
         tasks,
         repos,
         stopTasks: (deviceId) => supervisor.sessions.stopTasksOn(deviceId),
+        ...(awake ? { awake: (deviceId: string) => awake.line(deviceId) } : {}),
+        scheduler: (deviceId: string) => switches.isOn(deviceId),
+        ...(options.step ? { step: options.step } : {}),
         runsOnMoved: (taskId) => supervisor.placement.runsOnChanged(taskId),
         bringHome: (deviceId) => placed.bringHome(deviceId),
         // Carry its tasks on (docs/devices.md, "Joined again"): the captain's
@@ -939,9 +1143,7 @@ export async function startHomeDevices(options: {
             );
           const ids: (string | null)[] = macs.map((mac) => mac.id);
           if (hostPlatform() === "darwin") ids.push(null);
-          void Promise.all(ids.map((id) => computerResources.refresh(id))).then(() =>
-            observePressure(computerResourceFeed.snapshot()),
-          );
+          void computerResourceFeed.readAtRest(ids).then((view) => observePressure(view));
         });
       }
       ticker.register("device-reach", TICK_PERIOD_MS, () => {
@@ -983,12 +1185,14 @@ export async function startHomeDevices(options: {
         broadcastEvent,
         forgeNeeded: (deviceId, forgeHost, repo) =>
           supervisor.placement.projectForgeSignInNeeded(deviceId, forgeHost, repo),
-        forgeReady: (deviceId, forgeHost) =>
+        forgeReady: (deviceId, forgeHost, accounts) => {
+          void supervisor.organizationWaits.recheck({ computerId: deviceId });
           void supervisor.placement
-            .resumeDeviceForgeSignInTasks(deviceId, forgeHost)
+            .resumeDeviceForgeSignInTasks(deviceId, forgeHost, accounts)
             .catch((caught: unknown) => {
               console.warn("[crew] a held task's start after a computer's sign-in failed:", caught);
-            }),
+            });
+        },
       });
       deviceSetup = setup;
       repos.onRunsOn((repo) => setup.runsOnChanged(repo));
@@ -1043,7 +1247,69 @@ export async function startHomeDevices(options: {
         addedSaid = added;
         void workDevices.tellRoutes();
       });
-      return { computers: list, setup };
+      const settingPress = new SettingPressCards({
+        facts: {
+          devices: () => list.list(),
+          homeName: () => devices.names.own() ?? options.ownName,
+          abilitiesUnreadable: () => devices.abilitiesUnreadable(),
+          keepsCopy: (id) => namedToKeepCopy(paths.devicesDir, id),
+          scheduler,
+          keptJobs: () => keptRunning.list().jobs,
+        },
+        raise: (card, note) => supervisor.cards.hostCards.raiseHostCard(card, note),
+      });
+      supervisor.hostOps.setSettingPress(settingPress);
+      return { computers: list, deviceSetup: setup, settingPress };
     },
+  };
+}
+
+/** The devices owners a client-facing dispatcher reaches, under the names the shell reads them by. */
+export function homeDeviceServices(
+  home: HomeDevices,
+): Pick<
+  CoreServices,
+  | "devices"
+  | "workDevices"
+  | "deviceSignIns"
+  | "computerResources"
+  | "computerResourceFeed"
+  | "computerLoads"
+  | "loadLine"
+  | "loadScheduler"
+  | "sshConnections"
+  | "resetFarewells"
+  | "remoteLogin"
+  | "inviteDevice"
+  | "appBundle"
+  | "farBuild"
+  | "cardAdds"
+  | "nearbyMacs"
+  | "homeAnnouncement"
+  | "macQuestions"
+  | "stopPhoneDoor"
+  | "stopCrewWatch"
+> {
+  return {
+    devices: home.pairing,
+    workDevices: home.work,
+    deviceSignIns: home.signIns,
+    computerResources: home.computerResources,
+    computerResourceFeed: home.computerResourceFeed,
+    computerLoads: home.computerLoads,
+    loadLine: home.loadLine,
+    loadScheduler: home.scheduler,
+    sshConnections: home.sshConnections,
+    resetFarewells: home.resetFarewells,
+    remoteLogin: home.remoteLogin,
+    inviteDevice: home.inviteDevice,
+    appBundle: () => home.appBundle,
+    farBuild: home.farBuild,
+    cardAdds: home.cardAdds,
+    nearbyMacs: home.nearbyMacs,
+    homeAnnouncement: home.homeAnnouncement,
+    macQuestions: home.macQuestions,
+    stopPhoneDoor: home.stopPhoneDoor,
+    stopCrewWatch: home.stopCrewWatch,
   };
 }

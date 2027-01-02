@@ -1,19 +1,16 @@
 import { execFile } from "node:child_process";
 import { generateKeyPairSync } from "node:crypto";
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { basename, delimiter, join } from "node:path";
+import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { expect, type Locator, test } from "@playwright/test";
 import { decode } from "@toon-format/toon";
 import { hostEnv } from "../../src/core/hostEnv";
 import { SECRETS_COMMAND, type UseReceipt } from "../../src/core/secrets/requests";
 import { secretName } from "../../src/shared/secretNames";
-import {
-  SECRET_APPROVAL_CARD_WORDS,
-  SECRET_ASK_CARD_WORDS,
-  SECRETS_WORDS,
-} from "../../src/shared/secrets";
+import { SECRET_ASK_CARD_WORDS, SECRETS_WORDS } from "../../src/shared/secrets";
 import { scratchDir } from "../helpers/scratchDirs";
+import { askTitle, pressAllow } from "./allowMenu";
 import { regionShot } from "./pictures";
 import { savedText } from "./savedText";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
@@ -45,22 +42,26 @@ async function delivered(
 ): Promise<{ received: string; outputs: string[] }> {
   const cwd = realpathSync(scratchDir("secret-line-breaks-recipient-"));
   writeFileSync(join(cwd, "write.sh"), '#!/bin/sh\nprintf "%s" "$SERVICE_KEY" > "$PWD/received"\n');
-  const { shell, entries } = await app.evaluate(async (_electron, task) => {
-    const services = (globalThis as SecretsJourneyGlobal).secretsJourney.core.services;
-    if (!services.taskCommands) throw new Error("No task channel in the isolated app.");
-    if (!services.tasks.get(task.id))
-      services.tasks.create({ ...task, prompt: task.title, repoId: null });
-    return {
-      shell: services.taskCommands.grant(`${task.id}-use`, {
-        secrets: services.secrets.commandFor({ task: task.id }),
+  const { shell, entries } = await app.evaluate(
+    (_electron, task) =>
+      (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async (core) => {
+        const services = core.services;
+        if (!services.taskCommands) throw new Error("No task channel in the isolated app.");
+        if (!services.tasks.get(task.id))
+          services.tasks.create({ ...task, prompt: task.title, repoId: null });
+        return {
+          shell: services.taskCommands.grant(`${task.id}-use`, {
+            secrets: services.secrets.commandFor({ task: task.id }),
+          }),
+          entries: (await services.secrets.view()).entries.map((entry) => ({
+            ref: entry.ref,
+            label: entry.label,
+            environment: entry.environment ?? "",
+          })),
+        };
       }),
-      entries: (await services.secrets.view()).entries.map((entry) => ({
-        ref: entry.ref,
-        label: entry.label,
-        environment: entry.environment ?? "",
-      })),
-    };
-  }, task);
+    task,
+  );
   const saved = entries.find((entry) => entry.label === label);
   if (!saved) throw new Error(`Secrets holds no ${label}.`);
   const [bin] = shell.path;
@@ -90,15 +91,11 @@ async function delivered(
   const requested = await run(args);
   expect(requested.state).toBe("waiting");
   await reveal?.();
-  // A run names the real file behind its program: on Debian and Ubuntu /bin/sh is dash.
-  const title = SECRET_APPROVAL_CARD_WORDS.titleProgram(
-    [secretName(entries, saved.ref)],
-    basename(realpathSync("/bin/sh")),
-  );
+  const title = askTitle.secret(task.title, secretName(entries, saved.ref));
   const card = shownCard(page, title);
   await expect(card).toBeVisible();
   await expect(cardMeta(page, title)).toContainText(task.title);
-  await pressKey(card.getByRole("button", { name: SECRETS_WORDS.once, exact: true }), "Enter");
+  await pressAllow(card, "once");
   await expect.poll(async () => (await run(["status", requested.request])).state).toBe("completed");
   return { received: readFileSync(join(cwd, "received"), "utf8"), outputs };
 }
@@ -209,15 +206,16 @@ test("a multi-line value pasted in an ask's field reaches the command with its l
   const { app, page } = launched;
   try {
     await app.evaluate(
-      async (_electron, { task, asked }) => {
-        const services = (globalThis as SecretsJourneyGlobal).secretsJourney.core.services;
-        services.tasks.create({ ...task, prompt: task.title, repoId: null });
-        await services.secrets.askToKeep(task.id, {
-          id: "signing-keys",
-          reason: "Sign the build before it ships",
-          secrets: [{ name: asked.key }, { name: asked.token }],
-        });
-      },
+      (_electron, { task, asked }) =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async (core) => {
+          const services = core.services;
+          services.tasks.create({ ...task, prompt: task.title, repoId: null });
+          await services.secrets.askToKeep(task.id, {
+            id: "signing-keys",
+            reason: "Sign the build before it ships",
+            secrets: [{ name: asked.key }, { name: asked.token }],
+          });
+        }),
       { task, asked },
     );
     const title = SECRET_ASK_CARD_WORDS.title([asked.key, asked.token], false);

@@ -22,12 +22,13 @@ import { queryTasks } from "../tasks/taskQuery";
 import { TaskService } from "../tasks/taskService";
 import { discardedText } from "./settleWords";
 
-// This test pins the feed and timeline lines starts.ts, intake.ts and
-// taskTurns.ts write, reached through the crew harness, which the pull request
-// check's selector (scripts/unit-reach.ts) cannot see from here: a changed
-// Starting line reached the merge batch unread (INF-3545). These literal
+// This test pins the feed and timeline lines queuedStarts.ts, starts.ts,
+// intake.ts and taskTurns.ts write, reached through the crew harness, which the
+// pull request check's selector (scripts/unit-reach.ts) cannot see from here: a
+// changed Starting line reached the merge batch unread (INF-3545). These literal
 // project-relative paths declare those reads to it.
 const inventoryFiles = [
+  "src/core/orchestrator/queuedStarts.ts",
   "src/core/orchestrator/starts.ts",
   "src/core/orchestrator/intake.ts",
   "src/core/tasks/taskTurns.ts",
@@ -80,7 +81,7 @@ describe("CrewSupervisor", () => {
     };
     const waiting = supervisor.facts.crewStatus()[0];
     expect(waiting?.line).toBe("waiting 1h 16m in this computer's heavy-run line, 2 ahead");
-    expect(waiting?.times?.line).toEqual({ since: joined, computer: "this computer", ahead: 2 });
+    expect(waiting?.times?.line).toEqual({ since: joined, computer: "this computer" });
     // A later reading lags by a few seconds; the time it joined stays put.
     vi.setSystemTime(joined + 80 * 60_000 + 3_000);
     run = { ...run, ageMs: 80 * 60_000 };
@@ -190,7 +191,7 @@ describe("the task record (task-system P0)", () => {
     crewmate.emit({ type: "turn_end", taskId, usage: { input: 10, output: 2 } });
     crewmate.finishPrompt();
     await tick();
-    expect(supervisor.facts.crewStatus()[0]).toMatchObject({
+    expect(supervisor.facts.crewStatus(taskId)[0]).toMatchObject({
       taskId,
       key: "SCR-1",
       status: "idle",
@@ -207,7 +208,7 @@ describe("the task record (task-system P0)", () => {
       vi.fn(async () => crewmate),
       { tasks: rebooted },
     );
-    expect(fresh.facts.crewStatus()).toEqual([
+    expect(fresh.facts.crewStatus(taskId)).toEqual([
       expect.objectContaining({
         taskId,
         key: "SCR-1",

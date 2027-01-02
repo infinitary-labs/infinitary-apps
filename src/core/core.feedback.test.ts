@@ -13,13 +13,14 @@ import {
   AT_FIRST_LAUNCH,
   fakeHost,
   serveConnection,
+  startCore,
   waitFor,
 } from "../../tests/helpers/bootedCore";
 import { connectClient } from "../../tests/helpers/connectionClient";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import type { startConnection } from "./connection/connection";
 import { claimLink } from "./devices/dial";
-import { type Core, startCore } from "./index";
+import type { Core } from "./index";
 import { noticeCardId } from "./orchestrator/answerDelivery";
 import { FIRSTMATE_FAILURE_CARD_ID } from "./orchestrator/hostCards";
 import { FEEDBACK_REQUEST_NOTE } from "./orchestrator/wakes";
@@ -304,9 +305,14 @@ describe("a /feedback message reaches the first mate from every message box", ()
   it("leaves a running turn's work on that turn's message when the app takes a /feedback", async () => {
     mock.failFirstmate(true);
     try {
+      const asked = mock.requestBodies().length;
       await core.dispatch("inf:converse", ["anyone on deck"]);
+      // The test before leaves its failure card up, so the card alone does not say this turn failed.
       await waitFor(
-        () => core.services.supervisor.cards.get(FIRSTMATE_FAILURE_CARD_ID) !== undefined,
+        () =>
+          mock.requestBodies().length > asked &&
+          !core.services.firstmate.isBusy() &&
+          core.services.supervisor.cards.get(FIRSTMATE_FAILURE_CARD_ID) !== undefined,
         60_000,
       );
     } finally {

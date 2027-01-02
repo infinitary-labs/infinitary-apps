@@ -12,9 +12,9 @@ import org.junit.Test
 
 /**
  * Port the crew scene's painters and replay the desktop traces from generate-phone-scene.ts. The iPhone's own intent
- * (PhoneCrewGroupsTests): grouping the crew animation by project (docs/crew-orbits.md, "Grouping by project") seats each
- * crewmate in the group the desktop's own rule picks (src/renderer/src/character/crew/crewGroups.ts), read for rosters
- * across the captain's answers on the middle ring and an away computer.
+ * (PhoneCrewGroupsTests): grouping the crew animation (docs/crew-orbits.md, "Grouping the crew") seats each crewmate in
+ * the group the desktop's own rule picks (src/renderer/src/character/crew/crewGroups.ts), read for rosters across the
+ * captain's answers on the middle ring, no grouping (INF-14053) and an away computer.
  */
 class PhoneCrewGroupsTest {
     init { SceneFixtures.install() }
@@ -31,6 +31,7 @@ class PhoneCrewGroupsTest {
             val crew = roster["crew"].list.map { PhoneCrewGroups.Crew(it["id"].text!!, it["computer"].text!!, it["away"].bool!!) }
             val plan = PhoneCrewGroups.plan(roster["grouping"].text!!, projects, { projectOf[it] }, roster["focus"].text, crew)
             val desktop = roster["plan"].takeUnless { it.isNull }
+            assertEquals(name, desktop?.get("none")?.bool, plan?.none)
             assertEquals(name, desktop?.get("middle")?.text, plan?.middle)
             assertEquals(name, desktop?.get("groups")?.list?.map { it["id"].text }, plan?.groups?.map { it.id })
             assertEquals(name, desktop?.get("groups")?.list?.map { it["name"].text }, plan?.groups?.map { it.name })
@@ -41,6 +42,45 @@ class PhoneCrewGroupsTest {
             for (member in crew) {
                 assertEquals("$name, ${member.id}", groups[member.id].text, PhoneCrewGroups.group(plan, projects, { projectOf[it] }, member))
             }
+        }
+    }
+
+    /**
+     * The approved plan for the cloud sandbox providers' groups (INF-24136): by computer each crewmate in a sandbox sits in
+     * its provider's group, named for it, after every computer; by project or with no grouping its seat never depends on
+     * the sandbox once its project is named; and one at a provider this app does not know sits with the first mate. Read
+     * from whole boards the desktop's stage grouped, with every set of providers (generate-phone-scene.ts). Without the
+     * first mate's computer in reach, a provider's group dims with that computer's own crew.
+     */
+    @Test
+    fun eachProvidersCrewSitWhereTheDesktopSeatsThem() {
+        val boards = SceneFixtures.readings("PhoneCrewGroups")["boards"].list
+        assertTrue(boards.isNotEmpty())
+        val projects = listOf(
+            mapOf("id" to "scratch", "name" to "Scratch"),
+            mapOf("id" to "workspace", "name" to "Workspace", "repo" to mapOf("name" to "workspace", "kind" to "personal")),
+            mapOf("id" to "website", "name" to "website", "repo" to mapOf("name" to "website", "kind" to "git")),
+            mapOf("id" to "shop", "name" to "shop", "repo" to mapOf("name" to "shop", "kind" to "git")),
+        )
+        for (reading in boards) {
+            val name = reading["name"].text!!
+            val tasks = reading["crew"].list.map { member ->
+                SceneBoards.task(member["id"].text!!, member["project"].text!!).apply {
+                    member["device"].text?.let { put("executionDeviceId", it) }
+                    member["provider"].text?.let { put("sandbox", mapOf("provider" to it)) }
+                }
+            }
+            val board = SceneBoards.board(1, tasks, projects)
+            fun roster(inReach: Boolean) =
+                PhoneSceneRoster.Cache().read(board, SceneBoards.studio, "Mac", inReach, 1, 1, reading["grouping"].text!!, null)
+            val shown = roster(true)
+            for (task in shown.tasks) assertEquals("$name, ${task.id}", reading["groups"][task.id].text, shown.groupID(task))
+            assertEquals(
+                name,
+                reading["others"].list.map { Triple(it["id"].text, it["name"].text, it["reachable"].bool) },
+                shown.computers.drop(1).map { Triple(it.id, it.name, it.reachable) },
+            )
+            assertTrue(name, roster(false).computers.none { it.reachable })
         }
     }
 
@@ -56,7 +96,7 @@ class PhoneCrewGroupsTest {
     )
 
     /**
-     * docs/crew-orbits.md, "Grouping by project": a program draws once, where its live parts run, as the desktop's
+     * docs/crew-orbits.md, "Grouping the crew": a program draws once, where its live parts run, as the desktop's
      * routePrograms. The phone's focus moves north-pier's live part from its project's group to the first mate's ring, and
      * its program moves with it instead of keeping a copy in the group it left.
      */
@@ -74,7 +114,34 @@ class PhoneCrewGroupsTest {
     }
 
     /**
-     * docs/crew-orbits.md, "Grouping by project", as the desktop lists only the plan's groups: a program between stages
+     * docs/crew-orbits.md, "Crew in cloud sandboxes": a program between stages keeps its ring in a provider's group while
+     * other crew hold it, and draws with the first mate once that group has gone. One program's boards in order, read
+     * beside the groups the desktop's own stage draws its ring in (generate-phone-scene.ts).
+     */
+    @Test
+    fun aProgramsRingStandsWhereTheDesktopDrawsItAsProvidersGroupsComeAndGo() {
+        val stages = SceneFixtures.readings("PhoneCrewGroups")["stages"].list
+        assertTrue(stages.isNotEmpty())
+        val cache = PhoneSceneRoster.Cache()
+        for ((index, stage) in stages.withIndex()) {
+            val crew = stage["crew"].list.map { member ->
+                val id = member["id"].text!!
+                task(id, "website", parent = if (id.startsWith("part-")) "program" else null).apply {
+                    member["provider"].text?.let { put("sandbox", mapOf("provider" to it)) }
+                }
+            }
+            val board = SceneBoards.board(
+                index + 1, listOf(task("program", "website", program = true), task("crew", "website")) + crew,
+                listOf(mapOf("id" to "website", "name" to "website", "repo" to mapOf("name" to "website", "kind" to "git"))),
+            )
+            val roster = cache.read(board, emptyList(), "Mac", true, 1, index + 1)
+            val rings = roster.computers.filter { c -> c.programs.any { it.id == "program" } }.map { it.id }
+            assertEquals(stage["name"].text, stage["rings"].list.map { it.text }, rings.sorted())
+        }
+    }
+
+    /**
+     * docs/crew-orbits.md, "Grouping the crew", as the desktop lists only the plan's groups: a program between stages
      * keeps the group its parts last ran in, draws nothing while the focus makes that project the middle, and comes back to
      * the group at All projects, never drawn alone in a group the plan does not have.
      */

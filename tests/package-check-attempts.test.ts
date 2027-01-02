@@ -54,8 +54,10 @@ it.for(names.flatMap((first) => names.map((second) => [first, second] as const))
 // Alpha.178's openSUSE Tumbleweed check: download.opensuse.org sent a file
 // repo-oss's index named on to a mirror that answered 404, and the retry two
 // seconds later met the same mirror. A zypper retry reads openSUSE's files from
-// the host that serves them itself.
-it("retries a failed zypper call from the host that serves openSUSE's files itself", () => {
+// the host that serves them itself. Only codecs.opensuse.org serves the codec
+// repository, so a retry during alpha cut run 307's openSUSE outage read every
+// other repository and failed on that one; a retry leaves it out.
+it("retries a failed zypper call from the host that serves openSUSE's files itself, without the codec repository", () => {
   const root = scratchDir("inf-package-attempt-zypper-");
   const bin = join(root, "bin");
   const repos = join(root, "etc", "zypp", "repos.d");
@@ -81,6 +83,10 @@ it("retries a failed zypper call from the host that serves openSUSE's files itse
     `[openSUSE:repo-oss]\nenabled=1\nautorefresh=1\nbaseurl=${leapOss("cdn.opensuse.org")}\ngpgkey=${leapOss("cdn.opensuse.org")}/repodata/repomd.xml.key\nservice=openSUSE\n`,
   );
   writeFileSync(
+    join(repos, "openSUSE:repo-openh264.repo"),
+    "[openSUSE:repo-openh264]\nenabled=1\nautorefresh=1\nbaseurl=https://codecs.opensuse.org/openh264/openSUSE_Leap_16\nservice=openSUSE\n",
+  );
+  writeFileSync(
     join(service, "repoindex.xml"),
     [
       '<repoindex ttl="0"',
@@ -95,11 +101,16 @@ it("retries a failed zypper call from the host that serves openSUSE's files itse
       '    name="%{alias} (%{distver})"',
       '    enabled="true"',
       '    autorefresh="true"/>',
+      '<repo url="https://codecs.opensuse.org/openh264/openSUSE_Leap_16"',
+      '    alias="repo-openh264"',
+      '    enabled="true"',
+      '    autorefresh="true"/>',
       "</repoindex>",
       "",
     ].join("\n"),
   );
-  // A stand-in zypper that notes the addresses each attempt reads, failing
+  // A stand-in zypper that notes the addresses each attempt reads and which
+  // repositories are on, in their files and in the service's index, failing
   // the first as zypper does when a repository's metadata cannot be fetched.
   writeFileSync(
     join(bin, "zypper"),
@@ -108,7 +119,10 @@ it("retries a failed zypper call from the host that serves openSUSE's files itse
       'echo "attempt" >> "$READINGS"',
       'repos="$PACKAGE_CHECK_ROOT/etc/zypp/repos.d"',
       'grep -h "^baseurl=\\|^gpgkey=" "$repos"/*.repo | LC_ALL=C sort >> "$READINGS"',
-      'grep -ho "disturl=.*" "$PACKAGE_CHECK_ROOT"/usr/share/zypp/local/service/*/repo/*.xml >> "$READINGS"',
+      'index="$(echo "$PACKAGE_CHECK_ROOT"/usr/share/zypp/local/service/*/repo/*.xml)"',
+      'grep -ho "disturl=.*" "$index" >> "$READINGS"',
+      'for file in "$repos"/*.repo; do echo "$(basename "$file") $(grep "^enabled=" "$file")"; done | LC_ALL=C sort >> "$READINGS"',
+      'grep -o "alias=.*\\|enabled=.*" "$index" | xargs -n 2 >> "$READINGS"',
       '[[ "$(grep -c "^attempt" "$READINGS")" -gt 1 ]] || exit 4',
     ].join("\n"),
     { mode: 0o755 },
@@ -120,7 +134,7 @@ it("retries a failed zypper call from the host that serves openSUSE's files itse
       encoding: "utf8",
       env: {
         ...hostEnv(),
-        PATH: `${bin}:${packageTimeoutPath()}`,
+        PATH: packageTimeoutPath(bin),
         READINGS: readings,
         PACKAGE_CHECK_ROOT: root,
       },
@@ -133,14 +147,28 @@ it("retries a failed zypper call from the host that serves openSUSE's files itse
     `baseurl=${leapOss("cdn.opensuse.org")}`,
     "baseurl=http://codecs.opensuse.org/openh264/openSUSE_Tumbleweed",
     "baseurl=http://download.opensuse.org/tumbleweed/repo/oss/",
+    "baseurl=https://codecs.opensuse.org/openh264/openSUSE_Leap_16",
     `gpgkey=${leapOss("cdn.opensuse.org")}/repodata/repomd.xml.key`,
     'disturl="http://cdn.opensuse.org"',
+    "openSUSE:repo-openh264.repo enabled=1",
+    "openSUSE:repo-oss.repo enabled=1",
+    "repo-openh264.repo enabled=1",
+    "repo-oss.repo enabled=1",
+    "alias=repo-oss enabled=true",
+    "alias=repo-openh264 enabled=true",
     "attempt",
     "baseurl=http://codecs.opensuse.org/openh264/openSUSE_Tumbleweed",
     `baseurl=${leapOss("downloadcontent.opensuse.org")}`,
     "baseurl=http://downloadcontent.opensuse.org/tumbleweed/repo/oss/",
+    "baseurl=https://codecs.opensuse.org/openh264/openSUSE_Leap_16",
     `gpgkey=${leapOss("downloadcontent.opensuse.org")}/repodata/repomd.xml.key`,
     'disturl="http://downloadcontent.opensuse.org"',
+    "openSUSE:repo-openh264.repo enabled=0",
+    "openSUSE:repo-oss.repo enabled=1",
+    "repo-openh264.repo enabled=0",
+    "repo-oss.repo enabled=1",
+    "alias=repo-oss enabled=true",
+    "alias=repo-openh264 enabled=false",
   ]);
   expect(result.status).toBe(0);
   expect(result.stderr).toContain("retrying once from downloadcontent.opensuse.org");
@@ -149,7 +177,8 @@ it("retries a failed zypper call from the host that serves openSUSE's files itse
 // Alpha run 188's Arch ARM64 check: pacman -U ran past its limit on a slow
 // Arch Linux ARM mirror, and the retry answered "unable to lock database" at
 // once, since the limit's SIGTERM ends pacman with its database lock still
-// taken. A pacman retry after the limit takes the lock the ended attempt left.
+// taken. A pacman retry after the limit takes the lock the ended attempt left,
+// both for the sync that comes first in a -U call's retry and for the call.
 it("retries a pacman call the limit ended past the database lock it left", () => {
   const root = scratchDir("inf-package-attempt-pacman-");
   const bin = join(root, "bin");
@@ -158,9 +187,9 @@ it("retries a pacman call the limit ended past the database lock it left", () =>
   mkdirSync(bin);
   mkdirSync(join(root, "var", "lib", "pacman"), { recursive: true });
   // A stand-in pacman that takes its database lock as pacman does, refusing
-  // when the lock file is already there, and removes it only when it ends on
-  // its own: the first attempt stalls, as on a slow mirror, until the limit
-  // ends it.
+  // when the lock file is already there, notes the words of each call that
+  // took it, and removes it only when it ends on its own: the first call
+  // stalls, as on a slow mirror, until the limit ends it.
   writeFileSync(
     join(bin, "pacman"),
     [
@@ -170,8 +199,8 @@ it("retries a pacman call the limit ended past the database lock it left", () =>
       '  echo "error: failed to init transaction (unable to lock database)" >&2',
       "  exit 1",
       "fi",
-      'echo "attempt" >> "$READINGS"',
-      '[[ "$(grep -c "^attempt" "$READINGS")" -gt 1 ]] || exec sleep 5',
+      'echo "$*" >> "$READINGS"',
+      '[[ "$(wc -l < "$READINGS")" -gt 1 ]] || exec sleep 5',
       'rm "$lock"',
     ].join("\n"),
     { mode: 0o755 },
@@ -190,7 +219,7 @@ it("retries a pacman call the limit ended past the database lock it left", () =>
       encoding: "utf8",
       env: {
         ...hostEnv(),
-        PATH: `${bin}:${packageTimeoutPath()}`,
+        PATH: packageTimeoutPath(bin),
         READINGS: readings,
         PACKAGE_CHECK_ROOT: root,
       },
@@ -199,9 +228,73 @@ it("retries a pacman call the limit ended past the database lock it left", () =>
   );
   expect(result.error).toBeUndefined();
   expect(result.stderr).not.toContain("unable to lock database");
-  expect(readFileSync(readings, "utf8").trim().split("\n")).toEqual(["attempt", "attempt"]);
+  const install = "-U --noconfirm /tmp/build/infinitary-bin.pkg.tar.zst";
+  expect(readFileSync(readings, "utf8").trim().split("\n")).toEqual([
+    install,
+    "-Syu --noconfirm",
+    install,
+  ]);
   expect(result.status).toBe(0);
   expect(existsSync(lock)).toBe(false);
+});
+
+// Alpha run 240's Arch ARM64 check: pacman -Syu synced Arch Linux ARM's
+// databases with llvm-libs 23.1.7-3 listed, the repository replaced it with
+// 23.1.7-4 while makepkg ran, and pacman -U then failed on every mirror's 404
+// for the dropped file, as did its retry from the same databases. A retry of a
+// pacman call that does not sync the databases itself syncs them first.
+it("retries a pacman call after syncing the databases a replaced package left stale", () => {
+  const root = scratchDir("inf-package-attempt-pacman-stale-");
+  const bin = join(root, "bin");
+  const readings = join(root, "readings");
+  mkdirSync(bin);
+  mkdirSync(join(root, "var", "lib", "pacman", "sync"), { recursive: true });
+  // What the box synced before makepkg ran, and what the repository serves now.
+  writeFileSync(join(root, "var", "lib", "pacman", "sync", "extra"), "llvm-libs-23.1.7-3\n");
+  writeFileSync(join(root, "repository"), "llvm-libs-23.1.7-4\n");
+  // A stand-in pacman that notes each call's words: a sync copies the
+  // repository's listing into the box, and an install fetches the listed
+  // build, which the repository no longer has unless the box synced since it
+  // moved on.
+  writeFileSync(
+    join(bin, "pacman"),
+    [
+      "#!/bin/bash",
+      'echo "$*" >> "$READINGS"',
+      'synced="$PACKAGE_CHECK_ROOT/var/lib/pacman/sync/extra"',
+      'if [[ "$1" == -S*y* ]]; then cp "$PACKAGE_CHECK_ROOT/repository" "$synced"; exit 0; fi',
+      'if ! cmp -s "$synced" "$PACKAGE_CHECK_ROOT/repository"; then',
+      `  echo "error: failed retrieving file '$(cat "$synced")-aarch64.pkg.tar.xz' from mirror.archlinuxarm.org : The requested URL returned error: 404" >&2`,
+      '  echo "error: failed to commit transaction (failed to retrieve some files)" >&2',
+      "  exit 1",
+      "fi",
+    ].join("\n"),
+    { mode: 0o755 },
+  );
+  const install =
+    "-U --noconfirm /tmp/build/infinitary-alpha-bin-0.8.21_alpha.244-1-aarch64.pkg.tar.xz";
+  const result = spawnSync(
+    "bash",
+    ["scripts/package-check-attempts.sh", "5s", "pacman", ...install.split(" ")],
+    {
+      encoding: "utf8",
+      env: {
+        ...hostEnv(),
+        PATH: packageTimeoutPath(bin),
+        READINGS: readings,
+        PACKAGE_CHECK_ROOT: root,
+      },
+      timeout: 4000,
+    },
+  );
+  expect(result.error).toBeUndefined();
+  expect(readFileSync(readings, "utf8").trim().split("\n")).toEqual([
+    install,
+    "-Syu --noconfirm",
+    install,
+  ]);
+  expect(result.status).toBe(0);
+  expect(result.stderr).toContain("retrying once after pacman -Syu");
 });
 
 // The same check's mirror: mirror.archlinuxarm.org sent most of GitHub's
@@ -279,7 +372,7 @@ it("retries a pacman call the limit ended from the fastest listed mirror", async
       {
         env: {
           ...hostEnv(),
-          PATH: `${bin}:${packageTimeoutPath()}`,
+          PATH: packageTimeoutPath(bin),
           READINGS: readings,
           PACKAGE_CHECK_ROOT: root,
         },
@@ -303,3 +396,43 @@ it("retries a pacman call the limit ended from the fastest listed mirror", async
     );
   }
 }, 15_000);
+
+// Alpha run 216's Fedora check: dnf read the reinstall's packages from
+// mirror.fcix.net at 20-50 KiB/s while other mirrors served several MB/s, and
+// dnf moves to the next mirror only when a download fails, which its own
+// floor of 1000 bytes a second never did. A dnf retry fails a download slower
+// than 256 KiB a second, so librepo takes it from the next mirror.
+it("retries a dnf call with a floor that moves a slow download to the next mirror", () => {
+  const root = scratchDir("inf-package-attempt-dnf-");
+  const bin = join(root, "bin");
+  const readings = join(root, "readings");
+  mkdirSync(bin);
+  // A stand-in dnf that notes the words each attempt was given, and stalls
+  // on its first attempt as on a slow mirror.
+  writeFileSync(
+    join(bin, "dnf"),
+    [
+      "#!/bin/bash",
+      'echo "$*" >> "$READINGS"',
+      '[[ "$(wc -l < "$READINGS")" -gt 1 ]] || exec sleep 5',
+    ].join("\n"),
+    { mode: 0o755 },
+  );
+  const rpm = "/home/runner/work/_temp/linux-packages/infinitary-0.8.20-alpha.219-linux-x86_64.rpm";
+  const result = spawnSync(
+    "bash",
+    ["scripts/package-check-attempts.sh", "0.5s", "dnf", "install", "-y", rpm],
+    {
+      encoding: "utf8",
+      env: { ...hostEnv(), PATH: packageTimeoutPath(bin), READINGS: readings },
+      timeout: 4000,
+    },
+  );
+  expect(result.error).toBeUndefined();
+  expect(readFileSync(readings, "utf8").trim().split("\n")).toEqual([
+    `install -y ${rpm}`,
+    `--setopt=minrate=262144 install -y ${rpm}`,
+  ]);
+  expect(result.status).toBe(0);
+  expect(result.stderr).toContain("retrying once past mirrors slower than 256 KiB/s");
+});

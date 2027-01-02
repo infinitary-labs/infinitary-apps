@@ -1,5 +1,11 @@
-import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
+import { allowMenu, allowReachWords } from "@shared/allowMenu";
+import { showsBuildMenu } from "@shared/buildMenu";
+import { buildsElsewhereWords } from "@shared/buildWaits";
+import { mergeEffectOf } from "@shared/cardActionEffects";
+import { followsWords } from "@shared/cardFollows";
+import { NOTE_DONE_ACTION_ID, wordedNoteDone } from "@shared/cardLeave";
 import { queuedNotesWords } from "@shared/cardNotes";
+import { openCardGrant } from "@shared/cardReads";
 import {
   CARD_FILES_FIRST,
   type Card,
@@ -15,16 +21,21 @@ import {
   splitMergeClosesLine,
 } from "@shared/cards";
 import { carriedWithChoiceWords } from "@shared/choiceCarried";
+import { FACT_GAP } from "@shared/factGap";
+import { FSEVENTSD_RESTART_OP } from "@shared/hostOps";
+import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { wordedCardText } from "@shared/i18n/said";
 import { CARD_CHOICE_COMMANDS } from "@shared/keyboard";
 import type { FrameAnswers } from "@shared/plugins/bridge";
 import type { Theme } from "@shared/preferences";
+import { hasModelMenu } from "@shared/reviewModels";
 import { secretBringRows } from "@shared/secretBring";
 import { secretKeepFields } from "@shared/secrets";
-import { isWelcomeFirstmateStarter, isWelcomeFolderStarter, wordedTitle } from "@shared/welcome";
+import { welcomeStarter, wordedTitle } from "@shared/welcome";
 import {
   type CSSProperties,
+  type ReactNode,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -33,20 +44,34 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { useArmedAction } from "../../call/callController";
+import { AllowSplit } from "../../cards/AllowSplit";
 import { PointAtButton } from "../../cards/AnnotationControls";
 import { AskedLine } from "../../cards/AskedLine";
 import { afterMergeParts } from "../../cards/afterMergeStrip";
 import { pressQueuedNote } from "../../cards/annotationBridge";
 import { answersLine } from "../../cards/answersLine";
+import { BroughtOver } from "../../cards/BroughtOver";
+import { BuildSplit, buildPickWords } from "../../cards/BuildSplit";
+import { useBodyWouldScroll } from "../../cards/bodyWouldScroll";
 import { bridgeActionIds } from "../../cards/bridgeActions";
 import { CardAttachment } from "../../cards/CardAttachment";
+import { CardCapture, useCardCaptureShown } from "../../cards/CardCapture";
 import { CardFiles } from "../../cards/CardFiles";
+import { CardNewVersions } from "../../cards/CardNewVersions";
 import { CardRefusedLink } from "../../cards/CardRefusedLink";
 import { CardSound } from "../../cards/CardSound";
 import { ChatButton, LiveMessageList, ThreadSegments } from "../../cards/CardThread";
+import { bringIntoView } from "../../cards/cardFind";
 import { useCardReadingPlace } from "../../cards/cardReadingPlace";
 import { useCardTask } from "../../cards/cardTask";
-import { choiceOrder, footerGroups, footerVariant } from "../../cards/footerGroups";
+import {
+  choiceOrder,
+  FOOTER_GROUP_ROW,
+  footerGroups,
+  footerVariant,
+  withFooterEnd,
+} from "../../cards/footerGroups";
 import { CARD_BUTTONS, useFooterLift } from "../../cards/footerLift";
 import {
   CardFactsFrame,
@@ -58,22 +83,36 @@ import { playCardSound, stopCardSound, useCardSound } from "../../cards/playingS
 import { QuestionStepper } from "../../cards/QuestionStepper";
 import { QUESTION_EVENT } from "../../cards/questionEvent";
 import { noteAsking, sendFromQuestion } from "../../cards/questionSend";
+import { ReviewModelSplit } from "../../cards/ReviewModelSplit";
 import { revisedLine } from "../../cards/revisedLine";
 import { SecretAskFields } from "../../cards/SecretAskFields";
 import { SecretBringPicks } from "../../cards/SecretBringPicks";
 import { useBodyEntrance } from "../../cards/SurfaceReveal";
+import { LinkButtonVotes } from "../../cards/share/LinkInputPanel";
 import { CardProjectParts, CardTaskKey, KeyedText } from "../../cards/TaskKey";
 import { useChoiceAttachmentsHome } from "../../cards/useAnnotationHome";
+import { useBuildWaits } from "../../cards/useBuildWaits";
 import { Button, ResponseCard } from "../../design";
 import { RiskChart, riskBodyInset, riskChartBox } from "../../design/cards/RiskChart";
 import { RISK_CHART_GAP } from "../../design/cards/riskRadar";
+import { thisDesktop } from "../../design/core/desktop";
 import { focusWithRing } from "../../design/focus";
+import { AdminStep, terminalSource } from "../../devices/AdminStep";
 import { useConnectionNoticeCovers } from "../../devices/RemoteControl";
 import { changesOff, changesOffWords, doneThereWords, isView } from "../../devices/viewWords";
+import { isCardOverlayPage } from "../../overlay/overlayPage";
+import { CardCount } from "../../phone/PhonePager";
+import { PhoneRisk } from "../../phone/PhoneRisk";
+import { usePhoneLayout } from "../../phone/phoneLayout";
 import type { CardKindContribution } from "../../plugins/contributions";
 import { startFirstmateMove } from "../../settings/firstmateMove";
 import { settingsPlaceWords } from "../../settings/placeWords";
+import { updatedComputer, useOpenTerminalWords } from "../../terminals/openTerminals";
+import { StepTerminalPane, useStepTerminal } from "../../terminals/StepTerminalPane";
+import { drawnRuns, runsInCardWords, runsStep } from "../../terminals/stepTerminals";
+import { homeTakesBuildMenu, homeTakesBuildWaits } from "../buildSettings";
 import type { CardMount } from "../cardActions";
+import { endedUnsent } from "../cardDrafts";
 import { mainMessageRefusal } from "../composer";
 import { useCommandKeys } from "../keyHints";
 import { pressInputOf } from "../pressInput";
@@ -83,9 +122,11 @@ import {
   sayFolderAdded,
   useFolderPickStore,
 } from "../projectFolder";
+import { homeTakesReviewModels } from "../reviewModelPicks";
 import { withoutKey } from "../stack";
 import { useShellStore } from "../store";
-import { factStripOf } from "./entryView";
+import { useTaskChange } from "../useTaskChange";
+import { drawnBody, factStripOf } from "./entryView";
 
 /**
  * The footer's queue group (inline decisions, contract 4.22): how many of
@@ -147,6 +188,8 @@ export type StackedCardProps = {
   chatOpens?: () => void;
   /** The in-place rung: the body becomes the thread behind a segmented control. */
   inPlaceThread?: boolean;
+  /** The phone layout: the thread follows the body in the one scrolling column. */
+  threadBelow?: boolean;
   /**
    * Whether its head draws Point at: wherever the card's field is drawn, under
    * it or at its thread's foot (the captain's ask, INF-9039).
@@ -191,6 +234,7 @@ export function StackedCard({
   reply,
   chatOpens,
   inPlaceThread = false,
+  threadBelow = false,
   pointAt = false,
   corner = true,
   threadWorking = false,
@@ -222,6 +266,9 @@ export function StackedCard({
   const offWords = useShellStore((s) =>
     changesOff(s.thisMac) && isView(s.thisMac) ? changesOffWords(s.thisMac) : null,
   );
+  // The button a call's voice got ready here, lit while it waits for the
+  // captain's yes to its read-back (docs/live-voice.md, "Buttons held for the click").
+  const armed = useArmedAction(card.id);
   // A button done only on that Mac - one that opens one of its Settings
   // sections, or hands the captain a task's browser - says so on rest,
   // before the click; the click sends nothing (`actOnCard`).
@@ -235,11 +282,33 @@ export function StackedCard({
     useCommandKeys(CARD_CHOICE_COMMANDS[2]),
     useCommandKeys(CARD_CHOICE_COMMANDS[3]),
   ];
+  // Yeses that differ only in reach stand as one button and its menu, at the
+  // default's place (primitives/cards-and-consent.md, "One Allow button with a
+  // menu"). A yes a call's voice got ready is the one the button names until
+  // it is answered.
+  const pickedYes = useShellStore((s) => s.allowPicks[card.id]);
+  const picked = useShellStore((s) => s.buildSettings[card.id]);
+  const armedYes = card.actions.find((action) => action.id === armed)?.yes?.kind;
+  const allow = useMemo(
+    () => allowMenu(card.actions, armedYes ?? pickedYes),
+    [card.actions, armedYes, pickedYes],
+  );
+  const actions = useMemo(() => drawnRuns(card.actions, isCardOverlayPage()), [card.actions]);
+  const footerActions = useMemo<readonly CardAction[]>(
+    () =>
+      allow
+        ? [
+            ...actions.filter((action) => !allow.offered.some(({ id }) => id === action.id)),
+            { ...allow.drawn, default: true, variant: "primary" },
+          ]
+        : actions,
+    [actions, allow],
+  );
   // ⌘1 is the default wherever it sits; the rest count leftward from the
   // right edge (docs/keyboard.md).
   const choiceIndex = useMemo(
-    () => new Map(choiceOrder(card.actions).map((action, at) => [action.id, at])),
-    [card.actions],
+    () => new Map(choiceOrder(footerActions).map((action, at) => [action.id, at])),
+    [footerActions],
   );
   const messages = useShellStore((s) => s.threads[card.id]) ?? [];
   const answers = useShellStore((s) => s.cardAnswers[card.id]);
@@ -260,6 +329,7 @@ export function StackedCard({
   const setCardAnswers = useShellStore((s) => s.setCardAnswers);
   const [showing, setShowing] = useState<"card" | "thread">("card");
   const bodyEntrance = useBodyEntrance();
+  const { onDrawn: noteBodyDrawn } = bodyEntrance;
   const admitted = useRef(active);
   admitted.current = active;
   // The latest reading a not-yet-shown body posted: its saved draft once shown.
@@ -276,6 +346,7 @@ export function StackedCard({
     if (!active) stopCardSound(card.id);
     return () => stopCardSound(card.id);
   }, [active, card.id]);
+  const capturing = useCardCaptureShown(card.id);
   // Initial thread history decides the width the body is born at.
   const threadLoaded = useShellStore((s) => s.threadsLoaded[card.id] === true);
   const bodyPending = cardTakesReplies(card) && !threadLoaded;
@@ -300,32 +371,56 @@ export function StackedCard({
     readCount.current = messages.length;
     if (inPlaceThread && before !== null && messages.length > before) setShowing("thread");
   }, [threadLoaded, messages.length, inPlaceThread]);
+  // Under the body the arriving line comes into view in the card's own scroll.
+  const belowRef = useRef<HTMLDivElement>(null);
+  const belowCount = useRef<number | null>(null);
+  useEffect(() => {
+    if (!threadLoaded) return;
+    const before = belowCount.current;
+    belowCount.current = messages.length;
+    if (!threadBelow || before === null || messages.length <= before) return;
+    // An answer never takes away the reply being typed.
+    const at = document.activeElement;
+    if (at instanceof HTMLTextAreaElement && at.value && at.closest("[data-card-foot]")) return;
+    belowRef.current?.scrollIntoView({ block: "end" });
+  }, [threadLoaded, messages.length, threadBelow]);
   useLayoutEffect(() => {
     if (!bodyPending && showThread) {
-      bodyEntrance.onDrawn();
+      noteBodyDrawn();
       onDrawn?.();
     }
-  }, [bodyPending, showThread, bodyEntrance.onDrawn, onDrawn]);
-  // A settle card's fact strip stands above its buttons, in view however
-  // long the body is, and the body shows the rest (`factStripOf`); so
+  }, [bodyPending, showThread, noteBodyDrawn, onDrawn]);
+  // A settle card's fact strip stands with its buttons in the card's foot,
+  // and the body shows the rest (`factStripOf`); so
   // does the strip on the note of a task that merges on its own. The stage's
   // draw key names the same body (`drawnBody`).
   const split = useMemo(() => factStripOf(card), [card]);
-  const body = split?.body ?? card.body;
-  // The strip's merge line stands at the start of the buttons row, beside
-  // the buttons it describes; the strip's frame draws the rest, the card's
-  // full width above them.
+  const body = useMemo(() => drawnBody(card), [card]);
+  // The strip's merge line is the window's to say, with the buttons it
+  // describes; the strip's frame draws the rest.
   const foot = useMemo(
     () => (split && card.actions.length > 0 ? splitMergeClosesLine(split.facts) : undefined),
     [split, card.actions.length],
   );
   const strip = foot ? foot.strip : split?.facts;
+  const [factsLine, setFactsLine] = useState<number>();
+  // That the merge closes the task, the usual end, waits on the merge
+  // button's rest; only a merge that leaves it open says so in the open.
+  const closesWords = foot?.closes ? foot.words : undefined;
   // A card the app wrote itself is titled in the window's language (docs/i18n.md).
   const shownTitle = wordedTitle(card.title, card.body);
   // A merge card's risk chart is chrome at its top right (docs/card-authoring.md
   // "The risk chart"); the body keeps clear of the box it holds.
-  const asideRef = useRef<HTMLDivElement>(null);
+  const [aside, setAside] = useState<HTMLDivElement | null>(null);
   const risk = card.risk;
+  const phone = usePhoneLayout();
+  // A card the window cuts off keeps its facts on one line, giving its body the rest.
+  const factsRef = useRef<HTMLDivElement>(null);
+  const factsCut = useBodyWouldScroll(
+    factsRef,
+    "[data-card-facts]",
+    strip !== undefined && !bare && !phone,
+  );
   const marks = split
     ? card.changes?.marks?.map((mark) => (mark > split.at ? mark - split.facts.length : mark))
     : card.changes?.marks;
@@ -346,6 +441,13 @@ export function StackedCard({
     },
     [placeRef],
   );
+  // A phone's footer scrolls with the words, so a key pressed over them can fail out of sight.
+  useEffect(() => {
+    const words = bodyElement.current?.querySelector("[data-card-foot] [data-card-action-error]");
+    if (!phone || !error || !words) return;
+    const { top, bottom } = words.getBoundingClientRect();
+    bringIntoView(words, top, bottom);
+  }, [phone, error]);
   // Past the last question a key goes on to the card's buttons: its
   // default, else its first that can be pressed. It presses nothing.
   const toButtons = useCallback(() => {
@@ -396,20 +498,88 @@ export function StackedCard({
   const meta = cardMetaWords(card.meta);
   const found = useCardTask(card);
   const task = firstmate ? null : found;
-  const groups = footerGroups(card.actions);
+  // The terminal open in a step's card (docs/terminals.md, "A step in its card").
+  const stepTerminal = useStepTerminal(card, found?.requiredAction?.run);
+  const runsInCard = runsInCardWords(card, stepTerminal, found?.requiredAction?.run);
+  // A computer's update card names the terminals its button ends (docs/terminals.md).
+  const updates = card.actions.find(updatedComputer);
+  const endsTerminals = useOpenTerminalWords(
+    updates !== undefined,
+    updates && updatedComputer(updates),
+  );
+  const groups = footerGroups(footerActions);
+  const [discardOffer, askDiscard] = useState<string | null>(null);
+  const offer = JSON.stringify([card.id, card.lifecycleId, card.offerId, card.currentUpdateId]);
+  const discard =
+    active && discardOffer === offer ? card.actions.find((a) => a.confirmDiscard) : undefined;
+  useLayoutEffect(() => {
+    if (!discard && discardOffer !== null) askDiscard(null);
+  }, [discard, discardOffer]);
+  const admin = active && !bare && isView(thisMac) && thisMac.adminSteps;
+  const terminal = admin && terminalSource(card);
+  // Review carefully on someone else's pull request whose author's own
+  // Infinitary record already covers this version asks first (INF-16705),
+  // the same way Discard does: its press shows the question in the footer.
+  const [carefulOffer, askCareful] = useState<string | null>(null);
+  const confirmsCareful = (action: CardAction) =>
+    action.care === "reviewed" && card.theirs?.careful === true;
+  const careful = active && carefulOffer === offer ? card.actions.find(confirmsCareful) : undefined;
+  useLayoutEffect(() => {
+    if (!careful && carefulOffer !== null) askCareful(null);
+  }, [careful, carefulOffer]);
+  const confirming = discard ?? careful;
   // Beside the card's own field, never under an open thread's (`useFooterLift`).
-  const lift = useFooterLift(bodyElement, reply !== undefined && !choicesIn && !bare);
+  const lift = useFooterLift(
+    bodyElement,
+    reply !== undefined && !choicesIn && !bare && !confirming,
+  );
   // Every live note's one button sits where a decision's default does, on ⌘1
   // (INF-2794); a core from before it still sends only an answer's Done.
   const noteDone = !bare && card.actions.length === 0 ? card.noteDone : undefined;
+  const noteWords = noteDone && wordedNoteDone(noteDone);
   const pressNote = useShellStore((s) => s.pressNote);
+  // An ended card keeps what the captain entered until they send or close it
+  // (docs/card-authoring.md, "What you left on a card that ended").
+  const unsentPicks = useShellStore((s) => s.unsentPicks[card.id] ?? 0);
+  const unsent = useShellStore((s) => endedUnsent(s, card));
+  const sendReply = useShellStore((s) => s.sendReply);
+  const sending = useShellStore((s) => s.sendingReplies[card.id] === true);
+  const sendsAnswers = noteDone !== undefined && unsent;
+  // Send my answers takes the first key while it shows, and Close the second.
+  const doneAt = sendsAnswers ? 1 : 0;
+  const doneKey = choiceKeys[doneAt];
   // What a press would carry, named once beside the buttons.
   const carriedLine =
     carries && (card.actions.length > 0 || noteDone)
       ? carriedWithChoiceWords({ pictures: pictureCount, files: fileCount, notes: noteCount })
       : null;
+  const unsentLine =
+    sendsAnswers && unsentPicks > 0 ? m.cardEndedUnsentPicks({ count: unsentPicks }) : null;
+  // The picks this card started with, on the choices they would go with (never a past or bare card).
+  const broughtOver = useShellStore((s) => s.broughtOver[card.id]?.length ?? 0);
+  const broughtLine = !bare && !confirming && card.actions.length > 0 && broughtOver > 0;
   // The line at the left, before the choices: the hold's or what goes with them.
-  const footLine = filesFirst || carriedLine !== null;
+  const footLine = filesFirst || carriedLine !== null || broughtLine;
+  /** Which menu an action's button carries, if any. */
+  const menuOf = (action: CardAction): "review-model" | "build" | "allow" | undefined =>
+    hasModelMenu(action) && homeTakesReviewModels(thisMac)
+      ? "review-model"
+      : showsBuildMenu(action) && homeTakesBuildMenu(thisMac)
+        ? "build"
+        : action.id === allow?.drawn.id
+          ? "allow"
+          : undefined;
+  // What the approval's menu holds now, named above the buttons while anything is picked.
+  const builds = card.actions.find((action) => menuOf(action) === "build");
+  const buildPicks = builds && picked?.actionId === builds.id ? buildPickWords(picked) : undefined;
+  const { waits: buildWaits, menuOpened } = useBuildWaits(
+    card.id,
+    active && !bare && homeTakesBuildWaits(thisMac) ? builds?.id : undefined,
+  );
+  // Said while the builds would run on another computer than the plan did, picked or not.
+  const buildsElsewhere = builds
+    ? buildsElsewhereWords(buildWaits, buildPicks && picked?.settings.computer)
+    : [];
   // Chat ends the choices wherever the card's field is drawn: under the card's
   // own field, or in the thread's slot under its field (INF-924, INF-9039).
   const chat =
@@ -418,27 +588,22 @@ export function StackedCard({
     ) : reply !== undefined || choicesIn ? (
       <ChatButton key="chat" cardId={card.id} collect={collect} />
     ) : null;
-  // Under the thread's narrow field the buttons wrap as one row, and the
-  // default and Chat never part: they share the last line at its trailing edge.
-  const withChat = (lastGroup: boolean, buttons: React.ReactNode[]): React.ReactNode[] => {
-    if (!chat || !lastGroup) return buttons;
-    const last = buttons.at(-1);
-    if (!choicesIn || last === undefined) return [...buttons, chat];
-    return [
-      ...buttons.slice(0, -1),
-      <span
-        key="default-and-chat"
-        data-card-default-and-chat=""
-        style={{ display: "flex", gap: "var(--space-2)", maxWidth: "100%" }}
-      >
-        {last}
-        {chat}
-      </span>,
-    ];
-  };
+  // Under the thread's narrow field or in a group wider than the card's own
+  // row, the default keeps Chat beside it on the last line, except that Chat
+  // may take the line below a default with a menu (withFooterEnd).
+  const withChat = (
+    lastGroup: boolean,
+    last: CardAction | undefined,
+    buttons: React.ReactNode[],
+  ): React.ReactNode[] =>
+    lastGroup
+      ? withFooterEnd(buttons, chat, last !== undefined && menuOf(last) !== undefined)
+      : buttons;
   // The footer's queue group: the stepper, or the answers' count.
+  // An ended card's line counts the picks not sent instead.
   const queueNode =
     asking &&
+    unsentLine === null &&
     (stepping ? (
       <span
         data-card-footer-queue=""
@@ -466,8 +631,8 @@ export function StackedCard({
           alignSelf: "center",
           // The note that a file goes first follows it, at the left.
           marginInlineEnd: footLine ? undefined : "auto",
-          fontFamily: "var(--font-mono)",
-          fontSize: "var(--text-xs)",
+          fontFamily: "var(--font-ui)",
+          fontSize: "var(--text-sm)",
           color: "var(--fg-3)",
           whiteSpace: "nowrap",
         }}
@@ -480,24 +645,28 @@ export function StackedCard({
     index: number,
     all: readonly unknown[],
   ) => (
-    // Each group stays on one row: a narrow card moves the choices
-    // down together, never the default alone (design skill
-    // ResponseCard footer rule). Under an open thread's field the
-    // column is too narrow for that, so the groups give their buttons
-    // to the slot's one wrapping row (`withChat`), and no label breaks.
+    // Each group stays on one row while it fits: a narrow card moves the
+    // choices down together, never the default alone, and a group wider
+    // than the row wraps its own buttons (FOOTER_GROUP_ROW). Under an
+    // open thread's field the column is too narrow for groups, so they
+    // give their buttons to the slot's one wrapping row (`withChat`).
     <div
       key={group.key}
       data-card-footer-group={group.key}
-      style={{
-        display: choicesIn ? "contents" : "flex",
-        gap: "var(--space-2)",
-        flexWrap: choicesIn ? "wrap" : "nowrap",
-        justifyContent: "flex-end",
-        minWidth: 0,
-        maxWidth: "100%",
-      }}
+      style={{ ...FOOTER_GROUP_ROW, display: choicesIn ? "contents" : "flex" }}
     >
-      {withChat(index === all.length - 1, [
+      {group.key === "choices" && terminal && (
+        <AdminStep
+          source={terminal}
+          button={{
+            variant: runsInCard ? "secondary" : "primary",
+            disabled: !!pending || filesFirst || !!offWords,
+            off: runsInCard !== null,
+            note: runsInCard ?? undefined,
+          }}
+        />
+      )}
+      {withChat(index === all.length - 1, group.actions.at(-1), [
         ...group.actions.map((action) => {
           const at = choiceIndex.get(action.id);
           const choiceKey = at === undefined ? undefined : choiceKeys[at];
@@ -505,10 +674,20 @@ export function StackedCard({
             action.effect?.kind === "host" &&
             action.effect.op === "confirm-required-action" &&
             card.awaiting === "answer";
-          const actionOff = answering ? m.shellCardMateAnswering() : offWords;
-          return (
+          // The command runs in the card, so nothing starts it again meanwhile.
+          const runs = runsStep(action) ? runsInCard : null;
+          const running = action.off === "critique-running";
+          const actionOff = answering
+            ? m.shellCardMateAnswering()
+            : (offWords ?? runs ?? (running ? m.cardCritiqueOffRunning() : null));
+          const lit = armed === action.id;
+          const words = action.confirmDiscard
+            ? m.cardMergeDiscard()
+            : wordedCardText(action.label, card.body, action.labelSaid);
+          const button = (half?: { words: ReactNode; style: CSSProperties }) => (
             <Button
               key={action.id}
+              data-voice-armed={lit ? "" : undefined}
               // Where Go to the card's buttons lands (docs/keyboard.md).
               data-card-action-default={action.default ? "" : undefined}
               // `cards.decline` presses the decision's way to say no (INF-3108).
@@ -518,7 +697,7 @@ export function StackedCard({
               data-key-command={choiceKey?.["data-key-command"]}
               // The key sits inside the button at the size its label gives it.
               keys={choiceKey?.keys}
-              variant={footerVariant(action)}
+              variant={runs ? "secondary" : footerVariant(action)}
               style={{
                 minWidth: choicesIn ? undefined : 0,
                 maxWidth: "100%",
@@ -532,6 +711,8 @@ export function StackedCard({
                       borderColor: "var(--line-1)",
                     }
                   : {}),
+                ...(lit ? { boxShadow: "0 0 0 2px var(--accent), var(--glow-accent)" } : {}),
+                ...half?.style,
               }}
               pending={pending?.actionId === action.id}
               disabled={Boolean(pending)}
@@ -540,13 +721,30 @@ export function StackedCard({
                 noticeCovers
                   ? undefined
                   : (actionOff ??
+                    (lit ? m.uiCallArmed() : undefined) ??
                     (filesFirst ? pendingReplyWords : thereWords(action)) ??
+                    (mergeEffectOf(action) ? closesWords : undefined) ??
+                    (updatedComputer(action) ? (endsTerminals ?? undefined) : undefined) ??
                     // Where in Settings it opens, named before the press.
-                    settingsPlaceWords(action))
+                    settingsPlaceWords(action) ??
+                    followsWords(action))
               }
               // The notice shows the reason in place of the label; a
               // screen reader on the button still hears it.
-              aria-description={actionOff ?? undefined}
+              aria-description={
+                actionOff ??
+                (allow && action.id === allow.drawn.id
+                  ? allowReachWords(allow.drawn.yes)
+                  : undefined)
+              }
+              // Heard after the button's own line, which the tooltip shows alone.
+              alsoDescribed={
+                actionOff === null && action.id === builds?.id
+                  ? [...(buildPicks ? [formatList(buildPicks)] : []), ...buildsElsewhere].join(
+                      FACT_GAP,
+                    ) || undefined
+                  : undefined
+              }
               aria-disabled={unanswered && action.default ? true : undefined}
               // The offer this footer belongs to rides the click, read now.
               onClick={(event) => {
@@ -556,30 +754,95 @@ export function StackedCard({
                 }
                 // A press that closed an open note's editor only queued it (INF-3786).
                 if (pressQueuedNote()) return;
+                if (action.confirmDiscard) {
+                  askDiscard(offer);
+                  return;
+                }
+                if (confirmsCareful(action)) {
+                  askCareful(offer);
+                  return;
+                }
                 // What pressed it rides the click, read now (./pressInput).
                 const input = pressInputOf(event.nativeEvent, event.currentTarget);
                 void onAction(action.id, "chrome", undefined, collect, card, input);
               }}
             >
-              {wordedCardText(action.label, card.body)}
+              {half?.words ?? words}
+              <LinkButtonVotes cardId={card.id} actionId={action.id} />
             </Button>
           );
+          // Critique, Advise and Review carefully carry their model menu where the
+          // first mate's computer offers it (docs/delivery-rigor.md,
+          // "Choosing the model that reviews").
+          if (menuOf(action) === "review-model")
+            return (
+              <ReviewModelSplit
+                key={action.id}
+                cardId={card.id}
+                action={action}
+                label={words}
+                variant={footerVariant(action)}
+                busy={Boolean(pending)}
+                off={running ? m.cardCritiqueOffRunning() : undefined}
+              >
+                {button}
+              </ReviewModelSplit>
+            );
+          // A plan's approval carries the settings of the builds it files, its arrow off where it files none.
+          if (menuOf(action) === "build")
+            return (
+              <BuildSplit
+                key={action.id}
+                cardId={card.id}
+                action={action}
+                label={words}
+                variant={footerVariant(action)}
+                busy={Boolean(pending)}
+                waits={buildWaits}
+                onOpen={menuOpened}
+              >
+                {button}
+              </BuildSplit>
+            );
+          if (allow && menuOf(action) === "allow")
+            return (
+              <AllowSplit key="allow" cardId={card.id} menu={allow} busy={Boolean(pending)}>
+                {button}
+              </AllowSplit>
+            );
+          const choice = button();
+          if (
+            admin &&
+            card.id.startsWith("file-events:home:") &&
+            action.effect?.kind === "host" &&
+            action.effect.op === FSEVENTSD_RESTART_OP
+          )
+            return (
+              <AdminStep
+                key={action.id}
+                source={{ kind: "restart", card: card.id }}
+                button={{
+                  ...choice.props,
+                  note: actionOff || lit || filesFirst ? choice.props.note : undefined,
+                }}
+                fallback={choice}
+              />
+            );
+          return choice;
         }),
         ...(noteDone
           ? [
               <Button
                 key="note-done"
-                variant="primary"
-                data-card-action-default=""
-                data-card-choice={0}
+                variant={sendsAnswers ? "secondary" : "primary"}
+                data-card-action-default={sendsAnswers ? undefined : ""}
+                data-card-choice={doneAt}
                 // `cards.done` presses it, whichever word it carries.
                 data-answer-done-control=""
                 data-note-done={noteDone.closesTask ? "done" : "got-it"}
-                aria-keyshortcuts={
-                  choiceKeys[0]?.keys ? choiceKeys[0]["aria-keyshortcuts"] : undefined
-                }
-                keys={choiceKeys[0]?.keys}
-                data-key-command={choiceKeys[0]?.["data-key-command"]}
+                aria-keyshortcuts={doneKey?.keys ? doneKey["aria-keyshortcuts"] : undefined}
+                keys={doneKey?.keys}
+                data-key-command={doneKey?.["data-key-command"]}
                 pending={pending?.actionId === NOTE_DONE_ACTION_ID}
                 disabled={Boolean(pending)}
                 // The button stays pressable so a press that queues an open note lands
@@ -589,7 +852,8 @@ export function StackedCard({
                 note={
                   noticeCovers
                     ? undefined
-                    : (offWords ?? (filesFirst ? pendingReplyWords : noteDone.restWords))
+                    : (offWords ??
+                      (filesFirst ? pendingReplyWords : noteWords?.restWords || undefined))
                 }
                 aria-description={offWords ?? undefined}
                 onClick={(event) => {
@@ -606,7 +870,34 @@ export function StackedCard({
                   );
                 }}
               >
-                {noteDone.label}
+                {noteWords?.label}
+              </Button>,
+            ]
+          : []),
+        ...(sendsAnswers
+          ? [
+              <Button
+                key="send-answers"
+                variant="primary"
+                data-card-action-default=""
+                data-card-choice={0}
+                data-card-send-answers=""
+                aria-keyshortcuts={
+                  choiceKeys[0]?.keys ? choiceKeys[0]["aria-keyshortcuts"] : undefined
+                }
+                keys={choiceKeys[0]?.keys}
+                data-key-command={choiceKeys[0]?.["data-key-command"]}
+                pending={sending}
+                disabled={Boolean(pending) || sending}
+                off={offWords !== null}
+                note={noticeCovers ? undefined : (offWords ?? undefined)}
+                aria-description={offWords ?? undefined}
+                onClick={() => {
+                  if (pressQueuedNote()) return;
+                  void sendReply(card.id, collect, true);
+                }}
+              >
+                {m.cardEndedSendAnswers()}
               </Button>,
             ]
           : []),
@@ -625,10 +916,149 @@ export function StackedCard({
         .map((group) => drawGroup(group, 0, groups))}
     </span>
   ) : undefined;
+  // Neither confirmation button is a numbered choice: repeating a shortcut cannot send it.
+  const question = discard ? (
+    <>
+      <span
+        role="status"
+        style={{
+          fontSize: "var(--text-sm)",
+          color: "var(--fg-2)",
+          marginInlineEnd: "auto",
+          alignSelf: "center",
+        }}
+      >
+        {m.cardMergeDiscardConfirm()}
+      </span>
+      <div style={FOOTER_GROUP_ROW}>
+        <Button key="cancel-discard" variant="secondary" autoFocus onClick={() => askDiscard(null)}>
+          {m.recordDropCancel()}
+        </Button>
+        <Button
+          variant="danger"
+          disabled={Boolean(pending)}
+          off={offWords !== null || filesFirst}
+          note={offWords ?? (filesFirst ? pendingReplyWords : undefined)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.preventDefault();
+          }}
+          onClick={(event) => {
+            askDiscard(null);
+            if (pressQueuedNote()) return;
+            void onAction(
+              discard.id,
+              "chrome",
+              undefined,
+              collect,
+              card,
+              pressInputOf(event.nativeEvent, event.currentTarget),
+            );
+          }}
+        >
+          {m.cardMergeDiscard()}
+        </Button>
+      </div>
+    </>
+  ) : careful && card.theirs ? (
+    <>
+      <span
+        role="status"
+        data-card-careful-confirm=""
+        style={{
+          fontSize: "var(--text-sm)",
+          color: "var(--fg-2)",
+          marginInlineEnd: "auto",
+          alignSelf: "center",
+        }}
+      >
+        {m.cardCarefulConfirm({ handle: card.theirs.handle })}
+      </span>
+      <div style={FOOTER_GROUP_ROW}>
+        <Button key="cancel-careful" variant="secondary" autoFocus onClick={() => askCareful(null)}>
+          {m.recordDropCancel()}
+        </Button>
+        <Button
+          variant="primary"
+          disabled={Boolean(pending)}
+          off={offWords !== null || filesFirst}
+          note={offWords ?? (filesFirst ? pendingReplyWords : undefined)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.preventDefault();
+          }}
+          onClick={(event) => {
+            askCareful(null);
+            if (pressQueuedNote()) return;
+            void onAction(
+              careful.id,
+              "chrome",
+              undefined,
+              collect,
+              card,
+              pressInputOf(event.nativeEvent, event.currentTarget),
+            );
+          }}
+        >
+          {m.cardCarefulConfirmYes()}
+        </Button>
+      </div>
+    </>
+  ) : undefined;
   const footer =
     card.actions.length > 0 || chat || noteDone || notesFirst ? (
       <>
-        {foot?.words && (
+        {allow && !confirming && (
+          <span
+            data-allow-reach=""
+            role="status"
+            style={{
+              // Its own row over the buttons, however wide the card is.
+              flexBasis: "100%",
+              textAlign: "end",
+              fontSize: "var(--text-sm)",
+              color: "var(--fg-2)",
+            }}
+          >
+            {allowReachWords(allow.drawn.yes)}
+          </span>
+        )}
+        {buildPicks && !confirming && (
+          <span
+            data-build-picks=""
+            role="status"
+            style={{
+              // Its own row over the buttons, as an Allow's reach has.
+              flexBasis: "100%",
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "flex-end",
+              columnGap: "var(--space-3)",
+              fontSize: "var(--text-sm)",
+              color: "var(--accent)",
+            }}
+          >
+            {buildPicks.map((words) => (
+              <span key={words}>{words}</span>
+            ))}
+          </span>
+        )}
+        {buildsElsewhere.length > 0 && !confirming && (
+          <span
+            data-builds-elsewhere=""
+            style={{
+              flexBasis: "100%",
+              textAlign: "end",
+              fontSize: "var(--text-sm)",
+              color: "var(--fg-2)",
+            }}
+          >
+            {buildsElsewhere.map((words) => (
+              <span key={words} style={{ display: "block" }}>
+                {words}
+              </span>
+            ))}
+          </span>
+        )}
+        {!confirming && foot?.words && !foot.closes && (
           <span
             {...{ [MERGE_CLOSES_MARK]: "" }}
             style={{
@@ -648,7 +1078,10 @@ export function StackedCard({
             {queuedNotesWords(noteCount)}
           </span>
         )}
-        {!lift && queueNode}
+        {!confirming && !lift && queueNode}
+        {broughtLine && (
+          <BroughtOver cardId={card.id} picks={broughtOver} disabled={Boolean(pending)} />
+        )}
         {filesFirst && (card.actions.length > 0 || noteDone) && (
           <span
             data-card-files-first=""
@@ -661,6 +1094,20 @@ export function StackedCard({
             }}
           >
             {pendingReplyWords}
+          </span>
+        )}
+        {unsentLine !== null && (
+          <span
+            data-card-unsent-picks=""
+            role="status"
+            style={{
+              alignSelf: "center",
+              marginInlineEnd: "auto",
+              fontSize: "var(--text-xs)",
+              color: "var(--fg-3)",
+            }}
+          >
+            {unsentLine}
           </span>
         )}
         {carriedLine !== null && (
@@ -677,9 +1124,10 @@ export function StackedCard({
             {carriedLine}
           </span>
         )}
-        {(groups.length > 0 ? groups : [{ key: "choices", actions: [] }])
-          .filter((group) => !(lift && group.key === "quiet"))
-          .map(drawGroup)}
+        {question ??
+          (groups.length > 0 ? groups : [{ key: "choices", actions: [] }])
+            .filter((group) => !(lift && group.key === "quiet"))
+            .map(drawGroup)}
       </>
     ) : undefined;
   return (
@@ -716,6 +1164,7 @@ export function StackedCard({
         meta={firstmate && card.model ? { author: meta } : meta}
         reviewFinding={Boolean(card.reviewTaskId)}
         quick={card.quick}
+        theirs={card.theirs}
         place={card.place}
         model={cardModelWords(card)}
         revised={card.changes ? revisedLine(card.changes) : undefined}
@@ -736,6 +1185,15 @@ export function StackedCard({
           ) : undefined
         }
         unsafeData={card.unsafeData}
+        phone={phone}
+        count={phone ? <CardCount /> : undefined}
+        thread={
+          threadBelow && !bodyPending && !bare ? (
+            <div ref={belowRef} data-card-thread-below="">
+              <LiveMessageList card={card} messages={messages} working={threadWorking} />
+            </div>
+          ) : undefined
+        }
         width="100%"
         // One column of the pair's single container (`CardSurface`), which
         // holds the surface and the floor.
@@ -745,6 +1203,8 @@ export function StackedCard({
         headExtra={
           inPlaceThread ? (
             <ThreadSegments showing={showing} count={messages.length} onShow={setShowing} />
+          ) : phone && risk && !bare ? (
+            <PhoneRisk risk={risk} />
           ) : undefined
         }
         closeRef={closeRef}
@@ -762,10 +1222,11 @@ export function StackedCard({
         comment={reply}
         commentEnd={lifted}
         aside={
-          risk && !showThread
-            ? { node: <RiskChart risk={risk} />, width: riskChartBox().width, ref: asideRef }
+          risk && !showThread && !phone
+            ? { node: <RiskChart risk={risk} />, width: riskChartBox().width, ref: setAside }
             : undefined
         }
+        capture={capturing ? <CardCapture cardId={card.id} /> : undefined}
         attachment={
           !bare &&
           (error ||
@@ -773,9 +1234,11 @@ export function StackedCard({
             (card.answerDone && !card.noteDone) ||
             card.attachment ||
             card.files?.length ||
+            card.newVersions?.length ||
             sound ||
             secretAsk ||
-            secretBring) ? (
+            secretBring ||
+            stepTerminal) ? (
             <>
               {error && <ActionError text={error} />}
               {refusedLink !== null && (
@@ -802,6 +1265,14 @@ export function StackedCard({
                   }
                 />
               )}
+              {stepTerminal && (
+                <StepTerminalPane
+                  card={card}
+                  open={stepTerminal}
+                  theme={theme}
+                  maximized={maximized}
+                />
+              )}
               {card.files?.length ? (
                 <CardFiles
                   cardId={card.id}
@@ -811,19 +1282,27 @@ export function StackedCard({
                 />
               ) : null}
               {card.attachment && <CardAttachment cardId={card.id} attachment={card.attachment} />}
+              {card.newVersions?.length ? (
+                <CardNewVersions cardId={card.id} versions={card.newVersions} />
+              ) : null}
             </>
           ) : undefined
         }
+        factsLine={factsLine}
         facts={
           strip && !bare ? (
-            <CardFactsFrame
-              facts={strip}
-              theme={theme}
-              title={card.title}
-              width={size}
-              onRefusedLink={noteRefusedLink}
-              onOpenedLink={clearRefusedLink}
-            />
+            <div ref={factsRef}>
+              <CardFactsFrame
+                facts={strip}
+                onLine={setFactsLine}
+                cut={factsCut}
+                theme={theme}
+                title={card.title}
+                width={size}
+                onRefusedLink={noteRefusedLink}
+                onOpenedLink={clearRefusedLink}
+              />
+            </div>
           ) : undefined
         }
         style={style}
@@ -845,6 +1324,7 @@ export function StackedCard({
         ) : (
           <HtmlCardBody
             cardId={cardTakesReplies(card) ? card.id : undefined}
+            linkCardId={card.id}
             {...afterMergeParts(card)}
             body={body}
             reveal={bodyEntrance.reveal}
@@ -864,17 +1344,21 @@ export function StackedCard({
             // never declared to the body's frame (`bridgeActionIds`): a card
             // script must not be able to merge its own PR at mount.
             declaredActionIds={bridgeActionIds(card.actions)}
-            // Live only while the card is open: one its author ended stays
-            // drawn as it last was and stops updating.
-            {...(card.ended ? {} : { reads: card.reads, sql: card.sql })}
+            {...openCardGrant(card)}
+            // Offered to a prepared body from its birth, since it is promoted in place and keeps
+            // its frame's controller; until then `active` keeps it from asking.
+            capture={{
+              cardId: card.id,
+              asks: !card.ended && !isCardOverlayPage() && !thisDesktop().inBrowser,
+            }}
             width={size}
             maximized={maximized}
             marks={marks}
             revisionStart={(start) =>
               split && start > split.at ? start - split.facts.length : start
             }
-            {...(risk
-              ? { inset: { from: asideRef, until: riskBodyInset(), gap: RISK_CHART_GAP } }
+            {...(risk && !phone
+              ? { inset: { from: aside, until: riskBodyInset(), gap: RISK_CHART_GAP } }
               : {})}
             onAction={(actionId, value) => onAction(actionId, "frame", value, undefined, card)}
             onRefusedLink={noteRefusedLink}
@@ -884,12 +1368,12 @@ export function StackedCard({
             // A starter's words go to the main message box without sending;
             // the welcome's folder and kunchenguid/firstmate starters open
             // the system's folder picker instead on the first mate's own computer.
-            onDraft={(text) => {
+            onDraft={(text, starter) => {
+              const route = welcomeStarter(card.body, starter);
               const shell = useShellStore.getState();
               if (mainMessageRefusal(shell) !== null) return;
-              if (isWelcomeFolderStarter(card.body, text) && !isView(shell.thisMac))
-                void addPickedFolder(card.id);
-              else if (isWelcomeFirstmateStarter(card.body, text) && !isView(shell.thisMac))
+              if (route === "folder" && !isView(shell.thisMac)) void addPickedFolder(card.id);
+              else if (route === "firstmate" && !isView(shell.thisMac))
                 void draftPickedFirstmateFolder(card.id);
               else shell.beginDraft(text);
             }}
@@ -956,9 +1440,9 @@ async function draftPickedFirstmateFolder(cardId: string): Promise<void> {
 }
 
 /**
- * Why the card's press was refused, in the strip above the action row: it
- * stays in view however far the body is scrolled, where the top of the body
- * may not be (#1135).
+ * Why the card's press was refused, in the strip above the action row,
+ * beside the buttons the person is at, where the top of the body may be out
+ * of view (#1135). A phone's page scrolls to it.
  */
 function ActionError({ text }: { text: string }) {
   return (
@@ -976,6 +1460,7 @@ function AnswerDone({ done }: { done: NonNullable<Card["answerDone"]> }) {
   const doneKeys = useCommandKeys("cards.done");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const change = useTaskChange();
   return (
     <div
       data-answer-done=""
@@ -992,15 +1477,16 @@ function AnswerDone({ done }: { done: NonNullable<Card["answerDone"]> }) {
         pending={busy}
         data-answer-done-control=""
         {...doneKeys}
-        note={done.restWords}
+        note={done.restWords || undefined}
         onClick={() => {
           setBusy(true);
-          void window.infinitary.task
-            .run(done.taskId, "answer-done")
+          void change(done.taskId, () => window.infinitary.task.run(done.taskId, "answer-done"))
             .then((result) => {
               if (!result.ok) setError(result.text);
             })
-            .catch((error) => setError(String(error)))
+            .catch((caught: unknown) =>
+              setError(caught instanceof Error ? caught.message : String(caught)),
+            )
             .finally(() => setBusy(false));
         }}
       >

@@ -9,8 +9,10 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createOwnAccounts } from "../accounts/ownAccounts";
 import { servedLists, signInsReport } from "../computers/signInsReport";
 import { absentKeychain } from "../host";
+import { servedStartersFile } from "../models/servedStarters";
 import { PlacedAccounts } from "../placed/placedAccounts";
 import { startHomeQuota } from "../quota/homeQuota";
+import { PushedQuotaStore } from "../quota/pushedQuota";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import { computerBoardModels } from "./computerPool";
@@ -67,6 +69,11 @@ async function computer(name: string, accountId: string, rail: "home" | "own") {
   writeFileSync(logPath, "");
   const own = createOwnAccounts({
     paths: { accountsDir },
+    servedStarters: {
+      store: () => servedStartersFile(join(dir, "served-starters.json")),
+      url: undefined,
+      starters: false,
+    },
     store: {
       packaged: false,
       claudeConfigDir: () => join(dir, "no-claude"),
@@ -82,7 +89,7 @@ async function computer(name: string, accountId: string, rail: "home" | "own") {
   });
   own.antigravity.connect(
     own.vault,
-    { record: () => {} },
+    new PushedQuotaStore(),
     { latest: () => undefined, refresh: async () => undefined },
     (id, cutOff) => own.vault.noteCutOff(id, cutOff),
     { served: own.served, accountsDir },

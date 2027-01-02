@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { AuditBody, AuditEvent } from "@shared/auditEvents";
 import { browserRulesOf } from "@shared/browserRules";
+import { englishOf } from "@shared/i18n/said";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import {
   type BrowserRuleValues,
@@ -23,14 +24,18 @@ import { AxiChannel, type TaskShell } from "../axi/channel";
 import { type ComputerSize, taskBrowserLimit, thisComputerSize } from "../browser/browserLimit";
 import { browserPolicyResult } from "../browser/browserPolicy";
 import type { GuardLookup } from "../browser/connectionGuard";
+import { HomeAnswers } from "../browser/homeAnswers";
 import { keptPagesIn } from "../browser/keptPages";
+import { OwnChromeHere } from "../browser/ownChromeHere";
+import { type BrowserWatchWants, type PagePicture, PLAIN_WATCH } from "../browser/pagePictures";
 import { PageStarts } from "../browser/pageStarts";
 import { type BrowserFrameSink, type CrewmateBrowser, TaskBrowsers } from "../browser/taskBrowsers";
 import { WebSignIns } from "../browser/webSignIns";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { writePrivate } from "../devices/identity";
+import type { TaskEnvironments } from "../environments/taskEnvironments";
 import type { TaskFiles } from "../files/taskFiles";
-import type { HostBrowserFrame, HostChildSpawner, HostTaskBrowser } from "../host";
+import type { HostChildSpawner, HostTaskBrowser } from "../host";
 import type { TaskIntegrations } from "../integrations";
 import type { JobStop } from "../jobs/jobManager";
 import type { LoadLine, TaskLoad } from "../placed/loadLine";
@@ -38,6 +43,7 @@ import type { SecretsCatalog, SecretsCommand } from "../secrets/requests";
 import type { BoundTool } from "../session/tools";
 import type { LeftBehindHere } from "../tasks/leftBehind";
 import { keepsThere, taskStopsCommand } from "../tasks/taskStops";
+import { taskCloneAt } from "../workspace/taskCloneFile";
 
 /**
  * The browsers of the tasks a computer that runs work holds
@@ -89,6 +95,8 @@ export type ComputerBrowsersOptions = {
   /** This computer's folder for the tasks' keys, emptied when the channel opens and closes. */
   keysDir: string;
   load?: LoadLine;
+  /** The containers of this computer's tasks, where their pages are served. */
+  environments?: Pick<TaskEnvironments, "enterOf" | "commandInside" | "loopback">;
   /** Stops one of a task's own background jobs here by its id, through its load command's cancel (`JobManager.stopOwned`). */
   stopJob?: (task: string, jobId: string) => Promise<JobStop | undefined>;
   /** Told the shell a command came from once it reached this computer (`AxiChannelOptions.answering`). */
@@ -109,6 +117,8 @@ export type ComputerBrowsersOptions = {
   tell: (channel: WorkInvokeChannel, args: unknown) => Promise<unknown>;
   /** Asked until the home answers, under one call id (`HomeLink.ask`). */
   ask: (channel: WorkInvokeChannel, args: unknown) => Promise<unknown>;
+  /** Starts the process that holds a guard's connections to this computer's own servers (`HostCapabilities.localDialProcess`). */
+  localDialProcess?: HostChildSpawner;
   /** How a guard resolves a name; the system's resolver when absent. */
   lookup?: GuardLookup;
   /** Where this computer keeps its list of signed-in sites; with none, it keeps none. */
@@ -119,6 +129,12 @@ export type ComputerBrowsersOptions = {
    * and across a restart; ComputerBrowsers is its only writer.
    */
   homeKeyFile?: string;
+  /** Where this computer keeps what the person chose about their own Chrome here, and what its tasks are to it. */
+  ownChrome?: {
+    file: string;
+    project: (task: string) => string | null;
+    title: (task: string) => string;
+  };
   /**
    * The grant's device id this computer joined its home with; the saved
    * answer counts only for that grant, so a computer that joins another home
@@ -173,14 +189,16 @@ export class ComputerBrowsers {
   private readonly watching = new Map<string, Watching>();
   /** A fact being told per task, and whether it changed again meanwhile. */
   private readonly telling = new Map<string, { again: boolean }>();
-  /** A picture being sent per task, and the newest one that came meanwhile. */
-  private readonly sending = new Map<string, { next?: HostBrowserFrame }>();
+  /** A picture being sent per kind and task, and the newest one that came meanwhile. */
+  private readonly sending = new Map<string, { next?: PagePicture }>();
   private closed = false;
   private homeKeyRead = false;
   private homeKeyHeld: HomeKey | undefined;
+  private readonly homeKeyAnswers = new HomeAnswers();
   private readonly unsubscribePolicy: (() => void) | undefined;
   private readonly unsubscribeShell: (() => void) | undefined;
   readonly browsers: TaskBrowsers;
+  private readonly ownChrome: OwnChromeHere | undefined;
 
   private constructor(
     private readonly options: ComputerBrowsersOptions,
@@ -188,7 +206,19 @@ export class ComputerBrowsers {
     private readonly disabled: () => boolean,
     private readonly setHomeDisabled: (value: boolean) => void,
   ) {
+    const own = options.host?.own;
+    this.ownChrome =
+      own && options.ownChrome
+        ? new OwnChromeHere({
+            ...options.ownChrome,
+            own,
+            off: () => disabled() || options.policy?.current().effective.disableOwnChrome === true,
+            browsers: () => this.browsers,
+            log: options.log,
+          })
+        : undefined;
     this.browsers = new TaskBrowsers({
+      ...(this.ownChrome ? { ownChrome: this.ownChrome.choice } : {}),
       host: options.host ?? {
         open: async () => {
           throw new Error("No browser engine.");
@@ -197,6 +227,7 @@ export class ComputerBrowsers {
       max: taskBrowserLimit(options.size ?? thisComputerSize()),
       disabled,
       installedOnly: (task) => this.installedOnly(task),
+      inside: async (task) => options.environments?.loopback(task),
       // The organization's browser rules here are the strictest of this
       // computer's own and its home's (docs/managed-policy.md).
       rules: () =>
@@ -209,8 +240,11 @@ export class ComputerBrowsers {
       evidenceDir: options.evidenceDir,
       ...(options.workingCopy ? { workingCopy: options.workingCopy } : {}),
       ...(options.lookup ? { lookup: options.lookup } : {}),
-      // What happens to a task's browser is news on its record at the home.
-      note: (task, text) => this.event(task, { kind: "note", text }),
+      ...(options.localDialProcess ? { localDialProcess: options.localDialProcess } : {}),
+      // What happens to a task's browser is news on its record at the home,
+      // which hears its English: the event carries words alone.
+      note: (task, line) =>
+        this.event(task, { kind: "note", text: typeof line === "string" ? line : englishOf(line) }),
       // Sent to this computer's own managed setup, and to the home's from
       // a home that takes it; an older one hears nothing.
       ...(options.audit
@@ -262,7 +296,13 @@ export class ComputerBrowsers {
       ...(options.taskFolder
         ? {
             kept: keptPagesIn(options.taskFolder),
-            starts: new PageStarts({ folderOf: options.taskFolder }),
+            starts: new PageStarts({
+              folderOf: options.taskFolder,
+              enterOf: (task) => options.environments?.enterOf(task),
+              commandInside: (task, command) =>
+                options.environments?.commandInside(task, command) ?? command,
+              inside: async (task) => options.environments?.loopback(task),
+            }),
           }
         : {}),
       ...(options.signInsDir ? { signIns: new WebSignIns(options.signInsDir) } : {}),
@@ -286,6 +326,7 @@ export class ComputerBrowsers {
         return;
       this.crossAudit(task, event);
     });
+    void this.ownChrome?.open();
   }
 
   /** One audit event this computer heard, crossed to the home for its own managed setup. */
@@ -304,6 +345,7 @@ export class ComputerBrowsers {
   private policyChanged(): void {
     if (this.disabled()) this.dropped();
     this.browsers.policyChanged();
+    void this.ownChrome?.policyChanged();
   }
 
   keepsBrowserEngine(): boolean {
@@ -338,16 +380,25 @@ export class ComputerBrowsers {
       this.keepHomeKey({ installedOnly: false, rules: null });
       return false;
     }
-    const said = await this.options
-      .tell("inf:work:browser-policy", [{ task }])
-      .then((answer) => workRequests["inf:work:browser-policy"].response.parse(answer))
-      .catch(() => undefined);
-    if (!said) return undefined;
-    const rules = listsChange(changes, HOME_BROWSER_RULES)
-      ? (said.rules ?? UNKNOWN_HOME_BROWSER_RULES)
-      : null;
-    this.keepHomeKey({ installedOnly: said.installedOnly, rules });
-    return said.installedOnly;
+    try {
+      await this.homeKeyAnswers.newest(
+        task,
+        async () =>
+          workRequests["inf:work:browser-policy"].response.parse(
+            await this.options.tell("inf:work:browser-policy", [{ task }]),
+          ),
+        (said) =>
+          this.keepHomeKey({
+            installedOnly: said.installedOnly,
+            rules: listsChange(changes, HOME_BROWSER_RULES)
+              ? (said.rules ?? UNKNOWN_HOME_BROWSER_RULES)
+              : null,
+          }),
+      );
+    } catch {
+      return undefined;
+    }
+    return this.homeKey()?.installedOnly;
   }
 
   /**
@@ -364,11 +415,15 @@ export class ComputerBrowsers {
   }
 
   /**
-   * The home's policy changed: asked again for an open task, so its browser
-   * keys hold here without waiting for the next browser to open.
+   * The home's policy changed: asked again for an open task, or else for the
+   * one last asked for, whose browser may be starting on the answer before the
+   * change, so its browser keys hold here without waiting for the next open.
    */
   private async homePolicyChanged(): Promise<void> {
-    const task = [...this.known].find((each) => this.browsers.fact(each)?.state === "open");
+    this.homeKeyAnswers.changed();
+    const task =
+      [...this.known].find((each) => this.browsers.fact(each)?.state === "open") ??
+      this.homeKeyAnswers.askedFor;
     if (task === undefined) return;
     if ((await this.askHome(task)) !== undefined) this.policyChanged();
   }
@@ -482,6 +537,7 @@ export class ComputerBrowsers {
               Date.now,
               this.options.leftBehind,
               keepsThere(tools.keeps),
+              Boolean(taskCloneAt(this.options.workingCopy?.(task) ?? "")),
             ),
           }
         : {}),
@@ -522,6 +578,7 @@ export class ComputerBrowsers {
     this.unsubscribeShell?.();
     for (const task of [...this.watching.keys()]) this.unwatch(task);
     this.browsers.closeAll();
+    this.ownChrome?.close();
     this.channel.close();
   }
 
@@ -539,8 +596,10 @@ export class ComputerBrowsers {
     const browsers = this.browsers;
     switch (channel) {
       case "inf:task-browser:policy": {
-        const [{ disabled }] = request as BrowserOrderRequest<"inf:task-browser:policy">;
+        const [{ disabled, ownChromeOff }] =
+          request as BrowserOrderRequest<"inf:task-browser:policy">;
         this.setHomeDisabled(disabled);
+        void this.ownChrome?.homeSaid(ownChromeOff === true);
         this.policyChanged();
         void this.homePolicyChanged();
         return { ok: true };
@@ -556,8 +615,10 @@ export class ComputerBrowsers {
           ),
         };
       case "inf:task-browser:watch": {
-        const [{ task, watching }] = request as BrowserOrderRequest<"inf:task-browser:watch">;
-        if (watching && !this.disabled()) this.watch(task);
+        const [{ task, watching, paced, plain }] =
+          request as BrowserOrderRequest<"inf:task-browser:watch">;
+        if (watching && !this.disabled())
+          this.watch(task, paced ? { plain: plain === true, paced } : PLAIN_WATCH);
         else this.unwatch(task);
         return { ok: true };
       }
@@ -568,8 +629,9 @@ export class ComputerBrowsers {
         return { ok: true };
       }
       case "inf:task-browser:input": {
-        const [{ task, input, here }] = request as BrowserOrderRequest<"inf:task-browser:input">;
-        browsers.captainAt(task, here === true);
+        const [{ task, input, here, dialogs }] =
+          request as BrowserOrderRequest<"inf:task-browser:input">;
+        browsers.captainAt(task, here === true, dialogs === true);
         return browsers.captainInput(task, input);
       }
       case "inf:task-browser:places": {
@@ -577,8 +639,9 @@ export class ComputerBrowsers {
         return browsers.places(task);
       }
       case "inf:task-browser:take": {
-        const [{ task, handle, here }] = request as BrowserOrderRequest<"inf:task-browser:take">;
-        browsers.captainAt(task, here === true);
+        const [{ task, handle, here, dialogs }] =
+          request as BrowserOrderRequest<"inf:task-browser:take">;
+        browsers.captainAt(task, here === true, dialogs === true);
         return browsers.takeControl(task, handle);
       }
       case "inf:task-browser:ask": {
@@ -588,12 +651,12 @@ export class ComputerBrowsers {
         return browsers.answerAsk(task, handle, id, answer);
       }
       case "inf:task-browser:return": {
-        const [{ task, handle, rule }] = request as BrowserOrderRequest<"inf:task-browser:return">;
-        return browsers.returnControl(
-          task,
-          handle,
-          rule ? { site: rule.site, automatic: rule.automatic } : {},
-        );
+        const [{ task, handle, rule, hidePage }] =
+          request as BrowserOrderRequest<"inf:task-browser:return">;
+        return browsers.returnControl(task, handle, {
+          ...(rule ? { site: rule.site, automatic: rule.automatic } : {}),
+          ...(hidePage ? { hidePage } : {}),
+        });
       }
       case "inf:task-browser:stop": {
         const [{ task }] = request as BrowserOrderRequest<"inf:task-browser:stop">;
@@ -622,8 +685,9 @@ export class ComputerBrowsers {
       case "inf:task-browser:sign-out":
         return { ok: true };
       case "inf:task-browser:use-sign-in": {
-        const [{ task, handle }] = request as BrowserOrderRequest<"inf:task-browser:use-sign-in">;
-        return browsers.grantSavedSignIn(task, handle);
+        const [{ task, handle, offered }] =
+          request as BrowserOrderRequest<"inf:task-browser:use-sign-in">;
+        return browsers.grantSavedSignIn(task, handle, offered);
       }
       case "inf:task-browser:sign-in-failed": {
         const [{ task, site }] = request as BrowserOrderRequest<"inf:task-browser:sign-in-failed">;
@@ -644,6 +708,19 @@ export class ComputerBrowsers {
       }
       case "inf:task-browser:sign-in-remove-all":
         return browsers.removeAllSavedSignIns();
+      case "inf:task-browser:own-chrome":
+        if (!this.ownChrome) throw new Error("This computer has no way to the person's Chrome.");
+        return this.ownChrome.view();
+      case "inf:task-browser:own-chrome-set": {
+        const [change] = request as BrowserOrderRequest<"inf:task-browser:own-chrome-set">;
+        if (!this.ownChrome) throw new Error("This computer has no way to the person's Chrome.");
+        return this.ownChrome.change(change);
+      }
+      case "inf:task-browser:use-own-chrome": {
+        const [{ task, handle, site, act }] =
+          request as BrowserOrderRequest<"inf:task-browser:use-own-chrome">;
+        return browsers.grantOwnChrome(task, handle, { site, act });
+      }
       case "inf:task-browser:private-sites": {
         const [{ sites }] = request as BrowserOrderRequest<"inf:task-browser:private-sites">;
         if (!this.disabled()) browsers.privateSitesChanged(sites);
@@ -657,10 +734,11 @@ export class ComputerBrowsers {
     }
   }
 
-  private watch(task: string): void {
-    if (this.watching.has(task)) return;
-    const sink: BrowserFrameSink = (frame) => this.sendFrame(task, frame);
-    this.watching.set(task, { sink, unwatch: this.browsers.watch(task, sink) });
+  private watch(task: string, wants: BrowserWatchWants): void {
+    // The same sink keeps the room a view gave the page when what they want changes.
+    const sink: BrowserFrameSink =
+      this.watching.get(task)?.sink ?? ((picture, paced) => this.sendFrame(task, picture, paced));
+    this.watching.set(task, { sink, unwatch: this.browsers.watch(task, sink, wants) });
   }
 
   private unwatch(task: string): void {
@@ -671,27 +749,29 @@ export class ComputerBrowsers {
   }
 
   /**
-   * One picture home, while the captain watches: one at a time per task,
+   * One picture home, while the captain watches: one at a time per task and
+   * kind, so the stream never takes the place of a paced picture,
    * and only the newest of those that came meanwhile, so a slow connection
    * shows the page as it is now rather than as it was.
    */
-  private sendFrame(task: string, frame: HostBrowserFrame): void {
-    const sending = this.sending.get(task);
+  private sendFrame(task: string, frame: PagePicture, paced?: true): void {
+    const slot = `${paced ? "paced" : "plain"} ${task}`;
+    const sending = this.sending.get(slot);
     if (sending) {
       sending.next = frame;
       return;
     }
-    const state: { next?: HostBrowserFrame } = {};
-    this.sending.set(task, state);
-    const send = (picture: HostBrowserFrame): void => {
+    const state: { next?: PagePicture } = {};
+    this.sending.set(slot, state);
+    const send = (picture: PagePicture): void => {
       void this.options
-        .tell("inf:work:browser-frame", [{ task, frame: picture }])
+        .tell("inf:work:browser-frame", [{ task, frame: picture, ...(paced ? { paced } : {}) }])
         .catch(() => undefined)
         .finally(() => {
           const next = state.next;
           state.next = undefined;
           if (next && this.watching.has(task)) send(next);
-          else this.sending.delete(task);
+          else this.sending.delete(slot);
         });
     };
     send(frame);

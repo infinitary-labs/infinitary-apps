@@ -1,66 +1,18 @@
 ---
-source:
-  start:
-    "d12644a3b9a4eb38"
-  "#add-a-subscription":
-    "94df10e72b4de4bf"
-  "#name-your-accounts":
-    "3efac4dd913976b8"
-  "#more-than-one-claude-subscription":
-    "4d8701f23ec98b6f"
-  "#your-google-ai-plan-through-antigravity":
-    "477c93a7179ac950"
-  "#read-your-plans-allowance":
-    "1ec09ec4907e7315"
-  "#claude-code-access-through-a-hub":
-    "d07234a332419e52"
-  "#amazon-bedrock-through-your-organization":
-    "7018e53e6dc805ec"
-  "#choose-which-account-does-what":
-    "6a1e6a723f6a7bfc"
-  "#new-models":
-    "b1f2cf4c64080fe7"
-  "#crew-speed":
-    "5ecb43eed8fed359"
-  "#when-an-allowance-runs-out":
-    "16dffff33b0481de"
-  "#saved-codex-resets":
-    "3df18a1eafaf612a"
-  "#sign-in-again":
-    "8db1c0aa66b73938"
-  "#custom-api":
-    "2e1518e1d11daa32"
-  "#your-organizations-certificates":
-    "59b035e615342af2"
-  "#reasoning-on-your-own-server":
-    "84555c2cd7666ab4"
-  "#a-custom-apis-allowance":
-    "cb66cde74bd78cbc"
-  "#a-spending-budget":
-    "36b179f2be217c30"
-  "#connections-from-a-file":
-    "db93c0184ee2b71b"
-  "#on-your-other-computers":
-    "4687a2d45ad0cb59"
-  "#usage":
-    "b5ee4ecde9b11381"
-  "#web-search":
-    "10c7499e6c2c21a0"
-  "#image-generation":
-    "c71828a1d99f3fb1"
-  "#long-conversations":
-    "f756a03c1df3f4c5"
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
 
 Seu imediato e sua tripulação trabalham com as assinaturas de IA que você já tem.
 Você as gerencia nos Ajustes, em **Inteligência**, na lista **Assinaturas de IA**.
+Com um computador que executa trabalho para você, a lista mostra um computador por vez: escolha o nome de um computador no topo da lista para ver as contas dele.
+Um ponto depois do nome de um computador quer dizer que uma conta lá precisa que você faça login, ou que esse computador está fora de alcance.
 
 ## Adicionar uma assinatura {#add-a-subscription}
 
 1. Abra os Ajustes e escolha **Inteligência**.
 2. No pé de **Assinaturas de IA**, em **Adicionar conta**, escolha seu provedor: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter ou Amazon Bedrock.
+   Se faltar o Claude Code ou a CLI do Codex, escolha **Instalar** ao lado do provedor para iniciar uma tarefa que executa o instalador dele no computador indicado sem direitos de administrador.
 3. Faça login do jeito que o provedor pedir.
    Alguns abrem seu navegador, alguns mostram um código para digitar no site deles, e alguns pedem uma chave que você cola.
 4. Quando o login terminar, a nova conta aparece na lista.
@@ -86,20 +38,26 @@ Uma conta do Claude adicionada antes disso continua usando o login do Claude do 
 Sua própria configuração do Claude Code, como suas instruções, skills e plugins, continua vindo da sua pasta do Claude Code.
 
 Quando uma conta do Claude esgota a cota, as tarefas nela passam sozinhas, entre um turno e outro, para a conta do Claude com mais cota sobrando que o projeto delas pode usar, e cada conversa continua lá.
+Uma tarefa que ainda executa um comando em segundo plano fica na conta até o comando terminar ou algo esperar pela tarefa, como uma mensagem sua; por isso, ela pode ficar um tempo em uma conta esgotada.
+Quando uma mudança interrompe um comando, a linha do tempo da tarefa o nomeia, e o tripulante fica sabendo onde está a saída.
 Seu imediato passa do mesmo jeito, só para uma conta em **Todos os projetos**, e Atividade avisa a cada vez; nada volta quando a primeira conta é redefinida.
 Quando você move seu imediato para outro provedor a partir de um cartão de pausa, um cartão oferece voltar assim que a conta original puder atender de novo; toque em **Ficar em** para manter o provedor atual e parar de receber a pergunta nas próximas recuperações.
 Se nenhuma conta que o projeto pode usar tiver cota, o trabalho espera a redefinição.
 Quando seu imediato oferece num cartão mover o trabalho do Claude em espera para outra conta, o cartão conta as tarefas paradas até a redefinição separadas das ociosas, que mudam com o mesmo clique.
 
+Ao desconectar uma conta do Claude, cada tarefa iniciada mantém a conversa se o projeto puder usar outra conta do Claude com cota disponível nesse computador.
+Se a desconexão interromper um turno, o Infinitary tentará de novo automaticamente na outra conta.
+
 ## Mais de uma assinatura do Claude {#more-than-one-claude-subscription}
 
-Neste computador, adicione uma conta do Claude para cada assinatura do Claude que você tem: cada uma faz login em uma pasta própria, como explicado acima, e assim sua tripulação pode usá-las lado a lado.
+No computador onde seu imediato mora, adicione uma conta do Claude para cada assinatura do Claude que você tem: cada uma faz login em uma pasta própria, como explicado acima, e assim sua tripulação pode usá-las lado a lado.
 
 Um computador que roda trabalho para você guarda as contas do Claude dele do mesmo jeito.
-Abaixo desse computador em **Ajustes → Inteligência**, aperte **Claude** em **Adicionar conta**, abra o link, faça login no Claude no seu navegador e cole na caixa o código que o Claude mostra: ele vai para esse computador uma vez só.
+Na aba desse computador em **Ajustes → Inteligência**, aperte **Claude** em **Adicionar conta**, abra o link, faça login no Claude no seu navegador e cole na caixa o código que o Claude mostra: ele vai para esse computador uma vez só.
 Cada conta guarda o login dela em uma pasta própria ali, e assim o login do Claude que um terminal ali usa continua como está.
 Para adicionar outra assinatura do Claude ali, aperte **Adicionar outra conta do Claude** e faça login do mesmo jeito.
 O trabalho que roda nesse computador usa as contas do Claude dele: primeiro a conta marcada com **Preferir para o trabalho da tripulação**, depois a que tiver mais franquia para gastar.
+Lá também, uma conta preferida com 10% ou menos restante dá lugar a uma com mais.
 O trabalho lá usa só as contas de lá cujo **Usar em** inclui o projeto dele.
 Quando uma conta de lá esgota a cota no meio de uma tarefa, as tarefas nela passam sozinhas, entre um turno e outro, para outra conta do Claude de lá com cota sobrando que o projeto delas pode usar, e o trabalho continua naquele computador.
 **Desconectar** faz logout da pasta dessa conta ali.
@@ -120,7 +78,7 @@ O Infinitary executa o Antigravity CLI como o Google o distribui e entrega a cad
 O chip dele fica com as assinaturas marcadas **só tripulação**, e o seu imediato roda em outra assinatura.
 Se o seu imediato estava num modelo do Antigravity, o Infinitary o passa, na próxima vez que ele iniciar, para a escolha automática entre suas outras assinaturas, e um cartão nomeia o novo modelo; sem outra assinatura conectada, a primeira tela pede que você conecte uma.
 
-Se o Antigravity CLI (`agy`) do Google estiver instalado no seu computador, **Adicionar conta** também oferece **Antigravity**, para que seus tripulantes trabalhem com os modelos Gemini do seu plano do Google AI.
+Se o Antigravity CLI (`agy`) do Google estiver instalado no seu computador, **Adicionar conta** também oferece **Antigravity**, para que seus tripulantes trabalhem com os modelos do seu plano do Google AI, incluindo os modelos Claude.
 O Infinitary executa o Antigravity CLI, que o Google instala separado do app e do IDE Antigravity.
 Sem ele, o chip **Antigravity** fica esmaecido com **instale o Antigravity CLI primeiro**, e o link **Instalar o Antigravity CLI** ao lado abre [a página de instalação do Google](https://antigravity.google/docs/getting-started/?tab=cli).
 Em um Mac com o app ou o IDE Antigravity, mas sem o Antigravity CLI, o chip diz isso quando você para o ponteiro sobre ele.
@@ -135,9 +93,15 @@ Cada computador conecta uma conta do Antigravity, que precisa ser o seu próprio
 Para usar outra conta do Google, faça login no Antigravity CLI com essa conta no computador; o Infinitary acompanha.
 Pare antes qualquer trabalho do Antigravity nesse computador, porque um Antigravity CLI em execução pode gravar a conta anterior de volta.
 Se você tinha conectado mais de uma conta do Antigravity em um computador, o Infinitary mantém a ativa, remove as outras, apaga os logins do Antigravity que tinha salvado e um cartão avisa.
-O Infinitary pergunta ao Antigravity quais modelos Gemini o seu plano oferece logo depois que você faz login, quando inicia, a cada poucas horas e quando você abre **Inteligência** nas Configurações, sem enviar mensagem, então um modelo que o Google adiciona ao seu plano aparece sozinho.
-Os modelos Orchestrator do Antigravity ficam de fora porque funcionam só dentro do Antigravity.
-A cota é lida a cada cinco minutos enquanto sua tripulação trabalha nela, e quando você abre **Inteligência** ou toca em **Atualizar**.
+O Infinitary pergunta ao Antigravity quais modelos o seu plano oferece logo depois que você faz login, quando inicia, a cada poucas horas e quando você abre **Inteligência** nas Configurações, sem enviar mensagem, então um modelo que o Google adiciona ao seu plano aparece sozinho.
+Os modelos Orchestrator do Antigravity ficam de fora, porque as próprias configurações do Antigravity escolhem o planejador, o executor e os níveis de raciocínio deles, e o Infinitary não consegue escolhê-los nem mostrá-los.
+Os modelos do Claude que o seu plano oferece começam em **Sem uso** em **Modelos**, então sua tripulação só gasta a franquia do Claude do seu plano depois que você mesmo posiciona um deles em um nível.
+No quadro **Modelos**, o menu de raciocínio de cada modelo do Antigravity lista os níveis que o Antigravity oferece para esse modelo, incluindo **Muito alto** e **Máximo**, e um modelo que não oferece nenhum mostra **Padrão do modelo**.
+A cota é lida quando o Infinitary inicia e depois a cada cinco minutos, como a do Claude e a do Codex, e quando você abre **Inteligência** ou toca em **Atualizar**.
+Em um Mac, a leitura nesse intervalo precisa do Antigravity CLI 1.6.1 ou mais recente; com uma versão anterior, só a leitura programada deixa de ser feita.
+O Google dá a cada grupo de modelos uma franquia semanal própria e, em alguns planos, outra de cinco horas.
+A linha mostra um medidor para cada franquia, com os modelos Gemini separados dos modelos Claude e GPT.
+Quando um grupo se esgota, só os tripulantes nos modelos desse grupo pausam até a renovação, e o outro grupo continua trabalhando.
 
 ## Ver a franquia do seu plano {#read-your-plans-allowance}
 
@@ -186,10 +150,17 @@ Cada janela precisa de um `id` e de um `left_percent` de 0 a 100; `resets_at`, `
 Os ids `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` e `monthly` mantêm o significado de sempre, e qualquer outro id vale para a conta inteira.
 Quando o comando falha ou imprime outra coisa, a linha mantém a última leitura com a idade dela, nunca um zero.
 
+### Claude Code atrás de um proxy da empresa {#claude-code-behind-a-company-proxy}
+
+Quando o seu próprio arquivo de configurações do Claude Code, `~/.claude/settings.json`, define um proxy ou uma autoridade certificadora em `env`, o trabalho que o Infinitary executa com o Claude também os usa.
+O Infinitary lê `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` e `NODE_EXTRA_CA_CERTS`, e uma mudança vale na próxima vez que o Claude iniciar.
+Cada computador que executa trabalho usa o arquivo de configurações daquele computador.
+As solicitações do próprio Infinitary, como algumas leituras da franquia, não passam por esse proxy.
+
 ## Amazon Bedrock pela sua organização {#amazon-bedrock-through-your-organization}
 
 Quando você adiciona o Amazon Bedrock, o Infinitary pergunta para onde as solicitações devem ir: **Direto para a AWS** ou **O endereço da minha organização**.
-Digite o endereço da sua organização, e o Infinitary mostra o host e a rede em que ele está: este computador, a rede da sua organização ou a internet pública.
+Digite o endereço da sua organização, e o Infinitary mostra o host e a rede em que ele está: o computador onde seu imediato mora, a rede da sua organização ou a internet pública.
 Pressione **Enviar solicitações para lá** para aprová-lo.
 As solicitações então vão só para esse endereço, só enquanto o nome dele ainda apontar para essa rede, e só quando o seu computador confia no certificado dele.
 As solicitações do Amazon Bedrock, incluindo as enviadas direto para a AWS, não passam mais por um proxy definido no ambiente do seu computador.
@@ -203,19 +174,24 @@ Abra o menu de uma conta, os três pontos na linha dela, para estas opções.
 As configurações vêm primeiro, cada uma com um interruptor que mostra se está ligada; escolher uma liga ou desliga e deixa o menu aberto.
 
 - **Preferir para o trabalho da tripulação** faz sua tripulação usar esta conta primeiro.
+  Quando ela tem 10% ou menos restante e outra conta da sua tripulação no mesmo provedor tem mais, o novo trabalho da tripulação usa a outra, e a Atividade avisa uma vez.
   Um ✱ a marca.
-- **Pausada** para todo o trabalho nesta conta enquanto o interruptor estiver ligado.
+- **Pausada** não deixa esta conta receber trabalho novo enquanto o interruptor estiver ligado.
+  Um tripulante que já trabalha nela para no próximo ponto seguro e continua quando você desliga o interruptor.
+  Seu imediato termina a resposta que está dando e não começa outra nela.
 - **Usar em** define quais projetos podem usar esta conta: **Todos os projetos**, o padrão, ou **Projetos escolhidos**, que você marca numa lista que se abre embaixo da linha.
   Uma conta limitada mostra quantos são, por exemplo **2 projetos**.
   Busque pelo nome ou pela chave de um projeto, ou use **Escolher todos os mostrados**.
 - **Desconectar** remove a conta do Infinitary.
 
-O trabalho de um projeto usa só contas em **Todos os projetos** ou que o incluem, neste computador e nos seus outros computadores.
+O trabalho de um projeto usa só contas em **Todos os projetos** ou que o incluem, no computador onde seu imediato mora e nos seus outros computadores.
 O trabalho que não é de nenhum projeto, como a conversa do seu imediato, usa só contas em **Todos os projetos**, e seu imediato fica na conta que você escolhe para ele.
 Quando nenhuma conta pode rodar um projeto, o trabalho dele espera, e uma linha no seu feed avisa qual projeto e onde liberar uma conta.
 
 Quando você tem duas ou mais contas do provedor que seu imediato usa, os Ajustes deixam você escolher em qual delas seu imediato responde.
 Uma etiqueta **imediato** marca essa conta.
+O trabalho da tripulação usa essa conta por último.
+O novo trabalho da tripulação só a usa quando nenhuma outra conta desse provedor pode fazer o trabalho, ou enquanto todas as outras que podem têm 10% ou menos restante e ela tem mais de 15%.
 
 ## Modelos novos {#new-models}
 
@@ -225,6 +201,18 @@ Uma verificação não envia nenhum prompt, então não gasta nada da sua franqu
 Conexões do Amazon Bedrock e de API personalizada não são verificadas assim.
 Para verificar uma conta na hora, abra o menu **⋯** dela e escolha **Verificar novos modelos**.
 Isso não usa a franquia, e a linha mostra **Verificado agora mesmo** ou por que a verificação não pôde ser feita.
+A verificação acontece mesmo enquanto seu imediato ou sua tripulação trabalham nessa conta; ela só espera enquanto o login da conta está sendo atualizado, e depois verifica de novo sozinha.
+Em uma conta do Antigravity, ela também espera terminar uma leitura da franquia que o Infinitary iniciou na própria programação e então verifica.
+Em uma conta do Codex ou do Grok, a linha também dá a data da lista de modelos que o Infinitary pode usar.
+Em uma conta do Codex, ela diz a versão do Codex com que o Infinitary perguntou, qualquer modelo que sua conta oferece e que o Infinitary ainda não pode usar, e qualquer um que nunca funciona com uma conta do ChatGPT, como o GPT-5.5.
+Em uma conta do Claude, ela diz a versão do Claude Code que respondeu.
+Em qualquer conta, ela nomeia cada modelo novo no quadro de modelos e onde ele está, ou diz que não há modelos novos.
+Uma conta conectada em outro computador seu que executa trabalho oferece a mesma opção sob o nome desse computador, e a verificação acontece nesse computador.
+Se o Infinitary desse computador for mais antigo, a opção diz para você atualizar o Infinitary lá primeiro.
+
+Depois que você muda o nível de um modelo em **Modelos**, um modelo em **Sem uso** nunca é escolhido sozinho.
+Quando nenhum modelo dos seus níveis está disponível, porque as contas dele estão pausadas, desconectadas ou sem login, o trabalho da tripulação e as revisões esperam e dizem o motivo até um voltar, e as perguntas de decisão do Infinitary ficam sem resposta.
+Um modelo que você nomeia para uma tarefa continua rodando.
 
 ## Velocidade da tripulação {#crew-speed}
 
@@ -233,17 +221,45 @@ Em **Modelos**, escolha um modelo do Codex ou do Grok e depois a **Velocidade da
 Você também pode pedir ao seu imediato que mude a velocidade de uma única tarefa.
 O trabalho da tripulação e os resumos das conversas dela usam essa escolha; seu imediato e Decisões continuam em **Standard**.
 
-- **Codex** oferece **Fast** e **Ultrafast**. Fast usa 2,5× a franquia do seu plano ou 2× os créditos comprados, e Ultrafast 8× ou 6×.
+- **Codex** oferece **Fast** e **Ultrafast**. Fast usa 2× os créditos comprados, e 2× a franquia do seu plano no GPT-6.3 Astra e no GPT-6.2 ou 2,5× em modelos mais antigos. Ultrafast usa 6× a franquia no GPT-6.2 ou 8× em modelos mais antigos, e 6× os créditos, ou 3× no GPT-6.2 até 28 de fevereiro de 2027.
 - **Grok** oferece **Fast**, que pede ao Grok atendimento prioritário no mesmo modelo. O Grok cobra o dobro da tarifa por token, e numa assinatura do Grok pode usar cerca de 6× os créditos semanais de **Standard** no Grok 4.5 a 4.7, e 2× nos outros modelos.
 
 Cada resposta do Grok informa a velocidade com que foi atendida, e o painel do modelo mostra qual velocidade o Grok atendeu por último no último dia.
+As respostas do Codex não informam a velocidade usada, então a atividade da tarefa diz apenas que a velocidade foi solicitada e enviada.
 Quando a velocidade escolhida não está disponível, a tarefa usa **Standard** no mesmo modelo e conta e explica o motivo na Atividade dela.
+
+## Raciocínio Persistent {#persistent-reasoning}
+
+Alguns modelos GPT oferecem **Persistent** com um login do ChatGPT, o nível de raciocínio da OpenAI acima de **Máximo** para trabalhos de longa duração, como o GPT-6.3 Astra.
+Em **Modelos**, abra o menu de raciocínio desse modelo em um nível e escolha **Persistent**, depois de **Máximo**, ou peça ao seu imediato que dê raciocínio Persistent a uma tarefa.
+Só você o escolhe: seu imediato nunca escolhe Persistent por conta própria.
+
+Uma tarefa em Persistent trabalha por até 24 horas a partir do primeiro turno em Persistent, e cada turno informa ao tripulante o prazo e a hora atual.
+Depois do prazo, a tarefa continua em **Máximo**.
+O cuidado Rápido executa em **Máximo** uma escolha de Persistent feita em **Modelos**, enquanto uma tarefa para a qual você nomeou Persistent a mantém.
+Os resumos de conversa, seu imediato e Decisões continuam no nível que usam hoje.
+Quando a OpenAI recusa Persistent, ou a lista da sua conta deixa de oferecê-lo, a tarefa usa **Máximo** no mesmo modelo e conta e explica o motivo na Atividade dela.
+Uma versão anterior do Infinitary, ou outro computador que ainda não foi atualizado, executa a escolha como **Máximo**.
+
+## Modelos de decisão {#decision-models}
+
+Em Ajustes → **Inteligência** → **Decisões** você escolhe o modelo que responde às perguntas de decisão do Infinitary, como que tipo de trabalho uma tarefa é.
+Ali cada opção aparece à vista: **Automático**, seu modelo posicionado mais barato; **Um modelo específico** dos seus modelos posicionados; **Jev** da TypeSafe e **Gemini Decision 1** do Google, cada um com sua própria chave; e os modelos de decisão do **OpenRouter** e do **OpenCode Go**, com quantos cada um oferece.
+Uma opção que você ainda não pode usar diz do que precisa, como uma chave ou um login, e o botão dela começa esse passo.
+Quando a opção que você salvou ainda não pode responder, a linha no topo do grupo diz isso e qual modelo responde até lá.
+Veja [O que sai do seu computador](/pt-br/what-leaves-your-computer/#decision-models-you-turn-on) para o que é enviado a um modelo que você ativa.
 
 ## Quando uma franquia acaba {#when-an-allowance-runs-out}
 
 Sua tripulação segue em frente sozinha.
 O trabalho novo vai para um modelo que ainda tem franquia.
 Se não sobrar nenhum nesse nível, o trabalho da tripulação passa para um modelo mais fraco ou espera até a franquia renovar.
+
+O trabalho que já começou espera a franquia renovar, a menos que seu imediato o continue.
+Ele pesa quanto falta para a renovação e o próprio trabalho: uma tarefa que esperaria dias pode seguir com outra conta ou outro modelo do mesmo nível, nunca de um nível inferior, enquanto uma renovação em poucos minutos geralmente vale a espera.
+Uma revisão continua evitando o provedor que fez o trabalho.
+A tarefa mantém o branch, os arquivos e o registro, e a atividade dela informa a franquia que acabou e quando ela renova.
+Para decidir isso você mesmo, diga ao seu imediato para esperar as renovações ou perguntar a você antes.
 
 Quando a conta do próprio imediato acaba, ele primeiro passa para outra conta do mesmo provedor que ainda tenha franquia.
 Se não houver nenhuma, um cartão diz **Seu imediato esgotou a franquia**.
@@ -252,15 +268,19 @@ No cartão, você pode escolher **Verificar a franquia de novo**, passar seu ime
 Se a verificação não encontrar mudança, o cartão também oferece tentar seu provedor de novo, como **Try Claude again**, para quando seu imediato chega a ele por outro login; se a franquia ainda estiver esgotada, ele pausa de novo.
 
 Alguns provedores podem continuar respondendo com créditos que você configura com eles.
-Em uma conta do Claude ou do Codex, o menu tem **Continuar com créditos**.
+Em uma conta do Claude, do Codex ou do OpenCode Go, o menu tem **Continuar com créditos**.
 Sua tripulação então só gasta créditos depois de usar todas as franquias incluídas.
+Enquanto essa opção está desativada, um tripulante em uma conta com a franquia esgotada para no próximo ponto seguro em vez de gastar créditos.
 O Infinitary nunca compra créditos nem define o limite deles; quem faz isso é o próprio site do provedor.
+O OpenCode Go gasta seu saldo do OpenCode, desde que **Use balance** esteja ativado em opencode.ai.
+O OpenCode não informa se está ativado, então o Infinitary descobre pela resposta: se estiver desativado, ou se seu saldo ou orçamento acabou, o OpenCode recusa e sua tripulação deixa de usar essa conta até a franquia renovar.
+Depois de mudar isso em opencode.ai, pressione **Atualizar** em Configurações → **Inteligência** para tentar de novo.
 
 ### Redefinições salvas do Codex {#saved-codex-resets}
 
 O ChatGPT pode dar redefinições salvas a uma conta do Codex.
 Cada uma renova uma franquia antes que ela renove sozinha.
-A linha da conta diz quantas ela tem e onde usar uma, como “1 redefinição salva · use em chatgpt.com”.
+A linha da conta diz quantas ela tem e onde usar uma, como “1 redefinição salva use em chatgpt.com”.
 
 Enquanto uma puder ser usada agora, o menu da conta tem **Usar uma redefinição salva**.
 O cartão que diz que uma franquia se esgotou também avisa isso, com o mesmo botão e um link para a página de uso em chatgpt.com.
@@ -307,15 +327,17 @@ Se nenhum **Perfil de raciocínio** servir, deixe **Detectar ao verificar** sele
 Salvar mantém uma configuração após observar uma mudança no raciocínio e verificar os níveis disponíveis ou, para níveis que seu servidor lista, depois que o servidor os aceita, como explicado abaixo. Pode enviar até quatro solicitações curtas de detecção por modelo, que um servidor pago pode cobrar.
 Quando encontra uma configuração, a linha mostra **Segue seu nível de raciocínio** ou **Raciocínio ativo em todos os níveis** se o servidor tiver apenas uma chave.
 Se a lista de modelos do seu servidor indicar os níveis de raciocínio de um modelo, a linha dele mostra **O servidor lista** e esses níveis, e Salvar testa exatamente esses, incluindo **Muito alto** e **Máximo**, com duas solicitações curtas cada. Depois, o modelo oferece só os níveis listados que o servidor aceitou; um nível recusado aparece na linha após **Não oferecido: o servidor recusou**.
-Se nenhuma resposta mostrar a configuração mudando o raciocínio do modelo, como num servidor que o oculta, o modelo ainda oferece os níveis listados que o servidor aceitou, e a linha dele mostra **Nível enviado · raciocínio não exibido**.
-Escolha **Padrão do modelo · nada é enviado** para pular a detecção. Nesse caso, ou se nada for encontrado, o Infinitary não envia configuração de raciocínio.
+Se nenhuma resposta mostrar a configuração mudando o raciocínio do modelo, como num servidor que o oculta, o modelo ainda oferece os níveis listados que o servidor aceitou, e a linha dele mostra **Nível enviado, raciocínio não exibido**.
+Escolha **Padrão do modelo, nada é enviado** para pular a detecção. Nesse caso, ou se nada for encontrado, o Infinitary não envia configuração de raciocínio.
 O quadro **Modelos** mostra então o raciocínio dele como **Padrão do modelo**: o modelo raciocina, ou não, conforme o servidor decide.
 Se **Salvar** vir o modelo raciocinar mesmo assim, a linha dele mostra **Raciocina por conta própria**.
 Se o seu servidor recusar as configurações que o **Perfil de raciocínio** de um modelo envia, mas responder sem elas, **Salvar** avisa isso abaixo do raciocínio desse modelo e mantém o perfil que você escolheu.
 Pressione **Detectar ao verificar** ali para que Salvar procure em vez disso uma configuração que o servidor respeite; a **Retenção de cache** passa então para **Nenhuma**, já que a solicitação respondida não enviou nenhuma configuração de cache.
 
 **Retenção de cache** oferece só as opções que o protocolo do modelo e seu **Perfil de raciocínio** permitem, e uma linha abaixo diz por que as outras estão desativadas.
-No Chat Completions ou no Responses, **Curta** e **Longa** precisam de um perfil que use cache ali, embora o servidor possa usar cache por conta própria; no Anthropic Messages, **Longa** precisa de um perfil com cache de uma hora; um perfil escolhido que não tem uma opção diz isso.
+Quando um gateway oferece modelos do Claude pelo Chat Completions, escolha **Curta**: o Claude só guarda em cache o que uma solicitação marca, e **Curta** envia essas marcas. Ela começa em **Nenhuma**.
+**Salvar** verifica se o seu servidor aceita as marcas; se ele recusar, **Salvar** diz isso abaixo de **Retenção de cache**, e **Mudar para “Nenhuma”** as desativa.
+No Responses, **Curta** e **Longa** precisam de um perfil que use cache ali, embora o servidor possa usar cache por conta própria; no Chat Completions e no Anthropic Messages, **Longa** precisa de um perfil com cache de uma hora; um perfil escolhido que não tem uma opção diz isso.
 
 ### A franquia de uma API personalizada {#a-custom-apis-allowance}
 
@@ -331,15 +353,18 @@ Sem leitor, a franquia da conexão continua desconhecida.
 
 O OpenRouter, o Amazon Bedrock e uma API personalizada sem leitor de franquia podem ter um orçamento de gastos no lugar dela: um valor em dólares americanos por dia, semana ou mês.
 Defina-o no menu da conta com **Orçamento de gastos**, pelo botão **Orçamento** ou por **Editar** de uma API personalizada, ou com **Definir um orçamento de gastos** na busca de comandos.
-Um dia começa à meia-noite, uma semana na segunda-feira e um mês no dia 1º, no horário deste computador.
+Um dia começa à meia-noite, uma semana na segunda-feira e um mês no dia 1º, no horário do computador onde seu imediato mora.
 O Infinitary conta o que a conta gastou nesse período pelo preço de cada modelo, em qualquer um dos seus computadores, e sua tripulação pesa a conta como pesa a franquia de uma assinatura.
 Enquanto o gasto está abaixo de um ritmo uniforme até o fim do período, a tripulação usa mais a conta; quando passa à frente, a tripulação usa outras contas primeiro.
-Quando o orçamento acaba, a conta fica pausada até começar o próximo dia, semana ou mês.
+A resposta que esgota o orçamento para a conta: um tripulante que trabalha nela para no próximo ponto seguro, e o trabalho espera até começar o próximo dia, semana ou mês, ou até você aumentar ou remover o orçamento.
+Seu imediato termina a resposta que está dando; depois, um cartão diz qual é o orçamento e oferece aumentá-lo.
 Com duas ou mais contas do OpenRouter ou do Amazon Bedrock, dê um orçamento a cada uma: até que todas tenham um, todas são avaliadas como sem orçamento.
 Uma API personalizada precisa antes de um preço ou **Grátis** em cada modelo, e uma API personalizada cujos modelos são todos **Grátis** não tem o que contar.
 Quando respostas não tinham preço ou contagem de tokens, a linha diz que o valor é pelo menos o que mostra; sem nenhuma resposta com preço ainda, a conta é pesada como se não tivesse orçamento.
 Um leitor de franquia, quando definido, prevalece sobre um orçamento.
 O **Why this model** e o cartão de franquia esgotada citam o orçamento.
+Um limite que você define no próprio OpenRouter também funciona: quando ele acaba, o trabalho da sua tripulação nessa conta para e espera, e seu imediato avisa você.
+O trabalho continua assim que o limite é renovado ou você o aumenta no OpenRouter, sem entrar de novo.
 
 ### Conexões de um arquivo {#connections-from-a-file}
 
@@ -348,7 +373,7 @@ Na linha **Arquivo de conexões**, em **Assinaturas de IA**, pressione **Escolhe
 O Infinitary só lê o arquivo: nunca o altera e nunca usa uma chave escrita nele.
 
 Cada conexão que o arquivo define aparece marcada com **Do seu arquivo** e **Ainda não aprovada**.
-Pressione **Aprovar**, digite a chave própria deste computador e qualquer tamanho de modelo que o arquivo omita, e depois **Salvar**, que verifica cada modelo.
+Pressione **Aprovar**, digite a chave que o computador onde seu imediato mora usa e qualquer tamanho de modelo que o arquivo omita, e depois **Salvar**, que verifica cada modelo.
 
 Depois disso, o Infinitary acompanha o arquivo.
 Um nome ou preço novo vale na hora, e um limite alterado faz esse modelo ser verificado de novo.
@@ -359,15 +384,15 @@ Uma conexão que sai do arquivo é pausada, nunca excluída.
 ### Nos seus outros computadores {#on-your-other-computers}
 
 Quando outro computador roda trabalho para você, a linha de uma conexão personalizada oferece **Usar**, com o nome desse computador.
-Você digita a chave própria desse computador, e ele guarda a chave ele mesmo; este computador não guarda nenhuma cópia.
-Com essa chave ele verifica o primeiro modelo que este computador já verificou e depois reaproveita as verificações deste computador para os outros modelos que a própria lista de modelos dele nomeia; qualquer outro modelo ele verifica sozinho.
+Você digita a chave própria desse computador, e ele guarda a chave ele mesmo; o computador onde seu imediato mora não guarda nenhuma cópia.
+Com essa chave ele verifica o primeiro modelo que o computador do seu imediato já verificou e depois reaproveita as verificações dele para os outros modelos que a própria lista de modelos dele nomeia; qualquer outro modelo ele verifica sozinho.
 Mudanças feitas depois na conexão também chegam lá.
 Veja [Seus outros computadores](/pt-br/your-other-computers/).
 
 ## Uso {#usage}
 
 Ajustes → **Uso** mostra quanto seu imediato e sua tripulação já usaram, somando todos os projetos.
-A seção abre em **$ estimados**; em **Mostrar o uso em**, você pode mudar para **Tokens**.
+A seção abre em **$ estimados**; os botões ao lado de **Wrapped** mudam para **Tokens**.
 Escolha um **Período** e o tipo de **Trabalho** a contar.
 Os dólares estimados são uma referência de valor, não uma fatura.
 
@@ -410,6 +435,7 @@ Tab chega a cada botão, e Espaço liga ou desliga.
 Abaixo da lista, **Adicionar serviço de pesquisa** oferece **Brave Search** e **Exa com sua chave**, para um serviço de pesquisa que você paga com sua própria chave de API.
 Escolha um, cole a chave de API e escolha **Adicionar**; o campo nunca mostra a chave, e Esc cancela.
 O Infinitary guarda a chave em [Segredos](/pt-br/secrets/) e a envia só para esse serviço, com cada pesquisa.
+Se a chave já estiver em Segredos, peça ao seu imediato para [dá-la ao serviço](/pt-br/secrets/#when-another-service-needs-one).
 O serviço aparece então na lista depois dos seus planos e antes da Exa Free, com seu próprio botão.
 Se o serviço recusar sua chave, a linha dele avisa: remova o serviço e adicione-o de novo com uma chave que funcione.
 Para remover um serviço, escolha **Remover** na linha dele e depois **Remover serviço**; o Infinitary esquece a chave.
@@ -418,8 +444,8 @@ Para remover um serviço, escolha **Remover** na linha dele e depois **Remover s
 
 Em **Inteligência**, depois de **Pesquisa na web**, **Geração de imagens** lista com o que sua tripulação pode criar imagens, cada um com um botão.
 
-- **Codex** cria imagens com o modelo de imagens da OpenAI pelo seu plano do Codex e conta na franquia dele; o prompt do tripulante e as imagens que ele indica vão para a OpenAI. Ele aparece enquanto uma assinatura do Codex com plano pago está conectada, neste computador ou em um que executa o seu trabalho.
-- **Grok** cria imagens com o Grok Imagine da xAI pela sua assinatura do Grok e conta na franquia dela; o prompt do tripulante e as imagens que ele indica vão para a xAI. Ele aparece enquanto uma assinatura do Grok está conectada, neste computador ou em um que executa o seu trabalho; uma chave de API do Grok nunca cria imagens.
+- **Codex** cria imagens com o modelo de imagens da OpenAI pelo seu plano do Codex e conta na franquia dele; o prompt do tripulante e as imagens que ele indica vão para a OpenAI. Ele aparece enquanto uma assinatura do Codex com plano pago está conectada, no computador onde seu imediato mora ou em um que executa o seu trabalho.
+- **Grok** cria imagens com o Grok Imagine da xAI pela sua assinatura do Grok e conta na franquia dela; o prompt do tripulante e as imagens que ele indica vão para a xAI. Ele aparece enquanto uma assinatura do Grok está conectada, no computador onde seu imediato mora ou em um que executa o seu trabalho; uma chave de API do Grok nunca cria imagens.
 
 Cada um começa ligado.
 Um tripulante cria uma imagem quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração, e a salva como um PNG ou JPEG novo na cópia de trabalho ou na pasta da tarefa, nunca por cima de um arquivo.
@@ -431,12 +457,27 @@ Sua tripulação só cria imagens com o Grok enquanto o medidor do Grok mostra c
 Desligue um botão e sua tripulação não cria imagens com ele.
 Tab chega a cada botão, e Espaço liga ou desliga.
 
+## Geração de vídeos {#video-generation}
+
+Em **Inteligência**, depois de **Geração de imagens**, **Geração de vídeos** permite que sua tripulação crie vídeos curtos com o Grok Imagine da xAI pela sua assinatura do Grok.
+Ela aparece enquanto uma assinatura do Grok está conectada, no computador onde seu imediato mora ou em um que executa o seu trabalho; uma chave de API do Grok nunca cria vídeos.
+
+Ela começa ligada.
+Um tripulante só cria um vídeo quando o trabalho precisa de um, como um clipe de lançamento ou um fundo em movimento, e o salva como um MP4 novo na cópia de trabalho ou na pasta da tarefa, nunca por cima de um arquivo.
+Um vídeo dura de 1 a 15 segundos: 6 segundos em 720p sem som, a menos que o trabalho peça outra coisa.
+**Modelo** escolhe com o que cada vídeo é criado, e cada opção mostra o preço da xAI por segundo.
+Os vídeos contam na sua franquia do Grok e gastam muito mais dela do que as imagens.
+Sua tripulação só começa um vídeo enquanto o medidor do Grok mostra pelo menos 10% restantes, e cria um de cada vez em cada assinatura.
+Um tripulante que trabalha em outro dos seus computadores cria os vídeos lá, com a assinatura do Grok conectada naquele computador.
+Desligue o botão e sua tripulação não cria vídeos.
+Tab chega ao botão e ao modelo, e Espaço liga ou desliga o botão.
+
 ## Conversas longas {#long-conversations}
 
 Quando uma conversa fica longa, seu imediato e sua tripulação a resumem e continuam a partir do resumo, para que cada mensagem custe menos e ainda caiba no modelo.
 Em **Inteligência**, **Resumir conversas longas em** define onde isso acontece.
 
-- **Automático** resume em 300.000 tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.
+- **Automático** resume a conversa de um tripulante em 300.000 tokens, e a do seu imediato mais tarde quando a tripulação é grande, até 500.000. As duas são resumidas antes quando um modelo cobra mais a partir de um ponto mais baixo.
 - **150.000 tokens**, **200.000 tokens**, **300.000 tokens** ou **500.000 tokens** resume nesse número, ou no limite do próprio modelo quando ele é menor.
 - **O limite de cada modelo** só resume perto do limite de cada modelo, que pode chegar a um milhão de tokens.
 

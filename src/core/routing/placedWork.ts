@@ -86,8 +86,21 @@ export type PlacedWorkRead = {
   now: number;
   observations: { source: string; snapshot: QuotaSnapshotView }[];
   prices: Record<string, number>;
+  /** The learning the last answer carried, for a reader started again to take up. */
+  learning?: PlacedLearning;
 };
-export type PlacedWorkAnswer = { data: PlacedWorkData; prices: Record<string, number> };
+export type PlacedWorkAnswer = {
+  data: PlacedWorkData;
+  prices: Record<string, number>;
+  learning: PlacedLearning;
+};
+/**
+ * The readings and allowance cycles price learning compares each new reading
+ * with. The record reader keeps them while it runs and hands them back with
+ * every answer, since it lets its process go when idle and a fresh one would
+ * otherwise start each cycle again from the latest reading and learn nothing.
+ */
+export type PlacedLearning = { readings: [string, Reading][]; cycles: [string, Cycle][] };
 
 type UsageTotals = { logged: number | null; metered: number | null };
 type PlacedCharge = Omit<ChargeFact, "baseSpendPriority">;
@@ -99,6 +112,33 @@ type Evaluation = {
   expected: Map<string, number | undefined>;
 };
 
+/**
+ * Each task's newest route, found once per task before any row is read. Asking
+ * for the newest again at every route of a task costs the square of that
+ * task's routes: one task routed 6,800 times made the read take seconds, long
+ * enough that what each computer had said was too old to place work by.
+ */
+// i18n-exempt: SQL, never shown to a person
+const NEWEST_ROUTES = `(SELECT MAX(id) AS id FROM decisions WHERE kind = 'routing' GROUP BY task_id) newest
+      CROSS JOIN decisions d ON d.id = newest.id
+      JOIN tasks t ON t.id = d.task_id`;
+
+// i18n-exempt: SQL, never shown to a person
+export const PLACED_WORK_SQL = `SELECT t.id,
+      COALESCE(x.account_id, json_extract(d.facts_json, '$.accountId')) AS account, x.device_id AS device,
+      d.provider, d.model, COALESCE(d.served, d.bucket) AS level, d.at,
+      t.closed_at AS closed, t.status
+      FROM ${NEWEST_ROUTES}
+      LEFT JOIN task_execution x ON x.task_id = t.id
+      WHERE d.model IS NOT NULL`;
+
+// i18n-exempt: SQL, never shown to a person
+export const FINISHED_WORK_SQL = `SELECT d.provider, d.model, COALESCE(d.served, d.bucket) AS level, SUM(u.cost) AS cost
+      FROM ${NEWEST_ROUTES}
+      JOIN usage_events u ON u.task_id = t.id
+      WHERE t.status = 'done' AND t.closed_at >= ? AND t.closed_at <= ?
+      GROUP BY t.id HAVING COUNT(u.cost) = COUNT(*) AND SUM(u.cost) > 0`;
+
 /** INF-443: prices are learned locally; only ranking, never the meter, is adjusted. */
 export class PlacedWorkScores {
   private readonly readings = new Map<string, Reading>();
@@ -106,6 +146,7 @@ export class PlacedWorkScores {
   /** The work snapshot owns these reads, never a later routing evaluation. */
   private readonly evaluations = new WeakMap<PlacedWorkData, Evaluation>();
   private readonly observations = new Map<string, QuotaSnapshotView>();
+  private learning: PlacedLearning | undefined;
   constructor(
     private readonly db: AppDatabase,
     private readonly settings: Pick<SettingsStore, "getAllowancePrices" | "setAllowancePrices">,
@@ -211,28 +252,11 @@ export class PlacedWorkScores {
 
   /** Read the newest committed route, including an Automatic start not yet attached. */
   private work(): Work[] {
-    return prepared(
-      this.db,
-      `SELECT t.id, COALESCE(x.account_id, json_extract(d.facts_json, '$.accountId')) AS account, x.device_id AS device,
-      d.provider, d.model, COALESCE(d.served, d.bucket) AS level, d.at,
-      t.closed_at AS closed, t.status
-      FROM tasks t JOIN decisions d ON d.task_id = t.id AND d.kind = 'routing'
-      LEFT JOIN task_execution x ON x.task_id = t.id
-      WHERE d.id = (SELECT MAX(n.id) FROM decisions n WHERE n.task_id = t.id AND n.kind = 'routing')
-      AND d.model IS NOT NULL`,
-    ).all() as Work[];
+    return prepared(this.db, PLACED_WORK_SQL).all() as Work[];
   }
 
   private finished(now: number): Sample[] {
-    return prepared(
-      this.db,
-      `SELECT d.provider, d.model, COALESCE(d.served, d.bucket) AS level, SUM(u.cost) AS cost
-      FROM tasks t JOIN decisions d ON d.task_id = t.id AND d.kind = 'routing'
-      JOIN usage_events u ON u.task_id = t.id
-      WHERE t.status = 'done' AND t.closed_at >= ? AND t.closed_at <= ?
-      AND d.id = (SELECT MAX(n.id) FROM decisions n WHERE n.task_id = t.id AND n.kind = 'routing')
-      GROUP BY t.id HAVING COUNT(u.cost) = COUNT(*) AND SUM(u.cost) > 0`,
-    ).all(now - 14 * 86400000, now) as Sample[];
+    return prepared(this.db, FINISHED_WORK_SQL).all(now - 14 * 86400000, now) as Sample[];
   }
 
   /** The work to score against at `now`; one evaluation reads it once. */
@@ -258,6 +282,7 @@ export class PlacedWorkScores {
         ...(source !== undefined ? { source } : {}),
         observations,
         prices,
+        ...(this.learning ? { learning: this.learning } : {}),
       });
     } catch (error) {
       // A charge is optional; a failed reader must not stop work or read history here.
@@ -266,7 +291,20 @@ export class PlacedWorkScores {
     }
     if (JSON.stringify(answer.prices) !== JSON.stringify(this.settings.getAllowancePrices()))
       this.settings.setAllowancePrices(answer.prices);
+    this.learning = answer.learning;
     return { ...answer.data, readings: rows };
+  }
+
+  /** The reader's side: what it has learned, for its answer to carry. */
+  learned(): PlacedLearning {
+    return { readings: [...this.readings], cycles: [...this.cycles] };
+  }
+
+  /** The reader's side, before its first observation: takes up what an earlier reader learned. */
+  takeUp(learning: PlacedLearning): void {
+    if (this.readings.size || this.cycles.size) return;
+    for (const [key, reading] of learning.readings) this.readings.set(key, reading);
+    for (const [key, cycle] of learning.cycles) this.cycles.set(key, cycle);
   }
 
   /** Score all requested readings against the same batch's work, inside the reader. */

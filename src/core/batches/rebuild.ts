@@ -1,13 +1,19 @@
-import type { BatchChange, BatchLeftOut, BatchRecord } from "@shared/batches";
+import type {
+  BatchChange,
+  BatchLeftOut,
+  BatchRebuild,
+  BatchRecord,
+  OpenBatch,
+} from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import type { Forge } from "../forge";
 import type { BatchesOptions } from "./batches";
+import { recordedVersions } from "./branchVersions";
 import {
   batchVersionIn,
   clashesWithBatch,
   combine,
-  fetchDefault,
   LEFT_OUT_WORDS,
   readBatchBranches,
   readRebuildBatch,
@@ -17,6 +23,7 @@ import {
   builtOnBatch,
   declarationsOf,
   mainTold,
+  mergedWith,
   practiceStands,
   rebuildStands,
   rebuildTold,
@@ -25,7 +32,29 @@ import {
   toldPractice,
   toldRebuild,
 } from "./line";
+import { fetchDefault } from "./stackReplay";
+import { turnGitRead } from "./turns";
 import { BATCH_WORDS } from "./words";
+
+/** What `BatchesOptions.rebuild` hears of a change its crewmate rebuilds. */
+export type RebuildFacts = {
+  change: Pick<BatchChange, "taskId" | "head">;
+  reason: string;
+  told: BatchRebuild;
+  /** The open batch, where one is open. */
+  open?: OpenBatch;
+  /** The changes the version to rebuild on carries, in order, with their titles. */
+  carries: { taskId: string; title: string }[];
+  /**
+   * The batch it was told to rebuild on merged while it still sat at the
+   * version told (`BatchRebuilds.wakeStanding`): its crewmate hears it even
+   * with no approval covering that version, and then needs a new merge card.
+   */
+  merged?: true;
+  cancelled?: true;
+  /** Its own checks still run, so it is not in line yet (`Batches.tryEarly`). */
+  early?: true;
+};
 
 /**
  * A change rebuilt on an open batch (docs/forge.md, "A change rebuilt on an
@@ -42,6 +71,7 @@ export type RebuildOwner = {
     | "merged"
     | "mergedBase"
     | "now"
+    | "parentVersions"
     | "practice"
     | "rebuild"
     | "rebuildApproval"
@@ -50,7 +80,7 @@ export type RebuildOwner = {
     | "taskNote"
     | "unmergedBase"
   > &
-    Partial<Pick<BatchesOptions, "approved" | "live" | "forgeFor">>;
+    Partial<Pick<BatchesOptions, "approved" | "live" | "forgeFor" | "repairedTo">>;
   record: (repoId: string) => BatchRecord;
   save: (repoId: string, record: BatchRecord) => BatchRecord;
   stillAt: (repo: RepoView) => boolean;
@@ -67,6 +97,8 @@ export function tellStackMain(
   change: BatchChange,
   reason: string,
   target: { branch: string; head: string },
+  /** The change's own checks still run, so it is not in line yet. */
+  early = false,
 ): void {
   if (!host.options.rebuild || mainTold(record, change)) return;
   const told = toldPractice(
@@ -84,8 +116,19 @@ export function tellStackMain(
       return { ...left, reason };
     }),
   });
-  host.options.taskNote(change.taskId, BATCH_WORDS.rebuildMain(reason, target.head));
-  host.options.rebuild({ change, reason, told: told.told, carries: [] });
+  host.options.taskNote(
+    change.taskId,
+    early
+      ? BATCH_WORDS.rebuildEarly(reason, target.head)
+      : BATCH_WORDS.rebuildMain(reason, target.head),
+  );
+  host.options.rebuild({
+    change,
+    reason,
+    told: told.told,
+    ...(early ? { early: true as const } : {}),
+    carries: [],
+  });
 }
 
 /** A change stacked on another pull request's branch, rather than built on another task's version. */
@@ -98,11 +141,26 @@ function stacked(change: Pick<BatchChange, "after" | "base">): boolean {
  * with its stacked branch's work already held, so its rebuilt version is read as built on the
  * version it was told, as an ordinary change's is.
  */
-export function untoldStack(
+function untoldStack(
   record: BatchRecord,
   change: Pick<BatchChange, "taskId" | "after" | "base">,
 ): boolean {
   return stacked(change) && !record.rebuilds?.some((told) => told.taskId === change.taskId);
+}
+
+/** The batch versions `change` may sit on, and what reading it is kept under; undefined for none. */
+function builtOn(
+  record: BatchRecord,
+  change: BatchChange,
+): { versions: string[]; key: string } | undefined {
+  // A part built on another's version is marked too: the combine counts a batch version
+  // that carried that part as built on it (INF-6854). A stacked pull request is marked only
+  // once told to rebuild.
+  if (change.onBatch || untoldStack(record, change)) return undefined;
+  if (declarationsOf(record, change).length) return undefined;
+  const versions = rebuildVersions(record, change.taskId);
+  if (versions.length === 0) return undefined;
+  return { versions, key: `built:${change.taskId}:${change.head}:${versions.join(",")}` };
 }
 
 export class BatchRebuilds {
@@ -124,6 +182,12 @@ export class BatchRebuilds {
 
   constructor(private readonly host: RebuildOwner) {}
 
+  /** Whether `change` may sit on a batch version and `markRebuilt` has not read whether it does. */
+  unread(repoId: string, record: BatchRecord, change: BatchChange): boolean {
+    const asks = builtOn(record, change);
+    return !!asks && !this.triedAt(repoId, record.open?.head ?? "").has(asks.key);
+  }
+
   /**
    * Each ordinary change in line whose branch builds on an open batch
    * version, the one its crewmate was told to rebuild on or the open batch's
@@ -132,30 +196,30 @@ export class BatchRebuilds {
    * open batch"), so it goes behind that batch's changes and is carried as
    * its own difference from that version. Each version is read once per set
    * of batch versions; one that cannot be read now is read again next pass.
+   * Each mark is saved as it is found, since a pass that starts over reads no
+   * version in `tried` again.
    */
-  async markRebuilt(repo: RepoView, record: BatchRecord): Promise<BatchRecord> {
+  async markRebuilt(
+    repo: RepoView,
+    record: BatchRecord,
+    changes: readonly BatchChange[] = record.line,
+  ): Promise<BatchRecord> {
     // An unprompted build on a held batch's version is its repair's fix, carried from the held
     // version; only a waiting change explicitly told a provisional practice ref is marked onBatch.
     const tried = this.triedAt(repo.id, record.open?.head ?? "");
     let next = record;
     let workBranch: Promise<string | undefined> | undefined;
-    for (const change of record.line) {
-      // A part built on another's version is marked too: the combine counts a batch version
-      // that carried that part as built on it (INF-6854). A stacked pull request is marked only
-      // once told to rebuild.
-      if (change.onBatch || untoldStack(record, change)) continue;
-      if (declarationsOf(record, change).length) continue;
-      const versions = rebuildVersions(record, change.taskId);
-      if (versions.length === 0) continue;
-      const key = `built:${change.taskId}:${change.head}:${versions.join(",")}`;
-      if (tried.has(key)) continue;
+    for (const change of changes) {
+      const asks = builtOn(record, change);
+      if (!asks || tried.has(asks.key)) continue;
+      const { versions, key } = asks;
       workBranch ??= resolvedWorkBranch(repo.workingBranch, async () => {
         const forge = this.host.options.forgeFor?.(repo);
         if (!forge) throw new Error("Cannot read the branch work goes into");
         return forge.defaultBranch();
       }).catch(() => undefined);
       const defaultBranch = await workBranch;
-      if (!defaultBranch) return record;
+      if (!defaultBranch) return next;
       const on = await (this.host.options.builtOnVersion ?? batchVersionIn)({
         repoDir: repo.path,
         ...(repo.origin ? { remote: repo.origin } : {}),
@@ -167,17 +231,17 @@ export class BatchRebuilds {
       if (on === null) continue;
       tried.add(key);
       const onBatch = on ? builtOnBatch(next, change.taskId, on) : undefined;
-      if (!onBatch) continue;
-      next = {
+      if (!onBatch || !this.host.stillAt(repo)) continue;
+      next = this.host.save(repo.id, {
         ...next,
         line: next.line.map((entry) =>
           entry.taskId === change.taskId && entry.head === change.head
             ? { ...entry, onBatch }
             : entry,
         ),
-      };
+      });
     }
-    return next === record || !this.host.stillAt(repo) ? record : this.host.save(repo.id, next);
+    return next;
   }
 
   /**
@@ -204,7 +268,7 @@ export class BatchRebuilds {
       if (change.onBatch && !isFix) {
         const key = `carried:${change.taskId}:${change.head}:${open.head}`;
         if (
-          this.batchStands(record, change.onBatch) ||
+          this.batchStands(record, change) ||
           rebuildTold(record, change) ||
           tried.has(key) ||
           this.practiceJudges(record, change)
@@ -217,6 +281,14 @@ export class BatchRebuilds {
           head: change.head,
           batch: open.head,
           onBatch: change.onBatch.head,
+          own: {
+            taskId: change.taskId,
+            members: change.onBatch.members,
+            landed: recordedVersions(record).some(
+              ({ head, landed }) => landed && head === change.onBatch?.head,
+            ),
+            stands: (head) => practiceStands(record, [{ taskId: change.taskId, head }], []),
+          },
           ...(record.regenerated !== undefined ? { regenerates: true } : {}),
         });
         tried.add(key);
@@ -245,6 +317,14 @@ export class BatchRebuilds {
         head: change.head,
         batch: open.head,
         ...(merged ? { merged } : {}),
+        unmarked: {
+          taskId: change.taskId,
+          ...(change.after ? { after: change.after } : {}),
+          versions: recordedVersions(record),
+          stands: (carried) => practiceStands(record, [carried], []),
+          practiceJudges: ({ head, members }) =>
+            this.practiceJudges(record, { ...change, onBatch: { head, members } }),
+        },
         ...(record.regenerated !== undefined ? { regenerates: true } : {}),
       });
       // One that cannot be read at this version, as a moved branch, is tried again only once
@@ -322,8 +402,6 @@ export class BatchRebuilds {
     if (!eligible) return;
     const { open, told, candidate, approval } = eligible;
     const options = this.host.options;
-    const mergedWith = (current: BatchRecord, taskId: string) =>
-      current.receipts.find((entry) => entry.taskId === taskId)?.head ?? options.merged?.(taskId);
     const facts = (current: BatchRecord) => {
       const parent =
         candidate?.after && current.open?.members.find((entry) => entry.taskId === candidate.after);
@@ -332,7 +410,10 @@ export class BatchRebuilds {
         merged: candidate?.after ? options.merged?.(candidate.after) : undefined,
         mergedBase: candidate ? options.mergedBase?.(candidate) : undefined,
         unmergedBase: candidate ? options.unmergedBase?.(candidate) : undefined,
-        carriers: candidate?.onBatch?.members.map(({ taskId }) => mergedWith(current, taskId)),
+        parentVersions: candidate ? options.parentVersions?.(candidate) : undefined,
+        carriers: candidate?.onBatch?.members.map(({ taskId }) =>
+          mergedWith(current, taskId, options.merged),
+        ),
       };
     };
     const before = facts(record);
@@ -349,20 +430,21 @@ export class BatchRebuilds {
         : undefined;
     };
     const git = { repoDir: repo.path, ...(repo.origin ? { remote: repo.origin } : {}) };
+    const read = <T>(what: string, work: () => Promise<T>) =>
+      turnGitRead(work, () =>
+        JSON.stringify(["excluded", what, repo.origin, left, eligible, stamp]),
+      );
     const same = sameBatch(told, open);
     if (
-      !(await readRebuildBatch({
-        ...git,
-        branch: open.branch,
-        head: open.head,
-        base: open.base,
-      }).catch(() => false))
+      !(await read("batch", () =>
+        readRebuildBatch({ ...git, branch: open.branch, head: open.head, base: open.base }),
+      ).catch(() => false))
     )
       return;
     if (same) {
-      const usable = await rebuildTargetUsable(repo.path, told.on, open.head).catch(
-        () => undefined,
-      );
+      const usable = await read("target", () =>
+        rebuildTargetUsable(repo.path, told.on, open.head),
+      ).catch(() => undefined);
       if (usable !== false) return;
     }
 
@@ -384,41 +466,45 @@ export class BatchRebuilds {
         : undefined;
       if (!branch) return;
       defaultBranch = branch;
-      defaultTip = await fetchDefault({
-        ...git,
-        defaultBranch,
-        ref: "refs/infinitary/batch/excluded-default",
-      }).catch(() => undefined);
+      defaultTip = await read("default-branch", () =>
+        fetchDefault({ ...git, defaultBranch, ref: "refs/infinitary/batch/excluded-default" }),
+      ).catch(() => undefined);
       if (!defaultTip) return;
     }
 
     // The live combiner owns the boundaries, including closed parents and previously verified carriers.
     const result =
       candidate && approval && !same
-        ? await combine({
-            ...git,
-            defaultBranch,
-            defaultTip,
-            onto: open.base,
-            probe: { head: open.head, members: open.members },
-            stackReplay: () => before.replay,
-            changes: [candidate],
-            at: options.now(),
-            merged: () => before.merged,
-            mergedBase: () => before.mergedBase,
-            unmergedBase: () => before.unmergedBase,
-            mergedWith: (taskId) => mergedWith(record, taskId),
-            ...(record.regenerated !== undefined ? { regenerates: true } : {}),
-          }).catch(() => undefined)
+        ? await read("combine", () =>
+            combine({
+              ...git,
+              defaultBranch,
+              defaultTip,
+              onto: open.base,
+              probe: { head: open.head, members: open.members },
+              stackReplay: () => before.replay,
+              changes: [candidate],
+              at: options.now(),
+              merged: () => before.merged,
+              mergedBase: () => before.mergedBase,
+              unmergedBase: () => before.unmergedBase,
+              parentVersions: () => before.parentVersions ?? [],
+              mergedWith: (taskId) => mergedWith(record, taskId, options.merged),
+              versions: recordedVersions(record),
+              ...(record.regenerated !== undefined ? { regenerates: true } : {}),
+            }),
+          ).catch(() => undefined)
         : undefined;
-    const heads = await readBatchBranches({
-      ...git,
-      branches: [
-        open.branch,
-        ...(candidate ? [candidate.branch] : []),
-        ...(defaultTip ? [defaultBranch] : []),
-      ],
-    }).catch(() => undefined);
+    const heads = await read("branches", () =>
+      readBatchBranches({
+        ...git,
+        branches: [
+          open.branch,
+          ...(candidate ? [candidate.branch] : []),
+          ...(defaultTip ? [defaultBranch] : []),
+        ],
+      }),
+    ).catch(() => undefined);
     const latest = current();
     if (
       !latest ||
@@ -432,7 +518,7 @@ export class BatchRebuilds {
     } else if (!candidate || !approval || approval.id !== candidate.approval) {
       this.recovery(repo.id, latest, left, LEFT_OUT_WORDS.rebuildUnverified);
     } else if (same) {
-      this.tellRebuild(repo.id, candidate, left.reason, true);
+      this.tellRebuild(repo.id, candidate, left.reason, { replaceUnavailable: true });
     } else if (result?.members.length === open.members.length + 1) {
       this.host.save(repo.id, {
         ...this.retire(latest, left, approval.id),
@@ -581,20 +667,29 @@ export class BatchRebuilds {
     return this.host.record(repo.id);
   }
 
-  /** Whether the captain's merge approval still covers `change` at its version. */
+  /**
+   * Whether the captain's merge approval still covers `change` at its version, or at the
+   * version an accepted repair carried it to from there: the line holds the old version until
+   * the repaired one is enqueued, and a wake in that window would call the change unapproved
+   * and ask its crewmate for a merge card the captain already gave (INF-17680).
+   */
   private kept(repo: RepoView, change: Pick<BatchChange, "taskId" | "head">): boolean {
-    return this.host.options.approved?.(change.taskId, change.head, repo) === true;
+    const approved = (head: string) =>
+      this.host.options.approved?.(change.taskId, head, repo) === true;
+    if (approved(change.head)) return true;
+    const repaired = this.host.options.repairedTo?.(change.taskId, change.head);
+    return repaired !== undefined && repaired !== change.head && approved(repaired);
   }
 
   /**
-   * Whether every change a rebuilt version was built on still stands where
+   * Whether every other change a rebuilt version was built on still stands where
    * the combine carries it: in the open batch at that version, merged at it,
    * or, for a practice version, waiting in line at it ahead of the next batch.
    */
-  private batchStands(record: BatchRecord, onBatch: NonNullable<BatchChange["onBatch"]>): boolean {
+  private batchStands(record: BatchRecord, change: BatchChange): boolean {
     return practiceStands(
       record,
-      onBatch.members,
+      (change.onBatch?.members ?? []).filter((carried) => carried.taskId !== change.taskId),
       record.line.map(({ taskId, head }) => ({ taskId, head })),
     );
   }
@@ -617,8 +712,10 @@ export class BatchRebuilds {
   private practiceJudges(record: BatchRecord, change: BatchChange): boolean {
     if (!this.host.options.practice || rebuildStands(record, change)) return false;
     if (change.after && !this.mergedBase(record, change.after)) return false;
-    return (change.onBatch?.members ?? []).some((carried) =>
-      record.line.some((entry) => entry.taskId === carried.taskId),
+    return (change.onBatch?.members ?? []).some(
+      (carried) =>
+        carried.taskId !== change.taskId &&
+        record.line.some((entry) => entry.taskId === carried.taskId),
     );
   }
 
@@ -648,23 +745,31 @@ export class BatchRebuilds {
     repoId: string,
     change: Pick<BatchChange, "taskId" | "head">,
     reason: string,
-    replaceUnavailable = false,
+    how: {
+      replaceUnavailable?: true;
+      /** The change's own checks still run, so it is not in line yet. */
+      early?: true;
+    } = {},
   ): void {
     const told = toldRebuild(
       this.host.record(repoId),
       change,
       this.host.options.now(),
-      replaceUnavailable,
+      how.replaceUnavailable,
     );
     if (!told.told) return;
     const saved = this.host.save(repoId, told.record);
     if (!told.fresh || !saved.open) return;
-    this.host.options.taskNote(change.taskId, BATCH_WORDS.rebuild(reason, told.told.on));
+    this.host.options.taskNote(
+      change.taskId,
+      (how.early ? BATCH_WORDS.rebuildEarly : BATCH_WORDS.rebuild)(reason, told.told.on),
+    );
     this.host.options.rebuild?.({
       change,
       reason,
       told: told.told,
       open: saved.open,
+      ...(how.early ? { early: how.early } : {}),
       carries: saved.open.members.map(({ taskId, title }) => ({ taskId, title })),
     });
   }

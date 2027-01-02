@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
+import type { Said } from "@shared/i18n/said";
 import type { HostChildSpawner } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { AppPaths } from "../paths";
@@ -7,6 +8,7 @@ import type { CrewMachines } from "../placed/crewMachines";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { FileReach, privateFolders, protectedPlaces } from "./fileReach";
 import { type FileComputer, FileRouter } from "./fileRouter";
+import { readsThisDisk } from "./sameDisk";
 
 /** The folder the home keeps its copies in while it reads or delivers them. */
 function fileReachDir(paths: AppPaths): string {
@@ -33,13 +35,15 @@ export function startHomeFiles(options: {
   };
   /** Whether a computer on the devices list runs as another macOS user on this Mac (`DevicePairing.onThisMac`). */
   onThisMac: (deviceId: string) => boolean;
+  /** Leaves the folder that tells whether a computer reads this one's disk (`placeLocalityChallenge`), unless a test stands in its own. */
+  shared?: Parameters<typeof readsThisDisk>[1];
   work: {
     inReach(deviceId: string): boolean;
     ask(deviceId: string, channel: string, args: unknown): Promise<unknown>;
   };
   tasks: {
     get(id: string): { deviceId?: string | null } | undefined;
-    note(id: string, text: string, options: { news: boolean }): void;
+    note(id: string, line: string | Said, options: { news: boolean }): void;
   };
   /**
    * Starts the process each file is set aside in, so a copy never drops the
@@ -87,6 +91,11 @@ export function startHomeFiles(options: {
     ...(options.homeOwnName ? { homeOwnName: () => options.homeOwnName } : {}),
     computers,
     ask: (machine, channel, args) => options.work.ask(machine, channel, args),
+    readsThisDisk: (machine) =>
+      readsThisDisk(
+        (folder) => options.work.ask(machine, "inf:files:list", [{ path: folder }]),
+        options.shared,
+      ),
     machineOf: (taskId) => options.tasks.get(taskId)?.deviceId ?? LOCAL_MACHINE_ID,
     refusal: (taskId) => options.crew().sessions.outsideFileRefusal(taskId),
     deliver: (taskId, path, name, sha256) =>

@@ -5,7 +5,9 @@ import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore }
 import { mainMessageRefusal } from "../app/composer";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
+import { useAnyCallOn } from "../call/callController";
 import { useCardSound } from "../cards/playingSound";
+import { onWindowParkedChange, windowParked } from "../character/parkedWindow";
 import { onReducedMotionChange, prefersReducedMotion } from "../character/reducedMotion";
 import { IconButton } from "../design";
 import { readAmbientBands } from "./ambient";
@@ -67,13 +69,15 @@ function SoundMark({ off, hushed, silent }: { off: boolean; hushed: boolean; sil
     };
     const sync = () => {
       window.clearInterval(timer);
-      if (!document.hidden) timer = window.setInterval(paint, 1000 / 30);
+      if (!document.hidden && !windowParked()) timer = window.setInterval(paint, 1000 / 30);
     };
     sync();
     document.addEventListener("visibilitychange", sync);
+    const unbindParked = onWindowParkedChange(sync);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", sync);
+      unbindParked();
       for (const bar of bars) bar.style.removeProperty("transform");
     };
   }, [off, hushed, reduced, silent]);
@@ -114,7 +118,8 @@ export function AmbientSoundControl() {
   const setVolume = useShellStore((s) => s.setAmbientVolume);
   const recording = useShellStore((s) => s.recording);
   const sound = useCardSound((s) => s.playing || s.demo);
-  const hushed = !off && (recording || sound);
+  const onCall = useAnyCallOn();
+  const hushed = !off && (recording || sound || onCall);
   const error = useShellStore((s) =>
     s.appearanceError?.choice === "ambientMusic" ||
     s.appearanceError?.choice === "ambientVolume" ||
@@ -139,10 +144,12 @@ export function AmbientSoundControl() {
   const focusList = useRef(false);
   const rest = useRef<number | undefined>(undefined);
   const nameRest = useRef<number | undefined>(undefined);
+  const leave = useRef<number | undefined>(undefined);
   useEffect(
     () => () => {
       window.clearTimeout(rest.current);
       window.clearTimeout(nameRest.current);
+      window.clearTimeout(leave.current);
     },
     [],
   );
@@ -182,13 +189,20 @@ export function AmbientSoundControl() {
       data-hushed={hushed || undefined}
       onPointerEnter={(event) => {
         if (event.pointerType !== "mouse") return;
+        window.clearTimeout(leave.current);
         setDismissed(false);
-        rest.current = window.setTimeout(() => setRested(true), 500);
+        if (!rested) rest.current = window.setTimeout(() => setRested(true), 500);
       }}
       onPointerLeave={() => {
         window.clearTimeout(rest.current);
         window.clearTimeout(nameRest.current);
-        setRested(false);
+        window.clearTimeout(leave.current);
+        // The list hangs past the pill's start, so a way down to it can cross
+        // the top bar beside the pill, and on a Mac a drag point there takes
+        // the pointer from the page; the open list waits for it to come back
+        // (#632).
+        if (listOpen) leave.current = window.setTimeout(() => setRested(false), 300);
+        else setRested(false);
       }}
       onFocus={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setDismissed(false);

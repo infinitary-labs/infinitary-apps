@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "97a4321c6dc93ec5"
-  "#a-tasks-own-browser":
-    "d4cc7135831250fe"
-  "#how-it-finds-pages":
-    "07592330cd06580f"
-  "#watch-it-work":
-    "5c437ad4a0b07294"
-  "#take-control":
-    "80e0d46038b47f19"
-  "#point-at-a-place-on-the-page":
-    "510b7d8da72dba9b"
-  "#when-a-page-needs-you":
-    "00899ce5117f2c30"
-  "#signed-in-sites":
-    "9238972fb5a402e0"
-  "#private-sites":
-    "06be0830f254c7a1"
-  "#purchases-and-bookings-are-yours":
-    "9ddf67213f52de9a"
-  "#files-and-downloads":
-    "e5a532ba7dfc59d5"
-  "#on-your-other-computers":
-    "74cb53fc5e7c75ef"
 title: El navegador de la tripulación
 description: Un tripulante puede abrir sitios web en un navegador propio para su tarea. Míralo trabajar, toma el control cuando una página te necesite y decide cuáles de tus inicios de sesión pueden usar las tareas posteriores.
 ---
@@ -43,14 +18,16 @@ Si el ordenador de trabajo está desconectado cuando el ordenador de casa desact
 ## El navegador propio de una tarea {#a-tasks-own-browser}
 
 El navegador se ejecuta en la computadora donde se ejecuta la tarea, y pertenece solo a esa tarea.
-Empieza vacío y sin sesión iniciada en nada, separado de tu propio navegador, así que nunca usa los inicios de sesión, el historial ni las contraseñas guardadas de tu propio navegador.
+Empieza vacío y sin sesión iniciada en nada, separado de tu propio navegador, así que no usa los inicios de sesión, el historial ni las contraseñas guardadas de tu propio navegador.
+Solo si activas [Tu propio Chrome](#your-own-chrome), las tareas de esa computadora abren sitios web en el Chrome que usas, con tu sesión iniciada.
 Cuando Google Chrome o Microsoft Edge está instalado en esa computadora, el navegador de la tarea se ejecuta en él, separado de la misma forma; si no, usa el de Infinitary.
+Google rechaza el inicio de sesión en un navegador integrado en una app, así que iniciar sesión en Google en el navegador de una tarea necesita Google Chrome en esa computadora; sin él, la línea bajo el campo de dirección lo dice.
 En una computadora que administra tu organización, su administrador puede exigir Chrome o Edge: entonces cada navegador empieza con un perfil nuevo bajo la política de navegador de la organización y, si ninguno se puede usar, el navegador no se abre, y el tripulante y la pestaña Navegador dicen por qué.
 Su ventana sigue minimizada, y las fotos que el tripulante toma de la página nunca la traen a tu pantalla.
-Puede aparecer un instante cuando un sitio abre una segunda página, y en Linux también cuando se abre el navegador.
-Nada de lo que pide una página se abre en tu propio navegador ni en otra app.
-También se rechaza un inicio de sesión que intenta abrir una app de tu computadora, como un autenticador.
-Mientras tienes el control, la línea bajo la barra de direcciones lo dice: inicia sesión de otra forma, como con un código.
+Puede aparecer un instante cuando un sitio abre una segunda página; en Linux, Chrome y Edge funcionan sin ventana, así que no aparece nada.
+Nada de lo que pide una página se abre por sí solo en tu propio navegador ni en otra app.
+Un inicio de sesión que intenta llegar a una app de tu computadora, como un autenticador, se rechaza mientras conduce el tripulante.
+Mientras tienes el control, la línea sobre la página te pregunta primero, o dice que la página intentó abrir otra app.
 
 El navegador de un tripulante puede abrir:
 
@@ -60,6 +37,7 @@ El navegador de un tripulante puede abrir:
 
 Mientras el tripulante lo maneja, el navegador rechaza una página que pide tu cámara, tu micrófono, tu portapapeles o tus notificaciones.
 A un sitio que pide una llave de acceso se le dice que no hay ninguna, así que ofrece otra forma, como una contraseña o un código.
+En Linux esto también vale mientras tienes el control, así que un sitio en el que inicias sesión con una llave de seguridad necesita allí su otra forma.
 Cuando una página necesita un inicio de sesión, un código o un pago, el tripulante te pregunta ([más abajo](#when-a-page-needs-you)).
 
 El navegador se detiene cuando el tripulante lo cierra, cuando presionas **Detener el navegador**, cuando se cierra su tarea, tras 30 minutos sin uso mientras nadie lo mira, o cuando se cierra Infinitary.
@@ -113,11 +91,17 @@ Mientras tienes el control:
 - puedes escribir o pegar una dirección web en el campo de dirección, al que llegas con un clic o con ⌥⌘L (Ctrl+Alt+L en Linux y Windows), y presionar Enter para abrirla; nada registra lo que escribes ahí, así que un enlace de inicio de sesión de tu correo nunca tiene que pasar por una tarjeta;
 - un sitio web que no responde por https, o un enlace que lleva a http sin cifrar, ofrece **Abrir por http** en la línea bajo el campo de dirección; tu clic abre ese sitio por http hasta que devuelvas el control, el campo dice **No seguro** mientras estás ahí, y el tripulante sigue abriendo sitios web solo por https;
 - una página que pide tu cámara, tu micrófono, tu portapapeles o tus notificaciones te pregunta en una línea sobre la página, con **Permitir una vez** y **Ahora no**, y Devolver el control retira lo que permitiste;
+- un inicio de sesión que intenta llegar a una app de esa computadora, como un autenticador, te pregunta en la misma línea, con **Permitir una vez** y **Ahora no**: si la app escucha en un puerto, vuelve a iniciar sesión después de permitirlo, y si es el enlace propio de un autenticador, como el de Okta Verify o el de Microsoft Authenticator, Permitir una vez abre la app en esa computadora, donde puede pedirte que confirmes; un enlace que ejecuta un comando, busca en la computadora o abre una carpeta compartida de red, y cualquier enlace de app en una computadora que ejecuta trabajo para otra, solo recibe una línea que dice que la página intentó abrir otra app; Devolver el control retira el puerto que permitiste;
 - una página que pide un archivo abre para ti el selector de archivos de Infinitary.
+  Si la página está en la computadora de tu primer oficial, elige el archivo en la computadora que estás usando.
 
 Después de que se lo devuelves, el tripulante vuelve a mirar la página.
 No lee lo que escribiste en los campos de la página: aparecen como llenos, con sus palabras ocultas.
-Solo toma una foto de la página con una razón que da, que queda en la Actividad de la tarea, y nunca de una página que contiene lo que escribiste.
+Solo toma una foto de la página con una razón que da, que queda en la Actividad de la tarea, y nunca de una página que contiene lo que escribiste o que muestra una clave, como una clave de API nueva o códigos de recuperación.
+
+Si la página muestra una clave o un código nuevos, marca **Ocultar esta página al tripulante** en la línea debajo de la dirección antes de presionar **Devolver el control**.
+Así el tripulante no lee nada de esa página hasta que la recarga, aunque abra otra página y vuelva.
+La casilla empieza sin marcar cada vez que tomas el control.
 
 ## Señalar un lugar de la página {#point-at-a-place-on-the-page}
 
@@ -155,7 +139,8 @@ La tarjeta desaparece, el tripulante continúa, y las palabras que hayas dejado 
 
 Cuando un tripulante te pide que inicies sesión o que crees una cuenta, aquello en lo que inicias sesión se queda en el propio perfil de navegador de esa computadora.
 Cubre todo el sitio, así que un inicio de sesión hecho en la página de inicio de sesión aparte de example.com también sirve para sus otras páginas, como developer.example.com.
-Cuando presionas **Devolver el control**, una pregunta sobre la página te pide qué pueden hacer las tareas posteriores, como «Tu sesión de example.com se queda en esta computadora. Tareas posteriores:»:
+En una página local, como localhost:5173, un inicio de sesión guardado solo funciona en el puerto exacto para el que lo guardaste, así que una app local que cambia de puerto necesita un nuevo inicio de sesión.
+Cuando presionas **Devolver el control**, una pregunta sobre la página te pide qué pueden hacer las tareas posteriores, como «Tu inicio de sesión en example.com se queda en esta computadora. Tareas posteriores:»:
 
 - **Usarla sin preguntar** va primero y está elegida para un sitio nuevo.
   Una tarea posterior abre el sitio con la sesión iniciada, sin tarjeta, y su Actividad lo dice cada vez.
@@ -167,13 +152,13 @@ Una regla se aplica a las tareas de todos los proyectos en esa computadora.
 Un navegador que usa un sitio con sesión iniciada solo abre ese sitio y las páginas de inicio de sesión por las que pasó; cualquier otro sitio se abre sin sesión iniciada.
 Una tarea conserva los sitios con sesión iniciada que puede usar cuando su navegador se detiene solo o la app se reinicia, hasta que presionas **Detener el navegador** o la tarea se cierra.
 Cuando inicias sesión por cualquier otro motivo, como después de presionar **Tomar el control** por tu cuenta, el inicio de sesión suele durar solo hasta que ese navegador se detiene.
-La línea debajo de la página dice cuál es el caso, como «temporal · conserva aquello en lo que iniciaste sesión hasta que se detiene».
+La línea debajo de la página dice cuál es el caso, como «temporal conserva aquello en lo que iniciaste sesión hasta que se detiene».
 
 Cada computadora conserva sus propios inicios de sesión, y ninguno se copia a otra computadora ni a un archivo.
 Se quedan en el perfil de navegador de esa computadora, no en el almacenamiento protegido, así que están tan seguros como el inicio de sesión y el disco de esa misma computadora.
 
-En la computadora donde vive tu primer oficial, la lista está en Configuración → **Secretos**, en **Sitios con sesión iniciada**, con los sitios de cada computadora bajo su nombre.
-En una computadora que controla a tu primer oficial desde otro lugar, está en Configuración → **General**, en **Inicios de sesión en sitios web**.
+En cada computadora, incluida una que controla a tu primer oficial desde otro lugar, la lista está en Configuración → **Secretos**, en **Sitios con sesión iniciada**, con los sitios de cada computadora bajo su nombre.
+En una computadora que no guarda secretos protegidos, Secretos solo contiene esta lista.
 Cada sitio muestra cuándo iniciaste sesión, su regla de **Tareas posteriores** y **Quitar**, que cierra su sesión en esa computadora de inmediato.
 **Quitar todo** cierra la sesión de esa computadora en todos los sitios, incluidos los inicios de sesión que nunca se agregaron a la lista.
 
@@ -195,6 +180,43 @@ La lista está en **Sitios privados**, en Configuración → **Integraciones**, 
 
 Un sitio de la lista se abre por https o http, desde cualquier página, como en un navegador normal.
 Nunca alcanza un programa que solo escucha dentro de la propia computadora.
+Un enlace a un sitio de la lista en una tarjeta o en su hilo también se abre en tu navegador predeterminado, por https o http ([Enlaces en una tarjeta](/es/cards-and-decisions/#links-in-a-card)).
+
+## Tu propio Chrome {#your-own-chrome}
+
+Las tareas pueden abrir sitios web en el Google Chrome que ya usas, con tu sesión iniciada, en lugar de un navegador propio.
+Cada computadora tiene su propio interruptor, desactivado hasta que lo actives, en **Tu propio Chrome**, en Configuración → **Integraciones**.
+El interruptor se podrá usar cuando la extensión de Infinitary esté en la Chrome Web Store; hasta entonces, el recuadro dice que aún no está disponible.
+
+1. Activa **Usar mi propio Chrome para las tareas** y lee a qué llega y qué no puede garantizar Infinitary.
+2. Presiona **Añadir a Chrome** y añade la extensión en la página que se abre en tu Chrome.
+
+Desde entonces, las tareas de esa computadora abren los sitios web públicos en tu Chrome, sin una tarjeta por sitio.
+Una tarea puede usar todos los sitios donde tienes la sesión iniciada ahí, pero solo en pestañas que abre ella misma: nunca tus otras pestañas ni tus contraseñas guardadas.
+Es la regla de Infinitary la que la limita a esas pestañas; Chrome no lo hace.
+En Windows y Linux, otros programas que ejecutas allí, incluidos los comandos de la tripulación, pueden leer la clave con la que Infinitary llega a tu Chrome y podrían llegar también; en un Mac, el Llavero te pregunta antes.
+Mientras una tarea trabaja ahí, todas las ventanas de Chrome muestran una barra que dice que Infinitary empezó a depurar el navegador, y las páginas se suman a tu historial de Chrome.
+Las páginas que sirve un proyecto, tus sitios privados y los sitios web sin https se quedan en el navegador de Infinitary.
+Cuando Chrome está cerrado, las tareas también usan el navegador de Infinitary.
+Infinitary nunca inicia tu Chrome por su cuenta; una tarjeta que te pide iniciar sesión ofrece **Abrir Chrome**.
+
+En el mismo recuadro están tus opciones:
+
+- **Usar en** elige los proyectos cuyas tareas usan tu Chrome.
+- **Dónde se abren sus pestañas** las pone en un grupo de pestañas en tu ventana o en una ventana propia.
+- **Sitios que preguntan antes** enumera los sitios que una tarea abre en tu Chrome solo después de que lo permitas en la tarjeta de esa tarea.
+- **Perfiles de Chrome** sirve si tienes más de un perfil de Chrome: añade la extensión en cada uno y activa el que usan las tareas.
+
+Cualquiera de estas acciones termina de inmediato el uso de tu Chrome por una tarea:
+
+- presionar Cancelar en la barra de Chrome;
+- cerrar la pestaña de la tarea o su grupo de pestañas;
+- presionar **Detener el navegador** en la pestaña **Navegador** de la tarea;
+- desactivar el interruptor;
+- quitar la extensión de Chrome.
+
+Las pestañas que siguen abiertas quedan como tuyas, y la tarea continúa en el navegador de Infinitary hasta que vuelvas a permitir tu Chrome en su tarjeta.
+**Tomar el control** suelta la pestaña, así que Infinitary no ve ni registra lo que haces ahí hasta que presiones **Devolver el control**.
 
 ## Las compras y las reservas son tuyas {#purchases-and-bookings-are-yours}
 
@@ -216,13 +238,35 @@ Su botón nombra tu parte, como «Abrir el navegador y pagar», al lado de otro 
 ## Archivos y descargas {#files-and-downloads}
 
 Un archivo que descarga una página, incluido uno que descargas mientras tienes el control, se guarda con las pruebas de la tarea, y la Actividad de la tarea anota cada uno.
+Si un archivo así contiene una clave, como una que acabas de crear mientras tenías el control, el tripulante recibe una copia con la clave oculta y pone el archivo completo en una tarjeta para que lo guardes.
+Esto abarca los archivos de texto, como una tabla de claves o un archivo de configuración, y los archivos que solo contienen claves; Infinitary no mira dentro de un PDF, un archivo comprimido o una imagen.
 Cuando una página pide un archivo, el tripulante solo puede darle un archivo de la copia de trabajo de la tarea.
 Un archivo que no tiene te toca darlo a ti: te pregunta en una tarjeta que te entrega el navegador.
 
 ## En tus otras computadoras {#on-your-other-computers}
 
 Una tarea que se ejecuta en otra de tus computadoras tiene su navegador ahí.
-Lo miras y tomas el control desde cualquier ventana, como harías con un navegador en esta computadora.
+Lo miras y tomas el control desde cualquier ventana, como harías con un navegador en la computadora que estás usando.
 Esa computadora conserva sus propios sitios con sesión iniciada, y la lista de [sitios privados](#private-sites) también se aplica ahí.
 Una página ahí que pide un archivo mientras tienes el control espera al tripulante, ya que el selector de archivos de Infinitary no puede alcanzar esa computadora.
 Consulta [Tus otras computadoras](/es/your-other-computers/).
+
+## Desde tu teléfono o tableta {#from-your-phone-or-tablet}
+
+Las apps de Infinitary para iPhone, iPad y Android también muestran el navegador de una tarea, así que puedes iniciar sesión en un sitio con solo tu teléfono a mano.
+Presiona el botón de una tarjeta que te pide ayuda, como «Abrir el navegador e iniciar sesión», o **Abrir navegador** en una tarjeta, o elige **Navegador** en el registro de la tarea.
+
+Cada vez que tomas el control, tu teléfono te pide antes Face ID, tu huella o tu código.
+Si tomaste el control en otra pantalla, tu teléfono muestra la página y te lo pide una vez antes de que puedas usarla ahí.
+Después la página se adapta a tu teléfono:
+
+- toca para presionar, arrastra con un dedo para desplazarte y pellizca para ampliar la imagen;
+- toca un campo para escribir, con el teclado y las contraseñas guardadas de tu teléfono;
+- mantén un dedo sobre la página para copiar y pegar.
+
+**Devolver el control** pregunta qué pueden hacer las tareas posteriores, como en tu computadora, y el tripulante continúa.
+
+Si sales de la app, conservas el control, y cualquiera de tus ventanas puede devolverlo.
+El selector de apps no muestra la página, y tu teléfono no guarda las imágenes de la página ni lo que escribes.
+Para usar una llave de acceso o darle un archivo a la página, toma el control desde una computadora.
+Si un sitio también permite iniciar sesión con un código corto, el tripulante puede ofrecértelo en su tarjeta.

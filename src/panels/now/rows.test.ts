@@ -1,5 +1,6 @@
 import type { PanelProject, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
 import { describe, expect, it } from "vitest";
+import { board, project, task } from "../../../tests/helpers/panelTasks";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import { RECORD_NEXT_LABELS } from "../../shared/recordBar";
 import { taskMovesOf } from "../../shared/taskMoves";
@@ -29,6 +30,7 @@ import {
   rowStartOf,
   rowsOf,
   rowTrailing,
+  rowWaitLine,
   summaryOf,
   tagChipsOf,
   tagGroupsOf,
@@ -42,52 +44,6 @@ import {
  * the right, the open row - is read off the real frame by
  * tests/e2e/now-panel.spec.ts.
  */
-
-function task(overrides: Partial<PanelTaskRow> = {}): PanelTaskRow {
-  return {
-    id: "t1",
-    key: "FI3-12",
-    projectId: "proj-r1",
-    parentId: null,
-    kind: "work",
-    title: "Ship the row chrome",
-    goal: null,
-    priority: 2,
-    status: "active",
-    activity: "idle",
-    closedReason: null,
-    startPolicy: "when-ready",
-    flags: { blocked: false, held: false, needsYou: false, ready: true },
-    blockedBy: [],
-    children: { total: 0, closed: 0 },
-    assignee: null,
-    model: null,
-    repo: null,
-    outcomeSummary: null,
-    waitingCardId: null,
-    createdAt: 0,
-    updatedAt: 1,
-    startedAt: null,
-    closedAt: null,
-    ...overrides,
-  };
-}
-
-function project(overrides: Partial<PanelProject> = {}): PanelProject {
-  return {
-    id: "proj-r1",
-    key: "FI3",
-    name: "firstmate-3000",
-    repo: { name: "firstmate-3000" },
-    archived: false,
-    counts: { needsYou: 0, waitingOnYou: 0, open: 0, active: 1, doneRecent: 0 },
-    ...overrides,
-  };
-}
-
-function board(overrides: Partial<PanelTaskBoard> = {}): PanelTaskBoard {
-  return { seq: 1, at: 1, projects: [project()], tasks: [task()], ...overrides };
-}
 
 const scratch = project({
   id: "scratch",
@@ -333,6 +289,17 @@ describe("the Tasks panel's rows", () => {
     }
   });
 
+  // The captain's pick of names shown whole (candidate 10 of the practice audit):
+  // a row shows its short name, so Find reaches the words the row shows.
+  it("finds a task by its short name or by its whole title", () => {
+    const tasks = [task({ title: "Remember the search across restarts", shortTitle: "Keep it" })];
+    const found = (query: string) =>
+      [...rowsOf(board({ tasks }), { query, projectId: null }).values()].flat().length;
+    expect(found("keep it")).toBe(1);
+    expect(found("restarts")).toBe(1);
+    expect(found("website")).toBe(0);
+  });
+
   it("finds a title with a curly apostrophe or quote from the plain one typed (FI3-930)", () => {
     const current = board({
       projects: [project()],
@@ -457,11 +424,13 @@ describe("the earlier group (FI3-579 piece 3)", () => {
     expect(earlierRowsOf([old, dropped], listed, { query: "  ", projectId: null })).toEqual([]);
   });
 
-  it("lists what was found, newest closed first, under the earlier group", () => {
+  // INF-8383's approved plan, part 2: the Tasks search uses the word index's
+  // order, best first, whenever each task closed.
+  it("lists what was found in the search's own order, under the earlier group", () => {
     const rows = earlierRowsOf([old, dropped], listed, { query: "fi3", projectId: null });
     expect(rows.map((row) => [row.task.id, row.group, row.depth])).toEqual([
-      ["dropped", "earlier", 0],
       ["old", "earlier", 0],
+      ["dropped", "earlier", 0],
     ]);
   });
 
@@ -963,6 +932,8 @@ describe("what the collapsed panel says it holds", () => {
       posture("batch", { state: "active", reason: "checks", batch: "waiting" }),
       posture("dependency", { state: "idle", reason: "dependency" }),
       posture("clock", { state: "idle", reason: "timed-wait" }),
+      // Issue #1174: the posture the host writes for a hold or a check-back.
+      posture("waiting for a time", { state: "active", reason: "timed-wait" }),
       posture("inactive", { state: "idle", reason: "inactive" }),
       posture("paused", { state: "paused", reason: "access" }),
       posture("unknown", { state: "unknown", reason: "unobserved" }),
@@ -970,7 +941,7 @@ describe("what the collapsed panel says it holds", () => {
     expect(summaryOf(board({ tasks }))).toEqual([
       { text: "0 waiting" },
       { text: "4 working" },
-      { text: "7 idle" },
+      { text: "8 idle" },
     ]);
     expect(summaryOf(board({ tasks: tasks.slice(0, 2) }))).toEqual([
       { text: "0 waiting" },
@@ -1060,6 +1031,35 @@ describe("where a task that could not start lists (INF-8181)", () => {
     const rows = rowsOf(current, noFilter).get("backlog") ?? [];
     expect(foldedRowsOf("backlog", rows).map((row) => row.task.key)).toEqual(["FI3-4", "FI3-2"]);
     expect(foldedRowsOf("queued", rows)).toEqual([]);
+  });
+
+  // INF-13309's finding 3: a failed start says why on its row, in Backlog too.
+  it("says why under its row in Backlog, where a waiting row stays one line", () => {
+    const line = "Could not start. its working copy could not be made\u2003since Nov 6, 8:10 AM";
+    const queueWait = { line, since: 0 };
+    expect(rowWaitLine(failed({ queueWait }), "backlog", "backlog")).toBe(line);
+    expect(rowWaitLine(failed({ queueWait }), "pinned", "backlog")).toBe(line);
+    expect(rowWaitLine(waits({ queueWait }), "backlog", "backlog")).toBeUndefined();
+    expect(rowWaitLine(waits({ queueWait }), "queued", "queued")).toBe(line);
+    expect(
+      rowWaitLine(failed({ queueWait, status: "done" }), "backlog", "backlog"),
+    ).toBeUndefined();
+  });
+});
+
+describe("the line of a task the app is doing something to", () => {
+  it("shows under its row in every group until the task closes, over its wait", () => {
+    const line = "Closing\u2003since 5:33 PM";
+    const asked = (overrides: Partial<PanelTaskRow>) =>
+      task({
+        savedAsk: { line, since: 1 },
+        queueWait: { line: "Waiting", since: 0 },
+        ...overrides,
+      });
+    for (const group of ["working", "backlog", "queued", "pinned"] as const)
+      for (const status of ["open", "active"] as const)
+        expect(rowWaitLine(asked({ status }), group, "working")).toBe(line);
+    expect(rowWaitLine(asked({ status: "done" }), "earlier", "working")).toBeUndefined();
   });
 });
 

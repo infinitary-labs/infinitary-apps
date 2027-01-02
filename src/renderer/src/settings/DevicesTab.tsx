@@ -5,21 +5,18 @@ import {
   grantOf,
   grantOnly,
 } from "@shared/deviceAbilities";
-import { anotherUserHere, HERE } from "@shared/deviceNames";
 import {
   type DeviceAddresses,
   type DeviceRemoveWhen,
   type DeviceView,
   deviceRunsWork,
   isPhone,
-  ownNameOf,
   wordedDeviceLabel,
 } from "@shared/devices";
-import { type MoveLeave, moveCandidates, runFixedFor } from "@shared/firstMateRoles";
 import { switches } from "@shared/firstMates";
-import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { NEARBY_OFF, NEARBY_RENEW_MS, type NearbyMacsView } from "@shared/nearbyMacs";
+import type { ComputerDirected } from "@shared/placement";
 import {
   allowedRemoteKinds,
   type RemoteKind,
@@ -38,48 +35,20 @@ import {
 } from "@shared/remoteLogin";
 import type { DeviceSignIns } from "@shared/signIns";
 import type { DeviceTailscale, TailscaleStatus } from "@shared/tailscale";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { addOpen, RemoteAllowsNotice } from "./remoteAllows";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { sendForAnswer } from "../app/predictedCards";
 import "../accounts/connectChips.css";
 import { useShellStore } from "../app/store";
-import { RowMenu } from "../design";
-import { thisDesktop } from "../design/core/desktop";
-import { useHereAs } from "../devices/useFirstMatePlace";
 import { isView, updateThereWords } from "../devices/viewWords";
 import { ControllingTab } from "./ControllingTab";
-import { DeviceAbilities, type FirstMateSwitches, HOME_ABILITIES } from "./DeviceAbilities";
-import { RenameQuestion, THIS_ROW } from "./DeviceRename";
-import { AddressChange, CarryQuestion, DeviceRow, RemoveQuestion } from "./DeviceRow";
-import {
-  AddingRow,
-  AddressQuestion,
-  ConfirmQuestion,
-  LeaveQuestion,
-  PasswordQuestion,
-} from "./DevicesAdd";
-import {
-  canOf,
-  FirewallLine,
-  homeFirewallOf,
-  LinkPanelView,
-  panelForAnotherComputer,
-  usePanelReveal,
-  WaysSection,
-} from "./DevicesLinks";
-import { DeviceTopology } from "./DeviceTopology";
-import { readTailnets } from "./deviceTailnet";
+import { canOf } from "./DevicesLinks";
+import { canEditAddress, DevicesTabView } from "./DevicesTabView";
 import { FirstMatesSection } from "./FirstMatesSection";
-import { HomeMoveQuestion, useHomeMove } from "./HomeMove";
-import { ThisComputerAlone } from "./LocalTailscaleRow";
-import { StandbyQuestion, useStandbyViews } from "./Standby";
-import { KeepHomeQuestion } from "./TakeOverSection";
-import { TakeoverAddresses } from "./TakeoverAddresses";
 import "./devices.css";
-import { AddedAddresses } from "./AddedAddresses";
+import { useDevicesSave } from "./devicesSave";
 import {
   type Busy,
   type CarryAsk,
-  type DevicesTabViewProps,
   joinedNoticeClears,
   type LinkPanel,
   type PackageLineShown,
@@ -92,9 +61,10 @@ import {
   useSetups,
 } from "./devicesState";
 import type { DevicePanelMake } from "./devicesWords";
-import { thisFacts, useOwnComputerNames } from "./ownComputerNames";
-import { SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
+import { SECTION_GAP } from "./settingRows";
 import { useManagedPolicyRead } from "./useManagedPolicy";
+
+export { DevicesTabView } from "./DevicesTabView";
 
 /**
  * Settings -> Devices (design skill components/devices/DevicesTab and
@@ -136,25 +106,21 @@ import { useManagedPolicyRead } from "./useManagedPolicy";
  *
  * Its parts each have their own file: the words and a row's lines
  * (`devicesWords.ts`), the stores and the props every part reads
- * (`devicesState.ts`), adding a computer (`DevicesAdd.tsx`), a device's row
- * and its questions (`DeviceRow.tsx`), the link panel and the ways
- * (`DevicesLinks.tsx`), and Macs nearby (`../devices/NearbyList.tsx`).
+ * (`devicesState.ts`), the tab drawn from those props (`DevicesTabView.tsx`),
+ * adding a computer (`DevicesAdd.tsx`), a device's row and its questions
+ * (`DeviceRow.tsx`), the link panel and the ways (`DevicesLinks.tsx`), and
+ * Macs nearby (`../devices/NearbyList.tsx`).
  */
 
-const plusIcon = (
-  <svg
-    width="12"
-    height="12"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.5"
-    strokeLinecap="round"
-    aria-hidden="true"
-  >
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-);
+/** The list before it is read: one value, so nothing keyed on the list runs again meanwhile. */
+const NO_DEVICES: DeviceView[] = [];
+
+/** One computer's built-in Tailscale: its pushes counted, whether it works, and the status shown. */
+type TailscaleRow = {
+  pushes: { readonly current: number };
+  setTurning: (on: boolean) => void;
+  keep: (status: TailscaleStatus) => void;
+};
 
 /** The keys a person scrolls a page with, which end the page following a card's add. */
 const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
@@ -174,14 +140,18 @@ export function DevicesTab() {
   const thisMac = useShellStore((s) => s.thisMac);
   // Several first mates kept: Your first mates leads, with Leave on the shown row.
   const several = useShellStore((s) => switches(s.firstMates));
-  if (remoteOff) return <HomeDevicesTab remoteOff />;
+  if (remoteOff)
+    return (
+      <>
+        {/* It says why this computer can show no other first mate. */}
+        {!isView(thisMac) && <FirstMatesSection />}
+        <HomeDevicesTab remoteOff />
+      </>
+    );
   if (!isView(thisMac)) {
     return (
       <>
-        {/* Another first mate is reached as its window, a kind the list may leave out. */}
-        {policy && (!remoteAllows || remoteAllows.includes("computer-windows")) && (
-          <FirstMatesSection />
-        )}
+        {policy && <FirstMatesSection />}
         <HomeDevicesTab
           policyPending={!policy}
           policyFailed={failed}
@@ -226,10 +196,6 @@ function linkCan(link: string): { can?: DeviceAbility } {
   return can ? { can } : {};
 }
 
-function canEditAddress(device: DeviceView): boolean {
-  return Boolean(device.remoteLogin || device.heldOnLocalNetwork);
-}
-
 function HomeDevicesTab({
   remoteOff = false,
   policyPending = false,
@@ -265,7 +231,16 @@ function HomeDevicesTab({
   const canUpdateByPackageAddress = !fromView || joinedUbuntuUpdate;
   // An older home's update options are strict: it is never sent `connection`.
   const canSendPackagePassword = !fromView || homeTakesPackagePassword;
-  const [devices, setDevices] = useState<DeviceView[]>([]);
+  const {
+    value,
+    saved,
+    apply: applyDevices,
+    refresh: readDevices,
+    edits,
+  } = useDevicesSave(fromView ? thisMac.deviceId : undefined);
+  const devices = value ?? NO_DEVICES;
+  const devicesNow = useRef(devices);
+  devicesNow.current = devices;
   const [signIns, setSignIns] = useState<DeviceSignIns[]>([]);
   const [addresses, setAddresses] = useState<DeviceAddresses | null>(null);
   const [tailscale, setTailscale] = useState<TailscaleStatus | null>(null);
@@ -276,6 +251,17 @@ function HomeDevicesTab({
   // A list read applies only when no device list was pushed while it was out: that push is newer.
   const devicesPushes = useRef(0);
   const tailscalePushes = useRef(0);
+  const homeTailscale = useRef<TailscaleRow>({
+    pushes: tailscalePushes,
+    setTurning: setTailscaleBusy,
+    keep: setTailscale,
+  }).current;
+  const deviceTailscale = (deviceId: string): TailscaleRow => ({
+    pushes: deviceTailscalePushes,
+    setTurning: (on) => setDeviceTailscaleBusy((prev) => ({ ...prev, [deviceId]: on })),
+    keep: (status) =>
+      setDeviceTailscales((prev) => ({ ...prev, [deviceId]: { deviceId, status } })),
+  });
   const [removing, setRemoving] = useState<string | null>(null);
   // A card's button that arrived to turn a switch off: its question opens on that row.
   const [abilityAsk, setAbilityAsk] = useState<{ deviceId: string; ability: DeviceAbility } | null>(
@@ -335,7 +321,23 @@ function HomeDevicesTab({
   const [problem, setProblem] = useState<string | null>(null);
   /** The "could not reach" refusal in `problem`, with what it was about: that line goes when the computer answers again. */
   const [problemAbout, setProblemAbout] = useState<ReachRefusal | null>(null);
+  /** Each row press only the home can judge, while it does: its act and the device's id. */
+  const [working, setWorking] = useState<readonly string[]>([]);
+  const during = useCallback(async (press: string, run: () => Promise<void>) => {
+    setProblem(null);
+    setWorking((all) => [...all, press]);
+    try {
+      await run();
+    } finally {
+      setWorking((all) => all.filter((_, at) => at !== all.indexOf(press)));
+    }
+  }, []);
   const [now, setNow] = useState(() => Date.now());
+  const [directions, setDirections] = useState<ComputerDirected[]>([]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each tick reads again, so a line that held only for a quarter hour goes.
+  useEffect(() => {
+    void window.infinitary.devices.directions().then(setDirections, () => undefined);
+  }, [now]);
   const { panel, show, clear } = usePanel();
   // The joined note says "no sign-ins yet" until that Mac has one, even if the
   // sign-in event was missed while this tab was closed.
@@ -367,27 +369,25 @@ function HomeDevicesTab({
     setPackageUpdate(null);
   }, [setPackageUpdate]);
 
-  const updateDevices = useCallback(
-    (next: DeviceView[]) => {
-      setDevices(next);
-      const hasDevice = (id: string | null) => next.some((device) => device.id === id);
-      if (packageUpdateOwner.current && !hasDevice(packageUpdateOwner.current.id))
-        cancelWorkerUpdate();
-      setSelected((id) => (hasDevice(id) ? id : null));
-      setRemoving((id) => (hasDevice(id) ? id : null));
-      setChanging((id) =>
-        next.some((device) => device.id === id && canEditAddress(device)) ? id : null,
-      );
-    },
-    [cancelWorkerUpdate],
-  );
+  // A row only pressed away keeps its questions and its place until the home says it is gone.
+  useEffect(() => {
+    if (!saved) return;
+    const hasDevice = (id: string | null) => saved.some((device) => device.id === id);
+    if (packageUpdateOwner.current && !hasDevice(packageUpdateOwner.current.id))
+      cancelWorkerUpdate();
+    setSelected((id) => (hasDevice(id) ? id : null));
+    setRemoving((id) => (hasDevice(id) ? id : null));
+    setChanging((id) =>
+      saved.some((device) => device.id === id && canEditAddress(device)) ? id : null,
+    );
+  }, [saved, cancelWorkerUpdate]);
 
   useEffect(() => {
-    if (!problemAbout) return;
-    if (!reachRefusalAfter(problemAbout, devices)) return;
+    if (!problemAbout || !saved) return;
+    if (!reachRefusalAfter(problemAbout, saved)) return;
     setProblem((line) => (line === problemAbout.line ? null : line));
     setProblemAbout(null);
-  }, [problemAbout, devices]);
+  }, [problemAbout, saved]);
 
   /** A refusal of an update or an address change, answered as data so a reach refusal is told from the rest. */
   const refused = useCallback(
@@ -401,15 +401,11 @@ function HomeDevicesTab({
   // A refused read leaves this computer's row out of the list, so it stands alone until one answers.
   const [listUnread, setListUnread] = useState(false);
   const refresh = useCallback(() => {
-    const pushes = devicesPushes.current;
-    void window.infinitary.devices.list().then(
-      (listed) => {
-        setListUnread(false);
-        if (devicesPushes.current === pushes) updateDevices(listed);
-      },
+    void readDevices(true).then(
+      () => setListUnread(false),
       () => setListUnread(true),
     );
-  }, [updateDevices]);
+  }, [readDevices]);
 
   useEffect(() => {
     refresh();
@@ -433,7 +429,7 @@ function HomeDevicesTab({
     void window.infinitary.devices.signIns().then(setSignIns, () => undefined);
     const offDevices = window.infinitary.devices.onDevices((next) => {
       devicesPushes.current += 1;
-      updateDevices(next);
+      applyDevices(next);
     });
     // This Mac's network moves while the tab is open, and the row follows.
     const offAddresses = window.infinitary.devices.onAddresses(setAddresses);
@@ -458,7 +454,7 @@ function HomeDevicesTab({
       offSignIns();
       offNearby();
     };
-  }, [refresh, updateDevices]);
+  }, [refresh, applyDevices]);
 
   // Macs nearby (docs/devices.md, "Macs nearby"): looked for while By its
   // address is open, asked again inside the core's minute, and stopped
@@ -551,41 +547,48 @@ function HomeDevicesTab({
     [make],
   );
 
+  // Off the list, or waiting for it to be back, is this list's own to draw; bringing its work
+  // here first is the home's, which says each step on the row.
   const remove = useCallback(
-    async (deviceId: string, when?: DeviceRemoveWhen) => {
+    async (
+      deviceId: string,
+      when?: DeviceRemoveWhen,
+      device = devicesNow.current.find((entry) => entry.id === deviceId),
+    ) => {
       setProblem(null);
-      setBusy("remove");
       setRemoving(null);
       try {
-        await window.infinitary.devices.remove(deviceId, when);
+        if (device && !deviceRunsWork(device.kind)) await edits.drop(deviceId);
+        else if (when === "when-back") await edits.removeWhenBack(deviceId);
+        else
+          await during(`remove:${deviceId}`, async () => {
+            await sendForAnswer(() => window.infinitary.devices.remove(deviceId, when)).finally(
+              refresh,
+            );
+          });
       } catch (caught) {
         setProblem(caught instanceof Error ? caught.message : m.settingsDevicesRemoveFailed());
-      } finally {
-        setBusy(null);
-        refresh();
       }
     },
-    [refresh],
+    [edits, during, refresh],
   );
 
   // Carry its tasks on (docs/devices.md, "Joined again"): the tasks that
   // stayed, if any, are said with why; the rows follow the rest.
   const carry = useCallback(
     async (from: string, to: string) => {
-      setProblem(null);
-      setBusy("carry");
       setCarrying(null);
-      try {
-        const answer = await window.infinitary.devices.carryOn(from, to);
-        if (answer.stayed.length > 0) setProblem(answer.stayed.join("\n"));
-      } catch (caught) {
-        setProblem(caught instanceof Error ? caught.message : m.settingsDevicesCarryFailed());
-      } finally {
-        setBusy(null);
-        refresh();
-      }
+      await during(`carry:${from}`, async () => {
+        try {
+          const answer = await window.infinitary.devices.carryOn(from, to);
+          if (answer.stayed.length > 0) setProblem(answer.stayed.join("\n"));
+        } catch (caught) {
+          setProblem(caught instanceof Error ? caught.message : m.settingsDevicesCarryFailed());
+        }
+      });
+      refresh();
     },
-    [refresh],
+    [during, refresh],
   );
 
   // Adding a Mac by its address: the row follows each step from the press
@@ -815,14 +818,17 @@ function HomeDevicesTab({
   );
 
   // Try again: this Mac's own SSH connection to it, tried once now.
-  const tryAgain = useCallback(async (deviceId: string) => {
-    setProblem(null);
-    try {
-      await window.infinitary.devices.tryAgain(deviceId);
-    } catch (caught) {
-      setProblem(caught instanceof Error ? caught.message : m.settingsDevicesTryAgainFailed());
-    }
-  }, []);
+  const tryAgain = useCallback(
+    (deviceId: string) =>
+      during(`try:${deviceId}`, async () => {
+        try {
+          await window.infinitary.devices.tryAgain(deviceId);
+        } catch (caught) {
+          setProblem(caught instanceof Error ? caught.message : m.settingsDevicesTryAgainFailed());
+        }
+      }),
+    [during],
+  );
   /**
    * + A computer: its address form, empty, with the caret in the field
    * (captain's pick on INF-4926). During an add by its address the form
@@ -843,62 +849,76 @@ function HomeDevicesTab({
     }
     setAskingAddress(true);
   }, [cancelWorkerUpdate, keepTyped]);
+  // A first mate's setup linked here instead: the form opens with what was typed there.
+  const addAsked = useShellStore((s) => s.computerAdd);
+  useEffect(() => {
+    if (!addAsked) return;
+    useShellStore.setState({ computerAdd: null });
+    openAddressForm();
+    if (addAsked.address && !useAddTry.getState().underWay) keepTyped(addAsked.address);
+  }, [addAsked, openAddressForm, keepTyped]);
 
   // Fix it: the Mac's window checks its work again, and its row says what it found.
-  const fixWork = useCallback(async (deviceId: string) => {
-    setProblem(null);
-    try {
-      await window.infinitary.devices.fixWork(deviceId);
-    } catch (caught) {
-      setProblem(caught instanceof Error ? caught.message : m.settingsDevicesTryAgainFailed());
-    }
-  }, []);
+  const fixWork = useCallback(
+    (deviceId: string) =>
+      during(`fix:${deviceId}`, async () => {
+        try {
+          await window.infinitary.devices.fixWork(deviceId);
+        } catch (caught) {
+          setProblem(caught instanceof Error ? caught.message : m.settingsDevicesTryAgainFailed());
+        }
+      }),
+    [during],
+  );
 
   // Update app: the app open there gets this computer's version, and its row says each step.
-  const updateApp = useCallback(async (deviceId: string) => {
-    setProblem(null);
-    try {
-      await window.infinitary.devices.updateApp(deviceId);
-    } catch (caught) {
-      setProblem(caught instanceof Error ? caught.message : m.settingsDevicesTryAgainFailed());
-    }
-  }, []);
+  const updateApp = useCallback(
+    (deviceId: string) =>
+      during(`app:${deviceId}`, async () => {
+        try {
+          await window.infinitary.devices.updateApp(deviceId);
+        } catch (caught) {
+          setProblem(caught instanceof Error ? caught.message : m.settingsDevicesTryAgainFailed());
+        }
+      }),
+    [during],
+  );
 
   // Restart Infinitary (docs/devices.md, "Restarting"): its row reads restarting from the core's
   // list while it runs; a refusal's two lines stand where any other refusal here does.
   const restart = useCallback(
     async (deviceId: string) => {
-      setProblem(null);
-      const device = devices.find((entry) => entry.id === deviceId);
-      try {
-        const answer = await window.infinitary.devices.restart(deviceId);
-        if ("refused" in answer) setProblem(answer.lines.join(" "));
-      } catch (caught) {
-        setProblem(
-          caught instanceof Error
-            ? caught.message
-            : m.devicesRestartFailed({ device: device ? wordedDeviceLabel(device) : deviceId }),
-        );
-      } finally {
-        refresh();
-      }
+      const device = devicesNow.current.find((entry) => entry.id === deviceId);
+      await during(`restart:${deviceId}`, async () => {
+        try {
+          const answer = await window.infinitary.devices.restart(deviceId);
+          if ("refused" in answer) setProblem(answer.lines.join(" "));
+        } catch (caught) {
+          setProblem(
+            caught instanceof Error
+              ? caught.message
+              : m.devicesRestartFailed({ device: device ? wordedDeviceLabel(device) : deviceId }),
+          );
+        }
+      });
+      refresh();
     },
-    [devices, refresh],
+    [during, refresh],
   );
 
   // Update later: the update waiting on its crew's work goes, and the list says so once it has.
   const updateLater = useCallback(
     async (deviceId: string) => {
-      setProblem(null);
-      try {
-        await window.infinitary.devices.updateLater(deviceId);
-      } catch (caught) {
-        setProblem(caught instanceof Error ? caught.message : m.devicesUpdateLaterFailed());
-      } finally {
-        refresh();
-      }
+      await during(`later:${deviceId}`, async () => {
+        try {
+          await window.infinitary.devices.updateLater(deviceId);
+        } catch (caught) {
+          setProblem(caught instanceof Error ? caught.message : m.devicesUpdateLaterFailed());
+        }
+      });
+      refresh();
     },
-    [refresh],
+    [during, refresh],
   );
 
   const changeAddress = useCallback(
@@ -926,14 +946,31 @@ function HomeDevicesTab({
     async (deviceId: string) => {
       setProblem(null);
       try {
-        await window.infinitary.devices.keep(deviceId);
+        await edits.keep(deviceId);
       } catch (caught) {
         setProblem(caught instanceof Error ? caught.message : m.settingsDevicesKeepFailed());
-      } finally {
-        refresh();
       }
     },
-    [refresh],
+    [edits],
+  );
+
+  // Built-in Tailscale is the asked computer's own to turn: its row works until that computer
+  // answers, and a status pushed meanwhile is newer than the answer.
+  const askTailscale = useCallback(
+    async (ask: () => Promise<TailscaleStatus>, row: TailscaleRow) => {
+      const before = row.pushes.current;
+      setProblem(null);
+      row.setTurning(true);
+      try {
+        const status = await ask();
+        if (row.pushes.current === before) row.keep(status);
+      } catch (caught) {
+        setProblem(caught instanceof Error ? caught.message : m.settingsSaveFailed());
+      } finally {
+        row.setTurning(false);
+      }
+    },
+    [],
   );
 
   const beginUpdate = useCallback(
@@ -978,17 +1015,11 @@ function HomeDevicesTab({
       return;
     }
     if ("tailscale" in arrival) {
-      if (takeArrival()) {
-        const pushes = tailscalePushes.current;
-        setTailscaleBusy(true);
-        void window.infinitary.devices
-          .setTailscale(arrival.tailscale)
-          .then((status) => {
-            if (tailscalePushes.current === pushes) setTailscale(status);
-          })
-          .catch(() => {})
-          .finally(() => setTailscaleBusy(false));
-      }
+      if (takeArrival())
+        void askTailscale(
+          () => window.infinitary.devices.setTailscale(arrival.tailscale),
+          homeTailscale,
+        );
       return;
     }
     if ("make" in arrival && arrival.make !== "phone") {
@@ -1013,7 +1044,12 @@ function HomeDevicesTab({
       const { deviceId, ability, on } = arrival.ability;
       setSelected(deviceId);
       // Turning on asks nothing; turning off opens the row's question, and only its click turns it.
-      if (on) void window.infinitary.devices.setAbility(deviceId, ability, true).catch(() => {});
+      if (on)
+        edits
+          .setAbility(deviceId, ability, true)
+          .catch((caught: unknown) =>
+            setProblem(caught instanceof Error ? caught.message : m.settingsSaveFailed()),
+          );
       else setAbilityAsk({ deviceId, ability });
       return;
     }
@@ -1049,11 +1085,11 @@ function HomeDevicesTab({
       void window.infinitary.devices.list().then(
         (listed) => {
           if (!takeArrival()) return;
-          if (devicesPushes.current === pushes) updateDevices(listed);
+          if (devicesPushes.current === pushes) applyDevices(listed);
           const device = listed.find((entry) => entry.id === gone);
           setSelected(device?.id ?? null);
           if (device && deviceRunsWork(device.kind) && !device.inReach) setRemoving(device.id);
-          else void remove(gone);
+          else void remove(gone, undefined, device);
         },
         () => {
           takeArrival();
@@ -1074,7 +1110,10 @@ function HomeDevicesTab({
     openAddressForm,
     beginUpdate,
     update,
-    updateDevices,
+    edits,
+    askTailscale,
+    homeTailscale,
+    applyDevices,
     packageUpdate,
   ]);
 
@@ -1112,6 +1151,7 @@ function HomeDevicesTab({
       selection={selected}
       onSelect={setSelected}
       devices={devices}
+      directions={directions}
       signIns={signIns}
       addresses={addresses}
       panel={shown}
@@ -1142,6 +1182,9 @@ function HomeDevicesTab({
       updating={updating}
       updateCopy={updateCopy}
       busy={busy}
+      working={working}
+      savedDevices={saved ?? NO_DEVICES}
+      edits={edits}
       problem={problem}
       onAddMac={openAddressForm}
       addressDraft={addressDraft}
@@ -1212,571 +1255,31 @@ function HomeDevicesTab({
       onCopyWay={(what) => void make(what, true)}
       tailscale={tailscale}
       tailscaleBusy={tailscaleBusy}
-      onToggleTailscale={(enabled) => {
-        setTailscaleBusy(true);
-        const pushes = tailscalePushes.current;
-        void window.infinitary.devices
-          .setTailscale(enabled)
-          .then(
-            (status) => {
-              if (tailscalePushes.current === pushes) setTailscale(status);
-            },
-            () => undefined,
-          )
-          .finally(() => setTailscaleBusy(false));
-      }}
-      onLogoutTailscale={() => {
-        setTailscaleBusy(true);
-        const pushes = tailscalePushes.current;
-        void window.infinitary.devices
-          .logoutTailscale()
-          .then(
-            (status) => {
-              if (tailscalePushes.current === pushes) setTailscale(status);
-            },
-            () => undefined,
-          )
-          .finally(() => setTailscaleBusy(false));
-      }}
+      onToggleTailscale={(enabled) =>
+        void askTailscale(() => window.infinitary.devices.setTailscale(enabled), homeTailscale)
+      }
+      onLogoutTailscale={() =>
+        void askTailscale(() => window.infinitary.devices.logoutTailscale(), homeTailscale)
+      }
       selfDeviceId={fromView ? thisMac.deviceId : undefined}
       thisComputerAlone={
         fromView && listUnread && !devices.some((device) => device.id === thisMac.deviceId)
       }
       deviceTailscales={deviceTailscales}
       deviceTailscaleBusy={deviceTailscaleBusy}
-      onToggleDeviceTailscale={(deviceId, enabled) => {
-        setDeviceTailscaleBusy((prev) => ({ ...prev, [deviceId]: true }));
-        const pushes = deviceTailscalePushes.current;
-        void window.infinitary.devices
-          .setTailscale(enabled, deviceId)
-          .then(
-            (status) => {
-              if (deviceTailscalePushes.current === pushes) {
-                setDeviceTailscales((prev) => ({
-                  ...prev,
-                  [deviceId]: { deviceId, status },
-                }));
-              }
-            },
-            () => undefined,
-          )
-          .finally(() => setDeviceTailscaleBusy((prev) => ({ ...prev, [deviceId]: false })));
-      }}
-      onLogoutDeviceTailscale={(deviceId) => {
-        setDeviceTailscaleBusy((prev) => ({ ...prev, [deviceId]: true }));
-        const pushes = deviceTailscalePushes.current;
-        void window.infinitary.devices
-          .logoutTailscale(deviceId)
-          .then(
-            (status) => {
-              if (deviceTailscalePushes.current === pushes) {
-                setDeviceTailscales((prev) => ({
-                  ...prev,
-                  [deviceId]: { deviceId, status },
-                }));
-              }
-            },
-            () => undefined,
-          )
-          .finally(() => setDeviceTailscaleBusy((prev) => ({ ...prev, [deviceId]: false })));
-      }}
+      onToggleDeviceTailscale={(deviceId, enabled) =>
+        void askTailscale(
+          () => window.infinitary.devices.setTailscale(enabled, deviceId),
+          deviceTailscale(deviceId),
+        )
+      }
+      onLogoutDeviceTailscale={(deviceId) =>
+        void askTailscale(
+          () => window.infinitary.devices.logoutTailscale(deviceId),
+          deviceTailscale(deviceId),
+        )
+      }
       onOpenExternal={(url) => void window.infinitary.app.openExternal(url)}
     />
   );
-}
-
-export function DevicesTabView(
-  given: DevicesTabViewProps & {
-    remoteOff?: boolean;
-    /** The kinds the organization's list leaves open, when it limits them (docs/managed-policy.md). */
-    remoteAllows?: readonly RemoteKind[];
-    policyPending?: boolean;
-    policyFailed?: boolean;
-    selection?: string | null;
-    onSelect?: (id: string | null) => void;
-  },
-) {
-  // One the home follows the update of reads as one updating at a click here,
-  // even when Devices opened mid-update (`computer-updating.md`).
-  const followed = given.devices
-    .filter((device) => device.updating && !given.updating.includes(device.id))
-    .map((device) => device.id);
-  const here = useHereAs();
-  const fromAView = useShellStore((s) => isView(s.thisMac));
-  const props: typeof given = {
-    ...given,
-    ...(followed.length > 0 ? { updating: [...given.updating, ...followed] } : {}),
-    tailnets: readTailnets(
-      given.tailscale,
-      given.addresses?.addresses.some((entry) => entry.network === "private") ?? false,
-      given.deviceTailscales,
-    ),
-    homePlace: fromAView ? here(HERE.this) : m.placeThisComputer(),
-  };
-  const { addresses, busy, problem } = props;
-  const devices = props.devices;
-  const firewall = homeFirewallOf(addresses);
-  const homeMove = useHomeMove(devices);
-  const reveal = usePanelReveal(props);
-  const standbyViews = useStandbyViews();
-  const standbys = new Map(standbyViews.standbys.map((view) => [view.deviceId, view]));
-  const [standbyAsking, setStandbyAsking] = useState<string | null>(null);
-  useEffect(() => {
-    setStandbyAsking((id) => (devices.some((device) => device.id === id) ? id : null));
-  }, [devices]);
-  const [renaming, setRenaming] = useState<string | null>(null);
-  useEffect(() => {
-    setRenaming((id) =>
-      id === THIS_ROW || devices.some((device) => device.id === id) ? id : null,
-    );
-  }, [devices]);
-  const [ownNames, readOwnNames] = useOwnComputerNames(devices);
-  const home = here(HERE.This);
-  const localUsers = devices.filter((device) => deviceRunsWork(device.kind) && device.onThisMac);
-  const peers = devices.filter((device) => !localUsers.includes(device));
-  const changing = devices.find(
-    (device) => device.id === props.changing && canEditAddress(device),
-  )?.id;
-  // A question can hold selection only while its inspector can still render it.
-  const packageOwner = devices.find((device) => device.id === props.packageUpdate?.id)?.id;
-  const cancelWorker = () => props.onCancelWorkerUpdate?.();
-  const carryRow = props.carrying?.row;
-  const question = [
-    packageOwner,
-    props.removing,
-    carryRow,
-    changing,
-    standbyAsking,
-    homeMove.asking,
-    renaming,
-  ].find((id) => id === THIS_ROW || devices.some((device) => device.id === id));
-  const selected = devices.find((device) => device.id === (question ?? props.selection));
-  const selectedPeer = selected && !localUsers.includes(selected) ? selected : null;
-  const inspector = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLElement | null>(null);
-  // The row whose ⋯ opened the question: a rename redraws that ⋯ under a new label.
-  const triggerRow = useRef<string | null>(null);
-  const select = (id: string | null) => {
-    // Keep an open question and its side effects owned by the same inspector.
-    if (
-      (question || inspector.current?.querySelector('[data-secret-question="device"]')) &&
-      id !== (selectedPeer?.id ?? null)
-    )
-      return;
-    props.onSelect?.(id);
-  };
-  useEffect(() => {
-    if (!question && trigger.current) {
-      const source = trigger.current;
-      const row = triggerRow.current;
-      trigger.current = null;
-      triggerRow.current = null;
-      const replacement = source.isConnected
-        ? source
-        : (Array.from(inspector.current?.querySelectorAll<HTMLElement>("button") ?? []).find(
-            (button) =>
-              button.getAttribute("aria-label") === source.getAttribute("aria-label") &&
-              button.textContent === source.textContent,
-          ) ??
-          (row
-            ? inspector.current?.querySelector<HTMLElement>(
-                `[data-device-row="${CSS.escape(row)}"] [aria-haspopup="menu"]`,
-              )
-            : undefined));
-      replacement?.focus();
-    }
-  }, [question]);
-  const ask =
-    <T,>(open: (id: T | null) => void) =>
-    (id: T | null) => {
-      if (id && packageOwner) return;
-      if (
-        id &&
-        document.activeElement instanceof HTMLElement &&
-        inspector.current?.contains(document.activeElement)
-      ) {
-        trigger.current = document.activeElement;
-        triggerRow.current =
-          document.activeElement.closest("[data-device-row]")?.getAttribute("data-device-row") ??
-          null;
-      }
-      open(id);
-    };
-  // Can run and Runs your first mate (docs/devices.md, "What a computer can do"):
-  // only this computer's own window moves the first mate or names a copy.
-  const moveTo = (deviceId: string, leave: MoveLeave) =>
-    ask((id: string | null) => homeMove.ask(id, leave))(deviceId);
-  const firstMateOf = (device: DeviceView): FirstMateSwitches | undefined => {
-    // A work service whose work could not join the first mate beside it is on that same computer.
-    if (fromAView || device.joinFailed) return undefined;
-    const standby = standbys.get(device.id);
-    const fixed = standby ? undefined : runFixedFor(device);
-    return {
-      run: { on: standby !== undefined, ...(fixed ? { fixed } : {}) },
-      runs: false,
-      standby,
-      now: props.now,
-      onRun: (on) => window.infinitary.devices.standby.name(device.id, on),
-      onMove: moveTo,
-      onReady: () => ask(setStandbyAsking)(device.id),
-    };
-  };
-  const ownRow =
-    renaming === THIS_ROW && ownNames ? (
-      <RenameQuestion
-        row={THIS_ROW}
-        ownName={ownNames.name}
-        shown={ownNames.chosen ?? ownNames.name}
-        onClose={(saved) => {
-          if (saved) readOwnNames();
-          setRenaming(null);
-        }}
-      />
-    ) : (
-      <div className="fm-devices-row" data-device-row={THIS_ROW}>
-        <span className="fm-devices-dot" data-tone="ok" />
-        <span className="fm-devices-text">
-          <span className="fm-devices-name">{home}</span>
-          <span className="fm-devices-detail">{thisFacts(fromAView, ownNames)}</span>
-        </span>
-        {ownNames && (
-          <RowMenu
-            className="fm-devices-more"
-            label={m.settingsDevicesRowActions({ device: home })}
-            items={[
-              {
-                id: "rename",
-                label: m.settingsDevicesRename(),
-                onSelect: () => ask(setRenaming)(THIS_ROW),
-              },
-            ]}
-          />
-        )}
-      </div>
-    );
-  if (given.remoteOff)
-    return (
-      <div data-devices="" ref={reveal.tab}>
-        <SectionLabel>{m.settingsDevicesLabel()}</SectionLabel>
-        {(!given.policyPending || given.policyFailed) && (
-          <div className="fm-devices-say" data-devices-remote-policy="" role="status">
-            {given.policyFailed
-              ? m.settingsPolicyUnreadable()
-              : `${m.settingsPolicyHeading()} · ${m.settingsPolicyRemote()}: ${m.settingsPolicyRemoteOff()}`}
-          </div>
-        )}
-        {problem && <SettingError error={here(problem)} surface="devices" />}
-        {standbyViews.twoHomes && <KeepHomeQuestion other={standbyViews.twoHomes} localOnly />}
-        <div className="fm-devices-box" data-devices-list="">
-          {ownRow}
-          {devices.map((device) => (
-            <div className="fm-devices-row" data-device-row={device.id} key={device.id}>
-              <span className="fm-devices-dot" />
-              <span className="fm-devices-text">
-                <span className="fm-devices-name">{wordedDeviceLabel(device)}</span>
-              </span>
-            </div>
-          ))}
-        </div>
-        {homeMove.progress?.startHere &&
-          devices
-            .filter((device) => device.id === homeMove.progress?.deviceId)
-            .map((device) => (
-              <HomeMoveQuestion
-                key={device.id}
-                device={device}
-                progress={homeMove.progress}
-                onClose={() => homeMove.ask(null)}
-              />
-            ))}
-      </div>
-    );
-
-  const homeFirstMate: FirstMateSwitches | undefined = fromAView
-    ? undefined
-    : {
-        run: { on: true },
-        runs: true,
-        now: props.now,
-        candidates: moveCandidates(devices),
-        onMove: moveTo,
-      };
-  return (
-    <div data-devices="" ref={reveal.tab}>
-      <LinkPanelView {...props} />
-      {problem && (
-        <div style={{ marginBottom: 16 }}>
-          <SettingError error={here(problem)} surface="devices" />
-        </div>
-      )}
-      {!fromAView && standbyViews.twoHomes && <KeepHomeQuestion other={standbyViews.twoHomes} />}
-      <SectionLabel>{m.settingsDevicesLabel()}</SectionLabel>
-      {props.remoteAllows && <RemoteAllowsNotice allows={props.remoteAllows} />}
-      <div className="fm-devices-say" data-devices-intro="">
-        {here(devicesIntro(fromAView))}
-      </div>
-      <DeviceTopology
-        home={home}
-        peers={peers}
-        selected={selectedPeer?.id ?? null}
-        tailnets={props.tailnets ?? readTailnets(null, false, undefined)}
-        progressFor={(device) => {
-          const adding = props.adding.find((each) => each.deviceId === device.id);
-          const download = (adding?.copy ?? props.updateCopy?.[device.id])?.download;
-          if (download?.total && download.total > 0)
-            return m.settingsDevicesMapDownloading({
-              percent: formatNumber(Math.min(1, download.received / download.total), {
-                style: "percent",
-              }),
-            });
-          if (device.restarting) return m.settingsDevicesMapRestarting();
-          if (props.updating.includes(device.id)) return m.settingsDevicesMapUpdating();
-          if (
-            adding ||
-            props.moving.some((each) => each.deviceId === device.id) ||
-            device.workSetup?.state === "starting"
-          )
-            return m.settingsDevicesSettingUp();
-          return null;
-        }}
-        onSelect={select}
-      />
-      <div className="fm-devices-box" data-devices-list="" style={{ marginBottom: SECTION_GAP }}>
-        {/* biome-ignore lint/a11y/noStaticElementInteractions: Escape bubbles from the inspector controls. */}
-        <div
-          ref={inspector}
-          data-device-inspector=""
-          onKeyDown={(event) => {
-            if (event.key !== "Escape" || (question === homeMove.asking && homeMove.progress))
-              return;
-            // A row's ⋯ menu owns its own Escape: it closes the menu, never the question beside it.
-            const from = event.target as HTMLElement;
-            if (from.closest('[role="menu"]') || from.getAttribute("aria-expanded") === "true")
-              return;
-            const approval = inspector.current?.querySelector<HTMLButtonElement>(
-              '[data-secret-question="device"] button',
-            );
-            if (question === packageOwner && packageOwner) {
-              if (!props.workerAskingAddress && !props.workerConfirming && !props.workerPasswording)
-                return;
-              event.stopPropagation();
-              props.onCancelWorkerUpdate?.();
-              return;
-            }
-            if (!question && !approval) return;
-            event.stopPropagation();
-            if (approval) {
-              approval.click();
-              return;
-            }
-            if (question === props.removing) props.onAskRemove(null);
-            else if (question === carryRow) props.onAskCarry?.(null);
-            else if (question === changing) props.onAskChangeAddress(null);
-            else if (question === standbyAsking) setStandbyAsking(null);
-            else if (question === renaming) setRenaming(null);
-            else homeMove.ask(null);
-          }}
-        >
-          {!selectedPeer && (
-            <>
-              {ownRow}
-              {renaming !== THIS_ROW && (
-                <DeviceAbilities
-                  abilities={HOME_ABILITIES}
-                  firstMate={homeFirstMate}
-                  homeLabel={home}
-                />
-              )}
-              <WaysSection {...props} />
-              {firewall && !panelForAnotherComputer(props.panel) && (
-                <FirewallLine firewall={firewall} under="address" />
-              )}
-              <AddedAddresses addresses={addresses} />
-              {localUsers.length > 0 && (
-                <div className="fm-devices-local-users">{m.settingsDevicesLocalUsers()}</div>
-              )}
-              {props.thisComputerAlone && <ThisComputerAlone home={home} />}
-            </>
-          )}
-          {(selectedPeer ? [selectedPeer] : localUsers).map((device) => (
-            <Fragment key={device.id}>
-              {props.removing === device.id ? (
-                <RemoveQuestion device={device} {...props} />
-              ) : props.carrying && carryRow === device.id ? (
-                <CarryQuestion {...props} ask={props.carrying} />
-              ) : changing === device.id ? (
-                <AddressChange device={device} {...props} />
-              ) : renaming === device.id ? (
-                <RenameQuestion
-                  row={device.id}
-                  ownName={wordedDeviceLabel({
-                    ...device,
-                    name: ownNameOf(device),
-                    ownName: undefined,
-                  })}
-                  shown={wordedDeviceLabel(device)}
-                  onClose={() => setRenaming(null)}
-                />
-              ) : (
-                <>
-                  <DeviceRow
-                    {...props}
-                    device={device}
-                    busy={packageOwner ? "link" : props.busy}
-                    onAskRemove={ask(props.onAskRemove)}
-                    onAskCarry={props.onAskCarry ? ask(props.onAskCarry) : undefined}
-                    onAskChangeAddress={ask(props.onAskChangeAddress)}
-                    standby={standbys.get(device.id)}
-                    firstMate={firstMateOf(device)}
-                    onAskRename={ownNames ? ask(setRenaming) : undefined}
-                    askAbility={
-                      props.abilityAsk?.deviceId === device.id
-                        ? props.abilityAsk.ability
-                        : undefined
-                    }
-                    onAbilityAsked={props.onAbilityAsked}
-                  />
-                  {props.packageUpdate?.id === device.id &&
-                    (props.workerAskingAddress ||
-                      props.workerConfirming ||
-                      props.workerPasswording) && (
-                      <div className="fm-devices-worker-update" data-worker-update={device.id}>
-                        {props.workerAskingAddress && (
-                          <AddressQuestion
-                            {...props}
-                            addressDraft={props.workerAddressDraft ?? ""}
-                            portDraft={props.workerPortDraft ?? ""}
-                            addressRefusal={props.workerAddressRefusal ?? null}
-                            onAddressDraft={props.onWorkerAddressDraft ?? (() => undefined)}
-                            onPortDraft={props.onWorkerPortDraft ?? (() => undefined)}
-                            onCancelAddress={cancelWorker}
-                          />
-                        )}
-                        {props.workerConfirming && (
-                          <ConfirmQuestion
-                            {...props}
-                            question={props.workerConfirming}
-                            onCancelConfirm={cancelWorker}
-                          />
-                        )}
-                        {props.workerPasswording && (
-                          <PasswordQuestion
-                            {...props}
-                            question={props.workerPasswording}
-                            onCancelPassword={cancelWorker}
-                          />
-                        )}
-                      </div>
-                    )}
-                  {standbyAsking === device.id && (
-                    <StandbyQuestion
-                      device={device}
-                      view={standbys.get(device.id)}
-                      onClose={() => setStandbyAsking(null)}
-                    />
-                  )}
-                  {homeMove.asking === device.id && (
-                    <HomeMoveQuestion
-                      device={device}
-                      leave={homeMove.leave}
-                      progress={homeMove.progress}
-                      onClose={() => homeMove.ask(null)}
-                    />
-                  )}
-                </>
-              )}
-              {selectedPeer && !fromAView && standbys.has(device.id) && (
-                <TakeoverAddresses key={device.id} deviceId={device.id} observed={standbyViews} />
-              )}
-            </Fragment>
-          ))}
-        </div>
-        {peers
-          .filter(
-            (device) =>
-              device.id !== selectedPeer?.id &&
-              (props.adding.some((mac) => mac.deviceId === device.id) ||
-                props.updating.includes(device.id) ||
-                props.moving.some((mac) => mac.deviceId === device.id) ||
-                device.removal === "bringing-work" ||
-                device.removal === "cleaning-up"),
-          )
-          .map((device) => (
-            <button
-              type="button"
-              className="fm-device-progress-link"
-              key={device.id}
-              onClick={() => select(device.id)}
-            >
-              {wordedDeviceLabel(device)} · {m.settingsDevicesShowProgress()}
-            </button>
-          ))}
-        {props.adding
-          .filter((mac) => !props.devices.some((device) => device.id === mac.deviceId))
-          .map((mac) => (
-            <AddingRow key={mac.address} mac={mac} />
-          ))}
-        <div className="fm-devices-foot">
-          <span className="fm-devices-foot-label">{m.settingsDevicesAdd()}</span>
-          {addOpen(props.remoteAllows, "mac") && (
-            <button
-              type="button"
-              className="fm-connect-chip"
-              data-device-add="mac"
-              aria-expanded={props.askingAddress && !props.packageUpdate}
-              disabled={busy === "link" || !!packageOwner}
-              onClick={props.onAddMac}
-            >
-              {plusIcon}
-              <span>{m.settingsDevicesAddComputer()}</span>
-            </button>
-          )}
-          {addOpen(props.remoteAllows, "phone") && (
-            <button
-              type="button"
-              className="fm-connect-chip"
-              data-device-add="phone"
-              disabled={busy === "link" || !!packageOwner}
-              onClick={() => reveal.onPhoneStep(props.devices.some(isPhone) ? "join" : "app")}
-            >
-              {plusIcon}
-              <span>{m.settingsDevicesAddPhone()}</span>
-            </button>
-          )}
-          {addOpen(props.remoteAllows, "user") && (
-            <button
-              type="button"
-              className="fm-connect-chip"
-              data-device-add="user"
-              disabled={busy === "link" || !!packageOwner}
-              onClick={() => reveal.onMake("user-command")}
-            >
-              {plusIcon}
-              <span>{m.settingsDevicesAddUser()}</span>
-            </button>
-          )}
-        </div>
-        {props.askingAddress && !props.packageUpdate && (
-          <AddressQuestion {...props} onMake={reveal.onMake} />
-        )}
-        {props.confirming && <ConfirmQuestion question={props.confirming} {...props} />}
-        {props.passwording && <PasswordQuestion question={props.passwording} {...props} />}
-        {props.leaving && <LeaveQuestion question={props.leaving} {...props} />}
-      </div>
-    </div>
-  );
-}
-
-/**
- * What Your devices says first. On a computer that controls the first mate,
- * "here" would name the wrong computer, so it names that one instead.
- */
-function devicesIntro(fromAView: boolean): string {
-  // A computer that controls the first mate does not know that computer's
-  // system, so it says the sentence that holds on each.
-  const reads = fromAView
-    ? anotherUserHere("linux").reads
-    : anotherUserHere(thisDesktop().mac ? "darwin" : thisDesktop().windows ? "win32" : "linux")
-        .readsHere;
-  return fromAView ? m.settingsDevicesIntroThere({ reads }) : m.settingsDevicesIntroHere({ reads });
 }

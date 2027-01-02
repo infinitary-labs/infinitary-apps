@@ -1,7 +1,10 @@
-import { mkdirSync, mkdtempSync, readdirSync, rmdirSync, rmSync } from "node:fs";
+import { chmodSync, type Dirent, readdirSync, renameSync, rmdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { makeRunScratch, RUNS_DIR_NAME } from "../../scripts/command-scratch.ts";
+import type { FolderHolder } from "../../src/core/placed/folderHolders";
 import type { ProgramOutcome } from "../../src/shared/leftoverPrograms";
+import { removeFolder } from "./removeFolder.ts";
 import { RUN_ROOT_ENV, readScratchFolders, SCRATCH_FOLDERS_FILE } from "./runScratchFolders.ts";
 
 /**
@@ -16,17 +19,25 @@ import { RUN_ROOT_ENV, readScratchFolders, SCRATCH_FOLDERS_FILE } from "./runScr
  *
  * At the end of a run the root must be empty: `closeRunTempRoot` names
  * leftover files, ends programs holding the run's folders, and reports
- * every program even when it ended successfully.
+ * every program still running when its stop reached it, even one the end
+ * request ended.
  */
 
-/** The one shared-temp entry every run root lives under. */
-const RUNS_DIR_NAME = "infinitary-runs";
+/** Where Playwright keeps the JavaScript it compiles from this checkout's TypeScript. */
+const PLAYWRIGHT_TRANSFORM_CACHE = join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "node_modules",
+  ".cache",
+  "playwright-transform",
+);
 
 /**
  * Caches third-party tools keep in TMPDIR under one fixed name, reused run
  * after run rather than accumulating: Node's module compile cache (pnpm
  * turns it on). They go with the root, unreported. Playwright's transform
- * cache is pointed back at its usual shared home instead (openRunTempRoot).
+ * cache stays in the checkout instead (openRunTempRoot).
  */
 const TOOL_CACHES = [/^node-compile-cache$/];
 
@@ -39,27 +50,52 @@ export type RunTempRoot = {
   abandoned: RunLeaks;
 };
 
+/** A leftover program, and for one not seen to end, why its last reading failed, if it did. */
+export type LeftProgram = ProgramOutcome & { unread?: string };
+
 export type RunLeaks = {
   entries: string[];
-  programs: ProgramOutcome[];
-  unreadable: string[];
+  programs: LeftProgram[];
+  /** Each root whose holders could not be read, and which reading failed and why. */
+  unreadable: { root: string; why: string }[];
 };
 
 const emptyLeaks = (): RunLeaks => ({ entries: [], programs: [], unreadable: [] });
 
+/**
+ * Ends one holder. `endHolder` answers `survived` both for a program still
+ * running and for one whose process table it could not read, so the cause of
+ * a failed last reading goes with that answer: the program may have ended.
+ */
+async function endProgram(holder: FolderHolder): Promise<LeftProgram> {
+  const { endHolder } = await import("../../src/core/placed/folderHolders.ts");
+  const { readProcessPass } = await import("../../src/core/placed/processResources.ts");
+  let unread: string | undefined;
+  const program = await endHolder(holder, {
+    processes: async () => {
+      const { rows, failed } = await readProcessPass();
+      unread = rows ? undefined : (failed ?? "the process table could not be read");
+      return rows;
+    },
+  });
+  return program.outcome === "survived" && unread ? { ...program, unread } : program;
+}
+
 /** Reuses the task-close reader and birth-checked stop, but a finished run owns its children too. */
 async function endPrograms(root: string, excludeFolders: string[] = []): Promise<RunLeaks> {
   // Node's build scripts also import ownerAlive. Load the core only in a
-  // runner, whose resolver knows the core's shared-module aliases.
-  const { findFolderHolders, endHolder } = await import("../../src/core/placed/folderHolders.ts");
+  // runner, whose resolver knows the core's shared-module aliases. An e2e
+  // run's teardown compiles all this reaches, so none of it reaches the
+  // message catalog (src/shared/resourceReadTimeout.ts).
+  const { findFolderHolders } = await import("../../src/core/placed/folderHolders.ts");
   const leaked = emptyLeaks();
   const reading = await findFolderHolders([root, ...readScratchFolders(root)], {
     protectDescendants: false,
     excludeFolders,
   });
-  if (reading.status === "unreadable") leaked.unreadable.push(root);
+  if (reading.status === "unreadable") leaked.unreadable.push({ root, why: reading.why });
   if (reading.status === "checked")
-    leaked.programs = await Promise.all(reading.holders.map((holder) => endHolder(holder)));
+    leaked.programs = await Promise.all(reading.holders.map(endProgram));
   return leaked;
 }
 
@@ -77,6 +113,75 @@ export function ownerAlive(pid: number): boolean {
   }
 }
 
+/** Gives every real folder under `folder` back to its owner, never following a link out of it. */
+function openFolders(folder: string): void {
+  let entries: Dirent[];
+  try {
+    chmodSync(folder, 0o700);
+    entries = readdirSync(folder, { withFileTypes: true });
+  } catch {
+    return; // Another run cleared it meanwhile, or the removal after this says why it cannot.
+  }
+  for (const entry of entries) if (entry.isDirectory()) openFolders(join(folder, entry.name));
+}
+
+/**
+ * Removes a run's root, and answers why when it cannot instead of throwing:
+ * a throw here would stop every later run on the computer before its first test.
+ *
+ * A test that shuts a folder on purpose (mode 0500) and fails or is killed
+ * before opening it again leaves a folder nobody can empty. On a Mac Node's
+ * `rmSync` reports that as ENOTEMPTY on the root, not as the EACCES it met
+ * inside, so any failure is answered by opening the folders and trying again.
+ */
+function removeRoot(root: string): Error | undefined {
+  try {
+    removeFolder(root);
+    return undefined;
+  } catch {
+    openFolders(root);
+  }
+  try {
+    removeFolder(root);
+    return undefined;
+  } catch (error) {
+    return error as Error;
+  }
+}
+
+function warnKept(root: string, error: unknown): void {
+  const why = (error as NodeJS.ErrnoException).code ?? String(error);
+  console.warn(`Could not clear ${root} (${why}); kept it for the next run.`);
+}
+
+/** What a run puts before an ended run's folder name to take it: this word and its own process number. */
+const TAKEN = /^swept-\d+-/;
+
+/**
+ * Clears an ended run's root under a name of this run's own.
+ *
+ * Several runs started together sweep the same root, and each asks whatever
+ * holds a file open there to end. A run part-way through a removal holds the
+ * folders it is emptying, so it takes the root by renaming it first: the
+ * system lists its open files by the new name, which no other run reads while
+ * this process lives. One rename wins; the others find the root gone. A run
+ * killed part-way leaves a name with its own ended number for the next sweep.
+ */
+function clearAbandoned(runsDir: string, name: string): void {
+  const root = join(runsDir, name);
+  const taken = join(runsDir, `swept-${process.pid}-${name.replace(TAKEN, "")}`);
+  try {
+    renameSync(root, taken);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return;
+  }
+  const failed = removeRoot(taken);
+  if (!failed) return;
+  renameSync(taken, root);
+  warnKept(root, failed);
+}
+
 /** Removes run roots whose owning process no longer exists. */
 async function sweepAbandonedRoots(runsDir: string): Promise<RunLeaks> {
   const leaked = emptyLeaks();
@@ -90,10 +195,17 @@ async function sweepAbandonedRoots(runsDir: string): Promise<RunLeaks> {
     const pid = Number(/^[a-z0-9]+-(\d+)-/.exec(name)?.[1]);
     if (!Number.isInteger(pid) || pid <= 0 || ownerAlive(pid)) continue;
     const root = join(runsDir, name);
-    const found = await endPrograms(root);
-    leaked.programs.push(...found.programs);
-    leaked.unreadable.push(...found.unreadable);
-    if (canRemove(found)) rmSync(root, { recursive: true, force: true, maxRetries: 2 });
+    try {
+      // Another run sweeping this root holds its list of outside folders open
+      // for the length of one read, before it takes the root. Nothing else
+      // keeps that file open, so a program found by it alone is such a run.
+      const found = await endPrograms(root, [join(root, SCRATCH_FOLDERS_FILE)]);
+      leaked.programs.push(...found.programs);
+      leaked.unreadable.push(...found.unreadable);
+      if (canRemove(found)) clearAbandoned(runsDir, name);
+    } catch (error) {
+      warnKept(root, error);
+    }
   }
   return leaked;
 }
@@ -106,15 +218,13 @@ async function sweepAbandonedRoots(runsDir: string): Promise<RunLeaks> {
 export async function openRunTempRoot(kind: string): Promise<RunTempRoot> {
   const previousTmpdir = process.env.TMPDIR;
   const runsDir = join(tmpdir(), RUNS_DIR_NAME);
-  mkdirSync(runsDir, { recursive: true });
   const abandoned = await sweepAbandonedRoots(runsDir);
-  const root = mkdtempSync(join(runsDir, `${kind}-${process.pid}-`));
-  // Playwright keys its transform cache off TMPDIR in each process that
-  // loads it; keep it where the runner already put it, so it is reused.
-  process.env.PWTEST_CACHE_DIR ??= join(
-    tmpdir(),
-    `playwright-transform-cache-${process.geteuid?.()}`,
-  );
+  const root = makeRunScratch(kind, runsDir);
+  // Each Playwright process picks its transform cache as it loads. Every one
+  // this run starts gets the checkout's own, the folder our Playwright patch
+  // defaults to, so none keeps a cache in this root, even under an install
+  // that left the patch out (scripts/apply-skipped-patches.ts).
+  process.env.PWTEST_CACHE_DIR ??= PLAYWRIGHT_TRANSFORM_CACHE;
   const previousRunRoot = process.env[RUN_ROOT_ENV];
   process.env[RUN_ROOT_ENV] = root;
   process.env.TMPDIR = root;
@@ -136,7 +246,9 @@ function remaining(root: string): string[] {
 /**
  * Ends holders before removing the run's root, restores the environment,
  * and returns leftover entries, programs and unreadable checks. A survivor
- * or an unreadable check keeps the root for the next sweep. The shared
+ * or an unreadable check keeps the root for the next sweep. An unreadable
+ * check is printed here and fails no run: a busy computer can cause it, and
+ * the sweep still ends and names a program left in the kept root. The shared
  * `infinitary-runs` directory goes once no other run is using it.
  *
  * `graceMs` is how long entries may still be disappearing: Playwright runs
@@ -162,11 +274,15 @@ export async function closeRunTempRoot(
       root,
       ignored.map((name) => join(root, name)),
     );
-    if (canRemove(found)) rmSync(root, { recursive: true, force: true, maxRetries: 2 });
+    const failed = canRemove(found) ? removeRoot(root) : undefined;
+    if (failed) warnKept(root, failed);
+    const unreadable = [...abandoned.unreadable, ...found.unreadable];
+    for (const { root: kept, why } of unreadable)
+      console.warn(`Could not check programs holding ${kept} (${why}); kept it for the next run.`);
     return {
       entries: leaked.filter((name) => !ignored.includes(name)),
       programs: [...abandoned.programs, ...found.programs],
-      unreadable: [...abandoned.unreadable, ...found.unreadable],
+      unreadable,
     };
   } finally {
     if (previousTmpdir === undefined) delete process.env.TMPDIR;
@@ -182,12 +298,15 @@ export async function closeRunTempRoot(
 }
 
 /**
- * The failure message for a run that left entries behind: every entry is
- * named, grouped by its prefix (the name without mkdtemp's random suffix)
- * so the creator is easy to find.
+ * The failure message for a run that left entries or programs behind: every
+ * entry is named, grouped by its prefix (the name without mkdtemp's random
+ * suffix) so the creator is easy to find.
  */
 export function leakReport(kind: string, leaks: RunLeaks): string {
   const leaked = leaks.entries;
+  // A program that had ended on its own before its stop reached it was not left
+  // running: whether the scan listed it at all turned only on when the scan read.
+  const programs = leaks.programs.filter((program) => program.outcome !== "gone");
   const groups = new Map<string, string[]>();
   for (const name of leaked) {
     const prefix = name.replace(/[A-Za-z0-9]{6}$/, "");
@@ -204,14 +323,14 @@ export function leakReport(kind: string, leaks: RunLeaks): string {
           ...lines,
         ]
       : []),
-    ...(leaks.programs.length
+    ...(programs.length
       ? [
-          `The ${kind} run left ${leaks.programs.length} program(s) behind. Stop and await each child before its test finishes:`,
-          ...leaks.programs.map((p) => `  ${p.name} (pid ${p.pid}): ${p.outcome}`),
+          `The ${kind} run left ${programs.length} program(s) behind. Stop and await each child before its test finishes:`,
+          ...programs.map(
+            (p) =>
+              `  ${p.name} (pid ${p.pid}): ${p.outcome}${p.unread ? ` (could not check: ${p.unread})` : ""}`,
+          ),
         ]
       : []),
-    ...leaks.unreadable.map(
-      (root) => `Could not check programs holding ${root}; kept it for the next run.`,
-    ),
   ].join("\n");
 }

@@ -1,10 +1,21 @@
 package com.getinfinitary.app
 
 import android.app.Application
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyAncestor
@@ -14,15 +25,37 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.TextLayoutResult
+import com.getinfinitary.kit.ApprovalKey
+import com.getinfinitary.kit.ApprovalKeys
 import com.getinfinitary.kit.JoinedMac
+import com.getinfinitary.kit.PhoneAutomationPage
+import com.getinfinitary.kit.PhoneDotTone
+import com.getinfinitary.kit.PhoneIntelligencePage
 import com.getinfinitary.kit.PhoneContract
+import com.getinfinitary.kit.PhoneGoogleWords
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneKeptMacs
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneProjectsPage
+import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneRequest
+import com.getinfinitary.kit.PhoneRuleAction
+import com.getinfinitary.kit.PhoneRunbooksPage
+import com.getinfinitary.kit.PhoneSecrets
+import com.getinfinitary.kit.PhoneSettings
+import com.getinfinitary.kit.SettingsHome
+import com.getinfinitary.kit.SecretsHome
 import com.getinfinitary.kit.StandInComputer
+import com.getinfinitary.kit.text
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,22 +67,46 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = Application::class, sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
 class PhoneSettingsScreensTest : PhoneScreenFixture() {
+    /** INF-14041: the list opens on its First mate side with the computer; This phone holds Appearance and About's version. */
     @Test fun settingsOffersTheComputerAppearanceAndVersion() {
         inReach(StandInComputer(), appearance = PhoneAppearance(PreferencesSaved(context)))
         compose.onNodeWithTag("settings-button").performClick()
         compose.onNodeWithTag("settings-sheet").assertIsDisplayed()
         compose.onNodeWithTag("settings-computer").assertIsDisplayed()
-        compose.onNodeWithTag("settings-version").assertExists()
+        compose.onNodeWithTag("settings-appearance").assertDoesNotExist()
         picture("settings")
+        compose.onNodeWithTag("settings-side-phone").performClick()
+        compose.onNodeWithTag("settings-computer").assertDoesNotExist()
+        picture("settings-this-phone")
+        compose.onNodeWithTag("settings-about").performClick()
+        compose.onNodeWithTag("settings-version").assertExists()
+        compose.onNodeWithTag("settings-back").performClick()
         compose.onNodeWithTag("settings-appearance").performClick()
         compose.onNodeWithTag("phone-theme").assertExists()
         picture("settings-appearance")
     }
 
     /**
+     * INF-15150: Back on a Settings page starts with an arrow pointing toward the side it goes back to, as the iPhone's
+     * turned-over row chevron does: left in English, and in Arabic right.
+     */
+    private fun settingsBackPoints(way: Pointing, name: String) {
+        inReach(StandInComputer(), appearance = PhoneAppearance(PreferencesSaved(context)))
+        compose.onNodeWithTag("settings-button").performClick()
+        compose.onNodeWithTag("settings-side-phone").performClick()
+        compose.onNodeWithTag("settings-appearance").performClick()
+        compose.onNodeWithTag("settings-back").assertIsDisplayed()
+        picture(name)
+        assertEquals(way, compose.onNodeWithTag("back-chevron", useUnmergedTree = true).pointing())
+    }
+
+    @Test fun settingsBackPointsLeftInEnglish() = settingsBackPoints(Pointing.Left, "settings-back-english")
+    @Test @Config(qualifiers = "+ar") fun settingsBackPointsRightInArabic() = settingsBackPoints(Pointing.Right, "settings-back-arabic")
+
+    /**
      * docs/android.md, "Google in Settings" and "Updating the computer": Settings names the computer's Google sign-in
-     * under Integrations, General shows the computer's own update, and the line under the message box says what the
-     * update waits on, with Update later.
+     * under Integrations, the computer's page shows the computer's own update, and the line under the message box says
+     * what the update waits on, with Update later.
      */
     @Test fun settingsShowsTheComputersGoogleSignInAndItsUpdate() {
         val computer = StandInComputer(mapOf(
@@ -63,15 +120,18 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         ))
         inReach(computer, changes = listOf(PhoneContract.homeUpdate))
         until { computer.answer(); compose.onAllNodesWithTag("home-update-line").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("home-update-line").assertTextEquals("Saving work on Studio. Waiting for Fix the footer to finish what is running.")
+        compose.onNodeWithTag("home-update-line").assertTextEquals("Saving work on Studio. Waiting for 1 running task to finish what it is running.")
         compose.onNodeWithTag("home-update-later").assertIsDisplayed()
         picture("home-update-line")
 
         compose.onNodeWithTag("settings-button").performClick()
         until { computer.answer(); compose.onAllNodesWithText("Google: ada@example.com").fetchSemanticsNodes().isNotEmpty() }
+        picture("settings-integrations")
+        compose.onNodeWithTag("settings-computer").performClick()
         compose.onNodeWithTag("settings-sheet").performScrollToNode(hasTestTag("home-update-status"))
-        compose.onNodeWithTag("home-update-status").assertTextEquals("Saving work on Studio. Waiting for Fix the footer to finish what is running.")
-        picture("settings-integrations-and-update")
+        compose.onNodeWithTag("home-update-status").assertTextEquals("Saving work on Studio. Waiting for 1 running task to finish what it is running.")
+        picture("settings-computer-update")
+        compose.onNodeWithTag("settings-back").performClick()
 
         compose.onNodeWithTag("settings-sheet").performScrollToNode(hasTestTag("settings-integrations"))
         compose.onNodeWithTag("settings-integrations").performClick()
@@ -82,27 +142,122 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
     }
 
     /**
-     * INF-13058: Google Play's Privacy policy declaration asks for a link to the policy within the app, and the iPhone's
-     * General ends with one (docs/ios.md, "Settings"). Android's General ends with Privacy policy too, under the computer's
-     * update; Tab reaches it from the keyboard (docs/keyboard.md, "A new feature") and Enter opens the published policy in
-     * the phone's browser.
+     * Issue 2439: "A control to replace or remove the added file while the integration is not connected". The notice of
+     * an account that asks to sign in again offers Replace client file, which opens the setup, and Cancel keeps the
+     * file; the notice of a connected account, here to add Drive, offers none. The follow-up to that fix: a person who
+     * has not connected cannot tell what a client file is, so a line says it, only while the button shows.
      */
-    @Test fun settingsGeneralEndsWithThePrivacyPolicy() {
+    @Test fun googlesNoticeReplacesTheClientFileOnlyWhileItsAccountIsNotConnected() {
         val computer = StandInComputer(mapOf(
-            // The computer's answer, as src/shared/homeUpdate.ts shapes it, while it saves work before the restart.
-            PhoneRequest.`homeUpdate`.raw to PhoneJson.parse(
-                """{"version":"0.7.2-alpha.585","channel":"alpha","offered":"0.7.2-alpha.590","step":"saving","waitingFor":["Fix the footer"],"stops":{"tasks":["Fix the footer"],"jobs":0},"problem":null}""",
+            PhoneRequest.`integrations`.raw to PhoneJson.parse(
+                """{"integrations":[{"id":"google","kind":"google","account":"ada@example.com","health":"ok","client":{"kept":true,"withoutDrive":true}},{"id":"google-second01","kind":"google","account":"bo@example.com","health":"needs_reauth","client":{"kept":true}}],"addable":[]}""",
             ),
         ))
-        inReach(computer, changes = listOf(PhoneContract.homeUpdate))
+        inReach(computer, changes = listOf(PhoneGoogleWords.signInReturn, PhoneGoogleWords.forgetClient))
         compose.onNodeWithTag("settings-button").performClick()
-        val later = hasTestTag("home-update-later") and hasAnyAncestor(hasTestTag("settings-sheet"))
-        until { computer.answer(); compose.onAllNodes(later).fetchSemanticsNodes().isNotEmpty() }
+        until { computer.answer(); compose.onAllNodesWithTag("settings-integrations").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("settings-sheet").performScrollToNode(hasTestTag("settings-integrations"))
+        compose.onNodeWithTag("settings-integrations").performClick()
+        until { computer.answer(); compose.onAllNodesWithTag("google-sign-in").fetchSemanticsNodes().isNotEmpty() }
+
+        compose.onNodeWithTag("google-client-next").performScrollTo().performClick()
+        compose.onNodeWithTag("google-accept").assertExists()
+        compose.onNodeWithTag("google-replace-client").assertDoesNotExist()
+        compose.onNodeWithTag("google-client-about").assertDoesNotExist()
+        compose.onNodeWithTag("google-notice-cancel").performScrollTo().performClick()
+
+        compose.onNodeWithTag("google-sign-in").performScrollTo().performClick()
+        compose.onNodeWithTag("google-remove-client").assertDoesNotExist()
+        compose.onNodeWithTag("google-replace-client").performScrollTo().assertTextEquals("Replace client file")
+        compose.onNodeWithTag("google-client-about").performScrollTo()
+            .assertTextEquals("The client file holds your own Google connection, called a client. You added it in setup.")
+        picture("google-notice-replace")
+        compose.onNodeWithTag("google-replace-client").performClick()
+        compose.onNodeWithTag("google-setup-file").assertExists()
+        compose.onNodeWithTag("google-notice").assertDoesNotExist()
+        compose.onNodeWithTag("google-setup-cancel").performScrollTo().performClick()
+        compose.onNodeWithTag("google-setup").assertDoesNotExist()
+        assertEquals(0, computer.invokes.count { it["channel"].text == PhoneRequest.`keepClient`.raw })
+    }
+
+    /** Google's notice for an account not added yet, whose client file [changes]' computer keeps. */
+    private fun noticeOfAKeptFile(changes: List<String>): StandInComputer {
+        val computer = StandInComputer(mapOf(
+            PhoneRequest.`integrations`.raw to PhoneJson.parse("""{"integrations":[],"addable":[{"kind":"google","name":"Google","client":{"kept":true}}]}"""),
+            PhoneRequest.`keepClient`.raw to PhoneJson.parse("""{"integrations":[],"addable":[{"kind":"google","name":"Google","client":{"kept":true}}]}"""),
+            PhoneRequest.`forgetClient`.raw to PhoneJson.parse("""{"integrations":[],"addable":[{"kind":"google","name":"Google","client":{"kept":false}}]}"""),
+        ))
+        inReach(computer, changes = listOf(PhoneGoogleWords.signInReturn) + changes)
+        compose.onNodeWithTag("settings-button").performClick()
+        until { computer.answer(); compose.onAllNodesWithTag("settings-integrations").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("settings-sheet").performScrollToNode(hasTestTag("settings-integrations"))
+        compose.onNodeWithTag("settings-integrations").performClick()
+        until { computer.answer(); compose.onAllNodesWithTag("google-sign-in").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("google-sign-in").performScrollTo().performClick()
+        compose.onNodeWithTag("google-replace-client").assertExists()
+        return computer
+    }
+
+    /**
+     * The maintainers' review of issue 2439's fix, points 2 and 4: "Offer Remove client file in the iPhone, iPad and
+     * Android apps too", "only when the computer lists `integration-forget-client`", then "open the setup"; and the
+     * notice's buttons are held while the file is being removed.
+     */
+    @Test fun googlesNoticeRemovesTheClientFileOfAnAccountNotAddedYet() {
+        val computer = noticeOfAKeptFile(listOf(PhoneGoogleWords.forgetClient))
+        compose.onNodeWithTag("google-remove-client").performScrollTo().assertTextEquals("Remove client file")
+        compose.onNodeWithTag("google-client-about").performScrollTo().assertIsDisplayed()
+        picture("google-notice-remove")
+        compose.onNodeWithTag("google-remove-client").performClick()
+        until { computer.invokes.any { it["channel"].text == PhoneRequest.`forgetClient`.raw } }
+        compose.onNodeWithTag("google-remove-client").assertTextEquals("Removing…").assertIsNotEnabled()
+        for (tag in listOf("google-accept", "google-notice-cancel", "google-replace-client")) compose.onNodeWithTag(tag).assertIsNotEnabled()
+        until { computer.answer(); compose.onAllNodesWithTag("google-setup-file").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("google-notice").assertDoesNotExist()
+        assertEquals(1, computer.invokes.count { it["channel"].text == PhoneRequest.`forgetClient`.raw })
+    }
+
+    /** The review of the phones' Remove: a refusal stays on the notice, and is gone once another file took its place. */
+    @Test fun aRefusedRemoveLeavesGooglesNoticeOnceTheFileIsReplaced() {
+        val refusal = "Google waits for Secrets, which is locked, not set up or cannot open now. Unlock or set it up in Settings -> Secrets."
+        val computer = noticeOfAKeptFile(listOf(PhoneGoogleWords.forgetClient))
+        compose.onNodeWithTag("google-remove-client").performScrollTo().performClick()
+        until { computer.invokes.any { it["channel"].text == PhoneRequest.`forgetClient`.raw } }
+        val asked = computer.invokes.first { it["channel"].text == PhoneRequest.`forgetClient`.raw }
+        computer.frame("t" to "result", "id" to asked["id"], "ok" to false, "error" to refusal)
+        until { compose.onAllNodesWithTag("google-notice-problem").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("google-notice-problem").assertTextEquals(refusal)
+        compose.onNodeWithTag("google-remove-client").performScrollTo()
+        picture("google-notice-remove-refused")
+
+        compose.onNodeWithTag("google-replace-client").performScrollTo().performClick()
+        compose.onNodeWithTag("google-setup-file").performScrollTo().performTextReplacement("the file Google gave")
+        compose.onNodeWithTag("google-setup-keep").performScrollTo().performClick()
+        until { computer.answer(only = PhoneRequest.`keepClient`.raw); compose.onAllNodesWithTag("google-accept").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("google-notice-problem").assertDoesNotExist()
+    }
+
+    @Test fun googlesNoticeOffersNoRemoveToAComputerThatDoesNotKnowIt() {
+        noticeOfAKeptFile(emptyList())
+        compose.onNodeWithTag("google-remove-client").assertDoesNotExist()
+    }
+
+    /**
+     * INF-13058: Google Play's Privacy policy declaration asks for a link to the policy within the app, and the iPhone's
+     * About ends with one (docs/ios.md, "Settings"). Android's About, on This phone's side (INF-14041), ends with Privacy
+     * policy too, under the version; Tab reaches it from the keyboard (docs/keyboard.md, "A new feature") and Enter opens
+     * the published policy in the phone's browser.
+     */
+    @Test fun settingsAboutEndsWithThePrivacyPolicy() {
+        inReach(StandInComputer())
+        compose.onNodeWithTag("settings-button").performClick()
+        compose.onNodeWithTag("settings-side-phone").performClick()
+        compose.onNodeWithTag("settings-about").performClick()
         compose.onNodeWithTag("settings-sheet").performScrollToNode(hasTestTag("privacy-policy"))
         val link = compose.onNodeWithTag("privacy-policy").assertIsDisplayed().assertTextEquals("Privacy policy")
         assertTrue(
-            "Privacy policy sits under the computer's update",
-            link.fetchSemanticsNode().boundsInRoot.top >= compose.onNode(later).fetchSemanticsNode().boundsInRoot.bottom,
+            "Privacy policy sits under the version",
+            link.fetchSemanticsNode().boundsInRoot.top >= compose.onNodeWithTag("settings-version").fetchSemanticsNode().boundsInRoot.bottom,
         )
         picture("settings-privacy-policy")
 
@@ -118,12 +273,133 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
         assertEquals("https://getinfinitary.com/privacy/", opened?.dataString)
     }
 
+    /**
+     * INF-14041: Secrets approvals sits on This phone's side while the computer offers them, and its page goes back to the
+     * list once the computer stops offering them, as Integrations and the computer's own pages do, never left blank.
+     * The home stand-in answers as SecretsSettings.approvals does (src/core/secrets/settings.ts).
+     */
+    @Test fun secretsApprovalsLeavesForTheListOnceTheComputerStopsOfferingThem() {
+        var available = true
+        val home = SecretsHome { channel, _ ->
+            require(channel == PhoneRequest.`secretApprovals`) { "No answer for $channel" }
+            PhoneJson.parse(
+                if (available) """{"availability":"available","home":"c41a5779-70bc-400b-929d-19f4c4ed06ea","offered":false,"waiting":[]}"""
+                else """{"availability":"locked","home":"c41a5779-70bc-400b-929d-19f4c4ed06ea","offered":false,"waiting":[]}""",
+            )
+        }
+        // No key kept yet: the phone has not offered one, so nothing here makes or signs with a key.
+        val keys = object : ApprovalKeys {
+            override suspend fun load(): ApprovalKey? = null
+            override suspend fun create(): ApprovalKey = error("The test offers no key")
+            override suspend fun replace(damage: ApprovalKey.Damage): ApprovalKey = error("The test offers no key")
+            override val confirmation: String get() = "your fingerprint, face or screen lock"
+        }
+        val secrets = PhoneSecrets(home, "Pixel", keys, scope)
+        runBlocking { secrets.read() }
+        inReach(StandInComputer(), secrets = secrets)
+        compose.onNodeWithTag("settings-button").performClick()
+        compose.onNodeWithTag("settings-side-phone").performClick()
+        compose.onNodeWithTag("settings-approvals").assertTextContains(PhoneMessages.`phoneSettingsStateOff`()).performClick()
+        compose.onNodeWithTag("approval-switch").assertExists()
+        available = false
+        runBlocking { secrets.read() }
+        until { compose.onAllNodesWithTag("settings-about").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("settings-approvals").assertDoesNotExist()
+        compose.onNodeWithTag("approval-switch").assertDoesNotExist()
+    }
+
+    /**
+     * docs/secrets.md, "From a phone": a computer whose secret store is missing shows Secrets approvals with the line that
+     * installs one, and one that waits locked since its start offers Unlock under the message box, which opens the form.
+     * The home stand-in answers as SecretsSettings.approvals does (src/core/secrets/settings.ts).
+     */
+    @Test fun aKeyringShowsItsInstallLineAndUnlockAfterARestart() = keyringPages("light")
+    @Test @Config(qualifiers = "+night") fun aKeyringShowsItsInstallLineAndUnlockInDark() = keyringPages("dark", dark = true)
+
+    private fun keyringPages(look: String, dark: Boolean = false) {
+        var store = """{"state":"no-store","takesPassword":false,"install":"sudo apt install gnome-keyring libsecret-1-0","installRestarts":true}"""
+        var availability = "uninitialized"
+        val home = SecretsHome { channel, _ ->
+            require(channel == PhoneRequest.`secretApprovals`) { "No answer for $channel" }
+            PhoneJson.parse("""{"availability":"$availability","offered":false,"waiting":[],"store":$store}""")
+        }
+        val keys = object : ApprovalKeys {
+            override suspend fun load(): ApprovalKey? = null
+            override suspend fun create(): ApprovalKey = error("The test offers no key")
+            override suspend fun replace(damage: ApprovalKey.Damage): ApprovalKey = error("The test offers no key")
+            override val confirmation: String get() = "your fingerprint, face or screen lock"
+        }
+        val secrets = PhoneSecrets(home, "Pixel", keys, scope)
+        runBlocking { secrets.read() }
+        val computer = StandInComputer()
+        val session = inReach(computer, dark = dark, secrets = secrets)
+        compose.onNodeWithTag("keyring-notice").assertDoesNotExist()
+        compose.onNodeWithTag("settings-button").performClick()
+        compose.onNodeWithTag("settings-side-phone").performClick()
+        compose.onNodeWithTag("settings-approvals").assertTextContains(PhoneMessages.`settingsSecretsStorageNoStore`()).performClick()
+        compose.onNodeWithTag("keyring-install").assertTextEquals("sudo apt install gnome-keyring libsecret-1-0")
+        compose.onNodeWithTag("keyring-password").assertDoesNotExist()
+        compose.onNodeWithTag("approval-switch").assertDoesNotExist()
+        picture("keyring-install-line-$look")
+
+        // Once the line ran there, Check again reads what the store needs next.
+        val noStore = store
+        store = """{"state":"locked","takesPassword":true,"restart":"start-1"}"""
+        availability = "locked"
+        compose.onNodeWithTag("keyring-check-again").performScrollTo().performClick()
+        until { compose.onAllNodesWithTag("keyring-password").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("keyring-send").assertIsNotEnabled()
+        compose.onNodeWithTag("keyring-check-again").assertDoesNotExist()
+        picture("keyring-locked-$look")
+
+        // Out of reach, a read fails and takes the page away, so Check again is off until the computer is back.
+        store = noStore
+        runBlocking { secrets.read() }
+        until { compose.onAllNodesWithTag("keyring-check-again").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("keyring-check-again").assertIsEnabled()
+        computer.inbox.close()
+        until { !session.inReach }
+        // At once, while the words still say In reach.
+        assertEquals(PhoneReach.InReach, session.reach.value)
+        compose.onNodeWithTag("keyring-check-again").assertIsNotEnabled()
+    }
+
+    @Test fun aKeyringLockedSinceTheStartOffersUnlockUnderTheMessageBox() {
+        val locked = """{"availability":"locked","offered":false,"waiting":[],"store":{"state":"locked","takesPassword":true,"restart":"start-1"}}"""
+        var reading = locked
+        val home = SecretsHome { _, _ -> PhoneJson.parse(reading) }
+        val keys = object : ApprovalKeys {
+            override suspend fun load(): ApprovalKey? = null
+            override suspend fun create(): ApprovalKey = error("The test offers no key")
+            override suspend fun replace(damage: ApprovalKey.Damage): ApprovalKey = error("The test offers no key")
+            override val confirmation: String get() = "your fingerprint, face or screen lock"
+        }
+        val secrets = PhoneSecrets(home, "Pixel", keys, scope)
+        runBlocking { secrets.read() }
+        inReach(StandInComputer(), secrets = secrets)
+        picture("keyring-notice")
+        compose.onNodeWithTag("keyring-notice-unlock").performClick()
+        compose.onNodeWithTag("keyring-password").assertExists()
+
+        // Opened elsewhere with the sheet up: both go, and the next lock starts with the sheet closed.
+        reading = """{"availability":"available","offered":false,"waiting":[]}"""
+        runBlocking { secrets.read() }
+        until { compose.onAllNodesWithTag("keyring-notice").fetchSemanticsNodes().isEmpty() }
+        reading = locked
+        runBlocking { secrets.read() }
+        until { compose.onAllNodesWithTag("keyring-notice").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("keyring-password").assertDoesNotExist()
+    }
+
     /** Settings, then its Appearance page. */
     private fun pictureSettings(look: String, dark: Boolean = false) {
         inReach(StandInComputer(), dark = dark, appearance = PhoneAppearance(PreferencesSaved(context)))
         compose.onNodeWithTag("settings-button").performClick()
         compose.onNodeWithTag("settings-computer").assertIsDisplayed()
         picture("settings-$look")
+        compose.onNodeWithTag("settings-side-phone").performClick()
+        compose.onNodeWithTag("settings-about").assertIsDisplayed()
+        picture("settings-this-phone-$look")
         compose.onNodeWithTag("settings-appearance").performClick()
         compose.onNodeWithTag("phone-theme").assertExists()
         picture("settings-appearance-$look")
@@ -150,20 +426,222 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
     @Test @Config(fontScale = 2.0f) fun yourComputerAtTwiceTheTextSize() = pictureYourComputer("text-200")
 
     /** Add another computer: the first screen's ways in under its own title, with Cancel and no sample. */
-    @Test fun addAnotherComputer() {
+    private fun addAnother(name: String) {
         keepTwo()
         val home = PhoneHome(context, scope, "1.0.0")
         home.addAnother()
         compose.setContent { PhoneLook(dark = false) { JoinScreen(home) } }
         compose.onNodeWithTag("join-cancel").assertIsDisplayed()
         compose.onNodeWithTag("open-sample").assertDoesNotExist()
-        picture("add-another")
+        picture(name)
     }
+
+    @Test fun addAnotherComputer() = addAnother("add-another")
+    @Test @Config(qualifiers = "+ar") fun addAnotherComputerInArabic() = addAnother("add-another-arabic")
 
     @Test @Config(qualifiers = "+night") fun settingsInDark() = pictureSettings("dark", dark = true)
     @Test @Config(qualifiers = "+ar") fun settingsInArabic() = pictureSettings("arabic")
     @Test @Config(fontScale = 2.0f) fun settingsAtTwiceTheTextSize() = pictureSettings("text-200")
     @Test @Config(qualifiers = WIDE) fun settingsOnAWideTablet() = pictureSettings("wide")
+
+    /**
+     * INF-13068: a Settings row's arrow points the way a line reads, as the iPhone's row chevron does: right in English,
+     * and in Arabic left, toward the side the row opens. Each row's arrow is read from the pixels the sheet draws: the
+     * computer's row, Your computer's rows, This phone's rows and Appearance's Language row.
+     */
+    private fun settingsArrowsPoint(way: Pointing, look: String) {
+        keepTwo()
+        inReach(StandInComputer(), appearance = PhoneAppearance(PreferencesSaved(context)))
+        val seen = linkedMapOf<String, Pointing>()
+        fun read(row: String) { seen[row] = compose.rowArrow(row).pointing() }
+        compose.onNodeWithTag("settings-button").performClick()
+        read("settings-computer")
+        compose.onNodeWithTag("settings-computer").performClick()
+        compose.onNodeWithTag("kept-computer").assertIsDisplayed()
+        picture("your-computer-$look")
+        read("kept-computer")
+        read("add-computer")
+        compose.onNodeWithTag("settings-back").performClick()
+        compose.onNodeWithTag("settings-side-phone").performClick()
+        for (row in listOf("settings-notifications", "settings-appearance", "settings-approvals", "settings-about")) {
+            if (showing(row)) read(row)
+        }
+        compose.onNodeWithTag("settings-appearance").performClick()
+        compose.onNodeWithTag("settings-sheet").performScrollToNode(hasTestTag("settings-language"))
+        read("settings-language")
+        assertTrue("Settings shows Appearance and About on This phone: $seen", "settings-appearance" in seen && "settings-about" in seen)
+        assertEquals(seen.mapValues { way }, seen)
+    }
+
+    @Test fun settingsArrowsPointRightInEnglish() = settingsArrowsPoint(Pointing.Right, "english")
+    @Test @Config(qualifiers = "+ar") fun settingsArrowsPointLeftInArabic() = settingsArrowsPoint(Pointing.Left, "arabic")
+
+    /** The words a page's script gives for the rows the pages test draws, in the language it speaks. */
+    private class PageWords(val lead: String, val rule: String, val schedule: String, val next: String, val pause: String, val pauseAll: String)
+
+    /**
+     * INF-13068: the computer's Projects and Automation pages, which the computer's own script builds, end each project's
+     * row and each automation's row in the same arrow, read here from pages in the shape the script answers.
+     */
+    private fun pageArrowsPoint(way: Pointing, look: String, words: PageWords) {
+        fun project(id: String, name: String) = PhoneProjectsPage.Project(
+            id = id, name = name, line = "", personal = false,
+            delivery = PhoneProjectsPage.Delivery(title = "", description = "", value = "pr", choices = emptyList()),
+            asks = PhoneProjectsPage.Asks(title = "", label = "", description = "", fixed = false, asksFirst = true),
+            rigor = PhoneProjectsPage.Rigor(title = "", description = "", value = "standard", choices = emptyList()),
+            notes = emptyList(),
+        )
+        val projects = PhoneProjectsPage(summary = "", projects = listOf(project("harbor", "Harbor Ledger"), project("tides", "Tide Tables")), foot = "")
+        val automation = PhoneAutomationPage(
+            summary = "", lead = words.lead, foot = "",
+            rules = listOf(
+                PhoneAutomationPage.Rule(
+                    "morning", words.rule, PhoneDotTone.Ok, words.schedule, PhoneAutomationPage.Next(words.next, "9:00"),
+                    PhoneRuleAction("pause", words.pause),
+                ),
+            ),
+            pauseAll = PhoneAutomationPage.PauseAll(words.pauseAll, words.pauseAll, enabled = true),
+        )
+        // The pages only draw here: nothing is pressed, so the computer is never asked.
+        val home = object : SettingsHome {
+            override suspend fun ask(channel: PhoneRequest, args: List<JsonElement>): JsonElement = error("Nothing is asked")
+            override val canChange = true
+            override val changeRefusal = null
+            override val connection = 1
+            override val name = mac.name
+            override val previewsRule = false
+            override val manages = false
+        }
+        val settings = PhoneSettings(home, script = null)
+        compose.setContent {
+            PhoneLook(dark = false) {
+                Column(
+                    Modifier.fillMaxSize().background(LocalPalette.current.panel).padding(PhoneTheme.space4),
+                    verticalArrangement = Arrangement.spacedBy(PhoneTheme.space4),
+                ) {
+                    ProjectsPage(projects) {}
+                    AutomationPage(automation, settings, changes = true, open = {}, review = {})
+                }
+            }
+        }
+        picture("settings-page-rows-$look")
+        val seen = listOf("project-harbor", "project-tides", "automation-rule-morning").associateWith { compose.rowArrow(it).pointing() }
+        assertEquals(seen.mapValues { way }, seen)
+    }
+
+    /**
+     * INF-16373's approved plan, from the captain's "can we create tabs to organize different machines here?":
+     * Intelligence picks one computer at a time, the first mate's first, and a computer out of reach reads why to
+     * TalkBack, as its tab does on the computer. Fixture: the page the phone check's computer answers, with a second
+     * computer still connecting (tests/helpers/phoneSettings.ts), as the Settings script words it, two of its four
+     * accounts kept.
+     */
+    @Test fun intelligencePicksOneComputerAtATime() = pickComputer("light")
+    @Test @Config(qualifiers = "+night") fun intelligencePicksOneComputerAtATimeInDark() = pickComputer("dark", dark = true)
+
+    private fun pickComputer(look: String, dark: Boolean = false) {
+        val page = PhoneJson.format.decodeFromString(PhoneIntelligencePage.serializer(), TWO_COMPUTERS)
+        compose.setContent {
+            PhoneLook(dark = dark) {
+                Column(Modifier.fillMaxSize().background(LocalPalette.current.panel).padding(PhoneTheme.space4)) { IntelligencePage(page, subscriptions = null) }
+            }
+        }
+        picture("settings-intelligence-computers-home-$look")
+        val other = compose.onNodeWithTag("intelligence-computers-dev_phone_builder", useUnmergedTree = false)
+        assertEquals("Builder Mac: connecting", other.fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString())
+        assertEquals(0, compose.onAllNodesWithTag("intelligence-group-dev_phone_builder").fetchSemanticsNodes().size)
+        other.performClick()
+        compose.onNodeWithTag("intelligence-group-dev_phone_builder").assertIsDisplayed()
+        compose.onNodeWithTag("intelligence-away-dev_phone_builder").assertTextEquals("connecting")
+        assertEquals(0, compose.onAllNodesWithTag("intelligence-account-acct_phone_personal").fetchSemanticsNodes().size)
+        picture("settings-intelligence-computers-$look")
+    }
+
+    /**
+     * Issue #646: a model group's two limits are told apart by names longer than their column, so each reads whole on a
+     * narrow phone and at twice the text size. Fixture: the page as the Settings script words an Antigravity account
+     * whose Gemini session reading has passed its reset.
+     */
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun intelligenceNamesEachGroupsLimitsOnANarrowPhone() = groupLimits("narrow")
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 2.0f) fun intelligenceNamesEachGroupsLimitsAtTwiceTheTextSize() = groupLimits("text-200")
+
+    private fun groupLimits(look: String) {
+        val page = PhoneJson.format.decodeFromString(PhoneIntelligencePage.serializer(), GROUP_LIMITS)
+        compose.setContent {
+            PhoneLook(dark = true) {
+                Column(Modifier.fillMaxSize().background(LocalPalette.current.panel).verticalScroll(rememberScrollState()).padding(PhoneTheme.space4)) {
+                    IntelligencePage(page, subscriptions = null)
+                }
+            }
+        }
+        for (meter in page.groups.single().rows.single().meters) {
+            val laid = mutableListOf<TextLayoutResult>()
+            compose.onNode(hasText(meter.label) and hasAnyAncestor(hasTestTag("intelligence-meter-${meter.id}")), useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(laid) }
+            val name = laid.single()
+            assertFalse("${meter.label} is cut", name.hasVisualOverflow || (0 until name.lineCount).any(name::isLineEllipsized))
+        }
+        picture("settings-intelligence-group-limits-$look")
+    }
+
+    /**
+     * INF-17153's approved plan, part "updates-and-withdrawals": the Runbooks page draws an added runbook with a newer
+     * version and one stopped as harmful, and Remove asks the computer for nothing until its question is answered.
+     * Fixture: the page as the Settings script words those two rows.
+     */
+    @Test fun addedRunbooksUpdateTurnBackOnAndRemove() = addedRunbooks("light")
+    @Test @Config(qualifiers = "+night") fun addedRunbooksInDark() = addedRunbooks("dark", dark = true)
+
+    private fun addedRunbooks(look: String, dark: Boolean = false) {
+        val page = PhoneJson.format.decodeFromString(PhoneRunbooksPage.serializer(), ADDED_RUNBOOKS)
+        val asked = mutableListOf<String>()
+        val home = object : SettingsHome {
+            override suspend fun ask(channel: PhoneRequest, args: List<JsonElement>): JsonElement {
+                asked += "${channel.raw} $args"
+                return PhoneJson.parse("[]")
+            }
+            override val canChange = true
+            override val changeRefusal = null
+            override val connection = 1
+            override val name = mac.name
+            override val previewsRule = false
+            override val manages = false
+        }
+        val settings = PhoneSettings(home, script = null)
+        compose.setContent {
+            PhoneLook(dark = dark) {
+                Column(Modifier.fillMaxSize().background(LocalPalette.current.panel).padding(PhoneTheme.space4)) {
+                    RunbooksPage(page, settings, changes = true)
+                }
+            }
+        }
+        compose.onNodeWithTag("runbook-update-standup-notes").assertIsDisplayed()
+        compose.onNodeWithTag("runbook-turn-on-release-notes").assertIsDisplayed()
+        picture("settings-runbooks-added-$look")
+        compose.onNodeWithTag("runbook-remove-standup-notes").performClick()
+        compose.onNodeWithTag("runbook-remove-keep").performClick()
+        assertEquals(emptyList<String>(), asked)
+        compose.onNodeWithTag("runbook-remove-standup-notes").performClick()
+        compose.onNodeWithTag("runbook-remove-confirm").performClick()
+        until { asked.isNotEmpty() }
+        assertEquals("inf:settings:runbooks:remove [\"standup-notes\"]", asked.first())
+    }
+
+    @Test fun pageArrowsPointRightInEnglish() = pageArrowsPoint(
+        Pointing.Right, "english",
+        PageWords(
+            PhoneMessages.`settingsAutomationDescription`(), "Morning sweep", "Every day at 9:00",
+            PhoneMessages.`settingsAutomationNextRun`(), PhoneMessages.`settingsAutomationPause`(), PhoneMessages.`settingsAutomationPauseAll`(),
+        ),
+    )
+
+    @Test @Config(qualifiers = "+ar") fun pageArrowsPointLeftInArabic() = pageArrowsPoint(
+        Pointing.Left, "arabic",
+        PageWords(
+            PhoneMessages.`settingsAutomationDescription`(), "جولة الصباح", "كل يوم الساعة 9:00",
+            PhoneMessages.`settingsAutomationNextRun`(), PhoneMessages.`settingsAutomationPause`(), PhoneMessages.`settingsAutomationPauseAll`(),
+        ),
+    )
 
     /**
      * INF-11905: Appearance's Language row names the language the app speaks in that language's own name, as the
@@ -172,6 +650,7 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
     private fun languageRowNames(name: String, look: String) {
         inReach(StandInComputer(), appearance = PhoneAppearance(PreferencesSaved(context)))
         compose.onNodeWithTag("settings-button").performClick()
+        compose.onNodeWithTag("settings-side-phone").performClick()
         compose.onNodeWithTag("settings-appearance").performClick()
         compose.onNodeWithTag("settings-sheet").performScrollToNode(hasTestTag("settings-language"))
         picture("settings-language-$look")
@@ -186,3 +665,114 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
     /** A phone language the catalog lacks, such as Swahili, leaves the app speaking English, and the row says so. */
     @Test @Config(qualifiers = "+sw") fun languageRowForALanguageTheCatalogLacks() = languageRowNames("English", "swahili")
 }
+
+private val GROUP_LIMITS = """
+{
+  "summary": "1 account",
+  "groups": [
+    {
+      "id": "home",
+      "rows": [
+        {
+          "id": "acct_phone_antigravity", "provider": "Antigravity", "name": "Personal", "sub": "Google AI Pro",
+          "dot": "ok", "dotLabel": "ready", "marks": [],
+          "meters": [
+            {"id": "model:claude+gpt:5h", "label": "session (Claude, GPT)", "text": "65%", "fill": 65, "bar": "accent", "figure": "fg-1", "clock": 20, "stale": false, "reset": "resets 7:08am"},
+            {"id": "model:claude+gpt:7d", "label": "weekly (Claude, GPT)", "text": "92%", "fill": 92, "bar": "accent", "figure": "fg-1", "clock": 71, "stale": false, "reset": "resets Sat"},
+            {"id": "model:gemini:5h", "label": "session (Gemini)", "text": "0%", "fill": 0, "bar": "idle", "figure": "fg-3", "stale": true, "reset": "as of 2h ago"},
+            {"id": "model:gemini:7d", "label": "weekly (Gemini)", "text": "80%", "fill": 80, "bar": "accent", "figure": "fg-1", "clock": 79, "stale": false, "reset": "resets Sat"}
+          ],
+          "verdict": {"text": "on pace", "tone": "ok"}
+        }
+      ]
+    }
+  ],
+  "marks": [],
+  "foot": "Sign-ins stay on Test Mac mini. Add, pause or remove an account there."
+}
+"""
+
+/** The Intelligence page the phone check's computer answers with a second computer still connecting, two accounts kept. */
+private val TWO_COMPUTERS = """
+{
+  "summary": "4 accounts\u20031 needs a sign-in",
+  "asOf": "as of 16:52",
+  "computers": "Computers",
+  "groups": [
+    {
+      "id": "home",
+      "label": "Test Mac mini",
+      "marked": "Test Mac mini: 4 accounts\u20031 needs a sign-in",
+      "rows": [
+        {
+          "id": "acct_phone_personal", "provider": "Codex", "name": "Personal", "sub": "Plus\u2003ada@example.com",
+          "dot": "ok", "dotLabel": "ready", "marks": ["First mate"],
+          "meters": [
+            {"id": "session", "label": "session", "text": "74%", "fill": 74, "bar": "accent", "figure": "fg-1", "clock": 33, "stale": false, "reset": "resets in 2h"},
+            {"id": "weekly", "label": "weekly", "text": "62%", "fill": 62, "bar": "accent", "figure": "fg-1", "clock": 43, "stale": false, "reset": "resets in 3d"}
+          ],
+          "verdict": {"text": "on pace ✓", "tone": "ok"}
+        },
+        {
+          "id": "acct_phone_work", "provider": "Codex", "name": "Work", "sub": "subscription",
+          "dot": "danger", "dotLabel": "needs a sign-in", "marks": [], "meters": [],
+          "state": {"text": "Sign in again to see your allowance.", "danger": true},
+          "signIn": "Sign in on Test Mac mini."
+        }
+      ]
+    },
+    {
+      "id": "dev_phone_builder",
+      "label": "Builder Mac",
+      "line": "Its own sign-ins. A task that runs on Builder Mac uses only these.",
+      "note": "connecting",
+      "empty": "No sign-ins yet.",
+      "marked": "Builder Mac: connecting",
+      "rows": []
+    }
+  ],
+  "marks": [{"mark": "First mate", "words": "Your first mate runs on this account"}],
+  "foot": "Sign-ins stay on Test Mac mini. Add, pause or remove an account there."
+}
+"""
+
+/** An added runbook with a newer version listed, and one stopped as harmful, as `runbooksPage` words them. */
+private val ADDED_RUNBOOKS = """
+{
+  "summary": "1 on\u20031 off",
+  "lead": "Runbooks guide your first mate and crew.",
+  "groups": [
+    {
+      "id": "yours",
+      "label": "Yours",
+      "books": [
+        {
+          "id": "standup-notes",
+          "name": "Standup notes",
+          "description": "Gathers what each task did yesterday into one morning note.",
+          "enabled": true,
+          "from": "By ana-r\u2003https://github.com/ana-r/desk/standup-notes\u2003version 1.0.0",
+          "notes": ["Version 1.1.0 is in Community."],
+          "presses": [
+            {"kind": "update", "id": "standup-notes", "label": "Update", "refused": "Could not update it, and nothing changed."},
+            {"kind": "remove", "id": "standup-notes", "label": "Remove", "ask": {"question": "Remove Standup notes? Its files and its panels' saved data go with it.", "confirm": "Remove", "keep": "Keep"}}
+          ]
+        },
+        {
+          "id": "release-notes",
+          "name": "Release notes",
+          "description": "Writes a release's notes from its merged changes.",
+          "enabled": false,
+          "error": "Stopped: it was withdrawn from Community as harmful. It does nothing until you turn it back on.",
+          "from": "By sam-k\u2003https://github.com/sam-k/books/release-notes\u2003version 2.0.0",
+          "presses": [
+            {"kind": "turn-on", "id": "release-notes", "label": "Turn back on"},
+            {"kind": "remove", "id": "release-notes", "label": "Remove", "ask": {"question": "Remove Release notes? Its files and its panels' saved data go with it.", "confirm": "Remove", "keep": "Keep"}}
+          ]
+        }
+      ]
+    }
+  ],
+  "foot": "Runbooks are kept on Test Mac mini."
+}
+"""

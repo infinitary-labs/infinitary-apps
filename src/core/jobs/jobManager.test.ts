@@ -1,17 +1,29 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
+import { belowTaskScore } from "../../../tests/helpers/belowTaskScore";
+import { freshDatabase as openInMemoryDatabase } from "../../../tests/helpers/database";
+import { waitCap } from "../../../tests/helpers/loadClock";
+import { refuseWrites } from "../../../tests/helpers/refusedWrites";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { captureLoginPath, resetLoginPathForTests } from "../hostEnv";
 import { plantProgram, writeLoginShellStub } from "../loginShellStub";
 import { renderWake } from "../orchestrator/wakes";
-import { initOverflowDir } from "../overflow";
+import { initOverflowDir, removeOverflowFiles } from "../overflow";
 import { windowsBash } from "../pi/windowsBash";
+import { processesFromPs } from "../placed/processResources";
 import { JobEnds } from "../session/conversationRules";
-import { openInMemoryDatabase } from "../storage/db";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { JobStore } from "../storage/jobStore";
+import { TASK_OOM_SCORE_ADJ } from "../taskPrograms";
 import {
   type JobExit,
   JobManager,
@@ -19,6 +31,8 @@ import {
   NO_BASH,
   NO_GIT_BASH,
   posixBash,
+  SYNC_CAP_MS,
+  stillRunning,
 } from "./jobManager";
 
 // A command JobManager runs below the UI carries the real utility clamp and
@@ -53,6 +67,31 @@ function manager(now?: () => number) {
   return { jobs, exits, db };
 }
 
+/**
+ * Runs a command that must finish inside the default limit. The limit's clock stands still one
+ * millisecond short of it, so a shell that a loaded machine starts late still answers inside it.
+ */
+async function runInLimit(jobs: JobManager, input: Parameters<JobManager["run"]>[0]) {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    const running = jobs.run(input);
+    vi.advanceTimersByTime(SYNC_CAP_MS - 1);
+    return await running;
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
+/**
+ * Keeps the app busy, hearing nothing, until a shell got as far as `reached` reads. The shell is
+ * given no time of its own, only the wall cap that ends any stuck wait of a 5 s test (`waitCap`).
+ */
+function busyUntil(reached: () => boolean): void {
+  const pause = new Int32Array(new SharedArrayBuffer(4));
+  const cap = performance.now() + waitCap(5_000);
+  while (!reached() && performance.now() < cap) Atomics.wait(pause, 0, 0, 10);
+}
+
 describe("JobManager (R2: the exit is the wake)", () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -60,10 +99,71 @@ describe("JobManager (R2: the exit is the wake)", () => {
 
   it("returns a quick command synchronously, exactly like ordinary bash", async () => {
     const { jobs, exits } = manager();
-    const outcome = await jobs.run({ ownerId: "t1", command: "echo hello", cwd: "/tmp" });
+    const outcome = await runInLimit(jobs, { ownerId: "t1", command: "echo hello", cwd: "/tmp" });
     expect(outcome).toEqual({ kind: "done", exitCode: 0, output: "hello" });
     expect(exits).toEqual([]);
     expect(jobs.hasRunningJobs("t1")).toBe(false);
+  });
+
+  // INF-18981: the client's call of a command that runs inside an environment is a run here, and
+  // the person's interrupt ends that call as it ends the client's own.
+  it("ends a command inside its limit when its caller gives it up, and leaves a job alone", async () => {
+    const { jobs } = manager();
+    const caller = new AbortController();
+    const command = "echo began; sleep 60";
+    const held = jobs.run({ ownerId: "t1", command, cwd: "/tmp", signal: caller.signal });
+    const job = await jobs.run({
+      ownerId: "t1",
+      command,
+      cwd: "/tmp",
+      background: true,
+      signal: caller.signal,
+    });
+    caller.abort();
+    expect(await held).toMatchObject({ kind: "done", exitCode: null });
+    expect(job.kind).toBe("job");
+    expect(jobs.runningJobCount("t1")).toBe(1);
+    jobs.disposeAll();
+  });
+
+  it("names the command as its owner wrote it, whatever its shell runs for it", async () => {
+    const { jobs, exits } = manager();
+    await jobs.run({
+      ownerId: "t1",
+      command: "make",
+      script: "cd / && pwd",
+      cwd: "/tmp",
+      background: true,
+    });
+    await vi.waitFor(() => expect(exits).toHaveLength(1));
+    expect(exits[0]).toMatchObject({ command: "make", tail: "/" });
+  });
+
+  // INF-18981: a crewmate inside an environment reads its shell's folder off a line the app
+  // adds to its command. The command never printed it, so nobody told of the output may see it.
+  it("keeps the caller's marked line out of what a command and a job printed, and out of its file", async () => {
+    const { jobs, exits } = manager();
+    const run = { ownerId: "t1", command: "make", cwd: "/tmp", mark: "mark-1" };
+    const script = "echo made; printf '\\nmark-1 /a b\\n'";
+    expect(await runInLimit(jobs, { ...run, script })).toEqual({
+      kind: "done",
+      exitCode: 0,
+      output: "made",
+      marked: "/a b",
+    });
+    // What a program left running prints after it pushes the line out to the job's file.
+    const files: (string | undefined)[] = [];
+    await jobs.run({
+      ...run,
+      script: `${script}; sleep 0.2; seq 1 9000`,
+      background: true,
+      jobEnded: ({ file }) => files.push(file),
+    });
+    await vi.waitFor(() => expect(files).toHaveLength(1), 5_000);
+    const spilled = readFileSync(files[0] ?? "", "utf8");
+    expect(spilled.startsWith("made\n1\n2\n")).toBe(true);
+    expect(exits[0]?.tail.endsWith("\n9000")).toBe(true);
+    expect(spilled + exits[0]?.tail).not.toContain("mark-1");
   });
 
   it("on Windows with no Git Bash, answers that Git for Windows is needed and never runs the Linux subsystem's bash", async () => {
@@ -113,7 +213,7 @@ describe("JobManager (R2: the exit is the wake)", () => {
       belowUi: false,
       posixBash: (searchPath) => posixBash(searchPath, noBinBash),
     });
-    const outcome = await jobs.run({
+    const outcome = await runInLimit(jobs, {
       ownerId: "t1",
       command: 'echo alive; echo "$BASH"',
       cwd: "/tmp",
@@ -141,7 +241,7 @@ describe("JobManager (R2: the exit is the wake)", () => {
 
   it("tells a command the cap it answers within, and lays the session's shell over the host's", async () => {
     const { jobs } = manager();
-    const outcome = await jobs.run({
+    const outcome = await runInLimit(jobs, {
       ownerId: "t1",
       command:
         'printf "%s|%s|" "$INFINITARY_SHELL_CAP_MS" "$INFINITARY_AXI_KEY"; echo "$PATH" | cut -d: -f1',
@@ -167,7 +267,7 @@ describe("JobManager (R2: the exit is the wake)", () => {
     // INF-181: the channel compares this stamp with Date.now(), not the ticker.
     const before = Date.now();
     const { jobs } = manager(() => 1_700_000_000_000);
-    const outcome = await jobs.run({
+    const outcome = await runInLimit(jobs, {
       ownerId: "t1",
       command: 'printf "%s|%s" "$INFINITARY_SHELL_STARTED_MS" "$INFINITARY_SHELL_CAP_MS"',
       cwd: "/tmp",
@@ -184,7 +284,7 @@ describe("JobManager (R2: the exit is the wake)", () => {
 
   it("merges stderr and reports the exit code", async () => {
     const { jobs } = manager();
-    const outcome = await jobs.run({
+    const outcome = await runInLimit(jobs, {
       ownerId: "t1",
       command: "echo oops 1>&2; exit 3",
       cwd: "/tmp",
@@ -206,10 +306,7 @@ describe("JobManager (R2: the exit is the wake)", () => {
     });
     // The app busy until the command has written all of it: nothing is read
     // until both pipes hold their lines.
-    const pause = new Int32Array(new SharedArrayBuffer(4));
-    for (let tries = 0; !existsSync(written) && tries < 1000; tries += 1) {
-      Atomics.wait(pause, 0, 0, 10);
-    }
+    busyUntil(() => existsSync(written));
     expect(existsSync(written)).toBe(true);
     expect((await outcome).kind).toBe("job");
     await vi.waitFor(() => expect(exits).toHaveLength(1));
@@ -272,6 +369,29 @@ describe("JobManager (R2: the exit is the wake)", () => {
       expect(own.risesTo > UTILITY, `the run itself rises to ${runRisesTo}`).toBe(
         runRisesTo > UTILITY,
       );
+    },
+  );
+
+  // #480: one crewmate's runaway command used up memory and swap until the kernel's
+  // out-of-memory killer stopped the app; on Linux every command starts as a task's program,
+  // which the killer stops first, below the UI or at the run's own priority alike.
+  it.runIf(process.platform === "linux")(
+    "runs a command at a task program's out-of-memory score",
+    async () => {
+      belowTaskScore();
+      for (const belowUi of [true, false]) {
+        const jobs = new JobManager({ onExit: () => {}, belowUi });
+        const outcome = await runInLimit(jobs, {
+          ownerId: "t1",
+          command: "cat /proc/self/oom_score_adj",
+          cwd: "/tmp",
+        });
+        expect(outcome).toEqual({
+          kind: "done",
+          exitCode: 0,
+          output: String(TASK_OOM_SCORE_ADJ),
+        });
+      }
     },
   );
 
@@ -390,6 +510,151 @@ describe("JobManager (R2: the exit is the wake)", () => {
     expect(exits).toEqual([]);
   });
 
+  /**
+   * The ask (INF-17536): once a purge ended a task and removed its texts, no
+   * output of its commands is written again. Every kind of command that can
+   * still be running then, each with output past the live cap before the end
+   * or only after it.
+   */
+  it.each(
+    (
+      [
+        "background job",
+        "command inside its limit",
+        "command past its limit",
+        "command whose limit passes after the end",
+      ] as const
+    ).flatMap((kind) => [true, false].map((before) => ({ kind, before }))),
+  )(
+    "writes no output of an ended owner's $kind (written before the end: $before)",
+    async ({ kind, before }) => {
+      const texts = scratchDir("infinitary-job-ended-owner-");
+      initOverflowDir(texts);
+      const cwd = scratchDir("infinitary-job-ended-cwd-");
+      const { jobs, exits, db } = manager();
+      const lines = "seq -f 'line-%g-padding-padding-padding' 1 5000";
+      // It outlives the end's signal, as a test runner that cleans up first does.
+      const command = [
+        "trap '' TERM",
+        ...(before ? [lines] : []),
+        "touch started",
+        "until [ -e ended ]; do sleep 0.05; done",
+        lines,
+        "touch wrote",
+      ].join("; ");
+      const run = jobs.run({
+        ownerId: "t1",
+        command,
+        cwd,
+        ...(kind === "background job" ? { background: true } : {}),
+        capMs:
+          { "command past its limit": 1, "command whose limit passes after the end": 3_000 }[
+            kind as string
+          ] ?? 60_000,
+      });
+      if (kind === "background job" || kind === "command past its limit")
+        expect((await run).kind).toBe("job");
+      await expect.poll(() => existsSync(join(cwd, "started")), { timeout: 10_000 }).toBe(true);
+      await expect.poll(() => readdirSync(texts).length, { timeout: 10_000 }).toBe(before ? 1 : 0);
+
+      jobs.killForOwner("t1");
+      await removeOverflowFiles();
+      if (kind === "command whose limit passes after the end") expect((await run).kind).toBe("job");
+      writeFileSync(join(cwd, "ended"), "");
+      await expect.poll(() => existsSync(join(cwd, "wrote")), { timeout: 10_000 }).toBe(true);
+      if (kind === "command inside its limit") await run;
+      else await expect.poll(() => jobs.hasRunningJobs("t1"), { timeout: 10_000 }).toBe(false);
+      expect(readdirSync(texts)).toEqual([]);
+      expect(exits).toEqual([]);
+      expect(new JobStore(db).rows()).toEqual([]);
+    },
+  );
+
+  /**
+   * The ask (INF-17743): a purge ends a purged task's command still inside
+   * its limit, a program it started in a group of its own included, even
+   * when both ignore the termination signal. Another owner's command runs on.
+   */
+  it.skipIf(process.platform === "win32")(
+    "ends an ended owner's command inside its limit, and the groups under it, when asked to",
+    async () => {
+      const cwd = scratchDir("infinitary-job-in-limit-");
+      const other = scratchDir("infinitary-job-in-limit-other-");
+      const { jobs, exits, db } = manager();
+      // A failed assertion leaves no program waiting behind it.
+      onTestFinished(() => {
+        for (const dir of [cwd, other]) writeFileSync(join(dir, "ended"), "");
+      });
+      // A program in a group of its own, as a heavy run takes its place in.
+      const below = [
+        "import os, time",
+        "os.setpgrp()",
+        "open('below-started', 'w').close()",
+        "while not os.path.exists('ended'): time.sleep(0.05)",
+        "open('below-wrote', 'w').close()",
+      ].join("\n");
+      const command = [
+        "trap '' TERM",
+        `{ python3 -c "${below}" & }`,
+        "until [ -e below-started ]; do sleep 0.05; done",
+        "touch started",
+        "until [ -e ended ]; do sleep 0.05; done",
+        "touch wrote",
+        "wait",
+      ].join("; ");
+      const run = jobs.run({ ownerId: "t1", command, cwd, capMs: 60_000 });
+      const kept = jobs.run({
+        ownerId: "t2",
+        command: "until [ -e ended ]; do sleep 0.05; done; echo kept",
+        cwd: other,
+        capMs: 60_000,
+      });
+      await expect.poll(() => existsSync(join(cwd, "started")), { timeout: 10_000 }).toBe(true);
+
+      jobs.killForOwner("t1", { inLimit: true });
+      expect(await run).toMatchObject({ kind: "done", exitCode: null });
+      // The shell's own line names it too, and goes with it.
+      const belowRuns = () =>
+        execFileSync("ps", ["-A", "-o", "command="], { encoding: "utf8" }).includes(
+          "below-started",
+        );
+      await expect.poll(belowRuns, { timeout: 10_000 }).toBe(false);
+      writeFileSync(join(cwd, "ended"), "");
+      writeFileSync(join(other, "ended"), "");
+      expect(await kept).toEqual({ kind: "done", exitCode: 0, output: "kept" });
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(existsSync(join(cwd, "wrote"))).toBe(false);
+      expect(existsSync(join(cwd, "below-wrote"))).toBe(false);
+      expect(jobs.hasRunningJobs("t1")).toBe(false);
+      expect(exits).toEqual([]);
+      expect(new JobStore(db).rows()).toEqual([]);
+    },
+    20_000,
+  );
+
+  // Outside issue #2718: on a full disk a command past its limit never answered, so no stop ended its turn.
+  it("answers a command past its limit and ends its owner's jobs while the disk refuses their rows", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { jobs, db } = manager();
+    const disk = refuseWrites(db);
+    onTestFinished(() => {
+      disk.restore();
+      jobs.disposeAll();
+      vi.restoreAllMocks();
+    });
+    disk.arm(1, Number.POSITIVE_INFINITY);
+    const outcome = await jobs.run({
+      ownerId: "t1",
+      command: "sleep 60",
+      cwd: "/tmp",
+      capMs: 20,
+    });
+    expect(outcome.kind).toBe("job");
+    jobs.killForOwner("t1");
+    await vi.waitFor(() => expect(jobs.hasRunningJobs("t1")).toBe(false));
+    expect(disk.seen.refused).toBe(2);
+  });
+
   it("names an owner's longest-running job, the reading the idle ladder bounds", async () => {
     // Stamped on the host's one clock, the one the ladder's job bound reads.
     let clock = 1_000_000;
@@ -461,6 +726,7 @@ describe("JobManager (R2: the exit is the wake)", () => {
         ownerId: "t9",
         command: "make build",
         exitCode: null,
+        startedAt: 1_000,
         durationMs: 0,
         tail: "",
         interrupted: "crash",
@@ -483,7 +749,9 @@ describe("JobManager (R2: the exit is the wake)", () => {
       },
       onExit: (exit) => void exits.push(exit),
     });
-    expect(await jobs.run({ ownerId: "t1", command: "echo quick", cwd: "/tmp" })).toMatchObject({
+    expect(
+      await runInLimit(jobs, { ownerId: "t1", command: "echo quick", cwd: "/tmp" }),
+    ).toMatchObject({
       kind: "done",
       exitCode: 0,
     });
@@ -500,9 +768,96 @@ describe("JobManager (R2: the exit is the wake)", () => {
     expect(calls).toEqual(["keep true"]);
   });
 
+  // INF-19201 (#2320): what a job the quit stopped had written, and the exit
+  // of one that ended as the quit came, reach the next run.
+  it("leaves the next run a quit job's output so far, and the real exit of one that had ended", async () => {
+    const db = openInMemoryDatabase();
+    const jobs = new JobManager({ db, onExit: () => {} });
+    const start = async (command: string) => {
+      const outcome = await jobs.run({ ownerId: "t1", command, cwd: "/tmp", capMs: 50 });
+      if (outcome.kind !== "job") throw new Error("expected a job");
+      return outcome.jobId;
+    };
+    const dir = scratchDir("infinitary-job-quit-");
+    const printed = join(dir, "printed");
+    const running = await start(`echo 40 rivets; touch '${printed}'; sleep 60`);
+    while (!existsSync(printed)) await turn();
+    await turn();
+    jobs.disposeAll();
+    const told: JobExit[] = [];
+    new JobEnds({
+      store: new JobStore(db),
+      tell: (end) => {
+        told.push(end);
+        return "kept";
+      },
+      now: () => Date.now(),
+    }).recover();
+    expect(told).toEqual([
+      expect.objectContaining({
+        jobId: running,
+        exitCode: null,
+        tail: "40 rivets",
+        interrupted: "quit",
+      }),
+    ]);
+
+    // This one exits while the app is busy, so the quit reaches it before the app heard.
+    const store = new JobStore(db);
+    let shell = 0;
+    const after = new JobManager({
+      db,
+      onExit: () => {},
+      shellGroups: {
+        add: (group) => {
+          shell = group;
+          return () => {};
+        },
+      },
+    });
+    await after.run({
+      ownerId: "t1",
+      command: "echo built; exit 3",
+      cwd: "/tmp",
+      background: true,
+    });
+    // `ps` reads Z for a program that ended and whose parent has not heard.
+    const endedUnheard = () =>
+      execFileSync("ps", ["-o", "stat=", "-p", String(shell)], { encoding: "utf8" }).startsWith(
+        "Z",
+      );
+    busyUntil(endedUnheard);
+    expect(endedUnheard()).toBe(true);
+    after.disposeAll();
+    await expect
+      .poll(() => store.rows())
+      .toEqual([expect.objectContaining({ exit: expect.objectContaining({ exitCode: 3 }) })]);
+    expect(store.rows()[0]).toMatchObject({ exit: { tail: "built" } });
+    expect(store.rows()[0]).not.toHaveProperty("stoppedAt");
+  });
+
+  // #2093: every foreground command's close asked the home for a presentation
+  // pass, about 60 a minute that moved nothing; only a job's start and end do.
+  it("tells a change only when a command becomes a job and when that job ends", async () => {
+    const exits: JobExit[] = [];
+    let changes = 0;
+    const jobs = new JobManager({
+      onChange: () => void changes++,
+      onExit: (exit) => void exits.push(exit),
+    });
+    expect(await runInLimit(jobs, { ownerId: "t1", command: "true", cwd: "/tmp" })).toMatchObject({
+      kind: "done",
+    });
+    expect(changes).toBe(0);
+    await jobs.run({ ownerId: "t1", command: "true", cwd: "/tmp", background: true });
+    expect(changes).toBe(1);
+    await expect.poll(() => exits).toHaveLength(1);
+    expect(changes).toBe(2);
+  });
+
   it("caps captured output at the tail", async () => {
     const { jobs } = manager();
-    const outcome = await jobs.run({
+    const outcome = await runInLimit(jobs, {
       ownerId: "t1",
       command: "for i in $(seq 1 5000); do echo line-$i-padding-padding-padding; done",
       cwd: "/tmp",
@@ -599,6 +954,51 @@ describe("a job's exit wake", () => {
     );
   });
 
+  // INF-19201 (#2320): an update's crewmate hears what really became of its
+  // background work and where its output is, so nothing is lost or done twice.
+  it("names the output of a client's task, says one that finished finished, and claims no end nobody saw", () => {
+    const task = {
+      jobId: "a9e93eac",
+      ownerId: "t1",
+      command: "Survey the rivets",
+      durationMs: 37_000,
+      tail: "",
+    };
+    const path = "/private/tmp/claude-501/tasks/a9e93eac.output";
+    const cut = { ...task, exitCode: null };
+    expect(
+      served(
+        { ...cut, interrupted: "client", paused: true, output: { path, transcript: true } },
+        "crewmate",
+      ),
+    ).toBe(
+      `[job] background job a9e93eac did not finish: "Survey the rivets" was stopped after 37s, when Infinitary paused this task for an update. No exit will come; use what it had already done, and run again only what is still missing. The subagent's transcript is ${path}, on the computer that ran it: a long file, so read its end or search it.`,
+    );
+    expect(served({ ...cut, interrupted: "quit", output: { path } }, "crewmate")).toBe(
+      `[job] background job a9e93eac did not finish: "Survey the rivets" was stopped after 37s, when Infinitary stopped on the computer running it. No exit will come; use what it had already done, and run again only what is still missing. Its output is in ${path}, on the computer that ran it.`,
+    );
+    expect(
+      served(
+        {
+          ...task,
+          exitCode: 0,
+          tail: "Forty rivets.",
+          outcome: "completed",
+          output: { path, transcript: true },
+        },
+        "crewmate",
+      ),
+    ).toBe(
+      `[job] background job a9e93eac finished: "Survey the rivets" ended after 37s. If its result has not reached you yet, use it from here rather than running it again. The subagent's transcript is ${path}, on the computer that ran it: a long file, so read its end or search it. Its result:\nForty rivets.`,
+    );
+    expect(served({ ...cut, outcome: "stopped", output: { path } }, "crewmate")).toBe(
+      `[job] background job a9e93eac was stopped earlier: "Survey the rivets" had run for 37s when it was stopped, perhaps by you. Run it again only if you still need it. Its output is in ${path}, on the computer that ran it.`,
+    );
+    expect(served({ ...cut, interrupted: "quit", unseen: true }, "crewmate")).toBe(
+      '[job] background job a9e93eac did not report an end: "Survey the rivets" had run for 37s when Infinitary stopped on the computer running it, and nobody saw how it ended. It may have finished. No exit will come; check what it left before you run it again.',
+    );
+  });
+
   // INF-11899 part H: the crewmate stopped the job itself, so its end says so.
   it("says a job its owner stopped was stopped by it", () => {
     expect(
@@ -683,14 +1083,43 @@ describe.skipIf(process.platform === "win32")(
       const { jobId, group } = await startJob(jobs);
       expect(groupAlive(group)).toBe(true);
 
-      expect(await jobs.stopOwned("t1", jobId)).toEqual({ jobId, already: false, groups: 2 });
-      expect(await jobs.stopOwned("t1", jobId)).toEqual({ jobId, already: true, groups: 0 });
+      // A second stop while the first waits for the end says it was already stopped.
+      const [stop, again] = await Promise.all([
+        jobs.stopOwned("t1", jobId),
+        jobs.stopOwned("t1", jobId),
+      ]);
+      // #2088: it answers once it saw what it stopped end, naming none still running.
+      expect(stop).toEqual(
+        expect.objectContaining({ jobId, already: false, groups: 2, signal: "TERM", left: [] }),
+      );
+      expect(groupAlive(group)).toBe(false);
+      expect(again).toEqual({ jobId, already: true, groups: 0 });
 
       await expect.poll(() => jobs.hasRunningJobs("t1"), { timeout: 5_000 }).toBe(false);
-      await expect.poll(() => groupAlive(group), { timeout: 5_000 }).toBe(false);
       expect(exits).toHaveLength(1);
       expect(exits[0]).toMatchObject({ jobId, ownerId: "t1", stopped: "owner" });
       expect(await jobs.stopOwned("t1", jobId)).toBeUndefined();
+    });
+
+    // #2088: a stop names the processes it found that the table still lists after it, and only those.
+    it("counts a found process as still running only by its number and birth, and never once it has exited", () => {
+      // The Mac's own reading (`ps -axo pid=,ppid=,pgid=,time=,rss=,lstart=,stat=`) before the stop and after it.
+      const before = processesFromPs(
+        [
+          " 4101 977 4101 0:00.02 3120 Thu Dec 18 10:02:11 2026 Ss",
+          " 4102 4101 4101 0:00.00 880 Thu Dec 18 10:02:11 2026 S",
+          " 4103 4101 4103 0:00.01 1024 Thu Dec 18 10:02:12 2026 Ss",
+        ].join("\n"),
+      );
+      const after = processesFromPs(
+        [
+          " 4102 1 4101 0:00.00 880 Thu Dec 18 10:02:11 2026 S",
+          " 4103 1 4103 0:00.01 0 Thu Dec 18 10:02:12 2026 Z",
+          " 4101 977 4101 0:00.00 700 Thu Dec 18 10:02:19 2026 S",
+        ].join("\n"),
+      );
+      if (!before || !after) throw new Error("the readings did not parse");
+      expect(stillRunning(before, after)).toEqual([4102]);
     });
 
     it("answers another owner's stop as no job at all, and the job runs on", async () => {
@@ -766,7 +1195,11 @@ describe("a crewmate's shell from a Dock launch (the person's search path)", () 
     await captureLoginPath();
 
     const { jobs } = manager();
-    const outcome = await jobs.run({ ownerId: "t1", command: "node --version", cwd: "/tmp" });
+    const outcome = await runInLimit(jobs, {
+      ownerId: "t1",
+      command: "node --version",
+      cwd: "/tmp",
+    });
     expect(outcome).toEqual({ kind: "done", exitCode: 0, output: "v99.0.0-planted" });
   });
 });

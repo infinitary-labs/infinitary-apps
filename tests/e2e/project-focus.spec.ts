@@ -20,10 +20,11 @@ import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { MOCK_MODEL_ID, MOCK_PROVIDER_ID } from "./mockModels";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { rowMenu } from "./panelRowMenu";
 import { heroShot, regionShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
-import { latestServedTurn, servedContext } from "./providerRequest";
+import { latestContext, latestServedTurn } from "./providerRequest";
 import {
   activityFrame,
   dockFrameElement,
@@ -38,7 +39,15 @@ import {
   WORK_POSTURE_MARKER,
   WORK_POSTURE_QUIET_MARKER,
 } from "./scenarios/backgroundPosture";
-import { cardLeave, cardReply, pager, showCard, shownCard, stageAtRest } from "./stack";
+import {
+  cardLeave,
+  cardReply,
+  expectNoCard,
+  pager,
+  showCard,
+  shownCard,
+  stageAtRest,
+} from "./stack";
 import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 /**
@@ -109,7 +118,7 @@ async function filterLineFor(
           (segment) => segment.kind === "user" && segment.body.includes(words),
         ),
       );
-    return body ? servedContext(body) : undefined;
+    return body ? latestContext(body) : undefined;
   };
   await expect.poll(asked).toBeDefined();
   return asked()?.project_filter;
@@ -521,7 +530,7 @@ test("under focus the Conversation card and the strip keep to the focused projec
         .locator("[data-card-layer]")
         .getByRole("button", { name: "Not yet", exact: true })
         .click();
-      await expect(shownCard(page, labCard.title)).toHaveCount(0);
+      await expectNoCard(page, labCard.title);
       await waitForFirstmateIdle(page);
       await expect.poll(() => stripCards(page)).toEqual([labCard.id]);
     });
@@ -729,7 +738,10 @@ test("the pill and the collapsed Tasks summary count crew working now apart from
     await expect(count(page, "waiting")).toHaveText("1");
     await expect(count(page, "working")).toHaveText("1");
     await expect(count(page, "idle")).toHaveText("2");
-    await expect(pill(page)).toHaveAttribute("aria-label", /1 waiting on you · 1 working · 2 idle/);
+    await expect(pill(page)).toHaveAttribute(
+      "aria-label",
+      /1 waiting on you\u20031 working\u20032 idle/,
+    );
     await expect
       .poll(() => dockSummaryParts(page, "now"))
       .toEqual(["1 waiting", "1 working", "2 idle"]);
@@ -797,15 +809,14 @@ test("a panel set to one project leaves its rail under a focus on another, says 
     // A collapsed panel draws no page, so open Tasks to see its page stay while it is off.
     await expandDock(page, "now");
 
-    await test.step("P on the Tasks row opens the picker under it, and Save sets Tasks to website", async () => {
+    await test.step("P or the menu of the Tasks row opens the picker under it, and Save sets Tasks to website", async () => {
       await runFromSearch(app, page, "settings.panels");
       await pressKey(tasksRow(page), "p");
       const picker = page.locator('[data-panels-picker="now"]');
       await expect(picker).toBeVisible();
-      await expect(tasksRow(page).locator("[data-panels-projects]")).toHaveAttribute(
-        "aria-expanded",
-        "true",
-      );
+      await page.keyboard.press("Escape");
+      await expect(picker).toHaveCount(0);
+      await rowMenu(tasksRow(page), m.panelTitleTasks()).pick("projects");
       await expect(picker.locator("[data-projects-picker-all]")).toBeFocused();
       await page.keyboard.press("ArrowRight");
       await picker.locator("[data-projects-picker-search]").fill("web");

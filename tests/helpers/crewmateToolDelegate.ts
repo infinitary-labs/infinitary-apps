@@ -8,6 +8,7 @@ import type { CrewmateToolDelegate } from "../../src/core/session/tools";
 export function crewmateToolDelegate(): Required<
   Omit<
     CrewmateToolDelegate,
+    | "fenced"
     | "picturesDir"
     | "protectedPlaces"
     | "evidenceDir"
@@ -28,6 +29,8 @@ export function crewmateToolDelegate(): Required<
     calls,
     contributionNotes: false,
     requestedSpeed: () => "standard",
+    persistent: () => undefined,
+    helperDirections: answer("helperDirections", "standing directions"),
     providerSearch: () => true,
     webSearchChoice: async () => ({ choice: {}, models: {} }),
     onWebSearchUsage: (input) => {
@@ -45,8 +48,19 @@ export function crewmateToolDelegate(): Required<
     onImageUsage: (input) => {
       calls.push({ callback: "onImageUsage", input });
     },
+    onGenerateVideo: async (input) => {
+      calls.push({ callback: "onGenerateVideo", input });
+      return { text: "made" };
+    },
+    videoChoice: () => ({ grok: true, model: "full" }),
+    onVideoUsage: (input) => {
+      calls.push({ callback: "onVideoUsage", input });
+    },
     onSpeed: (model, selection) => {
       calls.push({ callback: "onSpeed", input: { model, selection } });
+    },
+    onPersistent: (model, selection) => {
+      calls.push({ callback: "onPersistent", input: { model, selection } });
     },
     actionGate: async (action) => {
       calls.push({ callback: "actionGate", input: action });
@@ -54,6 +68,8 @@ export function crewmateToolDelegate(): Required<
     },
     taskId: "task-1",
     cwd: "/nowhere",
+    guides: true,
+    tempDir: "/nowhere-temp",
     onCard: (card) => {
       calls.push({ callback: "onCard", input: card });
       return "card-task-1-1";
@@ -69,14 +85,40 @@ export function crewmateToolDelegate(): Required<
     onReply: answer("onReply", "replied"),
     onReviseRequiredAction: answer("onReviseRequiredAction", "corrected"),
     onReadCard: answer("onReadCard", "read"),
+    onReadConversation: (input) => {
+      calls.push({ callback: "onReadConversation", input });
+      return { rounds: [], more: false };
+    },
+    // As a home without `read-tasks.md` answers, so a read reaches `onQueryTasks`.
+    onReadTasks: () => undefined,
     onQueryTasks: (input) => {
       calls.push({ callback: "onQueryTasks", input });
       return { rows: [], total: 0 };
+    },
+    onSql: (input) => {
+      calls.push({ callback: "onSql", input });
+      return { columns: ["n"], rows: [{ n: 1 }], truncated: false, elapsedMs: 1 };
     },
     onLintPanel: async (input) => answer("onLintPanel", "lint clean")(input),
     onPlacePanel: async (input) => {
       calls.push({ callback: "onPlacePanel", input });
       return { ok: true as const, waitedMs: 0, panels: [] };
+    },
+    onPreviewPanel: async (input) => {
+      calls.push({ callback: "onPreviewPanel", input });
+      return {
+        ok: true as const,
+        cut: false,
+        unanswered: [],
+        images: (["dark", "light"] as const).map((theme) => ({
+          theme,
+          path: `${input.folder}/preview-${theme}.png`,
+          width: 640,
+          height: 460,
+          data: "aGk=",
+          mimeType: "image/png" as const,
+        })),
+      };
     },
     onCapturePanel: async (input) => {
       calls.push({ callback: "onCapturePanel", input });

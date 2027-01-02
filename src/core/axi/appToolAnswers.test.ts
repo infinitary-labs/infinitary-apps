@@ -4,6 +4,7 @@ import type { ForgeApi } from "../forge/api";
 import { renderSearch } from "../knowledge/render";
 import { render as renderGatewayAnswer } from "../orchestrator/gatewayAnswer";
 import { savedPlanText } from "../orchestrator/savedPlan";
+import { batchReads } from "../pi/batchPages";
 import {
   renderProjectsResult,
   renderTaskOverview,
@@ -12,6 +13,7 @@ import {
   TASKS_QUERY_TOOL,
 } from "../pi/taskTools";
 import { bindTool } from "../session/tools";
+import { servedSqlRows } from "../sql/agentSqlAnswers";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
@@ -271,6 +273,82 @@ describe("appToolAnswers AXI output shaping", () => {
     expect(empty.decoded.tasks).toBe("0 matching tasks");
   });
 
+  // The approved plan for reading the batches (INF-20846): the shell prints the page the tool
+  // served, a line per fact, and names the command for the rest.
+  it("shapes a page of the batches as its lines, with the command for the next page", async () => {
+    const reads = batchReads();
+    const lines = ["MTR-18: fits", "MTR-19: waits for MTR-18"].map((text) => ({
+      project: "MTR, meter",
+      part: "In line, in the order they join (2)",
+      text,
+    }));
+    const page = await reads.first(lines, 1);
+    const { decoded } = renderAndDecode("infinitary-task-axi", "tasks", "tasks", {}, page);
+    const next = decoded.next as string;
+    expect(decoded).toMatchObject({
+      lines: "1 to 1 of 2",
+      batches: ["MTR, meter", "In line, in the order they join (2):", "- MTR-18: fits"],
+      help: [`Run \`infinitary-task-axi tasks --next ${next}\` for the next page`],
+    });
+    const last = renderAndDecode(
+      "infinitary-task-axi",
+      "tasks",
+      "tasks",
+      { next },
+      (await reads.next({ next })) ?? "",
+    );
+    expect(last.decoded.lines).toBe("2 to 2 of 2");
+    expect((last.decoded.batches as string[]).at(-1)).toBe("- MTR-19: waits for MTR-18");
+    expect(last.decoded.next).toBeUndefined();
+  });
+
+  // INF-16593's plan, part task-markers: a list by marker is the answer intake's switch reads,
+  // and its usual page is one row, which keeps the list's shape like any longer page.
+  it("shapes a one-row marker list as a list, keeping each row's matching markers", () => {
+    const row = makeTaskRow({
+      key: "INF-7",
+      status: "open",
+      title: "Count every press once",
+      matching_markers: [{ marker: "item:2080" }, { marker: "item:2065", from: "INF-5" }],
+    });
+    const { decoded } = renderAndDecode(
+      "infinitary-task-axi",
+      "tasks",
+      "tasks",
+      { marker_prefix: "item:" },
+      renderTasksList({ rows: [row], total: 1 }),
+    );
+    expect(decoded.shown).toBe(1);
+    expect(decoded.total).toBe(1);
+    expect(decoded.tasks).toEqual([
+      {
+        key: "INF-7",
+        status: "open",
+        title: "Count every press once",
+        matching_markers: [{ marker: "item:2080" }, { marker: "item:2065", from: "INF-5" }],
+      },
+    ]);
+  });
+
+  it("shapes a search that finds one task as a list, not as that task's overview", () => {
+    // The plan (INF-8383): a search's row adds `match`. Read as an overview, the
+    // answer lost how many tasks the search found.
+    const match = { in: "report" as const, ref: "7", snippet: "wrote parquet files" };
+    const { decoded } = renderAndDecode(
+      "infinitary-task-axi",
+      "tasks",
+      "tasks",
+      { text: "parquet" },
+      renderTasksList({
+        rows: [makeTaskRow({ key: "INF-1", status: "open", title: "First", match })],
+        total: 12,
+      }),
+    );
+    expect(decoded.shown).toBe(1);
+    expect(decoded.total).toBe(12);
+    expect(decoded.tasks).toEqual([{ key: "INF-1", status: "open", title: "First", match }]);
+  });
+
   it("shapes tasks --field pages from renderTasksFieldPage and --projects from renderProjectsResult", () => {
     const row = makeTaskRow({
       reports: [{ event_id: 1, text: "Verified" }],
@@ -356,6 +434,43 @@ describe("appToolAnswers AXI output shaping", () => {
     expect(emptyDecoded.jobs).toBe("0 jobs");
   });
 
+  // INF-18531's approved plan, part read-together: several runs answer the fields a single read does.
+  it("shapes each run of a read of several as its own read, keeping a refusal's words and the runs left out", () => {
+    const run = (id: number, failed: boolean) =>
+      [
+        "ci",
+        `state: completed, ${failed ? "failure" : "success"}`,
+        "version: 5548f702da5f0521649c167826b69a0377791cdb",
+        "attempt: 2",
+        `link: https://github.com/o/r/actions/runs/${id}`,
+        "jobs: 1",
+        failed
+          ? `${id}1 unit-tests — completed, failure — failed at "Typecheck"`
+          : `${id}1 unit-tests — completed, success`,
+        "The run has ended; no wake will come for this reading.",
+      ].join("\n");
+    const shape = (runId: number | number[], text: string) =>
+      renderAndDecode("infinitary-forge-axi", "workflow", "read_workflow", { runId }, text).decoded;
+    const refusal = "Cannot read workflow evidence (not-found): GitHub has no such run.";
+    const together = shape(
+      [51, 52, 53, 54, 55],
+      [
+        `=== run 51 ===\n${run(51, false)}`,
+        `=== run 52 ===\n${refusal}`,
+        `=== run 53 ===\n${run(53, true)}`,
+        "Not shown, past this answer's length; read them again: 54, 55",
+      ].join("\n\n"),
+    );
+    const { help: _, ...passed } = shape(51, run(51, false));
+    const { help, ...failed } = shape(53, run(53, true));
+    expect(together).toEqual({
+      count: 3,
+      not_shown: "54, 55",
+      runs: [passed, { run_id: 52, result: refusal }, failed],
+      help: [(help as string[]).find((line) => line.includes("--run-id 53 --job-id 531"))],
+    });
+  });
+
   it("shapes read_workflow job logs: summarizes passing steps and keeps failed steps and log window", () => {
     const steps = Array.from({ length: 30 }, (_, i) => ({
       name: i === 24 ? "Run unit tests" : `Step ${i + 1}`,
@@ -422,6 +537,34 @@ describe("appToolAnswers AXI output shaping", () => {
         l.includes("--run-id 47563 --job-id 145809 --offset 3"),
       ),
     ).toBe(true);
+  });
+
+  // INF-18500's approved plan, part logs-once: the saved log's answer says where it is and how
+  // big, and a page's answer offers saving before the next page.
+  it("shapes a read_workflow log saved whole, and names --save before the next page", () => {
+    const run = { id: 47563, name: "batch", headSha: "b53b4e9d", attempt: 1, status: "completed" };
+    const job = {
+      id: 145809,
+      name: "Desktop journeys",
+      status: "completed",
+      conclusion: "failure",
+    };
+    const path = "/tasks/6f9a45eb/evidence/workflow-47563-job-145809-0a1b2c3d4e5f.txt";
+    const shaped = (answer: object) =>
+      renderAndDecode(
+        "infinitary-forge-axi",
+        "workflow",
+        "read_workflow",
+        { runId: 47563, jobId: 145809 },
+        JSON.stringify({ run, job, ...answer }),
+      ).decoded;
+    const saved = shaped({ path, bytes: 512_044, sha256: "0a1b2c3d4e5f", totalLines: 4_120 });
+    expect(saved).toMatchObject({ path, bytes: 512_044, totalLines: 4_120 });
+    expect(saved).not.toHaveProperty("lines");
+    const help = shaped({ offset: 1, nextOffset: 201, totalLines: 4_120, lines: ["Set up job"] })
+      .help as string[];
+    expect(help[0]).toContain("--run-id 47563 --job-id 145809 --save");
+    expect(help[1]).toContain("--offset 201");
   });
 
   it("shapes check_change with real ForgeCheckState values, keeps batch detail and link, and handles 0 checks", () => {
@@ -536,6 +679,49 @@ describe("appToolAnswers AXI output shaping", () => {
     ).decoded;
     expect(emptyDecoded.checks_total).toBe(0);
     expect(emptyDecoded.checks).toBe("0 checks");
+  });
+
+  // The approved plan for a CI that takes few runs at once: check_change facts carry a check
+  // waiting in its CI's queue and since when, as the checks line says "for 40m".
+  it("keeps a check waiting in its CI's queue and since when in check_change", () => {
+    const raw = [
+      "the pushed branch inf/fix-foo head 6c88a6c0",
+      `facts: ${JSON.stringify({
+        change: { id: "3e63919a", base: "main" },
+        headSha: "6c88a6c0",
+        currentHead: "6c88a6c0",
+        moved: false,
+        complete: true,
+        problem: null,
+        repairChecksNotInReading: [],
+        checks: [
+          {
+            name: "test",
+            state: "pending",
+            status: "pending",
+            queued: true,
+            queuedAt: 1798503560000,
+            run: 51206868333,
+            event: "push",
+          },
+          {
+            name: "lint",
+            state: "success",
+            status: "completed",
+            startedAt: 1798503568000,
+            finishedAt: 1798503571000,
+            run: 51206868333,
+            event: "push",
+          },
+        ],
+        main: null,
+      })}`,
+    ].join("\n");
+    const { decoded } = renderAndDecode("infinitary-change-axi", "check", "check_change", {}, raw);
+    expect(decoded.checks).toEqual([
+      { name: "test", state: "pending", run: 51206868333, queued: true, queuedAt: 1798503560000 },
+      { name: "lint", state: "success", run: 51206868333 },
+    ]);
   });
 
   it("preserves gatewayAnswer.render() note and retryAfterSeconds on github_read and github_write, and never invents a watch verdict", () => {
@@ -711,6 +897,31 @@ describe("appToolAnswers AXI output shaping", () => {
     expect(planDecoded.help).toContain(
       "If an item has moved, send the whole list with your next note.",
     );
+  });
+
+  // Intent: INF-16650's plan, part 1 (`agent-sql`): an agent's query answer shows at most 8,000
+  // characters; the command prints the answer as its tool served it, so its reply adds nothing.
+  it("prints a sql answer as its tool served it, a cut one within 8,000 characters", () => {
+    for (const count of [0, 1, 2_000]) {
+      const rows = Array.from({ length: count }, (_, i) => ({
+        project_key: i % 2 === 0 ? "INF" : "MTR",
+        title: `Fix the merge card's checks line for batch ${i}`,
+        closed_at: 1_797_000_000_000 + i * 60_000,
+      }));
+      const served = servedSqlRows(
+        { columns: ["project_key", "title", "closed_at"], rows, truncated: false, elapsedMs: 14 },
+        "crewmate",
+      );
+      const { output } = renderAndDecode(
+        "infinitary-task-axi",
+        "sql",
+        "sql",
+        { query: "SELECT project_key, title, closed_at FROM v_tasks_v1" },
+        served,
+      );
+      expect(output.trimEnd(), `${count} rows`).toBe(served.trimEnd());
+      expect(output.trimEnd().length, `${count} rows`).toBeLessThanOrEqual(8_000);
+    }
   });
 
   it("shapes a real TaskService TASKS_QUERY_TOOL overview through appToolAxi and retrieves omitted card_words via --field", async () => {

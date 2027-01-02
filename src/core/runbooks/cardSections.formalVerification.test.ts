@@ -292,7 +292,7 @@ describe("the Formal verification runbook's card sections", () => {
     const secondSummary = second.slice(second.indexOf("<summary"), second.indexOf("</summary>"));
     expect(secondSummary).toContain(">The payment was taken.</span>");
     expect(secondSummary).toContain(">The payment was not refunded.</span>");
-    expect(second).toContain(" · found and fixed 1 bug");
+    expect(second).toContain("&emsp;found and fixed 1 bug");
     expect(second).toContain(">Fixed</span>");
     expect(card.match(/data-formal-your-part/g)).toHaveLength(1);
     expect(card).toContain(
@@ -349,7 +349,7 @@ describe("the Formal verification runbook's card sections", () => {
       .split("<div data-formal-rule")
       .slice(1);
     const summary = (row: string) => row.slice(row.indexOf("<summary"), row.indexOf("</summary>"));
-    expect(summary(first)).toContain(" · found and fixed 1 bug · now also covers 1 bug");
+    expect(summary(first)).toContain("&emsp;found and fixed 1 bug&emsp;now also covers 1 bug");
     expect(first).toContain(
       "The check's own run found 1 bug in this change before anything else named it. It was fixed before this card.",
     );
@@ -360,7 +360,7 @@ describe("the Formal verification runbook's card sections", () => {
     expect(first).toContain(`<li>${ALSO_COVERS[0]}</li>`);
     // A rule with nothing its own run found first never says found and fixed, anywhere.
     expect(second).not.toMatch(/found and fixed|>Fixed<\/span>/);
-    expect(summary(second)).toContain(" · now also covers 2 bugs");
+    expect(summary(second)).toContain("&emsp;now also covers 2 bugs");
     expect(second).toContain(
       "Now also covers 2 bugs that a review, another test or the brief named first. The check fails if one comes back.",
     );
@@ -452,6 +452,15 @@ Ran the meter's unit tests three times\\.`);
       lookup,
     );
     const [two] = filledSections([{ id: "formal-verification", data: TWO_RULES }], lookup);
+    const [five] = filledSections(
+      [
+        {
+          id: "formal-verification",
+          data: { rules: Array.from({ length: 5 }, () => TWO_RULES.rules[0] as Rule) },
+        },
+      ],
+      lookup,
+    );
     expect(one?.foot?.label.en).toBe("Formal verification");
     expect(one?.foot?.label.de).toBe("Formale Verifikation");
     expect(one?.foot?.label.vi).toBe("Xác minh hình thức");
@@ -460,12 +469,32 @@ Ran the meter's unit tests three times\\.`);
     expect(one?.foot?.value.de).toBe("1 Regel");
     expect(one?.foot?.value.vi).toBe("1 quy tắc");
     expect(two?.foot?.value.vi).toBe("2 quy tắc");
+    // Czech words one, two to four, and five or more rules three ways.
+    expect(one?.foot?.label.cs).toBe("Formální verifikace");
+    expect(one?.foot?.value.cs).toBe("1 pravidlo");
+    expect(two?.foot?.value.cs).toBe("2 pravidla");
+    expect(five?.foot?.value.cs).toBe("5 pravidel");
     // The strip's hover words give each rule, then its label and what the check covered.
     expect(one?.foot?.rest).toBe(
       "Loading a saved meter reading gives back exactly the reading that was saved, unit included. Property test: 2,000 cases tried.",
     );
     expect(Object.keys(one?.foot?.value ?? {}).sort()).toEqual(
-      ["ar", "de", "en", "es", "fr", "ja", "ko", "pt-BR", "ru", "vi", "zh-Hans", "zh-Hant"].sort(),
+      [
+        "ar",
+        "cs",
+        "de",
+        "en",
+        "es",
+        "fr",
+        "ja",
+        "ko",
+        "pl",
+        "pt-BR",
+        "ru",
+        "vi",
+        "zh-Hans",
+        "zh-Hant",
+      ].sort(),
     );
   });
 
@@ -531,5 +560,39 @@ Ran the meter's unit tests three times\\.`);
     );
     // The pull request template the copy left alone still draws the approved words.
     expect(section?.markdown).toContain("**Formal verification** · 1 rule that must always hold");
+  });
+
+  // INF-22150's approved plan, part story-limits: the runbook states what its section is refused for.
+  it("take exactly what the runbook's text says of bound, breaks, unknown and conditions", () => {
+    const told = readFileSync(join(ROOT, "crew.md"), "utf8");
+    const stated = (words: RegExp) => (words.exec(told) ?? []).slice(1).map(Number);
+    const taken = (value: (count: number) => object) => {
+      const counts = Array.from({ length: 300 }, (_, count) => count).filter(
+        (count) =>
+          lookup("formal-verification")?.schema.safeParse({
+            rules: [
+              {
+                rule: "r",
+                method: "bounded",
+                bound: "b",
+                breaks: ["b"],
+                unknown: ["u"],
+                ...value(count),
+              },
+            ],
+          }).success,
+      );
+      return [counts[0], counts.at(-1)];
+    };
+    const list = (field: string) => taken((count) => ({ [field]: Array(count).fill("x") }));
+    const [bound] = stated(/bounded or spec with bound \(at most (\d+) characters\)/);
+    for (const method of ["bounded", "spec"])
+      expect(
+        taken((count) => ({ method, bound: "x".repeat(count) })),
+        method,
+      ).toEqual([1, bound]);
+    expect(stated(/; breaks, [^;]*, (\d+) to (\d+);/)).toEqual(list("breaks"));
+    expect(stated(/; unknown, (\d+) to (\d+) lines/)).toEqual(list("unknown"));
+    expect(stated(/conditions \((\d+) to (\d+)\)/)).toEqual(list("conditions"));
   });
 });

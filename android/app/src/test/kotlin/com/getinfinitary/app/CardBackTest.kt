@@ -152,12 +152,28 @@ class CardBackTest {
         picture("card-back-thread-lines")
     }
 
+    /**
+     * INF-15145: the thread cue at a card's foot ends in an arrow pointing the way a line reads, as the iPhone's
+     * chevron.forward does: right in English, and in Arabic left. The cue speaks as one control, so its arrow is read at
+     * its end.
+     */
+    private fun threadCuePoints(way: Pointing, name: String? = null) {
+        inReach(StandInComputer(mapOf(PhoneCardRequest.`thread`.raw to chartThread)), chart)
+        until { shows("thread-cue") }
+        val cue = compose.onNodeWithTag("thread-cue").performScrollTo()
+        name?.let { picture(it) }
+        assertEquals(way, cue.endArrowPointing())
+    }
+
+    @Test fun theThreadCuesArrowPointsRightInEnglish() = threadCuePoints(Pointing.Right)
+    @Test @Config(qualifiers = "+ar") fun theThreadCuesArrowPointsLeftInArabic() = threadCuePoints(Pointing.Left, "card-thread-cue-arabic")
+
     @Test fun anEndedCardsThreadCarriesTheAppsLine() {
         val ended = "Your first mate ended this card: The crewmate on this task answered it under its own card. Nothing on it waits on you."
         val card = mapOf(
             "id" to "meter-plan", "title" to "The meter reads kWh", "author" to "firstmate",
             "body" to "<p>The meter reads kilowatt-hours.</p>", "actions" to emptyList<Any>(),
-            "noteDone" to mapOf("label" to "Close", "restWords" to "Close · nothing on it waits on you", "closesTask" to false),
+            "noteDone" to mapOf("label" to "Close", "restWords" to "Close\u2003nothing on it waits on you", "closesTask" to false),
             "ended" to mapOf("by" to "firstmate", "reason" to "The crewmate on this task answered it under its own card.",
                 "at" to 1_793_000_300_000, "line" to ended),
             "lifecycleId" to "life-meter-1", "offerId" to "offer-meter-1",
@@ -230,6 +246,20 @@ class CardBackTest {
         compose.onNodeWithTag("card-reply").assertIsFocused()
     }
 
+    /**
+     * INF-15150: Card, which turns the back to the face, starts with an arrow pointing toward the side it goes back to, as
+     * the iPhone's chevron.backward does: left in English, and in Arabic right.
+     */
+    private fun cardReturnPoints(way: Pointing, name: String) {
+        inReach(StandInComputer(mapOf(PhoneCardRequest.`thread`.raw to chartThread)), chart)
+        turnToBack()
+        picture(name)
+        assertEquals(way, compose.onNodeWithTag("back-chevron", useUnmergedTree = true).pointing())
+    }
+
+    @Test fun cardsArrowPointsLeftInEnglish() = cardReturnPoints(Pointing.Left, "card-back-return-english")
+    @Test @Config(qualifiers = "+ar") fun cardsArrowPointsRightInArabic() = cardReturnPoints(Pointing.Right, "card-back-return-arabic")
+
     @Test fun aTouchTurnWithNoCaretLeavesTheKeyboardDown() {
         inReach(StandInComputer(mapOf(PhoneCardRequest.`thread`.raw to chartThread)), chart)
         turnToBack()
@@ -263,11 +293,11 @@ class CardBackTest {
             line("firstmate", "One more thing: the notes for the release are ready for you to read.", 1_793_000_960_000),
         )
         computer.frame("t" to "push", "seq" to 1, "channel" to PhoneCardRequest.`thread`.raw, "payload" to mapOf("cardId" to "phone-place", "messages" to more))
-        until { jump() == "↓ 2 NEW" }
+        until { jump() == "↓ 2 new" }
         picture("card-back-held-drag")
         compose.onNodeWithTag("card-thread").performTouchInput { up() }
         compose.waitForIdle()
-        assertEquals("↓ 2 NEW", jump())
+        assertEquals("↓ 2 new", jump())
     }
 
     private fun jump(): String? = compose.onAllNodesWithTag("thread-jump").fetchSemanticsNodes().singleOrNull()

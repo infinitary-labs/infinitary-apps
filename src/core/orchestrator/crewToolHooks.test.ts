@@ -5,9 +5,12 @@
  * Each case drives a real CrewSupervisor through the crew harness
  * (tests/helpers/crewHarness.ts) and reads what it answers, the cards and the record.
  */
+
+import { join } from "node:path";
 import type { Card } from "@shared/cards";
 import { forgeRefusedText, forgeSignInTitle, LOCAL_PROJECTS_UNAFFECTED } from "@shared/forges";
 import { fixedHoldWords } from "@shared/holds";
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it, vi } from "vitest";
 import {
   fakeCrewmate,
@@ -18,7 +21,13 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { backgroundJobReceipt } from "../pi/bashWords";
+import { LoadLine } from "../placed/loadLine";
+import { REQUEST_QUIET_MS } from "../session/requestLimit";
+import { UsageStore } from "../storage/usageStore";
 import { seedTask } from "../tasks/seedTask";
+import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { QUEUED_GUIDANCE_LINE } from "./crewTurns";
 
 fakeCrewTimersEachTest();
@@ -204,6 +213,155 @@ describe("the sign-in where a project lives", () => {
   });
 });
 
+/**
+ * The bug: a repair declared from a second computer took over five minutes to
+ * read, was refused once the home had stopped waiting, and nobody was told
+ * (docs/helper/repair-ends-late.md).
+ */
+describe("a declared repair the home stopped waiting for", () => {
+  const conflictRepair = {
+    fromHead: "7f8d2e74860e94f28565c35116eaa9e3e38e509b",
+    toHead: "efd88abebd1e9792ed055c4af4d280e8f5d8a3b5",
+    newBase: "09884c6fae2f4978c66f4cf9b8d5bdb9b519b707",
+    impact: "none" as const,
+    changedPaths: [],
+    evidence: "git range-diff shows the same two commits",
+    validation: "pnpm check:quick",
+  };
+
+  it.each([
+    {
+      ends: "refused",
+      end: () => "Repair declaration refused: the merge approval changed.",
+      told: "Repair declaration refused: the merge approval changed.",
+    },
+    {
+      ends: "with an error",
+      end: () => {
+        throw new Error("the project's folder is missing");
+      },
+      told: "without an answer: the project's folder is missing.",
+    },
+  ])("tells its crewmate how it ended: $ends", async ({ end, told }) => {
+    const crewmate = fakeQueuedSteerCrewmate();
+    let finish: () => void = () => undefined;
+    const checkChange = vi.fn(async () => {
+      await new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      return end();
+    });
+    const { supervisor, specs } = setup(crewmate, {
+      openChange: vi.fn(async () => "opened"),
+      checkChange,
+    });
+    await supervisor.intake.commission({ title: "Fix it", intent: intentOf("fix the thing") });
+    await tick();
+    const declare = (words = {}) =>
+      Promise.resolve(
+        specs[0]?.onCheckChange?.({ conflictRepair: { ...conflictRepair, ...words } }),
+      ).catch((caught: Error) => caught.message);
+    const first = declare();
+    await vi.advanceTimersByTimeAsync(REQUEST_QUIET_MS);
+    expect(await first).toContain("the work goes on there");
+    // The crewmate asks again all the same, in other words: the work that runs answers it,
+    // never a second one.
+    const second = declare({
+      evidence: "both versions hold the same diff",
+      validation: "its eight test files",
+    });
+    await vi.advanceTimersByTimeAsync(REQUEST_QUIET_MS);
+    expect(await second).toContain("the work goes on there");
+    expect(checkChange).toHaveBeenCalledTimes(1);
+
+    finish();
+    crewmate.finishPrompt();
+    await tick();
+    const heard = crewmate.promptCalls.filter((text) => text.includes(conflictRepair.toHead));
+    expect(heard).toHaveLength(1);
+    expect(heard[0]).toContain(told);
+  });
+});
+
+/**
+ * The captain's ask (INF-16387's approved plan, part scheduler-switch): with a computer's
+ * System resource scheduler off, its crewmate keeps the load command for cancel, so its
+ * background jobs' receipts still name how to stop them, and reads none of the line's words.
+ */
+describe("the load command while a computer's System resource scheduler is off", () => {
+  it.each([
+    { scheduler: "off", on: false },
+    { scheduler: "on", on: true },
+  ])("grants the load command with the scheduler $scheduler", async ({ on }) => {
+    const folder = scratchDir("hooks-scheduler-");
+    const line = new LoadLine({
+      stateFile: join(folder, "holds.json"),
+      processes: async () => [],
+      groupExists: () => false,
+    });
+    try {
+      const granted: Parameters<NonNullable<CrewSupervisorOptions["taskCommands"]>["grant"]>[1][] =
+        [];
+      const { supervisor, specs } = setup(fakeCrewmate(), {
+        load: {
+          forTask: (taskId) => line.forTask(taskId),
+          available: () => true,
+          scheduled: () => on,
+          onWindows: () => on,
+        },
+        taskCommands: {
+          grant: (taskId, tools) => {
+            granted.push(tools);
+            return {
+              env: { INFINITARY_AXI_KEY: `/channel/${taskId}.key` },
+              path: ["/app/axi-bin"],
+            };
+          },
+        },
+      });
+      await supervisor.intake.commission({ title: "Build it", intent: intentOf("build it") });
+      await tick();
+      const spec = specs[0];
+      expect(spec?.load).toBe(true);
+      expect(spec?.schedulerOff).toBe(on ? undefined : true);
+      // #3556: the session learns that its computer runs Windows, whose runs declare committed memory.
+      expect(spec?.loadOnWindows).toBe(on ? true : undefined);
+      expect(granted.at(-1)?.load).toBeDefined();
+      // The bash tool takes this flag as its receipt's `stoppable` (`createEventBashTool`).
+      expect(backgroundJobReceipt("30d411a0", undefined, spec?.load)).toBe(
+        "Still running as background job 30d411a0; you will receive the result when it exits. To stop it early, run `infinitary-load-axi cancel 30d411a0`.",
+      );
+    } finally {
+      line.dispose();
+    }
+  });
+});
+
+describe("the computer command", () => {
+  it.each([
+    { the: "a task the person allowed", computer: { run: async () => ({}) } },
+    { the: "any other task", computer: undefined },
+  ])("is handed to $the only as its owner says", async ({ computer }) => {
+    const granted: Parameters<NonNullable<CrewSupervisorOptions["taskCommands"]>["grant"]>[1][] =
+      [];
+    const { supervisor } = setup(fakeCrewmate(), {
+      computerUse: { forTask: () => computer },
+      // What every task here is granted for, whatever its computer use.
+      load: { forTask: () => ({}) as never, available: () => true },
+      taskCommands: {
+        grant: (_taskId, tools) => {
+          granted.push(tools);
+          return { env: {}, path: [] };
+        },
+      },
+    });
+    await supervisor.intake.commission({ title: "Build it", intent: intentOf("build it") });
+    await tick();
+    expect(granted).not.toEqual([]);
+    expect(granted.at(-1)?.computer).toBe(computer);
+  });
+});
+
 describe("operational chatter is feed lines (interaction P0, WI-5)", () => {
   const fmOps = (ops: string[]) => ops.filter((line) => line.startsWith("[fm-op]"));
 
@@ -274,5 +432,88 @@ describe("operational chatter is feed lines (interaction P0, WI-5)", () => {
       text: 'A background job finished after "Tidy the meter test" ended; its output was set aside.',
       taskId: expect.any(String),
     });
+  });
+});
+
+/**
+ * The possible-repetition wake (docs/tool-repetition.md): a crewmate's
+ * unchanged failed calls wake the first mate with the newest ledger reading
+ * of the crewmate's own requests, read as the home reads it (`homeCrew.ts`).
+ */
+describe("the possible-repetition wake", () => {
+  it("quotes the crewmate's own newest reading, never the action review's row booked under its task after it", async () => {
+    const crewmate = fakeCrewmate({
+      model: { provider: CLAUDE_PROVIDER_ID, id: "claude-opus-5-5" },
+    });
+    let at = Date.UTC(2026, 11, 22, 18, 0);
+    const { supervisor, opWakes, db } = setup(crewmate, { usageLedger: { at: () => at } });
+    const { taskId } = await supervisor.intake.commission({
+      title: "Make the release test pass",
+      intent: intentOf("Make the release test pass"),
+    });
+    await tick();
+
+    const requests: number[] = [];
+    for (let sequence = 1; sequence <= 3; sequence++) {
+      // The crewmate's request that asks for the shell call...
+      requests.push(at);
+      crewmate.emit({
+        type: "turn_end",
+        taskId,
+        usage: {
+          input: 6,
+          output: 212,
+          cacheRead: 41_000 + sequence * 400,
+          cacheWrite: 380,
+          cacheLifetime: "1h",
+        },
+      });
+      // ...the action review of that call, recorded when it answers, before
+      // the call runs, as the decision service books it...
+      at += 2_000;
+      new UsageStore(db).record({
+        taskId,
+        accountId: "acct_claude",
+        model: { provider: CLAUDE_PROVIDER_ID, id: "claude-haiku-5-5" },
+        usage: { input: 3, output: 6, cacheRead: 735, cacheWrite: 5_018, cacheLifetime: "5m" },
+        question: "action-review",
+        at,
+      });
+      // ...and the call's observation once it ran, with the same failure each time.
+      at += 3_000;
+      crewmate.emit({
+        type: "tool_observation",
+        stream: "crewmate.jsonl",
+        sequence,
+        source: `crewmate.jsonl:call-${sequence}`,
+        at,
+        fact: {
+          kind: "completed",
+          callId: `call-${sequence}`,
+          toolName: "Bash",
+          operation: "pnpm-test-release",
+          result: "the same failure",
+          failed: true,
+        },
+      });
+      at += 1_000;
+    }
+    await tick();
+
+    const wakes = opWakes.filter(({ wake }) => wake.facts.kind === "possible-repetition");
+    expect(wakes).toHaveLength(1);
+    const facts = wakes[0]?.wake.facts;
+    if (facts?.kind !== "possible-repetition") throw new Error("No possible-repetition wake");
+    expect(facts.notice).toMatchObject({ count: 3, outcome: "failed" });
+    expect(facts.usage).toMatchObject({
+      at: requests[2],
+      input: 6,
+      output: 212,
+      cache_read: 42_200,
+      cache_write: 380,
+    });
+    expect(wakes[0]?.line).toContain(
+      `Latest available usage reading (not a total): ${JSON.stringify(facts.usage)}.`,
+    );
   });
 });

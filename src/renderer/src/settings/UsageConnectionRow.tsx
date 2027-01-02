@@ -5,12 +5,14 @@ import type {
   UsageConnectionProtocol,
   UsageConnectionView,
 } from "@shared/usageConnection";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button, Input, SecretField, Switch } from "../design";
 import { focusWithRing } from "../design/focus";
 import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
 import { SettingError, SettingRow } from "./settingRows";
 import "./usageConnection.css";
+import { useHereAs } from "../devices/useFirstMatePlace";
+import { useSettingSave } from "./useSettingSave";
 
 const PROBLEM_WORDS: Record<UsageConnectionProblem, () => string> = {
   address: m.settingsUsageConnectionProblemAddress,
@@ -22,6 +24,9 @@ const PROBLEM_WORDS: Record<UsageConnectionProblem, () => string> = {
   "no-secrets": m.settingsUsageConnectionProblemNoSecrets,
   "secrets-locked": m.settingsUsageConnectionProblemSecretsLocked,
 };
+
+/** The place whose words a refused removal says, on the row. */
+const REMOVE = "remove";
 
 type HeaderDraft = { key: number; name: string; value: string; kept: boolean };
 
@@ -63,22 +68,21 @@ export function useFocusAfter(
  * Edit, and keeps Remove for a saved one (docs/managed-policy.md).
  */
 export function UsageConnectionRow() {
-  const [view, setView] = useState<UsageConnectionView | undefined>();
+  // A home without the connection's channels answers nothing, and no connection is a saved view
+  // too, so the view is boxed: the row stays hidden until one was read.
+  const { value, errors, refresh, apply, save } = useSettingSave(async () => ({
+    connection: await window.infinitary.settings.getUsageConnection(),
+  }));
+  const view = value?.connection;
   const policy = useManagedPolicy();
+  // The connection is the first mate's computer's, so another computer's window names it.
+  const here = useHereAs();
   const locked = policy?.effective.disableUsageConnection === true;
   const [editingAsked, setEditing] = useState(false);
   // A lock that lands while the form is open closes it: nothing it holds could be saved.
   const editing = editingAsked && !locked;
   const [armed, setArmed] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const refresh = useCallback(() => {
-    void window.infinitary.settings
-      .getUsageConnection()
-      .then(setView)
-      // A home without the connection's channels answers nothing: the row stays hidden.
-      .catch(() => undefined);
-  }, []);
-  useEffect(refresh, [refresh]);
+  useEffect(() => void refresh(), [refresh]);
   const focusAfter = useFocusAfter(() => document.querySelector(ROW), [view, editing, armed]);
   if (view === undefined) return null;
   const host = view ? new URL(view.endpoint).host : null;
@@ -99,12 +103,14 @@ export function UsageConnectionRow() {
     <SettingRow
       id="usage-connection"
       title={m.settingsUsageConnectionTitle()}
-      error={error}
+      error={errors?.[REMOVE] ?? null}
       description={
         locked
-          ? host
-            ? m.settingsUsageConnectionLockedSaved({ host })
-            : m.settingsUsageConnectionLockedNone()
+          ? here(
+              host
+                ? m.settingsUsageConnectionLockedSaved({ host })
+                : m.settingsUsageConnectionLockedNone(),
+            )
           : view && host
             ? view.format === "claude-code"
               ? view.words
@@ -124,7 +130,7 @@ export function UsageConnectionRow() {
               focusAfter(ROW_BUTTON);
             }}
             onSaved={(next) => {
-              setView(next);
+              apply({ connection: next });
               setEditing(false);
               focusAfter(ROW_BUTTON);
             }}
@@ -137,17 +143,17 @@ export function UsageConnectionRow() {
                 variant="secondary"
                 size="sm"
                 data-usage-connection-confirm=""
-                onClick={() =>
-                  void window.infinitary.settings
-                    .removeUsageConnection()
-                    .then((next) => {
-                      setView(next);
-                      setArmed(false);
-                      setError(null);
-                      focusAfter(ROW_BUTTON);
-                    })
-                    .catch(() => setError(m.settingsUsageConnectionFailed()))
-                }
+                onClick={() => {
+                  setArmed(false);
+                  focusAfter(ROW_BUTTON);
+                  void save(
+                    async () => ({
+                      connection: await window.infinitary.settings.removeUsageConnection(),
+                    }),
+                    () => ({ connection: null }),
+                    REMOVE,
+                  );
+                }}
               >
                 {m.settingsUsageConnectionRemoveConfirm()}
               </Button>
@@ -225,6 +231,7 @@ function UsageConnectionForm({
   const [nextKey, setNextKey] = useState(headers.length);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const here = useHereAs();
   const formRef = useRef<HTMLFormElement>(null);
   const focusAfter = useFocusAfter(() => formRef.current, [headers]);
   const change = (key: number, edit: Partial<HeaderDraft>) =>
@@ -245,7 +252,7 @@ function UsageConnectionForm({
       })
       .then((saved) => {
         if (saved.saved) onSaved(saved.view);
-        else setProblem(PROBLEM_WORDS[saved.problem]());
+        else setProblem(here(PROBLEM_WORDS[saved.problem]()));
       })
       .catch(() => setProblem(m.settingsUsageConnectionFailed()))
       .finally(() => setSaving(false));
@@ -367,10 +374,16 @@ function UsageConnectionForm({
         </div>
       </fieldset>
       <span className="fm-usage-conn-hint">{m.settingsUsageConnectionSaveLine()}</span>
-      <span className="fm-usage-conn-hint">{m.settingsUsageConnectionEmailLine()}</span>
+      <span className="fm-usage-conn-hint">{here(m.settingsUsageConnectionEmailLine())}</span>
       <SettingError error={problem} surface="usage-connection" />
       <div className="fm-usage-conn-acts">
-        <Button type="submit" variant="primary" size="sm" disabled={saving || !endpoint.trim()}>
+        <Button
+          type="submit"
+          variant="primary"
+          size="sm"
+          pending={saving}
+          disabled={!endpoint.trim()}
+        >
           {m.settingsUsageConnectionSave()}
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>

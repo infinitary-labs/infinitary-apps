@@ -36,7 +36,7 @@ class PanelFilesJourney : TalkJourney() {
         val kept = home("panel-reports-seed")
         val name = kept.getString("name")
         val sha256 = kept.getString("sha256")
-        requireVisible(By.res("tab-panels"), "the Panels tab", 30_000)
+        requireVisible(By.res(tabRes("panels")), "the Panels tab", 30_000)
         pressCtrl(KeyEvent.KEYCODE_4)
         requireVisible(By.res("panel-header-phone-reports"), "the reports panel's title", 30_000)
         requireWordsOnPage("Show", "The panel draws its Show", 60_000)
@@ -46,7 +46,7 @@ class PanelFilesJourney : TalkJourney() {
         home("hold-card-action", body = """{"channel":"inf:plugins:kept-file","from":0}""")
         pressPage("Show later")
         home("card-action-held")
-        requireWords(By.res("panel-file-waiting"), "Waiting for your computer", "The strip waits for the computer", 20_000)
+        requireWords(By.res("panel-file-waiting"), "Waiting for Test Mac mini", "The strip waits for the computer", 20_000)
         requireThat(exists(By.res("panel-file-cancel")) && !exists(By.res("panel-file-line")), "The waiting strip has Cancel and names no file")
         picture("panel-file-waiting")
         tap(By.res("panel-file-cancel"))
@@ -62,7 +62,7 @@ class PanelFilesJourney : TalkJourney() {
         home("card-action-held")
         requireVisible(By.res("panel-file-cancel"), "the strip's Cancel", 20_000)
         requireVisible(By.res("panel-file-progress"), "the strip's progress bar")
-        requireWords(By.res("panel-file-line"), "$name · 1.0 MB of 1.2 MB", "The strip names what arrived")
+        requireWords(By.res("panel-file-line"), "$name\u20031.0 MB of 1.2 MB", "The strip names what arrived")
         requireSoon("The first piece waits in its part file: ${copies()}") { copies().any { it.name == ".part" } }
         picture("panel-file-reading")
         tap(By.res("panel-file-cancel"))
@@ -79,7 +79,7 @@ class PanelFilesJourney : TalkJourney() {
         home("refuse-next-change", body = JSONObject().put("channel", "inf:plugins:kept-file").put("words", refusal).toString())
         home("release-card-action")
         requireWords(By.res("panel-file-failure"), refusal, "The strip says the computer's words", 20_000)
-        requireWords(By.res("panel-file-line"), "$name · 1.2 MB", "The refused strip keeps the name and size")
+        requireWords(By.res("panel-file-line"), "$name\u20031.2 MB", "The refused strip keeps the name and size")
         requireThat(device.currentPackageName == PACKAGE, "A refused read opened its file")
         picture("panel-file-refused")
         noCopies("A refused read left a copy")
@@ -115,7 +115,7 @@ class PanelFilesJourney : TalkJourney() {
         pressPage("Show $name")
         home("card-action-held")
         requireVisible(By.res("panel-file-cancel"), "the card strip's Cancel", 20_000)
-        requireWords(By.res("panel-file-line"), "$name · 1.0 MB of 1.2 MB", "The card's strip names what arrived")
+        requireWords(By.res("panel-file-line"), "$name\u20031.0 MB of 1.2 MB", "The card's strip names what arrived")
         picture("panel-card-file-reading")
         home("release-card-action")
         viewerShows(name)
@@ -133,8 +133,8 @@ class PanelFilesJourney : TalkJourney() {
             part = pageParts().firstOrNull { it.words == words && it.place.height() > 0 && inScreen(it.place) }
             part != null
         }
-        device.click(part!!.place.centerX(), part!!.place.centerY())
-        device.waitForIdle()
+        device.tapWhenStill(part!!.place.centerX(), part!!.place.centerY())
+        CardNodes.awaitSettled()
     }
 
     /** Another app's window shows the file, and the app's cache holds the copy under the file's name; answers the copy. */

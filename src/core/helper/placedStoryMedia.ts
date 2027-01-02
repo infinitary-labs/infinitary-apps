@@ -3,11 +3,13 @@ import {
   cardDataNames,
   cardSoundNames,
   parseCardDataFileName,
+  parseCardLibraryFileName,
   parseCardMediaFileName,
 } from "@shared/cardPictures";
 import type { CardPicture } from "@shared/cards";
 import type { StagedChangePresentation } from "@shared/changePresentation";
 import type { WorkInvokeChannel } from "@shared/ipc";
+import { cardLibraryNames } from "@shared/plugins/frameBodyGuard";
 import type { PlacedTasks } from "./placedTasks";
 
 /** What a placed conversation sends a card's media and a story with. */
@@ -50,6 +52,14 @@ export async function sendPictures(
   }
 }
 
+/** The sound clips of this task's own that a card body plays. */
+export function ownCardSounds(task: string, body: string) {
+  return cardSoundNames(body).flatMap((name) => {
+    const clip = parseCardMediaFileName(name);
+    return clip?.taskId === task ? [clip] : [];
+  });
+}
+
 /**
  * Each sound clip of this task's own that a card body plays
  * (docs/card-authoring.md, "Sound clips"), sent before the card as a card's
@@ -61,10 +71,8 @@ export async function sendCardSounds(
   body: string,
   signal: AbortSignal,
 ): Promise<void> {
-  for (const name of cardSoundNames(body)) {
-    const clip = parseCardMediaFileName(name);
-    if (clip?.taskId !== media.task) continue;
-    const id = name.slice(0, name.lastIndexOf("."));
+  for (const clip of ownCardSounds(media.task, body)) {
+    const id = clip.fileName.slice(0, clip.fileName.lastIndexOf("."));
     const bytes = media.tasks.recording(media.task, id, clip.kind);
     for (let offset = 0; offset < bytes.length; offset += CARD_MEDIA_PIECE_BYTES) {
       await media.call(
@@ -116,11 +124,59 @@ export async function sendCardData(
   }
 }
 
+/** The kept code libraries and binary files of this task's own that a card body names. */
+export function ownCardLibraries(task: string, body: string) {
+  const { code, binary } = cardLibraryNames(body);
+  return [...code, ...binary].flatMap((name) => {
+    const library = parseCardLibraryFileName(name);
+    return library?.taskId === task ? [library] : [];
+  });
+}
+
+/**
+ * Each code library and binary file of this task's own that a card body
+ * names (docs/card-authoring.md, "Code and binary files by reference"), sent
+ * before the card as its data files are. Only a home that lists
+ * `card-libraries` keeps one.
+ */
+export async function sendCardLibraries(
+  media: PlacedMedia,
+  body: string,
+  signal: AbortSignal,
+): Promise<void> {
+  for (const { id, kind, fileName } of ownCardLibraries(media.task, body)) {
+    const bytes = media.tasks.data(media.task, fileName);
+    for (let offset = 0; offset < bytes.length; offset += CARD_MEDIA_PIECE_BYTES) {
+      await media.call(
+        "inf:work:media",
+        {
+          id,
+          extension: kind,
+          offset,
+          size: bytes.length,
+          data: bytes.subarray(offset, offset + CARD_MEDIA_PIECE_BYTES).toString("base64"),
+        },
+        signal,
+      );
+    }
+  }
+}
+
+/** The card markup a story carries: its free-form part and each free section. */
+export function storyBodies(story: StagedChangePresentation): string[] {
+  return [
+    ...(story.whatChangedPart === undefined ? [] : [story.whatChangedPart]),
+    ...(story.sections ?? []).flatMap((section) => ("card" in section ? [section.card] : [])),
+  ];
+}
+
 /**
  * prepare_change's and show_merge_card's story on its way to the home: its
- * pictures travel first, and its staged copies go once it is sent. Work
- * admission requires the home's own contract major, which reads a story's
- * validation rows, map view and free-form part.
+ * markup's sound clips, data files, code libraries and binary files and its
+ * pictures travel first, as a card's do, so a merge card's script and Listen
+ * button find them, and its staged copies go once it is sent. Work admission
+ * requires the home's own contract major, which reads a story's validation
+ * rows, map view and free-form part and keeps a card's data files.
  */
 export async function carryStory(
   media: PlacedMedia,
@@ -129,15 +185,25 @@ export async function carryStory(
   send: () => Promise<string>,
 ): Promise<string> {
   try {
-    if (story) await sendPictures(media, story.pictures, signal);
+    if (story) {
+      for (const body of storyBodies(story)) {
+        await sendCardSounds(media, body, signal);
+        await sendCardData(media, body, signal);
+        await sendCardLibraries(media, body, signal);
+      }
+      await sendPictures(media, story.pictures, signal);
+    }
     return await send();
   } finally {
     if (story)
       await media.tasks
-        .discardCardCopies(
-          media.task,
-          story.assets.map((asset) => asset.file),
-        )
+        .discardCardCopies(media.task, [
+          ...story.assets.map((asset) => asset.file),
+          // A markup's sound clips are staged copies too, though no asset names them.
+          ...storyBodies(story).flatMap((body) =>
+            ownCardSounds(media.task, body).map((clip) => clip.fileName),
+          ),
+        ])
         .catch(() => {
           console.warn("Could not remove transferred story staging copies", media.task);
         });

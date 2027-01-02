@@ -23,7 +23,7 @@ class PhoneTaskFactsTest {
     // row's dim word is the Mac's `wordOf`: first mate.
     @Test fun aTaskHandedToTheFirstMateReadsWorking() {
         val handed = PhoneTask.read(case("handed to the first mate")["row"]!!)
-        assertEquals("Working · With your first mate", handed.state)
+        assertEquals("Working\u2003With your first mate", handed.state)
         assertEquals(PhoneTaskGroup.working, handed.group)
         assertEquals("first mate", PhoneTaskList.word(handed))
         val assigned = PhoneTask.read(case("assigned to the first mate")["row"]!!)
@@ -96,7 +96,7 @@ class PhoneTaskFactsTest {
                 continue
             }
             val counts = PhoneTaskFacts.planCounts(read.items)
-            assertEquals(named, planWords["count"].text, "${counts.done} of ${counts.total}")
+            assertEquals(named, planWords["count"].text, counts.countWords)
             assertEquals(named, planWords["skipped"].numeric?.toInt(), counts.skipped)
             assertEquals(named, planWords["current"].text, counts.current ?: if (counts.done == counts.total) "All done" else "Between items")
             assertEquals(named, want["planAge"].text, read.at?.let { PhoneTaskFacts.relativeAge(it, now) })

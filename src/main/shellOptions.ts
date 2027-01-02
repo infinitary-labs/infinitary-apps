@@ -1,13 +1,18 @@
 import type { HomeConnection } from "@core/connection/connection";
 import type { AddressSignIn } from "@core/devices/addressSignIn";
+import type { HomeSetUp } from "@core/devices/homeSetUp";
 import type { JoinedHome } from "@core/devices/joinedHome";
+import type { DeviceSetupEvent } from "@core/devices/setupSteps";
 import type { Launcher } from "@core/helper/serviceLifecycle";
 import type { InBackground } from "@core/helper/words";
+import type { WorkForUpdate } from "@core/helper/workForUpdate";
 import type { HomeHandOver } from "@core/homeMove/outgoing";
-import type { HostNotifications } from "@core/host";
+import type { HostCapabilities, HostNotifications } from "@core/host";
 import type { Core } from "@core/index";
+import type { ComputerDictation } from "@core/storage/computerDictation";
 import type { ClientTailscaleDialer } from "@core/tailscale/clientDialer";
 import type { UpdateChecker } from "@core/update/updateChecker";
+import type { DictationKey } from "@shared/dictation";
 import type { PushChannel } from "@shared/ipc";
 import type { KeySystem } from "@shared/platform";
 import type { WindowKeyReminders } from "@shared/windowAnswer";
@@ -36,7 +41,12 @@ export type HomeMode = {
   shown: { id: string; view: ViewBackend } | null;
 };
 /** A view of one kept first mate, by its id on the list (`FirstMates`), with no core here. */
-export type ViewMode = { kind: "view"; id: string; view: ViewBackend };
+export type ViewMode = {
+  kind: "view";
+  id: string;
+  view: ViewBackend;
+  dictation: ComputerDictation;
+};
 /**
  * The window opened while a command runs this computer's first mate in
  * another program (docs/run.md, "The window opened beside it"): a view of
@@ -55,6 +65,22 @@ export type BesideMode = {
 export type ShellOptions = {
   policy?: import("@core/policy/managedPolicy").ManagedPolicyOwner;
   joined: JoinedHome;
+  /** This computer's main data folder, where a first mate that moved away may have left its record (`RecordLeft`). */
+  dataDir?: string;
+  /** How often and how long a moved record is set aside again, unless a test stands in shorter waits. */
+  recordTries?: { everyMs: number; limitMs: number };
+  /** Where the app's `worker-environments` scripts are (`shippedIn`). */
+  resourcesDir: string;
+  chooseBrowserFiles?: import("@core/host").HostTaskBrowser["chooseFiles"];
+  /** The desktop host also serves the local speech model when this computer runs no core. */
+  speech?: {
+    userData: string;
+    key: DictationKey;
+    packaged: boolean;
+    voice: NonNullable<HostCapabilities["voice"]>;
+  };
+  /** The words this app's windows hold, which its updates wait for; one of its own when absent. */
+  unsentWords?: import("@core/update/unsentWords").UnsentWords;
   /** This computer's key reminder, once the window's profile has one (`./keyReminders.ts`). */
   keyReminders?: () => WindowKeyReminders | null;
   /**
@@ -71,6 +97,8 @@ export type ShellOptions = {
     }) => Promise<InBackground>;
     /** Where the app that runs now is (`process.execPath`), which the background starts. */
     appPath?: string;
+    /** Ends the work that runs from this app before the app's own update, and starts it again. */
+    forUpdate?: WorkForUpdate;
   };
   /**
    * Starts this Mac's own core. A process starts it at most once.
@@ -81,9 +109,11 @@ export type ShellOptions = {
    * A first mate started by a command with no window ends its run once it
    * moved to another computer (docs/devices.md, "Moving the first mate"):
    * `moved` for good, with nothing here to start it again, or `restart`
-   * for a move that failed after it stopped. Absent, the app starts again.
+   * for a move that failed after it stopped. `held` is the file that kept
+   * the moved record in place, for the run's last words. Absent, the app
+   * starts again.
    */
-  endRun?: (how: "moved" | "restart") => void;
+  endRun?: (how: "moved" | "restart", held: string | null) => void;
   /**
    * A first mate started by a command with no window: it never opens a grant
    * waiting in the work folder, which only a window opens, following along
@@ -120,6 +150,12 @@ export type ShellOptions = {
   broadcast: (channel: PushChannel, payload: unknown) => void;
   /** Join by its address with no first mate here (`shellSignIn`); absent, such a computer joins by link alone. */
   signIn?: () => AddressSignIn;
+  /**
+   * Setting a first mate up on another computer with no first mate here
+   * (`shellHomeSetUp`), made once with where its steps are said; absent,
+   * such a computer sets none up.
+   */
+  setUp?: (emit: (event: DeviceSetupEvent) => void) => Pick<HomeSetUp, "homeAt" | "cancelHomeAt">;
   /** This Mac's Notification Center: a view posts the other Mac's cards here. */
   notifications: HostNotifications;
   /** This Mac's own name, which it joins another by. */
@@ -129,6 +165,13 @@ export type ShellOptions = {
    * tells the computer it controls (docs/devices.md, "Each copy's version").
    */
   appVersion?: string;
+  /**
+   * Has each window send a choice on a card that still waits for Undo
+   * (primitives/predicted-changes.md, "The wait before a send"), and answers
+   * once it is sent: before the window shows another first mate, and before
+   * this one stops, since neither takes the choice afterwards.
+   */
+  windowsLeave?: () => Promise<void>;
   /** What every window shows changed whole: each starts over. */
   restartWindows: () => void;
   /**
@@ -148,13 +191,16 @@ export type ShellOptions = {
   /** Where a view catches a sign-in's return (`ViewBackendOptions.returnHost`). */
   returnHost?: string;
   dialTailscale?: ClientTailscaleDialer;
-  /** This Mac's approver of Secrets uses, made when it becomes a view (`ViewBackendOptions.approver`). */
+  /** The approving computer holds its own key, separate from its pairing. */
   approver?: ViewBackendOptions["approver"];
   secretClipboard?: ViewBackendOptions["secretClipboard"];
+  secretRecovery?: ViewBackendOptions["secretRecovery"];
   /** This computer's own system confirmation (`ViewBackendOptions.ownAuthentication`). */
   ownAuthentication?: ViewBackendOptions["ownAuthentication"];
   /** How a view hears its home's announcement (`ViewBackendOptions.find`). */
-  findHome?: () => Promise<readonly string[]>;
+  findHome?: (signal?: AbortSignal) => Promise<readonly string[]>;
+  /** The record of this window's slow waits, kept while it shows another computer's first mate. */
+  waits?: ViewBackendOptions["waits"];
   now?: () => number;
   /** Opens a view; tests stand in their own link. */
   view?: Pick<ViewBackendOptions, "link">;

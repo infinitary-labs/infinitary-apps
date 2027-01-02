@@ -90,6 +90,8 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
     /// allow a shared card's ticked rows, and `PhoneDecision.taskFormat` lets that signature be Allow for this task. Nil
     /// from an older computer, where this phone signs one row per press and Allow for this task stays on the computer.
     public let formats: [String]?
+    /// What a Linux computer's own secret store needs; nil where nothing is asked, and from an older computer.
+    public let store: Store?
 }
 
 /// This phone's side of Secrets approvals: its key, its enrollment on the home and its decisions. The home
@@ -108,7 +110,16 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
     @ObservationIgnored private let createKey: () throws -> ApprovalKey
     @ObservationIgnored private let replaceKey: (ApprovalKey.Damage) throws -> ApprovalKey
     @ObservationIgnored private var loaded = false
-    @ObservationIgnored private var reading = 0
+    /// The list's reads (`read`): how many were asked, the last-asked one that landed and that failed, how many are
+    /// out, whether a change came while no more could go, and the next one, due after a wait that grows with `tries`.
+    @ObservationIgnored private var asked = 0
+    @ObservationIgnored private var landed = 0
+    @ObservationIgnored private var missed = 0
+    @ObservationIgnored private var out = 0
+    @ObservationIgnored private var changedSince = false
+    @ObservationIgnored private var again: Task<Void, Never>?
+    @ObservationIgnored private var tries = 0
+    @ObservationIgnored private let pause: @Sendable (Duration) async throws -> Void
     /// The offer this phone makes by itself when the computer asks. It runs on its own, as the switch's does: the
     /// card it raises pushes a Secrets change, whose read takes over from the one which started it.
     @ObservationIgnored private(set) var asking: Task<Void, Never>?
@@ -123,7 +134,9 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
     }
 
     init(home: any SecretsHome, label: String = "iPhone", loadKey: @escaping () throws -> ApprovalKey?,
-         createKey: @escaping () throws -> ApprovalKey, replaceKey: @escaping (ApprovalKey.Damage) throws -> ApprovalKey) {
+         createKey: @escaping () throws -> ApprovalKey, replaceKey: @escaping (ApprovalKey.Damage) throws -> ApprovalKey,
+         pause: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }) {
+        self.pause = pause
         self.session = home; self.label = label; self.loadKey = loadKey; self.createKey = createKey; self.replaceKey = replaceKey
     }
 
@@ -136,6 +149,32 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
         if approvals.offered { return .offered }
         guard let enrolled = approvals.device else { return .none }
         return enrolled.key == key?.publicKey ? .enrolled : .replaced
+    }
+
+    /// Whether this card asks for uses of secrets, which this phone allows only as the computer's list of approvals names
+    /// them. Read from the card, so it holds before that list has come.
+    public nonisolated static func asksUse(_ card: PhoneCard) -> Bool {
+        !card.isPast && card.value["ended"] == .null && card.author == "host" && card.id.hasPrefix(PhoneDecision.useCard)
+            && card.actions.contains { $0["effect"]["op"].text == "secrets-decision" }
+    }
+
+    /// Whether this button is a use card's Not now. It needs no list and no signature: sent as the card's own choice,
+    /// it refuses every use the card lists (docs/secrets.md, "Remote decisions").
+    public nonisolated static func refusesUse(_ action: PhoneJSON, on card: PhoneCard) -> Bool {
+        asksUse(card) && answer(action["id"].text) == "deny"
+    }
+
+    /// Which answer a use card's choice gives, from the start of its pass (`allow-once:<id>`, the computer's
+    /// SECRET_USE_ANSWERS).
+    private nonisolated static func answer(_ pass: String?) -> Substring? { pass?.split(separator: ":", maxSplits: 1).first }
+
+    /// The waiting use the list names on this card; nil while it names none, or other rows than the card draws, since one
+    /// of the two is then older and an Allow would leave out a row the person saw or take one they did not.
+    public func named(card: String, answers: [PhoneJSON] = []) -> PhoneApprovals.Use? {
+        let waiting = approvals?.waiting.filter { $0.card == card } ?? []
+        let drawn = answers.compactMap { $0["name"].text }.filter { $0.hasPrefix(PhoneDecision.rowField) }
+        guard drawn.isEmpty || Set(drawn) == Set(waiting.map { PhoneDecision.rowField + $0.request }) else { return nil }
+        return waiting.first
     }
 
     /// The use a press on this card answers. A card listing several uses answers its oldest row the press did not
@@ -200,7 +239,9 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
     /// The line under a use's choices: what Allow asks here, or where else it can be allowed. A computer that cannot
     /// confirm the person can neither allow nor set this phone up, so the line names the devices that can, and none
     /// when no device can, since the computer's card already says so (docs/secrets.md, "Saved decisions").
-    public func note(_ use: PhoneApprovals.Use, computer: String) -> String? {
+    /// While the list does not name the use, it says the phone is still reading.
+    public func note(_ use: PhoneApprovals.Use?, computer: String) -> String? {
+        guard let use else { return Choice.reading.notice(computer: computer) }
         if allows(use) { return PhoneMessages.phoneCardsApprovalAsks(confirmation: ApprovalKey.confirmation) }
         return Choice.setUpFirst.notice(computer: computer, approvers: approvals?.approvers)
     }
@@ -212,25 +253,39 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
         /// The phone confirms the person and signs Allow for this task, or Allow for each task, over the card's ticked
         /// rows (`PhoneDecision.taskFormat`); the computer grants each row's task the allowance its own press grants.
         case allowTask
+        /// The phone confirms the person and signs the one Allow on a card that gives a secret to a connection for
+        /// good (docs/secrets.md, "Handing a kept secret to a connection"), whose confirmation says so.
+        case allowGive
         /// The phone refuses; a refusal needs no key.
         case deny
         /// An Only this time on a phone not enrolled: the press says where to set up, or to allow on the computer.
         case setUpFirst
-        /// Always allow or a short allowance, which only the computer's own confirmation saves, or Allow for this task
+        /// Always allow or a short allowance, confirmed on a computer, or Allow for this task
         /// on an older computer that reads no `taskFormat`.
         case onComputer
+        /// Any Allow while the list of approvals does not name this card's use: the phone cannot say yet who may allow it,
+        /// so it names no computer to do it on, sends nothing and keeps nothing to send later.
+        case reading
 
         /// What a press says instead of deciding, for a choice made elsewhere. `approvers` is the computer's list
         /// while it cannot confirm the person (`PhoneApprovals.approvers`): then only those devices can allow.
         public func notice(computer: String, approvers: [String]? = nil) -> String? {
             switch self {
-            case .allow, .allowTask, .deny: return nil
+            case .allow, .allowTask, .allowGive, .deny: return nil
             case .setUpFirst:
                 guard let approvers else { return PhoneMessages.phoneCardsApprovalTurnOn(computer: computer) }
                 return approvers.isEmpty ? nil
                     : PhoneMessages.phoneCardsApprovalOnDevices(computer: computer, devices: PhoneFormats.list(approvers, or: true))
-            case .onComputer: return PhoneMessages.phoneCardsDoThisOn(computer: computer)
+            case .onComputer:
+                return approvers == nil ? PhoneMessages.phoneCardsDoThisOn(computer: computer)
+                    : PhoneMessages.phoneCardsApprovalComputer()
+            case .reading: return PhoneMessages.phoneCardsApprovalReading(computer: computer)
             }
+        }
+
+        /// The sentence the system's confirmation shows for one use allowed by this choice.
+        public func question(_ use: PhoneApprovals.Use) -> String {
+            self == .allowGive ? PhoneMessages.secretsGiveConfirm() : use.giving
         }
 
         /// The choice's name for UI tests: the phone's own Only this time and Not now keep theirs, and any other
@@ -243,40 +298,112 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
     /// The phone keeps every choice the computer's card carries and reads which answer each gives from the start of
     /// its pass (`allow-once:<id>`, the computer's SECRET_USE_ANSWERS), so a choice it cannot make here stays
     /// drawn and says where to make it instead of vanishing.
-    public func choice(_ pass: String?, for use: PhoneApprovals.Use) -> Choice {
-        switch pass?.split(separator: ":", maxSplits: 1).first {
+    public func choice(_ pass: String?, for use: PhoneApprovals.Use?) -> Choice {
+        let answer = Self.answer(pass)
+        guard let use else { return answer == "deny" ? .deny : .reading }
+        switch answer {
         case "deny": return .deny
         case "allow-once": return allows(use) ? .allow : .setUpFirst
         case "allow-task" where approvals?.formats?.contains(PhoneDecision.taskFormat) == true:
             return allows(use) ? .allowTask : .setUpFirst
+        case "allow-give": return allows(use) ? .allowGive : .setUpFirst
         default: return .onComputer
         }
     }
 
-    /// The home's Secrets changed, or contact came back: every notice starts a read of its own, and only the newest
-    /// read's answer stands (`reading`), so changes that arrive together end at the home's last answer (INF-4168).
-    func changed() {
-        rereading = Task { await read() }
+    /// What a press on a use card's choice does now (`press`).
+    public enum Press: Equatable {
+        /// Sends nothing and says why, or says nothing where the card already does.
+        case says(String?)
+        /// Goes as the card's own choice, as on any card.
+        case asCard
+        case decides(Choice, PhoneApprovals.Use)
     }
 
-    /// Reads the home's answer again. A home without phone approvals refuses the read, and the phone shows none.
+    /// What a press does by the list as it stands now, never waited for: an Allow answers only a use the list names on
+    /// this card, and Not now before that, or on a shared card, goes as the card's own choice.
+    public func press(_ pass: String?, card: String, answers: [PhoneJSON], computer: String) -> Press {
+        let named = named(card: card, answers: answers), choice = choice(pass, for: named)
+        switch choice {
+        case .deny:
+            guard let named, !shares(card: card) else { return .asCard }
+            return .decides(choice, named)
+        case .setUpFirst, .onComputer, .reading: return .says(choice.notice(computer: computer, approvers: approvals?.approvers))
+        case .allow, .allowTask, .allowGive:
+            guard let use = use(card: card, answers: answers) else { return .says(PhoneMessages.secretsRowsNoneTicked()) }
+            return .decides(choice, use)
+        }
+    }
+
+    /// Whether a choice draws as a small link beside the note, apart from the choices made here: one only a computer
+    /// makes, and while the list is still read, one that usually is, so the choices keep their places as it lands.
+    public nonisolated static func aside(_ choice: Choice, pass: String?) -> Bool {
+        choice == .onComputer || choice == .reading && !["allow-once", "allow-task", "allow-give"].contains(answer(pass))
+    }
+
+    /// The home's Secrets changed, or contact came back: every notice starts a read of its own, up to `readsAtOnce`, and
+    /// the last-asked read to answer stands, so changes that arrive together end at the home's last answer (INF-4168).
+    func changed() {
+        rereading = Task {
+            if out < Self.readsAtOnce { await read() } else { changedSince = true }
+        }
+    }
+
+    /// Reads the list unless a read is out or due: a card just shown whose use the list does not name asks for it.
+    public func look() {
+        if out == 0, again == nil { changed() }
+    }
+
+    /// The most reads out at once for changes. A home slower than its changes would otherwise be asked for one more list
+    /// at every change; a change past this many is read once one of them ends.
+    static let readsAtOnce = 4
+    /// The longest wait before the list is read again after a failure, or while it does not name a card on the stage.
+    static let longestPause = 60
+
+    /// Reads the home's answer again, and returns once a list asked for after the call landed or failed, however many are
+    /// out: a press that awaits it goes by the home's answer now. A failed read leaves the last list standing, whose uses
+    /// the home still checks one by one as they are decided. A home without phone approvals refuses every read, and the
+    /// phone shows none.
     /// When the person turned this phone's switch on at the computer (INF-1690 piece 4), the phone offers its key
     /// at once, as its own switch does: the computer then shows the code to compare, and nothing is enrolled until
     /// the person confirms there. A key the home holds without knowing which paired phone it belongs to is offered
     /// again so the home can link it, through the same comparison. A damaged record waits for the person's choice.
     public func read() async {
         if !loaded { loadKept() }
-        reading += 1
-        let current = reading
+        again?.cancel(); again = nil
+        asked += 1; out += 1
+        let mine = asked
+        var reachable = true
         do {
             let answer = try await session.request(.secretApprovals, args: [["device": key?.device ?? Self.unenrolled]], as: PhoneApprovals.self)
-            guard current == reading else { return }
-            approvals = answer
-            if answer.asked == true, !busy, [.none, .replaced, .enrolled].contains(standing) {
+            // An answer overtaken by one asked later is older news; one a later read has yet to answer still stands, or
+            // changes that come faster than the home answers would keep every list from landing.
+            if land(answer, asked: mine), answer.asked == true, !busy, [.none, .replaced, .enrolled].contains(standing) {
                 asking = Task { await self.setUp(label: self.label) }
             }
-        } catch {
-            if current == reading { approvals = nil }
+        } catch PhoneError.unavailable { reachable = false } catch { missed = max(missed, mine) }
+        out -= 1
+        if changedSince { changedSince = false; changed(); return }
+        // Out of reach nothing can be asked, and the next reach reads again. Otherwise the last list that landed stands,
+        // and the phone asks again without waiting for a change.
+        guard reachable, out == 0 else { return }
+        if missed > landed || session.useCards.contains(where: { named(card: $0) == nil }) { readLater() } else { tries = 0 }
+    }
+
+    private func land(_ answer: PhoneApprovals, asked mine: Int) -> Bool {
+        guard mine > landed else { return false }
+        landed = mine
+        approvals = answer
+        return true
+    }
+
+    private func readLater() {
+        let wait = Duration.seconds(min(Self.longestPause, 2 << min(tries, 5)))
+        tries += 1
+        again = Task { [weak self, pause] in
+            guard (try? await pause(wait)) != nil, !Task.isCancelled, let self else { return }
+            self.again = nil
+            await self.read()
         }
     }
 
@@ -317,9 +444,21 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
         do { try await offer(label: label) } catch { problem = error.localizedDescription }
     }
 
+    /// Whether the computer takes a keyring password from a phone (`PhoneContract.keyringFromPhone`).
+    var homeTakesKeyring: Bool { session.homeTakesKeyring }
+    var computerName: String { session.computerName }
+
+    private struct KeyringAnswer: Decodable, Sendable { let answer: String }
+    /// The one request that carries a keyring password, sent only by `openKeyring` after its confirmation.
+    func sendKeyring(_ password: String, create: Bool) async throws -> String {
+        try await session.request(.secretKeyring, args: [["value": password, "create": create]], as: KeyringAnswer.self).answer
+    }
+
     private func offer(label: String) async throws {
         guard let key else { return }
-        approvals = try await session.request(.secretEnroll, args: [["device": key.device, "label": label, "key": key.publicKey]], as: PhoneApprovals.self)
+        asked += 1
+        let mine = asked
+        _ = land(try await session.request(.secretEnroll, args: [["device": key.device, "label": label, "key": key.publicKey]], as: PhoneApprovals.self), asked: mine)
     }
 
     /// Reads the kept key. A damaged record is its own state and is kept as it is; any other failure is a
@@ -340,8 +479,9 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
     public enum Outcome: Equatable {
         case accepted, stillWaiting, refused(String)
 
-        /// A receipt is not acceptance of a different choice, nor permission to repeat an uncertain use.
-        init(state: String, allowing: Bool) {
+        /// A receipt is not acceptance of a different choice, nor permission to repeat an uncertain use. `computer`
+        /// names the computer that sent the receipt.
+        init(state: String, allowing: Bool, computer: String) {
             if (allowing && ["executing", "completed"].contains(state)) || (!allowing && state == "denied") {
                 self = .accepted
             } else if state == "waiting" {
@@ -354,7 +494,7 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
                 case "denied": words = PhoneMessages.phoneSecretsRefusedDenied()
                 case "cancelled", "invalidated": words = PhoneMessages.phoneSecretsRefusedGone()
                 case "executing", "completed": words = PhoneMessages.phoneSecretsRefusedStarted()
-                default: words = PhoneMessages.phoneSecretsRefusedUnknown()
+                default: words = PhoneMessages.phoneSecretsRefusedUnknown(computer: computer)
                 }
                 self = .refused(words)
             }
@@ -363,12 +503,12 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
 
     /// Allows one use: the person confirms now, and the signature covers this home, request, digest,
     /// challenge, expiry and decision. Nothing is sent when the confirmation fails.
-    public func allow(_ use: PhoneApprovals.Use) async throws -> Outcome {
+    public func allow(_ use: PhoneApprovals.Use, reason: String? = nil) async throws -> Outcome {
         guard let key, standing == .enrolled, let enrolled = approvals?.device, let home = approvals?.home, let nonce = use.nonce
         else { throw PhoneError.refused(PhoneMessages.phoneSecretsTurnOnFirst()) }
         let message = PhoneDecision.message(home: home, device: key.device, generation: enrolled.generation,
             request: use.request, digest: use.digest, nonce: nonce, expires: use.expires)
-        let signature = try await key.sign(message, reason: use.giving)
+        let signature = try await key.sign(message, reason: reason ?? use.giving)
         return try await decide(["kind": "allow", "request": use.request, "device": key.device,
             "generation": enrolled.generation, "nonce": nonce, "signature": signature])
     }
@@ -412,13 +552,13 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
         return try await decide(choice, use)
     }
 
-    /// Decides one use by a choice the phone makes itself: Only this time signs and Not now refuses. A choice made
-    /// elsewhere sends nothing.
+    /// Decides one use by a choice the phone makes itself: Only this time and a give's Allow sign and Not now
+    /// refuses. A choice made elsewhere sends nothing.
     public func decide(_ choice: Choice, _ use: PhoneApprovals.Use) async throws -> Outcome {
         switch choice {
-        case .allow: return try await allow(use)
+        case .allow, .allowGive: return try await allow(use, reason: choice.question(use))
         case .deny: return try await deny(use)
-        case .setUpFirst, .onComputer, .allowTask: throw PhoneError.refused(PhoneMessages.phoneSecretsTurnOnFirst())
+        case .setUpFirst, .onComputer, .allowTask, .reading: throw PhoneError.refused(PhoneMessages.phoneSecretsTurnOnFirst())
         }
     }
 
@@ -430,8 +570,9 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
     private func decide(_ decision: [String: Any]) async throws -> Outcome {
         struct Decided: Decodable { let state: String }
         let decided = try await session.request(.secretDecide, args: [decision], as: Decided.self)
-        await read()
-        return Outcome(state: decided.state, allowing: decision["kind"] as? String != "deny")
+        // The answer to the press never waits on the next list, which may take the home minutes.
+        changed()
+        return Outcome(state: decided.state, allowing: decision["kind"] as? String != "deny", computer: session.computerName)
     }
 
     /// A device name no phone keeps, for reading before this phone has a key.
@@ -440,7 +581,14 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
 
 /// What this phone's approvals ask of the home: the session to the joined computer. Tests give a stand-in home.
 @MainActor protocol SecretsHome: AnyObject {
+    /// The computer's own name, which a receipt with no words of its own names.
+    var computerName: String { get }
+    /// The ids of the live cards that ask for uses of secrets.
+    var useCards: [String] { get }
+    var homeTakesKeyring: Bool { get }
     func request<T: Decodable & Sendable>(_ channel: PhoneRequest, args: [Any], as: T.Type) async throws -> T
 }
 
-extension ReadOnlySession: SecretsHome {}
+extension ReadOnlySession: SecretsHome {
+    var useCards: [String] { cards.filter(PhoneSecrets.asksUse).map(\.id) }
+}

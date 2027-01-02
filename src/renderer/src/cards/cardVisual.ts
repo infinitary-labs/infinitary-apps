@@ -1,12 +1,13 @@
 import { boundCommand, type KeyPress, keysOf, type MoveKey } from "@shared/keyboard";
 import { useEffect } from "react";
 import { create } from "zustand";
+import { coveredEdges } from "../design/cards/phoneCard";
 import { installedBindings, installedKeymap } from "../design/core/installedKeys";
 import { focusWithRing } from "../design/focus";
 import { controllerOf } from "../plugins/frames/frameFocus";
 import { offersPointAt } from "./annotationBridge";
+import { bodyReadingTop } from "./bodyReadingTop";
 import { bringIntoView, shownStageEntry } from "./cardFind";
-import { readingScrollTop } from "./cardKeys";
 import { CARD_BUTTONS, onCardButtons } from "./footerLift";
 
 /**
@@ -60,11 +61,29 @@ export function shownBodyFrame(): HTMLIFrameElement | null {
   const active = document.activeElement;
   if (active instanceof HTMLIFrameElement && entry.contains(active) && controllerOf(active))
     return active;
+  return cardBodyFrame(entry);
+}
+
+/** Whether a frame draws words of the card's body: a phone's card scrolls its footer's checks in the same scroller. */
+const inCardBody = (frame: HTMLIFrameElement): boolean =>
+  frame.closest("[data-card-body]") !== null && frame.closest("[data-card-foot]") === null;
+
+/** The frame drawing a shown entry's own body. */
+export function cardBodyFrame(entry: HTMLElement): HTMLIFrameElement | null {
+  return entry.closest("[inert]") ? null : bodyFrameOf(entry);
+}
+
+/** The same frame while the entry itself may be unseen, as behind the resting list. */
+export function bodyFrameOf(entry: HTMLElement): HTMLIFrameElement | null {
   // A frame kept mounted but unseen, such as the record's page under its Files
-  // tab, sits in an inert part and is no body on screen.
+  // tab, sits in an inert part of its entry and is no body on screen.
   const body = Array.from(
     entry.querySelectorAll<HTMLIFrameElement>("[data-card-body] iframe"),
-  ).find((frame) => !frame.closest("[inert]"));
+  ).find((frame) => {
+    if (!inCardBody(frame)) return false;
+    const inert = frame.closest("[inert]");
+    return !inert || inert.contains(entry);
+  });
   return body && controllerOf(body) ? body : null;
 }
 
@@ -78,8 +97,9 @@ function sightIn(frame: HTMLIFrameElement): { top: number; page: number } {
     const overflow = getComputedStyle(at).overflowY;
     if (overflow !== "auto" && overflow !== "scroll" && overflow !== "hidden") continue;
     const box = at.getBoundingClientRect();
-    top = Math.max(top, box.top + at.clientTop);
-    bottom = Math.min(bottom, box.top + at.clientTop + at.clientHeight);
+    const covered = coveredEdges(at);
+    top = Math.max(top, box.top + at.clientTop + covered.above);
+    bottom = Math.min(bottom, box.top + at.clientTop + at.clientHeight - covered.below);
   }
   return {
     top: Math.max(0, (top - rect.top) / (scale || 1)),
@@ -146,12 +166,19 @@ function attachVisualHandlers(
 ): void {
   const controller = controllerOf(frame);
   if (!controller) return;
+  const ended = () => {
+    if (pendingRequest?.frame === frame) clearPendingRequest();
+    if (useCardVisual.getState().frame === frame) {
+      useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
+    }
+  };
   controller.update({
-    onVisualExit: () => {
-      if (pendingRequest?.frame === frame) clearPendingRequest();
-      if (useCardVisual.getState().frame === frame) {
-        useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
-      }
+    onVisualExit: ended,
+    // A body drawn again, as a theme change can draw it, starts with no mode and no words selected. The frame's own
+    // `load` event is no sign of that: it waits for every picture, so it can come after the cursor was placed.
+    onVisualGone: () => {
+      if (typingFromCursor === frame) typingFromCursor = null;
+      ended();
     },
     onVisualMoved: (box) => {
       const entry = shownStageEntry();
@@ -231,18 +258,6 @@ function attachVisualHandlers(
       }
     },
   });
-  // A body drawn again, as a theme change can draw it, starts with no mode and no words selected.
-  frame.addEventListener(
-    "load",
-    () => {
-      if (pendingRequest?.frame === frame) clearPendingRequest();
-      if (typingFromCursor === frame) typingFromCursor = null;
-      if (useCardVisual.getState().frame === frame) {
-        useCardVisual.setState({ frame: null, mode: "off", options: 0, onField: false });
-      }
-    },
-    { once: true },
-  );
 }
 
 /**
@@ -260,7 +275,7 @@ export function startCardCursor(initialMove?: string): void {
   const cardId = entry.getAttribute("data-stage-entry-id") ?? "";
   const vim = vimModeEnabled();
   const defaultCursor = isVimCursorDefault();
-  const annotate = !!frame.closest("[data-card-body]") && offersPointAt(cardId);
+  const annotate = inCardBody(frame) && offersPointAt(cardId);
   attachVisualHandlers(frame, vim, defaultCursor, annotate);
   const bodyEl = entry.querySelector<HTMLElement>("[data-card-body]");
   if (document.activeElement !== entry && document.activeElement !== bodyEl) {
@@ -275,12 +290,14 @@ export function startCardCursor(initialMove?: string): void {
     options: 0,
     onField: false,
   });
-  requestCursor(frame);
-  controller.visual({
-    mode: "cursor",
-    vim,
-    ...sightIn(frame),
-    ...(initialMove ? { initialMove } : {}),
+  controller.visual(() => {
+    requestCursor(frame);
+    return {
+      mode: "cursor",
+      vim,
+      ...sightIn(frame),
+      ...(initialMove ? { initialMove } : {}),
+    };
   });
 }
 
@@ -297,7 +314,7 @@ export function startCardCursorAtWordsEnd(frame: HTMLIFrameElement | null): bool
   const cardId = entry.getAttribute("data-stage-entry-id") ?? "";
   const vim = vimModeEnabled();
   const defaultCursor = isVimCursorDefault();
-  const annotate = !!frame.closest("[data-card-body]") && offersPointAt(cardId);
+  const annotate = inCardBody(frame) && offersPointAt(cardId);
   attachVisualHandlers(frame, vim, defaultCursor, annotate);
   const bodyEl = entry.querySelector<HTMLElement>("[data-card-body]");
   if (document.activeElement !== entry && document.activeElement !== bodyEl) {
@@ -312,12 +329,9 @@ export function startCardCursorAtWordsEnd(frame: HTMLIFrameElement | null): bool
     options: 0,
     onField: false,
   });
-  requestCursor(frame);
-  controller.visual({
-    mode: "cursor",
-    vim,
-    atWordsEnd: true,
-    ...sightIn(frame),
+  controller.visual(() => {
+    requestCursor(frame);
+    return { mode: "cursor", vim, atWordsEnd: true, ...sightIn(frame) };
   });
   return true;
 }
@@ -330,7 +344,9 @@ export function startCardCursorAtWordsEnd(frame: HTMLIFrameElement | null): bool
 export function selectCardWords(): void {
   const state = useCardVisual.getState();
   if (state.frame && state.mode === "visual") {
-    if (state.frame.isConnected) {
+    if (controllerOf(state.frame)?.visualWaits()) {
+      startCardCursor();
+    } else if (state.frame.isConnected) {
       requestCursor(state.frame, ["card"], true);
       controllerOf(state.frame)?.visual({ leaveToCursor: true });
     } else {
@@ -347,7 +363,7 @@ export function selectCardWords(): void {
   const cardId = shownStageEntry()?.getAttribute("data-stage-entry-id") ?? "";
   const vim = vimModeEnabled();
   const defaultCursor = isVimCursorDefault();
-  const annotate = !!frame.closest("[data-card-body]") && offersPointAt(cardId);
+  const annotate = inCardBody(frame) && offersPointAt(cardId);
   attachVisualHandlers(frame, vim, defaultCursor, annotate);
   useCardVisual.setState({
     frame,
@@ -359,8 +375,10 @@ export function selectCardWords(): void {
     onField: false,
   });
   if (document.activeElement !== frame) frame.focus({ preventScroll: true });
-  requestCursor(frame, ["frame"], true);
-  controller.visual({ mode: "visual", vim, ...sightIn(frame) });
+  controller.visual(() => {
+    requestCursor(frame, ["frame"], true);
+    return { mode: "visual", vim, ...sightIn(frame) };
+  });
 }
 
 /** Ends cursor or visual mode with its selection cleared. */
@@ -396,7 +414,7 @@ export function stepCardCursorQuestion(step: 1 | -1): boolean {
   const defaultCursor = isVimCursorDefault();
   const cardId = entry.getAttribute("data-stage-entry-id") ?? "";
   const vim = vimModeEnabled();
-  const annotate = !!frame.closest("[data-card-body]") && offersPointAt(cardId);
+  const annotate = inCardBody(frame) && offersPointAt(cardId);
   attachVisualHandlers(frame, vim, defaultCursor, annotate);
   requestCursor(frame, onButtons ? ["card"] : ["buttons"], true);
   controller.cursorQuestion({ step, fromButtons: !!onButtons, ...sightIn(frame) });
@@ -425,11 +443,7 @@ function scrollBodyAndCarry(
 ): boolean {
   const body = entry.querySelector<HTMLElement>("[data-card-body]");
   if (!body) return false;
-  const top = readingScrollTop(key, shift, {
-    top: body.scrollTop,
-    height: body.clientHeight,
-    scrollHeight: body.scrollHeight,
-  });
+  const top = bodyReadingTop(body, key, shift);
   if (top === null) return false;
   body.scrollTo({ top });
   if (carry) {
@@ -662,7 +676,8 @@ export function useCardVisualStage(entryKey: string | undefined): void {
         clearPendingRequest();
       }
       const { frame, mode } = useCardVisual.getState();
-      if (!frame || mode !== "cursor") return;
+      // Selected words end with their page's own focus, which a page still loading has yet to take.
+      if (!frame || (mode !== "cursor" && !controllerOf(frame)?.visualWaits())) return;
       if (!entry || !(target instanceof Node)) {
         endCardVisual();
         return;

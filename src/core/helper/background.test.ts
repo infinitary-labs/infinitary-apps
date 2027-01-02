@@ -23,17 +23,22 @@ import {
 } from "../storage/moveLock";
 import {
   agentProbe,
+  agentRunExit,
   type BackgroundContext,
+  bootUnit,
+  forgetInstalled,
   moveInBackground,
   pauseNewerWork,
   readInstalled,
   retireStrays,
   serviceLabel,
   servicePlist,
+  serviceUnit,
   startInBackground,
   stopInBackground,
   writeInstalled,
 } from "./background";
+import { takeUpCarriedProxy } from "./carriedProxy";
 import { lockFolder } from "./lock";
 import { RUN_STOP_FILE } from "./windowsTask";
 
@@ -101,6 +106,29 @@ describe("running in the background", () => {
     expect(plist).toContain("<key>RunAtLoad</key>\n\t<true/>");
     expect(plist).not.toContain("EnvironmentVariables");
     expect(readInstalled(ctx.dataDir)).toEqual({ service: { label, file }, app: null });
+  });
+
+  // infinitary-labs/infinitary-apps#2149: work started by a join had none of the joining app's proxy.
+  it("runs with the proxy its join was started with, which an update keeps and leaving the home lets go", async () => {
+    const { ctx } = context();
+    const HTTPS_PROXY = "http://dev:s3cret@proxy.example.com:8080";
+    const used = async () => {
+      const env: NodeJS.ProcessEnv = {};
+      await takeUpCarriedProxy(ctx.dataDir, env);
+      return env.HTTPS_PROXY;
+    };
+    const start = { launcher: LAUNCHER, env: {}, app: null };
+    await startInBackground(ctx, { ...start, proxy: { HTTPS_PROXY } });
+    expect(await used()).toBe(HTTPS_PROXY);
+    const { service } = readInstalled(ctx.dataDir);
+    expect(readFileSync(service?.file ?? "", "utf8")).not.toContain("s3cret");
+    await startInBackground(ctx, start);
+    expect(await used()).toBe(HTTPS_PROXY);
+    await startInBackground(ctx, { ...start, proxy: {} });
+    expect(await used()).toBeUndefined();
+    await startInBackground(ctx, { ...start, proxy: { HTTPS_PROXY } });
+    forgetInstalled(ctx.dataDir);
+    expect(await used()).toBeUndefined();
   });
 
   // INF-247 and the captain on INF-255 ("Keep low priority for another user
@@ -269,6 +297,44 @@ describe("running in the background", () => {
   });
 });
 
+// #480 (INF-11789's plan, part 1): when the kernel's out-of-memory killer stopped one task
+// program, systemd's default policy stopped the whole user service, the app's run with it.
+describe("a Linux user service after the system stops one of its programs", () => {
+  it("keeps the run and the work service running", () => {
+    const serviceLines = (unit: string) =>
+      unit.split("[Service]\n")[1]?.split("\n\n")[0]?.split("\n") ?? [];
+    for (const unit of [
+      bootUnit({ launcher: LAUNCHER, env: {} }),
+      serviceUnit({ launcher: LAUNCHER, dataDir: "/d", env: {} }),
+    ]) {
+      expect(serviceLines(unit)).toContain("OOMPolicy=continue");
+    }
+  });
+});
+
+// INF-13276: launchd started a run its own agent started again ten seconds after every refusal
+// only a person clears, which the Linux unit spares (`RestartPreventExitStatus`).
+describe("the code a run its own agent started exits with", () => {
+  const asked = async () => ({ ok: true, output: "" });
+  const launchd = { launchctl: asked };
+  const systemd = { systemctl: asked, configHome: "/home/u/.config" };
+  const taskScheduler = { schtasks: asked, account: "u" };
+
+  it("ends a refused folder or a settings file to fix with 0 under launchd, which leaves a clean end", () => {
+    expect(agentRunExit(65, launchd)).toBe(0);
+    expect(agentRunExit(78, launchd)).toBe(0);
+  });
+
+  it("keeps every other end's code under launchd, so an update and a failure still start again", () => {
+    for (const code of [0, 1, 2, 75]) expect(agentRunExit(code, launchd)).toBe(code);
+  });
+
+  it("keeps the code where the service manager spares it itself or starts nothing again", () => {
+    for (const manager of [systemd, taskScheduler, null])
+      for (const code of [1, 65, 75, 78]) expect(agentRunExit(code, manager)).toBe(code);
+  });
+});
+
 /**
  * The Infinitary rename (FI3-1780 step 2): an agent kept under the other
  * app's label moves to this app's own in one step. The new one is set up and
@@ -296,6 +362,8 @@ describe("running in the background on Windows", () => {
       account: "DESKTOP-7Q2\\ada",
       schtasks: async (args) => {
         asked.push([...args]);
+        // The program the task starts takes the work folder, as the work's run does.
+        if (args[0] === "/Run") lockFolder(ctx.dataDir);
         return { ok: true, output: "SUCCESS" };
       },
     };

@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import type { CrewLabels } from "@shared/preferences";
 import { type TaskFacts, taskFactsOf } from "@shared/taskFacts";
 import type { ProjectView, TaskBoard, TaskDetail, TaskView } from "@shared/tasks";
@@ -59,20 +60,22 @@ export function useBoardTasks(): readonly TaskView[] {
   return useBoardRows() ?? NO_ROWS;
 }
 
-/** The board's open rows, or null until the board is first read. */
-export function useBoardRows(): readonly TaskView[] | null {
+/** The board's open rows, or null until the board is first read; `wanted` false reads none. */
+export function useBoardRows(wanted = true): readonly TaskView[] | null {
   const [tasks, setTasks] = useState<readonly TaskView[] | null>(null);
   useEffect(
     () =>
-      appReadExecutor().subscribe(
-        "tasks.board",
-        { closed: false },
-        {
-          onValue: (value) => setTasks((value as TaskBoard).tasks),
-          onError: () => {},
-        },
-      ),
-    [],
+      wanted
+        ? appReadExecutor().subscribe(
+            "tasks.board",
+            { closed: false },
+            {
+              onValue: (value) => setTasks((value as TaskBoard).tasks),
+              onError: () => {},
+            },
+          )
+        : undefined,
+    [wanted],
   );
   return tasks;
 }
@@ -103,19 +106,27 @@ function inOrbit(task: Pick<TaskView, "kind" | "status">): boolean {
 /**
  * Each crewmate's label for a choice other than Off: its model, or its task's
  * key or short title (`taskShortTitle`), which a task has from its arrival.
+ * A reviewer's short title names its builder's, since the host titles a review
+ * itself from `Review: ` and the builder's title, whose first three words say
+ * little (INF-15093); with its builder off the board it keeps its own.
  */
 export function crewLabelNames(
   tasks: readonly Pick<
     TaskView,
-    "id" | "kind" | "status" | "model" | "key" | "title" | "shortTitle"
+    "id" | "kind" | "status" | "model" | "key" | "title" | "shortTitle" | "reviewOf"
   >[],
   labels: Exclude<CrewLabels, "off">,
   modelName: (model: string) => string,
 ): Readonly<Record<string, string>> {
   if (labels === "model") return crewModelNames(tasks, modelName);
+  const byId = new Map(tasks.map((task) => [task.id, task]));
+  const shortTitle = (task: (typeof tasks)[number]) => {
+    const builder = task.reviewOf ? byId.get(task.reviewOf) : undefined;
+    return builder ? m.crewLabelReview({ name: taskShortTitle(builder) }) : taskShortTitle(task);
+  };
   return Object.fromEntries(
     tasks.flatMap((task) =>
-      inOrbit(task) ? [[task.id, labels === "key" ? task.key : taskShortTitle(task)]] : [],
+      inOrbit(task) ? [[task.id, labels === "key" ? task.key : shortTitle(task)]] : [],
     ),
   );
 }

@@ -91,7 +91,13 @@ export async function arrange(options: { shape?: WorkShape } = {}) {
     host: "github.com",
     place: "GitHub",
     hasChecks: true,
-    attachments: { destination: async () => ({ ...destination }), upload },
+    attachments: {
+      destination: async () => ({ ...destination }),
+      upload,
+      download: async () => {
+        throw new Error("No download expected");
+      },
+    },
     branchHead: async () => head,
     changeFor: async () => (change ? { ...change } : null),
     openChange: open,
@@ -104,7 +110,7 @@ export async function arrange(options: { shape?: WorkShape } = {}) {
     label: () => "#1",
     url: (value) => value.url,
   };
-  const draft: ChangePresentationDraft = {
+  const draft: ChangePresentationDraft & Required<Pick<ChangePresentationDraft, "views">> = {
     title: "feat: share the change story",
     base: HEAD,
     head: HEAD,

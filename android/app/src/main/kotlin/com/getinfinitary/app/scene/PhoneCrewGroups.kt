@@ -1,17 +1,23 @@
 package com.getinfinitary.app.scene
 
 import com.getinfinitary.kit.PhoneComputerPresence
+import com.getinfinitary.kit.PhoneContract
+import com.getinfinitary.kit.PhoneTask
 
 /**
- * Grouping the crew animation by project (docs/crew-orbits.md, "Grouping by project"), while the computer's Appearance
- * groups it so: a port of the desktop's src/renderer/src/character/crew/crewGroups.ts (`groupPlanOf`, `groupOf`),
- * replayed against that rule's own readings in PhoneCrewGroupsTest.
+ * Grouping the crew animation (docs/crew-orbits.md, "Grouping the crew"), by project or not at all as this phone's
+ * Appearance chooses (`PhoneAppearance`): a port of the desktop's src/renderer/src/character/crew/crewGroups.ts
+ * (`groupPlanOf`, `groupOf`), replayed against that rule's own readings in PhoneCrewGroupsTest.
  *
- * - A crewmate whose computer is away (out of reach, or not known to be in reach) stays in that computer's frozen group.
- * - The built-in projects, Scratch and the app's own workspace, always sit with the first mate.
+ * - A crewmate whose computer is away (out of reach, or not known to be in reach) stays in that computer's frozen group,
+ *   whatever the grouping.
+ * - With no grouping, every other crewmate sits with the first mate.
+ * - By project, the built-in projects, Scratch and the app's own workspace, always sit with the first mate.
  * - So does the middle project: the only project of the person's own with crew, else the phone's project focus, else none.
  * - Every other crewmate sits in its project's group.
  * - A crewmate whose project the board does not name yet keeps its computer's group.
+ * - A crewmate in a cloud sandbox has its provider's group in its computer's place, and is never away: the first mate's
+ *   computer reports it.
  */
 object PhoneCrewGroups {
     const val HOME = "home"
@@ -19,21 +25,37 @@ object PhoneCrewGroups {
     /** A project group's id is this, then the project's id: never a computer's id. */
     const val PREFIX = "project:"
 
+    /** A cloud sandbox provider's group is this, then the provider's id: never a computer's id. */
+    const val CLOUD_PREFIX = "cloud:"
+
     data class Project(val id: String, val name: String, val builtIn: Boolean)
     data class Crew(val id: String, val computer: String, val away: Boolean)
     data class Group(val id: String, val name: String)
+
+    /** Every provider's group and its name, in the order Settings lists the providers. */
+    val providers: List<Group> = PhoneContract.cloudProviders.map { (id, name) -> Group(CLOUD_PREFIX + id, name) }
+
+    /** The group of the provider a task's row names; null for none, and for one only a newer computer knows. */
+    fun cloudGroup(sandbox: PhoneTask.Sandbox?): String? = sandbox?.name?.let { CLOUD_PREFIX + sandbox.provider }
+
     data class Plan(
         /** The project that orbits the first mate at full size, or none. */
         val middle: String?,
         /** The project groups that hold crew, in the board's order. */
         val groups: List<Group>,
+        /** Every crewmate in reach sits with the first mate (`none`), or each by its project. */
+        val none: Boolean = false,
     )
 
     /** Scratch (no repository) or the app's own workspace (a `personal` repository), as the desktop's `builtInProject`. */
     fun builtIn(project: SceneBoard.Project): Boolean = !project.repo || project.repoKind == "personal"
 
-    /** The plan for this roster, or null for grouping by computer: the switch is off, or the board names no projects. */
+    /**
+     * The plan for this roster, or null for grouping by computer: the choice is by computer, or by project while the
+     * board names no projects. No grouping needs no board.
+     */
     fun plan(grouping: String, projects: List<Project>, projectOf: (String) -> String?, focus: String?, crew: List<Crew>): Plan? {
+        if (grouping == "none") return Plan(null, emptyList(), none = true)
         if (grouping != "project" || projects.isEmpty()) return null
         val byId = LinkedHashMap<String, Project>(); for (p in projects) byId.putIfAbsent(p.id, p)
         val own = HashSet<String>()
@@ -46,9 +68,10 @@ object PhoneCrewGroups {
         return Plan(middle, projects.filter { it.id in own && it.id != middle }.map { Group(PREFIX + it.id, it.name) })
     }
 
-    /** The group a crewmate sits in under `plan`; a project the board does not name keeps its computer. */
+    /** The group a crewmate sits in under `plan`; by project, a project the board does not name keeps its computer. */
     fun group(plan: Plan, projects: List<Project>, projectOf: (String) -> String?, member: Crew): String {
         if (member.away) return member.computer
+        if (plan.none) return HOME
         val project = projects.firstOrNull { it.id == projectOf(member.id) } ?: return member.computer
         return if (project.builtIn || project.id == plan.middle) HOME else PREFIX + project.id
     }
@@ -62,7 +85,7 @@ object PhoneCrewGroups {
         val projectOf = HashMap<String, String>(); for (task in tasks) projectOf.putIfAbsent(task.id, task.projectId)
         val crew = tasks.map { task ->
             val computer = PhoneSceneRoster.computerID(task)
-            Crew(task.id, computer, computer != HOME && presence.firstOrNull { it.id == computer }?.inReach != true)
+            Crew(task.id, computer, computer != HOME && !computer.startsWith(CLOUD_PREFIX) && presence.firstOrNull { it.id == computer }?.inReach != true)
         }
         val plan = plan(grouping, projects, { projectOf[it] }, focus, crew) ?: return null
         val groups = LinkedHashMap<String, String>()

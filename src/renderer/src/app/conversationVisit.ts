@@ -1,5 +1,7 @@
 import type { ConversationRound } from "@shared/conversation";
+import { create } from "zustand";
 import { forgetReadingPlace } from "../cards/cardReadingPlace";
+import type { ConversationView } from "./stack";
 
 /**
  * One visit to the conversation, kept while it stays open (INF-6364's
@@ -17,6 +19,8 @@ export type ConversationLoaded = {
   fallback: boolean;
   /** The project focus the rounds were read for; null is every project. */
   focus: string | null;
+  /** The home's count of messages as the newest page was asked for (`homeTurnOf`): later ones are not in it. */
+  seq: number;
 };
 
 export type ConversationVisit = {
@@ -25,6 +29,15 @@ export type ConversationVisit = {
   /** Each drawn round's measured height by its id, so the kept place lands on the same round. */
   heights?: Map<string, number>;
 };
+
+/**
+ * Which view the conversation being read shows, or null while none is on
+ * screen, as it says itself: the third column always stands, so the window
+ * may hold no conversation entry to read it from.
+ */
+export const useConversationReads = create<{ view: ConversationView | null }>(() => ({
+  view: null,
+}));
 
 let visit: ConversationVisit | null = null;
 

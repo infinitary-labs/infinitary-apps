@@ -18,8 +18,9 @@ data class PhonePanel(
     val id: String,
     /** "personal" for the captain's own, "installed" for an added plugin's, "app" for one of the app's own. */
     val source: String,
-    /** An added plugin's name, the header's owner word; null for the captain's own. */
+    /** An added plugin's name, or a project panel's project's, the header's owner word; null for the captain's own. */
     val by: String?,
+    /** The title the computer serves, its manifest's English for one of the app's own; the app shows `shownTitle`. */
     val title: String,
     val placement: Placement,
     val order: Int,
@@ -46,9 +47,19 @@ data class PhonePanel(
     val header: List<PhonePanelHeaderButton>,
     /** The settings its grant names, from the captain's panel list and the app panel list alike. */
     val actions: List<String>,
+    /** A panel from a project's own folder (docs/project-files.md, "Panels"); an older computer sends none. */
+    val project: Project? = null,
+    /** A newer version of a project's panel asks to read or do more: the mark offers Allow. */
+    val asksMore: Boolean = false,
+    /**
+     * The captain has pressed in its page before, on the computer or a phone (docs/live-prototype-security.md, "Sound"):
+     * its pages may start sound with no tap of their own. An older computer sends none.
+     */
+    val pressed: Boolean = false,
 ) {
     data class Placement(val x: String, val y: String)
     data class Paused(val asked: Boolean)
+    data class Project(val id: String, val name: String)
 
     /** An integration call that waits on the captain's approval card ("asking") or that they turned down ("declined"). */
     data class IntegrationAsk(val integration: String, val place: String, val action: String, val label: String, val state: String)
@@ -60,6 +71,18 @@ data class PhonePanel(
         val since: String, val tries: Int, val answer: String, val asked: Boolean,
     )
 
+    /** Its page can change what the phone shows while nobody sees it: it says whether it shows, or puts a card on Home. */
+    val actsOutOfSight: Boolean get() = ownPresence || cardViews.isNotEmpty()
+
+    /**
+     * Whether its page has a use for this push: one of the reads it declares hears it ([PhonePanelRequest.readPushes]), or
+     * it is a change to the panel's own store. A page is handed no other.
+     */
+    fun hears(push: PhonePanelPush): Boolean {
+        if (push.channel == PhonePanelPush.STORE) return push.payload["extensionId"].text == id
+        return (if (sql.isEmpty()) reads else reads + "sql").any { push.channel in PhonePanelRequest.readPushes[it].orEmpty() }
+    }
+
     /** One of the app's own panels, whose files come from `inf:plugins:app-panel-files`. */
     val isApp: Boolean get() = source == PhoneAppPanelList.SOURCE
 
@@ -68,6 +91,12 @@ data class PhonePanel(
 
     /** The header's owner word: an added plugin's name; none for the captain's own or the app's own, as on the desktop. */
     val owner: String? get() = if (isApp) null else by
+
+    /**
+     * Its title as the app names it: one of the app's own in the app's language, as the desktop words it
+     * (`PhonePanelWords.appTitle`), or the computer's English for one this app has no words for; any other as served.
+     */
+    val shownTitle: String get() = if (isApp) PhonePanelWords.appTitle(id) ?: title else title
 
     /** What the status mark by its name says, most urgent first, as the desktop's `panelStatusSections` orders it. */
     val statusSections: List<PhonePanelStatus>
@@ -78,9 +107,24 @@ data class PhonePanel(
             if (asking.isNotEmpty()) add(PhonePanelStatus.Asking(asking))
             // Not while a task builds it, as the desktop's `framedCode` holds it back.
             if (paused != null && running != true) add(PhonePanelStatus.Paused(paused.asked))
+            if (asksMore && project != null) add(PhonePanelStatus.More(project.name))
             val declined = integrationAsks.filter { it.state == "declined" }
             if (declined.isNotEmpty()) add(PhonePanelStatus.Declined(declined))
         }
+
+    /**
+     * Its page is drawn with sound handed down, as the desktop draws a panel the captain has pressed in
+     * (docs/live-prototype-security.md, "Sound"): only a panel of the captain's own or one added, never one of its cards on
+     * Home, which keep the tap rule on every load, as the app's own panels do.
+     */
+    fun playsUntapped(card: Boolean): Boolean = pressed && !card && !isApp
+
+    /**
+     * The captain's tap in its page goes to the computer as the panel's press (`inf:plugins:pressed`): a panel of the
+     * captain's own or one added, not pressed in yet, on a computer that keeps presses (`panel-pressed-once`). A tap in one
+     * of its cards on Home or in one of the app's own panels is no press, as on the desktop.
+     */
+    fun sendsPress(card: Boolean, kept: Boolean): Boolean = kept && !pressed && !card && !isApp
 
     /**
      * The granted settings its page is handed: those that live with the first mate (`PhonePanelRequest.sharedChanges`),
@@ -88,8 +132,14 @@ data class PhonePanel(
      */
     fun grantedChanges(on: Boolean): List<String> = if (on) actions.filter { it in PhonePanelRequest.sharedChanges } else emptyList()
 
-    /** The header's buttons: one that puts up a card in both header states, one that asks the panel only while it shows its body. */
-    fun headerButtons(folded: Boolean): List<PhonePanelHeaderButton> = header.filter { !folded || it.emits != null }
+    /**
+     * The header's buttons: one that puts up a card in both header states, one that asks the panel only while it shows its
+     * body. One of the app's own is named in the app's language, as the desktop words it (`PhonePanelWords.appHeaderLabel`),
+     * or by the computer's English for one this app has no words for; any other panel's as served.
+     */
+    fun headerButtons(folded: Boolean): List<PhonePanelHeaderButton> = header.filter { !folded || it.emits != null }.map { button ->
+        if (isApp) PhonePanelWords.appHeaderLabel(id, button.id)?.let { button.copy(label = it) } ?: button else button
+    }
 
     companion object {
         /** One panel as the computer lists it, or null when a field the phone needs is missing or of another kind. */
@@ -134,6 +184,11 @@ data class PhonePanel(
                 } ?: emptyMap(),
                 header = fields["header"].list.map { PhonePanelHeaderButton.read(it) ?: return null },
                 actions = strings(fields["actions"]) ?: emptyList(),
+                project = fields["project"]?.takeUnless { it is JsonNull }?.let {
+                    Project(it["id"].text ?: return null, it["name"].text ?: return null)
+                },
+                asksMore = fields["asksMore"].bool == true,
+                pressed = fields["pressed"].bool == true,
             )
         }
 
@@ -148,6 +203,7 @@ sealed class PhonePanelStatus(val key: String, val tone: String) {
     data class Failing(val reads: List<PhonePanel.FailingRead>) : PhonePanelStatus("failing", "warn")
     data class Asking(val asks: List<PhonePanel.IntegrationAsk>) : PhonePanelStatus("asking", "captain")
     data class Paused(val asked: Boolean) : PhonePanelStatus("paused", "idle")
+    data class More(val project: String) : PhonePanelStatus("more", "captain")
     data class Declined(val asks: List<PhonePanel.IntegrationAsk>) : PhonePanelStatus("declined", "idle")
 }
 
@@ -174,12 +230,20 @@ data class PhonePanelHeaderButton(val id: String, val icon: String, val label: S
     }
 }
 
-/** The part of the computer's layout the phone reads: which panels its rails hide and where each one sits. */
+/**
+ * The part of the computer's layout the phone reads: which panels its rails hide, where each one sits and the projects
+ * each one shows in.
+ */
 data class PhonePanelLayout(
     val hiddenPanels: Map<String, Boolean> = emptyMap(),
     val placements: Map<String, PhonePanel.Placement> = emptyMap(),
     val panelOrder: List<String>? = null,
     val arrangement: Arrangement? = null,
+    /**
+     * Each panel's projects by panel id (docs/project-focus.md, "Panels and the focus"); a panel with no entry is on All
+     * projects, and so is every panel of a computer that sends none.
+     */
+    val panelProjects: Map<String, List<String>> = emptyMap(),
 ) {
     data class Side(val top: List<String>, val bottom: List<String>)
     data class Arrangement(val left: Side, val right: Side)
@@ -206,7 +270,10 @@ data class PhonePanelLayout(
             val arrangement = layout["arrangement"]?.takeUnless { it is JsonNull }?.let { value ->
                 Arrangement(side(value["left"]) ?: return null, side(value["right"]) ?: return null)
             }
-            return PhonePanelLayout(hidden, placements, order, arrangement)
+            val projects = layout["panelProjects"]?.takeUnless { it is JsonNull }?.let { value ->
+                (value as? JsonObject ?: return null).mapValues { (_, held) -> ids(held) ?: return null }
+            } ?: emptyMap()
+            return PhonePanelLayout(hidden, placements, order, arrangement, projects)
         }
     }
 }
@@ -256,6 +323,27 @@ object PhonePanelOrder {
         val byId = LinkedHashMap<String, PhonePanel>().apply { for (panel in drawable) putIfAbsent(panel.id, panel) }
         return column(layout, panels.map { Panel(it.id, it.placement, it.order) }).mapNotNull { byId[it] }
     }
+
+    /**
+     * The desktop's `panelShowsIn` (src/shared/panelProjects.ts): a panel not hidden shows with no focus, on All projects
+     * (no list), or when its list holds the focus. The focus is the held one (`PhoneProjectFocus.held`), so an archived or
+     * removed project's id in a list matches nothing.
+     */
+    fun showsIn(hidden: Boolean, projects: List<String>?, focus: String?): Boolean =
+        !hidden && (focus == null || projects == null || focus in projects)
+
+    /** The panels of [shown] the focus leaves in the column, in its order, as the computer's rails draw them under it. */
+    fun inFocus(shown: List<PhonePanel>, layout: PhonePanelLayout, focus: String?): List<PhonePanel> =
+        shown.filterNot { offForFocus(it.id, layout, focus) }
+
+    /**
+     * The desktop's `offForFocus`: the focus alone keeps the panel out of the column. One the computer hides is hidden,
+     * not off for the focus.
+     */
+    fun offForFocus(id: String, layout: PhonePanelLayout, focus: String?): Boolean {
+        val hidden = layout.hiddenPanels[id] == true
+        return !hidden && !showsIn(hidden, layout.panelProjects[id], focus)
+    }
 }
 
 /** The computer's panels as the phone holds them, decoded leniently so one panel the phone cannot read leaves the others. */
@@ -284,7 +372,18 @@ object PhoneAppPanelList {
 }
 
 /** One of the computer's pushes a panel's page hears (`PhonePanelRequest.pushes`). */
-data class PhonePanelPush(val channel: String, val payload: JsonElement)
+data class PhonePanelPush(val channel: String, val payload: JsonElement) {
+    /**
+     * The push as JSON, written once however many pages are handed it. A card list takes tens of milliseconds, so never on
+     * the UI thread ([PhonePanelHandover]).
+     */
+    internal val written: String by lazy { PhoneJson.write(PhoneJson.obj("channel" to JsonPrimitive(channel), "payload" to payload)) }
+
+    companion object {
+        /** The channel of a change to a panel's store, which names its panel (`extensionId`). */
+        internal const val STORE = "inf:plugins:db"
+    }
+}
 
 /** One file the phone serves a panel's frame: its bytes and the `sha256-<base64>` pin its import map carries. */
 class PhonePanelFile(val data: ByteArray, val integrity: String) {

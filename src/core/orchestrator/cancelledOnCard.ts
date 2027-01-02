@@ -1,27 +1,40 @@
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
+import type { ComputerMove } from "@shared/placement";
+import type { MoveAnswer } from "@shared/tasks";
 import { resolveFirstmateCardId } from "../pi/cardTool";
 import type { MergeAuthorization } from "../storage/taskRecordTypes";
 import type { TaskService } from "../tasks/taskService";
 import type { CardService } from "./cardService";
 import type { TaskMoves } from "./taskMoves";
 
-export type CancelledLineCards = Pick<CardService, "stored" | "replyAs">;
+export type CancelledLineCards = Pick<CardService, "stored" | "replyAs" | "thread">;
+
+/** The first mate's why on a card: written now, already the card's newest line, or neither. */
+export type CancelledLine = "written" | "stands" | undefined;
 
 /**
  * The first mate cancelled an effect the captain chose on a card: the app
  * writes the first mate's why in that card's thread as its own reply, open
  * or closed (a closed card's line is a dated clarification). The line is the
  * first mate's words, never the app's, so it reads in the language the first
- * mate writes in. Answers whether it was written.
+ * mate writes in. A why that is already the card's newest line, the first
+ * mate's same words, stands and is not written again: one turn cancelling
+ * five moves asked on one card with one why wrote five identical lines in
+ * under a second (INF-16619).
  */
 export function writeCancelledLine(
   cards: CancelledLineCards,
   cardId: string,
   why: string,
-): boolean {
+): CancelledLine {
   const id = cardId.trim();
-  if (!cards.stored(id)) return false;
-  return cards.replyAs({ actor: "firstmate" }, { cardId: id, text: why }).effect !== "refused";
+  if (!cards.stored(id)) return undefined;
+  const text = why.trim();
+  const newest = cards.thread(id).messages.at(-1);
+  if (newest?.who === "firstmate" && newest.text === text) return "stands";
+  return cards.replyAs({ actor: "firstmate" }, { cardId: id, text }).effect !== "refused"
+    ? "written"
+    : undefined;
 }
 
 /**
@@ -56,14 +69,46 @@ export function clickedMergeCards(approval: MergeAuthorization | undefined): str
     .map((each) => each.card.id);
 }
 
-/** Writes the first mate's why on each card; answers the cards it wrote on. */
+/** Writes the first mate's why on each card; answers the cards whose newest line it is. */
 export function writeCancelledLines(
   cards: CancelledLineCards,
   cardIds: string[],
   why: string | undefined,
 ): string[] {
   if (!why?.trim()) return [];
-  return [...new Set(cardIds)].filter((id) => writeCancelledLine(cards, id, why));
+  return [...new Set(cardIds)].filter((id) => writeCancelledLine(cards, id, why) !== undefined);
+}
+
+type MoveAsk = { taskId: string; computer: string | null; keep?: string[]; leaveBehind?: boolean };
+type MoveAskedOn = { fromCard?: string; why?: string };
+
+/**
+ * What the record and the cards say of the first mate's move_task before any
+ * computer is asked: why it refuses, or the card it was asked on. It waits on
+ * nothing, so a saved move's first step asks it too (`savedAsks.ts`).
+ */
+export function moveAskOnRecord(
+  cards: Pick<CardService, "stored">,
+  tasks: Pick<TaskService, "get" | "resolve">,
+  ask: MoveAsk,
+  asked?: MoveAskedOn,
+): { refused: { ok: false; text: string } } | { move: ComputerMove | undefined; card?: string } {
+  const record = tasks.get(ask.taskId) ?? tasks.resolve(ask.taskId);
+  const move = record?.shape?.computer_move;
+  if (ask.computer === null) {
+    const refused = move?.card ? cancelWhyRefusal(asked?.why?.trim(), [move.card]) : undefined;
+    // i18n-exempt: a tool answer served to the first mate
+    return refused ? { refused: { ok: false, text: `Not cancelled: ${refused}` } } : { move };
+  }
+  const named = asked?.fromCard?.trim();
+  // The id the first mate gave emit_card, or the card's full id.
+  const card = named
+    ? [named, resolveFirstmateCardId(named)].find((id) => cards.stored(id))
+    : undefined;
+  return named && !card
+    ? // i18n-exempt: a tool answer served to the first mate
+      { refused: { ok: false, text: `Not moved: there is no card ${named}.` } }
+    : { move, ...(card ? { card } : {}) };
 }
 
 /**
@@ -76,45 +121,40 @@ export async function moveTaskAsked(
     cards: CancelledLineCards;
     moves: Pick<TaskMoves, "requestComputerMove" | "cancelComputerMove">;
   },
-  tasks: Pick<TaskService, "get" | "resolve" | "placement">,
-  ask: { taskId: string; computer: string | null; keep?: string[]; leaveBehind?: boolean },
-  asked?: { fromCard?: string; why?: string },
-): Promise<{ ok: boolean; text: string }> {
-  const record = tasks.get(ask.taskId) ?? tasks.resolve(ask.taskId);
-  const move = record?.shape?.computer_move;
+  tasks: Pick<TaskService, "get" | "resolve">,
+  ask: MoveAsk,
+  asked?: MoveAskedOn,
+): Promise<MoveAnswer> {
+  const read = moveAskOnRecord(supervisor.cards, tasks, ask, asked);
+  if ("refused" in read) return read.refused;
+  const { move, card } = read;
   const why = asked?.why?.trim();
   if (ask.computer === null) {
-    const refused = move?.card ? cancelWhyRefusal(why, [move.card]) : undefined;
-    // i18n-exempt: a tool answer served to the first mate
-    if (refused) return { ok: false, text: `Not cancelled: ${refused}` };
     const done = await supervisor.moves.cancelComputerMove(ask.taskId, "firstmate");
     if (!done.ok || !move?.card || !why) return done;
-    return writeCancelledLine(supervisor.cards, move.card, why)
-      ? {
-          ...done,
-          // i18n-exempt: a tool answer served to the first mate
-          text: `${done.text} The app wrote your why as your line under card ${move.card}.`,
-        }
-      : done;
+    const line = writeCancelledLine(supervisor.cards, move.card, why);
+    if (line === "written")
+      // i18n-exempt: a tool answer served to the first mate
+      return {
+        ...done,
+        text: `${done.text} The app wrote your why as your line under card ${move.card}.`,
+      };
+    if (line === "stands")
+      // i18n-exempt: a tool answer served to the first mate
+      return {
+        ...done,
+        text: `${done.text} Your why is already your newest line under card ${move.card}, so the app did not write it again.`,
+      };
+    return done;
   }
-  const named = asked?.fromCard?.trim();
-  // The id the first mate gave emit_card, or the card's full id.
-  const fromCard = named
-    ? [named, resolveFirstmateCardId(named)].find((id) => supervisor.cards.stored(id))
-    : undefined;
-  // i18n-exempt: a tool answer served to the first mate
-  if (named && !fromCard) return { ok: false, text: `Not moved: there is no card ${named}.` };
-  const done = await supervisor.moves.requestComputerMove(
+  // The move keeps the card from its ask: its cancel is said there, and so is
+  // a move that does not finish.
+  return supervisor.moves.requestComputerMove(
     ask.taskId,
     ask.computer,
     "firstmate",
     ask.keep,
     ask.leaveBehind === true,
+    card,
   );
-  // A move that crossed at once has nothing left to cancel; one still
-  // waiting keeps the card its cancel is said on.
-  const waiting = tasks.get(record?.id ?? ask.taskId)?.shape?.computer_move;
-  if (done.ok && fromCard && record && waiting?.phase === "waiting")
-    tasks.placement.setComputerMove(record.id, { ...waiting, card: fromCard });
-  return done;
 }

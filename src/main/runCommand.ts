@@ -1,12 +1,17 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, readlinkSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { readFile, readlink } from "node:fs/promises";
 import { connect, createServer } from "node:net";
 import { basename, join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { runIdentity } from "@core/helper/runAgent";
-import { RUN_RECORD_FILE, requestRunStop, windowsLockHeld } from "@core/helper/windowsTask";
+import { lockLinkHolder, type RunAlive, runIdentity, stillNames } from "@core/helper/runHolder";
+import {
+  RUN_RECORD_FILE,
+  readJsonFile,
+  requestRunStop,
+  windowsLockHeld,
+} from "@core/helper/windowsTask";
 import { captureLoginPath, hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
 import type { DataRefusal } from "@core/storage/dataFolderRefusal";
@@ -14,6 +19,8 @@ import { APP_IDENTITIES } from "@shared/codeNames";
 import { COMPUTER } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
+import { START_STEPS, type StartStep } from "@shared/startStep";
+import type { UnaskedStop } from "@shared/unaskedStop";
 import { z } from "zod";
 import { type RunEnvironment, RunEnvironmentSchema } from "./runEnvironment";
 import { commandWords } from "./workCommand";
@@ -86,10 +93,14 @@ export const RUN_WORDS = {
   started: "Infinitary is running here with no window, started by a command.",
   stopped: "Infinitary stopped.",
   movedAway: "Your first mate moved to another computer, so this run ends for good.",
+  /** After `movedAway`, while another program keeps the record it leaves in place. */
+  recordLeft: (path: string) => [m.devicesRecordLeft({ path }), m.devicesRecordLeftNext()],
   /** A reset this run took (docs/reset.md): nothing starts this run again, and the next start wipes the folder. */
   reset: () => m.resetRunEnded(),
   /** Why a run on Windows stopped: a stop asked through its data folder, where no signal can ask one. */
   stopAsked: "Infinitary stopped when asked.",
+  unasked: (signal: string) => [m.commandRunUnasked({ signal })],
+  unaskedHeld: (signal: string) => [m.commandRunUnaskedHeld({ signal })],
   usage: [
     "Usage: infinitary run [--settings <file>]",
     "Starts Infinitary here with no window, until it is stopped.",
@@ -145,14 +156,15 @@ export function windowProfileDir(dataDir: string): string {
 /**
  * The code a run ends with once the installed app was updated: "try again"
  * (`EX_TEMPFAIL`), so a starter that starts it again only after a failure
- * starts the new version too; a stop ends with 0.
+ * starts the new version too; a stop someone asked for ends with 0.
  */
 export const RUN_UPDATED_EXIT = 75;
 
 /**
  * The code a run ends with when its settings file cannot be used: "a
  * configuration error" (`EX_CONFIG`), so a starter can tell a file to fix
- * from a start that failed for another reason.
+ * from a start that failed for another reason. A run a Mac's own agent
+ * started ends with 0 instead (`agentRunExit`, src/core/helper/background.ts).
  */
 export const RUN_SETTINGS_EXIT = 78;
 
@@ -162,7 +174,9 @@ export const RUN_SETTINGS_EXIT = 78;
  * good. "The input data was incorrect" (`EX_DATAERR`), so a starter that
  * starts it again after a failure can spare this one, as the Linux unit does
  * (`BOOT_UNIT_KEEPS_STOPPED`, src/core/helper/background.ts): starting the
- * same version again only meets the same refusal (#775).
+ * same version again only meets the same refusal (#775). launchd cannot
+ * spare it, so a run a Mac's own agent started ends with 0 instead
+ * (`agentRunExit`).
  */
 export const RUN_REFUSED_EXIT = 65;
 
@@ -171,15 +185,22 @@ export const RUN_MARKER = RUN_RECORD_FILE;
 
 export const RUN_LAST_STOP = "run-last-stop.json";
 export const RunMarkerSchema = z.object({
+  // Unknown progress from another version must never hide a live process.
+  progress: z
+    .object({ step: z.enum(START_STEPS), since: z.string().datetime() })
+    .optional()
+    .catch(undefined),
   pid: z.number().int().positive(),
   startedAt: z.string().datetime(),
   environment: RunEnvironmentSchema.optional(),
   /** The run saw it was started by this app's own agent (`startedByAgent`); absent from earlier runs. */
   agent: z.literal(true).optional(),
   /**
-   * Windows' own birth of the run's process (`windowsBirth`), which no later
-   * program under its number shares: a force stop lets only that process go
-   * on where it was suspended. Absent elsewhere and from earlier runs.
+   * The birth of the run's process (`ownBirth`), which no later program under
+   * its number shares, so a record a power loss left names no other program;
+   * on Windows a force stop lets only that process go on where it was
+   * suspended. Absent from earlier runs, and on Windows from a run the
+   * person started.
    */
   birth: z.string().optional(),
   /**
@@ -208,9 +229,43 @@ export const RunStopSchema = RunMarkerSchema.extend({
   reason: z.enum(["quit", "signal", "updated", "restart", "start-failed"]),
   exitCode: z.number().int().nonnegative(),
   lines: z.array(z.string()),
+  /**
+   * The last stop signal nobody asked for (docs/run.md, "A stop nobody asked
+   * for"), which the next start tells the first mate. It ended this run,
+   * or the one before a start that failed, which told nobody.
+   */
+  unasked: z
+    .object({
+      signal: z.string(),
+      at: z.number(),
+      stoppedAt: z.number(),
+      count: z.number().int().positive(),
+      held: z.boolean(),
+    })
+    .optional()
+    .catch(undefined),
+  /** When the unasked stops that still count came, carried on through every other end. */
+  unaskedTimes: z.array(z.number()).optional().catch(undefined),
 });
 export type RunStop = z.infer<typeof RunStopSchema>;
-export type RunEnd = Pick<RunStop, "reason" | "exitCode" | "lines">;
+export type RunEnd = Pick<RunStop, "reason" | "exitCode" | "lines" | "unaskedTimes"> & {
+  unasked?: Omit<UnaskedStop, "stoppedAt">;
+};
+
+/** The last stop a run on this folder recorded; null while none is, or it cannot be read. */
+function readLastStop(dataDir: string): RunStop | null {
+  return RunStopSchema.safeParse(readJsonFile(join(dataDir, RUN_LAST_STOP))).data ?? null;
+}
+
+/** The unasked stops the runs on this folder kept, for the next one to count from (`RunStops`). */
+export function unaskedTimes(dataDir: string): number[] {
+  return readLastStop(dataDir)?.unaskedTimes ?? [];
+}
+
+/** The unasked stop this start follows, for its first mate to hear of once; null after any other end. */
+export function lastUnaskedStop(dataDir: string): UnaskedStop | null {
+  return readLastStop(dataDir)?.unasked ?? null;
+}
 
 /**
  * Notes in the data folder that this process runs it by a command, once it
@@ -235,11 +290,13 @@ export function markRunning(
   agent = false,
   birth?: string | null,
   recovers?: (note: (can: boolean, pipes?: RunMarker["pipes"]) => void) => void,
+  track?: (record: (step: StartStep) => void) => void,
 ): (end?: RunEnd) => void {
   const path = join(dataDir, RUN_MARKER);
   let marker: RunMarker = {
     pid,
     startedAt: now.toISOString(),
+    ...(track ? { progress: { step: "launch" as const, since: now.toISOString() } } : {}),
     ...(agent ? { agent } : {}),
     ...(birth ? { birth } : {}),
   };
@@ -256,6 +313,15 @@ export function markRunning(
     );
   else if (environment) marker = { ...marker, environment };
   writeRunRecord(path, marker);
+  track?.((step) => {
+    if (ended || marker.progress?.step === step) return;
+    marker = { ...marker, progress: { step, since: new Date().toISOString() } };
+    try {
+      writeRunRecord(path, marker);
+    } catch (error) {
+      console.warn("[start] progress", error);
+    }
+  });
   recovers?.((can, pipes) => {
     if (ended || (marker.recovers === true) === can) return;
     const { recovers: _was, pipes: _held, ...rest } = marker;
@@ -265,10 +331,20 @@ export function markRunning(
   return (end = { reason: "quit", exitCode: 0, lines: [RUN_WORDS.stopped] }) => {
     if (ended) return;
     ended = true;
+    const stopped = new Date();
+    const last = readLastStop(dataDir);
+    const { unasked, unaskedTimes = last?.unaskedTimes, ...how } = end;
+    const untold = unasked
+      ? { ...unasked, stoppedAt: stopped.getTime() }
+      : end.reason === "start-failed"
+        ? last?.unasked
+        : undefined;
     writeRunRecord(join(dataDir, RUN_LAST_STOP), {
       ...marker,
-      ...end,
-      stoppedAt: new Date().toISOString(),
+      ...how,
+      stoppedAt: stopped.toISOString(),
+      ...(untold ? { unasked: untold } : {}),
+      ...(unaskedTimes?.length ? { unaskedTimes } : {}),
     } satisfies RunStop);
     rmSync(path, { force: true });
   };
@@ -292,14 +368,11 @@ function writeRunRecord(path: string, value: RunMarker | RunStop): void {
  * and on Linux), holds that lock. The window asks before it asks for the lock
  * itself, since a process refused the lock never becomes ready to show why; a
  * note a crash left names a process that is gone or holds nothing. Only a run
- * known to be the noted one counts (`commandHolding`'s `known`): on Windows a
- * note whose run's birth cannot be read while the lock is held may be a
- * window's lock beside a stale note, so it answers no.
+ * known to be the noted one counts (`commandHolding`'s `known`): a note whose
+ * run's birth cannot be read while the lock is held may be a window's lock
+ * beside a stale note, so it answers no.
  */
-export function runningByCommand(
-  dataDir: string,
-  alive: (pid: number, birth?: string) => boolean | null = runIdentity,
-): boolean {
+export function runningByCommand(dataDir: string, alive: RunAlive = runIdentity): boolean {
   const holding = commandHolding(dataDir, alive);
   return holding.running && holding.known;
 }
@@ -307,32 +380,31 @@ export function runningByCommand(
 /**
  * Whether a command holds the folder (`runningByCommand`) and, from the same
  * reading of its note, whether this app's own agent started it
- * (`ownedRun`): one reading, so the two never describe different runs. On
- * Windows, whose lock names no holder, a note that keeps the run's birth is
- * read by it (`runIdentity`), so a program that took the number of a run that
- * ended without taking its note away is no command; a note from an earlier
- * run keeps no birth and is read by its number alone, as before. Where the
+ * (`ownedRun`): one reading, so the two never describe different runs. A
+ * note counts only while it still names the run that wrote it (`stillNames`),
+ * so a program that took the number of a run that ended without taking its
+ * note away, as at a power loss, is no command. Where the
  * birth cannot be read while the lock is held, a command holds the folder
  * but is not known to be the noted run (`known` false): it is nobody's own,
  * so no window stops it, joins beside it as its owner or asks it to end.
  */
 export function commandHolding(
   dataDir: string,
-  alive: (pid: number, birth?: string) => boolean | null = runIdentity,
+  alive: RunAlive = runIdentity,
 ): { running: boolean; owned: OwnedRun | null; known: boolean } {
   const none = { running: false, owned: null, known: false };
-  let marker: unknown;
-  try {
-    marker = JSON.parse(readFileSync(join(dataDir, RUN_MARKER), "utf8"));
-  } catch {
-    return none;
-  }
+  const marker = readJsonFile(join(dataDir, RUN_MARKER));
   const pid = (marker as Partial<RunMarker> | null)?.pid;
   const birth = (marker as Partial<RunMarker> | null)?.birth;
   if (typeof pid !== "number" || pid <= 0) return none;
-  const holds = alive(pid, typeof birth === "string" ? birth : undefined);
+  const holds = stillNames(
+    join(dataDir, RUN_MARKER),
+    pid,
+    typeof birth === "string" ? birth : undefined,
+    alive,
+  );
   if (holds === false) return none;
-  const holder = lockHolder(dataDir);
+  const holder = lockHolder(dataDir, undefined, alive);
   if (holder !== undefined && holder !== pid) return none;
   const parsed = RunMarkerSchema.safeParse(marker);
   const owned =
@@ -779,10 +851,7 @@ export function ownedRunOf(status: {
  * (`startedByAgent`). Null for any other, a command started by hand after
  * this window's own ended included, and one an agent from before that mark.
  */
-export function ownedRun(
-  dataDir: string,
-  alive: (pid: number, birth?: string) => boolean | null = runIdentity,
-): OwnedRun | null {
+export function ownedRun(dataDir: string, alive: RunAlive = runIdentity): OwnedRun | null {
   return commandHolding(dataDir, alive).owned;
 }
 
@@ -790,12 +859,16 @@ export function ownedRun(
  * Stop, in Settings -> General beside a command (docs/run.md, "Quit and
  * Stop"): asks the command running on this folder to stop as a signal stops
  * it, so it ends cleanly with 0 and no starter starts it again. False when
- * no command runs here.
+ * no command runs here. The request naming the run goes before the signal: a
+ * signal with no request is another program's, which the run comes back from
+ * (docs/run.md, "A stop nobody asked for"), so where it cannot be written
+ * nothing is signalled and this throws the words Settings shows. On a Mac or
+ * Linux a run not known to be the noted one gets the request and no signal.
  */
 export function stopRunningCommand(
   dataDir: string,
-  alive: (pid: number, birth?: string) => boolean | null = runIdentity,
-  signal: (pid: number, only?: OwnedRun) => void = (pid, only) => {
+  alive: RunAlive = runIdentity,
+  signal: (pid: number, only?: OwnedRun, known?: boolean) => void = (pid, only, known) => {
     // A stop for one run alone is asked through its folder, by its process
     // and start, and only that run reads it as its own: a signal goes to a
     // process number, which another program may have taken by the time it
@@ -806,6 +879,8 @@ export function stopRunningCommand(
         throw new Error("The stop could not be asked.");
       return;
     }
+    // Not known to be the noted run, so not signalled: only that run reads the request.
+    if (!known) return;
     process.kill(pid, "SIGTERM");
   },
   /** Stops only this run: another the folder's note names now is left running. */
@@ -815,15 +890,17 @@ export function stopRunningCommand(
   if (!holding.running) return false;
   // A stop for one run alone goes only to a run seen to be it.
   if (only !== undefined && !holding.known) return false;
-  let marker: RunMarker;
-  try {
-    marker = RunMarkerSchema.parse(JSON.parse(readFileSync(join(dataDir, RUN_MARKER), "utf8")));
-  } catch {
-    return false;
-  }
+  const marker = RunMarkerSchema.safeParse(readJsonFile(join(dataDir, RUN_MARKER))).data;
+  if (!marker) return false;
   if (only !== undefined && !sameRun(only, marker)) return false;
+  if (
+    only === undefined &&
+    hostPlatform() !== "win32" &&
+    !requestRunStop(dataDir, new Date(), { pid: marker.pid, startedAt: marker.startedAt })
+  )
+    throw new Error(m.settingsCommandStopUnwritten());
   try {
-    signal(marker.pid, only);
+    signal(marker.pid, only, holding.known);
     return true;
   } catch {
     return false;
@@ -831,8 +908,9 @@ export function stopRunningCommand(
 }
 
 /**
- * The process Chromium's lock link names; undefined where there is no link
- * to read, null for none. On Windows Chromium keeps no link but a file it
+ * The live process that holds Chromium's lock, by its link (`lockLinkHolder`);
+ * undefined where there is no link to read, null for none, a link a power loss
+ * left included. On Windows Chromium keeps no link but a file it
  * holds open (`lockfile`, removed when its holder ends): held reads as
  * undefined, a holder this cannot name, and free as null.
  */
@@ -841,16 +919,20 @@ export { windowsLockHeld };
 export function lockHolder(
   dataDir: string,
   platform: string = hostPlatform(),
+  alive: RunAlive = runIdentity,
 ): number | null | undefined {
   if (platform === "win32") return windowsLockHeld(join(dataDir, "lockfile")) ? undefined : null;
-  let link: string;
-  try {
-    link = readlinkSync(join(dataDir, "SingletonLock"));
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === "ENOENT" ? null : undefined;
-  }
-  const pid = Number(link.slice(link.lastIndexOf("-") + 1));
-  return Number.isInteger(pid) && pid > 0 ? pid : null;
+  return lockLinkHolder(dataDir, alive);
+}
+
+/**
+ * Whether another program holds the folder's lock. Asked before this one asks for the lock, or once
+ * it was refused: Chromium on Linux writes the lock's link before it makes the lock's socket, so a
+ * lock that failed for lack of a temporary folder is left naming this process, which holds nothing.
+ */
+export function lockHeldByAnother(dataDir: string): boolean {
+  const holder = lockHolder(dataDir);
+  return holder !== null && holder !== process.pid;
 }
 
 export function processAlive(pid: number): boolean {
@@ -879,21 +961,34 @@ export function programIdentity(path: string): string | null {
 }
 
 /**
- * Follows the installed program while the command runs: once its file is
- * another than the one this process started from, the run ends, so whatever
- * started it starts the new version. Read on a clock, never by watching the
- * folder, which an update moves away whole. Returns its stop.
+ * Follows the installed program: once its file is another than the one this
+ * process started from, calls `updated`, once. A command with no window follows
+ * it for as long as it runs and then ends, so whatever started it starts the
+ * new version; a Mac window follows it for its first minutes and then starts
+ * the installed copy itself (`followInstall`, ./installedCopy.ts). Read on a
+ * clock, never by watching the folder, which an update moves away whole.
+ * `running` is the file this process runs where the system says
+ * (`runningProgram`): the path alone already names the new version in a
+ * process started as an update replaced it. Returns its stop.
  */
 export function followInstalledProgram(options: {
   path: string;
   updated: () => void;
   every: number;
+  running?: string | null;
+  /** How long to follow it; for as long as the process runs when left out. */
+  forMs?: number;
   identity?: (path: string) => string | null;
 }): () => void {
   const identity = options.identity ?? programIdentity;
-  const started = identity(options.path);
+  const started = options.running ?? identity(options.path);
   if (started === null) return () => {};
+  const until = Date.now() + (options.forMs ?? Number.POSITIVE_INFINITY);
   const timer = setInterval(() => {
+    if (Date.now() > until) {
+      clearInterval(timer);
+      return;
+    }
     const now = identity(options.path);
     if (now === null || now === started) return;
     clearInterval(timer);

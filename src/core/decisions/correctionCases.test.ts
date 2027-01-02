@@ -3,6 +3,7 @@ import { setCurrentLanguage } from "@shared/i18n/current";
 import type { WorkShape } from "@shared/routingPolicy";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { CONFIRMED } from "../../../tests/helpers/confirmedDirections";
 import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -10,6 +11,7 @@ import {
   setup,
 } from "../../../tests/helpers/crewHarness";
 import { KnowledgeService } from "../knowledge/knowledgeService";
+import { DirectionsUntilTask } from "../orchestrator/directionsUntilTask";
 import { ActivityStore } from "../storage/activityStore";
 import { DecisionStore } from "../storage/decisionStore";
 import { FIRSTMATE_RECIPIENT, INBOX_DEDUPE_WINDOW_MS } from "../storage/inboxStore";
@@ -29,7 +31,9 @@ const cleanup: (() => void)[] = [];
 afterEach(() => {
   for (const close of cleanup.splice(0)) close();
 });
-async function fixture() {
+async function fixture(
+  from: "firstmate-card" | "crewmate-card" | "crewmate-tab" = "firstmate-card",
+) {
   const crewmate = fakeCrewmate();
   const h = setup(crewmate);
   const projects = [{ id: "sample-project", name: "Sample project", path: "/projects/sample" }];
@@ -78,13 +82,19 @@ async function fixture() {
     status: "running",
     repoId: projects[0]?.id,
   });
-  const originalCard = h.supervisor.cards.addFirstmateCard({
-    id: "original-approval",
-    taskId: "original-work",
+  const asked = {
     title: "Review the current work",
     body: "<p>The original work has its own choice.</p>",
     actions: [{ id: "approve", label: "Approve", default: true }],
-  });
+  };
+  const originalCard =
+    from === "crewmate-card"
+      ? h.supervisor.cards.emitCrewmateCard("original-work", { ...asked, id: "approval" }, "")
+      : h.supervisor.cards.addFirstmateCard({
+          id: "original-approval",
+          taskId: "original-work",
+          ...asked,
+        });
   h.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
   const before = h.tasks.get("original-work");
   const text = "For the next 3 reviews, keep the proposed scope unchanged.";
@@ -95,9 +105,9 @@ async function fixture() {
   if (!state) throw new Error("The source fixture must fit.");
   consumer.enqueue(
     {
-      key: "card:source-input",
-      kind: "card",
-      cardId: originalCard,
+      ...(from === "crewmate-tab"
+        ? { key: "crewmate-tab:source-input", kind: "crewmate-tab" as const }
+        : { key: "card:source-input", kind: "card" as const, cardId: originalCard }),
       taskId: "original-work",
       at: 1_000,
     },
@@ -157,14 +167,17 @@ describe("independent correction offers", () => {
       status: "not-kept",
     });
     expect(h.cardStore.messages(h.originalCard)).toEqual([]);
-    h.knowledge.directions.change({
-      op: "add",
-      id: h.offer.directionId,
-      text: h.offer.text,
-      scope: h.offer.projectId,
-      reason: "The captain chose the exact project offer.",
-      heard: { from: "card", card: h.offer.cardId },
-    });
+    h.knowledge.directions.change(
+      {
+        op: "add",
+        id: h.offer.directionId,
+        text: h.offer.text,
+        scope: h.offer.projectId,
+        reason: "The captain chose the exact project offer.",
+        heard: { from: "card", card: h.offer.cardId },
+      },
+      CONFIRMED,
+    );
     // A quit after storage but before the success callback uses the same typed case.
     const recovered = new CorrectionCases(h.options);
     expect(await recovered.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
@@ -212,15 +225,18 @@ describe("independent correction offers", () => {
     if (!offer) throw new Error("The offer was not kept.");
     h.supervisor.cardActions.act(offer.cardId, offer.keepActionId, "chrome");
     const save = (until?: { task: string; key: string }) =>
-      h.knowledge.directions.change({
-        op: "add",
-        id: offer.directionId,
-        text: offer.text,
-        scope: offer.projectId,
-        ...(until ? { until } : {}),
-        reason: "The captain chose the exact project offer.",
-        heard: { from: "card", card: offer.cardId },
-      });
+      h.knowledge.directions.change(
+        {
+          op: "add",
+          id: offer.directionId,
+          text: offer.text,
+          scope: offer.projectId,
+          ...(until ? { until } : {}),
+          reason: "The captain chose the exact project offer.",
+          heard: { from: "card", card: offer.cardId },
+        },
+        CONFIRMED,
+      );
     return { h, build, offered, offer, save };
   }
 
@@ -262,15 +278,18 @@ describe("independent correction offers", () => {
       expectedRevision: 1,
       until: { task: build.key },
     });
-    h.knowledge.directions.change({
-      op: "revise",
-      id: offer.directionId,
-      text: offer.text,
-      until: { task: build.id, key: build.key },
-      expectedRevision: 1,
-      reason: "The captain chose the exact project offer, until its build.",
-      heard: { from: "card", card: offer.cardId },
-    });
+    h.knowledge.directions.change(
+      {
+        op: "revise",
+        id: offer.directionId,
+        text: offer.text,
+        until: { task: build.id, key: build.key },
+        expectedRevision: 1,
+        reason: "The captain chose the exact project offer, until its build.",
+        heard: { from: "card", card: offer.cardId },
+      },
+      CONFIRMED,
+    );
     expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
       status: "kept",
       direction: { revision: 2, until: { taskId: build.id, key: build.key } },
@@ -305,15 +324,18 @@ describe("independent correction offers", () => {
     expect(offered).toMatchObject({ direction: { until: null } });
     h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
     const revise = (expectedRevision: number, until?: null) =>
-      h.knowledge.directions.change({
-        op: "revise",
-        id: existing.direction.id,
-        expectedRevision,
-        text: h.text,
-        ...(until === null ? { until } : {}),
-        reason: "The captain kept the replacement wording.",
-        heard: { from: "card", card: h.offer.cardId },
-      });
+      h.knowledge.directions.change(
+        {
+          op: "revise",
+          id: existing.direction.id,
+          expectedRevision,
+          text: h.text,
+          ...(until === null ? { until } : {}),
+          reason: "The captain kept the replacement wording.",
+          heard: { from: "card", card: h.offer.cardId },
+        },
+        CONFIRMED,
+      );
     revise(1);
     expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
       status: "not-kept",
@@ -359,44 +381,40 @@ describe("independent correction offers", () => {
     expect(h.tasks.get("original-work")?.gate).toEqual(h.before?.gate);
   });
 
-  it("honors an explicit written keep through the existing writer without a second choice", async () => {
+  // Intent: only the captain's click on the exact words shown keeps them; words
+  // they write on the offer card reach the first mate and keep nothing.
+  it("keeps waiting for the click when the captain writes that they want the offered wording", async () => {
     const h = await fixture();
     h.supervisor.cardActions.replyToCard(
       h.offer.cardId,
       "Keep that exact wording for this project.",
     );
-    const written = h.cardStore
-      .observations(h.offer.cardId)
-      .findLast((row) => h.cardStore.captainInput(row.id) !== undefined);
-    if (!written) throw new Error("The actual written request was not captured.");
-    expect(
-      await h.cases.handle({ op: "recover", inputId: h.inputId, explicitSourceId: written.id }),
-    ).toMatchObject({ status: "not-kept" });
-    h.knowledge.directions.change({
-      op: "add",
-      id: h.offer.directionId,
-      scope: h.offer.projectId,
-      text: h.offer.text,
-      reason: "The captain explicitly asked to keep the offered instruction.",
-      heard: { from: "card", card: h.offer.cardId },
+    expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
+      status: "choice-pending",
     });
+    expect(h.consumer.input(h.inputId)?.offer?.savedRevision).toBeUndefined();
+    expect(h.supervisor.cards.has(h.offer.cardId)).toBe(true);
+    expect(h.cardStore.messages(h.originalCard)).toEqual([]);
+    h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
+    h.knowledge.directions.change(
+      {
+        op: "add",
+        id: h.offer.directionId,
+        scope: h.offer.projectId,
+        text: h.offer.text,
+        reason: "The captain kept the offered instruction.",
+        heard: { from: "card", card: h.offer.cardId },
+      },
+      CONFIRMED,
+    );
     h.cases.saved(h.offer.directionId);
     expect(h.tasks.capture.openCardTaskFor(h.offer.cardId)).toBeUndefined();
-    expect(h.supervisor.cards.has(h.offer.cardId)).toBe(false);
     expect(h.cardStore.messages(h.originalCard)).toHaveLength(1);
   });
 
   it("does not carry an earlier written keep onto newly proposed wording", async () => {
     const h = await fixture();
     h.supervisor.cardActions.replyToCard(h.offer.cardId, "Keep this exact project instruction.");
-    const observed = h.cardStore
-      .observations(h.offer.cardId)
-      .findLast((entry) => h.cardStore.captainInput(entry.id) !== undefined);
-    if (!observed) throw new Error("The actual written request was not recorded.");
-    await h.cases.handle({ op: "recover", inputId: h.inputId, explicitSourceId: observed.id });
-    await expect(h.cases.handle({ op: "ignore", inputId: h.inputId })).rejects.toThrow(
-      "pending saving",
-    );
     const messageId = h.supervisor.cards.thread(h.offer.cardId).messages.at(-1)?.id;
     await h.cases.handle({
       op: "offer",
@@ -406,7 +424,6 @@ describe("independent correction offers", () => {
       reply: "This different wording needs its own choice.",
       answersMessage: messageId,
     });
-    expect(h.consumer.input(h.inputId)?.explicitSourceId).toBeUndefined();
     expect(h.consumer.input(h.inputId)?.choiceOfferId).toBeUndefined();
     expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
       status: "choice-pending",
@@ -453,14 +470,17 @@ describe("independent correction offers", () => {
       text: revised,
     });
     h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
-    const saved = h.knowledge.directions.change({
-      op: "revise",
-      id: existing.direction.id,
-      expectedRevision: existing.direction.revision,
-      text: revised,
-      reason: "The captain kept the revised wording.",
-      heard: { from: "card", card: h.offer.cardId },
-    });
+    const saved = h.knowledge.directions.change(
+      {
+        op: "revise",
+        id: existing.direction.id,
+        expectedRevision: existing.direction.revision,
+        text: revised,
+        reason: "The captain kept the revised wording.",
+        heard: { from: "card", card: h.offer.cardId },
+      },
+      CONFIRMED,
+    );
     h.cases.saved(existing.direction.id);
     expect(h.consumer.input(h.inputId)?.offer?.savedRevision).toBe(saved.direction.revision);
     expect(h.cardStore.messages(h.originalCard).at(-1)?.text).toContain(revised);
@@ -644,14 +664,17 @@ describe("independent correction offers", () => {
       "Keep new wording",
     );
     h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
-    h.knowledge.directions.change({
-      op: "revise",
-      id: kept.direction.id,
-      expectedRevision: kept.direction.revision,
-      text: reworded,
-      reason: "The captain kept the new wording.",
-      heard: { from: "card", card: h.offer.cardId },
-    });
+    h.knowledge.directions.change(
+      {
+        op: "revise",
+        id: kept.direction.id,
+        expectedRevision: kept.direction.revision,
+        text: reworded,
+        reason: "The captain kept the new wording.",
+        heard: { from: "card", card: h.offer.cardId },
+      },
+      CONFIRMED,
+    );
     h.cases.saved(kept.direction.id);
     expect(h.consumer.input(h.inputId)?.offer?.savedRevision).toBe(2);
     expect(h.cardStore.messages(h.originalCard).at(-1)?.text).toBe(
@@ -734,14 +757,17 @@ describe("independent correction offers", () => {
       repoId: offer.projectId,
     });
     h.supervisor.cardActions.act(offer.cardId, offer.keepActionId, "chrome");
-    const saved = h.knowledge.directions.change({
-      op: "add",
-      id: offer.directionId,
-      scope: offer.projectId,
-      text: offer.text,
-      reason: "The captain kept the displayed project instruction.",
-      heard: { from: "card", card: offer.cardId },
-    });
+    const saved = h.knowledge.directions.change(
+      {
+        op: "add",
+        id: offer.directionId,
+        scope: offer.projectId,
+        text: offer.text,
+        reason: "The captain kept the displayed project instruction.",
+        heard: { from: "card", card: offer.cardId },
+      },
+      CONFIRMED,
+    );
     h.cases.saved(offer.directionId);
     expect(
       await h.cases.handle({
@@ -774,25 +800,31 @@ describe("independent correction offers", () => {
   it("requires an affected-work declaration and refuses stale saved wording", async () => {
     const h = await fixture();
     h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
-    const saved = h.knowledge.directions.change({
-      op: "add",
-      id: h.offer.directionId,
-      scope: h.offer.projectId,
-      text: h.offer.text,
-      reason: "The captain kept this exact wording.",
-      heard: { from: "card", card: h.offer.cardId },
-    });
+    const saved = h.knowledge.directions.change(
+      {
+        op: "add",
+        id: h.offer.directionId,
+        scope: h.offer.projectId,
+        text: h.offer.text,
+        reason: "The captain kept this exact wording.",
+        heard: { from: "card", card: h.offer.cardId },
+      },
+      CONFIRMED,
+    );
     h.cases.saved(h.offer.directionId);
     await expect(h.cases.handle({ op: "guide", inputId: h.inputId })).rejects.toThrow(
       "Declare affected",
     );
-    h.knowledge.directions.change({
-      op: "revise",
-      id: h.offer.directionId,
-      expectedRevision: saved.direction.revision,
-      text: "A separately approved instruction.",
-      reason: "The captain changed this instruction.",
-    });
+    h.knowledge.directions.change(
+      {
+        op: "revise",
+        id: h.offer.directionId,
+        expectedRevision: saved.direction.revision,
+        text: "A separately approved instruction.",
+        reason: "The captain changed this instruction.",
+      },
+      CONFIRMED,
+    );
     await expect(
       h.cases.handle({ op: "guide", inputId: h.inputId, affectedTaskIds: ["original-work"] }),
     ).rejects.toThrow("changed after saving");
@@ -983,9 +1015,9 @@ describe("independent correction offers", () => {
     expect(h.inbox.allFor(CORRECTION_CASES)).toEqual([]);
   });
 
-  it("does not tell the captain Kept for an unheard revision, and confirms once revised with heard", async () => {
+  it("does not tell the captain Kept for an unconfirmed revision, and confirms once revised citing the offer card", async () => {
     // Intent: issue #612 / INF-9628 gap (c) - recover must not post Kept for an
-    // unheard revision, and must let the first mate re-cite the offer card.
+    // unconfirmed revision, and must let the first mate re-cite the offer card.
     const h = await fixture();
     h.supervisor.cardActions.act(h.offer.cardId, h.offer.keepActionId, "chrome");
     h.knowledge.directions.change({
@@ -1005,7 +1037,7 @@ describe("independent correction offers", () => {
     expect((first as { message: string }).message).toContain(`from "${h.offer.cardId}"`);
     expect(h.cardStore.messages(h.originalCard)).toEqual([]);
     expect(h.tasks.capture.openCardTaskFor(h.offer.cardId)).toBeDefined();
-    // Calling recover again while still unheard keeps the same actionable message.
+    // Calling recover again while still unconfirmed keeps the same actionable message.
     const again = await h.cases.handle({ op: "recover", inputId: h.inputId });
     expect(again).toMatchObject({
       status: "not-kept",
@@ -1013,15 +1045,18 @@ describe("independent correction offers", () => {
       cardId: h.offer.cardId,
     });
     expect((again as { message: string }).message).toContain(`from "${h.offer.cardId}"`);
-    // Revising with heard from the offer card completes recovery and posts Kept once.
-    h.knowledge.directions.change({
-      op: "revise",
-      id: h.offer.directionId,
-      expectedRevision: 1,
-      text: h.offer.text,
-      reason: "Re-cited the offer card.",
-      heard: { from: "card", card: h.offer.cardId },
-    });
+    // Revising with the offer card cited completes recovery and posts Kept once.
+    h.knowledge.directions.change(
+      {
+        op: "revise",
+        id: h.offer.directionId,
+        expectedRevision: 1,
+        text: h.offer.text,
+        reason: "Re-cited the offer card.",
+        heard: { from: "card", card: h.offer.cardId },
+      },
+      CONFIRMED,
+    );
     expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
       status: "kept",
       direction: { revision: 2, heard: { from: "card", card: h.offer.cardId } },
@@ -1081,14 +1116,17 @@ describe("where a kept correction applies", () => {
       .get(h.offer.cardId)
       ?.actions?.map(({ id, label, default: chosen }) => ({ id, label, default: chosen }));
   const save = (h: Awaited<ReturnType<typeof fixture>>, scope: string) =>
-    h.knowledge.directions.change({
-      op: "add",
-      id: h.offer.directionId,
-      text: h.text,
-      scope,
-      reason: "The captain pressed a Keep on the offer.",
-      heard: { from: "card", card: h.offer.cardId },
-    });
+    h.knowledge.directions.change(
+      {
+        op: "add",
+        id: h.offer.directionId,
+        text: h.text,
+        scope,
+        reason: "The captain pressed a Keep on the offer.",
+        heard: { from: "card", card: h.offer.cardId },
+      },
+      CONFIRMED,
+    );
 
   it("names the proposed reach on the question and default Keep, and the other on a second Keep", async () => {
     const h = await fixture();
@@ -1203,15 +1241,18 @@ describe("where a kept correction applies", () => {
     h.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
     expect(actionsOf(h)?.at(-1)).toEqual({ id: "keep", label: "Keep everywhere", default: true });
     h.supervisor.cardActions.act(h.offer.cardId, "keep", "chrome");
-    h.knowledge.directions.change({
-      op: "revise",
-      id: kept.direction.id,
-      expectedRevision: 1,
-      text: h.text,
-      scope: "everywhere",
-      reason: "The captain kept the new wording everywhere.",
-      heard: { from: "card", card: h.offer.cardId },
-    });
+    h.knowledge.directions.change(
+      {
+        op: "revise",
+        id: kept.direction.id,
+        expectedRevision: 1,
+        text: h.text,
+        scope: "everywhere",
+        reason: "The captain kept the new wording everywhere.",
+        heard: { from: "card", card: h.offer.cardId },
+      },
+      CONFIRMED,
+    );
     expect(await h.cases.handle({ op: "recover", inputId: h.inputId })).toMatchObject({
       status: "kept",
     });
@@ -1335,5 +1376,227 @@ describe("where a kept correction applies", () => {
     await expect(
       h.cases.handle({ op: "offer", inputId: h.inputId, reach: "removed-project", text: h.text }),
     ).rejects.toThrow("Name reach");
+  });
+});
+
+// INF-19236's approved plan: the captain asked of two Keep cards "is this
+// standing direction or repo file?" and to tease a task's next step apart from
+// the rule. The card says where the app keeps the rule and who follows it, and
+// names a task writing the same rule into the project's own documents.
+describe("where a kept rule lives, on its card", () => {
+  type Fixture = Awaited<ReturnType<typeof fixture>>;
+  /** The card's words as a reader sees them, one per paragraph or line. */
+  const linesOf = (h: Fixture) => {
+    const body = h.cardStore.get(h.offer.cardId)?.body ?? "";
+    const paragraphs = DomUtils.getElementsByTagName("p", parseDocument(body));
+    return paragraphs.flatMap((p) =>
+      DomUtils.getInnerHTML(p)
+        .split(/<br\s*\/?>/)
+        .map((line) => DomUtils.textContent(parseDocument(line))),
+    );
+  };
+  const offer = (h: Fixture, more: Record<string, unknown>) =>
+    h.cases.handle({
+      op: "offer",
+      inputId: h.inputId,
+      reach: "sample-project",
+      text: h.text,
+      ...more,
+    });
+  const writing = (h: Fixture, title = "Write the scope rule into the review guide") =>
+    seedTask(h.tasks, { id: "write-rule", title, status: "running", repoId: "sample-project" });
+
+  it.each([
+    {
+      reach: "sample-project",
+      place:
+        "The app keeps it as a standing direction, not in the project's own documents. Your first mate and every crewmate on this project's tasks follow it.",
+      reply: "Reply to change the wording, or to put it in the project's own documents instead.",
+    },
+    {
+      reach: "everywhere",
+      place:
+        "The app keeps it as a standing direction, not in any project's own documents. Your first mate and every crewmate in every project follow it.",
+      reply: "Reply to change the wording before keeping it.",
+    },
+    {
+      reach: "captain",
+      place:
+        "The app keeps it as a standing direction, not in any project's own documents. Only your first mate follows it.",
+      reply: "Reply to change the wording before keeping it.",
+    },
+  ])("says a rule kept at $reach is a standing direction and who follows it", async (at) => {
+    const h = await fixture();
+    await offer(h, { reach: at.reach });
+    expect(linesOf(h)).toContain(at.place);
+    expect(linesOf(h)).toContain(at.reply);
+  });
+
+  it.each([
+    ["sample-project", "everywhere"],
+    ["everywhere", "sample-project"],
+  ])("says who follows each of two Keeps, %s first", async (reach, secondReach) => {
+    const h = await fixture();
+    await offer(h, { reach, secondReach });
+    expect(linesOf(h)).toContain(
+      "The app keeps it as a standing direction, not in the project's own documents. Keep for Sample project: your first mate and every crewmate on its tasks follow it. Keep everywhere: every crewmate in every project does too.",
+    );
+  });
+
+  it("says who follows each Keep when one is for the first mate only", async () => {
+    const h = await fixture();
+    await offer(h, { reach: "captain", secondReach: "everywhere" });
+    expect(linesOf(h)).toEqual(
+      expect.arrayContaining([
+        "The app keeps it as a standing direction, not in any project's own documents.",
+        "Keep for your first mate only: only your first mate follows it.",
+        "Keep everywhere: your first mate and every crewmate in every project follow it.",
+      ]),
+    );
+  });
+
+  it("names the task writing the rule into the documents, and that the direction stays", async () => {
+    const h = await fixture();
+    const task = writing(h);
+    await offer(h, { fileTask: task.key });
+    expect(linesOf(h)).toContain(
+      `${task.key} is also writing this rule into the project's own documents. This direction stays after that merges.`,
+    );
+    expect(linesOf(h)).toContain("Reply to change the wording before keeping it.");
+    expect(h.cardStore.get(h.offer.cardId)?.body).toContain(`data-inf-task="${task.key}"`);
+  });
+
+  it("says once that the direction retires when the writing task merges", async () => {
+    const h = await fixture();
+    const task = writing(h);
+    await offer(h, { fileTask: task.key, untilTask: task.key });
+    expect(linesOf(h).filter((line) => line.includes(task.key))).toEqual([
+      `${task.key} is also writing this rule into the project's own documents. The direction applies now, and the app retires it once that task merges.`,
+    ]);
+  });
+
+  it("refuses a writing task that is closed or unknown, and keeps the offer as it was", async () => {
+    const h = await fixture();
+    const before = h.consumer.input(h.inputId)?.offer;
+    const done = seedTask(h.tasks, { id: "done-doc", title: "Done", status: "cancelled" });
+    await expect(offer(h, { fileTask: "NOPE-1" })).rejects.toThrow("No task NOPE-1");
+    await expect(offer(h, { fileTask: done.key })).rejects.toThrow(`${done.key} is closed`);
+    expect(h.consumer.input(h.inputId)?.offer).toEqual(before);
+  });
+
+  it("keeps the writing task on a revised offer until it closes, or the offer drops it", async () => {
+    const h = await fixture();
+    const task = writing(h);
+    const names = () => linesOf(h).some((line) => line.includes(task.key));
+    await offer(h, { fileTask: task.key });
+    await offer(h, { text: "Ask before changing a review's scope." });
+    expect(names()).toBe(true);
+    await offer(h, { fileTask: "" });
+    expect(names()).toBe(false);
+    await offer(h, { fileTask: task.key });
+    h.tasks.close(task.id, { status: "dropped", reason: "cancelled", actor: "host" });
+    await offer(h, { text: "Ask before adding to a review's scope." });
+    expect(names()).toBe(false);
+  });
+
+  it("keeps the retirement on a revised offer that names neither task", async () => {
+    const h = await fixture();
+    const task = writing(h);
+    const about = () => linesOf(h).filter((line) => line.includes(task.key));
+    await offer(h, { fileTask: task.key, untilTask: task.key });
+    await offer(h, { text: "Ask before changing a review's scope." });
+    expect(about()).toEqual([
+      `${task.key} is also writing this rule into the project's own documents. The direction applies now, and the app retires it once that task merges.`,
+    ]);
+    expect(h.consumer.input(h.inputId)?.offer?.until?.key).toBe(task.key);
+    await offer(h, { untilTask: "" });
+    expect(about()).toEqual([
+      `${task.key} is also writing this rule into the project's own documents. This direction stays after that merges.`,
+    ]);
+    expect(h.consumer.input(h.inputId)?.offer?.until).toBeUndefined();
+  });
+
+  it.each(["crewmate-card", "crewmate-tab"] as const)(
+    "says the task's crewmate already has a reply made on its %s",
+    async (from) => {
+      const h = await fixture(from);
+      const key = h.tasks.get("original-work")?.key;
+      expect(linesOf(h).at(-1)).toBe(`${key}'s crewmate already has this whole reply.`);
+    },
+  );
+
+  it("says no crewmate has a reply made on the first mate's own card", async () => {
+    expect(linesOf(await fixture()).join(" ")).not.toContain("already has this whole reply");
+  });
+
+  // Formal verification, bounded check of the rule "the card says a kept rule
+  // retires when the writing task merges exactly when that merge retires the
+  // saved direction": every reach, second reach or none, writing task or none,
+  // and until task (none, the writing one, another), through the real save and
+  // the real retirement at the task's merge.
+  it("promises a retirement at the writing task's merge exactly when that merge retires the rule", async () => {
+    const REACHES = ["sample-project", "everywhere", "captain"] as const;
+    let cases = 0;
+    const check = async (
+      reach: string,
+      second: string | undefined,
+      writes: boolean,
+      until: "none" | "writing" | "other",
+    ) => {
+      const h = await fixture();
+      const task = writing(h);
+      const other = seedTask(h.tasks, { id: "other-build", title: "Build it", status: "running" });
+      const untilTask = until === "writing" ? task : until === "other" ? other : undefined;
+      await offer(h, {
+        reach,
+        ...(second ? { secondReach: second } : {}),
+        ...(writes ? { fileTask: task.key } : {}),
+        ...(untilTask ? { untilTask: untilTask.key } : {}),
+      });
+      const where = `${reach}/${second ?? "-"}, writing ${writes}, until ${until}`;
+      const lines = linesOf(h);
+      const about = lines.filter((line) => line.startsWith(`${task.key} is also writing`));
+      expect(about, where).toHaveLength(writes ? 1 : 0);
+      const kept = h.consumer.input(h.inputId)?.offer;
+      if (!kept) throw new Error("The offer was not kept.");
+      h.knowledge.directions.change(
+        {
+          op: "add",
+          id: kept.directionId,
+          text: kept.text,
+          scope: reach,
+          ...(kept.until ? { until: { task: kept.until.taskId, key: kept.until.key } } : {}),
+          reason: "The captain pressed Keep.",
+          heard: { from: "card", card: kept.cardId },
+        },
+        CONFIRMED,
+      );
+      h.tasks.close(task.id, { status: "done", reason: "merged", actor: "host" });
+      new DirectionsUntilTask({
+        directions: h.knowledge.directions,
+        tasks: h.tasks,
+        notify: () => {},
+      }).settle();
+      const read = h.knowledge.directions.read({ id: kept.directionId.replace(/^d:/, "") });
+      if (read.state !== "ready") throw new Error("The direction was not saved.");
+      const retired = !h.knowledge.directions
+        .standing({ kind: "firstmate", origin: "agent", canCreate: false })
+        .some((direction) => direction.id === read.direction.id);
+      expect(retired, where).toBe(until === "writing");
+      if (writes)
+        expect(about[0]?.endsWith("the app retires it once that task merges."), where).toBe(
+          retired,
+        );
+      if (writes)
+        expect(about[0]?.endsWith("This direction stays after that merges."), where).toBe(!retired);
+      cases += 1;
+    };
+    for (const reach of REACHES)
+      for (const second of [undefined, ...REACHES.filter((r) => r !== reach)])
+        for (const writes of [false, true])
+          for (const until of ["none", "writing", "other"] as const)
+            await check(reach, second, writes, until);
+    // 3 reaches x 3 second choices x 2 writing choices x 3 until choices.
+    expect(cases).toBe(54);
   });
 });

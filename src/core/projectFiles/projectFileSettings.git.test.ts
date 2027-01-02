@@ -18,6 +18,7 @@ import { dirname, join } from "node:path";
 import { Scheduler } from "@core/orchestrator/scheduler";
 import { ScheduleStore } from "@core/storage/scheduleStore";
 import { englishOf } from "@shared/i18n/said";
+import { parseInvokeRequest } from "@shared/ipc";
 import { type ProjectFileSettings, projectSettingSaid } from "@shared/projectFiles";
 import { fileSettingsSaid, type NoChecksChange, type RepoView } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
@@ -29,6 +30,7 @@ import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { seedProject } from "../workspace/seedProject";
 import { WorkspaceService } from "../workspace/workspaceService";
+import type { CaptainMerge } from "./captainMerges";
 import { ProjectFileRules } from "./projectFileRules";
 import { projectFolderChanges } from "./readFolder";
 
@@ -46,13 +48,16 @@ function git(dir: string, ...args: string[]): string {
   ).trim();
 }
 
-/** A repository on main with one empty commit, and the merges the captain clicked in it. */
-function repository(id: string) {
+/**
+ * A repository on main with one empty commit, and the merges the captain
+ * clicked in it; `format` makes it in that object format instead of git's default.
+ */
+function repository(id: string, format?: "sha256") {
   const dir = scratchDir(`infinitary-file-settings-${id}-`);
   cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
-  git(dir, "init", "--initial-branch=main");
+  git(dir, "init", "--initial-branch=main", ...(format ? [`--object-format=${format}`] : []));
   git(dir, "commit", "--allow-empty", "-m", "init");
-  const captainMerges: string[] = [];
+  const captainMerges: CaptainMerge[] = [];
   let branches = 0;
   const write = (settings: object | null) => {
     const full = join(dir, SETTINGS);
@@ -77,7 +82,7 @@ function repository(id: string) {
     captainSquash(settings: object | null) {
       write(settings);
       git(dir, "commit", "--allow-empty", "-m", "squashed change");
-      captainMerges.push(git(dir, "rev-parse", "HEAD"));
+      captainMerges.push({ sha: git(dir, "rev-parse", "HEAD") });
     },
     /** A merge commit the captain clicked, bringing in a branch of two commits. */
     captainMerge(first: object | null, second: object | null) {
@@ -89,7 +94,7 @@ function repository(id: string) {
       git(dir, "commit", "--allow-empty", "-m", "second");
       git(dir, "checkout", "-q", "main");
       git(dir, "merge", "-q", "--no-ff", "-m", "merge", branch);
-      captainMerges.push(git(dir, "rev-parse", "HEAD"));
+      captainMerges.push({ sha: git(dir, "rev-parse", "HEAD") });
     },
   };
 }
@@ -223,8 +228,8 @@ describe("settings from a repository's own files", () => {
     await read(repo);
     const cleared = repo.head().slice(0, 7);
     expect(lines).toEqual([
-      `Project harbour · now uses the settings in its .infinitary/settings.json at ${set}.`,
-      `Project harbour · its .infinitary/settings.json at ${cleared} sets nothing now, so the project's own saved settings apply again.`,
+      `Project harbour: now uses the settings in its .infinitary/settings.json at ${set}.`,
+      `Project harbour: its .infinitary/settings.json at ${cleared} sets nothing now, so the project's own saved settings apply again.`,
     ]);
   });
 
@@ -270,6 +275,31 @@ describe("settings from a repository's own files", () => {
     expect(view(repo).fileSettings?.pending).toBeUndefined();
   });
 
+  // A SHA-256 project names its commits with 64 hex digits: a merged file
+  // applies at one, and Settings asks Apply at one (INF-15848, from issue #2119).
+  it("applies a SHA-256 project's merged file and takes Settings' Apply at its 64-digit commit", async () => {
+    const repo = repository("harbour", "sha256");
+    const { read, view, reader } = world([repo]);
+    await read(repo);
+    repo.captainSquash({ rigor: "reviewed" });
+    await read(repo);
+    expect(repo.head()).toMatch(/^[0-9a-f]{64}$/);
+    expect(view(repo)).toMatchObject({ rigor: "reviewed", fileSettings: { commit: repo.head() } });
+    repo.push({ rigor: "reviewed", requireChecks: false });
+    await read(repo);
+    expect(view(repo).noChecks).toBeUndefined();
+    const [repoId, commit] = parseInvokeRequest("inf:repos:apply-file-settings", [
+      repo.id,
+      repo.head(),
+    ]);
+    await reader.applySettings(repoId, commit);
+    expect(view(repo)).toMatchObject({
+      noChecks: { at: expect.any(Number) },
+      fileSettings: { commit: repo.head() },
+    });
+    expect(view(repo).fileSettings?.pending).toBeUndefined();
+  });
+
   // The review of part 3 found each unrelated push announcing a waiting
   // change again, at a commit that did not touch the file.
   it("announces a waiting change once while unrelated pushes land, and Apply takes the newest commit", async () => {
@@ -289,7 +319,7 @@ describe("settings from a repository's own files", () => {
     repo.push({ rigor: "reviewed" });
     await read(repo);
     expect(lines).toEqual([
-      `Project harbour · its .infinitary/settings.json changed at ${changed} in a change you did not merge. Apply it in Settings → Projects.`,
+      `Project harbour: its .infinitary/settings.json changed at ${changed} in a change you did not merge. Apply it in Settings → Projects.`,
     ]);
     expect(view(repo).fileSettings?.pending?.commit).toBe(repo.head());
     await reader.applySettings(repo.id, repo.head());
@@ -503,7 +533,9 @@ describe("settings from a repository's own files", () => {
               : undefined;
             const landed = new Set(
               repo.captainMerges.flatMap((merge) =>
-                git(repo.dir, "rev-list", `${merge}^1..${merge}`).split("\n").filter(Boolean),
+                git(repo.dir, "rev-list", `${merge.sha}^1..${merge.sha}`)
+                  .split("\n")
+                  .filter(Boolean),
               ),
             );
             const isEmpty = Object.keys(own.file).length === 0;

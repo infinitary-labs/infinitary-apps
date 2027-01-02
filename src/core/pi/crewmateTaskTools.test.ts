@@ -22,14 +22,18 @@ import { buildCrewmateSystemPrompt } from "./piResources";
 
 type PiTool = ReturnType<typeof createCrewmateTools>[number];
 type ClaudeTool = ReturnType<typeof claudeCrewmateTools>[number];
+type Schema = { description?: string; properties?: Record<string, Schema> };
 
 /** A JSON Schema without the wrapper keys each library adds on its own. */
-function normalized(schema: unknown): unknown {
-  if (Array.isArray(schema)) return schema.map(normalized);
+function normalized(schema: unknown, names = false): unknown {
+  if (Array.isArray(schema)) return schema.map((member) => normalized(member));
   if (!schema || typeof schema !== "object") return schema;
   const entries = Object.entries(schema as Record<string, unknown>)
-    .filter(([key]) => key !== "$schema" && key !== "additionalProperties")
-    .map(([key, value]) => [key, normalized(value)] as const)
+    // A title is the label a command's template shows; Pi serves no schema's titles.
+    .filter(
+      ([key]) => names || (key !== "$schema" && key !== "additionalProperties" && key !== "title"),
+    )
+    .map(([key, value]) => [key, normalized(value, !names && key === "properties")] as const)
     .sort(([a], [b]) => a.localeCompare(b));
   const out = Object.fromEntries(entries) as Record<string, unknown>;
   // A union of discriminated objects: zod says oneOf, typebox anyOf.
@@ -87,15 +91,15 @@ const RISK = {
   deps: { level: "high", why: "Adds a parser package" },
 } as const;
 
-/** One valid call per crewmate tool, with the callback it must reach. */
-const CALLS: Record<string, { params: Record<string, unknown>; callback: string }> = {
+/** One valid call per crewmate tool, with the callback it must reach; a guide's text needs none. */
+const CALLS: Record<string, { params: Record<string, unknown>; callback: string | null }> = {
   emit_card: {
     params: {
       title: "Ready to merge",
       body: "<p>Green on the head.</p>",
       actions: [
         { id: "merge", label: "Merge", default: true, effect: { kind: "merge", after: "close" } },
-        { id: "hold", label: "Hold" },
+        { id: "hold", label: "Hold", follows: "Its author takes it from here." },
       ],
       risk: RISK,
     },
@@ -136,6 +140,15 @@ const CALLS: Record<string, { params: Record<string, unknown>; callback: string 
     callback: "onReviseRequiredAction",
   },
   tasks: { params: { status: "live", limit: 5 }, callback: "onQueryTasks" },
+  conversation: {
+    params: { since: "2026-12-14T09:00:00Z", until: "2026-12-21T09:00:00Z", limit: 5 },
+    callback: "onReadConversation",
+  },
+  sql: {
+    params: { query: "SELECT state, count(*) AS n FROM v_tasks_v1 GROUP BY state" },
+    callback: "onSql",
+  },
+  guide: { params: { name: "evidence" }, callback: null },
   knowledge: { params: { action: "search", query: "wake queue" }, callback: "knowledge.read" },
   record_knowledge: {
     params: {
@@ -175,6 +188,10 @@ const CALLS: Record<string, { params: Record<string, unknown>; callback: string 
   generate_image: {
     params: { prompt: "A red fox sprite", path: "art/fox.png", background: "transparent" },
     callback: "onGenerateImage",
+  },
+  generate_video: {
+    params: { prompt: "Waves on a dark beach", path: "waves.mp4", seconds: 4, quality: "480p" },
+    callback: "onGenerateVideo",
   },
   prepare_change: {
     params: {
@@ -255,6 +272,23 @@ describe("the crewmate tool spec", () => {
     }
   });
 
+  // Source: INF-13176's approved plan, part check-back-wakes-under-card (#1318):
+  // "the check_back description says a check-back hides no card".
+  it("tells Pi and Claude crewmates alike that a check-back wakes them while their card waits", () => {
+    const delegate = crewmateToolDelegate();
+    const pi = createCrewmateTools(delegate).find((tool) => tool.name === "report") as PiTool;
+    const claude = claudeCrewmateTools(delegate).find(
+      (tool) => tool.name === "report",
+    ) as ClaudeTool;
+    for (const schema of [pi.parameters, claudeSchema(claude)]) {
+      const words = (schema as { properties: Record<string, { description?: string }> }).properties
+        .check_back?.description;
+      expect(words).toContain(
+        "It wakes you even while your card waits on the captain: a check-back hides no card.",
+      );
+    }
+  });
+
   it("keeps the progress rule within Claude's tool description limit", () => {
     const tool = CREWMATE_TOOLS.find((entry) => entry.name === "note_progress");
     expect(tool?.description.length).toBeLessThan(2048);
@@ -301,7 +335,7 @@ describe("the crewmate tool spec", () => {
       expect(piTool.description, spec.name).toBe(spec.description);
       expect(piTool.label, spec.name).toBe(spec.label);
       expect(claudeTool.description, spec.name).toBe(spec.description);
-      expect(piTool.parameters, spec.name).toBe(spec.parameters);
+      expect(normalized(piTool.parameters), spec.name).toEqual(normalized(spec.parameters));
       expect(normalized(claudeSchema(claudeTool)), spec.name).toEqual(normalized(spec.parameters));
     });
   });
@@ -327,7 +361,7 @@ describe("the crewmate tool spec", () => {
       expect(
         piDelegate.calls.map((entry) => entry.callback),
         spec.name,
-      ).toEqual([call.callback]);
+      ).toEqual(call.callback === null ? [] : [call.callback]);
       expect(claudeDelegate.calls, spec.name).toEqual(piDelegate.calls);
     }
   });
@@ -354,6 +388,67 @@ describe("the crewmate tool spec", () => {
         await expect(runClaude(tool as ClaudeTool, params)).rejects.toThrow();
       }
       expect(delegate.calls).toEqual([]);
+    }
+  });
+
+  // INF-22245's finding: one of the two was dropped without a word.
+  it("refuses a merge card given both the story and its retired form", async () => {
+    const media = scratchDir("infinitary-story-twice-");
+    const story = CALLS.prepare_change?.params.story as { title: string };
+    const params = {
+      id: "merge-fix",
+      story,
+      short_story: {
+        title: story.title,
+        why: "The receipt lost its date.",
+        changed: ["The receipt keeps its date."],
+        checked: [{ check: "Receipt test", result: "3 passed." }],
+        risk: Object.fromEntries(Object.keys(RISK).map((dimension) => [dimension, "low"])),
+        open: [],
+      },
+    };
+    const delegate = { ...crewmateToolDelegate(), picturesDir: media, cwd: media };
+    const tool = createCrewmateTools(delegate).find(({ name }) => name === "show_merge_card");
+    await expect(runPi(tool as PiTool, params)).rejects.toThrow(
+      "Give story or short_story, not both",
+    );
+    expect(delegate.calls).toEqual([]);
+  });
+
+  // INF-19186, "lose no rule": a story with a malformed risk or required action is refused, naming
+  // its field, before the host acts on it.
+  it.each([
+    [
+      "risk.undo.level",
+      { risk: { ...RISK, undo: { level: "severe", why: "Saved receipts change shape." } } },
+    ],
+    [
+      "requiredActions[0].title",
+      { requiredActions: [{ id: "enter-code", target: "The person's phone" }] },
+    ],
+  ])("refuses a prepared story whose %s is wrong on both runtimes", async (field, wrong) => {
+    const media = scratchDir("infinitary-invalid-story-part-");
+    const params = {
+      story: { ...(CALLS.prepare_change?.params.story as object), ...wrong },
+    };
+    for (const runtime of ["pi", "claude"] as const) {
+      const delegate = { ...crewmateToolDelegate(), picturesDir: media, cwd: media };
+      const answer =
+        runtime === "pi"
+          ? runPi(
+              createCrewmateTools(delegate).find(
+                (entry) => entry.name === "prepare_change",
+              ) as PiTool,
+              params,
+            )
+          : runClaude(
+              claudeCrewmateTools(delegate).find(
+                (entry) => entry.name === "prepare_change",
+              ) as ClaudeTool,
+              params,
+            );
+      await expect(answer, runtime).rejects.toThrow(field);
+      expect(delegate.calls, runtime).toEqual([]);
     }
   });
 
@@ -656,6 +751,29 @@ describe("the crewmate tool spec", () => {
     expect(content.map((part) => part.type)).toEqual(["text", "image"]);
   });
 
+  // The approved plan for a picture of every shared panel: the share's pictures come from "a made-up-data
+  // mode", and a task on no project may never photograph the captain's own panels.
+  it("draws a copied panel from samples, and photographs a live one only where the task may", async () => {
+    const delegate = crewmateToolDelegate();
+    const { onCapturePanel: _live, ...share } = delegate;
+    const capture = (on: Parameters<typeof createCrewmateTools>[0], params: object) =>
+      runPi(
+        createCrewmateTools(on).find((tool) => tool.name === "capture_panel") as PiTool,
+        params as Record<string, unknown>,
+      );
+    const ask = { folder: "/work/tokyo-clock", samples: "/work/samples.json" };
+    expect((await capture(share, ask)).map((part) => part.type)).toEqual([
+      "text",
+      "image",
+      "image",
+    ]);
+    expect(delegate.calls).toEqual([{ callback: "onPreviewPanel", input: ask }]);
+    await expect(capture(share, { id: "weather" })).rejects.toThrow("captain's own panels");
+    await expect(capture(delegate, { id: "weather", ...ask })).rejects.toThrow("never both");
+    await expect(capture(delegate, { folder: ask.folder })).rejects.toThrow("together");
+    expect(delegate.calls).toHaveLength(1);
+  });
+
   it("serves no browser tool, with a browser or without: the browser is a command in the crewmate's shell", () => {
     const { browser: _browser, ...without } = crewmateToolDelegate();
     for (const delegate of [crewmateToolDelegate(), without]) {
@@ -696,8 +814,18 @@ describe("the crewmate tool spec", () => {
         title: "Plan the cache",
         body: "<p>Cache the keys.</p><ul><li>Reads halve.</li></ul>",
         actions: [
-          { id: "revise", label: "Revise the plan", keeps_open: true },
-          { id: "approve", label: "Approve and build", default: true },
+          {
+            id: "revise",
+            label: "Revise the plan",
+            follows: "Its author takes it from here.",
+            keeps_open: true,
+          },
+          {
+            id: "approve",
+            label: "Approve and build",
+            follows: "Its author takes it from here.",
+            default: true,
+          },
         ],
       },
     };
@@ -727,14 +855,68 @@ describe("the crewmate tool spec", () => {
     const plain = {
       ...call.arguments,
       actions: [
-        { id: "later", label: "Not now" },
-        { id: "approve", label: "Approve and build", default: true },
+        { id: "later", label: "Not now", follows: "Its author takes it from here." },
+        {
+          id: "approve",
+          label: "Approve and build",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
       ],
     };
     await runPi(piTool, plain);
     await runClaude(claudeTool, plain);
     expect(piDelegate.calls.map((entry) => entry.callback)).toEqual(["onCard"]);
     expect(claudeDelegate.calls).toEqual(piDelegate.calls);
+  });
+
+  it("refuses a consent mark written inside an action on both runtimes rather than dropping it (#2786)", async () => {
+    // Dropped, the card went up as an ordinary choice: the press kept no yes, and Decide
+    // automatically answered a consent that waits for the person (INF-20645).
+    const allows = { action: "yes", covers: "One sign-in with your meter account" };
+    const card = {
+      title: "Use your meter account for one check",
+      body: "<p>The check signs in once and reads one page.</p>",
+    };
+    const yes = {
+      id: "yes",
+      label: "Allow",
+      follows: "Its author takes it from here.",
+      default: true,
+    };
+    const no = { id: "no", label: "Not now", follows: "Its author takes it from here." };
+    const misplaced = { ...card, actions: [{ ...yes, allows }, no] };
+    const placed = { ...card, actions: [yes, no], allows };
+    const refusal = /action "yes" holds allows, .*beside actions, not inside one/;
+
+    const piDelegate = crewmateToolDelegate();
+    const piTool = createCrewmateTools(piDelegate).find(
+      (tool) => tool.name === "emit_card",
+    ) as PiTool;
+    // What Pi's agent loop hands the tool after checking the call against its schema.
+    const piArgs = (args: object) =>
+      validateToolArguments(
+        piTool as never,
+        { type: "toolCall", id: "call-1", name: "emit_card", arguments: args } as never,
+      );
+    await expect(runPi(piTool, piArgs(misplaced))).rejects.toThrow(refusal);
+    expect(piDelegate.calls).toEqual([]);
+
+    const claudeDelegate = crewmateToolDelegate();
+    const claudeTool = claudeCrewmateTools(claudeDelegate).find(
+      (tool) => tool.name === "emit_card",
+    ) as ClaudeTool;
+    // What the Claude client hands the tool after parsing the call with the served schema.
+    const claudeArgs = (args: object) =>
+      z.object(claudeTool.inputSchema as Record<string, z.ZodType>).parse(args);
+    await expect(runClaude(claudeTool, claudeArgs(misplaced))).rejects.toThrow(refusal);
+    expect(claudeDelegate.calls).toEqual([]);
+
+    // Moved where the refusal says, the mark reaches the host on both.
+    await runPi(piTool, piArgs(placed));
+    await runClaude(claudeTool, claudeArgs(placed));
+    for (const { calls } of [piDelegate, claudeDelegate])
+      expect(calls).toEqual([{ callback: "onCard", input: expect.objectContaining({ allows }) }]);
   });
 
   it("takes a completion decision that declares the merge without a label on both runtimes (FI3-249)", async () => {

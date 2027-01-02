@@ -2,7 +2,11 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ForgeSignInState } from "@shared/forges";
 import { undeclaredIntegrationMessage } from "@shared/personal/manifest";
-import type { IntegrationAllowance, IntegrationAsk } from "@shared/writeAsk";
+import {
+  type IntegrationAllowance,
+  type IntegrationAsk,
+  replacesCallRefusal,
+} from "@shared/writeAsk";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -50,8 +54,15 @@ function github(signIns: Map<string, { state: ForgeSignInState; login: string | 
 function mcpNames(names: { id: string; name: string }[]): IntegrationBinding {
   return {
     kind: "mcp",
-    many: true,
-    connections: () => names.map((row) => ({ ...row, account: null, health: "ok", actions: [] })),
+    // Each row is a server of its own, as the MCP binding names one by what it runs.
+    connections: () =>
+      names.map((row) => ({
+        ...row,
+        account: null,
+        health: "ok",
+        actions: [],
+        service: { key: row.id },
+      })),
     add: vi.fn(async () => {
       throw new Error("a reserved name must never reach the server");
     }),
@@ -231,6 +242,7 @@ describe("IntegrationsService", () => {
           account: "octo",
           health: "ok",
           paused: false,
+          groupRules: [],
           actions: [
             {
               name: "read",
@@ -249,7 +261,8 @@ describe("IntegrationsService", () => {
           ],
         },
       ],
-      addable: [],
+      // Several GitHub accounts: a signed-in one leaves GitHub to add another.
+      addable: [{ kind: "github", name: "GitHub" }],
       appEvents: APP_EVENTS_VIEW,
     });
     expect(first.rosterLine()).toBe("GitHub (signed in as octo)");
@@ -354,7 +367,6 @@ describe("One owner for integration names (INF-946)", () => {
     const waiting: (() => void)[] = [];
     const binding: IntegrationBinding = {
       kind: "mcp",
-      many: true,
       connections: () => rows.map((row) => ({ ...row, account: null, health: "ok", actions: [] })),
       add: async (input, claim) => {
         const { name } = input as { name: string };
@@ -469,7 +481,6 @@ describe("One owner for integration names (INF-946)", () => {
     const reopened: string[] = [];
     const binding: IntegrationBinding = {
       kind: "mcp",
-      many: true,
       connections: () => [],
       add: (input, _claim, handle) =>
         new Promise<string>((_resolve, reject) => {
@@ -777,6 +788,33 @@ describe("per-action approval (INF-950)", () => {
     expect(seen).toEqual(["allow", "never", "ask"]);
   });
 
+  // INF-18091: a connection replaced under its id withdraws the asks kept for
+  // it, so the service tells the crew each time the references kept change,
+  // and only then.
+  it("tells the crew when a connection is replaced or removed, and not on a push that changes no reference", async () => {
+    const f = fixture();
+    const told: string[][] = [];
+    const service: IntegrationsService = new IntegrationsService({
+      ...f.options,
+      connectionsChanged: () => told.push([...service.standing.refs()]),
+    });
+    service.changed();
+    const first = f.store.connections()["mcp-notes"]?.ref;
+    service.changed();
+    service.configure("mcp-notes", { name: "Home notes" });
+    expect(told).toEqual([[first]]);
+
+    f.account("another-account");
+    service.changed();
+    const second = f.store.connections()["mcp-notes"]?.ref;
+    expect(second).not.toBe(first);
+    expect(told.at(-1)).toEqual([second]);
+
+    await service.remove("mcp-notes");
+    expect(told.at(-1)).not.toContain(second);
+    expect(told).toHaveLength(3);
+  });
+
   // The captain's answer on INF-9048's review: "Keep Allow once when Infinitary did not ask
   // about that send". The place's question says whether the app's own card came before it.
   it("marks a place's question about a call that ran with no card of the app's own, and no other", async () => {
@@ -873,6 +911,7 @@ describe("per-action approval (INF-950)", () => {
     expect(held.card).toBe(`integration-ask-${kept[0]?.id}`);
     const sent = await service.sendTaken("host-row", { ask: kept[0]! }, "once");
     expect(sent).toMatchObject({ ok: true, place: "Notes" });
+    expect(sent).not.toHaveProperty("dated");
     expect(f.binding.call).toHaveBeenCalledWith("mcp-notes", "add_note", call, firstmate);
     expect(service.view().integrations[0]?.actions[1]?.rule).toBe("ask");
     service.setRule("mcp-notes", "add_note", true);
@@ -883,6 +922,52 @@ describe("per-action approval (INF-950)", () => {
     expect(await service.call(firstmate, "Notes", "list_notes", {})).not.toHaveProperty("ran");
     expect(f.notes.slice(1)).toEqual([call.text, "Pay the electric bill"]);
     expect(kept).toHaveLength(1);
+  });
+
+  // INF-18817's approved plan: a changed action replaces its waiting row, and
+  // the old version never runs, so a change never runs past the card either.
+  it("puts a changed call in the waiting one's place on its card, even once the action runs without asking, and says when it could not", async () => {
+    const f = fixture();
+    const kept: { ask: IntegrationAsk; replaces: string | undefined }[] = [];
+    const service = new IntegrationsService({
+      ...f.options,
+      asks: {
+        ...f.asks,
+        keepForFirstmate: (ask, replaces) => {
+          if (replaces !== undefined && !kept.some((one) => one.ask.id === replaces))
+            throw new Error(replacesCallRefusal(replaces));
+          kept.push({ ask, replaces });
+          return `integration-ask-${kept[0]?.ask.id}`;
+        },
+      },
+    });
+    const change = (text: string, replaces?: string) =>
+      service.call(
+        { kind: "firstmate" },
+        "Notes",
+        "add_note",
+        { text },
+        "The captain asked me to remember the library books.",
+        undefined,
+        undefined,
+        replaces,
+      );
+    await change("Return the library books by Friday");
+    const waiting = kept[0]?.ask.id as string;
+    service.setRule("mcp-notes", "add_note", true);
+
+    const changed = await change("Return the library books by Monday", waiting);
+    expect(changed).toMatchObject({ refused: "refused", card: `integration-ask-${waiting}` });
+    expect(changed.text).toContain(`in the place of ask ${waiting}`);
+    expect(kept.map((one) => [one.ask.id, one.replaces, one.ask.input])).toEqual([
+      [waiting, undefined, JSON.stringify({ text: "Return the library books by Friday" })],
+      [waiting, waiting, JSON.stringify({ text: "Return the library books by Monday" })],
+    ]);
+
+    const missed = await change("Return the library books by Tuesday", "ia-answered");
+    expect(missed.text).toContain("replaces names ask ia-answered");
+    expect(kept).toHaveLength(2);
+    expect(f.binding.call).not.toHaveBeenCalled();
   });
 
   it("refuses the first mate's held call when the app could not keep it, and runs nothing", async () => {
@@ -1233,7 +1318,6 @@ describe("off actions past an older build's count (INF-1407)", () => {
     }));
     const binding: IntegrationBinding = {
       kind: "mcp",
-      many: true,
       connections: () => [
         { id: "mcp-github", name: "GitHub MCP server", account: "octo", health: "ok", actions },
         { id: "mcp-notes", name: "Notes", account: null, health: "ok", actions: [] },
@@ -1523,7 +1607,6 @@ describe("the integrations list names each action's required inputs", () => {
     };
     const binding: IntegrationBinding = {
       kind: "mcp",
-      many: true,
       connections: () => [
         { id: "mcp-mail", name: "Mail", account: null, health: "ok", actions: GMAIL_ACTIONS },
         {

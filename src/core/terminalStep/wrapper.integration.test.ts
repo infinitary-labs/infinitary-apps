@@ -1,10 +1,19 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { requiredActionTerminalSchema } from "@shared/terminalStep";
+import { beforeAll, describe, expect, it } from "vitest";
+import { readyNodePty } from "../../../scripts/ready-node-pty";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
-import { posixWrapper, powershellQuote, powershellWrapper, type WrapperWords } from "./wrapper";
+import { spawnPty } from "../terminals/pty";
+import {
+  posixWrapper,
+  powershellQuote,
+  powershellWrapper,
+  readStatus,
+  type WrapperWords,
+} from "./wrapper";
 
 // The #399 plan's two rules for a step that runs in the captain's terminal
 // (docs/required-actions.md, "A step that runs in your terminal"): what the
@@ -23,6 +32,7 @@ const WORDS: WrapperWords = {
   notRun: "Nothing ran.",
   exited: "Done. Exit status:",
   close: "Press Return to close this window.",
+  late: "Nothing ran. Infinitary stopped waiting for this window.",
 };
 
 function stepFolder() {
@@ -58,6 +68,33 @@ function run(
     status: readFileSync(join(root, "status"), "utf8"),
     stdout,
   };
+}
+
+/**
+ * A folder a step may pin: a git repository at `flake.nix`'s second
+ * commit, made in `format` or this computer's default, and the git that
+ * runs in it.
+ */
+function stepRepository(format?: "sha256") {
+  const repo = scratchDir("infinitary-terminal-step-repo-");
+  const git = (...args: string[]) =>
+    execFileSync("git", ["-C", repo, ...args], {
+      env: hostEnv({
+        GIT_AUTHOR_NAME: "Step",
+        GIT_AUTHOR_EMAIL: "step@example.com",
+        GIT_COMMITTER_NAME: "Step",
+        GIT_COMMITTER_EMAIL: "step@example.com",
+      }),
+      encoding: "utf8",
+    }).trim();
+  git("init", "-q", ...(format ? [`--object-format=${format}`] : []));
+  writeFileSync(join(repo, "flake.nix"), "{ }\n");
+  git("add", "flake.nix");
+  git("commit", "-q", "-m", "first");
+  const first = git("rev-parse", "HEAD");
+  writeFileSync(join(repo, "flake.nix"), "{ inputs = { }; }\n");
+  git("commit", "-q", "-am", "second");
+  return { repo, first, second: git("rev-parse", "HEAD") };
 }
 
 /** mulberry32: a fixed seed gives the same commands on every run. */
@@ -154,25 +191,7 @@ describe.skipIf(process.platform === "win32")("a terminal step's wrapper", () =>
   });
 
   it("refuses a folder off its version or with uncommitted edits before asking for Return", () => {
-    const repo = scratchDir("infinitary-terminal-step-repo-");
-    const git = (...args: string[]) =>
-      execFileSync("git", ["-C", repo, ...args], {
-        env: hostEnv({
-          GIT_AUTHOR_NAME: "Step",
-          GIT_AUTHOR_EMAIL: "step@example.com",
-          GIT_COMMITTER_NAME: "Step",
-          GIT_COMMITTER_EMAIL: "step@example.com",
-        }),
-        encoding: "utf8",
-      }).trim();
-    git("init", "-q");
-    writeFileSync(join(repo, "flake.nix"), "{ }\n");
-    git("add", "flake.nix");
-    git("commit", "-q", "-m", "first");
-    const first = git("rev-parse", "HEAD");
-    writeFileSync(join(repo, "flake.nix"), "{ inputs = { }; }\n");
-    git("commit", "-q", "-am", "second");
-    const second = git("rev-parse", "HEAD");
+    const { repo, first, second } = stepRepository();
 
     const atVersion = run("echo ok", "\n", { folder: repo, version: second });
     expect(atVersion.ran).toBe("echo ok");
@@ -191,6 +210,33 @@ describe.skipIf(process.platform === "win32")("a terminal step's wrapper", () =>
     const missing = run("echo ok", "\n", { folder: join(repo, "gone") });
     expect(missing.ran).toBeUndefined();
     expect(missing.status).toBe("not-run folder-missing\n");
+  });
+
+  // INF-15848, after outside issue #2119: a project whose repository uses
+  // SHA-256 names its commits with 64 hex digits, and a step pinned to one is
+  // declared, runs at it and is refused off it as a step pinned to a SHA-1 commit is.
+  it("takes a step pinned to a SHA-256 project's commit, runs it there and refuses it off that commit", () => {
+    const { repo, first, second } = stepRepository("sha256");
+    expect(second).toMatch(/^[0-9a-f]{64}$/);
+    const step = requiredActionTerminalSchema.parse({
+      command: "echo ok",
+      on: ["this-mac"],
+      folder: repo,
+      version: second,
+    });
+
+    const atVersion = run(step.command, "\n", { folder: repo, version: step.version });
+    expect(atVersion.ran).toBe("echo ok");
+    expect(readStatus(atVersion.status)).toEqual({ status: "ran", exit: 7 });
+
+    const offVersion = run(step.command, "\n", { folder: repo, version: first });
+    expect(offVersion.ran).toBeUndefined();
+    expect(readStatus(offVersion.status)).toEqual({
+      status: "not-run",
+      reason: "folder-version",
+      head: second,
+    });
+    expect(offVersion.stdout).toContain(`${WORDS.folderVersion} ${second}`);
   });
 
   it("keeps the command's own exit status and output for the step's thread", () => {
@@ -273,4 +319,121 @@ describe.runIf(process.platform === "win32")("a terminal step's PowerShell wrapp
       expect(readFileSync(join(root, "output"), "utf8"), label).toBe(`${text}\n`);
     }
   });
+
+  it("ends without running the command when it cannot write its pid", () => {
+    const root = scratchDir("infinitary-terminal-step-");
+    const gone = join(root, "gone");
+    const marker = join(root, "ran");
+    const wrapper = join(root, "step.ps1");
+    writeFileSync(
+      wrapper,
+      powershellWrapper({
+        dir: gone,
+        command: `Set-Content -LiteralPath ${powershellQuote(marker)} -Value ran`,
+        words: WORDS,
+      }),
+    );
+    const result = spawnSync(
+      "powershell.exe",
+      ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", wrapper],
+      { input: "\r\n", env: hostEnv(), encoding: "utf8", timeout: 15_000 },
+    );
+    expect(result.error).toBeUndefined();
+    expect(result.status).toBe(0);
+    expect(existsSync(marker)).toBe(false);
+    expect(result.stdout).not.toContain(WORDS.press);
+  });
+});
+
+// docs/required-actions.md, "Opening it", in a real terminal of each system's:
+// what is typed while the command runs never answers the closing prompt, and a
+// window the app gave up, before it started or while it waited, runs nothing.
+describe("a terminal step's wrapper in a terminal", () => {
+  beforeAll(() => readyNodePty());
+  const windows = process.platform === "win32";
+
+  async function window(command: string, folder: string) {
+    const wrapper = join(scratchDir("infinitary-terminal-step-"), windows ? "step.ps1" : "step");
+    const write = windows ? powershellWrapper : posixWrapper;
+    writeFileSync(wrapper, write({ dir: folder, command, words: WORDS }), { mode: 0o700 });
+    const env = hostEnv({ SHELL: "/bin/sh" });
+    const pty = await spawnPty(
+      windows
+        ? {
+            program: "powershell.exe",
+            args: ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", wrapper],
+            cwd: folder,
+            env,
+          }
+        : { program: "/bin/sh", args: [wrapper], cwd: folder, env },
+      // Wide enough that no line these tests wait for wraps.
+      { cols: 200, rows: 40 },
+    );
+    let shown = "";
+    let ended = false;
+    pty.onData((data) => {
+      shown += data;
+    });
+    const end = new Promise<void>((resolve) =>
+      pty.onExit(() => {
+        ended = true;
+        resolve();
+      }),
+    );
+    const until = (words: string) =>
+      expect.poll(() => shown, { timeout: 20_000, interval: 50 }).toContain(words);
+    return { pty, until, end, ended: () => ended };
+  }
+
+  it("keeps the window open for its result when Return is typed while the command runs", {
+    timeout: 60_000,
+  }, async () => {
+    const folder = scratchDir("infinitary-terminal-step-");
+    const { pty, until, end, ended } = await window(
+      windows
+        ? "Write-Output started; Start-Sleep -Seconds 2; Write-Output finished"
+        : "echo started; sleep 2; echo finished",
+      folder,
+    );
+    await until(WORDS.press);
+    pty.write("\r");
+    await expect
+      .poll(() => existsSync(join(folder, "running")), { timeout: 20_000, interval: 50 })
+      .toBe(true);
+    pty.write("\r\r");
+    await until(WORDS.close);
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    expect(ended()).toBe(false);
+    expect(readFileSync(join(folder, "status"), "utf8")).toBe("ran 0\n");
+    pty.write("\r");
+    await end;
+  });
+
+  it.each(["before it started", "while it waited for Return"])(
+    "runs nothing once the app gave it up %s",
+    { timeout: 60_000 },
+    async (when) => {
+      const folder = scratchDir("infinitary-terminal-step-");
+      const marker = join(scratchDir("infinitary-terminal-step-"), "ran");
+      const before = when === "before it started";
+      if (before) writeFileSync(join(folder, "pid"), "");
+      const { pty, until, end } = await window(
+        windows
+          ? `Set-Content -LiteralPath ${powershellQuote(marker)} -Value ran`
+          : `: > '${marker}'`,
+        folder,
+      );
+      if (!before) {
+        await until(WORDS.press);
+        rmSync(join(folder, "pid"));
+        pty.write("\r");
+      }
+      await until(WORDS.late);
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      pty.write("\r");
+      await end;
+      expect(existsSync(marker)).toBe(false);
+      expect(existsSync(join(folder, "status"))).toBe(false);
+    },
+  );
 });

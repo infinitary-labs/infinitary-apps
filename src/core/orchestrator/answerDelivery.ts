@@ -1,7 +1,7 @@
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
 import { cardWordsMark, englishOf, type Said, said, saidMark } from "@shared/i18n/said";
 import { cutText } from "@shared/textCut";
-import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
+import { appTool } from "../axi/appToolWords";
 import { escapeCardText } from "./cardText";
 
 /**
@@ -31,9 +31,18 @@ export const JUDGEABLE_DELIVERY: readonly AskDelivery[] = ["pending", "held", "r
  * What kind of action took effect: a card shown or revised, the first
  * mate's words written into a card's replies (its closing words, or a line
  * alone on someone else's card), work started, steered, stopped or settled,
- * a setting or operation recorded, a card closed, a reaction.
+ * a setting or operation recorded, a card closed, a reaction, or a reply
+ * the call bridge handed to a live voice session to speak (docs/live-voice.md,
+ * "The bridge").
  */
-export type DeliveryActionKind = "card" | "reply" | "work" | "record" | "close" | "reaction";
+export type DeliveryActionKind =
+  | "card"
+  | "reply"
+  | "work"
+  | "record"
+  | "close"
+  | "reaction"
+  | "spoken";
 
 /** Why a card was refused, when the refusal is typed. */
 export type DeliveryRefusal = "crewmate-owns" | "card-refused";
@@ -57,7 +66,15 @@ export type DeliveryNote = DeliveryEntry extends infer E
     : never
   : never;
 
-const ACTION_KINDS: readonly string[] = ["card", "reply", "work", "record", "close", "reaction"];
+const ACTION_KINDS: readonly string[] = [
+  "card",
+  "reply",
+  "work",
+  "record",
+  "close",
+  "reaction",
+  "spoken",
+];
 const REFUSALS: readonly string[] = ["crewmate-owns", "card-refused"];
 
 function entryOf(value: unknown): DeliveryEntry | undefined {
@@ -181,11 +198,7 @@ export const ANSWER_ONLY_REFUSAL =
  * message ends"), as the finished report's refusal: the task stays open
  * until the crewmate shows the answering card or says why it cannot.
  */
-export function crewmateAnswerAsk(mode?: AppToolWordsMode): string {
-  return `Report refused once: your task is the last work for the captain's message and no card of yours answers it. Show the card that answers it with ${appTool("emit_card", mode)} and answering true - or revise your open card under the same id with answering true - then ${appTool("report", mode)}. A note the captain closed stays closed: if they closed the note that answers it, or you cannot answer it, ${appTool("report", mode)} finished again saying so, and the first mate answers it.`;
-}
-
-export const CREWMATE_ANSWER_ASK = crewmateAnswerAsk("tools");
+export const CREWMATE_ANSWER_ASK = `Report refused once: your task is the last work for the captain's message and no card of yours answers it. Show the card that answers it with ${appTool("emit_card")} and answering true - or revise your open card under the same id with answering true - then ${appTool("report")}. A note the captain closed stays closed: if they closed the note that answers it, or you cannot answer it, ${appTool("report")} finished again saying so, and the first mate answers it.`;
 
 /**
  * The notice's own words as saved facts (docs/i18n.md, "Saved facts"): the

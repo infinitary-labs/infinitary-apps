@@ -9,6 +9,7 @@ import {
   reviewerChoiceOptions,
   reviewerChoiceQuestions,
 } from "../orchestrator/reviewerChoice";
+import { type AwakeChoiceInput, awakeQuestions } from "../placed/awakeChoice";
 import {
   type ComputerChoiceComputer,
   computerChoiceOptions,
@@ -19,7 +20,8 @@ import { ACTION_REVIEW_QUESTION } from "./actionReview";
 import { CARD_READINGS } from "./cardReader";
 import { CORRECTION_QUESTION } from "./correctionQuestion";
 import { EVENT_SCREEN_QUESTION } from "./eventScreen";
-import { mergeQuestion } from "./mergeQuestion";
+import { mergeQuestion, readingQuestion } from "./mergeQuestion";
+import { wordsQuestion } from "./mergeWords";
 import { tagQuestions } from "./tagQuestion";
 
 /**
@@ -49,6 +51,16 @@ const computers: ComputerChoiceComputer[] = [
   },
 ];
 
+const awake: AwakeChoiceInput = {
+  computer: { name: "MacBook Pro", here: true },
+  power: "battery",
+  localTime: "Wed, Dec 16, 11:40 PM PST",
+  directions: [
+    "Never keep my MacBook awake on battery.",
+    "Keep the Mac mini awake at night so the crew can finish.",
+  ],
+};
+
 const models: ReviewerChoiceModel[] = [
   { key: "openai-codex/gpt-6.2-sol", name: "GPT-6.2 Sol", levels: ["high"] },
   {
@@ -60,14 +72,15 @@ const models: ReviewerChoiceModel[] = [
 ];
 
 /**
- * Each use's question sets by the ids its own code asks them under. A
- * decision model that fills the row is asked the computer question's `cc13`
- * set (`QUESTION_FOR.native`), never the chat models' signals.
+ * Each use's question sets by the ids its own code asks them under. The
+ * computer row is the whole-pick question (`cc13`): chat models' signals and a
+ * decision model's direction questions (`QUESTION_FOR`) have no words here.
  */
 const ASKED: Record<DecisionUseId, Record<string, DecisionQuestion>[]> = {
   kind: Object.values(KIND_QUESTIONS).map((question) => ({ kind: question })),
   "reply-checks": [{ correction: CORRECTION_QUESTION }],
   computer: [computerChoiceQuestions(computers)],
+  awake: [awakeQuestions(awake)],
   reviewer: [reviewerChoiceQuestions(models), reviewerChoiceQuestions(models, "Critique on Sol")],
   "event-screen": [{ screen: EVENT_SCREEN_QUESTION }],
   "card-reader": [CARD_READINGS],
@@ -85,6 +98,12 @@ const ASKED: Record<DecisionUseId, Record<string, DecisionQuestion>[]> = {
         },
       ]),
     },
+    {
+      reading: readingQuestion({ id: "d-radar-low" }),
+    },
+    {
+      words: wordsQuestion({ id: "d-radar-low" }),
+    },
   ],
   tags: [
     tagQuestions([
@@ -100,6 +119,8 @@ const ASKED: Record<DecisionUseId, Record<string, DecisionQuestion>[]> = {
 const NAMED = new Set([
   ...computerChoiceOptions(computers).map((option) => option.id),
   ...reviewerChoiceOptions(models).map((option) => option.id),
+  // The awake question names each direction it was sent, which all read as a named one.
+  ...Object.keys(awakeQuestions(awake).which?.criteria ?? {}).filter((id) => /^d[a-z]+$/.test(id)),
 ]);
 
 describe("decisionAnswerWords", () => {

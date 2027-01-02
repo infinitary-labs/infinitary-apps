@@ -136,17 +136,14 @@ export function SidePanelChrome({
         {showTitle && (
           <span
             style={{
-              fontSize: "var(--text-xs)",
+              fontSize: "var(--text-sm)",
               fontWeight: 500,
-              letterSpacing: "var(--tracking-label)",
-              textTransform: "uppercase",
               color: "var(--fg-2)",
               whiteSpace: "nowrap",
-              // Each text run in the header is trimmed to its letters - this
-              // uppercase title to its cap height, the rest to their
-              // x-height - so the row centres them on the chevron (design
-              // skill readme, Type: one line beside a dot or an icon).
-              textBox: "trim-both cap alphabetic",
+              // Each text run in the header is trimmed to its x-height, so
+              // the row centres them on the chevron (design skill readme,
+              // Type: one line beside a dot or an icon).
+              textBox: "trim-both ex alphabetic",
               flex: titleTakesRoom && status == null ? 1 : undefined,
             }}
           >
@@ -176,8 +173,8 @@ export function SidePanelChrome({
           <span
             data-side-panel-attribution=""
             style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: "var(--text-xs)",
+              fontFamily: "var(--font-ui)",
+              fontSize: "var(--text-sm)",
               color: "var(--fg-3)",
               whiteSpace: "nowrap",
               textBox: "trim-both ex alphabetic",
@@ -205,8 +202,8 @@ export function SidePanelChrome({
                     flex: 1,
                   }
                 : {
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "var(--text-xs)",
+                    fontFamily: "var(--font-ui)",
+                    fontSize: "var(--text-sm)",
                     color: "var(--fg-3)",
                     whiteSpace: "nowrap",
                     textBox: "trim-both ex alphabetic",
@@ -251,7 +248,13 @@ export function SidePanelChrome({
               ? { display: "flex", flexDirection: "column-reverse" }
               : {}),
             ...(collapsed ? { display: "none" } : {}),
-            padding: "0 var(--space-4) var(--space-4)",
+            // On its rail's own edge the body holds the bar's strip
+            // (design/styles.css): a content body's gutter keeps that room,
+            // and a fill body pads it instead.
+            padding:
+              size === "content"
+                ? "0 var(--space-4) var(--space-4)"
+                : "0 calc(var(--space-4) + var(--rail-bar-right, 0px)) var(--space-4) calc(var(--space-4) + var(--rail-bar-left, 0px))",
             fontSize: "var(--text-sm)",
             lineHeight: "var(--leading-body)",
             color: "var(--fg-2)",

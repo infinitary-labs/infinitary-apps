@@ -1,4 +1,10 @@
 import { z } from "zod";
+import { OWN_CHROME_ACTS } from "./ownChrome/acts";
+import {
+  ownChromeChangedSchema,
+  ownChromeChangeSchema,
+  ownChromeViewSchema,
+} from "./ownChrome/setting";
 import { privateSiteSchema } from "./privateSites";
 import {
   heldSignInSchema,
@@ -12,6 +18,7 @@ import {
   taskBrowserPlacesSchema,
   taskBrowserRequestSchema,
   taskBrowserSizeSchema,
+  taskBrowserWatchSchema,
 } from "./taskBrowser";
 import { placedTaskIdSchema } from "./workIdentity";
 
@@ -37,7 +44,10 @@ export const browserOrders = {
   /** The home's browser policy applies in addition to this computer's own. */
   "inf:task-browser:policy": {
     effect: "change",
-    request: z.tuple([z.strictObject({ disabled: z.boolean() })]),
+    // `ownChromeOff` (`own-chrome`): the home's organization keeps the person's own Chrome out of every task; without it, it does not.
+    request: z.tuple([
+      z.strictObject({ disabled: z.boolean(), ownChromeOff: z.literal(true).optional() }),
+    ]),
     response: doneSchema,
   },
   /** Every browser fact it keeps, by task: asked each time it comes into reach. */
@@ -55,10 +65,19 @@ export const browserOrders = {
       ),
     }),
   },
-  /** Whether the captain watches the task's browser now: pictures come while he does. */
+  /**
+   * Whether the captain watches the task's browser now: pictures come while
+   * he does. `paced` (`paced-browser-pictures`) asks for a small view's
+   * pictures, and `plain` for the page's stream beside them; without `paced`
+   * the stream comes alone.
+   */
   "inf:task-browser:watch": {
     effect: "change",
-    request: aboutBrowser({ watching: z.boolean() }),
+    request: aboutBrowser({
+      watching: z.boolean(),
+      paced: taskBrowserWatchSchema.optional(),
+      plain: z.literal(true).optional(),
+    }),
     response: doneSchema,
   },
   /** The room his maximized view gives the page, or null for its own size. */
@@ -70,13 +89,19 @@ export const browserOrders = {
   /**
    * The captain's input and Take control. With `here` (`browser-asks`), whether
    * the window the captain used is on that computer, where only Chrome can show
-   * a passkey's prompt (docs/task-browser.md, "A site's asks"). The input's
-   * answer carries what the page copied there and a right click left to the
-   * browser (`browser-copy-carried`).
+   * a passkey's prompt (docs/task-browser.md, "A site's asks"). With
+   * `dialogs` (`browser-page-dialogs`), whether that window shows a page's
+   * dialog for the captain to answer (docs/task-browser.md, "A page's
+   * dialog"). The input's answer carries what the page copied there and a
+   * right click left to the browser (`browser-copy-carried`).
    */
   "inf:task-browser:input": {
     effect: "change",
-    request: aboutBrowser({ input: taskBrowserInputSchema, here: z.boolean().optional() }),
+    request: aboutBrowser({
+      input: taskBrowserInputSchema,
+      here: z.boolean().optional(),
+      dialogs: z.boolean().optional(),
+    }),
     response: taskBrowserInputResultSchema,
   },
   /**
@@ -93,6 +118,7 @@ export const browserOrders = {
     request: aboutBrowser({
       handle: taskBrowserHandleSchema.optional(),
       here: z.boolean().optional(),
+      dialogs: z.boolean().optional(),
     }),
     response: taskBrowserCommandResultSchema,
   },
@@ -111,13 +137,15 @@ export const browserOrders = {
    * His Return control. With `rule` (`kept-sign-ins`), his rule for the
    * site he signed in to in that computer's kept profile, which it keeps
    * there. `remember` was the retired copies' tick: a computer with
-   * `kept-sign-ins` takes none.
+   * `kept-sign-ins` takes none. With `hidePage` (`return-hides-page`), the
+   * page is kept from the crewmate until it reloads it.
    */
   "inf:task-browser:return": {
     effect: "change",
     request: aboutBrowser({
       handle: taskBrowserHandleSchema,
       rule: z.object({ site: z.string(), automatic: z.boolean() }).optional(),
+      hidePage: z.literal(true).optional(),
       remember: z
         .object({
           id: z.string().min(1).max(128),
@@ -189,11 +217,16 @@ export const browserOrders = {
   /**
    * The captain's click on a request card's signed-in site
    * (`kept-sign-ins`): the browser opens its page in that computer's kept
-   * profile, signed in, and goes back to its crewmate.
+   * profile, signed in, and goes back to its crewmate. `offered` is the
+   * site the card's button named, the only one it may use
+   * (`saved-sign-in-offered`).
    */
   "inf:task-browser:use-sign-in": {
     effect: "change",
-    request: aboutBrowser({ handle: taskBrowserHandleSchema }),
+    request: aboutBrowser({
+      handle: taskBrowserHandleSchema,
+      offered: z.string().min(1).max(260).optional(),
+    }),
     response: taskBrowserCommandResultSchema,
   },
   /** The crewmate said the signed-in site it was given did not sign its page in (`kept-sign-ins`). */
@@ -228,7 +261,33 @@ export const browserOrders = {
     request: z.tuple([]),
     response: taskBrowserCommandResultSchema,
   },
-  /** The captain changed the private sites list: every browser there checks names against it at once. */
+  /** The captain's choice about their own Chrome on that computer, for Settings (`own-chrome`). */
+  "inf:task-browser:own-chrome": {
+    effect: "read",
+    request: z.tuple([]),
+    response: ownChromeViewSchema,
+  },
+  /** One press of the captain's in that computer's box (`own-chrome`). */
+  "inf:task-browser:own-chrome-set": {
+    effect: "change",
+    request: z.tuple([ownChromeChangeSchema]),
+    response: ownChromeChangedSchema,
+  },
+  /**
+   * The captain's click on a request card's button for their own Chrome
+   * there (`own-chrome`): the page opens in it, signed in as they are, and
+   * goes back to its crewmate.
+   */
+  "inf:task-browser:use-own-chrome": {
+    effect: "change",
+    request: aboutBrowser({
+      handle: taskBrowserHandleSchema,
+      site: z.string().min(1).max(260),
+      act: z.enum(OWN_CHROME_ACTS),
+    }),
+    response: taskBrowserCommandResultSchema,
+  },
+  /** The captain changed the private sites list: a removed site is blocked there at once, an added one reached once that computer read the list again. */
   "inf:task-browser:private-sites": {
     effect: "change",
     request: z.tuple([z.strictObject({ sites: z.array(privateSiteSchema) })]),

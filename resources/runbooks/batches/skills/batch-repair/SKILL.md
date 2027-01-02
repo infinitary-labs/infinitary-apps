@@ -16,7 +16,7 @@ The Batches panel and Settings name this task as the batch's repair and show you
 1. Read the batch's failed checks and their logs: `{{tool:read_workflow}}` for a run, its jobs and a job's log, and `{{tool:github_read}}` for the pull request, its commits and its files.
 2. List every failed test, not only the first one a log shows.
 3. List every change in the batch from the pull request's commits: one commit for each change, in order.
-   An outside pull request in the batch is one merge commit whose trailer names it, with its author's own commits under it: its change is that merge commit's difference from its first parent, and its task is the review that approved it.
+   A reviewed pull request in the batch, an outside contributor's or one on a branch of the project, is one merge commit whose trailer names it, with its author's own commits under it: its change is that merge commit's difference from its first parent, and its task is the review that approved it.
 4. Check every failed test against every change: which changes touch the test, the code it exercises, or what that code depends on.
    One clear cause does not clear the other changes: finish the accounting before you answer.
 5. Check each failure against the default branch the batch was combined onto: a test that already fails there is not the batch's.
@@ -45,17 +45,18 @@ The tests, test data, generated files, check lists, pinned versions and comments
   A fix that must start again from the batch's newer version is a new repair's, not a rebuild of this one.
   A fix built on the default branch still joins when it touches nothing a change in the batch wrote.
   Push it, confirm its story with `{{tool:open_change}}` and show its merge card as for any change.
-  Once its story is confirmed, the batch runs its own checks at the held version plus your fix, on the batch's pull request, before any approval; read them there, and never run the full set on a pull request of the fix's own.
+  Once it is declared and its story is confirmed, in either order and each once, the batch runs its own checks at the held version plus your fix, on the batch's pull request, before any approval; read them there, and never run the full set on a pull request of the fix's own.
   If they fail, you hear it: repair the fix in a new version on the same held version and confirm its story again, and the batch runs its checks with that version.
-  If no early run starts, you hear why once: build the fix on the held version the words name and confirm its story again, or let its approval combine it with the held changes without an early run.
-  Once the early run passed, keep the request title and squash message unless the files change: confirming a new title or squash message restarts the run.
+  If no early run starts, the tool's answer says why, or you hear why once: where the words ask for it, build the fix on the held version they name and confirm its story again; otherwise change nothing for the run, and its approval combines it with the held changes without one.
+  When the words say the app tries again, confirm nothing again for that version.
+  Once the early run passed, keep the squash subject and body unless the files change, passing `squash` with them: confirming a new subject or body restarts the run, and a new request title beside them does not.
   Approved at the version whose run passed, the batch merges as it is; approved otherwise, it joins the held changes alone and ends the hold; changes waiting in line go up in the next batch.
   A change already approved at its current version joins as you declare it, with no new merge card.
   If a combine or early run cannot carry your fix (it conflicts, no longer builds on its held base, or its base cannot be read), nothing is pushed, the batch stays held, and you hear why once: rebuild the fix on its base and confirm or approve a new version, or withdraw your declaration with `{{tool:check_change}}` `batch.fix` `false` (with `batch.evidence`).
   The same stop holds if a held member's approval ends while held: nothing is pushed until its held version is re-approved or you send it back (a new version waits in line for the next batch).
 - **Send back.** Only when a change at fault needs its code under test changed, when the fix needs a decision only its crewmate or the captain can make, or when the fix is not small.
   Send each such change back with `{{tool:check_change}}` `batch.sendBack`: each change's task key, and the reason its crewmate reads, saying what its change broke.
-  Each keeps the captain's approval and its own crewmate repairs it: a repair it declares unchanged goes back in line once its checks pass, and a changed one comes back to the captain on a new merge card.
+  Each keeps the captain's approval and its own crewmate repairs it: a repair it declares unchanged goes back in line once its checks pass, and a changed one goes up on a new merge card, which the captain decides unless the task merges on its own or one of the captain's standing directions covers it.
   The rest combine again, with nothing from the line, and the checks run again; a send-back that leaves no change ends the batch.
   Name every change at fault in one declaration, so the batch is combined once.
   In each reason, also name the batch's checks that were cancelled or never ran, so its crewmate proves those too before showing the change again.

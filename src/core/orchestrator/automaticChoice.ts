@@ -1,5 +1,5 @@
 import { escapeHtml } from "@shared/cardBodyMarkup";
-import type { Card, CardAction, CardAnswer } from "@shared/cards";
+import { type Card, type CardAction, type CardAnswer, passesHold } from "@shared/cards";
 import { DECISION_CARDS_ENGLISH, type DecisionCards } from "@shared/decisionCards";
 import * as m from "@shared/i18n/messages.generated";
 import { cardChoiceQuestions, recommendedAnswers } from "../pi/cardLint";
@@ -51,6 +51,76 @@ export function cardConsents(
 }
 
 /**
+ * The card whose kept offer names the plan's parts or steps. A card that sent
+ * an empty list keeps an offer too, and it names nothing.
+ */
+export function planCardOf(delivery: TaskRecord["delivery"] | undefined): string | undefined {
+  const offer = delivery?.requiredActionOffer;
+  if (!offer?.actions.length && !offer?.chain?.parts.length) return undefined;
+  return offer.cardId;
+}
+
+/**
+ * Whether the card asks a permission its own crewmate goes on from: its task
+ * keeps a marked yes (`allows`) or a live check's approval
+ * (`validation_request`) on it. The captain's choice on such a card, a no
+ * included, goes back to that crewmate alone, and never answers its task or
+ * reaches a reviewer's builder (#3264). A card that is the answer itself -
+ * marked `answering`, or offering the plan's parts or steps - only carries the
+ * yes along, so its choice still answers the task.
+ *
+ * Unlike `cardConsents`, an approval already decided still counts, since the
+ * task's close and a builder's basis read the card after its click.
+ */
+export function asksPermission(
+  delivery: TaskRecord["delivery"] | undefined,
+  card: Pick<Card, "id" | "offerId" | "answering">,
+): boolean {
+  if (card.answering || planCardOf(delivery) === card.id) return false;
+  return (
+    cardConsents(delivery, card.id).allowance ||
+    Boolean(
+      delivery?.liveValidation?.permissions.some(
+        ({ decision }) => decision?.card === card.id && decision.offer === card.offerId,
+      ),
+    )
+  );
+}
+
+/**
+ * What a card's task holds on it for the captain's own click, beside its
+ * buttons' own fields: the buttons a marked yes rides on, a live validation
+ * question waiting on the whole card (every button on it answers that
+ * question), and whether the card is a step only the captain can do, whose
+ * Decline drops the step (docs/required-actions.md), and the merge reviews
+ * that skip the branch rules. A call's voice presses the first three only
+ * after its read-back and the captain's yes, and never a merge past the rules
+ * (docs/live-voice.md, "Buttons held for the click").
+ */
+export type CardClickHolds = {
+  allowanceActions: string[];
+  validationDecision: boolean;
+  stepCard: boolean;
+  skippingReviews: string[];
+};
+
+export function cardClickHolds(
+  delivery: TaskRecord["delivery"] | undefined,
+  card: { id: string; taskId?: string },
+): CardClickHolds {
+  return {
+    allowanceActions: (delivery?.allowanceOffers ?? [])
+      .filter((offer) => offer.card === card.id)
+      .map((offer) => offer.action),
+    validationDecision: cardConsents(delivery, card.id).validationDecision,
+    stepCard: Boolean(card.taskId && delivery?.captainAction),
+    skippingReviews: (delivery?.mergeReviews ?? []).flatMap((review) =>
+      review.skips ? [review.id] : [],
+    ),
+  };
+}
+
+/**
  * What the app takes on the captain's behalf: the card's default action and
  * its proposals, and the setting it chose under.
  */
@@ -81,7 +151,11 @@ function proposals(
   if (card.attachment?.kind === "browser" && card.attachment.handoff) return undefined;
   // Any effect on the card, chosen or not: a standing yes and a kept write
   // ride an action's effect, and a card offering one is a consent ask.
-  if (card.actions.some((action) => action.effect || action.care || action.passes))
+  if (
+    card.actions.some(
+      (action) => action.effect || action.care || passesHold(action) || action.sendDraft,
+    )
+  )
     return undefined;
   const defaults = card.actions.filter((action) => action.default === true);
   const action = defaults.length === 1 ? defaults[0] : undefined;

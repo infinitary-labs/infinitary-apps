@@ -17,10 +17,12 @@ import { contributorDisclosureLine } from "@shared/contributorDisclosure";
 import { installSshHostName, sshAliasOf } from "@shared/forge";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import { BATCH_HOST_REFUSAL, BATCHES_OFF_REFUSAL, NO_CHECKS_REFUSAL } from "@shared/repos";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { hostedRepository } from "../../../tests/e2e/forgeStandIns";
+import { freshDatabase as openInMemoryDatabase } from "../../../tests/helpers/database";
+import { startGitHttpHost } from "../../../tests/helpers/gitHttpHost";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PERSONAL_WORKSPACE_NAME } from "../paths";
-import { openInMemoryDatabase } from "../storage/db";
 import { ProjectStore } from "../storage/projectStore";
 import { SettingsStore } from "../storage/settingsStore";
 import { APP_GIT_IDENTITY, git } from "./git";
@@ -289,11 +291,11 @@ describe("RepoRegistry.ensurePersonal", () => {
 
 /**
  * A project's Runs on (docs/helper.md, "Runs on"): a computer that runs work
- * by its id, or null for this Mac, kept with the project; the personal
- * workspace and a project with no origin run only here.
+ * by its id, or null for this Mac, kept with the project; only the personal
+ * workspace runs only here (INF-15297's approved plan, part B).
  */
 describe("RepoRegistry.setRunsOn", () => {
-  it("keeps where a project with an origin runs, and refuses one that runs only here", async () => {
+  it("keeps where a project runs, with an origin or none, and refuses the personal workspace", async () => {
     const { registry, workspaceDir } = setup();
     const elsewhere = scratchDir("infinitary-runs-on-");
     const origin = join(elsewhere, "origin.git");
@@ -308,15 +310,112 @@ describe("RepoRegistry.setRunsOn", () => {
     expect(registry.setRunsOn(repo.id, null).runsOn).toBeNull();
 
     const notes = await registry.setup({ kind: "init", name: "notes" });
-    expect(() => registry.setRunsOn(notes.repo.id, "mini-1")).toThrow(
-      "notes: Kept on this computer only, so its tasks run there.",
-    );
+    expect(notes.repo.origin).toBeNull();
+    expect(registry.setRunsOn(notes.repo.id, "mini-1").runsOn).toBe("mini-1");
     expect(registry.setRunsOn(notes.repo.id, null).runsOn).toBeNull();
     const personal = registry.ensurePersonal(workspaceDir);
     expect(() => registry.setRunsOn(personal.id, "mini-1")).toThrow(
       "The personal workspace stays on this computer.",
     );
     expect(registry.get(personal.id)?.runsOn).toBeNull();
+  });
+
+  // INF-24121's approved plan: "A project saved with Cloud sandbox in Runs in reads as Runs on Cloud sandbox".
+  it("reads a cloud sandbox saved in Runs in as Runs on's, and lets the next choice replace it", async () => {
+    const { registry, db } = setup();
+    const { repo } = await registry.setup({ kind: "init", name: "tides" });
+    const saved = () =>
+      db.prepare("SELECT runs_on, runs_in FROM repos WHERE id = ?").get(repo.id) as object;
+    const savedBefore = () =>
+      db
+        .prepare("UPDATE repos SET runs_on = 'mini-1', runs_in = 'cloud' WHERE id = ?")
+        .run(repo.id);
+    savedBefore();
+    registry.configure(repo.id, { decisionCards: "recommend" });
+    expect(registry.get(repo.id)).toMatchObject({ runsOn: "cloud", runsIn: null });
+    expect(registry.setRunsOn(repo.id, null)).toMatchObject({ runsOn: null, runsIn: null });
+    expect(saved()).toEqual({ runs_on: null, runs_in: null });
+
+    savedBefore();
+    expect(registry.configure(repo.id, { runsIn: "docker" })).toMatchObject({
+      runsOn: "cloud",
+      runsIn: "docker",
+    });
+    expect(registry.configure(repo.id, { runsIn: "cloud" })).toMatchObject({
+      runsOn: "cloud",
+      runsIn: "docker",
+    });
+  });
+
+  // docs/helper.md, "Runs on": a project that gains its first origin starts on Automatic.
+  it("starts on Automatic with a first origin, also where the same change sets Runs in", async () => {
+    const { registry } = setup();
+    const { repo } = await registry.setup({ kind: "init", name: "tides" });
+    const origin = "https://github.com/octo/tides.git";
+    expect(registry.configure(repo.id, { origin, runsIn: "docker" })).toMatchObject({
+      runsOn: AUTOMATIC_COMPUTER,
+      runsIn: "docker",
+    });
+  });
+});
+
+/**
+ * Several accounts on one code host (docs/forge.md, "Several accounts on
+ * one host"): nothing is written while a host holds one account, and adding
+ * a second writes the account each project there used onto it, never onto
+ * a project on another host or one that already records its own.
+ */
+describe("RepoRegistry's record of a project's code-host account", () => {
+  it("writes the account every project on the host used once a second arrives, and keeps one already chosen", async () => {
+    const { registry } = setup();
+    const elsewhere = scratchDir("infinitary-accounts-");
+    const adopt = async (name: string, origin: string) => {
+      const dir = join(elsewhere, name);
+      execFileSync("git", ["init", "-q", "-b", "main", dir]);
+      execFileSync("git", ["-C", dir, "remote", "add", "origin", origin]);
+      return (await registry.setup({ kind: "adopt", path: dir })).repo;
+    };
+    const meterlab = await adopt("meterlab", "https://github.com/octo/meterlab.git");
+    const ledger = await adopt("ledger", "https://github.com/octo/ledger.git");
+    const notes = await adopt("notes", "https://gitlab.com/octo/notes.git");
+    expect(registry.list().map((repo) => repo.forgeAccount)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+
+    registry.knowForgeAccounts((host) => (host === "github.com" ? ["583231", "7310442"] : []));
+    registry.configure(ledger.id, { forgeAccount: "7310442" });
+    expect(registry.stampAccount("github.com", "583231")).toBe(1);
+
+    expect(registry.get(meterlab.id)?.forgeAccount).toBe("583231");
+    expect(registry.get(ledger.id)?.forgeAccount).toBe("7310442");
+    expect(registry.get(notes.id)?.forgeAccount).toBeUndefined();
+    expect(() => registry.configure(meterlab.id, { forgeAccount: "1000001" })).toThrow(
+      "No account with that number is signed in to github.com; sign it in first.",
+    );
+  });
+
+  // docs/forge.md, "Several accounts on one host": a clone's fetch is sent with the account chosen
+  // for it, though its project has no row to read one from yet.
+  it("names the account chosen for a clone to every fetch it makes", async () => {
+    const { registry } = setup();
+    const root = scratchDir("infinitary-clone-account-");
+    hostedRepository(root, "octo/meterlab");
+    const host = await startGitHttpHost(() => true);
+    onTestFinished(host.close);
+    host.setRoot(root);
+    const { hostname } = new URL(host.origin);
+    const asked = new Set<string | undefined>();
+    host.hides(() => {
+      asked.add(registry.cloningAccount(hostname, "octo/meterlab")?.account);
+      return false;
+    });
+    const origin = `${host.origin}/octo/meterlab.git`;
+    const added = await registry.setup({ kind: "clone", origin, forgeAccount: "7310442" });
+    expect(added.repo.forgeAccount).toBe("7310442");
+    expect(asked).toEqual(new Set(["7310442"]));
+    expect(registry.cloningAccount(hostname, "octo/meterlab")).toBeUndefined();
   });
 });
 
@@ -589,6 +688,86 @@ describe("RepoRegistry on a host on the person's own server", () => {
     known = [];
     expect(registry.stampKnownHosts(known)).toBe(0);
     expect(registry.get(meter.id)?.host?.kind).toBe("github");
+  });
+});
+
+/**
+ * A project's name, folder and host read alone (INF-15070): the alpha.214
+ * freeze record caught the window held while standing directions and every
+ * git start built each project's whole view only to read these. They answer
+ * what the views answer, in the list's order, and build no view.
+ */
+describe("RepoRegistry's reads of a project's name, folder and host alone", () => {
+  it("keeps distinct git sign-in candidates current across project writers and rollbacks", () => {
+    const fleet = scratchDir("infinitary-fleet-");
+    const db = openInMemoryDatabase();
+    const reader = new RepoRegistry(db, fleet);
+    const writer = new RepoRegistry(db, fleet);
+    const enterprise = { host: "github.corp.example", kind: "github" } as const;
+    const cloud = { host: "team.ghe.com", kind: "github" } as const;
+    const add = (id: string, host: string) =>
+      seedProject(db, {
+        id,
+        name: id,
+        path: join(fleet, id),
+        origin: `https://${host}/org/${id}.git`,
+      });
+    add("one", enterprise.host);
+    add("two", enterprise.host);
+    expect(reader.projectServers()).toEqual([]);
+    writer.stampKnownHosts([enterprise]);
+    expect(reader.projectServers()).toEqual([enterprise]);
+    add("three", cloud.host);
+    expect(reader.projectServers()).toEqual([enterprise, cloud]);
+    writer.unregister("one");
+    expect(reader.projectServers()).toEqual([enterprise, cloud]);
+    writer.configure("two", { origin: `https://${cloud.host}/org/two.git` });
+    expect(reader.projectServers()).toEqual([cloud]);
+    const rollback = db.transaction(() => {
+      add("four", "github.com");
+      expect(reader.projectServers()).toHaveLength(2);
+      throw new Error("rollback");
+    });
+    expect(rollback).toThrow("rollback");
+    expect(reader.projectServers()).toEqual([cloud]);
+    writer.unregister("two");
+    writer.unregister("three");
+    expect(reader.projectServers()).toEqual([]);
+  });
+
+  it("answers each project's name, folder and stamped host in the list's order, building no view", () => {
+    const fleet = scratchDir("infinitary-fleet-");
+    const db = openInMemoryDatabase();
+    const offered = vi.fn(() => true);
+    const registry = new RepoRegistry(db, fleet, { batchesOffered: offered });
+    const add = (id: string, origin: string | null, addedAt: number) =>
+      seedProject(db, { id, name: id, path: join(fleet, id), origin, addedAt });
+    add("meter", "https://github.com/acme/meter.git", 1_764_400_300_000);
+    add("ledger", "https://github.corp.example/acme/ledger.git", 1_764_400_100_000);
+    add("notes", "git@git.example.com:me/notes.git", 1_764_400_200_000);
+    add("sketches", null, 1_764_400_400_000);
+    registry.stampKnownHosts([{ host: "github.corp.example", kind: "github" }]);
+
+    expect(registry.namesAndPaths()).toEqual(
+      ["ledger", "notes", "meter", "sketches"].map((id) => ({
+        id,
+        name: id,
+        path: join(fleet, id),
+      })),
+    );
+    expect(registry.nameAndPath("notes")).toEqual({
+      id: "notes",
+      name: "notes",
+      path: join(fleet, "notes"),
+    });
+    expect(registry.nameAndPath("harbor")).toBeUndefined();
+    expect(registry.hosts()).toEqual([
+      { id: "ledger", host: { kind: "github", name: "github.corp.example" } },
+      { id: "notes", host: { kind: "git", name: "git.example.com" } },
+      { id: "meter", host: { kind: "github", name: "github.com" } },
+      { id: "sketches", host: null },
+    ]);
+    expect(offered).not.toHaveBeenCalled();
   });
 });
 
@@ -1112,6 +1291,16 @@ describe("a project of several repositories", () => {
     });
     registry.configure(solo.id, { name: "solo-renamed" });
     expect(projects.forRepo(solo.id)?.name).toBe("solo-renamed");
+  });
+
+  // docs/fleet.md: the fleet root indexes every project by its name, so no two share one.
+  it("refuses to rename a repository to a name another project has", () => {
+    const { db, registry } = harborLedger();
+    const solo = seedProject(db, { id: "r-solo", name: "solo", path: "/fleet/solo" });
+    expect(() => registry.configure(solo.id, { name: "harbor-ledger-api" })).toThrow(
+      "Choose an unused project name with letters, digits, dot, dash or underscore.",
+    );
+    expect(registry.get(solo.id)?.name).toBe("solo");
   });
 
   it("names a project of several repositories on its own, and refuses one of one", () => {

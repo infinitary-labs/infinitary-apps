@@ -10,12 +10,11 @@ import {
   rmdirSync,
   rmSync,
   statSync,
-  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
-import { SKILL_TEXT } from "@core/axi/captainCommands";
+import { SKILL_TEXT } from "@core/axi/skillText";
 import { hostEnv } from "@core/hostEnv";
 import { INFINITARY_COMMAND } from "@core/integrations/commandWords";
 import { removeAll } from "@core/removeWhole";
@@ -29,12 +28,14 @@ import {
   inKeychainTurn,
   loadDarwinCustodyApi,
 } from "../host/darwinSecretCustody";
+import { linuxSealedCustody } from "../host/linuxSealedCustody";
 import {
   createLinuxSecretCustody,
   type LibsecretApi,
   loadLibsecretApi,
 } from "../host/linuxSecretCustody";
 import {
+  OWN_CHROME_KEY_NAMES,
   SECRET_APPROVER_NAMES,
   SECRET_STANDBY_NAMES,
   SECRETS_CUSTODY_NAMES,
@@ -48,7 +49,15 @@ import { accountKeychainPath } from "../runEnvironment";
  * reaches any of it; an isolated or chosen folder has none of these.
  */
 
-const SLOTS: readonly CustodySlot[] = ["root", "authority-head", "post-quantum"];
+const SLOTS: readonly CustodySlot[] = [
+  "root",
+  "authority-head",
+  "task-uses-head",
+  "project-uses-head",
+  "standby-locks-head",
+  "post-quantum",
+  "forge-sign-ins",
+];
 
 /** macOS's own folder names under a home folder, the same in every language. */
 const MAC_FOLDERS = {
@@ -61,7 +70,8 @@ const MAC_FOLDERS = {
 
 /**
  * The names a flavor's items carry in the system's password store: its
- * Secrets, its standby lock and, on a Mac, its approval key. Each is the
+ * Secrets, its standby lock, its key to the person's own Chrome and, on a
+ * Mac, its approval key. Each is the
  * same name the app writes them under, so a reset never reaches another
  * flavor's items or anything else in the store.
  */
@@ -69,6 +79,7 @@ export function passwordStoreNames(platform: NodeJS.Platform, flavor: BuildFlavo
   return [
     SECRETS_CUSTODY_NAMES[flavor],
     SECRET_STANDBY_NAMES[flavor],
+    OWN_CHROME_KEY_NAMES[flavor],
     ...(platform === "darwin" ? [SECRET_APPROVER_NAMES[flavor]] : []),
   ];
 }
@@ -90,7 +101,14 @@ export function passwordStoreCustodies(input: {
   }
   if (input.platform === "linux") {
     const api = loadLibsecretApi();
-    return api && names.map((store) => createLinuxSecretCustody(api, { store }));
+    return names.map((name) =>
+      linuxSealedCustody({
+        name,
+        standby: name !== SECRETS_CUSTODY_NAMES[input.flavor],
+        keyring: createLinuxSecretCustody(api, { store: name }),
+        screen: async () => true,
+      }),
+    );
   }
   if (input.platform === "win32") {
     const api = loadWindowsCustodyApi();
@@ -174,7 +192,7 @@ export function clearPhoneKeys(input: {
 /**
  * This copy's own command, where Settings' link leads: inside the packaged
  * app, or the source's resources in a run from source, as the first mate
- * names it (`axiBinDir`, `src/core/services.ts`).
+ * names it (`axiBinDir`, `src/core/homeCrewReach.ts`).
  */
 export function ownCommand(app: {
   packaged: boolean;
@@ -208,7 +226,7 @@ export function clearCommandLink(input: {
   let cleared = true;
   const link = join(input.linkDir ?? COMMAND_LINK_DIR, INFINITARY_COMMAND);
   try {
-    if (lstatSync(link).isSymbolicLink() && readlinkSync(link) === input.command) unlinkSync(link);
+    if (lstatSync(link).isSymbolicLink() && readlinkSync(link) === input.command) rmSync(link);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") cleared = false;
   }

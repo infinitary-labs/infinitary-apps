@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { yesAnswerSchema } from "./captainAllowances";
 import { cardFileSchema } from "./cardFiles";
 import { cardReadsSchema, cardViewsSchema } from "./cardReads";
 import {
@@ -27,6 +28,8 @@ export const placedCardSchema = z.object({
     z.object({
       id: z.string(),
       label: z.string().optional(),
+      /** What follows its press (`card-action-follows.md`); an older home drops it. */
+      follows: z.string().optional(),
       default: z.boolean().optional(),
       effect: cardEffectSchema.optional(),
       danger: z.boolean().optional(),
@@ -81,7 +84,13 @@ export const placedCardSchema = z.object({
     .optional(),
   /** Bind the shown ordinary action to a recorded validation request; INF-1824: `gaps` names further gaps of the same version, drawn as one checklist. */
   validationDecision: z
-    .object({ request: z.string(), action: z.string(), gaps: z.array(z.string()).optional() })
+    .object({
+      request: z.string(),
+      action: z.string(),
+      gaps: z.array(z.string()).optional(),
+      /** Further check requests, drawn as one list (`check-list-card.md`). */
+      checks: z.array(z.string()).optional(),
+    })
     .optional(),
   /** The page from its task's project that its browser button opens (docs/task-browser.md, "A page from the project"). */
   browserPage: z.string().optional(),
@@ -90,12 +99,22 @@ export const placedCardSchema = z.object({
   sql: cardViewsSchema.optional(),
   /** The ordinary action whose click the home keeps as the captain's yes, and what it covers (docs/delivery-rigor.md, "What the captain already allowed"). */
   allows: z
-    .object({ action: z.string(), covers: z.string(), gate: z.string().optional() })
+    .object({
+      action: z.string(),
+      covers: z.string(),
+      gate: z.string().optional(),
+      when: z.array(yesAnswerSchema).optional(),
+    })
     .optional(),
   /** The standing yes beside a kept write's send, and its direction's words (docs/forge.md, "A yes that still stands"). */
   standing: z.object({ covers: z.string() }).optional(),
 });
 
+/**
+ * `ci-cap`, the retired CI round cap's reason, is one no build gives any more; it stays in this
+ * closed set until the contract's next major, since removing a member breaks a side written
+ * against it (`docs/contract.md`, "The version rule").
+ */
 export const cardRefusalReasonSchema = z.enum(["checks", "ci-cap", "review", "shape", "other"]);
 
 /** A card answer: shown, or refused with the typed reason a completion card's refusal keeps. */

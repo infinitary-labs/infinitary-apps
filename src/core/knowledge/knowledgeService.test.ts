@@ -1,6 +1,6 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type KnowledgeActor, PRIVATE_SCOPE, scopesFor } from "./access";
 import { type KnowledgeProject, KnowledgeService } from "./knowledgeService";
@@ -407,7 +407,7 @@ describe("KnowledgeService", () => {
       expectedRevision: 1,
       reason: "not mine",
     });
-    expect(refused.text).toContain("Removing an entry waits for the captain");
+    expect(refused.text).toContain("with needs_firstmate");
     const scheduled = await f.record(f.firstmate("agent"), {
       action: "retire",
       id: inboxId,
@@ -584,14 +584,75 @@ describe("KnowledgeService", () => {
     expect(snapshot()).toEqual(before);
   });
 
+  // INF-19546 point 8, for outside issue #2897.
+  it.runIf(process.getuid?.() !== 0)(
+    "reads the collection again once the folder its check needs is mended, with no restart",
+    async () => {
+      const dir = scratchDir("fm-knowledge-copy-");
+      const writer = fixture({ dir });
+      await seedConcepts(writer);
+      const saved = writer.service.count([ALPHA.id]);
+      writer.service.close();
+      const reader = fixture({ dir });
+      const temp = join(scratchDir("fm-knowledge-temp-"), "gone");
+      vi.stubEnv("TMPDIR", temp);
+      chmodSync(dir, 0o555);
+      try {
+        const unavailable = reader.service.availability();
+        expect(unavailable).toMatchObject({ state: "unavailable" });
+        expect(JSON.stringify(unavailable)).toContain(temp);
+        expect(JSON.stringify(unavailable)).not.toContain("newer version");
+        mkdirSync(temp);
+        chmodSync(dir, 0o755);
+        expect(reader.service.availability()).toEqual({ state: "ready" });
+        expect(reader.service.count([ALPHA.id])).toBe(saved);
+      } finally {
+        chmodSync(dir, 0o755);
+        vi.unstubAllEnvs();
+      }
+    },
+  );
+
   it("purges the whole collection, its folder included", async () => {
     const dir = scratchDir("fm-knowledge-purge-");
     const f = fixture({ dir: join(dir, "knowledge") });
     await seedConcepts(f);
     expect(readdirSync(join(dir, "knowledge"))).toContain("knowledge.db");
-    f.service.purge();
+    await f.service.purge();
     expect(readdirSync(dir)).toEqual([]);
     expect(f.service.count([ALPHA.id])).toBe(0);
+  });
+
+  /**
+   * INF-18864: the purge goes on past a file that refuses removal. A write made
+   * while it does is refused, never answered as saved and then deleted.
+   */
+  it("refuses a write while a purge goes on past a stuck file, and keeps the next one", async () => {
+    const dir = join(scratchDir("fm-knowledge-purge-stuck-"), "knowledge");
+    const f = fixture({ dir });
+    const { writer } = await seedConcepts(f);
+    const stuck = join(dir, "exports");
+    mkdirSync(stuck);
+    writeFileSync(join(stuck, "inbox.md"), "Every steer rides one durable inbox row.\n");
+    chmodSync(stuck, 0o500);
+    const write = (title: string) =>
+      f.record(writer, { action: "publish", kind: "concept", title, explanation: "x" });
+
+    const purge = f.service.purge();
+    const during = await write("Written during the purge");
+    const refusals = await purge;
+    const stayed = readdirSync(dir, { recursive: true });
+    const after = await write("Written after the purge");
+    chmodSync(stuck, 0o700);
+
+    expect(during).toMatchObject({ committed: false });
+    expect(refusals).toEqual([expect.objectContaining({ code: "EACCES" })]);
+    expect(stayed).toEqual(["exports", join("exports", "inbox.md")]);
+    expect(after).toMatchObject({ committed: true });
+    f.service.close();
+    expect(f.service.search(writer, { query: "written" }).hits.map((hit) => hit.title)).toEqual([
+      "Written after the purge",
+    ]);
   });
 
   it("requires a name hit or two body words and ignores conditions, numbers and loose prefixes", async () => {
@@ -771,7 +832,7 @@ describe("a standing direction changes through the app action catalog", () => {
         reason: "The captain checked Fix 3.",
       },
     );
-    expect(firstmate.text).toContain("app_change direction");
+    expect(firstmate.text).toContain("infinitary-app-axi change direction");
     expect(knowledge.directions.standing(scheduled)).toEqual([]);
   });
 });

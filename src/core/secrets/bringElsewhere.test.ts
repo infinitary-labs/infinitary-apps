@@ -17,10 +17,16 @@ import {
 } from "@shared/workSecrets";
 import { describe, expect, it, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
+import { untilReleased } from "../../../tests/helpers/heldProgram";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { SecretBringsThere } from "../helper/secretBrings";
 import { hostEnv } from "../hostEnv";
-import { type SecretBringEnded, type SecretBringRequest, SecretBrings } from "./bring";
+import {
+  type SecretBringEnded,
+  type SecretBringFrom,
+  type SecretBringRequest,
+  SecretBrings,
+} from "./bring";
 import { SECRET_BRING_WORDS } from "./commandWords";
 import { ProtectedSecrets } from "./protected";
 import { SecretRequests } from "./requests";
@@ -187,8 +193,8 @@ async function fixture(
 }
 
 function bring(
-  source: SecretBringRequest["from"]["source"],
-  more: Partial<SecretBringRequest["from"]> = {},
+  source: SecretBringFrom["source"],
+  more: Partial<SecretBringFrom> = {},
   id = "build-keys",
 ): SecretBringRequest {
   return {
@@ -580,7 +586,7 @@ describe("a bring's kept keys go to one call from one computer", () => {
       const av = tool(
         f.there,
         "av",
-        `while [ ! -f '${go}' ]; do sleep 0.01; done
+        `${untilReleased(go, BUDGET.timeout, 10)}
 printf 'DEPLOY_TOKEN=%s\\0' "$VAULT_SESSION"`,
       );
       await f.command.bring(keyedBring(av, f.there));

@@ -1,5 +1,6 @@
 import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
 import { type Card, SETTLE_FACTS_OPEN } from "@shared/cards";
+import { FIRST_CREWMATE_NOTE } from "@shared/firstCrewmateNote";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
 import { freshDatabase as openInMemoryDatabase } from "../../../tests/helpers/database";
@@ -38,7 +39,7 @@ describe("CardService", () => {
       shape: { kind: "review", kind_source: "host:review", basis: "builder" },
     });
     seedTask(tasks, { id: "other", title: "Other work", status: "idle" });
-    let verdict = "findings abc1234 · risk low";
+    let verdict = "findings abc1234, risk low";
     const cards = make(() => `${SETTLE_FACTS_OPEN}${verdict}</div>`);
     for (const input of [
       { reviewTaskId: "missing", taskId: "builder" },
@@ -55,7 +56,7 @@ describe("CardService", () => {
     // INF-2714: the first mate's card heads itself first mate, on a task too.
     expect(cardStore.get(id)).toMatchObject({ reviewTaskId: "review", meta: "firstmate" });
     expect(cards.get(id)?.body).toContain(verdict);
-    verdict = "findings def5678 · risk medium";
+    verdict = "findings def5678, risk medium";
     cards.refreshSettleFacts();
     expect(cards.get(id)?.body).toContain(verdict);
     expect(cards.get(id)?.body).not.toContain("abc1234");
@@ -423,6 +424,24 @@ describe("CardService", () => {
     const restored = make().snapshot();
     expect(restored.find((card) => card.id === quiet)?.replies).toBe(false);
     expect(restored.find((card) => card.id === plain)).not.toHaveProperty("replies");
+  });
+
+  // #656: the arrival of a note Infinitary writes from its own copy makes no
+  // notification, so the host marks every recorded note, keeps the mark with the card,
+  // and no author's card can claim it.
+  it("#656 marks the first crewmate's note as Infinitary's own across a restart, and never an author's card", () => {
+    const { make } = setup();
+    const cards = make();
+    const note = cards.addRecordedFirstmateNote(FIRST_CREWMATE_NOTE, () => {}, {
+      width: "regular",
+    });
+    const claimed = { ...decision, title: "A decision", appNote: true };
+    const authored = cards.addFirstmateCard(claimed);
+    expect(cards.get(note)?.appNote).toBe(true);
+    expect(cards.get(authored)).not.toHaveProperty("appNote");
+    const restored = make().snapshot();
+    expect(restored.find((card) => card.id === note)?.appNote).toBe(true);
+    expect(restored.find((card) => card.id === authored)).not.toHaveProperty("appNote");
   });
 
   it("places a recorded note on top of the stack when asked, above every card already there, across a restart", () => {

@@ -1,29 +1,4 @@
 ---
-source:
-  start:
-    "989446edf4bba757"
-  "#what-you-need":
-    "d78ccea7d31cbdb1"
-  "#1-install-infinitary":
-    "a8986359157edc55"
-  "#2-start-it":
-    "06c78753821318b5"
-  "#3-let-your-other-computer-in":
-    "c72bf6daf023e320"
-  "#4-make-a-link":
-    "fc29f647be5f206e"
-  "#5-join-from-your-other-computer":
-    "f6f020334a5a6d56"
-  "#6-connect-a-subscription":
-    "303332e2e33e7a8c"
-  "#if-your-other-computer-already-has-a-first-mate":
-    "41015fc5fef7876c"
-  "#update-it":
-    "be02f4a860e023fb"
-  "#stop-it":
-    "410b23e22dddaa67"
-  "#when-something-goes-wrong":
-    "c13851b777e93360"
 title: Una computadora sin pantalla
 description: Inicia Infinitary con un comando en un servidor Linux u otra computadora frente a la que no se sienta nadie, para que tu primer oficial viva ahí, y contrólalo desde tu Mac, tu computadora Linux o tu PC con Windows.
 ---
@@ -41,6 +16,12 @@ Son cuatro pasos en la computadora sin pantalla y luego dos en tu otra computado
 5. Pega el enlace en Infinitary en tu otra computadora.
 6. Conecta una suscripción desde tu otra computadora.
 
+Infinitary también puede hacer esta configuración por ti.
+En su primer inicio en tu otra computadora, elige **Otra computadora** y escribe la dirección que usas con SSH para la computadora sin pantalla, como `you@vps`.
+Consulta [Configurarlo en otra computadora](/es/first-launch/#set-it-up-on-another-computer).
+Esta página hace la misma configuración a mano, con comandos.
+Para hacerlo con un iPhone, iPad o teléfono Android y sin otra computadora, consulta [Configúralo solo con un teléfono](#set-it-up-with-only-a-phone).
+
 ## Lo que necesitas {#what-you-need}
 
 - **Una computadora Linux con procesador x64 o ARM64 y systemd**, como Ubuntu o Fedora.
@@ -48,17 +29,17 @@ Son cuatro pasos en la computadora sin pantalla y luego dos en tu otra computado
 - **Una cuenta normal ahí, no root.**
   Inicia sesión en esa cuenta por SSH para cada paso de abajo.
 - **Una red en la que estén ambas computadoras.**
-  Infinitary nunca abre una computadora a internet, así que pon ambas computadoras en la misma red privada, como Tailscale, a menos que compartan una red local.
+  Tus otras computadoras no pueden llegar a ella por internet, así que pon ambas computadoras en la misma red privada, como Tailscale, a menos que compartan una red local.
 - **Infinitary en tu otra computadora, todavía sin configurar.**
   Te unes a tu primer oficial desde su primer inicio.
   Si ya configuraste un primer oficial ahí, consulta [Si tu otra computadora ya tiene un primer oficial](#if-your-other-computer-already-has-a-first-mate).
 - **Una suscripción de IA.**
   Inicias sesión en ella desde tu otra computadora al final.
-  Si usas Claude, instala primero Claude Code en la computadora sin pantalla.
+  Puedes instalar Claude Code desde tu otra computadora en Configuración → Inteligencia.
 
 ## 1. Instalar Infinitary {#1-install-infinitary}
 
-En la [página de descargas](https://getinfinitary.com/downloads/#linux), copia el enlace del paquete para el sistema de esa computadora.
+En la [página de descargas](https://getinfinitary.com/es/downloads/#linux), copia el enlace del paquete para el sistema de esa computadora.
 Luego, en la computadora sin pantalla, descárgalo e instálalo.
 En Ubuntu:
 
@@ -69,6 +50,22 @@ sudo apt install ./infinitary-*.deb
 
 En Fedora, instala el .rpm de la misma forma, con `sudo dnf install ./infinitary-*.rpm`.
 El paquete también instala git y Xvfb, que Infinitary necesita para ejecutarse ahí.
+
+En NixOS, instálalo desde la configuración de tu sistema.
+Copia en esa página el enlace de la receta de Nix y guarda la receta junto a tu configuración:
+
+```sh
+sudo curl -L -o /etc/nixos/infinitary.nix <the link you copied>
+```
+
+Agrega el paquete a esa configuración y luego ejecuta `sudo nixos-rebuild switch`:
+
+```nix
+environment.systemPackages = [ (pkgs.callPackage ./infinitary.nix { }) ];
+```
+
+La receta también trae git y Xvfb.
+Si tu configuración es un flake en un repositorio de git, ejecuta primero `git add` con la receta, porque Nix solo lee los archivos que git conoce.
 
 En otro sistema Linux x64 o ARM64, descarga el AppImage y permite que se ejecute con `chmod +x`.
 Necesita git, Xvfb y FUSE 2 instalados, y bibliotecas que tiene un escritorio y que a un servidor suelen faltarle, como GTK 3.
@@ -91,7 +88,11 @@ Para que siga ejecutándose después de cerrar sesión, y para que se inicie cad
 sudo loginctl enable-linger <your account>
 ```
 
-Ejecuta esa línea si aparece.
+Hasta que se ejecute esa línea, Infinitary se detiene unos diez segundos después de que cierras la sesión.
+
+Al conectarte, también encontrarás este comando en **Configuración → Dispositivos** si el equipo aún necesita permiso para arrancar antes de que inicies sesión.
+Elige **Ejecutar por SSH** para ejecutarlo desde tu ventana, con una clave SSH o la contraseña de esa cuenta.
+
 Para comprobar que Infinitary se está ejecutando, usa `infinitary status`.
 
 Si Infinitary dice que necesita Xvfb, instala Xvfb con el software de tu sistema y luego vuelve a ejecutar el comando.
@@ -126,14 +127,16 @@ Vuelve a ejecutar el comando para obtener uno nuevo.
 ## 5. Unirte desde tu otra computadora {#5-join-from-your-other-computer}
 
 1. Abre Infinitary en tu otra computadora por primera vez.
-2. Elige **Pegar su enlace**, pega el enlace y presiona **Continuar**.
-3. Infinitary pregunta una vez si quieres controlar a tu primer oficial desde ahí.
+   Tu primer oficial pregunta dónde debe vivir.
+2. Elige **Una que ya funciona**.
+3. Elige **Pegar su enlace**, pega el enlace y presiona **Continuar**.
+4. Infinitary pregunta una vez si quieres controlar a tu primer oficial desde ahí.
    Presiona **Controlarlo desde aquí**.
 
 Tu otra computadora ahora muestra a tu primer oficial.
 Sus tarjetas, tareas y conversación se quedan en la computadora sin pantalla.
 
-En lugar de un enlace, puedes elegir **Unirse por su dirección** y escribir la dirección con la que inicias sesión en esa computadora por SSH, como `you@vps`.
+En lugar de un enlace, puedes elegir **Unirse por su dirección**, también en **Una que ya funciona**, y escribir la dirección con la que inicias sesión en esa computadora por SSH, como `you@vps`.
 Infinitary entonces le pide un enlace por sí solo al Infinitary que se ejecuta ahí.
 Desde una PC con Windows, esa computadora debe dejar entrar tu clave SSH, ya que una PC con Windows no pide ninguna contraseña.
 
@@ -142,12 +145,57 @@ Desde una PC con Windows, esa computadora debe dejar entrar tu clave SSH, ya que
 Luego la ventana dice «Conecta una para tu primer oficial en» y el nombre de esa computadora, y «Inicia sesión desde aquí.»
 Elige tu proveedor e inicia sesión como te lo pida, en la computadora en la que estás.
 Cuando una suscripción puede responder, se abre el cuadro de mensaje y tu primer oficial está listo.
+También puedes conectarla desde un iPhone, iPad o teléfono Android que controle a este primer oficial; consulta [Configuración en el teléfono](/es/iphone-and-ipad/#settings-on-the-phone).
 Consulta [Primer inicio](/es/first-launch/#connect-a-subscription).
+
+## Configúralo solo con un teléfono {#set-it-up-with-only-a-phone}
+
+Puedes ejecutar los comandos por SSH y controlar a tu primer oficial desde la app Infinitary en un iPhone, iPad o teléfono Android.
+Por ahora, un paso todavía necesita una vez la ventana de otra computadora: conectar una suscripción.
+
+1. Instala Infinitary e inícialo, como en los pasos 1 y 2 de arriba, con la línea del administrador si el comando imprime una.
+2. Añade la computadora a tu red de Tailscale, para que tu teléfono llegue a ella desde cualquier lugar:
+
+   ```sh
+   infinitary tailscale on
+   ```
+
+   Imprime la página de inicio de sesión de Tailscale como enlace y como código para escanear.
+   Inicia sesión ahí con una cuenta gratuita de Tailscale, y el comando avisa cuando la computadora está en la red.
+   Omite este paso si la computadora ya usa la app de Tailscale, o si tu teléfono siempre comparte su red local.
+3. Crea un código para tu teléfono:
+
+   ```sh
+   infinitary link --phone
+   ```
+
+   Encima del código te avisa cuando un teléfono en otra red no puede llegar a la computadora.
+   Debajo dice qué más falta: un firewall que abrir o un inicio al arrancar que configurar.
+4. Instala Infinitary en tu teléfono, elige **Escanea el código** y escanéalo.
+   Si el teléfono no puede llegar a la computadora, pulsa **Activar Tailscale en esta app** e inicia sesión con la misma cuenta de Tailscale, o usa la app de Tailscale.
+5. Conecta una suscripción una vez desde la ventana de otra computadora: sigue ahí los pasos 4 a 6 de arriba.
+   Después puedes quitar esa computadora.
+6. De vuelta en tu teléfono, envía a tu primer oficial un mensaje con lo que quieres que haga y la dirección del repositorio de tu proyecto.
+   Él añade el proyecto e inicia tu primera tarea.
+
+Con una suscripción conectada, tu teléfono envía mensajes, responde tarjetas, aprueba fusiones, sigue las tareas y conecta Google.
+Esto todavía necesita la ventana de una computadora: añadir o renovar una suscripción, iniciar sesión en GitHub u otro servicio de código, conectar las demás integraciones y confirmar el primer dispositivo que puede aprobar secretos.
+
+En una Mac o una PC con Windows frente a la que no se sienta nadie, los mismos comandos funcionan con la ruta completa de la app en lugar de `infinitary`:
+
+- **En una Mac**, escribe `/Applications/Infinitary.app/Contents/MacOS/Infinitary`.
+  Se inicia cuando tu cuenta inicia sesión, así que activa el inicio de sesión automático de esa cuenta en Ajustes del Sistema → Usuarios y grupos.
+  macOS ofrece el inicio de sesión automático solo con FileVault desactivado; con FileVault activado, la contraseña que escribes al encender la Mac es la que inicia la sesión de la cuenta.
+- **En una PC con Windows**, en PowerShell, escribe `& "$env:LOCALAPPDATA\Programs\Infinitary\Infinitary.exe"`.
+  Solo se ejecuta mientras tu cuenta tiene la sesión iniciada, así que inicia sesión después de cada reinicio y bloquea la pantalla en lugar de cerrar la sesión.
 
 ## Si tu otra computadora ya tiene un primer oficial {#if-your-other-computer-already-has-a-first-mate}
 
-Cuando una suscripción responde en una computadora, esta ya no muestra su primer inicio, así que no puede pegar un enlace.
-En su lugar, conserva ese primer oficial y múdalo a la computadora sin pantalla:
+Cuando una suscripción responde en una computadora, esta ya no muestra su primer inicio.
+Para conservar ese primer oficial y controlar también el de la computadora sin pantalla, abre Configuración → **Dispositivos** y, en **Añadir otro primer oficial**, elige **Pegar su enlace** o **Unirse por su dirección**.
+Consulta [Mantener varios primeros oficiales](/es/your-other-computers/#keep-several-first-mates).
+
+Para tener un solo primer oficial, muda en su lugar el que tienes a la computadora sin pantalla:
 
 1. Agrégale la computadora sin pantalla, como en [Agregar una computadora](/es/your-other-computers/#add-a-computer).
 2. En la fila de esa computadora, activa [Ejecuta a tu primer oficial](/es/your-other-computers/#move-your-first-mate).
@@ -160,7 +208,12 @@ Vuelves a iniciar sesión ahí en tus suscripciones, y los [Secretos](/es/secret
 Instala el paquete nuevo de la misma forma que en el paso 1.
 Infinitary ahí nota la versión nueva, se detiene y vuelve a iniciarse con ella por sí solo.
 
-Para actualizar un paquete de Ubuntu o Fedora desde tu otra computadora sin contraseña, ejecuta esto una vez ahí:
+En NixOS, guarda la receta nueva sobre la anterior como en el paso 1 y ejecuta `sudo nixos-rebuild switch`.
+Luego ejecuta `infinitary start-at-boot` otra vez: hasta entonces, ahí sigue funcionando la versión anterior.
+
+Para permitir que un paquete de Ubuntu o Fedora se actualice sin contraseña, elige **Ejecutar por SSH** junto al comando en la fila de actualización del equipo de tu primer oficial.
+Revisa la cuenta, la dirección y el comando, introduce la contraseña de administrador y elige **Ejecutar comando**.
+También puedes ejecutar esto una vez en ese equipo:
 
 ```sh
 sudo /opt/infinitary/resources/updater/infinitary-allow-updates on
@@ -180,6 +233,13 @@ El trabajo guardado de tu primer oficial se queda en esa computadora.
 
 ## Cuando algo sale mal {#when-something-goes-wrong}
 
+Si Secretos sigue bloqueado cuando tu primer oficial se inicia en Linux, aparece una tarjeta en cada ventana.
+Hasta que lo desbloquees, la tripulación no puede usar los secretos guardados, los inicios de sesión de Integraciones ni las claves de Google y MCP.
+Con GNOME Keyring, escribe la contraseña del llavero en la tarjeta, incluso desde otra computadora.
+En un teléfono o una tableta, pulsa **Desbloquear** en el aviso debajo del cuadro de mensaje y escribe ahí la contraseña.
+Con KWallet o KeePassXC, desbloquea el almacén en la propia computadora con Linux.
+La tarjeta desaparece de todas las ventanas en cuanto se abre Secretos.
+
 - **`infinitary link` dice «Infinitary is not running here, as this user.»**
   Inícialo como en el paso 2, con la misma cuenta, y luego vuelve a crear el enlace.
 - **Dice «Infinitary here controls your first mate on another computer.»**
@@ -188,5 +248,8 @@ El trabajo guardado de tu primer oficial se queda en esa computadora.
   Comprueba que ambas computadoras estén en la misma red privada y que el puerto 47623 tenga paso, como en el paso 3.
 - **Infinitary se detuvo y no sabes por qué.**
   `infinitary status` dice por qué se detuvo la última vez, y el log que nombró `infinitary start-at-boot` dice el resto.
+- **Una tarea espera a macOS en una Mac que nadie usa en persona.**
+  macOS pregunta en la pantalla de esa Mac, y la tarea nombra la pregunta.
+  Consulta [macOS pregunta por archivos o carpetas](/es/troubleshooting/#macos-asks-about-files-or-folders).
 
 Consulta también [Tus otras computadoras](/es/your-other-computers/) y [Solución de problemas](/es/troubleshooting/).

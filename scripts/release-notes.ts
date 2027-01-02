@@ -24,13 +24,11 @@
  *   node scripts/release-notes.ts batch --base <ref>
  *     A batch pull request's check (batch-checks.yml's notes job), with full
  *     history: each change since the merge base of <ref> and HEAD - one
- *     commit per approved change the batch combined, or for an outside pull
- *     request the merge commit that carries it with the contributor's own
+ *     commit per approved change the batch combined, or for a reviewed pull
+ *     request the merge commit that carries it with its author's own
  *     commits - is covered by a note or an exclusion as `check` counts it for
  *     the alpha, and the ledger passes `ledgerProblems`, with each docs site
- *     page a note names edited by the change that adds the note. A branch
- *     built on a batch's version, as a held batch's fix is, skips `change` in
- *     its own check (ci.yml), so the batch is where its note is read.
+ *     page a note names edited by the change that adds the note.
  *
  *   node scripts/release-notes.ts check --source <sha> [--channel alpha|stable]
  *       [--version <v>] [--promoted-from <alpha>] [--reviewed <sha>] [--rehearsal]
@@ -105,7 +103,7 @@ import {
   GENERATED_DOCS_SITE_PAGES,
   heroFiles,
   highlightCandidates,
-  isOutsidePullRequestMerge,
+  isCarriedPullRequestMerge,
   type LedgerFile,
   membership,
   type NoteEntry,
@@ -257,7 +255,7 @@ class Repo {
    * file took minutes once the ledger held thousands. No rename detection, so
    * a renamed note counts as added where it took its new name, as a lookup of
    * that one path saw it. A merge reads as what it adds to its first parent,
-   * so the merge commit that carries an outside pull request credits a note
+   * so the merge commit that carries a reviewed pull request credits a note
    * it adds itself; a note a merge only passes along keeps its older adding
    * commit, which the topological order lists after the merge.
    */
@@ -330,16 +328,16 @@ class Repo {
 
   /**
    * The changes in (since, until], newest first: each non-merge commit, and
-   * each merge that carries an outside pull request, with the contributor's
+   * each merge that carries a whole pull request, with its author's
    * commits it brought in through its second parent as `brought` and not
-   * listed on their own. Any other merge is no change, as before outside
-   * pull requests joined a batch.
+   * listed on their own. Any other merge is no change, as before pull
+   * requests joined a batch whole.
    */
   commits(since: string | null, until: string): Change[] {
     const range = since ? `${since}..${until}` : until;
     const outside = new Map<string, string[]>();
     for (const merge of this.git("rev-list", "--min-parents=2", range).split("\n").filter(Boolean)) {
-      if (!isOutsidePullRequestMerge(this.git("log", "-1", "--format=%B", merge))) continue;
+      if (!isCarriedPullRequestMerge(this.git("log", "-1", "--format=%B", merge))) continue;
       const brought = this.git("rev-list", `${merge}^2`, `^${merge}^1`, ...(since ? [`^${since}`] : []));
       outside.set(merge, brought.split("\n").filter(Boolean));
     }
@@ -638,8 +636,8 @@ function change(repo: Repo, flags: Map<string, string | true>): string {
 
 /**
  * A batch - one commit per approved change since `--base`'s merge base with
- * HEAD, or one merge commit for an outside pull request with the
- * contributor's commits behind it, kept as they are when it merges - leaves
+ * HEAD, or one merge commit for a reviewed pull request with its
+ * author's commits behind it, kept as they are when it merges - leaves
  * each change covered by a note or an exclusion, as the alpha's check counts
  * it, and the ledger consistent: `change` for every change of the batch at
  * once, on the commits that reach the default branch.
@@ -660,7 +658,7 @@ function batch(repo: Repo, flags: Map<string, string | true>): string {
       "Add a plain-language note for a change a person notices, or an exclusion with a reason for internal work, in a new file on that change's branch (docs/release-notes.md).",
     ]);
   // Each change keeps its own commit, so a page counts only where the commit that adds the note edits it.
-  // An outside pull request is one change whichever of its commits adds the
+  // A reviewed pull request is one change whichever of its commits adds the
   // note, so its pages are what its merge adds to the batch so far.
   const pages = docsSitePages(repo.root);
   const edits = new Map<string, [string, string]>();
@@ -989,17 +987,35 @@ function stableHighlights(repo: Repo, flags: Map<string, string | true>): string
   return `stable ${version}'s highlights are ${picks.map((id, index) => `${index + 1}. ${id}`).join(", ")}, with ${pictures} pictures, in ${path}`;
 }
 
-function manifest(repo: Repo, flags: Map<string, string | true>): string {
-  repo.assertFullHistory();
-  const version = need(flags, "version");
+/** A published release's manifest, derived from its tag. */
+function taggedManifest(repo: Repo, loaded: Loaded, version: string): ReleaseManifest {
   const tag = repo.tags().find((item) => item.version === version);
   if (!tag) throw new Refusal([`v${version} is not a tag in this checkout`]);
-  const loaded = load(repo);
-  const derived = derive(repo, loaded, {
+  return derive(repo, loaded, {
     version,
     sourceCommit: tag.commit,
     promotedFrom: promotedFromTag(repo, version, tag.commit),
   });
+}
+
+/**
+ * `manifest` for a caller that reads many releases. Resolving every tag and
+ * telling which archived releases share this history takes a git call for each
+ * of them, hundreds in all, so one reader does that once for every release it
+ * is asked for.
+ */
+export function manifestReader(root: string): (version: string) => ReleaseManifest {
+  const repo = new Repo(resolve(root));
+  repo.assertFullHistory();
+  const loaded = load(repo);
+  return (version) => taggedManifest(repo, loaded, version);
+}
+
+function manifest(repo: Repo, flags: Map<string, string | true>): string {
+  repo.assertFullHistory();
+  const version = need(flags, "version");
+  const loaded = load(repo);
+  const derived = taggedManifest(repo, loaded, version);
   const picks = idList(flags, "highlights");
   const { entryIds, ...facts } = derived;
   const pinned: ReleaseManifest = { ...facts, ...(picks ? { highlights: picks } : {}), entryIds };

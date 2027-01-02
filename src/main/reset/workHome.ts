@@ -2,7 +2,6 @@ import { dialHome } from "@core/devices/dial";
 import { HomeLink } from "@core/devices/homeLink";
 import { JoinedHome } from "@core/devices/joinedHome";
 import type { BackgroundContext } from "@core/helper/background";
-import { cleanUp } from "@core/helper/cleanUp";
 import { homePlace } from "@core/helper/homePlace";
 import { STOPPED_RUN_WAIT_MS, takeFolderWithin } from "@core/helper/lock";
 import { homeDialOptions } from "@core/helper/route";
@@ -48,7 +47,12 @@ export const WORK_HOME_SEAMS: Omit<WorkHomeSeams, "link"> = {
  * there.
  */
 export async function leaveWorkHome(
-  input: { dataDir: string; background: BackgroundContext | null; signal?: AbortSignal },
+  input: {
+    dataDir: string;
+    resourcesDir: string;
+    background: BackgroundContext | null;
+    signal?: AbortSignal;
+  },
   seams: WorkHomeSeams = { ...WORK_HOME_SEAMS, link: workLink(input.dataDir, input.signal) },
 ): Promise<boolean> {
   const joinedHome = new JoinedHome(input.dataDir, () => {});
@@ -75,8 +79,12 @@ export async function leaveWorkHome(
         [],
       );
     }
-    const { unremoved } = await cleanUp({ dataDir: input.dataDir, background: input.background });
-    return !unremoved?.length;
+    // Loaded at a reset alone: it reaches the work's own code, which a window never runs otherwise.
+    const { cleanUp } = await import("@core/helper/cleanUp");
+    const { dataDir, resourcesDir, background } = input;
+    const left = await cleanUp({ dataDir, resourcesDir, background });
+    // A container stands outside that folder, so the next start deletes none that stayed.
+    return !left.unremoved?.length && !left.containers?.length;
   } finally {
     release();
   }

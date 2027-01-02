@@ -111,6 +111,23 @@ describe("the approval card that asks the person's question", () => {
     );
   });
 
+  // INF-18978 offers virtual machines beside containers, and the card names which one the run starts in.
+  it.each([
+    [{ name: "Docker" }, "The task’s own Docker container"],
+    [{ name: "Tart (macOS)", guest: true }, "The task’s own Tart (macOS) virtual machine"],
+  ] as const)("says a run inside %o starts in: %s", (inside, says) => {
+    if (ask.run.kind !== "program") throw new Error("not a program");
+    const body = secretApprovalBody(
+      request,
+      { ...ask, run: { ...ask.run, inside } },
+      request.secrets,
+    );
+    expect(rows(body, SECRET_APPROVAL_CARD_WORDS.listRequest)).toContainEqual([
+      "Runs inside",
+      says,
+    ]);
+  });
+
   it("shows a command the way a shell reads it, in single quotes without backslashes", () => {
     const run = (argv: string[]) =>
       runWords({ kind: "program", program: "/bin/sh", argv: ["sh", ...argv], cwd: "/workspace" });
@@ -133,7 +150,7 @@ describe("the approval card that asks the person's question", () => {
     expect(deeper).toContain(SECRET_APPROVAL_CARD_WORDS.checked);
     for (const secret of request.secrets) {
       expect(deeper).toContain(`Website deployment (${secret.environment})`);
-      expect(deeper).toContain(`${secret.ref} · version ${secret.version}`);
+      expect(deeper).toContain(`${secret.ref}\u2003version ${secret.version}`);
     }
     for (const fact of request.facts) expect(deeper).toContain(fact.value);
     // The captain's answer 4: what was not checked stays in the folded list.
@@ -216,21 +233,17 @@ describe("the approval card that asks the person's question", () => {
       [SECRETS_WORDS.short, words.read],
     ]);
     expect(outsideDetails(readBody)).toContain(words.keep(false));
+    // The approved plan's spending-cap line follows only a card that offers Always allow.
+    expect(outsideDetails(readBody)).not.toContain(words.alwaysCap);
     const program = secretApprovalBody(request, ask, request.secrets);
     expect(rows(program, SECRET_APPROVAL_CARD_WORDS.listAllows)).toEqual([
       [SECRETS_WORDS.once, words.once],
       [SECRETS_WORDS.always, words.always],
     ]);
-    const forTask = secretApprovalBody(
-      request,
-      { ...ask, runner: "/usr/bin/python3" },
-      request.secrets,
-      undefined,
-      true,
-    );
+    const forTask = secretApprovalBody(request, ask, request.secrets, undefined, true);
     expect(rows(forTask, SECRET_APPROVAL_CARD_WORDS.listAllows)).toEqual([
       [SECRETS_WORDS.once, words.once],
-      [SECRETS_WORDS.task, words.task("python3", true)],
+      [SECRETS_WORDS.task, words.task(true)],
       [SECRETS_WORDS.always, words.always],
     ]);
     // A window that offers fewer allows (a phone, another Mac) hides the lasting lines.
@@ -241,7 +254,7 @@ describe("the approval card that asks the person's question", () => {
     ).toEqual(["once", "lasting", "lasting"]);
     const text = outsideDetails(program);
     expect(text).not.toContain(SECRETS_WORDS.short);
-    expect(text).toContain(`${words.keep(true)} ${words.confirm}`);
+    expect(text).toContain(`${words.keep(true)} ${words.alwaysCap} ${words.confirm}`);
     expect(text).not.toContain(words.never);
     expect(DomUtils.textContent(parseDocument(program))).toContain(words.never);
     // The same body reaches a phone and another Mac, so it never says whose computer asks.

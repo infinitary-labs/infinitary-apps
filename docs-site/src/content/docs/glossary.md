@@ -41,6 +41,7 @@ See [Tasks and crewmates](/tasks-and-crewmates/#where-a-task-stands).
 ### Batch
 
 For a project whose changes go as **batched pull requests**, one pull request that combines your approved changes, one commit for each, and merges once its checks pass.
+On GitHub, it also carries the open pull requests your crew reviewed and you approved, their own commits unchanged.
 A change waiting for its batch shows "batch" in Tasks.
 See [Projects](/projects/#how-changes-reach-your-project).
 
@@ -73,7 +74,7 @@ See [Keyboard](/keyboard/#command-search).
 ### Computer that runs work
 
 Another computer you added that does your projects' work, with no window open there and with its own subscriptions.
-**Runs on**, in Settings → **Projects**, picks the computer for each project.
+**Runs on**, in Settings → **Projects**, picks the computer, or a cloud sandbox, for each project.
 See [Your other computers](/your-other-computers/#a-computer-that-runs-work).
 
 ### Computer where your first mate lives
@@ -207,11 +208,12 @@ See [Knowledge](/knowledge/#tell-your-first-mate-about-yourself).
 
 A card a crewmate brings before it builds something bigger, asking only the decisions that are yours to make.
 **Approve and build** starts the work, and **Save and defer** keeps the plan for later.
+Press **Reopen the plan** on a saved plan, or ask for it, and the same card comes back with your earlier answers picked.
 See [What you can ask for](/what-you-can-ask-for/#a-plan-before-building).
 
 ### Private sites
 
-Sites on your office, home or VPN network that you listed, so a task's browser may open them.
+Sites on your office, home or VPN network that you listed, so a task's browser and a link on a card may open them.
 Your first mate never adds one itself: it asks you on a card.
 See [The crew's browser](/the-crews-browser/#private-sites).
 
@@ -220,6 +222,12 @@ See [The crew's browser](/the-crews-browser/#private-sites).
 What your crew works on: one repository, or several that belong together.
 Every task belongs to a project.
 See [Projects](/projects/).
+
+### Project files
+
+The `.infinitary` folder at the top of a repository, with settings and automations everyone who works on it shares.
+Infinitary reads it from the default branch, and a new automation from it waits for you to turn it on.
+See [Project files](/project-files/).
 
 ### Pull request
 

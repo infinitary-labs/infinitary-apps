@@ -1,5 +1,17 @@
 {
   "uiButtonPending": "Wird ausgeführt ...",
+  "uiCallArmed": "Wartet auf deine Zustimmung",
+  "uiCallConnecting": "Verbindet …",
+  "uiCallControls": "Anruf mit deinem ersten Offizier",
+  "uiCallEnd": "Anruf beenden",
+  "uiCallMute": "Stummschalten",
+  "uiCallMuted": "Stumm",
+  "uiCallMutedKey": "Stumm, rechte {key} öffnet das Mikrofon",
+  "uiCallOtherDevice": "Auf {device} läuft ein Anruf",
+  "uiCallOtherDeviceUnnamed": "Auf einem anderen Gerät läuft ein Anruf",
+  "uiCallSpoken": "In einem Anruf gesagt",
+  "uiCallStart": "Deinen ersten Offizier anrufen",
+  "uiCallUnmute": "Stummschaltung aufheben",
   "uiCardFind": "In dieser Karte suchen",
   "uiCardFindClose": "Suche schließen",
   "uiCardFindCount": "{current} von {total}",
@@ -9,6 +21,7 @@
   "uiCardFindPrevious": "Vorheriger Treffer",
   "uiCardKindAttention": "Achtung",
   "uiCardKindDecision": "Entscheidung",
+  "uiCardKindEnded": "Beendet",
   "uiCardKindNote": "Notiz",
   "uiCardKindTask": "Aufgabe",
   "uiCardListAside": {
@@ -21,16 +34,16 @@
     "one": "{count} Karte",
     "other": "{count} Karten"
   },
-  "uiCardListLabel": "Karten, die auf dich warten",
+  "uiCardListLabel": "Offene Karten",
   "uiCardListShow": "Liste",
   "uiCardListStack": "Stapel",
-  "uiCardListTitle": "Wartet auf dich",
+  "uiCardListTitle": "Offene Karten",
   "uiCardListWorking": "Crewmitglied arbeitet",
   "uiCardMaximize": "Karte maximieren",
   "uiCardNextQuestion": "Nächste Frage",
   "uiCardPreviousQuestion": "Vorherige Frage",
   "uiCardPutEveryCardAside": "Alle Karten beiseitelegen",
-  "uiCardPutEveryCardAsideRest": "Alle Karten beiseitelegen · jede wartet in Aufgaben, kommt zurück, sobald sich etwas ändert",
+  "uiCardPutEveryCardAsideRest": "Alle Karten beiseitelegen\u2003jede wartet in Aufgaben, kommt zurück, sobald sich etwas ändert",
   "uiCardRestore": "Karte wiederherstellen",
   "uiCardStackMarkShownRead": "Diese Karte als gelesen markieren",
   "uiCardStackNew": {
@@ -43,6 +56,39 @@
   "uiCardStackShowNew": "Nächste neue Karte anzeigen",
   "uiCardTaskRecord": "Aufgabenprotokoll",
   "uiCardViews": "Ansichten",
+  "uiChecksCancelledHeading": "Abgebrochen, bevor sie fertig waren",
+  "uiChecksCountCancelled": "{count} abgebrochen",
+  "uiChecksCountFailed": "{count} fehlgeschlagen",
+  "uiChecksCountNotPassed": "{count} nicht bestanden",
+  "uiChecksCountPassed": "{count} erfolgreich",
+  "uiChecksCountRunning": "{count} laufen",
+  "uiChecksFailed": "{check} ist fehlgeschlagen",
+  "uiChecksFailedCount": {
+    "plural": "count",
+    "one": "{count} Überprüfung ist fehlgeschlagen",
+    "other": "{count} Überprüfungen sind fehlgeschlagen"
+  },
+  "uiChecksFailedFirst": "{check} ist zuerst fehlgeschlagen",
+  "uiChecksFailedFirstMore": {
+    "plural": "count",
+    "one": "{check} ist zuerst fehlgeschlagen, danach {count} weitere",
+    "other": "{check} ist zuerst fehlgeschlagen, danach {count} weitere"
+  },
+  "uiChecksFailedList": "Fehlgeschlagene Überprüfungen",
+  "uiChecksFailedRunning": "{check} ist fehlgeschlagen. Die anderen Überprüfungen laufen noch.",
+  "uiChecksFold": "Überprüfungen",
+  "uiChecksNoneFailed": {
+    "plural": "count",
+    "one": "Keine Überprüfung ist fehlgeschlagen. {count} wurde abgebrochen, bevor sie fertig war.",
+    "other": "Keine Überprüfung ist fehlgeschlagen. {count} wurden abgebrochen, bevor sie fertig waren."
+  },
+  "uiChecksNotPassed": {
+    "plural": "count",
+    "one": "{count} Überprüfung hat nicht bestanden",
+    "other": "{count} Überprüfungen haben nicht bestanden"
+  },
+  "uiChecksNotPassedList": "Nicht bestandene Überprüfungen",
+  "uiChecksPassedOnRerun": "Bei Wiederholung bestanden",
   "uiConsentNotNow": "Nicht jetzt",
   "uiFileViewerNextPage": "Nächste Seite",
   "uiFileViewerNotViewable": "Diese Datei ist kein PDF, keine Aufnahme, kein Bild und kein Ton, den der Betrachter zeigen kann. Sichere sie, um sie zu öffnen.",
@@ -52,6 +98,12 @@
   "uiFileViewerUnreadable": "Diese Datei konnte nicht gezeigt werden. Sichere sie, um sie zu öffnen.",
   "uiFileViewerZoomIn": "Vergrößern",
   "uiFileViewerZoomOut": "Verkleinern",
+  "uiListShowFewer": "Weniger anzeigen",
+  "uiListShowMore": {
+    "plural": "count",
+    "one": "{count} weitere anzeigen",
+    "other": "{count} weitere anzeigen"
+  },
   "uiLogReaderClose": "Log schließen",
   "uiLogReaderDone": "Fertig",
   "uiLogReaderFrom": "Log aus {title}",
@@ -60,6 +112,16 @@
   "uiLogReaderUnreachable": "Dieses Log konnte nicht gelesen werden. Versuche es erneut, wenn dein Computer erreichbar ist.",
   "uiLogReaderUnreadable": "Dieses Log konnte nicht gelesen werden. Dein Computer bewahrt es möglicherweise nicht mehr auf.",
   "uiLogReaderUntitled": "Karten-Log",
+  "uiNamesMore": {
+    "plural": "count",
+    "one": "{count} weitere",
+    "other": "{count} weitere"
+  },
+  "uiNamesShowAll": {
+    "plural": "count",
+    "one": "Alle {count} anzeigen",
+    "other": "Alle {count} anzeigen"
+  },
   "uiPercentLeft": "{percent} % übrig",
   "uiPictureViewerActualSize": "Originalgröße",
   "uiPictureViewerClose": "Betrachter schließen",
@@ -68,9 +130,9 @@
   "uiPictureViewerCopyPicture": "Bild kopieren",
   "uiPictureViewerDemoFrom": "Demo aus {title}",
   "uiPictureViewerFitToWindow": "An Fenster anpassen",
-  "uiPictureViewerHintFitted": "{size} · eingepasst · klicken oder Z für 1:1",
-  "uiPictureViewerHintOne": "{size} · 1:1 · ziehen oder scrollen zum Verschieben",
-  "uiPictureViewerHintOwn": "{size} · in eigener Größe angezeigt",
+  "uiPictureViewerHintFitted": "{size}\u2003eingepasst\u2003klicken oder Z für 1:1",
+  "uiPictureViewerHintOne": "{size}\u20031:1\u2003ziehen oder scrollen zum Verschieben",
+  "uiPictureViewerHintOwn": "{size}\u2003in eigener Größe angezeigt",
   "uiPictureViewerMenu": "Bildaktionen",
   "uiPictureViewerNext": "Nächstes Bild",
   "uiPictureViewerPartFrom": "{title}, Vollbild",
@@ -78,6 +140,7 @@
   "uiPictureViewerPicturesFrom": "Bilder aus {title}",
   "uiPictureViewerPlay": "Abspielen",
   "uiPictureViewerPrevious": "Vorheriges Bild",
+  "uiPictureViewerRemove": "Aus der Nachricht entfernen",
   "uiPictureViewerReplay": "Erneut abspielen",
   "uiPictureViewerSaveFailed": "Das Bild konnte nicht gesichert werden",
   "uiPictureViewerSaveToDownloads": "In „Downloads“ sichern",
@@ -98,7 +161,7 @@
   "uiSlotHigh": "Schwer",
   "uiSlotLow": "Einfach",
   "uiSlotMedium": "Normal",
-  "uiSlotPremium": "Premium",
+  "uiSlotPremium": "Auf Abruf",
   "uiSubscriptionPinModel": "Modell anheften",
   "uiSubscriptionUnpinModel": "Modell lösen",
   "uiTaskFactsAllDone": "Alles erledigt",
@@ -106,16 +169,20 @@
   "uiTaskFactsBrowser": "Browser",
   "uiTaskFactsBudget": "Budget: {spent}",
   "uiTaskFactsChecks": "Überprüfungen",
+  "uiTaskFactsChecksAfter": "{checks} nach {duration}",
+  "uiTaskFactsChecksFor": "{checks} seit {duration}",
+  "uiTaskFactsChecksIn": "{checks} in {duration}",
+  "uiTaskFactsChecksStarted": "Gestartet {started}",
   "uiTaskFactsDifficulty": "Schwierigkeit",
   "uiTaskFactsFoldedDone": {
     "plural": "count",
-    "one": "{count} erledigt",
-    "other": "{count} erledigt"
+    "one": "{count} fertig",
+    "other": "{count} fertig"
   },
   "uiTaskFactsFoldedMore": {
     "plural": "count",
-    "one": "{count} weiterer",
-    "other": "{count} weitere"
+    "one": "noch {count}",
+    "other": "noch {count}"
   },
   "uiTaskFactsModel": "Modell",
   "uiTaskFactsNow": "Jetzt",
@@ -124,12 +191,20 @@
   "uiTaskFactsPlanDotsName": "Fortschritt: {done} von {total} erledigt",
   "uiTaskFactsPlanSkipped": {
     "plural": "count",
-    "one": "· {count} übersprungen",
-    "other": "· {count} übersprungen"
+    "one": "{count} übersprungen",
+    "other": "{count} übersprungen"
   },
   "uiTaskFactsPriority": "Priorität",
   "uiTaskFactsProgress": "Fortschritt",
   "uiTaskFactsProject": "Projekt",
+  "uiTaskFactsPullChecksFailed": "Überprüfungen fehlgeschlagen",
+  "uiTaskFactsPullChecksMergedOutside": "Überprüfungen: außerhalb der App zusammengeführt",
+  "uiTaskFactsPullChecksPassed": "Überprüfungen erfolgreich",
+  "uiTaskFactsPullChecksRunning": "Überprüfungen laufen",
+  "uiTaskFactsPullChecksUnread": "Überprüfungen noch nicht gelesen",
+  "uiTaskFactsPullCloses": "Zusammenführen schließt die Aufgabe",
+  "uiTaskFactsPullMerged": "zusammengeführt",
+  "uiTaskFactsPullRequests": "Pull Requests",
   "uiTaskFactsReadDaysBefore": "{days} Tg. vorher gelesen",
   "uiTaskFactsReadHoursBefore": "{hours} Std. vorher gelesen",
   "uiTaskFactsReadJustBefore": "kurz vorher gelesen",
@@ -137,27 +212,49 @@
   "uiTaskFactsReasoning": "Denkaufwand",
   "uiTaskFactsResets": "neu ab {when}",
   "uiTaskFactsReview": "Review",
-  "uiTaskFactsShowEarlier": "Früheres anzeigen · {count}",
+  "uiTaskFactsShowEarlier": "Früheres anzeigen\u2003{count}",
   "uiTaskFactsSkipped": "übersprungen",
   "uiTaskFactsTask": "Aufgabe",
   "uiTaskPriorityHigh": "Hoch",
   "uiTaskPriorityLow": "Niedrig",
   "uiTaskPriorityNormal": "Normal",
   "uiTaskPriorityUrgent": "Dringend",
+  "uiTaskResourceFillsLink": "lastet die Verbindung aus, {size} MB/s",
+  "uiTaskResourceGraphics": "{percent} % des Grafikchips",
+  "uiTaskResourceMemoryGb": "{size} GB Arbeitsspeicher",
+  "uiTaskResourceMemoryMb": "{size} MB Arbeitsspeicher",
   "uiTaskResourceRun": "Lauf",
+  "uiTaskResourceRunAhead": "{ahead} davor",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "one": "{processors} Prozessor\u2003{memory} GB angegeben",
+    "other": "{processors} Prozessoren\u2003{memory} GB angegeben"
+  },
+  "uiTaskResourceRunDisk": "wartet auf Speicherplatz\u2003{space} GB frei",
   "uiTaskResourceRunFree": {
     "plural": "processors",
-    "one": "als Nächster an der Reihe · {processors} Prozessor und {memory} GB frei",
-    "other": "als Nächster an der Reihe · {processors} Prozessoren und {memory} GB frei"
+    "one": "als Nächster an der Reihe\u2003{processors} Prozessor und {memory} GB frei",
+    "other": "als Nächster an der Reihe\u2003{processors} Prozessoren und {memory} GB frei"
   },
   "uiTaskResourceRunHigh": "hohe Priorität",
   "uiTaskResourceRunLow": "niedrige Priorität",
+  "uiTaskResourceRunPressure": "Arbeitsspeicher knapp",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",
-    "one": "Programm auf {computer} beendet · {processes} Prozess übrig",
-    "other": "Programm auf {computer} beendet · {processes} Prozesse übrig"
+    "one": "Programm auf {computer} beendet\u2003{processes} Prozess übrig",
+    "other": "Programm auf {computer} beendet\u2003{processes} Prozesse übrig"
   },
+  "uiTaskResourceRunProgramEndedHere": {
+    "plural": "processes",
+    "one": "Programm auf diesem Computer beendet\u2003{processes} Prozess übrig",
+    "other": "Programm auf diesem Computer beendet\u2003{processes} Prozesse übrig"
+  },
+  "uiTaskResourceRunReadingsUnavailable": "keine Messwerte verfügbar",
+  "uiTaskResourceRunRebuild": "hat Vorrang: baut eine freigegebene Änderung neu",
+  "uiTaskResourceRunRunning": "Läuft auf {computer}",
+  "uiTaskResourceRunRunningHere": "Läuft auf diesem Computer",
   "uiTaskResourceRunUnavailable": "Laufstatus auf {computer} nicht verfügbar",
+  "uiTaskResourceRunUnavailableHere": "Laufstatus auf diesem Computer nicht verfügbar",
   "uiTaskResourceRunUrgent": "dringend",
   "uiTaskResourceRunWaited": {
     "plural": "minutes",
@@ -165,7 +262,24 @@
     "other": "wartet seit {minutes} Minuten"
   },
   "uiTaskResourceRunWaitedUnderMinute": "wartet seit weniger als einer Minute",
+  "uiTaskResourceRunWaiting": "Wartet in der Warteschlange für {computer}",
+  "uiTaskResourceRunWaitingHere": "Wartet in der Warteschlange für diesen Computer",
   "uiTaskResourceUse": "Auslastung",
+  "uiTaskResourceUseEmpty": "Für diese Aufgabe laufen keine Prozesse",
+  "uiTaskResourceUseGigabytes": "{memory} GB im Speicher",
+  "uiTaskResourceUseMegabytes": "{memory} MB im Speicher",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "one": "{processes} Prozess",
+    "other": "{processes} Prozesse"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "one": "{used} Prozessor",
+    "other": "{used} Prozessoren"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "Prozessorauslastung nicht verfügbar",
+  "uiTaskResourceUseUnavailable": "Auslastung nicht verfügbar",
   "uiVoiceAbandon": "Verwerfen",
   "uiVoiceAccept": "Übernehmen",
   "uiVoiceHint": "tippen oder rechte ⌥ drücken/halten zum Sprechen",

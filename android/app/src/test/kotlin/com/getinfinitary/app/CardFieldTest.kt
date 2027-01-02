@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -24,18 +25,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ApplicationProvider
 import com.getinfinitary.app.scene.CrewSceneHost
 import com.getinfinitary.kit.JoinedMac
@@ -47,6 +54,7 @@ import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneSession
+import com.getinfinitary.kit.PhoneSwipeDecideMotion
 import com.getinfinitary.kit.PhoneWords
 import com.getinfinitary.kit.StandInComputer
 import com.getinfinitary.kit.get
@@ -134,10 +142,21 @@ class CardFieldTest {
         condition()
     }
 
+    private lateinit var view: View
+
+    /** The window's insets as the system sends them while the software keyboard is up, which Robolectric never draws. */
+    private fun softwareKeyboard(up: Boolean) {
+        val ime = WindowInsetsCompat.Type.ime()
+        val insets = WindowInsetsCompat.Builder().setVisible(ime, up).setInsets(ime, Insets.of(0, 0, 0, if (up) 900 else 0)).build()
+        compose.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(view.rootView, insets) }
+        compose.waitForIdle()
+    }
+
     /** Home's stage joined to the stand-in, in reach with the one card, its field's photos held by `photos`. */
     private fun stage(computer: StandInComputer, photos: CardFieldPhotos, changes: List<String>): PhoneSession {
         val session = PhoneSession(mac, { computer }, scope, "1.0.0")
         compose.setContent {
+            view = LocalView.current
             PhoneLook(dark = false) {
                 val scene = remember { CrewSceneHost(context, session) }
                 DisposableEffect(scene) { onDispose { scene.release() } }
@@ -176,6 +195,7 @@ class CardFieldTest {
 
         val before = computer.invokes.size
         compose.onNodeWithTag("card-action-hold").performClick()
+        compose.mainClock.advanceTimeBy(PhoneSwipeDecideMotion.UNDO_HOLD_MS + 100)
         until { lastValue(computer, PhoneCardRequest.`act`, before) != null }
         val press = computer.invokes.drop(before).last { it["channel"].text == PhoneCardRequest.`act`.raw }
         assertEquals(listOf(card.id, "hold", "chrome"), press["args"].list.take(3).map { it.text })
@@ -218,8 +238,8 @@ class CardFieldTest {
         compose.runOnIdle { photos.add(card.id, photo()) }
         compose.onNodeWithTag("carried-hold").assertTextEquals(PhoneCardWords.filesFirst)
         compose.onNodeWithTag("card-action-hold").performScrollTo().assertIsNotEnabled()
-        // Removing the photo frees the choices again.
-        compose.onNodeWithTag("reply-photo-chip").performClick()
+        // Removing the photo with its cross frees the choices again.
+        compose.onNodeWithTag("reply-photo-chip-remove").performClick()
         compose.onAllNodesWithTag("carried-hold").assertCountEquals(0)
         compose.onNodeWithTag("card-action-hold").assertIsEnabled()
     }
@@ -235,12 +255,35 @@ class CardFieldTest {
         compose.onNodeWithTag("card-reply").performTextInput(typed)
         val before = computer.invokes.size
         compose.onNodeWithTag("card-action-hold").performScrollTo().performClick()
+        compose.mainClock.advanceTimeBy(PhoneSwipeDecideMotion.UNDO_HOLD_MS + 100)
         until { lastValue(computer, PhoneCardRequest.`act`, before) != null }
         val written = PhoneJson.obj(
             "name" to JsonPrimitive("anything_else"), "values" to JsonArray(emptyList()),
             "changed" to JsonPrimitive(true), "written" to JsonPrimitive(typed),
         )
         assertEquals(JsonArray(listOf(written)), lastValue(computer, PhoneCardRequest.`act`, before)!!["answers"])
+    }
+
+    /**
+     * INF-5448: while the reply holds the software keyboard and words, a tap on a choice only puts the keyboard down, so a
+     * tap meant for send never decides the card. The next tap chooses.
+     */
+    @Test fun aChoiceTappedWhileTheReplyIsTypingOnlyPutsTheKeyboardDown() {
+        val computer = StandInComputer()
+        stage(computer, CardFieldPhotos(), listOf(PhoneContract.choiceAttachments))
+        compose.onNodeWithTag("card-reply").performTextInput("Print it once the buoy is checked.")
+        softwareKeyboard(up = true)
+        compose.onRoot().captureRoboImage(File(pictures, "card-reply-typing.png").path)
+        val before = computer.invokes.size
+        compose.onNodeWithTag("card-action-hold").performScrollTo().performClick()
+        compose.mainClock.advanceTimeBy(PhoneSwipeDecideMotion.UNDO_HOLD_MS + 100)
+        compose.waitForIdle()
+        assertNull(lastValue(computer, PhoneCardRequest.`act`, before))
+        compose.onNodeWithTag("card-reply").assertIsNotFocused()
+        softwareKeyboard(up = false)
+        compose.onNodeWithTag("card-action-hold").performScrollTo().performClick()
+        compose.mainClock.advanceTimeBy(PhoneSwipeDecideMotion.UNDO_HOLD_MS + 100)
+        until { lastValue(computer, PhoneCardRequest.`act`, before) != null }
     }
 
     /**

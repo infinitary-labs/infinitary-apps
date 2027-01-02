@@ -1,6 +1,7 @@
 import { type AssistantMessage, isContextOverflow } from "@earendil-works/pi-ai";
 import { isCustomApiProvider } from "@shared/customApi";
 import { outputCapErrorMessage } from "../session/bounds";
+import { noSpaceError } from "../session/noSpace";
 import { measuredCounts, type ObservedRequest, usageFromMessage } from "./piEvents";
 import { rememberReportedCounts, reportedCountsOf } from "./usagePresence";
 
@@ -18,21 +19,28 @@ import { rememberReportedCounts, reportedCountsOf } from "./usagePresence";
  * next provider request, but convertToLlm (compaction) does not, and a
  * resumed JSONL still has the blob. Stripping the live session state (and
  * the same walk on resume) is what stops a 280k thinking runaway from
- * becoming the next turn's 174k input.
+ * becoming the next turn's 174k input. True when it dropped any block:
+ * the messages changed in place, which a digest of them cannot see
+ * (`ServedPrefix.stripFailedThinking`).
  */
-export function stripFailedThinking(messages: unknown): void {
-  if (!Array.isArray(messages)) return;
+export function stripFailedThinking(messages: unknown): boolean {
+  if (!Array.isArray(messages)) return false;
+  let stripped = false;
   for (const message of messages) {
     if (!message || typeof message !== "object") continue;
     const typed = message as { role?: unknown; stopReason?: unknown; content?: unknown };
     if (typed.role !== "assistant") continue;
     if (typed.stopReason !== "error" && typed.stopReason !== "aborted") continue;
     if (!Array.isArray(typed.content)) continue;
-    typed.content = typed.content.filter((block) => {
+    const kept = typed.content.filter((block) => {
       if (!block || typeof block !== "object") return true;
       return (block as { type?: unknown }).type !== "thinking";
     });
+    if (kept.length === typed.content.length) continue;
+    typed.content = kept;
+    stripped = true;
   }
+  return stripped;
 }
 
 /**
@@ -221,7 +229,7 @@ export function holdingRecoverableAttempt(
  * with unknown counts keeps its empty record. The translator does not read
  * it again. No failure, no closing text.
  */
-function preserveMeasuredUsage(deliver: (event: unknown) => void, event: unknown): void {
+export function preserveMeasuredUsage(deliver: (event: unknown) => void, event: unknown): void {
   const message = (event as { message?: unknown }).message;
   const usage = usageFromMessage(message);
   if (!usage) return;
@@ -259,4 +267,13 @@ export function isFailedTurnEnd(event: unknown): boolean {
     return false;
   }
   return typed.message.stopReason === "error" || typed.message.stopReason === "aborted";
+}
+
+/**
+ * The refusal behind a turn that ended because its conversation's file found no space. Pi ends
+ * such a turn with a failed reply of its own, which can fit where the line it stands for did not.
+ */
+export function noSpaceFailure(message: unknown): NodeJS.ErrnoException | undefined {
+  const { stopReason, errorMessage } = (message ?? {}) as Partial<AssistantMessage>;
+  return stopReason === "error" ? noSpaceError(errorMessage) : undefined;
 }

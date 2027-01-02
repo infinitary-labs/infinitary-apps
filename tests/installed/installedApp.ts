@@ -2,16 +2,18 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Browser, chromium, expect, type Page } from "@playwright/test";
-import { ACTIVE_MARK_FILE, pacificDay } from "../../src/core/update/activeMark";
 import { mockModelsJson } from "../e2e/mockModels";
 import { type MockProviderServer, type Scenario, startMockProvider } from "../e2e/mockProvider";
+import { virtualMacSwitches } from "../e2e/virtualMac";
+import { markActiveToday } from "../helpers/activeMark";
 import { withoutRunnerSession } from "../helpers/runnerSession";
 import { scratchDir } from "../helpers/scratchDirs";
 
 /**
  * An installed Linux package, opened the way its desktop entry opens it
- * (docs/linux-packages.md, "The checks"), or the app a Windows installer
- * put in place (docs/windows.md, "The checks"): its own executable, its own
+ * (docs/linux-packages.md, "The checks"), the app a Windows installer
+ * put in place (docs/windows.md, "The checks"), or the packaged Mac app
+ * (docs/terminals.md, "The installed app"): its own executable, its own
  * sandbox, no development entry. The release's fuses turn off the Node
  * inspector Playwright's Electron launcher needs, so the journey reaches
  * the window through Chromium's own debugging port and acts only as a
@@ -116,6 +118,7 @@ function homeEnv(homeDir: string): Record<string, string> {
  * `signIn` signs that own folder in to the stand-in provider too, as a
  * throwaway folder always is. `reuseMockProvider` signs in to a stand-in
  * the caller started and closes, so launches that share a sign-in share it.
+ * `seed` writes into a throwaway data folder before the app opens it.
  */
 export async function launchInstalled(
   options: {
@@ -123,6 +126,7 @@ export async function launchInstalled(
     ownDataDir?: string;
     signIn?: boolean;
     reuseMockProvider?: MockProviderServer;
+    seed?: (userDataDir: string) => void;
   } = {},
 ): Promise<InstalledApp> {
   const own = options.ownDataDir;
@@ -134,13 +138,9 @@ export async function launchInstalled(
   if (!own || options.signIn) {
     mkdirSync(join(userDataDir, "auth"), { recursive: true });
     writeFileSync(join(userDataDir, "auth", "models.json"), mockModelsJson(mockProvider.port));
-    // A fresh data folder would carry the update check's active mark and count this test
-    // as a computer using Infinitary (docs/sharing.md): mark today already.
-    writeFileSync(
-      join(userDataDir, ACTIVE_MARK_FILE),
-      JSON.stringify({ schemaVersion: 1, ...pacificDay(Date.now()) }),
-    );
+    markActiveToday(userDataDir);
   }
+  options.seed?.(userDataDir);
   const log: string[] = [];
   const app = spawn(
     installedExecutable(),
@@ -149,6 +149,9 @@ export async function launchInstalled(
       "--remote-debugging-port=0",
       "--use-fake-device-for-media-stream",
       "--use-fake-ui-for-media-stream",
+      // A Mac's own Keychain is the person's, and a virtual Mac draws in software.
+      ...(process.platform === "darwin" ? ["--use-mock-keychain"] : []),
+      ...virtualMacSwitches(),
     ],
     {
       env: {
@@ -165,7 +168,8 @@ export async function launchInstalled(
   let browser: Browser | undefined;
   const close = async () => {
     await browser?.close().catch(() => undefined);
-    if (app.exitCode === null) {
+    // A signal ends it with no exit code, and a check that quits the app closes it again.
+    if (app.exitCode === null && app.signalCode === null) {
       app.kill("SIGTERM");
       const exited = new Promise((done) => app.once("exit", done));
       const killed = setTimeout(() => app.kill("SIGKILL"), 10_000);

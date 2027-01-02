@@ -1,3 +1,4 @@
+import { sentenceCase } from "@shared/sentenceCase";
 import type { ReactNode } from "react";
 
 /**
@@ -15,20 +16,28 @@ export function ComputerGroup({
   line,
   children,
   foot,
+  quiet,
 }: {
   /** "home" for the first mate's computer, otherwise its device id. */
   id: string;
   label: string;
   line: string;
   children?: ReactNode;
+  /** Nothing is signed in on it: its name and line show only beside another computer's group. */
+  quiet?: boolean;
   /** The chips, then the forms and codes they open, under the rows. */
   foot?: ReactNode;
 }) {
   return (
-    <section className="fm-forges-group" data-forge-group={id} aria-label={label}>
+    <section
+      className="fm-forges-group"
+      data-forge-group={id}
+      data-quiet={quiet ? "" : undefined}
+      aria-label={label}
+    >
       <div className="fm-forges-group-head">
         <div className="fm-forges-group-label" data-forge-group-label="">
-          {label}
+          {sentenceCase(label)}
         </div>
         <p className="fm-forges-group-line">{line}</p>
       </div>

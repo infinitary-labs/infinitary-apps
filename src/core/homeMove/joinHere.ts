@@ -1,13 +1,13 @@
 import { existsSync, readdirSync, readFileSync, rmdirSync, rmSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import * as m from "@shared/i18n/messages.generated";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
 import { DevicePairing } from "../devices/pairing";
 import { readInstalled } from "../helper/background";
 import { takeFolderWithin } from "../helper/lock";
 import { homeWorkId } from "../helper/movedHomeWork";
-import type { DataRefusal } from "../storage/dataFolderRefusal";
+import { removeTreeSync } from "../removeWhole";
 import { finishHandOver, handedOverDir, handOverWork, madeSinceOf } from "./handOver";
 import {
   HandOverJournal,
@@ -16,6 +16,8 @@ import {
   undoHandOver,
 } from "./handOverJournal";
 import { MOVED_AWAY_DIR } from "./record";
+
+export { JoinHeldError } from "./joinHeld";
 
 /**
  * A first mate that a move put beside its own computer's work service
@@ -57,7 +59,8 @@ export const SERVICE_STOP_WAIT_MS = 60_000;
 
 /**
  * How long the service's run gives its conversations to stop where nothing
- * is lost once a join stops it (`joinNotedBeside`): inside the 20 seconds
+ * is lost once a join stops it (`joinNotedBeside`), or this Mac's own app
+ * update does (`stoppedForUpdate`): inside the 20 seconds
  * launchd waits after asking a stop before it kills the run, and inside the
  * run's own let-go limit (`HELPER_LET_GO_MS`), so what it saves is written
  * before either cuts it.
@@ -115,6 +118,16 @@ function readJoining(homeData: string): { joining: Joining; log: HandOverStepLog
   return { joining: { ...joining, steps }, log };
 }
 
+/** Whether a join not settled yet may still take back what it set aside under `move`; one whose journal cannot be read may name any. */
+export async function joinNeeds(homeData: string, move: string): Promise<boolean> {
+  try {
+    const joining = await readFile(join(homeData, JOINING_FILE), "utf8");
+    return joiningSchema.parse(JSON.parse(joining)).id === move;
+  } catch (caught) {
+    return (caught as NodeJS.ErrnoException).code !== "ENOENT";
+  }
+}
+
 /** Removes the join's journal: its step log first, so a stop between leaves a journal that reads whole. */
 function removeJoining(homeData: string): void {
   rmSync(join(homeData, JOINING_STEPS_FILE), { force: true });
@@ -152,27 +165,6 @@ export type JoinWorkOptions = {
 
 /** Thrown by a test's `beforeStep` where the app would end part way: nothing is taken back until the next start. */
 export class JoinCutShort extends Error {}
-
-/**
- * The record is not opened over a join a step of which could not be taken
- * back yet (`held`): the app says so in a refusal window, and its next
- * start tries that step again.
- */
-export class JoinHeldError extends Error {
-  /** Read when the window shows it, in the language the app speaks then. */
-  get refusal(): DataRefusal {
-    return {
-      title: m.devicesWorkJoinHeldTitle(),
-      message: m.devicesWorkJoinHeldMessage(),
-      next: m.devicesWorkJoinHeldNext(),
-    };
-  }
-  constructor() {
-    // i18n-exempt: the error's own message, read only in a log; the window reads `refusal`
-    super("A step of joining this computer's work could not be taken back yet.");
-    this.name = "JoinHeldError";
-  }
-}
 
 /**
  * `none`: no service of this first mate's own runs beside it. `joined`: its
@@ -368,7 +360,7 @@ async function takeBack(
 
 /** Removes the record's copies a join kept for its undo, and the folders above them it leaves empty. */
 function removeKept(homeData: string, id: string): void {
-  rmSync(join(handedOverDir(homeData, id), "record-before"), { recursive: true, force: true });
+  removeTreeSync(join(handedOverDir(homeData, id), "record-before"));
   for (const dir of [handedOverDir(homeData, id), join(homeData, MOVED_AWAY_DIR, id)])
     try {
       if (readdirSync(dir).length === 0) rmdirSync(dir);

@@ -91,17 +91,21 @@ const urlFilterItem: z.ZodType<string> = z
  */
 export const POLICY_KEY_RULES = {
   disableBrowser: { kind: "switch" },
+  disableComputerUse: { kind: "switch" },
   disableRemoteAccess: { kind: "switch" },
   requireLocalApproval: { kind: "switch" },
   restrictLoopbackMcp: { kind: "switch" },
   disableDiagnostics: { kind: "switch" },
+  disableCardSharing: { kind: "switch" },
   disableUsageConnection: { kind: "switch" },
+  disableSecretsWithoutAsking: { kind: "switch" },
   disablePersonalResources: { kind: "switch" },
   disableClaudePluginSkills: { kind: "switch" },
   disableRepositorySkills: { kind: "switch" },
   disableBuiltInBrowserEngine: { kind: "switch" },
   disableBrowserDownloads: { kind: "switch" },
   disableBrowserHttpOverride: { kind: "switch" },
+  disableOwnChrome: { kind: "switch" },
   allowedApprovalModes: { kind: "allow", item: z.enum(["full", "auto", "ask"]) },
   allowRemoteAccess: { kind: "allow", item: remoteKindSchema },
   browserAllowedUrls: { kind: "allow", item: urlFilterItem },
@@ -153,14 +157,15 @@ export const POLICY_HOOK_MATCHER_MAX = 1024;
 /**
  * One hook as Claude Code's settings write it: its type, its command for
  * a `command` hook, its time limit in seconds, and the arguments Claude
- * Code adds to the command, which Infinitary does not run (docs/hooks.md,
- * "An organization's hooks").
+ * Code adds to the command and the shell it runs in, which Infinitary does
+ * not run, `bash` aside (docs/hooks.md, "An organization's hooks").
  */
 export const policyHookSchema = z.object({
   type: z.string().max(POLICY_HOOK_EVENT_MAX),
   command: z.string().max(HOOK_COMMAND_MAX).optional(),
   timeout: z.number().optional(),
   args: z.array(z.string().max(HOOK_COMMAND_MAX)).max(POLICY_HOOKS_MAX).optional(),
+  shell: z.string().max(POLICY_HOOK_EVENT_MAX).optional(),
   /** Claude Code's permission-rule filter, kept to be shown: Infinitary does not read it. */
   if: z.string().max(HOOK_COMMAND_MAX).optional(),
 });
@@ -275,12 +280,29 @@ export const policyUnknownValueSchema = z.object({
 export type PolicyUnknownValue = z.infer<typeof policyUnknownValueSchema>;
 
 /**
+ * Why a source on the computer is unreadable, so Settings can say what to
+ * look at: `no-answer` when every program asked for it was stopped at its
+ * time limit, `refused` when a program refused or could not start or a file
+ * or folder could not be opened, and `not-policy` when its text is not JSON,
+ * a known key holds a value of the wrong kind or a list is past its caps.
+ */
+export const policySourceProblemSchema = z.enum(["no-answer", "refused", "not-policy"]);
+export type PolicySourceProblem = z.infer<typeof policySourceProblemSchema>;
+
+/**
  * One source that is present. `unreadable` is a source that is there but
  * could not be read whole - not its format, a known key of the wrong type or
  * a list past its caps - and it turns every switch on, empties every allow
  * list and locks the update channel at Stable (the captain's answer
  * "unreadable", fail closed), naming itself
- * so Settings can say which.
+ * so Settings can say which. An unreadable source says why (`problem`), the
+ * first key at fault where there is one (`problemKey`), and since when it
+ * has been unreadable while its computer kept reading it (`unreadableSince`,
+ * ISO time); a source from an older computer says none of them
+ * (`policy-read-reason.md`). A `read` source whose computer's read got no
+ * answer and that still applies its last answered reading says since when
+ * the reads have gone unanswered (`notAnsweringSince`) and until when that
+ * reading applies (`heldUntil`), both ISO times (`policy-read-hold.md`).
  */
 export type PolicySourceOf<T extends PolicyRules> = {
   kind: PolicySourceKind;
@@ -290,6 +312,11 @@ export type PolicySourceOf<T extends PolicyRules> = {
   values: PolicyValuesOf<T>;
   unknownKeys: string[];
   unknownValues: PolicyUnknownValue[];
+  problem?: PolicySourceProblem;
+  problemKey?: string;
+  unreadableSince?: string;
+  notAnsweringSince?: string;
+  heldUntil?: string;
 };
 
 /**
@@ -338,7 +365,10 @@ export type PolicyAddressProblem = z.infer<typeof policyAddressProblemSchema>;
  * copy is refused. `serial` is the last accepted copy's, which an unreadable address still names, `answeredAt` when the
  * address last answered at all (ISO time), each null before either.
  */
-export type PolicyAddressSourceOf<T extends PolicyRules> = Omit<PolicySourceOf<T>, "kind"> & {
+export type PolicyAddressSourceOf<T extends PolicyRules> = Omit<
+  PolicySourceOf<T>,
+  "kind" | "problem" | "problemKey" | "unreadableSince" | "notAnsweringSince" | "heldUntil"
+> & {
   kind: "address";
   serial: number | null;
   answeredAt: string | null;
@@ -423,6 +453,12 @@ export function policySchemasFor<T extends PolicyRules>(rules: T) {
     unknownKeys: z.array(z.string().max(POLICY_KEY_LENGTH_MAX)).max(POLICY_UNKNOWN_KEYS_MAX),
     // An older computer's source lists none.
     unknownValues: z.array(policyUnknownValueSchema).max(POLICY_UNKNOWN_VALUES_MAX).default([]),
+    // An older computer's source says none of these.
+    problem: policySourceProblemSchema.optional(),
+    problemKey: z.string().max(POLICY_KEY_LENGTH_MAX).optional(),
+    unreadableSince: z.string().max(64).optional(),
+    notAnsweringSince: z.string().max(64).optional(),
+    heldUntil: z.string().max(64).optional(),
   }) as unknown as z.ZodType<PolicySourceOf<T>>;
   const addressSchema = z.object({
     kind: z.literal("address"),
@@ -535,6 +571,7 @@ export function joinedHooks(values: readonly unknown[]): PolicyHooks {
             ...(hook.command !== undefined ? { command: hook.command } : {}),
             ...(hook.timeout !== undefined ? { timeout: hook.timeout } : {}),
             ...(hook.args !== undefined ? { args: [...hook.args] } : {}),
+            ...(hook.shell !== undefined ? { shell: hook.shell } : {}),
             ...(hook.if !== undefined ? { if: hook.if } : {}),
           };
           seen.set(JSON.stringify([event, matcher, kept]), [event, matcher, kept]);
@@ -832,6 +869,8 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
   switch (key) {
     case "disableBrowser":
       return m.settingsPolicyBrowser();
+    case "disableComputerUse":
+      return m.settingsPolicyComputerUse();
     case "disableRemoteAccess":
       return m.settingsPolicyRemote();
     case "requireLocalApproval":
@@ -840,8 +879,12 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsPolicyLoopbackMcp();
     case "disableDiagnostics":
       return m.settingsPolicyDiagnostics();
+    case "disableCardSharing":
+      return m.settingsPolicyCardSharing();
     case "disableUsageConnection":
       return m.settingsPolicyUsageConnection();
+    case "disableSecretsWithoutAsking":
+      return m.settingsPolicySecretsWithoutAsking();
     case "disablePersonalResources":
       return m.settingsPolicyPersonal();
     case "disableClaudePluginSkills":
@@ -854,6 +897,8 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsPolicyBrowserDownloads();
     case "disableBrowserHttpOverride":
       return m.settingsPolicyBrowserHttp();
+    case "disableOwnChrome":
+      return m.settingsPolicyOwnChrome();
     case "browserBlockedUrls":
       return m.settingsPolicyBrowserBlocked();
     case "browserAllowedUrls":

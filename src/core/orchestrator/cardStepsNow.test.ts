@@ -106,7 +106,7 @@ describe("a crewmate card's steps", () => {
     // Showing the card again files nothing twice while the step is open, and the approval files only the rest.
     await h.planCard({ required_actions: [{ ...DISK_REPORT, now: true }, GOOGLE_REQUEST] });
     expect(h.steps().map((row) => row.id)).toEqual([step?.id]);
-    h.supervisor.cardActions.act(h.plan.id, "build");
+    h.supervisor.cardActions.act(h.plan.id, "approve");
     await tick();
     const started = stepsOf(h.supervisor.startPlan(h.taskId));
     expect(started.map((row) => row.title)).toEqual([GOOGLE_REQUEST.title]);
@@ -149,7 +149,7 @@ describe("a crewmate card's steps", () => {
       intent: intentOf("free the caches the disk look found"),
     });
     const answer = await h.planCard({
-      required_actions: [{ ...DISK_REPORT, prerequisites: [work], now: true }],
+      required_actions: [{ ...DISK_REPORT, prerequisites: [work], at_merge: true, now: true }],
     });
     await tick();
     expect(answer.text).toContain(
@@ -177,7 +177,7 @@ describe("a crewmate card's steps", () => {
       on: step.id,
     });
 
-    h.supervisor.cardActions.act(h.plan.id, "build");
+    h.supervisor.cardActions.act(h.plan.id, "approve");
     await tick();
     const started = h.supervisor.startPlan(h.taskId);
     expect(stepsOf(started)).toEqual([]);
@@ -201,8 +201,8 @@ describe("a crewmate card's steps", () => {
       title: "Run the disk report before I free anything",
       body: "<p>The report shows which caches are safe to free.</p>",
       actions: [
-        { id: "ran", label: "I ran it", default: true },
-        { id: "stop", label: "Stop here" },
+        { id: "ran", label: "I ran it", follows: "Its author takes it from here.", default: true },
+        { id: "stop", label: "Stop here", follows: "Its author takes it from here." },
       ],
       required_actions: [{ ...DISK_REPORT, now: true }],
     } as never);
@@ -229,7 +229,7 @@ describe("a crewmate card's steps", () => {
         [DISK_REPORT.id],
         { merges: false, parts: [] },
       ),
-    ).toThrow("carries now and a when, waits_for or moment");
+    ).toThrow("carries now and a when, which only a step kept for the plan's approval takes");
     expect(() =>
       checkStepsNow([DISK_REPORT], [], { merges: true, parts: [PRIVACY] }),
     ).not.toThrow();

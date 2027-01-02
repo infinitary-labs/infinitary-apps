@@ -61,6 +61,9 @@ object PhoneProjectFocus {
     /** The Mac's `countsAsWorking`: in the Working group and not resting at its end. */
     fun countsAsWorking(task: PhoneTask): Boolean = task.group == PhoneTaskGroup.working && PhoneTaskList.rest(task) == null
 
+    /** The Mac's `waitsForTime`: a hold or a check-back, which reads as idle. */
+    fun waitsForTime(state: String?, reason: String?): Boolean = state == "active" && reason == "timed-wait"
+
     /**
      * The Mac's `workingLightOf` (INF-9261): a task that counts as working is working now while its row mark is the ember
      * working mark - a turn, a background job, queued guidance or a settlement, a running task whose posture is not read
@@ -71,7 +74,7 @@ object PhoneProjectFocus {
         if (!countsAsWorking(task)) return null
         // Open work counts as working only while the first mate holds it.
         if (task.status == "open") return Light.now
-        task.workPosture?.let { posture -> return if (posture.state == "active" && posture.reason != "checks") Light.now else Light.idle }
+        task.workPosture?.let { posture -> return if (posture.state == "active" && posture.reason != "checks" && !waitsForTime(posture.state, posture.reason)) Light.now else Light.idle }
         return if (task.activity == "running" || task.activity == "starting") Light.now else Light.idle
     }
 
@@ -83,7 +86,7 @@ object PhoneProjectFocus {
     fun held(saved: String?, board: PhoneBoard?): String? = held(saved, board?.let(::pills))
 
     /** `held` from the board's pills, read once for both; null pills is a board not yet read. */
-    internal fun held(saved: String?, pills: Pills?): String? {
+    fun held(saved: String?, pills: Pills?): String? {
         if (saved == null) return null
         if (pills == null) return saved
         return if (pills.shown && pills.projects.any { it.id == saved }) saved else null

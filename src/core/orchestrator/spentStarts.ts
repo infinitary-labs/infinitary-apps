@@ -4,7 +4,7 @@ import type { CardAction } from "@shared/cards";
 import { HERE } from "@shared/deviceNames";
 import { formatDateTime, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { levelName, levelWord } from "@shared/levelWords";
+import { levelName, levelWordInSentence } from "@shared/levelWords";
 import { SLOTS, type Slot } from "@shared/modelSlots";
 import { catalogEntry } from "@shared/providers";
 import { formatResetText } from "@shared/quota";
@@ -14,7 +14,8 @@ import {
   SPENT_START_WAIT,
   type SpentStartView,
 } from "@shared/spentStartAnswer";
-import type { PreparedRouteOptions, RouteResult, Router } from "../routing/router";
+import { seatTool } from "../axi/appToolWords";
+import type { PreparedRouteOptions, RoutePreview, RouteResult, Router } from "../routing/router";
 import type { SpentAllowance } from "../routing/spentAllowance";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { closedIn } from "../tasks/taskCloses";
@@ -88,14 +89,31 @@ export function spentStartError(
 }
 
 /**
+ * A start that found no model among the sign-ins where it runs, with no
+ * allowance spent: the computer (`deviceId`, `LOCAL_MACHINE_ID` for this
+ * Mac) holds no sign-in that can take the work, so the start waits for one
+ * (`startRoomOf`).
+ */
+export class NoModel extends Error {
+  constructor(
+    message: string,
+    readonly deviceId: string,
+  ) {
+    super(message);
+  }
+}
+
+/**
  * Why a start on this Mac found no model: a spent allowance names itself
  * (`SpentStart`); otherwise the captain checks the accounts.
  */
 export function noModelHere(routed: RouteResult): Error {
   return (
     spentStartError(routed, LOCAL_MACHINE_ID, HERE.This, m.cardSpentStartHere()) ??
-    new Error(
+    // i18n-exempt: a start's failure, served to the first mate's model and kept as the reason
+    new NoModel(
       "No signed-in model can take this task now. Check your accounts and their allowance in Settings → Intelligence.",
+      LOCAL_MACHINE_ID,
     )
   );
 }
@@ -109,10 +127,35 @@ export function noModelHere(routed: RouteResult): Error {
 export function noModelThere(routed: RouteResult, deviceId: string, who = "That computer"): Error {
   return (
     spentStartError(routed, deviceId, who, who) ??
-    new Error(
+    // i18n-exempt: a start's failure, served to the first mate's model and kept as the reason
+    new NoModel(
       `${who} has no subscription of its own that can take this task now. Sign it in to one in Settings → Intelligence.`,
+      deviceId,
     )
   );
+}
+
+/**
+ * The room a failed start lacked, read from its typed failure, thrown as it
+ * is or carried as a `StartFailure`'s cause: a spent allowance, with its
+ * reset, or a computer with no sign-in that can take the work. Undefined for
+ * any other cause, which never starts again by itself
+ * (docs/task-graph.md, "A start that found no room").
+ */
+export function startRoomOf(caught: unknown): { device: string; resets?: number } | undefined {
+  const spent = spentStartOf(caught);
+  if (spent)
+    return {
+      device: spent.deviceId,
+      ...(spent.spent.resetsAt === undefined ? {} : { resets: spent.spent.resetsAt }),
+    };
+  const none =
+    caught instanceof NoModel
+      ? caught
+      : caught instanceof Error && caught.cause instanceof NoModel
+        ? caught.cause
+        : undefined;
+  return none ? { device: none.deviceId } : undefined;
 }
 
 /** The spent allowance a failed start ran into, whether thrown as it is or carried as a `StartFailure`'s cause. */
@@ -133,6 +176,8 @@ export function spentStartOf(caught: unknown): SpentStartFacts | undefined {
  * and never starts at a lower level the captain chose for other work. So
  * does work that names a model: it waits for that model, and a pin to the
  * captain's model would read as the named one served (`RouteResult.named`).
+ * `mayWait` is a queued start's, which may still wait and look again: its
+ * decision is only proposed until it claims the task (`Router.propose`).
  */
 export function decideHeld(
   router: Router,
@@ -141,6 +186,7 @@ export function decideHeld(
   shape: WorkShape,
   options: PreparedRouteOptions,
   held: (bucket: Slot) => string | undefined,
+  { mayWait = false }: { mayWait?: boolean } = {},
 ): RouteResult {
   const waits =
     shape.premium_ask === true ||
@@ -148,7 +194,9 @@ export function decideHeld(
     shape.override_model_id !== undefined;
   // With no answer held there, the start routes exactly as it would without one.
   if (waits || !SLOTS.some((slot) => held(slot)))
-    return router.decide(taskId, prompt, shape, options);
+    return router.decide(taskId, prompt, shape, options, { mayWait });
+  const settle = (evaluation: RoutePreview) =>
+    mayWait ? router.propose(taskId, evaluation) : router.commit(taskId, evaluation);
   const usual = router.preview(prompt, shape, { ...options, taskId });
   const model = usual.result.choice || !usual.result.spent ? undefined : held(usual.result.bucket);
   if (model) {
@@ -157,9 +205,9 @@ export function decideHeld(
       { ...shape, override_model_id: model },
       { ...options, taskId },
     );
-    if (pinned.result.choice) return router.commit(taskId, pinned);
+    if (pinned.result.choice) return settle(pinned);
   }
-  return router.commit(taskId, usual);
+  return settle(usual);
 }
 
 export function spentStartCardId(deviceId: string, bucket: Slot): string {
@@ -370,7 +418,7 @@ export class SpentStarts {
     // i18n-exempt: a refusal served to the first mate's model
     if (!group || !this.core.cards.get(cardId))
       throw new Error(
-        `No spent-start card is up for ${levelName(bucket)} tasks on that computer; app_state spent-start lists the cards that are up.`,
+        `No spent-start card is up for ${levelName(bucket)} tasks on that computer; ${seatTool("app_state")} spent-start lists the cards that are up.`,
       );
     const model = choice.trim();
     if (model !== SPENT_START_WAIT && !group.facts.spent.withRoom.some((key) => key === model)) {
@@ -416,6 +464,18 @@ export class SpentStarts {
     if (!group?.model || group.facts.spent.resetsAt === undefined || this.ended(group))
       return undefined;
     return group.model;
+  }
+
+  /**
+   * Whether the captain chose Wait on the card for this computer and level
+   * while this provider's allowance is what is spent there, and that answer
+   * still holds.
+   */
+  waitChosen(deviceId: string, bucket: Slot, provider: string): boolean {
+    const group = this.groups.get(`${deviceId}|${bucket}`);
+    return (
+      group?.left === true && group.facts.spent.providers.includes(provider) && !this.ended(group)
+    );
   }
 
   /**
@@ -529,7 +589,10 @@ export class SpentStarts {
   private waiting(group: Group): WakeKeyedTask[] {
     return group.tasks.flatMap((taskId) => {
       const record = this.core.options.tasks.get(taskId);
-      return record?.status === "open" && !this.core.tasks.has(taskId)
+      // One the app queued to start again by itself (`RoomRetries`) waits for no one.
+      return record?.status === "open" &&
+        record.startPolicy === "on-request" &&
+        !this.core.tasks.has(taskId)
         ? [{ id: record.id, key: record.key || record.id, title: record.title }]
         : [];
     });
@@ -634,7 +697,7 @@ export function spentStartCard(
   const provider = providerNames(spent);
   const { where } = facts;
   const resets = spent.resetsAt === undefined ? undefined : resetWhen(spent.resetsAt, now);
-  const level = levelWord(facts.bucket).toLocaleLowerCase();
+  const level = levelWordInSentence(facts.bucket);
   const listed = tasks.length > 0;
   const models = spent.room.map((model) => model.label).join(", ");
   const choices = listed || resets !== undefined ? spent.room.slice(0, 2) : [];

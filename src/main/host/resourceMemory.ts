@@ -2,16 +2,19 @@ import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { hostEnv } from "@core/hostEnv";
+import { linuxMemoryPressure } from "@core/placed/linuxPressure";
 import { readVmmemWslResident } from "@core/placed/windowsProcesses";
 import { hostPlatform } from "@core/platform";
+import { programOutput } from "@core/programThread";
 import { settingFrom } from "@shared/envSettings";
 import {
-  type MacMemoryPressure,
-  macMemoryPressureSchema,
+  type MemoryPressure,
+  memoryPressureSchema,
   type ResourceMemory,
   type ResourceMemoryGate,
   validResourceMemory,
 } from "@shared/resources";
+import { type MacNativeMemory, macNativeMemory, macPressureFromLevel } from "./macMemoryNative";
 
 const execFileAsync = promisify(execFile);
 /** Both reads finished in under 10 ms on the Mac this rule was measured on. */
@@ -38,31 +41,24 @@ export function macPagesFromVmStat(
   return { inactiveBytes, speculativeBytes };
 }
 
-/**
- * `kern.memorystatus_vm_pressure_level`: 1 normal, 2 warning, 4 critical.
- * Any other reported level is not normal, so inactive memory does not count.
- */
-export function macPressureFromSysctl(text: string): MacMemoryPressure | null {
-  const value = Number(text.trim());
-  if (value === 1) return "normal";
-  if (value === 2) return "warning";
-  if (Number.isInteger(value) && value > 0) return "critical";
-  return null;
+/** `sysctl -n kern.memorystatus_vm_pressure_level`'s text, read as `macPressureFromLevel` reads the level. */
+export function macPressureFromSysctl(text: string): MemoryPressure | null {
+  return macPressureFromLevel(Number(text.trim()));
 }
 
 /**
- * The pressure level a development or end-to-end run stands in for macOS's
- * with INFINITARY_MEMORY_PRESSURE (`normal`, `warning` or `critical`), as it
+ * The pressure level a development or end-to-end run stands in for the
+ * computer's own with INFINITARY_MEMORY_PRESSURE (`normal`, `warning` or `critical`), as it
  * does the microphone's answer: the computer running a test is not the one
  * the test describes, and its own load would otherwise wake the app's first
- * mate partway through. A packaged build always reads macOS.
+ * mate partway through. A packaged build always reads the computer.
  */
 export function memoryPressureStandIn(
   env: Readonly<Record<string, string | undefined>>,
   packaged: boolean,
-): MacMemoryPressure | undefined {
+): MemoryPressure | undefined {
   if (packaged) return undefined;
-  const standIn = macMemoryPressureSchema.safeParse(settingFrom(env, "MEMORY_PRESSURE")?.trim());
+  const standIn = memoryPressureSchema.safeParse(settingFrom(env, "MEMORY_PRESSURE")?.trim());
   return standIn.success ? standIn.data : undefined;
 }
 
@@ -201,19 +197,48 @@ export function readWslMachine(
   });
 }
 
-async function readLinuxSwap(): Promise<number | undefined> {
-  try {
-    return linuxSwapFromMeminfo(await readFile("/proc/meminfo", "utf8"));
-  } catch {
-    return undefined;
-  }
+/** The `full avg10` percentage of `/proc/pressure/memory`, or nothing it does not say. */
+export function linuxStallFromPressure(text: string): number | undefined {
+  const full = /^full avg10=(\d+(?:\.\d+)?)\s/m.exec(text);
+  return full ? Number(full[1]) : undefined;
+}
+
+/**
+ * Electron's Linux facts with swap and the memory level (`linuxMemoryPressure`).
+ * A file the kernel did not give omits only what it says: a kernel without
+ * pressure accounting still has a level. A stood-in `pressure` replaces it.
+ */
+export function withLinuxMemoryFacts(
+  base: ResourceMemory,
+  files: { meminfo: string | null; pressure: string | null },
+  pressure?: MemoryPressure,
+): ResourceMemory {
+  const swapUsedBytes = files.meminfo === null ? undefined : linuxSwapFromMeminfo(files.meminfo);
+  const level =
+    pressure ??
+    (base.availableBytes === undefined
+      ? undefined
+      : linuxMemoryPressure(
+          base.totalBytes,
+          base.availableBytes,
+          files.pressure === null ? undefined : linuxStallFromPressure(files.pressure),
+        ));
+  return {
+    ...base,
+    ...(swapUsedBytes === undefined ? {} : { swapUsedBytes }),
+    ...(level === undefined ? {} : { memoryPressure: level }),
+  };
+}
+
+async function procText(path: string): Promise<string | null> {
+  return readFile(path, "utf8").catch(() => null);
 }
 
 export type MacMemoryFacts = {
   swapUsedBytes?: number;
   inactiveBytes?: number;
   speculativeBytes?: number;
-  memoryPressure?: MacMemoryPressure;
+  memoryPressure?: MemoryPressure;
 };
 
 /** Keep a failed or oversized Mac read from discarding Electron's facts. */
@@ -231,17 +256,66 @@ export function withMacMemoryFacts(
 
 async function readText(file: string, args: string[]): Promise<string | null> {
   try {
-    const { stdout } = await execFileAsync(file, args, {
-      encoding: "utf8",
-      timeout: MAC_READ_MS,
-      maxBuffer: MAC_READ_BYTES,
-      env: hostEnv(),
-      windowsHide: true,
-    });
-    return stdout;
+    return await programOutput(
+      { file, args, env: hostEnv(), maxBuffer: MAC_READ_BYTES },
+      MAC_READ_MS,
+    );
   } catch {
     return null;
   }
+}
+
+export type MacMemoryReads = {
+  /** The kernel's own answers (`macNativeMemory`), or null where they do not bind. */
+  native: MacNativeMemory | null;
+  /** One bounded command's output, or null when it failed. */
+  command: (file: string, args: string[]) => Promise<string | null>;
+};
+
+/** A field's native reading, or its command's when the native one answered nothing. */
+async function nativeOr<T>(
+  native: (() => Promise<T>) | undefined,
+  command: () => Promise<T>,
+): Promise<T> {
+  const value = native ? await native().catch(() => undefined) : undefined;
+  return value === null || value === undefined ? command() : value;
+}
+
+/**
+ * Fresh inactive pages, pressure and swap, each from the kernel when its
+ * native read passes its checks and otherwise from its own command, so one
+ * failed field starts only that field's program. A stood-in `pressure`
+ * replaces macOS's and reads neither.
+ */
+export async function macMemoryFactsFrom(
+  pressure: MemoryPressure | undefined,
+  reads: MacMemoryReads,
+): Promise<MacMemoryFacts | null> {
+  const { native, command } = reads;
+  const [pages, memoryPressure, swapUsedBytes] = await Promise.all([
+    nativeOr(native?.pages, async () => {
+      const text = await command("/usr/bin/vm_stat", []);
+      return text ? macPagesFromVmStat(text) : null;
+    }),
+    pressure ??
+      nativeOr(native?.pressure, async () => {
+        const text = await command("/usr/sbin/sysctl", [
+          "-n",
+          "kern.memorystatus_vm_pressure_level",
+        ]);
+        return text ? macPressureFromSysctl(text) : null;
+      }),
+    nativeOr(native?.swapUsedBytes, async () => {
+      const text = await command("/usr/sbin/sysctl", ["-n", "vm.swapusage"]);
+      return text ? macSwapFromSysctl(text) : undefined;
+    }),
+  ]);
+  if (!pages && !memoryPressure && swapUsedBytes === undefined) return null;
+  return {
+    ...(swapUsedBytes === undefined ? {} : { swapUsedBytes }),
+    ...pages,
+    ...(memoryPressure ? { memoryPressure } : {}),
+  };
 }
 
 /**
@@ -249,23 +323,10 @@ async function readText(file: string, args: string[]): Promise<string | null> {
  * sample. A stood-in `pressure` (`memoryPressureStandIn`) replaces macOS's.
  */
 export async function readMacMemoryFacts(
-  pressure?: MacMemoryPressure,
+  pressure?: MemoryPressure,
 ): Promise<MacMemoryFacts | null> {
   if (hostPlatform() !== "darwin") return null;
-  const [pagesText, pressureText, swapText] = await Promise.all([
-    readText("/usr/bin/vm_stat", []),
-    pressure ? null : readText("/usr/sbin/sysctl", ["-n", "kern.memorystatus_vm_pressure_level"]),
-    readText("/usr/sbin/sysctl", ["-n", "vm.swapusage"]),
-  ]);
-  const pages = pagesText ? macPagesFromVmStat(pagesText) : null;
-  const memoryPressure = pressure ?? (pressureText ? macPressureFromSysctl(pressureText) : null);
-  const swapUsedBytes = swapText ? macSwapFromSysctl(swapText) : undefined;
-  if (!pages && !memoryPressure && swapUsedBytes === undefined) return null;
-  return {
-    ...(swapUsedBytes === undefined ? {} : { swapUsedBytes }),
-    ...pages,
-    ...(memoryPressure ? { memoryPressure } : {}),
-  };
+  return macMemoryFactsFrom(pressure, { native: macNativeMemory(), command: readText });
 }
 
 /**
@@ -301,12 +362,12 @@ export function electronMemoryReading(
 
 /**
  * This computer's memory facts in bytes (`electronMemoryReading`), with
- * Linux's swap and the Mac's own reads. A stood-in `pressure` replaces
- * macOS's level (`memoryPressureStandIn`). On Windows, `gate` is this
+ * Linux's swap and level and the Mac's own reads. A stood-in `pressure`
+ * replaces either's level (`memoryPressureStandIn`). On Windows, `gate` is this
  * computer's heavy-run line: the inside read runs only while it holds a run.
  */
 export async function readResourceMemory(
-  pressure?: MacMemoryPressure,
+  pressure?: MemoryPressure,
   gate?: ResourceMemoryGate,
 ): Promise<ResourceMemory | null> {
   const platform = hostPlatform();
@@ -318,8 +379,11 @@ export async function readResourceMemory(
       return null;
     }
     if (platform === "linux") {
-      const swapUsedBytes = await readLinuxSwap();
-      return { ...reading, ...(swapUsedBytes === undefined ? {} : { swapUsedBytes }) };
+      const [meminfo, stalls] = await Promise.all([
+        procText("/proc/meminfo"),
+        procText("/proc/pressure/memory"),
+      ]);
+      return withLinuxMemoryFacts(reading, { meminfo, pressure: stalls }, pressure);
     }
     if (platform === "darwin")
       return withMacMemoryFacts(reading, await readMacMemoryFacts(pressure));

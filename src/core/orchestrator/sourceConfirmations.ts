@@ -1,5 +1,8 @@
 import { englishOf, said } from "@shared/i18n/said";
 import type { ComputerMove, MoveCancel } from "@shared/placement";
+import { CLOUD, ITS_SANDBOX } from "@shared/runsIn";
+import type { MoveEnding } from "@shared/workStay";
+import { movePlace } from "../placed/hoursEnd";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 
@@ -33,6 +36,8 @@ export class SourceConfirmations {
     /** The move's look for its safe pause, once its line confirmed it. */
     private readonly look: (taskId: string) => void,
     private readonly names: { computerName(id: string): string },
+    /** The move was called off: its one ending (`MoveEnding`), written and told once. */
+    private readonly ended: (taskId: string, end: MoveEnding) => void = () => {},
   ) {}
 
   /**
@@ -72,15 +77,27 @@ export class SourceConfirmations {
     ];
     // Only a move that left its computer as it is, replacing nothing it lists, is on no list there.
     const cancel =
-      (move.away && !move.listed) || !this.options.moveChangedLine
+      (move.away && !move.listed) || move.from === CLOUD || !this.options.moveChangedLine
         ? undefined
         : { from: move.from, to: move.to, at: this.host.now() };
-    const fact = said(cancel ? "crewmateMoveCancelAsked" : "crewmateMoveCancelled", {
-      to: toName,
-      from: fromName,
-    });
+    const fact =
+      move.from === CLOUD
+        ? said("crewmateMoveSandboxCancelled", { to: movePlace(move.to, toName) })
+        : said(cancel ? "crewmateMoveCancelAsked" : "crewmateMoveCancelled", {
+            to: toName,
+            from: fromName,
+          });
     const line = { text: englishOf(fact), said: fact, actor: by };
-    this.options.tasks.placement.setComputerMove(taskId, null, line, cancel);
+    this.options.tasks.placement.setComputerMove(taskId, null, line, cancel, true);
+    // With no line to confirm it, the move ends here; otherwise once that line confirms.
+    if (!cancel)
+      this.ended(taskId, {
+        move: move.at,
+        outcome: "called-off",
+        from: move.from,
+        to: move.to,
+        by: move.by,
+      });
     this.host.broadcastCrewCounts();
     return SourceConfirmations.cancelAnswer(handle, fromName, await this.cancel(taskId, cancel));
   }
@@ -146,6 +163,12 @@ export class SourceConfirmations {
     });
     if (!this.options.tasks.placement.endMoveCancel(taskId, cancel.at, fact)) return;
     this.confirmedCancels.add(`${taskId}:${cancel.at}`);
+    this.ended(taskId, {
+      move: cancel.at,
+      outcome: "called-off",
+      from: cancel.from,
+      to: cancel.to,
+    });
     this.host.broadcastCrewCounts();
     this.host.deliverLane(taskId);
   }
@@ -171,13 +194,19 @@ export class SourceConfirmations {
   /** The answer to a cancel, by where it stands (`cancel`); served to the first mate. */
   private static cancelAnswer(handle: string, fromName: string, state: CancelState): string {
     // i18n-exempt: tool answers served to the first mate
-    if (state === "confirmed") return `${handle} stays on ${fromName}.`;
+    if (state === "confirmed") return `${handle} stays ${stayingAt(fromName)}.`;
     // i18n-exempt: a tool answer served to the first mate
     if (state === "superseded")
       return `${handle}'s move was asked for again before ${fromName} confirmed the cancel, so that move stands.`;
     // i18n-exempt: a tool answer served to the first mate
     return `Asked to cancel ${handle}'s move; ${fromName} has not confirmed the cancel yet, so its heavy runs there are refused and messages to it wait until ${fromName} answers.`;
   }
+}
+
+/** Where a task that does not move stays: in its cloud sandbox, or on a computer. */
+// i18n-exempt: said only to agents, in English
+export function stayingAt(place: string): string {
+  return `${place === ITS_SANDBOX ? "in" : "on"} ${place}`;
 }
 
 type CancelState = "confirmed" | "pending" | "superseded";

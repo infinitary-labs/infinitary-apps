@@ -10,8 +10,8 @@ import SwiftUI
     private var bodies: [String: CardWebHost] = [:]
     private var strips: [String: CardWebHost] = [:]
 
-    /// Who a card's body is: a revision draws a new body, so its offer is part of it.
-    static func key(_ card: PhoneCard) -> String { "\(card.id):\(card.offerID ?? card.body)" }
+    /// Who a card's body is: a revision draws a new body, so what its face draws is part of it.
+    static func key(_ card: PhoneCard) -> String { "\(card.id):\(card.faceID)" }
 
     /// The card's body, made with `make` the first time. One whose page stopped while it waited beside the shown card,
     /// such as one the phone reclaimed, is made again, so it loads again without showing an error.
@@ -22,6 +22,7 @@ import SwiftUI
         let host = make()
         host.kept = true; host.aside = true
         bodies[key] = host
+        PhoneCardRowProbe.shared?.made()
         return host
     }
 
@@ -61,6 +62,12 @@ import SwiftUI
 
     /// The bodies of these cards, drawn or not, for the row's probe.
     func drawn(_ cards: [PhoneCard]) -> [Bool] { cards.map { bodies[Self.key($0)]?.drawn ?? false } }
+
+    /// The card came to rest in a new place, which its body and fact strip take.
+    func takePlace(_ card: PhoneCard) {
+        bodies[Self.key(card)]?.takePlace()
+        strips[Self.key(card)]?.takePlace()
+    }
 
     /// Closes every body but those of these cards: the row keeps only the shown card's and its neighbours'.
     func keep(only cards: [PhoneCard]) {
@@ -124,6 +131,9 @@ struct PhoneCardRowLoading: View {
     private(set) var moves = 0
     private(set) var arrivedDrawn = false
     private(set) var reports = 0
+    /// The row's bodies are made as it is drawn, after its reading, and nothing observes their list, so each one made has
+    /// the row read again; without it a card that arrived beside a still row read as loading until the next move.
+    private(set) var bodiesMade = 0
     @ObservationIgnored private var drawnAtStart: Set<String> = []
     @ObservationIgnored private var resting: String?
 
@@ -133,6 +143,9 @@ struct PhoneCardRowLoading: View {
     func rested(on card: String) {
         moves += 1; arrivedDrawn = drawnAtStart.contains(card); reports = 0; resting = card
     }
+
+    /// Counted once the drawing that made the body has ended, since a drawing may not change what it reads.
+    func made() { Task { bodiesMade += 1 } }
 
     /// A card's body reported the height it drew at.
     func reported(_ card: String) { if card == resting { reports += 1 } }

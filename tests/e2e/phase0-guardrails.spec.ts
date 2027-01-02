@@ -43,6 +43,26 @@ test("carries the exact section 4 CSP and enforces it against injected scripts",
   expect(inlineExecuted).toBe(false);
 });
 
+// The bug this guards: a face the build inlined as a data: address is refused
+// by font-src above, and its letters fall back to another typeface. Only the
+// built window shows it, since the dev server serves every face as a file.
+test("loads every typeface the window names under its own font policy", async () => {
+  const { page } = launched;
+  const faces = await page.evaluate(() =>
+    Promise.all(
+      [...document.fonts].map((face) => {
+        const name = `${face.family} ${face.style} ${face.unicodeRange}`;
+        return face.load().then(
+          () => ({ name, status: "loaded" }),
+          () => ({ name, status: "refused" }),
+        );
+      }),
+    ),
+  );
+  expect(faces.length).toBeGreaterThan(0);
+  expect(faces.filter((face) => face.status !== "loaded")).toEqual([]);
+});
+
 // Intent: the 40% default wash tints only a shown Mac window's material; a
 // hidden window and every other platform keep painting the opaque void.
 test("paints the opaque void under the 40% default wash in a window not marked translucent", async () => {
@@ -79,6 +99,7 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
   expect(probe.repoKeys.sort()).toEqual([
     "applyFileSettings",
     "batchAnswer",
+    "batchNameFiles",
     "configure",
     "folder",
     "list",
@@ -89,17 +110,20 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "setFolder",
     "setup",
   ]);
+  // The administrator-step contract separates reviewing the offer from sending a password.
   expect(probe.deviceKeys.sort()).toEqual([
     "add",
     "addresses",
-    "cancelHomeAt",
+    "adminStep",
+    "browsers",
     "carryOn",
     "changeAddress",
+    "containerApps",
     "controlFromHere",
+    "directions",
     "firstMates",
     "fixWork",
     "followAdded",
-    "homeAt",
     "homeMove",
     "invite",
     "join",
@@ -111,6 +135,8 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "localTailscale",
     "logoutLocalTailscale",
     "logoutTailscale",
+    "macPrompt",
+    "macQuestions",
     "nearby",
     "onAddresses",
     "onDevices",
@@ -118,6 +144,7 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "onLocalTailscale",
     "onNearby",
     "onResources",
+    "onSetUpRun",
     "onSignIn",
     "onSignIns",
     "onTailscale",
@@ -129,19 +156,28 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "remove",
     "removeAddedAddress",
     "rename",
+    "resourcesForUse",
     "restart",
+    "runAdminStep",
     "runsOn",
+    "screenSharing",
     "setAbility",
     "setAddress",
+    "setHours",
     "setLocalTailscale",
+    "setRecordAside",
+    "setScheduler",
     "setTailscale",
+    "setUpDo",
     "setUpHere",
+    "setUpRun",
     "setUpWork",
     "showFirstMate",
     "shown",
     "signIns",
     "standby",
     "stop",
+    "stopCommand",
     "tailscale",
     "tailscaleDevices",
     "takeOver",
@@ -172,8 +208,11 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "auth",
     "automation",
     "browser",
+    "capture",
+    "cardLinks",
     "cardOverlay",
     "cards",
+    "changes",
     "claudePolicy",
     "conversation",
     "crew",
@@ -185,6 +224,7 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "integrations",
     "keyboard",
     "knowledge",
+    "listings",
     "localYes",
     "models",
     "observe",
@@ -198,8 +238,10 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "retention",
     "secrets",
     "settings",
+    "star",
     "task",
     "tasks",
+    "terminal",
     "update",
     "voice",
   ]);

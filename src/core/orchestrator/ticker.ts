@@ -24,7 +24,9 @@
  */
 
 import { settingFrom } from "@shared/envSettings";
+import { FREEZE_THRESHOLD_MS } from "../freeze/freezeRecorder";
 import type { PassSteps } from "../freeze/passSteps";
+import { atOnce, inTurns, type Parts } from "../turnParts";
 
 /** Reads the current time in epoch milliseconds. */
 export type Clock = () => number;
@@ -53,15 +55,32 @@ export function tickPeriodFor(
   return Number.isInteger(named) && named >= 1 && named <= TICK_PERIOD_MS ? named : TICK_PERIOD_MS;
 }
 
+/**
+ * Prints a pass's synchronous time on the app's output once it reaches the
+ * freeze recorder's line, and nothing for a faster pass. On a Mac the
+ * background's output is a file (`run.log`), which Node writes synchronously
+ * on the main thread, so a line for each of the minute's thirty-odd steps held
+ * the main thread whenever the disk was busy. An alpha build keeps every
+ * step's time, fast ones included, in the freeze recorder's pass record.
+ */
+export function printSlowPass(name: string, durationMs: number): void {
+  if (durationMs < FREEZE_THRESHOLD_MS) return;
+  console.info(`[ticker] ${name}: ${durationMs.toFixed(3)} ms synchronous`);
+}
+
 type Registration = {
   name: string;
   /** Runs on every `every`-th tick after it registered. */
   every: number;
   /** Ticks until it next runs. */
   due: number;
-  /** A pass that starts async work may return its promise, which only the steps follow. */
-  run: (now: number) => unknown;
-};
+} & (
+  | {
+      /** A pass that starts async work may return its promise, which only the steps follow. */
+      run: (now: number) => unknown;
+    }
+  | { parts: (now: number) => Parts<void> }
+);
 
 export type TickerOptions = {
   now?: Clock;
@@ -120,6 +139,24 @@ export class Ticker {
    * positive whole number of the design's periods. Returns the unregistration.
    */
   register(name: string, cadenceMs: number, run: (now: number) => unknown): () => void {
+    return this.add(name, cadenceMs, { run });
+  }
+
+  /**
+   * The same for a pass that may rest between its parts, so a long one gives
+   * the thread back meanwhile. The interval runs it over turns, each a timed
+   * step under its name, and the passes after it wait for its last part;
+   * `tick()` runs it at once. A stop or the unregistration ends it at a rest.
+   */
+  registerParts(name: string, cadenceMs: number, parts: (now: number) => Parts<void>): () => void {
+    return this.add(name, cadenceMs, { parts });
+  }
+
+  private add(
+    name: string,
+    cadenceMs: number,
+    pass: { run: (now: number) => unknown } | { parts: (now: number) => Parts<void> },
+  ): () => void {
     if (this.registrations.some((entry) => entry.name === name)) {
       throw new Error(`The ticker already runs "${name}".`);
     }
@@ -129,7 +166,7 @@ export class Ticker {
         `"${name}" needs a cadence that is a whole number of ${TICK_PERIOD_MS} ms periods; got ${cadenceMs}.`,
       );
     }
-    const entry: Registration = { name, every, due: every, run };
+    const entry: Registration = { name, every, due: every, ...pass };
     this.registrations.push(entry);
     return () => {
       const index = this.registrations.indexOf(entry);
@@ -180,9 +217,12 @@ export class Ticker {
       release = this.sweep?.();
       for (const entry of this.due()) {
         await this.betweenPasses?.();
-        if (generation !== this.generation) break;
         // A pass removed while we yielded must not run after its owner stopped.
-        if (this.registrations.includes(entry)) this.run(entry, now, failures);
+        const runs = () => generation === this.generation && this.registrations.includes(entry);
+        if (generation !== this.generation) break;
+        if (!runs()) continue;
+        if ("parts" in entry) await this.runInTurns(entry, now, runs, failures);
+        else this.run(entry, now, failures);
       }
       raiseFailures(failures);
     } finally {
@@ -208,14 +248,39 @@ export class Ticker {
   }
 
   private run(entry: Registration, now: number, failures: PassFailure[]): void {
-    const started = performance.now();
     try {
-      if (this.steps) this.steps.run(entry.name, () => entry.run(now));
-      else entry.run(now);
+      this.timed(entry.name, () => ("parts" in entry ? atOnce(entry.parts(now)) : entry.run(now)));
     } catch (error) {
       failures.push({ name: entry.name, error });
+    }
+  }
+
+  private async runInTurns(
+    { name, parts }: Extract<Registration, { parts: unknown }>,
+    now: number,
+    runs: () => boolean,
+    failures: PassFailure[],
+  ): Promise<void> {
+    function* whileItRuns(): Parts<void> {
+      const pass = parts(now);
+      while (runs() && !pass.next().done) yield;
+    }
+    try {
+      await inTurns(whileItRuns(), {
+        turn: (run) => this.timed(name, run),
+        nextTurn: (next) => void (this.betweenPasses?.() ?? Promise.resolve()).then(next),
+      });
+    } catch (error) {
+      failures.push({ name, error });
+    }
+  }
+
+  private timed<T>(name: string, run: () => T): T {
+    const started = performance.now();
+    try {
+      return this.steps ? this.steps.run(name, run) : run();
     } finally {
-      this.measured?.(entry.name, performance.now() - started);
+      this.measured?.(name, performance.now() - started);
     }
   }
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_SIGN_IN_WARNING } from "./antigravity.ts";
 import { type CrewSpeed, SPEED_NAMES } from "./crewSpeed.ts";
+import { CLOUD, type EnvironmentKind, isWindowsRuntime } from "./runsIn.ts";
 
 /**
  * The offered provider catalog: Codex, xAI, Claude, Kimi Code, GitHub
@@ -28,6 +29,8 @@ export const unavailableSchema = z.object({
   detail: z.string(),
   link: z.object({ label: z.string(), url: z.string() }).optional(),
   appFound: z.boolean().optional(),
+  /** The line that installs it on that computer, for someone who is not at it (`named-sign-ins.md`). */
+  command: z.string().optional(),
   /**
    * The provider is off for now (`isComingSoonProvider`), not missing a
    * program: the window says the computer's own words, never an install
@@ -192,6 +195,13 @@ export type SpeedOffer = {
    */
   availability: "list" | "replies";
   /**
+   * Whether a reply naming the Standard tier (`default`) says Standard is
+   * the speed it ran at. OpenAI's Codex backend ends every reply with
+   * `default`, Fast and Ultrafast ones that ran measurably quicker included
+   * (docs/model-lists.md, "Crew speed"), so there it confirms nothing.
+   */
+  defaultNamesSpeed: boolean;
+  /**
    * How the provider refuses a tier before any output: `stream-code`, an
    * error event whose code names the tier; `http-body`, a 4xx answer whose
    * body names `service_tier`. Either may retry once at Standard.
@@ -265,12 +275,15 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
       speeds: ["fast", "ultrafast"],
       tiers: { standard: "default", fast: "priority", ultrafast: "ultrafast" },
       availability: "list",
+      defaultNamesSpeed: false,
       refusal: "stream-code",
       keepsCostEstimate: false,
       // i18n-exempt: served to the first mate; the window reads settingsSpeedCostCodex.
       costLine:
-        "Codex Ultrafast uses 8× plan allowance or 6× purchased credits; Fast uses 2.5× allowance or 2× credits.",
-      costBrief: "Ultrafast 8× allowance/6× credits", // i18n-exempt: served to the first mate
+        "Codex Fast uses 2× purchased credits, and 2× plan allowance on GPT-6.3 Astra and GPT-6.2 or 2.5× on older models; Ultrafast uses 6× allowance on GPT-6.2 or 8× on older models, and 6× credits, or 3× on GPT-6.2 through February 28, 2027.",
+      // i18n-exempt: served to the first mate
+      costBrief:
+        "Fast 2× credits, 2× allowance or 2.5× on models before GPT-6.2; Ultrafast 6× allowance on GPT-6.2, 8× on older, 6× credits or 3× on GPT-6.2 through Feb 28, 2027",
       costMessage: "codex",
     },
   },
@@ -289,6 +302,7 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
       speeds: ["fast"],
       tiers: { standard: "default", fast: "priority" },
       availability: "replies",
+      defaultNamesSpeed: true,
       refusal: "http-body",
       keepsCostEstimate: true,
       // i18n-exempt: served to the first mate; the window reads settingsSpeedCostGrok.
@@ -516,6 +530,14 @@ export function githubEnterpriseHost(input: string): string | null {
   }
 }
 
+/** The Enterprise host a sign-in was asked for, none when it names none; refused in words when it is no such address. */
+export function askedEnterpriseHost(input: string | undefined): string | undefined {
+  if (input === undefined) return undefined;
+  const host = githubEnterpriseHost(input);
+  if (!host) throw new Error(CODE_STEP_WORDS.badEnterprise);
+  return host;
+}
+
 /**
  * True when `id` is in the offered catalog (connect UI, routing, login). A
  * coming-soon provider is in the catalog but not offered.
@@ -614,6 +636,23 @@ export function catalogServesRole(id: string, role: ProviderRole): boolean {
 export function providerFencesReaders(id: string): boolean {
   return backendForProvider(id) !== "antigravity";
 }
+
+/**
+ * Whether a backend works on a task whose commands run in this environment
+ * (docs/worker-environments.md, "In the app"). Antigravity's program runs its
+ * commands on the computer. A Linux on Windows, or a cloud sandbox of a Windows
+ * computer's, shares no file with Claude's own tools, and the app's that stand
+ * in for them inside (`ClaudeInsideTools`) know no path of Windows. `system` is
+ * the computer's the first mate lives on, which alone reaches a cloud sandbox.
+ */
+export function backendEnters(backend: BackendId, kind: EnvironmentKind, system: string): boolean {
+  if (backend === "antigravity") return false;
+  return backend !== "claude" || !(kind === CLOUD ? system === "win32" : isWindowsRuntime(kind));
+}
+
+/** The same by a provider's id, so that a task is never routed to a model that could not work there. */
+export const providerEnters = (id: string, kind: EnvironmentKind, system: string): boolean =>
+  backendEnters(backendForProvider(id), kind, system);
 
 /** Providers whose accounts ride Pi's in-process runtime. */
 export function isPiProvider(id: string): boolean {

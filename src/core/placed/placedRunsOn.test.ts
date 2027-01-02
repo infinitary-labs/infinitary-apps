@@ -1,3 +1,4 @@
+import { said } from "@shared/i18n/said";
 import { placementNamedModelWait } from "@shared/placement";
 import type { ComputerForges } from "@shared/signIns";
 import { describe, expect, it, type MockInstance, vi } from "vitest";
@@ -198,13 +199,12 @@ describe("a project that runs on a computer that runs work", () => {
     );
   });
 
-  it("starts a project kept on this Mac only here, and refuses to move it", async () => {
+  // INF-15297's approved plan, part B: a project with no origin may run on
+  // a computer that runs work; it starts here until its Runs on names one.
+  it("starts a project with no origin here until its Runs on names a computer, and keeps the one it names", async () => {
     const at = await world();
     const home = at.home();
     const { repo } = await home.repos.setup({ kind: "init", name: "notes" });
-    expect(() => home.repos.setRunsOn(repo.id, at.deviceId)).toThrow(
-      "notes: Kept on this computer only, so its tasks run there.",
-    );
     seedTask(home.tasks, { id: "t-notes", title: "notes", status: "queued", repoId: repo.id });
     await home.supervisor.starts.dispatchQueuedTask("t-notes");
     // It started here: this test's home keeps no working copies of its own,
@@ -213,6 +213,7 @@ describe("a project that runs on a computer that runs work", () => {
     expect(couldNotStartOf(home.tasks.get("t-notes"))).toBe(
       "A placed task asked this Mac's workspace for createTaskWorktree.",
     );
+    expect(home.repos.setRunsOn(repo.id, at.deviceId).runsOn).toBe(at.deviceId);
   });
 });
 
@@ -332,6 +333,7 @@ describe("a task's own Runs on", () => {
     seedTask(home.tasks, { id: "t-here", title: "header", status: "queued", repoId: repo.id });
     expect(home.supervisor.placement.runsOnFact(recordOf(home, "t-here"))).toEqual({
       label: "This computer",
+      labelSaid: said("recordRunsOnThisComputer"),
       source: "project",
     });
     await home.supervisor.starts.dispatchQueuedTask("t-here");
@@ -560,6 +562,7 @@ describe("a task's own Runs on", () => {
     });
     expect(home.supervisor.placement.runsOnFact(recordOf(home, "t-own-part"))).toEqual({
       label: "This computer",
+      labelSaid: said("recordRunsOnThisComputer"),
       source: "task",
     });
 
@@ -655,7 +658,7 @@ describe("a task's own Runs on", () => {
     });
   });
 
-  it("refuses in plain words a started task, the personal workspace, a project kept here, a review, a task with no project and a computer that runs no work", async () => {
+  it("refuses in plain words a started task, the personal workspace, a review, a task with no project and a computer that runs no work, and lets a project with no origin run there", async () => {
     const project = await gitProject();
     const at = await world();
     const home = at.home();
@@ -677,9 +680,8 @@ describe("a task's own Runs on", () => {
       'KEY "panel" builds in your personal workspace, which stays on this computer.',
     );
     seedTask(home.tasks, { id: "t-notes", title: "notes", status: "queued", repoId: notes.id });
-    expect(refusal("t-notes")).toBe(
-      'KEY "notes" is in notes. Kept on this computer only, so its tasks run there.',
-    );
+    // INF-15297's approved plan, part B: its history crosses there from here.
+    expect(refusal("t-notes")).toBeUndefined();
     seedTask(home.tasks, {
       id: "t-review",
       title: "review",
@@ -693,27 +695,17 @@ describe("a task's own Runs on", () => {
     seedTask(home.tasks, { id: "t-loose", title: "loose", status: "queued" });
     expect(refusal("t-loose")).toBeUndefined();
     expect(refusal("t-loose", "a-mac-that-only-controls")).toBe(
-      "No computer that runs work has that deviceId. Look with app_state.",
+      "No computer that runs work has that deviceId. Look with infinitary-app-axi state.",
     );
     seedTask(home.tasks, { id: "t-fine", title: "fine", status: "queued", repoId: repo.id });
     expect(refusal("t-fine", "a-mac-that-only-controls")).toBe(
-      "No computer that runs work has that deviceId. Look with app_state.",
+      "No computer that runs work has that deviceId. Look with infinitary-app-axi state.",
     );
     expect(refusal("t-fine")).toBeUndefined();
     expect(refusal("t-fine", "this-mac")).toBeUndefined();
     expect(refusal("t-fine", null)).toBeUndefined();
 
     const before = home.tasks.list().length;
-    await expect(
-      home.supervisor.intake.commission({
-        title: "notes",
-        intent: { goal: "Tidy the notes.", userWords: "tidy the notes on the mini" },
-        repoId: notes.id,
-        shape: { runs_on_ask: at.deviceId },
-      }),
-    ).rejects.toThrow(
-      'Nothing was spawned. "notes" is in notes. Kept on this computer only, so its tasks run there.',
-    );
     await expect(
       home.supervisor.intake.commission({
         title: "review",

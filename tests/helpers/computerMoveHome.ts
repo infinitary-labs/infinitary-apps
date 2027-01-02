@@ -6,16 +6,20 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import type { CrewSupervisor } from "../../src/core/orchestrator/crewSupervisor";
 import type { CrewSupervisorOptions } from "../../src/core/orchestrator/crewSupervisorOptions";
 import { crewmateEvidenceDir } from "../../src/core/paths";
 import { PI_CONTROL_PROFILE } from "../../src/core/pi/controlProfile";
+import type { MoveRefusal } from "../../src/core/placed/automaticPlacement";
 import type { CrewMachines } from "../../src/core/placed/crewMachines";
 import type { SessionSpec } from "../../src/core/session/session";
 import type { TaskService } from "../../src/core/tasks/taskService";
 import { git } from "../../src/core/workspace/git";
+import type { LandingCheck } from "../../src/core/workspace/landingRehearsal";
+import type { MovedCopyEnd } from "../../src/core/workspace/ownCopy";
 import { packWork, unpackWork } from "../../src/core/workspace/workMove";
 import type {
   DependencyInstall,
@@ -23,6 +27,7 @@ import type {
 } from "../../src/core/workspace/workspaceService";
 import { type FakeCrewmate, fakeCrewmate, intentOf, reboot, setup } from "./crewHarness";
 import { deferred } from "./deferred";
+import { NO_CLOUD_SANDBOX } from "./noCloudSandbox";
 import { scratchDir } from "./scratchDirs";
 
 export const REAL_GIT_WAIT = { timeout: 8_000, interval: 25 };
@@ -81,17 +86,34 @@ export function computerMoveHome() {
   async function startedHere(
     options: {
       moveIn?: "fail" | "fail-after-copy" | "wait";
+      prepareReturnedFiles?: CrewSupervisorOptions["prepareReturnedFiles"];
       bootFails?: boolean;
       /** Runs while a conversation opens there, before that computer answers. */
       opening?: () => void;
       install?: () => Promise<DependencyInstall>;
       retire?: () => Promise<void>;
+      /** A folder that is not the task's stands in the copy's place on each computer a move leaves. */
+      notInPlace?: boolean;
+      /** Ends the container a task leaves here (`LeftoverPrograms.leave`); absent, it had none. */
+      leave?: NonNullable<CrewSupervisorOptions["leftovers"]>["leave"];
       browser?: { current: TaskBrowserFact | undefined; withCaptain?: boolean };
       crewmates?: FakeCrewmate[];
       /** Whether a command the task started still runs, as the home's job list and lines read it. */
       jobs?: { running: boolean };
       /** The home telling a computer's line its moving list changed. */
       moveChangedLine?: CrewSupervisorOptions["moveChangedLine"];
+      /** The home's account choice for a crewmate's start and each reopen. */
+      accounts?: CrewSupervisorOptions["accounts"];
+      /**
+       * What the computer a move goes to answers of its rehearsal now
+       * (`CrewMachines.rehearseMoveIn`), an error when it does not answer;
+       * absent, it is on a build without one.
+       */
+      rehearsal?: { current: LandingCheck | Error };
+      /** An error the computer's fresh read of what it serves fails with now; absent, it answers. */
+      servedFresh?: { fails?: Error };
+      /** Why the computer a move goes to cannot take the task for what it runs now, as read there; none where absent. */
+      runsThere?: { refusal?: MoveRefusal };
     } = {},
   ) {
     const crewmate = fakeCrewmate();
@@ -136,7 +158,10 @@ export function computerMoveHome() {
         const work = join(thereOf(machine), "work");
         await git(root, ["clone", "--quiet", h.repo.path, work]);
         await git(work, ["checkout", "--quiet", "-B", input.branch, input.head]);
-        await unpackWork(work, input.pack, { evidence: join(thereOf(machine), "evidence") });
+        await unpackWork(work, input.pack, {
+          evidence: join(thereOf(machine), "evidence"),
+          handover: join(thereOf(machine), "handover"),
+        });
         copied.resolve();
         // A computer that holds the work but has not answered yet.
         if (options.moveIn === "wait") await arrive.promise;
@@ -159,7 +184,7 @@ export function computerMoveHome() {
           "fetch",
           "--quiet",
           join(thereOf(machine), "work"),
-          `${h.branch}:refs/heads/${h.branch}`,
+          `refs/heads/${h.branch}:refs/heads/${h.branch}`,
         ]);
         return { head: manifest.head, branch: manifest.branch, repoDir: h.repo.path };
       },
@@ -167,9 +192,11 @@ export function computerMoveHome() {
     // That computer's side of letting a copy go: its working copy and the
     // task's folders there are removed for good (the real owners' removal is
     // placedWorkingCopies.test.ts's move journey).
-    const retireMoved = vi.fn(async (machine: string) => {
+    const retireMoved = vi.fn(async (machine: string): Promise<MovedCopyEnd> => {
       await options.retire?.();
+      if (options.notInPlace) return { stands: true };
       await rm(thereOf(machine), { recursive: true, force: true });
+      return {};
     });
     const install = vi.fn(
       options.install ?? (async (): Promise<DependencyInstall> => ({ outcome: "skipped" })),
@@ -190,7 +217,10 @@ export function computerMoveHome() {
         sessions: join(thereOf(id), "sessions"),
       }),
       factories: () => ({ pi: factory, claude: { ...factory, backend: "claude" as const } }),
-      served: async () => ({ accounts: { has: () => true }, modelAccounts: { has: () => true } }),
+      served: async (_id: string, fresh?: boolean) => {
+        if (fresh && options.servedFresh?.fails) throw options.servedFresh.fails;
+        return { accounts: { has: () => true }, modelAccounts: { has: () => true } };
+      },
       servingAccount: () => undefined,
       accountOf: () => undefined,
       signInsOf: async () => null,
@@ -200,6 +230,15 @@ export function computerMoveHome() {
       moveIn,
       moveOut,
       retireMoved,
+      ...(options.rehearsal
+        ? {
+            rehearseMoveIn: async () => {
+              const answer = options.rehearsal?.current ?? {};
+              if (answer instanceof Error) throw answer;
+              return answer;
+            },
+          }
+        : {}),
       // What this Mac holds of the task's branch (the real read is
       // placedWorkingCopies.test.ts's): the commit its repository names.
       homeCopy: async (taskId: string) => {
@@ -225,9 +264,37 @@ export function computerMoveHome() {
     const h0 = setup(crewmate, {
       realWorkspace: true,
       machines,
+      ...(options.prepareReturnedFiles
+        ? { prepareReturnedFiles: options.prepareReturnedFiles }
+        : {}),
       ...(options.crewmates ? { crewmates: options.crewmates } : {}),
+      ...(options.runsThere
+        ? {
+            automatic: {
+              choose: async () => {
+                throw new Error("No task here is placed automatically.");
+              },
+              moveRefusal: async () => options.runsThere?.refusal,
+            },
+          }
+        : {}),
       ...(options.jobs ? { hasRunningJobs: () => options.jobs?.running === true } : {}),
       ...(options.moveChangedLine ? { moveChangedLine: options.moveChangedLine } : {}),
+      ...(options.accounts ? { accounts: options.accounts } : {}),
+      ...(options.leave
+        ? {
+            leftovers: { begin: async () => {}, settled: async () => {}, leave: options.leave },
+            environments: {
+              ...NO_CLOUD_SANDBOX,
+              refusal: async () => undefined,
+              open: async () => ({
+                name: "Docker",
+                enter: "/unused",
+                size: { cpus: 2, memoryMiB: 4096 },
+              }),
+            },
+          }
+        : {}),
       ...(browser
         ? {
             browsers: {
@@ -251,7 +318,11 @@ export function computerMoveHome() {
     await git(repo.path, [...author, "commit", "--quiet", "-m", "chore: start"]);
     const remote = join(scratchDir("infinitary-move-origin-"), "origin.git");
     await git(dirname(remote), ["init", "--bare", "--initial-branch=main", remote]);
-    h0.repos.configure(repo.id, { origin: remote, delivery: "direct-pr" });
+    h0.repos.configure(repo.id, {
+      origin: remote,
+      delivery: "direct-pr",
+      ...(options.leave ? { runsIn: "docker" as const } : {}),
+    });
     const h = {
       ...h0,
       crewmate,
@@ -278,6 +349,8 @@ export function computerMoveHome() {
       title: "Fix the meter",
       intent: intentOf("Fix the meter's unit."),
       repoId: repo.id,
+      // Named, so the placement `runsThere` stands in for compares no computers as it starts.
+      ...(options.runsThere ? { shape: { runs_on_ask: RUNS_ON_THIS_MAC } } : {}),
     });
     h.taskId = taskId;
     await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1), REAL_GIT_WAIT);

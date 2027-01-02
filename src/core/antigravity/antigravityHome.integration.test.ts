@@ -1,27 +1,28 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import type { CutOff } from "@shared/authFailure";
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it } from "vitest";
 import type { AgyScenario } from "../../../tests/helpers/agyStandIn";
+import { SAVED_ID, savedAccountVault } from "../../../tests/helpers/antigravitySavedAccount";
 import { codingSpec } from "../../../tests/helpers/codingSession";
+import { freshDatabase as openInMemoryDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { type AccountBackend, statusFromHealth } from "../accounts/accountBackend";
-import { appPathsFor } from "../paths";
-import { AccountVault } from "../pi/accountVault";
+import type { AccountVault } from "../pi/accountVault";
 import type { QuotaService } from "../quota/quotaService";
 import { recordCutOff } from "../quota/spentAllowance";
 import { AccountSelector } from "../routing/accountRouter";
 import { Router } from "../routing/router";
 import { SessionBinder } from "../session/binding";
 import type { SessionEvent } from "../session/session";
-import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
 import { SettingsStore } from "../storage/settingsStore";
 import { AntigravityHome } from "./antigravityHome";
 import { antigravityAvailableModels } from "./antigravityModels";
 import { ANTIGRAVITY_WORDS } from "./antigravitySession";
 import type { UsageRead } from "./antigravityUsage";
+import { parseUsageGroups, parseUsageReport } from "./usageReport";
 
 /**
  * Intent: INF-7957's approved plan restores Antigravity crewmates "so saved
@@ -36,7 +37,6 @@ import type { UsageRead } from "./antigravityUsage";
  */
 
 const STAND_IN = join(import.meta.dirname, "../../../tests/helpers/agyStandIn.ts");
-const SAVED_ID = "acct_agy_saved";
 const UNCLEAR: WorkShape = { kind: "unclear", kind_source: "none" };
 
 /**
@@ -57,46 +57,6 @@ function programChoice(category: "model" | "thought_level") {
   const choice = PROGRAM_ANSWER.configOptions.find((option) => option.category === category);
   if (!choice) throw new Error(`The program's answer offers no ${category} choice`);
   return choice;
-}
-
-function accountVault() {
-  const paths = appPathsFor(scratchDir("infinitary-vault-"));
-  mkdirSync(paths.accountsDir, { recursive: true });
-  // The entry a sign-in writes, which is also how an account saved before Antigravity was removed reads.
-  writeFileSync(
-    join(paths.accountsDir, "registry.json"),
-    JSON.stringify({
-      version: 1,
-      accounts: [
-        {
-          id: SAVED_ID,
-          providerId: ANTIGRAVITY_PROVIDER_ID,
-          kind: "subscription_oauth",
-          label: "Personal",
-          enabled: true,
-          createdAt: 3,
-        },
-      ],
-      pins: {},
-    }),
-  );
-  const backend: AccountBackend = {
-    id: "antigravity",
-    authTypes: () => ["oauth"],
-    login: async () => {},
-    logout: async () => ({ login: "kept" }),
-    health: async () => ({ state: "healthy", authType: "oauth" }),
-    renew: async () => ({ outcome: "unsupported" }),
-    status: async () => statusFromHealth({ state: "healthy", authType: "oauth" }),
-    binding: () => ({ via: "antigravity-login" }),
-  };
-  return AccountVault.create(paths, {
-    backends: [backend],
-    // The shipped list, which serves until an account's own read succeeds
-    // (`createAccountStore`).
-    modelsForAccount: ({ providerId }) =>
-      providerId === ANTIGRAVITY_PROVIDER_ID ? antigravityAvailableModels() : [],
-  });
 }
 
 /**
@@ -161,7 +121,7 @@ function program(scenario: AgyScenario) {
 
 describe("a restored Antigravity account on this computer", () => {
   it("takes routed crewmate work, and a sign-in refused on reopening withholds it from routing and allowance reads", async () => {
-    const vault = accountVault();
+    const vault = savedAccountVault();
     await vault.status(SAVED_ID);
     const { quota, router, selector, placed } = routing(vault);
 
@@ -188,7 +148,7 @@ describe("a restored Antigravity account on this computer", () => {
     });
     home.connect(
       vault,
-      { record: () => {} },
+      { replace: () => {}, windowsFor: () => [] },
       quota,
       (id, cutOff) =>
         recordCutOff(
@@ -248,7 +208,7 @@ describe("a new Antigravity account on this computer", () => {
     const offeredIds = offered.options.map((option) => option.value);
     for (const model of antigravityAvailableModels()) expect(offeredIds).toContain(model.id);
 
-    const vault = accountVault();
+    const vault = savedAccountVault();
     await vault.status(SAVED_ID);
     const { router, selector, placed } = routing(vault);
     const choice = router.preview("tidy the notes", UNCLEAR, { placed })?.result.choice;
@@ -290,5 +250,352 @@ describe("a new Antigravity account on this computer", () => {
     });
     expect(events.map((event) => event.type)).not.toContain("turn_failed");
     expect(events.at(-1)).toEqual({ type: "turn_closed", text: "Tidied the notes." });
+  });
+});
+
+/**
+ * Intent: INF-14321 - an Antigravity account that reaches a plan limit,
+ * five-hour or weekly, gets no crewmate turns on the spent limit's models
+ * until it resets, though the program never sends the protocol's refusal
+ * stop, and nothing is held on ordinary words that only look like a limit.
+ * INF-14575 (#982) narrows the hold to the spent limit's own model group:
+ * the Gemini group's models are held while the Claude and GPT group keeps
+ * serving, and the other way round. The program's two real forms are
+ * INF-11837's read of agy 1.5.25 and 1.5.26: a failed step's message chunk
+ * then `end_turn`, or a -32603 prompt error. The usage report is the
+ * program's real capture (`tests/fixtures/antigravity/usage-report.json`)
+ * with its resets moved ahead of today and, for a paid plan, the five-hour
+ * limit Google's /usage page documents, named as the program's report
+ * names it (`5h`).
+ */
+describe("an Antigravity account that reaches a plan limit", () => {
+  const HOUR = 3_600_000;
+  const GEMINI = "Gemini Models";
+  const CLAUDE = "Claude and GPT models";
+
+  type Left = { weekly: number; fiveHour?: number };
+  type Resets = { weekly: number; fiveHour?: number };
+
+  /**
+   * The program's usage report as `agy -p /usage` prints it, with the Gemini
+   * group's limits given and, when named, the Claude and GPT group's.
+   */
+  function usageReport(left: Left, resets: Resets, other?: { left: Left; resets: Resets }) {
+    const report = JSON.parse(readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8"));
+    const [gemini, claude] = report.command.data.groups;
+    setLimits(gemini, "gemini", left, resets);
+    if (other) setLimits(claude, "3p", other.left, other.resets);
+    else claude.buckets[0].reset_time = printed(ahead(120 * HOUR));
+    return JSON.stringify(report);
+  }
+
+  function setLimits(
+    group: { buckets: Record<string, unknown>[] },
+    id: string,
+    left: Left,
+    resets: Resets,
+  ) {
+    const [weekly] = group.buckets;
+    if (!weekly) throw new Error("The captured report's group has no weekly limit");
+    weekly.remaining_fraction = left.weekly;
+    weekly.reset_time = printed(resets.weekly);
+    if (left.fiveHour !== undefined) {
+      group.buckets.push({
+        id: `${id}-5h`,
+        name: "Five Hour Limit Remaining",
+        window: "5h",
+        remaining_fraction: left.fiveHour,
+        reset_time: printed(resets.fiveHour ?? 0),
+      });
+    }
+  }
+
+  /** The usage read's answer to a printed report, as `readUsageReport` reads it. */
+  function readOf(stdout: string): UsageRead {
+    const windows = parseUsageReport(stdout, Date.now());
+    const groups = parseUsageGroups(stdout);
+    if (!windows) return { status: "unreadable", detail: "no plan windows" };
+    return { status: "ok", windows, ...(groups ? { groups } : {}) };
+  }
+
+  /** A time the report names, in whole seconds as the program prints them. */
+  const ahead = (ms: number) => Math.floor(Date.now() / 1000) * 1000 + ms;
+  const printed = (at: number) => new Date(at).toISOString().replace(".000Z", "Z");
+
+  /** A Claude model the program offers on a paid plan beside its Gemini rows (#982). */
+  const CLAUDE_SONNET = { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5" };
+  /** A second Gemini model, which shares the Gemini group's limits. */
+  const GEMINI_NEON = { id: "gemini-4-neon", name: "Gemini 4 Neon" };
+
+  /**
+   * An account whose crewmate opens a session on the routed Gemini model, or
+   * on `opens` when given, with the program offering its captured Gemini row
+   * and a Claude row.
+   */
+  async function limitWorld(
+    scenario: AgyScenario,
+    first: string,
+    opens?: { id: string; name: string },
+  ) {
+    const vault = savedAccountVault();
+    await vault.status(SAVED_ID);
+    const { quota, selector, placed, router } = routing(vault);
+    const model =
+      opens?.id ?? router.preview("tidy the notes", UNCLEAR, { placed })?.result.choice?.id ?? "";
+    const offered = programChoice("model");
+    const agy = program({
+      models: [
+        ...offered.options.map((option) => ({ id: option.value, name: option.name })),
+        GEMINI_NEON,
+        CLAUDE_SONNET,
+        ...(opens && opens !== CLAUDE_SONNET && opens !== GEMINI_NEON ? [opens] : []),
+      ],
+      currentModel: offered.currentValue,
+      ...scenario,
+    });
+    let report = first;
+    let reads = 0;
+    const home = new AntigravityHome({
+      launch: agy.launch,
+      home: agy.person,
+      readUsage: async () => {
+        reads += 1;
+        return readOf(report);
+      },
+    });
+    const hold = (id: string, cutOff: CutOff) =>
+      recordCutOff(
+        {
+          providerOf: (accountId) => vault.get(accountId)?.providerId,
+          latest: () => undefined,
+          // Antigravity's plan windows arrive through the pushed quota snapshot, not a sensor.
+          sensedLeft: () => undefined,
+          hold: (accountId, held, seen) => vault.noteCutOff(accountId, held, seen),
+          holding: (accountId) => vault.cutOff(accountId)?.class === "no_headroom",
+          refuse: () => {},
+          refresh: () => {},
+        },
+        id,
+        cutOff,
+        Date.now(),
+      );
+    home.connect(vault, { replace: () => {}, windowsFor: () => [] }, quota, hold, {
+      served: { refresh: async () => undefined },
+      accountsDir: scratchDir("infinitary-vault-"),
+    });
+    const session = await home.sessions("9.9.9-test", { refresh: async () => undefined }).open(
+      codingSpec({
+        binding: { backend: "antigravity", accountId: SAVED_ID },
+        cwd: agy.cwd,
+        recordDir: agy.recordDir,
+        model: { provider: ANTIGRAVITY_PROVIDER_ID, id: model },
+      }),
+    );
+    const events: SessionEvent[] = [];
+    session.subscribe((event) => {
+      events.push(event);
+      // The host records a failed turn's cut-off on its account (`crewToolHooks`).
+      if (event.type === "turn_failed" && event.cutOff) hold(SAVED_ID, event.cutOff);
+    });
+    return {
+      vault,
+      home,
+      session,
+      events,
+      reads: () => reads,
+      prints: (next: string) => {
+        report = next;
+      },
+      model,
+      // Whether the account serves crewmate work now (`AccountSelector.serving`).
+      serves: () => selector.serving(SAVED_ID),
+      // The hold standing on one of the account's models (`ModelHoldBook.held`).
+      held: (id: string) => vault.modelHolds.held(SAVED_ID, id),
+      prompt: async (...texts: string[]) => {
+        try {
+          for (const text of texts) await session.prompt(text);
+        } finally {
+          session.dispose();
+          await session.closed();
+        }
+      },
+    };
+  }
+
+  it("holds the Gemini models until the five-hour limit's reset when the program ends the turn on its failed step, and Claude keeps serving", async () => {
+    const resets = { weekly: ahead(100 * HOUR), fiveHour: ahead(2 * HOUR) };
+    const world = await limitWorld(
+      {
+        turns: [[{ say: "Reading the notes first." }, { errorStep: "5-hour usage limit reached" }]],
+      },
+      usageReport({ weekly: 0.978, fiveHour: 0 }, resets),
+    );
+    expect(world.model).toBe("gemini-4-hydrogen");
+    expect(world.serves()).toBe(true);
+    await world.prompt("Tidy the notes.");
+
+    expect(world.events).toContainEqual({
+      type: "turn_failed",
+      taskId: expect.any(String),
+      error: ANTIGRAVITY_WORDS.spent,
+      cutOff: {
+        class: "no_headroom",
+        resetsAt: resets.fiveHour,
+        model: "gemini-4-hydrogen",
+        limit: GEMINI,
+      },
+    });
+    // The notice is no finished turn's closing words, so it is never taken as a result.
+    expect(world.events.at(-1)).toEqual({ type: "turn_closed" });
+    expect(world.held("gemini-4-hydrogen")).toMatchObject({
+      resetsAt: resets.fiveHour,
+      limit: GEMINI,
+    });
+    // The group's other model shares the spent limit.
+    expect(world.held(GEMINI_NEON.id)).toMatchObject({ resetsAt: resets.fiveHour, limit: GEMINI });
+    // The other group's model and the account itself stay free.
+    expect(world.held(CLAUDE_SONNET.id)).toBeUndefined();
+    expect(world.vault.cutOff(SAVED_ID)).toBeUndefined();
+    expect(world.serves()).toBe(true);
+
+    // A reading with the five-hour limit still spent keeps the hold, though the weekly has room.
+    await world.home.press();
+    expect(world.held("gemini-4-hydrogen")).toMatchObject({ limit: GEMINI });
+    // The reading that shows it back ends the hold before its reset.
+    world.prints(usageReport({ weekly: 0.978, fiveHour: 1 }, resets));
+    await world.home.press();
+    expect(world.held("gemini-4-hydrogen")).toBeUndefined();
+    expect(world.held(GEMINI_NEON.id)).toBeUndefined();
+  });
+
+  it("holds the Gemini models until the weekly reset when the program answers the prompt with its error", async () => {
+    const weekly = ahead(100 * HOUR);
+    const world = await limitWorld(
+      { turns: [[{ promptError: "weekly usage limit reached" }]] },
+      usageReport({ weekly: 0 }, { weekly }),
+    );
+    await world.prompt("Tidy the notes.");
+
+    expect(world.events).toContainEqual(
+      expect.objectContaining({
+        type: "turn_failed",
+        cutOff: { class: "no_headroom", resetsAt: weekly, model: world.model, limit: GEMINI },
+      }),
+    );
+    expect(world.held(world.model)).toMatchObject({ resetsAt: weekly, limit: GEMINI });
+    expect(world.held(CLAUDE_SONNET.id)).toBeUndefined();
+    expect(world.vault.cutOff(SAVED_ID)).toBeUndefined();
+  });
+
+  it("holds the Claude model on the Claude and GPT group's spent limit, and the Gemini models keep serving", async () => {
+    const weekly = ahead(30 * HOUR);
+    const world = await limitWorld(
+      { turns: [[{ promptError: "weekly usage limit reached" }]] },
+      usageReport(
+        { weekly: 0.978 },
+        { weekly: ahead(100 * HOUR) },
+        { left: { weekly: 0 }, resets: { weekly } },
+      ),
+      CLAUDE_SONNET,
+    );
+    await world.prompt("Tidy the notes.");
+
+    expect(world.events).toContainEqual(
+      expect.objectContaining({
+        type: "turn_failed",
+        cutOff: { class: "no_headroom", resetsAt: weekly, model: CLAUDE_SONNET.id, limit: CLAUDE },
+      }),
+    );
+    expect(world.held(CLAUDE_SONNET.id)).toMatchObject({ resetsAt: weekly, limit: CLAUDE });
+    expect(world.held("gemini-4-hydrogen")).toBeUndefined();
+    expect(world.held(GEMINI_NEON.id)).toBeUndefined();
+    expect(world.vault.cutOff(SAVED_ID)).toBeUndefined();
+    expect(world.serves()).toBe(true);
+  });
+
+  it("holds nothing when a Gemini model's turn fails while only the Claude and GPT group is spent", async () => {
+    const world = await limitWorld(
+      { turns: [[{ promptError: "weekly usage limit reached" }]] },
+      usageReport(
+        { weekly: 0.978 },
+        { weekly: ahead(100 * HOUR) },
+        { left: { weekly: 0 }, resets: { weekly: ahead(30 * HOUR) } },
+      ),
+    );
+    await world.prompt("Tidy the notes.");
+
+    expect(world.events.some((event) => event.type === "turn_failed" && event.cutOff)).toBe(false);
+    expect(world.held(world.model)).toBeUndefined();
+    expect(world.vault.cutOff(SAVED_ID)).toBeUndefined();
+  });
+
+  // INF-11388 review: a model no usage group names has no group of its own to
+  // be held on, so a spent limit holds the whole account until its reset.
+  it("holds the whole account when a model no group names ends its turn on a spent limit", async () => {
+    const weekly = ahead(30 * HOUR);
+    const world = await limitWorld(
+      { turns: [[{ promptError: "weekly usage limit reached" }]] },
+      usageReport(
+        { weekly: 0.978 },
+        { weekly: ahead(100 * HOUR) },
+        { left: { weekly: 0 }, resets: { weekly } },
+      ),
+      { id: "kimi-k3", name: "Kimi K3" },
+    );
+    await world.prompt("Tidy the notes.");
+
+    expect(world.events).toContainEqual(
+      expect.objectContaining({
+        type: "turn_failed",
+        cutOff: { class: "no_headroom", resetsAt: weekly },
+      }),
+    );
+    expect(world.vault.cutOff(SAVED_ID)).toMatchObject({ class: "no_headroom", resetsAt: weekly });
+    expect(world.held("kimi-k3")).toBeUndefined();
+    expect(world.serves()).toBe(false);
+  });
+
+  it("holds nothing on the model's own words, even while the report shows the limit spent", async () => {
+    const world = await limitWorld(
+      { turns: [[{ say: "The notes say:\n\u26a0 5-hour usage limit reached." }]] },
+      usageReport(
+        { weekly: 0.978, fiveHour: 0 },
+        { weekly: ahead(100 * HOUR), fiveHour: ahead(2 * HOUR) },
+      ),
+    );
+    await world.prompt("Quote the notes.");
+
+    expect(world.events.map((event) => event.type)).not.toContain("turn_failed");
+    expect(world.events.at(-1)).toEqual({
+      type: "turn_closed",
+      text: "The notes say:\n\u26a0 5-hour usage limit reached.",
+    });
+    expect(world.vault.cutOff(SAVED_ID)).toBeUndefined();
+  });
+
+  it("holds nothing when the program's failed step or error meets a report with room", async () => {
+    const world = await limitWorld(
+      {
+        turns: [
+          [{ errorStep: "5-hour usage limit reached" }],
+          [{ promptError: "weekly usage limit reached" }],
+        ],
+      },
+      usageReport(
+        { weekly: 0.978, fiveHour: 0.4 },
+        { weekly: ahead(100 * HOUR), fiveHour: ahead(2 * HOUR) },
+      ),
+    );
+    const before = world.reads();
+    await world.prompt("Go on.", "Go on.");
+
+    // Each failed form asked the report once.
+    expect(world.reads() - before).toBeGreaterThanOrEqual(2);
+    expect(world.events.filter((event) => event.type === "turn_failed")).toEqual([
+      expect.objectContaining({ error: "weekly usage limit reached" }),
+    ]);
+    expect(world.events.some((event) => event.type === "turn_failed" && event.cutOff)).toBe(false);
+    expect(world.vault.cutOff(SAVED_ID)).toBeUndefined();
+    expect(world.serves()).toBe(true);
   });
 });

@@ -4,17 +4,22 @@ import type { BrowserFrameSink } from "@core/browser/taskBrowsers";
 import { type HomeConnection, startConnection } from "@core/connection/connection";
 import { DevicePairing } from "@core/devices/pairing";
 import type { CoreDispatch } from "@core/dispatcher";
+import { isWindowSaid, type WindowSaid } from "@core/dispatcher/windowSaid";
 import { CoreEventBus } from "@core/events";
 import type { Core } from "@core/index";
 import { SomeoneHere } from "@core/someoneHere";
 import { buildUpdateTarget } from "@core/update/updateChannels";
 import { createUpdateChecker, type UpdateChecker } from "@core/update/updateChecker";
+import { ACTIONS } from "@shared/actions";
 import { APP_UPDATE_LIVE } from "@shared/appFollow";
 import type { Card } from "@shared/cards";
+import type { AbilityChoice } from "@shared/deviceAbilities";
 import type { DeviceKind } from "@shared/devices";
-import { HOME_CAPABILITIES } from "@shared/ipc";
+import { type CoreInvokeChannel, HOME_CAPABILITIES } from "@shared/ipc";
 import { DEFAULT_SAVED_KEYMAP, type SavedKeymap } from "@shared/keymap";
 import { UNMANAGED } from "@shared/managedPolicy";
+import type { PanelSettingName } from "@shared/panelSettingNames";
+import { panelSettingsNow } from "@shared/panelSettings";
 import type { PanelFiles } from "@shared/personal/panelFiles";
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
 import { DEFAULT_TAILSCALE_STATUS, type TailscaleStatus } from "@shared/tailscale";
@@ -64,8 +69,13 @@ export async function otherMac(
   pairingOptions: { joinsFromAnotherMac?: boolean } = {},
 ) {
   const asked: string[] = [];
-  /** What its stage shows, and its own Notifications switch. */
-  const stage = { cards: [] as Card[], notifications: true, panel: null as PanelFiles };
+  /** What its stage shows, its own Notifications switch, and its first launch where a test says it. */
+  const stage = {
+    cards: [] as Card[],
+    notifications: true,
+    panel: null as PanelFiles,
+    firstRun: null as { gateOpen: boolean; firstTurnAt: number | null; untouched: boolean } | null,
+  };
   /** Its task browsers: each page's watchers, and the room each asked for. */
   const pages = {
     sinks: new Map<string, Set<BrowserFrameSink>>(),
@@ -96,9 +106,8 @@ export async function otherMac(
   const returns: unknown[] = [];
   /** What each Mac's window said of its work half, by the Mac the connection named. */
   const workSetups: { view: string | undefined; report: unknown }[] = [];
-  /** What each computer's window said of itself, newest last: whether it is in front and whether someone is there. */
-  const windowSaid: { channel: "inf:window:front" | "inf:window:someone-here"; said: unknown }[] =
-    [];
+  /** What each computer's window said of itself, newest last: whether it is in front, whether someone is there and what waits in its cards. */
+  const windowSaid: { channel: WindowSaid; said: unknown }[] = [];
   /** Each window's answer to an ask this Mac sent it, by the ask's id. */
   const windowAnswers: { id: string; answer: unknown }[] = [];
   const dispatch = (async (channel, args, actor, viewer) => {
@@ -108,7 +117,7 @@ export async function otherMac(
       windowAnswers.push({ id, answer });
       return { ok: true };
     }
-    if (channel === "inf:window:front" || channel === "inf:window:someone-here") {
+    if (isWindowSaid(channel)) {
       windowSaid.push({ channel, said: (args as unknown[])[0] });
       return { ok: true };
     }
@@ -131,11 +140,17 @@ export async function otherMac(
       return { ok: true };
     }
     if (channel === "inf:cards:list") return stage.cards;
+    if (channel === "inf:app:first-run" && stage.firstRun) return stage.firstRun;
     if (channel === "inf:integrations:sign-in-return") {
       returns.push((args as unknown[])[0]);
       return { status: 200, page: "Signed in to Google." };
     }
     if (channel === "inf:settings:notifications:get") return stage.notifications;
+    // A panel's settings, each line read from its own current answer, as the core reads them.
+    if (channel === "inf:settings:current")
+      return panelSettingsNow((args as [PanelSettingName[]])[0], (name) =>
+        dispatch(ACTIONS[name].current as CoreInvokeChannel, [], actor),
+      );
     const said = answerInOwnWords(channel);
     if (said !== undefined) return said;
     if (channel === "inf:plugins:files") return stage.panel;
@@ -188,7 +203,7 @@ export async function otherMac(
     windowSaid,
     windowAnswers,
     /** The newest word a window said on `channel`, or undefined while none has. */
-    lastSaid: (channel: "inf:window:front" | "inf:window:someone-here") =>
+    lastSaid: (channel: WindowSaid) =>
       windowSaid.filter((each) => each.channel === channel).at(-1)?.said,
     events,
     pairing,
@@ -212,8 +227,8 @@ export async function otherMac(
       stage.cards = cards;
       events.emit("inf:cards", cards);
     },
-    link: async (kind: DeviceKind = "view") => {
-      const { link } = pairing.invite({ kind, at });
+    link: async (kind: DeviceKind = "view", abilities?: AbilityChoice) => {
+      const { link } = pairing.invite({ kind, at, ...(abilities ? { abilities } : {}) });
       await connection?.settled();
       return link;
     },
@@ -238,6 +253,7 @@ export type OwnCore = {
   core: Core;
   dispatch: Mock<CoreDispatch>;
   dispose: Mock<() => Promise<void>>;
+  closeRecord: Mock<() => void>;
   attach: Mock<(_link: unknown) => Mock>;
   unreach: Mock;
   ssh: { start: Mock<() => Mock<() => Promise<void>>>; suspend: Mock; resume: Mock };
@@ -246,6 +262,8 @@ export type OwnCore = {
   unfollow: Mock;
   /** The goodbye each device hears before this Mac sleeps. */
   goodbye: Mock<() => Promise<void>>;
+  /** What came in from shared cards' links: each owner connection opens again on wake. */
+  cardLinkInput: { resumed: Mock };
   /** This Mac's own built-in Tailscale: what another computer's Settings -> Devices switched. */
   tailscale: { setEnabled: Mock<(enabled: boolean) => Promise<TailscaleStatus>>; logout: Mock };
 };
@@ -276,6 +294,7 @@ export function ownCore(): OwnCore {
   const unfollow = vi.fn();
   const follow = vi.fn(() => unfollow);
   const goodbye = vi.fn(async () => {});
+  const cardLinkInput = { resumed: vi.fn() };
   // A first mate just started, with nothing done yet (`FirstRunView.untouched`), as at a first launch.
   const dispatch = vi.fn((async (channel) =>
     channel === "inf:app:first-run"
@@ -293,6 +312,7 @@ export function ownCore(): OwnCore {
     subscribe: () => () => {},
     dial: vi.fn(),
   };
+  const closeRecord = vi.fn();
   const core = {
     services: {
       preferences,
@@ -302,9 +322,10 @@ export function ownCore(): OwnCore {
       sshConnections: ssh,
       // A reset's computers out of reach, which nothing here waits on.
       resetFarewells: { start: () => () => {}, resume: () => {} },
-      settings: { getDictation: () => ({ enabled: true }) },
+      dictation: { choice: { enabled: true, key: "AltRight" } },
       quota: { onWindowFocus: vi.fn(), onResumed: vi.fn() },
-      personal: { framePanelDir: () => "/own/panels" },
+      cardLinkInput,
+      personal: { framePanelDir: () => "/own/panels", windowFocused: vi.fn() },
       // What this program's window reads of its computer, for the phone (src/main/attendance.ts).
       someoneHere: new SomeoneHere(),
       // This Mac's own built-in Tailscale, which another computer's Settings -> Devices can switch.
@@ -314,11 +335,13 @@ export function ownCore(): OwnCore {
     events: new CoreEventBus(),
     dispatch,
     dispose,
+    closeRecord,
   } as unknown as Core;
   return {
     core,
     dispatch,
     dispose,
+    closeRecord,
     attach,
     unreach,
     ssh,
@@ -326,6 +349,7 @@ export function ownCore(): OwnCore {
     follow,
     unfollow,
     goodbye,
+    cardLinkInput,
     tailscale,
   };
 }

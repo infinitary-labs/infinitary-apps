@@ -17,7 +17,7 @@ import {
   withAnythingElse,
   withMergeClosesLine,
 } from "@shared/cards";
-import { ENDED_CLOSE_LABEL, endedLineWords } from "@shared/endedCard";
+import { ENDED_CLOSE_LABEL, endedLineOf } from "@shared/endedCard";
 import { describe, expect, it, vi } from "vitest";
 import {
   endTurn,
@@ -32,6 +32,15 @@ import { firstmateSeat } from "../../../tests/helpers/firstmateTools";
 import { threadEndedCard } from "./captainWakes";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
 
+/** A card store that keeps no ended card and no put-off. */
+const noEndedRows = {
+  markEnded: () => {},
+  listEnded: () => [],
+  moveEnded: () => {},
+  putOffOf: () => undefined,
+  cardsWithThread: () => new Set<string>(),
+};
+
 fakeCrewTimersEachTest();
 
 const TITLE = "Plan: how a program starts its crewmates";
@@ -44,7 +53,7 @@ const PLAN = {
   asking: true,
   actions: [
     { id: "approve", label: "Approve and build", default: true },
-    { id: "defer", label: "Save and defer" },
+    { id: "defer", label: "Save and defer", follows: "Its author takes it from here." },
   ],
 };
 
@@ -95,7 +104,8 @@ describe("a card its author ends after the captain saw it (INF-3071)", () => {
       actions: [],
       noteDone: { label: ENDED_CLOSE_LABEL, closesTask: false },
       corner: { label: ENDED_CLOSE_LABEL },
-      ended: { by: "crewmate", reason: REASON, line: endedLineWords("crewmate", REASON) },
+      ended: { by: "crewmate", reason: REASON, ...endedLineOf("crewmate", REASON) },
+      hasThread: true,
     });
     expect(h.supervisor.cards.thread(h.card.id).messages.map((m) => m.who)).toEqual([
       "captain",
@@ -185,6 +195,8 @@ describe("a card its author ends after the captain saw it (INF-3071)", () => {
     });
 
     expect(receipt).toContain(`It answers the captain's message ${asked}.`);
+    // The ended card is on the captain's stack, so the receipt never says they cannot see the line (INF-15559's review).
+    expect(receipt).not.toContain("The captain cannot see your line");
     expect(h.supervisor.cards.thread(h.card.id).messages.at(-1)).toMatchObject({
       who: "crewmate",
       text: "Your first mate starts it.",
@@ -226,7 +238,7 @@ describe("a card its author ends after the captain saw it (INF-3071)", () => {
 
     const fresh = reboot({ paths: h.paths, db: h.db, workspace: h.workspace }, vi.fn());
     const restored = fresh.cards.ended.stack().find((entry) => entry.id === h.card.id);
-    expect(restored?.ended?.line).toBe(endedLineWords("crewmate", REASON));
+    expect(restored?.ended).toMatchObject(endedLineOf("crewmate", REASON));
     expect(restored?.actions).toEqual([]);
     expect(fresh.cards.snapshot().some((entry) => entry.id === h.card.id)).toBe(false);
 
@@ -251,8 +263,13 @@ describe("a card its author ends after the captain saw it (INF-3071)", () => {
       title: "The meter reads kWh",
       body: "<p>The meter reads kilowatt-hours.</p>",
       actions: [
-        { id: "build", label: "Approve and build", default: true },
-        { id: "defer", label: "Save and defer" },
+        {
+          id: "build",
+          label: "Approve and build",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
+        { id: "defer", label: "Save and defer", follows: "Its author takes it from here." },
       ],
     } as never);
     const card = supervisor.cards.shown("card-fm-meter-plan");
@@ -266,7 +283,7 @@ describe("a card its author ends after the captain saw it (INF-3071)", () => {
     expect(supervisor.cards.ended.stack().find((entry) => entry.id === card.id)).toMatchObject({
       actions: [],
       noteDone: { label: ENDED_CLOSE_LABEL },
-      ended: { by: "firstmate", reason, line: endedLineWords("firstmate", reason) },
+      ended: { by: "firstmate", reason, ...endedLineOf("firstmate", reason) },
     });
     supervisor.pressNote(card.id);
     expect(supervisor.cards.ended.stack().some((entry) => entry.id === card.id)).toBe(false);
@@ -293,17 +310,14 @@ describe("a card its author ends after the captain saw it (INF-3071)", () => {
       createdAt: 1,
       seen: true,
     });
-    const ended = new EndedCards(
-      { markEnded: () => {}, listEnded: () => [] },
-      { snapshot: () => [], scheduleBroadcast: () => {} },
-    );
+    const ended = new EndedCards(noEndedRows, { snapshot: () => [], scheduleBroadcast: () => {} });
     for (const [id, strip] of [
       ["with-facts", facts],
       ["line-only", undefined],
     ] as const) {
       const shown = card(id, strip);
       expect(shown.body).toContain(MERGE_CLOSES_WORDS.closes);
-      ended.hold(id, ended.end(shown, "crewmate", "Merged by hand.", 2));
+      ended.hold(id, ended.end({ shown }, { by: "crewmate", reason: "Merged by hand." }, 2));
     }
     const drawn = Object.fromEntries(ended.stack().map((entry) => [entry.id, entry.body]));
     expect(drawn["with-facts"]).toBe(`${why}${facts}`);
@@ -316,10 +330,7 @@ describe("a card its author ends after the captain saw it (INF-3071)", () => {
     const folds = "<details><summary>Spec</summary><p>Each part follows the pattern.</p></details>";
     const steps =
       '<section class="inf-plan-steps" data-inf-plan-steps><p class="inf-plan-steps-k">Steps only you can do</p><ul><li><strong>Ask Google to verify the app</strong></li></ul></section>';
-    const ended = new EndedCards(
-      { markEnded: () => {}, listEnded: () => [] },
-      { snapshot: () => [], scheduleBroadcast: () => {} },
-    );
+    const ended = new EndedCards(noEndedRows, { snapshot: () => [], scheduleBroadcast: () => {} });
     const shown: Card = {
       id: "plan",
       taskId: "gemini-plan",
@@ -328,12 +339,35 @@ describe("a card its author ends after the captain saw it (INF-3071)", () => {
       title: "Plan: add the Gemini sign-in",
       meta: "crewmate",
       body: `${plan}${steps}${folds}`,
-      actions: [{ id: "build", label: "Approve and build", default: true }],
+      actions: [
+        {
+          id: "build",
+          label: "Approve and build",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
+      ],
       status: "ready",
       createdAt: 1,
       seen: true,
     };
-    ended.hold("plan", ended.end(shown, "crewmate", "Replaced by a new plan.", 2));
+    ended.hold(
+      "plan",
+      ended.end({ shown }, { by: "crewmate", reason: "Replaced by a new plan." }, 2),
+    );
     expect(ended.stack().find((entry) => entry.id === "plan")?.body).toBe(`${plan}${folds}`);
+  });
+  // INF-16716: "the crewmate never reads it": the author's own story is on the stack the views
+  // draw and in no snapshot a reader in the crew is given.
+  it("draws what only the views show on the stack, and leaves the snapshot without it", () => {
+    const open = { id: "merge", taskId: "footer", body: "<p>Ours</p>", createdAt: 1 } as Card;
+    const snapshot = [open];
+    const ended = new EndedCards(noEndedRows, {
+      snapshot: () => snapshot,
+      scheduleBroadcast: () => {},
+      drawn: (card) => ({ ...card, body: `${card.body}<details>Theirs</details>` }),
+    });
+    expect(ended.stack()[0]?.body).toBe("<p>Ours</p><details>Theirs</details>");
+    expect(snapshot[0]?.body).toBe("<p>Ours</p>");
   });
 });

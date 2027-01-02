@@ -30,6 +30,8 @@ export const correctionOfferSchema = z.object({
   savedRevision: z.number().int().optional(),
   /** The open task whose finish retires the direction, when the offer keeps it only until then. */
   until: z.object({ taskId: z.string(), key: z.string() }).optional(),
+  /** The open task writing the same rule into a project's documents: it draws a line, and saves nothing on the direction. */
+  file: z.object({ taskId: z.string(), key: z.string() }).optional(),
 });
 export type CorrectionOffer = z.infer<typeof correctionOfferSchema>;
 export const correctionInputSchema = z.object({
@@ -39,6 +41,10 @@ export const correctionInputSchema = z.object({
   offer: correctionOfferSchema.optional(),
   previousOffers: z.array(correctionOfferSchema).optional(),
   choiceOfferId: z.string().optional(),
+  /**
+   * A keep an earlier build took from the captain's written words. Only a click keeps an
+   * offer now, so an unsaved case that carries it goes back to waiting (`CorrectionCases.sweep`).
+   */
   explicitSourceId: z.string().optional(),
 });
 export type CorrectionInput = z.infer<typeof correctionInputSchema>;

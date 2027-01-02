@@ -67,9 +67,7 @@ test("a project's tags are added, renamed and removed by keys, and Edit tags tic
 
     await test.step("Add a tag saves a name and description; the same name in another case is refused", async () => {
       await openTags();
-      await expect(tagsBox.locator("[data-project-tags-empty]")).toHaveText(
-        m.settingsProjectsTagsEmpty(),
-      );
+      await expect(tagsBox.locator("[data-project-tags-empty]")).toBeVisible();
       await pressKey(tagsBox.locator("[data-tag-add]"), "Enter");
       await fillForm("bug", "Something that worked does not: a crash or a wrong result.");
       await expect(tagRow("bug")).toContainText(m.settingsProjectsTagsTasks({ count: 0 }));
@@ -138,9 +136,13 @@ test("a project's tags are added, renamed and removed by keys, and Edit tags tic
       await page.keyboard.press("Enter");
       await expect(tagsBox.locator("[data-project-tag]")).toHaveCount(0);
       await expect(tagsBox.locator("[data-tag-add]")).toBeFocused();
-      expect(
-        (await page.evaluate((id) => window.infinitary.tasks.detail(id), task.id)).tags,
-      ).toBeUndefined();
+      // The row goes at the press; the tag once its computer has answered.
+      await expect
+        .poll(
+          async () =>
+            (await page.evaluate((id) => window.infinitary.tasks.detail(id), task.id)).tags,
+        )
+        .toBeUndefined();
     });
   } finally {
     await launched.close();

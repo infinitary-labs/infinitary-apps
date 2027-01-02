@@ -1,3 +1,4 @@
+import type { AsyncLocalStorage } from "node:async_hooks";
 import { isDeepStrictEqual } from "node:util";
 import type { AccountView } from "@shared/accounts";
 import {
@@ -12,6 +13,8 @@ import { ambientMusicTrailValue } from "@shared/ambientActions";
 import type { PastCard } from "@shared/cards";
 import { projectCostChange } from "@shared/costLimit";
 import { CREATE_PANEL_SLOT_ID } from "@shared/createPanelSlot";
+import { hostOfSignInKey } from "@shared/forgeAccounts";
+import { englishOf, said } from "@shared/i18n/said";
 import {
   type CoreInvokeChannel,
   type InvokeRequest,
@@ -20,7 +23,11 @@ import {
   parseInvokeRequest,
   type WorkInvokeChannel,
 } from "@shared/ipc";
-import type { KnowledgeDirectionChange, KnowledgeDirectionHeard } from "@shared/knowledge";
+import {
+  type KnowledgeDirectionChange,
+  type KnowledgeDirectionHeard,
+  standsAsYes,
+} from "@shared/knowledge";
 import { PANEL_LINE_WORDS, panelProjectsWords } from "@shared/panelActions";
 import {
   arrangePanels,
@@ -32,8 +39,14 @@ import {
 } from "@shared/panelArrangement";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import type { Layout } from "@shared/preferences";
-import type { RepoPolicyPatch, RepoSetupResult, RepoView } from "@shared/repos";
+import {
+  placeChange,
+  type RepoPolicyPatch,
+  type RepoSetupResult,
+  type RepoView,
+} from "@shared/repos";
 import type { RunbookView } from "@shared/runbooks";
+import { CLOUD } from "@shared/runsIn";
 import { devicePlace } from "@shared/signIns";
 import {
   isWindowChannel,
@@ -43,13 +56,15 @@ import {
 } from "@shared/windowAsks";
 import { addedPrivateSite } from "../browser/privateSites";
 import { keepSeveralTimes } from "../connection/automationCompatibility";
+import { contractChange } from "../connection/contractChanges";
 import type { CoreServices } from "../coreServices";
 import { unstepped } from "../freeze/passSteps";
+import type { DirectionBy } from "../knowledge/directions";
 import { appPanelGatesOf } from "../personal/appPanelsServed";
 import { actionValue } from "../pi/appTools";
 import { listSurfaces, type SurfaceView } from "../pi/personalizeTool";
 import type { ViewWindows } from "../viewWindows";
-import { CHANGES_THERE } from "./accountHandlers";
+import { changeThere } from "./accountHandlers";
 import { accountTrail } from "./accountTrail";
 import type { createActionTrail } from "./actionTrail";
 
@@ -62,20 +77,86 @@ export type CoreHandlers = {
 
 /**
  * Where the captain's words for a direction change were heard is who asked,
- * never what the request says (docs/knowledge.md, "Heard from the
- * captain"): the captain's own window, or the words the first mate cited,
- * which `heardDirection` checked before the actor carried them.
+ * never what the request says (docs/knowledge.md, "Where a direction
+ * was heard"): the captain's own window, or the words the first mate cited,
+ * which `heardDirection` checked before the actor carried them. The first
+ * mate's own Start now also wakes it when it fails (docs/forge.md, "Batch
+ * controls"); the captain's shows on the panel alone.
  */
 export function heardFromActor<A extends readonly unknown[]>(
   channel: string,
   args: A,
   actor: ActionActor,
 ): A {
+  if (channel === "inf:repos:batch-control" && actor.kind === "firstmate")
+    return [...args, true] as unknown as A;
   if (channel !== "inf:knowledge:direction:set") return args;
-  const { heard: _claimed, ...change } = args[0] as KnowledgeDirectionChange;
+  const { heard: _claimed, ...change } = args[0] as KnowledgeDirectionChange & { heard?: unknown };
   const heard: KnowledgeDirectionHeard | undefined =
-    actor.kind === "captain" ? { from: "window" } : actor.heard;
-  return [heard ? { ...change, heard } : change, ...args.slice(1)] as unknown as A;
+    actor.kind === "captain"
+      ? actor.pressed
+        ? { from: "card", ...actor.pressed }
+        : { from: "window" }
+      : actor.heard;
+  const marked = heard && change.op !== "confirm" ? { ...change, heard } : change;
+  return [marked, directionBy(change.op, actor)] as unknown as A;
+}
+
+/**
+ * Whose click stands behind a direction change (`StandingDirections.change`):
+ * the press on the app's own card, the captain's own words typed in the
+ * window, or the first mate's citation of a click on a card that showed the
+ * exact words. A window's request to confirm or resume names no words it
+ * showed, so only the card's press does either.
+ */
+function directionBy(op: KnowledgeDirectionChange["op"], actor: ActionActor): DirectionBy {
+  if (actor.kind === "captain") {
+    if (actor.pressed) return { confirm: { from: "card", ...actor.pressed } };
+    return op === "add" || op === "revise" || op === "retire"
+      ? { confirm: { from: "window" } }
+      : {};
+  }
+  const ask = {
+    ...(actor.heardAt === undefined ? {} : { heardAt: actor.heardAt }),
+    ...(actor.heard && actor.asksOn ? { ask: actor.asksOn } : {}),
+  };
+  if (actor.clickedAt !== undefined && actor.heard?.card)
+    return {
+      ...ask,
+      clickedAt: actor.clickedAt,
+      confirm: {
+        from: "card",
+        card: actor.heard.card,
+        ...(actor.heard.title ? { title: actor.heard.title } : {}),
+      },
+    };
+  return ask;
+}
+
+/**
+ * Lines whose trail only the first mate writes: the captain's own card
+ * moves, view switches and hang-ups leave no line. The direct card moves also avoid
+ * the Settings queue and the reads of the stack before and after.
+ */
+const FIRST_MATE_TRAILS: ReadonlySet<ActionName> = new Set([
+  "show-card",
+  "card-aside",
+  "card-view",
+  "call-end",
+]);
+const CARD_VIEW_FOLLOWS = contractChange("card-view-follows");
+
+/** The catalog lines a request runs for this actor, which `createCoreDispatcher` orders. */
+export function catalogLines(channel: CoreInvokeChannel, actor: ActionActor): ActionName[] {
+  return ACTION_NAMES.filter(
+    (name) =>
+      (ACTIONS[name].change === channel ||
+        // Login writes directly. Forwarders such as crew grouping must enter the queue
+        // only through their inner setter, or that setter waits behind its own caller.
+        ((ACTIONS[name].alwaysTrail || name === "start-at-login") &&
+          ACTIONS[name].channels?.includes(channel))) &&
+      (actor.kind === "firstmate" || !FIRST_MATE_TRAILS.has(name)),
+  );
 }
 
 /**
@@ -96,8 +177,8 @@ export function createCatalogDispatch({
   handlers: CoreHandlers;
   runOf: ReturnType<typeof createActionTrail>["runOf"];
   trail: ReturnType<typeof createActionTrail>["trail"];
-  /** What the Scheduler said of this change, set by the automation handlers. */
-  automation: { said: string | undefined };
+  /** What the Scheduler said of the running change, set by the automation handlers. */
+  automation: AsyncLocalStorage<{ said?: string }>;
   /** The windows the first mate asks their own Settings (`../viewWindows.ts`). */
   viewWindows: ViewWindows;
 }) {
@@ -112,9 +193,11 @@ export function createCatalogDispatch({
         throw new Error("The first mate cannot run an operation outside its action catalog.");
       if (
         actor.action === "project-settings" &&
-        (rawArgs as [string, RepoPolicyPatch])[1]?.origin !== undefined
+        placeChange((rawArgs as [string, RepoPolicyPatch])[1])
       )
-        throw new Error("Where a project lives changes only on the app’s exact-change card.");
+        throw new Error(
+          "Where a project lives or contributes changes only on the app’s exact-change card.",
+        );
       const refusal = actionRefusal(line, actor) ?? line.refuses?.(rawArgs as unknown[]) ?? null;
       if (refusal) throw new Error(refusal);
       if (actor.window && !isWindowChannel(channel))
@@ -150,7 +233,19 @@ export function createCatalogDispatch({
     const call = (asked: string, callArgs: readonly unknown[]): Promise<unknown> =>
       window && isWindowChannel(asked)
         ? viewWindows
-            .ask(window, asked, callArgs, asked === channel ? changes : undefined)
+            .ask(
+              window,
+              asked,
+              callArgs,
+              asked === channel ? changes : undefined,
+              windowAction === "card-view"
+                ? {
+                    change: CARD_VIEW_FOLLOWS,
+                    // i18n-exempt: app_change refusal for the first mate, never shown
+                    unavailable: `Infinitary on ${window.name} must be connected and updated before its card view can be switched.`,
+                  }
+                : undefined,
+            )
             .then(({ result, before }) => {
               if (asked === channel && before !== undefined) windowBefore = before;
               return result;
@@ -162,10 +257,12 @@ export function createCatalogDispatch({
                 `handler:${asked}`,
                 () => {
                   // Judged on the rule as it stands, in the same step as the change.
-                  if (asked === channel)
+                  if (asked === channel) {
+                    if (actor.kind === "captain") actor.stillStands?.();
                     keepSeveralTimes(channel, callArgs, actor, (id) =>
                       services.scheduler.saved(id),
                     );
+                  }
                   return (handlers[asked as keyof CoreHandlers] as (...a: unknown[]) => unknown)(
                     ...callArgs,
                   );
@@ -174,11 +271,7 @@ export function createCatalogDispatch({
               ),
             );
     const args = heardFromActor(channel, parseInvokeRequest(channel, rawArgs), actor);
-    const names = ACTION_NAMES.filter(
-      (name) =>
-        ACTIONS[name].change === channel ||
-        (ACTIONS[name].alwaysTrail && ACTIONS[name].channels?.includes(channel)),
-    );
+    const names = catalogLines(channel, actor);
     // An act run on a read (Check for updates) changes nothing to compare:
     // its trail is its own answer, so it reads nothing before or after.
     const reads = invokeContract[channel].effect !== "change";
@@ -206,11 +299,7 @@ export function createCatalogDispatch({
       );
     // A change to a computer that runs work's own account or project sign-in
     // is read from what that computer says, not this Mac's.
-    const thereAt = CHANGES_THERE[channel];
-    const at = thereAt !== undefined ? args[thereAt] : undefined;
-    // The computer, as the request names it: by id, or as its options' `deviceId`.
-    const named = typeof at === "string" ? at : (at as { deviceId?: unknown } | null)?.deviceId;
-    const there = typeof named === "string" ? named : undefined;
+    const there = changeThere(channel, args);
     const stateThere = (name: ActionName) => {
       const said = there ? services.deviceSignIns.lastSaid(there) : null;
       return name === "forge-sign-out" || name === "forge-commit-identity"
@@ -342,8 +431,10 @@ export function createCatalogDispatch({
         .filter((field) => !field.includes("=") && (!sets || sets.includes(field)))
         .map((field) => ({ field, was: base[field] }));
     }
-    if (names.length) automation.said = undefined;
-    const result = (await call(channel, args)) as InvokeResponse<C>;
+    const scheduler: { said?: string } = {};
+    const result = (await (names.length
+      ? automation.run(scheduler, () => call(channel, args))
+      : call(channel, args))) as InvokeResponse<C>;
     // Every line's trail reads the window's own value from just before, so
     // an edit made there since the first mate read it is no line of its own.
     if (windowBefore !== undefined) for (const name of names) before.set(name, windowBefore);
@@ -398,6 +489,18 @@ export function createCatalogDispatch({
         const was = (before.get(name) as RepoView[]).find((entry) => entry.id === repo.id);
         const details = ["name", "path", "origin"] as const;
         const changed = details.filter((key) => was && was[key] !== repo[key]);
+        // A moved folder that brought open tasks has a line of its own, with their count.
+        const came = changed.includes("path")
+          ? services.tasks.listLive().filter((task) => task.repoId === repo.id).length
+          : 0;
+        if (came > 0) {
+          const line = said("projectsFolderFollowed", { project: repo.name, count: came });
+          trail(name, { repo, description: englishOf(line), said: line }, actor);
+          changed.splice(changed.indexOf("path"), 1);
+          const [, asked] = args as InvokeRequest<"inf:repos:configure">;
+          const quiet = Object.keys(asked).every((key) => details.some((detail) => detail === key));
+          if (changed.length === 0 && quiet) continue;
+        }
         const descriptions = changed
           .map(
             (key) =>
@@ -429,9 +532,11 @@ export function createCatalogDispatch({
         const where =
           repo.runsOn === AUTOMATIC_COMPUTER
             ? "automatically"
-            : repo.runsOn
-              ? devicePlace(services.devices.list(), repo.runsOn).said.where
-              : null;
+            : repo.runsOn === CLOUD
+              ? CLOUD
+              : repo.runsOn
+                ? devicePlace(services.devices.list(), repo.runsOn).said.where
+                : null;
         trail(name, { repo, fromHere: !was?.runsOn, where }, actor);
       } else if (name === "panel") {
         const old = before.get(name) as Layout;
@@ -538,11 +643,18 @@ export function createCatalogDispatch({
         }
       } else if (ACTIONS[name].area === "automation") {
         // The Scheduler's own words of the change, as its trail.
-        if (automation.said) trail(name, { text: automation.said }, actor);
+        if (scheduler.said) trail(name, { text: scheduler.said }, actor);
       } else if (name === "show-card") {
         // The captain's own click on the Cards row is not news; Firstmate's
         // pointing is, as one feed line and never a card.
         if (actor.kind === "firstmate") trail(name, { title: (result as PastCard).title }, actor);
+      } else if (name === "card-aside") {
+        // Only the first mate's move runs this line (`FIRST_MATE_TRAILS`); its
+        // line names the card that went aside, a row's automation card.
+        const { cards } = services.supervisor;
+        const place = cards.place(args[0] as string);
+        const moved = place?.place === "inside" ? place.holder : (args[0] as string);
+        trail(name, { title: cards.get(moved)?.title ?? moved }, actor);
       } else if (name === "show-task") {
         // As show-card: the first mate's pointing is one feed line.
         if (actor.kind === "firstmate") {
@@ -576,22 +688,41 @@ export function createCatalogDispatch({
         trail(name, integrationSignInValue(channel, args), actor);
       } else if (name === "forge-sign-out") {
         // Names the host, and the computer when it was not this Mac's sign-in.
-        trail(name, { host: args[0], ...(whereThere ? { where: whereThere } : {}) }, actor);
+        trail(
+          name,
+          { host: hostOfSignInKey(String(args[0])), ...(whereThere ? { where: whereThere } : {}) },
+          actor,
+        );
       } else if (name === "private-site-allow") {
         trail(name, { site: addedPrivateSite(before.get(name), after) }, actor);
       } else if (name === "direction") {
-        const { op, direction, wasHeard } = result as InvokeResponse<"inf:knowledge:direction:set">;
-        trail(
-          name,
-          {
-            op,
-            text: direction.text,
-            heard: Boolean(direction.heard),
-            wasHeard: Boolean(wasHeard),
-          },
-          actor,
-        );
-        services.corrections?.cases.saved(direction.id);
+        const changed = result as InvokeResponse<"inf:knowledge:direction:set">;
+        const { op, direction, was, waits, waiting } = {
+          ...changed,
+          waiting: changed.direction.waiting,
+        };
+        if (!changed.unchanged)
+          for (const row of changed.confirmed ?? [direction])
+            trail(
+              name,
+              {
+                op,
+                // While a change waits, the direction keeps its old words and the ask holds the new ones.
+                text: waits && op === "revise" ? (waiting?.text ?? row.text) : row.text,
+                ...(was && op === "revise" ? { from: was.text } : {}),
+                moved:
+                  waits === true ||
+                  was?.scope !== row.scope ||
+                  was?.until?.taskId !== row.until?.taskId,
+                confirmed: standsAsYes(row),
+                wasConfirmed: was?.confirmed === true,
+                paused: row.paused !== undefined && was?.paused !== true,
+                waits: waits === true,
+              },
+              actor,
+            );
+        for (const row of changed.confirmed ?? [direction])
+          services.corrections?.cases.saved(row.id);
       } else if (name === "crew-reasoning") {
         trail(name, { key: args[0], slot: args[1], level: args[2] }, actor);
       } else if (name === "crew-slots-reset") {
@@ -620,7 +751,9 @@ export function createCatalogDispatch({
         const current = after as RunbookView[];
         const book = current.find((book) => book.id === args[0]);
         const was = previous.find((book) => book.id === args[0]);
-        if (book && was)
+        // A project's runbook turned on for the first time stays off until the captain's Add it on its card.
+        const asked = args[1] === true && !book?.enabled && book?.project?.asking === true;
+        if (book && was && !asked)
           trail(
             name,
             {

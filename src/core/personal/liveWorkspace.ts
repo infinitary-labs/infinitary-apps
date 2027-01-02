@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
-import { PERSONAL_ID_PATTERN } from "@shared/personal/manifest";
+import { PERSONAL_ID_PATTERN } from "@shared/personal/storeRequest";
 import { cutText } from "@shared/textCut";
 import type { PanelSourceFile } from "../plugins/pluginLint";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
@@ -51,17 +51,11 @@ const PORCELAIN_LINE = /^([ MADRCU?!]{1,2}) (.+)$/;
 /**
  * The workspace-relative paths git reports as changed, staged or not, untracked included.
  * The lint and place tools, and a reconcile with no live task, read this
- * while the host may be committing a turn, so the read never takes git's
- * optional index lock: a read holding it makes the turn's `git add` or
- * `git commit` fail on `index.lock: File exists` (`commitWorkspace`).
+ * while the host may be committing a turn (`commitWorkspace`), which relies
+ * on the git runner's reads never taking the index lock.
  */
 export async function changedPaths(workspaceDir: string): Promise<string[]> {
-  const out = await git(workspaceDir, [
-    "--no-optional-locks",
-    "status",
-    "--porcelain",
-    "--untracked-files=all",
-  ]);
+  const out = await git(workspaceDir, ["status", "--porcelain", "--untracked-files=all"]);
   return out
     .split("\n")
     .map((line) => line.trimEnd())
@@ -160,8 +154,10 @@ export async function stampOrigin(
   manifest.origin = { ...origin, taskId };
   // A whole new file renamed over the old one: `writeFile` alone truncates
   // before it writes, and a reader in that window - the compiler, or the
-  // turn's `git add` - takes an empty or partial manifest.
-  const temp = join(dir, `.manifest.json.${randomUUID()}.tmp`);
+  // turn's `git add` - takes an empty or partial manifest. It is written among
+  // git's own files, where no read of the panel takes it for a change of the
+  // person's, and on the same disk, which the rename needs to be one step.
+  const temp = join(workspaceDir, ".git", `manifest.json.${randomUUID()}.tmp`);
   try {
     await writeFile(temp, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
     await rename(temp, path);

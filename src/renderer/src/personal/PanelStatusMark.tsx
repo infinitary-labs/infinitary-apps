@@ -4,6 +4,7 @@ import type { PanelFailingRead, PersonalExtensionView } from "@shared/personal/m
 import type React from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { sendForAnswer } from "../app/predictedCards";
 import { Button, StatusDot, type StatusDotTone, useRestLabel } from "../design";
 import { focusWithRing } from "../design/focus";
 import { usePopoverPresence } from "../design/motion";
@@ -21,6 +22,8 @@ export type PanelStatus = {
   paused?: { asked: boolean };
   /** Its integration calls waiting on the captain or turned down. */
   integrationAsks?: readonly Ask[];
+  /** A newer version of a project's panel asks for more; Allow puts up its add card. */
+  asksMore?: { project: string };
 };
 
 type Section =
@@ -28,6 +31,7 @@ type Section =
   | { kind: "failing"; failing: readonly PanelFailingRead[] }
   | { kind: "asking"; asks: readonly Ask[] }
   | { kind: "paused"; asked: boolean }
+  | { kind: "more"; project: string }
   | { kind: "declined"; asks: readonly Ask[] };
 
 const TONE: Record<Section["kind"], StatusDotTone> = {
@@ -35,6 +39,7 @@ const TONE: Record<Section["kind"], StatusDotTone> = {
   failing: "warn",
   asking: "captain",
   paused: "idle",
+  more: "captain",
   declined: "idle",
 };
 
@@ -47,7 +52,7 @@ const WIDTH = 340;
 /**
  * Each thing to say, most urgent first: work the app stopped, reads that
  * keep failing, a call waiting on the captain, work paused for an earlier
- * panel API, a call the captain turned down.
+ * panel API, a newer version asking for more, a call the captain turned down.
  */
 export function panelStatusSections(status: PanelStatus): Section[] {
   const sections: Section[] = [];
@@ -57,6 +62,7 @@ export function panelStatusSections(status: PanelStatus): Section[] {
   const asking = asks.filter((ask) => ask.state === "asking");
   if (asking.length > 0) sections.push({ kind: "asking", asks: asking });
   if (status.paused) sections.push({ kind: "paused", asked: status.paused.asked });
+  if (status.asksMore) sections.push({ kind: "more", project: status.asksMore.project });
   const declined = asks.filter((ask) => ask.state === "declined");
   if (declined.length > 0) sections.push({ kind: "declined", asks: declined });
   return sections;
@@ -82,6 +88,8 @@ function restWords(section: Section): string {
       return m.panelMarkAsking({ place: section.asks[0]?.place ?? "" });
     case "paused":
       return m.panelMarkPaused();
+    case "more":
+      return m.panelMarkMore();
     case "declined":
       return m.panelMarkDeclined({ place: section.asks[0]?.place ?? "" });
   }
@@ -135,11 +143,18 @@ export function PanelStatusMark({
     if (giveBack) trigger.current?.focus();
   }, []);
 
-  // Placed again once it has a size, before paint.
+  // Placed once it has a size, before paint, and again as it grows, or a refusal's words near the
+  // window's foot would be drawn below it.
   const mountPopover = useCallback(
-    (node: HTMLDivElement | null) => {
+    (node: HTMLDivElement) => {
       popover.current = node;
-      if (node) place();
+      place();
+      const grown = new ResizeObserver(place);
+      grown.observe(node);
+      return () => {
+        grown.disconnect();
+        popover.current = null;
+      };
     },
     [place],
   );
@@ -328,6 +343,18 @@ function DetailsSection({ id, draft, section }: { id: string; draft: boolean; se
           )}
         </SectionRow>
       );
+    case "more":
+      return (
+        <SectionRow kind="more">
+          <p style={lineStyle}>{m.panelAsksMore({ project: section.project })}</p>
+          {!draft && (
+            <PressButton
+              label={m.panelAllow()}
+              press={() => window.infinitary.plugins.personal.allow(id)}
+            />
+          )}
+        </SectionRow>
+      );
     case "asking":
     case "declined":
       return (
@@ -433,7 +460,7 @@ function FailingSection({
   );
 }
 
-/** A section's button, off while its press is on its way. */
+/** A section's button: working while its press is on its way, then why it was not made until it is pressed again. */
 function PressButton({
   label,
   press,
@@ -444,17 +471,31 @@ function PressButton({
   disabled?: boolean;
 }) {
   const [pressing, setPressing] = useState(false);
+  const [refused, setRefused] = useState<string | null>(null);
   return (
-    <Button
-      variant="secondary"
-      size="sm"
-      disabled={disabled || pressing}
-      onClick={() => {
-        setPressing(true);
-        void press().finally(() => setPressing(false));
-      }}
-    >
-      {label}
-    </Button>
+    <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" }}>
+      <Button
+        variant="secondary"
+        size="sm"
+        disabled={disabled}
+        pending={pressing}
+        onClick={() => {
+          setPressing(true);
+          setRefused(null);
+          void sendForAnswer(press)
+            .catch((error: unknown) =>
+              setRefused(error instanceof Error ? error.message : String(error)),
+            )
+            .finally(() => setPressing(false));
+        }}
+      >
+        {label}
+      </Button>
+      {refused !== null && !disabled && (
+        <p role="alert" style={{ ...lineStyle, color: "var(--danger)", overflowWrap: "anywhere" }}>
+          {refused}
+        </p>
+      )}
+    </div>
   );
 }

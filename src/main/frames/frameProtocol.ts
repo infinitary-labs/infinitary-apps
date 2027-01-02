@@ -23,7 +23,7 @@ import {
 import { protocol } from "electron";
 import type { FileViews } from "./fileViews";
 import { bytesHash, type FrameMountRegistry, servedDocument } from "./frameMounts";
-import { mediaResponse, requestedRange } from "./mediaResponse";
+import { inPieces, mediaResponse } from "./mediaResponse";
 
 /**
  * The privileged scheme plugin frames load from (docs/ui-plugins.md; the
@@ -87,10 +87,10 @@ export type MediaPiece = { data: Uint8Array; size: number };
 export const MEDIA_PIECE_BYTES = CARD_MEDIA_PIECE_BYTES;
 
 /**
- * Where a card picture's, recording's or project font's bytes come from:
+ * Where a card picture's, recording's, project font's or code library's bytes come from:
  * `userData/crewmates` on the Mac that holds Firstmate, each task's copies in
  * its `cards/`; or, on an app controlling another Mac, that Mac's answer for
- * the name (docs/view.md) - a recording a piece at a time.
+ * the name (docs/view.md) - a recording or a library a piece at a time.
  */
 export type PictureSource =
   | { root: string }
@@ -98,6 +98,7 @@ export type PictureSource =
       fetch: (fileName: string) => Promise<Uint8Array>;
       fetchMedia?: (fileName: string, offset: number, length: number) => Promise<MediaPiece>;
       fetchTypeface?: (fileName: string) => Promise<Uint8Array>;
+      fetchLibrary?: (fileName: string, offset: number, length: number) => Promise<MediaPiece>;
     };
 
 export type FrameHosts = {
@@ -148,11 +149,7 @@ async function localMedia(path: string, range: string | null, contentType: strin
 /** A recording's sizes, as the other Mac stated them, so a range is answered in one request. */
 const remoteSizes = new Map<string, number>();
 
-/**
- * A recording kept on another Mac: a range is asked of it a piece at a
- * time, each answer at most one piece, which a player follows with the
- * next; a request for the whole file is answered whole.
- */
+/** A recording kept on another Mac: a range is answered to its end, asked of that Mac a piece at a time. */
 async function remoteMedia(
   fileName: string,
   fetchMedia: (fileName: string, offset: number, length: number) => Promise<MediaPiece>,
@@ -164,21 +161,14 @@ async function remoteMedia(
     size = (await fetchMedia(fileName, 0, 0)).size;
     remoteSizes.set(fileName, size);
   }
-  const asked = requestedRange(range, size);
-  const header =
-    asked && asked !== "unsatisfiable"
-      ? `bytes=${asked.start}-${Math.min(asked.end, asked.start + MEDIA_PIECE_BYTES - 1)}`
-      : range;
-  return mediaResponse(header, size, contentType, async ({ start, end }) => {
-    const parts: Uint8Array[] = [];
-    for (let at = start; at <= end; at += MEDIA_PIECE_BYTES) {
-      const length = Math.min(MEDIA_PIECE_BYTES, end - at + 1);
-      const answer = await fetchMedia(fileName, at, length);
-      if (answer.data.byteLength !== length) throw new Error("a short piece of a recording");
-      parts.push(answer.data);
-    }
-    return Buffer.concat(parts) as BodyInit;
-  });
+  return mediaResponse(range, size, contentType, (asked) =>
+    inPieces(asked, async (at) => {
+      const length = Math.min(MEDIA_PIECE_BYTES, asked.end - at + 1);
+      const { data } = await fetchMedia(fileName, at, length);
+      if (data.byteLength !== length) throw new Error("a short piece of a recording");
+      return data;
+    }),
+  );
 }
 
 /** What of the request a host reads besides its URL. */

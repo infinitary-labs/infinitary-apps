@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
@@ -126,6 +126,66 @@ describe("mcp-sign-ins.json", () => {
       warn.mockRestore();
     }
     expect(readFileSync(join(root, "mcp-sign-ins.json"), "utf8")).toBe(only);
+  });
+
+  // The X plan: a row's account is the @handle read once at sign-in, so it
+  // outlives a restart, while the sign-ins file keeps the shape an older
+  // build reads strictly.
+  it("keeps who a sign-in is beside the sign-ins file, which keeps its older shape", () => {
+    const root = scratchDir("mcp-sign-in-account-");
+    new McpSignInStore(root).write([
+      { ...record("mcp-x"), ownApp: true, account: "@standin_person" },
+      record("mcp-notes"),
+    ]);
+    expect(
+      new McpSignInStore(root).read()?.map((entry) => [entry.id, entry.account, entry.ownApp]),
+    ).toEqual([
+      ["mcp-x", "@standin_person", true],
+      ["mcp-notes", undefined, undefined],
+    ]);
+    expect(fileOf(root).signIns.map((entry) => Object.keys(entry).sort())).toEqual([
+      Object.keys(record("mcp-x")).sort(),
+      Object.keys(record("mcp-notes")).sort(),
+    ]);
+    new McpSignInStore(root).write([record("mcp-notes")]);
+    expect(new McpSignInStore(root).read()?.map((entry) => entry.account)).toEqual([undefined]);
+  });
+
+  // INF-23444: the next start asks a server to revoke a sign-in under the
+  // network class the server was added with, once no server names it.
+  it("keeps the server an ending sign-in was made for beside the sign-ins file, which keeps its older shape", () => {
+    const root = scratchDir("mcp-sign-in-ending-");
+    const local = { name: "Notes", network: "local" } as const;
+    const ended = { ...record("ended"), ending: { name: "Mail", network: "private" } as const };
+    const store = new McpSignInStore(root);
+    const read = () =>
+      new McpSignInStore(root).read()?.map((entry) => [entry.id, entry.ending] as const);
+    store.write([record("mcp-notes"), { ...record("tried"), ending: local }]);
+    expect(read()).toEqual([
+      ["mcp-notes", undefined],
+      ["tried", local],
+    ]);
+    expect(fileOf(root).signIns).toEqual([record("mcp-notes"), record("tried")]);
+
+    // A stop as either file is replaced: nothing writes where a folder is.
+    for (const file of ["mcp-sign-ins-ending.json", "mcp-sign-ins.json"]) {
+      const temp = join(root, `${file}.${process.pid}.tmp`);
+      mkdirSync(temp);
+      expect(() => store.write([record("mcp-notes"), ended]), file).toThrow();
+      expect(read(), file).toEqual([
+        ["mcp-notes", undefined],
+        ["tried", local],
+      ]);
+      rmdirSync(temp);
+    }
+
+    store.write([record("mcp-notes"), ended]);
+    expect(read()).toEqual([
+      ["mcp-notes", undefined],
+      ["ended", ended.ending],
+    ]);
+    store.write([record("mcp-notes")]);
+    expect(existsSync(join(root, "mcp-sign-ins-ending.json"))).toBe(false);
   });
 
   it("reads none of a file that is not a list of sign-ins", () => {

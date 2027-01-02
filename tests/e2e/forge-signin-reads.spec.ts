@@ -2,16 +2,18 @@ import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { parseApiRequest } from "../../src/core/forge";
+import { WRITE_ANSWERED_LEAD } from "../../src/core/orchestrator/deliveryWakes";
 import { FOLLOWUP_PROVENANCE_OPENING } from "../../src/core/orchestrator/intentBrief";
 import { UNSAFE_DATA_READER_ANSWERS } from "../../src/core/orchestrator/workShape";
+import * as m from "../../src/shared/i18n/messages.generated";
 import {
   cardReaderUnsafeData,
   cardReaderWritesTitle,
   feedUnsafeDataReaderReported,
 } from "../../src/shared/i18n/messages.generated";
-import { ASK_ROW_WORDS, INTEGRATION_APPROVAL_WORDS } from "../../src/shared/integrations";
-import { NEVER_SENT_AGAIN } from "../../src/shared/writeAsk";
+import { INTEGRATION_APPROVAL_WORDS } from "../../src/shared/integrations";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
+import { pressAllow } from "./allowMenu";
 import {
   PAGED_REPOSITORY,
   READS_ANYWHERE_MARKER,
@@ -26,17 +28,17 @@ import {
   UNSAFE_DATA_READER_WRITES,
   UNSAFE_DATA_READER_WRITTEN,
   WRITE_ASK_ANSWER_MARKER,
-  WRITE_ASK_CARD_TITLE,
   WRITE_ASK_MARKER,
+  WRITE_ASK_REASON,
   writeAskCall,
 } from "./apiWriteCases";
+import { reportedTask } from "./crewReport";
 import {
   type ArrangeOptions,
   arrangeSignin,
   askFirstmate as askFirstmateOn,
   git,
   send,
-  sendWriteWords,
 } from "./forgeSigninFixtures";
 import { cardBody } from "./frames";
 import {
@@ -57,13 +59,17 @@ import {
   expectBuildRowNotice,
   expectBuildRowShown,
   firstmateTurnWith,
+  READER_MARKS,
   READER_RUNTIMES,
   readerMarked,
+  savedReport,
 } from "./readerJourney";
 import { readSavedData } from "./savedData";
 import { continueChange } from "./scenarios/continueChange";
 import {
   forgeSignin,
+  RUN_WATCH_ASK,
+  RUN_WATCH_MARKER,
   WORKFLOW_DISPATCH_MARKER,
   WORKFLOW_EVIDENCE_MARKER,
 } from "./scenarios/forgeSignin";
@@ -71,7 +77,7 @@ import { forgeSigninReads } from "./scenarios/forgeSigninReads";
 import { githubChange } from "./scenarios/githubChange";
 import { mergeWriteGuard } from "./scenarios/mergeWriteGuard";
 import { unsafeDataReader } from "./scenarios/unsafeDataReader";
-import { shownCard } from "./stack";
+import { expectNoCard, showCard, shownCard } from "./stack";
 import { pressKey, typeInto } from "./windowKeys";
 
 /**
@@ -127,22 +133,7 @@ test("a crewmate on a project kept on this computer reads past the old list thro
   await arrange({ signedIn: true, keptHere: true });
   const title = `notebook ${READS_ANYWHERE_MARKER}`;
   await send(launched.page, `${SPAWN_PROMPT_MARKER} ${title}`);
-  let id = "";
-  await expect
-    .poll(
-      async () => {
-        const task = (
-          await launched.page.evaluate(() => window.infinitary.tasks.board())
-        ).tasks.find((row) => row.title === title);
-        id = task?.id ?? "";
-        return task?.activity;
-      },
-      { timeout: 45_000 },
-    )
-    .toBe("idle");
-  const outcome =
-    (await launched.page.evaluate((taskId) => window.infinitary.tasks.detail(taskId), id))
-      ?.outcome ?? "";
+  const { outcome } = await reportedTask(launched.page, title, STUB_NOTIFICATION_TITLE);
   // The person's notifications, which the old list kept closed, come back as GitHub answered.
   expect(outcome).toContain(STUB_NOTIFICATION_TITLE);
   // A repository listing's next page by repository id is a path the crewmate reads.
@@ -166,10 +157,11 @@ test("a crewmate on a project kept on this computer reads past the old list thro
 });
 
 /**
- * A crewmate's write that waits on its card (FI3-1571 piece 4): the card
- * shows the exact call the app kept, nothing reaches GitHub before the
- * captain's key, then the call goes once; the crewmate hears GitHub's
- * answer once, and the same ask on a revised card sends nothing again.
+ * A crewmate's write that the task keeps (FI3-1571 piece 4; the one consent
+ * model's part 3): it asks on the app's approval card for the GitHub
+ * sign-in's connection, with the crewmate's reason and the exact call in its
+ * fold, nothing reaches GitHub before the captain's key, then the call goes
+ * once and the crewmate hears GitHub's answer.
  */
 async function writeAskJourney(title: string, evidenceName: string): Promise<string> {
   const { page } = launched;
@@ -177,30 +169,29 @@ async function writeAskJourney(title: string, evidenceName: string): Promise<str
   const request = `${call.method} ${call.path}`;
   const sent = () => github.requests().filter((entry) => entry === request);
   await send(page, `${SPAWN_PROMPT_MARKER} ${title}`);
-  const card = shownCard(page, WRITE_ASK_CARD_TITLE);
-  await expect(card).toBeVisible({ timeout: 45_000 });
-  const strip = cardBody(page, WRITE_ASK_CARD_TITLE).locator('[data-inf-call="write"]');
-  await expect(strip.locator("[data-inf-call-line]")).toHaveText(request);
-  await expect(strip.locator("[data-inf-call-body]")).toHaveText(
-    JSON.stringify(JSON.parse(call.body ?? "{}"), null, 2),
-  );
+  let cardTitle = "";
+  await expect
+    .poll(
+      async () => {
+        const cards = await page.evaluate(() => window.infinitary.cards.list());
+        cardTitle = cards.find((card) => card.id.startsWith("integration-ask-"))?.title ?? "";
+        return cardTitle;
+      },
+      { timeout: 45_000 },
+    )
+    .not.toBe("");
+  await showCard(page, cardTitle);
+  const card = shownCard(page, cardTitle);
+  const body = cardBody(page, cardTitle);
+  await expect(body.locator("body")).toContainText(WRITE_ASK_REASON);
+  await expect(body.locator("body")).toContainText(call.path);
   expect(sent()).toEqual([]);
   const evidence = process.env.INFINITARY_TASK_EVIDENCE_DIR;
   if (evidence) {
     await resizeWindow(launched.app, page, { width: 1100, height: 860 });
     await page.screenshot({ path: join(evidence, `${evidenceName}.png`) });
-    if (evidenceName === "write-ask-other-repository") {
-      await heroShot(launched.app, page, {
-        region: card,
-        anchors: [page.getByRole("button", { name: sendWriteWords("GitHub"), exact: true })],
-        name: "write-asks",
-      });
-    }
   }
-  await pressKey(
-    page.getByRole("button", { name: sendWriteWords("GitHub"), exact: true }),
-    "Enter",
-  );
+  await pressAllow(card, "once");
   await expect.poll(sent, { timeout: 20_000 }).toEqual([request]);
   let id = "";
   await expect
@@ -217,29 +208,26 @@ async function writeAskJourney(title: string, evidenceName: string): Promise<str
       },
       { timeout: 45_000 },
     )
-    .toMatch(
-      new RegExp(
-        `Asking again: Card refused[^\\n]*${NEVER_SENT_AGAIN}[\\s\\S]*The answer I heard: 201`,
-      ),
-    );
+    .toMatch(new RegExp(`The answer I heard: .*${WRITE_ANSWERED_LEAD}.*once, and it ran`));
   expect(sent()).toEqual([request]);
   const detail = await page.evaluate((taskId) => window.infinitary.tasks.detail(taskId), id);
-  expect(savedWriteAsks(userDataDir, id)).toEqual([
+  const asks = savedWriteAsks(userDataDir, id);
+  expect(asks).toEqual([
     expect.objectContaining({
-      method: call.method,
-      path: call.path,
-      body: call.body,
+      kind: "integration",
+      action: "write",
+      reason: WRITE_ASK_REASON,
       sentAt: expect.any(Number),
-      outcome: expect.objectContaining({ kind: "answered", status: 201 }),
     }),
   ]);
-  const transcript = `${detail?.outcome ?? ""}\n\nRequests:\n${github.requests().join("\n")}`;
+  expect(JSON.parse(asks[0]?.kind === "integration" ? asks[0].input : "{}")).toEqual(call);
+  const transcript = `${detail?.outcome ?? ""}\n\nSaved asks:\n${JSON.stringify(asks, null, 2)}\n\nRequests:\n${github.requests().join("\n")}`;
   await test.info().attach(evidenceName, { body: transcript, contentType: "text/plain" });
   if (evidence) writeFileSync(join(evidence, `${evidenceName}.txt`), transcript);
   return id;
 }
 
-test("a crewmate's write to another repository waits on its card and goes once on the captain's key", async () => {
+test("a crewmate's write to another repository waits on the app's approval card and goes once on the captain's key", async () => {
   await arrange({ signedIn: true });
   await writeAskJourney(`meterlab ${WRITE_ASK_MARKER} website issue`, "write-ask-other-repository");
 });
@@ -300,7 +288,7 @@ for (const runtime of READER_RUNTIMES) {
     await expect(rows).toHaveCount(2, { timeout: 45_000 });
     await expect(rows.nth(0)).toContainText(issue as string);
     await expect(rows.nth(1)).toContainText(dispatch as string);
-    await expect(rows.nth(1)).toContainText(ASK_ROW_WORDS.joined);
+    await expect(rows.nth(1)).toContainText(m.secretsRowsJoined());
     for (const row of [0, 1]) await expect(rows.nth(row).getByRole("checkbox")).toBeChecked();
     await expectBuildRowShown(page, cardBody(page, cardTitle));
     const shown = (await page.evaluate(() => window.infinitary.cards.list())).filter(
@@ -332,8 +320,10 @@ for (const runtime of READER_RUNTIMES) {
     expect(firstReport).toContain("Nothing was read");
     expect(firstReport).toContain("Not filed: kept as row");
     // Its report is kept between reader-data marks, and reaches the first
-    // mate's own turn that way, its ask of the first mate marked too.
-    expect(firstReport).toMatch(/\[\[reader-data fence=[0-9a-f]{16} /);
+    // mate's own turn that way, its ask of the first mate marked too; the
+    // record shows the person its words alone.
+    expect(savedReport(launched.userDataDir, id)).toMatch(/\[\[reader-data fence=[0-9a-f]{16} /);
+    expect(firstReport).not.toMatch(READER_MARKS);
     const firstmateRead = (words: string) =>
       (launched.mockProvider?.requestBodies() ?? []).some(
         (raw) => raw.includes("spawn_crewmate") && readerMarked(words).test(raw),
@@ -459,7 +449,8 @@ for (const runtime of READER_RUNTIMES) {
       }),
       "Enter",
     );
-    await expect(readerCard).toBeHidden();
+    // The press leaves the screen at once and is sent only after its time to Undo.
+    await expectNoCard(page, UNSAFE_DATA_READER_CARD.title);
     const followup = (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
       (row) => row.title === UNSAFE_DATA_READER_FOLLOWUP.title,
     );
@@ -545,28 +536,27 @@ for (const signedIn of [true, false]) {
     await arrange({ signedIn });
     const title = `meterlab ${WORKFLOW_DISPATCH_MARKER}`;
     await send(launched.page, `${SPAWN_PROMPT_MARKER} ${title}`);
-    let id = "";
-    await expect
-      .poll(
-        async () => {
-          const task = (
-            await launched.page.evaluate(() => window.infinitary.tasks.board())
-          ).tasks.find((row) => row.title === title);
-          id = task?.id ?? "";
-          return task?.activity;
-        },
-        { timeout: 45_000 },
-      )
-      .toBe("idle");
-    const detail = await launched.page.evaluate(
-      (taskId) => window.infinitary.tasks.detail(taskId),
-      id,
+    const detail = await reportedTask(
+      launched.page,
+      title,
+      signedIn ? '"conclusion": "cancelled"' : "(sign-in)",
     );
-    const outcome = detail?.outcome ?? "";
-    // The account-level write is kept for the captain's click, never sent.
+    const { id, outcome } = detail;
+    // The account-level write is kept for the captain's click, never sent:
+    // with the sign-in, as an ask on its connection's approval card; without
+    // it, as the crewmate's own write ask.
     const asks = savedWriteAsks(userDataDir, id);
-    expect(asks).toEqual([expect.objectContaining({ method: "POST", path: "/user/keys" })]);
-    expect(asks[0]?.sentAt).toBeUndefined();
+    expect(asks).toHaveLength(1);
+    const kept = asks[0];
+    if (signedIn) {
+      expect(kept).toEqual(expect.objectContaining({ kind: "integration", action: "write" }));
+      expect(JSON.parse(kept?.kind === "integration" ? kept.input : "{}")).toEqual(
+        expect.objectContaining({ method: "POST", path: "/user/keys" }),
+      );
+    } else {
+      expect(kept).toEqual(expect.objectContaining({ method: "POST", path: "/user/keys" }));
+    }
+    expect(kept?.sentAt).toBeUndefined();
     expect(outcome).not.toMatch(/gho_/);
     if (signedIn) {
       const headSha = git("-C", bare, "rev-parse", "refs/heads/main");
@@ -578,7 +568,7 @@ for (const signedIn of [true, false]) {
       expect(outcome).toContain('"status": "queued"');
       expect(outcome).toContain('"status": 202');
       expect(outcome).toContain('"conclusion": "cancelled"');
-      expect(detail?.delivery?.ci).not.toBe("green");
+      expect(detail.delivery?.ci).not.toBe("green");
     } else {
       expect(outcome).toContain("(sign-in)");
       expect(github.requests().some((request) => request.includes("/actions/"))).toBe(false);
@@ -605,27 +595,11 @@ test("a crewmate reads a failed job and downloads measurement evidence with the 
   github.serveWorkflowEvidence(headSha);
   const title = `meterlab ${WORKFLOW_EVIDENCE_MARKER}`;
   await send(launched.page, `${SPAWN_PROMPT_MARKER} ${title}`);
-  let id = "";
-  await expect
-    .poll(
-      async () => {
-        const task = (
-          await launched.page.evaluate(() => window.infinitary.tasks.board())
-        ).tasks.find((row) => row.title === title);
-        id = task?.id ?? "";
-        return task?.activity;
-      },
-      { timeout: 45_000 },
-    )
-    .toBe("idle");
-  const detail = await launched.page.evaluate(
-    (taskId) => window.infinitary.tasks.detail(taskId),
-    id,
-  );
-  expect(detail?.outcome).toContain(STUB_JOB_FAILURE_LINE);
-  expect(detail?.outcome).toContain(headSha);
-  expect(detail?.outcome).toContain('"controlSeconds":88.41,"candidateSeconds":86.41,"pairs":5');
-  expect(detail?.outcome).not.toMatch(/gho_|signed=disposable/);
+  const { id, outcome } = await reportedTask(launched.page, title, STUB_JOB_FAILURE_LINE);
+  expect(outcome).toContain(STUB_JOB_FAILURE_LINE);
+  expect(outcome).toContain(headSha);
+  expect(outcome).toContain('"controlSeconds":88.41,"candidateSeconds":86.41,"pairs":5');
+  expect(outcome).not.toMatch(/gho_|signed=disposable/);
   const row = readSavedData(
     userDataDir,
     (db) =>
@@ -646,7 +620,7 @@ test("a crewmate reads a failed job and downloads measurement evidence with the 
     ]),
   );
   await testInfo.attach("workflow-evidence-transcript", {
-    body: `${detail?.outcome}\n\nRequests:\n${github.requests().join("\n")}`,
+    body: `${outcome}\n\nRequests:\n${github.requests().join("\n")}`,
     contentType: "text/plain",
   });
   expect(
@@ -654,6 +628,86 @@ test("a crewmate reads a failed job and downloads measurement evidence with the 
       .requests()
       .some((request) => request.startsWith("POST /repos/") || request.startsWith("PUT /repos/")),
   ).toBe(false);
+});
+
+/**
+ * Sends a crewmate to read the stand-in's running runs and answers its report, with the
+ * runs the app then watches for it.
+ */
+async function readRunningRuns(title: string): Promise<{ outcome: string; watched: number[] }> {
+  const headSha = git("-C", bare, "rev-parse", "main");
+  const branchOf = () =>
+    readSavedData(
+      userDataDir,
+      (db) =>
+        db.prepare("SELECT branch FROM tasks WHERE title = ?").get(title) as
+          | { branch: string }
+          | undefined,
+    )?.branch ?? "";
+  github.serveWorkflowEvidence(headSha, { ownBranch: branchOf });
+  await send(launched.page, `${SPAWN_PROMPT_MARKER} ${title}`);
+  let id = "";
+  let outcome = "";
+  await expect
+    .poll(
+      async () => {
+        const task = (
+          await launched.page.evaluate(() => window.infinitary.tasks.board())
+        ).tasks.find((row) => row.title === title);
+        id = task?.id ?? "";
+        if (!id) return "";
+        const detail = await launched.page.evaluate(
+          (taskId) => window.infinitary.tasks.detail(taskId),
+          id,
+        );
+        outcome = detail?.outcome ?? "";
+        return outcome;
+      },
+      { timeout: 45_000 },
+    )
+    .toContain("Run 10:");
+  const evidence = readSavedData(
+    userDataDir,
+    (db) =>
+      db
+        .prepare("SELECT evidence_json AS json FROM task_delivery_evidence WHERE task_id = ?")
+        .get(id) as { json: string | null } | undefined,
+  );
+  const watches: { runId: number }[] = JSON.parse(evidence?.json ?? "{}").runWatches ?? [];
+  return { outcome, watched: watches.map((watch) => watch.runId) };
+}
+
+test("a crewmate's short read watches its own running run and leaves the default branch's", async ({
+  browserName: _browserName,
+}, testInfo) => {
+  await arrange({ signedIn: true });
+  const { outcome, watched } = await readRunningRuns(`meterlab ${RUN_WATCH_MARKER}`);
+  const [main, own] = outcome.split("\n\nRun 11: ");
+  expect(main).toContain(
+    "Not watched: this run is on branch main, no branch of this task, and this task did not start it",
+  );
+  expect(own).toContain("The app watches this run for up to 3 hours");
+  expect(watched).toEqual([11]);
+  await testInfo.attach("run-watch-reads", {
+    body: `${outcome}\n\nWatched runs: ${JSON.stringify(watched)}`,
+    contentType: "text/plain",
+  });
+});
+
+test("a crewmate's short read with watch true watches the default branch's running run", async ({
+  browserName: _browserName,
+}, testInfo) => {
+  await arrange({ signedIn: true });
+  const { outcome, watched } = await readRunningRuns(
+    `meterlab ${RUN_WATCH_MARKER} ${RUN_WATCH_ASK}`,
+  );
+  expect(outcome).toContain("The app watches this run for up to 3 hours");
+  expect(outcome).not.toContain("Not watched");
+  expect(watched).toEqual([10]);
+  await testInfo.attach("run-watch-asked", {
+    body: `${outcome}\n\nWatched runs: ${JSON.stringify(watched)}`,
+    contentType: "text/plain",
+  });
 });
 
 test("workflow evidence without the app's GitHub sign-in reports a blocker without contacting GitHub", async ({

@@ -7,6 +7,7 @@ import { claimedPort } from "../helpers/claimedPort";
 import { standInHomeAnnouncements } from "../helpers/dnsSdStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type LaunchedApp, launchApp } from "./launch";
+import { joinByLink } from "./replacedPage";
 
 /**
  * A Mac controlling another finds it again after its address moved (INF-4207
@@ -59,10 +60,7 @@ test("a Mac controlling another finds it at its new address by its announcement,
       env: { INFINITARY_DEVICE_NAME: "MacBook Air", INFINITARY_DNS_SD: announcements.program },
     });
     opened.push(air);
-    // Joining starts the window over, so its answer may never return to this page.
-    await air.page.evaluate((link) => {
-      void window.infinitary.devices.join(link);
-    }, invite.link);
+    await joinByLink(air.page, invite.link);
     const contact = air.page.locator("[data-remote-control]");
     await expect(contact).toHaveAttribute("data-remote-control", "in-reach");
     const devicesBefore = (await pro.page.evaluate(() => window.infinitary.devices.list())).map(
@@ -74,8 +72,12 @@ test("a Mac controlling another finds it at its new address by its announcement,
 
     await test.step("another computer announcing Infinitary is dialed and refused while the home is away", async () => {
       await pro.close();
-      announcements.announce([{ name: "MacBook Pro", at: stranger.at }]);
+      // The other computer announces only once the view says the home is
+      // away: the view says so when its one redial at once fails (docs/view.md,
+      // "Reaching the other Mac"), and a redial that hears an announcement also
+      // looks up its address, about 6 s in all, past this wait.
       await expect(contact).not.toHaveAttribute("data-remote-control", "in-reach");
+      announcements.announce([{ name: "MacBook Pro", at: stranger.at }]);
       await expect.poll(stranger.dialed, { timeout: 60_000 }).toBeGreaterThan(0);
       await expect(contact).not.toHaveAttribute("data-remote-control", "in-reach");
       // Nothing of the other computer is kept as a way to the home.

@@ -2,20 +2,23 @@ import { writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { importChosenFile, inspectPath } from "@core/attachments";
 import type { BrowserViewer } from "@core/browser/browserViews";
+import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
+import { ownKeysHere } from "@core/devices/addressSignIn";
 import { setUpHere, setUpStandIns } from "@core/devices/setUpHere";
+import { systemSsh } from "@core/devices/ssh";
 import {
   saveAllIntoDownloads,
   saveBytesIntoDownloads,
   saveIntoDownloads,
 } from "@core/files/downloadsSave";
 import type { HostCapabilities } from "@core/index";
-import { isAllowedOpenExternalUrl } from "@core/openExternal";
-import { hostPlatform } from "@core/platform";
-import { recordStarPageOpened } from "@core/releaseNotes/starAsk";
+import { opensFromCard } from "@core/openExternal";
+import { hostPlatform, hostSystemVersion } from "@core/platform";
 import { writePrivateFile } from "@core/secrets/custody";
 import { readStandIns } from "@core/standIns";
 import { CHOSEN_FILES_MAX } from "@shared/attachments";
 import { type CardFileSaved, taskFileKey } from "@shared/cardFiles";
+import { CHANGE_PRESSES } from "@shared/changePresses";
 import * as m from "@shared/i18n/messages.generated";
 import {
   CORE_INVOKE_CHANNELS,
@@ -26,16 +29,21 @@ import {
 import { isMoveCommand } from "@shared/keyboard";
 import { STAR_PAGE_URL } from "@shared/releaseTracking";
 import type { ResetAnswer } from "@shared/reset";
-import type { RecognizerClient, RecognizerPlace } from "@shared/voiceRecognizer";
+import { RecognizerError, type RecognizerPlace } from "@shared/voiceRecognizer";
 import {
   app,
   BrowserWindow,
+  clipboard,
   dialog,
   type OpenDialogOptions,
+  screen,
   shell as systemShell,
   type WebContents,
 } from "electron";
 import { copyInWindow, showBrowserMenu } from "../browserMenu";
+import { callsHere } from "../callsHere";
+import { callShare, followCallPage } from "../callsShared";
+import { captorOf, captures } from "../capture";
 import type { CardOverlayHost } from "../cardOverlayWindow";
 import type { FileViews } from "../frames/fileViews";
 import type { FrameMountRegistry } from "../frames/frameMounts";
@@ -45,22 +53,31 @@ import {
   pressMoveKey,
   recordWindowKeys,
   sendQuestionKey,
+  typesInTerminal,
 } from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
+import { leavingWindows } from "../leavingWindows";
 import type { WorkLocalYes } from "../localYesWork";
 import { noticedCard, takeNotifiedCard } from "../notifiedCard";
+import { onPageLeft } from "../pageLeft";
+import { parkedWindow } from "../parkedWindow";
 import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";
 import type { RendererSourceOptions } from "../security/rendererSource";
 import type { Shell } from "../shell";
+import { runLogTail, startDetails } from "../startDetails";
+import { readAdminStep, runAdminStep } from "../view/adminSteps";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
+import type { VoiceHelper } from "../voice/voiceHelper";
 import { controlWindow, windowState } from "../windowControls";
-import { pushWindows } from "../windows";
+import { setWindowSolid } from "../windowMaterial";
+import { pushWindows, refusePressStartingOver } from "../windows";
 import { markDownload } from "./downloadMark";
 import { eventBatch } from "./eventBatch";
 import { pictureFile } from "./pictureSave";
 import { forwardInvoke, handleInvoke } from "./registry";
 import { SavedCardFileStore } from "./savedCardFiles";
+import { openScreenSharing } from "./screenSharing";
 
 /**
  * The Electron transport adapter (daemon study D1). Core-surface channels
@@ -72,6 +89,9 @@ import { SavedCardFileStore } from "./savedCardFiles";
 
 /** A Mac's Sharing settings, where Remote Login is turned on. */
 const SHARING_SETTINGS_URL = "x-apple.systempreferences:com.apple.Sharing-Settings.extension";
+
+/** The desktop app's own window runs in no browser (docs/browser-door.md, "Notifications"). */
+const NO_BROWSER_HERE = { state: "unsupported" } as const;
 
 const announcements = eventBatch((events) => send("inf:events", events));
 
@@ -102,7 +122,12 @@ export type IpcOptions = {
   /** The file viewer's open views (`../frames/fileViews`). */
   fileViews: FileViews;
   /** Where this computer transcribes, asked once per run, and the voice helper that does it there. */
-  voice: { place: () => Promise<RecognizerPlace>; helper: RecognizerClient };
+  voice: {
+    place: () => Promise<RecognizerPlace>;
+    helper: Pick<VoiceHelper, "warmUp" | "transcribe">;
+    /** Keeps a line in the app's voice log. */
+    log: (line: string) => void;
+  };
   /** Reset Infinitary, once the person confirmed it in Settings (./reset/running.ts). */
   reset: (ask?: ResetAsk) => Promise<ResetAnswer>;
   /** The yes of the work this computer runs for another first mate (docs/managed-policy.md, "A yes on this computer"). */
@@ -142,11 +167,23 @@ export function registerIpc(options: IpcOptions): void {
     };
     sender.once("destroyed", gone);
     sender.on("did-navigate", gone);
+    // A page that died is gone as well, even one the app never loads again
+    // (../rendererRecovery.ts): it watches no browser and holds no call.
+    sender.on("render-process-gone", gone);
+    // The overlay's panel leaves as it hides, before it is destroyed: a call it started ends then
+    // (docs/live-voice/in-the-card-overlay.md).
+    onPageLeft(sender, gone);
     const viewer: BrowserViewer = {
       show: (frame) => {
         if (!sender.isDestroyed()) sender.send("inf:browser:frame", frame);
       },
+      hear: (live) => {
+        callsHere.heard(live);
+        if (!sender.isDestroyed()) sender.send("inf:call:live", live);
+      },
       onGone: (listener) => listeners.push(listener),
+      // A window of this program is built with every change its first mate has.
+      changes: CONTRACT_CHANGES.names,
     };
     viewers.set(sender, viewer);
     return viewer;
@@ -154,9 +191,10 @@ export function registerIpc(options: IpcOptions): void {
   for (const channel of CORE_INVOKE_CHANNELS) {
     // What only this program asks of the first mate, such as a held link, never reaches the page.
     if (PROGRAM_ONLY_CHANNELS.has(channel)) continue;
-    forwardInvoke(channel, rendererSource, (name, args, sender) =>
-      shell.dispatch(name, args as unknown[], viewerOf(sender)),
-    );
+    forwardInvoke(channel, rendererSource, (name, args, sender) => {
+      refusePressStartingOver(sender, name);
+      return shell.dispatch(name, args as unknown[], viewerOf(sender));
+    });
   }
 
   handleInvoke("inf:local-yes:work-get", rendererSource, () => workLocalYes.get());
@@ -170,6 +208,14 @@ export function registerIpc(options: IpcOptions): void {
   // What this app is on its Mac, joining another with a pasted link, and
   // leaving it (docs/view.md).
   handleInvoke("inf:devices:this-mac", rendererSource, () => shell.thisMac());
+  handleInvoke("inf:devices:screen-sharing", rendererSource, (_event, computerId) =>
+    openScreenSharing(computerId, {
+      mac: hostPlatform() === "darwin",
+      thisMac: () => shell.thisMac(),
+      addressOf: async (id) => shell.dispatch("inf:devices:screen-address", [id]),
+      open: (url) => host.openExternal(url),
+    }),
+  );
   handleInvoke("inf:devices:local-tailscale:get", rendererSource, () => shell.tailscale.status());
   handleInvoke("inf:devices:local-tailscale:set", rendererSource, (_event, args) =>
     shell.tailscale.setEnabled(args.enabled),
@@ -181,12 +227,20 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:devices:join-at", rendererSource, (_event, address, options) =>
     shell.joinAt(address, options),
   );
+  // The setup of a first mate on another computer (docs/first-launch.md, "Setting it up from here").
+  handleInvoke("inf:devices:set-up-run", rendererSource, () => shell.setUps.read());
+  handleInvoke("inf:devices:set-up-do", rendererSource, (_event, ask) => ({
+    ok: shell.setUps.ask(ask),
+  }));
   handleInvoke("inf:devices:join-held", rendererSource, (_event, choice) => shell.joinHeld(choice));
   // The first mates this computer keeps, each with its link's reach (docs/view.md, "Several first mates").
   handleInvoke("inf:devices:first-mates", rendererSource, () => shell.readFirstMates());
   handleInvoke("inf:devices:show-first-mate", rendererSource, (_event, id) =>
     shell.showFirstMate(id),
   );
+  // Only a browser's page asks its browser; the desktop app has its own notifications.
+  handleInvoke("inf:browsers:notifications-here", rendererSource, () => NO_BROWSER_HERE);
+  handleInvoke("inf:browsers:notify-here", rendererSource, () => NO_BROWSER_HERE);
   handleInvoke("inf:devices:leave", rendererSource, async (_event, id) => {
     await shell.leave(id);
     return { ok: true as const };
@@ -198,7 +252,23 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:devices:reach-at", rendererSource, (_event, address) => shell.reachAt(address));
   // Set up from your first mate's computer, at the first launch (docs/view.md, "Joining").
   // A development or end-to-end run reads its own stand-ins; an installed app reads none.
-  const setUpRead = setUpStandIns(readStandIns(host.app.packaged, process.env));
+  const standIns = readStandIns(host.app.packaged, process.env);
+  const setUpRead = setUpStandIns(standIns);
+  handleInvoke("inf:admin-step:read", rendererSource, (_event, source) =>
+    readAdminStep(shell.adminConnection(), source).catch(() => null),
+  );
+  handleInvoke("inf:admin-step:run", rendererSource, async (_event, offer, password) => {
+    try {
+      const ssh = standIns.ssh ? { program: standIns.ssh, args: [] } : systemSsh();
+      return await runAdminStep(shell.adminConnection(), ssh, offer, password, () =>
+        ownKeysHere(dataDir),
+      );
+    } catch {
+      return "unknown" as const;
+    } finally {
+      password.fill(0);
+    }
+  });
   handleInvoke("inf:devices:set-up-here", rendererSource, (_event, reads) =>
     setUpHere({ ...setUpRead, reads }),
   );
@@ -219,6 +289,12 @@ export function registerIpc(options: IpcOptions): void {
     return { ok: true as const };
   });
 
+  // Try again on the notice of a record a moved first mate left here (docs/devices.md, "The computer it leaves").
+  handleInvoke("inf:devices:set-record-aside", rendererSource, async () => {
+    await shell.setRecordAside();
+    return { ok: true as const };
+  });
+
   // Whether a window holds words not yet sent, until it closes (docs/view.md,
   // "Following the home's version").
   const followedUnsent = new WeakSet<WebContents>();
@@ -230,6 +306,11 @@ export function registerIpc(options: IpcOptions): void {
       sender.once("destroyed", () => shell.windowUnsent(id, false));
     }
     shell.windowUnsent(id, holds);
+    return { ok: true as const };
+  });
+  // What waits in the cards' reply fields of this program's pages (docs/card-authoring.md).
+  handleInvoke("inf:cards:waiting-here", rendererSource, (event, page) => {
+    shell.filesWaiting.say(event.sender, page);
     return { ok: true as const };
   });
   // The size and movement keys chosen by name in command search run their
@@ -266,6 +347,11 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:composer:take-kept", rendererSource, (event) =>
     cardOverlay.panelOf(event.sender) ? null : cardOverlay.drafts.takeKept(),
   );
+  // A window's words go back to be kept (`DraftRelay.keep`); the overlay's own page hands back instead.
+  handleInvoke("inf:composer:keep", rendererSource, (event, draft) => {
+    if (!cardOverlay.panelOf(event.sender)) cardOverlay.drafts.keep(draft);
+    return { ok: true as const };
+  });
   // Taken only from the window the overlay asked (`DraftRelay.lent`).
   handleInvoke("inf:composer:lent", rendererSource, (event, lent) => {
     cardOverlay.drafts.lent(event.sender, lent);
@@ -287,6 +373,21 @@ export function registerIpc(options: IpcOptions): void {
   });
   handleInvoke("inf:overlay:pointer", rendererSource, (event, over) => {
     cardOverlay.pointer(event.sender, over);
+    return { ok: true as const };
+  });
+  // One call in every page of this program (../callShare.ts, docs/live-voice.md).
+  handleInvoke("inf:call:shared", rendererSource, (event) => {
+    followCallPage(event.sender);
+    return callShare.shownTo(event.sender);
+  });
+  handleInvoke("inf:call:share", rendererSource, (event, call) => {
+    followCallPage(event.sender);
+    callShare.tell(event.sender, call);
+    return { ok: true as const };
+  });
+  handleInvoke("inf:call:ask", rendererSource, (event, ask) => {
+    followCallPage(event.sender);
+    callShare.ask(event.sender, ask);
     return { ok: true as const };
   });
   handleInvoke("inf:overlay:shape", rendererSource, (event, boxes) => {
@@ -312,12 +413,21 @@ export function registerIpc(options: IpcOptions): void {
     recordWindowKeys(event.sender, recording);
     return { ok: true as const };
   });
+  handleInvoke("inf:keyboard:terminal", rendererSource, (event, typing) => {
+    typesInTerminal(event.sender, typing);
+    return { ok: true as const };
+  });
 
   // A refusal or a failure leaves a quiet line (docs/ui-plugins.md, "A
   // frame's links"); refusal returns `{ ok: false, refused: true }` so the
-  // window can surface it.
-  handleInvoke("inf:app:open-external", rendererSource, async (_event, url) => {
-    if (!isAllowedOpenExternalUrl(url)) {
+  // window can surface it. Plain http to a name off this computer opens only
+  // when the home's Private sites list covers it (`opensFromCard`).
+  handleInvoke("inf:app:open-external", rendererSource, async (event, url) => {
+    const opens = await opensFromCard(url, async () => {
+      const view = await shell.dispatch("inf:browser:private-sites", [], viewerOf(event.sender));
+      return view.sites;
+    });
+    if (!opens) {
       console.warn(`[infinitary] link ${url}: not opened, it is not an address the app opens`);
       return { ok: false as const, refused: true as const };
     }
@@ -327,14 +437,14 @@ export function registerIpc(options: IpcOptions): void {
       console.warn(`[infinitary] link ${url}: not opened, the system could not open it:`, caught);
       throw caught;
     }
-    // The What's new note's star ask links here: once the person opened the
-    // page, later notes leave the ask out (docs/release-notes.md "The star
-    // ask"). Only this computer's own core keeps it; a window controlling
-    // another computer records nothing there.
-    if (url === STAR_PAGE_URL) {
-      const settings = shell.core()?.services.settings;
-      if (settings) recordStarPageOpened(settings, Date.now());
-    }
+    // The What's new note's star ask and Settings' Community tab link here:
+    // once the person opened the page, later notes leave the ask out
+    // (docs/release-notes.md "The star ask"). The first mate's computer keeps
+    // it; one too old to take it from here, or out of reach, records nothing.
+    if (url === STAR_PAGE_URL)
+      shell.dispatch("inf:star:opened", []).catch((caught: unknown) => {
+        console.warn("[infinitary] the star page's visit was not recorded:", caught);
+      });
     return { ok: true as const };
   });
 
@@ -361,7 +471,28 @@ export function registerIpc(options: IpcOptions): void {
 
   // The notice over a window whose command stopped (docs/run.md, "When the command stops").
   handleInvoke("inf:app:start-here", rendererSource, () => shell.startHere());
+  handleInvoke("inf:app:start-details", rendererSource, async (_event, action) => {
+    const details = shell.commandDetails();
+    if (!details) return false;
+    const system = hostPlatform();
+    // i18n-exempt: OS identifiers in the technical report for maintainers
+    const platform = system === "darwin" ? "macOS" : system === "win32" ? "Windows" : "Linux";
+    const { facts, url } = startDetails(
+      details,
+      host.app.version,
+      `${platform} ${hostSystemVersion() ?? ""}`,
+      process.arch,
+    );
+    if (action === "report") await host.openExternal(url);
+    else {
+      // Beside a run, Electron's userData is the window's separate browser profile.
+      const tail = await runLogTail(dataDir);
+      clipboard.writeText(tail ? `${facts}\n\nrun.log\n${tail}` : facts);
+    }
+    return true;
+  });
   handleInvoke("inf:app:restart-command", rendererSource, () => shell.restartCommand());
+  handleInvoke("inf:app:restart-here", rendererSource, () => shell.restartHere());
   handleInvoke("inf:app:stop-command", rendererSource, () => shell.stopCommand());
   // Only this window's own Reset Infinitary row asks it. On a computer that
   // controls another's first mate, it resets that computer first, then this
@@ -389,9 +520,22 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:window:browser-menu", rendererSource, (event) => showBrowserMenu(event.sender));
   // The card's Copy beside Annotate: the asking window's own copy command.
   handleInvoke("inf:window:copy", rendererSource, (event) => copyInWindow(event.sender));
+  // Window wash at 100%, or Reduce transparency (../windowMaterial.ts).
+  handleInvoke("inf:window:solid", rendererSource, (event, solid) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (win) setWindowSolid(win, solid);
+    return { ok: true as const };
+  });
   handleInvoke("inf:window:state", rendererSource, (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     return win ? windowState(win) : { maximized: false };
+  });
+  // Whether the asking window is parked past a display's edge (../parkedWindow.ts).
+  handleInvoke("inf:window:parked", rendererSource, (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    return win
+      ? parkedWindow(win, screen, app.commandLine.getSwitchValue("ozone-platform"))
+      : { parked: false };
   });
   // Whether someone is at this computer, for the ambient music (../presence.ts).
   handleInvoke("inf:window:presence", rendererSource, () => presenceWatch().presence());
@@ -403,6 +547,12 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:window:fence", rendererSource, (event, token) => {
     announcements.flush();
     if (!event.sender.isDestroyed()) event.sender.send("inf:window:fence", { token });
+    return { ok: true as const };
+  });
+
+  // The window sent what it held as the app quits or shows another first mate (../leavingWindows.ts).
+  handleInvoke("inf:window:left", rendererSource, (event) => {
+    leavingWindows.left(event.sender.id);
     return { ok: true as const };
   });
 
@@ -635,7 +785,11 @@ export function registerIpc(options: IpcOptions): void {
   };
   handleInvoke("inf:frames:mount", rendererSource, async (event, request) => {
     const mount =
-      request.kind === "panel" ? await frameMounts.mountPanel(request) : frameMounts.mount(request);
+      request.kind === "panel"
+        ? await frameMounts.mountPanel(request)
+        : request.kind === "card"
+          ? await frameMounts.mountCard(request)
+          : frameMounts.mount(request);
     if ("mountId" in mount) heldBy(event.sender, mount.mountId);
     return mount;
   });
@@ -650,12 +804,19 @@ export function registerIpc(options: IpcOptions): void {
 
   handleInvoke("inf:frames:focused", rendererSource, (event) => focusedFrameName(event.sender));
 
+  // A card's camera and microphone, opened by the window whose Allow was pressed (../capture.ts).
+  handleInvoke("inf:capture:begin", rendererSource, (event, kinds) =>
+    captures.begin(event.sender, captorOf(event.sender), kinds),
+  );
+  handleInvoke("inf:capture:end", rendererSource, (event) => {
+    captures.end(event.sender);
+    return { ok: true as const };
+  });
+
   // Whether macOS lets this app use the microphone, for the line under the
-  // input (docs/composer.md, "Voice"); reading it never asks. Voice stays
-  // on the Mac that holds Firstmate (docs/view.md), whose first ask with
-  // dictation on records the first hold to talk.
+  // input (docs/composer.md, "Voice"); reading it never asks. Only the
+  // speaking computer remembers the first hold with dictation on.
   handleInvoke("inf:voice:mic-access", rendererSource, () => {
-    // The first mate records it, for its own window and the one opened beside it.
     if (shell.dictationEnabled())
       void shell.dispatch("inf:voice:primed", []).catch(() => {
         // Asked again with the next reading.
@@ -675,11 +836,23 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:voice:recognizer", rendererSource, async () => ({
     where: await voice.place(),
   }));
+  handleInvoke("inf:voice:window-failure", rendererSource, (_event, failure) => {
+    // i18n-exempt: a voice log line, never shown to a person
+    voice.log(`The window's ${failure.request} failed: ${failure.message}`);
+    return { ok: true as const };
+  });
   handleInvoke("inf:voice:warm-up", rendererSource, async () => {
     await voice.helper.warmUp();
     return { ok: true as const };
   });
-  handleInvoke("inf:voice:transcribe", rendererSource, async (_event, audio) => ({
-    text: await voice.helper.transcribe(audio),
-  }));
+  handleInvoke("inf:voice:transcribe", rendererSource, async (_event, audio) => {
+    try {
+      return { text: await voice.helper.transcribe(audio) };
+    } catch (error) {
+      // A reason the window words itself crosses as a typed answer, since an
+      // invoke's rejection reaches the window as words alone.
+      if (error instanceof RecognizerError && error.failure) return { failure: error.failure };
+      throw error;
+    }
+  });
 }

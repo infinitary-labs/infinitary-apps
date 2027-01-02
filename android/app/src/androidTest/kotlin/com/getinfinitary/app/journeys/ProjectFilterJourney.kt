@@ -1,11 +1,9 @@
 package com.getinfinitary.app.journeys
 
-import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
-import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiObject2
 import com.getinfinitary.kit.PhoneMessages
 import org.json.JSONObject
@@ -22,17 +20,24 @@ import java.util.regex.Pattern
  * project; a relaunch keeps the focus; after the ×, a message carries none and a relaunch keeps every project shown;
  * Ctrl-Shift-P opens the sheet on the checked row, the arrows and Enter pick, and Escape closes it with no pick.
  *
+ * INF-12223's phone piece, the captain's "when i use the project filter control at the top, only related panels would
+ * show": under the focus a panel set to other projects leaves the Panels tab and one on All projects stays and hears the
+ * project; All projects brings the first back in its place with its fold; a tab left with no panel gives way to Home, or
+ * to Tasks beside a wide screen's Home.
+ *
  * Data: three projects (tests/helpers/phoneProjectFilter.ts), each with its tasks, a tag and an Activity line, and one
- * task in south-pier waiting on the captain.
+ * task in south-pier waiting on the captain; the Panels fixture that reads the board on All projects, and a runbook's
+ * reading panel set to show only in south-pier.
  * Completion: the focus narrows every tab, travels with a message and a relaunch, and the keys pick as the taps do.
- * The iPhone's Panels tab (a later phase here) and its crewmate light on Home, which the Android scene publishes no node
- * for, are not checked.
+ * The iPhone's crewmate light on Home, which the Android scene publishes no node for, is not checked.
  */
 @RunWith(AndroidJUnit4::class)
-class ProjectFilterJourney : Journey() {
+class ProjectFilterJourney : TalkJourney() {
     // Facts no later step stands on are gathered and failed together at the end, as XCTest goes on past a failed
     // XCTAssert, so one run shows every fact the app misses.
     private val problems = mutableListOf<String>()
+    private val tally = "phone-tally"
+    private val desk = "phone-desk-reading"
 
     @Test fun narrowsEveryTabToOneProject() {
         try {
@@ -46,8 +51,10 @@ class ProjectFilterJourney : Journey() {
     }
 
     private fun checkFilter() {
-        launchFresh()
-        join()
+        launchJoined()
+        // Read before south-pier's card arrives, the join card keeps the front of Home, so the new card waits with its
+        // notice up. With both unread, whichever the row drew first took the front, and only some runs had the notice.
+        home("seen-wait", body = JOIN_CARD)
         val fixture = home("project-filter-fixture")
         val projects = fixture.getJSONArray("projects")
         assertEquals("$fixture", 3, projects.length())
@@ -55,10 +62,25 @@ class ProjectFilterJourney : Journey() {
         val north = field(0, "id")
         val northName = field(0, "name")
         val messages = fixture.getJSONObject("messages")
+        home("panel-seed")
+        home("panel-runbook-on")
+        home("project-filter-panels-south")
 
         requireVisible(By.res("project-filter"), "Two projects or more: Filter shows", 20_000)
         requireAbsent(By.res("focus-row"), "All projects: no focus row")
         picture("1-all-projects")
+
+        // At All projects both panels show. An open panel fills a small screen, so the column is compared folded, where
+        // every title is in view and one that is missing has left, not scrolled away. The south-pier panel stays folded.
+        requireVisible(By.res(tabRes("panels")), "the Panels tab", 30_000)
+        tab("panels")
+        dismissNotice()
+        setFold(tally, "folded")
+        setFold(desk, "folded")
+        val before = titles()
+        expect(before.toSet() == setOf(tally, desk), "At All projects both panels show: $before")
+        setFold(tally, "open")
+        tab("home")
 
         // A pick applies at once and closes the sheet. A small screen shows the sheet's first rows alone, so the rows
         // are read down the sheet, and the sheet opens again at its top for the pick.
@@ -69,7 +91,7 @@ class ProjectFilterJourney : Journey() {
         for (index in 0..2) sheetRow(By.res("filter-${field(index, "id")}"), "the Filter sheet's ${field(index, "name")} row")
         closeByBack()
         tap(By.res("project-filter"))
-        sheetRow(row, "the Filter sheet's $northName row").click()
+        sheetRow(row, "the Filter sheet's $northName row").tapWhenStill()
         requireGone(row, "A pick closes the sheet")
         focused(northName, 1)
         picture("3-home-focused")
@@ -82,10 +104,17 @@ class ProjectFilterJourney : Journey() {
         requireVisible(By.res("focus-row"), "The focus row shows on every tab")
         picture("5-activity-focused")
         // The pill opens Filter on the focused project's checked row.
-        pill(northName).click()
+        pill(northName).tapWhenStill()
         requireVisible(By.res("filter-sheet"), "The pill opens Filter")
         expect(sheetRow(row, "the Filter sheet's $northName row").let { it.isChecked || it.isSelected }, "The focused project is the checked row")
         closeByBack()
+
+        tab("panels")
+        requireWordsOnPage("Focused on $north", "A panel on All projects hears the phone's project", 60_000)
+        setFold(tally, "folded")
+        // Taken before the check, so a run without the rule keeps the picture of Panels it fails on.
+        picture("7-panels-focused")
+        expect(titles() == listOf(tally), "Under north-pier the panel set to south-pier leaves and the one on All projects stays: ${titles()}")
 
         // A message written while focused carries the project.
         tab("home")
@@ -100,6 +129,12 @@ class ProjectFilterJourney : Journey() {
         // The × shows every project.
         tap(By.res("focus-clear"))
         requireGone(By.res("focus-row"), "The × shows every project")
+        tab("panels")
+        requireVisible(title(desk), "All projects brings the south-pier panel back", 60_000)
+        picture("8-panels-all-projects")
+        expect(stateOf("panel-header-$desk") == "folded", "It comes back with its fold: ${stateOf("panel-header-$desk")}")
+        expect(titles() == before, "It comes back in its place: ${titles()}, not $before")
+        setFold(tally, "open")
         tab("tasks")
         requireVisible(By.res("task-project-filter-spr-0"), "All projects lists south-pier's task")
         // At All projects a message carries no project, and a relaunch keeps every project shown.
@@ -112,6 +147,8 @@ class ProjectFilterJourney : Journey() {
         requireAbsent(By.res("focus-row"), "No focus row after a relaunch at All projects")
         tab("tasks")
         requireVisible(By.res("task-project-filter-spr-0"), "Tasks lists every project after the relaunch")
+        tab("panels")
+        requireWordsOnPage("Every project", "At All projects the panel hears no project", 60_000)
         tab("home")
 
         // From the keyboard: Ctrl-Shift-P opens the sheet on the checked row, Escape closes it, and the arrows and Enter
@@ -140,6 +177,36 @@ class ProjectFilterJourney : Journey() {
         expect(focusedName()?.startsWith(order[1]) == true, "The sheet opens on the checked row, ${order[0]}, so Down picks ${order[1]}")
         tap(By.res("focus-clear"))
         requireGone(By.res("focus-row"), "The × shows every project")
+
+        // With both panels set to south-pier, a pick of north-pier on Panels leaves the tab with none. The computer changes
+        // the panels' projects after the relaunches above, so the window that replaced another must still hear it.
+        home("project-filter-panels-all-south")
+        tab("panels")
+        requireVisible(title(tally), "At All projects the panels show", 20_000)
+        pickInFilter(north)
+        val panels = By.res(tabRes("panels"))
+        val left = waitForGone(panels)
+        CardNodes.awaitSettled()
+        picture("9-no-panel-focused")
+        requireThat(left, "No panel shows in north-pier, so the tab leaves")
+        val instead = if (isWide()) "sidebar-tab-tasks" else "tab-home"
+        requireSoon("The Panels tab gives way to $instead") { device.findObject(By.res(instead))?.let { it.isChecked || it.isSelected } == true }
+        tap(By.res("focus-clear"))
+        requireVisible(panels, "All projects brings the Panels tab back", 20_000)
+    }
+
+    private fun title(panel: String): BySelector = By.res("panel-header-$panel")
+
+    /** The panels whose titles show in the column, top to bottom. */
+    private fun titles(): List<String> = device.findObjects(By.res(Pattern.compile("panel-header-.+")))
+        .sortedBy { it.visibleBounds.top }.map { it.resourceName.removePrefix("panel-header-") }
+
+    /** Folds or opens a panel by its title, as `folded` or `open`. */
+    private fun setFold(panel: String, fold: String) {
+        val stands = eventually("$panel's title states its fold", 60_000) { stateOf("panel-header-$panel") }
+        if (stands != fold) tap(title(panel))
+        requireSoon("$panel is $fold") { stateOf("panel-header-$panel") == fold }
+        CardNodes.awaitSettled()
     }
 
     /** The focus row under the bar names `name` and how many tasks wait on the captain in other projects. */
@@ -154,11 +221,10 @@ class ProjectFilterJourney : Journey() {
     private fun narrowed() {
         tab("tasks")
         requireVisible(By.res("tasks-list"), "the task list")
-        dismissNotice()
         requireAbsent(By.res("task-project-filter-spr-0"), "The task waiting in south-pier leaves")
         tap(By.res("tasks-search-open"))
         requireVisible(By.res("tasks-search"), "the search field")
-        if (!waitUntil { tagChipNamed("pilings") }) fail("The tag row offers north-pier's tag\n${dump()}")
+        if (!CardNodes.waitUntil(WAIT_MS) { tagChipNamed("pilings") }) fail("The tag row offers north-pier's tag\n${dump()}")
         expect(!tagChipNamed("lamps"), "The tag row leaves out south-pier's tag")
         expect(!tagChipNamed("tables"), "The tag row leaves out tide-tables' tag")
         // Words open every group, so a folded Backlog shows its rows; every title holds "the".
@@ -172,11 +238,13 @@ class ProjectFilterJourney : Journey() {
     }
 
     /**
-     * A card that arrived while Tasks was shown floats its notice over the top of the list, where the search button
-     * sits: a tap there opens the card on Home. A person swipes it away first, as it is dismissed by a swipe aside or up.
+     * South-pier's unread card floats its notice over the top of every tab but Home, where the first panel's title sits:
+     * a tap there opens the card on Home. A person swipes it away first, as it is dismissed by a swipe aside or up. A wide
+     * window counts the card beside its pager and raises none.
      */
     private fun dismissNotice() {
-        val notice = waitFor(By.res("phone-notice"), 2_000) ?: return
+        if (isWide()) return
+        val notice = requireVisible(By.res("phone-notice"), "the notice of south-pier's unread card")
         // A fling's few quick events can end before the drag passes the touch slop, which the app reads as a press. A
         // slow drag sideways, many small steps across the notice, always passes it and the 60 dp the app asks to dismiss.
         val bounds = notice.visibleBounds
@@ -205,7 +273,7 @@ class ProjectFilterJourney : Journey() {
     private fun openFilterByKeys() {
         press(KeyEvent.KEYCODE_P, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON or KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON)
         requireVisible(By.res("filter-all"), "Ctrl-Shift-P opens Filter")
-        device.waitForIdle()
+        CardNodes.awaitSettled()
     }
 
     /**
@@ -230,29 +298,6 @@ class ProjectFilterJourney : Journey() {
     }
 
     /**
-     * A row of the open Filter sheet, scrolled to as a person scrolls down it. Only downward: a swipe down at the
-     * sheet's top would drag the sheet closed.
-     */
-    private fun sheetRow(selector: BySelector, why: String): UiObject2 {
-        repeat(SHEET_SCROLLS) {
-            waitFor(selector, 1_000)?.let { return it }
-            scrollSheet()
-        }
-        return requireVisible(selector, why)
-    }
-
-    /**
-     * Moves the open Filter sheet a step down its rows, as a person's quick swipe up does: it first raises a half-open
-     * sheet, then scrolls its rows. A fling, since Material's half-open sheet settles back after a drag that stops
-     * short of halfway before it lets go, and UiAutomator's scroll is such a drag. The swipe starts a quarter of the
-     * sheet above its bottom edge: from UiAutomator's default tenth, a small screen's sheet starts it in the system's
-     * gesture strip, which sends the app to the launcher.
-     */
-    private fun scrollSheet() {
-        waitFor(By.res("filter-sheet"), 1_000)?.apply { setGestureMarginPercentage(0.25f) }?.fling(Direction.DOWN)
-    }
-
-    /**
      * Closes the sheet with Back as a person does. Material's sheet, once raised past half, lowers to half on the first
      * Back and closes on the next; a sheet still open after the second is the failure.
      */
@@ -272,20 +317,11 @@ class ProjectFilterJourney : Journey() {
 
     private fun press(key: Int, meta: Int = 0) {
         device.pressKeyCode(key, meta)
-        device.waitForIdle()
+        CardNodes.awaitSettled()
     }
 
     private fun requireGone(selector: BySelector, why: String) {
         if (!waitForGone(selector)) fail("$why\n${dump()}")
-    }
-
-    private fun waitUntil(timeout: Long = WAIT_MS, fact: () -> Boolean): Boolean {
-        val deadline = SystemClock.uptimeMillis() + timeout
-        while (SystemClock.uptimeMillis() < deadline) {
-            if (runCatching(fact).getOrDefault(false)) return true
-            SystemClock.sleep(200)
-        }
-        return false
     }
 
     private fun expect(fact: Boolean, why: String) {
@@ -293,7 +329,6 @@ class ProjectFilterJourney : Journey() {
     }
 
     private companion object {
-        const val SHEET_SCROLLS = 6
         const val SWIPE_STEPS = 40
     }
 }

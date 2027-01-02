@@ -97,15 +97,21 @@ struct PhoneConversationSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker(PhoneMessages.shellConversationShow(), selection: $model.show) {
-                    Text(PhoneMessages.shellConversationEverything()).tag(PhoneConversationModel.Show.everything)
-                    Text(PhoneMessages.shellConversationCards()).tag(PhoneConversationModel.Show.cards)
-                }.pickerStyle(.segmented).labelsHidden()
+                PhoneSegmentedControl(name: PhoneMessages.shellConversationShow(),
+                                      choices: [PhoneMessages.shellConversationEverything(), PhoneMessages.shellConversationCards()],
+                                      selected: model.show == .everything ? 0 : 1) { model.show = $0 == 0 ? .everything : .cards }
                     .padding(.horizontal, PhoneTheme.space4).padding(.bottom, PhoneTheme.space2)
                     .accessibilityIdentifier("conversation-show")
                 switch model.show {
                 case .everything: everything
                 case .cards: cards
+                }
+                // Home's own notice is under this sheet, so why a tile's card did not come is said here.
+                if let notice = session.changeNotice {
+                    Text(notice.words).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, PhoneTheme.space5).padding(.vertical, PhoneTheme.space3)
+                        .accessibilityIdentifier("conversation-change-notice")
                 }
             }
             .phoneTitle(PhoneMessages.shellConversationHeading())
@@ -120,29 +126,37 @@ struct PhoneConversationSheet: View {
         .phoneSheetSurface()
         .onAppear {
             pending = landing
-            position = landing ?? model.place ?? model.shown(session.lastTurn).first?.id
+            position = landing.map { PhoneConversation.drawnUnder($0, in: shown) } ?? model.place ?? shown.first?.id
         }
         .onDisappear { model.place = position }
         // Read on opening, again whenever the newest rounds changed or the project focus moved, once the computer is
         // back in reach after a read that could not finish, and for a reading the composer started afresh while the
         // sheet stayed up.
         .task(id: ReadKey(revision: session.conversationRevision, focus: session.conversationFocus,
-                          inReach: session.contact == "in-reach", model: ObjectIdentifier(model))) {
-            await model.readNewest(session)
-            if let pending { await model.reach(pending, session) }
+                          model: ObjectIdentifier(model))) {
+            await session.follow {
+                await model.readNewest(session)
+                if let pending, PhoneConversation.drawnUnder(pending, in: shown) == pending, !shown.contains(where: { $0.id == pending }) {
+                    await model.reach(pending, session)
+                }
+            }
         }
     }
 
     private struct ReadKey: Equatable {
         let revision: Int
         let focus: String?
-        let inReach: Bool
         let model: ObjectIdentifier
     }
 
+    /// What Everything draws, newest first: the record's rounds, each turn of a call as one with its live words.
+    private var shown: [PhoneShownRound] {
+        PhoneConversation.shown(model.shown(session.lastTurn), turns: session.call.turns)
+    }
+
     private var everything: some View {
-        let rounds = model.shown(session.lastTurn)
-        let newestMessage = rounds.first(where: \.sentAsMessage)?.id
+        let rounds = shown
+        let newestMessage = rounds.first { $0.parts.contains(where: \.sentAsMessage) }?.id
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: PhoneTheme.space4) {
                 if model.partial {
@@ -163,9 +177,9 @@ struct PhoneConversationSheet: View {
                 let oldestFirst = Array(rounds.reversed())
                 ForEach(Array(oldestFirst.enumerated()), id: \.element.id) { index, round in
                     let before = index > 0 ? oldestFirst[index - 1] : nil
-                    PhoneConversationRoundView(round: round, before: before,
+                    PhoneConversationRoundView(shown: round, before: before,
                                                working: session.firstmateBusy && round.id == newestMessage,
-                                               openCard: openCard)
+                                               session: session, openCard: openCard)
                         .id(round.id)
                 }
             }
@@ -175,8 +189,10 @@ struct PhoneConversationSheet: View {
         .defaultScrollAnchor(.bottom)
         .scrollPosition(id: $position, anchor: .center)
         .onChange(of: rounds.map(\.id)) { _, ids in
-            guard let pending, ids.contains(pending) else { return }
-            position = pending; self.pending = nil
+            guard let pending else { return }
+            let drawn = PhoneConversation.drawnUnder(pending, in: rounds)
+            guard ids.contains(drawn) else { return }
+            position = drawn; self.pending = nil
         }
         .accessibilityIdentifier("conversation-scroll")
     }
@@ -194,7 +210,8 @@ struct PhoneConversationSheet: View {
                     section(PhoneMessages.shellConversationWaitingOnYou(), id: "waiting") {
                         ForEach(waiting) { card in
                             PhoneConversationTile(id: card.id, title: card.title,
-                                                  presentation: PhoneConversation.presentation(card), taskKey: nil, open: openCard)
+                                                  presentation: PhoneConversation.presentation(card), taskKey: nil,
+                                                  working: session.bringing.contains(card.id), open: openCard)
                             Text(PhoneConversationTime.when(card.value["createdAt"].numeric ?? 0))
                                 .font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                         }
@@ -204,8 +221,9 @@ struct PhoneConversationSheet: View {
                     section(PhoneMessages.shellConversationAnswered(), id: "answered") {
                         ForEach(answered, id: \.card.id) { answered in
                             PhoneConversationTile(id: answered.card.id, title: answered.card.title,
-                                                  presentation: answered.card.presentation, taskKey: answered.card.taskKey, open: openCard)
-                            Text("\(answered.round.kind == .choice ? PhoneMessages.shellConversationYouChose(label: answered.round.you) : PhoneMessages.shellConversationYouReplied(words: answered.round.cue)) · \(PhoneConversationTime.when(answered.at))")
+                                                  presentation: answered.card.presentation, taskKey: answered.card.taskKey,
+                                                  working: session.bringing.contains(answered.card.id), open: openCard)
+                            Text("\(answered.round.kind == .choice ? PhoneMessages.shellConversationYouChose(label: answered.round.you) : PhoneMessages.shellConversationYouReplied(words: answered.round.cue))\(PhoneWords.factGap)\(PhoneConversationTime.when(answered.at))")
                                 .font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted).lineLimit(2)
                         }
                     }
@@ -217,7 +235,7 @@ struct PhoneConversationSheet: View {
 
     private func section<Rows: View>(_ title: String, id: String, @ViewBuilder rows: () -> Rows) -> some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
-            Text(title.uppercased()).font(PhoneFont.label).tracking(PhoneFont.labelTracking).foregroundStyle(PhoneTheme.muted)
+            Text(title).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                 .accessibilityAddTraits(.isHeader)
             rows()
         }
@@ -249,77 +267,112 @@ enum PhoneConversationTime {
 }
 
 /// One round in Everything, as the desktop draws it: a day mark where the day changes, the time where the minute
-/// changes, a card's tile before an act on it, the captain's words in the bubble and what came back under them.
+/// changes, a card's tile before an act on it, the captain's words in the bubble and what came back under them. A call's
+/// turn is one bubble of all it asked and every answer the record keeps, else its live line.
 private struct PhoneConversationRoundView: View {
-    let round: PhoneConversationRound
-    let before: PhoneConversationRound?
+    let shown: PhoneShownRound
+    let before: PhoneShownRound?
     let working: Bool
+    let session: ReadOnlySession
     let openCard: (String) -> Void
     @State private var showsReplaced = false
 
     var body: some View {
-        let newDay = round.at > 0 && (before.map { !PhoneConversationTime.sameDay($0.at, round.at) } ?? true)
-        let newTime = round.at > 0 && (newDay || PhoneConversationTime.time(before?.at ?? 0) != PhoneConversationTime.time(round.at))
+        let newDay = shown.at > 0 && (before.map { !PhoneConversationTime.sameDay($0.at, shown.at) } ?? true)
+        let newTime = shown.at > 0 && (newDay || PhoneConversationTime.time(before?.at ?? 0) != PhoneConversationTime.time(shown.at))
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             if newDay {
                 HStack(spacing: PhoneTheme.space3) {
                     Rectangle().fill(PhoneTheme.line).frame(height: 1)
-                    Text(PhoneConversationTime.day(round.at)).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted).fixedSize()
+                    Text(PhoneConversationTime.day(shown.at)).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted).fixedSize()
                     Rectangle().fill(PhoneTheme.line).frame(height: 1)
                 }.padding(.vertical, PhoneTheme.space2).accessibilityAddTraits(.isHeader)
             }
             if newTime {
-                Text(PhoneConversationTime.time(round.at)).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+                Text(PhoneConversationTime.time(shown.at)).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
                     .frame(maxWidth: .infinity)
             }
-            if let card = round.card {
-                PhoneConversationTile(id: card.id, title: card.title, presentation: card.presentation, taskKey: card.taskKey, open: openCard)
-            }
-            you
-            if let answer = round.answer {
-                mate(answer.text, problem: false, crewmate: answer.who == "crewmate")
-            } else if let reply = round.reply {
-                mate(reply.whole, problem: reply.problem == true, crewmate: false)
-            } else if working {
-                mate(nil, problem: false, crewmate: false)
-            }
+            if shown.isTurn { turn } else if let round = shown.round { recorded(round) }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("conversation-round-\(round.id)")
+        .accessibilityIdentifier("conversation-round-\(shown.id)")
     }
 
-    private var you: some View {
+    @ViewBuilder
+    private func recorded(_ round: PhoneConversationRound) -> some View {
+        if let card = round.card {
+            PhoneConversationTile(id: card.id, title: card.title, presentation: card.presentation, taskKey: card.taskKey,
+                                  working: session.bringing.contains(card.id), open: openCard)
+        }
         // A message that sent only pictures or files shows its rows alone, as on the Mac; the strip keeps its cue.
         let rowsOnly = round.kind != .choice && round.shown.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && (round.sent != nil || !round.files.isEmpty)
-        let words = round.kind == .choice ? PhoneMessages.shellConversationChose(label: round.you)
-            : round.cue
+        you(rowsOnly ? nil : Text(round.kind == .choice ? PhoneMessages.shellConversationChose(label: round.you) : round.cue),
+            round: round, spoken: round.spoken)
+        if let answer = round.answer {
+            mate(answer.text, problem: false, crewmate: answer.who == "crewmate", working: working)
+        } else if let reply = round.reply {
+            mate(reply.whole, problem: reply.problem == true, crewmate: false, working: working, tryAgain: round.waitsAsk)
+        } else if working {
+            mate(nil, problem: false, crewmate: false, working: true)
+        }
+    }
+
+    @ViewBuilder
+    private var turn: some View {
+        let words = shown.words
+        let answered = shown.standing.filter { $0.reply != nil }
+        let replies = answered.compactMap(\.reply)
+        let busy = working || shown.live?.turn.working == true
+        if words?.text.isEmpty != true || shown.live?.heard == true {
+            you(words.map { $0.text.isEmpty ? Text(verbatim: " ") : Text($0.parts.inked) }
+                    ?? Text(shown.standing.map(\.cue).joined(separator: " ")),
+                round: shown.round, spoken: true, hearing: words?.text.isEmpty == true && shown.live?.turn.hearing == true)
+        }
+        ForEach(replies.indices, id: \.self) { index in
+            mate(replies[index].whole, problem: replies[index].problem == true, crewmate: false, working: busy && index == replies.count - 1,
+                 tryAgain: answered[index].waitsAsk)
+        }
+        if replies.isEmpty {
+            switch shown.live.flatMap(PhoneCallTurns.line) {
+            case .answer(let text), .said(let text, _): mate(text, problem: false, crewmate: false, working: working)
+            case .working, nil: if busy { mate(nil, problem: false, crewmate: false, working: true) }
+            }
+        }
+    }
+
+    /// The captain's bubble; `round` is what the record holds of it, nil while only the call does.
+    private func you(_ words: Text?, round: PhoneConversationRound?, spoken: Bool, hearing: Bool = false) -> some View {
+        let struck = round?.takenBack == true
         return BubbleColumn {
             VStack(alignment: .trailing, spacing: 4) {
-                if round.through {
-                    Text(PhoneMessages.shellLastTurnFromCommand(command: "infinitary-axi")).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted) // i18n-exempt: the command's own name
+                if round?.through == true {
+                    Text(PhoneMessages.shellLastTurnFromCommand(command: "infinitary-axi")).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted) // i18n-exempt: the command's own name
                 }
                 // A message taken back reads Reverted before its struck bubble, as on the strip and the Mac.
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    if round.takenBack {
+                    if struck {
                         Text(PhoneMessages.shellLastTurnReverted()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                             .fixedSize().accessibilityIdentifier("conversation-reverted")
                     }
-                    if !rowsOnly {
-                        Text(words).font(PhoneFont.callout).strikethrough(round.takenBack)
-                            .foregroundStyle(round.takenBack ? PhoneTheme.muted : PhoneTheme.text).textSelection(.enabled)
+                    if let words {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            if spoken { PhoneSpokenMark(hearing: hearing ? session.call : nil) }
+                            words.font(PhoneFont.callout).strikethrough(struck)
+                                .foregroundStyle(struck ? PhoneTheme.muted : PhoneTheme.text).textSelection(.enabled)
+                                .accessibilityIdentifier("conversation-you")
+                        }
                             .padding(.vertical, 6).padding(.horizontal, 12)
-                            .background(PhoneTheme.text.opacity(round.takenBack ? 0.04 : 0.1), in: PhoneConversationBubble())
-                            .accessibilityIdentifier("conversation-you")
+                            .background(PhoneTheme.text.opacity(struck ? 0.04 : 0.1), in: PhoneConversationBubble())
                     }
                 }
-                PhoneSentRows(sent: round.sent, files: round.files)
+                if let round { PhoneSentRows(sent: round.sent, files: round.files) }
                 // A replacement folds the words it replaced under Edited. A DisclosureGroup is not used: it
                 // starts unfolded in this list and lends its identifier to the words it folds.
-                if let replaced = round.replaces {
+                if let replaced = round?.replaces {
                     Button { showsReplaced.toggle() } label: {
                         HStack(spacing: 4) {
-                            Text(PhoneMessages.shellConversationEdited()).font(PhoneFont.micro)
+                            Text(PhoneMessages.shellConversationEdited()).font(PhoneFont.caption)
                             Image(systemName: showsReplaced ? "chevron.up" : "chevron.down").font(PhoneFont.micro)
                         }.foregroundStyle(PhoneTheme.muted)
                     }.buttonStyle(.plain).accessibilityIdentifier("conversation-edited")
@@ -333,17 +386,21 @@ private struct PhoneConversationRoundView: View {
         }
     }
 
-    private func mate(_ words: String?, problem: Bool, crewmate: Bool) -> some View {
+    private func mate(_ words: String?, problem: Bool, crewmate: Bool, working: Bool, tryAgain: String? = nil) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2) {
             if crewmate {
-                Text(PhoneMessages.shellConversationCrewmate()).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
+                Text(PhoneMessages.shellConversationCrewmate()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
             } else {
                 MateMark(working: working, still: false).frame(width: 16, height: 16).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 3 }
             }
-            Text(words ?? PhoneMessages.phoneComposerWorking()).font(PhoneFont.callout)
+            Text(words ?? (session.firstmateTurn?.isStopping == true ? PhoneMessages.shellInterrupting() : PhoneMessages.phoneComposerWorking())).font(PhoneFont.callout)
                 .foregroundStyle(words == nil ? PhoneTheme.muted : problem ? PhoneTheme.danger : PhoneTheme.text)
-                .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+                .textSelection(.enabled).frame(maxWidth: tryAgain == nil ? .infinity : nil, alignment: .leading)
                 .accessibilityIdentifier("conversation-words")
+            if let tryAgain {
+                PhoneTryAgain(session: session, ask: tryAgain).font(PhoneFont.callout)
+                Spacer(minLength: 0)
+            }
         }
     }
 }
@@ -361,6 +418,8 @@ struct PhoneConversationTile: View {
     let title: String
     let presentation: String
     let taskKey: String?
+    /// The computer is bringing this card forward.
+    let working: Bool
     let open: (String) -> Void
 
     var body: some View {
@@ -369,6 +428,7 @@ struct PhoneConversationTile: View {
                 chip
                 Text(title).font(PhoneFont.callout).foregroundStyle(PhoneTheme.text).lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                if working { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneComposerWorking()) }
                 if let taskKey { Text(taskKey).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted) }
             }
             .padding(.horizontal, PhoneTheme.space3).padding(.vertical, PhoneTheme.space2).frame(minHeight: 44)
@@ -383,7 +443,7 @@ struct PhoneConversationTile: View {
             : presentation == "attention" ? PhoneMessages.uiCardKindAttention() : PhoneMessages.uiCardKindNote()
         return HStack(spacing: 4) {
             Circle().fill(tone).frame(width: 6, height: 6)
-            Text(words).font(PhoneFont.micro).foregroundStyle(tone)
+            Text(words).font(PhoneFont.caption).foregroundStyle(tone)
         }
         .padding(.horizontal, 6).padding(.vertical, 2)
         .overlay { Capsule().strokeBorder(tone.opacity(0.4)) }

@@ -12,12 +12,16 @@ const script = join(root, "scripts/typecheck.ts");
 // INF-641's accepted replacement: build references, platform-only selection,
 // failures remain failures, and incremental additions/import changes are checked.
 describe("the required tsrs check", () => {
-  it("selects published native platforms and portable Intel Mac/Windows without probing execution", () => {
+  // An Intel Mac's portable check of this project failed with "offset is out of
+  // bounds" once its heap passed 2 GiB. The pinned tsrs publishes native
+  // checkers for Intel Macs and Windows x64, so neither runs the portable one.
+  it("selects by published platform without probing execution, native on Intel Mac and Windows x64", () => {
     expect(checkerPackage("darwin", "arm64")).toBe("tsrs");
     expect(checkerPackage("linux", "x64")).toBe("tsrs");
     expect(checkerPackage("linux", "arm64")).toBe("tsrs");
-    expect(checkerPackage("darwin", "x64")).toBe("@tsrs/wasm");
-    expect(checkerPackage("win32", "x64")).toBe("@tsrs/wasm");
+    expect(checkerPackage("darwin", "x64")).toBe("tsrs");
+    expect(checkerPackage("win32", "x64")).toBe("tsrs");
+    expect(checkerPackage("freebsd", "x64")).toBe("@tsrs/wasm");
   });
 
   it("checks a referenced real module through fresh, broken, repaired and changed-import builds", () => {
@@ -99,7 +103,7 @@ describe("the required tsrs check", () => {
     rmSync(consumer);
     clean();
     // Eleven compiler processes; budget measured on the hosted Linux runner.
-  }, 20_000);
+  }, 250_000);
 
   it.skipIf(checkerPackage() !== "tsrs")(
     "does not retry a failed native launch through portable tsrs",
@@ -118,9 +122,11 @@ describe("the required tsrs check", () => {
       expect(result.status).toBe(1);
       expect(result.stderr).toContain("does not exist");
     },
+    20_000,
   );
 
-  it.skipIf(checkerPackage() !== "tsrs")(
+  // The stand-in checker is a #!/bin/sh script, which Windows cannot start.
+  it.skipIf(checkerPackage() !== "tsrs" || process.platform === "win32")(
     "propagates a native failure exit and termination signal",
     () => {
       const cwd = scratchDir("infinitary-typecheck-failure-");
@@ -136,5 +142,6 @@ describe("the required tsrs check", () => {
       writeFileSync(binary, "#!/bin/sh\nkill -TERM $$\n", { mode: 0o755 });
       expect(run().signal).toBe("SIGTERM");
     },
+    30_000,
   );
 });

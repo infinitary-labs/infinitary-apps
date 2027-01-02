@@ -28,6 +28,11 @@ describe("the gateway's request policy", () => {
     });
   });
 
+  it("reads an escaped letter in the owner or name as the same project", () => {
+    for (const path of ["/repos/%6Fcto/meter/issues", "/repos/octo/%6Deter/issues"])
+      expect(parse("POST", path)).toMatchObject({ own: true, path: "/repos/Octo/Meter/issues" });
+  });
+
   it("recognizes the rerun routes and nothing else as a rerun", () => {
     for (const path of [
       "/repos/octo/meter/actions/runs/9/rerun",
@@ -101,7 +106,9 @@ describe("the gateway's request policy", () => {
       path: "/repos/octo/other/pulls/1",
     });
     expect(parse("PATCH", "/repos/octo/meter/pulls/1")).toMatchObject({ own: true });
-    expect(refused("GET", "https://api.github.com/repos/octo/meter/pulls")).toContain("relative");
+    expect(refused("GET", "https://api.github.com/repos/octo/meter/pulls")).toContain(
+      "never a URL or host",
+    );
     expect(refused("GET", "/graphql")).toContain("GraphQL");
     expect(refused("POST", "/graphql", 2)).toContain("GraphQL");
   });

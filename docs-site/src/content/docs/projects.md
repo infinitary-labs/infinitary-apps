@@ -17,12 +17,16 @@ You can add a project in two ways.
   When your ask names work to do, the setup card leads with that work, folds the suggested settings into one line, and starts when you press **Start**.
   When there is no work to start yet, the card names the project and its settings, and nothing is added until you press **Add project**.
 - **Add it yourself.**
-  Open **Settings → Projects** and use the **Add project** row at the foot of the list.
+  Open **Settings → Projects** and press **Add project** at the foot of the list.
 
-The **Add project** row has four buttons:
+**Add project** opens a row of four buttons:
 
-1. **Folder on this computer** adds a folder you already have.
+1. **Folder on this computer** adds a folder you already have on the computer where your first mate lives.
+   On a computer that controls your first mate, it names that computer, such as **Folder on Mac mini**, and takes the folder's path there.
    If the folder does not use git yet, Infinitary starts git there with an empty first commit.
+   For each other computer that runs work for your first mate, the row also has a button such as **Folder on Studio Mac**: type the folder's path there, and Infinitary copies the folder into your projects folder with every branch, tag and change not yet committed.
+   Files git ignores, such as `.env`, stay behind, and the folder on that computer stays as it is and gets none of your crew's work; in a window on that computer, **Folder on this computer** makes the same copy from its folder picker.
+   For a folder that does not use git, its files arrive as the copy's first commit, and only files its `.gitignore` names stay behind.
 2. **GitHub repo**, **GitLab repo** or **Bitbucket repo** clones a project from where it lives.
    Pick it from **Your GitHub repos**, use **Find a repo** to search, or paste its link.
    With many repos, some may not be checked, and the list says so; paste a link to add one that is missing.
@@ -60,19 +64,43 @@ A Bitbucket project's changes are offered as pull requests, as on GitHub and Git
 A Bitbucket pull request's description carries the story as text, and its pictures stay on the card.
 A Bitbucket project can also choose batched pull requests, and its merges follow the strategies and merge queue its main branch has on bitbucket.org.
 On a Bitbucket project your crew can also read the project's pipelines and a step's log, put a release file in its Downloads, and wake on new comments on its pull request, as on GitHub and GitLab; Bitbucket offers no download of a pipeline's artifacts.
-Your sign-in stays on this computer.
+Your sign-in stays on the computer where your first mate lives.
 
 If a sign-in stops working, a card asks you to sign in again.
 Work that needs it waits until you do.
 
+### An organization that blocks Infinitary
+
+A GitHub organization can limit which apps open its private projects, and GitHub hides them from Infinitary until the organization approves it.
+When GitHub names the organization, **Add project** and your first mate name it too, and a task that cannot start waits on a card that names it.
+There are two ways on:
+
+- One of the organization's owners approves Infinitary on GitHub's page for it, which the card links to.
+  A member can ask them to on the same page.
+- You choose **Use GitHub CLI** in **Settings → Integrations**, on the computer where the task runs.
+  Infinitary asks GitHub CLI for its sign-in only once you choose it.
+
+If the organization asks for its single sign-on instead, the card links to that page on GitHub.
+The task starts by itself once GitHub opens the project.
+
+### Several accounts on one host
+
+You can sign in to GitHub, GitLab, GitHub Enterprise or Bitbucket with more than one account, and each project uses exactly one of them for everything: cloning, pushing, its pull requests and the name its commits carry.
+With two or more accounts on a host, **Add project** has an **Account** choice that lists that account's projects, and a project's page in **Settings → Projects** has an **Account** setting.
+A pasted link, an added folder or a changed address uses the account that can open it, or the one of those that can push; when that leaves more than one, choose one under **Account** and add it again.
+Projects you added before the second account keep the account they used.
+If a project's account is signed out or loses access, its tasks wait on a card that names the account and the computer, and never use another account.
+
 In **Settings → Integrations**, press **Change** on **Commits as**, under a sign-in in a computer's group, to set the name and email for new task commits on that computer.
 Choose **Use Git’s settings** to keep the default.
+When neither names anyone, new commits carry the private commit address GitHub or GitLab gives your account, which links them to you without showing your email; **Commits as** shows it.
+On a GitHub Enterprise Server that address may not link to your account.
 This changes neither your sign-in nor past commits.
 
 ## Several repositories in one project
 
 A project starts with one repository and can hold more.
-Its page lists them under **Repositories**, with a tab for each.
+Its page has a tab for each, then **Whole project** for what they share.
 
 You can add a repository to a project in two ways.
 
@@ -102,6 +130,18 @@ Its tasks go with it, and every task keeps its key.
 A project left with no repository leaves the list: the rest of its tasks, its tags and its automations join the other project, and its key is never used again.
 To combine two projects, move the repositories of one into the other.
 
+## Move a project's folder
+
+A project can follow its folder to a new place on the computer where your first mate lives.
+
+1. Move or rename the folder yourself first.
+   Changing it in Settings never moves files.
+2. Open the project in **Settings → Projects** and type the new place in **Folder**.
+3. Press **Save details**.
+
+Its open tasks come with it, with their commits and the edits they have not committed yet, and a crewmate in the middle of its work goes on.
+Name the folder that moved, not another copy of the project: when the folder does not hold a started task's work, Infinitary names that task and changes nothing.
+
 ## Tags
 
 Each project keeps its own list of tags, such as bug, feature or idea.
@@ -125,6 +165,52 @@ To tag a task and to find tasks by tag, see [Tasks and crewmates](/tasks-and-cre
 Your crew never works in your project's folder directly.
 Each crewmate works in its own working copy of your project, on its own branch.
 Your files stay as they are until you merge a change.
+
+On the project's page in **Settings → Projects**, **Runs in** chooses where your crew runs its commands: **Working copy**, which is the default, or a local container on **Docker**, **Podman** or **Apple container**.
+In a container, commands reach the network and the task's own copy and folders, not your computer's other files.
+Install the container app yourself and keep it running on each computer that runs the project's tasks, or those tasks do not start.
+Antigravity runs its commands on the computer itself, so it takes no tasks in such a project.
+On a Mac with Apple silicon, the list also offers a Linux or a macOS virtual machine on **Tart**, which you install yourself. The macOS one comes with Xcode.
+A computer's first virtual machine downloads its system, often tens of gigabytes, and macOS lets one Mac run at most two macOS virtual machines at a time.
+On a Windows PC, **WSL** and **Hyper-V** give each task a Linux of its own instead, with the task's copy inside it.
+If Windows has yet to turn one on, or to let your account use Hyper-V, the task does not start and names the command to run in PowerShell.
+Claude takes no tasks there either, since its own tools work on the computer's files.
+A task that has started stays where it is when you change this.
+
+### Cloud sandboxes
+
+A cloud sandbox runs your crew's commands on a provider's computers, through your own account there.
+Connect E2B, boat.dev or Agent37 once in **Settings → Integrations**, and any of your projects can use it (see [how to connect one](/integrations/#cloud-sandboxes)).
+
+To send all of a project's new tasks there, choose **Cloud sandbox** under **Runs on**, on the project's page in **Settings → Projects**.
+To send one task, tell your first mate before it starts, such as "run the docs fix in a cloud sandbox".
+When you approve a plan, the menu beside the button offers it too, under **Computer**.
+
+To send one kind of work there, give your first mate a standing direction, such as "docs work runs in a cloud sandbox".
+Where a project's **Runs on** is **Automatic**, such a task then starts in a sandbox when the model that reads your directions finds that a sandbox can do it, and on a computer otherwise.
+A busy computer alone never sends a task there.
+
+When you choose **Cloud sandbox** for a project, Infinitary names the providers its code would go to, which charge your account there while a sandbox runs.
+It sends nothing there before you press **Allow**, and a provider you connect later asks for its own yes.
+When one task is the first to go, a card asks instead.
+It says what the monthly limit is and about how many tasks that covers.
+**Allow** also covers the project's later tasks, and **Run on a computer** starts the task on a computer.
+A new task goes to the first of those providers, in your order, whose key works and whose monthly limit has room.
+A task that no provider can take waits, for example while the monthly limit is reached or the provider is paused, and never runs on a computer instead.
+That holds for a task that you or its project sent there.
+One that a standing direction sends there starts on a computer instead, also while its project still needs your **Allow**.
+The card that asks for it quotes the direction, and **Run on a computer** then also stops it asking about that project until another direction sends work there.
+Its details say why it waits, and later which provider runs it and what it has cost so far.
+In the crew animation, grouped by computer, the crew at each provider orbit together under its name, and a crewmate's summary says when its sandbox is stopped.
+A task that has started stays with its provider until you move it out.
+To do that, press **Move to a computer** on its record, or tell your first mate.
+Its files and commits come to the computer where your first mate lives, the sandbox is deleted once they arrive, and the same conversation goes on there.
+When a crewmate says that its sandbox lacks something the work needs, such as Xcode, a card asks whether to move the task.
+A task that a standing direction sent there moves by itself.
+
+The API key stays in [Secrets](/secrets/) on the computer where your first mate lives, so that computer runs these tasks.
+It can be a Mac, a Linux computer or a Windows computer.
+Antigravity models cannot work there, and from a Windows computer Claude models cannot yet either.
 
 ## Focus on one project
 
@@ -169,19 +255,22 @@ Leave it empty to use the project's default branch.
 A name that is not a branch where the project lives is refused, and work does not start from another branch instead.
 A pull request you aim at a different branch stays aimed there.
 When you name a branch for one piece of work, that task starts from it and its change goes into it.
+A plan you approve can name one for each part: the plan card shows it under that part, and approving the plan makes a branch the plan says is new.
 That change opens its own pull request and merges alone when you approve it, even when the project merges in batches.
-The task's details and its merge card name that branch.
+The task's details name that branch, and every merge card names the branch its change goes into.
 **Where changes go** offers:
 
 - **pull requests**: each change is offered as a pull request on GitHub, GitLab or Bitbucket.
 - **batched pull requests**: your approved changes are combined into one batch pull request, one commit for each change, and merged once its checks pass.
-- **local merge**: the change is merged into the project on this computer, with no pull request.
+  On GitHub, an open pull request your crew reviewed joins the batch when you approve it, its own commits unchanged, where the project's rules allow merge commits.
+- **local merge**: the change is merged into the project on the computer where your first mate lives, with no pull request.
 
-A project that lives only on this computer offers **local merge** alone.
+A project that lives only on the computer where your first mate lives offers **local merge** alone.
 
 When a change is ready, its crewmate brings you a merge card.
 The card's button says what it does, such as **Merge the pull request**, **Merge the branch** or **Merge in the next batch**.
 If the checks are still running, the button reads **Merge when checks pass**, and Infinitary merges once they pass.
+On GitHub, the workflow runs that count for a pull request are the ones it started and the ones a push to its own branch started; a run started by hand or on a schedule neither holds its merge nor lets it through.
 
 On a project with batched pull requests, the **Batches** panel lets you run its batches by hand, and your first mate does the same when you ask.
 **Start now** starts the waiting batch before the wait between batches ends.
@@ -191,13 +280,22 @@ These buttons work the same in Infinitary's window on another computer that cont
 Its checks still running where the project lives are cancelled, except on Bitbucket Data Center, whose checks another service runs.
 **Try again** appears first on a held batch when a setting blocks the merge, no repair is working on it, or nothing is moving it (its repair stopped, no check runs and no fix is on its way), combining the batch again and running every check over.
 When nothing is moving a held batch, your first mate hears about it once and gets it moving: it nudges the repair, tries the batch again, or tells you what stops it.
+When an approved fix stops on its way into a held batch, because combining them failed or nothing moved for five minutes, your first mate and the repair hear about it once, with the reason.
 A batch waits for the checks its own pull request runs, even when each change's own branch ran none.
 When a batch waits two hours with no check started, your first mate hears about it once and offers a way out, such as turning off **Require pull request checks** for a project whose pull requests run no checks.
+Once a batch's checks pass, the **Batches** panel says **merging** instead of **checking**.
+If the merge fails where the project lives, such as during an outage there, Infinitary tries again at each look, and the batch's details say how many tries failed and the last answer it got.
+When a batch whose checks passed has still not merged half an hour later, your first mate hears about it once and tells you the way out that fits, such as waiting, stopping the batch and starting it again, or merging it yourself where the project lives.
+If a batch's pull request merges where the project lives, by hand or from a merge queue, while Infinitary is combining a newer version, the changes it carried are recorded as merged and the rest go back in line with their approvals; when Infinitary does not know the version that merged, the batch is held, and **Try again** puts its changes back in line for a new pull request.
 While a repair is working or a fix waits for your approval, the **Batches** panel shows status only (with **Review the fix** or **Open its card** when a card waits on you), and by-hand overrides stay in **Settings → Projects** under **Step in yourself**.
 The panel says what is happening, such as **repairing 14m** or **needs you 14m**, who has the next step and the repair's latest report, and shows its checks bar only while checks are running.
 Under its changes waiting, one line counts how many fit the next batch, are rebuilding, wait on a repair, wait for another change they are built on (named by its key) or are not checked yet, and names a held batch's fix waiting there, so the counts add up to the changes waiting.
+That line also says how many clash with another change or with the branch your work goes into, can't join as approved, are being tried now, or changed since you approved them.
+Each change's result shows as soon as its own try ends, and stays until its next try ends.
+The counts stay through a restart and after a batch merges: the line then ends with how long ago the check ran, such as **checked 8m ago**, until a new check replaces it.
 While a held batch's checks run again with its fix, that line counts the waiting changes against the run's version, marked **on early run**, and asks no change to rebuild until that run becomes the batch's version; with no such run, it says how many wait for the batch's repair.
-Its details card, from the panel's header button or a batch's row, which opens it on that batch, lists each failed check, the fix and the changes in the batch, and how each waiting change fits the next batch, including when checked against a held batch's snapshot without mixing waiting work into its repair.
+Its details card, from the panel's header button or a batch's row, which opens it on that batch, says which check failed first and how many more did, who is fixing it and with which fix, and how each waiting change fits the next batch, including when checked against a held batch's snapshot without mixing waiting work into its repair.
+**Checks** and **Changes** fold under it with their counts, and its longer lists show five rows until you ask for the rest.
 
 When your project's checks write its generated files again on a batch (the files its `.gitattributes` marks `linguist-generated`), a change that clashes with the batch only in such files still goes in.
 Those files keep the batch's copy, the batch writes them again, and the batch pull request's description names them.
@@ -205,14 +303,29 @@ Those files keep the batch's copy, the batch writes them again, and the batch pu
 **Ask before merging** decides who merges.
 It is on for a new project.
 When a crewmate offers a merge, the decision model checks your standing directions against the card and the list of changed files, not the diff.
-If one of your directions permits this change, the app merges the offered version and shows you which direction it followed.
-If your directions say to ask, the merge waits for your click.
+It also reads the card's risk drawing, so a direction can name its ratings, such as "merge a change rated low on everything without asking" or "ask me first about any change rated high on Undo"; a rating the crewmate left out never counts as low.
+It first reads what each direction itself says about merging, so a direction about how work is done, such as the order of your screenshots, approves no merge.
+A direction that lets changes merge only into a branch it names, such as staging, approves no merge into any other branch, and none into that branch either unless it is main, master, trunk or develop.
+If a direction that lets changes merge without you covers this change, the app merges the offered version and shows you which direction it followed.
+If your directions say to ask, or forbid the app to merge this change, the merge waits for your click.
+A direction that forbids some merges, such as "never merge billing changes yourself", holds them in a project that merges on its own too, and a change also waits there when the decision model cannot tell whether that direction covers it.
+When a repair changes work you already approved, such as a held batch's fix rebuilt on newer work, its new merge card is checked against your directions the same way, so a fix they cover still merges without your click.
 When no direction decides, the project setting applies.
+Your first mate can also set a task to merge on its own as it starts, when one of your directions names that kind of work, such as the fix for a held batch; its merge card still waits for your click when that direction does not say changes may merge without you or says to ask about the change, its risk ratings do not meet that direction, the decision model has no clear reading of that direction, or another direction forbids the merge; once the card is up, a later change to that direction does not stop the merge, but a new direction that forbids it does.
+When you add or change a direction while a merge one of them approved still waits, the decision model reads that same version again: the merge goes on if a direction still permits it, and otherwise waits for you, with the task saying which direction changed.
 Turn it off, and work that passes the checks may merge without asking you.
+
+**Show a note when work merges on its own** is on for every project.
+On, work that merges without your click leaves you a note about what changed.
+Off, it leaves none: the merge shows in **Activity**, and its task's record keeps the note.
+Anything that fails or needs you still comes as a card, and so does a note the crewmate says you must read.
 
 **Merges need a review** turns on by itself when the project's rules, or its first pull request, show that a merge waits for a person's review, and you can turn it on or off yourself.
 While it is on, each pull request opens as a draft, and **Send for review** on its merge card marks it ready for review.
+The merge then waits until Infinitary reads an approval, even where the project's host requires none, unless you click **Merge without an approval**.
 Where the project's host refuses drafts, the pull request does not open until you turn this off.
+
+With this setting off, a task can still send its existing draft for review without approving a merge.
 
 **Decision cards** decides who answers a crewmate's decision cards in this repository.
 **Ask me**, the default, waits for you on every card.
@@ -231,32 +344,14 @@ Change the line and press **Save**, or turn the switch off to leave it out.
 
 ## Settings from a project's files
 
-A repository can set its own **Scope**, **Rigor**, **Require pull request checks** and **Working branch** in `.infinitary/settings.json` on its default branch.
-
-```json
-{
-  "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
-  "scope": "The website and its blog.",
-  "rigor": "reviewed",
-  "requireChecks": true,
-  "workingBranch": "staging"
-}
-```
-
-`rigor` is `quick`, `standard` or `reviewed`, for **Quick**, **Default** or **Careful**.
-`workingBranch` names the branch new work goes into, as **Working branch** does, while the file itself is still read from the default branch.
-
-- A setting the file names shows on the project's page in **Settings → Projects** with the file and the version it came from, and changes only in the file.
-- A setting the file leaves out stays yours to change in Settings, and removing a setting from the file brings back the value Settings kept.
-- In a project of several repositories, each file sets only its own repository.
-- A change you merged yourself takes effect once it is on the default branch.
-  If it reaches the default branch from your working branch in one squashed commit, it waits for **Apply** instead.
-  Any other change waits on the repository's page with **Before**, **After** and **Apply**.
-- Tags, **Where changes go**, **Ask before merging**, **Decision cards** and the cost limit stay in Settings.
+A repository can set its own **Scope**, **Rigor**, **Require pull request checks** and **Working branch** in `.infinitary/settings.json` on its default branch, so everyone who works on it shares them.
+A setting the file names shows on the project's page with the file and the version it came from, and changes only in the file.
+A change Infinitary did not merge waits for **Apply** on the project's page.
+See [Project files](/project-files/) for each setting, an example and what stays in Settings.
 
 ## The accounts a project uses
 
-Once an account is limited with **Use on**, a project's page in **Settings → Projects** shows an **Accounts** line: the accounts its work may run on, on this computer and on your other computers.
+Once an account is limited with **Use on**, a project's page in **Settings → Projects** shows an **Accounts** line: the accounts its work may run on, on the computer where your first mate lives and on your other computers.
 To change it, open the account's menu in **Settings → Intelligence** and choose **Use on**; see [Choose which account does what](/subscriptions-and-quota/#choose-which-account-does-what).
 If no account may run the project, its work waits until one does.
 

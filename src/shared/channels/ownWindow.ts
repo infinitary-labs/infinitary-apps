@@ -54,12 +54,39 @@ export const ownWindowChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
+  /**
+   * Whether this computer's window holds words not yet sent, a dictation
+   * among them, at each change and again at each welcome
+   * (`update-waits-for-words.md`): an update of the program that holds the
+   * first mate also ends or replaces that window, so it waits for them. Kept
+   * until the window's connection drops.
+   */
+  "inf:own-window:unsent-words": {
+    effect: "change",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([z.boolean()]),
+    response: okSchema,
+  },
   "inf:own-window:answer": {
     effect: "change",
     surface: "core",
     reach: "home",
     request: z.tuple([ownWindowAskedSchema.shape.id, ownWindowAnswerSchema]),
     response: okSchema,
+  },
+  /**
+   * The value of one Copy value the first mate asked its window to write
+   * (`window-secret-copy.md`), taken once by its token. Answered only to the
+   * connection that said it is this computer's own window, and only to that
+   * window's program, never its page (`PROGRAM_ONLY_CHANNELS`).
+   */
+  "inf:own-window:secret-copy": {
+    effect: "change",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([z.string().min(1).max(64)]),
+    response: z.strictObject({ value: z.base64() }),
   },
   /** The window came to the front: a stale reading of the plan's allowance is read again. */
   "inf:own-window:focused": {

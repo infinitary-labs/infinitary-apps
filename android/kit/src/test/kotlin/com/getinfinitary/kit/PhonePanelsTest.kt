@@ -16,8 +16,8 @@ import java.nio.file.Files
 /**
  * INF-3830 piece 2 (done when: "each panel draws ... in the computer's order"), which INF-10380's plan carries to Android
  * as part android-panels: the phone's Panels column reads the computer's rails left top to right bottom. These replay the
- * desktop's own `arrangePanels` over the same layouts, which scripts/generate-phone-scene.ts records, and check the list
- * the column draws and the library's pins. The iPhone's `PhonePanelsTests`.
+ * desktop's own `arrangePanels` over the same layouts, and its reading of which panels a project focus leaves, which
+ * scripts/generate-phone-scene.ts records, and check the list the column draws and the library's pins. The iPhone's `PhonePanelsTests`.
  */
 class PhonePanelsTest {
     @Before fun words() = EnglishWords.use()
@@ -33,6 +33,39 @@ class PhonePanelsTest {
             val layout = PhonePanelLayout.of(PhoneJson.obj("layout" to reading["layout"]))
             val column = PhonePanelOrder.column(layout, panels).filter { it in known }
             assertEquals(reading["name"].text, reading["column"].list.map { it.text }, column)
+        }
+    }
+
+    /**
+     * INF-12223's phone piece, the captain's "only related panels would show": every case of hidden, a panel's projects
+     * (none for All projects, one, two, or an archived project's) and the focus (All projects or one of three projects)
+     * reads as the desktop's own rule reads it (`panelShowsIn`, src/shared/panelProjects.ts).
+     */
+    @Test fun aPanelShowsUnderAFocusAsOnTheComputer() {
+        val rule = iosFixture("PhonePanelProjects.generated.json")["rule"].list
+        assertEquals(40, rule.size)
+        for (reading in rule) {
+            val projects = reading["projects"].takeUnless { it.isNull }?.list?.map { it.text!! }
+            assertEquals("$reading", reading["shows"].bool, PhonePanelOrder.showsIn(reading["hidden"].bool!!, projects, reading["focus"].text))
+        }
+    }
+
+    /**
+     * One layout of the computer's, with its panels' projects, read as the column under each focus: a panel set to other
+     * projects leaves, a panel on All projects stays, a hidden panel stays out, and the rest keep the rails' order.
+     */
+    @Test fun theColumnUnderAFocusReadsAsTheComputersRails() {
+        val reading = iosFixture("PhonePanelProjects.generated.json")
+        val columns = reading["columns"].list
+        assertEquals(4, columns.size)
+        val listed = json(mapOf("extensions" to reading["panels"].list.map { entry ->
+            JsonObject((panel(entry["id"].text!!, order = entry["order"].whole!!) as JsonObject) + ("placement" to entry["preferred"]!!))
+        }))
+        val layout = PhonePanelLayout.of(PhoneJson.obj("layout" to reading["layout"]))
+        val shown = PhonePanelOrder.shown(PhonePanelList.decode(listed), layout)
+        for (column in columns) {
+            assertEquals("focus ${column["focus"].text ?: "All projects"}", column["column"].list.map { it.text },
+                PhonePanelOrder.inFocus(shown, layout, column["focus"].text).map { it.id })
         }
     }
 
@@ -93,6 +126,62 @@ class PhonePanelsTest {
         assertTrue(building.statusSections.isEmpty())
         val idle = PhonePanelList.decode(json(mapOf("extensions" to listOf(JsonObject(paused + ("running" to JsonPrimitive(false))))))).single()
         assertEquals(listOf("paused"), idle.statusSections.map { it.key })
+    }
+
+    /**
+     * INF-14683 (done when: "iPhone and Android Panels tabs draw it with the project's name as owner"): a panel from a
+     * project's own folder names its project in the header, and a newer version asking for more puts a captain-toned
+     * "more" section after paused work, as the desktop's `panelStatusSections` does; an older computer sends neither field.
+     */
+    @Test fun aProjectPanelNamesItsProjectAndAsksForMore() {
+        val base = panel("deploys-1a2b3c4d", by = "Shop") as JsonObject
+        val entry = base + mapOf(
+            "project" to json(mapOf("id" to "proj-1", "name" to "Shop")),
+            "paused" to json(mapOf("api" to 1, "serves" to listOf(2), "asked" to false)),
+            "asksMore" to JsonPrimitive(true),
+        )
+        val decoded = PhonePanelList.decode(json(mapOf("extensions" to listOf(JsonObject(entry))))).single()
+        assertEquals("Shop", decoded.owner)
+        assertEquals(PhonePanel.Project("proj-1", "Shop"), decoded.project)
+        assertEquals(listOf("paused", "more"), decoded.statusSections.map { it.key })
+        assertEquals(listOf("idle", "captain"), decoded.statusSections.map { it.tone })
+        assertEquals("Shop", (decoded.statusSections[1] as PhonePanelStatus.More).project)
+        // A plugin's panel that says asksMore without a project draws no section: only a project panel can ask.
+        val plugin = PhonePanelList.decode(json(mapOf("extensions" to listOf(JsonObject(base + ("asksMore" to JsonPrimitive(true))))))).single()
+        assertTrue(plugin.statusSections.isEmpty())
+    }
+
+    /**
+     * The phone part of a panel's kept press (docs/live-prototype-security.md, "Sound"): a panel the captain has pressed in
+     * once may start sound on its later pages with no tap, as on the desktop, and the phone's own tap in a panel not
+     * pressed yet is sent to the computer as its press. The iPhone's `aPressedPanelPlaysUntappedAndAnUnpressedOneSendsItsTap`.
+     *
+     * Formal verification, exhaustive check over a bounded space. The rule, in one sentence: a page plays with no tap only
+     * for a panel of the captain's own or one added that the computer serves as pressed, never one of its cards on Home or
+     * one of the app's own panels, and a tap sends the press only for such a panel not pressed yet, on a computer that
+     * keeps presses. Every source (the captain's own, added, the app's own), with and without `pressed`, drawn as the
+     * panel or as one of its cards, on a computer that keeps presses and one that does not.
+     */
+    @Test fun aPressedPanelPlaysUntappedAndAnUnpressedOneSendsItsTap() {
+        val plays = setOf("personal pressed panel", "installed pressed panel")
+        val sends = setOf("personal unpressed panel keeps", "installed unpressed panel keeps")
+        var cases = 0
+        for (source in listOf("personal", "installed", PhoneAppPanelList.SOURCE)) for (pressed in listOf(false, true)) {
+            val entry = (panel("phone-tally") as JsonObject) + ("source" to JsonPrimitive(source)) +
+                (if (pressed) mapOf("pressed" to JsonPrimitive(true)) else emptyMap())
+            val decoded = PhonePanelList.decode(json(mapOf("extensions" to listOf(JsonObject(entry))))).single()
+            assertEquals(pressed, decoded.pressed)
+            for (card in listOf(false, true)) {
+                val drawn = "$source ${if (pressed) "pressed" else "unpressed"} ${if (card) "card" else "panel"}"
+                assertEquals(drawn, drawn in plays, decoded.playsUntapped(card))
+                for (kept in listOf(false, true)) {
+                    val asked = drawn + if (kept) " keeps" else ""
+                    assertEquals(asked, asked in sends, decoded.sendsPress(card, kept))
+                    cases += 1
+                }
+            }
+        }
+        assertEquals(24, cases)
     }
 
     @Test fun aLibraryFileThatFailsItsPinIsRefused() {

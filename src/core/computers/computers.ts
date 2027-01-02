@@ -1,5 +1,6 @@
 import type { AccountView, CredentialKind } from "@shared/accounts";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
+import type { SetupClient } from "@shared/clientSetup";
 import type {
   CustomApiAddress,
   CustomApiConnectInput,
@@ -21,7 +22,9 @@ import type {
   ForgeSignInFlow,
 } from "@shared/forges";
 import type { ManagedPolicy } from "@shared/managedPolicy";
+import type { ModelCheck } from "@shared/modelCheck";
 import type { QuotaSnapshotView } from "@shared/quota";
+import type { SignInState } from "@shared/signInState";
 import type { AntigravityMoved, ComputerSignIns, LimitRefusal, SignInPlace } from "@shared/signIns";
 import type { ContractChangeName } from "../connection/contractChanges";
 import type { AuthInteractionBridge } from "../pi/piAuth";
@@ -34,6 +37,7 @@ import { REMOTE_TIMEOUT_MS } from "../workspace/git";
 import type { WorkspacePaths, WorkspaceService } from "../workspace/workspaceService";
 import type { ComputerCopiesSide } from "./copies";
 import { type DeviceComputerOptions, deviceComputer } from "./deviceComputer";
+import type { ComputerFoldersSide } from "./folders";
 import { type HomeComputerOptions, homeComputer } from "./homeComputer";
 import { type HomeCopiesWorkspace, homeCopies, recordedCopy } from "./homeCopies";
 
@@ -90,11 +94,15 @@ export type AccountNow = {
    * picture (`imageAccountsOf`).
    */
   kind?: CredentialKind;
-  /** A Claude account still on its computer's Terminal login, not a folder of its own. */
-  onTerminalLogin: boolean;
+  /**
+   * A Claude account still on its computer's Terminal login, not a folder of
+   * its own. The home reads it from disk when asked, so a rule run often
+   * takes the fields it needs by name and never copies the whole row.
+   */
+  readonly onTerminalLogin: boolean;
   /** A Claude account on access set up for Claude Code, which has no sign-in to ask for. */
   onAccess: boolean;
-  /** A spent allowance cut it off (`no_headroom`) and its reset has not come. */
+  /** Its spent allowance takes no crew turn: cut off by a refusal, or by its reading (`crewAccountStop`), until its reset. */
   spent: boolean;
   /** The organization a Claude account's client last named. */
   organization?: string;
@@ -113,6 +121,8 @@ export type SignInsNow = {
   limitRefused?: readonly LimitRefusal[];
   /** Its enabled custom connections with a token command and no allowance reader (`readerlessOf`); absent, none. */
   readerless?: readonly CustomTokenConnection[];
+  /** Each account's sign-in by its id, apart from its reading (`signInStates`). */
+  readonly signInStates?: ReadonlyMap<string, SignInState>;
   /** What its start's move onto one Antigravity account did (`AntigravityHome.moved`); absent, nothing moved. */
   antigravityMoved?: AntigravityMoved;
 };
@@ -169,6 +179,10 @@ export type ComputerForgesSide = {
 
 /** A computer's own sign-ins, read and changed from the home. */
 export type ComputerSignInsSide = {
+  readonly clients: {
+    missing: () => Promise<SetupClient[]>;
+    install: (client: SetupClient) => Promise<boolean>;
+  };
   /**
    * What it holds now, read in place and never asked for, as the home's
    * cards read it each tick: the home's own from its store, another
@@ -194,17 +208,25 @@ export type ComputerSignInsSide = {
   set: (change: AccountChange) => Promise<void>;
   /** Check now: runs an allowance reader's command once there and answers what it read, saving nothing. */
   checkReader: (command: string) => Promise<AllowanceReaderCheck>;
+  /**
+   * Check for new models on one of its own accounts (docs/model-lists.md,
+   * "Checking one account now"): its model list read there now, with no
+   * model turn, and the models the home's board marks new once the read is
+   * in its lists. Never rejects for a computer out of reach, which answers
+   * `failed`; rejects with the update line for one too old to take it.
+   */
+  checkModels: (accountId: string) => Promise<ModelCheck>;
   /** Adds a new account on that computer (`AccountView` at home, `{ signInId }` on a work computer). */
   add: (
     providerId: string,
     type: "oauth" | "api_key",
-    options: { enterpriseHost?: string; connectedAtHome?: boolean },
+    options: { enterpriseHost?: string; connectedAtHome?: boolean; signInId?: string },
     bridge: SignInBridge,
   ) => Promise<AccountView | { signInId: string }>;
   /** Signs an existing account in again (`AccountView` at home, `{ signInId }` on a work computer). */
   signIn: (
     accountId: string,
-    options: { another?: true },
+    options: { another?: true; signInId?: string },
     bridge: SignInBridge,
   ) => Promise<AccountView | { signInId: string }>;
   /** Answers a waiting sign-in prompt on that computer (`signInId` identifies a remote flow). */
@@ -239,6 +261,12 @@ export type Computer = {
   policy: () => ManagedPolicy | null;
   /** Its working copies, retired by one rule on every computer (`./copies.ts`). */
   readonly copies: ComputerCopiesSide;
+  /**
+   * Its folders, read and bundled for adding one as a project from there
+   * (`./folders.ts`); a computer that runs work answers only while it lists
+   * `folder-bundle`.
+   */
+  readonly folders: ComputerFoldersSide;
 };
 
 export class ComputerPort {
@@ -246,6 +274,7 @@ export class ComputerPort {
     private readonly home: Computer,
     private readonly there: (deviceId: string) => Computer,
     private readonly signInDevice: (signInId: string) => string | null,
+    private readonly runsHere: (signInId: string) => boolean = () => false,
   ) {}
 
   /** The home for null, or the computer that runs work with that id. */
@@ -259,12 +288,12 @@ export class ComputerPort {
   }
 
   /**
-   * The computer owning a sign-in flow: the home when no remote `signInId`
-   * is given, that flow's work computer when tracked, or null when the
-   * remote flow is unknown.
+   * The computer owning a sign-in flow: the home when no `signInId`
+   * is given or it runs that one itself, that flow's work computer when
+   * tracked, or null when the flow is unknown.
    */
   forSignIn(signInId: string | undefined): Computer | null {
-    if (signInId === undefined) return this.home;
+    if (signInId === undefined || this.runsHere(signInId)) return this.home;
     const deviceId = this.signInDevice(signInId);
     return deviceId === null ? null : this.at(deviceId);
   }
@@ -279,12 +308,14 @@ export function homeCopyKeeper(
   paths: WorkspacePaths,
   knownHosts: () => readonly KnownForgeHost[],
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined,
+  ownClone?: (taskId: string) => boolean,
 ): WorkspaceService {
   return copyKeeper(paths, {
     knownHosts,
     pool: {},
     fetchTimeoutMs: REMOTE_TIMEOUT_MS,
     ...(workingBranch ? { workingBranch } : {}),
+    ...(ownClone ? { ownClone } : {}),
   });
 }
 
@@ -308,8 +339,9 @@ export function computerPortOf(
   there: Omit<DeviceComputerOptions, "now">,
 ) {
   return new ComputerPort(
-    homeComputer(home),
+    homeComputer(home, there.signIns.named),
     (deviceId) => deviceComputer({ ...there, now: home.now }, deviceId),
     (signInId) => there.signIns.deviceIdFor(signInId),
+    (signInId) => there.signIns.named.has(signInId),
   );
 }

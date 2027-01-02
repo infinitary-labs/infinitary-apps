@@ -38,6 +38,16 @@
       "about": "Listening: the microphone and speech to text"
     },
     {
+      "name": "call",
+      "path": "src/renderer/src/call",
+      "about": "The spoken call with the first mate: its microphone, its sound and its words"
+    },
+    {
+      "name": "capture",
+      "path": "src/renderer/src/capture",
+      "about": "A card's camera and microphone: the ask, the open devices and what may leave the card"
+    },
+    {
       "name": "personal",
       "path": "src/renderer/src/personal",
       "about": "The personal workspace's panels as the window draws them"
@@ -46,6 +56,11 @@
       "name": "frameRealm",
       "path": "src/renderer/src/frameRealm",
       "about": "What runs inside a panel's frame, its bridge to the host and its React, and the file viewer's own scripts"
+    },
+    {
+      "name": "panelPreview",
+      "path": "src/renderer/src/panelPreview",
+      "about": "The hidden page a shared panel's pictures are drawn in, answered from made-up data alone"
     },
     {
       "name": "devices",
@@ -61,6 +76,11 @@
       "name": "attachments",
       "path": "src/renderer/src/attachments",
       "about": "Files dropped or pasted into the composer and threads"
+    },
+    {
+      "name": "phone",
+      "path": "src/renderer/src/phone",
+      "about": "The iPhone app's screens as a paired browser draws them on a phone's width"
     }
   ],
   "outside": [
@@ -109,7 +129,7 @@
     {
       "from": "app",
       "to": "devices",
-      "why": "shows remote control and joining another Mac"
+      "why": "shows remote control, joining another Mac and administrator command review"
     },
     {
       "from": "app",
@@ -124,12 +144,27 @@
     {
       "from": "app",
       "to": "settings",
-      "why": "opens the settings screen"
+      "why": "opens settings and uses its keyring password form on the restart card"
     },
     {
       "from": "app",
       "to": "voice",
       "why": "listens through the voice input"
+    },
+    {
+      "from": "app",
+      "to": "call",
+      "why": "starts, mutes, ends and shows the call"
+    },
+    {
+      "from": "call",
+      "to": "app",
+      "why": "reads the card in front and shows the microphone's notice"
+    },
+    {
+      "from": "call",
+      "to": "voice",
+      "why": "shares the microphone's access and the levels it draws"
     },
     {
       "from": "accounts",
@@ -144,7 +179,7 @@
     {
       "from": "accounts",
       "to": "devices",
-      "why": "reads where the first mate runs"
+      "why": "reads where the first mate runs and names the installation target"
     },
     {
       "from": "attachments",
@@ -184,12 +219,17 @@
     {
       "from": "cards",
       "to": "devices",
-      "why": "shows remote control on a task's browser"
+      "why": "shows remote control on a task's browser, shows a question macOS asks on any Mac and offers Stop and Screen Sharing"
     },
     {
       "from": "cards",
       "to": "plugins",
       "why": "mounts preview frames and runs app actions"
+    },
+    {
+      "from": "cards",
+      "to": "settings",
+      "why": "saves a share's choices as a setting is saved, drawn at the press"
     },
     {
       "from": "character",
@@ -249,7 +289,7 @@
     {
       "from": "devices",
       "to": "settings",
-      "why": "shares the devices tab's styles"
+      "why": "shares the devices tab's styles and manual command with Copy"
     },
     {
       "from": "frameRealm",
@@ -273,8 +313,28 @@
     },
     {
       "from": "personal",
+      "to": "devices",
+      "why": "lists panels again when the link comes back"
+    },
+    {
+      "from": "personal",
       "to": "plugins",
       "why": "mounts framed panels and their actions"
+    },
+    {
+      "from": "panelPreview",
+      "to": "plugins",
+      "why": "draws the panel in the frame and header every rail uses"
+    },
+    {
+      "from": "panelPreview",
+      "to": "design",
+      "why": "draws the header's buttons and loads the styles"
+    },
+    {
+      "from": "panelPreview",
+      "to": "shared",
+      "why": "reads the made-up answers and the reads a panel may ask"
     },
     {
       "from": "plugins",
@@ -319,7 +379,7 @@
     {
       "from": "settings",
       "to": "app",
-      "why": "reads the store and key hints"
+      "why": "reads the store and key hints, and holds its presses on the press ledger"
     },
     {
       "from": "settings",
@@ -334,7 +394,7 @@
     {
       "from": "settings",
       "to": "devices",
-      "why": "lists devices and nearby Macs"
+      "why": "lists devices and nearby Macs, offers Linux setup over SSH and shows the Mac that needs Local Network permission"
     },
     {
       "from": "settings",
@@ -358,6 +418,11 @@
     },
     {
       "from": "cards",
+      "to": "settings",
+      "why": "words a refused share as Community does"
+    },
+    {
+      "from": "cards",
       "to": "shared",
       "why": "reads card shapes and words"
     },
@@ -369,7 +434,7 @@
     {
       "from": "design",
       "to": "shared",
-      "why": "reads card shapes and risk words"
+      "why": "reads card shapes, risk words and keys"
     },
     {
       "from": "devices",
@@ -399,12 +464,17 @@
     {
       "from": "settings",
       "to": "shared",
-      "why": "reads settings shapes and words"
+      "why": "reads settings shapes and words and recognizes pictures in runbooks"
     },
     {
       "from": "voice",
       "to": "shared",
       "why": "reads the recognizer's shapes"
+    },
+    {
+      "from": "call",
+      "to": "shared",
+      "why": "reads the call's shapes"
     },
     {
       "from": "accounts",
@@ -439,7 +509,7 @@
     {
       "from": "devices",
       "to": "preload",
-      "why": "finds and joins nearby Macs"
+      "why": "finds and joins nearby Macs and submits administrator steps to the window program"
     },
     {
       "from": "personal",
@@ -459,7 +529,7 @@
     {
       "from": "settings",
       "to": "preload",
-      "why": "reads and saves settings, devices and sign-ins"
+      "why": "reads and saves settings, devices and sign-ins, and browses runbook files"
     },
     {
       "from": "settings",
@@ -470,6 +540,21 @@
       "from": "voice",
       "to": "preload",
       "why": "transcribes speech"
+    },
+    {
+      "from": "call",
+      "to": "preload",
+      "why": "opens and ends the call and passes its sound"
+    },
+    {
+      "from": "call",
+      "to": "design",
+      "why": "draws the chip over other apps"
+    },
+    {
+      "from": "call",
+      "to": "plugins",
+      "why": "follows which call is on, on any device, again each time the connection comes back"
     },
     {
       "from": "plugins",
@@ -490,6 +575,111 @@
       "from": "shared",
       "to": "panels",
       "why": "lists their manifests"
+    },
+    {
+      "from": "app",
+      "to": "capture",
+      "why": "ends a capture as a card leaves the front, and shows it in the top bar"
+    },
+    {
+      "from": "cards",
+      "to": "capture",
+      "why": "draws the ask above the card and offers it to the card's frame"
+    },
+    {
+      "from": "plugins",
+      "to": "capture",
+      "why": "asks which of a frame's messages wait for a press"
+    },
+    {
+      "from": "capture",
+      "to": "voice",
+      "why": "shares the one microphone and its levels"
+    },
+    {
+      "from": "capture",
+      "to": "plugins",
+      "why": "reads the person's presses and hands the frame its port"
+    },
+    {
+      "from": "capture",
+      "to": "app",
+      "why": "asks whether a command's own key presses Allow"
+    },
+    {
+      "from": "capture",
+      "to": "shared",
+      "why": "reads what a card may ask and get"
+    },
+    {
+      "from": "capture",
+      "to": "preload",
+      "why": "tells the app a capture begins or ends"
+    },
+    {
+      "from": "app",
+      "to": "phone",
+      "why": "draws the phone layout in a narrow paired browser"
+    },
+    {
+      "from": "cards",
+      "to": "phone",
+      "why": "shows a card's risk as the phone does"
+    },
+    {
+      "from": "design",
+      "to": "phone",
+      "why": "leaves key caps out on a phone"
+    },
+    {
+      "from": "plugins",
+      "to": "phone",
+      "why": "passes a card body's swipes on"
+    },
+    {
+      "from": "phone",
+      "to": "app",
+      "why": "draws the home's stage, scene and message box and reads the store"
+    },
+    {
+      "from": "phone",
+      "to": "character",
+      "why": "reads the crew board"
+    },
+    {
+      "from": "phone",
+      "to": "design",
+      "why": "draws with the design library"
+    },
+    {
+      "from": "phone",
+      "to": "devices",
+      "why": "words the first mate's computer and its reach"
+    },
+    {
+      "from": "phone",
+      "to": "panels",
+      "why": "reads Activity's rows"
+    },
+    {
+      "from": "phone",
+      "to": "plugins",
+      "why": "mounts panels in its column and reads Settings pages"
+    },
+    {
+      "from": "phone",
+      "to": "settings",
+      "why": "shows the Settings pages the phone apps show"
+    },
+    {
+      "from": "phone",
+      "to": "shared",
+      "why": "reads shapes and words"
+    },
+    {
+      "from": "phone",
+      "to": "preload",
+      "why": "reads and changes settings"
     }
   ],
   "machines": [
@@ -558,6 +748,138 @@
           "to": "working",
           "why": "return: the emote ends while a turn runs",
           "by": "character"
+        }
+      ]
+    },
+    {
+      "name": "a call",
+      "in": "call",
+      "about": "One spoken call, as the page holding it holds it: the window or the card overlay's panel",
+      "states": ["idle", "connecting", "live"],
+      "moves": [
+        {
+          "from": "idle",
+          "to": "connecting",
+          "why": "the person calls",
+          "by": "app"
+        },
+        {
+          "from": "connecting",
+          "to": "live",
+          "why": "the voice answers and the microphone is open",
+          "by": "call"
+        },
+        {
+          "from": "connecting",
+          "to": "idle",
+          "why": "the person hangs up here or on another device, it cannot start, or the overlay holding it hides",
+          "by": "call"
+        },
+        {
+          "from": "live",
+          "to": "idle",
+          "why": "the person hangs up here or on another device, the call drops, or the overlay holding it hides",
+          "by": "call"
+        }
+      ]
+    },
+    {
+      "name": "a card's capture",
+      "in": "capture",
+      "about": "One card's use of the camera and microphone, in this window",
+      "states": ["off", "asking", "on", "microphone taken"],
+      "moves": [
+        {
+          "from": "off",
+          "to": "asking",
+          "why": "the card's code asks",
+          "by": "cards"
+        },
+        {
+          "from": "asking",
+          "to": "on",
+          "why": "the person presses Allow",
+          "by": "cards"
+        },
+        {
+          "from": "asking",
+          "to": "off",
+          "why": "the person presses Not now, or leaves the card",
+          "by": "capture"
+        },
+        {
+          "from": "on",
+          "to": "off",
+          "why": "Stop, leaving the card, a hidden window, or the computer locks or sleeps",
+          "by": "capture"
+        },
+        {
+          "from": "on",
+          "to": "microphone taken",
+          "why": "a call or dictation starts",
+          "by": "voice"
+        },
+        {
+          "from": "microphone taken",
+          "to": "on",
+          "why": "the person turns the microphone back on afterwards",
+          "by": "cards"
+        },
+        {
+          "from": "microphone taken",
+          "to": "off",
+          "why": "Stop, leaving the card, a hidden window, or the computer locks or sleeps",
+          "by": "capture"
+        }
+      ]
+    },
+    {
+      "name": "a pressed change",
+      "in": "app",
+      "about": "One press the window draws as done, until the first mate's computer shows it; only a choice that closes a card starts by waiting",
+      "states": ["waiting", "sent", "accepted", "lost", "over"],
+      "moves": [
+        {
+          "from": "waiting",
+          "to": "sent",
+          "why": "4 seconds pass, another card's choice is pressed, or the window closes",
+          "by": "app"
+        },
+        {
+          "from": "waiting",
+          "to": "over",
+          "why": "Undo takes it back, or its card changed or the connection went, and nothing is sent",
+          "by": "app"
+        },
+        {
+          "from": "sent",
+          "to": "accepted",
+          "why": "the first mate's computer takes it",
+          "by": "preload"
+        },
+        {
+          "from": "sent",
+          "to": "lost",
+          "why": "the connection goes before the answer",
+          "by": "preload"
+        },
+        {
+          "from": "sent",
+          "to": "over",
+          "why": "it is refused and what it changed comes back, or a list already shows it",
+          "by": "app"
+        },
+        {
+          "from": "accepted",
+          "to": "over",
+          "why": "a list shows it, 15 seconds pass, or a saved setting's own answer carries it",
+          "by": "app"
+        },
+        {
+          "from": "lost",
+          "to": "over",
+          "why": "a list or a saved view read since shows it or brings back what it changed, or a later press on the same place overtook it",
+          "by": "app"
         }
       ]
     }

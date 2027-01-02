@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.getinfinitary.kit.PhoneAppPanelList
 import com.getinfinitary.kit.PhoneCard
+import com.getinfinitary.kit.PhoneCardDirection
 import com.getinfinitary.kit.PhoneCardFileOpening
 import com.getinfinitary.kit.PhoneError
 import com.getinfinitary.kit.PhoneJson
@@ -18,6 +19,7 @@ import com.getinfinitary.kit.PhonePanelCards
 import com.getinfinitary.kit.PhonePanelFailure
 import com.getinfinitary.kit.PhonePanelFiles
 import com.getinfinitary.kit.PhonePanelHeaderButton
+import com.getinfinitary.kit.PhonePanelHold
 import com.getinfinitary.kit.PhonePanelLayout
 import com.getinfinitary.kit.PhonePanelLibrary
 import com.getinfinitary.kit.PhonePanelList
@@ -36,6 +38,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
@@ -46,12 +49,14 @@ import kotlinx.serialization.json.JsonPrimitive
 sealed class PanelStatusPress {
     data object Retry : PanelStatusPress()
     data object Update : PanelStatusPress()
+    data object Allow : PanelStatusPress()
     data object AskFirstmate : PanelStatusPress()
     data class AskAgain(val integration: String, val action: String) : PanelStatusPress()
 
     fun key(panel: String): String = when (this) {
         Retry -> "$panel/retry"
         Update -> "$panel/update"
+        Allow -> "$panel/allow"
         AskFirstmate -> "$panel/ask-firstmate"
         is AskAgain -> "$panel/ask-again/$integration/$action"
     }
@@ -83,9 +88,28 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
     /** Whether the column is on the screen: a panel that is not runs on, out of sight, and is never stopped for it. */
     var visible = false
         set(value) { if (value != field) { field = value; tellStates() } }
-    /** The phone's project focus, which every page hears in its view as a computer window's panels do. */
-    var focus: String? = null
-        set(value) { if (value != field) { field = value; for (page in all()) page.setFocus(value) } }
+    /**
+     * Whether the app is resumed, and whether Home shows its card: a page that ends while its panel or card is out of
+     * sight is drawn afresh once it shows (`PhonePanelStops`).
+     */
+    var active = false
+        set(value) { if (value != field) { field = value; tellStates() } }
+    var homeVisible = false
+        set(value) { if (value != field) { field = value; tellStates() } }
+    private val heldFocus = mutableStateOf<String?>(null)
+    /**
+     * The phone's project focus, which every page hears in its view as a computer window's panels do. A panel set to other
+     * projects leaves the column under it ([PhonePanelOrder.offForFocus]) and its page runs on out of sight, so All projects
+     * brings it back in its place with its fold.
+     */
+    var focus: String?
+        get() = heldFocus.value
+        set(value) {
+            if (value == heldFocus.value) return
+            heldFocus.value = value
+            for (page in all()) page.setFocus(value)
+            tellStates()
+        }
     /** The status mark's presses on their way to the computer, by panel and button. */
     var pressing by mutableStateOf<Set<String>>(emptySet())
         private set
@@ -104,14 +128,15 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
 
     /** Where a panel's pointing goes: Home's message box, Settings, a task's record, a card on Home. */
     var onDraft: (String) -> Unit = {}
-    /** Opens Settings at a section the phone has, answering whether it did. */
-    var onSettings: (String) -> Boolean = { false }
+    /** Opens Settings at a section the phone has, and the rule or project its item names, answering whether it did. */
+    var onSettings: (section: String, item: String?) -> Boolean = { _, _ -> false }
     var onTask: (String) -> Unit = {}
 
     // State, so a card on Home drawn before the panels were read finds its panel and page once they are.
     private var personal by mutableStateOf<List<PhonePanel>>(emptyList())
     private var app by mutableStateOf<List<PhonePanel>>(emptyList())
-    private var layout = PhonePanelLayout()
+    // State, since a panel's projects can change while the panels, and so [panels], stay the same.
+    private var layout by mutableStateOf(PhonePanelLayout())
     private val libraries = mutableMapOf<String, Deferred<PhonePanelLibrary>>()
     private val appPanelFiles = mutableMapOf<String, Deferred<PhonePanelFiles>>()
     private val everyPanel: List<PhonePanel> get() = personal + app
@@ -136,27 +161,50 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
     private var patient by mutableStateOf(true)
     private fun answered(page: PanelPage): Boolean = page.said != null || page.stand is PanelPage.Stand.CouldNotOpen || page.stand == PanelPage.Stand.Unresponsive
 
-    /** The panels the column draws: every panel, except one that decides for itself and has not said it shows. */
-    val drawn: List<PhonePanel> get() = panels.filter(::counts)
+    /**
+     * The panels the column draws: every panel, except one that decides for itself and has not said it shows, and one the
+     * project focus takes off.
+     */
+    val drawn: List<PhonePanel> get() = PhonePanelOrder.inFocus(panels, layout, focus).filter(::counts)
     /** The panels that decide for themselves and have not said they show: mounted out of sight until they do. */
     val undecided: List<PhonePanel> get() = panels.filterNot(::counts)
     private fun counts(panel: PhonePanel): Boolean = !panel.ownPresence || pages[panel.id]?.said == true
 
+    // Kept as values, so [release] can tell the session's handlers are still this model's.
+    private val onPush: (List<PhonePanelPush>) -> Unit = { pushes -> heard(pushes) }
+    private val onResync: () -> Unit = {
+        for (page in all()) page.resync()
+        scope.launch { read() }
+    }
+    private val onGrant: () -> Unit = { for (page in all()) page.regrant() }
+
     /** Hears the computer's pushes for as long as the model lives, and reads its panels and layout now. */
     suspend fun run() {
-        session.onPanelPush = { pushes -> heard(pushes) }
-        session.onPanelResync = {
-            for (page in all()) page.resync()
-            scope.launch { read() }
+        session.onPanelPush = onPush
+        session.onPanelResync = onResync
+        session.onPanelGrant = onGrant
+        // What the phone holds became the computer's now again: the folded headers' pages catch up.
+        scope.launch {
+            merge(session.catchingUp, session.reach).collect { if (session.readsCurrent) for (page in pages.values) page.current() }
         }
-        session.onPanelGrant = { for (page in all()) page.regrant() }
         scope.launch { delay(SETTLE_MS); patient = false }
         read()
+        var turn = 0
+        while (true) {
+            delay(PhonePanelHold.TURN_MS)
+            turn += 1
+            for (page in all()) page.take(turn)
+        }
     }
 
-    /** The model's pages go: the workspace left. */
+    /**
+     * The model's pages go: the workspace left. The session outlives the window, and Android can end a closing window after
+     * the one that replaced it has started, so the handlers of the new window's model stay.
+     */
     fun release() {
-        session.onPanelPush = null; session.onPanelResync = null; session.onPanelGrant = null
+        if (session.onPanelPush === onPush) session.onPanelPush = null
+        if (session.onPanelResync === onResync) session.onPanelResync = null
+        if (session.onPanelGrant === onGrant) session.onPanelGrant = null
         for (page in all()) page.release()
         pages.clear(); cardPages.clear()
         scope.cancel()
@@ -180,10 +228,13 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
         listRead = true
     }
 
-    /** One live push, or a replay's pushes in order, which each page hears in one call. */
+    /**
+     * One live push, or a replay's pushes in order, which each page hears in one call: those its own reads and store
+     * hear ([PhonePanel.hears]), never the panel list's own, which only this model reads.
+     */
     private fun heard(pushes: List<PhonePanelPush>) {
         for (push in pushes) heardList(push.channel, push.payload)
-        for (page in all()) page.push(pushes)
+        for (page in all()) page.hear(pushes)
     }
 
     private fun heardList(channel: String, payload: JsonElement) {
@@ -248,8 +299,7 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
         val entry = cards.entry(entryId) ?: return null
         val panel = everyPanel.firstOrNull { it.id == entry.panel && it.frameVersion != null } ?: return null
         val page = makePage(panel, entry)
-        // A card's page runs while it shows on Home; it never folds.
-        page.setState(collapsed = false, shown = true)
+        tellCard(page)
         cardPages[entryId] = page
         return page
     }
@@ -284,6 +334,18 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
         pages[panel.id]?.ask(button.id)
     }
 
+    /**
+     * Puts the Knowledge browser at the front of Home on one direction, as the desktop's `openKnowledgeDirection` does; null
+     * while the computer serves no Knowledge panel with that browser.
+     */
+    val opensDirection: ((PhoneCardDirection) -> Unit)? get() {
+        if (!PanelPage.supported) return null
+        val knowledge = everyPanel.firstOrNull { it.id == "knowledge" && it.frameVersion != null && it.cards?.get("browser") != null } ?: return null
+        return { direction ->
+            cards.emitNamed(knowledge, "browser", direction.opening)?.let { entryId -> changedCards(); session.show(entryId) }
+        }
+    }
+
     /** A page's card actions, checked by the page against the desktop's schema and the panel's card views first. */
     private fun cardCall(panel: String, payload: JsonElement): JsonElement = when (payload["op"].text) {
         "emit" -> {
@@ -309,7 +371,7 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
             val text = payload["text"].text
             if (text.isNullOrEmpty()) false else { onDraft(text); true }
         }
-        "settings" -> payload["section"].text?.let(onSettings) ?: false
+        "settings" -> payload["section"].text?.let { onSettings(it, payload["item"].text) } ?: false
         "task", "record" -> {
             val id = payload["taskId"].text
             val board = session.taskBoard.value
@@ -383,8 +445,14 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
     }
 
     private fun tellStates() {
-        for ((id, page) in pages) page.setState(collapsed = id in folded, shown = visible)
+        for ((id, page) in pages) {
+            page.setState(collapsed = id in folded, shown = visible && !PhonePanelOrder.offForFocus(id, layout, focus), active = active)
+        }
+        for (page in cardPages.values) tellCard(page)
     }
+
+    /** A card's page runs while it shows on Home; it never folds. */
+    private fun tellCard(page: PanelPage) = page.setState(collapsed = false, shown = homeVisible, active = active)
 
     /** A button in a panel's status mark, sent once as the desktop's details send it. */
     fun statusPress(press: PanelStatusPress, panel: PhonePanel) {
@@ -397,6 +465,8 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
                 when (press) {
                     PanelStatusPress.Retry -> ask(PhonePanelRequest.`pluginsRetry`, listOf(id))
                     PanelStatusPress.Update -> ask(PhonePanelRequest.`pluginsUpdate`, listOf(id))
+                    // A project panel's newer version asks for more: the computer puts up its add card.
+                    PanelStatusPress.Allow -> ask(PhonePanelRequest.`pluginsAllow`, listOf(id))
                     PanelStatusPress.AskFirstmate -> ask(PhonePanelRequest.`pluginsAskFirstmate`, listOf(id))
                     is PanelStatusPress.AskAgain ->
                         ask(PhonePanelRequest.`pluginsAskAgain`, listOf(id, JsonPrimitive(press.integration), JsonPrimitive(press.action)))

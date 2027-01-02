@@ -21,10 +21,11 @@ artifactName: infinitary-${version}-linux-${arch}.${ext}
 extraMetadata:
   desktopName: infinitary.desktop
   homepage: https://getinfinitary.com/
-# No rebuild of native modules for Electron. The one the app ships with a
-# binding.gyp, better-sqlite3, carries Node-API builds for Linux x64 and arm64
+# No rebuild of native modules for Electron. Of the two the app ships with a
+# binding.gyp, better-sqlite3 carries Node-API builds for Linux x64 and arm64
 # that Electron loads as they are, and its binding.gyp builds nothing beside
-# them, so a rebuild would only download Electron's headers to build nothing, a
+# them, while node-pty carries none for Linux and the app's own build makes it
+# one (scripts/ready-node-pty.ts), so a rebuild would only download Electron's headers to build nothing, a
 # download that fails when the network stalls for half a second
 # (docs/linux-packages.md, "What is built"). tests/linux-native-modules.test.ts
 # holds every such module to Node-API builds for both chips.
@@ -70,13 +71,14 @@ linux:
     - "!**/*.md"
     # Only the target chip's own Linux glibc native code (never musl or the
     # other chip): the speech library (docs/architecture.md section 8),
-    # koffi's addon, the SQLite prebuilds and the terminal helper.
+    # koffi's addon, the SQLite prebuilds, the terminal helper and node-pty.
     - "!node_modules/onnxruntime-node/bin/napi-v6/{darwin,win32}/**"
     - "!node_modules/onnxruntime-node/bin/napi-v6/linux/!(${arch})/**"
     - "!node_modules/@koromix/koffi-linux-!(${arch})/**"
     - "!node_modules/@koromix/koffi-linux-*/musl_*/**"
     - "!node_modules/better-sqlite3/prebuilds/!(linux-${arch}).node"
     - "!node_modules/@earendil-works/pi-tui/native/linux/prebuilds/linux-!(${arch})/**"
+    - "!node_modules/node-pty/prebuilds/!(linux-${arch})/**"
 
 # Each package requires the system's git: Linux ships no git of its own
 # (src/core/workspace/bundledGit.ts). It requires Xvfb too: running work for
@@ -111,9 +113,11 @@ linux:
 # transaction is done (--rpm-posttrans). docs/linux-packages.md, "The old
 # program path".
 #
-# Secrets keeps its keys in the session's secret store, so the Ubuntu package
-# recommends one, GNOME Keyring first: apt installs recommended packages by
-# default and takes the first alternative only when none is installed, so a
+# A screenless or locked start can use TPM credentials, so the packages
+# recommend the systemd TPM libraries (libtss2 on deb and tpm2-tss on rpm).
+# The session store keeps the recovery copy and remains the primary store
+# on other computers. Ubuntu recommends GNOME Keyring first. By default, apt
+# installs the first alternative only when none is installed, so a
 # computer with KWallet's or KeePassXC's store gets nothing new. KWallet's
 # store is kwallet6 on Ubuntu 26.04 and Debian 13 and libkf5wallet-bin on
 # Ubuntu 24.04. KeePassXC's is keepassxc-full where Debian splits it, since
@@ -133,6 +137,7 @@ deb:
     - --replaces=firstmate-3000
     - --conflicts=firstmate-3000
     - --provides=firstmate-3000
+    - --before-install=packaging/linux/scripts/before-install.sh
     - packaging/linux/package-type/deb=/opt/infinitary/resources/package-type
     - packaging/generated/linux/updater/infinitary-update=/opt/infinitary/resources/updater/infinitary-update
     - packaging/generated/linux/updater/infinitary-allow-updates=/opt/infinitary/resources/updater/infinitary-allow-updates
@@ -157,6 +162,8 @@ deb:
     - libgbm1
   recommends:
     - libappindicator3-1
+    - libtss2-esys-3.0.2-0t64 | libtss2-esys-3.0.2-0
+    - libtss2-rc0t64 | libtss2-rc0
     - gnome-keyring | kwallet6 | libkf5wallet-bin | keepassxc-full | keepassxc (<< 2.7.7)
 rpm:
   packageName: infinitary
@@ -169,6 +176,7 @@ rpm:
     - --rpm-posttrans=packaging/linux/scripts/rpm-posttrans.sh
     - "--rpm-tag=Recommends: (gnome-keyring or kf6-kwallet or keepassxc)"
     - "--rpm-tag=Suggests: gnome-keyring"
+    - "--rpm-tag=Recommends: tpm2-tss"
     - packaging/linux/package-type/rpm=/opt/infinitary/resources/package-type
     - packaging/generated/linux/updater/infinitary-update=/opt/infinitary/resources/updater/infinitary-update
     - packaging/generated/linux/updater/infinitary-allow-updates=/opt/infinitary/resources/updater/infinitary-allow-updates

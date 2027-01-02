@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import koffi from "koffi";
 import type {
   CustodyRead,
@@ -9,6 +10,7 @@ import type {
   KeyringPasswordAnswer,
   SecretCustody,
 } from "../../core/secrets/custody";
+import { CustodyLine } from "../../core/secrets/custodyLine.ts";
 
 /**
  * Linux Secret Service custody. The protocol requires no app-specific access
@@ -52,7 +54,11 @@ export type LibsecretAnswer =
   | { kind: "error"; locked: boolean };
 
 export type LibsecretApi = {
-  lookup(store: string, slot: CustodySlot): Promise<LibsecretAnswer>;
+  /** Whether the store gave no answer the last time a read or write asked it. */
+  silent?(): boolean;
+  onSilent?(hear: (silent: boolean) => void): void;
+  /** `leave` ends the caller's wait for its turn, with a rejection. */
+  lookup(store: string, slot: CustodySlot, leave?: AbortSignal): Promise<LibsecretAnswer>;
   store(
     store: string,
     slot: CustodySlot,
@@ -68,13 +74,16 @@ export type LibsecretApi = {
   setup(): Promise<CustodySetup | undefined>;
   /** Whether the store is GNOME Keyring, whose own password methods open a keyring without a prompt. */
   passwordOffered(): Promise<boolean>;
+  /** Whether the store's default keyring is there and locked, read without a prompt. */
+  defaultLocked?(): Promise<boolean>;
   /** Opens or makes the keyring with a typed password (`KeyringPassword.open`); never a prompt. */
   openWithPassword(
     store: string,
     password: Buffer,
     create: boolean,
   ): Promise<KeyringPasswordAnswer>;
-  /** Deletes every item of the slot; only a reset asks it (docs/reset.md). */
+  confirmRoot?(store: string, password: Buffer): Promise<KeyringPasswordAnswer>;
+  /** Reset removes every slot; a move to the TPM retires the old head. */
   remove(store: string, slot: CustodySlot): Promise<"removed" | "absent" | LibsecretAnswer>;
   /**
    * Deletes the key Chromium keeps for the app's saved window data, found by
@@ -85,9 +94,19 @@ export type LibsecretApi = {
 
 /** The low-level service operations: none but unlock may invoke Secret Service Unlock/Prompt. */
 export type LibsecretService = {
+  /**
+   * Runs `work` so that `signal` also cancels the native calls it makes and
+   * lets it start no other; absent, a call given up is only no longer awaited.
+   */
+  within?<T>(signal: AbortSignal, work: () => Promise<T>): Promise<T>;
   search(store: string, slot: CustodySlot): Promise<{ unlocked: string[]; locked: string[] }>;
   /** Chromium's own safe-storage key items for the application name. */
   searchSafeStorage(application: string): Promise<{ unlocked: string[]; locked: string[] }>;
+  /**
+   * Items of any schema that carry the application name, as Chromium's own
+   * search for its key finds them. Read only for what stays locked; never deleted.
+   */
+  searchByApplication(application: string): Promise<{ unlocked: string[]; locked: string[] }>;
   read(path: string): Promise<Buffer | undefined>;
   replace(path: string, password: Buffer): Promise<void>;
   collection(): Promise<{ path: string; locked: boolean } | undefined>;
@@ -111,6 +130,7 @@ export type LibsecretService = {
     password: Buffer,
   ): Promise<boolean>;
   unlock(paths: string[]): Promise<void>;
+  lock?(collection: string): Promise<void>;
   /**
    * Whether one connection owns both the Secret Service's name and GNOME
    * Keyring's own: the bus's facts, never a reply's words. False where
@@ -130,10 +150,13 @@ export type LibsecretService = {
 /** Classified native failure, never a library message that might contain private data. */
 export class LibsecretFailure extends Error {
   readonly locked: boolean;
+  /** The store did not answer in time, which says nothing about what it holds or did. */
+  readonly noAnswer: boolean;
 
-  constructor(locked: boolean) {
+  constructor(locked: boolean, noAnswer = false) {
     super(locked ? "The secret store is locked." : "The secret store is unavailable.");
     this.locked = locked;
+    this.noAnswer = noAnswer;
   }
 }
 
@@ -147,8 +170,21 @@ export type LinuxSecretCustody = SecretCustody & {
 const LABEL: Record<CustodySlot, string> = {
   root: "Infinitary Secrets root key",
   "authority-head": "Infinitary Secrets rules check",
+  // i18n-exempt: an item's name in the person's keyring, kept beside its English siblings' names
+  "task-uses-head": "Infinitary Secrets task access check",
+  // i18n-exempt: an item's name in the person's keyring, kept beside its English siblings' names
+  "project-uses-head": "Infinitary Secrets project access check",
+  // i18n-exempt: an item's name in the person's keyring, kept beside its English siblings' names
+  "standby-locks-head": "Infinitary Secrets copies check",
   "post-quantum": "Infinitary Standby Secrets post-quantum lock",
+  "forge-sign-ins": "Infinitary sign-ins where projects live",
 };
+/**
+ * What Unlock and setup wait on. `task-uses-head`, `project-uses-head` and
+ * `standby-locks-head` are left out: each is missing until it is first made,
+ * and a missing item here asks for the default keyring. Where only one of them
+ * reads locked, a kept yes asks again, or a copy's locks wait to be saved.
+ */
 const SLOTS: readonly CustodySlot[] = ["root", "authority-head"];
 
 export function createLinuxSecretCustody(
@@ -156,10 +192,12 @@ export function createLinuxSecretCustody(
   options: LinuxCustodyOptions,
 ): LinuxSecretCustody {
   return {
-    async read(slot): Promise<CustodyRead> {
+    silent: () => api?.silent?.() ?? false,
+    onSilent: (hear) => api?.onSilent?.(hear),
+    async read(slot, leave): Promise<CustodyRead> {
       if (!api) return { kind: "unavailable" };
       try {
-        const answer = await api.lookup(options.store, slot);
+        const answer = await api.lookup(options.store, slot, leave);
         if (answer.kind === "value") {
           try {
             return { kind: "value", bytes: Buffer.from(answer.bytes.toString("ascii"), "base64") };
@@ -194,8 +232,9 @@ export function createLinuxSecretCustody(
       }
     },
     async setup() {
+      if (!api) return "no-store";
       try {
-        return await api?.setup();
+        return await api.setup();
       } catch {
         return undefined;
       }
@@ -207,6 +246,16 @@ export function createLinuxSecretCustody(
         } catch {
           return false;
         }
+      },
+      async locked() {
+        try {
+          return (await api?.defaultLocked?.()) ?? false;
+        } catch {
+          return false;
+        }
+      },
+      async confirmRoot(password) {
+        return (await api?.confirmRoot?.(options.store, password)) ?? "unavailable";
       },
       async open(password, create) {
         try {
@@ -229,21 +278,39 @@ export function createLinuxSecretCustody(
   };
 }
 
+/** Where a write goes: over the slot's one item, or as a new one in the default collection. */
+type WritePlace = { kind: "item"; path: string } | { kind: "collection"; path: string };
+
 /** Shared with fake-store tests; task, renderer and saved data never supply this capability. */
-export function libsecretFromService(service: LibsecretService): LibsecretApi {
+export function libsecretFromService(native: LibsecretService): LibsecretApi {
   const failure = (error: unknown): LibsecretAnswer => ({
     kind: "error",
     locked: error instanceof LibsecretFailure && error.locked,
   });
   // Serialize operations over the service session without blocking the event loop.
-  let tail: Promise<unknown> = Promise.resolve();
+  const line = new CustodyLine();
+  let silent = false;
+  let told = false;
+  let hearSilent: ((silent: boolean) => void) | undefined;
   let prompting: Promise<void> | undefined;
-  const run = <T>(operation: () => Promise<T>): Promise<T> => {
-    const next = tail.then(operation);
-    tail = next.catch(() => {});
-    return next;
+  const step = <T>(operation: (service: LibsecretService) => Promise<T>): Promise<T> =>
+    answeredWithin(native, KEYRING_LIMIT_MS, operation, heard);
+  const run = <T>(operation: (service: LibsecretService) => Promise<T>): Promise<T> =>
+    line.run(() => step(operation).finally(tell));
+  /** A person's own gesture, where the time may be theirs and says nothing about the store. */
+  const withPerson = <T>(operation: (service: LibsecretService) => Promise<T>): Promise<T> =>
+    line.run(() => answeredWithin(native, KEYRING_PROMPT_LIMIT_MS, operation));
+  const heard = (noAnswer: boolean) => {
+    silent = noAnswer;
+  };
+  // Told after a lookup's second try, so a connection that only had to be opened again is no news.
+  const tell = () => {
+    if (told === silent) return;
+    told = silent;
+    hearSilent?.(silent);
   };
   const removeFound = async (
+    service: LibsecretService,
     found: Promise<{ unlocked: string[]; locked: string[] }>,
   ): Promise<"removed" | "absent" | LibsecretAnswer> => {
     try {
@@ -257,59 +324,107 @@ export function libsecretFromService(service: LibsecretService): LibsecretApi {
       return failure(error);
     }
   };
+  const lookUp = async (
+    service: LibsecretService,
+    store: string,
+    slot: CustodySlot,
+  ): Promise<LibsecretAnswer> => {
+    try {
+      const found = await service.search(store, slot);
+      if (found.locked.length) return { kind: "error", locked: true };
+      if (found.unlocked.length === 0) return { kind: "absent" };
+      // A custody slot is one item; conflicting native records identify no unique root/head.
+      if (found.unlocked.length !== 1) return { kind: "error", locked: false };
+      const bytes = await service.read(found.unlocked[0] as string);
+      if (bytes) return { kind: "value", bytes };
+      // GetSecrets omits locked items rather than raising IsLocked. A racing
+      // lock must not masquerade as an absent root that may be initialized.
+      const current = await service.search(store, slot);
+      if (current.locked.length) return { kind: "error", locked: true };
+      return current.unlocked.length === 0 ? { kind: "absent" } : { kind: "error", locked: false };
+    } catch (error) {
+      return failure(error);
+    }
+  };
   return {
-    lookup: (store, slot) =>
-      run(async () => {
-        try {
-          const found = await service.search(store, slot);
-          if (found.locked.length) return { kind: "error", locked: true };
-          if (found.unlocked.length === 0) return { kind: "absent" };
-          // A custody slot is one item; conflicting native records identify no unique root/head.
-          if (found.unlocked.length !== 1) return { kind: "error", locked: false };
-          const bytes = await service.read(found.unlocked[0] as string);
-          if (bytes) return { kind: "value", bytes };
-          // GetSecrets omits locked items rather than raising IsLocked. A racing
-          // lock must not masquerade as an absent root that may be initialized.
-          const current = await service.search(store, slot);
-          if (current.locked.length) return { kind: "error", locked: true };
-          return current.unlocked.length === 0
-            ? { kind: "absent" }
-            : { kind: "error", locked: false };
-        } catch (error) {
-          return failure(error);
-        }
-      }),
+    silent: () => silent,
+    onSilent: (hear) => {
+      hearSilent = hear;
+    },
+    lookup: (store, slot, leave) =>
+      line.read(
+        JSON.stringify([store, slot]),
+        async () => {
+          const ask = () => step((service) => lookUp(service, store, slot));
+          // A connection that hung may be all that is wrong, so a first silence
+          // is asked again; a store known to be silent holds the line once.
+          const again = !silent;
+          const first = await ask();
+          const last = again && silent ? await ask() : first;
+          tell();
+          return last;
+        },
+        leave,
+      ),
     store: (store, slot, label, password) =>
-      run(async () => {
-        let attempted = false;
+      line.run(async () => {
         try {
-          const found = await service.search(store, slot);
-          if (found.locked.length) return { kind: "error", locked: true };
-          if (found.unlocked.length > 1) return { kind: "error", locked: false };
-          if (found.unlocked.length === 1) {
-            attempted = true;
-            await service.replace(found.unlocked[0] as string, password);
-            return { kind: "stored" };
-          }
-          const collection = await service.collection();
-          if (!collection) return { kind: "error", locked: false };
-          if (collection.locked) return { kind: "error", locked: true };
-          attempted = true;
-          if (await service.create(collection.path, store, slot, label, password))
-            return { kind: "stored" };
-          const current = await service.collection();
-          return { kind: "error", locked: current?.path === collection.path && current.locked };
+          const place = await step(async (service): Promise<LibsecretAnswer | WritePlace> => {
+            try {
+              const found = await service.search(store, slot);
+              if (found.locked.length) return { kind: "error", locked: true };
+              if (found.unlocked.length > 1) return { kind: "error", locked: false };
+              if (found.unlocked.length === 1)
+                return { kind: "item", path: found.unlocked[0] as string };
+              const collection = await service.collection();
+              if (!collection) return { kind: "error", locked: false };
+              if (collection.locked) return { kind: "error", locked: true };
+              return { kind: "collection", path: collection.path };
+            } catch (error) {
+              return failure(error);
+            }
+          });
+          if (place.kind !== "item" && place.kind !== "collection") return place;
+          // The send has a whole limit of its own: cut short, its outcome is
+          // unknown and stops Secrets, so slow searches must not use its time up.
+          return await step(async (service): Promise<LibsecretAnswer> => {
+            try {
+              if (place.kind === "item") {
+                await service.replace(place.path, password);
+                return { kind: "stored" };
+              }
+              if (await service.create(place.path, store, slot, label, password))
+                return { kind: "stored" };
+              const current = await service.collection();
+              return { kind: "error", locked: current?.path === place.path && current.locked };
+            } catch (error) {
+              if (error instanceof LibsecretFailure && error.locked) return failure(error);
+              throw new Error("The native Secrets write outcome is unknown.");
+            }
+          });
+        } finally {
+          tell();
+        }
+      }),
+    remove: (store, slot) => run((service) => removeFound(service, service.search(store, slot))),
+    removeSafeStorage: (application) =>
+      run(async (service) => {
+        const answer = await removeFound(service, service.searchSafeStorage(application));
+        if (answer !== "absent") return answer;
+        // GNOME Keyring loads a keyring that is locked at its start without
+        // each item's xdg:schema, so the search naming Chromium's schema finds
+        // nothing there. An item carrying the app's name in a locked keyring
+        // may be the key: it reads locked, never absent while the key may stay.
+        try {
+          return (await service.searchByApplication(application)).locked.length
+            ? { kind: "error", locked: true }
+            : "absent";
         } catch (error) {
-          if (attempted && !(error instanceof LibsecretFailure && error.locked))
-            throw new Error("The native Secrets write outcome is unknown.");
           return failure(error);
         }
       }),
-    remove: (store, slot) => run(() => removeFound(service.search(store, slot))),
-    removeSafeStorage: (application) =>
-      run(() => removeFound(service.searchSafeStorage(application))),
     setup: () =>
-      run(async () => {
+      run(async (service) => {
         try {
           if ((await service.presence()) === "absent") return "no-store";
           // Reading the alias may start a store the bus can start, which prompts for nothing.
@@ -322,7 +437,7 @@ export function libsecretFromService(service: LibsecretService): LibsecretApi {
         }
       }),
     unlock: async (store) => {
-      const lacking = await run(async () => {
+      const lacking = await run(async (service) => {
         try {
           if ((await service.presence()) === "absent") return "no-store";
           // The same rule as the reading after the prompt: a slot with no item
@@ -346,12 +461,12 @@ export function libsecretFromService(service: LibsecretService): LibsecretApi {
       // Unlocks pressed while it is open share it rather than opening a
       // second prompt; one pressed after the limit opens a fresh one.
       if (lacking === "no-keyring") {
-        prompting ??= promptWithin(service).finally(() => {
+        prompting ??= promptWithin(native).finally(() => {
           prompting = undefined;
         });
         await prompting;
       }
-      return run(async () => {
+      return withPerson(async (service) => {
         try {
           const paths = new Set<string>();
           let needsCollection = false;
@@ -376,7 +491,7 @@ export function libsecretFromService(service: LibsecretService): LibsecretApi {
       });
     },
     passwordOffered: () =>
-      run(async () => {
+      run(async (service) => {
         try {
           if ((await service.presence()) === "absent") return false;
           // Reading the alias starts a store the bus can start, so its names have an owner.
@@ -386,8 +501,47 @@ export function libsecretFromService(service: LibsecretService): LibsecretApi {
           return false;
         }
       }),
+    defaultLocked: () =>
+      run(async (service) => {
+        try {
+          return (await service.collection())?.locked ?? false;
+        } catch {
+          return false;
+        }
+      }),
+    confirmRoot: (store, password) =>
+      withPerson(async (service): Promise<KeyringPasswordAnswer> => {
+        try {
+          if (!password.length || !(await service.gnomeKeyring())) return "unavailable";
+          const before = await service.search(store, "root");
+          const items = [...before.locked, ...before.unlocked];
+          if (items.length !== 1) return "changed";
+          const item = items[0] as string;
+          const collection = item.slice(0, item.lastIndexOf("/"));
+          // GNOME's UnlockWithMasterPassword accepts any bytes if already open.
+          // Only the explicit recovery action authorizes relocking this collection.
+          if (before.unlocked.length) await service.lock?.(collection);
+          const locked = await service.search(store, "root");
+          if (locked.unlocked.length || locked.locked.length !== 1 || locked.locked[0] !== item)
+            return "changed";
+          try {
+            await service.unlockWithPassword(collection, password);
+          } catch {
+            return "still-locked";
+          }
+          const after = await service.search(store, "root");
+          return after.unlocked.length === 1 &&
+            after.unlocked[0] === item &&
+            !after.locked.length &&
+            (await service.gnomeKeyring())
+            ? "unlocked"
+            : "changed";
+        } catch {
+          return "unavailable";
+        }
+      }),
     openWithPassword: (store, password, create) =>
-      run(async (): Promise<KeyringPasswordAnswer> => {
+      withPerson(async (service): Promise<KeyringPasswordAnswer> => {
         try {
           if ((await service.presence()) === "absent") return "unavailable";
           const collection = await service.collection();
@@ -431,22 +585,92 @@ export function libsecretFromService(service: LibsecretService): LibsecretApi {
 }
 
 /**
- * How long the store's new-keyring prompt may stay open before Unlock cancels
- * it and reads the store again: a person answers in well under this, and
- * KWallet never answers a cancelled new-wallet prompt.
+ * How long one operation may hold the line, its bus connection included; a
+ * write's searches have it once and its send once more. It is just over GDBus's
+ * own 25 seconds for a call, so where the store refuses in that time its answer
+ * is the one heard.
+ */
+export const KEYRING_LIMIT_MS = 30_000;
+
+/**
+ * How long a store's own prompt may stay open before Unlock cancels it and
+ * reads the store again: a person answers in well under this, and KWallet
+ * never answers a cancelled new-wallet prompt.
  */
 export const KEYRING_PROMPT_LIMIT_MS = 3 * 60_000;
 
 async function promptWithin(service: LibsecretService): Promise<void> {
+  // A dismissed or cancelled prompt leaves no keyring; the reading after says so.
+  await answeredWithin(service, KEYRING_PROMPT_LIMIT_MS, (bounded, signal) =>
+    bounded.createDefault(signal),
+  ).catch(() => {});
+}
+
+/**
+ * Runs one operation under its limit. At the limit whatever it waits on is
+ * given up and cancelled, no later step of it reaches the store, and it
+ * unwinds at once even if the native call never returns, so the line moves on.
+ * `heard` learns whether any step went unanswered.
+ */
+async function answeredWithin<T>(
+  service: LibsecretService,
+  limit: number,
+  operation: (service: LibsecretService, signal: AbortSignal) => Promise<T>,
+  heard?: (noAnswer: boolean) => void,
+): Promise<T> {
   const abort = new AbortController();
-  const timer = setTimeout(() => abort.abort(), KEYRING_PROMPT_LIMIT_MS);
+  const timer = setTimeout(() => abort.abort(), limit);
+  let noAnswer = false;
+  const bounded = boundedBy(service, abort.signal, () => {
+    noAnswer = true;
+  });
+  const work = () => operation(bounded, abort.signal);
   try {
-    await service.createDefault(abort.signal);
-  } catch {
-    // A dismissed or cancelled prompt leaves no keyring; the reading after says so.
+    return await (service.within ? service.within(abort.signal, work) : work());
   } finally {
     clearTimeout(timer);
+    heard?.(noAnswer);
   }
+}
+
+/** The service as one bounded operation sees it: every call ends when `signal` aborts. */
+function boundedBy(
+  service: LibsecretService,
+  signal: AbortSignal,
+  unanswered: () => void,
+): LibsecretService {
+  const givenUp = new Promise<never>((_resolve, reject) => {
+    signal.addEventListener("abort", () => reject(new LibsecretFailure(false, true)), {
+      once: true,
+    });
+  });
+  givenUp.catch(() => {});
+  const ended = async (answer: Promise<unknown>) => {
+    try {
+      return await Promise.race([answer, givenUp]);
+    } catch (error) {
+      if (error instanceof LibsecretFailure && error.noAnswer) unanswered();
+      throw error;
+    }
+  };
+  return new Proxy(service, {
+    get(target, name) {
+      const call: unknown = Reflect.get(target, name);
+      if (typeof call !== "function") return call;
+      return (...args: unknown[]) => {
+        if (signal.aborted) return ended(givenUp);
+        const answer = Promise.resolve(call.apply(target, args) as unknown);
+        answer.then(
+          (late) => {
+            // A secret that arrives after its reader left has no one to zero it.
+            if (signal.aborted && Buffer.isBuffer(late)) late.fill(0);
+          },
+          () => {},
+        );
+        return ended(answer);
+      };
+    },
+  });
 }
 
 /** Koffi dispatches this call on a native worker; no synchronous store call is made here. */
@@ -528,13 +752,9 @@ function bindLibsecret(): LibsecretService {
     "void *",
     outPointer,
   ]);
-  const unlock = secret.func("secret_service_unlock_dbus_paths_sync", "int", [
-    "void *",
-    "const char **",
-    "void *",
-    outPointer,
-    outPointer,
-  ]);
+  const lockArguments = ["void *", "const char **", "void *", outPointer, outPointer];
+  const lock = secret.func("secret_service_lock_dbus_paths_sync", "int", lockArguments);
+  const unlock = secret.func("secret_service_unlock_dbus_paths_sync", "int", lockArguments);
   const schemaNew = secret.func("secret_schema_new", "void *", ["const char *", "int", "..."]);
   const attributesBuild = secret.func("secret_attributes_build", "void *", ["void *", "..."]);
   const valueNew = secret.func("secret_value_new", "void *", ["void *", "long", "const char *"]);
@@ -552,6 +772,8 @@ function bindLibsecret(): LibsecretService {
   const strvFree = glib.func("g_strfreev", "void", ["void *"]);
   const hashUnref = glib.func("g_hash_table_unref", "void", ["void *"]);
   const unref = objects.func("g_object_unref", "void", ["void *"]);
+  const ref = objects.func("g_object_ref", "void *", ["void *"]);
+  const ioErrorQuark = gio.func("g_io_error_quark", "uint32", []);
   const cancellableNew = gio.func("g_cancellable_new", "void *", []);
   const cancellableCancel = gio.func("g_cancellable_cancel", "void", ["void *"]);
   const connection = gio.func("g_dbus_proxy_get_connection", "void *", ["void *"]);
@@ -624,9 +846,14 @@ function bindLibsecret(): LibsecretService {
   ]);
 
   const schemaName = "app.infinitary.Secrets";
+  // SECRET_SCHEMA_DONT_MATCH_NAME: searches match store and slot alone. GNOME
+  // Keyring loads a keyring that is locked at its start without each item's
+  // plain xdg:schema, so a search naming the schema finds nothing there and a
+  // locked root would read absent, then lost (#1637). Writes still set
+  // xdg:schema on each item (`create`).
   const schema = schemaNew(
     schemaName,
-    0,
+    2,
     "const char *",
     "store",
     "int",
@@ -641,7 +868,8 @@ function bindLibsecret(): LibsecretService {
   if (isNull(schema)) throw new LibsecretFailure(false);
   // Chromium's own schema for the key that encrypts a window's saved data
   // (its cookies), kept under the app's name. Searching with it matches the
-  // schema name too, so another Chromium app's key is never found.
+  // schema name too, so Reset never deletes an item of another schema that
+  // carries the app's name; another Chromium app's key carries its own name.
   const safeStorageSchema = schemaNew(
     CHROMIUM_KEY_SCHEMA,
     0,
@@ -653,7 +881,27 @@ function bindLibsecret(): LibsecretService {
     null,
   );
   if (isNull(safeStorageSchema)) throw new LibsecretFailure(false);
+  // The same schema with SECRET_SCHEMA_DONT_MATCH_NAME, as Chromium itself
+  // declares it: it finds an item by the app's name alone, as Chromium finds
+  // its key, also in a keyring loaded locked, whose items' schema is hidden.
+  const byApplicationSchema = schemaNew(
+    CHROMIUM_KEY_SCHEMA,
+    2,
+    C_STRING,
+    CHROMIUM_KEY_ATTRIBUTE,
+    "int",
+    0,
+    "void *",
+    null,
+  );
+  if (isNull(byApplicationSchema)) throw new LibsecretFailure(false);
 
+  /** G_IO_ERROR_CANCELLED, which only a limit here causes, and G_IO_ERROR_TIMED_OUT. */
+  const NO_ANSWER = [19, 24];
+  const timedOut = (error: unknown) => {
+    const { domain, code } = koffi.decode(error, GError) as { domain: number; code: number };
+    return domain === ioErrorQuark() && NO_ANSWER.includes(code);
+  };
   const checked = (error: unknown) => {
     if (isNull(error)) return;
     const { domain, code } = koffi.decode(error, GError) as { domain: number; code: number };
@@ -662,9 +910,31 @@ function bindLibsecret(): LibsecretService {
       (domain === errorQuark() && code === 2) ||
       (!isNull(remote) &&
         koffi.decode(remote, "char", -1) === "org.freedesktop.Secret.Error.IsLocked");
+    const noAnswer = timedOut(error);
     if (!isNull(remote)) free(remote);
     errorFree(error);
-    throw new LibsecretFailure(locked);
+    throw new LibsecretFailure(locked, noAnswer);
+  };
+  const turns = new AsyncLocalStorage<{ signal: AbortSignal; cancellable: unknown }>();
+  /** Where a native call takes its GCancellable: the one of the operation it belongs to. */
+  const CANCELLABLE = Symbol("cancellable");
+  const native = async (
+    fn: { async: (...args: unknown[]) => unknown },
+    ...args: unknown[]
+  ): Promise<unknown> => {
+    const turn = turns.getStore();
+    if (turn?.signal.aborted) throw new LibsecretFailure(false, true);
+    const cancellable = turn?.cancellable ?? null;
+    // The operation lets go of its cancellable at the limit, while the call may still read it.
+    if (cancellable) ref(cancellable);
+    try {
+      return await secretNativeCall(
+        fn,
+        ...args.map((arg) => (arg === CANCELLABLE ? cancellable : arg)),
+      );
+    } finally {
+      if (cancellable) unref(cancellable);
+    }
   };
   const strings = (pointer: unknown): string[] => {
     const length = isNull(pointer) ? 0 : Number(strvLength(pointer));
@@ -677,7 +947,7 @@ function bindLibsecret(): LibsecretService {
     // The process-wide default proxy caches a daemon's encrypted session.
     // Our worker calls have no lasting GLib event loop to refresh that cache
     // after a keeper restart, so each operation owns and releases its proxy.
-    const service = await secretNativeCall(openService, serviceType, null, 0, null, error);
+    const service = await native(openService, serviceType, null, 0, CANCELLABLE, error);
     checked(error[0]);
     if (isNull(service)) throw new LibsecretFailure(false);
     try {
@@ -688,7 +958,7 @@ function bindLibsecret(): LibsecretService {
   };
   const session = async (service: unknown) => {
     const error: [unknown] = [null];
-    const ok = await secretNativeCall(ensureSession, service, null, error);
+    const ok = await native(ensureSession, service, CANCELLABLE, error);
     checked(error[0]);
     if (!ok) throw new LibsecretFailure(false);
   };
@@ -709,12 +979,12 @@ function bindLibsecret(): LibsecretService {
     const locked: [unknown] = [null];
     const error: [unknown] = [null];
     try {
-      const ok = await secretNativeCall(
+      const ok = await native(
         search,
         service,
         which,
         attributes,
-        null,
+        CANCELLABLE,
         unlocked,
         locked,
         error,
@@ -741,7 +1011,7 @@ function bindLibsecret(): LibsecretService {
     try {
       const error: [unknown] = [null];
       // -1 is GDBus's own default timeout, not an app-created deadline.
-      const answer = await secretNativeCall(
+      const answer = await native(
         call,
         connection(service),
         name(service),
@@ -752,7 +1022,7 @@ function bindLibsecret(): LibsecretService {
         type,
         0,
         -1,
-        null,
+        CANCELLABLE,
         error,
       );
       checked(error[0]);
@@ -775,7 +1045,7 @@ function bindLibsecret(): LibsecretService {
     read: (answer: unknown) => T,
   ): Promise<T | undefined> => {
     const error: [unknown] = [null];
-    const address = await secretNativeCall(busAddress, SESSION_BUS, null, error);
+    const address = await native(busAddress, SESSION_BUS, CANCELLABLE, error);
     if (!isNull(error[0])) {
       errorFree(error[0]);
       return undefined;
@@ -783,18 +1053,20 @@ function bindLibsecret(): LibsecretService {
     if (isNull(address)) return undefined;
     let bus: unknown;
     try {
-      bus = await secretNativeCall(
+      bus = await native(
         busConnect,
         koffi.decode(address, "char", -1),
         BUS_CLIENT,
         null,
-        null,
+        CANCELLABLE,
         error,
       );
     } finally {
       free(address);
     }
     if (!isNull(error[0])) {
+      // A bus that did not answer is there: only one that cannot be reached is none.
+      if (timedOut(error[0])) checked(error[0]);
       errorFree(error[0]);
       return undefined;
     }
@@ -802,7 +1074,7 @@ function bindLibsecret(): LibsecretService {
     const type = typeNew(result);
     if (!isNull(params)) variantSink(params);
     try {
-      const answer = await secretNativeCall(
+      const answer = await native(
         call,
         bus,
         BUS,
@@ -813,7 +1085,7 @@ function bindLibsecret(): LibsecretService {
         type,
         0,
         -1,
-        null,
+        CANCELLABLE,
         error,
       );
       checked(error[0]);
@@ -826,7 +1098,11 @@ function bindLibsecret(): LibsecretService {
     } finally {
       typeFree(type);
       if (!isNull(params)) variantUnref(params);
-      await secretNativeCall(busClose, bus, null, null).catch(() => {});
+      // Closed past the limit too, when the operation's cancellable may already be freed.
+      await (turns.getStore()?.signal.aborted
+        ? secretNativeCall(busClose, bus, null, null)
+        : native(busClose, bus, CANCELLABLE, null)
+      ).catch(() => {});
       unref(bus);
     }
   };
@@ -856,6 +1132,15 @@ function bindLibsecret(): LibsecretService {
   };
 
   return {
+    within: async (signal, work) => {
+      const cancellable = cancellableNew();
+      signal.addEventListener("abort", () => cancellableCancel(cancellable), { once: true });
+      try {
+        return await turns.run({ signal, cancellable }, work);
+      } finally {
+        unref(cancellable);
+      }
+    },
     gnomeKeyring: async () => {
       const service = await ownerOf(SECRET_BUS_NAME);
       const keyring = await ownerOf(GNOME_KEYRING_BUS_NAME);
@@ -953,7 +1238,7 @@ function bindLibsecret(): LibsecretService {
     },
     createDefault: async (abort) => {
       const error: [unknown] = [null];
-      const service = await secretNativeCall(openService, serviceType, null, 0, null, error);
+      const service = await native(openService, serviceType, null, 0, CANCELLABLE, error);
       checked(error[0]);
       if (isNull(service)) throw new LibsecretFailure(false);
       const cancellable = cancellableNew();
@@ -1030,11 +1315,27 @@ function bindLibsecret(): LibsecretService {
           ),
         ),
       ),
+    searchByApplication: (application) =>
+      withService((service) =>
+        searchWith(
+          service,
+          byApplicationSchema,
+          attributesBuild(
+            byApplicationSchema,
+            C_STRING,
+            CHROMIUM_KEY_ATTRIBUTE,
+            C_STRING,
+            application,
+            "void *",
+            null,
+          ),
+        ),
+      ),
     read: (path) =>
       withService(async (service) => {
         await session(service);
         const error: [unknown] = [null];
-        const value = await secretNativeCall(read, service, path, null, error);
+        const value = await native(read, service, path, CANCELLABLE, error);
         checked(error[0]);
         if (isNull(value)) return undefined;
         try {
@@ -1051,7 +1352,7 @@ function bindLibsecret(): LibsecretService {
     collection: () =>
       withService(async (service) => {
         const error: [unknown] = [null];
-        const named = await secretNativeCall(alias, service, "default", null, error);
+        const named = await native(alias, service, "default", CANCELLABLE, error);
         checked(error[0]);
         if (isNull(named)) return undefined;
         let path: string;
@@ -1198,12 +1499,23 @@ function bindLibsecret(): LibsecretService {
         variantUnref(dismissed);
         return false;
       }),
+    lock: (collection) =>
+      withService(async (service) => {
+        const locked: [unknown] = [null];
+        const error: [unknown] = [null];
+        try {
+          await native(lock, service, [collection, null], CANCELLABLE, locked, error);
+          checked(error[0]);
+        } finally {
+          if (!isNull(locked[0])) strvFree(locked[0]);
+        }
+      }),
     unlock: (paths) =>
       withService(async (service) => {
         const unlocked: [unknown] = [null];
         const error: [unknown] = [null];
         try {
-          await secretNativeCall(unlock, service, [...paths, null], null, unlocked, error);
+          await native(unlock, service, [...paths, null], CANCELLABLE, unlocked, error);
           checked(error[0]);
         } finally {
           if (!isNull(unlocked[0])) strvFree(unlocked[0]);

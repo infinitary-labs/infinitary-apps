@@ -1,26 +1,38 @@
 import { existsSync } from "node:fs";
+import { access } from "node:fs/promises";
 import { homedir, userInfo } from "node:os";
-import { join } from "node:path";
-import { systemSystemctl } from "@core/helper/background";
+import { systemSchtasks, systemSystemctl } from "@core/helper/background";
+import { carriedProxy } from "@core/helper/carriedProxy";
 import { appLauncher } from "@core/helper/launcher";
-import { userUnitsDir } from "@core/helper/serviceLifecycle";
-import { powerShellTaskLookup, type Schtasks, windowsAccount } from "@core/helper/windowsTask";
+import { startsAtLogin } from "@core/helper/runAgent";
+import { type Launcher, userUnitsDir } from "@core/helper/serviceLifecycle";
+import { type Schtasks, windowsAccount } from "@core/helper/windowsTask";
 import { hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
 import { findOnPath } from "@core/userBin";
+import { BOOT_CLOSED_EXIT } from "@shared/bootOptions";
 import { runLabelOf } from "@shared/codeNames";
 import { SETTING_PREFIXES, settingFrom } from "@shared/envSettings";
+import * as m from "@shared/i18n/messages.generated";
 import { ALLOW_UPDATES, ALLOW_UPDATES_LINE, ROOT_UPDATER } from "@shared/passwordFreeUpdates";
+import { remoteAllowed } from "@shared/remoteAccess";
+import { remotePolicyLine } from "@shared/remoteAccessWords";
 import { app } from "electron";
 import type { StartEntry } from "./besideRun";
+import { commandPolicy } from "./commandPolicy";
 import {
   BOOT_WORDS,
   type BootResult,
   bootAsked,
+  bootForWindow,
   helpWords,
   MAC_DAEMONS_DIR,
+  macHandAgentFile,
+  ownCommand,
+  readLinger,
   runStartAtBoot,
   startEntryInPlace,
+  startLeft,
 } from "./startAtBoot";
 import { ownRunFlavor } from "./workContext";
 
@@ -55,10 +67,81 @@ export function carriedRunEnv(env: NodeJS.ProcessEnv): Record<string, string> {
 export function windowsSchtasks(env: NodeJS.ProcessEnv, packaged: boolean): Schtasks {
   const standIn = packaged ? undefined : settingFrom(env, "SCHTASKS")?.trim();
   if (standIn) return systemSystemctl(standIn);
-  return Object.assign(
-    systemSystemctl(join(env.SystemRoot?.trim() || "C:\\Windows", "System32", "schtasks.exe")),
-    { lookup: (label: string) => powerShellTaskLookup(env, label) },
+  return systemSchtasks(env);
+}
+
+function program(name: "SYSTEMCTL" | "LOGINCTL" | "LAUNCHCTL", command: string) {
+  const path = app.isPackaged ? undefined : settingFrom(process.env, name)?.trim();
+  const found = path || findOnPath(command, hostEnv());
+  return found ? systemSystemctl(found) : null;
+}
+
+export async function needsLinger(dataDir: string): Promise<boolean> {
+  return (
+    ownStartEntry(dataDir) === "linux-unit" &&
+    (await readLinger(program("LOGINCTL", "loginctl"), userInfo().username)) === "no"
   );
+}
+
+function ownLauncher(): Launcher {
+  return appLauncher({
+    packaged: app.isPackaged,
+    platform: hostPlatform(),
+    execPath: process.execPath,
+    appDir: app.getAppPath(),
+    resourcesDir: process.resourcesPath,
+    env: process.env,
+  });
+}
+
+/**
+ * The line that runs one of this app's commands here: a Linux package's own
+ * `infinitary` where the search path has it, else this app's full path, which
+ * a Mac, a Windows PC and an AppImage need.
+ */
+export function ownCommandLine(words: string): string {
+  const launcher = ownLauncher();
+  const named =
+    app.isPackaged &&
+    hostPlatform() === "linux" &&
+    !process.env.APPIMAGE &&
+    findOnPath("infinitary", hostEnv()) !== undefined;
+  return `${named ? "infinitary" : ownCommand(launcher, hostPlatform())} ${words}`;
+}
+
+const isThere = (path: string) =>
+  access(path).then(
+    () => true,
+    () => false,
+  );
+
+/** What `link --phone` says is left of a start at boot (`startLeft`). */
+export async function ownStartLeft(dataDir: string): Promise<string[]> {
+  const platform = hostPlatform();
+  const user = userInfo().username;
+  const files = {
+    platform,
+    unitsDir: userUnitsDir(process.env, homedir()),
+    daemonsDir: MAC_DAEMONS_DIR,
+    homeDir: homedir(),
+    label: runLabelOf(ownRunFlavor()),
+    dataDir,
+  };
+  const set =
+    startsAtLogin(platform, files) ||
+    ownStartEntry(dataDir) === "mac-daemon" ||
+    (platform === "darwin" && (await isThere(macHandAgentFile(homedir()))));
+  const linger =
+    platform === "linux" && set
+      ? await readLinger(program("LOGINCTL", "loginctl"), user)
+      : undefined;
+  return startLeft({ platform, user, set, linger }, ownCommandLine("start-at-boot"));
+}
+
+/** A word this app has no command for, on a computer with no screen: it says so and lists the commands. */
+export function answerUnknownCommand(word: string): string {
+  const { lines } = helpWords([], ownLauncher(), hostPlatform());
+  return `${[m.commandUnknown({ word }), "", ...lines].join("\n")}\n`;
 }
 
 export async function answerBootCommand(
@@ -66,14 +149,7 @@ export async function answerBootCommand(
   dataDir: string,
 ): Promise<BootResult> {
   const env = process.env;
-  const launcher = appLauncher({
-    packaged: app.isPackaged,
-    platform: hostPlatform(),
-    execPath: process.execPath,
-    appDir: app.getAppPath(),
-    resourcesDir: process.resourcesPath,
-    env,
-  });
+  const launcher = ownLauncher();
   if (asked.help) {
     // A deb or rpm that ships its own updater names the one line that lets it update with no password.
     const ships =
@@ -92,13 +168,14 @@ export async function answerBootCommand(
       ? { code: 0, out: text, error: "" }
       : { code: answer.code, out: "", error: text };
   }
-  const words = bootAsked(asked.boot ?? []);
+  const given = bootForWindow(asked.boot ?? []);
+  const words = bootAsked(given.words);
   if (!words) return { code: 2, out: "", error: `${BOOT_WORDS.usage.join("\n")}\n` };
-  const program = (name: "SYSTEMCTL" | "LOGINCTL" | "LAUNCHCTL", command: string) => {
-    const path = app.isPackaged ? undefined : settingFrom(env, name)?.trim();
-    const found = path || findOnPath(command, hostEnv());
-    return found ? systemSystemctl(found) : null;
-  };
+  if (given.forWindow) {
+    const policy = await commandPolicy(dataDir);
+    if (!remoteAllowed(policy, "computer-windows"))
+      return { code: BOOT_CLOSED_EXIT, out: "", error: `${remotePolicyLine(policy)}\n` };
+  }
   const flavor = ownRunFlavor();
   const platform = hostPlatform();
   return runStartAtBoot(words, {
@@ -112,6 +189,7 @@ export async function answerBootCommand(
     launcher,
     dataDir,
     env: app.isPackaged ? {} : carriedRunEnv(env),
+    proxy: carriedProxy(env),
     cwd: process.cwd(),
     systemctl: program("SYSTEMCTL", "systemctl"),
     loginctl: program("LOGINCTL", "loginctl"),

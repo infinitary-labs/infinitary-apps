@@ -5,6 +5,7 @@ import {
   IdleClaudeQueryTimeout,
   withIdleClaudeQuery,
 } from "./claudeIdleQuery";
+import type { ClaudePersonEnv } from "./claudePersonEnv";
 import type { RenewalStepEnd } from "./claudeRenewalRecord";
 
 /**
@@ -12,8 +13,11 @@ import type { RenewalStepEnd } from "./claudeRenewalRecord";
  * plan-usage read, asked once in an idle session in the account's folder.
  * The client refreshes its saved sign-in before it sends that read, and again
  * once after a 401, through its own sign-in code; no model turn runs, so it
- * spends no allowance. Infinitary takes no reading from the answer, only
- * whether it carried plan windows, for the renewal record; the caller judges
+ * spends no allowance. A client whose person turned off nonessential traffic
+ * never sends that read, so a sign-in refused before its expiry stays as it was
+ * (docs/claude-client.md, "What a person turned off").
+ * Renewal keeps only whether the answer carried plan windows;
+ * the allowance sensor also reads the windows themselves; the caller judges
  * renewal only by whether the saved sign-in changed (`ClaudeAuthBackend.renew`,
  * docs/claude-renew-probe.md).
  *
@@ -41,9 +45,17 @@ export async function askClaudeUsage(options: {
   timeoutMs?: number;
   factory?: IdleClaudeQueryFactory<ClaudeUsageQuery>;
   utilityQos?: boolean;
+  /** Absent, the person's own settings file and shell are read (`claudeIdleQuery.ts`). */
+  personEnv?: () => Promise<ClaudePersonEnv>;
   env?: NodeJS.ProcessEnv;
   output?: (text: string) => void;
-}): Promise<{ planWindows: boolean }> {
+}): Promise<{
+  planWindows: boolean;
+  limits?: NonNullable<
+    Awaited<ReturnType<ClaudeUsageQuery[typeof CLAUDE_USAGE_READ]>>["rate_limits"]
+  >;
+  plan?: string;
+}> {
   return withIdleClaudeQuery(
     {
       ...options,
@@ -53,7 +65,13 @@ export async function askClaudeUsage(options: {
     },
     async (query) => {
       const answer = await query[CLAUDE_USAGE_READ]();
-      return { planWindows: answer?.rate_limits != null };
+      return answer?.rate_limits
+        ? {
+            planWindows: true,
+            limits: answer.rate_limits,
+            ...(answer.subscription_type ? { plan: answer.subscription_type } : {}),
+          }
+        : { planWindows: false };
     },
   );
 }

@@ -1,13 +1,15 @@
 import XCTest
 
-/// The settings-pages part (scripts/phone-test-plan.ts): its test and the steps only it takes.
+/// The settings-pages part (scripts/phone-test-plan.ts): its test, and the page readers the settings-community part shares.
 extension PhoneJourney {
     /// INF-3563, the approved plan and the captain's choices on it: the phone's Settings shows the computer's
     /// Intelligence (the allowance only), Automation (Pause, Resume, Pause all, and a draft turned on after the
-    /// computer's review), Usage (read only), Projects and Runbooks, in the computer's own words, and signing in stays
-    /// on the computer.
+    /// computer's review), Usage (read only), Projects and Runbooks, in the computer's own words. Each account opens what
+    /// the phone may do with it, which the subscriptions-manage part drives.
+    /// Community, the list's last row, is the settings-community part's to open.
     /// Data: this part's computer starts with four accounts, the allowance readings of three, two projects, a few weeks
-    /// of recorded usage and four automations (tests/helpers/phoneSettings.ts), each written by the app's own writers.
+    /// of recorded usage and four automations (tests/helpers/phoneSettings.ts), each written by the app's own writers,
+    /// and one runbook added from the public list it reads at its own loopback address.
     /// Completion: each page shows what the computer holds; each change asked here is the computer's own afterwards
     /// (`settings-state`); a new allowance reading reaches the open page; the arrows, Return and Command-[ reach and
     /// leave every page. Escape leaves a page too, but XCTest's typist sends the simulator no key event for it, so
@@ -22,21 +24,22 @@ extension PhoneJourney {
         let draft = try XCTUnwrap(rules["draft"]?["id"] as? String), once = try XCTUnwrap(rules["once"]?["id"] as? String)
         let books = try XCTUnwrap(start["runbooks"] as? [String: Bool])
 
-        // The list: the computer's sections in the computer's order, each row saying its state in the computer's words.
+        // The list: the computer's sections in the computer's order under First mate, after the computer's own row
+        // (INF-14041), each row saying its state in the computer's words.
         tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
-        let rows = ["general", "appearance", "projects", "intelligence", "runbooks", "usage", "automation", "integrations", "devices"]
+        let rows = ["computer", "projects", "intelligence", "runbooks", "usage", "automation", "integrations", "community"]
             .map { app.buttons["phone-settings-\($0)"] }
         for row in rows { XCTAssertTrue(row.waitForPresence(timeout: 20), "\(row)\n\(app.debugDescription)") }
         for (above, below) in zip(rows, rows.dropFirst()) { XCTAssertLessThan(above.frame.maxY, below.frame.minY + 1, "\(above) sits above \(below)") }
         let on = books.values.filter { $0 }.count
-        settingsShows(rows[2], "2 projects")
-        settingsShows(rows[3], "4 accounts · 1 needs a sign-in")
-        settingsShows(rows[4], "\(on) on · \(books.count - on) off")
-        settingsShows(rows[5], "19.00M tokens · Last 30 days")
-        settingsShows(rows[6], "1 active · 1 paused")
-        try await appearances("settings-pages", showing: rows[3])
+        settingsShows(rows[1], "2 projects")
+        settingsShows(rows[2], "4 accounts\u{2003}1 needs a sign-in")
+        settingsShows(rows[3], "\(on) on\u{2003}\(books.count - on) off")
+        settingsShows(rows[4], "19.00M tokens\u{2003}Last 30 days")
+        settingsShows(rows[5], "1 active\u{2003}1 paused")
+        try await appearances("settings-pages", showing: rows[2])
 
-        try await settingsIntelligence(from: rows[3])
+        try await settingsIntelligence(from: rows[2])
         // Command-Comma on a page moves the open sheet to its list in place (docs/ios.md). A sheet presented afresh
         // would start its ring on Your computer, so the step below reaching Automation proves the sheet was kept.
         waitForSteadyTarget(app.buttons["phone-settings-back"])
@@ -45,54 +48,53 @@ extension PhoneJourney {
         XCTAssertTrue(rows[0].waitForPresence(timeout: 10), app.debugDescription)
 
         // The ring rests where the last page opened, on Intelligence: three rows down is Automation.
-        waitForSteadyTarget(rows[6])
+        waitForSteadyTarget(rows[5])
         for _ in 0..<3 { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
         app.typeKey("\n", modifierFlags: [])
         try await settingsAutomation(morning: morning, weekly: weekly, draft: draft, once: once)
         try await settingsBackToList()
 
-        tapOnPhone(rows[5], repeatDiscarded: false)
+        tapOnPhone(rows[4], repeatDiscarded: false)
         try await settingsUsage()
         try await settingsBackToList()
 
-        waitForSteadyTarget(rows[2])
-        tapOnPhone(rows[2], repeatDiscarded: false)
+        waitForSteadyTarget(rows[1])
+        tapOnPhone(rows[1], repeatDiscarded: false)
         try await settingsProjects()
         try await settingsBackToList()
 
-        waitForSteadyTarget(rows[4])
-        tapOnPhone(rows[4], repeatDiscarded: false)
+        waitForSteadyTarget(rows[3])
+        tapOnPhone(rows[3], repeatDiscarded: false)
         try await settingsRunbooks()
-        tapOnPhone(app.buttons["close-phone-settings"])
-        XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 10))
     }
 
     private func settingsIntelligence(from row: XCUIElement) async throws {
         tapOnPhone(row, repeatDiscarded: false)
         let summary = app.staticTexts["intelligence-summary"]
         XCTAssertTrue(summary.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertEqual(summary.label, "4 accounts · 1 needs a sign-in")
+        XCTAssertEqual(summary.label, "4 accounts\u{2003}1 needs a sign-in")
         let accounts = ["personal", "work", "team", "metered"].map { settingsPart("intelligence-account-acct_phone_\($0)") }
         for account in accounts { XCTAssertTrue(account.waitForPresence(timeout: 10), "\(account)\n\(app.debugDescription)") }
         for (above, below) in zip(accounts, accounts.dropFirst()) { XCTAssertLessThan(above.frame.minY, below.frame.minY, "The computer's order") }
         settingsShows(accounts[0], "Personal")
-        settingsShows(accounts[0], "Plus · ada@example.com")
+        settingsShows(accounts[0], "Plus\u{2003}ada@example.com")
         let session = settingsPart("intelligence-meter-session")
         XCTAssertTrue(session.label.hasPrefix("session, 74%"), session.label)
         XCTAssertTrue(settingsPart("intelligence-meter-weekly").label.hasPrefix("weekly, 62%"))
         XCTAssertTrue(settingsPart("intelligence-verdict-acct_phone_personal").exists, "The row's one verdict")
-        XCTAssertEqual(settingsPart("intelligence-sign-in-acct_phone_work").label, "Sign in on Test Mac mini.")
+        XCTAssertEqual(settingsPart("intelligence-sign-in-acct_phone_work").label, "Sign in")
         // A stale reading keeps its last figure.
         XCTAssertTrue(settingsPart("intelligence-meter-credits").label.hasPrefix("credits, 57%"))
-        // The captain's choice: the page shows the allowance only. The computer's own card asking for that sign-in
-        // waits on the home screen behind this sheet, so the rows are read, not the whole app.
-        XCTAssertEqual(app.switches.count, 0, "Nothing on Intelligence changes an account")
-        for account in accounts { XCTAssertEqual(account.buttons.count, 0, "An account's row has nothing to press") }
+        // The computer's own card asking for that sign-in waits on the home screen behind this sheet, so the rows are
+        // read, not the whole app.
+        XCTAssertEqual(app.switches.count, 0, "Nothing on Intelligence itself changes an account")
+        for account in accounts { XCTAssertEqual(account.buttons.count, 1, "An account's row opens its own steps and nothing else") }
+        XCTAssertTrue(app.buttons["intelligence-add"].exists, app.debugDescription)
         settingsShows(settingsPart("intelligence-foot"), "Sign-ins stay on Test Mac mini.")
         // INF-10022: a pay-per-use account with no allowance reader says what it spent this month, its replies with no
         // price counted.
         let month = settingsPart("intelligence-state-acct_phone_metered")
-        settingsShows(month, "About $0.0036 this month, estimated · 1 reply had no price")
+        settingsShows(month, "About $0.0036 this month, estimated\u{2003}1 reply had no price")
 
         let later = try await home("settings-allowance")
         let left = try XCTUnwrap(later["session"] as? Int)
@@ -101,6 +103,50 @@ extension PhoneJourney {
         for _ in 0..<3 where month.frame.maxY > app.frame.maxY - 40 { app.swipeUp(velocity: .slow) }
         waitForSteadyTarget(month)
         picture("settings-intelligence")
+        try await settingsIntelligenceComputers(first: accounts[0])
+    }
+
+    /// INF-16373's approved plan, from the captain's "can we create tabs to organize different machines here?": with a
+    /// second computer that runs work, Intelligence picks one computer at a time, the first mate's first, and a
+    /// computer waiting for a sign-in or out of reach reads why to VoiceOver, as its tab does on the computer.
+    private func settingsIntelligenceComputers(first: XCUIElement) async throws {
+        let home = app.buttons["intelligence-computer-home"], other = app.buttons["intelligence-computer-dev_phone_builder"]
+        settingsUp(to: home)
+        XCTAssertTrue(other.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertLessThan(home.frame.minX, other.frame.minX, "The first mate's computer comes first")
+        XCTAssertTrue(home.isSelected, "Intelligence opens on the first mate's computer")
+        XCTAssertEqual(home.label, "Test Mac mini: 4 accounts\u{2003}1 needs a sign-in")
+        // Never reached since its computer started, Builder Mac reads connecting or out of reach.
+        XCTAssertTrue(other.label.hasPrefix("Builder Mac: "), other.label)
+        let group = settingsPart("intelligence-group-dev_phone_builder")
+        XCTAssertFalse(group.exists, "Another computer's accounts wait behind its pick")
+
+        tapOnPhone(other, repeatDiscarded: false)
+        XCTAssertTrue(group.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(first.waitForAbsence(timeout: 10), "One computer's accounts show at a time")
+        let away = settingsPart("intelligence-away-dev_phone_builder")
+        XCTAssertTrue(away.waitForPresence(timeout: 10), app.debugDescription)
+        // Builder Mac can go from connecting to out of reach at any moment, so each look finds the pick and the note in one
+        // read of the screen. The pick takes its new words only at its next layout pass, so a look can still fall between it
+        // and the note; the pair counts once two looks in a row read the same.
+        var steady = PhoneSteadyReading<[String]>(), pair: [String] = []
+        let still = NSPredicate { _, _ in
+            guard let screen = PhoneScreen(self.app),
+                  let pick = screen.first("intelligence-computer-dev_phone_builder", .button),
+                  let note = screen.first("intelligence-away-dev_phone_builder") else { return steady.read(nil) }
+            pair = [pick.label, note.label]
+            return steady.read(pair)
+        }
+        XCTAssertEqual(waitForPhonePredicate(still, object: nil, timeout: 10), .completed, "The pick and the note never held still: \(pair)")
+        XCTAssertEqual(pair.first, pair.last.map { "Builder Mac: \($0)" }, "VoiceOver reads the pick by the group's own away note")
+        waitForSteadyTarget(group)
+        picture("settings-intelligence-computers")
+
+        // From a keyboard the pick is the page's first stop, and the left arrow steps it back to the first mate's computer.
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
+        app.typeKey(XCUIKeyboardKey.leftArrow.rawValue, modifierFlags: [])
+        XCTAssertTrue(first.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(group.waitForAbsence(timeout: 10), app.debugDescription)
     }
 
     private func settingsAutomation(morning: String, weekly: String, draft: String, once: String) async throws {
@@ -125,13 +171,28 @@ extension PhoneJourney {
         waitForSteadyTarget(pauseAll)
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
-        app.typeKey("\n", modifierFlags: [])
-        XCTAssertTrue(app.buttons["automation-resume-\(morning)"].waitForPresence(timeout: 20), app.debugDescription)
+        try await whileHeld("inf:automation:state", press: { app.typeKey("\n", modifierFlags: []) }, shows: {
+            XCTAssertTrue(app.buttons["automation-resume-\(morning)"].waitForPresence(timeout: 10), "Pause shows at the tap\n\(app.debugDescription)")
+        })
         try await settingsKeeps("rules.morning.state", "paused")
 
-        tapOnPhone(app.buttons["automation-resume-\(weekly)"], repeatDiscarded: false)
-        XCTAssertTrue(app.buttons["automation-pause-\(weekly)"].waitForPresence(timeout: 20), app.debugDescription)
+        // INF-20467's plan: the page shows a pressed pause or resume while the computer still holds it, and a refused one
+        // goes back to the computer's own with its words.
+        let resumeWeekly = app.buttons["automation-resume-\(weekly)"], pauseWeekly = app.buttons["automation-pause-\(weekly)"]
+        let refusal = "This automation changed on your computer."
+        try await whileHeld("inf:automation:state", refusedWith: refusal, press: { tapOnPhone(resumeWeekly, repeatDiscarded: false) }, shows: {
+            XCTAssertTrue(pauseWeekly.waitForPresence(timeout: 10), "Resume shows at the tap\n\(app.debugDescription)")
+        })
+        XCTAssertTrue(resumeWeekly.waitForPresence(timeout: 10), "A refused Resume is taken back\n\(app.debugDescription)")
+        XCTAssertTrue(app.staticTexts[refusal].waitForPresence(timeout: 10), app.debugDescription)
+        try await settingsKeeps("rules.weekly.state", "paused")
+        waitForSteadyTarget(resumeWeekly)
+        try await whileHeld("inf:automation:state", press: { tapOnPhone(resumeWeekly, repeatDiscarded: false) }, shows: {
+            XCTAssertTrue(pauseWeekly.waitForPresence(timeout: 10), "Resume shows at the tap\n\(app.debugDescription)")
+            picture("settings-automation-at-tap")
+        })
         try await settingsKeeps("rules.weekly.state", "enabled")
+        XCTAssertTrue(pauseWeekly.exists, "It stays resumed once the computer answered")
 
         waitForSteadyTarget(pauseAll)
         tapOnPhone(pauseAll, repeatDiscarded: false)
@@ -139,8 +200,9 @@ extension PhoneJourney {
         XCTAssertTrue(confirm.waitForPresence(timeout: 10), app.debugDescription)
         try await settingsKeeps("rules.weekly.state", "enabled")
         waitForSteadyTarget(confirm)
-        tapOnPhone(confirm, repeatDiscarded: false)
-        XCTAssertTrue(app.buttons["automation-resume-\(weekly)"].waitForPresence(timeout: 20), app.debugDescription)
+        try await whileHeld("inf:automation:pause-all", press: { tapOnPhone(confirm, repeatDiscarded: false) }, shows: {
+            XCTAssertTrue(resumeWeekly.waitForPresence(timeout: 10), "Pause all shows at the tap\n\(app.debugDescription)")
+        })
         try await settingsKeeps("rules.weekly.state", "paused")
         try await settingsKeeps("rules.morning.state", "paused")
 
@@ -244,13 +306,31 @@ extension PhoneJourney {
         picture("settings-project")
 
         // Every project starts at Ask me for its decision cards (the approved plan for issue #287). Down rests on each
-        // place changes can go, then on Ask before merging, then on Decision cards, where the right arrow chooses
+        // place changes can go, on Ask before merging, on the merge notes' info mark and their switch, which Return
+        // turns off (the approved plan for issue #1391), then on Decision cards, where the right arrow chooses
         // Recommend defaults; one more Down rests on Rigor, where it chooses Careful. The places are counted from the
         // page, since the computer offers batched pull requests only while that runbook is on.
         let cards = app.segmentedControls["project-decision-cards"]
         XCTAssertTrue(cards.buttons["Ask me"].isSelected, app.debugDescription)
         let places = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "project-delivery-")).count
-        for _ in 0..<(places + 2) { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
+        let notes = app.switches["project-merge-notes"]
+        XCTAssertEqual(notes.value as? String, "1", "Merge notes start on")
+        for _ in 0..<(places + 3) { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
+        app.typeKey("\n", modifierFlags: [])
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in notes.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
+        try await settingsKeeps("projects.phone-website.mergeNotes", "false")
+        let explains = app.buttons["project-merge-notes-info"]
+        tapOnPhone(explains, repeatDiscarded: false)
+        let explained = app.staticTexts["project-merge-notes-words"]
+        XCTAssertTrue(explained.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(explained.label.contains("On, work that merges on its own"), explained.label)
+        XCTAssertTrue(explained.label.contains("Off, it leaves none"), explained.label)
+        picture("settings-project-merge-notes")
+        // Across the words under Decision cards, clear of the explanation on both devices: a drag down would scroll the page.
+        dragOutsidePopoverOnPhone(cards.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1.5)), by: CGVector(dx: -20, dy: 0))
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in !explained.exists }, object: nil, timeout: 10), .completed, app.debugDescription)
+        waitUntilEnabled(cards)
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [])
         let recommend = cards.buttons["Recommend defaults"]
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in recommend.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
@@ -263,20 +343,19 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in careful.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
         try await settingsKeeps("projects.phone-website.rigor", "reviewed")
 
-        // Every control of a project waits while one of its changes waits for the computer's answer, and ignores a tap
-        // until then. Careful can show before that answer: the computer broadcasts the change first, and the reading
-        // the broadcast starts can come back first. So each tap after a change waits for its control to take input.
+        // INF-20467's plan: a project's change shows at the tap and its other controls take presses at once, so two
+        // presses both show while the computer still holds the first.
         let asks = app.switches["project-asks"]
         XCTAssertEqual(asks.value as? String, "1", "It asks before merging")
-        waitUntilEnabled(asks)
-        tapOnPhone(asks, repeatDiscarded: false)
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in asks.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
-        try await settingsKeeps("projects.phone-website.autonomy", "true")
-
         let local = app.buttons["project-delivery-local-only"]
-        waitUntilEnabled(local)
-        tapOnPhone(local, repeatDiscarded: false)
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in local.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
+        try await whileHeld("inf:repos:configure", press: { toggleOnPhone(asks, repeatDiscarded: false) }, shows: {
+            XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in asks.value as? String == "0" }, object: nil, timeout: 10), .completed, app.debugDescription)
+            tapOnPhone(local, repeatDiscarded: false)
+            XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in local.isSelected }, object: nil, timeout: 10), .completed, app.debugDescription)
+            XCTAssertEqual(asks.value as? String, "0", "The first press stays drawn beside the second")
+            picture("settings-project-at-tap")
+        })
+        try await settingsKeeps("projects.phone-website.autonomy", "true")
         try await settingsKeeps("projects.phone-website.delivery", "local-only")
 
         // A cost limit of its own starts at the app's amount; a typed one is kept as typed.
@@ -306,7 +385,7 @@ extension PhoneJourney {
         settingsShows(settingsPart("runbooks-foot"), "Test Mac mini")
         waitForSteadyTarget(second)
         picture("settings-runbooks")
-        tapOnPhone(second, repeatDiscarded: false)
+        toggleOnPhone(second, repeatDiscarded: false)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in second.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
         try await settingsKeeps("runbooks.delivery", "false")
         // Down rests on the first runbook, and Return turns its switch.
@@ -319,7 +398,94 @@ extension PhoneJourney {
         app.typeKey("\n", modifierFlags: [])
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in first.value as? String == "1" }, object: nil, timeout: 20), .completed, app.debugDescription)
         try await settingsKeeps("runbooks.sequences", "true")
+        try await settingsAddedRunbook()
+        try await settingsProjectRunbooks()
         try await settingsBackToList()
+    }
+
+    /// INF-17153's approved plan, part "updates-and-withdrawals": a runbook added from Community names its author and
+    /// version and says a newer one is listed. Update puts the update's card up on the phone, Update it brings the new
+    /// version in, and Remove asks once before the computer removes it.
+    private func settingsAddedRunbook() async throws {
+        let book = app.switches["runbook-standup-notes"], remove = app.buttons["runbook-remove-standup-notes"]
+        let update = app.buttons["runbook-update-standup-notes"]
+        settingsScroll(to: remove)
+        settingsShows(settingsPart("runbook-from-standup-notes"), "By ana-r")
+        settingsShows(settingsPart("runbook-from-standup-notes"), "version 1.0.0")
+        XCTAssertTrue(update.exists, app.debugDescription)
+        waitForSteadyTarget(remove)
+        picture("settings-runbooks-added")
+        tapOnPhone(update, repeatDiscarded: false)
+        XCTAssertTrue(app.staticTexts["Its card is waiting for your answer."].waitForPresence(timeout: 20), app.debugDescription)
+        tapOnPhone(app.buttons["close-phone-settings"])
+        XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 10))
+        let card = "Update Standup notes?", take = app.buttons["card-action-add"]
+        XCTAssertTrue(app.staticTexts["card-title"].waitForPresence(timeout: 20), app.debugDescription)
+        showCard(card)
+        waitForShownBodyRevealed()
+        picture("settings-runbook-update-card")
+        try await settingsKeeps("runbookVersions.standup-notes", "1.0.0")
+        reveal(take)
+        waitUntilEnabled(take)
+        tapOnPhone(take, repeatDiscarded: false)
+        XCTAssertTrue(cardHeading(card).waitForAbsence(timeout: 20), app.debugDescription)
+        let version = try await readPhoneUntil(20, read: {
+            (try await home("settings-state", method: "GET")["runbookVersions"] as? [String: String])?["standup-notes"]
+        }) { $0 == "1.1.0" }
+        XCTAssertEqual(version, "1.1.0")
+
+        tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
+        let books = app.buttons["phone-settings-runbooks"]
+        XCTAssertTrue(books.waitForPresence(timeout: 20), app.debugDescription)
+        waitForSteadyTarget(books)
+        tapOnPhone(books, repeatDiscarded: false)
+        settingsScroll(to: remove)
+        settingsShows(settingsPart("runbook-from-standup-notes"), "version 1.1.0")
+        XCTAssertTrue(update.waitForAbsence(timeout: 10), app.debugDescription)
+        waitForSteadyTarget(remove)
+        tapOnPhone(remove, repeatDiscarded: false)
+        let question = app.alerts.firstMatch
+        XCTAssertTrue(question.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(question.buttons["Keep"], repeatDiscarded: false)
+        XCTAssertTrue(question.waitForAbsence(timeout: 10), app.debugDescription)
+        try await settingsKeeps("runbooks.standup-notes", "true")
+        waitForSteadyTarget(remove)
+        tapOnPhone(remove, repeatDiscarded: false)
+        XCTAssertTrue(question.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(question.buttons["Remove"], repeatDiscarded: false)
+        XCTAssertTrue(book.waitForAbsence(timeout: 20), app.debugDescription)
+        try await settingsKeeps("runbooks.standup-notes", "nil")
+    }
+
+    /// How far down an element may stand to be tapped. The iPad's sheet ends above the screen's foot, and a tap past its
+    /// edge closes Settings.
+    private func settingsFoot(over element: XCUIElement) -> CGFloat {
+        let screen = app.frame.maxY - 40, id = element.identifier
+        guard !id.isEmpty else { return screen }
+        let page = app.scrollViews.containing(NSPredicate(format: "identifier == %@", id)).firstMatch
+        return page.exists ? min(screen, page.frame.maxY) : screen
+    }
+
+    func settingsScroll(to element: XCUIElement) {
+        for _ in 0..<12 where !element.exists || element.frame.maxY > settingsFoot(over: element) { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(element.waitForPresence(timeout: 10), app.debugDescription)
+    }
+
+    /// INF-14675's approved plan, part 1, done-when 7: From your projects lists the runbooks the website's own files
+    /// bring, one only offered, off, and one whose change waits for Apply.
+    private func settingsProjectRunbooks() async throws {
+        let release = "release@phone-website", review = "review@phone-website"
+        let apply = app.buttons["runbook-apply-\(release)"], offered = app.switches["runbook-\(review)"]
+        settingsScroll(to: offered)
+        XCTAssertEqual(offered.value as? String, "0")
+        XCTAssertEqual(app.switches["runbook-\(release)"].value as? String, "1")
+        settingsShows(settingsPart("runbook-from-\(release)"), "From Website at")
+        waitForSteadyTarget(apply)
+        picture("settings-runbooks-projects")
+        try await settingsKeeps("runbookChanges.release", "waiting")
+        tapOnPhone(apply, repeatDiscarded: false)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in !apply.exists }, object: nil, timeout: 20), .completed, app.debugDescription)
+        try await settingsKeeps("runbookChanges.release", "none")
     }
 
     private func settingsBackToList() async throws {
@@ -327,11 +493,11 @@ extension PhoneJourney {
         XCTAssertTrue(back.waitForPresence(timeout: 10), app.debugDescription)
         waitForSteadyTarget(back)
         try await pressPhoneKey("[", modifiers: .command, in: app)
-        XCTAssertTrue(app.buttons["phone-settings-general"].waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(phoneSettingsSides.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertTrue(back.waitForAbsence(timeout: 10), "Back leaves the page once its transition finishes")
     }
 
-    private func settingsPart(_ id: String) -> XCUIElement {
+    func settingsPart(_ id: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: id).firstMatch
     }
 
@@ -347,21 +513,30 @@ extension PhoneJourney {
         return ([element.label] + element.descendants(matching: .staticText).allElementsBoundByIndex.map(\.label)).joined(separator: "\n")
     }
 
-    private func settingsShows(_ element: XCUIElement, _ words: String, file: StaticString = #filePath, line: UInt = #line) {
+    func settingsShows(_ element: XCUIElement, _ words: String, file: StaticString = #filePath, line: UInt = #line) {
         let says = NSPredicate { _, _ in self.settingsEveryWord(element).contains(words) }
         XCTAssertEqual(waitForPhonePredicate(says, object: nil, timeout: 20), .completed,
                        "\(words) is not in \(settingsEveryWord(element))\n\(app.debugDescription)", file: file, line: line)
     }
 
-    /// What the computer holds at a dotted path of `settings-state`, read once after the page showed the change.
-    private func settingsKeeps(_ path: String, _ expected: String, file: StaticString = #filePath, line: UInt = #line) async throws {
+    /// What the computer holds at a dotted path of `settings-state`, waited for, since the page shows a press before the
+    /// computer keeps it.
+    func settingsKeeps(_ path: String, _ expected: String, file: StaticString = #filePath, line: UInt = #line) async throws {
+        try await settingsHolds(path, expected, file: file, line: line)
+    }
+
+    /// As `settingsKeeps`, for a change the computer finishes after the phone has shown its answer.
+    func settingsHolds(_ path: String, _ expected: String, file: StaticString = #filePath, line: UInt = #line) async throws {
+        let kept = try await readPhoneUntil(30, read: { try await settingsHeld(path) }, until: { $0 == expected })
+        XCTAssertEqual(kept, expected, path, file: file, line: line)
+    }
+
+    private func settingsHeld(_ path: String) async throws -> String {
         var value: Any? = try await home("settings-state", method: "GET")
         for key in path.split(separator: ".") { value = (value as? [String: Any])?[String(key)] }
-        let kept: String
-        if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() { kept = number.boolValue ? "true" : "false" }
-        else if let number = value as? NSNumber { kept = number.stringValue }
-        else if let words = value as? String { kept = words }
-        else { kept = String(describing: value) }
-        XCTAssertEqual(kept, expected, path, file: file, line: line)
+        if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() { return number.boolValue ? "true" : "false" }
+        if let number = value as? NSNumber { return number.stringValue }
+        if let words = value as? String { return words }
+        return String(describing: value)
     }
 }

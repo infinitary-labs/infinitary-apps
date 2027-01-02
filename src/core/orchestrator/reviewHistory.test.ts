@@ -3,7 +3,12 @@
 // mate's retyped list said "none", and read an approved gap as unanswered.
 // The app now writes every round, answer and gap answer into each reviewer
 // turn and the first mate's findings wake. The fixture is INF-812's record.
-import type { LiveValidation, ValidationScenario } from "@shared/liveValidation";
+import {
+  type LiveValidation,
+  liveValidationSchema,
+  type ValidationObservation,
+  type ValidationScenario,
+} from "@shared/liveValidation";
 import { type ReviewFinding, renderFinding } from "@shared/rigor";
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
@@ -197,6 +202,33 @@ function inf812(observedReason: string) {
   return { tasks, builder };
 }
 
+/** INF-812's record with its validation replaced by `liveValidation`, and the gap's line in its history. */
+function gapLine(liveValidation: LiveValidation): string | undefined {
+  const { tasks } = inf812(approvedReason);
+  seedDelivery(tasks, "builder", { liveValidation: liveValidationSchema.parse(liveValidation) });
+  const builder = tasks.get("builder");
+  if (!builder) throw new Error("the builder was not seeded");
+  return renderReviewHistory(reviewHistory(tasks, builder))
+    .split("\n")
+    .find((line) => line.includes("gap-real-model"));
+}
+
+function observed(scenario: string, result: "pass" | "fail"): ValidationObservation {
+  return {
+    scenario,
+    result,
+    live: true,
+    actual:
+      result === "pass"
+        ? "The card showed and the program waited"
+        : "The program finished without asking",
+    evidence: [],
+    standIns: [],
+    unproven: [],
+    attempted: [],
+  };
+}
+
 describe("the review history the app writes (INF-993)", () => {
   it("keeps the captain's answers on earlier findings in a later round, oldest first", () => {
     const { tasks, builder } = inf812(approvedReason);
@@ -229,6 +261,65 @@ describe("the review history the app writes (INF-993)", () => {
     expect(renderReviewHistory(reviewHistory(tasks, builder))).toContain(
       'is approved ("Proceed without live proof"); it covers the latest run.',
     );
+  });
+
+  // An approved gap whose check no run observed read "it does not cover the
+  // latest run, where that check did not stay untested", as if a run had
+  // tested it: a planned gap is accepted with the plan before any run, and a
+  // run may observe only other checks.
+  it("says no run has observed a planned gap's check before any run", () => {
+    const planned = proof(approvedReason);
+    const [permission] = planned.permissions;
+    if (permission?.request.kind !== "gap") throw new Error("no gap in the fixture");
+    expect(
+      gapLine({
+        ...planned,
+        runs: [],
+        permissions: [{ ...permission, request: { ...permission.request, planned: true } }],
+      }),
+    ).toBe(
+      `- The gap request gap-real-model for scenario real-model at ${FIRST.slice(0, 7)} is approved ("Proceed without live proof"); no run has observed that check yet.`,
+    );
+  });
+
+  it("says the latest run holds no observation of an approved gap's check it did not observe", () => {
+    const record = proof(approvedReason);
+    const mockModel: ValidationScenario = {
+      ...realModel,
+      id: "mock-model",
+      action: "Run the same program on the mock provider",
+      boundary: "The mock provider",
+    };
+    expect(
+      gapLine({
+        ...record,
+        scenarios: [realModel, mockModel],
+        runs: record.runs.map((run) => ({
+          ...run,
+          observations: [observed("mock-model", "pass")],
+        })),
+      }),
+    ).toBe(
+      `- The gap request gap-real-model for scenario real-model at ${FIRST.slice(0, 7)} is approved ("Proceed without live proof"); the latest run holds no observation of that check.`,
+    );
+  });
+
+  it("says an approved gap does not cover a latest run that passed or failed its check", () => {
+    const record = proof(approvedReason);
+    for (const result of ["pass", "fail"] as const) {
+      expect(
+        gapLine({
+          ...record,
+          runs: record.runs.map((run) => ({
+            ...run,
+            verdict: result === "pass" ? ("go" as const) : ("no-go" as const),
+            observations: [observed("real-model", result)],
+          })),
+        }),
+      ).toBe(
+        `- The gap request gap-real-model for scenario real-model at ${FIRST.slice(0, 7)} is approved ("Proceed without live proof"); it does not cover the latest run, where that check did not stay untested.`,
+      );
+    }
   });
 
   it("rides the reviewer's assignment and the first mate's findings wake", () => {
@@ -271,6 +362,48 @@ describe("the review history the app writes (INF-993)", () => {
     const rounds = reviewHistory(tasks, builder).filter((entry) => entry.kind === "round");
     expect(rounds.map((round) => round.head)).toEqual([FIRST, SECOND]);
     expect(rounds.map((round) => round.findings)).toEqual([[], []]);
+  });
+
+  // INF-16241: the captain chose on INF-16668's card, an investigation built
+  // on INF-16241, to judge its replay against runs without the change. Its
+  // reviewer was never told, so its proof review could not accept that.
+  it("carries the captain's answer on a card of a task built on the change", () => {
+    const { tasks, builder } = inf812(approvedReason);
+    seedTask(tasks, {
+      id: "replay-failures",
+      title: "Find why Gemini and OpenRouter Grok fail the call replay",
+      status: "completed",
+      shape: { kind: "work", basis: "builder" } as never,
+    });
+    const title = "Gemini and OpenRouter Grok replay failures predate the view switch";
+    tasks.capture.recordCardRaised("replay-failures", {
+      cardId: "card-replay-failures-answer",
+      kind: "decision",
+      title,
+    });
+    tasks.capture.recordCardResolved("replay-failures", {
+      cardId: "card-replay-failures-answer",
+      title,
+      action: "go-on",
+      answers: [
+        {
+          name: "two-part",
+          values: ["start-fix"],
+          labels: [
+            "Start a fix now: replace it with a two-part request whose first half is no complete move",
+          ],
+          changed: false,
+        },
+      ],
+    });
+    const key = tasks.get("replay-failures")?.key;
+    const text = renderReviewHistory(reviewHistory(tasks, builder));
+    expect(text).toContain(
+      `- The captain chose "go-on" on ${key}'s card, a task built on this change, "${title}" (card-replay-failures-answer), answering:`,
+    );
+    expect(text).toContain(
+      '"Start a fix now: replace it with a two-part request whose first half is no complete move" (start-fix)',
+    );
   });
 
   it("writes nothing before anything was decided", () => {

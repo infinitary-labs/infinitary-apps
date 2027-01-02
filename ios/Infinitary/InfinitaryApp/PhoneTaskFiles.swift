@@ -27,8 +27,13 @@ struct PhoneTaskFilesView: View {
             ForEach(PhoneTaskFiles.groups(list, cards: cards), id: \.card.id) { group in
                 VStack(alignment: .leading, spacing: PhoneTheme.space3) {
                     Button { openCard(group.card.id) } label: {
-                        Text(group.card.title).font(PhoneFont.summary).foregroundStyle(PhoneTheme.accent)
-                            .multilineTextAlignment(.leading).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        HStack(spacing: PhoneTheme.space2) {
+                            Text(group.card.title).font(PhoneFont.summary).foregroundStyle(PhoneTheme.accent)
+                                .multilineTextAlignment(.leading)
+                            if session.bringing.contains(group.card.id) {
+                                ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneComposerWorking())
+                            }
+                        }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                             .contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityIdentifier("task-files-card-link")
                     if !group.files.isEmpty { PhoneCardFileRows(cardID: group.card.id, files: group.files, session: session) }
@@ -45,7 +50,7 @@ struct PhoneTaskFilesView: View {
         }
         // A clip plays only while its tab shows, as on the Mac.
         .onDisappear { CardSound.shared.stop(card: soundKey) }
-        // A picture opens full screen, where it can be read at its own size; a recording keeps its sheet (`PhoneCards`).
+        // A picture opens full screen, where it can be read at its own size; a recording keeps its sheet (`PhoneCardPane`).
         .fullScreenCover(isPresented: Binding(get: { presentation.map { $0["type"].text != "demo" } ?? false },
                                               set: { if !$0 { presentation = nil } })) {
             if let presentation { CardMediaView(presentation: presentation, session: session, title: task.title) }
@@ -106,7 +111,7 @@ struct PhoneTaskFilesView: View {
     private func sound(_ clip: PhoneTaskFiles.Sound) -> some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             HStack(spacing: PhoneTheme.space3) {
-                Text(PhoneMessages.cardSoundWord()).textCase(.uppercase).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+                Text(PhoneMessages.cardSoundWord()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                     .fixedSize()
                 if !clip.caption.isEmpty {
                     Text(clip.caption).font(PhoneFont.caption).foregroundStyle(PhoneTheme.text).lineLimit(2)

@@ -1,14 +1,16 @@
 import {
   existsSync,
+  mkdirSync,
   readFileSync,
   renameSync,
+  rmSync,
   symlinkSync,
-  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
 import { RUN_AGENT_ENV } from "@core/helper/background";
+import { stopRequested } from "@core/helper/unaskedStop";
 import { RUN_STOP_FOR_FILE } from "@core/helper/windowsTask";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir, socketScratchDir } from "../../tests/helpers/scratchDirs";
@@ -25,6 +27,8 @@ import {
   holdCommandPipe,
   holderIsWindow,
   keepsStarterBesideGrant,
+  lastUnaskedStop,
+  lockHeldByAnother,
   lockHolder,
   lockHolderKind,
   markRunning,
@@ -34,10 +38,12 @@ import {
   programIdentity,
   programWords,
   RUN_MARKER,
+  type RunEnd,
   runCommand,
   runningByCommand,
   runOptions,
   stopRunningCommand,
+  unaskedTimes,
   windowAnswerAsked,
   windowAnswerAsker,
   windowAnswerFile,
@@ -149,6 +155,53 @@ describe("a window opened beside a run", () => {
     expect(signalled).toEqual([4242]);
   });
 
+  // The spec of a stop signal nobody asked for: "Every stop the app asks for writes that request
+  // first: Settings' Stop, which signals nothing when it cannot write".
+  it.skipIf(process.platform === "win32")(
+    "writes Stop's request before it signals, and signals nothing when it cannot write",
+    () => {
+      const dataDir = scratchDir("infinitary-run-marker-");
+      const run = { pid: 4242, startedAt: "2026-10-25T17:00:00.000Z" };
+      markRunning(dataDir, run.pid, new Date(run.startedAt), undefined, true);
+      symlinkSync(`${hostname()}-4242`, join(dataDir, "SingletonLock"));
+      const askedAtSignal: boolean[] = [];
+      const signal = () => void askedAtSignal.push(stopRequested(dataDir, run));
+      expect(stopRunningCommand(dataDir, () => true, signal)).toBe(true);
+      expect(askedAtSignal).toEqual([true]);
+      // A folder in the request's place takes no file.
+      const request = join(dataDir, RUN_STOP_FOR_FILE);
+      rmSync(request);
+      mkdirSync(join(request, "in-the-way"), { recursive: true });
+      expect(() => stopRunningCommand(dataDir, () => true, signal)).toThrow(
+        "Infinitary could not ask your first mate to stop, so it still runs.",
+      );
+      expect(askedAtSignal).toEqual([true]);
+    },
+  );
+
+  // The same spec: "The third unasked stop within an hour" counts over runs that ended some other
+  // way in between, and "The next start tells the first mate once".
+  it("keeps the unasked stops that count through every other end, and the one to tell only until a start could tell it", () => {
+    const dataDir = scratchDir("infinitary-run-marker-");
+    const run = (end?: RunEnd) => markRunning(dataDir, 4242, new Date())(end);
+    const stop = { signal: "SIGTERM", at: 1_000, count: 1, held: false };
+    run({ reason: "signal", exitCode: 143, lines: [], unasked: stop, unaskedTimes: [1_000] });
+    expect(lastUnaskedStop(dataDir)).toMatchObject(stop);
+    run({ reason: "start-failed", exitCode: 1, lines: [] });
+    expect([lastUnaskedStop(dataDir), unaskedTimes(dataDir)]).toMatchObject([stop, [1_000]]);
+    run({ reason: "updated", exitCode: 75, lines: [] });
+    expect([lastUnaskedStop(dataDir), unaskedTimes(dataDir)]).toEqual([null, [1_000]]);
+    run({
+      reason: "signal",
+      exitCode: 0,
+      lines: [],
+      unasked: { ...stop, count: 3, held: true },
+      unaskedTimes: [],
+    });
+    run();
+    expect(unaskedTimes(dataDir)).toEqual([]);
+  });
+
   // The review of INF-4930: a window reopened while a grant waits in the work folder keeps its
   // starter, and follows along stopping the command, only beside the command its own agent started.
   it("keeps its starter beside a grant only while the command running is its own agent's", () => {
@@ -218,6 +271,23 @@ describe("a window opened beside a run", () => {
     markRunning(earlier, 4242, new Date("2026-10-25T17:00:00Z"), undefined, true);
     symlinkSync(`${hostname()}-4242`, join(earlier, "SingletonLock"));
     expect(commandHolding(earlier, reused).running).toBe(true);
+  });
+
+  // INF-19546 point 5, for outside issue #2897: Chromium for Linux leaves its lock link naming this
+  // process when it could not make the socket, and that is nobody else running.
+  it("tells a lock another program holds from one this program could not take", () => {
+    const folder = scratchDir("infinitary-run-lock-holder-");
+    const link = join(folder, "SingletonLock");
+    const naming = (pid: number) => {
+      rmSync(link, { force: true });
+      symlinkSync(`${hostname()}-${pid}`, link);
+      return lockHeldByAnother(folder);
+    };
+    expect(lockHeldByAnother(folder)).toBe(false);
+    expect(naming(process.pid)).toBe(false);
+    expect(naming(process.ppid)).toBe(true);
+    // No Mac or Linux kernel gives a process this number.
+    expect(naming(99_999_999)).toBe(false);
   });
 
   // The review of INF-5409: the open window reads the run by the same identity its startup does.
@@ -663,8 +733,8 @@ describe("a window opened beside a run", () => {
     let unreadKind: string | null = null;
     void unread.kind.then((kind) => (unreadKind = kind));
     await new Promise((resolve) => setTimeout(resolve, 400));
+    await expect.poll(() => unread.reads.length).toBeGreaterThanOrEqual(2);
     expect(unreadKind).toBeNull();
-    expect(unread.reads.length).toBeGreaterThanOrEqual(2);
     readable = true;
     expect(await unread.kind).toBe("window");
     // Words read of a holder that let the lock go meanwhile tell nothing of the next one.
@@ -837,8 +907,8 @@ describe("a window opened beside a run", () => {
         let noted = false;
         const command = look(pipe, { running: () => noted });
         await wait(400);
+        await expect.poll(() => command.reads.length).toBeGreaterThanOrEqual(2);
         expect(command.settled()).toBeNull();
-        expect(command.reads.length).toBeGreaterThanOrEqual(2);
         expect(command.asks).toEqual([]);
         expect(command.unknowns).toEqual([]);
         noted = true;
@@ -856,7 +926,8 @@ describe("a window opened beside a run", () => {
       await expect.poll(() => commandPipeHeld(pipe)).toBe(true);
       let answered = false;
       const handover = look(pipe, { answered: () => answered });
-      await wait(200);
+      // Shown to be a command first: a second read starts only once the first was taken.
+      await expect.poll(() => handover.reads.length).toBeGreaterThanOrEqual(2);
       letGo();
       await expect.poll(() => commandPipeHeld(pipe)).toBe(false);
       await expect.poll(() => handover.asks.length).toBe(1);
@@ -873,9 +944,9 @@ describe("a window opened beside a run", () => {
     it("waits on a holder with no pipe, asking nothing until the lock is let go, and tells it once", async () => {
       const silent = look(newPipe());
       await wait(400);
+      await expect.poll(() => silent.reads.length).toBeGreaterThanOrEqual(3);
       expect(silent.settled()).toBeNull();
       expect(silent.asks).toEqual([]);
-      expect(silent.reads.length).toBeGreaterThanOrEqual(3);
       expect(silent.unknowns).toHaveLength(1);
       silent.leave();
       expect(await silent.kind).toBe("free");
@@ -1192,11 +1263,7 @@ describe("a window opened beside a run", () => {
     const running = new Set([4242]);
     const alive = (pid: number) => running.has(pid);
     const holds = (pid: number) => {
-      try {
-        unlinkSync(join(dataDir, "SingletonLock"));
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-      }
+      rmSync(join(dataDir, "SingletonLock"), { force: true });
       symlinkSync(`${hostname()}-${pid}`, join(dataDir, "SingletonLock"));
     };
     markRunning(dataDir, 4242, new Date("2026-10-25T17:00:00Z"), undefined, true);
@@ -1321,5 +1388,36 @@ describe("following the installed app", () => {
     expect(updated).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(180_000);
     expect(updated).toHaveBeenCalledTimes(1);
+  });
+
+  // INF-20987: once the installed program is another file than the one running, the running
+  // one gives way, exactly once, and never while the installed one is there or out of place.
+  it("gives way once, at the first reading of another program, over every order of 6 readings", () => {
+    vi.useFakeTimers();
+    const kinds = ["running", "new", null] as const;
+    let cases = 0;
+    for (let order = 0; order < kinds.length ** 6; order += 1) {
+      const readings = Array.from(
+        { length: 6 },
+        (_, at) => kinds[Math.floor(order / kinds.length ** at) % kinds.length] ?? null,
+      );
+      let read = 0;
+      const gaveWayAt: number[] = [];
+      const stop = followInstalledProgram({
+        path: "/Applications/Infinitary.app/Contents/MacOS/Infinitary",
+        running: "running",
+        every: 1_000,
+        forMs: 5_000,
+        identity: () => readings[read++] ?? null,
+        updated: () => gaveWayAt.push(read),
+      });
+      vi.advanceTimersByTime(10_000);
+      stop();
+      // Five readings fit in the 5 s it follows; the sixth is past them.
+      const first = readings.slice(0, 5).indexOf("new");
+      expect(gaveWayAt, JSON.stringify(readings)).toEqual(first < 0 ? [] : [first + 1]);
+      cases += 1;
+    }
+    expect(cases).toBe(729);
   });
 });

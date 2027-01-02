@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "left-task-folders-words",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Deleted Google and X content stays out of returning tasks",
+      "body": "A move can leave a copy of a task behind. The 30-day clean-up and Delete Google content and Delete X content leave that copy untouched. If its history comes back into use, Infinitary removes due content before it rejoins the live record. Old attachments that are due do not come back with the task.",
+      "noPicture": "Nothing on screen changes its look; the content goes from files on disk, and the answer to a delete already had a sentence for a computer that follows later.",
+      "noDocsSite": "The integrations page already explains that old copies stay until removed.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

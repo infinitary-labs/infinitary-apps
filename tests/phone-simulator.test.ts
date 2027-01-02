@@ -215,6 +215,19 @@ const BOOT_READING = BOOT_TEXT.split("\n");
 const BOOTED =
   /^Monitoring boot status for .* \(([0-9A-F-]+)\)\.$/m.exec(BOOT_TEXT)?.[1] ?? "unread";
 
+describe("the gate's answer to macOS's microphone question", () => {
+  // Once macOS has asked and nobody answered, every later sound in a simulator hangs, even with the permission there.
+  it("comes before the gate starts its first simulator, so no part's sound makes macOS ask", () => {
+    const launcher = readFileSync("scripts/test-phone.ts", "utf8");
+    const gate = launcher.slice(launcher.indexOf("const everyPart = async"));
+    const steps = [...gate.matchAll(/allowSimulatorMicrophone\(\)|startSimulator\(/g)];
+    expect(steps.map(([step]) => step).slice(0, 2)).toEqual([
+      "allowSimulatorMicrophone()",
+      "startSimulator(",
+    ]);
+  });
+});
+
 describe("the gate's wait for a simulator to boot", () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -429,6 +442,50 @@ describe("the gate's wait for a simulator's wallpaper prewarm", () => {
     expect(stops.map((stop) => stop.aborted)).toEqual([true]);
     // SpringBoard's wallpaper lines and the scheduler's about its task, since boot, are kept with the command logs.
     expect(calls.at(-1)).toEqual(since(PREWARM_FAILURE_LOG, "--info"));
+  });
+
+  // INF-16913: on a busy phone Mac an iPad's SpringBoard did not acknowledge the scheduler's launch of the prewarm in
+  // time, the scheduler cancelled it, and SpringBoard's resubmission was refused, so the prewarm never ran; the gate
+  // waited its whole budget and failed the lane. SpringBoard's real lines from that lane's kept log, 3.5 minutes after
+  // its boot finished.
+  it("ends once SpringBoard gave the prewarm up for this boot, before its budget passes", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const booting = new Date(2026, 11, 22, 20, 30, 55);
+    vi.setSystemTime(new Date(2026, 11, 22, 20, 31, 25));
+    const said = vi.spyOn(console, "log").mockImplementation(() => {});
+    const abandoned = readFileSync(
+      "tests/fixtures/phone-simulator/prewarm-abandoned-ipad.txt",
+      "utf8",
+    ).split("\n");
+    const givenUp = abandoned.findIndex((line) => line.includes("Failed to submit task request"));
+    const gaveUp = abandoned[givenUp];
+    if (gaveUp === undefined)
+      throw new Error("The fixture holds SpringBoard's refused resubmission");
+    // Before the stream began SpringBoard had only submitted the task; then the launch went unacknowledged.
+    const { run, stops, say } = simctl(abandoned.slice(0, 4));
+    let ended = false;
+    const waiting = phonePrewarmFinished({
+      device: "ipad",
+      simulator: PREWARM_SIMULATOR,
+      booting,
+      run,
+    }).finally(() => {
+      ended = true;
+    });
+    await vi.advanceTimersByTimeAsync(4.5 * 60_000);
+    for (const line of abandoned.slice(4, givenUp)) say(line);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(ended).toBe(false);
+    say(gaveUp);
+    await waiting;
+    expect(stops.map((stop) => stop.aborted)).toEqual([true]);
+    expect(said.mock.calls).toEqual([
+      [
+        `ipad: simulator ${PREWARM_SIMULATOR}'s SpringBoard gave up its wallpaper prewarm 300 seconds after its boot` +
+          " began, so no prewarm runs during its parts",
+      ],
+    ]);
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
 

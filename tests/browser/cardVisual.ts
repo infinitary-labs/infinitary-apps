@@ -6,7 +6,7 @@ import { page, userEvent } from "vitest/browser";
 import { ANNOTATION_TITLE } from "../fixtures/cardAnnotations";
 import { type Answers, type FakeBridge, fakeBridge } from "./bridge";
 import { seededHome } from "./freshHome";
-import { bodyDrawn, inCardBody, inShown, stageAtRest } from "./stack";
+import { bodyDrawn, inCardBody, inShown, pickFromCardMenu, stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
@@ -28,11 +28,10 @@ export const cursorChar = (title = ANNOTATION_TITLE) =>
   inCardBody(title, () => document.querySelector("[data-inf-cursor]")?.textContent ?? "");
 export const strip = () => document.querySelector("[data-visual-keys]");
 
-/** The seeded home's card titled `title` under the Vim keys; `input` is the seed's (`seededHome`). */
-export async function vimWindow(
-  title = ANNOTATION_TITLE,
+/** The seeded home's window under the Vim keys, its card's body still to draw; `input` is the seed's (`seededHome`). */
+export async function openVimWindow(
   input?: unknown,
-): Promise<{ bridge: FakeBridge; frame: HTMLIFrameElement; home: Answers }> {
+): Promise<{ bridge: FakeBridge; home: Answers }> {
   const home = await seededHome(input);
   const bridge = fakeBridge(home);
   const vim = { saved: presetKeymap("vim"), unreadable: false };
@@ -43,9 +42,18 @@ export async function vimWindow(
   );
   await openSize();
   await openWindow(bridge);
+  return { bridge, home };
+}
+
+/** `openVimWindow`, once its card titled `title` has drawn its body. */
+export async function vimWindow(
+  title = ANNOTATION_TITLE,
+  input?: unknown,
+): Promise<{ bridge: FakeBridge; frame: HTMLIFrameElement; home: Answers }> {
+  const opened = await openVimWindow(input);
   const frame = await bodyDrawn(title);
   await stageAtRest();
-  return { bridge, frame, home };
+  return { ...opened, frame };
 }
 
 export const command = (bridge: FakeBridge, id: ShellCommandId) =>
@@ -53,7 +61,7 @@ export const command = (bridge: FakeBridge, id: ShellCommandId) =>
 
 /** Find in this card with `words`, Enter leaving the field for the card as Vim's / does. */
 export async function findWords(words: string): Promise<void> {
-  await userEvent.click(page.getByRole("button", { name: m.uiCardFind(), exact: true }));
+  await pickFromCardMenu(m.uiCardFind());
   const field = page.getByRole("textbox", { name: m.uiCardFindField(), exact: true });
   await userEvent.fill(field, words);
   await expect.poll(() => inShown("[data-card-find-count]").textContent).not.toBe("");

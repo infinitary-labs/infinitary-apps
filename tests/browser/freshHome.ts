@@ -3,16 +3,16 @@ import { DEFAULT_CARD_OVERLAY } from "@shared/cardOverlay";
 import { DEFAULT_SAVED_KEYMAP } from "@shared/keymap";
 import { DEFAULT_KEY_REMINDERS } from "@shared/keyReminders";
 import { frameMountUrl } from "@shared/plugins/frameDocument";
-import { inject } from "vitest";
+import { afterAll, expect, inject } from "vitest";
 import { commands } from "vitest/browser";
 import "../helpers/browserProvided";
 import { InstalledKeymap } from "../../src/main/keyboard";
 import { builtinManifest } from "../../src/renderer/src/plugins/builtin/manifest";
 import type { FreshHomeAnswers } from "../helpers/browserProvided";
-import { draftStandIn } from "../helpers/cardDraftStandIn";
+import { draftStandIn, untouchedDraft } from "../helpers/cardDraftStandIn";
 import { type Answers, NoAnswer } from "./bridge";
 
-export { draftStandIn };
+export { draftStandIn, untouchedDraft };
 
 /**
  * The answers a fresh home gives the window (docs/testing.md, "The browser
@@ -32,19 +32,40 @@ export function freshHome(): Answers {
  * and the desktop shell's, as `freshHome` gives them.
  */
 export async function seededHome(input?: unknown): Promise<Answers> {
-  return homeAnswers(await commands.seededHome(input));
+  const answers = await commands.seededHome(input);
+  firstRead ??= structuredClone(answers);
+  return homeAnswers(answers);
 }
+
+// A later read may already reflect the story's edits. Keep the first snapshot and
+// build a new bridge only after the story, outside its timing and input handling.
+let firstRead: FreshHomeAnswers | undefined;
+afterAll(async () => {
+  if (!firstRead) return;
+  const name = expect
+    .getState()
+    .testPath?.split(/[/\\]/)
+    .at(-1)
+    ?.replace(/\.test\.tsx?$/, "");
+  if (!name) throw new Error("Missing seeded home name");
+  const { firstScreen } = await import("./languageFirstScreen");
+  await firstScreen(homeAnswers(firstRead), name);
+});
 
 /**
  * The Settings sections the app declares that `home` offers: Secrets only
- * where the home keeps protected storage, as its own answer says
- * (docs/secrets.md), which a fresh home does not.
+ * where the home keeps protected storage or task browsers, as its own
+ * answers say (docs/secrets.md, "A build without protected storage"); a
+ * fresh home keeps no protected storage.
  */
 export function offeredSettingsSections(home: Answers) {
   const secrets = home["inf:secrets:shown"];
-  const secretsShown = typeof secrets === "object" && secrets.shown;
+  const sites = home["inf:browser:sign-ins"];
+  const secretsOffered =
+    (typeof secrets === "object" && secrets.shown) ||
+    (typeof sites === "object" && sites.available);
   return builtinManifest.contributes.settingsSections.filter(
-    (section) => section.id !== "secrets" || secretsShown,
+    (section) => section.id !== "secrets" || secretsOffered,
   );
 }
 
@@ -94,6 +115,11 @@ function homeAnswers({ plain, asked }: FreshHomeAnswers): Answers {
     "inf:overlay:settings": { ...DEFAULT_CARD_OVERLAY, problem: null },
     // No card overlay went with words no window took (src/main/overlayDraft.ts): none kept.
     "inf:composer:take-kept": null,
+    "inf:composer:keep": { ok: true },
+    // No call is on in another page of this program (src/main/callShare.ts): none to draw.
+    "inf:call:shared": null,
+    "inf:call:share": { ok: true },
+    "inf:call:ask": { ok: true },
     "inf:devices:this-mac": { role: "home", left: null },
     // A Mac's first launch reads itself for Set up from your first mate's computer
     // (src/core/devices/setUpHere.ts): a Mac on a private network with Remote Login on.
@@ -131,11 +157,17 @@ function homeAnswers({ plain, asked }: FreshHomeAnswers): Answers {
         },
       ],
       joinsByAddress: true,
+      setsUp: true,
       keeps: false,
     },
+    // Nothing is being set up on another computer (src/main/setUpRun.ts); a window drawing none says so.
+    "inf:devices:set-up-run": null,
+    "inf:devices:set-up-do": ({ do: asks }) => ({ ok: asks === "watch" }),
     // A Mac opens its Sharing settings (src/main/ipc/index.ts).
     "inf:devices:open-sharing": { ok: true },
     "inf:voice:recognizer": { where: "window" },
+    // The window stands on a display (src/main/parkedWindow.ts).
+    "inf:window:parked": { parked: false },
     // Someone is at this computer, which cannot tell, as main answers on a
     // Linux desktop (src/main/presence.ts).
     "inf:window:presence": { away: false, watched: false },

@@ -8,9 +8,10 @@ import {
 import * as m from "@shared/i18n/messages.generated";
 import { withPreset } from "../../src/shared/keymap";
 import { PRESET_LABELS, type PresetId } from "../../src/shared/keyPresets";
-import { cardArrived, cardsArrived } from "./cardArrival";
+import { cardArrived, cardsArrived, pressInOpenSearch } from "./cardArrival";
 import { takeTurn } from "./inputQueue";
 import { readInMain } from "./mainProcess";
+import { pageReplaced } from "./replacedPage";
 
 /** A modifier Electron's `sendInputEvent` takes. */
 export type WindowKeyModifier = "meta" | "control" | "alt" | "shift";
@@ -96,6 +97,17 @@ export async function pressWindowKey(
 }
 
 /**
+ * Someone came to the app's window: it is in front, as the main process hears
+ * it from the window's own focus, while the window stays hidden. A journey's
+ * window is never in front otherwise, so the app reads nobody at its computer
+ * (src/main/attendance.ts).
+ */
+export async function someoneAtWindow(app: ElectronApplication, page: Page): Promise<void> {
+  const shown = await readInMain(() => app.browserWindow(page));
+  await shown.evaluate((window) => window.emit("focus"));
+}
+
+/**
  * Brings the window forward as switching back to the app does, the window
  * still hidden: the main process focuses its page. Use it when a page the
  * stage prepared while the keyboard was in another page is waiting to hand
@@ -151,15 +163,25 @@ export function commandSearch(page: Page): {
   };
 }
 
+/** A round of arrows lands unless the list changed under it; after three, the row's check fails. */
+const SEARCH_ROUNDS = 3;
+
 /**
  * Runs a window command by name, as a person does in command search: opens
- * it with ⌘K, moves the choice down to the command's row by its id, and
- * presses Enter, which closes search and runs it. Search draws its rows
- * before its field takes focus, and until it does the arrows still go where
- * focus was, a card's or a panel's frame among them, so they wait for the
- * field. The window's own document is asked where its focus is, as a
+ * it with ⌘K, moves the choice with the arrows to the command's row by its
+ * id, and presses Enter, which closes search and runs it. Search draws its
+ * rows before its field takes focus, and until it does the arrows still go
+ * where focus was, a card's or a panel's frame among them, so they wait for
+ * the field. The window's own document is asked where its focus is, as a
  * hidden window's frame answers Playwright's own check by how the last
  * input reached it.
+ *
+ * A command sits up to about 70 rows down, and a journey can run several, so
+ * the arrows take the shorter way round the list, which wraps at either end
+ * (`stepSelection`), and skip the card wait (`pressInOpenSearch`): at three
+ * drawn frames a press, the walk alone used up a loaded Linux runner's
+ * 60-second test limit. A round that does not land on the row, as when a
+ * command came or went meanwhile, counts again from where the choice is.
  */
 export async function runFromSearch(
   app: ElectronApplication,
@@ -172,20 +194,25 @@ export async function runFromSearch(
   await expect
     .poll(() => search.field.evaluate((field) => field.ownerDocument.activeElement === field))
     .toBe(true);
-  const rows = await search.rows.count();
-  for (
-    let i = 0;
-    i < rows && (await search.row(command).getAttribute("aria-selected")) !== "true";
-    i++
-  )
-    await page.keyboard.press("ArrowDown");
+  for (let round = 0; round < SEARCH_ROUNDS; round++) {
+    const { chosen, wanted, count } = await search.rows.evaluateAll(
+      (rows, id) => ({
+        chosen: rows.findIndex((row) => row.getAttribute("aria-selected") === "true"),
+        wanted: rows.findIndex((row) => row.getAttribute("data-command") === id),
+        count: rows.length,
+      }),
+      command,
+    );
+    if (wanted < 0 || chosen === wanted) break;
+    const down = (wanted - chosen + count) % count;
+    const [key, presses] =
+      down <= count - down ? (["ArrowDown", down] as const) : (["ArrowUp", count - down] as const);
+    for (let press = 0; press < presses; press++) await pressInOpenSearch(page, key);
+  }
   await expect(search.row(command)).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Enter");
   await expect(search.dialog).toHaveCount(0);
 }
-
-/** Playwright's words for a read whose page was replaced before it answered. */
-const PAGE_REPLACED = /Execution context was destroyed/;
 
 /**
  * Puts the window's keys on a preset the way the Preset row does
@@ -215,8 +242,7 @@ export async function pickKeyPreset(
       );
       return;
     } catch (error) {
-      if (!startsOver || !(error instanceof Error && PAGE_REPLACED.test(error.message)))
-        throw error;
+      if (!startsOver || !pageReplaced(error)) throw error;
       await page.waitForLoadState("domcontentloaded");
     }
   }
@@ -273,36 +299,59 @@ export function keyboardSettings(page: Page): {
  * Picks a closed native select's option by typing its label's first
  * character, which works on every system: a Mac's popup lives outside
  * Chromium's key driver, so arrows there open the menu instead. Tab first
- * clears the previous search, so each pick starts a new one. The caller
- * owns the value assertion, and the option's first character must be unique.
+ * clears the previous search, so each pick starts a new one. A letter that
+ * matches no option does nothing, so the option is waited for first: an
+ * automation's When choice lists "When something happens" only once the
+ * integrations have answered, after its sheet opened. The caller owns the
+ * value assertion, and the option's first character must be unique.
  */
 export async function typeToOption(select: Locator, value: string): Promise<void> {
+  const option = select.locator(`option[value=${JSON.stringify(value)}]`);
+  await expect(option, `the choice lists ${value} before its letter is typed`).toBeAttached();
+  const initial = await option.evaluate((node) =>
+    (node as HTMLOptionElement).label.trim().charAt(0).toLowerCase(),
+  );
   await pressKey(select, "Tab");
-  const initial = await select.evaluate((node, wanted) => {
-    const option = [...(node as HTMLSelectElement).options].find((item) => item.value === wanted);
-    if (!option) throw new Error(`Missing option: ${wanted}`);
-    return option.label.trim().charAt(0).toLowerCase();
-  }, value);
   await pressKey(select, initial);
 }
 
-/**
- * Chooses a key's place through its native select, using real keys on each system.
- * Mac's popup lives outside Chromium's key driver; its closed-select typeahead
- * navigates by the option's actual label. Tab first clears the previous search.
- * Other systems retain the selector's arrow navigation. The journey owns the value assertion.
- */
-export async function chooseKeyPlace(
-  place: Locator,
-  value: "not-typing" | "anywhere",
-): Promise<void> {
-  // A map push can change the value before its save reply reenables this control.
-  await expect(place).toBeEnabled();
-  if (process.platform === "darwin") {
-    await typeToOption(place, value);
-  } else {
-    await pressKey(place, value === "not-typing" ? "ArrowDown" : "ArrowUp");
-  }
+/** Opens the menu of `command`'s row in Keyboard settings by Enter, and returns it. */
+export async function openKeyMenu(page: Page, command: string): Promise<Locator> {
+  const more = keyboardSettings(page)
+    .row(command)
+    .getByRole("button", { name: /^More for / });
+  await expect(more).toBeEnabled();
+  await pressKey(more, "Enter");
+  const menu = page.getByRole("menu");
+  await expect(menu).toBeVisible();
+  return menu;
+}
+
+/** Turns "Only when not typing" on or off for the one key of `command`, in its row's menu, by keys. */
+export async function setKeyOnlyNotTyping(page: Page, command: string, on: boolean): Promise<void> {
+  const menu = await openKeyMenu(page, command);
+  const item = menu.getByRole("menuitemcheckbox", { name: "Only when not typing", exact: true });
+  await expect(item).toHaveAttribute("aria-checked", String(!on));
+  await pressKey(item, "Enter");
+  await expect(item).toHaveAttribute("aria-checked", String(on));
+  await pressKey(item, "Escape");
+  await expect(menu).toHaveCount(0);
+}
+
+/** Takes `command`'s keys away with Remove in its row's menu, by keys. */
+export async function removeKeys(page: Page, command: string): Promise<void> {
+  const menu = await openKeyMenu(page, command);
+  await pressKey(menu.getByRole("menuitem", { name: "Remove", exact: true }), "Enter");
+  await expect(menu).toHaveCount(0);
+}
+
+/** Shows the commands that have no key, which wait behind a button, where `command` is one of them. */
+export async function showKeyless(page: Page, command: string): Promise<void> {
+  const keyboard = keyboardSettings(page);
+  await expect(keyboard.section).toBeVisible();
+  if ((await keyboard.row(command).count()) === 0)
+    await pressKey(keyboard.section.locator("[data-keyboard-keyless]"), "Enter");
+  await expect(keyboard.row(command)).toHaveCount(1);
 }
 
 /**
@@ -314,6 +363,7 @@ export async function chooseKeyPlace(
  */
 export async function startRecording(page: Page, command: string): Promise<void> {
   await untilWindowCommands(page);
+  await showKeyless(page, command);
   await keyboardSettings(page).record(command).click();
   await expect(windowKeysMark(page)).toHaveAttribute("data-window-keys", "recording");
 }
@@ -381,18 +431,25 @@ async function holdsFocus(target: Locator, acrossFrames = false): Promise<boolea
  * what it shows has loaded, as Settings' Start at login does until its saved
  * setting is read, and the stage keeps a card inert until it appears: a task
  * record waits for its body to draw (INF-510).
+ *
+ * `pressed` asks as well that `target` is not marked off: a control with
+ * `aria-disabled` takes focus and drops the press.
  */
-async function canTakeFocus(target: Locator): Promise<boolean> {
+async function canTakeFocus(target: Locator, pressed: boolean): Promise<boolean> {
   const handles: ElementHandle<Node>[] = [];
   try {
     let element: ElementHandle<Node> | null = await target.elementHandle({ timeout: 1_000 });
     while (element) {
       handles.push(element);
       // A frame's element is never disabled, so asking each level asks the target.
-      const held = await element.evaluate((node) => {
+      const held = await element.evaluate((node, press) => {
         const each = node as Element;
-        return each.closest?.("[inert]") != null || each.matches?.(":disabled") === true;
-      });
+        return (
+          each.closest?.("[inert]") != null ||
+          each.matches?.(":disabled") === true ||
+          (press && each.closest?.('[aria-disabled="true"]') != null)
+        );
+      }, pressed);
       if (held) return false;
       const frame = await element.ownerFrame();
       element = frame?.parentFrame() ? await frame.frameElement() : null;
@@ -409,8 +466,28 @@ async function canTakeFocus(target: Locator): Promise<boolean> {
 /** Returns once `target` can take focus (`canTakeFocus`), so a `focus()` call is not spent on it. */
 async function untilFocusable(target: Locator): Promise<void> {
   await expect
-    .poll(() => canTakeFocus(target), {
+    .poll(() => canTakeFocus(target, false), {
       message: "the target can take focus: it is enabled and nothing inert holds it",
+    })
+    .toBe(true);
+}
+
+/** The keys that press the control holding focus. Any other key moves or types, marked off or not. */
+const PRESSING_KEYS: ReadonlySet<string> = new Set(["Enter", "Space", " "]);
+
+/**
+ * `untilFocusable` for the key about to go to `target`: a key that presses
+ * waits until `target` is not marked off too. An act marks its page's
+ * buttons off until its own answer arrives, and what the act changed can be
+ * drawn before that, with a button on it: Copy value's line shows Clear now
+ * marked off at first, which took the focus and lost the press.
+ */
+async function untilTakesKey(target: Locator, key: string, whileOff = false): Promise<void> {
+  if (whileOff || !PRESSING_KEYS.has(key)) return untilFocusable(target);
+  await expect
+    .poll(() => canTakeFocus(target, true), {
+      message:
+        "the target takes a press: it is enabled, not marked off (aria-disabled) and nothing inert holds it. A journey whose subject is a press on a marked-off control presses with whileOff",
     })
     .toBe(true);
 }
@@ -503,11 +580,19 @@ async function focusLanded(target: Locator): Promise<void> {
  * a time per page. The card's wait comes before the focus: a card a row
  * brought forward takes the window's focus once it appears (`focusCard`),
  * which would move the key elsewhere.
+ *
+ * Enter and Space wait until `target` is not marked off (`untilTakesKey`).
+ * `whileOff` presses at once, for a journey whose subject is that a
+ * marked-off control does nothing.
  */
-export async function pressKey(target: Locator, key: string): Promise<void> {
+export async function pressKey(
+  target: Locator,
+  key: string,
+  { whileOff = false }: { whileOff?: boolean } = {},
+): Promise<void> {
   await takeTurn(target.page(), async () => {
     await cardArrived(target.page());
-    await untilFocusable(target);
+    await untilTakesKey(target, key, whileOff);
     await target.focus();
     await focusLanded(target);
     await target.page().keyboard.press(key);
@@ -516,7 +601,7 @@ export async function pressKey(target: Locator, key: string): Promise<void> {
 
 /**
  * `pressKey` for a key whose command takes away the frame `target` sits
- * in, as Settings takes the cards and the side panels: the key goes down,
+ * in, as Settings takes the cards: the key goes down,
  * and comes up once the frame is gone. Playwright's keyboard reaches a
  * frame through Chromium's debugger, which answers a key only when the
  * frame it went to has handled it, and a frame removed first never does:
@@ -528,7 +613,7 @@ export async function pressKey(target: Locator, key: string): Promise<void> {
 export async function pressKeyTakingFrame(target: Locator, key: string): Promise<void> {
   await takeTurn(target.page(), async () => {
     await cardArrived(target.page());
-    await untilFocusable(target);
+    await untilTakesKey(target, key);
     await target.focus();
     await focusLanded(target);
     const element = await target.elementHandle();

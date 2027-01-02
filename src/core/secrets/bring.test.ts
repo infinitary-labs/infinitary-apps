@@ -4,9 +4,15 @@ import type { Card } from "@shared/cards";
 import { secretBringRows } from "@shared/secretBring";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
+import { untilReleased } from "../../../tests/helpers/heldProgram";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
-import { type SecretBringEnded, type SecretBringRequest, SecretBrings } from "./bring";
+import {
+  type SecretBringEnded,
+  type SecretBringFrom,
+  type SecretBringRequest,
+  SecretBrings,
+} from "./bring";
 import { SECRET_BRING_WORDS } from "./commandWords";
 import { ProtectedSecrets } from "./protected";
 import { SecretRequests } from "./requests";
@@ -146,8 +152,8 @@ async function fixture(
 }
 
 function bring(
-  source: SecretBringRequest["from"]["source"],
-  more: Partial<SecretBringRequest["from"]> = {},
+  source: SecretBringFrom["source"],
+  more: Partial<SecretBringFrom> = {},
   id = "av",
 ): SecretBringRequest {
   return {
@@ -425,7 +431,7 @@ describe("bringing secrets from another tool", () => {
       const av = tool(
         f.project,
         "av",
-        `: > '${started}'; while [ ! -e '${go}' ]; do sleep 0.05; done; printf 'A=${MARKER}\\0'`,
+        `: > '${started}'\n${untilReleased(go, BUDGET.timeout)}\nprintf 'A=${MARKER}\\0'`,
       );
       await f.command.bring(bring({ run: [av] }, { secrets: [{ name: "A" }] }));
       const raised = f.cards.length;

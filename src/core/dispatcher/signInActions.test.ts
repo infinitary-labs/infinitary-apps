@@ -205,6 +205,7 @@ function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT
     firstRun: { reconcile: () => {} },
     servedModels: { refresh: async () => {} },
     claudeSignInEnded: () => {},
+    moveBeforeDisconnect: async () => undefined,
     redeemSavedReset: async () => ({ status: "redeemed" }),
     setUseSavedResets: async () => {},
     supervisor: { sessions: { accountHasActiveTurns: () => false } },
@@ -230,6 +231,7 @@ function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT
             reads: () => false,
             speeds: () => undefined,
             speedExpiresAt: () => undefined,
+            persistentUntil: () => undefined,
             servedSpeed: () => undefined,
             noteServedSpeed: () => {},
           },
@@ -249,8 +251,11 @@ function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT
           emit: () => {},
         },
         firstRun: () => ({ reconcile: () => {} }),
+        // AccountStore.checkAccount's own cases are accountStore.test.ts's; no case here presses it.
+        checkModels: async () => ({ outcome: "none" }),
         now: () => 1,
         copies: {} as never,
+        folders: {} as never,
         policy: { current: () => UNMANAGED },
       },
       {
@@ -259,6 +264,7 @@ function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT
         reachOf: () => "in-reach",
         versions: { version: () => undefined },
         copies: { copiesOn: () => ({}) as never },
+        orders: { ask: async () => ({}) },
       },
     ),
     broadcastEvent: () => {},
@@ -435,6 +441,108 @@ describe("unified sign-in channels", () => {
     },
   );
 
+  it("starts a sign-in a view named at home or on that computer, and never on the windows' shared prompt", async () => {
+    const { signIns, asked } = makeDeviceSignIns([]);
+    const { services, homeCalls } = makeServices(signIns);
+    Object.assign(services.vault, {
+      get: (id: string) => (id === MINI_ACCOUNT.id ? MINI_ACCOUNT : undefined),
+    });
+    const handlers = signInActionHandlers(services, {
+      stoppable: () => {
+        throw new Error("A named sign-in cannot use the windows' prompt");
+      },
+      reapplyCustomFile: () => {},
+    });
+    try {
+      const add = handlers["inf:accounts:add"];
+      expect(await add("openai-codex", "oauth", { signInId: "one" })).toEqual({ signInId: "one" });
+      await vi.waitFor(() =>
+        expect(signIns.flows.view("one")?.ended).toEqual({
+          outcome: "signed-in",
+          accountId: MINI_ACCOUNT.id,
+        }),
+      );
+      const again = handlers["inf:accounts:sign-in"];
+      expect(await again(MINI_ACCOUNT.id, { signInId: "two" })).toEqual({ signInId: "two" });
+      await vi.waitFor(() => expect(homeCalls).toContain("home:accounts:sign-in"));
+      await expect(again("acct-gone", { signInId: "three" })).rejects.toThrow("no longer");
+
+      asked.length = 0;
+      const there = { signInId: "four", deviceId: "mini" };
+      expect(await add("openai-codex", "oauth", there)).toEqual({ signInId: "four" });
+      expect(asked.at(-1)?.args[0]).toMatchObject({ signInId: "four" });
+      // Asked twice, as a phone does when an answer is lost, it runs once.
+      expect(await add("openai-codex", "oauth", there)).toEqual({ signInId: "four" });
+      expect(asked.filter((call) => call.channel === "inf:sign-ins:start")).toHaveLength(1);
+      expect(signIns.flows.view("four")).toMatchObject({ deviceId: "mini" });
+    } finally {
+      signIns.dispose();
+    }
+  });
+
+  it("stops a named sign-in on that computer even when the stop comes right behind its start", async () => {
+    const { signIns, asked } = makeDeviceSignIns([]);
+    const { services } = makeServices(signIns);
+    // A read of the home's accounts that takes its time cannot hold back the sign-in's name.
+    Object.assign(services.vault, { views: () => new Promise(() => {}) });
+    const handlers = signInActionHandlers(services, {
+      stoppable: (run) => run({} as never),
+      reapplyCustomFile: () => {},
+    });
+    try {
+      const adding = handlers["inf:accounts:add"]("openai-codex", "oauth", {
+        signInId: "one",
+        deviceId: "mini",
+      });
+      expect(services.computerPort.forSignIn("one")?.id).toBe("mini");
+      await signIns.cancel("one");
+      expect(await adding).toEqual({ signInId: "one" });
+      expect(signIns.flows.view("one")?.ended).toEqual({ outcome: "cancelled" });
+      expect(asked.map((call) => call.channel)).toEqual([
+        "inf:sign-ins:start",
+        "inf:sign-ins:cancel",
+      ]);
+    } finally {
+      signIns.dispose();
+    }
+  });
+
+  it("keeps a sign-in a phone named out of the windows, which neither show it nor replace it", async () => {
+    const { signIns, events } = makeDeviceSignIns([]);
+    const { services } = makeServices(signIns);
+    const handlers = signInActionHandlers(services, {
+      stoppable: (run) => run({} as never),
+      reapplyCustomFile: () => {},
+    });
+    const there = { deviceId: "mini" };
+    const flowsShown = () => signIns.view()[0]?.flows?.map((flow) => flow.signInId);
+    try {
+      const add = handlers["inf:accounts:add"];
+      const window = (await add("xai", "oauth", there)) as { signInId: string };
+      await add("openai-codex", "oauth", { ...there, signInId: "phone" });
+      expect(flowsShown()).toEqual([window.signInId]);
+      const second = (await add("xai", "oauth", there)) as { signInId: string };
+      const prompt = {
+        promptId: "p1",
+        providerId: "openai-codex",
+        kind: "manual_code" as const,
+        message: "Paste the code",
+      };
+      signIns.step("mini", { signInId: "phone", step: { kind: "prompt", prompt } });
+      expect(signIns.flows.view("phone")).toMatchObject({ prompt: { promptId: "p1" } });
+      expect(events.map((event) => event.signInId)).toEqual([window.signInId]);
+      // A refusal stays readable by its name and on no window's page.
+      signIns.step("mini", {
+        signInId: "phone",
+        step: { kind: "ended", outcome: "failed", error: "Refused." },
+      });
+      expect(signIns.flows.view("phone")?.ended?.error).toBe("Refused.");
+      expect(flowsShown()).toEqual([second.signInId]);
+    } finally {
+      signIns.dispose();
+    }
+  });
+
   it("refuses actions for an out-of-reach computer without mutating home state", async () => {
     const { signIns } = makeDeviceSignIns([], false);
     const { services, homeCalls } = makeServices(signIns);
@@ -598,6 +706,54 @@ describe("unified sign-in channels", () => {
         offline.signIns.start("mini", "github-copilot", "oauth", undefined, "acme.ghe.com"),
       ).rejects.toThrow("Mac mini is out of reach, so no sign-in started.");
       expect(offline.asked).toHaveLength(0);
+    } finally {
+      offline.signIns.dispose();
+    }
+  });
+
+  // Outside report #508: a computer that was only briefly out of reach was told to update
+  // Infinitary, since the home reports no version for a computer with no connection up.
+  it("says an out-of-reach computer is out of reach for custom API and account actions, not to update it", async () => {
+    const offline = makeDeviceSignIns([], false, false);
+    const { services, homeCalls } = makeServices(offline.signIns);
+    const handlers = signInActionHandlers(services, {
+      stoppable: (run) =>
+        run({
+          prompt: async () => "",
+          notify: () => {},
+          openExternal: async () => {},
+          signal: new AbortController().signal,
+        }),
+      reapplyCustomFile: () => {},
+    });
+    const sentence = "Mac mini is out of reach, so nothing was sent.";
+    try {
+      await expect(
+        handlers["inf:accounts:custom:address"]("https://api.acme.example/v1", "mini"),
+      ).rejects.toThrow(sentence);
+      const { signIns } = offline;
+      await expect(
+        signIns.forgeWithKey("mini", { kind: "gitlab", address: "gitlab.acme.example", key: "k" }),
+      ).rejects.toThrow(sentence);
+      await expect(signIns.keepGoing("mini", "acct-mini-1", true)).rejects.toThrow(sentence);
+      await expect(signIns.setAllowanceReader("mini", "acct-mini-1", "quota")).rejects.toThrow(
+        sentence,
+      );
+      await expect(signIns.checkAllowanceReader("mini", "quota")).rejects.toThrow(sentence);
+      await expect(signIns.setUseOn("mini", "acct-mini-1", null)).rejects.toThrow(sentence);
+      await expect(signIns.setRefusal("mini", "acct-mini-1", true)).rejects.toThrow(sentence);
+      await expect(
+        signIns.setAccount("mini", {
+          kind: "set-enabled",
+          accountId: "acct-mini-1",
+          enabled: false,
+        }),
+      ).rejects.toThrow(sentence);
+      await expect(signIns.allowNewProject("mini", "acct-mini-1", "infinitary")).rejects.toThrow(
+        "Mac mini is out of reach.",
+      );
+      expect(offline.asked).toHaveLength(0);
+      expect(homeCalls).toEqual([]);
     } finally {
       offline.signIns.dispose();
     }

@@ -1,4 +1,5 @@
 import { parseDocument } from "htmlparser2";
+import type { CardAnswer } from "./cardAnswers";
 import { type DomNode, ELEMENT_TYPES, NON_COPY, textOf } from "./cardHeadings";
 import { hasHook } from "./codeNames";
 
@@ -199,4 +200,265 @@ export function cardFormKey(body: string): string {
   };
   walk(document.children as unknown as DomNode[]);
   return asks ? parts.join("\n") : "";
+}
+
+/** One option a question offers: the value its answer sends, the words beside it, and whether the card recommends it. */
+export type QuestionOption = { value: string; label: string; recommended: boolean };
+
+/**
+ * One question as someone answering it without the screen reads it (a call's
+ * voice, docs/live-voice.md "Answering the card in front"): its name, its
+ * control's kind, its wording (a fieldset's legend or a lone field's label),
+ * its options with their words and recommended marks, whether it is required,
+ * whether it has a Something else row (`writeIn`), and what the body opens
+ * with before anyone answers (`opening`: a radio or checkbox written
+ * checked, the value a select opens on, a field's prefilled words), which
+ * a click sends for an untouched question. A text field or text area
+ * offers no options. A disabled control is no question.
+ */
+export type QuestionForm = {
+  name: string;
+  kind: string;
+  label: string;
+  options: QuestionOption[];
+  required: boolean;
+  writeIn: boolean;
+  opening: QuestionOption[];
+};
+
+const SKIPPED_INPUTS = new Set(["hidden", "submit", "button", "reset", "image", "file"]);
+
+function allWordsOf(node: DomNode | undefined): string {
+  return node ? textOf(node).replace(/\s+/g, " ").trim() : "";
+}
+
+/** Whether an element is a muted note beside an option's or question's own words, such as its size. */
+function isHint(node: ControlNode): boolean {
+  return /(?:^|\s)inf-muted(?:\s|$)/.test(node.attribs?.class ?? "");
+}
+
+/** A node's words without its hints; all of them when it holds nothing else. */
+function mainWordsOf(node: DomNode | undefined): string {
+  const without = (each: DomNode): DomNode => ({
+    ...each,
+    children: (each.children ?? []).filter((child) => !isHint(child)).map(without),
+  });
+  return (node && allWordsOf(without(node))) || allWordsOf(node);
+}
+
+export function questionForms(
+  body: string,
+  /** `main` leaves each option's and question's hints (`.inf-muted`) out of its words. */
+  { words = "all" }: { words?: "all" | "main" } = {},
+): QuestionForm[] {
+  const wordsOf = words === "main" ? mainWordsOf : allWordsOf;
+  const document = parseDocument(body, { decodeEntities: true });
+  const labelsFor = new Map<string, string>();
+  const findLabels = (nodes: DomNode[]): void => {
+    for (const node of nodes as ControlNode[]) {
+      if (!ELEMENT_TYPES.has(node.type)) continue;
+      const target = node.attribs?.for;
+      if (node.name?.toLowerCase() === "label" && target) labelsFor.set(target, wordsOf(node));
+      findLabels(node.children ?? []);
+    }
+  };
+  findLabels(document.children as unknown as DomNode[]);
+  // A control's own words: the label wrapping it, else the label naming its id.
+  const labelOf = (control: ControlNode): string => {
+    for (let at = control.parent; at; at = at.parent)
+      if (at.name?.toLowerCase() === "label") return wordsOf(at);
+    const id = control.attribs?.id;
+    return (id && labelsFor.get(id)) || "";
+  };
+  const legendOf = (control: ControlNode): string => {
+    for (let at = control.parent; at; at = at.parent) {
+      if (at.name?.toLowerCase() !== "fieldset") continue;
+      const legend = (at.children as ControlNode[] | undefined)?.find(
+        (child) => child.name?.toLowerCase() === "legend",
+      );
+      return wordsOf(legend);
+    }
+    return "";
+  };
+  const found = new Map<string, QuestionForm>();
+  const question = (name: string, kind: string, control: ControlNode): QuestionForm => {
+    const known = found.get(name);
+    if (known) return known;
+    const fresh: QuestionForm = {
+      name,
+      kind,
+      label: legendOf(control),
+      options: [],
+      required: false,
+      writeIn: false,
+      opening: [],
+    };
+    found.set(name, fresh);
+    return fresh;
+  };
+  const walk = (nodes: DomNode[]): void => {
+    for (const node of nodes as ControlNode[]) {
+      if (!ELEMENT_TYPES.has(node.type)) continue;
+      const tag = node.name?.toLowerCase() ?? "";
+      if (NON_COPY.has(tag)) continue;
+      const attrs = node.attribs ?? {};
+      if (tag === "fieldset" && attrs.disabled !== undefined) continue;
+      const name = attrs.name;
+      if (FIELD_TAGS.has(tag) && name && attrs.disabled === undefined) {
+        const type = (attrs.type ?? "text").toLowerCase();
+        if (tag === "input" && SKIPPED_INPUTS.has(type)) continue;
+        const kind = tag === "input" ? type : tag;
+        const entry = question(name, kind, node);
+        if (attrs.required !== undefined) entry.required = true;
+        if (kind === "radio" || kind === "checkbox") {
+          if (hasHook(attrs, "write-in")) entry.writeIn = true;
+          else {
+            const option = {
+              value: attrs.value ?? "on",
+              label: labelOf(node),
+              recommended: hasHook(attrs, "recommended"),
+            };
+            entry.options.push(option);
+            if (attrs.checked !== undefined && option.value !== "") entry.opening.push(option);
+          }
+        } else if (kind === "select") {
+          for (const { option, disabled } of selectOptions(node)) {
+            if (disabled) continue;
+            if (hasHook(option.attribs, "write-in")) {
+              entry.writeIn = true;
+              continue;
+            }
+            const value = optionValue(option);
+            if (value === "") continue;
+            entry.options.push({
+              value,
+              label: wordsOf(option),
+              recommended: hasHook(option.attribs, "recommended"),
+            });
+          }
+          for (const option of openingOptions(node).options) {
+            const value = optionValue(option);
+            if (value === "" || hasHook(option.attribs, "write-in")) continue;
+            entry.opening.push({ value, label: wordsOf(option), recommended: false });
+          }
+        } else {
+          if (!entry.label) entry.label = labelOf(node);
+          const words = (tag === "textarea" ? textOf(node) : (attrs.value ?? "")).trim();
+          if (words) entry.opening.push({ value: words, label: "", recommended: false });
+        }
+        continue;
+      }
+      walk(node.children ?? []);
+    }
+  };
+  walk(document.children as unknown as DomNode[]);
+  return [...found.values()];
+}
+
+/**
+ * What a press sends for each question the captain left untouched, as the
+ * card's frame sends it on a click (`frameFormScript.ts`, `answerOf`): the
+ * answer the body opens with (a checked option, a select's opening value, a
+ * field's prefilled words), unchanged; else, for a question the captain may
+ * skip (not required, with options its author marked), those options as its
+ * Default, marked skipped (INF-4425). `given` holds only the captain's own
+ * changes, so a question absent from it is untouched.
+ */
+export function untouchedAnswers(
+  forms: readonly QuestionForm[],
+  given: readonly Pick<CardAnswer, "name">[],
+): CardAnswer[] {
+  return forms.flatMap((question): CardAnswer[] => {
+    if (given.some((answer) => answer.name === question.name)) return [];
+    const labelled = (options: QuestionOption[]) =>
+      options.some((option) => option.label !== "")
+        ? { labels: options.map((option) => option.label) }
+        : {};
+    if (question.opening.length > 0)
+      return [
+        {
+          name: question.name,
+          values: question.opening.map((option) => option.value),
+          ...labelled(question.opening),
+          changed: false,
+        },
+      ];
+    const marked = question.options.filter((option) => option.recommended);
+    if (question.required || marked.length === 0) return [];
+    return [
+      {
+        name: question.name,
+        values: marked.map((option) => option.value),
+        ...labelled(marked),
+        changed: false,
+        skipped: true,
+      },
+    ];
+  });
+}
+
+/** The input types that take no words of the person's own. */
+const WORDLESS_INPUTS = new Set([
+  "radio",
+  "checkbox",
+  "hidden",
+  "range",
+  "color",
+  "file",
+  "button",
+  "submit",
+  "reset",
+  "image",
+]);
+
+/**
+ * Where a body takes the person's own words: each named text field, each
+ * question with a Something else row (`data-inf-write-in`), and the opening
+ * tag of each text field with no name. A disabled field takes none.
+ * `settings` says the body carries settings of its own, in a named hidden
+ * field or by `inf.stage`: how a preview does, whose own controls stay
+ * unnamed (INF-8777).
+ */
+export type WordFields = {
+  fields: Set<string>;
+  rows: Set<string>;
+  unnamed: string[];
+  settings: boolean;
+};
+
+const STAGES_SETTINGS = /\binf\.stage\s*\(/;
+
+export function wordFields(body: string): WordFields {
+  const document = parseDocument(body, { decodeEntities: true, withStartIndices: true });
+  const found: WordFields = {
+    fields: new Set(),
+    rows: new Set(),
+    unnamed: [],
+    settings: STAGES_SETTINGS.test(body),
+  };
+  const walk = (nodes: DomNode[], select?: string): void => {
+    for (const node of nodes as ControlNode[]) {
+      if (!ELEMENT_TYPES.has(node.type)) continue;
+      const tag = node.name?.toLowerCase() ?? "";
+      if (NON_COPY.has(tag)) continue;
+      const attrs = node.attribs ?? {};
+      if (attrs.disabled !== undefined) continue;
+      const name = attrs.name ?? "";
+      const type = (attrs.type ?? "text").trim().toLowerCase();
+      if (hasHook(attrs, "write-in")) {
+        const question = tag === "option" ? select : name;
+        if (question) found.rows.add(question);
+      } else if (tag === "textarea" || (tag === "input" && !WORDLESS_INPUTS.has(type))) {
+        if (name) found.fields.add(name);
+        else if (attrs.readonly === undefined) {
+          const at = node.startIndex ?? 0;
+          found.unnamed.push(body.slice(at, body.indexOf(">", at) + 1));
+        }
+      }
+      if (tag === "input" && type === "hidden" && name) found.settings = true;
+      walk(node.children ?? [], tag === "select" ? name : select);
+    }
+  };
+  walk(document.children as unknown as DomNode[]);
+  return found;
 }

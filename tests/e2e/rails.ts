@@ -2,7 +2,7 @@ import { expect, type FrameLocator, type Locator, type Page } from "@playwright/
 import type { FmEvent } from "../../src/shared/events";
 import { feedLineFrom } from "../../src/shared/feed";
 import type { NowGroup } from "../../src/shared/nowPanel";
-import { type RecordBar, recordBarOf } from "../../src/shared/recordBar";
+import { type RecordBar, recordBarOf } from "../../src/shared/recordBarRule";
 import { HIDE_RECORD_LABEL } from "../../src/shared/recordDrop";
 import type { RecordFact } from "../../src/shared/recordFacts";
 import type { TaskFactId } from "../../src/shared/taskFacts";
@@ -19,10 +19,10 @@ import { SHOWN_ENTRY } from "./stack";
  * The rails' built-in panels (docs/ui-plugins.md, "The app's own panels
  * are ordinary folders"; task-system P4). The activity feed and the Tasks
  * panel are panel folders drawn in frames of their own, so a feed line or
- * task row lives inside `iframe[title="Activity"]` / `iframe[title="Tasks"]`
- * and page-level locators do not see it; the task-record card's body is a
- * frame too. Every spec that reads one goes through here, so the vehicle
- * is named in one place.
+ * task row lives inside the frame of `[data-side-panel="activity"]` /
+ * `[data-side-panel="now"]` and page-level locators do not see it; the
+ * task-record card's body is a frame too. Every spec that reads one goes
+ * through here, so the vehicle is named in one place.
  *
  * Both docks start COLLAPSED (`DEFAULT_COLLAPSED_PANELS` in the rail
  * store). A collapsed dock keeps its page running out of sight - so it can
@@ -91,9 +91,10 @@ function revealIfCollapsed(page: Page, dock: DockId): void {
   });
 }
 
-// A board card can also be titled Tasks; a dock read names its owning side panel.
-const dockFrameSelector = (dock: DockId) =>
-  `[data-side-panel="${dock}"] iframe[title="${DOCK_TITLES[dock]}"]`;
+// A board card can also be titled Tasks, so a dock read names its owning side
+// panel. It never names the frame's title, which is worded in the window's
+// language (docs/i18n.md, "The app's own panels").
+const dockFrameSelector = (dock: DockId) => `[data-side-panel="${dock}"] iframe[data-frame-mount]`;
 
 /** A dock's frame as an element: it runs while the dock is collapsed, and shows only while it is expanded. */
 export function dockFrameElement(page: Page, dock: DockId): Locator {
@@ -181,7 +182,9 @@ export async function pressRow(page: Page, key: string, within?: string): Promis
   const tasks = dockFrameElement(page, "now");
   await expect(tasks).toBeVisible();
   await nowRow(page, key).waitFor({ state: "attached" });
-  await tasks.focus();
+  // In the page's own scripts: a locator's focus() runs beside them, where a paired browser's window
+  // cannot see that the move was its own and takes it for a script's (docs/browser-door.md).
+  await tasks.evaluate((frame: HTMLElement) => frame.focus());
   const pressed = await pressDrawnRow(page, key, within);
   const what = within ? `the Tasks row ${key}'s ${within}` : `the Tasks row ${key}`;
   expect(pressed, `${what} is drawn to press`).toBe(true);
@@ -189,10 +192,11 @@ export async function pressRow(page: Page, key: string, within?: string): Promis
 
 /**
  * Opens a collapsed Tasks group with a press inside its frame, and waits
- * until it is open. A group the panel always shows (`OPEN_BY_DEFAULT` in
+ * until it is open. A group the panel always shows (`ALWAYS_OPEN` in
  * `src/panels/now/rows.ts`) has a label for a header, with no
- * `aria-expanded` and nothing to press, so it is open already; a group an
- * earlier step opened is left open, since a press would fold it.
+ * `aria-expanded` and nothing to press, so it is open already; a group that
+ * starts open, or one an earlier step opened, is left open, since a press
+ * would fold it.
  */
 export async function openGroup(page: Page, group: NowGroup): Promise<void> {
   const header = nowFrame(page).locator(`[data-now-group-header="${group}"]`);
@@ -700,6 +704,16 @@ export function hideRecord(page: Page): Locator {
  */
 export function recordDrawings(page: Page, taskId: string): Locator {
   return page.locator(`[data-stage-entry] [data-task-record="${taskId}"]`);
+}
+
+/**
+ * Waits until the record a task was just dropped from is gone. The window
+ * closes it by itself once the host accepts the drop, and keeps it only when
+ * the drop is refused (`runOp`, RecordCard.tsx), so its Hide can go between a
+ * look at the card and the press: a journey presses nothing here.
+ */
+export async function expectDroppedRecordGone(page: Page, taskId: string): Promise<void> {
+  await expect(recordDrawings(page, taskId)).toHaveCount(0, { timeout: 15_000 });
 }
 
 /**

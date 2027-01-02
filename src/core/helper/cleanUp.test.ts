@@ -1,7 +1,9 @@
+import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import {
   chmodSync,
   existsSync,
+  linkSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -13,12 +15,15 @@ import { basename, dirname, join } from "node:path";
 import { Worker } from "node:worker_threads";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { giveToAnother, takeBack } from "../../../tests/helpers/anothersFolders";
 import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
+import { withDockerStandIn } from "../../../tests/helpers/dockerStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { accessLists, windowsZip, zipTar } from "../../../tests/helpers/windowsZip";
 import { MADE_LOGIN_FILE } from "../claude/claudeAuth";
 import { createKeyIdentity } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
+import { DISPLAY_KEY_BYTES, xauthority } from "../displayKey";
 import { HOME_ARRIVING_DIR } from "../homeMove/arriving";
 import { STANDBY_DIR } from "../standby/keeper";
 import { git } from "../workspace/git";
@@ -28,7 +33,13 @@ import {
   startInBackground,
   writeInstalled,
 } from "./background";
-import { cleanUp, LEFT_CLAUDE_ACCOUNTS, LEFT_CLAUDE_LOGIN } from "./cleanUp";
+import {
+  type CleanUpOptions,
+  LEFT_CLAUDE_ACCOUNTS,
+  LEFT_CLAUDE_LOGIN,
+  cleanUp as removal,
+} from "./cleanUp";
+import { PlacedTasks } from "./placedTasks";
 import { HomeRoute } from "./route";
 import { unpackWindowsCopy, type WindowsCopies, windowsCopiesRoot } from "./windowsCopy";
 import type { Schtasks } from "./windowsTask";
@@ -53,6 +64,9 @@ vi.setConfig({ testTimeout: 30_000 });
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
+
+const cleanUp = (options: Omit<CleanUpOptions, "resourcesDir">) =>
+  removal({ resourcesDir: ".", ...options });
 
 /** Folders a test made read-only, made writable again so their scratch folder can go. */
 const readOnly: string[] = [];
@@ -240,6 +254,37 @@ describe("removing what Firstmate set up on a computer that runs work", () => {
     expect(at.asked).toEqual([["bootout", `gui/502/${service?.label}`]]);
   });
 
+  // INF-15854: on Linux the work folder keeps the key to its display, and a start that ended
+  // before removing the part file it wrote beside the key leaves one there: after linking, the
+  // very key under a second name; before, a key no display read.
+  it("takes the display's key and every part file a start left beside it", async () => {
+    const at = await computer();
+    const key = join(at.dataDir, "display.auth");
+    writeFileSync(key, xauthority(randomBytes(DISPLAY_KEY_BYTES)), { mode: 0o600 });
+    linkSync(key, join(at.dataDir, "display.auth.4242.part"));
+    writeFileSync(
+      join(at.dataDir, "display.auth.4251.part"),
+      xauthority(randomBytes(DISPLAY_KEY_BYTES)),
+      { mode: 0o600 },
+    );
+
+    expect(await cleanUp({ dataDir: at.dataDir, background: at.background })).toEqual({
+      kept: [],
+    });
+    expect(readdirSync(at.dataDir).sort()).toEqual(["notes.txt"]);
+  });
+
+  it("takes the settings a push into a folder is received with, and a draft a stopped write left", async () => {
+    const at = await computer();
+    writeFileSync(join(at.dataDir, "push-receiver.gitconfig"), "");
+    writeFileSync(join(at.dataDir, "push-receiver.gitconfig.1a2b3c4d"), "");
+
+    expect(await cleanUp({ dataDir: at.dataDir, background: at.background })).toEqual({
+      kept: [],
+    });
+    expect(readdirSync(at.dataDir).sort()).toEqual(["notes.txt"]);
+  });
+
   it("removes the route between the home's SSH connection's writes, so a renewal under way never writes it back", async () => {
     const at = await computer();
     const service = readInstalled(at.dataDir).service;
@@ -297,6 +342,23 @@ describe("removing what Firstmate set up on a computer that runs work", () => {
     expect(existsSync(service?.file ?? "")).toBe(false);
   });
 
+  // docs/saved-data/own-copy-note.md: a removal keeps the note of each copy it keeps.
+  it("keeps the notes of the copies in an area it cannot list", async () => {
+    const at = await computer();
+    const { dir } = await at.copies.prepare("t-protect", { origin: await project() });
+    const note = join(at.dataDir, "copy-notes", "t-protect.json");
+    const noted = readFileSync(note, "utf8");
+    chmodSync(at.copies.worktreesDir, 0o000);
+    readOnly.push(at.copies.worktreesDir);
+    expect(await cleanUp({ dataDir: at.dataDir, background: at.background })).toEqual({
+      kept: [at.copies.worktreesDir],
+      unreadable: [at.copies.worktreesDir],
+    });
+    chmodSync(at.copies.worktreesDir, 0o755);
+    expect(existsSync(dir)).toBe(true);
+    expect(readFileSync(note, "utf8")).toBe(noted);
+  });
+
   it("removes a clean working copy holding a folder a build left read-only", async () => {
     const origin = await project();
     const at = await computer();
@@ -312,6 +374,41 @@ describe("removing what Firstmate set up on a computer that runs work", () => {
     });
     expect(existsSync(at.copies.worktreesDir)).toBe(false);
     expect(existsSync(join(at.dataDir, "repos"))).toBe(false);
+  });
+
+  // INF-18986's review: a task's read-only folders beside one another account owns stayed at every try.
+  it("removes a task's read-only folders beside one another account owns, which alone stays for the next try", async () => {
+    const at = await computer();
+    const task = join(at.dataDir, "tasks", "a1b2c3d4");
+    const work = join(task, "work");
+    new PlacedTasks(at.dataDir).writeState("a1b2c3d4", {
+      turn: 3,
+      seq: 41,
+      kept: 41,
+      closed: true,
+    });
+    for (const name of ["cache", "database", "vendor"]) {
+      mkdirSync(join(work, name), { recursive: true });
+      writeFileSync(join(work, name, `${name}.bin`), "48 rivets\n");
+    }
+    readOnly.push(join(work, "cache"), join(work, "vendor"));
+    for (const dir of readOnly) chmodSync(dir, 0o555);
+    giveToAnother(join(work, "database"));
+    const tasks = join(at.dataDir, "tasks");
+    try {
+      expect(await cleanUp({ dataDir: at.dataDir, background: at.background })).toEqual({
+        kept: [],
+        unremoved: [task],
+      });
+      const files = readdirSync(tasks, { recursive: true }) as string[];
+      expect(files.filter((name) => name.endsWith(".bin"))).toEqual([
+        join("a1b2c3d4", "work", "database", "database.bin"),
+      ]);
+    } finally {
+      takeBack(at.dataDir);
+    }
+    expect(await cleanUp({ dataDir: at.dataDir, background: at.background })).toEqual({ kept: [] });
+    expect(existsSync(tasks)).toBe(false);
   });
 
   it("goes on past what it cannot remove, keeps the agent and its copy for the next try, and that try finishes", async () => {
@@ -357,6 +454,32 @@ describe("removing what Firstmate set up on a computer that runs work", () => {
     expect(joinedHome.left()).toEqual({ name: "MacBook Pro", reason: "removed", at: 1_000 });
   });
 
+  // INF-18976's plan, "Close ... destroys only its own container", and its review: once its tasks'
+  // folders are gone, nothing here could say which containers were theirs.
+  it("ends its tasks' containers and no other's, and is not finished while their app does not answer", async () => {
+    const dataDir = scratchDir("infinitary-cleanup-");
+    const joinedHome = removedBy(dataDir);
+    await withDockerStandIn(async (docker) => {
+      const left = await docker.open(dataDir, "t1-aaaa1111");
+      const other = await docker.open(scratchDir("infinitary-other-"), "t1-bbbb2222");
+      mkdirSync(join(dataDir, "tasks", "t1"), { recursive: true });
+      const environments = join(dataDir, "environments");
+
+      docker.answers(false);
+      expect(await cleanUp({ dataDir, background: null })).toMatchObject({
+        unremoved: [environments],
+      });
+      expect(joinedHome.unfinished()).toEqual([environments]);
+      expect(existsSync(join(dataDir, "tasks"))).toBe(false);
+      expect(docker.held().sort()).toEqual([left, other].sort());
+
+      docker.answers(true);
+      expect(await cleanUp({ dataDir, background: null })).toEqual({ kept: [] });
+      expect(docker.held()).toEqual([other]);
+      expect(existsSync(environments)).toBe(false);
+    });
+  });
+
   it("removes a copy an earlier try began on, whole, though it can no longer be read", async () => {
     const origin = await project();
     const at = await computer();
@@ -399,6 +522,81 @@ describe("removing what Firstmate set up on a computer that runs work", () => {
     });
     expect(await cleanUp({ dataDir: at.dataDir, background: null })).toEqual({ kept: [copy.dir] });
     expect(readFileSync(join(copy.dir, "only-copy.txt"), "utf8")).toBe("only copy\n");
+  });
+
+  // Outside report #3591: a folder is deleted only when it is the task's own copy.
+  // What is left is no unmerged work of a task, so it does not hold the removal back.
+  it("leaves a plain folder and a person's clone that stand in the places of two tasks' copies", async () => {
+    const origin = await project();
+    const at = await computer();
+    await at.copies.prepare("t-clean", { origin });
+    const plain = at.copies.dir("t-plain");
+    mkdirSync(plain);
+    writeFileSync(join(plain, "plan.txt"), "typed by hand\n");
+    const contained = new WorkingCopies(at.dataDir, {
+      pool: false,
+      runtimeFact: async (runtime) => ({ runtime, state: "ready" }),
+    });
+    const { dir: clone } = await contained.prepare(
+      "t-clone",
+      { origin },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      "podman",
+    );
+    renameSync(clone, join(scratchDir("infinitary-moved-copy-"), "clone"));
+    // Everything in it is on its origin, so only whose it is can keep it.
+    await git(scratchDir("infinitary-person-"), ["clone", "--quiet", origin, clone]);
+
+    const { kept, left } = await cleanUp({ dataDir: at.dataDir, background: at.background });
+    expect(kept).toEqual([]);
+    expect(left?.toSorted()).toEqual([clone, plain].toSorted());
+    expect(readFileSync(join(plain, "plan.txt"), "utf8")).toBe("typed by hand\n");
+    expect(readFileSync(join(clone, "README.md"), "utf8")).toBe("# website\n");
+    expect(existsSync(at.copies.dir("t-clean"))).toBe(false);
+  });
+
+  // The plan after outside report #3591, point a: these were deleted whole with the folder they are in.
+  it("leaves what a person put beside the working copies and the tasks, names it, and finishes", async () => {
+    const origin = await project();
+    const at = await computer();
+    const service = readInstalled(at.dataDir).service;
+    const own = await at.copies.prepare("1a2b3c4d", { origin });
+    const theirs = join(scratchDir("infinitary-person-"), "theirs");
+    await git(at.dataDir, ["clone", "--quiet", origin, theirs]);
+    const { worktreesDir } = at.copies;
+    const dotted = join(worktreesDir, "my.experiment");
+    await git(theirs, ["worktree", "add", "--quiet", "-b", "my/dotted", dotted]);
+    writeFileSync(join(dotted, "README.md"), "# edited by hand\n");
+    const ignored = join(worktreesDir, "my-ignored");
+    await git(theirs, ["worktree", "add", "--quiet", "-b", "my/ignored", ignored]);
+    mkdirSync(join(ignored, "build"));
+    writeFileSync(join(ignored, "build", "report.html"), "<p>made by hand</p>\n");
+    const loose = join(worktreesDir, "loose.txt");
+    writeFileSync(loose, "typed by hand\n");
+    const notes = [join(worktreesDir, "my.notes"), join(at.dataDir, "tasks", "my-notes")];
+    for (const dir of notes) {
+      mkdirSync(dir);
+      writeFileSync(join(dir, "plan.txt"), "typed by hand\n");
+    }
+
+    const { left, ...rest } = await cleanUp({ dataDir: at.dataDir, background: at.background });
+    expect(rest).toEqual({ kept: [] });
+    expect(left?.toSorted()).toEqual([dotted, ignored, loose, ...notes].toSorted());
+    expect(existsSync(own.dir)).toBe(false);
+    expect(readFileSync(join(dotted, "README.md"), "utf8")).toBe("# edited by hand\n");
+    expect(readFileSync(join(ignored, "build", "report.html"), "utf8")).toBe(
+      "<p>made by hand</p>\n",
+    );
+    expect(readFileSync(loose, "utf8")).toBe("typed by hand\n");
+    for (const dir of notes)
+      expect(readFileSync(join(dir, "plan.txt"), "utf8")).toBe("typed by hand\n");
+    // None of them is a worktree of a clone here, so the clones went, and the agent with them.
+    expect(readdirSync(at.dataDir).sort()).toEqual(["notes.txt", "tasks", "worktrees"]);
+    expect(existsSync(service?.file ?? "")).toBe(false);
   });
 
   it("keeps a working copy holding work that never came home, with its clone, and says where", async () => {

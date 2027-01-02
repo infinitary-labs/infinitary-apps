@@ -261,6 +261,27 @@ describe("pointing, moves, the view and the rail in the frame realm", () => {
     await expect(panel.point.aim("t1")).rejects.toThrow("only a card view aims the turn");
   });
 
+  it("rests on a task whose press opens it, never on a part of its key, which opens a record or a project", () => {
+    const restOn = vi.fn();
+    const { point } = framePanelProps(
+      { id: "desk", reads: ["tasks.board"], sql: [] },
+      fakeBridge().api,
+      () => {},
+      restOn,
+    );
+    const box = { top: 1, right: 2, bottom: 3, left: 0 };
+    point.peekTask({ taskId: "t1", box });
+    point.peekTask({ taskId: "t1", box, part: "number" });
+    point.peekTask({ taskId: "t1", box, part: "project" });
+    point.peekTask(null);
+    expect(restOn.mock.calls).toEqual([
+      ["t1", box],
+      [null, box],
+      [null, box],
+      [null, undefined],
+    ]);
+  });
+
   it("moves a task only when the captain agreed, and reads one task in full by its id", async () => {
     const bridge = fakeBridge();
     const action = vi.fn(async () => ({ ok: true }));
@@ -319,6 +340,32 @@ describe("pointing, moves, the view and the rail in the frame realm", () => {
       { text: "2 waiting", strong: true },
     ]);
     expect(bridge.api.action).toHaveBeenCalledWith("rail.show", true);
+  });
+
+  // The approved plan for less memory at rest (part "panels-let-go"): a page
+  // let go is born again from the place its panel kept.
+  it("hands the rail page the place its panel kept, and sends a keep to the host", async () => {
+    const bridge = fakeBridge();
+    expect(frameRail({ collapsed: false }, bridge.api, () => {}).kept).toBeNull();
+    const rail = frameRail({ collapsed: false, kept: { stop: "row:t1" } }, bridge.api, () => {});
+    expect(rail.kept).toEqual({ stop: "row:t1" });
+    await rail.keep({ stop: "row:t2" });
+    expect(bridge.api.action).toHaveBeenCalledWith("rail.keep", { stop: "row:t2" });
+  });
+
+  // Review of the let-go change: the phone keeps no place and refuses a keep,
+  // and a panel that keeps without a catch must not leave a rejection there.
+  it("logs a keep the host refuses and settles it", async () => {
+    const bridge = fakeBridge();
+    const refusal = new Error("rail.keep is not an action this panel declared");
+    const action = vi.fn(async () => {
+      throw refusal;
+    });
+    (bridge.api as unknown as { action: typeof action }).action = action;
+    const warned: unknown[][] = [];
+    const rail = frameRail({ collapsed: false }, bridge.api, (...args) => warned.push(args));
+    await expect(rail.keep({ stop: "row:t2" })).resolves.toBeUndefined();
+    expect(warned).toEqual([["rail.keep:", refusal]]);
   });
 
   it("reads the keys its commands have now from view state, each naming its command, leaving out an entry with no drawn key", () => {

@@ -2,8 +2,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { NearbyMacsView } from "@shared/nearbyMacs";
 import { describe, expect, it } from "vitest";
+import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { standInDnsSd } from "../../../tests/helpers/dnsSdStandIn";
+import { dialHome } from "./dial";
 import { runDnsSd, runDnsSdHeld } from "./dnsSd";
+import { homeFinder } from "./findHome";
+import { HomeLink } from "./homeLink";
+import { createKeyIdentity } from "./identity";
 import { NearbyMacs } from "./nearby";
 
 /**
@@ -83,6 +88,29 @@ describe("Macs nearby through dns-sd", () => {
 });
 
 /**
+ * Outside issue #2310: the search for the home stops a run that passed its
+ * limit and starts another on the next try, so one that ignores the stop must
+ * not stay behind.
+ */
+describe("a run of dns-sd that ignores its stop", () => {
+  it("is ended all the same", async () => {
+    const program = standInDnsSd([], { untilStopped: true, ignoresStop: true });
+    const run = runDnsSd(program)(["-B", "_infinitary._tcp", "local."], {
+      line: () => {},
+      ended: () => {},
+    });
+    await expect.poll(() => runs(program)).toHaveLength(1);
+    const [pid = 0] = runs(program);
+    try {
+      run.stop();
+      await expect.poll(() => alive(pid), { timeout: 4_000 }).toBe(false);
+    } finally {
+      if (alive(pid)) process.kill(pid, "SIGKILL");
+    }
+  });
+});
+
+/**
  * INF-64 piece 1: an announcement (`dns-sd -R`) has no end of its own, so it
  * is held by the app's pipe and ends with it (docs/devices.md, "Announcing to
  * a phone"). Through the same stand-in program; never macOS's own dns-sd.
@@ -107,5 +135,46 @@ describe("a held run of dns-sd", () => {
       ended: (finished) => byItself.push(finished),
     });
     await expect.poll(() => byItself, { timeout: 4_000 }).toEqual([true]);
+  });
+});
+
+/**
+ * INF-8869: closing an app stops every dns-sd run it started, so none
+ * outlives it (docs/devices.md, "Finding the home again"). A connection whose
+ * home answers at no address listens for the home's announcement; closing the
+ * connection then ends that run at once, rather than when its `-t` runs out.
+ * Through the same stand-in program, which here waits until stopped; never
+ * macOS's own dns-sd.
+ */
+describe("a connection listening for its home", () => {
+  it("ends its dns-sd run when the connection closes", async () => {
+    const program = standInDnsSd([], { untilStopped: true });
+    const own = createKeyIdentity("Firstmate device");
+    const find = homeFinder(program);
+    const link = new HomeLink({
+      grant: {
+        // A claimed port nobody listens on: refused at once, so the dial listens next.
+        at: `127.0.0.1:${await claimedPort()}`,
+        homeKey: "h".repeat(43),
+        deviceId: "air",
+        kind: "view",
+        key: own.key,
+        cert: own.cert,
+      },
+      dial: (grant, reached, signal) =>
+        dialHome(grant, { reached, ...(signal ? { signal } : {}), ...(find ? { find } : {}) }),
+      onPush: () => {},
+    });
+    link.start();
+    await expect.poll(() => runs(program)).toHaveLength(1);
+    const [pid = 0] = runs(program);
+    try {
+      expect(readFileSync(join(dirname(program), "args"), "utf8")).toContain("-B _infinitary._tcp");
+      link.close();
+      await expect.poll(() => alive(pid)).toBe(false);
+    } finally {
+      // A run the close left behind would otherwise wait out its two minutes after the test.
+      if (alive(pid)) process.kill(pid);
+    }
   });
 });

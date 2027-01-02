@@ -1,14 +1,26 @@
+import { isRepairAssessment } from "@shared/checkRepair";
+import { isPlanCritique } from "@shared/planCritique";
 import { recoveryWay, waitStall } from "@shared/recovery";
 import { capWithOverflow } from "../overflow";
 import { startedProgramBranches } from "../program/programRunner";
+import type { ReportEntry } from "../tasks/reportEntry";
 import { builtOnRows } from "../tasks/taskQuery";
+import { TaskService } from "../tasks/taskService";
 import { boundedRecoveryOf, type ReportDeclaration } from "../tasks/taskTurns";
 import { routineRepairReviewDeferred } from "./carefulRepair";
 import { ciFactOf } from "./ciFact";
 import type { CrewCore } from "./crewCore";
+import { leavesTaskAsItWas } from "./crewFacts";
 import type { RelayWoken, TaskRuntime } from "./crewRuntime";
-import { type IdleRule, type ReportSortRule, sortReport, workStillRuns } from "./reportSort";
-import { type ReviewReturn, wakeBuiltOn } from "./reportWakes";
+import {
+  type IdleRule,
+  type ReportSortFacts,
+  type ReportSortResult,
+  type ReportSortRule,
+  sortReport,
+  workStillRuns,
+} from "./reportSort";
+import { type ReviewReturn, type WakeFiled, wakeBuiltOn } from "./reportWakes";
 import { earlierPassOf } from "./reviewCarry";
 import { renderWake, type TypedWake } from "./wakes";
 
@@ -18,6 +30,21 @@ export type TurnActs = {
   withdrawn: TaskRuntime["withdrawnThisTurn"];
   /** The relay this turn already woke the first mate for (`TaskRuntime.relayWoken`). */
   relayed?: RelayWoken;
+  /**
+   * The review verdict the crewmate knew when it wrote the report (`Reviews.verdictHeard`). A
+   * relay sent mid-turn names none: its report call just kept it (`TaskRuntime.explicitHeard`).
+   */
+  heard?: number | undefined;
+  /**
+   * The number of the report call it carries (`TaskTurns.reportCallsMade`); none for a turn's
+   * closing words. A call made while the report's sort waits is a later one's to name.
+   */
+  call?: number;
+  /**
+   * The event its report was recorded as. A sort the disk refused is told later, when a newer
+   * report can be the record's last.
+   */
+  entry?: number | undefined;
   /**
    * The report is the turn's closing text: the crewmate made no report
    * call this turn (INF-4667's finding 2).
@@ -42,6 +69,77 @@ export function relayRecovery(declared: ReportDeclaration | undefined): string |
  * wakes the first mate once per task, across restarts (INF-731, INF-8358).
  */
 export const ANSWER_UP_ONCE = "answer-up";
+
+/** The report wake of a crewmate that stopped with nothing for the sort to act on. */
+function stoppedWake(wake: TypedWake): TypedWake {
+  return wake.facts.kind === "report" ? { ...wake, facts: { ...wake.facts, stopped: true } } : wake;
+}
+
+/** The report wake of a program's part that answered its call while something else holds it open. */
+function heldPartWake(wake: TypedWake): TypedWake {
+  return wake.facts.kind === "report"
+    ? { ...wake, facts: { ...wake.facts, heldPart: true } }
+    : wake;
+}
+
+/**
+ * The filings of a turn that wake the first mate: each one they read
+ * unasked, and a program it started. A normal filing alone never does.
+ */
+export function wakingFilings(filed: TurnActs["filed"]): TurnActs["filed"] {
+  return filed.filter((entry) => entry.read || entry.program);
+}
+
+/**
+ * What can start or cut a turn and leave no row on the lane once it has: a report
+ * older than one of these is not the part's last word (`replayProgramPart`).
+ */
+const MOVES_A_PART = ["steered", "interrupted", "failed"] as const;
+
+/** The task a report wake and its sort speak of: its runtime, or its record's names after a quit. */
+type ReportSubject = Pick<TaskRuntime, "id" | "title" | "crewmate"> & Partial<TaskRuntime>;
+
+/** What the sort reads of a turn's filings. */
+export function filedFacts(
+  filed: TurnActs["filed"],
+): Pick<ReportSortFacts, "filedFollowups" | "filedToRead"> {
+  return {
+    filedFollowups: wakingFilings(filed).length > 0,
+    filedToRead: filed.some((entry) => entry.read),
+  };
+}
+
+/**
+ * The consent cards a turn closed before the captain answered: the first
+ * mate hears of each as the turn ends, whatever still runs (outside #2906).
+ */
+export function consentsClosed(withdrawn: TurnActs["withdrawn"]): TurnActs["withdrawn"] {
+  return withdrawn.filter((card) => card.consent);
+}
+
+/** A turn's filings as its report's wake names them. */
+export function filedOnWake(filed: TurnActs["filed"]): WakeFiled[] {
+  return filed.map(({ key, title, blocks, priority, program }) => ({
+    key,
+    title,
+    blocks,
+    priority,
+    ...(program ? { program } : {}),
+  }));
+}
+
+/**
+ * Whether the program reads this report, which closes its part. Follow-ups it
+ * filed and a consent card it closed wake the first mate and the program still
+ * reads its answer, unless what they outranked holds the part open.
+ */
+function programReads(facts: ReportSortFacts, sort: ReportSortResult): boolean {
+  return (
+    facts.programPart === true &&
+    ((sort.outranked ?? sort.rule) === "program-part" ||
+      (sort.rule === "filed-followups" && !sort.outranked))
+  );
+}
 
 /** The idle ladder's rule ids: its wakes are the host's own, never a report's. */
 const IDLE_RULES: ReadonlySet<string> = new Set<IdleRule>([
@@ -96,15 +194,16 @@ export class ReportSorting {
     // the newest version (REVIEW_HANDOFF_NEXT.fix). On Dec 10 a rebuild's
     // reviewer read 6 versions while every builder report named a
     // check-back, and 27 of its 42 rounds read no new code.
+    const runs = this.noteWorkRuns(task, declared, turn.closingText === true);
     const open = builder !== undefined && this.core.openReviewOf(builder.id) !== undefined;
-    const hands = open && this.answers(task.id, declared, turn.closingText === true);
+    const hands = open && !runs;
     if (builder && open && !hands) {
-      const held = this.core.reviews.answerReturn(builder, false);
+      const held = this.core.reviews.answerReturn(builder, false, turn.heard);
       if (held === "held" || held === "backlog") returned = held;
     }
     if (builder && hands) {
       try {
-        returned = await this.core.reviews.returnToReview(builder, report);
+        returned = await this.core.reviews.returnToReview(builder, report, turn.heard);
         if (
           returned === "returned" &&
           !declared?.needsFirstmate &&
@@ -115,7 +214,7 @@ export class ReportSorting {
           !declared?.waitsOn?.length &&
           !declared?.files?.length &&
           !declared?.result &&
-          turn.filed.length === 0 &&
+          wakingFilings(turn.filed).length === 0 &&
           turn.withdrawn.length === 0
         )
           return;
@@ -141,6 +240,57 @@ export class ReportSorting {
     this.core.options.tasks.readProjection(() =>
       this.sortReportInProjection(task, report, turn, declared, returned),
     );
+  }
+
+  /**
+   * Wakes the first mate for what they read of a turn the sort never does:
+   * the filings beside a report the app takes itself, and a consent card
+   * closed in such a turn or in one that sorts no report (`report`
+   * undefined). Beside a report the wake names the task it was for: its own
+   * closes with the report, and a wake naming a closed task goes with it.
+   */
+  wakeUnsorted(
+    task: Pick<TaskRuntime, "id" | "title" | "crewmate">,
+    report: string | undefined,
+    { filed, withdrawn }: Pick<TurnActs, "filed" | "withdrawn">,
+  ): void {
+    const closed = consentsClosed(withdrawn);
+    if (!filedFacts(filed).filedToRead && closed.length === 0) return;
+    const { tasks } = this.core.options;
+    const own = tasks.get(task.id);
+    if (report === undefined && (!own || TaskService.isClosed(own))) return;
+    const about = report !== undefined && own?.parentId ? tasks.get(own.parentId) : undefined;
+    const { id, title } = about ?? task;
+    this.core.hooks().notifyOp(
+      {
+        facts: {
+          kind: "report",
+          task: { id, title },
+          crewmate: task.crewmate,
+          excerpt: report === undefined ? "" : capWithOverflow(report, "task-report"),
+          filed: filedOnWake(filed),
+          ...(report === undefined ? {} : { filedOnly: true }),
+          ...(closed.length > 0 ? { withdrawn: closed } : {}),
+          cards: [],
+        },
+      },
+      "crewmate-report",
+      id,
+    );
+  }
+
+  /**
+   * Keeps on the runtime whether the newest report says its work still
+   * runs (`TaskRuntime.workRuns`), and returns it: at its report call,
+   * which is never closing text, and again at its turn's end.
+   */
+  noteWorkRuns(
+    task: TaskRuntime,
+    declared: ReportDeclaration | undefined,
+    closingText: boolean,
+  ): boolean {
+    task.workRuns = !this.answers(task.id, declared, closingText);
+    return task.workRuns;
   }
 
   /**
@@ -172,9 +322,9 @@ export class ReportSorting {
    * made (`relayNow`), so both say the same.
    */
   reportWake(
-    task: TaskRuntime,
+    task: ReportSubject,
     report: string,
-    { filed, withdrawn, closingText }: TurnActs,
+    { filed, withdrawn, closingText, call, entry }: TurnActs,
     declared: ReportDeclaration | undefined,
     pending = false,
     returned?: ReviewReturn,
@@ -187,8 +337,12 @@ export class ReportSorting {
     // bounded by the same owner the record uses (`boundedRecoveryOf`), so
     // the relay carries them and the turn's end has nothing new to send.
     const reports = this.core.options.tasks.lastReportEntries(task.id);
-    const kept = !pending && report ? reports.at(-1) : undefined;
-    const previous = pending ? reports.at(-1) : reports.at(-2);
+    const own =
+      entry === undefined
+        ? reports.length - 1
+        : reports.findIndex(({ eventId }) => eventId === entry);
+    const kept = !pending && report ? reports[own] : undefined;
+    const previous = pending ? reports.at(-1) : reports[own - 1];
     const bounded = pending ? boundedRecoveryOf(declared) : undefined;
     const workWait = bounded ? bounded.workWait : kept?.declared.workWait;
     const record = this.core.options.tasks.get(task.id);
@@ -198,14 +352,14 @@ export class ReportSorting {
       : kept?.declared.recoveryWays;
     const refused = record?.delivery?.cardRefusal;
     const ci = ciFactOf(record?.delivery, this.core.now());
-    const waits = (record ? this.core.ladder.unstartedWaits(record) : []).map((wait) => ({
+    const waits = (record ? this.core.ladder.taskWaits.unstartedWaits(record) : []).map((wait) => ({
       key: wait.key || wait.id,
       title: wait.title,
       state: wait.status === "dropped" ? ("dropped" as const) : ("not-started" as const),
     }));
     // A hold on this task's finding ends when it reports, not when it
     // closes (INF-735): the work held on it is named on every wake.
-    const waiting = (record ? this.core.ladder.heldOn(record) : []).map((held) => ({
+    const waiting = (record ? this.core.ladder.taskWaits.heldOn(record) : []).map((held) => ({
       id: held.id,
       key: held.key || held.id,
       title: held.title,
@@ -226,6 +380,7 @@ export class ReportSorting {
           ? (this.core.reviews.answerReturn(
               record,
               this.answers(task.id, declared, closingText === true),
+              task.explicitHeard,
             ) ?? "none")
           : "none"),
     };
@@ -234,7 +389,12 @@ export class ReportSorting {
     const builtOn = wakeBuiltOn(builtOnRows(this.core.options.tasks, task.id));
     const programBranches = startedProgramBranches(this.core.options.tasks, task.id);
     const wait = pending ? declared?.wait : record?.delivery?.captainWait;
-    const witnesses = this.core.ladder.witnesses(task.id, this.core.now(), Boolean(wait));
+    const witnesses = this.core.ladder.witnesses(
+      task.id,
+      this.core.now(),
+      Boolean(wait),
+      task.committed,
+    );
     // A report whose work still runs starts no review (row 0e), and when
     // another row wakes on it, its words say so rather than "start its review".
     // Unread proof keeps the plain words: row 0d wakes on such a report too
@@ -267,6 +427,9 @@ export class ReportSorting {
           : undefined;
     const heldMerge = needsFirstmate ? this.core.ladder.heldMerge(record) : undefined;
     const cardFacts = this.core.cards.threads.wakeCards(task.id);
+    const { turns } = this.core.options.tasks;
+    const unheard = turns.unheardReports(task.id, call, report);
+    const endedHold = record?.delivery?.endedHold;
     const wake: TypedWake = {
       facts: {
         kind: "report",
@@ -274,12 +437,7 @@ export class ReportSorting {
         crewmate: task.crewmate,
         excerpt: capWithOverflow(kept?.text ?? report, "task-report"),
         ...(rule ? { rule } : {}),
-        filed: filed.map(({ key, title, blocks, program }) => ({
-          key,
-          title,
-          blocks,
-          ...(program ? { program } : {}),
-        })),
+        filed: filedOnWake(filed),
         ...(waits.length > 0 ? { waits } : {}),
         ...(waiting.length > 0 ? { waiting } : {}),
         ...cardFacts,
@@ -291,6 +449,9 @@ export class ReportSorting {
         ...(unseenWait ? { captainWait: unseenWait.reason } : {}),
         ...(finished ? { finished: true } : {}),
         ...(answerUp ? { answerUp } : {}),
+        reportCall: call ?? turns.reportCallsMade(task.id),
+        ...(unheard ? { unheard: { ...unheard, key: record?.key || task.id } } : {}),
+        ...(endedHold ? { endedHold } : {}),
         ...(needsFirstmate ? { needsFirstmate } : {}),
         ...(needsFirstmate && record?.shape?.unsafe_data_reader === true
           ? { readerAsk: true as const }
@@ -320,9 +481,94 @@ export class ReportSorting {
         ...(witnesses.proofUnread ? { proofUnread: witnesses.proofUnread } : {}),
         ...(carefulUnreviewed ? { carefulUnreviewed } : {}),
         ...(witnesses.unstartedReview ? { unstartedReview: witnesses.unstartedReview } : {}),
+        ...(record?.shape?.internal_step === true ? { step: true } : {}),
+        ...(witnesses.captainGateOwed ? { cardOwed: true } : {}),
       },
     };
     return { wake, record, witnesses, stall, recoveryWays, waiting, review };
+  }
+
+  /**
+   * What this turn's end will do with the wait the newest report call
+   * declared, should no card be up by then: the sort's own answer over the
+   * facts as they stand, so the receipt promises a wake only where the sort
+   * sends one (#2004). `own` is a report its review, plan check or repair
+   * assessment settles, which this sort never reads.
+   */
+  waitSorted(task: TaskRuntime): ReportSortResult | "own" {
+    const shape = this.core.options.tasks.get(task.id)?.shape;
+    if (shape?.kind === "review" || isRepairAssessment(shape) || isPlanCritique(shape))
+      return "own";
+    const declared = task.explicitDeclared;
+    const turn = { filed: [...task.filedThisTurn], withdrawn: [...task.withdrawnThisTurn] };
+    return this.core.options.tasks.readProjection(() => {
+      const parts = this.reportWake(task, task.explicitReport ?? "", turn, declared, true);
+      const facts = this.sortFacts(task, turn, declared, parts, "none");
+      // The wait reaches the record, and its gate, only as the turn ends.
+      const captainGateOwed = !facts.decisionCardOpen && !facts.answerReady;
+      return sortReport({ ...facts, captainGateOwed });
+    });
+  }
+
+  /** Whether a relay this task's crewmate makes now wakes the first mate at once (`relayNow`). */
+  relayWakesNow(task: TaskRuntime): boolean {
+    if (this.core.cards.threadAwaitingAuthor(task.id)) return false;
+    const record = this.core.options.tasks.get(task.id);
+    if (!record || TaskService.isClosed(record)) return false;
+    // A reviewer's or a repair assessment's report settles at the turn's
+    // end through its own owner, which carries its request on.
+    return record.shape?.kind !== "review" && !isRepairAssessment(record.shape);
+  }
+
+  /**
+   * A relay wakes the first mate when it is made (INF-3926's finding 2):
+   * a report that declares `needs_firstmate` carries a captain decision
+   * only the first mate can carry out, and its crewmate's turn may go on
+   * for an hour after it. So the report call itself sorts it at row 0a
+   * and wakes the first mate, with the same words the turn's end would
+   * send. A captain reply still waiting for this crewmate's answer holds
+   * it (row 0), and the turn's end decides as before. The same request
+   * twice in one turn wakes once. A relay the turn's end would not sort
+   * (a review's verdict, a repair assessment) waits for it as before.
+   */
+  relayNow(task: TaskRuntime): void {
+    const report = task.explicitReport;
+    const declared = task.explicitDeclared;
+    const request = declared?.needsFirstmate;
+    if (report === undefined || !request) return;
+    if (task.relayWoken?.request === request) return;
+    if (!this.relayWakesNow(task)) return;
+    task.relayWoken = {
+      request,
+      report,
+      at: this.core.now(),
+      filed: wakingFilings(task.filedThisTurn).length,
+      withdrawn: task.withdrawnThisTurn.length,
+      recovery: relayRecovery(declared),
+    };
+    const turn = {
+      filed: [...task.filedThisTurn],
+      withdrawn: [...task.withdrawnThisTurn],
+      ...(task.explicitCall === undefined ? {} : { call: task.explicitCall }),
+    };
+    this.core.options.tasks.readProjection(() => {
+      const { wake, stall, recoveryWays } = this.reportWake(task, report, turn, declared, true);
+      if (this.core.bypassesSupervision(task.id)) {
+        this.core.hooks().notifyOp(wake, "crewmate-report", task.id);
+        return;
+      }
+      const sort = sortReport({
+        ...this.core.ladder.witnesses(task.id, this.core.now()),
+        ...filedFacts(turn.filed),
+        finished: declared?.finished === true,
+        needsFirstmate: true,
+        recovery: stall !== undefined || recoveryWays !== undefined,
+        workObservable: task.session?.controlProfile.backgroundWork === "host",
+      });
+      this.recordSort(task.id, task.title, wake, sort.verdict, sort.reason, sort.rule, () => {
+        if (sort.wake) this.core.hooks().notifyOp(wake, "crewmate-report", task.id);
+      });
+    });
   }
 
   private sortReportInProjection(
@@ -342,22 +588,99 @@ export class ReportSorting {
       relayed &&
       needsFirstmate === relayed.request &&
       report === relayed.report &&
-      filed.length === relayed.filed &&
+      wakingFilings(filed).length === relayed.filed &&
       turn.withdrawn.length === relayed.withdrawn &&
       relayed.recovery !== undefined &&
       relayRecovery(declared) === relayed.recovery &&
       !declared?.checkBack
     )
       return;
-    const finished = declared?.finished === true;
-    const { wake, record, witnesses, stall, recoveryWays, waiting, review } = this.reportWake(
-      task,
-      report,
-      turn,
-      declared,
-      false,
-      returned,
+    const parts = this.reportWake(task, report, turn, declared, false, returned);
+    const facts = this.sortFacts(task, turn, declared, parts, returned);
+    const { programPart } = facts;
+    if (this.core.bypassesSupervision(task.id) && !programPart) {
+      this.core.hooks().notifyOp(parts.wake, "crewmate-report", task.id);
+      return;
+    }
+    const sort = sortReport(facts);
+    const reads = programReads(facts, sort);
+    const wake = sort.nothingElse
+      ? stoppedWake(parts.wake)
+      : programPart && !reads
+        ? heldPartWake(parts.wake)
+        : parts.wake;
+    this.recordSort(task.id, task.title, wake, sort.verdict, sort.reason, sort.rule, () => {
+      if (sort.rule === "answer-up") this.core.options.inbox.recordOnce(task.id, ANSWER_UP_ONCE);
+      // A part the program reads closes next, and a wake that refs a closed task goes with it.
+      if (sort.wake)
+        this.core.hooks().notifyOp(wake, "crewmate-report", reads ? undefined : task.id);
+    });
+    if (reads) void this.core.crewPrograms.closeProgramPart(task.id);
+  }
+
+  /**
+   * Closes a part the program waits on again after a quit when its last
+   * report settled it (docs/programs.md, "The journal and replay"). A report
+   * the running app sorted and held stays held, whatever became of what held
+   * it; any other takes the running app's own sort, over the facts as they
+   * stand now. Either way nothing may have reached the part since. It wakes
+   * nobody: a part it leaves open is still its crewmate's, its card's or the
+   * first mate's.
+   */
+  async replayProgramPart(partId: string): Promise<void> {
+    const { tasks } = this.core.options;
+    const report = tasks.lastReportEntries(partId).at(-1);
+    const record = tasks.get(partId);
+    if (!report || !record || this.movedSince(partId, report)) return;
+    if (this.core.options.heldPartSince?.(partId, report.at)) return;
+    const subject: ReportSubject = {
+      ...(this.core.tasks.get(partId) ?? {}),
+      id: partId,
+      title: record.title,
+      crewmate: record.assignee ?? "",
+    };
+    await this.core.reportIntake.noteCommittedVersion(subject, report.at);
+    if (this.core.disposed() || this.movedSince(partId, report)) return;
+    const { waitingOnCaptain: wait, checkBack, finished, needsFirstmate } = report.declared;
+    const declared: ReportDeclaration = {
+      ...(report.result ? { result: report.result } : {}),
+      ...(wait ? { wait } : {}),
+      ...(finished ? { finished } : {}),
+      ...(needsFirstmate ? { needsFirstmate } : {}),
+      ...(checkBack ? { checkBack: { minutes: 0, waitingFor: checkBack.waitingFor } } : {}),
+    };
+    const turn: TurnActs = { filed: [], withdrawn: [] };
+    const reads = tasks.readProjection(() => {
+      const parts = this.reportWake(subject, report.text, turn, declared);
+      const facts = this.sortFacts(subject, turn, declared, parts, "none");
+      return programReads(facts, sortReport(facts));
+    });
+    if (reads) await this.core.crewPrograms.closeProgramPart(partId);
+  }
+
+  /**
+   * Whether a turn, or words that will start one, came to the task after this
+   * report. The reporting turn's own rows leave the lane as its report is
+   * recorded, so a row still there is one no report answers, however old. A
+   * row stays in flight across a quit while its turn runs on another computer.
+   */
+  private movedSince(taskId: string, report: ReportEntry): boolean {
+    const { inbox, tasks } = this.core.options;
+    return (
+      tasks.eventsOfKinds(taskId, MOVES_A_PART).some((event) => event.id > report.eventId) ||
+      [...inbox.allFor(taskId), ...inbox.inFlight(taskId)].some((row) => !leavesTaskAsItWas(row))
     );
+  }
+
+  /** The facts a turn-end report is sorted on; its receipt reads the same ones (`waitSorted`). */
+  private sortFacts(
+    task: ReportSubject,
+    turn: TurnActs,
+    declared: ReportDeclaration | undefined,
+    parts: ReturnType<ReportSorting["reportWake"]>,
+    returned: ReviewReturn,
+  ): ReportSortFacts {
+    const { record, witnesses, stall, recoveryWays, waiting, review } = parts;
     // A program's part answering its call is the program's to read (INF-799);
     // one that names a check-back says its work still runs (INF-2037).
     const programPart =
@@ -365,18 +688,16 @@ export class ReportSorting {
       !declared?.checkBack &&
       (declared?.result !== undefined ||
         (!record?.shape?.result_schema && !declared?.wait && !declared?.needsFirstmate));
-    if (this.core.bypassesSupervision(task.id) && !programPart) {
-      this.core.hooks().notifyOp(wake, "crewmate-report", task.id);
-      return;
-    }
-    const sort = sortReport({
+    return {
       ...witnesses,
-      filedFollowups: filed.length > 0,
+      ...filedFacts(turn.filed),
+      consentClosed: consentsClosed(turn.withdrawn).length > 0,
       internalStep: record?.shape?.internal_step === true,
-      finished,
+      finished: declared?.finished === true,
       answerHeard: this.core.options.inbox.woken(task.id, ANSWER_UP_ONCE),
-      needsFirstmate: needsFirstmate !== undefined,
+      needsFirstmate: declared?.needsFirstmate !== undefined,
       recovery: stall !== undefined || recoveryWays !== undefined,
+      declaresWait: declared?.wait !== undefined,
       waitedOn: waiting.length > 0,
       closingText: turn.closingText === true,
       checkBack: declared?.checkBack !== undefined,
@@ -390,14 +711,7 @@ export class ReportSorting {
       // A session that is gone cannot prove anything either; the record
       // keeps that the host could not tell, and the report still wakes.
       workObservable: task.session?.controlProfile.backgroundWork === "host",
-    });
-    this.recordSort(task.id, task.title, wake, sort.verdict, sort.reason, sort.rule, () => {
-      if (sort.rule === "answer-up") this.core.options.inbox.recordOnce(task.id, ANSWER_UP_ONCE);
-      if (sort.wake) this.core.hooks().notifyOp(wake, "crewmate-report", task.id);
-    });
-    // Follow-ups it filed wake the first mate; the program still reads its answer.
-    if (programPart && (sort.rule === "program-part" || sort.rule === "filed-followups"))
-      void this.core.crewPrograms.closeProgramPart(task.id);
+    };
   }
 
   /**

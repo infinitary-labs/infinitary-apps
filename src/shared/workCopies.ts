@@ -31,6 +31,18 @@ export type BundledRef = z.infer<typeof bundledRefSchema>;
 export const readableRefSchema = z.enum(["branch", "kept", "move"]);
 export type ReadableRef = z.infer<typeof readableRefSchema>;
 
+/**
+ * The Git hooks that run in a working copy (`copy-hooks.md`): the events with
+ * a hook file Git would run there, leaving out hooks set by name in Git's
+ * settings (`hook.<name>.event`), and the folder the project's own settings name
+ * for them as written, when the copy has no such folder.
+ */
+export const copyHooksSchema = z.object({
+  names: z.array(z.string().max(64)).max(64),
+  missing: z.string().max(4096).optional(),
+});
+export type CopyHooks = z.infer<typeof copyHooksSchema>;
+
 /** How many former names of a checked-out branch one reading carries. */
 export const RENAMED_FROM_LIMIT = 32;
 
@@ -70,6 +82,35 @@ export const unpushedSchema = z.object({
 
 export type Unpushed = z.infer<typeof unpushedSchema>;
 
+/** How many of the commits under a head one reading names, nearest first (`stacked-line-count.md`). */
+export const COMMITS_UNDER_READ = 256;
+
+/** The most changes one batch version's count names (`own-earlier-line-count.md`). */
+export const OWN_EARLIER_CHANGES = 256;
+
+/**
+ * A batch version the line count may be read from that carried earlier
+ * versions of the counted change which did not merge there: how many changes
+ * it carried, one commit each, and the places of those earlier versions among
+ * them, oldest first (`own-earlier-line-count.md`).
+ */
+export const ownEarlierAtSchema = z.object({
+  version: commitSchema,
+  changes: z.number().int().min(1).max(OWN_EARLIER_CHANGES),
+  places: z
+    .array(
+      z
+        .number()
+        .int()
+        .nonnegative()
+        .max(OWN_EARLIER_CHANGES - 1),
+    )
+    .min(1)
+    .max(OWN_EARLIER_CHANGES),
+});
+
+export type OwnEarlierAt = z.infer<typeof ownEarlierAtSchema>;
+
 /** The most commits and paths a since-read names; the counts say how many there were. */
 export const SINCE_READ_COMMITS = 50;
 export const SINCE_READ_PATHS = 300;
@@ -91,3 +132,14 @@ export const sinceReadSchema = z.object({
   pathCount: z.number().int().nonnegative(),
 });
 export type SinceRead = z.infer<typeof sinceReadSchema>;
+
+/**
+ * A change built on a batch or practice version, as a review reads it: the
+ * commit that holds all of that version but the change's own work, which its
+ * lines are counted from, and the paths it changed since.
+ */
+export const changeOnBatchSchema = z.object({
+  from: commitSchema,
+  changedFiles: z.array(z.string()),
+});
+export type ChangeOnBatch = z.infer<typeof changeOnBatchSchema>;

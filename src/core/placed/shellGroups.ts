@@ -13,9 +13,9 @@ export type ShellGroup = { owner: string; shellEnded: boolean; started?: string 
 
 /**
  * The process groups crewmate shells started in, each kept after its shell
- * ends until its task closes (`forgetClosed`): a program the shell left running,
- * with `&` or nohup, is still in its group. A program that starts a group of
- * its own, as setsid and tmux do, is not.
+ * ends until its task closes (`forgetClosed`, `forget`): a program the shell left
+ * running, with `&` or nohup, is still in its group. A program that starts a
+ * group of its own, as setsid and tmux do, is not.
  *
  * It is kept apart from `ProcessRoots.addGroup`, whose groups end with the run
  * that declared them and decide whose processor, memory and leftover programs
@@ -24,6 +24,7 @@ export type ShellGroup = { owner: string; shellEnded: boolean; started?: string 
 export class ShellGroups {
   private readonly groups = new Map<number, ShellGroup>();
   private readonly owners = new Map<string, Set<number>>();
+  private readonly listeners = new Set<(group: number, shell: ShellGroup | null) => void>();
 
   /** `open` says whether an owner's task is still open; absent, every owner's is. */
   constructor(private readonly open: (owner: string) => boolean = () => true) {}
@@ -39,9 +40,22 @@ export class ShellGroups {
     const owned = this.owners.get(owner) ?? new Set<number>();
     owned.add(group);
     this.owners.set(owner, owned);
+    this.say(group);
     return () => {
       shell.shellEnded = true;
     };
+  }
+
+  /** Hears every group there is, each new one, and each one forgotten (null). */
+  follow(listener: (group: number, shell: ShellGroup | null) => void): () => void {
+    this.listeners.add(listener);
+    for (const [group, shell] of this.groups) listener(group, shell);
+    return () => this.listeners.delete(listener);
+  }
+
+  private say(group: number): void {
+    const shell = this.groups.get(group) ?? null;
+    for (const listener of [...this.listeners]) listener(group, shell);
   }
 
   of(group: number): ShellGroup | undefined {
@@ -50,10 +64,16 @@ export class ShellGroups {
   }
 
   forgetClosed(owners: Iterable<string>): void {
-    for (const owner of owners) {
-      if (this.open(owner)) continue;
-      for (const group of this.owners.get(owner) ?? []) this.groups.delete(group);
-      this.owners.delete(owner);
+    for (const owner of owners) if (!this.open(owner)) this.forget(owner);
+  }
+
+  /** The owner's task closed; opened again, it does not get these groups back. */
+  forget(owner: string): void {
+    const owned = this.owners.get(owner) ?? [];
+    this.owners.delete(owner);
+    for (const group of owned) {
+      this.groups.delete(group);
+      this.say(group);
     }
   }
 }
@@ -108,7 +128,8 @@ export async function claimShellGroup(
   if (!row || row.exited) return false;
   if ((options.platform ?? hostPlatform()) === "win32") {
     if (descendsFrom(pid, options.appPid ?? process.pid, byPid) !== true) return false;
-    const started = (options.jobs ?? windowsJobs).lead(pid, row.started);
+    // Inside the crew job, under the crew's memory ceiling (./windowsCrew.ts).
+    const started = (options.jobs ?? windowsJobs).lead(pid, row.started, { owner });
     if (!started) return false;
     groups.add(pid, owner, started);
     return true;

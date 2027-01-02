@@ -1,12 +1,22 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { BATCH_CHECK } from "@shared/batches";
+import { inLanguage } from "@shared/i18n/current";
+import { englishOf, wordedLine } from "@shared/i18n/said";
 import { CREWMATE_TAB_VIA } from "@shared/provenance";
 import { DROP_BEFORE_START, DROPPED_BEFORE_START_ACTIVITY } from "@shared/recordDrop";
 import { type TaskActivityLine, type TaskEventView, taskEventKindSchema } from "@shared/tasks";
+import { CAPTAIN_COMMAND, THROUGH_THE_COMMAND, THROUGH_THE_VOICE } from "@shared/through";
 import { describe, expect, it } from "vitest";
 import { CREWMATE_TAB_STEER_LEAD } from "../orchestrator/captainWakes";
+import { crewmateRenewedNote } from "../orchestrator/crewSession";
 import { renderWake, replyWordsSpan, type TypedWake } from "../orchestrator/wakes";
-import { ACTIVITY_PLACES, condenseActivity, reportHeadline } from "./recordActivity";
+import {
+  ACTIVITY_PLACES,
+  type ConcernedEventView,
+  condenseActivity,
+  reportHeadline,
+} from "./recordActivity";
 
 let id = 0;
 function event(
@@ -435,6 +445,34 @@ describe("the record's condensed activity", () => {
     ]);
   });
 
+  // INF-15848, after outside issue #2119: a project whose repository uses
+  // SHA-256 names its commits with 64 hex digits, and the record names a
+  // reviewed version of one by its first seven, as it does a SHA-1 commit.
+  it("names a SHA-256 project's reviewed version by its first seven digits", () => {
+    // "feat: a blue footer", committed in a repository made with `git init --object-format=sha256`.
+    const head = "428104b79f58766bc31d07ca2cbedf7501773ffae37c0146878038dd5a7307e9";
+    const handoff = { stage: "fix", head, from: "WEB-2", findings: 1, round: 1 };
+    const steer = { via: "supervision", decision: null, cardId: null, inboxId: null, handoff };
+    expect(
+      read([
+        event("steered", "Host handoff from the review: fix one finding.", {
+          ...steer,
+          outcome: "recorded-held",
+        }),
+        event("steered", "Host handoff from the review: fix one finding.", {
+          ...steer,
+          outcome: "mid-turn",
+        }),
+      ]),
+    ).toEqual([
+      ["steered", "The app held a review handoff at 428104b until the crewmate could take it."],
+      [
+        "steered",
+        "Review round 1 at 428104b found 1 thing to fix; the app sent it to the crewmate.",
+      ],
+    ]);
+  });
+
   it("prefers a report's own summary, re-reading one stored with its Intent heading", () => {
     const report =
       "**Intent:** find tasks by key.\n**What changed:** Search reads keys. Tests too.";
@@ -500,5 +538,580 @@ describe("the record's condensed activity", () => {
       ]),
     );
     expect(table).toEqual(ACTIVITY_PLACES);
+  });
+});
+
+/** French typography's no-break space, inside « » and before a colon. */
+const NBSP = " ";
+
+// Intent: INF-15271's goal - a task record's Activity tab shows its own event
+// lines, such as created "..." and crewmate started., in the window's
+// language, while agents' reads keep English. Each line the reader words
+// itself carries a fact whose English is the line agents read.
+describe("the record's own event lines in the window's language", () => {
+  const named = (model: string) =>
+    ({
+      "anthropic/claude-opus-5-5": "Claude Opus 5.5",
+      "anthropic/claude-sonnet-5-5": "Claude Sonnet 5.5",
+    })[model] ?? model;
+  const french = (rows: readonly TaskActivityLine[]) =>
+    rows.map((row) => {
+      expect(row.said && englishOf(row.said)).toBe(row.text);
+      return inLanguage("fr", () => wordedLine(row));
+    });
+
+  // Saved-line contract: walk the published kinds, including a note from the real restart writer.
+  it("keeps every event kind factual, verbatim or evidence, and words each producer in the reader's language", () => {
+    const line = crewmateRenewedNote({ from: "old", changed: ["instructions"] });
+    expect(line).toEqual({
+      text: "It moved to a new conversation, because the global instructions and skills its earlier one started with changed. The earlier one is kept.",
+      said: { m: "taskRecordRenewedPersonal" },
+    });
+    expect(inLanguage("de", () => wordedLine(line))).toBe(
+      "Sie läuft in einem neuen Gespräch weiter, weil sich die globalen Anweisungen und Skills geändert haben, mit denen das frühere begann. Das frühere bleibt erhalten.",
+    );
+    const fixtures: Record<
+      TaskEventView["kind"],
+      [string, string | null, Record<string, unknown>?]
+    > = {
+      created: ['created "Check the practice release"', "recordCreated"],
+      ask: ["Check the practice release", null],
+      answered: ["Use the full checklist.", null],
+      briefed: ["Check both computers.", null],
+      dispatched: ["started", "recordStartedCrewmate"],
+      steered: [
+        "Check Linux too.",
+        "recordToldCrewmate",
+        { via: CREWMATE_TAB_VIA, words: { from: 0, to: "Check Linux too.".length } },
+      ],
+      progress: ["Checked the Linux build.", null],
+      report: ["Both builds passed.", null],
+      failed: ["Build failed.", null],
+      card_raised: ["Which build should ship?", null],
+      card_resolved: ["Use the unsigned build", null],
+      status: [
+        "dropped - No longer wanted",
+        "recordClosedBeforeStart",
+        { status: "dropped", [DROP_BEFORE_START]: true },
+      ],
+      linked: ["Waits on INF-12", null],
+      unlinked: ["No longer waits on INF-12", null],
+      moved: ["Moved to the Mac", null],
+      pr_opened: ["PR #612", "recordOpenedPullRequest", { prNumber: 612, changeLabel: "#612" }],
+      ci: ["Checks passed.", "recordChecksPassed", { ci: "green" }],
+      landed: ["Merged #612", null],
+      merged: ["Merged #612", "recordMergedPullRequest", { prNumber: 612, changeLabel: "#612" }],
+      triaged: ["Ready to start.", null],
+      note: [line.text, "taskRecordRenewedPersonal", { said: line.said }],
+      compacted: ["Summarized the conversation.", null],
+      interrupted: ["Stopped the build.", null],
+      decided: ["Use the signed build.", null],
+      escalated: ["The build needs a choice.", null],
+      review: ["No findings.", null],
+      cap_reset: ["The allowance reset.", null],
+      replied: ["Both passed.", "recordCrewmateRepliedUntitled"],
+    };
+    for (const kind of taskEventKindSchema.options) {
+      const [text, message, data] = fixtures[kind];
+      const lines = condenseActivity(
+        [event(kind, text, data, kind === "status" || kind === "steered" ? "captain" : "crewmate")],
+        named,
+      );
+      if (kind === "briefed" || kind === "decided") {
+        expect(lines, kind).toEqual([]);
+        continue;
+      }
+      expect(lines, kind).toHaveLength(1);
+      const [row] = lines;
+      expect(row?.said?.m ?? null, kind).toBe(message);
+      if (row?.said) expect(englishOf(row.said), kind).toBe(row.text);
+      else expect(row?.text, kind).toBe(text);
+      if (kind === "ci") expect(row?.text).toBe("The checks passed.");
+    }
+    {
+      const tab: TypedWake = {
+        facts: { kind: "crewmate-tab-line", words: "Check the Linux build too." },
+      };
+      const reply: TypedWake = {
+        facts: {
+          kind: "thread-reply",
+          card: { id: "card-7", title: "Keep the queue flush or the retry?" },
+          words: "Which one is faster?",
+        },
+      };
+      const page = "https://github.com/o/r/pull/612";
+      const rows = condenseActivity(
+        [
+          event("created", 'created "Check the practice release on both computers"', {
+            key: "INF-12",
+            kind: "work",
+            status: "queued",
+          }),
+          event("dispatched", "crewmate 12 started on anthropic/claude-opus-5-5", {
+            assignee: "crewmate 12",
+            model: "anthropic/claude-opus-5-5",
+          }),
+          event("dispatched", "started", {}),
+          event(
+            "steered",
+            renderWake(tab),
+            { via: CREWMATE_TAB_VIA, cardId: null, words: replyWordsSpan(tab) },
+            "captain",
+          ),
+          event("note", "Moved from Opus 5.5 to Sonnet 5.5", {
+            servedModel: "anthropic/claude-sonnet-5-5",
+            from: "anthropic/claude-opus-5-5",
+          }),
+          event(
+            "steered",
+            renderWake(reply),
+            { via: "thread", cardId: "card-7", words: replyWordsSpan(reply) },
+            "captain",
+          ),
+          event(
+            "replied",
+            "The flush is faster by a minute on the Mac.",
+            { cardId: "card-7" },
+            "crewmate",
+          ),
+          event("replied", "Merge the flush first.", {}, "firstmate"),
+          event("pr_opened", `PR #612 ${page}`, {
+            prNumber: 612,
+            changeLabel: "#612",
+            prUrl: page,
+          }),
+          event("merged", `Merged #612 on GitHub. ${page}`, { status: "done", reason: "merged" }),
+        ],
+        named,
+        {
+          cardTitle: (cardId) =>
+            cardId === "card-7" ? "Keep the queue flush or the retry?" : undefined,
+        },
+      );
+      expect(french(rows)).toEqual([
+        `Tâche créée${NBSP}: «${NBSP}Check the practice release on both computers${NBSP}»`,
+        "crewmate 12 a démarré avec Claude Opus 5.5.",
+        "Un équipier a démarré.",
+        `Vous avez dit à l’équipier${NBSP}: Check the Linux build too.`,
+        "Passage de Claude Opus 5.5 à Claude Sonnet 5.5.",
+        `Vous avez répondu sous «${NBSP}Keep the queue flush or the retry?${NBSP}»${NBSP}: Which one is faster?`,
+        `L’équipier a répondu sous «${NBSP}Keep the queue flush or the retry?${NBSP}»${NBSP}: The flush is faster by a minute on the Mac.`,
+        `Le second a répondu sous une carte${NBSP}: Merge the flush first.`,
+        "Demande de tirage #612 ouverte.",
+        "Demande de tirage #612 fusionnée.",
+      ]);
+    }
+    {
+      const rows = condenseActivity(
+        [
+          event(
+            "status",
+            "dropped - No longer wanted",
+            {
+              status: "dropped",
+              reason: "cancelled",
+              [DROP_BEFORE_START]: true,
+              through: THROUGH_THE_COMMAND,
+            },
+            "captain",
+          ),
+        ],
+        named,
+      );
+      expect(rows.map((row) => row.text)).toEqual([
+        `${DROPPED_BEFORE_START_ACTIVITY} From ${CAPTAIN_COMMAND}.`,
+      ]);
+      expect(french(rows)).toEqual([
+        `Vous avez fermé cette tâche avant son démarrage. Depuis ${CAPTAIN_COMMAND}.`,
+      ]);
+    }
+    {
+      const spoken = (words: string) => {
+        const reply: TypedWake = {
+          facts: {
+            kind: "thread-reply",
+            card: { id: "card-7", title: "Keep the queue flush or the retry?" },
+            words,
+          },
+        };
+        return event(
+          "steered",
+          renderWake(reply),
+          {
+            via: "thread",
+            cardId: "card-7",
+            words: replyWordsSpan(reply),
+            through: THROUGH_THE_VOICE,
+          },
+          "captain",
+        );
+      };
+      const rows = condenseActivity(
+        [spoken("Which one is faster?"), spoken("Merge the flush first")],
+        named,
+        {
+          cardTitle: (cardId) =>
+            cardId === "card-7" ? "Keep the queue flush or the retry?" : undefined,
+        },
+      );
+      expect(rows.map((row) => row.text)).toEqual([
+        'You replied under "Keep the queue flush or the retry?": Which one is faster? Said on a call.',
+        'You replied under "Keep the queue flush or the retry?": Merge the flush first. Said on a call.',
+      ]);
+      expect(french(rows)).toEqual([
+        `Vous avez répondu sous «${NBSP}Keep the queue flush or the retry?${NBSP}»${NBSP}: Which one is faster? Dit pendant un appel.`,
+        `Vous avez répondu sous «${NBSP}Keep the queue flush or the retry?${NBSP}»${NBSP}: Merge the flush first. Dit pendant un appel.`,
+      ]);
+    }
+  });
+
+  // INF-15287: the checks lines read in the window's language too, a
+  // reading's tally included, while the line agents read stays English in a
+  // home that speaks another language.
+  const check = (name: string, state: string, more: Record<string, boolean> = {}) => ({
+    name,
+    state,
+    ...more,
+  });
+
+  it("words the checks lines of a pull request, a reading's tally included, its English kept for agents", () => {
+    const page = "https://github.com/o/r/pull/612";
+    const rows = inLanguage("fr", () =>
+      condenseActivity(
+        [
+          event("pr_opened", `PR #612 ${page}`, {
+            prNumber: 612,
+            changeLabel: "#612",
+            prUrl: page,
+          }),
+          event("ci", "CI red", {
+            ci: "red",
+            checks: {
+              headSha: "9f3c2a1",
+              prNumber: 612,
+              absenceDeclared: false,
+              items: [
+                check("unit (linux)", "success"),
+                check("unit (mac)", "success"),
+                check("lint", "success"),
+                check("journeys (linux)", "failure"),
+                check("phone", "skipped"),
+                check("android", "skipped"),
+              ],
+            },
+          }),
+          event("ci", "CI red", { ci: "red", ciRounds: 1 }),
+          event("ci", "CI pending", {
+            ci: "pending",
+            checks: {
+              headSha: "4be81d0",
+              prNumber: 612,
+              absenceDeclared: false,
+              items: [
+                check(BATCH_CHECK, "pending"),
+                check("unit (linux)", "success"),
+                check("unit (mac)", "success"),
+                check("lint", "success"),
+                check("journeys (linux)", "success"),
+                check("phone", "skipped"),
+                check("android", "skipped"),
+              ],
+            },
+          }),
+          event("ci", "CI green", { ci: "green" }),
+          event("ci", "CI merged", { ci: "merged" }),
+        ],
+        named,
+      ),
+    );
+    expect(rows.map((row) => row.text)).toEqual([
+      "Opened pull request #612.",
+      "Checks: 3 passed\u20031 failed\u20032 skipped on pull request #612.",
+      "The checks failed on pull request #612, recorded round 1.",
+      "Checks: waiting for its batch\u20034 passed\u20032 skipped on pull request #612.",
+      "The checks passed on pull request #612.",
+      "The pull request #612 was merged outside the app.",
+    ]);
+    expect(french(rows)).toEqual([
+      "Demande de tirage #612 ouverte.",
+      `Vérifications de la demande de tirage #612${NBSP}: 3 réussies\u20031 échouée\u20032 ignorées.`,
+      "Les vérifications de la demande de tirage #612 ont échoué, tour 1 enregistré.",
+      `Vérifications de la demande de tirage #612${NBSP}: en attente de son lot\u20034 réussies\u20032 ignorées.`,
+      "Les vérifications de la demande de tirage #612 ont réussi.",
+      "La demande de tirage #612 a été fusionnée en dehors de l’app.",
+    ]);
+  });
+
+  it("words every state a reading counts on a branch, what kept it from being whole, and a reading of one check", () => {
+    const branch = condenseActivity(
+      [
+        event("pr_opened", "Pushed the branch fm/task-ab12 to origin", {
+          changeLabel: "fm/task-ab12",
+        }),
+        event("ci", "CI red", {
+          ci: "red",
+          checks: {
+            headSha: "c07d5e2",
+            absenceDeclared: false,
+            complete: false,
+            problem: "rate limited",
+            items: [
+              check("unit", "success"),
+              check("lint", "failure"),
+              check("docs", "error"),
+              check("bench", "cancelled"),
+              check("journeys", "timed_out"),
+              check("deploy approval", "action_required"),
+              check("security approval", "action_required"),
+              check("windows", "startup_failure"),
+              check("coverage", "stale"),
+              check("phone", "skipped"),
+              check("report bot", "neutral"),
+              check("android", "pending"),
+              check("build (windows)", "pending", { manual: true, expected: true }),
+              check("deploy preview", "pending", { manual: true }),
+              check("release notes", "pending", { manual: true }),
+              check("nightly", "neutral", { failureAllowed: true }),
+            ],
+          },
+        }),
+      ],
+      named,
+    );
+    expect(branch.map((row) => row.text)).toEqual([
+      "Pushed the branch fm/task-ab12.",
+      "Checks: 1 passed\u20031 failed\u20031 error\u20031 cancelled\u20031 timed out\u20032 needs a decision\u20031 did not start\u20031 out of date\u20031 skipped\u20031 neutral\u20031 running\u20031 required, not reported\u20032 waiting to be started\u20031 allowed to fail\u2003cannot read all checks: rate limited on branch fm/task-ab12.",
+    ]);
+    expect(branch.map((row) => inLanguage("de", () => wordedLine(row)))).toEqual([
+      "Branch fm/task-ab12 gepusht.",
+      "Überprüfungen bei Branch fm/task-ab12: 1 erfolgreich\u20031 fehlgeschlagen\u20031 Fehler\u20031 abgebrochen\u20031 Zeit überschritten\u20032 brauchen eine Entscheidung\u20031 nicht gestartet\u20031 veraltet\u20031 übersprungen\u20031 neutral\u20031 laufend\u20031 erforderlich, nicht gemeldet\u20032 warten auf Start\u20031 Fehlschlag erlaubt\u2003nicht alle Überprüfungen lesbar: rate limited.",
+    ]);
+    const alone = condenseActivity(
+      [
+        event("ci", "CI red", {
+          ci: "red",
+          checks: { headSha: "5a1e9b4", absenceDeclared: false, items: [check("unit", "failure")] },
+        }),
+        event("ci", "CI green", {
+          ci: "green",
+          checks: { headSha: "77d02c3", absenceDeclared: true, items: [] },
+        }),
+      ],
+      named,
+    );
+    expect(alone.map((row) => row.text)).toEqual(["Checks: failed.", "Checks: no checks."]);
+    expect(french(alone)).toEqual([
+      `Vérifications${NBSP}: échouée.`,
+      `Vérifications${NBSP}: aucune vérification.`,
+    ]);
+  });
+
+  // INF-16391: a check its CI has not started reads as waiting in its CI's
+  // queue on the checks line, in the window's language too.
+  it("words checks waiting in their CI's queue apart from running ones", () => {
+    const rows = condenseActivity(
+      [
+        event("pr_opened", "Pushed the branch fm/task-ab12 to origin", {
+          changeLabel: "fm/task-ab12",
+        }),
+        event("ci", "CI pending", {
+          ci: "pending",
+          checks: {
+            headSha: "c07d5e2",
+            absenceDeclared: false,
+            items: [
+              check("lint", "success"),
+              check("unit", "pending", { queued: true }),
+              check("journeys", "pending", { queued: true }),
+              check("android", "pending"),
+            ],
+          },
+        }),
+        event("ci", "CI pending", {
+          ci: "pending",
+          checks: {
+            headSha: "5a1e9b4",
+            absenceDeclared: false,
+            items: [check("unit", "pending", { queued: true })],
+          },
+        }),
+      ],
+      named,
+    );
+    expect(rows.map((row) => row.text)).toEqual([
+      "Pushed the branch fm/task-ab12.",
+      "Checks: 1 passed\u20032 waiting in its CI's queue\u20031 running on branch fm/task-ab12.",
+      "Checks: waiting in its CI's queue on branch fm/task-ab12.",
+    ]);
+    expect(rows.map((row) => inLanguage("de", () => wordedLine(row)))).toEqual([
+      "Branch fm/task-ab12 gepusht.",
+      "Überprüfungen bei Branch fm/task-ab12: 1 erfolgreich\u20032 warten in der Warteschlange seiner CI\u20031 laufend.",
+      "Überprüfungen bei Branch fm/task-ab12: wartet in der Warteschlange seiner CI.",
+    ]);
+  });
+
+  // INF-16315's goal: a reading's counts read grammatically for every count in
+  // Polish and Russian, and agree with the feminine word for a check in French,
+  // Spanish and Portuguese (Brazil). The counts pick each language's forms:
+  // Polish 1, 2-4 and 22 apart from 5, 12 and 21; Russian 1 and 21 apart from
+  // 2-4 and 22 apart from 5 and 12; the others 1 apart from the rest.
+  it("agrees each count of a reading with its word, and a reading of one check with the word for a check", () => {
+    const checks = (
+      count: number,
+      name: string,
+      state: string,
+      more: Record<string, boolean> = {},
+    ) =>
+      Array.from({ length: count }, (_, at) =>
+        check(count === 1 ? name : `${name} ${at + 1}`, state, more),
+      );
+    const rows = condenseActivity(
+      [
+        event("ci", "CI red", {
+          ci: "red",
+          checks: {
+            headSha: "3e8b1f0",
+            absenceDeclared: false,
+            items: [
+              ...checks(1, "lint", "success"),
+              ...checks(1, "build", "pending"),
+              ...checks(5, "windows", "startup_failure"),
+              ...checks(5, "deploy approval", "action_required"),
+              ...checks(2, "journeys", "failure"),
+              ...checks(22, "unit shard", "skipped"),
+            ],
+          },
+        }),
+        event("ci", "CI red", {
+          ci: "red",
+          checks: {
+            headSha: "b41c7d9",
+            absenceDeclared: false,
+            items: [
+              ...checks(21, "unit shard", "success"),
+              ...checks(3, "journeys shard", "pending"),
+              ...checks(5, "android shard", "pending", { queued: true }),
+              ...checks(12, "phone shard", "skipped"),
+              ...checks(2, "docs", "error"),
+              ...checks(5, "bench", "cancelled"),
+              ...checks(1, "soak", "timed_out"),
+              ...checks(3, "coverage", "stale"),
+              ...checks(5, "report bot", "neutral"),
+              ...checks(2, "deploy preview", "pending", { manual: true }),
+              ...checks(1, "nightly", "neutral", { failureAllowed: true }),
+              ...checks(5, "build (windows)", "pending", { manual: true, expected: true }),
+            ],
+          },
+        }),
+        event("ci", "CI green", {
+          ci: "green",
+          checks: { headSha: "0d6a2e5", absenceDeclared: false, items: [check("unit", "success")] },
+        }),
+      ],
+      named,
+    );
+    expect(rows.map((row) => row.text)).toEqual([
+      "Checks: 1 passed\u20031 running\u20035 did not start\u20035 needs a decision\u20032 failed\u200322 skipped.",
+      "Checks: 21 passed\u20033 running\u20035 waiting in its CI's queue\u200312 skipped\u20032 error\u20035 cancelled\u20031 timed out\u20033 out of date\u20035 neutral\u20032 waiting to be started\u20031 allowed to fail\u20035 required, not reported.",
+      "Checks: passed.",
+    ]);
+    const worded = (tag: string) =>
+      rows.map((row) => {
+        expect(row.said && englishOf(row.said)).toBe(row.text);
+        return inLanguage(tag, () => wordedLine(row));
+      });
+    expect(worded("pl")).toEqual([
+      "Kontrole: 1 zaliczona\u20031 trwa\u20035 nie uruchomiło się\u20035 wymaga decyzji\u20032 niezaliczone\u200322 pominięte.",
+      "Kontrole: 21 zaliczonych\u20033 trwają\u20035 czeka w kolejce swojego CI\u200312 pominiętych\u20032 z błędem\u20035 anulowanych\u20031 przekroczyła limit czasu\u20033 nieaktualne\u20035 neutralnych\u20032 czekają na uruchomienie\u20031 może się nie powieść\u20035 wymaganych, niezgłoszonych.",
+      "Kontrole: zaliczona.",
+    ]);
+    expect(worded("ru")).toEqual([
+      "Проверки: 1 пройдена\u20031 выполняется\u20035 не запустились\u20035 ждут решения\u20032 не пройдены\u200322 пропущены.",
+      "Проверки: 21 пройдена\u20033 выполняются\u20035 ждут в очереди своей CI\u200312 пропущено\u20032 с ошибкой\u20035 отменено\u20031 прервана по времени\u20033 устарели\u20035 нейтральных\u20032 ждут запуска\u20031 необязательная\u20035 обязательны, не сообщили.",
+      "Проверки: пройдена.",
+    ]);
+    expect(worded("fr")).toEqual([
+      `Vérifications${NBSP}: 1 réussie\u20031 en cours\u20035 non démarrées\u20035 en attente de décision\u20032 échouées\u200322 ignorées.`,
+      `Vérifications${NBSP}: 21 réussies\u20033 en cours\u20035 en attente dans la file de sa CI\u200312 ignorées\u20032 en anomalie\u20035 annulées\u20031 expirée\u20033 obsolètes\u20035 neutres\u20032 en attente de lancement\u20031 autorisée à échouer\u20035 obligatoires, non signalées.`,
+      `Vérifications${NBSP}: réussie.`,
+    ]);
+    expect(worded("es")).toEqual([
+      "Comprobaciones: 1 superada\u20031 en curso\u20035 no se iniciaron\u20035 necesitan una decisión\u20032 fallidas\u200322 omitidas.",
+      "Comprobaciones: 21 superadas\u20033 en curso\u20035 esperando en la cola de su CI\u200312 omitidas\u20032 con error\u20035 canceladas\u20031 con tiempo agotado\u20033 desactualizadas\u20035 neutras\u20032 esperando inicio\u20031 puede fallar\u20035 obligatorias, sin informar.",
+      "Comprobaciones: superada.",
+    ]);
+    expect(worded("pt-BR")).toEqual([
+      "Verificações: 1 aprovada\u20031 em execução\u20035 não iniciaram\u20035 precisam de uma decisão\u20032 com falha\u200322 puladas.",
+      "Verificações: 21 aprovadas\u20033 em execução\u20035 aguardando na fila do seu CI\u200312 puladas\u20032 com erro\u20035 canceladas\u20031 com tempo esgotado\u20033 desatualizadas\u20035 neutras\u20032 aguardando início\u20031 pode falhar\u20035 obrigatórias, não relatadas.",
+      "Verificações: aprovada.",
+    ]);
+  });
+});
+
+describe("another task's lines in the window's language (INF-15288)", () => {
+  /** Another task's event as the record reads it, saved before lines saved facts. */
+  const from = (
+    view: TaskEventView,
+    key: string,
+    relation: ConcernedEventView["relation"],
+    rest: Partial<Pick<ConcernedEventView, "from" | "via">> = {},
+  ): ConcernedEventView => ({ ...view, from: { id: key, key, ...rest.from }, relation, ...rest });
+
+  it("words what happened to a linked task from its typed facts, and keeps a line it knows nothing of", () => {
+    const concerned = [
+      from(
+        event("linked", 'waits for "Check the practice release" (INF-12)', { type: "blocks" }),
+        "INF-9",
+        "waiter",
+      ),
+      from(
+        event("status", "dropped - The release moved to next week.", {
+          status: "dropped",
+          reason: "cancelled",
+        }),
+        "INF-14",
+        "part",
+      ),
+      from(
+        event("status", "superseded", { status: "dropped", reason: "superseded", replacedBy: "r" }),
+        "INF-3",
+        "replaced",
+      ),
+      from(
+        event("merged", "merged", { status: "done", reason: "merged" }),
+        "INF-6",
+        "replacement",
+        {
+          from: { id: "r", key: "INF-6", change: "#977" },
+          via: "INF-3",
+        },
+      ),
+      from(event("note", "could not merge", { refused: "INF-12" }), "INF-9", "waiter"),
+      from(event("escalated", "moved to a stronger model", null), "INF-14", "part"),
+    ];
+    const rows = condenseActivity([], label, {
+      concerned,
+      keyOf: (id) => (id === "r" ? "INF-6" : undefined),
+    });
+    expect(rows.map((row) => row.text)).toEqual([
+      "INF-9 waits for this task.",
+      "INF-14, a part of this task, was dropped: The release moved to next week.",
+      "INF-3, which this task replaced, was dropped: INF-6 replaces it.",
+      "INF-6, which replaced INF-3, merged pull request #977.",
+      "INF-9, which waits for this task, could not merge.",
+      "INF-14: moved to a stronger model",
+    ]);
+    expect(rows.map((row) => row.said && englishOf(row.said))).toEqual([
+      ...rows.slice(0, 5).map((row) => row.text),
+      undefined,
+    ]);
+    expect(inLanguage("fr", () => rows.map((row) => wordedLine(row)))).toEqual([
+      "INF-9 attend cette tâche.",
+      `INF-14, une partie de cette tâche, a été écartée${NBSP}: The release moved to next week.`,
+      `INF-3, que cette tâche a remplacée, a été écartée${NBSP}: INF-6 la remplace.`,
+      "INF-6, qui a remplacé INF-3, a fusionné la demande de tirage #977.",
+      "INF-9, qui attend cette tâche, n’a pas pu être fusionnée.",
+      "INF-14: moved to a stronger model",
+    ]);
   });
 });

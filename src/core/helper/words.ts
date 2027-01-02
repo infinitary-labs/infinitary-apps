@@ -3,6 +3,9 @@ import type { DeviceAbility } from "@shared/deviceAbilities";
 import { anotherUserHere, COMPUTER, HERE } from "@shared/deviceNames";
 import { type LeftReason, PAIRING_LINK_TTL_MS, userDisplayName } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
+import { RUNTIME_APPS } from "@shared/runsIn";
+import type { CleanUpResult, KeptContainer } from "./cleanUp";
+import type { InBackgroundNow } from "./serviceLifecycle";
 
 /**
  * What a person reads in Terminal when this Mac, or another user on it,
@@ -37,6 +40,8 @@ function there(place: HomePlace): string {
   return place.overSsh ? OVER_SSH : `the ${COMPUTER.one} at ${place.host}`;
 }
 
+const JOINED = "Joined.";
+
 const NOTHING_CHANGED = `Nothing changed on ${HERE.this}.`;
 /** The same, where the words before already said where. */
 const NOTHING_CHANGED_HERE = "Nothing changed.";
@@ -51,7 +56,7 @@ const RUNS_GIVEN = "It runs only the projects you give it, with sign-ins of its 
  * (`./background.ts`): `running` now, `at-login` from the user's next login,
  * `failed` when it could not be set up, and `none` when nothing set it up.
  */
-export type InBackground = "running" | "at-login" | "failed" | "none" | "unavailable" | "unknown";
+export type InBackground = InBackgroundNow | "none";
 
 export const helperWords = {
   usage: [
@@ -162,6 +167,12 @@ export const helperWords = {
 
   notKept: [`Could not keep Infinitary on ${HERE.this}.`, NOTHING_CHANGED],
 
+  /** The home spent the link and this computer could not save its grant; `reason` is the system's own. */
+  notSaved: (place: HomePlace, reason: string) => [
+    m.devicesTerminalJoinNotSaved({ here: m.placeThisComputerLead(), home: there(place) }),
+    reason,
+  ],
+
   sameUser: [
     `This is the user Infinitary already runs as. Log in as another user on ${HERE.this}, and run it there.`,
     NOTHING_CHANGED_HERE,
@@ -187,7 +198,7 @@ export const helperWords = {
     only?: DeviceAbility,
   ) => {
     if (background === "unavailable" || background === "unknown")
-      return ["Joined.", ...startupGuidance(background)];
+      return [JOINED, ...startupGuidance(background)];
     if (place.thisMac)
       return [
         `Joined. ${userDisplayName(user)} runs work for Infinitary on ${HERE.this} now.`,
@@ -195,7 +206,10 @@ export const helperWords = {
       ];
     const named = home ?? there(place);
     if (only === "control")
-      return [m.devicesTerminalJoinedControlOnly({ here: HERE.This, home: named }), OPEN_HERE];
+      return [
+        m.devicesTerminalJoinedControlOnly({ here: m.placeThisComputerLead(), home: named }),
+        OPEN_HERE,
+      ];
     const open = only === "work" ? [m.devicesTerminalWorkOnly()] : controls ? [OPEN_HERE] : [];
     switch (background) {
       case "running":
@@ -214,6 +228,9 @@ export const helperWords = {
           ...notInBackground(`on ${named}`),
           ...open,
         ];
+      case "starting":
+      case "held":
+        return [JOINED, ...notStarted(named, background), ...open];
       case "none":
         return [`Joined. ${HERE.This} runs work for ${named} now.`, ...open];
     }
@@ -250,6 +267,9 @@ export const helperWords = {
           `${found} ${HERE.This} runs its work as before.`,
           ...notInBackground(`on ${home ?? there(place)}`),
         ];
+      case "starting":
+      case "held":
+        return [found, ...notStarted(home ?? there(place), background)];
       case "none":
         return [`${found} ${HERE.This} runs its work as before.`];
     }
@@ -302,6 +322,18 @@ export const helperWords = {
     `Infinitary on ${place.thisMac ? HERE.this : (name ?? there(place))} quit. ${self(place)} keeps trying.`,
   ],
 
+  /**
+   * What a welcome said - where the home answers, its name, where this
+   * computer runs - could not be saved; `reason` is the system's own.
+   */
+  welcomeNotSaved: (place: HomePlace, name: string | null, reason: string) => [
+    m.devicesWorkWelcomeNotSaved({
+      here: self(place),
+      home: place.thisMac ? homeLabel(place, name) : (name ?? there(place)),
+    }),
+    reason,
+  ],
+
   noNewWork: (place: HomePlace, name: string | null) => [
     `${homeLabel(place, name)} has another version of Infinitary, so ${self(place).toLowerCase()} takes no new work.`,
     `It takes work again once it is updated from ${place.thisMac ? `Infinitary on ${HERE.this}` : homeLabel(place, name)}.`,
@@ -336,31 +368,55 @@ export const helperWords = {
    * What removing it took away here (`./cleanUp.ts`): everything Firstmate
    * set up, but a working copy holding work that never came home, and what
    * it could not remove yet, which it tries again unless a join that clears
-   * the note follows (`triesAgain: false`); and with `claude`, what became of
-   * this user's Claude login.
+   * the note follows (`triesAgain: false`); with `claude`, what became of
+   * this user's Claude login; what stays because Firstmate cannot tell that
+   * it made it (`left`), with the clones that needs (`needed`); and with
+   * `containers`, each that stays with work in it.
    */
   cleanedUp: (
     kept: readonly string[],
     unreadable: readonly string[] = [],
     unremoved: readonly string[] = [],
-    options: { triesAgain?: boolean; claude?: MachineLoginOutcome | "later" } = {},
-  ) => [
-    ...(unremoved.length === 0
-      ? ["Infinitary removed what it set up here, with its sign-ins."]
-      : options.triesAgain === false
-        ? [`Infinitary could not remove all it set up here, in ${unremoved.join(", ")}.`]
-        : notFinished(unremoved)),
-    ...(options.claude ? claudeLogin(options.claude) : []),
-    ...(kept.some((dir) => !unreadable.includes(dir))
-      ? [
-          `Unmerged work it could not bring home stays here, in ${kept.filter((dir) => !unreadable.includes(dir)).join(", ")}.`,
-        ]
-      : []),
-    ...unreadable.map(
-      (dir) =>
-        `Infinitary could not read the work history in ${dir}, so it kept that folder and the projects it needs here.`,
-    ),
-  ],
+    options: {
+      triesAgain?: boolean | undefined;
+      claude?: MachineLoginOutcome | "later" | undefined;
+      left?: readonly string[] | undefined;
+      needed?: readonly string[] | undefined;
+      containers?: readonly KeptContainer[];
+    } = {},
+  ) => {
+    const { containers = [] } = options;
+    const told = new Set([...unreadable, ...containers.map(({ folder }) => folder)]);
+    const unmerged = kept.filter((dir) => !told.has(dir));
+    return [
+      ...(unremoved.length === 0
+        ? ["Infinitary removed what it set up here, with its sign-ins."]
+        : options.triesAgain === false
+          ? [`Infinitary could not remove all it set up here, in ${unremoved.join(", ")}.`]
+          : notFinished(unremoved)),
+      ...(options.claude ? claudeLogin(options.claude) : []),
+      ...(unmerged.length > 0
+        ? [`Unmerged work it could not bring home stays here, in ${unmerged.join(", ")}.`]
+        : []),
+      ...unreadable.map(
+        (dir) =>
+          `Infinitary could not read the work history in ${dir}, so it kept that folder and the projects it needs here.`,
+      ),
+      ...containers.map(containerStays),
+      ...(options.left?.length
+        ? [m.devicesTerminalLeftInPlace({ places: options.left.join(", ") })]
+        : []),
+      ...(options.needed?.length
+        ? [m.devicesTerminalLeftNeeded({ places: options.needed.join(", ") })]
+        : []),
+    ];
+  },
+
+  /** The same of what a removal answered, whole. */
+  cleanUpSaid: (
+    { kept, unreadable, unremoved, ...more }: CleanUpResult,
+    options: { triesAgain?: boolean } = {},
+  ) => helperWords.cleanedUp(kept, unreadable, unremoved, { ...more, ...options }),
 
   /** What became of this user's Claude login as Firstmate let it go (`claudeLogin`). */
   claudeLogin: (outcome: MachineLoginOutcome | "later") => claudeLogin(outcome),
@@ -385,20 +441,35 @@ export const helperWords = {
   /**
    * A home removed it, or it left one; `unfinished` what that removal could
    * not remove yet, null once it finished; `claudeLater` when the Claude
-   * login Firstmate made here waits for the work's own run.
+   * login Firstmate made here waits for the work's own run; `containers` each
+   * that stays with work in it.
    */
   left: (
     name: string,
     unfinished: readonly string[] | null = null,
     reason: LeftReason = "removed",
     claudeLater = false,
+    containers: readonly KeptContainer[] = [],
   ) => [
     reason === "left" ? `This user left ${name}.` : `${name} removed this user.`,
     "This user has not joined Infinitary since.",
     ...(unfinished && (unfinished.length > 0 || !claudeLater) ? notFinished(unfinished) : []),
     ...(claudeLater ? claudeLogin("later") : []),
+    ...containers.map(containerStays),
   ],
 };
+
+/** Where a container is that a removal left, why, and the working copy that stays with it. */
+function containerStays({ at, holds, folder, gone }: KeptContainer): string {
+  if (!at) return m.devicesTerminalContainerUnknown({ folder });
+  const container = { name: at.name, app: RUNTIME_APPS[at.runtime] };
+  // What had come out went with that folder, so only the container has the work.
+  if (gone) return m.devicesTerminalContainerAlone(container);
+  const where = { ...container, folder };
+  return holds
+    ? m.devicesTerminalContainerHolds({ ...where, holds })
+    : m.devicesTerminalContainerUnread(where);
+}
 
 /**
  * What became of this user's Claude login as Firstmate let it go
@@ -440,7 +511,8 @@ function notFinished(paths: readonly string[]): string[] {
 export function macAsk(home: string, user: string, can?: DeviceAbility): string[] {
   const asks = `Infinitary on ${home} asks to add ${HERE.this}, as the user ${user}.`;
   // What the link's add form allowed (docs/devices.md, "Choosing what it can do").
-  if (can === "control") return [asks, m.devicesTerminalControlOnly({ here: HERE.this })];
+  if (can === "control")
+    return [asks, m.devicesTerminalControlOnly({ here: m.placeThisComputer() })];
   if (can === "work") return [asks, m.devicesTerminalWorkOnly(), RUNS_GIVEN];
   return [asks, RUNS_GIVEN];
 }
@@ -490,6 +562,20 @@ export function otherVersion(home: string, version: string, update: string | nul
     ...(update
       ? ["Update it with this line, then run this command again:", update]
       : [`Update it to version ${version}, then run this command again.`]),
+    NOTHING_CHANGED,
+  ];
+}
+
+/**
+ * The command on a Linux computer whose installed Infinitary would not tell
+ * its version, as in a container that keeps it from starting: it stops before
+ * anything, and names no update, since one starts no better. `said` is what
+ * that copy printed, when it printed anything.
+ */
+export function installedStartFailed(said: string | null): string[] {
+  return [
+    m.devicesTerminalInstalledStartFailed(),
+    ...(said ? [m.devicesTerminalInstalledSaid(), said] : []),
     NOTHING_CHANGED,
   ];
 }
@@ -639,9 +725,19 @@ function userInBackground(user: string, background: InBackground): string[] {
       return startupGuidance(background);
     case "failed":
       return notInBackground(`in Infinitary on ${HERE.this}`);
+    case "starting":
+    case "held":
+      return notStarted(onThisComputer(), background);
     case "none":
       return [];
   }
+}
+
+/** A Windows PC whose work no run has started yet, and one Windows holds back. */
+function notStarted(home: string, background: "starting" | "held"): string[] {
+  return background === "starting"
+    ? [m.devicesTerminalWorkStarting({ home })]
+    : [m.devicesTerminalWorkHeld({ home }), m.devicesTerminalWorkHeldNext()];
 }
 
 function notInBackground(where: string): string[] {
@@ -651,9 +747,13 @@ function notInBackground(where: string): string[] {
   ];
 }
 
+function onThisComputer(): string {
+  return `Infinitary on ${HERE.this}`;
+}
+
 /** The Mac where Firstmate lives, named once it has said its name. */
 export function homeLabel(place: HomePlace, name: string | null): string {
-  if (place.thisMac) return `Infinitary on ${HERE.this}`;
+  if (place.thisMac) return onThisComputer();
   if (name) return name;
   return place.overSsh
     ? `The ${COMPUTER.one} that set this one up over SSH`

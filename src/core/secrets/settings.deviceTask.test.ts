@@ -81,7 +81,7 @@ describe("an approving device's Allow for this task", () => {
         .up()
         .find((one) => one.id === card)
         ?.actions.map(({ label }) => label),
-    ).toEqual([SECRETS_WORDS.once, SECRETS_WORDS.deny, SECRETS_WORDS.always, SECRETS_WORDS.task]);
+    ).toEqual([SECRETS_WORDS.task, SECRETS_WORDS.once, SECRETS_WORDS.deny, SECRETS_WORDS.always]);
     const confirms = f.confirms();
     const signed = await signRows(f, key, [first.request], undefined, "task");
     const answer = await f.settings.decideRemotely(signed.input(card, []));
@@ -116,9 +116,9 @@ describe("an approving device's Allow for this task", () => {
     const card = cardOfUse(f);
     const drawn = f.up().find((one) => one.id === card);
     expect(drawn?.actions.map(({ label }) => label)).toEqual([
+      SECRETS_WORDS.task,
       SECRETS_WORDS.once,
       SECRETS_WORDS.deny,
-      SECRETS_WORDS.task,
     ]);
     // Pressed in this computer's own window it asks the system nothing and runs nothing.
     const confirms = f.confirms();
@@ -205,15 +205,15 @@ describe("an approving device's Allow for this task", () => {
 // real controller and protected owner: for every case below, one home
 // answers the use with its own window's button and another with a device's
 // signature for the same button; both must hold the same allowance (task,
-// computer, program by real path and digest, each secret's exact record) and
-// run the same later uses without a card.
+// computer, each secret's exact record) and run the same later uses without a
+// card.
 //
 // Bound: 2 answers (Allow for this task, Only this time) x 3 ways to run a
 // script (/bin/sh with it, /bin/bash with it, the script itself through its
 // #! line) x 3 secret sets ({release}, {deploy}, {release, deploy}) x whether
 // a saved Ask on release-key leaves the use ineligible: 36 cases, each
-// followed by 4 later uses (the same run, another script with the same
-// program, another program, another task).
+// followed by 4 later uses (the same run, another script, another program,
+// another task); since INF-15946 part 2 the allowance covers the first three.
 describe("a device's task yes grants exactly what the computer's own grants", () => {
   type Shape = "sh" | "bash" | "direct";
   const SHAPES: Shape[] = ["sh", "bash", "direct"];

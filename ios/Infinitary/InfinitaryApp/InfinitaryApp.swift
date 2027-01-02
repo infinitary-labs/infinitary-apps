@@ -32,6 +32,7 @@ import SwiftUI
     var body: some Scene {
         WindowGroup {
             PhoneView(model: model)
+                .onAppear { PhoneHoldProbe.shared?.start { model.propose($0); model.join() } }
                 // This device's own Theme (PhoneAppearance), set on the window so every sheet and the keyboard follow it.
                 .background(PhoneWindowLook(look: appearance.look, ownThemes: appearance.ownThemes))
                 .environment(appearance)
@@ -51,12 +52,17 @@ import SwiftUI
                     if let themes, let pin = model.connection?.mac.pin { appearance.heard(themes, from: pin) }
                 }
                 .onChange(of: model.keptPins) { _, pins in if let pins { appearance.kept(pins) } }
+                // INF-14053: a device that has not chosen its own crew grouping starts from the computer's, once.
+                .onChange(of: model.connection?.crewGrouping, initial: true) { _, grouping in appearance.heardCrewGrouping(grouping) }
         }
         .commands {
             CommandGroup(after: .textEditing) {
                 Button(PhoneMessages.phoneAppHideKeyboard(), action: dismissPhoneKeyboard).keyboardShortcut("k", modifiers: [.command, .shift])
             }
             PhoneFilterCommands()
+            PhoneReportCommands()
+            PhoneShareCommands()
+            CardCaptureCommands()
         }
     }
 }
@@ -68,15 +74,20 @@ import SwiftUI
 struct PhoneView: View {
     @Bindable var model: PhoneModel
     @State private var scanning = false
+    @State private var scanSeen: JoinText?
     @State private var pasting = false
     @State private var addressing = false
     @State private var linkText = ""
     /// INF-5265: the way in Your computer's Add another computer picked, opened once Settings has closed.
     @State private var addWay: PhoneAddWay?
+    /// The task whose record opens once Settings is away: a sheet asked for while another closes can be lost.
+    @State private var settingsTask: String?
     /// Settings while it shows, and where it was last asked to show: a panel's `point.openSettings` names a place,
     /// Settings' own button none, and Command-I and the reach line Your computer (`openSettings`).
     @State private var settings: PhoneSettingsOpening?
     @State private var filtering = false
+    /// Settings or Filter is up, until it has gone from the screen: `settings` and `filtering` clear as it starts to close.
+    @State private var sheetUp = false
     @State private var keyboardVisible = false
     /// The first screen's get-Infinitary link or sample row, while a keyboard rings it; nowhere until a key is pressed.
     @State private var firstScreenRing: String?
@@ -147,15 +158,17 @@ struct PhoneView: View {
                 model.removed ? nil : PhoneProjectFilterActions(offered: session.projectFilterShown, focused: session.projectFocus != nil,
                                                                open: { filtering = true }, clear: { session.savedProjectFocus = nil })
             })
-            .sheet(isPresented: $filtering) {
+            .sheet(isPresented: $filtering, onDismiss: sheetClosed) {
                 if let session = model.shown { PhoneFilterSheet(session: session) }
             }
-            .sheet(item: $settings, onDismiss: openAddWay) { opening in
+            .onChange(of: settings != nil || filtering) { _, up in if up { sheetUp = true } }
+            .sheet(item: $settings, onDismiss: settingsClosed) { opening in
                 if let session = model.shown {
                     PhoneSettingsSheet(session: session, request: opening.request, model: model,
                                        leave: { named in Task { await model.leave(named) } },
-                                       forget: { pin in model.forgetMac(pin) }, add: { way in addWay = way })
-                        .environment(model.secrets).environment(model.google).environment(model.settings).environment(model.pushes)
+                                       forget: { pin in model.forgetMac(pin) }, add: { way in addWay = way },
+                                       openTask: { id in settingsTask = id })
+                        .environment(model.secrets).environment(model.google).environment(model.subscriptions).environment(model.settings).environment(model.pushes)
                 }
             }
             .onPhoneKeyboard { up in keyboardVisible = up }
@@ -187,10 +200,12 @@ struct PhoneView: View {
             }) { item in
                 TailscaleSafariSheet(url: item.url)
             }
-            .sheet(isPresented: $scanning) {
+            .sheet(isPresented: $scanning, onDismiss: { scanSeen = nil }) {
                 NavigationStack {
                     CodeScanner(scanned: { value in scanning = false; model.propose(value) },
+                                seen: { scanSeen = $0 },
                                 failed: { words in scanning = false; model.problem = words })
+                        .overlay(alignment: .bottom) { ScanSeenLine(seen: scanSeen) }
                         .phoneTitle(PhoneMessages.phoneJoinScanTitle())
                         .toolbar { ToolbarItem(placement: .cancellationAction) { Button(PhoneMessages.phoneCommonCancel()) { scanning = false } } }
                 }
@@ -246,6 +261,17 @@ struct PhoneView: View {
     private func openSettings(_ place: PhoneSettingsRequest.Where = .list) {
         if settings == nil { settings = PhoneSettingsOpening(request: PhoneSettingsRequest(place: place)) }
         else { settings?.ask(place) }
+    }
+
+    private func sheetClosed() { sheetUp = settings != nil || filtering }
+
+    private func settingsClosed() {
+        sheetClosed()
+        if let task = settingsTask {
+            settingsTask = nil
+            model.shown?.raisedTaskID = task
+        }
+        openAddWay()
     }
 
     /// Opens the way in picked under Add another computer, once Settings has gone.
@@ -366,6 +392,7 @@ struct PhoneView: View {
 
     // INF-589 item 11: out of reach is said once, by the reach line under the bar; no strip repeats it.
     private func connected(_ session: ReadOnlySession) -> some View {
+        PhoneDraws.drew("app")
         // The sample hands no computer this phone's notifications, so every push site reads none for it.
         let pushes = session.isSample ? nil : model.pushes
         let tailscaleOffer: (@MainActor () -> Void)? = model.canOfferTailscaleForJoin ? { @MainActor in model.turnOnTailscaleForFailedJoin() } : nil
@@ -381,13 +408,16 @@ struct PhoneView: View {
             .environment(\.phoneTailscaleJoinOffer, tailscaleOffer)
             .environment(\.phoneTailscaleJoinRing, tailscaleRing)
         return workspace
+            .modifier(PhoneSubscriptionSteps(session: session, place: .home))
+            .environment(session.isSample ? nil : model.subscriptions)
             .environment(model.secrets)
             .environment(\.phoneOpenSettings) { place in openSettings(.place(place)) }
             .environment(\.phoneOpenComputer) { openSettings(.computer) }
             .environment(\.phoneOpenFilter) { filtering = true }
+            .environment(\.phoneCloseSheets) { settings = nil; filtering = false }
             .environment(\.phoneSentSession, session)
             .environment(\.phoneGlanceOpening, model.glanceOpening)
-            .environment(\.phonePushAsking, pushes?.asking == true)
+            .environment(\.phoneTasksCovered, pushes?.asking == true || sheetUp)
             // The sample's made-up work never reaches the Home Screen widgets, which keep saying no computer is joined.
             .background { if !session.isSample { PhoneGlanceWatch(session: session, writer: model.glance) } }
             .environment(\.phoneLeaveSample) { model.leaveSample() }
@@ -395,13 +425,23 @@ struct PhoneView: View {
             // INF-589 item 12: a soft tap when the computer comes back after it was lost.
             .sensoryFeedback(.phone, trigger: session.returns)
             .modifier(PhonePushAsk(pushes: pushes, computer: session.mac.name))
-            // INF-4794: a notification for a card that left the stage goes too, and one for a card seen anywhere.
-            .onChange(of: session.cards.filter { !session.hasSeen($0) }.map(\.id)) {
-                guard session.contact == "in-reach", let pushes else { return }
-                Task { await pushes.clear(stage: session.cards, seen: session.hasSeen, computer: session.mac.pin) }
-            }
+            .modifier(PhonePushClear(session: session, pushes: pushes))
     }
 
+}
+
+/// INF-4794: a notification for a card that left the stage goes too, and one for a card seen anywhere. A view of its own,
+/// so a card's arrival never runs the app's root again, whose fresh environment has every view under it checked again.
+private struct PhonePushClear: ViewModifier {
+    let session: ReadOnlySession
+    let pushes: PhonePushes?
+
+    func body(content: Content) -> some View {
+        content.onChange(of: session.cards.filter { !session.hasSeen($0) }.map(\.id)) {
+            guard session.contact == "in-reach", let pushes else { return }
+            Task { await pushes.clear(stage: session.cards, seen: session.hasSeen, computer: session.mac.pin) }
+        }
+    }
 }
 
 /// One showing of Settings, and where it was last asked to show; asking again keeps the showing and its id.

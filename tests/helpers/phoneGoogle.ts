@@ -1,8 +1,14 @@
+import { asAView } from "@core/askedFromAView";
 import type { Core } from "@core/index";
+import { SIGN_IN_RETURN } from "@core/signInReturns";
+import { NOTICE_ACCEPTED } from "@shared/integrations";
 import {
   type GoogleStandIn,
   OWN_CLIENT_ID,
   OWN_CLIENT_SECRET,
+  SECOND_ACCOUNT,
+  SECOND_CLIENT_ID,
+  SECOND_CLIENT_SECRET,
   startGoogleStandIn,
 } from "./googleStandIn";
 
@@ -58,6 +64,36 @@ export function phoneGoogleControls(core: Core, stand: GoogleStandIn) {
     return { address, other: other.toString() };
   };
   /**
+   * The computer signs in to Google itself, as the person's own client with
+   * every box ticked, before the phone opens Settings: how the `google`
+   * part's sign-in ends and where the `google-rows` part starts. It asks as
+   * a view does, since this home opens no page of its own; a phone shows
+   * only the pages it asked for.
+   */
+  const signIn = async (): Promise<{ account: string | null }> => {
+    await core.dispatch("inf:integrations:client", ["google", PHONE_GOOGLE_CLIENT_FILE]);
+    let opened = () => {};
+    const page = new Promise<void>((resolve) => {
+      opened = core.events.subscribe((channel) => {
+        if (channel === "inf:app:sign-in-page") resolve();
+      });
+    });
+    try {
+      const signedIn = asAView(
+        () => core.dispatch("inf:integrations:sign-in", ["google", NOTICE_ACCEPTED]),
+        { changes: [SIGN_IN_RETURN] },
+      );
+      await Promise.race([page, signedIn]);
+      const { address } = await approve();
+      const returned = await fetch(address);
+      if (!returned.ok) throw new Error(`The sign-in refused its return: ${returned.status}`);
+      await signedIn;
+    } finally {
+      opened();
+    }
+    return state();
+  };
+  /**
    * Who the computer is signed in to Google as, how many sign-in pages it
    * opened for its views, which client the newest asked Google for,
    * whether the computer keeps the person's own client, and that client's
@@ -65,6 +101,7 @@ export function phoneGoogleControls(core: Core, stand: GoogleStandIn) {
    */
   const state = async (): Promise<{
     account: string | null;
+    rows: { id: string; account: string | null }[];
     pages: number;
     client: string | null;
     kept: boolean;
@@ -77,6 +114,9 @@ export function phoneGoogleControls(core: Core, stand: GoogleStandIn) {
     const page = pages.at(-1);
     return {
       account: google?.account ?? null,
+      rows: view.integrations
+        .filter((integration) => integration.kind === "google")
+        .map((integration) => ({ id: integration.id, account: integration.account ?? null })),
       pages: pages.length,
       client: page ? new URL(page.url).searchParams.get("client_id") : null,
       kept: (google?.client ?? entry?.client)?.kept === true,
@@ -135,6 +175,24 @@ export function phoneGoogleControls(core: Core, stand: GoogleStandIn) {
     stand.knobs.lasts = drive ? testingLasts : undefined;
     return { grant: stand.knobs.consent.grant };
   };
+  /**
+   * INF-14501's approved plan, part 2: a second person signs in next on
+   * Google's page, with the Desktop client they made in their own Google
+   * Cloud project, whose file the phone's person pastes.
+   */
+  const secondAccount = (): { account: string; file: string } => {
+    stand.knobs.account = SECOND_ACCOUNT;
+    return {
+      account: SECOND_ACCOUNT,
+      file: JSON.stringify({
+        installed: {
+          client_id: SECOND_CLIENT_ID,
+          client_secret: SECOND_CLIENT_SECRET,
+          redirect_uris: ["http://localhost"],
+        },
+      }),
+    };
+  };
   return {
     /**
      * Answers one of the journey's requests, named by its method and path as
@@ -144,6 +202,8 @@ export function phoneGoogleControls(core: Core, stand: GoogleStandIn) {
       switch (request) {
         case "POST google-approve":
           return approve();
+        case "POST google-sign-in":
+          return signIn();
         case "GET google-state":
           return state();
         case "POST google-agent-refused":
@@ -158,6 +218,8 @@ export function phoneGoogleControls(core: Core, stand: GoogleStandIn) {
           return Promise.resolve(tickDrive(false));
         case "POST google-every-box":
           return Promise.resolve(tickDrive(true));
+        case "POST google-second-account":
+          return Promise.resolve(secondAccount());
         default:
           return Promise.resolve(undefined);
       }

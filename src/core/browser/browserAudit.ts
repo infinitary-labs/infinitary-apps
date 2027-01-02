@@ -3,6 +3,7 @@ import { createReadStream } from "node:fs";
 import { basename } from "node:path";
 import type { AuditBody } from "@shared/auditEvents";
 import type { HostDownloadOffer, HostDownloadTarget } from "../host";
+import type { SavedDownload } from "./evidenceFiles";
 
 /** Where a task browser's audit events go (docs/audit-stream.md): the computer's own sender. */
 export type BrowserAudit = (taskId: string, body: AuditBody) => void;
@@ -29,10 +30,11 @@ export function auditSender(options: {
 export function auditDownload(
   audit: (body: AuditBody) => void,
   offer: HostDownloadOffer,
-  saved: HostDownloadTarget | undefined,
+  saved: SavedDownload | undefined,
+  ownChrome = false,
 ): HostDownloadTarget | undefined {
   const file = saved ? basename(saved.path) : offer.name;
-  const at = { url: offer.url, file };
+  const at = { url: offer.url, file, ...(ownChrome ? { ownChrome: true as const } : {}) };
   audit({ name: "browser.download", phase: "start", ...at, bytes: offer.bytes });
   if (!saved) {
     audit({ name: "browser.download", phase: "end", ...at, bytes: 0, outcome: "not-saved" });
@@ -41,20 +43,23 @@ export function auditDownload(
   return {
     path: saved.path,
     done: (outcome) => {
-      saved.done(outcome);
+      const whole = saved.done(outcome);
       const ended = { name: "browser.download" as const, phase: "end" as const, ...at };
       if (outcome.state !== "completed") {
         audit({ ...ended, bytes: outcome.bytes, outcome: outcome.state });
         return;
       }
-      void sha256Of(saved.path).then((sha256) =>
-        audit({
-          ...ended,
-          bytes: outcome.bytes,
-          outcome: "completed",
-          ...(sha256 ? { sha256 } : {}),
-        }),
-      );
+      // The whole file, wherever it was kept, never a copy with a key hidden.
+      void whole
+        .then((path) => (path ? sha256Of(path) : undefined))
+        .then((sha256) =>
+          audit({
+            ...ended,
+            bytes: outcome.bytes,
+            outcome: "completed",
+            ...(sha256 ? { sha256 } : {}),
+          }),
+        );
     },
   };
 }

@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
+import { hostname } from "node:os";
 import { join } from "node:path";
-import { runIdentity } from "@core/helper/runAgent";
+import { type RunAlive, runIdentity, stillNames } from "@core/helper/runHolder";
+import { type MemoryStop, memoryStopWords, readMemoryStop } from "@core/memoryStop";
+import { LAST_RUN_FILE, type NotedRun, RUN_NOTE_FILE, readNotedRun } from "@core/runNote";
 import type { z } from "zod";
 import {
   lockHolder,
@@ -82,22 +85,19 @@ export type RunStatus = {
 
 /**
  * Read-only: no core, lock acquisition, migration, Keychain query, or file
- * creation. The note's run is read by the birth it keeps on Windows
- * (`runIdentity`), as the window's startup reads it (`commandHolding`), so a
+ * creation. The note's run is read as the window's startup reads it
+ * (`stillNames`, `commandHolding`), so a
  * program that took the number of a run that ended is not that run, and one
  * whose birth cannot be read is not known to be it; a folder whose lock
  * another process holds while its note names no run seen to be live is
  * unknown, never stopped or that run, so no window joins as if nothing ran
  * nor as its owner.
  */
-export function readRunStatus(
-  dataDir: string,
-  alive: (pid: number, birth?: string) => boolean | null = runIdentity,
-): RunStatus {
+export function readRunStatus(dataDir: string, alive: RunAlive = runIdentity): RunStatus {
   // Stop precedes marker: a concurrent clean stop writes history before removing the marker.
   let stop = readRecord(join(dataDir, RUN_LAST_STOP), RunStopSchema);
   const marker = readRecord(join(dataDir, RUN_MARKER), RunMarkerSchema);
-  const holder = lockHolder(dataDir);
+  const holder = lockHolder(dataDir, undefined, alive);
   const problems: string[] = [];
   if (stop.kind === "unreadable" || marker.kind === "unreadable")
     problems.push(STATUS_WORDS.unreadable);
@@ -107,17 +107,14 @@ export function readRunStatus(
   // it may be the one holding it. A lock nobody holds is the run gone, read or not.
   let unread = false;
   if (run) {
-    const holds = alive(run.pid, run.birth);
+    const holds = stillNames(join(dataDir, RUN_MARKER), run.pid, run.birth, alive);
     unread = holds === null && holder !== null;
     running = unread ? null : holds === true && (holder === undefined || holder === run.pid);
     // Pick up a stop written while the marker was being read.
     if (!running) stop = readRecord(join(dataDir, RUN_LAST_STOP), RunStopSchema);
   }
   if (!running && marker.kind !== "unreadable") {
-    if (
-      holder !== null &&
-      (holder === undefined || (holder !== run?.pid && alive(holder) !== false))
-    ) {
+    if (holder !== null && (holder === undefined || holder !== run?.pid)) {
       running = null;
       problems.push(STATUS_WORDS.otherProcess);
     }
@@ -154,7 +151,17 @@ export function readRunStatus(
   };
 }
 
-export function statusText(status: RunStatus): string {
+/** The run before the one working from the folder, a window's included, or the last one while none does. */
+export async function lastNotedRun(dataDir: string): Promise<NotedRun | undefined> {
+  const noted = await readNotedRun(join(dataDir, RUN_NOTE_FILE));
+  const live = noted && lockHolder(dataDir) === noted.pid;
+  return noted && !live ? noted : readNotedRun(join(dataDir, LAST_RUN_FILE));
+}
+
+/** The last run's stop for memory, as status reports it: ISO time and why (`MemoryStop`). */
+export type StatusMemoryStop = { pid: number; stoppedAt: string; by: MemoryStop["by"] };
+
+export function statusText(status: RunStatus & { memoryStop?: StatusMemoryStop | null }): string {
   const lines: string[] = [
     status.running === true
       ? STATUS_WORDS.running
@@ -162,7 +169,18 @@ export function statusText(status: RunStatus): string {
         ? STATUS_WORDS.stopped
         : STATUS_WORDS.unknown,
   ];
-  if (status.lastStop) lines.push(STATUS_WORDS.lastStop, ...status.lastStop.lines);
+  const memory = status.memoryStop;
+  // A stop on record from another run than the one memory ended came before it, and an unrecorded
+  // stop of that same run is the one memory explains.
+  const replaced =
+    memory && (status.lastStop?.pid !== memory.pid || status.lastStop.reason === "unrecorded");
+  const lastStop = replaced ? null : status.lastStop;
+  if (lastStop || memory)
+    lines.push(
+      STATUS_WORDS.lastStop,
+      ...(lastStop?.lines ?? []),
+      ...(memory ? [memoryStopWords(memory.by, hostname(), memory.stoppedAt)] : []),
+    );
   else lines.push(STATUS_WORDS.noStop);
   lines.push(...status.problems);
   const environment = status.environment;
@@ -179,14 +197,23 @@ export function statusText(status: RunStatus): string {
   return `${lines.join("\n")}\n`;
 }
 
-export function runStatusCommand(
+export async function runStatusCommand(
   args: readonly string[],
   dataDir: string,
-): { code: number; out: string; error: string } {
+  readStop: (run: NotedRun) => Promise<MemoryStop | undefined> = readMemoryStop,
+): Promise<{ code: number; out: string; error: string }> {
   if (args.length > 1 || (args.length === 1 && args[0] !== "--json")) {
     return { code: 2, out: "", error: `${STATUS_WORDS.usage.join("\n")}\n` };
   }
-  const status = readRunStatus(dataDir);
+  const last = await lastNotedRun(dataDir);
+  const stop = last && (await readStop(last));
+  const status = {
+    ...readRunStatus(dataDir),
+    memoryStop:
+      last && stop
+        ? { pid: last.pid, stoppedAt: new Date(stop.at).toISOString(), by: stop.by }
+        : null,
+  };
   return {
     code: status.running === null || status.problems.length > 0 ? 1 : 0,
     out: args[0] === "--json" ? `${JSON.stringify(status)}\n` : statusText(status),

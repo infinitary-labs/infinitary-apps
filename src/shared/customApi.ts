@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { allowanceReaderCommandSchema } from "./allowanceReader";
 import { HERE } from "./deviceNames";
+import { FACT_GAP } from "./factGap.ts";
 import { formatNumber } from "./i18n/format.ts";
 
 export const CUSTOM_TOKEN_FAILURE = {
@@ -63,12 +64,25 @@ export const customProtocolSchema = z.enum([
   "openai-responses",
   "anthropic-messages",
 ]);
+/** The API protocols' own names, as a person reads them. */
+export const CUSTOM_PROTOCOL_NAMES: Record<z.infer<typeof customProtocolSchema>, string> = {
+  // i18n-exempt: the API protocols' own names
+  "openai-completions": "Chat Completions",
+  // i18n-exempt: the API protocols' own names
+  "openai-responses": "Responses",
+  // i18n-exempt: the API protocols' own names
+  "anthropic-messages": "Anthropic Messages",
+};
 export const customCacheRetentionSchema = z.enum(["none", "short", "long"]);
-/** What a model with no capability profile may ask for: Messages may cache short, the rest not at all. */
+/**
+ * What a model with no capability profile may ask for. Short on Chat sends
+ * Claude's own cache marks, which only a server in front of Claude (or one
+ * that ignores them) takes, so it is offered and never a default.
+ */
 export function customUnprofiledRetentions(
   protocol: z.infer<typeof customProtocolSchema>,
 ): z.infer<typeof customCacheRetentionSchema>[] {
-  return protocol === "anthropic-messages" ? ["none", "short"] : ["none"];
+  return protocol === "openai-responses" ? ["none"] : ["none", "short"];
 }
 /**
  * Why a model line's Cache retention field turns options off, from the line's
@@ -77,6 +91,7 @@ export function customUnprofiledRetentions(
  */
 export type CustomCacheReason =
   | { kind: "needs-caching-profile" }
+  | { kind: "short-marks" }
   | { kind: "needs-long-profile" }
   | { kind: "profile-lacks"; off: ("short" | "long")[] };
 export function customCacheReason(
@@ -87,11 +102,15 @@ export function customCacheReason(
   const off = (["short", "long"] as const).filter((retention) => !offered.includes(retention));
   if (off.length === 0) return undefined;
   if (profileRetentions) return { kind: "profile-lacks", off };
-  return off.includes("short") ? { kind: "needs-caching-profile" } : { kind: "needs-long-profile" };
+  if (off.includes("short")) return { kind: "needs-caching-profile" };
+  return protocol === "openai-completions"
+    ? { kind: "short-marks" }
+    : { kind: "needs-long-profile" };
 }
 /**
  * A model saved without a cache setting: Claude's Messages format caches by
- * Pi's own default (short); the OpenAI formats stay off until a profile unlocks it.
+ * Pi's own default (short); the OpenAI formats stay off until the person or
+ * their connection file asks.
  */
 export function customDefaultCacheRetention(
   protocol: z.infer<typeof customProtocolSchema>,
@@ -244,11 +263,11 @@ export const CUSTOM_RESERVED_REQUEST_KEYS = [
   "prompt_cache_retention",
 ] as const;
 /**
- * Request keys the request policy removes from every request but a saved
- * connection may still hold: a connection file's sampling fields could set
- * them before they were reserved, and refusing them here would stop that saved
- * connection from loading. A connection file's reader drops them as it drops
- * the reserved keys.
+ * Request keys a saved connection may still hold in its sampling fields: a
+ * connection file could set them before they were reserved, and refusing them
+ * here would stop that saved connection from loading. The file's reader and
+ * `customPiModel` drop them from sampling fields; the request policy keeps the
+ * one Pi builds itself, except at no caching.
  */
 export const CUSTOM_REMOVED_REQUEST_KEYS = ["prompt_cache_options"] as const;
 const customRequestParamsSchema = z
@@ -289,6 +308,11 @@ export const customModelInputSchema = z.object({
    */
   name: z.string().trim().min(1).max(128).optional(),
   cost: customModelCostSchema.optional(),
+  /**
+   * Who serves the model, as the usage report names its provider
+   * (`reportedProviderName`); like the name, never part of its check.
+   */
+  providerName: z.string().trim().min(1).max(64).optional(),
   /**
    * What a connection file says the model reads. Absent (a typed line), the
    * check tries a picture; without `image`, it sends none and the model stays text-only.
@@ -420,9 +444,10 @@ type CustomModelLimits = Pick<z.infer<typeof customModelInputSchema>, "id" | "co
 const tokens = (count: number) => formatNumber(count);
 /** A model's limits in words. Zero or absent is unknown, never a measured limit. */
 export function customLimitsText(context?: number, output?: number): string {
-  if (context && output) return `${tokens(context)} context · ${tokens(output)} output tokens`;
-  if (context) return `${tokens(context)} context tokens · output limit unknown`;
-  if (output) return `${tokens(output)} output tokens · context limit unknown`;
+  if (context && output)
+    return `${tokens(context)} context${FACT_GAP}${tokens(output)} output tokens`;
+  if (context) return `${tokens(context)} context tokens${FACT_GAP}output limit unknown`;
+  if (output) return `${tokens(output)} output tokens${FACT_GAP}context limit unknown`;
   return "Limits unknown";
 }
 
@@ -552,6 +577,12 @@ export const customApiViewSchema = z.object({
        * request was refused with a 4xx, and answered without reasoning or cache.
        */
       settingsRefused: z.literal(true).optional(),
+      /**
+       * The server refused the cache marks a Chat line with no catalog profile
+       * sends: a check request was refused with a 4xx, and the same request
+       * without them was answered.
+       */
+      cacheRefused: z.literal(true).optional(),
       /** The check ran out of time at this reasoning level, after the ones before it passed. */
       timedOutAt: customCheckTimeoutSchema.optional(),
     }),
@@ -603,6 +634,18 @@ export type CustomApiAddress = z.infer<typeof customApiAddressSchema>;
 export const CUSTOM_API_PROVIDER_PREFIX = "fm-custom-";
 export function isCustomApiProvider(provider: string): boolean {
   return /^fm-custom-[a-f0-9]{16}$/.test(provider);
+}
+
+/**
+ * The provider the usage report names for a custom model (docs/usage-report.md):
+ * the name the person stated, else the company whose protocol the connection
+ * speaks, never the connection's own `fm-custom-` id.
+ */
+export function reportedProviderName(
+  protocol: z.infer<typeof customProtocolSchema>,
+  stated: string | undefined,
+): string {
+  return stated ?? (protocol === "anthropic-messages" ? "anthropic" : "openai");
 }
 
 export const CUSTOM_READS_PICTURES = "Reads pictures";

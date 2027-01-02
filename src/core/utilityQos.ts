@@ -7,19 +7,22 @@ import { hostPlatform } from "./platform";
  * shell jobs, deleting a retired worktree - runs below the UI.
  *
  * On macOS a child inherits the scheduling class of the thread that spawns
- * it, and the core spawns from Electron's main thread, which a Dock-launched
- * app runs at user-interactive QoS: the same band as the renderer and GPU
- * threads that draw the character. `taskpolicy -c utility` clamps the child,
+ * it, and the core spawns most of this from Electron's main thread, which a
+ * Dock-launched app runs at user-interactive QoS: the same band as the
+ * renderer and GPU threads that draw the character. `taskpolicy -c utility` clamps the child,
  * and everything it starts, to utility QoS, so it still gets every idle
  * core but yields to the drawing when they compete (character-jank scout,
  * fm3000-character-anim-jank-s1: spawn-time frame drops 19.6% -> 8.2% with
  * app-started CPU load clamped to utility). `taskpolicy` execs the program
  * in its own process, so the pid, signals, exit status and output are the
  * program's own. Elsewhere, and on a Mac without the tool, the command is
- * returned unchanged. A separate Mac that runs work draws no character, so
- * its crewmates' shell jobs run at its own priority there, while another
- * user's work on the home's own Mac keeps them below the UI
- * (`JobManagerOptions.belowUi`).
+ * returned unchanged. Crewmates' shell jobs and the app's own git come here
+ * through `atWorkPriority` (./workPriority.ts), which leaves them at the
+ * run's own priority on a separate Mac that runs work, and a batch pass's
+ * fetches and pushes everywhere: they have a time limit, and a busy Mac held
+ * them back past it here (`readRemote`, src/core/batches/stackReplay.ts). So
+ * does an approved change's first try, whose answer the captain waits for
+ * (`gitAtUsualPriority`, src/core/workspace/git.ts).
  */
 
 const TASKPOLICY = "/usr/sbin/taskpolicy";

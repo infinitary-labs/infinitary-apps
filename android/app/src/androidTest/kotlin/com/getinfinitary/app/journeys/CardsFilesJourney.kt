@@ -40,17 +40,17 @@ class CardsFilesJourney : TalkJourney() {
         requireThat(files.size == 5, "The answer note carries five files: $files")
         val digests = strings(fixture.getJSONArray("sha256"))
         val names = files.map { it.getString("name") }
-        val lines = files.map { "${it.getString("name")} · ${it.getString("size")}" }
+        val lines = files.map { "${it.getString("name")}\u2003${it.getString("size")}" }
         val toggle = By.res("card-files-toggle")
         reveal(toggle, "the files' Show all")
 
         // Folded: the first three in the crewmate's order, then the count of the other two.
         requireSoon("Folded, the card shows three rows") { rowLines() == lines.take(3) }
-        requireThat(wordsIn(reveal(By.res("card-files-count"), "the counting row")).startsWith("2 more files · "), "The counting row names the other two")
+        requireThat(wordsIn(reveal(By.res("card-files-count"), "the counting row")).startsWith("2 more files\u2003"), "The counting row names the other two")
         requireThat(wordsIn(reveal(toggle, "the files' Show all")) == "Show all", "The fold's toggle reads Show all")
         requireAbsent(By.text("Save all"), "The phone offers no Save all")
         appearances("card-files-folded", By.res("card-files"), "the card's file rows")
-        reveal(toggle, "the files' Show all").click()
+        reveal(toggle, "the files' Show all").tapWhenStill()
         requireSoon("Show all shows all five rows") { rowLines() == lines }
         requireThat(wordsIn(reveal(toggle, "the files' Show fewer")) == "Show fewer", "Opened, the toggle reads Show fewer")
 
@@ -62,11 +62,11 @@ class CardsFilesJourney : TalkJourney() {
         requireVisible(By.res("card-file-cancel"), "the survey's Cancel")
         requireThat(survey.hasObject(By.res("card-file-progress")), "The survey's row shows its progress")
         requireThat(copies().any { it.name == ".part" }, "A read writes into its part file: ${copies()}")
-        reveal(toggle, "the files' Show fewer").click()
+        reveal(toggle, "the files' Show fewer").tapWhenStill()
         requireSoon("The row still opening stays when the list folds") { rowNames() == names.take(3) + names[3] }
         requireThat(row(lines[3]).hasObject(By.res("card-file-cancel")), "The kept row keeps its Cancel")
         picture("card-file-reading")
-        reveal(By.res("card-file-cancel"), "the survey's Cancel").click()
+        reveal(By.res("card-file-cancel"), "the survey's Cancel").tapWhenStill()
         requireSoon("Cancelled, the row folds away") { rowLines() == lines.take(3) }
         home("release-card-action")
         noCopies("Cancel left the survey's part file")
@@ -76,7 +76,7 @@ class CardsFilesJourney : TalkJourney() {
         open(lines[1])
         home("card-action-held")
         requireSoon("The first piece waits in its part file") { copies().any { it.name == ".part" } }
-        row(lines[1]).findObject(By.res("card-file-cancel")).click()
+        row(lines[1]).findObject(By.res("card-file-cancel")).tapWhenStill()
         requireSoon("Cancel brings back the tide table's Open") { row(lines[1]).hasObject(By.res("card-file-open")) }
         noCopies("Cancel left the tide table's first piece while its second was held")
         home("release-card-action")
@@ -125,7 +125,7 @@ class CardsFilesJourney : TalkJourney() {
      */
     private fun rowLines(): List<String> {
         runCatching { cardScroller()?.scroll(Direction.UP, 4f) }
-        device.waitForIdle()
+        CardNodes.awaitSettled()
         val lines = shownRowLines().toMutableList()
         reveal(By.res("card-files-toggle"), "the files' toggle under the rows")
         for (line in shownRowLines()) if (line !in lines) lines += line
@@ -138,19 +138,19 @@ class CardsFilesJourney : TalkJourney() {
             .mapNotNull { row -> row.findObject(By.res("card-file-line"))?.let(::wordsIn) }
 
     /** The shown rows' file names: a row reading its file names its progress in place of the size. */
-    private fun rowNames(): List<String> = rowLines().map { it.substringBefore(" · ") }
+    private fun rowNames(): List<String> = rowLines().map { it.substringBefore("\u2003") }
 
     /** The row of the file this line names, by its name, which stays while the row reads. */
     private fun row(line: String): UiObject2 {
-        val name = line.substringBefore(" · ")
-        return device.findObjects(By.res("card-file-row")).firstOrNull { wordsIn(it.findObject(By.res("card-file-line"))).substringBefore(" · ") == name }
+        val name = line.substringBefore("\u2003")
+        return device.findObjects(By.res("card-file-row")).firstOrNull { wordsIn(it.findObject(By.res("card-file-line"))).substringBefore("\u2003") == name }
             ?: throw AssertionError("No row names $name\n${dump()}")
     }
 
     private fun open(line: String) {
         reveal(By.res("card-file-line").text(line), "the row $line")
         requireSoon("The row $line never offered Open") { row(line).findObject(By.res("card-file-open"))?.let { control(it).isEnabled } == true }
-        row(line).findObject(By.res("card-file-open")).click()
+        row(line).findObject(By.res("card-file-open")).tapWhenStill()
     }
 
     /** Another app's window shows the file, and the app's cache holds the copy under the file's name; answers the copy. */

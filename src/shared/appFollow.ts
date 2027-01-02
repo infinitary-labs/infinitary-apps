@@ -1,5 +1,6 @@
 import { z } from "zod";
 import * as m from "./i18n/messages.generated.ts";
+import type { UpdateInstallResult } from "./update.ts";
 
 /**
  * An Infinitary app open on another computer follows the home's version
@@ -82,6 +83,15 @@ export type AppFollowResult =
   | { ok: false; failed: string };
 
 /**
+ * How installing the followed version ended (`UpdateChecker.installFollowed`).
+ * `reopen`: only opening the app again gets past it, so no try by itself in
+ * this run is worth making.
+ */
+export type FollowedInstallResult =
+  | UpdateInstallResult
+  | { ok: false; problem: string; later?: undefined; reopen: true };
+
+/**
  * The live frame a home sends the app open on one computer for its row's
  * Update: catch up now and start again as soon as it has the version and no
  * words are left unsent there. An
@@ -116,7 +126,7 @@ export function appFollowWhy(reason: AppFollowReason, version: string): string {
 /**
  * What a Devices row says of an app catching up with this computer's
  * version (docs/devices.md, "Updating the app open there"), under its
- * version line.
+ * version line: on `failed`, with the app's own words when it said any.
  */
 export function appFollowLine(report: AppFollowReport): string {
   const { version } = report;
@@ -132,6 +142,8 @@ export function appFollowLine(report: AppFollowReport): string {
     case "cannot":
       return `${m.devicesAppCannot({ version })} ${appFollowWhy(report.reason ?? "installation", version)}`;
     case "failed":
-      return m.devicesAppFailed({ version });
+      return report.problem
+        ? `${m.devicesAppFailed({ version })} ${m.devicesAppCardSaid({ problem: report.problem })}`
+        : m.devicesAppFailed({ version });
   }
 }

@@ -21,7 +21,7 @@ import {
 import { regionShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
-import { sinceLastUser } from "./providerRequest";
+import { lateAnswers, sinceLastUser } from "./providerRequest";
 import {
   expectRecordBody,
   hideRecord,
@@ -58,6 +58,7 @@ import {
   expectEndedCard,
   expectNoCard,
   factsStrip,
+  mergeClosesOnRest,
   shownCard,
 } from "./stack";
 import { pressKey } from "./windowKeys";
@@ -162,17 +163,6 @@ function workingCopyBranches(repoDir: string): string[] {
 const mergedNumbers = (github: { merges: () => { number: number }[] }) =>
   github.merges().map((merge) => merge.number);
 
-/**
- * How many first mate steps answered the captain's merge prompt after its
- * tool's result came back: the settle's outcome reached the first mate.
- */
-const settleAnswers = (bodies: string[]) =>
-  bodies.filter((body) => {
-    if (!body.includes(FIRSTMATE_PERSONA)) return false;
-    const { user, results } = sinceLastUser(body);
-    return user.includes(MERGE_PROMPT) && results.length > 0;
-  }).length;
-
 test("a task merges a continuing pull request, then finishes with its own, and closes only on the finishing merge", async () => {
   const { page, github, repo, close } = await arrange("two-pulls");
   try {
@@ -204,7 +194,7 @@ test("a task merges a continuing pull request, then finishes with its own, and c
     const finish = shownCard(page, FINISH_CARD_TITLE);
     await expect(finish).toBeVisible({ timeout: 30_000 });
     const facts = factsStrip(cardBody(page, FINISH_CARD_TITLE));
-    await expect(facts.mergeLine).toHaveText(MERGE_CLOSES_WORDS.closes);
+    await expect(mergeClosesOnRest(cardBody(page, FINISH_CARD_TITLE))).toBeVisible();
     await expect(facts.change).toContainText(`#${OWN_PULL}`);
     await regionShot(finish, test.info().outputPath("finishing-card.png"));
 
@@ -280,7 +270,7 @@ test("a merge card whose finishing change is another branch's pull request merge
     const finish = shownCard(page, FINISH_CARD_TITLE);
     await expect(finish).toBeVisible({ timeout: 30_000 });
     const facts = factsStrip(cardBody(page, FINISH_CARD_TITLE));
-    await expect(facts.mergeLine).toHaveText(MERGE_CLOSES_WORDS.closes);
+    await expect(mergeClosesOnRest(cardBody(page, FINISH_CARD_TITLE))).toBeVisible();
     await expect(facts.change).toContainText(`#${RELEASE_PULL.number}`);
     const taskId = await cardTask(page, FINISH_CARD_TITLE);
     const branch = (await detail(page, taskId))?.repo?.branch;
@@ -348,14 +338,16 @@ test("a finishing card shown for one pull request merges that one once another i
     await expectNoCard(page, FINISH_CARD_TITLE);
     expect((await detail(page, taskId))?.closedReason ?? null).toBeNull();
 
+    // The release's own merge ends first: one still going refuses this one in place.
+    await expect.poll(() => continuedWakes(bodies()), { timeout: 30_000 }).toBeGreaterThan(0);
+
     // An unreadable remaining pull request (R8): the own pull request merged
     // on GitHub's page but cannot be read, so the first mate's merge closes
     // nothing.
     github.mergeByHand(OWN_PULL);
     github.setPullReadFailure(OWN_PULL, READ_FAILURE);
-    const before = settleAnswers(bodies());
     await send(page, MERGE_PROMPT);
-    await expect.poll(() => settleAnswers(bodies()), { timeout: 30_000 }).toBeGreaterThan(before);
+    await expect.poll(() => lateAnswers(bodies()).length, { timeout: 30_000 }).toBeGreaterThan(0);
     expect(await detail(page, taskId)).toMatchObject({ status: "active" });
     expect((await detail(page, taskId))?.closedReason ?? null).toBeNull();
     expect(workingCopyBranches(repo.repoDir)).toContain(branch);
@@ -439,9 +431,7 @@ test("the first mate's merge card on a published story merges at the published v
     await expectNoCard(page, STORY_MERGE_TITLE);
     const card = shownCard(page, FIRSTMATE_MERGE_CARD);
     await expect(card).toBeVisible({ timeout: 30_000 });
-    await expect(factsStrip(cardBody(page, FIRSTMATE_MERGE_CARD)).mergeLine).toHaveText(
-      MERGE_CLOSES_WORDS.closes,
-    );
+    await expect(mergeClosesOnRest(cardBody(page, FIRSTMATE_MERGE_CARD))).toBeVisible();
     expect(github.merges()).toEqual([]);
     await regionShot(card, test.info().outputPath("firstmate-merge-card.png"));
 

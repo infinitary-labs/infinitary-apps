@@ -10,6 +10,7 @@
  */
 import type { Card } from "@shared/cards";
 import { describe, expect, it, vi } from "vitest";
+import { carriedOut } from "../../../tests/helpers/firstmateHarness";
 import { firstmateSeat, toolsCrew } from "../../../tests/helpers/firstmateTools";
 import type { CoreServices } from "../coreServices";
 import { CaptainPlaces } from "../devices/captainPlaces";
@@ -62,7 +63,8 @@ async function said(tool: BoundTool, params: Record<string, unknown>): Promise<s
 
 describe("the first mate's settle_task reaches the close each mode names", () => {
   it("closes an internal step's answer as done, why answered", async () => {
-    const { tools, tasks } = await firstmateSeat();
+    const seat = await firstmateSeat();
+    const { tools, tasks } = seat;
     seedTask(tasks, {
       id: "meter-answer",
       title: "Explain the meter",
@@ -81,14 +83,16 @@ describe("the first mate's settle_task reaches the close each mode names", () =>
         mode: "done",
         why: "answered",
       }),
-    ).toContain('Closed SCR-1 "Explain the meter" as answered.');
+    ).toContain("SCR-1 is closing since");
+    expect(await carriedOut(seat)).toBeUndefined();
     expect(tasks.get("meter-answer")).toMatchObject({ status: "done", closedReason: "answered" });
   });
 
   // INF-3169 piece 2: a change with no working copy is no longer refused every
   // way; the one close records what it read, and merge-pr keeps its own refusal.
   it("closes a reported change done as finished, and answers merge-pr its own refusal", async () => {
-    const { tools, tasks } = await firstmateSeat();
+    const seat = await firstmateSeat();
+    const { tools, tasks } = seat;
     seedTask(tasks, {
       id: "meter-fix",
       title: "Fix the meter",
@@ -102,7 +106,7 @@ describe("the first mate's settle_task reaches the close each mode names", () =>
         closing_sentence: "The meter is fixed.",
       }),
     ).toBe(
-      "Cannot merge: task meter-fix does not deliver as a pull request; close it with settle_task land.",
+      "Cannot merge: task meter-fix does not deliver as a pull request; close it with infinitary-task-axi settle land.",
     );
     expect(tasks.get("meter-fix")?.status).toBe("active");
     expect(
@@ -113,8 +117,10 @@ describe("the first mate's settle_task reaches the close each mode names", () =>
         evidence: "The meter test passes.",
         closing_sentence: "The meter is fixed.",
       }),
-    ).toContain(
-      'Closed SCR-1 "Fix the meter" as finished. Result named by the first mate: The meter test passes.',
+    ).toContain("SCR-1 is closing since");
+    expect(await carriedOut(seat)).toBeUndefined();
+    expect(tasks.timeline("meter-fix").map(({ text }) => text)).toContain(
+      "finished: The meter test passes.",
     );
     expect(tasks.get("meter-fix")).toMatchObject({ status: "done", closedReason: "finished" });
   });
@@ -156,11 +162,12 @@ describe("the first mate reads and changes cards through its tools", () => {
       from: "firstmate",
       title: "The meter reads kWh",
       state: "open",
-      body: "<p>The meter reads kilowatt-hours.</p>",
-      messages: [],
+      body: "The meter reads kilowatt-hours.",
     });
-    expect(open).not.toHaveProperty("thread");
+    expect(open).not.toHaveProperty("messages");
     expect(open.waits_on).toEqual(expect.any(String));
+    const markup = { card: "card-fm-meter-plan", markup: true };
+    expect(await said(openWork, markup)).toBe("<p>The meter reads kilowatt-hours.</p>");
 
     await toolOf(tools, "close_card").run({ card_id: "card-fm-meter-plan", reason: "answered" });
     expect(JSON.parse(await said(openWork, { card: "card-fm-meter-plan" }))).toMatchObject({
@@ -168,8 +175,9 @@ describe("the first mate reads and changes cards through its tools", () => {
       state: "closed",
       from: "firstmate",
       title: "The meter reads kWh",
-      body: "<p>The meter reads kilowatt-hours.</p>",
+      body: "The meter reads kilowatt-hours.",
     });
+    expect(await said(openWork, markup)).toBe("<p>The meter reads kilowatt-hours.</p>");
 
     // A row the stack never loaded and nothing resolved: kept, with no ending.
     cardStore.upsert(savedNote("card-fm-unshown", "Never shown"));
@@ -181,7 +189,7 @@ describe("the first mate reads and changes cards through its tools", () => {
 
   // INF-10798: open_work served a card the stack held back as plain "open",
   // so the first mate pointed the captain to a card they could not see.
-  it("open_work names why the stack does not show a crewmate's card, on its index row and its read", async () => {
+  it("open_work names where a crewmate's card stands while the stack does not show it, on its index row and its read", async () => {
     const { tools, tasks, supervisor } = await firstmateSeat();
     seedTask(tasks, { id: "meter", title: "Fix the meter", status: "running" });
     const key = tasks.get("meter")?.key || "meter";
@@ -202,15 +210,20 @@ describe("the first mate reads and changes cards through its tools", () => {
     const row = (await said(openWork, { index: true }))
       .split("\n")
       .find((line) => line.includes(id));
-    expect(JSON.parse(row ?? "{}").off_stack).toContain(held);
+    expect(JSON.parse(row ?? "{}").place).toContain(held);
     expect(JSON.parse(await said(openWork, { card: id }))).toMatchObject({
       card_id: id,
       state: "open",
-      off_stack: expect.stringContaining(held),
+      place: expect.stringContaining(held),
     });
 
     supervisor.cards.closeOut({ kind: "crewmate", taskId: "meter" }, "report");
-    expect(JSON.parse(await said(openWork, { card: id }))).not.toHaveProperty("off_stack");
+    // A single card's read names its place on the stack too; the index leaves it out.
+    expect(JSON.parse(await said(openWork, { card: id })).place).toMatch(/^on_stack: /);
+    const shown = (await said(openWork, { index: true }))
+      .split("\n")
+      .find((line) => line.includes(id));
+    expect(JSON.parse(shown ?? "{}")).not.toHaveProperty("place");
   });
 
   it("update_task corrects a required action's words on its card under the same id", async () => {

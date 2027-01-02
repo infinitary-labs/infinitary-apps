@@ -1,45 +1,48 @@
-import type {
-  CardAction,
-  CardAnswer,
-  DropTaskReview,
-  HostEffect,
-  ShellEffect,
-  TaskLifecycleOp,
-  TaskMoveFrom,
-} from "@shared/cards";
+import type { CardAction, CardAnswer, HostEffect, ShellEffect, TaskMoveFrom } from "@shared/cards";
 import { softHoldWords } from "@shared/holds";
 import {
+  ALLOW_CLOUD_OP,
+  CLOUD_TO_COMPUTER_OP,
   FSEVENTSD_AUTO_OFF_OP,
   FSEVENTSD_AUTO_RESTART_OP,
   FSEVENTSD_RESTART_OP,
+  INTERRUPT_FIRSTMATE_OP,
+  KEEP_SANDBOX_OP,
+  LEAVE_SANDBOX_OP,
 } from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
-import { said, saidLine } from "@shared/i18n/said";
+import { type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import { slotSchema } from "@shared/modelSlots";
 import { TASK_CARD_VIA } from "@shared/provenance";
+import { isUnstartedWork } from "@shared/recordBarRule";
 import {
   closeDoneClosedRefusal,
   closeDoneMissingRefusal,
   closeDoneNotStartedRefusal,
 } from "@shared/recordCloseDone";
 import {
-  DROP_REVIEW_STALE,
+  DROP_WORDS,
   dropIneligibleRefusal,
   dropMissingRefusal,
   dropStartedRefusal,
 } from "@shared/recordDrop";
 import { assignedToFirstmate } from "@shared/routingPolicy";
+import { CHANGE_SETTING_OP, isDirectionPress } from "@shared/settingPress";
+import type { DropTaskReview, TaskLifecycleOp } from "@shared/taskLifecycleOps";
 import type { BacklogStart } from "@shared/taskQueue";
 import {
   queueMissingRefusal,
   queueStartedBacklogRefusal,
   queueStartedRefusal,
 } from "@shared/taskQueue";
-import { type CrewStop, isUnstartedWork } from "@shared/tasks";
-import { TERMINAL_STEP_OP } from "@shared/terminalStep";
+import type { CrewStop } from "@shared/tasks";
+import { TERMINAL_HERE_OP, TERMINAL_STEP_OP } from "@shared/terminalStep";
+import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
+import { startQueueWait } from "../tasks/startQueueWait";
+import { liveGate } from "../tasks/taskHolds";
 import { TaskService } from "../tasks/taskService";
 import { QUEUED_GO_LINE } from "../tasks/taskStarts";
 import type { TerminalStepRefusal, TerminalSteps } from "../terminalStep/terminalSteps";
@@ -48,34 +51,53 @@ import { cardQuestionHolds, unreadFirstmateChoices } from "./cardHeldStart";
 import type { CrewCore } from "./crewCore";
 import type { InterruptSource } from "./crewRuntime";
 import type { PluginConsentHandler, ProjectSetupHandler } from "./crewSupervisorOptions";
+import type { DirectionCards } from "./directionCards";
 import { stallCardId } from "./idleLadder";
+import { folderGone, folderGoneText } from "./missingFolder";
 import { awaitsGo } from "./readyGo";
 import { crewRefusedOf } from "./refusedAccounts";
 import { REQUIRED_ACTION_TERMINAL } from "./requiredActionCard";
+import { type ParkedFacts, parkedFacts } from "./restartTold";
+import type { SettingPressCards } from "./settingPressCards";
 import { describeStatus } from "./settleService";
-import { planUnfiledWake } from "./startWakes";
+import { planUnfiledWake, REOPENED_PLAN_FIRST } from "./startWakes";
+import { refusedWrite } from "./unsavedWrites";
+import type { ChoiceSource } from "./voiceClickOnly";
+import { chainHead } from "./waitOwner";
 
 function startWaitRefusal(
   record: TaskRecord,
   handle: string,
   blockers: TaskRecord[],
   audience: "tool" | "captain",
+  backlog = false,
+  head?: TaskRecord,
 ): string {
   const named = blockers.map(
     (blocker) =>
       `${blocker.key || blocker.id} "${blocker.title}"${blocker.status === "dropped" ? " (dropped)" : ""}`,
   );
-  const waits = `Cannot start ${handle} now: it waits on ${named.join(", ")}.`;
-  if (audience !== "tool") return waits;
+  const direct = `Cannot start ${handle} now: it waits on ${named.join(", ")}.`;
+  if (audience !== "tool") return direct;
+  // The chain's head (`chainHead`): work further down that the wait above
+  // reaches, whose own move ends every wait behind it.
+  const waits =
+    head && !blockers.some((blocker) => blocker.id === head.id)
+      ? `${direct} That work waits in turn; the end of the chain is ${head.key || head.id} "${head.title}", which is ${describeStatus(head)}: its move ends every wait behind it, so give that task its move rather than this one.`
+      : direct;
   const plural = (list: TaskRecord[]) => (list.length === 1 ? "" : "s");
   const dead = blockers.filter((blocker) => blocker.status === "dropped");
+  if (dead.length === 0 && backlog) {
+    // i18n-exempt: served to the first mate's start tools, never shown to a person
+    return `${waits} It waits in the backlog, so nothing starts it by itself: when that work closes done you are told, and ${seatTool("update_task")} start_now with reason naming that close starts it. When only part of that work gives what it needs, split that part into its own task; remove a wait with ${seatTool("link_tasks")} remove only when it names the wrong task. Dropping a blocker never clears its wait.`;
+  }
   if (dead.length === 0) {
-    return `${waits} It starts when that work closes, or on batched pull requests when the work it builds on is approved to merge, unless its needs_merge names that work. When only part of that work gives what it needs, split that part into its own task or fold this task into it; remove a wait with link_tasks remove only when it names the wrong task. Dropping a blocker never clears its wait. ${softHoldWords("start-waits", "firstmate")}`;
+    return `${waits} It starts when that work closes, or on batched pull requests when the work it builds on is approved to merge, unless its needs_merge names that work. When only part of that work gives what it needs, split that part into its own task or fold this task into it; remove a wait with ${seatTool("link_tasks")} remove only when it names the wrong task. Dropping a blocker never clears its wait. ${inSeatCommands(softHoldWords("start-waits", "firstmate"))}`;
   }
   const key = record.key || record.id;
   const edges = dead.map((blocker) => `blocks ${blocker.key || blocker.id} -> ${key}`).join(", ");
   const rest = dead.length < blockers.length ? "; it can start once the rest is done" : "";
-  return `${waits} Dropped work never clears a wait: remove the dead edge${plural(dead)} ${edges} with link_tasks remove${rest}.`;
+  return `${waits} Dropped work never clears a wait: remove the dead edge${plural(dead)} ${edges} with ${seatTool("link_tasks")} remove${rest}.`;
 }
 
 /**
@@ -88,15 +110,38 @@ function tagWaitRefusal(handle: string, audience: "tool" | "captain"): string {
   return `Cannot start ${handle} now: its moment is a tag, and it starts once one of its project's tags, matching its moment_tag when one is set, holds all the merged work it waits on, which Infinitary looks for every few minutes. Work that waits on nothing merged never reaches a tag.`;
 }
 
-/** The one line a Start puts before what waited on a started task's lane in the backlog. */
-export function backlogLeftLine(actor: "captain" | "firstmate", basis?: BacklogStart): string {
+/**
+ * The one line a Start puts before what waited on a started task's lane in
+ * the backlog. It says why the task was parked whether or not its
+ * conversation is new, since the reason is on the record alone and can hold
+ * a limit the start does not lift (#3666).
+ */
+export function backlogLeftLine(
+  actor: "captain" | "firstmate",
+  basis?: BacklogStart,
+  saved: readonly { id: string; title: string }[] = [],
+  parked: ParkedFacts = {},
+): string {
   // i18n-exempt: served to the crewmate's model, never shown to a person
   const on = !basis
     ? ""
     : "words" in basis
       ? `, citing the captain: "${basis.words.trim()}"`
       : ` because ${basis.reason.trim().replace(/[.!?]+$/, "")}`;
-  return `This task left the backlog: ${actor === "captain" ? "the captain" : "the first mate"} started it again${on}. Carry on from where you stopped, with anything that waited on this task while it was there.`;
+  const why = parked.reason
+    ? ` Its move there, by ${parked.reason.who}, gave this reason: "${parked.reason.words}". This start ends the wait, not a limit that reason puts on the work, such as keeping it unpublished, which holds until the captain's or the first mate's words lift it.`
+    : "";
+  // i18n-exempt: served to the crewmate's model, never shown to a person
+  const goal = parked.goal
+    ? ` Its goal was edited since you last started; it now reads: "${parked.goal}".`
+    : "";
+  if (saved.length > 0) {
+    const cards = saved.map((card) => `"${card.title}" (${card.id})`).join(", ");
+    // i18n-exempt: served to the crewmate's model, never shown to a person
+    return `The captain saved this plan, and it is open again: ${actor === "captain" ? "the captain" : "the first mate"} reopened it${on}. Its card ${cards} is back in front of the captain as they left it, with their earlier picks unsent. Nothing is approved and nothing is built; anything they wrote with the save is below.${why}${goal} ${REOPENED_PLAN_FIRST}: the code the plan touches, the default branch and related tasks. When something changed what the plan says, revise that same card under its id: say what changed first, keep every question whose meaning holds under the same name and option values so their picks stay, and end in the same choices. When nothing did, leave the card as it is and end your turn.`;
+  }
+  // i18n-exempt: served to the crewmate's model, never shown to a person
+  return `This task left the backlog: ${actor === "captain" ? "the captain" : "the first mate"} started it again${on}.${why}${goal} Carry on from where you stopped, with anything that waited on this task while it was there.`;
 }
 
 /**
@@ -192,11 +237,13 @@ export class HostOps {
   checkFseventsdPress(
     card: { id: string; author: string },
     effect: HostEffect,
-    source: "chrome" | "frame",
+    source: ChoiceSource,
   ): void {
     const restart = effect.op === FSEVENTSD_RESTART_OP || effect.op === FSEVENTSD_AUTO_RESTART_OP;
     if (!restart && effect.op !== FSEVENTSD_AUTO_OFF_OP) return;
-    if (source !== "chrome" || card.author !== "host" || effect.arg !== card.id)
+    // A call's voice may press it after its read-back and the captain's yes:
+    // the Mac's own administrator prompt still asks before anything runs.
+    if (source === "frame" || card.author !== "host" || effect.arg !== card.id)
       throw new CardChoiceUnavailableError("undeclared");
     if (restart) this.checkFseventsd(card.id, effect.op === FSEVENTSD_AUTO_RESTART_OP);
     else this.checkFseventsdOff(card.id);
@@ -215,6 +262,36 @@ export class HostOps {
     this.fseventsdOff.check(id);
   }
 
+  private settingPress: Pick<SettingPressCards, "check" | "start"> | undefined;
+
+  setSettingPress(handler: Pick<SettingPressCards, "check" | "start">): void {
+    this.settingPress = handler;
+  }
+
+  private directionCards: Pick<DirectionCards, "check" | "start"> | undefined;
+
+  setDirectionCards(handler: Pick<DirectionCards, "check" | "start">): void {
+    this.directionCards = handler;
+  }
+
+  /**
+   * A setting's or a standing direction's card changes it only from the
+   * captain's own press on the app's card: never a body's script or a call's
+   * voice, nor a card another author wrote.
+   */
+  checkSettingPress(
+    card: { id: string; author: string },
+    effect: HostEffect,
+    source: ChoiceSource,
+    answers: readonly CardAnswer[] | undefined,
+  ): void {
+    if (effect.op !== CHANGE_SETTING_OP) return;
+    const owner = isDirectionPress(effect.arg) ? this.directionCards : this.settingPress;
+    if (source !== "chrome" || card.author !== "host" || !owner)
+      throw new CardChoiceUnavailableError("undeclared");
+    owner.check(effect.arg, card.id, answers);
+  }
+
   private terminalSteps: Pick<TerminalSteps, "check" | "start"> | undefined;
 
   /** Run in Terminal on a step's card (docs/required-actions.md, "A step that runs in your terminal"). */
@@ -230,10 +307,11 @@ export class HostOps {
    */
   checkTerminalStep(
     chosen: CardAction,
-    source: "chrome" | "frame",
+    source: ChoiceSource,
     cardTaskId: string | undefined,
   ): void {
     if (chosen.effect?.kind !== "host" || chosen.effect.op !== TERMINAL_STEP_OP) return;
+    // Only the captain's own click runs a step in their terminal; a call's voice never does (`clickOnlyForVoice`).
     if (source !== "chrome" || chosen.id !== REQUIRED_ACTION_TERMINAL)
       throw new CardChoiceUnavailableError("undeclared");
     const refusal: TerminalStepRefusal | undefined = this.terminalSteps
@@ -276,6 +354,21 @@ export class HostOps {
       case FSEVENTSD_AUTO_OFF_OP:
         void this.fseventsdOff?.start(effect.arg);
         return {};
+      case ALLOW_CLOUD_OP:
+        this.core.starts.cloud.allow(effect.arg ?? "");
+        return {};
+      case CLOUD_TO_COMPUTER_OP:
+        this.core.starts.cloud.runOnComputer(effect.arg ?? "");
+        return {};
+      case LEAVE_SANDBOX_OP:
+      case KEEP_SANDBOX_OP: {
+        const { arg = "" } = effect;
+        const { sandbox } = this.core;
+        void (effect.op === LEAVE_SANDBOX_OP ? sandbox.move(arg) : sandbox.keep(arg)).catch(
+          (caught: unknown) => this.reportCardEffectFailure(arg, caught),
+        );
+        return {};
+      }
       case "secrets-decision":
         // A use card's rows are read off the click's answers (docs/secrets.md, "Uses that wait together").
         if (effect.arg) void this.secretsDecision?.(effect.arg, answers);
@@ -286,6 +379,10 @@ export class HostOps {
         return {};
       case "turn-on-event-screen":
         this.eventScreen?.(effect.arg);
+        return {};
+      case CHANGE_SETTING_OP:
+        if (isDirectionPress(effect.arg)) void this.directionCards?.start(effect.arg, answers);
+        else void this.settingPress?.start(effect.arg);
         return {};
       case "answer-run-card":
         // Answered in `CardActions`, which holds the clicked card's offer.
@@ -303,8 +400,14 @@ export class HostOps {
       case TERMINAL_STEP_OP:
         void this.terminalSteps?.start(effect.arg);
         return {};
+      // Run here opens in the window that pressed it and never comes as a choice (`CardActions`).
+      case TERMINAL_HERE_OP:
+        return {};
       case "retry-firstmate":
         this.core.hooks().retryConverse();
+        return {};
+      case INTERRUPT_FIRSTMATE_OP:
+        if (effect.arg) this.core.hooks().interruptTurn?.(effect.arg);
         return {};
       case "move-flagship":
         if (effect.arg) this.core.hooks().moveFlagship?.(effect.arg);
@@ -580,6 +683,8 @@ export class HostOps {
       }
       case "start-task":
         return this.startOnRequest(taskId, TASK_CARD_VIA, panel);
+      case "start-anyway":
+        return this.startAnyway(taskId, panel);
       case "continue-task":
         return this.continueStuckTask(taskId, TASK_CARD_VIA, panel);
       case "stop-task":
@@ -593,23 +698,24 @@ export class HostOps {
    * press passes every soft hold, so only the real limits refuse it; a
    * refusal is text for the record's inline line.
    */
-  async closeDoneFromRecord(taskId: string): Promise<{ ok: boolean; text: string }> {
+  async closeDoneFromRecord(taskId: string): Promise<{ ok: boolean; text: string; said?: Said }> {
     const record = this.core.options.tasks.get(taskId);
     const key = record?.key || taskId;
-    if (!record) return { ok: false, text: closeDoneMissingRefusal(key) };
+    if (!record) return { ok: false, ...closeDoneMissingRefusal(key) };
     if (record.status === "done" || record.status === "dropped")
-      return { ok: false, text: closeDoneClosedRefusal(key) };
+      return { ok: false, ...closeDoneClosedRefusal(key) };
     if (record.kind !== "work" || record.status !== "active")
-      return { ok: false, text: closeDoneNotStartedRefusal(key) };
+      return { ok: false, ...closeDoneNotStartedRefusal(key) };
     const done = await this.core.settling.done.close(taskId, { fromRecord: true });
-    return { ok: done.ok, text: done.text };
+    return { ok: done.ok, text: done.text, ...(done.said ? { said: done.said } : {}) };
   }
 
   /**
    * Drop task on started work: the captain's own drop, by the one drop's
    * rules (`TaskDrop`), which stops its crewmate and keeps a copy of its
    * unfinished work. A real limit answers at once; anything the drop says
-   * after its reads reaches the feed.
+   * after its reads reaches the feed. A close the disk refuses is tried
+   * again on every pass (`UnsavedWrites`), since its crewmate is gone by then.
    */
   private dropStarted(
     taskId: string,
@@ -628,8 +734,19 @@ export class HostOps {
       .drop(taskId, input)
       .then((result) => {
         if (!result.ok) this.reportCardEffectFailure(taskId, new Error(result.text));
+        else this.forgetPendingStart(taskId);
       })
-      .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught));
+      .catch((caught: unknown) => {
+        // Dropping a closed task again would remove the copy it kept, so only an open one is tried again.
+        const record = this.core.options.tasks.get(taskId);
+        if (!refusedWrite(caught) || !record || TaskService.isClosed(record))
+          return this.reportCardEffectFailure(taskId, caught);
+        const write = () => {
+          const now = this.core.options.tasks.get(taskId);
+          if (now && !TaskService.isClosed(now)) this.dropStarted(taskId, via, panel);
+        };
+        this.core.unsaved.hold(taskId, { what: "close", write });
+      });
     return undefined;
   }
 
@@ -647,7 +764,7 @@ export class HostOps {
     const record = this.core.options.tasks.get(taskId);
     const key = record?.key || taskId;
     if (!record) return dropMissingRefusal(key);
-    if (!review) return DROP_REVIEW_STALE;
+    if (!review) return DROP_WORDS.stale;
     if (this.starting.has(taskId) || this.pendingStarts.has(taskId) || this.core.tasks.has(taskId))
       return dropStartedRefusal(key);
     if (!isUnstartedWork(record) || record.worktreeDir || record.assignee != null)
@@ -760,8 +877,25 @@ export class HostOps {
     this.core.intake.graphChanged();
     return {
       ok: true,
-      text: `Moved ${handle} back to the backlog: its turn stops and its work stays. Nothing wakes it until update_task start_now or the captain's Start.`,
+      text: `Moved ${handle} back to the backlog: its turn stops and its work stays. Nothing wakes it until ${seatTool("update_task")} start_now or the captain's Start.`,
     };
+  }
+
+  /**
+   * The captain saved a plan (`PutOffs.keep`, which moved its task to the
+   * backlog in the write that kept the put-off): what that move leaves to
+   * do. `stops` ends the turn a click found running; a crewmate that saved
+   * it on the captain's words is in its own turn, which is left to end.
+   */
+  planSaved(taskId: string, stops?: InterruptSource): void {
+    this.core.facts.revokeSends(taskId);
+    this.core.ladder.withdrawStallCard(taskId);
+    if (stops)
+      void this.core.sessions.interruptCrewmate(taskId, "interrupt", stops).catch((caught) => {
+        console.warn("[crew] saving the plan could not stop the turn:", caught);
+      });
+    this.core.facts.broadcastCrewCounts();
+    this.core.intake.graphChanged();
   }
 
   /**
@@ -812,6 +946,27 @@ export class HostOps {
     };
   }
 
+  /** A started task with no crewmate and no saved conversation, which a Start opens a new one for. */
+  startsUnsaved(record: TaskRecord): boolean {
+    return TaskService.opensUnsaved(record) && !this.core.tasks.has(record.id);
+  }
+
+  /** Start on such a task (#1083): it opens a new conversation and reads what waits on its lane. */
+  async startUnsaved(record: TaskRecord, handle: string): Promise<string> {
+    // i18n-exempt: served to the first mate's start tools; the captain's Start reads nothing back
+    if (this.core.facts.laneHeld(record.id))
+      return `${handle} opens a new conversation once what holds its messages ends.`;
+    try {
+      const opened = await this.core.sessions.resumeTask(record.id, "lane-resume");
+      this.core.turns.carryOn(opened);
+    } catch (caught) {
+      // i18n-exempt: served to the first mate's start tools; the captain's Start reads nothing back
+      return `Could not start ${handle}: ${caught instanceof Error ? caught.message : String(caught)}`;
+    }
+    // i18n-exempt: served to the first mate's start tools; the captain's Start reads nothing back
+    return `Started ${handle}. Its crewmate carries on in a new conversation.`;
+  }
+
   /**
    * Start on a started task in the backlog (INF-2062): it leaves the
    * backlog, and its crewmate hears everything that waited on its lane,
@@ -827,34 +982,39 @@ export class HostOps {
     basis?: BacklogStart,
   ): string {
     // The crash hold keeps the lane's rows back, so the left line waits too.
-    const crashHeld = this.core.options.inbox.stuck(record.id)?.crashes !== undefined;
+    const crashHeld = this.core.options.inbox.holds.stuck(record.id)?.crashes !== undefined;
+    // Read before the task leaves: a plan is saved only while it waits there.
+    const saved = this.core.cards.putOffs.savedOn(record.id);
+    // Read before the leaving is recorded, which ends the stay it describes.
+    const parked = parkedFacts(this.core.options.tasks, record);
     const left = this.core.options.tasks.starts.leaveBacklog(record.id, {
       actor,
       ...(from ? { via: from } : {}),
       ...(panel ? { panel } : {}),
       crashHeld,
       ...(basis ? { basis } : {}),
+      savedPlan: saved.length > 0,
     });
     if (!left) return `${handle} is not in the backlog.`;
+    // The card is up before its crewmate wakes, so a revision finds it open.
+    for (const card of saved) this.core.cards.putOffs.raiseCard(card.id);
     // Words its computer refused after Not now go with this Start, which asks the person there again,
     // once that Not now has ended (`CrewFacts.waitForYes`).
     this.core.facts.startedAfterYesWait(record.id);
     this.core.steer.announceReach(record.id);
-    const line = this.core.options.inbox.enqueue(record.id, backlogLeftLine(actor, basis));
+    const line = this.core.options.inbox.enqueue(
+      record.id,
+      backlogLeftLine(actor, basis, saved, parked),
+    );
     this.core.facts.admit(record.id, line);
     const task = this.core.tasks.get(record.id);
     if (task?.session && !task.turn.closing) {
       this.core.turns.deliverPendingToTask(task);
     } else {
       const now = this.core.options.tasks.get(record.id);
-      if (
-        now &&
-        TaskService.isResumable(now) &&
-        now.sessionFile &&
-        !this.core.facts.laneHeld(record.id)
-      )
+      if (now && TaskService.canOpen(now) && !this.core.facts.laneHeld(record.id))
         void this.core.sessions
-          .resumeTask(record.id)
+          .resumeTask(record.id, "lane-resume")
           .then((resumed) => this.core.turns.deliverPendingToTask(resumed))
           .catch(() => {
             // The row is durable; the tick sweep retries the resume.
@@ -865,6 +1025,9 @@ export class HostOps {
     if (crashHeld)
       // i18n-exempt: served to the first mate's start tools; the captain's Start reads nothing back
       return `${handle} left the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`;
+    if (saved.length > 0)
+      // i18n-exempt: served to the first mate's start tools; the captain's Start reads nothing back
+      return `Reopened the saved plan ${handle}: its card is back in front of the captain with their earlier picks, and its crewmate checks what changed since. Nothing is approved and nothing builds until they choose on it; put up no card of your own for it.`;
     return `Started ${handle} again from the backlog. Its crewmate carries on in the same conversation.`;
   }
 
@@ -879,6 +1042,19 @@ export class HostOps {
     audience: "tool" | "captain",
     handle = `${record.key || record.id} "${record.title}"`,
   ): string | undefined {
+    const graph = this.core.options.tasks.graph;
+    const backlog = record.status === "active" && record.backlogSince != null;
+    const waits = () => graph.requestedStartHolds(record, audience);
+    if (backlog) {
+      // Reopening a saved plan builds nothing, so what the plan waits on holds none of it.
+      if (this.core.cards.putOffs.savedOn(record.id).length > 0) return undefined;
+      const { blockers } = waits();
+      if (blockers.length)
+        return startWaitRefusal(record, handle, blockers, audience, true, chainHead(graph, record));
+      return folderGone(record, this.core.options.tasks)
+        ? folderGoneText(record, audience)
+        : undefined;
+    }
     if (
       record.status === "open" &&
       assignedToFirstmate(record) &&
@@ -887,9 +1063,13 @@ export class HostOps {
       return audience === "captain"
         ? m.taskStartWithFirstmate({ task: handle })
         : // i18n-exempt: served to the first mate's start tools, never shown to a person
-          `${handle} is assigned to you and was handed to you already; no crewmate starts on it. ${FIRSTMATE_TASK_CLOSE_WORDS}`;
+          `${handle} is assigned to you and was handed to you already; no crewmate starts on it. ${inSeatCommands(FIRSTMATE_TASK_CLOSE_WORDS)}`;
+    if (this.startsUnsaved(record))
+      return folderGone(record, this.core.options.tasks)
+        ? folderGoneText(record, audience)
+        : undefined;
     if (record.status !== "open" || record.kind !== "work") {
-      return `Cannot start ${handle} now: it is ${describeStatus(record)}, not queued work.${record.status === "dropped" ? (audience === "tool" ? " On the captain’s request, use update_task start_again to create a replacement." : " Use Start again on its record to create a replacement.") : ""}`;
+      return `Cannot start ${handle} now: it is ${describeStatus(record)}, not queued work.${record.status === "dropped" ? (audience === "tool" ? ` On the captain’s request, use ${seatTool("update_task")} start_again to create a replacement.` : " Use Start again on its record to create a replacement.") : ""}`;
     }
     // The Firstmate finishes a pending Start; nobody else starts it twice.
     const awaitsFirstmate = audience === "tool" && this.pendingStarts.has(record.id);
@@ -898,12 +1078,10 @@ export class HostOps {
       (this.core.options.tasks.starts.startAttemptOf(record.id) && !awaitsFirstmate)
     )
       return `${handle} is already starting.`;
-    const blockers = this.core.options.tasks.graph
-      .blockers(record.id)
-      .filter((blocker) => !TaskService.blockerCleared(blocker));
-    if (blockers.length > 0) return startWaitRefusal(record, handle, blockers, audience);
-    if (!this.core.options.tasks.graph.tagStartable(record))
-      return tagWaitRefusal(handle, audience);
+    const { blockers, holds } = waits();
+    if (blockers.length)
+      return startWaitRefusal(record, handle, blockers, audience, false, chainHead(graph, record));
+    if (holds.some((hold) => hold.reason === "tag")) return tagWaitRefusal(handle, audience);
     return undefined;
   }
 
@@ -958,7 +1136,9 @@ export class HostOps {
     // about the task, or the answer is unread, it stays queued, asked nothing.
     if (this.cardQuestionHolds(record.id)) return true;
     const cannot = hooks.firstmateCannotAnswer();
-    if (cannot) {
+    // A saved plan's build never starts whole, as `askFirstmateFirst` says.
+    const savedPlan = this.unfiledPlanOf(record);
+    if (cannot && !savedPlan) {
       this.sayStartedAsIs(record.id, cannot);
       return false;
     }
@@ -966,7 +1146,7 @@ export class HostOps {
     // ask, and the task follows the ready query from here, as start_now's
     // start does: the sweep's gate cases start it whatever its policy or
     // waits say, so a hold would never hold and the ask would repeat.
-    if (record.gate) this.core.options.tasks.placement.setGate(record.id, null);
+    if (liveGate(record)) this.core.options.tasks.placement.setGate(record.id, null);
     if (record.startPolicy !== "when-ready")
       this.core.options.tasks.updateFields(record.id, { startPolicy: "when-ready" }, "host");
     const waits = this.unfinishedWaits(record.id);
@@ -977,6 +1157,9 @@ export class HostOps {
           task: { id: record.id, key: record.key || record.id, title: record.title },
           at: this.core.now(),
           waits,
+          ...(savedPlan
+            ? { savedPlan: { id: savedPlan.id, key: savedPlan.key, title: savedPlan.title } }
+            : {}),
         },
       },
       "agent",
@@ -1017,7 +1200,7 @@ export class HostOps {
   private stillReady(taskId: string, asked: { waits: string[] }): boolean {
     const record = this.core.options.tasks.get(taskId);
     if (record?.status !== "open" || record.kind !== "work") return false;
-    if (record.startPolicy !== "when-ready" || record.gate) return false;
+    if (record.startPolicy !== "when-ready" || liveGate(record)) return false;
     if (this.unfinishedWaits(taskId).some((wait) => !asked.waits.includes(wait))) return false;
     return !this.cardQuestionHolds(taskId);
   }
@@ -1093,38 +1276,48 @@ export class HostOps {
     return true;
   }
 
-  private sayStartedAsIs(taskId: string, why: string): void {
-    const text = `started without applying your standing directions: ${why}`;
+  private sayStartedAsIs(taskId: string, why: string | SaidPart): void {
+    const line = saidLine(said("recordNoteCrewStartedAsIs", { why }));
     // The first start's go is this line; a later Start only says it.
     if (!this.core.options.tasks.starts.hadGo(taskId))
-      this.core.options.tasks.starts.recordGo(taskId, "as-is", { text }, true);
-    else this.core.options.tasks.note(taskId, text, { news: true });
+      this.core.options.tasks.starts.recordGo(taskId, "as-is", line, true);
+    else this.core.options.tasks.note(taskId, line.said, { news: true });
   }
 
-  private startPendingAsIs(taskId: string, why: string): void {
+  private startPendingAsIs(taskId: string, why: string | SaidPart): void {
     const pending = this.pendingStarts.get(taskId);
     if (!pending) return;
     this.pendingStarts.delete(taskId);
     this.core.options.tasks.starts.clearStartAttempt(taskId);
-    if (pending.ready) {
-      // The Firstmate's hold stands; anything else starts as the sweep would have.
-      if (!this.stillReady(taskId, pending.ready)) return;
+    // A task dropped before the first mate read its Start is not started.
+    const record = this.core.options.tasks.get(taskId);
+    if (!record || this.core.options.tasks.isClosed(record)) return;
+    // The Firstmate's hold stands; anything else starts as the sweep would have.
+    if (pending.ready && !this.stillReady(taskId, pending.ready)) return;
+    const plan = this.unfiledPlanOf(record);
+    if (pending.ready && !plan) {
       this.sayStartedAsIs(taskId, why);
       void this.core.starts.dispatchQueuedTask(taskId).catch((caught: unknown) => {
         console.warn("[crew] a queued start without its go failed:", caught);
       });
       return;
     }
-    const record = this.core.options.tasks.get(taskId);
-    const plan = record ? this.unfiledPlanOf(record) : undefined;
-    if (record && plan) {
+    if (plan) {
+      // Left when-ready, every sweep would ask for its go again.
+      if (pending.ready)
+        this.core.options.tasks.updateFields(taskId, { startPolicy: "on-request" }, "host");
       // Approve and build after a missed start_plan files nothing else either: one reminder, no build.
       const offer = plan.delivery?.requiredActionOffer;
       this.core.hooks().notifyOp(
         planUnfiledWake(plan, {
           parts: (offer?.chain?.parts ?? []).map((part) => part.title),
           steps: (offer?.actions ?? []).map((step) => step.title),
-          savedBuild: { id: record.id, key: record.key || record.id, title: record.title },
+          savedBuild: {
+            id: record.id,
+            key: record.key || record.id,
+            title: record.title,
+            ...(pending.ready ? { timed: true as const } : {}),
+          },
         }),
         "agent",
         plan.id,
@@ -1162,10 +1355,10 @@ export class HostOps {
       this.startPendingAsIs(
         taskId,
         outcome === "clean"
-          ? "your first mate finished its turn without starting it"
+          ? saidPart("recordNoteCrewWhyFirstmateFinishedTurn")
           : outcome === "failed"
-            ? "your first mate's turn failed"
-            : "your first mate's turn broke",
+            ? saidPart("recordNoteCrewWhyFirstmateTurnFailed")
+            : saidPart("recordNoteCrewWhyFirstmateTurnBroke"),
       );
     }
     return handled;
@@ -1174,13 +1367,26 @@ export class HostOps {
   /**
    * After a quit, the wake rows on the Firstmate's lane are the saved copy of
    * each pending Start: the task shows Starting again, and a Start whose row
-   * is gone begins as it is. Run on the shared tick.
+   * is gone begins as it is. So does one asked just before the first mate
+   * could no longer answer, whose row no turn has: it would otherwise wait
+   * for the pause to end. Run on the shared tick.
    */
   resumePendingStarts(): void {
     this.restoreSavedStarts();
+    const { inbox, tasks } = this.core.options;
+    const cannot = this.core.hooks().firstmateCannotAnswer?.();
     for (const [taskId, pending] of [...this.pendingStarts]) {
-      if (this.core.options.inbox.get(pending.rowId)) continue;
-      this.startPendingAsIs(taskId, "your first mate's request for it was lost");
+      const row = inbox.get(pending.rowId);
+      if (!row) {
+        this.startPendingAsIs(taskId, saidPart("recordNoteCrewWhyFirstmateRequestLost"));
+        continue;
+      }
+      if (!cannot || row.deliveredAt !== null) continue;
+      const record = tasks.get(taskId);
+      // A saved plan's build never starts whole, as `askFirstmateFirst` says.
+      if (record && this.unfiledPlanOf(record)) continue;
+      inbox.ack([pending.rowId]);
+      this.startPendingAsIs(taskId, cannot);
     }
   }
 
@@ -1239,7 +1445,11 @@ export class HostOps {
     panel?: string,
   ): string | undefined {
     const record = this.core.options.tasks.get(taskId);
-    if (record?.status === "active" && record.backlogSince != null) {
+    if (
+      record?.status === "active" &&
+      record.backlogSince != null &&
+      !folderGone(record, this.core.options.tasks)
+    ) {
       this.startFromBacklog(record, "captain", from, panel);
       return undefined;
     }
@@ -1254,13 +1464,43 @@ export class HostOps {
       this.core.options.broadcastEvent({ type: "firstmate_note", text: already, taskId });
       return already;
     }
-    this.starting.add(taskId);
-    void this.core.starts
-      .startQueuedNow(taskId, {
+    this.runStart(taskId, () =>
+      this.core.starts.startQueuedNow(taskId, {
         audience: "captain",
         ...(from ? { from } : {}),
         ...(panel ? { panel } : {}),
-      })
+      }),
+    );
+    return undefined;
+  }
+
+  /**
+   * The captain's Start now on a task that waits for a computer with room
+   * (docs/task-board.md, "Start now on a task that waits for room"). The
+   * wait is read again here: a press on a wait that has since changed
+   * starts nothing, since what it asked no longer holds.
+   */
+  private startAnyway(taskId: string, panel?: string): string | undefined {
+    const { tasks } = this.core.options;
+    const record = tasks.get(taskId);
+    if (!record) return queueMissingRefusal(taskId);
+    const refused = this.startRefusal(record, "captain");
+    if (refused) return refused;
+    if (this.starting.has(taskId) || !startQueueWait(tasks, record)?.startNow)
+      return m.taskMoveNoRoomWait();
+    this.runStart(taskId, () =>
+      this.core.starts.startAnyway(record, {
+        from: TASK_CARD_VIA,
+        ...(panel ? { panel } : {}),
+      }),
+    );
+    return undefined;
+  }
+
+  /** Runs an accepted start, marked starting before its first await; one that began no crewmate says why in the feed. */
+  private runStart(taskId: string, start: () => Promise<string>): void {
+    this.starting.add(taskId);
+    void start()
       .finally(() => {
         this.starting.delete(taskId);
       })
@@ -1274,7 +1514,6 @@ export class HostOps {
         this.core.options.broadcastEvent({ type: "firstmate_note", text: result, taskId });
       })
       .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught));
-    return undefined;
   }
 
   /**
@@ -1290,11 +1529,12 @@ export class HostOps {
     from: "card" | typeof TASK_CARD_VIA,
     panel?: string,
   ): string | undefined {
-    if (this.core.options.inbox.stuck(taskId)?.crashes !== undefined) return m.taskMoveCrashHeld();
+    if (this.core.options.inbox.holds.stuck(taskId)?.crashes !== undefined)
+      return m.taskMoveCrashHeld();
     void this.core.steer
       .steerCrewmate(
         taskId,
-        this.core.ladder.nudgeFor(taskId),
+        this.core.ladder.rungs.nudgeFor(taskId),
         "captain",
         from === "card"
           ? { via: "card", cardId: stallCardId(taskId) }

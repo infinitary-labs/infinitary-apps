@@ -131,10 +131,10 @@ internal fun TakeOverSection(home: PhoneHome, computer: String, standbys: List<P
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(6.dp).background(if (offer?.canTakeOver == true) palette.accent else palette.warning, CircleShape))
                     Spacer(Modifier.size(PhoneTheme.space2))
-                    Text(standby.name, style = PhoneFonts.headline, color = palette.text)
+                    Text(standby.name, style = PhoneFonts.headline.ownDirectionFromLeading(), color = palette.text)
                 }
                 for ((text, newer) in lines(state, offer?.homeName ?: computer)) {
-                    Text(text, style = if (newer) PhoneFonts.micro else PhoneFonts.callout, color = if (newer) palette.warning else palette.secondary)
+                    Text(text, style = if (newer) PhoneFonts.caption else PhoneFonts.callout, color = if (newer) palette.warning else palette.secondary)
                 }
                 (said[standby.deviceId] ?: offer?.asked?.takeIf { it.state != PhoneTakeOverOffer.Asked.Running }?.text)?.let {
                     Text(it, style = PhoneFonts.callout, color = palette.text, modifier = Modifier.testTag("take-over-said"))

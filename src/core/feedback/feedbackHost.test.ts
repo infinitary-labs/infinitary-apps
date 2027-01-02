@@ -1,3 +1,4 @@
+import type { TimelineEntry } from "@shared/timeline";
 import { describe, expect, it } from "vitest";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import { diagnosticsLines } from "./diagnostics";
@@ -83,6 +84,33 @@ describe("the facts the home reads for a report", () => {
     expect(JSON.stringify(facts)).not.toContain("harbor-ledger");
   });
 
+  // INF-25134: nothing typed or shown in a step's terminal reaches a feedback report.
+  it("carries a terminal step's entries by kind, never its command or what it wrote", () => {
+    const record = {
+      id: "task-2",
+      key: "INF-813",
+      kind: "captain",
+      status: "open",
+      createdAt: 0,
+      delivery: {
+        captainAction: { action: { terminal: { command: "harbor-command", on: ["this-mac"] } } },
+      },
+    } as unknown as TaskRecord;
+    const wrote = {
+      at: 60_000,
+      summary: "harbor-output",
+      quiet: false,
+      content: { kind: "card-message", words: "harbor-typed" },
+    } as unknown as TimelineEntry;
+    const facts = homeFeedbackHost({
+      ...deps(),
+      task: () => record,
+      timeline: () => [wrote],
+    }).diagnostics("INF-813");
+    expect(facts).toMatchObject({ task: { steps: [{ minute: 1, kind: "card-message" }] } });
+    expect(JSON.stringify(facts)).not.toContain("harbor-");
+  });
+
   // The captain's choice on INF-7426's review: a report says how this computer's background first
   // mate last started on a Mac, as typed facts with no job name, path or launchd answer.
   it("carries the latest Mac start of the background first mate as typed facts", () => {
@@ -99,5 +127,47 @@ describe("the facts the home reads for a report", () => {
 
   it("names a kernel's version as the kernel's where the system's own is unknown", () => {
     expect(systemVersion("linux")).toMatch(/^kernel \d/);
+  });
+});
+
+/**
+ * Intent: outside report #517. A Custom API connection's providerId is its own
+ * app-generated identity, so a report names it by its kind (docs/feedback.md,
+ * "model connections by provider kind"), and the guard holds its chosen name
+ * and identity as connection names. The row is a saved vault account's shape
+ * from the reproduction lab.
+ */
+describe("a Custom API connection in a report (#517)", () => {
+  const custom = {
+    providerId: "fm-custom-0315b0e8f9e9cb34",
+    label: "Acme team gateway",
+  };
+  const host = () =>
+    homeFeedbackHost({
+      ...deps(),
+      models: () => [{ providerId: "anthropic-claude", label: "Claude" }, custom],
+    });
+
+  it("names the connection by its kind, never its identity", () => {
+    const facts = host().diagnostics();
+    if ("unknownTask" in facts) throw new Error("a report about no task names none");
+    const lines = diagnosticsLines(facts);
+    expect(lines).toContain("- Model connections: anthropic-claude, custom API");
+    expect(lines.join("\n")).not.toContain("fm-custom-0315b0e8f9e9cb34");
+  });
+
+  it("refuses words naming the connection's chosen name or identity", async () => {
+    const held = await host().held();
+    expect(guardMatches("It stops after I connected Acme team gateway.", held)).toContainEqual({
+      kind: "connection name",
+      text: "Acme team gateway",
+    });
+    expect(
+      guardMatches("It stops after I connected fm-custom-0315b0e8f9e9cb34.", held),
+    ).toContainEqual({
+      kind: "connection name",
+      text: "fm-custom-0315b0e8f9e9cb34",
+    });
+    expect(guardMatches("It stops after I connected Claude.", held)).toEqual([]);
   });
 });

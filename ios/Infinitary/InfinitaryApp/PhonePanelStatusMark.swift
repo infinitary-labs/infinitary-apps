@@ -5,6 +5,7 @@ import SwiftUI
 enum PhonePanelStatusPress: Equatable {
     case retry
     case update
+    case allow
     case askFirstmate
     case askAgain(integration: String, action: String)
 
@@ -12,6 +13,7 @@ enum PhonePanelStatusPress: Equatable {
         switch self {
         case .retry: "\(panel)/retry"
         case .update: "\(panel)/update"
+        case .allow: "\(panel)/allow"
         case .askFirstmate: "\(panel)/ask-firstmate"
         case .askAgain(let integration, let action): "\(panel)/ask-again/\(integration)/\(action)"
         }
@@ -61,6 +63,7 @@ struct PhonePanelStatusMark: View {
         case .failing(let rows): PhoneMessages.panelMarkFailing(time: since(rows.first?.since ?? ""))
         case .asking(let asks): PhoneMessages.panelMarkAsking(place: asks.first?.place ?? "")
         case .paused: PhoneMessages.panelMarkPaused()
+        case .more: PhoneMessages.panelMarkMore()
         case .declined(let asks): PhoneMessages.panelMarkDeclined(place: asks.first?.place ?? "")
         }
     }
@@ -93,7 +96,7 @@ private struct PhonePanelStatusDetails: View {
             .padding(PhoneTheme.space4)
             .frame(width: 320, alignment: .leading)
         }
-        .accessibilityLabel(PhoneMessages.panelMarkDetails(title: panel.title))
+        .accessibilityLabel(PhoneMessages.panelMarkDetails(title: panel.shownTitle))
     }
 
     @ViewBuilder private func content(_ section: PhonePanelStatus) -> some View {
@@ -129,8 +132,11 @@ private struct PhonePanelStatusDetails: View {
             }
         case .paused(let asked):
             words(PhoneMessages.panelBackgroundPaused())
-            Button(PhoneMessages.panelBackgroundUpdate()) { press(.update) }
+            Button { press(.update) } label: { Text(PhoneMessages.panelBackgroundUpdate()).phoneWorking(pressing(.update)) }
                 .buttonStyle(PhoneChoiceStyle(.secondary)).disabled(asked || pressing(.update))
+        case .more(let project):
+            words(PhoneMessages.panelAsksMore(project: project))
+            button(PhoneMessages.panelAllow(), .allow)
         }
     }
 
@@ -139,7 +145,7 @@ private struct PhonePanelStatusDetails: View {
     }
 
     private func button(_ label: String, _ what: PhonePanelStatusPress) -> some View {
-        Button(label) { press(what) }.buttonStyle(PhoneChoiceStyle(.secondary)).disabled(pressing(what))
+        Button { press(what) } label: { Text(label).phoneWorking(pressing(what)) }.buttonStyle(PhoneChoiceStyle(.secondary)).disabled(pressing(what))
             .accessibilityIdentifier(what.key("panel-status-\(panel.id)"))
     }
 

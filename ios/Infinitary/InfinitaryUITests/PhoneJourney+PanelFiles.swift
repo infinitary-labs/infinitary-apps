@@ -40,7 +40,7 @@ extension PhoneJourney {
         _ = try await home("card-action-held")
         let waitingLine = strip.staticTexts["panel-file-waiting"]
         XCTAssertTrue(waitingLine.waitForPresence(timeout: 20), app.debugDescription)
-        XCTAssertEqual(waitingLine.label, "Waiting for your computer")
+        XCTAssertEqual(waitingLine.label, "Waiting for Test Mac mini")
         XCTAssertTrue(cancel.exists && !line.exists, app.debugDescription)
         reveal(strip)
         picture("panel-file-waiting")
@@ -57,7 +57,7 @@ extension PhoneJourney {
         _ = try await home("card-action-held")
         XCTAssertTrue(cancel.waitForPresence(timeout: 20), app.debugDescription)
         XCTAssertTrue(strip.progressIndicators["panel-file-progress"].exists, app.debugDescription)
-        XCTAssertEqual(line.label, "\(name) · 1.0 MB of 1.2 MB")
+        XCTAssertEqual(line.label, "\(name), 1.0 MB of 1.2 MB")
         let waiting = try await copies()
         XCTAssertTrue(waiting.contains { $0.hasSuffix("/.part") }, "The first piece waits in its part file")
         reveal(strip)
@@ -78,7 +78,7 @@ extension PhoneJourney {
         let failure = strip.staticTexts["panel-file-failure"]
         XCTAssertTrue(failure.waitForPresence(timeout: 20), app.debugDescription)
         XCTAssertEqual(failure.label, refusal)
-        XCTAssertEqual(line.label, "\(name) · 1.2 MB")
+        XCTAssertEqual(line.label, "\(name), 1.2 MB")
         XCTAssertFalse(viewerClose.exists, "A refused read opened its file")
         reveal(strip)
         picture("panel-file-refused")
@@ -116,7 +116,7 @@ extension PhoneJourney {
         tapOnPhone(cardShow, repeatDiscarded: false)
         _ = try await home("card-action-held")
         XCTAssertTrue(cancel.waitForPresence(timeout: 20), app.debugDescription)
-        XCTAssertEqual(line.label, "\(name) · 1.0 MB of 1.2 MB")
+        XCTAssertEqual(line.label, "\(name), 1.0 MB of 1.2 MB")
         reveal(shelf)
         // Both appearances: the release note's hero pair is cut from them, a card whose page holds only its Show.
         try await appearances("panel-card-file-reading", showing: shelf)
@@ -137,17 +137,17 @@ extension PhoneJourney {
     private func shareAndCloseViewer(_ viewerClose: XCUIElement) async throws {
         let share = app.buttons["Share"].firstMatch
         XCTAssertTrue(share.waitForPresence(timeout: 10), app.debugDescription)
-        tapOnPhone(share)
+        tapOnPhone(whereSteady: share, in: app)
         let sheet = app.otherElements["ActivityListView"]
         XCTAssertTrue(sheet.waitForPresence(timeout: 20), "Share brought up no share sheet\n\(app.debugDescription)")
         picture("panel-file-share")
-        // As in `testCardFiles`: the iPhone's sheet has its own close just above its list; the iPad's popover goes at a
-        // tap on the left of the page, where the popover under Share never reaches.
+        // As in `testCardFiles`: a sheet with a close of its own just above its list goes at that, and a popover at a
+        // drag on the left of the page, where the popover never reaches and the page, at its top, stays put.
         let header = sheet.frame.minY - 120...sheet.frame.minY
         let sheetClose = app.buttons.matching(NSPredicate(format: "label ==[c] 'close'")).allElementsBoundByIndex
             .first { header.contains($0.frame.minY) && $0.frame.maxX > sheet.frame.minX }
         if let sheetClose { tapOnPhone(sheetClose) } else {
-            tapOnPhone(app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)))
+            dragOutsidePopoverOnPhone(app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)))
         }
         XCTAssertTrue(sheet.waitForAbsence(timeout: 10), app.debugDescription)
         tapOnPhone(viewerClose)

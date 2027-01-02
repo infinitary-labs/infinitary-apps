@@ -1,9 +1,18 @@
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { LOCAL_DOOR_FOLDER } from "../shared/connection";
 import { PHONE_DOOR_FOLDER } from "../shared/phoneLink";
 
 /** The personal workspace's fleet-root name; the repo registry refuses it for anything else. */
 export const PERSONAL_WORKSPACE_NAME = "personal";
+
+/**
+ * Where a task browser's download that holds a key stays whole for the
+ * captain, in the task's evidence folder (docs/task-browser.md, "A key in a
+ * download"). Inside that folder it crosses with the task when the task
+ * moves to another computer: a site shows many keys once, so a lost
+ * original could not be had again.
+ */
+export const HELD_DOWNLOADS_DIR = ".held-downloads";
 
 /**
  * Every app-scoped location under Electron's userData dir. Pi is pointed
@@ -40,11 +49,19 @@ export type AppPaths = {
    */
   webSignInsDir: string;
   /**
+   * Computer use on this computer (docs/computer-use.md): the tool's one copy
+   * and its state, and the record of which task holds which app, written only
+   * by `ComputerUse`.
+   */
+  computerUseDir: string;
+  /**
    * The captain's private sites list for task browsers on every computer
    * (docs/task-browser.md, "Private sites"): one 0600 file, written only by
    * `PrivateSites`.
    */
   privateSitesFile: string;
+  /** What the person chose about their own Chrome on this computer (`OwnChromeHere`). */
+  ownChromeFile: string;
   /**
    * The freeze recorder's bounded record (docs/freeze-recorder.md): one
    * JSON line per main thread stall, written only by its watchdog thread.
@@ -68,20 +85,53 @@ export type AppPaths = {
    */
   memoryRecordPath: string;
   /**
+   * The slow waits of a window that shows another computer's first mate
+   * (docs/freeze-recorder.md, "A window's own waits"): one JSON line per
+   * wait, written only by the window's own watcher thread; never sent.
+   */
+  windowWaitsPath: string;
+  /**
    * The panels' log (docs/personal-panels.md, "The panel log"): every line a
    * panel's code logs or prints and the host's own lines about panels,
    * appended only by `PanelLog`, moved aside to `panels.old.log` past its
    * bound.
    */
   panelLogPath: string;
+  /**
+   * The voice log (docs/architecture.md section 8, "Where speech runs"):
+   * where this computer transcribes and what it read to decide, and each
+   * failure of the speech library, the voice helper or a request. Never
+   * audio or words; appended only by the main process's `PanelLog` for it,
+   * moved aside to `voice.old.log` past its bound; never sent.
+   */
+  voiceLogPath: string;
   /** Each Claude sign-in renewal on this computer, newest last (`claudeRenewalRecord.ts`); never sent. */
   claudeRenewalRecordPath: string;
+  /** Each failed try at a direct Mac copy's update on this computer, newest last (`macUpdateFailures.ts`); never sent. */
+  updateFailureRecordPath: string;
+  /** The call traces on the first mate's computer (`callTrace.ts`), kept a week; never sent. */
+  callTracesDir: string;
+  /**
+   * What Hear it played (docs/live-voice/hear-it.md): one file of a voice
+   * reading the app's own line for each voice and pace, written only by
+   * `VoiceSamples`, so hearing one again costs nothing.
+   */
+  voiceSamplesDir: string;
   /**
    * The task channel's keys (docs/axi-commands.md, "The channel"): 0700,
    * one 0600 file per task granted a command, emptied each time the app
    * opens and closes the channel, written only by `AxiChannel`.
    */
   taskChannelDir: string;
+  /**
+   * The app's git endpoint (docs/forge.md, "Crew git through the app"):
+   * 0700, its keys in `keys/` (one 0600 file per task, emptied at each
+   * open) and `created.json`, the branches each open task created through
+   * it, written only by `GitEndpoint`.
+   */
+  gitEndpointDir: string;
+  /** What a push into a folder is received with, beside the system's own git settings; written only by `workspace/receiverSettings.ts`. */
+  receiverSettingsPath: string;
   /**
    * The phone's door (docs/devices.md, "A phone that joins by its address"):
    * 0700, its loopback address and key in two 0600 files, emptied each time
@@ -122,6 +172,8 @@ export type AppPaths = {
    * the worktrees area, so parking and taking one are renames.
    */
   worktreePoolDir: string;
+  /** Same volume as the worktrees area, since a clone cannot cross disks (`workspace/worktreeSeeds.ts`). */
+  worktreeSeedsDir: string;
   /**
    * The app-owned fleet root: the canonical home/index for every managed
    * repo. Clone/init create real directories here; adopt links an in-place
@@ -156,6 +208,12 @@ export type AppPaths = {
    * cache. The frame realm (Phase A item 4) serves it, as it does every panel.
    */
   installedCacheDir: string;
+  /** The public list of shared panels and runbooks as last read, written only by `ListingIndex`. */
+  listingsFile: string;
+  /** What the registry says of its items beside the list, written only by `ListingFacts`. */
+  listingFactsDir: string;
+  /** What each listed panel's pictures are, and the pictures already read (./plugins/listingPictures.ts). */
+  listingPicturesDir: string;
   /** The app-managed default local-only repo for repo-less tasks. */
   defaultWorkspaceDir: string;
   /** The Firstmate agent's neutral cwd - never a project or worktree. */
@@ -185,6 +243,9 @@ export type AppPaths = {
   knowledgeDir: string;
 };
 
+/** Its name in the app's data folder, and in the work folder of a computer that runs work. */
+export const RECEIVER_SETTINGS_FILE = "push-receiver.gitconfig";
+
 export function appPathsFor(userData: string): AppPaths {
   return {
     userData,
@@ -196,14 +257,23 @@ export function appPathsFor(userData: string): AppPaths {
     integrationsDir: join(userData, "integrations"),
     devicesDir: join(userData, "devices"),
     webSignInsDir: join(userData, "web-sign-ins"),
+    computerUseDir: join(userData, "computer-use"),
     privateSitesFile: join(userData, "private-sites.json"),
+    ownChromeFile: join(userData, "own-chrome.json"),
     freezeRecordPath: join(userData, "freezes.jsonl"),
     freezeTallyPath: join(userData, "freeze-tally.json"),
     passRecordPath: join(userData, "minute-passes.jsonl"),
     memoryRecordPath: join(userData, "memory.jsonl"),
+    windowWaitsPath: join(userData, "window-waits.jsonl"),
     panelLogPath: join(userData, "logs", "panels.log"),
+    voiceLogPath: join(userData, "logs", "voice.log"),
     claudeRenewalRecordPath: join(userData, "logs", "claude-renewals.jsonl"),
+    updateFailureRecordPath: join(userData, "logs", "update-failures.jsonl"),
+    callTracesDir: join(userData, "logs", "call-traces"),
+    voiceSamplesDir: join(userData, "voice-samples"),
     taskChannelDir: join(userData, "task-channel"),
+    gitEndpointDir: join(userData, "git-endpoint"),
+    receiverSettingsPath: join(userData, RECEIVER_SETTINGS_FILE),
     phoneDoorDir: join(userData, PHONE_DOOR_FOLDER),
     localDoorDir: join(userData, LOCAL_DOOR_FOLDER),
     piAgentDir: join(userData, "pi-agent"),
@@ -212,6 +282,7 @@ export function appPathsFor(userData: string): AppPaths {
     worktreeTrashDir: join(userData, "worktree-trash"),
     keptFilesDir: join(userData, "kept-files"),
     worktreePoolDir: join(userData, "worktree-pool"),
+    worktreeSeedsDir: join(userData, "worktree-seeds"),
     fleetDir: join(userData, "fleet"),
     personalWorkspaceDir: join(userData, "fleet", PERSONAL_WORKSPACE_NAME),
     personalCacheDir: join(userData, "cache", "personal"),
@@ -219,6 +290,9 @@ export function appPathsFor(userData: string): AppPaths {
     pluginsDir: join(userData, "plugins"),
     pluginsStagingDir: join(userData, "plugins-staging"),
     installedCacheDir: join(userData, "cache", "installed"),
+    listingsFile: join(userData, "cache", "listings.json"),
+    listingFactsDir: join(userData, "cache", "listing-facts"),
+    listingPicturesDir: join(userData, "cache", "listing-pictures"),
     defaultWorkspaceDir: join(userData, "default-workspace"),
     firstmateHomeDir: join(userData, "firstmate", "home"),
     firstmateSessionsDir: join(userData, "firstmate", "sessions"),
@@ -232,8 +306,84 @@ export function appPathsFor(userData: string): AppPaths {
   };
 }
 
-export function crewmateSessionsDir(paths: AppPaths, taskId: string): string {
+// These declarations use relative paths so another record nested in the app
+// folder (a move or a standby copy) cannot inherit the live record's reach.
+const local = appPathsFor(".");
+
+/**
+ * The task search's word index, beside the record's own file (docs/task-record.md,
+ * "Searching the record by its words"). A commit to the record's file by any
+ * connection but the main process's makes that process drop every copy it
+ * keeps of the record (`KeptTaskRecords.current`) and build it again, which
+ * held the main thread up to 279 ms at once while the index filled; a commit
+ * to this file moves nothing that process watches and takes no lock its
+ * writes wait on.
+ */
+export const TASK_SEARCH_FILE = "task-search.db";
+
+/** The word index's file in a data folder, with what SQLite keeps beside it. */
+export function taskSearchFilesIn(userData: string): string[] {
+  return ["", "-wal", "-shm"].map((suffix) => join(userData, `${TASK_SEARCH_FILE}${suffix}`));
+}
+
+export function readableAppPath(path: string): boolean {
+  const [top, ...rest] = path.split(sep);
+  if (top === "work") return readableWorkPath(rest.join(sep));
+  return (
+    path === local.updateFailureRecordPath ||
+    path === "firstmate.db" ||
+    path === "firstmate.db-wal" ||
+    path === "firstmate.db-shm" ||
+    top === local.fleetDir ||
+    readableWorkingData(top, rest, local.crewmatesDir)
+  );
+}
+
+export function readableWorkPath(path: string): boolean {
+  const [top, ...rest] = path.split(sep);
+  return readableWorkingData(top, rest, "tasks");
+}
+
+function readableWorkingData(top: string | undefined, rest: string[], tasks: string): boolean {
+  if (top === local.worktreesDir || top === local.defaultWorkspaceDir) return true;
+  const kept = top === local.keptFilesDir;
+  if (!kept && top !== tasks) return false;
+  // A download kept whole for the captain, whose key no crewmate is given. A
+  // closed task's kept evidence may be named evidence-2, so no parent is asked.
+  if (rest.some((part) => part.toLowerCase() === HELD_DOWNLOADS_DIR)) return false;
+  if (kept) return true;
+  // An Antigravity session has a link to the account token, a hard link on Windows.
+  return !(rest[1]?.toLowerCase() === "sessions" && rest[2]?.toLowerCase() === "antigravity");
+}
+
+/** Every folder the first mate's conversations are saved in, on every model it ran on, but the ones Antigravity keeps. */
+export function firstmateConversationDirs(
+  paths: Pick<AppPaths, "firstmateSessionsDir" | "firstmateClaudeDir" | "supervisionSessionsDir">,
+): string[] {
+  return [paths.firstmateSessionsDir, paths.firstmateClaudeDir, paths.supervisionSessionsDir];
+}
+
+export function crewmateSessionsDir(paths: Pick<AppPaths, "crewmatesDir">, taskId: string): string {
   return join(paths.crewmatesDir, taskId, "sessions");
+}
+
+/** The name of a task's kept captain's words in its folder (`crewmateCaptainWordsFile`). */
+export const CAPTAIN_WORDS_FILE = "captain-words.json";
+/** The file the reader writes a task's next words to before they replace them whole (`keepWords`, `crewTranscript.ts`). */
+export const CAPTAIN_WORDS_NEXT_FILE = `${CAPTAIN_WORDS_FILE}.next`;
+
+/**
+ * The captain's words the merge question last read from a task's sessions, with the revision of
+ * the files and record they were read at (`CrewTranscripts.captainSent`):
+ * `crewmates/<taskId>/captain-words.json`, 0600. The app derives it and reads it again whenever a
+ * session moves, so it goes with the task's leftover files and is never kept longer
+ * (`NEVER_KEPT_PARTS`).
+ */
+export function crewmateCaptainWordsFile(
+  paths: Pick<AppPaths, "crewmatesDir">,
+  taskId: string,
+): string {
+  return join(paths.crewmatesDir, taskId, CAPTAIN_WORDS_FILE);
 }
 
 /**
@@ -245,6 +395,15 @@ export function crewmateSessionsDir(paths: AppPaths, taskId: string): string {
  */
 export function crewmateCardPicturesDir(paths: AppPaths, taskId: string): string {
   return join(paths.crewmatesDir, taskId, "cards");
+}
+
+/**
+ * The app's copies of what a crewmate drafted to share (docs/listing-share.md,
+ * "What is kept"): `crewmates/<taskId>/share/`, a folder a draft, outside the
+ * working copy, so the click publishes the files its card showed.
+ */
+export function crewmateShareDir(paths: Pick<AppPaths, "crewmatesDir">, taskId: string): string {
+  return join(paths.crewmatesDir, taskId, "share");
 }
 
 /**
@@ -301,6 +460,17 @@ export function crewmatePlacedDir(paths: AppPaths, taskId: string): string {
 /** Author-editable card bodies, separate from host picture copies and evidence. */
 export function crewmateCardBodiesDir(paths: AppPaths, taskId: string): string {
   return join(paths.crewmatesDir, taskId, "card-bodies");
+}
+
+/** The task's folders its container shares beside its clone; nothing else of the task crosses. */
+export function containedFolders(paths: AppPaths, taskId: string): string[] {
+  return [
+    crewmateEvidenceDir(paths, taskId),
+    crewmateTempDir(paths, taskId),
+    crewmateCardBodiesDir(paths, taskId),
+    crewmateHandoverDir(paths, taskId),
+    crewmateSourceCardsDir(paths, taskId),
+  ];
 }
 
 /**

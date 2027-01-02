@@ -53,9 +53,14 @@ import {
   cleanRenewalText,
   refreshLineCollector,
 } from "./claudeRenewalRecord";
-import { runExclusiveStoreTask, tryExclusiveStoreTask } from "./claudeStoreLease";
+import {
+  mirrorBeforeLogout,
+  runExclusiveStoreTask,
+  tryExclusiveStoreTask,
+} from "./claudeStoreLease";
 import { OWN_FOLDER_PREFIX } from "./claudeTranscript";
 import { askClaudeUsage, renewalStepEnd } from "./claudeUsageRead";
+import { hasLoginSession, NoLoginSessionError } from "./loginSession";
 
 /**
  * The Claude account backend (account-broker phase 7). Each Claude account
@@ -241,10 +246,10 @@ export type ClaudeAuthBackendOptions = {
   pasteCode?: boolean;
   /**
    * Claude access an organization or the person set up for Claude Code (a
-   * token command, `claudeAccess.ts`). Production reads it with the client
-   * library's own settings reader; a test that injects `readStore` or
-   * `available` and not this gets none, so no unit test reads the
-   * developer's own Claude settings.
+   * token command or an address's own key, `claudeAccess.ts`). Production
+   * reads it with the client library's own settings reader; a test that
+   * injects `readStore` or `available` and not this gets none, so no unit
+   * test reads the developer's own Claude settings.
    */
   access?: () => Promise<ClaudeAccessRead>;
   /**
@@ -266,6 +271,12 @@ export type ClaudeAuthBackendOptions = {
   renewalRecord?: string;
   /** How long a started `claude auth login` may go without printing its link; production `LOGIN_IDLE_MS`. */
   loginIdleMs?: number;
+  /**
+   * Whether somebody is logged in to this computer, so Claude can keep a
+   * login (`hasLoginSession`). A test that injects `readStore` or
+   * `available` and not this reads as logged in.
+   */
+  loginSession?: () => Promise<boolean>;
 };
 
 export class ClaudeAuthBackend implements AccountBackend {
@@ -280,6 +291,7 @@ export class ClaudeAuthBackend implements AccountBackend {
   private readonly usageRead: NonNullable<ClaudeAuthBackendOptions["usageRead"]>;
   private readonly renewalRecord: ClaudeRenewalRecord | undefined;
   private readonly loginIdleMs: number;
+  private readonly loginSession: () => Promise<boolean>;
 
   constructor(options: ClaudeAuthBackendOptions = {}) {
     const keychain = options.keychain ?? absentKeychain;
@@ -303,6 +315,9 @@ export class ClaudeAuthBackend implements AccountBackend {
     this.readAccess =
       options.access ??
       (options.readStore || options.available ? async () => ({}) : () => readClaudeAccess());
+    this.loginSession =
+      options.loginSession ??
+      (options.readStore || options.available ? async () => true : hasLoginSession);
     this.usageRead =
       options.usageRead ??
       (options.available
@@ -316,9 +331,9 @@ export class ClaudeAuthBackend implements AccountBackend {
   }
 
   /**
-   * The token command the client would sign in with, when an organization
-   * or the person set one up for Claude Code. It comes ahead of a
-   * subscription sign-in, as it does in the client.
+   * The token command, or the address's own key, the client would sign in
+   * with, when an organization or the person set one up for Claude Code. It
+   * comes ahead of a subscription sign-in, as it does in the client.
    */
   async access(): Promise<ClaudeAccess | undefined> {
     return (await this.readAccess()).access;
@@ -388,6 +403,7 @@ export class ClaudeAuthBackend implements AccountBackend {
       });
       return;
     }
+    if (!(await this.loginSession())) throw new NoLoginSessionError();
     const own = readOwnFolder(request.dir);
     if (own === undefined) {
       await this.signInIntoOwnFolder(request);
@@ -671,7 +687,11 @@ export class ClaudeAuthBackend implements AccountBackend {
       }
       if (outcome.kind === "refuse") throw new Error(claudeLoginUnreadableText());
       if (outcome.kind === "unfinished") {
-        throw new Error(unfinishedWords(outcome.ran, claudeLoginUnfinishedText()));
+        throw new Error(
+          unfinishedWords(outcome.ran, claudeLoginUnfinishedText(), (error) =>
+            m.accountsClaudeLoginCrashed({ error }),
+          ),
+        );
       }
     } finally {
       bridge.signal?.removeEventListener("abort", stop);
@@ -784,7 +804,11 @@ export class ClaudeAuthBackend implements AccountBackend {
       }
       if (outcome.kind === "refuse") throw new Error(CLAUDE_LOGIN_UNREADABLE_THERE_TEXT);
       if (outcome.kind === "unfinished") {
-        throw new Error(unfinishedWords(outcome.ran, CLAUDE_LOGIN_UNFINISHED_THERE_TEXT));
+        throw new Error(
+          unfinishedWords(outcome.ran, CLAUDE_LOGIN_UNFINISHED_THERE_TEXT, (error) =>
+            m.accountsClaudeLoginCrashedThere({ error }),
+          ),
+        );
       }
     } finally {
       bridge.signal?.removeEventListener("abort", stop);
@@ -803,6 +827,7 @@ export class ClaudeAuthBackend implements AccountBackend {
    */
   async logout(account: AccountRef): Promise<LogoutOutcome> {
     const own = readOwnFolder(account.dir);
+    if (own) await mirrorBeforeLogout(own);
     const made = await this.signOutMadeLogin(join(account.dir, MADE_LOGIN_FILE));
     clearKeychainLock(this.configDir());
     clearClaudeCredentialCache(this.configDir());
@@ -845,13 +870,14 @@ export class ClaudeAuthBackend implements AccountBackend {
 
   /**
    * Sessions own renewal. After a vendor rejection only, and only while no
-   * session is live on the account and its store slot is free, ask the idle
-   * client its own usage read once (`askClaudeUsage`): the client refreshes
-   * its saved sign-in before sending it. No proactive refresh, command ladder
-   * or wait. The outcome is judged only by whether the saved sign-in changed,
-   * read after the step on every path: a client that renewed and then failed
-   * or ran out of time still renewed. This keeps AccountBackend.renew as the
-   * one recovery seam for every provider.
+   * client, a session or a model list read, is live on the account and its
+   * store slot is free, ask the idle client its own usage read once
+   * (`askClaudeUsage`), through which it refreshes its saved sign-in;
+   * `CLAUDE_USAGE_READ` names when it does not. No proactive refresh, command
+   * ladder or wait. The outcome is judged only by whether the saved sign-in
+   * changed, read after the step on every path: a client that renewed and then
+   * failed or ran out of time still renewed. This keeps AccountBackend.renew as
+   * the one recovery seam for every provider.
    */
   async renew(account: AccountRef, reason: RenewReason): Promise<RenewalOutcome> {
     if (reason !== "vendor_rejected") return { outcome: "unsupported" };
@@ -865,8 +891,9 @@ export class ClaudeAuthBackend implements AccountBackend {
   private async renewOnce(
     account: AccountRef,
   ): Promise<RenewalOutcome & { step?: ClaudeRenewalStep }> {
-    // The client runs the token command again itself after a refusal; the
-    // app has nothing of its own to renew.
+    // The client runs the token command again itself after a refusal, and an
+    // address's own key changes only in the settings; the app has nothing of
+    // its own to renew.
     if (await this.access()) return { outcome: "unsupported" };
     const dir = this.folderOf(account);
     const claimed = await tryExclusiveStoreTask(
@@ -940,11 +967,12 @@ export class ClaudeAuthBackend implements AccountBackend {
   async health(account: AccountRef): Promise<CredentialHealth> {
     const client = await this.client();
     const version = client.state === "missing" ? undefined : client.version;
-    const { access, gateway } = await this.readAccess();
-    // A token command set up for Claude Code is what the client signs in
-    // with, ahead of any subscription in the store: the store is not read,
-    // and the access's digest is the login a refusal is recorded under. An
-    // address alone leaves the subscription serving, through that address.
+    const { access, gateway, route } = await this.readAccess();
+    // A token command or an address's own key set up for Claude Code is what
+    // the client signs in with, ahead of any subscription in the store: the
+    // store is not read, and the access's digest is the login a refusal is
+    // recorded under. An address alone leaves the subscription serving,
+    // through that address.
     const health: CredentialHealth = access
       ? {
           state: "healthy",
@@ -952,7 +980,7 @@ export class ClaudeAuthBackend implements AccountBackend {
           access: access.source,
           stamp: { login: `access:${access.digest}`, ...(version ? { client: version } : {}) },
         }
-      : await this.subscriptionHealth(account, version, gateway);
+      : await this.subscriptionHealth(account, version, gateway, route);
     // The client is a fact beside the credential (F14): a live login with
     // no client to run it is degraded with the sentence, never a sign-out,
     // and a sign-out stays a sign-out whatever the client's state.
@@ -973,9 +1001,12 @@ export class ClaudeAuthBackend implements AccountBackend {
     account: AccountRef,
     version: string | undefined,
     gateway: ClaudeAccessSource | undefined,
+    route: string | undefined,
   ): Promise<CredentialHealth> {
+    const stored = await this.storeHealth(this.folderOf(account), version);
     const health = {
-      ...(await this.storeHealth(this.folderOf(account), version)),
+      ...stored,
+      ...(route ? { stamp: { ...stored.stamp, route } } : {}),
       ...(gateway ? { gateway } : {}),
     };
     return { ...health, claudeLogin: readOwnFolder(account.dir) ? "own-folder" : "terminal" };
@@ -1081,12 +1112,21 @@ function planLabel(subscriptionType: string): string {
   return known[subscriptionType] ?? subscriptionType;
 }
 
+/** The line Node.js prints last when an uncaught error ends its process. */
+const NODE_CRASH_FOOTER = /^Node\.js v\d+\.\d+\.\d+$/;
+/** The line naming an uncaught error: "Error: ...", "TypeError [ERR_X]: ...". */
+const NODE_ERROR_LINE = /^[A-Za-z]*(?:Error|Exception)\b[^:]*:\s/;
+
 /**
  * Why a login run left no new login. A run that ended cleanly said what it
  * did on stdout, which is no reason; only what it wrote as an error is.
  */
-function unfinishedWords(ran: Awaited<ReturnType<RunClaude>>, text: string): string {
-  return loginFailure(ran.stderr, ran.code === 0 ? "" : ran.stdout, text);
+function unfinishedWords(
+  ran: Awaited<ReturnType<RunClaude>>,
+  text: string,
+  crashed: (error: string) => string,
+): string {
+  return loginFailure(ran.stderr, ran.code === 0 ? "" : ran.stdout, text, crashed);
 }
 
 /**
@@ -1095,8 +1135,19 @@ function unfinishedWords(ran: Awaited<ReturnType<RunClaude>>, text: string): str
  * while it waited. A line ending in a colon only introduces a reason, so an
  * error stream of those alone ("Login failed: ") gives none: the sign-in
  * then ends with `unfinished`, never the bare label or a waiting line.
+ *
+ * A client that died in Node.js itself (#1701) wrote a stack trace whose
+ * last lines are the printed error object's closing brackets and Node's
+ * footer ("Node.js v24.14.1"), which say nothing. Its error line ("Error:
+ * Cannot find module ...") is the reason, inside `crashed`'s sentence saying
+ * Claude Code broke before signing in and should be reinstalled or updated.
  */
-function loginFailure(stderr: string, stdout: string, unfinished: string): string {
+function loginFailure(
+  stderr: string,
+  stdout: string,
+  unfinished: string,
+  crashed: (error: string) => string,
+): string {
   const lines = (stream: string) =>
     stream
       .split("\n")
@@ -1111,6 +1162,10 @@ function loginFailure(stderr: string, stdout: string, unfinished: string): strin
           !line.includes("Paste code here"),
       );
   const why = lines(stderr);
+  const footer = why.at(-1);
+  if (footer && NODE_CRASH_FOOTER.test(footer)) {
+    return crashed(why.find((line) => NODE_ERROR_LINE.test(line)) ?? footer);
+  }
   const said = (why.length > 0 ? why : lines(stdout)).filter((line) => !line.endsWith(":"));
   return said.slice(-3).join(" ") || unfinished;
 }

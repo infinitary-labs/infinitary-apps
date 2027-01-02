@@ -22,7 +22,7 @@ extension PhoneJourney {
         let files = try XCTUnwrap(fixture["files"] as? [[String: String]])
         XCTAssertEqual(files.count, 5)
         let digests = try XCTUnwrap(fixture["sha256"] as? [String])
-        let lines = files.map { "\($0["name"] ?? "") · \($0["size"] ?? "")" }
+        let lines = files.map { "\($0["name"] ?? "")\u{2003}\($0["size"] ?? "")" }
         let rows = app.otherElements.matching(identifier: "card-file-row")
         let rowLines = { rows.staticTexts.matching(identifier: "card-file-line").allElementsBoundByIndex.map(\.label) }
         let toggle = app.buttons["card-files-toggle"]
@@ -32,7 +32,7 @@ extension PhoneJourney {
         // Folded: the first three in the crewmate's order, then the count of the other two.
         XCTAssertEqual(rows.count, 3, app.debugDescription)
         XCTAssertEqual(rowLines(), Array(lines.prefix(3)))
-        XCTAssertTrue(app.staticTexts["card-files-count"].label.hasPrefix("2 more files · "), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["card-files-count"].label.hasPrefix("2 more files\u{2003}"), app.debugDescription)
         XCTAssertEqual(toggle.label, "Show all")
         XCTAssertFalse(app.buttons["Save all"].exists, "The phone offers no Save all")
         // Both appearances: the release note's hero pair is cut from them.
@@ -103,17 +103,18 @@ extension PhoneJourney {
         XCTAssertTrue(shownCopy.contains { $0.hasSuffix("/harbour-launch-window.pdf") }, "No copy under its name")
         let share = app.buttons["Share"].firstMatch
         XCTAssertTrue(share.waitForPresence(timeout: 10), app.debugDescription)
-        tapOnPhone(share)
+        tapOnPhone(whereSteady: share, in: app)
         let sheet = app.otherElements["ActivityListView"]
         XCTAssertTrue(sheet.waitForPresence(timeout: 20), "Share brought up no share sheet\n\(app.debugDescription)")
         picture("card-file-share")
-        // The iPhone's sheet has its own close in the header just above its list; the iPad's popover has none and goes at
-        // a tap outside it, on the left of the page where the popover under Share never reaches.
+        // A sheet with a close of its own in the header just above its list goes at that; the popover the iPad and the
+        // iPhone show here has none (phone run 51850384771) and goes at a drag outside it, on the left of the page, where
+        // the popover never reaches and the page, at its top, stays put.
         let header = sheet.frame.minY - 120...sheet.frame.minY
         let sheetClose = app.buttons.matching(NSPredicate(format: "label ==[c] 'close'")).allElementsBoundByIndex
             .first { header.contains($0.frame.minY) && $0.frame.maxX > sheet.frame.minX }
         if let sheetClose { tapOnPhone(sheetClose) } else {
-            tapOnPhone(app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)))
+            dragOutsidePopoverOnPhone(app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)))
         }
         XCTAssertTrue(sheet.waitForAbsence(timeout: 10), app.debugDescription)
         tapOnPhone(viewerClose)
@@ -177,8 +178,11 @@ extension PhoneJourney {
         showCard(againTitle)
         let noteDone = app.buttons["note-done"]
         XCTAssertTrue(noteDone.waitForPresence(timeout: 10), app.debugDescription)
+        // INF-14163: a note's button takes no press until its body has drawn.
+        waitUntilEnabled(noteDone)
         tapOnPhone(noteDone)
         XCTAssertTrue(cardHeading(againTitle).waitForAbsence(timeout: 10), app.debugDescription)
+        try await undoRunsOut(closing: againTitle)
         _ = try await home("sent-past", body: againID)
         XCTAssertTrue(cardHeading(againTitle).waitForPresence(timeout: 20), app.debugDescription)
         XCTAssertTrue(toggle.waitForPresence(timeout: 10), app.debugDescription)
@@ -210,12 +214,7 @@ extension PhoneJourney {
     }
 
     func noCopies(_ why: String) async throws {
-        let deadline = Date().addingTimeInterval(10)
-        var left = try await copies()
-        while !left.isEmpty, Date() < deadline {
-            try await Task.sleep(for: .milliseconds(250))
-            left = try await copies()
-        }
+        let left = try await readPhoneUntil(10, read: { try await copies() }) { $0.isEmpty }
         XCTAssertEqual(left, [], why)
     }
 

@@ -1,11 +1,12 @@
 import type { CardAction } from "./cards";
 import { HERE } from "./deviceNames";
 import { type ComputerReach, type FoundTools, namesInWords } from "./devices";
+import { FACT_GAP } from "./factGap";
 import { forgePlace, kindByName } from "./forge";
 import { changeRequestKind } from "./forgeKinds";
 import { catalogEntry } from "./providers";
 import type { RepoHost } from "./repos";
-import type { ComputerSignIns, PlaceWords } from "./signIns";
+import { type ComputerSignIns, computerItem, type PlaceWords } from "./signIns";
 import { signInsUnansweredInEnglish } from "./workSetupWords";
 
 /**
@@ -202,7 +203,7 @@ export function deviceSetupBody(facts: DeviceSetupFacts): string {
   const items = rows
     .map(
       (row) =>
-        `<li data-setup-row="${row.id}" data-done="${row.done}"><strong>${escapeHtml(row.need)}</strong> · ${row.done ? `<mark>${escapeHtml(row.state)}</mark>` : escapeHtml(row.state)}</li>`,
+        `<li data-setup-row="${row.id}" data-done="${row.done}"><strong>${escapeHtml(row.need)}</strong>${FACT_GAP}${row.done ? `<mark>${escapeHtml(row.state)}</mark>` : escapeHtml(row.state)}</li>`,
     )
     .join("");
   return `<p>${escapeHtml(foundSentence(facts))} It runs work once it has:</p><ul>${items}</ul><p class="inf-muted">Nothing from ${HERE.this}'s sign-ins goes there.</p>`;
@@ -229,7 +230,8 @@ export function deviceSetupActions(facts: DeviceSetupFacts): CardAction[] {
         actions.push({
           id: DEVICE_SETUP_ACTIONS.subscription,
           label: "Add a subscription",
-          effect: { kind: "open", target: "subscriptions" },
+          // Intelligence opens on this computer's own tab, where its Add account foot is.
+          effect: { kind: "open", target: "subscriptions", item: computerItem(facts.deviceId) },
         });
         break;
       case "github":

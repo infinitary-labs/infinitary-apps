@@ -1,8 +1,11 @@
+import { randomUUID } from "node:crypto";
 import type { SecretConsumer } from "@shared/secrets";
+import { namedSecrets } from "./authority";
 import { type BrokeredUse, type SecretBroker, validBrokeredUse } from "./brokers";
 import type { ProtectedSecrets } from "./protected";
 import { newReference } from "./references";
-import type { SecretRequests, UseReceipt, UseState } from "./requests";
+import type { KeyUnavailable, SecretRequests, UseReceipt, UseState } from "./requests";
+import type { SecretSource } from "./vault";
 
 /** What an app service's use reads of Secrets' protected owner (`SecretsSettings`' own). */
 type Owner = { protected: ProtectedSecrets; requests: SecretRequests };
@@ -20,7 +23,7 @@ export type AppServicesHost = {
   track: (owner: Owner, receipt: UseReceipt, task: string) => void;
   /** Raises a waiting use's approval card. */
   offerUse: (owner: Owner, request: string) => Promise<void>;
-  /** Each card choice still running, by its card's group (`SecretsSettings.decide`). */
+  /** Each card choice still running, by its card's group (`SecretOffers.deciding`). */
   deciding: ReadonlyMap<string, Promise<void>>;
 };
 
@@ -33,6 +36,8 @@ export type HiddenEntryInput = {
   forProgram?: true;
   /** The app service it belongs to, when not an Integrations sign-in. */
   consumer?: SecretConsumer;
+  /** The kept secret it is a copy of (`SecretGives`). */
+  source?: SecretSource;
 };
 
 /**
@@ -99,7 +104,16 @@ export class SecretAppServices {
     if (!validBrokeredUse(copied)) throw new Error("Invalid brokered request.");
     const owner = await this.host.ready();
     if (!owner) return { request: copied.id, state: "unavailable" };
-    const receipt = await owner.requests.broker(copied);
+    return this.brokerOn(owner, copied, task);
+  }
+
+  /**
+   * `broker` on an owner its caller already opened: a store unlocked
+   * elsewhere between two openings gives the second a new owner, and a use
+   * must read its receipt and result from the owner that holds it.
+   */
+  private async brokerOn(owner: Owner, input: BrokeredUse, task?: string): Promise<UseReceipt> {
+    const receipt = await owner.requests.broker(input);
     if (task) this.host.track(owner, receipt, task);
     if (receipt.state === "waiting") await this.host.offerUse(owner, receipt.request);
     return receipt;
@@ -112,41 +126,61 @@ export class SecretAppServices {
    * A host-registered consumer's use, awaited to its end (docs/secrets.md,
    * "App services"): the receipt once it is no longer waiting or running,
    * and the broker's private result when it completed. A use with no saved
-   * decision raises the ordinary exact-use card and waits on it.
+   * decision raises the ordinary exact-use card and waits on it. An
+   * unavailable one says why (`KeyUnavailable`).
    */
-  async use(input: BrokeredUse): Promise<{ state: UseState; result?: unknown }> {
+  async use(
+    input: BrokeredUse,
+  ): Promise<{ state: UseState; result?: unknown; why?: KeyUnavailable }> {
     let resolve: (receipt: UseReceipt) => void = () => {};
     const ended = new Promise<UseReceipt>((done) => {
       resolve = done;
     });
     const owner = await this.host.ready();
-    if (!owner) return { state: "unavailable" };
-    const receipt = await this.broker(input);
+    if (!owner) return { state: "unavailable", why: "unreadable" };
+    const copied = structuredClone(input);
+    if (!validBrokeredUse(copied)) throw new Error("Invalid brokered request.");
+    const receipt = await this.brokerOn(owner, copied);
     let final: UseReceipt = receipt;
     if (receipt.state === "waiting" || receipt.state === "executing") {
       this.ending.set(receipt.request, resolve);
       const settled = owner.requests.settled(receipt.request);
       if (settled) resolve(settled);
       // Expiry is read lazily: reading the receipt once its time is up ends it.
-      const expires = owner.requests.pending(receipt.request)?.expires;
-      const timer =
-        expires === undefined
-          ? undefined
-          : setTimeout(
-              () => owner.requests.status(receipt.request),
-              Math.max(0, expires - this.host.now()) + 1,
-            );
-      timer?.unref?.();
+      // Its end moves on while the use waits on custody, so it is armed again until the use left.
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const arm = (least: number) => {
+        const expires = owner.requests.pending(receipt.request)?.expires;
+        if (expires === undefined) return;
+        timer = setTimeout(
+          () => {
+            owner.requests.status(receipt.request);
+            arm(1_000);
+          },
+          Math.max(least, expires - this.host.now()) + 1,
+        );
+        timer.unref?.();
+      };
+      arm(0);
       try {
         final = await ended;
       } finally {
-        if (timer) clearTimeout(timer);
+        clearTimeout(timer);
         this.ending.delete(receipt.request);
       }
     }
-    // Always allow saves its rule once the use has begun: the consumer's next use waits for it.
+    // Always allow sets its secrets once the use has begun: the consumer's next use waits for that save.
     await this.host.deciding.get(`use-${final.request}`);
-    if (final.state !== "completed") return { state: final.state };
+    if (final.state === "unavailable")
+      return { state: final.state, why: await whyOf(owner, owner.requests.gone(final.request)) };
+    // The facts of a use that ended waiting on a silent store never changed; the store just gave no answer.
+    if (final.state !== "completed")
+      return {
+        state: final.state,
+        ...(final.state === "invalidated" && owner.protected.silent()
+          ? { why: "silent" as const }
+          : {}),
+      };
     return { state: "completed", result: owner.protected.takeBrokerResult(final.request) };
   }
 
@@ -166,6 +200,7 @@ export class SecretAppServices {
         discoverable: false,
         ...(input.forProgram ? { forProgram: true as const } : {}),
         ...(input.consumer ? { consumer: input.consumer } : {}),
+        ...(input.source ? { source: input.source } : {}),
       };
       if (input.ref) {
         const current = (await owner.protected.metadata()).find((entry) => entry.ref === input.ref);
@@ -204,12 +239,15 @@ export class SecretAppServices {
   }
 
   /**
-   * A reference for a hidden entry before it is written, so a move can record
-   * it first. No other fresh reference takes it until a keep writes it.
+   * A reference for a hidden entry before it is written, so its service can
+   * record it first. No other reference is ever the same: that record can
+   * outlast a write that never came, and be made while a store that cannot
+   * open lists none of its entries, and it must then name no other's key.
    */
   async reference(label: string): Promise<string | undefined> {
     const owner = await this.host.ready(true);
-    return owner ? this.freshReference(owner, label) : undefined;
+    // Its own part first, where a long label never cuts it off.
+    return owner ? this.freshReference(owner, `${randomUUID().slice(0, 13)} ${label}`) : undefined;
   }
 
   /**
@@ -228,13 +266,17 @@ export class SecretAppServices {
     }
   }
 
-  /** Forget a host consumer's hidden entry; the captain's own entries are never touched. */
+  /**
+   * Forget a host consumer's hidden entry, answering whether it is gone; the
+   * captain's own entries are never touched. A store that cannot open lists no
+   * entries at all, so one it does not list is gone only where it was read.
+   */
   async forgetHidden(ref: string): Promise<boolean> {
     try {
       const owner = await this.host.ready();
       if (!owner) return false;
       const current = (await owner.protected.metadata()).find((entry) => entry.ref === ref);
-      if (!current) return true;
+      if (!current) return ["available", "uninitialized"].includes(await owner.protected.status());
       if (current.discoverable) return false;
       return await owner.protected.forgetSecret(ref, current.version, current.revision);
     } catch {
@@ -248,7 +290,7 @@ export class SecretAppServices {
     const entries = await owner.protected.metadata();
     const ref = newReference(label, [
       ...entries.map((entry) => entry.ref),
-      ...(owner.protected.authority()?.rules.map((rule) => rule.secret) ?? []),
+      ...namedSecrets(owner.protected.authority()),
       ...owner.protected.history().flatMap((item) => item.secrets),
       ...this.unwritten,
     ]);
@@ -256,4 +298,13 @@ export class SecretAppServices {
     this.unwritten.add(ref);
     return ref;
   }
+}
+
+/** Why a use answered unavailable: a secret no longer kept, a store that gives no answer, a lock read now, or anything else. */
+async function whyOf(owner: Owner, gone: boolean): Promise<KeyUnavailable> {
+  if (gone) return "gone";
+  // Asking the store again only spends its time limit once more.
+  if (owner.protected.silent()) return "silent";
+  const status = await owner.protected.status().catch(() => "unavailable" as const);
+  return status === "locked" ? "locked" : "unreadable";
 }

@@ -131,7 +131,9 @@ export type SupervisionCardJoin = {
   chosen_effect?: Record<string, unknown> | null;
   effect_source?: "declared" | "legacy-id" | null;
   captain_contact?: "steer" | "settle" | "open" | "dismissed" | "withdrawn" | "none";
-  /** Who resolved it, from the record's actor-labelled timeline. */
+  /** How the row says it ended (`cardRowEnding.ts`); null on a profile or row saved before that column. */
+  resolved_how?: string | null;
+  /** Who resolved it: the row's own `resolved_by`, else the record's actor-labelled timeline. */
   resolved_by?: string | null;
   revisions?: number;
   resolution?: "open" | "acted" | "dismissed" | "retired" | "unknown";
@@ -345,7 +347,8 @@ function joinCard(cardId: string, at: number, tables: FleetTables): SupervisionC
       cardId: card.id,
       author: card.author,
     }),
-    resolved_by: resolved?.actor ?? null,
+    resolved_how: card.resolved_how ?? null,
+    resolved_by: card.resolved_by ?? resolved?.actor ?? null,
     revisions: revisions.length,
     resolution,
     duplicate_of: card.duplicate_of ?? null,
@@ -678,7 +681,7 @@ export type OverrideEntry = {
  * stamps its own actor on the row: the captain's Merge anyway click
  * (`passChecksFromCard`) writes as the captain, and update_task override
  * (`declareOverride`), the first mate relaying the captain's words, writes
- * as the first mate. An override whose words are a heard direction of the
+ * as the first mate. An override whose words are a standing direction of the
  * task's project (INF-7021) records that direction, whoever wrote it, so
  * the audit reads it apart from words the captain gave on the task. Any
  * other actor is no known route, so it reads null.

@@ -1,39 +1,45 @@
 import { createHash } from "node:crypto";
 import { Batches, type BatchesOptions, type BatchHeld } from "../../src/core/batches/batches";
+import type { BatchNames } from "../../src/core/batches/batchNames";
 import {
   type Combined,
   type CombineInput,
   LEFT_OUT_WORDS,
   type MergedBase,
 } from "../../src/core/batches/combine";
+import type { FixStopped } from "../../src/core/batches/fixWait";
+import type { ConfirmedFix } from "../../src/core/batches/trial";
+import type { BatchUnmerged } from "../../src/core/batches/unmerged";
 import type {
   Forge,
   ForgeChange,
   ForgeCheck,
+  ForgeJob,
   ForgePull,
   ForgeReadiness,
 } from "../../src/core/forge";
 import {
+  ForgeBranchMissing,
   ForgeError,
-  ForgeMergeUnconfirmed,
   ForgeWriteError,
   presentationBodyLimit,
   presentationCommentLimit,
+  unconfirmedMerge,
 } from "../../src/core/forge";
-import { openInMemoryDatabase } from "../../src/core/storage/db";
 import type { MergeWait } from "../../src/core/storage/taskRecordTypes";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import { seedProject } from "../../src/core/workspace/seedProject";
-import {
-  BATCH_BRANCH_PREFIX,
-  type BatchChange,
-  type BatchCredit,
-  type BatchMember,
-  type CreditPerson,
-  type MergeWay,
-  type MergeWays,
+import type {
+  BatchChange,
+  BatchCredit,
+  BatchMember,
+  CreditPerson,
+  MergeWay,
+  MergeWays,
 } from "../../src/shared/batches";
 import type { Said } from "../../src/shared/i18n/said";
+import { confirmedFirst } from "./confirmedFirst";
+import { freshDatabase } from "./database";
 
 /**
  * The project and host the tests of `Batches` run on (`src/core/batches/`).
@@ -45,6 +51,7 @@ import type { Said } from "../../src/shared/i18n/said";
  */
 
 export const REPO = "repo-meter";
+export const METER_ORIGIN = "https://github.com/acme/meter.git";
 export const MAIN_AT_START = "9d1c7e2a4b6f8091a3c5e7d9f1b3a5c7e9d1f3b5";
 /** The merges a GitHub project allows by default, as its settings read answers them. */
 export const EVERY_WAY: MergeWays = { squash: true, rebase: true, merge: true };
@@ -109,13 +116,14 @@ function told(region: string, length?: number): string {
 /**
  * `target` as an app that may close reaches it: once `closed` answers true, each of its
  * functions refuses instead of running. The refusal is a host that no longer answers, the
- * failure a pass ends on without a warning.
+ * failure a pass ends on without a warning. The clock still answers: a closed app does nothing
+ * with the time, and a throw there would be a rejection nobody holds.
  */
 function untilClosed<T extends object>(target: T, closed: () => boolean): T {
   return new Proxy(target, {
     get(object, key) {
       const value = Reflect.get(object, key, object);
-      if (typeof value !== "function") return value;
+      if (typeof value !== "function" || key === "now") return value;
       return (...args: unknown[]) => {
         if (closed()) throw new ForgeError("transient", "The app closed.");
         return Reflect.apply(value, object, args);
@@ -143,6 +151,8 @@ function standInHost(ways: MergeWays) {
     generated: new Map<string, { parent: string; title: string }>(),
     pulls: new Map<number, StandInPull>(),
     checks: new Map<string, ForgeCheck[]>(),
+    /** The jobs behind those checks, by version, where the host names them (`ForgeChecks.jobs`). */
+    jobs: new Map<string, ForgeJob[]>(),
     /** The host's words when it could not list every check, as a partial reading carries them. */
     checksProblem: undefined as string | undefined,
     merges: [] as {
@@ -155,6 +165,11 @@ function standInHost(ways: MergeWays) {
     notes: [] as { number: number; note: string }[],
     /** The host's own words for refusing the next merges. */
     refusal: undefined as string | undefined,
+    /**
+     * The host's words for failing the next merges with a passing error, such as its server
+     * error: nothing merges, and the next pass may send the merge again.
+     */
+    mergeFails: undefined as string | undefined,
     /** The default branch has GitHub's merge queue: a merge request is taken into it, never merged at once. */
     mergeQueue: false,
     /** The pull requests that queue holds now. */
@@ -170,6 +185,11 @@ function standInHost(ways: MergeWays) {
     unconfirmNext: undefined as { task?: string } | undefined,
     /** The merge references whose merge the host says failed. */
     refusedTasks: new Set<string>(),
+    /**
+     * The host's own words for the merges it took and then failed, by its reference to each;
+     * null for one whose result the host no longer keeps.
+     */
+    failedTasks: new Map<string, string | null>(),
     /** Each cancel of a closed pull request's running checks the host took, by number and version. */
     cancels: [] as { number: number; head: string; state: "open" | "closed" }[],
     /** The host's words for refusing to cancel a pull request's running checks. */
@@ -180,6 +200,10 @@ function standInHost(ways: MergeWays) {
     duringClose: undefined as (() => void) | undefined,
     /** The host does not answer a pull request's reading, as when GitHub answers 502. */
     pullUnreadable: false,
+    /** Every pull request's reading waits for this, so the pass asking keeps the record it read. */
+    pullWaits: undefined as Promise<void> | undefined,
+    /** Something that happens as the host is next asked for a pull request, once. */
+    duringPull: undefined as (() => void) | undefined,
     /** The connection drops as the next pull request opens: its answer is lost, and so is every read after. */
     loseNextOpen: false,
     offline: false,
@@ -214,7 +238,7 @@ function standInHost(ways: MergeWays) {
     },
     /** Merge a pull request as the host does it: by the app's request or by hand on its page. */
     land(number: number, way: MergeWay, words?: { title?: string }): string {
-      const pull = host.pulls.get(number) as StandInPull;
+      const pull = synced(host.pulls.get(number) as StandInPull);
       const commits = host.carried.get(pull.head) ?? [];
       let mergedSha: string;
       if (way === "squash") {
@@ -237,8 +261,11 @@ function standInHost(ways: MergeWays) {
       return mergedSha;
     },
     /** The checks the host reports on the open batch's version. */
-    report(checks: ForgeCheck[]): void {
-      host.checks.set(host.batchHead(), checks);
+    report(checks: ForgeCheck[], jobs?: ForgeJob[]): void {
+      const head = host.batchHead();
+      host.checks.set(head, checks);
+      if (jobs) host.jobs.set(head, jobs);
+      else host.jobs.delete(head);
     },
     batchHead(): string {
       const open = [...host.pulls.values()].find((pull) => pull.state === "open");
@@ -248,9 +275,12 @@ function standInHost(ways: MergeWays) {
       for (const pull of host.pulls.values()) if (pull.state === "open") pull.readiness = readiness;
     },
   };
-  /** The pull request's version: its branch's, unless it has yet to follow a push. */
+  /**
+   * The pull request's version: its branch's, unless it has yet to follow a push. A merged one
+   * keeps the version it merged at whatever its branch takes later, as GitHub keeps it (#2971).
+   */
   const synced = (pull: StandInPull): StandInPull => {
-    if (!host.trails) pull.head = host.branches.get(pull.branch) ?? pull.head;
+    if (!host.trails && !pull.merged) pull.head = host.branches.get(pull.branch) ?? pull.head;
     return pull;
   };
   const asChange = (pull: StandInPull): ForgeChange => ({
@@ -307,7 +337,7 @@ function standInHost(ways: MergeWays) {
       host.duringBranchRead = undefined;
       during?.();
       const head = host.branches.get(branch);
-      if (!head) throw new ForgeError("refused", `GitHub has no branch ${branch}.`);
+      if (!head) throw new ForgeBranchMissing("GitHub");
       return head;
     },
     updateChangeBody: async (change: ForgeChange, body: string, title?: string) => {
@@ -333,6 +363,10 @@ function standInHost(ways: MergeWays) {
       host.rewrites.push({ number: pull.number, ...(title ? { title } : {}) });
     },
     pull: async (number: number): Promise<ForgePull> => {
+      if (host.pullWaits) await host.pullWaits;
+      const act = host.duringPull;
+      host.duringPull = undefined;
+      act?.();
       if (host.pullUnreadable) throw new ForgeError("transient", "GitHub answered 502.");
       const pull = synced(host.pulls.get(number) as StandInPull);
       return {
@@ -350,9 +384,13 @@ function standInHost(ways: MergeWays) {
     checks: async (change: ForgeChange) => {
       host.beforeChecks?.();
       const items = host.checks.get(change.headSha) ?? [];
-      return host.checksProblem
-        ? { complete: false, problem: host.checksProblem, items }
-        : { complete: true, items };
+      const jobs = host.jobs.get(change.headSha);
+      return {
+        complete: !host.checksProblem,
+        ...(host.checksProblem ? { problem: host.checksProblem } : {}),
+        items,
+        ...(jobs ? { jobs } : {}),
+      };
     },
     putIn: async (change: ForgeChange, headSha: string, way?: MergeWay) => {
       const number = change.number as number;
@@ -364,10 +402,11 @@ function standInHost(ways: MergeWays) {
         ...(change.squashMessage ? { body: change.squashMessage } : {}),
       });
       if (host.refusal) throw new ForgeError("refused", host.refusal);
+      if (host.mergeFails) throw new ForgeError("transient", host.mergeFails);
       const unconfirmed = host.unconfirmNext;
       if (unconfirmed) {
         host.unconfirmNext = undefined;
-        throw new ForgeMergeUnconfirmed(
+        return unconfirmedMerge(
           `GitHub was asked to merge #${number} and has not finished it.`,
           unconfirmed.task,
         );
@@ -381,6 +420,7 @@ function standInHost(ways: MergeWays) {
       };
     },
     mergeTaskRefused: async (_number: number, task: string) => host.refusedTasks.has(task),
+    mergeTaskFailed: async (_number: number, task: string) => host.failedTasks.get(task),
     inHostQueue: async (number: number) => {
       host.queueReads += 1;
       return host.queued.has(number);
@@ -449,11 +489,48 @@ function standInHost(ways: MergeWays) {
   return { host, forge: forge as unknown as Forge };
 }
 
+/**
+ * How a push the time limit cut ended where the project lives: it had landed, it lands once the
+ * app has read the branch without it, or it never lands.
+ */
+export type PushCut = "landed" | "lands-later" | "lost";
+/**
+ * How git says a push got no answer: stopped by the time limit, the host failed before it took
+ * the push, or the connection dropped, which git over SSH ends with one exit code and git over
+ * HTTPS with the code of a refused push.
+ */
+export type PushSilence = "limit" | "ssh" | "https" | "unavailable";
+const SILENCES: Record<PushSilence, { killed?: true; code: number | null; stderr: string }> = {
+  limit: { killed: true, code: null, stderr: "" },
+  ssh: {
+    code: 128,
+    stderr:
+      "Connection to github.com closed by remote host.\nfatal: Could not read from remote repository.",
+  },
+  https: {
+    code: 1,
+    stderr: [
+      "error: RPC failed; curl 52 Empty reply from server",
+      "send-pack: unexpected disconnect while reading sideband packet",
+      "fatal: the remote end hung up unexpectedly",
+    ].join("\n"),
+  },
+  unavailable: {
+    code: 128,
+    stderr:
+      "fatal: unable to access 'https://github.com/acme/meter.git/': The requested URL returned error: 503",
+  },
+};
+/** A read a pass makes that a test can keep waiting (`slowRead`). */
+export type SlowRead = "combine" | "builtOnVersion" | "story" | "checks";
+
 export function setup(
   ways: MergeWays = EVERY_WAY,
   /** Whether a crewmate is told to rebuild a change that clashes with the open batch, as the app does. */
   opts: {
     rebuilding?: boolean;
+    /** Waiting changes are tried before their batch, as in the app; it needs `rebuilding`. */
+    practice?: boolean;
     /** The project lives on a host that runs no checks, as a plain Git host. */
     hostWithoutChecks?: boolean;
     /** An interruption here tests delivery persistence after receipt lookup but before completion. */
@@ -462,22 +539,57 @@ export function setup(
     name?: (taskId: string) => string | undefined;
     /** What a task's standing kept merge waits on, as the app reads it from its approval. */
     mergeWait?: (taskId: string) => MergeWait | undefined;
+    /** The crewmate request running now, as the app reads it from the home's request limit. */
+    request?: BatchesOptions["request"];
+    /** The timer a crewmate's write waits its turn under, which the test moves. */
+    schedule?: BatchesOptions["schedule"];
+    /** The name a new batch takes and what a merged one shows of it, as `BatchNames` answers them. */
+    names?: () => Pick<BatchNames, "forBatch" | "merged">;
+    /** What a waiting change sits on, as the app reads it from the change's branch. */
+    unnamedBase?: BatchesOptions["unnamedBase"];
+    /** Real git writes each combine in place of the stand-in's, in the project's folder at `path`. */
+    combine?: (input: CombineInput) => Promise<Combined>;
+    path?: string;
+    /** When its clock starts (epoch ms): git refuses to date a commit in 1970's first minutes. */
+    startsAt?: number;
+    /** A migrated database the test opened and closes itself, for one that sets up many homes. */
+    db?: ReturnType<typeof freshDatabase>;
   } = {},
 ) {
-  const db = openInMemoryDatabase();
+  const db = opts.db ?? freshDatabase();
   const repos = new RepoRegistry(db, "/fleet");
   seedProject(db, {
     id: REPO,
     name: "meter",
-    path: "/code/meter",
-    origin: "https://github.com/acme/meter.git",
+    path: opts.path ?? "/code/meter",
+    origin: METER_ORIGIN,
     delivery: "queue-pr",
   });
   const { host, forge } = standInHost(ways);
   if (opts.hostWithoutChecks) Object.assign(forge, { hasChecks: false });
+  const branchHead = forge.branchHead?.bind(forge);
+  if (!branchHead) throw new Error("the stand-in host reads branches");
+  forge.branchHead = async (branch) => {
+    const land = landsLater;
+    landsLater = undefined;
+    try {
+      return await branchHead(branch);
+    } finally {
+      land?.();
+    }
+  };
+  const { checks } = forge;
+  forge.checks = async (change) => {
+    await slowReads.get("checks");
+    return checks(change);
+  };
+  /** The story each task last confirmed on its own branch, which the app keeps across a restart. */
+  const confirmedStories = new Map<string, ConfirmedFix>();
   /** Each task's standing merge approval: the version the captain approved. */
   const approvals = new Map<string, string>();
   const approvedOrigins = new Map<string, string | null>();
+  /** By task and version, the newer version an accepted repair carried its approval to. */
+  const repairs = new Map<string, string>();
   const closedTasks = new Set<string>();
   /** Changes whose branch no longer combines with what is ahead of it. */
   const conflicting = new Set<string>();
@@ -514,15 +626,34 @@ export function setup(
   const lostCredit = new Map<string, CreditPerson[]>();
   /** Whether a push leaves the app and never comes back, as when it stops or the network drops. */
   let pushesStop = false;
+  let pushRefusal: { code: number; stderr: string } | undefined;
+  /** How each of the next pushes ends when the time limit cuts it, as `cutPushes` says. */
+  const cuts: PushCut[] = [];
+  let silence: PushSilence = "limit";
+  /** A cut push the host finishes only once the app has read the branch without it. */
+  let landsLater: (() => void) | undefined;
+  /** The looks for leftover branches waiting for the test to let them go, while `looksHeld`. */
+  const looks: (() => void)[] = [];
+  let looksHeld = false;
+  /** The reads that wait for the test to let them go, as git does on a computer short of processor time. */
+  const slowReads = new Map<SlowRead, Promise<void>>();
+  /** How many more reads of a merged batch's landed commits fail to fetch the default branch. */
+  let landedUnread = 0;
   const heard = {
     settled: [] as string[][],
     sentBack: [] as { taskId: string; reason: string }[],
     addressMoved: [] as { taskId: string; reason: string }[],
     held: [] as BatchHeld[],
+    /** Each time a look or a failed pass told of an approved fix that stopped (`FixWaits`). */
+    fixStopped: [] as FixStopped[],
+    /** Each pass that found a batch whose checks passed unmerged past `BATCH_UNMERGED_WAKE_MS`. */
+    unmerged: [] as BatchUnmerged[],
+    /** The version of each pass that found the batch merged at one the app does not know. */
+    mergedUnknown: [] as (string | null)[],
     /** Each failure of a held batch's early run with its fix: the fix's task and the checks that failed. */
     trialFailed: [] as { task: string; failed: string[] | undefined }[],
     /** Each early run with a confirmed fix that did not start, though nothing was left out. */
-    trialNotStarted: [] as { taskId: string; head: string; reason: string }[],
+    trialNotStarted: [] as { taskId: string; head: string; reason: string; retry?: true }[],
     /** Each stop-rule refusal on a held batch's fix or member (INF-5323). */
     repairRefused: [] as {
       kind: "fix" | "member";
@@ -531,10 +662,19 @@ export function setup(
       reason: string;
       base?: string;
       trial?: true;
+      /** Only the batch's repair hears it, as `repair` names it at the time. */
+      repairOnly?: true;
+      repair?: string;
     }[],
     notes: [] as Said[],
-    taskNotes: [] as { taskId: string; text: string }[],
+    taskNotes: [] as { taskId: string; text: string | Said }[],
     pushes: [] as { branch: string; head: string; expected: string | null }[],
+    /** Each push the app sent, landed or not. */
+    pushTries: [] as { branch: string; head: string }[],
+    /** Each look for leftover batch branches: the branches it was told a batch names. */
+    leftoverLooks: [] as string[][],
+    /** Each start the first mate asked for that started no batch, as it hears it. */
+    startFailed: [] as string[],
     /** The held versions each combine was given (`CombineInput.held`). */
     combinedOn: [] as (readonly string[] | undefined)[],
     /** Whether each combine settles a clash only in generated files (`CombineInput.regenerates`). */
@@ -558,18 +698,18 @@ export function setup(
     /** Each change tried against the open batch's version. */
     tried: [] as { head: string; batch: string }[],
   };
-  const names = ["infinitary-batch/3fa9c1d2", "infinitary-batch/8be04a67"];
+  const codes = ["3fa9c1d2", "8be04a67"];
   let named = 0;
   /**
-   * A new branch name for each batch the app forms, as its random ones are: the first two as
+   * A new code for each batch branch the app forms, as its random ones are: the first two as
    * the tests name them, then more of the same form. A supply that ran out would name a later
    * batch's branch undefined, and a second opening would pass unseen.
    */
-  const branchName = () => {
+  const branchCode = () => {
     named += 1;
-    return names[named - 1] ?? `${BATCH_BRANCH_PREFIX}${id(`batch ${named}`).slice(0, 8)}`;
+    return codes[named - 1] ?? id(`batch ${named}`).slice(0, 8);
   };
-  let clock = 10_000;
+  let clock = opts.startsAt ?? 10_000;
   /** Something that happens while the app combines a batch at home. */
   let duringCombine: (() => void) | undefined;
   /** A change's story as the app reads it for the batch's description. */
@@ -600,6 +740,7 @@ export function setup(
           : approvedOrigins.has(taskId) && approvedOrigins.get(taskId) !== repo.origin
             ? "former-address"
             : true,
+      repairedTo: (taskId, head) => repairs.get(`${taskId}:${head}`),
       live: (taskId) => !closedTasks.has(taskId),
       unmergedBase: (change) => {
         const version = unmergedBases.get(change.taskId);
@@ -607,7 +748,11 @@ export function setup(
       },
       merged: (taskId) => mergedTasks.get(taskId),
       mergedBase: (change) => mergedBases.get(change.taskId),
-      story: async (member) => storyOf(member),
+      story: async (member) => {
+        const told = storyOf(member);
+        await slowReads.get("story");
+        return told;
+      },
       settle: (taskIds) => heard.settled.push(taskIds),
       // As the app does it: a change sent back keeps its approval, and its crewmate hears why.
       sentBack: (change, sent) =>
@@ -615,11 +760,16 @@ export function setup(
       // A former address's change leaves the line with its approval ended, and no send-back.
       addressMoved: (change, reason) => heard.addressMoved.push({ taskId: change.taskId, reason }),
       held: (held) => heard.held.push(held),
+      fixStopped: (stopped) => heard.fixStopped.push(stopped),
+      unmerged: (facts) => heard.unmerged.push(facts),
+      mergedUnknown: ({ merged }) => heard.mergedUnknown.push(merged ?? null),
       trialFailed: ({ trial }) =>
         heard.trialFailed.push({ task: trial.task, failed: trial.failed }),
-      trialNotStarted: ({ taskId, head, reason }) =>
-        heard.trialNotStarted.push({ taskId, head, reason }),
-      repairRefused: ({ kind, taskId, head, reason, base, trial }) =>
+      trialNotStarted: ({ taskId, head, reason, retry }) =>
+        heard.trialNotStarted.push({ taskId, head, reason, ...(retry ? { retry } : {}) }),
+      confirmedFix: (_repo, taskId) =>
+        closedTasks.has(taskId) ? undefined : confirmedStories.get(taskId),
+      repairRefused: ({ open, kind, taskId, head, reason, base, trial, repairOnly }) =>
         heard.repairRefused.push({
           kind,
           taskId,
@@ -627,15 +777,27 @@ export function setup(
           reason,
           ...(base ? { base } : {}),
           ...(trial ? { trial } : {}),
+          ...(repairOnly ? { repairOnly, ...(open.repair ? { repair: open.repair } : {}) } : {}),
         }),
       note: (fact) => heard.notes.push(fact),
       checksRead: (repoId) => heard.checksRead.push(repoId),
       taskNote: (taskId, text) => heard.taskNotes.push({ taskId, text }),
       // As git reads it (combine.test.ts): the open batch version a change's branch builds on.
-      builtOnVersion: async (input) =>
-        input.versions.find((version) => builtOn.get(input.head) === version),
+      builtOnVersion: async (input) => {
+        await slowReads.get("builtOnVersion");
+        return input.versions.find((version) => builtOn.get(input.head) === version);
+      },
       ...(opts.name ? { name: opts.name } : {}),
+      ...(opts.names
+        ? {
+            batchName: (repo, base) => opts.names?.().forBatch(repo, base) as Promise<() => string>,
+            batchMerged: (...merged) => opts.names?.().merged(...merged),
+          }
+        : {}),
       ...(opts.mergeWait ? { mergeWait: opts.mergeWait } : {}),
+      ...(opts.request ? { request: opts.request } : {}),
+      ...(opts.schedule ? { schedule: opts.schedule } : {}),
+      ...(opts.practice ? { practice: true } : {}),
       ...(opts.rebuilding
         ? {
             rebuild: ({ change, reason, told }) =>
@@ -652,12 +814,22 @@ export function setup(
             },
           }
         : {}),
+      ...(opts.unnamedBase ? { unnamedBase: opts.unnamedBase } : {}),
       combine: async (input: CombineInput): Promise<Combined> => {
         duringCombine?.();
         duringCombine = undefined;
         heard.combinedOn.push(input.held);
         heard.combinedRegenerates.push(input.regenerates);
         heard.excludedHeads.push(input.excludeHeads);
+        await slowReads.get("combine");
+        if (opts.combine) {
+          const real = await opts.combine(input);
+          host.carried.set(
+            real.head,
+            real.members.map(({ commit, title }) => ({ sha: commit, title })),
+          );
+          return real;
+        }
         const base = host.branches.get(input.defaultBranch) as string;
         let head = base;
         const members: BatchMember[] = [];
@@ -749,16 +921,44 @@ export function setup(
           ...(waiting.length ? { waiting } : {}),
         };
       },
+      // Its real git is leftovers.test.ts.
+      leftovers: async (input) => {
+        heard.leftoverLooks.push([...input.named]);
+        if (looksHeld) await new Promise<void>((resolve) => looks.push(resolve));
+        return { removed: [], gone: [] };
+      },
+      startFailed: ({ reason }) => heard.startFailed.push(reason),
       push: async (input) => {
+        heard.pushTries.push({ branch: input.branch, head: input.head });
         if (pushesStop) throw new Error("the push did not come back");
+        // As `runGitProcess` rejects a push the host refused.
+        if (pushRefusal)
+          throw Object.assign(
+            new Error(`Command failed: git push --quiet\n${pushRefusal.stderr}`),
+            pushRefusal,
+          );
         // The lease: a branch that is not where the app last pushed it is refused.
         if ((host.branches.get(input.branch) ?? null) !== input.expected)
           throw new Error(`stale info: ${input.branch} is not at ${input.expected}`);
-        host.branches.set(input.branch, input.head);
-        heard.pushes.push({
-          branch: input.branch,
-          head: input.head,
-          expected: input.expected,
+        const land = () => {
+          host.branches.set(input.branch, input.head);
+          heard.pushes.push({
+            branch: input.branch,
+            head: input.head,
+            expected: input.expected,
+          });
+        };
+        const cut = cuts.shift();
+        if (!cut) return land();
+        if (cut === "landed") land();
+        if (cut === "lands-later") landsLater = land;
+        // As `runGitProcess` rejects a git that failed or that the time limit stopped.
+        const cmd = `git push --quiet origin ${input.head}:refs/heads/${input.branch}`;
+        const { stderr } = SILENCES[silence];
+        throw Object.assign(new Error(`Command failed: ${cmd}\n${stderr}`), {
+          killed: false,
+          cmd,
+          ...SILENCES[silence],
         });
       },
       // As git answers it (combine.test.ts): the generated commit written again on the
@@ -776,6 +976,12 @@ export function setup(
       landed: async (input) => {
         heard.landedReads += 1;
         heard.landedMembers.push(structuredClone(input.members));
+        // As a fetch that fails (combine.deliveredVersion.test.ts, "throws when the default branch
+        // cannot be fetched").
+        if (landedUnread > 0) {
+          landedUnread -= 1;
+          throw new Error("could not fetch the default branch");
+        }
         return new Map(
           input.members.map((member) => [
             member.taskId,
@@ -795,10 +1001,10 @@ export function setup(
           }),
         );
       },
-      branchName,
+      branchCode,
     };
     return {
-      batches: new Batches(untilClosed(options, isClosed)),
+      batches: confirmedFirst(new Batches(untilClosed(options, isClosed)), confirmedStories),
       close: () => {
         closed = true;
       },
@@ -811,6 +1017,7 @@ export function setup(
     repos,
     heard,
     approvals,
+    repairs,
     closedTasks,
     conflicting,
     clashing,
@@ -832,6 +1039,43 @@ export function setup(
     stopPushes(stop: boolean) {
       pushesStop = stop;
     },
+    /** Every push is refused, git writing `stderr` and ending with `code`; undefined takes them again. */
+    refusePushes(stderr: string | undefined, code = 1) {
+      pushRefusal = stderr === undefined ? undefined : { code, stderr };
+    },
+    /** The next pushes are cut at the time limit, each ending as named. */
+    cutPushes(...ends: PushCut[]) {
+      cuts.push(...ends);
+    },
+    /** How git says it from now on when a push is cut (`cutPushes`). */
+    silencePushes(how: PushSilence) {
+      silence = how;
+    },
+    /**
+     * The next pass past the hour stays running at its look for leftover branches, as one waiting
+     * on a slow host does, until the answered function lets it go.
+     */
+    holdPasses() {
+      looksHeld = true;
+      return () => {
+        looksHeld = false;
+        for (const go of looks.splice(0)) go();
+      };
+    },
+    /** Each `read` from now on waits until the answered function lets it go. */
+    slowRead(read: SlowRead) {
+      let go = () => {};
+      slowReads.set(
+        read,
+        new Promise<void>((resolve) => {
+          go = resolve;
+        }),
+      );
+      return () => {
+        slowReads.delete(read);
+        go();
+      };
+    },
     get batches() {
       return app.batches;
     },
@@ -841,18 +1085,50 @@ export function setup(
       approvedOrigins.set(change.taskId, repos.get(REPO)?.origin ?? null);
       return app.batches.enqueue(REPO, change);
     },
+    /** A crewmate confirms its change's story on its own branch, as `open_change` does: kept, then told to the batch. */
+    confirm(change: BatchChange, sameFiles?: (first: string, second: string) => boolean) {
+      const { taskId, branch, head, title, squashSubject, body } = change;
+      const story = {
+        taskId,
+        branch,
+        head,
+        title,
+        body,
+        ...(squashSubject ? { squashSubject } : {}),
+      };
+      return app.batches.revise(REPO, story, sameFiles);
+    },
+    /** A newer story is saved for another version, so the one the task confirmed no longer counts. */
+    setAside: (change: BatchChange) => void confirmedStories.delete(change.taskId),
+    /** The next `times` reads of a merged batch's landed commits cannot fetch the default branch. */
+    landedUnreadFor(times: number) {
+      landedUnread = times;
+    },
     /** What the captain does while the next batch is being combined. */
     whileCombining(run: () => void) {
       duringCombine = run;
     },
     /** One more pass, after every pass already asked for. */
     pass: () => app.batches.pass(REPO),
+    /** One pass, with `act` run while it reads the open batch's pull request from the host. */
+    async duringPass(act: () => void) {
+      let acted = 0;
+      host.duringPull = () => {
+        acted++;
+        act();
+      };
+      await app.batches.pass(REPO);
+      if (acted === 0) throw new Error("The pass never read the batch's pull request");
+    },
     advance(ms: number) {
       clock += ms;
     },
     /** The app closes and opens again: nothing but the saved record and the host carries over. */
     async restart() {
       app.close();
+      // A look the closed app waited on ends with it.
+      looksHeld = false;
+      looks.length = 0;
       app = start();
       await app.batches.sweep();
     },

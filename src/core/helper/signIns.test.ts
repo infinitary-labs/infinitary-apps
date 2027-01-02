@@ -29,10 +29,11 @@ import {
 import { NO_BROWSER } from "../claude/claudeCli";
 import { type ClaudeModelRow, claudeServedModels } from "../claude/claudeModelCatalog";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
-import { acquireSessionLease } from "../claude/claudeStoreLease";
+import { acquireSessionLease, runExclusiveStoreTask } from "../claude/claudeStoreLease";
 import { accountWords } from "../codex/savedResets";
 import { dialHome } from "../devices/dial";
 import { absentKeychain } from "../host";
+import { CATALOG_REFRESH_EVERY_MS } from "../models/accountStore";
 import { CODEX_MODELS_URL } from "../models/piAccountLists";
 import { actualComputerPool } from "../routing/computerPool";
 import { route } from "../routing/routingEngine";
@@ -673,8 +674,41 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     expect(world.claude.listReads).toBe(1);
   });
 
+  // INF-16348's approved plan, part 1 (4): a computer that runs work reads its
+  // Claude accounts' client lists on the same catalog pass as the home.
+  it("reads Claude's model list there on its catalog pass, beside the work there", async () => {
+    // Only the pass's own interval is caught, so every other timer runs as it would.
+    const passes: (() => void)[] = [];
+    const realSetInterval = globalThis.setInterval;
+    const spy = vi.spyOn(globalThis, "setInterval").mockImplementation(((
+      handler: () => void,
+      ms?: number,
+    ) => {
+      if (ms === CATALOG_REFRESH_EVERY_MS) passes.push(handler);
+      return realSetInterval(handler, ms);
+    }) as typeof setInterval);
+    try {
+      const world = await joined({ claudeLogin: "live", clock: true });
+      await signInToClaude(world);
+      const { accounts } = await world.held();
+      const account = accounts.vault.list().find((row) => row.providerId === CLAUDE_PROVIDER_ID);
+      if (!account) throw new Error("The computer kept no Claude account.");
+      await expect.poll(() => world.claude.listReads).toBe(1);
+      // The first mate's or a crewmate's session there holds the account's store.
+      const release = await acquireSessionLease(world.claude.ownFolder(account.id));
+      expect(passes).not.toHaveLength(0);
+      for (const pass of passes) pass();
+      await expect.poll(() => world.claude.listReads).toBe(2);
+      release();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   // INF-142's review of FI3-1806: a read that waited on the store is no try.
-  it("reads Claude's model list there once a session there lets go of the login's store", async () => {
+  // Since INF-16348's approved plan, part 1, only a sign-in, sign-out or
+  // renewal rewriting the store makes it wait, never a session.
+  it("reads Claude's model list there once a sign-in there lets go of the login's store", async () => {
     const world = await joined({ claudeLogin: "live" });
     await signInToClaude(world);
     const { accounts } = await world.held();
@@ -682,11 +716,16 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     if (!account) throw new Error("The computer kept no Claude account.");
     // The sign-in read the list once, in the account's own folder.
     await expect.poll(() => world.claude.listReads).toBe(1);
-    // A crewmate's Claude session there holds the account's own store, so a list read there waits.
-    const release = await acquireSessionLease(world.claude.ownFolder(account.id));
+    // Another sign-in there is still rewriting the account's own store, so a list read there waits.
+    let finish: () => void = () => {};
+    const held = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const signIn = runExclusiveStoreTask(world.claude.ownFolder(account.id), () => held);
     await accounts.readModels?.(account.id);
     expect(world.claude.listReads).toBe(1);
-    release();
+    finish();
+    await signIn;
     await accounts.readAllowance("interval");
     await expect.poll(() => world.claude.listReads).toBe(2);
   });
@@ -846,6 +885,64 @@ describe("a computer that runs work signs in to its own subscriptions from its h
       "Builder is out of reach, so no sign-in started.",
     );
     expect(world.group()?.signIns?.accounts).toEqual([]);
+  });
+
+  it("runs a phone's named sign-ins there beside a window's: each answered, stopped and renewed alone", async () => {
+    const world = await joined();
+    const start = (named?: string) =>
+      world.signIns.start(
+        world.deviceId,
+        "openrouter",
+        "api_key",
+        undefined,
+        undefined,
+        false,
+        undefined,
+        named,
+      );
+    const flow = (named: string) => world.signIns.flows.view(named);
+    const asks = async (named: string) => {
+      await expect.poll(() => flow(named)?.prompt).toBeDefined();
+      return flow(named)?.prompt?.promptId ?? "";
+    };
+    const window = await start();
+    const windowAsks = await world.prompt(window.signInId);
+    await start("phone-adds");
+    await start("phone-stops");
+    const adds = await asks("phone-adds");
+    const stops = await asks("phone-stops");
+    // Asked again after a lost answer, it is the same sign-in.
+    expect(await start("phone-adds")).toEqual({ signInId: "phone-adds" });
+    expect(await asks("phone-adds")).toBe(adds);
+    await expect(world.signIns.answer("phone-stops", adds, KEY)).rejects.toThrow(
+      "no longer waiting",
+    );
+    await world.signIns.cancel("phone-stops");
+    expect(flow("phone-stops")?.ended?.outcome).toBe("cancelled");
+    await expect(world.signIns.answer("phone-stops", stops, KEY)).rejects.toThrow(
+      "no longer running",
+    );
+
+    await world.signIns.answer("phone-adds", adds, KEY);
+    await expect.poll(() => flow("phone-adds")?.ended?.outcome).toBe("signed-in");
+    const accounts = async () => (await world.held()).accounts.vault.views();
+    const [account] = await accounts();
+    expect(await accounts()).toHaveLength(1);
+    await expect
+      .poll(() => world.group()?.signIns?.accounts.map(({ id }) => id))
+      .toEqual([account?.id]);
+
+    await world.signIns.signInAccount(world.deviceId, account?.id ?? "", undefined, "phone-renews");
+    await world.signIns.answer("phone-renews", await asks("phone-renews"), `${KEY}-renewed`);
+    await expect.poll(() => flow("phone-renews")?.ended?.outcome).toBe("signed-in");
+    expect((await accounts()).map(({ id }) => id)).toEqual([account?.id]);
+
+    // The window saw its own sign-in alone, still waiting for its answer.
+    expect(world.signInIds()).toEqual([window.signInId]);
+    expect(world.group()?.flows).toEqual([
+      expect.objectContaining({ signInId: window.signInId, prompt: windowAsks }),
+    ]);
+    expect(JSON.stringify([world.emitted, world.events, flow("phone-adds")])).not.toContain(KEY);
   });
 
   it("replaces an account flow from overlapping callers on the computer, not just in Settings", async () => {

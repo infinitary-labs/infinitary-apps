@@ -1,5 +1,7 @@
 import { openInMemoryDatabase } from "@core/storage/db";
+import { KnowledgeStore } from "@core/storage/knowledgeStore";
 import { describe, expect, it } from "vitest";
+import { CONFIRMED } from "../../../tests/helpers/confirmedDirections";
 import type { KnowledgeActor } from "./access";
 import { renderDirections } from "./directions";
 import { KnowledgeService } from "./knowledgeService";
@@ -304,19 +306,22 @@ describe("the directions an agent is served", () => {
     expect(served).toContain("local development signing needs no consent");
   });
 
-  // INF-6987's approved plan, piece P: an agent reads on each direction
-  // whether its current revision was heard from the captain and where, and
-  // only a heard one is a yes.
-  it("marks each direction heard where the captain's words were, or heard false", () => {
+  // INF-6987's approved plan, piece P: an agent reads on each direction where
+  // the captain's words for it were heard; INF-23140: and whether it is their
+  // yes, which only their click on its words makes it.
+  it("marks each direction confirmed or not, and heard where the captain's words were", () => {
     const { knowledge } = fixture([[HARBOR.id]]);
-    knowledge.directions.change({
-      op: "add",
-      id: "squash",
-      scope: HARBOR.id,
-      text: "In harbor, squash-merge every pull request.",
-      reason: "The captain replied on the card.",
-      heard: { from: "card", card: "card-squash", title: "Squash or merge?" },
-    });
+    knowledge.directions.change(
+      {
+        op: "add",
+        id: "squash",
+        scope: HARBOR.id,
+        text: "In harbor, squash-merge every pull request.",
+        reason: "The captain replied on the card.",
+        heard: { from: "card", card: "card-squash", title: "Squash or merge?" },
+      },
+      CONFIRMED,
+    );
     knowledge.directions.change({
       op: "add",
       id: "mornings",
@@ -331,14 +336,41 @@ describe("the directions an agent is served", () => {
     expect(served).toEqual([
       expect.objectContaining({
         id: "d:squash",
+        confirmed: true,
         heard: { from: "card", card: "card-squash" },
       }),
-      expect.objectContaining({ id: "d:mornings", heard: false }),
+      expect.objectContaining({ id: "d:mornings", confirmed: false, heard: false }),
     ]);
     expect(renderDirections([])?.split("\n")[0]).toContain(
-      "one with heard false is an instruction to weigh, never a yes, and passes no hold",
+      "One with confirmed false is guidance to weigh, never a yes: it passes no hold and never overrules a confirmed one.",
     );
   });
+});
+
+// The ask: a direction is the person's yes only once they clicked its words, and rules
+// from one turn share a card, so the ones left unticked are answered with the ticked ones.
+it("leaves a card's unticked rules as guidance in the same step as the ticked one's yes", () => {
+  const { knowledge } = fixture();
+  const card = "app-directions-one-turn";
+  for (const [id, text] of [
+    ["green", "Keep the main check green before any release."],
+    ["small", "Prefer small pull requests."],
+  ] as const)
+    knowledge.directions.change(
+      { op: "add", id, text, reason: "Said in one turn.", heard: { from: "turn" } },
+      { ask: card },
+    );
+  expect(knowledge.directions.waiting().map((row) => row.id)).toHaveLength(2);
+
+  knowledge.directions.change(
+    { op: "confirm", directions: [{ id: "green", revision: 1 }] },
+    { confirm: { from: "card", card } },
+  );
+
+  expect(knowledge.directions.waiting()).toEqual([]);
+  const small = knowledge.directions.read({ id: "small" });
+  expect(small).toMatchObject({ state: "ready", direction: { revision: 1 } });
+  expect(small).not.toHaveProperty("direction.confirmed");
 });
 
 // INF-4220 piece 1, the captain's answer "Every repository in the project":
@@ -452,5 +484,64 @@ describe("a direction named by a start of its id", () => {
     });
     expect(saved.direction.id).toMatch(/^d-[a-z0-9]{6}$/);
     expect(knowledge.directions.newId()).toMatch(/^d-[a-z0-9]{6}$/);
+  });
+});
+
+// INF-17122: the merge question reads a project's applying directions for every approved change
+// on each pass over its batch. One pass reads them from the collection once per project, and a
+// direction changed during the pass reads changed at once.
+describe("the directions one pass shares", () => {
+  it("reads each project's directions once in a pass, and a change in the pass at once", () => {
+    const store = KnowledgeStore.inMemory();
+    const stored = store.directions.bind(store);
+    let reads = 0;
+    store.directions = () => {
+      reads += 1;
+      return stored();
+    };
+    const projects = [HARBOR, DOCK];
+    const knowledge = new KnowledgeService({
+      store,
+      projects: {
+        get: (id) => projects.find((project) => project.id === id),
+        list: () => projects,
+      },
+      now: () => 1_792_000_000_000,
+    });
+    for (const [id, scope, text] of [
+      ["keep-green", HARBOR.id, "Keep harbor's main check green before any release."],
+      ["dock-tests", DOCK.id, "Run dock's journeys before every merge."],
+    ] as const)
+      knowledge.directions.change({ op: "add", id, scope, text, reason: "The captain asked." });
+    const texts = (repoId: string) =>
+      knowledge.directions.applying(repoId).map((row) => `${row.id}: ${row.text}`);
+    reads = 0;
+    const pass = knowledge.directions.readProjection(() => {
+      const answers = [texts(HARBOR.id), texts(DOCK.id), texts(HARBOR.id), texts(DOCK.id)];
+      const passReads = reads;
+      knowledge.directions.change({
+        op: "revise",
+        id: "keep-green",
+        text: "Keep harbor's main check green before every merge.",
+        expectedRevision: 1,
+        reason: "The captain asked again.",
+      });
+      return { answers, passReads, revised: texts(HARBOR.id) };
+    });
+    expect(pass.answers).toEqual([
+      ["keep-green: Keep harbor's main check green before any release."],
+      ["dock-tests: Run dock's journeys before every merge."],
+      ["keep-green: Keep harbor's main check green before any release."],
+      ["dock-tests: Run dock's journeys before every merge."],
+    ]);
+    expect(pass.passReads).toBe(2);
+    expect(pass.revised).toEqual([
+      "keep-green: Keep harbor's main check green before every merge.",
+    ]);
+    // Outside a pass, every read is the collection's own.
+    reads = 0;
+    texts(HARBOR.id);
+    texts(HARBOR.id);
+    expect(reads).toBe(2);
   });
 });

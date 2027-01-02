@@ -2,8 +2,9 @@ import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { powerShellWord } from "@core/devices/joinCommand";
 import { bootPlist, bootUnit, runAgentEnv } from "@core/helper/background";
+import { type CarriedProxy, forgetCarriedProxy, keepCarriedProxy } from "@core/helper/carriedProxy";
 import { type SystemdRuntime, systemdRuntime } from "@core/helper/linuxStartup";
-import { loginAgentFile, sessionAgentFile } from "@core/helper/runAgent";
+import { askAgentRunStop, loginAgentFile, sessionAgentFile } from "@core/helper/runAgent";
 import {
   type Launchctl,
   type Launcher,
@@ -21,12 +22,12 @@ import {
   startRunTask,
 } from "@core/helper/windowsTask";
 import { lingerStays } from "@core/helper/words";
+import { BOOT_FOR_WINDOW } from "@shared/bootOptions";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { StartEntry } from "./besideRun";
 import {
   lockHolder,
-  processAlive,
   RUN_REFUSED_EXIT,
   RUN_SETTINGS_EXIT,
   RUN_UPDATED_EXIT,
@@ -54,6 +55,14 @@ import { commandWords } from "./workCommand";
  * run` prints the other ways to start the command.
  */
 
+/** A start at login whose user does not linger: what that means, and the one line an administrator runs. */
+export const lingerLeft = (user: string): string[] => [
+  m.bootStopsAfterLogout({ user }),
+  m.bootKeepRunning(),
+  // i18n-exempt: the command itself
+  `sudo loginctl enable-linger ${user}`,
+];
+
 export const BOOT_WORDS = {
   usage: [
     "Usage: infinitary start-at-boot [--settings <file>] | --off",
@@ -63,11 +72,7 @@ export const BOOT_WORDS = {
   set: (user: string, lingers: boolean) =>
     lingers
       ? [`Infinitary now starts whenever ${HERE.this} starts, as ${user}, before anyone logs in.`]
-      : [
-          `Infinitary now starts whenever ${user} logs in.`,
-          `To start it whenever ${HERE.this} starts, before anyone logs in, an administrator runs this once:`,
-          `sudo loginctl enable-linger ${user}`,
-        ],
+      : [`Infinitary now starts whenever ${user} logs in.`, ...lingerLeft(user)],
   startedNow: "It is starting now.",
   openNow: [
     "Infinitary is open here now, so it starts the next time instead.",
@@ -130,6 +135,8 @@ export const BOOT_WORDS = {
   ],
   /** Windows' task, not started now: Task Scheduler refused to start it. */
   windowsNextSignIn: (user: string) => `It starts the next time ${user} signs in.`,
+  /** Windows' task, whose start Task Scheduler took and keeps waiting. */
+  windowsHeld: () => m.devicesTerminalStartHeld(),
   /** Windows' task, taken away while a run it started may still be going. */
   windowsOff: (user: string) => [
     `Infinitary no longer starts when ${user} signs in.`,
@@ -147,6 +154,16 @@ export function startAtBootCommand(argv: readonly string[], defaultApp: boolean)
 }
 
 export type BootAsked = { off: true } | { off: false; settings?: string };
+
+/**
+ * The words without the option a setup from another computer adds
+ * (`BOOT_FOR_WINDOW`), and whether it was there. It is no part of the usage:
+ * nobody types it.
+ */
+export function bootForWindow(words: readonly string[]): { words: string[]; forWindow: boolean } {
+  const rest = words.filter((word) => word !== BOOT_FOR_WINDOW);
+  return { words: rest, forWindow: rest.length !== words.length };
+}
 
 export function bootAsked(words: readonly string[]): BootAsked | null {
   if (words.length === 0) return { off: false };
@@ -177,8 +194,10 @@ export type BootContext = {
   launcher: Launcher;
   /** The data folder `run` opens, whose lock says whether Infinitary is open now. */
   dataDir: string;
-  /** What the service carries of this process's environment: a development run's stand-ins alone. */
+  /** What the service's own definition sets of this process's environment: a development run's stand-ins alone. */
   env: Readonly<Record<string, string>>;
+  /** The proxy this command was started with (`carriedProxy`), kept for the run the entry starts. */
+  proxy: CarriedProxy;
   cwd: string;
   /** This user's systemctl, which it asks with `--user`; null where the search path has none. */
   systemctl: Launchctl | null;
@@ -234,6 +253,24 @@ export function startEntryInPlace(
   return null;
 }
 
+/**
+ * What is left before Infinitary runs here with nobody at a terminal, for
+ * `link --phone`: no start at this user's login that this app can see, or, on
+ * Linux, one whose administrator's line has not run. An unread login manager
+ * says nothing.
+ */
+export function startLeft(
+  start: { platform: string; user: string; set: boolean; linger: string | undefined },
+  command: string,
+): string[] {
+  if (!start.set)
+    return [
+      start.platform === "linux" ? m.bootMissing() : m.bootMissingAtLogin({ user: start.user }),
+      `  ${command}`,
+    ];
+  return start.platform === "linux" && start.linger === "no" ? lingerLeft(start.user) : [];
+}
+
 const said = (lines: readonly string[]) => (lines.length > 0 ? `${lines.join("\n")}\n` : "");
 
 export async function runStartAtBoot(asked: BootAsked, context: BootContext): Promise<BootResult> {
@@ -257,8 +294,10 @@ export async function runStartAtBoot(asked: BootAsked, context: BootContext): Pr
     // The stop is asked whether or not the unit was there, so running this
     // again stops a run a refused stop left going. The unit goes first: a
     // shell that cannot reach this user's systemd (`su`) still takes it away.
+    askAgentRunStop(context.dataDir);
     const stopped = await systemd.stop(`${context.label}.service`);
     if (stopped.kept) return fail(1, BOOT_WORDS.linuxStopRefused(context.user, stopped.said));
+    await forgetCarriedProxy(context.dataDir);
     const lines = was ? BOOT_WORDS.off(context.user) : BOOT_WORDS.wasOff(context.user);
     return {
       code: 0,
@@ -283,6 +322,7 @@ export async function runStartAtBoot(asked: BootAsked, context: BootContext): Pr
   if (typeof settings === "object") return settings;
   const lingers = await lingering(context);
   try {
+    await keepCarriedProxy(context.dataDir, context.proxy);
     // With the link that starts it at the next login or boot, even when this
     // user's systemd cannot be asked now.
     systemd.write(
@@ -303,8 +343,8 @@ export async function runStartAtBoot(asked: BootAsked, context: BootContext): Pr
   // with the new file; any other Infinitary open here keeps the folder, so
   // the service waits for the next start rather than failing beside it.
   if (await systemd.reload()) {
-    const holder = lockHolder(context.dataDir);
-    const open = typeof holder === "number" && (context.alive ?? processAlive)(holder);
+    const holder = lockHolder(context.dataDir, context.platform, context.alive);
+    const open = typeof holder === "number";
     const main = open
       ? Number(
           (await user(["show", "--property=MainPID", "--value", `${context.label}.service`]))
@@ -312,8 +352,11 @@ export async function runStartAtBoot(asked: BootAsked, context: BootContext): Pr
         )
       : 0;
     if (open && main !== holder) lines.push(...BOOT_WORDS.openNow);
-    else if ((await user(["restart", `${context.label}.service`])).ok)
-      lines.push(BOOT_WORDS.startedNow);
+    else {
+      askAgentRunStop(context.dataDir);
+      if ((await user(["restart", `${context.label}.service`])).ok)
+        lines.push(BOOT_WORDS.startedNow);
+    }
   }
   lines.push(BOOT_WORDS.log(`${context.label}.service`));
   return { code: 0, out: said(lines), error: "" };
@@ -361,6 +404,7 @@ async function macStartAtBoot(asked: BootAsked, context: BootContext): Promise<B
     // so only the agent in place says the job is this command's to stop: it
     // stays while launchd refuses, so running this again asks launchd again.
     if (launchctl && loaded) {
+      askAgentRunStop(context.dataDir);
       const stopped = await launchdLifecycle(launchctl, context.uid).stop(context.label);
       if (stopped.kept)
         return {
@@ -371,6 +415,8 @@ async function macStartAtBoot(asked: BootAsked, context: BootContext): Promise<B
     }
     rmSync(agent, { force: true });
     rmSync(prepared, { force: true });
+    // The window's own agent in the data folder may still start its run again with it.
+    if (!existsSync(sessionAgentFile(context))) await forgetCarriedProxy(context.dataDir);
     const lines = existsSync(placed)
       ? BOOT_WORDS.macOff(context.user, removal)
       : was
@@ -385,6 +431,7 @@ async function macStartAtBoot(asked: BootAsked, context: BootContext): Promise<B
   const log = join(context.homeDir, "Library", "Logs", `${context.label}.log`);
   try {
     mkdirSync(dirname(log), { recursive: true });
+    await keepCarriedProxy(context.dataDir, context.proxy);
     writeAgent(
       { label: context.label, file: agent },
       bootPlist({
@@ -428,10 +475,11 @@ async function macStartNow(context: BootContext, agent: string, domain: string):
   const later = [BOOT_WORDS.macNextLogIn(context.user)];
   if (!launchctl || !(await launchctl(["print", domain])).ok) return later;
   const job = `${domain}/${context.label}`;
-  const holder = lockHolder(context.dataDir);
-  const open = typeof holder === "number" && (context.alive ?? processAlive)(holder);
+  const holder = lockHolder(context.dataDir, context.platform, context.alive);
+  const open = typeof holder === "number";
   if (open && !(await launchctl(["print", job])).ok) return [...BOOT_WORDS.openNow];
   // As the window loads its own agent, this same one.
+  askAgentRunStop(context.dataDir);
   const loaded = await launchdLifecycle(launchctl, context.uid).load({
     label: context.label,
     file: agent,
@@ -467,6 +515,7 @@ async function windowsStartAtBoot(asked: BootAsked, context: BootContext): Promi
         error: said([error instanceof Error ? error.message : String(error)]),
       };
     }
+    await forgetCarriedProxy(context.dataDir);
     const lines = was ? BOOT_WORDS.windowsOff(context.user) : BOOT_WORDS.wasOff(context.user);
     return { code: 0, out: said(lines), error: "" };
   }
@@ -481,6 +530,7 @@ async function windowsStartAtBoot(asked: BootAsked, context: BootContext): Promi
   });
   let registered: boolean;
   try {
+    await keepCarriedProxy(context.dataDir, context.proxy);
     registered = await registerRunTask(schtasks, { label: context.label, file, xml });
   } catch (error) {
     return {
@@ -498,10 +548,14 @@ async function windowsStartAtBoot(asked: BootAsked, context: BootContext): Promi
     };
   }
   const lines: string[] = [...BOOT_WORDS.windowsSet(context.user)];
-  const holder = lockHolder(context.dataDir, context.platform);
-  const open = holder === undefined || (holder !== null && (context.alive ?? processAlive)(holder));
+  const open = lockHolder(context.dataDir, context.platform, context.alive) !== null;
   if (open) lines.push(...BOOT_WORDS.openNow);
-  else if (await startRunTask(schtasks, context.label)) lines.push(BOOT_WORDS.startedNow);
+  else if (await startRunTask(schtasks, context.label))
+    lines.push(
+      (await schtasks.held?.read(context.label)) === "held"
+        ? BOOT_WORDS.windowsHeld()
+        : BOOT_WORDS.startedNow,
+    );
   else lines.push(BOOT_WORDS.windowsNextSignIn(context.user));
   return { code: 0, out: said(lines), error: "" };
 }
@@ -511,11 +565,28 @@ function shellWord(word: string): string {
   return /^[\w@%+=:,./-]+$/.test(word) ? word : `'${word.replace(/'/g, "'\\''")}'`;
 }
 
+/**
+ * How this app's commands start in this computer's own terminal, before the
+ * command's word. On Windows the line is for PowerShell, which reads a quoted
+ * first word as a string, not a program, so the line calls it with `&`.
+ */
+export function ownCommand(launcher: Launcher, platform: string): string {
+  const own = [launcher.executable, ...launcher.args];
+  return platform === "win32"
+    ? `& ${own.map(powerShellWord).join(" ")}`
+    : own.map(shellWord).join(" ");
+}
+
 /** Whether systemd keeps this user's services running with nobody logged in (linger). */
 async function lingering(context: BootContext): Promise<boolean> {
-  if (!context.loginctl) return false;
-  const shown = await context.loginctl(["show-user", context.user, "--property=Linger", "--value"]);
-  return shown.ok && shown.output.trim() === "yes";
+  return (await readLinger(context.loginctl, context.user)) === "yes";
+}
+
+/** An unreadable login manager is not evidence that an administrator needs to change it. */
+export async function readLinger(loginctl: BootContext["loginctl"], user: string) {
+  if (!loginctl) return undefined;
+  const shown = await loginctl(["show-user", user, "--property=Linger", "--value"]);
+  return shown.ok ? shown.output.trim() : undefined;
 }
 
 /** Turns linger on where systemd lets this user do it without an administrator. */
@@ -546,11 +617,7 @@ export function helpWords(
    */
   passwordFreeLine?: string,
 ): { code: number; lines: string[] } {
-  const own = [launcher.executable, ...launcher.args];
-  // On Windows the lines are for PowerShell, which reads a quoted first word
-  // as a string, not a program, so the line calls it with `&`.
-  const app =
-    platform === "win32" ? `& ${own.map(powerShellWord).join(" ")}` : own.map(shellWord).join(" ");
+  const app = ownCommand(launcher, platform);
   if (words.length === 1 && words[0] === "run")
     return {
       code: 0,
@@ -576,6 +643,10 @@ export function helpWords(
     "  run              Starts Infinitary here with no window, until it is stopped.",
     "  status           Says whether it runs, and why it last stopped.",
     "  link             Prints a link for another computer, or a code for a phone.",
+    // i18n-exempt: the command's own word; its line is in the catalog
+    `  tailscale        ${m.tailscaleCommandHelp()}`,
+    // i18n-exempt: the terminal command stays the same in every language
+    `  allow [name]     ${m.localYesAllowHelp()}`,
     "  start-at-boot    Starts it with no window whenever this computer starts.",
     // i18n-exempt: the command's own word; its line is in the catalog
     `  reset            ${m.resetCommandHelp()}`,

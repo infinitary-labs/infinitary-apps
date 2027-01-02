@@ -11,7 +11,6 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SETTLE_FACT_VALUE_CLASS } from "@shared/cards";
-import { RIGOR_REFERENCE_WORD, RIGOR_WORDS } from "@shared/vocabulary";
 import { describe, expect, it, vi } from "vitest";
 import {
   completionBody,
@@ -24,7 +23,7 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
-import { fakeSessionFactory } from "../../../tests/helpers/fakeSession";
+import { fakeSessionFactory, heldTools } from "../../../tests/helpers/fakeSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { hostEnv } from "../hostEnv";
@@ -117,9 +116,12 @@ describe("the task graph (task-system P2)", () => {
       // (INF-3709's plan: counts and durations on rest).
       emit();
       await tick();
+      // Each of the strip's own words carries its fact (INF-17000).
+      const finishedAge =
+        /passed<\/span><span class="inf-foot-age">\u2003<span data-inf-said="[^"]+">6m ago<\/span><\/span>/;
       expect(body()).toContain('<a href="https://github.com/o/r/pull/55">#55</a>');
-      expect(body()).toContain('passed<span class="inf-foot-age"> · 6m ago</span>');
-      expect(body()).toMatch(/title="Passed in 14m · started [^"]+ · read [^"]+"/);
+      expect(body()).toMatch(finishedAge);
+      expect(body()).toMatch(/title="Passed in 14m\u2003started [^"]+\u2003read [^"]+"/);
       expect(body()).not.toContain("not read yet");
       expect(cards().filter((card) => card.title === "The smoke test is fixed")).toHaveLength(1);
       // Saved round fields remain history; they add no counter cells, marks
@@ -130,8 +132,8 @@ describe("the task graph (task-system P2)", () => {
       });
       emit();
       await tick();
-      expect(body()).toContain('passed<span class="inf-foot-age"> · 6m ago</span>');
-      expect(body()).toMatch(/title="Passed in 14m · started [^"]+ · read [^"]+"/);
+      expect(body()).toMatch(finishedAge);
+      expect(body()).toMatch(/title="Passed in 14m\u2003started [^"]+\u2003read [^"]+"/);
       expect(body()).not.toContain('data-fact="check-rounds"');
       expect(body()).not.toContain('data-fact="look-rounds"');
       expect(body()).not.toContain('aria-label="round');
@@ -258,8 +260,10 @@ describe("the task graph (task-system P2)", () => {
       expect(completion).not.toContain("No button on this card");
       await tick();
       const body = cards().find((card) => card.title === "The meter is fixed")?.body ?? "";
-      expect(body).toContain(
-        `<span data-fact="care"><span class="${SETTLE_FACT_VALUE_CLASS}">${RIGOR_WORDS.quick}</span> ${RIGOR_REFERENCE_WORD}</span>`,
+      expect(body).toMatch(
+        new RegExp(
+          `<span data-fact="care"><span class="${SETTLE_FACT_VALUE_CLASS}"><span data-inf-said="[^"]+">Quick rigor</span></span></span>`,
+        ),
       );
       expect(body).toContain(
         `<span data-fact="change"><span class="${SETTLE_FACT_VALUE_CLASS}">fm/task-${taskId}</span></span>`,
@@ -527,7 +531,7 @@ describe("typed results and branch_from (INF-799 piece 1)", () => {
   it("prints the result shape in the brief and refuses a report that misses or misfits it, naming the first failing field", async () => {
     const { crewmate, report } = await finder();
     expect(crewmate.promptCalls[0]).toContain(
-      "Result shape: your report carries a typed result, the result field of the report tool",
+      "Result shape: your report carries a typed result, the result field of infinitary-task-axi report",
     );
     expect(crewmate.promptCalls[0]).toContain(JSON.stringify(FINDINGS));
     expect(await report()).toContain("Report refused: result is missing.");
@@ -777,9 +781,9 @@ describe("typed results and branch_from (INF-799 piece 1)", () => {
       });
       try {
         await firstmate.rebind("isolated-takeover");
-        const tools = seat.specs[0]?.tools;
+        const tools = heldTools(seat.specs[0]);
         const run = async (name: string, args: Record<string, unknown>) => {
-          const tool = tools?.find((entry) => entry.name === name);
+          const tool = tools.find((entry) => entry.name === name);
           if (!tool) throw new Error(`the production first mate did not serve ${name}`);
           const result = await tool.run(args);
           expect(result.details?.refusal).toBeUndefined();
@@ -793,6 +797,7 @@ describe("typed results and branch_from (INF-799 piece 1)", () => {
           constraints: [],
           repo_id: h.repoId,
           branch_from: h.first.key,
+          shape: { kind: "implement" },
         });
         const next = await vi.waitFor(() => {
           const task = h.tasks.list().find((entry) => entry.title === title);
@@ -1065,7 +1070,7 @@ describe("a task's branch name", { timeout: 60_000 }, () => {
     try {
       await firstmate.rebind("branch-names");
       const run = async (name: string, args: Record<string, unknown>) => {
-        const tool = seat.specs[0]?.tools?.find((entry) => entry.name === name);
+        const tool = heldTools(seat.specs[0])?.find((entry) => entry.name === name);
         if (!tool) throw new Error(`the production first mate did not serve ${name}`);
         return tool.run(args);
       };
@@ -1081,6 +1086,7 @@ describe("a task's branch name", { timeout: 60_000 }, () => {
         goal: "Name each task's branch from the naming runbook's words.",
         user_words: "name work branches inf/<semantic-desc-slug>",
         constraints: [],
+        kind: "implement",
         repo_id: repo.id,
       });
 

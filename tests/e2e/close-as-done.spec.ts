@@ -5,8 +5,8 @@ import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
-import { DELIVERY_BASIS_WORDS, DELIVERY_FACTS_LABEL } from "../../src/shared/deliveryFacts";
-import { CLOSE_DONE_LABEL, closeDoneConfirm } from "../../src/shared/recordCloseDone";
+import { DELIVERY_BASIS_WORDS, deliveryFactsLabel } from "../../src/shared/deliveryFacts";
+import { closeDoneConfirm, closeDoneLabel } from "../../src/shared/recordCloseDone";
 import { DROP_CANCEL_LABEL } from "../../src/shared/recordDrop";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedDelivery } from "../helpers/taskDelivery";
@@ -86,7 +86,7 @@ test("Close as done on a started task's record asks once, closes it on the capta
     await pressRow(page, key);
     await expect(recordCard(page)).toHaveAttribute("data-task-record", "meter");
     const closeDone = recordBar(page).locator("[data-record-close-done]");
-    await expect(closeDone).toHaveText(CLOSE_DONE_LABEL);
+    await expect(closeDone).toHaveText(closeDoneLabel());
 
     await runFromSearch(app, page, "task.close-done");
     const confirm = recordBar(page).locator('[data-record-confirm="close-done"]');
@@ -100,6 +100,7 @@ test("Close as done on a started task's record asks once, closes it on the capta
     await runFromSearch(app, page, "task.close-done");
     await expect(confirm).toBeVisible();
     const yes = recordBar(page).locator("[data-record-close-done-confirm]");
+    const askedBefore = github.branchesAsked().length;
     await pressKey(yes, "Enter");
     await expect
       .poll(detail, { timeout: 20_000 })
@@ -107,7 +108,7 @@ test("Close as done on a started task's record asks once, closes it on the capta
 
     await expect(recordCard(page)).toHaveAttribute("data-task-record", "meter");
     const delivery = recordCard(page).locator('[data-record-row="delivered"]');
-    await expect(delivery.locator("[data-task-fact-label]")).toHaveText(DELIVERY_FACTS_LABEL);
+    await expect(delivery.locator("[data-task-fact-label]")).toHaveText(deliveryFactsLabel());
     const pullFact = delivery.locator('[data-record-delivery-fact="checked"]', {
       hasText: `#${PULL}`,
     });
@@ -117,7 +118,8 @@ test("Close as done on a started task's record asks once, closes it on the capta
     expect(
       github.requests().filter((request) => request.startsWith(`PATCH /repos/o/r/pulls/${PULL}`)),
     ).toEqual([]);
-    expect(github.requests()).toContain(`GET /repos/o/r/pulls/${PULL}`);
+    // The close asks for the task's own pull request by its branch (docs/forge.md, "A requested merge").
+    expect(github.branchesAsked().slice(askedBefore)).toContain(branch);
   } finally {
     await launched.close();
   }

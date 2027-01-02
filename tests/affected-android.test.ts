@@ -1,17 +1,25 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { batchRunsAndroid, namedParts } from "../scripts/affected-android.ts";
+import { ANDROID_SHAPES } from "../scripts/android-devices.ts";
 import {
   ANDROID_JOB_BUDGET_MS,
   ANDROID_JOB_START_MS,
+  ANDROID_PART_ROWS,
   ANDROID_PARTS,
   ANDROID_SLOW_RUNNER_FACTOR,
   type AndroidPartRow,
+  dealAndroidJobs,
   dealAndroidParts,
+  journeyFile,
   journeyReach,
   onDefault,
+  partShapes,
   readAndroidPartTimes,
+  timesOn,
   UNRECORDED_PART_MS,
 } from "../scripts/android-test-plan.ts";
+import { ANDROID_SETTINGS_SCRIPT } from "../scripts/generate-phone-settings.ts";
 import { loadYamlFile } from "./helpers/releaseWorkflows";
 
 // The approved Android plan (INF-10335), part android-ci: the Android check's
@@ -64,6 +72,26 @@ describe("which Android journeys a change reaches", () => {
     ).toEqual([]);
   });
 
+  // INF-13694: the weak-link part is a kit test, not a journey, and its edit must still run it.
+  it("reaches a kit part through its own JVM test and the app's code, not through another JVM test", () => {
+    const kit: AndroidPartRow[] = [
+      ...parts,
+      {
+        name: "weak-link",
+        test: "com.getinfinitary.kit.PhoneWeakLinkTest",
+        iphone: "weak-link",
+        kit: true,
+      },
+    ];
+    const tests = "android/kit/src/test/kotlin/com/getinfinitary/kit/";
+    expect(journeyReach([`${tests}PhoneWeakLinkTest.kt`], kit).parts).toEqual(["weak-link"]);
+    expect(journeyReach([`${tests}PhoneSessionTest.kt`], kit).parts).toEqual([]);
+    expect(
+      journeyReach(["android/kit/src/main/kotlin/com/getinfinitary/kit/PhoneSession.kt"], kit)
+        .parts,
+    ).toEqual(["words", "join-read", "weak-link"]);
+  });
+
   it("reaches every part for the app's code, a phone generator, or an unreadable change", () => {
     const every = ["words", "join-read"];
     expect(
@@ -73,6 +101,108 @@ describe("which Android journeys a change reaches", () => {
     expect(journeyReach(["scripts/generate-phone-theme.ts"], parts).parts).toEqual(every);
     expect(journeyReach(["android/app/build.gradle.kts"], parts).parts).toEqual(every);
     expect(journeyReach(undefined, parts).parts).toEqual(every);
+  });
+});
+
+const folder = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/";
+// A superclass is the one supertype Kotlin writes with a call, so the first name before a "(" is it.
+const parents = new Map(
+  readdirSync(folder).flatMap((file) =>
+    [
+      ...readFileSync(folder + file, "utf8").matchAll(/^(?:\w+ )*class (\w+)\b[^{]*?\b(\w+)\(/gm),
+    ].map(([, name, parent]) => [name, parent] as const),
+  ),
+);
+const ancestors = (name: string | undefined): string[] => {
+  const parent = parents.get(name);
+  return parent ? [parent, ...ancestors(parent)] : [];
+};
+
+// INF-14162: TalkTasksJourney extends TalkJourney, but its row did not own that helper, so a change that broke the part
+// through the helper passed its own Android check. FoldJourney and CardsSwipeJourney were left out the same way.
+describe("a change to a shared Android journey helper", () => {
+  it.each([...new Set(parents.values())])(
+    "chooses every part that extends %s, directly or through another",
+    (helper) => {
+      const extending = onDefault()
+        .filter((part) => ancestors(part.test.split(".").at(-1)).includes(helper ?? ""))
+        .map((part) => part.name);
+      const chosen = journeyReach([`${folder}${helper}.kt`]).parts;
+      expect(extending.filter((part) => !chosen.includes(part))).toEqual([]);
+    },
+  );
+});
+
+// INF-16910: no part owned the Settings words bundle, so a regenerated one, mostly desktop code it pulls in, ran every
+// journey on six shapes, though only a journey that opens Settings runs it.
+describe("a change to the Settings words bundle", () => {
+  const helpers = (part: AndroidPartRow) => ancestors(part.test.split(".").at(-1));
+  // `Journey` joins a disposable test home; a class outside it, as the sample's and the stylus's are, shows the sample.
+  const joins = (part: AndroidPartRow) => helpers(part).includes("Journey");
+  const opensSettings = (part: AndroidPartRow) =>
+    [journeyFile(part), ...helpers(part).map((helper) => `${folder}${helper}.kt`)].some((file) => {
+      const text = readFileSync(file, "utf8");
+      return (
+        /\b(?:tap|press)\(By\.res\("settings-button"\)/.test(text) || /KEYCODE_COMMA/.test(text)
+      );
+    });
+
+  it("reaches the parts that open Settings, in fewer jobs than every part", () => {
+    const reach = journeyReach([ANDROID_SETTINGS_SCRIPT]);
+    expect(reach.parts).toEqual([
+      "join-read",
+      "join-away",
+      "homes",
+      "tailscale",
+      "push",
+      "widget",
+      "shortcuts",
+      "cards-capture",
+      "cards-swipe",
+      "panels",
+      "big-home",
+      "languages",
+      "rest",
+      "google",
+      "google-rows",
+      "settings-pages",
+      "settings-community",
+      "settings-items",
+      "cards-keyring",
+      "secrets-approvals",
+      "subscriptions",
+      "subscriptions-manage",
+      "fold",
+      "keys",
+      "stylus",
+      "sample",
+    ]);
+    const times = readAndroidPartTimes();
+    expect(dealAndroidJobs(reach.parts, times).length).toBeLessThan(
+      dealAndroidJobs(
+        onDefault().map((part) => part.name),
+        times,
+      ).length,
+    );
+  });
+
+  it.each(
+    onDefault()
+      .filter((part) => joins(part) && opensSettings(part))
+      .map((part) => part.name),
+  )(
+    "chooses %s, whose journey opens Settings by its button or Ctrl+Comma on a joined computer",
+    (name) => {
+      expect(journeyReach([ANDROID_SETTINGS_SCRIPT]).parts).toContain(name);
+    },
+  );
+
+  // INF-21809: the sample's Settings builds Community's page with the bundle, so a change to it can break both parts.
+  it("chooses the parts whose Settings shows only the sample", () => {
+    const sampleOnly = onDefault().filter((part) => !joins(part) && opensSettings(part));
+    expect(sampleOnly.map((part) => part.name)).toEqual(["stylus", "sample"]);
+    expect(journeyReach([ANDROID_SETTINGS_SCRIPT]).parts).toContain("stylus");
+    expect(journeyReach([ANDROID_SETTINGS_SCRIPT]).parts).toContain("sample");
   });
 });
 
@@ -129,16 +259,86 @@ describe("dealing the Android journeys into jobs", () => {
   });
 });
 
+describe("dealing the parts by emulator shape", () => {
+  const rows: AndroidPartRow[] = [
+    ...parts,
+    {
+      name: "wide-one",
+      test: "com.getinfinitary.app.journeys.WideOneJourney",
+      devices: ["tablet"],
+      why: "a tablet shows it",
+    },
+    {
+      name: "tier",
+      test: "com.getinfinitary.app.journeys.TierJourney",
+      devices: ["phone-low", "tablet"],
+      why: "each tier holds a level",
+      onlyOn: true,
+    },
+  ];
+  const times = {
+    compact: {
+      words: minutes(2),
+      "join-read": minutes(3),
+      "wide-one": minutes(4),
+      tier: minutes(1),
+    },
+    tablet: { "wide-one": minutes(6) },
+  };
+
+  it("runs a part on the base shape and on each shape its row names, and an onlyOn part on those alone", () => {
+    expect(partShapes(rows[0]!)).toEqual(["compact"]);
+    expect(partShapes(rows[2]!)).toEqual(["compact", "tablet"]);
+    expect(partShapes(rows[3]!)).toEqual(["phone-low", "tablet"]);
+  });
+
+  it("deals one shape's parts into jobs of its own, numbered across the shapes in plan order", () => {
+    expect(
+      dealAndroidJobs(
+        ["words", "join-read", "wide-one", "tier"],
+        times,
+        ANDROID_JOB_BUDGET_MS,
+        rows,
+      ),
+    ).toEqual([
+      { number: 1, device: "compact", parts: ["words", "join-read", "wide-one"] },
+      { number: 2, device: "phone-low", parts: ["tier"] },
+      { number: 3, device: "tablet", parts: ["wide-one", "tier"] },
+    ]);
+  });
+
+  it("deals no job for a shape no named part runs on", () => {
+    expect(dealAndroidJobs(["words"], times, ANDROID_JOB_BUDGET_MS, rows)).toEqual([
+      { number: 1, device: "compact", parts: ["words"] },
+    ]);
+  });
+
+  it("reads a shape's own time, and the base's for a part the shape has not recorded", () => {
+    expect(timesOn(times, "tablet")).toEqual({
+      words: minutes(2),
+      "join-read": minutes(3),
+      "wide-one": minutes(6),
+      tier: minutes(1),
+    });
+  });
+});
+
 describe("the recorded Android part times", () => {
   const times = readAndroidPartTimes();
+  const runsOn = (shape: string) =>
+    ANDROID_PART_ROWS.filter((part) => (partShapes(part) as string[]).includes(shape))
+      .map((part) => part.name)
+      .toSorted();
 
-  it("hold a time for every part and for no other", () => {
-    expect(Object.keys(times).toSorted()).toEqual(
-      ANDROID_PARTS.map((part) => part.name).toSorted(),
-    );
+  it("hold a time for every part on every shape it runs on and for no other", () => {
+    expect(Object.keys(times).toSorted()).toEqual([...ANDROID_SHAPES].toSorted());
+    for (const shape of ANDROID_SHAPES)
+      expect(Object.keys(times[shape] ?? {}).toSorted(), shape).toEqual(runsOn(shape));
     // Each time the runner prints holds its test home's start, which alone takes longer, so a shorter time is
     // a test's own duration from a report instead.
-    for (const [part, ms] of Object.entries(times)) expect(ms, part).toBeGreaterThanOrEqual(10_000);
+    for (const shape of ANDROID_SHAPES)
+      for (const [part, ms] of Object.entries(times[shape] ?? {}))
+        expect(ms, `${part} on ${shape}`).toBeGreaterThanOrEqual(10_000);
   });
 
   it("deal every part into jobs that end within the journeys job's limit on a slow runner", () => {
@@ -149,16 +349,14 @@ describe("the recorded Android part times", () => {
     const slowest = (recorded: number) =>
       ANDROID_JOB_START_MS + recorded * ANDROID_SLOW_RUNNER_FACTOR;
     expect(slowest(ANDROID_JOB_BUDGET_MS)).toBeLessThanOrEqual(limit);
-    const every = dealAndroidParts(
+    const every = dealAndroidJobs(
       ANDROID_PARTS.map((part) => part.name),
       times,
     );
     for (const job of every) {
-      const recorded = job.parts.reduce(
-        (sum, part) => sum + (times[part] ?? UNRECORDED_PART_MS),
-        0,
-      );
-      expect(slowest(recorded), job.parts.join(" ")).toBeLessThanOrEqual(limit);
+      const here = timesOn(times, job.device);
+      const recorded = job.parts.reduce((sum, part) => sum + (here[part] ?? UNRECORDED_PART_MS), 0);
+      expect(slowest(recorded), `${job.device}: ${job.parts.join(" ")}`).toBeLessThanOrEqual(limit);
     }
   });
 });

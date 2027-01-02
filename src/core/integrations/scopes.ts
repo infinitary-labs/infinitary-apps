@@ -1,5 +1,6 @@
-import type { ForgePlace, IntegrationScope } from "@shared/writeAsk";
+import type { IntegrationScope, PlaceFacts } from "@shared/writeAsk";
 import type { ApiDialect } from "../forge/api";
+import { ordinaryChange, type ScreenedCall } from "./providers/forgeRoutes";
 
 /**
  * What one Allow for this task covers for each kind (docs/integrations.md,
@@ -57,6 +58,9 @@ const CHANGES = new Set(["POST", "PATCH", "PUT", "DELETE"]);
  * with this method; or, for a path outside a project or with a segment that
  * could leave one, that path exactly as written without its query.
  *
+ * Its place facts name the project as the container, and an ordinary add or
+ * change (`ordinaryChange`) is declared screenable by its method.
+ *
  * The keys inside a project start with a word no key before INF-7339 had,
  * so an allowance kept under an older key never covers a call it did not
  * cover then.
@@ -82,13 +86,13 @@ export function forgeScope(kind: ApiDialect): (input: unknown) => IntegrationSco
       return {
         key: `${method} ${exact}`,
         words: `${method} requests to ${exact}`,
-        forge: { size: "outside", path: exact, removes },
+        place: { size: "outside", path: exact, removes },
       };
     }
     const inside = found.rest.filter((part) => part !== "").join("/");
-    const forge = (size: ForgePlace["size"]): ForgePlace => ({
+    const facts = (size: PlaceFacts["size"]): PlaceFacts => ({
       size,
-      project: found.name,
+      container: found.name,
       path: inside,
       removes,
     });
@@ -97,19 +101,20 @@ export function forgeScope(kind: ApiDialect): (input: unknown) => IntegrationSco
       return {
         key: `project ${method} ${found.base}`,
         words: `${method} requests to ${found.said} itself`,
-        forge: forge("project"),
+        place: facts("container"),
       };
     // i18n-exempt: a scope's key, only compared, and its English words, served to the crew
     return removes
       ? {
           key: `removals ${found.base}`,
           words: `removals in ${found.said}`,
-          forge: forge("removals"),
+          place: facts("removals"),
         }
       : {
           key: `changes ${found.base}`,
           words: `adds and changes in ${found.said}`,
-          forge: forge("changes"),
+          place: facts("changes"),
+          ...(ordinaryChange(input as ScreenedCall, inside) ? { screen: { method } } : {}),
         };
   };
 }
@@ -195,6 +200,48 @@ export function recipientsScope(input: unknown): IntegrationScope {
   const { to, cc = [] } = input as { to: string[]; cc?: string[] };
   const all = [...new Set([...to, ...cc].map((address) => address.trim().toLowerCase()))].sort();
   return { key: JSON.stringify(all), words: `messages to ${all.join(", ")}` };
+}
+
+/**
+ * A name in a yes's words. It is whatever someone in the service wrote, and
+ * the words are read on the card and by the agents, so it is one line inside
+ * quotes it cannot close; undefined when nothing of it is left to show.
+ */
+export function quotedName(name: string | undefined): string | undefined {
+  const shown = name
+    ?.replace(/[\p{C}\p{Z}\s]+/gu, " ")
+    .replace(/["“”„«»<>`]/g, "'")
+    .trim()
+    .slice(0, 100);
+  return shown ? `"${shown}"` : undefined;
+}
+
+/** A place in a yes's words, by its id and the name someone in the service gave it. */
+export function namedPlace(id: string, name?: string): string {
+  const shown = quotedName(name);
+  return shown ? `${shown} (${id})` : id;
+}
+
+/**
+ * A Google Chat message, by the one space or the one person it goes to. A
+ * space counts with the name the captain was shown, since a call may name an
+ * id falsely and is refused only as it sends: a yes to that name must not
+ * cover the same id under its own.
+ */
+export function chatScope(input: unknown): IntegrationScope {
+  const { space, person = "" } = input as {
+    space?: { id: string; name: string };
+    person?: string;
+  };
+  if (space)
+    return {
+      key: JSON.stringify([space.id, space.name]),
+      // i18n-exempt: a scope's English words, which the crew is told and a card's task line quotes
+      words: `messages to the space ${namedPlace(space.id, space.name)}`,
+    };
+  const email = person.toLowerCase();
+  // i18n-exempt: a scope's English words, which the crew is told and a card's task line quotes
+  return { key: email, words: `messages to ${email}` };
 }
 
 /**

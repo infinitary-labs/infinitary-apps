@@ -1,6 +1,7 @@
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { POWERSHELL_7_MODULE_PATH } from "../../../tests/fixtures/powershell7ModulePath";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   dataFolderRefusal,
@@ -21,6 +22,7 @@ import {
   ownerOnlyVerdict,
   PRIVATE_TEMP_DIR,
   readAccessList,
+  windowsPowerShellEnv,
 } from "./ownerOnly";
 
 // The piece of the Windows plan this serves: every private folder the app
@@ -456,6 +458,16 @@ describe("the data folder on Windows", () => {
     expect(await readdir(temp)).toEqual([]);
   });
 
+  // INF-19546 point 4, for outside issue #2897: the lock is taken before the folder is cleared.
+  it("leaves the folder that holds a running app's lock", async () => {
+    const temp = scratchDir("fm-owner-only-");
+    await mkdir(join(temp, "scoped_dirAb12Cd"));
+    await writeFile(join(temp, "scoped_dirAb12Cd", "SingletonSocket"), "");
+    await mkdir(join(temp, "infinitary-saved-data-old"));
+    await clearPrivateTemp(temp);
+    expect(await readdir(temp)).toEqual(["scoped_dirAb12Cd"]);
+  });
+
   it("moves temporary files into it when the system's temporary folder lets others in", async () => {
     const dataDir = join(scratchDir("fm-owner-only-"), "infinitary");
     const temp = join(scratchDir("fm-owner-only-"), "Temp");
@@ -502,5 +514,26 @@ describe("the data folder on Windows", () => {
     });
     expect(privacy).toEqual({ refused: null, temp: null });
     expect(asks).toEqual([]);
+  });
+});
+
+describe("the environment the app's own Windows PowerShell runs in", () => {
+  // An app started from a PowerShell 7 terminal inherits PowerShell 7's module path, with which
+  // Windows PowerShell cannot load Get-Acl (docs/windows.md, "Windows PowerShell").
+  it("pins the module path to that PowerShell's own modules folder and keeps the rest", () => {
+    expect(
+      windowsPowerShellEnv(
+        {
+          Path: "C:\\Windows\\System32",
+          SystemRoot: "C:\\Windows",
+          PSModulePath: POWERSHELL_7_MODULE_PATH,
+        },
+        "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      ),
+    ).toEqual({
+      Path: "C:\\Windows\\System32",
+      SystemRoot: "C:\\Windows",
+      PSModulePath: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+    });
   });
 });

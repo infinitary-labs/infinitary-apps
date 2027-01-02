@@ -253,6 +253,76 @@ export function sameRequestLink(
   return key !== undefined && key === requestIdentity(b);
 }
 
+/** The number a change's page names; undefined for any other address. */
+export function requestNumberOf(link: string | null | undefined): number | undefined {
+  const key = requestIdentity(link);
+  return key === undefined ? undefined : Number((JSON.parse(key) as unknown[]).at(-1));
+}
+
+/**
+ * Whether a remote's address names no host: a folder path, absolute,
+ * relative or `file://`, which reaches only the computer it was set on.
+ */
+export function isFolderRemote(address: string): boolean {
+  return locate(address.trim()) === undefined;
+}
+
+/** What stands between an address's scheme and its host, up to the last `@`: a password can hold one. */
+const ADDRESS_SIGN_IN = /(\bhttps?)?:\/\/([^/?#]*)@/gi;
+/**
+ * An address inside other text, up to the space, quote or stop that ends it.
+ * The bound on its scheme keeps a long unbroken text quick to read.
+ */
+const ADDRESS_IN_TEXT = /[a-z][a-z0-9+.-]{0,15}:\/\/\S*[^\s'"`:,;.)>]/gi;
+
+/**
+ * A web address loses its whole sign-in, since a token can stand as the user
+ * name alone. Anywhere else the user name says whom to connect as, as `git@`
+ * does over SSH, and only the password is secret.
+ */
+function signedOut(_match: string, web: string | undefined, who: string): string {
+  const user = web ? "" : who.split(":")[0];
+  return `${web ?? ""}://${user ? `${user}@` : ""}`;
+}
+
+/** An address less the sign-in in it, and each sign-in taken out, as written. */
+function takeSignIns(address: string): { kept: string; signIns: string[] } {
+  const signIns: string[] = [];
+  const kept = address.replace(ADDRESS_SIGN_IN, (match, web: string | undefined, who: string) => {
+    signIns.push(who);
+    return signedOut(match, web, who);
+  });
+  if (kept !== address || !address.includes("://") || URL.canParse(address))
+    return { kept, signIns };
+  const last = /:\/\/(.*)@/s.exec(address);
+  return last
+    ? { kept: address.replace(last[0], "://"), signIns: [last[1] as string] }
+    : { kept, signIns };
+}
+
+/**
+ * A remote's address as the app may save, show or send it: the address as
+ * written, less any sign-in in it. An address no URL reader takes, such as one
+ * whose password holds a raw slash, loses everything up to its last `@`.
+ */
+export function withoutSignIn(address: string): string {
+  return takeSignIns(address).kept;
+}
+
+/**
+ * Each sign-in `withoutSignIn` takes out of an address or shortens: the user
+ * name and what follows it, up to the `@`. None for an address it leaves as it is.
+ */
+export function signInsTakenFrom(address: string): string[] {
+  const { kept, signIns } = takeSignIns(address);
+  return kept === address ? [] : signIns;
+}
+
+/** `text`, such as what git printed, with every address in it as `withoutSignIn` leaves it. */
+export function withoutSignIns(text: string): string {
+  return text.replace(ADDRESS_IN_TEXT, (address) => withoutSignIn(address));
+}
+
 function locate(raw: string): { host: string; path: string; ssh: boolean } | undefined {
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) {
     let url: URL;
@@ -307,4 +377,22 @@ export function hostOfAddress(address: string): string | null {
   if (!raw || /^[/.~\\]/.test(raw)) return null;
   const located = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw) || /^[^@/\s]+@[^:/\s]+:/.test(raw);
   return forgeOf(located ? raw : `https://${raw}`).host;
+}
+
+/**
+ * Whether a project's origin is this repository on this host, as the
+ * endpoint names it (`owner/name`, with or without `.git`).
+ */
+export function isRepository(
+  origin: string | undefined,
+  host: string,
+  repository: string,
+): boolean {
+  const parsed = forgeOf(origin);
+  if (parsed.host !== host.toLowerCase() || !("owner" in parsed)) return false;
+  const named = repository
+    .replace(/\/+$/, "")
+    .replace(/\.git$/, "")
+    .toLowerCase();
+  return `${parsed.owner}/${parsed.name}`.toLowerCase() === named;
 }

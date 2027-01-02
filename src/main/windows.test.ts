@@ -1,18 +1,25 @@
 import { EventEmitter } from "node:events";
-import type { BrowserWindow } from "electron";
+import type { BrowserWindow, WebContents } from "electron";
 import { describe, expect, it, vi } from "vitest";
 import {
   appWindows,
+  confirmationWindow,
   markMainWindow,
+  markOverlayWindow,
   openMainWindows,
   pushWindows,
+  refusePressStartingOver,
   startWindowsOver,
+  windowsHolding,
 } from "./windows";
 
 const all = vi.hoisted(() => ({ windows: [] as unknown[] }));
-vi.mock("electron", () => ({ BrowserWindow: { getAllWindows: () => all.windows } }));
+vi.mock("electron", () => ({
+  BrowserWindow: { getAllWindows: () => all.windows, getFocusedWindow: () => null },
+}));
 vi.mock("./host/taskBrowser", () => ({ isTaskBrowserWindow: () => false }));
 vi.mock("./mediaProbe", () => ({ isMediaProbeWindow: () => false }));
+vi.mock("./panelPreviewWindow", () => ({ isPanelPreviewWindow: () => false }));
 
 /** A stand-in for Electron's window, as far as which windows the app counts reads it. */
 const window = (destroyed = false) =>
@@ -40,16 +47,59 @@ describe("the windows a person uses", () => {
   });
 });
 
+describe("the window a Windows confirmation belongs to", () => {
+  // Outside issues #791 and #2263: the prompt must be on screen. Windows hides a dialog with the
+  // minimized window it belongs to, so a minimized one is passed over.
+  it("is one on screen, never a minimized one", () => {
+    const shown = (handle: number, minimized: boolean) =>
+      ({
+        isDestroyed: () => false,
+        isVisible: () => true,
+        isMinimized: () => minimized,
+        getNativeWindowHandle: () => Buffer.from([handle, 0, 0, 0, 0, 0, 0, 0]),
+      }) as unknown as BrowserWindow;
+    all.windows = [shown(17, true), shown(42, false)];
+    expect(confirmationWindow()?.[0]).toBe(42);
+    all.windows = [shown(17, true)];
+    expect(confirmationWindow()).toBeUndefined();
+  });
+});
+
 /** A stand-in for a window and its page, as far as starting over reads them. */
-const pageWindow = () => {
+const pageWindow = (id = 0) => {
   const webContents = Object.assign(new EventEmitter(), {
+    id,
     reload: vi.fn(),
     isDestroyed: () => false,
   });
   return { isDestroyed: () => false, webContents } as unknown as BrowserWindow & {
-    webContents: EventEmitter & { reload: ReturnType<typeof vi.fn> };
+    webContents: EventEmitter & WebContents & { reload: ReturnType<typeof vi.fn> };
   };
 };
+
+// Outside issue #2904's approved plan: closing the window or quitting sends the waiting choice at once.
+describe("the windows asked for what they hold", () => {
+  it("are each one that holds words and the card overlay, which never says", () => {
+    const [holding, empty, overlay] = [pageWindow(1), pageWindow(2), pageWindow(3)];
+    all.windows = [holding, empty, overlay];
+    markOverlayWindow(overlay);
+    expect(windowsHolding((id) => id === 1)).toEqual([holding.webContents, overlay.webContents]);
+  });
+
+  it("leave out one starting over, whose late press is refused until its new page commits", () => {
+    const leaving = pageWindow(1);
+    const press = () => refusePressStartingOver(leaving.webContents, "inf:cards:act");
+    all.windows = [leaving];
+    expect(press).not.toThrow();
+    startWindowsOver();
+    expect(windowsHolding(() => true)).toEqual([]);
+    expect(press).toThrow("This window now shows another first mate");
+    // What it only reads still answers.
+    expect(() => refusePressStartingOver(leaving.webContents, "inf:cards:list")).not.toThrow();
+    leaving.webContents.emit("did-navigate");
+    expect(press).not.toThrow();
+  });
+});
 
 describe("a window starting over", () => {
   // INF-6938: a paired view's page was read just after it said "in reach" and was gone, since the

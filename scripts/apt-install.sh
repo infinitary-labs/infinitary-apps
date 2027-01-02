@@ -46,6 +46,16 @@
 # that fails waits $pause seconds and starts again. Stalled and failed
 # refreshes share one count, up to $tries refreshes in all; anything else
 # stops at once with its own status.
+#
+# Every package a step names, and everything a .deb it names depends on,
+# comes from Ubuntu's own archive, but a runner's image also lists sources
+# its maker added for its own tools, such as Microsoft's for PowerShell and
+# .NET. apt-get update fails with status 100 when any one source refuses its
+# lists, as Microsoft's answered 403 to every refresh on an Ubuntu 26.04
+# runner for minutes, failing an install that never reads that source. So
+# where Ubuntu names its own sources in $ubuntu_sources, as it does from 24.04
+# on, the refresh reads that file alone and leaves every other source's lists
+# as the image holds them; a machine without the file refreshes every source.
 set -euo pipefail
 
 # Longer than apt's own longest silence, about a minute while it retries a
@@ -57,6 +67,14 @@ quiet=90
 # those ten minutes.
 pause=60
 tries=3
+ubuntu_sources="${UBUNTU_SOURCES:-/etc/apt/sources.list.d/ubuntu.sources}"
+only_ubuntu=()
+if [ -f "$ubuntu_sources" ]; then
+  # apt's own way to refresh one sources file: it reads that file as its main
+  # list, no sources.list.d, and without List-Cleanup off it would delete the
+  # lists of every source it did not read.
+  only_ubuntu=(-o "Dir::Etc::SourceList=$ubuntu_sources" -o Dir::Etc::SourceParts=- -o APT::Get::List-Cleanup=0)
+fi
 
 # One apt-get update, its lines passed through. It answers apt-get's own exit
 # status, or 124 when apt printed nothing for $quiet seconds and was ended.
@@ -64,15 +82,12 @@ refresh_lists() {
   local fifo_dir fifo pid started line="" status=0
   fifo_dir="$(mktemp -d "${TMPDIR:-/tmp}/infinitary-apt.XXXXXXXX")" || return $?
   fifo="$fifo_dir/lines"
-  trap 'rm -f "$fifo"; rmdir "$fifo_dir"' EXIT
-  if ! mkfifo "$fifo"; then
-    rmdir "$fifo_dir"
-    trap - EXIT
-    return 1
-  fi
-  sudo apt-get -o DPkg::Lock::Timeout=-1 update >"$fifo" 2>&1 &
+  mkfifo "$fifo" || return $?
+  sudo apt-get -o DPkg::Lock::Timeout=-1 ${only_ubuntu[@]+"${only_ubuntu[@]}"} update >"$fifo" 2>&1 &
   pid=$!
+  # This returns once apt's side is open too, and neither needs the name again.
   exec 9<"$fifo"
+  rm -rf "$fifo_dir"
   while :; do
     started=$SECONDS
     if IFS= read -r -t "$quiet" -u 9 line; then
@@ -89,19 +104,11 @@ refresh_lists() {
     sudo kill -TERM "$pid" 2>/dev/null || true
     wait "$pid" || true
     exec 9<&-
-    rm -f "$fifo"
-    rmdir "$fifo_dir"
-    trap - EXIT
     return 124
   fi
   if [ -n "$line" ]; then printf '%s\n' "$line"; fi
   exec 9<&-
-  status=0
-  wait "$pid" || status=$?
-  rm -f "$fifo"
-  rmdir "$fifo_dir"
-  trap - EXIT
-  return "$status"
+  wait "$pid"
 }
 
 names_a_file() {
@@ -165,12 +172,8 @@ until refresh_lists; do
     echo "apt-install: $what; starting it again (try $try of $tries)"
   fi
 done
-keep=--no-upgrade
+keep=(--no-upgrade)
 for arg in "$@"; do
-  if names_a_file "$arg"; then keep=""; fi
+  if names_a_file "$arg"; then keep=(); fi
 done
-if [ -n "$keep" ]; then
-  sudo apt-get -o DPkg::Lock::Timeout=-1 install -y --no-upgrade "$@"
-else
-  sudo apt-get -o DPkg::Lock::Timeout=-1 install -y "$@"
-fi
+sudo apt-get -o DPkg::Lock::Timeout=-1 install -y ${keep[@]+"${keep[@]}"} "$@"

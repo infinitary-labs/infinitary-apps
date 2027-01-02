@@ -8,13 +8,15 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { HandoverOffer } from "@shared/actions";
-import type { Card } from "@shared/cards";
+import { type Card, withAnythingElse } from "@shared/cards";
 import { CONNECTION_CLOSE, CONNECTION_PORT, REPLACED_PUSH_CHANNEL } from "@shared/connection";
-import { deviceJoinedLine, PAIRING_LINK_PREFIX, parsePairingLink } from "@shared/devices";
+import { deviceJoinedLine } from "@shared/deviceJoined";
+import { PAIRING_LINK_PREFIX, parsePairingLink } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
+import { cardPressedClosed } from "@shared/i18n/messages.generated";
 import { NOTICE_ACCEPTED } from "@shared/integrations";
 import {
   HOME_CAPABILITIES,
@@ -24,6 +26,7 @@ import {
   VIEW_INVOKE_CHANNELS,
 } from "@shared/ipc";
 import { presetKeymap, type SavedKeymap } from "@shared/keymap";
+import type { CallLive, CallNow } from "@shared/liveVoice";
 import { OWN_WINDOW_WORDS, type OwnWindowAsked } from "@shared/ownWindow";
 import type { AppPanels } from "@shared/personal/appPanels";
 import type { PersonalSnapshot } from "@shared/personal/manifest";
@@ -40,6 +43,7 @@ import {
   AT_FIRST_LAUNCH,
   fakeHost,
   serveConnection,
+  startCore,
   waitFor,
 } from "../../tests/helpers/bootedCore";
 import { claimedPort } from "../../tests/helpers/claimedPort";
@@ -53,12 +57,13 @@ import {
   STAND_IN_CLIENT_SECRET,
   startGoogleStandIn,
 } from "../../tests/helpers/googleStandIn";
+import { RUN_ROOT_ENV } from "../../tests/helpers/runScratchFolders";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import type { BrowserViewer } from "./browser/browserViews";
 import { startConnection } from "./connection/connection";
 import { replayOf } from "./connection/journal";
 import { claimLink } from "./devices/dial";
-import { type Core, startCore } from "./index";
+import type { Core } from "./index";
 import { createAppTools } from "./pi/appTools";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { SIGN_IN_RETURN_WORDS } from "./signInReturns";
@@ -123,6 +128,20 @@ describe("the connection serves the core to paired devices", () => {
         kind === "work" ? { kind, name, user } : { ...AT_FIRST_LAUNCH, name },
       ),
     };
+  };
+
+  // A fixture panel saved into the workspace as a crewmate saves one, then read
+  // as the end of its turn reads the workspace. On a busy Mac the folder watch
+  // can miss the save, and nothing reads the folder again until the next save,
+  // so a test waiting on the watch alone waits out its limit. The watch has its
+  // own test in personalExtensions.test.ts.
+  const savePanel = async (id: string) => {
+    cpSync(
+      join(process.cwd(), "tests", "fixtures", "personal", id),
+      join(core.paths.personalWorkspaceDir, id),
+      { recursive: true },
+    );
+    await core.services.personal.refresh();
   };
 
   it("listens once paired, numbers each push once for every device, and catches a dropped one up", async () => {
@@ -211,6 +230,74 @@ describe("the connection serves the core to paired devices", () => {
     );
     expect(after.at(-1)).toBeDefined();
     expect(holds("card-close-first")(after.at(-1)!)).toBe(false);
+
+    await view.close();
+    await core.dispatch("inf:devices:remove", [grant.deviceId]);
+    await connection.settled();
+  });
+
+  // INF-23991: a click's answer names the newest push it passes, so the list that shows it is pushed before it.
+  it("sends a view the cards without a decided secret use's card before it answers the decision", async () => {
+    const { grant } = await pairDevice("view", "MacBook Air");
+    const view = await connectClient(grant);
+    const { cards } = core.services.supervisor;
+    cards.hostCards.addSystemNoteCard("card-use", "Use the calendar token", "<p>Waiting</p>");
+    const holds = (push: ReceivedPush) =>
+      push.channel === "inf:cards" &&
+      (push.payload as Card[]).some((card) => card.id === "card-use");
+    const shown = await view.push(holds);
+    // Secrets takes the decided use's card down itself; only the push's place before the answer is asked here.
+    const decided = vi
+      .spyOn(core.services.secrets, "decideRemotely")
+      .mockImplementation(async () => {
+        core.services.supervisor.pressNote("card-use");
+        return { state: "denied" };
+      });
+    try {
+      await view.invoke("inf:secrets:decide", [{ kind: "deny", request: "use-1" }]);
+      const after = view.pushes.filter(
+        (push) => push.seq > shown.seq && push.channel === "inf:cards",
+      );
+      expect(after.map(holds)).toEqual([false]);
+    } finally {
+      decided.mockRestore();
+      await view.close();
+      await core.dispatch("inf:devices:remove", [grant.deviceId]);
+      await connection.settled();
+    }
+  });
+
+  // Outside issue #2901: a view gives a refused press's words back to its card only while the newest list it heard
+  // still shows the question they answered, so the home sends the list without the card before it refuses the press.
+  it("sends a view the cards without a closed card before it refuses a press made on it", async () => {
+    const { grant } = await pairDevice("view", "Phone");
+    const view = await connectClient(grant);
+    const { cards } = core.services.supervisor;
+    const holds = (id: string) => (push: ReceivedPush) =>
+      push.channel === "inf:cards" && (push.payload as Card[]).some((card) => card.id === id);
+    const typed = { answers: withAnythingElse([], "Leave the porch light on") };
+    const late = {
+      "card-late-choice": async () =>
+        expect(
+          await view.invoke("inf:cards:act", ["card-late-choice", "go", "chrome", typed]),
+        ).toEqual({ refusal: cardPressedClosed() }),
+      "card-late-note": () =>
+        expect(
+          view.invoke("inf:cards:note-done", ["card-late-note", undefined, typed]),
+        ).rejects.toThrow(cardPressedClosed()),
+    };
+    for (const [id, refused] of Object.entries(late)) {
+      cards.hostCards.addSystemNoteCard(id, "Closed on another screen", "<p>Gone since</p>");
+      const shown = await view.push(holds(id));
+
+      cards.pressNote(cards.shown(id) as Card);
+      await refused();
+      const after = view.pushes.filter(
+        (push) => push.seq > shown.seq && push.channel === "inf:cards",
+      );
+      expect(after.at(-1), id).toBeDefined();
+      expect(holds(id)(after.at(-1)!), id).toBe(false);
+    }
 
     await view.close();
     await core.dispatch("inf:devices:remove", [grant.deviceId]);
@@ -359,6 +446,19 @@ describe("the connection serves the core to paired devices", () => {
     });
     for (const asked of [typeface, `task-pic-${"8".repeat(32)}.json`, "../task-pic/cards/x.json"])
       await expect(view.invoke("inf:cards:data", [asked])).rejects.toThrow(/data file/);
+    // A card's own library and engine (INF-17658's plan, section 3), a piece at a time by their minted names alone.
+    for (const kind of ["js", "bin"] as const) {
+      const library = `task-pic-${"7".repeat(32)}.${kind}`;
+      writeFileSync(join(core.paths.crewmatesDir, "task-pic", "cards", library), recorded);
+      expect(await view.invoke("inf:cards:library", [library, 38, 5])).toEqual({
+        size: 40,
+        data: recorded.subarray(38).toString("base64"),
+      });
+    }
+    for (const asked of [dataFile, `task-pic-${"6".repeat(32)}.bin`, "../task-pic/cards/x.js"])
+      await expect(view.invoke("inf:cards:library", [asked, 0, 1])).rejects.toThrow(
+        /card('s)? library/,
+      );
 
     view.sendRaw(JSON.stringify({ t: "leave" }));
     expect(await view.closed).toBe(CONNECTION_CLOSE.unpaired);
@@ -373,12 +473,7 @@ describe("the connection serves the core to paired devices", () => {
   it("answers a view a panel's built files as it answers its own window, and keeps only its own window's word on where one is drawn", async () => {
     const { grant } = await pairDevice("view", "Mac P");
     const view = await connectClient(grant);
-    // One of the fixture panels, saved into the workspace as a crewmate saves one.
-    cpSync(
-      join(process.cwd(), "tests", "fixtures", "personal", "shaky"),
-      join(core.paths.personalWorkspaceDir, "shaky"),
-      { recursive: true },
-    );
+    await savePanel("shaky");
     const listed = async () =>
       (await view.invoke("inf:plugins:personal:list", [])).extensions.find(
         (extension) => extension.id === "shaky",
@@ -434,11 +529,7 @@ describe("the connection serves the core to paired devices", () => {
           (extension) => extension.id === "open-items" && extension.frame,
         ),
     );
-    cpSync(
-      join(process.cwd(), "tests", "fixtures", "personal", "open-items"),
-      join(core.paths.personalWorkspaceDir, "open-items"),
-      { recursive: true },
-    );
+    await savePanel("open-items");
     await pushed;
     const listed = (await phone.invoke("inf:plugins:personal:list", [])).extensions.find(
       (extension) => extension.id === "open-items",
@@ -697,7 +788,7 @@ describe("the connection serves the core to paired devices", () => {
     const { link, grant } = await pairDevice("work", "Mini");
     const recent = await core.dispatch("inf:feed:recent", []);
     expect(
-      recent.some((line) => line.text === "Captain · made a ten-minute link to add a device"),
+      recent.some((line) => line.text === "Captain\u2003made a ten-minute link to add a device"),
     ).toBe(true);
     expect(
       recent.some(
@@ -720,15 +811,16 @@ describe("the connection serves the core to paired devices", () => {
         inReach: false,
         tasks: 0,
         runs: [],
+        // A computer that joins after the update reads off (docs/heavy-runs.md).
+        scheduler: false,
         // Another user on this computer runs work only: it never controls.
         abilities: { control: { on: false, fixed: "another-user" }, work: { on: true } },
       },
     ]);
-    const look = JSON.parse((await state.run({ area: "general" })).text) as {
-      action: string;
+    const look = JSON.parse((await state.run({ action: "device-remove" })).text) as {
       current: unknown;
-    }[];
-    expect(look.find((line) => line.action === "device-remove")?.current).toEqual({
+    };
+    expect(look.current).toEqual({
       devices: [{ id: grant.deviceId, kind: "work", name: "Mini" }],
     });
 
@@ -770,7 +862,7 @@ describe("the connection serves the core to paired devices", () => {
     expect(await work.closed).toBe(CONNECTION_CLOSE.unpaired);
     expect(
       (await core.dispatch("inf:feed:recent", [])).some(
-        (line) => line.text === "Captain · Removed Running as Builder.",
+        (line) => line.text === "Captain\u2003Removed Running as Builder.",
       ),
     ).toBe(true);
 
@@ -928,6 +1020,17 @@ describe("a first mate started by a command, controlled from another computer", 
     await expect(core.dispatch("inf:update:hold", ["status"])).rejects.toThrow(
       "Only this computer's own window",
     );
+    await expect(core.dispatch("inf:own-window:unsent-words", [true])).rejects.toThrow(
+      "Only this computer's own window",
+    );
+    // Outside issue #873: a Copy value's value goes to the window asked to write it, alone.
+    await expect(core.dispatch("inf:own-window:secret-copy", ["token-1"])).rejects.toThrow(
+      "Only this computer's own window",
+    );
+    const stranger: BrowserViewer = { show: () => {}, onGone: () => {} };
+    await expect(
+      core.dispatch("inf:own-window:secret-copy", ["token-1"], { kind: "captain" }, stranger),
+    ).rejects.toThrow("No copy waits for this window.");
     const { link } = await core.dispatch("inf:devices:invite", [{ kind: "mac", at }]);
     await connection.settled();
     const view = await connectClient(
@@ -942,6 +1045,30 @@ describe("a first mate started by a command, controlled from another computer", 
       await expect(view.invoke(channel, [])).rejects.toThrow(
         "answered only on the computer where your first mate lives",
       );
+    await expect(view.invoke("inf:own-window:secret-copy", ["token-1"])).rejects.toThrow(
+      "answered only on the computer where your first mate lives",
+    );
+    await expect(view.invoke("inf:own-window:unsent-words", [true])).rejects.toThrow(
+      "answered only on the computer where your first mate lives",
+    );
+  });
+
+  // Intent (#3530): the update of a first mate that runs in another program
+  // ends its window too, so it waits for the words that window holds; a
+  // window that is gone holds none.
+  it("keeps the words its own window holds for an update to wait on, until they are sent or it is gone", async () => {
+    const gone: (() => void)[] = [];
+    const viewer: BrowserViewer = { show: () => {}, onGone: (listener) => gone.push(listener) };
+    const say = (holds: boolean) =>
+      core.dispatch("inf:own-window:unsent-words", [holds], { kind: "captain" }, viewer);
+    const { unsentWords } = core.services;
+    await say(true);
+    expect(unsentWords.left()).toBe(true);
+    await say(false);
+    expect(unsentWords.left()).toBe(false);
+    await say(true);
+    for (const listener of gone) listener();
+    expect(unsentWords.left()).toBe(false);
   });
 
   // The captain's answers look_here=follow and extras=same-piece: the first
@@ -1034,6 +1161,111 @@ describe("a first mate with its window, asked from another computer", () => {
 
     await core.dispatch("inf:update:open-release", []);
     expect(shell.opened).toHaveLength(1);
+  });
+
+  // The outside report: a call left on at one computer showed nowhere else, and nothing but its own window ended it.
+  it("tells every device which one a call is on, and ends it for any of them and for the first mate", async () => {
+    const paired = async (name: string) => {
+      const { link } = await core.dispatch("inf:devices:invite", [{ kind: "mac", at }]);
+      await connection.settled();
+      return connectClient(await claimLink(link, { ...AT_FIRST_LAUNCH, name }));
+    };
+    const air = await paired("MacBook Air");
+    const ipad = await paired("Mia's iPad");
+    const told = async (client: typeof air, callId: string, state: "on" | "ended") =>
+      (
+        await client.push(({ channel, payload }) => {
+          const now = payload as CallNow;
+          return (
+            channel === "inf:call:now" &&
+            (state === "on" ? now.call?.callId : now.ended?.callId) === callId
+          );
+        })
+      ).payload;
+    const heard: CallLive[] = [];
+    const window: BrowserViewer = {
+      show: () => {},
+      onGone: () => {},
+      hear: (live) => heard.push(live),
+    };
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((tool) => tool.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    const endCall = () =>
+      change.run({ action: "call-end", value: {}, evidence: "Hang up the call I left on." });
+    const lines = async () =>
+      (await core.dispatch("inf:feed:recent", []))
+        .map((entry) => entry.text)
+        .filter((text) => text.includes("ended the call"));
+
+    // The voice never answers, so each call stays connecting until something ends it.
+    const voice = vi
+      .spyOn(core.services.liveVoice, "open")
+      .mockImplementation(() => new Promise(() => {}));
+    try {
+      expect(await air.invoke("inf:call:now", [])).toEqual({ call: null });
+      expect((await endCall()).text).toContain("No call is on.");
+
+      void core.dispatch("inf:call:start", [{}], undefined, window);
+      const own = heard[0]?.callId ?? "";
+      const home = {
+        callId: own,
+        device: core.services.devices.names.own() ?? core.services.ownComputerName,
+      };
+      expect(await told(air, own, "on")).toEqual({ call: home });
+      expect(await ipad.invoke("inf:call:now", [])).toEqual({ call: home });
+      await ipad.invoke("inf:call:end", [own]);
+      expect(await told(air, own, "ended")).toEqual({
+        call: null,
+        ended: { callId: own, reason: "hung-up" },
+      });
+      expect(heard.at(-1)).toEqual({
+        kind: "state",
+        callId: own,
+        state: "ended",
+        ended: "hung-up",
+      });
+      expect(await lines()).toEqual([]);
+
+      void ipad.invoke("inf:call:start", [{}]);
+      const { call } = (
+        await air.push(
+          ({ channel, payload }) =>
+            channel === "inf:call:now" && (payload as CallNow).call?.device === "Mia's iPad",
+        )
+      ).payload as CallNow;
+      expect(JSON.parse((await endCall()).text).current).toEqual({ on: false });
+      expect(await told(ipad, call?.callId ?? "", "ended")).toMatchObject({ call: null });
+      expect(await lines()).toHaveLength(1);
+      expect((await lines())[0]).toContain("ended the call on Mia's iPad");
+    } finally {
+      voice.mockRestore();
+    }
+  });
+
+  // A phone reads a slow upload from the time between two of these (docs/live-voice/phone-speech.md). A step of the wall
+  // clock between them would read as speech heard late.
+  it("tells a view when it heard each piece of a call's speech, on a clock that only runs forward", async () => {
+    const { link } = await core.dispatch("inf:devices:invite", [{ kind: "mac", at }]);
+    await connection.settled();
+    const view = await connectClient(await claimLink(link, { ...AT_FIRST_LAUNCH, name: "Phone" }));
+    const hear = async () =>
+      invokeContract["inf:call:audio"].response.parse(
+        await view.invoke("inf:call:audio", ["call-1", "AAAA"]),
+      ).heardAt ?? Number.NaN;
+    const began = performance.now();
+    const first = await hear();
+    const wallClock = vi.spyOn(Date, "now").mockReturnValue(0);
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const between = (await hear()) - first;
+      expect(between).toBeGreaterThanOrEqual(98);
+      expect(between).toBeLessThanOrEqual(performance.now() - began + 1);
+    } finally {
+      wallClock.mockRestore();
+    }
   });
 });
 
@@ -1289,7 +1521,7 @@ describe("a development run keeps the connection to loopback at its own port", (
   afterEach(async () => {
     await connection?.close();
     connection = undefined;
-    core?.dispose();
+    await core?.dispose();
     core = undefined;
     await catalogRefreshesSettled();
     rmSync(userDataDir, { recursive: true, force: true });
@@ -1337,6 +1569,48 @@ describe("a development run keeps the connection to loopback at its own port", (
     const { port, booted } = await boot(true);
     expect(booted.services.devices.port).toBe(CONNECTION_PORT);
     expect(booted.services.devices.port).not.toBe(port);
+  }, 60_000);
+});
+
+/**
+ * INF-8869's finding from INF-14373: a unit run set no INFINITARY_DNS_SD, so a
+ * core with an open link announced itself with macOS's own /usr/bin/dns-sd on
+ * the network the run's computer is on, and one such announcement outlived the
+ * run. Every unit run now hands its cores a stand-in (tests/helpers/vitestGlobalSetup.ts).
+ */
+describe("a core a unit test boots announces only to the run's own dns-sd stand-in", () => {
+  let userDataDir: string;
+  let core: Core | undefined;
+
+  afterEach(async () => {
+    await core?.dispose();
+    core = undefined;
+    await catalogRefreshesSettled();
+    rmSync(userDataDir, { recursive: true, force: true });
+    delete process.env.INFINITARY_CONNECTION_LOOPBACK_PORT;
+  });
+
+  it("an open link's announcement runs the stand-in in the run's own folder", async () => {
+    userDataDir = scratchDir("infinitary-core-announce-");
+    const port = await claimedPort();
+    process.env.PI_OFFLINE = "1";
+    process.env.INFINITARY_CONNECTION_LOOPBACK_PORT = String(port);
+    core = await startCore(fakeHost(userDataDir).host);
+    await core.dispatch("inf:devices:invite", [{ kind: "mac" }]);
+    const dnsSd = process.env.INFINITARY_DNS_SD;
+    expect(dnsSd, "the unit run names no dns-sd stand-in").toBeDefined();
+    expect(dnsSd?.startsWith(`${process.env[RUN_ROOT_ENV]}/`)).toBe(true);
+    // The stand-in writes each run's arguments beside itself (tests/helpers/dnsSdStandIn.ts);
+    // other test files share it, so this core's run is the one at its own port.
+    const args = join(dirname(dnsSd ?? ""), "args");
+    const announced = (line: string) => /^-R .+ _infinitary\._tcp local\. (\d+)$/.exec(line)?.[1];
+    await vi.waitFor(
+      () =>
+        expect(
+          (existsSync(args) ? readFileSync(args, "utf8") : "").split("\n").map(announced),
+        ).toContain(String(port)),
+      { timeout: 10_000, interval: 50 },
+    );
   }, 60_000);
 });
 

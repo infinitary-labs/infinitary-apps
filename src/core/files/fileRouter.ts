@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, open, rm } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { join, win32 } from "node:path";
 import { HOME } from "@shared/deviceNames";
 import {
   FILES_COMMAND,
@@ -12,8 +12,11 @@ import {
   fileOrders,
   fileSnapshotSchema,
 } from "@shared/files";
+import { type Said, said } from "@shared/i18n/said";
+import { pathRulesOf } from "../folderMove/pathRules";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { FileReach } from "./fileReach";
+import type { FilePiece } from "./pieces";
 import type { TaskFiles } from "./taskFiles";
 
 /**
@@ -39,9 +42,8 @@ export type FileComputer = {
   /** It answers the file orders. */
   answers: boolean;
   /**
-   * It runs as another macOS user on the home's own Mac: a home file its
-   * tasks copy is read there, as that user, so they reach only what that
-   * user can read itself, never the captain's private folders (`reader`).
+   * The devices list has it as another macOS user on the home's own Mac,
+   * so its tasks are held to that user's reach without a look (`runnerOf`).
    */
   onThisMac: boolean;
 };
@@ -55,6 +57,8 @@ export type FileRouterOptions = {
   homeOwnName?: () => string | undefined;
   computers: () => readonly FileComputer[];
   ask: (machine: string, channel: FileOrderChannel, args: unknown) => Promise<unknown>;
+  /** Whether a computer that runs work reads the home's own disk, asked of it now (`readsThisDisk`); rejects when it did not say. */
+  readsThisDisk: (machine: string) => Promise<boolean>;
   /** The computer a task runs on: `local`, or its device id. */
   machineOf: (taskId: string) => string;
   /** Why a task cannot take a file into its hand-over folder now; undefined when it can. */
@@ -66,8 +70,8 @@ export type FileRouterOptions = {
     name: string,
     sha256: string,
   ) => Promise<{ file: string; path: string }>;
-  /** One line on the task's record. */
-  note: (taskId: string, text: string) => void;
+  /** One line on the task's record: words, or a fact the record words in the reader's language. */
+  note: (taskId: string, line: string | Said) => void;
   /** The home's own folder for a file it read from another computer, before delivery. */
   stagingDir: string;
 };
@@ -75,10 +79,65 @@ export type FileRouterOptions = {
 /** A computer the command can name: the home, or one that runs work. */
 type Source = { id: string; name: string };
 
+/**
+ * How a task reaches a computer's files: `full`, as that computer's own
+ * user reads them; `its-user`, the home's files as the other user on its
+ * Mac the task runs as; or `closed`.
+ */
+type Reach = "full" | "its-user" | "closed";
+
+/**
+ * Where a task runs, as one command found it: its computer, and whether that
+ * one runs as another user of the home's own machine. Found once before the
+ * command does anything and carried through it, so every step holds the task
+ * to the same reach.
+ */
+type Runner = { machine: string; anotherUser: boolean };
+
 type Reader = { machine: string; path: string; asAnotherUser: boolean };
 
 /** Words a crewmate reads as the command's refusal. */
 class Refused extends Error {}
+
+/** A copy set aside on another computer: its size and sha256. */
+export type CopyToRead = { size: number; sha256: string };
+
+/**
+ * Reads `copy` piece by piece through `read` into `file`, a new file, and
+ * checks it whole against its sha256; removes `file` again when it stops
+ * short or does not match, refusing in `refuse`'s error.
+ */
+export async function readCopy(
+  read: (offset: number) => Promise<FilePiece>,
+  copy: CopyToRead,
+  file: string,
+  from: string,
+  refuse: (words: string) => Error = (words) => new Error(words),
+): Promise<void> {
+  const handle = await open(file, "wx", 0o600);
+  const hash = createHash("sha256");
+  let offset = 0;
+  try {
+    while (offset < copy.size) {
+      const piece = await read(offset);
+      const bytes = Buffer.from(piece.data, "base64");
+      if (piece.offset !== offset || bytes.length === 0)
+        throw refuse(`The copy from ${from} stopped short; ask for it again.`);
+      await handle.write(bytes, 0, bytes.length, offset);
+      hash.update(bytes);
+      offset += bytes.length;
+    }
+  } catch (error) {
+    await handle.close();
+    await rm(file, { force: true });
+    throw error;
+  }
+  await handle.close();
+  if (offset !== copy.size || hash.digest("hex") !== copy.sha256) {
+    await rm(file, { force: true });
+    throw refuse(`The copy from ${from} did not arrive whole; ask for it again.`);
+  }
+}
 
 const HOME_ALIAS = "home";
 
@@ -92,16 +151,17 @@ function plain(name: string): string {
 
 /**
  * `<computer>:<path>` split at the colon that starts its path - the first
- * one followed by `/`, `~` or nothing - so a name may hold a colon too.
+ * one followed by `/`, `~`, a Windows drive or share, or nothing - so a name
+ * may hold a colon too.
  */
 export function splitTarget(target: string): { computer: string; path: string } | undefined {
   const trimmed = target.trim();
   for (let at = trimmed.indexOf(":"); at >= 0; at = trimmed.indexOf(":", at + 1)) {
-    const next = trimmed[at + 1];
-    if (next === undefined || next === "/" || next === "~") {
+    const path = trimmed.slice(at + 1);
+    if (path === "" || /^[/~]/.test(path) || pathRulesOf(path) === win32) {
       const computer = trimmed.slice(0, at).trim();
       if (!computer) return undefined;
-      return { computer, path: trimmed.slice(at + 1) || "~" };
+      return { computer, path: path || "~" };
     }
   }
   return undefined;
@@ -114,9 +174,12 @@ function sizeWords(bytes: number): string {
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }
 
+function wordsOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 function refusedAnswer(error: unknown): FilesAnswer {
-  const message = error instanceof Error ? error.message : String(error);
-  return { text: message, refused: "refused" };
+  return { text: wordsOf(error), refused: "refused" };
 }
 
 export class FileRouter {
@@ -124,11 +187,22 @@ export class FileRouter {
 
   constructor(private readonly options: FileRouterOptions) {}
 
+  /** The computers that run work, named as the files command names them. */
+  computers(): readonly FileComputer[] {
+    return this.options.computers();
+  }
+
+  /** The home's own files reach, which the computer port reads the home's folders through. */
+  get own(): FileReach {
+    return this.options.here;
+  }
+
   forTask(taskId: string): TaskFiles {
     return {
-      computers: async () => ({ data: { computers: this.rows(taskId) } }),
-      list: (target) => this.answer(() => this.list(taskId, target)),
-      copy: (target) => this.answer(() => this.copy(taskId, target)),
+      computers: () =>
+        this.answer(taskId, async (from) => ({ data: { computers: this.rows(from) } })),
+      list: (target) => this.answer(taskId, (from) => this.list(from, target)),
+      copy: (target) => this.answer(taskId, (from) => this.copy(taskId, from, target)),
     };
   }
 
@@ -166,16 +240,42 @@ export class FileRouter {
     await this.options.ask(machine, "inf:files:release", [{ id }]).catch(() => undefined);
   }
 
-  private async answer(run: () => Promise<FilesAnswer>): Promise<FilesAnswer> {
+  /** Answers one command of a task, once the home knows where the task runs. */
+  private async answer(
+    taskId: string,
+    run: (from: Runner) => Promise<FilesAnswer>,
+  ): Promise<FilesAnswer> {
     try {
-      return await run();
+      return await run(await this.runnerOf(taskId));
     } catch (error) {
       return refusedAnswer(error);
     }
   }
 
-  private rows(taskId: string): Record<string, unknown>[] {
-    const runsOn = this.options.machineOf(taskId);
+  /**
+   * Where a task runs, found for one command. A computer the devices list
+   * does not have on the home's own machine is asked each time whether it
+   * reads the home's disk, so the answer is about where it runs now. One
+   * that did not say is no proof either way, so the command is refused.
+   */
+  private async runnerOf(taskId: string): Promise<Runner> {
+    const machine = this.options.machineOf(taskId);
+    if (machine === LOCAL_MACHINE_ID) return { machine, anotherUser: false };
+    const listed = this.options.computers().find((computer) => computer.id === machine);
+    if (listed?.onThisMac) return { machine, anotherUser: true };
+    try {
+      return { machine, anotherUser: await this.options.readsThisDisk(machine) };
+    } catch (error) {
+      const name = listed?.name ?? "its computer"; // i18n-exempt: served to a crewmate in English
+      const why = wordsOf(error).replace(/\.$/, "");
+      throw new Refused(
+        // i18n-exempt: served to a crewmate in English
+        `Nothing was read: ${HOME.the} could not check with ${name} where this task runs (${why}). Ask again, and if it stays so, report what you need with needs_firstmate.`,
+      );
+    }
+  }
+
+  private rows(from: Runner): Record<string, unknown>[] {
     const homeName = this.options.homeName();
     const homeOwn = this.options.homeOwnName?.();
     return [
@@ -184,25 +284,28 @@ export class FileRouter {
         ...(homeOwn && homeName && homeOwn !== homeName ? { ownName: homeOwn } : {}),
         role: HOME.the,
         reach: "in reach",
-        thisTask: runsOn === LOCAL_MACHINE_ID,
+        thisTask: from.machine === LOCAL_MACHINE_ID,
       },
       ...this.options.computers().map((computer) => ({
         name: computer.name,
         ...(computer.ownName ? { ownName: computer.ownName } : {}),
         role: "runs work",
-        reach: !computer.inReach
-          ? "out of reach"
-          : computer.answers
-            ? "in reach"
-            : "needs Infinitary updated",
-        thisTask: runsOn === computer.id,
+        reach:
+          this.reachOf(from, computer.id) === "closed"
+            ? "closed to this task" // i18n-exempt: served to a crewmate in English
+            : !computer.inReach
+              ? "out of reach"
+              : computer.answers
+                ? "in reach"
+                : "needs Infinitary updated",
+        thisTask: from.machine === computer.id,
       })),
     ];
   }
 
-  private async list(taskId: string, target: string): Promise<FilesAnswer> {
-    const { source, path } = this.target(taskId, target);
-    const reader = await this.reader(taskId, source, path);
+  private async list(from: Runner, target: string): Promise<FilesAnswer> {
+    const { source, path } = this.target(from, target);
+    const reader = await this.reader(from, source, path);
     const listing: FileListing =
       reader.machine === LOCAL_MACHINE_ID
         ? await this.options.here.list(reader.path)
@@ -232,11 +335,11 @@ export class FileRouter {
     };
   }
 
-  private async copy(taskId: string, target: string): Promise<FilesAnswer> {
-    const { source, path } = this.target(taskId, target);
+  private async copy(taskId: string, from: Runner, target: string): Promise<FilesAnswer> {
+    const { source, path } = this.target(from, target);
     const cannot = this.options.refusal(taskId);
     if (cannot) throw new Refused(`Nothing was copied: ${cannot}`);
-    const reader = await this.reader(taskId, source, path);
+    const reader = await this.reader(from, source, path);
     const local = reader.machine === LOCAL_MACHINE_ID;
     const snapshot: FileSnapshot = local
       ? await this.options.here.snapshot(reader.path)
@@ -252,11 +355,17 @@ export class FileRouter {
       if (closed) throw closed;
       if (!local) fetched = await this.fetch({ id: reader.machine, name: source.name }, snapshot);
       const staged = fetched ?? this.options.here.stagedPath(snapshot.id);
-      const name = basename(path.replace(/\/+$/, "")) || basename(snapshot.path);
+      // `path` may start at `~`, so the resolved path says whose rules wrote both.
+      const rules = pathRulesOf(snapshot.path);
+      const name = rules.basename(path) || rules.basename(snapshot.path);
       const delivered = await this.options.deliver(taskId, staged, name, snapshot.sha256);
       this.options.note(
         taskId,
-        `copied ${snapshot.path} from ${source.name} into its hand-over folder (${sizeWords(snapshot.size)})`,
+        said("recordNoteHostFileCopied", {
+          path: snapshot.path,
+          computer: source.name,
+          size: sizeWords(snapshot.size),
+        }),
       );
       return {
         data: {
@@ -280,27 +389,57 @@ export class FileRouter {
   }
 
   /**
-   * Which computer reads a file for a task: the one the file is on, except a
-   * home file for a task on a computer that runs as another macOS user on
-   * the home's own Mac (`FileComputer.onThisMac`). That computer reads it as
-   * its own user, so the task reaches only what that user can read itself,
-   * and the home refuses it the captain's private folders and the app's own
-   * sign-ins and keys (`FileReach.closedToAnotherUser`) - the reach the
-   * words for adding that user promise. `~` is the home's own home folder.
+   * How a task reaches a computer's files. One that runs as another user of
+   * the home's own machine (`runnerOf`) reads the home's as that user, and
+   * every computer but the home and its own is closed to it
+   * (docs/files/another-user.md). The home decides it before it reads a file
+   * or asks a computer for one, so it holds whatever version that computer
+   * runs.
    */
-  private async reader(taskId: string, source: Source, path: string): Promise<Reader> {
-    const runsOn = this.options.machineOf(taskId);
-    const asAnotherUser =
-      source.id === LOCAL_MACHINE_ID &&
-      this.options.computers().some((computer) => computer.id === runsOn && computer.onThisMac);
+  private reachOf(from: Runner, machine: string): Reach {
+    if (!from.anotherUser || machine === from.machine) return "full";
+    return machine === LOCAL_MACHINE_ID ? "its-user" : "closed";
+  }
+
+  /**
+   * Which computer reads a file for a task: the one the file is on, except a
+   * home file for a task that runs as another user of the home's own
+   * machine (`runnerOf`). That computer reads it as its own user, so the task
+   * reaches only what that user can read itself, and the home refuses it the
+   * captain's private folders and the app's closed places
+   * (`FileReach.closedToAnotherUser`) - the reach the words for adding that
+   * user promise. `~` is the home's own home folder.
+   */
+  private async reader(from: Runner, source: Source, path: string): Promise<Reader> {
+    const asAnotherUser = this.reachOf(from, source.id) === "its-user";
     if (!asAnotherUser) return { machine: source.id, path, asAnotherUser };
     const closed = await this.options.here.closedToAnotherUser(path);
     if (closed) throw closed;
-    return { machine: runsOn, path: this.options.here.named(path), asAnotherUser };
+    return { machine: from.machine, path: this.options.here.named(path), asAnotherUser };
   }
 
   /** Reads a copy set aside on another computer into the home's own folder, checked against its sha256. */
-  private async fetch(source: Source, snapshot: FileSnapshot): Promise<string> {
+  private fetch(source: Source, snapshot: FileSnapshot): Promise<string> {
+    return this.fetchCopy(
+      async (offset) =>
+        fileOrders["inf:files:read"].response.parse(
+          await this.options.ask(source.id, "inf:files:read", [{ id: snapshot.id, offset }]),
+        ),
+      snapshot,
+      source.name,
+    );
+  }
+
+  /**
+   * Reads a copy set aside on another computer, piece by piece through
+   * `read`, into a new file in the home's staging folder, and answers its
+   * path; the caller removes it once used.
+   */
+  async fetchCopy(
+    read: (offset: number) => Promise<FilePiece>,
+    copy: CopyToRead,
+    from: string,
+  ): Promise<string> {
     // A copy left by an app that stopped mid-read goes before the first new one.
     this.emptied ??= (async () => {
       await rm(this.options.stagingDir, { recursive: true, force: true });
@@ -308,50 +447,30 @@ export class FileRouter {
     })();
     await this.emptied;
     const file = join(this.options.stagingDir, randomUUID());
-    const handle = await open(file, "wx", 0o600);
-    const hash = createHash("sha256");
-    let offset = 0;
-    try {
-      while (offset < snapshot.size) {
-        const piece = fileOrders["inf:files:read"].response.parse(
-          await this.options.ask(source.id, "inf:files:read", [{ id: snapshot.id, offset }]),
-        );
-        const bytes = Buffer.from(piece.data, "base64");
-        if (piece.offset !== offset || bytes.length === 0)
-          throw new Refused(`The copy from ${source.name} stopped short; ask for it again.`);
-        await handle.write(bytes, 0, bytes.length, offset);
-        hash.update(bytes);
-        offset += bytes.length;
-      }
-    } catch (error) {
-      await handle.close();
-      await rm(file, { force: true });
-      throw error;
-    }
-    await handle.close();
-    if (offset !== snapshot.size || hash.digest("hex") !== snapshot.sha256) {
-      await rm(file, { force: true });
-      throw new Refused(`The copy from ${source.name} did not arrive whole; ask for it again.`);
-    }
+    await readCopy(read, copy, file, from, (words) => new Refused(words));
     return file;
   }
 
-  private target(taskId: string, target: string): { source: Source; path: string } {
+  private target(from: Runner, target: string): { source: Source; path: string } {
     const split = splitTarget(target);
     if (!split)
       throw new Refused(
         `Name a computer and a path, such as ${HOME_ALIAS}:~/Documents; run ${FILES_COMMAND} for the computers' names.`,
       );
-    const source = this.source(split.computer);
-    if (source.id === this.options.machineOf(taskId))
+    const source = this.source(from, split.computer);
+    if (source.id === from.machine)
       throw new Refused(
         `${split.path} is on ${source.name}, where this task runs: read it there with your own tools.`,
       );
     return { source, path: split.path };
   }
 
-  /** The computer a crewmate named: by its name in any case and spacing, or `home`. */
-  private source(named: string): Source {
+  /**
+   * The computer a crewmate named: by its name in any case and spacing, or
+   * `home`. One closed to its task is refused as closed before its reach is
+   * looked at, so the words never say to ask again later.
+   */
+  private source(from: Runner, named: string): Source {
     const homeName = this.options.homeName();
     const home = { id: LOCAL_MACHINE_ID, name: homeName ?? HOME_ALIAS };
     const computers = this.options.computers();
@@ -379,6 +498,11 @@ export class FileRouter {
         `More than one computer is called ${named}: ${matches.map((one) => one.name).join(", ")}.`,
       );
     const [match] = matches as [Source];
+    if (this.reachOf(from, match.id) === "closed")
+      throw new Refused(
+        // i18n-exempt: served to a crewmate in English
+        `This task runs as another user on ${HOME.the}, so it cannot read files on ${match.name}: report what you need from there with needs_firstmate.`,
+      );
     const computer = computers.find((one) => one.id === match.id);
     if (computer && !computer.inReach)
       throw new Refused(`${computer.name} is out of reach now; ask again once it is back.`);

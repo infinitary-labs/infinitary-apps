@@ -37,25 +37,66 @@ const XDOTOOL_MISSING = [
   "Conf xdotool (1:3.20160805.1-5build1 Ubuntu:24.04/noble [amd64])",
 ].join("\n");
 
+// Alpha run 238's Ubuntu 26.04 host job: the image's Microsoft source refused
+// every refresh with 403 for minutes, and apt-get update failed with status
+// 100 each time, though installing the alpha's .deb reads only Ubuntu's own
+// archive (docs/testing.md, "The runner's automatic updates").
+const MICROSOFT_REFUSES = [
+  "Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]",
+  "Hit:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute InRelease",
+  "Hit:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates InRelease",
+  "Hit:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-backports InRelease",
+  "Hit:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security InRelease",
+  "Err:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease",
+  "  403  Forbidden [IP: 13.107.246.70 443]",
+  "Reading package lists...",
+  "E: Failed to fetch https://packages.microsoft.com/ubuntu/26.04/prod/dists/resolute/InRelease  403  Forbidden [IP: 13.107.246.70 443]",
+  "E: The repository 'https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease' is no longer signed.",
+].join("\n");
+
+// GitHub's hosted Ubuntu 26.04 image's own sources, which Ubuntu keeps apart
+// from the sources the image's maker adds in the same folder.
+const UBUNTU_SOURCES = [
+  "Types: deb",
+  "URIs: mirror+file:/etc/apt/apt-mirrors.txt",
+  "Suites: resolute resolute-updates resolute-backports",
+  "Components: main universe restricted multiverse",
+  "Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg",
+  "",
+  "Types: deb",
+  "URIs: mirror+file:/etc/apt/apt-mirrors.txt",
+  "Suites: resolute-security",
+  "Components: main universe restricted multiverse",
+  "Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg",
+].join("\n");
+
 function install(
   args: string[],
   plan: { output: string; status: number },
-  options: {
+  machine: {
+    microsoftRefuses?: boolean;
+    /** apt-get update prints nothing and never ends. */
     stallRefresh?: boolean;
+    /** What apt-get update exits with after its one line. */
     refreshStatus?: number;
-    roundedDeadline?: boolean;
+    /** apt-get update closes its output a second before it exits. */
     closeBeforeExit?: boolean;
-    modernRead?: boolean;
   } = {},
+  /** Changes to the helper's own text, such as shorter waits. */
+  rewrite?: (script: string) => string,
 ) {
   const root = scratchDir("inf-apt-install-");
   const bin = join(root, "bin");
   const calls = join(root, "calls");
+  const sources = join(root, "ubuntu.sources");
   mkdirSync(bin);
   writeFileSync(calls, "");
+  writeFileSync(sources, UBUNTU_SOURCES);
   // Stand-ins record each command. sudo writes no system file and takes the
   // daily lock at once; apt-get replays the simulated plan, refreshes the
-  // lists with one line and installs nothing.
+  // lists with one line and installs nothing. On a machine whose Microsoft
+  // source refuses, a refresh that reads more than Ubuntu's own sources
+  // replays run 238's failure.
   writeFileSync(
     join(bin, "sudo"),
     [
@@ -75,27 +116,24 @@ function install(
       'echo "apt-get $*" >> "$CALLS"',
       'case " $* " in',
       '  *" --simulate "*) printf "%s\\n" "$PLAN"; exit "$PLAN_STATUS" ;;',
-      '  *" update "*) if [ "$STALL_REFRESH" = 1 ]; then exec sleep 10; fi; echo "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease"; if [ "$CLOSE_BEFORE_EXIT" = 1 ]; then exec 1>&- 2>&-; sleep 1; fi; exit "$REFRESH_STATUS" ;;',
+      '  *" update "*)',
+      '    case "$MICROSOFT_REFUSES $* " in',
+      '      "1 "*" Dir::Etc::SourceParts=- "* | "0 "*) ;;',
+      '      *) printf "%s\\n" "$REFUSED"; exit 100 ;;',
+      "    esac",
+      '    if [ "$STALL_REFRESH" = 1 ]; then exec sleep 10; fi',
+      '    echo "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease"',
+      '    if [ "$CLOSE_BEFORE_EXIT" = 1 ]; then exec 1>&- 2>&-; sleep 1; fi',
+      '    exit "$REFRESH_STATUS" ;;',
       "esac",
     ].join("\n"),
     { mode: 0o755 },
   );
   let script = "scripts/apt-install.sh";
-  if (
-    options.stallRefresh ||
-    options.refreshStatus !== undefined ||
-    options.roundedDeadline ||
-    options.modernRead
-  ) {
+  if (rewrite) {
+    const original = readFileSync(script, "utf8");
     script = join(root, "apt-install.sh");
-    let source = readFileSync("scripts/apt-install.sh", "utf8")
-      .replace("quiet=90", "quiet=1")
-      .replace("tries=3", "tries=1");
-    if (options.roundedDeadline)
-      source = source.replace("started=$SECONDS", "started=$((SECONDS - quiet))");
-    if (options.modernRead)
-      source = source.replace(['"$', '{BASH_VERSINFO[0]}" -lt 4'].join(""), "4 -lt 4");
-    writeFileSync(script, source);
+    writeFileSync(script, rewrite(original));
   }
   const result = spawnSync("bash", [script, ...args], {
     encoding: "utf8",
@@ -105,95 +143,33 @@ function install(
       CALLS: calls,
       PLAN: plan.output,
       PLAN_STATUS: String(plan.status),
-      STALL_REFRESH: options.stallRefresh ? "1" : "0",
-      CLOSE_BEFORE_EXIT: options.closeBeforeExit ? "1" : "0",
-      REFRESH_STATUS: String(options.refreshStatus ?? 0),
+      UBUNTU_SOURCES: sources,
+      MICROSOFT_REFUSES: machine.microsoftRefuses ? "1" : "0",
+      REFUSED: MICROSOFT_REFUSES,
+      STALL_REFRESH: machine.stallRefresh ? "1" : "0",
+      REFRESH_STATUS: String(machine.refreshStatus ?? 0),
+      CLOSE_BEFORE_EXIT: machine.closeBeforeExit ? "1" : "0",
     },
-    timeout: options.stallRefresh ? 8_000 : undefined,
+    timeout: machine.stallRefresh ? 4_000 : undefined,
   });
-  const recorded = readFileSync(calls, "utf8").trim().split("\n");
-  if (result.status !== 0 && !options.stallRefresh && options.refreshStatus === undefined) {
-    console.error("apt fixture failed", {
-      status: result.status,
-      stdout: result.stdout,
-      stderr: result.stderr,
-      calls: recorded,
-      plan,
-    });
-  }
-  return { ...result, calls: recorded };
+  return {
+    ...result,
+    calls: readFileSync(calls, "utf8").trim().split("\n"),
+    refresh: `apt-get -o DPkg::Lock::Timeout=-1 -o Dir::Etc::SourceList=${sources} -o Dir::Etc::SourceParts=- -o APT::Get::List-Cleanup=0 update`,
+  };
 }
 
 const TURN_OFF = "sudo tee /etc/apt/apt.conf.d/99-runner-no-automatic-updates";
-const REFRESH = "apt-get -o DPkg::Lock::Timeout=-1 update";
-
-it("stops a silent package list refresh without starting an install", () => {
-  const result = install(DESKTOP, { output: XDOTOOL_MISSING, status: 0 }, { stallRefresh: true });
-  expect(result.error).toBeUndefined();
-  expect(result.status).toBe(124);
-  expect(result.stdout).toContain("the package lists printed nothing for 1 seconds");
-  expect(result.calls).toContain(REFRESH);
-  expect(
-    result.calls.some((call) => call.startsWith("apt-get -o DPkg::Lock::Timeout=-1 install")),
-  ).toBe(false);
-});
-
-it("keeps the failed refresh status without starting an install", () => {
-  const result = install(DESKTOP, { output: XDOTOOL_MISSING, status: 0 }, { refreshStatus: 100 });
-  expect(result.error).toBeUndefined();
-  expect(result.status).toBe(100);
-  expect(result.calls).toContain(REFRESH);
-  expect(
-    result.calls.some((call) => call.startsWith("apt-get -o DPkg::Lock::Timeout=-1 install")),
-  ).toBe(false);
-});
-
-it.for([0, 100])("keeps refresh status %i at a rounded deadline", (refreshStatus) => {
-  const result = install(
-    DESKTOP,
-    { output: XDOTOOL_MISSING, status: 0 },
-    { refreshStatus, roundedDeadline: true },
-  );
-  expect(result.error).toBeUndefined();
-  expect(result.status).toBe(refreshStatus);
-  expect(result.calls).toContain(REFRESH);
-});
-
-it.for([0, 100])(
-  "keeps modern Bash EOF status %i while the refresh still runs",
-  (refreshStatus) => {
-    const result = install(
-      DESKTOP,
-      { output: XDOTOOL_MISSING, status: 0 },
-      {
-        refreshStatus,
-        roundedDeadline: true,
-        closeBeforeExit: true,
-        modernRead: true,
-      },
-    );
-    expect(result.error).toBeUndefined();
-    expect(result.status).toBe(refreshStatus);
-    expect(result.stdout).not.toContain("has stalled");
-  },
-);
 
 it("downloads and installs nothing when the machine already has every package named", () => {
   const result = install(DESKTOP, { output: ALL_THERE, status: 0 });
   expect(result.status).toBe(0);
   // The plan is apt's own, read before the network and without root, and the
   // helper neither waits for the daily lock nor refreshes or installs.
-  const expectedCalls = [TURN_OFF, `apt-get --simulate --no-upgrade install ${DESKTOP.join(" ")}`];
-  if (JSON.stringify(result.calls) !== JSON.stringify(expectedCalls)) {
-    console.error("apt empty-plan mismatch", {
-      status: result.status,
-      stdout: result.stdout,
-      stderr: result.stderr,
-      calls: result.calls,
-      plan: ALL_THERE,
-    });
-  }
-  expect(result.calls).toEqual(expectedCalls);
+  expect(result.calls).toEqual([
+    TURN_OFF,
+    `apt-get --simulate --no-upgrade install ${DESKTOP.join(" ")}`,
+  ]);
   expect(result.stdout).toContain("already has every package named");
 });
 
@@ -205,7 +181,7 @@ it("refreshes the lists and installs only what is missing, upgrading nothing alr
     `apt-get --simulate --no-upgrade install ${DESKTOP.join(" ")}`,
     "sudo flock --nonblock /var/lib/apt/daily_lock true",
     "sudo apt-get",
-    REFRESH,
+    result.refresh,
     "sudo apt-get",
     `apt-get -o DPkg::Lock::Timeout=-1 install -y --no-upgrade ${DESKTOP.join(" ")}`,
   ]);
@@ -218,7 +194,7 @@ it("refreshes the lists when the machine's own lists cannot plan the install", (
   });
   expect(result.status).toBe(0);
   expect(result.calls.slice(-3)).toEqual([
-    REFRESH,
+    result.refresh,
     "sudo apt-get",
     "apt-get -o DPkg::Lock::Timeout=-1 install -y --no-upgrade --no-install-recommends file",
   ]);
@@ -231,8 +207,73 @@ it("always installs a .deb file, over an older copy too", () => {
   // The file names the build to install, so no plan can skip it.
   expect(result.calls).not.toContain(`apt-get --simulate --no-upgrade install ${deb}`);
   expect(result.calls.slice(-3)).toEqual([
-    REFRESH,
+    result.refresh,
     "sudo apt-get",
     `apt-get -o DPkg::Lock::Timeout=-1 install -y ${deb}`,
   ]);
+});
+
+it("refreshes only Ubuntu's own sources, so a source the image's maker added cannot fail the install", () => {
+  const deb = "/home/runner/work/_temp/linux-packages/infinitary-0.8.20-alpha.241-linux-amd64.deb";
+  const result = install([deb], { output: ALL_THERE, status: 0 }, { microsoftRefuses: true });
+  expect(result.status).toBe(0);
+  expect(result.calls.slice(-3)).toEqual([
+    result.refresh,
+    "sudo apt-get",
+    `apt-get -o DPkg::Lock::Timeout=-1 install -y ${deb}`,
+  ]);
+  expect(result.stdout).not.toContain("starting it again");
+});
+
+/** The helper giving a refresh one try and one second of silence. */
+const quick = (script: string) =>
+  script.replace("quiet=90", "quiet=1").replace("tries=3", "tries=1");
+/** The same, with each read counted as having used its whole second. */
+const atDeadline = (script: string) =>
+  quick(script).replace("started=$SECONDS", "started=$((SECONDS - quiet))");
+const installed = (calls: string[]) =>
+  calls.some((call) => call.startsWith("apt-get -o DPkg::Lock::Timeout=-1 install"));
+
+it("ends a refresh that prints nothing, without installing", () => {
+  const result = install(
+    DESKTOP,
+    { output: XDOTOOL_MISSING, status: 0 },
+    { stallRefresh: true },
+    quick,
+  );
+  expect(result.error).toBeUndefined();
+  expect(result.status).toBe(124);
+  expect(result.stdout).toContain("the package lists printed nothing for 1 seconds");
+  expect(result.calls).toContain(result.refresh);
+  expect(installed(result.calls)).toBe(false);
+});
+
+// Bash 3.2 answers 1 to both a read that ran out of time and the end of the
+// output, so the helper also reads the clock and whether apt still runs.
+it.for([0, 100])(
+  "keeps refresh status %i when the output ends at the deadline",
+  (refreshStatus) => {
+    const result = install(
+      DESKTOP,
+      { output: XDOTOOL_MISSING, status: 0 },
+      { refreshStatus },
+      atDeadline,
+    );
+    expect(result.status).toBe(refreshStatus);
+    expect(result.stdout).not.toContain("has stalled");
+    expect(installed(result.calls)).toBe(refreshStatus === 0);
+  },
+);
+
+// A newer Bash tells the two apart by itself, so there an apt that closed its
+// output but still runs has not stalled.
+it("waits for a refresh that closes its output before it exits on a newer Bash", () => {
+  const result = install(
+    DESKTOP,
+    { output: XDOTOOL_MISSING, status: 0 },
+    { refreshStatus: 100, closeBeforeExit: true },
+    (script) => atDeadline(script).replace(/"[^"]*BASH_VERSINFO[^"]*" -lt 4/, "5 -lt 4"),
+  );
+  expect(result.status).toBe(100);
+  expect(result.stdout).not.toContain("has stalled");
 });

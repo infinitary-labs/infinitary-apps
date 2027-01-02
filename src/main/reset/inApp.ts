@@ -1,5 +1,6 @@
 import { homedir, userInfo } from "node:os";
 import { basename, join } from "node:path";
+import { shippedIn } from "@core/environments/environmentFolders";
 import { readInstalled, type ServiceManager, stopInBackground } from "@core/helper/background";
 import { hostPlatform } from "@core/platform";
 import { createManagedPolicy } from "@core/policy/managedPolicy";
@@ -201,8 +202,9 @@ export function outsideAtStart(choice: UserDataChoice): ResetOutsideKind[] {
 /**
  * The system's own confirmation, after the row's question: only the person at
  * this computer can give it. Where the system has none to ask (an isolated or
- * chosen folder, or no polkit agent), the row's question alone confirms, as
- * only the window's own page reaches the reset.
+ * chosen folder, no polkit agent, or a Windows account found to have no
+ * password), the row's question alone confirms, as only the window's own page
+ * reaches the reset.
  */
 export async function confirmPerson(
   authentication: FreshAuthentication | undefined,
@@ -281,6 +283,11 @@ async function clearStartEntries(
       if (
         !(await leaveWorkHome({
           dataDir: input.work.dataDir,
+          resourcesDir: shippedIn({
+            packaged: app.isPackaged,
+            appDir: app.getAppPath(),
+            resourcesDir: process.resourcesPath,
+          }),
           background,
           signal: policy.remoteAccessSignal(["work-computers", "this-computer-users"]),
         }))

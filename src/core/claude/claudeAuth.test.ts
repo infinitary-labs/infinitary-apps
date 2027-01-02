@@ -119,6 +119,22 @@ describe("ClaudeAuthBackend", () => {
     expect(reads.filter((read) => read.interactive === true)).toEqual([]);
   });
 
+  it("starts no sign-in on a Mac nobody is logged in to, and says so", async () => {
+    const client = fakeClient();
+    const store = accountDir("nobody");
+    const backend = new ClaudeAuthBackend({
+      run: client.run,
+      available: () => true,
+      readStore: fakeStore,
+      configDir: () => store,
+      loginSession: async () => false,
+    });
+    await expect(
+      backend.login({ ...accountRef(store), type: "oauth", bridge: bridge() }),
+    ).rejects.toThrow("Nobody is logged in to");
+    expect(client.calls.filter((call) => call.args[1] === "login")).toEqual([]);
+  });
+
   // The captain's answer: a computer that runs work holds its Claude
   // accounts the same way as this computer, each in a folder of its own.
   it("connects a second Claude account on a computer that runs work, each in a folder of its own", async () => {
@@ -311,6 +327,74 @@ describe("ClaudeAuthBackend", () => {
     ).rejects.toMatchObject({ message: "SSL certificate error (SELF_SIGNED_CERT_IN_CHAIN)." });
     expect(claudeLoginUnfinishedText()).not.toMatch(/harness|keychain/i);
   });
+
+  // #1701: adding a Claude account read only "] } Node.js v24.14.1", the
+  // last lines of a stack trace from a Claude Code that died in Node.js.
+  it.each([
+    {
+      where: "on this computer",
+      pasteCode: false,
+      message:
+        "Claude Code on this computer stopped with an error before it could sign in (Error: Cannot find module '@anthropic-ai/claude-code-native-binding'). Reinstall or update Claude Code here, then try again.",
+    },
+    {
+      where: "on a computer that runs work",
+      pasteCode: true,
+      message:
+        "Claude Code there stopped with an error before it could sign in (Error: Cannot find module '@anthropic-ai/claude-code-native-binding'). Reinstall or update Claude Code there, then try again.",
+    },
+  ])(
+    "says Claude Code crashed $where before it could sign in, naming its error (#1701)",
+    async ({ pasteCode, message }) => {
+      // What a broken npm install of Claude Code wrote, run by Node.js v24.14.1.
+      const install = "/home/kun/.npm-global/lib/node_modules/@anthropic-ai/claude-code";
+      const crash = [
+        "node:internal/modules/cjs/loader:1459",
+        "  throw err;",
+        "  ^",
+        "",
+        "Error: Cannot find module '@anthropic-ai/claude-code-native-binding'",
+        "Require stack:",
+        `- ${install}/lib/start.js`,
+        `- ${install}/cli.js`,
+        "    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)",
+        "    at Module._load (node:internal/modules/cjs/loader:1242:25)",
+        "    at Module.require (node:internal/modules/cjs/loader:1556:12)",
+        "    at require (node:internal/modules/helpers:152:16)",
+        `    at Object.<anonymous> (${install}/lib/start.js:1:1)`,
+        "    at Module._compile (node:internal/modules/cjs/loader:1812:14) {",
+        "  code: 'MODULE_NOT_FOUND',",
+        "  requireStack: [",
+        `    '${install}/lib/start.js',`,
+        `    '${install}/cli.js'`,
+        "  ]",
+        "}",
+        "",
+        "Node.js v24.14.1",
+        "",
+      ].join("\n");
+      const store = accountDir(pasteCode ? "crash-there" : "crash-here");
+      const backend = new ClaudeAuthBackend({
+        run: async (args) =>
+          args[1] === "login"
+            ? { code: 1, stdout: "", stderr: crash }
+            : { code: 1, stdout: JSON.stringify({ loggedIn: false }), stderr: "" },
+        available: () => true,
+        readStore: fakeStore,
+        configDir: () => store,
+        pasteCode,
+      });
+      await expect(
+        backend.login({
+          providerId: CLAUDE_PROVIDER_ID,
+          accountId: "acct_crash",
+          dir: accountDir("crash"),
+          type: "oauth",
+          bridge: bridge(),
+        }),
+      ).rejects.toMatchObject({ message });
+    },
+  );
 
   it("counts a login the client saved in the account's own folder before it stopped answering", async () => {
     const store = accountDir("timeout-saved");
@@ -1279,7 +1363,8 @@ describe("parseStatus", () => {
  * token command the client runs (INF-3449, the captain's "Approve and
  * build" on INF-3435's plan: Connect "with no browser sign-in", and of the
  * person's own settings, "Yes. Take the gateway address and token command
- * from the person's own Claude settings too"). The access is read by the
+ * from the person's own Claude settings too"), or an address's own key
+ * (outside issue #2408). The access is read by the
  * client library's own reader over a scratch Claude folder holding the
  * person's settings file; the organization's tier is the library's
  * server-managed payload, since the installed file needs administrator
@@ -1390,6 +1475,34 @@ describe("ClaudeAuthBackend on access set up for Claude Code", () => {
     });
     expect(client.calls).toEqual([]);
   });
+
+  // Outside issue #2408's second fault: the row described the subscription
+  // while the organization's file held a key of its own.
+  it.each([
+    { set: "the organization", source: "organization" as const },
+    { set: "the person", source: "claude-settings" as const },
+  ])(
+    "takes an address's own key from $set as the access, and a changed key as another",
+    async ({ source }) => {
+      const keyed = (key: string) => ({
+        env: { ANTHROPIC_BASE_URL: "https://llm-gateway.example.com", ANTHROPIC_AUTH_TOKEN: key },
+      });
+      const store = accountDir(`access-key-${source}`);
+      writeFileSync(join(store, "credential"), "a-subscription-login");
+      const healthOn = async (key: string) => {
+        ownSettings(source === "organization" ? { model: "opus" } : keyed(key));
+        const client = fakeClient({ identity: { email: "kun@example.com", plan: "max" } });
+        const organization = source === "organization" ? keyed(key) : undefined;
+        return backendOver(store, client, organization).health(accountRef(store));
+      };
+
+      const health = await healthOn("made-up-key-one");
+      expect(health).toMatchObject({ state: "healthy", authType: "api_key", access: source });
+      expect(health.identity, "a gateway's key has no plan or email").toBeUndefined();
+      expect(JSON.stringify(health)).not.toContain("made-up-key-one");
+      expect((await healthOn("made-up-key-two")).stamp?.login).not.toBe(health.stamp?.login);
+    },
+  );
 
   it("reads the subscription as before when no token command is set", async () => {
     ownSettings({ model: "opus" });

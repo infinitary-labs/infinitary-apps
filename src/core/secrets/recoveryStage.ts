@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, open, rm } from "node:fs/promises";
+import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { type ApprovalDevice, ProtectedAuthority } from "./authority";
-import { type CustodySlot, RootKeys, type SecretCustody } from "./custody";
+import { type ApprovalDevice, ProtectedAuthority, type StandbyLockEntry } from "./authority";
+import { type CustodySlot, RootKeys, type SecretCustody, syncDirectory } from "./custody";
 import { type JournalSnapshot, UseJournal } from "./journal";
 import type { RecoveryContents } from "./recoveryArchive";
 import {
@@ -20,15 +20,6 @@ export type StagedRecovery = {
   dispose: () => Promise<void>;
 };
 
-async function sync(path: string): Promise<void> {
-  const handle = await open(path, "r");
-  try {
-    await handle.sync();
-  } finally {
-    await handle.close();
-  }
-}
-
 /**
  * Build and verify a fresh sealed generation before touching native custody.
  * This in-memory key holder is staging only, never a live fallback: the stage
@@ -37,6 +28,8 @@ async function sync(path: string): Promise<void> {
  * re-keyed beside a fresh root and empty authority. `devices` are the
  * approving devices a move carried (`openApprovers`), the one case whose
  * authority does not start empty; it never holds a saved decision.
+ * `standbyLocks` are the confirmed locks the new generation seals the
+ * copies' Secrets to (`Authority.standbyLocks`).
  */
 export async function stageRecovery(
   base: string,
@@ -44,6 +37,7 @@ export async function stageRecovery(
   history: JournalSnapshot,
   now: number,
   devices: ApprovalDevice[] = [],
+  standbyLocks: StandbyLockEntry[] = [],
 ): Promise<StagedRecovery> {
   const generation = randomUUID();
   const parent = join(base, "recovered");
@@ -81,8 +75,9 @@ export async function stageRecovery(
     const authority = await ProtectedAuthority.load(dir, keys, staging);
     if (typeof authority === "string") throw new Error("Recovery staging unavailable.");
     if (
-      devices.length > 0 &&
-      (await authority.save(authority.proposal({ rules: [], devices }).authority)) !== "stored"
+      (devices.length > 0 || standbyLocks.length > 0) &&
+      (await authority.save(authority.proposal({ rules: [], devices, standbyLocks }).authority)) !==
+        "stored"
     )
       throw new Error("Recovery staging unavailable.");
     const vault = new SecretVault(dir, keys, () => now);
@@ -94,6 +89,7 @@ export async function stageRecovery(
           environment: entry.environment,
           ...(entry.forProgram ? { forProgram: true as const } : {}),
           ...(entry.consumer ? { consumer: entry.consumer } : {}),
+          ...(entry.source ? { source: entry.source } : {}),
         });
         const read = await vault.open(entry.ref);
         try {
@@ -124,10 +120,10 @@ export async function stageRecovery(
         })),
       },
     );
-    if ((contents?.values.length ?? 0) > 0) await sync(join(dir, "values"));
-    await sync(dir);
-    await sync(parent);
-    await sync(base);
+    if ((contents?.values.length ?? 0) > 0) await syncDirectory(join(dir, "values"), "required");
+    await syncDirectory(dir, "required");
+    await syncDirectory(parent, "required");
+    await syncDirectory(base, "required");
     return {
       commit: async (native, expected) => {
         if (spent) return "invalid";

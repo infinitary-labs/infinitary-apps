@@ -2,6 +2,7 @@ import { rmSync } from "node:fs";
 import { join } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
 import {
+  type BackgroundState,
   LOCAL_YES_NO_RUN,
   LOCAL_YES_REFUSED,
   LOCAL_YES_WAITING,
@@ -22,7 +23,7 @@ import {
   startInBackground,
   writeInstalled,
 } from "./background";
-import { cleanUp } from "./cleanUp";
+import { type CleanUpOptions, cleanUp } from "./cleanUp";
 import { homePlace } from "./homePlace";
 import { fetchedLauncher, keepApp } from "./join";
 import { STOPPED_RUN_WAIT_MS, takeFolderWithin } from "./lock";
@@ -37,7 +38,7 @@ import {
   trialWatchOf,
   watchTrial,
 } from "./updateTrial";
-import { homeLabel } from "./words";
+import { homeLabel, type InBackground } from "./words";
 
 /**
  * What the work mode does when its home started it over Remote Login
@@ -100,6 +101,11 @@ const YES_REASONS: Readonly<Record<LocalYesUpdateState, string>> = {
   refused: LOCAL_YES_REFUSED,
   "no-run": LOCAL_YES_NO_RUN,
 };
+
+/** How the background started, as the home over Remote Login reads it: no Windows PC is reached that way. */
+export function backgroundAnswer(state: InBackground): BackgroundState {
+  return state === "held" ? "failed" : state === "starting" ? "unknown" : state;
+}
 
 /** The person here's answer to an update, as the refusal the home reads; null when it may run. */
 async function yesRefusal(context: FromHomeContext): Promise<WorkOutcome | null> {
@@ -224,7 +230,7 @@ export async function updateFromHome(
   else if (watch && disarmTrial(dataDir)) {
     rmSync(previous, { recursive: true, force: true });
   }
-  return { firstmate: "updated", background: state };
+  return { firstmate: "updated", background: backgroundAnswer(state) };
 }
 
 /**
@@ -253,7 +259,7 @@ export async function restartInstalled(
         app: null,
       }).catch(() => "failed" as const)
     : "none";
-  return { firstmate: "updated", background: state };
+  return { firstmate: "updated", background: backgroundAnswer(state) };
 }
 
 /**
@@ -285,8 +291,10 @@ export async function restartFromHome(context: FromHomeContext): Promise<WorkOut
  * Over Remote Login it is not in this user's login session, so a Claude
  * login Firstmate made here is left to the work's own run, which it starts.
  */
-export async function removeFromHome(context: FromHomeContext): Promise<WorkOutcome> {
-  const { dataDir, background } = context;
+export async function removeFromHome(
+  context: FromHomeContext & Pick<CleanUpOptions, "resourcesDir">,
+): Promise<WorkOutcome> {
+  const { dataDir, resourcesDir, background } = context;
   const joinedHome = new JoinedHome(dataDir, () => {});
   const joined = joinedHome.read();
   if (!joined && !joinedHome.unfinished()) return { firstmate: "refused", reason: "not-joined" };
@@ -309,7 +317,16 @@ export async function removeFromHome(context: FromHomeContext): Promise<WorkOutc
         },
         [],
       );
-    const { unremoved, claude, ...result } = await cleanUp({ dataDir, background });
+    // A home's strict outcome schema refuses a key it does not know, so what was left stays out of it,
+    // and `kept` counts the working copy of a container that stays.
+    const {
+      unremoved,
+      claude,
+      left: _left,
+      needed: _needed,
+      containers: _containers,
+      ...result
+    } = await cleanUp({ dataDir, resourcesDir, background });
     claudeLater = claude === "later";
     outcome = {
       firstmate: "removed",

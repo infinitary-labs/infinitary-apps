@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { englishOf } from "./i18n/said";
 import {
   type AutonomyInput,
   autonomyFor,
@@ -15,6 +16,7 @@ import {
   repoPolicyPatchSchema,
   runsHereOnly,
   runsOnLine,
+  runsOnSaid,
 } from "./repos";
 
 describe("deliveryFor: a task-level ask overrides the repo, otherwise the repo stands", () => {
@@ -137,6 +139,20 @@ describe("the delivery enum says only where a change lands", () => {
     expect(repoPolicyPatchSchema.safeParse({ delivery: "live" }).success).toBe(false);
     expect(repoPolicyPatchSchema.safeParse({ delivery: "local-only" }).success).toBe(true);
   });
+
+  // INF-23525: "nothing is saved yet" until the person chooses how a name goes on, so a choice that
+  // names no batch branch is refused rather than answered as if it was saved.
+  it("refuses a way to save a batch branch name without the name", () => {
+    const alone = repoPolicyPatchSchema.safeParse({
+      batchBranchRules: "add-first",
+      delivery: "queue-pr",
+    });
+    expect(alone.error?.issues[0]?.message).toContain("pass batchBranch beside batchBranchRules");
+    for (const batchBranch of ["acme/batch-", null])
+      expect(
+        repoPolicyPatchSchema.safeParse({ batchBranch, batchBranchRules: "add-first" }).success,
+      ).toBe(true);
+  });
 });
 
 describe("repoConfiguredEvent / repoPolicyOutcome", () => {
@@ -225,15 +241,19 @@ describe("autonomyForRecord", () => {
 });
 
 describe("Runs on (docs/helper.md)", () => {
-  it("keeps the personal workspace and a project with no origin on this Mac", () => {
-    expect(runsHereOnly({ kind: "personal", origin: null })).toBe(
+  // INF-15297's approved plan, part B: only the personal workspace stays here; a
+  // project with no origin runs elsewhere, its history sent from this Mac.
+  it("keeps only the personal workspace on this Mac", () => {
+    expect(runsHereOnly({ kind: "personal" })).toBe(
       "The personal workspace stays on this computer.",
     );
-    expect(runsHereOnly({ kind: "project", origin: null })).toBe(
-      "Kept on this computer only, so its tasks run there.",
-    );
-    expect(runsHereOnly({ kind: "project", origin: "https://github.com/o/website.git" })).toBe(
-      null,
+    expect(runsHereOnly({ kind: "project" })).toBe(null);
+  });
+
+  // INF-24121's approved plan: Cloud sandbox is one more place Runs on names, so its line says so.
+  it("says a project runs in a cloud sandbox once Runs on names it", () => {
+    expect(englishOf(runsOnSaid("website", "cloud", true))).toBe(
+      "website runs in a cloud sandbox now. Its next task starts there; one already running finishes where it started.",
     );
   });
 

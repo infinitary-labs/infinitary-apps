@@ -1,10 +1,12 @@
 import {
+  chmodSync,
   cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { join, relative } from "node:path";
@@ -12,6 +14,7 @@ import { HOME_ARRIVE_ORDER } from "@shared/homeMove";
 import { describe, expect, it, vi } from "vitest";
 import { listensEverywhere, VERSION } from "../../../tests/helpers/homeMoveHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { stopPoints } from "../../../tests/helpers/stopPoints";
 import {
   CLAUDE,
   CODEX,
@@ -32,7 +35,7 @@ import {
   undoHandOver,
 } from "./handOverJournal";
 import { handOverAccounts, handOverForges, REGISTRY_FILE } from "./handOverSignIns";
-import { RECORD_ROOTS, removePlaced, restoreAside, setAsideRecord } from "./record";
+import { MOVED_AWAY_DIR, RECORD_ROOTS, removePlaced, restoreAside, setAsideRecord } from "./record";
 
 /**
  * INF-13042 (INF-13035's approved plan, part 1). Two rules checked across
@@ -137,22 +140,13 @@ describe("a hand-over taken back", () => {
       placeRecord(at.homeData);
       const done = await handOver(at, undefined, save());
       expect(done.result.tasks).toEqual([{ id: "t1", copy: way.copy }]);
-      const total = done.journal.steps.length;
+      const stops = stopPoints(done.journal.steps);
       undoFromFile();
       expect(listing(at.root)).toEqual(before);
 
-      const cut = new Error("cut here");
-      for (let step = 0; step < total; step++) {
+      for (const { index: step, cut } of stops) {
         placeRecord(at.homeData);
-        await handOver(
-          at,
-          (index) => {
-            if (index === step) throw cut;
-          },
-          save(),
-        ).catch((caught: unknown) => {
-          if (caught !== cut) throw caught;
-        });
+        await cut((before) => handOver(at, before, save()));
         undoFromFile();
         expect([step, listing(at.root)]).toEqual([step, before]);
       }
@@ -169,14 +163,24 @@ const ARRIVE = "6f1d2c3b-4a5e-4f60-8b7c-9d0e1f2a3b4c";
 
 type World = Awaited<ReturnType<typeof world>>;
 
+/** Copies `from` whole, each folder with its mode, which `cpSync` keeps on Linux but not on a Mac. */
+function copyWhole(from: string, to: string) {
+  cpSync(from, to, { recursive: true, verbatimSymlinks: true });
+  for (const entry of readdirSync(from, { recursive: true, withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const folder = join(entry.parentPath, entry.name);
+    chmodSync(join(to, relative(from, folder)), statSync(folder).mode & 0o777);
+  }
+}
+
 /** A copy of the world's folders, put back whole over them by `restore`, so each case starts from the same files. */
 function kept(at: World) {
   const copy = join(scratchDir("infinitary-work-takeover-kept-"), "root");
-  cpSync(at.root, copy, { recursive: true, verbatimSymlinks: true });
+  copyWhole(at.root, copy);
   return {
     restore: () => {
       rmSync(at.root, { recursive: true, force: true });
-      cpSync(copy, at.root, { recursive: true, verbatimSymlinks: true });
+      copyWhole(copy, at.root);
     },
   };
 }
@@ -208,6 +212,7 @@ async function handOverArriving(
       homeNumber: null,
       clones: [],
       addresses: ["192.168.1.30:47213"],
+      ...(noted === "step log" ? { guarded: true } : {}),
       handOver: { steps },
     });
   let save: HandOverSave = (steps) => {
@@ -284,6 +289,20 @@ async function startAndAskAgain(at: World, arrivingDir: string): Promise<void> {
   );
 }
 
+/**
+ * The world's files after an undo. An earlier version's arrive never said
+ * whether a first mate opened the record it placed, so what it placed is kept
+ * under `moved-away` (outside issue #2774); today's says none did.
+ */
+function afterUndo(at: World, noted: (typeof NOTED)[number]): string[] {
+  const all = listing(at.root);
+  if (noted === "step log") return all;
+  const aside = `${join("userData", MOVED_AWAY_DIR)}/`;
+  const rest = all.filter((line) => !line.startsWith(aside));
+  expect(rest.length).toBeLessThan(all.length);
+  return rest;
+}
+
 describe("a hand-over's undo run again", () => {
   it.each(WAYS.flatMap((way) => NOTED.map((noted) => ({ ...way, noted }))))(
     "leaves every file as it was, ended at any step of the undo or right after it, with a copy $copy and its steps in $noted",
@@ -317,7 +336,7 @@ describe("a hand-over's undo run again", () => {
         });
         await expect(askAgain(first)).rejects.toBe(ended);
         await startAndAskAgain(at, arrivingDir);
-        expect([end, listing(at.root)]).toEqual([end, before]);
+        expect([end, afterUndo(at, way.noted)]).toEqual([end, before]);
       }
     },
     TIMEOUT_MS,

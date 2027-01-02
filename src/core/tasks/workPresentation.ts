@@ -1,5 +1,6 @@
 import type { CrewCounts, FmEvent } from "@shared/events";
 import type { WorkPosture } from "@shared/workPosture";
+import { waitsForTime } from "@shared/workPostureWords";
 import type { TaskRecord } from "../storage/taskRecords";
 import { presentationForPass, type TaskProtocol, taskChangeTriggers } from "./taskProtocol";
 import type { TaskService } from "./taskService";
@@ -37,7 +38,8 @@ export const PRESENTATION_WAIT_MS = 250;
  */
 export class WorkPresentation {
   private queued = false;
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  /** Calls off the pass now waiting to run. */
+  private cancelWait: (() => void) | undefined;
   /** `settled` callers, answered after the pass the timer runs. */
   private readonly waiting: (() => void)[] = [];
   private holds = 0;
@@ -58,6 +60,11 @@ export class WorkPresentation {
       step?: <T>(name: string, run: () => T, options?: { triggers?: readonly string[] }) => T;
       /** The step synchronously running right now, to name what set off a refresh (`PassSteps.current`). */
       currentStep?: () => string | null;
+      /**
+       * Run the pass on an event-loop turn of its own (`runOnOwnTurn`) once its
+       * wait ends; absent, it runs from the wait's own timer.
+       */
+      ownTurn?: (run: () => void) => () => void;
     },
   ) {
     this.detach = options.tasks.onChange((change) => {
@@ -81,12 +88,18 @@ export class WorkPresentation {
     if (this.disposed) return;
     if (trigger) this.noteTriggers([trigger]);
     this.queued = true;
-    if (this.timer || this.holds > 0) return;
-    this.timer = setTimeout(() => this.due(), PRESENTATION_WAIT_MS);
+    if (this.cancelWait || this.holds > 0) return;
+    const { ownTurn } = this.options;
+    const due = () => this.due();
+    const timer = setTimeout(() => {
+      if (ownTurn) this.cancelWait = ownTurn(due);
+      else due();
+    }, PRESENTATION_WAIT_MS);
+    this.cancelWait = () => clearTimeout(timer);
   }
 
   private due(): void {
-    this.timer = undefined;
+    this.cancelWait = undefined;
     try {
       if (this.holds > 0 || this.disposed) return;
       this.queued = false;
@@ -114,7 +127,7 @@ export class WorkPresentation {
    * for a test. A pass a hold keeps is not waiting yet; its release asks for it.
    */
   async settled(): Promise<void> {
-    while (this.timer) await new Promise<void>((resolve) => this.waiting.push(resolve));
+    while (this.cancelWait) await new Promise<void>((resolve) => this.waiting.push(resolve));
   }
 
   /** Share one presentation refresh across a housekeeping sweep's separate turns. */
@@ -148,8 +161,8 @@ export class WorkPresentation {
 
   dispose(): void {
     this.disposed = true;
-    clearTimeout(this.timer);
-    this.timer = undefined;
+    this.cancelWait?.();
+    this.cancelWait = undefined;
     for (const answer of this.waiting.splice(0)) answer();
     this.detach();
   }
@@ -189,7 +202,8 @@ export function crewTally(): {
   return {
     see(record, posture) {
       if (record.kind !== "work" || record.status !== "active") return;
-      if (posture()?.state === "active") working += 1;
+      const read = posture();
+      if (read?.state === "active" && !waitsForTime(read)) working += 1;
       else idle += 1;
     },
     // Counted, not read: every crew event asks, and planned work only counts.

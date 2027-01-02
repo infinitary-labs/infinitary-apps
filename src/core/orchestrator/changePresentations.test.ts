@@ -64,7 +64,10 @@ describe("saved change publication", () => {
     const root = { taskId: TASK, worktree: at.worktree, dir: at.media };
     await expect(stageChangePresentation({ ...at.draft, checked: [] }, root)).rejects.toThrow();
     await expect(
-      stageChangePresentation({ ...at.draft, checked: Array(7).fill(at.draft.checked[0]) }, root),
+      stageChangePresentation(
+        { ...at.draft, checked: new Array(7).fill(at.draft.checked[0]) },
+        root,
+      ),
     ).rejects.toThrow();
     // The captain's 2026-10-19 reach ruling leaves brevity to the author,
     // not a character threshold the host invented for a sentence.
@@ -1005,7 +1008,7 @@ describe("deliberate publication recovery", () => {
       checked: at.draft.checked,
       verification: at.draft.verification,
     });
-    expect(record?.revisions.at(-1)?.views[0]?.after[0]?.applicability).toBe(
+    expect(record?.revisions.at(-1)?.afterApplicability).toBe(
       "Captured on an earlier version of this pull request; the story's words did not change.",
     );
     // The confirmed attachments are reused, not sent again.

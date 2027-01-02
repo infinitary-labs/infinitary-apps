@@ -1,10 +1,8 @@
 package com.getinfinitary.app.journeys
 
-import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
-import androidx.test.uiautomator.Direction
 import com.getinfinitary.kit.PhoneMessages
 import org.junit.Assert.fail
 import org.junit.Test
@@ -115,29 +113,6 @@ class ProjectFilterCardsJourney : Journey() {
         requireGone(By.res("focus-row"), "The × lets the focus go")
     }
 
-    /**
-     * Picks `id` (a project's id, or `all`) in the Filter sheet, which closes on the pick. A small screen shows the sheet's
-     * first rows alone, so the row is scrolled to as a person scrolls down it.
-     */
-    private fun pickInFilter(id: String) {
-        tap(By.res("project-filter"))
-        requireVisible(By.res("filter-sheet"), "Filter opens")
-        val row = By.res("filter-$id")
-        var scrolls = 0
-        while (waitFor(row, 1_000) == null && scrolls++ < SHEET_SCROLLS) scrollSheet()
-        tap(row)
-        requireGone(row, "A pick closes the sheet")
-    }
-
-    /**
-     * Moves the open Filter sheet a step down its rows, as a person's swipe up does: it first raises a half-open sheet,
-     * then scrolls its rows. The swipe starts a quarter of the sheet above its bottom edge: from UiAutomator's default
-     * tenth, a small screen's sheet starts it in the system's gesture strip, which sends the app to the launcher.
-     */
-    private fun scrollSheet() {
-        waitFor(By.res("filter-sheet"), 1_000)?.apply { setGestureMarginPercentage(0.25f) }?.scroll(Direction.DOWN, 0.8f)
-    }
-
     /** Waits for the pager to end with `count`, such as " of 3", and fails with the screen when it never does. */
     private fun pager(count: String, why: String) {
         requireVisible(By.res("card-pager").hasDescendant(By.textEndsWith(count)), "$why: the pager reads \"…$count\"")
@@ -155,8 +130,8 @@ class ProjectFilterCardsJourney : Journey() {
             val shown = shownTitle()
             if (shown != null && which(shown)) return shown
             val pager = waitFor(By.res("card-pager"), 2_000) ?: return@repeat
-            pager.children.lastOrNull { it.isClickable }?.click()
-            device.waitForIdle()
+            pager.children.lastOrNull { it.isClickable }?.tapWhenStill()
+            CardNodes.awaitSettled()
         }
         fail("$why\n${dump()}")
         error("unreachable")
@@ -173,16 +148,12 @@ class ProjectFilterCardsJourney : Journey() {
 
     /** True once the new-card notice, the iPhone's `phone-notice`, names `title`. */
     private fun notice(title: String, timeout: Long = WAIT_MS): Boolean {
-        val deadline = SystemClock.uptimeMillis() + timeout
-        while (SystemClock.uptimeMillis() < deadline) {
-            if (runCatching { exists(By.res("phone-notice").hasDescendant(By.textContains(title))) || exists(By.res("phone-notice").textContains(title)) }
-                    .getOrDefault(false)) return true
-            SystemClock.sleep(200)
+        return CardNodes.waitUntil(timeout) {
+            exists(By.res("phone-notice").hasDescendant(By.textContains(title))) || exists(By.res("phone-notice").textContains(title))
         }
-        return false
     }
 
-    /** The words a control says: the NEW count keeps its words as its description, read whole (HomeScreen.kt, `NewCards`). */
+    /** The words a control says: the NEW count keeps its words as its description, read whole (PagerControls.kt, `NewCards`). */
     private fun textOf(selector: BySelector): String? =
         waitFor(selector)?.let { node -> node.text?.takeIf { it.isNotEmpty() } ?: node.contentDescription }
 
@@ -196,6 +167,5 @@ class ProjectFilterCardsJourney : Journey() {
 
     private companion object {
         const val MOST_CARDS = 12
-        const val SHEET_SCROLLS = 6
     }
 }

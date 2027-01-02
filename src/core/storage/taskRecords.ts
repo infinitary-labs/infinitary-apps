@@ -1,13 +1,10 @@
 import { type HoldOverride, type OverridableHold, overridePasses } from "@shared/holds";
-import type { CommittedPlacement } from "@shared/placement";
 import type { WorkShape } from "@shared/routingPolicy";
-import type { SpawnIntent } from "../orchestrator/intentBrief";
+import { presentationRead } from "./presentationReads";
 import type {
   PartCounts,
-  PendingSettleIntent,
   TaskCoverageFields,
   TaskDelivery,
-  TaskGate,
   TaskKind,
   TaskRecord,
   TaskRetentionFields,
@@ -16,35 +13,26 @@ import type {
 } from "./taskRecordTypes";
 
 export type * from "./taskRecordTypes";
+export type { TaskPatch } from "./taskRecordWrites";
 
 import { isHostRaisedShape } from "./changeProjection";
 import { ChangeStore } from "./changeStore";
 import type { AppDatabase } from "./db";
 import { indexedBy } from "./indexReadiness";
 import { KeptTaskRecords } from "./keptTaskRecords";
+import type { MergeEvent } from "./mergeReceipt";
+import { type HeldRecords, ProjectedRecords } from "./projectedRecords";
+import { retentionHolds } from "./retentionHolds";
 import { prepared } from "./statements";
-import {
-  deliverySaveMoves,
-  splitDelivery,
-  TaskDeliveryStore,
-  UNFILED_CHAIN,
-} from "./taskDeliveryStore";
-import {
-  EXECUTION_COLUMNS,
-  NO_EXECUTION,
-  splitTurn,
-  type TaskExecution,
-  TaskExecutionStore,
-} from "./taskExecutionStore";
+import { TaskDeliveryStore, UNFILED_CHAIN } from "./taskDeliveryStore";
+import { NO_EXECUTION, TaskExecutionStore } from "./taskExecutionStore";
 import { EVERY_STATUS } from "./taskInvariants";
-import { SHAPE_RECORD_TABLES, TaskOwnedShapeStore } from "./taskOwnedShapeStore";
-import { splitPolicies, TaskPolicyStore } from "./taskPolicyStore";
+import { TaskMarkerStore } from "./taskMarkerStore";
+import { TaskOwnedShapeStore } from "./taskOwnedShapeStore";
+import { TaskPolicyStore } from "./taskPolicyStore";
 import { composed, fromRow, parseJson, type Row } from "./taskRecordRows";
-import {
-  REFERENCE_SHAPE_FIELDS,
-  TASK_REFERENCE_KINDS,
-  TaskReferenceStore,
-} from "./taskReferenceStore";
+import { type TaskPatch, TaskRecordWrites } from "./taskRecordWrites";
+import { type TaskReference, TaskReferenceStore } from "./taskReferenceStore";
 import { TaskSpecificationStore } from "./taskSpecificationStore";
 import { TaskTagStore } from "./taskTagStore";
 import { TaskTimeStore } from "./taskTimeStore";
@@ -55,6 +43,7 @@ import {
   earliestDonePartStart,
   firstChildActivityAfter,
   latestBlockerClose,
+  OPEN_WORK_WHERE,
   programPartCounts,
   rankRow,
   statuses,
@@ -72,39 +61,6 @@ import {
  */
 
 /**
- * The shape as the record stores it. The basis verdict is derived at every
- * read (`TaskService.graph.basisHolds`) and never stored: a stamp goes stale the
- * moment the basis answers. The relationships a shape is read with live in
- * `task_references` (INF-1296 piece 2), so they never reach the column.
- */
-function shapeJson(shape: WorkShape | null | undefined): string | null {
-  if (!shape) return null;
-  const {
-    basis_verified: _derived,
-    basis: _basis,
-    branch_from: _branch,
-    escalate_from: _retry,
-    ...recorded
-  } = shape;
-  return JSON.stringify(recorded);
-}
-
-/**
- * What JavaScript's `String.prototype.trim` takes from either end, as the
- * second argument of SQLite's `trim`: a reference is trimmed this way
- * before it names a task, in code and in a statement alike.
- */
-const TRIMMED_SQL = `'${[
-  "\t\n\v\f\r \u00a0\u1680\u2028\u2029\u202f\u205f\u3000\ufeff",
-  ...Array.from({ length: 11 }, (_, n) => String.fromCharCode(0x2000 + n)),
-].join("")}'`;
-
-/** The app update an `at-time` hold also ends on, as its column keeps it (`TaskGate.update`). */
-function updateJson(gate: TaskGate | null | undefined): string | null {
-  return gate?.update ? JSON.stringify(gate.update) : null;
-}
-
-/**
  * Oldest first: created, then key number (a missing one first). Sorted here,
  * never by an ORDER BY over these rows: SQLite's sorter copies every column
  * of every row, and once that copy outgrows its cache it writes it to a
@@ -115,72 +71,7 @@ export function oldestFirst(records: TaskRecord[]): TaskRecord[] {
   return records.sort((a, b) => a.createdAt - b.createdAt || a.seq - b.seq);
 }
 
-const PATCH_COLUMNS = {
-  key: "key",
-  seq: "seq",
-  projectId: "project_id",
-  parentId: "parent_id",
-  title: "title",
-  shortTitle: "short_title",
-  goal: "goal",
-  prompt: "prompt",
-  repoId: "repo_id",
-  repoDir: "repo_dir",
-  worktreeDir: "worktree_dir",
-  branch: "branch",
-  sessionFile: "session_file",
-  accountId: "account_id",
-  deviceId: "device_id",
-  status: "status",
-  activity: "activity",
-  closedReason: "closed_reason",
-  priority: "priority",
-  startPolicy: "start_policy",
-  workspaceState: "workspace_state",
-  outcome: "outcome",
-  outcomeSummary: "outcome_summary",
-  assignee: "assignee",
-  model: "model",
-  difficulty: "difficulty",
-  idleSince: "idle_since",
-  recoveryRung: "recovery_rung",
-  recoveryCount: "recovery_count",
-  recoveryAt: "recovery_at",
-  updatedAt: "updated_at",
-  startedAt: "started_at",
-  closedAt: "closed_at",
-  testPath: "test_path",
-  captainOpenedAt: "captain_opened_at",
-  verdict: "verdict",
-  startNotice: "start_notice",
-  pinnedAt: "pinned_at",
-  backlogSince: "backlog_since",
-} as const;
-
-type PatchField = keyof typeof PATCH_COLUMNS;
-
-export type TaskPatch = Partial<Pick<TaskRecord, PatchField>> & {
-  placement?: CommittedPlacement | null;
-  intent?: SpawnIntent | null;
-  /** The work shape (S3): written as JSON, like the other structured columns. */
-  shape?: WorkShape | null;
-  gate?: TaskGate | null;
-  delivery?: TaskDelivery | null;
-  pendingSettle?: PendingSettleIntent | null;
-};
-
-/** The patch fields that can move the change a task carries (INF-1868 piece 1). */
-const CHANGE_PATCH_FIELDS: readonly (keyof TaskPatch)[] = [
-  "delivery",
-  "status",
-  "closedReason",
-  "closedAt",
-  "branch",
-  "repoId",
-  "shape",
-];
-
-type CoverageRow = Pick<
+export type CoverageRow = Pick<
   Row,
   "id" | "key" | "title" | "status" | "closed_reason" | "created_at" | "started_at"
 >;
@@ -203,27 +94,57 @@ function childOrder(rows: Pick<Row, "id" | "created_at" | "seq">[]): string[] {
     .map((row) => row.id);
 }
 
+/** These tasks' rows, from the `task_records` view or, on an older schema, `tasks`. */
+export const recordsOfTasks = (table: "task_records" | "tasks") =>
+  // i18n-exempt: SQL, never shown to a person
+  `SELECT * FROM ${table} WHERE id IN (SELECT value FROM json_each(?))`;
+
+/** The live tasks and those closed since a time, unordered (`TaskStore.liveOrClosedSinceIds`). */
+export const LIVE_OR_CLOSED_SINCE =
+  // i18n-exempt: SQL, never shown to a person
+  "SELECT id, created_at, seq FROM tasks WHERE status IN ('open', 'active') OR closed_at >= ?";
+
 export class TaskStore {
-  private taskColumns: Set<string> | undefined;
+  /**
+   * Each status list's task ids, oldest first, as `listByStatus` last read
+   * them with the kept copy at `stamp`: a write that moves a task in or out
+   * drops that task's kept record, which moves the stamp.
+   */
+  private readonly keptLists = new Map<string, { stamp: number; ids: string[] }>();
+  /** Each answer `keptUntilWrite` kept, at the kept copy's stamp before it was read. */
+  private readonly keptAnswers = new Map<string, { stamp: number; answer: unknown }>();
   private projection:
     | {
-        records: Map<string, TaskRecord | undefined>;
+        records: ProjectedRecords;
         lists: Map<string, TaskRecord[]>;
         coverage: Map<string, TaskCoverageFields | undefined>;
+        /** `hostRaised` of tasks read ahead (`primeHostRaised`). */
+        raised: Map<string, boolean>;
+        /** Each task's references (`TaskReferenceStore.list`). */
+        references: Map<string, TaskReference[]>;
         /** The kept copy was found current once in this projection (`keeping`). */
         current?: boolean;
       }
     | undefined;
 
   /** A synchronous derived view composes each task once, including nested readers. */
-  readProjection<T>(read: () => T, known: readonly TaskRecord[] = []): T {
+  readProjection<T>(read: () => T, known: readonly TaskRecord[] | HeldRecords = []): T {
     const outer = this.projection;
-    this.projection ??= { records: new Map(), lists: new Map(), coverage: new Map() };
+    this.projection ??= {
+      records: new ProjectedRecords(),
+      lists: new Map(),
+      coverage: new Map(),
+      raised: new Map(),
+      references: new Map(),
+    };
     try {
       // The board's row-cache owner already has these current records.
       // Prefer a row this projection read itself when one is present.
-      for (const record of known)
-        if (!this.projection.records.has(record.id)) this.projection.records.set(record.id, record);
+      if ("get" in known) this.projection.records.hold(known);
+      else
+        for (const record of known)
+          if (!this.projection.records.has(record.id))
+            this.projection.records.set(record.id, record);
       return read();
     } finally {
       if (!outer) this.projection = undefined;
@@ -240,6 +161,8 @@ export class TaskStore {
       projection?.records.clear();
       projection?.lists.clear();
       projection?.coverage.clear();
+      projection?.raised.clear();
+      projection?.references.clear();
       if (projection) projection.current = false;
       this.projection = projection;
     }
@@ -258,8 +181,12 @@ export class TaskStore {
   readonly shapes: TaskOwnedShapeStore;
   /** The tags a task carries (docs/task-tags.md); written only by TaskService. */
   readonly tags: TaskTagStore;
+  /** The markers a task carries (docs/task-record.md, "A task's markers"); written only by TaskService. */
+  readonly markers: TaskMarkerStore;
   /** Each finished task's time totals (docs/task-record.md); written only by TaskService. */
   readonly times: TaskTimeStore;
+  /** Saves a record and its patches across the stores above. */
+  private readonly writes: TaskRecordWrites;
 
   /**
    * This connection's built records kept between reads (keptTaskRecords.ts).
@@ -279,14 +206,24 @@ export class TaskStore {
     this.serves = options.keep ?? false;
     this.freeze = options.freeze ?? false;
     this.tags = new TaskTagStore(db);
+    this.markers = new TaskMarkerStore(db);
     this.times = new TaskTimeStore(db);
     this.specifications = new TaskSpecificationStore(db);
     this.shapes = new TaskOwnedShapeStore(db);
-    this.references = new TaskReferenceStore(db);
+    this.references = new TaskReferenceStore(db, () => this.projection?.references);
     this.execution = new TaskExecutionStore(db);
     this.policies = new TaskPolicyStore(db);
     this.delivery = new TaskDeliveryStore(db);
     this.changes = new ChangeStore(db);
+    this.writes = new TaskRecordWrites(db, {
+      references: this.references,
+      execution: this.execution,
+      policies: this.policies,
+      delivery: this.delivery,
+      specifications: this.specifications,
+      shapes: this.shapes,
+      projectChange: (id, events, importing) => this.projectChange(id, events, importing),
+    });
   }
 
   /**
@@ -307,6 +244,24 @@ export class TaskStore {
     return this.kept.keep(record, this.freeze);
   }
 
+  /**
+   * What `read` answers, kept under `key` until any task's write or another
+   * connection's commit (`KeptTaskRecords.stamp`), and read afresh inside a
+   * transaction. Only for an answer drawn from task records and
+   * stays (`TaskExecutionStore.setStayState`), since no other change moves the stamp.
+   */
+  keptUntilWrite<T>(key: string, read: () => T): T {
+    const kept = this.keeping();
+    if (!kept) return read();
+    const stamp = kept.stamp();
+    const held = this.keptAnswers.get(key);
+    if (held?.stamp === stamp) return held.answer as T;
+    const answer = read();
+    // At the stamp before the read: a commit seen during it leaves this answer already old.
+    this.keptAnswers.set(key, { stamp, answer });
+    return answer;
+  }
+
   /** Drops these tasks' kept records: a committed write named them. */
   forget(ids: Iterable<string>): void {
     this.kept.forget(ids);
@@ -318,14 +273,14 @@ export class TaskStore {
   }
 
   /** Writes the change this task's record now describes, once its saved row says so. */
-  private projectChange(id: string): void {
+  private projectChange(id: string, events?: readonly MergeEvent[], importing = false): void {
     if (!this.changes.exists()) return;
     const saved = this.get(id);
-    if (saved) this.changes.project(saved);
+    if (saved) this.changes.project(saved, events, importing);
   }
 
   /** Older migration fixtures still read the schema they were written against. */
-  private readTable(): string {
+  private readTable(): "task_records" | "tasks" {
     return this.specifications.exists() ? "task_records" : "tasks";
   }
 
@@ -351,6 +306,8 @@ export class TaskStore {
           }
         : undefined,
     );
+    const receipt = this.changes.receiptsFor([row.id]).get(row.id);
+    if (receipt) result.changeReceipt = receipt;
     const shared = kept ? this.keep(result) : result;
     this.projection?.records.set(row.id, shared);
     return shared;
@@ -390,11 +347,9 @@ export class TaskStore {
       else missing.push(id);
     }
     if (missing.length > 0) {
-      const rows = prepared(
-        this.db,
-        // i18n-exempt: SQL, never shown to a person
-        `SELECT * FROM ${this.readTable()} WHERE id IN (SELECT value FROM json_each(?))`,
-      ).all(JSON.stringify(missing)) as Row[];
+      const rows = prepared(this.db, recordsOfTasks(this.readTable())).all(
+        JSON.stringify(missing),
+      ) as Row[];
       for (const record of this.build(rows, kept)) held.set(record.id, record);
     }
     return ids.flatMap((id) => held.get(id) ?? []);
@@ -409,6 +364,7 @@ export class TaskStore {
     const execution = this.execution.listFor(executing ? records.map((record) => record.id) : []);
     const delivering = this.delivery.exists();
     const delivery = this.delivery.listFor(delivering ? records.map((record) => record.id) : []);
+    const receipts = this.changes.receiptsFor(records.map((record) => record.id));
     const composedRecords = records.map((record) => {
       const result = composed(
         record,
@@ -422,6 +378,8 @@ export class TaskStore {
             }
           : undefined,
       );
+      const receipt = receipts.get(record.id);
+      if (receipt) result.changeReceipt = receipt;
       return kept ? this.keep(result) : result;
     });
     if (!this.projection) return composedRecords;
@@ -433,36 +391,6 @@ export class TaskStore {
   }
 
   /**
-   * A shape write never changes a relationship (INF-1296 piece 2): those go
-   * through TaskService's checked relationship operations. A shape that names
-   * one other than the record's is a writer's mistake, refused before it
-   * writes; one that leaves it out leaves the relationship standing.
-   */
-  private assertReferencesKept(id: string, shape: WorkShape | null | undefined): void {
-    if (!shape) return;
-    const stored = new Map(
-      this.references.list(id).map((reference) => [reference.kind, reference.ref]),
-    );
-    for (const kind of TASK_REFERENCE_KINDS) {
-      const named = shape[REFERENCE_SHAPE_FIELDS[kind]];
-      if (typeof named !== "string" || !named.trim() || named === stored.get(kind)) continue;
-      throw new Error(
-        `${REFERENCE_SHAPE_FIELDS[kind]} is the task's ${kind} relationship; set it through TaskService, not the shape.`,
-      );
-    }
-  }
-
-  /** Column names as this database has them. Migration tests seed on an older schema. */
-  private columns(): Set<string> {
-    this.taskColumns ??= new Set(
-      (this.db.prepare("PRAGMA table_info(tasks)").all() as { name: string }[]).map(
-        (column) => column.name,
-      ),
-    );
-    return this.taskColumns;
-  }
-
-  /**
    * Tasks left mid-turn by a previous process are interrupted, not silently
    * resurrected. Open rows are untouched: waiting survives a restart. A turn
    * on a computer that runs work went on without this process, so its row
@@ -471,7 +399,7 @@ export class TaskStore {
   interruptLeftRunning(now: number): void {
     const here = this.execution.exists()
       ? " AND id NOT IN (SELECT task_id FROM task_execution WHERE device_id IS NOT NULL)"
-      : this.columns().has("device_id")
+      : this.writes.columns().has("device_id")
         ? " AND device_id IS NULL"
         : "";
     this.db
@@ -483,177 +411,7 @@ export class TaskStore {
   }
 
   insert(record: TaskRecord): void {
-    this.db.transaction(() => this.insertRows(record))();
-  }
-
-  private insertRows(record: TaskRecord): void {
-    this.assertReferencesKept(record.id, record.shape);
-    const filing = this.columns().has("test_path");
-    // The running work and the policy inputs have rows of their own once
-    // their tables exist (INF-1296 piece 3); before, the row holds them.
-    const executing = this.execution.exists();
-    const { shape, row: policies } = this.policies.exists()
-      ? splitPolicies(record.shape)
-      : { shape: record.shape, row: null };
-    const { delivery, turn } = executing
-      ? splitTurn(record.delivery)
-      : { delivery: record.delivery, turn: null };
-    const kept = executing ? NO_EXECUTION : record;
-    // The change evidence and permissions have rows of their own once their
-    // tables exist (INF-1296 piece 4); the column keeps the history.
-    const delivering = this.delivery.exists();
-    const history = delivering && delivery ? splitDelivery(delivery).history : delivery;
-    if (this.specifications.exists()) {
-      const values = {
-        id: record.id,
-        key: record.key,
-        seq: record.seq,
-        project_id: record.projectId,
-        parent_id: record.parentId,
-        kind: record.kind,
-        title: record.title,
-        repo_id: record.repoId,
-        repo_dir: record.repoDir,
-        worktree_dir: record.worktreeDir,
-        branch: record.branch,
-        difficulty: record.difficulty,
-        gate_kind: record.gate?.kind ?? null,
-        gate_ref: record.gate?.ref ?? null,
-        gate_until: record.gate?.until ?? null,
-        gate_reason: record.gate?.reason ?? null,
-        status: record.status,
-        activity: record.activity,
-        closed_reason: record.closedReason,
-        priority: record.priority,
-        start_policy: record.startPolicy,
-        workspace_state: record.workspaceState,
-        outcome: record.outcome,
-        outcome_summary: record.outcomeSummary,
-        assignee: record.assignee,
-        model: record.model,
-        created_at: record.createdAt,
-        updated_at: record.updatedAt,
-        started_at: record.startedAt,
-        closed_at: record.closedAt,
-        test_path: record.testPath ?? null,
-        captain_opened_at: record.captainOpenedAt ?? null,
-        verdict: record.verdict ?? null,
-        // The pin rides an imported task's line (INF-3127); a record from
-        // before its column keeps the row unpinned.
-        ...(this.columns().has("pinned_at") ? { pinned_at: record.pinnedAt ?? null } : {}),
-        ...(this.columns().has("short_title") ? { short_title: record.shortTitle ?? null } : {}),
-        ...(this.columns().has("gate_cause") ? { gate_cause: record.gate?.cause ?? null } : {}),
-        ...(this.columns().has("gate_update_json")
-          ? { gate_update_json: updateJson(record.gate) }
-          : {}),
-      };
-      const fields = Object.keys(values);
-      this.db
-        .prepare(
-          `INSERT INTO tasks (${fields.join(",")}) VALUES (${fields.map(() => "?").join(",")})`,
-        )
-        .run(...Object.values(values));
-      this.specifications.revise(record.id, {
-        goal: record.goal,
-        prompt: record.prompt,
-        intent: record.intent,
-      });
-      this.shapes.replace(record.id, shape ? JSON.parse(shapeJson(shape)!) : null);
-      this.db
-        .prepare("INSERT INTO task_record_history (task_id, delivery_json) VALUES (?, ?)")
-        .run(record.id, history ? JSON.stringify(history) : null);
-    } else {
-      this.db
-        .prepare(
-          `INSERT INTO tasks (
-           id, key, seq, project_id, parent_id, kind, title, goal, intent_json, prompt,
-           repo_id, repo_dir, worktree_dir, branch, session_file, account_id, difficulty, shape_json,
-           gate_kind, gate_ref, gate_until, gate_reason, status, activity, closed_reason,
-           priority, start_policy, workspace_state, outcome, outcome_summary, delivery_json,
-           pending_settle_json, assignee, model, created_at, updated_at, started_at, closed_at,
-           idle_since, recovery_rung, recovery_count, recovery_at${filing ? ",\n           test_path, captain_opened_at, verdict" : ""}
-         ) VALUES (
-           ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-           ?, ?, ?, ?, ?, ?, ?, ?,
-           ?, ?, ?, ?, ?, ?, ?,
-           ?, ?, ?, ?, ?, ?,
-           ?, ?, ?, ?, ?, ?, ?,
-           ?, ?, ?, ?${filing ? ",\n           ?, ?, ?" : ""}
-         )`,
-        )
-        .run(
-          record.id,
-          record.key,
-          record.seq,
-          record.projectId,
-          record.parentId,
-          record.kind,
-          record.title,
-          record.goal,
-          record.intent ? JSON.stringify(record.intent) : null,
-          record.prompt,
-          record.repoId,
-          record.repoDir,
-          record.worktreeDir,
-          record.branch,
-          kept.sessionFile,
-          kept.accountId,
-          record.difficulty,
-          shapeJson(shape),
-          record.gate?.kind ?? null,
-          record.gate?.ref ?? null,
-          record.gate?.until ?? null,
-          record.gate?.reason ?? null,
-          record.status,
-          record.activity,
-          record.closedReason,
-          record.priority,
-          record.startPolicy,
-          record.workspaceState,
-          record.outcome,
-          record.outcomeSummary,
-          history ? JSON.stringify(history) : null,
-          !delivering && record.pendingSettle ? JSON.stringify(record.pendingSettle) : null,
-          record.assignee,
-          record.model,
-          record.createdAt,
-          record.updatedAt,
-          record.startedAt,
-          record.closedAt,
-          kept.idleSince ?? null,
-          kept.recoveryRung ?? 0,
-          kept.recoveryCount ?? 0,
-          kept.recoveryAt ?? null,
-          ...(filing
-            ? [record.testPath ?? null, record.captainOpenedAt ?? null, record.verdict ?? null]
-            : []),
-        );
-    }
-    if (policies) this.policies.set(record.id, policies);
-    if (delivering) {
-      this.delivery.setDelivery(record.id, delivery);
-      if (record.pendingSettle) this.delivery.setPendingSettle(record.id, record.pendingSettle);
-    }
-    if (executing) {
-      const running: Partial<TaskExecution> = {
-        ...(record.sessionFile ? { sessionFile: record.sessionFile } : {}),
-        ...(record.accountId ? { accountId: record.accountId } : {}),
-        ...(record.idleSince != null ? { idleSince: record.idleSince } : {}),
-        ...(record.recoveryRung ? { recoveryRung: record.recoveryRung } : {}),
-        ...(record.recoveryCount ? { recoveryCount: record.recoveryCount } : {}),
-        ...(record.recoveryAt != null ? { recoveryAt: record.recoveryAt } : {}),
-        ...(record.placement
-          ? { placement: record.placement, deviceId: record.placement.snapshot.computerId }
-          : {}),
-        ...(turn ? { turn } : {}),
-      };
-      this.execution.update(record.id, running);
-    } else if (record.placement && this.columns().has("placement_json"))
-      this.update(record.id, {
-        placement: record.placement,
-        deviceId: record.placement.snapshot.computerId,
-      });
-    this.projectChange(record.id);
+    this.writes.insert(record);
   }
 
   openByTestPath(testPath: string): TaskRecord | undefined {
@@ -667,144 +425,11 @@ export class TaskStore {
 
   /** Apply a patch; only the named fields change, the task's own records with its row. */
   update(id: string, patch: TaskPatch): void {
-    this.db.transaction(() => this.updateRows(id, patch))();
+    this.writes.update(id, patch);
   }
 
-  private updateRows(id: string, patch: TaskPatch): void {
-    const sets: string[] = [];
-    const values: unknown[] = [];
-    // The running work goes to its own row once the table exists (INF-1296 piece 3).
-    const executing = this.execution.exists();
-    const running: Partial<TaskExecution> = {};
-    for (const [field, column] of Object.entries(PATCH_COLUMNS) as [PatchField, string][]) {
-      if (!(field in patch)) continue;
-      if (this.specifications.exists() && (field === "goal" || field === "prompt")) continue;
-      if (executing && field in EXECUTION_COLUMNS) {
-        (running as Record<string, unknown>)[field] = patch[field] ?? null;
-        continue;
-      }
-      sets.push(`${column} = ?`);
-      values.push(patch[field] ?? null);
-    }
-    if (
-      this.specifications.exists() &&
-      ("goal" in patch || "prompt" in patch || "intent" in patch)
-    ) {
-      this.specifications.revise(id, {
-        ...("goal" in patch ? { goal: patch.goal ?? null } : {}),
-        ...("prompt" in patch ? { prompt: patch.prompt ?? "" } : {}),
-        ...("intent" in patch ? { intent: patch.intent ?? null } : {}),
-      });
-    }
-    if ("intent" in patch && !this.specifications.exists()) {
-      sets.push("intent_json = ?");
-      values.push(patch.intent ? JSON.stringify(patch.intent) : null);
-    }
-    if ("shape" in patch) {
-      this.assertReferencesKept(id, patch.shape);
-      // A shape names the policy inputs it is read with, so its write replaces them.
-      const split = this.policies.exists()
-        ? splitPolicies(patch.shape)
-        : { shape: patch.shape ?? null, row: undefined };
-      if (split.row !== undefined) this.policies.set(id, split.row);
-      if (this.shapes.exists())
-        this.shapes.replace(id, split.shape ? JSON.parse(shapeJson(split.shape)!) : null);
-      else {
-        sets.push("shape_json = ?");
-        values.push(shapeJson(split.shape));
-      }
-    }
-    if ("gate" in patch) {
-      const gate = patch.gate ?? null;
-      sets.push("gate_kind = ?", "gate_ref = ?", "gate_until = ?", "gate_reason = ?");
-      values.push(gate?.kind ?? null, gate?.ref ?? null, gate?.until ?? null, gate?.reason ?? null);
-      if (this.columns().has("gate_cause")) {
-        sets.push("gate_cause = ?");
-        values.push(gate?.cause ?? null);
-      }
-      if (this.columns().has("gate_update_json")) {
-        sets.push("gate_update_json = ?");
-        values.push(updateJson(gate));
-      }
-    }
-    if ("delivery" in patch) {
-      // A delivery names the current turn's declarations it is read with, so its write replaces them.
-      // Each record is written again only when its saved value moves (INF-2220).
-      const split = executing
-        ? splitTurn(patch.delivery)
-        : { delivery: patch.delivery ?? null, turn: undefined };
-      if (split.turn !== undefined && this.turnMoves(id, split.turn)) running.turn = split.turn;
-      // Its change evidence and permissions go to their own rows (INF-1296 piece 4).
-      const history = this.delivery.exists()
-        ? this.delivery.setDelivery(id, split.delivery)
-        : split.delivery;
-      const historyJson = history ? JSON.stringify(history) : null;
-      if (this.specifications.exists()) {
-        if (this.savedHistory(id) !== historyJson)
-          prepared(
-            this.db,
-            `INSERT INTO task_record_history (task_id, delivery_json) VALUES (?, ?)
-             ON CONFLICT(task_id) DO UPDATE SET delivery_json = excluded.delivery_json`,
-          ).run(id, historyJson);
-      } else {
-        sets.push("delivery_json = ?");
-        values.push(historyJson);
-      }
-    }
-    if ("placement" in patch) {
-      if (executing) running.placement = patch.placement ?? null;
-      else {
-        sets.push("placement_json = ?");
-        values.push(patch.placement ? JSON.stringify(patch.placement) : null);
-      }
-    }
-    if ("pendingSettle" in patch && this.delivery.exists()) {
-      this.delivery.setPendingSettle(id, patch.pendingSettle ?? null);
-    } else if ("pendingSettle" in patch) {
-      sets.push("pending_settle_json = ?");
-      values.push(patch.pendingSettle ? JSON.stringify(patch.pendingSettle) : null);
-    }
-    if (Object.keys(running).length > 0) this.execution.update(id, running);
-    if (sets.length > 0) {
-      values.push(id);
-      this.db.prepare(`UPDATE tasks SET ${sets.join(", ")} WHERE id = ?`).run(...values);
-    }
-    // The change a task carries follows the facts that can move it (INF-1868 piece 1).
-    if (CHANGE_PATCH_FIELDS.some((field) => field in patch)) this.projectChange(id);
-  }
-
-  /**
-   * Whether saving this delivery would change any row it is saved in
-   * (INF-2220): the turn's declarations, the history its column keeps, its
-   * change evidence or its permissions. A write that moves none of them is
-   * an exact no-op. A database from before those records is written whole,
-   * as before.
-   */
   deliveryMoves(id: string, delivery: TaskDelivery | null): boolean {
-    if (!this.execution.exists() || !this.delivery.exists() || !this.specifications.exists())
-      return true;
-    const split = splitTurn(delivery);
-    if (this.turnMoves(id, split.turn)) return true;
-    const save = this.delivery.planDelivery(id, split.delivery);
-    return (
-      deliverySaveMoves(save) ||
-      this.savedHistory(id) !== (save.history ? JSON.stringify(save.history) : null)
-    );
-  }
-
-  /** Whether these declarations differ from the turn's saved ones, or the task has no execution row. */
-  private turnMoves(id: string, turn: Record<string, unknown> | null): boolean {
-    const saved = this.execution.turnJson(id);
-    return saved === undefined || saved !== (turn ? JSON.stringify(turn) : null);
-  }
-
-  /** The history the delivery column keeps, exactly as saved; undefined with no history row. */
-  private savedHistory(id: string): string | null | undefined {
-    const row = prepared(
-      this.db,
-      "SELECT delivery_json FROM task_record_history WHERE task_id = ?",
-    ).get(id) as { delivery_json: string | null } | undefined;
-    return row ? row.delivery_json : undefined;
+    return this.writes.deliveryMoves(id, delivery);
   }
 
   pendingPlacements(): TaskRecord[] {
@@ -847,11 +472,34 @@ export class TaskStore {
   hostRaised(id: string): boolean {
     if (this.projection?.records.has(id))
       return isHostRaisedShape(this.projection.records.get(id)?.shape);
+    const known = this.projection?.raised.get(id);
+    if (known !== undefined) return known;
     // i18n-exempt: SQL, never shown to a person
     const row = prepared(this.db, `SELECT shape_json FROM ${this.readTable()} WHERE id = ?`).get(
       id,
     ) as Pick<Row, "shape_json"> | undefined;
-    return isHostRaisedShape(parseJson<WorkShape>(row?.shape_json ?? null));
+    const raised = isHostRaisedShape(parseJson<WorkShape>(row?.shape_json ?? null));
+    this.projection?.raised.set(id, raised);
+    return raised;
+  }
+
+  /**
+   * `hostRaised` of each of these tasks, read in one statement into the
+   * current projection; outside a projection it reads nothing.
+   */
+  primeHostRaised(ids: readonly string[]): void {
+    const projection = this.projection;
+    if (!projection) return;
+    const missing = ids.filter((id) => !projection.records.has(id) && !projection.raised.has(id));
+    if (missing.length === 0) return;
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT id, shape_json FROM ${this.readTable()} WHERE id IN (SELECT value FROM json_each(?))`,
+    ).all(JSON.stringify(missing)) as Pick<Row, "id" | "shape_json">[];
+    const shapes = new Map(rows.map((row) => [row.id, row.shape_json] as const));
+    for (const id of missing)
+      projection.raised.set(id, isHostRaisedShape(parseJson<WorkShape>(shapes.get(id) ?? null)));
   }
 
   /** Coverage needs only task-row facts, never shape, delivery or execution payloads. */
@@ -865,6 +513,12 @@ export class TaskStore {
     const fields = row ? coverageOf(row) : undefined;
     this.projection?.coverage.set(id, fields);
     return fields;
+  }
+
+  primeCoverageRow(row: CoverageRow): void {
+    const projection = this.projection;
+    if (projection && !projection.records.has(row.id) && !projection.coverage.has(row.id))
+      projection.coverage.set(row.id, coverageOf(row));
   }
 
   /**
@@ -936,6 +590,17 @@ export class TaskStore {
     return this.delivery.unresolvedSendTaskIds().flatMap((id) => this.get(id) ?? []);
   }
 
+  liveIdsOn(deviceId: string): string[] {
+    // Start with this computer even when other computers have many more live tasks.
+    // i18n-exempt: Both schema versions supply SQL to SQLite, never text for a person.
+    const sql = this.execution.exists()
+      ? `SELECT t.id FROM task_execution x ${indexedBy(this.db, "task_execution_device")}
+         CROSS JOIN tasks t ${indexedBy(this.db, "tasks_live_id")} ON t.id = x.task_id
+         WHERE x.device_id = ? AND t.status IN ('open', 'active') ORDER BY t.created_at, t.seq`
+      : `SELECT id FROM tasks WHERE device_id = ? AND status IN ('open', 'active') ORDER BY created_at, seq`;
+    return prepared(this.db, sql).pluck().all(deviceId) as string[];
+  }
+
   listByStatus(...statuses: TaskStatus[]): TaskRecord[] {
     if (statuses.length === 0) return [];
     const key = JSON.stringify(statuses);
@@ -943,6 +608,12 @@ export class TaskStore {
     if (known) return known;
     const marks = statuses.map(() => "?").join(", ");
     const kept = this.keeping();
+    const held = kept ? this.keptLists.get(key) : undefined;
+    if (kept && held?.stamp === kept.stamp()) {
+      const records = this.readIds(held.ids, kept);
+      this.projection?.lists.set(key, records);
+      return [...records];
+    }
     const records = oldestFirst(
       kept
         ? this.readIds(
@@ -958,6 +629,9 @@ export class TaskStore {
             ) as Row[],
           ),
     );
+    // Kept only from a read the kept copy served, at the stamp it stood at.
+    if (kept)
+      this.keptLists.set(key, { stamp: kept.stamp(), ids: records.map((record) => record.id) });
     this.projection?.lists.set(key, records);
     return records;
   }
@@ -971,10 +645,10 @@ export class TaskStore {
    * too much for one turn of the main thread.
    */
   liveOrClosedSinceIds(since: number): string[] {
-    const rows = prepared(
-      this.db,
-      "SELECT id, created_at, seq FROM tasks WHERE status IN ('open', 'active') OR closed_at >= ?",
-    ).all(since) as Pick<Row, "id" | "created_at" | "seq">[];
+    const rows = prepared(this.db, LIVE_OR_CLOSED_SINCE).all(since) as Pick<
+      Row,
+      "id" | "created_at" | "seq"
+    >[];
     return rows
       .sort((a, b) => a.created_at - b.created_at || (a.seq ?? 0) - (b.seq ?? 0))
       .map((row) => row.id);
@@ -1030,49 +704,13 @@ export class TaskStore {
       .all(deviceId) as string[];
   }
 
-  /**
-   * The ids of every task live work builds on, the live tasks included,
-   * through closed intermediates, in one statement that composes no record
-   * (INF-3641): the live tasks, then from each held task the task it was
-   * filed from (`discovered-from`), the tasks waiting on it or carrying it
-   * on (`blocks`, `replaced-by`), its basis and the attempt it retries
-   * (`retry-of`, read only on a task with a shape, as its record reads
-   * them) and the attempts its `escalated` rows name. A reference names a
-   * task by id or, failing that, by key, as `get` then `byKey` resolve it:
-   * trimmed of what JavaScript's `trim` takes and upper-cased for the key.
-   */
   heldByLiveWork(): Set<string> {
-    const named = (ref: string) =>
-      `(SELECT COALESCE(
-         (SELECT n.id FROM tasks n WHERE n.id = name.ref),
-         (SELECT n.id FROM tasks n WHERE n.key = upper(name.ref)))
-       FROM (SELECT NULLIF(trim(${ref}, ${TRIMMED_SQL}), '') AS ref) name)`;
-    // A record reads its references only when it has a shape: once the
-    // shape lives in its own tables, when one of them holds a row.
-    const shaped = this.specifications.exists()
-      ? `(${SHAPE_RECORD_TABLES.map((table) => `EXISTS(SELECT 1 FROM ${table} s WHERE s.task_id = held.id)`).join(" OR ")})`
-      : `(SELECT json_valid(s.shape_json) AND json_type(s.shape_json) = 'object'
-           FROM tasks s WHERE s.id = held.id)`;
-    const ids = prepared(
-      this.db,
-      `WITH RECURSIVE held(id) AS (
-         SELECT id FROM tasks WHERE status IN ('open', 'active')
-         UNION SELECT ${named("l.to_id")} FROM held JOIN task_links l
-           ON l.from_id = held.id AND l.type = 'discovered-from'
-         UNION SELECT ${named("l.from_id")} FROM held JOIN task_links l
-           ON l.to_id = held.id AND l.type IN ('blocks', 'replaced-by')
-         UNION SELECT ${named("r.ref")} FROM held JOIN task_references r
-           ON r.task_id = held.id AND r.kind IN ('basis', 'retry-of') AND ${shaped}
-         UNION SELECT ${named("e.ref")} FROM held JOIN task_events e
-           ON e.task_id = held.id AND e.kind = 'escalated' AND e.ref <> ''
-           AND CASE WHEN json_valid(e.data_json)
-             THEN json_type(e.data_json, '$.escalated_from') END = 'text'
-       )
-       SELECT id FROM held WHERE id IS NOT NULL`,
-    )
-      .pluck()
-      .all() as string[];
-    return new Set(ids);
+    return new Set(this.retentionHolds().map(({ id }) => id));
+  }
+
+  /** Only the paths that protect these candidates, or all paths for a census. */
+  retentionHolds(candidates?: readonly string[]): { id: string; holder: string | null }[] {
+    return retentionHolds(this.db, this.specifications.exists(), candidates);
   }
 
   private retentionRows(where: string, ...params: unknown[]): TaskRetentionFields[] {
@@ -1103,6 +741,28 @@ export class TaskStore {
     const ids = prepared(
       this.db,
       "SELECT task_id FROM task_placement_requests WHERE json_type(value_json, '$.computer_move') = 'object'",
+    )
+      .pluck()
+      .all() as string[];
+    return this.getMany(ids);
+  }
+
+  /**
+   * The active rows holding a heavy run's place a move left (`line_places`),
+   * oldest first, sought through `task_placement_requests_line_places`
+   * without reading the rows that hold none: the two-second load round asks
+   * it for every computer, and composing every active row there grew each
+   * round with the record (`placesDueOn`).
+   */
+  listActiveWithLinePlaces(): TaskRecord[] {
+    if (!this.shapes.exists())
+      return this.listByStatus("active").filter((record) => record.shape?.line_places?.length);
+    const ids = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT p.task_id FROM task_placement_requests AS p
+       JOIN tasks AS t ON t.id = p.task_id
+       WHERE json_type(p.value_json, '$.line_places') = 'array' AND t.status = 'active'`,
     )
       .pluck()
       .all() as string[];
@@ -1223,9 +883,30 @@ export class TaskStore {
   }
 
   /**
+   * Where each crewmate turn runs now: one entry per active task starting or
+   * running a turn, its device id, or null on this computer. Read without
+   * composing a record, as staying awake reads it after every task write
+   * (`startHomeAwake`).
+   */
+  workingDevices(): (string | null)[] {
+    if (!this.execution.exists())
+      return this.listByStatus("active")
+        .filter((record) => record.activity === "starting" || record.activity === "running")
+        .map((record) => record.deviceId ?? null);
+    return prepared(
+      this.db,
+      // i18n-exempt: a query, not words
+      `SELECT x.device_id FROM tasks t LEFT JOIN task_execution x ON x.task_id = t.id
+       WHERE t.status = 'active' AND t.activity IN ('starting', 'running')`,
+    )
+      .pluck()
+      .all() as (string | null)[];
+  }
+
+  /**
    * How many active rows each computer that runs work holds, by its device
    * id, read from `task_execution` without composing a record: Settings ->
-   * Devices counts them again after every task write (`Computers.list`).
+   * Devices counts them again after each turn that wrote a task (`Computers`).
    * CROSS JOIN keeps the status index first, never a walk of execution rows.
    */
   countActiveByDevice(): Map<string, number> {
@@ -1280,16 +961,16 @@ export class TaskStore {
   }
 
   /**
-   * Whether a task of the project other than `exceptId` has saved this
-   * branch, closed ones included, answered without composing a row.
+   * The id of the project's task other than `exceptId` that saved this
+   * branch, a closed one included, answered without composing a row.
    */
-  holdsBranch(repoId: string | null, branch: string, exceptId: string): boolean {
-    return (
-      prepared(
-        this.db,
-        "SELECT 1 FROM tasks WHERE branch = ? AND repo_id IS ? AND id <> ? LIMIT 1",
-      ).get(branch, repoId, exceptId) !== undefined
-    );
+  savedBranch(repoId: string | null, branch: string, exceptId: string): string | undefined {
+    return prepared(
+      this.db,
+      "SELECT id FROM tasks WHERE branch = ? AND repo_id IS ? AND id <> ? LIMIT 1",
+    )
+      .pluck()
+      .get(branch, repoId, exceptId) as string | undefined;
   }
 
   /** Whether any row is of this kind, answered without reading or composing one. */
@@ -1344,10 +1025,9 @@ export class TaskStore {
     if (ids.length === 0) return [];
     const kept = this.keeping();
     if (kept) return oldestFirst(this.readIds([...new Set(ids)], kept));
-    const rows = prepared(
-      this.db,
-      `SELECT * FROM ${this.readTable()} WHERE id IN (SELECT value FROM json_each(?))`,
-    ).all(JSON.stringify(ids)) as Row[];
+    const rows = prepared(this.db, recordsOfTasks(this.readTable())).all(
+      JSON.stringify(ids),
+    ) as Row[];
     return oldestFirst(this.read(rows));
   }
 
@@ -1378,14 +1058,22 @@ export class TaskStore {
   /**
    * The rows among these ids whose status is one of these, unordered; a row in
    * any other status is never composed (INF-2342). Inside a projection a row it
-   * already holds answers by that row's status, as `get` would.
+   * already holds answers by that row's status, as `get` would, and so do
+   * the row facts it read (`primeCoverageFields`): a row they place in
+   * another status, or a task they found missing, is not read again.
    */
   getAmong(ids: readonly string[], statuses: readonly TaskStatus[]): TaskRecord[] {
     const known = this.projection?.records;
+    const fields = this.projection?.coverage;
     const kept = this.keeping();
     const holds = (id: string) => known?.has(id) || kept?.get(id) !== undefined;
+    const among = (id: string) => {
+      if (!fields?.has(id)) return true;
+      const status = fields.get(id)?.status;
+      return status !== undefined && statuses.includes(status);
+    };
     const held = ids.filter(holds);
-    const unread = ids.filter((id) => !holds(id));
+    const unread = ids.filter((id) => !holds(id) && among(id));
     const found = held.flatMap((id) => {
       const record = known?.has(id) ? known.get(id) : kept?.get(id);
       return record && statuses.includes(record.status) ? [record] : [];
@@ -1462,13 +1150,15 @@ export class TaskStore {
     const records = oldestFirst(
       kept
         ? this.readIds(
-            prepared(
-              this.db,
-              // i18n-exempt: SQL, never shown to a person
-              "SELECT id FROM tasks WHERE parent_id = ? AND status IN ('open', 'active')",
-            )
-              .pluck()
-              .all(parentId) as string[],
+            presentationRead(this.db, "tasks", parentId, "children", () =>
+              prepared(
+                this.db,
+                // i18n-exempt: SQL, never shown to a person
+                "SELECT id FROM tasks WHERE parent_id = ? AND status IN ('open', 'active')",
+              )
+                .pluck()
+                .all(parentId),
+            ) as string[],
             kept,
           )
         : this.read(
@@ -1480,6 +1170,42 @@ export class TaskStore {
     );
     this.projection?.lists.set(key, records);
     return records;
+  }
+
+  /**
+   * Reads ahead, into the current projection, `listLiveChildren` of each of
+   * these parents, in one read of their children's ids and one of the rows no
+   * kept copy holds. Outside a projection it reads nothing.
+   */
+  primeLiveChildren(parentIds: readonly string[]): void {
+    const projection = this.projection;
+    if (!projection) return;
+    const unread = parentIds.filter((id) => !projection.lists.has(`live-children:${id}`));
+    if (unread.length === 0) return;
+    const kept = this.keeping();
+    const json = JSON.stringify(unread);
+    const records = kept
+      ? this.readIds(
+          prepared(
+            this.db,
+            // i18n-exempt: SQL, never shown to a person
+            "SELECT id FROM tasks WHERE parent_id IN (SELECT value FROM json_each(?)) AND status IN ('open', 'active')",
+          )
+            .pluck()
+            .all(json) as string[],
+          kept,
+        )
+      : this.read(
+          prepared(
+            this.db,
+            // i18n-exempt: SQL, never shown to a person
+            `SELECT * FROM ${this.readTable()} WHERE parent_id IN (SELECT value FROM json_each(?)) AND status IN ('open', 'active')`,
+          ).all(json) as Row[],
+        );
+    const byParent = new Map<string, TaskRecord[]>(unread.map((id) => [id, []]));
+    for (const record of records) if (record.parentId) byParent.get(record.parentId)?.push(record);
+    for (const [id, children] of byParent)
+      projection.lists.set(`live-children:${id}`, oldestFirst(children));
   }
 
   /**
@@ -1524,9 +1250,9 @@ export class TaskStore {
    * where it would otherwise walk every task to match the tree.
    */
   listDescendants(id: string): TaskRecord[] {
-    const rows = this.db
-      .prepare(
-        `WITH RECURSIVE tree(id, depth) AS (
+    const rows = prepared(
+      this.db,
+      `WITH RECURSIVE tree(id, depth) AS (
            SELECT id, 1 FROM tasks WHERE parent_id = ?
            UNION ALL
            SELECT t.id, tree.depth + 1 FROM tasks t JOIN tree ON t.parent_id = tree.id
@@ -1534,8 +1260,7 @@ export class TaskStore {
          )
          SELECT records.* FROM tree CROSS JOIN ${this.readTable()} records ON records.id = tree.id
          ORDER BY tree.depth, records.created_at, records.seq`,
-      )
-      .all(id) as Row[];
+    ).all(id) as Row[];
     return this.read(rows);
   }
 
@@ -1546,19 +1271,7 @@ export class TaskStore {
    * Priority first, then age.
    */
   listReady(): TaskRecord[] {
-    const rows = this.db
-      .prepare(
-        `SELECT t.* FROM ${this.readTable()} t
-         WHERE t.status = 'open' AND t.kind = 'work'
-           AND t.gate_kind IS NULL AND t.start_policy = 'when-ready'
-           AND NOT EXISTS (
-             SELECT 1 FROM task_links l JOIN tasks b ON b.id = l.from_id
-             WHERE l.to_id = t.id AND l.type = 'blocks'
-               AND b.status <> 'done')
-         ORDER BY t.priority, t.created_at, t.seq`,
-      )
-      .all() as Row[];
-    return this.read(rows);
+    return this.listOpenWork("ready");
   }
 
   /**
@@ -1569,19 +1282,7 @@ export class TaskStore {
    * answers.
    */
   listAwaitingApproval(): TaskRecord[] {
-    const rows = this.db
-      .prepare(
-        `SELECT t.* FROM ${this.readTable()} t
-         WHERE t.status = 'open' AND t.kind = 'work'
-           AND t.gate_kind IS NULL AND t.start_policy = 'when-ready'
-           AND EXISTS (
-             SELECT 1 FROM task_links l JOIN tasks b ON b.id = l.from_id
-             WHERE l.to_id = t.id AND l.type = 'blocks'
-               AND b.status <> 'done')
-         ORDER BY t.priority, t.created_at, t.seq`,
-      )
-      .all() as Row[];
-    return this.read(rows);
+    return this.listOpenWork("awaiting-approval");
   }
 
   /**
@@ -1589,17 +1290,39 @@ export class TaskStore {
    * dropped task. The ready sweep turns each into one decision card.
    */
   listDeadBlocked(): TaskRecord[] {
-    const rows = this.db
-      .prepare(
-        `SELECT DISTINCT t.* FROM ${this.readTable()} t
-         JOIN task_links l ON l.to_id = t.id AND l.type = 'blocks'
-         JOIN tasks b ON b.id = l.from_id
-         WHERE t.status = 'open' AND t.kind = 'work' AND t.gate_kind IS NULL
-           AND b.status = 'dropped'
-         ORDER BY t.priority, t.created_at, t.seq`,
-      )
-      .all() as Row[];
-    return this.read(rows);
+    return this.listOpenWork("dead-blocked");
+  }
+
+  /**
+   * The open work `OPEN_WORK_WHERE` selects, priority first, then age, kept for
+   * the projection: the ready sweep reads each of these lists several times.
+   * With the kept copy it selects only ids from `tasks`, since a query
+   * through the records view composes every candidate's shape and history
+   * before it can sort or drop the row (docs/task-record.md, "The kept
+   * copy").
+   */
+  private listOpenWork(key: keyof typeof OPEN_WORK_WHERE): TaskRecord[] {
+    const known = this.projection?.lists.get(key);
+    if (known) return known;
+    const where = OPEN_WORK_WHERE[key];
+    // i18n-exempt: SQL, never shown to a person
+    const order = "ORDER BY t.priority, t.created_at, t.seq";
+    const kept = this.keeping();
+    const records = kept
+      ? this.readIds(
+          // i18n-exempt: SQL, never shown to a person
+          prepared(this.db, `SELECT t.id FROM tasks t ${where} ${order}`).pluck().all() as string[],
+          kept,
+        )
+      : this.read(
+          prepared(
+            this.db,
+            // i18n-exempt: SQL, never shown to a person
+            `SELECT t.* FROM ${this.readTable()} t ${where} ${order}`,
+          ).all() as Row[],
+        );
+    this.projection?.lists.set(key, records);
+    return records;
   }
 
   countMissingInvariants(): number {
@@ -1611,7 +1334,8 @@ export class TaskStore {
   }
 
   rankRow(id: string): { priority: number; parentId: string | null } | undefined {
-    return rankRow(this.db, id);
+    const record = this.projection?.records.get(id) ?? (this.projection && this.keeping()?.get(id));
+    return record ? { priority: record.priority, parentId: record.parentId } : rankRow(this.db, id);
   }
 
   /**

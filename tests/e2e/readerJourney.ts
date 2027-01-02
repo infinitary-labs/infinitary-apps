@@ -6,6 +6,8 @@ import type { ReaderOfferWords } from "../../src/shared/readerOffers";
 import { builtinOffer } from "../helpers/readerOffers";
 import { UNSAFE_DATA_READER_BUILD_ROW } from "./apiWriteCases";
 import { CLAUDE_CREWMATE_MARKER } from "./mockProvider";
+import { crewmateToolNames } from "./providerRequest";
+import { readSavedData } from "./savedData";
 import { pressKey } from "./windowKeys";
 
 /** The built-in reproduce offer's English words, as the reader's row draws them. */
@@ -28,6 +30,27 @@ export const READER_RUNTIMES = [
     gone: ["Bash", "Write", "Edit", "WebFetch", "WebSearch", "Task", "Agent", "NotebookEdit"],
   },
 ];
+
+/** A reader-data mark, or a reminder beside reader-data marks, as a person's screen would show it. */
+export const READER_MARKS =
+  /\[\[\/?reader-data fence=|reader-data marks with fence|Each reader-data span/;
+
+/**
+ * A task's report as the app saved it, the words every agent reads: a
+ * reader's stays between reader-data marks there, while the person's
+ * screens show its words alone.
+ */
+export function savedReport(userDataDir: string, taskId: string): string {
+  return readSavedData(
+    userDataDir,
+    (db) =>
+      (
+        db.prepare("SELECT outcome FROM tasks WHERE id = ?").get(taskId) as {
+          outcome: string | null;
+        }
+      )?.outcome ?? "",
+  );
+}
 
 /** Words between reader-data marks, as a request's JSON text carries them. */
 export function readerMarked(words: string): RegExp {
@@ -66,11 +89,7 @@ export function firstmateTurnWith(requests: string[], words: string): string | u
  */
 export function crewmateTurnTools(requests: string[]): string[][] {
   return requests
-    .map((raw) =>
-      ((JSON.parse(raw).tools ?? []) as { name?: string; function?: { name: string } }[]).map(
-        (tool) => tool.name ?? tool.function?.name ?? "",
-      ),
-    )
+    .map(crewmateToolNames)
     .filter(
       (names) =>
         names.some((name) => name.endsWith("report")) &&

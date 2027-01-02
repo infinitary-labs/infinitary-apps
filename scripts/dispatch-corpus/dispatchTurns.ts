@@ -7,6 +7,9 @@
 
 import { decode } from "@toon-format/toon";
 import { basename } from "node:path";
+import { lineCalls } from "../../src/core/axi/lineCalls.ts";
+import { APP_COMMAND_TOOL_NAME } from "../../src/core/axi/names.ts";
+import { seatToolOf } from "../../src/core/axi/seatRegistry.ts";
 import { parseServedInput, userTextOf, withoutWordsMarks } from "../../src/shared/servedFrame.ts";
 import { cardWordOf } from "./cards.ts";
 
@@ -72,7 +75,9 @@ const OPERATE_TOOLS = [
  * `use_integration` reads through one: a change there waits for the
  * captain's click on a card the host raises, not on the first mate's move
  * (docs/integrations.md). `open_work` reads open messages and cards back,
- * and `read_more` the next page of a long answer another tool gave. */
+ * and `read_more` the next page of a long answer another tool gave.
+ * `say_on_call` speaks an answer on a live call and changes nothing, so a
+ * turn that only said its answer answered. */
 const READ_TOOLS = [
   "crew_status",
   "supervision_log",
@@ -84,9 +89,10 @@ const READ_TOOLS = [
   "use_integration",
   "open_work",
   "read_more",
+  "say_on_call",
 ];
-/** Card hygiene: neutral inside any turn, and self-management on its own. */
-const BOOKKEEPING_TOOLS = ["close_card"];
+/** Card hygiene and a word that a row waits: neutral inside any turn, and self-management alone. */
+const BOOKKEEPING_TOOLS = ["close_card", "let_wait"];
 /**
  * Auxiliary: the character side channel. A recorded `emote` call (the tool
  * the first mate used before its emote became a mark in its words,
@@ -98,10 +104,11 @@ const BOOKKEEPING_TOOLS = ["close_card"];
 const AUXILIARY_TOOLS = ["emote"];
 export const CARD_TOOL = "emit_card";
 /**
- * The first mate's ask to keep a secret (src/core/pi/secretTools.ts): the
- * host raises its own decision card for the captain, so the turn asked.
+ * The first mate's asks to keep a secret and to give one to a connection
+ * (src/core/pi/secretTools.ts): the host raises its own decision card for the
+ * captain, so the turn asked.
  */
-const SECRET_ASK_TOOL = "ask_secret";
+const SECRET_ASK_TOOLS = ["ask_secret", "give_secret"];
 
 /**
  * A turn with no class-bearing tool: reading alone is an answer, withdrawing
@@ -235,7 +242,8 @@ export function extractTurnsFromJsonl(
   let model: string | null = null;
   let contract: DispatchTurn["contract"] = null;
   let current: DispatchTurn | undefined;
-  const pendingCalls = new Map<string, ToolCallRecord>();
+  /** The calls a result answers, by its call's id: several for a line of several commands. */
+  const pendingCalls = new Map<string, ToolCallRecord[]>();
 
   for (const line of raw.split("\n")) {
     const trimmed = line.trim();
@@ -315,7 +323,7 @@ export function extractTurnsFromJsonl(
         const record: ToolCallRecord = { name: call.name, args: call.args };
         current.names.push(call.name);
         current.calls.push(record);
-        if (call.id) pendingCalls.set(call.id, record);
+        if (call.id) pendingCalls.set(call.id, [...(pendingCalls.get(call.id) ?? []), record]);
         if (call.name === CARD_TOOL) {
           current.cardKinds.push(stringArg(call.args, "kind") ?? cardWordOf(call.args));
           current.cardTitles.push(stringArg(call.args, "title") ?? "");
@@ -329,13 +337,13 @@ export function extractTurnsFromJsonl(
     }
     if (role === "toolResult") {
       const callId = typeof msg.toolCallId === "string" ? msg.toolCallId : "";
-      const record = pendingCalls.get(callId);
+      const records = pendingCalls.get(callId) ?? [];
       const result = {
         text: textFromContent(msg.content),
         isError: Boolean(msg.isError),
         at: observedAt ?? null,
       };
-      if (record) record.result = result;
+      for (const record of records) record.result = result;
       continue;
     }
   }
@@ -674,7 +682,7 @@ export function inferClassFromNames(names: string[]): DispatchClass | "answer-or
   if (names.some((n) => SETTLE_TOOLS.includes(n))) return "settle";
   if (names.some((n) => STEER_TOOLS.includes(n))) return "steer";
   if (names.some((n) => OPERATE_TOOLS.includes(n))) return "operate";
-  if (names.includes(SECRET_ASK_TOOL)) return "ask";
+  if (names.some((n) => SECRET_ASK_TOOLS.includes(n))) return "ask";
   if (names.includes(CARD_TOOL)) return "answer-or-ask";
   return fallbackClass(names);
 }
@@ -703,7 +711,7 @@ export function classifyTurn(
   if (names.some((n) => SETTLE_TOOLS.includes(n))) classes.push("settle");
   if (names.some((n) => STEER_TOOLS.includes(n))) classes.push("steer");
   if (names.some((n) => OPERATE_TOOLS.includes(n))) classes.push("operate");
-  if (names.includes(SECRET_ASK_TOOL)) classes.push("ask");
+  if (names.some((n) => SECRET_ASK_TOOLS.includes(n))) classes.push("ask");
   const fromTools = classes.length;
   if (cardKinds.includes("decision") && !classes.includes("ask")) classes.push("ask");
   // `live-prototype` is retired, but a recorded session still names it and a
@@ -733,6 +741,11 @@ function textFromContent(content: unknown): string {
     .join("\n");
 }
 
+/**
+ * The calls an assistant message made, by tool. The first mate runs its tools
+ * as command lines through one command tool, so such a line reads as the
+ * calls it runs; a session recorded before holds the tools' own calls.
+ */
 function toolCallsFromContent(
   content: unknown,
 ): { id: string; name: string; args: JsonRecord }[] {
@@ -745,7 +758,14 @@ function toolCallsFromContent(
       typed.arguments && typeof typed.arguments === "object"
         ? (typed.arguments as JsonRecord)
         : {};
-    return [{ id: typeof typed.id === "string" ? typed.id : "", name: typed.name, args }];
+    const id = typeof typed.id === "string" ? typed.id : "";
+    const calls =
+      typed.name === APP_COMMAND_TOOL_NAME && typeof args.command === "string"
+        ? lineCalls(args.command, seatToolOf).calls
+        : [];
+    return calls.length > 0
+      ? calls.map((call) => ({ id, name: call.tool, args: call.args }))
+      : [{ id, name: typed.name, args }];
   });
 }
 

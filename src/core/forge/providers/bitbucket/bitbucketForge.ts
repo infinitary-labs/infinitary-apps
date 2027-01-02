@@ -2,29 +2,39 @@ import type { MergeWay, MergeWays } from "@shared/batches";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { branchComparePage, forgePlace } from "@shared/forge";
 import type { ForgeProject } from "@shared/forges";
+import { pullAuthor, withAuthor } from "@shared/mergeReview";
 import type { PresentationDestination } from "@shared/presentationDestination";
-import type { PullReviewer } from "@shared/pullReview";
+import { type PullReviewer, reviewHolds } from "@shared/pullReview";
 import type { ForgeApi } from "../../api";
 import type { ForgeComment, ForgePullComment } from "../../forge";
 import {
+  allowanceResetOf,
   checkTimes,
   type Forge,
   ForgeAllowanceSpent,
   ForgeBaseMoved,
+  ForgeBranchMissing,
   type ForgeChange,
   type ForgeCheck,
   type ForgeCheckState,
   type ForgeChecks,
   ForgeError,
+  type ForgeJob,
   type ForgeLocation,
-  ForgeMergeUnconfirmed,
   type ForgePull,
+  type ForgePullOptions,
   type ForgeReadiness,
   ForgeWriteError,
   isFullCommitId,
   isSignInForgeFailure,
+  isTransientForgeFailure,
   type MergeAnswer,
+  SEND_DRAFT_OPERATION,
+  unconfirmedMerge,
+  type WhichChange,
+  whichOf,
 } from "../../forge";
+import type { WorkflowJobList } from "../../workflows";
 import {
   BITBUCKET_PAGE_PARAM,
   bitbucketReleaseUpload,
@@ -42,6 +52,7 @@ import { BitbucketProjects } from "./projects";
 import {
   bitbucketDraftAsks,
   type CloudParticipantJson,
+  cloudApprovals,
   cloudReview,
   cloudReviewers,
 } from "./reviews";
@@ -101,7 +112,7 @@ type PullRequestJson = {
   merge_commit?: { hash?: string } | null;
   links?: { html?: { href?: string } };
   participants?: CloudParticipantJson[];
-  author?: { nickname?: string; username?: string } | null;
+  author?: { nickname?: string; username?: string; uuid?: string } | null;
 };
 
 type StatusJson = {
@@ -126,13 +137,28 @@ type MergeabilityJson = {
 
 /** Bitbucket's largest page of a list read. */
 const PAGE_LENGTH = 100;
-/** Bitbucket Pipelines' largest page. */
-const PIPELINE_PAGE_LENGTH = 100;
+/**
+ * The newest pipelines, Bitbucket Pipelines' largest page, with only the fields
+ * `PipelineListJson` reads: a whole page of 100 can pass `API_RESPONSE_MAX_BYTES`,
+ * and these fields keep it near a tenth of that.
+ */
+const NEWEST_PIPELINES_QUERY = `sort=-created_on&pagelen=100&fields=${[
+  "uuid",
+  "build_number",
+  "state.name",
+  "state.stage.name",
+  "target.ref_name",
+  "target.source",
+  "target.commit.hash",
+]
+  .map((field) => `values.${field}`)
+  .join(",")}`;
 
 /** A pipeline as the repository's list gives it: a push's names its branch, a pull request's its source. */
 type PipelineListJson = {
   uuid?: string;
-  state?: { name?: string } | null;
+  build_number?: number;
+  state?: { name?: string; stage?: { name?: string } | null } | null;
   target?: { ref_name?: string; source?: string; commit?: { hash?: string } | null } | null;
 };
 
@@ -171,6 +197,7 @@ export class BitbucketForge implements Forge {
       () => this.repositoryPath(),
       () =>
         `https://${this.host}/${encodeURIComponent(location.owner ?? "")}/${encodeURIComponent(location.name ?? "")}`,
+      () => this.defaultBranch(),
     );
     const project =
       location.owner && location.name ? { owner: location.owner, name: location.name } : null;
@@ -183,6 +210,7 @@ export class BitbucketForge implements Forge {
       call: (method, path, body) => this.client.call(method, path, body),
       releaseUpload: (raw) => bitbucketReleaseUpload(raw, project),
       upload: (route, file) => this.client.upload(route.path, file),
+      repositoryById: (id) => this.repositoryById(id),
     };
   }
 
@@ -241,6 +269,19 @@ export class BitbucketForge implements Forge {
     if (typeof name !== "string" || !name)
       throw new ForgeError("not-found", `${this.place} named no main branch`);
     return name;
+  }
+
+  /** `id` is a path's own two parts for the repository, still encoded (`parseBitbucketApiRequest`). */
+  private async repositoryById(id: string) {
+    const repository = await this.read<{
+      full_name?: string;
+      mainbranch?: { name?: string } | null;
+    } | null>(`/repositories/${id}?fields=full_name,mainbranch.name`);
+    const [owner, name] = repository?.full_name?.split("/") ?? [];
+    const defaultBranch = repository?.mainbranch?.name;
+    if (!owner || !name || !defaultBranch)
+      throw new ForgeError("not-found", `${this.place} named no repository or no main branch`);
+    return { owner, name, defaultBranch };
   }
 
   async openChange(input: {
@@ -312,11 +353,9 @@ export class BitbucketForge implements Forge {
         `${this.sourcePath()}/refs/branches/${encodeURIComponent(branch)}?fields=target.hash`,
       );
     } catch (caught) {
-      if (caught instanceof ForgeError && caught.failure !== "not-found") throw caught;
-      throw new ForgeError(
-        "refused",
-        `The story's branch has not been confirmed on ${this.place}. Push the reviewed version first.`,
-      );
+      if (caught instanceof ForgeError && caught.failure === "not-found")
+        throw new ForgeBranchMissing(this.place);
+      throw caught;
     }
     const sha = found?.target?.hash;
     if (typeof sha !== "string" || !isFullCommitId(sha))
@@ -359,8 +398,13 @@ export class BitbucketForge implements Forge {
     );
   }
 
-  async changeFor(branch: string): Promise<ForgeChange | null> {
-    const query = `source.branch.name="${branch.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
+  async changeFor(branch: string, which?: WhichChange): Promise<ForgeChange | null> {
+    const named = (field: string, value: string) =>
+      `${field}.branch.name="${value.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
+    const query = [
+      named("source", branch),
+      ...(which && "base" in which ? [named("destination", which.base)] : []),
+    ].join(" AND ");
     const listed = await this.read<{ values?: PullRequestJson[] } | null>(
       `${this.repositoryPath()}/pullrequests?state=OPEN&pagelen=50&q=${encodeURIComponent(query)}`,
     );
@@ -370,13 +414,17 @@ export class BitbucketForge implements Forge {
     // Another repository's pull request from a branch of the same name is
     // not this branch's: a contribution's comes from the person's fork,
     // every other from this repository.
-    const open = listed.values.find(
+    const ours = listed.values.filter(
       (request) =>
         request.source?.branch?.name === branch &&
         (request.source?.repository?.full_name === undefined
           ? !this.location.source
           : request.source.repository.full_name.toLowerCase() === from),
     );
+    const open = whichOf(ours, which, (request) => ({
+      number: request.id,
+      base: request.destination?.branch?.name,
+    }));
     return open ? this.changeOf(open) : null;
   }
 
@@ -394,10 +442,80 @@ export class BitbucketForge implements Forge {
     for (let page = 0; link && page < 5; page++) {
       const read: { values?: StatusJson[]; next?: string } | null = await this.read(link);
       if (!Array.isArray(read?.values)) throw unreadableError(this.place, `the checks on ${head}`);
-      for (const status of read.values) items.push(statusCheck(status));
+      for (const status of read.values)
+        items.push(await this.withQueue(this.inPipeline(statusCheck(status))));
       link = typeof read.next === "string" && read.next ? read.next : undefined;
     }
-    return { items, complete: link === undefined };
+    const complete = link === undefined;
+    // While a check runs nothing is decided, and its pipeline may still add or start steps.
+    if (!change.batch || items.some((item) => item.state === "pending")) return { items, complete };
+    const steps = await this.pipelineSteps(items);
+    return steps
+      ? { items, jobs: steps.jobs, complete: complete && steps.complete }
+      : { items, complete };
+  }
+
+  /**
+   * The steps of each of this repository's pipelines among finished `items`, by name: a
+   * pipeline's own status names its number and branch, so no two batches share one. A step that
+   * has not ended in a finished pipeline waits for a person to start it, so it did not run.
+   * Undefined where Bitbucket refuses a pipeline for good, such as a deleted one: its status
+   * still counts, as in `withQueue`.
+   */
+  private async pipelineSteps(
+    items: readonly ForgeCheck[],
+  ): Promise<{ jobs: ForgeJob[]; complete: boolean } | undefined> {
+    const runs = new Set(items.flatMap((item) => (item.run === undefined ? [] : [item.run])));
+    let read: WorkflowJobList[];
+    try {
+      read = await Promise.all([...runs].map((run) => this.workflows.jobs(run)));
+    } catch (caught) {
+      if (
+        isSignInForgeFailure(caught) ||
+        isTransientForgeFailure(caught) ||
+        allowanceResetOf(caught) !== undefined
+      )
+        throw caught;
+      return undefined;
+    }
+    return {
+      jobs: read.flatMap(({ jobs }) =>
+        jobs.map(({ name, conclusion }) => ({ name, state: stepState(conclusion) })),
+      ),
+      complete: read.every((list) => list.complete),
+    };
+  }
+
+  /** The check with the run it names, where its link is one of this repository's pipelines. */
+  private inPipeline(check: ForgeCheck): ForgeCheck {
+    const build = PIPELINE_RESULT.exec(check.link ?? "");
+    const own = `/${this.location.owner}/${this.location.name}/`.toLowerCase();
+    if (!build || !check.link?.toLowerCase().includes(own)) return check;
+    return { ...check, run: Number(build[1]) };
+  }
+
+  /**
+   * A running status that Bitbucket Pipelines posted for one of this
+   * repository's pipelines, by its results link, reads as waiting in the
+   * queue while no step of that pipeline runs (`BitbucketWorkflows.waiting`).
+   * A pipeline the app cannot read leaves the status running, as before.
+   */
+  private async withQueue(check: ForgeCheck): Promise<ForgeCheck> {
+    if (check.state !== "pending" || check.run === undefined) return check;
+    let waiting: { queuedAt?: number } | undefined;
+    try {
+      waiting = await this.workflows.waiting(check.run);
+    } catch (caught) {
+      if (isSignInForgeFailure(caught)) throw caught;
+      return check;
+    }
+    if (!waiting) return check;
+    const { startedAt: _started, ...rest } = check;
+    return {
+      ...rest,
+      queued: true,
+      ...(waiting.queuedAt !== undefined ? { queuedAt: waiting.queuedAt } : {}),
+    };
   }
 
   /**
@@ -510,7 +628,7 @@ export class BitbucketForge implements Forge {
         (caught instanceof ForgeError && caught.failure !== "transient")
       )
         throw caught;
-      throw new ForgeMergeUnconfirmed(
+      return unconfirmedMerge(
         // i18n-exempt: served to the crewmate in the merge answer, stays English
         `${this.place} was asked to merge #${id} and its answer could not be read; nothing is sent again until a read shows how it ended.`,
       );
@@ -525,7 +643,7 @@ export class BitbucketForge implements Forge {
     // known, which only a later read of the pull request settles; nothing
     // is sent again.
     const unknown = (why: string) =>
-      new ForgeMergeUnconfirmed(
+      unconfirmedMerge(
         // i18n-exempt: served to the crewmate in the merge answer, stays English
         `${this.place} was asked to merge #${id} and ${why}; nothing is sent again until a read shows how it ended.`,
         task,
@@ -547,13 +665,13 @@ export class BitbucketForge implements Forge {
       }
     } catch {
       // i18n-exempt: served to the crewmate in the merge answer, stays English
-      throw unknown("its answer could not be read");
+      return unknown("its answer could not be read");
     }
     if (queued) return { queued: true };
     // i18n-exempt: served to the crewmate in the merge answer, stays English
-    if (merged.state !== "MERGED") throw unknown("has not finished it");
+    if (merged.state !== "MERGED") return unknown("has not finished it");
     // i18n-exempt: served to the crewmate in the merge answer, stays English
-    if (!mergedHead) throw unknown("did not name the version it merged");
+    if (!mergedHead) return unknown("did not name the version it merged");
     return { ...(sha ? { sha } : {}), mergedHead };
   }
 
@@ -683,10 +801,11 @@ export class BitbucketForge implements Forge {
         "The prerequisite pull request changed; review its current version first.",
       );
     if (!current.draft) return current;
-    const updated = await this.client.request(
+    const updated = await this.client.write(
       "PUT",
       this.pullRequestPath(request.id),
       { draft: false },
+      SEND_DRAFT_OPERATION,
       beforeSend,
     );
     const ready = await this.changeOf(updated.body as PullRequestJson, request.id);
@@ -698,7 +817,7 @@ export class BitbucketForge implements Forge {
     return ready;
   }
 
-  async pull(number: number): Promise<ForgePull> {
+  async pull(number: number, options?: ForgePullOptions): Promise<ForgePull> {
     const request = await this.pullRequest(number);
     // Only a state Bitbucket names is a reading: an answer with none, or one
     // this app does not know, is unreadable, never closed, so it settles no
@@ -714,19 +833,26 @@ export class BitbucketForge implements Forge {
       ? await this.fullCommit(request.merge_commit?.hash).catch(() => undefined)
       : undefined;
     const headRepo = request.source?.repository?.full_name;
-    const held = open ? await this.readiness(request) : undefined;
+    const held = open ? await this.readiness(request, options?.approvals) : undefined;
     const readiness = held?.readiness ?? "computing";
     // Only a pull request its merge checks block may be held by a review.
+    const asks =
+      readiness === "draft"
+        ? await bitbucketDraftAsks(
+            cloudReviewers(request.participants),
+            request.author?.nickname ?? request.author?.username,
+            () => this.defaultReviewers(),
+          )
+        : undefined;
+    const holds = cloudReview(request.participants, held?.blocking ?? []);
     const review =
       readiness === "blocked"
-        ? cloudReview(request.participants, held?.blocking ?? [])
-        : readiness === "draft"
-          ? await bitbucketDraftAsks(
-              cloudReviewers(request.participants),
-              request.author?.nickname ?? request.author?.username,
-              () => this.defaultReviewers(),
-            )
-          : undefined;
+        ? holds
+        : // Only the approvals reading knows what will hold a draft once it is ready.
+          asks && options?.approvals && reviewHolds(holds)
+          ? { ...holds, ...asks, state: holds.state }
+          : asks;
+    const approvals = open && options?.approvals ? cloudApprovals(request.participants) : undefined;
     return {
       number: request.id,
       ...(request.links?.html?.href ? { url: request.links.html.href } : {}),
@@ -741,9 +867,14 @@ export class BitbucketForge implements Forge {
       base: request.destination?.branch?.name ?? "",
       ...(request.source?.branch?.name ? { branch: request.source.branch.name } : {}),
       ...(request.title ? { title: request.title } : {}),
+      ...(options?.recipients ? { requestedReviewers: cloudReviewers(request.participants) } : {}),
       ...(headRepo ? { headRepo } : {}),
+      ...withAuthor(
+        pullAuthor(request.author?.uuid, request.author?.nickname ?? request.author?.username),
+      ),
       readiness,
       ...(review ? { review } : {}),
+      ...(approvals ? { approvals } : {}),
       mergeable: null,
       mergeableState: readiness,
       mergeNamesNoVersion: true,
@@ -778,13 +909,34 @@ export class BitbucketForge implements Forge {
   }
 
   /**
+   * The newest page of pipelines that are in progress with a step running:
+   * Bitbucket reads a pipeline in progress while its steps wait too, and
+   * says which by the state's stage (`RUNNING`, or `PENDING` while it
+   * waits); one with no stage counts as running.
+   */
+  async runsRunning(): Promise<{ id: number; head: string }[]> {
+    const listed = await this.read<{ values?: PipelineListJson[] } | null>(
+      `${this.repositoryPath()}/pipelines?${NEWEST_PIPELINES_QUERY}`,
+    );
+    if (!Array.isArray(listed?.values)) throw unreadableError(this.place, "its pipelines");
+    return listed.values.flatMap((pipeline) =>
+      pipeline.state?.name === "IN_PROGRESS" &&
+      (pipeline.state.stage?.name ?? "RUNNING") === "RUNNING" &&
+      typeof pipeline.build_number === "number" &&
+      typeof pipeline.target?.commit?.hash === "string"
+        ? [{ id: pipeline.build_number, head: pipeline.target.commit.hash }]
+        : [],
+    );
+  }
+
+  /**
    * The newest pipelines at the closed change's head on its own branch, by a push to it or
    * for its pull request; each one not completed is stopped. A pipeline older than the
    * newest page of the repository's pipelines has long finished.
    */
   async cancelChecks(change: ForgeChange): Promise<void> {
     const listed = await this.read<{ values?: PipelineListJson[] } | null>(
-      `${this.repositoryPath()}/pipelines?sort=-created_on&pagelen=${PIPELINE_PAGE_LENGTH}`,
+      `${this.repositoryPath()}/pipelines?${NEWEST_PIPELINES_QUERY}`,
     );
     if (!Array.isArray(listed?.values)) throw unreadableError(this.place, "its pipelines");
     const refused: string[] = [];
@@ -848,19 +1000,29 @@ export class BitbucketForge implements Forge {
    */
   private async readiness(
     request: PullRequestJson,
+    /** Read a draft's blocking checks too, which say whether an approval will hold it once ready. */
+    draftHolds = false,
   ): Promise<{ readiness: ForgeReadiness; blocking?: string[] }> {
-    if (request.draft === true) return { readiness: "draft" };
+    const draft = request.draft === true;
+    if (draft && !draftHolds) return { readiness: "draft" };
     let checks: MergeabilityJson[];
     try {
       const read = await this.read<{ values?: MergeabilityJson[] } | null>(
         `${this.pullRequestPath(request.id)}/mergeability/checks`,
       );
-      if (!Array.isArray(read?.values)) return { readiness: "computing" };
+      if (!Array.isArray(read?.values)) return { readiness: draft ? "draft" : "computing" };
       checks = read.values;
     } catch (caught) {
       if (caught instanceof ForgeError && caught.failure === "sign-in") throw caught;
-      return { readiness: "computing" };
+      return { readiness: draft ? "draft" : "computing" };
     }
+    const kinds = (held: MergeabilityJson[]) =>
+      held.flatMap((check) => (check.check?.kind ? [check.check.kind] : []));
+    if (draft)
+      return {
+        readiness: "draft",
+        blocking: kinds(checks.filter((check) => check.blocking === true)),
+      };
     const git = checks.find((check) => check.type === "git_mergeability_check");
     if (git?.reason === "conflicts") return { readiness: "conflict" };
     const blocking = checks.filter((check) => check.blocking === true);
@@ -874,7 +1036,7 @@ export class BitbucketForge implements Forge {
     if (blocking.length > 0)
       return {
         readiness: "blocked",
-        blocking: blocking.flatMap((check) => (check.check?.kind ? [check.check.kind] : [])),
+        blocking: kinds(blocking),
       };
     if (git?.status !== "PASSED") return { readiness: "computing" };
     if (checks.some((check) => check.status === "PENDING" || check.status === "UNKNOWN"))
@@ -1043,6 +1205,9 @@ function unreadableError(place: string, what: string): ForgeError {
 }
 
 /** A build status's state as a check's: a stopped build reads cancelled. */
+/** A Pipelines build status's link to its pipeline: `.../pipelines/results/12`, or the older `#!/results/12`. */
+const PIPELINE_RESULT = /\/results\/(\d+)(?:[/?#]|$)/;
+
 function statusState(state: string | undefined): ForgeCheckState {
   switch (state) {
     case "SUCCESSFUL":
@@ -1053,6 +1218,21 @@ function statusState(state: string | undefined): ForgeCheckState {
       return "cancelled";
     default:
       return "pending";
+  }
+}
+
+/** A finished pipeline's step, by the conclusion `BitbucketWorkflows.jobs` reads. */
+function stepState(conclusion: string | null): ForgeCheckState {
+  switch (conclusion) {
+    case null:
+    case "skipped":
+      return "skipped";
+    case "success":
+    case "failure":
+    case "cancelled":
+      return conclusion;
+    default:
+      return "neutral";
   }
 }
 

@@ -5,11 +5,14 @@
  * carried no put-off card's choice or reply, or news no steer sent (a job's
  * end, a batch's word) starts - and never again after that while the card
  * stays kept; the put-off choices reaching the task, a reply under such a
- * card, the crewmate's plain reports, a standing notice and a turn the host
- * only resumes move nothing, and nothing before the click counts.
+ * card, the crewmate's plain reports, a standing notice, a quiet look, a new
+ * conversation's reason and a turn the host only resumes move nothing, and
+ * nothing before the click counts. The look and the reason come from outside
+ * report #2004: a turn that reads only a look, a new conversation's reason
+ * beside it, leaves the task as it was.
  *
  * A bounded check: every order of up to three events after the clicks, from
- * eleven kinds, each with and without a steer and a check-back before the
+ * thirteen kinds, each with and without a steer and a check-back before the
  * clicks, for a task with two cards put off together, run on the real
  * put-off store, task record, lane and card store; every lane row goes out
  * the way a turn takes it (`PutOffs.noteRowsOut`), and each steer is
@@ -18,6 +21,7 @@
  * is read after every event, so a hold that came back fails too.
  */
 import { describe, expect, it } from "vitest";
+import { freeSpentMemory } from "../../../tests/helpers/spentMemory";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { InboxStore } from "../storage/inboxStore";
@@ -37,6 +41,8 @@ const KINDS = [
   "notice",
   "second-choice",
   "reply",
+  "look",
+  "restart",
 ] as const;
 type Kind = (typeof KINDS)[number];
 
@@ -51,7 +57,7 @@ function orders(length: number): Kind[][] {
 }
 
 describe("a put-off holds its task until the task's first move of its own (#346)", () => {
-  it(`holds exactly until an own move, for every order of up to ${BOUND} events`, () => {
+  it(`holds exactly until an own move, for every order of up to ${BOUND} events`, async () => {
     let now = 1_000;
     const open = () => {
       const db = openInMemoryDatabase();
@@ -59,10 +65,10 @@ describe("a put-off holds its task until the task's first move of its own (#346)
       const cardStore = new CardStore(db);
       const inbox = new InboxStore(db, { now: () => now });
       const putOffs = new PutOffs({ now: () => now, tasks, cardStore, raise: () => {} });
-      return { tasks, cardStore, inbox, putOffs };
+      return { db, tasks, cardStore, inbox, putOffs };
     };
     // A fresh record every few hundred cases keeps each read as cheap as on a real one.
-    let { tasks, cardStore, inbox, putOffs } = open();
+    let { db, tasks, cardStore, inbox, putOffs } = open();
     let n = 0;
     let cases = 0;
 
@@ -122,7 +128,11 @@ describe("a put-off holds its task until the task's first move of its own (#346)
       for (let length = 0; length <= BOUND; length += 1)
         for (const order of orders(length)) {
           n += 1;
-          if (n % 200 === 0) ({ tasks, cardStore, inbox, putOffs } = open());
+          await freeSpentMemory();
+          if (n % 200 === 0) {
+            db.close();
+            ({ db, tasks, cardStore, inbox, putOffs } = open());
+          }
           const task = seedTask(tasks, { id: `t${n}`, title: "Ship it", status: "running" });
           const cardId = `card-${n}`;
           // A second card of the task the captain puts off in the same moment.
@@ -196,6 +206,18 @@ describe("a put-off holds its task until the task's first move of its own (#346)
               });
             if (kind === "resumed")
               wake(task.id, { facts: { kind: "turn-resumed", stopped: "quit" } });
+            if (kind === "look")
+              wake(task.id, { facts: { kind: "quiet-look", wait: { kind: "checks" } } });
+            if (kind === "restart")
+              wake(task.id, {
+                facts: {
+                  kind: "conversation-restart",
+                  restart: { from: "/tmp/earlier.jsonl", changed: "context" },
+                  taskKey: task.key,
+                  // Both shapes a restart is saved in, in turn.
+                  ...(n % 2 === 0 ? { carriesOn: true as const } : {}),
+                },
+              });
             moved ||= OWN.has(kind);
             const read = putOffs.witness(task.id);
             if (read !== (moved ? undefined : "word"))
@@ -207,7 +229,8 @@ describe("a put-off holds its task until the task's first move of its own (#346)
           expect(putOffs.forTask(task.id)).toHaveLength(2);
           cases += 1;
         }
-    // 1 + 11 + 121 + 1331 orders, with and without the moves before the click.
-    expect(cases).toBe(2 * 1464);
-  }, 120_000);
+    db.close();
+    // 1 + 13 + 169 + 2197 orders, with and without the moves before the click.
+    expect(cases).toBe(2 * 2380);
+  }, 335_000);
 });

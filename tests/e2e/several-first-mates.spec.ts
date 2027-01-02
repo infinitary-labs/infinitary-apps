@@ -11,6 +11,7 @@ import { say } from "./claudeSeat";
 import { openDevices } from "./deviceFixtures";
 import { launchApp } from "./launch";
 import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mockProvider";
+import { joinByLink } from "./replacedPage";
 import {
   afterStandIn,
   type ServiceManagerStandIn,
@@ -100,6 +101,15 @@ function clickFrom(app: ElectronApplication, name: string) {
   );
 }
 
+/** The window shows a joined first mate that answers: its own first mate's line stands there before the join too. */
+async function joined(page: Page) {
+  await expect(page.locator("[data-remote-control]")).toHaveAttribute(
+    "data-remote-control",
+    "in-reach",
+    { timeout: 60_000 },
+  );
+}
+
 /** Opens the top line's menu by its key and shows the first mate named, from the keyboard alone. */
 async function pick(app: ElectronApplication, page: Page, name: string) {
   // A switch starts the window over, so its keys reach the shell again only once it follows them.
@@ -139,22 +149,19 @@ test("keeps its own first mate beside another computer's, switches by the top li
   try {
     const { page } = mini;
     await expect(shownCard(page, "Paint the boathouse")).toBeVisible({ timeout: 30_000 });
-    // With one first mate kept there is no switcher.
-    await expect(page.locator("[data-first-mate-switcher]")).toHaveCount(0);
+    // With one first mate kept, the top line names it and opens the same menu.
+    const ownLine = page.getByRole("button", {
+      name: m.devicesFirstMatesMenuNamed({ name: "Mac mini" }),
+      exact: true,
+    });
+    await expect(ownLine).toBeVisible();
 
     await test.step("joins another first mate and keeps its own running", async () => {
       const invite = await pro.page.evaluate(() =>
         window.infinitary.devices.invite({ kind: "mac" }),
       );
-      await page.evaluate((link) => {
-        void window.infinitary.devices.join(link);
-      }, invite.link);
-      await expect(page.locator("[data-first-mate-switcher]")).toBeVisible({ timeout: 60_000 });
-      await expect(page.locator("[data-remote-control]")).toHaveAttribute(
-        "data-remote-control",
-        "in-reach",
-        { timeout: 60_000 },
-      );
+      await joinByLink(page, invite.link);
+      await joined(page);
       await expect(shownCard(page, "Chart the harbour")).toBeVisible();
       // MacBook Pro lists it as a computer that only controls.
       expect(
@@ -213,8 +220,8 @@ test("keeps its own first mate beside another computer's, switches by the top li
       await page
         .getByRole("button", { name: m.settingsControllingLeaveButton(), exact: true })
         .click();
-      await expect(page.locator("[data-first-mate-switcher]")).toHaveCount(0, { timeout: 30_000 });
-      await page.keyboard.press("Escape");
+      // The window starts over on its own first mate's stage, never back in Settings.
+      await expect(ownLine).toBeVisible({ timeout: 30_000 });
       await expect(shownCard(page, "Paint the boathouse")).toBeVisible({ timeout: 30_000 });
       await expect
         .poll(() => pro.page.evaluate(() => window.infinitary.devices.list()))
@@ -225,17 +232,15 @@ test("keeps its own first mate beside another computer's, switches by the top li
       const invite = await pro.page.evaluate(() =>
         window.infinitary.devices.invite({ kind: "mac" }),
       );
-      await page.evaluate((link) => {
-        void window.infinitary.devices.join(link);
-      }, invite.link);
-      await expect(page.locator("[data-first-mate-switcher]")).toBeVisible({ timeout: 60_000 });
+      await joinByLink(page, invite.link);
+      await joined(page);
       await pick(mini.app, page, "Mac mini");
       await expect(page.locator("[data-first-mate-own]")).toBeVisible({ timeout: 30_000 });
       const [device] = await pro.page.evaluate(() => window.infinitary.devices.list());
       expect(device?.name).toBe("Mac mini");
       await pro.page.evaluate((id) => window.infinitary.devices.remove(id), device?.id ?? "");
       // Mac mini forgets MacBook Pro alone and keeps showing its own first mate.
-      await expect(page.locator("[data-first-mate-switcher]")).toHaveCount(0, { timeout: 30_000 });
+      await expect(ownLine).toBeVisible({ timeout: 30_000 });
       await expect(shownCard(page, "Paint the boathouse")).toBeVisible();
     });
   } finally {
@@ -271,12 +276,8 @@ test("beside the first mate its window started, keeps the other first mate, swit
         const invite = await pro.page.evaluate(() =>
           window.infinitary.devices.invite({ kind: "mac" }),
         );
-        await first.page.evaluate((link) => {
-          void window.infinitary.devices.join(link);
-        }, invite.link);
-        await expect(first.page.locator("[data-first-mate-switcher]")).toBeVisible({
-          timeout: 60_000,
-        });
+        await joinByLink(first.page, invite.link);
+        await joined(first.page);
         await pick(first.app, first.page, "Mac mini");
         await expect(first.page.locator("[data-first-mate-own]")).toBeVisible({ timeout: 30_000 });
       } finally {

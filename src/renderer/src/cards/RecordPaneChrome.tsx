@@ -1,25 +1,43 @@
 import { answerDoneRest } from "@shared/cardLeave";
-import type { DropTaskReview, TaskLifecycleOp } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
+import { type Said, wordedLine } from "@shared/i18n/said";
+import type { RoomStart } from "@shared/placement";
 import {
   computerMoveLine,
   MOVE_LABELS,
+  moveDestinationName,
   RECORD_NEXT_LABELS,
-  type RecordBar,
+  startAnywayAsk,
 } from "@shared/recordBar";
-import { CLOSE_DONE_LABEL, closeDoneConfirm } from "@shared/recordCloseDone";
+import type { RecordBar } from "@shared/recordBarRule";
+import { closeDoneConfirm, closeDoneLabel } from "@shared/recordCloseDone";
 import { dropQuestionOf, dropRefusalOf } from "@shared/recordDrop";
+import type { DropTaskReview, TaskLifecycleOp } from "@shared/taskLifecycleOps";
 import type { TaskStatusReading } from "@shared/taskPresentation";
-import type { ComputerMoveView, DropEffects, MoveDestination, MoveOptions } from "@shared/tasks";
+import type {
+  ComputerMoveView,
+  DropEffects,
+  MoveAnswer,
+  MoveDestination,
+  MoveOptions,
+  TaskDetail,
+} from "@shared/tasks";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
-import { Badge, Button, IconButton, PinGlyph, pinActionLabel } from "../design";
+import { Badge, Button, IconButton, NamedLines, PinGlyph, pinActionLabel } from "../design";
 import { useCardFindField } from "../design/cards/CardFind";
 import { CardCorner } from "../design/cards/CardSize";
 import { useCutWords } from "../design/core/overflowTitle";
 import { TaskStatusMark } from "../design/core/TaskStatusMark";
-import { ModelSwitchLine, type RecordModelSwitch } from "./RecordModelSwitch";
+import { useFirstMateName, useHereAs, useSaidAs } from "../devices/useFirstMatePlace";
+import { retryFailedReads } from "../plugins/reads/resync";
+import {
+  EffortSwitchLine,
+  ModelSwitchLine,
+  type RecordEffortSwitch,
+  type RecordModelSwitch,
+} from "./RecordModelSwitch";
 import type { RecordPillTone } from "./recordFooter";
 import { KeyedText } from "./TaskKey";
 
@@ -36,6 +54,30 @@ const keyText: React.CSSProperties = {
 };
 
 /**
+ * The way on from a record that could not be read: every read of the window
+ * that failed runs again, this record's and its body's among them. It is
+ * pending until the read answers: the next failure raises `failures`, and a
+ * record that was read takes the button away.
+ */
+function ReadAgain({ failures }: { failures: number }) {
+  const [pressedAt, setPressedAt] = useState(0);
+  return (
+    <Button
+      variant="secondary"
+      size="sm"
+      data-record-read-again=""
+      pending={pressedAt === failures}
+      onClick={() => {
+        setPressedAt(failures);
+        retryFailedReads();
+      }}
+    >
+      {m.recordTryAgain()}
+    </Button>
+  );
+}
+
+/**
  * Host chrome for the task record card. The status pill, its reason and the
  * task key share the top row: the pill's mark is the Tasks rail's own
  * lifecycle mark for the task, and the key gives way when the row is tight.
@@ -44,6 +86,9 @@ const keyText: React.CSSProperties = {
  * buttons start and where a decision card starts its own (FI3-1159). The
  * model is not here: it is in the fact strip just above the action bar
  * (FI3-565 piece 2), read the way the crew summary reads it.
+ *
+ * A record whose first read failed says so in the pill's place and beside
+ * it, with Try again, rather than reading Loading for a read nobody is making.
  */
 export function RecordPaneChrome({
   pillTone,
@@ -55,9 +100,12 @@ export function RecordPaneChrome({
   middle,
   pin,
   startInFlight = false,
+  failures = 0,
 }: {
   pillTone: RecordPillTone;
   reading: TaskStatusReading | null;
+  /** How many times the record's read failed since it last answered; said only while `reading` is null. */
+  failures?: number;
   /** The reason is a start in flight's (`recordStartOf`), drawn plain rather than quiet. */
   startInFlight?: boolean;
   taskKey: string | null;
@@ -77,6 +125,7 @@ export function RecordPaneChrome({
   const keyCut = useCutWords(taskKey ?? undefined);
   // The find field stands where the status reason and the key were while it is open.
   const findField = useCardFindField();
+  const unread = reading === null && failures > 0;
   const heading = (
     <>
       <div
@@ -117,7 +166,7 @@ export function RecordPaneChrome({
         >
           <Badge tone={pillTone} dot={false}>
             {reading && <TaskStatusMark reading={reading} nativeTitle={false} />}
-            {reading?.word ?? m.cardRecordLoading()}
+            {reading?.word ?? (unread ? m.cardRecordNotLoaded() : m.cardRecordLoading())}
           </Badge>
         </span>
         {findField}
@@ -134,6 +183,17 @@ export function RecordPaneChrome({
           >
             {reading.reason}
           </span>
+        )}
+        {!findField && unread && (
+          <>
+            <span
+              data-record-unread=""
+              style={{ color: "var(--fg-2)", fontSize: "var(--text-sm)", minWidth: 0 }}
+            >
+              {m.recordUnreadable()}
+            </span>
+            <ReadAgain failures={failures} />
+          </>
         )}
         {!findField && taskKey && (
           <span data-record-key="" {...keyCut} style={{ ...keyText, flex: 1 }}>
@@ -199,7 +259,7 @@ export function RecordPaneChrome({
  */
 export type RecordCloseDone = {
   offered: boolean;
-  close: () => Promise<{ ok: boolean; text: string }>;
+  close: () => Promise<{ ok: boolean; text: string; said?: Said }>;
 };
 
 /**
@@ -214,7 +274,7 @@ export type RecordMove = {
   movable?: true;
   computerMove?: ComputerMoveView;
   options: () => Promise<MoveOptions>;
-  move: (to: string | null, leaveBehind?: boolean) => Promise<{ ok: boolean; text: string }>;
+  move: (to: string | null, leaveBehind?: boolean) => Promise<MoveAnswer>;
 };
 
 /**
@@ -241,50 +301,73 @@ export type RecordMove = {
  * takes the end slot and focus, the confirm sentence says what the close
  * does to the work, and a primary Close as done takes the next slot. The
  * record stays, and reads Done once the close is accepted.
+ *
+ * Start now on a task that waits for a computer with room asks once too,
+ * naming that computer and what it is short of, with Cancel in the next slot
+ * it was pressed in and its confirm in the end slot (docs/task-board.md,
+ * "Start now on a task that waits for room").
  */
 export function RecordPaneFooter({
   bar,
   effects,
+  questions,
   taskId,
   taskKey,
+  doneCloses,
   revision,
   notice,
+  startNow,
   onRun,
   onShowCard,
   move,
   closeDone,
   modelSwitch,
+  effortSwitch,
 }: {
   bar: RecordBar | null;
   effects: DropEffects | null;
+  /** The cards a drop takes down unanswered. */
+  questions?: TaskDetail["openQuestions"];
   /** Its task: the one key a refusal names that stays text (FI3-1271). */
   taskId: string;
   taskKey: string;
+  /** Whether Done closes the task; its hint promises a close only then. */
+  doneCloses?: boolean;
   /** Changes whenever the record does: a pending click clears on it. */
   revision: unknown;
   /** Why its last start did not happen, said between the slots at rest, beside Try again. */
   notice?: string;
+  /** Where Start now would start a task that waits for room, and what that computer is short of. */
+  startNow?: RoomStart;
   onRun: (op: TaskLifecycleOp, review?: DropTaskReview) => Promise<unknown>;
   onShowCard: () => void;
   move?: RecordMove;
   closeDone?: RecordCloseDone;
   /** A switch to another model that waits for the turn to end, or runs. */
   modelSwitch?: RecordModelSwitch;
+  /** A change of effort that waits for the turn to end, or reopens the conversation now. */
+  effortSwitch?: RecordEffortSwitch;
 }) {
-  const [confirming, setConfirming] = useState<"drop" | "close-done" | null>(null);
+  const [confirming, setConfirming] = useState<"drop" | "close-done" | "start-anyway" | null>(null);
   const [closingDone, setClosingDone] = useState(false);
   const [pending, setPending] = useState<TaskLifecycleOp | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  /**
+   * What the last press was refused with, and the slots it was pressed at: a press moves them
+   * and its refusal moves them back, in either order beside its answer.
+   */
+  const [refusal, setRefusal] = useState<{ words: string; slots: string } | null>(null);
   /** Move to a computer's picker, while it is open: every other computer, and the one chosen. */
   const [picking, setPicking] = useState<MoveDestination[] | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   /** What stays behind on a computer out of reach, while the picker is open for a move off it. */
-  const [leftBehind, setLeftBehind] = useState<string | null>(null);
+  const [leftBehind, setLeftBehind] = useState<MoveSentence | null>(null);
   const [moving, setMoving] = useState<"open" | "move" | "cancel" | "without" | null>(null);
   const moveKeys = useCommandKeys("task.move-computer");
   const doneKeys = useCommandKeys("cards.done");
   const closeDoneKeys = useCommandKeys("task.close-done");
-  const reviewKey = effects ? JSON.stringify(effects) : "";
+  const hereAs = useHereAs();
+  const sentence = useMoveSentence();
+  const slots = JSON.stringify([taskKey, bar?.end, bar?.next, closeDone?.offered, effects]);
 
   // A new reading of the record settles whatever was in flight.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the trigger.
@@ -292,15 +375,20 @@ export function RecordPaneFooter({
     setPending(null);
     setClosingDone(false);
   }, [revision]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the slots, task and reviewed effects are the triggers.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the slots, with the task and reviewed effects in them, are the trigger.
   useEffect(() => {
     setConfirming((asked) => (asked === "drop" ? null : asked));
-    setError(null);
-  }, [bar?.end, bar?.next, taskKey, reviewKey]);
+    setRefusal((said) => (said?.slots === slots ? said : null));
+  }, [slots]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the offer and the task are the triggers.
   useEffect(() => {
     setConfirming((asked) => (asked === "close-done" ? null : asked));
   }, [closeDone?.offered, taskKey]);
+  // The ask names one computer and one shortage: another, or none, asks anew.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the served start and the task are the triggers.
+  useEffect(() => {
+    setConfirming((asked) => (asked === "start-anyway" ? null : asked));
+  }, [startNow?.computer, startNow?.short, taskKey]);
   // A move that started, or a task that may no longer move, closes the picker.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the move's state and the task are the triggers.
   useEffect(() => {
@@ -311,6 +399,8 @@ export function RecordPaneFooter({
   }, [move?.movable, move?.computerMove?.state, taskKey]);
 
   const offersDone = closeDone?.offered === true;
+  const error = refusal?.slots === slots ? refusal.words : null;
+  const setError = (words: string | null) => setRefusal(words === null ? null : { words, slots });
   if (!bar || (!bar.end && !bar.next && !offersDone)) return null;
   const end = bar.end;
 
@@ -353,7 +443,7 @@ export function RecordPaneFooter({
         setConfirming(null);
         if (!done.ok) {
           setClosingDone(false);
-          setError(done.text);
+          setError(wordedLine(done));
         }
       })
       .catch((caught: unknown) => {
@@ -371,10 +461,12 @@ export function RecordPaneFooter({
       .options()
       .then((options) => {
         setMoving(null);
-        if (!options.ok) setError(options.text);
+        if (!options.ok) setError(sentence(options));
         else {
           setPicking(options.destinations);
-          setLeftBehind(options.leftBehind ?? null);
+          setLeftBehind(
+            options.leftBehind ? { text: options.leftBehind, said: options.leftBehindSaid } : null,
+          );
           setChosen(null);
         }
       })
@@ -391,7 +483,7 @@ export function RecordPaneFooter({
       .move(to, leaveBehind)
       .then((done) => {
         setMoving(null);
-        if (!done.ok) setError(done.text);
+        if (!done.ok) setError(sentence(done));
         else {
           setPicking(null);
           setChosen(null);
@@ -406,15 +498,19 @@ export function RecordPaneFooter({
 
   const askingDone = confirming === "close-done" && offersDone;
   const asking = confirming === "drop" && end !== null;
-  const choosing = !asking && !askingDone && picking !== null;
-  let confirmLine = "";
+  const askingRoom =
+    confirming === "start-anyway" && bar.next === "start-anyway" && startNow !== undefined;
+  const choosing = !asking && !askingDone && !askingRoom && picking !== null;
+  let confirmLine: React.ReactNode = "";
   if (askingDone) confirmLine = closeDoneConfirm(taskKey);
-  else if (asking) confirmLine = dropQuestionOf(taskKey, end, effects);
+  else if (asking)
+    confirmLine = <NamedLines lines={dropQuestionOf(taskKey, end, effects, questions)} scroll />;
+  else if (askingRoom) confirmLine = startAnywayAsk(startNow);
 
   let endButton: React.ReactNode = null;
   let nextButton: React.ReactNode = null;
   let doneButton: React.ReactNode = null;
-  let between: React.ReactNode = confirmLine;
+  let between = confirmLine;
   if (askingDone) {
     // Its own key: the end slot's Drop task must not be reused, or autoFocus never runs.
     endButton = (
@@ -436,7 +532,34 @@ export function RecordPaneFooter({
         disabled={closingDone}
         onClick={confirmDone}
       >
-        {CLOSE_DONE_LABEL}
+        {closeDoneLabel()}
+      </Button>
+    );
+  } else if (askingRoom) {
+    // Start now was pressed in the next slot, so Cancel takes that spot: a second
+    // click there cancels, and never starts the task before its ask is read.
+    endButton = (
+      <Button
+        key="start-anyway-confirm"
+        variant="primary"
+        data-record-start-anyway-confirm=""
+        pending={pending === "start-anyway"}
+        disabled={busy}
+        onClick={() => run("start-anyway")}
+      >
+        {RECORD_NEXT_LABELS["start-anyway"]}
+      </Button>
+    );
+    // Its own key, as Close as done's Cancel: focus moves here off the pressed Start now.
+    nextButton = (
+      <Button
+        key="start-anyway-cancel"
+        variant="secondary"
+        autoFocus
+        disabled={busy}
+        onClick={() => setConfirming(null)}
+      >
+        {m.recordDropCancel()}
       </Button>
     );
   } else if (choosing) {
@@ -467,7 +590,7 @@ export function RecordPaneFooter({
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
         {picker}
         <span data-record-move-left-behind="" style={{ color: "var(--warn)" }}>
-          {leftBehind}
+          {sentence(leftBehind)}
         </span>
       </div>
     ) : (
@@ -562,13 +685,16 @@ export function RecordPaneFooter({
     if (move?.computerMove)
       between = move.computerMove.leftBehind ? (
         <>
-          {computerMoveLine(move.computerMove)}{" "}
+          {hereAs(computerMoveLine(move.computerMove))}{" "}
           <span data-record-move-left-behind="" style={{ color: "var(--warn)" }}>
-            {move.computerMove.leftBehind}
+            {sentence({
+              text: move.computerMove.leftBehind,
+              said: move.computerMove.leftBehindSaid,
+            })}
           </span>
         </>
       ) : (
-        computerMoveLine(move.computerMove)
+        hereAs(computerMoveLine(move.computerMove))
       );
     else if (notice)
       between = (
@@ -591,7 +717,7 @@ export function RecordPaneFooter({
             setConfirming("close-done");
           }}
         >
-          {CLOSE_DONE_LABEL}
+          {closeDoneLabel()}
         </Button>
       );
     if (bar.next === "show-card") {
@@ -607,7 +733,7 @@ export function RecordPaneFooter({
           pending={pending === "answer-done"}
           data-answer-done-control=""
           {...doneKeys}
-          note={answerDoneRest(taskKey)}
+          note={doneCloses ? answerDoneRest(taskKey) : undefined}
           onClick={() => run("answer-done")}
         >
           {RECORD_NEXT_LABELS["answer-done"]}
@@ -619,9 +745,22 @@ export function RecordPaneFooter({
           {RECORD_NEXT_LABELS.starting}
         </Button>
       );
+    } else if (bar.next === "start-anyway") {
+      nextButton = (
+        <Button
+          variant="primary"
+          disabled={busy}
+          onClick={() => {
+            setError(null);
+            setConfirming("start-anyway");
+          }}
+        >
+          {RECORD_NEXT_LABELS["start-anyway"]}
+        </Button>
+      );
     } else if (bar.next) {
       const op: TaskLifecycleOp =
-        bar.next === "start" || bar.next === "try-again"
+        bar.next === "start" || bar.next === "try-again" || bar.next === "reopen-plan"
           ? "start-task"
           : bar.next === "start-again"
             ? "start-again"
@@ -641,7 +780,9 @@ export function RecordPaneFooter({
 
   return (
     <div
-      data-record-footer={asking || askingDone ? "confirm" : choosing ? "move" : "bar"}
+      data-record-footer={
+        asking || askingDone || askingRoom ? "confirm" : choosing ? "move" : "bar"
+      }
       data-record-end={end ?? "none"}
       data-record-next={bar.next ?? "none"}
       style={{
@@ -667,7 +808,8 @@ export function RecordPaneFooter({
         <div
           {...(asking ? { "data-record-confirm": end } : {})}
           {...(askingDone ? { "data-record-confirm": "close-done" } : {})}
-          {...(!asking && !askingDone && !choosing && move?.computerMove
+          {...(askingRoom ? { "data-record-confirm": "start-anyway" } : {})}
+          {...(!asking && !askingDone && !askingRoom && !choosing && move?.computerMove
             ? { "data-record-move": move.computerMove.state }
             : {})}
           style={{
@@ -694,13 +836,31 @@ export function RecordPaneFooter({
           <KeyedText text={error} own={taskId} />
         </p>
       )}
-      {/* A switch to another model has its own line under the slots, beside
-          whatever a move to another computer says between them. */}
-      {modelSwitch && !asking && !askingDone && !choosing && (
+      {/* A switch to another model, and a change of effort, each have their
+          own line under the slots, beside whatever a move to another computer
+          says between them. */}
+      {modelSwitch && !asking && !askingDone && !askingRoom && !choosing && (
         <ModelSwitchLine change={modelSwitch} />
+      )}
+      {effortSwitch && !asking && !askingDone && !askingRoom && !choosing && (
+        <EffortSwitchLine change={effortSwitch} />
       )}
     </div>
   );
+}
+
+/** A sentence of a move as the first mate's computer sends it: its English, and the fact it was worded from. */
+type MoveSentence = { text: string; said?: Said | undefined };
+
+/**
+ * Words a move's sentence for this window; one without a fact, or with one
+ * this build cannot word, stays as sent. A reason that says this computer in
+ * its own words, rather than in a blank, is named once it is worded.
+ */
+function useMoveSentence(): (line: MoveSentence) => string {
+  const saidAs = useSaidAs();
+  const hereAs = useHereAs();
+  return ({ text, said }) => (said && hereAs(saidAs(said))) || text;
 }
 
 /**
@@ -723,6 +883,8 @@ function MovePicker({
   onChoose: (id: string) => void;
 }) {
   const group = useRef<HTMLDivElement>(null);
+  const firstMateName = useFirstMateName();
+  const sentence = useMoveSentence();
   const takers = destinations.filter((destination) => !destination.unavailable);
   const first = takers[0]?.id ?? destinations[0]?.id;
   // Focus goes to the chosen computer, else the first that can take the task.
@@ -752,7 +914,7 @@ function MovePicker({
     <div
       ref={group}
       role="radiogroup"
-      aria-label={`${MOVE_LABELS.to} ${taskKey}`}
+      aria-label={m.recordMoveTaskTo({ key: taskKey })}
       onKeyDown={onKeyDown}
       style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-2)" }}
     >
@@ -771,7 +933,14 @@ function MovePicker({
             data-record-move-to={destination.id}
             disabled={disabled}
             off={destination.unavailable !== undefined}
-            {...(destination.unavailable ? { note: destination.unavailable } : {})}
+            {...(destination.unavailable
+              ? {
+                  note: sentence({
+                    text: destination.unavailable,
+                    said: destination.unavailableSaid,
+                  }),
+                }
+              : {})}
             onClick={() => onChoose(destination.id)}
             style={
               selected
@@ -779,7 +948,7 @@ function MovePicker({
                 : undefined
             }
           >
-            {destination.name}
+            {moveDestinationName(destination.name, firstMateName)}
           </Button>
         );
       })}

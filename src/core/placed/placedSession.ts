@@ -6,6 +6,7 @@ import { HERE } from "@shared/deviceNames";
 import type { HookRun } from "@shared/hooks";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { Reasoning } from "@shared/reasoning";
+import type { SkippedProjectFile } from "@shared/skippedProjectFiles";
 import type {
   PlacedEvent,
   PlacedRosterTask,
@@ -18,6 +19,7 @@ import { DeviceOutOfReachError } from "../connection/connection";
 import { orderFrameBytes } from "../connection/orderFrame";
 import { crewmateResume } from "../orchestrator/crewSession";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
+import { noSpaceError } from "../session/noSpace";
 import {
   type ControlProfile,
   type ModelSession,
@@ -31,7 +33,8 @@ import {
   type ThinkingLevel,
 } from "../session/session";
 import type { CrewmateToolDelegate } from "../session/tools";
-import { UseOnRefusal } from "./crewMachines";
+import { KeptUntilBack, UseOnRefusal } from "./crewMachines";
+import { nextMark } from "./placedState";
 
 /**
  * The home's stand-in for a crewmate's conversation held on a computer that
@@ -71,11 +74,17 @@ export type PlacedSessionLink = {
    * that lists `personal-hooks.md`; undefined for one that does not.
    */
   hooks?(): HookRun[] | undefined;
+  /** Hears what the conversation there opened without (`SessionSpec.projectFilesSkipped`). */
+  projectFilesSkipped?(files: readonly SkippedProjectFile[]): void;
+  /** Hears why the conversation there opened without its runbook skills (`SessionSpec.runbookSkillsUnstaged`). */
+  runbookSkillsUnstaged?(reason: string): void;
   inReach(): boolean;
   /** The computer lists the idle form of the detach order (`idle-let-go.md`). */
   takesIdleLetGo(): boolean;
   /** The computer lists the steer order's `first` (`steer-first.md`). */
   takesFirstSteer(): boolean;
+  /** The computer lists the order that moves waiting commands (`background-commands.md`). */
+  takesBackgroundCommands(): boolean;
   /** Brings the record's copy home up to the computer's. */
   copy(): Promise<void>;
   /** What a turn the computer quit in the middle of failed with, in the person's words. */
@@ -152,15 +161,29 @@ export class PlacedSession implements ModelSession {
   /**
    * The turn the computer runs now, whether this session started it, and
    * whether its start event was taken here yet (`seen`); a prompt's answer
-   * can name its turn before that event arrives.
+   * can name its turn before that event arrives, and `answered` is when it
+   * came (`nextMark`).
    */
-  private running: { turn: number; orderId: string; adopted: boolean; seen: boolean } | undefined;
-  /** A client continuation, or a replayed report whose prompt's start is before the kept checkpoint. */
-  private continuing: "client" | "report" | undefined;
+  private running:
+    | { turn: number; orderId: string; adopted: boolean; seen: boolean; answered?: number }
+    | undefined;
+  /**
+   * A client continuation, a replayed report whose prompt's start is before the kept checkpoint,
+   * or work an open found there with no turn named (`found`): a continuation, or a prompt's turn
+   * whose start is still on its way and then stands for it (`started`).
+   */
+  private continuing: "client" | "report" | "found" | undefined;
   /** The newest turn that ended there. */
   private lastEnded = 0;
   private undelivered: string[] = [];
   private heardFailure: string | undefined;
+  /**
+   * A turn's closing words taken while this session follows no turn: the
+   * home kept its place past that turn's start, then restarted, so the turn
+   * is first known at its end (`ended`). Said once that end starts it, since
+   * the start empties what the turn said so far.
+   */
+  private closedUnfollowed: Extract<SessionEvent, { type: "turn_closed" }> | undefined;
   private unreadPrompt = false;
   /** Orders the computer could not be reached for, asked again in order once it is back. */
   private waiting: Waiting[] = [];
@@ -175,6 +198,7 @@ export class PlacedSession implements ModelSession {
     opened: PlacedState,
   ) {
     this.state = opened;
+    this.saySkipped(undefined, undefined);
     this.sessionId = opened.sessionId;
     this.renewal = opened.renewal;
     this.retired = new Promise((resolve) => {
@@ -220,6 +244,24 @@ export class PlacedSession implements ModelSession {
   /** The version of the home's personal set the conversation read there, when it read one. */
   personalVersion(): PlacedState["personal"] {
     return this.state.personal;
+  }
+
+  private hold(state: PlacedState): void {
+    const { skippedProjectFiles, runbookSkillsUnstaged } = this.state;
+    this.state = state;
+    this.saySkipped(skippedProjectFiles, runbookSkillsUnstaged);
+  }
+
+  /** Says what the conversation there opened without, once each time the list or reason changes. */
+  private saySkipped(
+    before: PlacedState["skippedProjectFiles"],
+    unstagedBefore: PlacedState["runbookSkillsUnstaged"],
+  ): void {
+    const files = this.state.skippedProjectFiles;
+    if (files?.length && JSON.stringify(files) !== JSON.stringify(before))
+      this.link.projectFilesSkipped?.(files);
+    const reason = this.state.runbookSkillsUnstaged;
+    if (reason && reason !== unstagedBefore) this.link.runbookSkillsUnstaged?.(reason);
   }
 
   /**
@@ -279,12 +321,16 @@ export class PlacedSession implements ModelSession {
             resolve(undefined);
             return;
           }
-          if (!this.running) this.running = { turn, orderId, adopted: false, seen: false };
+          if (!this.running)
+            this.running = { turn, orderId, adopted: false, seen: false, answered: nextMark() };
         },
         (error: unknown) => {
           if (this.prompts.get(orderId) !== asked) return;
           this.prompts.delete(orderId);
-          reject(error instanceof Error ? error : new Error(String(error)));
+          // Refused with no turn begun there: no model read it, so a close hands its rows back.
+          this.unreadPrompt = asked.turn === undefined;
+          const refused = error instanceof Error ? error : new Error(String(error));
+          reject(noSpaceError(refused.message) ?? refused);
         },
       );
     });
@@ -335,19 +381,53 @@ export class PlacedSession implements ModelSession {
       images,
       undefined,
     );
-    const asked = this.send("inf:session:steer", [
-      { ...args, ...(first ? { first: true as const } : {}) },
-    ]).then(({ delivered }) => {
+    let keep = () => {};
+    const keeping = new Promise<"kept">((resolve) => {
+      keep = () => resolve("kept");
+    });
+    const asked = this.send(
+      "inf:session:steer",
+      [{ ...args, ...(first ? { first: true as const } : {}) }],
+      keep,
+    ).then(({ delivered }) => {
       // No turn ran there to take them: the words are left over, newest
       // last, and the turn's end here gives them back.
       if (!delivered) this.undelivered.push(text);
     });
     this.steering.add(asked);
+    let kept: boolean;
     try {
-      await asked;
-    } finally {
+      kept = (await Promise.race([asked, keeping])) === "kept";
+    } catch (error) {
       this.steering.delete(asked);
+      throw error;
     }
+    if (!kept) {
+      this.steering.delete(asked);
+      return;
+    }
+    // The turn's end waits for a kept steer too, so its words are not lost to that end.
+    void asked
+      .catch(() => {
+        // Refused once back, after its caller stopped waiting: the turn's end gives the words back.
+        if (!this.disposed) this.undelivered.push(text);
+      })
+      .finally(() => this.steering.delete(asked));
+    throw new KeptUntilBack(this.link.task);
+  }
+
+  /**
+   * Its own order rather than a part of the steer's: the wake says whether a
+   * command moved, and its words are recorded before they are sent.
+   */
+  async backgroundCommands(): Promise<boolean> {
+    if (this.disposed || !this.link.inReach() || !this.link.takesBackgroundCommands()) return false;
+    const answer = await this.link
+      .order("inf:session:background", [
+        { orderId: `background:${randomUUID()}`, task: this.link.task },
+      ])
+      .catch(() => undefined);
+    return answer?.moved === true;
   }
 
   hasUnreadPrompt(): boolean {
@@ -377,20 +457,29 @@ export class PlacedSession implements ModelSession {
   async abort(failure?: string): Promise<void> {
     if (this.disposed) return;
     const promptOrderId = this.running?.orderId ?? this.prompts.keys().next().value;
-    const asked = this.send("inf:session:abort", [
-      {
-        orderId: `abort:${randomUUID()}`,
-        task: this.link.task,
-        ...(failure ? { failure } : {}),
-        ...(promptOrderId ? { promptOrderId } : {}),
-      },
-    ]);
-    // Out of reach, it goes once the computer is back; nothing here waits for that.
-    if (!this.link.inReach()) {
-      void asked.catch(() => undefined);
-      return;
-    }
-    const { promptUnread } = await asked;
+    let keep = () => {};
+    const keeping = new Promise<undefined>((resolve) => {
+      keep = () => resolve(undefined);
+    });
+    const asked = this.send(
+      "inf:session:abort",
+      [
+        {
+          orderId: `abort:${randomUUID()}`,
+          task: this.link.task,
+          ...(failure ? { failure } : {}),
+          ...(promptOrderId ? { promptOrderId } : {}),
+        },
+      ],
+      keep,
+    );
+    void asked.catch(() => undefined);
+    // Out of reach, it goes once the computer is back; nothing here waits for that, also when
+    // the computer is found out of reach only after the stop was asked.
+    if (!this.link.inReach()) return;
+    const answer = await Promise.race([asked, keeping]);
+    if (!answer) return;
+    const { promptUnread } = answer;
     if (promptUnread !== undefined) {
       this.unreadPrompt = promptUnread;
       if (promptOrderId) {
@@ -422,7 +511,7 @@ export class PlacedSession implements ModelSession {
     return answer?.letGo === true;
   }
 
-  dispose(): void {
+  dispose(why?: "move"): void {
     if (this.disposed) return;
     this.disposed = true;
     this.listeners.clear();
@@ -435,7 +524,7 @@ export class PlacedSession implements ModelSession {
     // Idle there, its client lets go too, and the record's copy takes its
     // last words. The computer reads its live session for that: a turn in
     // progress or carried on by itself is never stopped.
-    void this.detachThere()
+    void this.detachThere(why === "move")
       .then(() => (this.link.inReach() ? this.link.copy() : undefined))
       .catch(() => undefined)
       .finally(() => this.retire());
@@ -456,6 +545,10 @@ export class PlacedSession implements ModelSession {
         return;
       case "turn_ended":
         await this.ended(event);
+        return;
+      case "turn_closed":
+        if (this.isStreaming()) this.emit(event);
+        else this.closedUnfollowed = event;
         return;
       case "input_read":
         for (const asked of this.prompts.values())
@@ -525,7 +618,7 @@ export class PlacedSession implements ModelSession {
    * an open's is (`takeRenewal`).
    */
   reopened(state: PlacedState): void {
-    this.state = state;
+    this.hold(state);
     this.renewal = state.renewal;
   }
 
@@ -542,12 +635,12 @@ export class PlacedSession implements ModelSession {
    * carried-on turn is read only from a row no event taken here has passed
    * (`current`), since its end has no turn number to compare.
    */
-  adopt(entry: PlacedRosterTask, current: boolean): void {
-    if (entry.state) this.state = entry.state;
+  adopt(entry: Partial<PlacedRosterTask>, current: boolean): void {
+    if (entry.state) this.hold(entry.state);
     const running = entry.running;
     if (!running) {
       if (current && entry.state?.streaming && !this.isStreaming()) {
-        this.continuing = "client";
+        this.continuing = "found";
         this.emit({ type: "continuation_started" });
       }
       return;
@@ -562,11 +655,18 @@ export class PlacedSession implements ModelSession {
    * holds as running there, which began by an event taken here, ended out of
    * sight. It ends as interrupted. A prompt not started there yet is left to
    * its own answer.
+   *
+   * An answer that found the home's place an earlier conversation's says
+   * when it was asked (`askedAfter`): the events of a turn whose prompt was
+   * answered before then may have been taken as that place's and dropped
+   * (INF-14979), so that turn ended out of sight too.
    */
-  async endedThere(): Promise<void> {
+  async endedThere(askedAfter?: number): Promise<void> {
     const running = this.running;
     const continuing = this.continuing;
-    if (running?.seen) {
+    const answeredBefore =
+      askedAfter !== undefined && running?.answered !== undefined && running.answered < askedAfter;
+    if (running?.seen || answeredBefore) {
       await this.ended(
         { type: "turn_ended", turn: running.turn, outcome: "interrupted", undelivered: [] },
         true,
@@ -614,7 +714,11 @@ export class PlacedSession implements ModelSession {
       return;
     }
     this.running = { turn, orderId, adopted: true, seen: true };
+    if (this.continuing === "found") this.continuing = undefined;
     this.emit({ type: "continuation_started", order: orderId });
+    const closed = this.closedUnfollowed;
+    this.closedUnfollowed = undefined;
+    if (closed) this.emit(closed);
   }
 
   private async ended(
@@ -624,10 +728,11 @@ export class PlacedSession implements ModelSession {
     // A bare interruption leaves stranded rows to catch-up, not the provider retry lane.
     if (event.orderId && !this.running && (event.outcome !== "interrupted" || event.failure))
       this.started(event.turn, event.orderId);
+    this.closedUnfollowed = undefined;
     const knownFailure = event.failure?.error ?? this.heardFailure;
     if (event.failure && this.heardFailure !== event.failure.error) this.emit(event.failure);
     this.heardFailure = undefined;
-    if (event.state) this.state = event.state;
+    if (event.state) this.hold(event.state);
     // What the turn there never took in, then the steers that came after it ended.
     this.undelivered = [...event.undelivered, ...this.undelivered];
     this.lastEnded = Math.max(this.lastEnded, event.turn);
@@ -655,7 +760,7 @@ export class PlacedSession implements ModelSession {
             ? new UseOnRefusal(this.link.task)
             : event.unstarted
               ? new StoppedBeforeStartError()
-              : new Error(error),
+              : (noSpaceError(error) ?? new Error(error)),
         );
         return;
       }
@@ -707,13 +812,18 @@ export class PlacedSession implements ModelSession {
     for (const listener of [...this.listeners]) listener(event);
   }
 
-  /** One order, which waits for the computer to be back when it is out of reach. */
+  /**
+   * One order, which waits for the computer to be back when it is out of reach; `kept` hears
+   * when it starts waiting, so a caller need not wait as long.
+   */
   private send<C extends WorkOrderChannel>(
     channel: C,
     args: unknown,
+    kept?: () => void,
   ): Promise<WorkOrderResponse<C>> {
     return this.link.order(channel, args).catch((error: unknown) => {
       if (!(error instanceof DeviceOutOfReachError) || this.disposed) throw error;
+      kept?.();
       return new Promise<WorkOrderResponse<C>>((resolve, reject) => {
         this.waiting.push({
           channel,
@@ -725,10 +835,16 @@ export class PlacedSession implements ModelSession {
     });
   }
 
-  private detachThere(): Promise<void> {
+  private detachThere(moved: boolean): Promise<void> {
     if (!this.link.inReach()) return Promise.resolve();
     return this.link
-      .order("inf:session:detach", [{ orderId: `detach:${randomUUID()}`, task: this.link.task }])
+      .order("inf:session:detach", [
+        {
+          orderId: `detach:${randomUUID()}`,
+          task: this.link.task,
+          ...(moved ? { moved: true as const } : {}),
+        },
+      ])
       .then(
         () => undefined,
         () => undefined,

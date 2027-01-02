@@ -1,10 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
 import {
+  COST_MIN_TASKS,
+  COST_WINDOW_DAYS,
   type CostSelection,
   costDayEnds,
   costSeries,
@@ -77,6 +79,25 @@ test("Usage shows the recorded model usage and keeps the chosen unit, all from t
       for (const model of models) await expect(usage.model(model.id)).toBeVisible();
     });
 
+    // INF-17677, candidate 24: one total leads, and Cost per task is one line until enough tasks finish.
+    await test.step("the period's total leads, the models follow, and Cost per task is one line", async () => {
+      const size = (readout: string) =>
+        usage.section
+          .locator(`[data-usage-readout="${readout}"]`)
+          .evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
+      expect(await size("usage")).toBeGreaterThan(2 * (await size("finished")));
+      expect(await size("usage")).toBeGreaterThan(2 * (await size("models")));
+      await expect(usage.costEmpty).toHaveText(
+        m.settingsUsageCostWaits({
+          tasks: String(COST_MIN_TASKS),
+          days: String(COST_WINDOW_DAYS),
+        }),
+      );
+      await expect(usage.costReadout("now")).toHaveCount(0);
+      const top = async (part: Locator) => (await part.boundingBox())?.y ?? Number.NaN;
+      expect(await top(usage.models.first())).toBeLessThan(await top(usage.cost));
+    });
+
     await test.step("the arrows switch every amount to tokens, and the core keeps it", async () => {
       await page.keyboard.press("ArrowLeft");
       await expect(usage.unit("tokens")).toBeChecked();
@@ -89,13 +110,13 @@ test("Usage shows the recorded model usage and keeps the chosen unit, all from t
         .toBe("tokens");
     });
 
-    await test.step("Tab reaches the period and the work, and typing picks one", async () => {
-      await page.keyboard.press("Tab");
-      await typeInto(usage.period, "All");
-      await expect(usage.period).toHaveValue("all");
-      await page.keyboard.press("Tab");
+    await test.step("Shift+Tab reaches the work and the period on the unit's line, and typing picks one", async () => {
+      await page.keyboard.press("Shift+Tab");
       await typeInto(usage.scope, "First mate");
       await expect(usage.scope).toHaveValue("firstmate");
+      await page.keyboard.press("Shift+Tab");
+      await typeInto(usage.period, "All");
+      await expect(usage.period).toHaveValue("all");
       const { models } = await usageSummary(page, { period: "all", scope: "firstmate" });
       await expect(usage.models).toHaveCount(models.length);
     });
@@ -268,7 +289,8 @@ test("Usage groups where it went by project and lists recent tasks ten at a time
     await test.step("a new period starts the list over at ten", async () => {
       await runFromSearch(app, page, "settings.usage");
       await expect(usage.unit("tokens")).toBeFocused();
-      await page.keyboard.press("Tab");
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Shift+Tab");
       await typeInto(usage.period, "All");
       await expect(usage.period).toHaveValue("all");
       await expect(usage.tasks).toHaveCount(USAGE_TASK_PAGE);
@@ -468,12 +490,13 @@ test("Wrapped draws the crew's numbers, swaps them on the picture and saves the 
   try {
     const { app, page } = launched;
     const wrapped = wrappedView(page);
-    const read = await usageWrapped(page, { period: "year" });
+    const year = await usageWrapped(page, { period: "year" });
+    const read = await usageWrapped(page, { period: "30d" });
     const present = presentNumbers(read);
-    const shownAs = (look: WrappedLook, order: readonly WrappedNumber[]) =>
+    const shownAs = (look: WrappedLook, order: readonly WrappedNumber[], has = present) =>
       expect(wrapped.picture).toHaveAttribute(
         "data-wrapped-shown",
-        shownNumbers(look, order, present).join(","),
+        shownNumbers(look, order, has).join(","),
       );
 
     await test.step("Open Wrapped from command search draws the plan's order, on Tiles", async () => {
@@ -482,6 +505,19 @@ test("Wrapped draws the crew's numbers, swaps them on the picture and saves the 
       await expect(wrapped.picture).toBeVisible();
       await expect(wrapped.option("look", "tiles")).toBeFocused();
       await expect(wrapped.picture).toHaveAttribute("data-wrapped-look", "tiles");
+      await expect(wrapped.option("period", "year")).toBeChecked();
+      await shownAs("tiles", WRAPPED_DEFAULTS.order, presentNumbers(year));
+      await expect(wrapped.picture).toHaveAttribute(
+        "data-wrapped-days",
+        String(drawnDays(year).length),
+      );
+    });
+
+    // This year starts over on January 1, and that day's first hour holds too little for
+    // the menus below, so they run on a period that reaches back into last year.
+    await test.step("Last 30 days draws the same order on its own days", async () => {
+      await pressKey(wrapped.option("period", "year"), "ArrowRight");
+      await expect(wrapped.option("period", "30d")).toBeChecked();
       await shownAs("tiles", WRAPPED_DEFAULTS.order);
       // The seeded five weeks are well under 100 days, so the picture draws only its own days.
       await expect(wrapped.picture).toHaveAttribute(
@@ -549,12 +585,13 @@ test("Wrapped draws the crew's numbers, swaps them on the picture and saves the 
       await expect
         .poll(() => wrapped.picture.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL()))
         .not.toBe(before);
-      const recent = await usageWrapped(page, { period: "30d" });
-      await pressKey(wrapped.option("period", "year"), "ArrowRight");
-      await expect(wrapped.option("period", "30d")).toBeChecked();
+      const everything = await usageWrapped(page, { period: "all" });
+      expect(drawnDays(everything).length).toBeGreaterThan(drawnDays(read).length);
+      await pressKey(wrapped.option("period", "30d"), "ArrowRight");
+      await expect(wrapped.option("period", "all")).toBeChecked();
       await expect(wrapped.picture).toHaveAttribute(
         "data-wrapped-days",
-        String(drawnDays(recent).length),
+        String(drawnDays(everything).length),
       );
     });
 
@@ -597,12 +634,12 @@ test("Wrapped draws the crew's numbers, swaps them on the picture and saves the 
       await expect(wrapped.picture).toBeVisible();
       await expect(wrapped.option("look", "orbit")).toBeChecked();
       await expect(wrapped.option("colors", "ember")).toBeChecked();
-      await expect(wrapped.option("period", "30d")).toBeChecked();
+      await expect(wrapped.option("period", "all")).toBeChecked();
       await expect(wrapped.name).toHaveValue("@crew");
-      const recent = presentNumbers(await usageWrapped(page, { period: "30d" }));
-      await expect(wrapped.picture).toHaveAttribute(
-        "data-wrapped-shown",
-        shownNumbers("orbit", WRAPPED_DEFAULTS.order, recent).join(","),
+      await shownAs(
+        "orbit",
+        WRAPPED_DEFAULTS.order,
+        presentNumbers(await usageWrapped(page, { period: "all" })),
       );
     });
   } finally {

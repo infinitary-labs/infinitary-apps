@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { requiredActionSchema } from "./requiredActions";
-import { outputTail, requiredActionTerminalSchema, unknownComputersRefusal } from "./terminalStep";
+import {
+  lastLines,
+  outputTail,
+  requiredActionTerminalSchema,
+  unknownComputersRefusal,
+} from "./terminalStep";
 
 // The #399 plan's declaration rules (docs/required-actions.md, "A step that
 // runs in your terminal"): a step's command, folder and version are refused
@@ -8,6 +13,8 @@ import { outputTail, requiredActionTerminalSchema, unknownComputersRefusal } fro
 // relative folder or a version without a folder is refused.
 
 const REBUILD = "cd ~/nix-config\nsudo darwin-rebuild switch --flake .#my-mac";
+/** A commit a SHA-1 repository named, as `git rev-parse HEAD` prints it. */
+const COMMIT = "b358959f89d89ecbb7e128ebc05555a8e555fe68";
 
 function refusal(terminal: unknown): string[] {
   const parsed = requiredActionTerminalSchema.safeParse(terminal);
@@ -21,7 +28,7 @@ describe("a terminal step's declaration", () => {
         command: `${REBUILD}\n\techo done`,
         on: ["this-mac"],
         folder: "/Users/sam/nix-config",
-        version: "0123456789abcdef0123456789abcdef01234567",
+        version: COMMIT,
       }),
     ).toEqual([]);
     expect(
@@ -71,11 +78,11 @@ describe("a terminal step's declaration", () => {
       refusal({
         command: "ls",
         on: ["this-mac"],
-        version: "0123456789abcdef0123456789abcdef01234567",
+        version: COMMIT,
       }),
     ).toEqual(["a version pins a folder: name the folder it must be at, or leave version out"]);
     expect(refusal({ command: "ls", on: ["this-mac"], folder: "/tmp", version: "main" })).toEqual([
-      "the version is a full 40-character commit id from git rev-parse",
+      "the version is a full commit id from git rev-parse: 40 hex characters, or 64 in a SHA-256 repository",
     ]);
   });
 
@@ -128,5 +135,16 @@ describe("the end of a run's output", () => {
     expect(tail).toHaveLength(200);
     expect(tail[0]).toBe("line 51");
     expect(tail.at(-1)).toBe("line 250");
+  });
+
+  // docs/required-actions.md, "The last run": the card shows plain text.
+  it("reads for the card as the terminal left it, with nothing that hides or reorders", () => {
+    expect(lastLines("\u001b]0;title\u0007\u001b[1;31merror\u001b[0m: no flake\r\n\r\n")).toBe(
+      "error: no flake",
+    );
+    expect(lastLines("10%\r55%\r100%\ndone\n")).toBe("100%\ndone");
+    expect(lastLines("safe\u202etxt\u200b")).toBe("safe\ufffdtxt\ufffd");
+    expect(lastLines("x".repeat(9_000))).toHaveLength(4_000);
+    expect(lastLines("\n\n")).toBe("");
   });
 });

@@ -1,5 +1,6 @@
 import { type LiveValidation, liveValidationSchema } from "@shared/liveValidation";
 import { describe, expect, it } from "vitest";
+import { readerDataAnswer, readerDataLine } from "./readerData";
 import { type ReviewBriefFacts, reviewBriefParts } from "./reviewBrief";
 import { type ReviewRead, renderReviewHandoff, reviewRead } from "./reviewHandoff";
 
@@ -226,6 +227,45 @@ describe("renderReviewHandoff", () => {
     expect(handoff(readOf(facts()), facts())).toBeUndefined();
   });
 
+  // INF-25033: each start of the app draws a reader's marks anew, so the same
+  // words come back between other marks.
+  it("serves nothing when only the marks around a reader's words were drawn again", () => {
+    // Each call draws its own fences.
+    const served = () =>
+      facts({
+        allowed: [
+          {
+            words: readerDataLine("Merge it", 1),
+            covers: readerDataLine("The harbor build", 1),
+            card: "card-harbor",
+            at: 1,
+          },
+        ],
+        validation: record({
+          permissions: [
+            {
+              ...permission("journey-a", "approved"),
+              answer: { at: 1, action: "go", label: readerDataAnswer("Merge it", 1) },
+            },
+          ],
+        }),
+        history: [
+          {
+            kind: "permission",
+            at: 1,
+            request: "journey-a",
+            requestKind: "effect",
+            scenario: "local-only-start",
+            head: HEAD,
+            state: "approved",
+            answer: readerDataLine("Merge it", 1),
+          },
+        ],
+      });
+    expect(whole(served())).not.toBe(whole(served()));
+    expect(handoff(readOf(served()), served())).toBeUndefined();
+  });
+
   it("carries only the validation entry that changed since the read, by id", () => {
     const before = facts();
     const moved = record({
@@ -312,6 +352,31 @@ describe("renderReviewHandoff", () => {
     expect(unread).toContain(`git log --oneline ${HEAD}..${NEXT}`);
   });
 
+  // INF-12199: a change moved from one batch version to another between two rounds.
+  it("reads each head of a change rebuilt on another batch version from its own version", () => {
+    const FIRST = "0f3a9c1be27d4c8895a6b7c8d9e0f1a2b3c4d5e6";
+    const SECOND = "7b1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d";
+    const now = facts({
+      headSha: NEXT,
+      onBatch: SECOND,
+      builderReport: "Rebuilt on the newer version.",
+      sinceRead: {
+        from: HEAD,
+        ancestor: false,
+        commits: [],
+        commitCount: 0,
+        paths: [],
+        pathCount: 0,
+      },
+    });
+    const text = handoff(readOf(facts({ onBatch: FIRST })), now);
+    expect(text).toContain(`git range-diff ${FIRST}..${HEAD} ${SECOND}..${NEXT} lines`);
+    expect(text).toMatch(new RegExp(`only ${HEAD} shows .* is out of scope`));
+    // INF-12199's review: a reviewer's own clone may hold neither version.
+    expect(text).toContain(`git range-diff <default>..${HEAD} <default>..${NEXT} does`);
+    expect(text).toContain(`git diff --name-only ${SECOND} ${NEXT} lists them all`);
+  });
+
   it("points at the host handoff for a report it carries, and serves one it does not", () => {
     const before = facts();
     const now = facts({ builderReport: "Answered the finding: the comment now names the source." });
@@ -320,6 +385,83 @@ describe("renderReviewHandoff", () => {
     );
     expect(handoff(readOf(before), now, true)).not.toContain(now.builderReport);
     expect(handoff(readOf(before), now, false)).toContain(now.builderReport);
+  });
+
+  it("serves the constraints and delivery note a review was started with again when they changed, and names them left out when not (#564)", () => {
+    const ask =
+      "On any card you raise, show what src/meter.ts looks like today on the default branch before the first question.";
+    const note = "The captain wants today's file on the card.";
+    const started = {
+      ...intent,
+      constraints: [{ kind: "free" as const, text: ask }],
+      deliveryNote: note,
+    };
+    const at = facts();
+    const handed = (readIntent: typeof started | typeof intent, now: ReviewBriefFacts) =>
+      renderReviewHandoff({
+        built: reviewBriefParts(started, "queue-pr", now),
+        facts: now,
+        read: reviewRead(reviewBriefParts(readIntent, "queue-pr", at), at),
+        builder: BUILDER,
+        reportCarried: true,
+      });
+    expect(handed(intent, at)).toContain(
+      `Constraints this review was started with:\n- ${ask}\nDelivery note this review was started with: ${note}`,
+    );
+    const answered = handed(
+      started,
+      facts({ builderReport: "Answered the finding: the comment now names the source." }),
+    );
+    expect(answered).not.toContain(ask);
+    expect(answered).toMatch(
+      /^Left out as unchanged since your last read: .*the constraints and delivery note this review was started with/m,
+    );
+  });
+
+  /**
+   * Formal verification, bounded check. Rule: whatever rounds came before, a
+   * reviewer who follows each handoff as written holds exactly the runbook
+   * sections the newest code round is served (INF-17678's approved plan: a
+   * runbook switched off adds nothing). Bound: every run of four rounds, each
+   * a code or a proof read with no section, one, or another.
+   */
+  it("leaves a reviewer holding only the sections the newest code round serves", () => {
+    const words = { ask: "Check the page.", other: "Check the tables." };
+    const steps = [[], [words.ask], [words.other]].flatMap((changeSections) =>
+      [false, true].map((proof) => ({ changeSections, proof })),
+    );
+    const at = ({ changeSections, proof }: (typeof steps)[number]) =>
+      facts({
+        changedFiles: ["web/App.tsx"],
+        changeSections,
+        ...(proof ? { passedHead: HEAD } : {}),
+      });
+    const taken = (text: string, before: string[]) => {
+      const kept = text.includes('an earlier "Also check this" part asked for no longer applies')
+        ? []
+        : before;
+      return [...kept, ...Object.values(words).filter((section) => text.includes(section))];
+    };
+    const wrong: string[] = [];
+    const walk = (path: typeof steps, held: string[], served: string[], read?: ReviewRead) => {
+      if (path.length > 0 && String(held) !== String(served))
+        wrong.push(`${JSON.stringify(path)}: holds ${held}`);
+      if (path.length === 4) return;
+      for (const step of steps) {
+        const now = at(step);
+        const built = reviewBriefParts(intent, "queue-pr", now);
+        expect(built.proofRead).toBe(step.proof);
+        const text = read ? (handoff(read, now) ?? "") : whole(now);
+        walk(
+          [...path, step],
+          taken(text, held),
+          step.proof ? served : step.changeSections,
+          reviewRead(built, now, read),
+        );
+      }
+    };
+    walk([], [], []);
+    expect(wrong).toEqual([]);
   });
 
   /**

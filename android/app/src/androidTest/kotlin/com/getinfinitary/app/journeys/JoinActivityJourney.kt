@@ -15,7 +15,9 @@ import org.junit.runner.RunWith
  * so once, offers Forget and Your computer from the reach line, then catches up with what changed meanwhile.
  *
  * Data: the join note, the review finding closed as the first join journey closes it, and a recorded report while away.
- * Completion: Activity shows the computer's lines newest last, and the phone catches up when it is back.
+ * Completion: Activity shows the computer's lines newest last, and the phone catches up when it is back. On an older
+ * Android version the runner passes `holdHomeSeconds`, and Home then also stays open that long with the crew drawn on its
+ * empty stage, and again after the home key: INF-21216's app joined on Android 10 and closed as Home drew the crew.
  */
 @RunWith(AndroidJUnit4::class)
 class JoinActivityJourney : Journey() {
@@ -49,7 +51,7 @@ class JoinActivityJourney : Journey() {
         home("offline")
         requireVisible(By.res("reach-line"), "The reach line says out of reach", 40000)
         cardTitle("Your phone is reading your Mac")
-        seeText("Your computer is out of reach. Nothing will be sent later.")
+        seeText("Test Mac mini is out of reach. Nothing will be sent later.")
         picture("out-of-reach")
         tap(By.res("reach-line"))
         requireVisible(By.res("computer-row"), "Settings opens at Your computer")
@@ -77,7 +79,7 @@ class JoinActivityJourney : Journey() {
         back()
         assertTrue(waitForGone(By.res("activity-summary-text")))
         // The key opens the task's record, and Back returns to Activity.
-        device.findObjects(By.res("activity-key")).last().click()
+        device.findObjects(By.res("activity-key")).last().tapWhenStill()
         requireVisible(By.res("task-record-title"), "The record opens")
         back()
         requireVisible(By.res("activity-pane"), "By.res(\"activity-pane\")")
@@ -86,6 +88,24 @@ class JoinActivityJourney : Journey() {
         val long = home("long-activity")
         requireVisible(By.textContains(long.getString("newest")), "The newest line shows with no swipe")
         tab("home")
+        argument("holdHomeSeconds")?.let { holdHome(it.toLong()) }
+    }
+
+    private fun holdHome(seconds: Long) {
+        home("empty-cards")
+        assertTrue("The stage empties", waitForGone(By.res("card-title")))
+        staysOnHome(seconds)
+        device.pressHome()
+        waitForStop()
+        bringBack()
+        reach()
+        staysOnHome(seconds)
+        picture("held-home")
+    }
+
+    private fun staysOnHome(seconds: Long) {
+        requireVisible(By.res("settings-button"), "Home shows")
+        CardNodes.staysTrue(seconds * 1000, "Home did not stay open", 1_000) { device.hasObject(By.res("settings-button")) }
     }
 
     private fun lastLine(): String? = device.findObjects(By.res("activity-text")).lastOrNull()?.text

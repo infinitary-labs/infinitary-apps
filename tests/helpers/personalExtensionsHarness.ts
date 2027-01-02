@@ -13,8 +13,10 @@ import { PanelRuntimes } from "../../src/core/panels/panelRuntimes";
 import { PanelStops } from "../../src/core/panels/panelStops";
 import { PersonalStore } from "../../src/core/personal/personalStore";
 import { forkChildProcess } from "../../src/core/sql/forkChildProcess";
-import { type AppDatabase, openInMemoryDatabase } from "../../src/core/storage/db";
+import type { AppDatabase } from "../../src/core/storage/db";
 import { TaskService } from "../../src/core/tasks/taskService";
+import { cleanupsSettled } from "../../src/core/workspace/git";
+import { freshDatabase as openInMemoryDatabase } from "./database";
 import { scratchDir } from "./scratchDirs";
 
 const PANEL_PROCESS = fileURLToPath(
@@ -22,9 +24,10 @@ const PANEL_PROCESS = fileURLToPath(
 );
 const runtimesOpen: PanelRuntimes[] = [];
 
-/** Stops every panel process a harness started. */
-export function disposeRuntimes(): void {
+/** Stops every panel process a harness started, and waits for the cleanup a turn's commit left running. */
+export async function disposeRuntimes(): Promise<void> {
   for (const runtimes of runtimesOpen.splice(0)) runtimes.disposeAll();
+  await cleanupsSettled();
 }
 
 /** Resolves once `check` holds, polled on the event loop; the test's budget bounds it. */

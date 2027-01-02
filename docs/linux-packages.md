@@ -32,10 +32,16 @@ A desktop looks for an icon only in the size folders that index lists, and none 
 Each package carries only Linux's own speech library and koffi's Linux addon, unpacked from the archive.
 The electron fuses are the Mac's (`docs/architecture.md` section 4).
 The build rebuilds no native module for Electron (`npmRebuild: false` in `electron-builder.linux.yml`).
-The one native module the app ships with a `binding.gyp`, better-sqlite3, carries Node-API builds for Linux x64 and arm64 that Electron loads as they are, and its `binding.gyp` builds nothing beside those builds.
+Two native modules the app ships have a `binding.gyp`.
+The terminals' node-pty (`docs/terminals.md`) comes without a Linux build,
+so the install compiles its Node-API addon for the chip it runs on (`scripts/ready-node-pty.ts`).
+The database's better-sqlite3 carries Node-API builds for Linux x64 and arm64 that Electron loads as they are,
+and its `binding.gyp` builds nothing beside those builds.
 So a rebuild would only download Electron's headers to build nothing, and that download fails when the network stalls for half a second.
 Its client, node-gyp, gives each of the server's IPv4 addresses a quarter of a second (Node's address-family autoselection), the IPv6 addresses fail at once on a machine with no IPv6 route, such as the PC's virtual machines, and it does not try again after a connection times out.
-`tests/linux-native-modules.test.ts` holds every production dependency with a `binding.gyp` to a Node-API build of its own for Linux x64 and arm64, since one built for a single Node's ABI would load in Node and fail in the packaged app, and checks that `electron-builder.linux.yml` keeps only the target chip's Linux glibc native files.
+`tests/linux-native-modules.test.ts` holds node-pty's addon to that install step and every other production dependency with a `binding.gyp` to a Node-API build of its own for Linux x64 and arm64,
+since one built for a single Node's ABI would load in Node and fail in the packaged app,
+and checks that `electron-builder.linux.yml` keeps only the target chip's Linux glibc native files.
 
 ## The old program path
 
@@ -75,9 +81,32 @@ A Claude crewmate's crew shell also looks in NixOS's system profile and on the s
 Nix has no way to say that one package replaces another: `nix-env` refuses to install the Infinitary package beside Firstmate 3000's, whose `firstmate-3000` command it shares, until `nix-env -e` takes the older one away.
 Omarchy is Arch with its own desktop, so it takes the Arch recipe.
 The Nix package builds against nixpkgs' own libraries with `autoPatchelfHook`, and its wrapper puts its own git on the search path.
+Its `lib/infinitary/libvulkan.so.1` links to nixpkgs' Vulkan loader in place of Electron's, so the voice helper finds the drivers NixOS keeps under `/run/opengl-driver`: the helper's graphics library opens the loader beside the executable before any search path, and Electron's looks only under `/etc/xdg` and `/usr`.
+The Nix check requires that link to resolve into the store's `vulkan-loader`.
 Its recipe takes only nixpkgs' own names as arguments and fixes its download inside the derivation: `callPackage` fills every argument nixpkgs has a name for, a defaulted one too, and nixpkgs' `src` is an alias that fails when read.
 A package file on the computer replaces the download through `overrideAttrs`, as the recipe's header shows.
 Never edit a rendered copy by hand.
+
+### Updating a Nix copy
+
+The update notice's command depends on where the running copy is installed,
+which `readNixProfile` (`src/core/update/nixProfile.ts`) reads with each offer from the manifest of the person's own profile,
+`~/.nix-profile` or `nix/profile` in the state folder.
+
+- **A profile `nix profile` manages** (it holds `manifest.json`): the command installs the new version beside the old one, then removes the old one by its store path.
+  `nix profile` replaces nothing itself, and two packages that share a file conflict at one priority.
+  So the new one takes the first priority from 4 down that no package in the profile holds, which also works where the profile already keeps two copies.
+  The old version leaves only once the new one is installed, so a failed build or a refused checksum keeps it.
+- **A profile `nix-env` manages** (it holds `manifest.nix`): `nix-env -iE` replaces the package of the same name.
+- **A Nix configuration installs it**, the system's or Home Manager's: the notice names no command, since any would install a second copy.
+  It says to replace the recipe there and rebuild (`nixConfiguration`).
+  No manifest of the person's lists such a copy, so it is known by the `infinitary` that a profile starts.
+  That is the system's profile (`/run/current-system/sw`), the account's (`/etc/profiles/per-user`) or the person's own, where Home Manager keeps its packages inside one of its own.
+- **Neither holds it**, as for a copy already updated that is still open: the notice names the version and nothing to do.
+
+The line for another computer (`docs/devices.md`, "Updating a package over the connection") runs there, since this one cannot read that computer's profile.
+Its own `sh` looks through the same two profiles for the one whose `infinitary` its manifest lists, and makes the same choice (`UPDATE_THERE`).
+Where none holds it, the line says so and changes nothing.
 
 ## Git
 
@@ -95,7 +124,16 @@ An AppImage cannot require it: its work draws on an X session's display while th
 The Ubuntu and Fedora packages own `app.infinitary.secrets.approve.policy` under `/usr/share/polkit-1/actions/`; the Arch recipe carries that file from the Ubuntu package, and the Nix package carries it under its own `share/polkit-1/actions/`.
 The Linux packager's `beforePack` hook (`packaging/linux/prepare-policy.mjs`) stages the policy with mode `0644` before either package reads it, so the checkout's permissions cannot grant group or other write access.
 Both packages install it as root; the installed-package check verifies that ownership and rejects group or other write access.
-Its active-session default is `auth_self`, never a retained authorization; inactive and other sessions receive `no`.
+Its active-session default is `auth_self`,
+never a retained authorization;
+inactive and other sessions receive `no`. polkit shows only the policy's own message,
+so it is one general line,
+"Confirm the request shown in Infinitary",
+right for every confirmation the app asks with it:
+a secret use,
+a move,
+Start over in Secrets and a takeover ([Devices](devices.md#taking-over));
+the app's own window says what the request is.
 Secrets reads that `no` without a dialog, so an install used from a remote desktop, over SSH or in a background session counts as unable to confirm ([Secrets](secrets.md), "On a computer that cannot confirm you").
 A local session with no polkit authentication agent, such as a console or a desktop that runs none, counts as unable to confirm too, since polkit has no way to ask there.
 The policy adds no password-free approval and changes no system lock behavior.
@@ -111,7 +149,14 @@ The installed-package check parses the installed policy and checks its ownership
 
 ## A secret store
 
-Secrets keeps its keys in the session's secret store (`docs/secrets.md`), and a computer with none cannot keep a secret.
+Secrets uses the session's secret store or the computer’s TPM ([Secrets](secrets.md), “Linux TPM custody”).
+The deb recommends `libtss2-esys-3.0.2-0t64 | libtss2-esys-3.0.2-0` and `libtss2-rc0t64 | libtss2-rc0`; the rpm recommends `tpm2-tss` and the Arch recipe lists it as optional.
+These libraries bring the TPM device rule on Ubuntu, not membership in `tss`, which systemd 250–255 needs unless the account already has device access.
+A newer systemd serves user credentials through its own socket.
+The restart card names the libraries when they are missing, including on AppImage and Nix installs.
+
+A session store is the only option without a usable TPM.
+It keeps the recovery copy when both are in use; a computer with no person's screen, a usable TPM and no keyring yet uses the TPM alone and keeps no copy.
 So each package names the stores its system's package manager knows, GNOME Keyring first: the Ubuntu package recommends `gnome-keyring | kwallet6 | libkf5wallet-bin | keepassxc-full | keepassxc (<< 2.7.7)`, the Fedora package carries `(gnome-keyring or kf6-kwallet or keepassxc)` as a weak dependency and suggests `gnome-keyring`, and the Arch recipe lists `gnome-keyring`, `kwallet` and `keepassxc` as optional dependencies.
 KWallet's store is `kwallet6` on Ubuntu 26.04 and Debian 13 and `libkf5wallet-bin` on Ubuntu 24.04.
 Debian splits KeePassXC from 2.7.7 into `keepassxc-full` and `keepassxc-minimal`, whose minimal build has no Secret Service, so only the full build or an older unsplit `keepassxc`, such as Ubuntu 24.04's, counts as a store.
@@ -124,7 +169,7 @@ The Nix package recommends nothing, since Nix has no such relation.
 A store that is installed but turned off, such as KeePassXC's with its Secret Service integration turned off, is still the person's to turn on.
 The installed-package check reads the Ubuntu package's `Recommends`, the Fedora package's weak dependency and suggestion and each of the Arch package's optional dependencies.
 On Ubuntu and Fedora it then installs the package with `scripts/linux-store-case.sh`, which prints the stores installed before and after, with recommended packages and weak dependencies on as a person's system has them.
-The helper refreshes the package lists first, and a list it cannot download fails the case, so an archive that does not answer is never read as a store the system does not package.
+The helper reads the package lists the check's image was filled with, and a list the fill cannot download fails the fill, so an archive that does not answer is never read as a store the system does not package.
 The check names each case's own store package for its release, and compares the package the helper put there first and both lists with the expected ones, so a store already there, one the install took away, or a missing or mislabeled record fails it.
 With no store the install must add GNOME Keyring alone, with KWallet's store or KeePassXC's full build it must add none, and with only KeePassXC's minimal build it must add GNOME Keyring; that case must run on every Ubuntu release but 24.04, which keeps KeePassXC whole.
 The no-store case is the check's own container, which the journey then runs on, and each other case runs in a throwaway container of the same image.
@@ -157,6 +202,24 @@ A computer added by its address on any other Linux system gets the AppImage, wit
 The command for another computer gets the AppImage too, so on such a computer it stops before it asks or gets anything, with the same pointer to the package and a link (`docs/devices.md`, "Joining by a command").
 Ubuntu 24.04 and 26.04 added by address get this package instead: the home installs it over SSH, so the profile loads and the sandbox stays on (`docs/devices.md`, "The Ubuntu package").
 
+## The profile over an upgrade
+
+An upgrade of the Ubuntu package leaves its AppArmor profile loaded, so the running app and its tasks keep what the profile allows them (issue #3845).
+On an upgrade, dpkg runs the old package's removal script between unpacking the new package and running its install script.
+A program already running does not get back a profile that was unloaded.
+So the removal script (`packaging/linux/scripts/after-remove.tpl`) takes the profile away only on a removal or a purge, and the install script replaces the loaded profile in place.
+
+The upgrade from 0.8.24 or older still runs that version's removal script,
+which unloads the profile its file holds and deletes the file. dpkg runs the new package's pre-install script before that one,
+so the pre-install script (`packaging/linux/scripts/before-install.sh`) copies the profile to `/etc/apparmor.d/infinitary-upgrade` and empties `/etc/apparmor.d/infinitary`.
+A file that names no profile unloads none, so the kernel keeps the profile through the whole upgrade.
+The install script then writes the profile's own file again and deletes the second one.
+In between, the system loads the second file when it starts, and the launcher takes either file for the profile.
+An upgrade dpkg gives up puts the file back, and a removal takes both.
+
+`tests/linux-profile-upgrade.test.ts` runs the package's scripts in dpkg's order, cut off at every command, and the removal script with every word dpkg and rpm start it with.
+`scripts/linux-upgrade-case.sh` upgrades the published 0.8.24 while it runs, on the Ubuntu machines of the package checks ("The checks" below).
+
 ## What the AppImage needs
 
 An AppImage carries Electron and none of the system's libraries.
@@ -183,8 +246,12 @@ There it builds with the notes job's verified catalog and the release's diagnost
 Each job takes the workflow's local actions, and the script the package check runs, from a sparse checkout of the workflow's own commit in `.release-tooling`, and runs them against the source: a stable's source is its alpha's commit, which may predate an action the workflow uses (`tests/release-workflows-linux-actions.test.ts`).
 The build reads Electron's zip from the Electron download step's cache through that checkout's reader, `.github/actions/electron-download/zips.mjs`, so electron-builder asks GitHub's release server for nothing the cache holds (`docs/testing.md`, "Downloads from GitHub's release server").
 No pull request starts it, so the package checks run once for a change rather than on each push (INF-2834).
-A task whose change edits how the packages are made requests it once, at its final version, as it requests its edited journeys (`docs/testing.md`, "What a task branch requests").
-These files make the packages: `electron-builder.yml`, `electron-builder.linux.yml`, `packaging/linux/`, `packaging/build/linux-icons/`, `scripts/check-linux-package.sh`, `scripts/linux-store-case.sh`, `scripts/apt-next-mirror.sh`, `scripts/package-check-attempts.sh`, `scripts/linux-package-sums.ts`, `.github/actions/linux-packages/`, `.github/actions/electron-download/zips.mjs`, `.github/actions/electron-builder-tools/`, `scripts/linux-recipes.ts`, `src/main/linuxStartup.ts`, `tests/installed/`, `playwright.installed.config.ts` and the workflow itself.
+A task whose change edits how the packages are made or checked requests it once,
+at its final version,
+and a status holds the change until that run passes (`docs/testing.md`,
+"What a task branch requests").
+The files that make or check them are `PACKAGE_FILES` in `scripts/linux-package-status.ts`, which the branch check reads; a file added to the build or the checks joins that list.
+An edit of `electron-builder.yml` inside its `mac` or `dmg` section alone asks for nothing.
 The build job restores the tools electron-builder downloads from GitHub's release server - the AppImage tools, 7-Zip and fpm - from the Actions cache, and keeps them there after the build, even one that failed partway (`docs/testing.md`, "Downloads from GitHub's release server").
 It keeps the packages, the two rendered recipes and `SHA256SUMS` as the run's `linux-packages` (x64) and `linux-packages-arm64` (arm64) artifacts, for one day on request and three days in a release; the workflow itself uploads them nowhere else, and only a release's upload job, once every check passed, uploads the files it checked, which its publication job fetches back and checks before switching anything.
 `SHA256SUMS` lists the packages and both recipes, and the build job also passes that list on as its `sums` output.
@@ -192,7 +259,12 @@ Each check job fetches the artifact through `.github/actions/linux-packages`, wh
 The action fetches an earlier run's artifact instead when a job names that run and a token that reads it, as the WSL computer below does.
 A copy with a missing or differing file is fetched once more, and a second damaged copy fails the job, naming each file and whether the download step stopped before it finished, rather than leaving apt or dnf to fail on a cut-short package.
 A fetch usually takes a minute or two, but one can run far slower than the same job's others, so each job gives the action ten minutes and runs it once more from the start after a try that ran out or failed.
-A release's upload job, and a rehearsal's publication job, fetch both artifacts through the same action, against the lists `linux-packages.yml` hands its caller as its `sums` and `sums_arm64` outputs, before they render or publish anything, so a cut-short download never publishes with a `SHA256SUMS` made from it.
+A release's upload job,
+which fetches both artifacts in one step with its other files and hands the action those first copies,
+and a rehearsal's publication job take both artifacts through the same action,
+against the lists `linux-packages.yml` hands its caller as its `sums` and `sums_arm64` outputs,
+before they render or publish anything,
+so a cut-short download never publishes with a `SHA256SUMS` made from it.
 They take the action and its script from the workflow's own commit, as they take the launch gate (`docs/alpha.md`), since a stable checks out an older alpha's commit.
 `scripts/check-linux-package.sh` then installs each one the way a person would, one job a system:
 
@@ -213,6 +285,56 @@ A rehearsal or an unset release variable keeps every job on GitHub's hosted Ubun
 The runner itself needs only Xvfb for the virtual screen, which GitHub's hosted Ubuntu images hold, so on them no check downloads anything from the runner's own mirrors for it (`docs/testing.md`, "The runner's automatic updates").
 
 A container stands in for a clean copy of its system.
+Each container check restores its system's filled image from the Actions cache through `.github/actions/linux-check-image`, taken from the workflow's own commit like the other actions, so a stable built from an older alpha restores the same way.
+The action names the image to the cache by one path on every runner, so a check reads the image a fill saved on another kind of runner (`docs/testing.md`, "One cache path on every runner").
+The image holds the system's package lists and every package the check installs, so the check reads no registry and no mirror: apt installs with `--no-download`, dnf with `--cacheonly`, zypper with `--no-refresh` from the packages it kept, and pacman from lists it synced and a configuration whose transfer command fails.
+With `--no-download`, apt installs only what its archives folder holds under apt's own name for each package, `<package>_<version>_<architecture>.deb`, and drops the rest, even a package file named on its command line, so the Ubuntu check first links the package there under that name (`scripts/linux-store-case.sh`).
+Each system's package manager still resolves the package's dependencies against those lists, so a dependency the repositories no longer carry fails the check, and a package the fill did not download fails it too.
+A call has a five-minute limit and one try: a failed or timed-out call is the check's failure, not a mirror to move on from.
+The Ubuntu check's own container takes the no-store case, and a throwaway container of the same image takes each other secret store case.
+It runs privileged so Chromium can make its sandbox's namespaces, and the runner lifts Ubuntu's restriction on user namespaces for it, as Fedora, openSUSE, Arch and NixOS have none; the Ubuntu machine jobs keep the restriction and the package's own profile.
+It shares the runner's shared memory (`--ipc host`), as an app shares its computer's: Chromium keeps the window's frames and pictures in `/dev/shm`, and the journey needs nearly 58 MiB there, within a few MiB of Docker's own 64 MiB, where a copy that finds no room makes the browser stop the GPU process and the window's screenshot fail.
+
+The install, open and crew-turn step has a 30-minute limit on x64 and arm64, separate from the artifact fetch.
+
+On each, `tests/installed/installed-package.spec.ts` opens the installed app as its desktop entry does, on the runner's virtual screen with a throwaway HOME, profile and mock model provider (`playwright.installed.config.ts`, never the journey suite's).
+The release's fuses turn off the Node inspector Playwright's Electron launcher needs, so it reaches the window through Chromium's debugging port (`tests/installed/installedApp.ts`).
+It checks that no process of the app runs with `--no-sandbox`, that the app reports the package's version, and that a crewmate takes a task on a project in a worktree the system's git made and reports.
+`tests/installed/installed-terminal.spec.ts` then runs a step in a terminal inside its card (`docs/terminals.md`, "The installed app").
+Before them,
+on every system but the AppImage and Nix,
+the check reads the system's own hicolor index and requires each installed picture of the desktop entry's icon to sit in a folder the index lists,
+the 48-pixel one among them.
+After the journey, the Ubuntu machine jobs upgrade the package while the app runs (`scripts/linux-upgrade-case.sh`; "The profile over an upgrade" above).
+They unpack it over the published 0.8.24, pinned by its checksum since its removal script takes the profile away on an upgrade.
+The running app must keep the profile, and a run and the menu entry's program started before the package is configured must have it, as must the run once it starts again for the new version.
+They then upgrade the package over itself, which must leave the running app its profile, and load the system's profiles afresh with the package unpacked, as a start of the computer does.
+A system with no profile must still start the app, and a removal and a purge must each take the profile.
+Each job keeps its pictures, the app's output and the results as its own artifact.
+After the journey, the Ubuntu and Fedora containers check updates with no password (below) as a test account, under each release's own `sudo`: the classic one on Ubuntu 24.04 and Fedora, `sudo-rs` on Ubuntu 26.04: the updater's files are root's alone with mode 755; the yes, given as the app gives it, writes a rule root owns with mode 440 that `visudo` accepts, keeping its requiretty line under the classic `sudo` and leaving it out under `sudo-rs`, and that lets the account run the updater with its check word or a channel and a version and nothing else, while the yes refuses root, no account and an account whose name a sudoers line cannot hold; the updater refuses a word added after the version; Turn off removes it with no password; installing the package over itself, as an upgrade does, keeps the rule; removing the package removes a rule left on; and, installed again and allowed, the updater runs with no password, says a version not newer than its own is not newer, refuses a newer version the release source does not publish, and installs a published version newer than its own that is no longer its channel's newest, or with none its channel's newest, or says nothing is newer.
+
+## The images
+
+`check-images.yml` fills each system's image once a day and when a push to main changes the packaging files, and `android-sdk` there does the same for the emulator's SDK packages; both live in the Actions cache, as `android-cache.yml` keeps Gradle's.
+The newest alpha's Ubuntu and Fedora packages and the Arch recipe rendered from the Ubuntu one tell the daily fill which dependencies to download (`scripts/fetch-published-linux-packages.sh`), so a release's check reads yesterday's repositories, not today's.
+While the files that name a package's dependencies (`electron-builder.yml`, `electron-builder.linux.yml`, `packaging/linux/` and `scripts/linux-recipes.ts`) differ between main and that alpha's commit, `check-images.yml` fills no image: the entry's key names main's files, and an image filled from the older packages lacks what the next alpha's package asks for, which fails the check.
+A run of `linux-packages.yml` whose packaging files have no entry yet fills its own image from the packages it just built, in the check job and before the check installs, so a change to a package's dependencies is resolved against today's repositories in the run that makes it.
+Only a run on main saves the image it filled: another branch or a pull request restores only its own entries and main's, and each image serves only the job that filled it, so a branch's copy would help only its own reruns while its 13 images, about 5 GB, push main's entries out of the cache (`docs/testing.md`, "The Actions cache's room").
+In an alpha cut a check that fails runs once more on a new machine (`docs/alpha.md`, "Failed alpha checks"),
+and that second try restores no saved image,
+which can be what broke the first:
+it fills a new one under a key of its own,
+which a run on main saves as the newest for the checks after it.
+An entry's key names the chip, the system, the base image and a hash of the files that decide its contents (`electron-builder.yml`, `electron-builder.linux.yml`, `packaging/linux/`, the check scripts, the recipes and the fill), so a check restores the newest entry for its packaging files, whoever filled it; the daily fill saves each day's image under its own key and deletes the older ones only after the new one is saved.
+A fill that fails saves nothing and deletes nothing, so the last good image stays and the run fails, which is the report; a check job whose own fill fails fails with it.
+Past the project's cache limit GitHub removes the least recently used entries first, so each image is a `docker save` of the filled container that the cache compresses.
+
+A fill is the one place that meets the registries and mirrors, and it keeps what the checks used to carry:
+
+Docker Hub can refuse every runner at once during an outage, so when it refuses, the action pulls the same image from another registry and names it as Docker Hub does: Amazon's copy of Docker's official images (`public.ecr.aws/docker/library`) for `ubuntu`, `fedora` and `archlinux`, its publisher's own `ghcr.io/menci` for `menci/archlinuxarm`, and Google's cache of Docker Hub (`mirror.gcr.io`) last for every image, since its copy can lag.
+While no registry serves the image, as on a runner that lost the network, it tries them all again every 30 seconds for ten minutes, then fails naming each; a pull that stalls ends after two minutes.
+The check's own `docker run` then finds the image on the runner and asks no registry.
+The fill's container runs with `no-new-privileges`, since pacman downloads as its own user inside a Landlock sandbox that a process may enter only with that flag or `CAP_SYS_ADMIN`: Arch's official image turns the sandbox's Landlock part off, but `menci/archlinuxarm` leaves it on, and there every download in a container with neither fails with "the Landlock ruleset could not be applied".
 A clean Ubuntu image fetches from Ubuntu's main archive, which a hosted runner reaches across the internet and which can slow to a few hundred kB/s or stop answering while a mirror in the runner's own cloud serves the same packages at more than 10 MB/s.
 Each Ubuntu case downloads nearly 200 MB, so the Ubuntu containers try mirrors in order through apt's mirror list: the runner's own, which GitHub's hosted images list in `/etc/apt/apt-mirrors.txt` (Azure's on most runners, a regional EC2 mirror on some); then Azure's, so a runner whose own mirror fails with the archive, as an EC2 mirror can, still has one in another cloud; and the image's own archive last.
 HTTPS mirrors are left out, since a clean image has no certificates to check them, and apt checks every list's signature either way.
@@ -224,25 +346,29 @@ A hosted runner can also lose the network for minutes, when a minute brings noth
 When apt fails after such a minute, or while no mirror takes a connection, the helper waits for one to take a connection and runs apt again, for ten minutes at most over the whole download, which still fails a check whose network never comes back well within its step's limit.
 The arm64 `ubuntu:24.04` container has no mirror list to try, so there every failure stays apt's own and ends the download.
 Each install first downloads with `--download-only` through it, then installs with nothing left to download, so unpacking is never read as a slow mirror.
-It runs privileged so Chromium can make its sandbox's namespaces, and the runner lifts Ubuntu's restriction on user namespaces for it, as Fedora, openSUSE, Arch and NixOS have none; the Ubuntu machine jobs keep the restriction and the package's own profile.
-It shares the runner's shared memory (`--ipc host`), as an app shares its computer's: Chromium keeps the window's frames and pictures in `/dev/shm`, and the journey needs nearly 58 MiB there, within a few MiB of Docker's own 64 MiB, where a copy that finds no room makes the browser stop the GPU process and the window's screenshot fail.
 
 Each zypper, dnf and pacman call in the install checks, including Fedora's store cases and the AppImage's dependencies, runs under a five-minute limit inside its container.
 The check retries once after a failed or timed-out call and fails if the retry fails; it does not treat a failed Fedora query as a missing store.
 The download hosts of openSUSE, `download.opensuse.org` and `cdn.opensuse.org`, send each file on to a mirror they list for it, and a listed mirror can answer 404 for a file the repository's own index names while the hosts keep sending the same country to it for five minutes.
 So before a zypper retry the check points every openSUSE repository at `downloadcontent.opensuse.org`, which serves the same files itself, in the repositories' own files and in the index of Leap's openSUSE service, which rewrites them on every zypper call (`scripts/package-check-attempts.sh`); the first try reads the repositories the image ships, as a person's would.
+That retry also turns off openSUSE's H.264 codec repository,
+which `codecs.opensuse.org` alone serves:
+`zypper refresh` fails when one repository cannot be read,
+so an outage of that host would fail every fill,
+while the package takes nothing from it,
+and a requirement only it could meet still fails the install.
 A pacman call the limit ends leaves its database lock, `/var/lib/pacman/db.lck`, behind, since pacman catches only SIGINT and SIGHUP, and a retry would stop at once on that lock.
 So before a pacman retry after the limit ended the call, the check removes that lock; the limit signals the call's whole process group, so nothing of the ended call still holds it.
 A slow mirror is what runs a pacman call past the limit, and pacman moves to the next mirror only when one fails: Arch Linux ARM's `mirror.archlinuxarm.org` sends most requests from GitHub's hosted runners to one mirror, which has served a few hundred kB/s while the others it lists served 10 MB/s.
 So that retry first times a download of the extra database from each mirror the image lists, without following redirects, and puts the fastest first in the mirror list, which the retry and every later pacman call in the container read; until a call runs past the limit, pacman reads the mirrors the image ships.
-The install, open and crew-turn step has a 30-minute limit on x64 and arm64, separate from the artifact fetch.
+Arch's repositories drop a package's file once a newer build replaces it, so a pacman call that reads databases synced minutes earlier can meet a 404 on every mirror: in alpha run 240's Arch ARM64 check, Arch Linux ARM replaced `llvm-libs` while `makepkg` ran, between the box's sync and its `pacman -U`.
+So the retry of a pacman call that does not sync the databases itself, such as `pacman -U`, first runs `pacman -Syu` under the same limit, which syncs them and upgrades the box to match, and then the call.
+Like pacman, dnf moves to the next mirror its metalink lists only when a download fails, and its own floor, `minrate`, fails one only below 1000 bytes a second for its 30-second timeout: alpha run 216's Fedora check read `mirror.fcix.net` at 20-50 KiB/s while the other mirrors served several MB/s, and both tries ran past the limit.
+So a dnf retry raises that floor to 256 KiB a second, and a download slower than that for 30 seconds fails there and starts again from the next mirror; the first try keeps dnf's own floor, as a person's would.
 
-On each, `tests/installed/installed-package.spec.ts` opens the installed app as its desktop entry does, on the runner's virtual screen with a throwaway HOME, profile and mock model provider (`playwright.installed.config.ts`, never the journey suite's).
-The release's fuses turn off the Node inspector Playwright's Electron launcher needs, so it reaches the window through Chromium's debugging port (`tests/installed/installedApp.ts`).
-It checks that no process of the app runs with `--no-sandbox`, that the app reports the package's version, and that a crewmate takes a task on a project in a worktree the system's git made and reports.
-Before it, on every system but the AppImage and Nix, the check reads the system's own hicolor index and requires each installed picture of the desktop entry's icon to sit in a folder the index lists, the 48-pixel one among them.
-Each job keeps its pictures, the app's output and the results as its own artifact.
-After the journey, the Ubuntu and Fedora containers check updates with no password (below) as a test account: the updater's files are root's alone with mode 755; the yes, given as the app gives it, writes a rule root owns with mode 440 that `visudo` accepts and that lets the account run the updater with its check word or a channel and a version and nothing else, while the yes refuses root, no account and an account whose name a sudoers line cannot hold; the updater refuses a word added after the version; Turn off removes it with no password; installing the package over itself, as an upgrade does, keeps the rule; removing the package removes a rule left on; and, installed again and allowed, the updater runs with no password, says a version not newer than its own is not newer, refuses a newer version the release source does not publish, and installs a published version newer than its own that is no longer its channel's newest, or with none its channel's newest, or says nothing is newer.
+Each Android journeys job restores the emulator's SDK packages (`.github/actions/android-sdk`) from the cache the same way; the `sdk` job of `android.yml` and the daily fill install them with `scripts/android-sdk-install.ts`, trying each failed install again, only when the cache has none for that script's package list.
+The release's own launch check (`android-release-launch.yml`) still installs them itself.
+The Ubuntu machine job and the Nix job install on the runner itself and still read its repositories; `scripts/apt-install.sh` keeps its Ubuntu sources refresh for the first.
 
 ## Updates with no password
 
@@ -254,8 +380,13 @@ Each installs only a version a person chose: the one clicked to install, or for 
 - **The yes.**
   `sudo /opt/infinitary/resources/updater/infinitary-allow-updates on`, run once at the computer, or the tick beside Install's password prompt, which runs the same command through `pkexec`.
   It writes `/etc/sudoers.d/infinitary-<account>` for the account that asked, never root, checked with `visudo` before and after it is moved into place and dropped when `sudo` would refuse it or does not read the folder.
+  The rule carries `Defaults!<updater> !requiretty`, which a classic `sudo` set to require a terminal needs for the app's `sudo -n` calls; `sudo-rs`, Ubuntu 26.04's `sudo`, has no `requiretty` setting and its `visudo` refuses the whole rule with that line, so when `visudo` refuses it the command writes the rule again without it, since `sudo-rs` never requires a terminal.
+  The check after the move reads the whole configuration from the file this computer's `sudo` reads, `/etc/sudoers-rs` under `sudo-rs` when it exists and otherwise `/etc/sudoers`, named with `-f`: plain `visudo -c` under `sudo-rs` also refuses an `/etc/sudoers` that is not mode 0440, which Ubuntu 26.04's `sudo-common` installs as 0644 and `sudo-rs` reads; whether `sudo` reads the rule at all is the last check's.
+  A refusal prints `visudo`'s own first lines before the command's sentence.
   The rule lets that account run, with no password, `infinitary-update check`, `infinitary-update stable` or `infinitary-update alpha` followed by any words, which the updater itself checks, and `infinitary-allow-updates off`, and nothing else.
   The Version row, Devices beside a work computer's password update, a window's row for its home and `infinitary help run` each show the line with Copy.
+  On a controlling computer, Run over SSH beside the first mate's update line reviews and runs that exact command without opening a terminal (`docs/required-actions.md`, "Running from another computer").
+  The package checks its own updater permission again before the run and after it; the password never travels in an update request.
 - **What the updater trusts.**
   It takes two words, the channel and the exact version to install, or the one word `check`, which reads and installs nothing and exits 0, and refuses anything else.
   It reads from one place, the release source built into it as the package is built (`packaging/linux/render-updater.mjs`, from `packaging/release-source.json`): the version given's own release folder, which the strict version pattern keeps it inside, so no answer names an address.
@@ -265,6 +396,11 @@ Each installs only a version a person chose: the one clicked to install, or for 
 - **How the app reads it.**
   `sudo -n -k <updater> check` answers whether the account may run it with no password: the updater itself answers, so a password typed for `sudo` a moment ago never reads as the yes, nor does a rule `sudo` lists but would not run, and a read that takes over three seconds counts as no (`src/core/update/rootUpdater.ts`).
   An account whose own `sudo` needs no password reads as allowed too.
+  When the rule is gone by the time an update runs,
+  `sudo -n <updater>` says it needs the password,
+  in classic `sudo`'s "a password is required" or `sudo-rs`'s "interactive authentication is required" (`sudoAsksPassword`,
+  `src/core/devices/ubuntuPackage.ts`),
+  and the update says this computer asks for the password for updates again.
 - **Turn off.**
   Settings → General's Turn off runs `sudo -n infinitary-allow-updates off`, which the rule itself allows; `sudo /opt/infinitary/resources/updater/infinitary-allow-updates off` does the same at the computer.
   A rule file the command did not write is left as it is.

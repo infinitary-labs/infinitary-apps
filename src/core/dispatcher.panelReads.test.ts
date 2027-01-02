@@ -2,9 +2,9 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { said, saidLine } from "@shared/i18n/said";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fakeHost, quotaFixture } from "../../tests/helpers/bootedCore";
+import { fakeHost, quotaFixture, startCore } from "../../tests/helpers/bootedCore";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
-import { type Core, startCore } from "./index";
+import type { Core } from "./index";
 import { appPathsFor } from "./paths";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { ActivityStore } from "./storage/activityStore";
@@ -29,7 +29,6 @@ describe("the feed and a task's record as a panel reads them", () => {
   let core: Core | undefined;
   let userDataDir = "";
   let quotaDir = "";
-  let homeDir = "";
 
   afterEach(async () => {
     await core?.dispose();
@@ -39,14 +38,10 @@ describe("the feed and a task's record as a panel reads them", () => {
     delete process.env.INFINITARY_QUOTA_FIXTURE_DIR;
     rmSync(quotaDir, { recursive: true, force: true });
     rmSync(userDataDir, { recursive: true, force: true });
-    rmSync(homeDir, { recursive: true, force: true });
   });
 
   it("names each Claude account without its sign-in email for a panel, and keeps it for the app's own", async () => {
     vi.stubEnv("PI_OFFLINE", "1");
-    homeDir = scratchDir("core-panel-home-");
-    vi.stubEnv("HOME", homeDir);
-    vi.stubEnv("CFFIXED_USER_HOME", homeDir);
     userDataDir = scratchDir("core-panel-reads-");
     const { accountsDir } = appPathsFor(userDataDir);
     const accounts = [

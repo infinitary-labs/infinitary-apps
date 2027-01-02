@@ -23,6 +23,7 @@ The list's foot shows the line of the style under the pointer or focus, the chos
 By keys, Tab goes from the button to the name, the slider and Settings, and the open list is one Tab stop on the chosen style; ↑, ↓, Home and End move in it, Enter and Space play, and Esc closes the list, then the pill, giving focus back to where each opened.
 The list's height stops 8 px short of the window's foot and scrolls inside.
 The top bar drags the window, and on a Mac a pointer over a drag point leaves the page, so the open pill, the gap before it and the list are marked `-webkit-app-region: no-drag` at the button's full height; once the pill closes, that strip drags the window again (`tests/e2e/dragRegions.ts` reads the regions by Electron's rule).
+The list is wider than the pill and hangs past its start, so a way down to it can cross the top bar beside the pill; while the list is open, a pointer that leaves the control closes the pill and list 300 ms later, unless it comes back to them first, and a Mac drag point it crosses on the way is covered the same way (outside request #632).
 Choose ambient music (`ambient.style`), with no default key, opens the pill and the list on the chosen style from command search, turning the music on first if it was off.
 Play or stop ambient music (`ambient.toggle`, `docs/keyboard.md`) is ⌥⌘P, Ctrl+Alt+P on Linux and Windows, which the button's label shows; command search lists it too.
 It turns the switch on or off, as the button does.
@@ -72,6 +73,7 @@ A bar whose start already passed, after a stalled window or slowed timers, is sk
 The mark reads four frequency bands from the music before the volume gain and measures each against its own quietest and loudest level of about the last 3.3 seconds, so every bar uses its full height.
 It is the captain's Calm look from INF-5053: on the 24-unit icon a bar rests at 4 units and peaks at 16, rising slowly and falling more slowly, at the same height at any volume above zero, and still at zero.
 It samples up to 30 times a second only while visible, holds still under reduced motion, dims while hushed and becomes four still dots while off.
+A window parked past a display's edge stops it too, while the music plays on (`docs/renderer.md`, "When the figures can be seen").
 
 The crew level is the number of crewmates working on every computer, read from the crew ring (`workingCrew` in `character/crew/crewSignal.ts`):
 
@@ -122,11 +124,28 @@ They are one list with the person's own themes, kept by the first mate's compute
 A view from before the change, or from before the look could hold more than 12, is never sent them (`src/shared/contract-changes/ambient-own-styles.md`, `ambient-own-styles-uncapped.md`).
 Each has an id made from its name, `own-` and a few lowercase words, which `ambientStyle` names while it plays.
 Settings lists them under Yours in the Style picker, with the person's own words as the chosen style's description.
-The Your own music row below it has Describe your own, which goes home and starts the ask to the first mate in the message box, and Remove while a style of the person's own is chosen, which deletes it from every computer, so each one playing it plays Infinitary; its description then says so.
+The Your own music row below it has Describe your own,
+which goes home and starts the ask to the first mate in the message box,
+and Remove while a style of the person's own is chosen;
+the row's description then says their styles are on every computer.
+Remove only asks and deletes nothing: the row names the style, says it goes from every computer and cannot be undone, and offers Cancel, which has the focus, beside a danger Remove.
+Only that danger Remove deletes the style from every computer, so each one playing it plays Infinitary.
+Cancel, or Escape while the focus is on the question, keeps the style and returns the focus to the first Remove.
+Another style picked here or in another window closes the question.
+After the danger Remove the focus moves to the Style picker, and a removal the home refuses keeps the style and says why in the row.
 
 ## When it goes quiet
 
-It fades to silence over 20 ms, so it is silent within 150 ms even with the audio's own delay through the window, while voice input listens, since the microphone would hear it, and while a card's sound clip or a demo recording with sound plays (`useCardSound`'s `playing` and `demo`), and comes back over about a second after.
+It fades to silence over 20 ms,
+so it is silent within 150 ms even with the audio's own delay through the window,
+while voice input listens,
+since the microphone would hear it,
+while a card's sound clip or a demo recording with sound plays (`useCardSound`'s `playing` and `demo`),
+while a call with the first mate is on (`useCallStore`,
+`docs/live-voice.md`),
+and while a card has the microphone (`useCapture`,
+`docs/live-prototype-security.md`),
+and comes back over about a second after.
 It keeps playing while the window is hidden, and stops when the window closes or the app quits.
 It does not take the keyboard's media keys or show in the system's Now Playing.
 

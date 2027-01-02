@@ -25,7 +25,7 @@ The design system's modal-level surface, which command search shares (`component
 
 **Three rows, top to bottom.**
 
-- **Header**, 52 px (the top bar's height, which it covers): the card's title in `--fg-1` at `--text-base`, one line with an ellipsis; then the count in mono `--text-xs` / `--fg-3`, `2 / 6`, as the card pager counts, followed by the picture's place where the card names one - the header cell above its table column, else the nearest heading before it, at most 60 characters - as `2 / 6 · After`; a set of one shows the picture's size instead (`2800 × 520`); then, where the picture takes a mark, Point at ("Pointing at a place" below); then an `IconButton` "Close the viewer".
+- **Header**, 52 px (the top bar's height, which it covers): the card's title in `--fg-1` at `--text-base`, one line with an ellipsis; then the count in mono `--text-xs` / `--fg-3`, `2 / 6`, as the card pager counts, followed by the picture's place where the card names one - the number and words of the option it is offered as, else the header cell above its table column, else the nearest heading before it, at most 60 characters - as `2 / 6 After`; a set of one shows the picture's size instead (`2800 × 520`); then, where the picture takes a mark, Point at ("Pointing at a place" below); then an `IconButton` "Close the viewer".
   The header drags the window like the top bar, and clears the window controls as it does, the Mac's at its left and Linux's at its right; its controls do not drag.
 - **The picture**, the rest of the height: contained in the row minus `--space-8` at each side, never cropped, never upscaled past 1:1 (one picture pixel per CSS pixel, as the browser draws a picture of its own size), `--radius-s`, `--shadow-2`.
   A set of more than one puts previous and next `IconButton`s (36 px, `--fg-1`, a `--line-2` ring) in the row's side gutters, `--space-3` from its edges and centred on its height, disabled at the ends.
@@ -35,7 +35,7 @@ The design system's modal-level surface, which command search shares (`component
   Paging to a picture of the same natural size keeps 1:1 and its place, so a flip shows only what changed; a picture of another size, and every picture the viewer opens on, opens fitted.
   A diagram is a drawing, sharp at any size, so fitted it fills the row, larger than its own size where there is room; a click, `Z`, `Enter` or `Space` toggles its own size, one unit to a pixel, wherever the two differ.
   It is drawn on `--bg-1` with `--radius-s`, as a picture is in the card.
-- **Foot**: the picture's `alt` as its caption, `--text-sm` / `--fg-2`, centred, at most 70ch; under it one hint in mono `--text-xs` / `--fg-3` - `2800 × 520 · fitted · click or Z for 1:1`, `2800 × 520 · 1:1 · drag or scroll to move`, or `640 × 400 · shown at its own size`; under that, for a set of more than one, its thumbnails: 64 × 44 buttons, each picture cropped to its top on `--bg-1`, a `--line-1` border, `--radius-s`, at 70% opacity, each labelled "Picture N: <alt>", or "Picture N, <place>: <alt>" where the card names its place.
+- **Foot**: the picture's `alt` as its caption, `--text-sm` / `--fg-2`, centred, at most 70ch; under it one hint in mono `--text-xs` / `--fg-3` - `2800 × 520 fitted click or Z for 1:1`, `2800 × 520 1:1 drag or scroll to move`, or `640 × 400 shown at its own size`; under that, for a set of more than one, its thumbnails: 64 × 44 buttons, each picture cropped to its top on `--bg-1`, a `--line-1` border, `--radius-s`, at 70% opacity, each labelled "Picture N: <alt>", or "Picture N, <place>: <alt>" where the card names its place.
   The current one is at full opacity with an `--accent` border - the viewer's only accent at rest; the marks of "Pointing at a place" are the other.
   When a set outgrows the row, the row scrolls sideways and keeps the current thumbnail in view.
 
@@ -59,7 +59,7 @@ A mark takes both tokens from the theme the window shows, and is drawn again whe
 Marks are numbered in the order queued across the whole reply, and the viewer shows a picture's queued marks whenever it shows that picture.
 Letting go opens the note popover (`docs/card-threads.md`) just under the mark, over the viewer, with the picture's caption as its excerpt; Point at turns off once it has marked, as it does in a card.
 While a note is being written, a press beside it keeps its words and leaves the viewer open.
-The foot's hint says what Point at does instead of the size line: `Drag a box or press a spot · arrows move a box, Shift sizes it, Enter writes the note`, or `Draw on the picture · a line needs a pointer`.
+The foot's hint says what Point at does instead of the size line: `Drag a box or press a spot arrows move a box, Shift sizes it, Enter writes the note`, or `Draw on the picture a line needs a pointer`.
 **Its keys**, while Point at is on: the arrows show a box in the picture's middle, a quarter of each side, and then move it a hundredth of the longer side a press; `Shift` with the arrows sizes it from its top left corner; `Enter` opens the popover on it; `Esc` turns Point at off and leaves the viewer open.
 Turning Point at on moves focus from its control to the viewer itself, so `Enter` writes the note and never presses Point at again.
 The picture keys - paging, `Z` - wait until Point at is off; a freehand line needs a pointer.
@@ -109,12 +109,26 @@ Focus, Tab, `Space`, `Enter`, `Esc`, reduced motion and a recording that cannot 
 A merge card names each log a live validation run kept by one line in its table: the log's words as a button, its size beside it in mono `--text-xs` / `--fg-3` (`24 KB`); the card never holds the log's text.
 A press on the line, by click, `Enter` or `Space`, opens the log reader, the viewer's twin for text, over the whole window on the same surface; it is named "Log from <card title>".
 Its header is the viewer's: the line's words in `--fg-1` at `--text-base`, one line with an ellipsis, the size in mono `--text-xs` / `--fg-3`, and an `IconButton` "Close the log".
-The rest of the height is the log: mono `--text-xs` at 1.6 line height in `--fg-1`, on `--bg-1` with `--radius-s` and `--shadow-2`, at most 120ch wide and centred, `--space-8` from the window's sides and foot, wrapping long lines and scrolling inside itself.
+The rest of the height is the log: mono `--text-xs` at 1.6 line height in `--fg-1`, on `--bg-1` with `--radius-s` and `--shadow-2`, at most 120ch wide and centred, `--space-8` from the window's sides and foot, wrapping long lines and scrolling inside itself, in the text's own direction whatever the window's.
 It takes focus once its text is there, so the reading keys scroll it at once; it is the one Tab stop besides Close, with the focus ring.
 While it reads it says "Reading the log…" in `--text-sm` / `--fg-2` where the text will be, and a log the computer no longer keeps says "This log could not be read.
 Your computer may no longer keep it."
 `Esc`, Close or a click on the backdrop leaves, focus returning to the line that opened it; the motion and theme are the viewer's.
 On the phone the log opens in a sheet with the line's words as its title, its size, the text selectable, and Done.
+
+**Pictures not sent yet.**
+A picture still waiting in a message box opens on the same surface from its chip's thumbnail ([VoiceInput](../voice/VoiceInput.prompt.md), "Waiting pictures"), titled "Pictures not sent yet", paging that box's waiting pictures in their order and opening at the one pressed.
+Its header carries **Remove from message**, a ghost `Button` between the count and Close: it takes the shown picture out of the draft and shows the next one, or the one before at the end, with the count following; on the last picture it closes the viewer and the focus goes to the box's field.
+It is off while that box's reply is leaving.
+`Esc`, Close or a click on the backdrop leaves, focus returning to the thumbnail that opened it, or to the shown picture's thumbnail when that one was removed.
+These pictures have no menu and take no mark.
+
+**Text not sent yet.**
+A long paste or a text file still waiting in a message box opens in the proof log's reader (`TextReader`) from its chip ([VoiceInput](../voice/VoiceInput.prompt.md)), named "Text not sent yet".
+Its header shows the file's name, or the paste's first line, then its lines and size in mono, and **Remove from message**, the waiting picture's ghost `Button`, beside Close: it takes the text out of the draft, closes the reader and puts the focus in the box's field.
+It is off while that box's reply is leaving.
+`Esc`, Close or a click on the backdrop leaves, focus returning to the chip.
+The text is for reading only.
 
 **A part full screen.**
 A part of a card's body that asks to open full screen - the map part's Full screen button or `F` - opens on the same surface: the same header, named "<card title>, full screen", with no count, and Close.

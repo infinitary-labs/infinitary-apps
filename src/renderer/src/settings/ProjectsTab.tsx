@@ -1,19 +1,36 @@
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
-import type { RepoPolicyPatch, RepoView } from "@shared/repos";
+import type { RepoView } from "@shared/repos";
 import type { ProjectView } from "@shared/tasks";
 import type { KeyboardEvent } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button, Input } from "../design";
 import { useCutWords } from "../design/core/overflowTitle";
+import { focusWithRing } from "../design/focus";
 import { isView } from "../devices/viewWords";
 import { AddProject } from "./AddProject";
 import { FOLDER_THERE_WORDS } from "./addProjectWords";
+import { InfoMark } from "./InfoMark";
 import { ProjectPage, type ProjectPageActions } from "./ProjectPage";
-import { type GroupProject, type ProjectEntry, projectEntries } from "./projectGroups";
+import {
+  type GroupProject,
+  type ProjectEntry,
+  projectEntries,
+  WHOLE_PROJECT_ITEM,
+} from "./projectGroups";
+import {
+  drawable,
+  type ListedProjects,
+  PROJECT_DRAWS,
+  type PressWords,
+  pressPlace,
+  refusalOf,
+} from "./projectPresses";
 import { PROJECT_ROW_WORDS, projectRowWords } from "./projectsWords";
 import { runsOnWhere, useWorkComputers } from "./RunsOn";
-import { LABEL_GAP, ROW_GAP, SettingError } from "./settingRows";
+import { LABEL_GAP, SettingError } from "./settingRows";
+import { useListedProjects } from "./useListedProjects";
 import { useSettingSave } from "./useSettingSave";
 
 /**
@@ -44,41 +61,6 @@ const chevron = (
     <path d="m9 6 6 6-6 6" />
   </svg>
 );
-
-function applyPatch(repo: RepoView, patch: RepoPolicyPatch): RepoView {
-  return {
-    ...repo,
-    costLimit: patch.costLimit === undefined ? repo.costLimit : patch.costLimit,
-    delivery: patch.delivery ?? repo.delivery,
-    ...(patch.contributionDestination && repo.contribution
-      ? { contribution: { ...repo.contribution, destination: patch.contributionDestination } }
-      : {}),
-    autonomy: patch.autonomy ?? repo.autonomy,
-    rigor: patch.rigor === undefined ? repo.rigor : patch.rigor,
-    workingBranch:
-      patch.workingBranch === undefined ? repo.workingBranch : (patch.workingBranch ?? undefined),
-    decisionCards: patch.decisionCards ?? repo.decisionCards,
-  };
-}
-
-const POLICY_BATCH_MS = 200;
-
-/**
- * Drain queued policy patches. Used on debounce fire and on unmount (tab
- * switch). Configure rejection is swallowed the same way the live flush
- * does - an unhandled reject would surface as a renderer error.
- */
-export function drainPendingPolicy(
-  pending: Map<string, RepoPolicyPatch>,
-  configure: (id: string, changes: RepoPolicyPatch) => Promise<unknown>,
-): Promise<void> {
-  const writes: Promise<unknown>[] = [];
-  for (const [id, changes] of pending) {
-    pending.delete(id);
-    writes.push(Promise.resolve(configure(id, changes)).catch(() => undefined));
-  }
-  return Promise.all(writes).then(() => undefined);
-}
 
 /**
  * The open page: its project, when the list knows it, and the repository
@@ -134,12 +116,20 @@ function lineId(entry: ProjectEntry): string {
   return entry.kind === "several" ? entry.project.key : entry.repo.id;
 }
 
+const NOTHING_LISTED: ListedProjects = { repos: [], projects: [] };
+
+/** Where the list read again after an addition or a move says it could not be. */
+const LISTING = "listing";
+
 export function ProjectsTab() {
-  const [repos, setRepos] = useState<RepoView[]>([]);
+  const { listing, read: readListed, press } = useListedProjects();
   // The projects the repositories belong to (INF-4220), so a project of several is one line.
-  const [projects, setProjects] = useState<ProjectView[]>([]);
+  const { repos, projects } = listing.value ?? NOTHING_LISTED;
   const [page, setPage] = useState<OpenPage | null>(null);
   const [adding, setAdding] = useState(false);
+  // Whether the open page shows its Whole project tab, and whether an arrival asked for its focus.
+  const [onWhole, setOnWhole] = useState(false);
+  const focusWhole = useRef(false);
   // The confirmation for a repository just added from the page.
   const [notice, setNotice] = useState<string | null>(null);
   const focusLine = useRef<string | null>(null);
@@ -147,88 +137,38 @@ export function ProjectsTab() {
   const pagePanel = useRef<HTMLDivElement>(null);
   const previousBack = useRef<HTMLButtonElement | null>(null);
   const list = useRef<HTMLDivElement>(null);
-  const pending = useRef(new Map<string, RepoPolicyPatch>());
-  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-  const writing = useRef(new Set<string>());
   // Eligible projects expose Automatic even before another computer is added.
   const computers = useWorkComputers();
-  const [runsOnError, setRunsOnError] = useState<string | null>(null);
   const folder = useProjectsFolder();
   const folderPath = folder.value?.path ?? null;
 
-  useEffect(() => {
-    const refresh = () => {
-      // Open arrivals against both lists together. A repository-only result can
-      // open a provisional page whose key changes when its project arrives.
-      void Promise.all([
-        window.infinitary.repos.list(),
-        window.infinitary.projects.list().catch(() => undefined),
-      ]).then(([nextRepos, nextProjects]) => {
-        setRepos(nextRepos);
-        if (nextProjects) setProjects(nextProjects);
-      });
-    };
-    refresh();
-    const off = window.infinitary.events.on((event) => {
-      if (event.type === "repo_setup" || event.type === "repo_unregistered") refresh();
-      if (event.type === "repo_configured" && !writing.current.has(event.repoId)) refresh();
-      if (event.type === "repo_runs_on" || event.type === "repo_batch") refresh();
-    });
-    return () => {
-      off();
-      for (const timer of timers.current.values()) clearTimeout(timer);
-      timers.current.clear();
-      // Tab switch unmounts this section: flush pending patches so they land.
-      void drainPendingPolicy(pending.current, (id, changes) =>
-        window.infinitary.repos.configure(id, changes),
-      );
-    };
-  }, []);
-
-  const flush = (id: string) => {
-    timers.current.delete(id);
-    const changes = pending.current.get(id);
-    if (!changes) return;
-    const slice = new Map<string, RepoPolicyPatch>([[id, changes]]);
-    pending.current.delete(id);
-    writing.current.add(id);
-    void drainPendingPolicy(slice, (repoId, patch) =>
-      window.infinitary.repos.configure(repoId, patch).then(
-        (updated) => {
-          setRepos((current) => current.map((repo) => (repo.id === updated.id ? updated : repo)));
-          return updated;
-        },
-        () => {
-          void window.infinitary.repos.list().then(setRepos);
-        },
-      ),
-    ).finally(() => {
-      writing.current.delete(id);
-    });
+  const words: PressWords = {
+    error: (id, key) => listing.errors?.[pressPlace(id, key)],
+    working: (id, key) => listing.working?.includes(pressPlace(id, key)) ?? false,
   };
 
-  const patch = (id: string, changes: RepoPolicyPatch) => {
-    setRepos((current) =>
-      current.map((repo) => (repo.id === id ? applyPatch(repo, changes) : repo)),
+  /** The lists read behind every press under way, or null when they could not be. */
+  const listAgain = async (): Promise<ListedProjects | null> => {
+    const read: { listed: ListedProjects | null } = { listed: null };
+    await listing.save(
+      async () => {
+        read.listed = await readListed();
+        return read.listed;
+      },
+      undefined,
+      LISTING,
     );
-    pending.current.set(id, { ...pending.current.get(id), ...changes });
-    const existing = timers.current.get(id);
-    if (existing) clearTimeout(existing);
-    timers.current.set(
-      id,
-      setTimeout(() => {
-        flush(id);
-      }, POLICY_BATCH_MS),
-    );
+    return read.listed;
   };
 
-  const open = (next: OpenPage | null, heldBatch: string | null = null) => {
+  const open = useCallback((next: OpenPage | null, heldBatch: string | null = null) => {
     focusHold.current = heldBatch;
+    focusWhole.current = false;
     setPage(next);
+    setOnWhole(false);
     setAdding(false);
     setNotice(null);
-    setRunsOnError(null);
-  };
+  }, []);
 
   // A project or repository just added. Its project is read first, so the
   // page it opens is its project's. Added from Add project, the new
@@ -238,53 +178,28 @@ export function ProjectsTab() {
   // with the confirmation in the panel; otherwise (already added elsewhere,
   // or the projects unread) the form stays, its own confirmation with it.
   const added = (repo: RepoView, said: string, intoProject: boolean) => {
-    const listIt = () =>
-      setRepos((current) =>
-        current.some((entry) => entry.id === repo.id) ? current : [...current, repo],
+    void listAgain().then((next) => {
+      if (!next)
+        listing.apply({
+          repos: repos.some((entry) => entry.id === repo.id) ? repos : [...repos, repo],
+          projects,
+        });
+      const joined = next?.projects.find(
+        (one) => !one.archived && one.repos?.some((r) => r.name === repo.name),
       );
-    void window.infinitary.projects.list().then(
-      (next) => {
-        listIt();
-        setProjects(next);
-        const joined = next.find(
-          (one) => !one.archived && one.repos?.some((r) => r.name === repo.name),
-        );
-        if (intoProject) {
-          if (joined && (joined.repos?.length ?? 0) > 1) {
-            setPage({ project: joined.id, repo: repo.id });
-            setAdding(false);
-            setNotice(said);
-          }
-        } else {
-          open({ project: joined?.id ?? null, repo: repo.id });
-          setNotice(said);
-        }
-      },
-      () => {
-        listIt();
-        if (intoProject) return;
-        open({ project: null, repo: repo.id });
+      if (!intoProject) {
+        open({ project: joined?.id ?? null, repo: repo.id });
         setNotice(said);
-      },
-    );
+      } else if (joined && (joined.repos?.length ?? 0) > 1) {
+        setPage({ project: joined.id, repo: repo.id });
+        setOnWhole(false);
+        setAdding(false);
+        setNotice(said);
+      }
+    });
   };
 
-  const chooseRunsOn = (id: string, deviceId: string | null) => {
-    setRunsOnError(null);
-    setRepos((current) =>
-      current.map((repo) => (repo.id === id ? { ...repo, runsOn: deviceId } : repo)),
-    );
-    void window.infinitary.devices.runsOn(id, deviceId).then(
-      (updated) =>
-        setRepos((current) => current.map((repo) => (repo.id === updated.id ? updated : repo))),
-      (caught: unknown) => {
-        setRunsOnError(caught instanceof Error ? caught.message : String(caught));
-        void window.infinitary.repos.list().then(setRepos);
-      },
-    );
-  };
-
-  const entries = projectEntries(repos, projects);
+  const entries = useMemo(() => projectEntries(repos, projects), [repos, projects]);
   const shown = page ? pageEntry(entries, page) : null;
   // A project a card or a panel named (`settingsItem`): its page opens, by
   // the project's id or key or a repository's id, once the list is read.
@@ -297,7 +212,8 @@ export function ProjectsTab() {
     const heldBatch = arrival.startsWith(HELD_BATCH_ITEM)
       ? arrival.slice(HELD_BATCH_ITEM.length)
       : null;
-    const named = heldBatch ?? arrival;
+    const whole = arrival.startsWith(WHOLE_PROJECT_ITEM);
+    const named = heldBatch ?? (whole ? arrival.slice(WHOLE_PROJECT_ITEM.length) : arrival);
     const project = projects.find((one) => one.id === named || one.key === named);
     const target = pageEntry(entries, { project: project?.id ?? null, repo: named });
     // The projects may still be unread: a project's id waits for them.
@@ -305,8 +221,12 @@ export function ProjectsTab() {
     useShellStore.getState().clearSettingsItem();
     if (!target) return;
     open({ project: target.entry.project?.id ?? null, repo: target.chosen.id }, heldBatch);
-  });
-  // A held-batch arrival takes precedence over the page's default Back target.
+    if (whole && target.entry.kind === "several") {
+      setOnWhole(true);
+      focusWhole.current = true;
+    }
+  }, [arrival, repos, projects, entries, open]);
+  // A held-batch or Whole project arrival takes precedence over the page's default Back target.
   // A render of the same page must not move focus after that handoff.
   useEffect(() => {
     const panel = pagePanel.current;
@@ -318,9 +238,15 @@ export function ProjectsTab() {
       id && id === shown?.chosen.id
         ? panel?.querySelector<HTMLButtonElement>(`[data-batch-hold="${CSS.escape(id)}"] button`)
         : null;
+    const whole = focusWhole.current
+      ? panel?.querySelector<HTMLElement>('[data-whole-project-tab][aria-selected="true"]')
+      : null;
     if (answer) {
       focusHold.current = null;
       answer.focus();
+    } else if (whole) {
+      focusWhole.current = false;
+      focusWithRing(whole);
     } else if (entered) {
       back?.focus();
     }
@@ -352,7 +278,7 @@ export function ProjectsTab() {
   };
 
   const computersFor = (repo: RepoView) =>
-    computers?.length || (repo.kind === "project" && repo.origin) ? (computers ?? []) : null;
+    computers?.length || repo.kind === "project" ? (computers ?? []) : null;
 
   if (shown) {
     const actions: ProjectPageActions = {
@@ -361,29 +287,53 @@ export function ProjectsTab() {
         focusHold.current = null;
         setPage((current) => (current ? { ...current, repo: repoId } : current));
         setNotice(null);
-        setRunsOnError(null);
       },
       onAdding: (next) => {
         setAdding(next);
         setNotice(null);
       },
-      onPatch: patch,
-      onRunsOn: chooseRunsOn,
+      onPatch: (repoId, changes) =>
+        press(
+          () => window.infinitary.repos.configure(repoId, changes),
+          PROJECT_DRAWS.patch(repoId, changes),
+          pressPlace(repoId, Object.keys(changes)[0] ?? ""),
+        ),
+      onRunsOn: (repoId, deviceId) =>
+        void press(
+          () => window.infinitary.devices.runsOn(repoId, deviceId),
+          PROJECT_DRAWS.runsOn(repoId, deviceId),
+          pressPlace(repoId, "runsOn"),
+        ),
+      onDetails: (repoId, changes) => {
+        const at = pressPlace(repoId, "details");
+        return listing.orSay(
+          press(
+            () => window.infinitary.repos.configure(repoId, changes),
+            drawable(changes) ? PROJECT_DRAWS.patch(repoId, changes) : undefined,
+            at,
+          ),
+          at,
+        );
+      },
+      onApplyFile: (repoId, commit) =>
+        void press(
+          () => window.infinitary.repos.applyFileSettings(repoId, commit),
+          undefined,
+          pressPlace(repoId, "file"),
+        ),
       onAdded: added,
-      onRemoved: (repoId) => {
-        setRepos((current) => current.filter((one) => one.id !== repoId));
+      onRemove: (repoId) => {
         setNotice(null);
-        void window.infinitary.projects.list().then(setProjects, () => undefined);
+        void press(
+          () => window.infinitary.repos.remove(repoId),
+          PROJECT_DRAWS.remove(repoId),
+          pressPlace(repoId, "remove"),
+        );
       },
       // The repository's page is now its new project's, with its tab chosen
       // and the move said in the panel.
       onMoved: (repoId, moved) => {
-        void Promise.all([
-          window.infinitary.repos.list(),
-          window.infinitary.projects.list().catch(() => projects),
-        ]).then(([nextRepos, nextProjects]) => {
-          setRepos(nextRepos);
-          setProjects(nextProjects);
+        void listAgain().then(() => {
           open({ project: moved.project.id, repo: repoId });
           setNotice(
             m.settingsProjectsMoved({
@@ -393,10 +343,17 @@ export function ProjectsTab() {
           );
         });
       },
-      onRenamed: (projectId, name) =>
-        setProjects((current) =>
-          current.map((one) => (one.id === projectId ? { ...one, name } : one)),
-        ),
+      onRename: (projectId, name) => {
+        const at = pressPlace(projectId, "name");
+        return listing.orSay(
+          press(
+            () => window.infinitary.projects.rename(projectId, name),
+            PROJECT_DRAWS.renameProject(projectId, name),
+            at,
+          ),
+          at,
+        );
+      },
     };
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: Escape from anywhere on the page goes back to the list.
@@ -410,7 +367,9 @@ export function ProjectsTab() {
           repos={repos}
           moveTargets={moveTargets(projects, repos, shown.entry.project?.id ?? null)}
           computersFor={computersFor}
-          runsOnError={runsOnError}
+          words={words}
+          onWhole={onWhole}
+          setOnWhole={setOnWhole}
           actions={actions}
         />
       </div>
@@ -421,18 +380,17 @@ export function ProjectsTab() {
     <div>
       <div
         style={{
-          fontSize: "var(--text-xs)",
+          fontSize: "var(--text-sm)",
           fontWeight: 500,
-          letterSpacing: "var(--tracking-label)",
-          textTransform: "uppercase",
           color: "var(--fg-3)",
           marginBottom: LABEL_GAP,
+          display: "flex",
+          alignItems: "center",
+          gap: "var(--space-2)",
         }}
       >
         {m.settingsProjectsLabel()}
-      </div>
-      <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)", marginBottom: ROW_GAP }}>
-        {m.settingsProjectsIntro()}
+        <InfoMark words={m.settingsProjectsIntro()} />
       </div>
       <div
         ref={list}
@@ -443,7 +401,12 @@ export function ProjectsTab() {
           overflow: "hidden",
         }}
       >
-        {repos.length === 0 && (
+        {listing.error && (
+          <div style={{ padding: "0 18px 12px", borderBottom: "1px solid var(--line-1)" }}>
+            <SettingError error={listing.error} surface="projects" />
+          </div>
+        )}
+        {repos.length === 0 && !listing.error && (
           <div
             style={{
               padding: "12px 18px",
@@ -461,14 +424,22 @@ export function ProjectsTab() {
             entry={entry}
             folder={folderPath}
             computers={entry.kind === "one" ? computersFor(entry.repo) : null}
+            refusal={refusalOf(listing.errors, [
+              ...membersOf(entry).map((repo) => repo.id),
+              ...(entry.project ? [entry.project.id] : []),
+            ])}
             onOpen={() => {
               const first = membersOf(entry)[0];
               if (first) open({ project: entry.project?.id ?? null, repo: first.id });
             }}
           />
         ))}
-        <AddProject repos={repos} onAdded={added} />
-        <ProjectsFolderLine folder={folder} />
+        <AddProject
+          repos={repos}
+          first={listing.value !== null && repos.every((repo) => repo.kind === "personal")}
+          onAdded={added}
+          foot={<ProjectsFolderLine folder={folder} />}
+        />
       </div>
     </div>
   );
@@ -483,6 +454,7 @@ function ProjectLine({
   entry,
   folder,
   computers,
+  refusal,
   onOpen,
 }: {
   entry: ProjectEntry;
@@ -490,6 +462,8 @@ function ProjectLine({
   folder: string | null;
   /** Computers that run work, or null when Runs on is not drawn. */
   computers: ReturnType<typeof useWorkComputers> | null;
+  /** Why it is back here after Remove. */
+  refusal: string | undefined;
   onOpen: () => void;
 }) {
   const several = entry.kind === "several";
@@ -525,7 +499,6 @@ function ProjectLine({
       <span style={{ display: "flex", alignItems: "baseline", gap: 12, minWidth: 0 }}>
         <span
           style={{
-            fontFamily: several ? undefined : "var(--font-mono)",
             fontSize: "var(--text-sm)",
             color: "var(--fg-1)",
             whiteSpace: "nowrap",
@@ -537,28 +510,30 @@ function ProjectLine({
           <span
             data-project-words
             style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: "var(--text-xs)",
+              fontFamily: "var(--font-ui)",
+              fontSize: "var(--text-sm)",
               color: "var(--fg-3)",
               whiteSpace: "nowrap",
             }}
           >
-            {entry.project.key} · {m.settingsProjectsRepositoryCount({ count: entry.repos.length })}
+            <span className="inf-mono">{entry.project.key}</span>
+            {FACT_GAP}
+            {m.settingsProjectsRepositoryCount({ count: entry.repos.length })}
           </span>
         ) : (
           words.length > 0 && (
             <span
               data-project-words
               style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "var(--text-xs)",
+                fontFamily: "var(--font-ui)",
+                fontSize: "var(--text-sm)",
                 color: "var(--fg-3)",
                 whiteSpace: "nowrap",
               }}
             >
               {words.map((word, index) => (
                 <span key={word}>
-                  {index > 0 && " · "}
+                  {index > 0 && FACT_GAP}
                   <span data-project-word>{word}</span>
                 </span>
               ))}
@@ -585,13 +560,20 @@ function ProjectLine({
       <span style={{ display: "inline-flex", color: "var(--fg-3)", flexShrink: 0 }}>{chevron}</span>
     </button>
   );
+  const refused = refusal && (
+    <div style={{ padding: "0 18px 12px" }}>
+      <SettingError error={refusal} surface="project-remove" />
+    </div>
+  );
   return several ? (
     <div data-project-group={entry.project.key} style={{ borderBottom: "1px solid var(--line-1)" }}>
       {line}
+      {refused}
     </div>
   ) : (
     <div data-project-line-of={entry.repo.id} style={{ borderBottom: "1px solid var(--line-1)" }}>
       {line}
+      {refused}
     </div>
   );
 }
@@ -605,7 +587,9 @@ function ProjectLine({
  * up never move.
  */
 function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsFolder> }) {
-  const { refresh, save } = folder;
+  const { save } = folder;
+  // The button whose folder the first mate's computer is judging, while it does.
+  const [pressed, setPressed] = useState<"choose" | "default">("choose");
   const [choosing, setChoosing] = useState(false);
   const [pickError, setPickError] = useState<string | null>(null);
   const pathCut = useCutWords(folder.value?.path);
@@ -614,13 +598,9 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
   const there = useShellStore((s) => (isView(s.thisMac) ? s.thisMac.name : null));
   const [typed, setTyped] = useState<string | null>(null);
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
   const saveTyped = () => {
     const path = typed?.trim();
-    if (!path) return;
+    if (!path || folder.saving) return;
     void save(() => window.infinitary.repos.setFolder(path)).then((saved) => {
       if (saved) setTyped(null);
     });
@@ -632,26 +612,29 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
       return;
     }
     setChoosing(true);
+    setPressed("choose");
     setPickError(null);
     void window.infinitary.app
       .chooseFolder(folder.value?.path)
       .then(
-        (picked) => (picked ? save(() => window.infinitary.repos.setFolder(picked)) : false),
+        (picked) => {
+          if (picked) void save(() => window.infinitary.repos.setFolder(picked));
+        },
         () => setPickError(m.settingsProjectsFolderPickerFailed()),
       )
       .finally(() => setChoosing(false));
   };
 
   const useDefault = () => {
+    setPressed("default");
     setPickError(null);
     void save(() => window.infinitary.repos.setFolder(null));
   };
 
-  const busy = choosing || folder.saving;
   return (
     <div
       data-setting="projects-folder"
-      style={{ padding: "0 var(--space-4) var(--space-4)", fontSize: "var(--text-sm)" }}
+      style={{ marginTop: "var(--space-3)", fontSize: "var(--text-sm)" }}
     >
       {there && typed !== null ? (
         <form
@@ -666,10 +649,9 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
             mono
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
-            disabled={folder.saving}
             autoFocus
           />
-          <Button type="submit" size="sm" disabled={!typed.trim() || folder.saving}>
+          <Button type="submit" size="sm" disabled={!typed.trim()} pending={folder.saving}>
             {m.settingsProjectsFolderSave()}
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setTyped(null)}>
@@ -711,14 +693,20 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
             variant="ghost"
             size="sm"
             disabled={!folder.value || folder.saving}
-            pending={choosing}
-            pendingLabel={m.settingsProjectsFolderChoosing()}
+            pending={choosing || (folder.saving && pressed === "choose")}
+            pendingLabel={choosing ? m.settingsProjectsFolderChoosing() : m.uiButtonPending()}
             onClick={choose}
           >
             {m.settingsProjectsFolderChoose()}
           </Button>
           {folder.value?.custom && (
-            <Button variant="ghost" size="sm" disabled={busy} onClick={useDefault}>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={choosing}
+              pending={folder.saving && pressed === "default"}
+              onClick={useDefault}
+            >
               {m.settingsProjectsFolderUseDefault()}
             </Button>
           )}
@@ -731,5 +719,12 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
 
 /** The projects folder as Settings last read it, shared by the rows and the folder line. */
 function useProjectsFolder() {
-  return useSettingSave(() => window.infinitary.repos.folder());
+  const folder = useSettingSave(() => window.infinitary.repos.folder());
+  const { refresh } = folder;
+  // Read with the tab, not with the folder line, which waits behind Add project: a row says
+  // whether its folder sits outside this one.
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+  return folder;
 }

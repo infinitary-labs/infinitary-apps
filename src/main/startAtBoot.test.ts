@@ -3,15 +3,24 @@ import {
   mkdirSync,
   readFileSync,
   readlinkSync,
+  rmSync,
   statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { RUN_AGENT_ENV } from "@core/helper/background";
+import { takeUpCarriedProxy } from "@core/helper/carriedProxy";
 import { loginAgentFile, sessionAgentFile } from "@core/helper/runAgent";
 import type { Launchctl } from "@core/helper/serviceLifecycle";
-import { readRunTask, runTaskFile } from "@core/helper/windowsTask";
+import { stopRequested } from "@core/helper/unaskedStop";
+import {
+  RUN_RECORD_FILE,
+  RUN_STOP_FOR_FILE,
+  readRunTask,
+  runTaskFile,
+} from "@core/helper/windowsTask";
+import { BOOT_FOR_WINDOW } from "@shared/bootOptions";
 import * as m from "@shared/i18n/messages.generated";
 import { ALLOW_UPDATES, ALLOW_UPDATES_LINE } from "@shared/passwordFreeUpdates";
 import { describe, expect, it } from "vitest";
@@ -21,10 +30,12 @@ import {
   BOOT_WORDS,
   type BootContext,
   bootAsked,
+  bootForWindow,
   helpWords,
   macHandAgentFile,
   runStartAtBoot,
   startAtBootCommand,
+  startLeft,
 } from "./startAtBoot";
 
 /**
@@ -100,6 +111,7 @@ function context(
     launcher: { executable: "/opt/Infinitary/infinitary", args: [] },
     dataDir: join(root, "data"),
     env: {},
+    proxy: {},
     cwd: root,
     systemctl: fake.systemctl,
     loginctl: fake.loginctl,
@@ -192,7 +204,27 @@ describe("starting at boot on Linux", () => {
     expect(result.code).toBe(0);
     expect(lines(result.out)).toContain("sudo loginctl enable-linger fm");
     expect(lines(result.out)[0]).toBe(BOOT_WORDS.set("fm", false)[0]);
+    // A clean Ubuntu 24.04 server stopped it ten seconds after the person logged out.
+    expect(lines(result.out)).toContain(
+      "Infinitary stops about ten seconds after fm logs out, and nothing starts it when this computer starts.",
+    );
     expect(existsSync(unit)).toBe(true);
+  });
+
+  it("tells a phone's link what is left: no start at login, or the administrator's line", () => {
+    const left = (platform: string, set: boolean, linger?: string) =>
+      startLeft({ platform, user: "fm", set, linger }, "infinitary start-at-boot");
+    for (const platform of ["linux", "darwin", "win32"])
+      expect(left(platform, false).at(-1)).toBe("  infinitary start-at-boot");
+    expect(left("linux", true, "no")).toContain("sudo loginctl enable-linger fm");
+    // Set and lingering, a login manager that did not say, and a Mac or PC, whose start needs no such line.
+    for (const done of [
+      left("linux", true, "yes"),
+      left("linux", true),
+      left("darwin", true),
+      left("win32", true),
+    ])
+      expect(done).toEqual([]);
   });
 
   it("asks for no linger when the user already lingers", async () => {
@@ -247,6 +279,35 @@ describe("starting at boot on Linux", () => {
 
     const again = await runStartAtBoot({ off: true }, c);
     expect(lines(again.out)[0]).toBe(BOOT_WORDS.wasOff("fm")[0]);
+  });
+
+  // The spec of a stop signal nobody asked for (docs/run.md): "Every stop the app asks for writes
+  // that request first".
+  it("asks its own run to stop before systemd stops or restarts it, and never one started by hand", async () => {
+    const run = { pid: 777, startedAt: "2026-10-25T17:00:00.000Z" };
+    for (const agent of [true, false]) {
+      const made = context("on", { mainPid: 777 });
+      const { dataDir } = made.context;
+      mkdirSync(dataDir, { recursive: true });
+      symlinkSync("host-777", join(dataDir, "SingletonLock"));
+      writeFileSync(join(dataDir, RUN_RECORD_FILE), JSON.stringify({ ...run, agent }));
+      const asked: [string, boolean][] = [];
+      const inner = made.context.systemctl;
+      const systemctl: Launchctl = async (args) => {
+        const verb = args[1] ?? "";
+        if (verb === "restart" || verb === "stop") {
+          asked.push([verb, stopRequested(dataDir, run)]);
+          rmSync(join(dataDir, RUN_STOP_FOR_FILE), { force: true });
+        }
+        return inner ? inner(args) : { ok: false, output: "" };
+      };
+      await runStartAtBoot({ off: false }, { ...made.context, systemctl });
+      await runStartAtBoot({ off: true }, { ...made.context, systemctl });
+      expect(asked).toEqual([
+        ["restart", agent],
+        ["stop", agent],
+      ]);
+    }
   });
 
   // INF-8426's reproduction: a refused stop exited 0 and said the run was gone.
@@ -600,6 +661,30 @@ describe("starting at boot on a Mac", () => {
     ]);
     expect(existsSync(prepared)).toBe(false);
   });
+
+  // The spec of a stop signal nobody asked for (docs/run.md): "Every stop the app asks for writes
+  // that request first".
+  it("asks its own run to stop before launchd starts it again or lets it go", async () => {
+    const run = { pid: 777, startedAt: "2026-10-25T17:00:00.000Z" };
+    const own = mac({}, { session: true, loaded: true });
+    const { dataDir } = own.context;
+    mkdirSync(dataDir, { recursive: true });
+    symlinkSync("host-777", join(dataDir, "SingletonLock"));
+    writeFileSync(join(dataDir, RUN_RECORD_FILE), JSON.stringify({ ...run, agent: true }));
+    const asked: boolean[] = [];
+    const inner = own.context.launchctl;
+    const launchctl: Launchctl = async (args) => {
+      if (args[0] === "bootout" && args[1] === `gui/501/${LABEL}`) {
+        asked.push(stopRequested(dataDir, run));
+        rmSync(join(dataDir, RUN_STOP_FOR_FILE), { force: true });
+      }
+      return inner ? inner(args) : { ok: false, output: "" };
+    };
+    await runStartAtBoot({ off: false }, { ...own.context, launchctl });
+    await runStartAtBoot({ off: true }, { ...own.context, launchctl });
+    expect(asked.length).toBeGreaterThanOrEqual(2);
+    expect(asked).not.toContain(false);
+  });
 });
 
 describe("a Mac's --off when launchd refuses the stop", () => {
@@ -650,7 +735,9 @@ describe("a Mac's --off when launchd refuses the stop", () => {
 });
 
 /** This user's Task Scheduler as it answers: whether it takes the task and whether it starts it now. */
-function taskScheduler(options: { creates?: boolean; runs?: boolean; removes?: boolean } = {}) {
+function taskScheduler(
+  options: { creates?: boolean; runs?: boolean; removes?: boolean; holds?: boolean } = {},
+) {
   const calls: string[] = [];
   const schtasks: Launchctl = async (args) => {
     calls.push(`schtasks ${args.join(" ")}`);
@@ -662,10 +749,17 @@ function taskScheduler(options: { creates?: boolean; runs?: boolean; removes?: b
   };
   // Task Scheduler's own answer for the task: still there where it would not take it away.
   const lookup = async () => (options.removes === false ? ("there" as const) : ("gone" as const));
-  return { calls, schtasks: Object.assign(schtasks, { lookup }) };
+  const held = {
+    read: async () => (options.holds ? ("held" as const) : ("clear" as const)),
+    keep: async () => true,
+    letGo: async () => {},
+  };
+  return { calls, schtasks: Object.assign(schtasks, { lookup, held }) };
 }
 
-function windows(options: { creates?: boolean; runs?: boolean; removes?: boolean } = {}) {
+function windows(
+  options: { creates?: boolean; runs?: boolean; removes?: boolean; holds?: boolean } = {},
+) {
   const fake = taskScheduler(options);
   const { root, context: c } = context("on", {
     platform: "win32",
@@ -721,6 +815,16 @@ describe("starting at sign-in on Windows", () => {
     expect(lines(result.out).at(-1)).toBe(BOOT_WORDS.windowsNextSignIn("ada"));
   });
 
+  // Outside request #2404: Task Scheduler answered success and kept the task Queued.
+  it("says Windows has not started it where Task Scheduler took the start and keeps it waiting", async () => {
+    const { context: c } = windows({ holds: true });
+    const result = await runStartAtBoot({ off: false }, c);
+    expect(result.code).toBe(0);
+    expect(lines(result.out).at(-1)).toBe(
+      "Windows has not started it yet. To use Infinitary now, open its window.",
+    );
+  });
+
   it("fails and keeps no task file where Task Scheduler refuses the task", async () => {
     const { context: c, file } = windows({ creates: false });
     const result = await runStartAtBoot({ off: false }, c);
@@ -761,7 +865,41 @@ describe("starting at sign-in on Windows", () => {
   });
 });
 
+// infinitary-labs/infinitary-apps#2149: a run started at login gets the proxy the command that set it up had.
+describe("the proxy a start at login uses", () => {
+  const HTTPS_PROXY = "http://dev:s3cret@proxy.example.com:8080";
+  const kinds = {
+    Linux: () => context("on").context,
+    "a Mac": () =>
+      context("on", { platform: "darwin", launchctl: launchd({ session: true }).launchctl })
+        .context,
+    Windows: () => windows().context,
+  };
+
+  it.each(Object.entries(kinds))(
+    "is the one it was set up with on %s, until set up without one or undone",
+    async (_, make) => {
+      const c = make();
+      const used = async (off: boolean, proxy: BootContext["proxy"]) => {
+        expect((await runStartAtBoot({ off }, { ...c, proxy })).code).toBe(0);
+        const env: NodeJS.ProcessEnv = {};
+        await takeUpCarriedProxy(c.dataDir, env);
+        return env.HTTPS_PROXY;
+      };
+      expect(await used(false, { HTTPS_PROXY })).toBe(HTTPS_PROXY);
+      expect(await used(false, {})).toBeUndefined();
+      expect(await used(false, { HTTPS_PROXY })).toBe(HTTPS_PROXY);
+      expect(await used(true, { HTTPS_PROXY })).toBeUndefined();
+    },
+  );
+});
+
 describe("the words of the command", () => {
+  it("takes the option a setup from another computer adds apart from the words", () => {
+    expect(bootForWindow([BOOT_FOR_WINDOW])).toEqual({ words: [], forWindow: true });
+    expect(bootForWindow(["--off"])).toEqual({ words: ["--off"], forWindow: false });
+  });
+
   it("reads start-at-boot and its words, and refuses any other", () => {
     expect(
       startAtBootCommand(["/opt/Infinitary/infinitary", "start-at-boot", "--off"], false),

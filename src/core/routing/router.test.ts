@@ -1,4 +1,5 @@
 import { modelChoiceLine } from "@shared/modelChoice";
+import { modelReasonLine } from "@shared/modelReason";
 import { STARTER_SLOTS } from "@shared/modelSlots";
 import { CREW_NEAR_FLOOR_PERCENT } from "@shared/quotaSignals";
 import type { WorkShape } from "@shared/routingPolicy";
@@ -13,6 +14,7 @@ import { SettingsStore } from "../storage/settingsStore";
 import { AccountSelector } from "./accountRouter";
 import { computerPool } from "./computerPool";
 import { modelChoiceOf } from "./modelChoice";
+import { modelReasonOf } from "./modelReason";
 import { ModelSlots } from "./modelSlots";
 import { Router } from "./router";
 
@@ -1146,6 +1148,73 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
     );
   });
 
+  // INF-17099's finding: a review started on a named model passes the
+  // builder's provider beside the name, and the named model's rule R0 still
+  // answers, so Why this model says the captain asked for it.
+  it("keeps R0 for a review started on a named model, and still places away from the builder when that model is not available", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const decisions = new DecisionStore(db);
+    const router = new Router({
+      decisions,
+      settings,
+      quota: fakeQuota({
+        generatedAt: "now",
+        models: [
+          { provider: "codex", id: "gpt-5.5", label: "gpt-5.5", effectivePercentRemaining: 80 },
+          { provider: "grok", id: "grok-4.6", label: "grok", effectivePercentRemaining: 70 },
+        ],
+      }),
+      availableModels: () => [
+        { provider: "openai-codex", id: "gpt-5.5" },
+        { provider: "xai", id: "grok-4.6" },
+      ],
+    });
+    const placed = { placed: { work: [], samples: [], charges: {} } };
+    router.decide("builder", "fix the meter test", UNCLEAR, placed);
+    expect(router.servedProvider("builder")).toBe("openai-codex");
+    const reasonOf = (id: string, shape: WorkShape, model: string) =>
+      modelReasonOf(
+        { id, model, shape, parentId: "builder" },
+        { decisions, pins: () => [], keyOf: (ref) => (ref === "builder" ? "INF-1" : undefined) },
+      );
+
+    const named: WorkShape = {
+      kind: "review",
+      kind_source: "host:review",
+      basis: "builder",
+      override_model_id: "openai-codex/gpt-5.5",
+    };
+    const review = router.decide("named-review", "review the PR", named, {
+      ...placed,
+      avoidProvider: "openai-codex",
+    });
+    expect(review?.choice).toEqual({ provider: "openai-codex", id: "gpt-5.5" });
+    expect(review?.rule).toBe("R0");
+    const row = db
+      .prepare("SELECT rule, reasons_json FROM routing_decisions WHERE task_id = ?")
+      .get("named-review") as { rule: string; reasons_json: string };
+    expect(row.rule).toBe("R0");
+    expect(JSON.parse(row.reasons_json)).toContain(
+      "rule R0: the captain named openai-codex/gpt-5.5",
+    );
+    const reason = reasonOf("named-review", named, "openai-codex/gpt-5.5");
+    expect(reason).toMatchObject({ rule: "R0", named: true });
+    expect(reason && modelReasonLine(reason)).toBe("You asked for this model");
+
+    // A name nothing serves leaves the ladder, which still reads another
+    // provider than the builder's, under the named model's own rule.
+    const missing: WorkShape = { ...named, override_model_id: "openai-codex/gpt-9" };
+    const fallback = router.decide("missing-review", "review the PR", missing, {
+      ...placed,
+      avoidProvider: "openai-codex",
+    });
+    expect(fallback?.choice).toEqual({ provider: "xai", id: "grok-4.6" });
+    expect(fallback?.rule).toBe("R0");
+    const fell = reasonOf("missing-review", missing, "xai/grok-4.6");
+    expect(fell && modelReasonLine(fell)).toBe("The model you named was not available");
+  });
+
   // INF-849: a started task moves off the provider that failed it, never
   // back onto it, where R9's preference would fall back.
   it("leaves a provider out entirely for a move, and finds nothing when only it serves", () => {
@@ -1213,6 +1282,45 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
       router.preview("summarize the notes", { ...UNCLEAR, unsafe_data_reader: true }, { placed })
         ?.result.choice,
     ).toBeUndefined();
+  });
+
+  it("gives a task no model whose program cannot work inside its runtime, and one the captain named stays named", () => {
+    // INF-18976's goal: "Antigravity runs its own commands on the computer, so such a project
+    // refuses its crewmates by name": the start refuses a named one, so it is never swapped here.
+    // INF-18979's goal: on Windows "the shared mode is refused by name", which Claude's file tools need.
+    const db = openInMemoryDatabase();
+    const model = (provider: string, id: string, effectivePercentRemaining: number) => ({
+      provider,
+      id,
+      label: id,
+      effectivePercentRemaining,
+    });
+    const router = new Router({
+      decisions: new DecisionStore(db),
+      settings: new SettingsStore(db),
+      quota: fakeQuota({
+        generatedAt: "now",
+        models: [
+          model("antigravity", "gemini-3-pro", 90),
+          model("claude", "claude-opus-5-6", 60),
+          model("codex", "gpt-5.5", 20),
+        ],
+      }),
+      availableModels: () => [
+        { provider: "google-antigravity", id: "gemini-3-pro" },
+        { provider: "anthropic-claude", id: "claude-opus-5-6" },
+        { provider: "openai-codex", id: "gpt-5.5" },
+      ],
+      contained: (taskId) => (({ "t-docker": "docker", "t-wsl": "wsl" }) as const)[taskId] ?? null,
+    });
+    const placed = { work: [], samples: [], charges: {} };
+    const chosen = (taskId: string, shape: WorkShape) =>
+      router.decide(taskId, "summarize the notes", shape, { placed })?.choice?.id;
+    expect(chosen("t-docker", UNCLEAR)).toBe("claude-opus-5-6");
+    expect(chosen("t-wsl", UNCLEAR)).toBe("gpt-5.5");
+    expect(chosen("t-worktree", UNCLEAR)).toBe("gemini-3-pro");
+    expect(chosen("t-docker", override("gemini-3-pro"))).toBe("gemini-3-pro");
+    expect(chosen("t-wsl", override("claude-opus-5-6"))).toBe("claude-opus-5-6");
   });
 
   it("routes a task among the pool it is given - another computer's own sign-ins - and never this Mac's", () => {

@@ -24,6 +24,8 @@ import {
   softHoldWords,
   standingOverrideWords,
 } from "@shared/holds";
+import { inLanguage } from "@shared/i18n/current";
+import { englishOf, wordSaid } from "@shared/i18n/said";
 import {
   CHECK_WORDS,
   MERGE_ANYWAY_WORDS,
@@ -47,8 +49,11 @@ import {
   repairTurn,
 } from "../../../tests/helpers/crewHarnessGit";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { asTheVoice } from "../askedFromTheCommand";
+import { inSeatCommands } from "../axi/appToolWords";
 import { standingBaselineChecks } from "../tasks/dependencyWaits";
 import { seedTask } from "../tasks/seedTask";
+import { savedSaid } from "../tasks/taskFeed";
 import { CHECK_FAILS_ON_MAIN_WORDS } from "./checkVerdicts";
 import { COMPLETION_REVISED_WHILE_RUNNING } from "./crewmateCards";
 import { renderWake } from "./wakes";
@@ -97,7 +102,7 @@ describe("CrewSupervisor", () => {
         const h = await failedChecks();
         expect(
           (await h.supervisor.settling.settle.settleTaskDetailed(h.taskId, "merge-pr")).text,
-        ).toContain(softHoldWords("checks", "firstmate"));
+        ).toContain(inSeatCommands(softHoldWords("checks", "firstmate")));
         expect(
           h.supervisor.overrides.declareOverride(h.taskId, {
             words,
@@ -118,7 +123,7 @@ describe("CrewSupervisor", () => {
         h.forge.headSha = "fixed0004";
         expect(
           (await h.supervisor.settling.settle.settleTaskDetailed(h.taskId, "merge-pr")).text,
-        ).toContain(softHoldWords("checks", "firstmate"));
+        ).toContain(inSeatCommands(softHoldWords("checks", "firstmate")));
         expect(h.forge.merges).toEqual([]);
         h.forge.headSha = APPROVED;
         await h.supervisor.settling.settle.settleTaskDetailed(h.taskId, "merge-pr");
@@ -143,7 +148,10 @@ describe("CrewSupervisor", () => {
           until: "task",
         });
         expect(notices()).toEqual([
-          standingOverrideWords({ words, holds: ["checks"], until: "task" }),
+          standingOverrideWords(
+            { words, holds: ["checks"], until: "task" },
+            "infinitary-forge-axi write",
+          ),
         ]);
         expect(h.supervisor.facts.crewStatus(h.taskId)[0]?.override).toEqual({
           passes: "the checks for the rest of this task",
@@ -165,7 +173,7 @@ describe("CrewSupervisor", () => {
         expect(h.tasks.get(h.taskId)?.delivery?.override).toBeUndefined();
         expect(
           (await h.supervisor.settling.settle.settleTaskDetailed(h.taskId, "merge-pr")).text,
-        ).toContain(softHoldWords("checks", "firstmate"));
+        ).toContain(inSeatCommands(softHoldWords("checks", "firstmate")));
         h.supervisor.overrides.declareOverride(h.taskId, {
           words,
           holds: ["checks"],
@@ -219,6 +227,15 @@ describe("CrewSupervisor", () => {
         await vi.waitFor(() => expect(mergeLabelOf(h)).toBe(MERGE_WORDS["merge-pr"]));
         expect(h.tasks.get(h.taskId)?.delivery).not.toHaveProperty("crewVerdict");
         expect(h.forge.merges).toEqual([]);
+        // The shown card stays an offer of the version it was put up for; one put up at
+        // the new version merges on the click, with nothing it still waits on.
+        await repairTurn(h, async () => {
+          await h.emit("Ready at the new version");
+        });
+        const fresh = h.cards().find((card) => card.title === "Ready at the new version");
+        h.supervisor.cardActions.act(fresh?.id ?? "", "merge");
+        await vi.waitFor(() => expect(h.forge.merges).toEqual(["passed0002"]));
+        expect(h.authorization()?.waiting).toBeUndefined();
       });
 
       // INF-756: with his words passing the checks at the card's version, the
@@ -303,11 +320,43 @@ describe("CrewSupervisor", () => {
           prUrl: "https://github.com/o/r/pull/7",
           words: `${MERGE_ANYWAY_WORDS}, on the card "Ready to merge"`,
         });
-        expect(
-          h.tasks
-            .timeline(h.taskId)
-            .some((event) => event.actor === "captain" && event.text.includes(MERGE_ANYWAY_WORDS)),
-        ).toBe(true);
+        const overridden = h.tasks
+          .timeline(h.taskId)
+          .find((event) => event.actor === "captain" && event.text.includes(MERGE_ANYWAY_WORDS));
+        expect(overridden).toBeDefined();
+        // Activity words the override in the reader's language from the fact the row saved.
+        const fact = savedSaid(overridden?.data?.said);
+        expect(fact && englishOf(fact)).toBe(overridden?.text);
+        expect(inLanguage("de", () => fact && wordSaid(fact))).toMatch(
+          /^Wegen deiner Worte halten diese Punkte diese Version nicht mehr zurück: /,
+        );
+      });
+
+      // INF-15546, part voice-held-presses of INF-15533's approved plan: a
+      // call's voice presses Merge anyway after the captain's spoken yes
+      // (docs/live-voice.md, "Buttons held for the click"), the way it presses
+      // on a call, and it passes the checks as their click does.
+      it("passes the failed checks on a spoken Merge anyway and merges that version", async () => {
+        const h = await approved();
+        h.forge.states = ["failure"];
+        await h.declare({});
+        await vi.waitFor(() => expect(anywayOf(h)).toBeDefined());
+        const shown = h.supervisor.cards.shown(h.card.id);
+        asTheVoice(() =>
+          h.supervisor.cardActions.act(h.card.id, MERGE_ANYWAY_ACTION, "voice", null, {
+            id: "voice-merge-anyway",
+            ...(shown?.offerId ? { offerId: shown.offerId } : {}),
+            ...(shown?.lifecycleId ? { lifecycleId: shown.lifecycleId } : {}),
+            input: { kind: "voice" },
+          }),
+        );
+        await vi.waitFor(() => expect(h.forge.merges).toEqual([APPROVED]));
+        expect(h.tasks.get(h.taskId)?.delivery?.override).toMatchObject({
+          holds: ["checks"],
+          until: "version",
+          head: APPROVED,
+          words: `${MERGE_ANYWAY_WORDS}, on the card "Ready to merge"`,
+        });
       });
 
       // INF-9547's plan (question 1: wake), Merge anyway's exception to
@@ -622,9 +671,11 @@ describe("CrewSupervisor", () => {
             "Absence evidence stored for this version",
           );
         });
-        await vi.waitFor(() => expect(h.forge.merges).toEqual([NO_CI]));
+        await vi.waitFor(() =>
+          expect(h.tasks.get(h.taskId)).toMatchObject({ status: "done", closedReason: "merged" }),
+        );
+        expect(h.forge.merges).toEqual([NO_CI]);
         expect(h.forge.sends).toBe(1);
-        expect(h.tasks.get(h.taskId)).toMatchObject({ status: "done", closedReason: "merged" });
         expect(h.authorization()?.status).toBe("consumed");
         expect(h.tasks.get(h.taskId)?.delivery?.override).toBeUndefined();
       });
@@ -649,6 +700,8 @@ describe("CrewSupervisor", () => {
         expect(h.supervisor.overrides.citedCaptainWords(h.taskId, h.card.id)).toEqual({
           ok: true,
           words: clicked,
+          said: [MERGE_WORDS.whenChecksPass, ""],
+          cardWords: [{ text: MERGE_WORDS.whenChecksPass, card: h.card.id, typed: [] }],
           mergeClick: true,
         });
         expect(
@@ -687,7 +740,7 @@ describe("CrewSupervisor", () => {
         h.supervisor.addFirstmateCard({ ...question, title: "Merge it now?", taskId: h.taskId });
         expect(
           (await h.supervisor.settling.settle.settleTaskDetailed(h.taskId, "merge-pr")).text,
-        ).toContain(softHoldWords("decisions", "firstmate"));
+        ).toContain(inSeatCommands(softHoldWords("decisions", "firstmate")));
         h.supervisor.closeCard(
           `card-${h.taskId}-unit`,
           { kind: "crewmate", taskId: h.taskId },
@@ -713,7 +766,7 @@ describe("CrewSupervisor", () => {
           holds: ["waits", "checks"],
           until: "version",
         });
-        await vi.waitFor(() => expect(strip()).toContain("the waits · the checks"));
+        await vi.waitFor(() => expect(strip()).toContain("the waits\u2003the checks"));
         expect(strip()).toContain(
           'title="Your words pass the waits and the checks for this version: &quot;Merge it past the waits; I tried it myself.&quot;"',
         );

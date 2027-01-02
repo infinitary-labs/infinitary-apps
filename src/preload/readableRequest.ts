@@ -1,4 +1,4 @@
-import { COMPUTER, HERE } from "@shared/deviceNames";
+import { COMPUTER, HOME } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { ZodError } from "zod";
 
@@ -20,23 +20,35 @@ const SAVE_FILES = {
   prefix: "",
 } as const;
 
+const PRESS = { fallback: m.projectFilesApplyFailed(), prefix: "" } as const;
+
 const PROJECT_CHANGE = {
   fallback: "Could not save this project change. Please try again.",
   prefix: "",
 } as const;
 
+const UPDATE_CHANNEL = {
+  fallback: "Could not save the update channel. Please try again.",
+  prefix: "",
+} as const;
+
+const REASONING_SAVE = {
+  fallback: "Could not save reasoning. Please try again.",
+  prefix: "",
+} as const;
+
+const SETTING_SAVE = { fallback: m.settingsSaveFailed(), prefix: "" } as const;
+
 // Only requests whose caught rejection is shown directly to the captain.
 // Other channels retain their existing error contract.
 export const REQUEST_COPY = {
-  "inf:update:channel": {
-    fallback: "Could not save the update channel. Please try again.",
-    prefix: "",
-  },
+  "inf:update:channel": UPDATE_CHANNEL,
+  // The first mate's computer's channel, changed from a window that controls it.
+  "inf:home-update:channel": UPDATE_CHANNEL,
   "inf:models:speed:set": { fallback: "Could not save crew speed. Please try again.", prefix: "" },
-  "inf:models:reasoning:set": {
-    fallback: "Could not save reasoning. Please try again.",
-    prefix: "",
-  },
+  "inf:models:reasoning:set": REASONING_SAVE,
+  // Persistent is a reasoning choice too, saved on its own channel.
+  "inf:models:reasoning:persistent:set": REASONING_SAVE,
   "inf:automation:save": {
     fallback: "Could not save this automation. Please try again.",
     prefix: "",
@@ -53,6 +65,7 @@ export const REQUEST_COPY = {
   "inf:repos:remove": { fallback: "Could not remove this project. Please try again.", prefix: "" },
   "inf:repos:move": { fallback: "Could not move this repository. Please try again.", prefix: "" },
   "inf:repos:configure": PROJECT_CHANGE,
+  "inf:repos:batch-name-files": PROJECT_CHANGE,
   "inf:repos:apply-file-settings": { fallback: m.projectFilesApplyFailed(), prefix: "" },
   "inf:repos:batch-answer": {
     fallback: "Could not answer this held batch. Please try again.",
@@ -65,10 +78,15 @@ export const REQUEST_COPY = {
     fallback: "Could not read your repos. Please try again.",
     prefix: "",
   },
+  // A computer's row shows its refused sign-out itself, such as a computer out of reach.
+  "inf:forges:sign-out": { fallback: m.settingsForgeSignOutFailed(), prefix: "" },
+  "inf:forges:sign-in": INTEGRATION_SIGN_IN,
   "inf:accounts:custom:review": {
     fallback: "Could not review this server address. Please try again.",
     prefix: "Could not review this server address: ",
   },
+  // Fetch from server and Save show the refusal itself, such as a computer out of reach.
+  "inf:accounts:custom:address": { fallback: m.accountsCustomApiFetchFailed(), prefix: "" },
   "inf:accounts:custom:connect": {
     fallback: "Could not reach this server. Please try again.",
     prefix: "Could not reach this server: ",
@@ -94,11 +112,44 @@ export const REQUEST_COPY = {
     prefix: "Could not check this connection: ",
   },
   "inf:cards:act": { fallback: "Could not use this choice. Please try again.", prefix: "" },
+  // A refused press shows the first mate's computer's own words on the card it returns.
+  "inf:cards:minimize": PRESS,
+  "inf:cards:close": PRESS,
+  "inf:cards:note-done": PRESS,
   "inf:cards:reply": { fallback: "Could not send this reply. Please try again.", prefix: "" },
-  // The Crewmate tab words a failure with no reason itself, in the window's language.
+  // As a card's press does, on the row, the record or the board it is made from.
+  "inf:task:run": PRESS,
+  "inf:task:close-done": PRESS,
+  "inf:task:pin": PRESS,
+  "inf:task:interrupt": PRESS,
+  "inf:task:switch-model": PRESS,
+  "inf:task:switch-effort": PRESS,
+  "inf:conversation:take-back": PRESS,
+  "inf:firstmate:interrupt": PRESS,
+  "inf:firstmate:try-again": PRESS,
+  // The record's tags row and the Crewmate tab word a failure with no reason themselves.
+  "inf:task:tags": { fallback: "", prefix: "" },
   "inf:task:steer": { fallback: "", prefix: "" },
   // The task browser's address field words a failure with no reason itself.
   "inf:browser:input": { fallback: "", prefix: "" },
+  // The Browser view words a failure with no reason itself.
+  "inf:browser:stop": { fallback: "", prefix: "" },
+  "inf:browser:reopen": { fallback: "", prefix: "" },
+  "inf:call:end": PRESS,
+  // The share panel shows why beside the switch or the note that was pressed.
+  "inf:card-links:post-switch": PRESS,
+  "inf:card-links:show-decision": { fallback: m.cardShareRefusedUnavailable(), prefix: "" },
+  "inf:card-link-input:remove": { fallback: m.cardLinkNoteRemoveFailed(), prefix: "" },
+  // Pause all from the menu or the palette says why in the window.
+  "inf:automation:pause-all": PRESS,
+  // A panel's status mark shows why beside the button that asked.
+  "inf:plugins:retry": PRESS,
+  "inf:plugins:update": PRESS,
+  "inf:plugins:allow": PRESS,
+  "inf:plugins:ask-firstmate": PRESS,
+  "inf:plugins:ask-again": PRESS,
+  // A step's terminal words a start that never answered itself.
+  "inf:terminal:start-step": { fallback: "", prefix: "" },
   // Check for new models words a failure with no reason itself, under its row.
   "inf:models:check": { fallback: "", prefix: "" },
   "inf:cards:save-file": { fallback: "Could not save this file. Please try again.", prefix: "" },
@@ -135,6 +186,7 @@ export const REQUEST_COPY = {
   "inf:devices:invite": { fallback: "Could not make a link. Please try again.", prefix: "" },
   "inf:devices:remove": { fallback: "Could not remove this device. Please try again.", prefix: "" },
   "inf:devices:rename": { fallback: m.settingsSaveFailed(), prefix: "" },
+  "inf:devices:set-hours": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:devices:add": {
     fallback: `Could not add this ${COMPUTER.one}. Please try again.`,
     prefix: "",
@@ -158,7 +210,7 @@ export const REQUEST_COPY = {
   },
   "inf:devices:reach-at": { fallback: m.settingsControllingReachFailed(), prefix: "" },
   "inf:devices:address:set": {
-    fallback: `Could not change where devices find ${HERE.this}. Please try again.`,
+    fallback: `Could not change where devices find ${HOME.the}. Please try again.`,
     prefix: "",
   },
   "inf:repos:folder:set": {
@@ -207,6 +259,7 @@ export const REQUEST_COPY = {
   "inf:accounts:allowance-reader": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:accounts:allowance-reader-check": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:accounts:budget": { fallback: m.settingsSaveFailed(), prefix: "" },
+  "inf:accounts:try-again": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:accounts:use-on": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:accounts:set-enabled": {
     fallback: "Could not pause or resume this account. Please try again.",
@@ -224,7 +277,14 @@ export const REQUEST_COPY = {
     fallback: "Could not save this runbook. Please try again.",
     prefix: "",
   },
+  "inf:settings:runbooks:apply": { fallback: m.projectFilesApplyFailed(), prefix: "" },
+  "inf:settings:project-panels:set": { fallback: m.settingsSaveFailed(), prefix: "" },
+  "inf:settings:project-panels:apply": { fallback: m.projectFilesApplyFailed(), prefix: "" },
+  "inf:settings:share": { fallback: m.listingShareFailed(), prefix: "" },
   "inf:settings:runbooks:remove": { fallback: m.settingsSaveFailed(), prefix: "" },
+  "inf:settings:added-panels:remove": { fallback: m.settingsSaveFailed(), prefix: "" },
+  "inf:settings:added:update": { fallback: m.settingsSaveFailed(), prefix: "" },
+  "inf:settings:added:turn-on": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:settings:personal-resources:set": {
     fallback: "Could not save your instructions and skills setting. Please try again.",
     prefix: "",
@@ -275,6 +335,9 @@ export const REQUEST_COPY = {
   },
   "inf:retention:kept-files:set": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:retention:kept-files:remove": { fallback: m.settingsSaveFailed(), prefix: "" },
+  "inf:retention:set-aside:remove": { fallback: m.settingsGeneralSetAsideFailed(), prefix: "" },
+  // Stop shows why it asked nothing, in the first mate's language.
+  "inf:app:stop-command": { fallback: m.settingsCommandStopFailed(), prefix: "" },
   "inf:app:open-kept-files": { fallback: m.settingsRunbooksOpenFailed(), prefix: "" },
   "inf:keyboard:save": {
     fallback: "Could not save these keys. Please try again.",
@@ -284,7 +347,57 @@ export const REQUEST_COPY = {
   "inf:integrations:add": { fallback: "Could not add this server. Please try again.", prefix: "" },
   "inf:integrations:configure": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:integrations:sign-in": INTEGRATION_SIGN_IN,
+  "inf:integrations:other-account": INTEGRATION_SIGN_IN,
   "inf:integrations:sign-in-again": INTEGRATION_SIGN_IN,
+  "inf:integrations:discord": INTEGRATION_SIGN_IN,
+  "inf:integrations:cloud": INTEGRATION_SIGN_IN,
+  // Settings shows why each of these was not made beside its control.
+  "inf:settings:local-orchestrator:set": {
+    fallback: m.settingsLocalSeatSaveFailed(),
+    prefix: "",
+  },
+  "inf:settings:usage-connection:remove": {
+    fallback: m.settingsUsageConnectionFailed(),
+    prefix: "",
+  },
+  "inf:devices:keep": { fallback: m.settingsDevicesKeepFailed(), prefix: "" },
+  "inf:devices:carry-on": { fallback: m.settingsDevicesCarryFailed(), prefix: "" },
+  "inf:devices:fix-work": { fallback: m.settingsDevicesTryAgainFailed(), prefix: "" },
+  "inf:devices:update-app": { fallback: m.settingsDevicesTryAgainFailed(), prefix: "" },
+  "inf:devices:update-later": { fallback: m.devicesUpdateLaterFailed(), prefix: "" },
+  "inf:devices:restart": SETTING_SAVE,
+  "inf:devices:tailscale:set": SETTING_SAVE,
+  "inf:devices:tailscale:logout": SETTING_SAVE,
+  "inf:home-update:install": { fallback: m.settingsDevicesUpdateFailed(), prefix: "" },
+  "inf:home-update:later": { fallback: m.devicesUpdateLaterFailed(), prefix: "" },
+  "inf:projects:tag-check": SETTING_SAVE,
+  "inf:app:reset": SETTING_SAVE,
+  "inf:browser:sign-ins:automatic": SETTING_SAVE,
+  "inf:browser:sign-ins:remove": SETTING_SAVE,
+  "inf:browser:sign-ins:remove-all": SETTING_SAVE,
+  "inf:browser:own-chrome:change": SETTING_SAVE,
+  "inf:devices:set-ability": SETTING_SAVE,
+  "inf:devices:set-scheduler": SETTING_SAVE,
+  "inf:standby:name": SETTING_SAVE,
+  "inf:settings:live-voice:set": SETTING_SAVE,
+  "inf:settings:live-voice:style": SETTING_SAVE,
+  "inf:live-voice:key:remove": SETTING_SAVE,
+  "inf:live-voice:openai-key:remove": SETTING_SAVE,
+  "inf:settings:hooks:change": SETTING_SAVE,
+  "inf:settings:crew-actions:set": SETTING_SAVE,
+  "inf:automation:kept-check": SETTING_SAVE,
+  "inf:automation:kept-remove": SETTING_SAVE,
+  "inf:automation:kept-forget": SETTING_SAVE,
+  "inf:integrations:rule": SETTING_SAVE,
+  "inf:integrations:group-rule": SETTING_SAVE,
+  "inf:integrations:forget-place": SETTING_SAVE,
+  "inf:integrations:remove": SETTING_SAVE,
+  "inf:integrations:check": SETTING_SAVE,
+  "inf:integrations:secret": SETTING_SAVE,
+  "inf:integrations:sign-in-return": INTEGRATION_SIGN_IN,
+  "inf:integrations:inbox-link": SETTING_SAVE,
+  "inf:integrations:sign-in-page": SETTING_SAVE,
+  "inf:integrations:sign-in-cancel": SETTING_SAVE,
 } as const;
 
 type ReadableRequestChannel = keyof typeof REQUEST_COPY;

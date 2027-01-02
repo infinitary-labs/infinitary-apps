@@ -1,4 +1,5 @@
 import type { SentFile, SentPictures } from "@shared/attachments";
+import type { DrawnTurn } from "@shared/callShare";
 import { type Card, cardPresentation, onStage } from "@shared/cards";
 import type {
   ConversationPage,
@@ -6,10 +7,11 @@ import type {
   ConversationCard as RoundCard,
 } from "@shared/conversation";
 import { newerRound, sentAsMessage } from "@shared/conversation";
+import { FACT_GAP } from "@shared/factGap";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import type { LastTurn } from "@shared/lastTurn";
 import { CAPTAIN_COMMAND } from "@shared/through";
+import { foldPage, type ShownRound, type ShownTurn, waitsAgain } from "@shared/turnIntents";
 import {
   type KeyboardEvent,
   useCallback,
@@ -19,25 +21,32 @@ import {
   useRef,
   useState,
 } from "react";
+import { useCallTurns } from "../call/callController";
+import { placeTurns, type TurnPart, turnKey, turnLine, turnWords } from "../call/callTurns";
 import { useCardFind } from "../cards/cardFind";
 import { useCardReadingPlace } from "../cards/cardReadingPlace";
 import { SentRows } from "../cards/SentRows";
+import { KeyedText } from "../cards/TaskKey";
 import { ResponseCard } from "../design/cards/ResponseCard";
 import { Badge, type BadgeTone } from "../design/core/Badge";
 import { GroupedPills } from "../design/core/GroupedPills";
-import { useWindowedRows } from "../design/core/windowedRows";
+import { standsAtEnd, useWindowedRows } from "../design/core/windowedRows";
 import { focusWithRing } from "../design/focus";
+import { SpokenMark } from "../design/voice/CallControls";
 import {
   type ConversationLoaded,
   conversationReadingPlaceId,
   keepConversationVisit,
   keptConversationVisit,
+  useConversationReads,
 } from "./conversationVisit";
 import { MateMark } from "./LastTurn";
 import { conversationHeading } from "./lastTurnWords";
+import { drawnTries, homeTurnOf } from "./predictedCards";
 import { conversationFocus, focusHoldsBack, useProjectFocus } from "./projectFocus";
 import type { ConversationEntry, ConversationView } from "./stack";
 import { useShellStore } from "./store";
+import { TryAgain } from "./TryAgain";
 import { replyText } from "./takeBack";
 import "./conversation.css";
 
@@ -56,8 +65,51 @@ import "./conversation.css";
 
 /** How close to the oldest end a scroll comes before the next page is read. */
 const EDGE_PX = 80;
+/**
+ * How far short of the foot a scroll that did not move up may leave a
+ * reader who stood there and still count as the foot: the rounds can grow
+ * between the follow's own scroll and its scroll event.
+ */
+const FOOT_SLACK_PX = 80;
 
 type Loaded = ConversationLoaded;
+
+/** A round of the record, or a message still on its way to the first mate. */
+type ReadRound = ConversationRound & { sending?: true };
+
+type MessageRound = Extract<ReadRound, { kind: "message" }>;
+/**
+ * What Everything draws: a round of the record, or a call's turn - its
+ * recorded messages, oldest first, and the live turn while the window keeps
+ * it - as one round under one key (docs/live-voice/the-words.md).
+ */
+type Shown = { id: string; at: number } & (
+  | { round: ReadRound }
+  | { parts: readonly MessageRound[]; live?: DrawnTurn | undefined }
+);
+
+/** The rounds to draw, oldest first, with each turn of a call as one. */
+function shownRounds(rounds: readonly ReadRound[], live: readonly DrawnTurn[]): readonly Shown[] {
+  return placeTurns([...rounds].reverse(), live, (round) => ({
+    at: round.at,
+    turn: round.kind === "message" ? round.callTurn : undefined,
+    ...(round.kind === "message" && round.takenBack ? { takenBack: { text: round.you } } : {}),
+  })).map((entry) => {
+    if ("round" in entry) return { id: entry.round.id, at: entry.round.at, round: entry.round };
+    const parts = entry.parts.flatMap((part) => (part.kind === "message" ? [part] : []));
+    return {
+      id: turnKey(entry.turn),
+      at: parts[0]?.at ?? entry.live?.openedAt ?? 0,
+      parts,
+      live: entry.live,
+    };
+  });
+}
+
+/** The key the record's round `id` draws under: its turn's, when a call's turn holds it. */
+function drawnUnder(shown: readonly Shown[], id: string): string {
+  return shown.find((one) => "parts" in one && one.parts.some((part) => part.id === id))?.id ?? id;
+}
 
 /** Newer rounds in `page` replace the same ids; rounds read earlier stay. */
 function merged(kept: readonly ConversationRound[], page: readonly ConversationRound[]) {
@@ -66,22 +118,78 @@ function merged(kept: readonly ConversationRound[], page: readonly ConversationR
   return [...byId.values()].sort(newerRound);
 }
 
-/** The strip's two rounds, for a home that cannot answer the read. */
-function fallbackRounds(turn: LastTurn | null): ConversationRound[] {
-  if (!turn) return [];
-  const round = (
-    id: string,
-    r: Pick<LastTurn, "you" | "reply" | "through" | "files" | "words">,
-  ) => ({
+/** A message the window holds, as a round of the record. */
+function windowRound(id: string, at: number, r: ShownRound): ReadRound {
+  return {
     id,
-    at: 0,
-    kind: "message" as const,
+    at,
+    kind: "message",
     you: r.you,
     reply: r.reply ?? null,
+    ...(r.askId ? { askId: r.askId } : {}),
+    ...(r.sending ? { sending: true as const } : {}),
+    ...(r.takenBack ? { takenBack: true as const } : {}),
     ...(r.through ? { through: r.through } : {}),
+    ...(r.spoken ? { spoken: true as const } : {}),
     ...(r.files && r.words !== undefined ? { files: r.files, words: r.words } : {}),
+  };
+}
+
+/** The strip's two rounds, for a home that cannot answer the read. */
+function fallbackRounds(turn: ShownTurn | null): ReadRound[] {
+  if (!turn) return [];
+  return [
+    windowRound("last:1", 0, turn),
+    ...(turn.previous ? [windowRound("last:0", 0, turn.previous)] : []),
+  ];
+}
+
+/**
+ * The rounds read, newest first, as the window now knows them: the messages
+ * sent since the read before them, one taken back since marked so, and one
+ * with a Try again on its way drawn as sending. A message set aside that an
+ * older home's page does not name takes its name from the last turn.
+ */
+function currentRounds(
+  loaded: Loaded,
+  turn: ShownTurn | null,
+  seq: number,
+  tries: readonly string[],
+): readonly ReadRound[] {
+  if (loaded.fallback) return fallbackRounds(turn);
+  const held: ShownRound[] = turn ? [turn, ...(turn.previous ? [turn.previous] : [])] : [];
+  const read = new Set(loaded.rounds.map((round) => round.at));
+  const since = held
+    .slice(0, Math.max(0, seq - loaded.seq))
+    .flatMap((said, i) =>
+      said.sentAt !== undefined && read.has(said.sentAt)
+        ? []
+        : [windowRound(`window:${seq - i}`, said.sentAt ?? 0, said)],
+    );
+  const takenBack = new Set(held.flatMap((said) => (said.takenBack ? [said.sentAt] : [])));
+  // The first mate has it again, which the page read before cannot say.
+  const again = new Map(
+    held.flatMap((said) => (said.askId && !waitsAgain(said) ? [[said.askId, said.reply]] : [])),
+  );
+  const named = loaded.rounds.map((round) => {
+    if (!("reply" in round) || round.askId || !waitsAgain(round)) return round;
+    const askId = held.find(({ sentAt }) => sentAt === round.at)?.askId;
+    return askId ? { ...round, askId } : round;
   });
-  return [round("last:1", turn), ...(turn.previous ? [round("last:0", turn.previous)] : [])];
+  const rounds = foldPage(named, tries).map((round) => {
+    if (!("reply" in round) || !round.askId || !waitsAgain(round)) return round;
+    const reply = again.get(round.askId);
+    return reply === undefined ? round : { ...round, reply };
+  });
+  if (since.length === 0 && takenBack.size === 0) return rounds;
+  return [
+    ...since,
+    ...rounds.map((round) =>
+      round.kind === "message" && takenBack.has(round.at)
+        ? { ...round, takenBack: true as const }
+        : round,
+    ),
+  ];
 }
 
 /** Where a reader is brought: the newest end, the strip's older message, a pressed round, or the Cards view's top (only a view press sets that). */
@@ -176,14 +284,23 @@ function CardTile({
 
 function You({
   words,
+  parts,
+  hearing = false,
   through,
+  spoken = false,
   takenBack = false,
   replaces,
   sent,
   files,
 }: {
   words: string;
+  /** A live turn's words in their inks, drawn in place of `words`; none yet, its mark stands alone. */
+  parts?: readonly TurnPart[] | undefined;
+  /** The captain is heard and no word of theirs is written yet: the mark's bars move. */
+  hearing?: boolean;
   through?: boolean;
+  /** The captain said it on a call (docs/live-voice.md): the voice mark stands before the words. */
+  spoken?: boolean;
   /** The captain took it back: struck, after a quiet Reverted mark. */
   takenBack?: boolean;
   /** The words of the message it replaced, folded under an Edited mark. */
@@ -211,7 +328,20 @@ function You({
           data-conversation-you=""
           data-taken-back={takenBack ? "" : undefined}
         >
-          {words.trim() || (rows ? null : m.shellLastTurnPictureOnly())}
+          {spoken && <SpokenMark hearing={hearing} />}
+          {parts ? (
+            parts.map((part, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a run is only its place in the words
+              <span key={index} data-dim={part.dim ? "" : undefined}>
+                {/* A dim run may still change, so its keys stay text until it settles. */}
+                {part.dim ? part.text : <KeyedText text={part.text} />}
+              </span>
+            ))
+          ) : words.trim() ? (
+            <KeyedText text={words.trim()} />
+          ) : rows ? null : (
+            m.shellLastTurnPictureOnly()
+          )}
           <SentRows sent={sent} files={files} />
         </div>
       </div>
@@ -219,7 +349,7 @@ function You({
         <details className="conversation-edited" data-conversation-edited="">
           <summary>{m.shellConversationEdited()}</summary>
           <div className="conversation-bubble" data-conversation-replaced="">
-            {replaces.trim() || m.shellLastTurnPictureOnly()}
+            {replaces.trim() ? <KeyedText text={replaces.trim()} /> : m.shellLastTurnPictureOnly()}
           </div>
         </details>
       )}
@@ -231,13 +361,20 @@ function Mate({
   words,
   problem = false,
   working = false,
+  sending = false,
   who = "firstmate",
+  tryAgain,
 }: {
   words: string | null;
   problem?: boolean;
   working?: boolean;
+  /** The message above is on its way, so nobody has read it yet. */
+  sending?: boolean;
   who?: "firstmate" | "crewmate";
+  /** The message an interrupt set aside, which these words answer. */
+  tryAgain?: string | undefined;
 }) {
+  const stopping = useShellStore((s) => s.firstmateTurn?.stopping === true);
   return (
     <div className="conversation-mate" data-conversation-mate={who}>
       {who === "firstmate" ? (
@@ -248,11 +385,78 @@ function Mate({
       <div
         className="conversation-words"
         data-conversation-words=""
-        data-state={words === null ? "working" : problem ? "problem" : "reply"}
+        data-state={
+          sending ? "sending" : words === null ? "working" : problem ? "problem" : "reply"
+        }
       >
-        {words ?? m.shellLastTurnWorking()}
+        {sending ? (
+          m.phoneCommonSendingEllipsis()
+        ) : words === null ? (
+          stopping ? (
+            m.shellInterrupting()
+          ) : (
+            m.shellLastTurnWorking()
+          )
+        ) : (
+          <KeyedText text={words} />
+        )}
       </div>
+      {tryAgain && <TryAgain askId={tryAgain} />}
     </div>
+  );
+}
+
+/** A call's turn: one bubble of what was asked, and every answer the record keeps, else the live line. */
+function TurnView({
+  parts,
+  live,
+  working,
+}: {
+  parts: readonly MessageRound[];
+  live: DrawnTurn | undefined;
+  /** The first mate works on the turn's newest message. */
+  working: boolean;
+}) {
+  const standing = parts.filter((part) => !part.takenBack);
+  const takenBack = parts.length > 0 && standing.length === 0;
+  const spoken = live && !takenBack ? turnWords(live.turn) : null;
+  const line = live ? turnLine(live) : null;
+  // A request the captain took back says nothing beside one that stands.
+  const said = takenBack ? parts : standing;
+  const replies = said.flatMap((part) =>
+    part.reply ? [{ id: part.id, askId: part.askId, reply: part.reply }] : [],
+  );
+  const busy = live ? live.turn.working : working;
+  return (
+    <>
+      {spoken && !spoken.text && !live?.heard ? null : (
+        <You
+          words={said.map((part) => part.words ?? part.you).join(" ")}
+          parts={spoken?.parts}
+          hearing={live?.turn.hearing === true && !spoken?.text}
+          spoken
+          takenBack={takenBack}
+          sent={parts.findLast((part) => part.sent)?.sent}
+          files={parts.findLast((part) => part.files)?.files}
+        />
+      )}
+      {replies.map(({ id, askId, reply }, index) => (
+        <Mate
+          key={id}
+          words={replyText(reply, reply.words ?? reply.text)}
+          problem={reply.problem === true}
+          tryAgain={reply.interrupted && !takenBack ? askId : undefined}
+          working={(busy || working) && index === replies.length - 1}
+        />
+      ))}
+      {said.some((part) => part.sending) ? (
+        <Mate words={null} sending />
+      ) : replies.length > 0 ? null : line && line.kind !== "working" ? (
+        <Mate words={line.text} working={working} />
+      ) : busy ? (
+        <Mate words={null} working />
+      ) : null}
+    </>
   );
 }
 
@@ -261,7 +465,7 @@ function RoundView({
   working,
   onOpen,
 }: {
-  round: ConversationRound;
+  round: ReadRound;
   /** The first mate works on this message: its mark spins, and the working words stand in for a reply. */
   working: boolean;
   onOpen: (cardId: string) => void;
@@ -273,15 +477,19 @@ function RoundView({
         <You
           words={round.words ?? round.you}
           through={round.through !== undefined}
+          spoken={round.spoken === true}
           takenBack={round.takenBack === true}
           replaces={round.replaces}
           sent={round.sent}
           files={round.files}
         />
-        {reply ? (
+        {round.sending ? (
+          <Mate words={null} sending />
+        ) : reply ? (
           <Mate
             words={replyText(reply, reply.words ?? reply.text)}
             problem={reply.problem === true}
+            tryAgain={reply.interrupted && !round.takenBack ? round.askId : undefined}
             working={working}
           />
         ) : working ? (
@@ -296,6 +504,7 @@ function RoundView({
         <CardTile card={round.card} onOpen={onOpen} />
         <You
           words={m.shellConversationChose({ label: round.label })}
+          spoken={round.spoken === true}
           sent={round.sent}
           files={round.files}
         />
@@ -307,13 +516,21 @@ function RoundView({
   return (
     <>
       <CardTile card={round.card} onOpen={onOpen} />
-      <You words={round.words ?? round.you} sent={round.sent} files={round.files} />
+      <You
+        words={round.words ?? round.you}
+        spoken={round.spoken === true}
+        sent={round.sent}
+        files={round.files}
+      />
       {answer ? (
         <Mate words={answer.text} who={answer.who} />
+      ) : round.sending ? (
+        <Mate words={null} sending />
       ) : reply ? (
         <Mate
           words={replyText(reply, reply.words ?? reply.text)}
           problem={reply.problem === true}
+          tryAgain={reply.interrupted ? round.askId : undefined}
           working={working}
         />
       ) : working ? (
@@ -324,7 +541,7 @@ function RoundView({
 }
 
 /** No rounds read yet, the same list each draw. */
-const NO_ROUNDS: readonly ConversationRound[] = [];
+const NO_ROUNDS: readonly ReadRound[] = [];
 
 /** A round's height before it is drawn: a message and its reply. */
 const ROUND_ESTIMATE_PX = 96;
@@ -345,7 +562,7 @@ function Everything({
   listRef,
 }: {
   /** The rounds oldest first: the newest sits at the foot, nearest the message box. */
-  shown: readonly ConversationRound[];
+  shown: readonly Shown[];
   newestMessage: string | undefined;
   busy: boolean;
   onOpen: (cardId: string) => void;
@@ -383,7 +600,7 @@ function Everything({
             ref={drawn.rowRef(round.id)}
             className="conversation-round"
             data-conversation-round={round.id}
-            data-kind={round.kind}
+            data-kind={"round" in round ? round.round.kind : "message"}
           >
             {newDay && (
               <div className="conversation-day">
@@ -391,7 +608,19 @@ function Everything({
               </div>
             )}
             {newTime && <div className="conversation-time">{timeWords(round.at)}</div>}
-            <RoundView round={round} working={busy && round.id === newestMessage} onOpen={onOpen} />
+            {"round" in round ? (
+              <RoundView
+                round={round.round}
+                working={busy && round.id === newestMessage}
+                onOpen={onOpen}
+              />
+            ) : (
+              <TurnView
+                parts={round.parts}
+                live={round.live}
+                working={busy && round.id === newestMessage}
+              />
+            )}
           </li>
         );
       })}
@@ -463,7 +692,9 @@ function Cards({
               <li key={card.id} className="conversation-card-row">
                 <CardTile card={card} onOpen={onOpen} />
                 <span className="conversation-card-fact">
-                  {words} · {when(at)}
+                  <KeyedText text={words} look="quiet" />
+                  {FACT_GAP}
+                  {when(at)}
                 </span>
               </li>
             ))}
@@ -499,6 +730,8 @@ export function ConversationCard({
   const [visit] = useState(keptConversationVisit);
   const turn = useShellStore((s) => s.lastTurn);
   const seq = useShellStore((s) => s.lastTurnSeq);
+  const tries = useShellStore(drawnTries);
+  const homeSeq = useShellStore((s) => homeTurnOf(s).seq);
   const replySeq = useShellStore((s) => s.lastTurnReplySeq);
   const busy = useShellStore((s) => s.firstmateBusy);
   const cards = useShellStore((s) => s.cards);
@@ -525,6 +758,11 @@ export function ConversationCard({
   loadedRef.current = loaded;
   /** Where the reader stood from the foot before an older page was read in above. */
   const fromFoot = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (!shown) return;
+    useConversationReads.setState({ view });
+    return () => useConversationReads.setState({ view: null });
+  }, [view, shown]);
   const drawn = useRef(false);
   /** The round to bring into view once the rounds are drawn: set on each open and on each view press. */
   const landing = useRef<Landing | null>(visit ? null : landingOf(entry));
@@ -539,20 +777,27 @@ export function ConversationCard({
   /** A pressed round not drawn yet when the open landed: brought into the drawn rounds, then landed on. */
   const landingOn = useRef<string | null>(null);
 
-  const rounds = loaded?.rounds ?? NO_ROUNDS;
+  const rounds = useMemo(
+    () => (loaded ? currentRounds(loaded, turn, seq, tries) : NO_ROUNDS),
+    [loaded, turn, seq, tries],
+  );
   const everything = view === "everything";
-  const oldestFirst = useMemo(() => [...rounds].reverse(), [rounds]);
+  const turns = useCallTurns();
+  const oldestFirst = useMemo(() => shownRounds(rounds, turns), [rounds, turns]);
   const keys = useMemo(
     () => (everything ? oldestFirst.map((round) => round.id) : []),
     [everything, oldestFirst],
   );
+  const newestMessage = rounds.find(sentAsMessage)?.id;
   const list = useRef<HTMLOListElement | null>(null);
   const [gap, setGap] = useState(0);
+  // The list comes and goes with the view and its rounds; its gap is one token, so each drawing reads it once.
+  const listed = everything && (loaded === null || oldestFirst.length > 0);
   useLayoutEffect(() => {
-    if (!list.current) return;
+    if (!listed || !list.current) return;
     const read = Number.parseFloat(getComputedStyle(list.current).rowGap);
-    if (Number.isFinite(read) && read !== gap) setGap(read);
-  });
+    if (Number.isFinite(read)) setGap(read);
+  }, [listed]);
   const follows = useCallback(
     () =>
       atFoot.current &&
@@ -568,6 +813,16 @@ export function ConversationCard({
   const [heights] = useState(
     () => (visit && visit.loaded.focus === focus && visit.heights) || new Map<string, number>(),
   );
+  // The reader's own scroll up leaves the foot however short it is, so the
+  // follow never puts them back (docs/renderer.md, "Long lists"); only the
+  // foot itself rejoins it.
+  const readFoot = (movedUp: boolean) => {
+    const element = body.current;
+    if (!element) return;
+    atFoot.current = standsAtEnd(element, movedUp, atFoot.current, FOOT_SLACK_PX);
+    const now = loadedRef.current;
+    if (shown && now) keepConversationVisit({ loaded: now, atFoot: atFoot.current, heights });
+  };
   const windowed = useWindowedRows({
     scroller: body,
     list,
@@ -577,12 +832,18 @@ export function ConversationCard({
     follow: follows,
     all: finding,
     measured: heights,
+    onScroll: readFoot,
   });
   const { sync: syncRows, reveal: revealRows } = windowed;
 
   useEffect(() => {
     if (shown && loaded) keepConversationVisit({ loaded, atFoot: atFoot.current, heights });
   }, [loaded, shown, heights]);
+
+  // After the rounds are drawn, so a Try again it settles never shows the message as set aside again.
+  useEffect(() => {
+    if (loaded && !loaded.fallback) useShellStore.getState().heardPage(loaded.rounds);
+  }, [loaded]);
 
   useEffect(() => {
     if (entry.view) setView(entry.view);
@@ -595,6 +856,7 @@ export function ConversationCard({
   useEffect(() => {
     let live = true;
     if (loadedRef.current && loadedRef.current.focus !== focus) setLoaded(null);
+    const readAt = homeTurnOf(useShellStore.getState()).seq;
     window.infinitary.conversation.thread(focus ? { projectId: focus } : undefined).then(
       (page: ConversationPage) => {
         if (!live) return;
@@ -605,27 +867,24 @@ export function ConversationCard({
           more: keep && kept.rounds.length > page.rounds.length ? kept.more : page.more,
           fallback: false,
           focus,
+          seq: readAt,
         });
       },
       () => {
         if (!live) return;
         setLoaded({
-          rounds: fallbackRounds(useShellStore.getState().lastTurn),
+          rounds: fallbackRounds(homeTurnOf(useShellStore.getState()).turn),
           more: false,
           fallback: true,
           focus,
+          seq: readAt,
         });
       },
     );
     return () => {
       live = false;
     };
-  }, [seq, replySeq, busy, cards, focus]);
-
-  // A home that cannot answer the read keeps the strip's rounds current.
-  useEffect(() => {
-    setLoaded((was) => (was?.fallback ? { ...was, rounds: fallbackRounds(turn) } : was));
-  }, [turn]);
+  }, [homeSeq, replySeq, busy, cards, focus]);
 
   const readEarlier = useCallback(() => {
     const now = loadedRef.current;
@@ -649,6 +908,7 @@ export function ConversationCard({
                   more: page.more,
                   fallback: false,
                   focus: readFor,
+                  seq: was.seq,
                 }
               : was,
           );
@@ -701,7 +961,8 @@ export function ConversationCard({
       return;
     }
     if (land !== null && land !== "newest" && land !== "top") {
-      const id = land === "older" ? loaded.rounds.filter(sentAsMessage)[1]?.id : land.round;
+      const own = land === "older" ? loaded.rounds.filter(sentAsMessage)[1]?.id : land.round;
+      const id = own && drawnUnder(oldestFirst, own);
       const node = id
         ? element.querySelector<HTMLElement>(`[data-conversation-round="${CSS.escape(id)}"]`)
         : null;
@@ -717,7 +978,7 @@ export function ConversationCard({
     } else if (land === "newest" || (atFoot.current && fromFoot.current === null)) {
       element.scrollTop = element.scrollHeight;
     }
-  }, [loaded, view, onDrawn, readEarlier, keys, revealRows, syncRows]);
+  }, [loaded, oldestFirst, view, onDrawn, readEarlier, keys, revealRows, syncRows]);
 
   // A stage that cannot draw an empty card waits on nothing: the card shows
   // as soon as the first read settles.
@@ -735,9 +996,6 @@ export function ConversationCard({
     const element = body.current;
     if (!element) return;
     const onScroll = () => {
-      atFoot.current = element.scrollHeight - element.scrollTop - element.clientHeight < EDGE_PX;
-      const now = loadedRef.current;
-      if (shown && now) keepConversationVisit({ loaded: now, atFoot: atFoot.current, heights });
       const atOldest =
         view === "everything"
           ? element.scrollTop < EDGE_PX
@@ -746,7 +1004,7 @@ export function ConversationCard({
     };
     element.addEventListener("scroll", onScroll, { passive: true });
     return () => element.removeEventListener("scroll", onScroll);
-  }, [view, readEarlier, shown, heights]);
+  }, [view, readEarlier]);
 
   // Cards waiting on the captain: every live card the stack shows, those put
   // aside included, newest first. A card its author ended, or one still
@@ -787,13 +1045,13 @@ export function ConversationCard({
         {reading && view === "everything" && (
           <p className="conversation-notice">{m.shellConversationReadingEarlier()}</p>
         )}
-        {view === "everything" ? (
-          loaded && rounds.length === 0 ? (
+        {everything ? (
+          !listed ? (
             <p className="conversation-empty">{m.shellConversationEmpty()}</p>
           ) : (
             <Everything
               shown={oldestFirst}
-              newestMessage={rounds.find(sentAsMessage)?.id}
+              newestMessage={newestMessage && drawnUnder(oldestFirst, newestMessage)}
               busy={busy}
               onOpen={openCard}
               drawn={windowed}

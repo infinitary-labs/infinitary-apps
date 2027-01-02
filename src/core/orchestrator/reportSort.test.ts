@@ -358,7 +358,7 @@ describe("sortReport", () => {
       wake: true,
     },
     {
-      name: "5. provably stopped: nobody's turn, wake now",
+      name: "5. provably stopped: nobody's turn, wake",
       facts: facts({ workObservable: true }),
       rule: "stopped",
       verdict: "captain",
@@ -366,7 +366,7 @@ describe("sortReport", () => {
     },
     {
       // INF-11: a report nothing holds is never routine, on any backend.
-      name: "6. the host cannot tell: nothing it sees holds the turn, so wake now",
+      name: "6. the host cannot tell: nothing it sees holds the turn, so wake",
       facts: NOTHING,
       rule: "cannot-tell",
       verdict: "captain",
@@ -402,6 +402,30 @@ describe("sortReport", () => {
       "filed-followups",
     );
   });
+
+  // Outside #2906, the captain on a crewmate that closes its unanswered ask for a kept yes and works
+  // on: "Tell the first mate at once, whatever still runs."
+  it.each([
+    ["threadAwaitingAuthor", "thread-unanswered"],
+    ["inBacklog", "in-backlog"],
+    ["decisionCardOpen", "captain-card"],
+    ["putOff", "put-off"],
+    ["programPart", "program-part"],
+    ["jobsRunning", "still-moving"],
+    ["timedWait", "still-moving"],
+    ["waitsOnUnderway", "still-moving"],
+  ] as const)(
+    "a closed consent card wakes past %s, and names the row that held it",
+    (held, row) => {
+      expect(sortReport(facts({ [held]: true })).rule).toBe(row);
+      expect(sortReport(facts({ [held]: true, consentClosed: true }))).toMatchObject({
+        rule: "consent-closed",
+        outranked: row,
+        verdict: "captain",
+        wake: true,
+      });
+    },
+  );
 
   it("a wait on unstarted work sits after a card and filings, and before a crewmate still moving", () => {
     expect(sortReport(facts({ waitsOnUnstarted: true, decisionCardOpen: true })).rule).toBe(
@@ -728,11 +752,50 @@ describe("sortReport", () => {
     );
   });
 
-  it("a crewmate still moving is its own turn even while the gate holds it", () => {
-    expect(sortReport(facts({ captainGateOwed: true, jobsRunning: true })).rule).toBe(
-      "still-moving",
-    );
-  });
+  // Issue #2004: a check watch ran for hours over a wait nobody had put to the
+  // captain. None of these witnesses puts the owed card up. Its accepted fix adds
+  // "no new wake for a routine report", so a report that declares no wait stays
+  // quiet while one of them moves, as while its reviewer still writes a question card.
+  it.each([
+    "jobsRunning",
+    "checksWatched",
+    "timedWait",
+    "mergeInLine",
+    "accountHeld",
+    "outOfReach",
+    "waitsOnUnderway",
+  ] as const)(
+    "only a declared wait wakes the first mate while %s still moves (#2004)",
+    (moving) => {
+      const owed = facts({ captainGateOwed: true, [moving]: true });
+      const cutOff = moving === "accountHeld" || moving === "outOfReach";
+      expect(sortReport(owed)).toMatchObject(
+        cutOff ? { rule: "captain-gate", wake: true } : { rule: "still-moving", wake: false },
+      );
+      expect(sortReport({ ...owed, declaresWait: true })).toMatchObject({
+        rule: "captain-gate",
+        verdict: "captain",
+        wake: true,
+      });
+    },
+  );
+
+  // Issue #2004: the crewmate's next turn ends the wait it declared.
+  it.each(["deliverable", "pendingSettle"] as const)(
+    "an owed card stays its crewmate's turn while %s starts it again (#2004)",
+    (starts) => {
+      expect(
+        sortReport(
+          facts({
+            captainGateOwed: true,
+            declaresWait: true,
+            checksWatched: true,
+            [starts]: true,
+          }),
+        ),
+      ).toMatchObject({ rule: "still-moving", wake: false });
+    },
+  );
 
   it("a declared wait says so on the record, not that a card is up", () => {
     expect(sortReport(facts({ decisionCardOpen: true, captainWait: true })).reason).toContain(

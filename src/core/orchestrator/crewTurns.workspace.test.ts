@@ -61,6 +61,7 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
     const lints: { id?: string }[] = [];
     const captures: { id: string; taskId: string }[] = [];
     const places: { id?: string; taskId: string }[] = [];
+    const previews: { taskId: string; folder: string; samples: string }[] = [];
     const live = { begun: [] as string[], ended: [] as string[] };
     const personal = {
       workspaceDir,
@@ -114,6 +115,15 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
     const supervisor = reboot(base, base.sessions.open, {
       specs: base.specs,
       personal,
+      share: {
+        forTask: () => {
+          throw new Error("no share runs here");
+        },
+        previewPanel: (taskId) => async (input) => {
+          previews.push({ taskId, ...input });
+          return { ok: false, reason: "no window" };
+        },
+      },
       ...(extras.knowledge ? { knowledge: extras.knowledge(base.repos) } : {}),
       ...(extras.copiesOf ? { copiesOf: extras.copiesOf } : {}),
       recordSort: (input) => {
@@ -126,7 +136,18 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
       notifyOp: (wake) => base.ops.push(served(wake)),
       retryConverse: vi.fn(),
     });
-    return { ...base, supervisor, personal, workspaceDir, commits, lints, captures, places, live };
+    return {
+      ...base,
+      supervisor,
+      personal,
+      workspaceDir,
+      commits,
+      lints,
+      captures,
+      places,
+      previews,
+      live,
+    };
   }
 
   it("binds a personal-ui commission to the personal workspace with no worktree, the checks, and a brief that names no delivery", async () => {
@@ -164,6 +185,10 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
     expect(await spec?.onLintPanel?.({})).toBe("tokyo-clock: No findings.");
     await spec?.onCapturePanel?.({ id: "tokyo-clock" });
     expect(h.captures).toEqual([{ id: "tokyo-clock", taskId }]);
+    // The approved plan has a picture for every shared panel, one shared by the task that built it among them.
+    const copy = { folder: "/copy/tokyo-clock", samples: "/copy/samples.json" };
+    await spec?.onPreviewPanel?.(copy);
+    expect(h.previews).toEqual([{ taskId, ...copy }]);
     // INF-607: the version goes on the captain's rail, and the window's
     // answer is the crewmate's and the timeline's, never the feed's.
     const placed = await spec?.onPlacePanel?.({ id: "tokyo-clock" });
@@ -366,6 +391,71 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
     expect(crewmate.dispose).toHaveBeenCalled();
   });
 
+  // INF-17646's plan, part followup-priority: "a report wakes the first mate for a high filing
+  // and never for a normal one alone", on ongoing work too, whose own reports stay quiet.
+  it("keeps ongoing work's report quiet with a normal follow-up, and wakes for a high one", async () => {
+    const crewmate = fakeCrewmate();
+    const h = liveSetup(crewmate);
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Tokyo clock",
+      intent: { goal: "g", userWords: "w", kind: "personal-ui" },
+      shape: { ongoing: true },
+    });
+    await tick();
+    const turn = async (title: string, priority: "high" | "normal", text: string) => {
+      h.specs.at(-1)?.onFollowup?.({ title, goal: "It holds.", why: "It does not.", priority });
+      crewmate.emit({ type: "assistant_delta", taskId, text });
+      crewmate.emit({ type: "turn_end", taskId });
+      crewmate.finishPrompt();
+      await vi.waitFor(() => expect(h.commits.at(-1)?.message).toBe(text));
+      await tick();
+    };
+    await turn("Tidy the clock names", "normal", "The clock keeps Tokyo time.");
+    expect(h.ops).toEqual([]);
+    await h.supervisor.steer.steerCrewmate(taskId, "go on");
+    await tick();
+    await turn("The clock hides the panel beside it", "high", "The clock shows seconds.");
+    await vi.waitFor(() => expect(h.ops).toHaveLength(1));
+    expect(h.ops[0]).toContain('"The clock hides the panel beside it" (high priority,');
+  });
+
+  // Outside #2906, the captain on a crewmate that closes its unanswered ask for a kept yes: "Tell the
+  // first mate at once, whatever still runs."
+  it.each([
+    ["ongoing work commits quietly", true, false],
+    ["the commit fails", false, true],
+  ])("tells the first mate of a closed consent card when %s", async (_, ongoing, fails) => {
+    const crewmate = fakeCrewmate();
+    const h = liveSetup(crewmate);
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Tokyo clock",
+      intent: { goal: "g", userWords: "w", kind: "personal-ui" },
+      ...(ongoing ? { shape: { ongoing } } : {}),
+    });
+    await tick();
+    if (fails) h.personal.commitTurn.mockRejectedValueOnce(new Error("fatal: index.lock exists"));
+    await h.specs[0]?.onCard?.({
+      id: "location",
+      title: "Read your location?",
+      body: "<p>The clock could follow you.</p>",
+      allows: { action: "yes", covers: "reading your location for the clock" },
+      actions: [
+        { id: "yes", label: "Read it", default: true },
+        { id: "no", label: "Keep Tokyo" },
+      ],
+    });
+    const card = h.supervisor.cards.snapshot().find((entry) => entry.taskId === taskId);
+    if (!card) throw new Error("the card did not go up");
+    await h.specs[0]?.onCloseCard?.({ cardId: card.id, reason: "Tokyo is enough." });
+    crewmate.emit({ type: "assistant_delta", taskId, text: "The clock keeps Tokyo time." });
+    crewmate.emit({ type: "turn_end", taskId });
+    crewmate.finishPrompt();
+    const naming = () => h.ops.filter((line) => line.includes(card.id));
+    await vi.waitFor(() => expect(naming()).toHaveLength(1));
+    await tick();
+    expect(naming()).toHaveLength(1);
+  });
+
   it("keeps the task open and tells the Firstmate when the commit fails, and routes the report once a later one commits", async () => {
     const crewmate = fakeCrewmate();
     const h = liveSetup(crewmate);
@@ -531,6 +621,36 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
     expect(h.tasks.get(taskId)?.status).toBe("active");
     expect(h.ops.filter((line) => line.includes("reported on task"))).toEqual([]);
     expect(h.sorts.at(-1)).toEqual({ taskId, verdict: "routine", rule: "captain-card" });
+  });
+
+  // Issue #2004's accepted fix: a declared wait with no card up wakes the first
+  // mate, and "no new wake for a routine report" keeps ongoing work's progress quiet.
+  it.each<[string, { wait: { reason: string } } | undefined, string[]]>([
+    ["commits an ongoing turn's progress without waking the first mate", undefined, []],
+    [
+      "wakes the first mate for an ongoing turn that waits on the captain",
+      { wait: { reason: "choose the zone" } },
+      ["captain-gate"],
+    ],
+  ])("%s", async (_name, declared, rules) => {
+    const crewmate = fakeCrewmate();
+    const h = liveSetup(crewmate);
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Tokyo clock",
+      intent: { goal: "g", userWords: "w", kind: "personal-ui" },
+      shape: { ongoing: true },
+    });
+    await tick();
+    const receipt = await h.specs.at(-1)?.onReport?.("Built the clock.", undefined, declared);
+    crewmate.emit({ type: "turn_end", taskId });
+    crewmate.finishPrompt();
+    await vi.waitFor(() => expect(h.commits).toHaveLength(1));
+    await tick();
+    expect(h.sorts.map((sort) => sort.rule)).toEqual(rules);
+    expect(h.ops.filter((line) => line.includes("Built the clock."))).toHaveLength(rules.length);
+    expect(String(receipt).includes("the first mate is woken to ask them")).toBe(
+      rules.length === 1,
+    );
   });
 
   // INF-3307's audit, row 16: a personal task whose conversation was let go
